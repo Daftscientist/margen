@@ -24,6 +24,7 @@ WEBKIT_EXECUTABLE(margen_smoke)
 
 # M2 tracer bullet: HTML file in, PNG out.
 set(margen_render_SOURCES
+    MargenPlatformStrategies.cpp
     render.cpp
 )
 

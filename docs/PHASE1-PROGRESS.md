@@ -8,7 +8,7 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 |---|---|---|
 | M0 Repo and preflight | done | 2026-11-19: `scripts/preflight.sh` prints PREFLIGHT OK on desk; pristine import tagged `webkitgtk-2.54.3-pristine` (history was later rebuilt clean for the repository); `git status` clean; `.git` 203 MB |
 | M1 Port skeleton builds | done | 2026-11-19: `scripts/build.sh margen_smoke` builds from an empty tree and `build/htmlcss/bin/margen_smoke` exits 0 (image/png and image/jpeg supported=1). Graph has zero targets from WebKit, WebKitLegacy, WebInspectorUI, WebDriver, MiniBrowser, ANGLE, pdfjs. See the log. |
-| M2 Tracer bullet | pending | |
+| M2 Tracer bullet | done | 2026-11-19: `build/htmlcss/bin/margen_render --size 800x600 tests/samples/hello.html out.png` renders the sample through the real pipeline (empty clients, scripting off). Output viewed and correct; three runs give byte-identical PNGs (36,191 bytes, fnv1a `67a767f6c4baa3fd`). See the log. |
 | M3 Reftest rig and golden | pending | |
 | M4 Embedding API core | pending | |
 | M5 Interaction and forms | pending | |
@@ -20,6 +20,15 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 ## Log
 
 (Newest first. One entry per milestone or significant event: date, what was done, exact commands and results, surprises, time and peak memory for builds.)
+
+### 2026-11-19: M2 tracer bullet
+
+- Tool: `margen_render` (`webkit/Source/Margen/render.cpp`, `MargenPlatformStrategies.{h,cpp}`). Pipeline: `Page` with `pageConfigurationWithEmptyClients`, scripting and accelerated compositing off, `LocalFrameView`, HTML loaded through `DocumentWriter` (`insertDataSynchronously`), layout, paint into a Skia `ImageBuffer`, pixels read back, PNG written with libpng. Modelled on `SVGImage.cpp` and `testing/TestPage.cpp`.
+- Sample `tests/samples/hello.html` (heading, wrapped paragraph, three flex cards with rounded corners, gradient box with asymmetric radii and a border). Viewed the PNG: all of it renders correctly. Three runs: identical bytes, fnv1a `67a767f6c4baa3fd`. The tool's non-white pixel count is uninformative here (the page background is off-white), so hash plus viewing is the evidence.
+- First crash: segfault in `PlatformStrategies::loaderStrategy()` during `Page::create`. WebCore expects the embedder to register platform strategies (loader, pasteboard, media, blob registry) first. Fixed by deriving `MargenPlatformStrategies` from WebCore's own `Tools/TestWebKitAPI/Tests/WebCore/TestPlatformStrategies.cpp` (Apple BSD-2 header kept, modification notice added; see `docs/LICENSING.md`). Startup order, from `TestPageHarness.h`: `JSC::initialize()`, `WTF::initializeMainThread()`, install strategies, create the page. In M4 the loader strategy becomes the resource provider and the pasteboard strategy the clipboard hook.
+- Compile gotchas: `LocalFrame::view()` and `document()` are declared inline with their bodies in `DocumentView.h` and `LocalFrameInlines.h`, which our code must include.
+- Housekeeping done alongside: project renamed to Margen; private GitHub repository `Daftscientist/margen` created and pushed (history rebuilt as three clean commits without the planning transcript; backup bundle outside the repo); licensing files added; snapshot scope (pick A) recorded in `PROJECT.md` 4.16 and `PHASE1-GOAL.md` (new M4b, F24 to F28, D13).
+- Next: M3 (reftest rig and golden).
 
 ### 2026-11-19: M1 port skeleton builds
 

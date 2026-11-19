@@ -9,6 +9,8 @@
 
 #include "config.h"
 
+#include "MargenPlatformStrategies.h"
+#include <JavaScriptCore/InitializeThreading.h>
 #include <WebCore/Color.h>
 #include <WebCore/DestinationColorSpace.h>
 #include <WebCore/Document.h>
@@ -20,7 +22,9 @@
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/ImageBuffer.h>
 #include <WebCore/IntRect.h>
+#include <WebCore/DocumentView.h>
 #include <WebCore/LocalFrame.h>
+#include <WebCore/LocalFrameInlines.h>
 #include <WebCore/LocalFrameView.h>
 #include <WebCore/Page.h>
 #include <WebCore/PageConfiguration.h>
@@ -89,7 +93,10 @@ int main(int argc, char** argv)
         return 2;
     }
 
+    // Startup order WebCore's own API tests use (Tools/TestWebKitAPI/Tests/WebCore/TestPageHarness.h).
+    JSC::initialize();
     WTF::initializeMainThread();
+    Margen::ensurePlatformStrategiesInstalled();
 
     Ref page = Page::create(pageConfigurationWithEmptyClients(std::nullopt, PAL::SessionID::defaultSessionID()));
     page->settings().setScriptEnabled(false);
@@ -138,6 +145,21 @@ int main(int argc, char** argv)
         std::fprintf(stderr, "cannot write %s\n", output);
         return 1;
     }
-    std::printf("margen_render: wrote %s (%dx%d)\n", output, width, height);
+    // FNV-1a over the RGBA bytes plus a non-white pixel count: cheap, checkable evidence that the
+    // render is non-blank and byte-identical across runs.
+    uint64_t hash = 1469598103934665603ULL;
+    size_t nonWhite = 0;
+    const uint8_t* bytes = pixels->bytes().data();
+    for (size_t i = 0; i < static_cast<size_t>(width) * height; ++i) {
+        const uint8_t* px = bytes + i * 4;
+        for (int c = 0; c < 4; ++c) {
+            hash ^= px[c];
+            hash *= 1099511628211ULL;
+        }
+        if (px[0] != 255 || px[1] != 255 || px[2] != 255)
+            ++nonWhite;
+    }
+    std::printf("margen_render: wrote %s (%dx%d) fnv1a=%016llx nonwhite=%zu\n", output, width, height,
+        static_cast<unsigned long long>(hash), nonWhite);
     return 0;
 }
