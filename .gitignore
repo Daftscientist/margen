@@ -1,0 +1,8 @@
+build/
+upstream/
+third_party/
+*.log
+__pycache__/
+*.pyc
+docs/transcript/
+docs/MACHINES.local.md

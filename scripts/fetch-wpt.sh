@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Recreate the sparse web-platform-tests checkout at the pinned revision (third_party/wpt, untracked).
+# Directories: support dirs, CSS modules from PHASE1-GOAL.md, html/rendering, svg. About 285 MB.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REV="$(grep -vE '^\s*(#|$)' "$ROOT/tests/reftests/WPT_REV" | head -1)"
+DEST="$ROOT/third_party/wpt"
+
+CSS_MODULES="CSS2 css-flexbox css-grid css-tables css-text css-backgrounds css-box css-color css-fonts
+css-position css-transforms css-values css-variables css-lists css-overflow css-display css-sizing css-align
+css-writing-modes css-multicol css-images css-animations css-transitions css-content css-counter-styles
+css-logical css-pseudo css-shapes css-ui css-contain css-cascade css-masking selectors"
+
+DIRS=(fonts common resources html/rendering svg css/reference css/support css/filter-effects)
+for m in $CSS_MODULES; do DIRS+=("css/$m"); done
+
+mkdir -p "$ROOT/third_party"
+if [ ! -d "$DEST/.git" ]; then
+  git clone -q --filter=blob:none --no-checkout --sparse https://github.com/web-platform-tests/wpt.git "$DEST"
+fi
+cd "$DEST"
+git fetch -q --depth=1 --filter=blob:none origin "$REV"
+git sparse-checkout set "${DIRS[@]}"
+git checkout -q --detach "$REV"
+echo "wpt at $(git rev-parse HEAD)  ($(du -sh --exclude=.git . | cut -f1) checked out)"

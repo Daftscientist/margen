@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Build targets in the HTML+CSS build tree under a memory cap (this machine is a shared workstation).
+# Usage: scripts/build.sh [target...]        env: BUILD_DIR, JOBS, MEM_HIGH, MEM_MAX
+# Logs memory samples to $BUILD_DIR/mem.log every 30 s (evidence for peak-memory reporting).
+set -euo pipefail
+. "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+
+BUILD_DIR="${BUILD_DIR:-$PROJECT_ROOT/build/htmlcss}"
+MEM_HIGH="${MEM_HIGH:-4G}"
+MEM_MAX="${MEM_MAX:-5G}"
+
+grep -q "^MARGEN:BOOL=ON" "$BUILD_DIR/CMakeCache.txt" 2>/dev/null || "$PROJECT_ROOT/scripts/configure.sh"
+mkdir -p "$BUILD_DIR"
+
+( while sleep 30; do
+    echo "$(date +%T) $(free -m | awk '/Mem:/{printf "avail=%s ",$7} /Swap:/{printf "swapused=%s",$3}') load=$(cut -d' ' -f1 /proc/loadavg)"
+  done >> "$BUILD_DIR/mem.log" ) &
+MON=$!
+trap 'kill $MON 2>/dev/null || true' EXIT
+
+CAP=()
+if command -v systemd-run >/dev/null 2>&1 && systemd-run --user --scope -q true 2>/dev/null; then
+  CAP=(systemd-run --user --scope -q -p "MemoryHigh=$MEM_HIGH" -p "MemoryMax=$MEM_MAX")
+fi
+
+start=$(date +%s)
+"${CAP[@]}" nice -n 10 choom -n 500 -- ninja -C "$BUILD_DIR" -j "$JOBS" "$@"
+echo "build finished in $(( $(date +%s) - start ))s"
