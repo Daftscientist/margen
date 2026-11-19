@@ -1,46 +1,19 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 
-// M2 tracer bullet: HTML file in, PNG out, through the real WebCore pipeline.
-//   Page (empty clients, scripting off) -> HTML parser -> style -> layout -> paint (Skia) -> PNG.
+// margen_render: HTML (or XHTML, SVG) file in, PNG out, through the real WebCore pipeline.
+//   Page (empty clients, scripting off) -> parser -> style -> layout -> paint (Skia) -> PNG.
 // Usage: margen_render [--size WxH] input.html output.png
-//
-// The setup follows WebCore's own off-screen pages (svg/graphics/SVGImage.cpp, testing/TestPage.cpp).
 
-#include "config.h"
-
-#include "MargenPlatformStrategies.h"
-#include <JavaScriptCore/InitializeThreading.h>
-#include <WebCore/Color.h>
-#include <WebCore/DestinationColorSpace.h>
-#include <WebCore/Document.h>
-#include <WebCore/DocumentLoader.h>
-#include <WebCore/DocumentWriter.h>
-#include <WebCore/EmptyClients.h>
-#include <WebCore/FloatSize.h>
-#include <WebCore/FrameLoader.h>
-#include <WebCore/GraphicsContext.h>
-#include <WebCore/ImageBuffer.h>
-#include <WebCore/IntRect.h>
-#include <WebCore/DocumentView.h>
-#include <WebCore/LocalFrame.h>
-#include <WebCore/LocalFrameInlines.h>
-#include <WebCore/LocalFrameView.h>
-#include <WebCore/Page.h>
-#include <WebCore/PageConfiguration.h>
-#include <WebCore/PixelBuffer.h>
-#include <WebCore/PixelBufferFormat.h>
-#include <WebCore/Settings.h>
+#include "RenderPage.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <pal/SessionID.h>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <png.h>
-#include <wtf/FileSystem.h>
-#include <wtf/MainThread.h>
-#include <wtf/text/WTFString.h>
-
-using namespace WebCore;
+#include <string>
 
 static bool writePNG(const char* path, const uint8_t* rgba, int width, int height)
 {
@@ -65,6 +38,19 @@ static bool writePNG(const char* path, const uint8_t* rgba, int width, int heigh
     return true;
 }
 
+static std::string mimeTypeForPath(const std::string& path)
+{
+    auto endsWith = [&](const char* suffix) {
+        size_t n = std::strlen(suffix);
+        return path.size() >= n && path.compare(path.size() - n, n, suffix) == 0;
+    };
+    if (endsWith(".xht") || endsWith(".xhtml"))
+        return "application/xhtml+xml";
+    if (endsWith(".svg"))
+        return "image/svg+xml";
+    return "text/html";
+}
+
 int main(int argc, char** argv)
 {
     int width = 800;
@@ -87,79 +73,31 @@ int main(int argc, char** argv)
         return 2;
     }
 
-    auto html = FileSystem::readEntireFile(String::fromUTF8(input));
-    if (!html) {
+    std::ifstream file(input, std::ios::binary);
+    if (!file) {
         std::fprintf(stderr, "cannot read %s\n", input);
         return 2;
     }
+    std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 
-    // Startup order WebCore's own API tests use (Tools/TestWebKitAPI/Tests/WebCore/TestPageHarness.h).
-    JSC::initialize();
-    WTF::initializeMainThread();
-    Margen::ensurePlatformStrategiesInstalled();
-
-    Ref page = Page::create(pageConfigurationWithEmptyClients(std::nullopt, PAL::SessionID::defaultSessionID()));
-    page->settings().setScriptEnabled(false);
-    page->settings().setAcceleratedCompositingEnabled(false);
-
-    RefPtr frame = page->localMainFrame();
-    if (!frame) {
-        std::fprintf(stderr, "no main frame\n");
+    Margen::Bitmap bitmap;
+    std::string error;
+    std::string path(input);
+    if (!Margen::renderDocument(content, mimeTypeForPath(path), "file://" + std::filesystem::absolute(path).string(), width, height, bitmap, error)) {
+        std::fprintf(stderr, "render failed: %s\n", error.c_str());
         return 1;
     }
-    frame->setView(LocalFrameView::create(*frame, IntSize(width, height)));
-    frame->init();
-
-    RefPtr view = frame->view();
-    view->setBaseBackgroundColor(Color::white);
-
-    RefPtr loader = frame->loader().activeDocumentLoader();
-    if (!loader) {
-        std::fprintf(stderr, "no document loader\n");
-        return 1;
-    }
-    auto& writer = loader->writer();
-    writer.setMIMEType("text/html"_s);
-    writer.begin();
-    writer.insertDataSynchronously(String::fromUTF8(html->span()));
-    writer.end();
-
-    if (RefPtr document = frame->document())
-        document->updateLayoutIgnorePendingStylesheets();
-    view->updateLayoutAndStyleIfNeededRecursive();
-
-    auto buffer = ImageBuffer::create(FloatSize(width, height), RenderingMode::Unaccelerated, RenderingPurpose::Unspecified, 1, DestinationColorSpace::SRGB(), PixelFormat::BGRA8);
-    if (!buffer) {
-        std::fprintf(stderr, "cannot create image buffer\n");
-        return 1;
-    }
-    view->paint(buffer->context(), IntRect(0, 0, width, height));
-
-    PixelBufferFormat format { AlphaPremultiplication::Unpremultiplied, PixelFormat::RGBA8, DestinationColorSpace::SRGB() };
-    RefPtr pixels = buffer->getPixelBuffer(format, IntRect(0, 0, width, height));
-    if (!pixels) {
-        std::fprintf(stderr, "cannot read pixels\n");
-        return 1;
-    }
-    if (!writePNG(output, pixels->bytes().data(), width, height)) {
+    if (!writePNG(output, bitmap.rgba.data(), width, height)) {
         std::fprintf(stderr, "cannot write %s\n", output);
         return 1;
     }
-    // FNV-1a over the RGBA bytes plus a non-white pixel count: cheap, checkable evidence that the
-    // render is non-blank and byte-identical across runs.
+
+    // FNV-1a over the RGBA bytes: checkable evidence that a render is byte-identical across runs.
     uint64_t hash = 1469598103934665603ULL;
-    size_t nonWhite = 0;
-    const uint8_t* bytes = pixels->bytes().data();
-    for (size_t i = 0; i < static_cast<size_t>(width) * height; ++i) {
-        const uint8_t* px = bytes + i * 4;
-        for (int c = 0; c < 4; ++c) {
-            hash ^= px[c];
-            hash *= 1099511628211ULL;
-        }
-        if (px[0] != 255 || px[1] != 255 || px[2] != 255)
-            ++nonWhite;
+    for (uint8_t byte : bitmap.rgba) {
+        hash ^= byte;
+        hash *= 1099511628211ULL;
     }
-    std::printf("margen_render: wrote %s (%dx%d) fnv1a=%016llx nonwhite=%zu\n", output, width, height,
-        static_cast<unsigned long long>(hash), nonWhite);
+    std::printf("margen_render: wrote %s (%dx%d) fnv1a=%016llx\n", output, width, height, static_cast<unsigned long long>(hash));
     return 0;
 }

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+# Quick tier (run before every commit): build, then the quick reftest sample checked against the golden.
+# Feature tests join here as they appear (M4 onward).
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+echo "== build"
+JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest 2>&1 | tail -2
+
+echo "== quick reftests"
+RUN="build/reftests/runs/quick-check-quick"
+rm -rf "$RUN"
+scripts/run-reftests.sh --tier quick --workers 2 --name check-quick | grep -E "^run |canary|blank-versus"
+
+echo "== ratchet (golden tests that are in the quick sample)"
+python3 -I scripts/ratchet.py check <(grep -Fxf tests/reftests/quick.txt tests/golden/reftest-pass.txt) "$RUN/pass.txt"
+
+if [ -x scripts/run-features.sh ]; then
+  echo "== feature tests"
+  scripts/run-features.sh
+fi
+echo "QUICK TIER OK"

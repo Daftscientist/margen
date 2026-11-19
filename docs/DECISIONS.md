@@ -16,3 +16,12 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **Kept on purpose:** the on-disk project path `projects/webcore-htmlcss` and the build directory `build/htmlcss`. CMake build directories contain absolute paths, so moving either forces a full rebuild (about 1.5 hours of compile). Rename them at a moment when a rebuild happens anyway, such as the clean-clone rebuild in M9.
 - **Layers and scope:** the layer names (Core, Graphics, Runtime, View) and the snapshot-first scope (pick A: display list, SVG and PDF in Phase 1b) were confirmed by the user on 2026-11-19 and are recorded in `PROJECT.md` sections 1 and 4.16.
 
+## 2026-11-19, M3: reftest rig decisions
+
+- **Golden excludes blank-versus-blank passes.** The first capture has 12,263 stable passes, of which 181 compared two uniformly blank pages. Some of those are legitimate, others pass only because a missing resource left both sides blank, and the second kind would turn red later for the wrong reason. The golden is the stable passes minus those 181 (12,082 tests). Alternative: keep all 12,263 (rejected: weaker ratchet).
+- **Guard against a blank render path.** Every comparison reports `blank=1` when both pages are uniform; every run counts blank passes; canary probes (three known pages and one real test) abort the run if they render wrongly. This was added after the first runner pass produced a false 100% (XHTML rendered blank).
+- **Document load path.** HTML goes through `DocumentWriter::insertDataSynchronously` (as WebCore's own `TestPage` does); XML types (XHTML, SVG) go through `addData`, because the XML parser does not implement the synchronous insert.
+- **Determinism inputs.** Fonts are the system set plus WPT's Ahem through a generated fontconfig file; `GSETTINGS_BACKEND=memory` and `LC_ALL=C.UTF-8` keep desktop settings from affecting rendering. Animation clock freezing is not done yet (M5); in three full runs no test differed, so it has not mattered so far.
+- **Quick tier stays at the 585-test sample** even though the full tier takes only about 2.5 minutes; the quick tier is the pre-commit guard (36 s including the build check).
+- **Golden growth.** Capabilities that make more tests pass (M4 resource loader, M5 interaction) grow the golden with `scripts/ratchet.py grow`; nothing is ever removed to make a run green.
+

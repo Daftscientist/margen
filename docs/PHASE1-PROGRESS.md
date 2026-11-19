@@ -9,7 +9,7 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 | M0 Repo and preflight | done | 2026-11-19: `scripts/preflight.sh` prints PREFLIGHT OK on desk; pristine import tagged `webkitgtk-2.54.3-pristine` (history was later rebuilt clean for the repository); `git status` clean; `.git` 203 MB |
 | M1 Port skeleton builds | done | 2026-11-19: `scripts/build.sh margen_smoke` builds from an empty tree and `build/htmlcss/bin/margen_smoke` exits 0 (image/png and image/jpeg supported=1). Graph has zero targets from WebKit, WebKitLegacy, WebInspectorUI, WebDriver, MiniBrowser, ANGLE, pdfjs. See the log. |
 | M2 Tracer bullet | done | 2026-11-19: `build/htmlcss/bin/margen_render --size 800x600 tests/samples/hello.html out.png` renders the sample through the real pipeline (empty clients, scripting off). Output viewed and correct; three runs give byte-identical PNGs (36,191 bytes, fnv1a `67a767f6c4baa3fd`). See the log. |
-| M3 Reftest rig and golden | pending | |
+| M3 Reftest rig and golden | done | 2026-11-19: `scripts/run-reftests.sh --tier full` runs 18,120 WPT reftests in about 2.5 min; three consecutive full runs are identical (12,263 pass, 5,856 fail, 1 timeout; 0 tests differ). Golden `tests/golden/reftest-pass.txt` = 12,082 tests. `scripts/check-quick.sh` (36 s) is green. See the log. |
 | M4 Embedding API core | pending | |
 | M5 Interaction and forms | pending | |
 | M6 Demo viewer | pending | |
@@ -20,6 +20,17 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 ## Log
 
 (Newest first. One entry per milestone or significant event: date, what was done, exact commands and results, surprises, time and peak memory for builds.)
+
+### 2026-11-19: M3 reftest rig and golden
+
+- Pieces: `Source/Margen/RenderPage.{h,cpp}` (shared render path), `margen_reftest` (batch comparison tool: one process renders many pages, compares, flushes a result line per comparison, supports `probe` lines), `scripts/run-reftests.py` (graph evaluation, worker chunks of 250 comparisons, crash and 40 s timeout isolation, `--repeat` determinism mode), `scripts/run-reftests.sh`, `scripts/check-quick.sh`, `scripts/check-full.sh`, first `scripts/check-phase1.sh` (D1, D6, D7 real; the rest print TODO and count as failure), `scripts/ratchet.py`, `tests/golden/`.
+- **Caught a false green before it mattered.** The first runner pass reported 40 of 40 passing. Viewing a real test showed a blank white page: `.xht` (XHTML) documents rendered nothing because the XML parser does not support `insertDataSynchronously`, so test and reference were both blank and "matched". Fix: feed XML types through `DocumentWriter::addData`, as `SVGImage` does. Guards added so this cannot hide again: a `blank=1` flag on comparisons where both pages are uniform, a blank-versus-blank pass count in every run, and canary probes (known green and blank reference pages, and one real test) that abort the run if the render path is broken.
+- Semantics implemented: a test passes when at least one `rel=match` reference holds (including its own reference chain) and every `rel=mismatch` reference holds. Assumed to match WPT; absolute parity numbers are not the point, the ratchet is relative.
+- Results, full tier, identical across three runs: 18,120 tests in about 150 s per run: PASS 12,263 (67.7%), FAIL 5,856, TIMEOUT 1. By directory: css/CSS2 71.8%, css-text 77.5%, css-flexbox 75.7%, css-transforms 87.0%, css-color 89.6%, css-grid 60.3%, css-writing-modes 46.8%, css-multicol 46.0%, css-backgrounds 35.2%, css-overflow 28.0%. The low ones are mostly tests that load images and stylesheets; there is no resource loader until M4, after which the golden grows.
+- Golden policy: stable passes minus the 181 blank-versus-blank passes (some pass only because a missing image left both sides blank). 12,082 tests. Provenance in `tests/golden/README.md`.
+- Quick tier: the 585-test sample runs in 5 s, the whole `check-quick.sh` in 36 s. The full tier is cheap enough (about 2.5 min) that it can run often.
+- Known issues found (see `docs/KNOWN-ISSUES.md`): one consistent hang, and a few GLib and CSS-calc warnings on worker stderr.
+- Next: M4 (embedding API core, the resource provider replacing the stub loader strategy).
 
 ### 2026-11-19: M2 tracer bullet
 
