@@ -80,4 +80,9 @@ if (ENABLE_WEBGPU)
     add_subdirectory(WebGPU)
 endif ()
 
+# margen: embedding library, tools and tests (after WebCore so its targets exist).
+if (MARGEN)
+    add_subdirectory(Margen)
+endif ()
+
 WEBKIT_INCLUDE_CONFIG_FILES_IF_EXISTS()

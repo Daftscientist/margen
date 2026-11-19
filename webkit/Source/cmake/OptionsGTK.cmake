@@ -1,6 +1,11 @@
 include(GNUInstallDirs)
 include(VersioningUtils)
 
+# margen: build only the HTML+CSS renderer subset on top of the GTK platform layer.
+# The port stays PORT=GTK so every PLATFORM(GTK) and BUILDING_GTK__ check keeps working;
+# this switch only skips requirements that exist for the GTK UI process.
+option(MARGEN "Build the HTML+CSS-only renderer subset (no GTK UI requirements)" OFF)
+
 WEBKIT_OPTION_BEGIN()
 
 SET_PROJECT_VERSION(2 54 3)
@@ -178,7 +183,9 @@ else ()
     set(GTK_MINIMUM_VERSION 3.22.0)
     set(GTK_PC_NAME gtk+-3.0)
 endif ()
-find_package(GTK ${GTK_MINIMUM_VERSION} REQUIRED OPTIONAL_COMPONENTS unix-print)
+if (NOT MARGEN)
+    find_package(GTK ${GTK_MINIMUM_VERSION} REQUIRED OPTIONAL_COMPONENTS unix-print)
+endif ()
 
 if (ENABLE_QUARTZ_TARGET AND NOT ${GTK_SUPPORTS_QUARTZ})
     set(ENABLE_QUARTZ_TARGET OFF)
@@ -215,9 +222,16 @@ endif ()
 
 set(CMAKE_C_VISIBILITY_PRESET hidden)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
-set(bmalloc_LIBRARY_TYPE OBJECT)
-set(WTF_LIBRARY_TYPE OBJECT)
-set(WebCore_LIBRARY_TYPE OBJECT)
+if (MARGEN)
+    # No WebKit shared library links these in; our own targets consume them as static libraries.
+    set(bmalloc_LIBRARY_TYPE STATIC)
+    set(WTF_LIBRARY_TYPE STATIC)
+    set(WebCore_LIBRARY_TYPE STATIC)
+else ()
+    set(bmalloc_LIBRARY_TYPE OBJECT)
+    set(WTF_LIBRARY_TYPE OBJECT)
+    set(WebCore_LIBRARY_TYPE OBJECT)
+endif ()
 
 # These are shared variables, but we special case their definition so that we can use the
 # CMAKE_INSTALL_* variables that are populated by the GNUInstallDirs macro.
@@ -489,8 +503,13 @@ else ()
     set(WebKitGTKWebProcessExtension_PKGCONFIG_FILE ${CMAKE_BINARY_DIR}/Source/WebKit/webkit2gtk-web-extension-${WEBKITGTK_API_VERSION}.pc)
 endif ()
 
-set(JavaScriptCore_LIBRARY_TYPE SHARED)
-set(SHOULD_INSTALL_JS_SHELL ON)
+if (MARGEN)
+    set(JavaScriptCore_LIBRARY_TYPE STATIC)
+    set(SHOULD_INSTALL_JS_SHELL OFF)
+else ()
+    set(JavaScriptCore_LIBRARY_TYPE SHARED)
+    set(SHOULD_INSTALL_JS_SHELL ON)
+endif ()
 
 # Add a typelib file to the list of all typelib dependencies. This makes it easy to
 # expose a 'gir' target with all gobject-introspection files.
