@@ -12,8 +12,16 @@ set(margen_FRAMEWORKS
     bmalloc
 )
 
-# cmakeconfig.h (included by config.h) lives in the build directory root.
-set(margen_PRIVATE_INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/include)
+# cmakeconfig.h (included by config.h) lives in the build directory root. Our own directory comes before
+# WebCore's include list so that our config.h is the one found; WebCore's list covers the internal headers
+# that its exported headers include.
+set(margen_PRIVATE_INCLUDE_DIRECTORIES
+    ${CMAKE_BINARY_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/snapshot
+    $<TARGET_PROPERTY:WebCore,INCLUDE_DIRECTORIES>
+)
 
 # Sources shared by the tools.
 set(margen_COMMON_SOURCES
@@ -24,6 +32,8 @@ set(margen_COMMON_SOURCES
     MargenPlatformStrategies.cpp
     RenderPage.cpp
     WebKitDefaults.cpp
+    snapshot/SnapshotCapture.cpp
+    snapshot/SnapshotSerialize.cpp
 )
 
 # Link check: proves the pieces link and run.
@@ -48,6 +58,13 @@ set(margen_reftest_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTOR
 WEBKIT_EXECUTABLE_DECLARE(margen_reftest)
 WEBKIT_EXECUTABLE(margen_reftest)
 
+# Snapshot printer.
+set(margen_snapshot_SOURCES snapshot_tool.cpp ${margen_COMMON_SOURCES})
+set(margen_snapshot_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_snapshot_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_snapshot)
+WEBKIT_EXECUTABLE(margen_snapshot)
+
 # Feature tests (docs/PHASE1-GOAL.md F01 to F28), written against the public API.
 set(margen_features_SOURCES features.cpp ${margen_COMMON_SOURCES})
 set(margen_features_FRAMEWORKS ${margen_FRAMEWORKS})
@@ -57,6 +74,7 @@ WEBKIT_EXECUTABLE(margen_features)
 
 # Our own code builds warning-clean (PHASE1-GOAL D1).
 target_compile_options(margen_features PRIVATE -Wall -Wextra -Werror)
+target_compile_options(margen_snapshot PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_smoke PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_render PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_reftest PRIVATE -Wall -Wextra -Werror)

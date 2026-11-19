@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 echo "== build"
-JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features 2>&1 | tail -2
+JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features margen_snapshot 2>&1 | tail -2
 
 echo "== full reftests"
 RUN="build/reftests/runs/full-check-full"

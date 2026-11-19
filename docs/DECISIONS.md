@@ -32,3 +32,10 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **Fork edits to WebKit headers** (to be listed in the licence modification notices): `loader/EmptyFrameLoaderClient.h` (`final` removed from two policy methods, `override` added), `loader/EmptyClients.h` (`final` removed from `setCursor` and `windowRect`).
 - **Golden growth.** Capabilities that make more tests pass (M4 resource loader, M5 interaction) grow the golden with `scripts/ratchet.py grow`; nothing is ever removed to make a run green.
 
+## 2026-11-19, M4b: snapshot decisions
+
+- **One model, three writers.** Capture fills a plain model; FlatBuffers, JSON and the layout text are all written from it, and a decoder reads the FlatBuffers back into the model. That makes "binary and JSON describe the same data" a test (`snapshotToJSON(bytes) == snapshotJSON`) rather than a hope. Alternative: let `flatc` generate the JSON (rejected: its text form is not strict JSON and would add a second source of truth).
+- **FlatBuffers stays** (user deferred the choice; default recorded in `PROJECT.md` 4.16) although it is not smaller than JSON for small pages: measured and recorded. The reasons to keep it are typed zero-copy reads and stable cross-language code generation; size is handled by compression.
+- **Generated header is committed.** Builds do not need `flatc`; `scripts/gen-snapshot-schema.sh --check` runs in the acceptance script. Alternative: generate during the build (rejected: adds a tool requirement for every user of the library).
+- **`dumpLayout()` is the snapshot's text view.** Its text format keeps the engine's classic `at (x,y) size WxH` shape so existing assertions still work.
+- **Fork note.** No WebKit source files were edited for M4b; the build changes are in our own CMake (inherit WebCore's include list).

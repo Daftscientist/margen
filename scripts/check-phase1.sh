@@ -16,7 +16,7 @@ report() { # name status detail
 todo() { report "$1" TODO "$2 (check not implemented yet)"; }
 
 # D1 Build: Release build of every Margen target; our own code builds with -Wall -Wextra -Werror (set in CMake).
-if JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features >/tmp/check-d1.log 2>&1; then
+if JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features margen_snapshot >/tmp/check-d1.log 2>&1; then
   report D1 PASS "all Margen targets build in Release"
 else
   report D1 FAIL "build failed, see /tmp/check-d1.log"
@@ -66,7 +66,19 @@ todo D9 "fuzz smoke"
 todo D10 "viewer and headless screenshots"
 todo D11 "docs/PHASE1-REPORT.md with an empty known-issues section"
 todo D12 "hygiene: clean tree, STUBS.md only Phase 2 entries"
-todo D13 "snapshot schema, F24 to F28, core and full profiles"
+# D13 Snapshot and profiles: generated header current, F24 to F28 pass, and (M9) core and full profiles build and pass.
+d13_missing=""
+scripts/gen-snapshot-schema.sh --check >/tmp/check-d13.log 2>&1 || d13_missing="$d13_missing generated-header"
+for i in 24 25 26 27 28; do grep -q "^F$i	PASS" build/features/results.tsv 2>/dev/null || d13_missing="$d13_missing F$i"; done
+if [ -n "$d13_missing" ]; then
+  report D13 FAIL "not passing:$d13_missing"
+elif [ ! -x scripts/check-profiles.sh ]; then
+  report D13 TODO "snapshot checks pass; core and full build profiles are not implemented yet (check not complete)"
+elif scripts/check-profiles.sh >/tmp/check-d13p.log 2>&1; then
+  report D13 PASS "snapshot checks pass; core and full profiles build and pass"
+else
+  report D13 FAIL "profile check failed, see /tmp/check-d13p.log"
+fi
 
 echo
 if [ "$failed" = 0 ]; then echo "PHASE 1 ACCEPTANCE: ALL PASS"; else echo "PHASE 1 ACCEPTANCE: NOT YET"; fi

@@ -11,6 +11,7 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 | M2 Tracer bullet | done | 2026-11-19: `build/htmlcss/bin/margen_render --size 800x600 tests/samples/hello.html out.png` renders the sample through the real pipeline (empty clients, scripting off). Output viewed and correct; three runs give byte-identical PNGs (36,191 bytes, fnv1a `67a767f6c4baa3fd`). See the log. |
 | M3 Reftest rig and golden | done | 2026-11-19: `scripts/run-reftests.sh --tier full` runs 18,120 WPT reftests in about 2.5 min; three consecutive full runs are identical (12,263 pass, 5,856 fail, 1 timeout; 0 tests differ). Golden `tests/golden/reftest-pass.txt` = 12,082 tests. `scripts/check-quick.sh` (36 s) is green. See the log. |
 | M4 Embedding API core | done | 2026-11-19: public API `webkit/Source/Margen/include/margen/margen.h` (Engine, Page, ResourceProvider, HostClient) documented in `docs/API-PHASE1.md`; the reftest and render tools run on it. Feature tests F10, F17 to F22 pass (`scripts/run-features.sh`, golden `tests/golden/features-pass.txt`); `scripts/check-network.sh` finds no socket created or connected. Full reftest tier: 14,859 pass, identical in three runs, golden (14,746) green. |
+| M4b Snapshot (Core) | done | 2026-11-19: `Page::snapshot` (FlatBuffers), `Page::snapshotJSON`, `snapshotToJSON`, `dumpLayout` generated from the snapshot; schema `docs/SNAPSHOT-SCHEMA.md` and `webkit/Source/Margen/snapshot/snapshot.fbs`; feature tests F24 to F28 pass (12 of 12 feature tests), byte-identical across runs and across processes. See the log. |
 | M5 Interaction and forms | pending | |
 | M6 Demo viewer | pending | |
 | M7 Strip (7a to 7f) | pending | |
@@ -20,6 +21,16 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 ## Log
 
 (Newest first. One entry per milestone or significant event: date, what was done, exact commands and results, surprises, time and peak memory for builds.)
+
+### 2026-11-19: M4b snapshot
+
+- **Shape.** One plain C++ model (`snapshot/SnapshotModel.h`) filled by the capture walker (`SnapshotCapture.cpp`, the only part that touches WebCore) and turned into FlatBuffers (`toFlatBuffer`), JSON (`toJSON`) or the layout text (`toLayoutText`); `fromFlatBuffer` decodes bytes back into the model, so `snapshotToJSON(bytes)` is an independent check that the binary holds exactly what the JSON says. Generated header `snapshot_generated.h` is committed; `scripts/gen-snapshot-schema.sh --check` verifies it is current.
+- **Tables.** nodes (composed tree: shadow trees and slots resolved), boxes (render tree with absolute, local and bounding rects, padding, border and margin, transform, clip, scroll size), lines, fragments (text runs on lines with the font actually used), styles (interned computed styles with a used-value flag), all opt-in by section.
+- **Measured (hello.html, 800x600):** tree 2,968 B binary vs 2,321 B JSON; tree+boxes 6,484 vs 5,132; all sections 62,200 vs 57,617; all sections gzipped 8,609 B. The FlatBuffers form is *not* smaller than the JSON (alignment padding and offsets); its value is typed zero-copy reads from other languages. Three runs in separate processes give the same md5.
+- **Implementation findings.** (1) `Element::attributes()` dereferences the element data without a null check, so an element without attributes crashes it (found by backtrace and stage tracing); guarded with `hasAttributes()`. (2) The first walk used `composedTreeDescendants`; after that crash was fixed I kept the recursive `composedTreeChildren` walk, which is the simpler documented form. (3) Several WebCore headers our targets include pull in internal headers that are not exported (for example `StyleExtractor.h`), so our targets now inherit WebCore's whole include list with `$<TARGET_PROPERTY:WebCore,INCLUDE_DIRECTORIES>`, our own directory first so our `config.h` wins. (4) Latin text in a `direction:rtl` block is left-to-right at the bidi level; the RTL test uses Hebrew.
+- **Limits recorded in the schema doc.** Doctype and comment nodes are not listed; line rects in vertical writing modes are unflipped; `FirstLine` and `Other` pseudo values are reserved (version 0.1 reports Before, After, Marker and FirstLetter); computed values of layout-dependent properties are reported as used values and flagged.
+- **`dumpLayout()`** is now `toLayoutText(snapshot)`; the existing feature tests that read it (F10, F17 to F22) still pass.
+- Next: M5 (input, editing, forms, host pickers, clipboard, animation clock, media features).
 
 ### 2026-11-19: M4 embedding API core
 

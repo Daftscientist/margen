@@ -72,6 +72,19 @@ struct MediaFeatures {
 
 enum class MouseAction { Move, Down, Up };
 
+// ---- Snapshot (docs/SNAPSHOT-SCHEMA.md) ------------------------------------------------------------
+
+enum SnapshotSection : unsigned {
+    SnapshotTree = 1,      // DOM nodes
+    SnapshotBoxes = 2,     // render boxes, geometry, transforms, clips, lines
+    SnapshotStyles = 4,    // computed styles (implies boxes)
+    SnapshotFragments = 8, // text fragments (implies boxes)
+};
+
+struct SnapshotOptions {
+    unsigned sections { SnapshotTree | SnapshotBoxes };
+};
+
 // ---- Engine and pages ----------------------------------------------------------------------------
 
 class Page;
@@ -110,7 +123,13 @@ public:
     void setMediaFeatures(const MediaFeatures&);
     void layout();
     bool paint(Bitmap& out);
+    // Text view of the layout, generated from the snapshot (diagnostic).
     std::string dumpLayout();
+
+    // Copy-out of the laid-out document. snapshot() returns FlatBuffers bytes, snapshotJSON() the same data
+    // as JSON; equal input gives equal output. Both return an empty result when the page has no document.
+    bool snapshot(const SnapshotOptions& options, std::vector<uint8_t>& out);
+    std::string snapshotJSON(const SnapshotOptions& options);
 
     // Pointer input in CSS pixels. Returns true when the page handled the event.
     bool mouseEvent(MouseAction action, double x, double y, MouseButton button = MouseButton::Left, unsigned modifiers = 0);
@@ -122,5 +141,8 @@ private:
     std::unique_ptr<Impl> m_impl;
     friend class Engine;
 };
+
+// Converts snapshot() bytes to the JSON snapshotJSON() would have produced; empty string if the bytes are invalid.
+std::string snapshotToJSON(const uint8_t* data, size_t size);
 
 } // namespace Margen

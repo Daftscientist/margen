@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+//
+// Margen RenderSnapshot, schema version 0.1. Semantics: docs/SNAPSHOT-SCHEMA.md.
+// Regenerate the C++ header with scripts/gen-snapshot-schema.sh.
+
+namespace Margen.Snapshot;
+
+file_identifier "MSNP";
+file_extension "msnap";
+
+struct Rect { x: float; y: float; width: float; height: float; }
+struct Insets { top: float; right: float; bottom: float; left: float; }
+
+enum NodeKind : ubyte { Document = 0, Element = 1, Text = 2 }
+enum Pseudo : ubyte { None = 0, Before = 1, After = 2, Marker = 3, FirstLine = 4, FirstLetter = 5, Other = 6 }
+
+// DOM nodes in composed-tree pre-order; the row index is the node id.
+table Nodes {
+  parent: [int32];
+  kind: [NodeKind];
+  name: [uint32];
+  id_attr: [int32];
+  class_attr: [int32];
+  text: [int32];
+  attr_first: [uint32];
+  attr_count: [uint32];
+  attr_name: [uint32];
+  attr_value: [uint32];
+  box: [int32];
+}
+
+// Render tree in pre-order; the row index is the box id.
+table Boxes {
+  parent: [int32];
+  node: [int32];
+  pseudo: [Pseudo];
+  class_name: [uint32];
+  anonymous: [bool];
+  style: [int32];
+  border_box: [Rect];
+  local_box: [Rect];
+  bounding: [Rect];
+  padding: [Insets];
+  border: [Insets];
+  margin: [Insets];
+  transform: [int32];
+  clip: [int32];
+  scroll_width: [int32];
+  scroll_height: [int32];
+}
+
+table Lines {
+  owner_box: [uint32];
+  rect: [Rect];
+  baseline: [float];
+}
+
+table Fragments {
+  box: [uint32];
+  line: [int32];
+  rect: [Rect];
+  text: [uint32];
+  start: [uint32];
+  end: [uint32];
+  font_family: [uint32];
+  font_size: [float];
+  font_weight: [uint16];
+  rtl: [bool];
+}
+
+table Styles {
+  first: [uint32];
+  count: [uint32];
+  prop: [uint32];
+  value: [uint32];
+  used: [bool];
+}
+
+table Snapshot {
+  version_major: uint16;
+  version_minor: uint16;
+  sections: uint32;
+  viewport_width: float;
+  viewport_height: float;
+  device_pixel_ratio: float;
+  strings: [string];
+  nodes: Nodes;
+  boxes: Boxes;
+  styles: Styles;
+  lines: Lines;
+  fragments: Fragments;
+  transforms: [float];
+  clips: [Rect];
+}
+
+root_type Snapshot;

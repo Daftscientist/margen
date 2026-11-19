@@ -8,6 +8,8 @@
 #include "MargenPlatformStrategies.h"
 #include "MargenResources.h"
 #include "WebKitDefaults.h"
+#include "snapshot/SnapshotCapture.h"
+#include "snapshot/SnapshotModel.h"
 #include <JavaScriptCore/InitializeThreading.h>
 #include <WebCore/CachedResourceLoader.h>
 #include <WebCore/Color.h>
@@ -264,13 +266,46 @@ bool Page::paint(Bitmap& out)
     return true;
 }
 
+namespace {
+
+Snapshot::Model capturePage(Page::Impl& impl, unsigned sections)
+{
+    RefPtr frame = impl.frame();
+    if (!frame || !frame->document())
+        return { };
+    impl.settleAndLayout();
+    return Snapshot::capture(*frame, sections, static_cast<float>(impl.width), static_cast<float>(impl.height), impl.dpr);
+}
+
+} // namespace
+
 std::string Page::dumpLayout()
 {
-    RefPtr frame = m_impl->frame();
-    if (!frame)
+    auto model = capturePage(*m_impl, Snapshot::SectionTree | Snapshot::SectionBoxes | Snapshot::SectionFragments);
+    return Snapshot::toLayoutText(model);
+}
+
+bool Page::snapshot(const SnapshotOptions& options, std::vector<uint8_t>& out)
+{
+    auto model = capturePage(*m_impl, options.sections);
+    if (!model.sections)
+        return false;
+    out = Snapshot::toFlatBuffer(model);
+    return true;
+}
+
+std::string Page::snapshotJSON(const SnapshotOptions& options)
+{
+    auto model = capturePage(*m_impl, options.sections);
+    return model.sections ? Snapshot::toJSON(model) : std::string();
+}
+
+std::string snapshotToJSON(const uint8_t* data, size_t size)
+{
+    Snapshot::Model model;
+    if (!Snapshot::fromFlatBuffer(data, size, model))
         return { };
-    m_impl->settleAndLayout();
-    return externalRepresentation(frame.get()).utf8().data();
+    return Snapshot::toJSON(model);
 }
 
 bool Page::mouseEvent(MouseAction action, double x, double y, MouseButton button, unsigned modifiers)
