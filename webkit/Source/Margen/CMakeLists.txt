@@ -13,11 +13,13 @@ set(margen_FRAMEWORKS
 )
 
 # cmakeconfig.h (included by config.h) lives in the build directory root.
-set(margen_PRIVATE_INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR})
+set(margen_PRIVATE_INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 # Sources shared by the tools.
 set(margen_COMMON_SOURCES
+    Engine.cpp
     FileProvider.cpp
+    MargenClients.cpp
     MargenLoaderStrategy.cpp
     MargenPlatformStrategies.cpp
     RenderPage.cpp
@@ -46,7 +48,15 @@ set(margen_reftest_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTOR
 WEBKIT_EXECUTABLE_DECLARE(margen_reftest)
 WEBKIT_EXECUTABLE(margen_reftest)
 
+# Feature tests (docs/PHASE1-GOAL.md F01 to F28), written against the public API.
+set(margen_features_SOURCES features.cpp ${margen_COMMON_SOURCES})
+set(margen_features_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_features_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_features)
+WEBKIT_EXECUTABLE(margen_features)
+
 # Our own code builds warning-clean (PHASE1-GOAL D1).
+target_compile_options(margen_features PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_smoke PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_render PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_reftest PRIVATE -Wall -Wextra -Werror)

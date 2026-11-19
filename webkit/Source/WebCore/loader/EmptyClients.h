@@ -63,7 +63,7 @@ class EmptyChromeClient : public ChromeClient {
     void chromeDestroyed() override { }
 
     void setWindowRect(const FloatRect&) final { }
-    FloatRect windowRect() const final { return FloatRect(); }
+    FloatRect windowRect() const override { return FloatRect(); }
 
     FloatRect pageRect() const final { return FloatRect(); }
 
@@ -158,7 +158,7 @@ class EmptyChromeClient : public ChromeClient {
     void elementDidFocus(Element&, const FocusOptions&) final { }
     void elementDidBlur(Element&) final { }
 
-    void setCursor(const Cursor&) final { }
+    void setCursor(const Cursor&) override { }
     void setCursorHiddenUntilMouseMoves(bool) final { }
 
     void scrollContainingScrollViewsToRevealRect(const IntRect&) const final { }

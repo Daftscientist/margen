@@ -16,16 +16,32 @@ report() { # name status detail
 todo() { report "$1" TODO "$2 (check not implemented yet)"; }
 
 # D1 Build: Release build of every Margen target; our own code builds with -Wall -Wextra -Werror (set in CMake).
-if JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest >/tmp/check-d1.log 2>&1; then
+if JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features >/tmp/check-d1.log 2>&1; then
   report D1 PASS "all Margen targets build in Release"
 else
   report D1 FAIL "build failed, see /tmp/check-d1.log"
 fi
 
 todo D2 "no JavaScriptCore symbols, no bindings/js, script inert"
-todo D3 "no network libraries or syscalls"
+# D3 No network: no socket is created and nothing connects (strace), and no network library is linked.
+if scripts/check-network.sh >/tmp/check-d3.log 2>&1; then d3_run=ok; else d3_run=bad; fi
+linked=$(for b in margen_features margen_render margen_reftest; do ldd "build/htmlcss/bin/$b" 2>/dev/null; done | grep -E "libsoup|libcurl|libnghttp" | awk '{print $1}' | sort -u | tr '\n' ' ')
+if [ "$d3_run" = ok ] && [ -z "$linked" ]; then
+  report D3 PASS "no sockets created or connected; no network library linked"
+else
+  report D3 FAIL "syscall check: $d3_run; network libraries linked: ${linked:-none}"
+fi
 todo D4 "dropped subsystems absent (scripts/check-removed.sh)"
-todo D5 "feature tests F01 to F28"
+# D5 Kept features work: every feature test F01 to F28 passes and none is missing.
+if scripts/run-features.sh >/tmp/check-d5.log 2>&1; then d5_run=ok; else d5_run=bad; fi
+passed=$(awk -F'\t' '$2=="PASS"' build/features/results.tsv 2>/dev/null | wc -l)
+missing=""
+for i in $(seq -w 1 28); do grep -q "^F$i	PASS" build/features/results.tsv 2>/dev/null || missing="$missing F$i"; done
+if [ "$d5_run" = ok ] && [ -z "$missing" ]; then
+  report D5 PASS "all 28 feature tests pass"
+else
+  report D5 FAIL "$passed of 28 pass; not passing or missing:${missing:- none}"
+fi
 
 # D6 Parity ratchet and D7 determinism: three full runs, identical results, golden still passing.
 rm -rf build/reftests/runs/full-check-phase1* 2>/dev/null

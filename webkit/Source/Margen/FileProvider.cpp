@@ -68,7 +68,7 @@ bool startsWith(const std::string& s, const std::string& prefix)
 
 } // namespace
 
-ResourceProvider makeFileProvider(const std::string& root, const std::string& virtualOrigin)
+ResourceProviderFunction makeFileProvider(const std::string& root, const std::string& virtualOrigin)
 {
     return [root, virtualOrigin](const ResourceRequestInfo& request, ResourceResponseData& out) {
         std::string url = request.url;

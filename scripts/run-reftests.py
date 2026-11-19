@@ -21,6 +21,7 @@ import collections
 import json
 import os
 import select
+import shutil
 import subprocess
 import sys
 import threading
@@ -74,10 +75,16 @@ def worker_env(out_dir):
     conf = os.path.join(out_dir, "fonts.conf")
     cache = os.path.join(ROOT, "build", "reftests", "fc-cache")
     os.makedirs(cache, exist_ok=True)
+    # Install only Ahem.ttf on top of the system fonts, as the tests assume. WPT's whole fonts/ directory also
+    # holds AHEM_serif.TTF and similar files that make Ahem the default serif and sans-serif font, which turns
+    # every default-font page into solid blocks and hides shaping and glyph-painting regressions.
+    ahem_dir = os.path.join(ROOT, "build", "reftests", "fonts")
+    os.makedirs(ahem_dir, exist_ok=True)
+    shutil.copyfile(os.path.join(WPT, "fonts", "Ahem.ttf"), os.path.join(ahem_dir, "Ahem.ttf"))
     with open(conf, "w") as f:
         f.write('<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n'
                 '  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n'
-                "  <dir>%s</dir>\n  <cachedir>%s</cachedir>\n</fontconfig>\n" % (os.path.join(WPT, "fonts"), cache))
+                "  <dir>%s</dir>\n  <cachedir>%s</cachedir>\n</fontconfig>\n" % (ahem_dir, cache))
     env = dict(os.environ)
     env.update({"FONTCONFIG_FILE": conf, "GSETTINGS_BACKEND": "memory", "LC_ALL": "C.UTF-8"})
     return env

@@ -131,7 +131,7 @@ int main(int argc, char** argv)
     }
 
     Margen::setResourceProvider(Margen::makeFileProvider(context.root, "http://web-platform.test"));
-    Margen::initializeEngine();
+    Margen::toolEngine();
 
     std::string line;
     while (std::getline(std::cin, line)) {

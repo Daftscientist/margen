@@ -10,7 +10,7 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 | M1 Port skeleton builds | done | 2026-11-19: `scripts/build.sh margen_smoke` builds from an empty tree and `build/htmlcss/bin/margen_smoke` exits 0 (image/png and image/jpeg supported=1). Graph has zero targets from WebKit, WebKitLegacy, WebInspectorUI, WebDriver, MiniBrowser, ANGLE, pdfjs. See the log. |
 | M2 Tracer bullet | done | 2026-11-19: `build/htmlcss/bin/margen_render --size 800x600 tests/samples/hello.html out.png` renders the sample through the real pipeline (empty clients, scripting off). Output viewed and correct; three runs give byte-identical PNGs (36,191 bytes, fnv1a `67a767f6c4baa3fd`). See the log. |
 | M3 Reftest rig and golden | done | 2026-11-19: `scripts/run-reftests.sh --tier full` runs 18,120 WPT reftests in about 2.5 min; three consecutive full runs are identical (12,263 pass, 5,856 fail, 1 timeout; 0 tests differ). Golden `tests/golden/reftest-pass.txt` = 12,082 tests. `scripts/check-quick.sh` (36 s) is green. See the log. |
-| M4 Embedding API core | pending | |
+| M4 Embedding API core | done | 2026-11-19: public API `webkit/Source/Margen/include/margen/margen.h` (Engine, Page, ResourceProvider, HostClient) documented in `docs/API-PHASE1.md`; the reftest and render tools run on it. Feature tests F10, F17 to F22 pass (`scripts/run-features.sh`, golden `tests/golden/features-pass.txt`); `scripts/check-network.sh` finds no socket created or connected. Full reftest tier: 14,859 pass, identical in three runs, golden (14,746) green. |
 | M5 Interaction and forms | pending | |
 | M6 Demo viewer | pending | |
 | M7 Strip (7a to 7f) | pending | |
@@ -20,6 +20,17 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 ## Log
 
 (Newest first. One entry per milestone or significant event: date, what was done, exact commands and results, surprises, time and peak memory for builds.)
+
+### 2026-11-19: M4 embedding API core
+
+- **API.** `Engine` (one per process) creates named `Page`s; `Page` has `loadHTML`, `setViewport`, `setMediaFeatures`, `layout`, `paint`, `dumpLayout`, `mouseEvent`. Host side: `ResourceProvider` (function pointer plus user data) and `HostClient` (`onNavigate`, `onInvalidate`, `onCursorChange`). Implementation in `Engine.cpp`, `MargenClients.{h,cpp}` (chrome and frame loader clients derived from WebCore's empty clients), `MargenLoaderStrategy.cpp`.
+- **What each piece reuses.** The WebCore client pattern (`ChromeClient`, `FrameLoaderClient`, `LoaderStrategy`, `PlatformStrategies`) is the engine's own embedding mechanism; Margen implements it and forwards to plain-struct callbacks, so no WebCore type leaks into the public header.
+- **Fork edits to WebKit sources** (list for the licence modification notices): `loader/EmptyFrameLoaderClient.h` (`final` removed from the two policy methods), `loader/EmptyClients.h` (`final` removed from `setCursor` and `windowRect`), `platform/glib/LowPowerModeNotifierGLib.cpp` (no GIO power-profile monitor), `wtf/glib/TimeZoneGLib.cpp` (no timezone change listener).
+- **Network check findings.** The first strace showed D-Bus connections, not network traffic, from three places: GIO modules (GVfs; now disabled by environment defaults the engine sets), `LowPowerModeNotifier` (system bus, patched out) and `WTF::listenForTimeZoneChangeNotifications` called by the JavaScriptCore VM constructor (system bus, patched out). D3 is now defined precisely and enforced by `scripts/check-network.sh`: zero sockets created, zero connects. The link-time half (no libsoup) still fails until M7a.
+- **Problems found and fixed on the way.** (1) The first `ResourceKind`/`Page` names clashed with WebCore's inside `namespace Margen`; qualified. (2) Disabling `http-equiv` to ignore `<meta refresh>` broke `:lang()` (Content-Language); reverted and the redirect is dropped in the frame loader client instead. (3) F21 first failed because of font metrics, which exposed that the reftest font setup made Ahem the default font everywhere (see `tests/golden/README.md`, second rebase); fixed by installing only `Ahem.ttf`.
+- **Two golden rebases in this milestone**, both documented and flagged: 64 tests that passed only under the stub loader (KI-3), and 288 that passed only under all-Ahem text (KI-5), with 207 new passes.
+- **Not done in M4 (moved on purpose).** Pickers, clipboard, text-input state and the animation clock belong to M5; the structured snapshot is M4b.
+- Next: M4b (snapshot schema, `Page::snapshot`, F24 to F28).
 
 ### 2026-11-19: M3 reftest rig and golden
 

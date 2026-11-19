@@ -22,13 +22,13 @@ namespace Margen {
 
 using namespace WebCore;
 
-static ResourceProvider& provider()
+static ResourceProviderFunction& provider()
 {
-    static ResourceProvider instance;
+    static ResourceProviderFunction instance;
     return instance;
 }
 
-void setResourceProvider(ResourceProvider newProvider)
+void setResourceProvider(ResourceProviderFunction newProvider)
 {
     provider() = std::move(newProvider);
 }
@@ -109,7 +109,7 @@ public:
     }
 
     void loadResourceSynchronously(FrameLoader&, ResourceLoaderIdentifier, const ResourceRequest&, ClientCredentialPolicy, const FetchOptions&, const HTTPHeaderMap&, ResourceError&, ResourceResponse&, Vector<uint8_t>&) final { }
-    void pageLoadCompleted(Page&) final { }
+    void pageLoadCompleted(WebCore::Page&) final { }
     void browsingContextRemoved(LocalFrame&) final { }
     void remove(ResourceLoader*) final { }
     void setDefersLoading(ResourceLoader&, bool) final { }

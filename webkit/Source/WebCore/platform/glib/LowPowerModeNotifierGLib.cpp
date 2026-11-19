@@ -27,24 +27,15 @@
 namespace WebCore {
 
 
+// Margen: low power mode is never reported. The original asked GIO for the power profile monitor, which opens
+// a D-Bus connection to the system bus, and an HTML renderer has no use for it (modified 2026-11-19).
 LowPowerModeNotifier::LowPowerModeNotifier(LowPowerModeChangeCallback&& callback)
     : m_callback(WTF::move(callback))
-    , m_powerProfileMonitor(adoptGRef(g_power_profile_monitor_dup_default()))
-    , m_lowPowerModeEnabled(g_power_profile_monitor_get_power_saver_enabled(m_powerProfileMonitor.get()))
+    , m_lowPowerModeEnabled(false)
 {
-    g_signal_connect_swapped(m_powerProfileMonitor.get(), "notify::power-saver-enabled", G_CALLBACK(+[] (LowPowerModeNotifier* self, GParamSpec*, GPowerProfileMonitor* monitor) {
-        bool powerSaverEnabled = g_power_profile_monitor_get_power_saver_enabled(monitor);
-        if (self->m_lowPowerModeEnabled != powerSaverEnabled) {
-            self->m_lowPowerModeEnabled = powerSaverEnabled;
-            self->m_callback(self->m_lowPowerModeEnabled);
-        }
-    }), this);
 }
 
-LowPowerModeNotifier::~LowPowerModeNotifier()
-{
-    g_signal_handlers_disconnect_by_data(m_powerProfileMonitor.get(), this);
-}
+LowPowerModeNotifier::~LowPowerModeNotifier() = default;
 
 bool LowPowerModeNotifier::isLowPowerModeEnabled() const
 {

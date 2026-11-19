@@ -18,6 +18,14 @@ The first capture was taken while the loader strategy was a stub that delivered 
 - The new golden has 14,827 tests: the stable non-blank passes of three identical full runs (14,938 pass, 111 of them blank-versus-blank and excluded). That is 2,993 more than before.
 - How the 64 were found and checked: `scripts/bisect-defaults.py` isolated six WebKit default settings (four font-family defaults, a minimum font size and image loading) that changed results; the five font-related ones were excluded (`scripts/webkit-defaults-skip.txt`), recovering 249 of the 313 initial regressions. Of the 64 that remain, 55 load images, fonts or stylesheets through the provider; `css/css-flexbox/auto-margins-003.html` was checked by eye (a vertical-writing-mode flex column lays out differently once the support stylesheet applies); eight load nothing through the provider, which needs follow-up (some may use inline `data:` URLs).
 
+## Second rebase at M4 (2026-11-19): real default fonts
+
+The reftest runner installed WPT's whole `fonts/` directory through fontconfig. That directory contains `AHEM_serif.TTF` and similar files that make **Ahem the default serif and sans-serif font**, so every page that did not name a font rendered as solid squares. Test and reference still matched, but shaping, kerning and glyph-painting regressions were invisible, and M7 deletes exactly the code that could cause them. The runner now installs only `Ahem.ttf` (as the tests assume) on top of the system fonts (`run-reftests.py`, `run-features.sh`).
+
+- Result, identical in three full runs: 14,859 pass (111 or so blank-versus-blank, excluded), 3,260 fail, 1 timeout. The golden is now 14,746 tests.
+- 288 tests of the previous golden do not pass under real fonts; 207 tests that failed under Ahem blocks now pass. The superseded lists are kept in `superseded/` (`reftest-pass-ahem-default-fonts.txt`, `left-golden-when-fonts-became-real.txt`). The 288 are tracked as KI-5.
+- **Machine dependence:** results now depend on the system fonts of the build machine (a Liberation, DejaVu, Noto and Nimbus set on desk). `FONTS_FINGERPRINT` records a fingerprint of the font set (`fc-list : family file | sort | md5sum`); if it differs on another machine, expect different pass lists and recapture the golden there.
+
 ## Growth policy
 
 The list grows when a capability lands that makes more tests pass (M4 adds a resource loader, M5 adds interaction and the animation clock). Growth is deliberate and recorded in `docs/PHASE1-PROGRESS.md`. Tests are never removed from the list to make a run green.

@@ -44,7 +44,7 @@ namespace WTF {
 //   https://man7.org/linux/man-pages/man3/tzset.3.html
 // FilePathWatcher catches symlink swap, replacement, and in-place rewrite —
 // see the CHANGES_DONE_HINT / CREATED filter in FilePathWatcher.cpp.
-static std::unique_ptr<FilePathWatcher>& localtimeWatcher()
+[[maybe_unused]] static std::unique_ptr<FilePathWatcher>& localtimeWatcher()
 {
     static NeverDestroyed<std::unique_ptr<FilePathWatcher>> watcher;
     return watcher.get();
@@ -89,7 +89,7 @@ static void timedate1PropertiesChanged(GDBusProxy*, GVariant* changedProperties,
         timeZoneDidChange();
 }
 
-static void onTimedate1ProxyReady(GObject*, GAsyncResult* result, gpointer)
+[[maybe_unused]] static void onTimedate1ProxyReady(GObject*, GAsyncResult* result, gpointer)
 {
     // g_dbus_proxy_new_for_bus_finish returns null if the system bus is
     // unreachable (e.g. sandboxed without bus forwarding) or proxy setup
@@ -105,29 +105,11 @@ static void onTimedate1ProxyReady(GObject*, GAsyncResult* result, gpointer)
     g_signal_connect(proxy.get(), "g-properties-changed", G_CALLBACK(timedate1PropertiesChanged), nullptr);
 }
 
+// Margen: timezone change notifications are not delivered. The original watched /etc/localtime and opened a
+// D-Bus proxy to the system timedate service so JavaScript Date caches could be invalidated; Margen has no
+// JavaScript and no Date, and an HTML renderer must not open message-bus connections (modified 2026-11-19).
 void listenForTimeZoneChangeNotifications()
 {
-    static std::once_flag onceKey;
-    std::call_once(onceKey, [] {
-        // Both the file monitor and the D-Bus proxy attach to the GMainContext
-        // that is thread-default when this first runs (the first DateCache
-        // construction drives it), so this must be reached on the main thread
-        // for its run loop to dispatch the notifications.
-        localtimeWatcher() = makeUnique<FilePathWatcher>("/etc/localtime"_s, [] {
-            timeZoneDidChange();
-        });
-        // Async proxy construction so we don't block on timedated being
-        // present; DO_NOT_AUTO_START avoids spuriously activating it just to
-        // observe its absence. If the service has no owner now, the proxy's
-        // NameOwnerChanged subscription will pick it up later.
-        g_dbus_proxy_new_for_bus(G_BUS_TYPE_SYSTEM,
-            G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START,
-            nullptr,
-            "org.freedesktop.timedate1",
-            "/org/freedesktop/timedate1",
-            "org.freedesktop.timedate1",
-            nullptr, onTimedate1ProxyReady, nullptr);
-    });
 }
 
 } // namespace WTF

@@ -3,24 +3,18 @@
 
 #pragma once
 
-#include <cstdint>
+#include "margen/margen.h"
 #include <string>
-#include <vector>
 
 namespace Margen {
 
-struct Bitmap {
-    int width { 0 };
-    int height { 0 };
-    std::vector<uint8_t> rgba; // unpremultiplied RGBA8, row-major
-};
+// Tool helpers built on the public API: one process-wide engine, one page per document.
 
-// Initializes JavaScriptCore threading, WTF's main thread and WebCore's platform strategies. Idempotent.
-void initializeEngine();
+// Creates the process-wide engine on first use and returns it.
+Engine& toolEngine();
 
-// Loads a document into a fresh off-screen Page (empty clients, scripting off), lays it out at
-// width x height and paints it. mimeType is "text/html", "application/xhtml+xml" or "image/svg+xml".
-// Must be called on the thread that first called initializeEngine().
+// Renders a document at width x height (device pixel ratio 1). mimeType is "text/html",
+// "application/xhtml+xml" or "image/svg+xml".
 bool renderDocument(const std::string& utf8Content, const std::string& mimeType, const std::string& url,
     int width, int height, Bitmap& out, std::string& error);
 
