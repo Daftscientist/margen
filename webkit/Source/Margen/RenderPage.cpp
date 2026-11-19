@@ -5,11 +5,14 @@
 #include "RenderPage.h"
 
 #include "MargenPlatformStrategies.h"
+#include "WebKitDefaults.h"
 #include <JavaScriptCore/InitializeThreading.h>
+#include <WebCore/CachedResourceLoader.h>
 #include <WebCore/Color.h>
 #include <WebCore/DestinationColorSpace.h>
 #include <WebCore/Document.h>
 #include <WebCore/DocumentLoader.h>
+#include <WebCore/DocumentResourceLoader.h>
 #include <WebCore/DocumentView.h>
 #include <WebCore/DocumentWriter.h>
 #include <WebCore/EmptyClients.h>
@@ -25,12 +28,15 @@
 #include <WebCore/PageConfiguration.h>
 #include <WebCore/PixelBuffer.h>
 #include <WebCore/PixelBufferFormat.h>
+#include <WebCore/SandboxFlags.h>
 #include <WebCore/Settings.h>
 #include <WebCore/SharedBuffer.h>
 #include <cstring>
 #include <mutex>
 #include <pal/SessionID.h>
 #include <wtf/MainThread.h>
+#include <wtf/MonotonicTime.h>
+#include <wtf/RunLoop.h>
 #include <wtf/URL.h>
 #include <wtf/text/WTFString.h>
 
@@ -56,14 +62,29 @@ bool renderDocument(const std::string& utf8Content, const std::string& mimeType,
 
     // Page, frame and document are released when this function returns.
     Ref page = Page::create(pageConfigurationWithEmptyClients(std::nullopt, PAL::SessionID::defaultSessionID()));
+    // Start from WebKit's real defaults (WebCore's own are conservative; for example images do not load),
+    // then apply Margen's overrides.
+    applyWebKitDefaults(page->settings());
     page->settings().setScriptEnabled(false);
+    // CPU rendering only for now (GPU compositing and accelerated drawing arrive with Phase 3).
     page->settings().setAcceleratedCompositingEnabled(false);
+    page->settings().setAcceleratedDrawingEnabled(false);
+    page->settings().setCanvasUsesAcceleratedDrawing(false);
+    // Decode images synchronously so a render is complete when it returns (no repaint after a worker finishes).
+    page->settings().setLargeImageAsyncDecodingEnabled(false);
+    page->settings().setAnimatedImageAsyncDecodingEnabled(false);
+    // Trusted profile (PROJECT.md 4.10): one origin, no cross-origin restrictions on bundled resources.
+    page->settings().setAllowUniversalAccessFromFileURLs(true);
+    page->settings().setAllowFileAccessFromFileURLs(true);
 
     RefPtr frame = page->localMainFrame();
     if (!frame) {
         error = "no main frame";
         return false;
     }
+    // pageConfigurationWithEmptyClients() creates the frame fully sandboxed (an opaque origin that may not
+    // load local resources). Margen documents are trusted app content: clear the flags.
+    frame->updateSandboxFlags(SandboxFlags { }, Frame::NotifyUIProcess::No);
     frame->setView(LocalFrameView::create(*frame, IntSize(width, height)));
     frame->init();
 
@@ -87,7 +108,27 @@ bool renderDocument(const std::string& utf8Content, const std::string& mimeType,
     }
     writer.end();
 
-    if (RefPtr document = frame->document())
+    // Loads are served from the run loop (MargenLoaderStrategy), so wait for them: first what the markup
+    // references, then what style and layout discover (fonts, images used by CSS), until nothing is pending.
+    RefPtr document = frame->document();
+    auto settleLoads = [&] {
+        auto deadline = MonotonicTime::now() + 5_s;
+        while (document && document->cachedResourceLoader().requestCount() > 0 && MonotonicTime::now() < deadline)
+            RunLoop::cycle();
+    };
+    settleLoads();
+    for (int round = 0; round < 8; ++round) {
+        if (document)
+            document->updateLayoutIgnorePendingStylesheets();
+        view->updateLayoutAndStyleIfNeededRecursive();
+        if (!document || !document->cachedResourceLoader().requestCount())
+            break;
+        settleLoads();
+    }
+    // Image decoding and load events are run-loop tasks. Give them a chance to run, then lay out again.
+    for (int i = 0; i < 200; ++i)
+        RunLoop::cycle();
+    if (document)
         document->updateLayoutIgnorePendingStylesheets();
     view->updateLayoutAndStyleIfNeededRecursive();
 

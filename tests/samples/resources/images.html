@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Image sample</title>
+<style>
+  body { margin: 16px; background: #eceff1; font: 14px "DejaVu Sans", sans-serif; }
+  .row { display: flex; gap: 16px; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { margin-top: 4px; color: #455a64; }
+  .bg { width: 140px; height: 90px; background: url(swatch.svg) center / cover no-repeat, #b0bec5; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <figure><img src="photo.png" width="140" height="105" alt=""><figcaption>PNG img</figcaption></figure>
+    <figure><img src="swatch.svg" width="140" height="70" alt=""><figcaption>SVG img</figcaption></figure>
+    <figure><div class="bg"></div><figcaption>SVG background</figcaption></figure>
+  </div>
+</body>
+</html>

@@ -17,8 +17,11 @@ set(margen_PRIVATE_INCLUDE_DIRECTORIES ${CMAKE_BINARY_DIR})
 
 # Sources shared by the tools.
 set(margen_COMMON_SOURCES
+    FileProvider.cpp
+    MargenLoaderStrategy.cpp
     MargenPlatformStrategies.cpp
     RenderPage.cpp
+    WebKitDefaults.cpp
 )
 
 # Link check: proves the pieces link and run.

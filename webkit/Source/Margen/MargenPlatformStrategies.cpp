@@ -27,12 +27,15 @@
  * Margen: derived from Tools/TestWebKitAPI/Tests/WebCore/TestPlatformStrategies.cpp in WebKit
  * (WebKitGTK 2.54.3). Modified for Margen on 2026-11-19: renamed, and intended to become the
  * embedding layer's platform strategies (loader strategy = resource provider, pasteboard
- * strategy = clipboard hook). The original licence above applies to this file.
+ * strategy = clipboard hook). The loader strategy now lives in MargenLoaderStrategy.cpp (Margen-authored,
+ * LGPL-2.1-or-later). The original licence above applies to this file.
  */
 
 
 #include "config.h"
 #include "MargenPlatformStrategies.h"
+
+#include "MargenLoaderStrategy.h"
 
 #include <WebCore/BlobRegistry.h>
 #include <WebCore/Color.h>
@@ -55,42 +58,6 @@ namespace {
 
 // Stubs for now. M4 turns the loader strategy into the resource provider and the pasteboard
 // strategy into the clipboard hook.
-class MargenLoaderStrategy final : public LoaderStrategy {
-public:
-    void loadResource(LocalFrame&, CachedResource&, ResourceRequest&&, const ResourceLoaderOptions&, CompletionHandler<void(RefPtr<SubresourceLoader>&&)>&&) final { }
-    void loadResourceSynchronously(FrameLoader&, ResourceLoaderIdentifier, const ResourceRequest&, ClientCredentialPolicy, const FetchOptions&, const HTTPHeaderMap&, ResourceError&, ResourceResponse&, Vector<uint8_t>&) final { }
-    void pageLoadCompleted(Page&) final { }
-    void browsingContextRemoved(LocalFrame&) final { }
-    void remove(ResourceLoader*) final { }
-    void setDefersLoading(ResourceLoader&, bool) final { }
-    void crossOriginRedirectReceived(ResourceLoader*, const URL&) final { }
-    void servePendingRequests(ResourceLoadPriority) final { }
-    void suspendPendingRequests() final { }
-    void resumePendingRequests() final { }
-    void startPingLoad(LocalFrame&, ResourceRequest&, const HTTPHeaderMap&, const FetchOptions&, ContentSecurityPolicyImposition, PingLoadCompletionHandler&&) final { }
-    void preconnectTo(FrameLoader&, ResourceRequest&&, StoredCredentialsPolicy, ShouldPreconnectAsFirstParty, PreconnectCompletionHandler&&) final { }
-    void setCaptureExtraNetworkLoadMetricsEnabled(bool) final { }
-    bool isOnLine() const final { return true; }
-    void addOnlineStateChangeListener(Function<void(bool)>&&) final { }
-    void isResourceLoadFinished(CachedResource&, CompletionHandler<void(bool)>&&) final { }
-
-    ResourceError cancelledError(const ResourceRequest&) const final { return { }; }
-    ResourceError blockedError(const ResourceRequest&) const final { return { }; }
-    bool isBlockedError(const ResourceError&) const final { return false; }
-    ResourceError blockedByContentBlockerError(const ResourceRequest&) const final { return { }; }
-    ResourceError cannotShowURLError(const ResourceRequest&) const final { return { }; }
-    ResourceError interruptedForPolicyChangeError(const ResourceRequest&) const final { return { }; }
-#if ENABLE(CONTENT_FILTERING)
-    ResourceError blockedByContentFilterError(const ResourceRequest&) const final { return { }; }
-#endif
-    ResourceError cannotShowMIMETypeError(const ResourceResponse&) const final { return { }; }
-    ResourceError fileDoesNotExistError(const ResourceResponse&) const final { return { }; }
-    ResourceError httpsUpgradeRedirectLoopError(const ResourceRequest&) const final { return { }; }
-    ResourceError httpNavigationWithHTTPSOnlyError(const ResourceRequest&) const final { return { }; }
-    bool isHttpNavigationWithHTTPSOnlyError(const ResourceError&) const final { return false; }
-    ResourceError pluginWillHandleLoadError(const ResourceResponse&) const final { return { }; }
-};
-
 class MargenPasteboardStrategy final : public PasteboardStrategy {
 public:
 #if PLATFORM(IOS_FAMILY)
@@ -168,7 +135,7 @@ public:
 
 class MargenPlatformStrategies final : public PlatformStrategies {
 private:
-    LoaderStrategy* createLoaderStrategy() final { return new MargenLoaderStrategy; }
+    LoaderStrategy* createLoaderStrategy() final { return Margen::createLoaderStrategy(); }
     PasteboardStrategy* createPasteboardStrategy() final { return new MargenPasteboardStrategy; }
     MediaStrategy* createMediaStrategy() final { return new MargenMediaStrategy; }
     BlobRegistry* createBlobRegistry() final { return new MargenBlobRegistry; }

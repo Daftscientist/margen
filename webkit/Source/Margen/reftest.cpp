@@ -12,6 +12,7 @@
 //
 // Usage: margen_reftest --root DIR [--size WxH]
 
+#include "FileProvider.h"
 #include "RenderPage.h"
 #include <algorithm>
 #include <cstdio>
@@ -62,7 +63,9 @@ std::shared_ptr<Margen::Bitmap> render(Context& context, const std::string& path
     std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 
     auto bitmap = std::make_shared<Margen::Bitmap>();
-    if (!Margen::renderDocument(content, mimeTypeForPath(path), "file://" + context.root + "/" + path, context.width, context.height, *bitmap, error))
+    // WPT tests use root-relative URLs (/fonts/Ahem.ttf), so documents live at the WPT virtual origin;
+    // the provider maps that origin onto --root. The URL is only a string: nothing is fetched.
+    if (!Margen::renderDocument(content, mimeTypeForPath(path), "http://web-platform.test/" + path, context.width, context.height, *bitmap, error))
         return nullptr;
 
     if (context.cache.size() > 128)
@@ -127,6 +130,7 @@ int main(int argc, char** argv)
         return 2;
     }
 
+    Margen::setResourceProvider(Margen::makeFileProvider(context.root, "http://web-platform.test"));
     Margen::initializeEngine();
 
     std::string line;

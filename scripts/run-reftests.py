@@ -253,6 +253,7 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--tests", default=None, help="file with one test id per line (overrides --tier's list)")
     ap.add_argument("--name", default=None)
     args = ap.parse_args()
 
@@ -260,6 +261,9 @@ def main():
         sys.exit("missing %s: build margen_reftest first (scripts/build.sh margen_reftest)" % BIN)
     nodes = load_nodes()
     tests = select_tests(args.tier)
+    if args.tests:
+        with open(args.tests) as f:
+            tests = [line.strip() for line in f if line.strip()]
     if args.limit:
         tests = tests[:args.limit]
     name = args.name or time.strftime("%Y%m%d-%H%M%S")
