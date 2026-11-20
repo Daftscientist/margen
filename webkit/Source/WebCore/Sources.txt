@@ -2309,4 +2309,3 @@ UserAgentStyleSheetsData.cpp
 // IDL bindings
 // FIXME: We should probably move these into ${DerivedSources}/bindings/js/ so they get bundled with the custom bindings.
 
-JSWindowEventHandlers+Gamepad.cpp

@@ -1,10 +1,37 @@
 #!/usr/bin/env bash
 # Configure the HTML+CSS renderer build (PORT=GTK platform layer in MARGEN mode).
-# Usage: scripts/configure.sh [extra cmake args]      env: BUILD_DIR, BUILD_TYPE
+# Usage: scripts/configure.sh [--sanitize] [--profile core|full] [extra cmake args]      env: BUILD_DIR, BUILD_TYPE
+#   --sanitize        AddressSanitizer + UBSan tree (default dir build/asan, -O1); delete after use (PROJECT.md 2.4)
+#   --profile NAME    named flag set (default dir build/profile-NAME): `full` is the default build; `core` drops
+#                     the interaction runtime and image encoders (see PROJECT.md section 3 and docs/DECISIONS.md)
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
-BUILD_DIR="${BUILD_DIR:-$PROJECT_ROOT/build/htmlcss}"
+SANITIZE=0; PROFILE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sanitize) SANITIZE=1; shift ;;
+    --profile) PROFILE="$2"; shift 2 ;;
+    *) break ;;
+  esac
+done
+DEFAULT_DIR="$PROJECT_ROOT/build/htmlcss"
+[ "$SANITIZE" = 1 ] && DEFAULT_DIR="$PROJECT_ROOT/build/asan"
+[ -n "$PROFILE" ] && DEFAULT_DIR="$PROJECT_ROOT/build/profile-$PROFILE"
+BUILD_DIR="${BUILD_DIR:-$DEFAULT_DIR}"
+VARIANT=()
+if [ "$SANITIZE" = 1 ]; then
+  RES="$("$PROJECT_ROOT/scripts/fetch-clang-rt.sh")"
+  RTFLAG="-resource-dir=$RES"
+  LLD_FLAGS="$LLD_FLAGS $RTFLAG"
+  VARIANT+=("-DCMAKE_C_FLAGS=$RTFLAG" "-DCMAKE_CXX_FLAGS=$RTFLAG")
+  VARIANT+=(-DENABLE_SANITIZERS=address,undefined "-DCMAKE_C_FLAGS_RELEASE=-O1 -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG")
+fi
+case "$PROFILE" in
+  ""|full) ;;
+  core) VARIANT+=(-DMARGEN_PROFILE_CORE=ON) ;;
+  *) echo "unknown profile $PROFILE" >&2; exit 1 ;;
+esac
 BUILD_TYPE="${BUILD_TYPE:-Release}"
 mkdir -p "$BUILD_DIR"
 
@@ -51,4 +78,4 @@ cmake -S "$PROJECT_ROOT/webkit" -B "$BUILD_DIR" -G Ninja \
   "-DCMAKE_EXE_LINKER_FLAGS=$LLD_FLAGS" \
   "-DCMAKE_SHARED_LINKER_FLAGS=$LLD_FLAGS" \
   "-DCMAKE_MODULE_LINKER_FLAGS=$LLD_FLAGS" \
-  "${COMPONENTS[@]}" "${JSC[@]}" "${FEATURES[@]}" "$@"
+  "${COMPONENTS[@]}" "${JSC[@]}" "${FEATURES[@]}" "${VARIANT[@]}" "$@"
