@@ -2297,7 +2297,7 @@ FrameTreeSyncData.cpp
 HTMLElementFactory.cpp
 HTMLEntityTable.cpp
 MathMLElementFactory.cpp
-SVGElementFactory.cpp @cost:4
+SVGElementFactory.cpp @no-unify
 StyleBuilderGenerated.cpp @cost:13
 StyleChangedAnimatablePropertiesGenerated.cpp @cost:6
 StyleComputedStyleProperties.cpp @cost:6
@@ -2309,4 +2309,3 @@ UserAgentStyleSheetsData.cpp
 // IDL bindings
 // FIXME: We should probably move these into ${DerivedSources}/bindings/js/ so they get bundled with the custom bindings.
 
-JSWindowEventHandlers+Gamepad.cpp

@@ -2300,41 +2300,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     ${WebCore_DERIVED_SOURCES_DIR}/HTMLElementTypeHelpers.h
     ${WebCore_DERIVED_SOURCES_DIR}/HTMLNames.h
     ${WebCore_DERIVED_SOURCES_DIR}/HTTPHeaderNames.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSAbstractRange.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSBlob.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSCSSRule.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSCSSRuleList.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSCSSStyleDeclaration.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSDOMImplementation.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSDOMWindow.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSDeprecatedCSSOMCounter.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSDeprecatedCSSOMRGBColor.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSDeprecatedCSSOMRect.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSDeprecatedCSSOMValue.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSDocument.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSElement.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSEvent.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSEventTarget.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSFile.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSHTMLCollection.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSHTMLOptionsCollection.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSImageData.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSMediaList.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSNamedNodeMap.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSNode.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSNodeIterator.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSNodeList.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSNotification.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSOffscreenCanvas.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSRange.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSReadableStreamDefaultController.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSStyleSheet.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSStyleSheetList.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSTreeWalker.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSWebKitJSHandle.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSWebKitNodeSnapshot.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSXPathExpression.h
-    ${WebCore_DERIVED_SOURCES_DIR}/JSXPathResult.h
     ${WebCore_DERIVED_SOURCES_DIR}/MathMLNames.h
     ${WebCore_DERIVED_SOURCES_DIR}/Namespace.h
     ${WebCore_DERIVED_SOURCES_DIR}/NodeName.h
@@ -2347,7 +2312,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     ${WebCore_DERIVED_SOURCES_DIR}/TagName.h
     ${WebCore_DERIVED_SOURCES_DIR}/UserAgentParts.h
     ${WebCore_DERIVED_SOURCES_DIR}/UserAgentStyleSheets.h
-    ${WebCore_DERIVED_SOURCES_DIR}/WebCoreJSBuiltinInternals.h
     ${WebCore_DERIVED_SOURCES_DIR}/WebCoreLogDefinitions.h
     ${WebCore_DERIVED_SOURCES_DIR}/WebCoreVirtualLogFunctions.h
     ${WebCore_DERIVED_SOURCES_DIR}/WebKitFontFamilyNames.h
