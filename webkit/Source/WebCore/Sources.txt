@@ -2297,7 +2297,7 @@ FrameTreeSyncData.cpp
 HTMLElementFactory.cpp
 HTMLEntityTable.cpp
 MathMLElementFactory.cpp
-SVGElementFactory.cpp @cost:4
+SVGElementFactory.cpp @no-unify
 StyleBuilderGenerated.cpp @cost:13
 StyleChangedAnimatablePropertiesGenerated.cpp @cost:6
 StyleComputedStyleProperties.cpp @cost:6
