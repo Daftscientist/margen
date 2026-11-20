@@ -99,8 +99,6 @@ public:
     WEBCORE_EXPORT void setMathFontFamily(const String&, UScriptCode = USCRIPT_COMMON);
     WEBCORE_EXPORT const String& mathFontFamily(UScriptCode = USCRIPT_COMMON) const LIFETIME_BOUND;
 
-    WEBCORE_EXPORT void setMinimumDOMTimerInterval(Seconds); // Initialized to DOMTimer::defaultMinimumInterval().
-    Seconds minimumDOMTimerInterval() const { return m_minimumDOMTimerInterval; }
 
 #if ENABLE(TEXT_AUTOSIZING)
     float oneLineTextMultiplierCoefficient() const { return m_oneLineTextMultiplierCoefficient; }
@@ -154,10 +152,8 @@ protected:
     void storageBlockingPolicyChanged();
     void backgroundShouldExtendBeyondPageChanged();
     void scrollingPerformanceTestingEnabledChanged();
-    void hiddenPageDOMTimerThrottlingStateChanged();
     void hiddenPageCSSAnimationSuspensionEnabledChanged();
     void resourceUsageOverlayVisibleChanged();
-    void iceCandidateFilteringEnabledChanged();
 #if ENABLE(TEXT_AUTOSIZING)
     void shouldEnableTextAutosizingBoostChanged();
     void textAutosizingUsesIdempotentModeChanged();
@@ -172,7 +168,6 @@ protected:
 
     WeakPtr<Page> m_page;
 
-    Seconds m_minimumDOMTimerInterval;
 
     Timer m_setImageLoadingSettingsTimer;
 

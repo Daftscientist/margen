@@ -63,7 +63,6 @@ static void invalidateAfterGenericFamilyChange(Page* page)
 
 SettingsBase::SettingsBase(Page* page)
     : m_page(page)
-    , m_minimumDOMTimerInterval(DOMTimer::defaultMinimumInterval())
     , m_setImageLoadingSettingsTimer(*this, &SettingsBase::imageLoadingSettingsTimerFired)
 {
 }
@@ -189,22 +188,6 @@ void SettingsBase::setMathFontFamily(const String& family, UScriptCode script)
         invalidateAfterGenericFamilyChange(protect(m_page).get());
 }
 
-void SettingsBase::setMinimumDOMTimerInterval(Seconds interval)
-{
-    auto oldTimerInterval = std::exchange(m_minimumDOMTimerInterval, interval);
-
-    if (!m_page)
-        return;
-
-    for (RefPtr frame = m_page->mainFrame(); frame; frame = frame->tree().traverseNext()) {
-        RefPtr localFrame = dynamicDowncast<LocalFrame>(frame);
-        if (!localFrame)
-            continue;
-        if (RefPtr document = localFrame->document())
-            document->adjustMinimumDOMTimerInterval(oldTimerInterval);
-    }
-}
-
 void SettingsBase::setMediaContentTypesRequiringHardwareSupport(const String& contentTypes)
 {
     m_mediaContentTypesRequiringHardwareSupport.shrink(0);
@@ -295,8 +278,6 @@ void SettingsBase::setAllowedMediaCaptionFormatTypes(const String& types)
 
 void SettingsBase::resetToConsistentState()
 {
-    m_minimumDOMTimerInterval = DOMTimer::defaultMinimumInterval();
-
     setAllowedMediaContainerTypes(std::nullopt);
     setAllowedMediaCodecTypes(std::nullopt);
     setAllowedMediaVideoCodecIDs(std::nullopt);
@@ -384,17 +365,6 @@ void SettingsBase::imageLoadingSettingsTimerFired()
         protect(document->cachedResourceLoader())->setImagesEnabled(m_page->settings().areImagesEnabled());
         protect(document->cachedResourceLoader())->setAutoLoadImages(m_page->settings().loadsImagesAutomatically());
     }
-}
-
-void SettingsBase::iceCandidateFilteringEnabledChanged()
-{
-    if (!m_page)
-        return;
-
-    if (m_page->settings().iceCandidateFilteringEnabled())
-        protect(m_page)->enableICECandidateFiltering();
-    else
-        protect(m_page)->disableICECandidateFiltering();
 }
 
 #if ENABLE(TEXT_AUTOSIZING)
@@ -503,12 +473,6 @@ void SettingsBase::scrollingPerformanceTestingEnabledChanged()
 
     if (RefPtr view = localMainFrame->view())
         view->setScrollingPerformanceTestingEnabled(page->settings().scrollingPerformanceTestingEnabled());
-}
-
-void SettingsBase::hiddenPageDOMTimerThrottlingStateChanged()
-{
-    if (m_page)
-        protect(m_page)->hiddenPageDOMTimerThrottlingStateChanged();
 }
 
 void SettingsBase::hiddenPageCSSAnimationSuspensionEnabledChanged()

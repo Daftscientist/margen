@@ -380,22 +380,16 @@ void RenderLayerScrollableArea::scrollTo(const ScrollPosition& position)
         // If we're in the middle of layout, we'll just update layers once layout has finished.
         view.frameView().updateLayerPositionsAfterOverflowScroll(m_layer);
 
-        if (!m_updatingMarqueePosition) {
-            // Avoid updating compositing layers if, higher on the stack, we're already updating layer
-            // positions. Updating layer positions requires a full walk of up-to-date RenderLayers, and
-            // in this case we're still updating their positions; we'll update compositing layers later
-            // when that completes.
-            if (usesCompositedScrolling()) {
-                m_layer.setNeedsCompositingGeometryUpdate();
+        if (usesCompositedScrolling()) {
+            m_layer.setNeedsCompositingGeometryUpdate();
 
-                // Scroll position can affect the location of a composited descendant (which may be a sibling in z-order),
-                // so trigger a descendant walk from the stacking context.
-                if (auto* paintParent = m_layer.stackingContext())
-                    paintParent->setDescendantsNeedUpdateBackingAndHierarchyTraversal();
-            }
-
-            updateCompositingLayersAfterScroll();
+            // Scroll position can affect the location of a composited descendant (which may be a sibling in z-order),
+            // so trigger a descendant walk from the stacking context.
+            if (auto* paintParent = m_layer.stackingContext())
+                paintParent->setDescendantsNeedUpdateBackingAndHierarchyTraversal();
         }
+
+        updateCompositingLayersAfterScroll();
 
         // Update regions, scrolling may change the clip of a particular region.
         protect(renderer.document())->invalidateRenderingDependentRegions();
@@ -496,26 +490,6 @@ int RenderLayerScrollableArea::scrollHeight() const
         const_cast<RenderLayerScrollableArea*>(this)->computeScrollDimensions();
     // FIXME: This should use snappedIntSize() instead with absolute coordinates.
     return m_scrollHeight;
-}
-
-void RenderLayerScrollableArea::updateMarqueePosition()
-{
-    if (!m_marquee)
-        return;
-
-    SetForScope updatingMarqueePosition(m_updatingMarqueePosition, true);
-    m_marquee->updateMarqueePosition();
-}
-
-void RenderLayerScrollableArea::createOrDestroyMarquee()
-{
-    auto& renderer = m_layer.renderer();
-    if (renderer.isHTMLMarquee() && renderer.style().marqueeBehavior() != MarqueeBehavior::None && renderer.isRenderBox()) {
-        if (!m_marquee)
-            m_marquee = makeUnique<RenderMarquee>(&m_layer);
-        m_marquee->updateMarqueeStyle();
-    } else if (m_marquee)
-        m_marquee = nullptr;
 }
 
 bool RenderLayerScrollableArea::scrollsOverflow() const

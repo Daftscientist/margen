@@ -3847,7 +3847,6 @@ HiddenPageDOMTimerThrottlingAutoIncreases:
   type: bool
   status: embedder
   humanReadableName: "Hidden page DOM timer throttling auto-increases"
-  webcoreOnChange: hiddenPageDOMTimerThrottlingStateChanged
   defaultValue:
     WebKitLegacy:
       default: false
@@ -3861,7 +3860,6 @@ HiddenPageDOMTimerThrottlingEnabled:
   status: embedder
   humanReadableName: "Hidden page DOM timer throttling"
   humanReadableDescription: "Enable hidden page DOM timer throttling"
-  webcoreOnChange: hiddenPageDOMTimerThrottlingStateChanged
   defaultValue:
     WebKitLegacy:
       default: false
@@ -3917,7 +3915,6 @@ ICECandidateFilteringEnabled:
   type: bool
   status: internal
   category: dom
-  webcoreOnChange: iceCandidateFilteringEnabledChanged
   inspectorOverride: true
   humanReadableName: "Enable ICE Candidate Filtering"
   humanReadableDescription: "Enable ICE Candidate Filtering"

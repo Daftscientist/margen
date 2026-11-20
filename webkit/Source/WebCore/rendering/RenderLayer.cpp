@@ -1414,10 +1414,6 @@ void RenderLayer::recursiveUpdateLayerPositions(OptionSet<UpdateLayerPositionsFl
 #endif
     }
 
-    // FIXME: Verify?
-    if (mode == Write && m_scrollableArea)
-        m_scrollableArea->updateMarqueePosition();
-
     if (renderer().isFixedPositioned() && renderer().settings().acceleratedCompositingForFixedPositionEnabled()) {
         bool intersectsViewport = compositor().fixedLayerIntersectsViewport(*this);
         LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, intersectsViewport == m_isFixedIntersectingViewport);
@@ -1618,9 +1614,6 @@ void RenderLayer::recursiveUpdateLayerPositionsAfterScroll(OptionSet<UpdateLayer
     // We don't update our reflection as scrolling is a translation which does not change the size()
     // of an object, thus RenderReplica will still repaint itself properly as the layer position was
     // updated above.
-
-    if (m_scrollableArea)
-        m_scrollableArea->updateMarqueePosition();
 }
 
 void RenderLayer::updateBlendMode()
@@ -6274,7 +6267,6 @@ void RenderLayer::styleChanged(Style::Difference diff, const Style::ComputedStyl
     }
 
     if (m_scrollableArea) {
-        m_scrollableArea->createOrDestroyMarquee();
         m_scrollableArea->updateScrollbarsAfterStyleChange(oldStyle);
     }
     // Overlay scrollbars can make this layer self-painting so we need

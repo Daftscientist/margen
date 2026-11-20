@@ -378,17 +378,6 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlockFlow::computeIntrinsicLogicalWidths
     if (needAdjustIntrinsicLogicalWidthsForColumns)
         adjustIntrinsicLogicalWidthsForColumns(minLogicalWidth, maxLogicalWidth);
 
-    auto resetMinimumWidthForMarqueeIfApplicable = [&] {
-        if (style().textWrapMode() != TextWrapMode::NoWrap || !layer())
-            return;
-        CheckedPtr scrollableArea = layer()->scrollableArea();
-        if (!scrollableArea || !scrollableArea->marquee() || !scrollableArea->marquee()->isHorizontal())
-            return;
-        // A horizontal marquee has no minimum width.
-        minLogicalWidth = { };
-    };
-    resetMinimumWidthForMarqueeIfApplicable();
-
     if (auto* cell = dynamicDowncast<RenderTableCell>(*this)) {
         auto [tableCellWidth, usedZoom] = cell->styleOrColLogicalWidth();
         if (auto fixedTableCellWidth = tableCellWidth.tryFixed(); fixedTableCellWidth && fixedTableCellWidth->isPositive())

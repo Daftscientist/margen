@@ -28,6 +28,7 @@
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "ComposedTreeAncestorIterator.h"
+#include "DOMWindow.h"
 #include "DocumentPage.h"
 #include "DocumentQuirks.h"
 #include "Element.h"

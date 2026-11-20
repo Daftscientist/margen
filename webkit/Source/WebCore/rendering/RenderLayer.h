@@ -91,7 +91,6 @@ class RenderLayerBacking;
 class RenderLayerCompositor;
 class RenderLayerFilters;
 class RenderLayerScrollableArea;
-class RenderMarquee;
 class RenderReplica;
 class RenderScrollbarPart;
 class RenderSVGHiddenContainer;

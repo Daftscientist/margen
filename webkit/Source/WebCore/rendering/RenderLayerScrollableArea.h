@@ -51,7 +51,6 @@
 
 namespace WebCore {
 
-class RenderMarquee;
 
 class RenderLayerScrollableArea final : public ScrollableArea, public CanMakeCheckedPtr<RenderLayerScrollableArea> {
     WTF_MAKE_TZONE_ALLOCATED(RenderLayerScrollableArea);
@@ -72,9 +71,6 @@ public:
 
     void clear();
 
-    RenderMarquee* marquee() const { return m_marquee.get(); }
-    void updateMarqueePosition();
-    void createOrDestroyMarquee();
 
     void restoreScrollPosition();
 
@@ -102,10 +98,6 @@ public:
     void scrollToXPosition(int x, const ScrollPositionChangeOptions&);
     void scrollToYPosition(int y, const ScrollPositionChangeOptions&);
     void setScrollPosition(const ScrollPosition&, const ScrollPositionChangeOptions&);
-
-    // These are only used by marquee.
-    void scrollToXOffset(int x) { scrollToOffset(ScrollOffset(x, scrollOffset().y()), ScrollPositionChangeOptions::createProgrammaticUnclamped()); }
-    void scrollToYOffset(int y) { scrollToOffset(ScrollOffset(scrollOffset().x(), y), ScrollPositionChangeOptions::createProgrammaticUnclamped()); }
 
     bool NODELETE scrollsOverflow() const;
     bool hasScrollableHorizontalOverflow() const;
@@ -313,7 +305,6 @@ private:
 #endif
     bool m_requiresScrollPositionReconciliation { false };
     bool m_containsDirtyOverlayScrollbars { false };
-    bool m_updatingMarqueePosition { false };
     
     bool m_isRegisteredForAnimatedScroll { false };
 
@@ -337,7 +328,6 @@ private:
     RenderPtr<RenderScrollbarPart> m_scrollCorner;
     RenderPtr<RenderScrollbarPart> m_resizer;
 
-    std::unique_ptr<RenderMarquee> m_marquee;
 
     std::unique_ptr<ScrollAnchoringController> m_scrollAnchoringController;
 };
