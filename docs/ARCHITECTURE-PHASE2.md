@@ -32,7 +32,7 @@ No rewrite of WebCore in Rust is involved. The C++ implementations stay; they ar
 |---|---|---|---|
 | WTF strings (`StringImpl::create`) | 0.95 MB | 3.0% | the support base |
 | CSS tokenizer (`CSSTokenizer`) | 0.64 MB | 2.0% | **extracted: `cssparse`** |
-| HTML tokenizer (`HTMLTokenizer`) | 0.64 MB | 2.1% | candidate `htmltok` |
+| HTML tokenizer (`HTMLTokenizer`) | 0.64 MB | 2.1% | **extracted: `htmlparse`** |
 | Image decoding (`ImageDecoder::create`) | 0.61 MB | 1.9% | candidate `imgcodec`; libpng, libjpeg, libwebp external |
 | Text shaping (`FontCascade`, `FontCache`) | 1.39 MB | 4.4% | candidate `textshape`; HarfBuzz, FreeType, fontconfig, ICU external |
 | CSS selector parsing (`CSSSelectorParser::parseSelectorList`) | 1.73 MB | 5.5% | candidate for `cssparse` |
@@ -49,6 +49,23 @@ Result: the leaf components are cleanly separable today, each with a closure of 
 3. `Document::~Document`/`removedLastRef` to `Style::Scope` to `ExtensionStyleSheets` to `StyleSheetContents::parseString`: documents own style scopes which own the parser.
 4. `Style::AnchorPositionEvaluator` to `LocalFrameView` to `Page` to `BackForwardCache` to `RenderTreeBuilder` to `RenderBlockFlow`: style evaluation reaches layout and page teardown.
 
+## Measured seams (what the C++ cuts amount to)
+
+`scripts/seams.sh NAME ROOT_REGEX FORBIDDEN_REGEX` finds the interface a component needs: it repeatedly takes the shortest dependency path from the component's roots to something it must not contain, cuts the last edge, and lists the cuts, then reports the closure left with every seam cut and the foreign classes the cuts land on (`symbol-closure.py --seams`). Results on this tree:
+
+| Component | Seams (cut edges) | Closure after cuts | Foreign classes reached (cut edges) |
+|---|---|---|---|
+| CSS stylesheet and value parsing (no document, loader, render) | 374 | 5.4 MB | `Style` value types 191 (these belong inside the component, not foreign), `Node` 26, `CachedImageClient` 22, `Document` 20, `CachedResourceClient` 16, `Page` 11, `FontCascade` 8, `RenderView` 8, about 15 more |
+| DOM + HTML tree building (no style resolution, render tree, layout, page) | 1,865 | 14.9 MB | `Style` 300, `Page` 214, `ChromeClient` 183, `RenderObject` 152, `Element` 119, `LocalFrameView` 85, `FrameLoader` 59, `CachedResourceLoader` 53 |
+| Style resolution (no layout, page, loader) | 1,710 | 16.6 MB | `Page` 230, `ChromeClient` 183, `Style` 175, `RenderObject` 165, `LocalFrameView` 89, `FrameLoader` 86 |
+| Render tree + layout (no page, frame, loader, editing) | 972 | 20.5 MB | `Page` 377, `ChromeClient` 183, `Editor` 110, `FrameLoader` 59, `CachedResourceLoader` 58, `FrameSelection` 49, `EventHandler` 43 |
+
+Reading:
+
+1. CSS parsing is the first realistic big extraction: about 5 MB and roughly 100 real seams (loader handles inside image and font values, `Node`/`Document` reached from value conversion), the rest are value types it owns. Next crate after the leaf set: `cssparse` growing from tokenizer to selectors, values and stylesheets.
+2. For DOM, style and layout, about 95% of the cut edges land on one small set of classes, the page runtime (`Page`, `ChromeClient`, `Chrome`, `FrameLoader`, `LocalFrame`/`LocalFrameView`, `Editor`, `FrameSelection`, `EventHandler`, `CachedResourceLoader`, `AXObjectCache`). Putting that behind one interface (the Embedder interface of the Phase 1 design, now an engineering need) is the single most valuable cut: it separates the engine core from the runtime and is what `pagerun`/`hostbridge` model.
+3. After the page runtime is cut, DOM, style and render/layout are still one 15 to 20 MB mutually dependent block (`Style` 300 from DOM, `RenderObject` 152 from DOM and 165 from style). Separating them needs many more cuts; until then the core is one native crate with stage entry points, and `domtree`/`cssstyle`/`rendertree`/`boxlayout` are Rust APIs over that one component. Stopping at a stage still avoids linking everything above it where the linker can drop it, which `check-isolation.sh` measures per example. This is the honest limit of what independence the middle stages can have in the near term.
+
 ## Crate map and status
 
 | Crate | Owns | Native closure goal | Status |
@@ -56,7 +73,7 @@ Result: the leaf components are cleanly separable today, each with a closure of 
 | `margen-wtf` | WTF on the system allocator | libc, glib, ICU | **done**, builds isolated |
 | `margen-build` | build-script helper | none | **done** |
 | `cssparse` | CSS Syntax tokenizer (later: selector parsing, rule structure) | tokenizer + WTF | **tokenizer done**, isolation test passes |
-| `htmltok` | HTML tokenizer | tokenizer + WTF + entity table | next |
+| `htmlparse` | HTML tokenizer (tree builder joins when `domtree` exists) | tokenizer + entity table + WTF | **tokenizer done**, isolation test passes (1.9 MB test binary, 19 WebCore classes) |
 | `imgcodec` | image decoding to pixels | decoders + WTF | next |
 | `textshape` | fonts, metrics, shaping | font stack | next |
 | `paintlist`, `pixpaint` | display list; Skia raster | recorder / Skia | after the leaf set |
@@ -94,8 +111,9 @@ The existing engine (`webkit/Source/Margen`, the Phase 1 library, viewer and too
 
 ## Order of work
 
-1. Done: tooling (closure, directory dependencies, extraction, isolation), `margen-wtf`, `cssparse` tokenizer.
-2. Leaf crates: `htmlparse` tokenizer, selector parsing, `imgcodec`, `textshape`, `paintlist`/`pixpaint`, each with an isolation test.
-3. Core cuts in the order above, with measured closures.
-4. `domtree`, `markdom`, `cssstyle`, `rendertree`, `boxlayout`, `docshot`, `axtree`, then `pagerun`, `hostbridge`, `pageview`, the `margen` facade and the examples (`parse-dom`, `resolve-css`, `inspect-layout`, `render-png`, `interactive-view`).
-5. Parity: the Phase 1 test suites run through the crate pipeline.
+1. Done: tooling (closure, directory dependencies, seams, extraction, isolation), `margen-wtf`, `cssparse` tokenizer, `htmlparse` tokenizer.
+2. Leaf crates: `imgcodec`, `textshape`, `paintlist`/`pixpaint`; `cssparse` growing to selectors, values and stylesheets (5 MB, about 100 real seams); each with an isolation test.
+3. Page runtime behind one interface (the dominant cut for DOM, style and layout).
+4. Remaining core cuts in the order above, with measured closures.
+5. `domtree`, `markdom, `cssstyle`, `rendertree`, `boxlayout`, `docshot`, `axtree`, then `pagerun`, `hostbridge`, `pageview`, the `margen` facade and the examples (`parse-dom`, `resolve-css`, `inspect-layout`, `render-png`, `interactive-view`).
+6. Parity: the Phase 1 test suites run through the crate pipeline.

@@ -51,7 +51,7 @@ def main():
             sources += [l.strip() for l in open(s[1:]) if l.strip()]
         else:
             sources.append(s)
-    sources = [s if os.path.isabs(s) else os.path.join(webkit, s) for s in sources]
+    sources = [os.path.join(build, s[6:]) if s.startswith('build:') else (s if os.path.isabs(s) else os.path.join(webkit, s)) for s in sources]
     exclude = re.compile(a.exclude) if a.exclude else None
 
     def scan(src):
@@ -159,13 +159,19 @@ def main():
             shutil.copy2(path, target)
         manifest.append((os.path.relpath(target, a.dest), origin, sha(path)))
 
-    # the sources themselves
-    for src in sources:
+    # the sources themselves (generated ones come from the build tree)
+    def vend(src):
+        if src.startswith(build + os.sep):
+            brel = os.path.relpath(src, build)
+            return os.path.join(dest, 'generated', brel), 'build:' + brel
         rel = os.path.relpath(src, webkit)
-        target = os.path.join(dest, rel)
+        return os.path.join(dest, rel), rel
+
+    for src in sources:
+        target, origin = vend(src)
         os.makedirs(os.path.dirname(target), exist_ok=True)
         shutil.copy2(src, target)
-        manifest.append((os.path.relpath(target, a.dest), rel, sha(src)))
+        manifest.append((os.path.relpath(target, a.dest), origin, sha(src)))
 
     manifest = sorted(set(manifest))
     with open(os.path.join(a.dest, 'native', 'MANIFEST.tsv'), 'w') as f:
@@ -185,7 +191,7 @@ def main():
     # sources list (relative to the crate) for build.rs
     with open(os.path.join(a.dest, 'native', 'sources.txt'), 'w') as f:
         for src in sorted(sources):
-            f.write(os.path.relpath(os.path.join(dest, os.path.relpath(src, webkit)), a.dest) + '\n')
+            f.write(os.path.relpath(vend(src)[0], a.dest) + '\n')
     total = sum(os.path.getsize(os.path.join(a.dest, m[0])) for m in manifest)
     print('vendored %d files (%.1f MB), %d sources' % (len(manifest), total / 1e6, len(sources)))
     for p in problems:

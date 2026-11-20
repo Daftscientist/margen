@@ -1,0 +1,6 @@
+native/generated/WebCore/DerivedSources/HTMLEntityTable.cpp
+native/Source/WebCore/html/parser/HTMLEntityParser.cpp
+native/Source/WebCore/html/parser/HTMLEntitySearch.cpp
+native/Source/WebCore/html/parser/HTMLParserIdioms.cpp
+native/Source/WebCore/html/parser/HTMLTokenizer.cpp
+native/Source/WebCore/platform/text/SegmentedString.cpp

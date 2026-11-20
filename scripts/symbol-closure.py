@@ -191,7 +191,11 @@ def group_of(demangled, idx):
     return '?:' + (qualified[0] if qualified else s[:20])
 
 
+idx_global = None
+
+
 def main():
+    global idx_global
     ap = argparse.ArgumentParser()
     ap.add_argument('--build', required=True)
     ap.add_argument('--src', required=True)
@@ -201,10 +205,12 @@ def main():
     ap.add_argument('--list', type=int, default=0)
     ap.add_argument('--archives', default='lib/libWebCore.a,lib/libWTFGTK.a,lib/libPAL.a,lib/libbmalloc.a')
     ap.add_argument('--why', help='print the shortest dependency chain from the roots to the first symbol matching this regex')
+    ap.add_argument('--seams', help='regex of symbols the component must NOT reach: repeatedly cut the last edge of the shortest path to one and list the cuts')
     ap.add_argument('--find', action='store_true', help='only list global symbols matching the roots')
     ap.add_argument('roots', nargs='+')
     a = ap.parse_args()
 
+    idx_global = build_dir_index(a.src)
     if a.cache and os.path.exists(a.cache):
         g = pickle.load(open(a.cache, 'rb'))
     else:
@@ -268,6 +274,75 @@ def main():
             mang.append(m2.group(1) if m2 else nm)
         for n, d in zip(chain, demangle(mang)):
             print('  ->', d[:160])
+        return
+    if a.seams:
+        fr = re.compile(a.seams)
+        # demangled name of every named section (static functions included)
+        mang_all, node_ids = [], []
+        for n, nm in enumerate(node_name):
+            m3 = re.match(r'\.(?:text|rodata|data\.rel\.ro|data|bss|tbss|tdata)\.(?:unlikely\.|hot\.|startup\.)?(_Z.*)$', nm)
+            if m3:
+                mang_all.append(m3.group(1))
+                node_ids.append(n)
+        allnames = dict(zip(node_ids, demangle(mang_all)))
+        forbidden = {n for n, d in allnames.items() if fr.search(d)}
+        banned = set()
+        seams = []
+        while len(seams) < 6000:
+            parent = {r: None for r in roots if r not in forbidden}
+            queue = collections.deque(parent)
+            hit = None
+            while queue and hit is None:
+                n = queue.popleft()
+                e = edges.get(n)
+                if e is None:
+                    continue
+                for r in e.tolist():
+                    t = r if r >= 0 else defs.get(~r)
+                    if t is None or t in parent or (n, t) in banned:
+                        continue
+                    if t in forbidden:
+                        hit = (n, t)
+                        break
+                    parent[t] = n
+                    queue.append(t)
+            if hit is None:
+                break
+            banned.add(hit)
+            seams.append(hit)
+        # what remains reachable with every seam cut
+        seen2 = {r for r in roots if r not in forbidden}
+        stack = list(seen2)
+        while stack:
+            n = stack.pop()
+            e = edges.get(n)
+            if e is None:
+                continue
+            for r in e.tolist():
+                t = r if r >= 0 else defs.get(~r)
+                if t is None or t in seen2 or t in forbidden or (n, t) in banned:
+                    continue
+                seen2.add(t)
+                stack.append(t)
+        remaining = int(sum(int(node_size[n]) for n in seen2))
+        print('%d seams cut; component closure with all seams cut: %d sections, %.2f MB (whole engine %.1f MB)' % (
+            len(seams), len(seen2), remaining / 1e6, node_size.sum() / 1e6))
+        by_target = collections.Counter()
+        for src, dst in seams:
+            by_target[group_of(allnames.get(dst, '?'), build_dir_index.cache if False else idx_global)] += 1
+        print('seams by the subsystem they reach into:')
+        for k, v in by_target.most_common():
+            print('  %-34s %d' % (k, v))
+        cls = collections.Counter()
+        for src, dst in seams:
+            m4 = re.search(r'WebCore::([A-Za-z0-9_]+)', allnames.get(dst, ''))
+            cls[m4.group(1) if m4 else allnames.get(dst, '?')[:40]] += 1
+        print('foreign classes the component reaches (the interface to create), by number of cut edges:')
+        for k, v in cls.most_common(40):
+            print('  %-40s %d' % (k, v))
+        print('seams (component symbol -> foreign symbol):')
+        for src, dst in seams:
+            print('  %s  ->  %s' % (allnames.get(src, node_name[src])[:110], allnames.get(dst, node_name[dst])[:110]))
         return
     seen = np.zeros(len(node_size), dtype=bool)
     stack = list(roots)

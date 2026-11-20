@@ -12,7 +12,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 crate="$1"; forbidden="$2"; shift 2
 deps=("$@")
 
-tmp="/tmp/margen-isolation-src-$crate"   # stable path so cargo can reuse its fingerprints
+tmp="/tmp/margen-isolation-src"   # stable path so cargo can reuse its fingerprints
 rm -rf "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/crates" "$tmp/.cargo"
@@ -29,7 +29,7 @@ cp Cargo.lock "$tmp/" 2>/dev/null || true
 
 echo "== isolated build in $tmp (crates: $(ls "$tmp/crates" | tr '\n' ' '))"
 test ! -e "$tmp/webkit" && echo "no webkit/ tree present"
-target="/tmp/margen-isolation-target-$crate"
+target="/tmp/margen-isolation-target"
 ( cd "$tmp" && CARGO_TARGET_DIR="$target" cargo test --release -p "$crate" -j "${JOBS:-3}" 2>&1 | grep -E "^error|test result|FAILED|Finished" )
 
 # test binaries: older cargo layout (release/deps) or the newer per-package layout (release/build/<pkg>/<hash>/out)

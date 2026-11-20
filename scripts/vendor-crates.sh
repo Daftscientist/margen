@@ -10,7 +10,7 @@ REPO="$PWD"
 BUILD="${BUILD_DIR:-build/htmlcss}"
 N=scripts/native
 flags() { sed "s|@REPO@|$REPO|g" "$N/$1.flags" > "build/.vendor-$1.flags"; echo "build/.vendor-$1.flags"; }
-all=(margen-wtf cssparse)
+all=(margen-wtf cssparse htmlparse)
 crates=("${@:-${all[@]}}")
 for c in "${crates[@]}"; do
   rm -rf "crates/$c/native"
@@ -23,6 +23,10 @@ for c in "${crates[@]}"; do
       python3 scripts/extract-native.py --repo . --build "$BUILD" --flags "$(flags cssparse)" --dest crates/cssparse \
         --exclude '(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)' \
         --extra Source/WebCore/css/parser/CSSTokenizer.h @"$N/cssparse.sources" ;;
+    htmlparse)
+      python3 scripts/extract-native.py --repo . --build "$BUILD" --flags "$(flags htmlparse)" --dest crates/htmlparse \
+        --exclude '(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)' \
+        --extra Source/WebCore/html/parser/HTMLTokenizer.h @"$N/htmlparse.sources" ;;
     *) echo "unknown crate $c" >&2; exit 1 ;;
   esac
 done
