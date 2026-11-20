@@ -11,7 +11,6 @@
 #include <wtf/Platform.h>
 
 #include <WebCore/PlatformExportMacros.h>
-#include <JavaScriptCore/JSExportMacros.h>
 #include <pal/ExportMacros.h>
 
 #ifdef __cplusplus

@@ -29,7 +29,6 @@
 #include "ExceptionOr.h"
 #include "NodeList.h"
 #include "SecurityOriginData.h"
-#include "SelectorCompiler.h"
 #include <wtf/HashMap.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/Vector.h>

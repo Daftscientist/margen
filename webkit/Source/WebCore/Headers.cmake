@@ -317,7 +317,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     css/values/text-decoration/CSSTextShadow.h
 
-    cssjit/CompiledSelector.h
 
     dom/AbortSignal.h
     dom/AbstractRange.h
@@ -914,7 +913,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/LoaderMalloc.h
     loader/LoaderStrategy.h
     loader/LocalFrameLoaderClient.h
-    loader/MediaResourceLoader.h
     loader/MixedContentChecker.h
     loader/NavigationAction.h
     loader/NavigationIdentifier.h
@@ -1202,7 +1200,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/writing-tools/WritingToolsTypes.h
 
     platform/AbortableTaskQueue.h
-    platform/AudioEncoderActiveConfiguration.h
     platform/AudioSampleFormat.h
     platform/BoxExtents.h
     platform/BoxSides.h
@@ -1261,7 +1258,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/MediaDescription.h
     platform/MediaPromiseTypes.h
     platform/MediaSample.h
-    platform/MediaSamplesBlock.h
     platform/MediaSelectionOption.h
     platform/MediaSessionGroupIdentifier.h
     platform/MediaSessionIdentifier.h
@@ -1272,7 +1268,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/MessageTargetForTesting.h
     platform/NonSerializedDataIdentifier.h
     platform/NotImplemented.h
-    platform/NowPlayingManager.h
     platform/OrientationNotifier.h
     platform/PODInterval.h
     platform/PODIntervalTree.h
@@ -1291,13 +1286,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/PlatformEvent.h
     platform/PlatformExportMacros.h
     platform/PlatformKeyboardEvent.h
-    platform/PlatformMediaError.h
     platform/PlatformMouseEvent.h
     platform/PlatformPasteboard.h
     platform/PlatformScreen.h
-    platform/PlatformSpeechSynthesisUtterance.h
-    platform/PlatformSpeechSynthesisVoice.h
-    platform/PlatformSpeechSynthesizer.h
     platform/PlatformStrategies.h
     platform/PlatformTouchEvent.h
     platform/PlatformTouchPoint.h
@@ -1318,7 +1309,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/RectEdges.h
     platform/ReferrerPolicy.h
     platform/RegistrableDomain.h
-    platform/RemoteCommandListener.h
     platform/RubberbandingState.h
     platform/RunLoopObserver.h
     platform/ScreenOrientationManager.h
@@ -1341,15 +1331,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/ScrollingEffectsController.h
     platform/SearchPopupMenu.h
     platform/SelectionGeometry.h
-    platform/SerializedPlatformDataCue.h
-    platform/SerializedPlatformDataCueValue.h
     platform/ShareableResource.h
     platform/SharedBuffer.h
     platform/SharedBufferChunkReader.h
     platform/SharedMemory.h
     platform/SharedStringHash.h
-    platform/SharedTimebase.h
-    platform/SharedTimebaseHandle.h
     platform/SharedTimer.h
     platform/Site.h
     platform/SleepDisabler.h
@@ -1373,19 +1359,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/ThreadTimers.h
     platform/Timer.h
     platform/TouchAction.h
-    platform/TrackInfo.h
     platform/UserActivity.h
     platform/UserAgent.h
     platform/UserInterfaceLayoutDirection.h
     platform/ValidationBubble.h
-    platform/VideoDecoder.h
-    platform/VideoEncoder.h
-    platform/VideoEncoderActiveConfiguration.h
-    platform/VideoEncoderScalabilityMode.h
-    platform/VideoFrame.h
     platform/VideoFrameMetadata.h
     platform/VideoFrameTimeMetadata.h
-    platform/VideoPixelFormat.h
     platform/VideoReceiverEndpoint.h
     platform/WebCorePersistentCoders.h
     platform/Widget.h
@@ -1452,7 +1431,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ColorTypes.h
     platform/graphics/ColorUtilities.h
     platform/graphics/ComplexTextController.h
-    platform/graphics/ContentTypeUtilities.h
     platform/graphics/ContentsFormat.h
     platform/graphics/CopyImageOptions.h
     platform/graphics/CornerRadii.h
@@ -1541,7 +1519,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/GraphicsStyle.h
     platform/graphics/GraphicsTypes.h
     platform/graphics/GraphicsTypesGL.h
-    platform/graphics/HEVCUtilities.h
     platform/graphics/HostingContext.h
     platform/graphics/Icon.h
     platform/graphics/Image.h
@@ -1565,8 +1542,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ImageTypes.h
     platform/graphics/ImageUtilities.h
     platform/graphics/ImmersiveVideoMetadata.h
-    platform/graphics/InbandGenericCue.h
-    platform/graphics/InbandGenericCueIdentifier.h
     platform/graphics/InbandTextTrackPrivate.h
     platform/graphics/InbandTextTrackPrivateClient.h
     platform/graphics/IntDegrees.h
@@ -1585,25 +1560,13 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/LayoutSize.h
     platform/graphics/LegacyCDMSession.h
     platform/graphics/MIMESniffer.h
-    platform/graphics/MIMETypeCache.h
-    platform/graphics/MediaPlaybackTarget.h
-    platform/graphics/MediaPlaybackTargetClient.h
-    platform/graphics/MediaPlaybackTargetPicker.h
-    platform/graphics/MediaPlayer.h
     platform/graphics/MediaPlayerClientIdentifier.h
     platform/graphics/MediaPlayerEnums.h
     platform/graphics/MediaPlayerIdentifier.h
-    platform/graphics/MediaPlayerPrivate.h
     platform/graphics/MediaReorderQueue.h
-    platform/graphics/MediaResourceSniffer.h
-    platform/graphics/MediaSampleConverter.h
     platform/graphics/MediaSourceConfiguration.h
-    platform/graphics/MediaSourcePrivate.h
-    platform/graphics/MediaSourcePrivateClient.h
     platform/graphics/MediaTimeUpdateData.h
     platform/graphics/MediaUsageInfo.h
-    platform/graphics/Model.h
-    platform/graphics/ModelContext.h
     platform/graphics/NativeImage.h
     platform/graphics/NullGraphicsContext.h
     platform/graphics/NullImageBufferBackend.h
@@ -1635,7 +1598,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/PlatformTimeRanges.h
     platform/graphics/PlatformTrackConfiguration.h
     platform/graphics/PlatformVideoColorPrimaries.h
-    platform/graphics/PlatformVideoColorSpace.h
     platform/graphics/PlatformVideoMatrixCoefficients.h
     platform/graphics/PlatformVideoPresentationInterface.h
     platform/graphics/PlatformVideoTrackConfiguration.h
@@ -1653,8 +1615,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ShouldLocalizeAxisNames.h
     platform/graphics/SourceBrush.h
     platform/graphics/SourceBrushLogicalGradient.h
-    platform/graphics/SourceBufferPrivate.h
-    platform/graphics/SourceBufferPrivateClient.h
     platform/graphics/SourceImage.h
     platform/graphics/StringTruncator.h
     platform/graphics/SystemFallbackFontCache.h
@@ -1663,14 +1623,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/TabSize.h
     platform/graphics/TextMeasurementCache.h
     platform/graphics/TextRun.h
-    platform/graphics/TextTrackRepresentation.h
     platform/graphics/TileGridIdentifier.h
     platform/graphics/TiledBacking.h
-    platform/graphics/TrackBuffer.h
-    platform/graphics/TrackPrivateBase.h
-    platform/graphics/TrackPrivateBaseClient.h
     platform/graphics/TypedArrayPixelBuffer.h
-    platform/graphics/VP9Utilities.h
     platform/graphics/VelocityData.h
     platform/graphics/VideoLayerManager.h
     platform/graphics/VideoPlaybackQualityMetrics.h
@@ -1762,14 +1717,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/filters/SourceGraphic.h
     platform/graphics/filters/SpotLightSource.h
 
-    platform/graphics/iso/ISOBox.h
-    platform/graphics/iso/ISOOriginalFormatBox.h
-    platform/graphics/iso/ISOProtectionSchemeInfoBox.h
-    platform/graphics/iso/ISOProtectionSystemSpecificHeaderBox.h
-    platform/graphics/iso/ISOSchemeInformationBox.h
-    platform/graphics/iso/ISOSchemeTypeBox.h
-    platform/graphics/iso/ISOTrackEncryptionBox.h
-    platform/graphics/iso/ISOVTTCue.h
 
     platform/graphics/opentype/OpenTypeMathData.h
     platform/graphics/opentype/OpenTypeVerticalData.h
@@ -1851,15 +1798,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/StoredCredentialsPolicy.h
     platform/network/TimingAllowOrigin.h
 
-    platform/sql/SQLValue.h
-    platform/sql/SQLiteDatabase.h
-    platform/sql/SQLiteDatabaseTracker.h
-    platform/sql/SQLiteDatabaseTrackerClient.h
-    platform/sql/SQLiteExtras.h
-    platform/sql/SQLiteFileSystem.h
-    platform/sql/SQLiteStatement.h
-    platform/sql/SQLiteStatementAutoResetScope.h
-    platform/sql/SQLiteTransaction.h
 
     platform/text/BidiContext.h
     platform/text/BidiRunList.h
@@ -1876,8 +1814,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/text/UnicodeBidi.h
     platform/text/WritingMode.h
 
-    platform/video-codecs/BitReader.h
-    platform/video-codecs/VideoCodecType.h
 
 
 

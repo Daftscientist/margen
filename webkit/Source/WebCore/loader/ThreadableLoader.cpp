@@ -38,7 +38,6 @@
 #include "DocumentThreadableLoader.h"
 #include "ResourceError.h"
 #include "ScriptExecutionContext.h"
-#include "WorkerThreadableLoader.h"
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {
@@ -111,28 +110,17 @@ ThreadableLoaderOptions ThreadableLoaderOptions::isolatedCopy() const
 
 RefPtr<ThreadableLoader> ThreadableLoader::create(ScriptExecutionContext& context, ThreadableLoaderClient& client, ResourceRequest&& request, const ThreadableLoaderOptions& options, String&& referrer, String&& taskMode)
 {
-    RefPtr document = [&] {
-        if (auto* globalScope = dynamicDowncast<WorkletGlobalScope>(context))
-            return globalScope->responsibleDocument();
-        return dynamicDowncast<Document>(context);
-    }();
-
-    if (RefPtr documentLoader = document ? document->loader() : nullptr)
+    Ref document = downcast<Document>(context);
+    if (RefPtr documentLoader = document->loader())
         request.setIsAppInitiated(documentLoader->lastNavigationWasAppInitiated());
-    
-    if (is<WorkerGlobalScope>(context) || (is<WorkletGlobalScope>(context) && downcast<WorkletGlobalScope>(context).workerOrWorkletThread()))
-        return WorkerThreadableLoader::create(downcast<WorkerOrWorkletGlobalScope>(context), client, WTF::move(taskMode), WTF::move(request), options, WTF::move(referrer));
 
-    return DocumentThreadableLoader::create(*document, client, WTF::move(request), options, WTF::move(referrer));
+    return DocumentThreadableLoader::create(document, client, WTF::move(request), options, WTF::move(referrer));
 }
 
 void ThreadableLoader::loadResourceSynchronously(ScriptExecutionContext& context, ResourceRequest&& request, ThreadableLoaderClient& client, const ThreadableLoaderOptions& options)
 {
     auto resourceURL = request.url();
-    if (auto* globalScope = dynamicDowncast<WorkerGlobalScope>(context))
-        WorkerThreadableLoader::loadResourceSynchronously(*globalScope, WTF::move(request), client, options);
-    else
-        DocumentThreadableLoader::loadResourceSynchronously(downcast<Document>(context), WTF::move(request), client, options);
+    DocumentThreadableLoader::loadResourceSynchronously(downcast<Document>(context), WTF::move(request), client, options);
     context.didLoadResourceSynchronously(resourceURL);
 }
 
@@ -147,7 +135,7 @@ void ThreadableLoader::logError(ScriptExecutionContext& context, const ResourceE
 
     // We further reduce logging to some errors.
     // FIXME: Log more errors when making so do not make some layout tests flaky.
-    if (error.domain() != errorDomainWebKitInternal && error.domain() != errorDomainWebKitServiceWorker && !error.isAccessControl())
+    if (error.domain() != errorDomainWebKitInternal && !error.isAccessControl())
         return;
 
     ASCIILiteral messageStart;

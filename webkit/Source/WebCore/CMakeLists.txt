@@ -1108,11 +1108,6 @@ set(WebCore_USER_AGENT_STYLE_SHEETS
     ${WEBCORE_DIR}/css/horizontalFormControls.css
     ${WEBCORE_DIR}/css/html.css
     ${WEBCORE_DIR}/css/htmlSwitchControl.css
-    ${WEBCORE_DIR}/css/mathml.css
-    ${WEBCORE_DIR}/css/mathmlCoreExtras.css
-    ${WEBCORE_DIR}/css/mathmlCoreMathvariant.css
-    ${WEBCORE_DIR}/css/mathmlFontSizeMath.css
-    ${WEBCORE_DIR}/css/mathmlLegacyFontSizeMath.css
     ${WEBCORE_DIR}/css/popover.css
     ${WEBCORE_DIR}/css/quirks.css
     ${WEBCORE_DIR}/css/svg.css
@@ -1623,7 +1618,6 @@ list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/PlatformScreen.serialization.in
     platform/PlatformWheelEvent.serialization.in
     platform/ScrollTypes.serialization.in
-    platform/SharedTimebase.serialization.in
 
 
     platform/graphics/InbandTextTrackPrivate.serialization.in

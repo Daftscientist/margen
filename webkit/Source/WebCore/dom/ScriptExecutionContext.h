@@ -125,8 +125,7 @@ class IDBConnectionProxy;
 
 enum class ScriptExecutionContextType : uint8_t {
     Document,
-    WorkerOrWorkletGlobalScope,
-    EmptyScriptExecutionContext
+    WorkerOrWorkletGlobalScope
 };
 
 class ScriptExecutionContext : public SecurityContext, public TimerAlignment, public CanMakeThreadSafeCheckedPtr<ScriptExecutionContext> {
@@ -140,7 +139,6 @@ public:
 
     bool isDocument() const { return m_type == Type::Document; }
     bool isWorkerOrWorkletGlobalScope() const { return m_type == Type::WorkerOrWorkletGlobalScope; }
-    bool isEmptyScriptExecutionContext() const { return m_type == Type::EmptyScriptExecutionContext; }
     virtual bool isWorkerGlobalScope() const { return false; }
     virtual bool isServiceWorkerGlobalScope() const { return false; }
     virtual bool isWorkletGlobalScope() const { return false; }

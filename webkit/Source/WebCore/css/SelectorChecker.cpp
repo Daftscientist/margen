@@ -48,7 +48,6 @@
 #include "RenderElement.h"
 #include "RuleFeature.h"
 #include "SelectorCheckerTestFunctions.h"
-#include "SelectorCompiler.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "StyleRule.h"

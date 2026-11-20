@@ -461,7 +461,6 @@ css/values/shapes/CSSPolygonFunction.cpp
 css/values/shapes/CSSRectFunction.cpp
 css/values/shapes/CSSShapeFunction.cpp
 css/values/shapes/CSSXywhFunction.cpp
-cssjit/SelectorCompiler.cpp
 dom/AbortController.cpp
 dom/AbortSignal.cpp
 dom/AbstractRange.cpp
@@ -1108,7 +1107,6 @@ loader/LinkPreloadResourceClients.cpp
 loader/LoaderMalloc.cpp
 loader/LoaderStrategy.cpp
 loader/LocalFrameLoaderClient.cpp
-loader/MediaResourceLoader.cpp
 loader/MixedContentChecker.cpp
 loader/NavigationAction.cpp
 loader/NavigationRequester.cpp
@@ -1141,9 +1139,7 @@ loader/SubframeLoader.cpp @header:RenderStyleGetters
 loader/SubresourceIntegrity.cpp
 loader/SubresourceLoader.cpp
 loader/TextResourceDecoder.cpp
-loader/TextTrackLoader.cpp
 loader/ThreadableLoader.cpp
-loader/WorkerThreadableLoader.cpp
 loader/archive/Archive.cpp
 loader/archive/ArchiveFactory.cpp
 loader/archive/ArchiveResource.cpp
@@ -1363,8 +1359,6 @@ page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
 page/text-extraction/TextExtraction.cpp @header:RenderStyleGetters @cost:12
 page/text-extraction/TextExtractionScriptFiltering.cpp @header:RenderStyleGetters
 page/text-extraction/TextExtractionTypes.cpp
-platform/AudioDecoder.cpp
-platform/AudioEncoder.cpp
 platform/BoxExtents.cpp
 platform/CaretAnimator.cpp
 platform/CommonAtomStrings.cpp
@@ -1395,19 +1389,13 @@ platform/Logging.cpp
 platform/LowPowerModeNotifier.cpp
 platform/MIMETypeRegistry.cpp
 platform/MainThreadSharedTimer.cpp
-platform/MediaSamplesBlock.cpp
 platform/MediaStrategy.cpp
 platform/NotImplemented.cpp
-platform/NowPlayingManager.cpp
 platform/Pasteboard.cpp
 platform/PasteboardCustomData.cpp
 platform/PasteboardWriterData.cpp
 platform/PlatformKeyboardEvent.cpp
-platform/PlatformMediaError.cpp
 platform/PlatformScreen.cpp
-platform/PlatformSpeechSynthesisUtterance.cpp
-platform/PlatformSpeechSynthesisVoice.cpp
-platform/PlatformSpeechSynthesizer.cpp
 platform/PlatformStrategies.cpp
 platform/PlatformTZoneImpls.cpp
 platform/PlatformWheelEvent.cpp
@@ -1417,7 +1405,6 @@ platform/ProcessIdentifier.cpp
 platform/ProcessIdentity.cpp
 platform/PublicSuffixStore.cpp
 platform/ReferrerPolicy.cpp
-platform/RemoteCommandListener.cpp
 platform/RunLoopObserver.cpp
 platform/ScreenOrientationManager.cpp
 platform/ScrollAlignment.cpp
@@ -1437,13 +1424,11 @@ platform/ScrollbarThemeComposite.cpp
 platform/ScrollbarsController.cpp
 platform/ScrollingEffectsController.cpp
 platform/ScrollingMomentumCalculator.cpp
-platform/SerializedPlatformDataCue.cpp
 platform/ShareableResource.cpp
 platform/SharedBuffer.cpp
 platform/SharedBufferChunkReader.cpp
 platform/SharedMemory.cpp
 platform/SharedStringHash.cpp
-platform/SharedTimebase.cpp
 platform/SimpleCaretAnimator.cpp @header:RenderStyleGetters
 platform/Site.cpp
 platform/SleepDisabler.cpp
@@ -1451,7 +1436,6 @@ platform/SleepDisablerClient.cpp
 platform/StaticPasteboard.cpp
 platform/StyleAppearance.cpp
 platform/SystemSoundManager.cpp
-platform/TrackInfo.cpp
 platform/Theme.cpp
 platform/ThemeTypes.cpp
 platform/ThermalMitigationNotifier.cpp
@@ -1459,10 +1443,6 @@ platform/ThreadGlobalData.cpp
 platform/ThreadTimers.cpp
 platform/Timer.cpp
 platform/UserActivity.cpp
-platform/VideoDecoder.cpp
-platform/VideoEncoder.cpp
-platform/VideoFrame.cpp
-platform/VideoPixelFormat.cpp
 platform/WebCoreMainThread.cpp
 platform/WebCorePersistentCoders.cpp
 platform/Widget.cpp
@@ -1491,7 +1471,6 @@ platform/animation/values/shapes/AcceleratedEffectPathFunction.cpp
 platform/animation/values/shapes/AcceleratedEffectPolygonFunction.cpp
 platform/animation/values/shapes/AcceleratedEffectRayFunction.cpp
 platform/animation/values/shapes/AcceleratedEffectShapeFunction.cpp
-platform/graphics/AV1Utilities.cpp
 platform/graphics/AlphaPremultiplication.cpp
 platform/graphics/AnimationFrameRate.cpp
 platform/graphics/ArrayPixelBuffer.cpp
@@ -1501,7 +1480,6 @@ platform/graphics/BitmapImage.cpp
 platform/graphics/BitmapImageDescriptor.cpp
 platform/graphics/BitmapImageSource.cpp
 platform/graphics/CachedSubimage.cpp
-platform/graphics/CodecUtilities.cpp
 platform/graphics/CornerShapeUtilities.cpp
 platform/graphics/Color.cpp
 platform/graphics/ColorBlending.cpp
@@ -1513,7 +1491,6 @@ platform/graphics/ColorSerialization.cpp
 platform/graphics/ColorSpace.cpp
 platform/graphics/ColorUtilities.cpp
 platform/graphics/ComplexTextController.cpp
-platform/graphics/ContentTypeUtilities.cpp
 platform/graphics/ContentsFormat.cpp
 platform/graphics/CornerRadii.cpp
 platform/graphics/CrossfadeGeneratedImage.cpp
@@ -1571,7 +1548,6 @@ platform/graphics/GraphicsLayerTransform.cpp
 platform/graphics/GraphicsStyle.cpp
 platform/graphics/GraphicsTZoneImpls.cpp
 platform/graphics/GraphicsTypes.cpp
-platform/graphics/HEVCUtilities.cpp
 platform/graphics/Icon.cpp
 platform/graphics/Image.cpp
 platform/graphics/ImageAdapter.cpp
@@ -1588,7 +1564,6 @@ platform/graphics/ImagePaintingOptions.cpp
 platform/graphics/ImageResolution.cpp
 platform/graphics/ImageSource.cpp
 platform/graphics/ImageUtilities.cpp
-platform/graphics/InbandGenericCue.cpp
 platform/graphics/IntPoint.cpp
 platform/graphics/IntRect.cpp
 platform/graphics/IntSize.cpp
@@ -1597,17 +1572,6 @@ platform/graphics/LayoutRect.cpp
 platform/graphics/LayoutRoundedRect.cpp
 platform/graphics/LayoutSize.cpp
 platform/graphics/MIMESniffer.cpp
-platform/graphics/MIMETypeCache.cpp
-platform/graphics/MediaSourceTypeSupportedCache.cpp
-platform/graphics/MediaPlaybackTargetWirelessPlayback.cpp
-platform/graphics/MediaPlayer.cpp
-platform/graphics/MediaPlayerPrivate.cpp
-platform/graphics/MediaPlayerPrivateWirelessPlayback.cpp
-platform/graphics/MediaResourceSniffer.cpp
-platform/graphics/MediaSampleConverter.cpp
-platform/graphics/MediaSourcePrivate.cpp
-platform/graphics/Model.cpp
-platform/graphics/ModelContext.cpp
 platform/graphics/ColorImageGeneratedImage.cpp
 platform/graphics/NamedImageGeneratedImage.cpp
 platform/graphics/NativeImage.cpp
@@ -1627,7 +1591,6 @@ platform/graphics/PixelBufferFormat.cpp
 platform/graphics/PixelFormat.cpp
 platform/graphics/PlatformDynamicRangeLimit.cpp
 platform/graphics/PlatformTimeRanges.cpp
-platform/graphics/PlatformVideoColorSpace.cpp
 platform/graphics/Polygon4D.cpp
 platform/graphics/Region.cpp
 platform/graphics/RenderingMode.cpp
@@ -1636,22 +1599,16 @@ platform/graphics/ShadowBlur.cpp
 platform/graphics/ShareableBitmap.cpp
 platform/graphics/ShareableBitmapHandle.cpp
 platform/graphics/SourceBrush.cpp
-platform/graphics/SourceBufferPrivate.cpp
 platform/graphics/SourceImage.cpp
 platform/graphics/StringTruncator.cpp
 platform/graphics/SystemFallbackFontCache.cpp
 platform/graphics/SystemFontDatabase.cpp
 platform/graphics/TextRun.cpp
-platform/graphics/TextTrackRepresentation.cpp
 platform/graphics/TextTransform.cpp
-platform/graphics/TrackBuffer.cpp
-platform/graphics/TrackPrivateBase.cpp
 platform/graphics/TransparencyLayerContextSwitcher.cpp
 platform/graphics/TypedArrayPixelBuffer.cpp
-platform/graphics/VP9Utilities.cpp
 platform/graphics/VelocityData.cpp
 platform/graphics/WOFFFileFormat.cpp
-platform/graphics/WebMResourceClient.cpp
 platform/graphics/WidthIterator.cpp
 platform/graphics/controls/ApplePayButtonPart.cpp
 platform/graphics/controls/ControlFactory.cpp
@@ -1721,14 +1678,6 @@ platform/graphics/filters/software/FETileSoftwareApplier.cpp
 platform/graphics/filters/software/FETurbulenceSoftwareApplier.cpp
 platform/graphics/filters/software/SourceAlphaSoftwareApplier.cpp
 platform/graphics/filters/software/SourceGraphicSoftwareApplier.cpp
-platform/graphics/iso/ISOBox.cpp
-platform/graphics/iso/ISOOriginalFormatBox.cpp
-platform/graphics/iso/ISOProtectionSchemeInfoBox.cpp
-platform/graphics/iso/ISOProtectionSystemSpecificHeaderBox.cpp
-platform/graphics/iso/ISOSchemeInformationBox.cpp
-platform/graphics/iso/ISOSchemeTypeBox.cpp
-platform/graphics/iso/ISOTrackEncryptionBox.cpp
-platform/graphics/iso/ISOVTTCue.cpp
 platform/graphics/opentype/OpenTypeMathData.cpp
 platform/graphics/transforms/AffineTransform.cpp
 platform/graphics/transforms/IdentityTransformOperation.cpp
@@ -1780,13 +1729,6 @@ platform/network/ResourceResponseBase.cpp
 platform/network/SameSiteInfo.cpp
 platform/network/SynchronousLoaderClient.cpp
 platform/network/TimingAllowOrigin.cpp
-platform/sql/SQLiteAuthorizer.cpp
-platform/sql/SQLiteDatabase.cpp
-platform/sql/SQLiteDatabaseTracker.cpp
-platform/sql/SQLiteFileSystem.cpp
-platform/sql/SQLiteStatement.cpp
-platform/sql/SQLiteStatementAutoResetScope.cpp
-platform/sql/SQLiteTransaction.cpp
 platform/text/BidiContext.cpp
 platform/text/DateTimeFormat.cpp
 platform/text/LocaleToScriptMapping.cpp
@@ -1798,7 +1740,6 @@ platform/text/TextFlags.cpp
 platform/text/TextSpacing.cpp
 platform/text/UnicodeBidi.cpp
 platform/text/UnicodeHelpers.cpp
-platform/video-codecs/BitReader.cpp
 rendering/AccessibilityRegionContext.cpp @header:RenderStyleGetters @cost:6
 rendering/AncestorSubgridIterator.cpp @header:RenderStyleGetters @cost:5
 rendering/AutoTableLayout.cpp @header:RenderStyleGetters @cost:6

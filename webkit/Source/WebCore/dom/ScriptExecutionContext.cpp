@@ -38,7 +38,6 @@
 #include "Document.h"
 #include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "EmptyScriptExecutionContext.h"
 #include "ErrorEvent.h"
 #include "FontLoadRequest.h"
 #include "FrameDestructionObserverInlines.h"
@@ -954,9 +953,6 @@ void ScriptExecutionContext::ref()
     case Type::WorkerOrWorkletGlobalScope:
         uncheckedDowncast<WorkerOrWorkletGlobalScope>(*this).ref();
         break;
-    case Type::EmptyScriptExecutionContext:
-        uncheckedDowncast<EmptyScriptExecutionContext>(*this).ref();
-        break;
     }
 }
 
@@ -968,9 +964,6 @@ void ScriptExecutionContext::deref()
         break;
     case Type::WorkerOrWorkletGlobalScope:
         uncheckedDowncast<WorkerOrWorkletGlobalScope>(*this).deref();
-        break;
-    case Type::EmptyScriptExecutionContext:
-        uncheckedDowncast<EmptyScriptExecutionContext>(*this).deref();
         break;
     }
 }

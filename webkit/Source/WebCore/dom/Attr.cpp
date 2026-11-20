@@ -155,33 +155,16 @@ void Attr::detachFromElementWithValue(const AtomString& value)
     ASSERT(m_element);
     ASSERT(m_standaloneValue.isNull());
     m_standaloneValue = value;
-    {
-        Locker locker { m_elementLockForGC };
-        m_element = nullptr;
-    }
+    m_element = nullptr;
     setTreeScopeRecursively(Ref<Document> { document() });
 }
 
 void Attr::attachToElement(Element& element)
 {
     ASSERT(!m_element);
-    {
-        Locker locker { m_elementLockForGC };
-        m_element = &element;
-    }
+    m_element = &element;
     m_standaloneValue = nullAtom();
     setTreeScopeRecursively(protect(element)->treeScope());
 }
-
-template<typename Visitor>
-void Attr::visitOwnerElementInGCThread(Visitor& visitor)
-{
-    Locker locker { m_elementLockForGC };
-    if (m_element)
-        addWebCoreOpaqueRoot(visitor, *m_element);
-}
-
-template void Attr::visitOwnerElementInGCThread(JSC::AbstractSlotVisitor&);
-template void Attr::visitOwnerElementInGCThread(JSC::SlotVisitor&);
 
 }

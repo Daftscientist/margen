@@ -12,7 +12,6 @@
 #include "WebKitDefaults.h"
 #include "snapshot/SnapshotCapture.h"
 #include "snapshot/SnapshotModel.h"
-#include <JavaScriptCore/InitializeThreading.h>
 #include <WebCore/CachedResourceLoader.h>
 #include <WebCore/Color.h>
 #include <WebCore/DestinationColorSpace.h>
@@ -70,6 +69,7 @@
 #include <wtf/MainThread.h>
 #include <wtf/MonotonicTime.h>
 #include <wtf/RunLoop.h>
+#include <wtf/Threading.h>
 #include <wtf/URL.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/WTFString.h>
@@ -897,7 +897,7 @@ std::unique_ptr<Engine> Engine::create()
     // Startup order from WebCore's own API tests (Tools/TestWebKitAPI/Tests/WebCore/TestPageHarness.h).
     static std::once_flag once;
     std::call_once(once, [] {
-        JSC::initialize();
+        WTF::initialize();
         WTF::initializeMainThread();
         ensurePlatformStrategiesInstalled();
         setEmptyEditorKeyboardEventHandler(&Margen::handleKeyboardEvent);

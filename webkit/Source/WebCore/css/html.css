@@ -34,6 +34,11 @@ param, rp, script, style, template, title {
     display: none;
 }
 
+/* Margen: elements of dropped features are not rendered (docs/M7-SPEC.md decision 11) */
+bgsound, embed, frame, frameset, iframe, keygen, track, dialog:not([open]) {
+    display: none;
+}
+
 /* generic block-level elements */
 
 body {

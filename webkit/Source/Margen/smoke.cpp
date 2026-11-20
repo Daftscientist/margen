@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 
-// M1 smoke test: proves WebCore, WTF, PAL, JavaScriptCore and Skia link into one executable
+// M1 smoke test: proves WebCore, WTF, PAL and Skia link into one executable
 // and that a real WebCore function runs. Exit 0 means the toolchain and port wiring work.
 
 #include "config.h"

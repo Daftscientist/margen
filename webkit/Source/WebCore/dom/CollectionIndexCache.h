@@ -31,7 +31,6 @@ namespace WebCore {
 
 class WeakPtrImplWithEventTargetData;
 
-WEBCORE_EXPORT void reportExtraMemoryAllocatedForCollectionIndexCache(size_t);
 
 template <class Collection, class Iterator>
 class CollectionIndexCache {
