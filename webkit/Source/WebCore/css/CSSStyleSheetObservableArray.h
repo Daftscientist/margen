@@ -26,7 +26,6 @@
 #pragma once
 
 #include "CSSStyleSheet.h"
-#include "JSObservableArray.h"
 
 namespace WebCore {
 

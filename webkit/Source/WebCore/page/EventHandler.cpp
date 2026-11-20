@@ -84,7 +84,6 @@
 #include "Image.h"
 #include "ImageOverlay.h"
 #include "ImageOverlayController.h"
-#include "InspectorInstrumentation.h"
 #include "KeyboardEvent.h"
 #include "KeyboardScrollingAnimator.h"
 #include "LocalDOMWindow.h"

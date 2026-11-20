@@ -25,8 +25,6 @@
 
 #pragma once
 
-#include <WebCore/NowPlayingInfo.h>
-#include <WebCore/PlatformMediaSession.h>
 #include <WebCore/RemoteCommandListener.h>
 #include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
 #include <wtf/TZoneMalloc.h>

@@ -29,17 +29,10 @@
 
 #include "Chrome.h"
 #include "ContextDestructionObserverInlines.h"
-#include "GPU.h"
-#include "JSDOMPromiseDeferred.h"
 #include "NavigatorUAData.h"
 #include "Page.h"
-#include "PushEvent.h"
-#include "ServiceWorkerGlobalScope.h"
 #include "UserAgentStringData.h"
 #include "UserAgentStringParser.h"
-#include "WorkerBadgeProxy.h"
-#include "WorkerGlobalScope.h"
-#include "WorkerThread.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

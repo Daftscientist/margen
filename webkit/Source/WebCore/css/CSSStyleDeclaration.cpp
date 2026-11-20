@@ -28,7 +28,6 @@
 
 #include "Document.h"
 #include "NodeDocument.h"
-#include "ScriptWrappableInlines.h"
 #include "Settings.h"
 #include "StyledElement.h"
 #include <wtf/TZoneMallocInlines.h>

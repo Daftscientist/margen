@@ -30,7 +30,6 @@
 #include "FrameSelection.h"
 #include "LocalFrameInlines.h"
 #include "HTMLStyleElement.h"
-#include "InspectorInstrumentation.h"
 #include "MutationEvent.h"
 #include "MutationObserverInterestGroup.h"
 #include "MutationRecord.h"

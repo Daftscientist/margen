@@ -29,7 +29,6 @@
 
 #include "AbortController.h"
 #include "CallbackResult.h"
-#include "CommonVM.h"
 #include "DOMFormData.h"
 #include "DocumentEventLoop.h"
 #include "DocumentLoader.h"
@@ -47,13 +46,6 @@
 #include "HTMLFormElement.h"
 #include "HistoryController.h"
 #include "HistoryItem.h"
-#include "JSDOMConvertAny.h"
-#include "JSDOMConvertInterface.h"
-#include "JSDOMGlobalObject.h"
-#include "JSDOMPromise.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSNavigationHistoryEntry.h"
-#include "JSValueInWrappedObjectInlines.h"
 #include "LocalFrameInlines.h"
 #include "Logging.h"
 #include "MessagePort.h"
@@ -68,11 +60,8 @@
 #include "Page.h"
 #include "ScriptExecutionContextInlines.h"
 #include "SecurityOrigin.h"
-#include "SerializedScriptValue.h"
 #include "Settings.h"
 #include "UserGestureIndicator.h"
-#include <JavaScriptCore/JSGlobalObjectInlines.h>
-#include <JavaScriptCore/StrongInlines.h>
 #include <optional>
 #include <wtf/Assertions.h>
 #include <wtf/TZoneMallocInlines.h>

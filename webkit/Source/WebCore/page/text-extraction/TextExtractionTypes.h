@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/RegularExpression.h>
 #include <WebCore/CharacterRange.h>
 #include <WebCore/FloatRect.h>
 #include <WebCore/FloatSize.h>

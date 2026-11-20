@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/IDLTypes.h>
-#include <WebCore/ScriptWrappable.h>
 #include <atomic>
 #include <wtf/RefCounted.h>
 #include <wtf/UniqueRef.h>
@@ -87,7 +86,7 @@ private:
     friend class ImageBitmap;
 };
 
-class ImageBitmap final : public ScriptWrappable, public RefCounted<ImageBitmap> {
+class ImageBitmap final : public RefCounted<ImageBitmap> {
     WTF_MAKE_TZONE_ALLOCATED(ImageBitmap);
 public:
     using Source = Variant<

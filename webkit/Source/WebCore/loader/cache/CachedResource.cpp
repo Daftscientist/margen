@@ -40,7 +40,6 @@
 #include "FrameLoader.h"
 #include "HTTPHeaderNames.h"
 #include "HTTPHeaderValues.h"
-#include "InspectorInstrumentation.h"
 #include "LegacySchemeRegistry.h"
 #include "LoaderStrategy.h"
 #include "LocalFrameInlines.h"

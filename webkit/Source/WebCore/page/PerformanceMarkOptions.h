@@ -26,7 +26,6 @@
 #pragma once
 
 #include "DOMHighResTimeStamp.h"
-#include <JavaScriptCore/JSCJSValue.h>
 
 namespace WebCore {
 

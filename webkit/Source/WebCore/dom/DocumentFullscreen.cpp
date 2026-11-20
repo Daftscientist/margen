@@ -44,7 +44,6 @@
 #include "HTMLDialogElement.h"
 #include "HTMLIFrameElement.h"
 #include "HTMLVideoElement.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
@@ -65,7 +64,6 @@
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(MATHML)
-#include "MathMLMathElement.h"
 #endif
 
 namespace WebCore {

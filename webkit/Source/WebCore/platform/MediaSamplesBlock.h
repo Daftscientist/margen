@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/MediaSample.h>
-#include <WebCore/PlatformMediaCapabilitiesHdrMetadataType.h>
 #include <WebCore/SharedBuffer.h>
 #include <WebCore/TrackInfo.h>
 #include <wtf/MediaTime.h>

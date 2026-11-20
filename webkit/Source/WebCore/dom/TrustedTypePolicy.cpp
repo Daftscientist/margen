@@ -28,13 +28,11 @@
 
 #include "ExceptionCode.h"
 #include "ExceptionOr.h"
-#include "ScriptWrappableInlines.h"
 #include "TrustedHTML.h"
 #include "TrustedScript.h"
 #include "TrustedScriptURL.h"
 #include "TrustedType.h"
 #include "TrustedTypePolicyOptions.h"
-#include "WebCoreOpaqueRoot.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 

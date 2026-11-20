@@ -29,10 +29,8 @@
 
 #if USE(FLITE) && USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 #include "PlatformSpeechSynthesisUtterance.h"
 #include "PlatformSpeechSynthesisVoice.h"
-#include "WebKitAudioSinkGStreamer.h"
 #include "WebKitFliteSourceGStreamer.h"
 #include <wtf/MediaTime.h>
 #include <wtf/TZoneMallocInlines.h>

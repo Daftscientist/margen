@@ -58,7 +58,6 @@
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(MATHML)
-#include "MathMLElement.h"
 #include "MathMLNames.h"
 #endif
 

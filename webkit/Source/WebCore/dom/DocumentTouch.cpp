@@ -33,7 +33,6 @@
 #include "LocalFrame.h"
 #include "Touch.h"
 #include "TouchList.h"
-#include "WindowProxy.h"
 
 namespace WebCore {
 

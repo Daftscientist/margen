@@ -49,7 +49,6 @@
 #include <wtf/Markable.h>
 
 #if ENABLE(SPATIAL_PORTAL)
-#include "SpatialPortalController.h"
 #endif
 
 namespace WebCore {

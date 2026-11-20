@@ -40,10 +40,8 @@
 #include "Element.h"
 #include "FrameDestructionObserverInlines.h"
 #include "FrameView.h"
-#include "InspectorInstrumentation.h"
 #include "IntersectionObserverCallback.h"
 #include "IntersectionObserverEntry.h"
-#include "JSNodeCustom.h"
 #include "LegacyRenderSVGModelObject.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LocalDOMWindow.h"
@@ -65,8 +63,6 @@
 #include "StylePrimitiveNumericTypes+Logging.h"
 #include "TransformState.h"
 #include "VisibleRectContext.h"
-#include "WebCoreOpaqueRootInlines.h"
-#include <JavaScriptCore/AbstractSlotVisitorInlines.h>
 #include <ranges>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>

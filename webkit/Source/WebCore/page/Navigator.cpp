@@ -23,20 +23,12 @@
 #include "config.h"
 #include "Navigator.h"
 
-#include "BadgeClient.h"
 #include "Chrome.h"
 #include "CookieJar.h"
-#include "DOMMimeType.h"
-#include "DOMMimeTypeArray.h"
-#include "DOMPlugin.h"
-#include "DOMPluginArray.h"
 #include "DocumentPage.h"
 #include "DocumentQuirks.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
-#include "GPU.h"
-#include "Geolocation.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LoaderStrategy.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameLoaderClient.h"
@@ -44,10 +36,7 @@
 #include "NavigatorUAData.h"
 #include "PermissionsPolicy.h"
 #include "PlatformStrategies.h"
-#include "PluginData.h"
 #include "ResourceLoadObserver.h"
-#include "ScriptController.h"
-#include "ScriptWrappableInlines.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include "ShareData.h"
@@ -55,8 +44,6 @@
 #include "SharedBuffer.h"
 #include "UserAgentStringData.h"
 #include "UserAgentStringParser.h"
-#include "inspector/InspectorInstrumentation.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <optional>
 #include <wtf/Language.h>
 #include <wtf/RunLoop.h>

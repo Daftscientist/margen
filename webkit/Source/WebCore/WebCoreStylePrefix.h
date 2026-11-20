@@ -35,7 +35,6 @@
 #include <wtf/MemoryPressureHandler.h>
 #include <wtf/OrderedHashMap.h>
 
-#include <JavaScriptCore/LLIntThunks.h>
 
 #include "AdjustViewSize.h"
 #include "AnchorPositionEvaluator.h"

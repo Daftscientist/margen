@@ -26,7 +26,6 @@
 #pragma once
 
 #include "GeneratedImage.h"
-#include "PaintWorkletGlobalScope.h"
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {

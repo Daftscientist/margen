@@ -32,7 +32,6 @@
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(VIDEO) && USE(GSTREAMER_GL)
-#include "GRefPtrGStreamer.h"
 
 typedef struct _GstGLContext GstGLContext;
 typedef struct _GstGLDisplay GstGLDisplay;

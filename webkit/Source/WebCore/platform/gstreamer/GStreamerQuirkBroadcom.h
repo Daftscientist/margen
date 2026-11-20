@@ -22,7 +22,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 #include "GStreamerQuirkBroadcomBase.h"
 #include "GStreamerQuirks.h"
 

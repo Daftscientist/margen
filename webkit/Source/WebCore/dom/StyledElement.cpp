@@ -44,7 +44,6 @@
 #include "HTMLElement.h"
 #include "HTMLParserIdioms.h"
 #include "InlineStylePropertyMap.h"
-#include "InspectorInstrumentation.h"
 #include "MutableStyleProperties.h"
 #include "SVGElement.h"
 #include "ScriptableDocumentParser.h"

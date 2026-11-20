@@ -29,12 +29,7 @@
 #if ENABLE(USER_MESSAGE_HANDLERS)
 
 #include "Document.h"
-#include "JSDOMConvertAny.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LocalFrameInlines.h"
-#include "SerializedScriptValue.h"
-#include <JavaScriptCore/HeapCellInlines.h>
-#include <JavaScriptCore/JSCJSValue.h>
 
 namespace WebCore {
 

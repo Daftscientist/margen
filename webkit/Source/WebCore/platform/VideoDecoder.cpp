@@ -27,12 +27,9 @@
 #include "VideoDecoder.h"
 
 #if USE(LIBWEBRTC) && PLATFORM(COCOA)
-#include "LibWebRTCVPXVideoDecoder.h"
-#include "WebRTCProvider.h"
 #endif
 
 #if USE(GSTREAMER)
-#include "VideoDecoderGStreamer.h"
 #endif
 
 #include <wtf/UniqueRef.h>

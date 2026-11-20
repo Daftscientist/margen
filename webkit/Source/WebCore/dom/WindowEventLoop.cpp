@@ -26,7 +26,6 @@
 #include "config.h"
 #include "WindowEventLoop.h"
 
-#include "CommonVM.h"
 #include "ContextDestructionObserverInlines.h"
 #include "CustomElementReactionQueue.h"
 #include "DocumentPage.h"

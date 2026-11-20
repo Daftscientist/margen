@@ -25,9 +25,7 @@
 
 #pragma once
 
-#include <WebCore/ReportBody.h>
 #include <WebCore/SecurityPolicyViolationEvent.h>
-#include <WebCore/ViolationReportType.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {

@@ -30,17 +30,13 @@
 #include "CORPViolationReportBody.h"
 #include "FrameLoader.h"
 #include "HTTPHeaderNames.h"
-#include "JSFetchRequestDestination.h"
 #include "LocalFrame.h"
 #include "PingLoader.h"
 #include "RFC8941.h"
-#include "Report.h"
-#include "ReportingClient.h"
 #include "ResourceResponse.h"
 #include "ScriptExecutionContext.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
-#include "ViolationReportType.h"
 #include <wtf/persistence/PersistentCoders.h>
 #include <wtf/text/MakeString.h>
 

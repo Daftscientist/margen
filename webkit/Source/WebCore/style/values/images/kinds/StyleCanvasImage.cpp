@@ -30,8 +30,6 @@
 
 #include "CSSCanvasValue.h"
 #include "DeprecatedCSSOMValue.h"
-#include "HTMLCanvasElement.h"
-#include "InspectorInstrumentation.h"
 #include "RenderElement.h"
 #include "RenderObjectInlines.h"
 #include <wtf/TZoneMallocInlines.h>

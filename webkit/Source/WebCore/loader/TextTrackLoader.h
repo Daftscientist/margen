@@ -31,7 +31,6 @@
 #include "CachedResourceHandle.h"
 #include "LoaderMalloc.h"
 #include "Timer.h"
-#include "WebVTTParser.h"
 #include <memory>
 #include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
 #include <wtf/CheckedPtr.h>

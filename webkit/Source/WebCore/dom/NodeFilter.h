@@ -26,7 +26,6 @@
 
 #include <WebCore/ActiveDOMCallback.h>
 #include <WebCore/CallbackResult.h>
-#include <WebCore/WebCoreOpaqueRoot.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {

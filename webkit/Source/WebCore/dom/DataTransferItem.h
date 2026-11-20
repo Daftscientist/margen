@@ -32,7 +32,6 @@
 #pragma once
 
 #include "DataTransfer.h"
-#include "ScriptWrappable.h"
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 #include <wtf/WeakPtr.h>

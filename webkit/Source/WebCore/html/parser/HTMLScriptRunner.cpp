@@ -43,7 +43,6 @@
 #include "MutationObserver.h"
 #include "NestingLevelIncrementer.h"
 #include "ScriptElement.h"
-#include "ScriptSourceCode.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

@@ -43,11 +43,9 @@
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
 #include "DocumentResourceLoader.h"
-#include "FetchRequestDestination.h"
 #include "FrameDestructionObserverInlines.h"
 #include "FrameLoader.h"
 #include "HTMLSrcsetParser.h"
-#include "JSFetchRequestDestination.h"
 #include "LinkHeader.h"
 #include "LinkPreloadResourceClients.h"
 #include "LinkRelAttribute.h"
@@ -66,7 +64,6 @@
 #include "SizesAttributeParser.h"
 #include "StyleResolver.h"
 #include "UserContentProvider.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {

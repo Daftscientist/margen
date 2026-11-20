@@ -32,14 +32,11 @@
 #include "ElementRareData.h"
 #include "ElementTraversal.h"
 #include "HTMLElementFactory.h"
-#include "JSCustomElementInterface.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LocalDOMWindow.h"
 #include "MathMLNames.h"
 #include "QualifiedName.h"
 #include "ShadowRoot.h"
 #include "TypedElementDescendantIteratorInlines.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 #include <wtf/text/AtomString.h>
 
 namespace WebCore {

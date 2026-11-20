@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/CacheStorageConnection.h>
 #include <wtf/NativePromise.h>
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
 

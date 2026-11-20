@@ -103,7 +103,6 @@
 #include "SVGStyleElement.h"
 #include "SVGUseElement.h"
 #include "ScriptElement.h"
-#include "ScriptWrappableInlines.h"
 #include "Settings.h"
 #include "SocketProvider.h"
 #include "StylePropertiesInlines.h"
@@ -115,7 +114,6 @@
 #include "UnicodeHelpers.h"
 #include "VisibleSelection.h"
 #include "VisibleUnits.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 #include <ranges>
 #include <wtf/StdLibExtras.h>
 #include <wtf/URL.h>

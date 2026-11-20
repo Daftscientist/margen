@@ -47,7 +47,6 @@
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"
 #include "StyleSheetContents.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <ranges>
 #include <wtf/MainThread.h>
 #include <wtf/PointerComparison.h>

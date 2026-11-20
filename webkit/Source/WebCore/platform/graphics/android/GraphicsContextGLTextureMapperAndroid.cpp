@@ -21,7 +21,6 @@
 #include "GraphicsContextGLTextureMapperAndroid.h"
 
 #if ENABLE(WEBGL) && USE(COORDINATED_GRAPHICS) && OS(ANDROID)
-#include "ANGLEHeaders.h"
 #include "GLFence.h"
 #include "Logging.h"
 #include "PlatformDisplay.h"

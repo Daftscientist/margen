@@ -50,7 +50,6 @@
 #include "HTMLTemplateElement.h"
 #include "NodeName.h"
 #include "ProcessingInstruction.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "TemplateContentDocumentFragment.h"

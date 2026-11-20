@@ -28,8 +28,6 @@
 
 #if ENABLE(RESOURCE_USAGE)
 
-#include <JavaScriptCore/GCActivityCallback.h>
-#include <JavaScriptCore/VM.h>
 #include <memory-extra/showmap.h>
 
 namespace WebCore {

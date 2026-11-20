@@ -32,14 +32,10 @@
 #include "config.h"
 #include "DataTransferItem.h"
 
-#include "DOMFileSystem.h"
 #include "DataTransferItemList.h"
 #include "Document.h"
 #include "File.h"
-#include "FileSystemDirectoryEntry.h"
-#include "FileSystemFileEntry.h"
 #include "ScriptExecutionContext.h"
-#include "ScriptWrappableInlines.h"
 #include "StringCallback.h"
 #include <wtf/FileSystem.h>
 

@@ -37,8 +37,6 @@
 #include "FrameDestructionObserverInlines.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
-#include "JSDOMConvertBoolean.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "NetworkStorageSession.h"

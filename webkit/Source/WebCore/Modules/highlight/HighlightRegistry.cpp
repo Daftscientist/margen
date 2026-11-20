@@ -27,8 +27,6 @@
 #include "HighlightRegistry.h"
 
 #include "IDLTypes.h"
-#include "JSDOMMapLike.h"
-#include "JSHighlight.h"
 
 namespace WebCore {
     

@@ -45,7 +45,6 @@
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(MEDIA_STREAM)
-#include "MockRealtimeMediaSourceCenter.h"
 #endif
 
 namespace WebCore {

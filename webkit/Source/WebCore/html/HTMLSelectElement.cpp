@@ -82,7 +82,6 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDisplay.h"
 #include "UnicodeBidi.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>

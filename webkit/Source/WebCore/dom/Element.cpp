@@ -72,7 +72,6 @@
 #include "GetHTMLOptions.h"
 #include "HTMLBDIElement.h"
 #include "HTMLBodyElement.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLDialogElement.h"
 #include "HTMLDocument.h"
 #include "HTMLFrameOwnerElement.h"
@@ -92,10 +91,6 @@
 #include "IdChangeInvalidation.h"
 #include "IdTargetObserverRegistry.h"
 #include "InputType.h"
-#include "InspectorInstrumentation.h"
-#include "JSCustomElementRegistry.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSLazyEventListener.h"
 #include "KeyboardEvent.h"
 #include "KeyframeAnimationOptions.h"
 #include "KeyframeEffect.h"
@@ -174,8 +169,6 @@
 #include "XMLNSNames.h"
 #include "XMLNames.h"
 #include "markup.h"
-#include <JavaScriptCore/JSCJSValue.h>
-#include <JavaScriptCore/JSONObject.h>
 #include <ranges>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Scope.h>
@@ -185,7 +178,6 @@
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(MATHML)
-#include "MathMLElement.h"
 #endif
 
 #if PLATFORM(COCOA)
@@ -197,7 +189,6 @@
 #endif
 
 #if ENABLE(SPATIAL_PORTAL)
-#include "SpatialPortalController.h"
 #endif
 
 template class mpark::variant<WebCore::CSSPropertyID, WTF::AtomString>;

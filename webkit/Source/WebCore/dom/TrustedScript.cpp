@@ -26,7 +26,6 @@
 #include "config.h"
 #include "TrustedScript.h"
 
-#include "ScriptWrappableInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

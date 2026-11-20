@@ -33,7 +33,6 @@
 #include "SubscribeOptions.h"
 #include "Subscriber.h"
 #include "SubscriberCallback.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 
 namespace WebCore {
 

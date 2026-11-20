@@ -36,7 +36,6 @@
 #include <WebCore/MediaSessionGroupIdentifier.h>
 #include <WebCore/PageIdentifier.h>
 #include <WebCore/Pagination.h>
-#include <WebCore/PlaybackTargetClientContextIdentifier.h>
 #include <WebCore/ProcessSwapDisposition.h>
 #include <WebCore/RegistrableDomain.h>
 #include <WebCore/ScriptExecutionContextIdentifier.h>
@@ -62,11 +61,9 @@
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(APPLICATION_MANIFEST)
-#include <WebCore/ApplicationManifest.h>
 #endif
 
 #if PLATFORM(VISION) && ENABLE(GAMEPAD)
-#include <WebCore/ShouldRequireExplicitConsentForGamepadAccess.h>
 #endif
 
 #if ENABLE(THREADED_ANIMATIONS)

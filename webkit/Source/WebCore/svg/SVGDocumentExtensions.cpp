@@ -36,7 +36,6 @@
 #include "SVGSMILElement.h"
 #include "SVGSVGElement.h"
 #include "SVGUseElement.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/AtomString.h>
 #include <wtf/text/MakeString.h>

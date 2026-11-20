@@ -28,7 +28,6 @@
 
 #if ENABLE(USER_MESSAGE_HANDLERS)
 
-#include "DOMWrapperWorld.h"
 
 namespace WebCore {
 

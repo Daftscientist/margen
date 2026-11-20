@@ -34,7 +34,6 @@
 #include "MediaSample.h"
 #include "MediaSourcePrivate.h"
 #include "PlatformTimeRanges.h"
-#include "SampleMap.h"
 #include "SharedBuffer.h"
 #include "SourceBufferPrivateClient.h"
 #include "TimeRanges.h"

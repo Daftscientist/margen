@@ -40,7 +40,6 @@
 #include "RenderLayerCompositor.h"
 #include "RenderView.h"
 #include "ScreenProperties.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "StyleZoomPrimitivesInlines.h"
 #include "Theme.h"

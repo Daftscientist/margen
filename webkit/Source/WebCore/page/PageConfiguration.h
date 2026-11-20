@@ -44,7 +44,6 @@
 #include <wtf/Vector.h>
 
 #if ENABLE(APPLICATION_MANIFEST)
-#include <WebCore/ApplicationManifest.h>
 #endif
 
 #if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
@@ -52,7 +51,6 @@
 #endif
 
 #if PLATFORM(VISION) && ENABLE(GAMEPAD)
-#include <WebCore/ShouldRequireExplicitConsentForGamepadAccess.h>
 #endif
 
 #if ENABLE(IMAGE_ANALYSIS)

@@ -32,7 +32,6 @@
 #include <WebCore/Element.h>
 #include <WebCore/ExtensionStyleSheets.h>
 #include <WebCore/NodeIterator.h>
-#include <WebCore/ReportingScope.h>
 #include <WebCore/SecurityOrigin.h>
 #include <WebCore/TextResourceDecoder.h>
 #include <WebCore/UndoManager.h>

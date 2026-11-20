@@ -33,14 +33,8 @@
 #include "CrossOriginEmbedderPolicy.h"
 #include "FetchOptions.h"
 #include "HTTPHeaderMap.h"
-#include "ImageResource.h"
-#include "NavigationPreloadState.h"
 #include "ResourceRequest.h"
 #include "ResourceResponse.h"
-#include "RouterSourceDict.h"
-#include "RouterSourceEnum.h"
-#include "SWRegistrationDatabase.h"
-#include "ServiceWorkerRoute.h"
 #include <wtf/persistence/PersistentCoders.h>
 
 #if PLATFORM(COCOA)

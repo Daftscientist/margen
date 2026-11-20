@@ -27,12 +27,10 @@
 
 #include <wtf/OrderedHashSet.h>
 #include "Element.h"
-#include "JSDOMSetLike.h"
-#include "ScriptWrappable.h"
 
 namespace WebCore {
 
-class CustomStateSet final : public ScriptWrappable, public RefCounted<CustomStateSet> {
+class CustomStateSet final : public RefCounted<CustomStateSet> {
     WTF_MAKE_TZONE_ALLOCATED(CustomStateSet);
 
 public:

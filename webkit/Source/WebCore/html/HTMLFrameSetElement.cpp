@@ -27,7 +27,6 @@
 
 #include "ContainerNodeInlines.h"
 #include "CSSPropertyNames.h"
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "Event.h"

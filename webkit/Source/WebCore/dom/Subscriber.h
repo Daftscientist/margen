@@ -28,7 +28,6 @@
 #include "AbortController.h"
 #include "ActiveDOMObject.h"
 #include "InternalObserver.h"
-#include "ScriptWrappable.h"
 #include "SubscribeOptions.h"
 #include "VoidCallback.h"
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
@@ -37,7 +36,7 @@ namespace WebCore {
 
 class ScriptExecutionContext;
 
-class Subscriber final : public ActiveDOMObject, public ScriptWrappable, public RefCounted<Subscriber> {
+class Subscriber final : public ActiveDOMObject, public RefCounted<Subscriber> {
     WTF_MAKE_TZONE_ALLOCATED(Subscriber);
 
 public:

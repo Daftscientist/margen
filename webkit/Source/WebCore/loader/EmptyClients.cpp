@@ -30,13 +30,11 @@
 
 #include "AppHighlight.h"
 #include "BackForwardClient.h"
-#include "BadgeClient.h"
 #include "BroadcastChannelRegistry.h"
 #include "CacheStorageProvider.h"
 #include "ColorChooser.h"
 #include "ContextMenuClient.h"
 #include "CookieJar.h"
-#include "CredentialRequestCoordinatorClient.h"
 #include "DOMPasteAccess.h"
 #include "DataListSuggestionPicker.h"
 #include "DatabaseProvider.h"
@@ -48,53 +46,35 @@
 #include "DocumentLoader.h"
 #include "DocumentSyncClient.h"
 #include "DragClient.h"
-#include "DummyModelPlayerProvider.h"
 #include "DummySpeechRecognitionProvider.h"
-#include "DummyStorageProvider.h"
 #include "EditorClient.h"
 #include "EmptyAttachmentElementClient.h"
-#include "EmptyBadgeClient.h"
 #include "EmptyFrameLoaderClient.h"
 #include "FormState.h"
 #include "FrameNetworkingContext.h"
 #include "HTMLFormElement.h"
 #include "HistoryItem.h"
-#include "IDBConnectionToServer.h"
-#include "IDBIndexIdentifier.h"
-#include "IDBObjectStoreIdentifier.h"
 #include "Icon.h"
-#include "InspectorBackendClient.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "ModalContainerTypes.h"
 #include "NetworkStorageSession.h"
 #include "Page.h"
 #include "PageConfiguration.h"
-#include "PaymentCoordinatorClient.h"
-#include "PluginInfoProvider.h"
 #include "PopupMenu.h"
 #include "ProgressTrackerClient.h"
 #include "RemoteFrameClient.h"
 #include "SearchPopupMenu.h"
 #include "SecurityOriginData.h"
 #include "SocketProvider.h"
-#include "StorageArea.h"
-#include "StorageNamespace.h"
-#include "StorageNamespaceProvider.h"
-#include "StorageType.h"
 #include "TextCheckerClient.h"
-#include "ThreadableWebSocketChannel.h"
 #include "UserContentProvider.h"
 #include "VisitedLinkStore.h"
-#include "WebRTCProvider.h"
-#include "WebTransportSession.h"
-#include <JavaScriptCore/HeapInlines.h>
 #include <pal/SessionID.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(CONTENT_EXTENSIONS)
-#include "CompiledContentExtension.h"
 #endif
 
 #if USE(QUICK_LOOK)
@@ -102,13 +82,10 @@
 #endif
 
 #if ENABLE(WEB_AUTHN)
-#include "DigitalCredentialsRequestData.h"
-#include "DigitalCredentialsResponseData.h"
 #include "ExceptionData.h"
 #endif
 
 #if USE(GSTREAMER_WEBRTC) && USE(LIBRICE)
-#include "GStreamerIceAgent.h"
 #endif
 
 namespace WebCore {

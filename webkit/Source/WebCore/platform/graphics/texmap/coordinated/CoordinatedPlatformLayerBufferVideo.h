@@ -27,8 +27,6 @@
 
 #if USE(COORDINATED_GRAPHICS) && ENABLE(VIDEO) && USE(GSTREAMER)
 #include "CoordinatedPlatformLayerBuffer.h"
-#include "GStreamerCommon.h"
-#include "VideoFrameGStreamer.h"
 
 namespace WebCore {
 

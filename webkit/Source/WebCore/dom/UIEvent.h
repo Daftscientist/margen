@@ -27,7 +27,6 @@
 #include <WebCore/Event.h>
 #include <WebCore/EventTimingInteractionID.h>
 #include <WebCore/UIEventInit.h>
-#include <WebCore/WindowProxy.h>
 
 namespace WebCore {
 

@@ -21,7 +21,6 @@
 
 #pragma once
 
-#include <WebCore/WebCoreOpaqueRoot.h>
 #include <wtf/AbstractRefCounted.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>

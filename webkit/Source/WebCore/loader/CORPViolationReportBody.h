@@ -27,8 +27,6 @@
 
 #include <WebCore/CrossOriginEmbedderPolicy.h>
 #include <WebCore/FetchOptions.h>
-#include <WebCore/ReportBody.h>
-#include <WebCore/ViolationReportType.h>
 #include <wtf/ArgumentCoder.h>
 
 namespace WebCore {

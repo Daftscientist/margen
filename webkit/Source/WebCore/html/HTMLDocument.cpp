@@ -54,7 +54,6 @@
 #include "HTMLDocument.h"
 
 #include "CSSPropertyNames.h"
-#include "CommonVM.h"
 #include "CookieJar.h"
 #include "DocumentLoader.h"
 #include "DocumentQuirks.h"
@@ -76,7 +75,6 @@
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
-#include "ScriptController.h"
 #include "StyleResolver.h"
 #include <ranges>
 #include <wtf/RobinHoodHashSet.h>

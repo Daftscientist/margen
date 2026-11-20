@@ -27,7 +27,6 @@
 #include <WebCore/EventInit.h>
 #include <WebCore/EventInterfaces.h>
 #include <WebCore/EventOptions.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/Lock.h>
 #include <wtf/MonotonicTime.h>
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
@@ -49,7 +48,7 @@ class EventPath;
 class EventTarget;
 class ScriptExecutionContext;
 
-class Event : public ScriptWrappable, public RefCountedAndCanMakeWeakPtr<Event> {
+class Event : public RefCountedAndCanMakeWeakPtr<Event> {
     WTF_MAKE_TZONE_ALLOCATED(Event);
 public:
     using IsTrusted = EventIsTrusted;

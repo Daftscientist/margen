@@ -30,13 +30,9 @@
 
 #include "ContextDestructionObserverInlines.h"
 #include "Element.h"
-#include "InspectorInstrumentation.h"
-#include "JSNodeCustom.h"
 #include "Logging.h"
 #include "ResizeObserverEntry.h"
 #include "ResizeObserverOptions.h"
-#include "WebCoreOpaqueRootInlines.h"
-#include <JavaScriptCore/AbstractSlotVisitorInlines.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
 

@@ -28,7 +28,6 @@
 
 #include "CSSTransitionEvent.h"
 #include "DocumentTimeline.h"
-#include "InspectorInstrumentation.h"
 #include "KeyframeEffect.h"
 #include "StyleResolver.h"
 #include <wtf/TZoneMallocInlines.h>

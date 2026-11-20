@@ -28,9 +28,7 @@
 #include "CreateHTMLCallback.h"
 #include "CreateScriptCallback.h"
 #include "CreateScriptURLCallback.h"
-#include "ScriptWrappable.h"
 #include "TrustedTypePolicyOptions.h"
-#include <JavaScriptCore/Strong.h>
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 
@@ -47,7 +45,7 @@ enum class TrustedType : int8_t;
 
 enum class IfMissing : bool { Throw, ReturnNull };
 
-class TrustedTypePolicy : public ScriptWrappable, public RefCounted<TrustedTypePolicy> {
+class TrustedTypePolicy : public RefCounted<TrustedTypePolicy> {
     WTF_MAKE_TZONE_ALLOCATED(TrustedTypePolicy);
 public:
     static Ref<TrustedTypePolicy> create(const String&, const TrustedTypePolicyOptions&);

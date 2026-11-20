@@ -51,10 +51,6 @@
 #include "FontCascade.h"
 #include "GeometryUtilities.h"
 #include "GraphicsLayerAnimation.h"
-#include "InspectorInstrumentation.h"
-#include "JSCompositeOperation.h"
-#include "JSCompositeOperationOrAuto.h"
-#include "JSKeyframeEffect.h"
 #include "KeyframeEffectStack.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
@@ -92,8 +88,6 @@
 #include "TransformOperationsSharedPrimitivesPrefix.h"
 #include "TranslateTransformOperation.h"
 #include "ViewTimeline.h"
-#include <JavaScriptCore/Exception.h>
-#include <JavaScriptCore/IteratorOperations.h>
 #include <ranges>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/UUID.h>

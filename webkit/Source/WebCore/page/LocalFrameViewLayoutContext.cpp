@@ -31,7 +31,6 @@
 #include "DocumentEnums.h"
 #include "DocumentQuirks.h"
 #include "FrameInlines.h"
-#include "InspectorInstrumentation.h"
 #include "LayoutBoxGeometry.h"
 #include "LayoutContext.h"
 #include "LayoutDisallowedScope.h"

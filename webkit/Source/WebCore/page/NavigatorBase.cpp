@@ -29,13 +29,8 @@
 
 #include "ContextDestructionObserverInlines.h"
 #include "Document.h"
-#include "GPU.h"
 #include "ScriptTrackingPrivacyCategory.h"
-#include "ServiceWorkerContainer.h"
 #include "Settings.h"
-#include "StorageManager.h"
-#include "WebCoreOpaqueRoot.h"
-#include "WebLockManager.h"
 #include <mutex>
 #include <wtf/Language.h>
 #include <wtf/NeverDestroyed.h>

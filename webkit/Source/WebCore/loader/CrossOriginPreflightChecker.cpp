@@ -44,7 +44,6 @@
 #include "DocumentView.h"
 #include "FrameDestructionObserverInlines.h"
 #include "FrameLoader.h"
-#include "InspectorInstrumentation.h"
 #include "NetworkLoadMetrics.h"
 #include "SharedBuffer.h"
 #include <wtf/text/MakeString.h>

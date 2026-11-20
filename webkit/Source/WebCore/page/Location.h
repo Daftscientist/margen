@@ -30,7 +30,6 @@
 
 #include "DOMStringList.h"
 #include "EventTarget.h"
-#include "ScriptWrappable.h"
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
@@ -40,7 +39,7 @@ class Frame;
 class LocalDOMWindow;
 template<typename> class ExceptionOr;
 
-class Location final : public ScriptWrappable, public RefCounted<Location> {
+class Location final : public RefCounted<Location> {
     WTF_MAKE_TZONE_ALLOCATED(Location);
 public:
     static Ref<Location> create(DOMWindow& window) { return adoptRef(*new Location(window)); }

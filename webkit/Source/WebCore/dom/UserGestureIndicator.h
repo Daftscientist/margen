@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/CrossTaskToken.h>
 #include <WebCore/DOMPasteAccess.h>
 #include <wtf/CanMakeWeakPtr.h>
 #include <wtf/Function.h>

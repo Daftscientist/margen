@@ -22,8 +22,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
-#include "GUniquePtrGStreamer.h"
 
 #include <wtf/FileSystem.h>
 #include <wtf/PrintStream.h>

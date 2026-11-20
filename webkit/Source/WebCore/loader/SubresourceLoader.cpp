@@ -45,7 +45,6 @@
 #include "HTMLFrameOwnerElement.h"
 #include "HTTPParsers.h"
 #include "HTTPStatusCodes.h"
-#include "InspectorNetworkAgent.h"
 #include "LinkLoader.h"
 #include "LoaderStrategy.h"
 #include "LocalFrame.h"

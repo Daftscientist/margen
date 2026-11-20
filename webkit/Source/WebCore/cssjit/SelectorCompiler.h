@@ -29,8 +29,6 @@
 
 #include "CompiledSelector.h"
 #include "SelectorChecker.h"
-#include <JavaScriptCore/LLIntThunks.h>
-#include <JavaScriptCore/VM.h>
 
 namespace WebCore {
 

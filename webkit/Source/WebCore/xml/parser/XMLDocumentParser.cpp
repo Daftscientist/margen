@@ -50,7 +50,6 @@
 #include "SVGNames.h"
 #include "SVGStyleElement.h"
 #include "ScriptElement.h"
-#include "ScriptSourceCode.h"
 #include "StyleDocumentScope.h"
 #include "TextResourceDecoder.h"
 #include "XMLNSNames.h"

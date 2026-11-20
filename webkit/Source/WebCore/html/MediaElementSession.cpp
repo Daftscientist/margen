@@ -28,9 +28,6 @@
 
 #if ENABLE(VIDEO)
 
-#include "AudioTrack.h"
-#include "AudioTrackConfiguration.h"
-#include "AudioTrackList.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "DocumentFullscreen.h"
@@ -48,36 +45,21 @@
 #include "Logging.h"
 #include "MediaUsageInfo.h"
 #include "Navigator.h"
-#include "NowPlayingInfo.h"
 #include "Page.h"
-#include "PlatformMediaSessionManager.h"
 #include "RenderBoxInlines.h"
 #include "RenderMediaInlines.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
-#include "ScriptController.h"
 #include "Settings.h"
-#include "SourceBuffer.h"
-#include "TextTrack.h"
-#include "TextTrackList.h"
-#include "VideoTrack.h"
-#include "VideoTrackConfiguration.h"
-#include "VideoTrackList.h"
 #include <wtf/CryptographicallyRandomNumber.h>
 #include <wtf/RuntimeApplicationChecks.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringBuilder.h>
 
 #if ENABLE(MEDIA_SESSION)
-#include "MediaMetadata.h"
-#include "MediaPositionState.h"
-#include "MediaSession.h"
-#include "MediaSessionPlaybackState.h"
-#include "NavigatorMediaSession.h"
 #endif
 
 #if PLATFORM(IOS_FAMILY)
-#include "AudioSession.h"
 #include "EventTarget.h"
 #include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
 #endif

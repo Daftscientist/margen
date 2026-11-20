@@ -31,15 +31,11 @@
 #include "Document.h"
 #include "Element.h"
 #include "HTMLAnchorElement.h"
-#include "JSDOMGlobalObject.h"
 #include "ReferrerPolicy.h"
 #include "RenderElement.h"
-#include "ScriptController.h"
 #include "SelectorQuery.h"
 #include "ShadowRoot.h"
 #include "SpeculationRules.h"
-#include "URLPattern.h"
-#include "URLPatternOptions.h"
 
 namespace WebCore {
 

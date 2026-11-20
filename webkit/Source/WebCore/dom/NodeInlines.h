@@ -26,7 +26,6 @@
 #include <WebCore/EventLoop.h>
 #include <WebCore/EventTargetInlines.h>
 #include <WebCore/GCReachableRef.h>
-#include <WebCore/InspectorInstrumentationPublic.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/Node.h>
 #include <WebCore/NodeDocument.h>

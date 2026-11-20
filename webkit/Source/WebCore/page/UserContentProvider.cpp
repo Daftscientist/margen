@@ -36,9 +36,6 @@
 #include "Page.h"
 
 #if ENABLE(CONTENT_EXTENSIONS)
-#include "ContentExtensionCompiler.h"
-#include "ContentExtensionsBackend.h"
-#include "ContentRuleListResults.h"
 #endif
 
 namespace WebCore {

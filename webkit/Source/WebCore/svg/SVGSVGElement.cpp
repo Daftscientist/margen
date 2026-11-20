@@ -26,7 +26,6 @@
 
 #include "ContainerNodeInlines.h"
 #include "DOMMatrix2DInit.h"
-#include "DOMWrapperWorld.h"
 #include "DocumentPage.h"
 #include "ElementIterator.h"
 #include "EventNames.h"

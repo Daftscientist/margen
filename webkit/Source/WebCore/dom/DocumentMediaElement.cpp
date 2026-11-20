@@ -28,17 +28,10 @@
 
 #if ENABLE(VIDEO)
 
-#include "CommonVM.h"
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "FrameDestructionObserverInlines.h"
 #include "PlatformRenderTheme.h"
 #include "RenderTheme.h"
-#include "ScriptController.h"
-#include "ScriptSourceCode.h"
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/JSLock.h>
-#include <JavaScriptCore/TopExceptionScope.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

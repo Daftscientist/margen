@@ -27,7 +27,6 @@
 
 #if ENABLE(APPLICATION_MANIFEST)
 
-#include "ApplicationManifest.h"
 #include "CachedRawResourceClient.h"
 #include "CachedResourceHandle.h"
 #include "LoaderMalloc.h"

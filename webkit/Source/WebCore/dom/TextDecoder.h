@@ -24,7 +24,6 @@
 
 #pragma once
 
-#include "BufferSource.h"
 #include <pal/text/TextEncoding.h>
 #include <wtf/RefCounted.h>
 

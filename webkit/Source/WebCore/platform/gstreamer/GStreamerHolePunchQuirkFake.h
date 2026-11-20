@@ -22,7 +22,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 #include "GStreamerQuirks.h"
 
 namespace WebCore {

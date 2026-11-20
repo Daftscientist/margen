@@ -31,7 +31,6 @@
 #include "AXIsolatedTree.h"
 #include "AXObjectCacheInlines.h"
 #include "AnimationTimelinesController.h"
-#include "ApplicationManifest.h"
 #include "AriaNotifyOptions.h"
 #include "AsyncNodeDeletionQueueInlines.h"
 #include "Attr.h"
@@ -51,14 +50,12 @@
 #include "CachedFontLoadRequest.h"
 #include "CachedFrame.h"
 #include "CachedResourceLoader.h"
-#include "CanvasRenderingContext2D.h"
 #include "CaretPosition.h"
 #include "CaretPositionFromPointOptions.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "Comment.h"
 #include "CommonAtomStrings.h"
-#include "CommonVM.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
 #include "CompositionEvent.h"
@@ -73,7 +70,6 @@
 #include "CustomElementReactionQueue.h"
 #include "CustomElementRegistry.h"
 #include "CustomEvent.h"
-#include "DOMAudioSession.h"
 #include "DOMCSSPaintWorklet.h"
 #include "DOMImplementation.h"
 #include "DOMRect.h"
@@ -120,7 +116,6 @@
 #include "FrameLoader.h"
 #include "FrameMemoryMonitor.h"
 #include "GCReachableRef.h"
-#include "GPUCanvasContext.h"
 #include "GenericCachedHTMLCollection.h"
 #include "GraphicsTypes.h"
 #include "HTMLAllCollection.h"
@@ -129,7 +124,6 @@
 #include "HTMLBaseElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLButtonElement.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLCollectionInlines.h"
 #include "HTMLConstructionSite.h"
 #include "HTMLDialogElement.h"
@@ -164,21 +158,12 @@
 #include "HighlightRegistry.h"
 #include "History.h"
 #include "HitTestResult.h"
-#include "IDBConnectionProxy.h"
-#include "IDBOpenDBRequest.h"
 #include "IdleCallbackController.h"
-#include "ImageBitmapRenderingContext.h"
 #include "ImageLoader.h"
 #include "ImageOverlayController.h"
 #include "ImportNodeOptions.h"
-#include "InspectorInstrumentation.h"
 #include "IntDegrees.h"
 #include "IntersectionObserver.h"
-#include "JSCustomElementInterface.h"
-#include "JSDOMWindowBase.h"
-#include "JSDOMWindowCustom.h"
-#include "JSLazyEventListener.h"
-#include "JSViewTransitionUpdateCallback.h"
 #include "KeyboardEvent.h"
 #include "KeyframeEffect.h"
 #include "LargestContentfulPaint.h"
@@ -198,8 +183,6 @@
 #include "MediaProducer.h"
 #include "MediaQueryList.h"
 #include "MediaQueryMatcher.h"
-#include "MediaSession.h"
-#include "MediaStream.h"
 #include "MessageEvent.h"
 #include "MouseEventWithHitTestResults.h"
 #include "MutationEvent.h"
@@ -211,13 +194,11 @@
 #include "NavigationRequester.h"
 #include "NavigationScheduler.h"
 #include "Navigator.h"
-#include "NavigatorMediaSession.h"
 #include "NestingLevelIncrementer.h"
 #include "NodeIterator.h"
 #include "NodeRareData.h"
 #include "NodeWithIndex.h"
 #include "NoiseInjectionPolicy.h"
-#include "NotificationController.h"
 #include "OpportunisticTaskScheduler.h"
 #include "OrientationNotifier.h"
 #include "OwnerPermissionsPolicyData.h"
@@ -226,12 +207,10 @@
 #include "PageRevealEvent.h"
 #include "PageSwapEvent.h"
 #include "PageTransitionEvent.h"
-#include "PaintWorkletGlobalScope.h"
 #include "Performance.h"
 #include "PerformanceNavigationTiming.h"
 #include "PingLoader.h"
 #include "PlatformLocale.h"
-#include "PlatformMediaSessionManager.h"
 #include "PlatformScreen.h"
 #include "PlatformStrategies.h"
 #include "PluginDocument.h"
@@ -246,10 +225,7 @@
 #include "PublicSuffixStore.h"
 #include "Quirks.h"
 #include "RFC8941.h"
-#include "RTCController.h"
-#include "RTCNetworkManager.h"
 #include "Range.h"
-#include "RealtimeMediaSourceCenter.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderDescendantIterator.h"
@@ -263,7 +239,6 @@
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "RenderWidgetInlines.h"
-#include "ReportingScope.h"
 #include "RequestAnimationFrameCallback.h"
 #include "ResizeObserver.h"
 #include "ResizeObserverEntry.h"
@@ -278,14 +253,10 @@
 #include "SVGSVGElement.h"
 #include "SVGTitleElement.h"
 #include "SVGUseElement.h"
-#include "SWClientConnection.h"
 #include "ScopedEventQueue.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptExecutionContextInlines.h"
-#include "ScriptModuleLoader.h"
 #include "ScriptRunner.h"
-#include "ScriptSourceCode.h"
 #include "ScriptTrackingPrivacyCategory.h"
 #include "ScriptedAnimationController.h"
 #include "ScrollAnimator.h"
@@ -299,9 +270,6 @@
 #include "SelectPopoverElement.h"
 #include "SelectorQuery.h"
 #include "SerializedNode.h"
-#include "ServiceWorkerClientData.h"
-#include "ServiceWorkerContainer.h"
-#include "ServiceWorkerProvider.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "Site.h"
@@ -309,10 +277,8 @@
 #include "SocketProvider.h"
 #include "SpeculationRules.h"
 #include "SpeculationRulesMatcher.h"
-#include "SpeechRecognition.h"
 #include "StartViewTransitionOptions.h"
 #include "StaticNodeList.h"
-#include "StorageEvent.h"
 #include "StringCallback.h"
 #include "StyleAdjuster.h"
 #include "StyleColorOptions.h"
@@ -338,9 +304,6 @@
 #include "TextManipulationController.h"
 #include "TextNodeTraversal.h"
 #include "TextResourceDecoder.h"
-#include "TextTrack.h"
-#include "TextTrackCueList.h"
-#include "TextTrackList.h"
 #include "TouchAction.h"
 #include "TransformSource.h"
 #include "TreeScopeInlines.h"
@@ -349,21 +312,16 @@
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UndoManager.h"
 #include "UserGestureIndicator.h"
-#include "UserMediaController.h"
-#include "VTTCue.h"
 #include "ValidationMessage.h"
 #include "ValidationMessageClient.h"
 #include "ViewTransition.h"
 #include "ViewTransitionUpdateCallback.h"
-#include "ViolationReportType.h"
 #include "VisibilityChangeClient.h"
 #include "VisibilityState.h"
 #include "VisitedLinkState.h"
 #include "VisualViewport.h"
-#include "WakeLockManager.h"
 #include "WebAnimation.h"
 #include "WebAnimationUtilities.h"
-#include "WebRTCProvider.h"
 #include "WheelEvent.h"
 #include "WindowEventLoop.h"
 #include "WindowFeatures.h"
@@ -371,16 +329,6 @@
 #include "XMLDocumentParser.h"
 #include "XMLNSNames.h"
 #include "XMLNames.h"
-#include "XPathEvaluator.h"
-#include "XPathExpression.h"
-#include "XPathNSResolver.h"
-#include "XPathResult.h"
-#include <JavaScriptCore/ConsoleMessage.h>
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/RegularExpression.h>
-#include <JavaScriptCore/ScriptCallStack.h>
-#include <JavaScriptCore/VM.h>
-#include <JavaScriptCore/WeakInlines.h>
 #include <algorithm>
 #include <ctime>
 #include <ranges>
@@ -422,8 +370,6 @@
 #include "DeviceMotionController.h"
 #include "DeviceOrientationClientIOS.h"
 #include "DeviceOrientationController.h"
-#include "Geolocation.h"
-#include "NavigatorGeolocation.h"
 #endif
 
 #if ENABLE(IOS_GESTURE_EVENTS)
@@ -431,21 +377,17 @@
 #endif
 
 #if ENABLE(MATHML)
-#include "MathMLElement.h"
 #include "MathMLElementFactory.h"
 #include "MathMLNames.h"
 #endif
 
 #if ENABLE(MEDIA_STREAM)
-#include "MediaStreamTrack.h"
 #endif
 
 #if ENABLE(MODEL_ELEMENT)
-#include "LazyLoadModelObserver.h"
 #endif
 
 #if ENABLE(PICTURE_IN_PICTURE_API)
-#include "HTMLVideoElementPictureInPicture.h"
 #endif
 
 #if USE(QUICK_LOOK)
@@ -467,12 +409,9 @@
 #endif
 
 #if ENABLE(XSLT)
-#include "XSLTProcessor.h"
 #endif
 
 #if ENABLE(WEBGL)
-#include "WebGLRenderingContext.h"
-#include "WebGL2RenderingContext.h"
 #endif
 
 #if ENABLE(MODEL_ELEMENT_IMMERSIVE)

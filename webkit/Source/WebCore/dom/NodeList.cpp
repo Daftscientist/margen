@@ -26,9 +26,6 @@
 #include "config.h"
 #include "NodeList.h"
 
-#include "JSNode.h"
-#include "ScriptWrappableInlines.h"
-#include <JavaScriptCore/JSCInlines.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

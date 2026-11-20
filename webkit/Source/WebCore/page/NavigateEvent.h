@@ -31,7 +31,6 @@
 #include "Element.h"
 #include "Event.h"
 #include "EventInit.h"
-#include "JSValueInWrappedObject.h"
 #include "LocalDOMWindowProperty.h"
 #include "NavigationDestination.h"
 #include "NavigationInterceptHandler.h"

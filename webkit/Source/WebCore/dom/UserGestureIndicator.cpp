@@ -26,12 +26,10 @@
 #include "config.h"
 #include "UserGestureIndicator.h"
 
-#include "CommonVM.h"
 #include "DocumentPage.h"
 #include "DocumentSettingsValues.h"
 #include "EventLoop.h"
 #include "FrameDestructionObserverInlines.h"
-#include "JSDOMGlobalObject.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
@@ -39,11 +37,6 @@
 #include "Microtasks.h"
 #include "ResourceLoadObserver.h"
 #include "SecurityOrigin.h"
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/Microtask.h>
-#include <JavaScriptCore/MicrotaskQueueInlines.h>
-#include <JavaScriptCore/ScriptProfilingScope.h>
-#include <JavaScriptCore/VM.h>
 #include <wtf/MainThread.h>
 #include <wtf/TZoneMallocInlines.h>
 

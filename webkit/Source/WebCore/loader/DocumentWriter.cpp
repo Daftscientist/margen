@@ -50,7 +50,6 @@
 #include "Page.h"
 #include "PluginDocument.h"
 #include "RawDataDocumentParser.h"
-#include "ScriptController.h"
 #include "ScriptableDocumentParser.h"
 #include "SecurityOrigin.h"
 #include "SecurityOriginPolicy.h"

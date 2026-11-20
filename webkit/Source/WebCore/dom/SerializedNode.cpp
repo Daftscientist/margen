@@ -36,7 +36,6 @@
 #include "HTMLAttachmentElement.h"
 #include "HTMLScriptElement.h"
 #include "HTMLTemplateElement.h"
-#include "JSNode.h"
 #include "NodeDocument.h"
 #include "ProcessingInstruction.h"
 #include "QualifiedName.h"
@@ -46,7 +45,6 @@
 #include "TemplateContentDocumentFragment.h"
 #include "Text.h"
 #include "TextResourceDecoder.h"
-#include "WebVTTElement.h"
 
 namespace WebCore {
 

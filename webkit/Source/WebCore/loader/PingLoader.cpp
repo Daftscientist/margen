@@ -35,14 +35,12 @@
 #include "PingLoader.h"
 
 #include "CachedResourceRequest.h"
-#include "ContentRuleListResults.h"
 #include "ContentSecurityPolicy.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
 #include "DocumentResourceLoader.h"
 #include "FrameLoader.h"
 #include "HTTPHeaderValues.h"
-#include "InspectorInstrumentation.h"
 #include "LoaderStrategy.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
@@ -58,7 +56,6 @@
 #include "SecurityOrigin.h"
 #include "SecurityPolicy.h"
 #include "UserContentController.h"
-#include "ViolationReportType.h"
 #include <wtf/text/CString.h>
 #include "LocalFrameInlines.h"
 

@@ -30,7 +30,6 @@
 #include "MediaDescription.h"
 #include "MediaSample.h"
 #include "PlatformTimeRanges.h"
-#include "SampleMap.h"
 #include <wtf/Logger.h>
 #include <wtf/LoggerHelper.h>
 #include <wtf/MediaTime.h>

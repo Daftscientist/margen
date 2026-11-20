@@ -29,13 +29,12 @@
 #pragma once
 
 #include "LocalDOMWindowProperty.h"
-#include "ScriptWrappable.h"
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
 
-class BarProp final : public ScriptWrappable, public RefCounted<BarProp>, public LocalDOMWindowProperty {
+class BarProp final : public RefCounted<BarProp>, public LocalDOMWindowProperty {
     WTF_MAKE_TZONE_ALLOCATED(BarProp);
 public:
     static Ref<BarProp> create(LocalDOMWindow& window) { return adoptRef(*new BarProp(window)); }

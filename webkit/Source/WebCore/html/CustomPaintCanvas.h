@@ -31,8 +31,6 @@
 #include "EventTarget.h"
 #include "ImageBuffer.h"
 #include "IntSize.h"
-#include "PaintRenderingContext2D.h"
-#include "ScriptWrappable.h"
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 #include <wtf/TZoneMalloc.h>

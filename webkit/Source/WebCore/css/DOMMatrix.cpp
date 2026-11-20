@@ -27,7 +27,6 @@
 #include "DOMMatrix.h"
 
 #include "Document.h"
-#include <JavaScriptCore/Float32Array.h>
 #include <cmath>
 #include <limits>
 

@@ -33,8 +33,6 @@
 #include "DocumentPage.h"
 #include "Event.h"
 #include "EventNames.h"
-#include "HTMLModelElement.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LocalDOMWindow.h"
 #include "Logging.h"
 #include "NodeDocument.h"

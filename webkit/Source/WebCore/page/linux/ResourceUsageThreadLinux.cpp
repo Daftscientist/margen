@@ -30,10 +30,6 @@
 #if ENABLE(RESOURCE_USAGE) && OS(LINUX)
 
 #include "MemoryCache.h"
-#include "WorkerThread.h"
-#include <JavaScriptCore/GCActivityCallback.h>
-#include <JavaScriptCore/SamplingProfiler.h>
-#include <JavaScriptCore/VM.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>

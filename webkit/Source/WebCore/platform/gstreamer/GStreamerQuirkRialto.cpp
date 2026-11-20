@@ -28,8 +28,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
-#include "WebKitAudioSinkGStreamer.h"
 #include <wtf/OptionSet.h>
 
 namespace WebCore {

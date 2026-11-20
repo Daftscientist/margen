@@ -39,7 +39,6 @@
 #include "HTMLElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
-#include "JSEventListener.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "NodeName.h"
 #include "Page.h"

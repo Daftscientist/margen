@@ -21,7 +21,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GRefPtrGStreamer.h"
 
 #include <wtf/Deque.h>
 #include <wtf/Forward.h>

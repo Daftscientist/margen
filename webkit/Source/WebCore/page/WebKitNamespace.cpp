@@ -26,22 +26,16 @@
 #include "config.h"
 #include "WebKitNamespace.h"
 
-#include "DOMWrapperWorld.h"
 #include "Element.h"
 #include "ExceptionOr.h"
 #include "FrameLoader.h"
-#include "JSDOMGlobalObject.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "Logging.h"
-#include "ScriptController.h"
-#include "ScriptSourceCode.h"
 #include "WebKitBuffer.h"
 #include "WebKitBufferNamespace.h"
 #include "WebKitJSHandle.h"
 #include "WebKitNodeSnapshot.h"
-#include <JavaScriptCore/JSCellInlines.h>
-#include <JavaScriptCore/JSGlobalObjectInlines.h>
 #include <wtf/SystemTracing.h>
 
 #define WEBKIT_NAMESPACE_RELEASE_LOG_ERROR(channel, fmt, ...) RELEASE_LOG_ERROR(channel, "%p - WebKitNamespace::" fmt, this, ##__VA_ARGS__)

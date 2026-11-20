@@ -30,7 +30,6 @@
 #include "FrameConsoleClient.h"
 
 #include "CachedImage.h"
-#include "CanvasRenderingContext2D.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "Document.h"
@@ -39,61 +38,32 @@
 #include "ElementChildIteratorInlines.h"
 #include "Frame.h"
 #include "FrameSnapshotting.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLPictureElement.h"
 #include "HTMLVideoElement.h"
 #include "Image.h"
 #include "ImageBitmap.h"
-#include "ImageBitmapRenderingContext.h"
 #include "ImageBuffer.h"
 #include "ImageData.h"
 #include "ImageUtilities.h"
-#include "InspectorCanvas.h"
-#include "InspectorInstrumentation.h"
 #include "IntRect.h"
-#include "JSCanvasRenderingContext2D.h"
-#include "JSDOMGlobalObject.h"
-#include "JSDOMRectReadOnly.h"
-#include "JSExecState.h"
-#include "JSHTMLCanvasElement.h"
-#include "JSImageBitmap.h"
-#include "JSImageBitmapRenderingContext.h"
-#include "JSImageData.h"
-#include "JSNode.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "Node.h"
-#include "PageInspectorController.h"
 #include "ScriptableDocumentParser.h"
 #include "Settings.h"
 #include "StringCallback.h"
-#include <JavaScriptCore/ConsoleMessage.h>
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/ScriptArguments.h>
-#include <JavaScriptCore/ScriptCallStack.h>
-#include <JavaScriptCore/ScriptCallStackFactory.h>
-#include <JavaScriptCore/StrongInlines.h>
 #include <wtf/Stopwatch.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(OFFSCREEN_CANVAS)
-#include "JSOffscreenCanvas.h"
-#include "JSOffscreenCanvasRenderingContext2D.h"
-#include "OffscreenCanvas.h"
-#include "OffscreenCanvasRenderingContext2D.h"
 #endif
 
 #if ENABLE(WEBGL)
-#include "JSWebGL2RenderingContext.h"
-#include "JSWebGLRenderingContext.h"
-#include "WebGL2RenderingContext.h"
-#include "WebGLRenderingContext.h"
 #endif
 
 #if ENABLE(WEBDRIVER_BIDI)
-#include "AutomationInstrumentation.h"
 #endif
 
 namespace WebCore {

@@ -21,7 +21,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GRefPtrGStreamer.h"
 #include "IntSize.h"
 #include <wtf/Forward.h>
 #include <wtf/text/CStringView.h>

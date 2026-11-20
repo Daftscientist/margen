@@ -34,12 +34,8 @@
 #include "DOMPoint.h"
 #include "Document.h"
 #include "MutableStyleProperties.h"
-#include "ScriptWrappableInlines.h"
 #include "StyleProperties.h"
 #include "StyleTransform.h"
-#include <JavaScriptCore/GenericTypedArrayViewInlines.h>
-#include <JavaScriptCore/HeapInlines.h>
-#include <JavaScriptCore/JSGenericTypedArrayViewInlines.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>

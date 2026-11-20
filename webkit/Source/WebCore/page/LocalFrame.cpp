@@ -64,7 +64,6 @@
 #include "FrameConsoleClient.h"
 #include "FrameDestructionObserver.h"
 #include "FrameInlines.h"
-#include "FrameInspectorController.h"
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "GraphicsContext.h"
@@ -80,11 +79,6 @@
 #include "HTMLTableRowElement.h"
 #include "HitTestResult.h"
 #include "ImageBuffer.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMWindow.h"
-#include "JSNode.h"
-#include "JSServiceWorkerGlobalScope.h"
-#include "JSWindowProxy.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
@@ -95,7 +89,6 @@
 #include "NodeList.h"
 #include "NodeTraversal.h"
 #include "Page.h"
-#include "PaymentSession.h"
 #include "ProcessWarming.h"
 #include "RemoteFrame.h"
 #include "RenderLayerCompositor.h"
@@ -110,11 +103,8 @@
 #include "SVGDocument.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementTypeHelpers.h"
-#include "ScriptController.h"
-#include "ScriptSourceCode.h"
 #include "ScrollingCoordinator.h"
 #include "SecurityOrigin.h"
-#include "ServiceWorkerGlobalScope.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
@@ -127,12 +117,7 @@
 #include "UserScript.h"
 #include "UserTypingGestureIndicator.h"
 #include "VisibleUnits.h"
-#include "WindowProxy.h"
 #include "markup.h"
-#include "runtime_root.h"
-#include <JavaScriptCore/APICast.h>
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/RegularExpression.h>
 #include <wtf/HexNumber.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/SystemTracing.h>

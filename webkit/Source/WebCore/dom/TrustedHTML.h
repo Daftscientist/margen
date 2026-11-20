@@ -26,14 +26,13 @@
 #pragma once
 
 #include <WebCore/PlatformExportMacros.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
-class TrustedHTML : public ScriptWrappable, public RefCounted<TrustedHTML> {
+class TrustedHTML : public RefCounted<TrustedHTML> {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(TrustedHTML, WEBCORE_EXPORT);
 public:
     static Ref<TrustedHTML> create(const String& data);

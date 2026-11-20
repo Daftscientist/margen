@@ -43,7 +43,6 @@
 #include "HTMLScriptElement.h"
 #include "HTMLTableElement.h"
 #include "HTMLTemplateElement.h"
-#include "JSCustomElementInterface.h"
 #include "LocalizedStrings.h"
 #include "MathMLNames.h"
 #include "NotImplemented.h"

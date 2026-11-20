@@ -29,9 +29,7 @@
 #include "SVGImage.h"
 
 #include "Chrome.h"
-#include "CommonVM.h"
 #include "ContainerNodeInlines.h"
-#include "DOMParser.h"
 #include "DocumentInlines.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
@@ -42,7 +40,6 @@
 #include "ImageBuffer.h"
 #include "ImageObserver.h"
 #include "IntRect.h"
-#include "JSDOMWindowBase.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrameInlines.h"
@@ -63,8 +60,6 @@
 #include "SocketProvider.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/JSLock.h>
 #include <wtf/text/TextStream.h>
 
 #if PLATFORM(MAC)

@@ -26,7 +26,6 @@
 #pragma once
 
 #include "Element.h"
-#include "JSDOMSetLike.h"
 #include <wtf/ListHashSet.h>
 #include <wtf/RefCounted.h>
 #include <wtf/TZoneMallocInlines.h>

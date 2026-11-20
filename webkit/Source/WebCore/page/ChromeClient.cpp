@@ -28,17 +28,11 @@
 
 #include "AXObjectCache.h"
 #include "AXSearchManager.h"
-#include "BarcodeDetectorInterface.h"
-#include "BarcodeDetectorOptionsInterface.h"
-#include "BarcodeFormatInterface.h"
-#include "FaceDetectorInterface.h"
-#include "FaceDetectorOptionsInterface.h"
 #include "ImageUtilities.h"
 #include "PointerLockController.h"
 #include "ScrollableArea.h"
 #include "ScrollbarsController.h"
 #include "ScrollingCoordinator.h"
-#include "TextDetectorInterface.h"
 #include "WorkerClient.h"
 
 #if ENABLE(WEBGL)

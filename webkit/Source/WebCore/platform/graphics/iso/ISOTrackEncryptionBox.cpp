@@ -27,7 +27,6 @@
 #include "ISOTrackEncryptionBox.h"
 
 #include "BitReader.h"
-#include <JavaScriptCore/DataView.h>
 #include <wtf/StdLibExtras.h>
 
 using JSC::DataView;

@@ -31,7 +31,6 @@
 #include "Event.h"
 #include "EventNames.h"
 #include "HTMLNames.h"
-#include "InspectorInstrumentation.h"
 #include "MutationObserver.h"
 #include "ShadowRoot.h"
 #include "SlotAssignment.h"

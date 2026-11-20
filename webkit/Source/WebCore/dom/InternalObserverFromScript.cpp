@@ -26,7 +26,6 @@
 #include "config.h"
 #include "InternalObserverFromScript.h"
 
-#include "JSSubscriptionObserverCallback.h"
 #include "ScriptExecutionContext.h"
 #include "Subscriber.h"
 #include "SubscriptionObserver.h"

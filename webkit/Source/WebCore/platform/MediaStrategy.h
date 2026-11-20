@@ -27,14 +27,12 @@
 
 #include <wtf/Platform.h>
 #if PLATFORM(COCOA) && ENABLE(MEDIA_RECORDER)
-#include <WebCore/MediaRecorderPrivateWriter.h>
 #endif
 #include <WebCore/HTMLMediaElementIdentifier.h>
 #include <WebCore/MediaPlayerEnums.h>
 #include <WebCore/MediaPlayerIdentifier.h>
 #include <WebCore/NativeImage.h>
 #include <WebCore/NowPlayingManager.h>
-#include <WebCore/PlatformMediaDecodingType.h>
 #include <wtf/BitSet.h>
 #include <wtf/CheckedRef.h>
 #include <wtf/CompletionHandler.h>

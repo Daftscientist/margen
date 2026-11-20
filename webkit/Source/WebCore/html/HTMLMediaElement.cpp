@@ -30,8 +30,6 @@
 #if ENABLE(VIDEO)
 
 #include "Attribute.h"
-#include "AudioTrackConfiguration.h"
-#include "AudioTrackList.h"
 #include "AudioTrackPrivate.h"
 #include "Blob.h"
 #include "BlobURL.h"
@@ -41,9 +39,7 @@
 #include "ChromeClient.h"
 #include "CodecUtilities.h"
 #include "CommonAtomStrings.h"
-#include "CommonVM.h"
 #include "ContainerNodeInlines.h"
-#include "ContentRuleListResults.h"
 #include "ContentSecurityPolicy.h"
 #include "ContentType.h"
 #include "ContextDestructionObserverInlines.h"
@@ -75,16 +71,7 @@
 #include "HostingContext.h"
 #include "ImageOverlay.h"
 #include "ImmersiveVideoMetadata.h"
-#include "InbandGenericTextTrack.h"
 #include "InbandTextTrackPrivate.h"
-#include "InbandWebVTTTextTrack.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMException.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSHTMLMediaElement.h"
-#include "JSMediaControlsHost.h"
-#include "JSValueInWrappedObjectInlines.h"
-#include "LoadableTextTrack.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
@@ -92,8 +79,6 @@
 #include "Logging.h"
 #include "MIMETypeRegistry.h"
 #include "MediaController.h"
-#include "MediaControlsHost.h"
-#include "MediaDevices.h"
 #include "MediaDocument.h"
 #include "MediaError.h"
 #include "MediaFragmentURIParser.h"
@@ -101,20 +86,15 @@
 #include "MediaPlayer.h"
 #include "MediaQueryEvaluator.h"
 #include "MediaResourceLoader.h"
-#include "MediaSession.h"
 #include "MessageClientForTesting.h"
 #include "Navigator.h"
-#include "NavigatorMediaDevices.h"
-#include "NavigatorMediaSession.h"
 #include "NetworkingContext.h"
 #include "NodeName.h"
-#include "NowPlayingInfo.h"
 #include "OriginAccessPatterns.h"
 #include "PODIntervalTree.h"
 #include "PageGroup.h"
 #include "PageInlines.h"
 #include "PictureInPictureSupport.h"
-#include "PlatformMediaSessionManager.h"
 #include "PlatformRenderTheme.h"
 #include "PlatformTextTrack.h"
 #include "ProgressTracker.h"
@@ -128,37 +108,23 @@
 #include "ResourceLoadInfo.h"
 #include "PlatformScreen.h"
 #include "ScreenProperties.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptExecutionContextInlines.h"
-#include "ScriptSourceCode.h"
 #include "SecurityOriginData.h"
 #include "SecurityPolicy.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SleepDisabler.h"
-#include "SpeechSynthesis.h"
-#include "TextTrackCueList.h"
-#include "TextTrackList.h"
 #include "TextTrackRepresentation.h"
 #include "ThreadableBlobRegistry.h"
 #include "TimeRanges.h"
-#include "TrackOpaqueRoot.h"
 #include "UserContentController.h"
 #include "UserGestureIndicator.h"
-#include "VideoPlaybackQuality.h"
-#include "VideoTrack.h"
-#include "VideoTrackConfiguration.h"
-#include "VideoTrackList.h"
 #include "VideoTrackPrivate.h"
 #include "VisibilityAdjustment.h"
-#include "WebCoreJSClientData.h"
-#include <JavaScriptCore/JSObjectInlines.h>
-#include <JavaScriptCore/Uint8Array.h>
 #include <limits>
 #include <pal/SessionID.h>
 #include <ranges>
-#include <wtf/JSONValues.h>
 #include <wtf/Language.h>
 #include <wtf/MathExtras.h>
 #include <wtf/MemoryPressureHandler.h>
@@ -171,12 +137,9 @@
 #include <wtf/text/MakeString.h>
 
 #if USE(AUDIO_SESSION)
-#include "AudioSession.h"
 #endif
 
 #if ENABLE(WEB_AUDIO)
-#include "AudioSourceProvider.h"
-#include "MediaElementAudioSourceNode.h"
 #endif
 
 #if PLATFORM(IOS)
@@ -189,34 +152,23 @@
 #endif
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
-#include "RemotePlayback.h"
-#include "WebKitPlaybackTargetAvailabilityEvent.h"
 #endif
 
 #if ENABLE(MEDIA_SOURCE)
-#include "MediaSource.h"
-#include "MediaSourceInterfaceMainThread.h"
 
 #if ENABLE(MEDIA_SOURCE_IN_WORKERS)
-#include "MediaSourceHandle.h"
-#include "MediaSourceInterfaceWorker.h"
 #endif
 #include "LocalDOMWindow.h"
-#include "SourceBufferList.h"
 #endif
 
 #if ENABLE(MEDIA_STREAM)
-#include "MediaStream.h"
 #endif
 
 #if ENABLE(LEGACY_ENCRYPTED_MEDIA)
-#include "WebKitMediaKeyNeededEvent.h"
-#include "WebKitMediaKeys.h"
 #endif
 
 #if ENABLE(ENCRYPTED_MEDIA)
 #include "MediaEncryptedEvent.h"
-#include "MediaKeys.h"
 #endif
 
 #if ENABLE(ENCRYPTED_MEDIA)
@@ -229,7 +181,6 @@
 
 #if ENABLE(MEDIA_SESSION_COORDINATOR)
 #include "EventTarget.h"
-#include "MediaSessionCoordinator.h"
 #endif
 
 #if RELEASE_LOG_DISABLED

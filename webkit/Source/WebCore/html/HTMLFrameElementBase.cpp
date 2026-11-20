@@ -37,12 +37,10 @@
 #include "FrameLoader.h"
 #include "HTMLBodyElement.h"
 #include "HTMLNames.h"
-#include "JSDOMBindingSecurity.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "Page.h"
 #include "RenderWidget.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "SubframeLoader.h"
 #include <wtf/SetForScope.h>

@@ -29,16 +29,12 @@
 #include "AbortSignal.h"
 #include "ContextDestructionObserverInlines.h"
 #include "InternalObserver.h"
-#include "JSDOMConvertAny.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSValueInWrappedObjectInlines.h"
 #include "Observable.h"
 #include "ScriptExecutionContext.h"
 #include "SubscribeOptions.h"
 #include "Subscriber.h"
 #include "SubscriberCallback.h"
 #include "VisitorCallback.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 
 namespace WebCore {
 

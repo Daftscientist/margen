@@ -52,7 +52,6 @@
 #include "HTMLObjectElement.h"
 #include "HTMLProgressElement.h"
 #include "HTMLSpanElement.h"
-#include "MathMLElement.h"
 #include "MediaQueryEvaluator.h"
 #include "Page.h"
 #include "PlatformRenderTheme.h"

@@ -26,13 +26,11 @@
 
 #include "CSSImageValue.h"
 #include "CSSValueKeywords.h"
-#include "DOMWrapperWorld.h"
 #include "ElementInlines.h"
 #include "EventNames.h"
 #include "HTMLFrameElement.h"
 #include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
-#include "JSHTMLBodyElement.h"
 #include "LocalDOMWindow.h"
 #include "MutableStyleProperties.h"
 #include "NodeName.h"

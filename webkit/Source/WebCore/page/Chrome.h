@@ -22,7 +22,6 @@
 #pragma once
 
 #include <WebCore/Cursor.h>
-#include <WebCore/DigitalCredentialsRequestData.h>
 #include <WebCore/DisabledAdaptations.h>
 #include <WebCore/FocusDirection.h>
 #include <WebCore/HostWindow.h>

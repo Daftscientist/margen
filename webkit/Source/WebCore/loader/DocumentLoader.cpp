@@ -34,8 +34,6 @@
 #include "ArchiveResourceCollection.h"
 #include "CachedPage.h"
 #include "CachedRawResource.h"
-#include "ContentExtensionError.h"
-#include "ContentRuleListResults.h"
 #include "ContentSecurityPolicy.h"
 #include "CrossOriginOpenerPolicy.h"
 #include "CustomHeaderFields.h"
@@ -69,7 +67,6 @@
 #include "HistoryController.h"
 #include "HistoryItem.h"
 #include "IconLoader.h"
-#include "InspectorInstrumentation.h"
 #include "IntegrityPolicy.h"
 #include "LegacySchemeRegistry.h"
 #include "LinkIconCollector.h"
@@ -96,18 +93,13 @@
 #include "ProgressTracker.h"
 #include "ResourceLoadObserver.h"
 #include "ResourceMonitor.h"
-#include "SWClientConnection.h"
 #include "ScriptableDocumentParser.h"
 #include "SecurityPolicy.h"
-#include "ServiceWorker.h"
-#include "ServiceWorkerClientData.h"
-#include "ServiceWorkerProvider.h"
 #include "Settings.h"
 #include "SubresourceLoader.h"
 #include "TextResourceDecoder.h"
 #include "UserContentProvider.h"
 #include "UserContentURLPattern.h"
-#include "ViolationReportType.h"
 #include <wtf/Assertions.h>
 #include <wtf/CompletionHandler.h>
 #include <wtf/NeverDestroyed.h>
@@ -131,7 +123,6 @@
 #if ENABLE(CONTENT_FILTERING)
 #include "ContentFilter.h"
 #include "FrameLoadRequest.h"
-#include "ScriptController.h"
 #endif
 
 #if USE(QUICK_LOOK)

@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/CachedScriptFetcher.h>
 #include <WebCore/ResourceLoaderOptions.h>
 #include <WebCore/ScriptType.h>
 

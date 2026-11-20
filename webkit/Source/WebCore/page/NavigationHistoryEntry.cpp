@@ -37,12 +37,9 @@
 #include "FrameLoader.h"
 #include "HistoryController.h"
 #include "HistoryItem.h"
-#include "JSDOMGlobalObject.h"
 #include "LocalDOMWindow.h"
 #include "Navigation.h"
 #include "ScriptExecutionContext.h"
-#include "SerializedScriptValue.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

@@ -23,8 +23,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/EmbedderArrayLike.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
@@ -32,7 +30,7 @@ namespace WebCore {
 class Node;
 class ScriptExecutionContext;
 
-class NodeList : public ScriptWrappable, public JSC::EmbedderArrayLike {
+class NodeList : public JSC::EmbedderArrayLike {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(NodeList, WEBCORE_EXPORT);
 public:
     virtual ~NodeList();

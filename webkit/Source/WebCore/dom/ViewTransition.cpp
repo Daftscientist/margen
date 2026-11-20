@@ -41,8 +41,6 @@
 #include "ElementInlines.h"
 #include "FrameSnapshotting.h"
 #include "HostWindow.h"
-#include "JSDOMPromise.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LayoutRect.h"
 #include "Logging.h"
 #include "PlatformScreen.h"

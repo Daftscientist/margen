@@ -29,7 +29,6 @@
 #if ENABLE(VIDEO)
 
 #if USE(GSTREAMER)
-#include "VideoFrameGStreamer.h"
 #endif
 
 #if !PLATFORM(COCOA) && !USE(GSTREAMER)

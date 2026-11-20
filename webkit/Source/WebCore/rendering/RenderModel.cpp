@@ -29,7 +29,6 @@
 #if ENABLE(MODEL_ELEMENT)
 
 #include "HTMLAnchorElement.h"
-#include "HTMLModelElement.h"
 #include "NodeInlines.h"
 #include "PaintInfo.h"
 #include "RenderBoxModelObjectInlines.h"

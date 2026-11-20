@@ -33,7 +33,6 @@
 #include "LocalFrame.h"
 #include "Page.h"
 #include "TrustedTypePolicyFactory.h"
-#include "WorkerGlobalScope.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/ASCIILiteral.h>
 

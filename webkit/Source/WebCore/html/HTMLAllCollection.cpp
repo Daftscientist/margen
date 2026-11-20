@@ -29,7 +29,6 @@
 #include "CachedHTMLCollectionInlines.h"
 #include "Element.h"
 #include "NodeRareDataInlines.h"
-#include <JavaScriptCore/Identifier.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

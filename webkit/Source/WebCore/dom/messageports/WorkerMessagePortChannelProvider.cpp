@@ -27,8 +27,6 @@
 #include "WorkerMessagePortChannelProvider.h"
 
 #include "MessagePort.h"
-#include "WorkerOrWorkletGlobalScope.h"
-#include "WorkerThread.h"
 #include <wtf/MainThread.h>
 #include <wtf/RunLoop.h>
 #include <wtf/TZoneMallocInlines.h>

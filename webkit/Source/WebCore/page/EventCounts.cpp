@@ -27,7 +27,6 @@
 #include "EventCounts.h"
 
 #include "IDLTypes.h"
-#include "JSDOMMapLike.h"
 #include <algorithm>
 
 namespace WebCore {

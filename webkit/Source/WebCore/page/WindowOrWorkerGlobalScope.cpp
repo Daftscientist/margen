@@ -27,14 +27,9 @@
 #include "WindowOrWorkerGlobalScope.h"
 
 #include "ExceptionOr.h"
-#include "JSDOMExceptionHandling.h"
-#include "JSDOMGlobalObject.h"
 #include "MessagePort.h"
 #include "ScriptExecutionContext.h"
-#include "SerializedScriptValue.h"
 #include "StructuredSerializeOptions.h"
-#include <JavaScriptCore/Exception.h>
-#include <JavaScriptCore/JSCJSValueInlines.h>
 #include <wtf/text/Base64.h>
 
 namespace WebCore {

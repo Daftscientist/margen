@@ -29,10 +29,7 @@
 #include "DeviceMotionData.h"
 #include "DeviceOrientationAndMotionAccessController.h"
 #include "DocumentPage.h"
-#include "JSDOMConvertEnumeration.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LocalDOMWindow.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 

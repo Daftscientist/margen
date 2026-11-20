@@ -37,12 +37,8 @@
 #include "ChromeClient.h"
 #include "CloseWatcherManager.h"
 #include "ComposedTreeIterator.h"
-#include "ContentExtensionActions.h"
-#include "ContentExtensionRule.h"
-#include "ContentRuleListResults.h"
 #include "ContentSecurityPolicy.h"
 #include "ContextDestructionObserverInlines.h"
-#include "CookieStore.h"
 #include "CrossOriginMode.h"
 #include "CrossOriginOpenerPolicy.h"
 #include "Crypto.h"
@@ -86,16 +82,6 @@
 #include "History.h"
 #include "IdleRequestOptions.h"
 #include "InputEvent.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMConvertBoolean.h"
-#include "JSDOMConvertEnumeration.h"
-#include "JSDOMConvertInterface.h"
-#include "JSDOMConvertNullable.h"
-#include "JSDOMExceptionHandling.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSDOMWindowBase.h"
-#include "JSExecState.h"
-#include "JSPushSubscription.h"
 #include "KeyboardEvent.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
@@ -121,13 +107,10 @@
 #include "PermissionsPolicy.h"
 #include "PlatformStrategies.h"
 #include "PseudoElementUtilities.h"
-#include "PushManager.h"
-#include "PushStrategy.h"
 #include "RemoteFrame.h"
 #include "RequestAnimationFrameCallback.h"
 #include "ResourceLoadInfo.h"
 #include "ResourceLoadObserver.h"
-#include "ScheduledAction.h"
 #include "Screen.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollAnimator.h"
@@ -136,13 +119,8 @@
 #include "SecurityOriginData.h"
 #include "SecurityPolicy.h"
 #include "SelectorQuery.h"
-#include "SerializedScriptValue.h"
 #include "Settings.h"
 #include "StaticNodeList.h"
-#include "Storage.h"
-#include "StorageArea.h"
-#include "StorageNamespace.h"
-#include "StorageNamespaceProvider.h"
 #include "StyleDocumentScope.h"
 #include "StyleMedia.h"
 #include "StyleResolver.h"
@@ -150,14 +128,10 @@
 #include "UserContentProvider.h"
 #include "UserGestureIndicator.h"
 #include "VisualViewport.h"
-#include "WebCoreOpaqueRoot.h"
 #include "WebKitPoint.h"
 #include "WindowFeatures.h"
 #include "WindowFocusAllowedIndicator.h"
 #include "WindowPostMessageOptions.h"
-#include "WindowProxy.h"
-#include <JavaScriptCore/ScriptCallStack.h>
-#include <JavaScriptCore/ScriptCallStackFactory.h>
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -184,11 +158,9 @@
 #endif
 
 #if ENABLE(GAMEPAD)
-#include "GamepadManager.h"
 #endif
 
 #if ENABLE(GEOLOCATION)
-#include "NavigatorGeolocation.h"
 #endif
 
 #if ENABLE(POINTER_LOCK)

@@ -27,7 +27,6 @@
 #include "NavigationActivation.h"
 
 #include "NavigationHistoryEntry.h"
-#include "ScriptWrappableInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

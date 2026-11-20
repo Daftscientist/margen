@@ -27,9 +27,7 @@
 #include "ISOVTTCue.h"
 
 #include "Logging.h"
-#include <JavaScriptCore/DataView.h>
 #include <wtf/CrossThreadCopier.h>
-#include <wtf/JSONValues.h>
 #include <wtf/URL.h>
 
 using JSC::DataView;

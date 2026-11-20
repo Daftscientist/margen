@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/File.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
@@ -34,7 +33,7 @@
 
 namespace WebCore {
 
-class FileList final : public ScriptWrappable, public RefCounted<FileList> {
+class FileList final : public RefCounted<FileList> {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(FileList, WEBCORE_EXPORT);
 public:
     static Ref<FileList> create()

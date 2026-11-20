@@ -21,7 +21,6 @@
 
 #include <WebCore/LocalDOMWindowProperty.h>
 #include <WebCore/NavigatorBase.h>
-#include <WebCore/ScriptWrappable.h>
 #include <WebCore/ShareData.h>
 #include <WebCore/Supplementable.h>
 #include <wtf/CheckedPtr.h>
@@ -39,7 +38,7 @@ class NavigatorUAData;
 
 class Navigator final
     : public NavigatorBase
-    , public ScriptWrappable
+    
     , public LocalDOMWindowProperty
     , public Supplementable<Navigator>
 {

@@ -28,11 +28,7 @@
 #pragma once
 
 #include "Event.h"
-#include "JSValueInWrappedObject.h"
 #include "MessagePort.h"
-#include "SerializedScriptValue.h"
-#include "ServiceWorker.h"
-#include "WindowProxy.h"
 
 namespace WebCore {
 

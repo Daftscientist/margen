@@ -33,7 +33,6 @@
 #include "BorderShape.h"
 #include "CSSPropertyNames.h"
 #include "CachedImage.h"
-#include "CanvasRenderingContext2DBase.h"
 #include "Chrome.h"
 #include "ColorBlending.h"
 #include "ContainerNodeInlines.h"
@@ -52,12 +51,9 @@
 #include "GraphicsLayerTransformAnimationValue.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLBodyElement.h"
-#include "HTMLCanvasElement.h"
-#include "HTMLModelElement.h"
 #include "HTMLNames.h"
 #include "HTMLPlugInElement.h"
 #include "HTMLVideoElement.h"
-#include "InspectorInstrumentation.h"
 #include "LayerAncestorClippingStack.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
@@ -68,7 +64,6 @@
 #include "PaintInfo.h"
 #include "PathOperation.h"
 #include "PerformanceLoggingClient.h"
-#include "PluginViewBase.h"
 #include "ProgressTracker.h"
 #include "RemoteFrame.h"
 #include "RemoteFrameClient.h"
@@ -135,7 +130,6 @@
 #endif
 
 #if USE(SYSTEM_PREVIEW) && ENABLE(MODEL_PROCESS) && ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
-#include "ARKitBadgeSystemImage.h"
 #endif
 
 namespace WebCore {

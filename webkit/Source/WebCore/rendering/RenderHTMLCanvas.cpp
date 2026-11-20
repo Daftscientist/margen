@@ -26,10 +26,8 @@
 #include "config.h"
 #include "RenderHTMLCanvas.h"
 
-#include "CanvasRenderingContext.h"
 #include "Document.h"
 #include "GraphicsContext.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLNames.h"
 #include "ImageQualityController.h"
 #include "LocalFrame.h"

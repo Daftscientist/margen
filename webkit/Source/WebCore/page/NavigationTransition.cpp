@@ -26,8 +26,6 @@
 #include "config.h"
 #include "NavigationTransition.h"
 
-#include "JSDOMConvertAny.h"
-#include "JSDOMPromiseDeferred.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

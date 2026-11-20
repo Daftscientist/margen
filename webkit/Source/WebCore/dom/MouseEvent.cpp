@@ -26,15 +26,9 @@
 
 #include "EventNames.h"
 #include "HTMLIFrameElement.h"
-#include "JSDOMConvertInterface.h"
-#include "JSDOMConvertNullable.h"
-#include "JSEventTarget.h"
-#include "JSEventTargetCustom.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "PlatformMouseEvent.h"
-#include <JavaScriptCore/CallFrame.h>
-#include <JavaScriptCore/JSGlobalObjectInlines.h>
 #include <algorithm>
 #include <wtf/TZoneMallocInlines.h>
 

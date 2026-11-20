@@ -45,7 +45,6 @@
 #include "MessageClientForTesting.h"
 #include "OriginAccessPatterns.h"
 #include "PlatformMediaResourceLoader.h"
-#include "PlatformMediaSessionManager.h"
 #include "PlatformScreen.h"
 #include "PlatformStrategies.h"
 #include "PlatformTextTrack.h"
@@ -56,7 +55,6 @@
 #include "ShareableBitmap.h"
 #include "VideoFrame.h"
 #include "VideoFrameMetadata.h"
-#include <JavaScriptCore/ArrayBuffer.h>
 #include <wtf/Identified.h>
 #include <wtf/Lock.h>
 #include <wtf/NativePromise.h>
@@ -70,13 +68,10 @@
 #endif
 
 #if ENABLE(MEDIA_STREAM)
-#include "MediaStreamPrivate.h"
 #endif
 
 #if USE(GSTREAMER)
-#include "MediaPlayerPrivateGStreamer.h"
 #if ENABLE(MEDIA_SOURCE)
-#include "MediaPlayerPrivateGStreamerMSE.h"
 #endif
 #endif // USE(GSTREAMER)
 
@@ -96,7 +91,6 @@
 #endif
 
 #if ENABLE(MEDIA_SOURCE)
-#include "MockMediaPlayerMediaSource.h"
 #endif
 
 #if ENABLE(MEDIA_STREAM) && USE(AVFOUNDATION)

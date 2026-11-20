@@ -38,11 +38,7 @@
 #include "DocumentThreadableLoader.h"
 #include "ResourceError.h"
 #include "ScriptExecutionContext.h"
-#include "WorkerGlobalScope.h"
-#include "WorkerOrWorkletThread.h"
-#include "WorkerRunLoop.h"
 #include "WorkerThreadableLoader.h"
-#include "WorkletGlobalScope.h"
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {

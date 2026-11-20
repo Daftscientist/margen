@@ -29,7 +29,6 @@
 #include "AXObjectCache.h"
 #include "AccessibilityObject.h"
 #include "BoundaryPointInlines.h"
-#include "CommonVM.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentPage.h"
@@ -51,7 +50,6 @@
 #include "HTMLAnchorElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLButtonElement.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLIFrameElement.h"
 #include "HTMLImageElement.h"
@@ -65,7 +63,6 @@
 #include "ICUSearcher.h"
 #include "Image.h"
 #include "ImageOverlay.h"
-#include "JSNode.h"
 #include "LocalFrame.h"
 #include "NodeList.h"
 #include "NodeTraversal.h"
@@ -97,11 +94,6 @@
 #include "UserTypingGestureIndicator.h"
 #include "VisibleSelection.h"
 #include "WritingMode.h"
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/JSCJSValue.h>
-#include <JavaScriptCore/JSLock.h>
-#include <JavaScriptCore/JSString.h>
-#include <JavaScriptCore/RegularExpression.h>
 #include <ranges>
 #include <unicode/uchar.h>
 #include <wtf/Scope.h>

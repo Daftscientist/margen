@@ -26,14 +26,10 @@
 #include "config.h"
 #include "OpportunisticTaskScheduler.h"
 
-#include "CommonVM.h"
 #include "Document.h"
-#include "GarbageCollectionController.h"
 #include "IdleCallbackController.h"
 #include "Page.h"
 #include "Settings.h"
-#include <JavaScriptCore/HeapInlines.h>
-#include <JavaScriptCore/JSGlobalObject.h>
 #include <wtf/DataLog.h>
 #include <wtf/SystemTracing.h>
 

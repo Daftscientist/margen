@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include "JSSubscriptionObserverCallback.h"
 #include "VoidCallback.h"
 
 namespace WebCore {

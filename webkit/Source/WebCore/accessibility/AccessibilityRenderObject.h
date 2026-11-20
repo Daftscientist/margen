@@ -30,7 +30,6 @@
 
 #include "AccessibilityNodeObject.h"
 #include "LayoutRect.h"
-#include "PluginViewBase.h"
 #include "RenderObject.h"
 #include <wtf/Forward.h>
 #include <wtf/WeakPtr.h>

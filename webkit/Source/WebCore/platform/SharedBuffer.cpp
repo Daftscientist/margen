@@ -29,7 +29,6 @@
 #include "SharedBuffer.h"
 
 #include "SharedMemory.h"
-#include <JavaScriptCore/ArrayBuffer.h>
 #include <algorithm>
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>

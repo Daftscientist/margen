@@ -35,7 +35,6 @@
 #include "LocalFrameView.h"
 #include "Page.h"
 #include "PlatformWheelEvent.h"
-#include "PluginViewBase.h"
 #include "Region.h"
 #include "RenderLayerCompositor.h"
 #include "RenderLayerScrollableArea.h"

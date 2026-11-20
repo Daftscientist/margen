@@ -34,8 +34,6 @@
 #endif
 
 #if USE(GSTREAMER)
-#include "AudioDecoderGStreamer.h"
-#include "GStreamerRegistryScanner.h"
 #endif
 
 #include <wtf/UniqueRef.h>

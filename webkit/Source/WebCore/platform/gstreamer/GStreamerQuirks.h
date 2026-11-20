@@ -22,7 +22,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 #include "MediaPlayer.h"
 #include <wtf/Forward.h>
 #include <wtf/Noncopyable.h>

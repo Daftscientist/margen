@@ -34,7 +34,6 @@
 #include <WebCore/EventListenerMap.h>
 #include <WebCore/EventListenerOptions.h>
 #include <WebCore/PlatformExportMacros.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/CanMakeWeakPtr.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/Forward.h>
@@ -81,7 +80,7 @@ private:
     EventTargetData m_eventTargetData;
 };
 
-class WEBCORE_EXPORT EventTarget : public ScriptWrappable, public CanMakeWeakPtrWithBitField<EventTarget, WeakPtrFactoryInitialization::Lazy, WeakPtrImplWithEventTargetData> {
+class WEBCORE_EXPORT EventTarget : public CanMakeWeakPtrWithBitField<EventTarget, WeakPtrFactoryInitialization::Lazy, WeakPtrImplWithEventTargetData> {
     WTF_MAKE_TZONE_ALLOCATED(EventTarget);
 public:
     static Ref<EventTarget> create(ScriptExecutionContext&);

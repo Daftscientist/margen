@@ -22,7 +22,6 @@
 #pragma once
 
 #include "EventLoop.h"
-#include <JavaScriptCore/MicrotaskQueue.h>
 #include <wtf/Forward.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/Vector.h>

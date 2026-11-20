@@ -28,12 +28,10 @@
 
 #include "ContextDestructionObserverInlines.h"
 #include "Document.h"
-#include "InspectorInstrumentation.h"
 #include "LocalDOMWindow.h"
 #include "Performance.h"
 #include "PerformanceEventTiming.h"
 #include "PerformanceObserverEntryList.h"
-#include "WorkerGlobalScope.h"
 
 namespace WebCore {
 

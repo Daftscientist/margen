@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/TypedArrayType.h>
 #include <WebCore/PixelFormat.h>
 
 namespace WebCore {

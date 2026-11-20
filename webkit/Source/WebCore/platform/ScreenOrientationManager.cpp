@@ -26,7 +26,6 @@
 #include "config.h"
 #include "ScreenOrientationManager.h"
 
-#include "JSDOMPromiseDeferred.h"
 #include "ScreenOrientation.h"
 
 namespace WebCore {

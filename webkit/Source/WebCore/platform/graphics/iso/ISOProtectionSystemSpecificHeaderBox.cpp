@@ -28,7 +28,6 @@
 #include "config.h"
 #include "ISOProtectionSystemSpecificHeaderBox.h"
 
-#include <JavaScriptCore/DataView.h>
 #include <wtf/StdLibExtras.h>
 
 using JSC::DataView;

@@ -36,8 +36,6 @@
 #include "FrameDestructionObserverInlines.h"
 #include "LocalFrame.h"
 #include "ResourceRequest.h"
-#include "ScriptController.h"
-#include "ScriptSourceCode.h"
 #include "Settings.h"
 
 #include <wtf/text/MakeString.h>

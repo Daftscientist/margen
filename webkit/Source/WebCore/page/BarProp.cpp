@@ -32,7 +32,6 @@
 #include "Chrome.h"
 #include "LocalFrame.h"
 #include "Page.h"
-#include "ScriptWrappableInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include "DocumentPage.h"
 

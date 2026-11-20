@@ -23,7 +23,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 #include "GStreamerHolePunchQuirkBcmNexus.h"
 #include "GStreamerHolePunchQuirkFake.h"
 #include "GStreamerHolePunchQuirkRialto.h"

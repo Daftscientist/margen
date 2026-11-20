@@ -45,7 +45,6 @@
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(APPLICATION_MANIFEST)
-#include <WebCore/ApplicationManifest.h>
 #endif
 
 #if ENABLE(CONTENT_FILTERING)

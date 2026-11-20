@@ -25,9 +25,6 @@
 #include "config.h"
 #include "NavigatorUAData.h"
 
-#include "JSDOMConvertDictionary.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSUADataValues.h"
 #include "NavigatorUABrandVersion.h"
 #include "NotImplemented.h"
 #include "UADataValues.h"

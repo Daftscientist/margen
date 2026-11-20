@@ -28,15 +28,12 @@
 
 #include "ContextDestructionObserverInlines.h"
 #include "InternalObserver.h"
-#include "JSSubscriptionObserverCallback.h"
 #include "Observable.h"
 #include "ObservableInspector.h"
 #include "ScriptExecutionContext.h"
 #include "SubscribeOptions.h"
 #include "Subscriber.h"
 #include "SubscriberCallback.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
-#include <JavaScriptCore/TopExceptionScope.h>
 
 namespace WebCore {
 

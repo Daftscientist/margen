@@ -28,20 +28,16 @@
 
 #if ENABLE(VIDEO)
 
-#include "AudioTrackList.h"
-#include "DOMWrapperWorld.h"
 #include "HTMLMediaElement.h"
 #include "LocalizedStrings.h"
 #include "MediaSelectionOption.h"
 #include "Page.h"
 #include "PageGroup.h"
 #include "Settings.h"
-#include "TextTrackList.h"
 #include "UserContentController.h"
 #include "UserContentTypes.h"
 #include "UserStyleSheet.h"
 #include "UserStyleSheetTypes.h"
-#include <JavaScriptCore/JSObjectInlines.h>
 #include <ranges>
 #include <wtf/Language.h>
 #include <wtf/TZoneMallocInlines.h>

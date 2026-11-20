@@ -28,11 +28,8 @@
 #include "Blob.h"
 #include "Document.h"
 #include "ExceptionCode.h"
-#include "FileReaderLoader.h"
-#include "FileReaderLoaderClient.h"
 #include "Logging.h"
 #include "SharedBuffer.h"
-#include <JavaScriptCore/ArrayBuffer.h>
 #include <wtf/CompletionHandler.h>
 
 namespace WebCore {

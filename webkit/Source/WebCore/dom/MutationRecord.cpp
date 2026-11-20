@@ -33,10 +33,7 @@
 #include "MutationRecord.h"
 
 #include "CharacterData.h"
-#include "JSNode.h"
 #include "StaticNodeList.h"
-#include "WebCoreOpaqueRootInlines.h"
-#include <JavaScriptCore/AbstractSlotVisitorInlines.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/StdLibExtras.h>
 

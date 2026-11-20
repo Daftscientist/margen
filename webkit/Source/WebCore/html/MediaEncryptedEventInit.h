@@ -30,7 +30,6 @@
 
 #if ENABLE(ENCRYPTED_MEDIA)
 
-#include <JavaScriptCore/ArrayBuffer.h>
 #include <WebCore/Event.h>
 
 namespace WebCore {

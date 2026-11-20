@@ -28,7 +28,6 @@
 #pragma once
 
 #include "CanvasObserver.h"
-#include "HTMLCanvasElement.h"
 #include "StyleCustomIdent.h"
 #include "StyleGeneratedImage.h"
 #include <wtf/CheckedRef.h>

@@ -32,7 +32,6 @@
 #include <WebCore/ResourceLoaderOptions.h>
 #include <WebCore/ResourceRequest.h>
 #include <WebCore/SecurityOrigin.h>
-#include <WebCore/ServiceWorkerIdentifier.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/AtomString.h>
 

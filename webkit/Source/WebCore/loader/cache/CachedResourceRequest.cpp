@@ -30,7 +30,6 @@
 #include "CachePolicy.h"
 #include "CachedResourceLoader.h"
 #include "CachedResourceRequestInitiatorTypes.h"
-#include "ContentExtensionsBackend.h"
 #include "CrossOriginAccessControl.h"
 #include "Document.h"
 #include "Element.h"
@@ -44,7 +43,6 @@
 #include "OriginAccessPatterns.h"
 #include "Quirks.h"
 #include "SecurityPolicy.h"
-#include "ServiceWorkerRegistrationData.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/text/StringBuilder.h>
 

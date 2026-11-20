@@ -30,7 +30,6 @@
 #include "Element.h"
 #include "LocalFrame.h"
 #include "ModuleFetchParameters.h"
-#include "ScriptController.h"
 #include "ScriptElement.h"
 
 namespace WebCore {

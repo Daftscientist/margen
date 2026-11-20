@@ -48,7 +48,6 @@
 #include "HTMLTemplateElement.h"
 #include "HTMLTreeBuilder.h"
 #include "HTMLUnknownElement.h"
-#include "JSCustomElementInterface.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"

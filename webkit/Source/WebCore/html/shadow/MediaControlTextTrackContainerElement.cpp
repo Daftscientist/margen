@@ -60,11 +60,7 @@
 #include "ShadowRoot.h"
 #include "StyleProperties.h"
 #include "StylePropertiesInlines.h"
-#include "TextTrackCueGeneric.h"
-#include "TextTrackList.h"
 #include "UserAgentParts.h"
-#include "VTTCue.h"
-#include "VTTRegionList.h"
 #include <ranges>
 #include <wtf/Language.h>
 #include <wtf/TZoneMallocInlines.h>

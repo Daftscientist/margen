@@ -30,8 +30,6 @@
 #if ENABLE(VIDEO)
 
 #include <WebCore/ActiveDOMObject.h>
-#include <WebCore/AudioSession.h>
-#include <WebCore/AudioTrackClient.h>
 #include <WebCore/AutoplayEvent.h>
 #include <WebCore/CaptionUserPreferences.h>
 #include <WebCore/HTMLElement.h>
@@ -45,9 +43,7 @@
 #include <WebCore/MediaUniqueIdentifier.h>
 #include <WebCore/MessageTargetForTesting.h>
 #include <WebCore/PlatformDynamicRangeLimit.h>
-#include <WebCore/TextTrackClient.h>
 #include <WebCore/URLKeepingBlobAlive.h>
-#include <WebCore/VideoTrackClient.h>
 #include <WebCore/VisibilityChangeClient.h>
 #include <wtf/Forward.h>
 #include <wtf/Function.h>
@@ -58,7 +54,6 @@
 #include <wtf/WeakPtr.h>
 
 #if ENABLE(ENCRYPTED_MEDIA)
-#include <WebCore/CDMClient.h>
 #endif
 
 #ifndef NDEBUG

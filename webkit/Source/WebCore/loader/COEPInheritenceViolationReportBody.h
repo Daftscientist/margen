@@ -26,8 +26,6 @@
 #pragma once
 
 #include <WebCore/CrossOriginEmbedderPolicy.h>
-#include <WebCore/ReportBody.h>
-#include <WebCore/ViolationReportType.h>
 #include <wtf/ArgumentCoder.h>
 #include <wtf/URL.h>
 

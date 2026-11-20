@@ -28,7 +28,6 @@
 #include <wtf/Platform.h>
 #if ENABLE(VIDEO)
 
-#include <JavaScriptCore/TypedArrays.h>
 #include <WebCore/FloatSize.h>
 #include <WebCore/PlaneLayout.h>
 #include <WebCore/PlatformVideoColorSpace.h>

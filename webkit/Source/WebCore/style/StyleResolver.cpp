@@ -49,7 +49,6 @@
 #include "ElementRuleCollector.h"
 #include "FontCascadeInlines.h"
 #include "FrameSelection.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "Logging.h"

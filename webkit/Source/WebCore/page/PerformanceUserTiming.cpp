@@ -29,15 +29,11 @@
 
 #include "Document.h"
 #include "FrameDestructionObserverInlines.h"
-#include "InspectorInstrumentation.h"
 #include "MessagePort.h"
 #include "Performance.h"
 #include "PerformanceMarkOptions.h"
 #include "PerformanceMeasureOptions.h"
 #include "PerformanceTiming.h"
-#include "SerializedScriptValue.h"
-#include "WorkerOrWorkletGlobalScope.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 #include <wtf/SortedArrayMap.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>

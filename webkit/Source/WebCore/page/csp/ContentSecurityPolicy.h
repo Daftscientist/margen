@@ -29,7 +29,6 @@
 #include <WebCore/ContentSecurityPolicyClient.h>
 #include <WebCore/ContentSecurityPolicyHash.h>
 #include <WebCore/ContentSecurityPolicyResponseHeaders.h>
-#include <WebCore/ReportingClient.h>
 #include <WebCore/SecurityContext.h>
 #include <WebCore/SecurityOrigin.h>
 #include <WebCore/SecurityOriginHash.h>

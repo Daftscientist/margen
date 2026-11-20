@@ -27,7 +27,6 @@
 
 #include "CustomElementFormValue.h"
 #include "HTMLElement.h"
-#include "ScriptWrappable.h"
 #include "ValidityState.h"
 #include "ValidityStateFlags.h"
 #include <wtf/Ref.h>
@@ -39,7 +38,7 @@ class CustomStateSet;
 class FormAssociatedCustomElement;
 class HTMLFormElement;
 
-class ElementInternals final : public ScriptWrappable, public RefCounted<ElementInternals> {
+class ElementInternals final : public RefCounted<ElementInternals> {
     WTF_MAKE_TZONE_ALLOCATED(ElementInternals);
 
 public:

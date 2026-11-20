@@ -43,14 +43,9 @@
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "RawDataDocumentParser.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "UserScriptTypes.h"
 #include "WindowPostMessageOptions.h"
-#include <JavaScriptCore/JSArrayBuffer.h>
-#include <JavaScriptCore/JSGlobalObjectInlines.h>
-#include <JavaScriptCore/JSString.h>
-#include <JavaScriptCore/ObjectConstructor.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

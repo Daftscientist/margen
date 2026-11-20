@@ -28,7 +28,6 @@
 
 #include "DeprecatedGlobalSettings.h"
 #include "PlatformMouseEvent.h"
-#include "ScrollbarThemeMock.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 

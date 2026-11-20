@@ -31,7 +31,6 @@
 #include <WebCore/MediaPlayer.h>
 #include <WebCore/MediaProducer.h>
 #include <WebCore/MediaUsageInfo.h>
-#include <WebCore/PlatformMediaSession.h>
 #include <WebCore/Timer.h>
 #include <memory>
 #include <wtf/Markable.h>

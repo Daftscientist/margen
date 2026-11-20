@@ -34,9 +34,7 @@
 #include <WebCore/ActiveDOMObject.h>
 #include <WebCore/BlobPropertyBag.h>
 #include <WebCore/BlobURL.h>
-#include <WebCore/FileReaderLoader.h>
 #include <WebCore/ScriptExecutionContext.h>
-#include <WebCore/ScriptWrappable.h>
 #include <WebCore/SecurityOriginData.h>
 #include <WebCore/URLKeepingBlobAlive.h>
 #include <WebCore/URLRegistry.h>
@@ -66,7 +64,7 @@ template<typename> class ExceptionOr;
 
 using BlobPartVariant = Variant<Ref<JSC::ArrayBufferView>, Ref<JSC::ArrayBuffer>, Ref<Blob>, String>;
 
-class Blob : public ScriptWrappable, public URLRegistrable, public RefCounted<Blob>, public ActiveDOMObject {
+class Blob : public URLRegistrable, public RefCounted<Blob>, public ActiveDOMObject {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(Blob, WEBCORE_EXPORT);
 public:
     void ref() const final { RefCounted::ref(); }

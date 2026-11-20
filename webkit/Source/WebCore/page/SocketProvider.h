@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/WebTransportConnectionInfo.h>
 #include <wtf/CompletionHandler.h>
 #include <wtf/NativePromise.h>
 #include <wtf/Ref.h>

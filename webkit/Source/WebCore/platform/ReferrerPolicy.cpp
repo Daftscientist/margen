@@ -26,7 +26,6 @@
 #include "ReferrerPolicy.h"
 
 #include "HTTPParsers.h"
-#include "JSFetchReferrerPolicy.h"
 
 namespace WebCore {
 

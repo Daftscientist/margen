@@ -22,9 +22,7 @@
 #pragma once
 
 #include <WebCore/AutoplayEvent.h>
-#include <WebCore/ContactInfo.h>
 #include <WebCore/CornerRadii.h>
-#include <WebCore/DatabaseDetails.h>
 #include <WebCore/DeviceOrientationOrMotionPermissionState.h>
 #include <WebCore/DisabledAdaptations.h>
 #include <WebCore/DocumentStorageAccess.h>
@@ -39,7 +37,6 @@
 #include <WebCore/InputMode.h>
 #include <WebCore/LayerHostingContextIdentifier.h>
 #include <WebCore/MediaControlsContextMenuItem.h>
-#include <WebCore/PlaybackTargetClientContextIdentifier.h>
 #include <WebCore/PointerCharacteristics.h>
 #include <WebCore/SyntheticClickResult.h>
 #include <WebCore/WebCoreKeyboardUIMode.h>
@@ -70,15 +67,9 @@ OBJC_CLASS NSData;
 #endif
 
 #if ENABLE(WEBXR)
-#include <WebCore/PlatformXR.h>
 #endif
 
 #if ENABLE(WEB_AUTHN)
-#include <WebCore/DigitalCredentialsProtocols.h>
-#include <WebCore/DigitalCredentialsRequestData.h>
-#include <WebCore/DigitalCredentialsResponseData.h>
-#include <WebCore/UnvalidatedDigitalCredentialRequest.h>
-#include <WebCore/ValidatedMobileDocumentRequest.h>
 #endif
 
 OBJC_CLASS NSResponder;

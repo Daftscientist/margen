@@ -52,7 +52,6 @@
 #include "NodeList.h"
 #include "Page.h"
 #include "RawDataDocumentParser.h"
-#include "ScriptController.h"
 #include "ShadowRoot.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserScriptTypes.h"

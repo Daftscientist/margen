@@ -56,7 +56,6 @@
 #include "HTMLScriptElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HTMLVideoElement.h"
-#include "JSEventListener.h"
 #include "KeyframeEffect.h"
 #include "LayoutUnit.h"
 #include "LocalDOMWindow.h"
@@ -77,8 +76,6 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGPathElement.h"
 #include "SVGSVGElement.h"
-#include "ScriptController.h"
-#include "ScriptSourceCode.h"
 #include "Settings.h"
 #include "SpaceSplitString.h"
 #include "StaticNodeList.h"
@@ -89,13 +86,6 @@
 #include "UserContentTypes.h"
 #include "UserScript.h"
 #include "UserScriptTypes.h"
-#include <JavaScriptCore/CodeBlock.h>
-#include <JavaScriptCore/IdentifierInlines.h>
-#include <JavaScriptCore/JSLock.h>
-#include <JavaScriptCore/ScriptExecutable.h>
-#include <JavaScriptCore/SourceCode.h>
-#include <JavaScriptCore/SourceProvider.h>
-#include <JavaScriptCore/StackVisitor.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 

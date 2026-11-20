@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/DeferrableTask.h>
-#include <WebCore/PlatformMediaSession.h>
 #include <wtf/AbstractRefCounted.h>
 
 namespace WebCore {

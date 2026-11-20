@@ -48,7 +48,6 @@
 #include <wtf/text/MakeString.h>
 
 #if ENABLE(CONTENT_EXTENSIONS)
-#include "ContentRuleListResults.h"
 #include "UserContentController.h"
 #endif
 

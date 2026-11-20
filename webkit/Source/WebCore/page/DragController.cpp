@@ -66,7 +66,6 @@
 #include "HTMLAttachmentElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
-#include "HTMLModelElement.h"
 #include "HTMLPlugInElement.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
@@ -84,7 +83,6 @@
 #include "PlatformKeyboardEvent.h"
 #include "PlatformMouseEvent.h"
 #include "PluginDocument.h"
-#include "PluginViewBase.h"
 #include "PositionInlines.h"
 #include "PromisedAttachmentInfo.h"
 #include "Range.h"
@@ -107,7 +105,6 @@
 #include "VisiblePosition.h"
 #include "WebContentReader.h"
 #include "markup.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>

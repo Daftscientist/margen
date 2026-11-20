@@ -26,10 +26,8 @@
 #include "config.h"
 #include "DeprecatedGlobalSettings.h"
 
-#include "AudioSession.h"
 #include "MediaPlayer.h"
 #include "MediaStrategy.h"
-#include "PlatformMediaSessionManager.h"
 #include "PlatformStrategies.h"
 #include <wtf/NeverDestroyed.h>
 

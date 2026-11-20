@@ -28,8 +28,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/ConsoleClient.h>
-#include <JavaScriptCore/ScriptCallStack.h>
 #include <wtf/CheckedRef.h>
 #include <wtf/Forward.h>
 #include <wtf/TZoneMalloc.h>

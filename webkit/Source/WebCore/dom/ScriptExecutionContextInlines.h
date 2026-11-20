@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/WeakGCSet.h>
 #include <WebCore/DOMTimer.h>
 #include <WebCore/EventLoop.h>
 #include <WebCore/ScriptExecutionContext.h>

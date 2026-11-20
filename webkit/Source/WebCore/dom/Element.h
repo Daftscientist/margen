@@ -24,7 +24,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/Forward.h>
 #include <WebCore/AXTextStateChangeIntent.h>
 #include <WebCore/ContainerNode.h>
 #include <WebCore/EventOptions.h>

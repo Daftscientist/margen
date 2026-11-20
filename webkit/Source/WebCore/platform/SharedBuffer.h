@@ -26,7 +26,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/Forward.h>
 #include <wtf/FileSystem.h>
 #include <wtf/Function.h>
 #include <wtf/MappedFileData.h>
@@ -46,7 +45,6 @@ typedef struct _GBytes GBytes;
 #endif
 
 #if USE(GSTREAMER)
-#include "GStreamerCommon.h"
 #endif
 
 #if USE(FOUNDATION)

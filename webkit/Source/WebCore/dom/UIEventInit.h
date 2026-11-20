@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/EventInit.h>
-#include <WebCore/WindowProxy.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {

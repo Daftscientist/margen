@@ -31,7 +31,6 @@
 #include "ResourceLoader.h"
 
 #include "AuthenticationChallenge.h"
-#include "ContentRuleListResults.h"
 #include "DNS.h"
 #include "DataURLDecoder.h"
 #include "DiagnosticLoggingClient.h"
@@ -45,7 +44,6 @@
 #include "FrameInlines.h"
 #include "FrameLoader.h"
 #include "HTMLFrameOwnerElement.h"
-#include "InspectorInstrumentation.h"
 #include "LegacySchemeRegistry.h"
 #include "LoaderStrategy.h"
 #include "LocalFrame.h"

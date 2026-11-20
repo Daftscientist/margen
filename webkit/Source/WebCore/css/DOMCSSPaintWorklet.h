@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/Supplementable.h>
-#include "Worklet.h"
 
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>

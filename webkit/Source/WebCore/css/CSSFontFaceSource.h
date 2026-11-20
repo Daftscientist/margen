@@ -27,7 +27,6 @@
 
 #include "FontLoadRequest.h"
 #include "TrustedFonts.h"
-#include <JavaScriptCore/ArrayBufferView.h>
 #include <wtf/WeakPtr.h>
 #include <wtf/text/AtomString.h>
 

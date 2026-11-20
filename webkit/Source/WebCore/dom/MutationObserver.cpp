@@ -34,13 +34,9 @@
 #include "MutationObserver.h"
 
 #include "ContextDestructionObserverInlines.h"
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "GCReachableRef.h"
 #include "HTMLSlotElement.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMGlobalObject.h"
-#include "JSMutationCallback.h"
 #include "MutationCallback.h"
 #include "MutationObserverRegistration.h"
 #include "MutationRecord.h"

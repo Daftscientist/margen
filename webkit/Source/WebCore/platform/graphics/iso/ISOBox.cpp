@@ -26,7 +26,6 @@
 #include "config.h"
 #include "ISOBox.h"
 
-#include <JavaScriptCore/DataView.h>
 #include <wtf/TZoneMallocInlines.h>
 
 using JSC::DataView;

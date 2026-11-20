@@ -20,11 +20,9 @@
 
 #include "config.h"
 #include "GStreamerHolePunchQuirkWesteros.h"
-#include "MediaPlayerPrivateGStreamer.h"
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {

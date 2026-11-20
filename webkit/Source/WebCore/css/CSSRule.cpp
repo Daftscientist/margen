@@ -27,7 +27,6 @@
 #include "CSSStyleSheet.h"
 #include "StyleRule.h"
 #include "StyleSheetContents.h"
-#include "WebCoreOpaqueRoot.h"
 #include "css/parser/CSSParserEnum.h"
 
 namespace WebCore {

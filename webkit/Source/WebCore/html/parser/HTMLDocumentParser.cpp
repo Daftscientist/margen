@@ -39,7 +39,6 @@
 #include "HTMLScriptRunner.h"
 #include "HTMLTreeBuilder.h"
 #include "HTMLUnknownElement.h"
-#include "JSCustomElementInterface.h"
 #include "LinkLoader.h"
 #include "LocalFrame.h"
 #include "Microtasks.h"
@@ -48,7 +47,6 @@
 #include "ScriptElement.h"
 #include "TaskSource.h"
 #include "ThrowOnDynamicMarkupInsertionCountIncrementer.h"
-#include <JavaScriptCore/JSGlobalObject.h>
 #include <wtf/SystemTracing.h>
 
 #if PLATFORM(COCOA)

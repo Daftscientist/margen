@@ -25,10 +25,8 @@
 
 #pragma once
 
-#include "ScriptWrappable.h"
 #include "SubscriberCallback.h"
 #include "VoidCallback.h"
-#include <JavaScriptCore/JSCJSValue.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
@@ -45,7 +43,7 @@ struct ObservableInspector;
 struct SubscribeOptions;
 struct SubscriptionObserver;
 
-class Observable final : public ScriptWrappable, public RefCounted<Observable> {
+class Observable final : public RefCounted<Observable> {
     WTF_MAKE_TZONE_ALLOCATED(Observable);
 
 public:

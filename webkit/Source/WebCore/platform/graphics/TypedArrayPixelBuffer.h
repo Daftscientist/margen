@@ -25,8 +25,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/GenericTypedArrayView.h>
-#include <JavaScriptCore/TypedArrayAdaptors.h>
 #include <WebCore/ArrayPixelBuffer.h>
 
 namespace WebCore {

@@ -29,7 +29,6 @@
 #include "FloatPoint.h"
 #include "IntRect.h"
 #include "PixelBuffer.h"
-#include <JavaScriptCore/Forward.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {

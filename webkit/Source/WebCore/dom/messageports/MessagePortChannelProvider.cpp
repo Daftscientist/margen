@@ -28,8 +28,6 @@
 
 #include "Document.h"
 #include "MessagePortChannelProviderImpl.h"
-#include "WorkerGlobalScope.h"
-#include "WorkletGlobalScope.h"
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
 

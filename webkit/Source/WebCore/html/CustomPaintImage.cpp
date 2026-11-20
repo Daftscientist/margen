@@ -41,18 +41,12 @@
 #include "HashMapStylePropertyMapReadOnly.h"
 #include "ImageBitmap.h"
 #include "ImageBuffer.h"
-#include "JSCSSPaintCallback.h"
-#include "JSDOMExceptionHandling.h"
 #include "MainThreadStylePropertyMapReadOnly.h"
-#include "PaintRenderingContext2D.h"
 #include "RenderElement.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectStyle.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleExtractor.h"
-#include <JavaScriptCore/ArgList.h>
-#include <JavaScriptCore/ConstructData.h>
-#include <JavaScriptCore/JSCJSValueInlines.h>
 
 namespace WebCore {
 

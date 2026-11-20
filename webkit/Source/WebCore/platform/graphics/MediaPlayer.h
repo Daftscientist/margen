@@ -28,7 +28,6 @@
 #include <wtf/Platform.h>
 #if ENABLE(VIDEO)
 
-#include <JavaScriptCore/Forward.h>
 #include <WebCore/ContentType.h>
 #include <WebCore/Cookie.h>
 #include <WebCore/FourCC.h>
@@ -40,7 +39,6 @@
 #include <WebCore/MediaPromiseTypes.h>
 #include <WebCore/PlatformDynamicRangeLimit.h>
 #include <WebCore/PlatformLayer.h>
-#include <WebCore/PlatformMediaDecodingType.h>
 #include <WebCore/PlatformTextTrack.h>
 #include <WebCore/ProcessIdentity.h>
 #include <WebCore/SecurityOriginData.h>

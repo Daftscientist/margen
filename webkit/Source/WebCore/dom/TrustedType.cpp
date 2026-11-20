@@ -30,17 +30,10 @@
 #include "Document.h"
 #include "EventNames.h"
 #include "HTMLElement.h"
-#include "JSDOMExceptionHandling.h"
-#include "JSTrustedScript.h"
 #include "LocalDOMWindow.h"
 #include "TrustedTypePolicy.h"
 #include "TrustedTypePolicyFactory.h"
 #include "WindowOrWorkerGlobalScopeTrustedTypes.h"
-#include "WorkerGlobalScope.h"
-#include <JavaScriptCore/ArgList.h>
-#include <JavaScriptCore/HeapInlines.h>
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/JSCJSValueInlines.h>
 #include <pal/text/TextEncoding.h>
 #include <wtf/text/MakeString.h>
 

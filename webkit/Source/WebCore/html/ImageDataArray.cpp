@@ -29,7 +29,6 @@
 #include "config.h"
 #include "ImageDataArray.h"
 
-#include <JavaScriptCore/GenericTypedArrayViewInlines.h>
 #include <WebCore/ArrayPixelBuffer.h>
 #include <wtf/StdLibExtras.h>
 

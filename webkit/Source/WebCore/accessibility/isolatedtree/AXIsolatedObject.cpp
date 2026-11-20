@@ -48,7 +48,6 @@
 #include <wtf/text/MakeString.h>
 
 #if ENABLE(MODEL_ELEMENT_ACCESSIBILITY)
-#include "ModelPlayerAccessibilityChildren.h"
 #endif
 
 #if PLATFORM(MAC)

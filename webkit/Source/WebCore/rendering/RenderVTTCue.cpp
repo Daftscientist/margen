@@ -37,8 +37,6 @@
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
-#include "TextTrackCueGeneric.h"
-#include "VTTCue.h"
 #include <wtf/Ref.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>

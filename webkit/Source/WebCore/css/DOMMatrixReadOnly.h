@@ -27,9 +27,7 @@
 
 #include "DOMMatrixInit.h"
 #include "ExceptionOr.h"
-#include "ScriptWrappable.h"
 #include "TransformationMatrix.h"
-#include <JavaScriptCore/Forward.h>
 #include <wtf/NoVirtualDestructorBase.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
@@ -43,7 +41,7 @@ class Document;
 class ScriptExecutionContext;
 struct DOMPointInit;
 
-class DOMMatrixReadOnly : public ScriptWrappable, public RefCounted<DOMMatrixReadOnly>, public NoVirtualDestructorBase {
+class DOMMatrixReadOnly : public RefCounted<DOMMatrixReadOnly>, public NoVirtualDestructorBase {
     WTF_MAKE_TZONE_ALLOCATED(DOMMatrixReadOnly);
 public:
     static ExceptionOr<Ref<DOMMatrixReadOnly>> create(ScriptExecutionContext&, std::optional<Variant<String, Vector<double>>>&&);

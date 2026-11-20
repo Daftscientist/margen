@@ -29,8 +29,6 @@
 #include "ElementInlines.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
-#include <JavaScriptCore/ConsoleTypes.h>
-#include <JavaScriptCore/RegularExpression.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 

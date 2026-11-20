@@ -26,13 +26,10 @@
 
 #pragma once
 
-#include <WebCore/PlatformRawAudioData.h>
 
 #if ENABLE(WEB_CODECS)
 
 #include <WebCore/AudioEncoderActiveConfiguration.h>
-#include "BitrateMode.h"
-#include <WebCore/WebCodecsAudioInternalData.h>
 #include <span>
 #include <wtf/NativePromise.h>
 #include <wtf/Vector.h>

@@ -30,7 +30,6 @@
 #include "ReferrerPolicy.h"
 #include <algorithm>
 #include <wtf/HashSet.h>
-#include <wtf/JSONValues.h>
 #include <wtf/URL.h>
 #include <wtf/URLHash.h>
 #include <wtf/Vector.h>

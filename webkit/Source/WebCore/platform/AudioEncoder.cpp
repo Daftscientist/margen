@@ -32,7 +32,6 @@
 #include <wtf/UniqueRef.h>
 
 #if USE(GSTREAMER)
-#include "AudioEncoderGStreamer.h"
 #elif USE(AVFOUNDATION)
 #include "AudioEncoderCocoa.h"
 #endif

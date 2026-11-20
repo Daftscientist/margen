@@ -28,7 +28,6 @@
 
 #if ENABLE(APPLICATION_MANIFEST)
 
-#include "ApplicationManifestParser.h"
 #include "SharedBuffer.h"
 #include "TextResourceDecoder.h"
 

@@ -34,7 +34,6 @@
 
 #include "BackForwardController.h"
 #include "CommonAtomStrings.h"
-#include "CommonVM.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
 #include "DocumentSecurityOrigin.h"
@@ -56,7 +55,6 @@
 #include "Navigation.h"
 #include "NavigationDisabler.h"
 #include "PolicyChecker.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "URLKeepingBlobAlive.h"
 #include "UserGestureIndicator.h"

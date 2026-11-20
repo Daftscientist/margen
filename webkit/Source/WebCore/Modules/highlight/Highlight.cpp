@@ -27,8 +27,6 @@
 #include "Highlight.h"
 
 #include "IDLTypes.h"
-#include "JSDOMSetLike.h"
-#include "JSStaticRange.h"
 #include "NodeTraversal.h"
 #include "Range.h"
 #include "RenderBlockFlow.h"

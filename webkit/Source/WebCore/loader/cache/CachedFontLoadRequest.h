@@ -28,7 +28,6 @@
 
 #include "CachedFont.h"
 #include "CachedFontClient.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <WebCore/CachedResourceHandle.h>
 #include <WebCore/FontLoadRequest.h>
 #include <WebCore/FontSelectionAlgorithm.h>

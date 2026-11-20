@@ -35,10 +35,7 @@
 #include "EventLoop.h"
 #include "ExceptionCode.h"
 #include "ExceptionOr.h"
-#include "FileReaderLoader.h"
-#include "FileReaderLoaderClient.h"
 #include "GraphicsContext.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLVideoElement.h"
 #include "HostWindow.h"
@@ -46,25 +43,18 @@
 #include "ImageBuffer.h"
 #include "ImageData.h"
 #include "IntRect.h"
-#include "JSDOMConvertInterface.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSImageBitmap.h"
 #include "LayoutSize.h"
 #include "LocalFrameView.h"
 #include "RenderElement.h"
 #include "SVGImageElement.h"
 #include "ScriptExecutionContextInlines.h"
-#include "ScriptWrappableInlines.h"
 #include "SharedBuffer.h"
-#include "WebCodecsVideoFrame.h"
 #include "WorkerClient.h"
-#include "WorkerGlobalScope.h"
 #include <wtf/Scope.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(OFFSCREEN_CANVAS)
-#include "OffscreenCanvas.h"
 #endif
 
 namespace WebCore {

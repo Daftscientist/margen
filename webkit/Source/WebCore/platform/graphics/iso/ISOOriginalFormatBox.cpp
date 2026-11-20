@@ -26,7 +26,6 @@
 #include "config.h"
 #include "ISOOriginalFormatBox.h"
 
-#include <JavaScriptCore/DataView.h>
 
 using JSC::DataView;
 

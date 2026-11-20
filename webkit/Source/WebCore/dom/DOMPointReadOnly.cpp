@@ -32,8 +32,6 @@
 
 #include "DOMMatrixReadOnly.h"
 #include "DOMPoint.h"
-#include "ScriptWrappableInlines.h"
-#include "WebCoreOpaqueRoot.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

@@ -36,7 +36,6 @@
 #include "DocumentPage.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "ProgressTracker.h"

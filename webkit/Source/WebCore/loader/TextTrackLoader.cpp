@@ -36,12 +36,9 @@
 #include "DocumentResourceLoader.h"
 #include "HTMLMediaElement.h"
 #include "HTMLTrackElement.h"
-#include "InspectorInstrumentation.h"
 #include "Logging.h"
 #include "NodeInlinesLight.h"
 #include "SharedBuffer.h"
-#include "VTTCue.h"
-#include "WebVTTParser.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {

@@ -24,8 +24,6 @@
 #if ENABLE(VIDEO) && USE(GSTREAMER)
 
 #include "GStreamerCodecUtilities.h"
-#include "GStreamerCommon.h"
-#include "GUniquePtrGStreamer.h"
 #include "IntSize.h"
 #include "NotImplemented.h"
 #include <gst/video/gstvideoencoder.h>

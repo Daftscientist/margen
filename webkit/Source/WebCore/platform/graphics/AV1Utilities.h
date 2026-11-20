@@ -29,7 +29,6 @@
 #include "PlatformExportMacros.h"
 #include "PlatformVideoColorSpace.h"
 #include "SharedBuffer.h"
-#include <JavaScriptCore/DataView.h>
 #include <wtf/EnumTraits.h>
 #include <wtf/RefPtr.h>
 #include <wtf/text/StringView.h>

@@ -27,7 +27,6 @@
 #include "ProcessWarming.h"
 
 #include "CommonAtomStrings.h"
-#include "CommonVM.h"
 #include "Font.h"
 #include "FontCache.h"
 #include "FontCascadeDescription.h"

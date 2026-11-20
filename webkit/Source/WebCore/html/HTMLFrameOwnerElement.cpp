@@ -34,7 +34,6 @@
 #include "RenderWidget.h"
 #include "SVGDocument.h"
 #include "SVGElementTypeHelpers.h"
-#include "ScriptController.h"
 #include "ShadowRoot.h"
 #include "StyleTreeResolver.h"
 #include <wtf/Ref.h>

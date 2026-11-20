@@ -33,13 +33,7 @@
 #include "Event.h"
 #include "EventNames.h"
 #include "EventTargetInlines.h"
-#include "JSDOMException.h"
-#include "JSValueInWrappedObjectInlines.h"
 #include "ScriptExecutionContext.h"
-#include "ScriptWrappableInlines.h"
-#include "WebCoreOpaqueRoot.h"
-#include <JavaScriptCore/Exception.h>
-#include <JavaScriptCore/JSCast.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

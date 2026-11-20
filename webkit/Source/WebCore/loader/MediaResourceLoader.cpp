@@ -39,13 +39,11 @@
 #include "Element.h"
 #include "FrameDestructionObserverInlines.h"
 #include "HTTPHeaderNames.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrameLoaderClient.h"
 #include "NodeInlinesLight.h"
 #include "OriginAccessPatterns.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
-#include <JavaScriptCore/RegularExpression.h>
 #include <WebCore/HTTPStatusCodes.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SortedArrayMap.h>

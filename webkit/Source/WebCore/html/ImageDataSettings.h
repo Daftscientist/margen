@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/ImageDataPixelFormat.h>
-#include <WebCore/PredefinedColorSpace.h>
 
 namespace WebCore {
 

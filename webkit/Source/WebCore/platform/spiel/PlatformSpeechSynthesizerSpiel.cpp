@@ -28,10 +28,8 @@
 
 #if USE(SPIEL)
 
-#include "GStreamerCommon.h"
 #include "PlatformSpeechSynthesisUtterance.h"
 #include "PlatformSpeechSynthesisVoice.h"
-#include "WebKitAudioSinkGStreamer.h"
 #include <spiel/spiel.h>
 #include <wtf/HashMap.h>
 #include <wtf/TZoneMallocInlines.h>

@@ -56,7 +56,6 @@
 #include <WebCore/ResourceResponse.h>
 #include <WebCore/ScriptExecutionContextIdentifier.h>
 #include <WebCore/SecurityPolicyViolationEvent.h>
-#include <WebCore/ServiceWorkerRegistrationData.h>
 #include <WebCore/StringWithDirection.h>
 #include <WebCore/StyleSheetContents.h>
 #include <WebCore/SubstituteData.h>
@@ -70,7 +69,6 @@
 #include <wtf/Vector.h>
 
 #if ENABLE(APPLICATION_MANIFEST)
-#include <WebCore/ApplicationManifest.h>
 #endif
 
 #if PLATFORM(COCOA)

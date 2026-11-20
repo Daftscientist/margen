@@ -27,7 +27,6 @@
 #include "IntSize.h"
 
 #include "FloatSize.h"
-#include <wtf/JSONValues.h>
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {

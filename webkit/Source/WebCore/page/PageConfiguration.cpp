@@ -29,7 +29,6 @@
 #include "AlternativeTextClient.h"
 #include "AttachmentElementClient.h"
 #include "BackForwardClient.h"
-#include "BadgeClient.h"
 #include "BroadcastChannelRegistry.h"
 #include "CacheStorageProvider.h"
 #include "ChromeClient.h"
@@ -43,31 +42,22 @@
 #include "EditorClient.h"
 #include "Frame.h"
 #include "HistoryItem.h"
-#include "InspectorBackendClient.h"
 #include "LocalFrameLoaderClient.h"
-#include "ModelPlayerProvider.h"
 #include "PerformanceLoggingClient.h"
-#include "PluginInfoProvider.h"
 #include "ProgressTrackerClient.h"
 #include "RemoteFrameClient.h"
 #include "ScreenOrientationManager.h"
 #include "SocketProvider.h"
 #include "SpeechRecognitionProvider.h"
 #include "SpeechSynthesisClient.h"
-#include "StorageNamespaceProvider.h"
-#include "StorageProvider.h"
 #include "UserContentController.h"
 #include "UserContentURLPattern.h"
 #include "ValidationMessageClient.h"
 #include "VisitedLinkStore.h"
-#include "WebRTCProvider.h"
 #include <wtf/TZoneMallocInlines.h>
 #if ENABLE(WEB_AUTHN)
-#include "AuthenticatorCoordinatorClient.h"
-#include "CredentialRequestCoordinatorClient.h"
 #endif
 #if ENABLE(APPLE_PAY)
-#include "PaymentCoordinatorClient.h"
 #endif
 
 namespace WebCore {

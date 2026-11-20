@@ -22,7 +22,6 @@
 
 #include <WebCore/CSSProperty.h>
 #include <WebCore/CSSPropertyNames.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
 #include <wtf/CheckedRef.h>
 
@@ -47,7 +46,7 @@ enum class StyleDeclarationType : uint8_t {
     Function
 };
 
-class CSSStyleDeclaration : public ScriptWrappable, public AbstractRefCountedAndCanMakeSingleThreadWeakPtr<CSSStyleDeclaration> {
+class CSSStyleDeclaration : public AbstractRefCountedAndCanMakeSingleThreadWeakPtr<CSSStyleDeclaration> {
     WTF_MAKE_NONCOPYABLE(CSSStyleDeclaration);
     WTF_MAKE_TZONE_ALLOCATED(CSSStyleDeclaration);
 public:

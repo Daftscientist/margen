@@ -32,21 +32,14 @@
 #include "Document.h"
 #include "HTMLElement.h"
 #include "HTMLElementTypeHelpers.h"
-#include "InspectorInstrumentation.h"
-#include "InspectorWebAgentBase.h"
 #include "LocalFrame.h"
 #include "Page.h"
 #include "RenderObject.h"
 #include "Settings.h"
 
-#include <JavaScriptCore/InspectorBackendDispatchers.h>
-#include <JavaScriptCore/InspectorFrontendDispatchers.h>
-#include <JavaScriptCore/InspectorProtocolObjects.h>
-#include <JavaScriptCore/JSGlobalObject.h>
 
 #if ENABLE(WEBGL)
 #include "GraphicsContextGL.h"
-#include "WebGLRenderingContextBase.h"
 #endif
 
 #define new ("if you use new/delete make sure to include config.h at the top of the file"())

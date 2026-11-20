@@ -27,7 +27,6 @@
 
 #if ENABLE(LEGACY_ENCRYPTED_MEDIA)
 
-#include <JavaScriptCore/Forward.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {

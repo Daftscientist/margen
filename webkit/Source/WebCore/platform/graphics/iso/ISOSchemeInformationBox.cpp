@@ -27,7 +27,6 @@
 #include "ISOSchemeInformationBox.h"
 
 #include "ISOTrackEncryptionBox.h"
-#include <JavaScriptCore/DataView.h>
 
 using JSC::DataView;
 

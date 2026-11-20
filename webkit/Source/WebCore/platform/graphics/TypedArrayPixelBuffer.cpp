@@ -26,7 +26,6 @@
 #include "config.h"
 #include "TypedArrayPixelBuffer.h"
 
-#include <JavaScriptCore/TypedArrayInlines.h>
 
 namespace WebCore {
 

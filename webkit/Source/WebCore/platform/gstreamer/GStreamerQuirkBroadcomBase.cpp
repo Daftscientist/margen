@@ -25,7 +25,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 
 namespace WebCore {
 

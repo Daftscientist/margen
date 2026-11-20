@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/ScriptFetchParameters.h>
 
 namespace WebCore {
 

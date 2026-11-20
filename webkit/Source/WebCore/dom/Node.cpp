@@ -29,7 +29,6 @@
 #include "Attr.h"
 #include "ChildListMutationScope.h"
 #include "CommonAtomStrings.h"
-#include "CommonVM.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ContainerNodeAlgorithms.h"
 #include "ContainerNodeInlines.h"
@@ -55,8 +54,6 @@
 #include "HTMLSlotElement.h"
 #include "HTMLStyleElement.h"
 #include "InputEvent.h"
-#include "InspectorInstrumentation.h"
-#include "JSNodeCustom.h"
 #include "KeyboardEvent.h"
 #include "LiveNodeListInlines.h"
 #include "LocalDOMWindow.h"
@@ -67,7 +64,6 @@
 #include "NodeName.h"
 #include "NodeRareDataInlines.h"
 #include "NodeRenderStyle.h"
-#include "PageInspectorController.h"
 #include "PointerEvent.h"
 #include "ProcessingInstruction.h"
 #include "ProgressEvent.h"
@@ -82,7 +78,6 @@
 #include "ScopedEventQueue.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
-#include "StorageEvent.h"
 #include "StyleResolver.h"
 #include "StyleSheetContents.h"
 #include "SubmitEvent.h"
@@ -91,11 +86,9 @@
 #include "TextManipulationController.h"
 #include "TouchEvent.h"
 #include "TreeScopeInlines.h"
-#include "WebCoreOpaqueRoot.h"
 #include "WheelEvent.h"
 #include "XMLNSNames.h"
 #include "XMLNames.h"
-#include <JavaScriptCore/HeapInlines.h>
 #include <wtf/HexNumber.h>
 #include <wtf/SHA1.h>
 #include <wtf/StdLibExtras.h>

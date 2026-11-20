@@ -44,8 +44,6 @@
 #include "EventHandler.h"
 #include "FrameDestructionObserverInlines.h"
 #include "HTMLVideoElement.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSDOMWindow.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "MouseEvent.h"

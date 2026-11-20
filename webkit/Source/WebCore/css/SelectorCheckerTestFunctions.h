@@ -40,7 +40,6 @@
 #include "HTMLMeterElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrameInlines.h"
 #include "Page.h"
 #include "SelectPopoverElement.h"
@@ -65,7 +64,6 @@
 
 #if ENABLE(VIDEO)
 #include "HTMLMediaElement.h"
-#include "WebVTTElement.h"
 #endif
 
 #if ENABLE(PICTURE_IN_PICTURE_API)

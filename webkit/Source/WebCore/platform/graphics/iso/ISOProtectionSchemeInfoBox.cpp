@@ -28,7 +28,6 @@
 
 #include "ISOSchemeInformationBox.h"
 #include "ISOSchemeTypeBox.h"
-#include <JavaScriptCore/DataView.h>
 
 using JSC::DataView;
 

@@ -27,7 +27,6 @@
 #include "GraphicsContextGLTextureMapperGBM.h"
 
 #if ENABLE(WEBGL) && USE(COORDINATED_GRAPHICS) && USE(GBM)
-#include "ANGLEHeaders.h"
 #include "CoordinatedPlatformLayerBufferDMABuf.h"
 #include "DMABufBuffer.h"
 #include "DRMDeviceManager.h"

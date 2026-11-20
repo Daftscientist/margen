@@ -23,7 +23,6 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 #include <wtf/OptionSet.h>
 
 namespace WebCore {

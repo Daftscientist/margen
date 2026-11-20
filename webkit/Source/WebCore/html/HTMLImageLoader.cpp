@@ -23,7 +23,6 @@
 #include "HTMLImageLoader.h"
 
 #include "CachedImage.h"
-#include "CommonVM.h"
 #include "Element.h"
 #include "Event.h"
 #include "EventNames.h"
@@ -34,9 +33,6 @@
 #include "MIMETypeRegistry.h"
 #include "Settings.h"
 
-#include "JSDOMWindowBase.h"
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/JSLock.h>
 #include <WebCore/HTTPStatusCodes.h>
 
 namespace WebCore {

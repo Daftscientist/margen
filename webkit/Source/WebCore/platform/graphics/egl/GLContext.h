@@ -33,7 +33,6 @@ typedef uint64_t GLNativeWindowType;
 #endif
 
 #if ENABLE(MEDIA_TELEMETRY)
-#include "MediaTelemetry.h"
 #endif
 
 #if USE(WPE_RENDERER)

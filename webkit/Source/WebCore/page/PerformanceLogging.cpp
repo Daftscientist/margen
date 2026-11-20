@@ -27,7 +27,6 @@
 #include "PerformanceLogging.h"
 
 #include "BackForwardCache.h"
-#include "CommonVM.h"
 #include "Document.h"
 #include "FrameLoader.h"
 #include "LocalDOMWindow.h"
@@ -35,7 +34,6 @@
 #include "LocalFrameLoaderClient.h"
 #include "Logging.h"
 #include "Page.h"
-#include <JavaScriptCore/VM.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

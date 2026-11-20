@@ -27,7 +27,6 @@
 #include "config.h"
 #include "SQLiteDatabase.h"
 
-#include "DatabaseAuthorizer.h"
 #include "Logging.h"
 #include "MemoryRelease.h"
 #include "SQLiteDatabaseTracker.h"

@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/SerializedScriptValue.h>
 #include <WebCore/TransferredMessagePort.h>
 #include <wtf/RefPtr.h>
 

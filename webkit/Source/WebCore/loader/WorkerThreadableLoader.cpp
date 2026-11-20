@@ -33,26 +33,15 @@
 #include "WorkerThreadableLoader.h"
 
 #include "ContentSecurityPolicy.h"
-#include "DedicatedWorkerGlobalScope.h"
 #include "Document.h"
 #include "DocumentThreadableLoader.h"
-#include "InspectorInstrumentation.h"
 #include "Performance.h"
 #include "ResourceError.h"
 #include "ResourceRequest.h"
 #include "ResourceResponse.h"
 #include "ResourceTiming.h"
 #include "SecurityOrigin.h"
-#include "ServiceWorker.h"
-#include "ServiceWorkerGlobalScope.h"
-#include "ServiceWorkerThread.h"
-#include "SharedWorkerGlobalScope.h"
-#include "SharedWorkerThread.h"
 #include "ThreadableLoader.h"
-#include "WorkerGlobalScope.h"
-#include "WorkerLoaderProxy.h"
-#include "WorkerOrWorkletGlobalScope.h"
-#include "WorkerThread.h"
 #include <wtf/MainThread.h>
 #include <wtf/Vector.h>
 #include <wtf/text/MakeString.h>

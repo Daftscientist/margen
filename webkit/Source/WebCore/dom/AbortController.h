@@ -25,8 +25,6 @@
 
 #pragma once
 
-#include "ScriptWrappable.h"
-#include "WebCoreOpaqueRoot.h"
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 
@@ -39,7 +37,7 @@ namespace WebCore {
 class AbortSignal;
 class ScriptExecutionContext;
 
-class AbortController final : public ScriptWrappable, public RefCounted<AbortController> {
+class AbortController final : public RefCounted<AbortController> {
     WTF_MAKE_TZONE_ALLOCATED(AbortController);
 public:
     static Ref<AbortController> create(ScriptExecutionContext&);

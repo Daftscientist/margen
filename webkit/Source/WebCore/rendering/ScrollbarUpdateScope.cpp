@@ -26,7 +26,6 @@
 #include "config.h"
 #include "ScrollbarUpdateScope.h"
 
-#include "InspectorInstrumentation.h"
 #include "Logging.h"
 #include "RenderBoxInlines.h"
 #include "RenderLayerScrollableArea.h"

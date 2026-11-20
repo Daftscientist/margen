@@ -32,7 +32,6 @@
 #include "CSSSelector.h"
 #include "CSSSelectorList.h"
 #include "CommonAtomStrings.h"
-#include "DOMJITHelpers.h"
 #include "Element.h"
 #include "ElementData.h"
 #include "ElementInlines.h"
@@ -41,7 +40,6 @@
 #include "HTMLDocument.h"
 #include "HTMLHeadingElement.h"
 #include "HTMLNames.h"
-#include "InspectorInstrumentation.h"
 #include "Namespace.h"
 #include "NodeName.h"
 #include "NodeRenderStyle.h"
@@ -54,11 +52,6 @@
 #include "StyleComputedStyle.h"
 #include "StyleRelations.h"
 #include "StyledElement.h"
-#include <JavaScriptCore/GPRInfo.h>
-#include <JavaScriptCore/LinkBuffer.h>
-#include <JavaScriptCore/MacroAssembler.h>
-#include <JavaScriptCore/Options.h>
-#include <JavaScriptCore/VM.h>
 #include <array>
 #include <bit>
 #include <limits>

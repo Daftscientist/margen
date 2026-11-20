@@ -65,7 +65,6 @@
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
 #include "HitTestResult.h"
-#include "InspectorInstrumentation.h"
 #include "LayoutScope.h"
 #include "Logging.h"
 #include "RenderBoxInlines.h"

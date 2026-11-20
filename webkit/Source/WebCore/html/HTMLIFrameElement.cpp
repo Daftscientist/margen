@@ -37,13 +37,11 @@
 #include "LocalFrame.h"
 #include "NodeName.h"
 #include "RenderIFrame.h"
-#include "ScriptController.h"
 #include "ScriptableDocumentParser.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDisplay.h"
 #include "TrustedType.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include "FrameDestructionObserverInlines.h"

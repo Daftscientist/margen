@@ -26,16 +26,13 @@
 #include "config.h"
 #include "CanvasBase.h"
 
-#include "CanvasRenderingContext.h"
 #include "Chrome.h"
 #include "Document.h"
 #include "Element.h"
 #include "GraphicsClient.h"
 #include "GraphicsContext.h"
-#include "HTMLCanvasElement.h"
 #include "HostWindow.h"
 #include "ImageBuffer.h"
-#include "InspectorInstrumentation.h"
 #include "IntRect.h"
 #include "NoiseInjectionPolicy.h"
 #include "RenderElementInlines.h"
@@ -43,11 +40,7 @@
 #include "StyleCanvasImage.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TypedArrayPixelBuffer.h"
-#include "WebCoreOpaqueRoot.h"
 #include "WorkerClient.h"
-#include "WorkerGlobalScope.h"
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/JSLock.h>
 #include <atomic>
 #include <wtf/Vector.h>
 #include <wtf/WeakRandom.h>

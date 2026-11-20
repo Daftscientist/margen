@@ -40,8 +40,6 @@
 #include "HTMLImageLoader.h"
 #include "HTMLNames.h"
 #include "ImageBuffer.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSVideoFrameRequestCallback.h"
 #include "LazyLoadVideoObserver.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
@@ -55,7 +53,6 @@
 #include "RenderObjectDocument.h"
 #include "RenderVideoInlines.h"
 #include "RenderView.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "ShareableBitmap.h"
 #include "VideoFrameMetadata.h"
@@ -70,7 +67,6 @@
 
 #if ENABLE(PICTURE_IN_PICTURE_API)
 #include "EventTarget.h"
-#include "HTMLVideoElementPictureInPicture.h"
 #include "PictureInPictureObserver.h"
 #endif
 

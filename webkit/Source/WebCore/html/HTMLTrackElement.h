@@ -30,7 +30,6 @@
 
 #include "ActiveDOMObject.h"
 #include "HTMLElement.h"
-#include "TextTrackClient.h"
 
 namespace WebCore {
 

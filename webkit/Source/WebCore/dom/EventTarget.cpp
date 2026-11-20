@@ -33,24 +33,16 @@
 #include "EventTarget.h"
 
 #include "AbortSignal.h"
-#include "DOMWrapperWorld.h"
 #include "EventNames.h"
 #include "EventPath.h"
 #include "EventTargetConcrete.h"
 #include "EventTargetInlines.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
-#include "InspectorInstrumentation.h"
-#include "JSErrorHandler.h"
-#include "JSEventListener.h"
 #include "Logging.h"
 #include "Quirks.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
-#include "WebCoreOpaqueRoot.h"
-#include <JavaScriptCore/HeapCellInlines.h>
-#include <JavaScriptCore/JSCJSValueStructure.h>
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Ref.h>
@@ -66,7 +58,7 @@ namespace WebCore {
 WTF_MAKE_TZONE_ALLOCATED_IMPL(EventTargetData);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(EventTarget);
 
-struct SameSizeAsEventTarget : ScriptWrappable, CanMakeWeakPtrWithBitField<EventTarget, WeakPtrFactoryInitialization::Lazy, WeakPtrImplWithEventTargetData> {
+struct SameSizeAsEventTarget : CanMakeWeakPtrWithBitField<EventTarget, WeakPtrFactoryInitialization::Lazy, WeakPtrImplWithEventTargetData> {
     virtual ~SameSizeAsEventTarget() = default; // Allocate vtable pointer.
 };
 

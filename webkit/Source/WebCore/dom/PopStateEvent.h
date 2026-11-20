@@ -27,7 +27,6 @@
 #pragma once
 
 #include "Event.h"
-#include "JSValueInWrappedObject.h"
 
 namespace WebCore {
 

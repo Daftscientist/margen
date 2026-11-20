@@ -28,8 +28,6 @@
 #include "EventHandler.h"
 #include "LocalDOMWindowProperty.h"
 #include "NavigationHistoryEntry.h"
-#include "ScriptWrappable.h"
-#include "SerializedScriptValue.h"
 
 namespace JSC {
 class JSValue;
@@ -37,7 +35,7 @@ class JSValue;
 
 namespace WebCore {
 
-class NavigationDestination final : public RefCounted<NavigationDestination>, public ScriptWrappable {
+class NavigationDestination final : public RefCounted<NavigationDestination> {
     WTF_MAKE_TZONE_ALLOCATED(NavigationDestination);
 public:
     static Ref<NavigationDestination> create(const URL& url, RefPtr<NavigationHistoryEntry>&& entry, bool isSameDocument) { return adoptRef(*new NavigationDestination(url, WTF::move(entry), isSameDocument)); };

@@ -26,9 +26,6 @@
 #include "config.h"
 #include "ShadowRealmGlobalScope.h"
 
-#include "JSDOMGlobalObject.h"
-#include "JSShadowRealmGlobalScope.h"
-#include "ScriptModuleLoader.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

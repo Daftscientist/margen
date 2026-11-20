@@ -26,10 +26,6 @@
 #include "config.h"
 #include "NavigationDestination.h"
 
-#include "JSDOMGlobalObject.h"
-#include "ScriptWrappableInlines.h"
-#include "SerializedScriptValue.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

@@ -27,9 +27,7 @@
 #include "IntegrityPolicy.h"
 
 #include "Document.h"
-#include "IntegrityPolicyViolationReportBody.h"
 #include "RFC8941.h"
-#include "Report.h"
 #include "ResourceResponse.h"
 #include "SecurityContext.h"
 #include "SubresourceIntegrity.h"

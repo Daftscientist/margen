@@ -28,11 +28,6 @@
 
 #include "DOMWindow.h"
 #include "Frame.h"
-#include "JSDOMGlobalObject.h"
-#include "JSWindowProxy.h"
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/Weak.h>
-#include <JavaScriptCore/WeakInlines.h>
 
 namespace WebCore {
 

@@ -28,7 +28,6 @@
 
 #include "DataTransfer.h"
 #include "Node.h"
-#include "WindowProxy.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
 

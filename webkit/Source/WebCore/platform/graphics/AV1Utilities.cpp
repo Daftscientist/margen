@@ -27,7 +27,6 @@
 #include "AV1Utilities.h"
 
 #include "BitReader.h"
-#include "PlatformMediaCapabilitiesVideoConfiguration.h"
 #include "TrackInfo.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashTraits.h>

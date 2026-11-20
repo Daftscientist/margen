@@ -37,9 +37,6 @@
 #include "Logging.h"
 #include "RegistrableDomain.h"
 #include "SharedBuffer.h"
-#include "WorkerGlobalScope.h"
-#include "WorkerLoaderProxy.h"
-#include "WorkerThread.h"
 #include <pal/Logging.h>
 #include <stdio.h>
 #include <wtf/MathExtras.h>

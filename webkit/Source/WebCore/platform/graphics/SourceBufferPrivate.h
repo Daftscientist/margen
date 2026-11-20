@@ -38,7 +38,6 @@
 #include <WebCore/MediaPlayer.h>
 #include <WebCore/MediaSample.h>
 #include <WebCore/PlatformTimeRanges.h>
-#include <WebCore/SampleMap.h>
 #include <WebCore/SourceBufferPrivateClient.h>
 #include <WebCore/TimeRanges.h>
 #include <optional>

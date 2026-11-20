@@ -41,7 +41,6 @@
 #include "PlatformScreen.h"
 #include "ResourceLoadObserver.h"
 #include "ScreenOrientation.h"
-#include "ScriptWrappableInlines.h"
 #include "Settings.h"
 #include <wtf/TZoneMallocInlines.h>
 

@@ -23,20 +23,13 @@
 #include "config.h"
 #include "Event.h"
 
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "EventNames.h"
 #include "EventPath.h"
 #include "EventTarget.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMGlobalObject.h"
-#include "JSNodeCustomInlines.h"
 #include "LocalDOMWindow.h"
 #include "Performance.h"
-#include "ScriptWrappableInlines.h"
 #include "UserGestureIndicator.h"
-#include "WebCoreOpaqueRootInlines.h"
-#include "WorkerGlobalScope.h"
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>

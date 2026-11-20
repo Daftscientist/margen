@@ -27,8 +27,6 @@
 
 #if ENABLE(VIDEO)
 
-#include <JavaScriptCore/ArrayBuffer.h>
-#include <JavaScriptCore/JSCJSValue.h>
 #include <WebCore/SerializedPlatformDataCueValue.h>
 #include <wtf/RefCounted.h>
 

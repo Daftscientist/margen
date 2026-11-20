@@ -45,7 +45,6 @@
 #endif
 
 #if ENABLE(MODEL_ELEMENT)
-#include "HTMLModelElement.h"
 #endif
 
 namespace WebCore {

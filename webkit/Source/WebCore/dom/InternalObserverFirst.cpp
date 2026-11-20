@@ -30,15 +30,11 @@
 #include "Exception.h"
 #include "ExceptionCode.h"
 #include "InternalObserver.h"
-#include "JSDOMConvertAny.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSValueInWrappedObjectInlines.h"
 #include "Observable.h"
 #include "ScriptExecutionContext.h"
 #include "SubscribeOptions.h"
 #include "Subscriber.h"
 #include "SubscriberCallback.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 
 namespace WebCore {
 

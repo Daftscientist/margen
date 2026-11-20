@@ -35,12 +35,9 @@
 #include "Page.h"
 #include "PingLoader.h"
 #include "RFC8941.h"
-#include "Report.h"
-#include "ReportingClient.h"
 #include "ResourceResponse.h"
 #include "ScriptExecutionContext.h"
 #include "SecurityPolicy.h"
-#include "ViolationReportType.h"
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {

@@ -26,7 +26,6 @@
 #include "config.h"
 #include "DOMWindowExtension.h"
 
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "FrameLoader.h"
 #include "LocalDOMWindow.h"

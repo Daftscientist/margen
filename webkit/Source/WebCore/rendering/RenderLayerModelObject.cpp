@@ -28,7 +28,6 @@
 
 #include "BlendingKeyframes.h"
 #include "ContainerNodeInlines.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrameView.h"
 #include "MotionPath.h"
 #include "ReferencedSVGResources.h"

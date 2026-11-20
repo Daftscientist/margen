@@ -63,7 +63,6 @@
 #include "ResourceError.h"
 #include "ResourceResponse.h"
 #include "ScriptElement.h"
-#include "ScriptSourceCode.h"
 #include "Settings.h"
 #include "SharedBuffer.h"
 #include "StyleScope.h"
@@ -85,7 +84,6 @@
 #include <wtf/unicode/UTF8Conversion.h>
 
 #if ENABLE(XSLT)
-#include "XMLTreeViewer.h"
 #include <libxslt/xslt.h>
 #endif
 

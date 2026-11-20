@@ -33,7 +33,6 @@
 
 #include "ContextDestructionObserver.h"
 #include "DataTransfer.h"
-#include "ScriptWrappable.h"
 #include <wtf/CheckedRef.h>
 #include <wtf/Forward.h>
 #include <wtf/Ref.h>
@@ -47,7 +46,7 @@ class Document;
 class File;
 template<typename> class ExceptionOr;
 
-class DataTransferItemList final : public ScriptWrappable, public ContextDestructionObserver {
+class DataTransferItemList final : public ContextDestructionObserver {
     WTF_MAKE_NONCOPYABLE(DataTransferItemList);
     WTF_MAKE_TZONE_ALLOCATED(DataTransferItemList);
 public:

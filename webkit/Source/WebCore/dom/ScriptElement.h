@@ -21,13 +21,11 @@
 
 #pragma once
 
-#include <JavaScriptCore/Forward.h>
 #include <WebCore/ActiveDOMObject.h>
 #include <WebCore/ContainerNode.h>
 #include <WebCore/ContentSecurityPolicy.h>
 #include <WebCore/LoadableScript.h>
 #include <WebCore/ReferrerPolicy.h>
-#include <WebCore/RequestPriority.h>
 #include <WebCore/ScriptExecutionContextIdentifier.h>
 #include <WebCore/ScriptType.h>
 #include <WebCore/UserGestureIndicator.h>

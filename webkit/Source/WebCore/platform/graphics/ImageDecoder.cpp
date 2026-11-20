@@ -40,7 +40,6 @@
 #endif
 
 #if USE(GSTREAMER) && ENABLE(VIDEO)
-#include "ImageDecoderGStreamer.h"
 #endif
 
 namespace WebCore {

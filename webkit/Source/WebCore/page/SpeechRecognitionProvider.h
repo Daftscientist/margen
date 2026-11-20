@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/SpeechRecognitionConnection.h>
 #include <wtf/RefCounted.h>
 #include <wtf/TZoneMallocInlines.h>
 

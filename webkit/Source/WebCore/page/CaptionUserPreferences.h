@@ -27,8 +27,6 @@
 
 #if ENABLE(VIDEO)
 
-#include <WebCore/AudioTrack.h>
-#include <WebCore/TextTrack.h>
 #include <WebCore/Timer.h>
 #include <wtf/EnumTraits.h>
 #include <wtf/HashSet.h>

@@ -22,9 +22,7 @@
 
 #if USE(GSTREAMER)
 
-#include "GStreamerCommon.h"
 #include "GStreamerQuirks.h"
-#include "MediaPlayerPrivateGStreamer.h"
 #include <wtf/Vector.h>
 
 namespace WebCore {

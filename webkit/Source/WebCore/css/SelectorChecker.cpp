@@ -42,7 +42,6 @@
 #include "HTMLHeadingElement.h"
 #include "HTMLNames.h"
 #include "HTMLSlotElement.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrame.h"
 #include "NodeInlinesLight.h"
 #include "Page.h"

@@ -35,7 +35,6 @@
 
 #if ENABLE(MEDIA_SOURCE)
 #include "DeprecatedGlobalSettings.h"
-#include "MockMediaPlayerMediaSource.h"
 #endif
 
 namespace WebCore {

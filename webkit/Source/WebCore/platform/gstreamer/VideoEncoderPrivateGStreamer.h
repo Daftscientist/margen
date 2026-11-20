@@ -20,7 +20,6 @@
 
 #pragma once
 
-#include "GStreamerCommon.h"
 #include "VideoEncoderScalabilityMode.h"
 #include <wtf/TZoneMalloc.h>
 

@@ -27,7 +27,6 @@
 #include "DatasetDOMStringMap.h"
 
 #include "ElementInlines.h"
-#include "ScriptWrappableInlines.h"
 #include <wtf/ASCIICType.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/AtomString.h>

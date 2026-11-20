@@ -41,7 +41,6 @@
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "ExceptionOr.h"
-#include "InspectorInstrumentation.h"
 #include "LargestContentfulPaint.h"
 #include "LocalFrame.h"
 #include "Logging.h"
@@ -59,7 +58,6 @@
 #include "ResourceResponse.h"
 #include "ScriptExecutionContext.h"
 #include "dom/DOMHighResTimeStamp.h"
-#include <JavaScriptCore/ProfilerSupport.h>
 #include <ranges>
 #include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/SystemTracing.h>

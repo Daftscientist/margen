@@ -28,9 +28,6 @@
 
 #include "Microtasks.h"
 #include "ScriptExecutionContextInlines.h"
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/JSMicrotaskDispatcher.h>
-#include <JavaScriptCore/MicrotaskQueueInlines.h>
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
 #include <wtf/TZoneMallocInlines.h>
 

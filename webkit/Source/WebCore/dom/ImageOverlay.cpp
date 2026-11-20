@@ -49,7 +49,6 @@
 #include "HTMLMediaElement.h"
 #include "HTMLStyleElement.h"
 #include "ImageOverlayController.h"
-#include "MediaControlsHost.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderImage.h"

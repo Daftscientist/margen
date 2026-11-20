@@ -27,7 +27,6 @@
 #include "DoublePoint.h"
 
 #include "IntPoint.h"
-#include <wtf/JSONValues.h>
 #include <wtf/text/TextStream.h>
 #include <wtf/text/WTFString.h>
 

@@ -25,7 +25,6 @@
 #pragma once
 
 #include <WebCore/NodeFilter.h>
-#include <WebCore/ScriptWrappable.h>
 #include <WebCore/Traversal.h>
 #include <wtf/Lock.h>
 #include <wtf/RefCounted.h>
@@ -36,7 +35,7 @@ namespace WebCore {
 class WebCoreOpaqueRoot;
 template<typename> class ExceptionOr;
 
-class TreeWalker final : public ScriptWrappable, public RefCounted<TreeWalker>, public NodeIteratorBase {
+class TreeWalker final : public RefCounted<TreeWalker>, public NodeIteratorBase {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(TreeWalker, WEBCORE_EXPORT);
 public:
     static Ref<TreeWalker> create(Node& rootNode, unsigned long whatToShow, RefPtr<NodeFilter>&& filter)

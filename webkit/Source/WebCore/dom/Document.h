@@ -45,12 +45,10 @@
 #include <WebCore/MutationObserverOptions.h>
 #include <WebCore/OriginKeyed.h>
 #include <WebCore/PageIdentifier.h>
-#include <WebCore/PlaybackTargetClientContextIdentifier.h>
 #include <WebCore/PseudoElementIdentifier.h>
 #include <WebCore/QualifiedName.h>
 #include <WebCore/RegistrableDomain.h>
 #include <WebCore/RenderPtr.h>
-#include <WebCore/ReportingClient.h>
 #include <WebCore/ScriptExecutionContext.h>
 #include <WebCore/StringWithDirection.h>
 #include <WebCore/Supplementable.h>

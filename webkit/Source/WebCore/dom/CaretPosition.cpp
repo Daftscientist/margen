@@ -28,7 +28,6 @@
 
 #include "DOMRect.h"
 #include "Range.h"
-#include "ScriptWrappableInlines.h"
 #include "SimpleRange.h"
 #include <wtf/TZoneMallocInlines.h>
 

@@ -28,7 +28,6 @@
 
 #include <WebCore/CSSPropertyNames.h>
 #include <WebCore/CSSValue.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/OptionSet.h>
 #include <wtf/RefCounted.h>
 #include <wtf/text/WTFString.h>
@@ -197,7 +196,7 @@ struct AssociatedProperty {
     }
 };
 
-class CSSStyleValue : public RefCounted<CSSStyleValue>, public ScriptWrappable {
+class CSSStyleValue : public RefCounted<CSSStyleValue> {
     WTF_MAKE_TZONE_ALLOCATED(CSSStyleValue);
 public:
     String toString() const;

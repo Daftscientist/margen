@@ -29,7 +29,7 @@
 
 namespace WebCore {
 
-class DOMImplementation final : public ScriptWrappable {
+class DOMImplementation final {
     WTF_MAKE_TZONE_ALLOCATED(DOMImplementation);
 public:
     explicit DOMImplementation(Document&);

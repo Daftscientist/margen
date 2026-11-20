@@ -25,7 +25,6 @@
 
 #include "config.h"
 #include "FileList.h"
-#include "ScriptWrappableInlines.h"
 
 #include <wtf/TZoneMallocInlines.h>
 

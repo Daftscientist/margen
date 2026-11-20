@@ -26,7 +26,6 @@
 #pragma once
 
 #include "CachedResource.h"
-#include <JavaScriptCore/CodeBlockHash.h>
 
 namespace WebCore {
 

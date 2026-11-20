@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include "ScriptWrappable.h"
 
 #include <wtf/RefCounted.h>
 
@@ -34,7 +33,7 @@ namespace WebCore {
 class DOMRect;
 class Node;
 
-class CaretPosition : public ScriptWrappable, public RefCounted<CaretPosition> {
+class CaretPosition : public RefCounted<CaretPosition> {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(CaretPosition, WEBCORE_EXPORT);
 public:
     static Ref<CaretPosition> create(RefPtr<Node>&& offsetNode, unsigned offset) { return adoptRef(*new CaretPosition(WTF::move(offsetNode), offset)); }

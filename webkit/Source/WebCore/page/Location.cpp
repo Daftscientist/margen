@@ -38,9 +38,7 @@
 #include "Logging.h"
 #include "NavigationScheduler.h"
 #include "Quirks.h"
-#include "ScriptWrappableInlines.h"
 #include "SecurityOrigin.h"
-#include "ServiceWorkerContainer.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/URL.h>
 #include <wtf/text/MakeString.h>

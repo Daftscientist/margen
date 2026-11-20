@@ -30,7 +30,6 @@
 
 #if USE(GSTREAMER) && USE(GBM)
 #include "CoordinatedPlatformLayerBufferYUV.h"
-#include "GRefPtrGStreamer.h"
 #endif
 
 namespace WebCore {

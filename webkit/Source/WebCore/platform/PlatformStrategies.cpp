@@ -32,7 +32,6 @@
 #include "PasteboardStrategy.h"
 
 #if ENABLE(DECLARATIVE_WEB_PUSH)
-#include "PushStrategy.h"
 #endif
 
 namespace WebCore {

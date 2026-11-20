@@ -26,7 +26,6 @@
 #include "config.h"
 #include "COEPInheritenceViolationReportBody.h"
 
-#include "JSFetchRequest.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

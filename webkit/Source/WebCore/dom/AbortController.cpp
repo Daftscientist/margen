@@ -27,9 +27,6 @@
 #include "AbortController.h"
 
 #include "AbortSignal.h"
-#include "JSAbortController.h"
-#include "JSValueInWrappedObjectInlines.h"
-#include "ScriptWrappableInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

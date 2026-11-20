@@ -29,7 +29,6 @@
 #include "AnimationEffect.h"
 #include "CSSAnimationEvent.h"
 #include "DocumentTimeline.h"
-#include "InspectorInstrumentation.h"
 #include "KeyframeEffect.h"
 #include "StyleComputedStyle.h"
 #include "StyleOriginatedTimelinesController.h"

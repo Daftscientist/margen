@@ -26,13 +26,10 @@
 #include "config.h"
 #include "UserContentController.h"
 
-#include "DOMWrapperWorld.h"
 #include "UserScript.h"
 #include "UserStyleSheet.h"
-#include <JavaScriptCore/JSObjectInlines.h>
 
 #if ENABLE(CONTENT_EXTENSIONS)
-#include "CompiledContentExtension.h"
 #endif
 
 namespace WebCore {

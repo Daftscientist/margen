@@ -28,7 +28,6 @@
 #include <WebCore/NodeIdentifier.h>
 #include <WebCore/NodeType.h>
 #include <WebCore/StyleValidity.h>
-#include <WebCore/WebCoreOpaqueRoot.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/CheckedRef.h>
 #include <wtf/CompactPointerTuple.h>

@@ -30,7 +30,6 @@
 #include <WebCore/Color.h>
 #include <WebCore/InbandGenericCue.h>
 #include <WebCore/TrackPrivateBase.h>
-#include <wtf/JSONValues.h>
 #include <wtf/MediaTime.h>
 #include <wtf/TZoneMallocInlines.h>
 

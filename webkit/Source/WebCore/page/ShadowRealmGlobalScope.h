@@ -25,8 +25,6 @@
 
 #pragma once
 
-#include "JSShadowRealmGlobalScopeBase.h"
-#include <JavaScriptCore/Weak.h>
 #include <memory>
 #include <wtf/RefCounted.h>
 #include <wtf/TZoneMalloc.h>

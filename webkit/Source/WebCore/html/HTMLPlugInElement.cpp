@@ -24,11 +24,9 @@
 #include "config.h"
 #include "HTMLPlugInElement.h"
 
-#include "BridgeJSC.h"
 #include "CSSPropertyNames.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
-#include "CommonVM.h"
 #include "ContainerNodeInlines.h"
 #include "ContentSecurityPolicy.h"
 #include "DocumentLoader.h"
@@ -45,10 +43,6 @@
 #include "HTMLImageLoader.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
-#include "JSDOMConvertBoolean.h"
-#include "JSDOMConvertInterface.h"
-#include "JSDOMConvertStrings.h"
-#include "JSShadowRoot.h"
 #include "LegacySchemeRegistry.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
@@ -59,9 +53,6 @@
 #include "NodeName.h"
 #include "Page.h"
 #include "PlatformMouseEvent.h"
-#include "PluginData.h"
-#include "PluginReplacement.h"
-#include "PluginViewBase.h"
 #include "RemoteFrame.h"
 #include "RenderEmbeddedObject.h"
 #include "RenderImage.h"
@@ -70,7 +61,6 @@
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
@@ -82,18 +72,14 @@
 #include "UserGestureIndicator.h"
 #include "VoidCallback.h"
 #include "Widget.h"
-#include <JavaScriptCore/JSGlobalObjectInlines.h>
-#include <JavaScriptCore/TopExceptionScope.h>
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(CONTENT_EXTENSIONS)
-#include "ContentExtensionsBackend.h"
 #include "ResourceLoadInfo.h"
 #include "UserContentProvider.h"
 #endif
 
 #if PLATFORM(COCOA)
-#include "YouTubePluginReplacement.h"
 #endif
 
 namespace WebCore {

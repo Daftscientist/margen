@@ -23,15 +23,9 @@
 #include "config.h"
 #include "Microtasks.h"
 
-#include "CommonVM.h"
 #include "EventLoop.h"
-#include "JSExecState.h"
 #include "RejectedPromiseTracker.h"
 #include "ScriptExecutionContext.h"
-#include "WorkerGlobalScope.h"
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/MicrotaskQueueInlines.h>
-#include <JavaScriptCore/TopExceptionScope.h>
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>

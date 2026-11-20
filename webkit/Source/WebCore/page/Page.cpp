@@ -33,12 +33,9 @@
 #include "ArchiveResource.h"
 #include "AsyncNodeDeletionQueueInlines.h"
 #include "AttachmentElementClient.h"
-#include "AuthenticatorCoordinator.h"
-#include "AuthenticatorCoordinatorClient.h"
 #include "BackForwardCache.h"
 #include "BackForwardClient.h"
 #include "BackForwardController.h"
-#include "BadgeClient.h"
 #include "BoundaryPointInlines.h"
 #include "BroadcastChannelRegistry.h"
 #include "CacheStorageProvider.h"
@@ -47,13 +44,11 @@
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "CommonAtomStrings.h"
-#include "CommonVM.h"
 #include "ConstantPropertyMap.h"
 #include "ContainerNodeInlines.h"
 #include "ContextMenuClient.h"
 #include "ContextMenuController.h"
 #include "CookieJar.h"
-#include "CredentialRequestCoordinator.h"
 #include "CryptoClient.h"
 #include "CueMatch.h"
 #include "DOMRect.h"
@@ -99,7 +94,6 @@
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "FrameTree.h"
-#include "GeolocationController.h"
 #include "GraphicsLayer.h"
 #include "HTMLElement.h"
 #include "HTMLImageElement.h"
@@ -108,12 +102,9 @@
 #include "HTMLTextFormControlElement.h"
 #include "HistoryController.h"
 #include "HistoryItem.h"
-#include "IDBConnectionToServer.h"
 #include "ImageAnalysisQueue.h"
 #include "ImageOverlay.h"
 #include "ImageOverlayController.h"
-#include "InspectorBackendClient.h"
-#include "InspectorInstrumentation.h"
 #include "IntelligenceTextEffectsSupport.h"
 #include "KeyboardScrollingAnimator.h"
 #include "LayoutDisallowedScope.h"
@@ -126,35 +117,23 @@
 #include "LoginStatus.h"
 #include "LowPowerModeNotifier.h"
 #include "MediaCanStartListener.h"
-#include "MediaSession.h"
 #include "MemoryCache.h"
-#include "ModelPlayerProvider.h"
 #include "NavigationScheduler.h"
 #include "Navigator.h"
-#include "NavigatorGamepad.h"
-#include "NavigatorMediaSession.h"
 #include "OpportunisticTaskScheduler.h"
 #include "PageColorSampler.h"
 #include "PageConfiguration.h"
 #include "PageGroup.h"
-#include "PageInspectorController.h"
 #include "PageOverlayController.h"
-#include "PaymentCoordinator.h"
 #include "PerformanceLogging.h"
 #include "PerformanceLoggingClient.h"
 #include "PerformanceMonitor.h"
-#include "PlatformMediaEngineConfigurationFactory.h"
-#include "PlatformMediaSessionManager.h"
 #include "PlatformScreen.h"
 #include "PlatformStrategies.h"
-#include "PluginData.h"
-#include "PluginInfoProvider.h"
-#include "PluginViewBase.h"
 #include "PointerCaptureController.h"
 #include "PointerLockController.h"
 #include "ProgressTracker.h"
 #include "Quirks.h"
-#include "RTCController.h"
 #include "Range.h"
 #include "RemoteFrame.h"
 #include "RemoteFrameLayoutInfo.h"
@@ -173,22 +152,16 @@
 #include "SVGDocumentExtensions.h"
 #include "SVGImage.h"
 #include "ScreenOrientationManager.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptRunner.h"
 #include "ScriptedAnimationController.h"
 #include "ScrollLatchingController.h"
 #include "ScrollingCoordinator.h"
-#include "ServiceWorkerGlobalScope.h"
 #include "Settings.h"
 #include "SharedBuffer.h"
 #include "SocketProvider.h"
 #include "SpeechRecognitionProvider.h"
 #include "SpeechSynthesisClient.h"
-#include "StorageArea.h"
-#include "StorageNamespace.h"
-#include "StorageNamespaceProvider.h"
-#include "StorageProvider.h"
 #include "StringCallback.h"
 #include "StyleAdjuster.h"
 #include "StyleDocumentScope.h"
@@ -202,7 +175,6 @@
 #include "ThermalMitigationNotifier.h"
 #include "UserContentProvider.h"
 #include "UserContentURLPattern.h"
-#include "UserMediaController.h"
 #include "UserScript.h"
 #include "UserStyleSheet.h"
 #include "ValidationMessageClient.h"
@@ -210,16 +182,11 @@
 #include "VisitedLinkState.h"
 #include "VisitedLinkStore.h"
 #include "VoidCallback.h"
-#include "WebCoreJSClientData.h"
-#include "WebRTCProvider.h"
 #include "WheelEventDeltaFilter.h"
 #include "WheelEventTestMonitor.h"
 #include "Widget.h"
 #include "WindowEventLoop.h"
 #include "WindowFeatures.h"
-#include "WorkerGlobalScope.h"
-#include "WorkerOrWorkletScriptController.h"
-#include <JavaScriptCore/VM.h>
 #include <ranges>
 #include <wtf/Borrow.h>
 #include <wtf/FileSystem.h>
@@ -232,7 +199,6 @@
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(APPLE_PAY_AMS_UI)
-#include "ApplePayAMSUIPaymentHandler.h"
 #endif
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
@@ -244,7 +210,6 @@
 #endif
 
 #if ENABLE(MEDIA_SESSION_COORDINATOR)
-#include "MediaSessionCoordinator.h"
 #endif
 
 #if USE(ATSPI)
@@ -260,13 +225,9 @@
 #endif
 
 #if ENABLE(WEBXR)
-#include "NavigatorWebXR.h"
-#include "WebXRSession.h"
-#include "WebXRSystem.h"
 #endif
 
 #if PLATFORM(VISION) && ENABLE(GAMEPAD)
-#include "GamepadManager.h"
 #endif
 
 #if ENABLE(MODEL_ELEMENT_IMMERSIVE)

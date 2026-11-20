@@ -26,8 +26,6 @@
 #include "config.h"
 #include "TextExtractionScriptFiltering.h"
 
-#include "CommonVM.h"
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "DocumentLoader.h"
 #include "DocumentWriter.h"
@@ -37,13 +35,10 @@
 #include "LocalFrameView.h"
 #include "Page.h"
 #include "PageConfiguration.h"
-#include "RunJavaScriptParameters.h"
 #include "SandboxFlags.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "TextExtractionTypes.h"
 #include "markup.h"
-#include <JavaScriptCore/JSCInlines.h>
 #include <pal/SessionID.h>
 #include <wtf/Box.h>
 #include <wtf/CallbackAggregator.h>

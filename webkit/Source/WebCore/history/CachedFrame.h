@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/LocalDOMWindow.h>
-#include <WebCore/ScriptCachedFrameData.h>
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/URL.h>

@@ -26,15 +26,12 @@
 
 #pragma once
 
-#include <JavaScriptCore/HandleForward.h>
-#include <JavaScriptCore/Weak.h>
 #include <WebCore/ContextDestructionObserver.h>
 #include <WebCore/DOMHighResTimeStamp.h>
 #include <WebCore/DOMWindow.h>
 #include <WebCore/EventTargetInterfaces.h>
 #include <WebCore/LocalFrame.h>
 #include <WebCore/PerformanceEventTimingCandidate.h>
-#include <WebCore/PushSubscriptionOwner.h>
 #include <WebCore/Supplementable.h>
 #include <WebCore/WindowOrWorkerGlobalScope.h>
 #include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
