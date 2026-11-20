@@ -28,7 +28,6 @@
 
 #if ENABLE(CONTENT_EXTENSIONS)
 
-#include "ContentExtensionActions.h"
 #include "RegistrableDomain.h"
 #include "SecurityOrigin.h"
 

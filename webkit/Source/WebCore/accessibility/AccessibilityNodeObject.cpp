@@ -29,7 +29,6 @@
 #include "config.h"
 #include "AccessibilityNodeObject.h"
 
-#include "AXAttachmentHelpers.h"
 #include "AXImageMapHelpers.h"
 #include "AXListHelpers.h"
 #include "AXLogger.h"
@@ -40,7 +39,6 @@
 #include "AXTableHelpers.h"
 #include "AXTreeStore.h"
 #include "AXUtilities.h"
-#include "AccessibilityMediaHelpers.h"
 #include "AccessibilityNodeObjectInlines.h"
 #include "AccessibilityObjectInlines.h"
 #include "AccessibilityRenderObject.h"
@@ -62,10 +60,7 @@
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "HTMLAreaElement.h"
-#include "HTMLAttachmentElement.h"
-#include "HTMLAudioElement.h"
 #include "HTMLButtonElement.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLDetailsElement.h"
 #include "HTMLFieldSetElement.h"
 #include "HTMLFormElement.h"
@@ -89,17 +84,16 @@
 #include "HTMLTableSectionElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HTMLTextFormControlElement.h"
-#include "HTMLVideoElement.h"
 #include "HitTestSource.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorLineBoxInlines.h"
 #include "KeyboardEvent.h"
 #include "LayoutIntegrationLineLayout.h"
+#include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "LocalizedStrings.h"
-#include "MathMLElement.h"
 #include "MathMLNames.h"
 #include "NodeList.h"
 #include "NodeTraversal.h"
@@ -1062,10 +1056,8 @@ bool AccessibilityNodeObject::computeIsIgnored() const
     if (role == AccessibilityRole::Ignored || role == AccessibilityRole::Unknown)
         return true;
 
-    if (isRenderHidden() && !ancestorsOfType<HTMLCanvasElement>(*node).first()) {
-        // Only allow display:none / hidden-visibility node-only objects for canvas subtrees.
+    if (isRenderHidden())
         return true;
-    }
 
     if (isTableCell())
         return !isExposedTableCell();
@@ -1868,7 +1860,7 @@ static void InitializeLegacyKeyInitProperties(KeyboardEvent::Init &keyInit, cons
     keyInit.which = keyInit.keyCode;
     keyInit.code = keyInit.key;
 
-    keyInit.view = object.document()->windowProxy();
+    keyInit.view = object.document()->window();
     keyInit.cancelable = true;
     keyInit.composed = true;
     keyInit.bubbles = true;
@@ -3944,7 +3936,7 @@ String AccessibilityNodeObject::textUnderElement(TextUnderElementMode mode) cons
     // The Accname specification states that if the current node is hidden, and not directly
     // referenced by aria-labelledby or aria-describedby, and is not a host language text
     // alternative, the empty string should be returned.
-    if (mode.isHidden() && node && !ancestorsOfType<HTMLCanvasElement>(*node).first()) {
+    if (mode.isHidden() && node) {
         if (!labelForObjects().isEmpty() || !descriptionForObjects().isEmpty()) {
             // This object is a hidden label or description for another object, so ignore hidden states for our
             // subtree text under element traversals too.

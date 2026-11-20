@@ -31,9 +31,7 @@
 #include "GraphicsLayerEnums.h"
 #include "HTMLBodyElement.h"
 #include "HTMLFrameOwnerElement.h"
-#include "HTMLFrameSetElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLImageElement.h"
 #include "HitTestResult.h"
 #include "ImageQualityController.h"
@@ -726,10 +724,6 @@ bool RenderView::shouldPaintBaseBackground() const
     // SVG documents and XML documents with SVG root nodes are transparent.
     if (!body)
         return !document->hasSVGRootNode();
-
-    // Can't scroll a frameset document anyway.
-    if (is<HTMLFrameSetElement>(*body))
-        return true;
 
     if (RefPtr parentFrame = frameView->frame().parent()) {
         if (auto* documentLoader = document->loader(); documentLoader && documentLoader->isInitialAboutBlank() == IsInitialAboutBlank::Yes) {

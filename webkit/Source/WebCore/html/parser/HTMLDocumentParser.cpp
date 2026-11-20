@@ -27,33 +27,18 @@
 #include "config.h"
 #include "HTMLDocumentParser.h"
 
-#include "CustomElementReactionQueue.h"
-#include "CustomElementRegistry.h"
 #include "DocumentFragment.h"
 #include "DocumentLoader.h"
-#include "EventLoop.h"
 #include "FrameDestructionObserverInlines.h"
 #include "HTMLDocument.h"
 #include "HTMLParserScheduler.h"
-#include "HTMLPreloadScanner.h"
-#include "HTMLScriptRunner.h"
 #include "HTMLTreeBuilder.h"
 #include "HTMLUnknownElement.h"
-#include "JSCustomElementInterface.h"
 #include "LinkLoader.h"
 #include "LocalFrame.h"
-#include "Microtasks.h"
 #include "NavigationScheduler.h"
 #include "NodeDocument.h"
-#include "ScriptElement.h"
-#include "TaskSource.h"
-#include "ThrowOnDynamicMarkupInsertionCountIncrementer.h"
-#include <JavaScriptCore/JSGlobalObject.h>
 #include <wtf/SystemTracing.h>
-
-#if PLATFORM(COCOA)
-#include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
-#endif
 
 namespace WebCore {
 
@@ -70,10 +55,8 @@ HTMLDocumentParser::HTMLDocumentParser(HTMLDocument& document, OptionSet<ParserC
     : ScriptableDocumentParser(document, policy)
     , m_options(document)
     , m_tokenizer(m_options)
-    , m_scriptRunner(makeUnique<HTMLScriptRunner>(document, static_cast<HTMLScriptRunnerHost&>(*this)))
     , m_treeBuilder(makeUniqueRef<HTMLTreeBuilder>(*this, document, parserContentPolicy(), m_options))
     , m_parserScheduler(HTMLParserScheduler::create(*this))
-    , m_preloader(HTMLResourcePreloader::create(document))
     , m_shouldEmitTracePoints(isMainDocumentLoadingFromHTTP(document))
 {
 }
@@ -104,20 +87,11 @@ HTMLDocumentParser::~HTMLDocumentParser()
 {
     ASSERT(!m_parserScheduler);
     ASSERT(!m_pumpSessionNestingLevel);
-    ASSERT(!m_preloadScanner);
-    ASSERT(!m_insertionPreloadScanner);
 }
 
 void HTMLDocumentParser::detach()
 {
     ScriptableDocumentParser::detach();
-
-    if (m_scriptRunner)
-        m_scriptRunner->detach();
-    // FIXME: It seems wrong that we would have a preload scanner here.
-    // Yet during fast/dom/HTMLScriptElement/script-load-events.html we do.
-    m_preloadScanner = nullptr;
-    m_insertionPreloadScanner = nullptr;
     if (RefPtr parserScheduler = std::exchange(m_parserScheduler, nullptr))
         parserScheduler->detach(); // Will clear any timers.
 }
@@ -148,8 +122,7 @@ void HTMLDocumentParser::prepareToStopParsing()
 
     DocumentParser::prepareToStopParsing();
 
-    // We will not have a scriptRunner when parsing a DocumentFragment.
-    if (m_scriptRunner) {
+    if (!isParsingFragment()) {
         RefPtr document = this->document();
         document->setReadyState(Document::ReadyState::Interactive);
 
@@ -162,7 +135,7 @@ void HTMLDocumentParser::prepareToStopParsing()
     if (isDetached())
         return;
 
-    attemptToRunDeferredScriptsAndEnd();
+    end();
 }
 
 inline bool HTMLDocumentParser::inPumpSession() const
@@ -172,7 +145,7 @@ inline bool HTMLDocumentParser::inPumpSession() const
 
 inline bool HTMLDocumentParser::shouldDelayEnd() const
 {
-    return inPumpSession() || isWaitingForScripts() || isScheduledForResume() || isExecutingScript();
+    return inPumpSession() || isScheduledForResume();
 }
 
 void HTMLDocumentParser::didBeginYieldingParser()
@@ -199,7 +172,7 @@ bool HTMLDocumentParser::processingData() const
 
 void HTMLDocumentParser::pumpTokenizerIfPossible(SynchronousMode mode)
 {
-    if (isStopped() || isWaitingForScripts())
+    if (isStopped())
         return;
 
     // Once a resume is scheduled, HTMLParserScheduler controls when we next pump.
@@ -230,39 +203,6 @@ void HTMLDocumentParser::resumeParsingAfterYield()
     endIfDelayed();
 }
 
-void HTMLDocumentParser::runScriptsForPausedTreeBuilder()
-{
-    ASSERT(scriptingContentIsAllowed(parserContentPolicy()));
-
-    if (std::unique_ptr<CustomElementConstructionData> constructionData = m_treeBuilder->takeCustomElementConstructionData()) {
-        ASSERT(!m_treeBuilder->hasParserBlockingScriptWork());
-
-        // https://html.spec.whatwg.org/#create-an-element-for-the-token
-        {
-            // Prevent document.open/write during reactions by allocating the incrementer before the reactions stack.
-            RefPtr document = this->document();
-            ThrowOnDynamicMarkupInsertionCountIncrementer incrementer(*document);
-
-            document->eventLoop().performMicrotaskCheckpoint(document->vm());
-
-            CustomElementReactionStack reactionStack(document->globalObject());
-            Ref elementInterface = constructionData->elementInterface.get();
-            auto newElement = elementInterface->constructElementWithFallback(*document, constructionData->registry, constructionData->name,
-                m_scriptRunner && !m_scriptRunner->isExecutingScript() ? ParserConstructElementWithEmptyStack::Yes : ParserConstructElementWithEmptyStack::No);
-            m_treeBuilder->didCreateCustomOrFallbackElement(WTF::move(newElement), *constructionData);
-        }
-        return;
-    }
-
-    TextPosition scriptStartPosition = TextPosition::belowRangePosition();
-    if (auto scriptElement = m_treeBuilder->takeScriptToProcess(scriptStartPosition)) {
-        ASSERT(!m_treeBuilder->hasParserBlockingScriptWork());
-        // We will not have a scriptRunner when parsing a DocumentFragment.
-        if (m_scriptRunner)
-            m_scriptRunner->execute(scriptElement.releaseNonNull(), scriptStartPosition);
-    }
-}
-
 Document* HTMLDocumentParser::contextForParsingSession()
 {
     // The parsing session should interact with the document only when parsing
@@ -277,16 +217,6 @@ bool HTMLDocumentParser::pumpTokenizerLoop(SynchronousMode mode, bool parsingFra
     RefPtr parserScheduler = m_parserScheduler;
     RefPtr frame = parsingFragment ? nullptr : document()->frame();
     do {
-        if (isWaitingForScripts()) [[unlikely]] {
-            if (mode == SynchronousMode::AllowYield && parserScheduler->shouldYieldBeforeExecutingScript(protect(m_treeBuilder->scriptToProcess()).get(), session))
-                return true;
-
-            runScriptsForPausedTreeBuilder();
-            // If we're paused waiting for a script, we try to execute scripts before continuing.
-            if (isWaitingForScripts() || isStopped())
-                return false;
-        }
-
         // FIXME: It's wrong for the HTMLDocumentParser to reach back to the Frame, but this approach is
         // how the parser has always handled stopping when the page assigns window.location. What should
         // happen instead is that assigning window.location causes the parser to stop parsing cleanly.
@@ -340,14 +270,6 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode)
         Ref { *m_parserScheduler }->scheduleForResume();
 
     RefPtr document = this->document();
-    if (isWaitingForScripts() && !isDetached()) {
-        ASSERT(m_tokenizer.isInDataState());
-        if (!m_preloadScanner) {
-            m_preloadScanner = makeUnique<HTMLPreloadScanner>(m_options, document->url(), document->deviceScaleFactor());
-            m_preloadScanner->appendToEnd(m_input.current());
-        }
-        m_preloadScanner->scan(*m_preloader, *document);
-    }
     // The viewport definition is known here, so we can load link preloads with media attributes.
     if (document->loader())
         LinkLoader::loadLinksFromHeader(document->loader()->response().httpHeaderField(HTTPHeaderName::Link), document->url(), *document, LinkLoader::MediaAttributeCheck::MediaAttributeNotEmpty);
@@ -397,17 +319,6 @@ void HTMLDocumentParser::insert(SegmentedString&& source)
     source.setExcludeLineNumbers();
     m_input.insertAtCurrentInsertionPoint(source);
     pumpTokenizerIfPossible(SynchronousMode::ForceSynchronous);
-
-    if (isWaitingForScripts() && !isDetached()) {
-        RefPtr document = this->document();
-        // Check the document.write() output with a separate preload scanner as
-        // the main scanner can't deal with insertions.
-        if (!m_insertionPreloadScanner)
-            m_insertionPreloadScanner = makeUnique<HTMLPreloadScanner>(m_options, document->url(), document->deviceScaleFactor());
-        m_insertionPreloadScanner->appendToEnd(source);
-        m_insertionPreloadScanner->scan(*m_preloader, *document);
-    }
-
     endIfDelayed();
 }
 
@@ -431,19 +342,6 @@ void HTMLDocumentParser::append(RefPtr<StringImpl>&& inputSource, SynchronousMod
     Ref<HTMLDocumentParser> protectedThis(*this);
 
     String source { WTF::move(inputSource) };
-
-    if (m_preloadScanner) {
-        if (m_input.current().isEmpty() && !isWaitingForScripts()) {
-            // We have parsed until the end of the current input and so are now moving ahead of the preload scanner.
-            // Clear the scanner so we know to scan starting from the current input point if we block again.
-            m_preloadScanner = nullptr;
-        } else {
-            m_preloadScanner->appendToEnd(source);
-            if (isWaitingForScripts())
-                m_preloadScanner->scan(*m_preloader, *protect(document()));
-        }
-    }
-
     m_input.appendToEnd(source);
 
     if (inPumpSession()) {
@@ -467,19 +365,9 @@ void HTMLDocumentParser::end()
     m_treeBuilder->finished();
 }
 
-void HTMLDocumentParser::attemptToRunDeferredScriptsAndEnd()
-{
-    ASSERT(isStopping());
-    ASSERT(!hasInsertionPoint());
-    if (m_scriptRunner && !m_scriptRunner->executeScriptsWaitingForParsing())
-        return;
-    end();
-}
-
 void HTMLDocumentParser::attemptToEnd()
 {
-    // finish() indicates we will not receive any more data. If we are waiting on
-    // an external script to load, we can't finish parsing quite yet.
+    // finish() indicates we will not receive any more data.
 
     if (shouldDelayEnd()) {
         m_endWasDelayed = true;
@@ -516,11 +404,6 @@ void HTMLDocumentParser::finish()
     attemptToEnd();
 }
 
-bool HTMLDocumentParser::isExecutingScript() const
-{
-    return m_scriptRunner && m_scriptRunner->isExecutingScript();
-}
-
 TextPosition HTMLDocumentParser::textPosition() const
 {
     auto& currentString = m_input.current();
@@ -529,133 +412,7 @@ TextPosition HTMLDocumentParser::textPosition() const
 
 bool HTMLDocumentParser::shouldAssociateConsoleMessagesWithTextPosition() const
 {
-    return inPumpSession() && !isExecutingScript();
-}
-
-bool HTMLDocumentParser::isWaitingForScripts() const
-{
-    if (isParsingFragment()) {
-        // HTMLTreeBuilder may have a parser blocking script element but we ignore them during fragment parsing.
-        ASSERT(!m_scriptRunner || !m_scriptRunner->hasParserBlockingScript());
-        return false;
-    }
-    // When the TreeBuilder encounters a </script> tag, it returns to the HTMLDocumentParser
-    // where the script is transfered from the treebuilder to the script runner.
-    // The script runner will hold the script until its loaded and run. During
-    // any of this time, we want to count ourselves as "waiting for a script" and thus
-    // run the preload scanner, as well as delay completion of parsing.
-    bool treeBuilderHasBlockingScript = m_treeBuilder->hasParserBlockingScriptWork();
-    bool scriptRunnerHasBlockingScript = m_scriptRunner && m_scriptRunner->hasParserBlockingScript();
-    // Since the parser is paused while a script runner has a blocking script, it should
-    // never be possible to end up with both objects holding a blocking script.
-    ASSERT(!(treeBuilderHasBlockingScript && scriptRunnerHasBlockingScript));
-    // If either object has a blocking script, the parser should be paused.
-    return treeBuilderHasBlockingScript || scriptRunnerHasBlockingScript;
-}
-
-void HTMLDocumentParser::resumeParsingAfterScriptExecution()
-{
-    ASSERT(!isExecutingScript());
-    ASSERT(!isWaitingForScripts());
-
-    // pumpTokenizer can cause this parser to be detached from the Document,
-    // but we need to ensure it isn't deleted yet.
-    Ref<HTMLDocumentParser> protectedThis(*this);
-
-    m_insertionPreloadScanner = nullptr;
-    pumpTokenizerIfPossible(SynchronousMode::AllowYield);
-    endIfDelayed();
-}
-
-void HTMLDocumentParser::watchForLoad(PendingScript& pendingScript)
-{
-    ASSERT(!pendingScript.isLoaded());
-    // setClient would call notifyFinished if the load were complete.
-    // Callers do not expect to be re-entered from this call, so they should
-    // not an already-loaded PendingScript.
-    pendingScript.setClient(*this);
-}
-
-void HTMLDocumentParser::stopWatchingForLoad(PendingScript& pendingScript)
-{
-    pendingScript.clearClient();
-}
-
-void HTMLDocumentParser::appendCurrentInputStreamToPreloadScannerAndScan()
-{
-    ASSERT(m_preloadScanner);
-    m_preloadScanner->appendToEnd(m_input.current());
-    m_preloadScanner->scan(*m_preloader, *protect(document()));
-}
-
-static ALWAYS_INLINE bool canChangeModuleScriptsExecutionTiming()
-{
-#if PLATFORM(COCOA)
-    // https://bugs.webkit.org/show_bug.cgi?id=300905
-    static const bool caChangeTiming = linkedOnOrAfterSDKWithBehavior(SDKAlignedBehavior::ExecutionTimingChangeOfModuleScripts);
-    return caChangeTiming;
-#else
-    return true;
-#endif
-}
-
-void HTMLDocumentParser::notifyFinished(PendingScript& pendingScript)
-{
-    // pumpTokenizer can cause this parser to be detached from the Document,
-    // but we need to ensure it isn't deleted yet.
-    Ref<HTMLDocumentParser> protectedThis(*this);
-
-    // After Document parser is stopped or detached, the parser-inserted deferred script execution should be ignored.
-    if (isStopped())
-        return;
-
-    ASSERT(m_scriptRunner);
-    ASSERT(!isExecutingScript());
-    if (isStopping()) {
-        if (canChangeModuleScriptsExecutionTiming()) [[likely]] {
-            // If we're currently in a microtask checkpoint, schedule end() as a regular task.
-            // This ensures it runs after ALL microtasks (including any created during execution) complete.
-            RefPtr document = this->document();
-            if (document->eventLoop().microtaskQueue().isPerformingCheckpoint()) {
-                document->eventLoop().queueTask(TaskSource::InternalAsyncTask, [protectedThis = Ref { *this }] {
-                    if (protectedThis->isStopped())
-                        return;
-                    protectedThis->attemptToRunDeferredScriptsAndEnd();
-                });
-                return;
-            }
-        }
-        attemptToRunDeferredScriptsAndEnd();
-        return;
-    }
-
-    m_scriptRunner->executeScriptsWaitingForLoad(pendingScript);
-    if (!isWaitingForScripts())
-        resumeParsingAfterScriptExecution();
-}
-
-bool HTMLDocumentParser::hasScriptsWaitingForStylesheets() const
-{
-    return m_scriptRunner && m_scriptRunner->hasScriptsWaitingForStylesheets();
-}
-
-void HTMLDocumentParser::executeScriptsWaitingForStylesheets()
-{
-    // Document only calls this when the Document owns the DocumentParser
-    // so this will not be called in the DocumentFragment case.
-    ASSERT(m_scriptRunner);
-    // Ignore calls unless we have a script blocking the parser waiting on a
-    // stylesheet load.  Otherwise we are currently parsing and this
-    // is a re-entrant call from encountering a </ style> tag.
-    if (!m_scriptRunner->hasScriptsWaitingForStylesheets())
-        return;
-
-    // pumpTokenizer can cause this parser to be detached from the Document,
-    // but we need to ensure it isn't deleted yet.
-    Ref<HTMLDocumentParser> protectedThis(*this);
-    m_scriptRunner->executeScriptsWaitingForStylesheets();
-    if (!isWaitingForScripts())
-        resumeParsingAfterScriptExecution();
+    return inPumpSession();
 }
 
 void HTMLDocumentParser::parseDocumentFragment(const String& source, DocumentFragment& fragment, Element& contextElement, OptionSet<ParserContentPolicy> parserContentPolicy, CustomElementRegistry* registry)

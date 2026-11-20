@@ -31,16 +31,12 @@
 #include "FrameDestructionObserverInlines.h"
 #include "FrameSelection.h"
 #include "HTMLDetailsElement.h"
-#include "HTMLDialogElement.h"
-#include "HTMLFrameElement.h"
 #include "HTMLHeadingElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLMeterElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrameInlines.h"
 #include "Page.h"
 #include "SelectPopoverElement.h"
@@ -51,7 +47,6 @@
 #include <wtf/Compiler.h>
 
 #if ENABLE(ATTACHMENT_ELEMENT)
-#include "HTMLAttachmentElement.h"
 #endif
 
 #if ENABLE(FULLSCREEN_API)
@@ -64,12 +59,9 @@
 #endif
 
 #if ENABLE(VIDEO)
-#include "HTMLMediaElement.h"
-#include "WebVTTElement.h"
 #endif
 
 #if ENABLE(PICTURE_IN_PICTURE_API)
-#include "HTMLVideoElement.h"
 #endif
 
 namespace WebCore {
@@ -547,9 +539,6 @@ ALWAYS_INLINE bool isFrameFocused(const Element& element)
 
 ALWAYS_INLINE bool matchesLegacyDirectFocusPseudoClass(const Element& element)
 {
-    if (InspectorInstrumentation::forcePseudoState(element, CSSSelector::PseudoClass::Focus))
-        return true;
-
     return element.focused() && isFrameFocused(element);
 }
 
@@ -561,25 +550,16 @@ ALWAYS_INLINE bool doesShadowTreeContainFocusedElement(const Element& element)
 
 ALWAYS_INLINE bool matchesFocusPseudoClass(const Element& element)
 {
-    if (InspectorInstrumentation::forcePseudoState(element, CSSSelector::PseudoClass::Focus))
-        return true;
-
     return (element.focused() || doesShadowTreeContainFocusedElement(element)) && isFrameFocused(element);
 }
 
 ALWAYS_INLINE bool matchesFocusVisiblePseudoClass(const Element& element)
 {
-    if (InspectorInstrumentation::forcePseudoState(element, CSSSelector::PseudoClass::FocusVisible))
-        return true;
-
     return element.hasFocusVisible() && isFrameFocused(element);
 }
 
 ALWAYS_INLINE bool matchesFocusWithinPseudoClass(const Element& element)
 {
-    if (InspectorInstrumentation::forcePseudoState(element, CSSSelector::PseudoClass::FocusWithin))
-        return true;
-
     return element.hasFocusWithin() && isFrameFocused(element);
 }
 
@@ -590,8 +570,6 @@ ALWAYS_INLINE bool matchesHtmlDocumentPseudoClass(const Element& element)
 
 ALWAYS_INLINE bool matchesModalPseudoClass(const Element& element)
 {
-    if (auto* dialog = dynamicDowncast<HTMLDialogElement>(element))
-        return dialog->isModal();
 #if ENABLE(FULLSCREEN_API)
     return element.hasFullscreenFlag();
 #else
@@ -606,8 +584,6 @@ ALWAYS_INLINE bool matchesPopoverOpenPseudoClass(const Element& element)
 
 ALWAYS_INLINE bool matchesOpenPseudoClass(const Element& element)
 {
-    if (auto* dialog = dynamicDowncast<HTMLDialogElement>(element))
-        return dialog->isOpen();
     if (auto* details = dynamicDowncast<HTMLDetailsElement>(element))
         return details->isOpen();
     if (auto* select = dynamicDowncast<HTMLSelectElement>(element))

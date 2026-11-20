@@ -34,12 +34,8 @@
 #include "DOMPoint.h"
 #include "Document.h"
 #include "MutableStyleProperties.h"
-#include "ScriptWrappableInlines.h"
 #include "StyleProperties.h"
 #include "StyleTransform.h"
-#include <JavaScriptCore/GenericTypedArrayViewInlines.h>
-#include <JavaScriptCore/HeapInlines.h>
-#include <JavaScriptCore/JSGenericTypedArrayViewInlines.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
@@ -187,40 +183,6 @@ ExceptionOr<Ref<DOMMatrixReadOnly>> DOMMatrixReadOnly::fromMatrix(DOMMatrixInit&
     return fromMatrixHelper<DOMMatrixReadOnly>(WTF::move(init));
 }
 
-ExceptionOr<Ref<DOMMatrixReadOnly>> DOMMatrixReadOnly::fromFloat32Array(Ref<Float32Array>&& array32)
-{
-    if (array32->length() == 6)
-        return DOMMatrixReadOnly::create(TransformationMatrix(array32->item(0), array32->item(1), array32->item(2), array32->item(3), array32->item(4), array32->item(5)), Is2D::Yes);
-
-    if (array32->length() == 16) {
-        return DOMMatrixReadOnly::create(TransformationMatrix(
-            array32->item(0), array32->item(1), array32->item(2), array32->item(3),
-            array32->item(4), array32->item(5), array32->item(6), array32->item(7),
-            array32->item(8), array32->item(9), array32->item(10), array32->item(11),
-            array32->item(12), array32->item(13), array32->item(14), array32->item(15)
-        ), Is2D::No);
-    }
-
-    return Exception { ExceptionCode::TypeError };
-}
-
-ExceptionOr<Ref<DOMMatrixReadOnly>> DOMMatrixReadOnly::fromFloat64Array(Ref<Float64Array>&& array64)
-{
-    if (array64->length() == 6)
-        return DOMMatrixReadOnly::create(TransformationMatrix(array64->item(0), array64->item(1), array64->item(2), array64->item(3), array64->item(4), array64->item(5)), Is2D::Yes);
-
-    if (array64->length() == 16) {
-        return DOMMatrixReadOnly::create(TransformationMatrix(
-            array64->item(0), array64->item(1), array64->item(2), array64->item(3),
-            array64->item(4), array64->item(5), array64->item(6), array64->item(7),
-            array64->item(8), array64->item(9), array64->item(10), array64->item(11),
-            array64->item(12), array64->item(13), array64->item(14), array64->item(15)
-        ), Is2D::No);
-    }
-
-    return Exception { ExceptionCode::TypeError };
-}
-
 bool DOMMatrixReadOnly::isIdentity() const
 {
     return m_matrix.isIdentity();
@@ -352,58 +314,6 @@ Ref<DOMPoint> DOMMatrixReadOnly::transformPoint(DOMPointInit&& pointInit)
 {
     m_matrix.map4ComponentPoint(pointInit.x, pointInit.y, pointInit.z, pointInit.w);
     return DOMPoint::create(pointInit.x, pointInit.y, pointInit.z, pointInit.w);
-}
-
-ExceptionOr<Ref<Float32Array>> DOMMatrixReadOnly::toFloat32Array() const
-{
-    auto array32 = Float32Array::tryCreateUninitialized(16);
-    if (!array32)
-        return Exception { ExceptionCode::UnknownError, "Out of memory"_s };
-
-    unsigned index = 0;
-    array32->set(index++, m_matrix.m11());
-    array32->set(index++, m_matrix.m12());
-    array32->set(index++, m_matrix.m13());
-    array32->set(index++, m_matrix.m14());
-    array32->set(index++, m_matrix.m21());
-    array32->set(index++, m_matrix.m22());
-    array32->set(index++, m_matrix.m23());
-    array32->set(index++, m_matrix.m24());
-    array32->set(index++, m_matrix.m31());
-    array32->set(index++, m_matrix.m32());
-    array32->set(index++, m_matrix.m33());
-    array32->set(index++, m_matrix.m34());
-    array32->set(index++, m_matrix.m41());
-    array32->set(index++, m_matrix.m42());
-    array32->set(index++, m_matrix.m43());
-    array32->set(index, m_matrix.m44());
-    return array32.releaseNonNull();
-}
-
-ExceptionOr<Ref<Float64Array>> DOMMatrixReadOnly::toFloat64Array() const
-{
-    auto array64 = Float64Array::tryCreateUninitialized(16);
-    if (!array64)
-        return Exception { ExceptionCode::UnknownError, "Out of memory"_s };
-
-    unsigned index = 0;
-    array64->set(index++, m_matrix.m11());
-    array64->set(index++, m_matrix.m12());
-    array64->set(index++, m_matrix.m13());
-    array64->set(index++, m_matrix.m14());
-    array64->set(index++, m_matrix.m21());
-    array64->set(index++, m_matrix.m22());
-    array64->set(index++, m_matrix.m23());
-    array64->set(index++, m_matrix.m24());
-    array64->set(index++, m_matrix.m31());
-    array64->set(index++, m_matrix.m32());
-    array64->set(index++, m_matrix.m33());
-    array64->set(index++, m_matrix.m34());
-    array64->set(index++, m_matrix.m41());
-    array64->set(index++, m_matrix.m42());
-    array64->set(index++, m_matrix.m43());
-    array64->set(index, m_matrix.m44());
-    return array64.releaseNonNull();
 }
 
 // https://drafts.fxtf.org/geometry/#dom-dommatrixreadonly-stringifier

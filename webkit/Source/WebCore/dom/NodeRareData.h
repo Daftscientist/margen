@@ -245,7 +245,7 @@ public:
         ClassList = 1 << 9,
         CustomElementReactionQueue = 1 << 11,
         CustomElementDefaultARIA = 1 << 12,
-        FormAssociatedCustomElement = 1 << 13,
+
         AttributeMap = 1 << 14,
         InteractionObserver = 1 << 15,
         ResizeObserver = 1 << 16,

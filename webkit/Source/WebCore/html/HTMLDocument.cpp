@@ -54,31 +54,23 @@
 #include "HTMLDocument.h"
 
 #include "CSSPropertyNames.h"
-#include "CommonVM.h"
 #include "CookieJar.h"
 #include "DocumentLoader.h"
 #include "DocumentQuirks.h"
 #include "DocumentSettingsValues.h"
 #include "DocumentType.h"
-#include "ElementChildIteratorInlines.h"
 #include "FocusController.h"
 #include "FrameLoader.h"
 #include "FrameTree.h"
 #include "HTMLBodyElement.h"
-#include "HTMLCollection.h"
 #include "HTMLDocumentParser.h"
 #include "HTMLElementFactory.h"
-#include "HTMLFrameOwnerElement.h"
-#include "HTMLFrameSetElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
-#include "ScriptController.h"
 #include "StyleResolver.h"
-#include <ranges>
 #include <wtf/RobinHoodHashSet.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/CString.h>
@@ -109,54 +101,9 @@ Ref<DocumentParser> HTMLDocument::createParser()
     return HTMLDocumentParser::create(*this, parserContentPolicy());
 }
 
-// https://html.spec.whatwg.org/multipage/dom.html#dom-document-nameditem
-std::optional<Variant<Ref<WindowProxy>, Ref<Element>, Ref<HTMLCollection>>> HTMLDocument::namedItem(const AtomString& name)
-{
-    // hasDocumentNamedItem() is a fast-path that over-counts: it includes
-    // non-exposed object/embed elements. The collection applies isExposed()
-    // filtering, so it may end up empty even when the map has entries.
-    if (name.isNull() || !hasDocumentNamedItem(name))
-        return std::nullopt;
-
-    Ref collection = documentNamedItems(name);
-    auto length = collection->length();
-    if (!length)
-        return std::nullopt;
-
-    if (length == 1) {
-        Ref element = *collection->item(0);
-        if (RefPtr iframe = dynamicDowncast<HTMLIFrameElement>(element)) [[unlikely]] {
-            if (RefPtr window = iframe->contentWindow())
-                return Variant<Ref<WindowProxy>, Ref<Element>, Ref<HTMLCollection>> { window.releaseNonNull() };
-        }
-        return Variant<Ref<WindowProxy>, Ref<Element>, Ref<HTMLCollection>> { WTF::move(element) };
-    }
-
-    return Variant<Ref<WindowProxy>, Ref<Element>, Ref<HTMLCollection>> { WTF::move(collection) };
-}
-
-bool HTMLDocument::isSupportedPropertyName(const AtomString& name) const
-{
-    return !name.isNull() && hasDocumentNamedItem(name);
-}
-
-Vector<AtomString> HTMLDocument::supportedPropertyNames() const
-{
-    if (Quirks::shouldOmitHTMLDocumentSupportedPropertyNames())
-        return { };
-
-    auto properties = m_documentNamedItem.keys();
-    // The specification says these should be sorted in document order but this would be expensive
-    // and other browser engines do not comply with this part of the specification. For now, just
-    // do an alphabetical sort to get consistent results.
-    std::ranges::sort(properties, WTF::codePointCompareLessThan);
-    return properties;
-}
-
 void HTMLDocument::addDocumentNamedItem(const AtomString& name, Element& item)
 {
     m_documentNamedItem.add(name, item, *this);
-    addImpureProperty(name);
 }
 
 void HTMLDocument::removeDocumentNamedItem(const AtomString& name, Element& item)
@@ -234,13 +181,6 @@ bool HTMLDocument::isCaseSensitiveAttribute(const QualifiedName& attributeName)
     }();
     auto isPossibleHTMLAttr = !attributeName.hasPrefix() && attributeName.namespaceURI().isNull();
     return !isPossibleHTMLAttr || !set.get().contains(attributeName.localName());
-}
-
-bool HTMLDocument::isFrameSet() const
-{
-    if (!documentElement())
-        return false;
-    return !!childrenOfType<HTMLFrameSetElement>(*documentElement()).first();
 }
 
 }

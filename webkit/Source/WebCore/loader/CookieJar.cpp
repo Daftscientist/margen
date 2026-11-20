@@ -28,7 +28,6 @@
 
 #include "Cookie.h"
 #include "CookieRequestHeaderFieldProxy.h"
-#include "CookieStoreGetOptions.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
 #include "FrameDestructionObserverInlines.h"

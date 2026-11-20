@@ -26,13 +26,14 @@
 #pragma once
 
 #include <WebCore/EventInit.h>
-#include <WebCore/WindowProxy.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
 
+class DOMWindow;
+
 struct UIEventInit : public EventInit {
-    RefPtr<WindowProxy> view;
+    RefPtr<DOMWindow> view;
     int detail { 0 };
 };
 

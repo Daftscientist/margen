@@ -36,7 +36,6 @@ namespace WebCore {
 
 class AnimationTimelinesController;
 class AnimationEventBase;
-class CustomEffectCallback;
 class Document;
 class AnimationTimelinesController;
 class Element;
@@ -45,7 +44,6 @@ class RenderElement;
 class WeakPtrImplWithEventTargetData;
 class WebAnimation;
 
-struct CustomAnimationOptions;
 
 class DocumentTimeline final : public AnimationTimeline
 {
@@ -58,7 +56,6 @@ public:
     Document* document() const;
 
     std::optional<WebAnimationTime> currentTime(UseCachedCurrentTime = UseCachedCurrentTime::Yes) override;
-    ExceptionOr<Ref<WebAnimation>> animate(Ref<CustomEffectCallback>&&, Variant<double, CustomAnimationOptions>&&);
 
     void animationTimingDidChange(WebAnimation&) override;
     void removeAnimation(WebAnimation&) override;

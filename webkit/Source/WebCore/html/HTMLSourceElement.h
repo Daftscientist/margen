@@ -26,7 +26,6 @@
 #pragma once
 
 #include "ActiveDOMObject.h"
-#include "AttachmentAssociatedElement.h"
 #include "HTMLElement.h"
 #include "MediaQuery.h"
 #include "Timer.h"
@@ -35,9 +34,6 @@ namespace WebCore {
 
 class HTMLSourceElement final
     : public HTMLElement
-#if ENABLE(ATTACHMENT_ELEMENT)
-    , public AttachmentAssociatedElement
-#endif
     , public ActiveDOMObject {
     WTF_MAKE_TZONE_ALLOCATED(HTMLSourceElement);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLSourceElement);
@@ -69,18 +65,6 @@ private:
 
     // ActiveDOMObject.
     void stop() final;
-
-#if ENABLE(ATTACHMENT_ELEMENT)
-    HTMLSourceElement& asHTMLElement() final { return *this; }
-    const HTMLSourceElement& asHTMLElement() const final { return *this; }
-
-    void refAttachmentAssociatedElement() const final { HTMLElement::ref(); }
-    void derefAttachmentAssociatedElement() const final { HTMLElement::deref(); }
-
-    AttachmentAssociatedElement* asAttachmentAssociatedElement() final { return this; }
-
-    AttachmentAssociatedElementType attachmentAssociatedElementType() const final { return AttachmentAssociatedElementType::Source; }
-#endif
 
     Ref<Element> cloneElementWithoutAttributesAndChildren(Document&, CustomElementRegistry*) const final;
     void copyNonAttributePropertiesFromElement(const Element&) final;

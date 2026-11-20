@@ -84,7 +84,6 @@ class Event;
 class EventTarget;
 class FloatQuad;
 class Frame;
-class HTMLFrameSetElement;
 class HandleUserInputEventResult;
 class HitTestResult;
 class KeyboardEvent;
@@ -102,7 +101,6 @@ class RemoteFrame;
 class RemoteFrameGeometryTransformer;
 class RenderBox;
 class RenderElement;
-class RenderEmbeddedObject;
 class RenderLayer;
 class RenderWidget;
 class ScrollableArea;
@@ -210,7 +208,6 @@ public:
     void scheduleHoverStateUpdate();
     void scheduleCursorUpdate();
 
-    void setResizingFrameSet(HTMLFrameSetElement*);
 
     void setLastTouchedNode(Node* node) { m_lastTouchedNode = node; }
     Node* lastTouchedNode() const { return m_lastTouchedNode.get(); }
@@ -471,7 +468,6 @@ private:
     bool startKeyboardScrollAnimationOnRenderBoxLayer(ScrollDirection, ScrollGranularity, RenderBox*, bool isKeyRepeat);
     bool startKeyboardScrollAnimationOnRenderBoxAndItsAncestors(ScrollDirection, ScrollGranularity, RenderBox*, bool isKeyRepeat);
     bool startKeyboardScrollAnimationOnEnclosingScrollableContainer(ScrollDirection, ScrollGranularity, Node*, bool isKeyRepeat);
-    bool startKeyboardScrollAnimationOnPlugin(ScrollDirection, ScrollGranularity, RenderEmbeddedObject&, bool isKeyRepeat);
 
 #if ENABLE(DRAG_SUPPORT)
     bool handleMouseDraggedEvent(const MouseEventWithHitTestResults&, CheckDragHysteresis = ShouldCheckDragHysteresis);
@@ -716,7 +712,6 @@ private:
     RefPtr<Node> m_lastTouchedNode;
     RefPtr<Node> m_clickNode;
     RefPtr<Element> m_clickCaptureElement;
-    RefPtr<HTMLFrameSetElement> m_frameSetBeingResized;
 
     LayoutSize m_offsetFromResizeCorner; // In the coords of m_resizeLayer.
     

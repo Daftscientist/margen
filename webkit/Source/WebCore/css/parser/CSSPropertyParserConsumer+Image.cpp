@@ -26,7 +26,6 @@
 #include "CSSPropertyParserConsumer+Image.h"
 
 #include "CSSCalcSymbolTable.h"
-#include "CSSCanvasValue.h"
 #include "CSSColor.h"
 #include "CSSColorImageValue.h"
 #include "CSSCrossfadeValue.h"
@@ -1004,15 +1003,6 @@ static RefPtr<CSSValue> consumeCrossFade(CSSParserTokenRange& args, CSS::Propert
     );
 }
 
-// MARK: <-webkit-canvas()>
-
-static RefPtr<CSSValue> consumeWebkitCanvas(CSSParserTokenRange& args)
-{
-    if (args.peek().type() != IdentToken)
-        return nullptr;
-    return CSSCanvasValue::create(CSS::CustomIdent { args.consumeIncludingWhitespace().value().toAtomString() });
-}
-
 // MARK: <-webkit-named-image()>
 
 static RefPtr<CSSValue> consumeWebkitNamedImage(CSSParserTokenRange& args)
@@ -1246,8 +1236,6 @@ RefPtr<CSSValue> consumeImage(CSSParserTokenRange& range, CSS::PropertyParserSta
             return consumeGeneratedImage([&](auto& args) { return consumeCrossFade(args, state, functionId); });
         case CSSValueCrossFade:
             return consumeGeneratedImage([&](auto& args) { return consumeCrossFade(args, state, functionId); });
-        case CSSValueWebkitCanvas:
-            return consumeGeneratedImage([&](auto& args) { return consumeWebkitCanvas(args); });
         case CSSValueWebkitNamedImage:
             return consumeGeneratedImage([&](auto& args) { return consumeWebkitNamedImage(args); });
         case CSSValueImage:

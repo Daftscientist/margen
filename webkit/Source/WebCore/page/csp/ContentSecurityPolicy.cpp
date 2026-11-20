@@ -27,7 +27,6 @@
 #include "config.h"
 #include "ContentSecurityPolicy.h"
 
-#include "CSPViolationReportBody.h"
 #include "ContentSecurityPolicyClient.h"
 #include "ContentSecurityPolicyDirective.h"
 #include "ContentSecurityPolicyDirectiveList.h"
@@ -36,39 +35,26 @@
 #include "ContentSecurityPolicySource.h"
 #include "ContentSecurityPolicySourceList.h"
 #include "DOMStringList.h"
-#include "DOMWrapperWorld.h"
-#include "DeprecationReportBody.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
 #include "EventNames.h"
 #include "FormData.h"
 #include "FrameDestructionObserverInlines.h"
 #include "FrameLoader.h"
-#include "InspectorInstrumentation.h"
-#include "JSExecState.h"
-#include "JSWindowProxy.h"
 #include "LegacySchemeRegistry.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
+#include "NodeInlines.h"
 #include "OriginAccessPatterns.h"
 #include "PingLoader.h"
-#include "Report.h"
-#include "ReportingClient.h"
 #include "ResourceRequest.h"
 #include "SecurityOrigin.h"
 #include "SecurityPolicyViolationEvent.h"
 #include "Settings.h"
 #include "SubresourceIntegrity.h"
-#include "ViolationReportType.h"
-#include "WorkerGlobalScope.h"
-#include <JavaScriptCore/HeapCellInlines.h>
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/ScriptCallStack.h>
-#include <JavaScriptCore/ScriptCallStackFactory.h>
 #include <algorithm>
 #include <pal/crypto/CryptoDigest.h>
 #include <pal/text/TextEncoding.h>
-#include <wtf/JSONValues.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -76,9 +62,9 @@
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/StringParsingBuffer.h>
 #include <wtf/text/TextPosition.h>
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
-using namespace Inspector;
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ContentSecurityPolicy);
 
@@ -98,28 +84,15 @@ static String consoleMessageForViolation(const ContentSecurityPolicyDirective& v
         isDefaultSrc ? " directive nor the default-src directive of the Content Security Policy."_s : " directive of the Content Security Policy."_s);
 }
 
-ContentSecurityPolicy::ContentSecurityPolicy(URL&& protectedURL, ContentSecurityPolicyClient* client, ReportingClient* reportingClient)
+ContentSecurityPolicy::ContentSecurityPolicy(URL&& protectedURL, ContentSecurityPolicyClient* client)
     : m_client { client }
-    , m_reportingClient { reportingClient }
     , m_protectedURL { WTF::move(protectedURL) }
 {
     updateSourceSelf(SecurityOrigin::create(m_protectedURL).get());
 }
 
-static ReportingClient* NODELETE reportingClientForContext(ScriptExecutionContext& scriptExecutionContext)
-{
-    if (auto* document = dynamicDowncast<Document>(scriptExecutionContext))
-        return document;
-
-    if (auto* workerGlobalScope = dynamicDowncast<WorkerGlobalScope>(scriptExecutionContext))
-        return workerGlobalScope;
-
-    return nullptr;
-}
-
 ContentSecurityPolicy::ContentSecurityPolicy(URL&& protectedURL, ScriptExecutionContext& scriptExecutionContext)
     : m_scriptExecutionContext(scriptExecutionContext)
-    , m_reportingClient { reportingClientForContext(scriptExecutionContext) }
     , m_protectedURL { WTF::move(protectedURL) }
 {
     ASSERT(scriptExecutionContext.securityOrigin());
@@ -175,32 +148,6 @@ void ContentSecurityPolicy::copyUpgradeInsecureRequestStateFrom(const ContentSec
 {
     m_upgradeInsecureRequests = other.m_upgradeInsecureRequests;
     m_insecureNavigationRequestsToUpgrade = shouldMakeIsolatedCopy == ShouldMakeIsolatedCopy::Yes ? crossThreadCopy(other.m_insecureNavigationRequestsToUpgrade) : other.m_insecureNavigationRequestsToUpgrade;
-}
-
-void ContentSecurityPolicy::didCreateWindowProxy(JSWindowProxy& windowProxy) const
-{
-    auto* window = windowProxy.window();
-    ASSERT(window);
-    ASSERT(window->scriptExecutionContext());
-    ASSERT(window->scriptExecutionContext()->contentSecurityPolicy() == this);
-    if (!windowProxy.world().isNormal()) {
-        window->setEvalEnabled(true);
-        return;
-    }
-    window->setEvalEnabled(m_lastPolicyEvalDisabledErrorMessage.isNull(), m_lastPolicyEvalDisabledErrorMessage);
-    window->setWebAssemblyEnabled(m_lastPolicyWebAssemblyDisabledErrorMessage.isNull(), m_lastPolicyWebAssemblyDisabledErrorMessage);
-
-    auto requiresTrustedTypesForScript = requireTrustedTypesForSinkGroup("script"_s);
-    auto requiresTrustedTypesForScriptEnforced = requireTrustedTypesForSinkGroup("script"_s, IncludeReportOnlyPolicies::No);
-
-    if (requiresTrustedTypesForScript && requiresTrustedTypesForScriptEnforced && m_trustedEvalEnabled)
-        window->setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement::EnforcedWithEvalEnabled);
-    else if (requiresTrustedTypesForScript && requiresTrustedTypesForScriptEnforced)
-        window->setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement::Enforced);
-    else if (requiresTrustedTypesForScript)
-        window->setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement::ReportOnly);
-    else
-        window->setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement::None);
 }
 
 ContentSecurityPolicyResponseHeaders ContentSecurityPolicy::responseHeaders() const
@@ -313,37 +260,7 @@ void ContentSecurityPolicy::applyPolicyToScriptExecutionContext()
     if (!securityOrigin->isOpaque())
         updateSourceSelf(*securityOrigin);
 
-    bool requiresTrustedTypesForScript = false;
-    bool requiresTrustedTypesForScriptEnforced = false;
-    for (auto& policy : m_policies) {
-        const ContentSecurityPolicyDirective* violatedDirective = policy->violatedDirectiveForUnsafeEval();
-        if (violatedDirective && !violatedDirective->directiveList().isReportOnly()) {
-            m_lastPolicyEvalDisabledErrorMessage = policy->evalDisabledErrorMessage();
-            m_lastPolicyWebAssemblyDisabledErrorMessage = policy->webAssemblyDisabledErrorMessage();
-        }
-        if (policy->requiresTrustedTypesForScript()) {
-            requiresTrustedTypesForScript = true;
-            requiresTrustedTypesForScriptEnforced = !policy->isReportOnly();
-        }
-
-        if (!policy->trustedEvalEnabled())
-            m_trustedEvalEnabled = false;
-    }
-
-    if (!m_lastPolicyEvalDisabledErrorMessage.isNull())
-        scriptExecutionContext->disableEval(m_lastPolicyEvalDisabledErrorMessage);
-    if (!m_lastPolicyWebAssemblyDisabledErrorMessage.isNull())
-        scriptExecutionContext->disableWebAssembly(m_lastPolicyWebAssemblyDisabledErrorMessage);
-    if (!m_sandboxFlags.isEmpty() && is<Document>(scriptExecutionContext.get()))
         scriptExecutionContext->enforceSandboxFlags(m_sandboxFlags, SecurityContext::SandboxFlagsSource::CSP);
-    if (requiresTrustedTypesForScript && requiresTrustedTypesForScriptEnforced && m_trustedEvalEnabled)
-        scriptExecutionContext->setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement::EnforcedWithEvalEnabled);
-    else if (requiresTrustedTypesForScript && requiresTrustedTypesForScriptEnforced)
-        scriptExecutionContext->setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement::Enforced);
-    else if (requiresTrustedTypesForScript)
-        scriptExecutionContext->setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement::ReportOnly);
-    else
-        scriptExecutionContext->setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement::None);
 }
 
 void ContentSecurityPolicy::setOverrideAllowInlineStyle(bool value)
@@ -435,14 +352,9 @@ static Vector<ContentSecurityPolicyHash> generateHashesForContent(const StringVi
 
 bool ContentSecurityPolicy::allowJavaScriptURLs(const String& contextURL, const OrdinalNumber& contextLine, const String& source, Element* element) const
 {
-    bool didNotifyInspector = false;
-    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &didNotifyInspector, &contextURL, &contextLine, &source, element = RefPtr { element }] (const ContentSecurityPolicyDirective& violatedDirective) {
+    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &contextURL, &contextLine, &source, element = RefPtr { element }] (const ContentSecurityPolicyDirective& violatedDirective) {
         String consoleMessage = consoleMessageForViolation(violatedDirective, URL(), "Refused to execute a script"_s, "its hash or 'unsafe-inline'"_s);
-        checkedThis->reportViolation(violatedDirective, "inline"_s, consoleMessage, contextURL, source, TextPosition(contextLine, OrdinalNumber()), URL(), nullptr, element.get());
-        if (!didNotifyInspector && violatedDirective.directiveList().isReportOnly()) {
-            checkedThis->reportBlockedScriptExecutionToInspector(violatedDirective.text());
-            didNotifyInspector = true;
-        }
+        checkedThis->reportViolation(violatedDirective, "inline"_s, consoleMessage, contextURL, source, TextPosition(contextLine, OrdinalNumber()), URL(), element.get());
     };
 
     auto contentHashes = generateHashesForContent(source, m_hashAlgorithmsForInlineScripts);
@@ -453,14 +365,9 @@ bool ContentSecurityPolicy::allowInlineEventHandlers(const String& contextURL, c
 {
     if (overrideContentSecurityPolicy || m_policies.isEmpty())
         return true;
-    bool didNotifyInspector = false;
-    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &didNotifyInspector, &contextURL, &contextLine, &source, element = RefPtr { element }] (const ContentSecurityPolicyDirective& violatedDirective) {
+    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &contextURL, &contextLine, &source, element = RefPtr { element }] (const ContentSecurityPolicyDirective& violatedDirective) {
         String consoleMessage = consoleMessageForViolation(violatedDirective, URL(), "Refused to execute a script for an inline event handler"_s, "'unsafe-inline'"_s);
-        checkedThis->reportViolation(violatedDirective, "inline"_s, consoleMessage, contextURL, source, TextPosition(contextLine, OrdinalNumber()), URL(), nullptr, element.get());
-        if (!didNotifyInspector && !violatedDirective.directiveList().isReportOnly()) {
-            checkedThis->reportBlockedScriptExecutionToInspector(violatedDirective.text());
-            didNotifyInspector = true;
-        }
+        checkedThis->reportViolation(violatedDirective, "inline"_s, consoleMessage, contextURL, source, TextPosition(contextLine, OrdinalNumber()), URL(), element.get());
     };
 
     auto contentHashes = generateHashesForContent(source, m_hashAlgorithmsForInlineScripts);
@@ -522,14 +429,9 @@ bool ContentSecurityPolicy::allowInlineScript(const String& contextURL, const Te
 {
     if (overrideContentSecurityPolicy || shouldPerformEarlyCSPCheck() || m_policies.isEmpty())
         return true;
-    bool didNotifyInspector = false;
-    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &didNotifyInspector, &contextURL, &contextPosition, &scriptContent, element = Ref { element }] (const ContentSecurityPolicyDirective& violatedDirective) {
+    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &contextURL, &contextPosition, &scriptContent, element = Ref { element }] (const ContentSecurityPolicyDirective& violatedDirective) {
         String consoleMessage = consoleMessageForViolation(violatedDirective, URL(), "Refused to execute a script"_s, "its hash, its nonce, or 'unsafe-inline'"_s);
-        checkedThis->reportViolation(violatedDirective, "inline"_s, consoleMessage, contextURL, scriptContent, contextPosition, URL(), nullptr, element.ptr());
-        if (!didNotifyInspector && !violatedDirective.directiveList().isReportOnly()) {
-            checkedThis->reportBlockedScriptExecutionToInspector(violatedDirective.text());
-            didNotifyInspector = true;
-        }
+        checkedThis->reportViolation(violatedDirective, "inline"_s, consoleMessage, contextURL, scriptContent, contextPosition, URL(), element.ptr());
     };
 
     auto contentHashes = generateHashesForContent(scriptContent, m_hashAlgorithmsForInlineScripts);
@@ -545,7 +447,7 @@ bool ContentSecurityPolicy::allowInlineStyle(const String& contextURL, const Ord
         return true;
     auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &contextURL, &contextLine, &styleContent, element = Ref { element }] (const ContentSecurityPolicyDirective& violatedDirective) {
         String consoleMessage = consoleMessageForViolation(violatedDirective, URL(), "Refused to apply a stylesheet"_s, "its hash, its nonce, or 'unsafe-inline'"_s);
-        checkedThis->reportViolation(violatedDirective, "inline"_s, consoleMessage, contextURL, styleContent, TextPosition(contextLine, OrdinalNumber()), URL(), nullptr, element.ptr());
+        checkedThis->reportViolation(violatedDirective, "inline"_s, consoleMessage, contextURL, styleContent, TextPosition(contextLine, OrdinalNumber()), URL(), element.ptr());
     };
 
     auto contentHashes = generateHashesForContent(styleContent, m_hashAlgorithmsForInlineStylesheets);
@@ -555,24 +457,6 @@ bool ContentSecurityPolicy::allowInlineStyle(const String& contextURL, const Ord
         return allPoliciesAllow(handleViolatedDirective, &ContentSecurityPolicyDirectiveList::violatedDirectiveForUnsafeInlineStyleAttribute, trimmedNonce, contentHashes);
 
     return allPoliciesAllow(handleViolatedDirective, &ContentSecurityPolicyDirectiveList::violatedDirectiveForUnsafeInlineStyleElement, trimmedNonce, contentHashes);
-}
-
-bool ContentSecurityPolicy::allowEval(JSC::JSGlobalObject* state, LogToConsole shouldLogToConsole, StringView codeContent, bool overrideContentSecurityPolicy) const
-{
-    if (m_policies.isEmpty() || overrideContentSecurityPolicy)
-        return true;
-    if (m_trustedEvalEnabled && requireTrustedTypesForSinkGroup("script"_s, IncludeReportOnlyPolicies::No))
-        return true;
-    bool didNotifyInspector = false;
-    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &didNotifyInspector, &state, &shouldLogToConsole, &codeContent] (const ContentSecurityPolicyDirective& violatedDirective) {
-        String consoleMessage = shouldLogToConsole == LogToConsole::Yes ? consoleMessageForViolation(violatedDirective, URL(), "Refused to execute a script"_s, "'unsafe-eval' and 'trusted-types-eval'"_s) : String();
-        checkedThis->reportViolation(violatedDirective, "eval"_s, consoleMessage, state, codeContent);
-        if (!didNotifyInspector && !violatedDirective.directiveList().isReportOnly()) {
-            checkedThis->reportBlockedScriptExecutionToInspector(violatedDirective.text());
-            didNotifyInspector = true;
-        }
-    };
-    return allPoliciesAllow(handleViolatedDirective, &ContentSecurityPolicyDirectiveList::violatedDirectiveForUnsafeEval);
 }
 
 bool ContentSecurityPolicy::allowFrameAncestors(const LocalFrame& frame, const URL& url, bool overrideContentSecurityPolicy) const
@@ -627,14 +511,6 @@ bool ContentSecurityPolicy::allowPluginType(const String&, const String&, const 
 
 bool ContentSecurityPolicy::allowObjectFromSource(const URL& url, std::optional<TextPosition>&& sourcePosition, RedirectResponseReceived redirectResponseReceived, const URL& preRedirectURL) const
 {
-    // Report deprecation of 'plugin-types' when an object/embed element is used
-    for (auto& policy : m_policies) {
-        if (policy->hasPluginTypesDirective()) {
-            reportDeprecatedDirective("plugin-types"_s);
-            break;
-        }
-    }
-
     const auto& urlToCheck = url.isEmpty() ? m_protectedURL : url;
     if (m_policies.isEmpty() || LegacySchemeRegistry::schemeShouldBypassContentSecurityPolicy(urlToCheck.protocol()))
         return true;
@@ -780,87 +656,6 @@ bool ContentSecurityPolicy::allowBaseURI(const URL& url, bool overrideContentSec
     return allPoliciesAllow(handleViolatedDirective, &ContentSecurityPolicyDirectiveList::violatedDirectiveForBaseURI, url);
 }
 
-// https://w3c.github.io/trusted-types/dist/spec/#should-block-create-policy
-AllowTrustedTypePolicy ContentSecurityPolicy::allowTrustedTypesPolicy(const String& value, bool isDuplicate) const
-{
-    String sourceURL;
-    TextPosition sourcePosition(OrdinalNumber::beforeFirst(), OrdinalNumber());
-    AllowTrustedTypePolicy details = AllowTrustedTypePolicy::Allowed;
-    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &sourceURL, &sourcePosition, &value] (const ContentSecurityPolicyDirective& violatedDirective) {
-        String consoleMessage = makeString(violatedDirective.directiveList().isReportOnly() ? "[Report Only] "_s : ""_s,
-            "Refused to create a TrustedTypePolicy named '"_s, value, "' because it violates the following Content Security Policy directive: \""_s, violatedDirective.text(), '"');
-        checkedThis->reportViolation(violatedDirective, "trusted-types-policy"_s, consoleMessage, sourceURL, StringView(value), sourcePosition);
-    };
-
-    auto isAllowed = true;
-    for (auto& policy : m_policies) {
-        auto perPolicyDetails = AllowTrustedTypePolicy::Allowed;
-        if (auto* violatedDirective = policy.get()->violatedDirectiveForTrustedTypesPolicy(value, isDuplicate, perPolicyDetails)) {
-            if (!violatedDirective->directiveList().isReportOnly())
-                isAllowed = false;
-            // If we already have a violation, we should use the details from the first policy that violated the directive.
-            if (!isAllowed && details == AllowTrustedTypePolicy::Allowed)
-                details = perPolicyDetails;
-            handleViolatedDirective(*violatedDirective);
-        }
-    }
-
-    if (value == "default"_s && isDuplicate)
-        return AllowTrustedTypePolicy::DisallowedDuplicateName;
-
-    return isAllowed
-        ? AllowTrustedTypePolicy::Allowed
-        : details;
-}
-
-// https://w3c.github.io/trusted-types/dist/spec/#does-sink-require-trusted-types
-bool ContentSecurityPolicy::requireTrustedTypesForSinkGroup(const String& sinkGroup, IncludeReportOnlyPolicies includeReportOnlyPolicies) const
-{
-    for (auto& policy : m_policies) {
-        if (policy->requiresTrustedTypesForScript() && sinkGroup == "script"_s) {
-            if (!policy->isReportOnly())
-                return true;
-            if (includeReportOnlyPolicies == IncludeReportOnlyPolicies::Yes)
-                return true;
-        }
-    }
-    return false;
-}
-
-// https://w3c.github.io/trusted-types/dist/spec/#should-block-sink-type-mismatch
-bool ContentSecurityPolicy::allowMissingTrustedTypesForSinkGroup(const String& stringContext, const String& sink, const String& sinkGroup, StringView source) const
-{
-    auto isAllowed = true;
-    for (auto& policy : m_policies) {
-        if (policy->requiresTrustedTypesForScript() && sinkGroup == "script"_s) {
-            if (!policy->isReportOnly())
-                isAllowed = false;
-
-            String consoleMessage = makeString(policy->isReportOnly() ? "[Report Only] "_s : ""_s,
-                "This requires a "_s, stringContext, " value else it violates the following Content Security Policy directive: \"require-trusted-types-for 'script'\""_s);
-            StringView sample = source;
-
-            if (sink == "Function"_s) {
-                constexpr std::array<ASCIILiteral, 4> prefixes = {
-                    "function anonymous"_s,
-                    "async function anonymous"_s,
-                    "function* anonymous"_s,
-                    "async function* anonymous"_s
-                };
-                for (auto prefix : prefixes) {
-                    if (sample.startsWith(prefix)) {
-                        sample = sample.substring(prefix.length());
-                        break;
-                    }
-                }
-            }
-            String violationSample = makeString(sink, '|', sample.left(40));
-            reportViolation("require-trusted-types-for"_s, *policy, "trusted-types-sink"_s, consoleMessage, nullString(), violationSample, TextPosition(OrdinalNumber::beforeFirst(), OrdinalNumber()), nullptr);
-        }
-    }
-    return isAllowed;
-}
-
 static bool shouldReportProtocolOnly(const URL& url)
 {
     // FIXME: https://w3c.github.io/webappsec-csp/#strip-url-for-use-in-reports suggests this should
@@ -868,7 +663,7 @@ static bool shouldReportProtocolOnly(const URL& url)
     return url.hasOpaquePath() || url.protocolIsFile();
 }
 
-String ContentSecurityPolicy::createURLForReporting(const URL& url, const String& violatedDirective, bool usesReportingAPI) const
+String ContentSecurityPolicy::createURLForReporting(const URL& url, const String& violatedDirective) const
 {
     // This implements the deprecated CSP2 "strip uri for reporting" algorithm from https://www.w3.org/TR/CSP2/#violation-reports
     // with the change that cross-origin is considered safe except on some directives.
@@ -884,51 +679,21 @@ String ContentSecurityPolicy::createURLForReporting(const URL& url, const String
     if (shouldReportProtocolOnly(url))
         return url.protocol().toString();
 
-    // WPT indicates that modern Reporting API expects explicit port in reported URLs
-    //     content-security-policy/reporting-api/report-to-directive-allowed-in-meta.https.sub.html
-    //     content-security-policy/reporting-api/reporting-api-sends-reports-on-violation.https.sub.html
     if (securityOrigin->canRequest(url, originAccessPatternsForWebProcessOrEmpty()) || directiveIsSafe)
-        return (usesReportingAPI ? url.strippedForUseAsReferrerWithExplicitPort() : url.strippedForUseAsReferrer()).string;
+        return url.strippedForUseAsReferrer().string;
 
     return SecurityOrigin::create(url)->toString();
 }
 
-std::optional<CodePosition> ContentSecurityPolicy::getCurrentCodePosition()
+void ContentSecurityPolicy::reportViolation(const ContentSecurityPolicyDirective& violatedDirective, const String& blockedURL, const String& consoleMessage, const String& sourceURL, StringView sourceContent, std::optional<TextPosition>&& sourcePosition, const URL& preRedirectURL, Element* element) const
 {
-    auto stack = createScriptCallStack(JSExecState::currentState(), 2);
-    if (auto* callFrame = stack->firstNonNativeCallFrame()) {
-        if (callFrame->lineNumber()) {
-            return CodePosition {
-                callFrame->preRedirectURL().isEmpty() ? callFrame->sourceURL() : callFrame->preRedirectURL(),
-                OrdinalNumber::fromOneBasedInt(callFrame->lineNumber()),
-                OrdinalNumber::fromOneBasedInt(callFrame->columnNumber())
-            };
-        }
-    }
-    return std::nullopt;
+    return reportViolation(violatedDirective.nameForReporting(), violatedDirective.directiveList(), blockedURL, consoleMessage, sourceURL, sourceContent.left(40), WTF::move(sourcePosition), preRedirectURL, element);
 }
 
-void ContentSecurityPolicy::reportViolation(const ContentSecurityPolicyDirective& violatedDirective, const String& blockedURL, const String& consoleMessage, JSC::JSGlobalObject* state, StringView sourceContent) const
-{
-    // FIXME: Extract source file, and position from JSC::ExecState.
-    return reportViolation(violatedDirective.nameForReporting(), violatedDirective.directiveList(), blockedURL, consoleMessage, String(), sourceContent.left(40), { }, state);
-}
-
-void ContentSecurityPolicy::reportViolation(const String& violatedDirective, const ContentSecurityPolicyDirectiveList& violatedDirectiveList, const String& blockedURL, const String& consoleMessage, JSC::JSGlobalObject* state) const
-{
-    // FIXME: Extract source file, content, and position from JSC::ExecState.
-    return reportViolation(violatedDirective, violatedDirectiveList, blockedURL, consoleMessage, String(), StringView(), { }, state);
-}
-
-void ContentSecurityPolicy::reportViolation(const ContentSecurityPolicyDirective& violatedDirective, const String& blockedURL, const String& consoleMessage, const String& sourceURL, StringView sourceContent, std::optional<TextPosition>&& sourcePosition, const URL& preRedirectURL, JSC::JSGlobalObject* state, Element* element) const
-{
-    return reportViolation(violatedDirective.nameForReporting(), violatedDirective.directiveList(), blockedURL, consoleMessage, sourceURL, sourceContent.left(40), WTF::move(sourcePosition), state, preRedirectURL, element);
-}
-
-void ContentSecurityPolicy::reportViolation(const String& effectiveViolatedDirective, const ContentSecurityPolicyDirectiveList& violatedDirectiveList, const String& blockedURLString, const String& consoleMessage, const String& sourceURL, StringView sourceContent, std::optional<TextPosition>&& maybeSourcePosition, JSC::JSGlobalObject* state, const URL& preRedirectURL, Element* element) const
+void ContentSecurityPolicy::reportViolation(const String& effectiveViolatedDirective, const ContentSecurityPolicyDirectiveList& violatedDirectiveList, const String& blockedURLString, const String& consoleMessage, const String& sourceURL, StringView sourceContent, std::optional<TextPosition>&& maybeSourcePosition, const URL& preRedirectURL, Element* element) const
 {
     TextPosition sourcePosition = maybeSourcePosition.value_or(TextPosition(OrdinalNumber::beforeFirst(), OrdinalNumber::beforeFirst()));
-    logToConsole(consoleMessage, sourceURL, sourcePosition.m_line, sourcePosition.m_column, state);
+    logToConsole(consoleMessage, sourceURL, sourcePosition.m_line, sourcePosition.m_column);
 
     if (!m_isReportingEnabled)
         return;
@@ -936,14 +701,12 @@ void ContentSecurityPolicy::reportViolation(const String& effectiveViolatedDirec
     // FIXME: Support sending reports from worker.
     CSPInfo info;
 
-    bool usesReportTo = !violatedDirectiveList.reportToTokens().isEmpty();
-
     String blockedURI;
-    if (blockedURLString == "eval"_s || blockedURLString == "inline"_s || blockedURLString == "trusted-types-policy"_s || blockedURLString == "trusted-types-sink"_s)
+    if (blockedURLString == "inline"_s)
         blockedURI = blockedURLString;
     else {
         // If there is a redirect then we use the pre-redirect URL: https://www.w3.org/TR/CSP3/#security-violation-reports.
-        blockedURI = createURLForReporting(preRedirectURL.isNull() ? URL { blockedURLString } : preRedirectURL, effectiveViolatedDirective, usesReportTo);
+        blockedURI = createURLForReporting(preRedirectURL.isNull() ? URL { blockedURLString } : preRedirectURL, effectiveViolatedDirective);
     }
 
     info.documentURI = m_documentURL ? m_documentURL.value().strippedForUseAsReferrer().string : blockedURI;
@@ -961,26 +724,12 @@ void ContentSecurityPolicy::reportViolation(const String& effectiveViolatedDirec
             return;
 
         info.documentURI = shouldReportProtocolOnly(document->url()) ? document->url().protocol().toString() : document->url().strippedForUseAsReferrer().string;
-
-        auto stack = createScriptCallStack(JSExecState::currentState(), 2);
-        auto* callFrame = stack->firstNonNativeCallFrame();
-        if (callFrame && callFrame->lineNumber()) {
-            info.sourceFile = createURLForReporting(URL { callFrame->preRedirectURL().isEmpty() ? callFrame->sourceURL() : callFrame->preRedirectURL() }, effectiveViolatedDirective, usesReportTo);
-            info.lineNumber = callFrame->lineNumber();
-            info.columnNumber = callFrame->columnNumber();
-        }
     }
     ASSERT(m_client || is<Document>(m_scriptExecutionContext.get()));
 
     // FIXME: Is it policy to not use the status code for HTTPS, or is that a bug?
     unsigned short httpStatusCode = m_selfSourceProtocol == "http"_s ? m_httpStatusCode : 0;
     
-    // WPT indicate modern Reporting API expect valid status code, regardless of protocol:
-    //     content-security-policy/reporting-api/report-to-directive-allowed-in-meta.https.sub.html
-    //     content-security-policy/reporting-api/reporting-api-sends-reports-on-violation.https.sub.html
-    if (usesReportTo)
-        httpStatusCode = m_httpStatusCode;
-
     // 1. Dispatch violation event.
     SecurityPolicyViolationEventInit violationEventInit;
     violationEventInit.documentURI = info.documentURI;
@@ -999,17 +748,6 @@ void ContentSecurityPolicy::reportViolation(const String& effectiveViolatedDirec
     violationEventInit.bubbles = true;
     violationEventInit.composed = true;
 
-    Vector<String> endpointURIs;
-    Vector<String> endpointTokens;
-
-    auto reportBody = CSPViolationReportBody::create(SecurityPolicyViolationEventInit { violationEventInit });
-
-    if (usesReportTo && m_reportingClient) {
-        m_reportingClient->notifyReportObservers(Report::create(reportBody->type(), info.documentURI, reportBody.copyRef()));
-        endpointTokens = violatedDirectiveList.reportToTokens();
-    } else
-        endpointURIs = violatedDirectiveList.reportURIs();
-
     if (m_client)
         m_client->enqueueSecurityPolicyViolationEvent(WTF::move(violationEventInit));
     else {
@@ -1019,19 +757,7 @@ void ContentSecurityPolicy::reportViolation(const String& effectiveViolatedDirec
         else
             document->enqueueSecurityPolicyViolationEvent(WTF::move(violationEventInit));
     }
-
-    // 2. Send violation report (if applicable).
-    if (endpointURIs.isEmpty() && endpointTokens.isEmpty())
-        return;
-
-    RELEASE_ASSERT(m_reportingClient || (!m_client && !m_scriptExecutionContext));
-    if (!m_reportingClient)
-        return;
-
-    auto reportURL = m_documentURL ? m_documentURL.value().strippedForUseAsReferrer().string : blockedURI;
-
-    auto reportFormData = reportBody->createReportFormDataForViolation(usesReportTo, violatedDirectiveList.isReportOnly());
-    m_reportingClient->sendReportToEndpoints(m_protectedURL, endpointURIs, endpointTokens, WTF::move(reportFormData), ViolationReportType::ContentSecurityPolicy);
+    // Violation reports are not sent: the Reporting API and report-uri delivery are gone (M7).
 }
 
 void ContentSecurityPolicy::reportUnsupportedDirective(const String& name) const
@@ -1054,21 +780,6 @@ void ContentSecurityPolicy::reportDeprecatedDirectiveToConsole(const String& nam
     logToConsole(makeString("The Content Security Policy directive '"_s, name, "' has been removed from the specification and is ignored.\n"_s));
 }
 
-void ContentSecurityPolicy::reportDeprecatedDirective(const String& name) const
-{
-    if (m_reportingClient) {
-        auto reportBody = DeprecationReportBody::create(
-            "CSPPluginTypesDirective"_s,
-            WallTime { },
-            makeString("The Content Security Policy directive '"_s, name, "' has been removed from the specification and has no effect."_s),
-            { },
-            std::nullopt,
-            std::nullopt);
-        auto type = reportBody->type();
-        m_reportingClient->notifyReportObservers(Report::create(type, m_protectedURL.string(), WTF::move(reportBody)));
-    }
-}
-
 void ContentSecurityPolicy::reportDirectiveAsSourceExpression(const String& directiveName, StringView sourceExpression) const
 {
     logToConsole(makeString("The Content Security Policy directive '"_s, directiveName, "' contains '"_s, sourceExpression, "' as a source expression. Did you mean '"_s, directiveName, " ...; "_s, sourceExpression, "...' (note the semicolon)?"_s));
@@ -1086,30 +797,6 @@ void ContentSecurityPolicy::reportInvalidPluginTypes(const String& pluginType) c
         message = "'plugin-types' Content Security Policy directive is empty; all plugins will be blocked.\n"_s;
     else
         message = makeString("Invalid plugin type in 'plugin-types' Content Security Policy directive: '"_s, pluginType, "'.\n"_s);
-    logToConsole(message);
-}
-
-void ContentSecurityPolicy::reportInvalidTrustedTypesPolicy(const String& policyName) const
-{
-    String message = makeString("Invalid policy name in 'trusted-types' Content Security Policy directive: '"_s, policyName, "'.\n"_s);
-    logToConsole(message);
-}
-
-void ContentSecurityPolicy::reportInvalidTrustedTypesNoneKeyword() const
-{
-    String message = "Invalid policy name in 'trusted-types' Content Security Policy directive: 'none'. Note that 'none' has no effect unless it is the only expression.\n"_s;
-    logToConsole(message);
-}
-
-void ContentSecurityPolicy::reportInvalidTrustedTypesSinkGroup(const String& sinkGroup) const
-{
-    String message = makeString("Invalid sink group in 'require-trusted-types-for' Content Security Policy directive: '"_s, sinkGroup, "'.\n"_s);
-    logToConsole(message);
-}
-
-void ContentSecurityPolicy::reportEmptyRequireTrustedTypesForDirective() const
-{
-    String message = "'require-trusted-types-for' Content Security Policy directive is empty; The directive has no effect.\n"_s;
     logToConsole(message);
 }
 
@@ -1161,7 +848,7 @@ void ContentSecurityPolicy::reportMissingReportToTokens(const String& policy) co
     logToConsole(makeString("The Content Security Policy '"_s, policy, "' was delivered in report-only mode, but does not specify a 'report-to'; the policy will have no effect. Please either add a 'report-to' directive, or deliver the policy via the 'Content-Security-Policy' header."_s));
 }
 
-void ContentSecurityPolicy::logToConsole(const String& message, const String& contextURL, const OrdinalNumber& contextLine, const OrdinalNumber& contextColumn, JSC::JSGlobalObject* state) const
+void ContentSecurityPolicy::logToConsole(const String& message, const String& contextURL, const OrdinalNumber& contextLine, const OrdinalNumber& contextColumn) const
 {
     if (message.isEmpty())
         return;
@@ -1172,13 +859,7 @@ void ContentSecurityPolicy::logToConsole(const String& message, const String& co
     if (m_client)
         m_client->addConsoleMessage(MessageSource::Security, MessageLevel::Error, message, 0);
     else if (RefPtr scriptExecutionContext = m_scriptExecutionContext.get())
-        scriptExecutionContext->addConsoleMessage(MessageSource::Security, MessageLevel::Error, message, contextURL, contextLine.oneBasedInt(), contextColumn.oneBasedInt(), state);
-}
-
-void ContentSecurityPolicy::reportBlockedScriptExecutionToInspector(const String& directiveText) const
-{
-    if (RefPtr scriptExecutionContext = m_scriptExecutionContext.get())
-        InspectorInstrumentation::scriptExecutionBlockedByCSP(scriptExecutionContext.get(), directiveText);
+        scriptExecutionContext->addConsoleMessage(MessageSource::Security, MessageLevel::Error, message, contextURL, contextLine.oneBasedInt(), contextColumn.oneBasedInt());
 }
 
 void ContentSecurityPolicy::upgradeInsecureRequestIfNeeded(ResourceRequest& request, InsecureRequestType requestType, AlwaysUpgradeRequest alwaysUpgradeRequest) const

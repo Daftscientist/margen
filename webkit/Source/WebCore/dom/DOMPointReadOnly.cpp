@@ -32,8 +32,6 @@
 
 #include "DOMMatrixReadOnly.h"
 #include "DOMPoint.h"
-#include "ScriptWrappableInlines.h"
-#include "WebCoreOpaqueRoot.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -55,11 +53,6 @@ ExceptionOr<Ref<DOMPoint>> DOMPointReadOnly::matrixTransform(DOMMatrixInit&& mat
     matrix->transformationMatrix().map4ComponentPoint(x, y, z, w);
     
     return { DOMPoint::create(x, y, z, w) };
-}
-
-WebCoreOpaqueRoot root(DOMPointReadOnly* point)
-{
-    return WebCoreOpaqueRoot { point };
 }
 
 DOMPointReadOnly::~DOMPointReadOnly() = default;

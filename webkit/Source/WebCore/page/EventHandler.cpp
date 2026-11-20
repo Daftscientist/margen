@@ -68,23 +68,16 @@
 #include "FrameSelection.h"
 #include "FrameTree.h"
 #include "HTMLAreaElement.h"
-#include "HTMLDialogElement.h"
 #include "HTMLDocument.h"
-#include "HTMLFrameElement.h"
-#include "HTMLFrameSetElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
-#include "HTMLPlugInElement.h"
-#include "HTMLVideoElement.h"
 #include "HandleUserInputEventResult.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "Image.h"
 #include "ImageOverlay.h"
 #include "ImageOverlayController.h"
-#include "InspectorInstrumentation.h"
 #include "KeyboardEvent.h"
 #include "KeyboardScrollingAnimator.h"
 #include "LocalDOMWindow.h"
@@ -101,7 +94,6 @@
 #include "PlatformKeyboardEvent.h"
 #include "PlatformMouseEvent.h"
 #include "PlatformWheelEvent.h"
-#include "PluginDocument.h"
 #include "PointerCaptureController.h"
 #include "PointerEvent.h"
 #include "PointerEventTypeNames.h"
@@ -112,7 +104,6 @@
 #include "RemoteFrameGeometryTransformer.h"
 #include "RemoteFrameView.h"
 #include "RemoteUserInputEventData.h"
-#include "RenderFrameSet.h"
 #include "RenderImage.h"
 #include "RenderLayer.h"
 #include "RenderLayerScrollableArea.h"
@@ -491,7 +482,6 @@ void EventHandler::clear()
     m_firstTouchID = InvalidTouchIdentifier;
     m_touchEventTargetSubframe = nullptr;
 #endif
-    m_frameSetBeingResized = nullptr;
 #if ENABLE(DRAG_SUPPORT)
     m_dragTarget = nullptr;
     m_shouldOnlyFireDragOverEvent = false;
@@ -2026,11 +2016,6 @@ HandleUserInputEventResult EventHandler::handleMousePressEvent(const PlatformMou
     Ref frame = m_frame.get();
     RefPtr protectedView { frame->view() };
 
-    if (InspectorInstrumentation::handleMousePress(frame)) {
-        invalidateClick();
-        return true;
-    }
-
     RefPtr page = frame->page();
     if (!page)
         return false;
@@ -2244,9 +2229,6 @@ bool EventHandler::handleMouseDoubleClickEvent(const PlatformMouseEvent& platfor
 ScrollableArea* EventHandler::enclosingScrollableArea(Node* node) const
 {
     for (RefPtr ancestor = node; ancestor; ancestor = ancestor->parentOrShadowHostNode()) {
-        if (is<HTMLIFrameElement>(*ancestor))
-            return nullptr;
-
         if (isAnyOf<HTMLHtmlElement, HTMLDocument>(*ancestor))
             break;
 
@@ -2257,15 +2239,6 @@ ScrollableArea* EventHandler::enclosingScrollableArea(Node* node) const
         if (auto* renderListBox = dynamicDowncast<RenderListBox>(*renderer)) {
             if (renderListBox->isScrollableOrRubberbandable())
                 return renderListBox;
-        }
-
-        if (RefPtr plugin = dynamicDowncast<RenderEmbeddedObject>(*renderer)) {
-            if (CheckedPtr scrollableArea = plugin->scrollableArea()) {
-                Ref frame = m_frame.get();
-                RefPtr page = frame->page();
-                if (!page || page->chrome().client().usePluginRendererScrollableArea(frame))
-                    return scrollableArea.unsafeGet();
-            }
         }
 
         CheckedPtr layer = renderer->enclosingLayer();
@@ -2384,9 +2357,6 @@ HandleUserInputEventResult EventHandler::handleMouseMoveEvent(const PlatformMous
         protect(downcast<SVGDocument>(*frame->document()))->updatePan(protect(frame->view())->windowToContents(FloatPoint(valueOrDefault(m_lastKnownMousePosition))));
         return true;
     }
-
-    if (m_frameSetBeingResized)
-        return !dispatchMouseEvent(eventNames().mousemoveEvent, m_frameSetBeingResized.get(), 0, platformMouseEvent, FireMouseOverOut::No);
 
     // On iOS, our scrollbars are managed by UIKit.
 #if !PLATFORM(IOS_FAMILY)
@@ -2600,9 +2570,6 @@ HandleUserInputEventResult EventHandler::handleMouseReleaseEvent(const PlatformM
         return true;
     }
 
-    if (m_frameSetBeingResized)
-        return !dispatchMouseEvent(eventNames().mouseupEvent, m_frameSetBeingResized.get(), m_clickCount, platformMouseEvent, FireMouseOverOut::No);
-
     // If an immediate action began or was completed using this series of mouse events, then we should send mouseup to
     // the DOM and return now so that we don't perform our own default behaviors.
     if (immediateActionBeganOrWasCompleted(m_immediateActionStage)) {
@@ -2723,7 +2690,7 @@ bool EventHandler::dispatchDragEvent(const AtomString& eventType, Element& dragT
         relatedTarget = nullptr;
 
     auto dragEvent = DragEvent::create(eventType, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes,
-        event.timestamp(), &frame->windowProxy(), 0,
+        event.timestamp(), frame->window(), 0,
         flooredIntPoint(event.globalPosition()), flooredIntPoint(event.position()), event.movementDelta().x(), event.movementDelta().y(),
         event.modifiers(), MouseButton::Left, 0, WTF::move(relatedTarget), event.force(), SyntheticClickType::NoTap, &dataTransfer);
 
@@ -2764,15 +2731,6 @@ bool EventHandler::canDropCurrentlyDraggedImageAsFile() const
 {
     auto sourceOrigin = dragState().restrictedOriginForImageData;
     return !sourceOrigin || protect(protect(m_frame->document())->securityOrigin())->canReceiveDragData(*sourceOrigin);
-}
-
-static std::pair<bool, RefPtr<Frame>> NODELETE contentFrameForNode(Node* target)
-{
-    auto* frameElement = dynamicDowncast<HTMLFrameElementBase>(target);
-    if (!frameElement)
-        return { false, nullptr };
-
-    return { true, frameElement->contentFrame() };
 }
 
 static std::optional<DragOperation> convertDropZoneOperationToDragOperation(const String& dragOperation)
@@ -2877,20 +2835,13 @@ EventHandler::DragTargetResponse EventHandler::updateDragAndDrop(const PlatformM
         // LayoutTests/fast/events/drag-in-frames.html.
         //
         // Moreover, this ordering conforms to section 7.9.4 of the HTML 5 spec. <http://dev.w3.org/html5/spec/Overview.html#drag-and-drop-processing-model>.
-        if (auto [isFrameOwner, targetFrame] = contentFrameForNode(newTarget.get()); isFrameOwner) {
-            if (RefPtr localTargetFrame = dynamicDowncast<LocalFrame>(targetFrame))
-                response = localTargetFrame->eventHandler().updateDragAndDrop(event, makePasteboard, sourceOperationMask, draggingFiles);
-        } else if (newTarget) {
+        if (newTarget) {
             // As per section 7.9.4 of the HTML 5 spec., we must always fire a drag event before firing a dragenter, dragleave, or dragover event.
             dispatchEventToDragSourceElement(eventNames().dragEvent, event);
             response = dispatchDragEnterOrDragOverEvent(eventNames().dragenterEvent, *newTarget, RefPtr { m_dragTarget }, event, makePasteboard(), sourceOperationMask, draggingFiles);
         }
 
-        if (auto [isFrameOwner, targetFrame] = contentFrameForNode(m_dragTarget.copyRef().get()); isFrameOwner) {
-            // FIXME: Recursing again here doesn't make sense if the newTarget and m_dragTarget were in the same frame.
-            if (RefPtr localTargetFrame = dynamicDowncast<LocalFrame>(targetFrame))
-                response = localTargetFrame->eventHandler().updateDragAndDrop(event, makePasteboard, sourceOperationMask, draggingFiles);
-        } else if (RefPtr dragTarget = m_dragTarget) {
+        if (RefPtr dragTarget = m_dragTarget) {
             auto dataTransfer = DataTransfer::createForUpdatingDropTarget(protect(dragTarget->document()), makePasteboard(), sourceOperationMask, draggingFiles);
             dispatchDragEvent(eventNames().dragleaveEvent, *dragTarget, RefPtr { newTarget }, event, dataTransfer.get());
             dataTransfer->makeInvalidForSecurity();
@@ -2902,10 +2853,7 @@ EventHandler::DragTargetResponse EventHandler::updateDragAndDrop(const PlatformM
             m_shouldOnlyFireDragOverEvent = true;
         }
     } else {
-        if (auto [isFrameOwner, targetFrame] = contentFrameForNode(newTarget.get()); isFrameOwner) {
-            if (RefPtr localTargetFrame = dynamicDowncast<LocalFrame>(targetFrame))
-                response = localTargetFrame->eventHandler().updateDragAndDrop(event, makePasteboard, sourceOperationMask, draggingFiles);
-        } else if (newTarget) {
+        if (newTarget) {
             // Note, when dealing with sub-frames, we may need to fire only a dragover event as a drag event may have been fired earlier.
             if (!m_shouldOnlyFireDragOverEvent)
                 dispatchEventToDragSourceElement(eventNames().dragEvent, event);
@@ -2921,10 +2869,7 @@ void EventHandler::cancelDragAndDrop(const PlatformMouseEvent& event, std::uniqu
 {
     Ref frame = m_frame.get();
 
-    if (auto [isFrameOwner, targetFrame] = contentFrameForNode(m_dragTarget.copyRef().get()); isFrameOwner) {
-        if (RefPtr localTargetFrame = dynamicDowncast<LocalFrame>(targetFrame))
-            localTargetFrame->eventHandler().cancelDragAndDrop(event, WTF::move(pasteboard), sourceOperationMask, draggingFiles);
-    } else if (RefPtr dragTarget = m_dragTarget) {
+    if (RefPtr dragTarget = m_dragTarget) {
         dispatchEventToDragSourceElement(eventNames().dragEvent, event);
 
         auto dataTransfer = DataTransfer::createForUpdatingDropTarget(protect(dragTarget->document()), WTF::move(pasteboard), sourceOperationMask, draggingFiles);
@@ -2949,18 +2894,7 @@ DragEventTargetData EventHandler::performDragAndDrop(const PlatformMouseEvent& e
             return remoteUserInputEventData->targetFrameID;
     }
 #endif
-    if (auto [isFrameOwner, targetFrame] = contentFrameForNode(m_dragTarget.copyRef().get()); isFrameOwner) {
-        if (RefPtr localTargetFrame = dynamicDowncast<LocalFrame>(targetFrame)) {
-            auto dragEventTargetData = localTargetFrame->eventHandler().performDragAndDrop(event, WTF::move(pasteboard), sourceOperationMask, draggingFiles, result, WTF::move(dragData));
-            return dragEventTargetData;
-        }
-#if PLATFORM(COCOA) && ENABLE(DRAG_SUPPORT)
-        if (RefPtr remoteTargetFrame = dynamicDowncast<RemoteFrame>(targetFrame)) {
-            if (auto remoteUserInputEventData = userInputEventDataForRemoteFrame(remoteTargetFrame.get(), result.roundedPointInInnerNodeFrame()))
-                return remoteUserInputEventData->targetFrameID;
-        }
-#endif
-    } else if (RefPtr dragTarget = m_dragTarget) {
+    if (RefPtr dragTarget = m_dragTarget) {
         Ref dataTransfer = DataTransfer::createForDrop(protect(dragTarget->document()), WTF::move(pasteboard), sourceOperationMask, draggingFiles);
         preventedDefault = dispatchDragEvent(eventNames().dropEvent, *dragTarget, nullptr, event, dataTransfer);
         dataTransfer->makeInvalidForSecurity();
@@ -3044,16 +2978,6 @@ RefPtr<Element> EventHandler::textRecognitionCandidateElement() const
     CheckedPtr renderer = candidateElement->renderer();
     if (!is<RenderImage>(renderer))
         return nullptr;
-
-    if (candidateElement->document().settings().textRecognitionInVideosEnabled()) {
-        if (RefPtr video = dynamicDowncast<HTMLVideoElement>(*candidateElement); video && video->paused())
-            return candidateElement;
-    }
-
-#if ENABLE(VIDEO)
-    if (is<HTMLVideoElement>(*candidateElement))
-        return nullptr;
-#endif // ENABLE(VIDEO)
 
     return candidateElement;
 }
@@ -4094,11 +4018,6 @@ void EventHandler::fakeMouseMoveEventTimerFired()
 }
 #endif // !ENABLE(IOS_TOUCH_EVENTS)
 
-void EventHandler::setResizingFrameSet(HTMLFrameSetElement* frameSet)
-{
-    m_frameSetBeingResized = frameSet;
-}
-
 void EventHandler::resizeLayerDestroyed()
 {
     ASSERT(m_resizeLayer);
@@ -4285,8 +4204,7 @@ bool EventHandler::internalKeyEvent(const PlatformKeyboardEvent& initialKeyEvent
 
     UserGestureType gestureType = userGestureTypeForPlatformEvent(initialKeyEvent);
 
-    auto canRequestDOMPaste = protect(frame->document())->quirks().needsDisableDOMPasteAccessQuirk() ? CanRequestDOMPaste::No : CanRequestDOMPaste::Yes;
-    UserGestureIndicator gestureIndicator(IsProcessingUserGesture::Yes, protect(frame->document()).get(), gestureType, UserGestureIndicator::ProcessInteractionStyle::Delayed, initialKeyEvent.authorizationToken(), canRequestDOMPaste);
+    UserGestureIndicator gestureIndicator(IsProcessingUserGesture::Yes, protect(frame->document()).get(), gestureType, UserGestureIndicator::ProcessInteractionStyle::Delayed, initialKeyEvent.authorizationToken(), CanRequestDOMPaste::Yes);
     UserTypingGestureIndicator typingGestureIndicator(frame);
 
     // FIXME (bug 68185): this call should be made at another abstraction layer
@@ -4313,7 +4231,7 @@ bool EventHandler::internalKeyEvent(const PlatformKeyboardEvent& initialKeyEvent
     PlatformKeyboardEvent keyDownEvent = initialKeyEvent;    
     if (keyDownEvent.type() != PlatformEvent::Type::RawKeyDown)
         keyDownEvent.disambiguateKeyDownEvent(PlatformEvent::Type::RawKeyDown, backwardCompatibilityMode);
-    auto keydown = KeyboardEvent::create(keyDownEvent, &frame->windowProxy());
+    auto keydown = KeyboardEvent::create(keyDownEvent, frame->window());
     if (matchedAnAccessKey)
         keydown->preventDefault();
     keydown->setTarget(element.copyRef());
@@ -4355,7 +4273,7 @@ bool EventHandler::internalKeyEvent(const PlatformKeyboardEvent& initialKeyEvent
     
     if (handledByInputMethod) {
         keyDownEvent.setWindowsVirtualKeyCode(CompositionEventKeyCode);
-        keydown = KeyboardEvent::create(keyDownEvent, &frame->windowProxy());
+        keydown = KeyboardEvent::create(keyDownEvent, frame->window());
         keydown->setTarget(element.copyRef());
         keydown->setIsDefaultEventHandlerIgnored();
     }
@@ -4413,7 +4331,7 @@ bool EventHandler::internalKeyEvent(const PlatformKeyboardEvent& initialKeyEvent
         return false;
     };
 
-    auto keypress = KeyboardEvent::create(keyPressEvent, &frame->windowProxy());
+    auto keypress = KeyboardEvent::create(keyPressEvent, frame->window());
     keypress->setTarget(element.copyRef());
     if (keypress->isComposing() || shouldAvoidDispatchingKeyPressEvent()) {
         protect(frame->editor())->handleKeyboardEvent(keypress);
@@ -4576,8 +4494,6 @@ void EventHandler::defaultKeyboardEventHandler(KeyboardEvent& event)
                 if (event.isTrusted())
                     protect(frame->document())->window()->closeWatcherManager().processCloseWatchers();
             } else {
-                if (RefPtr activeModalDialog = protect(frame->document())->activeModalDialog())
-                    activeModalDialog->queueCancelTask();
                 if (RefPtr topmostAutoPopover = frame->document()->topmostAutoPopover())
                     topmostAutoPopover->hidePopover();
             }
@@ -4957,7 +4873,7 @@ bool EventHandler::handleTextInputEvent(const String& text, Event* underlyingEve
     if (!target)
         return false;
 
-    auto event = TextEvent::create(&frame->windowProxy(), text, inputType);
+    auto event = TextEvent::create(frame->window(), text, inputType);
     event->setUnderlyingEvent(underlyingEvent);
 
     target->dispatchEvent(event);
@@ -5162,13 +5078,6 @@ bool EventHandler::startKeyboardScrollAnimationOnDocument(ScrollDirection direct
     if (!view)
         return false;
 
-    if (RefPtr pluginDocument = dynamicDowncast<PluginDocument>(m_frame->document())) {
-        if (RefPtr plugin = dynamicDowncast<RenderEmbeddedObject>(pluginDocument->pluginElement()->renderer())) {
-            if (startKeyboardScrollAnimationOnPlugin(direction, granularity, *plugin, isKeyRepeat))
-                return true;
-        }
-    }
-
     auto* animator = view->scrollAnimator().keyboardScrollingAnimator();
     return beginKeyboardScrollGesture(animator, direction, granularity, isKeyRepeat);
 }
@@ -5194,19 +5103,6 @@ bool EventHandler::startKeyboardScrollAnimationOnRenderBoxAndItsAncestors(Scroll
     return false;
 }
 
-bool EventHandler::startKeyboardScrollAnimationOnPlugin(ScrollDirection direction, ScrollGranularity granularity, RenderEmbeddedObject& pluginRenderer, bool isKeyRepeat)
-{
-    CheckedPtr scrollableArea = pluginRenderer.scrollableArea();
-    if (!scrollableArea)
-        return false;
-
-    auto* animator = scrollableArea->scrollAnimator().keyboardScrollingAnimator();
-    if (!animator)
-        return false;
-
-    return beginKeyboardScrollGesture(animator, direction, granularity, isKeyRepeat);
-}
-
 bool EventHandler::startKeyboardScrollAnimationOnEnclosingScrollableContainer(ScrollDirection direction, ScrollGranularity granularity, Node* startingNode, bool isKeyRepeat)
 {
     RefPtr node = startingNode;
@@ -5221,11 +5117,6 @@ bool EventHandler::startKeyboardScrollAnimationOnEnclosingScrollableContainer(Sc
         CheckedPtr renderer = node->renderer();
         if (!renderer)
             return false;
-
-        if (RefPtr plugin = dynamicDowncast<RenderEmbeddedObject>(renderer.get())) {
-            if (startKeyboardScrollAnimationOnPlugin(direction, granularity, *plugin, isKeyRepeat))
-                return true;
-        }
 
         CheckedRef renderBox = renderer->enclosingBox();
         if (!renderer->isRenderListBox() && startKeyboardScrollAnimationOnRenderBoxAndItsAncestors(direction, granularity, renderBox.ptr(), isKeyRepeat))
@@ -5551,9 +5442,6 @@ Expected<bool, RemoteFrameGeometryTransformer> EventHandler::handleTouchEvent(co
             RefPtr element = result.targetElement();
             ASSERT(element);
 
-            if (element && InspectorInstrumentation::handleTouchEvent(frame, *element))
-                return true;
-
             Ref doc = element->document();
             // Record the originating touch document even if it does not have a touch listener.
             if (freshTouchEvents) {
@@ -5613,7 +5501,7 @@ Expected<bool, RemoteFrameGeometryTransformer> EventHandler::handleTouchEvent(co
         // Apple's m_touchLastGlobalPositionAndDeltaMap
         Ref page = *document->page();
         page->pointerCaptureController().dispatchEventForTouchAtIndex(
-            *pointerTarget, event, index, !index, *document->windowProxy(), { 0, 0 });
+            *pointerTarget, event, index, !index, *document->window(), { 0, 0 });
 
         // https://w3c.github.io/pointerevents/#suppressing-a-compatibility-mouse-event
         // If pointerdown was canceled via preventDefault(), suppress compatibility mouse events
@@ -5682,7 +5570,7 @@ Expected<bool, RemoteFrameGeometryTransformer> EventHandler::handleTouchEvent(co
             ASSERT(targetTouches);
 
             Ref<TouchEvent> touchEvent = TouchEvent::create(effectiveTouches.get(), targetTouches.get(), changedTouches[state].m_touches.get(),
-                stateName, downcast<Node>(*target).document().windowProxy(), { }, event.modifiers());
+                stateName, downcast<Node>(*target).document().window(), { }, event.modifiers());
             target->dispatchEvent(touchEvent);
             swallowedEvent = swallowedEvent || touchEvent->defaultPrevented() || touchEvent->defaultHandled();
         }

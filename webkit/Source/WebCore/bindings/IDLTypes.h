@@ -25,11 +25,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/HandleTypes.h>
-#include <JavaScriptCore/Strong.h>
-#include <WebCore/BufferSource.h>
-#include <WebCore/JSDOMPromiseDeferredForward.h>
-#include <WebCore/StringAdaptors.h>
 #include <wtf/Brigand.h>
 #include <wtf/Markable.h>
 #include <wtf/URL.h>

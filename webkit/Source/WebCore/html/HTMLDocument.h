@@ -35,10 +35,6 @@ public:
     static Ref<HTMLDocument> createSynthesizedDocument(LocalFrame&, const URL&);
     virtual ~HTMLDocument();
     
-    std::optional<Variant<Ref<WindowProxy>, Ref<Element>, Ref<HTMLCollection>>> namedItem(const AtomString&);
-    Vector<AtomString> supportedPropertyNames() const;
-    bool NODELETE isSupportedPropertyName(const AtomString&) const;
-
     RefPtr<Element> documentNamedItem(const AtomString& name) const { return m_documentNamedItem.getElementByDocumentNamedItem(name, *this); }
     bool hasDocumentNamedItem(const AtomString& name) const { return m_documentNamedItem.contains(name); }
     bool documentNamedItemContainsMultipleElements(const AtomString& name) const { return m_documentNamedItem.containsMultiple(name); }
@@ -57,7 +53,6 @@ protected:
     WEBCORE_EXPORT HTMLDocument(LocalFrame*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>, DocumentClasses = { }, OptionSet<ConstructionFlag> = { });
 
 private:
-    bool isFrameSet() const final;
     Ref<DocumentParser> createParser() override;
 
     TreeScopeOrderedMap m_documentNamedItem;

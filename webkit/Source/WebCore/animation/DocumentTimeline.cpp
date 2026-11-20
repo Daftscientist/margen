@@ -31,8 +31,6 @@
 #include "CSSProperty.h"
 #include "CSSTransition.h"
 #include "CustomAnimationOptions.h"
-#include "CustomEffect.h"
-#include "CustomEffectCallback.h"
 #include "Document.h"
 #include "EventNames.h"
 #include "KeyframeEffect.h"
@@ -484,41 +482,6 @@ AnimationEvents DocumentTimeline::prepareForPendingAnimationEventsDispatch()
 unsigned DocumentTimeline::numberOfAnimationTimelineInvalidationsForTesting() const
 {
     return m_numberOfAnimationTimelineInvalidationsForTesting;
-}
-
-ExceptionOr<Ref<WebAnimation>> DocumentTimeline::animate(Ref<CustomEffectCallback>&& callback, Variant<double, CustomAnimationOptions>&& options)
-{
-    RefPtr document = m_document.get();
-    if (!document)
-        return Exception { ExceptionCode::InvalidStateError };
-
-    String id = emptyString();
-    Variant<FramesPerSecond, AnimationFrameRatePreset> frameRate = AnimationFrameRatePreset::Auto;
-
-    auto customEffectOptions = WTF::switchOn(options,
-        [](double value) -> Variant<double, EffectTiming> {
-            return value;
-        },
-        [&](const CustomAnimationOptions& options) -> Variant<double, EffectTiming> {
-            id = options.id;
-            frameRate = options.frameRate;
-            return options;
-        }
-    );
-
-    auto customEffectResult = CustomEffect::create(*document, WTF::move(callback), WTF::move(customEffectOptions));
-    if (customEffectResult.hasException())
-        return customEffectResult.releaseException();
-
-    auto animation = WebAnimation::create(*document, &customEffectResult.returnValue().get());
-    animation->setId(WTF::move(id));
-    animation->setBindingsFrameRate(WTF::move(frameRate));
-
-    auto animationPlayResult = animation->play();
-    if (animationPlayResult.hasException())
-        return animationPlayResult.releaseException();
-
-    return animation;
 }
 
 std::optional<FramesPerSecond> DocumentTimeline::maximumFrameRate() const

@@ -33,7 +33,6 @@
 #include "CSSPropertyParserConsumer+Easing.h"
 #include "CommonAtomStrings.h"
 #include "FillMode.h"
-#include "JSComputedEffectTiming.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptExecutionContext.h"
 #include "ScrollTimeline.h"

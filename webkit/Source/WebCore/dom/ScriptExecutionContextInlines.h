@@ -25,88 +25,17 @@
 
 #pragma once
 
-#include <JavaScriptCore/WeakGCSet.h>
-#include <WebCore/DOMTimer.h>
 #include <WebCore/EventLoop.h>
 #include <WebCore/ScriptExecutionContext.h>
 #include <wtf/CheckedRef.h>
-#include <wtf/CrossThreadTask.h>
-#include <wtf/NativePromise.h>
 
 namespace WebCore {
-
-inline bool ScriptExecutionContext::addTimeout(int timeoutId, DOMTimer& timer)
-{
-    return m_timeouts.add(timeoutId, timer).isNewEntry;
-}
-
-inline RefPtr<DOMTimer> ScriptExecutionContext::takeTimeout(int timeoutId)
-{
-    return m_timeouts.take(timeoutId);
-}
-
-inline DOMTimer* ScriptExecutionContext::findTimeout(int timeoutId)
-{
-    return m_timeouts.get(timeoutId);
-}
-
-template<typename... Arguments>
-inline void ScriptExecutionContext::postCrossThreadTask(Arguments&&... arguments)
-{
-    postTask([crossThreadTask = createCrossThreadTask(arguments...)](ScriptExecutionContext&) mutable {
-        crossThreadTask.performTask();
-    });
-}
-
-template<typename Promise, typename TaskType>
-void ScriptExecutionContext::enqueueTaskWhenSettled(Ref<Promise>&& promise, TaskSource taskSource, TaskType&& task)
-{
-    auto request = NativePromiseRequest::create();
-    WeakPtr weakRequest { request.get() };
-    auto command = promise->whenSettled(protect(nativePromiseDispatcher()), [weakThis = WeakPtr { *this }, taskSource, task = WTF::move(task), request = WTF::move(request)] (auto&& result) mutable {
-        request->complete();
-        RefPtr protectedThis = weakThis.get();
-        if (!protectedThis)
-            return;
-        protectedThis->eventLoop().queueTask(taskSource, [task = WTF::move(task), result = WTF::move(result)] () mutable {
-            task(WTF::move(result));
-        });
-    });
-    if (weakRequest) {
-        m_nativePromiseRequests.add(*weakRequest);
-        command->track(*weakRequest);
-    }
-}
-
-template<typename Promise, typename TaskType, typename Finalizer>
-void ScriptExecutionContext::enqueueTaskWhenSettled(Ref<Promise>&& promise, TaskSource taskSource, TaskType&& task, Finalizer&& finalizer)
-{
-    enqueueTaskWhenSettled(WTF::move(promise), taskSource, CompletionHandlerWithFinalizer<void(typename Promise::Result&&)>(WTF::move(task), WTF::move(finalizer)));
-}
-
-inline ScriptExecutionContext::AddConsoleMessageTask::AddConsoleMessageTask(std::unique_ptr<Inspector::ConsoleMessage>&& consoleMessage)
-    : Task([&consoleMessage](ScriptExecutionContext& context) {
-        context.addConsoleMessage(WTF::move(consoleMessage));
-    })
-{
-}
 
 inline ScriptExecutionContext::AddConsoleMessageTask::AddConsoleMessageTask(MessageSource source, MessageLevel level, const String& message)
     : Task([source, level, message = message.isolatedCopy()](ScriptExecutionContext& context) {
         context.addConsoleMessage(source, level, message);
     })
 {
-}
-
-template<typename Functor>
-void ScriptExecutionContext::forEachMicrotaskGlobalObject(const Functor& functor)
-{
-    if (!m_microtaskGlobalObjects)
-        return;
-    for (auto& weak : *m_microtaskGlobalObjects) {
-        if (SUPPRESS_FORWARD_DECL_ARG auto* globalObject = weak.get())
-            functor(*globalObject);
-    }
 }
 
 } // namespace WebCore

@@ -39,9 +39,7 @@
 #include "FrameLoader.h"
 #include "FrameLoaderTypes.h"
 #include "FrameSelection.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLImageElement.h"
-#include "HTMLModelElement.h"
 #include "HTMLParserIdioms.h"
 #include "HTMLPictureElement.h"
 #include "KeyboardEvent.h"
@@ -57,15 +55,13 @@
 #include "RenderImage.h"
 #include "ResourceRequest.h"
 #include "SVGImage.h"
-#include "ScriptController.h"
 #include "SecurityOrigin.h"
 #include "SecurityPolicy.h"
 #include "Settings.h"
-#include "SpeculationRulesMatcher.h"
+
 #include "SystemPreviewInfo.h"
 #include "URLKeepingBlobAlive.h"
 #include "UserGestureIndicator.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/RuntimeApplicationChecks.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/WeakHashMap.h>
@@ -166,19 +162,6 @@ static void appendServerMapMousePosition(StringBuilder& url, Event& event)
 
 void HTMLAnchorElement::defaultEventHandler(Event& event)
 {
-    if (m_prefetchEagerness == PrefetchEagerness::Conservative && (event.type() == eventNames().keydownEvent || event.type() == eventNames().mousedownEvent || event.type() == eventNames().pointerdownEvent))
-        protect(document())->prefetch(href(), m_speculationRulesTags, m_prefetchReferrerPolicy);
-    else if (m_prefetchEagerness == PrefetchEagerness::None
-        && document().settings().speculationRulesPrefetchEnabled()
-        && (event.type() == eventNames().keydownEvent || event.type() == eventNames().mousedownEvent || event.type() == eventNames().pointerdownEvent)) {
-        // Lazy matching for conservative rules: evaluate at interaction time
-        // instead of scanning all links on every style recalculation.
-        if (auto prefetchRule = SpeculationRulesMatcher::hasMatchingRule(protect(document()), *this)) {
-            if (prefetchRule->eagerness != SpeculationRules::Eagerness::Immediate)
-                protect(document())->prefetch(href(), prefetchRule->tags, prefetchRule->referrerPolicy);
-        }
-    }
-
     if (isLink()) {
         if (focused() && isEnterKeyKeydownEvent(event) && treatLinkAsLiveForEventType(NonMouseEvent)) {
             event.setDefaultHandled();
@@ -257,10 +240,6 @@ void HTMLAnchorElement::attributeChanged(const QualifiedName& name, const AtomSt
             m_relList->associatedAttributeValueChanged();
     } else if (name == nameAttr)
         protect(document())->processInternalResourceLinks(this);
-
-    // Check speculation rules for any attribute change to catch either an href attribute change
-    // or anything that can impact CSS selectors.
-    checkForSpeculationRules();
 }
 
 bool HTMLAnchorElement::isURLAttribute(const Attribute& attribute) const
@@ -738,65 +717,12 @@ Node::NeedsPostConnectionSteps HTMLAnchorElement::insertionSteps(InsertionType i
 {
     HTMLElement::insertionSteps(insertionType, parentOfInsertedTree);
     protect(document())->processInternalResourceLinks(this);
-    if (insertionType.connectedToDocument && document().settings().speculationRulesPrefetchEnabled())
-        return NeedsPostConnectionSteps::Yes;
     return NeedsPostConnectionSteps::No;
-}
-
-void HTMLAnchorElement::postConnectionSteps()
-{
-    HTMLElement::postConnectionSteps();
-    checkForSpeculationRules();
 }
 
 void HTMLAnchorElement::setFullURL(const URL& fullURL)
 {
     setAttributeWithoutSynchronization(hrefAttr, AtomString { fullURL.string() });
-    checkForSpeculationRules();
-}
-
-void HTMLAnchorElement::setShouldBePrefetched(SpeculationRules::Eagerness eagerness, Vector<String>&& tags, std::optional<ReferrerPolicy>&& referrerPolicy)
-{
-    // Map SpeculationRules::Eagerness to the anchor's PrefetchEagerness.
-    // Only Immediate triggers immediate prefetch; all others fall back to conservative behavior.
-    m_prefetchEagerness = eagerness == SpeculationRules::Eagerness::Immediate ? PrefetchEagerness::Immediate : PrefetchEagerness::Conservative;
-    m_speculationRulesTags = WTF::move(tags);
-    m_prefetchReferrerPolicy = WTF::move(referrerPolicy);
-    if (m_prefetchEagerness == PrefetchEagerness::Immediate)
-        protect(document())->prefetch(href(), m_speculationRulesTags, m_prefetchReferrerPolicy, true);
-}
-
-String HTMLAnchorElement::prefetchEagernessForTesting() const
-{
-    switch (m_prefetchEagerness) {
-    case PrefetchEagerness::None:
-        return "none"_s;
-    case PrefetchEagerness::Conservative:
-        return "conservative"_s;
-    case PrefetchEagerness::Immediate:
-        return "immediate"_s;
-    }
-    return "none"_s;
-}
-
-void HTMLAnchorElement::checkForSpeculationRules()
-{
-    if (!document().settings().speculationRulesPrefetchEnabled())
-        return;
-    // For conservative-only rules, defer matching to interaction time.
-    if (!document().speculationRules().hasNonConservativePrefetchRules()) {
-        m_prefetchEagerness = PrefetchEagerness::None;
-        m_speculationRulesTags.clear();
-        m_prefetchReferrerPolicy = std::nullopt;
-        return;
-    }
-    if (auto prefetchRule = SpeculationRulesMatcher::hasMatchingRule(protect(document()), *this))
-        setShouldBePrefetched(prefetchRule->eagerness, WTF::move(prefetchRule->tags), WTF::move(prefetchRule->referrerPolicy));
-    else {
-        m_prefetchEagerness = PrefetchEagerness::None;
-        m_speculationRulesTags.clear();
-        m_prefetchReferrerPolicy = std::nullopt;
-    }
 }
 
 }

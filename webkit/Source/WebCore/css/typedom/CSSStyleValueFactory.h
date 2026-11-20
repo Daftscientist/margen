@@ -31,7 +31,6 @@
 #include "CSSPropertyNames.h"
 #include "CSSStyleValue.h"
 #include "CSSValue.h"
-#include "ScriptWrappable.h"
 #include <wtf/RefCounted.h>
 #include <wtf/text/WTFString.h>
 

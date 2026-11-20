@@ -27,9 +27,7 @@
 
 #include "DOMMatrixInit.h"
 #include "ExceptionOr.h"
-#include "ScriptWrappable.h"
 #include "TransformationMatrix.h"
-#include <JavaScriptCore/Forward.h>
 #include <wtf/NoVirtualDestructorBase.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Vector.h>
@@ -43,7 +41,7 @@ class Document;
 class ScriptExecutionContext;
 struct DOMPointInit;
 
-class DOMMatrixReadOnly : public ScriptWrappable, public RefCounted<DOMMatrixReadOnly>, public NoVirtualDestructorBase {
+class DOMMatrixReadOnly : public RefCounted<DOMMatrixReadOnly>, public NoVirtualDestructorBase {
     WTF_MAKE_TZONE_ALLOCATED(DOMMatrixReadOnly);
 public:
     static ExceptionOr<Ref<DOMMatrixReadOnly>> create(ScriptExecutionContext&, std::optional<Variant<String, Vector<double>>>&&);
@@ -67,9 +65,6 @@ public:
     }
 
     static ExceptionOr<Ref<DOMMatrixReadOnly>> fromMatrix(DOMMatrixInit&&);
-
-    static ExceptionOr<Ref<DOMMatrixReadOnly>> fromFloat32Array(Ref<Float32Array>&&);
-    static ExceptionOr<Ref<DOMMatrixReadOnly>> fromFloat64Array(Ref<Float64Array>&&);
 
     static ExceptionOr<void> validateAndFixup(DOMMatrix2DInit&);
     static ExceptionOr<void> validateAndFixup(DOMMatrixInit&);
@@ -118,9 +113,6 @@ public:
     Ref<DOMMatrix> inverse() const;
 
     Ref<DOMPoint> transformPoint(DOMPointInit&&);
-
-    ExceptionOr<Ref<Float32Array>> toFloat32Array() const;
-    ExceptionOr<Ref<Float64Array>> toFloat64Array() const;
 
     ExceptionOr<String> toString() const;
 

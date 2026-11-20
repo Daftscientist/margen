@@ -33,36 +33,26 @@
 #include "Blob.h"
 
 #include "BlobBuilder.h"
-#include "BlobLoader.h"
 #include "BlobPart.h"
 #include "BlobURL.h"
 #include "ContextDestructionObserverInlines.h"
 #include "File.h"
-#include "JSDOMConvertBufferSource.h"
-#include "JSDOMConvertStrings.h"
-#include "JSDOMPromise.h"
-#include "JSDOMPromiseDeferred.h"
 #include "PolicyContainer.h"
-#include "ReadableStream.h"
 #include "ScriptExecutionContext.h"
-#include "ScriptWrappableInlines.h"
 #include "SecurityOrigin.h"
 #include "SharedBuffer.h"
 #include "ThreadableBlobRegistry.h"
-#include "WebCoreOpaqueRoot.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
-#include <JavaScriptCore/Uint8Array.h>
 #include <wtf/Lock.h>
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Scope.h>
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/URLHash.h>
 #include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/text/CString.h>
 
 namespace WebCore {
 
-WTF_MAKE_TZONE_ALLOCATED_IMPL(BlobLoader);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Blob);
 
 class BlobURLRegistry final : public URLRegistry {
@@ -139,54 +129,6 @@ Blob::Blob(ScriptExecutionContext* context)
     ThreadableBlobRegistry::registerInternalBlobURL(m_internalURL, { }, { });
 }
 
-static size_t computeMemoryCost(const std::optional<Vector<BlobPartVariant>>& blobPartVariants)
-{
-    size_t memoryCost = 0;
-    if (blobPartVariants) {
-        for (auto& blobPartVariant : *blobPartVariants) {
-            WTF::switchOn(blobPartVariant,
-                [&](const Ref<Blob>& blob) {
-                    memoryCost += blob->memoryCost();
-                },
-                [&](const Ref<JSC::ArrayBufferView>& view) {
-                    memoryCost += view->byteLength();
-                },
-                [&](const Ref<JSC::ArrayBuffer>& array) {
-                    memoryCost += array->byteLength();
-                },
-                [&](const String& string) {
-                    memoryCost += string.sizeInBytes();
-                }
-            );
-        }
-    }
-    return memoryCost;
-}
-
-static Vector<BlobPart> buildBlobData(std::optional<Vector<BlobPartVariant>>&& blobPartVariants, const BlobPropertyBag& propertyBag)
-{
-    BlobBuilder builder(propertyBag.endings);
-    if (blobPartVariants) {
-        for (auto& blobPartVariant : *blobPartVariants) {
-            WTF::switchOn(WTF::move(blobPartVariant),
-                [&](auto&& part) {
-                    builder.append(WTF::move(part));
-                }
-            );
-        }
-    }
-    return builder.finalize();
-}
-
-Blob::Blob(ScriptExecutionContext& context, std::optional<Vector<BlobPartVariant>>&& blobPartVariants, const BlobPropertyBag& propertyBag)
-    : ActiveDOMObject(&context)
-    , m_type(normalizedContentType(propertyBag.type))
-    , m_memoryCost(computeMemoryCost(blobPartVariants))
-    , m_internalURL(BlobURL::createInternalURL())
-{
-    ThreadableBlobRegistry::registerInternalBlobURL(m_internalURL, buildBlobData(WTF::move(blobPartVariants), propertyBag), m_type);
-}
-
 Blob::Blob(ScriptExecutionContext* context, Vector<uint8_t>&& data, const String& contentType)
     : ActiveDOMObject(context)
     , m_type(contentType)
@@ -219,19 +161,6 @@ Blob::Blob(ReferencingExistingBlobConstructor, ScriptExecutionContext* context, 
     ThreadableBlobRegistry::registerInternalBlobURL(m_internalURL, { BlobPart(blob.url()) } , m_type);
 }
 
-Blob::Blob(DeserializationContructor, ScriptExecutionContext* context, const URL& srcURL, const String& type, std::optional<unsigned long long> size, unsigned long long memoryCost, const String& fileBackedPath)
-    : ActiveDOMObject(context)
-    , m_type(normalizedContentType(type))
-    , m_size(size)
-    , m_memoryCost(memoryCost)
-    , m_internalURL(BlobURL::createInternalURL())
-{
-    if (fileBackedPath.isEmpty())
-        ThreadableBlobRegistry::registerBlobURL(nullptr, { }, m_internalURL, srcURL, std::nullopt);
-    else
-        ThreadableBlobRegistry::registerInternalBlobURLOptionallyFileBacked(m_internalURL, srcURL, fileBackedPath, m_type);
-}
-
 Blob::Blob(ScriptExecutionContext* context, const URL& srcURL, long long start, long long end, unsigned long long memoryCost, const String& type)
     : ActiveDOMObject(context)
     , m_type(normalizedContentType(type))
@@ -245,8 +174,6 @@ Blob::Blob(ScriptExecutionContext* context, const URL& srcURL, long long start, 
 Blob::~Blob()
 {
     ThreadableBlobRegistry::unregisterBlobURL(m_internalURL, std::nullopt);
-    while (!m_blobLoaders.isEmpty())
-        protect(*m_blobLoaders.begin())->cancel();
 }
 
 Ref<Blob> Blob::slice(long long start, long long end, const String& contentType) const
@@ -294,235 +221,6 @@ String Blob::normalizedContentType(const String& contentType)
     return contentType.convertToASCIILowercase();
 }
 
-void Blob::loadBlob(FileReaderLoader::ReadType readType, Function<void(BlobLoader&)>&& completionHandler)
-{
-    Ref blobLoader = BlobLoader::create([pendingActivity = makePendingActivity(*this), completionHandler = WTF::move(completionHandler)](BlobLoader& blobLoader) mutable {
-        completionHandler(blobLoader);
-        pendingActivity->object().m_blobLoaders.take(&blobLoader);
-    });
-
-    blobLoader->start(*this, protect(scriptExecutionContext()).get(), readType);
-
-    if (blobLoader->isLoading())
-        m_blobLoaders.add(WTF::move(blobLoader));
-}
-
-void Blob::text(Ref<DeferredPromise>&& promise)
-{
-    loadBlob(FileReaderLoader::ReadAsText, [promise = WTF::move(promise)](BlobLoader& blobLoader) mutable {
-        if (auto optionalErrorCode = blobLoader.errorCode()) {
-            promise->reject(Exception { *optionalErrorCode });
-            return;
-        }
-        promise->resolve<IDLDOMString>(blobLoader.stringResult());
-    });
-}
-
-static ExceptionOr<Ref<JSC::ArrayBuffer>> arrayBufferFromBlobLoader(BlobLoader& blobLoader)
-{
-    if (auto optionalErrorCode = blobLoader.errorCode())
-        return Exception { *optionalErrorCode };
-    RefPtr arrayBuffer = blobLoader.arrayBufferResult();
-    if (!arrayBuffer)
-        return Exception { ExceptionCode::InvalidStateError };
-    return arrayBuffer.releaseNonNull();
-}
-
-void Blob::arrayBuffer(DOMPromiseDeferred<IDLArrayBuffer>&& promise)
-{
-    loadBlob(FileReaderLoader::ReadAsArrayBuffer, [promise = WTF::move(promise)](BlobLoader& blobLoader) mutable {
-        promise.settle(arrayBufferFromBlobLoader(blobLoader));
-    });
-}
-
-void Blob::getArrayBuffer(CompletionHandler<void(ExceptionOr<Ref<JSC::ArrayBuffer>>)>&& completionHandler)
-{
-    loadBlob(FileReaderLoader::ReadAsArrayBuffer, [completionHandler = WTF::move(completionHandler)](BlobLoader& blobLoader) mutable {
-        completionHandler(arrayBufferFromBlobLoader(blobLoader));
-    });
-}
-
-void Blob::bytes(Ref<DeferredPromise>&& promise)
-{
-    loadBlob(FileReaderLoader::ReadAsArrayBuffer, [promise = WTF::move(promise)](BlobLoader& blobLoader) mutable {
-        auto arrayBuffer = arrayBufferFromBlobLoader(blobLoader);
-        if (arrayBuffer.hasException()) {
-            promise->reject(arrayBuffer.releaseException());
-            return;
-        }
-        Ref view = Uint8Array::create(arrayBuffer.releaseReturnValue());
-        promise->resolve<IDLUint8Array>(WTF::move(view));
-    });
-}
-
-ExceptionOr<Ref<ReadableStream>> Blob::stream()
-{
-    class BlobStreamSource : public FileReaderLoaderClient, public RefCounted<BlobStreamSource> {
-    public:
-        static Ref<BlobStreamSource> create(ScriptExecutionContext& scriptExecutionContext, Blob& blob)
-        {
-            return adoptRef(*new BlobStreamSource(scriptExecutionContext, blob));
-        }
-
-        // FileReaderLoaderClient.
-        void ref() const final { RefCounted::ref(); }
-        void deref() const final { RefCounted::deref(); }
-
-        void pull(JSDOMGlobalObject& globalObject, ReadableByteStreamController& controller, Ref<DeferredPromise>&& promise)
-        {
-            if (closeStreamIfNeeded(globalObject, controller, promise.get()))
-                return;
-
-            if (m_queue.isEmpty()) {
-                m_promise = WTF::move(promise);
-                m_controller = controller;
-                return;
-            }
-
-            tryEnqueuing(m_queue.takeFirst().get(), controller, WTF::move(promise), &globalObject);
-        }
-
-        void cancel(Ref<DeferredPromise>&& promise)
-        {
-            m_loaderState = LoaderState::Cancelled;
-            m_loader->cancel();
-            m_queue.clear();
-            m_promise = nullptr;
-            m_controller = nullptr;
-
-            promise->resolve();
-        }
-
-    private:
-        BlobStreamSource(ScriptExecutionContext& scriptExecutionContext, Blob& blob)
-            : m_loader(FileReaderLoader::create(FileReaderLoader::ReadType::ReadAsBinaryChunks, this))
-        {
-            relaxAdoptionRequirement();
-            m_loader->start(&scriptExecutionContext, blob);
-        }
-
-        // FileReaderLoaderClient
-        void didStartLoading() final { }
-        void didReceiveData() final { }
-        void didReceiveBinaryChunk(const SharedBuffer& buffer) final
-        {
-            if (!m_promise) {
-                m_queue.append(buffer.asFragmentedSharedBuffer());
-                return;
-            }
-
-            RefPtr controller = m_controller.get();
-            tryEnqueuing(buffer, controller.releaseNonNull(), m_promise.releaseNonNull(), nullptr);
-        }
-
-        void didFinishLoading() final
-        {
-            m_loaderState = LoaderState::Completed;
-
-            if (m_queue.isEmpty())
-                closeStreamIfPossible();
-        }
-
-        void didFail(ExceptionCode code) final
-        {
-            ASSERT(!m_exception);
-            m_exception = Exception { code };
-
-            m_loaderState = LoaderState::Completed;
-
-            closeStreamIfPossible();
-        }
-
-        void closeStreamIfPossible()
-        {
-            RefPtr promise = std::exchange(m_promise, { });
-            if (!promise)
-                return;
-
-            RefPtr controller = m_controller.get();
-            auto* globalObject = protect(controller->stream())->globalObject();
-            if (!globalObject)
-                return;
-
-            closeStream(*globalObject, *controller, *promise);
-        }
-
-        bool closeStreamIfNeeded(JSDOMGlobalObject& globalObject, ReadableByteStreamController& controller, DeferredPromise& promise)
-        {
-            if (m_loaderState != LoaderState::Completed || !m_queue.isEmpty())
-                return false;
-
-            closeStream(globalObject, controller, promise);
-            return true;
-        }
-
-        void closeStream(JSDOMGlobalObject& globalObject, ReadableByteStreamController& controller, DeferredPromise& promise)
-        {
-            if (m_exception) {
-                controller.error(globalObject, *m_exception);
-                promise.resolve();
-                return;
-            }
-
-            controller.closeAndRespondToPendingPullIntos(globalObject);
-            promise.resolve();
-        }
-
-        void tryEnqueuing(const FragmentedSharedBuffer& sharedBuffer, ReadableByteStreamController& controller, Ref<DeferredPromise>&& promise, JSDOMGlobalObject* globalObject)
-        {
-            auto scope = makeScopeExit([promise = WTF::move(promise)] {
-                promise->resolve();
-            });
-
-            if (!globalObject) {
-                globalObject = protect(controller.stream())->globalObject();
-                if (!globalObject)
-                    return;
-            }
-
-            RefPtr buffer = sharedBuffer.tryCreateArrayBuffer();
-            if (!buffer) {
-                controller.error(*globalObject, Exception { ExceptionCode::OutOfMemoryError, "Unable to create buffer"_s });
-                return;
-            }
-
-            auto result = controller.enqueue(*globalObject, *buffer);
-            if (result.hasException())
-                controller.error(*globalObject, result.releaseException());
-        }
-
-        const Ref<FileReaderLoader> m_loader;
-        Deque<Ref<FragmentedSharedBuffer>> m_queue;
-        std::optional<Exception> m_exception;
-        enum class LoaderState : uint8_t { Started, Completed, Cancelled };
-        LoaderState m_loaderState { LoaderState::Started };
-        RefPtr<DeferredPromise> m_promise;
-        WeakPtr<ReadableByteStreamController> m_controller;
-    };
-
-    RefPtr context = scriptExecutionContext();
-    auto* globalObject = context ? context->globalObject() : nullptr;
-    if (!globalObject)
-        return Exception { ExceptionCode::InvalidStateError };
-
-    Ref source = BlobStreamSource::create(*context, *this);
-    ReadableByteStreamController::PullAlgorithm pullAlgorithm = [source](auto& globalObject, auto&& controller) {
-        auto [promise, deferred] = createPromiseAndWrapper(globalObject);
-        source->pull(globalObject, controller, WTF::move(deferred));
-        return promise;
-    };
-
-    ReadableByteStreamController::CancelAlgorithm cancelAlgorithm = [source](auto& globalObject, auto&&, auto&&) {
-        auto [promise, deferred] = createPromiseAndWrapper(globalObject);
-        source->cancel(WTF::move(deferred));
-        return promise;
-    };
-
-    return ReadableStream::createReadableByteStream(*downcast<JSDOMGlobalObject>(globalObject), WTF::move(pullAlgorithm), WTF::move(cancelAlgorithm), {
-        .isSourceReachableFromOpaqueRoot = ReadableStream::IsSourceReachableFromOpaqueRoot::Yes
-    });
-}
-
 #if ASSERT_ENABLED
 bool Blob::isNormalizedContentType(const String& contentType)
 {
@@ -558,11 +256,6 @@ URLRegistry& Blob::registry() const
 URLKeepingBlobAlive Blob::handle() const
 {
     return { m_internalURL };
-}
-
-WebCoreOpaqueRoot root(Blob* blob)
-{
-    return WebCoreOpaqueRoot { blob };
 }
 
 } // namespace WebCore

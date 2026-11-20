@@ -33,7 +33,7 @@
 
 #include "Document.h"
 #include "FrameSelection.h"
-#include "Highlight.h"
+#include <WebCore/Highlight.h>
 #include "Logging.h"
 #include "Position.h"
 #include "Range.h"

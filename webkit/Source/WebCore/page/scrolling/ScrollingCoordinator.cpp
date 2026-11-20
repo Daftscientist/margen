@@ -35,7 +35,6 @@
 #include "LocalFrameView.h"
 #include "Page.h"
 #include "PlatformWheelEvent.h"
-#include "PluginViewBase.h"
 #include "Region.h"
 #include "RenderLayerCompositor.h"
 #include "RenderLayerScrollableArea.h"
@@ -145,18 +144,7 @@ EventTrackingRegions ScrollingCoordinator::absoluteEventTrackingRegionsForFrame(
         }
     }
 
-    for (auto& widget : frameView->widgetsInRenderTree()) {
-        RefPtr pluginViewBase = dynamicDowncast<PluginViewBase>(widget.get());
-        if (!pluginViewBase)
-            continue;
-        if (!pluginViewBase->wantsWheelEvents())
-            continue;
-        RefPtr renderWidget = RenderWidget::find(widget);
-        if (!renderWidget)
-            continue;
-        nonFastScrollableRegion.unite(renderWidget->absoluteBoundingBoxRect());
-    }
-    
+
     EventTrackingRegions eventTrackingRegions;
 
     // FIXME: if we've already accounted for this subframe as a scrollable area, we can avoid recursing into it here.

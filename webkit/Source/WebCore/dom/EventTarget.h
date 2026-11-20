@@ -34,25 +34,16 @@
 #include <WebCore/EventListenerMap.h>
 #include <WebCore/EventListenerOptions.h>
 #include <WebCore/PlatformExportMacros.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/CanMakeWeakPtr.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/Forward.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/Variant.h>
 
-namespace JSC {
-class JSValue;
-class JSObject;
-}
-
 namespace WebCore {
 
 enum class EventTargetInterfaceType : uint8_t;
-class DOMWrapperWorld;
 class EventTarget;
-class JSEventListener;
-class WebCoreOpaqueRoot;
 template<typename> class ExceptionOr;
 
 struct EventTargetData {
@@ -81,7 +72,7 @@ private:
     EventTargetData m_eventTargetData;
 };
 
-class WEBCORE_EXPORT EventTarget : public ScriptWrappable, public CanMakeWeakPtrWithBitField<EventTarget, WeakPtrFactoryInitialization::Lazy, WeakPtrImplWithEventTargetData> {
+class WEBCORE_EXPORT EventTarget : public CanMakeWeakPtrWithBitField<EventTarget, WeakPtrFactoryInitialization::Lazy, WeakPtrImplWithEventTargetData> {
     WTF_MAKE_TZONE_ALLOCATED(EventTarget);
 public:
     static Ref<EventTarget> create(ScriptExecutionContext&);
@@ -92,15 +83,7 @@ public:
     virtual enum EventTargetInterfaceType NODELETE eventTargetInterface() const = 0;
     virtual ScriptExecutionContext* scriptExecutionContext() const = 0;
 
-    virtual WebCoreOpaqueRoot NODELETE opaqueRoot() const;
-
     virtual bool NODELETE isPaymentRequest() const;
-
-    using AddEventListenerOptionsOrBoolean = Variant<AddEventListenerOptions, bool>;
-    void addEventListenerForBindings(const AtomString& eventType, RefPtr<EventListener>&&, AddEventListenerOptionsOrBoolean&&);
-    using EventListenerOptionsOrBoolean = Variant<EventListenerOptions, bool>;
-    void removeEventListenerForBindings(const AtomString& eventType, RefPtr<EventListener>&&, EventListenerOptionsOrBoolean&&);
-    ExceptionOr<bool> dispatchEventForBindings(Event&);
 
     virtual bool addEventListener(const AtomString& eventType, Ref<EventListener>&&, const AddEventListenerOptions&);
     bool addEventListener(const AtomString& eventType, Ref<EventListener>&&);
@@ -111,12 +94,6 @@ public:
     virtual void uncaughtExceptionInEventHandler();
 
     static const AtomString& legacyTypeForEvent(const Event&);
-
-    // Used for legacy "onevent" attributes.
-    template<typename JSMaybeErrorEventListener>
-    void setAttributeEventListener(const AtomString& eventType, JSC::JSValue listener, JSC::JSObject& jsEventTarget);
-    bool setAttributeEventListener(const AtomString& eventType, RefPtr<EventListener>&&, DOMWrapperWorld&);
-    RefPtr<JSEventListener> attributeEventListener(const AtomString& eventType, DOMWrapperWorld&);
 
     inline bool hasEventListeners() const; // Defined in EventTargetInlines.h
     inline bool hasEventListeners(const AtomString& eventType) const; // Defined in EventTargetInlines.h
@@ -130,10 +107,6 @@ public:
     enum class EventInvokePhase { Capturing, Bubbling };
     void fireEventListeners(Event&, EventInvokePhase);
 
-    template<typename Visitor>
-    inline void visitJSEventListenersInGCThread(Visitor&); // Defined in EventTargetInlines.h
-    void invalidateJSEventListeners(JSC::JSObject*);
-
     inline const EventTargetData* eventTargetData() const; // Defined in EventTargetInlines.h
     inline EventTargetData* eventTargetData(); // Defined in EventTargetInlines.h
     inline EventTargetData* eventTargetDataConcurrently(); // Defined in EventTargetInlines.h
@@ -146,9 +119,6 @@ public:
 
     bool hasEventTargetData() const { return hasEventTargetFlag(EventTargetFlag::HasEventTargetData); }
     bool isNode() const { return hasEventTargetFlag(EventTargetFlag::IsNode); }
-
-    bool isInGCReacheableRefMap() const { return hasEventTargetFlag(EventTargetFlag::IsInGCReachableRefMap); }
-    void setIsInGCReacheableRefMap(bool flag) { setEventTargetFlag(EventTargetFlag::IsInGCReachableRefMap, flag); }
 
     bool hasValidQuerySelectorAllResults() const { return hasEventTargetFlag(EventTargetFlag::HasValidQuerySelectorAllResults); }
     void setHasValidQuerySelectorAllResults(bool flag) { setEventTargetFlag(EventTargetFlag::HasValidQuerySelectorAllResults, flag); }
@@ -181,7 +151,7 @@ protected:
         HasDuplicateAttribute = 1 << 8,
         HasLangAttr = 1 << 9,
         HasXMLLangAttr = 1 << 10,
-        HasFormAssociatedCustomElementInterface = 1 << 11,
+
         HasShadowRootContainingSlots = 1 << 12,
         IsInTopLayer = 1 << 13,
         HasInternalTouchEventHandling = 1 << 14,

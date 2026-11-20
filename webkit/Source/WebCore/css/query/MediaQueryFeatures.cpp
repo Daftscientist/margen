@@ -40,7 +40,6 @@
 #include "RenderLayerCompositor.h"
 #include "RenderView.h"
 #include "ScreenProperties.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "StyleZoomPrimitivesInlines.h"
 #include "Theme.h"
@@ -648,11 +647,9 @@ static const IdentifierSchema& scriptingFeatureSchema()
         "scripting"_s,
         FixedVector { CSSValueNone, CSSValueInitialOnly, CSSValueEnabled },
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            Ref frame = *context.document->frame();
-            if (!protect(frame->script())->canExecuteScripts(ReasonForCallingCanExecuteScripts::NotAboutToExecuteScript))
-                return MatchingIdentifiers { CSSValueNone };
-            return MatchingIdentifiers { CSSValueEnabled };
+        [](auto&) {
+            // Scripting does not exist in this engine.
+            return MatchingIdentifiers { CSSValueNone };
         }
     };
     return schema;

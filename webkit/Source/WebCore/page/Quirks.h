@@ -53,8 +53,7 @@ class ResourceRequest;
 class SecurityOriginData;
 class WeakPtrImplWithEventTargetData;
 
-enum class IsSyntheticClick : bool;
-enum class StorageAccessWasGranted : uint8_t;
+
 enum class UserAgentType;
 
 namespace Style {
@@ -198,13 +197,6 @@ public:
 
     bool shouldNotAutoUpgradeToHTTPSNavigation(const URL&);
 
-    enum StorageAccessResult : bool { ShouldNotCancelEvent, ShouldCancelEvent };
-    enum ShouldDispatchClick : bool { No, Yes };
-
-    void triggerOptionalStorageAccessIframeQuirk(const URL& frameURL, CompletionHandler<void()>&&) const;
-    StorageAccessResult triggerOptionalStorageAccessQuirk(Element&, const PlatformMouseEvent&, const AtomString& eventType, int, Element*, bool isParentProcessAFullWebBrowser, IsSyntheticClick) const;
-    void setSubFrameDomainsForStorageAccessQuirk(Vector<RegistrableDomain>&& domains) { m_subFrameDomainsForStorageAccessQuirk = WTF::move(domains); }
-    const Vector<RegistrableDomain>& subFrameDomainsForStorageAccessQuirk() const LIFETIME_BOUND { return m_subFrameDomainsForStorageAccessQuirk; }
 
     bool needsVP9FullRangeFlagQuirk() const;
 
@@ -216,9 +208,6 @@ public:
     WEBCORE_EXPORT bool blocksEnteringStandardFullscreenFromPictureInPictureQuirk() const;
     bool shouldDisableEndFullscreenEventWhenEnteringPictureInPictureFromFullscreenQuirk() const;
 
-    static bool isMicrosoftTeamsRedirectURL(const URL&);
-    static bool hasStorageAccessForAllLoginDomains(const HashSet<RegistrableDomain>&, const RegistrableDomain&);
-    StorageAccessResult requestStorageAccessAndHandleClick(CompletionHandler<void(ShouldDispatchClick)>&&) const;
 
 #if ENABLE(TOUCH_EVENTS)
     WEBCORE_EXPORT static bool shouldOmitTouchEventDOMAttributesForDesktopWebsite(const URL&);
@@ -262,13 +251,11 @@ public:
     void setNeedsToCopyUserSelectNoneQuirk() { m_needsToCopyUserSelectNoneQuirk = true; }
 
     bool shouldEnableCanvas2DAdvancedPrivacyProtectionQuirk() const;
-    String advancedPrivacyProtectionSubstituteDataURLForScriptWithFeatures(const String& lastDrawnText, int canvasWidth, int canvasHeight) const;
 
     bool NODELETE needsResettingTransitionCancelsRunningTransitionQuirk() const;
 
     bool shouldDisableDataURLPaddingValidation() const;
 
-    bool needsDisableDOMPasteAccessQuirk() const;
 
     bool NODELETE shouldDisableElementFullscreenQuirk() const;
     bool NODELETE shouldIgnorePlaysInlineRequirementQuirk() const;
@@ -340,7 +327,6 @@ public:
     bool NODELETE shouldSupportHoverMediaQueries() const;
 
     bool shouldRewriteMediaRangeRequestForURL(const URL&) const;
-    bool shouldDelayReloadWhenRegisteringServiceWorker() const;
 
     bool NODELETE ensureCaptionVisibilityInFullscreenAndPictureInPicture() const;
 
@@ -402,7 +388,6 @@ private:
     bool m_needsConfigurableIndexedPropertiesQuirk { false };
     bool m_needsToCopyUserSelectNoneQuirk { false };
 
-    Vector<RegistrableDomain> m_subFrameDomainsForStorageAccessQuirk;
     URL m_topDocumentURLForTesting;
 };
 

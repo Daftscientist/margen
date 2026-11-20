@@ -27,13 +27,9 @@
 #include "PageGroup.h"
 
 #include "BackForwardCache.h"
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "LocalFrame.h"
 #include "Page.h"
-#include "StorageNamespace.h"
-#include <JavaScriptCore/HeapInlines.h>
-#include <JavaScriptCore/StructureInlines.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 

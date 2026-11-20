@@ -33,11 +33,10 @@
 #include "DocumentFragment.h"
 #include "DocumentInlines.h"
 #include "DocumentType.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLScriptElement.h"
 #include "HTMLTemplateElement.h"
-#include "JSNode.h"
 #include "NodeDocument.h"
+#include "NodeInlines.h"
 #include "ProcessingInstruction.h"
 #include "QualifiedName.h"
 #include "SVGScriptElement.h"
@@ -46,7 +45,6 @@
 #include "TemplateContentDocumentFragment.h"
 #include "Text.h"
 #include "TextResourceDecoder.h"
-#include "WebVTTElement.h"
 
 namespace WebCore {
 
@@ -147,11 +145,6 @@ Ref<Node> SerializedNode::deserialize(SerializedNode&& serializedNode, WebCore::
     }
 
     return node;
-}
-
-JSC::JSValue SerializedNode::deserialize(SerializedNode&& serializedNode, JSC::JSGlobalObject* lexicalGlobalObject, JSDOMGlobalObject* domGlobalObject, WebCore::Document& document)
-{
-    return toJSNewlyCreated(lexicalGlobalObject, domGlobalObject, deserialize(WTF::move(serializedNode), document));
 }
 
 SerializedNode::QualifiedName::QualifiedName(const WebCore::QualifiedName& name)

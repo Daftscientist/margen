@@ -45,11 +45,7 @@
 #include "FrameLoader.h"
 #include "HTMLImageElement.h"
 #include "HTMLNames.h"
-#include "HTMLObjectElement.h"
-#include "HTMLPlugInElement.h"
 #include "HTMLSrcsetParser.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LazyLoadImageObserver.h"
 #include "LegacyRenderSVGImage.h"
 #include "LocalFrame.h"
@@ -59,14 +55,12 @@
 #include "RenderImage.h"
 #include "RenderSVGImage.h"
 #include "Settings.h"
-#include <JavaScriptCore/HeapCellInlines.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Scope.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(VIDEO)
-#include "RenderVideo.h"
 #endif
 
 #if ENABLE(SPATIAL_IMAGE_CONTROLS)
@@ -245,9 +239,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
     auto loadingForElementInShadowTree = element->isInUserAgentShadowTree() || m_elementIsUserAgentShadowRootResource;
     options.contentSecurityPolicyImposition = loadingForElementInShadowTree ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
     options.shouldEnableContentExtensionsCheck = loadingForElementInShadowTree ? ShouldEnableContentExtensionsCheck::No : ShouldEnableContentExtensionsCheck::Yes;
-    options.loadedFromPluginElement = is<HTMLPlugInElement>(element) ? LoadedFromPluginElement::Yes : LoadedFromPluginElement::No;
     options.sameOriginDataURLFlag = SameOriginDataURLFlag::Set;
-    options.serviceWorkersMode = is<HTMLPlugInElement>(element) ? ServiceWorkersMode::None : ServiceWorkersMode::All;
     RefPtr imageElement = dynamicDowncast<HTMLImageElement>(element);
     if (imageElement) {
         options.referrerPolicy = imageElement->referrerPolicy();
@@ -278,7 +270,6 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
         m_pendingURL = attr;
     }
     ResourceRequest resourceRequest(WTF::move(imageURL));
-    resourceRequest.setInspectorInitiatorNodeIdentifier(InspectorInstrumentation::identifierForNode(element));
 
     auto request = createPotentialAccessControlRequest(WTF::move(resourceRequest), WTF::move(options), document, crossOriginAttribute);
     request.setInitiator(element);
@@ -320,7 +311,6 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
             fallbackOptions.sameOriginDataURLFlag = SameOriginDataURLFlag::Set;
 
             ResourceRequest fallbackResourceRequest(WTF::move(fallbackURL));
-            fallbackResourceRequest.setInspectorInitiatorNodeIdentifier(InspectorInstrumentation::identifierForNode(*imageElement));
 
             auto fallbackRequest = createPotentialAccessControlRequest(WTF::move(fallbackResourceRequest), WTF::move(fallbackOptions), document, crossOriginAttribute);
             fallbackRequest.setInitiator(*imageElement);
@@ -353,9 +343,6 @@ void ImageLoader::didUpdateCachedImage(RelevantMutation relevantMutation, RefPtr
     RefPtr oldImage = m_image;
     if (newImage != oldImage || relevantMutation == RelevantMutation::Yes) {
         LOG_WITH_STREAM(LazyLoading, stream << " switching from old image " << oldImage.get() << " to image " << newImage.get() << " " << (newImage ? newImage->url() : URL()));
-
-        if (newImage != oldImage && hasPendingDecodePromises())
-            rejectDecodePromises("Aborted by source change."_s);
 
         m_hasPendingBeforeLoadEvent = false;
         if (m_hasPendingLoadEvent) {
@@ -414,7 +401,7 @@ void ImageLoader::updateFromElementIgnoringPreviousError(RelevantMutation releva
 
 void ImageLoader::updateFromElementIgnoringPreviousErrorToSameValue()
 {
-    if (!m_image || !m_image->allowsCaching() || !m_failedLoadURL.isEmpty() || element().document().activeServiceWorker()) {
+    if (!m_image || !m_image->allowsCaching() || !m_failedLoadURL.isEmpty()) {
         updateFromElementIgnoringPreviousError(RelevantMutation::Yes);
         return;
     }
@@ -423,32 +410,6 @@ void ImageLoader::updateFromElementIgnoringPreviousErrorToSameValue()
     ASSERT(m_image);
     m_hasPendingLoadEvent = true;
     notifyFinished(*protect(image()), NetworkLoadMetrics { });
-}
-
-static inline void resolvePromises(Vector<Ref<DeferredPromise>>& promises)
-{
-    ASSERT(!promises.isEmpty());
-    auto promisesToBeResolved = std::exchange(promises, { });
-    for (auto& promise : promisesToBeResolved)
-        promise->resolve();
-}
-
-static inline void rejectPromises(Vector<Ref<DeferredPromise>>& promises, ASCIILiteral message)
-{
-    ASSERT(!promises.isEmpty());
-    auto promisesToBeRejected = std::exchange(promises, { });
-    for (auto& promise : promisesToBeRejected)
-        promise->reject(Exception { ExceptionCode::EncodingError, message });
-}
-
-inline void ImageLoader::resolveDecodePromises()
-{
-    resolvePromises(m_decodingPromises);
-}
-
-inline void ImageLoader::rejectDecodePromises(ASCIILiteral message)
-{
-    rejectPromises(m_decodingPromises, message);
 }
 
 void ImageLoader::notifyFinished(CachedResource& resource, const NetworkLoadMetrics&, LoadWillContinueInAnotherProcess)
@@ -484,9 +445,6 @@ void ImageLoader::notifyFinished(CachedResource& resource, const NetworkLoadMetr
         auto message = makeString("Cannot load image "_s, imageURL.string(), " due to access control checks."_s);
         protect(document())->addConsoleMessage(MessageSource::Security, MessageLevel::Error, message);
 
-        if (hasPendingDecodePromises())
-            rejectDecodePromises("Access control error."_s);
-        
         ASSERT(!m_hasPendingLoadEvent);
 
         // Only consider updating the protection ref-count of the Element immediately before returning
@@ -498,8 +456,6 @@ void ImageLoader::notifyFinished(CachedResource& resource, const NetworkLoadMetr
     if (image->wasCanceled()) {
         setImageCompleteAndMaybeUpdateRenderer();
 
-        if (hasPendingDecodePromises())
-            rejectDecodePromises("Loading was canceled."_s);
         m_hasPendingLoadEvent = false;
         // Only consider updating the protection ref-count of the Element immediately before returning
         // from this function as doing so might result in the destruction of this ImageLoader.
@@ -514,7 +470,6 @@ void ImageLoader::notifyFinished(CachedResource& resource, const NetworkLoadMetr
 
         setImageCompleteAndMaybeUpdateRenderer();
 
-        decode();
         loadEventSender().dispatchEventSoon(*this, eventNames().loadEvent);
 
 #if ENABLE(QUICKLOOK_FULLSCREEN)
@@ -545,11 +500,6 @@ RenderImageResource* ImageLoader::renderImageResource()
 
     if (auto* svgImage = dynamicDowncast<RenderSVGImage>(*renderer))
         return &svgImage->imageResource();
-
-#if ENABLE(VIDEO)
-    if (auto* renderVideo = dynamicDowncast<RenderVideo>(*renderer))
-        return &renderVideo->imageResource();
-#endif
 
     return nullptr;
 }
@@ -596,63 +546,6 @@ void ImageLoader::updatedHasPendingEvent()
         ASSERT(!m_derefElementTimer.isActive());
         m_derefElementTimer.startOneShot(0_s);
     }   
-}
-
-void ImageLoader::decode(Ref<DeferredPromise>&& promise)
-{
-    m_decodingPromises.append(WTF::move(promise));
-
-    if (!element().document().window()) {
-        rejectDecodePromises("Inactive document."_s);
-        return;
-    }
-
-    auto attr = protect(element())->imageSourceURL();
-    if (StringView(attr).containsOnly<isASCIIWhitespace<char16_t>>()) {
-        rejectDecodePromises("Missing source URL."_s);
-        return;
-    }
-
-    if (m_imageComplete) {
-        Ref document = element().document();
-        document->eventLoop().queueMicrotask(document->vm(), [weakThis = WeakPtr { *this }]() mutable {
-            RefPtr protectedThis = weakThis;
-            if (!protectedThis || !protectedThis->m_imageComplete)
-                return;
-            protectedThis->decode();
-        });
-    }
-}
-
-void ImageLoader::decode()
-{
-    if (!hasPendingDecodePromises())
-        return;
-    
-    if (!element().document().window()) {
-        rejectDecodePromises("Inactive document."_s);
-        return;
-    }
-
-    RefPtr image = m_image;
-    if (!image || !image->image() || image->errorOccurred()) {
-        rejectDecodePromises("Loading error."_s);
-        return;
-    }
-
-    RefPtr bitmapImage = dynamicDowncast<BitmapImage>(image->image());
-    if (!bitmapImage) {
-        resolveDecodePromises();
-        return;
-    }
-
-    bitmapImage->decode([promises = WTF::move(m_decodingPromises)](DecodingStatus decodingStatus) mutable {
-        ASSERT(decodingStatus != DecodingStatus::Decoding);
-        if (decodingStatus == DecodingStatus::Invalid)
-            rejectPromises(promises, "Decoding error."_s);
-        else
-            resolvePromises(promises);
-    });
 }
 
 void ImageLoader::timerFired()
@@ -731,8 +624,6 @@ void ImageLoader::dispatchPendingLoadEvents(Page* page)
 
 void ImageLoader::elementDidMoveToNewDocument(Document& oldDocument)
 {
-    if (hasPendingDecodePromises())
-        rejectDecodePromises("Inactive document."_s);
     clearFailedLoadURL();
     clearImage();
     resetLazyImageLoading(oldDocument);

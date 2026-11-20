@@ -37,7 +37,7 @@
 #include "CSSPropertyParser.h"
 #include "CSSSupportsParser.h"
 #include "Document.h"
-#include "HighlightRegistry.h"
+#include <WebCore/HighlightRegistry.h>
 #include "MutableStyleProperties.h"
 #include "Settings.h"
 #include "StyleProperties.h"

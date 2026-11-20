@@ -117,9 +117,7 @@ private:
     bool inXMLFragmentSerialization() const { return m_serializationSyntax == SerializationSyntax::XML; }
     void generateUniquePrefix(QualifiedName&, const Namespaces&);
     QualifiedName xmlAttributeSerialization(const Attribute&, Namespaces*);
-    LocalFrame* NODELETE frameForAttributeReplacement(const Element&) const;
     Attribute replaceAttributeIfNecessary(const Element&, const Attribute&);
-    bool appendURLAttributeForReplacementIfNecessary(StringBuilder&, const Element&, Namespaces*);
     RefPtr<const ShadowRoot> suitableShadowRoot(const Node&);
     bool shouldExcludeElement(const Element&);
     void appendStartTagWithURLReplacement(StringBuilder&, const Element&, Namespaces*);

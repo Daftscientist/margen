@@ -44,7 +44,6 @@ class DisplayRefreshMonitorFactory;
 class FixedPositionViewportConstraints;
 class GraphicsLayer;
 class LayerOverlapMap;
-class RenderEmbeddedObject;
 class RenderVideo;
 class RenderWidget;
 class ScrollingCoordinator;
@@ -319,8 +318,6 @@ public:
     bool has3DContent() const;
     
     static bool hasCompositedWidgetContents(const RenderObject&);
-    static bool isCompositedPlugin(const RenderObject&);
-
 #if HAVE(CORE_ANIMATION_SEPARATED_LAYERS)
     static bool isSeparated(const RenderObject&);
 #endif
@@ -391,8 +388,6 @@ public:
     bool useCoordinatedScrollingForLayer(const RenderLayer&) const;
     ScrollPositioningBehavior computeCoordinatedPositioningForLayer(const RenderLayer&, const RenderLayer* compositingAncestor) const;
     bool isLayerForIFrameWithScrollCoordinatedContents(const RenderLayer&) const;
-    bool isLayerForPluginWithScrollCoordinatedContents(const RenderLayer&) const;
-
     ScrollableArea* NODELETE scrollableAreaForScrollingNodeID(std::optional<ScrollingNodeID>) const;
 
     void removeFromScrollCoordinatedLayers(RenderLayer&);
@@ -543,14 +538,12 @@ private:
     bool NODELETE requiresCompositingForBackfaceVisibility(RenderLayerModelObject&) const;
     bool requiresCompositingForViewTransition(RenderLayerModelObject&) const;
     bool requiresCompositingForVideo(RenderLayerModelObject&) const;
-    bool requiresCompositingForCanvas(RenderLayerModelObject&) const;
     bool NODELETE requiresCompositingForFilters(RenderLayerModelObject&) const;
     bool requiresCompositingForWillChange(RenderLayerModelObject&) const;
     bool NODELETE requiresCompositingForModel(RenderLayerModelObject&) const;
     bool NODELETE requiresCompositingForSpatialPortal(RenderLayerModelObject&) const;
 
     // Layout-dependent
-    bool requiresCompositingForPlugin(RenderLayerModelObject&, RequiresCompositingData&) const;
     bool requiresCompositingForFrame(RenderLayerModelObject&, RequiresCompositingData&) const;
     bool requiresCompositingForScrollableFrame(RequiresCompositingData&) const;
     bool requiresCompositingForPosition(RenderLayerModelObject&, const RenderLayer&, RequiresCompositingData&) const;

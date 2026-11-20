@@ -26,21 +26,14 @@
 #include "config.h"
 #include "CrossOriginEmbedderPolicy.h"
 
-#include "COEPInheritenceViolationReportBody.h"
-#include "CORPViolationReportBody.h"
 #include "FrameLoader.h"
 #include "HTTPHeaderNames.h"
-#include "JSFetchRequestDestination.h"
 #include "LocalFrame.h"
-#include "PingLoader.h"
 #include "RFC8941.h"
-#include "Report.h"
-#include "ReportingClient.h"
 #include "ResourceResponse.h"
 #include "ScriptExecutionContext.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
-#include "ViolationReportType.h"
 #include <wtf/persistence/PersistentCoders.h>
 #include <wtf/text/MakeString.h>
 
@@ -109,43 +102,6 @@ void CrossOriginEmbedderPolicy::addPolicyHeadersTo(ResourceResponse& response) c
         else
             response.setHTTPHeaderField(HTTPHeaderName::CrossOriginEmbedderPolicyReportOnly, makeString("require-corp; report-to=\""_s, reportOnlyReportingEndpoint, '\"'));
     }
-}
-
-// https://html.spec.whatwg.org/multipage/origin.html#queue-a-cross-origin-embedder-policy-inheritance-violation
-void sendCOEPInheritenceViolation(ReportingClient& reportingClient, const URL& embedderURL, const String& endpoint, COEPDisposition disposition, const String& type, const URL& blockedURL)
-{
-    Ref reportBody = COEPInheritenceViolationReportBody::create(disposition, blockedURL, AtomString { type });
-    Ref report = Report::create("coep"_s, embedderURL.string(), WTF::move(reportBody));
-    reportingClient.notifyReportObservers(WTF::move(report));
-
-    if (endpoint.isEmpty())
-        return;
-
-    Ref reportFormData = Report::createReportFormDataForViolation("coep"_s, embedderURL, reportingClient.httpUserAgent(), endpoint, [&](auto& body) {
-        body.setString("disposition"_s, disposition == COEPDisposition::Reporting ? "reporting"_s : "enforce"_s);
-        body.setString("type"_s, type);
-        body.setString("blockedURL"_s, PingLoader::sanitizeURLForReport(blockedURL));
-    });
-    reportingClient.sendReportToEndpoints(embedderURL, { }, singleElementSpan(endpoint), WTF::move(reportFormData), ViolationReportType::COEPInheritenceViolation);
-}
-
-// https://fetch.spec.whatwg.org/#queue-a-cross-origin-embedder-policy-corp-violation-report
-void sendCOEPCORPViolation(ReportingClient& reportingClient, const URL& embedderURL, const String& endpoint, COEPDisposition disposition, FetchOptions::Destination destination, const URL& blockedURL)
-{
-    Ref reportBody = CORPViolationReportBody::create(disposition, blockedURL, destination);
-    Ref report = Report::create("coep"_s, embedderURL.string(), WTF::move(reportBody));
-    reportingClient.notifyReportObservers(WTF::move(report));
-
-    if (endpoint.isEmpty())
-        return;
-
-    Ref reportFormData = Report::createReportFormDataForViolation("coep"_s, embedderURL, reportingClient.httpUserAgent(), endpoint, [&](auto& body) {
-        body.setString("disposition"_s, disposition == COEPDisposition::Reporting ? "reporting"_s : "enforce"_s);
-        body.setString("type"_s, "corp"_s);
-        body.setString("blockedURL"_s, PingLoader::sanitizeURLForReport(blockedURL));
-        body.setString("destination"_s, convertEnumerationToString(destination));
-    });
-    reportingClient.sendReportToEndpoints(embedderURL, { }, singleElementSpan(endpoint), WTF::move(reportFormData), ViolationReportType::CORPViolation);
 }
 
 void CrossOriginEmbedderPolicy::encode(WTF::Persistence::Encoder& encoder) const

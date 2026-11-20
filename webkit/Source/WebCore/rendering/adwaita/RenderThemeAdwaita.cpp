@@ -34,8 +34,6 @@
 #include "FloatRoundedRect.h"
 #include "GraphicsContext.h"
 #include "HTMLInputElement.h"
-#include "HTMLMediaElement.h"
-#include "MediaControlTextTrackContainerElement.h"
 #include "Page.h"
 #include "PaintInfo.h"
 #include "RenderBox.h"
@@ -46,8 +44,6 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StylePadding.h"
 #include "ThemeAdwaita.h"
-#include "TimeRanges.h"
-#include "UserAgentScripts.h"
 #include "UserAgentStyleSheets.h"
 #include <wtf/text/Base64.h>
 

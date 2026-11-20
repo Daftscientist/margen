@@ -41,11 +41,9 @@
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(VIDEO)
-#include "HTMLMediaElement.h"
 #endif
 
 #if ENABLE(MODEL_ELEMENT)
-#include "HTMLModelElement.h"
 #endif
 
 namespace WebCore {
@@ -236,18 +234,11 @@ void HTMLSourceElement::addCandidateSubresourceURLs(OrderedHashSet<URL>& urls) c
 Ref<Element> HTMLSourceElement::cloneElementWithoutAttributesAndChildren(Document& document, CustomElementRegistry*) const
 {
     Ref clone = create(document);
-#if ENABLE(ATTACHMENT_ELEMENT)
-    cloneAttachmentAssociatedElementWithoutAttributesAndChildren(clone, document);
-#endif
     return clone;
 }
 
 void HTMLSourceElement::copyNonAttributePropertiesFromElement(const Element& source)
 {
-#if ENABLE(ATTACHMENT_ELEMENT)
-    auto& sourceElement = downcast<HTMLSourceElement>(source);
-    copyAttachmentAssociatedPropertiesFromElement(sourceElement);
-#endif
     Element::copyNonAttributePropertiesFromElement(source);
 }
 

@@ -74,7 +74,6 @@
 #include "HTMLFormControlElement.h"
 #include "HTMLHeadingElement.h"
 #include "HTMLInputElement.h"
-#include "HTMLModelElement.h"
 #include "HTMLNames.h"
 #include "HTMLOptionElement.h"
 #include "HTMLParserIdioms.h"
@@ -132,7 +131,6 @@
 #include <wtf/unicode/CharacterNames.h>
 
 #if ENABLE(MODEL_ELEMENT_ACCESSIBILITY)
-#include "ModelPlayerAccessibilityChildren.h"
 #endif
 
 namespace WebCore {

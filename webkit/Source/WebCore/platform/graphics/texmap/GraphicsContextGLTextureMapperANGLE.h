@@ -28,7 +28,6 @@
 #if ENABLE(WEBGL) && USE(TEXTURE_MAPPER)
 
 #include "GLContextWrapper.h"
-#include "GraphicsContextGLANGLE.h"
 
 #if ENABLE(WEBXR) && USE(OPENXR)
 #include <wtf/unix/UnixFileDescriptor.h>

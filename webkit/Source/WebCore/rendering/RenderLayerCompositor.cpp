@@ -30,7 +30,6 @@
 #include "BorderData.h"
 #include "BorderShape.h"
 #include "CSSPropertyNames.h"
-#include "CanvasRenderingContext.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
@@ -38,12 +37,8 @@
 #include "FixedContainerEdges.h"
 #include "GraphicsLayer.h"
 #include "HTMLAnchorElement.h"
-#include "HTMLCanvasElement.h"
-#include "HTMLIFrameElement.h"
-#include "HTMLModelElement.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
-#include "InspectorInstrumentation.h"
 #include "KeyframeEffectStack.h"
 #include "LayerAncestorClippingStack.h"
 #include "LayerOverlapMap.h"
@@ -57,16 +52,13 @@
 #include "RemoteFrame.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementInlines.h"
-#include "RenderEmbeddedObject.h"
 #include "RenderFragmentedFlow.h"
 #include "RenderGeometryMap.h"
-#include "RenderIFrame.h"
 #include "RenderImage.h"
 #include "RenderLayerBacking.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderObjectInlines.h"
-#include "RenderVideo.h"
 #include "RenderView.h"
 #include "RenderViewTransitionCapture.h"
 #include "RenderWidgetInlines.h"
@@ -108,7 +100,6 @@
 #endif
 
 #if ENABLE(MODEL_ELEMENT)
-#include "RenderModel.h"
 #endif
 
 #if !PLATFORM(MAC) && !PLATFORM(IOS_FAMILY) && !PLATFORM(GTK) && !PLATFORM(WPE)
@@ -124,7 +115,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(LegacyWebKitScrollingLayerCoordinator);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderLayerCompositor);
 
 #if !USE(COMPOSITING_FOR_SMALL_CANVASES)
-static const int canvasAreaThresholdRequiringCompositing = 50 * 100;
 #endif
 
 using namespace HTMLNames;
@@ -1199,8 +1189,6 @@ bool RenderLayerCompositor::updateCompositingLayers(CompositingUpdateType update
     }
 #endif
 
-    InspectorInstrumentation::layerTreeDidChange(protect(page()).ptr());
-
     if (m_renderView.needsRepaintHackAfterCompositingLayerUpdateForDebugOverlaysOnly()) {
         m_renderView.repaintRootContents();
         m_renderView.setNeedsRepaintHackAfterCompositingLayerUpdateForDebugOverlaysOnly(false);
@@ -2071,10 +2059,6 @@ void RenderLayerCompositor::layerBecameComposited(const RenderLayer& layer)
 
 void RenderLayerCompositor::layerBecameNonComposited(const RenderLayer& layer)
 {
-    // Inform the inspector that the given RenderLayer was destroyed.
-    // FIXME: "destroyed" is a misnomer.
-    InspectorInstrumentation::renderLayerDestroyed(protect(page()).ptr(), layer);
-
     if (&layer != m_renderView.layer()) {
         ASSERT(m_contentLayersCount > 0);
         --m_contentLayersCount;
@@ -3066,34 +3050,6 @@ auto RenderLayerCompositor::attachWidgetContentLayersIfNecessary(RenderWidget& r
     };
 
     WidgetLayerAttachment result;
-    if (isCompositedPlugin(renderer)) {
-        if (RefPtr contentsLayer = backing->layerForContents()) {
-            result.widgetLayersAttachedAsChildren = isVisible;
-            result.layerHierarchyChanged = addContentsLayerChildIfNecessary(*contentsLayer, isVisible);
-            if (!isLayerForPluginWithScrollCoordinatedContents(*layer))
-                return result;
-
-            RefPtr scrollingCoordinator = this->scrollingCoordinator();
-            if (!scrollingCoordinator)
-                return result;
-
-            auto pluginHostingNodeID = backing->scrollingNodeIDForRole(ScrollCoordinationRole::PluginHosting);
-            if (!pluginHostingNodeID)
-                return result;
-
-            CheckedPtr renderEmbeddedObject = dynamicDowncast<RenderEmbeddedObject>(renderer);
-            renderEmbeddedObject->willAttachScrollingNode();
-
-            if (auto pluginScrollingNodeID = renderEmbeddedObject->scrollingNodeID()) {
-                if (isVisible) {
-                    scrollingCoordinator->insertNode(m_renderView.frameView().frame().rootFrame().frameID(), ScrollingNodeType::PluginScrolling, *pluginScrollingNodeID, *pluginHostingNodeID, 0);
-                    renderEmbeddedObject->didAttachScrollingNode();
-                } else
-                    scrollingCoordinator->unparentNode(*pluginScrollingNodeID);
-            }
-            return result;
-        }
-    }
 
     auto* innerCompositor = frameContentsCompositor(renderer);
     if (!innerCompositor || !innerCompositor->usesCompositing() || innerCompositor->rootLayerAttachment() != RootLayerAttachedViaEnclosingFrame)
@@ -3308,7 +3264,6 @@ bool RenderLayerCompositor::requiresCompositingLayer(const RenderLayer& layer, R
     if (requiresCompositingForTransform(renderer)
         || requiresCompositingForAnimation(renderer)
         || requiresCompositingForPosition(renderer, *renderer.layer(), queryData)
-        || requiresCompositingForCanvas(renderer)
         || requiresCompositingForFilters(renderer)
         || requiresCompositingForWillChange(renderer)
         || requiresCompositingForBackfaceVisibility(renderer)
@@ -3317,7 +3272,6 @@ bool RenderLayerCompositor::requiresCompositingLayer(const RenderLayer& layer, R
         || requiresCompositingForModel(renderer)
         || requiresCompositingForSpatialPortal(renderer)
         || requiresCompositingForFrame(renderer, queryData)
-        || requiresCompositingForPlugin(renderer, queryData)
         || requiresCompositingForOverflowScrolling(*renderer.layer(), queryData)
         || requiresCompositingForAnchorPositioning(*renderer.layer())) {
         queryData.intrinsic = true;
@@ -3391,7 +3345,6 @@ bool RenderLayerCompositor::requiresOwnBackingStore(const RenderLayer& layer, co
         || layer.transform() // note: excludes perspective and transformStyle3D.
         || requiresCompositingForAnimation(renderer)
         || requiresCompositingForPosition(renderer, layer, queryData)
-        || requiresCompositingForCanvas(renderer)
         || requiresCompositingForFilters(renderer)
         || requiresCompositingForWillChange(renderer)
         || requiresCompositingForBackfaceVisibility(renderer)
@@ -3400,7 +3353,6 @@ bool RenderLayerCompositor::requiresOwnBackingStore(const RenderLayer& layer, co
         || requiresCompositingForModel(renderer)
         || requiresCompositingForSpatialPortal(renderer)
         || requiresCompositingForFrame(renderer, queryData)
-        || requiresCompositingForPlugin(renderer, queryData)
         || requiresCompositingForOverflowScrolling(layer, queryData)
         || requiresCompositingForAnchorPositioning(layer)
         || needsContentsCompositingLayer(layer)
@@ -3450,14 +3402,10 @@ OptionSet<CompositingReason> RenderLayerCompositor::reasonsForCompositing(const 
 
     if (requiresCompositingForVideo(renderer))
         reasons.add(CompositingReason::Video);
-    else if (requiresCompositingForCanvas(renderer))
-        reasons.add(CompositingReason::Canvas);
     else if (requiresCompositingForModel(renderer))
         reasons.add(CompositingReason::Model);
     else if (requiresCompositingForSpatialPortal(renderer))
         reasons.add(CompositingReason::SpatialPortal);
-    else if (requiresCompositingForPlugin(renderer, queryData))
-        reasons.add(CompositingReason::Plugin);
     else if (requiresCompositingForFrame(renderer, queryData))
         reasons.add(CompositingReason::IFrame);
 
@@ -3814,15 +3762,6 @@ bool RenderLayerCompositor::hasCompositedWidgetContents(const RenderObject& rend
     return renderWidget->requiresAcceleratedCompositing();
 }
 
-bool RenderLayerCompositor::isCompositedPlugin(const RenderObject& renderer)
-{
-    auto* renderEmbeddedObject = dynamicDowncast<RenderEmbeddedObject>(renderer);
-    if (!renderEmbeddedObject)
-        return false;
-
-    return renderEmbeddedObject->requiresAcceleratedCompositing();
-}
-
 #if HAVE(CORE_ANIMATION_SEPARATED_LAYERS)
 bool RenderLayerCompositor::isSeparated(const RenderObject& renderer)
 {
@@ -3896,13 +3835,6 @@ bool RenderLayerCompositor::requiresCompositingForTransform(RenderLayerModelObje
         return false;
 
     auto compositingPolicy = m_compositingPolicy;
-#if !USE(COMPOSITING_FOR_SMALL_CANVASES)
-    if (RefPtr canvas = dynamicDowncast<HTMLCanvasElement>(renderer.element())) {
-        auto canvasArea = canvas->size().area<RecordOverflow>();
-        if (!canvasArea.hasOverflowed() && canvasArea < canvasAreaThresholdRequiringCompositing)
-            compositingPolicy = CompositingPolicy::Conservative;
-    }
-#endif
     
     switch (compositingPolicy) {
     case CompositingPolicy::Normal:
@@ -3955,36 +3887,6 @@ bool RenderLayerCompositor::requiresCompositingForVideo(RenderLayerModelObject& 
 #else
     UNUSED_PARAM(renderer);
 #endif
-    return false;
-}
-
-bool RenderLayerCompositor::requiresCompositingForCanvas(RenderLayerModelObject& renderer) const
-{
-    if (!(m_compositingTriggers & ChromeClient::CanvasTrigger))
-        return false;
-
-    if (!renderer.isRenderHTMLCanvas())
-        return false;
-
-    bool isCanvasLargeEnoughOrHDRToForceCompositing = true;
-#if !USE(COMPOSITING_FOR_SMALL_CANVASES)
-    RefPtr canvas = downcast<HTMLCanvasElement>(renderer.element());
-    auto canvasArea = canvas->size().area<RecordOverflow>();
-    if (canvasArea.hasOverflowed() || canvasArea < canvasAreaThresholdRequiringCompositing) {
-#if ENABLE(PIXEL_FORMAT_RGBA16F)
-        if (RefPtr renderingContext = canvas->renderingContext(); !renderingContext || !renderingContext->isHDR())
-#endif
-            isCanvasLargeEnoughOrHDRToForceCompositing = false;
-    }
-#endif
-
-    CanvasCompositingStrategy compositingStrategy = canvasCompositingStrategy(renderer);
-    if (compositingStrategy == CanvasAsLayerContents)
-        return true;
-
-    if (m_compositingPolicy == CompositingPolicy::Normal)
-        return compositingStrategy == CanvasPaintedToLayer && isCanvasLargeEnoughOrHDRToForceCompositing;
-
     return false;
 }
 
@@ -4049,29 +3951,6 @@ bool RenderLayerCompositor::requiresCompositingForSpatialPortal(RenderLayerModel
 #endif
 }
 
-bool RenderLayerCompositor::requiresCompositingForPlugin(RenderLayerModelObject& renderer, RequiresCompositingData& queryData) const
-{
-    if (!(m_compositingTriggers & ChromeClient::PluginTrigger))
-        return false;
-
-    if (!isCompositedPlugin(renderer))
-        return false;
-
-    auto& pluginRenderer = downcast<RenderWidget>(renderer);
-    if (pluginRenderer.style().usedVisibility() != Visibility::Visible)
-        return false;
-
-    // If we can't reliably know the size of the plugin yet, don't change compositing state.
-    if (queryData.layoutUpToDate == LayoutUpToDate::No) {
-        queryData.reevaluateAfterLayout = true;
-        return pluginRenderer.isComposited();
-    }
-
-    // Don't go into compositing mode if height or width are zero, or size is 1x1.
-    IntRect contentBox = snappedIntRect(pluginRenderer.contentBoxRect());
-    return (contentBox.height() * contentBox.width() > 1);
-}
-    
 bool RenderLayerCompositor::requiresCompositingForFrame(RenderLayerModelObject& renderer, RequiresCompositingData& queryData) const
 {
     RefPtr frameRenderer = dynamicDowncast<RenderWidget>(renderer);
@@ -4478,15 +4357,6 @@ bool RenderLayerCompositor::isLayerForIFrameWithScrollCoordinatedContents(const 
         return scrollingCoordinator->coordinatesScrollingForFrameView(view->frameView());
 
     return false;
-}
-
-bool RenderLayerCompositor::isLayerForPluginWithScrollCoordinatedContents(const RenderLayer& layer) const
-{
-    CheckedPtr renderEmbeddedObject = dynamicDowncast<RenderEmbeddedObject>(layer.renderer());
-    if (!renderEmbeddedObject)
-        return false;
-
-    return renderEmbeddedObject->usesAsyncScrolling();
 }
 
 bool RenderLayerCompositor::isRunningTransformAnimation(RenderLayerModelObject& renderer) const
@@ -5703,9 +5573,6 @@ OptionSet<ScrollCoordinationRole> RenderLayerCompositor::coordinatedScrollingRol
     if (isLayerForIFrameWithScrollCoordinatedContents(layer))
         coordinationRoles.add(ScrollCoordinationRole::FrameHosting);
 
-    if (isLayerForPluginWithScrollCoordinatedContents(layer))
-        coordinationRoles.add(ScrollCoordinationRole::PluginHosting);
-
     return coordinationRoles;
 }
 
@@ -5853,10 +5720,6 @@ LayoutRoundedRect RenderLayerCompositor::parentRelativeScrollableRect(const Rend
 
 void RenderLayerCompositor::updateScrollingNodeLayers(ScrollingNodeID nodeID, RenderLayer& layer, ScrollingCoordinator& scrollingCoordinator)
 {
-    // Plugins handle their own scrolling node layers.
-    if (isLayerForPluginWithScrollCoordinatedContents(layer))
-        return;
-
     if (layer.isRenderViewLayer()) {
         Ref frameView = m_renderView.frameView();
         scrollingCoordinator.setNodeLayers(nodeID, { nullptr,
@@ -5907,10 +5770,6 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForScro
             ASSERT_NOT_REACHED();
             return treeState.parentNodeID;
         }
-
-        // Plugins handle their own scrolling node layers and geometry.
-        if (isLayerForPluginWithScrollCoordinatedContents(layer))
-            return newNodeID;
 
         if (changes & ScrollingNodeChangeFlags::Layer)
             updateScrollingNodeLayers(*newNodeID, layer, *scrollingCoordinator);

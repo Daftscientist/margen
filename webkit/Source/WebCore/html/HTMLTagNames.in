@@ -10,14 +10,14 @@ acronym interfaceName=HTMLElement
 address interfaceName=HTMLElement
 applet interfaceName=HTMLUnknownElement
 area
-article interfaceName=HTMLArticleElement, JSInterfaceName=HTMLElement
+article interfaceName=HTMLArticleElement
 aside interfaceName=HTMLElement
-attachment conditional=ATTACHMENT_ELEMENT, deprecatedGlobalSettingsConditional=attachmentElement
-audio wrapperOnlyIfMediaIsAvailable, conditional=VIDEO, constructorNeedsCreatedByParser, customTypeHelper
+attachment interfaceName=HTMLUnknownElement
+audio interfaceName=HTMLUnknownElement
 b interfaceName=HTMLElement
 base
 basefont interfaceName=HTMLElement
-bdi interfaceName=HTMLBDIElement, JSInterfaceName=HTMLElement
+bdi interfaceName=HTMLBDIElement
 bdo interfaceName=HTMLElement
 bgsound interfaceName=HTMLUnknownElement
 big interfaceName=HTMLElement
@@ -25,7 +25,7 @@ blockquote interfaceName=HTMLQuoteElement
 body
 br interfaceName=HTMLBRElement
 button
-canvas customTypeHelper
+canvas interfaceName=HTMLUnknownElement
 caption interfaceName=HTMLTableCaptionElement
 center interfaceName=HTMLElement
 cite interfaceName=HTMLElement
@@ -38,21 +38,21 @@ dd interfaceName=HTMLElement
 del interfaceName=HTMLModElement
 details
 dfn interfaceName=HTMLElement
-dialog interfaceName=HTMLDialogElement
+dialog interfaceName=HTMLUnknownElement
 dir interfaceName=HTMLDirectoryElement
 div
 dl interfaceName=HTMLDListElement
 dt interfaceName=HTMLElement
 em interfaceName=HTMLElement
-embed settingsConditional=embedElementEnabled
+embed interfaceName=HTMLUnknownElement
 fieldset interfaceName=HTMLFieldSetElement
 figcaption interfaceName=HTMLElement
 figure interfaceName=HTMLElement
 font
 footer interfaceName=HTMLElement
 form
-frame
-frameset interfaceName=HTMLFrameSetElement
+frame interfaceName=HTMLUnknownElement
+frameset interfaceName=HTMLUnknownElement
 h1 interfaceName=HTMLHeadingElement
 h2 interfaceName=HTMLHeadingElement
 h3 interfaceName=HTMLHeadingElement
@@ -65,7 +65,7 @@ hgroup interfaceName=HTMLElement
 hr interfaceName=HTMLHRElement
 html
 i interfaceName=HTMLElement
-iframe interfaceName=HTMLIFrameElement
+iframe interfaceName=HTMLUnknownElement
 image interfaceName=HTMLUnknownElement
 img interfaceName=HTMLImageElement
 input constructorNeedsCreatedByParser
@@ -80,22 +80,22 @@ listing interfaceName=HTMLPreElement
 main interfaceName=HTMLElement
 map
 mark interfaceName=HTMLElement
-marquee
+marquee interfaceName=HTMLUnknownElement
 menu
 meta
 meter interfaceName=HTMLMeterElement
-model interfaceName=HTMLModelElement, conditional=MODEL_ELEMENT, settingsConditional=modelElementEnabled
+model interfaceName=HTMLUnknownElement
 nav interfaceName=HTMLElement
 nobr interfaceName=HTMLElement
 noembed interfaceName=HTMLElement
 noframes interfaceName=HTMLElement
-object
+object interfaceName=HTMLUnknownElement
 ol interfaceName=HTMLOListElement
 optgroup interfaceName=HTMLOptGroupElement
 option
 output
 p interfaceName=HTMLParagraphElement
-param
+param interfaceName=HTMLUnknownElement
 picture interfaceName=HTMLPictureElement
 plaintext interfaceName=HTMLElement
 pre
@@ -121,7 +121,7 @@ strike interfaceName=HTMLElement
 strong interfaceName=HTMLElement
 style constructorNeedsCreatedByParser
 sub interfaceName=HTMLElement
-summary interfaceName=HTMLSummaryElement, JSInterfaceName=HTMLElement
+summary interfaceName=HTMLSummaryElement
 sup interfaceName=HTMLElement
 table
 tbody interfaceName=HTMLTableSectionElement
@@ -134,13 +134,13 @@ thead interfaceName=HTMLTableSectionElement
 time
 title
 tr interfaceName=HTMLTableRowElement
-track wrapperOnlyIfMediaIsAvailable, conditional=VIDEO
+track interfaceName=HTMLUnknownElement
 tt interfaceName=HTMLElement
 u interfaceName=HTMLElement
 ul interfaceName=HTMLUListElement
 var interfaceName=HTMLElement
-video wrapperOnlyIfMediaIsAvailable, conditional=VIDEO, constructorNeedsCreatedByParser, customTypeHelper
-wbr interfaceName=HTMLWBRElement, JSInterfaceName=HTMLElement
+video interfaceName=HTMLUnknownElement
+wbr interfaceName=HTMLWBRElement
 xmp interfaceName=HTMLPreElement
 noscript interfaceName=HTMLElement
 

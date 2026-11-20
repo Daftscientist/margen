@@ -26,7 +26,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/Forward.h>
 #include <wtf/FileSystem.h>
 #include <wtf/Function.h>
 #include <wtf/MappedFileData.h>
@@ -46,7 +45,6 @@ typedef struct _GBytes GBytes;
 #endif
 
 #if USE(GSTREAMER)
-#include "GStreamerCommon.h"
 #endif
 
 #if USE(FOUNDATION)
@@ -175,7 +173,6 @@ public:
     // Similar to copyData() but avoids copying and will take the data instead when it is safe (The FragmentedSharedBuffer is not shared).
     Vector<uint8_t> extractData();
 
-    WEBCORE_EXPORT RefPtr<ArrayBuffer> tryCreateArrayBuffer() const;
 
     size_t size() const { return m_size; }
     bool isEmpty() const { return !size(); }
@@ -386,11 +383,9 @@ public:
     }
     Ref<FragmentedSharedBuffer> copyBuffer() const { return createBuffer(); }
 
-    WEBCORE_EXPORT RefPtr<ArrayBuffer> tryCreateArrayBuffer() const;
 
     WEBCORE_EXPORT Ref<FragmentedSharedBuffer> takeBuffer();
     WEBCORE_EXPORT Ref<SharedBuffer> takeBufferAsContiguous();
-    WEBCORE_EXPORT RefPtr<ArrayBuffer> takeBufferAsArrayBuffer();
 
     WEBCORE_EXPORT bool operator==(const SharedBufferBuilder&) const;
 

@@ -49,7 +49,6 @@
 #include "ElementRuleCollector.h"
 #include "FontCascadeInlines.h"
 #include "FrameSelection.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
@@ -271,11 +270,6 @@ auto Resolver::initializeStateAndStyle(const Element& element, const ResolutionC
         auto& style = *state.style();
         style.setIsLink(true);
         InsideLink linkState = protect(document())->visitedLinkState().determineLinkState(element);
-        if (linkState != InsideLink::NotInside) {
-            bool forceVisited = InspectorInstrumentation::forcePseudoState(element, CSSSelector::PseudoClass::Visited);
-            if (forceVisited)
-                linkState = InsideLink::InsideVisited;
-        }
         style.setInsideLink(linkState);
     }
 

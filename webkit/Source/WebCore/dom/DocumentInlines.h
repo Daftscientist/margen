@@ -32,10 +32,8 @@
 #include <WebCore/Element.h>
 #include <WebCore/ExtensionStyleSheets.h>
 #include <WebCore/NodeIterator.h>
-#include <WebCore/ReportingScope.h>
 #include <WebCore/SecurityOrigin.h>
 #include <WebCore/TextResourceDecoder.h>
-#include <WebCore/UndoManager.h>
 
 namespace WebCore {
 
@@ -68,20 +66,6 @@ inline VisitedLinkState& Document::visitedLinkState() const
     if (!m_visitedLinkState)
         return const_cast<Document&>(*this).ensureVisitedLinkState();
     return *m_visitedLinkState;
-}
-
-inline ScriptRunner& Document::scriptRunner()
-{
-    if (!m_scriptRunner)
-        return ensureScriptRunner();
-    return *m_scriptRunner;
-}
-
-inline ScriptModuleLoader& Document::moduleLoader()
-{
-    if (!m_moduleLoader)
-        return ensureModuleLoader();
-    return *m_moduleLoader;
 }
 
 inline CSSFontSelector& Document::fontSelector() const
@@ -118,20 +102,6 @@ inline ClientOrigin Document::clientOrigin() const { return { topOrigin().data()
 
 
 inline bool Document::wasLastFocusByClick() const { return m_latestFocusTrigger == FocusTrigger::Click; }
-
-inline UndoManager& Document::undoManager() const
-{
-    if (!m_undoManager)
-        return const_cast<Document&>(*this).ensureUndoManager();
-    return *m_undoManager;
-}
-
-inline ReportingScope& Document::reportingScope() const
-{
-    if (!m_reportingScope)
-        return const_cast<Document&>(*this).ensureReportingScope();
-    return *m_reportingScope;
-}
 
 inline Ref<DocumentSyncData> Document::syncData()
 {

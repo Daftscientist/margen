@@ -23,98 +23,66 @@
 #include "config.h"
 #include "Microtasks.h"
 
-#include "CommonVM.h"
 #include "EventLoop.h"
-#include "JSExecState.h"
-#include "RejectedPromiseTracker.h"
-#include "ScriptExecutionContext.h"
-#include "WorkerGlobalScope.h"
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/MicrotaskQueueInlines.h>
-#include <JavaScriptCore/TopExceptionScope.h>
-#include <wtf/MainThread.h>
-#include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(MicrotaskQueue);
-WTF_MAKE_COMPACT_TZONE_ALLOCATED_IMPL(WebCoreMicrotaskDispatcher);
 
-
-JSC::QueuedTask::Result WebCoreMicrotaskDispatcher::currentRunnability() const
+Ref<MicrotaskQueue> MicrotaskQueue::create(EventLoop& eventLoop)
 {
-    auto group = m_group.get();
-    if (!group || group->isStoppedPermanently())
-        return JSC::QueuedTask::Result::Discard;
-    if (group->isSuspended())
-        return JSC::QueuedTask::Result::Suspended;
-    return JSC::QueuedTask::Result::Executed;
+    return adoptRef(*new MicrotaskQueue(eventLoop));
 }
 
-Ref<MicrotaskQueue> MicrotaskQueue::create(JSC::VM& vm, EventLoop& eventLoop)
-{
-    return adoptRef(*new MicrotaskQueue(vm, eventLoop));
-}
-
-MicrotaskQueue::MicrotaskQueue(JSC::VM& vm, EventLoop& eventLoop)
-    : JSC::MicrotaskQueue(vm)
-    , m_eventLoop(eventLoop)
+MicrotaskQueue::MicrotaskQueue(EventLoop& eventLoop)
+    : m_eventLoop(eventLoop)
 {
 }
 
 MicrotaskQueue::~MicrotaskQueue() = default;
 
-void MicrotaskQueue::performMicrotaskCheckpoint(JSC::VM& vm)
+void MicrotaskQueue::append(std::unique_ptr<EventLoopTask>&& task)
+{
+    m_microtasks.append(WTF::move(task));
+}
+
+void MicrotaskQueue::performMicrotaskCheckpoint()
 {
     if (m_performingMicrotaskCheckpoint)
         return;
 
     SetForScope change(m_performingMicrotaskCheckpoint, true);
-    JSC::JSLockHolder locker(vm);
-    auto catchScope = DECLARE_TOP_EXCEPTION_SCOPE(vm);
-    {
-        SUPPRESS_UNCOUNTED_ARG auto& data = threadGlobalDataSingleton();
-        auto* previousState = data.currentState();
-        JSC::MicrotaskQueue::performMicrotaskCheckpoint</* useCallOnEachMicrotask */ false>(vm,
-            [&](JSC::JSGlobalObject*, JSC::JSGlobalObject* nextGlobalObject) ALWAYS_INLINE_LAMBDA {
-                data.setCurrentState(nextGlobalObject ? nextGlobalObject : previousState);
-            });
-        data.setCurrentState(previousState);
-    }
-    vm.finalizeSynchronousJSExecution();
 
-    if (!vm.executionForbidden()) {
-        auto checkpointTasks = std::exchange(m_checkpointTasks, { });
-        for (auto& checkpointTask : checkpointTasks) {
-            CheckedPtr group = checkpointTask->group();
-            if (!group || group->isStoppedPermanently())
-                continue;
-
-            if (group->isSuspended()) {
-                m_checkpointTasks.append(WTF::move(checkpointTask));
-                continue;
-            }
-
-            checkpointTask->execute();
-            if (!catchScope.clearExceptionExceptTermination()) [[unlikely]]
-                break; // Encountered termination.
+    // Microtasks queued while running are run in the same checkpoint; those of suspended groups wait, in order.
+    Deque<std::unique_ptr<EventLoopTask>> suspendedTasks;
+    while (!m_microtasks.isEmpty()) {
+        auto task = m_microtasks.takeFirst();
+        CheckedPtr group = task->group();
+        if (!group || group->isStoppedPermanently())
+            continue;
+        if (group->isSuspended()) {
+            suspendedTasks.append(WTF::move(task));
+            continue;
         }
+        task->execute();
     }
+    m_microtasks = WTF::move(suspendedTasks);
 
-    // https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint (step 4).
-    Ref { *m_eventLoop }->forEachAssociatedContext([&vm](auto& context) {
-        if (vm.executionForbidden()) [[unlikely]]
-            return;
-        auto catchScope = DECLARE_TOP_EXCEPTION_SCOPE(vm);
-        if (CheckedPtr tracker = context.rejectedPromiseTracker())
-            tracker->processQueueSoon();
-        catchScope.clearExceptionExceptTermination();
-    });
+    auto checkpointTasks = std::exchange(m_checkpointTasks, { });
+    for (auto& checkpointTask : checkpointTasks) {
+        CheckedPtr group = checkpointTask->group();
+        if (!group || group->isStoppedPermanently())
+            continue;
 
-    // FIXME: We should cleanup Indexed Database transactions as per:
-    // https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint (step 5).
+        if (group->isSuspended()) {
+            m_checkpointTasks.append(WTF::move(checkpointTask));
+            continue;
+        }
+
+        checkpointTask->execute();
+    }
 }
 
 void MicrotaskQueue::addCheckpointTask(std::unique_ptr<EventLoopTask>&& task)
@@ -122,10 +90,14 @@ void MicrotaskQueue::addCheckpointTask(std::unique_ptr<EventLoopTask>&& task)
     m_checkpointTasks.append(WTF::move(task));
 }
 
-void MicrotaskQueue::scheduleToRunIfNeeded()
+bool MicrotaskQueue::hasMicrotasksForFullyActiveDocument() const
 {
-    if (RefPtr eventLoop = m_eventLoop.get())
-        eventLoop->scheduleToRunIfNeeded();
+    for (auto& task : m_microtasks) {
+        auto* group = task->group();
+        if (group && !group->isStoppedPermanently() && !group->isSuspended())
+            return true;
+    }
+    return false;
 }
 
 } // namespace WebCore

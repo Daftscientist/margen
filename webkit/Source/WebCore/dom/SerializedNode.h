@@ -28,17 +28,11 @@
 #include <wtf/URL.h>
 #include <wtf/text/WTFString.h>
 
-namespace JSC {
-class JSGlobalObject;
-class JSValue;
-}
-
 namespace WebCore {
 
 class Document;
 class Node;
 class QualifiedName;
-class JSDOMGlobalObject;
 
 enum class ClonedDocumentType : uint8_t;
 enum class ShadowRootAvailableToElementInternals : bool;
@@ -111,7 +105,6 @@ struct SerializedNode {
 
     Variant<Attr, CDATASection, Comment, Document, DocumentFragment, DocumentType, Element, ProcessingInstruction, ShadowRoot, Text, HTMLTemplateElement> data;
 
-    WEBCORE_EXPORT static JSC::JSValue deserialize(SerializedNode&&, JSC::JSGlobalObject* lexicalGlobalObject, JSDOMGlobalObject*, WebCore::Document&);
     static Ref<WebCore::Node> deserialize(SerializedNode&&, WebCore::Document&);
 };
 

@@ -25,30 +25,22 @@
 
 #pragma once
 
-#include "ScriptWrappable.h"
-#include "WebCoreOpaqueRoot.h"
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
-
-namespace JSC {
-class JSValue;
-}
 
 namespace WebCore {
 
 class AbortSignal;
 class ScriptExecutionContext;
 
-class AbortController final : public ScriptWrappable, public RefCounted<AbortController> {
+class AbortController final : public RefCounted<AbortController> {
     WTF_MAKE_TZONE_ALLOCATED(AbortController);
 public:
     static Ref<AbortController> create(ScriptExecutionContext&);
     ~AbortController();
 
     AbortSignal& signal() { return m_signal; }
-    void abort(JSC::JSValue reason);
-
-    WebCoreOpaqueRoot NODELETE opaqueRoot();
+    void abort();
 
 private:
     explicit AbortController(ScriptExecutionContext&);

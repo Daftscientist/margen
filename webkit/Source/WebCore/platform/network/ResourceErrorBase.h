@@ -36,7 +36,6 @@ namespace WebCore {
 class ResourceError;
 
 inline constexpr ASCIILiteral errorDomainWebKitInternal { "WebKitInternal"_s }; // Used for errors that won't be exposed to clients.
-inline constexpr ASCIILiteral errorDomainWebKitServiceWorker { "WebKitServiceWorker"_s }; // Used for errors that happen when loading a resource from a service worker.
 
 enum class ResourceErrorBaseType : uint8_t {
     Null,

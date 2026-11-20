@@ -35,17 +35,12 @@ public:
     static Ref<HTMLBodyElement> create(const QualifiedName&, Document&);
     virtual ~HTMLBodyElement();
 
-    static const AtomString& eventNameForWindowEventHandlerAttribute(const QualifiedName& attributeName);
-
 private:
     HTMLBodyElement(const QualifiedName&, Document&);
 
     void attributeChanged(const QualifiedName&, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason) final;
     bool hasPresentationalHintsForAttribute(const QualifiedName&) const final;
     void collectPresentationalHintsForAttribute(const QualifiedName&, const AtomString&, MutableStyleProperties&) final;
-
-    NeedsPostConnectionSteps insertionSteps(InsertionType, ContainerNode&) final;
-    void postConnectionSteps() final;
 
     bool NODELETE isURLAttribute(const Attribute&) const final;
     

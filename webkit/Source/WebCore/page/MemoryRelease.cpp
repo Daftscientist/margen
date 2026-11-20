@@ -32,18 +32,13 @@
 #include "CSSValuePool.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
-#include "CommonVM.h"
 #include "CookieJar.h"
 #include "DocumentResourceLoader.h"
 #include "DocumentView.h"
 #include "FontCache.h"
-#include "GarbageCollectionController.h"
-#include "HRTFElevation.h"
-#include "HTMLMediaElement.h"
 #include "HTMLNameCache.h"
 #include "ImmutableStyleProperties.h"
 #include "InlineStyleSheetOwner.h"
-#include "InspectorInstrumentation.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LocalFrame.h"
 #include "Logging.h"
@@ -51,7 +46,6 @@
 #include "Page.h"
 #include "PerformanceLogging.h"
 #include "PlatformRenderTheme.h"
-#include "PluginDocument.h"
 #include "RenderObjectInlines.h"
 #include "RenderTheme.h"
 #include "RenderView.h"
@@ -64,15 +58,11 @@
 #include "StyledElement.h"
 #include "TextBreakingPositionCache.h"
 #include "TextPainter.h"
-#include "WorkerGlobalScope.h"
-#include "WorkerThread.h"
-#include <JavaScriptCore/VM.h>
 #include <wtf/ResourceUsage.h>
 #include <wtf/SystemTracing.h>
 #include <wtf/text/MakeString.h>
 
 #if PLATFORM(COCOA)
-#include "ResourceUsageThread.h"
 #include <wtf/spi/darwin/OSVariantSPI.h>
 #endif
 
@@ -153,44 +143,16 @@ static void releaseCriticalMemory(Synchronous synchronous, MaintainBackForwardCa
             fontSelector->emptyCaches();
         protect(document->cachedResourceLoader())->garbageCollectDocumentResources();
 
-        if (RefPtr pluginDocument = dynamicDowncast<PluginDocument>(document))
-            pluginDocument->releaseMemory();
-
         if (RefPtr localFrame = document->frame())
             protect(localFrame->editor())->releaseMemory();
     }
 
-    if (synchronous == Synchronous::Yes)
-        GarbageCollectionController::singleton().deleteAllCode(JSC::PreventCollectionAndDeleteAllCode);
-    else
-        GarbageCollectionController::singleton().deleteAllCode(JSC::DeleteAllCodeIfNotCollecting);
-
-#if ENABLE(VIDEO)
-    for (auto& mediaElement : HTMLMediaElement::allMediaElements())
-        Ref { mediaElement.get() }->purgeBufferedDataIfPossible();
-#endif
-
-    if (synchronous == Synchronous::Yes) {
-        GarbageCollectionController::singleton().garbageCollectNow();
-    } else {
-#if PLATFORM(IOS_FAMILY)
-        GarbageCollectionController::singleton().garbageCollectNowIfNotDoneRecently();
-#else
-        GarbageCollectionController::singleton().garbageCollectSoon();
-#endif
-    }
-
-    WorkerGlobalScope::releaseMemoryInWorkers(synchronous);
+    UNUSED_PARAM(synchronous);
 }
 
 void releaseMemory(Critical critical, Synchronous synchronous, MaintainBackForwardCache maintainBackForwardCache, MaintainMemoryCache maintainMemoryCache)
 {
     TraceScope scope(MemoryPressureHandlerStart, MemoryPressureHandlerEnd, static_cast<uint64_t>(critical), static_cast<uint64_t>(synchronous));
-
-#if PLATFORM(IOS_FAMILY)
-    if (critical == Critical::No)
-        GarbageCollectionController::singleton().garbageCollectNowIfNotDoneRecently();
-#endif
 
     if (critical == Critical::Yes) {
         // Return unused pages back to the OS now as this will likely give us a little memory to work with.
@@ -203,19 +165,12 @@ void releaseMemory(Critical critical, Synchronous synchronous, MaintainBackForwa
     platformReleaseMemory(critical);
 
     if (synchronous == Synchronous::Yes) {
-        // FastMalloc has lock-free thread specific caches that can only be cleared from the thread itself.
-        WorkerOrWorkletThread::releaseFastMallocFreeMemoryInAllThreads();
 #if ENABLE(SCROLLING_THREAD)
         ScrollingThread::dispatch(WTF::releaseFastMallocFreeMemory);
 #endif
         WTF::releaseFastMallocFreeMemory();
     }
 
-#if ENABLE(RESOURCE_USAGE)
-    Page::forEachPage([&](Page& page) {
-        InspectorInstrumentation::didHandleMemoryPressure(page, critical);
-    });
-#endif
 }
 
 void releaseGraphicsMemory(Critical critical, Synchronous synchronous)
@@ -269,17 +224,7 @@ void logMemoryStatistics(LogMemoryStatisticsReason reason)
             tagName = makeString("Tag "_s, i);
         RELEASE_LOG(MemoryPressure, "  %" PUBLIC_LOG_STRING ": %lu MB in %zu regions", tagName.latin1().data(), dirty / MB, pages[i].regionCount);
     }
-
-    bool shouldLogJavaScriptObjectCounts = os_variant_allows_internal_security_policies("com.apple.WebKit");
-    if (!shouldLogJavaScriptObjectCounts)
-        return;
 #endif
-
-    auto& vm = commonVM();
-    JSC::JSLockHolder locker(vm);
-    RELEASE_LOG(MemoryPressure, "Live JavaScript objects at time of %" PUBLIC_LOG_STRING ":", description.characters());
-    for (auto& it : vm.heap.objectTypeCounts())
-        RELEASE_LOG(MemoryPressure, "  %" PUBLIC_LOG_STRING ": %d", it.key.characters(), it.value);
 }
 #endif
 

@@ -1,5 +1,10 @@
 include(platform/Adwaita.cmake)
-include(platform/GCrypt.cmake)
+if (MARGEN)
+    # Hashing (CryptoDigest) still needs gcrypt; the WebCrypto sources are gone.
+    list(APPEND WebCore_LIBRARIES LibGcrypt::LibGcrypt)
+else ()
+    include(platform/GCrypt.cmake)
+endif ()
 include(platform/GStreamer.cmake)
 include(platform/ImageDecoders.cmake)
 include(platform/Skia.cmake)
@@ -18,7 +23,6 @@ list(APPEND WebCore_UNIFIED_SOURCE_LIST_FILES
 
 list(APPEND WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/accessibility/atspi"
-    "${WEBCORE_DIR}/crypto/openssl"
     "${WEBCORE_DIR}/page/gtk"
     "${WEBCORE_DIR}/platform/audio/glib"
     "${WEBCORE_DIR}/platform/generic"

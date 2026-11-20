@@ -45,7 +45,6 @@
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(APPLICATION_MANIFEST)
-#include <WebCore/ApplicationManifest.h>
 #endif
 
 #if ENABLE(CONTENT_FILTERING)
@@ -76,8 +75,6 @@ class CachedFrame;
 class CachedResourceRequest;
 class Color;
 class LocalDOMWindow;
-class DOMWindowExtension;
-class DOMWrapperWorld;
 class DocumentLoader;
 class Element;
 class FrameLoader;
@@ -93,9 +90,7 @@ class MessageEvent;
 class Page;
 class ProtectionSpace;
 class RegistrableDomain;
-class RTCPeerConnectionHandler;
 class ResourceError;
-class ResourceTiming;
 class SecurityOrigin;
 class SharedBuffer;
 class SubstituteData;
@@ -239,7 +234,6 @@ public:
     virtual void dispatchGoToBackForwardItemAtIndex(int steps) = 0;
     virtual void dispatchEnqueueHistoryTraversalDelta(int delta) = 0;
 
-    virtual bool shouldFallBack(const ResourceError&) const = 0;
 
     virtual void loadStorageAccessQuirksIfNeeded() = 0;
 
@@ -284,13 +278,9 @@ public:
     virtual void convertMainResourceLoadToDownload(DocumentLoader*, const ResourceRequest&, const ResourceResponse&) = 0;
 
     virtual RefPtr<LocalFrame> createFrame(const AtomString& name, HTMLFrameOwnerElement&) = 0;
-    virtual RefPtr<Widget> createPlugin(HTMLPlugInElement&, const URL&, const Vector<AtomString>&, const Vector<AtomString>&, const String&, bool loadManually) = 0;
-    virtual void redirectDataToPlugin(Widget&) = 0;
 
-    virtual ObjectContentType objectContentType(const URL&, const String& mimeType) = 0;
     virtual AtomString overrideMediaType() const = 0;
 
-    virtual void dispatchDidClearWindowObjectInWorld(DOMWrapperWorld&) = 0;
 
     virtual void registerForIconNotification() { }
 
@@ -306,11 +296,9 @@ public:
     virtual std::optional<double> dataDetectionReferenceDate() { return std::nullopt; }
 #endif
 
-    virtual bool shouldLoadMediaElementURL(const URL&) const { return true; }
 
     virtual void didChangeScrollOffset() { }
 
-    virtual bool allowScript(bool enabledPerSettings) { return enabledPerSettings; }
 
     // Clients that generally disallow universal access can make exceptions for particular URLs.
     virtual bool shouldForceUniversalAccessFromLocalURL(const URL&) { return false; }
@@ -319,19 +307,9 @@ public:
 
     virtual bool shouldPaintBrokenImage(const URL&) const { return true; }
 
-    virtual void dispatchGlobalObjectAvailable(DOMWrapperWorld&) { }
-    virtual void dispatchServiceWorkerGlobalObjectAvailable(DOMWrapperWorld&) { }
-    virtual void dispatchWillDisconnectDOMWindowExtensionFromGlobalObject(DOMWindowExtension*) { }
-    virtual void dispatchDidReconnectDOMWindowExtensionToGlobalObject(DOMWindowExtension*) { }
-    virtual void dispatchWillDestroyGlobalObjectForDOMWindowExtension(DOMWindowExtension*) { }
 
-    virtual void willInjectUserScript(DOMWrapperWorld&) { }
 
-    virtual void didFinishServiceWorkerPageRegistration(bool success) { UNUSED_PARAM(success); }
 
-#if ENABLE(WEB_RTC)
-    virtual void dispatchWillStartUsingPeerConnectionHandler(RTCPeerConnectionHandler*) { }
-#endif
 
     virtual void completePageTransitionIfNeeded() { }
     virtual void setDocumentVisualUpdatesAllowed(bool) { }
@@ -356,7 +334,6 @@ public:
     virtual void getLoadDecisionForIcons(const Vector<std::pair<WebCore::LinkIcon&, uint64_t>>&) { }
 
 #if ENABLE(APPLICATION_MANIFEST)
-    virtual void finishedLoadingApplicationManifest(uint64_t, const std::optional<ApplicationManifest>&) { }
 #endif
 
     virtual bool hasFrameSpecificStorageAccess() { return false; }

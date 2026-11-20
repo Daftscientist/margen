@@ -69,7 +69,6 @@ class AccessibilityRenderObject;
 class AccessibilitySpinButton;
 class Document;
 class HTMLAreaElement;
-class HTMLCanvasElement;
 class HTMLDetailsElement;
 class HTMLSelectElement;
 class HTMLTableElement;
@@ -409,10 +408,6 @@ public:
             // If something does have a renderer, we would already get children-changed notifications
             // from the render tree.
             childrenChanged(RefPtr { get(node) }.get());
-        } else if (node.renderer()->isRenderHTMLCanvas()) {
-            // Canvas fallback content (its DOM children) is not rendered, so we won't receive
-            // children-changed notifications from the render tree when those children change.
-            childrenChanged(RefPtr { get(node) }.get());
         }
     }
     void childrenChanged(RenderObject&, RenderObject* newChild = nullptr);
@@ -498,19 +493,11 @@ public:
         WeakPtr<Element, WeakPtrImplWithEventTargetData> oldFocusedElement;
     };
 
-    struct CanvasFocusPathBoundsChange {
-        // The canvas fallback element whose focus path bounds were set by
-        // CanvasRenderingContext2D::drawFocusIfNeeded().
-        WeakPtr<Element, WeakPtrImplWithEventTargetData> fallbackElement;
-        WeakPtr<HTMLCanvasElement, WeakPtrImplWithEventTargetData> canvas;
-        FloatRect bounds;
-    };
     using DeferredCollection = Variant<HashMap<Element*, String>
         , HashSet<AXID>
         , ListHashSet<Node*>
         , ListHashSet<Ref<AccessibilityObject>>
         , Vector<AttributeChange>
-        , Vector<CanvasFocusPathBoundsChange>
         , Vector<std::pair<Node*, Node*>>
         , WeakHashSet<Element, WeakPtrImplWithEventTargetData>
         , WeakHashSet<HTMLTableElement, WeakPtrImplWithEventTargetData>
@@ -613,7 +600,6 @@ public:
     NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderText&, size_t) { ASSERT_NOT_REACHED(); }
 #endif
 
-    void deferCanvasFocusPathBoundsUpdate(Element& canvasFallbackElement, HTMLCanvasElement&, FloatRect bounds);
     std::optional<IntRect> cachedBoundsForID(AXID) const;
 
     // Text marker utilities.
@@ -925,7 +911,6 @@ private:
 #endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
     void deferRowspanChange(AccessibilityObject*);
-    void handleCanvasFocusPathBoundsChange(const CanvasFocusPathBoundsChange&);
     void handleChildrenChanged(AccessibilityObject&);
     void handleAllDeferredChildrenChanged();
     void handleInputTypeChanged(Element&);
@@ -1112,7 +1097,6 @@ private:
     SingleThreadWeakHashSet<ScrollView> m_deferredScrollbarUpdateChangeList;
     WeakHashMap<Element, String, WeakPtrImplWithEventTargetData> m_deferredTextFormControlValue;
     Vector<AttributeChange> m_deferredAttributeChange;
-    Vector<CanvasFocusPathBoundsChange> m_deferredCanvasFocusPathBoundsChanges;
     std::optional<std::pair<WeakPtr<Element, WeakPtrImplWithEventTargetData>, WeakPtr<Element, WeakPtrImplWithEventTargetData>>> m_deferredFocusedNodeChange;
     std::optional<DeferredRemoteFrameFocus> m_deferredRemoteFrameFocus;
     // A std::nullopt means no focus change is set up for suppression.

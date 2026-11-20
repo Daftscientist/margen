@@ -30,6 +30,7 @@
 #include "config.h"
 #include "LocalFrame.h"
 
+#include "ActiveDOMObject.h"
 #include "AdjustViewSize.h"
 #include "AnimationTimelinesController.h"
 #include "ApplyStyleCommand.h"
@@ -61,30 +62,20 @@
 #include "EventNames.h"
 #include "FloatQuad.h"
 #include "FocusController.h"
-#include "FrameConsoleClient.h"
 #include "FrameDestructionObserver.h"
 #include "FrameInlines.h"
-#include "FrameInspectorController.h"
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
 #include "HTMLAreaElement.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLFormControlElement.h"
 #include "HTMLFormElement.h"
-#include "HTMLFrameElementBase.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
 #include "HTMLTableCellElement.h"
 #include "HTMLTableRowElement.h"
 #include "HitTestResult.h"
 #include "ImageBuffer.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMWindow.h"
-#include "JSNode.h"
-#include "JSServiceWorkerGlobalScope.h"
-#include "JSWindowProxy.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
@@ -95,7 +86,6 @@
 #include "NodeList.h"
 #include "NodeTraversal.h"
 #include "Page.h"
-#include "PaymentSession.h"
 #include "ProcessWarming.h"
 #include "RemoteFrame.h"
 #include "RenderLayerCompositor.h"
@@ -106,33 +96,21 @@
 #include "RenderTheme.h"
 #include "RenderView.h"
 #include "RenderWidgetInlines.h"
-#include "ResourceMonitor.h"
 #include "SVGDocument.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementTypeHelpers.h"
-#include "ScriptController.h"
-#include "ScriptSourceCode.h"
 #include "ScrollingCoordinator.h"
 #include "SecurityOrigin.h"
-#include "ServiceWorkerGlobalScope.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
 #include "StyleProperties.h"
 #include "TextNodeTraversal.h"
 #include "TextResourceDecoder.h"
-#include "UserContentController.h"
-#include "UserContentURLPattern.h"
 #include "UserGestureIndicator.h"
-#include "UserScript.h"
 #include "UserTypingGestureIndicator.h"
 #include "VisibleUnits.h"
-#include "WindowProxy.h"
 #include "markup.h"
-#include "runtime_root.h"
-#include <JavaScriptCore/APICast.h>
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/RegularExpression.h>
 #include <wtf/HexNumber.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/SystemTracing.h>
@@ -193,7 +171,6 @@ static const LocalFrame& NODELETE rootFrame(const LocalFrame& frame, Frame* pare
 LocalFrame::LocalFrame(Page& page, ClientCreator&& clientCreator, FrameIdentifier identifier, SandboxFlags sandboxFlags, ReferrerPolicy referrerPolicy, std::optional<ScrollbarMode> scrollingMode, HTMLFrameOwnerElement* ownerElement, Frame* parent, Frame* opener, Ref<FrameTreeSyncData>&& frameTreeSyncData, AddToFrameTree addToFrameTree)
     : Frame(page, identifier, FrameType::Local, ownerElement, parent, opener, WTF::move(frameTreeSyncData), addToFrameTree)
     , m_loader(makeUniqueRefWithoutRefCountedCheck<FrameLoader>(*this, WTF::move(clientCreator)))
-    , m_script(makeUniqueRef<ScriptController>(*this))
 #if PLATFORM(IOS_FAMILY)
     , m_viewportArguments(makeUniqueRef<ViewportArguments>())
     , m_rangedSelectionBase(makeUniqueRef<VisibleSelection>())
@@ -205,8 +182,6 @@ LocalFrame::LocalFrame(Page& page, ClientCreator&& clientCreator, FrameIdentifie
     , m_sandboxFlags(sandboxFlags)
     , m_parentFrameOrOpenerReferrerPolicy(referrerPolicy)
     , m_eventHandler(makeUniqueRef<EventHandler>(*this))
-    , m_inspectorController(makeUniqueRefWithoutRefCountedCheck<FrameInspectorController>(*this, page.inspectorController()))
-    , m_consoleClient(makeUniqueRef<FrameConsoleClient>(*this))
 {
     ProcessWarming::initializeNames();
     StaticCSSValuePool::init();
@@ -251,8 +226,6 @@ LocalFrame::~LocalFrame()
 {
     setView(nullptr);
 
-    m_inspectorController->inspectedFrameDestroyed();
-
     // Clear prefetched resources before the FrameLoader is torn down. In-flight
     // prefetch loads trigger a cancel chain (allClientsRemoved -> cancelLoad ->
     // activeDocumentLoader) that requires a fully valid FrameLoader.
@@ -262,7 +235,6 @@ LocalFrame::~LocalFrame()
         loader->closeURL();
 
     loader->clear(protect(document()), false);
-    protect(script())->updatePlatformScriptObjects();
 
     // FIXME: We should not be doing all this work inside the destructor
 
@@ -343,10 +315,6 @@ void LocalFrame::setDocument(RefPtr<Document>&& newDocument)
     }
 
     if (RefPtr previousDocument = m_doc) {
-#if ENABLE(ATTACHMENT_ELEMENT)
-        for (Ref attachment : previousDocument->attachmentElementsByIdentifier().values())
-            protect(editor())->didRemoveAttachmentElement(attachment);
-#endif
 
         if (previousDocument->backForwardCacheState() != Document::InBackForwardCache)
             previousDocument->willBeRemovedFromFrame();
@@ -364,21 +332,11 @@ void LocalFrame::setDocument(RefPtr<Document>&& newDocument)
     if (newDocument)
         newDocument->didBecomeCurrentDocumentInFrame();
 
-#if ENABLE(ATTACHMENT_ELEMENT)
-    if (RefPtr document = m_doc) {
-        Ref editor = this->editor();
-        for (Ref attachment : document->attachmentElementsByIdentifier().values())
-            editor->didInsertAttachmentElement(attachment);
-    }
-#endif
-
     if (RefPtr page = this->page(); page && isMainFrame()) {
         if (m_doc && !loader().stateMachine().isDisplayingInitialEmptyDocument())
             page->mainFrameDidChangeToNonInitialEmptyDocument();
         page->clearAXObjectCache();
     }
-
-    InspectorInstrumentation::frameDocumentUpdated(*this);
 
     m_documentIsBeingReplaced = false;
 }
@@ -469,176 +427,6 @@ IntDegrees LocalFrame::orientation() const
     return 0;
 }
 #endif // ENABLE(ORIENTATION_EVENTS)
-
-static JSC::Yarr::RegularExpression createRegExpForLabels(const Vector<String>& labels)
-{
-    // REVIEW- version of this call in FrameMac.mm caches based on the NSArray ptrs being
-    // the same across calls.  We can't do that.
-
-    static NeverDestroyed<JSC::Yarr::RegularExpression> wordRegExp("\\w"_s);
-    StringBuilder pattern;
-    pattern.append('(');
-    for (unsigned i = 0, numLabels = labels.size(); i < numLabels; i++) {
-        auto& label = labels[i];
-
-        bool startsWithWordCharacter = false;
-        bool endsWithWordCharacter = false;
-        if (label.length()) {
-            StringView labelView { label };
-            startsWithWordCharacter = wordRegExp.get().match(labelView.left(1)) >= 0;
-            endsWithWordCharacter = wordRegExp.get().match(labelView.right(1)) >= 0;
-        }
-
-        // Search for word boundaries only if label starts/ends with "word characters".
-        // If we always searched for word boundaries, this wouldn't work for languages such as Japanese.
-        pattern.append(i ? "|"_s : ""_s, startsWithWordCharacter ? "\\b"_s : ""_s, label, endsWithWordCharacter ? "\\b"_s : ""_s);
-    }
-    pattern.append(')');
-    return JSC::Yarr::RegularExpression(pattern.toString(), { JSC::Yarr::Flags::IgnoreCase });
-}
-
-String LocalFrame::searchForLabelsAboveCell(const JSC::Yarr::RegularExpression& regExp, HTMLTableCellElement* cell, size_t* resultDistanceFromStartOfCell)
-{
-    if (RefPtr aboveCell = cell->cellAbove()) {
-        // search within the above cell we found for a match
-        size_t lengthSearched = 0;
-        for (RefPtr textNode = TextNodeTraversal::firstWithin(*aboveCell); textNode; textNode = TextNodeTraversal::next(*textNode, aboveCell.get())) {
-            if (!textNode->renderer() || textNode->renderer()->style().usedVisibility() != Visibility::Visible)
-                continue;
-            // For each text chunk, run the regexp
-            String nodeString = textNode->data();
-            int pos = regExp.searchRev(nodeString);
-            if (pos >= 0) {
-                if (resultDistanceFromStartOfCell)
-                    *resultDistanceFromStartOfCell = lengthSearched;
-                return nodeString.substring(pos, regExp.matchedLength());
-            }
-            lengthSearched += nodeString.length();
-        }
-    }
-
-    // Any reason in practice to search all cells in that are above cell?
-    if (resultDistanceFromStartOfCell)
-        *resultDistanceFromStartOfCell = notFound;
-    return String();
-}
-
-// FIXME: This should take an Element&.
-String LocalFrame::searchForLabelsBeforeElement(const Vector<String>& labels, Element* element, size_t* resultDistance, bool* resultIsInCellAbove)
-{
-    ASSERT(element);
-    JSC::Yarr::RegularExpression regExp = createRegExpForLabels(labels);
-    // We stop searching after we've seen this many chars
-    const unsigned int charsSearchedThreshold = 500;
-    // This is the absolute max we search.  We allow a little more slop than
-    // charsSearchedThreshold, to make it more likely that we'll search whole nodes.
-    const unsigned int maxCharsSearched = 600;
-    // If the starting element is within a table, the cell that contains it
-    RefPtr<HTMLTableCellElement> startingTableCell;
-    bool searchedCellAbove = false;
-
-    if (resultDistance)
-        *resultDistance = notFound;
-    if (resultIsInCellAbove)
-        *resultIsInCellAbove = false;
-    
-    // walk backwards in the node tree, until another element, or form, or end of tree
-    int unsigned lengthSearched = 0;
-    RefPtr<Node> n;
-    for (n = NodeTraversal::previous(*element); n && lengthSearched < charsSearchedThreshold; n = NodeTraversal::previous(*n)) {
-        // We hit another form element or the start of the form - bail out
-        if (is<HTMLFormElement>(*n))
-            break;
-
-        if (auto* element = dynamicDowncast<Element>(*n); element && element->isValidatedFormListedElement())
-            break;
-
-        if (n->hasTagName(tdTag) && !startingTableCell)
-            startingTableCell = downcast<HTMLTableCellElement>(n);
-        else if (is<HTMLTableRowElement>(*n) && startingTableCell) {
-            String result = searchForLabelsAboveCell(regExp, startingTableCell.get(), resultDistance);
-            if (!result.isEmpty()) {
-                if (resultIsInCellAbove)
-                    *resultIsInCellAbove = true;
-                return result;
-            }
-            searchedCellAbove = true;
-        } else if (CheckedPtr renderText = dynamicDowncast<RenderText>(n->renderer()); renderText && renderText->style().usedVisibility() == Visibility::Visible) {
-            // For each text chunk, run the regexp
-            String nodeString = n->nodeValue();
-            // add 100 for slop, to make it more likely that we'll search whole nodes
-            if (lengthSearched + nodeString.length() > maxCharsSearched)
-                nodeString = nodeString.right(charsSearchedThreshold - lengthSearched);
-            int pos = regExp.searchRev(nodeString);
-            if (pos >= 0) {
-                if (resultDistance)
-                    *resultDistance = lengthSearched;
-                return nodeString.substring(pos, regExp.matchedLength());
-            }
-            lengthSearched += nodeString.length();
-        }
-    }
-
-    // If we started in a cell, but bailed because we found the start of the form or the
-    // previous element, we still might need to search the row above us for a label.
-    if (startingTableCell && !searchedCellAbove) {
-        String result = searchForLabelsAboveCell(regExp, startingTableCell.get(), resultDistance);
-        if (!result.isEmpty()) {
-            if (resultIsInCellAbove)
-                *resultIsInCellAbove = true;
-            return result;
-        }
-    }
-    return String();
-}
-
-static String matchLabelsAgainstString(const Vector<String>& labels, const String& stringToMatch)
-{
-    if (stringToMatch.isEmpty())
-        return String();
-
-    String mutableStringToMatch = stringToMatch;
-
-    // Make numbers and _'s in field names behave like word boundaries, e.g., "address2"
-    replace(mutableStringToMatch, JSC::Yarr::RegularExpression("\\d"_s), " "_s);
-    mutableStringToMatch = makeStringByReplacingAll(mutableStringToMatch, '_', ' ');
-    
-    JSC::Yarr::RegularExpression regExp = createRegExpForLabels(labels);
-    // Use the largest match we can find in the whole string
-    int pos;
-    int length;
-    int bestPos = -1;
-    int bestLength = -1;
-    int start = 0;
-    do {
-        pos = regExp.match(mutableStringToMatch, start);
-        if (pos != -1) {
-            length = regExp.matchedLength();
-            if (length >= bestLength) {
-                bestPos = pos;
-                bestLength = length;
-            }
-            start = pos + 1;
-        }
-    } while (pos != -1);
-    
-    if (bestPos != -1)
-        return mutableStringToMatch.substring(bestPos, bestLength);
-    return String();
-}
-    
-String LocalFrame::matchLabelsAgainstElement(const Vector<String>& labels, Element* element)
-{
-    // Match against the name element, then against the id element if no match is found for the name element.
-    // See 7538330 for one popular site that benefits from the id element check.
-    // FIXME: This code is mirrored in FrameMac.mm. It would be nice to make the Mac code call the platform-agnostic
-    // code, which would require converting the NSArray of NSStrings to a Vector of Strings somewhere along the way.
-    String resultFromNameAttribute = matchLabelsAgainstString(labels, element->getNameAttribute());
-    if (!resultFromNameAttribute.isEmpty())
-        return resultFromNameAttribute;
-    
-    return matchLabelsAgainstString(labels, element->attributeWithoutSynchronization(idAttr));
-}
 
 #if PLATFORM(IOS_FAMILY)
 
@@ -765,106 +553,6 @@ FloatSize LocalFrame::resizePageRectsKeepingRatio(const FloatSize& originalSize,
     return resultSize;
 }
 
-const UserContentProvider* LocalFrame::userContentProvider() const
-{
-    auto* document = this->document();
-    if (auto* documentLoader = document ? document->loader() : nullptr) {
-        if (auto* userContentProvider = documentLoader->preferences().userContentProvider.get())
-            return userContentProvider;
-    }
-    if (auto* page = this->page())
-        return &page->userContentProviderForFrame();
-    return nullptr;
-}
-
-UserContentProvider* LocalFrame::userContentProvider()
-{
-    auto* document = this->document();
-    if (auto* documentLoader = document ? document->loader() : nullptr) {
-        if (auto* userContentProvider = documentLoader->preferences().userContentProvider.get())
-            return userContentProvider;
-    }
-    if (auto* page = this->page())
-        return &page->userContentProviderForFrame();
-    return nullptr;
-}
-
-bool LocalFrame::hasUserContentProvider(const UserContentProvider& provider)
-{
-    return userContentProvider() == &provider;
-}
-
-void LocalFrame::injectUserScripts(UserScriptInjectionTime injectionTime)
-{
-    if (loader().stateMachine().creatingInitialEmptyDocument() && !settings().shouldInjectUserScriptsInInitialEmptyDocument())
-        return;
-
-    RefPtr userContentProvider = this->userContentProvider();
-    if (!userContentProvider)
-        return;
-
-    userContentProvider->forEachUserScript([this, injectionTime](DOMWrapperWorld& world, const UserScript& script) {
-        if (script.injectionTime() == injectionTime)
-            injectUserScriptImmediately(world, script);
-    });
-}
-
-void LocalFrame::injectUserScriptImmediately(DOMWrapperWorld& world, const UserScript& script)
-{
-    Ref loader = this->loader();
-
-#if ENABLE(APP_BOUND_DOMAINS)
-    if (loader->client().shouldEnableInAppBrowserPrivacyProtections()) {
-        if (RefPtr document = this->document())
-            document->addConsoleMessage(MessageSource::Security, MessageLevel::Warning, "Ignoring user script injection for non-app bound domain."_s);
-        FRAME_RELEASE_LOG_ERROR(Loading, "injectUserScriptImmediately: Ignoring user script injection for non app-bound domain");
-        return;
-    }
-
-    loader->client().notifyPageOfAppBoundBehavior();
-#endif
-
-    RefPtr document = this->document();
-    if (!document)
-        return;
-
-    RefPtr page = document->page();
-    if (!page)
-        return;
-
-    if (script.injectedFrames() == UserContentInjectedFrames::InjectInTopFrameOnly && !isMainFrame())
-        return;
-
-    auto url = document->url();
-
-    if (RefPtr parentDocument = document->parentDocument()) {
-        switch (script.matchParentFrame()) {
-        case UserContentMatchParentFrame::ForOpaqueOrigins:
-            if (url.protocolIsAbout() || url.protocolIsBlob() || url.protocolIsData())
-                url = parentDocument->url();
-            break;
-
-        case UserContentMatchParentFrame::ForAboutBlank:
-            if (url.isAboutBlank())
-                url = parentDocument->url();
-            break;
-
-        case UserContentMatchParentFrame::Never:
-            break;
-        }
-    }
-
-    if (!UserContentURLPattern::matchesPatterns(url, script.allowlist(), script.blocklist()))
-        return;
-
-    page->setHasInjectedUserScript();
-    loader->client().willInjectUserScript(world);
-
-    WTFBeginSignpost(this, UserScript, "injectUserScript: %" PRIVATE_LOG_STRING " (%u bytes, top frame only %d, doc start %d)", script.debugDescription().ascii().data(), script.source().length(), script.injectedFrames() == UserContentInjectedFrames::InjectInTopFrameOnly, script.injectionTime() == UserScriptInjectionTime::DocumentStart);
-    protect(this->script())->evaluateInWorldIgnoringException(ScriptSourceCode(script.source(), JSC::SourceTaintedOrigin::Untainted, URL(script.url())), world);
-    WTFEndSignpost(this, UserScript);
-}
-
 RenderView* NODELETE LocalFrame::contentRenderer() const
 {
     return document() ? document()->renderView() : nullptr;
@@ -908,10 +596,6 @@ void LocalFrame::willDetachPage()
         if (focusController->focusedFrame() == this)
             focusController->setFocusedFrame(nullptr);
     }
-
-    CheckedRef script = this->script();
-    script->clearScriptObjects();
-    script->updatePlatformScriptObjects();
 
     // We promise that the Frame is always connected to a Page while the render tree is live.
     //
@@ -1272,43 +956,6 @@ TextStream& operator<<(TextStream& ts, const LocalFrame& frame)
     return ts;
 }
 
-void LocalFrame::resetScript()
-{
-    ASSERT(windowProxy().frame() == this);
-    protect(windowProxy())->detachFromFrame();
-    resetWindowProxy();
-    m_script = makeUniqueRef<ScriptController>(*this);
-}
-
-LocalFrame* LocalFrame::fromJSContext(JSContextRef context)
-{
-    JSC::JSGlobalObject* globalObjectObj = toJS(context);
-    if (auto* window = dynamicDowncast<JSDOMWindow>(globalObjectObj))
-        return dynamicDowncast<LocalFrame>(window->wrapped().frame());
-    if (auto* serviceWorkerGlobalScope = dynamicDowncast<JSServiceWorkerGlobalScope>(globalObjectObj))
-        return protect(serviceWorkerGlobalScope->wrapped())->serviceWorkerPage() ? dynamicDowncast<LocalFrame>(protect(serviceWorkerGlobalScope->wrapped())->serviceWorkerPage()->mainFrame()) : nullptr;
-    return nullptr;
-}
-
-LocalFrame* LocalFrame::contentFrameFromWindowOrFrameElement(JSContextRef context, JSValueRef valueRef)
-{
-    ASSERT(context);
-    ASSERT(valueRef);
-
-    JSC::JSGlobalObject* globalObject = toJS(context);
-    JSC::JSValue value = toJS(globalObject, valueRef);
-
-    if (RefPtr window = JSDOMWindow::toWrapped(globalObject->vm(), value))
-        return dynamicDowncast<LocalFrame>(window->frame());
-
-    auto* jsNode = dynamicDowncast<JSNode>(value);
-    if (!jsNode)
-        return nullptr;
-
-    RefPtr frameOwner = dynamicDowncast<HTMLFrameOwnerElement>(jsNode->wrapped());
-    return frameOwner ? dynamicDowncast<LocalFrame>(frameOwner->contentFrame()) : nullptr;
-}
-
 void LocalFrame::documentURLOrOriginDidChange()
 {
     if (!isMainFrame())
@@ -1344,37 +991,11 @@ void LocalFrame::frameWasDisconnectedFromOwner() const
     if (!m_doc)
         return;
 
-    for (auto& jsWindowProxy : windowProxy().jsWindowProxiesAsVector()) {
-        if (auto* jsDOMWindow = dynamicDowncast<JSDOMWindowBase>(jsWindowProxy->window()))
-            jsDOMWindow->setAssociatedContextIsFullyActive(false);
-    }
-
     // Skip while in the back/forward cache: such a document is cleared and removed by
     // CachedFrame::destroy, so running willBeRemovedFromFrame here would fire it while still
     // cached (matches the guards in setView() and setDocument()).
     if (m_doc->backForwardCacheState() != Document::InBackForwardCache)
         protect(document())->willBeRemovedFromFrame();
-}
-
-void LocalFrame::storageAccessExceptionReceivedForDomain(const RegistrableDomain& domain)
-{
-    if (!m_storageAccessExceptionDomains)
-        m_storageAccessExceptionDomains = makeUnique<HashSet<RegistrableDomain>>();
-    m_storageAccessExceptionDomains->add(domain);
-}
-
-bool LocalFrame::requestSkipUserActivationCheckForStorageAccess(const RegistrableDomain& domain)
-{
-    if (!m_storageAccessExceptionDomains)
-        return false;
-
-    auto iter = m_storageAccessExceptionDomains->find(domain);
-    if (iter == m_storageAccessExceptionDomains->end())
-        return false;
-
-    // We only allow the domain to skip check once.
-    m_storageAccessExceptionDomains->remove(iter);
-    return true;
 }
 
 String LocalFrame::customUserAgent() const
@@ -1588,47 +1209,6 @@ void LocalFrame::reportResourceMonitoringWarning()
 
 #endif
 
-static String generateFrameMemoryMonitorErrorHTML(OptionSet<ColorScheme> colorScheme)
-{
-    constexpr auto lightAndDarkColorScheme = ":root { color-scheme: light dark } "_s;
-    constexpr auto darkOnlyColorScheme = ":root { color-scheme: only dark } "_s;
-    constexpr auto lightStyle = "p { color: black } "_s;
-    constexpr auto darkStyle = "p { color: white } "_s;
-    constexpr auto empty = ""_s;
-
-    bool needDarkStyle = colorScheme.contains(ColorScheme::Dark);
-    bool needLightStyle = !needDarkStyle || colorScheme.contains(ColorScheme::Light);
-    bool conditionalStyle = needDarkStyle && needLightStyle;
-
-    const auto& colorSchemeStyle = conditionalStyle ? lightAndDarkColorScheme : needDarkStyle ? darkOnlyColorScheme : empty;
-    const auto& darkStyleOpen = conditionalStyle ? "@media (prefers-color-scheme: dark) { "_s : empty;
-    const auto& darkStyleClose = conditionalStyle ? "} "_s : empty;
-
-    return makeString(
-        "<style> body { background-color: gray }"_s,
-        colorSchemeStyle,
-        lightStyle,
-        darkStyleOpen,
-        (needDarkStyle ? darkStyle : empty),
-        darkStyleClose,
-        "</style><p>"_s,
-        WEB_UI_STRING("This frame is hidden for using too many system resources.", "Description HTML for frame unloaded by ResourceMonitor"),
-        "</p>"_s
-    );
-}
-
-void LocalFrame::applyMemoryMonitorErrorToIFrameElement(HTMLIFrameElement& iframeElement)
-{
-    OptionSet<ColorScheme> colorScheme { ColorScheme::Light };
-
-#if ENABLE(DARK_MODE_CSS)
-    if (CheckedPtr style = iframeElement.existingComputedStyle())
-        colorScheme = iframeElement.document().resolvedColorScheme(style);
-#endif
-
-    iframeElement.setSrcdoc(generateFrameMemoryMonitorErrorHTML(colorScheme), SubstituteData::SessionHistoryVisibility::Hidden);
-}
-
 void LocalFrame::showMemoryMonitorError()
 {
     if (!this->document())
@@ -1639,11 +1219,6 @@ void LocalFrame::showMemoryMonitorError()
             if (RefPtr window = localFrame->window())
                 window->removeAllEventListeners();
         }
-    }
-
-    if (RefPtr iframeElement = dynamicDowncast<HTMLIFrameElement>(ownerElement())) {
-        applyMemoryMonitorErrorToIFrameElement(*iframeElement);
-        return;
     }
 
     // Owner element lives in another process under site isolation; route the unload via the loader client.

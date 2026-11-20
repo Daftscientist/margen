@@ -47,7 +47,6 @@
 #include "LineSelection.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
-#include "MathVariant.h"
 #include "Range.h"
 #include "RenderBlock.h"
 #include "RenderCombineText.h"

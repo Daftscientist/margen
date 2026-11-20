@@ -1764,6 +1764,66 @@ bool testF15(std::string& why)
     return true;
 }
 
+bool testF16(std::string& why)
+{
+    // Every element of a dropped feature parses, lays out deterministically and follows the fallback rules of
+    // PROJECT.md 4.1: content of video, audio, object, canvas, applet and marquee renders as fallback; iframe,
+    // frame, frameset, noframes, embed, param, track, keygen, bgsound and a closed dialog render nothing.
+    const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:10px/10px Ahem">
+        <video controls>VIDEOFB</video><audio>AUDIOFB</audio><canvas width=10 height=10>CANVASFB</canvas>
+        <object data="x.swf">OBJECTFB</object><applet>APPLETFB</applet><marquee>MARQUEEFB</marquee>
+        <iframe src="a.html">IFRAMEFB</iframe><frameset><frame src=b.html></frameset><noframes>NOFRAMESFB</noframes>
+        <embed src=c.swf><param name=a value=b><track src=t.vtt><dialog>DIALOGFB</dialog>
+        <keygen><bgsound src=s.wav><attachment></attachment><math><mi>MATHFB</mi></math>
+        <p>AFTER</p></body></html>)html";
+    auto page = newPage("f16", 600, 300);
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    std::string first = page->dumpLayout();
+    for (const char* fallback : { "VIDEOFB", "AUDIOFB", "CANVASFB", "OBJECTFB", "APPLETFB", "MARQUEEFB", "MATHFB", "AFTER" })
+        REQUIRE(contains(first, fallback), std::string("fallback content renders: ") + fallback);
+    for (const char* hidden : { "IFRAMEFB", "NOFRAMESFB", "DIALOGFB" })
+        REQUIRE(!contains(first, hidden), std::string("content is not rendered: ") + hidden);
+    for (const char* absent : { "RenderVideo", "RenderEmbeddedObject", "RenderIFrame", "RenderFrame", "RenderHTMLCanvas", "RenderMedia" })
+        REQUIRE(!contains(first, absent), std::string("no renderer of a dropped subsystem: ") + absent);
+    // Nothing was requested from the provider (no subframe, plugin or media load).
+    REQUIRE(state.requests.empty(), "dropped elements load nothing, saw " + std::to_string(state.requests.size()) + " requests");
+    // Deterministic: a second page gives the same layout; painting works.
+    auto again = newPage("f16-again", 600, 300);
+    REQUIRE(again->loadHTML(html, "http://app.test/index.html") && again->dumpLayout() == first, "layout is deterministic");
+    Bitmap bitmap;
+    REQUIRE(page->paint(bitmap), "paints without crashing");
+    // Each element alone parses and lays out (no crash).
+    for (const char* element : { "<video></video>", "<audio></audio>", "<canvas></canvas>", "<object></object>", "<embed>", "<iframe></iframe>", "<frameset></frameset>", "<marquee></marquee>", "<dialog open>x</dialog>", "<track>", "<keygen>", "<applet></applet>", "<math></math>" }) {
+        auto single = newPage("f16-single", 200, 100);
+        REQUIRE(single->loadHTML(std::string("<!DOCTYPE html><body>") + element + "<p>ok</p>", "http://app.test/s.html") && contains(single->dumpLayout(), "ok"), std::string("parses and lays out: ") + element);
+    }
+    return true;
+}
+
+bool testF23(std::string& why)
+{
+    auto page = newPage("f23", 400, 300);
+    const char* html = R"html(<!DOCTYPE html><html><body><h1>Title</h1><p>Hello <a href="/x">link</a></p>
+        <button>Go</button><input type=checkbox aria-label="Agree"><ul><li>one</li><li>two</li></ul>
+        <img src="none.png" alt="Picture"><table border=1><caption>Cap</caption><thead><tr><th>H1</th><th>H2</th></tr></thead><tbody><tr><td>A</td><td>B</td></tr></tbody></table></body></html>)html";
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    std::string tree = page->accessibilityTree();
+    REQUIRE(!tree.empty(), "the page has an accessibility tree");
+    REQUIRE(contains(tree, "Heading \"Title\""), "heading with its name, tree: " + tree);
+    REQUIRE(contains(tree, "Link \"link\""), "link with its name");
+    REQUIRE(contains(tree, "Button \"Go\""), "button with its name");
+    REQUIRE(contains(tree, "Checkbox \"Agree\""), "checkbox named by aria-label");
+    REQUIRE(contains(tree, "List") && contains(tree, "ListItem \"one\""), "list and list items");
+    REQUIRE(contains(tree, "Image \"Picture\""), "image named by alt");
+    REQUIRE(contains(tree, "Table \"Cap\"") && contains(tree, "Row") && contains(tree, "Cell"), "a data table with caption, rows and cells");
+    REQUIRE(page->accessibilityTree() == tree, "the dump is deterministic");
+    // A change in the document shows up.
+    REQUIRE(page->loadHTML("<!DOCTYPE html><body><button>Other</button>", "http://app.test/two.html"), "reload");
+    std::string second = page->accessibilityTree();
+    REQUIRE(contains(second, "Button \"Other\"") && !contains(second, "Title"), "a new document gives a new tree");
+    return true;
+}
+
 const std::vector<Test>& tests()
 {
     static const std::vector<Test> all = {
@@ -1782,12 +1842,14 @@ const std::vector<Test>& tests()
         { "F14", "documents without a DOCTYPE lay out in standards mode", testF14 },
         { "F15", "XHTML parses; ill-formed XML gives the error document", testF15 },
         { "F10", "link clicks reach the host as navigation requests", testF10 },
+        { "F16", "dropped elements parse and follow the fallback rules", testF16 },
         { "F17", "script inertness", testF17 },
         { "F18", "resource provider", testF18 },
         { "F19", "two pages in one engine", testF19 },
         { "F20", "viewport and device pixel ratio", testF20 },
         { "F21", "custom elements parse as undefined elements", testF21 },
         { "F22", "template and declarative shadow DOM", testF22 },
+        { "F23", "accessibility tree dump", testF23 },
         { "F24", "snapshot tree: ids, links, attributes, anonymous and pseudo boxes", testF24 },
         { "F25", "snapshot geometry: boxes, insets, transforms, clips, scroll sizes", testF25 },
         { "F26", "snapshot styles: interned, computed versus used", testF26 },

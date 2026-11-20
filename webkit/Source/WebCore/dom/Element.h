@@ -24,7 +24,6 @@
 
 #pragma once
 
-#include <JavaScriptCore/Forward.h>
 #include <WebCore/AXTextStateChangeIntent.h>
 #include <WebCore/ContainerNode.h>
 #include <WebCore/EventOptions.h>
@@ -37,11 +36,6 @@
 
 #define DUMP_NODE_STATISTICS 0
 
-namespace JSC {
-class JSGlobalObject;
-class JSValue;
-}
-
 namespace WebCore {
 
 class Attr;
@@ -50,24 +44,21 @@ class AttributeIteratorAccessor;
 class CSSAnimation;
 class CSSTransition;
 class CustomElementDefaultARIA;
-class CustomElementReactionQueue;
 class CustomStateSet;
 class DatasetDOMStringMap;
 class DOMRect;
 class DOMRectList;
 class DOMTokenList;
-class DeferredPromise;
 class Document;
 class ElementAnimationRareData;
 class ElementData;
 class ElementRareData;
-class FormAssociatedCustomElement;
+
 class FormListedElement;
 class HTMLButtonElement;
 class HTMLDocument;
 class HTMLElement;
 class IntSize;
-class JSCustomElementInterface;
 class KeyframeEffectStack;
 class KeyboardEvent;
 class LayoutUnit;
@@ -86,9 +77,6 @@ class SpatialPortalController;
 class StylePropertyMap;
 class StylePropertyMapReadOnly;
 class Text;
-class TrustedHTML;
-class TrustedScript;
-class TrustedScriptURL;
 class UniqueElementData;
 class ValidatedFormListedElement;
 class WebAnimation;
@@ -140,7 +128,6 @@ struct GetAnimationsOptions;
 struct GetHTMLOptions;
 struct IntersectionObserverData;
 struct KeyframeAnimationOptions;
-struct ElementLargestContentfulPaintData;
 struct PointerLockOptions;
 struct ResizeObserverData;
 struct ScrollIntoViewOptions;
@@ -154,7 +141,6 @@ using AnimationCollection = OrderedHashSet<Ref<WebAnimation>>;
 using CSSAnimationCollection = OrderedHashSet<Ref<CSSAnimation>>;
 using ElementName = NodeName;
 using ExplicitlySetAttrElementsMap = HashMap<QualifiedName, Vector<WeakPtr<Element, WeakPtrImplWithEventTargetData>>>;
-using TrustedTypeOrString = Variant<Ref<TrustedHTML>, Ref<TrustedScript>, Ref<TrustedScriptURL>, AtomString>;
 
 // https://drafts.csswg.org/css-contain/#relevant-to-the-user
 enum class ContentRelevancy : uint8_t {
@@ -215,9 +201,6 @@ public:
     static bool NODELETE isElementReflectionAttribute(const Settings&, const QualifiedName&);
     static bool NODELETE isElementsArrayReflectionAttribute(const QualifiedName&);
 
-    WEBCORE_EXPORT void setUserInfo(JSC::JSGlobalObject&, JSC::JSValue);
-    WEBCORE_EXPORT String NODELETE userInfo() const;
-
     // Call this to get the value of an attribute that is known not to be the style
     // attribute or one of the SVG animatable attributes.
     inline bool NODELETE hasAttributeWithoutSynchronization(const QualifiedName&) const;
@@ -276,10 +259,7 @@ public:
     std::optional<Vector<Ref<Element>>> elementsArrayForAttributeInternal(const QualifiedName& attributeName) const;
 
     WEBCORE_EXPORT ExceptionOr<void> setAttribute(const AtomString& qualifiedName, const AtomString& value);
-    ExceptionOr<void> setAttribute(const AtomString& qualifiedName, const TrustedTypeOrString& value);
-    unsigned validateAttributeIndex(unsigned index, const QualifiedName& qname) const;
     WEBCORE_EXPORT ExceptionOr<void> setAttributeNS(const AtomString& namespaceURI, const AtomString& qualifiedName, const AtomString& value);
-    ExceptionOr<void> setAttributeNS(const AtomString& namespaceURI, const AtomString& qualifiedName, const TrustedTypeOrString& value);
 
     ExceptionOr<bool> toggleAttribute(const AtomString& qualifiedName, std::optional<bool> force);
 
@@ -397,8 +377,6 @@ public:
     ElementName elementName() const { return m_tagName.nodeName(); }
     Namespace nodeNamespace() const { return m_tagName.nodeNamespace(); }
 
-    void setPrefixForCustomElementUpgrade(const AtomString&);
-
     String nodeName() const override;
 
     Ref<Element> cloneElementWithChildren(Document&, CustomElementRegistry*) const;
@@ -453,13 +431,9 @@ public:
     virtual bool isReplaced(const Style::ComputedStyle* = nullptr) const { return false; }
 
     inline ShadowRoot* shadowRoot() const;
-    RefPtr<ShadowRoot> shadowRootForBindings(JSC::JSGlobalObject&) const;
     RefPtr<ShadowRoot> NODELETE openOrClosedShadowRoot() const;
     RefPtr<Element> resolveReferenceTarget() const;
     RefPtr<Element> retargetReferenceTargetForBindings(RefPtr<Element>) const;
-
-    bool isInLargestContentfulPaintTextContentSet() const { return hasStateFlag(StateFlag::InLargestContentfulPaintTextContentSet); }
-    void setInLargestContentfulPaintTextContentSet() { setStateFlag(StateFlag::InLargestContentfulPaintTextContentSet); }
 
     enum class CustomElementRegistryKind : bool { Window, Null };
 
@@ -470,13 +444,7 @@ public:
     WEBCORE_EXPORT ShadowRoot& ensureUserAgentShadowRoot();
     WEBCORE_EXPORT ShadowRoot& createUserAgentShadowRoot();
 
-    void setIsDefinedCustomElement(JSCustomElementInterface&);
-    void setIsFailedCustomElement();
-    void setIsFailedOrPrecustomizedCustomElementWithoutClearingReactionQueue();
-    void clearReactionQueueFromFailedCustomElement();
     void setIsCustomElementUpgradeCandidate();
-    void enqueueToUpgrade(JSCustomElementInterface&);
-    CustomElementReactionQueue* NODELETE reactionQueue() const;
     CustomElementRegistry* customElementRegistry() const;
 
     CustomElementDefaultARIA& customElementDefaultARIA();
@@ -526,7 +494,7 @@ public:
     ExceptionOr<void> insertAdjacentHTML(const String& where, const String& html, NodeVector* addedNodes);
 
     WEBCORE_EXPORT ExceptionOr<Element*> insertAdjacentElement(const String& where, Element& newChild);
-    WEBCORE_EXPORT ExceptionOr<void> insertAdjacentHTML(const String& where, Variant<Ref<TrustedHTML>, String>&&);
+    WEBCORE_EXPORT ExceptionOr<void> insertAdjacentHTML(const String& where, const String& markup);
     WEBCORE_EXPORT ExceptionOr<void> insertAdjacentText(const String& where, String&& text);
 
     using Node::computedStyle;
@@ -604,13 +572,13 @@ public:
     virtual void blur();
     virtual void runFocusingStepsForAutofocus();
 
-    ExceptionOr<void> setHTMLUnsafe(Variant<Ref<TrustedHTML>, String>&&);
+    ExceptionOr<void> setHTMLUnsafe(const String&);
     String getHTML(GetHTMLOptions&&) const;
 
     WEBCORE_EXPORT String innerHTML() const;
     WEBCORE_EXPORT String outerHTML() const;
-    WEBCORE_EXPORT ExceptionOr<void> setInnerHTML(Variant<Ref<TrustedHTML>, String>&&);
-    WEBCORE_EXPORT ExceptionOr<void> setOuterHTML(Variant<Ref<TrustedHTML>, String>&&);
+    WEBCORE_EXPORT ExceptionOr<void> setInnerHTML(const String&);
+    WEBCORE_EXPORT ExceptionOr<void> setOuterHTML(const String&);
     WEBCORE_EXPORT String innerText();
     WEBCORE_EXPORT String outerText();
 
@@ -667,7 +635,7 @@ public:
 
     virtual bool NODELETE isFormListedElement() const { return false; }
     virtual bool NODELETE isValidatedFormListedElement() const { return false; }
-    virtual bool NODELETE isMaybeFormAssociatedCustomElement() const { return false; }
+
     virtual bool NODELETE isSpinButtonElement() const { return false; }
     virtual bool NODELETE isTextFormControlElement() const { return false; }
     virtual bool NODELETE isTextField() const { return false; }
@@ -862,17 +830,11 @@ public:
     void storeDisplayContentsOrNoneStyle(std::unique_ptr<Style::ComputedStyle>);
     void clearDisplayContentsOrNoneStyle();
 
-    using ContainerNode::setAttributeEventListener;
-    void setAttributeEventListener(const AtomString& eventType, const QualifiedName& attributeName, const AtomString& value);
-
     virtual IntersectionObserverData& ensureIntersectionObserverData() LIFETIME_BOUND;
     virtual IntersectionObserverData* NODELETE intersectionObserverDataIfExists() const LIFETIME_BOUND;
 
     ResizeObserverData& ensureResizeObserverData() LIFETIME_BOUND;
     ResizeObserverData* NODELETE resizeObserverDataIfExists() const LIFETIME_BOUND;
-
-    ElementLargestContentfulPaintData& ensureLargestContentfulPaintData() LIFETIME_BOUND;
-    ElementLargestContentfulPaintData* NODELETE largestContentfulPaintDataIfExists() const LIFETIME_BOUND;
 
     std::optional<LayoutUnit> NODELETE lastRememberedLogicalWidth() const;
     std::optional<LayoutUnit> NODELETE lastRememberedLogicalHeight() const;
@@ -883,7 +845,6 @@ public:
 
     RefPtr<Element> findAnchorElementForLink(String& outAnchorName);
 
-    ExceptionOr<Ref<WebAnimation>> animate(JSC::JSGlobalObject&, JSC::Strong<JSC::JSObject>&&, Variant<double, KeyframeAnimationOptions>&&);
     Vector<Ref<WebAnimation>> getAnimations(std::optional<GetAnimationsOptions>);
 
     String description() const override;
@@ -952,8 +913,6 @@ protected:
     StylePropertyMap* NODELETE attributeStyleMap();
     void setAttributeStyleMap(Ref<StylePropertyMap>&&);
 
-    FormAssociatedCustomElement& NODELETE formAssociatedCustomElementUnsafe() const;
-    void ensureFormAssociatedCustomElement();
 
     void disconnectFromIntersectionObservers();
     static AtomString makeTargetBlankIfHasDanglingMarkup(const AtomString& target);

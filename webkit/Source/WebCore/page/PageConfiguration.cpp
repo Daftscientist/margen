@@ -29,46 +29,23 @@
 #include "AlternativeTextClient.h"
 #include "AttachmentElementClient.h"
 #include "BackForwardClient.h"
-#include "BadgeClient.h"
-#include "BroadcastChannelRegistry.h"
-#include "CacheStorageProvider.h"
 #include "ChromeClient.h"
 #include "ContextMenuClient.h"
 #include "CookieJar.h"
-#include "CryptoClient.h"
-#include "DatabaseProvider.h"
 #include "DiagnosticLoggingClient.h"
 #include "DocumentSyncClient.h"
 #include "DragClient.h"
 #include "EditorClient.h"
 #include "Frame.h"
 #include "HistoryItem.h"
-#include "InspectorBackendClient.h"
 #include "LocalFrameLoaderClient.h"
-#include "ModelPlayerProvider.h"
 #include "PerformanceLoggingClient.h"
-#include "PluginInfoProvider.h"
 #include "ProgressTrackerClient.h"
 #include "RemoteFrameClient.h"
-#include "ScreenOrientationManager.h"
-#include "SocketProvider.h"
-#include "SpeechRecognitionProvider.h"
-#include "SpeechSynthesisClient.h"
-#include "StorageNamespaceProvider.h"
-#include "StorageProvider.h"
-#include "UserContentController.h"
 #include "UserContentURLPattern.h"
 #include "ValidationMessageClient.h"
 #include "VisitedLinkStore.h"
-#include "WebRTCProvider.h"
 #include <wtf/TZoneMallocInlines.h>
-#if ENABLE(WEB_AUTHN)
-#include "AuthenticatorCoordinatorClient.h"
-#include "CredentialRequestCoordinatorClient.h"
-#endif
-#if ENABLE(APPLE_PAY)
-#include "PaymentCoordinatorClient.h"
-#endif
 
 namespace WebCore {
 
@@ -79,21 +56,12 @@ PageConfiguration::PageConfiguration(
     std::optional<BrowsingContextGroupIdentifier> browsingContextGroupIdentifier,
     PAL::SessionID sessionID,
     UniqueRef<EditorClient>&& editorClient,
-    Ref<SocketProvider>&& socketProvider,
-    UniqueRef<WebRTCProvider>&& webRTCProvider,
-    Ref<CacheStorageProvider>&& cacheStorageProvider,
-    Ref<UserContentProvider>&& userContentProvider,
     Ref<BackForwardClient>&& backForwardClient,
     Ref<CookieJar>&& cookieJar,
     UniqueRef<ProgressTrackerClient>&& progressTrackerClient,
     MainFrameCreationParameters&& mainFrameCreationParameters,
     FrameIdentifier mainFrameIdentifier,
     RefPtr<Frame>&& mainFrameOpener,
-    UniqueRef<SpeechRecognitionProvider>&& speechRecognitionProvider,
-    Ref<BroadcastChannelRegistry>&& broadcastChannelRegistry,
-    UniqueRef<StorageProvider>&& storageProvider,
-    Ref<ModelPlayerProvider>&& modelPlayerProvider,
-    Ref<BadgeClient>&& badgeClient,
     Ref<HistoryItemClient>&& historyItemClient,
 #if ENABLE(CONTEXT_MENUS)
     UniqueRef<ContextMenuClient>&& contextMenuClient,
@@ -102,11 +70,7 @@ PageConfiguration::PageConfiguration(
     Ref<PaymentCoordinatorClient>&& paymentCoordinatorClient,
 #endif
     UniqueRef<ChromeClient>&& chromeClient,
-    UniqueRef<CryptoClient>&& cryptoClient,
     UniqueRef<DocumentSyncClient>&& documentSyncClient
-#if ENABLE(WEB_AUTHN)
-    , Ref<CredentialRequestCoordinatorClient>&& credentialRequestCoordinatorClient
-#endif
 )
     : identifier(identifier)
     , browsingContextGroupIdentifier(browsingContextGroupIdentifier)
@@ -116,30 +80,17 @@ PageConfiguration::PageConfiguration(
     , contextMenuClient(WTF::move(contextMenuClient))
 #endif
     , editorClient(WTF::move(editorClient))
-    , socketProvider(WTF::move(socketProvider))
 #if ENABLE(APPLE_PAY)
     , paymentCoordinatorClient(WTF::move(paymentCoordinatorClient))
 #endif
-    , webRTCProvider(WTF::move(webRTCProvider))
     , progressTrackerClient(WTF::move(progressTrackerClient))
     , backForwardClient(WTF::move(backForwardClient))
     , cookieJar(WTF::move(cookieJar))
     , mainFrameCreationParameters(WTF::move(mainFrameCreationParameters))
     , mainFrameIdentifier(WTF::move(mainFrameIdentifier))
     , mainFrameOpener(WTF::move(mainFrameOpener))
-    , cacheStorageProvider(WTF::move(cacheStorageProvider))
-    , userContentProvider(WTF::move(userContentProvider))
-    , broadcastChannelRegistry(WTF::move(broadcastChannelRegistry))
-    , speechRecognitionProvider(WTF::move(speechRecognitionProvider))
-    , storageProvider(WTF::move(storageProvider))
-    , modelPlayerProvider(WTF::move(modelPlayerProvider))
-    , badgeClient(WTF::move(badgeClient))
     , historyItemClient(WTF::move(historyItemClient))
-    , cryptoClient(WTF::move(cryptoClient))
     , documentSyncClient(WTF::move(documentSyncClient))
-#if ENABLE(WEB_AUTHN)
-    , credentialRequestCoordinatorClient(WTF::move(credentialRequestCoordinatorClient))
-#endif
 {
 }
 

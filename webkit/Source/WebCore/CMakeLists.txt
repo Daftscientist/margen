@@ -14,74 +14,6 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WebCore_PRIVATE_FRAMEWORK_HEADERS_DIR}"
     "${WebCore_DERIVED_SOURCES_DIR}"
     "${WEBCORE_DIR}"
-    "${WEBCORE_DIR}/Modules/ShapeDetection"
-    "${WEBCORE_DIR}/Modules/ShapeDetection/Interfaces"
-    "${WEBCORE_DIR}/Modules/WebGPU"
-    "${WEBCORE_DIR}/Modules/WebGPU/InternalAPI"
-    "${WEBCORE_DIR}/Modules/WebGPU/Implementation"
-    "${WEBCORE_DIR}/Modules/airplay"
-    "${WEBCORE_DIR}/Modules/applepay"
-    "${WEBCORE_DIR}/Modules/applepay/paymentrequest"
-    "${WEBCORE_DIR}/Modules/applicationmanifest"
-    "${WEBCORE_DIR}/Modules/async-clipboard"
-    "${WEBCORE_DIR}/Modules/audiosession"
-    "${WEBCORE_DIR}/Modules/badge"
-    "${WEBCORE_DIR}/Modules/beacon"
-    "${WEBCORE_DIR}/Modules/cache"
-    "${WEBCORE_DIR}/Modules/compression"
-    "${WEBCORE_DIR}/Modules/contact-picker"
-    "${WEBCORE_DIR}/Modules/cookie-store"
-    "${WEBCORE_DIR}/Modules/credentialmanagement"
-    "${WEBCORE_DIR}/Modules/encryptedmedia"
-    "${WEBCORE_DIR}/Modules/encryptedmedia/legacy"
-    "${WEBCORE_DIR}/Modules/entriesapi"
-    "${WEBCORE_DIR}/Modules/fetch"
-    "${WEBCORE_DIR}/Modules/filesystem"
-    "${WEBCORE_DIR}/Modules/geolocation"
-    "${WEBCORE_DIR}/Modules/highlight"
-    "${WEBCORE_DIR}/Modules/identity"
-    "${WEBCORE_DIR}/Modules/identity/dummy"
-    "${WEBCORE_DIR}/Modules/identity/protocols"
-    "${WEBCORE_DIR}/Modules/identity/protocols/ISO18013"
-    "${WEBCORE_DIR}/Modules/identity/protocols/openid"
-    "${WEBCORE_DIR}/Modules/indexeddb"
-    "${WEBCORE_DIR}/Modules/indexeddb/client"
-    "${WEBCORE_DIR}/Modules/indexeddb/server"
-    "${WEBCORE_DIR}/Modules/indexeddb/shared"
-    "${WEBCORE_DIR}/Modules/mediacapabilities"
-    "${WEBCORE_DIR}/Modules/mediacontrols"
-    "${WEBCORE_DIR}/Modules/mediarecorder"
-    "${WEBCORE_DIR}/Modules/mediasession"
-    "${WEBCORE_DIR}/Modules/mediasource"
-    "${WEBCORE_DIR}/Modules/mediastream"
-    "${WEBCORE_DIR}/Modules/model-element"
-    "${WEBCORE_DIR}/Modules/model-element/dummy"
-    "${WEBCORE_DIR}/Modules/navigatorcontentutils"
-    "${WEBCORE_DIR}/Modules/notifications"
-    "${WEBCORE_DIR}/Modules/paymentrequest"
-    "${WEBCORE_DIR}/Modules/permissions"
-    "${WEBCORE_DIR}/Modules/pictureinpicture"
-    "${WEBCORE_DIR}/Modules/plugins"
-    "${WEBCORE_DIR}/Modules/push-api"
-    "${WEBCORE_DIR}/Modules/remoteplayback"
-    "${WEBCORE_DIR}/Modules/reporting"
-    "${WEBCORE_DIR}/Modules/screen-wake-lock"
-    "${WEBCORE_DIR}/Modules/speech"
-    "${WEBCORE_DIR}/Modules/storage"
-    "${WEBCORE_DIR}/Modules/streams"
-    "${WEBCORE_DIR}/Modules/system-preview"
-    "${WEBCORE_DIR}/Modules/url-pattern"
-    "${WEBCORE_DIR}/Modules/web-locks"
-    "${WEBCORE_DIR}/Modules/webaudio"
-    "${WEBCORE_DIR}/Modules/webauthn"
-    "${WEBCORE_DIR}/Modules/webauthn/cbor"
-    "${WEBCORE_DIR}/Modules/webauthn/fido"
-    "${WEBCORE_DIR}/Modules/webcodecs"
-    "${WEBCORE_DIR}/Modules/webdatabase"
-    "${WEBCORE_DIR}/Modules/webdriver"
-    "${WEBCORE_DIR}/Modules/websockets"
-    "${WEBCORE_DIR}/Modules/webtransport"
-    "${WEBCORE_DIR}/Modules/webxr"
     "${WEBCORE_DIR}/accessibility"
     "${WEBCORE_DIR}/accessibility/isolatedtree"
     "${WEBCORE_DIR}/animation"
@@ -89,13 +21,8 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/bindings"
     "${WEBCORE_DIR}/bindings/js"
     "${WEBCORE_DIR}/bridge"
-    "${WEBCORE_DIR}/bridge/c"
-    "${WEBCORE_DIR}/bridge/jsc"
     "${WEBCORE_DIR}/contentextensions"
     "${WEBCORE_DIR}/crypto"
-    "${WEBCORE_DIR}/crypto/algorithms"
-    "${WEBCORE_DIR}/crypto/keys"
-    "${WEBCORE_DIR}/crypto/parameters"
     "${WEBCORE_DIR}/css"
     "${WEBCORE_DIR}/css/calc"
     "${WEBCORE_DIR}/css/deprecated-cssom"
@@ -138,11 +65,6 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/html/shadow"
     "${WEBCORE_DIR}/html/track"
     "${WEBCORE_DIR}/inspector"
-    "${WEBCORE_DIR}/inspector/agents"
-    "${WEBCORE_DIR}/inspector/agents/frame"
-    "${WEBCORE_DIR}/inspector/agents/page"
-    "${WEBCORE_DIR}/inspector/agents/worker"
-    "${WEBCORE_DIR}/inspector/hooks"
     "${WEBCORE_DIR}/layout"
     "${WEBCORE_DIR}/layout/formattingContexts"
     "${WEBCORE_DIR}/layout/formattingContexts/block"
@@ -170,7 +92,6 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/page"
     "${WEBCORE_DIR}/page/csp"
     "${WEBCORE_DIR}/page/scrolling"
-    "${WEBCORE_DIR}/page/text-extraction"
     "${WEBCORE_DIR}/platform"
     "${WEBCORE_DIR}/platform/animation"
     "${WEBCORE_DIR}/platform/animation/values"
@@ -194,7 +115,6 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/platform/mediastream"
     "${WEBCORE_DIR}/platform/mediarecorder"
     "${WEBCORE_DIR}/platform/mock"
-    "${WEBCORE_DIR}/platform/mock/mediasource"
     "${WEBCORE_DIR}/platform/network"
     "${WEBCORE_DIR}/platform/sql"
     "${WEBCORE_DIR}/platform/text"
@@ -277,12 +197,6 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/testing"
     "${WEBCORE_DIR}/websockets"
     "${WEBCORE_DIR}/workers"
-    "${WEBCORE_DIR}/workers/service"
-    "${WEBCORE_DIR}/workers/service/background-fetch"
-    "${WEBCORE_DIR}/workers/service/context"
-    "${WEBCORE_DIR}/workers/service/server"
-    "${WEBCORE_DIR}/workers/shared"
-    "${WEBCORE_DIR}/workers/shared/context"
     "${WEBCORE_DIR}/worklets"
     "${WEBCORE_DIR}/xml"
     "${WEBCORE_DIR}/xml/parser"
@@ -302,38 +216,6 @@ set(WebCore_IDL_INCLUDES
     workers
     xml
 
-    Modules/WebGPU
-    Modules/airplay
-    Modules/badge
-    Modules/cache
-    Modules/compression
-    Modules/cookie-store
-    Modules/credentialmanagement
-    Modules/encryptedmedia/legacy
-    Modules/entriesapi
-    Modules/fetch
-    Modules/filesystem
-    Modules/geolocation
-    Modules/highlight
-    Modules/identity
-    Modules/indexeddb
-    Modules/mediacapabilities
-    Modules/mediarecorder
-    Modules/mediastream
-    Modules/model-element
-    Modules/notifications
-    Modules/paymentrequest
-    Modules/permissions
-    Modules/push-api
-    Modules/reporting
-    Modules/speech
-    Modules/storage
-    Modules/streams
-    Modules/web-locks
-    Modules/webaudio
-    Modules/webdatabase
-    Modules/websockets
-    Modules/webtransport
 
     bindings/js
 
@@ -352,578 +234,52 @@ set(WebCore_IDL_INCLUDES
 )
 
 set(WebCore_NON_SVG_IDL_FILES
-    Modules/airplay/WebKitPlaybackTargetAvailabilityEvent.idl
 
-    Modules/async-clipboard/Clipboard.idl
-    Modules/async-clipboard/ClipboardItem.idl
 
-    Modules/audiosession/DOMAudioSession.idl
 
-    Modules/cache/CacheQueryOptions.idl
-    Modules/cache/DOMCache.idl
-    Modules/cache/DOMCacheStorage.idl
-    Modules/cache/MultiCacheQueryOptions.idl
 
-    Modules/compression/CompressionStream.idl
-    Modules/compression/CompressionStreamEncoder.idl
-    Modules/compression/DecompressionStream.idl
-    Modules/compression/DecompressionStreamDecoder.idl
 
-    Modules/contact-picker/ContactInfo.idl
-    Modules/contact-picker/ContactProperty.idl
-    Modules/contact-picker/ContactsManager.idl
-    Modules/contact-picker/ContactsSelectOptions.idl
 
-    Modules/cookie-store/CookieChangeEvent.idl
-    Modules/cookie-store/CookieChangeEventInit.idl
-    Modules/cookie-store/CookieInit.idl
-    Modules/cookie-store/CookieListItem.idl
-    Modules/cookie-store/CookieSameSite.idl
-    Modules/cookie-store/CookieStore.idl
-    Modules/cookie-store/CookieStoreDeleteOptions.idl
-    Modules/cookie-store/CookieStoreGetOptions.idl
-    Modules/cookie-store/CookieStoreManager.idl
-    Modules/cookie-store/ExtendableCookieChangeEvent.idl
-    Modules/cookie-store/ExtendableCookieChangeEventInit.idl
 
-    Modules/credentialmanagement/BasicCredential.idl
-    Modules/credentialmanagement/CredentialCreationOptions.idl
-    Modules/credentialmanagement/CredentialMediationRequirement.idl
-    Modules/credentialmanagement/CredentialRequestOptions.idl
-    Modules/credentialmanagement/CredentialsContainer.idl
-    Modules/credentialmanagement/FederatedCredentialRequestOptions.idl
-    Modules/credentialmanagement/IdentityCredentialRequestOptions.idl
-    Modules/credentialmanagement/OTPCredentialRequestOptions.idl
 
-    Modules/encryptedmedia/MediaKeyEncryptionScheme.idl
-    Modules/encryptedmedia/MediaKeyMessageEvent.idl
-    Modules/encryptedmedia/MediaKeyMessageEventInit.idl
-    Modules/encryptedmedia/MediaKeyMessageType.idl
-    Modules/encryptedmedia/MediaKeySession.idl
-    Modules/encryptedmedia/MediaKeySessionType.idl
-    Modules/encryptedmedia/MediaKeyStatusMap.idl
-    Modules/encryptedmedia/MediaKeySystemAccess.idl
-    Modules/encryptedmedia/MediaKeySystemConfiguration.idl
-    Modules/encryptedmedia/MediaKeySystemMediaCapability.idl
-    Modules/encryptedmedia/MediaKeys.idl
-    Modules/encryptedmedia/MediaKeysRequirement.idl
 
-    Modules/entriesapi/DOMFileSystem.idl
-    Modules/entriesapi/ErrorCallback.idl
-    Modules/entriesapi/FileCallback.idl
-    Modules/entriesapi/FileSystemDirectoryEntry.idl
-    Modules/entriesapi/FileSystemDirectoryReader.idl
-    Modules/entriesapi/FileSystemEntriesCallback.idl
-    Modules/entriesapi/FileSystemEntry.idl
-    Modules/entriesapi/FileSystemEntryCallback.idl
-    Modules/entriesapi/FileSystemFileEntry.idl
 
-    Modules/fetch/FetchHeaders.idl
-    Modules/fetch/FetchReferrerPolicy.idl
-    Modules/fetch/FetchRequest.idl
-    Modules/fetch/FetchRequestCache.idl
-    Modules/fetch/FetchRequestCredentials.idl
-    Modules/fetch/FetchRequestDestination.idl
-    Modules/fetch/FetchRequestInit.idl
-    Modules/fetch/FetchRequestMode.idl
-    Modules/fetch/FetchRequestRedirect.idl
-    Modules/fetch/FetchResponse.idl
-    Modules/fetch/IPAddressSpace.idl
-    Modules/fetch/RequestPriority.idl
 
-    Modules/filesystem/FileSystemDirectoryHandle.idl
-    Modules/filesystem/FileSystemFileHandle.idl
-    Modules/filesystem/FileSystemHandle.idl
-    Modules/filesystem/FileSystemSyncAccessHandle.idl
-    Modules/filesystem/FileSystemWritableFileStream.idl
 
-    Modules/geolocation/Geolocation.idl
-    Modules/geolocation/GeolocationCoordinates.idl
-    Modules/geolocation/GeolocationPosition.idl
-    Modules/geolocation/GeolocationPositionError.idl
-    Modules/geolocation/PositionCallback.idl
-    Modules/geolocation/PositionErrorCallback.idl
-    Modules/geolocation/PositionOptions.idl
 
     Modules/highlight/Highlight.idl
     Modules/highlight/HighlightRegistry.idl
 
-    Modules/identity/DigitalCredential.idl
-    Modules/identity/DigitalCredentialGetRequest.idl
-    Modules/identity/DigitalCredentialPresentationProtocol.idl
-    Modules/identity/DigitalCredentialRequestOptions.idl
-
-    Modules/identity/protocols/ISO18013/MobileDocumentRequest.idl
 
 
-    Modules/indexeddb/IDBCursor.idl
-    Modules/indexeddb/IDBCursorDirection.idl
-    Modules/indexeddb/IDBCursorWithValue.idl
-    Modules/indexeddb/IDBDatabase.idl
-    Modules/indexeddb/IDBFactory.idl
-    Modules/indexeddb/IDBGetAllOptions.idl
-    Modules/indexeddb/IDBIndex.idl
-    Modules/indexeddb/IDBKeyRange.idl
-    Modules/indexeddb/IDBObjectStore.idl
-    Modules/indexeddb/IDBOpenDBRequest.idl
-    Modules/indexeddb/IDBRecord.idl
-    Modules/indexeddb/IDBRequest.idl
-    Modules/indexeddb/IDBTransaction.idl
-    Modules/indexeddb/IDBTransactionDurability.idl
-    Modules/indexeddb/IDBTransactionMode.idl
-    Modules/indexeddb/IDBVersionChangeEvent.idl
-
-    Modules/mediacapabilities/AudioConfiguration.idl
-    Modules/mediacapabilities/ColorGamut.idl
-    Modules/mediacapabilities/HdrMetadataType.idl
-    Modules/mediacapabilities/MediaCapabilities.idl
-    Modules/mediacapabilities/MediaCapabilitiesDecodingInfo.idl
-    Modules/mediacapabilities/MediaCapabilitiesEncodingInfo.idl
-    Modules/mediacapabilities/MediaCapabilitiesInfo.idl
-    Modules/mediacapabilities/MediaConfiguration.idl
-    Modules/mediacapabilities/MediaDecodingConfiguration.idl
-    Modules/mediacapabilities/MediaDecodingType.idl
-    Modules/mediacapabilities/MediaEncodingConfiguration.idl
-    Modules/mediacapabilities/MediaEncodingType.idl
-    Modules/mediacapabilities/TransferFunction.idl
-    Modules/mediacapabilities/VideoConfiguration.idl
-
-    Modules/mediacontrols/MediaControlsContextMenuItem.idl
-    Modules/mediacontrols/MediaControlsHost.idl
-    Modules/mediacontrols/MediaControlsUtils.idl
-
-    Modules/mediarecorder/BlobEvent.idl
-    Modules/mediarecorder/MediaRecorder.idl
-    Modules/mediarecorder/MediaRecorderErrorEvent.idl
-
-    Modules/mediasession/MediaImage.idl
-    Modules/mediasession/MediaMetadata.idl
-    Modules/mediasession/MediaMetadataInit.idl
-    Modules/mediasession/MediaPositionState.idl
-    Modules/mediasession/MediaSession.idl
-    Modules/mediasession/MediaSessionAction.idl
-    Modules/mediasession/MediaSessionActionDetails.idl
-    Modules/mediasession/MediaSessionActionHandler.idl
-    Modules/mediasession/MediaSessionCaptionTrack.idl
-    Modules/mediasession/MediaSessionCoordinator.idl
-    Modules/mediasession/MediaSessionCoordinatorState.idl
-    Modules/mediasession/MediaSessionPlaybackState.idl
-    Modules/mediasession/MediaSessionReadyState.idl
-
-    Modules/mediasource/BufferedChangeEvent.idl
-    Modules/mediasource/ManagedMediaSource.idl
-    Modules/mediasource/ManagedSourceBuffer.idl
-    Modules/mediasource/MediaSource.idl
-    Modules/mediasource/MediaSourceHandle.idl
-    Modules/mediasource/MediaSourceInit.idl
-    Modules/mediasource/SourceBuffer.idl
-    Modules/mediasource/SourceBufferList.idl
-    Modules/mediasource/VideoPlaybackQuality.idl
-
-    Modules/mediastream/CanvasCaptureMediaStreamTrack.idl
-    Modules/mediastream/DoubleRange.idl
-    Modules/mediastream/FillLightMode.idl
-    Modules/mediastream/ImageCapture.idl
-    Modules/mediastream/InputDeviceInfo.idl
-    Modules/mediastream/LongRange.idl
-    Modules/mediastream/MediaDeviceInfo.idl
-    Modules/mediastream/MediaDevices.idl
-    Modules/mediastream/MediaSettingsRange.idl
-    Modules/mediastream/MediaStream.idl
-    Modules/mediastream/MediaStreamTrack.idl
-    Modules/mediastream/MediaStreamTrackEvent.idl
-    Modules/mediastream/MediaStreamTrackHandle.idl
-    Modules/mediastream/MediaStreamTrackProcessor.idl
-    Modules/mediastream/MediaTrackCapabilities.idl
-    Modules/mediastream/MediaTrackConstraints.idl
-    Modules/mediastream/MediaTrackSupportedConstraints.idl
-    Modules/mediastream/MeteringMode.idl
-    Modules/mediastream/OverconstrainedError.idl
-    Modules/mediastream/OverconstrainedErrorEvent.idl
-    Modules/mediastream/PhotoCapabilities.idl
-    Modules/mediastream/PhotoSettings.idl
-    Modules/mediastream/RTCAnswerOptions.idl
-    Modules/mediastream/RTCCertificate.idl
-    Modules/mediastream/RTCConfiguration.idl
-    Modules/mediastream/RTCDTMFSender.idl
-    Modules/mediastream/RTCDTMFToneChangeEvent.idl
-    Modules/mediastream/RTCDataChannel.idl
-    Modules/mediastream/RTCDataChannelEvent.idl
-    Modules/mediastream/RTCDegradationPreference.idl
-    Modules/mediastream/RTCDtlsTransport.idl
-    Modules/mediastream/RTCDtlsTransportState.idl
-    Modules/mediastream/RTCEncodedAudioFrame.idl
-    Modules/mediastream/RTCEncodedStreams.idl
-    Modules/mediastream/RTCEncodedVideoFrame.idl
-    Modules/mediastream/RTCError.idl
-    Modules/mediastream/RTCErrorDetailType.idl
-    Modules/mediastream/RTCErrorEvent.idl
-    Modules/mediastream/RTCIceCandidate.idl
-    Modules/mediastream/RTCIceCandidateInit.idl
-    Modules/mediastream/RTCIceCandidateType.idl
-    Modules/mediastream/RTCIceComponent.idl
-    Modules/mediastream/RTCIceConnectionState.idl
-    Modules/mediastream/RTCIceGatheringState.idl
-    Modules/mediastream/RTCIceProtocol.idl
-    Modules/mediastream/RTCIceRole.idl
-    Modules/mediastream/RTCIceServer.idl
-    Modules/mediastream/RTCIceServerTransportProtocol.idl
-    Modules/mediastream/RTCIceTcpCandidateType.idl
-    Modules/mediastream/RTCIceTransport.idl
-    Modules/mediastream/RTCIceTransportState.idl
-    Modules/mediastream/RTCLocalSessionDescriptionInit.idl
-    Modules/mediastream/RTCOfferAnswerOptions.idl
-    Modules/mediastream/RTCOfferOptions.idl
-    Modules/mediastream/RTCPeerConnection.idl
-    Modules/mediastream/RTCPeerConnectionIceErrorEvent.idl
-    Modules/mediastream/RTCPeerConnectionIceEvent.idl
-    Modules/mediastream/RTCPeerConnectionState.idl
-    Modules/mediastream/RTCPriorityType.idl
-    Modules/mediastream/RTCRtcpParameters.idl
-    Modules/mediastream/RTCRtpCapabilities.idl
-    Modules/mediastream/RTCRtpCodec.idl
-    Modules/mediastream/RTCRtpCodecParameters.idl
-    Modules/mediastream/RTCRtpCodingParameters.idl
-    Modules/mediastream/RTCRtpContributingSource.idl
-    Modules/mediastream/RTCRtpEncodingParameters.idl
-    Modules/mediastream/RTCRtpHeaderExtensionParameters.idl
-    Modules/mediastream/RTCRtpParameters.idl
-    Modules/mediastream/RTCRtpReceiver.idl
-    Modules/mediastream/RTCRtpSFrameTransformErrorEvent.idl
-    Modules/mediastream/RTCRtpScriptTransform.idl
-    Modules/mediastream/RTCRtpScriptTransformer.idl
-    Modules/mediastream/RTCRtpSendParameters.idl
-    Modules/mediastream/RTCRtpSender.idl
-    Modules/mediastream/RTCRtpSynchronizationSource.idl
-    Modules/mediastream/RTCRtpTransceiver.idl
-    Modules/mediastream/RTCRtpTransceiverDirection.idl
-    Modules/mediastream/RTCSctpTransport.idl
-    Modules/mediastream/RTCSctpTransportState.idl
-    Modules/mediastream/RTCSdpType.idl
-    Modules/mediastream/RTCSessionDescription.idl
-    Modules/mediastream/RTCSessionDescriptionInit.idl
-    Modules/mediastream/RTCSignalingState.idl
-    Modules/mediastream/RTCStatsReport.idl
-    Modules/mediastream/RTCTrackEvent.idl
-    Modules/mediastream/RTCTransformEvent.idl
-    Modules/mediastream/RedEyeReduction.idl
-    Modules/mediastream/VideoTrackGenerator.idl
-
-    Modules/model-element/HTMLModelElement.idl
-    Modules/model-element/HTMLModelElementCamera.idl
-
-    Modules/notifications/Notification.idl
-    Modules/notifications/NotificationDirection.idl
-    Modules/notifications/NotificationEvent.idl
-    Modules/notifications/NotificationOptions.idl
-    Modules/notifications/NotificationPermission.idl
-    Modules/notifications/NotificationPermissionCallback.idl
-
-    Modules/paymentrequest/AddressErrors.idl
-    Modules/paymentrequest/MerchantValidationEvent.idl
-    Modules/paymentrequest/PayerErrorFields.idl
-    Modules/paymentrequest/PaymentAddress.idl
-    Modules/paymentrequest/PaymentComplete.idl
-    Modules/paymentrequest/PaymentCompleteDetails.idl
-    Modules/paymentrequest/PaymentCurrencyAmount.idl
-    Modules/paymentrequest/PaymentDetailsBase.idl
-    Modules/paymentrequest/PaymentDetailsInit.idl
-    Modules/paymentrequest/PaymentDetailsModifier.idl
-    Modules/paymentrequest/PaymentDetailsUpdate.idl
-    Modules/paymentrequest/PaymentItem.idl
-    Modules/paymentrequest/PaymentMethodChangeEvent.idl
-    Modules/paymentrequest/PaymentMethodData.idl
-    Modules/paymentrequest/PaymentOptions.idl
-    Modules/paymentrequest/PaymentRequest.idl
-    Modules/paymentrequest/PaymentRequestUpdateEvent.idl
-    Modules/paymentrequest/PaymentRequestUpdateEventInit.idl
-    Modules/paymentrequest/PaymentResponse.idl
-    Modules/paymentrequest/PaymentShippingOption.idl
-    Modules/paymentrequest/PaymentShippingType.idl
-    Modules/paymentrequest/PaymentValidationErrors.idl
-
-    Modules/permissions/PermissionDescriptor.idl
-    Modules/permissions/PermissionName.idl
-    Modules/permissions/PermissionState.idl
-    Modules/permissions/PermissionStatus.idl
-    Modules/permissions/Permissions.idl
-
-    Modules/pictureinpicture/PictureInPictureEvent.idl
-    Modules/pictureinpicture/PictureInPictureWindow.idl
-
-    Modules/push-api/PushEncryptionKeyName.idl
-    Modules/push-api/PushEvent.idl
-    Modules/push-api/PushEventInit.idl
-    Modules/push-api/PushManager.idl
-    Modules/push-api/PushMessageData.idl
-    Modules/push-api/PushPermissionState.idl
-    Modules/push-api/PushSubscription.idl
-    Modules/push-api/PushSubscriptionChangeEvent.idl
-    Modules/push-api/PushSubscriptionChangeEventInit.idl
-    Modules/push-api/PushSubscriptionJSON.idl
-    Modules/push-api/PushSubscriptionOptions.idl
-    Modules/push-api/PushSubscriptionOptionsInit.idl
-
-    Modules/remoteplayback/RemotePlayback.idl
-    Modules/remoteplayback/RemotePlaybackAvailabilityCallback.idl
-
-    Modules/reporting/DeprecationReportBody.idl
-    Modules/reporting/IntegrityPolicyViolationReportBody.idl
-    Modules/reporting/Report.idl
-    Modules/reporting/ReportBody.idl
-    Modules/reporting/ReportingObserver.idl
-    Modules/reporting/ReportingObserverCallback.idl
-    Modules/reporting/TestReportBody.idl
-
-    Modules/screen-wake-lock/WakeLock.idl
-    Modules/screen-wake-lock/WakeLockSentinel.idl
-    Modules/screen-wake-lock/WakeLockType.idl
-
-    Modules/speech/SpeechRecognitionErrorEvent.idl
-    Modules/speech/SpeechRecognition.idl
-    Modules/speech/SpeechRecognitionAlternative.idl
-    Modules/speech/SpeechRecognitionErrorCode.idl
-    Modules/speech/SpeechRecognitionEvent.idl
-    Modules/speech/SpeechRecognitionResult.idl
-    Modules/speech/SpeechRecognitionResultList.idl
-    Modules/speech/SpeechSynthesisErrorEventInit.idl
-    Modules/speech/SpeechSynthesis.idl
-    Modules/speech/SpeechSynthesisErrorCode.idl
-    Modules/speech/SpeechSynthesisErrorEvent.idl
-    Modules/speech/SpeechSynthesisEvent.idl
-    Modules/speech/SpeechSynthesisEventInit.idl
-    Modules/speech/SpeechSynthesisUtterance.idl
-    Modules/speech/SpeechSynthesisVoice.idl
-
-    Modules/storage/StorageManager.idl
-
-    Modules/streams/ByteLengthQueuingStrategy.idl
-    Modules/streams/CountQueuingStrategy.idl
-    Modules/streams/QueuingStrategy.idl
-    Modules/streams/QueuingStrategySize.idl
-    Modules/streams/ReadableByteStreamController.idl
-    Modules/streams/ReadableStreamBYOBReader.idl
-    Modules/streams/ReadableStreamBYOBRequest.idl
-    Modules/streams/ReadableStream.idl
-    Modules/streams/ReadableStreamDefaultController.idl
-    Modules/streams/ReadableStreamDefaultReader.idl
-    Modules/streams/ReadableStreamReadResult.idl
-    Modules/streams/ReadableStreamSource.idl
-    Modules/streams/ReadableStreamType.idl
-    Modules/streams/StreamPipeOptions.idl
-    Modules/streams/TransformStream.idl
-    Modules/streams/TransformStreamDefaultController.idl
-    Modules/streams/UnderlyingSource.idl
-    Modules/streams/UnderlyingSourceCancelCallback.idl
-    Modules/streams/UnderlyingSourcePullCallback.idl
-    Modules/streams/UnderlyingSourceStartCallback.idl
-    Modules/streams/WritableStream.idl
-    Modules/streams/WritableStreamDefaultController.idl
-    Modules/streams/WritableStreamDefaultWriter.idl
-    Modules/streams/WritableStreamSink.idl
-
-    Modules/url-pattern/URLPattern.idl
-    Modules/url-pattern/URLPatternInit.idl
-    Modules/url-pattern/URLPatternOptions.idl
-    Modules/url-pattern/URLPatternResult.idl
-
-    Modules/web-locks/WebLock.idl
-    Modules/web-locks/WebLockGrantedCallback.idl
-    Modules/web-locks/WebLockManager.idl
-    Modules/web-locks/WebLockManagerSnapshot.idl
-    Modules/web-locks/WebLockMode.idl
-
-    Modules/webaudio/AnalyserNode.idl
-    Modules/webaudio/AnalyserOptions.idl
-    Modules/webaudio/AudioBuffer.idl
-    Modules/webaudio/AudioBufferCallback.idl
-    Modules/webaudio/AudioBufferOptions.idl
-    Modules/webaudio/AudioBufferSourceNode.idl
-    Modules/webaudio/AudioBufferSourceOptions.idl
-    Modules/webaudio/AudioContext.idl
-    Modules/webaudio/AudioContextLatencyCategory.idl
-    Modules/webaudio/AudioContextOptions.idl
-    Modules/webaudio/AudioContextState.idl
-    Modules/webaudio/AudioDestinationNode.idl
-    Modules/webaudio/AudioListener.idl
-    Modules/webaudio/AudioNode.idl
-    Modules/webaudio/AudioNodeOptions.idl
-    Modules/webaudio/AudioParam.idl
-    Modules/webaudio/AudioParamDescriptor.idl
-    Modules/webaudio/AudioParamMap.idl
-    Modules/webaudio/AudioProcessingEvent.idl
-    Modules/webaudio/AudioProcessingEventInit.idl
-    Modules/webaudio/AudioScheduledSourceNode.idl
-    Modules/webaudio/AudioTimestamp.idl
-    Modules/webaudio/AudioWorklet.idl
-    Modules/webaudio/AudioWorkletGlobalScope.idl
-    Modules/webaudio/AudioWorkletNode.idl
-    Modules/webaudio/AudioWorkletNodeOptions.idl
-    Modules/webaudio/AudioWorkletProcessor.idl
-    Modules/webaudio/AudioWorkletProcessorConstructor.idl
-    Modules/webaudio/AutomationRate.idl
-    Modules/webaudio/BaseAudioContext.idl
-    Modules/webaudio/BiquadFilterNode.idl
-    Modules/webaudio/BiquadFilterOptions.idl
-    Modules/webaudio/BiquadFilterType.idl
-    Modules/webaudio/ChannelCountMode.idl
-    Modules/webaudio/ChannelInterpretation.idl
-    Modules/webaudio/ChannelMergerNode.idl
-    Modules/webaudio/ChannelMergerOptions.idl
-    Modules/webaudio/ChannelSplitterNode.idl
-    Modules/webaudio/ChannelSplitterOptions.idl
-    Modules/webaudio/ConstantSourceNode.idl
-    Modules/webaudio/ConstantSourceOptions.idl
-    Modules/webaudio/ConvolverNode.idl
-    Modules/webaudio/ConvolverOptions.idl
-    Modules/webaudio/DelayNode.idl
-    Modules/webaudio/DelayOptions.idl
-    Modules/webaudio/DistanceModelType.idl
-    Modules/webaudio/DynamicsCompressorNode.idl
-    Modules/webaudio/DynamicsCompressorOptions.idl
-    Modules/webaudio/GainNode.idl
-    Modules/webaudio/GainOptions.idl
-    Modules/webaudio/IIRFilterNode.idl
-    Modules/webaudio/IIRFilterOptions.idl
-    Modules/webaudio/MediaElementAudioSourceNode.idl
-    Modules/webaudio/MediaElementAudioSourceOptions.idl
-    Modules/webaudio/MediaStreamAudioDestinationNode.idl
-    Modules/webaudio/MediaStreamAudioSourceNode.idl
-    Modules/webaudio/MediaStreamAudioSourceOptions.idl
-    Modules/webaudio/OfflineAudioCompletionEvent.idl
-    Modules/webaudio/OfflineAudioCompletionEventInit.idl
-    Modules/webaudio/OfflineAudioContext.idl
-    Modules/webaudio/OfflineAudioContextOptions.idl
-    Modules/webaudio/OscillatorNode.idl
-    Modules/webaudio/OscillatorOptions.idl
-    Modules/webaudio/OscillatorType.idl
-    Modules/webaudio/OverSampleType.idl
-    Modules/webaudio/PannerNode.idl
-    Modules/webaudio/PannerOptions.idl
-    Modules/webaudio/PanningModelType.idl
-    Modules/webaudio/PeriodicWave.idl
-    Modules/webaudio/PeriodicWaveConstraints.idl
-    Modules/webaudio/PeriodicWaveOptions.idl
-    Modules/webaudio/StereoPannerNode.idl
-    Modules/webaudio/StereoPannerOptions.idl
-    Modules/webaudio/ScriptProcessorNode.idl
-    Modules/webaudio/WaveShaperNode.idl
-    Modules/webaudio/WaveShaperOptions.idl
-
-    Modules/webauthn/AllAcceptedCredentialsOptions.idl
-    Modules/webauthn/AttestationConveyancePreference.idl
-    Modules/webauthn/AuthenticationExtensionsClientInputs.idl
-    Modules/webauthn/AuthenticationExtensionsClientInputsJSON.idl
-    Modules/webauthn/AuthenticationExtensionsClientOutputs.idl
-    Modules/webauthn/AuthenticationExtensionsClientOutputsJSON.idl
-    Modules/webauthn/AuthenticationResponseJSON.idl
-    Modules/webauthn/AuthenticatorAssertionResponse.idl
-    Modules/webauthn/AuthenticatorAttachment.idl
-    Modules/webauthn/AuthenticatorAttestationResponse.idl
-    Modules/webauthn/AuthenticatorResponse.idl
-    Modules/webauthn/AuthenticatorSelectionCriteria.idl
-    Modules/webauthn/AuthenticatorTransport.idl
-    Modules/webauthn/CredentialPropertiesOutput.idl
-    Modules/webauthn/CurrentUserDetailsOptions.idl
-    Modules/webauthn/PublicKeyCredential.idl
-    Modules/webauthn/PublicKeyCredentialCreationOptions.idl
-    Modules/webauthn/PublicKeyCredentialCreationOptionsJSON.idl
-    Modules/webauthn/PublicKeyCredentialDescriptor.idl
-    Modules/webauthn/PublicKeyCredentialDescriptorJSON.idl
-    Modules/webauthn/PublicKeyCredentialEntity.idl
-    Modules/webauthn/PublicKeyCredentialParameters.idl
-    Modules/webauthn/PublicKeyCredentialRequestOptions.idl
-    Modules/webauthn/PublicKeyCredentialRequestOptionsJSON.idl
-    Modules/webauthn/PublicKeyCredentialRpEntity.idl
-    Modules/webauthn/PublicKeyCredentialType.idl
-    Modules/webauthn/PublicKeyCredentialUserEntity.idl
-    Modules/webauthn/PublicKeyCredentialUserEntityJSON.idl
-    Modules/webauthn/RegistrationResponseJSON.idl
-    Modules/webauthn/ResidentKeyRequirement.idl
-    Modules/webauthn/UnknownCredentialOptions.idl
-    Modules/webauthn/UserVerificationRequirement.idl
-
-    Modules/webcodecs/AacEncoderConfig.idl
-    Modules/webcodecs/AudioSampleFormat.idl
-    Modules/webcodecs/AvcEncoderConfig.idl
-    Modules/webcodecs/BitrateMode.idl
-    Modules/webcodecs/FlacEncoderConfig.idl
-    Modules/webcodecs/HardwareAcceleration.idl
-    Modules/webcodecs/LatencyMode.idl
-    Modules/webcodecs/OpusEncoderConfig.idl
-    Modules/webcodecs/PlaneLayout.idl
-    Modules/webcodecs/VideoColorPrimaries.idl
-    Modules/webcodecs/VideoColorSpace.idl
-    Modules/webcodecs/VideoColorSpaceInit.idl
-    Modules/webcodecs/VideoMatrixCoefficients.idl
-    Modules/webcodecs/VideoPixelFormat.idl
-    Modules/webcodecs/VideoTransferCharacteristics.idl
-    Modules/webcodecs/WebCodecsAlphaOption.idl
-    Modules/webcodecs/WebCodecsAudioData.idl
-    Modules/webcodecs/WebCodecsAudioDataOutputCallback.idl
-    Modules/webcodecs/WebCodecsAudioDecoder.idl
-    Modules/webcodecs/WebCodecsAudioDecoderConfig.idl
-    Modules/webcodecs/WebCodecsAudioDecoderSupport.idl
-    Modules/webcodecs/WebCodecsAudioEncoder.idl
-    Modules/webcodecs/WebCodecsAudioEncoderConfig.idl
-    Modules/webcodecs/WebCodecsAudioEncoderSupport.idl
-    Modules/webcodecs/WebCodecsCodecState.idl
-    Modules/webcodecs/WebCodecsEncodedAudioChunk.idl
-    Modules/webcodecs/WebCodecsEncodedAudioChunkMetadata.idl
-    Modules/webcodecs/WebCodecsEncodedAudioChunkOutputCallback.idl
-    Modules/webcodecs/WebCodecsEncodedAudioChunkType.idl
-    Modules/webcodecs/WebCodecsEncodedVideoChunk.idl
-    Modules/webcodecs/WebCodecsEncodedVideoChunkMetadata.idl
-    Modules/webcodecs/WebCodecsEncodedVideoChunkOutputCallback.idl
-    Modules/webcodecs/WebCodecsEncodedVideoChunkType.idl
-    Modules/webcodecs/WebCodecsErrorCallback.idl
-    Modules/webcodecs/WebCodecsSvcOutputMetadata.idl
-    Modules/webcodecs/WebCodecsVideoDecoder.idl
-    Modules/webcodecs/WebCodecsVideoDecoderConfig.idl
-    Modules/webcodecs/WebCodecsVideoDecoderSupport.idl
-    Modules/webcodecs/WebCodecsVideoEncoder.idl
-    Modules/webcodecs/WebCodecsVideoEncoderConfig.idl
-    Modules/webcodecs/WebCodecsVideoEncoderEncodeOptions.idl
-    Modules/webcodecs/WebCodecsVideoEncoderSupport.idl
-    Modules/webcodecs/WebCodecsVideoFrame.idl
-    Modules/webcodecs/WebCodecsVideoFrameOutputCallback.idl
-
-    Modules/webdatabase/Database.idl
-    Modules/webdatabase/DatabaseCallback.idl
-    Modules/webdatabase/SQLError.idl
-    Modules/webdatabase/SQLResultSet.idl
-    Modules/webdatabase/SQLResultSetRowList.idl
-    Modules/webdatabase/SQLStatementCallback.idl
-    Modules/webdatabase/SQLStatementErrorCallback.idl
-    Modules/webdatabase/SQLTransaction.idl
-    Modules/webdatabase/SQLTransactionCallback.idl
-    Modules/webdatabase/SQLTransactionErrorCallback.idl
 
 
-    Modules/websockets/CloseEvent.idl
-    Modules/websockets/WebSocket.idl
 
-    Modules/webtransport/WebTransport.idl
-    Modules/webtransport/WebTransportBidirectionalStream.idl
-    Modules/webtransport/WebTransportCloseInfo.idl
-    Modules/webtransport/WebTransportCongestionControl.idl
-    Modules/webtransport/WebTransportConnectionStats.idl
-    Modules/webtransport/WebTransportDatagramDuplexStream.idl
-    Modules/webtransport/WebTransportDatagramStats.idl
-    Modules/webtransport/WebTransportDatagramsWritable.idl
-    Modules/webtransport/WebTransportError.idl
-    Modules/webtransport/WebTransportErrorOptions.idl
-    Modules/webtransport/WebTransportErrorSource.idl
-    Modules/webtransport/WebTransportHash.idl
-    Modules/webtransport/WebTransportOptions.idl
-    Modules/webtransport/WebTransportReceiveStream.idl
-    Modules/webtransport/WebTransportReceiveStreamStats.idl
-    Modules/webtransport/WebTransportReliabilityMode.idl
-    Modules/webtransport/WebTransportSendGroup.idl
-    Modules/webtransport/WebTransportSendOptions.idl
-    Modules/webtransport/WebTransportSendStream.idl
-    Modules/webtransport/WebTransportSendStreamOptions.idl
-    Modules/webtransport/WebTransportSendStreamStats.idl
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     animation/AnimationEffect.idl
@@ -939,8 +295,6 @@ set(WebCore_NON_SVG_IDL_FILES
     animation/CompositeOperationOrAuto.idl
     animation/ComputedEffectTiming.idl
     animation/CustomAnimationOptions.idl
-    animation/CustomEffect.idl
-    animation/CustomEffectCallback.idl
     animation/DocumentTimeline.idl
     animation/DocumentTimelineOptions.idl
     animation/EffectTiming.idl
@@ -960,37 +314,8 @@ set(WebCore_NON_SVG_IDL_FILES
     animation/ViewTimelineOptions.idl
     animation/WebAnimation.idl
 
-    crypto/CryptoAlgorithmParameters.idl
-    crypto/CryptoKey.idl
-    crypto/CryptoKeyPair.idl
-    crypto/CryptoKeyUsage.idl
-    crypto/JsonWebKey.idl
-    crypto/RsaOtherPrimesInfo.idl
-    crypto/SubtleCrypto.idl
 
-    crypto/keys/CryptoAesKeyAlgorithm.idl
-    crypto/keys/CryptoEcKeyAlgorithm.idl
-    crypto/keys/CryptoHmacKeyAlgorithm.idl
-    crypto/keys/CryptoKeyAlgorithm.idl
-    crypto/keys/CryptoRsaHashedKeyAlgorithm.idl
-    crypto/keys/CryptoRsaKeyAlgorithm.idl
 
-    crypto/parameters/AesCbcCfbParams.idl
-    crypto/parameters/AesCtrParams.idl
-    crypto/parameters/AesGcmParams.idl
-    crypto/parameters/AesKeyParams.idl
-    crypto/parameters/EcKeyParams.idl
-    crypto/parameters/EcdhKeyDeriveParams.idl
-    crypto/parameters/EcdsaParams.idl
-    crypto/parameters/HkdfParams.idl
-    crypto/parameters/HmacKeyParams.idl
-    crypto/parameters/Pbkdf2Params.idl
-    crypto/parameters/RsaHashedImportParams.idl
-    crypto/parameters/RsaHashedKeyGenParams.idl
-    crypto/parameters/RsaKeyGenParams.idl
-    crypto/parameters/RsaOaepParams.idl
-    crypto/parameters/RsaPssParams.idl
-    crypto/parameters/X25519Params.idl
 
     css/CSSConditionRule.idl
     css/CSSContainerRule.idl
@@ -1013,7 +338,6 @@ set(WebCore_NON_SVG_IDL_FILES
     css/CSSNestedDeclarations.idl
     css/CSSPageDescriptors.idl
     css/CSSPageRule.idl
-    css/CSSPaintCallback.idl
     css/CSSPaintSize.idl
     css/CSSPositionTryDescriptors.idl
     css/CSSPositionTryRule.idl
@@ -1095,7 +419,6 @@ set(WebCore_NON_SVG_IDL_FILES
     css/typedom/transform/CSSTransformValue.idl
     css/typedom/transform/CSSTranslate.idl
 
-    dom/AbortAlgorithm.idl
     dom/AbortController.idl
     dom/AbortSignal.idl
     dom/AbstractRange.idl
@@ -1103,7 +426,6 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/AriaNotifyOptions.idl
     dom/Attr.idl
     dom/BeforeUnloadEvent.idl
-    dom/BroadcastChannel.idl
     dom/CDATASection.idl
     dom/CaretPosition.idl
     dom/CaretPositionFromPointOptions.idl
@@ -1145,8 +467,6 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/DragEvent.idl
     dom/Element.idl
     dom/ElementCreationOptions.idl
-    dom/ElementInternals.idl
-    dom/ErrorEvent.idl
     dom/Event.idl
     dom/EventInit.idl
     dom/EventListenerOptions.idl
@@ -1158,16 +478,9 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/FullscreenOptions.idl
     dom/GetHTMLOptions.idl
     dom/HashChangeEvent.idl
-    dom/IdleDeadline.idl
-    dom/IdleRequestCallback.idl
-    dom/IdleRequestOptions.idl
     dom/ImportNodeOptions.idl
     dom/InputEvent.idl
     dom/KeyboardEvent.idl
-    dom/MapperCallback.idl
-    dom/MessageChannel.idl
-    dom/MessageEvent.idl
-    dom/MessagePort.idl
     dom/MouseEvent.idl
     dom/MouseEventInit.idl
     dom/MutationCallback.idl
@@ -1179,74 +492,43 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/NodeFilter.idl
     dom/NodeIterator.idl
     dom/NodeList.idl
-    dom/Observable.idl
-    dom/ObservableInspector.idl
-    dom/ObservableInspectorAbortCallback.idl
     dom/PageRevealEvent.idl
     dom/PageSwapEvent.idl
     dom/PageTransitionEvent.idl
     dom/PointerEvent.idl
     dom/PointerLockOptions.idl
-    dom/PopStateEvent.idl
-    dom/PredicateCallback.idl
     dom/ProcessingInstruction.idl
     dom/ProgressEvent.idl
-    dom/PromiseRejectionEvent.idl
     dom/Range.idl
-    dom/ReducerCallback.idl
-    dom/RequestAnimationFrameCallback.idl
     dom/SecurityPolicyViolationEvent.idl
     dom/SecurityPolicyViolationEventDisposition.idl
     dom/ShadowRoot.idl
     dom/ShadowRootInit.idl
     dom/ShadowRootMode.idl
     dom/SlotAssignmentMode.idl
-    dom/StartViewTransitionOptions.idl
     dom/StaticRange.idl
     dom/StringCallback.idl
     dom/SubscribeOptions.idl
-    dom/Subscriber.idl
-    dom/SubscriberCallback.idl
-    dom/SubscriptionObserver.idl
-    dom/SubscriptionObserverCallback.idl
     dom/Text.idl
-    dom/TextDecoder.idl
-    dom/TextDecoderStream.idl
-    dom/TextDecoderStreamDecoder.idl
-    dom/TextEncoder.idl
-    dom/TextEncoderStream.idl
-    dom/TextEncoderStreamEncoder.idl
     dom/TextEvent.idl
     dom/ToggleEvent.idl
     dom/Touch.idl
     dom/TouchEvent.idl
     dom/TouchList.idl
     dom/TreeWalker.idl
-    dom/TrustedHTML.idl
-    dom/TrustedScript.idl
-    dom/TrustedScriptURL.idl
-    dom/TrustedTypePolicy.idl
-    dom/TrustedTypePolicyFactory.idl
-    dom/TrustedTypePolicyOptions.idl
     dom/UIEvent.idl
     dom/UIEventInit.idl
     dom/ValidityStateFlags.idl
     dom/ViewTransition.idl
     dom/ViewTransitionTypeSet.idl
-    dom/ViewTransitionUpdateCallback.idl
     dom/VisibilityState.idl
-    dom/VisitorCallback.idl
     dom/WheelEvent.idl
     dom/XMLDocument.idl
 
     fileapi/Blob.idl
-    fileapi/BlobCallback.idl
-    fileapi/BlobPropertyBag.idl
     fileapi/EndingType.idl
     fileapi/File.idl
     fileapi/FileList.idl
-    fileapi/FileReader.idl
-    fileapi/FileReaderSync.idl
 
     html/CaptionDisplaySettingsOptions.idl
     html/DOMFormData.idl
@@ -1255,35 +537,27 @@ set(WebCore_NON_SVG_IDL_FILES
     html/HTMLAllCollection.idl
     html/HTMLAnchorElement.idl
     html/HTMLAreaElement.idl
-    html/HTMLAttachmentElement.idl
-    html/HTMLAudioElement.idl
     html/HTMLBRElement.idl
     html/HTMLBaseElement.idl
     html/HTMLBodyElement.idl
     html/HTMLButtonElement.idl
-    html/HTMLCanvasElement.idl
     html/HTMLCollection.idl
     html/HTMLDListElement.idl
     html/HTMLDataElement.idl
     html/HTMLDataListElement.idl
     html/HTMLDetailsElement.idl
-    html/HTMLDialogElement.idl
     html/HTMLDirectoryElement.idl
     html/HTMLDivElement.idl
     html/HTMLDocument.idl
     html/HTMLElement.idl
-    html/HTMLEmbedElement.idl
     html/HTMLFieldSetElement.idl
     html/HTMLFontElement.idl
     html/HTMLFormControlsCollection.idl
     html/HTMLFormElement.idl
-    html/HTMLFrameElement.idl
-    html/HTMLFrameSetElement.idl
     html/HTMLHRElement.idl
     html/HTMLHeadElement.idl
     html/HTMLHeadingElement.idl
     html/HTMLHtmlElement.idl
-    html/HTMLIFrameElement.idl
     html/HTMLImageElement.idl
     html/HTMLInputElement.idl
     html/HTMLLIElement.idl
@@ -1291,20 +565,16 @@ set(WebCore_NON_SVG_IDL_FILES
     html/HTMLLegendElement.idl
     html/HTMLLinkElement.idl
     html/HTMLMapElement.idl
-    html/HTMLMarqueeElement.idl
-    html/HTMLMediaElement.idl
     html/HTMLMenuElement.idl
     html/HTMLMetaElement.idl
     html/HTMLMeterElement.idl
     html/HTMLModElement.idl
     html/HTMLOListElement.idl
-    html/HTMLObjectElement.idl
     html/HTMLOptGroupElement.idl
     html/HTMLOptionElement.idl
     html/HTMLOptionsCollection.idl
     html/HTMLOutputElement.idl
     html/HTMLParagraphElement.idl
-    html/HTMLParamElement.idl
     html/HTMLPictureElement.idl
     html/HTMLPreElement.idl
     html/HTMLProgressElement.idl
@@ -1326,125 +596,37 @@ set(WebCore_NON_SVG_IDL_FILES
     html/HTMLTextAreaElement.idl
     html/HTMLTimeElement.idl
     html/HTMLTitleElement.idl
-    html/HTMLTrackElement.idl
     html/HTMLUListElement.idl
     html/HTMLUnknownElement.idl
-    html/HTMLVideoElement.idl
-    html/ImageBitmap.idl
-    html/ImageBitmapOptions.idl
-    html/ImageData.idl
-    html/ImageDataPixelFormat.idl
-    html/ImageDataSettings.idl
-    html/MediaController.idl
-    html/MediaEncryptedEvent.idl
     html/MediaError.idl
-    html/OffscreenCanvas.idl
-    html/Origin.idl
     html/RadioNodeList.idl
     html/ResolvedCaptionDisplaySettingsOptions.idl
     html/SubmitEvent.idl
     html/TextMetrics.idl
-    html/TimeRanges.idl
     html/URLSearchParams.idl
-    html/UserActivation.idl
     html/ValidityState.idl
     html/VideoFrameMetadata.idl
     html/VideoFrameRequestCallback.idl
     html/VoidCallback.idl
 
-    html/canvas/CanvasDirection.idl
-    html/canvas/CanvasFillRule.idl
-    html/canvas/CanvasGradient.idl
-    html/canvas/CanvasLineCap.idl
-    html/canvas/CanvasLineJoin.idl
-    html/canvas/CanvasPattern.idl
-    html/canvas/CanvasRenderingContext2D.idl
-    html/canvas/CanvasRenderingContext2DSettings.idl
-    html/canvas/CanvasTextAlign.idl
-    html/canvas/CanvasTextBaseline.idl
-    html/canvas/ImageBitmapRenderingContext.idl
-    html/canvas/ImageBitmapRenderingContextSettings.idl
-    html/canvas/ImageSmoothingQuality.idl
-    html/canvas/OffscreenCanvasRenderingContext2D.idl
-    html/canvas/PaintRenderingContext2D.idl
-    html/canvas/Path2D.idl
-    html/canvas/PredefinedColorSpace.idl
 
     html/closewatcher/CloseWatcher.idl
 
-    html/track/AudioTrack.idl
-    html/track/AudioTrackConfiguration.idl
-    html/track/AudioTrackList.idl
-    html/track/DataCue.idl
-    html/track/TextTrack.idl
-    html/track/TextTrackCue.idl
-    html/track/TextTrackCueGeneric.idl
-    html/track/TextTrackCueList.idl
-    html/track/TextTrackList.idl
-    html/track/TrackEvent.idl
-    html/track/VTTCue.idl
-    html/track/VTTRegion.idl
-    html/track/VTTRegionList.idl
-    html/track/VideoTrack.idl
-    html/track/VideoTrackConfiguration.idl
-    html/track/VideoTrackList.idl
 
-    inspector/CommandLineAPIHost.idl
-    inspector/InspectorAuditAccessibilityObject.idl
-    inspector/InspectorAuditDOMObject.idl
-    inspector/InspectorAuditResourcesObject.idl
-    inspector/InspectorFrontendHost.idl
-    inspector/RTCLogsCallback.idl
 
-    loader/COEPInheritenceViolationReportBody.idl
-    loader/CORPViolationReportBody.idl
 
-    mathml/MathMLElement.idl
-    mathml/MathMLMathElement.idl
 
-    page/BarProp.idl
-    page/Crypto.idl
     page/DOMSelection.idl
     page/DOMWindow.idl
-    page/EventCounts.idl
-    page/EventSource.idl
     page/FragmentDirective.idl
     page/GetComposedRangesOptions.idl
-    page/History.idl
     page/IsLoggedIn.idl
     page/IntersectionObserver.idl
     page/IntersectionObserverCallback.idl
     page/IntersectionObserverEntry.idl
-    page/LargestContentfulPaint.idl
-    page/Location.idl
-    page/NavigateEvent.idl
-    page/Navigation.idl
-    page/NavigationActivation.idl
-    page/NavigationCurrentEntryChangeEvent.idl
-    page/NavigationDestination.idl
-    page/NavigationHistoryEntry.idl
-    page/NavigationInterceptHandler.idl
     page/NavigationNavigationType.idl
-    page/NavigationTransition.idl
     page/Navigator.idl
-    page/NavigatorUABrandVersion.idl
-    page/NavigatorUAData.idl
     page/Performance.idl
-    page/PerformanceEntry.idl
-    page/PerformanceEventTiming.idl
-    page/PerformanceMark.idl
-    page/PerformanceMarkOptions.idl
-    page/PerformanceMeasure.idl
-    page/PerformanceMeasureOptions.idl
-    page/PerformanceObserver.idl
-    page/PerformanceObserverCallback.idl
-    page/PerformanceObserverEntryList.idl
-    page/PerformanceNavigation.idl
-    page/PerformanceNavigationTiming.idl
-    page/PerformancePaintTiming.idl
-    page/PerformanceResourceTiming.idl
-    page/PerformanceServerTiming.idl
-    page/PerformanceTiming.idl
     page/ResizeObserver.idl
     page/ResizeObserverBoxOptions.idl
     page/ResizeObserverCallback.idl
@@ -1452,99 +634,21 @@ set(WebCore_NON_SVG_IDL_FILES
     page/ResizeObserverOptions.idl
     page/ResizeObserverSize.idl
     page/Screen.idl
-    page/ScreenOrientation.idl
     page/ScrollBehavior.idl
     page/ScrollIntoViewOptions.idl
     page/ScrollLogicalPosition.idl
     page/ScrollOptions.idl
     page/ScrollToOptions.idl
-    page/ShadowRealmGlobalScope.idl
-    page/ShareData.idl
-    page/StructuredSerializeOptions.idl
-    page/UADataValues.idl
-    page/UALowEntropyJSON.idl
-    page/UndoItem.idl
-    page/UndoManager.idl
     page/VisualViewport.idl
-    page/WebKitBuffer.idl
-    page/WebKitBufferNamespace.idl
-    page/WebKitJSHandle.idl
-    page/WebKitNodeSnapshot.idl
-    page/WebKitPoint.idl
-    page/WindowPostMessageOptions.idl
-    page/WorkerNavigator.idl
 
-    page/csp/CSPViolationReportBody.idl
 
-    plugins/DOMMimeType.idl
-    plugins/DOMMimeTypeArray.idl
-    plugins/DOMPlugin.idl
-    plugins/DOMPluginArray.idl
 
-    storage/Storage.idl
-    storage/StorageEvent.idl
 
-    workers/DedicatedWorkerGlobalScope.idl
-    workers/Worker.idl
-    workers/WorkerGlobalScope.idl
-    workers/WorkerLocation.idl
-    workers/WorkerOptions.idl
-    workers/WorkerType.idl
 
-    workers/service/ExtendableEvent.idl
-    workers/service/ExtendableEventInit.idl
-    workers/service/ExtendableMessageEvent.idl
-    workers/service/FetchEvent.idl
-    workers/service/InstallEvent.idl
-    workers/service/RouterCondition.idl
-    workers/service/RouterRule.idl
-    workers/service/RouterSourceDict.idl
-    workers/service/RouterSourceEnum.idl
-    workers/service/RunningStatus.idl
-    workers/service/NavigationPreloadManager.idl
-    workers/service/NavigationPreloadState.idl
-    workers/service/ServiceWorker.idl
-    workers/service/ServiceWorkerClient.idl
-    workers/service/ServiceWorkerClientType.idl
-    workers/service/ServiceWorkerClients.idl
-    workers/service/ServiceWorkerContainer.idl
-    workers/service/ServiceWorkerGlobalScope.idl
-    workers/service/ServiceWorkerRegistration.idl
-    workers/service/ServiceWorkerUpdateViaCache.idl
-    workers/service/ServiceWorkerWindowClient.idl
 
-    workers/service/background-fetch/BackgroundFetchEvent.idl
-    workers/service/background-fetch/BackgroundFetchEventInit.idl
-    workers/service/background-fetch/BackgroundFetchFailureReason.idl
-    workers/service/background-fetch/BackgroundFetchManager.idl
-    workers/service/background-fetch/BackgroundFetchOptions.idl
-    workers/service/background-fetch/BackgroundFetchRecord.idl
-    workers/service/background-fetch/BackgroundFetchRegistration.idl
-    workers/service/background-fetch/BackgroundFetchResult.idl
-    workers/service/background-fetch/BackgroundFetchUIOptions.idl
-    workers/service/background-fetch/BackgroundFetchUpdateUIEvent.idl
-    workers/service/background-fetch/ImageResource.idl
 
-    workers/shared/SharedWorker.idl
-    workers/shared/SharedWorkerGlobalScope.idl
 
-    worklets/PaintWorkletGlobalScope.idl
-    worklets/Worklet.idl
-    worklets/WorkletGlobalScope.idl
-    worklets/WorkletOptions.idl
 
-    xml/CustomXPathNSResolver.idl
-    xml/DOMParser.idl
-    xml/XMLHttpRequest.idl
-    xml/XMLHttpRequestEventTarget.idl
-    xml/XMLHttpRequestProgressEvent.idl
-    xml/XMLHttpRequestUpload.idl
-    xml/XMLSerializer.idl
-    xml/XPathEvaluator.idl
-    xml/XPathExpression.idl
-    xml/XPathNSResolver.idl
-    xml/XPathResult.idl
-    xml/XSLTProcessor.idl
 )
 
 set(WebCore_SVG_IDL_FILES
@@ -1670,354 +774,58 @@ set(WebCore_SVG_IDL_FILES
 )
 
 list(APPEND WebCore_PRIVATE_INCLUDE_DIRECTORIES
-    "${WEBCORE_DIR}/Modules/gamepad"
 )
 
 list(APPEND WebCore_IDL_INCLUDES
-    Modules/gamepad
 )
 
 list(APPEND WebCore_NON_SVG_IDL_FILES
-    Modules/gamepad/Gamepad.idl
-    Modules/gamepad/GamepadButton.idl
-    Modules/gamepad/GamepadEffectParameters.idl
-    Modules/gamepad/GamepadEvent.idl
-    Modules/gamepad/GamepadHapticActuator.idl
-    Modules/gamepad/GamepadHapticEffectType.idl
 )
 
 if (ENABLE_GAMEPAD)
     list(APPEND WebCore_SOURCES
-        Modules/gamepad/Gamepad.cpp
-        Modules/gamepad/GamepadButton.cpp
-        Modules/gamepad/GamepadEvent.cpp
-        Modules/gamepad/GamepadHapticActuator.cpp
-        Modules/gamepad/GamepadManager.cpp
-        Modules/gamepad/NavigatorGamepad.cpp
 
-        platform/gamepad/EmptyGamepadProvider.cpp
-        platform/gamepad/GamepadProvider.cpp
     )
 endif ()
 
 list(APPEND WebCore_NON_SVG_IDL_FILES
-    Modules/webxr/WebXRBoundedReferenceSpace.idl
-    Modules/webxr/WebXRFrame.idl
-    Modules/webxr/WebXRHand.idl
-    Modules/webxr/WebXRHitTestResult.idl
-    Modules/webxr/WebXRHitTestSource.idl
-    Modules/webxr/WebXRInputSource.idl
-    Modules/webxr/WebXRInputSourceArray.idl
-    Modules/webxr/WebXRJointPose.idl
-    Modules/webxr/WebXRJointSpace.idl
-    Modules/webxr/WebXRLayer.idl
-    Modules/webxr/WebXRPose.idl
-    Modules/webxr/WebXRRay.idl
-    Modules/webxr/WebXRReferenceSpace.idl
-    Modules/webxr/WebXRRenderState.idl
-    Modules/webxr/WebXRRigidTransform.idl
-    Modules/webxr/WebXRSession.idl
-    Modules/webxr/WebXRSpace.idl
-    Modules/webxr/WebXRSystem.idl
-    Modules/webxr/WebXRTransientInputHitTestResult.idl
-    Modules/webxr/WebXRTransientInputHitTestSource.idl
-    Modules/webxr/WebXRView.idl
-    Modules/webxr/WebXRViewerPose.idl
-    Modules/webxr/WebXRViewport.idl
-    Modules/webxr/WebXRWebGLLayer.idl
-    Modules/webxr/XRCompositionLayer.idl
-    Modules/webxr/XRCubeLayer.idl
-    Modules/webxr/XRCubeLayerInit.idl
-    Modules/webxr/XRCylinderLayer.idl
-    Modules/webxr/XRCylinderLayerInit.idl
-    Modules/webxr/XREquirectLayer.idl
-    Modules/webxr/XREquirectLayerInit.idl
-    Modules/webxr/XREnvironmentBlendMode.idl
-    Modules/webxr/XREye.idl
-    Modules/webxr/XRFrameRequestCallback.idl
-    Modules/webxr/XRGPUBinding.idl
-    Modules/webxr/XRGPULayerInit.idl
-    Modules/webxr/XRGPUProjectionLayerInit.idl
-    Modules/webxr/XRGPUSubImage.idl
-    Modules/webxr/XRHandJoint.idl
-    Modules/webxr/XRHandedness.idl
-    Modules/webxr/XRHitTestOptionsInit.idl
-    Modules/webxr/XRHitTestTrackableType.idl
-    Modules/webxr/XRInputSourceEvent.idl
-    Modules/webxr/XRInputSourcesChangeEvent.idl
-    Modules/webxr/XRInteractionMode.idl
-    Modules/webxr/XRLayerEvent.idl
-    Modules/webxr/XRLayerInit.idl
-    Modules/webxr/XRLayerLayout.idl
-    Modules/webxr/XRLayerQuality.idl
-    Modules/webxr/XRProjectionLayer.idl
-    Modules/webxr/XRProjectionLayerInit.idl
-    Modules/webxr/XRQuadLayer.idl
-    Modules/webxr/XRQuadLayerInit.idl
-    Modules/webxr/XRRayDirectionInit.idl
-    Modules/webxr/XRReferenceSpaceEvent.idl
-    Modules/webxr/XRReferenceSpaceType.idl
-    Modules/webxr/XRRenderStateInit.idl
-    Modules/webxr/XRSessionEvent.idl
-    Modules/webxr/XRSessionInit.idl
-    Modules/webxr/XRSessionMode.idl
-    Modules/webxr/XRSubImage.idl
-    Modules/webxr/XRTargetRayMode.idl
-    Modules/webxr/XRTextureType.idl
-    Modules/webxr/XRTransientInputHitTestOptionsInit.idl
-    Modules/webxr/XRVisibilityState.idl
-    Modules/webxr/XRWebGLBinding.idl
-    Modules/webxr/XRWebGLLayerInit.idl
-    Modules/webxr/XRWebGLSubImage.idl
 )
 
 list(APPEND WebCore_NON_SVG_IDL_FILES
-    Modules/ShapeDetection/BarcodeDetector.idl
-    Modules/ShapeDetection/BarcodeDetectorOptions.idl
-    Modules/ShapeDetection/BarcodeFormat.idl
-    Modules/ShapeDetection/DetectedBarcode.idl
-    Modules/ShapeDetection/DetectedFace.idl
-    Modules/ShapeDetection/DetectedText.idl
-    Modules/ShapeDetection/FaceDetector.idl
-    Modules/ShapeDetection/FaceDetectorOptions.idl
-    Modules/ShapeDetection/Landmark.idl
-    Modules/ShapeDetection/LandmarkType.idl
-    Modules/ShapeDetection/Point2D.idl
-    Modules/ShapeDetection/TextDetector.idl
 
-    Modules/WebGPU/GPU.idl
-    Modules/WebGPU/GPUAdapter.idl
-    Modules/WebGPU/GPUAdapterInfo.idl
-    Modules/WebGPU/GPUAddressMode.idl
-    Modules/WebGPU/GPUAutoLayoutMode.idl
-    Modules/WebGPU/GPUBindGroup.idl
-    Modules/WebGPU/GPUBindGroupDescriptor.idl
-    Modules/WebGPU/GPUBindGroupEntry.idl
-    Modules/WebGPU/GPUBindGroupLayout.idl
-    Modules/WebGPU/GPUBindGroupLayoutDescriptor.idl
-    Modules/WebGPU/GPUBindGroupLayoutEntry.idl
-    Modules/WebGPU/GPUBlendComponent.idl
-    Modules/WebGPU/GPUBlendFactor.idl
-    Modules/WebGPU/GPUBlendOperation.idl
-    Modules/WebGPU/GPUBlendState.idl
-    Modules/WebGPU/GPUBuffer.idl
-    Modules/WebGPU/GPUBufferBinding.idl
-    Modules/WebGPU/GPUBufferBindingLayout.idl
-    Modules/WebGPU/GPUBufferBindingType.idl
-    Modules/WebGPU/GPUBufferDescriptor.idl
-    Modules/WebGPU/GPUBufferMapState.idl
-    Modules/WebGPU/GPUBufferUsage.idl
-    Modules/WebGPU/GPUCanvasAlphaMode.idl
-    Modules/WebGPU/GPUCanvasConfiguration.idl
-    Modules/WebGPU/GPUCanvasToneMapping.idl
-    Modules/WebGPU/GPUCanvasToneMappingMode.idl
-    Modules/WebGPU/GPUColorDict.idl
-    Modules/WebGPU/GPUColorTargetState.idl
-    Modules/WebGPU/GPUColorWrite.idl
-    Modules/WebGPU/GPUCommandBuffer.idl
-    Modules/WebGPU/GPUCommandBufferDescriptor.idl
-    Modules/WebGPU/GPUCommandEncoder.idl
-    Modules/WebGPU/GPUCommandEncoderDescriptor.idl
-    Modules/WebGPU/GPUCompareFunction.idl
-    Modules/WebGPU/GPUCompilationInfo.idl
-    Modules/WebGPU/GPUCompilationMessage.idl
-    Modules/WebGPU/GPUCompilationMessageType.idl
-    Modules/WebGPU/GPUComputePassDescriptor.idl
-    Modules/WebGPU/GPUComputePassEncoder.idl
-    Modules/WebGPU/GPUComputePassTimestampWrites.idl
-    Modules/WebGPU/GPUComputePipeline.idl
-    Modules/WebGPU/GPUComputePipelineDescriptor.idl
-    Modules/WebGPU/GPUCullMode.idl
-    Modules/WebGPU/GPUDepthStencilState.idl
-    Modules/WebGPU/GPUDevice.idl
-    Modules/WebGPU/GPUDeviceDescriptor.idl
-    Modules/WebGPU/GPUDeviceLostInfo.idl
-    Modules/WebGPU/GPUDeviceLostReason.idl
-    Modules/WebGPU/GPUErrorFilter.idl
-    Modules/WebGPU/GPUExtent3DDict.idl
-    Modules/WebGPU/GPUExternalTexture.idl
-    Modules/WebGPU/GPUExternalTextureBindingLayout.idl
-    Modules/WebGPU/GPUExternalTextureDescriptor.idl
-    Modules/WebGPU/GPUFeatureName.idl
-    Modules/WebGPU/GPUFilterMode.idl
-    Modules/WebGPU/GPUFragmentState.idl
-    Modules/WebGPU/GPUFrontFace.idl
-    Modules/WebGPU/GPUImageCopyBuffer.idl
-    Modules/WebGPU/GPUImageCopyExternalImage.idl
-    Modules/WebGPU/GPUImageCopyTexture.idl
-    Modules/WebGPU/GPUImageCopyTextureTagged.idl
-    Modules/WebGPU/GPUImageDataLayout.idl
-    Modules/WebGPU/GPUIndexFormat.idl
-    Modules/WebGPU/GPUInternalError.idl
-    Modules/WebGPU/GPULoadOp.idl
-    Modules/WebGPU/GPUMapMode.idl
-    Modules/WebGPU/GPUMipmapFilterMode.idl
-    Modules/WebGPU/GPUMultisampleState.idl
-    Modules/WebGPU/GPUObjectDescriptorBase.idl
-    Modules/WebGPU/GPUOrigin2DDict.idl
-    Modules/WebGPU/GPUOrigin3DDict.idl
-    Modules/WebGPU/GPUOutOfMemoryError.idl
-    Modules/WebGPU/GPUPipelineDescriptorBase.idl
-    Modules/WebGPU/GPUPipelineError.idl
-    Modules/WebGPU/GPUPipelineErrorInit.idl
-    Modules/WebGPU/GPUPipelineErrorReason.idl
-    Modules/WebGPU/GPUPipelineLayout.idl
-    Modules/WebGPU/GPUPipelineLayoutDescriptor.idl
-    Modules/WebGPU/GPUPowerPreference.idl
-    Modules/WebGPU/GPUPrimitiveState.idl
-    Modules/WebGPU/GPUPrimitiveTopology.idl
-    Modules/WebGPU/GPUProgrammableStage.idl
-    Modules/WebGPU/GPUQuerySet.idl
-    Modules/WebGPU/GPUQuerySetDescriptor.idl
-    Modules/WebGPU/GPUQueryType.idl
-    Modules/WebGPU/GPUQueue.idl
-    Modules/WebGPU/GPUQueueDescriptor.idl
-    Modules/WebGPU/GPURenderBundle.idl
-    Modules/WebGPU/GPURenderBundleDescriptor.idl
-    Modules/WebGPU/GPURenderBundleEncoder.idl
-    Modules/WebGPU/GPURenderBundleEncoderDescriptor.idl
-    Modules/WebGPU/GPURenderPassColorAttachment.idl
-    Modules/WebGPU/GPURenderPassDepthStencilAttachment.idl
-    Modules/WebGPU/GPURenderPassDescriptor.idl
-    Modules/WebGPU/GPURenderPassEncoder.idl
-    Modules/WebGPU/GPURenderPassLayout.idl
-    Modules/WebGPU/GPURenderPassTimestampWrites.idl
-    Modules/WebGPU/GPURenderPipeline.idl
-    Modules/WebGPU/GPURenderPipelineDescriptor.idl
-    Modules/WebGPU/GPURequestAdapterOptions.idl
-    Modules/WebGPU/GPUSampler.idl
-    Modules/WebGPU/GPUSamplerBindingLayout.idl
-    Modules/WebGPU/GPUSamplerBindingType.idl
-    Modules/WebGPU/GPUSamplerDescriptor.idl
-    Modules/WebGPU/GPUShaderModule.idl
-    Modules/WebGPU/GPUShaderModuleCompilationHint.idl
-    Modules/WebGPU/GPUShaderModuleDescriptor.idl
-    Modules/WebGPU/GPUShaderStage.idl
-    Modules/WebGPU/GPUStencilFaceState.idl
-    Modules/WebGPU/GPUStencilOperation.idl
-    Modules/WebGPU/GPUStorageTextureAccess.idl
-    Modules/WebGPU/GPUStorageTextureBindingLayout.idl
-    Modules/WebGPU/GPUStoreOp.idl
-    Modules/WebGPU/GPUSupportedFeatures.idl
-    Modules/WebGPU/GPUSupportedLimits.idl
-    Modules/WebGPU/GPUTexture.idl
-    Modules/WebGPU/GPUTextureAspect.idl
-    Modules/WebGPU/GPUTextureBindingLayout.idl
-    Modules/WebGPU/GPUTextureDescriptor.idl
-    Modules/WebGPU/GPUTextureDimension.idl
-    Modules/WebGPU/GPUTextureFormat.idl
-    Modules/WebGPU/GPUTextureSampleType.idl
-    Modules/WebGPU/GPUTextureUsage.idl
-    Modules/WebGPU/GPUTextureView.idl
-    Modules/WebGPU/GPUTextureViewDescriptor.idl
-    Modules/WebGPU/GPUTextureViewDimension.idl
-    Modules/WebGPU/GPUUncapturedErrorEvent.idl
-    Modules/WebGPU/GPUUncapturedErrorEventInit.idl
-    Modules/WebGPU/GPUValidationError.idl
-    Modules/WebGPU/GPUVertexAttribute.idl
-    Modules/WebGPU/GPUVertexBufferLayout.idl
-    Modules/WebGPU/GPUVertexFormat.idl
-    Modules/WebGPU/GPUVertexState.idl
-    Modules/WebGPU/GPUVertexStepMode.idl
-    Modules/WebGPU/WGSLLanguageFeatures.idl
 )
 
 set(WebCore_SUPPLEMENTAL_IDL_FILES
-    Modules/WebGPU/GPUCommandsMixin.idl
-    Modules/WebGPU/GPUDebugCommandsMixin.idl
-    Modules/WebGPU/GPUDeviceError.idl
-    Modules/WebGPU/GPUDeviceLost.idl
-    Modules/WebGPU/GPUDeviceUncapturedError.idl
-    Modules/WebGPU/GPUObjectBase.idl
-    Modules/WebGPU/GPUPipelineBase.idl
-    Modules/WebGPU/GPUProgrammablePassEncoder.idl
-    Modules/WebGPU/GPURenderEncoderBase.idl
-    Modules/WebGPU/NavigatorGPU.idl
 
-    Modules/async-clipboard/Navigator+Clipboard.idl
 
-    Modules/audiosession/Navigator+AudioSession.idl
 
-    Modules/badge/NavigatorBadge.idl
 
-    Modules/beacon/Navigator+Beacon.idl
 
-    Modules/cache/WindowOrWorkerGlobalScope+Caches.idl
 
-    Modules/contact-picker/Navigator+Contacts.idl
 
-    Modules/cookie-store/DOMWindow+CookieStore.idl
 
-    Modules/credentialmanagement/Navigator+Credentials.idl
 
-    Modules/encryptedmedia/Navigator+EME.idl
 
-    Modules/entriesapi/HTMLInputElement+EntriesAPI.idl
 
-    Modules/fetch/FetchBody.idl
-    Modules/fetch/WindowOrWorkerGlobalScope+Fetch.idl
 
-    Modules/filesystem/StorageManager+FileSystem.idl
 
-    Modules/gamepad/Navigator+Gamepad.idl
-    Modules/gamepad/WindowEventHandlers+Gamepad.idl
 
-    Modules/geolocation/Navigator+Geolocation.idl
 
-    Modules/indexeddb/WindowOrWorkerGlobalScope+IndexedDatabase.idl
 
-    Modules/mediacapabilities/Navigator+MediaCapabilities.idl
-    Modules/mediacapabilities/WorkerNavigator+MediaCapabilities.idl
 
-    Modules/mediacontrols/DOMWindow+MediaControls.idl
 
-    Modules/mediasession/MediaMetadataPlaylistMixin.idl
-    Modules/mediasession/MediaSessionCoordinatorMixin.idl
-    Modules/mediasession/MediaSessionPlaylistMixin.idl
-    Modules/mediasession/Navigator+MediaSession.idl
 
-    Modules/mediasource/AudioTrack+MediaSource.idl
-    Modules/mediasource/DOMURL+MediaSource.idl
-    Modules/mediasource/TextTrack+MediaSource.idl
-    Modules/mediasource/VideoTrack+MediaSource.idl
 
-    Modules/mediastream/Navigator+MediaDevices.idl
-    Modules/mediastream/RTCRtpReceiver+Transform.idl
-    Modules/mediastream/RTCRtpScriptTransformProvider.idl
-    Modules/mediastream/RTCRtpSender+Transform.idl
 
-    Modules/permissions/Navigator+Permissions.idl
-    Modules/permissions/WorkerNavigator+Permissions.idl
 
-    Modules/pictureinpicture/Document+PictureInPicture.idl
-    Modules/pictureinpicture/DocumentOrShadowRoot+PictureInPicture.idl
-    Modules/pictureinpicture/HTMLVideoElement+PictureInPicture.idl
 
-    Modules/push-api/ServiceWorkerGlobalScope+PushAPI.idl
-    Modules/push-api/ServiceWorkerRegistration+PushAPI.idl
-    Modules/push-api/WindowPush.idl
 
-    Modules/screen-wake-lock/Navigator+ScreenWakeLock.idl
 
-    Modules/speech/DOMWindow+SpeechSynthesis.idl
 
-    Modules/streams/GenericTransformStream.idl
 
-    Modules/web-locks/NavigatorLocks.idl
 
-    Modules/webdatabase/DOMWindow+WebDatabase.idl
 
-    Modules/webdriver/Navigator+WebDriver.idl
 
-    Modules/webxr/Navigator+WebXR.idl
-    Modules/webxr/WebXRFrame+HandInput.idl
-    Modules/webxr/WebXRFrame+HitTest.idl
-    Modules/webxr/WebXRInputSource+Gamepad.idl
-    Modules/webxr/WebXRInputSource+HandInput.idl
-    Modules/webxr/WebXRRenderState+Layers.idl
-    Modules/webxr/WebXRSession+AR.idl
-    Modules/webxr/WebXRSession+HitTest.idl
-    Modules/webxr/WebXRSession+Layers.idl
 
     accessibility/AccessibilityRole.idl
     accessibility/AriaAttributes.idl
@@ -2082,31 +890,10 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     html/HTMLElement+CSSOMView.idl
     html/HTMLHyperlinkElementUtils.idl
     html/HTMLImageElement+CSSOMView.idl
-    html/HTMLMediaElement+AudioOutput.idl
     html/HTMLOrSVGOrMathMLElement.idl
-    html/HTMLVideoElement+CaptionDisplaySettings.idl
-    html/HTMLVideoElement+RequestVideoFrameCallback.idl
     html/HyperlinkElementUtils.idl
     html/PopoverInvokerElement.idl
 
-    html/canvas/CanvasCompositing.idl
-    html/canvas/CanvasDrawImage.idl
-    html/canvas/CanvasDrawPath.idl
-    html/canvas/CanvasFillStrokeStyles.idl
-    html/canvas/CanvasFilters.idl
-    html/canvas/CanvasImageData.idl
-    html/canvas/CanvasImageSmoothing.idl
-    html/canvas/CanvasLayers.idl
-    html/canvas/CanvasPath.idl
-    html/canvas/CanvasPathDrawingStyles.idl
-    html/canvas/CanvasRect.idl
-    html/canvas/CanvasShadowStyles.idl
-    html/canvas/CanvasState.idl
-    html/canvas/CanvasText.idl
-    html/canvas/CanvasTextDrawingStyles.idl
-    html/canvas/CanvasTransform.idl
-    html/canvas/CanvasUserInterface.idl
-    html/canvas/WebGLRenderingContextBase.idl
 
     page/DOMWindow+CSSOM.idl
     page/DOMWindow+CSSOMView.idl
@@ -2118,7 +905,6 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     page/DOMWindow+VisualViewport.idl
     page/Navigator+UserActivation.idl
     page/NavigatorCookies.idl
-    page/NavigatorGlobalPrivacyControl.idl
     page/NavigatorID.idl
     page/NavigatorLanguage.idl
     page/NavigatorOnLine.idl
@@ -2126,7 +912,6 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     page/NavigatorServiceWorker.idl
     page/NavigatorShare.idl
     page/NavigatorStorage.idl
-    page/NavigatorUA.idl
     page/PaintTimingMixin.idl
     page/Performance+EventCounts.idl
     page/Performance+NavigationTiming.idl
@@ -2135,9 +920,6 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     page/Performance+UserTiming.idl
     page/WindowEventHandlers.idl
     page/WindowLocalStorage.idl
-    page/WindowOrWorkerGlobalScope+Crypto.idl
-    page/WindowOrWorkerGlobalScope+Performance.idl
-    page/WindowOrWorkerGlobalScope.idl
     page/WindowSessionStorage.idl
 
     svg/Document+SVG.idl
@@ -2147,12 +929,8 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     svg/SVGURIReference.idl
     svg/SVGZoomAndPan.idl
 
-    workers/AbstractWorker.idl
 
-    workers/service/background-fetch/ServiceWorkerGlobalScope+BackgroundFetchAPI.idl
-    workers/service/background-fetch/ServiceWorkerRegistration+BackgroundFetchAPI.idl
 
-    xml/XPathEvaluatorBase.idl
 )
 
 # Apple Internal build uses separate touch events IDLs.
@@ -2205,11 +983,6 @@ set(WebCore_USER_AGENT_STYLE_SHEETS
     ${WEBCORE_DIR}/css/horizontalFormControls.css
     ${WEBCORE_DIR}/css/html.css
     ${WEBCORE_DIR}/css/htmlSwitchControl.css
-    ${WEBCORE_DIR}/css/mathml.css
-    ${WEBCORE_DIR}/css/mathmlCoreExtras.css
-    ${WEBCORE_DIR}/css/mathmlCoreMathvariant.css
-    ${WEBCORE_DIR}/css/mathmlFontSizeMath.css
-    ${WEBCORE_DIR}/css/mathmlLegacyFontSizeMath.css
     ${WEBCORE_DIR}/css/popover.css
     ${WEBCORE_DIR}/css/quirks.css
     ${WEBCORE_DIR}/css/svg.css
@@ -2227,7 +1000,6 @@ set(WebCore_LIBRARIES
     ZLIB::ZLIB
 )
 set(WebCore_FRAMEWORKS
-    JavaScriptCore
     PAL
     WTF
     bmalloc
@@ -2278,55 +1050,28 @@ endif ()
 set(WebCoreTestSupport_FRAMEWORKS ${WebCore_FRAMEWORKS})
 set(WebCoreTestSupport_DEPENDENCIES WebCoreTestSupportBindings)
 set(WebCoreTestSupport_PRIVATE_HEADERS
-    testing/TestPage.h
 
-    testing/js/WebCoreTestSupport.h
 )
 
 if (ENABLE_LEGACY_ENCRYPTED_MEDIA)
     list(APPEND WebCore_SOURCES
-        Modules/encryptedmedia/legacy/LegacyCDM.cpp
-        Modules/encryptedmedia/legacy/LegacyCDMPrivateClearKey.cpp
-        Modules/encryptedmedia/legacy/LegacyCDMPrivateMediaPlayer.cpp
-        Modules/encryptedmedia/legacy/LegacyCDMSessionClearKey.cpp
 
-        Modules/encryptedmedia/legacy/WebKitMediaKeyMessageEvent.cpp
-        Modules/encryptedmedia/legacy/WebKitMediaKeyNeededEvent.cpp
-        Modules/encryptedmedia/legacy/WebKitMediaKeySession.cpp
-        Modules/encryptedmedia/legacy/WebKitMediaKeys.cpp
     )
     list(APPEND WebCoreTestSupport_SOURCES
-        testing/LegacyMockCDM.cpp
     )
 endif ()
 
 list(APPEND WebCore_IDL_FILES
-    Modules/encryptedmedia/legacy/WebKitMediaKeyMessageEvent.idl
-    Modules/encryptedmedia/legacy/WebKitMediaKeyNeededEvent.idl
-    Modules/encryptedmedia/legacy/WebKitMediaKeySession.idl
-    Modules/encryptedmedia/legacy/WebKitMediaKeys.idl
 
     html/WebKitMediaKeyError.idl
 )
 
 if (ENABLE_ENCRYPTED_MEDIA)
     list(APPEND WebCore_SOURCES
-        Modules/encryptedmedia/CDM.cpp
-        Modules/encryptedmedia/InitDataRegistry.cpp
-        Modules/encryptedmedia/MediaKeyMessageEvent.cpp
-        Modules/encryptedmedia/MediaKeySession.cpp
-        Modules/encryptedmedia/MediaKeyStatusMap.cpp
-        Modules/encryptedmedia/MediaKeySystemAccess.cpp
-        Modules/encryptedmedia/MediaKeySystemController.cpp
-        Modules/encryptedmedia/MediaKeySystemRequest.cpp
-        Modules/encryptedmedia/MediaKeys.cpp
-        Modules/encryptedmedia/NavigatorEME.cpp
 
-        html/MediaEncryptedEvent.cpp
     )
 
     list(APPEND WebCore_PRIVATE_INCLUDE_DIRECTORIES
-        "${WEBCORE_DIR}/platform/encryptedmedia/clearkey"
     )
 endif ()
 
@@ -2336,162 +1081,10 @@ list(APPEND WebCore_CSS_VALUE_KEYWORDS
 
 if (ENABLE_WEBGL)
     list(APPEND WebCore_SOURCES
-        html/canvas/ANGLEInstancedArrays.cpp
-        html/canvas/EXTBlendMinMax.cpp
-        html/canvas/EXTClipControl.cpp
-        html/canvas/EXTColorBufferFloat.cpp
-        html/canvas/EXTColorBufferHalfFloat.cpp
-        html/canvas/EXTConservativeDepth.cpp
-        html/canvas/EXTDepthClamp.cpp
-        html/canvas/EXTDisjointTimerQuery.cpp
-        html/canvas/EXTDisjointTimerQueryWebGL2.cpp
-        html/canvas/EXTFloatBlend.cpp
-        html/canvas/EXTFragDepth.cpp
-        html/canvas/EXTPolygonOffsetClamp.cpp
-        html/canvas/EXTRenderSnorm.cpp
-        html/canvas/EXTShaderTextureLOD.cpp
-        html/canvas/EXTTextureCompressionBPTC.cpp
-        html/canvas/EXTTextureCompressionRGTC.cpp
-        html/canvas/EXTTextureFilterAnisotropic.cpp
-        html/canvas/EXTTextureMirrorClampToEdge.cpp
-        html/canvas/EXTTextureNorm16.cpp
-        html/canvas/EXTsRGB.cpp
-        html/canvas/KHRParallelShaderCompile.cpp
-        html/canvas/NVShaderNoperspectiveInterpolation.cpp
-        html/canvas/OESDrawBuffersIndexed.cpp
-        html/canvas/OESElementIndexUint.cpp
-        html/canvas/OESFBORenderMipmap.cpp
-        html/canvas/OESSampleVariables.cpp
-        html/canvas/OESShaderMultisampleInterpolation.cpp
-        html/canvas/OESStandardDerivatives.cpp
-        html/canvas/OESTextureFloat.cpp
-        html/canvas/OESTextureFloatLinear.cpp
-        html/canvas/OESTextureHalfFloat.cpp
-        html/canvas/OESTextureHalfFloatLinear.cpp
-        html/canvas/OESVertexArrayObject.cpp
-        html/canvas/WebGL2RenderingContext.cpp
-        html/canvas/WebGLBlendFuncExtended.cpp
-        html/canvas/WebGLBuffer.cpp
-        html/canvas/WebGLClipCullDistance.cpp
-        html/canvas/WebGLColorBufferFloat.cpp
-        html/canvas/WebGLCompressedTextureASTC.cpp
-        html/canvas/WebGLCompressedTextureETC.cpp
-        html/canvas/WebGLCompressedTextureETC1.cpp
-        html/canvas/WebGLCompressedTexturePVRTC.cpp
-        html/canvas/WebGLCompressedTextureS3TC.cpp
-        html/canvas/WebGLCompressedTextureS3TCsRGB.cpp
-        html/canvas/WebGLContextEvent.cpp
-        html/canvas/WebGLDebugRendererInfo.cpp
-        html/canvas/WebGLDebugShaders.cpp
-        html/canvas/WebGLDefaultFramebuffer.cpp
-        html/canvas/WebGLDepthTexture.cpp
-        html/canvas/WebGLDrawBuffers.cpp
-        html/canvas/WebGLDrawInstancedBaseVertexBaseInstance.cpp
-        html/canvas/WebGLFramebuffer.cpp
-        html/canvas/WebGLLoseContext.cpp
-        html/canvas/WebGLMultiDraw.cpp
-        html/canvas/WebGLMultiDrawInstancedBaseVertexBaseInstance.cpp
-        html/canvas/WebGLObject.cpp
-        html/canvas/WebGLPolygonMode.cpp
-        html/canvas/WebGLProgram.cpp
-        html/canvas/WebGLProvokingVertex.cpp
-        html/canvas/WebGLQuery.cpp
-        html/canvas/WebGLRenderSharedExponent.cpp
-        html/canvas/WebGLRenderbuffer.cpp
-        html/canvas/WebGLRenderingContext.cpp
-        html/canvas/WebGLRenderingContextBase.cpp
-        html/canvas/WebGLSampler.cpp
-        html/canvas/WebGLShader.cpp
-        html/canvas/WebGLShaderPrecisionFormat.cpp
-        html/canvas/WebGLStencilTexturing.cpp
-        html/canvas/WebGLSync.cpp
-        html/canvas/WebGLTexture.cpp
-        html/canvas/WebGLTimerQueryEXT.cpp
-        html/canvas/WebGLTransformFeedback.cpp
-        html/canvas/WebGLUniformLocation.cpp
-        html/canvas/WebGLUtilities.cpp
-        html/canvas/WebGLVertexArrayObject.cpp
-        html/canvas/WebGLVertexArrayObjectBase.cpp
-        html/canvas/WebGLVertexArrayObjectOES.cpp
     )
 endif ()
 
 list(APPEND WebCore_IDL_FILES
-    html/canvas/ANGLEInstancedArrays.idl
-    html/canvas/EXTBlendMinMax.idl
-    html/canvas/EXTClipControl.idl
-    html/canvas/EXTColorBufferFloat.idl
-    html/canvas/EXTColorBufferHalfFloat.idl
-    html/canvas/EXTConservativeDepth.idl
-    html/canvas/EXTDepthClamp.idl
-    html/canvas/EXTDisjointTimerQuery.idl
-    html/canvas/EXTDisjointTimerQueryWebGL2.idl
-    html/canvas/EXTFloatBlend.idl
-    html/canvas/EXTFragDepth.idl
-    html/canvas/EXTPolygonOffsetClamp.idl
-    html/canvas/EXTRenderSnorm.idl
-    html/canvas/EXTShaderTextureLOD.idl
-    html/canvas/EXTTextureCompressionBPTC.idl
-    html/canvas/EXTTextureCompressionRGTC.idl
-    html/canvas/EXTTextureFilterAnisotropic.idl
-    html/canvas/EXTTextureMirrorClampToEdge.idl
-    html/canvas/EXTTextureNorm16.idl
-    html/canvas/EXTsRGB.idl
-    html/canvas/GPUCanvasContext.idl
-    html/canvas/KHRParallelShaderCompile.idl
-    html/canvas/NVShaderNoperspectiveInterpolation.idl
-    html/canvas/OESDrawBuffersIndexed.idl
-    html/canvas/OESElementIndexUint.idl
-    html/canvas/OESFBORenderMipmap.idl
-    html/canvas/OESSampleVariables.idl
-    html/canvas/OESShaderMultisampleInterpolation.idl
-    html/canvas/OESStandardDerivatives.idl
-    html/canvas/OESTextureFloat.idl
-    html/canvas/OESTextureFloatLinear.idl
-    html/canvas/OESTextureHalfFloat.idl
-    html/canvas/OESTextureHalfFloatLinear.idl
-    html/canvas/OESVertexArrayObject.idl
-    html/canvas/WebGL2RenderingContext.idl
-    html/canvas/WebGLActiveInfo.idl
-    html/canvas/WebGLBlendFuncExtended.idl
-    html/canvas/WebGLBuffer.idl
-    html/canvas/WebGLClipCullDistance.idl
-    html/canvas/WebGLColorBufferFloat.idl
-    html/canvas/WebGLCompressedTextureASTC.idl
-    html/canvas/WebGLCompressedTextureETC.idl
-    html/canvas/WebGLCompressedTextureETC1.idl
-    html/canvas/WebGLCompressedTexturePVRTC.idl
-    html/canvas/WebGLCompressedTextureS3TC.idl
-    html/canvas/WebGLCompressedTextureS3TCsRGB.idl
-    html/canvas/WebGLContextAttributes.idl
-    html/canvas/WebGLContextEvent.idl
-    html/canvas/WebGLDebugRendererInfo.idl
-    html/canvas/WebGLDebugShaders.idl
-    html/canvas/WebGLDepthTexture.idl
-    html/canvas/WebGLDrawBuffers.idl
-    html/canvas/WebGLDrawInstancedBaseVertexBaseInstance.idl
-    html/canvas/WebGLFramebuffer.idl
-    html/canvas/WebGLLoseContext.idl
-    html/canvas/WebGLMultiDraw.idl
-    html/canvas/WebGLMultiDrawInstancedBaseVertexBaseInstance.idl
-    html/canvas/WebGLPolygonMode.idl
-    html/canvas/WebGLProgram.idl
-    html/canvas/WebGLProvokingVertex.idl
-    html/canvas/WebGLQuery.idl
-    html/canvas/WebGLRenderSharedExponent.idl
-    html/canvas/WebGLRenderbuffer.idl
-    html/canvas/WebGLRenderingContext.idl
-    html/canvas/WebGLSampler.idl
-    html/canvas/WebGLShader.idl
-    html/canvas/WebGLShaderPrecisionFormat.idl
-    html/canvas/WebGLStencilTexturing.idl
-    html/canvas/WebGLSync.idl
-    html/canvas/WebGLTexture.idl
-    html/canvas/WebGLTimerQueryEXT.idl
-    html/canvas/WebGLTransformFeedback.idl
-    html/canvas/WebGLUniformLocation.idl
-    html/canvas/WebGLVertexArrayObject.idl
-    html/canvas/WebGLVertexArrayObjectOES.idl
 )
 
 if (ENABLE_WEBGL)
@@ -2503,8 +1096,6 @@ if (ENABLE_WEBGL)
         ${WEBCORE_DIR}/platform/graphics/angle
     )
     list(APPEND WebCore_SOURCES
-        platform/graphics/angle/ANGLEUtilities.cpp
-        platform/graphics/angle/GraphicsContextGLANGLE.cpp
     )
 
     list(APPEND WebCore_PRIVATE_LIBRARIES ANGLE::GLES)
@@ -2516,17 +1107,10 @@ elseif (USE_ANGLE_EGL)
 endif ()
 
 list(APPEND WebCore_IDL_FILES
-    page/UserMessageHandler.idl
-    page/UserMessageHandlersNamespace.idl
-    page/WebKitNamespace.idl
 )
 
 if (ENABLE_USER_MESSAGE_HANDLERS)
     list(APPEND WebCore_SOURCES
-        page/UserMessageHandler.cpp
-        page/UserMessageHandlerDescriptor.cpp
-        page/UserMessageHandlersNamespace.cpp
-        page/WebKitNamespace.cpp
     )
 endif ()
 
@@ -2560,9 +1144,7 @@ if (USE_LIBWEBRTC)
         "${THIRDPARTY_DIR}/libwebrtc/Source/third_party/abseil-cpp"
     )
     list(APPEND WebCore_PRIVATE_INCLUDE_DIRECTORIES
-        "${WEBCORE_DIR}/Modules/mediastream/libwebrtc"
         "${WEBCORE_DIR}/platform/libwebrtc"
-        "${WEBCORE_DIR}/platform/mediastream/libwebrtc"
     )
     list(APPEND WebCore_LIBRARIES webrtc)
     list(APPEND WebCore_UNIFIED_SOURCE_LIST_FILES
@@ -2573,7 +1155,6 @@ endif ()
 set(WebCoreTestSupport_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/platform/mock"
     "${WEBCORE_DIR}/testing"
-    "${WEBCORE_DIR}/testing/js"
     "${WebCore_DERIVED_SOURCES_DIR}"
 )
 
@@ -2582,187 +1163,17 @@ set(WebCoreTestSupport_IDL_INCLUDES
 )
 
 set(WebCoreTestSupport_IDL_FILES
-    testing/GCObservation.idl
-    testing/InternalSettings.idl
-    testing/Internals.idl
-    testing/InternalsMapLike.idl
-    testing/InternalsSetLike.idl
-    testing/MallocStatistics.idl
-    testing/MemoryInfo.idl
-    testing/MockCDMFactory.idl
-    testing/MockCaptionDisplaySettingsClientCallback.idl
-    testing/MockContentFilterSettings.idl
-    testing/MockMediaDeviceRoute.idl
-    testing/MockMediaDeviceRouteController.idl
-    testing/MockMediaDeviceRouteURLCallback.idl
-    testing/MockPageOverlay.idl
-    testing/MockWebAuthenticationConfiguration.idl
-    testing/ServiceWorkerInternals.idl
-    testing/TypeConversions.idl
 )
 
 list(APPEND WebCoreTestSupport_SOURCES
-    bindings/js/JSMallocStatisticsCustom.cpp
-    testing/EventTargetForTesting.cpp
-    testing/GCObservation.cpp
-    testing/InternalSettings.cpp
-    testing/Internals.cpp
-    testing/InternalsMapLike.cpp
-    testing/InternalsSetLike.cpp
-    testing/MockCDMFactory.cpp
-    testing/MockCaptionDisplaySettingsClientCallback.cpp
-    testing/MockGamepad.cpp
-    testing/MockGamepadProvider.cpp
-    testing/MockLibWebRTCPeerConnection.cpp
-    testing/MockPageOverlay.cpp
-    testing/MockPageOverlayClient.cpp
-    testing/ServiceWorkerInternals.cpp
-    testing/TestPage.cpp
-    testing/js/WebCoreTestSupport.cpp
 )
 
 if (ENABLE_WEBXR)
     list(APPEND WebCoreTestSupport_IDL_FILES
-        testing/FakeXRBoundsPoint.idl
-        testing/FakeXRButtonStateInit.idl
-        testing/FakeXRJointStateInit.idl
-        testing/FakeXRInputSourceInit.idl
-        testing/FakeXRRigidTransformInit.idl
-        testing/FakeXRViewInit.idl
-        testing/FakeXRWorldInit.idl
-        testing/WebFakeXRDevice.idl
-        testing/WebFakeXRInputController.idl
-        testing/WebXRTest.idl
-        testing/XRSimulateUserActivationFunction.idl
     )
     list(APPEND WebCoreTestSupport_SOURCES
-        testing/WebFakeXRDevice.cpp
-        testing/WebFakeXRInputController.cpp
-        testing/WebXRTest.cpp
     )
 endif ()
-
-set(MODERN_MEDIA_CONTROLS_STYLE_SHEETS
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/activity-indicator.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/airplay-button.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/background-tint.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/button.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/buttons-container.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/controls-bar.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/inline-media-controls.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/ios-inline-media-controls.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/macos-fullscreen-media-controls.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/macos-inline-media-controls.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/adwaita-inline-media-controls.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/adwaita-fullscreen-media-controls.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/media-controls.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/media-document.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/placard.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/slider-base.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/slider.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/status-label.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/text-tracks.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/time-label.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/watchos-activity-indicator.css"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/watchos-media-controls.css"
-)
-
-if (USE_THEME_ADWAITA)
-    list(APPEND MODERN_MEDIA_CONTROLS_STYLE_SHEETS
-        "${WEBCORE_DIR}/Modules/modern-media-controls/controls/adwaita-overrides.css"
-    )
-endif ()
-
-add_custom_command(
-    OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/ModernMediaControls.css
-    DEPENDS ${MODERN_MEDIA_CONTROLS_STYLE_SHEETS}
-    COMMAND ${CMAKE_COMMAND} -E cat ${MODERN_MEDIA_CONTROLS_STYLE_SHEETS} > ${WebCore_DERIVED_SOURCES_DIR}/ModernMediaControls.css
-    VERBATIM)
-
-set(MODERN_MEDIA_CONTROLS_SCRIPTS
-    "${WEBCORE_DIR}/Modules/modern-media-controls/main.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/gesture-recognizers/gesture-recognizer.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/gesture-recognizers/tap.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/gesture-recognizers/pinch.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/scheduler.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/layout-traits.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/layout-node.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/layout-item.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/icon-service.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/background-tint.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/time-control.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/time-label.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/slider-base.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/slider.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/play-pause-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/skip-back-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/skip-forward-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/mute-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/airplay-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/pip-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/tracks-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/fullscreen-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/seek-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/rewind-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/forward-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/overflow-button.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/buttons-container.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/status-label.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/controls-bar.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/auto-hide-controller.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/background-click-delegate-notifier.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/inline-media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/ios-inline-media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/ios-layout-traits.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/macos-inline-media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/macos-fullscreen-media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/macos-layout-traits.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/placard.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/airplay-placard.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/fullscreen-placard.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/invalid-placard.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/pip-placard.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/watchos-activity-indicator.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/watchos-media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/watchos-layout-traits.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/tvos-media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/adwaita-inline-media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/adwaita-fullscreen-media-controls.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/controls/adwaita-layout-traits.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/media-controller-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/airplay-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/audio-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/close-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/controls-visibility-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/fullscreen-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/mute-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/overflow-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/pip-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/placard-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/playback-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/scrubbing-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/seek-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/seek-backward-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/seek-forward-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/skip-back-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/skip-forward-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/start-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/status-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/time-control-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/tracks-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/volume-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/media-document-controller.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/watchos-media-controls-support.js"
-    "${WEBCORE_DIR}/Modules/modern-media-controls/media/media-controller.js"
-)
-
-add_custom_command(
-    OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/ModernMediaControls.js
-    DEPENDS ${MODERN_MEDIA_CONTROLS_SCRIPTS}
-    COMMAND ${CMAKE_COMMAND} -E cat ${MODERN_MEDIA_CONTROLS_SCRIPTS} > ${WebCore_DERIVED_SOURCES_DIR}/ModernMediaControls.js
-    VERBATIM)
 
 # Generate process sync data files
 add_custom_command(
@@ -2850,35 +1261,6 @@ list(APPEND WebCoreTestSupport_DEPENDENCIES WebCore)
 MAKE_HASH_TOOLS(${WEBCORE_DIR}/platform/ColorData)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/ColorData.cpp)
 
-# Generate DOMJITAbstractHeapRepository.h
-add_custom_command(
-    OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/DOMJITAbstractHeapRepository.h
-    MAIN_DEPENDENCY ${WEBCORE_DIR}/domjit/DOMJITAbstractHeapRepository.yaml
-    DEPENDS ${WEBCORE_DIR}/domjit/generate-abstract-heap.rb
-    COMMAND ${Ruby_EXECUTABLE} ${WEBCORE_DIR}/domjit/generate-abstract-heap.rb ${WEBCORE_DIR}/domjit/DOMJITAbstractHeapRepository.yaml ${WebCore_DERIVED_SOURCES_DIR}/DOMJITAbstractHeapRepository.h
-    VERBATIM)
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/DOMJITAbstractHeapRepository.h)
-
-# Generate XMLViewerCSS.h
-add_custom_command(
-    OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/XMLViewerCSS.h ${WebCore_DERIVED_SOURCES_DIR}/XMLViewer.min.css
-    MAIN_DEPENDENCY ${WEBCORE_DIR}/xml/XMLViewer.css
-    DEPENDS ${JavaScriptCore_SCRIPTS_DIR}/xxd.pl ${JavaScriptCore_SCRIPTS_DIR}/cssmin.py
-    COMMAND ${PYTHON_EXECUTABLE} ${JavaScriptCore_SCRIPTS_DIR}/cssmin.py < ${WEBCORE_DIR}/xml/XMLViewer.css > ${WebCore_DERIVED_SOURCES_DIR}/XMLViewer.min.css
-    COMMAND ${PERL_EXECUTABLE} ${JavaScriptCore_SCRIPTS_DIR}/xxd.pl XMLViewer_css ${WebCore_DERIVED_SOURCES_DIR}/XMLViewer.min.css ${WebCore_DERIVED_SOURCES_DIR}/XMLViewerCSS.h
-    VERBATIM)
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/XMLViewerCSS.h)
-
-# Generate XMLViewerJS.h
-add_custom_command(
-    OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/XMLViewerJS.h ${WebCore_DERIVED_SOURCES_DIR}/XMLViewer.min.js
-    MAIN_DEPENDENCY ${WEBCORE_DIR}/xml/XMLViewer.js
-    DEPENDS ${JavaScriptCore_SCRIPTS_DIR}/xxd.pl ${JavaScriptCore_SCRIPTS_DIR}/jsmin.py
-    COMMAND ${PYTHON_EXECUTABLE} ${JavaScriptCore_SCRIPTS_DIR}/jsmin.py < ${WEBCORE_DIR}/xml/XMLViewer.js > ${WebCore_DERIVED_SOURCES_DIR}/XMLViewer.min.js
-    COMMAND ${PERL_EXECUTABLE} ${JavaScriptCore_SCRIPTS_DIR}/xxd.pl XMLViewer_js ${WebCore_DERIVED_SOURCES_DIR}/XMLViewer.min.js ${WebCore_DERIVED_SOURCES_DIR}/XMLViewerJS.h
-    VERBATIM)
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/XMLViewerJS.h)
-
 # Generate HTML entity table
 add_custom_command(
     OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/HTMLEntityTable.cpp
@@ -2961,22 +1343,6 @@ add_custom_command(
     VERBATIM)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/UserAgentStyleSheetsData.cpp)
 
-if (WebCore_USER_AGENT_SCRIPTS)
-    # Necessary variables:
-    # WebCore_USER_AGENT_SCRIPTS containing the JavaScript sources list
-    # WebCore_USER_AGENT_SCRIPTS_DEPENDENCIES containing the source file that will load the scripts to add the proper
-    #   dependency and having them built at the right moment
-
-    MAKE_JS_FILE_ARRAYS(
-        ${WebCore_DERIVED_SOURCES_DIR}/UserAgentScriptsData.cpp
-        ${WebCore_DERIVED_SOURCES_DIR}/UserAgentScripts.h
-        WebCore
-        WebCore_USER_AGENT_SCRIPTS
-        WebCore_USER_AGENT_SCRIPTS_DEPENDENCIES
-    )
-    list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/UserAgentScriptsData.cpp)
-endif ()
-
 set(FEATURE_DEFINES_JAVASCRIPT "LANGUAGE_JAVASCRIPT ${FEATURE_DEFINES_WITH_SPACE_SEPARATOR}")
 
 set(SETTINGS_TEMPLATES
@@ -3003,140 +1369,26 @@ list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/Settings.cpp)
 list(APPEND WebCoreTestSupport_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/InternalSettingsGenerated.cpp)
 list(APPEND WebCoreTestSupport_IDL_FILES ${WebCore_DERIVED_SOURCES_DIR}/InternalSettingsGenerated.idl)
 
-set(WebCore_BINDINGS_PP_INPUT_FILES ${WebCore_IDL_FILES} ${WebCore_SUPPLEMENTAL_IDL_FILES})
-if (ENABLE_WEBCORE_TEST_SUPPORT)
-    list(APPEND WebCore_BINDINGS_PP_INPUT_FILES ${WebCoreTestSupport_IDL_FILES})
-endif ()
-
-GENERATE_BINDINGS(WebCoreBindings
-    OUTPUT_SOURCE WebCore_SOURCES
-    INPUT_FILES ${WebCore_IDL_FILES}
-    SUPPLEMENTAL_IDL_FILES ${WebCore_SUPPLEMENTAL_IDL_FILES}
-    PP_INPUT_FILES ${WebCore_BINDINGS_PP_INPUT_FILES}
-    BASE_DIR ${WEBCORE_DIR}
-    FEATURES ${FEATURE_DEFINES_JAVASCRIPT}
-    DESTINATION ${WebCore_DERIVED_SOURCES_DIR}
-    GENERATOR JS
-    SUPPLEMENTAL_DEPFILE ${SUPPLEMENTAL_DEPENDENCY_FILE}
-    # Auxiliary translation unit emitted alongside JSDOMWindow.cpp by
-    # CodeGeneratorJS.pm to keep JSDOMWindow.cpp's compile time off the build's
-    # critical path.
-    EXTRA_OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/JSDOMWindowConstructorAttributes.cpp
-    PP_EXTRA_OUTPUT
-    ${ISO_SUBSPACES_HEADER_FILE} ${CLIENT_ISO_SUBSPACES_HEADER_FILE} ${CONSTRUCTORS_HEADER_FILE} ${WINDOW_CONSTRUCTORS_FILE} ${WORKERGLOBALSCOPE_CONSTRUCTORS_FILE} ${SHADOWREALMGLOBALSCOPE_CONSTRUCTORS_FILE} ${DEDICATEDWORKERGLOBALSCOPE_CONSTRUCTORS_FILE}
-    PP_EXTRA_ARGS
-        --isoSubspacesHeaderFile ${ISO_SUBSPACES_HEADER_FILE}
-        --clientISOSubspacesHeaderFile ${CLIENT_ISO_SUBSPACES_HEADER_FILE}
-        --constructorsHeaderFile ${CONSTRUCTORS_HEADER_FILE}
-        --windowConstructorsFile ${WINDOW_CONSTRUCTORS_FILE}
-        --workerGlobalScopeConstructorsFile ${WORKERGLOBALSCOPE_CONSTRUCTORS_FILE}
-        --shadowRealmGlobalScopeConstructorsFile ${SHADOWREALMGLOBALSCOPE_CONSTRUCTORS_FILE}
-        --dedicatedWorkerGlobalScopeConstructorsFile ${DEDICATEDWORKERGLOBALSCOPE_CONSTRUCTORS_FILE}
-        --serviceWorkerGlobalScopeConstructorsFile ${SERVICEWORKERGLOBALSCOPE_CONSTRUCTORS_FILE}
-        --sharedWorkerGlobalScopeConstructorsFile ${SHAREDWORKERGLOBALSCOPE_CONSTRUCTORS_FILE}
-        --workletGlobalScopeConstructorsFile ${WORKLETGLOBALSCOPE_CONSTRUCTORS_FILE}
-        --paintWorkletGlobalScopeConstructorsFile ${PAINTWORKLETGLOBALSCOPE_CONSTRUCTORS_FILE}
-        --audioWorkletGlobalScopeConstructorsFile ${AUDIOWORKLETGLOBALSCOPE_CONSTRUCTORS_FILE})
-
-list(APPEND WebCore_DEPENDENCIES WebCoreBindings WebCore_CopyPrivateHeaders)
+# Margen: no JS bindings are generated (M7). The IDL files stay in the tree for Phase 2.
+list(APPEND WebCore_DEPENDENCIES WebCore_CopyPrivateHeaders)
 
 if (ENABLE_WEBINSPECTORUI)
     list(APPEND WebCore_DEPENDENCIES WebInspectorUI)
 endif ()
 
-if (ENABLE_WEBCORE_TEST_SUPPORT)
-    GENERATE_BINDINGS(WebCoreTestSupportBindings
-        OUTPUT_SOURCE WebCoreTestSupport_SOURCES
-        INPUT_FILES ${WebCoreTestSupport_IDL_FILES}
-        BASE_DIR ${WEBCORE_DIR}
-        INCLUDED_FILES ${WebCore_IDL_FILES} ${WebCore_SUPPLEMENTAL_IDL_FILES}
-        FEATURES ${FEATURE_DEFINES_JAVASCRIPT}
-        DESTINATION ${WebCore_DERIVED_SOURCES_DIR}
-        GENERATOR JS)
-
-    # WebCoreTestSupportBindings needs to have a direct or indirect
-    # dependency to WebCoreBindings for CMake Visual Studio generator to
-    # eliminate duplicated custom commands. Otherwise,
-    # GenerateSettings.rb will be triggered in both projects.
-    add_dependencies(WebCoreTestSupportBindings WebCoreBindings)
-endif ()
-
-# WebCore JS Builtins
-
-set(WebCore_BUILTINS_SOURCES
-    ${WEBCORE_DIR}/Modules/compression/CompressionStream.js
-    ${WEBCORE_DIR}/Modules/compression/DecompressionStream.js
-    ${WEBCORE_DIR}/Modules/streams/ByteLengthQueuingStrategy.js
-    ${WEBCORE_DIR}/Modules/streams/CountQueuingStrategy.js
-    ${WEBCORE_DIR}/Modules/streams/ReadableStreamDefaultController.js
-    ${WEBCORE_DIR}/Modules/streams/ReadableStreamInternals.js
-    ${WEBCORE_DIR}/Modules/streams/ReadableStreamDefaultReader.js
-    ${WEBCORE_DIR}/Modules/streams/StreamInternals.js
-    ${WEBCORE_DIR}/Modules/streams/TransformStreamDefaultController.js
-    ${WEBCORE_DIR}/Modules/streams/TransformStreamInternals.js
-    ${WEBCORE_DIR}/Modules/streams/WritableStreamDefaultController.js
-    ${WEBCORE_DIR}/Modules/streams/WritableStreamDefaultWriter.js
-    ${WEBCORE_DIR}/Modules/streams/WritableStreamInternals.js
-    ${WEBCORE_DIR}/dom/TextDecoderStream.js
-    ${WEBCORE_DIR}/dom/TextEncoderStream.js
-    ${WEBCORE_DIR}/bindings/js/JSDOMBindingInternals.js
-    ${WEBCORE_DIR}/inspector/CommandLineAPIModuleSource.js
-)
-
-set(BUILTINS_GENERATOR_SCRIPTS
-    ${JavaScriptCore_SCRIPTS_DIR}/wkbuiltins.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generator.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_model.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_templates.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generate_combined_header.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generate_combined_implementation.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generate_separate_header.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generate_separate_implementation.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generate_wrapper_header.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generate_wrapper_implementation.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generate_internals_wrapper_header.py
-    ${JavaScriptCore_SCRIPTS_DIR}/builtins_generate_internals_wrapper_implementation.py
-    ${JavaScriptCore_SCRIPTS_DIR}/generate-js-builtins.py
-    ${JavaScriptCore_SCRIPTS_DIR}/lazywriter.py
-)
-
-foreach (_builtinSource ${WebCore_BUILTINS_SOURCES})
-    get_filename_component(_objectName ${_builtinSource} NAME_WE)
-    add_custom_command(
-        OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/${_objectName}Builtins.cpp
-               ${WebCore_DERIVED_SOURCES_DIR}/${_objectName}Builtins.h
-        MAIN_DEPENDENCY ${_builtinSource}
-        DEPENDS ${BUILTINS_GENERATOR_SCRIPTS}
-        COMMAND ${PYTHON_EXECUTABLE} ${JavaScriptCore_SCRIPTS_DIR}/generate-js-builtins.py --framework WebCore --output-directory ${WebCore_DERIVED_SOURCES_DIR} ${_builtinSource}
-        VERBATIM)
-    list(APPEND WebCore_DERIVED_BUILTIN_HEADERS ${WebCore_DERIVED_SOURCES_DIR}/${_objectName}Builtins.h)
-endforeach ()
-
-add_custom_command(
-    OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/WebCoreJSBuiltins.cpp
-           ${WebCore_DERIVED_SOURCES_DIR}/WebCoreJSBuiltinInternals.cpp
-           ${WebCore_DERIVED_SOURCES_DIR}/WebCoreJSBuiltins.h
-           ${WebCore_DERIVED_SOURCES_DIR}/WebCoreJSBuiltinInternals.h
-    DEPENDS ${BUILTINS_GENERATOR_SCRIPTS} ${WebCore_DERIVED_BUILTIN_HEADERS} ${WebCore_BUILTINS_SOURCES}
-    COMMAND ${PYTHON_EXECUTABLE} ${JavaScriptCore_SCRIPTS_DIR}/generate-js-builtins.py --wrappers-only --framework WebCore --output-directory ${WebCore_DERIVED_SOURCES_DIR} ${WebCore_BUILTINS_SOURCES}
-    VERBATIM)
-list(APPEND WebCore_SOURCES
-    ${WebCore_DERIVED_SOURCES_DIR}/WebCoreJSBuiltins.cpp
-    ${WebCore_DERIVED_SOURCES_DIR}/WebCoreJSBuiltinInternals.cpp)
-
+# Margen: no JS builtins (M7).
 
 GENERATE_DOM_NAMES(HTML ${WEBCORE_DIR}/html/HTMLAttributeNames.in ${WEBCORE_DIR}/html/HTMLTagNames.in)
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/HTMLNames.cpp ${WebCore_DERIVED_SOURCES_DIR}/HTMLElementFactory.cpp ${WebCore_DERIVED_SOURCES_DIR}/JSHTMLElementWrapperFactory.cpp)
+list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/HTMLNames.cpp ${WebCore_DERIVED_SOURCES_DIR}/HTMLElementFactory.cpp)
 
 
 GENERATE_EVENT_FACTORY(${WEBCORE_DIR}/dom/EventInterfaces.in Event)
+# Only the interface enums are used; the generated *Factory.cpp files are JS wrapper factories (toJS) and stay out.
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/EventInterfaces.h)
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/EventFactory.cpp)
 
 
 GENERATE_EVENT_FACTORY(${WEBCORE_DIR}/dom/EventTargetFactory.in EventTarget)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/EventTargetInterfaces.h)
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/EventTargetFactory.cpp)
 
 
 GENERATE_EVENT_NAMES(${WEBCORE_DIR}/dom/EventNames.json)
@@ -3151,13 +1403,13 @@ list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/WebKitFontFamilyNames
 GENERATE_DOM_NAMES(MathML ${WEBCORE_DIR}/mathml/mathattrs.in ${WEBCORE_DIR}/mathml/mathtags.in)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/MathMLNames.cpp)
 if (ENABLE_MATHML)
-    list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/MathMLElementFactory.cpp ${WebCore_DERIVED_SOURCES_DIR}/JSMathMLElementWrapperFactory.cpp)
+    list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/MathMLElementFactory.cpp)
 endif ()
 
 GENERATE_DOM_NAMES(SVG ${WEBCORE_DIR}/svg/svgattrs.in ${WEBCORE_DIR}/svg/svgtags.in)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/SVGNames.cpp)
 
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/SVGElementFactory.cpp ${WebCore_DERIVED_SOURCES_DIR}/JSSVGElementWrapperFactory.cpp)
+list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/SVGElementFactory.cpp)
 
 GENERATE_DOM_NAMES(XLink ${WEBCORE_DIR}/svg/xlinkattrs.in)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/XLinkNames.cpp)
@@ -3180,10 +1432,6 @@ list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/Namespace.cpp)
 
 WEBKIT_COMPUTE_SOURCES(WebCore)
 
-WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreJSBindings
-    PREFIX WebCoreJSBindingsPrefix.h
-    PREFIX_LANGUAGES CXX
-    DIRS JSBindings bindings)
 # WebCoreStyle takes precedence but only has a C++ prefix header. So, when a
 # folder appears in both WebCoreStyle and WebCoreDOMAndRendering, WebCoreStyle
 # claims its .cpp files and WebCoreDOMAndRendering claims its .mm files.
@@ -3198,10 +1446,6 @@ WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreDOMAndRendering
     DIRS accessibility animation css cssjit dom domjit editing history html
          layout loader page plugins rendering storage style svg workers
          worklets xml)
-WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreInspector
-    PREFIX WebCoreInspectorPrefix.h
-    PREFIX_LANGUAGES CXX
-    DIRS inspector)
 WEBKIT_DEFINE_SUBTARGET_WITH_PREFIX(WebCore WebCoreAVFoundation
     PREFIX WebCoreAVFoundationPrefix.h
     PREFIX_LANGUAGES OBJCXX
@@ -3213,8 +1457,6 @@ list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS
     ${WebCore_DERIVED_SOURCES_DIR}/DocumentSyncData.serialization.in
     ${WebCore_DERIVED_SOURCES_DIR}/FrameTreeSyncData.serialization.in
 
-    Modules/WebGPU/InternalAPI/WebGPU.serialization.in
-    Modules/indexeddb/IndexedDB.serialization.in
 
     page/ActivityState.serialization.in
     page/DragActions.serialization.in
@@ -3226,13 +1468,10 @@ list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/PlatformScreen.serialization.in
     platform/PlatformWheelEvent.serialization.in
     platform/ScrollTypes.serialization.in
-    platform/SharedTimebase.serialization.in
 
-    platform/audio/PlatformMediaSession.serialization.in
 
     platform/graphics/InbandTextTrackPrivate.serialization.in
 
-    platform/mediastream/MDNSRegisterError.serialization.in
     platform/network/ProtectionSpaceBase.serialization.in
 )
 
@@ -3262,13 +1501,10 @@ string(REPLACE "." "\\." _WebCore_derived_re "${WebCore_DERIVED_SOURCES_DIR}")
 list(FILTER _WebCore_generated_sources INCLUDE REGEX "^${_WebCore_derived_re}/")
 add_custom_target(WebCoreGeneratedSources DEPENDS
     ${_WebCore_generated_sources}
-    ${WebCore_DERIVED_BUILTIN_HEADERS}
-    ${WebCore_DERIVED_SOURCES_DIR}/ModernMediaControls.css
-    ${WebCore_DERIVED_SOURCES_DIR}/ModernMediaControls.js
 )
 unset(_WebCore_generated_sources)
 unset(_WebCore_derived_re)
-add_dependencies(WebCoreGeneratedSources JavaScriptCoreSharedScripts WTF_CopyPreferences)
+add_dependencies(WebCoreGeneratedSources WTF_CopyPreferences)
 add_dependencies(WebCore WebCoreGeneratedSources)
 
 if (DEFINED WebCore_EXTRA_LINK_OPTIONS)

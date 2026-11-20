@@ -56,7 +56,6 @@
 #include <WebCore/ResourceResponse.h>
 #include <WebCore/ScriptExecutionContextIdentifier.h>
 #include <WebCore/SecurityPolicyViolationEvent.h>
-#include <WebCore/ServiceWorkerRegistrationData.h>
 #include <WebCore/StringWithDirection.h>
 #include <WebCore/StyleSheetContents.h>
 #include <WebCore/SubstituteData.h>
@@ -70,7 +69,6 @@
 #include <wtf/Vector.h>
 
 #if ENABLE(APPLICATION_MANIFEST)
-#include <WebCore/ApplicationManifest.h>
 #endif
 
 #if PLATFORM(COCOA)
@@ -96,7 +94,6 @@ class ResourceLoader;
 class FragmentedSharedBuffer;
 class SubresourceLoader;
 class SubstituteResource;
-class UserContentProvider;
 class UserContentURLPattern;
 
 struct IntegrityPolicy;
@@ -305,7 +302,6 @@ public:
     const NavigationAction& triggeringAction() const { return m_triggeringAction; }
     NavigationAction& triggeringAction() { return m_triggeringAction; }
     void setTriggeringAction(NavigationAction&&);
-    void setTriggeringNavigationAPIType(NavigationNavigationType type) { m_triggeringAction.setNavigationAPIType(type); };
 
     void setOverrideEncoding(const String& encoding) { m_overrideEncoding = encoding; }
     void setLastCheckedRequest(ResourceRequest&& request) { m_lastCheckedRequest = WTF::move(request); }
@@ -417,7 +413,6 @@ public:
     void setInlineMediaPlaybackPolicy(InlineMediaPlaybackPolicy policy) { m_inlineMediaPlaybackPolicy = policy; }
 
     struct WebpagePreferences {
-        RefPtr<UserContentProvider> userContentProvider;
         String overrideReferrerForAllRequests;
     };
     const WebpagePreferences& preferences() const LIFETIME_BOUND { return m_preferences; }
@@ -503,7 +498,6 @@ public:
     void setIdempotentModeAutosizingOnlyHonorsPercentages(bool idempotentModeAutosizingOnlyHonorsPercentages) { m_idempotentModeAutosizingOnlyHonorsPercentages = idempotentModeAutosizingOnlyHonorsPercentages; }
     bool idempotentModeAutosizingOnlyHonorsPercentages() const { return m_idempotentModeAutosizingOnlyHonorsPercentages; }
 
-    WEBCORE_EXPORT bool setControllingServiceWorkerRegistration(ServiceWorkerRegistrationData&&);
     std::optional<ScriptExecutionContextIdentifier> resultingClientId() const { return m_resultingClientId; }
 
     bool lastNavigationWasAppInitiated() const { return m_lastNavigationWasAppInitiated; }
@@ -559,8 +553,6 @@ protected:
 private:
     Document* NODELETE document() const;
 
-    void matchRegistration(const URL&, CompletionHandler<void(std::optional<ServiceWorkerRegistrationData>&&)>&&);
-    void unregisterReservedServiceWorkerClient();
 
     std::optional<CrossOriginOpenerPolicyEnforcementResult> doCrossOriginOpenerHandlingOfResponse(const ResourceResponse&);
 
@@ -759,7 +751,6 @@ private:
 
     Markable<ScriptExecutionContextIdentifier> m_resultingClientId;
 
-    std::unique_ptr<ServiceWorkerRegistrationData> m_serviceWorkerRegistrationData;
 
 #if ENABLE(DEVICE_ORIENTATION)
     DeviceOrientationOrMotionPermissionState m_deviceOrientationAndMotionAccessState { DeviceOrientationOrMotionPermissionState::Prompt };
@@ -826,7 +817,6 @@ private:
     bool m_blockedByContentFilter { false };
 #endif
 
-    bool m_canUseServiceWorkers { true };
     bool m_prefetchResponseFailed { false };
 
 #if ASSERT_ENABLED

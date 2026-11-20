@@ -40,11 +40,9 @@
 #include "ElementRareData.h"
 #include "ExtensionStyleSheets.h"
 #include "HTMLHeadElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLLinkElement.h"
 #include "HTMLSlotElement.h"
 #include "HTMLStyleElement.h"
-#include "InspectorInstrumentation.h"
 #include "Logging.h"
 #include "MatchResultCache.h"
 #include "ProcessingInstruction.h"
@@ -67,7 +65,6 @@
 #include "StyleResolver.h"
 #include "StyleSheetContents.h"
 #include "StyleSheetList.h"
-#include "UserContentController.h"
 #include "UserContentURLPattern.h"
 #include "UserStyleSheet.h"
 #include <wtf/SetForScope.h>
@@ -590,8 +587,6 @@ void Scope::updateActiveStyleSheets(UpdateType updateType)
     m_weakCopyOfActiveStyleSheetListForFastLookup.clear();
     m_activeStyleSheets.swap(activeCSSStyleSheets);
     m_styleSheetsForStyleSheetList.swap(collection.styleSheetsForStyleSheetList);
-
-    InspectorInstrumentation::activeStyleSheetsUpdated(m_document);
 
     for (const auto& sheet : m_activeStyleSheets) {
         if (sheet->contents().usesStyleBasedEditability())

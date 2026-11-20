@@ -33,8 +33,6 @@
 #include "EndingType.h"
 
 #include "Blob.h"
-#include <JavaScriptCore/ArrayBuffer.h>
-#include <JavaScriptCore/ArrayBufferView.h>
 #include <pal/text/TextCodecUTF8.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/LineEnding.h>
@@ -44,16 +42,6 @@ namespace WebCore {
 BlobBuilder::BlobBuilder(EndingType endings)
     : m_endings(endings)
 {
-}
-
-void BlobBuilder::append(Ref<ArrayBuffer>&& arrayBuffer)
-{
-    m_appendableData.append(arrayBuffer->span());
-}
-
-void BlobBuilder::append(Ref<ArrayBufferView>&& arrayBufferView)
-{
-    m_appendableData.append(arrayBufferView->span());
 }
 
 void BlobBuilder::append(Ref<Blob>&& blob)

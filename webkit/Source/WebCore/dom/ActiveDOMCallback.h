@@ -33,11 +33,6 @@
 
 #include <WebCore/ContextDestructionObserver.h>
 
-namespace JSC {
-class AbstractSlotVisitor;
-class SlotVisitor;
-}
-
 namespace WebCore {
 
 class ScriptExecutionContext;
@@ -56,9 +51,6 @@ public:
 
     WEBCORE_EXPORT bool NODELETE activeDOMObjectsAreSuspended() const;
     WEBCORE_EXPORT bool NODELETE activeDOMObjectAreStopped() const;
-    
-    virtual void visitJSFunctionInGCThread(JSC::AbstractSlotVisitor&) { }
-    virtual void visitJSFunctionInGCThread(JSC::SlotVisitor&) { }
 };
 
 } // namespace WebCore

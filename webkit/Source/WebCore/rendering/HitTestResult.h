@@ -119,7 +119,6 @@ public:
     WEBCORE_EXPORT IntRect imageRect() const;
     WEBCORE_EXPORT bool hasEntireImage() const;
     WEBCORE_EXPORT URL absoluteImageURL() const;
-    WEBCORE_EXPORT URL absolutePDFURL() const;
     WEBCORE_EXPORT URL absoluteMediaURL() const;
     WEBCORE_EXPORT URL absoluteModelURL() const;
     WEBCORE_EXPORT URL absoluteLinkURL() const;

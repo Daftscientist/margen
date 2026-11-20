@@ -106,18 +106,18 @@ inline KeyboardEvent::KeyboardEvent()
 {
 }
 
-static bool viewIsCompositing(WindowProxy* view)
+static bool viewIsCompositing(DOMWindow* view)
 {
     if (!view)
         return false;
-    RefPtr window = dynamicDowncast<LocalDOMWindow>(view->window());
+    RefPtr window = dynamicDowncast<LocalDOMWindow>(view);
     if (!window)
         return false;
     RefPtr localFrame = window->frame();
     return localFrame && localFrame->editor().hasComposition();
 }
 
-inline KeyboardEvent::KeyboardEvent(const PlatformKeyboardEvent& key, RefPtr<WindowProxy>&& view)
+inline KeyboardEvent::KeyboardEvent(const PlatformKeyboardEvent& key, RefPtr<DOMWindow>&& view)
     : UIEventWithKeyState(EventInterfaceType::KeyboardEvent, eventTypeForKeyboardEventType(key.type()), CanBubble::Yes, IsCancelable::Yes, IsComposed::Yes,
         key.timestamp(), view.copyRef(), 0, key.modifiers(), IsTrusted::Yes)
     , m_underlyingPlatformEvent(makeUnique<PlatformKeyboardEvent>(key))
@@ -152,7 +152,7 @@ inline KeyboardEvent::KeyboardEvent(const AtomString& eventType, const Init& ini
 
 KeyboardEvent::~KeyboardEvent() = default;
 
-Ref<KeyboardEvent> KeyboardEvent::create(const PlatformKeyboardEvent& platformEvent, RefPtr<WindowProxy>&& view)
+Ref<KeyboardEvent> KeyboardEvent::create(const PlatformKeyboardEvent& platformEvent, RefPtr<DOMWindow>&& view)
 {
     return adoptRef(*new KeyboardEvent(platformEvent, WTF::move(view)));
 }
@@ -167,7 +167,7 @@ Ref<KeyboardEvent> KeyboardEvent::create(const AtomString& type, const Init& ini
     return adoptRef(*new KeyboardEvent(type, initializer, isTrusted));
 }
 
-void KeyboardEvent::initKeyboardEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<WindowProxy>&& view,
+void KeyboardEvent::initKeyboardEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<DOMWindow>&& view,
     const AtomString& keyIdentifier, unsigned location, bool ctrlKey, bool altKey, bool shiftKey, bool metaKey)
 {
     if (isBeingDispatched())
@@ -233,7 +233,7 @@ int KeyboardEvent::charCode() const
     // We match Firefox, unless in backward compatibility mode, where we always return the character code.
     bool backwardCompatibilityMode = false;
     RefPtr view = this->view();
-    RefPtr window = dynamicDowncast<LocalDOMWindow>(view ? view->window() : nullptr);
+    RefPtr window = dynamicDowncast<LocalDOMWindow>(view.get());
     if (RefPtr frame = window ? window->frame() : nullptr)
         backwardCompatibilityMode = frame->eventHandler().needsKeyboardEventDisambiguationQuirks();
 

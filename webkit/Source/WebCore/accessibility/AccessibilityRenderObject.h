@@ -30,7 +30,6 @@
 
 #include "AccessibilityNodeObject.h"
 #include "LayoutRect.h"
-#include "PluginViewBase.h"
 #include "RenderObject.h"
 #include <wtf/Forward.h>
 #include <wtf/WeakPtr.h>
@@ -129,7 +128,6 @@ public:
     Widget* widgetForAttachmentView() const final;
     AccessibilityChildrenVector documentLinks() final;
     LocalFrameView* documentFrameView() const final;
-    bool isPlugin() const final { return is<PluginViewBase>(widget()); }
 
 #if PLATFORM(IOS_FAMILY)
     void enterFullscreen() const;
@@ -212,7 +210,6 @@ private:
 
 #if USE(ATSPI)
     void addNodeOnlyChildren();
-    void addCanvasChildren();
 #endif // USE(ATSPI)
     void addTextFieldChildren();
     void addImageMapChildren();

@@ -39,7 +39,6 @@
 #include "ChromeClient.h"
 #include "CloseWatcher.h"
 #include "CommonAtomStrings.h"
-#include "CustomElementReactionQueue.h"
 #include "DOMTokenList.h"
 #include "DocumentFragment.h"
 #include "DocumentInlines.h"
@@ -48,7 +47,7 @@
 #include "Editor.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
-#include "ElementInternals.h"
+
 #include "ElementRareData.h"
 #include "EnterKeyHint.h"
 #include "Event.h"
@@ -59,14 +58,13 @@
 #include "FrameLoader.h"
 #include "HTMLBRElement.h"
 #include "HTMLButtonElement.h"
-#include "HTMLDialogElement.h"
 #include "HTMLDocument.h"
 #include "HTMLElementFactory.h"
 #include "HTMLFieldSetElement.h"
 #include "HTMLFormElement.h"
 #include "HTMLHeadingElement.h"
 #include "HTMLInputElement.h"
-#include "HTMLMaybeFormAssociatedCustomElement.h"
+
 #include "HTMLNames.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
@@ -75,12 +73,10 @@
 #include "HTMLTextAreaElement.h"
 #include "HTMLTextFormControlElement.h"
 #include "ImageOverlay.h"
-#include "JSHTMLElement.h"
 #include "LabelsNodeList.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
-#include "MediaControlsHost.h"
 #include "MutableStyleProperties.h"
 #include "NodeName.h"
 #include "NodeTraversal.h"
@@ -88,7 +84,6 @@
 #include "Position.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderElement.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "SelectionGeometry.h"
 #include "Settings.h"
@@ -290,61 +285,6 @@ void HTMLElement::collectPresentationalHintsForAttribute(const QualifiedName& na
     }
 }
 
-const AtomString& HTMLElement::eventNameForEventHandlerAttribute(const QualifiedName& attributeName, const EventHandlerNameMap& map)
-{
-    ASSERT(!attributeName.localName().isNull());
-
-    // Event handler attributes have no namespace.
-    if (!attributeName.namespaceURI().isNull())
-        return nullAtom();
-
-    // Fast early return for names that don't start with "on".
-    AtomStringImpl& localName = *attributeName.localName().impl();
-    if (localName.length() < 3 || localName[0] != 'o' || localName[1] != 'n')
-        return nullAtom();
-
-    auto it = map.find(&localName);
-    return it == map.end() ? nullAtom() : it->value;
-}
-
-const AtomString& HTMLElement::eventNameForEventHandlerAttribute(const QualifiedName& attributeName)
-{
-    static NeverDestroyed map = [] {
-        EventHandlerNameMap map;
-        JSHTMLElement::forEachEventHandlerContentAttribute([&] (const AtomString& attributeName, const AtomString& eventName) {
-            map.add(attributeName, eventName);
-        });
-        // FIXME: Remove these special cases. These are not in IDL with [EventHandler] but were historically in this map.
-        static constexpr std::array table {
-            &onautocompleteAttr,
-            &onautocompleteerrorAttr,
-            &onbeforeloadAttr,
-            &onfocusinAttr,
-            &onfocusoutAttr,
-            &ongesturechangeAttr,
-            &ongestureendAttr,
-            &ongesturestartAttr,
-            &onwebkitbeginfullscreenAttr,
-            &onwebkitcurrentplaybacktargetiswirelesschangedAttr,
-            &onwebkitendfullscreenAttr,
-            &onwebkitfullscreenchangeAttr,
-            &onwebkitfullscreenerrorAttr,
-            &onwebkitkeyaddedAttr,
-            &onwebkitkeyerrorAttr,
-            &onwebkitkeymessageAttr,
-            &onwebkitneedkeyAttr,
-            &onwebkitplaybacktargetavailabilitychangedAttr,
-            &onwebkitpresentationmodechangedAttr,
-        };
-        for (auto& entry : table) {
-            auto& name = entry->get().localName();
-            map.add(name, AtomString { name.impl(), 2, String::MaxLength });
-        }
-        return map;
-    }();
-    return eventNameForEventHandlerAttribute(attributeName, map);
-}
-
 Node::Editability HTMLElement::editabilityFromContentEditableAttr(const Node& node, PageIsEditable pageIsEditable)
 {
     if (pageIsEditable == PageIsEditable::Yes)
@@ -430,10 +370,6 @@ void HTMLElement::attributeChanged(const QualifiedName& name, const AtomString& 
     default:
         break;
     }
-
-    auto& eventName = eventNameForEventHandlerAttribute(name);
-    if (!eventName.isNull())
-        setAttributeEventListener(eventName, name, newValue);
 }
 
 Node::NeedsPostConnectionSteps HTMLElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)
@@ -940,8 +876,7 @@ bool HTMLElement::canBeActuallyDisabled() const
 {
     if (isAnyOf<HTMLButtonElement, HTMLInputElement, HTMLSelectElement, HTMLTextAreaElement, HTMLOptGroupElement, HTMLOptionElement, HTMLFieldSetElement>(*this))
         return true;
-    auto* customElement = dynamicDowncast<HTMLMaybeFormAssociatedCustomElement>(*this);
-    return customElement && customElement->isFormAssociatedCustomElement();
+    return false;
 }
 
 bool HTMLElement::isActuallyDisabled() const
@@ -1092,25 +1027,6 @@ bool HTMLElement::shouldExtendSelectionToTargetNode(const Node& targetNode, cons
     return true;
 }
 
-ExceptionOr<Ref<ElementInternals>> HTMLElement::attachInternals()
-{
-    CheckedPtr queue = reactionQueue();
-    if (!queue)
-        return Exception { ExceptionCode::NotSupportedError, "attachInternals is only supported on a custom element instance"_s };
-
-    if (queue->isElementInternalsDisabled())
-        return Exception { ExceptionCode::NotSupportedError, "attachInternals is disabled"_s };
-
-    if (queue->isElementInternalsAttached())
-        return Exception { ExceptionCode::NotSupportedError, "There is already an existing ElementInternals"_s };
-
-    if (!isPrecustomizedOrDefinedCustomElement())
-        return Exception { ExceptionCode::NotSupportedError, "Custom element is in an invalid state"_s };
-
-    queue->setElementInternalsAttached();
-    return ElementInternals::create(*this);
-}
-
 static ExceptionOr<bool> checkPopoverValidity(HTMLElement& element, PopoverVisibilityState expectedState, Document* expectedDocument = nullptr)
 {
     if (element.popoverState() == PopoverState::None)
@@ -1124,9 +1040,6 @@ static ExceptionOr<bool> checkPopoverValidity(HTMLElement& element, PopoverVisib
 
     if (expectedDocument && &element.document() != expectedDocument)
         return Exception { ExceptionCode::InvalidStateError, "Invalid when the document changes while showing or hiding a popover element"_s };
-
-    if (auto* dialog = dynamicDowncast<HTMLDialogElement>(element); dialog && dialog->isModal())
-        return Exception { ExceptionCode::InvalidStateError, "Element is a modal <dialog> element"_s };
 
     if (!protect(element.document())->isFullyActive())
         return Exception { ExceptionCode::InvalidStateError, "Invalid for popovers within documents that are not fully active"_s };
@@ -1142,11 +1055,6 @@ static ExceptionOr<bool> checkPopoverValidity(HTMLElement& element, PopoverVisib
 // https://html.spec.whatwg.org/#popover-focusing-steps
 static void runPopoverFocusingSteps(HTMLElement& popover)
 {
-    if (RefPtr dialog = dynamicDowncast<HTMLDialogElement>(popover)) {
-        dialog->runFocusingSteps();
-        return;
-    }
-
     RefPtr control = popover.hasAttributeWithoutSynchronization(autofocusAttr) ? &popover : popover.findAutofocusDelegate();
     if (!control)
         return;

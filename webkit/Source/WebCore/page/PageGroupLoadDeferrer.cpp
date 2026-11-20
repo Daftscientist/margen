@@ -29,7 +29,6 @@
 #include "LocalFrameInlines.h"
 #include "Page.h"
 #include "PageGroup.h"
-#include "ScriptRunner.h"
 
 namespace WebCore {
 

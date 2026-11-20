@@ -30,7 +30,6 @@
 #include "AXObjectCache.h"
 #include "DocumentView.h"
 #include "FrameSelection.h"
-#include "HTMLMarqueeElement.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LegacyRenderSVGContainer.h"
 #include "LegacyRenderSVGRoot.h"
@@ -45,12 +44,9 @@
 #include "RenderDescendantIterator.h"
 #include "RenderElement.h"
 #include "RenderElementInlines.h"
-#include "RenderEmbeddedObject.h"
 #include "RenderGrid.h"
-#include "RenderHTMLCanvas.h"
 #include "RenderLayer.h"
 #include "RenderLineBreak.h"
-#include "RenderMathMLFenced.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSet.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
@@ -71,13 +67,11 @@
 #include "RenderTreeBuilderFormControls.h"
 #include "RenderTreeBuilderInline.h"
 #include "RenderTreeBuilderList.h"
-#include "RenderTreeBuilderMathML.h"
 #include "RenderTreeBuilderMultiColumn.h"
 #include "RenderTreeBuilderRuby.h"
 #include "RenderTreeBuilderSVG.h"
 #include "RenderTreeBuilderTable.h"
 #include "RenderTreeMutationDisallowedScope.h"
-#include "RenderVideo.h"
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/SetForScope.h>
@@ -86,24 +80,6 @@ namespace WebCore {
 
 RenderTreeBuilder* RenderTreeBuilder::s_current;
 
-static bool isRenderMarquee(const RenderObject& renderer)
-{
-    if (auto* renderElement = dynamicDowncast<RenderElement>(renderer)) {
-        if (RefPtr marquee = dynamicDowncast<HTMLMarqueeElement>(renderElement->element()))
-            return marquee->hasRenderMarquee();
-    }
-    return false;
-}
-
-static bool isWithinNeverLaidOutRenderMarqueeSubtree(const RenderObject& renderer)
-{
-    for (CheckedPtr renderObject = &renderer; renderObject && !renderObject->everHadLayout(); renderObject = renderObject->parent()) {
-        if (isRenderMarquee(*renderObject))
-            return true;
-    }
-    return false;
-}
-
 enum class IsRemoval : bool { No, Yes };
 static void invalidateLineLayout(RenderObject& renderer, IsRemoval isRemoval)
 {
@@ -111,8 +87,7 @@ static void invalidateLineLayout(RenderObject& renderer, IsRemoval isRemoval)
     if (!container)
         return;
 
-    if (isRemoval == IsRemoval::Yes && !renderer.everHadLayout()
-        && !isWithinNeverLaidOutRenderMarqueeSubtree(renderer)) {
+    if (isRemoval == IsRemoval::Yes && !renderer.everHadLayout()) {
         // Certain mutations can make renderer to be removed before running layout. In such cases we don't have to try to
         // run invalidation only remove it from layout tree.
         // One exception is for RenderMarquee, which may have run preferred width computation without performing layout.
@@ -1085,12 +1060,6 @@ void RenderTreeBuilder::reportVisuallyNonEmptyContent(const RenderElement& paren
         // FIXME: Find out how to increment the visually non empty character count when the font becomes available.
         if (style.usedVisibility() == Visibility::Visible && !style.fontCascade().isLoadingCustomFonts())
             m_view.frameView().incrementVisuallyNonEmptyCharacterCount(textRenderer->text());
-        return;
-    }
-    if (isAnyOf<RenderHTMLCanvas, RenderEmbeddedObject>(child)) {
-        // Actual size is not known yet, report the default intrinsic size for replaced elements.
-        auto& replacedRenderer = downcast<RenderReplaced>(child);
-        protect(m_view.frameView())->incrementVisuallyNonEmptyPixelCount(roundedIntSize(replacedRenderer.intrinsicSize()));
         return;
     }
     if (child.isRenderOrLegacyRenderSVGRoot()) {

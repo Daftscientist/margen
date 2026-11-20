@@ -61,7 +61,6 @@ public:
     virtual bool isScrollbarsControllerCoordinated() const { return false; }
 #endif
     WEBCORE_EXPORT virtual bool isScrollbarsControllerMac() const { return false; }
-    WEBCORE_EXPORT virtual bool isScrollbarsControllerMock() const { return false; }
 
     bool shouldSuspendScrollbarAnimations() const;
 

@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/Node.h>
-#include <wtf/HashCountedSet.h>
 #include <wtf/RawPtrTraits.h>
 #include <wtf/RefPtr.h>
 
@@ -34,24 +33,7 @@ namespace WebCore {
 
 class Node;
 
-class GCReachableRefMap {
-public:
-    static inline bool contains(EventTarget& target) { return target.isInGCReacheableRefMap(); }
-    static inline void add(EventTarget& target)
-    {
-        if (map().add(&target).isNewEntry)
-            target.setIsInGCReacheableRefMap(true);
-    }
-    static inline void remove(EventTarget& target)
-    {
-        if (map().remove(&target))
-            target.setIsInGCReacheableRefMap(false);
-    }
-
-private:
-    WEBCORE_EXPORT static HashCountedSet<EventTarget*>& NODELETE map();
-};
-
+// A non-null strong reference that can live in hash tables. (It used to also keep the target reachable for the JS GC.)
 template <typename T>
     requires std::same_as<T, std::remove_const_t<T>>
 class GCReachableRef {
@@ -61,14 +43,9 @@ public:
     GCReachableRef(T& object)
         : m_ptr(&object)
     {
-        GCReachableRefMap::add(*m_ptr);
     }
 
-    ~GCReachableRef()
-    {
-        if (m_ptr)
-            GCReachableRefMap::remove(*m_ptr);
-    }
+    ~GCReachableRef() = default;
 
     GCReachableRef(GCReachableRef&& other)
         : m_ptr(WTF::move(other.m_ptr))

@@ -37,7 +37,6 @@
 #include "CSSTransitionEvent.h"
 #include "Element.h"
 #include "EventTargetInlines.h"
-#include "HTMLDialogElement.h"
 #include "KeyframeEffectStack.h"
 #include "NodeDocument.h"
 #include "ScriptExecutionContext.h"
@@ -411,7 +410,7 @@ bool styleHasDisplayTransition(const Style::ComputedStyle& style, const Element&
 {
     // FIXME: Best-effort disablement of this feature for elements participating in the top layer as
     // that requires some more specification design work that has not happened yet.
-    if (element.popoverState() != PopoverState::None || is<HTMLDialogElement>(element))
+    if (element.popoverState() != PopoverState::None)
         return false;
 
     if (style.transitions().isInitial())

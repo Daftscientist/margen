@@ -33,7 +33,6 @@
 
 #include <WebCore/EventTarget.h>
 #include <WebCore/Node.h>
-#include <WebCore/WebCoreOpaqueRoot.h>
 
 namespace WebCore {
 
@@ -119,13 +118,6 @@ inline bool EventTarget::containsMatchingEventListener(NOESCAPE const CallbackTy
     if (auto* data = eventTargetData())
         return data->eventListenerMap.containsMatchingEventListener(callback);
     return false;
-}
-
-template<typename Visitor>
-inline void EventTarget::visitJSEventListenersInGCThread(Visitor& visitor)
-{
-    if (auto* data = eventTargetDataConcurrently())
-        data->eventListenerMap.visitJSEventListenersInGCThread(visitor);
 }
 
 } // namespace WebCore

@@ -29,10 +29,7 @@
 #include "DeviceMotionData.h"
 #include "DeviceOrientationAndMotionAccessController.h"
 #include "DocumentPage.h"
-#include "JSDOMConvertEnumeration.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LocalDOMWindow.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
@@ -137,26 +134,5 @@ void DeviceMotionEvent::initDeviceMotionEvent(const AtomString& type, bool bubbl
     initEvent(type, bubbles, cancelable);
     m_deviceMotionData = DeviceMotionData::create(convert(WTF::move(acceleration)), convert(WTF::move(accelerationIncludingGravity)), convert(WTF::move(rotationRate)), interval);
 }
-
-#if ENABLE(DEVICE_ORIENTATION)
-void DeviceMotionEvent::requestPermission(Document& document, PermissionPromise&& promise)
-{
-    RefPtr window = document.window();
-    if (!window || !document.page())
-        return promise.reject(Exception { ExceptionCode::InvalidStateError, "No browsing context"_s });
-
-    String errorMessage;
-    if (!window->isAllowedToUseDeviceMotion(errorMessage)) {
-        document.addConsoleMessage(MessageSource::JS, MessageLevel::Warning, makeString("Call to requestPermission() failed, reason: "_s, errorMessage, '.'));
-        return promise.resolve(PermissionState::Denied);
-    }
-
-    protect(protect(document.page())->deviceOrientationAndMotionAccessController())->shouldAllowAccess(protect(document), [promise = WTF::move(promise)](auto permissionState) mutable {
-        if (permissionState == PermissionState::Prompt)
-            return promise.reject(Exception { ExceptionCode::NotAllowedError, "Requesting device motion access requires a user gesture to prompt"_s });
-        promise.resolve(permissionState);
-    });
-}
-#endif
 
 } // namespace WebCore

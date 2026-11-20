@@ -29,7 +29,6 @@
 #include "DocumentLoader.h"
 #include "FrameLoader.h"
 #include "FrameLoaderStateMachine.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "Logging.h"
@@ -134,7 +133,6 @@ void ProgressTracker::progressStarted(LocalFrame& frame)
     PROGRESS_TRACKER_RELEASE_LOG(ProgressTrackerProgressStarted, frame.frameID().toUInt64(), m_progressValue, m_numProgressTrackedFrames, originatingProgressFrame ? originatingProgressFrame->frameID().toUInt64() : 0, m_isMainLoad);
 
     m_client->didChangeEstimatedProgress();
-    InspectorInstrumentation::frameStartedLoading(frame);
 }
 
 void ProgressTracker::progressEstimateChanged(LocalFrame& frame)
@@ -185,7 +183,6 @@ void ProgressTracker::finalProgressComplete()
         protect(m_page)->progressFinished(*frame);
         frame->loader().loadProgressingStatusChanged();
 
-        InspectorInstrumentation::frameStoppedLoading(*frame);
     }
 }
 

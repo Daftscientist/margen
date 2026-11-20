@@ -45,7 +45,6 @@
 #include "HTMLFrameOwnerElement.h"
 #include "HTTPParsers.h"
 #include "HTTPStatusCodes.h"
-#include "InspectorNetworkAgent.h"
 #include "LinkLoader.h"
 #include "LoaderStrategy.h"
 #include "LocalFrame.h"
@@ -56,7 +55,6 @@
 #include "PlatformStrategies.h"
 #include "RemoteFrame.h"
 #include "ResourceLoadObserver.h"
-#include "ResourceTiming.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include <wtf/CompletionHandler.h>
@@ -411,16 +409,6 @@ void SubresourceLoader::didReceiveResponse(ResourceResponse&& response, Completi
             return;
     }
 #endif
-    // Implementing step 10 of https://fetch.spec.whatwg.org/#main-fetch for service worker responses.
-    if (response.source() == ResourceResponse::Source::ServiceWorker && response.url() != request().url()) {
-        Ref loader = documentLoader()->cachedResourceLoader();
-        if (!loader->allowedByContentSecurityPolicy(m_resource->type(), response.url(), options(), ContentSecurityPolicy::RedirectResponseReceived::Yes)) {
-            SUBRESOURCELOADER_RELEASE_LOG(SubResourceLoaderDidReceiveResponseCancelingLoadBlockedByContentPolicy);
-            cancel(ResourceError({ }, 0, response.url(), { }, ResourceError::Type::General));
-            return;
-        }
-    }
-
     // Implementing step 20 of https://fetch.spec.whatwg.org/#concept-main-fetch.
     if (auto error = validateRangeRequestedFlag(request(), response)) {
         SUBRESOURCELOADER_RELEASE_LOG(SubResourceLoaderDidReceiveResponseCancelingLoadReceivedUnexpectedRangeResponse);
@@ -551,8 +539,6 @@ void SubresourceLoader::didReceiveResponse(ResourceResponse&& response, Completi
 
         if (responseHasHTTPStatusCodeError()) {
             m_loadTiming.markEndTime();
-            auto* metrics = this->response().deprecatedNetworkLoadMetricsOrNull();
-            reportResourceTiming(metrics ? *metrics : NetworkLoadMetrics::emptyMetrics());
 
             m_state = Finishing;
             resource->error(CachedResource::LoadError);
@@ -676,14 +662,6 @@ Expected<void, String> SubresourceLoader::checkResponseCrossOriginAccessControl(
         && response.tainting() == ResourceResponse::Tainting::Basic)
         return { };
 
-    if (response.source() == ResourceResponse::Source::ServiceWorker) {
-        if (response.tainting() == ResourceResponse::Tainting::Opaque) {
-            // FIXME: This should have an error message.
-            return makeUnexpected(String());
-        }
-        return { };
-    }
-
     ASSERT(m_origin);
 
     return passesAccessControlCheck(response, options().credentials == FetchOptions::Credentials::Include ? StoredCredentialsPolicy::Use : StoredCredentialsPolicy::DoNotUse, *protect(m_origin), &CrossOriginAccessControlCheckDisabler::singleton());
@@ -781,16 +759,6 @@ void SubresourceLoader::didFinishLoading(const NetworkLoadMetrics& networkLoadMe
 
     m_loadTiming.markEndTime();
 
-    if (networkLoadMetrics.isComplete())
-        reportResourceTiming(networkLoadMetrics);
-    else {
-        // This is the legacy path for platforms (and ResourceHandle paths) that do not provide
-        // complete load metrics in didFinishLoad. In those cases, fall back to the possibility
-        // that they populated partial load timing information on the ResourceResponse.
-        const auto* timing = resource->response().deprecatedNetworkLoadMetricsOrNull();
-        reportResourceTiming(timing ? *timing : NetworkLoadMetrics::emptyMetrics());
-    }
-
     if (resource->type() != CachedResource::Type::MainResource)
         tracePoint(SubresourceLoadDidEnd, identifier() ? identifier()->toUInt64() : 0);
 
@@ -833,7 +801,7 @@ void SubresourceLoader::didFail(const ResourceError& error)
     LOG(ResourceLoading, "Failed to load '%s'.\n", resource->url().string().latin1().data());
 
     RefPtr frame = m_frame;
-    if (frame && frame->document() && error.isAccessControl() && error.domain() != InspectorNetworkAgent::errorDomain() && resource->type() != CachedResource::Type::Ping)
+    if (frame && frame->document() && error.isAccessControl() && resource->type() != CachedResource::Type::Ping)
         protect(frame->document())->addConsoleMessage(MessageSource::Security, MessageLevel::Error, error.localizedDescription());
 
     Ref protectedThis { *this };
@@ -938,45 +906,6 @@ void SubresourceLoader::releaseResources()
         protect(cachedResource())->clearLoader();
     m_resource = nullptr;
     ResourceLoader::releaseResources();
-}
-
-void SubresourceLoader::reportResourceTiming(const NetworkLoadMetrics& networkLoadMetrics)
-{
-    RefPtr resource = m_resource;
-    ASSERT(resource);
-    if (!resource || !ResourceTimingInformation::shouldAddResourceTiming(*resource))
-        return;
-
-    RefPtr documentLoader = this->documentLoader();
-    RefPtr document = documentLoader->cachedResourceLoader().document();
-    if (!document)
-        return;
-
-    Ref origin = m_origin ? *m_origin : document->securityOrigin();
-    auto resourceTiming = ResourceTiming::fromLoad(*resource, resource->resourceRequest().url(), resource->initiatorType(), m_loadTiming, networkLoadMetrics, origin);
-
-    // Worker resources loaded here are all CachedRawResources loaded through WorkerThreadableLoader.
-    // Pass the ResourceTiming information on so that WorkerThreadableLoader may add them to the
-    // Worker's Performance object.
-    if (options().initiatorContext == InitiatorContext::Worker) {
-        ASSERT(m_origin);
-        downcast<CachedRawResource>(*resource).finishedTimingForWorkerLoad(WTF::move(resourceTiming));
-        return;
-    }
-
-    ASSERT(options().initiatorContext == InitiatorContext::Document);
-
-    if (resource->type() == CachedResource::Type::MainResource
-        && document->frame()
-        && document->frame()->loader().shouldReportResourceTimingToParentFrame()) {
-        if (RefPtr remoteParent = dynamicDowncast<RemoteFrame>(document->frame()->tree().parent())) {
-            resourceTiming.overrideInitiatorType(document->frame()->ownerElement() ? document->frame()->ownerElement()->localName() : "iframe"_s);
-            remoteParent->addResourceTimingFromChild(WTF::move(resourceTiming));
-            return;
-        }
-    }
-
-    documentLoader->cachedResourceLoader().resourceTimingInformation().addResourceTiming(*protect(cachedResource()), *document, WTF::move(resourceTiming));
 }
 
 const HTTPHeaderMap* SubresourceLoader::originalHeaders() const

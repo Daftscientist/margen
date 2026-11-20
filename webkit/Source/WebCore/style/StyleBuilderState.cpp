@@ -32,7 +32,6 @@
 #include "StyleBuilderStateInlines.h"
 
 #include "CSSCalcRandomCachingKey.h"
-#include "CSSCanvasValue.h"
 #include "CSSColorImageValue.h"
 #include "CSSColorValue.h"
 #include "CSSCrossfadeValue.h"
@@ -60,7 +59,6 @@
 #include "Settings.h"
 #include "StyleBuilder.h"
 #include "StyleCachedImage.h"
-#include "StyleCanvasImage.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleCrossfadeImage.h"
@@ -135,8 +133,6 @@ RefPtr<Image> BuilderState::createStyleImage(const CSSValue& value) const
         return imageValue->createStyleImage(*this);
     if (auto* imageValue = dynamicDowncast<CSSNamedImageValue>(value))
         return imageValue->createStyleImage(*this);
-    if (auto* cssCanvasValue = dynamicDowncast<CSSCanvasValue>(value))
-        return cssCanvasValue->createStyleImage(*this);
     if (auto* crossfadeValue = dynamicDowncast<CSSCrossfadeValue>(value))
         return crossfadeValue->createStyleImage(*this);
     if (auto* filterImageValue = dynamicDowncast<CSSFilterImageValue>(value))

@@ -22,35 +22,26 @@
 #include "config.h"
 #include "Chrome.h"
 
-#include "AppHighlight.h"
-#include "BarcodeDetectorInterface.h"
+#include <WebCore/AppHighlight.h>
 #include "ChromeClient.h"
 #include "ColorChooser.h"
-#include "ContactInfo.h"
-#include "ContactsRequestData.h"
 #include "ContainerNodeInlines.h"
 #include "DataListSuggestionPicker.h"
 #include "DateTimeChooser.h"
-#include "DigitalCredentialsRequestData.h"
-#include "DigitalCredentialsResponseData.h"
 #include "DocumentType.h"
 #include "DocumentView.h"
 #include "DocumentWindow.h"
-#include "ExceptionData.h"
-#include "FaceDetectorInterface.h"
 #include "FileList.h"
 #include "FloatRect.h"
 #include "FocusControllerTypes.h"
 #include "FocusOptions.h"
 #include "FrameLoader.h"
 #include "FrameTree.h"
-#include "Geolocation.h"
 #include "HTMLFormElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
 #include "Icon.h"
-#include "InspectorInstrumentation.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
@@ -61,14 +52,7 @@
 #include "RenderObject.h"
 #include "SearchPopupMenu.h"
 #include "Settings.h"
-#include "ShareData.h"
-#include "StorageNamespace.h"
-#include "StorageNamespaceProvider.h"
-#include "TextDetectorInterface.h"
-#include "WebGPU.h"
 #include "WindowFeatures.h"
-#include "WorkerClient.h"
-#include <JavaScriptCore/VM.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
@@ -109,7 +93,6 @@ void Chrome::invalidateContentsForSlowScroll(const IntRect& updateRect)
 void Chrome::scroll(const IntSize& scrollDelta, const IntRect& rectToScroll, const IntRect& clipRect)
 {
     m_client->scroll(scrollDelta, rectToScroll, clipRect);
-    InspectorInstrumentation::didScroll(protect(m_page));
 }
 
 IntPoint Chrome::screenToRootView(const IntPoint& point) const
@@ -245,18 +228,8 @@ bool Chrome::canRunModal() const
 
 void Chrome::runModal()
 {
-    // Defer callbacks in all the other pages in this group, so we don't try to run JavaScript
-    // in a way that could interact with this view.
+    // Defer callbacks in all the other pages in this group, so that they do not interact with this view.
     PageGroupLoadDeferrer deferrer(m_page, false);
-
-    // JavaScript that runs within the nested event loop must not be run in the context of the
-    // script that called showModalDialog. Null out entryScope to break the connection.
-
-    RefPtr localTopDocument = protect(m_page)->localTopDocument();
-    if (!localTopDocument)
-        return;
-
-    SetForScope entryScopeNullifier { localTopDocument->vm().entryScope, nullptr };
 
     TimerBase::fireTimersInNestedEventLoop();
     m_client->runModal();
@@ -335,8 +308,6 @@ void Chrome::mouseDidMoveOverElement(const HitTestResult& result, OptionSet<Plat
     TextDirection toolTipDirection;
     getToolTip(result, toolTip, toolTipDirection);
     m_client->mouseDidMoveOverElement(result, modifiers, toolTip, toolTipDirection);
-
-    InspectorInstrumentation::mouseDidMoveOverElement(protect(m_page), result, modifiers);
 }
 
 void Chrome::getToolTip(const HitTestResult& result, String& toolTip, TextDirection& toolTipDirection)
@@ -457,28 +428,6 @@ void Chrome::transcodeChosenFiles(Vector<String>&& transcodingPaths, String&& de
     m_client->transcodeChosenFiles(WTF::move(transcodingPaths), WTF::move(destinationUTI), WTF::move(destinationExtension), WTF::move(completion));
 }
 
-void Chrome::showShareSheet(ShareDataWithParsedURL&& shareData, CompletionHandler<void(bool)>&& callback)
-{
-    m_client->showShareSheet(WTF::move(shareData), WTF::move(callback));
-}
-
-void Chrome::showContactPicker(ContactsRequestData&& requestData, CompletionHandler<void(std::optional<Vector<ContactInfo>>&&)>&& callback)
-{
-    m_client->showContactPicker(WTF::move(requestData), WTF::move(callback));
-}
-
-#if ENABLE(WEB_AUTHN)
-void Chrome::showDigitalCredentialsChooser(const DigitalCredentialsRequestData& requestData, WTF::CompletionHandler<void(Expected<WebCore::DigitalCredentialsResponseData, WebCore::ExceptionData>&&)>&& callback)
-{
-    m_client->showDigitalCredentialsChooser(requestData, WTF::move(callback));
-}
-
-void Chrome::dismissDigitalCredentialsChooser(CompletionHandler<void(bool)>&& callback)
-{
-    m_client->dismissDigitalCredentialsChooser(WTF::move(callback));
-}
-#endif
-
 void Chrome::loadIconForFiles(const Vector<String>& filenames, FileIconLoader& loader)
 {
     m_client->loadIconForFiles(filenames, loader);
@@ -538,44 +487,6 @@ RefPtr<ImageBuffer> Chrome::sinkIntoImageBuffer(std::unique_ptr<SerializedImageB
     return m_client->sinkIntoImageBuffer(WTF::move(imageBuffer));
 }
 
-std::unique_ptr<WorkerClient> Chrome::createWorkerClient(SerialFunctionDispatcher& dispatcher)
-{
-    return m_client->createWorkerClient(dispatcher);
-}
-
-#if ENABLE(WEBGL)
-RefPtr<GraphicsContextGL> Chrome::createGraphicsContextGL(const GraphicsContextGLAttributes& attributes) const
-{
-    return m_client->createGraphicsContextGL(attributes);
-}
-#endif
-#if HAVE(WEBGPU_IMPLEMENTATION)
-RefPtr<WebGPU::GPU> Chrome::createGPUForWebGPU() const
-{
-    return m_client->createGPUForWebGPU();
-}
-#endif
-
-RefPtr<ShapeDetection::BarcodeDetector> Chrome::createBarcodeDetector(const ShapeDetection::BarcodeDetectorOptions& barcodeDetectorOptions) const
-{
-    return m_client->createBarcodeDetector(barcodeDetectorOptions);
-}
-
-void Chrome::getBarcodeDetectorSupportedFormats(CompletionHandler<void(Vector<ShapeDetection::BarcodeFormat>&&)>&& completionHandler) const
-{
-    return m_client->getBarcodeDetectorSupportedFormats(WTF::move(completionHandler));
-}
-
-RefPtr<ShapeDetection::FaceDetector> Chrome::createFaceDetector(const ShapeDetection::FaceDetectorOptions& faceDetectorOptions) const
-{
-    return m_client->createFaceDetector(faceDetectorOptions);
-}
-
-RefPtr<ShapeDetection::TextDetector> Chrome::createTextDetector() const
-{
-    return m_client->createTextDetector();
-}
-
 PlatformDisplayID Chrome::displayID() const
 {
     return m_page->displayID();
@@ -596,11 +507,6 @@ RefPtr<SearchPopupMenu> Chrome::createSearchPopupMenu(PopupMenuClient& client) c
 {
     notifyPopupOpeningObservers();
     return m_client->createSearchPopupMenu(client);
-}
-
-bool Chrome::requiresFullscreenForVideoPlayback()
-{
-    return m_client->requiresFullscreenForVideoPlayback();
 }
 
 void Chrome::didReceiveDocType(LocalFrame& frame)

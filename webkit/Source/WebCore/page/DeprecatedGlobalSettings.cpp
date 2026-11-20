@@ -26,11 +26,6 @@
 #include "config.h"
 #include "DeprecatedGlobalSettings.h"
 
-#include "AudioSession.h"
-#include "MediaPlayer.h"
-#include "MediaStrategy.h"
-#include "PlatformMediaSessionManager.h"
-#include "PlatformStrategies.h"
 #include <wtf/NeverDestroyed.h>
 
 #if PLATFORM(COCOA)
@@ -52,7 +47,6 @@ void DeprecatedGlobalSettings::setAVFoundationEnabled(bool enabled)
         return;
 
     singleton().m_AVFoundationEnabled = enabled;
-    platformStrategies()->mediaStrategy()->resetMediaEngines();
 }
 #endif
 
@@ -63,10 +57,6 @@ void DeprecatedGlobalSettings::setGStreamerEnabled(bool enabled)
         return;
 
     singleton().m_GStreamerEnabled = enabled;
-
-#if ENABLE(VIDEO)
-    platformStrategies()->mediaStrategy()->resetMediaEngines();
-#endif
 }
 #endif
 

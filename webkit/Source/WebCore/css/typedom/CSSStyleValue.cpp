@@ -37,7 +37,6 @@
 #include "CSSStyleValueFactory.h"
 #include "CSSUnitValue.h"
 #include "ExceptionOr.h"
-#include "ScriptWrappableInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringView.h>

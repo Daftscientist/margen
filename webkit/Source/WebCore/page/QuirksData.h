@@ -169,7 +169,6 @@ struct QuirksData {
         ShouldBlockFetchWithNewlineAndLessThan,
         ShouldBypassAsyncScriptDeferring,
         ShouldComparareUsedValuesForBorderWidthForTriggeringTransitions,
-        ShouldDelayReloadWhenRegisteringServiceWorker,
 #if HAVE(PIP_SKIP_PREROLL)
         ShouldDisableAdSkippingInPip,
 #endif
@@ -319,7 +318,6 @@ struct QuirksData {
     }
 
     // Requires check at moment of use
-    std::optional<bool> needsDisableDOMPasteAccessQuirk;
     std::optional<bool> shouldDisableElementFullscreen;
 
 #if ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)

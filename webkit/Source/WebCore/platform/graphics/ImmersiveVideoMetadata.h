@@ -28,10 +28,10 @@
 #include <WebCore/DoubleSize.h>
 #include <WebCore/IntSize.h>
 #include <optional>
-#include <wtf/JSONValues.h>
 #include <wtf/RefPtr.h>
 #if __has_include(<simd/matrix_types.h>)
 #include <simd/matrix_types.h>
+#include <wtf/JSONValues.h>
 #endif
 
 namespace WebCore {

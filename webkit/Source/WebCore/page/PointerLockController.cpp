@@ -35,7 +35,6 @@
 #include "EventNames.h"
 #include "ExceptionCode.h"
 #include "FrameDestructionObserverInlines.h"
-#include "JSDOMPromiseDeferred.h"
 #include "NodeDocument.h"
 #include "Page.h"
 #include "PlatformMouseEvent.h"
@@ -45,7 +44,6 @@
 #include "VoidCallback.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
-#include <JavaScriptCore/ConsoleTypes.h>
 
 namespace WebCore {
 

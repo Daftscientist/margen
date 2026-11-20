@@ -28,7 +28,6 @@
 #if ENABLE(VIDEO)
 
 #include <WebCore/PlatformVideoTrackConfiguration.h>
-#include <WebCore/TrackPrivateBase.h>
 #include <WebCore/VideoTrackPrivateClient.h>
 #include <wtf/Function.h>
 #include <wtf/TZoneMallocInlines.h>

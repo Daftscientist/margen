@@ -27,7 +27,6 @@
 #include "FlexFormattingContext.h"
 
 #include "FlexFormattingUtils.h"
-#include "InspectorInstrumentation.h"
 #include "RenderBoxInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderLayer.h"
@@ -120,11 +119,8 @@ FlexFormattingContext::Result FlexFormattingContext::layout(FlexLayoutItems& fle
     LinesCrossSizeList flexLinesCrossSizeList;
 
     auto performContentSizing = [&] {
-        InspectorInstrumentation::flexibleBoxRendererBeganLayout(m_flexBox);
         // 9.3. (#5) Collect the flex items into flex lines.
         flexLines = computeFlexLines(flexItems, flexBaseAndHypotheticalMainSizeList.span());
-        for (auto lineRange : flexLines.ranges)
-            InspectorInstrumentation::flexibleBoxRendererWrappedToNextLine(m_flexBox, lineRange.end());
         // 9.3. (#6) Resolve the flexible lengths to find the used main size of each item.
         flexItemsMainSizeList = computeMainSizeForFlexItems(flexItems, flexLines, flexBaseAndHypotheticalMainSizeList.span());
         trimCrossAxisMarginsForFlexItems(flexItems, flexLines);

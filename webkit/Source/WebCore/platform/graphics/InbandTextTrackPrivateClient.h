@@ -28,14 +28,11 @@
 #if ENABLE(VIDEO)
 
 #include <WebCore/Color.h>
-#include <WebCore/InbandGenericCue.h>
-#include <WebCore/TrackPrivateBase.h>
-#include <wtf/JSONValues.h>
 #include <wtf/MediaTime.h>
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(DATACUE_VALUE)
-#include <WebCore/SerializedPlatformDataCue.h>
+#include <wtf/JSONValues.h>
 #endif
 
 namespace WebCore {

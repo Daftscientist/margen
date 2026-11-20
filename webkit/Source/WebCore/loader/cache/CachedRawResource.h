@@ -27,7 +27,6 @@
 namespace WebCore {
 
 class CachedResourceClient;
-class ResourceTiming;
 class SharedBuffer;
 class SharedBufferDataView;
 
@@ -39,7 +38,6 @@ public:
 
     void NODELETE setDataBufferingPolicy(DataBufferingPolicy);
 
-    // FIXME: This is exposed for the InspectorInstrumentation for preflights in DocumentThreadableLoader. It's also really lame.
     std::optional<ResourceLoaderIdentifier> resourceLoaderIdentifier() const { return m_resourceLoaderIdentifier; }
 
     void clear();
@@ -48,7 +46,6 @@ public:
 
     bool wasRedirected() const { return !m_redirectChain.isEmpty(); };
 
-    void finishedTimingForWorkerLoad(ResourceTiming&&);
 
 private:
     void didAddClient(CachedResourceClient&) final;

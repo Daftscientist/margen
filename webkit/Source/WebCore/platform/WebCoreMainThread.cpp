@@ -26,8 +26,6 @@
 #include "config.h"
 #include "WebCoreMainThread.h"
 
-#include <JavaScriptCore/InitializeThreading.h>
-#include <WebCore/WebCoreJITOperations.h>
 #include <wtf/MainThread.h>
 #include <wtf/RunLoop.h>
 
@@ -44,9 +42,7 @@ bool shouldUseWebThread()
 
 static inline void initializeMainThreadWebCore()
 {
-    JSC::initialize();
     WTF::initializeMainThread();
-    WebCore::populateJITOperations();
 }
 
 void initializeMainThreadIfNeeded()

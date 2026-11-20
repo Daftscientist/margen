@@ -33,10 +33,8 @@
 #include "MutationObserverRegistration.h"
 
 #include "Document.h"
-#include "JSNodeCustom.h"
 #include "NodeDocument.h"
 #include "QualifiedName.h"
-#include "WebCoreOpaqueRootInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -119,19 +117,6 @@ bool MutationObserverRegistration::shouldReceiveMutationFrom(Node& node, Mutatio
         return false;
 
     return m_attributeFilter.contains(attributeName->localName());
-}
-
-bool MutationObserverRegistration::isReachableFromOpaqueRoots(JSC::AbstractSlotVisitor& visitor) const
-{
-    if (containsWebCoreOpaqueRoot(visitor, m_node.ptr()))
-        return true;
-
-    for (auto& node : m_transientRegistrationNodes) {
-        if (containsWebCoreOpaqueRoot(visitor, node.get()))
-            return true;
-    }
-
-    return false;
 }
 
 } // namespace WebCore

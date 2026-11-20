@@ -35,7 +35,6 @@
 #include "Editor.h"
 #include "ElementChildIteratorInlines.h"
 #include "HTMLFontElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLInterchange.h"
 #include "HTMLNames.h"
 #include "HTMLSpanElement.h"
@@ -1011,7 +1010,7 @@ void ApplyStyleCommand::applyInlineStyleToPushDown(Node& node, EditingStyle* sty
 {
     protect(node.document())->updateStyleIfNeeded();
 
-    if (!style || style->isEmpty() || !node.renderer() || is<HTMLIFrameElement>(node))
+    if (!style || style->isEmpty() || !node.renderer())
         return;
 
     RefPtr newInlineStyle = style;

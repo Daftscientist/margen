@@ -18,7 +18,10 @@ else ()
   add_subdirectory(ThirdParty/unifdef)
 endif ()
 
-add_subdirectory(JavaScriptCore)
+if (NOT MARGEN)
+    # Margen has no JavaScript engine (M7).
+    add_subdirectory(JavaScriptCore)
+endif ()
 
 if (ENABLE_WEBGL OR USE_ANGLE_EGL)
     add_subdirectory(ThirdParty/ANGLE)

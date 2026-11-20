@@ -28,7 +28,6 @@
 
 #include "CSSTransitionEvent.h"
 #include "DocumentTimeline.h"
-#include "InspectorInstrumentation.h"
 #include "KeyframeEffect.h"
 #include "StyleResolver.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -42,8 +41,6 @@ Ref<CSSTransition> CSSTransition::create(const Styleable& owningElement, const A
     auto result = adoptRef(*new CSSTransition(owningElement, property, generationTime, backingStyleTransition, newStyle, reversingAdjustedStartStyle, reversingShorteningFactor));
     result->initialize(&oldStyle, newStyle, { nullptr });
     result->setTimingProperties(delay, duration);
-
-    InspectorInstrumentation::didCreateWebAnimation(result.get());
 
     return result;
 }

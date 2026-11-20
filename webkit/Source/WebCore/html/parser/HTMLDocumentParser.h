@@ -27,9 +27,7 @@
 #pragma once
 
 #include "HTMLInputStream.h"
-#include "HTMLScriptRunnerHost.h"
 #include "HTMLTokenizer.h"
-#include "PendingScriptClient.h"
 #include "ScriptableDocumentParser.h"
 #include <wtf/CheckedRef.h>
 
@@ -40,26 +38,16 @@ class DocumentFragment;
 class Element;
 class HTMLDocument;
 class HTMLParserScheduler;
-class HTMLPreloadScanner;
-class HTMLScriptRunner;
 class HTMLTreeBuilder;
-class HTMLResourcePreloader;
 class PumpSession;
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(HTMLDocumentParser);
-class HTMLDocumentParser : public ScriptableDocumentParser, private HTMLScriptRunnerHost, private PendingScriptClient, public CanMakeCheckedPtr<HTMLDocumentParser> {
+class HTMLDocumentParser : public ScriptableDocumentParser, public CanMakeCheckedPtr<HTMLDocumentParser> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(HTMLDocumentParser, HTMLDocumentParser);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLDocumentParser);
 public:
     static Ref<HTMLDocumentParser> create(HTMLDocument&, OptionSet<ParserContentPolicy> = DefaultParserContentPolicy);
     virtual ~HTMLDocumentParser();
-
-    // CheckedPtr interface
-    uint32_t checkedPtrCount() const final { return CanMakeCheckedPtr::checkedPtrCount(); }
-    uint32_t checkedPtrCountWithoutThreadCheck() const final { return CanMakeCheckedPtr::checkedPtrCountWithoutThreadCheck(); }
-    void incrementCheckedPtrCount() const final { CanMakeCheckedPtr::incrementCheckedPtrCount(); }
-    void decrementCheckedPtrCount() const final { CanMakeCheckedPtr::decrementCheckedPtrCount(); }
-    void setDidBeginCheckedPtrDeletion() final { CanMakeCheckedPtr::setDidBeginCheckedPtrDeletion(); }
 
     HTMLDocumentParser* asHTMLDocumentParser() final { return this; }
 
@@ -94,24 +82,10 @@ private:
     bool processingData() const final;
     void prepareToStopParsing() final;
     void stopParsing() final;
-    bool NODELETE isWaitingForScripts() const;
-    bool isExecutingScript() const final;
-    bool hasScriptsWaitingForStylesheets() const final;
-    void executeScriptsWaitingForStylesheets() final;
     void suspendScheduledTasks() final;
     void resumeScheduledTasks() final;
 
     bool shouldAssociateConsoleMessagesWithTextPosition() const final;
-
-    // HTMLScriptRunnerHost
-    void watchForLoad(PendingScript&) final;
-    void stopWatchingForLoad(PendingScript&) final;
-    HTMLInputStream& inputStream() LIFETIME_BOUND final;
-    bool hasPreloadScanner() const final;
-    void appendCurrentInputStreamToPreloadScannerAndScan() final;
-
-    // PendingScriptClient
-    void notifyFinished(PendingScript&) final;
 
     Document* NODELETE contextForParsingSession();
 
@@ -123,12 +97,8 @@ private:
     void pumpTokenizerIfPossible(SynchronousMode);
     void constructTreeFromHTMLToken(HTMLTokenizer::TokenPtr&);
 
-    void runScriptsForPausedTreeBuilder();
-    void resumeParsingAfterScriptExecution();
-
     void attemptToEnd();
     void endIfDelayed();
-    void attemptToRunDeferredScriptsAndEnd();
     void end();
 
     bool NODELETE isParsingFragment() const;
@@ -143,14 +113,9 @@ private:
     HTMLInputStream m_input;
 
     HTMLTokenizer m_tokenizer;
-    std::unique_ptr<HTMLScriptRunner> m_scriptRunner;
     const UniqueRef<HTMLTreeBuilder> m_treeBuilder;
-    std::unique_ptr<HTMLPreloadScanner> m_preloadScanner;
-    std::unique_ptr<HTMLPreloadScanner> m_insertionPreloadScanner;
     RefPtr<HTMLParserScheduler> m_parserScheduler;
     TextPosition m_textPosition;
-
-    const RefPtr<HTMLResourcePreloader> m_preloader;
 
     bool m_endWasDelayed { false };
     unsigned m_pumpSessionNestingLevel { 0 };
@@ -160,16 +125,6 @@ private:
 inline HTMLTokenizer& HTMLDocumentParser::tokenizer()
 {
     return m_tokenizer;
-}
-
-inline HTMLInputStream& HTMLDocumentParser::inputStream()
-{
-    return m_input;
-}
-
-inline bool HTMLDocumentParser::hasPreloadScanner() const
-{
-    return m_preloadScanner.get();
 }
 
 } // namespace WebCore

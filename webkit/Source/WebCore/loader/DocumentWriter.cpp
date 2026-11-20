@@ -46,11 +46,8 @@
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
 #include "MIMETypeRegistry.h"
-#include "Navigation.h"
 #include "Page.h"
-#include "PluginDocument.h"
 #include "RawDataDocumentParser.h"
-#include "ScriptController.h"
 #include "ScriptableDocumentParser.h"
 #include "SecurityOrigin.h"
 #include "SecurityOriginPolicy.h"
@@ -71,41 +68,6 @@ static inline bool canReferToParentFrameEncoding(const LocalFrame* frame, const 
     return parentFrame && protect(protect(parentFrame->document())->securityOrigin())->isSameOriginDomain(protect(document->securityOrigin()));
 }
     
-// This is only called by ScriptController::executeIfJavaScriptURL
-// and always contains the result of evaluating a javascript: url.
-// This is the <iframe src="javascript:'html'"> case.
-void DocumentWriter::replaceDocumentWithResultOfExecutingJavascriptURL(const String& source, Document* ownerDocument)
-{
-    Ref frame = *m_frame;
-    frame->loader().stopAllLoaders();
-
-    // If we are in the midst of changing the frame's document, don't execute script
-    // that modifies the document further:
-    if (frame->documentIsBeingReplaced())
-        return;
-
-    begin(protect(frame->document())->url(), true, ownerDocument);
-
-    setEncoding("UTF-8"_s, IsEncodingUserChosen::No);
-
-    // begin() might fire an unload event, which will result in a situation where no new document has been attached,
-    // and the old document has been detached. Therefore, bail out if no document is attached.
-    if (!frame->document())
-        return;
-
-    if (!source.isNull()) {
-        if (!m_hasReceivedSomeData) {
-            m_hasReceivedSomeData = true;
-            protect(frame->document())->setCompatibilityMode(DocumentCompatibilityMode::NoQuirksMode);
-        }
-
-        if (RefPtr parser = frame->document()->parser())
-            parser->appendBytes(*this, byteCast<uint8_t>(source.utf8().span()));
-    }
-
-    end();
-}
-
 void DocumentWriter::clear()
 {
     m_decoder = nullptr;
@@ -148,7 +110,7 @@ Ref<Document> DocumentWriter::createDocument(const URL& url, std::optional<Scrip
     return DOMImplementation::createDocument(m_mimeType, frame.ptr(), frame->settings(), url, documentIdentifier);
 }
 
-bool DocumentWriter::begin(const URL& urlReference, bool dispatch, Document* ownerDocument, std::optional<ScriptExecutionContextIdentifier> documentIdentifier, const NavigationAction* triggeringAction)
+bool DocumentWriter::begin(const URL& urlReference, std::optional<ScriptExecutionContextIdentifier> documentIdentifier, const NavigationAction* triggeringAction)
 {
     // We grab a local copy of the URL because it's easy for callers to supply
     // a URL that will be deallocated during the execution of this function.
@@ -162,24 +124,14 @@ bool DocumentWriter::begin(const URL& urlReference, bool dispatch, Document* own
     Ref frame = *m_frame;
     Ref frameLoader = frame->loader();
 
-    // If the new document is for a Plugin but we're supposed to be sandboxed from Plugins,
-    // then replace the document with one whose parser will ignore the incoming data (bug 39323)
-    if (document->isPluginDocument() && document->isSandboxed(SandboxFlag::Plugins))
-        document = SinkDocument::create(frame, url);
-
-    // FIXME: Do we need to consult the content security policy here about blocked plug-ins?
-
     bool shouldReuseDefaultView = frameLoader->stateMachine().isDisplayingInitialEmptyDocument()
         && frame->document()->isSecureTransitionTo(url)
-        && (frame->window() && !frame->window()->wasWrappedWithoutInitializedSecurityOrigin() && frame->window()->mayReuseForNavigation());
+        && (frame->window() && frame->window()->mayReuseForNavigation());
 
-    RefPtr<LocalDOMWindow> previousWindow;
     if (shouldReuseDefaultView) {
         ASSERT(frameLoader->documentLoader());
         if (auto* contentSecurityPolicy = frameLoader->documentLoader()->contentSecurityPolicy())
             shouldReuseDefaultView = !contentSecurityPolicy->sandboxFlags().contains(SandboxFlag::Origin);
-    } else {
-        previousWindow = frame->window();
     }
 
     // Temporarily extend the lifetime of the existing document so that FrameLoader::clear() doesn't destroy it as
@@ -194,7 +146,7 @@ bool DocumentWriter::begin(const URL& urlReference, bool dispatch, Document* own
             document->createDOMWindow();
     };
 
-    frameLoader->clear(document.ptr(), !shouldReuseDefaultView, !shouldReuseDefaultView, true, WTF::move(handleDOMWindowCreation));
+    frameLoader->clear(document.ptr(), !shouldReuseDefaultView, true, WTF::move(handleDOMWindowCreation));
     clear();
 
     // frameLoader->clear() might fire unload event which could remove the view of the document.
@@ -202,26 +154,12 @@ bool DocumentWriter::begin(const URL& urlReference, bool dispatch, Document* own
     if (!document->view())
         return false;
 
-    if (!shouldReuseDefaultView)
-        protect(frame->script())->updatePlatformScriptObjects();
-
     frameLoader->setOutgoingReferrer(url);
     frame->setDocument(document.copyRef());
 
     if (m_decoder)
         document->setDecoder(m_decoder.copyRef());
-    if (ownerDocument) {
-        // |document| is the result of evaluating a JavaScript URL.
-        document->setCookieURL(ownerDocument->cookieURL());
-        document->setSecurityOriginPolicy(ownerDocument->securityOriginPolicy());
-        document->setCrossOriginEmbedderPolicy(ownerDocument->crossOriginEmbedderPolicy());
-
-        document->setContentSecurityPolicy(makeUnique<ContentSecurityPolicy>(URL { url }, document));
-        CheckedRef contentSecurityPolicy = *document->contentSecurityPolicy();
-        CheckedRef ownerContentSecurityPolicy = *ownerDocument->contentSecurityPolicy();
-        contentSecurityPolicy->copyStateFrom(ownerContentSecurityPolicy.ptr());
-        contentSecurityPolicy->setInsecureNavigationRequestsToUpgrade(ownerContentSecurityPolicy->takeNavigationRequestsToUpgrade());
-    } else if (url.protocolIsAbout() || url.protocolIsData()) {
+    if (url.protocolIsAbout() || url.protocolIsData()) {
         // https://html.spec.whatwg.org/multipage/origin.html#determining-navigation-params-policy-container
         RefPtr currentHistoryItem = frame->loader().history().currentItem();
 
@@ -252,7 +190,7 @@ bool DocumentWriter::begin(const URL& urlReference, bool dispatch, Document* own
     if (existingDocument && existingDocument->contentSecurityPolicy() && document->contentSecurityPolicy())
         document->contentSecurityPolicy()->setInsecureNavigationRequestsToUpgrade(existingDocument->contentSecurityPolicy()->takeNavigationRequestsToUpgrade());
 
-    frameLoader->didBeginDocument(dispatch, previousWindow);
+    frameLoader->didBeginDocument();
 
     document->implicitOpen();
 

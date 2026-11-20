@@ -25,15 +25,12 @@
 
 #pragma once
 
-#include "DeviceOrientationOrMotionPermissionState.h"
 #include "Document.h"
 #include "Event.h"
-#include "IDLTypes.h"
 
 namespace WebCore {
 
 class DeviceMotionData;
-template<typename IDLType> class DOMPromiseDeferred;
 
 class DeviceMotionEvent final : public Event {
     WTF_MAKE_TZONE_ALLOCATED(DeviceMotionEvent);
@@ -70,12 +67,6 @@ public:
     std::optional<double> NODELETE interval() const;
 
     void initDeviceMotionEvent(const AtomString& type, bool bubbles, bool cancelable, std::optional<Acceleration>&&, std::optional<Acceleration>&&, std::optional<RotationRate>&&, std::optional<double>);
-
-#if ENABLE(DEVICE_ORIENTATION)
-    using PermissionState = DeviceOrientationOrMotionPermissionState;
-    using PermissionPromise = DOMPromiseDeferred<IDLEnumeration<PermissionState>>;
-    static void requestPermission(Document&, PermissionPromise&&);
-#endif
 
 private:
     DeviceMotionEvent();

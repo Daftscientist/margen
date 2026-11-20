@@ -52,7 +52,6 @@ unsigned CollectionIndexCache<Collection, Iterator>::computeNodeCountUpdatingLis
     if (!current)
         return 0;
 
-    unsigned oldCapacity = m_cachedList.capacity();
     while (current) {
         m_cachedList.append(*current);
         unsigned traversed;
@@ -60,9 +59,6 @@ unsigned CollectionIndexCache<Collection, Iterator>::computeNodeCountUpdatingLis
         ASSERT(traversed == (current ? 1 : 0));
     }
     m_listValid = true;
-
-    if (unsigned capacityDifference = m_cachedList.capacity() - oldCapacity)
-        reportExtraMemoryAllocatedForCollectionIndexCache(capacityDifference * sizeof(NodeType*));
 
     return m_cachedList.size();
 }

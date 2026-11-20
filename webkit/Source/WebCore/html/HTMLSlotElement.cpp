@@ -31,7 +31,6 @@
 #include "Event.h"
 #include "EventNames.h"
 #include "HTMLNames.h"
-#include "InspectorInstrumentation.h"
 #include "MutationObserver.h"
 #include "ShadowRoot.h"
 #include "SlotAssignment.h"
@@ -222,8 +221,6 @@ void HTMLSlotElement::enqueueSlotChangeEvent()
         m_inSignalSlotList = true;
         MutationObserver::enqueueSlotChangeEvent(*this);
     }
-
-    InspectorInstrumentation::didChangeAssignedNodes(*this);
 }
 
 void HTMLSlotElement::dispatchSlotChangeEvent()

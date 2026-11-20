@@ -32,7 +32,6 @@
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
 #include "Logging.h"
-#include "MediaPlayer.h"
 #include "NotImplemented.h"
 #include "SourceImage.h"
 #include <wtf/MathExtras.h>

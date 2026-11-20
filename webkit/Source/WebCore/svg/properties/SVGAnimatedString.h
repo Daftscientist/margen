@@ -29,34 +29,18 @@
 
 namespace WebCore {
 
-class TrustedScriptURL;
-
-enum class IsHrefProperty : bool {
-    No,
-    Yes,
-};
-
-using StringOrTrustedScriptURL = Variant<String, Ref<TrustedScriptURL>>;
-
 class SVGAnimatedString : public SVGAnimatedPrimitiveProperty<String> {
 public:
-    static Ref<SVGAnimatedString> create(SVGElement* contextElement, const IsHrefProperty& isHrefProperty = IsHrefProperty::No)
+    static Ref<SVGAnimatedString> create(SVGElement* contextElement)
     {
-        return adoptRef(*new SVGAnimatedString(contextElement, isHrefProperty));
+        return adoptRef(*new SVGAnimatedString(contextElement));
     }
-
-    virtual ExceptionOr<void> setBaseVal(const StringOrTrustedScriptURL&);
 
 protected:
-    SVGAnimatedString(SVGElement* contextElement, const IsHrefProperty& isHrefProperty = IsHrefProperty::No)
+    SVGAnimatedString(SVGElement* contextElement)
         : SVGAnimatedPrimitiveProperty<String>(contextElement)
-        , m_isHrefProperty(isHrefProperty)
     {
-
     }
-
-private:
-    IsHrefProperty m_isHrefProperty;
 };
 
 }

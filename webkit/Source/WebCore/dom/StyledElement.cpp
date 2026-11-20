@@ -44,7 +44,6 @@
 #include "HTMLElement.h"
 #include "HTMLParserIdioms.h"
 #include "InlineStylePropertyMap.h"
-#include "InspectorInstrumentation.h"
 #include "MutableStyleProperties.h"
 #include "SVGElement.h"
 #include "ScriptableDocumentParser.h"
@@ -166,7 +165,6 @@ void StyledElement::styleAttributeChanged(const AtomString& newStyleString, Attr
     elementData()->setStyleAttributeIsDirty(false);
 
     Node::invalidateStyle(Style::Validity::InlineStyleInvalid);
-    InspectorInstrumentation::didInvalidateStyleAttr(*this);
 }
 
 void StyledElement::synchronizeStyleAttributeForSelectorInvalidation()
@@ -215,7 +213,6 @@ void StyledElement::inlineStyleChanged()
 {
     setDidMutateSubtreeAfterSetInnerHTMLOnAncestors();
     invalidateStyleAttribute();
-    InspectorInstrumentation::didInvalidateStyleAttr(*this);
 }
     
 bool StyledElement::setInlineStyleProperty(CSSPropertyID propertyID, CSSValueID identifier, IsImportant important)

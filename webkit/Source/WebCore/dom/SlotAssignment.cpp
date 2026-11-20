@@ -28,7 +28,6 @@
 
 #include "ElementInlines.h"
 #include "HTMLSlotElement.h"
-#include "InspectorInstrumentation.h"
 #include "RenderTreeUpdater.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -315,7 +314,7 @@ void NamedSlotAssignment::didChangeSlot(const AtomString& slotAttrValue, ShadowR
     RenderTreeUpdater::tearDownRenderersAfterSlotChange(shadowRootHost);
     shadowRootHost->invalidateStyleForSubtree();
 
-    auto assignedNodes = std::exchange(slot->assignedNodes, { });
+    slot->assignedNodes.clear();
     m_slotAssignmentsIsValid = false;
 
     if (RefPtr slotElement = findFirstSlotElement(*slot)) {
@@ -326,13 +325,6 @@ void NamedSlotAssignment::didChangeSlot(const AtomString& slotAttrValue, ShadowR
             slotElement->updateEffectiveTextDirection();
 
         slotElement->updateAccessibilityOnSlotChange();
-    }
-
-    if (InspectorInstrumentation::hasFrontends()) [[unlikely]] {
-        for (auto& weakAssignedNode : assignedNodes) {
-            if (RefPtr assignedNode = weakAssignedNode.get())
-                InspectorInstrumentation::didChangeAssignedSlot(*assignedNode);
-        }
     }
 }
 
@@ -397,8 +389,6 @@ void NamedSlotAssignment::willRemoveAssignedNode(Node& node, ShadowRoot&)
     slot->assignedNodes.removeFirstMatching([&node](const auto& item) {
         return item.get() == &node;
     });
-
-    InspectorInstrumentation::didChangeAssignedSlot(node);
 }
 
 const AtomString& NODELETE NamedSlotAssignment::slotNameForHostChild(const Node& child) const
@@ -418,16 +408,8 @@ void NamedSlotAssignment::assignSlots(ShadowRoot& shadowRoot)
     ASSERT(!m_slotAssignmentsIsValid);
     m_slotAssignmentsIsValid = true;
 
-    for (auto& entry : m_slots) {
-        auto assignedNodes = std::exchange(entry.value->assignedNodes, { });
-
-        if (InspectorInstrumentation::hasFrontends()) [[unlikely]] {
-            for (auto& weakAssignedNode : assignedNodes) {
-                if (RefPtr assignedNode = weakAssignedNode.get())
-                    InspectorInstrumentation::didChangeAssignedSlot(*assignedNode);
-            }
-        }
-    }
+    for (auto& entry : m_slots)
+        entry.value->assignedNodes.clear();
 
     if (RefPtr host = shadowRoot.host()) {
         for (RefPtr child = host->firstChild(); child; child = child->nextSibling()) {
@@ -455,8 +437,6 @@ void NamedSlotAssignment::assignToSlot(Node& child, const AtomString& slotName)
         });
         addResult.iterator->value->assignedNodes.append(child);
     }
-
-    InspectorInstrumentation::didChangeAssignedSlot(child);
 }
 
 HTMLSlotElement* ManualSlotAssignment::findAssignedSlot(const Node& node)

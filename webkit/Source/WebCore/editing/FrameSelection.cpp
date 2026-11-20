@@ -55,8 +55,6 @@
 #include "GraphicsContext.h"
 #include "HTMLBodyElement.h"
 #include "HTMLFormElement.h"
-#include "HTMLFrameElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
 #include "HTMLSelectElement.h"
 #include "HitTestRequest.h"
@@ -2628,12 +2626,6 @@ static RefPtr<HTMLFormElement> scanForForm(Element* start)
             return form;
         if (element->isFormListedElement())
             return element->asFormListedElement()->form();
-        if (RefPtr frameElement = dynamicDowncast<HTMLFrameElementBase>(element)) {
-            if (RefPtr contentDocument = frameElement->contentDocument()) {
-                if (RefPtr frameResult = scanForForm(protect(contentDocument->documentElement())))
-                    return frameResult;
-            }
-        }
     }
     return nullptr;
 }

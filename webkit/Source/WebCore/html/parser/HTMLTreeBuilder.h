@@ -35,23 +35,9 @@
 
 namespace WebCore {
 
-class JSCustomElementInterface;
 class HTMLDocumentParser;
-class ScriptElement;
 
 enum class TagName : uint16_t;
-
-struct CustomElementConstructionData {
-    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(CustomElementConstructionData);
-
-    CustomElementConstructionData(Ref<JSCustomElementInterface>&&, Ref<CustomElementRegistry>&&, const AtomString& name, Vector<Attribute>&&);
-    ~CustomElementConstructionData();
-
-    Ref<JSCustomElementInterface> elementInterface;
-    Ref<CustomElementRegistry> registry;
-    AtomString name;
-    Vector<Attribute> attributes;
-};
 
 class HTMLTreeBuilder {
     WTF_MAKE_TZONE_ALLOCATED(HTMLTreeBuilder);
@@ -67,14 +53,6 @@ public:
     void constructTree(AtomHTMLToken&&);
 
     bool NODELETE isParsingTemplateContents() const;
-    bool hasParserBlockingScriptWork() const;
-
-    // Must be called to take the parser-blocking script before calling the parser again.
-    RefPtr<ScriptElement> NODELETE takeScriptToProcess(TextPosition& scriptStartPosition);
-    const ScriptElement* scriptToProcess() const { return m_scriptToProcess.get(); }
-
-    std::unique_ptr<CustomElementConstructionData> takeCustomElementConstructionData() { return WTF::move(m_customElementToConstruct); }
-    void didCreateCustomOrFallbackElement(Ref<Element>&&, CustomElementConstructionData&);
 
     // Done, close any open tags, etc.
     void finished();
@@ -218,11 +196,6 @@ private:
     // https://html.spec.whatwg.org/multipage/syntax.html#concept-pending-table-char-tokens
     StringBuilder m_pendingTableCharacters;
 
-    RefPtr<ScriptElement> m_scriptToProcess; // <script> tag which needs processing before resuming the parser.
-    TextPosition m_scriptToProcessStartPosition; // Starting line number of the script tag needing processing.
-
-    std::unique_ptr<CustomElementConstructionData> m_customElementToConstruct;
-
     bool m_shouldSkipLeadingNewline { false };
 
     bool m_framesetOk { true };
@@ -252,13 +225,6 @@ inline bool HTMLTreeBuilder::isParsingFragment() const
 {
     ASSERT(!m_destroyed);
     return !!m_fragmentContext.fragment();
-}
-
-inline bool HTMLTreeBuilder::hasParserBlockingScriptWork() const
-{
-    ASSERT(!m_destroyed);
-    ASSERT(!(m_scriptToProcess && m_customElementToConstruct));
-    return m_scriptToProcess || m_customElementToConstruct;
 }
 
 inline DocumentFragment* HTMLTreeBuilder::FragmentParsingContext::fragment() const

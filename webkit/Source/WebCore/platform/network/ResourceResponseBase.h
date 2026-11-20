@@ -68,7 +68,7 @@ static_assert(((1U << bitWidthOfIPAddressSpace) - 1) >= static_cast<unsigned>(IP
 
 enum class ResourceResponseBaseType : uint8_t { Basic, Cors, Default, Error, Opaque, Opaqueredirect };
 enum class ResourceResponseBaseTainting : uint8_t { Basic, Cors, Opaque, Opaqueredirect };
-enum class ResourceResponseSource : uint8_t { Unknown, Network, DiskCache, DiskCacheAfterValidation, MemoryCache, MemoryCacheAfterValidation, ServiceWorker, LegacyApplicationCachePlaceholder, DOMCache, InspectorOverride };
+enum class ResourceResponseSource : uint8_t { Unknown, Network, DiskCache, DiskCacheAfterValidation, MemoryCache, MemoryCacheAfterValidation };
 
 // Do not use this class directly, use the class ResourceResponse instead
 class ResourceResponseBase {
@@ -171,7 +171,7 @@ public:
     WEBCORE_EXPORT std::optional<WallTime> lastModified() const;
     const ParsedContentRange& contentRange() const LIFETIME_BOUND;
 
-    static_assert(static_cast<unsigned>(Source::InspectorOverride) <= ((1U << bitWidthOfSource) - 1));
+    static_assert(static_cast<unsigned>(Source::MemoryCacheAfterValidation) <= ((1U << bitWidthOfSource) - 1));
 
     WEBCORE_EXPORT Source source() const;
     void setSource(Source source)
@@ -387,11 +387,7 @@ template<> struct EnumTraitsForPersistence<WebCore::ResourceResponseBase::Source
         WebCore::ResourceResponseBase::Source::DiskCache,
         WebCore::ResourceResponseBase::Source::DiskCacheAfterValidation,
         WebCore::ResourceResponseBase::Source::MemoryCache,
-        WebCore::ResourceResponseBase::Source::MemoryCacheAfterValidation,
-        WebCore::ResourceResponseBase::Source::ServiceWorker,
-        WebCore::ResourceResponseBase::Source::LegacyApplicationCachePlaceholder,
-        WebCore::ResourceResponseBase::Source::DOMCache,
-        WebCore::ResourceResponseBase::Source::InspectorOverride
+        WebCore::ResourceResponseBase::Source::MemoryCacheAfterValidation
     >;
 };
 

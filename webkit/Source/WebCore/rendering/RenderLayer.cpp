@@ -76,17 +76,13 @@
 #include "Gradient.h"
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLFormControlElement.h"
-#include "HTMLFrameElement.h"
 #include "HTMLFrameOwnerElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "HitTestingTransformState.h"
 #include "ImageDocument.h"
-#include "InspectorInstrumentation.h"
 #include "LegacyRenderSVGForeignObject.h"
 #include "LegacyRenderSVGImage.h"
 #include "LegacyRenderSVGResourceClipper.h"
@@ -106,7 +102,6 @@
 #include "RenderFlexibleBox.h"
 #include "RenderFragmentContainer.h"
 #include "RenderFragmentedFlow.h"
-#include "RenderHTMLCanvas.h"
 #include "RenderImage.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
@@ -117,7 +112,6 @@
 #include "RenderLayerModelObjectInlines.h"
 #include "RenderLayerSVGAdditionsInlines.h"
 #include "RenderLayerScrollableArea.h"
-#include "RenderMarquee.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderObjectInlines.h"
 #include "RenderReplica.h"
@@ -1420,10 +1414,6 @@ void RenderLayer::recursiveUpdateLayerPositions(OptionSet<UpdateLayerPositionsFl
 #endif
     }
 
-    // FIXME: Verify?
-    if (mode == Write && m_scrollableArea)
-        m_scrollableArea->updateMarqueePosition();
-
     if (renderer().isFixedPositioned() && renderer().settings().acceleratedCompositingForFixedPositionEnabled()) {
         bool intersectsViewport = compositor().fixedLayerIntersectsViewport(*this);
         LAYER_POSITIONS_ASSERT_IMPLIES(mode == Verify, intersectsViewport == m_isFixedIntersectingViewport);
@@ -1624,9 +1614,6 @@ void RenderLayer::recursiveUpdateLayerPositionsAfterScroll(OptionSet<UpdateLayer
     // We don't update our reflection as scrolling is a translation which does not change the size()
     // of an object, thus RenderReplica will still repaint itself properly as the layer position was
     // updated above.
-
-    if (m_scrollableArea)
-        m_scrollableArea->updateMarqueePosition();
 }
 
 void RenderLayer::updateBlendMode()
@@ -6045,13 +6032,6 @@ static bool rendererHasHDRContent(const RenderElement& renderer)
             if (cachedImage->hasHDRContent())
                 return true;
         }
-#if ENABLE(PIXEL_FORMAT_RGBA16F)
-    } else if (CheckedPtr canvasRenderer = dynamicDowncast<RenderHTMLCanvas>(renderer)) {
-        if (auto* renderingContext = canvasRenderer->canvasElement().renderingContext()) {
-            if (renderingContext->isHDR())
-                return true;
-        }
-#endif
     }
 
     auto styleHasHDRContent = [](const auto& style) {
@@ -6287,7 +6267,6 @@ void RenderLayer::styleChanged(Style::Difference diff, const Style::ComputedStyl
     }
 
     if (m_scrollableArea) {
-        m_scrollableArea->createOrDestroyMarquee();
         m_scrollableArea->updateScrollbarsAfterStyleChange(oldStyle);
     }
     // Overlay scrollbars can make this layer self-painting so we need
@@ -6496,8 +6475,6 @@ void RenderLayer::updateLayerScrollableArea()
         if (renderer().settings().asyncOverflowScrollingEnabled())
             setNeedsCompositingConfigurationUpdate();
     }
-
-    InspectorInstrumentation::didAddOrRemoveScrollbars(m_renderer);
 }
 
 void RenderLayer::updateFilterPaintingStrategy()
@@ -6563,9 +6540,6 @@ bool RenderLayer::isTransparentRespectingParentFrames() const
 #if ENABLE(RE_DYNAMIC_CONTENT_SCALING)
 bool RenderLayer::allowsDynamicContentScaling() const
 {
-    if (is<RenderHTMLCanvas>(renderer()))
-        return false;
-
     if (isBitmapOnly())
         return false;
 
@@ -6577,9 +6551,6 @@ bool RenderLayer::isBitmapOnly() const
 {
     if (hasVisibleBoxDecorationsOrBackground())
         return false;
-
-    if (is<RenderHTMLCanvas>(renderer()))
-        return true;
 
     if (CheckedPtr imageRenderer = dynamicDowncast<RenderImage>(renderer())) {
         if (auto* cachedImage = imageRenderer->cachedImage()) {

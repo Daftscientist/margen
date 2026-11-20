@@ -27,7 +27,7 @@
 
 namespace WebCore {
 
-class ElementInternals;
+
 class FormListedElement;
 class FormAssociatedElement;
 class HTMLButtonElement;
@@ -110,8 +110,6 @@ public:
 
     bool hasTagName(const HTMLQualifiedName& name) const { return hasLocalName(name.localName()); }
 
-    static const AtomString& eventNameForEventHandlerAttribute(const QualifiedName& attributeName);
-
     // Only some element types can be disabled: https://html.spec.whatwg.org/multipage/scripting.html#concept-element-disabled
     bool NODELETE canBeActuallyDisabled() const;
     virtual bool isActuallyDisabled() const;
@@ -139,7 +137,7 @@ public:
 
     WEBCORE_EXPORT static bool shouldExtendSelectionToTargetNode(const Node& targetNode, const VisibleSelection& selectionBeforeUpdate);
 
-    WEBCORE_EXPORT ExceptionOr<Ref<ElementInternals>> attachInternals();
+
 
     struct ShowPopoverOptions {
         RefPtr<HTMLElement> source;
@@ -194,9 +192,6 @@ protected:
     unsigned parseBorderWidthAttribute(const AtomString&) const;
 
     virtual void effectiveSpellcheckAttributeChanged(bool);
-
-    using EventHandlerNameMap = HashMap<AtomString, AtomString>;
-    static const AtomString& NODELETE eventNameForEventHandlerAttribute(const QualifiedName& attributeName, const EventHandlerNameMap&);
 
 private:
     HTMLElement(ClangVTableWorkaroundTag, const QualifiedName&, Document&);

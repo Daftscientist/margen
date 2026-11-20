@@ -26,7 +26,6 @@
 #include "ReferrerPolicy.h"
 
 #include "HTTPParsers.h"
-#include "JSFetchReferrerPolicy.h"
 
 namespace WebCore {
 
@@ -92,7 +91,28 @@ std::optional<ReferrerPolicy> parseReferrerPolicy(StringView policyString, Refer
 
 String referrerPolicyToString(const ReferrerPolicy& referrerPolicy)
 {
-    return convertEnumerationToString(referrerPolicy);
+    switch (referrerPolicy) {
+    case ReferrerPolicy::EmptyString:
+        return emptyString();
+    case ReferrerPolicy::NoReferrer:
+        return "no-referrer"_s;
+    case ReferrerPolicy::NoReferrerWhenDowngrade:
+        return "no-referrer-when-downgrade"_s;
+    case ReferrerPolicy::SameOrigin:
+        return "same-origin"_s;
+    case ReferrerPolicy::Origin:
+        return "origin"_s;
+    case ReferrerPolicy::StrictOrigin:
+        return "strict-origin"_s;
+    case ReferrerPolicy::OriginWhenCrossOrigin:
+        return "origin-when-cross-origin"_s;
+    case ReferrerPolicy::StrictOriginWhenCrossOrigin:
+        return "strict-origin-when-cross-origin"_s;
+    case ReferrerPolicy::UnsafeUrl:
+        return "unsafe-url"_s;
+    }
+    ASSERT_NOT_REACHED();
+    return emptyString();
 }
 
 } // namespace WebCore

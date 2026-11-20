@@ -29,7 +29,6 @@
 #include "ContainerNodeInlines.h"
 #include "Editor.h"
 #include "ElementInlines.h"
-#include "InspectorInstrumentation.h"
 #include "KeyframeEffectStack.h"
 #include "PseudoElement.h"
 #include "PseudoElementUtilitiesInlines.h"

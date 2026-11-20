@@ -51,7 +51,6 @@
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "IdTargetObserver.h"
-#include "JSRequestPriority.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
@@ -63,7 +62,6 @@
 #include "NodeName.h"
 #include "Page.h"
 #include "ParsedContentType.h"
-#include "RequestPriority.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include "StyleComputedStyle.h"
@@ -832,12 +830,12 @@ String HTMLLinkElement::debugDescription() const
 
 String HTMLLinkElement::fetchPriorityForBindings() const
 {
-    return convertEnumerationToString(fetchPriority());
+    return requestPriorityName(fetchPriority());
 }
 
 RequestPriority HTMLLinkElement::fetchPriority() const
 {
-    return parseEnumerationFromString<RequestPriority>(attributeWithoutSynchronization(fetchpriorityAttr)).value_or(RequestPriority::Auto);
+    return parseRequestPriority(attributeWithoutSynchronization(fetchpriorityAttr));
 }
 
 } // namespace WebCore

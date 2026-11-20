@@ -110,14 +110,7 @@ public:
     virtual bool isNavigatorUserActivation() const { return false; }
     virtual bool isNavigatorWebDriver() const { return false; }
     virtual bool isNotificationController() const { return false; }
-    virtual bool isServiceWorkerRegistrationBackgroundFetchAPI() const { return false; }
-    virtual bool isServiceWorkerRegistrationPushAPI() const { return false; }
     virtual bool isUserMediaController() const { return false; }
-    virtual bool isWorkerGlobalScopeCaches() const { return false; }
-    virtual bool isWorkerGlobalScopeIndexedDatabase() const { return false; }
-    virtual bool isWorkerGlobalScopeTrustedTypes() const { return false; }
-    virtual bool isWorkerNavigatorMediaCapabilities() const { return false; }
-    virtual bool isWorkerNavigatorPermissions() const { return false; }
 };
 
 template<typename T>

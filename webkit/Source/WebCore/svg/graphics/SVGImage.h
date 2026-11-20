@@ -95,7 +95,6 @@ private:
     void computeIntrinsicDimensions(float& intrinsicWidth, float& intrinsicHeight, FloatSize& intrinsicRatio) final;
     bool hasNaturalAspectRatio() const final;
 
-    void reportApproximateMemoryCost() const;
     EncodedDataStatus dataChanged(bool allDataReceived) final;
 
     // FIXME: SVGImages will be unable to prune because destroyDecodedData() is not implemented yet.

@@ -30,7 +30,6 @@
 #include "HTMLParserIdioms.h"
 #include "InputTypeNames.h"
 #include "LocalizedStrings.h"
-#include <JavaScriptCore/RegularExpression.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringBuilder.h>
@@ -41,21 +40,40 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(EmailInputType);
 
 using namespace HTMLNames;
 
-// From https://html.spec.whatwg.org/#valid-e-mail-address.
-static constexpr ASCIILiteral emailPattern = "^[a-zA-Z0-9.!#$%&'*+\\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$"_s;
+static bool isEmailLocalPartCharacter(char16_t character)
+{
+    if (isASCIIAlphanumeric(character))
+        return true;
+    switch (character) {
+    case '.': case '!': case '#': case '$': case '%': case '&': case '\'': case '*': case '+': case '/':
+    case '=': case '?': case '^': case '_': case '`': case '{': case '|': case '}': case '~': case '-':
+        return true;
+    default:
+        return false;
+    }
+}
 
+// https://html.spec.whatwg.org/#valid-e-mail-address: the spec's regular expression
+// ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+// checked by hand.
 static bool isValidEmailAddress(StringView address)
 {
-    int addressLength = address.length();
-    if (!addressLength)
+    size_t at = address.find('@');
+    if (!at || at == notFound || at + 1 == address.length())
         return false;
-
-    static NeverDestroyed<const JSC::Yarr::RegularExpression> regExp(StringView { emailPattern }, OptionSet<JSC::Yarr::Flags> { JSC::Yarr::Flags::IgnoreCase });
-
-    int matchLength;
-    int matchOffset = regExp.get().match(address, 0, &matchLength);
-
-    return !matchOffset && matchLength == addressLength;
+    for (auto character : address.left(at).codeUnits()) {
+        if (!isEmailLocalPartCharacter(character))
+            return false;
+    }
+    for (auto label : address.substring(at + 1).splitAllowingEmptyEntries('.')) {
+        if (label.isEmpty() || label.length() > 63 || label[0] == '-' || label[label.length() - 1] == '-')
+            return false;
+        for (auto character : label.codeUnits()) {
+            if (!isASCIIAlphanumeric(character) && character != '-')
+                return false;
+        }
+    }
+    return true;
 }
 
 const AtomString& EmailInputType::formControlType() const

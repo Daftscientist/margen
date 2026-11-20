@@ -63,7 +63,6 @@ class AlternativeTextController;
 class ArchiveResource;
 class CompositeEditCommand;
 class SharedBuffer;
-class CustomUndoStep;
 class DataTransfer;
 class DeleteButtonController;
 class DocumentFragment;
@@ -410,8 +409,6 @@ public:
     void undo();
     bool canRedo() const;
     void redo();
-
-    void registerCustomUndoStep(Ref<CustomUndoStep>&&);
 
     void didBeginEditing();
     void didEndEditing();

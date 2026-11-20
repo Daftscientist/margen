@@ -39,7 +39,6 @@
 #include "SystemFontDatabase.h"
 #include "ThreadGlobalData.h"
 #include "WebKitFontFamilyNames.h"
-#include "WorkerOrWorkletThread.h"
 #include <wtf/Function.h>
 #include <wtf/HashMap.h>
 #include <wtf/MemoryPressureHandler.h>
@@ -417,13 +416,6 @@ static void dispatchToAllFontCaches(F function)
     ASSERT(isMainThread());
 
     function(protect(FontCache::forCurrentThread()).get());
-
-    for (Ref thread : WorkerOrWorkletThread::workerOrWorkletThreads()) {
-        thread->runLoop().postTask([function](ScriptExecutionContext&) {
-            if (CheckedPtr fontCache = FontCache::forCurrentThreadIfExists())
-                function(*fontCache);
-        });
-    }
 }
 
 void FontCache::invalidateAllFontCaches(ShouldRunInvalidationCallback shouldRunInvalidationCallback)

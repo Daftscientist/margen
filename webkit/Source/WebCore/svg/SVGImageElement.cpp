@@ -224,9 +224,4 @@ void SVGImageElement::didMoveToNewDocument(Document& oldDocument, Document& newD
     SVGGraphicsElement::didMoveToNewDocument(oldDocument, newDocument);
 }
 
-void SVGImageElement::decode(Ref<DeferredPromise>&& promise)
-{
-    return m_imageLoader->decode(WTF::move(promise));
-}
-
 }

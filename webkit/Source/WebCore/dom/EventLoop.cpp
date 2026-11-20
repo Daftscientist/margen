@@ -27,10 +27,8 @@
 #include "EventLoop.h"
 
 #include "Microtasks.h"
-#include "ScriptExecutionContextInlines.h"
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/JSMicrotaskDispatcher.h>
-#include <JavaScriptCore/MicrotaskQueueInlines.h>
+#include "ScriptExecutionContext.h"
+#include "Timer.h"
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -256,17 +254,18 @@ void EventLoop::removeRepeatingTimer(EventLoopTimer& timer)
     invalidateNextTimerFireTimeCache();
 }
 
-void EventLoop::queueMicrotask(JSC::QueuedTask&& microtask)
+void EventLoop::queueMicrotask(std::unique_ptr<EventLoopTask>&& microtask)
 {
+    ASSERT(microtask->taskSource() == TaskSource::Microtask);
     SUPPRESS_UNCOUNTED_LOCAL auto& microtaskQueue = this->microtaskQueue();
-    microtaskQueue.enqueue(WTF::move(microtask));
+    microtaskQueue.append(WTF::move(microtask));
     scheduleToRunIfNeeded(); // FIXME: Remove this once everything is integrated with the event loop.
 }
 
-void EventLoop::performMicrotaskCheckpoint(JSC::VM& vm)
+void EventLoop::performMicrotaskCheckpoint()
 {
     SUPPRESS_UNCOUNTED_LOCAL auto& microtaskQueue = this->microtaskQueue();
-    microtaskQueue.performMicrotaskCheckpoint(vm);
+    microtaskQueue.performMicrotaskCheckpoint();
 }
 
 void EventLoop::resumeGroup(EventLoopTaskGroup& group)
@@ -318,7 +317,7 @@ void EventLoop::scheduleToRunIfNeeded()
     scheduleToRun();
 }
 
-void EventLoop::run(JSC::VM& vm, std::optional<ApproximateTime> deadline)
+void EventLoop::run(std::optional<ApproximateTime> deadline)
 {
 #if PLATFORM(WPE)
     WTFBeginSignpost(this, EventLoopRun, "tasks: %zu", m_tasks.size());
@@ -348,7 +347,7 @@ void EventLoop::run(JSC::VM& vm, std::optional<ApproximateTime> deadline)
 
             task->execute();
             didPerformMicrotaskCheckpoint = true;
-            performMicrotaskCheckpoint(vm);
+            performMicrotaskCheckpoint();
         }
         for (auto& task : m_tasks)
             remainingTasks.append(WTF::move(task));
@@ -360,7 +359,7 @@ void EventLoop::run(JSC::VM& vm, std::optional<ApproximateTime> deadline)
 
     // FIXME: Remove this once everything is integrated with the event loop.
     if (!didPerformMicrotaskCheckpoint)
-        performMicrotaskCheckpoint(vm);
+        performMicrotaskCheckpoint();
 
 #if PLATFORM(WPE)
     WTFEndSignpost(this, EventLoopRun);
@@ -445,11 +444,6 @@ void EventLoopTaskGroup::stopAndDiscardAllTasks()
 {
     ASSERT(isReadyToStop());
     m_state = State::Stopped;
-    if (RefPtr context = m_context.get()) {
-        context->forEachMicrotaskGlobalObject([](auto& globalObject) {
-            globalObject.setMicrotaskRunnability(JSC::QueuedTaskResult::Discard);
-        });
-    }
     if (RefPtr eventLoop = m_eventLoop.get())
         eventLoop->stopGroup(*this);
 }
@@ -531,62 +525,18 @@ void EventLoopTaskGroup::queueTask(TaskSource source, EventLoop::TaskFunction&& 
     return queueTask(makeUnique<EventLoopFunctionDispatchTask>(source, *this, WTF::move(function)));
 }
 
-class EventLoopFunctionMicrotaskDispatcher final : public WebCoreMicrotaskDispatcher {
-    WTF_MAKE_COMPACT_TZONE_ALLOCATED(EventLoopFunctionMicrotaskDispatcher);
-public:
-    EventLoopFunctionMicrotaskDispatcher(EventLoopTaskGroup& group, EventLoop::TaskFunction&& function)
-        : WebCoreMicrotaskDispatcher(Type::WebCoreFunction, group)
-        , m_function(WTF::move(function))
-    {
-    }
-
-    ~EventLoopFunctionMicrotaskDispatcher() final = default;
-
-    JSC::QueuedTask::Result run(JSC::QueuedTask&) final
-    {
-        auto runnability = currentRunnability();
-        if (runnability == JSC::QueuedTask::Result::Executed)
-            m_function();
-        return runnability;
-    }
-
-    static Ref<EventLoopFunctionMicrotaskDispatcher> create(EventLoopTaskGroup& group, EventLoop::TaskFunction&& function)
-    {
-        return adoptRef(*new EventLoopFunctionMicrotaskDispatcher(group, WTF::move(function)));
-    }
-
-private:
-    EventLoop::TaskFunction m_function;
-};
-
-WTF_MAKE_COMPACT_TZONE_ALLOCATED_IMPL(EventLoopFunctionMicrotaskDispatcher);
-
-void EventLoopTaskGroup::queueMicrotask(JSC::VM& vm, EventLoop::TaskFunction&& function)
-{
-    // FIXME: Queueing microtask during GC destruction is not allowed. This is a workaround posting
-    // it as a macrotask. But it should not be a microtask from the beginning. Caller of
-    // queueMicrotask should be changed to use macrotask instead.
-    if (vm.heap.currentThreadIsDoingGCWork()) {
-        queueTask(TaskSource::InternalAsyncTask, WTF::move(function));
-        return;
-    }
-    JSC::JSLockHolder locker(vm);
-    auto* cell = JSC::JSMicrotaskDispatcher::create(vm, EventLoopFunctionMicrotaskDispatcher::create(*this, WTF::move(function)));
-    queueMicrotask(JSC::QueuedTask { cell });
-}
-
-void EventLoopTaskGroup::queueMicrotask(JSC::QueuedTask&& task)
+void EventLoopTaskGroup::queueMicrotask(EventLoop::TaskFunction&& function)
 {
     if (m_state == State::Stopped || !m_eventLoop)
         return;
 
-    protect(m_eventLoop)->queueMicrotask(WTF::move(task));
+    protect(m_eventLoop)->queueMicrotask(makeUnique<EventLoopFunctionDispatchTask>(TaskSource::Microtask, *this, WTF::move(function)));
 }
 
-void EventLoopTaskGroup::performMicrotaskCheckpoint(JSC::VM& vm)
+void EventLoopTaskGroup::performMicrotaskCheckpoint()
 {
     if (RefPtr eventLoop = m_eventLoop.get())
-        eventLoop->performMicrotaskCheckpoint(vm);
+        eventLoop->performMicrotaskCheckpoint();
 }
 
 void EventLoopTaskGroup::runAtEndOfMicrotaskCheckpoint(EventLoop::TaskFunction&& function)

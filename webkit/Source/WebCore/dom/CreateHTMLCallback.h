@@ -27,7 +27,6 @@
 
 #include "ActiveDOMCallback.h"
 #include "CallbackResult.h"
-#include <JavaScriptCore/Strong.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
@@ -41,10 +40,9 @@ public:
     void deref() const final { ThreadSafeRefCounted::deref(); }
 
     virtual bool hasCallback() const = 0;
-    virtual bool isJSCreateHTMLCallback() const { return false; }
 
-    virtual CallbackResult<String> invoke(const String& input, FixedVector<JSC::Strong<JSC::Unknown>>&& arguments) = 0;
-    virtual CallbackResult<String> invokeRethrowingException(const String& input, FixedVector<JSC::Strong<JSC::Unknown>>&& arguments) = 0;
+    virtual CallbackResult<String> invoke(const String& input) = 0;
+    virtual CallbackResult<String> invokeRethrowingException(const String& input) = 0;
 };
 
 } // namespace WebCore

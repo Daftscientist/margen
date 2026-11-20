@@ -36,19 +36,14 @@
 #if ENABLE(MULTI_REPRESENTATION_HEIC)
 #include "MultiRepresentationHEICMetrics.h"
 #endif
-#include "RenderAttachment.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderButton.h"
 #include "RenderDeprecatedFlexibleBox.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderEmbeddedObject.h"
 #include "RenderFileUploadControl.h"
 #include "RenderFlexibleBox.h"
-#include "RenderFrameSet.h"
 #include "RenderGrid.h"
-#include "RenderHTMLCanvas.h"
-#include "RenderIFrame.h"
 #include "RenderImage.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
@@ -58,9 +53,7 @@
 #include "RenderListBox.h"
 #include "RenderListItem.h"
 #include "RenderListMarker.h"
-#include "RenderMathMLBlock.h"
 #include "RenderMenuList.h"
-#include "RenderModel.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGRoot.h"
 #include "RenderSlider.h"
@@ -311,15 +304,10 @@ static bool shouldUseMarginBoxAsBaseline(const RenderBox& renderBox)
             return true;
 
         // CSS2.1 states that the baseline of an inline block is the baseline of the last line box in
-        // the normal flow. We make an exception for marquees, since their baselines are meaningless
-        // (the content inside them moves). This matches WinIE as well, which just bottom-aligns them.
-        // We also give up on finding a baseline if we have a vertical scrollbar, or if we are scrolled
+        // the normal flow. We give up on finding a baseline if we have a vertical scrollbar, or if we are scrolled
         // vertically (e.g., an overflow:hidden block that has had scrollTop moved).
         CheckedPtr scrollableArea = blockFlow->layer() ? blockFlow->layer()->scrollableArea() : nullptr;
         if (scrollableArea) {
-            if (scrollableArea->marquee())
-                return true;
-
             if (blockFlow->containingBlock()->writingMode().isHorizontal())
                 return scrollableArea->verticalScrollbar() || scrollableArea->scrollOffset().y();
             return scrollableArea->horizontalScrollbar() || scrollableArea->scrollOffset().x();
@@ -340,9 +328,6 @@ static std::optional<LayoutUnit> lastInflowBoxBaseline(const RenderBlock& blockC
                 return false;
 
             if (CheckedPtr scrollableArea = inflowChildBox.layer() ? inflowChildBox.layer()->scrollableArea() : nullptr) {
-                if (scrollableArea->marquee())
-                    return false;
-
                 auto isScrollable = blockContainer.writingMode().isHorizontal() ? (scrollableArea->verticalScrollbar() || scrollableArea->scrollOffset().y()) : (scrollableArea->horizontalScrollbar() || scrollableArea->scrollOffset().x());
                 return !isScrollable;
             }
@@ -385,10 +370,7 @@ static std::optional<LayoutUnit> baselineForBox(const RenderBox& renderBox)
         return { };
 
     bool noBoxBaseline = isAnyOf<
-        RenderIFrame,
-        RenderEmbeddedObject,
         LegacyRenderSVGRoot,
-        RenderHTMLCanvas,
         RenderViewTransitionCapture,
         RenderTextControlMultiLine,
 #if ENABLE(MODEL_ELEMENT)

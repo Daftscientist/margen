@@ -33,7 +33,6 @@
 #include <WebCore/Document.h>
 #include <WebCore/KeepaliveRequestTracker.h>
 #include <WebCore/MixedContentChecker.h>
-#include <WebCore/ResourceTimingInformation.h>
 #include <WebCore/Timer.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/Expected.h>
@@ -172,7 +171,6 @@ public:
 
     void documentDidFinishLoadEvent();
 
-    ResourceTimingInformation& resourceTimingInformation() LIFETIME_BOUND { return m_resourceTimingInfo; }
 
     KeepaliveRequestTracker& keepaliveRequestTracker() { return m_keepaliveRequestTracker.get(); }
 
@@ -227,7 +225,6 @@ private:
 
     Timer m_garbageCollectDocumentResourcesTimer;
 
-    ResourceTimingInformation m_resourceTimingInfo;
     const Ref<KeepaliveRequestTracker> m_keepaliveRequestTracker;
 
     bool m_autoLoadImages { true };

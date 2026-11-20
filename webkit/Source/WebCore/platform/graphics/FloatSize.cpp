@@ -32,8 +32,8 @@
 #include "IntSize.h"
 #include <limits>
 #include <math.h>
-#include <wtf/JSONValues.h>
 #include <wtf/text/TextStream.h>
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
 

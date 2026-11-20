@@ -42,7 +42,6 @@
 #include "ContainerNodeAlgorithms.h"
 #include "ContainerNodeInlines.h"
 #include "ContentVisibilityDocumentState.h"
-#include "CustomElementReactionQueue.h"
 #include "CustomElementRegistry.h"
 #include "CustomStateSet.h"
 #include "DOMRect.h"
@@ -64,7 +63,7 @@
 #include "EventNames.h"
 #include "FocusController.h"
 #include "FocusEvent.h"
-#include "FormAssociatedCustomElement.h"
+
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "FullscreenOptions.h"
@@ -72,8 +71,6 @@
 #include "GetHTMLOptions.h"
 #include "HTMLBDIElement.h"
 #include "HTMLBodyElement.h"
-#include "HTMLCanvasElement.h"
-#include "HTMLDialogElement.h"
 #include "HTMLDocument.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLHtmlElement.h"
@@ -81,7 +78,6 @@
 #include "HTMLInputElement.h"
 #include "HTMLLabelElement.h"
 #include "HTMLNameCollection.h"
-#include "HTMLObjectElement.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLParserIdioms.h"
@@ -92,14 +88,9 @@
 #include "IdChangeInvalidation.h"
 #include "IdTargetObserverRegistry.h"
 #include "InputType.h"
-#include "InspectorInstrumentation.h"
-#include "JSCustomElementRegistry.h"
-#include "JSDOMPromiseDeferred.h"
-#include "JSLazyEventListener.h"
 #include "KeyboardEvent.h"
 #include "KeyframeAnimationOptions.h"
 #include "KeyframeEffect.h"
-#include "LargestContentfulPaintData.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
@@ -163,7 +154,6 @@
 #include "StyleZoomPrimitivesInlines.h"
 #include "TextIterator.h"
 #include "TouchAction.h"
-#include "TrustedType.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "VisibilityAdjustment.h"
 #include "VoidCallback.h"
@@ -174,8 +164,6 @@
 #include "XMLNSNames.h"
 #include "XMLNames.h"
 #include "markup.h"
-#include <JavaScriptCore/JSCJSValue.h>
-#include <JavaScriptCore/JSONObject.h>
 #include <ranges>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Scope.h>
@@ -185,7 +173,6 @@
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(MATHML)
-#include "MathMLElement.h"
 #endif
 
 #if PLATFORM(COCOA)
@@ -197,7 +184,6 @@
 #endif
 
 #if ENABLE(SPATIAL_PORTAL)
-#include "SpatialPortalController.h"
 #endif
 
 template class mpark::variant<WebCore::CSSPropertyID, WTF::AtomString>;
@@ -542,17 +528,17 @@ Element::DispatchMouseEventResult Element::dispatchMouseEvent(const PlatformMous
 
     Vector<Ref<MouseEvent>> childMouseEvents;
     for (const auto& childPlatformEvent : platformEvent.coalescedEvents()) {
-        Ref childMouseEvent = MouseEvent::create(eventType, document().windowProxy(), childPlatformEvent, { }, { }, detail, relatedTarget);
+        Ref childMouseEvent = MouseEvent::create(eventType, document().window(), childPlatformEvent, { }, { }, detail, relatedTarget);
         childMouseEvents.append(WTF::move(childMouseEvent));
     }
 
     Vector<Ref<MouseEvent>> predictedEvents;
     for (const auto& childPlatformEvent : platformEvent.predictedEvents()) {
-        Ref childMouseEvent = MouseEvent::create(eventType, document().windowProxy(), childPlatformEvent, { }, { }, detail, relatedTarget);
+        Ref childMouseEvent = MouseEvent::create(eventType, document().window(), childPlatformEvent, { }, { }, detail, relatedTarget);
         predictedEvents.append(WTF::move(childMouseEvent));
     }
 
-    Ref mouseEvent = MouseEvent::create(eventType, document().windowProxy(), platformEvent, childMouseEvents, predictedEvents, detail, relatedTarget);
+    Ref mouseEvent = MouseEvent::create(eventType, document().window(), platformEvent, childMouseEvents, predictedEvents, detail, relatedTarget);
 
     if (mouseEvent->type().isEmpty())
         return { Element::EventIsDispatched::Yes, eventIsDefaultPrevented }; // Shouldn't happen.
@@ -563,15 +549,6 @@ Element::DispatchMouseEventResult Element::dispatchMouseEvent(const PlatformMous
     if (dispatchPointerEventIfNeeded(*this, mouseEvent, platformEvent, didNotSwallowEvent) == ShouldIgnoreMouseEvent::Yes)
         return { Element::EventIsDispatched::No, eventIsDefaultPrevented };
 
-    auto isParentProcessAFullWebBrowser = false;
-#if PLATFORM(IOS_FAMILY)
-    if (RefPtr frame = document().frame())
-        isParentProcessAFullWebBrowser = frame->loader().client().isParentProcessAFullWebBrowser();
-#elif PLATFORM(MAC)
-    isParentProcessAFullWebBrowser = WTF::MacApplication::isSafari();
-#endif
-    if (Quirks::StorageAccessResult::ShouldCancelEvent == protect(document())->quirks().triggerOptionalStorageAccessQuirk(*this, platformEvent, eventType, detail, relatedTarget, isParentProcessAFullWebBrowser, isSyntheticClick))
-        return { Element::EventIsDispatched::No, eventIsDefaultPrevented };
 
     bool shouldNotDispatchMouseEvent = isAnyClick(mouseEvent) || mouseEvent->type() == eventNames().contextmenuEvent;
     if (!shouldNotDispatchMouseEvent) {
@@ -610,7 +587,7 @@ Element::DispatchMouseEventResult Element::dispatchMouseEvent(const PlatformMous
 
 bool Element::dispatchWheelEvent(const PlatformWheelEvent& platformEvent, OptionSet<EventHandling>& processing, Event::IsCancelable isCancelable)
 {
-    Ref event = WheelEvent::create(platformEvent, document().windowProxy(), isCancelable);
+    Ref event = WheelEvent::create(platformEvent, document().window(), isCancelable);
 
     // Events with no deltas are important because they convey platform information about scroll gestures
     // and momentum beginning or ending. However, those events should not be sent to the DOM since some
@@ -638,7 +615,7 @@ bool Element::dispatchWheelEvent(const PlatformWheelEvent& platformEvent, Option
 
 bool Element::dispatchKeyEvent(const PlatformKeyboardEvent& platformEvent)
 {
-    Ref event = KeyboardEvent::create(platformEvent, document().windowProxy());
+    Ref event = KeyboardEvent::create(platformEvent, document().window());
 
     if (RefPtr frame = document().frame()) {
         if (frame->eventHandler().accessibilityPreventsEventPropagation(event))
@@ -941,14 +918,6 @@ bool Element::isFocusable() const
 {
     if (!isConnected() || !supportsFocus())
         return false;
-
-    if (!renderer()) {
-        // Elements in canvas fallback content are not rendered, but they are allowed to be
-        // focusable as long as their canvas is displayed and visible.
-        RefPtr canvas = ancestorsOfType<HTMLCanvasElement>(*this).first();
-        if (canvas && !canvas->hasFocusableStyle())
-            return false;
-    }
 
     return hasFocusableStyle();
 }
@@ -2160,17 +2129,6 @@ const AtomString& Element::getAttributeNS(const AtomString& namespaceURI, const 
     return getAttribute(QualifiedName(nullAtom(), localName, namespaceURI));
 }
 
-ALWAYS_INLINE unsigned Element::validateAttributeIndex(unsigned index, const QualifiedName& qname) const
-{
-    if (!elementData())
-        return ElementData::attributeNotFound;
-
-    if ((index < elementData()->length()) && (elementData()->attributeAt(index).name() == qname))
-        return index;
-
-    return elementData()->findAttributeIndexByName(qname.localName(), false);
-}
-
 // https://dom.spec.whatwg.org/#dom-element-toggleattribute
 ExceptionOr<bool> Element::toggleAttribute(const AtomString& qualifiedName, std::optional<bool> force)
 {
@@ -2198,11 +2156,6 @@ ExceptionOr<bool> Element::toggleAttribute(const AtomString& qualifiedName, std:
 
 ExceptionOr<void> Element::setAttribute(const AtomString& qualifiedName, const AtomString& value)
 {
-    return setAttribute(qualifiedName, TrustedTypeOrString { value });
-}
-
-ExceptionOr<void> Element::setAttribute(const AtomString& qualifiedName, const TrustedTypeOrString& value)
-{
     if (!NameValidation::isValidAttributeName(qualifiedName))
         return Exception { ExceptionCode::InvalidCharacterError, makeString("Invalid attribute name: '"_s, qualifiedName, '\'') };
 
@@ -2210,22 +2163,7 @@ ExceptionOr<void> Element::setAttribute(const AtomString& qualifiedName, const T
     auto caseAdjustedQualifiedName = shouldIgnoreAttributeCase(*this) ? qualifiedName.convertToASCIILowercase() : qualifiedName;
     unsigned index = elementData() ? elementData()->findAttributeIndexByName(caseAdjustedQualifiedName, false) : ElementData::attributeNotFound;
     auto name = index != ElementData::attributeNotFound ? attributeAt(index).name() : QualifiedName { nullAtom(), caseAdjustedQualifiedName, nullAtom() };
-    if (!document().settings().trustedTypesEnabled())
-        setAttributeInternal(index, name, std::get<AtomString>(value), InSynchronizationOfLazyAttribute::No);
-    else {
-        AttributeTypeAndSink type;
-        if (protect(document().contextDocument())->requiresTrustedTypes())
-            type = trustedTypeForAttribute(nodeName(), name.localName().convertToASCIILowercase(), this->namespaceURI(), name.namespaceURI());
-        auto compliantValue = trustedTypesCompliantAttributeValue(protect(document().contextDocument()), type.attributeType, value, type.sink);
-
-        if (compliantValue.hasException())
-            return compliantValue.releaseException();
-
-        if (!type.attributeType.isNull())
-            index = validateAttributeIndex(index, name);
-
-        setAttributeInternal(index, name, compliantValue.releaseReturnValue(), InSynchronizationOfLazyAttribute::No);
-    }
+    setAttributeInternal(index, name, value, InSynchronizationOfLazyAttribute::No);
     return { };
 }
 
@@ -2321,30 +2259,9 @@ bool Element::isElementsArrayReflectionAttribute(const QualifiedName& name)
     return false;
 }
 
-void Element::setUserInfo(JSC::JSGlobalObject& globalObject, JSC::JSValue userInfo)
-{
-    auto throwScope = DECLARE_THROW_SCOPE(globalObject.vm());
-
-    auto serializedData = JSONStringify(&globalObject, userInfo, 0);
-    if (throwScope.exception())
-        return;
-
-    ensureElementRareData().setUserInfo(WTF::move(serializedData));
-}
-
-String Element::userInfo() const
-{
-    if (!hasRareData())
-        return { };
-    return elementRareData()->userInfo();
-}
-
 ALWAYS_INLINE void Element::notifyAttributeChangedCommon(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason reason)
 {
     attributeChanged(name, oldValue, newValue, reason);
-
-    if (isDefinedCustomElement()) [[unlikely]]
-        CustomElementReactionQueue::enqueueAttributeChangedCallbackIfNeeded(*this, name, oldValue, newValue);
 }
 
 void Element::notifyAttributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason reason)
@@ -2926,9 +2843,6 @@ void Element::didMoveToNewDocument(Document& oldDocument, Document& newDocument)
             notifyAttributeChanged(classAttr, nullAtom(), getAttribute(classAttr));
     }
 
-    if (isDefinedCustomElement()) [[unlikely]]
-        CustomElementReactionQueue::enqueueAdoptedCallbackIfNeeded(*this, oldDocument, newDocument);
-
     if (auto* observerData = intersectionObserverDataIfExists()) {
         for (const auto& observer : observerData->observers) {
             if (observer->hasObservationTargets()) {
@@ -3067,13 +2981,6 @@ String Element::nodeName() const
     return m_tagName.toString();
 }
 
-void Element::setPrefixForCustomElementUpgrade(const AtomString& prefix)
-{
-    ASSERT(!prefix.isEmpty());
-    ASSERT(m_tagName.prefix().isNull());
-    m_tagName.setPrefix(prefix);
-}
-
 String Element::imageSourceURL() const
 {
     return attributeWithoutSynchronization(srcAttr);
@@ -3123,12 +3030,6 @@ Node::NeedsPostConnectionSteps Element::insertionSteps(InsertionType insertionTy
     }
 
     if (insertionType.connectedToDocument) {
-        if (isCustomElementUpgradeCandidate() && !usesNullCustomElementRegistry()) [[unlikely]] {
-            ASSERT(isConnected());
-            CustomElementReactionQueue::tryToUpgradeElement(*this);
-        }
-        if (isDefinedCustomElement()) [[unlikely]]
-            CustomElementReactionQueue::enqueueConnectedCallbackIfNeeded(*this);
         if (shouldAutofocus(*this)) {
             if (RefPtr topDocument = protect(document())->sameOriginTopLevelTraversable())
                 topDocument->appendAutofocusCandidate(*this);
@@ -3255,9 +3156,6 @@ void Element::removingSteps(RemovalType removalType, ContainerNode& oldParentOfR
 
         if (oldDocument->cssTarget() == this)
             oldDocument->setCSSTarget(nullptr);
-
-        if (isDefinedCustomElement()) [[unlikely]]
-            CustomElementReactionQueue::enqueueDisconnectedCallbackIfNeeded(*this);
     }
 
     if (!parentNode()) {
@@ -3390,8 +3288,6 @@ void Element::addShadowRoot(Ref<ShadowRoot>&& newShadowRoot)
         notifyChildNodeInserted(*this, shadowRoot, postInsertionNotificationTargets);
         ASSERT_UNUSED(postInsertionNotificationTargets, postInsertionNotificationTargets.isEmpty());
 
-        InspectorInstrumentation::didPushShadowRoot(*this, shadowRoot);
-
         invalidateStyleAndRenderersForSubtree();
     }
 
@@ -3411,7 +3307,6 @@ void Element::removeShadowRootSlow(ShadowRoot& oldRoot)
 {
     ASSERT(&oldRoot == shadowRoot());
 
-    InspectorInstrumentation::willPopShadowRoot(*this, oldRoot);
     protect(document())->adjustFocusedNodeOnNodeRemoval(oldRoot);
 
     ASSERT(!oldRoot.renderer());
@@ -3458,15 +3353,8 @@ static bool canAttachAuthorShadowRoot(const Element& element)
         break;
     }
 
-    if (auto localName = element.localName(); Document::validateCustomElementName(localName) == CustomElementNameValidationStatus::Valid) {
-        if (auto* window = element.document().window()) {
-            auto* registry = window->customElementRegistry();
-            if (registry && registry->isShadowDisabled(localName))
-                return false;
-        }
-
+    if (Document::validateCustomElementName(element.localName()) == CustomElementNameValidationStatus::Valid)
         return true;
-    }
 
     return false;
 }
@@ -3541,18 +3429,6 @@ ExceptionOr<ShadowRoot&> Element::attachDeclarativeShadow(ShadowRootMode mode, S
     return shadowRoot.get();
 }
 
-RefPtr<ShadowRoot> Element::shadowRootForBindings(JSC::JSGlobalObject& lexicalGlobalObject) const
-{
-    RefPtr shadow = shadowRoot();
-    if (!shadow)
-        return nullptr;
-    if (shadow->mode() == ShadowRootMode::Open)
-        return shadow;
-    if (downcast<JSDOMGlobalObject>(&lexicalGlobalObject)->world().shadowRootIsAlwaysOpen())
-        return shadow;
-    return nullptr;
-}
-
 RefPtr<ShadowRoot> Element::openOrClosedShadowRoot() const
 {
     return shadowRoot();
@@ -3619,68 +3495,10 @@ inline void Node::setCustomElementState(CustomElementState state)
     setRareDataBitfields(bitfields);
 }
 
-void Element::setIsDefinedCustomElement(JSCustomElementInterface& elementInterface)
-{
-    setCustomElementState(CustomElementState::Custom);
-    auto& data = ensureElementRareData();
-    if (!data.customElementReactionQueue())
-        data.setCustomElementReactionQueue(makeUnique<CustomElementReactionQueue>(elementInterface));
-    InspectorInstrumentation::didChangeCustomElementState(*this);
-}
-
-void Element::setIsFailedCustomElement()
-{
-    ASSERT(isUnknownElement());
-    setIsFailedOrPrecustomizedCustomElementWithoutClearingReactionQueue();
-    clearReactionQueueFromFailedCustomElement();
-    ASSERT(isFailedCustomElement());
-}
-
-void Element::setIsFailedOrPrecustomizedCustomElementWithoutClearingReactionQueue()
-{
-    ASSERT(customElementState() == CustomElementState::Undefined);
-    setCustomElementState(CustomElementState::FailedOrPrecustomized);
-    InspectorInstrumentation::didChangeCustomElementState(*this);
-}
-
-void Element::clearReactionQueueFromFailedCustomElement()
-{
-    ASSERT(isFailedOrPrecustomizedCustomElement());
-    if (hasRareData()) {
-        // Clear the queue instead of deleting it since this function can be called inside CustomElementReactionQueue::invokeAll during upgrades.
-        if (CheckedPtr queue = elementRareData()->customElementReactionQueue())
-            queue->clear();
-    }
-}
-
 void Element::setIsCustomElementUpgradeCandidate()
 {
     ASSERT(customElementState() == CustomElementState::Uncustomized);
     setCustomElementState(CustomElementState::Undefined);
-    InspectorInstrumentation::didChangeCustomElementState(*this);
-}
-
-void Element::enqueueToUpgrade(JSCustomElementInterface& elementInterface)
-{
-    ASSERT(isCustomElementUpgradeCandidate());
-    auto& data = ensureElementRareData();
-    bool alreadyScheduledToUpgrade = data.customElementReactionQueue();
-    if (!alreadyScheduledToUpgrade)
-        data.setCustomElementReactionQueue(makeUnique<CustomElementReactionQueue>(elementInterface));
-    data.customElementReactionQueue()->enqueueElementUpgrade(*this, alreadyScheduledToUpgrade);
-}
-
-CustomElementReactionQueue* Element::reactionQueue() const
-{
-#if ASSERT_ENABLED
-    if (isFailedOrPrecustomizedCustomElement()) {
-        auto* queue = elementRareData()->customElementReactionQueue();
-        ASSERT(queue);
-    }
-#endif
-    if (!hasRareData())
-        return nullptr;
-    return elementRareData()->customElementReactionQueue();
 }
 
 CustomElementRegistry* Element::customElementRegistry() const
@@ -3773,11 +3591,6 @@ void Element::childrenChanged(const ChildChange& change)
             }
         }
     }
-}
-
-void Element::setAttributeEventListener(const AtomString& eventType, const QualifiedName& attributeName, const AtomString& attributeValue)
-{
-    setAttributeEventListener(eventType, JSLazyEventListener::create(*this, attributeName, attributeValue), mainThreadNormalWorldSingleton());
 }
 
 void Element::removeAllEventListeners()
@@ -3875,16 +3688,6 @@ ExceptionOr<RefPtr<Attr>> Element::setAttributeNode(Attr& attrNode)
     // before making changes to attrNode's Element connections.
     auto attrNodeValue = attrNode.value();
 
-    if (protect(document().contextDocument())->requiresTrustedTypes()) {
-        auto& name = attrNode.qualifiedName();
-        auto type = trustedTypeForAttribute(nodeName(), name.localName().convertToASCIILowercase(), this->namespaceURI(), name.namespaceURI());
-        auto compliantValue = trustedTypesCompliantAttributeValue(protect(document().contextDocument()), type.attributeType, attrNodeValue, type.sink);
-
-        if (compliantValue.hasException())
-            return compliantValue.releaseException();
-        attrNodeValue = compliantValue.releaseReturnValue();
-    }
-
     RefPtr oldAttrNode = attrIfExists(attrNode.qualifiedName());
     if (oldAttrNode.get() == &attrNode)
         return oldAttrNode;
@@ -3931,19 +3734,6 @@ ExceptionOr<RefPtr<Attr>> Element::setAttributeNodeNS(Attr& attrNode)
     // Attr::value() will return its 'm_standaloneValue' member any time its Element is set to nullptr. We need to cache this value
     // before making changes to attrNode's Element connections.
     auto attrNodeValue = attrNode.value();
-
-    if (protect(document().contextDocument())->requiresTrustedTypes()) {
-        auto& name = attrNode.qualifiedName();
-        auto type = trustedTypeForAttribute(nodeName(), name.localName(), this->namespaceURI(), name.namespaceURI());
-        auto compliantValue = trustedTypesCompliantAttributeValue(protect(document().contextDocument()), type.attributeType, attrNodeValue, type.sink);
-
-        if (compliantValue.hasException())
-            return compliantValue.releaseException();
-        attrNodeValue = compliantValue.releaseReturnValue();
-
-        if (!type.attributeType.isNull() && attrNode.ownerElement() && attrNode.ownerElement() != this)
-            return Exception { ExceptionCode::InUseAttributeError };
-    }
 
     RefPtr oldAttrNode = attrIfExists(attrNode.qualifiedName());
     if (oldAttrNode == &attrNode)
@@ -4003,30 +3793,13 @@ ExceptionOr<Ref<Attr>> Element::removeAttributeNode(Attr& attr)
 
 ExceptionOr<void> Element::setAttributeNS(const AtomString& namespaceURI, const AtomString& qualifiedName, const AtomString& value)
 {
-    return setAttributeNS(namespaceURI, qualifiedName, TrustedTypeOrString { value });
-}
-
-ExceptionOr<void> Element::setAttributeNS(const AtomString& namespaceURI, const AtomString& qualifiedName, const TrustedTypeOrString& value)
-{
     auto parseResult = NameValidation::parseQualifiedAttributeName(namespaceURI, qualifiedName);
     if (parseResult.hasException())
         return parseResult.releaseException();
     QualifiedName parsedAttributeName { parseResult.releaseReturnValue() };
     if (!NameValidation::hasValidNamespaceForAttributes(parsedAttributeName))
         return Exception { ExceptionCode::NamespaceError };
-    if (!document().settings().trustedTypesEnabled())
-        setAttribute(parsedAttributeName, std::get<AtomString>(value));
-    else {
-        AttributeTypeAndSink type;
-        if (protect(document().contextDocument())->requiresTrustedTypes())
-            type = trustedTypeForAttribute(nodeName(), parsedAttributeName.localName(), this->namespaceURI(), parsedAttributeName.namespaceURI());
-        auto compliantValue = trustedTypesCompliantAttributeValue(protect(document().contextDocument()), type.attributeType, value, type.sink);
-
-        if (compliantValue.hasException())
-            return compliantValue.releaseException();
-
-        setAttribute(parsedAttributeName, compliantValue.releaseReturnValue());
-    }
+    setAttribute(parsedAttributeName, value);
 
     return { };
 }
@@ -4201,9 +3974,6 @@ RefPtr<Element> Element::findFocusDelegateForTarget(ContainerNode& target, Focus
     if (RefPtr element = autoFocusDelegate(target, trigger))
         return element;
     for (Ref element : descendantsOfType<Element>(target)) {
-        if (is<HTMLDialogElement>(&target) && element->isKeyboardFocusable({ }))
-            return element;
-
         switch (trigger) {
         case FocusTrigger::Click:
             if (element->isMouseFocusable())
@@ -4372,7 +4142,7 @@ void Element::dispatchFocusInEventIfNeeded(RefPtr<Element>&& oldFocusedElement)
     if (!document->hasListenerType(Document::ListenerType::FocusIn))
         return;
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
-    dispatchScopedEvent(FocusEvent::create(eventNames().focusinEvent, Event::CanBubble::Yes, Event::IsCancelable::No, document->windowProxy(), 0, WTF::move(oldFocusedElement)));
+    dispatchScopedEvent(FocusEvent::create(eventNames().focusinEvent, Event::CanBubble::Yes, Event::IsCancelable::No, document->window(), 0, WTF::move(oldFocusedElement)));
 }
 
 void Element::dispatchFocusOutEventIfNeeded(RefPtr<Element>&& newFocusedElement)
@@ -4381,7 +4151,7 @@ void Element::dispatchFocusOutEventIfNeeded(RefPtr<Element>&& newFocusedElement)
     if (!document->hasListenerType(Document::ListenerType::FocusOut))
         return;
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
-    dispatchScopedEvent(FocusEvent::create(eventNames().focusoutEvent, Event::CanBubble::Yes, Event::IsCancelable::No, document->windowProxy(), 0, WTF::move(newFocusedElement)));
+    dispatchScopedEvent(FocusEvent::create(eventNames().focusoutEvent, Event::CanBubble::Yes, Event::IsCancelable::No, document->window(), 0, WTF::move(newFocusedElement)));
 }
 
 void Element::dispatchFocusEvent(RefPtr<Element>&& oldFocusedElement, const FocusOptions& options)
@@ -4396,7 +4166,7 @@ void Element::dispatchFocusEvent(RefPtr<Element>&& oldFocusedElement, const Focu
         Ref beforefocusEvent = Event::create(eventNames().webkitbeforefocusEvent, Event::CanBubble::Yes, Event::IsCancelable::No, Event::IsComposed::Yes);
         beforefocusEvent->setIsAutofillEvent();
         element.dispatchEvent(beforefocusEvent);
-        element.dispatchEvent(FocusEvent::create(eventNames().focusEvent, Event::CanBubble::No, Event::IsCancelable::No, document().windowProxy(), 0, WTF::move(oldFocusedElement)));
+        element.dispatchEvent(FocusEvent::create(eventNames().focusEvent, Event::CanBubble::No, Event::IsCancelable::No, document().window(), 0, WTF::move(oldFocusedElement)));
     };
     if (dispatchEventBeforeNotifyingClient)
         dispatchEvent(*this);
@@ -4414,7 +4184,7 @@ void Element::dispatchBlurEvent(RefPtr<Element>&& newFocusedElement)
     beforeblurEvent->setIsAutofillEvent();
     dispatchEvent(beforeblurEvent);
 
-    dispatchEvent(FocusEvent::create(eventNames().blurEvent, Event::CanBubble::No, Event::IsCancelable::No, document().windowProxy(), 0, WTF::move(newFocusedElement)));
+    dispatchEvent(FocusEvent::create(eventNames().blurEvent, Event::CanBubble::No, Event::IsCancelable::No, document().window(), 0, WTF::move(newFocusedElement)));
     if (RefPtr page = document().page())
         page->chrome().client().elementDidBlur(*this);
 }
@@ -4422,7 +4192,7 @@ void Element::dispatchBlurEvent(RefPtr<Element>&& newFocusedElement)
 void Element::enqueueFocusedElementDisconnectedEvent()
 {
     queueTaskKeepingNodeAlive(*this, TaskSource::DOMManipulation, [](auto& element) {
-        Ref event = FocusEvent::create(eventNames().webkitfocusedelementdisconnectedEvent, Event::CanBubble::No, Event::IsCancelable::No, element.document().windowProxy(), 0, nullptr);
+        Ref event = FocusEvent::create(eventNames().webkitfocusedelementdisconnectedEvent, Event::CanBubble::No, Event::IsCancelable::No, element.document().window(), 0, nullptr);
         event->setIsAutofillEvent();
         element.dispatchEvent(event);
     });
@@ -4444,7 +4214,7 @@ bool Element::dispatchMouseForceWillBegin()
         return false;
 
     PlatformMouseEvent platformMouseEvent { frame->eventHandler().lastKnownMousePosition(), frame->eventHandler().lastKnownMouseGlobalPosition(), MouseButton::None, PlatformEvent::Type::NoType, 1, { }, MonotonicTime::now(), ForceAtClick, SyntheticClickType::NoTap, MouseEventInputSource::UserDriven };
-    auto mouseForceWillBeginEvent = MouseEvent::create(eventNames().webkitmouseforcewillbeginEvent, document().windowProxy(), platformMouseEvent, { }, { }, 0, nullptr);
+    auto mouseForceWillBeginEvent = MouseEvent::create(eventNames().webkitmouseforcewillbeginEvent, document().window(), platformMouseEvent, { }, { }, 0, nullptr);
     mouseForceWillBeginEvent->setTarget(Ref { *this });
     dispatchEvent(mouseForceWillBeginEvent);
 
@@ -4493,14 +4263,9 @@ ExceptionOr<void> Element::replaceChildrenWithMarkup(const String& markup, Optio
     return result;
 }
 
-ExceptionOr<void> Element::setHTMLUnsafe(Variant<Ref<TrustedHTML>, String>&& html)
+ExceptionOr<void> Element::setHTMLUnsafe(const String& html)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(html), "Element setHTMLUnsafe"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    return replaceChildrenWithMarkup(stringValueHolder.releaseReturnValue(), { ParserContentPolicy::AllowDeclarativeShadowRoots, ParserContentPolicy::AlwaysParseAsHTML });
+    return replaceChildrenWithMarkup(html, { ParserContentPolicy::AllowDeclarativeShadowRoots, ParserContentPolicy::AlwaysParseAsHTML });
 }
 
 String Element::getHTML(GetHTMLOptions&& options) const
@@ -4527,13 +4292,8 @@ String Element::outerHTML() const
     return serializeFragment(*this, SerializedNodes::SubtreeIncludingNode, nullptr, ResolveURLs::NoExcludingURLsForPrivacy);
 }
 
-ExceptionOr<void> Element::setOuterHTML(Variant<Ref<TrustedHTML>, String>&& html)
+ExceptionOr<void> Element::setOuterHTML(const String& html)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(html), "Element outerHTML"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
     // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-outerhtml
     RefPtr parent = parentNode();
     if (!parent)
@@ -4548,7 +4308,7 @@ ExceptionOr<void> Element::setOuterHTML(Variant<Ref<TrustedHTML>, String>&& html
     RefPtr previous = previousSibling();
     RefPtr next = nextSibling();
 
-    auto fragment = createFragmentForInnerOuterHTML(*contextElement, stringValueHolder.releaseReturnValue(), { ParserContentPolicy::AllowScriptingContent }, protect(CustomElementRegistry::registryForElement(*contextElement)), contextElement->usesNullCustomElementRegistry() ? CustomElementRegistryKind::Null : CustomElementRegistryKind::Window);
+    auto fragment = createFragmentForInnerOuterHTML(*contextElement, html, { ParserContentPolicy::AllowScriptingContent }, protect(CustomElementRegistry::registryForElement(*contextElement)), contextElement->usesNullCustomElementRegistry() ? CustomElementRegistryKind::Null : CustomElementRegistryKind::Window);
     if (fragment.hasException())
         return fragment.releaseException();
 
@@ -4570,14 +4330,9 @@ ExceptionOr<void> Element::setOuterHTML(Variant<Ref<TrustedHTML>, String>&& html
     return { };
 }
 
-ExceptionOr<void> Element::setInnerHTML(Variant<Ref<TrustedHTML>, String>&& html)
+ExceptionOr<void> Element::setInnerHTML(const String& html)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(html), "Element innerHTML"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    return replaceChildrenWithMarkup(stringValueHolder.releaseReturnValue(), { });
+    return replaceChildrenWithMarkup(html, { });
 }
 
 String Element::innerText()
@@ -4721,8 +4476,6 @@ void Element::removeFromTopLayer()
     invalidateStyle();
     if (RefPtr documentElement = document().documentElement())
         documentElement->invalidateStyle();
-    if (RefPtr modalElement = protect(document())->activeModalDialog())
-        modalElement->invalidateStyle();
 
     if (CheckedPtr renderer = this->renderer())
         renderer->establishesTopLayerDidChange();
@@ -5532,19 +5285,6 @@ ResizeObserverData* Element::resizeObserverDataIfExists() const
     return hasRareData() ? elementRareData()->resizeObserverData() : nullptr;
 }
 
-ElementLargestContentfulPaintData& Element::ensureLargestContentfulPaintData()
-{
-    auto& rareData = ensureElementRareData();
-    if (!rareData.largestContentfulPaintData())
-        rareData.setLargestContentfulPaintData(makeUnique<ElementLargestContentfulPaintData>());
-    return *rareData.largestContentfulPaintData();
-}
-
-ElementLargestContentfulPaintData* Element::largestContentfulPaintDataIfExists() const
-{
-    return hasRareData() ? elementRareData()->largestContentfulPaintData() : nullptr;
-}
-
 std::optional<LayoutUnit> Element::lastRememberedLogicalWidth() const
 {
     return hasRareData() ? elementRareData()->lastRememberedLogicalWidth() : std::nullopt;
@@ -5819,28 +5559,23 @@ void Element::willModifyAttribute(const QualifiedName& name, const AtomString& o
 
     if (auto recipients = MutationObserverInterestGroup::createForAttributesMutation(*this, name))
         recipients->enqueueMutationRecord(MutationRecord::createAttributes(*this, name, oldValue));
-
-    InspectorInstrumentation::willModifyDOMAttr(protect(document()), *this, oldValue, newValue);
 }
 
 void Element::didAddAttribute(const QualifiedName& name, const AtomString& value)
 {
     notifyAttributeChanged(name, nullAtom(), value);
-    InspectorInstrumentation::didModifyDOMAttr(protect(document()), *this, name.toAtomString(), value);
     dispatchSubtreeModifiedEvent();
 }
 
 void Element::didModifyAttribute(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue)
 {
     notifyAttributeChanged(name, oldValue, newValue);
-    InspectorInstrumentation::didModifyDOMAttr(protect(document()), *this, name.toAtomString(), newValue);
     // Do not dispatch a DOMSubtreeModified event here; see bug 81141.
 }
 
 void Element::didRemoveAttribute(const QualifiedName& name, const AtomString& oldValue)
 {
     notifyAttributeChanged(name, oldValue, nullAtom());
-    InspectorInstrumentation::didRemoveDOMAttr(protect(document()), *this, name.toAtomString());
     dispatchSubtreeModifiedEvent();
 }
 
@@ -6248,14 +5983,9 @@ ExceptionOr<void> Element::insertAdjacentHTML(const String& where, const String&
     return { };
 }
 
-ExceptionOr<void> Element::insertAdjacentHTML(const String& where, Variant<Ref<TrustedHTML>, String>&& markup)
+ExceptionOr<void> Element::insertAdjacentHTML(const String& where, const String& markup)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(markup), "Element insertAdjacentHTML"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    return insertAdjacentHTML(where, stringValueHolder.releaseReturnValue(), nullptr);
+    return insertAdjacentHTML(where, markup, nullptr);
 }
 
 ExceptionOr<void> Element::insertAdjacentText(const String& where, String&& text)
@@ -6286,47 +6016,6 @@ RefPtr<Element> Element::findAnchorElementForLink(String& outAnchorName)
     }
 
     return nullptr;
-}
-
-ExceptionOr<Ref<WebAnimation>> Element::animate(JSC::JSGlobalObject& lexicalGlobalObject, JSC::Strong<JSC::JSObject>&& keyframes, Variant<double, KeyframeAnimationOptions>&& options)
-{
-    String id = emptyString();
-    std::optional<RefPtr<AnimationTimeline>> timeline;
-    Variant<FramesPerSecond, AnimationFrameRatePreset> frameRate = AnimationFrameRatePreset::Auto;
-    TimelineRangeValue animationRangeStart;
-    TimelineRangeValue animationRangeEnd;
-    auto keyframeEffectOptions = WTF::switchOn(options,
-        [](double value) -> Variant<double, KeyframeEffectOptions> {
-            return value;
-        },
-        [&](const KeyframeAnimationOptions& options) -> Variant<double, KeyframeEffectOptions> {
-            id = options.id;
-            frameRate = options.frameRate;
-            timeline = options.timeline;
-            animationRangeStart = options.rangeStart;
-            animationRangeEnd = options.rangeEnd;
-            return options;
-        }
-    );
-
-    Ref document = this->document();
-    auto keyframeEffectResult = KeyframeEffect::create(lexicalGlobalObject, document, this, WTF::move(keyframes), WTF::move(keyframeEffectOptions));
-    if (keyframeEffectResult.hasException())
-        return keyframeEffectResult.releaseException();
-
-    Ref animation = WebAnimation::create(document, &keyframeEffectResult.returnValue().get());
-    animation->setId(WTF::move(id));
-    if (timeline)
-        animation->setTimeline(timeline->get());
-    animation->setBindingsFrameRate(WTF::move(frameRate));
-    animation->setBindingsRangeStart(WTF::move(animationRangeStart));
-    animation->setBindingsRangeEnd(WTF::move(animationRangeEnd));
-
-    auto animationPlayResult = animation->play();
-    if (animationPlayResult.hasException())
-        return animationPlayResult.releaseException();
-
-    return animation;
 }
 
 Vector<Ref<WebAnimation>> Element::getAnimations(std::optional<GetAnimationsOptions> options)
@@ -6369,23 +6058,6 @@ StylePropertyMap* Element::attributeStyleMap()
 void Element::setAttributeStyleMap(Ref<StylePropertyMap>&& map)
 {
     ensureElementRareData().setAttributeStyleMap(WTF::move(map));
-}
-
-void Element::ensureFormAssociatedCustomElement()
-{
-    auto& customElement = downcast<HTMLMaybeFormAssociatedCustomElement>(*this);
-    auto& data = ensureElementRareData();
-    if (!data.formAssociatedCustomElement())
-        data.setFormAssociatedCustomElement(makeUniqueWithoutRefCountedCheck<FormAssociatedCustomElement>(customElement));
-}
-
-FormAssociatedCustomElement& Element::formAssociatedCustomElementUnsafe() const
-{
-    RELEASE_ASSERT(is<HTMLMaybeFormAssociatedCustomElement>(*this));
-    ASSERT(hasRareData());
-    auto* customElement = elementRareData()->formAssociatedCustomElement();
-    ASSERT(customElement);
-    return *customElement;
 }
 
 StylePropertyMapReadOnly& Element::computedStyleMap()

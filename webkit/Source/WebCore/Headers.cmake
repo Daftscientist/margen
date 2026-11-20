@@ -1,463 +1,23 @@
 set(WebCore_PRIVATE_FRAMEWORK_HEADERS
-    Modules/ShapeDetection/Interfaces/BarcodeDetectorInterface.h
-    Modules/ShapeDetection/Interfaces/BarcodeDetectorOptionsInterface.h
-    Modules/ShapeDetection/Interfaces/BarcodeFormatInterface.h
-    Modules/ShapeDetection/Interfaces/DetectedBarcodeInterface.h
-    Modules/ShapeDetection/Interfaces/DetectedFaceInterface.h
-    Modules/ShapeDetection/Interfaces/DetectedTextInterface.h
-    Modules/ShapeDetection/Interfaces/FaceDetectorInterface.h
-    Modules/ShapeDetection/Interfaces/FaceDetectorOptionsInterface.h
-    Modules/ShapeDetection/Interfaces/LandmarkInterface.h
-    Modules/ShapeDetection/Interfaces/LandmarkTypeInterface.h
-    Modules/ShapeDetection/Interfaces/TextDetectorInterface.h
 
-    Modules/WebGPU/GPU.h
-    Modules/WebGPU/GPUAdapter.h
-    Modules/WebGPU/GPUAdapterInfo.h
-    Modules/WebGPU/GPUAddressMode.h
-    Modules/WebGPU/GPUAutoLayoutMode.h
-    Modules/WebGPU/GPUBindGroup.h
-    Modules/WebGPU/GPUBindGroupDescriptor.h
-    Modules/WebGPU/GPUBindGroupEntry.h
-    Modules/WebGPU/GPUBindGroupLayout.h
-    Modules/WebGPU/GPUBindGroupLayoutDescriptor.h
-    Modules/WebGPU/GPUBindGroupLayoutEntry.h
-    Modules/WebGPU/GPUBlendComponent.h
-    Modules/WebGPU/GPUBlendFactor.h
-    Modules/WebGPU/GPUBlendOperation.h
-    Modules/WebGPU/GPUBlendState.h
-    Modules/WebGPU/GPUBuffer.h
-    Modules/WebGPU/GPUBufferBinding.h
-    Modules/WebGPU/GPUBufferBindingLayout.h
-    Modules/WebGPU/GPUBufferBindingType.h
-    Modules/WebGPU/GPUBufferDescriptor.h
-    Modules/WebGPU/GPUBufferMapState.h
-    Modules/WebGPU/GPUBufferUsage.h
-    Modules/WebGPU/GPUCanvasAlphaMode.h
-    Modules/WebGPU/GPUCanvasConfiguration.h
-    Modules/WebGPU/GPUCanvasToneMapping.h
-    Modules/WebGPU/GPUCanvasToneMappingMode.h
-    Modules/WebGPU/GPUColorDict.h
-    Modules/WebGPU/GPUColorTargetState.h
-    Modules/WebGPU/GPUColorWrite.h
-    Modules/WebGPU/GPUCommandBuffer.h
-    Modules/WebGPU/GPUCommandBufferDescriptor.h
-    Modules/WebGPU/GPUCommandEncoder.h
-    Modules/WebGPU/GPUCommandEncoderDescriptor.h
-    Modules/WebGPU/GPUCompareFunction.h
-    Modules/WebGPU/GPUCompilationInfo.h
-    Modules/WebGPU/GPUCompilationMessage.h
-    Modules/WebGPU/GPUCompilationMessageType.h
-    Modules/WebGPU/GPUComputePassDescriptor.h
-    Modules/WebGPU/GPUComputePassEncoder.h
-    Modules/WebGPU/GPUComputePassTimestampWrites.h
-    Modules/WebGPU/GPUComputePipeline.h
-    Modules/WebGPU/GPUComputePipelineDescriptor.h
-    Modules/WebGPU/GPUCullMode.h
-    Modules/WebGPU/GPUDepthStencilState.h
-    Modules/WebGPU/GPUDevice.h
-    Modules/WebGPU/GPUDeviceDescriptor.h
-    Modules/WebGPU/GPUDeviceLostInfo.h
-    Modules/WebGPU/GPUDeviceLostReason.h
-    Modules/WebGPU/GPUError.h
-    Modules/WebGPU/GPUErrorFilter.h
-    Modules/WebGPU/GPUExtent3DDict.h
-    Modules/WebGPU/GPUExternalTexture.h
-    Modules/WebGPU/GPUExternalTextureBindingLayout.h
-    Modules/WebGPU/GPUExternalTextureDescriptor.h
-    Modules/WebGPU/GPUFeatureName.h
-    Modules/WebGPU/GPUFilterMode.h
-    Modules/WebGPU/GPUFragmentState.h
-    Modules/WebGPU/GPUFrontFace.h
-    Modules/WebGPU/GPUImageCopyBuffer.h
-    Modules/WebGPU/GPUImageCopyExternalImage.h
-    Modules/WebGPU/GPUImageCopyTexture.h
-    Modules/WebGPU/GPUImageCopyTextureTagged.h
-    Modules/WebGPU/GPUImageDataLayout.h
-    Modules/WebGPU/GPUIndexFormat.h
-    Modules/WebGPU/GPUIntegralTypes.h
-    Modules/WebGPU/GPULoadOp.h
-    Modules/WebGPU/GPUMapMode.h
-    Modules/WebGPU/GPUMultisampleState.h
-    Modules/WebGPU/GPUObjectDescriptorBase.h
-    Modules/WebGPU/GPUOrigin2DDict.h
-    Modules/WebGPU/GPUOrigin3DDict.h
-    Modules/WebGPU/GPUOutOfMemoryError.h
-    Modules/WebGPU/GPUPipelineDescriptorBase.h
-    Modules/WebGPU/GPUPipelineError.h
-    Modules/WebGPU/GPUPipelineErrorInit.h
-    Modules/WebGPU/GPUPipelineErrorReason.h
-    Modules/WebGPU/GPUPipelineLayout.h
-    Modules/WebGPU/GPUPipelineLayoutDescriptor.h
-    Modules/WebGPU/GPUPowerPreference.h
-    Modules/WebGPU/GPUPrimitiveState.h
-    Modules/WebGPU/GPUPrimitiveTopology.h
-    Modules/WebGPU/GPUProgrammableStage.h
-    Modules/WebGPU/GPUQuerySet.h
-    Modules/WebGPU/GPUQuerySetDescriptor.h
-    Modules/WebGPU/GPUQueryType.h
-    Modules/WebGPU/GPUQueue.h
-    Modules/WebGPU/GPURenderBundle.h
-    Modules/WebGPU/GPURenderBundleDescriptor.h
-    Modules/WebGPU/GPURenderBundleEncoder.h
-    Modules/WebGPU/GPURenderBundleEncoderDescriptor.h
-    Modules/WebGPU/GPURenderPassColorAttachment.h
-    Modules/WebGPU/GPURenderPassDepthStencilAttachment.h
-    Modules/WebGPU/GPURenderPassDescriptor.h
-    Modules/WebGPU/GPURenderPassEncoder.h
-    Modules/WebGPU/GPURenderPassLayout.h
-    Modules/WebGPU/GPURenderPassTimestampWrites.h
-    Modules/WebGPU/GPURenderPipeline.h
-    Modules/WebGPU/GPURenderPipelineDescriptor.h
-    Modules/WebGPU/GPURequestAdapterOptions.h
-    Modules/WebGPU/GPUSampler.h
-    Modules/WebGPU/GPUSamplerBindingLayout.h
-    Modules/WebGPU/GPUSamplerBindingType.h
-    Modules/WebGPU/GPUSamplerDescriptor.h
-    Modules/WebGPU/GPUShaderModule.h
-    Modules/WebGPU/GPUShaderModuleCompilationHint.h
-    Modules/WebGPU/GPUShaderModuleDescriptor.h
-    Modules/WebGPU/GPUShaderStage.h
-    Modules/WebGPU/GPUStencilFaceState.h
-    Modules/WebGPU/GPUStencilOperation.h
-    Modules/WebGPU/GPUStorageTextureAccess.h
-    Modules/WebGPU/GPUStorageTextureBindingLayout.h
-    Modules/WebGPU/GPUStoreOp.h
-    Modules/WebGPU/GPUSupportedFeatures.h
-    Modules/WebGPU/GPUSupportedLimits.h
-    Modules/WebGPU/GPUTexture.h
-    Modules/WebGPU/GPUTextureAspect.h
-    Modules/WebGPU/GPUTextureBindingLayout.h
-    Modules/WebGPU/GPUTextureDescriptor.h
-    Modules/WebGPU/GPUTextureDimension.h
-    Modules/WebGPU/GPUTextureFormat.h
-    Modules/WebGPU/GPUTextureSampleType.h
-    Modules/WebGPU/GPUTextureUsage.h
-    Modules/WebGPU/GPUTextureView.h
-    Modules/WebGPU/GPUTextureViewDescriptor.h
-    Modules/WebGPU/GPUTextureViewDimension.h
-    Modules/WebGPU/GPUUncapturedErrorEvent.h
-    Modules/WebGPU/GPUUncapturedErrorEventInit.h
-    Modules/WebGPU/GPUValidationError.h
-    Modules/WebGPU/GPUVertexAttribute.h
-    Modules/WebGPU/GPUVertexBufferLayout.h
-    Modules/WebGPU/GPUVertexFormat.h
-    Modules/WebGPU/GPUVertexState.h
-    Modules/WebGPU/GPUVertexStepMode.h
 
-    Modules/WebGPU/Implementation/WebGPUAdapterImpl.h
-    Modules/WebGPU/Implementation/WebGPUBindGroupImpl.h
-    Modules/WebGPU/Implementation/WebGPUBindGroupLayoutImpl.h
-    Modules/WebGPU/Implementation/WebGPUBufferImpl.h
-    Modules/WebGPU/Implementation/WebGPUCommandBufferImpl.h
-    Modules/WebGPU/Implementation/WebGPUCommandEncoderImpl.h
-    Modules/WebGPU/Implementation/WebGPUCompositorIntegrationImpl.h
-    Modules/WebGPU/Implementation/WebGPUComputePassEncoderImpl.h
-    Modules/WebGPU/Implementation/WebGPUComputePipelineImpl.h
-    Modules/WebGPU/Implementation/WebGPUConvertToBackingContext.h
-    Modules/WebGPU/Implementation/WebGPUCreateImpl.h
-    Modules/WebGPU/Implementation/WebGPUDeviceImpl.h
-    Modules/WebGPU/Implementation/WebGPUDowncastConvertToBackingContext.h
-    Modules/WebGPU/Implementation/WebGPUExternalTextureImpl.h
-    Modules/WebGPU/Implementation/WebGPUImpl.h
-    Modules/WebGPU/Implementation/WebGPUPipelineLayoutImpl.h
-    Modules/WebGPU/Implementation/WebGPUPresentationContextImpl.h
-    Modules/WebGPU/Implementation/WebGPUPtr.h
-    Modules/WebGPU/Implementation/WebGPUQuerySetImpl.h
-    Modules/WebGPU/Implementation/WebGPUQueueImpl.h
-    Modules/WebGPU/Implementation/WebGPURenderBundleEncoderImpl.h
-    Modules/WebGPU/Implementation/WebGPURenderBundleImpl.h
-    Modules/WebGPU/Implementation/WebGPURenderPassEncoderImpl.h
-    Modules/WebGPU/Implementation/WebGPURenderPipelineImpl.h
-    Modules/WebGPU/Implementation/WebGPUSamplerImpl.h
-    Modules/WebGPU/Implementation/WebGPUShaderModuleImpl.h
-    Modules/WebGPU/Implementation/WebGPUTextureImpl.h
-    Modules/WebGPU/Implementation/WebGPUTextureViewImpl.h
-    Modules/WebGPU/Implementation/WebGPUXRBindingImpl.h
-    Modules/WebGPU/Implementation/WebGPUXRProjectionLayerImpl.h
-    Modules/WebGPU/Implementation/WebGPUXRSubImageImpl.h
-    Modules/WebGPU/Implementation/WebGPUXRViewImpl.h
 
-    Modules/WebGPU/InternalAPI/WebGPU.h
-    Modules/WebGPU/InternalAPI/WebGPUAdapter.h
-    Modules/WebGPU/InternalAPI/WebGPUAddressMode.h
-    Modules/WebGPU/InternalAPI/WebGPUBindGroup.h
-    Modules/WebGPU/InternalAPI/WebGPUBindGroupDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUBindGroupEntry.h
-    Modules/WebGPU/InternalAPI/WebGPUBindGroupLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUBindGroupLayoutDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUBindGroupLayoutEntry.h
-    Modules/WebGPU/InternalAPI/WebGPUBlendComponent.h
-    Modules/WebGPU/InternalAPI/WebGPUBlendFactor.h
-    Modules/WebGPU/InternalAPI/WebGPUBlendOperation.h
-    Modules/WebGPU/InternalAPI/WebGPUBlendState.h
-    Modules/WebGPU/InternalAPI/WebGPUBuffer.h
-    Modules/WebGPU/InternalAPI/WebGPUBufferBinding.h
-    Modules/WebGPU/InternalAPI/WebGPUBufferBindingLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUBufferBindingType.h
-    Modules/WebGPU/InternalAPI/WebGPUBufferDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUBufferUsage.h
-    Modules/WebGPU/InternalAPI/WebGPUCanvasAlphaMode.h
-    Modules/WebGPU/InternalAPI/WebGPUCanvasConfiguration.h
-    Modules/WebGPU/InternalAPI/WebGPUCanvasToneMappingMode.h
-    Modules/WebGPU/InternalAPI/WebGPUColor.h
-    Modules/WebGPU/InternalAPI/WebGPUColorTargetState.h
-    Modules/WebGPU/InternalAPI/WebGPUColorWrite.h
-    Modules/WebGPU/InternalAPI/WebGPUCommandBuffer.h
-    Modules/WebGPU/InternalAPI/WebGPUCommandBufferDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUCommandEncoder.h
-    Modules/WebGPU/InternalAPI/WebGPUCommandEncoderDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUCompareFunction.h
-    Modules/WebGPU/InternalAPI/WebGPUCompilationInfo.h
-    Modules/WebGPU/InternalAPI/WebGPUCompilationMessage.h
-    Modules/WebGPU/InternalAPI/WebGPUCompilationMessageType.h
-    Modules/WebGPU/InternalAPI/WebGPUCompositorIntegration.h
-    Modules/WebGPU/InternalAPI/WebGPUComputePassDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUComputePassEncoder.h
-    Modules/WebGPU/InternalAPI/WebGPUComputePassTimestampWrites.h
-    Modules/WebGPU/InternalAPI/WebGPUComputePipeline.h
-    Modules/WebGPU/InternalAPI/WebGPUComputePipelineDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUCullMode.h
-    Modules/WebGPU/InternalAPI/WebGPUDepthStencilState.h
-    Modules/WebGPU/InternalAPI/WebGPUDevice.h
-    Modules/WebGPU/InternalAPI/WebGPUDeviceDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUDeviceLostInfo.h
-    Modules/WebGPU/InternalAPI/WebGPUDeviceLostReason.h
-    Modules/WebGPU/InternalAPI/WebGPUError.h
-    Modules/WebGPU/InternalAPI/WebGPUErrorFilter.h
-    Modules/WebGPU/InternalAPI/WebGPUExtent3D.h
-    Modules/WebGPU/InternalAPI/WebGPUExternalTexture.h
-    Modules/WebGPU/InternalAPI/WebGPUExternalTextureBindingLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUExternalTextureDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUFeatureName.h
-    Modules/WebGPU/InternalAPI/WebGPUFilterMode.h
-    Modules/WebGPU/InternalAPI/WebGPUFragmentState.h
-    Modules/WebGPU/InternalAPI/WebGPUFrontFace.h
-    Modules/WebGPU/InternalAPI/WebGPUImageCopyBuffer.h
-    Modules/WebGPU/InternalAPI/WebGPUImageCopyExternalImage.h
-    Modules/WebGPU/InternalAPI/WebGPUImageCopyTexture.h
-    Modules/WebGPU/InternalAPI/WebGPUImageCopyTextureTagged.h
-    Modules/WebGPU/InternalAPI/WebGPUImageDataLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUIndexFormat.h
-    Modules/WebGPU/InternalAPI/WebGPUIntegralTypes.h
-    Modules/WebGPU/InternalAPI/WebGPUInternalError.h
-    Modules/WebGPU/InternalAPI/WebGPULoadOp.h
-    Modules/WebGPU/InternalAPI/WebGPUMapMode.h
-    Modules/WebGPU/InternalAPI/WebGPUMultisampleState.h
-    Modules/WebGPU/InternalAPI/WebGPUObjectDescriptorBase.h
-    Modules/WebGPU/InternalAPI/WebGPUOrigin2D.h
-    Modules/WebGPU/InternalAPI/WebGPUOrigin3D.h
-    Modules/WebGPU/InternalAPI/WebGPUOutOfMemoryError.h
-    Modules/WebGPU/InternalAPI/WebGPUPipelineDescriptorBase.h
-    Modules/WebGPU/InternalAPI/WebGPUPipelineLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUPipelineLayoutDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUPowerPreference.h
-    Modules/WebGPU/InternalAPI/WebGPUPredefinedColorSpace.h
-    Modules/WebGPU/InternalAPI/WebGPUPresentationContext.h
-    Modules/WebGPU/InternalAPI/WebGPUPresentationContextDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUPrimitiveState.h
-    Modules/WebGPU/InternalAPI/WebGPUPrimitiveTopology.h
-    Modules/WebGPU/InternalAPI/WebGPUProgrammableStage.h
-    Modules/WebGPU/InternalAPI/WebGPUQuerySet.h
-    Modules/WebGPU/InternalAPI/WebGPUQuerySetDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUQueryType.h
-    Modules/WebGPU/InternalAPI/WebGPUQueue.h
-    Modules/WebGPU/InternalAPI/WebGPURenderBundle.h
-    Modules/WebGPU/InternalAPI/WebGPURenderBundleDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPURenderBundleEncoder.h
-    Modules/WebGPU/InternalAPI/WebGPURenderBundleEncoderDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPURenderPassColorAttachment.h
-    Modules/WebGPU/InternalAPI/WebGPURenderPassDepthStencilAttachment.h
-    Modules/WebGPU/InternalAPI/WebGPURenderPassDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPURenderPassEncoder.h
-    Modules/WebGPU/InternalAPI/WebGPURenderPassLayout.h
-    Modules/WebGPU/InternalAPI/WebGPURenderPassTimestampWrites.h
-    Modules/WebGPU/InternalAPI/WebGPURenderPipeline.h
-    Modules/WebGPU/InternalAPI/WebGPURenderPipelineDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPURequestAdapterOptions.h
-    Modules/WebGPU/InternalAPI/WebGPUSampler.h
-    Modules/WebGPU/InternalAPI/WebGPUSamplerBindingLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUSamplerBindingType.h
-    Modules/WebGPU/InternalAPI/WebGPUSamplerDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUShaderModule.h
-    Modules/WebGPU/InternalAPI/WebGPUShaderModuleCompilationHint.h
-    Modules/WebGPU/InternalAPI/WebGPUShaderModuleDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUShaderStage.h
-    Modules/WebGPU/InternalAPI/WebGPUStencilFaceState.h
-    Modules/WebGPU/InternalAPI/WebGPUStencilOperation.h
-    Modules/WebGPU/InternalAPI/WebGPUStorageTextureAccess.h
-    Modules/WebGPU/InternalAPI/WebGPUStorageTextureBindingLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUStoreOp.h
-    Modules/WebGPU/InternalAPI/WebGPUSupportedFeatures.h
-    Modules/WebGPU/InternalAPI/WebGPUSupportedLimits.h
-    Modules/WebGPU/InternalAPI/WebGPUTexture.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureAspect.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureBindingLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureDimension.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureFormat.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureSampleType.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureUsage.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureView.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureViewDescriptor.h
-    Modules/WebGPU/InternalAPI/WebGPUTextureViewDimension.h
-    Modules/WebGPU/InternalAPI/WebGPUUncapturedErrorEventInit.h
-    Modules/WebGPU/InternalAPI/WebGPUValidationError.h
-    Modules/WebGPU/InternalAPI/WebGPUVertexAttribute.h
-    Modules/WebGPU/InternalAPI/WebGPUVertexBufferLayout.h
-    Modules/WebGPU/InternalAPI/WebGPUVertexFormat.h
-    Modules/WebGPU/InternalAPI/WebGPUVertexState.h
-    Modules/WebGPU/InternalAPI/WebGPUVertexStepMode.h
-    Modules/WebGPU/InternalAPI/WebGPUXRBinding.h
-    Modules/WebGPU/InternalAPI/WebGPUXREye.h
-    Modules/WebGPU/InternalAPI/WebGPUXRLayerBacking.h
-    Modules/WebGPU/InternalAPI/WebGPUXRProjectionLayer.h
-    Modules/WebGPU/InternalAPI/WebGPUXRSubImage.h
-    Modules/WebGPU/InternalAPI/WebGPUXRView.h
 
-    Modules/airplay/PlaybackTargetClientContextIdentifier.h
-    Modules/airplay/WebMediaSessionManager.h
-    Modules/airplay/WebMediaSessionManagerClient.h
 
-    Modules/applepay/ApplePayAutomaticReloadPaymentRequest.h
-    Modules/applepay/ApplePayContactField.h
-    Modules/applepay/ApplePayCouponCodeUpdate.h
-    Modules/applepay/ApplePayDateComponents.h
-    Modules/applepay/ApplePayDateComponentsRange.h
-    Modules/applepay/ApplePayDeferredPaymentRequest.h
-    Modules/applepay/ApplePayDetailsUpdateBase.h
-    Modules/applepay/ApplePayDisbursementRequest.h
-    Modules/applepay/ApplePayError.h
-    Modules/applepay/ApplePayErrorCode.h
-    Modules/applepay/ApplePayErrorContactField.h
-    Modules/applepay/ApplePayInstallmentConfigurationWebCore.h
-    Modules/applepay/ApplePayInstallmentItem.h
-    Modules/applepay/ApplePayInstallmentItemType.h
-    Modules/applepay/ApplePayInstallmentRetailChannel.h
-    Modules/applepay/ApplePayLaterAvailability.h
-    Modules/applepay/ApplePayLineItem.h
-    Modules/applepay/ApplePayLogoSystemImage.h
-    Modules/applepay/ApplePayPaymentAuthorizationResult.h
-    Modules/applepay/ApplePayPaymentMethodUpdate.h
-    Modules/applepay/ApplePayPaymentOrderDetails.h
-    Modules/applepay/ApplePayPaymentTiming.h
-    Modules/applepay/ApplePayPaymentTokenContext.h
-    Modules/applepay/ApplePayRecurringPaymentDateUnit.h
-    Modules/applepay/ApplePayRecurringPaymentRequest.h
-    Modules/applepay/ApplePaySessionPaymentRequest.h
-    Modules/applepay/ApplePaySetupConfiguration.h
-    Modules/applepay/ApplePaySetupFeatureTypeWebCore.h
-    Modules/applepay/ApplePaySetupFeatureWebCore.h
-    Modules/applepay/ApplePayShippingContactEditingMode.h
-    Modules/applepay/ApplePayShippingContactUpdate.h
-    Modules/applepay/ApplePayShippingMethod.h
-    Modules/applepay/ApplePayShippingMethodUpdate.h
-    Modules/applepay/Payment.h
-    Modules/applepay/PaymentContact.h
-    Modules/applepay/PaymentCoordinator.h
-    Modules/applepay/PaymentCoordinatorClient.h
-    Modules/applepay/PaymentHeaders.h
-    Modules/applepay/PaymentInstallmentConfigurationWebCore.h
-    Modules/applepay/PaymentMerchantSession.h
-    Modules/applepay/PaymentMethod.h
-    Modules/applepay/PaymentSession.h
-    Modules/applepay/PaymentSessionError.h
-    Modules/applepay/PaymentSummaryItems.h
 
-    Modules/applepay-ams-ui/ApplePayAMSUIRequest.h
 
-    Modules/applicationmanifest/ApplicationManifest.h
-    Modules/applicationmanifest/ApplicationManifestParser.h
 
-    Modules/audiosession/DOMAudioSession.h
 
-    Modules/badge/BadgeClient.h
-    Modules/badge/EmptyBadgeClient.h
-    Modules/badge/WorkerBadgeProxy.h
 
-    Modules/cache/CacheQueryOptions.h
-    Modules/cache/CacheStorageConnection.h
-    Modules/cache/DOMCacheEngine.h
-    Modules/cache/DOMCacheIdentifier.h
-    Modules/cache/RetrieveRecordsOptions.h
 
-    Modules/compression/CompressionStreamEncoder.h
-    Modules/compression/DecompressionStreamDecoder.h
-    Modules/compression/Formats.h
 
-    Modules/contact-picker/ContactInfo.h
-    Modules/contact-picker/ContactProperty.h
-    Modules/contact-picker/ContactsRequestData.h
 
-    Modules/cookie-store/CookieChangeSubscription.h
-    Modules/cookie-store/CookieStoreGetOptions.h
 
-    Modules/credentialmanagement/BasicCredential.h
-    Modules/credentialmanagement/CredentialRequestOptions.h
-    Modules/credentialmanagement/FederatedCredentialRequestOptions.h
-    Modules/credentialmanagement/IdentityCredentialRequestOptions.h
-    Modules/credentialmanagement/MediationRequirement.h
-    Modules/credentialmanagement/OTPCredentialRequestOptions.h
 
-    Modules/encryptedmedia/CDM.h
-    Modules/encryptedmedia/CDMClient.h
-    Modules/encryptedmedia/MediaKeySystemClient.h
-    Modules/encryptedmedia/MediaKeySystemController.h
-    Modules/encryptedmedia/MediaKeySystemRequest.h
-    Modules/encryptedmedia/MediaKeySystemRequestIdentifier.h
-    Modules/encryptedmedia/legacy/LegacyCDM.h
-    Modules/encryptedmedia/legacy/LegacyCDMPrivate.h
-    Modules/encryptedmedia/legacy/LegacyCDMPrivateClearKey.h
 
-    Modules/fetch/FetchBodyConsumer.h
-    Modules/fetch/FetchBodySource.h
-    Modules/fetch/FetchHeaders.h
-    Modules/fetch/FetchHeadersGuard.h
-    Modules/fetch/FetchIdentifier.h
-    Modules/fetch/FetchLoader.h
-    Modules/fetch/FetchLoaderClient.h
-    Modules/fetch/FetchRequestCredentials.h
-    Modules/fetch/FetchRequestDestination.h
-    Modules/fetch/FetchRequestInit.h
-    Modules/fetch/FetchRequestMode.h
-    Modules/fetch/FetchResponse.h
-    Modules/fetch/IPAddressSpace.h
-    Modules/fetch/RequestPriority.h
 
-    Modules/filesystem/FileSystemDirectoryHandle.h
-    Modules/filesystem/FileSystemFileHandle.h
-    Modules/filesystem/FileSystemHandle.h
-    Modules/filesystem/FileSystemHandleCloseScope.h
-    Modules/filesystem/FileSystemHandleGlobalIdentifier.h
-    Modules/filesystem/FileSystemHandleIdentifier.h
-    Modules/filesystem/FileSystemHandleInfo.h
-    Modules/filesystem/FileSystemHandleKind.h
-    Modules/filesystem/FileSystemHandleRecord.h
-    Modules/filesystem/FileSystemHandleStorageKeepAlive.h
-    Modules/filesystem/FileSystemStorageConnection.h
-    Modules/filesystem/FileSystemSyncAccessHandleIdentifier.h
-    Modules/filesystem/FileSystemWritableFileStreamIdentifier.h
-    Modules/filesystem/FileSystemWriteCloseReason.h
-    Modules/filesystem/FileSystemWriteCommandType.h
-    Modules/filesystem/StorageManagerFileSystem.h
-    Modules/filesystem/WorkerFileSystemStorageConnection.h
-    Modules/filesystem/WorkerFileSystemStorageConnectionCallbackIdentifier.h
 
-    Modules/gamepad/GamepadEffectParameters.h
-    Modules/gamepad/GamepadHapticEffectType.h
-    Modules/gamepad/NavigatorGamepad.h
 
-    Modules/geolocation/Geolocation.h
-    Modules/geolocation/GeolocationClient.h
-    Modules/geolocation/GeolocationController.h
-    Modules/geolocation/GeolocationCoordinates.h
-    Modules/geolocation/GeolocationError.h
-    Modules/geolocation/GeolocationPosition.h
-    Modules/geolocation/GeolocationPositionData.h
-    Modules/geolocation/GeolocationPositionError.h
-    Modules/geolocation/PositionCallback.h
-    Modules/geolocation/PositionErrorCallback.h
-    Modules/geolocation/PositionOptions.h
 
     Modules/highlight/AppHighlight.h
     Modules/highlight/AppHighlightRangeData.h
@@ -466,363 +26,38 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     Modules/highlight/HighlightRegistry.h
     Modules/highlight/HighlightVisibility.h
 
-    Modules/identity/CredentialRequestCoordinatorClient.h
-    Modules/identity/DigitalCredential.h
-    Modules/identity/DigitalCredentialGetRequest.h
-    Modules/identity/DigitalCredentialPresentationProtocol.h
-    Modules/identity/DigitalCredentialRequestOptions.h
-    Modules/identity/DigitalCredentialsMobileDocumentRequestData.h
-    Modules/identity/DigitalCredentialsMobileDocumentRequestDataWithRequestInfo.h
-    Modules/identity/DigitalCredentialsRequestData.h
-    Modules/identity/DigitalCredentialsResponseData.h
-    Modules/identity/DigitalCredentialsSecurityOriginData.h
-
-    Modules/identity/dummy/DummyCredentialRequestCoordinatorClient.h
-
-    Modules/identity/protocols/DigitalCredentialsProtocols.h
-    Modules/identity/protocols/UnvalidatedDigitalCredentialRequest.h
-    Modules/identity/protocols/ISO18013/ISO18013.h
-    Modules/identity/protocols/ISO18013/ISO18013DocumentRequest.h
-    Modules/identity/protocols/ISO18013/ISO18013DocumentRequestInfo.h
-    Modules/identity/protocols/ISO18013/ISO18013DocumentRequestSet.h
-    Modules/identity/protocols/ISO18013/ISO18013ElementInfo.h
-    Modules/identity/protocols/ISO18013/ISO18013PresentmentRequest.h
-    Modules/identity/protocols/ISO18013/MobileDocumentRequest.h
-    Modules/identity/protocols/ISO18013/ValidatedMobileDocumentRequest.h
-
-    Modules/indexeddb/IDBActiveDOMObject.h
-    Modules/indexeddb/IDBActiveDOMObjectInlines.h
-    Modules/indexeddb/IDBCursor.h
-    Modules/indexeddb/IDBDatabaseIdentifier.h
-    Modules/indexeddb/IDBDatabaseNameAndVersionRequest.h
-    Modules/indexeddb/IDBGetAllResult.h
-    Modules/indexeddb/IDBGetResult.h
-    Modules/indexeddb/IDBIndex.h
-    Modules/indexeddb/IDBIndexIdentifier.h
-    Modules/indexeddb/IDBKey.h
-    Modules/indexeddb/IDBKeyData.h
-    Modules/indexeddb/IDBKeyPath.h
-    Modules/indexeddb/IDBKeyRange.h
-    Modules/indexeddb/IDBKeyRangeData.h
-    Modules/indexeddb/IDBObjectStore.h
-    Modules/indexeddb/IDBObjectStoreIdentifier.h
-    Modules/indexeddb/IDBOpenDBRequest.h
-    Modules/indexeddb/IDBRequest.h
-    Modules/indexeddb/IDBTransaction.h
-    Modules/indexeddb/IDBTransactionDurability.h
-    Modules/indexeddb/IDBTransactionMode.h
-    Modules/indexeddb/IDBValue.h
-    Modules/indexeddb/IndexedDB.h
-    Modules/indexeddb/client/IDBConnectionProxy.h
-    Modules/indexeddb/client/IDBConnectionToServer.h
-    Modules/indexeddb/client/IDBConnectionToServerDelegate.h
-    Modules/indexeddb/client/TransactionOperation.h
-    Modules/indexeddb/server/IDBBackingStore.h
-    Modules/indexeddb/server/IDBConnectionToClient.h
-    Modules/indexeddb/server/IDBConnectionToClientDelegate.h
-    Modules/indexeddb/server/IDBSerialization.h
-    Modules/indexeddb/server/IDBServer.h
-    Modules/indexeddb/server/IndexValueEntry.h
-    Modules/indexeddb/server/IndexValueStore.h
-    Modules/indexeddb/server/MemoryBackingStoreTransaction.h
-    Modules/indexeddb/server/MemoryIDBBackingStore.h
-    Modules/indexeddb/server/SQLiteIDBBackingStore.h
-    Modules/indexeddb/server/SQLiteMemoryIDBBackingStore.h
-    Modules/indexeddb/server/SQLiteIDBTransaction.h
-    Modules/indexeddb/server/ServerOpenDBRequest.h
-    Modules/indexeddb/server/UniqueIDBDatabase.h
-    Modules/indexeddb/server/UniqueIDBDatabaseConnection.h
-    Modules/indexeddb/server/UniqueIDBDatabaseManager.h
-    Modules/indexeddb/server/UniqueIDBDatabaseTransaction.h
-    Modules/indexeddb/shared/IDBCursorInfo.h
-    Modules/indexeddb/shared/IDBCursorRecord.h
-    Modules/indexeddb/shared/IDBDatabaseConnectionIdentifier.h
-    Modules/indexeddb/shared/IDBDatabaseInfo.h
-    Modules/indexeddb/shared/IDBDatabaseNameAndVersion.h
-    Modules/indexeddb/shared/IDBError.h
-    Modules/indexeddb/shared/IDBGetAllRecordsData.h
-    Modules/indexeddb/shared/IDBGetRecordData.h
-    Modules/indexeddb/shared/IDBIndexInfo.h
-    Modules/indexeddb/shared/IDBIterateCursorData.h
-    Modules/indexeddb/shared/IDBObjectStoreInfo.h
-    Modules/indexeddb/shared/IDBOpenRequestData.h
-    Modules/indexeddb/shared/IDBRequestData.h
-    Modules/indexeddb/shared/IDBResourceIdentifier.h
-    Modules/indexeddb/shared/IDBResultData.h
-    Modules/indexeddb/shared/IDBTransactionInfo.h
-    Modules/indexeddb/shared/IndexKey.h
-
-    Modules/mediasession/MediaImage.h
-    Modules/mediasession/MediaMetadata.h
-    Modules/mediasession/MediaMetadataInit.h
-    Modules/mediasession/MediaPositionState.h
-    Modules/mediasession/MediaSession.h
-    Modules/mediasession/MediaSessionAction.h
-    Modules/mediasession/MediaSessionActionDetails.h
-    Modules/mediasession/MediaSessionActionHandler.h
-    Modules/mediasession/MediaSessionCoordinator.h
-    Modules/mediasession/MediaSessionCoordinatorPrivate.h
-    Modules/mediasession/MediaSessionCoordinatorState.h
-    Modules/mediasession/MediaSessionPlaybackState.h
-    Modules/mediasession/MediaSessionReadyState.h
-    Modules/mediasession/NavigatorMediaSession.h
-
-    Modules/mediasource/MediaSourceHandle.h
-    Modules/mediasource/SampleMap.h
-
-    Modules/mediastream/DetachedRTCDataChannel.h
-    Modules/mediastream/DoubleRange.h
-    Modules/mediastream/LongRange.h
-    Modules/mediastream/MediaAccessDenialReason.h
-    Modules/mediastream/MediaDeviceHashSalts.h
-    Modules/mediastream/MediaStreamTrack.h
-    Modules/mediastream/MediaStreamTrackHandle.h
-    Modules/mediastream/MediaTrackCapabilities.h
-    Modules/mediastream/MediaTrackConstraints.h
-    Modules/mediastream/RTCDataChannel.h
-    Modules/mediastream/RTCDataChannelRemoteHandler.h
-    Modules/mediastream/RTCDataChannelRemoteSource.h
-    Modules/mediastream/RTCError.h
-    Modules/mediastream/RTCErrorDetailType.h
-    Modules/mediastream/RTCIceCandidate.h
-    Modules/mediastream/RTCIceCandidateFields.h
-    Modules/mediastream/RTCIceCandidateType.h
-    Modules/mediastream/RTCIceComponent.h
-    Modules/mediastream/RTCIceProtocol.h
-    Modules/mediastream/RTCIceRole.h
-    Modules/mediastream/RTCIceServerTransportProtocol.h
-    Modules/mediastream/RTCIceTcpCandidateType.h
-    Modules/mediastream/RTCNetworkManager.h
-    Modules/mediastream/RTCRtpCodec.h
-    Modules/mediastream/RTCRtpScriptTransformer.h
-    Modules/mediastream/RTCRtpTransceiver.h
-    Modules/mediastream/RTCRtpTransformBackend.h
-    Modules/mediastream/RTCRtpTransformableFrame.h
-    Modules/mediastream/RTCSessionDescription.h
-    Modules/mediastream/RTCStatsReport.h
-    Modules/mediastream/STUNMessageParsing.h
-    Modules/mediastream/UserMediaClient.h
-    Modules/mediastream/UserMediaController.h
-    Modules/mediastream/UserMediaRequest.h
-    Modules/mediastream/libwebrtc/LibWebRTCUtils.h
-
-    Modules/model-element/HTMLModelElement.h
-    Modules/model-element/HTMLModelElementCamera.h
-    Modules/model-element/ModelPlayer.h
-    Modules/model-element/ModelPlayerAccessibilityChildren.h
-    Modules/model-element/ModelPlayerAnimationState.h
-    Modules/model-element/ModelPlayerClient.h
-    Modules/model-element/ModelPlayerGraphicsLayerConfiguration.h
-    Modules/model-element/ModelPlayerIdentifier.h
-    Modules/model-element/ModelPlayerProvider.h
-    Modules/model-element/ModelPlayerTransformState.h
-    Modules/model-element/SpatialPortalController.h
-
-    Modules/model-element/dummy/DummyModelPlayerProvider.h
-
-    Modules/notifications/Notification.h
-    Modules/notifications/NotificationClient.h
-    Modules/notifications/NotificationController.h
-    Modules/notifications/NotificationData.h
-    Modules/notifications/NotificationDirection.h
-    Modules/notifications/NotificationEventType.h
-    Modules/notifications/NotificationOptions.h
-    Modules/notifications/NotificationOptionsPayload.h
-    Modules/notifications/NotificationPayload.h
-    Modules/notifications/NotificationPermission.h
-    Modules/notifications/NotificationPermissionCallback.h
-    Modules/notifications/NotificationResources.h
-
-    Modules/paymentrequest/PaymentSessionBase.h
-
-    Modules/permissions/MainThreadPermissionObserver.h
-    Modules/permissions/MainThreadPermissionObserverIdentifier.h
-    Modules/permissions/PermissionController.h
-    Modules/permissions/PermissionDescriptor.h
-    Modules/permissions/PermissionName.h
-    Modules/permissions/PermissionObserver.h
-    Modules/permissions/PermissionQuerySource.h
-    Modules/permissions/PermissionState.h
-    Modules/permissions/Permissions.h
 
 
-    Modules/plugins/PluginReplacement.h
-    Modules/plugins/YouTubePluginReplacement.h
-
-    Modules/push-api/PushCrypto.h
-    Modules/push-api/PushDatabase.h
-    Modules/push-api/PushEncryptionKeyName.h
-    Modules/push-api/PushEventInit.h
-    Modules/push-api/PushMessageCrypto.h
-    Modules/push-api/PushPermissionState.h
-    Modules/push-api/PushStrategy.h
-    Modules/push-api/PushSubscription.h
-    Modules/push-api/PushSubscriptionData.h
-    Modules/push-api/PushSubscriptionIdentifier.h
-    Modules/push-api/PushSubscriptionJSON.h
-    Modules/push-api/PushSubscriptionOptionsInit.h
-    Modules/push-api/PushSubscriptionOwner.h
 
 
-    Modules/reporting/DeprecationReportBody.h
-    Modules/reporting/Report.h
-    Modules/reporting/ReportBody.h
-    Modules/reporting/ReportingClient.h
-    Modules/reporting/ReportingObserver.h
-    Modules/reporting/ReportingObserverCallback.h
-    Modules/reporting/ReportingScope.h
-    Modules/reporting/TestReportBody.h
-    Modules/reporting/ViolationReportType.h
 
-    Modules/speech/SpeechRecognitionCaptureSource.h
-    Modules/speech/SpeechRecognitionCaptureSourceImpl.h
-    Modules/speech/SpeechRecognitionConnection.h
-    Modules/speech/SpeechRecognitionConnectionClient.h
-    Modules/speech/SpeechRecognitionConnectionClientIdentifier.h
-    Modules/speech/SpeechRecognitionError.h
-    Modules/speech/SpeechRecognitionRequest.h
-    Modules/speech/SpeechRecognitionRequestInfo.h
-    Modules/speech/SpeechRecognitionResultData.h
-    Modules/speech/SpeechRecognitionUpdate.h
-    Modules/speech/SpeechRecognizer.h
-    Modules/speech/SpeechSynthesisErrorCode.h
-    Modules/speech/SpeechSynthesisUtterance.h
-    Modules/speech/SpeechSynthesisVoice.h
 
-    Modules/storage/DummyStorageProvider.h
-    Modules/storage/StorageConnection.h
-    Modules/storage/StorageEstimate.h
-    Modules/storage/StorageManager.h
-    Modules/storage/StorageProvider.h
 
-    Modules/streams/ReadableStreamSource.h
-    Modules/streams/ReadableStreamType.h
-    Modules/streams/ReadableStreamToSharedBufferSink.h
-    Modules/streams/WritableStream.h
-    Modules/streams/WritableStreamSink.h
 
-    Modules/system-preview/ARKitBadgeSystemImage.h
 
-    Modules/url-pattern/URLPattern.h
-    Modules/url-pattern/URLPatternComponent.h
-    Modules/url-pattern/URLPatternInit.h
-    Modules/url-pattern/URLPatternOptions.h
-    Modules/url-pattern/URLPatternResult.h
 
-    Modules/web-locks/WebLock.h
-    Modules/web-locks/WebLockIdentifier.h
-    Modules/web-locks/WebLockManagerSnapshot.h
-    Modules/web-locks/WebLockMode.h
-    Modules/web-locks/WebLockRegistry.h
 
-    Modules/webauthn/AllAcceptedCredentialsOptions.h
-    Modules/webauthn/AttestationConveyancePreference.h
-    Modules/webauthn/AuthenticationExtensionsClientInputs.h
-    Modules/webauthn/AuthenticationExtensionsClientInputsJSON.h
-    Modules/webauthn/AuthenticationExtensionsClientOutputs.h
-    Modules/webauthn/AuthenticationExtensionsClientOutputsJSON.h
-    Modules/webauthn/AuthenticationResponseJSON.h
-    Modules/webauthn/AuthenticatorAssertionResponse.h
-    Modules/webauthn/AuthenticatorAttachment.h
-    Modules/webauthn/AuthenticatorAttestationResponse.h
-    Modules/webauthn/AuthenticatorCoordinator.h
-    Modules/webauthn/AuthenticatorCoordinatorClient.h
-    Modules/webauthn/AuthenticatorResponse.h
-    Modules/webauthn/AuthenticatorResponseData.h
-    Modules/webauthn/AuthenticatorSelectionCriteria.h
-    Modules/webauthn/AuthenticatorTransport.h
-    Modules/webauthn/CredentialPropertiesOutput.h
-    Modules/webauthn/CurrentUserDetailsOptions.h
-    Modules/webauthn/PublicKeyCredential.h
-    Modules/webauthn/PublicKeyCredentialCreationOptions.h
-    Modules/webauthn/PublicKeyCredentialDescriptor.h
-    Modules/webauthn/PublicKeyCredentialDescriptorJSON.h
-    Modules/webauthn/PublicKeyCredentialEntity.h
-    Modules/webauthn/PublicKeyCredentialParameters.h
-    Modules/webauthn/PublicKeyCredentialRequestOptions.h
-    Modules/webauthn/PublicKeyCredentialRpEntity.h
-    Modules/webauthn/PublicKeyCredentialType.h
-    Modules/webauthn/PublicKeyCredentialUserEntity.h
-    Modules/webauthn/PublicKeyCredentialUserEntityJSON.h
-    Modules/webauthn/RegistrationResponseJSON.h
-    Modules/webauthn/ResidentKeyRequirement.h
-    Modules/webauthn/UnknownCredentialOptions.h
-    Modules/webauthn/UserVerificationRequirement.h
-    Modules/webauthn/WebAuthenticationConstants.h
-    Modules/webauthn/WebAuthenticationUtils.h
 
-    Modules/webauthn/apdu/ApduCommand.h
-    Modules/webauthn/apdu/ApduResponse.h
 
-    Modules/webauthn/cbor/CBORReader.h
-    Modules/webauthn/cbor/CBORValue.h
-    Modules/webauthn/cbor/CBORWriter.h
 
-    Modules/webauthn/fido/AuthenticatorGetInfoResponse.h
-    Modules/webauthn/fido/AuthenticatorSupportedOptions.h
-    Modules/webauthn/fido/DeviceRequestConverter.h
-    Modules/webauthn/fido/DeviceResponseConverter.h
-    Modules/webauthn/fido/FidoConstants.h
-    Modules/webauthn/fido/FidoHidMessage.h
-    Modules/webauthn/fido/FidoHidPacket.h
-    Modules/webauthn/fido/Pin.h
-    Modules/webauthn/fido/U2fCommandConstructor.h
-    Modules/webauthn/fido/U2fResponseConverter.h
 
-    Modules/webcodecs/VideoColorSpaceInit.h
-    Modules/webcodecs/WebCodecsAlphaOption.h
-    Modules/webcodecs/WebCodecsAudioData.h
-    Modules/webcodecs/WebCodecsAudioInternalData.h
-    Modules/webcodecs/WebCodecsBase.h
-    Modules/webcodecs/WebCodecsEncodedAudioChunk.h
-    Modules/webcodecs/WebCodecsEncodedAudioChunkData.h
-    Modules/webcodecs/WebCodecsEncodedAudioChunkType.h
-    Modules/webcodecs/WebCodecsEncodedVideoChunk.h
-    Modules/webcodecs/WebCodecsEncodedVideoChunkData.h
-    Modules/webcodecs/WebCodecsEncodedVideoChunkType.h
-    Modules/webcodecs/WebCodecsVideoFrame.h
-    Modules/webcodecs/WebCodecsVideoFrameData.h
 
-    Modules/webdatabase/DatabaseDetails.h
-    Modules/webdatabase/DatabaseManager.h
-    Modules/webdatabase/DatabaseManagerClient.h
-    Modules/webdatabase/DatabaseTracker.h
-    Modules/webdatabase/OriginLock.h
 
-    Modules/webdriver/NavigatorWebDriverActivePolicy.h
 
-    Modules/websockets/IsInitiatedByDedicatedWorker.h
-    Modules/websockets/ThreadableWebSocketChannel.h
-    Modules/websockets/WebSocketChannelClient.h
-    Modules/websockets/WebSocketChannelInspector.h
-    Modules/websockets/WebSocketDeflateFramer.h
-    Modules/websockets/WebSocketDeflater.h
-    Modules/websockets/WebSocketExtensionDispatcher.h
-    Modules/websockets/WebSocketExtensionProcessor.h
-    Modules/websockets/WebSocketFrame.h
-    Modules/websockets/WebSocketHandshake.h
-    Modules/websockets/WebSocketIdentifier.h
-    Modules/websockets/WorkerThreadableWebSocketChannel.h
 
-    Modules/webtransport/WebTransportCongestionControl.h
-    Modules/webtransport/WebTransportConnectionInfo.h
-    Modules/webtransport/WebTransportConnectionStats.h
-    Modules/webtransport/WebTransportDatagramStats.h
-    Modules/webtransport/WebTransportHash.h
-    Modules/webtransport/WebTransportOptions.h
-    Modules/webtransport/WebTransportReceiveStreamStats.h
-    Modules/webtransport/WebTransportReliabilityMode.h
-    Modules/webtransport/WebTransportSendGroup.h
-    Modules/webtransport/WebTransportSendStreamStats.h
-    Modules/webtransport/WebTransportSession.h
-    Modules/webtransport/WebTransportSessionClient.h
-    Modules/webtransport/WorkerWebTransportSession.h
 
-    Modules/webxr/XRCanvasConfiguration.h
-    Modules/webxr/XRCompositionLayerPose.h
-    Modules/webxr/XRGPUProjectionLayerInit.h
-    Modules/webxr/XRHitTestTrackableType.h
-    Modules/webxr/XRLayerBacking.h
+
+
+
+
+
+
+
+
+
+
+
+
 
     Scripts/generate-log-declarations.py
 
@@ -907,176 +142,14 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/WebAnimationTypes.h
     animation/WebAnimationUtilities.h
 
-    automation/AutomationInstrumentation.h
 
-    bindings/IDLTypes.h
-    bindings/js/BufferSource.h
-    bindings/js/CachedModuleScriptLoader.h
-    bindings/js/CachedScriptFetcher.h
-    bindings/js/CommonVM.h
-    bindings/js/DOMWrapperWorld.h
-    bindings/js/ExceptionDetails.h
-    bindings/js/GarbageCollectionController.h
-    bindings/js/IDBBindingUtilities.h
-    bindings/js/JSCSSRuleCustom.h
-    bindings/js/JSCSSStyleDeclarationCustom.h
-    bindings/js/JSDOMBinding.h
-    bindings/js/JSDOMBindingFacade.h
-    bindings/js/JSDOMBindingSecurity.h
-    bindings/js/JSDOMCastThisValue.h
-    bindings/js/JSDOMConvert.h
-    bindings/js/JSDOMConvertAny.h
-    bindings/js/JSDOMConvertBase.h
-    bindings/js/JSDOMConvertBoolean.h
-    bindings/js/JSDOMConvertBufferSource.h
-    bindings/js/JSDOMConvertCallbacks.h
-    bindings/js/JSDOMConvertDate.h
-    bindings/js/JSDOMConvertDictionary.h
-    bindings/js/JSDOMConvertEnumeration.h
-    bindings/js/JSDOMConvertEventListener.h
-    bindings/js/JSDOMConvertIndexedDB.h
-    bindings/js/JSDOMConvertInterface.h
-    bindings/js/JSDOMConvertJSON.h
-    bindings/js/JSDOMConvertNull.h
-    bindings/js/JSDOMConvertNullable.h
-    bindings/js/JSDOMConvertNumbers.h
-    bindings/js/JSDOMConvertObject.h
-    bindings/js/JSDOMConvertRecord.h
-    bindings/js/JSDOMConvertResult.h
-    bindings/js/JSDOMConvertSequences.h
-    bindings/js/JSDOMConvertSerializedScriptValue.h
-    bindings/js/JSDOMConvertStrings.h
-    bindings/js/JSDOMConvertUndefined.h
-    bindings/js/JSDOMConvertUnion.h
-    bindings/js/JSDOMConvertXPathNSResolver.h
-    bindings/js/JSDOMExceptionHandling.h
-    bindings/js/JSDOMGlobalObject.h
-    bindings/js/JSDOMGuardedObject.h
-    bindings/js/JSDOMIterator.h
-    bindings/js/JSDOMOperation.h
-    bindings/js/JSDOMPromise.h
-    bindings/js/JSDOMPromiseDeferred.h
-    bindings/js/JSDOMPromiseDeferredForward.h
-    bindings/js/JSDOMWindowBase.h
-    bindings/js/JSDOMWrapper.h
-    bindings/js/JSDOMWrapperCache.h
-    bindings/js/JSDocumentCustom.h
-    bindings/js/JSElementCustom.h
-    bindings/js/JSEventCustom.h
-    bindings/js/JSEventListener.h
-    bindings/js/JSEventTargetCustom.h
-    bindings/js/JSExecState.h
-    bindings/js/JSMediaListCustom.h
-    bindings/js/JSNodeCustom.h
-    bindings/js/JSNodeCustomInlines.h
-    bindings/js/JSNodeListCustom.h
-    bindings/js/JSShadowRealmGlobalScopeBase.h
-    bindings/js/JSStyleSheetCustom.h
-    bindings/js/JSValueInWrappedObject.h
-    bindings/js/JSValueInWrappedObjectInlines.h
-    bindings/js/JSWindowProxy.h
-    bindings/js/ModuleScriptLoader.h
-    bindings/js/NonSerializedDataToken.h
-    bindings/js/ReadableStreamDefaultController.h
-    bindings/js/RunJavaScriptParameters.h
-    bindings/js/ScriptCachedFrameData.h
-    bindings/js/ScriptController.h
-    bindings/js/ScriptWrappable.h
-    bindings/js/ScriptWrappableInlines.h
-    bindings/js/SerializedScriptValue.h
-    bindings/js/SerializedScriptValueInternals.h
-    bindings/js/StringAdaptors.h
-    bindings/js/WebAssemblyCachedScriptSourceProvider.h
-    bindings/js/WebAssemblyScriptSourceCode.h
-    bindings/js/WebCoreJITOperations.h
-    bindings/js/WebCoreOpaqueRoot.h
-    bindings/js/WebCoreOpaqueRootInlines.h
-    bindings/js/WebCoreTypedArrayController.h
-    bindings/js/WindowProxy.h
 
-    bridge/jsc/BridgeJSC.h
 
-    bridge/runtime_root.h
 
-    contentextensions/CombinedFiltersAlphabet.h
-    contentextensions/CombinedURLFilters.h
-    contentextensions/CompiledContentExtension.h
-    contentextensions/ContentExtension.h
-    contentextensions/ContentExtensionActions.h
-    contentextensions/ContentExtensionCompiler.h
-    contentextensions/ContentExtensionError.h
-    contentextensions/ContentExtensionParser.h
-    contentextensions/ContentExtensionRule.h
-    contentextensions/ContentExtensionStringSerialization.h
-    contentextensions/ContentExtensionStyleSheet.h
-    contentextensions/ContentExtensionsBackend.h
-    contentextensions/ContentExtensionsDebugging.h
-    contentextensions/ContentRuleListMatchedRule.h
-    contentextensions/ContentRuleListResults.h
-    contentextensions/DFA.h
-    contentextensions/DFABytecode.h
-    contentextensions/DFABytecodeCompiler.h
-    contentextensions/DFABytecodeInterpreter.h
-    contentextensions/DFACombiner.h
-    contentextensions/DFANode.h
-    contentextensions/ImmutableNFA.h
-    contentextensions/ImmutableNFANodeBuilder.h
-    contentextensions/MutableRange.h
-    contentextensions/MutableRangeList.h
-    contentextensions/NFA.h
-    contentextensions/NFAToDFA.h
-    contentextensions/SerializedNFA.h
-    contentextensions/Term.h
-    contentextensions/URLFilterParser.h
 
-    crypto/CommonCryptoUtilities.h
-    crypto/CryptoAlgorithm.h
-    crypto/CryptoAlgorithmIdentifier.h
-    crypto/CryptoAlgorithmParameters.h
-    crypto/CryptoAlgorithmParametersInit.h
-    crypto/CryptoKey.h
-    crypto/CryptoKeyData.h
-    crypto/CryptoKeyFormat.h
-    crypto/CryptoKeyPair.h
-    crypto/CryptoKeyType.h
-    crypto/CryptoKeyUsage.h
-    crypto/JsonWebKey.h
-    crypto/RsaOtherPrimesInfo.h
-    crypto/SerializedCryptoKeyWrap.h
-    crypto/WrappedCryptoKey.h
-    crypto/X509SubjectKeyIdentifier.h
 
-    crypto/algorithms/CryptoAlgorithmAESCBC.h
-    crypto/algorithms/CryptoAlgorithmECDH.h
 
-    crypto/keys/CryptoAesKeyAlgorithm.h
-    crypto/keys/CryptoEcKeyAlgorithm.h
-    crypto/keys/CryptoHmacKeyAlgorithm.h
-    crypto/keys/CryptoKeyAES.h
-    crypto/keys/CryptoKeyAlgorithm.h
-    crypto/keys/CryptoKeyEC.h
-    crypto/keys/CryptoKeyHMAC.h
-    crypto/keys/CryptoRsaHashedKeyAlgorithm.h
-    crypto/keys/CryptoRsaKeyAlgorithm.h
 
-    crypto/parameters/CryptoAlgorithmAesCbcCfbParams.h
-    crypto/parameters/CryptoAlgorithmAesCbcCfbParamsInit.h
-    crypto/parameters/CryptoAlgorithmAesCtrParamsInit.h
-    crypto/parameters/CryptoAlgorithmAesGcmParamsInit.h
-    crypto/parameters/CryptoAlgorithmAesKeyParamsInit.h
-    crypto/parameters/CryptoAlgorithmEcKeyParamsInit.h
-    crypto/parameters/CryptoAlgorithmEcdhKeyDeriveParamsInit.h
-    crypto/parameters/CryptoAlgorithmEcdsaParamsInit.h
-    crypto/parameters/CryptoAlgorithmHkdfParamsInit.h
-    crypto/parameters/CryptoAlgorithmHmacKeyParamsInit.h
-    crypto/parameters/CryptoAlgorithmPbkdf2ParamsInit.h
-    crypto/parameters/CryptoAlgorithmRsaHashedImportParamsInit.h
-    crypto/parameters/CryptoAlgorithmRsaHashedKeyGenParamsInit.h
-    crypto/parameters/CryptoAlgorithmRsaKeyGenParams.h
-    crypto/parameters/CryptoAlgorithmRsaKeyGenParamsInit.h
-    crypto/parameters/CryptoAlgorithmRsaOaepParamsInit.h
-    crypto/parameters/CryptoAlgorithmRsaPssParamsInit.h
-    crypto/parameters/CryptoAlgorithmX25519ParamsInit.h
 
     css/CSSColorValue.h
     css/CSSComputedStyleDeclaration.h
@@ -1117,7 +190,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSVariableData.h
     css/CSSWideKeyword.h
     css/ComputedStyleDependencies.h
-    css/DOMCSSPaintWorklet.h
     css/FontLoadTimingOverride.h
     css/ImmutableStyleProperties.h
     css/IsImportant.h
@@ -1243,7 +315,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     css/values/text-decoration/CSSTextShadow.h
 
-    cssjit/CompiledSelector.h
 
     dom/AbortSignal.h
     dom/AbstractRange.h
@@ -1255,7 +326,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/Attribute.h
     dom/BoundaryPoint.h
     dom/BoundaryPointInlines.h
-    dom/BroadcastChannel.h
     dom/BroadcastChannelIdentifier.h
     dom/BroadcastChannelRegistry.h
     dom/CDATASection.h
@@ -1273,7 +343,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ContextDestructionObserverInlines.h
     dom/CrossOriginMode.h
     dom/CustomElementDefaultARIA.h
-    dom/CustomElementReactionQueue.h
     dom/CustomElementRegistry.h
     dom/DOMException.h
     dom/DOMHighResTimeStamp.h
@@ -1306,7 +375,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DocumentResourceLoader.h
     dom/DocumentSecurityOrigin.h
     dom/DocumentSettingsValues.h
-    dom/DocumentStorageAccess.h
     dom/DocumentType.h
     dom/DocumentView.h
     dom/DocumentWindow.h
@@ -1354,14 +422,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/KeyboardEvent.h
     dom/LiveNodeList.h
     dom/LiveNodeListInlines.h
-    dom/LoadableClassicScript.h
-    dom/LoadableScript.h
-    dom/LoadableScriptClient.h
-    dom/LoadableScriptError.h
     dom/LocalNameWithNamespace.h
-    dom/MessagePort.h
     dom/MessagePortIdentifier.h
-    dom/ModuleFetchParameters.h
     dom/MouseEvent.h
     dom/MouseEventInit.h
     dom/MouseEventTypes.h
@@ -1405,10 +467,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/SandboxFlags.h
     dom/ScriptDisallowedScope.h
     dom/ScriptElement.h
-    dom/ScriptElementCachedScriptFetcher.h
     dom/ScriptExecutionContext.h
     dom/ScriptExecutionContextInlines.h
-    dom/ScriptRunner.h
     dom/ScriptType.h
     dom/SecurityContext.h
     dom/SecurityPolicyViolationEvent.h
@@ -1422,7 +482,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/SimulatedClickOptions.h
     dom/SlotAssignmentMode.h
     dom/SpaceSplitString.h
-    dom/StartViewTransitionOptions.h
     dom/StaticRange.h
     dom/StyledElement.h
     dom/TaskSource.h
@@ -1436,10 +495,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/TreeScopeInlines.h
     dom/TreeScopeOrderedMap.h
     dom/TreeWalker.h
-    dom/TrustedHTML.h
-    dom/TrustedScript.h
-    dom/TrustedScriptURL.h
-    dom/TrustedType.h
     dom/TypedElementDescendantIterator.h
     dom/TypedElementDescendantIteratorInlines.h
     dom/UIEvent.h
@@ -1451,7 +506,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ValidityStateFlags.h
     dom/ViewTransition.h
     dom/ViewTransitionTypeSet.h
-    dom/ViewTransitionUpdateCallback.h
     dom/ViewportArguments.h
     dom/VisibilityChangeClient.h
     dom/VisibilityState.h
@@ -1460,11 +514,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/WritingSuggestionData.h
     dom/XMLDocument.h
 
-    dom/messageports/MessagePortChannel.h
-    dom/messageports/MessagePortChannelProvider.h
-    dom/messageports/MessagePortChannelRegistry.h
-    dom/messageports/MessageWithMessagePorts.h
-    dom/messageports/TransferredMessagePort.h
 
     editing/CachedMatchFinder.h
     editing/CharacterRange.h
@@ -1519,14 +568,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     fileapi/AsyncFileStream.h
     fileapi/Blob.h
-    fileapi/BlobPropertyBag.h
     fileapi/BlobURL.h
     fileapi/EndingType.h
     fileapi/File.h
     fileapi/FileList.h
-    fileapi/FileReaderLoader.h
-    fileapi/FileReaderLoaderClient.h
-    fileapi/NetworkSendQueue.h
     fileapi/URLKeepingBlobAlive.h
 
     history/BackForwardCache.h
@@ -1541,14 +586,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     history/ProcessSwapDisposition.h
 
     html/Allowlist.h
-    html/AttachmentAssociatedElement.h
     html/Autocapitalize.h
     html/AutocapitalizeTypes.h
     html/Autofill.h
     html/CachedHTMLCollection.h
     html/CachedHTMLCollectionInlines.h
-    html/CanvasBase.h
-    html/CanvasNoiseInjection.h
     html/CaptionDisplaySettingsClient.h
     html/CaptionDisplaySettingsOptions.h
     html/CollectionTraversal.h
@@ -1565,13 +607,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLAnchorElement.h
     html/HTMLAreaElement.h
     html/HTMLArticleElement.h
-    html/HTMLAttachmentElement.h
-    html/HTMLAudioElement.h
     html/HTMLBRElement.h
     html/HTMLBaseElement.h
     html/HTMLBodyElement.h
     html/HTMLButtonElement.h
-    html/HTMLCanvasElement.h
     html/HTMLCollection.h
     html/HTMLCollectionInlines.h
     html/HTMLDListElement.h
@@ -1580,20 +619,15 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLDivElement.h
     html/HTMLDocument.h
     html/HTMLElement.h
-    html/HTMLEmbedElement.h
     html/HTMLFieldSetElement.h
     html/HTMLFontElement.h
     html/HTMLFormControlElement.h
     html/HTMLFormElement.h
-    html/HTMLFrameElement.h
-    html/HTMLFrameElementBase.h
     html/HTMLFrameOwnerElement.h
-    html/HTMLFrameSetElement.h
     html/HTMLHRElement.h
     html/HTMLHeadElement.h
     html/HTMLHeadingElement.h
     html/HTMLHtmlElement.h
-    html/HTMLIFrameElement.h
     html/HTMLImageElement.h
     html/HTMLInputElement.h
     html/HTMLLIElement.h
@@ -1601,24 +635,16 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLLegendElement.h
     html/HTMLLinkElement.h
     html/HTMLMapElement.h
-    html/HTMLMarqueeElement.h
-    html/HTMLMaybeFormAssociatedCustomElement.h
-    html/HTMLMediaElement.h
-    html/HTMLMediaElementEnums.h
-    html/HTMLMediaElementIdentifier.h
     html/HTMLMenuElement.h
     html/HTMLMetaElement.h
     html/HTMLModElement.h
     html/HTMLOListElement.h
-    html/HTMLObjectElement.h
     html/HTMLOptGroupElement.h
     html/HTMLOptionElement.h
     html/HTMLOptionsCollection.h
     html/HTMLOptionsCollectionInlines.h
     html/HTMLParagraphElement.h
-    html/HTMLParamElement.h
     html/HTMLPictureElement.h
-    html/HTMLPlugInElement.h
     html/HTMLPreElement.h
     html/HTMLQuoteElement.h
     html/HTMLScriptElement.h
@@ -1637,33 +663,18 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLTitleElement.h
     html/HTMLUListElement.h
     html/HTMLUnknownElement.h
-    html/HTMLVideoElement.h
-    html/ImageBitmap.h
-    html/ImageData.h
-    html/ImageDataArray.h
-    html/ImageDataPixelFormat.h
-    html/ImageDataSettings.h
     html/ImageDocument.h
     html/InputMode.h
     html/InputType.h
     html/LinkIconCollector.h
     html/LinkIconType.h
     html/LinkRelAttribute.h
-    html/MediaControllerInterface.h
-    html/MediaDocument.h
-    html/MediaElementSession.h
-    html/MediaEncryptedEventInit.h
     html/MediaError.h
-    html/OffscreenCanvas.h
-    html/Origin.h
     html/OwnerPermissionsPolicyData.h
-    html/PDFJSDocument.h
     html/PermissionsPolicy.h
-    html/PluginDocument.h
     html/ResolvedCaptionDisplaySettingsOptions.h
     html/ResolvedCaptionDisplaySettingsOptionsWrapper.h
     html/SwitchTrigger.h
-    html/TimeRanges.h
     html/TypeAhead.h
     html/URLDecomposition.h
     html/URLRegistry.h
@@ -1672,24 +683,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/VideoFrameRequestCallback.h
     html/VoidCallback.h
 
-    html/canvas/PredefinedColorSpace.h
-    html/canvas/WebGLAny.h
-    html/canvas/WebGLBuffer.h
-    html/canvas/WebGLContextAttributes.h
-    html/canvas/WebGLExtension.h
-    html/canvas/WebGLExtensionAny.h
-    html/canvas/WebGLFramebuffer.h
-    html/canvas/WebGLObject.h
-    html/canvas/WebGLProgram.h
-    html/canvas/WebGLQuery.h
-    html/canvas/WebGLRenderbuffer.h
-    html/canvas/WebGLSampler.h
-    html/canvas/WebGLTexture.h
-    html/canvas/WebGLTimerQueryEXT.h
-    html/canvas/WebGLTransformFeedback.h
-    html/canvas/WebGLVertexArrayObject.h
-    html/canvas/WebGLVertexArrayObjectBase.h
-    html/canvas/WebGLVertexArrayObjectOES.h
 
     html/closewatcher/CloseWatcher.h
 
@@ -1702,43 +695,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/shadow/TextControlInnerElements.h
     html/shadow/TextPlaceholderElement.h
 
-    html/track/AudioTrack.h
-    html/track/AudioTrackClient.h
-    html/track/BufferedLineReader.h
-    html/track/TextTrack.h
-    html/track/TextTrackClient.h
-    html/track/TextTrackCue.h
-    html/track/TrackBase.h
-    html/track/VTTCue.h
-    html/track/VTTRegion.h
-    html/track/VideoTrackClient.h
 
-    inspector/CommandLineAPIHost.h
-    inspector/FrameInspectorController.h
-    inspector/InspectorBackendClient.h
-    inspector/InspectorDebuggableType.h
-    inspector/InspectorFrontendAPIDispatcher.h
-    inspector/InspectorFrontendClient.h
-    inspector/InspectorFrontendClientLocal.h
-    inspector/InspectorFrontendHost.h
-    inspector/InspectorIdentifierRegistry.h
-    inspector/InspectorInstrumentationPublic.h
-    inspector/InspectorInstrumentationWebKit.h
-    inspector/InstrumentingAgents.h
-    inspector/InspectorOverlay.h
-    inspector/InspectorOverlayLabel.h
-    inspector/InspectorResourceType.h
-    inspector/InspectorResourceUtilities.h
-    inspector/InspectorWebAgentBase.h
-    inspector/LegacyWebSocketInspectorInstrumentation.h
-    inspector/PageInspectorController.h
-    inspector/UncachedLoadType.h
-    inspector/WebInjectedScriptManager.h
 
-    inspector/hooks/NetworkAgentInstrumentation.h
-    inspector/hooks/PageAgentInstrumentation.h
 
-    inspector/agents/InspectorPageAgent.h
 
     layout/FormattingState.h
     layout/LayoutState.h
@@ -1842,11 +801,14 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     layout/layouttree/LayoutInlineTextBox.h
     layout/layouttree/LayoutIterator.h
 
+    loader/FetchIdentifier.h
+    loader/FetchRequestDestination.h
+    loader/IPAddressSpace.h
+    loader/RequestPriority.h
+    page/ConsoleTypes.h
     loader/AttributionSecondsUntilSendData.h
     loader/AttributionTimeToSendData.h
     loader/AttributionTriggerData.h
-    loader/COEPInheritenceViolationReportBody.h
-    loader/CORPViolationReportBody.h
     loader/CanvasActivityRecord.h
     loader/ContentFilter.h
     loader/ContentFilterClient.h
@@ -1892,7 +854,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/LoaderMalloc.h
     loader/LoaderStrategy.h
     loader/LocalFrameLoaderClient.h
-    loader/MediaResourceLoader.h
     loader/MixedContentChecker.h
     loader/NavigationAction.h
     loader/NavigationIdentifier.h
@@ -1918,21 +879,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/ResourceLoaderIdentifier.h
     loader/ResourceLoaderOptions.h
     loader/ResourceLoaderTypes.h
-    loader/ResourceMonitor.h
-    loader/ResourceMonitorChecker.h
-    loader/ResourceMonitorThrottlerHolder.h
-    loader/ResourceTiming.h
-    loader/ResourceTimingInformation.h
-    loader/ServerTiming.h
     loader/ShouldTreatAsContinuingLoad.h
-    loader/SpeculationRules.h
-    loader/SubframeLoader.h
     loader/SubresourceLoader.h
     loader/SubstituteData.h
     loader/SubstituteResource.h
     loader/TextResourceDecoder.h
-    loader/ThreadableLoader.h
-    loader/ThreadableLoaderClient.h
     loader/archive/Archive.h
     loader/archive/ArchiveError.h
     loader/archive/ArchiveResource.h
@@ -1965,7 +916,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/AutoplayEvent.h
     page/AutoplayPolicy.h
     page/AutoscrollController.h
-    page/CacheStorageProvider.h
     page/CaptionUserPreferences.h
     page/CaptionUserPreferencesMediaAF.h
     page/Chrome.h
@@ -1979,10 +929,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/CryptoClient.h
     page/CueMatch.h
     page/DOMSelection.h
-    page/DOMTimer.h
     page/DOMWindow.h
-    page/DOMWindowExtension.h
-    page/DatabaseProvider.h
     page/DebugOverlayRegions.h
     page/DebugPageOverlays.h
     page/DeprecatedGlobalSettings.h
@@ -1997,7 +944,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DragController.h
     page/DummySpeechRecognitionProvider.h
     page/EditorClient.h
-    page/ElementTargetingController.h
     page/ElementTargetingTypes.h
     page/EventHandler.h
     page/EventTimingInteractionID.h
@@ -2006,7 +952,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/FocusDirection.h
     page/FocusEventData.h
     page/Frame.h
-    page/FrameConsoleClient.h
     page/FrameDestructionObserver.h
     page/FrameDestructionObserverInlines.h
     page/FrameIdentifier.h
@@ -2038,12 +983,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/MediaProducer.h
     page/MemoryRelease.h
     page/ModalContainerTypes.h
-    page/NavigationActivation.h
     page/NavigationNavigationType.h
     page/Navigator.h
     page/NavigatorBase.h
-    page/NavigatorLoginStatus.h
-    page/NavigatorUAData.h
     page/OriginAccessPatterns.h
     page/Page.h
     page/PageColorSampler.h
@@ -2054,7 +996,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/PageOverlayController.h
     page/PagePasteboardContext.h
     page/PartitionedSecurityOrigin.h
-    page/PerformanceEventTimingCandidate.h
     page/PerformanceLogging.h
     page/PerformanceLoggingClient.h
     page/PointerCaptureController.h
@@ -2084,33 +1025,18 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/SecurityOriginHash.h
     page/SecurityPolicy.h
     page/SettingsBase.h
-    page/ShadowRealmGlobalScope.h
-    page/ShareData.h
-    page/SocketProvider.h
-    page/SpeechRecognitionProvider.h
-    page/SpeechSynthesisClient.h
     page/StageModeOperations.h
     page/StorageBlockingPolicy.h
-    page/StructuredSerializeOptions.h
     page/SystemPreviewInfo.h
     page/TextAnimationTypes.h
     page/TextDirectionSubmenuInclusionBehavior.h
     page/TextIndicator.h
     page/TranslationContextMenuInfo.h
-    page/UADataValues.h
-    page/UALowEntropyJSON.h
-    page/UndoManager.h
-    page/UserContentController.h
-    page/UserContentProvider.h
     page/UserContentTypes.h
     page/UserContentURLPattern.h
     page/UserGestureTokenIdentifier.h
     page/UserInterfaceDirectionPolicy.h
     page/UserMediaRequestIdentifier.h
-    page/UserMessageHandler.h
-    page/UserMessageHandlerDescriptor.h
-    page/UserMessageHandlersNamespace.h
-    page/UserScript.h
     page/UserScriptTypes.h
     page/UserStyleSheet.h
     page/UserStyleSheetTypes.h
@@ -2118,18 +1044,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/ViewportConfiguration.h
     page/VisitedLinkStore.h
     page/WebCoreKeyboardUIMode.h
-    page/WebKitBuffer.h
-    page/WebKitJSHandle.h
-    page/WebKitNamespace.h
-    page/WebKitNodeSnapshot.h
     page/WheelEventDeltaFilter.h
     page/WheelEventTestMonitor.h
     page/WindowFeatures.h
-    page/WindowOrWorkerGlobalScope.h
-    page/WindowPostMessageOptions.h
-    page/WorkerClient.h
 
-    page/csp/CSPViolationReportBody.h
     page/csp/ContentSecurityPolicy.h
     page/csp/ContentSecurityPolicyClient.h
     page/csp/ContentSecurityPolicyHash.h
@@ -2174,13 +1092,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/scrolling/ThreadedScrollingCoordinator.h
     page/scrolling/ThreadedScrollingTree.h
     page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.h
-    page/text-extraction/TextExtraction.h
-    page/text-extraction/TextExtractionScriptFiltering.h
-    page/text-extraction/TextExtractionTypes.h
     page/writing-tools/WritingToolsTypes.h
 
     platform/AbortableTaskQueue.h
-    platform/AudioEncoderActiveConfiguration.h
     platform/AudioSampleFormat.h
     platform/BoxExtents.h
     platform/BoxSides.h
@@ -2237,20 +1151,16 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/MIMETypeRegistry.h
     platform/MainThreadSharedTimer.h
     platform/MediaDescription.h
-    platform/MediaPromiseTypes.h
     platform/MediaSample.h
-    platform/MediaSamplesBlock.h
     platform/MediaSelectionOption.h
     platform/MediaSessionGroupIdentifier.h
     platform/MediaSessionIdentifier.h
-    platform/MediaStrategy.h
     platform/MediaUniqueIdentifier.h
     platform/MessageClientForTesting.h
     platform/MessageForTesting.h
     platform/MessageTargetForTesting.h
     platform/NonSerializedDataIdentifier.h
     platform/NotImplemented.h
-    platform/NowPlayingManager.h
     platform/OrientationNotifier.h
     platform/PODInterval.h
     platform/PODIntervalTree.h
@@ -2269,13 +1179,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/PlatformEvent.h
     platform/PlatformExportMacros.h
     platform/PlatformKeyboardEvent.h
-    platform/PlatformMediaError.h
     platform/PlatformMouseEvent.h
     platform/PlatformPasteboard.h
     platform/PlatformScreen.h
-    platform/PlatformSpeechSynthesisUtterance.h
-    platform/PlatformSpeechSynthesisVoice.h
-    platform/PlatformSpeechSynthesizer.h
     platform/PlatformStrategies.h
     platform/PlatformTouchEvent.h
     platform/PlatformTouchPoint.h
@@ -2296,10 +1202,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/RectEdges.h
     platform/ReferrerPolicy.h
     platform/RegistrableDomain.h
-    platform/RemoteCommandListener.h
     platform/RubberbandingState.h
     platform/RunLoopObserver.h
-    platform/ScreenOrientationManager.h
     platform/ScreenProperties.h
     platform/ScriptExecutionContextIdentifier.h
     platform/ScrollAlignment.h
@@ -2319,15 +1223,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/ScrollingEffectsController.h
     platform/SearchPopupMenu.h
     platform/SelectionGeometry.h
-    platform/SerializedPlatformDataCue.h
-    platform/SerializedPlatformDataCueValue.h
     platform/ShareableResource.h
     platform/SharedBuffer.h
     platform/SharedBufferChunkReader.h
     platform/SharedMemory.h
     platform/SharedStringHash.h
-    platform/SharedTimebase.h
-    platform/SharedTimebaseHandle.h
     platform/SharedTimer.h
     platform/Site.h
     platform/SleepDisabler.h
@@ -2351,19 +1251,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/ThreadTimers.h
     platform/Timer.h
     platform/TouchAction.h
-    platform/TrackInfo.h
     platform/UserActivity.h
     platform/UserAgent.h
     platform/UserInterfaceLayoutDirection.h
     platform/ValidationBubble.h
-    platform/VideoDecoder.h
-    platform/VideoEncoder.h
-    platform/VideoEncoderActiveConfiguration.h
-    platform/VideoEncoderScalabilityMode.h
-    platform/VideoFrame.h
     platform/VideoFrameMetadata.h
     platform/VideoFrameTimeMetadata.h
-    platform/VideoPixelFormat.h
     platform/VideoReceiverEndpoint.h
     platform/WebCorePersistentCoders.h
     platform/Widget.h
@@ -2399,65 +1292,19 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/animation/values/shapes/AcceleratedEffectPolygonFunction.h
     platform/animation/values/shapes/AcceleratedEffectRayFunction.h
     platform/animation/values/shapes/AcceleratedEffectShapeFunction.h
-    platform/audio/AudioArray.h
-    platform/audio/AudioBus.h
-    platform/audio/AudioChannel.h
-    platform/audio/AudioDestination.h
-    platform/audio/AudioDestinationResampler.h
-    platform/audio/AudioHardwareListener.h
-    platform/audio/AudioIOCallback.h
-    platform/audio/AudioSession.h
-    platform/audio/AudioSourceProvider.h
-    platform/audio/AudioSourceProviderClient.h
-    platform/audio/AudioStreamDescription.h
-    platform/audio/AudioUtilities.h
-    platform/audio/MediaSessionManagerInterface.h
-    platform/audio/NowPlayingInfo.h
-    platform/audio/NowPlayingMetadataObserver.h
-    platform/audio/PlatformAudioData.h
-    platform/audio/PlatformMediaSession.h
-    platform/audio/PlatformMediaSessionInterface.h
-    platform/audio/PlatformMediaSessionManager.h
-    platform/audio/PlatformMediaSessionTypes.h
-    platform/audio/PlatformRawAudioData.h
-    platform/audio/PushPullFIFO.h
-    platform/audio/RealtimeAudioThread.h
-    platform/audio/SharedAudioDestination.h
 
-    platform/encryptedmedia/CDMEncryptionScheme.h
-    platform/encryptedmedia/CDMFactory.h
-    platform/encryptedmedia/CDMInstance.h
-    platform/encryptedmedia/CDMInstanceSession.h
-    platform/encryptedmedia/CDMKeyGroupingStrategy.h
-    platform/encryptedmedia/CDMKeyID.h
-    platform/encryptedmedia/CDMKeyStatus.h
-    platform/encryptedmedia/CDMKeySystemConfiguration.h
-    platform/encryptedmedia/CDMMediaCapability.h
-    platform/encryptedmedia/CDMMessageType.h
-    platform/encryptedmedia/CDMPrivate.h
-    platform/encryptedmedia/CDMRequirement.h
-    platform/encryptedmedia/CDMRestrictions.h
-    platform/encryptedmedia/CDMSessionType.h
-    platform/encryptedmedia/CDMTypesForward.h
-    platform/encryptedmedia/CDMUtilities.h
 
-    platform/gamepad/GamepadProvider.h
-    platform/gamepad/GamepadProviderClient.h
-    platform/gamepad/PlatformGamepad.h
-    platform/gamepad/SharedGamepadValue.h
-    platform/gamepad/ShouldRequireExplicitConsentForGamepadAccess.h
 
     platform/generic/ScrollbarsControllerGeneric.h
 
     platform/graphics/AlphaPremultiplication.h
     platform/graphics/AnimationFrameRate.h
-    platform/graphics/ArrayPixelBuffer.h
     platform/graphics/AudioTrackPrivate.h
     platform/graphics/AudioTrackPrivateClient.h
-    platform/graphics/AudioVideoRenderer.h
     platform/graphics/BezierUtilities.h
     platform/graphics/BifurcatedGraphicsContext.h
     platform/graphics/BitmapImage.h
+    platform/graphics/ByteArrayPixelBuffer.h
     platform/graphics/CachedSubimage.h
     platform/graphics/Color.h
     platform/graphics/ColorBlending.h
@@ -2475,7 +1322,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ColorTypes.h
     platform/graphics/ColorUtilities.h
     platform/graphics/ComplexTextController.h
-    platform/graphics/ContentTypeUtilities.h
     platform/graphics/ContentsFormat.h
     platform/graphics/CopyImageOptions.h
     platform/graphics/CornerRadii.h
@@ -2564,7 +1410,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/GraphicsStyle.h
     platform/graphics/GraphicsTypes.h
     platform/graphics/GraphicsTypesGL.h
-    platform/graphics/HEVCUtilities.h
     platform/graphics/HostingContext.h
     platform/graphics/Icon.h
     platform/graphics/Image.h
@@ -2588,8 +1433,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ImageTypes.h
     platform/graphics/ImageUtilities.h
     platform/graphics/ImmersiveVideoMetadata.h
-    platform/graphics/InbandGenericCue.h
-    platform/graphics/InbandGenericCueIdentifier.h
     platform/graphics/InbandTextTrackPrivate.h
     platform/graphics/InbandTextTrackPrivateClient.h
     platform/graphics/IntDegrees.h
@@ -2608,25 +1451,13 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/LayoutSize.h
     platform/graphics/LegacyCDMSession.h
     platform/graphics/MIMESniffer.h
-    platform/graphics/MIMETypeCache.h
-    platform/graphics/MediaPlaybackTarget.h
-    platform/graphics/MediaPlaybackTargetClient.h
-    platform/graphics/MediaPlaybackTargetPicker.h
-    platform/graphics/MediaPlayer.h
     platform/graphics/MediaPlayerClientIdentifier.h
     platform/graphics/MediaPlayerEnums.h
     platform/graphics/MediaPlayerIdentifier.h
-    platform/graphics/MediaPlayerPrivate.h
     platform/graphics/MediaReorderQueue.h
-    platform/graphics/MediaResourceSniffer.h
-    platform/graphics/MediaSampleConverter.h
     platform/graphics/MediaSourceConfiguration.h
-    platform/graphics/MediaSourcePrivate.h
-    platform/graphics/MediaSourcePrivateClient.h
     platform/graphics/MediaTimeUpdateData.h
     platform/graphics/MediaUsageInfo.h
-    platform/graphics/Model.h
-    platform/graphics/ModelContext.h
     platform/graphics/NativeImage.h
     platform/graphics/NullGraphicsContext.h
     platform/graphics/NullImageBufferBackend.h
@@ -2658,7 +1489,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/PlatformTimeRanges.h
     platform/graphics/PlatformTrackConfiguration.h
     platform/graphics/PlatformVideoColorPrimaries.h
-    platform/graphics/PlatformVideoColorSpace.h
     platform/graphics/PlatformVideoMatrixCoefficients.h
     platform/graphics/PlatformVideoPresentationInterface.h
     platform/graphics/PlatformVideoTrackConfiguration.h
@@ -2676,8 +1506,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ShouldLocalizeAxisNames.h
     platform/graphics/SourceBrush.h
     platform/graphics/SourceBrushLogicalGradient.h
-    platform/graphics/SourceBufferPrivate.h
-    platform/graphics/SourceBufferPrivateClient.h
     platform/graphics/SourceImage.h
     platform/graphics/StringTruncator.h
     platform/graphics/SystemFallbackFontCache.h
@@ -2686,14 +1514,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/TabSize.h
     platform/graphics/TextMeasurementCache.h
     platform/graphics/TextRun.h
-    platform/graphics/TextTrackRepresentation.h
     platform/graphics/TileGridIdentifier.h
     platform/graphics/TiledBacking.h
-    platform/graphics/TrackBuffer.h
-    platform/graphics/TrackPrivateBase.h
-    platform/graphics/TrackPrivateBaseClient.h
-    platform/graphics/TypedArrayPixelBuffer.h
-    platform/graphics/VP9Utilities.h
     platform/graphics/VelocityData.h
     platform/graphics/VideoLayerManager.h
     platform/graphics/VideoPlaybackQualityMetrics.h
@@ -2703,9 +1525,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/WidthIterator.h
     platform/graphics/WindRule.h
 
-    platform/graphics/angle/ANGLEHeaders.h
-    platform/graphics/angle/ANGLEUtilities.h
-    platform/graphics/angle/GraphicsContextGLANGLE.h
 
     platform/graphics/controls/ApplePayButtonPart.h
     platform/graphics/controls/ButtonPart.h
@@ -2788,14 +1607,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/filters/SourceGraphic.h
     platform/graphics/filters/SpotLightSource.h
 
-    platform/graphics/iso/ISOBox.h
-    platform/graphics/iso/ISOOriginalFormatBox.h
-    platform/graphics/iso/ISOProtectionSchemeInfoBox.h
-    platform/graphics/iso/ISOProtectionSystemSpecificHeaderBox.h
-    platform/graphics/iso/ISOSchemeInformationBox.h
-    platform/graphics/iso/ISOSchemeTypeBox.h
-    platform/graphics/iso/ISOTrackEncryptionBox.h
-    platform/graphics/iso/ISOVTTCue.h
 
     platform/graphics/opentype/OpenTypeMathData.h
     platform/graphics/opentype/OpenTypeVerticalData.h
@@ -2819,91 +1630,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/transforms/TranslateTransformOperation.h
 
 
-    platform/mediacapabilities/PlatformMediaCapabilitiesAudioConfiguration.h
-    platform/mediacapabilities/PlatformMediaCapabilitiesColorGamut.h
-    platform/mediacapabilities/PlatformMediaCapabilitiesDecodingInfo.h
-    platform/mediacapabilities/PlatformMediaCapabilitiesEncodingInfo.h
-    platform/mediacapabilities/PlatformMediaCapabilitiesHdrMetadataType.h
-    platform/mediacapabilities/PlatformMediaCapabilitiesInfo.h
-    platform/mediacapabilities/PlatformMediaCapabilitiesTransferFunction.h
-    platform/mediacapabilities/PlatformMediaCapabilitiesVideoConfiguration.h
-    platform/mediacapabilities/PlatformMediaConfiguration.h
-    platform/mediacapabilities/PlatformMediaDecodingConfiguration.h
-    platform/mediacapabilities/PlatformMediaDecodingType.h
-    platform/mediacapabilities/PlatformMediaEncodingConfiguration.h
-    platform/mediacapabilities/PlatformMediaEncodingType.h
-    platform/mediacapabilities/PlatformMediaEngineConfigurationFactory.h
 
-    platform/mediarecorder/MediaRecorderPrivateAVFImpl.h
-    platform/mediarecorder/MediaRecorderPrivateOptions.h
-    platform/mediarecorder/MediaRecorderPrivateWriter.h
 
-    platform/mediastream/AudioMediaStreamTrackRenderer.h
-    platform/mediastream/AudioTrackPrivateMediaStream.h
-    platform/mediastream/CaptureDevice.h
-    platform/mediastream/CaptureDeviceManager.h
-    platform/mediastream/CaptureDeviceWithCapabilities.h
-    platform/mediastream/DisplayCaptureManager.h
-    platform/mediastream/DisplayCapturePromptType.h
-    platform/mediastream/FillLightMode.h
-    platform/mediastream/MDNSRegisterError.h
-    platform/mediastream/MediaConstraintType.h
-    platform/mediastream/MediaConstraints.h
-    platform/mediastream/MediaSettingsRange.h
-    platform/mediastream/MediaStreamPrivate.h
-    platform/mediastream/MediaStreamRequest.h
-    platform/mediastream/MediaStreamTrackDataHolder.h
-    platform/mediastream/MediaStreamTrackHintValue.h
-    platform/mediastream/MediaStreamTrackPrivate.h
-    platform/mediastream/MeteringMode.h
-    platform/mediastream/PhotoCapabilities.h
-    platform/mediastream/PhotoSettings.h
-    platform/mediastream/RTCDataChannelHandler.h
-    platform/mediastream/RTCDataChannelHandlerClient.h
-    platform/mediastream/RTCDataChannelIdentifier.h
-    platform/mediastream/RTCDataChannelLocalIdentifier.h
-    platform/mediastream/RTCDataChannelRemoteHandlerConnection.h
-    platform/mediastream/RTCDataChannelRemoteSourceConnection.h
-    platform/mediastream/RTCDataChannelState.h
-    platform/mediastream/RTCIceConnectionState.h
-    platform/mediastream/RTCPeerConnectionHandlerClient.h
-    platform/mediastream/RTCPriorityType.h
-    platform/mediastream/RTCRtpCapabilities.h
-    platform/mediastream/RealtimeIncomingVideoSource.h
-    platform/mediastream/RealtimeMediaSource.h
-    platform/mediastream/RealtimeMediaSourceCapabilities.h
-    platform/mediastream/RealtimeMediaSourceCenter.h
-    platform/mediastream/RealtimeMediaSourceFactory.h
-    platform/mediastream/RealtimeMediaSourceIdentifier.h
-    platform/mediastream/RealtimeMediaSourceSettings.h
-    platform/mediastream/RealtimeMediaSourceSupportedConstraints.h
-    platform/mediastream/RealtimeVideoCaptureSource.h
-    platform/mediastream/RedEyeReduction.h
-    platform/mediastream/VideoPreset.h
-    platform/mediastream/VideoTrackPrivateMediaStream.h
-    platform/mediastream/WebAudioSourceProvider.h
-    platform/mediastream/WebRTCProvider.h
-    platform/mediastream/libwebrtc/LibWebRTCAudioModule.h
-    platform/mediastream/libwebrtc/LibWebRTCDav1dDecoder.h
-    platform/mediastream/libwebrtc/LibWebRTCMacros.h
-    platform/mediastream/libwebrtc/LibWebRTCProvider.h
-    platform/mediastream/libwebrtc/LibWebRTCProviderCocoa.h
-    platform/mediastream/libwebrtc/LibWebRTCRefWrappers.h
-    platform/mediastream/libwebrtc/LibWebRTCSocketIdentifier.h
-    platform/mediastream/libwebrtc/LibWebRTCVideoFrameUtilities.h
-    platform/mediastream/libwebrtc/VideoFrameLibWebRTC.h
 
-    platform/mock/DeviceOrientationClientMock.h
-    platform/mock/MediaPlaybackTargetMock.h
-    platform/mock/MediaPlaybackTargetPickerMock.h
-    platform/mock/MockMediaDevice.h
-    platform/mock/MockRealtimeAudioSource.h
-    platform/mock/MockRealtimeMediaSourceCenter.h
-    platform/mock/MockRealtimeVideoSource.h
-    platform/mock/ScrollbarsControllerMock.h
 
-    platform/mock/mediasource/MockMediaSourcePrivate.h
-    platform/mock/mediasource/MockSourceBufferPrivate.h
 
     platform/network/AdvancedPrivacyProtections.h
     platform/network/AuthenticationChallengeBase.h
@@ -2958,15 +1688,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/StoredCredentialsPolicy.h
     platform/network/TimingAllowOrigin.h
 
-    platform/sql/SQLValue.h
-    platform/sql/SQLiteDatabase.h
-    platform/sql/SQLiteDatabaseTracker.h
-    platform/sql/SQLiteDatabaseTrackerClient.h
-    platform/sql/SQLiteExtras.h
-    platform/sql/SQLiteFileSystem.h
-    platform/sql/SQLiteStatement.h
-    platform/sql/SQLiteStatementAutoResetScope.h
-    platform/sql/SQLiteTransaction.h
 
     platform/text/BidiContext.h
     platform/text/BidiRunList.h
@@ -2983,15 +1704,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/text/UnicodeBidi.h
     platform/text/WritingMode.h
 
-    platform/video-codecs/BitReader.h
-    platform/video-codecs/VideoCodecType.h
 
-    platform/xr/PlatformXR.h
-    platform/xr/XRHitTestSourceIdentifier.h
 
-    plugins/PluginData.h
-    plugins/PluginInfoProvider.h
-    plugins/PluginViewBase.h
 
     rendering/AccessibilityRegionContext.h
     rendering/BaselineAlignment.h
@@ -3030,7 +1744,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/PlatformRenderTheme.h
     rendering/RegionContext.h
     rendering/RelayoutScopeForScrollbarChange.h
-    rendering/RenderAttachment.h
     rendering/RenderBlock.h
     rendering/RenderBlockFlow.h
     rendering/RenderBox.h
@@ -3040,12 +1753,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderElement.h
     rendering/RenderElementInlines.h
     rendering/RenderElementStyleInlines.h
-    rendering/RenderEmbeddedObject.h
     rendering/RenderFlexibleBox.h
-    rendering/RenderFrame.h
-    rendering/RenderFrameBase.h
     rendering/RenderHighlight.h
-    rendering/RenderIFrame.h
     rendering/RenderImage.h
     rendering/RenderImageResource.h
     rendering/RenderInline.h
@@ -3059,9 +1768,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderLayoutState.h
     rendering/RenderLineBoxList.h
     rendering/RenderListItem.h
-    rendering/RenderMedia.h
-    rendering/RenderMediaInlines.h
-    rendering/RenderModel.h
     rendering/RenderObject.h
     rendering/RenderObjectDocument.h
     rendering/RenderObjectEnums.h
@@ -3079,8 +1785,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderTheme.h
     rendering/RenderTreeAsText.h
     rendering/RenderTreeOrder.h
-    rendering/RenderVideo.h
-    rendering/RenderVideoInlines.h
     rendering/RenderView.h
     rendering/RenderWidget.h
     rendering/RepaintRectCalculation.h
@@ -3120,14 +1824,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     rendering/svg/legacy/LegacyRenderSVGModelObject.h
 
-    storage/Storage.h
-    storage/StorageArea.h
-    storage/StorageEventDispatcher.h
-    storage/StorageMap.h
-    storage/StorageNamespace.h
-    storage/StorageNamespaceProvider.h
-    storage/StorageType.h
-    storage/StorageUtilities.h
 
     style/AnchorPositionEvaluator.h
     style/PseudoElementIdentifier.h
@@ -3580,115 +2276,14 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     svg/properties/SVGPropertyOwner.h
     svg/properties/SVGPropertyTraits.h
 
-    testing/MockContentFilterManager.h
-    testing/MockContentFilterSettings.h
-    testing/MockContentFilterSettingsClient.h
-    testing/MockGamepad.h
-    testing/MockGamepadProvider.h
-    testing/MockParentalControlsURLFilter.h
-    testing/MockWebAuthenticationConfiguration.h
-    testing/js/WebCoreTestSupport.h
 
-    workers/FetchingWorkerIdentifier.h
-    workers/ScriptBuffer.h
-    workers/WorkerAnimationController.h
-    workers/WorkerDebuggerProxy.h
-    workers/WorkerFetchResult.h
-    workers/WorkerGlobalScope.h
-    workers/WorkerInitializationData.h
-    workers/WorkerLoaderProxy.h
-    workers/WorkerObjectProxy.h
-    workers/WorkerOptions.h
-    workers/WorkerOrWorkletGlobalScope.h
-    workers/WorkerOrWorkletScriptController.h
-    workers/WorkerOrWorkletThread.h
-    workers/WorkerReportingProxy.h
-    workers/WorkerRunLoop.h
-    workers/WorkerScriptLoader.h
-    workers/WorkerScriptLoaderClient.h
-    workers/WorkerThread.h
-    workers/WorkerThreadMode.h
-    workers/WorkerThreadType.h
-    workers/WorkerType.h
 
-    workers/service/ExtendableEvent.h
-    workers/service/ExtendableEventInit.h
-    workers/service/FetchEvent.h
-    workers/service/InstallEvent.h
-    workers/service/NavigationPreloadState.h
-    workers/service/RouterCondition.h
-    workers/service/RouterSourceDict.h
-    workers/service/RouterSourceEnum.h
-    workers/service/RunningStatus.h
-    workers/service/SWClientConnection.h
-    workers/service/ServiceWorkerClientData.h
-    workers/service/ServiceWorkerClientPendingMessage.h
-    workers/service/ServiceWorkerClientQueryOptions.h
-    workers/service/ServiceWorkerClientType.h
-    workers/service/ServiceWorkerContextData.h
-    workers/service/ServiceWorkerData.h
-    workers/service/ServiceWorkerIdentifier.h
-    workers/service/ServiceWorkerImportedScript.h
-    workers/service/ServiceWorkerJob.h
-    workers/service/ServiceWorkerJobClient.h
-    workers/service/ServiceWorkerJobData.h
-    workers/service/ServiceWorkerJobDataIdentifier.h
-    workers/service/ServiceWorkerJobType.h
-    workers/service/ServiceWorkerProvider.h
-    workers/service/ServiceWorkerRegistrationData.h
-    workers/service/ServiceWorkerRegistrationKey.h
-    workers/service/ServiceWorkerRegistrationOptions.h
-    workers/service/ServiceWorkerRoute.h
-    workers/service/ServiceWorkerTypes.h
-    workers/service/ServiceWorkerUpdateViaCache.h
 
-    workers/service/background-fetch/BackgroundFetch.h
-    workers/service/background-fetch/BackgroundFetchEngine.h
-    workers/service/background-fetch/BackgroundFetchFailureReason.h
-    workers/service/background-fetch/BackgroundFetchInformation.h
-    workers/service/background-fetch/BackgroundFetchOptions.h
-    workers/service/background-fetch/BackgroundFetchRecordIdentifier.h
-    workers/service/background-fetch/BackgroundFetchRecordInformation.h
-    workers/service/background-fetch/BackgroundFetchRecordLoader.h
-    workers/service/background-fetch/BackgroundFetchRequest.h
-    workers/service/background-fetch/BackgroundFetchResult.h
-    workers/service/background-fetch/BackgroundFetchStore.h
-    workers/service/background-fetch/BackgroundFetchUIOptions.h
-    workers/service/background-fetch/ImageResource.h
 
-    workers/service/context/SWContextManager.h
-    workers/service/context/ServiceWorkerDebuggable.h
-    workers/service/context/ServiceWorkerFetch.h
-    workers/service/context/ServiceWorkerInspectorProxy.h
-    workers/service/context/ServiceWorkerThread.h
-    workers/service/context/ServiceWorkerThreadProxy.h
 
-    workers/service/server/SWOriginStore.h
-    workers/service/server/SWRegistrationDatabase.h
-    workers/service/server/SWRegistrationStore.h
-    workers/service/server/SWServer.h
-    workers/service/server/SWServerDelegate.h
-    workers/service/server/SWServerRegistration.h
-    workers/service/server/SWServerToContextConnection.h
-    workers/service/server/SWServerWorker.h
 
-    workers/shared/SharedWorkerIdentifier.h
-    workers/shared/SharedWorkerKey.h
-    workers/shared/SharedWorkerObjectConnection.h
-    workers/shared/SharedWorkerObjectIdentifier.h
-    workers/shared/SharedWorkerProvider.h
-    workers/shared/SharedWorkerScriptLoader.h
 
-    workers/shared/context/SharedWorkerContextManager.h
-    workers/shared/context/SharedWorkerThread.h
-    workers/shared/context/SharedWorkerThreadProxy.h
 
-    xml/CustomXPathNSResolver.h
-    xml/XPathExpression.h
-    xml/XPathNSResolver.h
-    xml/XPathNodeSet.h
-    xml/XPathResult.h
-    xml/XPathValue.h
 
     ${WebCore_DERIVED_SOURCES_DIR}/CSSPropertyNames.h
     ${WebCore_DERIVED_SOURCES_DIR}/CSSPropertyParsing.h

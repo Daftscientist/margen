@@ -28,7 +28,6 @@
 
 #include "DOMPoint.h"
 #include "DOMRect.h"
-#include "ScriptWrappableInlines.h"
 #include <wtf/MathExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 

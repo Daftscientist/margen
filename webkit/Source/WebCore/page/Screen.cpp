@@ -40,8 +40,6 @@
 #include "LocalFrameView.h"
 #include "PlatformScreen.h"
 #include "ResourceLoadObserver.h"
-#include "ScreenOrientation.h"
-#include "ScriptWrappableInlines.h"
 #include "Settings.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -171,13 +169,6 @@ int Screen::availWidth() const
         return static_cast<int>(frame->screenSize().width());
 
     return static_cast<int>(screenAvailableRect(protect(frame->view()).get()).width());
-}
-
-ScreenOrientation& Screen::orientation()
-{
-    if (!m_screenOrientation)
-        m_screenOrientation = ScreenOrientation::create(window() ? protect(window()->document()).get() : nullptr);
-    return *m_screenOrientation;
 }
 
 } // namespace WebCore

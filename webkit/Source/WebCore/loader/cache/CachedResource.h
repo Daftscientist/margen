@@ -120,8 +120,6 @@ public:
     CachedResource(CachedResourceRequest&&, Type, PAL::SessionID, const CookieJar*);
     WEBCORE_EXPORT virtual ~CachedResource();
 
-    WEBCORE_EXPORT void deref() const;
-
     virtual void load(CachedResourceLoader&);
 
     virtual void setEncoding(const String&) { }

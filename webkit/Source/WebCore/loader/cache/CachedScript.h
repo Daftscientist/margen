@@ -26,7 +26,6 @@
 #pragma once
 
 #include "CachedResource.h"
-#include <JavaScriptCore/CodeBlockHash.h>
 
 namespace WebCore {
 
@@ -42,7 +41,6 @@ public:
     enum class ShouldDecodeAsUTF8Only : bool { No, Yes };
     WEBCORE_EXPORT StringView script(ShouldDecodeAsUTF8Only = ShouldDecodeAsUTF8Only::No);
     WEBCORE_EXPORT unsigned scriptHash(ShouldDecodeAsUTF8Only = ShouldDecodeAsUTF8Only::No);
-    WEBCORE_EXPORT JSC::CodeBlockHash codeBlockHashConcurrently(int startOffset, int endOffset, JSC::CodeSpecializationKind, ShouldDecodeAsUTF8Only);
 
     bool requiresPrivacyProtections() const { return m_requiresPrivacyProtections; }
 

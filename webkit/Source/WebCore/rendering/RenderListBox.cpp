@@ -73,7 +73,6 @@
 #include "StyleTreeResolver.h"
 #include "UnicodeBidi.h"
 #include "WheelEventTestMonitor.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <math.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -1134,16 +1133,6 @@ bool RenderListBox::hasScrollableOrRubberbandableAncestor()
 IntRect RenderListBox::scrollableAreaBoundingBox(bool*) const
 {
     return absoluteBoundingBoxRect();
-}
-
-bool RenderListBox::mockScrollbarsControllerEnabled() const
-{
-    return settings().mockScrollbarsControllerEnabled();
-}
-
-void RenderListBox::logMockScrollbarsControllerMessage(const String& message) const
-{
-    document().addConsoleMessage(MessageSource::Other, MessageLevel::Debug, makeString("RenderListBox: "_s, message));
 }
 
 String RenderListBox::debugDescription() const

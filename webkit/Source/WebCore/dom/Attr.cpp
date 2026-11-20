@@ -37,15 +37,8 @@
 #include "StyledElement.h"
 #include "TextNodeTraversal.h"
 #include "TreeScopeInlines.h"
-#include "TrustedType.h"
-#include "WebCoreOpaqueRootInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/AtomString.h>
-
-namespace JSC {
-class AbstractSlotVisitor;
-class SlotVisitor;
-}
 
 namespace WebCore {
 
@@ -89,27 +82,7 @@ Attr::~Attr()
 ExceptionOr<void> Attr::setValue(const AtomString& value)
 {
     if (RefPtr element = m_element.get()) {
-        auto verifiedValue = value;
-        if (protect(document())->contextDocument().requiresTrustedTypes()) {
-            auto type = trustedTypeForAttribute(element->nodeName(), qualifiedName().localName(),
-                element->namespaceURI(), qualifiedName().namespaceURI());
-            if (!type.attributeType.isNull()) {
-                auto compliantValue = trustedTypesCompliantAttributeValue(protect(protect(document())->contextDocument()), type.attributeType, value,
-                    type.sink);
-                if (compliantValue.hasException())
-                    return compliantValue.releaseException();
-
-                verifiedValue = compliantValue.releaseReturnValue();
-
-                element = m_element.get();
-                if (!element) {
-                    m_standaloneValue = WTF::move(verifiedValue);
-                    return { };
-                }
-            }
-        }
-
-        element->setAttribute(qualifiedName(), verifiedValue);
+        element->setAttribute(qualifiedName(), value);
     } else
         m_standaloneValue = value;
 
@@ -156,33 +129,16 @@ void Attr::detachFromElementWithValue(const AtomString& value)
     ASSERT(m_element);
     ASSERT(m_standaloneValue.isNull());
     m_standaloneValue = value;
-    {
-        Locker locker { m_elementLockForGC };
-        m_element = nullptr;
-    }
+    m_element = nullptr;
     setTreeScopeRecursively(Ref<Document> { document() });
 }
 
 void Attr::attachToElement(Element& element)
 {
     ASSERT(!m_element);
-    {
-        Locker locker { m_elementLockForGC };
-        m_element = &element;
-    }
+    m_element = &element;
     m_standaloneValue = nullAtom();
     setTreeScopeRecursively(protect(element)->treeScope());
 }
-
-template<typename Visitor>
-void Attr::visitOwnerElementInGCThread(Visitor& visitor)
-{
-    Locker locker { m_elementLockForGC };
-    if (m_element)
-        addWebCoreOpaqueRoot(visitor, *m_element);
-}
-
-template void Attr::visitOwnerElementInGCThread(JSC::AbstractSlotVisitor&);
-template void Attr::visitOwnerElementInGCThread(JSC::SlotVisitor&);
 
 }

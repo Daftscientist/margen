@@ -35,14 +35,12 @@
 #include "PingLoader.h"
 
 #include "CachedResourceRequest.h"
-#include "ContentRuleListResults.h"
 #include "ContentSecurityPolicy.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
 #include "DocumentResourceLoader.h"
 #include "FrameLoader.h"
 #include "HTTPHeaderValues.h"
-#include "InspectorInstrumentation.h"
 #include "LoaderStrategy.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
@@ -57,8 +55,6 @@
 #include "ResourceResponse.h"
 #include "SecurityOrigin.h"
 #include "SecurityPolicy.h"
-#include "UserContentController.h"
-#include "ViolationReportType.h"
 #include <wtf/text/CString.h>
 #include "LocalFrameInlines.h"
 
@@ -167,62 +163,7 @@ void PingLoader::sendPing(LocalFrame& frame, URL&& sendPingURL, const URL& desti
     startPingLoad(frame, request, WTF::move(originalRequestHeader), ShouldFollowRedirects::Yes, ContentSecurityPolicyImposition::DoPolicyCheck, ReferrerPolicy::NoReferrer);
 }
 
-void PingLoader::sendViolationReport(LocalFrame& frame, URL&& violationReportURL, Ref<FormData>&& report, ViolationReportType reportType)
-{
-    ASSERT(frame.document());
-
-    // FIXME: Add the concept of browsing context group like in the specification instead of treating the whole process as a group.
-    // https://bugs.webkit.org/show_bug.cgi?id=244945
-    if (reportType == ViolationReportType::CrossOriginOpenerPolicy && Page::nonUtilityPageCount() <= 1)
-        return;
-
-    ResourceRequest request(WTF::move(violationReportURL));
-    const auto& reportURL = request.url();
-#if ENABLE(CONTENT_EXTENSIONS)
-    if (processContentRuleListsForLoad(frame, request, ContentExtensions::ResourceType::CSPReport))
-        return;
-#endif
-
-    Ref document = *frame.document();
-    protect(document->contentSecurityPolicy())->upgradeInsecureRequestIfNeeded(request, ContentSecurityPolicy::InsecureRequestType::Load);
-
-    request.setHTTPMethod("POST"_s);
-    request.setHTTPBody(WTF::move(report));
-    switch (reportType) {
-    case ViolationReportType::ContentSecurityPolicy:
-        request.setHTTPContentType("application/csp-report"_s);
-        break;
-    case ViolationReportType::COEPInheritenceViolation:
-    case ViolationReportType::CORPViolation:
-    case ViolationReportType::CSPHashReport:
-    case ViolationReportType::CrossOriginOpenerPolicy:
-    case ViolationReportType::Deprecation:
-    case ViolationReportType::StandardReportingAPIViolation:
-    case ViolationReportType::Test:
-    case ViolationReportType::IntegrityPolicy:
-        request.setHTTPContentType("application/reports+json"_s);
-        break;
-    }
-
-    bool removeCookies = true;
-    if (protect(document->securityOrigin())->isSameSchemeHostPort(SecurityOrigin::create(reportURL).get()))
-        removeCookies = false;
-    if (removeCookies)
-        request.setAllowCookies(false);
-
-    HTTPHeaderMap originalRequestHeader = request.httpHeaderFields();
-
-    if (reportType == ViolationReportType::ContentSecurityPolicy)
-        frame.loader().updateRequestAndAddExtraFields(request, IsMainResource::No);
-
-    String referrer = SecurityPolicy::generateReferrerHeader(document->referrerPolicy(), reportURL, frame.loader().outgoingReferrerURL(), OriginAccessPatternsForWebProcess::singleton());
-    if (!referrer.isEmpty())
-        request.setHTTPReferrer(referrer);
-
-    startPingLoad(frame, request, WTF::move(originalRequestHeader), ShouldFollowRedirects::No, ContentSecurityPolicyImposition::SkipPolicyCheck, ReferrerPolicy::EmptyString, reportType);
-}
-
-void PingLoader::startPingLoad(LocalFrame& frame, ResourceRequest& request, HTTPHeaderMap&& originalRequestHeaders, ShouldFollowRedirects shouldFollowRedirects, ContentSecurityPolicyImposition policyCheck, ReferrerPolicy referrerPolicy, std::optional<ViolationReportType> violationReportType)
+void PingLoader::startPingLoad(LocalFrame& frame, ResourceRequest& request, HTTPHeaderMap&& originalRequestHeaders, ShouldFollowRedirects shouldFollowRedirects, ContentSecurityPolicyImposition policyCheck, ReferrerPolicy referrerPolicy)
 {
     auto identifier = ResourceLoaderIdentifier::generate();
     // FIXME: Why activeDocumentLoader? I would have expected documentLoader().
@@ -240,41 +181,14 @@ void PingLoader::startPingLoad(LocalFrame& frame, ResourceRequest& request, HTTP
     options.sendLoadCallbacks = SendCallbackPolicy::SendCallbacks;
     options.cache = FetchOptions::Cache::NoCache;
 
-    // https://www.w3.org/TR/reporting/#try-delivery
-    if (violationReportType && *violationReportType != ViolationReportType::ContentSecurityPolicy) {
-        options.credentials = FetchOptions::Credentials::SameOrigin;
-        options.mode = FetchOptions::Mode::Cors;
-        options.serviceWorkersMode = ServiceWorkersMode::None;
-        options.destination = FetchOptions::Destination::Report;
-    }
-
     // FIXME: Deprecate the ping load code path.
     if (platformStrategies()->loaderStrategy()->usePingLoad()) {
-        InspectorInstrumentation::willSendRequestOfType(&frame, identifier, protect(frame.loader().activeDocumentLoader()), request, Inspector::UncachedLoadType::Ping);
-
-        platformStrategies()->loaderStrategy()->startPingLoad(frame, request, WTF::move(originalRequestHeaders), options, policyCheck, [protectedFrame = Ref { frame }, identifier] (const ResourceError& error, const ResourceResponse& response) {
-            if (!response.isNull())
-                InspectorInstrumentation::didReceiveResourceResponse(protectedFrame, identifier, protect(protectedFrame->loader().activeDocumentLoader()), response, nullptr);
-            if (!error.isNull()) {
-                InspectorInstrumentation::didFailLoading(protectedFrame.ptr(), protect(protectedFrame->loader().activeDocumentLoader()), identifier, error);
-                return;
-            }
-            InspectorInstrumentation::didFinishLoading(protectedFrame.ptr(), protect(protectedFrame->loader().activeDocumentLoader()), identifier, { }, nullptr);
-        });
+        platformStrategies()->loaderStrategy()->startPingLoad(frame, request, WTF::move(originalRequestHeaders), options, policyCheck, [] (const ResourceError&, const ResourceResponse&) { });
         return;
     }
 
     CachedResourceRequest cachedResourceRequest { ResourceRequest { request }, options };
     std::ignore = protect(protect(frame.document())->cachedResourceLoader())->requestPingResource(WTF::move(cachedResourceRequest));
-}
-
-// // https://html.spec.whatwg.org/multipage/origin.html#sanitize-url-report
-String PingLoader::sanitizeURLForReport(const URL& url)
-{
-    URL sanitizedURL = url;
-    sanitizedURL.removeCredentials();
-    sanitizedURL.removeFragmentIdentifier();
-    return sanitizedURL.string();
 }
 
 } // namespace WebCore

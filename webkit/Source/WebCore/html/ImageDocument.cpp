@@ -53,7 +53,6 @@
 #include "RawDataDocumentParser.h"
 #include "RenderElement.h"
 #include "Settings.h"
-#include "UserScriptTypes.h"
 #include <pal/text/TextEncoding.h>
 #include <wtf/MathExtras.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -247,9 +246,6 @@ void ImageDocument::createDocumentStructure()
     Ref rootElement = HTMLHtmlElement::create(*this);
     appendChild(rootElement);
     rootElement->setInlineStyleProperty(CSSPropertyHeight, 100, CSSUnitType::CSS_PERCENTAGE);
-
-    if (RefPtr localFrame = frame())
-        localFrame->injectUserScripts(UserScriptInjectionTime::DocumentStart);
 
     // We need a <head> so that the call to setTitle() later on actually has an <head> to append to <title> to.
     Ref head = HTMLHeadElement::create(*this);

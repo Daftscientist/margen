@@ -30,18 +30,11 @@
 #include "config.h"
 #include "DOMRectReadOnly.h"
 
-#include "ScriptWrappableInlines.h"
-#include "WebCoreOpaqueRoot.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(DOMRectReadOnly);
-
-WebCoreOpaqueRoot root(DOMRectReadOnly* rect)
-{
-    return WebCoreOpaqueRoot { rect };
-}
 
 } // namespace WebCore
 

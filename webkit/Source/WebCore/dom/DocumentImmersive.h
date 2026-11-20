@@ -29,7 +29,6 @@
 
 #include <WebCore/Document.h>
 #include <WebCore/GCReachableRef.h>
-#include <WebCore/HTMLModelElement.h>
 #include <WebCore/LayerHostingContextIdentifier.h>
 #include <wtf/Deque.h>
 #include <wtf/TZoneMalloc.h>

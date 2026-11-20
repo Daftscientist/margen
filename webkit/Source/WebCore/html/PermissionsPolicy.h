@@ -36,7 +36,6 @@ namespace WebCore {
 class Allowlist;
 class Document;
 class HTMLFrameOwnerElement;
-class HTMLIFrameElement;
 struct OwnerPermissionsPolicyData;
 
 class PermissionsPolicy {
@@ -87,7 +86,6 @@ public:
 
     // https://w3c.github.io/webappsec-permissions-policy/#policy-directives
     using PolicyDirective = HashMap<Feature, Allowlist, IntHash<Feature>, WTF::StrongEnumHashTraits<Feature>>;
-    static PolicyDirective processPermissionsPolicyAttribute(const HTMLIFrameElement&);
 
 private:
     bool computeInheritedPolicyValueInContainer(Feature, const std::optional<OwnerPermissionsPolicyData>&, const SecurityOriginData&) const;

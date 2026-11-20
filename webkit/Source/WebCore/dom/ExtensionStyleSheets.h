@@ -38,7 +38,6 @@
 #include <wtf/text/WTFString.h>
 
 #if ENABLE(CONTENT_EXTENSIONS)
-#include <WebCore/ContentExtensionStyleSheet.h>
 #endif
 
 namespace WebCore {

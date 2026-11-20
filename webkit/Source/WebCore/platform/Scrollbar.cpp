@@ -26,7 +26,6 @@
 #include "config.h"
 #include "Scrollbar.h"
 
-#include "DeprecatedGlobalSettings.h"
 #include "GraphicsContext.h"
 #include "LocalFrameView.h"
 #include "PlatformMouseEvent.h"
@@ -541,7 +540,7 @@ NativeScrollbarVisibility Scrollbar::nativeScrollbarVisibility(const Scrollbar* 
 {
     if (scrollbar && scrollbar->isHiddenByStyle())
         return NativeScrollbarVisibility::HiddenByStyle;
-    if (DeprecatedGlobalSettings::mockScrollbarsEnabled() || (scrollbar && scrollbar->isCustomScrollbar()))
+    if (scrollbar && scrollbar->isCustomScrollbar())
         return NativeScrollbarVisibility::ReplacedByCustomScrollbar;
     return NativeScrollbarVisibility::Visible;
 }

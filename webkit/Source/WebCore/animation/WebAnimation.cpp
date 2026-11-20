@@ -40,16 +40,12 @@
 #include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
 #include "ContextDestructionObserverInlines.h"
-#include "DOMPromiseProxy.h"
 #include "DocumentPage.h"
 #include "DocumentTimeline.h"
 #include "Element.h"
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "HTMLNames.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMConvertInterface.h"
-#include "JSWebAnimation.h"
 #include "KeyframeEffect.h"
 #include "KeyframeEffectStack.h"
 #include "Logging.h"
@@ -64,7 +60,6 @@
 #include "ViewTimeline.h"
 #include "WebAnimationTypes.h"
 #include "WebAnimationUtilities.h"
-#include <JavaScriptCore/HeapCellInlines.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -87,8 +82,6 @@ Ref<WebAnimation> WebAnimation::create(Document& document, AnimationEffect* effe
     result->setEffect(effect);
     result->setTimeline(&document.timeline());
 
-    InspectorInstrumentation::didCreateWebAnimation(result.get());
-
     return result;
 }
 
@@ -102,21 +95,16 @@ Ref<WebAnimation> WebAnimation::create(Document& document, AnimationEffect* effe
     else
         AnimationTimeline::updateGlobalPosition(result);
 
-    InspectorInstrumentation::didCreateWebAnimation(result.get());
-
     return result;
 }
 
 void WebAnimation::initialize()
 {
     suspendIfNeeded();
-    m_readyPromise->resolve(*this);
 }
 
 WebAnimation::WebAnimation(Document& document)
     : ActiveDOMObject(document)
-    , m_readyPromise(makeUniqueRef<ReadyPromise>(*this, &WebAnimation::readyPromiseResolve))
-    , m_finishedPromise(makeUniqueRef<FinishedPromise>(*this, &WebAnimation::finishedPromiseResolve))
     , m_timelineRange({
         .start = Style::SingleAnimationRangeStart { CSS::Keyword::Normal { } },
         .end = Style::SingleAnimationRangeEnd { CSS::Keyword::Normal { } },
@@ -129,8 +117,6 @@ WebAnimation::WebAnimation(Document& document)
 
 WebAnimation::~WebAnimation()
 {
-    InspectorInstrumentation::willDestroyWebAnimation(*this);
-
     ASSERT(instances().contains(*this));
     instances().remove(*this);
 }
@@ -142,8 +128,6 @@ ScriptExecutionContext* WebAnimation::scriptExecutionContext() const
 
 void WebAnimation::contextDestroyed()
 {
-    InspectorInstrumentation::willDestroyWebAnimation(*this);
-
     ActiveDOMObject::contextDestroyed();
 }
 
@@ -174,15 +158,11 @@ void WebAnimation::effectTimingDidChange()
 
     if (m_effect)
         protect(m_effect)->animationDidChangeTimingProperties();
-
-    InspectorInstrumentation::didChangeWebAnimationEffectTiming(*this);
 }
 
 void WebAnimation::setId(String&& id)
 {
     m_id = WTF::move(id);
-
-    InspectorInstrumentation::didChangeWebAnimationName(*this);
 }
 
 void WebAnimation::setBindingsEffect(RefPtr<AnimationEffect>&& newEffect)
@@ -257,8 +237,6 @@ void WebAnimation::setEffectInternal(RefPtr<AnimationEffect>&& newEffect, bool d
         if (newTarget && previousTarget != newTarget)
             newTarget->animationWasAdded(*this);
     }
-
-    InspectorInstrumentation::didSetWebAnimationEffect(*this);
 }
 
 KeyframeEffect* WebAnimation::keyframeEffect() const
@@ -353,13 +331,7 @@ void WebAnimation::setTimeline(RefPtr<AnimationTimeline>&& timeline)
         if (previousPlayState == PlayState::Finished || previousPlayState == PlayState::Running) {
             // 5. If previous play state is "finished" or "running":
             //    Schedule a pending play task.
-            // FIXME: re-creating the ready promise is not part of the spec but Chrome implements this
-            // behavior and it makes sense since the new start time won't be computed until the timeline
-            // is updated. This is covered by https://github.com/w3c/csswg-drafts/issues/11465.
-            auto wasAlreadyPending = pending();
             m_timeToRunPendingPlayTask = TimeToRunPendingTask::WhenReady;
-            if (!wasAlreadyPending)
-                m_readyPromise = makeUniqueRef<ReadyPromise>(*this, &WebAnimation::readyPromiseResolve);
         } else if (previousPlayState == PlayState::Paused && previousProgress) {
             // 6. If previous play state is "paused" and previous progress is resolved:
             //    Set hold time to previous progress * end time.
@@ -417,8 +389,6 @@ void WebAnimation::effectTargetDidChange(const std::optional<const Styleable>& p
         // This could have changed whether we have replaced animations, so we may need to schedule an update.
         protect(m_timeline)->animationTimingDidChange(*this);
     }
-
-    InspectorInstrumentation::didChangeWebAnimationEffectTarget(*this);
 }
 
 bool WebAnimation::isTimeValid(const std::optional<WebAnimationTime>& time) const
@@ -483,11 +453,10 @@ void WebAnimation::setStartTime(std::optional<WebAnimationTime> newStartTime)
         m_holdTime = previousCurrentTime;
     }
 
-    // 10. If animation has a pending play task or a pending pause task, cancel that task and resolve animation's current ready promise with animation.
+    // 10. If animation has a pending play task or a pending pause task, cancel that task.
     if (pending()) {
         m_timeToRunPendingPauseTask = TimeToRunPendingTask::NotScheduled;
         m_timeToRunPendingPlayTask = TimeToRunPendingTask::NotScheduled;
-        m_readyPromise->resolve(*this);
     }
 
     // 11. Run the procedure to update an animation's finished state for animation with the did seek flag set to true, and the synchronously notify flag set to false.
@@ -612,8 +581,6 @@ ExceptionOr<void> WebAnimation::setCurrentTime(std::optional<WebAnimationTime> s
         m_startTime = std::nullopt;
         // 4. Cancel the pending pause task.
         m_timeToRunPendingPauseTask = TimeToRunPendingTask::NotScheduled;
-        // 5. Resolve animation's current ready promise with animation.
-        m_readyPromise->resolve(*this);
     }
 
     // 3. Run the procedure to update an animation's finished state for animation with the did seek flag set to true, and the synchronously notify flag set to false.
@@ -863,16 +830,8 @@ void WebAnimation::cancel(Silently silently)
         // 1. Run the procedure to reset an animation's pending tasks on animation.
         resetPendingTasks();
 
-        // 2. Reject the current finished promise with a DOMException named "AbortError".
-        // 3. Set the [[PromiseIsHandled]] internal slot of the current finished promise to true.
-        if (RefPtr context = scriptExecutionContext(); context && !m_finishedPromise->isFulfilled()) {
-            context->eventLoop().queueMicrotask(context->vm(), [finishedPromise = WTF::move(m_finishedPromise)]() mutable {
-                finishedPromise->reject(Exception { ExceptionCode::AbortError }, RejectAsHandled::Yes);
-            });
-        }
-
-        // 4. Let current finished promise be a new (pending) Promise object.
-        m_finishedPromise = makeUniqueRef<FinishedPromise>(*this, &WebAnimation::finishedPromiseResolve);
+        // 2-4. (The finished promise is rejected and replaced by a pending one.)
+        m_isFinishedNotified = false;
 
         // 5. Create an AnimationPlaybackEvent, cancelEvent.
         // 6. Set cancelEvent's type attribute to cancel.
@@ -984,18 +943,7 @@ void WebAnimation::resetPendingTasks()
     // 4. Apply any pending playback rate on animation.
     applyPendingPlaybackRate();
 
-    // 5. Reject animation's current ready promise with a DOMException named "AbortError".
-    // 6. Set the [[PromiseIsHandled]] internal slot of animation’s current ready promise to true.
-    if (RefPtr context = scriptExecutionContext()) {
-        context->eventLoop().queueMicrotask(context->vm(), [readyPromise = WTF::move(m_readyPromise)]() mutable {
-            if (!readyPromise->isFulfilled())
-                readyPromise->reject(Exception { ExceptionCode::AbortError }, RejectAsHandled::Yes);
-        });
-    }
-
-    // 7. Let animation's current ready promise be the result of creating a new resolved Promise object.
-    m_readyPromise = makeUniqueRef<ReadyPromise>(*this, &WebAnimation::readyPromiseResolve);
-    m_readyPromise->resolve(*this);
+    // 5-7. (The ready promise is rejected and replaced by a resolved one.)
 }
 
 ExceptionOr<void> WebAnimation::finish()
@@ -1033,15 +981,11 @@ ExceptionOr<void> WebAnimation::finish()
         m_holdTime = std::nullopt;
         // 2. Cancel the pending pause task.
         m_timeToRunPendingPauseTask = TimeToRunPendingTask::NotScheduled;
-        // 3. Resolve the current ready promise of animation with animation.
-        m_readyPromise->resolve(*this);
     }
 
-    // 7. If there is a pending play task and start time is resolved, cancel that task and resolve the current ready promise of animation with animation.
-    if (hasPendingPlayTask() && m_startTime) {
+    // 7. If there is a pending play task and start time is resolved, cancel that task.
+    if (hasPendingPlayTask() && m_startTime)
         m_timeToRunPendingPlayTask = TimeToRunPendingTask::NotScheduled;
-        m_readyPromise->resolve(*this);
-    }
 
     // 8. Run the procedure to update an animation's finished state animation with the did seek flag set to true, and the synchronously notify flag set to true.
     timingDidChange(DidSeek::Yes, SynchronouslyNotify::Yes);
@@ -1123,8 +1067,8 @@ void WebAnimation::updateFinishedState(DidSeek didSeek, SynchronouslyNotify sync
     // 4. Let current finished state be true if the play state of animation is finished. Otherwise, let it be false.
     auto currentFinishedState = playState() == PlayState::Finished;
 
-    // 5. If current finished state is true and the current finished promise is not yet resolved, perform the following steps:
-    if (currentFinishedState && !m_finishedPromise->isFulfilled()) {
+    // 5. If current finished state is true and the finish notification steps have not run for it, perform the following steps:
+    if (currentFinishedState && !m_isFinishedNotified) {
         animationDidFinish();
         if (synchronouslyNotify == SynchronouslyNotify::Yes) {
             // If synchronously notify is true, cancel any queued microtask to run the finish notification steps for this animation,
@@ -1136,7 +1080,7 @@ void WebAnimation::updateFinishedState(DidSeek didSeek, SynchronouslyNotify sync
             // is already a microtask queued to run those steps for animation.
             m_finishNotificationStepsMicrotaskPending = true;
             if (RefPtr context = scriptExecutionContext()) {
-                context->eventLoop().queueMicrotask(context->vm(), [this, protectedThis = Ref { *this }] {
+                context->eventLoop().queueMicrotask([this, protectedThis = Ref { *this }] {
                     if (m_finishNotificationStepsMicrotaskPending) {
                         m_finishNotificationStepsMicrotaskPending = false;
                         finishNotificationSteps();
@@ -1146,10 +1090,9 @@ void WebAnimation::updateFinishedState(DidSeek didSeek, SynchronouslyNotify sync
         }
     }
 
-    // 6. If current finished state is false and animation's current finished promise is already resolved, set animation's current
-    // finished promise to a new (pending) Promise object.
-    if (!currentFinishedState && m_finishedPromise->isFulfilled())
-        m_finishedPromise = makeUniqueRef<FinishedPromise>(*this, &WebAnimation::finishedPromiseResolve);
+    // 6. If current finished state is false and the finish notification steps already ran, reset that state.
+    if (!currentFinishedState)
+        m_isFinishedNotified = false;
 
     updateRelevance();
 }
@@ -1165,7 +1108,7 @@ void WebAnimation::finishNotificationSteps()
         return;
 
     // 2. Resolve animation's current finished promise object with animation.
-    m_finishedPromise->resolve(*this);
+    m_isFinishedNotified = true;
 
     // 3. Create an AnimationPlaybackEvent, finishEvent.
     // 4. Set finishEvent's type attribute to finish.
@@ -1210,9 +1153,6 @@ ExceptionOr<void> WebAnimation::play(AutoRewind autoRewind)
 
     // 1. Let aborted pause be a boolean flag that is true if animation has a pending pause task, and false otherwise.
     bool abortedPause = hasPendingPauseTask();
-
-    // 2. Let has pending ready promise be a boolean flag that is initially false.
-    bool hasPendingReadyPromise = false;
 
     // 3. Let has finite timeline be true if animation has an associated timeline that is not monotonically increasing.
     auto hasFiniteTimeline = m_timeline && !m_timeline->isMonotonic();
@@ -1261,13 +1201,10 @@ ExceptionOr<void> WebAnimation::play(AutoRewind autoRewind)
     if (m_holdTime)
         m_startTime = std::nullopt;
 
-    // 9. If animation has a pending play task or a pending pause task,
-    //     - Cancel that task.
-    //     - Set has pending ready promise to true.
+    // 9. If animation has a pending play task or a pending pause task, cancel that task.
     if (pending()) {
         m_timeToRunPendingPauseTask = TimeToRunPendingTask::NotScheduled;
         m_timeToRunPendingPlayTask = TimeToRunPendingTask::NotScheduled;
-        hasPendingReadyPromise = true;
     }
 
     // 10. If the following three conditions are all satisfied:
@@ -1281,11 +1218,6 @@ ExceptionOr<void> WebAnimation::play(AutoRewind autoRewind)
     auto pendingAutoAlignedStartTime = m_autoAlignStartTime && !m_startTime;
     if (!m_holdTime && !abortedPause && !m_pendingPlaybackRate && !pendingAutoAlignedStartTime)
         return { };
-
-    // 11. If has pending ready promise is false, let animation's current ready promise be
-    // a new promise in the relevant Realm of animation.
-    if (!hasPendingReadyPromise)
-        m_readyPromise = makeUniqueRef<ReadyPromise>(*this, &WebAnimation::readyPromiseResolve);
 
     // 12. Schedule a task to run as soon as animation is ready.
     m_timeToRunPendingPlayTask = TimeToRunPendingTask::WhenReady;
@@ -1352,10 +1284,6 @@ void WebAnimation::runPendingPlayTask()
         m_startTime = newStartTime;
     }
 
-    // 4. Resolve animation's current ready promise with animation.
-    if (!m_readyPromise->isFulfilled())
-        m_readyPromise->resolve(*this);
-
     // 5. Run the procedure to update an animation's finished state for animation with the did seek flag set to false, and the synchronously notify flag set to false.
     timingDidChange(DidSeek::No, SynchronouslyNotify::No, Silently::Yes);
 
@@ -1401,18 +1329,9 @@ ExceptionOr<void> WebAnimation::pause()
     if (hasFiniteTimeline && !localTime)
         m_autoAlignStartTime = true;
 
-    // 6. Let has pending ready promise be a boolean flag that is initially false.
-    bool hasPendingReadyPromise = false;
-
-    // 7. If animation has a pending play task, cancel that task and let has pending ready promise be true.
-    if (hasPendingPlayTask()) {
+    // 7. If animation has a pending play task, cancel that task.
+    if (hasPendingPlayTask())
         m_timeToRunPendingPlayTask = TimeToRunPendingTask::NotScheduled;
-        hasPendingReadyPromise = true;
-    }
-
-    // 8. If has pending ready promise is false, set animation's current ready promise to a new (pending) Promise object.
-    if (!hasPendingReadyPromise)
-        m_readyPromise = makeUniqueRef<ReadyPromise>(*this, &WebAnimation::readyPromiseResolve);
 
     // 9. Schedule a task to be executed at the first possible moment where all of the following conditions are true:
     //     - the user agent has performed any processing necessary to suspend the playback of animation’s associated effect, if any.
@@ -1503,10 +1422,6 @@ void WebAnimation::runPendingPauseTask()
 
     // 4. Make animation's start time unresolved.
     m_startTime = std::nullopt;
-
-    // 5. Resolve animation's current ready promise with animation.
-    if (!m_readyPromise->isFulfilled())
-        m_readyPromise->resolve(*this);
 
     // 6. Run the procedure to update an animation's finished state for animation with the did seek flag set to false, and the
     //    synchronously notify flag set to false.
@@ -1666,16 +1581,6 @@ void WebAnimation::acceleratedStateDidChange()
 {
     if (RefPtr documentTimeline = dynamicDowncast<DocumentTimeline>(m_timeline))
         documentTimeline->animationAcceleratedRunningStateDidChange(*this);
-}
-
-WebAnimation& WebAnimation::readyPromiseResolve()
-{
-    return *this;
-}
-
-WebAnimation& WebAnimation::finishedPromiseResolve()
-{
-    return *this;
 }
 
 void WebAnimation::suspend(ReasonForSuspension)

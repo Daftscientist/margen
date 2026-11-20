@@ -33,8 +33,6 @@
 #include "HTMLDocumentParser.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
-#include "ScriptController.h"
-#include "ScriptElement.h"
 #include <wtf/TZoneMallocInlines.h>
 #include "FrameDestructionObserverInlines.h"
 
@@ -117,64 +115,6 @@ void HTMLParserScheduler::continueNextChunkTimerFired()
         return;
     }
     Ref { *m_parser }->resumeParsingAfterYield();
-}
-
-static bool NODELETE parsingProgressedSinceLastYield(PumpSession& session)
-{
-    // Only yield if there has been progress since last yield.
-    if (session.processedTokens > session.processedTokensOnLastYieldBeforeScript) {
-        session.processedTokensOnLastYieldBeforeScript = session.processedTokens;
-        return true;
-    }
-    return false;
-}
-
-bool HTMLParserScheduler::shouldYieldBeforeExecutingScript(const ScriptElement* scriptElement, PumpSession& session)
-{
-    // If we've never painted before and a layout is pending, yield prior to running
-    // scripts to give the page a chance to paint earlier.
-    RefPtr<Document> document = m_parser->document();
-
-    session.didSeeScript = true;
-
-    if (!document->body())
-        return false;
-
-    if (!document->frame() || !document->frame()->script().canExecuteScripts(ReasonForCallingCanExecuteScripts::NotAboutToExecuteScript))
-        return false;
-
-    if (!document->haveStylesheetsLoaded())
-        return false;
-
-    if (m_documentHasActiveParserYieldTokens) [[unlikely]]
-        return true;
-
-    // Yield if we have never painted and there is meaningful content
-    if (document->view() && !document->view()->hasEverPainted() && document->view()->isVisuallyNonEmpty())
-        return parsingProgressedSinceLastYield(session);
-
-    auto elapsedTime = MonotonicTime::now() - session.startTime;
-
-    constexpr auto elapsedTimeLimit = 16_ms;
-    // Require at least some new parsed content before yielding.
-    constexpr auto tokenLimit = 256;
-    // Don't yield on very short inline scripts. This is an imperfect way to try to guess the execution cost.
-    constexpr auto inlineScriptLengthLimit = 1024;
-
-    if (elapsedTime < elapsedTimeLimit)
-        return false;
-    if (session.processedTokens < tokenLimit)
-        return false;
-
-    if (scriptElement) {
-        // Async and deferred scripts are not executed by the parser.
-        if (scriptElement->hasAsyncAttribute() || scriptElement->hasDeferAttribute())
-            return false;
-        if (!scriptElement->hasSourceAttribute() && scriptElement->scriptContent().length() < inlineScriptLengthLimit)
-            return false;
-    }
-
-    return true;
 }
 
 void HTMLParserScheduler::scheduleForResume()

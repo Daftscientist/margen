@@ -31,15 +31,12 @@
 #pragma once
 
 #include "LocalDOMWindowProperty.h"
-#include "ScriptWrappable.h"
 #include <wtf/RefCounted.h>
 #include <wtf/Ref.h>
 
 namespace WebCore {
 
-class ScreenOrientation;
-
-class Screen final : public ScriptWrappable, public RefCounted<Screen>, public LocalDOMWindowProperty {
+class Screen final : public RefCounted<Screen>, public LocalDOMWindowProperty {
     WTF_MAKE_TZONE_ALLOCATED(Screen);
 public:
     static Ref<Screen> create(LocalDOMWindow& window) { return adoptRef(*new Screen(window)); }
@@ -53,12 +50,8 @@ public:
     int availHeight() const;
     int availWidth() const;
 
-    ScreenOrientation& orientation();
-
 private:
     explicit Screen(LocalDOMWindow&);
-
-    RefPtr<ScreenOrientation> m_screenOrientation;
 };
 
 } // namespace WebCore

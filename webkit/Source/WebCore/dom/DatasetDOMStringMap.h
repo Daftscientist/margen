@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include "ScriptWrappable.h"
 #include <wtf/WeakRef.h>
 
 namespace WebCore {
@@ -34,7 +33,7 @@ class Element;
 class WeakPtrImplWithEventTargetData;
 template<typename> class ExceptionOr;
 
-class DatasetDOMStringMap final : public ScriptWrappable {
+class DatasetDOMStringMap final {
     WTF_MAKE_TZONE_ALLOCATED(DatasetDOMStringMap);
 public:
     explicit DatasetDOMStringMap(Element& element)

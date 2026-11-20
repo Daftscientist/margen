@@ -30,34 +30,21 @@
 #include <WebCore/EventTarget.h>
 #include <WebCore/QualifiedName.h>
 #include <WebCore/TreeScope.h>
-#include <wtf/Lock.h>
-#include <wtf/RobinHoodHashMap.h>
-#include <wtf/RobinHoodHashSet.h>
 #include <wtf/WeakHashMap.h>
-#include <wtf/WeakListHashSet.h>
 #include <wtf/WeakPtr.h>
 #include <wtf/text/AtomString.h>
-#include <wtf/text/AtomStringHash.h>
-
-namespace JSC {
-
-class JSGlobalObject;
-class JSObject;
-class JSValue;
-
-}
 
 namespace WebCore {
 
 class CustomElementRegistry;
 class LocalDOMWindow;
-class DeferredPromise;
 class Document;
 class Element;
-class JSCustomElementInterface;
 class Node;
 class QualifiedName;
 
+// Parse-only (docs/M7-SPEC.md decision 8): there is no define(), so no element ever has a definition and no
+// reaction runs; the registry only records which registry (global or scoped) an element or tree scope uses.
 class CustomElementRegistry : public RefCounted<CustomElementRegistry>, public ContextDestructionObserver {
 public:
     static Ref<CustomElementRegistry> create(ScriptExecutionContext&, LocalDOMWindow&);
@@ -94,28 +81,6 @@ public:
     static void addToScopedCustomElementRegistryMap(Element&, CustomElementRegistry&);
     static void removeFromScopedCustomElementRegistryMap(Element&);
 
-    void didAssociateWithDocument(Document&);
-
-    RefPtr<DeferredPromise> addElementDefinition(Ref<JSCustomElementInterface>&&);
-
-    bool& elementDefinitionIsRunning() LIFETIME_BOUND { return m_elementDefinitionIsRunning; }
-
-    JSCustomElementInterface* findInterface(const Element&) const;
-    JSCustomElementInterface* findInterface(const QualifiedName&) const;
-    JSCustomElementInterface* findInterface(const AtomString&) const;
-    RefPtr<JSCustomElementInterface> findInterface(const JSC::JSObject*) const;
-    bool containsConstructor(const JSC::JSObject*) const;
-
-    JSC::JSValue get(const AtomString&);
-    String getName(JSC::JSValue);
-    void upgrade(Node& root);
-    ExceptionOr<void> initialize(Node& root);
-
-    MemoryCompactRobinHoodHashMap<AtomString, Ref<DeferredPromise>>& promiseMap() LIFETIME_BOUND { return m_promiseMap; }
-    bool isShadowDisabled(const AtomString& name) const { return m_disabledShadowSet.contains(name); }
-
-    template<typename Visitor> void visitJSCustomElementInterfacesInGCThread(Visitor&) const;
-
 private:
     CustomElementRegistry(ScriptExecutionContext&, LocalDOMWindow&);
     CustomElementRegistry(ScriptExecutionContext&);
@@ -123,16 +88,6 @@ private:
     static WeakHashMap<Element, Ref<CustomElementRegistry>, WeakPtrImplWithEventTargetData>& NODELETE scopedCustomElementRegistryMap();
 
     WeakPtr<LocalDOMWindow, WeakPtrImplWithEventTargetData> m_window;
-    HashMap<AtomString, Ref<JSCustomElementInterface>> m_nameMap;
-    HashMap<const JSC::JSObject*, JSCustomElementInterface*> m_constructorMap WTF_GUARDED_BY_LOCK(m_constructorMapLock);
-    MemoryCompactRobinHoodHashMap<AtomString, Ref<DeferredPromise>> m_promiseMap;
-    MemoryCompactRobinHoodHashSet<AtomString> m_disabledShadowSet;
-    WeakListHashSet<Document, WeakPtrImplWithEventTargetData> m_associatedDocuments;
-
-    bool m_elementDefinitionIsRunning { false };
-    mutable Lock m_constructorMapLock;
-
-    friend class ElementDefinitionIsRunningSetForScope;
 };
 
 }

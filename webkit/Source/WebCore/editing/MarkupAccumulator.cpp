@@ -41,16 +41,13 @@
 #include "FrameDestructionObserverInlines.h"
 #include "FrameLoader.h"
 #include "HTMLElement.h"
-#include "HTMLFrameElement.h"
 #include "HTMLHeadElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLLinkElement.h"
 #include "HTMLNames.h"
 #include "HTMLStyleElement.h"
 #include "HTMLTemplateElement.h"
 #include "NodeName.h"
 #include "ProcessingInstruction.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "TemplateContentDocumentFragment.h"
@@ -367,12 +364,6 @@ std::pair<String, MarkupAccumulator::IsCreatedByURLReplacement> MarkupAccumulato
     }
 
     if (m_serializationContext) {
-        if (RefPtr frame = frameForAttributeReplacement(element)) {
-            auto replacementURLString = m_serializationContext->replacementURLStrings.get(makeString(frame->frameID().toUInt64()));
-            if (!replacementURLString.isEmpty())
-                return { replacementURLString, IsCreatedByURLReplacement::Yes };
-        }
-
         auto resolvedURLString = element.resolveURLStringIfNeeded(urlString);
         auto replacementURLString = m_serializationContext->replacementURLStrings.get(resolvedURLString);
         if (!replacementURLString.isEmpty())
@@ -539,12 +530,6 @@ void MarkupAccumulator::appendNamespace(StringBuilder& result, const AtomString&
     result.append('"');
 }
 
-static inline bool isScriptEnabled(Node& node)
-{
-    RefPtr frame = node.document().frame();
-    return frame && frame->script().canExecuteScripts(ReasonForCallingCanExecuteScripts::NotAboutToExecuteScript);
-}
-
 OptionSet<EntityMask> MarkupAccumulator::entityMaskForText(const Text& text) const
 {
     using namespace ElementNames;
@@ -554,10 +539,6 @@ OptionSet<EntityMask> MarkupAccumulator::entityMaskForText(const Text& text) con
 
     if (RefPtr element = text.parentElement()) {
         switch (element->elementName()) {
-        case HTML::noscript:
-            if (!isScriptEnabled(*element))
-                break;
-            [[fallthrough]];
         case HTML::iframe:
         case HTML::noembed:
         case HTML::noframes:
@@ -611,14 +592,8 @@ static void appendDocumentType(StringBuilder& result, const DocumentType& docume
     );
 }
 
-static bool NODELETE isURLAttributeForElement(const Element& element, const Attribute& attribute)
-{
-    return element.isURLAttribute(attribute) || element.isHTMLContentAttribute(attribute);
-}
-
 void MarkupAccumulator::appendStartTagWithURLReplacement(StringBuilder& result, const Element& element, Namespaces* namespaces)
 {
-    bool hasURLAttribute = false;
     bool isURLReplaced = false;
     Vector<Attribute> attributesToAppendIfURLNotReplaced;
 
@@ -629,17 +604,11 @@ void MarkupAccumulator::appendStartTagWithURLReplacement(StringBuilder& result, 
                 continue;
             }
 
-            if (!hasURLAttribute && isURLAttributeForElement(element, attribute))
-                hasURLAttribute = true;
-
             auto updatedAttribute = replaceAttributeIfNecessary(element, attribute);
             if (appendAttribute(result, element, updatedAttribute, namespaces))
                 isURLReplaced = true;
         }
     }
-
-    if (!hasURLAttribute && appendURLAttributeForReplacementIfNecessary(result, element, namespaces))
-        isURLReplaced = true;
 
     if (isURLReplaced)
         return;
@@ -767,53 +736,12 @@ QualifiedName MarkupAccumulator::xmlAttributeSerialization(const Attribute& attr
     return prefixedName;
 }
 
-LocalFrame* MarkupAccumulator::frameForAttributeReplacement(const Element& element) const
-{
-    if (inXMLFragmentSerialization())
-        return nullptr;
-
-    auto* frameElement = dynamicDowncast<HTMLFrameElementBase>(element);
-    if (!frameElement)
-        return nullptr;
-
-    return dynamicDowncast<LocalFrame>(frameElement->contentFrame());
-}
-
 Attribute MarkupAccumulator::replaceAttributeIfNecessary(const Element& element, const Attribute& attribute)
 {
     if (!m_serializationContext)
         return attribute;
 
-    if (element.isHTMLContentAttribute(attribute)) {
-        RefPtr frame = frameForAttributeReplacement(element);
-        if (!frame || !frame->loader().documentLoader()->response().url().isAboutSrcDoc())
-            return attribute;
-
-        auto replacementURLString = m_serializationContext->replacementURLStrings.get(makeString(frame->frameID().toUInt64()));
-        if (replacementURLString.isEmpty())
-            return attribute;
-
-        return { srcAttr, AtomString { replacementURLString } };
-    }
-
     return element.replaceURLsInAttributeValue(attribute, *m_serializationContext);
-}
-
-bool MarkupAccumulator::appendURLAttributeForReplacementIfNecessary(StringBuilder& result, const Element& element, Namespaces* namespaces)
-{
-    if (!m_serializationContext)
-        return false;
-
-    RefPtr frame = frameForAttributeReplacement(element);
-    if (!frame)
-        return false;
-
-    auto replacementURLString = m_serializationContext->replacementURLStrings.get(makeString(frame->frameID().toUInt64()));
-    if (replacementURLString.isEmpty())
-        return false;
-
-    appendAttribute(result, element, Attribute { srcAttr, AtomString { replacementURLString } }, namespaces);
-    return true;
 }
 
 bool MarkupAccumulator::appendAttribute(StringBuilder& result, const Element& element, const Attribute& attribute, Namespaces* namespaces)

@@ -53,7 +53,6 @@ class Page;
 class RenderWidget;
 class Settings;
 class WeakPtrImplWithEventTargetData;
-class WindowProxy;
 
 enum class AdjustViewSize : bool;
 
@@ -75,9 +74,6 @@ public:
     enum class NotifyUIProcess : bool { No, Yes };
     enum class FrameType : bool { Local, Remote };
     FrameType frameType() const { return m_frameType; }
-
-    WindowProxy& windowProxy() { return m_windowProxy; }
-    const WindowProxy& windowProxy() const { return m_windowProxy; }
 
     DOMWindow* window() const { return virtualWindow(); }
     FrameTree& tree() const LIFETIME_BOUND { return m_treeNode; }
@@ -110,7 +106,6 @@ public:
 
     WEBCORE_EXPORT void disconnectOwnerElement();
     NavigationScheduler& navigationScheduler() const LIFETIME_BOUND { return m_navigationScheduler.get(); }
-    WEBCORE_EXPORT void takeWindowProxyAndOpenerFrom(Frame&);
 
     virtual void frameDetached() = 0;
     virtual bool preventsParentFromBeingComplete() const = 0;
@@ -168,7 +163,6 @@ public:
 
 protected:
     Frame(Page&, FrameIdentifier, FrameType, HTMLFrameOwnerElement*, Frame* parent, Frame* opener, Ref<FrameTreeSyncData>&&, AddToFrameTree = AddToFrameTree::Yes);
-    void resetWindowProxy();
 
     virtual void frameWasDisconnectedFromOwner() const { }
 
@@ -179,7 +173,6 @@ private:
     WeakPtr<Page> m_page;
     const FrameIdentifier m_frameID;
     mutable FrameTree m_treeNode;
-    Ref<WindowProxy> m_windowProxy;
     WeakPtr<HTMLFrameOwnerElement, WeakPtrImplWithEventTargetData> m_ownerElement;
     const WeakPtr<Frame> m_mainFrame;
     const Ref<Settings> m_settings;

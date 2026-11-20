@@ -26,19 +26,14 @@
 
 #pragma once
 
-#include <JavaScriptCore/HandleForward.h>
-#include <JavaScriptCore/Weak.h>
 #include <WebCore/ContextDestructionObserver.h>
 #include <WebCore/DOMHighResTimeStamp.h>
 #include <WebCore/DOMWindow.h>
 #include <WebCore/EventTargetInterfaces.h>
 #include <WebCore/LocalFrame.h>
-#include <WebCore/PerformanceEventTimingCandidate.h>
-#include <WebCore/PushSubscriptionOwner.h>
+#include <WebCore/ScrollTypes.h>
 #include <WebCore/Supplementable.h>
-#include <WebCore/WindowOrWorkerGlobalScope.h>
 #include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
-#include <wtf/FixedVector.h>
 #include <wtf/Function.h>
 #include <wtf/HashSet.h>
 #include <wtf/MonotonicTime.h>
@@ -46,25 +41,33 @@
 #include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/WeakHashSet.h>
 
-namespace JSC {
-class CallFrame;
-class JSObject;
-class JSValue;
-template <typename, ShouldStrongDestructorGrabLock> class Strong;
-}
-
 namespace WebCore {
 
+class CSSRuleList;
+class CSSStyleDeclaration;
 class CloseWatcherManager;
-class JSDOMGlobalObject;
-class SecurityOriginData;
+class CustomElementRegistry;
+class DOMSelection;
+class Element;
+class HTMLFrameOwnerElement;
+class MediaQueryList;
+class Navigator;
+class Node;
+class NodeList;
+class Page;
+class Performance;
+class Screen;
+class SecurityOrigin;
+class StyleMedia;
+class VisualViewport;
 struct ScrollToOptions;
-struct UserGestureTokenData;
-struct WindowPostMessageOptions;
+
+#if ENABLE(DEVICE_ORIENTATION)
+class DeviceMotionController;
+class DeviceOrientationController;
+#endif
 
 enum class PlatformEventModifier : uint8_t;
-
-template<typename> class ExceptionOr;
 
 class LocalDOMWindowObserver : public AbstractRefCountedAndCanMakeWeakPtr<LocalDOMWindowObserver> {
 public:
@@ -80,12 +83,7 @@ public:
 class LocalDOMWindow final
     : public DOMWindow
     , public ContextDestructionObserver
-    , public WindowOrWorkerGlobalScope
-    , public Supplementable<LocalDOMWindow>
-#if ENABLE(DECLARATIVE_WEB_PUSH)
-    , public PushSubscriptionOwner
-#endif
-    {
+    , public Supplementable<LocalDOMWindow> {
     WTF_MAKE_TZONE_ALLOCATED(LocalDOMWindow);
 public:
 
@@ -97,13 +95,8 @@ public:
     void deref() const final { DOMWindow::deref(); }
     USING_CAN_MAKE_WEAKPTR(DOMWindow);
 
-    // In some rare cases, we'll reuse a LocalDOMWindow for a new Document. For example,
-    // when a script calls window.open("..."), the browser gives JavaScript a window
-    // synchronously but kicks off the load in the window asynchronously. Web sites
-    // expect that modifications that they make to the window object synchronously
-    // won't be blown away when the network load commits. To make that happen, we
-    // "securely transition" the existing LocalDOMWindow to the Document that results from
-    // the network load. See also SecurityContext::isSecureTransitionTo.
+    // In some rare cases, we'll reuse a LocalDOMWindow for a new Document (the initial empty document
+    // and the document that replaces it share a window). See also SecurityContext::isSecureTransitionTo.
     void didSecureTransitionTo(Document&);
 
     WEBCORE_EXPORT void registerObserver(LocalDOMWindowObserver&);
@@ -124,20 +117,7 @@ public:
 
     static FloatRect adjustWindowRect(Page&, const FloatRect& pendingChanges);
 
-    bool allowPopUp(); // Call on first window, not target window.
-    static bool allowPopUp(LocalFrame& firstFrame);
-    static bool canShowModalDialog(const LocalFrame&);
-    WEBCORE_EXPORT void NODELETE setCanShowModalDialogOverride(bool);
-
     Screen& screen();
-    WEBCORE_EXPORT History& history();
-    Crypto& crypto() const;
-    BarProp& locationbar();
-    BarProp& menubar();
-    BarProp& personalbar();
-    BarProp& scrollbars();
-    BarProp& statusbar();
-    BarProp& toolbar();
     WEBCORE_EXPORT Navigator& navigator();
     Navigator* optionalNavigator() const { return m_navigator.get(); }
 
@@ -177,20 +157,6 @@ public:
     void stop();
     bool isStopping() const { return m_isStopping; }
 
-    WEBCORE_EXPORT ExceptionOr<RefPtr<WindowProxy>> open(LocalDOMWindow& activeWindow, LocalDOMWindow& firstWindow, const String& urlString, const AtomString& frameName, const String& windowFeaturesString);
-
-    void showModalDialog(const String& urlString, const String& dialogFeaturesString, LocalDOMWindow& activeWindow, LocalDOMWindow& firstWindow, NOESCAPE const Function<void(LocalDOMWindow&)>& prepareDialogFunction);
-
-    void prewarmLocalStorageIfNecessary();
-
-    void alert(const String& message);
-    bool confirmForBindings(const String& message);
-    String prompt(const String& message, const String& defaultValue);
-
-    bool find(const String&, bool caseSensitive, bool backwards, bool wrap, bool wholeWord, bool searchInFrames, bool showDialog) const;
-
-    bool NODELETE offscreenBuffering() const;
-
     int outerHeight() const;
     int outerWidth() const;
     int innerHeight() const;
@@ -229,14 +195,8 @@ public:
 
     // WebKit extensions
 
-    WEBCORE_EXPORT RefPtr<CSSRuleList> getMatchedCSSRules(Element*, const String& pseudoElt, bool authorOnly = true) const;
+
     double devicePixelRatio() const;
-
-    RefPtr<WebKitPoint> webkitConvertPointFromPageToNode(Node*, const WebKitPoint*) const;
-    RefPtr<WebKitPoint> webkitConvertPointFromNodeToPage(Node*, const WebKitPoint*) const;
-
-    ExceptionOr<void> postMessage(JSC::JSGlobalObject&, LocalDOMWindow& incumbentWindow, JSC::JSValue message, WindowPostMessageOptions&&);
-    WEBCORE_EXPORT void postMessageFromRemoteFrame(JSC::JSGlobalObject&, RefPtr<WindowProxy>&& source, const SecurityOriginData& sourceOrigin, std::optional<WebCore::SecurityOriginData>&& targetOrigin, const WebCore::MessageWithMessagePorts&, std::optional<UserGestureTokenData>&&);
 
     void languagesChanged();
 
@@ -252,23 +212,6 @@ public:
     void resizeTo(int width, int height) const;
 
     VisualViewport& visualViewport();
-
-    // Timers
-    ExceptionOr<int> setTimeout(std::unique_ptr<ScheduledAction>, int timeout, FixedVector<JSC::Strong<JSC::Unknown>>&& arguments);
-    void clearTimeout(int timeoutId);
-    ExceptionOr<int> setInterval(std::unique_ptr<ScheduledAction>, int timeout, FixedVector<JSC::Strong<JSC::Unknown>>&& arguments);
-    void clearInterval(int timeoutId);
-
-    int requestAnimationFrame(Ref<RequestAnimationFrameCallback>&&);
-    int webkitRequestAnimationFrame(Ref<RequestAnimationFrameCallback>&&);
-    void cancelAnimationFrame(int id);
-
-    int requestIdleCallback(Ref<IdleRequestCallback>&&, const IdleRequestOptions&);
-    void cancelIdleCallback(int id);
-
-    // ImageBitmap
-    void createImageBitmap(ImageBitmap::Source&&, ImageBitmapOptions&&, ImageBitmap::Promise&&);
-    void createImageBitmap(ImageBitmap::Source&&, int sx, int sy, int sw, int sh, ImageBitmapOptions&&, ImageBitmap::Promise&&);
 
     // Secure Contexts
     bool isSecureContext() const;
@@ -288,31 +231,10 @@ public:
 
     void dispatchLoadEvent();
 
-    void NODELETE captureEvents();
-    void NODELETE releaseEvents();
-
     void finishedLoading();
-
-    // EventTiming API
-    PerformanceEventTimingCandidate initializeEventTiming(Event&, EventType);
-    void markEndOfProcessingForEventTiming(PerformanceEventTimingCandidate&, const Event&, EventType);
-    void finalizeAndQueueEventTimingEntries();
-    uint64_t interactionCount() { return m_interactionCount; }
-    // Misleading function names that mirror the spec; see https://github.com/w3c/event-timing/issues/158 :
-    bool hasDispatchedInputEvent() const { return m_hasDispatchedInputEvent; }
-    void setDispatchedInputEvent() { m_hasDispatchedInputEvent = true; }
-
-    // HTML 5 key/value storage
-    ExceptionOr<Storage*> sessionStorage();
-    ExceptionOr<Storage*> localStorage();
-    Storage* optionalSessionStorage() const { return m_sessionStorage.get(); }
-    Storage* optionalLocalStorage() const { return m_localStorage.get(); }
 
     CustomElementRegistry* customElementRegistry() { return m_customElementRegistry.get(); }
     CustomElementRegistry& ensureCustomElementRegistry();
-
-    ExceptionOr<Ref<NodeList>> collectMatchingElementsInFlatTree(Node&, const String& selectors);
-    ExceptionOr<RefPtr<Element>> matchingElementInFlatTree(Node&, const String& selectors);
 
 #if ENABLE(ORIENTATION_EVENTS)
     // This is the interface orientation in degrees. Some examples are:
@@ -353,19 +275,8 @@ public:
     bool hasTouchOrGestureEventListeners() const { return m_touchAndGestureEventListenerCount > 0; }
 #endif
 
-#if ENABLE(USER_MESSAGE_HANDLERS)
-    bool shouldHaveWebKitNamespaceForWorld(DOMWrapperWorld&, JSC::JSGlobalObject*);
-    WebKitNamespace* webkitNamespace();
-#endif
-
-    // Navigation API
-    WEBCORE_EXPORT Navigation& navigation();
-
     void willDetachDocumentFromFrame();
     void willDestroyCachedFrame();
-
-    JSDOMGlobalObject* cachedMainWorldGlobalObject() const;
-    void setCachedMainWorldGlobalObject(JSDOMGlobalObject*);
 
     void enableSuddenTermination();
     void disableSuddenTermination();
@@ -373,23 +284,12 @@ public:
     void willDestroyDocumentInFrame();
     void frameDestroyed();
 
-    bool wasWrappedWithoutInitializedSecurityOrigin() const { return m_wasWrappedWithoutInitializedSecurityOrigin; }
-    void setAsWrappedWithoutInitializedSecurityOrigin() { m_wasWrappedWithoutInitializedSecurityOrigin = true; }
-
     void setMayReuseForNavigation(bool mayReuseForNavigation) { m_mayReuseForNavigation = mayReuseForNavigation; }
     bool mayReuseForNavigation() const { return m_mayReuseForNavigation; }
 
     Page* NODELETE page() const;
 
-    WEBCORE_EXPORT static void forEachWindowInterestedInStorageEvents(NOESCAPE const Function<void(LocalDOMWindow&)>&);
-
-    CookieStore& cookieStore();
-
     CloseWatcherManager& closeWatcherManager();
-
-#if ENABLE(DECLARATIVE_WEB_PUSH)
-    PushManager& pushManager();
-#endif
 
 private:
     explicit LocalDOMWindow(Document&);
@@ -397,25 +297,14 @@ private:
     ScriptExecutionContext* NODELETE scriptExecutionContext() const final;
 
     void closePage() final;
-    void eventListenersDidChange() final;
-    void setLocation(LocalDOMWindow& activeWindow, const URL& completedURL, NavigationHistoryBehavior, SetLocationLocking, CanNavigateState) final;
 
     bool NODELETE allowedToChangeWindowGeometry() const;
-
-    static ExceptionOr<RefPtr<Frame>> createWindow(const String& urlString, const AtomString& frameName, const WindowFeatures&, LocalDOMWindow& activeWindow, LocalFrame& firstFrame, LocalFrame& openerFrame, NOESCAPE const Function<void(LocalDOMWindow&)>& prepareDialogFunction = nullptr);
 
 #if ENABLE(DEVICE_ORIENTATION)
     bool isAllowedToUseDeviceMotionOrOrientation(String& message) const;
     bool hasPermissionToReceiveDeviceMotionOrOrientationEvents(String& message) const;
     void failedToRegisterDeviceMotionEventListener();
 #endif
-
-    EventTimingInteractionID computeInteractionID(Event&, EventType);
-    EventTimingInteractionID currentInteractionID();
-    EventTimingInteractionID& ensureUserInteractionValue();
-    EventTimingInteractionID generateInteractionID();
-    EventTimingInteractionID generateInteractionIDWithoutIncreasingInteractionCount();
-    void queueEventTimingCandidateForDispatch(PerformanceEventTimingCandidate&);
 
     bool isSameSecurityOriginAsMainFrame() const;
 
@@ -424,62 +313,18 @@ private:
     void decrementGamepadEventListenerCount();
 #endif
 
-    void processPostMessage(JSC::JSGlobalObject&, Ref<SecurityOrigin>&&, const MessageWithMessagePorts&, RefPtr<WindowProxy>&&, RefPtr<SecurityOrigin>&&);
-
-#if ENABLE(DECLARATIVE_WEB_PUSH)
-    bool isActive() const final { return true; }
-
-    void subscribeToPushService(const Vector<uint8_t>& applicationServerKey, DOMPromiseDeferred<IDLInterface<PushSubscription>>&&) final;
-    void unsubscribeFromPushService(std::optional<PushSubscriptionIdentifier>, DOMPromiseDeferred<IDLBoolean>&&) final;
-    void getPushSubscription(DOMPromiseDeferred<IDLNullable<IDLInterface<PushSubscription>>>&&) final;
-    void getPushPermissionState(DOMPromiseDeferred<IDLEnumeration<PushPermissionState>>&&) final;
-#endif // ENABLE(DECLARATIVE_WEB_PUSH)
-
     bool m_shouldPrintWhenFinishedLoading { false };
     bool m_suspendedForDocumentSuspension { false };
     bool m_isSuspendingObservers { false };
-    std::optional<bool> m_canShowModalDialogOverride;
 
     WeakHashSet<LocalDOMWindowObserver> m_observers;
 
-    mutable RefPtr<Crypto> m_crypto;
-    mutable RefPtr<History> m_history;
-    mutable RefPtr<BarProp> m_locationbar;
     mutable RefPtr<StyleMedia> m_media;
-    mutable RefPtr<BarProp> m_menubar;
     mutable RefPtr<Navigator> m_navigator;
-    mutable RefPtr<BarProp> m_personalbar;
     mutable RefPtr<Screen> m_screen;
-    mutable RefPtr<BarProp> m_scrollbars;
     mutable RefPtr<DOMSelection> m_selection;
-    mutable RefPtr<BarProp> m_statusbar;
-    mutable RefPtr<BarProp> m_toolbar;
     mutable RefPtr<VisualViewport> m_visualViewport;
-    mutable RefPtr<Navigation> m_navigation;
     mutable RefPtr<CloseWatcherManager> m_closeWatcherManager;
-
-    // Equivalent to the list of PerformanceEventTiming objects mentioned in https://www.w3.org/TR/event-timing/#sec-modifications-HTML :
-    Vector<PerformanceEventTimingCandidate, 6> m_performanceEventTimingCandidates;
-
-    // FIXME: support multiple pointers by implementing m_pointerMap
-    // as an actual map with PointerID as key:
-    EventTimingInteractionID m_pointerMap;
-    std::optional<PerformanceEventTimingCandidate> m_pendingPointerDown;
-
-    bool m_contextMenuTriggered { false };
-
-    // Workaround for https://webkit.org/b/301443 causing very old timestamps to be produced:
-    ReducedResolutionSeconds m_lastInputEventStartTime;
-
-    struct PendingKeyDownState {
-        PerformanceEventTimingCandidate keyDown;
-        std::optional<PerformanceEventTimingCandidate> keyPress { std::nullopt };
-    };
-    HashMap<int64_t, PendingKeyDownState, IntHash<int64_t>, WTF::SignedWithZeroKeyHashTraits<int64_t>> m_pendingKeyDowns;
-
-    EventTimingInteractionID m_userInteractionValue;
-    uint64_t m_interactionCount { 0 };
-    bool m_hasDispatchedInputEvent { false };
 
     String m_status;
 
@@ -494,9 +339,6 @@ private:
 #if ENABLE(GAMEPAD)
     uint64_t m_gamepadEventListenerCount { 0 };
 #endif
-
-    mutable RefPtr<Storage> m_sessionStorage;
-    mutable RefPtr<Storage> m_localStorage;
 
     RefPtr<CustomElementRegistry> m_customElementRegistry;
 
@@ -515,20 +357,8 @@ private:
 
     bool m_hasStickyActivation { false };
     bool m_hasHistoryActionActivation { false };
-    bool m_wasWrappedWithoutInitializedSecurityOrigin { false };
     bool m_mayReuseForNavigation { true };
     bool m_isStopping { false };
-#if ENABLE(USER_MESSAGE_HANDLERS)
-    mutable RefPtr<WebKitNamespace> m_webkitNamespace;
-#endif
-
-    RefPtr<CookieStore> m_cookieStore;
-
-#if ENABLE(DECLARATIVE_WEB_PUSH)
-    const std::unique_ptr<PushManager> m_pushManager;
-#endif
-
-    JSC::Weak<JSDOMGlobalObject> m_cachedMainWorldGlobalObject;
 };
 
 inline String LocalDOMWindow::status() const

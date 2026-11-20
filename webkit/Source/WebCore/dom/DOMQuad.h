@@ -26,7 +26,6 @@
 #pragma once
 
 #include "DOMQuadInit.h"
-#include "ScriptWrappable.h"
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 
@@ -37,7 +36,7 @@ class DOMRect;
 struct DOMPointInit;
 struct DOMRectInit;
 
-class DOMQuad : public ScriptWrappable, public RefCounted<DOMQuad> {
+class DOMQuad : public RefCounted<DOMQuad> {
     WTF_MAKE_TZONE_ALLOCATED(DOMQuad);
 public:
     static Ref<DOMQuad> create(const DOMPointInit& p1, const DOMPointInit& p2, const DOMPointInit& p3, const DOMPointInit& p4) { return adoptRef(*new DOMQuad(p1, p2, p3, p4)); }

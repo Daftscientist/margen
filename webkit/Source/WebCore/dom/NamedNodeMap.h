@@ -25,7 +25,6 @@
 #pragma once
 
 #include <WebCore/Element.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/WeakRef.h>
 
 namespace WebCore {
@@ -33,7 +32,7 @@ namespace WebCore {
 class Attr;
 template<typename> class ExceptionOr;
 
-class NamedNodeMap final : public ScriptWrappable {
+class NamedNodeMap final {
     WTF_MAKE_TZONE_ALLOCATED(NamedNodeMap);
 public:
     explicit NamedNodeMap(Element& element)

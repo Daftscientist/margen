@@ -31,7 +31,6 @@
 #include "CSSPaintImageValue.h"
 #include "CSSValuePool.h"
 #include "ComputedStyleDependencies.h"
-#include "PaintWorkletGlobalScope.h"
 #include "PropertyAllowlist.h"
 #include "StyleBuilderGenerated.h"
 #include "StyleKeyword+Mappings.h"

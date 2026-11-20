@@ -29,7 +29,6 @@
 
 #include <WebCore/ImmersiveVideoMetadata.h>
 #include <WebCore/PlatformTrackConfiguration.h>
-#include <WebCore/PlatformVideoColorSpace.h>
 #include <optional>
 
 namespace WebCore {

@@ -33,7 +33,6 @@
 
 #include "Cookie.h"
 #include "CookieRequestHeaderFieldProxy.h"
-#include "CookieStoreGetOptions.h"
 #include "GUniquePtrSoup.h"
 #include "HTTPCookieAcceptPolicy.h"
 #include "SoupNetworkSession.h"

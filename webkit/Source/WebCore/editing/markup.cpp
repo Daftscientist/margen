@@ -30,14 +30,12 @@
 #include "markup.h"
 
 #include "ArchiveResource.h"
-#include "AttachmentAssociatedElement.h"
 #include "BoundaryPointInlines.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSPropertyNames.h"
 #include "CSSSerializationContext.h"
 #include "CSSValue.h"
 #include "CSSValueKeywords.h"
-#include "CacheStorageProvider.h"
 #include "ChildListMutationScope.h"
 #include "Comment.h"
 #include "CommonAtomStrings.h"
@@ -61,21 +59,16 @@
 #include "EmptyClients.h"
 #include "File.h"
 #include "FrameLoader.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLBRElement.h"
 #include "HTMLBaseElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLDivElement.h"
-#include "HTMLEmbedElement.h"
-#include "HTMLFrameElement.h"
 #include "HTMLHeadElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLLinkElement.h"
 #include "HTMLMetaElement.h"
 #include "HTMLNames.h"
-#include "HTMLObjectElement.h"
 #include "HTMLPictureElement.h"
 #include "HTMLSourceElement.h"
 #include "HTMLStyleElement.h"
@@ -103,19 +96,15 @@
 #include "SVGStyleElement.h"
 #include "SVGUseElement.h"
 #include "ScriptElement.h"
-#include "ScriptWrappableInlines.h"
 #include "Settings.h"
-#include "SocketProvider.h"
 #include "StylePropertiesInlines.h"
 #include "TextIterator.h"
 #include "TextManipulationController.h"
-#include "TrustedType.h"
 #include "TypedElementDescendantIterator.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UnicodeHelpers.h"
 #include "VisibleSelection.h"
 #include "VisibleUnits.h"
-#include <JavaScriptCore/JSCJSValueInlines.h>
 #include <ranges>
 #include <wtf/StdLibExtras.h>
 #include <wtf/URL.h>
@@ -318,7 +307,8 @@ String sanitizeSVG(const String& svg, Document* destinationDocument)
     auto sanitizeFragment = [&](DocumentFragment& fragment) {
         removeMatchingElements(fragment, [](Element& element) {
             return isScriptElement(element) || is<SVGForeignObjectElement>(element) || is<SVGUseElement>(element)
-                || isAnyOf<HTMLObjectElement, HTMLEmbedElement, HTMLIFrameElement, HTMLFrameElement, HTMLBaseElement, HTMLLinkElement, HTMLMetaElement, HTMLTitleElement>(element);
+                || element.hasTagName(HTMLNames::objectTag) || element.hasTagName(HTMLNames::embedTag) || element.hasTagName(HTMLNames::iframeTag) || element.hasTagName(HTMLNames::frameTag)
+                || isAnyOf<HTMLBaseElement, HTMLLinkElement, HTMLMetaElement, HTMLTitleElement>(element);
         });
 
         Vector<std::pair<Ref<Element>, QualifiedName>> attributesToRemove;
@@ -328,7 +318,7 @@ String sanitizeSVG(const String& svg, Document* destinationDocument)
             RefPtr svgElement = dynamicDowncast<SVGElement>(*element);
             bool isAnimationElement = svgElement && is<SVGAnimationElement>(*svgElement);
             for (auto& attribute : element->attributes()) {
-                if (isEventHandlerAttribute(attribute.name()) || WTF::isValidJavaScriptURL(attribute.value())) {
+                if (element->isEventHandlerAttribute(attribute) || WTF::isValidJavaScriptURL(attribute.value())) {
                     attributesToRemove.append({ *element, attribute.name() });
                     continue;
                 }

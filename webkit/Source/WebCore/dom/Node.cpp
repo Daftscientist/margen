@@ -29,7 +29,6 @@
 #include "Attr.h"
 #include "ChildListMutationScope.h"
 #include "CommonAtomStrings.h"
-#include "CommonVM.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ContainerNodeAlgorithms.h"
 #include "ContainerNodeInlines.h"
@@ -48,15 +47,11 @@
 #include "FrameInlines.h"
 #include "HTMLAreaElement.h"
 #include "HTMLBodyElement.h"
-#include "HTMLDialogElement.h"
 #include "HTMLElement.h"
 #include "HTMLImageElement.h"
-#include "HTMLMediaElement.h"
 #include "HTMLSlotElement.h"
 #include "HTMLStyleElement.h"
 #include "InputEvent.h"
-#include "InspectorInstrumentation.h"
-#include "JSNodeCustom.h"
 #include "KeyboardEvent.h"
 #include "LiveNodeListInlines.h"
 #include "LocalDOMWindow.h"
@@ -67,7 +62,6 @@
 #include "NodeName.h"
 #include "NodeRareDataInlines.h"
 #include "NodeRenderStyle.h"
-#include "PageInspectorController.h"
 #include "PointerEvent.h"
 #include "ProcessingInstruction.h"
 #include "ProgressEvent.h"
@@ -82,7 +76,6 @@
 #include "ScopedEventQueue.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
-#include "StorageEvent.h"
 #include "StyleResolver.h"
 #include "StyleSheetContents.h"
 #include "SubmitEvent.h"
@@ -91,11 +84,9 @@
 #include "TextManipulationController.h"
 #include "TouchEvent.h"
 #include "TreeScopeInlines.h"
-#include "WebCoreOpaqueRoot.h"
 #include "WheelEvent.h"
 #include "XMLNSNames.h"
 #include "XMLNames.h"
-#include <JavaScriptCore/HeapInlines.h>
 #include <wtf/HexNumber.h>
 #include <wtf/SHA1.h>
 #include <wtf/StdLibExtras.h>
@@ -178,8 +169,7 @@ static ASCIILiteral stringForRareDataUseType(NodeRareData::UseType useType)
         return "CustomElementReactionQueue"_s;
     case NodeRareData::UseType::CustomElementDefaultARIA:
         return "CustomElementDefaultARIA"_s;
-    case NodeRareData::UseType::FormAssociatedCustomElement:
-        return "FormAssociatedCustomElement"_s;
+
     case NodeRareData::UseType::AttributeMap:
         return "AttributeMap"_s;
     case NodeRareData::UseType::InteractionObserver:
@@ -412,8 +402,6 @@ Node::~Node()
     ASSERT(isMainThread());
     ASSERT(deletionHasBegun());
     ASSERT(!m_adoptionIsRequired);
-
-    InspectorInstrumentation::willDestroyDOMNode(*this);
 
     if (hasStateFlag(StateFlag::HasNodeIdentifier)) [[unlikely]]
         nodeIdentifiersMap().remove(*this);
@@ -843,12 +831,6 @@ bool Node::isContentEditable() const
 bool Node::isContentRichlyEditable() const
 {
     return computeEditability(UserSelectAllTreatment::NotEditable, ShouldUpdateStyle::Update) == Editability::CanEditRichly;
-}
-
-void Node::inspect()
-{
-    if (RefPtr page = document().page())
-        page->inspectorController().inspect(this);
 }
 
 static Node::Editability NODELETE computeEditabilityFromComputedStyle(const Style::ComputedStyle& style, Node::UserSelectAllTreatment treatment, PageIsEditable pageIsEditable)
@@ -1358,8 +1340,6 @@ void Node::setManuallyAssignedSlot(HTMLSlotElement* slotElement)
         RenderTreeUpdater::tearDownRenderer(*text);
 
     ensureRareData().setManuallyAssignedSlot(slotElement);
-
-    InspectorInstrumentation::didChangeAssignedSlot(*this);
 }
 
 bool Node::hasEverPaintedImages() const
@@ -2318,8 +2298,6 @@ void Node::moveNodeToNewDocumentFastCase(Document& oldDocument, Document& newDoc
     ASSERT(!transientMutationObserverRegistry());
     ASSERT(!oldDocument.numberOfIntersectionObservers());
 
-    ensureWrapperForAdoptedNodeWithForeignGlobalObjectIfNeeded(*this, oldDocument, newDocument);
-
     if (usesNullCustomElementRegistry() && !newDocument.usesNullCustomElementRegistry()) [[unlikely]]
         clearUsesNullCustomElementRegistry();
 
@@ -2336,8 +2314,6 @@ void Node::moveNodeToNewDocumentFastCase(Document& oldDocument, Document& newDoc
 
 void Node::moveNodeToNewDocumentSlowCase(Document& oldDocument, Document& newDocument)
 {
-    ensureWrapperForAdoptedNodeWithForeignGlobalObjectIfNeeded(*this, oldDocument, newDocument);
-
     newDocument.incrementReferencingNodeCount();
     oldDocument.decrementReferencingNodeCount();
 
@@ -2734,7 +2710,7 @@ void Node::dispatchDOMActivateEvent(Event& underlyingClickEvent)
     ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
     auto* uiEvent = dynamicDowncast<UIEvent>(underlyingClickEvent);
     int detail = uiEvent ? uiEvent->detail() : 0;
-    Ref event = UIEvent::create(eventNames().DOMActivateEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes, document().windowProxy(), detail);
+    Ref event = UIEvent::create(eventNames().DOMActivateEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes, document().window(), detail);
     event->setUnderlyingEvent(&underlyingClickEvent);
     dispatchScopedEvent(event);
     if (event->defaultHandled())
@@ -3027,11 +3003,6 @@ void Node::setUsesEffectiveTextDirection(bool value)
 bool Node::inRenderedDocument() const
 {
     return isConnected() && document().hasLivingRenderTree();
-}
-
-void Node::notifyInspectorOfRendererChange()
-{
-    InspectorInstrumentation::didChangeRendererForDOMNode(*this);
 }
 
 ScriptExecutionContext* Node::scriptExecutionContext() const

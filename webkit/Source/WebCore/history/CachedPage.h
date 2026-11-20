@@ -73,7 +73,6 @@ public:
     std::optional<BackForwardItemIdentifier> itemID() const { return m_itemID; }
 
 private:
-    void restoreNavigationAPIHistoryItems(LocalFrame&, BackForwardController*);
 
     WeakRef<Page> m_page;
     MonotonicTime m_expirationTime;

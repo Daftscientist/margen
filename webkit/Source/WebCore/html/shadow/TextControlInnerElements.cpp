@@ -46,7 +46,6 @@
 #include "RenderTheme.h"
 #include "RenderView.h"
 #include "ResolvedStyle.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+SettersInlines.h"

@@ -33,7 +33,6 @@
 #include "Event.h"
 #include "EventNames.h"
 #include "EventTargetInlines.h"
-#include "ExceptionOr.h"
 #include "KeyboardEvent.h"
 #include "LocalDOMWindow.h"
 #include "ScriptExecutionContext.h"
@@ -49,31 +48,6 @@ RefPtr<CloseWatcher> CloseWatcher::create(Document& document)
         return nullptr;
 
     return CloseWatcher::establish(document);
-}
-
-ExceptionOr<Ref<CloseWatcher>> CloseWatcher::create(ScriptExecutionContext& context, const Options& options)
-{
-    RefPtr document = dynamicDowncast<Document>(context);
-    if (!document->isFullyActive())
-        return Exception { ExceptionCode::InvalidStateError, "Document is not fully active."_s };
-
-    Ref watcher = CloseWatcher::establish(*document);
-
-    if (RefPtr signal = options.signal) {
-        if (signal->aborted()) {
-            watcher->m_active = false;
-            Ref manager = protect(document->window())->closeWatcherManager();
-            manager->remove(watcher.get());
-        } else {
-            watcher->m_signal = signal;
-            watcher->m_signalAlgorithm = signal->addAlgorithm([weakWatcher = WeakPtr { watcher.get() }](JSC::JSValue) mutable {
-                if (RefPtr watcher = weakWatcher.get())
-                    watcher->destroy();
-            });
-        }
-    }
-
-    return watcher;
 }
 
 Ref<CloseWatcher> CloseWatcher::establish(Document& document)
@@ -99,11 +73,6 @@ CloseWatcher::~CloseWatcher() = default;
 ScriptExecutionContext* CloseWatcher::scriptExecutionContext() const
 {
     return ActiveDOMObject::scriptExecutionContext();
-}
-
-void CloseWatcher::requestClose()
-{
-    requestToClose(RequireHistoryActionActivation::No);
 }
 
 bool CloseWatcher::requestToClose(RequireHistoryActionActivation requireHistoryActionActivation)
@@ -152,9 +121,6 @@ void CloseWatcher::destroy()
     }
 
     m_active = false;
-
-    if (RefPtr signal = m_signal)
-        signal->removeAlgorithm(m_signalAlgorithm);
 }
 
 void CloseWatcher::eventListenersDidChange()

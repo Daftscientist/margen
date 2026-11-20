@@ -26,10 +26,8 @@
 #include <WebCore/MediaList.h>
 #include <WebCore/MediaQuery.h>
 #include <WebCore/StyleSheet.h>
-#include <WebCore/WebCoreOpaqueRoot.h>
 #include <memory>
 #include <wtf/CheckedPtr.h>
-#include <wtf/Lock.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/TypeCasts.h>
 #include <wtf/WeakHashSet.h>
@@ -45,7 +43,6 @@ class CSSRule;
 class CSSStyleSheet;
 class CachedCSSStyleSheet;
 class ContainerNode;
-class DeferredPromise;
 class Document;
 class Element;
 class WeakPtrImplWithEventTargetData;
@@ -91,7 +88,6 @@ public:
     WEBCORE_EXPORT ExceptionOr<int> addRule(const String& selector, const String& style, std::optional<unsigned> index);
     ExceptionOr<void> removeRule(unsigned index) { return deleteRule(index); }
 
-    void replace(String&&, Ref<DeferredPromise>&&);
     ExceptionOr<void> replaceSync(String&&);
 
     bool wasMutated() const { return m_wasMutated; }
@@ -163,8 +159,6 @@ public:
     String cssText(const CSS::SerializationContext&);
     void getChildStyleSheets(HashSet<Ref<CSSStyleSheet>>&);
 
-    WebCoreOpaqueRoot opaqueRootForGCThread() override;
-
     bool NODELETE isDetached() const;
 
 private:
@@ -191,7 +185,6 @@ private:
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_constructorDocument;
     WeakHashSet<ContainerNode, WeakPtrImplWithEventTargetData> m_adoptingTreeScopes;
 
-    mutable Lock m_opaqueRootLockForGC;
     CheckedPtr<Node> m_ownerNode;
     CheckedPtr<CSSImportRule> m_ownerRule;
 

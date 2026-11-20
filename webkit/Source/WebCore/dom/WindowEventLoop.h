@@ -36,7 +36,6 @@
 
 namespace WebCore {
 
-class CustomElementQueue;
 class Document;
 class HTMLSlotElement;
 class MutationObserver;
@@ -59,12 +58,6 @@ public:
     HashSet<Ref<MutationObserver>>& suspendedMutationObservers() LIFETIME_BOUND { return m_suspendedObservers; }
     void removeMutationObserversForContext(ScriptExecutionContext&);
 
-    CustomElementQueue& backupElementQueue();
-
-    void scheduleIdlePeriod();
-    void opportunisticallyRunIdleCallbacks(std::optional<MonotonicTime> deadline = std::nullopt);
-    MonotonicTime computeIdleDeadline();
-
     WEBCORE_EXPORT static void breakToAllowRenderingUpdate();
 
 private:
@@ -75,18 +68,10 @@ private:
     bool isContextThread() const final;
     MicrotaskQueue& microtaskQueue() final;
 
-    void startIdlePeriod(MonotonicTime);
-    bool shouldEndIdlePeriod();
-    std::optional<MonotonicTime> nextScheduledWorkTime() const;
-    std::optional<MonotonicTime> nextRenderingTime() const;
     void didReachTimeToRun();
-    void didFireIdleTimer();
-
-    void decayIdleCallbackDuration() { m_expectedIdleCallbackDuration /= 2; }
 
     String m_agentClusterKey;
     Timer m_timer;
-    Timer m_idleTimer;
     RefPtr<MicrotaskQueue> m_microtaskQueue;
     // Each task scheduled in event loop is associated with a document so that it can be suspened or stopped
     // when the associated document is suspened or stopped. This task group is used to schedule a task
@@ -98,12 +83,6 @@ private:
     Vector<GCReachableRef<HTMLSlotElement>> m_signalSlotList; // https://dom.spec.whatwg.org/#signal-slot-list
     HashSet<Ref<MutationObserver>> m_activeObservers;
     HashSet<Ref<MutationObserver>> m_suspendedObservers;
-
-    std::unique_ptr<CustomElementQueue> m_customElementQueue;
-    bool m_processingBackupElementQueue { false };
-
-    MonotonicTime m_lastIdlePeriodStartTime;
-    Seconds m_expectedIdleCallbackDuration { 4_ms };
 };
 
 } // namespace WebCore

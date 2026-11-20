@@ -26,7 +26,6 @@
 
 #include <WebCore/Node.h>
 #include <WebCore/QualifiedName.h>
-#include <wtf/Lock.h>
 
 namespace WebCore {
 
@@ -55,8 +54,6 @@ public:
 
     void attachToElement(Element&);
     void detachFromElementWithValue(const AtomString&);
-    
-    template<typename Visitor> void visitOwnerElementInGCThread(Visitor&);
 
     const AtomString& NODELETE namespaceURI() const LIFETIME_BOUND final { return m_name.namespaceURI(); }
     const AtomString& NODELETE localName() const LIFETIME_BOUND final { return m_name.localName(); }
@@ -82,7 +79,6 @@ private:
     QualifiedName m_name;
     AtomString m_standaloneValue;
     RefPtr<MutableStyleProperties> m_style;
-    mutable Lock m_elementLockForGC;
 };
 
 } // namespace WebCore

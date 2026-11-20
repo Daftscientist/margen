@@ -45,19 +45,15 @@ class LocalFrame;
 class ResourceRequest;
 
 enum class ContentSecurityPolicyImposition : uint8_t;
-enum class ViolationReportType : uint8_t;
 
 class PingLoader {
 public:
     static void loadImage(LocalFrame&, URL&&);
     static void sendPing(LocalFrame&, URL&& pingURL, const URL& destinationURL);
-    WEBCORE_EXPORT static void sendViolationReport(LocalFrame&, URL&& reportURL, Ref<FormData>&& report, ViolationReportType);
-
-    static String sanitizeURLForReport(const URL&);
 
 private:
     enum class ShouldFollowRedirects : bool { No, Yes };
-    static void startPingLoad(LocalFrame&, ResourceRequest&, HTTPHeaderMap&& originalRequestHeaders, ShouldFollowRedirects, ContentSecurityPolicyImposition, ReferrerPolicy, std::optional<ViolationReportType> = std::nullopt);
+    static void startPingLoad(LocalFrame&, ResourceRequest&, HTTPHeaderMap&& originalRequestHeaders, ShouldFollowRedirects, ContentSecurityPolicyImposition, ReferrerPolicy);
 };
 
 } // namespace WebCore

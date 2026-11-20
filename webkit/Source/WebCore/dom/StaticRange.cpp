@@ -27,9 +27,6 @@
 #include "StaticRange.h"
 
 #include "ContainerNodeInlines.h"
-#include "JSNode.h"
-#include "WebCoreOpaqueRootInlines.h"
-#include <JavaScriptCore/AbstractSlotVisitorInlines.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -67,12 +64,6 @@ ExceptionOr<Ref<StaticRange>> StaticRange::create(Init&& init)
     if (isDocumentTypeOrAttr(init.startContainer) || isDocumentTypeOrAttr(init.endContainer))
         return Exception { ExceptionCode::InvalidNodeTypeError };
     return create({ { WTF::move(init.startContainer), init.startOffset }, { WTF::move(init.endContainer), init.endOffset } });
-}
-
-void StaticRange::visitNodesInGCThread(JSC::AbstractSlotVisitor& visitor) const
-{
-    addWebCoreOpaqueRoot(visitor, start.container.get());
-    addWebCoreOpaqueRoot(visitor, end.container.get());
 }
 
 bool StaticRange::computeValidity() const

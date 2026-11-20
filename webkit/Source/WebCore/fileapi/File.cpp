@@ -28,7 +28,6 @@
 
 #include "BlobURL.h"
 #include "MIMETypeRegistry.h"
-#include <JavaScriptCore/ArrayBufferView.h>
 #include "ThreadableBlobRegistry.h"
 #include <wtf/DateMath.h>
 #include <wtf/FileSystem.h>
@@ -73,21 +72,6 @@ File::File(ScriptExecutionContext* context, URL&& url, String&& type, String&& p
     , m_path(WTF::move(path))
     , m_name(WTF::move(name))
     , m_fileID(fileID)
-{
-}
-
-File::File(DeserializationContructor, ScriptExecutionContext* context, const String& path, const URL& url, const String& type, const String& name, const std::optional<int64_t>& lastModified)
-    : Blob(deserializationContructor, context, url, type, { }, 0, path)
-    , m_path(path)
-    , m_name(name)
-    , m_lastModifiedDateOverride(lastModified)
-{
-}
-
-File::File(ScriptExecutionContext& context, Vector<BlobPartVariant>&& blobPartVariants, const String& filename, const PropertyBag& propertyBag)
-    : Blob(context, WTF::move(blobPartVariants), propertyBag)
-    , m_name(filename)
-    , m_lastModifiedDateOverride(propertyBag.lastModified.value_or(WallTime::now().secondsSinceEpoch().milliseconds()))
 {
 }
 

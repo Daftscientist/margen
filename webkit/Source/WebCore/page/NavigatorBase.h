@@ -36,13 +36,7 @@
 
 namespace WebCore {
 
-class GPU;
 class ScriptExecutionContext;
-class ServiceWorkerContainer;
-class StorageManager;
-class WebCoreOpaqueRoot;
-class WebLockManager;
-template<typename> class ExceptionOr;
 
 class NavigatorBase : public RefCounted<NavigatorBase>, public ContextDestructionObserver, public CanMakeCheckedPtr<NavigatorBase> {
     WTF_MAKE_TZONE_ALLOCATED(NavigatorBase);
@@ -54,42 +48,14 @@ public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
 
-    static String appName();
-    String appVersion() const;
     virtual const String& userAgent() const = 0;
     virtual String platform() const;
-
-    static String appCodeName();
-    static String product();
-    static String productSub();
-    static String vendor();
-    static String NODELETE vendorSub();
-
-    virtual bool onLine() const = 0;
 
     static String language();
     static Vector<String> languages();
 
-    StorageManager& storage();
-    WebLockManager& locks();
-
-    int hardwareConcurrency(ScriptExecutionContext&);
-
 protected:
     explicit NavigatorBase(ScriptExecutionContext*);
-
-private:
-    RefPtr<StorageManager> m_storageManager;
-    RefPtr<WebLockManager> m_webLockManager;
-
-public:
-    ServiceWorkerContainer& serviceWorker();
-    ExceptionOr<ServiceWorkerContainer&> serviceWorker(ScriptExecutionContext&);
-
-private:
-    std::unique_ptr<ServiceWorkerContainer> m_serviceWorkerContainer;
 };
-
-WebCoreOpaqueRoot NODELETE root(NavigatorBase*);
 
 } // namespace WebCore

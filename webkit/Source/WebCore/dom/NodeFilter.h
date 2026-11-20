@@ -26,7 +26,6 @@
 
 #include <WebCore/ActiveDOMCallback.h>
 #include <WebCore/CallbackResult.h>
-#include <WebCore/WebCoreOpaqueRoot.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
@@ -79,7 +78,5 @@ public:
         SHOW_NOTATION                  = 0x00000800
     };
 };
-
-inline WebCoreOpaqueRoot root(NodeFilter* filter) { return WebCoreOpaqueRoot { filter }; }
 
 } // namespace WebCore

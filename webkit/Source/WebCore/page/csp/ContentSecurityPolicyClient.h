@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include <JavaScriptCore/ConsoleTypes.h>
+#include <WebCore/ConsoleTypes.h>
 #include <WebCore/SecurityPolicyViolationEvent.h>
 #include <wtf/text/WTFString.h>
 

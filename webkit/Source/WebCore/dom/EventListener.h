@@ -24,12 +24,6 @@
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
 #include <wtf/WeakPtr.h>
 
-namespace JSC {
-class AbstractSlotVisitor;
-class JSObject;
-class SlotVisitor;
-}
-
 namespace WebCore {
 
 class ScriptExecutionContext;
@@ -39,7 +33,6 @@ class EventTarget;
 class EventListener : public RefCountedAndCanMakeWeakPtr<EventListener> {
 public:
     enum Type : uint8_t {
-        JSEventListenerType,
         ImageEventListenerType,
         ObjCEventListenerType,
         CPPEventListenerType,
@@ -47,7 +40,6 @@ public:
         GObjectEventListenerType,
         NativeEventListenerType,
         SVGTRefTargetEventListenerType,
-        PDFJSDocumentEventListenerType,
     };
 
     virtual ~EventListener() = default;
@@ -55,18 +47,12 @@ public:
 
     virtual void handleEvent(ScriptExecutionContext&, Event&) = 0;
 
-    virtual void visitJSFunctionInGCThread(JSC::AbstractSlotVisitor&) { }
-    virtual void visitJSFunctionInGCThread(JSC::SlotVisitor&) { }
-
     virtual bool isAttribute() const { return false; }
     Type type() const { return m_type; }
 
 #if ASSERT_ENABLED
     virtual void checkValidityForEventTarget(EventTarget&) { }
 #endif
-
-    virtual JSC::JSObject* jsFunction() const { return nullptr; }
-    virtual JSC::JSObject* wrapper() const { return nullptr; }
 
 protected:
     explicit EventListener(Type type)

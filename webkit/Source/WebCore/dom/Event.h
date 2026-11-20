@@ -27,7 +27,6 @@
 #include <WebCore/EventInit.h>
 #include <WebCore/EventInterfaces.h>
 #include <WebCore/EventOptions.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/Lock.h>
 #include <wtf/MonotonicTime.h>
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
@@ -39,17 +38,13 @@ namespace WTF {
 class TextStream;
 }
 
-namespace JSC {
-class JSGlobalObject;
-}
-
 namespace WebCore {
 
 class EventPath;
 class EventTarget;
 class ScriptExecutionContext;
 
-class Event : public ScriptWrappable, public RefCountedAndCanMakeWeakPtr<Event> {
+class Event : public RefCountedAndCanMakeWeakPtr<Event> {
     WTF_MAKE_TZONE_ALLOCATED(Event);
 public:
     using IsTrusted = EventIsTrusted;
@@ -97,7 +92,7 @@ public:
     MonotonicTime timeStamp() const { return m_createTime; }
 
     void NODELETE setEventPath(const EventPath&);
-    Vector<Ref<EventTarget>> composedPath(JSC::JSGlobalObject&) const;
+    Vector<Ref<EventTarget>> composedPath() const;
 
     void stopPropagation() { m_propagationStopped = true; }
     void stopImmediatePropagation() { m_immediatePropagationStopped = true; }
@@ -150,8 +145,6 @@ public:
 
     bool isTrustedForBindings() const { return m_isTrusted || m_isTrustedForBindingsOnly; }
 
-    template<typename Visitor> void visitInGCThread(Visitor&);
-
 protected:
     explicit Event(enum EventInterfaceType, IsTrusted = IsTrusted::No);
     Event(enum EventInterfaceType, const AtomString& type, CanBubble, IsCancelable, IsComposed = IsComposed::No);
@@ -190,8 +183,6 @@ private:
     unsigned m_isConstructedFromInitializer : 1 { false };
 
     unsigned m_eventInterface : 7 { 0 };
-
-    Lock m_targetLock;
 
     AtomString m_type;
 

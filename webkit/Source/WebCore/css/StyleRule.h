@@ -24,7 +24,6 @@
 #include <WebCore/CSSSelector.h>
 #include <WebCore/CSSSelectorList.h>
 #include <WebCore/CSSVariableData.h>
-#include <WebCore/CompiledSelector.h>
 #include <WebCore/ContainerQuery.h>
 #include <WebCore/FontFeatureValues.h>
 #include <WebCore/FontPaletteValues.h>

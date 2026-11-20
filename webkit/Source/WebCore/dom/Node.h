@@ -28,7 +28,6 @@
 #include <WebCore/NodeIdentifier.h>
 #include <WebCore/NodeType.h>
 #include <WebCore/StyleValidity.h>
-#include <WebCore/WebCoreOpaqueRoot.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/CheckedRef.h>
 #include <wtf/CompactPointerTuple.h>
@@ -76,7 +75,6 @@ class SVGQualifiedName;
 class ShadowRoot;
 class TouchEvent;
 class TreeScope;
-class WebCoreOpaqueRoot;
 
 struct SerializedNode;
 
@@ -310,8 +308,6 @@ public:
     };
     Node& NODELETE getRootNode(const GetRootNodeOptions&) const;
 
-    inline WebCoreOpaqueRoot opaqueRoot() const final { return WebCoreOpaqueRoot { m_shadowIncludingRoot }; }
-
     template<typename T, typename Task> static void queueTaskKeepingNodeAlive(T&, TaskSource, Task&&);
     void queueTaskToDispatchEvent(TaskSource, Ref<Event>&&);
 
@@ -380,7 +376,6 @@ public:
     WEBCORE_EXPORT bool isContentEditable() const;
     bool isContentRichlyEditable() const;
 
-    WEBCORE_EXPORT void inspect();
 
     enum class UserSelectAllTreatment : bool { NotEditable, Editable };
     bool hasEditableStyle(UserSelectAllTreatment treatment = UserSelectAllTreatment::NotEditable) const
@@ -802,8 +797,6 @@ private:
     void moveNodeToNewDocumentFastCase(Document& oldDocument, Document& newDocument);
     void moveNodeToNewDocumentSlowCase(Document& oldDocument, Document& newDocument);
     void adoptCustomElementRegistryIntoScopedRegistryDocument();
-
-    WEBCORE_EXPORT void notifyInspectorOfRendererChange();
 
 #if ASSERT_ENABLED
     mutable bool m_inRemovedLastRefFunction { false };

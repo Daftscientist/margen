@@ -49,7 +49,7 @@ public:
         DOM_KEY_LOCATION_NUMPAD = 0x03
     };
 
-    WEBCORE_EXPORT static Ref<KeyboardEvent> create(const PlatformKeyboardEvent&, RefPtr<WindowProxy>&&);
+    WEBCORE_EXPORT static Ref<KeyboardEvent> create(const PlatformKeyboardEvent&, RefPtr<DOMWindow>&&);
     static Ref<KeyboardEvent> createForBindings();
 
     struct Init : public EventModifierInit {
@@ -70,7 +70,7 @@ public:
 
     virtual ~KeyboardEvent();
     
-    WEBCORE_EXPORT void initKeyboardEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<WindowProxy>&&,
+    WEBCORE_EXPORT void initKeyboardEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<DOMWindow>&&,
         const AtomString& keyIdentifier, unsigned location,
         bool ctrlKey, bool altKey, bool shiftKey, bool metaKey);
     
@@ -101,7 +101,7 @@ public:
 
 private:
     KeyboardEvent();
-    KeyboardEvent(const PlatformKeyboardEvent&, RefPtr<WindowProxy>&&);
+    KeyboardEvent(const PlatformKeyboardEvent&, RefPtr<DOMWindow>&&);
     KeyboardEvent(const AtomString&, const Init&, IsTrusted = IsTrusted::No);
 
     std::unique_ptr<PlatformKeyboardEvent> m_underlyingPlatformEvent;

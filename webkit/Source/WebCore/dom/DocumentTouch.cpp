@@ -33,11 +33,10 @@
 #include "LocalFrame.h"
 #include "Touch.h"
 #include "TouchList.h"
-#include "WindowProxy.h"
 
 namespace WebCore {
 
-Ref<Touch> DocumentTouch::createTouch(Document& document, RefPtr<WindowProxy>&& window, EventTarget* target, int identifier, double pageX, double pageY, double screenX, double screenY, double radiusX, double radiusY, float rotationAngle, float force)
+Ref<Touch> DocumentTouch::createTouch(Document& document, RefPtr<DOMWindow>&& window, EventTarget* target, int identifier, double pageX, double pageY, double screenX, double screenY, double radiusX, double radiusY, float rotationAngle, float force)
 {
     RefPtr<LocalFrame> frame;
     if (window)

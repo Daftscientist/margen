@@ -41,8 +41,6 @@
 #include "ElementInlines.h"
 #include "FrameSnapshotting.h"
 #include "HostWindow.h"
-#include "JSDOMPromise.h"
-#include "JSDOMPromiseDeferred.h"
 #include "LayoutRect.h"
 #include "Logging.h"
 #include "PlatformScreen.h"
@@ -77,39 +75,14 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(CapturedElement);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ViewTransitionParams);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ViewTransition);
 
-ViewTransition::ViewTransition(Document& document, RefPtr<ViewTransitionUpdateCallback>&& updateCallback, Vector<AtomString>&& initialActiveTypes)
-    : ActiveDOMObject(document)
-    , m_updateCallback(WTF::move(updateCallback))
-    , m_ready(createPromiseAndWrapper(document))
-    , m_updateCallbackDone(createPromiseAndWrapper(document))
-    , m_finished(createPromiseAndWrapper(document))
-    , m_types(ViewTransitionTypeSet::create(document, WTF::move(initialActiveTypes)))
-{
-    document.registerForVisibilityStateChangedCallbacks(*this);
-}
-
 ViewTransition::ViewTransition(Document& document, Vector<AtomString>&& initialActiveTypes)
     : ActiveDOMObject(document)
     , m_isCrossDocument(true)
-    , m_ready(createPromiseAndWrapper(document))
-    , m_updateCallbackDone(createPromiseAndWrapper(document))
-    , m_finished(createPromiseAndWrapper(document))
     , m_types(ViewTransitionTypeSet::create(document, WTF::move(initialActiveTypes)))
 {
 }
 
-
 ViewTransition::~ViewTransition() = default;
-
-Ref<ViewTransition> ViewTransition::createSamePage(Document& document, RefPtr<ViewTransitionUpdateCallback>&& updateCallback, Vector<AtomString>&& initialActiveTypes)
-{
-    Ref viewTransition = adoptRef(*new ViewTransition(document, WTF::move(updateCallback), WTF::move(initialActiveTypes)));
-
-    LOG_WITH_STREAM(ViewTransitions, stream << "ViewTransition::createSamePage created transition " << viewTransition.ptr());
-
-    viewTransition->suspendIfNeeded();
-    return viewTransition;
-}
 
 // https://www.w3.org/TR/css-view-transitions-2/#resolve-inbound-cross-document-view-transition
 RefPtr<ViewTransition> ViewTransition::resolveInboundCrossDocumentViewTransition(Document& document, std::unique_ptr<ViewTransitionParams> inboundViewTransitionParams)
@@ -142,7 +115,6 @@ RefPtr<ViewTransition> ViewTransition::resolveInboundCrossDocumentViewTransition
 
     document.setActiveViewTransition(protect(viewTransition));
 
-    protect(viewTransition->m_updateCallbackDone.second)->resolve();
     viewTransition->m_phase = ViewTransitionPhase::UpdateCallbackCalled;
 
     return viewTransition;
@@ -165,28 +137,14 @@ Ref<ViewTransition> ViewTransition::setupCrossDocumentViewTransition(Document& d
     return viewTransition;
 }
 
-DOMPromise& ViewTransition::ready()
-{
-    return m_ready.first.get();
-}
-
-DOMPromise& ViewTransition::updateCallbackDone()
-{
-    return m_updateCallbackDone.first.get();
-}
-
-DOMPromise& ViewTransition::finished()
-{
-    return m_finished.first.get();
-}
-
 // https://drafts.csswg.org/css-view-transitions/#skip-the-view-transition
-void ViewTransition::skipViewTransition(ExceptionOr<JSC::JSValue>&& reason)
+void ViewTransition::skipViewTransition(Exception&& reason)
 {
     if (!document())
         return;
 
-    LOG_WITH_STREAM(ViewTransitions, stream << "ViewTransition " << this << " skipViewTransition - phase " << m_phase);
+    LOG_WITH_STREAM(ViewTransitions, stream << "ViewTransition " << this << " skipViewTransition - phase " << m_phase << " - " << reason.message());
+    UNUSED_PARAM(reason);
 
     ASSERT(m_phase != ViewTransitionPhase::Done);
 
@@ -194,12 +152,9 @@ void ViewTransition::skipViewTransition(ExceptionOr<JSC::JSValue>&& reason)
     if (m_phase < ViewTransitionPhase::UpdateCallbackCalled) {
         protect(document->eventLoop())->queueTask(TaskSource::DOMManipulation, [weakThis = WeakPtr { *this }] {
             RefPtr protectedThis = weakThis.get();
-            if (protectedThis && protect(protectedThis->document())->globalObject())
+            if (protectedThis && protectedThis->document())
                 protectedThis->callUpdateCallback();
         });
-
-        if (m_isCrossDocument)
-            protect(m_updateCallbackDone.second)->resolve();
     }
 
     document->clearRenderingIsSuppressedForViewTransition();
@@ -208,33 +163,6 @@ void ViewTransition::skipViewTransition(ExceptionOr<JSC::JSValue>&& reason)
         clearViewTransition();
 
     m_phase = ViewTransitionPhase::Done;
-
-    if (reason.hasException())
-        protect(m_ready.second)->reject(reason.releaseException());
-    else {
-        protect(m_ready.second)->rejectWithCallback([&] (auto&) {
-            return reason.releaseReturnValue();
-        }, RejectAsHandled::Yes);
-    }
-
-    protect(m_updateCallbackDone.first)->whenSettled([this, protectedThis = Ref { *this }] {
-        if (isContextStopped())
-            return;
-
-        switch (protect(m_updateCallbackDone.first)->status()) {
-        case DOMPromise::Status::Fulfilled:
-            protect(m_finished.second)->resolve();
-            break;
-        case DOMPromise::Status::Rejected:
-            protect(m_finished.second)->rejectWithCallback([this, protectedThis = Ref { *this }] (auto&) {
-            return m_updateCallbackDone.first->result();
-            }, RejectAsHandled::Yes);
-            break;
-        case DOMPromise::Status::Pending:
-            ASSERT_NOT_REACHED();
-            break;
-        }
-    });
 }
 
 bool ViewTransition::virtualHasPendingActivity() const
@@ -261,61 +189,6 @@ void ViewTransition::callUpdateCallback()
 
     if (m_phase != ViewTransitionPhase::Done)
         m_phase = ViewTransitionPhase::UpdateCallbackCalled;
-
-    if (m_isCrossDocument)
-        return;
-
-    Ref document = *this->document();
-    Ref callbackPromise = [&] -> Ref<DOMPromise> {
-        if (!m_updateCallback) {
-            auto promiseAndWrapper = createPromiseAndWrapper(document);
-            protect(promiseAndWrapper.second)->resolve();
-            return WTF::move(promiseAndWrapper.first);
-        }
-
-        auto result = protect(m_updateCallback)->invoke();
-        if (result.type() != CallbackResultType::Success || result.returnValue()->isSuspended()) {
-            auto promiseAndWrapper = createPromiseAndWrapper(document);
-            // FIXME: First case should reject with `ExceptionCode::ExistingExceptionError`.
-            if (result.type() == CallbackResultType::ExceptionThrown)
-                protect(promiseAndWrapper.second)->reject(ExceptionCode::TypeError);
-            else
-                protect(promiseAndWrapper.second)->reject();
-            return WTF::move(promiseAndWrapper.first);
-        }
-
-        return result.releaseReturnValue();
-    }();
-
-    callbackPromise->whenSettledWithResult([weakThis = WeakPtr { *this }](auto*, bool isFulfilled, auto result) mutable {
-        RefPtr protectedThis = weakThis.get();
-        if (!protectedThis)
-            return;
-        protectedThis->m_updateCallbackTimeout = nullptr;
-        if (isFulfilled) {
-            protect(protectedThis->m_updateCallbackDone.second)->resolve();
-            protectedThis->activateViewTransition();
-            return;
-        }
-
-        protect(protectedThis->m_updateCallbackDone.second)->rejectWithCallback([&result] (auto&) {
-            return result;
-        }, RejectAsHandled::No);
-        if (protectedThis->m_phase == ViewTransitionPhase::Done)
-            return;
-        protectedThis->m_ready.second->markAsHandled();
-        protectedThis->skipViewTransition(WTF::move(result));
-    });
-
-    m_updateCallbackTimeout = protect(document->eventLoop())->scheduleTask(defaultTimeout, TaskSource::DOMManipulation, [weakThis = WeakPtr { *this }] {
-        RefPtr protectedThis = weakThis.get();
-        LOG_WITH_STREAM(ViewTransitions, stream << "ViewTransition " << protectedThis.get() << " update callback timed out");
-        if (!protectedThis)
-            return;
-        if (protectedThis->m_phase == ViewTransitionPhase::Done)
-            return;
-        protectedThis->skipViewTransition(Exception { ExceptionCode::TimeoutError, "View transition update callback timed out."_s });
-    });
 }
 
 // https://drafts.csswg.org/css-view-transitions/#setup-view-transition-algorithm
@@ -806,8 +679,6 @@ void ViewTransition::activateViewTransition()
     // as part of captureNewState.
     updatePseudoElementStylesWrite();
     updatePseudoElementRenderers();
-
-    protect(m_ready.second)->resolve();
 }
 
 // https://drafts.csswg.org/css-view-transitions/#handle-transition-frame-algorithm
@@ -849,7 +720,6 @@ void ViewTransition::handleTransitionFrame()
     if (!hasActiveAnimations) {
         m_phase = ViewTransitionPhase::Done;
         clearViewTransition();
-        protect(m_finished.second)->resolve();
         return;
     }
 

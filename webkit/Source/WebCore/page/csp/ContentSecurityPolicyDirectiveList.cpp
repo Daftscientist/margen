@@ -51,21 +51,6 @@ template<typename CharacterType> static bool NODELETE isDirectiveValueCharacter(
     return isASCIIWhitespace(c) || (c >= 0x21 && c <= 0x7e); // Whitespace + VCHAR
 }
 
-static inline bool NODELETE checkEval(ContentSecurityPolicySourceListDirective* directive)
-{
-    return !directive || directive->allowEval();
-}
-
-static inline bool NODELETE checkTrustedEval(ContentSecurityPolicySourceListDirective* directive)
-{
-    return !directive || directive->allowTrustedEval();
-}
-
-static inline bool NODELETE checkWasmEval(ContentSecurityPolicySourceListDirective* directive)
-{
-    return !directive || directive->allowWasmEval();
-}
-
 static inline bool NODELETE checkInline(ContentSecurityPolicySourceListDirective* directive)
 {
     return !directive || directive->allowInline();
@@ -158,15 +143,6 @@ std::unique_ptr<ContentSecurityPolicyDirectiveList> ContentSecurityPolicyDirecti
     auto directives = makeUnique<ContentSecurityPolicyDirectiveList>(policy, type);
     directives->parse(header, from);
 
-    if (!checkEval(directives->operativeDirective(directives->m_scriptSrc.get(), ContentSecurityPolicyDirectiveNames::scriptSrc)))
-        directives->setEvalDisabledErrorMessage(makeString("Refused to evaluate a string as JavaScript because 'unsafe-eval' or 'trusted-types-eval' is not an allowed source of script in the following Content Security Policy directive: \""_s, directives->operativeDirective(directives->m_scriptSrc.get(), ContentSecurityPolicyDirectiveNames::scriptSrc)->text(), "\".\n"_s));
-
-    if (checkTrustedEval(directives->operativeDirective(directives->m_scriptSrc.get(), ContentSecurityPolicyDirectiveNames::scriptSrc)))
-        directives->setTrustedEvalEnabled(true);
-
-    if (!checkWasmEval(directives->operativeDirective(directives->m_scriptSrc.get(), ContentSecurityPolicyDirectiveNames::scriptSrc)))
-        directives->setWebAssemblyDisabledErrorMessage(makeString("Refused to create a WebAssembly object because 'unsafe-eval' or 'wasm-unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: \""_s, directives->operativeDirective(directives->m_scriptSrc.get(), ContentSecurityPolicyDirectiveNames::scriptSrc)->text(), "\".\n"_s));
-
     if (directives->isReportOnly() && (directives->reportToTokens().isEmpty() && directives->reportURIs().isEmpty()))
         policy.reportMissingReportToTokens(header);
 
@@ -218,14 +194,6 @@ ContentSecurityPolicySourceListDirective* ContentSecurityPolicyDirectiveList::op
         return directive;
     }
     return operativeDirective(m_styleSrc.get(), nameForReporting);
-}
-
-const ContentSecurityPolicyDirective* ContentSecurityPolicyDirectiveList::violatedDirectiveForUnsafeEval() const
-{
-    auto* operativeDirective = this->operativeDirective(m_scriptSrc.get(), ContentSecurityPolicyDirectiveNames::scriptSrc);
-    if (checkEval(operativeDirective))
-        return nullptr;
-    return operativeDirective;
 }
 
 const ContentSecurityPolicyDirective* ContentSecurityPolicyDirectiveList::violatedDirectiveForUnsafeInlineScriptElement(const String& nonce, const Vector<ContentSecurityPolicyHash>& hashes) const
@@ -455,14 +423,6 @@ const ContentSecurityPolicyDirective* ContentSecurityPolicyDirectiveList::violat
     return operativeDirective;
 }
 
-const ContentSecurityPolicyDirective* ContentSecurityPolicyDirectiveList::violatedDirectiveForTrustedTypesPolicy(const String& value, bool isDuplicate, AllowTrustedTypePolicy& details) const
-{
-    auto* directive = m_trustedTypes.get();
-    if (!directive || directive->allows(value, isDuplicate, details))
-        return nullptr;
-    return directive;
-}
-
 // policy            = directive-list
 // directive-list    = [ directive *( ";" [ directive ] ) ]
 //
@@ -608,35 +568,6 @@ void ContentSecurityPolicyDirectiveList::parseReportTo(ParsedDirective&& directi
     });
 }
 
-void ContentSecurityPolicyDirectiveList::parseRequireTrustedTypesFor(ParsedDirective&& directive)
-{
-    if (m_requireTrustedTypesForScript) {
-        m_policy->reportDuplicateDirective(directive.name);
-        return;
-    }
-
-    readCharactersForParsing(directive.value, [&](auto buffer) {
-        while (buffer.hasCharactersRemaining()) {
-            skipWhile<isASCIIWhitespace>(buffer);
-            if (buffer.atEnd()) {
-                m_policy->reportEmptyRequireTrustedTypesForDirective();
-                continue;
-            }
-
-            auto begin = buffer.position();
-            if (skipExactlyIgnoringASCIICase(buffer, "'script'"_s) && (buffer.atEnd() || isASCIIWhitespace(*buffer)))
-                m_requireTrustedTypesForScript = true;
-            else {
-                skipWhile<isNotASCIIWhitespace>(buffer);
-                m_policy->reportInvalidTrustedTypesSinkGroup(std::span { begin, buffer.position() });
-                continue;
-            }
-
-            ASSERT(buffer.atEnd() || isASCIIWhitespace(*buffer));
-        }
-    });
-}
-
 template<class CSPDirectiveType>
 void ContentSecurityPolicyDirectiveList::setCSPDirective(ParsedDirective&& directive, std::unique_ptr<CSPDirectiveType>& existingDirective)
 {
@@ -757,10 +688,6 @@ void ContentSecurityPolicyDirectiveList::addDirective(ParsedDirective&& directiv
         setUpgradeInsecureRequests(WTF::move(directive));
     else if (directive.name == ContentSecurityPolicyDirectiveNames::blockAllMixedContent)
         setBlockAllMixedContentEnabled(WTF::move(directive));
-    else if (directive.name == ContentSecurityPolicyDirectiveNames::trustedTypes)
-        setCSPDirective<ContentSecurityPolicyTrustedTypesDirective>(WTF::move(directive), m_trustedTypes);
-    else if (directive.name == ContentSecurityPolicyDirectiveNames::requireTrustedTypesFor)
-        parseRequireTrustedTypesFor(WTF::move(directive));
     else
         m_policy->reportUnsupportedDirective(WTF::move(directive.name));
 }
@@ -778,10 +705,6 @@ bool ContentSecurityPolicyDirectiveList::shouldReportSample(const String& violat
         directive = m_styleSrc.get();
     else if (violatedDirective.startsWith(StringView { ContentSecurityPolicyDirectiveNames::scriptSrc }))
         directive = m_scriptSrc.get();
-    else if (violatedDirective.startsWith(StringView { ContentSecurityPolicyDirectiveNames::trustedTypes }))
-        return true;
-    else if (violatedDirective.startsWith(StringView { ContentSecurityPolicyDirectiveNames::requireTrustedTypesFor }))
-        return true;
 
     return directive && directive->shouldReportSample();
 }

@@ -26,15 +26,10 @@
 
 #pragma once
 
-#include <JavaScriptCore/JSGlobalObject.h>
 #include <pal/ThreadGlobalData.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/text/StringHash.h>
-
-namespace JSC {
-class CallFrame;
-}
 
 namespace WebCore {
 
@@ -85,9 +80,6 @@ public:
 
     ThreadTimers& threadTimers() LIFETIME_BOUND { return m_threadTimers; }
 
-    JSC::JSGlobalObject* currentState() const { return m_currentState; }
-    void setCurrentState(JSC::JSGlobalObject* state) { m_currentState = state; }
-
 #if USE(WEB_THREAD)
     void setWebCoreThreadData();
 #endif
@@ -119,7 +111,6 @@ private:
     std::unique_ptr<EventNames> m_eventNames;
     const UniqueRef<ThreadTimers> m_threadTimers;
     std::unique_ptr<QualifiedNameCache> m_qualifiedNameCache;
-    JSC::JSGlobalObject* m_currentState { nullptr };
     std::unique_ptr<MIMETypeRegistryThreadGlobalData> m_MIMETypeRegistryThreadGlobalData;
     std::unique_ptr<FontCache> m_fontCache;
 

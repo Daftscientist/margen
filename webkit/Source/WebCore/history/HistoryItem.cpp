@@ -32,7 +32,6 @@
 #include "KeyedCoding.h"
 #include "Page.h"
 #include "ResourceRequest.h"
-#include "SerializedScriptValue.h"
 #include "SharedBuffer.h"
 #include <stdio.h>
 #include <wtf/DateMath.h>
@@ -82,7 +81,6 @@ HistoryItem::HistoryItem(const HistoryItem& item)
     , m_isTargetItem(item.m_isTargetItem)
     , m_itemSequenceNumber(item.m_itemSequenceNumber)
     , m_documentSequenceNumber(item.m_documentSequenceNumber)
-    , m_navigationAPIKey(item.m_navigationAPIKey)
     , m_formData(item.m_formData ? RefPtr { protect(item.m_formData)->copy() } : nullptr)
     , m_formContentType(item.m_formContentType)
 #if PLATFORM(IOS_FAMILY)
@@ -116,11 +114,6 @@ void HistoryItem::reset()
 
     m_itemSequenceNumber = generateSequenceNumber();
     m_documentSequenceNumber = generateSequenceNumber();
-
-    m_stateObject = nullptr;
-
-    m_navigationAPIStateObject = nullptr;
-    m_navigationAPIKey = WTF::UUID::createVersion4();
 
     m_formData = nullptr;
     m_formContentType = String();
@@ -289,18 +282,6 @@ void HistoryItem::setShouldOpenExternalURLsPolicy(ShouldOpenExternalURLsPolicy p
 ShouldOpenExternalURLsPolicy HistoryItem::shouldOpenExternalURLsPolicy() const
 {
     return m_shouldOpenExternalURLsPolicy;
-}
-
-void HistoryItem::setStateObject(RefPtr<SerializedScriptValue>&& object)
-{
-    m_stateObject = WTF::move(object);
-    notifyChanged();
-}
-
-// https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-navigation-api-state
-void HistoryItem::setNavigationAPIStateObject(RefPtr<SerializedScriptValue>&& object)
-{
-    m_navigationAPIStateObject = WTF::move(object);
 }
 
 void HistoryItem::addChildItem(Ref<HistoryItem>&& child)

@@ -28,12 +28,6 @@
 #include <WebCore/AbstractRange.h>
 #include <WebCore/SimpleRange.h>
 
-namespace JSC {
-
-class AbstractSlotVisitor;
-
-}
-
 namespace WebCore {
 
 template<typename> class ExceptionOr;
@@ -60,8 +54,6 @@ public:
 
     // https://dom.spec.whatwg.org/#staticrange-valid
     WEBCORE_EXPORT bool computeValidity() const;
-
-    void visitNodesInGCThread(JSC::AbstractSlotVisitor&) const;
 
 private:
     explicit StaticRange(SimpleRange&&);

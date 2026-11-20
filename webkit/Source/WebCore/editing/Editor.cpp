@@ -31,7 +31,6 @@
 #include "AXObjectCache.h"
 #include "AlternativeTextController.h"
 #include "ApplyStyleCommand.h"
-#include "AttachmentAssociatedElement.h"
 #include "BoundaryPointInlines.h"
 #include "CSSComputedStyleDeclaration.h"
 #include "CSSPropertyNames.h"
@@ -49,7 +48,6 @@
 #include "CompositionHighlight.h"
 #include "ContainerNodeInlines.h"
 #include "CreateLinkCommand.h"
-#include "CustomUndoStep.h"
 #include "DataTransfer.h"
 #include "DeleteSelectionCommand.h"
 #include "DeprecatedGlobalSettings.h"
@@ -78,7 +76,6 @@
 #include "FrameLoader.h"
 #include "FrameTree.h"
 #include "GraphicsContext.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLBRElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLFormControlElement.h"
@@ -98,6 +95,7 @@
 #include "InsertListCommand.h"
 #include "InsertTextCommand.h"
 #include "KeyboardEvent.h"
+#include "LocalDOMWindow.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
@@ -176,7 +174,7 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(Editor);
 static bool dispatchBeforeInputEvent(Element& element, const AtomString& inputType, IsInputMethodComposing isInputMethodComposing, const String& data = { },
     RefPtr<DataTransfer>&& dataTransfer = nullptr, const Vector<Ref<StaticRange>>& targetRanges = { }, Event::IsCancelable cancelable = Event::IsCancelable::Yes)
 {
-    auto event = InputEvent::create(eventNames().beforeinputEvent, inputType, cancelable, element.document().windowProxy(), data,
+    auto event = InputEvent::create(eventNames().beforeinputEvent, inputType, cancelable, element.document().window(), data,
         WTF::move(dataTransfer), targetRanges, 0, isInputMethodComposing);
     element.dispatchEvent(event);
     return !event->defaultPrevented();
@@ -189,7 +187,7 @@ static void dispatchInputEvent(Element& element, const AtomString& inputType, Is
     // but TypingCommands are special in that existing TypingCommands that are applied again fire input events *from within* the scope by calling typingAddedToOpenCommand.
     // Instead, TypingCommands should always dispatch events synchronously after the end of the scoped queue in CompositeEditCommand::apply. To work around this for the
     // time being, just revert back to calling dispatchScopedEvent.
-    element.dispatchScopedEvent(InputEvent::create(eventNames().inputEvent, inputType, Event::IsCancelable::No, element.document().windowProxy(), data,
+    element.dispatchScopedEvent(InputEvent::create(eventNames().inputEvent, inputType, Event::IsCancelable::No, element.document().window(), data,
         WTF::move(dataTransfer), targetRanges, 0, isInputMethodComposing));
 }
 
@@ -676,7 +674,7 @@ void Editor::pasteAsPlainText(const String& pastingText, bool smartReplace)
     Ref document = this->document();
     if (RefPtr page = document->page())
         sanitizedText = page->applyLinkDecorationFiltering(sanitizedText, LinkDecorationFilteringTrigger::Paste);
-    target->dispatchEvent(TextEvent::createForPlainTextPaste(document->windowProxy(), WTF::move(sanitizedText), smartReplace));
+    target->dispatchEvent(TextEvent::createForPlainTextPaste(document->window(), WTF::move(sanitizedText), smartReplace));
 }
 
 void Editor::pasteAsFragment(Ref<DocumentFragment>&& pastingFragment, bool smartReplace, bool matchStyle, MailBlockquoteHandling respectsMailBlockquote, EditAction action)
@@ -687,7 +685,7 @@ void Editor::pasteAsFragment(Ref<DocumentFragment>&& pastingFragment, bool smart
 
     ASSERT(action == EditAction::RemoveBackground || action == EditAction::Paste);
     auto type = action == EditAction::RemoveBackground ? TextEventInputRemoveBackground : TextEventInputPaste;
-    target->dispatchEvent(TextEvent::createForFragmentPaste(document().windowProxy(), WTF::move(pastingFragment), type, smartReplace, matchStyle, respectsMailBlockquote));
+    target->dispatchEvent(TextEvent::createForFragmentPaste(document().window(), WTF::move(pastingFragment), type, smartReplace, matchStyle, respectsMailBlockquote));
 }
 
 void Editor::pasteAsPlainTextBypassingDHTML()
@@ -2114,13 +2112,6 @@ void Editor::redo()
         client()->redo();
 }
 
-void Editor::registerCustomUndoStep(Ref<CustomUndoStep>&& undoStep)
-{
-    ASSERT(document().settings().undoManagerAPIEnabled());
-    if (CheckedPtr client = this->client())
-        client->registerUndoStep(WTF::move(undoStep));
-}
-
 void Editor::didBeginEditing()
 {
     if (client())
@@ -2481,7 +2472,7 @@ void Editor::setComposition(const String& passedText, SetCompositionMode mode)
     insertTextForConfirmedComposition(text);
 
     if (RefPtr target = document->focusedElement())
-        target->dispatchEvent(CompositionEvent::create(eventNames().compositionendEvent, document->windowProxy(), text));
+        target->dispatchEvent(CompositionEvent::create(eventNames().compositionendEvent, document->window(), text));
 
     if (mode == CancelComposition) {
         // An open typing command that disagrees about current selection would cause issues with typing later on.
@@ -2621,11 +2612,11 @@ void Editor::setComposition(const String& text, const Vector<CompositionUnderlin
                 // When an inline predicition is being offered, there will be text and a non-zero amount of highlights.
                 m_isHandlingAcceptedCandidate = !highlights.isEmpty();
 
-                target->dispatchEvent(CompositionEvent::create(eventNames().compositionstartEvent, document->windowProxy(), originalText));
-                event = CompositionEvent::create(eventNames().compositionupdateEvent, document->windowProxy(), text);
+                target->dispatchEvent(CompositionEvent::create(eventNames().compositionstartEvent, document->window(), originalText));
+                event = CompositionEvent::create(eventNames().compositionupdateEvent, document->window(), text);
             }
         } else if (!text.isEmpty())
-            event = CompositionEvent::create(eventNames().compositionupdateEvent, document->windowProxy(), text);
+            event = CompositionEvent::create(eventNames().compositionupdateEvent, document->window(), text);
 
         if (event)
             target->dispatchEvent(*event);
@@ -2639,7 +2630,7 @@ void Editor::setComposition(const String& text, const Vector<CompositionUnderlin
 
         TypingCommand::deleteSelection(document.copyRef(), TypingCommand::Option::PreventSpellChecking, TypingCommand::TextCompositionType::Pending);
         if (target)
-            target->dispatchEvent(CompositionEvent::create(eventNames().compositionendEvent, document->windowProxy(), text));
+            target->dispatchEvent(CompositionEvent::create(eventNames().compositionendEvent, document->window(), text));
     }
 
     RefPtr previousCompositionNode = m_compositionNode;

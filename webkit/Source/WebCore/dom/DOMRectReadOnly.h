@@ -28,7 +28,6 @@
 #include <WebCore/DOMRectInit.h>
 #include <WebCore/FloatConversion.h>
 #include <WebCore/FloatRect.h>
-#include <WebCore/ScriptWrappable.h>
 #include <wtf/MathExtras.h>
 #include <wtf/NoVirtualDestructorBase.h>
 #include <wtf/Ref.h>
@@ -37,9 +36,7 @@
 
 namespace WebCore {
 
-class WebCoreOpaqueRoot;
-
-class DOMRectReadOnly : public ScriptWrappable, public RefCounted<DOMRectReadOnly>, public NoVirtualDestructorBase {
+class DOMRectReadOnly : public RefCounted<DOMRectReadOnly>, public NoVirtualDestructorBase {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(DOMRectReadOnly, WEBCORE_EXPORT);
 public:
     static Ref<DOMRectReadOnly> create(double x, double y, double width, double height) { return adoptRef(*new DOMRectReadOnly(x, y, width, height)); }
@@ -75,7 +72,5 @@ protected:
     double m_width { 0 }; // Can be negative.
     double m_height { 0 }; // Can be negative.
 };
-
-WebCoreOpaqueRoot NODELETE root(DOMRectReadOnly*);
 
 } // namespace WebCore

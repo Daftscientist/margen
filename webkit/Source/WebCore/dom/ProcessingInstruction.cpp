@@ -42,7 +42,6 @@
 #include "StyleDocumentScope.h"
 #include "StyleSheetContents.h"
 #include "XMLDocumentParser.h"
-#include "XSLStyleSheet.h"
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include "CachedResourceLoader.h"

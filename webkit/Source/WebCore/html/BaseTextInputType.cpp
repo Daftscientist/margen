@@ -29,8 +29,7 @@
 #include "ElementInlines.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
-#include <JavaScriptCore/ConsoleTypes.h>
-#include <JavaScriptCore/RegularExpression.h>
+#include <unicode/uregex.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
@@ -48,17 +47,22 @@ bool BaseTextInputType::patternMismatch(StringView value) const
     if (rawPattern.isNull() || value.isEmpty())
         return false;
 
-    JSC::Yarr::RegularExpression regex(rawPattern, { JSC::Yarr::Flags::UnicodeSets }, JSC::Yarr::MatchMode::EntireInput);
-    if (!regex.isValid()) {
+    // The pattern is compiled with ICU's regular expression engine (JavaScript's engine is gone; see docs/DECISIONS.md, M7).
+    // ICU syntax covers the patterns used on forms; a pattern ICU rejects imposes no constraint, as an invalid one does.
+    UErrorCode status = U_ZERO_ERROR;
+    auto patternCharacters = StringView { rawPattern }.upconvertedCharacters();
+    std::unique_ptr<URegularExpression, decltype(&uregex_close)> regex(uregex_open(patternCharacters.get(), rawPattern.length(), 0, nullptr, &status), &uregex_close);
+    if (U_FAILURE(status) || !regex) {
         protect(element->document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, makeString("Pattern attribute value '"_s, rawPattern, "' is not a valid regular expression."_s));
         return false;
     }
 
-    auto valuePatternMismatch = [&regex](auto value) {
-        int matchLength = 0;
-        int valueLength = value.length();
-        int matchOffset = regex.match(value, 0, &matchLength);
-        return matchOffset || matchLength != valueLength;
+    auto valuePatternMismatch = [&regex](StringView value) {
+        UErrorCode status = U_ZERO_ERROR;
+        auto characters = value.upconvertedCharacters();
+        uregex_setText(regex.get(), characters.get(), value.length(), &status);
+        bool matches = U_SUCCESS(status) && uregex_matches(regex.get(), 0, &status);
+        return !matches || U_FAILURE(status);
     };
 
     if (isEmailField() && element->multiple()) {

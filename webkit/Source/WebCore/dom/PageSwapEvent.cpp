@@ -40,7 +40,6 @@ Ref<PageSwapEvent> PageSwapEvent::create(const AtomString& type, Init&& eventIni
 
 PageSwapEvent::PageSwapEvent(const AtomString& type, Init&& eventInitDict, IsTrusted isTrusted)
     : Event(EventInterfaceType::PageSwapEvent, type, eventInitDict, isTrusted)
-    , m_activation(WTF::move(eventInitDict.activation))
     , m_viewTransition(WTF::move(eventInitDict.viewTransition))
 { }
 

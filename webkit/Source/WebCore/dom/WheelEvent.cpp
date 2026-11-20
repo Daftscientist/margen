@@ -63,7 +63,7 @@ inline WheelEvent::WheelEvent(const AtomString& type, const Init& initializer)
 {
 }
 
-inline WheelEvent::WheelEvent(const PlatformWheelEvent& event, RefPtr<WindowProxy>&& view, IsCancelable isCancelable)
+inline WheelEvent::WheelEvent(const PlatformWheelEvent& event, RefPtr<DOMWindow>&& view, IsCancelable isCancelable)
     : MouseEvent(
         EventInterfaceType::WheelEvent,
         eventNames().wheelEvent,
@@ -97,7 +97,7 @@ inline WheelEvent::WheelEvent(const PlatformWheelEvent& event, RefPtr<WindowProx
 {
 }
 
-Ref<WheelEvent> WheelEvent::create(const PlatformWheelEvent& event, RefPtr<WindowProxy>&& view, IsCancelable isCancelable)
+Ref<WheelEvent> WheelEvent::create(const PlatformWheelEvent& event, RefPtr<DOMWindow>&& view, IsCancelable isCancelable)
 {
     return adoptRef(*new WheelEvent(event, WTF::move(view), isCancelable));
 }

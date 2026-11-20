@@ -29,14 +29,12 @@
 #include "ResizeObserver.h"
 
 #include "ContextDestructionObserverInlines.h"
+#include "Document.h"
 #include "Element.h"
-#include "InspectorInstrumentation.h"
-#include "JSNodeCustom.h"
 #include "Logging.h"
+#include "Page.h"
 #include "ResizeObserverEntry.h"
 #include "ResizeObserverOptions.h"
-#include "WebCoreOpaqueRootInlines.h"
-#include <JavaScriptCore/AbstractSlotVisitorInlines.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
 
@@ -54,9 +52,9 @@ Ref<ResizeObserver> ResizeObserver::createNativeObserver(Document& document, Nat
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ResizeObserver);
 
-ResizeObserver::ResizeObserver(Document& document, JSOrNativeResizeObserverCallback&& callback)
+ResizeObserver::ResizeObserver(Document& document, ResizeObserverCallbackOrNative&& callback)
     : m_document(document)
-    , m_JSOrNativeCallback(WTF::move(callback))
+    , m_callback(WTF::move(callback))
 {
 }
 
@@ -69,7 +67,7 @@ ResizeObserver::~ResizeObserver()
 
 void ResizeObserver::observeInternal(Element& target, const ResizeObserverBoxOptions boxOptions)
 {
-    ASSERT(!m_JSOrNativeCallback.valueless_by_exception());
+    ASSERT(!m_callback.valueless_by_exception());
 
     if (RefPtr existingObservation = m_observationMap.get(target)) {
         // The spec suggests unconditionally unobserving here, but that causes a test failure:
@@ -94,15 +92,13 @@ void ResizeObserver::observeInternal(Element& target, const ResizeObserverBoxOpt
     observerData.observers.add(*this);
     m_observations.add(WTF::move(newObservation));
 
-    // Per the specification, we should dispatch at least one observation for the target. For this reason, we make sure to keep the
-    // target alive until this first observation. This, in turn, will keep the ResizeObserver's JS wrapper alive via
-    // isReachableFromOpaqueRoots(), so the callback stays alive.
+    // Per the specification, we should dispatch at least one observation for the target, so it is remembered until then.
     {
         Locker locker { m_observationTargetsLock };
         m_targetsWaitingForFirstObservation.append(target);
     }
 
-    if (m_document && isJSCallback()) {
+    if (m_document && isCallbackObject()) {
         protect(m_document)->addResizeObserver(*this);
         protect(m_document)->scheduleRenderingUpdate(RenderingUpdateStep::ResizeObservations);
     }
@@ -170,75 +166,36 @@ void ResizeObserver::deliverObservations()
 
     auto entries = WTF::compactMap(m_activeObservations, [](auto& observation) -> RefPtr<ResizeObserverEntry> {
         RefPtr target = observation->target();
-        ASSERT(target); // The target is supposed to be kept alive via `m_activeObservationTargets` and JSResizeObserver::visitAdditionalChildrenInGCThread().
         if (!target)
             return nullptr;
         return ResizeObserverEntry::create(target.releaseNonNull(), observation->computeContentRect(), observation->borderBoxSize(), observation->contentBoxSize());
     });
     m_activeObservations.clear();
 
-    // Use GCReachableRef here to make sure the targets and their JS wrappers are kept alive while we deliver.
-    // It is important since m_activeObservationTargets / m_targetsWaitingForFirstObservation will get cleared and
-    // thus JSResizeObserver::visitAdditionalChildrenInGCThread() won't be able to visit them on a GC thread.
-    Vector<GCReachableRef<Element>> activeObservationTargets;
-    Vector<GCReachableRef<Element>> targetsWaitingForFirstObservation;
+    // Keep the targets alive while the callback runs.
+    Vector<Ref<Element>> activeObservationTargets;
+    Vector<Ref<Element>> targetsWaitingForFirstObservation;
     {
         Locker locker { m_observationTargetsLock };
-        activeObservationTargets = WTF::compactMap(m_activeObservationTargets, [](auto& weakTarget) -> std::optional<GCReachableRef<Element>> {
-            if (weakTarget)
-                return GCReachableRef<Element> { *weakTarget };
-            ASSERT_NOT_REACHED(); // Targets are supposed to be kept alive via JSResizeObserver::visitAdditionalChildrenInGCThread().
-            return std::nullopt;
+        activeObservationTargets = WTF::compactMap(m_activeObservationTargets, [](auto& weakTarget) -> RefPtr<Element> {
+            return weakTarget.get();
         });
         m_activeObservationTargets = { };
-        targetsWaitingForFirstObservation = WTF::compactMap(m_targetsWaitingForFirstObservation, [](auto& weakTarget) -> std::optional<GCReachableRef<Element>> {
-            if (weakTarget)
-                return GCReachableRef<Element> { *weakTarget };
-            ASSERT_NOT_REACHED(); // Targets are supposed to be kept alive via JSResizeObserver::visitAdditionalChildrenInGCThread().
-            return std::nullopt;
+        targetsWaitingForFirstObservation = WTF::compactMap(m_targetsWaitingForFirstObservation, [](auto& weakTarget) -> RefPtr<Element> {
+            return weakTarget.get();
         });
         m_targetsWaitingForFirstObservation = { };
     }
 
     if (isNativeCallback()) {
-        std::get<NativeResizeObserverCallback>(m_JSOrNativeCallback)(entries, *this);
+        std::get<NativeResizeObserverCallback>(m_callback)(entries, *this);
         return;
     }
 
-    // FIXME: The JSResizeObserver wrapper should be kept alive as long as the resize observer can fire events.
-    ASSERT(isJSCallback());
-    auto jsCallback = std::get<Ref<ResizeObserverCallback>>(m_JSOrNativeCallback);
-    ASSERT(jsCallback->hasCallback());
-    if (!jsCallback->hasCallback())
+    Ref callback = std::get<Ref<ResizeObserverCallback>>(m_callback);
+    if (!callback->scriptExecutionContext())
         return;
-
-    RefPtr context = jsCallback->scriptExecutionContext();
-    if (!context)
-        return;
-
-    InspectorInstrumentation::willFireObserverCallback(*context, "ResizeObserver"_s);
-    jsCallback->invoke(*this, entries, *this);
-    InspectorInstrumentation::didFireObserverCallback(*context);
-}
-
-bool ResizeObserver::isReachableFromOpaqueRoots(JSC::AbstractSlotVisitor& visitor) const
-{
-    for (auto& observation : m_observations) {
-        if (SUPPRESS_UNCOUNTED_LOCAL auto* target = observation->target(); target && containsWebCoreOpaqueRoot(visitor, target))
-            return true;
-    }
-
-    Locker locker { m_observationTargetsLock };
-
-    for (const auto& weakTarget : m_activeObservationTargets) {
-        SUPPRESS_UNCOUNTED_LOCAL if (auto* target = weakTarget.get(); target && containsWebCoreOpaqueRoot(visitor, target))
-            return true;
-    }
-    for (const auto& weakTarget : m_targetsWaitingForFirstObservation) {
-        if (SUPPRESS_UNCOUNTED_LOCAL auto* element = weakTarget.get(); element && containsWebCoreOpaqueRoot(visitor, element))
-            return true;
-    }
-    return false;
+    callback->invoke(*this, entries);
 }
 
 bool ResizeObserver::removeTarget(Element& target)
@@ -282,26 +239,14 @@ bool ResizeObserver::removeObservation(const Element& target)
     return true;
 }
 
-bool ResizeObserver::isJSCallback()
+bool ResizeObserver::isCallbackObject()
 {
-    return std::holds_alternative<Ref<ResizeObserverCallback>>(m_JSOrNativeCallback);
+    return std::holds_alternative<Ref<ResizeObserverCallback>>(m_callback);
 }
 
 bool ResizeObserver::isNativeCallback()
 {
-    return std::holds_alternative<NativeResizeObserverCallback>(m_JSOrNativeCallback);
-}
-
-ResizeObserverCallback* ResizeObserver::callbackConcurrently()
-{
-    return WTF::switchOn(m_JSOrNativeCallback,
-        [](const Ref<ResizeObserverCallback>& jsCallback) -> ResizeObserverCallback* {
-            return jsCallback.ptr();
-        },
-        [](const NativeResizeObserverCallback&) -> ResizeObserverCallback* {
-            return nullptr;
-        }
-    );
+    return std::holds_alternative<NativeResizeObserverCallback>(m_callback);
 }
 
 void ResizeObserver::resetObservationSize(Element& target)

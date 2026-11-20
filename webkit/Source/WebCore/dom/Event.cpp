@@ -23,20 +23,14 @@
 #include "config.h"
 #include "Event.h"
 
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "EventNames.h"
 #include "EventPath.h"
 #include "EventTarget.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMGlobalObject.h"
-#include "JSNodeCustomInlines.h"
+#include "EventTargetInlines.h"
 #include "LocalDOMWindow.h"
 #include "Performance.h"
-#include "ScriptWrappableInlines.h"
 #include "UserGestureIndicator.h"
-#include "WebCoreOpaqueRootInlines.h"
-#include "WorkerGlobalScope.h"
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -137,10 +131,7 @@ void Event::setTarget(RefPtr<EventTarget>&& target)
     if (m_target == target)
         return;
 
-    {
-        Locker targetLocker { m_targetLock };
-        m_target = WTF::move(target);
-    }
+    m_target = WTF::move(target);
     if (m_target)
         receivedTarget();
 }
@@ -161,12 +152,10 @@ void Event::setEventPath(const EventPath& path)
     m_eventPath = path;
 }
 
-Vector<Ref<EventTarget>> Event::composedPath(JSC::JSGlobalObject& lexicalGlobalObject) const
+Vector<Ref<EventTarget>> Event::composedPath() const
 {
     if (!m_eventPath)
         return Vector<Ref<EventTarget>>();
-    if (downcast<JSDOMGlobalObject>(&lexicalGlobalObject)->world().shadowRootIsAlwaysOpen())
-        return m_eventPath->computePathTreatingAllShadowRootsAsOpen();
     return m_eventPath->computePathUnclosedToTarget(*protect(currentTarget()));
 }
 
@@ -183,9 +172,7 @@ void Event::setUnderlyingEvent(Event* underlyingEvent)
 DOMHighResTimeStamp Event::timeStampForBindings(ScriptExecutionContext& context) const
 {
     RefPtr<Performance> performance;
-    if (auto* globalScope = dynamicDowncast<WorkerGlobalScope>(context))
-        performance = globalScope->performance();
-    else if (RefPtr window = downcast<Document>(context).window())
+    if (RefPtr window = downcast<Document>(context).window())
         performance = window->performance();
 
     if (!performance)
@@ -206,19 +193,7 @@ void Event::resetAfterDispatch()
     m_eventPhase = NONE;
     m_propagationStopped = false;
     m_immediatePropagationStopped = false;
-
-    InspectorInstrumentation::eventDidResetAfterDispatch(*this);
 }
-
-template<typename Visitor>
-void Event::visitInGCThread(Visitor& visitor)
-{
-    Locker targetLocker { m_targetLock };
-    addWebCoreOpaqueRoot(visitor, dynamicDowncast<Node>(m_target.get()));
-}
-
-template void Event::visitInGCThread(JSC::AbstractSlotVisitor&);
-template void Event::visitInGCThread(JSC::SlotVisitor&);
 
 String Event::debugDescription() const
 {

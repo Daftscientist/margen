@@ -48,7 +48,6 @@
 #include "HTMLMetaCharsetParser.h"
 #include "HTMLMetaElement.h"
 #include "HTMLNames.h"
-#include "HTMLObjectElement.h"
 #include "HTMLStyleElement.h"
 #include "HTTPParsers.h"
 #include "Image.h"
@@ -94,10 +93,9 @@ static bool shouldIgnoreElement(const Element& element)
     return element.hasTagName(HTMLNames::scriptTag) || element.hasTagName(HTMLNames::noscriptTag) || isCharsetSpecifyingNode(element);
 }
 
-static const QualifiedName& NODELETE frameOwnerURLAttributeName(const HTMLFrameOwnerElement& frameOwner)
+static const QualifiedName& NODELETE frameOwnerURLAttributeName(const HTMLFrameOwnerElement&)
 {
-    // FIXME: We should support all frame owners including applets.
-    return is<HTMLObjectElement>(frameOwner) ? HTMLNames::dataAttr : HTMLNames::srcAttr;
+    return HTMLNames::srcAttr;
 }
 
 class PageSerializer::SerializerMarkupAccumulator final : public MarkupAccumulator {

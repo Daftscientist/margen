@@ -31,43 +31,21 @@
 #include "CSSPropertyParserConsumer+Font.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
-#include "DOMPromiseProxy.h"
-#include "JSDOMConvertInterface.h"
-#include "JSDOMConvertSequences.h"
-#include "JSFontFace.h"
 #include "StyleKeyword+Mappings.h"
 #include "TrustedFonts.h"
-#include <JavaScriptCore/ArrayBuffer.h>
-#include <JavaScriptCore/ArrayBufferView.h>
-#include <JavaScriptCore/JSCInlines.h>
 
 namespace WebCore {
 
-static bool populateFontFaceWithArrayBuffer(CSSFontFace& fontFace, Ref<JSC::ArrayBufferView>&& arrayBufferView)
-{
-    auto source = makeUniqueWithoutRefCountedCheck<CSSFontFaceSource>(fontFace, WTF::move(arrayBufferView));
-    fontFace.adoptSource(WTF::move(source));
-    return false;
-}
-
 void FontFace::setErrorState()
 {
-    m_loadedPromise->reject(Exception { ExceptionCode::SyntaxError });
     protect(m_backing)->setErrorState();
 }
 
-Ref<FontFace> FontFace::create(ScriptExecutionContext& context, const AtomString& family, Source&& source, const Descriptors& descriptors)
+Ref<FontFace> FontFace::create(ScriptExecutionContext& context, const AtomString& family, const String& source, const Descriptors& descriptors)
 {
     ASSERT(context.cssFontSelector());
     auto result = adoptRef(*new FontFace(*context.cssFontSelector()));
     result->suspendIfNeeded();
-
-#if COMPILER(GCC) && (CPU(ARM) || CPU(ARM64))
-    // FIXME: Workaround for GCC bug https://gcc.gnu.org/bugzilla/show_bug.cgi?id=115033
-    // that is related to https://gcc.gnu.org/bugzilla/show_bug.cgi?id=115135 as well.
-    volatile
-#endif
-    bool dataRequiresAsynchronousLoading = true;
 
     auto setFamilyResult = result->setFamily(context, family);
     if (setFamilyResult.hasException()) {
@@ -75,39 +53,12 @@ Ref<FontFace> FontFace::create(ScriptExecutionContext& context, const AtomString
         return result;
     }
 
-    auto fontTrustedTypes = context.settingsValues().downloadableBinaryFontTrustedTypes;
-    auto sourceConversionResult = WTF::switchOn(source,
-        [&](String& string) -> ExceptionOr<void> {
-            auto value = CSSPropertyParserHelpers::parseFontFaceSrc(string, context);
-            if (!value)
-                return Exception { ExceptionCode::SyntaxError };
-            CSSFontFace::appendSources(protect(result->backing()), *value, &context, false);
-            return { };
-        },
-        [&, fontTrustedTypes](Ref<ArrayBufferView>& arrayBufferView) -> ExceptionOr<void> {
-            if (fontBinaryParsingPolicy(arrayBufferView->span(), fontTrustedTypes) == FontParsingPolicy::Deny)
-                return { };
-
-            result->m_sourceIsImmediateBuffer = true;
-            dataRequiresAsynchronousLoading = populateFontFaceWithArrayBuffer(protect(result->backing()), WTF::move(arrayBufferView));
-            return { };
-        },
-        [&, fontTrustedTypes](Ref<ArrayBuffer>& arrayBuffer) -> ExceptionOr<void> {
-            if (fontBinaryParsingPolicy(arrayBuffer->span(), fontTrustedTypes) == FontParsingPolicy::Deny)
-                return { };
-
-            result->m_sourceIsImmediateBuffer = true;
-            unsigned byteLength = arrayBuffer->byteLength();
-            auto arrayBufferView = JSC::Uint8Array::create(WTF::move(arrayBuffer), 0, byteLength);
-            dataRequiresAsynchronousLoading = populateFontFaceWithArrayBuffer(protect(result->backing()), WTF::move(arrayBufferView));
-            return { };
-        }
-    );
-
-    if (sourceConversionResult.hasException()) {
+    auto sourceValue = CSSPropertyParserHelpers::parseFontFaceSrc(source, context);
+    if (!sourceValue) {
         result->setErrorState();
         return result;
     }
+    CSSFontFace::appendSources(protect(result->backing()), *sourceValue, &context, false);
 
     // These ternaries match the default strings inside the FontFaceDescriptors dictionary inside FontFace.idl.
     auto setStyleResult = result->setStyle(context, descriptors.style.isEmpty() ? "normal"_s : descriptors.style);
@@ -163,12 +114,6 @@ Ref<FontFace> FontFace::create(ScriptExecutionContext& context, const AtomString
         return result;
     }
 
-    if (!dataRequiresAsynchronousLoading) {
-        protect(result->backing())->load();
-        auto status = result->backing().status();
-        ASSERT_UNUSED(status, status == CSSFontFace::Status::Success || status == CSSFontFace::Status::Failure);
-    }
-
     return result;
 }
 
@@ -182,7 +127,6 @@ Ref<FontFace> FontFace::create(ScriptExecutionContext* context, CSSFontFace& fac
 FontFace::FontFace(CSSFontSelector& fontSelector)
     : ActiveDOMObject(fontSelector.scriptExecutionContext())
     , m_backing(CSSFontFace::create(fontSelector, nullptr, this))
-    , m_loadedPromise(makeUniqueRef<LoadedPromise>(*this, &FontFace::loadedPromiseResolve))
 {
     protect(m_backing)->addClient(*this);
 }
@@ -190,7 +134,6 @@ FontFace::FontFace(CSSFontSelector& fontSelector)
 FontFace::FontFace(ScriptExecutionContext* context, CSSFontFace& face)
     : ActiveDOMObject(context)
     , m_backing(face)
-    , m_loadedPromise(makeUniqueRef<LoadedPromise>(*this, &FontFace::loadedPromiseResolve))
 {
     protect(m_backing)->addClient(*this);
 }
@@ -401,51 +344,14 @@ void FontFace::adopt(CSSFontFace& newFace)
 
 void FontFace::fontStateChanged(CSSFontFace& face, CSSFontFace::Status, CSSFontFace::Status newState)
 {
+    // The load state is read through status(); there is no promise to settle.
     ASSERT_UNUSED(face, &face == m_backing.ptr());
-    switch (newState) {
-    case CSSFontFace::Status::Loading:
-        break;
-    case CSSFontFace::Status::TimedOut:
-        break;
-    case CSSFontFace::Status::Success:
-        // FIXME: This check should not be needed, but because FontFace's are sometimes adopted after they have already
-        // gone through a load cycle, we can sometimes come back through here and try to resolve the promise again.
-        if (!m_loadedPromise->isFulfilled())
-            m_loadedPromise->resolve(*this);
-        return;
-    case CSSFontFace::Status::Failure:
-        // FIXME: This check should not be needed, but because FontFace's are sometimes adopted after they have already
-        // gone through a load cycle, we can sometimes come back through here and try to resolve the promise again.
-        if (!m_loadedPromise->isFulfilled())
-            m_loadedPromise->reject(Exception { m_sourceIsImmediateBuffer ? ExceptionCode::SyntaxError : ExceptionCode::NetworkError });
-        return;
-    case CSSFontFace::Status::Pending:
-        ASSERT_NOT_REACHED();
-        return;
-    }
+    ASSERT_UNUSED(newState, newState != CSSFontFace::Status::Pending);
 }
 
-auto FontFace::loadForBindings() -> LoadedPromise&
+void FontFace::load()
 {
-    m_mayLoadedPromiseBeScriptObservable = true;
     protect(m_backing)->load();
-    return m_loadedPromise.get();
-}
-
-auto FontFace::loadedForBindings() -> LoadedPromise&
-{
-    m_mayLoadedPromiseBeScriptObservable = true;
-    return m_loadedPromise.get();
-}
-
-FontFace& FontFace::loadedPromiseResolve()
-{
-    return *this;
-}
-
-bool FontFace::virtualHasPendingActivity() const
-{
-    return m_mayLoadedPromiseBeScriptObservable && !m_loadedPromise->isFulfilled();
 }
 
 }

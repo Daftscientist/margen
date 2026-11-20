@@ -26,7 +26,6 @@
 #include "config.h"
 #include "ScrollbarUpdateScope.h"
 
-#include "InspectorInstrumentation.h"
 #include "Logging.h"
 #include "RenderBoxInlines.h"
 #include "RenderLayerScrollableArea.h"
@@ -87,8 +86,6 @@ ScrollbarUpdateScope::~ScrollbarUpdateScope()
         m_renderLayerScrollableArea->m_layer.setNeedsPostLayoutCompositingUpdate();
 
     m_renderLayerScrollableArea->resnapAfterLayout();
-
-    InspectorInstrumentation::didAddOrRemoveScrollbars(m_renderLayerScrollableArea->m_layer.renderer());
 }
 
 } // namespace WebCore

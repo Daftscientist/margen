@@ -25,14 +25,12 @@
 
 #pragma once
 
-#include <mutex>
 #include <wtf/CheckedPtr.h>
 
 namespace WebCore {
 
 class BlobRegistry;
 class LoaderStrategy;
-class MediaStrategy;
 class PasteboardStrategy;
 #if ENABLE(DECLARATIVE_WEB_PUSH)
 class PushStrategy;
@@ -42,7 +40,6 @@ class PlatformStrategies {
 public:
     WEBCORE_EXPORT CheckedPtr<LoaderStrategy> loaderStrategy();
     WEBCORE_EXPORT CheckedPtr<PasteboardStrategy> pasteboardStrategy();
-    WEBCORE_EXPORT CheckedRef<MediaStrategy> mediaStrategy();
     WEBCORE_EXPORT CheckedPtr<BlobRegistry> blobRegistry();
 #if ENABLE(DECLARATIVE_WEB_PUSH)
     WEBCORE_EXPORT CheckedPtr<PushStrategy> pushStrategy();
@@ -55,7 +52,6 @@ protected:
 private:
     virtual LoaderStrategy* createLoaderStrategy() = 0;
     virtual PasteboardStrategy* createPasteboardStrategy() = 0;
-    virtual MediaStrategy* createMediaStrategy() = 0;
     virtual BlobRegistry* createBlobRegistry() = 0;
 #if ENABLE(DECLARATIVE_WEB_PUSH)
     virtual PushStrategy* createPushStrategy() = 0;
@@ -63,8 +59,6 @@ private:
 
     CheckedPtr<LoaderStrategy> m_loaderStrategy;
     CheckedPtr<PasteboardStrategy> m_pasteboardStrategy;
-    std::once_flag m_onceKeyForMediaStrategies;
-    CheckedPtr<MediaStrategy> m_mediaStrategy;
     CheckedPtr<BlobRegistry> m_blobRegistry;
 #if ENABLE(DECLARATIVE_WEB_PUSH)
     CheckedPtr<PushStrategy> m_pushStrategy;

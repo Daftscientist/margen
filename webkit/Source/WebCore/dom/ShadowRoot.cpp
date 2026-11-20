@@ -50,7 +50,6 @@
 #include "StyleResolver.h"
 #include "StyleScope.h"
 #include "StyleSheetList.h"
-#include "TrustedType.h"
 #include "WebAnimation.h"
 #include "markup.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -140,10 +139,6 @@ Node::NeedsPostConnectionSteps ShadowRoot::insertionSteps(InsertionType insertio
     }
     if (insertionType.connectedToDocument) {
         protect(document())->didInsertInDocumentShadowRoot(*this);
-        if (m_hasScopedCustomElementRegistry) {
-            if (RefPtr registry = customElementRegistry())
-                registry->didAssociateWithDocument(protect(document()));
-        }
     }
     if (!adoptedStyleSheets().empty() && document().frame())
         protect(styleScope())->didChangeActiveStyleSheetCandidates();
@@ -242,14 +237,9 @@ ExceptionOr<void> ShadowRoot::replaceChildrenWithMarkup(const String& markup, Op
     return result;
 }
 
-ExceptionOr<void> ShadowRoot::setHTMLUnsafe(Variant<Ref<TrustedHTML>, String>&& html)
+ExceptionOr<void> ShadowRoot::setHTMLUnsafe(const String& html)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(html), "ShadowRoot setHTMLUnsafe"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    return replaceChildrenWithMarkup(stringValueHolder.releaseReturnValue(), { ParserContentPolicy::AllowDeclarativeShadowRoots, ParserContentPolicy::AlwaysParseAsHTML });
+    return replaceChildrenWithMarkup(html, { ParserContentPolicy::AllowDeclarativeShadowRoots, ParserContentPolicy::AlwaysParseAsHTML });
 }
 
 String ShadowRoot::getHTML(GetHTMLOptions&& options) const
@@ -262,14 +252,9 @@ String ShadowRoot::innerHTML() const
     return serializeFragment(*this, SerializedNodes::SubtreesOfChildren, nullptr, ResolveURLs::NoExcludingURLsForPrivacy);
 }
 
-ExceptionOr<void> ShadowRoot::setInnerHTML(Variant<Ref<TrustedHTML>, String>&& html)
+ExceptionOr<void> ShadowRoot::setInnerHTML(const String& html)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(html), "ShadowRoot innerHTML"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    return replaceChildrenWithMarkup(stringValueHolder.releaseReturnValue(), { });
+    return replaceChildrenWithMarkup(html, { });
 }
 
 Ref<Node> ShadowRoot::cloneNodeInternal(Document& document, CloningOperation type, CustomElementRegistry*) const

@@ -35,7 +35,6 @@
 #include <wtf/MemoryPressureHandler.h>
 #include <wtf/OrderedHashMap.h>
 
-#include <JavaScriptCore/LLIntThunks.h>
 
 #include "AdjustViewSize.h"
 #include "AnchorPositionEvaluator.h"
@@ -49,7 +48,6 @@
 #include "CSSSelectorList.h"
 #include "ColorHash.h"
 #include "ColorInterpolationMethod.h"
-#include "CompiledSelector.h"
 #include "ContainerQuery.h"
 #include "ContainerQueryEvaluator.h"
 #include "DocumentView.h"
@@ -72,7 +70,6 @@
 #include "RuleFeature.h"
 #include "RuleSet.h"
 #include "SelectorChecker.h"
-#include "SelectorCompiler.h"
 #include "SelectorFilter.h"
 #include "SelectorMatchingState.h"
 #include "StyleBuilderState.h"

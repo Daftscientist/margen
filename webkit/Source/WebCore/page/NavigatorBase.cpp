@@ -28,21 +28,9 @@
 #include "NavigatorBase.h"
 
 #include "ContextDestructionObserverInlines.h"
-#include "Document.h"
-#include "GPU.h"
-#include "ScriptTrackingPrivacyCategory.h"
-#include "ServiceWorkerContainer.h"
-#include "Settings.h"
-#include "StorageManager.h"
-#include "WebCoreOpaqueRoot.h"
-#include "WebLockManager.h"
-#include <mutex>
 #include <wtf/Language.h>
 #include <wtf/NeverDestroyed.h>
-#include <wtf/NumberOfCores.h>
 #include <wtf/TZoneMallocInlines.h>
-#include <wtf/UniqueRef.h>
-#include <wtf/WeakRandom.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/WTFString.h>
 
@@ -55,22 +43,6 @@
 #import <pal/system/ios/Device.h>
 #endif
 
-#ifndef WEBCORE_NAVIGATOR_PRODUCT
-#define WEBCORE_NAVIGATOR_PRODUCT "Gecko"_s
-#endif // ifndef WEBCORE_NAVIGATOR_PRODUCT
-
-#ifndef WEBCORE_NAVIGATOR_PRODUCT_SUB
-#define WEBCORE_NAVIGATOR_PRODUCT_SUB "20030107"_s
-#endif // ifndef WEBCORE_NAVIGATOR_PRODUCT_SUB
-
-#ifndef WEBCORE_NAVIGATOR_VENDOR
-#define WEBCORE_NAVIGATOR_VENDOR "Apple Computer, Inc."_s
-#endif // ifndef WEBCORE_NAVIGATOR_VENDOR
-
-#ifndef WEBCORE_NAVIGATOR_VENDOR_SUB
-#define WEBCORE_NAVIGATOR_VENDOR_SUB emptyString()
-#endif // ifndef WEBCORE_NAVIGATOR_VENDOR_SUB
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(NavigatorBase);
@@ -81,18 +53,6 @@ NavigatorBase::NavigatorBase(ScriptExecutionContext* context)
 }
 
 NavigatorBase::~NavigatorBase() = default;
-
-String NavigatorBase::appName()
-{
-    return "Netscape"_s;
-}
-
-String NavigatorBase::appVersion() const
-{
-    // Version is everything in the user agent string past the "Mozilla/" prefix.
-    const String& agent = userAgent();
-    return agent.substring(agent.find('/') + 1);
-}
 
 String NavigatorBase::platform() const
 {
@@ -115,31 +75,6 @@ String NavigatorBase::platform() const
 #endif
 }
 
-String NavigatorBase::appCodeName()
-{
-    return "Mozilla"_s;
-}
-
-String NavigatorBase::product()
-{
-    return WEBCORE_NAVIGATOR_PRODUCT;
-}
-
-String NavigatorBase::productSub()
-{
-    return WEBCORE_NAVIGATOR_PRODUCT_SUB;
-}
-
-String NavigatorBase::vendor()
-{
-    return WEBCORE_NAVIGATOR_VENDOR;
-}
-
-String NavigatorBase::vendorSub()
-{
-    return WEBCORE_NAVIGATOR_VENDOR_SUB;
-}
-
 String NavigatorBase::language()
 {
     return defaultLanguage();
@@ -149,58 +84,6 @@ Vector<String> NavigatorBase::languages()
 {
     // We intentionally expose only the primary language for privacy reasons.
     return { defaultLanguage() };
-}
-
-StorageManager& NavigatorBase::storage()
-{
-    if (!m_storageManager)
-        m_storageManager = StorageManager::create(*this);
-
-    return *m_storageManager;
-}
-
-WebLockManager& NavigatorBase::locks()
-{
-    if (!m_webLockManager)
-        m_webLockManager = WebLockManager::create(*this);
-
-    return *m_webLockManager;
-}
-
-ServiceWorkerContainer& NavigatorBase::serviceWorker()
-{
-    ASSERT(!scriptExecutionContext() || scriptExecutionContext()->settingsValues().serviceWorkersEnabled);
-    if (!m_serviceWorkerContainer)
-        m_serviceWorkerContainer = ServiceWorkerContainer::create(protect(scriptExecutionContext()).get(), *this).moveToUniquePtr();
-    return *m_serviceWorkerContainer;
-}
-
-ExceptionOr<ServiceWorkerContainer&> NavigatorBase::serviceWorker(ScriptExecutionContext& context)
-{
-    if (RefPtr document = dynamicDowncast<Document>(context); document && document->isSandboxed(SandboxFlag::Origin))
-        return Exception { ExceptionCode::SecurityError, "Service Worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag"_s };
-    return serviceWorker();
-}
-
-int NavigatorBase::hardwareConcurrency(ScriptExecutionContext& context)
-{
-    if (context.requiresScriptTrackingPrivacyProtection(ScriptTrackingPrivacyCategory::HardwareConcurrency)) {
-        auto randomSeed = static_cast<unsigned>(context.noiseInjectionHashSalt().value_or(0));
-        return 1 + WeakRandom { randomSeed }.getUint32(63);
-    }
-
-    // Enforce a maximum for the number of cores reported to mitigate
-    // fingerprinting for the minority of machines with large numbers of cores.
-    // If machines with more than 8 cores become commonplace, we should bump this number.
-    // see https://bugs.webkit.org/show_bug.cgi?id=132588 for the
-    // rationale behind this decision.
-    static int numberOfCores = WTF::numberOfProcessorCores() < 8 ? 4 : 8;
-    return numberOfCores;
-}
-
-WebCoreOpaqueRoot root(NavigatorBase* navigator)
-{
-    return WebCoreOpaqueRoot { navigator };
 }
 
 } // namespace WebCore

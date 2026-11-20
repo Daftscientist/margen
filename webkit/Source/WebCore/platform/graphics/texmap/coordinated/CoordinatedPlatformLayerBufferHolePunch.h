@@ -29,7 +29,6 @@
 #include "CoordinatedPlatformLayerBuffer.h"
 
 #if USE(GSTREAMER)
-#include "GStreamerCommon.h"
 #endif
 
 namespace WebCore {

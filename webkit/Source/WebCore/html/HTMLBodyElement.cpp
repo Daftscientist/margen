@@ -26,14 +26,8 @@
 
 #include "CSSImageValue.h"
 #include "CSSValueKeywords.h"
-#include "DOMWrapperWorld.h"
 #include "ElementInlines.h"
-#include "EventNames.h"
-#include "HTMLFrameElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
-#include "JSHTMLBodyElement.h"
-#include "LocalDOMWindow.h"
 #include "MutableStyleProperties.h"
 #include "NodeName.h"
 #include "ResourceLoaderOptions.h"
@@ -120,18 +114,6 @@ void HTMLBodyElement::collectPresentationalHintsForAttribute(const QualifiedName
     }
 }
 
-const AtomString& HTMLBodyElement::eventNameForWindowEventHandlerAttribute(const QualifiedName& attributeName)
-{
-    static NeverDestroyed map = [] {
-        EventHandlerNameMap map;
-        JSHTMLBodyElement::forEachWindowEventHandlerContentAttribute([&] (const AtomString& attributeName, const AtomString& eventName) {
-            map.add(attributeName.impl(), eventName);
-        });
-        return map;
-    }();
-    return eventNameForEventHandlerAttribute(attributeName, map);
-}
-
 void HTMLBodyElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)
 {
     Ref document = this->document();
@@ -157,54 +139,11 @@ void HTMLBodyElement::attributeChanged(const QualifiedName& name, const AtomStri
             document->resetLinkColor();
         invalidateStyleForSubtree();
         return;
-    case AttributeNames::onselectionchangeAttr:
-        // FIXME: Emit "selectionchange" event at <input> / <textarea> elements and remove this special-case.
-        // https://bugs.webkit.org/show_bug.cgi?id=234348
-        document->setAttributeEventListener(eventNames().selectionchangeEvent, name, newValue, mainThreadNormalWorldSingleton());
-        return;
     default:
         break;
     }
 
-    if (auto& eventName = eventNameForWindowEventHandlerAttribute(name); !eventName.isNull()) {
-        document->setWindowAttributeEventListener(eventName, name, newValue, mainThreadNormalWorldSingleton());
-        return;
-    }
-
     HTMLElement::attributeChanged(name, oldValue, newValue, attributeModificationReason);
-}
-
-Node::NeedsPostConnectionSteps HTMLBodyElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)
-{
-    HTMLElement::insertionSteps(insertionType, parentOfInsertedTree);
-    if (!insertionType.connectedToDocument)
-        return NeedsPostConnectionSteps::No;
-    if (!is<HTMLFrameElementBase>(document().ownerElement()))
-        return NeedsPostConnectionSteps::No;
-    return NeedsPostConnectionSteps::Yes;
-}
-
-void HTMLBodyElement::postConnectionSteps()
-{
-    // A DOM mutation could have happened in between the call to insertionSteps() and the
-    // call to postConnectionSteps().
-    Ref document = this->document();
-    if (!is<HTMLFrameElementBase>(document->ownerElement()))
-        return;
-
-    Ref ownerElement = *document->ownerElement();
-
-    // FIXME: It's surprising this is web compatible since it means marginwidth and marginheight attributes
-    // appear or get overwritten on body elements of a document embedded through <iframe> or <frame>.
-    // Better to find a way to do addHTMLLengthToStyle based on the attributes from the frame element,
-    // without modifying the body element's attributes. Could also add code so we can respond to updates
-    // to the frame element attributes.
-    auto marginWidth = ownerElement->attributeWithoutSynchronization(marginwidthAttr);
-    if (!marginWidth.isNull())
-        setAttributeWithoutSynchronization(marginwidthAttr, marginWidth);
-    auto marginHeight = ownerElement->attributeWithoutSynchronization(marginheightAttr);
-    if (!marginHeight.isNull())
-        setAttributeWithoutSynchronization(marginheightAttr, marginHeight);
 }
 
 bool HTMLBodyElement::isURLAttribute(const Attribute& attribute) const

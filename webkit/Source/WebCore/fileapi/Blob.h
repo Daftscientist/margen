@@ -32,41 +32,21 @@
 #pragma once
 
 #include <WebCore/ActiveDOMObject.h>
-#include <WebCore/BlobPropertyBag.h>
 #include <WebCore/BlobURL.h>
-#include <WebCore/FileReaderLoader.h>
 #include <WebCore/ScriptExecutionContext.h>
-#include <WebCore/ScriptWrappable.h>
 #include <WebCore/SecurityOriginData.h>
 #include <WebCore/URLKeepingBlobAlive.h>
 #include <WebCore/URLRegistry.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/URL.h>
 
-namespace JSC {
-class ArrayBufferView;
-class ArrayBuffer;
-}
-
 namespace WebCore {
 
 class Blob;
-class BlobLoader;
-class DeferredPromise;
 class FragmentedSharedBuffer;
-class ReadableStream;
 class ScriptExecutionContext;
-class FragmentedSharedBuffer;
-class WebCoreOpaqueRoot;
 
-struct IDLArrayBuffer;
-
-template<typename> class DOMPromiseDeferred;
-template<typename> class ExceptionOr;
-
-using BlobPartVariant = Variant<Ref<JSC::ArrayBufferView>, Ref<JSC::ArrayBuffer>, Ref<Blob>, String>;
-
-class Blob : public ScriptWrappable, public URLRegistrable, public RefCounted<Blob>, public ActiveDOMObject {
+class Blob : public URLRegistrable, public RefCounted<Blob>, public ActiveDOMObject {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(Blob, WEBCORE_EXPORT);
 public:
     void ref() const final { RefCounted::ref(); }
@@ -75,13 +55,6 @@ public:
     static Ref<Blob> create(ScriptExecutionContext* context)
     {
         Ref blob = adoptRef(*new Blob(context));
-        blob->suspendIfNeeded();
-        return blob;
-    }
-
-    static Ref<Blob> create(ScriptExecutionContext& context, std::optional<Vector<BlobPartVariant>>&& blobPartVariants, const BlobPropertyBag& propertyBag)
-    {
-        Ref blob = adoptRef(*new Blob(context, WTF::move(blobPartVariants), propertyBag));
         blob->suspendIfNeeded();
         return blob;
     }
@@ -96,14 +69,6 @@ public:
     static Ref<Blob> create(ScriptExecutionContext* context, Ref<FragmentedSharedBuffer>&& buffer, const String& contentType)
     {
         Ref blob = adoptRef(*new Blob(context, WTF::move(buffer), contentType));
-        blob->suspendIfNeeded();
-        return blob;
-    }
-
-    static Ref<Blob> deserialize(ScriptExecutionContext* context, const URL& srcURL, const String& type, long long size, long long memoryCost, const String& fileBackedPath)
-    {
-        ASSERT(Blob::isNormalizedContentType(type));
-        Ref blob = adoptRef(*new Blob(deserializationContructor, context, srcURL, type, size, memoryCost, fileBackedPath));
         blob->suspendIfNeeded();
         return blob;
     }
@@ -131,12 +96,6 @@ public:
 
     Ref<Blob> slice(long long start, long long end, const String& contentType) const;
 
-    void text(Ref<DeferredPromise>&&);
-    void arrayBuffer(DOMPromiseDeferred<IDLArrayBuffer>&&);
-    void getArrayBuffer(CompletionHandler<void(ExceptionOr<Ref<JSC::ArrayBuffer>>)>&&);
-    void bytes(Ref<DeferredPromise>&&);
-    ExceptionOr<Ref<ReadableStream>> stream();
-
     size_t memoryCost() const { return m_memoryCost; }
 
     // Keeping the handle alive will keep the Blob data alive (but not the Blob object).
@@ -144,7 +103,6 @@ public:
 
 protected:
     WEBCORE_EXPORT explicit Blob(ScriptExecutionContext*);
-    Blob(ScriptExecutionContext&, std::optional<Vector<BlobPartVariant>>&&, const BlobPropertyBag&);
     Blob(ScriptExecutionContext*, Vector<uint8_t>&&, const String& contentType);
     Blob(ScriptExecutionContext*, Ref<FragmentedSharedBuffer>&&, const String& contentType);
 
@@ -154,15 +112,10 @@ protected:
     enum UninitializedContructor { uninitializedContructor };
     Blob(UninitializedContructor, ScriptExecutionContext*, URL&&, String&& type);
 
-    enum DeserializationContructor { deserializationContructor };
-    Blob(DeserializationContructor, ScriptExecutionContext*, const URL& srcURL, const String& type, std::optional<unsigned long long> size, unsigned long long memoryCost, const String& fileBackedPath);
-
     // For slicing.
     Blob(ScriptExecutionContext*, const URL& srcURL, long long start, long long end, unsigned long long memoryCost, const String& contentType);
 
 private:
-    void loadBlob(FileReaderLoader::ReadType, Function<void(BlobLoader&)>&&);
-
     String m_type;
     mutable std::optional<unsigned long long> m_size;
     size_t m_memoryCost { 0 };
@@ -171,11 +124,7 @@ private:
     // as an identifier for this blob. The internal URL is never used to source the blob's content
     // into an HTML or for FileRead'ing, public blob URLs must be used for those purposes.
     URL m_internalURL;
-
-    HashSet<Ref<BlobLoader>> m_blobLoaders;
 };
-
-WebCoreOpaqueRoot NODELETE root(Blob*);
 
 } // namespace WebCore
 

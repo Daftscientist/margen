@@ -26,7 +26,6 @@
 #pragma once
 
 #include "Element.h"
-#include "JSDOMSetLike.h"
 #include <wtf/ListHashSet.h>
 #include <wtf/RefCounted.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -42,8 +41,6 @@ public:
     {
         return adoptRef(*new ViewTransitionTypeSet(document, WTF::move(initialActiveTypes)));
     }
-
-    void initializeSetLike(DOMSetAdapter&) const;
 
     void clearFromSetLike();
     void addToSetLike(const AtomString&);

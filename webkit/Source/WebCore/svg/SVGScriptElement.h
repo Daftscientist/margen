@@ -37,23 +37,10 @@ public:
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGScriptElement, SVGElement, SVGURIReference>;
 
-    // ActiveDOMObject
-    void ref() const final { SVGElement::ref(); }
-    void deref() const final { SVGElement::deref(); }
-
-    bool async() const;
-
 private:
     SVGScriptElement(const QualifiedName&, Document&, bool wasInsertedByParser, bool alreadyStarted);
 
     void attributeChanged(const QualifiedName&, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason) final;
-    void svgAttributeChanged(const QualifiedName&) final;
-
-    NeedsPostConnectionSteps insertionSteps(InsertionType, ContainerNode&) final;
-    void postConnectionSteps() final;
-    void childrenChanged(const ChildChange&) final;
-    void finishParsingChildren() final;
-    void didMoveToNewDocument(Document& oldDocument, Document& newDocument) final;
 
     bool NODELETE isURLAttribute(const Attribute&) const final;
     void addSubresourceAttributeURLs(OrderedHashSet<URL>&) const final;
@@ -62,30 +49,8 @@ private:
     bool rendererIsNeeded(const Style::ComputedStyle&) final { return false; }
     bool supportsFocus() const final { return false; }
 
-    // ScriptElement
-    String sourceAttributeValue() const final { return href(); }
-    AtomString charsetAttributeValue() const final { return nullAtom(); }
-    String typeAttributeValue() const final { return getAttribute(SVGNames::typeAttr).string(); }
-    String languageAttributeValue() const final { return String(); }
-    bool hasAsyncAttribute() const final;
-    bool hasDeferAttribute() const final { return false; }
-    bool hasNoModuleAttribute() const final { return false; }
-    ReferrerPolicy referrerPolicy() const final { return ReferrerPolicy::EmptyString; }
-    bool hasSourceAttribute() const final { return hasAttribute(SVGNames::hrefAttr) || hasAttribute(XLinkNames::hrefAttr); }
-    void dispatchLoadEvent() final;
-    void dispatchErrorEvent() final;
-
-    // SVGElement
-    bool haveLoadedRequiredResources() final { return SVGURIReference::haveLoadedRequiredResources(); }
-
-    // SVGURIReference
-    bool haveFiredLoadEvent() const final { return ScriptElement::haveFiredLoadEvent(); }
-    void setHaveFiredLoadEvent(bool haveFiredLoadEvent) final { ScriptElement::setHaveFiredLoadEvent(haveFiredLoadEvent); }
-    bool errorOccurred() const final { return ScriptElement::errorOccurred(); }
-    void setErrorOccurred(bool errorOccurred) final { ScriptElement::setErrorOccurred(errorOccurred); }
-
-    // EventTarget
-    void eventListenersDidChange() final;
+    // Nothing is fetched, so a script element never holds back the load event.
+    bool haveLoadedRequiredResources() final { return true; }
 
 #ifndef NDEBUG
     bool filterOutAnimatableAttribute(const QualifiedName& name) const final { return name == SVGNames::typeAttr; }

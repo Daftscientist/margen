@@ -23,17 +23,15 @@
 
 #include "CSSCalcRandomCachingKeyMap.h"
 #include "CustomElementDefaultARIA.h"
-#include "CustomElementReactionQueue.h"
 #include "CustomStateSet.h"
 #include "DOMTokenList.h"
 #include "DatasetDOMStringMap.h"
 #include "Element.h"
 #include "ElementAnimationRareData.h"
 #include "EventTarget.h"
-#include "FormAssociatedCustomElement.h"
+
 #include "IntersectionObserver.h"
 #include "KeyframeEffectStack.h"
-#include "LargestContentfulPaintData.h"
 #include "NamedNodeMap.h"
 #include "NodeRareData.h"
 #include "PopoverData.h"
@@ -49,7 +47,6 @@
 #include <wtf/Markable.h>
 
 #if ENABLE(SPATIAL_PORTAL)
-#include "SpatialPortalController.h"
 #endif
 
 namespace WebCore {
@@ -74,20 +71,13 @@ public:
     void setChildIndex(unsigned index) { m_childIndex = index; }
     static constexpr ptrdiff_t childIndexMemoryOffset() { return OBJECT_OFFSETOF(ElementRareData, m_childIndex); }
 
-    CustomElementReactionQueue* customElementReactionQueue() { return m_customElementReactionQueue.get(); }
-    void setCustomElementReactionQueue(std::unique_ptr<CustomElementReactionQueue>&& queue) { m_customElementReactionQueue = WTF::move(queue); }
-
     CustomElementDefaultARIA* customElementDefaultARIA() { return m_customElementDefaultARIA.get(); }
     void setCustomElementDefaultARIA(std::unique_ptr<CustomElementDefaultARIA>&& defaultARIA) { m_customElementDefaultARIA = WTF::move(defaultARIA); }
 
-    FormAssociatedCustomElement* formAssociatedCustomElement() { return m_formAssociatedCustomElement.get(); }
-    void setFormAssociatedCustomElement(const std::unique_ptr<FormAssociatedCustomElement>&& element) { lazyInitialize(m_formAssociatedCustomElement, std::move(element)); }
+
 
     NamedNodeMap* attributeMap() const { return m_attributeMap.get(); }
     void setAttributeMap(const std::unique_ptr<NamedNodeMap>&& attributeMap) { lazyInitialize(m_attributeMap, std::move(attributeMap)); }
-
-    String userInfo() const { return m_userInfo; }
-    void setUserInfo(String&& userInfo) { m_userInfo = WTF::move(userInfo); }
 
     Style::ComputedStyle* computedStyle() const LIFETIME_BOUND { return m_computedStyle.get(); }
     void setComputedStyle(std::unique_ptr<Style::ComputedStyle>&& computedStyle) { m_computedStyle = WTF::move(computedStyle); }
@@ -125,9 +115,6 @@ public:
 
     ResizeObserverData* resizeObserverData() const LIFETIME_BOUND { return m_resizeObserverData.get(); }
     void setResizeObserverData(std::unique_ptr<ResizeObserverData>&& data) { m_resizeObserverData = WTF::move(data); }
-
-    ElementLargestContentfulPaintData* largestContentfulPaintData() const LIFETIME_BOUND { return m_largestContentfulPaintData.get(); }
-    void setLargestContentfulPaintData(std::unique_ptr<ElementLargestContentfulPaintData>&& data) { m_largestContentfulPaintData = WTF::move(data); }
 
     std::optional<LayoutUnit> lastRememberedLogicalWidth() const { return m_lastRememberedLogicalWidth; }
     std::optional<LayoutUnit> lastRememberedLogicalHeight() const { return m_lastRememberedLogicalHeight; }
@@ -188,12 +175,9 @@ public:
             result.add(UseType::Dataset);
         if (m_classList)
             result.add(UseType::ClassList);
-        if (m_customElementReactionQueue)
-            result.add(UseType::CustomElementReactionQueue);
         if (m_customElementDefaultARIA)
             result.add(UseType::CustomElementDefaultARIA);
-        if (m_formAssociatedCustomElement)
-            result.add(UseType::FormAssociatedCustomElement);
+
         if (m_attributeMap)
             result.add(UseType::AttributeMap);
         if (m_intersectionObserverData)
@@ -222,8 +206,6 @@ public:
             result.add(UseType::ChildIndex);
         if (m_customStateSet)
             result.add(UseType::CustomStateSet);
-        if (!m_userInfo.isEmpty())
-            result.add(UseType::UserInfo);
         if (m_invokedPopover)
             result.add(UseType::InvokedPopover);
         return result;
@@ -237,22 +219,18 @@ private:
     std::optional<OptionSet<ContentRelevancy>> m_contentRelevancy;
     ScrollPosition m_savedLayerScrollPosition;
 
-    String m_userInfo;
-
     std::unique_ptr<Style::ComputedStyle> m_computedStyle;
     std::unique_ptr<Style::ComputedStyle> m_displayContentsOrNoneStyle;
 
     AtomString m_effectiveLang;
     const std::unique_ptr<DatasetDOMStringMap> m_dataset;
     const std::unique_ptr<DOMTokenList> m_classList;
-    std::unique_ptr<CustomElementReactionQueue> m_customElementReactionQueue;
     std::unique_ptr<CustomElementDefaultARIA> m_customElementDefaultARIA;
-    const std::unique_ptr<FormAssociatedCustomElement> m_formAssociatedCustomElement;
+
     const std::unique_ptr<NamedNodeMap> m_attributeMap;
 
     std::unique_ptr<IntersectionObserverData> m_intersectionObserverData;
     std::unique_ptr<ResizeObserverData> m_resizeObserverData;
-    std::unique_ptr<ElementLargestContentfulPaintData> m_largestContentfulPaintData;
 
     Markable<LayoutUnit> m_lastRememberedLogicalWidth;
     Markable<LayoutUnit> m_lastRememberedLogicalHeight;

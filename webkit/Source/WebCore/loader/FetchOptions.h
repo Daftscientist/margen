@@ -37,6 +37,7 @@
 #include <WebCore/ReferrerPolicy.h>
 #include <WebCore/ScriptExecutionContextIdentifier.h>
 #include <wtf/Markable.h>
+#include <wtf/text/StringView.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -121,6 +122,69 @@ inline bool isScriptLikeDestination(FetchOptions::Destination destination)
         || destination == FetchOptions::Destination::Serviceworker
         || destination == FetchOptions::Destination::Sharedworker
         || destination == FetchOptions::Destination::Worker;
+}
+
+// The names of the Fetch destinations (the Sec-Fetch-Dest values and the `as` attribute values of <link rel=preload>).
+inline constexpr std::pair<ASCIILiteral, FetchOptions::Destination> fetchDestinationNames[] = {
+    { ""_s, FetchOptions::Destination::EmptyString },
+    { "audio"_s, FetchOptions::Destination::Audio },
+    { "audioworklet"_s, FetchOptions::Destination::Audioworklet },
+    { "document"_s, FetchOptions::Destination::Document },
+    { "embed"_s, FetchOptions::Destination::Embed },
+    { "environmentmap"_s, FetchOptions::Destination::Environmentmap },
+    { "font"_s, FetchOptions::Destination::Font },
+    { "iframe"_s, FetchOptions::Destination::Iframe },
+    { "image"_s, FetchOptions::Destination::Image },
+    { "json"_s, FetchOptions::Destination::Json },
+    { "manifest"_s, FetchOptions::Destination::Manifest },
+    { "model"_s, FetchOptions::Destination::Model },
+    { "object"_s, FetchOptions::Destination::Object },
+    { "paintworklet"_s, FetchOptions::Destination::Paintworklet },
+    { "report"_s, FetchOptions::Destination::Report },
+    { "script"_s, FetchOptions::Destination::Script },
+    { "serviceworker"_s, FetchOptions::Destination::Serviceworker },
+    { "sharedworker"_s, FetchOptions::Destination::Sharedworker },
+    { "speculationrules"_s, FetchOptions::Destination::Speculationrules },
+    { "style"_s, FetchOptions::Destination::Style },
+    { "track"_s, FetchOptions::Destination::Track },
+    { "video"_s, FetchOptions::Destination::Video },
+    { "worker"_s, FetchOptions::Destination::Worker },
+    { "xslt"_s, FetchOptions::Destination::Xslt },
+};
+
+inline ASCIILiteral fetchDestinationName(FetchOptions::Destination destination)
+{
+    for (auto& [name, value] : fetchDestinationNames) {
+        if (value == destination)
+            return name;
+    }
+    ASSERT_NOT_REACHED();
+    return ""_s;
+}
+
+inline std::optional<FetchOptions::Destination> parseFetchDestination(StringView string)
+{
+    for (auto& [name, value] : fetchDestinationNames) {
+        if (string == name)
+            return value;
+    }
+    return std::nullopt;
+}
+
+inline ASCIILiteral fetchModeName(FetchOptions::Mode mode)
+{
+    switch (mode) {
+    case FetchOptions::Mode::Navigate:
+        return "navigate"_s;
+    case FetchOptions::Mode::SameOrigin:
+        return "same-origin"_s;
+    case FetchOptions::Mode::NoCors:
+        return "no-cors"_s;
+    case FetchOptions::Mode::Cors:
+        return "cors"_s;
+    }
+    ASSERT_NOT_REACHED();
+    return "no-cors"_s;
 }
 
 }

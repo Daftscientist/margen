@@ -29,8 +29,6 @@
 
 #if ENABLE(WEBGL) && USE(TEXTURE_MAPPER)
 
-#include "ANGLEHeaders.h"
-#include "ANGLEUtilities.h"
 #include "GLContext.h"
 #include "Logging.h"
 #include "PixelBuffer.h"
@@ -39,10 +37,7 @@
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(MEDIA_STREAM) || ENABLE(WEB_CODECS)
-#include "VideoFrame.h"
 #if USE(GSTREAMER)
-#include "VideoFrameContentHint.h"
-#include "VideoFrameGStreamer.h"
 #endif
 #endif
 

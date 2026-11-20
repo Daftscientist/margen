@@ -26,7 +26,6 @@
 #pragma once
 
 #include <WebCore/LocalDOMWindow.h>
-#include <WebCore/ScriptCachedFrameData.h>
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/URL.h>
@@ -64,7 +63,6 @@ protected:
     RefPtr<DocumentLoader> m_documentLoader;
     RefPtr<FrameView> m_view;
     URL m_url;
-    std::unique_ptr<ScriptCachedFrameData> m_cachedFrameScriptData;
     std::unique_ptr<CachedFramePlatformData> m_cachedFramePlatformData;
     bool m_isMainFrame;
 

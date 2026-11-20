@@ -33,10 +33,8 @@ namespace WebCore {
 enum UserStyleInjectionTime { InjectInExistingDocuments, InjectInSubsequentDocuments };
 enum class UserStyleLevel : bool { User, Author };
 
-class DOMWrapperWorld;
 class UserStyleSheet;
 
 using UserStyleSheetVector = Vector<std::unique_ptr<UserStyleSheet>>;
-using UserStyleSheetMap = HashMap<Ref<DOMWrapperWorld>, std::unique_ptr<UserStyleSheetVector>>;
 
 } // namespace WebCore

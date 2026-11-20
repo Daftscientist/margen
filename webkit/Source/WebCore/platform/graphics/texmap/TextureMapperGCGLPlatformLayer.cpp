@@ -23,7 +23,6 @@
 
 #if ENABLE(WEBGL) && USE(TEXTURE_MAPPER) && !USE(COORDINATED_GRAPHICS)
 
-#include "ANGLEHeaders.h"
 #include "BitmapTexture.h"
 #include "GLContext.h"
 #include "TextureMapper.h"

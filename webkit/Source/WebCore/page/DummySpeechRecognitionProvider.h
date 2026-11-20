@@ -26,7 +26,6 @@
 
 #pragma once
 
-#include <WebCore/SpeechRecognitionProvider.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

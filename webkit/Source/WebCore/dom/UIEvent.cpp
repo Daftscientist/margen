@@ -24,6 +24,7 @@
 #include "config.h"
 #include "UIEvent.h"
 
+#include "DOMWindow.h"
 #include "Node.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -37,14 +38,14 @@ UIEvent::UIEvent(enum EventInterfaceType eventInterface)
 {
 }
 
-UIEvent::UIEvent(enum EventInterfaceType eventInterface, const AtomString& eventType, CanBubble canBubble, IsCancelable isCancelable, IsComposed isComposed, RefPtr<WindowProxy>&& viewArg, int detailArg)
+UIEvent::UIEvent(enum EventInterfaceType eventInterface, const AtomString& eventType, CanBubble canBubble, IsCancelable isCancelable, IsComposed isComposed, RefPtr<DOMWindow>&& viewArg, int detailArg)
     : Event(eventInterface, eventType, canBubble, isCancelable, isComposed)
     , m_view(WTF::move(viewArg))
     , m_detail(detailArg)
 {
 }
 
-UIEvent::UIEvent(enum EventInterfaceType eventInterface, const AtomString& eventType, CanBubble canBubble, IsCancelable isCancelable, IsComposed isComposed, MonotonicTime timestamp, RefPtr<WindowProxy>&& viewArg, int detailArg, IsTrusted isTrusted)
+UIEvent::UIEvent(enum EventInterfaceType eventInterface, const AtomString& eventType, CanBubble canBubble, IsCancelable isCancelable, IsComposed isComposed, MonotonicTime timestamp, RefPtr<DOMWindow>&& viewArg, int detailArg, IsTrusted isTrusted)
     : Event(eventInterface, eventType, canBubble, isCancelable, isComposed, timestamp, isTrusted)
     , m_view(WTF::move(viewArg))
     , m_detail(detailArg)
@@ -60,7 +61,7 @@ UIEvent::UIEvent(enum EventInterfaceType eventInterface, const AtomString& event
 
 UIEvent::~UIEvent() = default;
 
-void UIEvent::initUIEvent(const AtomString& typeArg, bool canBubbleArg, bool cancelableArg, RefPtr<WindowProxy>&& viewArg, int detailArg)
+void UIEvent::initUIEvent(const AtomString& typeArg, bool canBubbleArg, bool cancelableArg, RefPtr<DOMWindow>&& viewArg, int detailArg)
 {
     if (isBeingDispatched())
         return;

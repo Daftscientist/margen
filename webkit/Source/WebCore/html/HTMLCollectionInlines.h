@@ -63,8 +63,6 @@ inline void CollectionNamedElementCache::didPopulate()
 #if ASSERT_ENABLED
     m_didPopulate = true;
 #endif
-    if (size_t cost = memoryCost())
-        reportExtraMemoryAllocatedForCollectionIndexCache(cost);
 }
 
 inline const Vector<WeakRef<Element, WeakPtrImplWithEventTargetData>>* CollectionNamedElementCache::find(const StringToElementsMap& map, const AtomString& key) const

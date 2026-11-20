@@ -38,7 +38,6 @@
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "HTMLAnchorElement.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLDocument.h"
 #include "HTMLFormElement.h"
 #include "HTMLImageLoader.h"
@@ -47,7 +46,6 @@
 #include "HTMLPictureElement.h"
 #include "HTMLSourceElement.h"
 #include "HTMLSrcsetParser.h"
-#include "JSRequestPriority.h"
 #include "LazyLoadImageObserver.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
@@ -62,8 +60,6 @@
 #include "RenderElementStyleInlines.h"
 #include "RenderImage.h"
 #include "RenderView.h"
-#include "RequestPriority.h"
-#include "ScriptController.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SizesAttributeParser.h"
@@ -830,11 +826,6 @@ DecodingMode HTMLImageElement::decodingMode() const
     return DecodingMode::Auto;
 }
     
-void HTMLImageElement::decode(Ref<DeferredPromise>&& promise)
-{
-    return m_imageLoader->decode(WTF::move(promise));
-}
-
 void HTMLImageElement::addSubresourceAttributeURLs(OrderedHashSet<URL>& urls) const
 {
     HTMLElement::addSubresourceAttributeURLs(urls);
@@ -924,23 +915,6 @@ void HTMLImageElement::setAllowsAnimation(std::optional<bool> allowsAnimation)
 }
 #endif
 
-#if ENABLE(ATTACHMENT_ELEMENT)
-
-void HTMLImageElement::setAttachmentElement(Ref<HTMLAttachmentElement>&& attachment)
-{
-    AttachmentAssociatedElement::setAttachmentElement(WTF::move(attachment));
-
-#if ENABLE(SERVICE_CONTROLS)
-    bool shouldEnableImageMenu = true;
-#if ENABLE(MULTI_REPRESENTATION_HEIC)
-    shouldEnableImageMenu = !isMultiRepresentationHEIC();
-#endif
-    setImageMenuEnabled(shouldEnableImageMenu);
-#endif // ENABLE(SERVICE_CONTROLS)
-}
-
-#endif // ENABLE(ATTACHMENT_ELEMENT)
-
 #if ENABLE(SERVICE_CONTROLS)
 bool HTMLImageElement::childShouldCreateRenderer(const Node& child) const
 {
@@ -998,10 +972,6 @@ bool HTMLImageElement::isMultiRepresentationHEIC() const
 
 void HTMLImageElement::copyNonAttributePropertiesFromElement(const Element& source)
 {
-#if ENABLE(ATTACHMENT_ELEMENT)
-    auto& sourceImage = downcast<HTMLImageElement>(source);
-    copyAttachmentAssociatedPropertiesFromElement(sourceImage);
-#endif
     Element::copyNonAttributePropertiesFromElement(source);
 }
 
@@ -1018,11 +988,6 @@ void HTMLImageElement::setLoadManually(bool loadManually)
 bool HTMLImageElement::virtualHasPendingActivity() const
 {
     return m_imageLoader->hasPendingActivity();
-}
-
-size_t HTMLImageElement::pendingDecodePromisesCountForTesting() const
-{
-    return m_imageLoader->pendingDecodePromisesCountForTesting();
 }
 
 bool HTMLImageElement::usesSrcsetOrPicture() const
@@ -1042,9 +1007,8 @@ bool HTMLImageElement::isDeferred() const
 
 bool HTMLImageElement::isLazyLoadable() const
 {
-    if (!document().frame() || !protect(document().frame()->script())->canExecuteScripts(ReasonForCallingCanExecuteScripts::NotAboutToExecuteScript))
-        return false;
-    return hasLazyLoadableAttributeValue(attributeWithoutSynchronization(HTMLNames::loadingAttr));
+    // The HTML spec lazy-loads images only when scripting is enabled; scripting is always disabled here.
+    return false;
 }
 
 String HTMLImageElement::referrerPolicyForBindings() const
@@ -1079,20 +1043,17 @@ void HTMLImageElement::invalidateAttributeMapping()
 Ref<Element> HTMLImageElement::cloneElementWithoutAttributesAndChildren(Document& document, CustomElementRegistry*) const
 {
     auto clone = create(document);
-#if ENABLE(ATTACHMENT_ELEMENT)
-    cloneAttachmentAssociatedElementWithoutAttributesAndChildren(clone, document);
-#endif
     return clone;
 }
 
 String HTMLImageElement::fetchPriorityForBindings() const
 {
-    return convertEnumerationToString(fetchPriority());
+    return requestPriorityName(fetchPriority());
 }
 
 RequestPriority HTMLImageElement::fetchPriority() const
 {
-    return parseEnumerationFromString<RequestPriority>(attributeWithoutSynchronization(fetchpriorityAttr)).value_or(RequestPriority::Auto);
+    return parseRequestPriority(attributeWithoutSynchronization(fetchpriorityAttr));
 }
 
 bool HTMLImageElement::originClean(const SecurityOrigin& origin) const

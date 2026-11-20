@@ -37,27 +37,8 @@ namespace WebCore {
 class File final : public Blob {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(File, WEBCORE_EXPORT);
 public:
-    struct PropertyBag : BlobPropertyBag {
-        std::optional<int64_t> lastModified;
-    };
-
     // Create a file with an optional name exposed to the author (via File.name and associated DOM properties) that differs from the one provided in the path.
     WEBCORE_EXPORT static Ref<File> create(ScriptExecutionContext*, const String& path, const String& replacementPath = { }, const String& nameOverride = { }, const std::optional<FileSystem::PlatformFileID>& fileID = { });
-
-    // Create a File using the 'new File' constructor.
-    static Ref<File> create(ScriptExecutionContext& context, Vector<BlobPartVariant>&& blobPartVariants, const String& filename, const PropertyBag& propertyBag)
-    {
-        auto file = adoptRef(*new File(context, WTF::move(blobPartVariants), filename, propertyBag));
-        file->suspendIfNeeded();
-        return file;
-    }
-
-    static Ref<File> deserialize(ScriptExecutionContext* context, const String& path, const URL& srcURL, const String& type, const String& name, const std::optional<int64_t>& lastModified = std::nullopt)
-    {
-        auto file = adoptRef(*new File(deserializationContructor, context, path, srcURL, type, name, lastModified));
-        file->suspendIfNeeded();
-        return file;
-    }
 
     static Ref<File> create(ScriptExecutionContext* context, const Blob& blob, const String& name)
     {
@@ -94,11 +75,9 @@ public:
 private:
     WEBCORE_EXPORT File(ScriptExecutionContext*, const String& path);
     File(ScriptExecutionContext*, URL&&, String&& type, String&& path, String&& name);
-    File(ScriptExecutionContext&, Vector<BlobPartVariant>&& blobPartVariants, const String& filename, const PropertyBag&);
     File(ScriptExecutionContext*, URL&&, String&& type, String&& path, String&& name, const std::optional<FileSystem::PlatformFileID>&);
     File(ScriptExecutionContext*, const Blob&, const String& name);
     File(ScriptExecutionContext*, const File&, const String& name);
-    File(DeserializationContructor, ScriptExecutionContext*, const String& path, const URL& srcURL, const String& type, const String& name, const std::optional<int64_t>& lastModified);
 
     bool isFile() const final { return true; }
 

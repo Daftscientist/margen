@@ -33,24 +33,16 @@
 #include "EventTarget.h"
 
 #include "AbortSignal.h"
-#include "DOMWrapperWorld.h"
 #include "EventNames.h"
 #include "EventPath.h"
 #include "EventTargetConcrete.h"
 #include "EventTargetInlines.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
-#include "InspectorInstrumentation.h"
-#include "JSErrorHandler.h"
-#include "JSEventListener.h"
 #include "Logging.h"
 #include "Quirks.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
-#include "WebCoreOpaqueRoot.h"
-#include <JavaScriptCore/HeapCellInlines.h>
-#include <JavaScriptCore/JSCJSValueStructure.h>
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Ref.h>
@@ -66,7 +58,7 @@ namespace WebCore {
 WTF_MAKE_TZONE_ALLOCATED_IMPL(EventTargetData);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(EventTarget);
 
-struct SameSizeAsEventTarget : ScriptWrappable, CanMakeWeakPtrWithBitField<EventTarget, WeakPtrFactoryInitialization::Lazy, WeakPtrImplWithEventTargetData> {
+struct SameSizeAsEventTarget : CanMakeWeakPtrWithBitField<EventTarget, WeakPtrFactoryInitialization::Lazy, WeakPtrImplWithEventTargetData> {
     virtual ~SameSizeAsEventTarget() = default; // Allocate vtable pointer.
 };
 
@@ -82,11 +74,6 @@ EventTarget::~EventTarget()
     // Explicitly tearing down since WeakPtrImpl can be alive longer than EventTarget.
     if (auto* eventTargetData = this->eventTargetData())
         eventTargetData->clear();
-}
-
-WebCoreOpaqueRoot EventTarget::opaqueRoot() const
-{
-    return WebCoreOpaqueRoot { const_cast<EventTarget*>(this) };
 }
 
 bool EventTarget::isPaymentRequest() const
@@ -109,30 +96,15 @@ bool EventTarget::addEventListener(const AtomString& eventType, Ref<EventListene
     if (!passive.has_value() && Quirks::shouldMakeEventListenerPassive(*this, typeInfo))
         passive = true;
 
-    bool listenerCreatedFromScript = [&] {
-        auto* jsEventListener = dynamicDowncast<JSEventListener>(listener.get());
-        return jsEventListener && !jsEventListener->wasCreatedFromMarkup();
-    }();
-
-    bool trustedOnly = false;
-    if (options.webkitTrustedOnly) {
-        auto* function = listener->jsFunction();
-        if (function && function->realmMayBeNull() && worldForDOMObject(*function).allowAutofill())
-            trustedOnly = true;
-    }
-
-    if (!ensureEventTargetData().eventListenerMap.add(eventType, listener.copyRef(), { options.capture, passive.value_or(false), options.once, trustedOnly }))
+    if (!ensureEventTargetData().eventListenerMap.add(eventType, listener.copyRef(), { options.capture, passive.value_or(false), options.once, false }))
         return false;
 
     if (RefPtr signal = options.signal) {
-        signal->addAlgorithm([weakThis = WeakPtr { *this }, eventType, listener = WeakPtr { listener }, capture = options.capture](JSC::JSValue) {
+        signal->addAlgorithm([weakThis = WeakPtr { *this }, eventType, listener = WeakPtr { listener }, capture = options.capture]() {
             if (weakThis && listener)
                 Ref { *weakThis }->removeEventListener(eventType, *listener, { .capture = capture });
         });
     }
-
-    if (listenerCreatedFromScript)
-        InspectorInstrumentation::didAddEventListener(*this, eventType, listener.get(), options.capture);
 
     eventListenersDidChange();
     return true;
@@ -143,45 +115,11 @@ bool EventTarget::addEventListener(const AtomString& eventType, Ref<EventListene
     return addEventListener(eventType, WTF::move(listener), { });
 }
 
-void EventTarget::addEventListenerForBindings(const AtomString& eventType, RefPtr<EventListener>&& listener, AddEventListenerOptionsOrBoolean&& variant)
-{
-    if (!listener)
-        return;
-
-    auto visitor = WTF::makeVisitor([&](const AddEventListenerOptions& options) {
-        // FIXME: Ideally we'd be able to mark the makeVisitor() lamdbas as NOESCAPE to avoid having to suppress.
-        SUPPRESS_UNCOUNTED_LAMBDA_CAPTURE addEventListener(eventType, listener.releaseNonNull(), options);
-    }, [&](bool capture) {
-        // FIXME: Ideally we'd be able to mark the makeVisitor() lamdbas as NOESCAPE to avoid having to suppress.
-        SUPPRESS_UNCOUNTED_LAMBDA_CAPTURE addEventListener(eventType, listener.releaseNonNull(), { { capture }, std::nullopt, false, nullptr, false });
-    });
-
-    WTF::visit(visitor, variant);
-}
-
-void EventTarget::removeEventListenerForBindings(const AtomString& eventType, RefPtr<EventListener>&& listener, EventListenerOptionsOrBoolean&& variant)
-{
-    if (!listener)
-        return;
-
-    auto visitor = WTF::makeVisitor([&](const EventListenerOptions& options) {
-        // FIXME: Ideally we'd be able to mark the makeVisitor() lamdbas as NOESCAPE to avoid having to suppress.
-        SUPPRESS_UNCOUNTED_LAMBDA_CAPTURE removeEventListener(eventType, *listener, options);
-    }, [&](bool capture) {
-        // FIXME: Ideally we'd be able to mark the makeVisitor() lamdbas as NOESCAPE to avoid having to suppress.
-        SUPPRESS_UNCOUNTED_LAMBDA_CAPTURE removeEventListener(eventType, *listener, { .capture = capture });
-    });
-
-    WTF::visit(visitor, variant);
-}
-
 bool EventTarget::removeEventListener(const AtomString& eventType, EventListener& listener, const EventListenerOptions& options)
 {
     auto* data = eventTargetData();
     if (!data)
         return false;
-
-    InspectorInstrumentation::willRemoveEventListener(*this, eventType, listener, options.capture);
 
     if (data->eventListenerMap.remove(eventType, listener, options.capture)) {
         eventListenersDidChange();
@@ -190,80 +128,11 @@ bool EventTarget::removeEventListener(const AtomString& eventType, EventListener
     return false;
 }
 
-template<typename JSMaybeErrorEventListener>
-void EventTarget::setAttributeEventListener(const AtomString& eventType, JSC::JSValue listener, JSC::JSObject& jsEventTarget)
-{
-    Ref isolatedWorld = worldForDOMObject(jsEventTarget);
-    RefPtr existingListener = attributeEventListener(eventType, isolatedWorld);
-    if (!listener.isObject()) {
-        if (existingListener)
-            removeEventListener(eventType, *existingListener, { .capture = false });
-    } else if (existingListener) {
-        bool capture = false;
-
-        InspectorInstrumentation::willRemoveEventListener(*this, eventType, *existingListener, capture);
-        existingListener->replaceJSFunctionForAttributeListener(asObject(listener), &jsEventTarget);
-        InspectorInstrumentation::didAddEventListener(*this, eventType, *existingListener, capture);
-    } else
-        addEventListener(eventType, JSMaybeErrorEventListener::create(*asObject(listener), jsEventTarget, true, isolatedWorld), { });
-}
-
-template void EventTarget::setAttributeEventListener<JSErrorHandler>(const AtomString& eventType, JSC::JSValue listener, JSC::JSObject& jsEventTarget);
-template void EventTarget::setAttributeEventListener<JSEventListener>(const AtomString& eventType, JSC::JSValue listener, JSC::JSObject& jsEventTarget);
-
-bool EventTarget::setAttributeEventListener(const AtomString& eventType, RefPtr<EventListener>&& listener, DOMWrapperWorld& isolatedWorld)
-{
-    RefPtr existingListener = attributeEventListener(eventType, isolatedWorld);
-    if (!listener) {
-        if (existingListener)
-            removeEventListener(eventType, *existingListener, { .capture = false });
-        return false;
-    }
-    if (existingListener) {
-        InspectorInstrumentation::willRemoveEventListener(*this, eventType, *existingListener, false);
-
-#if ASSERT_ENABLED
-        listener->checkValidityForEventTarget(*this);
-#endif
-
-        eventTargetData()->eventListenerMap.replacePreservingOptions(eventType, *existingListener, *listener);
-
-        InspectorInstrumentation::didAddEventListener(*this, eventType, *listener, false);
-
-        return true;
-    }
-    return addEventListener(eventType, listener.releaseNonNull(), { });
-}
-
-RefPtr<JSEventListener> EventTarget::attributeEventListener(const AtomString& eventType, DOMWrapperWorld& isolatedWorld)
-{
-    for (Ref eventListener : eventListeners(eventType)) {
-        RefPtr jsListener = dynamicDowncast<JSEventListener>(eventListener->callback());
-        if (jsListener && jsListener->isAttribute() && jsListener->isolatedWorld() == &isolatedWorld)
-            return jsListener;
-    }
-
-    return nullptr;
-}
 
 bool EventTarget::hasActiveEventListeners(const AtomString& eventType) const
 {
     auto* data = eventTargetData();
     return data && data->eventListenerMap.containsActive(eventType);
-}
-
-ExceptionOr<bool> EventTarget::dispatchEventForBindings(Event& event)
-{
-    if (!event.isInitialized() || event.isBeingDispatched())
-        return Exception { ExceptionCode::InvalidStateError };
-
-    if (!scriptExecutionContext())
-        return false;
-
-    event.setUntrusted();
-
-    dispatchEvent(event);
-    return event.legacyReturnValue();
 }
 
 void EventTarget::dispatchEvent(Event& event)
@@ -354,7 +223,6 @@ void EventTarget::innerInvokeEventListeners(Event& event, EventListenerVector li
     ASSERT(scriptExecutionContext());
 
     Ref context = *scriptExecutionContext();
-    InspectorInstrumentation::willDispatchEvent(context, event);
 
     for (auto& registeredListener : listeners) {
         if (registeredListener->wasRemoved()) [[unlikely]]
@@ -369,24 +237,10 @@ void EventTarget::innerInvokeEventListeners(Event& event, EventListenerVector li
             continue;
 
         Ref callback = registeredListener->callback();
-        if (InspectorInstrumentation::isEventListenerDisabled(*this, event.type(), callback, registeredListener->useCapture()))
-            continue;
-
         // If stopImmediatePropagation has been called, we just break out immediately, without
         // handling any more events on this target.
         if (event.immediatePropagationStopped())
             break;
-
-        // Make sure the JS wrapper and function stay alive until the end of this scope. Otherwise,
-        // event listeners with 'once' flag may get collected as soon as they get unregistered below,
-        // before we call the js function.
-        JSC::EnsureStillAliveScope wrapperProtector(callback->wrapper());
-        JSC::EnsureStillAliveScope jsFunctionProtector(callback->jsFunction());
-
-        if (event.isAutofillEvent()) [[unlikely]] {
-            if (!callback->jsFunction()->realmMayBeNull() || !worldForDOMObject(*callback->jsFunction()).allowAutofill())
-                continue; // webkitrequestautofill only fires in a world with autofill capability.
-        }
 
         // Do this before invocation to avoid reentrancy issues.
         if (registeredListener->isOnce())
@@ -399,15 +253,11 @@ void EventTarget::innerInvokeEventListeners(Event& event, EventListenerVector li
         callback->checkValidityForEventTarget(*this);
 #endif
 
-        InspectorInstrumentation::willHandleEvent(context, event, registeredListener);
         callback->handleEvent(context, event);
-        InspectorInstrumentation::didHandleEvent(context, event, registeredListener);
 
         if (registeredListener->isPassive())
             event.setInPassiveListener(false);
     }
-
-    InspectorInstrumentation::didDispatchEvent(context, event);
 }
 
 Vector<AtomString> EventTarget::eventTypes() const

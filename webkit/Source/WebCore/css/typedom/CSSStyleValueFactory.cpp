@@ -67,7 +67,6 @@
 #include "CSSVariableData.h"
 #include "ExceptionOr.h"
 #include "StyleComputedStyle.h"
-#include "ScriptWrappableInlines.h"
 #include "StylePropertiesInlines.h"
 #include "StylePropertyShorthand.h"
 #include "StyleURL.h"

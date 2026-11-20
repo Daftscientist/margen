@@ -33,7 +33,6 @@
 #include "DOMPointInit.h"
 #include "FloatPoint3D.h"
 #include "PlatformExportMacros.h"
-#include "ScriptWrappable.h"
 #include <wtf/NoVirtualDestructorBase.h>
 #include <wtf/RefCounted.h>
 #include <wtf/TZoneMalloc.h>
@@ -41,11 +40,10 @@
 namespace WebCore {
 
 class DOMPoint;
-class WebCoreOpaqueRoot;
 struct DOMMatrixInit;
 template<typename> class ExceptionOr;
 
-class DOMPointReadOnly : public ScriptWrappable, public RefCounted<DOMPointReadOnly>, public NoVirtualDestructorBase {
+class DOMPointReadOnly : public RefCounted<DOMPointReadOnly>, public NoVirtualDestructorBase {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(DOMPointReadOnly, WEBCORE_EXPORT);
 public:
     static Ref<DOMPointReadOnly> create(double x, double y, double z, double w) { return adoptRef(*new DOMPointReadOnly(x, y, z, w)); }
@@ -77,8 +75,6 @@ protected:
     double m_z;
     double m_w;
 };
-
-WebCoreOpaqueRoot NODELETE root(DOMPointReadOnly*);
 
 } // namespace WebCore
 

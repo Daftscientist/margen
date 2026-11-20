@@ -35,6 +35,8 @@ namespace WebCore {
 class AbortSignal;
 
 struct AddEventListenerOptions : EventListenerOptions {
+    // Out of line so that users need not see AbortSignal's definition to build a default value.
+    WEBCORE_EXPORT AddEventListenerOptions();
     WEBCORE_EXPORT ~AddEventListenerOptions();
 
     std::optional<bool> passive;

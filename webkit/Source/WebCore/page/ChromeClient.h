@@ -21,25 +21,18 @@
 
 #pragma once
 
-#include <WebCore/AutoplayEvent.h>
-#include <WebCore/ContactInfo.h>
 #include <WebCore/CornerRadii.h>
-#include <WebCore/DatabaseDetails.h>
 #include <WebCore/DeviceOrientationOrMotionPermissionState.h>
 #include <WebCore/DisabledAdaptations.h>
-#include <WebCore/DocumentStorageAccess.h>
 #include <WebCore/ExceptionData.h>
 #include <WebCore/ExceptionOr.h>
 #include <WebCore/FocusDirection.h>
 #include <WebCore/FrameIdentifier.h>
-#include <WebCore/HTMLMediaElementEnums.h>
 #include <WebCore/HighlightVisibility.h>
 #include <WebCore/ImageBuffer.h>
 #include <WebCore/ImageBufferResourceLimits.h>
 #include <WebCore/InputMode.h>
 #include <WebCore/LayerHostingContextIdentifier.h>
-#include <WebCore/MediaControlsContextMenuItem.h>
-#include <WebCore/PlaybackTargetClientContextIdentifier.h>
 #include <WebCore/PointerCharacteristics.h>
 #include <WebCore/SyntheticClickResult.h>
 #include <WebCore/WebCoreKeyboardUIMode.h>
@@ -64,31 +57,13 @@ class WAKResponder;
 OBJC_CLASS NSData;
 #endif
 
-#if ENABLE(MEDIA_USAGE)
-#include <WebCore/MediaSessionIdentifier.h>
-#include <WebCore/MediaUsageInfo.h>
-#endif
-
-#if ENABLE(WEBXR)
-#include <WebCore/PlatformXR.h>
-#endif
-
-#if ENABLE(WEB_AUTHN)
-#include <WebCore/DigitalCredentialsProtocols.h>
-#include <WebCore/DigitalCredentialsRequestData.h>
-#include <WebCore/DigitalCredentialsResponseData.h>
-#include <WebCore/UnvalidatedDigitalCredentialRequest.h>
-#include <WebCore/ValidatedMobileDocumentRequest.h>
-#endif
 
 OBJC_CLASS NSResponder;
 
-namespace JSC {
+namespace WebCore {
+
 enum class MessageSource : uint8_t;
 enum class MessageLevel : uint8_t;
-}
-
-namespace WebCore {
 
 class AccessibilityObject;
 class ColorChooser;
@@ -113,10 +88,8 @@ class HTMLAttachmentElement;
 class HTMLFrameOwnerElement;
 class HTMLImageElement;
 class HTMLInputElement;
-class HTMLMediaElement;
 class HTMLSelectElement;
 class HTMLTextFormControlElement;
-class HTMLVideoElement;
 class HitTestResult;
 class Icon;
 class IntRect;
@@ -138,17 +111,6 @@ class SecurityOriginData;
 class TextIndicator;
 class ViewportConstraints;
 class Widget;
-class WorkerClient;
-
-#if ENABLE(WEB_AUTHN)
-struct DigitalCredentialsMobileDocumentRequestData;
-struct MobileDocumentRequest;
-#endif
-
-#if ENABLE(WEBGL)
-class GraphicsContextGL;
-struct GraphicsContextGLAttributes;
-#endif
 
 struct AppHighlight;
 struct AccessibilityRemoteToken;
@@ -156,7 +118,6 @@ struct AccessibilitySearchCriteriaIPC;
 struct ApplePayAMSUIRequest;
 struct AriaNotifyData;
 struct CharacterRange;
-struct ContactsRequestData;
 struct ContentRuleListMatchedRule;
 struct ContentRuleListResults;
 struct DataDetectorElementInfo;
@@ -164,9 +125,7 @@ struct DateTimeChooserParameters;
 struct FocusOptions;
 struct GraphicsDeviceAdapter;
 struct LiveRegionAnnouncementData;
-struct MockWebAuthenticationConfiguration;
 struct ResolvedCaptionDisplaySettingsOptions;
-struct ShareDataWithParsedURL;
 struct SimpleRange;
 struct StringWithDirection;
 struct SystemPreviewInfo;
@@ -182,12 +141,10 @@ enum class AXTextChange : uint8_t;
 enum class BroadcastFocusedElement : bool;
 enum class ContentChange : uint8_t;
 enum class DidFilterLinkDecoration : bool { No, Yes };
-enum class IsLoggedIn : uint8_t;
 enum class LinkDecorationFilteringTrigger : uint8_t;
 enum class ModalContainerControlType : uint8_t;
 enum class ModalContainerDecision : uint8_t;
 enum class PlatformEventModifier : uint8_t;
-enum class PluginUnavailabilityReason : uint8_t;
 enum class PointerLockRequestResult : uint8_t;
 enum class RouteSharingPolicy : uint8_t;
 enum class ScriptTrackingPrivacyCategory : uint8_t;
@@ -195,36 +152,16 @@ enum class ScrollbarOverlayStyle : uint8_t;
 enum class ScrollbarStyle : uint8_t;
 enum class TextAnimationRunMode : uint8_t;
 
-enum class MediaProducerMediaState : uint32_t;
-using MediaProducerMediaStateFlags = OptionSet<MediaProducerMediaState>;
 
 
-#if ENABLE(WIRELESS_PLAYBACK_TARGET)
-enum class MediaPlaybackTargetMockState : uint8_t;
-#endif
 
 typedef int32_t IntDegrees;
-
-namespace ShapeDetection {
-class BarcodeDetector;
-struct BarcodeDetectorOptions;
-enum class BarcodeFormat : uint8_t;
-class FaceDetector;
-struct FaceDetectorOptions;
-class TextDetector;
-}
 
 namespace WritingTools {
 using TextSuggestionID = WTF::UUID;
 using SessionID = WTF::UUID;
 enum class TextSuggestionState : uint8_t;
 }
-
-#if HAVE(WEBGPU_IMPLEMENTATION)
-namespace WebGPU {
-class GPU;
-}
-#endif
 
 class ChromeClient {
 public:
@@ -259,7 +196,7 @@ public:
 
     virtual void setResizable(bool) = 0;
 
-    virtual void addMessageToConsole(JSC::MessageSource, JSC::MessageLevel, const String& message, unsigned lineNumber, unsigned columnNumber, const String& sourceID) = 0;
+    virtual void addMessageToConsole(MessageSource, MessageLevel, const String& message, unsigned lineNumber, unsigned columnNumber, const String& sourceID) = 0;
 
     virtual bool canRunBeforeUnloadConfirmPanel() = 0;
     virtual bool runBeforeUnloadConfirmPanel(String&& message, LocalFrame&) = 0;
@@ -337,8 +274,6 @@ public:
 
     virtual CornerRadii scrollbarAvoidanceCornerRadii() const { return { }; }
 
-    virtual bool shouldUnavailablePluginMessageBeButton(PluginUnavailabilityReason) const { return false; }
-    virtual void unavailablePluginButtonClicked(Element&, PluginUnavailabilityReason) const { }
     virtual void mouseDidMoveOverElement(const HitTestResult&, OptionSet<PlatformEventModifier>, const String& toolTip, TextDirection) = 0;
 
     virtual void print(LocalFrame&, const StringWithDirection&) = 0;
@@ -359,10 +294,6 @@ public:
 #if ENABLE(APP_HIGHLIGHTS)
     virtual WebCore::HighlightVisibility appHighlightsVisiblility() const { return HighlightVisibility::Hidden; };
 #endif
-
-    virtual void exceededDatabaseQuota(LocalFrame&, const String& databaseName, DatabaseDetails) = 0;
-
-    WEBCORE_EXPORT virtual std::unique_ptr<WorkerClient> createWorkerClient(SerialFunctionDispatcher&);
 
 #if ENABLE(IOS_TOUCH_EVENTS)
     virtual void didPreventDefaultForEvent() = 0;
@@ -421,22 +352,6 @@ public:
 
     virtual void runOpenPanel(LocalFrame&, FileChooser&) = 0;
     WEBCORE_EXPORT virtual void transcodeChosenFiles(Vector<String>&& transcodingPaths, String&& destinationUTI, String&& destinationExtension, CompletionHandler<void(Vector<String>&&)>&&);
-    virtual void showShareSheet(ShareDataWithParsedURL&&, CompletionHandler<void(bool)>&& callback) { callback(false); }
-    virtual void showContactPicker(ContactsRequestData&&, CompletionHandler<void(std::optional<Vector<ContactInfo>>&&)>&& callback) { callback(std::nullopt); }
-
-#if ENABLE(WEB_AUTHN)
-    virtual void showDigitalCredentialsChooser(const DigitalCredentialsRequestData&, CompletionHandler<void(Expected<DigitalCredentialsResponseData, ExceptionData>&&)>&& completionHandler)
-    {
-        completionHandler(makeUnexpected(ExceptionData { ExceptionCode::NotSupportedError, "Digital credentials are not supported."_s }));
-    }
-
-    virtual void dismissDigitalCredentialsChooser(CompletionHandler<void(bool)>&& completionHandler)
-    {
-        completionHandler(false);
-    }
-
-    WEBCORE_EXPORT virtual ExceptionOr<Vector<ValidatedDigitalCredentialRequest>> validateAndParseDigitalCredentialRequests(const SecurityOrigin&, const Document&, const Vector<UnvalidatedDigitalCredentialRequest>&);
-#endif
 
     // Asynchronous request to load an icon for specified filenames.
     virtual void loadIconForFiles(const Vector<String>&, FileIconLoader&) = 0;
@@ -462,17 +377,6 @@ public:
 
     virtual RefPtr<ImageBuffer> createImageBuffer(const FloatSize&, RenderingMode, RenderingPurpose, float, const DestinationColorSpace&, ImageBufferFormat) const { return nullptr; }
     WEBCORE_EXPORT virtual RefPtr<WebCore::ImageBuffer> sinkIntoImageBuffer(std::unique_ptr<WebCore::SerializedImageBuffer>);
-
-#if ENABLE(WEBGL)
-    WEBCORE_EXPORT virtual RefPtr<GraphicsContextGL> createGraphicsContextGL(const GraphicsContextGLAttributes&) const;
-#endif
-#if HAVE(WEBGPU_IMPLEMENTATION)
-    virtual RefPtr<WebGPU::GPU> createGPUForWebGPU() const { return nullptr; }
-#endif
-    virtual RefPtr<ShapeDetection::BarcodeDetector> createBarcodeDetector(const ShapeDetection::BarcodeDetectorOptions&) const;
-    virtual void getBarcodeDetectorSupportedFormats(CompletionHandler<void(Vector<ShapeDetection::BarcodeFormat>&&)>&&) const;
-    virtual RefPtr<ShapeDetection::FaceDetector> createFaceDetector(const ShapeDetection::FaceDetectorOptions&) const;
-    virtual RefPtr<ShapeDetection::TextDetector> createTextDetector() const;
 
     virtual void registerBlobPathForTesting(const String&, CompletionHandler<void()>&&) { }
 
@@ -519,46 +423,6 @@ public:
 
     WEBCORE_EXPORT virtual RefPtr<ScrollingCoordinator> createScrollingCoordinator(Page&) const;
     WEBCORE_EXPORT virtual void ensureScrollbarsController(Page&, ScrollableArea&, bool update = false) const;
-
-    virtual bool canEnterVideoFullscreen(HTMLVideoElement&, HTMLMediaElementEnums::VideoFullscreenMode) const { return false; }
-    virtual bool supportsVideoFullscreen(HTMLMediaElementEnums::VideoFullscreenMode) { return false; }
-    virtual bool supportsVideoFullscreenStandby() { return false; }
-
-#if ENABLE(VIDEO_PRESENTATION_MODE)
-    virtual void prepareForVideoFullscreen() { }
-#endif
-
-#if ENABLE(VIDEO)
-    virtual void setPlayerIdentifierForVideoElement(HTMLVideoElement&) { }
-    virtual void enterVideoFullscreenForVideoElement(HTMLVideoElement&, HTMLMediaElementEnums::VideoFullscreenMode, bool standby) { UNUSED_PARAM(standby); }
-    virtual void setUpPlaybackControlsManager(HTMLMediaElement&) { }
-    virtual void clearPlaybackControlsManager() { }
-    virtual void mediaEngineChanged(HTMLMediaElement&) { }
-#endif
-
-#if ENABLE(MEDIA_USAGE)
-    virtual void addMediaUsageManagerSession(MediaSessionIdentifier, const String&, const URL&) { }
-    virtual void updateMediaUsageManagerSessionState(MediaSessionIdentifier, const MediaUsageInfo&) { }
-    virtual void removeMediaUsageManagerSession(MediaSessionIdentifier) { }
-#endif
-
-    virtual void exitVideoFullscreenForVideoElement(HTMLVideoElement&, CompletionHandler<void(bool)>&& completionHandler = [](bool) { }) { completionHandler(true); }
-    virtual void exitVideoFullscreenToModeWithoutAnimation(HTMLVideoElement&, HTMLMediaElementEnums::VideoFullscreenMode) { }
-    virtual bool requiresFullscreenForVideoPlayback() { return false; } 
-
-#if ENABLE(FULLSCREEN_API)
-    virtual bool supportsFullScreenForElement(const Element&, bool) { return false; }
-    virtual void enterFullScreenForElement(Element&, HTMLMediaElementEnums::VideoFullscreenMode, CompletionHandler<void(ExceptionOr<void>)>&& willEnterFullscreen, CompletionHandler<bool(bool)>&& didEnterFullscreen);
-#if ENABLE(QUICKLOOK_FULLSCREEN)
-    virtual void updateImageSource(Element&) { }
-#endif // ENABLE(QUICKLOOK_FULLSCREEN)
-    virtual void exitFullScreenForElement(Element*, CompletionHandler<void()>&& completionHandler) { completionHandler(); }
-    virtual void setRootFullScreenLayer(GraphicsLayer*) { }
-#endif
-
-#if ENABLE(VIDEO_PRESENTATION_MODE)
-    virtual void setMockVideoPresentationModeEnabled(bool) { }
-#endif
 
 #if USE(COORDINATED_GRAPHICS)
     virtual IntRect visibleRectForTiledBackingStore() const { return IntRect(); }
@@ -639,9 +503,6 @@ public:
     WEBCORE_EXPORT virtual void continueAccessibilitySearchFromChildFrame(FrameIdentifier childFrameID, const AccessibilitySearchCriteriaIPC&, CompletionHandler<void(Vector<AccessibilityRemoteToken>&&)>&&);
 #endif
 
-    virtual void isPlayingMediaDidChange(MediaProducerMediaStateFlags) { }
-    virtual void handleAutoplayEvent(AutoplayEvent, OptionSet<AutoplayEventFlags>) { }
-
 #if ENABLE(TELEPHONE_NUMBER_DETECTION) && PLATFORM(MAC)
     virtual void handleTelephoneNumberClick(const String&, const IntPoint&, const IntRect&) { }
 #endif
@@ -669,16 +530,6 @@ public:
 
     virtual void performSwitchHapticFeedback() { }
 
-#if ENABLE(WIRELESS_PLAYBACK_TARGET)
-    virtual void addPlaybackTargetPickerClient(PlaybackTargetClientContextIdentifier) { }
-    virtual void removePlaybackTargetPickerClient(PlaybackTargetClientContextIdentifier) { }
-    virtual void showPlaybackTargetPicker(PlaybackTargetClientContextIdentifier, const IntPoint&, bool /*isVideo*/) { }
-    virtual void playbackTargetPickerClientStateDidChange(PlaybackTargetClientContextIdentifier, MediaProducerMediaStateFlags) { }
-    virtual void setMockMediaPlaybackTargetPickerEnabled(bool)  { }
-    virtual void setMockMediaPlaybackTargetPickerState(const String&, MediaPlaybackTargetMockState) { }
-    virtual void mockMediaPlaybackTargetPickerDismissPopup() { }
-#endif
-
     virtual void imageOrMediaDocumentSizeChanged(const IntSize&) { }
 
     virtual void didInvalidateDocumentMarkerRects() { }
@@ -686,12 +537,6 @@ public:
     virtual void reportProcessCPUTime(Seconds, ActivityStateForCPUSampling) { }
     virtual RefPtr<Icon> createIconForFiles(const Vector<String>& /* filenames */) = 0;
 
-    virtual void hasStorageAccess(RegistrableDomain&& /*subFrameDomain*/, RegistrableDomain&& /*topFrameDomain*/, LocalFrame&, CompletionHandler<void(bool)>&& completionHandler) { completionHandler(false); }
-    virtual void requestStorageAccess(RegistrableDomain&& subFrameDomain, RegistrableDomain&& topFrameDomain, LocalFrame&, StorageAccessScope scope, HasUserGestureOrNoUserGestureRequired, CompletionHandler<void(RequestStorageAccessResult)>&& completionHandler) { completionHandler({ StorageAccessWasGranted::No, StorageAccessPromptWasShown::No, scope, WTF::move(topFrameDomain), WTF::move(subFrameDomain) }); }
-    virtual bool hasPageLevelStorageAccess(const RegistrableDomain& /*topLevelDomain*/, const RegistrableDomain& /*resourceDomain*/) const { return false; }
-
-    virtual void setLoginStatus(RegistrableDomain&&, IsLoggedIn, CompletionHandler<void()>&&) { }
-    virtual void isLoggedIn(RegistrableDomain&&, CompletionHandler<void(bool)>&&) { }
 
 #if ENABLE(DEVICE_ORIENTATION)
     virtual void shouldAllowDeviceOrientationAndMotionAccess(LocalFrame&, bool /* mayPrompt */, CompletionHandler<void(DeviceOrientationOrMotionPermissionState)>&& callback) { callback(DeviceOrientationOrMotionPermissionState::Denied); }
@@ -701,10 +546,6 @@ public:
 
     virtual bool userIsInteracting() const { return false; }
     virtual void setUserIsInteracting(bool) { }
-
-#if ENABLE(WEB_AUTHN)
-    virtual void setMockWebAuthenticationConfiguration(const MockWebAuthenticationConfiguration&) { }
-#endif
 
     virtual HTMLFrameOwnerElement* frameOwnerElementForFrameID(FrameIdentifier) const { return nullptr; }
 
@@ -724,15 +565,6 @@ public:
     virtual bool needsImageOverlayControllerForSelectionPainting() const { return false; }
 
     virtual bool needsScrollGeometryUpdates() const { return false; }
-
-#if ENABLE(MEDIA_CONTROLS_CONTEXT_MENUS) && USE(UICONTEXTMENU)
-    virtual void showMediaControlsContextMenu(FloatRect&&, Vector<MediaControlsContextMenuItem>&&, HTMLMediaElement&,  CompletionHandler<void(MediaControlsContextMenuItem::ID)>&& completionHandler) { completionHandler(MediaControlsContextMenuItem::invalidID); }
-#endif // ENABLE(MEDIA_CONTROLS_CONTEXT_MENUS) && USE(UICONTEXTMENU)
-
-#if ENABLE(WEBXR)
-    virtual void enumerateImmersiveXRDevices(CompletionHandler<void(const PlatformXR::DeviceList&)>&& completionHandler) { completionHandler({ }); }
-    virtual void requestPermissionOnXRSessionFeatures(const SecurityOriginData&, PlatformXR::SessionMode, const PlatformXR::Device::FeatureList& granted, const PlatformXR::Device::FeatureList& /* consentRequired */, const PlatformXR::Device::FeatureList& /* consentOptional */, const PlatformXR::Device::FeatureList& /* requiredFeaturesRequested */, const PlatformXR::Device::FeatureList& /* optionalFeaturesRequested */, CompletionHandler<void(std::optional<PlatformXR::Device::FeatureList>&&)>&& completionHandler) { completionHandler(granted); }
-#endif
 
 #if ENABLE(TEXT_AUTOSIZING)
     virtual void textAutosizingUsesIdempotentModeChanged() { }
@@ -756,10 +588,6 @@ public:
     virtual FloatSize screenSizeForFingerprintingProtections(const LocalFrame&, FloatSize defaultSize) const { return defaultSize; }
 
     virtual void didAdjustVisibilityWithSelectors(Vector<String>&&) { }
-
-#if ENABLE(GAMEPAD)
-    virtual void gamepadsRecentlyAccessed() { }
-#endif
 
     virtual double baseViewportLayoutSizeScaleFactor() const { return 1; }
 
@@ -803,12 +631,6 @@ public:
 #if ENABLE(DAMAGE_TRACKING)
     virtual void resetDamageHistoryForTesting() { }
     virtual void foreachRegionInDamageHistoryForTesting(Function<void(const Region&)>&&) const { }
-#endif
-
-    virtual bool usePluginRendererScrollableArea(LocalFrame&) const { return true; }
-
-#if ENABLE(VIDEO)
-    WEBCORE_EXPORT virtual void showCaptionDisplaySettings(HTMLMediaElement&, const ResolvedCaptionDisplaySettingsOptions&, CompletionHandler<void(ExceptionOr<void>)>&&);
 #endif
 
     virtual void updateRemoteIntersectionObserversInOtherWebProcesses() { }

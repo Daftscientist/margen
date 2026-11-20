@@ -26,9 +26,7 @@
 #include "config.h"
 #include "ScrollbarTheme.h"
 
-#include "DeprecatedGlobalSettings.h"
 #include "PlatformMouseEvent.h"
-#include "ScrollbarThemeMock.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -38,10 +36,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(ScrollbarTheme);
 
 ScrollbarTheme& ScrollbarTheme::theme()
 {
-    if (DeprecatedGlobalSettings::mockScrollbarsEnabled()) {
-        static NeverDestroyed<ScrollbarThemeMock> mockTheme;
-        return mockTheme;
-    }
     return nativeTheme();
 }
 

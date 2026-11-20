@@ -526,15 +526,6 @@ void SVGSMILElement::attributeChanged(const QualifiedName& name, const AtomStrin
         if (isConnected())
             connectConditions();
         break;
-    case AttributeNames::onendAttr:
-        setAttributeEventListener(eventNames().endEventEvent, name, newValue);
-        break;
-    case AttributeNames::onbeginAttr:
-        setAttributeEventListener(eventNames().beginEventEvent, name, newValue);
-        break;
-    case AttributeNames::onrepeatAttr:
-        setAttributeEventListener(eventNames().repeatEventEvent, name, newValue);
-        break;
     default:
         break;
     }

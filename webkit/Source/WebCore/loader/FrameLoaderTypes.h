@@ -79,8 +79,7 @@ enum class FrameLoadType : uint8_t {
     RedirectWithLockedBackForwardList, // FIXME: Merge "lockBackForwardList", "lockHistory", "quickRedirect" and "clientRedirect" into a single concept of redirect.
     MultipartReplace,
     ReloadFromOrigin,
-    ReloadExpiredOnly,
-    NavigationAPIReplace
+    ReloadExpiredOnly
 };
 
 enum class IsMetaRefresh : bool { No, Yes };
@@ -160,15 +159,6 @@ enum class BrowsingContextGroupSwitchDecision : uint8_t {
 enum class NavigationResponseProcessSwapReason : uint8_t {
     COOP,
     EnhancedSecurity,
-};
-
-// Passed to FrameLoader::urlSelected() and ScriptController::executeIfJavaScriptURL()
-// to control whether, in the case of a JavaScript URL, executeIfJavaScriptURL() should
-// replace the document. It is a FIXME to eliminate this extra parameter from
-// executeIfJavaScriptURL(), in which case this enum can go away.
-enum ShouldReplaceDocumentIfJavaScriptURL {
-    ReplaceDocumentIfJavaScriptURL,
-    DoNotReplaceDocumentIfJavaScriptURL
 };
 
 enum class IsMainResourceLoad : bool { No, Yes };

@@ -340,11 +340,6 @@ void RenderImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
     repaintOrMarkForLayout(imageSizeChange, rect);
     if (CheckedPtr cache = protect(document())->existingAXObjectCache())
         cache->deferRecomputeIsIgnoredIfNeeded(protect(element()));
-
-    if (RefPtr image = cachedImage(); image && image->currentFrameIsComplete(this)) {
-        if (auto styleable = Styleable::fromRenderer(*this))
-            protect(document())->didLoadImage(protect(styleable->element).get(), image);
-    }
 }
 
 void RenderImage::updateIntrinsicSizeIfNeeded(const LayoutSize& newSize)
@@ -707,14 +702,6 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo, const LayoutPoint& paintOf
             protect(page())->addRelevantUnpaintedObject(*this, visibleRect);
         else
             protect(page())->addRelevantRepaintedObject(*this, visibleRect);
-
-        if (protect(cachedImage())->currentFrameIsComplete(this)) {
-            if (auto styleable = Styleable::fromRenderer(*this)) {
-                auto localVisibleRect = visibleRect;
-                localVisibleRect.moveBy(-paintOffset);
-                protect(document())->didPaintImage(protect(styleable->element), protect(cachedImage()), localVisibleRect);
-            }
-        }
     }
 }
 

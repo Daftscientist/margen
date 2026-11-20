@@ -257,13 +257,6 @@ void CachedRawResource::didSendData(unsigned long long bytesSent, unsigned long 
         client->dataSent(*this, bytesSent, totalBytesToBeSent);
 }
 
-void CachedRawResource::finishedTimingForWorkerLoad(ResourceTiming&& resourceTiming)
-{
-    CachedResourceClientWalker<CachedRawResourceClient> walker(*this);
-    while (RefPtr client = walker.next())
-        client->finishedTimingForWorkerLoad(*this, resourceTiming);
-}
-
 void CachedRawResource::switchClientsToRevalidatedResource()
 {
     ASSERT(m_loader);

@@ -27,7 +27,6 @@
 
 #if ENABLE(VIDEO)
 
-#include <WebCore/TrackPrivateBaseClient.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

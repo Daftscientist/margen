@@ -38,7 +38,6 @@
 #include "CSSVariableData.h"
 #include "Document.h"
 #include "ExceptionOr.h"
-#include "PaintWorkletGlobalScope.h"
 #include "StylePropertyShorthand.h"
 #include <wtf/text/MakeString.h>
 
@@ -50,8 +49,6 @@ Document* MainThreadStylePropertyMapReadOnly::documentFromContext(ScriptExecutio
 {
     ASSERT(isMainThread());
 
-    if (auto* paintWorklet = dynamicDowncast<PaintWorkletGlobalScope>(context))
-        return paintWorklet->responsibleDocument();
     return &downcast<Document>(context);
 }
 

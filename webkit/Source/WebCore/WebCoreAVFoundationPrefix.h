@@ -37,17 +37,16 @@
 #include "MediaPlayerEnums.h"
 #include "PlatformVideoColorSpace.h"
 
-#include <JavaScriptCore/ArrayBufferView.h>
 
 #include <pal/avfoundation/MediaTimeAVFoundation.h>
 #include <pal/spi/cf/CoreMediaSPI.h>
 
-#include <wtf/JSONValues.h>
 #include <wtf/LoggerHelper.h>
 #include <wtf/MediaTime.h>
 #include <wtf/cocoa/TypeCastsCocoa.h>
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/TextStream.h>
+#include <wtf/JSONValues.h>
 
 #import <AVFoundation/AVFoundation.h>
 #import <QuartzCore/QuartzCore.h>

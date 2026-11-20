@@ -12,8 +12,11 @@
 #include "WebKitDefaults.h"
 #include "snapshot/SnapshotCapture.h"
 #include "snapshot/SnapshotModel.h"
-#include <JavaScriptCore/InitializeThreading.h>
 #include <WebCore/CachedResourceLoader.h>
+#include <WebCore/AXCoreObject.h>
+#include <WebCore/AXObjectCache.h>
+#include <WebCore/AXUtilities.h>
+#include <WebCore/AccessibilityObject.h>
 #include <WebCore/Color.h>
 #include <WebCore/DestinationColorSpace.h>
 #include <WebCore/Document.h>
@@ -70,8 +73,10 @@
 #include <wtf/MainThread.h>
 #include <wtf/MonotonicTime.h>
 #include <wtf/RunLoop.h>
+#include <wtf/Threading.h>
 #include <wtf/URL.h>
 #include <wtf/text/CString.h>
+#include <wtf/text/StringBuilder.h>
 #include <wtf/text/WTFString.h>
 
 namespace Margen {
@@ -422,6 +427,49 @@ Snapshot::Model capturePage(Page::Impl& impl, unsigned sections)
 }
 
 } // namespace
+
+namespace {
+void dumpAccessibility(AXCoreObject& object, int depth, StringBuilder& out)
+{
+    for (int i = 0; i < depth; ++i)
+        out.append("  "_s);
+    out.append(roleToString(object.role()));
+    String name = object.title();
+    if (name.isEmpty())
+        name = object.stringValue();
+    if (name.isEmpty())
+        name = object.description();
+    if (!name.isEmpty())
+        out.append(" \""_s, name, '"');
+    out.append('\n');
+    for (auto& child : object.unignoredChildren())
+        dumpAccessibility(child.get(), depth + 1, out);
+}
+
+std::string toStdString(const String& string)
+{
+    CString utf8 = string.utf8();
+    return std::string(utf8.data(), utf8.length());
+}
+} // namespace
+
+std::string Page::accessibilityTree()
+{
+    RefPtr frame = m_impl->frame();
+    if (!frame || !frame->document())
+        return { };
+    m_impl->settleAndLayout();
+    AXObjectCache::enableAccessibility();
+    CheckedPtr cache = frame->document()->axObjectCache();
+    if (!cache)
+        return { };
+    auto* root = cache->rootObjectForFrame(*frame);
+    if (!root)
+        return { };
+    StringBuilder out;
+    dumpAccessibility(*root, 0, out);
+    return toStdString(out.toString());
+}
 
 std::string Page::dumpLayout()
 {
@@ -897,7 +945,7 @@ std::unique_ptr<Engine> Engine::create()
     // Startup order from WebCore's own API tests (Tools/TestWebKitAPI/Tests/WebCore/TestPageHarness.h).
     static std::once_flag once;
     std::call_once(once, [] {
-        JSC::initialize();
+        WTF::initialize();
         WTF::initializeMainThread();
         ensurePlatformStrategiesInstalled();
         setEmptyEditorKeyboardEventHandler(&Margen::handleKeyboardEvent);

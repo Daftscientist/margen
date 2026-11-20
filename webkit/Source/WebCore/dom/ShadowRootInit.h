@@ -28,7 +28,6 @@
 #include "CustomElementRegistry.h"
 #include "ShadowRootMode.h"
 #include "SlotAssignmentMode.h"
-#include <JavaScriptCore/JSCJSValue.h>
 
 namespace WebCore {
 

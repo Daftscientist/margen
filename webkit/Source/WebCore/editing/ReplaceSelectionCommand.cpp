@@ -37,7 +37,6 @@
 #include "CommonAtomStrings.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
-#include "DOMWrapperWorld.h"
 #include "DataTransfer.h"
 #include "DocumentFragment.h"
 #include "DocumentView.h"
@@ -61,7 +60,6 @@
 #include "HTMLNames.h"
 #include "HTMLStyleElement.h"
 #include "HTMLTitleElement.h"
-#include "JSEventListener.h"
 #include "LocalFrame.h"
 #include "NodeList.h"
 #include "NodeName.h"
@@ -198,8 +196,7 @@ ReplacementFragment::ReplacementFragment(RefPtr<DocumentFragment>&& inputFragmen
         return;
 
     RefPtr shadowHost { editableRoot->shadowHost() };
-    if (!editableRoot->attributeEventListener(eventNames().webkitBeforeTextInsertedEvent, mainThreadNormalWorldSingleton())
-        && !(shadowHost && shadowHost->renderer() && shadowHost->renderer()->isRenderTextControl())
+    if (!(shadowHost && shadowHost->renderer() && shadowHost->renderer()->isRenderTextControl())
         && editableRoot->hasRichlyEditableStyle()) {
         removeInterchangeNodes(fragment.get());
         return;

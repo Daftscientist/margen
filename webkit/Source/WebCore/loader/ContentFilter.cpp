@@ -39,7 +39,6 @@
 #include "Logging.h"
 #include "NetworkExtensionContentFilter.h"
 #include "ParentalControlsContentFilter.h"
-#include "ScriptController.h"
 #include "SharedBuffer.h"
 #include <array>
 #include <wtf/NeverDestroyed.h>

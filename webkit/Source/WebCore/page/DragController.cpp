@@ -63,34 +63,28 @@
 #include "FrameLoadRequest.h"
 #include "FrameLoader.h"
 #include "FrameSelection.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
-#include "HTMLModelElement.h"
-#include "HTMLPlugInElement.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "HostWindow.h"
 #include "Image.h"
 #include "ImageOrientation.h"
 #include "ImageOverlay.h"
+#include "LocalDOMWindow.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
-#include "Model.h"
 #include "MoveSelectionCommand.h"
 #include "MutableStyleProperties.h"
 #include "OriginAccessPatterns.h"
 #include "Pasteboard.h"
 #include "PlatformKeyboardEvent.h"
 #include "PlatformMouseEvent.h"
-#include "PluginDocument.h"
-#include "PluginViewBase.h"
 #include "PositionInlines.h"
 #include "PromisedAttachmentInfo.h"
 #include "Range.h"
 #include "RemoteFrame.h"
 #include "RemoteUserInputEventData.h"
-#include "RenderAttachment.h"
 #include "RenderFileUploadControl.h"
 #include "RenderImage.h"
 #include "RenderView.h"
@@ -107,7 +101,6 @@
 #include "VisiblePosition.h"
 #include "WebContentReader.h"
 #include "markup.h"
-#include <JavaScriptCore/ConsoleTypes.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -533,13 +526,7 @@ std::optional<DragOperation> DragController::operationForLoad(const DragData& dr
         return std::nullopt;
     RefPtr document = localMainFrame->documentAtPoint(dragData.clientPosition());
 
-    bool pluginDocumentAcceptsDrags = false;
-    if (RefPtr pluginDocument = dynamicDowncast<PluginDocument>(document)) {
-        if (RefPtr pluginView = pluginDocument->pluginWidget())
-            pluginDocumentAcceptsDrags = pluginView->shouldAllowNavigationFromDrags();
-    }
-
-    if (document && (m_didInitiateDrag || (is<PluginDocument>(*document) && !pluginDocumentAcceptsDrags) || document->hasEditableStyle()))
+    if (document && (m_didInitiateDrag || document->hasEditableStyle()))
         return std::nullopt;
     return dragOperation(dragData);
 }
@@ -561,7 +548,7 @@ bool DragController::dispatchTextInputEventFor(LocalFrame* innerFrame, const Dra
     String text = m_page->dragCaretController().isContentRichlyEditable() ? emptyString() : dragData.asPlainText();
     auto target = innerFrame->editor().findEventTargetFrom(m_page->dragCaretController().caretPosition());
     // FIXME: What guarantees target is not null?
-    Ref event = TextEvent::createForDrop(protect(protect(innerFrame)->windowProxy()).ptr(), WTF::move(text));
+    Ref event = TextEvent::createForDrop(RefPtr<DOMWindow> { protect(innerFrame)->window() }, WTF::move(text));
     target->dispatchEvent(event);
     return !event->defaultPrevented();
 }

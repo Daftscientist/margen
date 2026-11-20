@@ -29,16 +29,11 @@
 #undef new
 #undef delete
 
-#include <JavaScriptCore/CallFrame.h>
-#include <JavaScriptCore/JSLock.h>
-#include <JavaScriptCore/Strong.h>
-#include <JavaScriptCore/VM.h>
 
 #include <pal/SessionID.h>
 #include <pal/text/TextEncoding.h>
 #include <vector>
 #include <wtf/BitVector.h>
-#include <wtf/JSONValues.h>
 #include <wtf/SegmentedVector.h>
 #include <wtf/WeakHashCountedSet.h>
 #include <wtf/WeakListHashSet.h>
@@ -74,7 +69,6 @@
 #include "WebAnimationTime.h"
 
 #include "AcceleratedTimeline.h"
-#include "ApplicationManifest.h"
 #include "ControlFactory.h"
 #include "ControlPart.h"
 #include "ControlStyle.h"
@@ -90,54 +84,6 @@
 #include <libkern/OSCacheControl.h>
 #endif
 
-#include <JavaScriptCore/ArgList.h>
-#include <JavaScriptCore/BytecodeConventions.h>
-#include <JavaScriptCore/CellContainerInlines.h>
-#include <JavaScriptCore/CodeSpecializationKind.h>
-#include <JavaScriptCore/CommonIdentifiers.h>
-#include <JavaScriptCore/ConstantMode.h>
-#include <JavaScriptCore/ConstructAbility.h>
-#include <JavaScriptCore/DeferredWorkTimer.h>
-#include <JavaScriptCore/DirectArgumentsOffset.h>
-#include <JavaScriptCore/DumpContext.h>
-#include <JavaScriptCore/ECMAMode.h>
-#include <JavaScriptCore/EmbedderArrayLike.h>
-#include <JavaScriptCore/GCDeferralContext.h>
-#include <JavaScriptCore/GetPutInfo.h>
-#include <JavaScriptCore/HeapCellInlines.h>
-#include <JavaScriptCore/HeapInlines.h>
-#include <JavaScriptCore/InferredValue.h>
-#include <JavaScriptCore/JSBigInt.h>
-#include <JavaScriptCore/JSEmbedderArrayLike.h>
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/JSGlobalProxy.h>
-#include <JavaScriptCore/JSScope.h>
-#include <JavaScriptCore/JSSegmentedVariableObject.h>
-#include <JavaScriptCore/JSString.h>
-#include <JavaScriptCore/JSSymbolTableObject.h>
-#include <JavaScriptCore/LazyClassStructure.h>
-#include <JavaScriptCore/LazyProperty.h>
-#include <JavaScriptCore/MarkedBlockInlines.h>
-#include <JavaScriptCore/MarkedVector.h>
-#include <JavaScriptCore/OpcodeSize.h>
-#include <JavaScriptCore/PrototypeKey.h>
-#include <JavaScriptCore/RegExpCachedResult.h>
-#include <JavaScriptCore/RegExpGlobalData.h>
-#include <JavaScriptCore/RegExpSubstringGlobalAtomCache.h>
-#include <JavaScriptCore/ScopedArgumentsTable.h>
-#include <JavaScriptCore/Scribble.h>
-#include <JavaScriptCore/StructureCache.h>
-#include <JavaScriptCore/StructureSet.h>
-#include <JavaScriptCore/SuperSampler.h>
-#include <JavaScriptCore/SymbolTable.h>
-#include <JavaScriptCore/TypeLocation.h>
-#include <JavaScriptCore/TypeSet.h>
-#include <JavaScriptCore/VarOffset.h>
-#include <JavaScriptCore/VariableWriteFireDetail.h>
-#include <JavaScriptCore/VirtualRegister.h>
-#include <JavaScriptCore/WeakGCSet.h>
-#include <JavaScriptCore/WeakInlines.h>
-#include <JavaScriptCore/WeakSetInlines.h>
 #include <wtf/MachSendRight.h>
 #include <wtf/MediaTime.h>
 #include <wtf/ReducedResolutionSeconds.h>
@@ -174,7 +120,6 @@
 #include "Editor.h"
 #include "EditorInsertAction.h"
 #include "EventTimingInteractionID.h"
-#include "ExceptionDetails.h"
 #include "FindOptions.h"
 #include "FloatQuad.h"
 #include "FloatSegment.h"
@@ -191,18 +136,12 @@
 #include "IOSurfacePool.h"
 #include "IOSurfacePoolIdentifier.h"
 #endif
-#include "ImageBitmap.h"
 #include "ImageBuffer.h"
 #include "ImageBufferAllocator.h"
 #include "ImageBufferBackend.h"
 #include "ImageBufferBackendParameters.h"
 #include "IntPointHash.h"
 #include "IntRectHash.h"
-#include "JSDOMConvertBase.h"
-#include "JSDOMConvertResult.h"
-#include "JSDOMExceptionHandling.h"
-#include "JSDOMGlobalObject.h"
-#include "JSDOMWrapper.h"
 #include "KeyboardScroll.h"
 #include "LayerHostingContextIdentifier.h"
 #include "LayoutMilestone.h"
@@ -213,14 +152,11 @@
 #include "Pagination.h"
 #include "PasteboardWriterData.h"
 #include "Pattern.h"
-#include "PerformanceEventTimingCandidate.h"
 #include "PixelBufferFormat.h"
 #include "PlatformGraphicsContext.h"
 #include "Position.h"
 #include "ProcessIdentity.h"
 #include "ProcessSwapDisposition.h"
-#include "PushSubscriptionIdentifier.h"
-#include "PushSubscriptionOwner.h"
 #include "ScriptTrackingPrivacyCategory.h"
 #include "ScrollAlignment.h"
 #include "ScrollBehavior.h"
@@ -246,8 +182,8 @@
 #include "VisiblePosition.h"
 #include "VisibleSelection.h"
 #include "Widget.h"
-#include "WindowOrWorkerGlobalScope.h"
 #include "WritingDirection.h"
+#include <wtf/JSONValues.h>
 
 
 #define new ("if you use new/delete make sure to include config.h at the top of the file"())

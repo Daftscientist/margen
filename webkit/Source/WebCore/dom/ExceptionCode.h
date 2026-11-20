@@ -59,7 +59,6 @@ enum class ExceptionCode : uint8_t {
     // Simple exceptions (https://webidl.spec.whatwg.org/#idl-exceptions).
     RangeError,
     TypeError,
-    JSSyntaxError, // Different from DOM SYNTAX_ERR.
 
     // Non-standard error.
     StackOverflowError,

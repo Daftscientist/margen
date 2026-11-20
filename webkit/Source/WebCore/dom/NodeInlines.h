@@ -26,7 +26,6 @@
 #include <WebCore/EventLoop.h>
 #include <WebCore/EventTargetInlines.h>
 #include <WebCore/GCReachableRef.h>
-#include <WebCore/InspectorInstrumentationPublic.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/Node.h>
 #include <WebCore/NodeDocument.h>
@@ -84,9 +83,6 @@ inline NamedNodeMap* Node::attributesMap() const
 inline void Node::setRenderer(RenderObject* renderer)
 {
     m_renderer = renderer;
-
-    if (InspectorInstrumentationPublic::hasFrontends()) [[unlikely]]
-        notifyInspectorOfRendererChange();
 }
 
 inline Element* Node::parentElement() const

@@ -29,9 +29,7 @@
 #include "SVGImage.h"
 
 #include "Chrome.h"
-#include "CommonVM.h"
 #include "ContainerNodeInlines.h"
-#include "DOMParser.h"
 #include "DocumentInlines.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
@@ -42,7 +40,6 @@
 #include "ImageBuffer.h"
 #include "ImageObserver.h"
 #include "IntRect.h"
-#include "JSDOMWindowBase.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrameInlines.h"
@@ -52,6 +49,7 @@
 #include "PageConfiguration.h"
 #include "RenderSVGRoot.h"
 #include "RenderView.h"
+#include "SVGDocument.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFEImageElement.h"
 #include "SVGForeignObjectElement.h"
@@ -60,11 +58,8 @@
 #include "SVGSVGElement.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
-#include "SocketProvider.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
-#include <JavaScriptCore/JSCInlines.h>
-#include <JavaScriptCore/JSLock.h>
 #include <wtf/text/TextStream.h>
 
 #if PLATFORM(MAC)
@@ -507,24 +502,6 @@ bool SVGImage::isAnimating() const
     return rootElement->hasActiveAnimation();
 }
 
-void SVGImage::reportApproximateMemoryCost() const
-{
-    RefPtr localTopDocument = protect(m_page)->localTopDocument();
-    if (!localTopDocument)
-        return;
-
-    size_t decodedImageMemoryCost = 0;
-
-    for (RefPtr<Node> node = localTopDocument; node; node = NodeTraversal::next(*node))
-        decodedImageMemoryCost += node->approximateMemoryCost();
-
-    JSC::VM& vm = commonVM();
-    JSC::JSLockHolder lock(vm);
-    // FIXME: Adopt reportExtraMemoryVisited, and switch to reportExtraMemoryAllocated.
-    // https://bugs.webkit.org/show_bug.cgi?id=142595
-    vm.heap.deprecatedReportExtraMemory(decodedImageMemoryCost + data()->size());
-}
-
 EncodedDataStatus SVGImage::dataChanged(bool allDataReceived)
 {
     // Don't do anything; it is an empty image.
@@ -585,7 +562,6 @@ EncodedDataStatus SVGImage::dataChanged(bool allDataReceived)
 
         // Set the intrinsic size before a container size is available.
         m_intrinsicSize = containerSize();
-        reportApproximateMemoryCost();
     }
 
     return m_page ? EncodedDataStatus::Complete : EncodedDataStatus::Unknown;
@@ -635,14 +611,9 @@ void SVGImage::tryCreateFromData(std::span<const uint8_t> data, CompletionHandle
 
 bool SVGImage::isDataDecodable(const Settings& settings, std::span<const uint8_t> data)
 {
-    Ref document = Document::create(settings, aboutBlankURL());
-    Ref domParser = DOMParser::create(document.get());
-    auto parseResult = domParser->parseFromString(String::fromUTF8(data), imageSVGContentTypeAtom());
-    if (parseResult.hasException())
-        return false;
-
-    Ref result = parseResult.returnValue();
-    return result->hasSVGRootNode();
+    Ref document = SVGDocument::create(nullptr, settings, URL { });
+    document->setMarkupUnsafe(String::fromUTF8(data), { });
+    return document->hasSVGRootNode();
 }
 
 }

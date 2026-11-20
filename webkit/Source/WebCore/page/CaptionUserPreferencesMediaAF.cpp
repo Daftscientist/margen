@@ -28,7 +28,6 @@
 
 #if ENABLE(VIDEO) && HAVE(MEDIA_ACCESSIBILITY_FRAMEWORK)
 
-#include "AudioTrackList.h"
 #include "CSSValueKeywords.h"
 #include "ColorSerialization.h"
 #include "CommonAtomStrings.h"
@@ -36,7 +35,6 @@
 #include "FontCacheCoreText.h"
 #include "LocalizedStrings.h"
 #include "Logging.h"
-#include "TextTrackList.h"
 #include "UserAgentParts.h"
 #include "UserStyleSheetTypes.h"
 #include <algorithm>

@@ -32,7 +32,6 @@
 #pragma once
 
 #include "DataTransfer.h"
-#include "ScriptWrappable.h"
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 #include <wtf/WeakPtr.h>
@@ -40,9 +39,8 @@
 
 namespace WebCore {
 
-class DOMFileSystem;
 class File;
-class FileSystemEntry;
+
 class ScriptExecutionContext;
 class StringCallback;
 
@@ -63,7 +61,6 @@ public:
     String NODELETE type() const;
     void getAsString(Document&, RefPtr<StringCallback>&&) const;
     File* NODELETE getAsFile() const;
-    RefPtr<FileSystemEntry> getAsEntry(ScriptExecutionContext&) const;
 
 private:
     DataTransferItem(WeakPtr<DataTransferItemList>&&, const String& type, Kind);

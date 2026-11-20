@@ -44,6 +44,7 @@
 #include "FrameDestructionObserverInlines.h"
 #include "HTMLElement.h"
 #include "HTMLTextFormControlElement.h"
+#include "LocalDOMWindow.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "Page.h"
@@ -771,8 +772,8 @@ bool AlternativeTextController::insertDictatedText(const String& text, const Vec
     if (!target)
         return false;
 
-    Ref windowProxy = document->frame()->windowProxy();
-    auto event = TextEvent::createForDictation(windowProxy.ptr(), text, dictationAlternatives);
+    RefPtr window = document->window();
+    auto event = TextEvent::createForDictation(window.get(), text, dictationAlternatives);
     event->setUnderlyingEvent(triggeringEvent);
 
     target->dispatchEvent(event);

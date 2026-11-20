@@ -38,7 +38,6 @@
 #include "LayoutRoundedRect.h"
 #include "SystemImage.h"
 #include "TextRunIterator.h"
-#include "VideoFrame.h"
 #include <wtf/MathExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>

@@ -40,7 +40,7 @@ namespace WebCore {
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGURIReference);
 
 SVGURIReference::SVGURIReference(SVGElement* contextElement)
-    : m_href(SVGAnimatedString::create(contextElement, IsHrefProperty::Yes))
+    : m_href(SVGAnimatedString::create(contextElement))
 {
     static bool didRegistration = false;
     if (!didRegistration) [[unlikely]] {

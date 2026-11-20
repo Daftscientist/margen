@@ -34,22 +34,18 @@
 #include "MutationObserver.h"
 
 #include "ContextDestructionObserverInlines.h"
-#include "DOMWrapperWorld.h"
 #include "Document.h"
 #include "GCReachableRef.h"
 #include "HTMLSlotElement.h"
-#include "InspectorInstrumentation.h"
-#include "JSDOMGlobalObject.h"
-#include "JSMutationCallback.h"
 #include "MutationCallback.h"
 #include "MutationObserverRegistration.h"
 #include "MutationRecord.h"
+#include "NodeDocument.h"
 #include "WindowEventLoop.h"
 #include <algorithm>
 #include <ranges>
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
-#include <wtf/NoTailCalls.h>
 #include <wtf/RobinHoodHashSet.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -68,16 +64,7 @@ Ref<MutationObserver> MutationObserver::create(Ref<MutationCallback>&& callback)
 MutationObserver::MutationObserver(Ref<MutationCallback>&& callback)
     : m_callback(WTF::move(callback))
     , m_priority(s_observerPriority++)
-    , m_isInNonNormalWorld(false)
-    , m_isAutoFillWorld(false)
 {
-    if (auto* jsCallback = dynamicDowncast<JSMutationCallback>(m_callback.get())) {
-        if (auto* globalObject = jsCallback->callbackData()->globalObject()) {
-            auto& world = globalObject->world();
-            m_isInNonNormalWorld = !world.isNormal();
-            m_isAutoFillWorld = world.allowAutofill();
-        }
-    }
 }
 
 MutationObserver::~MutationObserver()
@@ -184,16 +171,6 @@ void MutationObserver::setHasTransientRegistration(Document& document)
     eventLoop->queueMutationObserverCompoundMicrotask();
 }
 
-bool MutationObserver::isReachableFromOpaqueRoots(JSC::AbstractSlotVisitor& visitor) const
-{
-    // We cannot use Ref here since this gets called on a GC thread.
-    SUPPRESS_UNCOUNTED_LOCAL for (auto& registration : m_registrations) {
-        if (registration.isReachableFromOpaqueRoots(visitor))
-            return true;
-    }
-    return false;
-}
-
 bool MutationObserver::canDeliver()
 {
     return m_callback->canInvokeCallback();
@@ -226,18 +203,9 @@ void MutationObserver::deliver()
 
     // FIXME: Keep mutation observer callback as long as its observed nodes are alive. See https://webkit.org/b/179224.
     if (m_callback->hasCallback()) {
-        RefPtr context = m_callback->scriptExecutionContext();
-        if (!context)
+        if (!m_callback->scriptExecutionContext())
             return;
-
-        InspectorInstrumentation::willFireObserverCallback(*context, "MutationObserver"_s);
-        if (!m_isInNonNormalWorld) [[likely]]
-            m_callback->invoke(*this, records, *this);
-        else if (m_isAutoFillWorld)
-            m_callback->invokeInAutoFillWorld(*this, records, *this);
-        else
-            m_callback->invokeInNonNormalWorld(*this, records, *this);
-        InspectorInstrumentation::didFireObserverCallback(*context);
+        m_callback->invoke(*this, records, *this);
     }
 }
 
@@ -283,18 +251,6 @@ void MutationObserver::notifyMutationObservers(WindowEventLoop& eventLoop)
         for (auto& slot : slotList)
             slot->dispatchSlotChangeEvent();
     }
-}
-
-NEVER_INLINE CallbackResult<void> MutationCallback::invokeInNonNormalWorld(MutationObserver& thisObject, const Vector<Ref<MutationRecord>>& records, MutationObserver& observer)
-{
-    NO_TAIL_CALLS();
-    return invoke(thisObject, records, observer);
-}
-
-NEVER_INLINE CallbackResult<void> MutationCallback::invokeInAutoFillWorld(MutationObserver& thisObject, const Vector<Ref<MutationRecord>>& records, MutationObserver& observer)
-{
-    NO_TAIL_CALLS();
-    return invoke(thisObject, records, observer);
 }
 
 } // namespace WebCore

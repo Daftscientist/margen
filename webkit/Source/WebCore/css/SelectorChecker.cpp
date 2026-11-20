@@ -42,14 +42,12 @@
 #include "HTMLHeadingElement.h"
 #include "HTMLNames.h"
 #include "HTMLSlotElement.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrame.h"
 #include "NodeInlinesLight.h"
 #include "Page.h"
 #include "RenderElement.h"
 #include "RuleFeature.h"
 #include "SelectorCheckerTestFunctions.h"
-#include "SelectorCompiler.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "StyleRule.h"
@@ -1100,7 +1098,7 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
             return selector.matchNth(count);
         }
         case CSSSelector::PseudoClass::Target:
-            if (element.ptr() == element->document().cssTarget() || InspectorInstrumentation::forcePseudoState(element, CSSSelector::PseudoClass::Target))
+            if (element.ptr() == element->document().cssTarget())
                 return true;
             break;
         case CSSSelector::PseudoClass::Autofill:
@@ -1138,13 +1136,13 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
             return matchesFocusWithinPseudoClass(element);
         case CSSSelector::PseudoClass::Hover:
             if (m_strictParsing || element->isLink() || canMatchHoverOrActiveInQuirksMode(context)) {
-                if (element->hovered() || InspectorInstrumentation::forcePseudoState(element, CSSSelector::PseudoClass::Hover))
+                if (element->hovered())
                     return true;
             }
             break;
         case CSSSelector::PseudoClass::Active:
             if (m_strictParsing || element->isLink() || canMatchHoverOrActiveInQuirksMode(context)) {
-                if (element->active() || InspectorInstrumentation::forcePseudoState(element, CSSSelector::PseudoClass::Active))
+                if (element->active())
                     return true;
             }
             break;

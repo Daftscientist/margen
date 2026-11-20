@@ -27,16 +27,8 @@
 
 #include <WebCore/DOMWindow.h>
 #include <WebCore/RemoteFrame.h>
-#include <WebCore/WindowPostMessageOptions.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/TypeCasts.h>
-
-namespace JSC {
-class CallFrame;
-class JSGlobalObject;
-class JSObject;
-class JSValue;
-}
 
 namespace WebCore {
 
@@ -58,18 +50,15 @@ public:
     ScriptExecutionContext* NODELETE scriptExecutionContext() const final { return nullptr; }
 
     // DOM API exposed cross-origin.
-    WindowProxy* NODELETE self() const;
     void focus(LocalDOMWindow& incumbentWindow);
     void blur();
     unsigned NODELETE length() const;
     void NODELETE frameDetached();
-    ExceptionOr<void> postMessage(JSC::JSGlobalObject&, LocalDOMWindow& incumbentWindow, JSC::JSValue message, WindowPostMessageOptions&&);
 
 private:
     WEBCORE_EXPORT RemoteDOMWindow(RemoteFrame&, GlobalWindowIdentifier&&);
 
     void closePage() final;
-    void setLocation(LocalDOMWindow& activeWindow, const URL& completedURL, NavigationHistoryBehavior, SetLocationLocking, CanNavigateState) final;
 
     WeakPtr<RemoteFrame> m_frame;
 };

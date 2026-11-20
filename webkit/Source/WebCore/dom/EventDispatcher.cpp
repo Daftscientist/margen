@@ -190,14 +190,6 @@ void EventDispatcher::dispatchEvent(Node& node, Event& event)
     auto typeInfo = eventNames().typeInfoForEvent(event.type());
     auto listenerCounts = eventListenerCounts(document, event);
 
-    RefPtr window = document->window();
-    std::optional<PerformanceEventTimingCandidate> pendingEventTiming;
-    if (typeInfo.isInCategory(EventCategory::EventTimingEligible) && window && document->settings().eventTimingEnabled() && event.isTrusted())
-        pendingEventTiming = window->initializeEventTiming(event, typeInfo.type());
-    auto finalizeEntry(WTF::makeScopeExit([&, event = Ref(event)] {
-        if (pendingEventTiming)
-            window->markEndOfProcessingForEventTiming(*pendingEventTiming, event, typeInfo.type());
-    }));
 
     bool targetOrRelatedTargetIsInShadowTree = node.isInShadowTree() || isInShadowTree(event.relatedTarget());
     // FIXME: We should also check touch target list.

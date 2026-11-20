@@ -26,8 +26,8 @@
 #include "config.h"
 #include "ImageBufferAllocator.h"
 
+#include "ByteArrayPixelBuffer.h"
 #include "ImageBuffer.h"
-#include "TypedArrayPixelBuffer.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -44,10 +44,6 @@ RefPtr<ImageBuffer> ImageBufferAllocator::createImageBuffer(const FloatSize& siz
 
 RefPtr<PixelBuffer> ImageBufferAllocator::createPixelBuffer(const PixelBufferFormat& format, const IntSize& size) const
 {
-#if ENABLE(PIXEL_FORMAT_RGBA16F)
-    if (format.pixelFormat == PixelFormat::RGBA16F)
-        return Float16ArrayPixelBuffer::tryCreate(format, size);
-#endif
     return ByteArrayPixelBuffer::tryCreate(format, size);
 }
 

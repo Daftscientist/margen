@@ -31,7 +31,6 @@
 #include "AXIsolatedTree.h"
 #include "AXObjectCacheInlines.h"
 #include "AnimationTimelinesController.h"
-#include "ApplicationManifest.h"
 #include "AriaNotifyOptions.h"
 #include "AsyncNodeDeletionQueueInlines.h"
 #include "Attr.h"
@@ -51,14 +50,12 @@
 #include "CachedFontLoadRequest.h"
 #include "CachedFrame.h"
 #include "CachedResourceLoader.h"
-#include "CanvasRenderingContext2D.h"
 #include "CaretPosition.h"
 #include "CaretPositionFromPointOptions.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "Comment.h"
 #include "CommonAtomStrings.h"
-#include "CommonVM.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
 #include "CompositionEvent.h"
@@ -69,15 +66,10 @@
 #include "CookieJar.h"
 #include "CryptoClient.h"
 #include "ContainerNodeInlines.h"
-#include "CustomEffect.h"
-#include "CustomElementReactionQueue.h"
 #include "CustomElementRegistry.h"
 #include "CustomEvent.h"
-#include "DOMAudioSession.h"
-#include "DOMCSSPaintWorklet.h"
 #include "DOMImplementation.h"
 #include "DOMRect.h"
-#include "DOMTimer.h"
 #include "DateComponents.h"
 #include "DebugPageOverlays.h"
 #include "DeprecatedGlobalSettings.h"
@@ -115,78 +107,53 @@
 #include "FontFaceSet.h"
 #include "FormController.h"
 #include "FragmentDirective.h"
-#include "FrameConsoleClient.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
 #include "FrameMemoryMonitor.h"
 #include "GCReachableRef.h"
-#include "GPUCanvasContext.h"
 #include "GenericCachedHTMLCollection.h"
 #include "GraphicsTypes.h"
 #include "HTMLAllCollection.h"
 #include "HTMLAnchorElement.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLBaseElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLButtonElement.h"
-#include "HTMLCanvasElement.h"
 #include "HTMLCollectionInlines.h"
 #include "HTMLConstructionSite.h"
-#include "HTMLDialogElement.h"
 #include "HTMLDocument.h"
 #include "HTMLDocumentParserFastPath.h"
 #include "HTMLElementFactory.h"
 #include "HTMLFormControlElement.h"
-#include "HTMLFrameElement.h"
 #include "HTMLFrameOwnerElement.h"
-#include "HTMLFrameSetElement.h"
 #include "HTMLHeadElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLLinkElement.h"
-#include "HTMLMaybeFormAssociatedCustomElement.h"
-#include "HTMLMediaElement.h"
+
 #include "HTMLMetaElement.h"
 #include "HTMLNameCollection.h"
 #include "HTMLPictureElement.h"
-#include "HTMLPlugInElement.h"
 #include "HTMLScriptElement.h"
 #include "HTMLSelectElement.h"
 #include "HTMLStyleElement.h"
 #include "HTMLTitleElement.h"
 #include "HTMLUnknownElement.h"
-#include "HTMLVideoElement.h"
 #include "HTTPHeaderNames.h"
 #include "HTTPParsers.h"
 #include "HashChangeEvent.h"
-#include "HighlightRegistry.h"
-#include "History.h"
+#include <WebCore/HighlightRegistry.h>
 #include "HitTestResult.h"
-#include "IDBConnectionProxy.h"
-#include "IDBOpenDBRequest.h"
-#include "IdleCallbackController.h"
-#include "ImageBitmapRenderingContext.h"
 #include "ImageLoader.h"
 #include "ImageOverlayController.h"
 #include "ImportNodeOptions.h"
-#include "InspectorInstrumentation.h"
 #include "IntDegrees.h"
 #include "IntersectionObserver.h"
-#include "JSCustomElementInterface.h"
-#include "JSDOMWindowBase.h"
-#include "JSDOMWindowCustom.h"
-#include "JSLazyEventListener.h"
-#include "JSViewTransitionUpdateCallback.h"
 #include "KeyboardEvent.h"
 #include "KeyframeEffect.h"
-#include "LargestContentfulPaint.h"
-#include "LargestContentfulPaintData.h"
 #include "LayoutDisallowedScope.h"
 #include "LazyLoadImageObserver.h"
 #include "LegacySchemeRegistry.h"
-#include "LoadableSpeculationRules.h"
 #include "LoaderStrategy.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
@@ -198,27 +165,19 @@
 #include "MediaProducer.h"
 #include "MediaQueryList.h"
 #include "MediaQueryMatcher.h"
-#include "MediaSession.h"
-#include "MediaStream.h"
-#include "MessageEvent.h"
 #include "MouseEventWithHitTestResults.h"
 #include "MutationEvent.h"
 #include "NameNodeList.h"
 #include "NameValidation.h"
-#include "Navigation.h"
-#include "NavigationActivation.h"
 #include "NavigationDisabler.h"
 #include "NavigationRequester.h"
 #include "NavigationScheduler.h"
 #include "Navigator.h"
-#include "NavigatorMediaSession.h"
 #include "NestingLevelIncrementer.h"
 #include "NodeIterator.h"
 #include "NodeRareData.h"
 #include "NodeWithIndex.h"
 #include "NoiseInjectionPolicy.h"
-#include "NotificationController.h"
-#include "OpportunisticTaskScheduler.h"
 #include "OrientationNotifier.h"
 #include "OwnerPermissionsPolicyData.h"
 #include "Page.h"
@@ -226,30 +185,22 @@
 #include "PageRevealEvent.h"
 #include "PageSwapEvent.h"
 #include "PageTransitionEvent.h"
-#include "PaintWorkletGlobalScope.h"
 #include "Performance.h"
-#include "PerformanceNavigationTiming.h"
 #include "PingLoader.h"
 #include "PlatformLocale.h"
-#include "PlatformMediaSessionManager.h"
 #include "PlatformScreen.h"
 #include "PlatformStrategies.h"
-#include "PluginDocument.h"
 #include "PointerCaptureController.h"
 #include "PointerEvent.h"
 #include "PointerLockController.h"
 #include "PolicyChecker.h"
-#include "PopStateEvent.h"
 #include "Position.h"
 #include "ProcessingInstruction.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "PublicSuffixStore.h"
 #include "Quirks.h"
 #include "RFC8941.h"
-#include "RTCController.h"
-#include "RTCNetworkManager.h"
 #include "Range.h"
-#include "RealtimeMediaSourceCenter.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderDescendantIterator.h"
@@ -263,13 +214,10 @@
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "RenderWidgetInlines.h"
-#include "ReportingScope.h"
-#include "RequestAnimationFrameCallback.h"
 #include "ResizeObserver.h"
 #include "ResizeObserverEntry.h"
 #include "ResolvedStyle.h"
 #include "ResourceLoadObserver.h"
-#include "ResourceMonitor.h"
 #include "SVGDocument.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementFactory.h"
@@ -278,16 +226,10 @@
 #include "SVGSVGElement.h"
 #include "SVGTitleElement.h"
 #include "SVGUseElement.h"
-#include "SWClientConnection.h"
 #include "ScopedEventQueue.h"
-#include "ScriptController.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptExecutionContextInlines.h"
-#include "ScriptModuleLoader.h"
-#include "ScriptRunner.h"
-#include "ScriptSourceCode.h"
 #include "ScriptTrackingPrivacyCategory.h"
-#include "ScriptedAnimationController.h"
 #include "ScrollAnimator.h"
 #include "ScrollbarTheme.h"
 #include "ScrollingCoordinator.h"
@@ -299,20 +241,12 @@
 #include "SelectPopoverElement.h"
 #include "SelectorQuery.h"
 #include "SerializedNode.h"
-#include "ServiceWorkerClientData.h"
-#include "ServiceWorkerContainer.h"
-#include "ServiceWorkerProvider.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "Site.h"
 #include "SleepDisabler.h"
-#include "SocketProvider.h"
-#include "SpeculationRules.h"
-#include "SpeculationRulesMatcher.h"
-#include "SpeechRecognition.h"
-#include "StartViewTransitionOptions.h"
+
 #include "StaticNodeList.h"
-#include "StorageEvent.h"
 #include "StringCallback.h"
 #include "StyleAdjuster.h"
 #include "StyleColorOptions.h"
@@ -338,32 +272,21 @@
 #include "TextManipulationController.h"
 #include "TextNodeTraversal.h"
 #include "TextResourceDecoder.h"
-#include "TextTrack.h"
-#include "TextTrackCueList.h"
-#include "TextTrackList.h"
 #include "TouchAction.h"
 #include "TransformSource.h"
 #include "TreeScopeInlines.h"
 #include "TreeWalker.h"
-#include "TrustedType.h"
 #include "TypedElementDescendantIteratorInlines.h"
-#include "UndoManager.h"
 #include "UserGestureIndicator.h"
-#include "UserMediaController.h"
-#include "VTTCue.h"
 #include "ValidationMessage.h"
 #include "ValidationMessageClient.h"
 #include "ViewTransition.h"
-#include "ViewTransitionUpdateCallback.h"
-#include "ViolationReportType.h"
 #include "VisibilityChangeClient.h"
 #include "VisibilityState.h"
 #include "VisitedLinkState.h"
 #include "VisualViewport.h"
-#include "WakeLockManager.h"
 #include "WebAnimation.h"
 #include "WebAnimationUtilities.h"
-#include "WebRTCProvider.h"
 #include "WheelEvent.h"
 #include "WindowEventLoop.h"
 #include "WindowFeatures.h"
@@ -371,16 +294,6 @@
 #include "XMLDocumentParser.h"
 #include "XMLNSNames.h"
 #include "XMLNames.h"
-#include "XPathEvaluator.h"
-#include "XPathExpression.h"
-#include "XPathNSResolver.h"
-#include "XPathResult.h"
-#include <JavaScriptCore/ConsoleMessage.h>
-#include <JavaScriptCore/JSGlobalObject.h>
-#include <JavaScriptCore/RegularExpression.h>
-#include <JavaScriptCore/ScriptCallStack.h>
-#include <JavaScriptCore/VM.h>
-#include <JavaScriptCore/WeakInlines.h>
 #include <algorithm>
 #include <ctime>
 #include <ranges>
@@ -402,7 +315,7 @@
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(APP_HIGHLIGHTS)
-#include "AppHighlightStorage.h"
+#include <WebCore/AppHighlightStorage.h>
 #endif
 
 #if ENABLE(DEVICE_ORIENTATION)
@@ -414,7 +327,6 @@
 
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
 #include "ContentChangeObserver.h"
-#include "DOMTimerHoldingTank.h"
 #endif
 
 #if PLATFORM(IOS_FAMILY)
@@ -422,8 +334,6 @@
 #include "DeviceMotionController.h"
 #include "DeviceOrientationClientIOS.h"
 #include "DeviceOrientationController.h"
-#include "Geolocation.h"
-#include "NavigatorGeolocation.h"
 #endif
 
 #if ENABLE(IOS_GESTURE_EVENTS)
@@ -431,21 +341,17 @@
 #endif
 
 #if ENABLE(MATHML)
-#include "MathMLElement.h"
 #include "MathMLElementFactory.h"
 #include "MathMLNames.h"
 #endif
 
 #if ENABLE(MEDIA_STREAM)
-#include "MediaStreamTrack.h"
 #endif
 
 #if ENABLE(MODEL_ELEMENT)
-#include "LazyLoadModelObserver.h"
 #endif
 
 #if ENABLE(PICTURE_IN_PICTURE_API)
-#include "HTMLVideoElementPictureInPicture.h"
 #endif
 
 #if USE(QUICK_LOOK)
@@ -459,20 +365,15 @@
 #if ENABLE(VIDEO)
 #include "CaptionUserPreferences.h"
 #include "CueMatch.h"
-#include "LazyLoadVideoObserver.h"
 #endif
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
-#include "MediaPlaybackTargetClient.h"
 #endif
 
 #if ENABLE(XSLT)
-#include "XSLTProcessor.h"
 #endif
 
 #if ENABLE(WEBGL)
-#include "WebGLRenderingContext.h"
-#include "WebGL2RenderingContext.h"
 #endif
 
 #if ENABLE(MODEL_ELEMENT_IMMERSIVE)
@@ -632,8 +533,6 @@ void Document::configureSharedLogger()
         return document->isAlwaysOnLoggingAllowed();
     });
     logger->setEnabled(sharedLoggerOwner(), alwaysOnLoggingAllowed);
-    bool hasFrontends = InspectorInstrumentationPublic::hasFrontends();
-    logger->setHasEnabledInspector(hasFrontends);
 }
 
 void Document::addToDocumentsMap()
@@ -679,7 +578,6 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
     , ScriptExecutionContext(Type::Document, identifier)
     , FrameDestructionObserver(frame)
     , m_settings(settings)
-    , m_speculationRules(SpeculationRules::create())
     , m_parserContentPolicy(DefaultParserContentPolicy)
     , m_creationURL(url)
     , m_domTreeVersion(++s_globalTreeVersion)
@@ -705,7 +603,6 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
     , m_sharedObjectPoolClearTimer(*this, &Document::clearSharedObjectPool)
     , m_didAssociateFormControlsTimer(*this, &Document::didAssociateFormControlsTimerFired)
     , m_cookieCacheExpiryTimer(*this, &Document::invalidateDOMCookieCache)
-    , m_socketProvider(page() ? &page()->socketProvider() : nullptr)
     , m_selection(makeUniqueRef<FrameSelection>(this))
     , m_fragmentDirectiveForBindings(FragmentDirective::create())
     , m_documentClasses(documentClasses)
@@ -731,7 +628,6 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
 
     initSecurityContext();
 
-    InspectorInstrumentation::addEventListenersToNode(*this);
     setStorageBlockingPolicy(m_settings->storageBlockingPolicy());
 
     ASSERT(!m_quirks);
@@ -739,8 +635,6 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
     ASSERT(!m_extensionStyleSheets);
     ASSERT(!m_visitedLinkState);
     ASSERT(!m_markers);
-    ASSERT(!m_scriptRunner);
-    ASSERT(!m_moduleLoader);
 #if ENABLE(FULLSCREEN_API)
     ASSERT(!m_fullscreen);
 #endif
@@ -749,9 +643,7 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
 #endif
     ASSERT(!m_fontSelector);
     ASSERT(!m_fontLoader);
-    ASSERT(!m_undoManager);
     ASSERT(!m_editor);
-    ASSERT(!m_reportingScope);
     ASSERT(!hasEmptySecurityOriginPolicyAndContentSecurityPolicy() || !hasInitializedSecurityOriginPolicyOrContentSecurityPolicy());
     m_constructionDidFinish = true;
 
@@ -850,8 +742,6 @@ Document::~Document()
     // FIXME: Should we reset m_domWindow when we detach from the Frame?
     if (RefPtr window = m_domWindow)
         window->resetUnlessSuspendedForDocumentSuspension();
-
-    m_moduleLoader = nullptr;
 
     removeAllEventListeners();
 
@@ -958,8 +848,6 @@ void Document::removedLastRef()
 
         if (CheckedPtr markers = m_markers.get())
             markers->detach();
-
-        m_cssCanvasElements.clear();
     }
 
     commonTeardown();
@@ -985,7 +873,6 @@ void Document::removedLastRef()
 void Document::commonTeardown()
 {
     stopActiveDOMObjects();
-    clearMicrotaskGlobalObjects();
 
 #if ENABLE(FULLSCREEN_API)
     if (RefPtr fullscreen = m_fullscreen.get())
@@ -999,8 +886,6 @@ void Document::commonTeardown()
 
     if (CheckedPtr svgExtensions = svgExtensionsIfExists())
         svgExtensions->pauseAnimations();
-
-    clearScriptedAnimationController();
 
     m_documentFragmentForInnerOuterHTML = nullptr;
     m_frameMemoryMonitor = nullptr;
@@ -1016,8 +901,6 @@ void Document::commonTeardown()
         if (RefPtr resizeObserver = weakResizeObserver.get())
             resizeObserver->disconnect();
     }
-
-    scriptRunner().clearPendingScripts();
 
     if (m_highlightRegistry)
         m_highlightRegistry->clear();
@@ -1171,13 +1054,6 @@ CSSFontSelector& Document::ensureFontSelector()
     return *m_fontSelector;
 }
 
-UndoManager& Document::ensureUndoManager()
-{
-    ASSERT(m_constructionDidFinish);
-    lazyInitialize(m_undoManager, UndoManager::create(*this));
-    return *m_undoManager;
-}
-
 Editor& Document::editor()
 {
     if (!m_editor)
@@ -1197,13 +1073,6 @@ Editor& Document::ensureEditor()
     ASSERT(m_constructionDidFinish);
     lazyInitialize(m_editor, makeUniqueWithoutRefCountedCheck<Editor>(*this));
     return *m_editor;
-}
-
-ReportingScope& Document::ensureReportingScope()
-{
-    ASSERT(m_constructionDidFinish);
-    lazyInitialize(m_reportingScope, ReportingScope::create(*this));
-    return *m_reportingScope;
 }
 
 void Document::setMarkupUnsafe(const String& markup, OptionSet<ParserContentPolicy> parserContentPolicy)
@@ -1228,17 +1097,6 @@ void Document::setMarkupUnsafe(const String& markup, OptionSet<ParserContentPoli
     open();
     protect(parser())->appendSynchronously(markup.impl());
     close();
-}
-
-ExceptionOr<Ref<Document>> Document::parseHTMLUnsafe(Document& context, Variant<Ref<TrustedHTML>, String>&& html)
-{
-    auto stringValueHolder = trustedTypeCompliantString(protect(context.contextDocument()), WTF::move(html), "Document parseHTMLUnsafe"_s);
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    Ref document = HTMLDocument::create(nullptr, context.settings(), URL { });
-    document->setMarkupUnsafe(stringValueHolder.releaseReturnValue(), { ParserContentPolicy::AllowDeclarativeShadowRoots });
-    return { document };
 }
 
 Element* Document::elementForAccessKey(const String& key)
@@ -1515,7 +1373,7 @@ static ALWAYS_INLINE Ref<HTMLElement> createUpgradeCandidateElement(Document& do
         return element;
     }
 
-    Ref element = HTMLMaybeFormAssociatedCustomElement::create(name, document);
+    Ref element = HTMLElement::create(name, document);
     element->setIsCustomElementUpgradeCandidate();
 
     return element;
@@ -1532,14 +1390,6 @@ static ExceptionOr<Ref<Element>> createHTMLElementWithNameValidation(Document& d
     RefPtr element = HTMLElementFactory::createKnownElement(name, document);
     if (element) [[likely]]
         return Ref<Element> { element.releaseNonNull() };
-
-    if (!registry)
-        registry = document.customElementRegistry();
-
-    if (registry) {
-        if (RefPtr elementInterface = registry->findInterface(name))
-            return elementInterface->constructElementWithFallback(document, *registry, name);
-    }
 
     if (!NameValidation::isValidElementName(name)) [[unlikely]]
         return Exception { ExceptionCode::InvalidCharacterError };
@@ -1716,14 +1566,6 @@ ExceptionOr<Ref<Node>> Document::adoptNode(Node& source)
 
 static Ref<HTMLElement> createFallbackHTMLElement(Document& document, CustomElementRegistry* registry, const QualifiedName& name)
 {
-    if (registry) {
-        if (RefPtr elementInterface = registry->findInterface(name)) {
-            Ref element = elementInterface->createElement(document);
-            element->setIsCustomElementUpgradeCandidate();
-            element->enqueueToUpgrade(*elementInterface);
-            return element;
-        }
-    }
     // FIXME: Should we also check the equality of prefix between the custom element and name?
     return createUpgradeCandidateElement(document, registry, name);
 }
@@ -1790,13 +1632,6 @@ static inline bool NODELETE operator<(char32_t a, const UnicodeCodePointRange& b
 {
     ASSERT(b.minimum <= b.maximum);
     return a < b.minimum;
-}
-
-RefPtr<CustomElementRegistry> Document::customElementRegistryForBindings()
-{
-    if (RefPtr window = document().window())
-        return &window->ensureCustomElementRegistry();
-    return customElementRegistry();
 }
 
 CustomElementRegistry* Document::effectiveGlobalCustomElementRegistry()
@@ -1947,21 +1782,6 @@ CustomElementNameValidationStatus Document::validateCustomElementName(const Atom
     return CustomElementNameValidationStatus::Valid;
 }
 
-CustomElementRegistry* Document::activeCustomElementConstructorRegistry(JSC::JSObject* constructor)
-{
-    return m_activeCustomElementConstructorMap.get(reinterpret_cast<uintptr_t>(constructor));
-}
-
-void Document::addToActiveCustomElementConstructorMap(JSC::JSObject* constructor, CustomElementRegistry& registry)
-{
-    m_activeCustomElementConstructorMap.set(reinterpret_cast<uintptr_t>(constructor), registry);
-}
-
-void Document::removeFromActiveCustomElementConstructorMap(JSC::JSObject* constructor)
-{
-    m_activeCustomElementConstructorMap.remove(reinterpret_cast<uintptr_t>(constructor));
-}
-
 ExceptionOr<Ref<Element>> Document::createElementNS(const AtomString& namespaceURI, const AtomString& qualifiedName, Variant<String, ElementCreationOptions>&& argument)
 {
     Ref document = *this;
@@ -2023,16 +1843,6 @@ ExceptionOr<Ref<Element>> Document::createElementNS(const AtomString& namespaceU
     return createElementNS(namespaceURI, qualifiedName, { });
 }
 
-DocumentEventTiming* Document::documentEventTimingFromNavigationTiming()
-{
-    RefPtr window = this->window();
-    if (!window)
-        return nullptr;
-    if (auto* navigationTiming = window->performance().navigationTiming())
-        return &navigationTiming->documentEventTiming();
-    return nullptr;
-}
-
 void Document::setReadyState(ReadyState readyState)
 {
     if (readyState == m_readyState)
@@ -2043,8 +1853,6 @@ void Document::setReadyState(ReadyState readyState)
         if (!m_eventTiming.domLoading) {
             auto now = MonotonicTime::now();
             m_eventTiming.domLoading = now;
-            if (auto* eventTiming = documentEventTimingFromNavigationTiming())
-                eventTiming->domLoading = now;
             // We do this here instead of in the Document constructor because monotonicTimestamp() is 0 when the Document constructor is running.
             if (!url().isEmpty())
                 WTFBeginSignpostWithTimeDelta(this, NavigationAndPaintTiming, -Seconds(monotonicTimestamp()), "Loading %" PRIVATE_LOG_STRING " | isMainFrame: %d", url().string().utf8().data(), frame() && frame()->isMainFrame());
@@ -2055,8 +1863,6 @@ void Document::setReadyState(ReadyState readyState)
         if (!m_eventTiming.domComplete) {
             auto now = MonotonicTime::now();
             m_eventTiming.domComplete = now;
-            if (auto* eventTiming = documentEventTimingFromNavigationTiming())
-                eventTiming->domComplete = now;
             WTFEmitSignpost(this, NavigationAndPaintTiming, "domComplete");
         }
         [[fallthrough]];
@@ -2064,8 +1870,6 @@ void Document::setReadyState(ReadyState readyState)
         if (!m_eventTiming.domInteractive) {
             auto now = MonotonicTime::now();
             m_eventTiming.domInteractive = now;
-            if (auto* eventTiming = documentEventTimingFromNavigationTiming())
-                eventTiming->domInteractive = now;
             WTFEmitSignpost(this, NavigationAndPaintTiming, "domInteractive");
         }
         break;
@@ -2616,7 +2420,6 @@ void Document::visibilityStateChanged()
         for (auto& callback : callbacks)
             callback();
     }
-    updateServiceWorkerClientData();
 
     // https://drafts.csswg.org/css-view-transitions/#page-visibility-change-steps
     if (hidden())
@@ -2745,13 +2548,6 @@ String Document::nodeName() const
     return "#document"_s;
 }
 
-WakeLockManager& Document::wakeLockManager()
-{
-    if (!m_wakeLockManager)
-        lazyInitialize(m_wakeLockManager, makeUniqueWithoutRefCountedCheck<WakeLockManager>(*this));
-    return *m_wakeLockManager;
-}
-
 FormController& Document::formController()
 {
     if (!m_formController)
@@ -2805,7 +2601,6 @@ void Document::scheduleStyleRecalc()
 
     m_styleRecalcTimer.startOneShot(0_s);
 
-    InspectorInstrumentation::didScheduleStyleRecalculation(*this);
 }
 
 void Document::unscheduleStyleRecalc()
@@ -2875,8 +2670,6 @@ void Document::resolveStyle(ResolveStyleType type)
 
     styleScope().flushPendingUpdate();
     frameView->willRecalcStyle();
-
-    InspectorInstrumentation::willRecalculateStyle(*this);
 
     bool updatedCompositingLayers = false;
     {
@@ -2951,8 +2744,6 @@ void Document::resolveStyle(ResolveStyleType type)
         // FIXME: Assert ASSERT(!needsStyleRecalc()) here. fast/events/media-element-focus-tab.html hits this assertion.
     }
 
-    InspectorInstrumentation::didRecalculateStyle(*this);
-
     // Some animated images may now be inside the viewport due to style recalc,
     // resume them if necessary if there is no layout pending. Otherwise, we'll
     // check if they need to be resumed after layout.
@@ -2965,10 +2756,6 @@ void Document::resolveStyle(ResolveStyleType type)
 
     if (CheckedPtr styleOriginatedTimelinesController = this->styleOriginatedTimelinesController())
         styleOriginatedTimelinesController->documentDidResolveStyle();
-
-    // Re-evaluate speculation rules after DOM changes that trigger style recalculation.
-    // That helps ensure CSS selector matching works correctly.
-    considerSpeculationRules();
 }
 
 void Document::updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText)
@@ -3524,8 +3311,6 @@ void Document::createRenderTree()
 
 void Document::didBecomeCurrentDocumentInFrame()
 {
-    protect(frame()->script())->updateDocument();
-
     // Many of these functions have event handlers which can detach the frame synchronously, so we must check repeatedly in this function.
     if (!m_frame)
         return;
@@ -3589,8 +3374,6 @@ void Document::willDetachPage()
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
     contentChangeObserver().willDetachPage();
 #endif
-    if (window() && frame())
-        InspectorInstrumentation::frameWindowDiscarded(protect(frame()).releaseNonNull(), protect(window()).get());
 }
 
 void Document::attachToCachedFrame(CachedFrameBase& cachedFrame)
@@ -3677,15 +3460,9 @@ void Document::willBeRemovedFromFrame()
         rtcNetworkManager->unregisterMDNSNames();
 #endif
 
-    setActiveServiceWorker(nullptr);
-    setServiceWorkerConnection(nullptr);
-
 #if ENABLE(IOS_TOUCH_EVENTS)
     clearTouchEventHandlersAndListeners();
 #endif
-
-    if (m_undoManager)
-        m_undoManager->removeAllItems();
 
     m_textManipulationController = nullptr; // Free nodes kept alive by TextManipulationController.
 
@@ -3711,9 +3488,6 @@ void Document::willBeRemovedFromFrame()
     if (hasLivingRenderTree())
         destroyRenderTree();
 
-    if (auto* pluginDocument = dynamicDowncast<PluginDocument>(*this))
-        pluginDocument->detachFromPluginElement();
-
     if (RefPtr<Page> page = this->page()) {
 #if ENABLE(POINTER_LOCK)
         page->pointerLockController().documentDetached(*this);
@@ -3723,8 +3497,6 @@ void Document::willBeRemovedFromFrame()
         if (auto* validationMessageClient = page->validationMessageClient())
             validationMessageClient->documentDetached(*this);
     }
-
-    InspectorInstrumentation::documentDetached(*this);
 
     commonTeardown();
 
@@ -3765,10 +3537,6 @@ void Document::willBeRemovedFromFrame()
         editor->clear();
     detachFromFrame();
 
-    for (auto& scope : m_paintWorkletGlobalScopes.values())
-        scope->prepareForDestruction();
-    m_paintWorkletGlobalScopes.clear();
-
     m_hasPreparedForDestruction = true;
 
     // Note that m_backForwardCacheState can be Document::AboutToEnterBackForwardCache if our frame
@@ -3783,8 +3551,6 @@ void Document::removeAllEventListeners()
 
     if (RefPtr window = m_domWindow)
         window->removeAllEventListeners();
-
-    protect(reportingScope())->removeAllObservers();
 
     // FIXME: What about disconnected nodes.
     for (RefPtr node = firstChild(); node; node = NodeTraversal::next(*node))
@@ -3823,14 +3589,6 @@ void Document::suspendFontLoading()
         fontLoader->suspendFontLoading();
 }
 
-bool Document::shouldBypassMainWorldContentSecurityPolicy() const
-{
-    // Bypass this policy when the world is known, and it not the normal world.
-    JSC::VM& vm = commonVM();
-    auto* callFrame = vm.topCallFrame;
-    return callFrame && callFrame != JSC::CallFrame::noCaller() && !currentWorld(*callFrame->lexicalGlobalObject(vm)).isNormal();
-}
-
 void Document::platformSuspendOrStopActiveDOMObjects()
 {
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
@@ -3865,10 +3623,6 @@ void Document::stopActiveDOMObjects()
 
     if (RefPtr eventLoop = m_eventLoop)
         eventLoop->removeMutationObserversForContext(*this);
-
-    // https://www.w3.org/TR/screen-wake-lock/#handling-document-loss-of-full-activity
-    if (m_wakeLockManager)
-        m_wakeLockManager->releaseAllLocks(WakeLockType::Screen);
 }
 
 bool Document::isEventLoopGroupStoppedPermanently() const
@@ -3953,7 +3707,7 @@ void Document::setVisuallyOrdered()
 Ref<DocumentParser> Document::createParser()
 {
     // FIXME: this should probably pass the frame instead
-    return XMLDocumentParser::create(*this, view() ? XMLDocumentParser::IsInFrameView::Yes : XMLDocumentParser::IsInFrameView::No, m_parserContentPolicy);
+    return XMLDocumentParser::create(*this, m_parserContentPolicy);
 }
 
 bool Document::hasHighlight() const
@@ -4100,26 +3854,6 @@ ScriptableDocumentParser* Document::scriptableDocumentParser() const
 HTMLDocumentParser* Document::htmlDocumentParser() const
 {
     return parser() ? parser()->asHTMLDocumentParser() : nullptr;
-}
-
-ExceptionOr<RefPtr<WindowProxy>> Document::openForBindings(LocalDOMWindow& activeWindow, LocalDOMWindow& firstWindow, const String& url, const AtomString& name, const String& features)
-{
-    if (!m_domWindow)
-        return Exception { ExceptionCode::InvalidAccessError };
-
-    return protect(window())->open(activeWindow, firstWindow, url, name, features);
-}
-
-ExceptionOr<Document&> Document::openForBindings(Document* entryDocument, const String&, const String&)
-{
-    if (!isHTMLDocument() || m_throwOnDynamicMarkupInsertionCount)
-        return Exception { ExceptionCode::InvalidStateError };
-
-    auto result = open(entryDocument);
-    if (result.hasException()) [[unlikely]]
-        return result.releaseException();
-
-    return *this;
 }
 
 ExceptionOr<void> Document::open(Document* entryDocument)
@@ -4282,12 +4016,12 @@ HTMLBodyElement* Document::body() const
 
 HTMLElement* Document::bodyOrFrameset() const
 {
-    // Return the first body or frameset child of the html element.
+    // Return the first body child of the html element (frameset elements are not created).
     SUPPRESS_UNCHECKED_LOCAL auto* element = documentElement();
     if (!is<HTMLHtmlElement>(element))
         return nullptr;
     for (SUPPRESS_UNCHECKED_LOCAL auto& child : childrenOfType<HTMLElement>(*element)) {
-        if (isAnyOf<HTMLBodyElement, HTMLFrameSetElement>(child))
+        if (is<HTMLBodyElement>(child))
             return &child;
     }
     return nullptr;
@@ -4295,7 +4029,7 @@ HTMLElement* Document::bodyOrFrameset() const
 
 ExceptionOr<void> Document::setBodyOrFrameset(RefPtr<HTMLElement>&& newBody)
 {
-    if (!is<HTMLBodyElement>(newBody) && !is<HTMLFrameSetElement>(newBody))
+    if (!is<HTMLBodyElement>(newBody))
         return Exception { ExceptionCode::HierarchyRequestError };
 
     RefPtr currentBody = bodyOrFrameset();
@@ -4308,12 +4042,6 @@ ExceptionOr<void> Document::setBodyOrFrameset(RefPtr<HTMLElement>&& newBody)
     if (currentBody)
         return protect(documentElement())->replaceChild(*newBody, *currentBody);
     return protect(documentElement())->appendChild(*newBody);
-}
-
-Location* Document::location() const
-{
-    RefPtr window = this->window();
-    return window ? &window->location() : nullptr;
 }
 
 HTMLHeadElement* Document::head()
@@ -4500,68 +4228,6 @@ bool Document::isLayoutPending() const
     return view() && view()->layoutContext().isLayoutPending();
 }
 
-bool Document::supportsPaintTiming() const
-{
-    return protect(securityOrigin())->isSameOriginDomain(topOrigin());
-}
-
-bool Document::supportsLargestContentfulPaint() const
-{
-    return settings().largestContentfulPaintEnabled();
-}
-
-// https://w3c.github.io/paint-timing/#ref-for-mark-paint-timing
-void Document::enqueuePaintTimingEntryIfNeeded()
-{
-    if (!supportsPaintTiming())
-        return;
-
-    if (!window() || !view())
-        return;
-
-    // To make sure we don't report paint while the layer tree is still frozen.
-    if (!view()->isVisuallyNonEmpty() || view()->needsLayout())
-        return;
-
-    // Should this use frozenNowTimestamp()?
-    auto nowTime = protect(window())->performance().now();
-
-    auto enqueuePaintTimingIfNecessary = [&]() {
-        if (!view()->hasContentfulDescendants())
-            return;
-
-        if (m_didEnqueueFirstContentfulPaint)
-            return;
-
-        if (!ContentfulPaintChecker::qualifiesForContentfulPaint(*view()))
-            return;
-
-        WTFEmitSignpost(this, NavigationAndPaintTiming, "firstContentfulPaint");
-
-        protect(window())->performance().reportFirstContentfulPaint(nowTime);
-        m_didEnqueueFirstContentfulPaint = true;
-    };
-
-    auto enqueueLargestContentfulPaintIfNecessary = [&]() {
-        if (RefPtr entry = largestContentfulPaintData().generateLargestContentfulPaintEntry(nowTime)) {
-            WTFEmitSignpost(this, NavigationAndPaintTiming, "largestContentfulPaint");
-            Ref entryRef = entry.releaseNonNull();
-            protect(window())->performance().enqueueLargestContentfulPaint(WTF::move(entryRef));
-        }
-    };
-
-    enqueuePaintTimingIfNecessary();
-    enqueueLargestContentfulPaintIfNecessary();
-}
-
-void Document::enqueueEventTimingEntriesIfNeeded()
-{
-    if (!window())
-        return;
-
-    protect(window())->finalizeAndQueueEventTimingEntries();
-}
-
 ExceptionOr<void> Document::write(Document* entryDocument, SegmentedString&& text)
 {
     if (!isHTMLDocument() || m_throwOnDynamicMarkupInsertionCount)
@@ -4593,52 +4259,12 @@ ExceptionOr<void> Document::write(Document* entryDocument, SegmentedString&& tex
     return { };
 }
 
-ExceptionOr<void> Document::write(Document* entryDocument, FixedVector<Variant<Ref<TrustedHTML>, String>>&& strings, ASCIILiteral lineFeed)
-{
-    auto isTrusted = true;
-    SegmentedString text;
-    for (auto& entry : strings) {
-        text.append(WTF::switchOn(WTF::move(entry),
-            [&isTrusted](const String& string) {
-                isTrusted = false;
-                return string;
-            },
-            [](const Ref<TrustedHTML>& html) {
-                return html->toString();
-            }
-        ));
-    }
-
-    if (isTrusted || !settings().trustedTypesEnabled()) {
-        text.append(lineFeed);
-        return write(entryDocument, WTF::move(text));
-    }
-
-    String textString = text.toString();
-    auto stringValueHolder = trustedTypeCompliantString(TrustedType::TrustedHTML, protect(contextDocument()), textString, lineFeed.isEmpty() ? "Document write"_s : "Document writeln"_s);
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-    SegmentedString trustedText(stringValueHolder.releaseReturnValue());
-    trustedText.append(lineFeed);
-    return write(entryDocument, WTF::move(trustedText));
-}
-
-ExceptionOr<void> Document::write(Document* entryDocument, FixedVector<Variant<Ref<TrustedHTML>, String>>&& strings)
-{
-    return write(entryDocument, WTF::move(strings), ""_s);
-}
-
 ExceptionOr<void> Document::write(Document* entryDocument, FixedVector<String>&& strings)
 {
     SegmentedString text;
     for (auto& string : strings)
         text.append(WTF::move(string));
     return write(entryDocument, WTF::move(text));
-}
-
-ExceptionOr<void> Document::writeln(Document* entryDocument, FixedVector<Variant<Ref<TrustedHTML>, String>>&& strings)
-{
-    return write(entryDocument, WTF::move(strings), "\n"_s);
 }
 
 ExceptionOr<void> Document::writeln(Document* entryDocument, FixedVector<String>&& strings)
@@ -4648,23 +4274,6 @@ ExceptionOr<void> Document::writeln(Document* entryDocument, FixedVector<String>
         text.append(WTF::move(string));
     text.append("\n"_s);
     return write(entryDocument, WTF::move(text));
-}
-
-Seconds Document::minimumDOMTimerInterval() const
-{
-    RefPtr page = this->page();
-    if (!page)
-        return ScriptExecutionContext::minimumDOMTimerInterval();
-    return page->settings().minimumDOMTimerInterval();
-}
-
-void Document::setTimerThrottlingEnabled(bool shouldThrottle)
-{
-    if (m_isTimerThrottlingEnabled == shouldThrottle)
-        return;
-
-    m_isTimerThrottlingEnabled = shouldThrottle;
-    didChangeTimerAlignmentInterval();
 }
 
 // https://html.spec.whatwg.org/#updating-the-document:fire-a-page-transition-event
@@ -4680,37 +4289,6 @@ void Document::setVisibilityHiddenDueToDismissal(bool hiddenDueToDismissal)
 
     m_visibilityHiddenDueToDismissal = hiddenDueToDismissal;
     dispatchEvent(Event::create(eventNames().visibilitychangeEvent, Event::CanBubble::Yes, Event::IsCancelable::No));
-}
-
-Seconds Document::domTimerAlignmentInterval(bool hasReachedMaxNestingLevel) const
-{
-    auto alignmentInterval = ScriptExecutionContext::domTimerAlignmentInterval(hasReachedMaxNestingLevel);
-    if (!hasReachedMaxNestingLevel)
-        return alignmentInterval;
-
-    // Apply Document-level DOMTimer throttling only if timers have reached their maximum nesting level as the Page may still be visible.
-    alignmentInterval = std::max(alignmentInterval, DOMTimer::minimumAlignmentForMaximallyNestedTimers());
-
-    if (m_isTimerThrottlingEnabled)
-        alignmentInterval = std::max(alignmentInterval, DOMTimer::hiddenPageAlignmentInterval());
-
-    if (RefPtr page = this->page())
-        alignmentInterval = std::max(alignmentInterval, page->domTimerAlignmentInterval());
-
-    if (!topOrigin().isSameOriginDomain(securityOrigin()) && !hasHadUserInteraction())
-        alignmentInterval = std::max(alignmentInterval, DOMTimer::nonInteractedCrossOriginFrameAlignmentInterval());
-
-    return alignmentInterval;
-}
-
-EventTarget* Document::errorEventTarget()
-{
-    return m_domWindow.get();
-}
-
-void Document::logExceptionToConsole(const String& errorMessage, const String& sourceURL, int lineNumber, int columnNumber, RefPtr<Inspector::ScriptCallStack>&& callStack)
-{
-    addMessage(MessageSource::JS, MessageLevel::Error, errorMessage, sourceURL, lineNumber, columnNumber, WTF::move(callStack));
 }
 
 String Document::documentURI() const
@@ -4743,90 +4321,7 @@ void Document::setURL(URL&& url)
         m_frame->documentURLOrOriginDidChange();
 
     m_documentURI = m_url.url();
-    m_adjustedURL = adjustedURL();
     updateBaseURL();
-}
-
-const URL& Document::urlForBindings()
-{
-    auto shouldAdjustURL = [this] {
-        if (m_url.url().isEmpty() || !loader() || !isTopDocument() || !frame())
-            return false;
-
-        Ref protectedThis { *this };
-        RefPtr documentLoader = loader();
-        if (!documentLoader)
-            return false;
-
-        auto navigationalProtections = documentLoader->navigationalAdvancedPrivacyProtections();
-        if (navigationalProtections.isEmpty())
-            return false;
-
-        auto preNavigationURL = URL { documentLoader->originalRequest().httpReferrer() };
-        if (preNavigationURL.isEmpty() || RegistrableDomain { preNavigationURL }.matches(securityOrigin().data())) {
-            // Only apply the protections below following a cross-origin navigation.
-            return false;
-        }
-
-        auto areSameSiteIgnoringPublicSuffix = [](StringView domain, StringView otherDomain) {
-            auto& publicSuffixStore = PublicSuffixStore::singleton();
-            auto domainString = publicSuffixStore.topPrivatelyControlledDomain(domain);
-            auto otherDomainString = publicSuffixStore.topPrivatelyControlledDomain(otherDomain);
-            auto substringToSeparator = [](const String& string) -> String {
-                auto indexOfFirstSeparator = string.find('.');
-                if (indexOfFirstSeparator == notFound)
-                    return { };
-                return string.left(indexOfFirstSeparator);
-            };
-            auto firstSubstring = substringToSeparator(domainString);
-            return !firstSubstring.isEmpty() && firstSubstring == substringToSeparator(otherDomainString);
-        };
-
-        auto shouldApplyBaselineProtections = [&] {
-            if (!navigationalProtections.contains(AdvancedPrivacyProtections::BaselineProtections))
-                return false;
-
-            auto currentHost = securityOrigin().data().host();
-            if (areSameSiteIgnoringPublicSuffix(preNavigationURL.host(), currentHost))
-                return false;
-
-            if (!m_hasLoadedThirdPartyScript)
-                return false;
-
-            if (auto sourceURL = currentSourceURL(); !sourceURL.isEmpty()) {
-                if (RegistrableDomain { sourceURL }.matches(securityOrigin().data()))
-                    return false;
-
-                if (areSameSiteIgnoringPublicSuffix(sourceURL.host(), currentHost))
-                    return false;
-            }
-            addConsoleMessage(MessageSource::JS, MessageLevel::Info, makeLogMessage(m_url, ScriptTrackingPrivacyCategory::QueryParameters));
-
-            return true;
-        };
-
-        auto shouldApplyEnhancedProtections = [&] {
-            if (!navigationalProtections.contains(AdvancedPrivacyProtections::ScriptTrackingPrivacy))
-                return false;
-
-            if (!requiresScriptTrackingPrivacyProtection(ScriptTrackingPrivacyCategory::QueryParameters))
-                return false;
-
-            return true;
-        };
-
-        return shouldApplyBaselineProtections() || shouldApplyEnhancedProtections();
-    }();
-
-    if (shouldAdjustURL)
-        return m_adjustedURL;
-
-    return m_url.url().isEmpty() ? aboutBlankURL() : m_url.url();
-}
-
-URL Document::adjustedURL() const
-{
-    return page() ? page()->chrome().client().allowedQueryParametersForAdvancedPrivacyProtections(m_url.url()) : m_url.url();
 }
 
 // https://html.spec.whatwg.org/#fallback-base-url
@@ -4874,120 +4369,6 @@ void Document::updateBaseURL()
         m_baseURL = URL();
 
     invalidateCachedCSSParserContext();
-    considerSpeculationRules();
-}
-
-// https://html.spec.whatwg.org/C#consider-speculative-loads
-void Document::considerSpeculationRules()
-{
-    if (!settings().speculationRulesPrefetchEnabled())
-        return;
-
-    // 1. If document's node navigable is not a top-level traversable, then return.
-    RefPtr frame = this->frame();
-    if (!frame ||  !frame->isMainFrame() || frame->documentIsBeingReplaced() || !frame->window() || !isHTMLDocument() || !m_domWindow)
-        return;
-
-    // 2. If document's consider speculative loads microtask queued is true, then return.
-    if (m_speculationRulesConsiderationScheduled)
-        return;
-
-    // 3. Set document's consider speculative loads microtask queued to true.
-    m_speculationRulesConsiderationScheduled = true;
-    // 4. Queue a microtask given document to run the following steps:
-    eventLoop().queueMicrotask(vm(), [weakThis = WeakPtr<Document, WeakPtrImplWithEventTargetData> { *this }] {
-        RefPtr protectedThis = weakThis.get();
-        if (!protectedThis)
-            return;
-
-        // 4.1. Set document's consider speculative loads microtask queued to false.
-        protectedThis->m_speculationRulesConsiderationScheduled = false;
-        // 4.2 Run the inner consider speculative loads steps for document.
-        protectedThis->processSpeculationRules();
-    });
-}
-
-// https://html.spec.whatwg.org/C#inner-consider-speculative-loads-steps
-void Document::processSpeculationRules()
-{
-    // 1. If document is not fully active, then return.
-    if (!isFullyActive() || !isHTMLDocument())
-        return;
-
-    RefPtr frame = this->frame();
-    ASSERT(frame);
-
-    // Only scan all anchors if there are rules requiring eager matching
-    // (Immediate/Eager/Moderate). Conservative rules are matched lazily
-    // on user interaction in HTMLAnchorElement::defaultEventHandler().
-    if (speculationRules().hasNonConservativePrefetchRules()) {
-        auto anchors = links();
-        auto iterator = anchors->createIterator(this);
-        for (RefPtr element = iterator.next(); element; element = iterator.next()) {
-            if (RefPtr anchorElement = dynamicDowncast<HTMLAnchorElement>(element.get())) {
-                if (auto prefetchRule = SpeculationRulesMatcher::hasMatchingRule(*this, *anchorElement))
-                    anchorElement->setShouldBePrefetched(prefetchRule->eagerness, WTF::move(prefetchRule->tags), WTF::move(prefetchRule->referrerPolicy));
-            }
-        }
-    }
-    // Prefetch all the URL lists that need to be prefetched immediately
-    // https://html.spec.whatwg.org/C#prefetch-candidate-grouping
-    constexpr bool lowPriority { true };
-
-    struct PrefetchCandidate {
-        Vector<Vector<String>> tagSets;
-        std::optional<ReferrerPolicy> referrerPolicy;
-    };
-
-    HashMap<URL, PrefetchCandidate> urlGroups;
-
-    for (auto [node, rules] : speculationRules().prefetchRules()) {
-        for (const auto& rule : rules) {
-            for (const auto& url : rule.urls) {
-                auto& group = urlGroups.ensure(url, [] {
-                    return PrefetchCandidate { };
-                }).iterator->value;
-
-                group.tagSets.append(rule.tags);
-
-                // Use the first referrer policy encountered for each URL
-                if (!group.referrerPolicy)
-                    group.referrerPolicy = rule.referrerPolicy;
-            }
-        }
-    }
-
-    for (auto& [url, group] : urlGroups) {
-        // 7.2 Let tagsToSend be the result of collecting tags from speculative load candidates given group.
-        // https://html.spec.whatwg.org/C#collect-tags-from-speculative-load-candidates
-        HashSet<String> uniqueTags;
-        bool hasNullTag = false;
-        for (const auto& tags : group.tagSets) {
-            for (const auto& tag : tags) {
-                if (tag.isNull()) {
-                    hasNullTag = true;
-                    continue;
-                }
-                uniqueTags.add(tag);
-            }
-        }
-
-        Vector<String> tagsToSend;
-        tagsToSend.reserveCapacity(uniqueTags.size() + (hasNullTag ? 1 : 0));
-        if (hasNullTag)
-            tagsToSend.append(nullAtom());
-        for (const auto& tag : uniqueTags)
-            tagsToSend.append(tag);
-        std::sort(tagsToSend.begin(), tagsToSend.end(), codePointCompareLessThan);
-
-        // 7.4. Start a referrer-initiated navigational prefetch given document and prefetchRecord.
-        frame->loader().prefetch(url, tagsToSend, group.referrerPolicy, lowPriority);
-    }
-}
-
-SpeculationRules& Document::speculationRules() const
-{
-    return m_speculationRules;
 }
 
 void Document::setBaseURLOverride(const URL& url)
@@ -5055,69 +4436,6 @@ String Document::userAgent(const URL& url) const
 {
     RefPtr frame = this->frame();
     return frame ? frame->loader().userAgent(url) : String();
-}
-
-void Document::disableEval(const String& errorMessage)
-{
-    RefPtr frame = this->frame();
-    if (!frame)
-        return;
-
-    protect(frame->script())->setEvalEnabled(false, errorMessage);
-}
-
-void Document::disableWebAssembly(const String& errorMessage)
-{
-    RefPtr frame = this->frame();
-    if (!frame)
-        return;
-
-    protect(frame->script())->setWebAssemblyEnabled(false, errorMessage);
-}
-
-void Document::setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement enforcement)
-{
-    if (!settings().trustedTypesEnabled())
-        return;
-
-    RefPtr frame = this->frame();
-    if (!frame)
-        return;
-
-    protect(frame->script())->setTrustedTypesEnforcement(enforcement);
-    m_requiresTrustedTypes = enforcement != JSC::TrustedTypesEnforcement::None;
-}
-
-IDBClient::IDBConnectionProxy* Document::idbConnectionProxy()
-{
-    if (RefPtr connectionProxy = m_idbConnectionProxy; connectionProxy && !connectionProxy->isValid())
-        m_idbConnectionProxy = nullptr;
-    if (!m_idbConnectionProxy) {
-        RefPtr currentPage = page();
-        if (!currentPage)
-            return nullptr;
-        m_idbConnectionProxy = currentPage->idbConnection().proxy();
-    }
-    return m_idbConnectionProxy.get();
-}
-
-StorageConnection* Document::storageConnection()
-{
-    return page() ? &page()->storageConnection() : nullptr;
-}
-
-SocketProvider* Document::socketProvider()
-{
-    return m_socketProvider.get();
-}
-
-RefPtr<RTCDataChannelRemoteHandlerConnection> Document::createRTCDataChannelRemoteHandlerConnection()
-{
-    ASSERT(isMainThread());
-    RefPtr page = this->page();
-    if (!page)
-        return nullptr;
-    return page->webRTCProvider().createRTCDataChannelRemoteHandlerConnection();
 }
 
 #if ENABLE(WEB_RTC)
@@ -5406,10 +4724,6 @@ void Document::processMetaHttpEquiv(const String& equiv, const AtomString& conte
     case HTTPHeaderName::ContentSecurityPolicy:
         if (isInDocumentHead)
             protect(contentSecurityPolicy())->didReceiveHeader(content, ContentSecurityPolicyHeaderType::Enforce, ContentSecurityPolicy::PolicyFrom::HTTPEquivMeta, referrer(), httpStatusCode);
-        break;
-
-    case HTTPHeaderName::ReportingEndpoints:
-        reportingScope().parseReportingEndpoints(content, responseURL);
         break;
 
     default:
@@ -6120,15 +5434,6 @@ void Document::removeAudioProducer(MediaProducer& audioProducer)
     updateIsPlayingMedia();
 }
 
-void Document::setActiveSpeechRecognition(SpeechRecognition* speechRecognition)
-{
-    if (m_activeSpeechRecognition == speechRecognition)
-        return;
-
-    m_activeSpeechRecognition = speechRecognition;
-    updateIsPlayingMedia();
-}
-
 void Document::noteUserInteractionWithMediaElement()
 {
     if (m_userHasInteractedWithMediaElement)
@@ -6430,9 +5735,6 @@ void Document::adjustFocusedNodeOnNodeRemoval(Node& node, NodeRemoval nodeRemova
         // Also we need to call removeFocusNavigationNodeOfSubtree after this function because
         // setFocusedElement(nullptr) will reset m_focusNavigationStartingNode.
         setFocusNavigationStartingNode(focusedElement.get());
-
-        if (settings().navigationAPIEnabled())
-            window()->navigation().setFocusChanged(FocusDidChange::No);
     }
 }
 
@@ -6778,11 +6080,6 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
         }
     }
 
-    if (m_focusedElement) {
-        if (settings().navigationAPIEnabled())
-            window()->navigation().setFocusChanged(FocusDidChange::Yes);
-    }
-
 #if PLATFORM(GTK) || PLATFORM(WPE)
     // GTK relies on creating the AXObjectCache when a focus change happens.
     if (CheckedPtr cache = axObjectCache())
@@ -7122,32 +6419,11 @@ void Document::takeDOMWindowFrom(Document& document)
     ASSERT(m_domWindow->frame() == m_frame);
 }
 
-WindowProxy* Document::windowProxy() const
-{
-    if (!m_frame)
-        return nullptr;
-    return &m_frame->windowProxy();
-}
-
 Document& Document::contextDocument() const
 {
     if (m_contextDocument)
         return *m_contextDocument.get();
     return const_cast<Document&>(*this);
-}
-
-void Document::setAttributeEventListener(const AtomString& eventType, const QualifiedName& attributeName, const AtomString& attributeValue, DOMWrapperWorld& isolatedWorld)
-{
-    setAttributeEventListener(eventType, JSLazyEventListener::create(*this, attributeName, attributeValue), isolatedWorld);
-}
-
-void Document::setWindowAttributeEventListener(const AtomString& eventType, const QualifiedName& attributeName, const AtomString& attributeValue, DOMWrapperWorld& isolatedWorld)
-{
-    if (!m_domWindow)
-        return;
-    if (!m_domWindow->frame())
-        return;
-    protect(window())->setAttributeEventListener(eventType, JSLazyEventListener::create(*m_domWindow, attributeName, attributeValue), isolatedWorld);
 }
 
 void Document::dispatchWindowEvent(Event& event, EventTarget* target)
@@ -7218,10 +6494,6 @@ ExceptionOr<Ref<Event>> Document::createEvent(const String& type)
         return Ref<Event> { HashChangeEvent::createForBindings() };
     if (equalLettersIgnoringASCIICase(type, "keyboardevent"_s))
         return Ref<Event> { KeyboardEvent::createForBindings() };
-    if (equalLettersIgnoringASCIICase(type, "messageevent"_s))
-        return Ref<Event> { MessageEvent::createForBindings() };
-    if (equalLettersIgnoringASCIICase(type, "storageevent"_s))
-        return Ref<Event> { StorageEvent::createForBindings() };
     if (equalLettersIgnoringASCIICase(type, "mouseevent"_s) || equalLettersIgnoringASCIICase(type, "mouseevents"_s))
         return Ref<Event> { MouseEvent::createForBindings() };
     if (equalLettersIgnoringASCIICase(type, "textevent"_s))
@@ -7449,9 +6721,6 @@ String Document::referrerForBindings()
             return false;
 
         auto policies = loader->navigationalAdvancedPrivacyProtections();
-        if (policies.contains(AdvancedPrivacyProtections::ScriptTrackingPrivacy) && requiresScriptTrackingPrivacyProtection(ScriptTrackingPrivacyCategory::Referrer))
-            return true;
-
         if (policies.contains(AdvancedPrivacyProtections::BaselineProtections)) {
             RefPtr frame = this->frame();
             if (!frame || !frame->opener())
@@ -7672,14 +6941,10 @@ void Document::setBackForwardCacheState(BackForwardCacheState state)
 
         clearSharedObjectPool();
 
-        if (RefPtr idbConnectionProxy = m_idbConnectionProxy)
-            idbConnectionProxy->setContextSuspended(*scriptExecutionContext(), true);
         break;
     case NotInBackForwardCache:
         if (childNeedsStyleRecalc())
             scheduleStyleRecalc();
-        if (RefPtr idbConnectionProxy = m_idbConnectionProxy)
-            idbConnectionProxy->setContextSuspended(*scriptExecutionContext(), false);
         break;
     case AboutToEnterBackForwardCache:
         break;
@@ -7718,9 +6983,6 @@ void Document::suspend(ReasonForSuspension reason)
     if (RefPtr rtcNetworkManager = m_rtcNetworkManager)
         rtcNetworkManager->unregisterMDNSNames();
 #endif
-
-    if (settings().serviceWorkersEnabled() && reason == ReasonForSuspension::BackForwardCache)
-        setServiceWorkerConnection(nullptr);
 
     suspendScheduledTasks(reason);
 
@@ -7762,9 +7024,6 @@ void Document::resume(ReasonForSuspension reason)
         fontLoader->resumeFontLoading();
 
     m_isSuspended = false;
-
-    if (settings().serviceWorkersEnabled() && reason == ReasonForSuspension::BackForwardCache)
-        setServiceWorkerConnection(&ServiceWorkerProvider::singleton().serviceWorkerConnection());
 
 #if ENABLE(MODEL_ELEMENT_IMMERSIVE)
     if (reason == ReasonForSuspension::BackForwardCache) {
@@ -7909,27 +7168,13 @@ static Editor::Command command(Document* document, const String& commandName, bo
         userInterface ? EditorCommandSource::DOMWithUserInterface : EditorCommandSource::DOM);
 }
 
-ExceptionOr<bool> Document::execCommand(const String& commandName, bool userInterface, const Variant<String, Ref<TrustedHTML>>& value)
+ExceptionOr<bool> Document::execCommand(const String& commandName, bool userInterface, const String& value)
 {
     if (!isHTMLDocument() && !isXHTMLDocument()) [[unlikely]]
         return Exception { ExceptionCode::InvalidStateError, "execCommand is only supported on HTML documents."_s };
 
-    auto stringValueHolder = WTF::switchOn(value,
-        [&commandName, this](const String& str) -> ExceptionOr<String> {
-            if (!equalIgnoringASCIICase(commandName, "insertHTML"_s))
-                return String(str);
-            return trustedTypeCompliantString(TrustedType::TrustedHTML, protect(contextDocument()), str, "Document execCommand"_s);
-        },
-        [](const Ref<TrustedHTML>& trustedHtml) -> ExceptionOr<String> {
-            return trustedHtml->toString();
-        }
-    );
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
     EventQueueScope eventQueueScope;
-    return command(this, commandName, userInterface).execute(stringValueHolder.releaseReturnValue());
+    return command(this, commandName, userInterface).execute(value);
 }
 
 ExceptionOr<bool> Document::queryCommandEnabled(const String& commandName)
@@ -8142,19 +7387,6 @@ RefPtr<LocalFrame> Document::localMainFrame() const
     return nullptr;
 }
 
-ScriptRunner& Document::ensureScriptRunner()
-{
-    lazyInitialize(m_scriptRunner, makeUniqueWithoutRefCountedCheck<ScriptRunner>(*this));
-    return *m_scriptRunner;
-}
-
-ScriptModuleLoader& Document::ensureModuleLoader()
-{
-    ASSERT(!m_moduleLoader);
-    m_moduleLoader = makeUnique<ScriptModuleLoader>(this, ScriptModuleLoader::OwnerType::Document);
-    return *m_moduleLoader;
-}
-
 ExceptionOr<Ref<Attr>> Document::createAttribute(const AtomString& localName)
 {
     if (!NameValidation::isValidAttributeName(localName))
@@ -8287,14 +7519,9 @@ void Document::finishedParsing()
 
     Ref protectedThis { *this };
 
-    if (RefPtr scriptRunner = m_scriptRunner.get())
-        scriptRunner->documentFinishedParsing();
-
     if (!m_eventTiming.domContentLoadedEventStart) {
         auto now = MonotonicTime::now();
         m_eventTiming.domContentLoadedEventStart = now;
-        if (auto* eventTiming = documentEventTimingFromNavigationTiming())
-            eventTiming->domContentLoadedEventStart = now;
         WTFEmitSignpost(this, NavigationAndPaintTiming, "domContentLoadedEventBegin");
     }
 
@@ -8302,15 +7529,13 @@ void Document::finishedParsing()
     RefPtr documentLoader = loader();
     bool isInMiddleOfInitializingIframe = documentLoader && documentLoader->isInFinishedLoadingOfEmptyDocument();
     if (!isInMiddleOfInitializingIframe)
-        eventLoop().performMicrotaskCheckpoint(vm());
+        eventLoop().performMicrotaskCheckpoint();
 
     dispatchEvent(Event::create(eventNames().DOMContentLoadedEvent, Event::CanBubble::Yes, Event::IsCancelable::No));
 
     if (!m_eventTiming.domContentLoadedEventEnd) {
         auto now = MonotonicTime::now();
         m_eventTiming.domContentLoadedEventEnd = now;
-        if (auto* eventTiming = documentEventTimingFromNavigationTiming())
-            eventTiming->domContentLoadedEventEnd = now;
         WTFEmitSignpost(this, NavigationAndPaintTiming, "domContentLoadedEventEnd");
     }
 
@@ -8329,7 +7554,6 @@ void Document::finishedParsing()
         updateStyleIfNeeded();
 
         frame->loader().finishedParsing();
-        InspectorInstrumentation::domContentLoadedEventFired(*frame);
     }
 
     // Schedule dropping of the DocumentSharedObjectPool. We keep it alive for a while after parsing finishes
@@ -8342,12 +7566,6 @@ void Document::finishedParsing()
     // Parser should have picked up all speculative preloads by now
     if (m_cachedResourceLoader)
         m_cachedResourceLoader->clearPreloads(CachedResourceLoader::ClearPreloadsMode::ClearSpeculativePreloads);
-
-    if (settings().serviceWorkersEnabled()) {
-        // Stop queuing service worker client messages now that the DOMContentLoaded event has been fired.
-        if (RefPtr serviceWorkerContainer = this->serviceWorkerContainer())
-            serviceWorkerContainer->startMessages();
-    }
 
 #if ENABLE(APP_HIGHLIGHTS)
     if (auto* appHighlightStorage = appHighlightStorageIfExists())
@@ -8381,27 +7599,6 @@ String Document::originIdentifierForPasteboard() const
     if (!m_uniqueIdentifier)
         m_uniqueIdentifier = makeString("null:"_s, WTF::UUID::createVersion4Weak());
     return m_uniqueIdentifier;
-}
-
-ExceptionOr<Ref<XPathExpression>> Document::createExpression(const String& expression, RefPtr<XPathNSResolver>&& resolver)
-{
-    if (!m_xpathEvaluator)
-        m_xpathEvaluator = XPathEvaluator::create();
-    return m_xpathEvaluator->createExpression(expression, WTF::move(resolver));
-}
-
-Ref<XPathNSResolver> Document::createNSResolver(Node& nodeResolver)
-{
-    if (!m_xpathEvaluator)
-        m_xpathEvaluator = XPathEvaluator::create();
-    return m_xpathEvaluator->createNSResolver(nodeResolver);
-}
-
-ExceptionOr<Ref<XPathResult>> Document::evaluate(const String& expression, Node& contextNode, RefPtr<XPathNSResolver>&& resolver, unsigned short type, XPathResult* result)
-{
-    if (!m_xpathEvaluator)
-        m_xpathEvaluator = XPathEvaluator::create();
-    return m_xpathEvaluator->evaluate(expression, contextNode, WTF::move(resolver), type, result);
 }
 
 void Document::initSecurityContext()
@@ -8615,9 +7812,6 @@ bool Document::isSecureContext() const
         return true;
     if (!settings().secureContextChecksEnabled())
         return true;
-    if (page() && page()->isServiceWorkerPage())
-        return true;
-
     for (RefPtr frame = m_frame->tree().parent(); frame; frame = frame->tree().parent()) {
         if (RefPtr localFrame = dynamicDowncast<LocalFrame>(frame)) {
             Ref<Document> ancestorDocument = *localFrame->document();
@@ -8679,14 +7873,6 @@ void Document::updateURLForPushOrReplaceState(const URL& url)
         documentLoader->replaceRequestURLForSameDocumentNavigation(url);
 }
 
-void Document::statePopped(Ref<SerializedScriptValue>&& stateObject)
-{
-    if (!frame())
-        return;
-
-    dispatchPopstateEvent(WTF::move(stateObject));
-}
-
 void Document::attachRange(Range& range)
 {
     ASSERT(!m_ranges.contains(range));
@@ -8698,47 +7884,6 @@ void Document::detachRange(Range& range)
     // We don't ASSERT m_ranges.contains(&range) to allow us to call this
     // unconditionally to fix: https://bugs.webkit.org/show_bug.cgi?id=26044
     m_ranges.remove(range);
-}
-
-std::optional<RenderingContext> Document::getCSSCanvasContext(const String& type, const String& name, int width, int height)
-{
-    Ref element = getCSSCanvasElement(name);
-    element->setSizeForControllingContext({ width, height });
-    auto context = element->getContext(type);
-    if (!context)
-        return std::nullopt;
-
-#if ENABLE(WEBGL)
-    if (RefPtr renderingContext = dynamicDowncast<WebGLRenderingContext>(*context))
-        return RenderingContext { renderingContext.releaseNonNull() };
-
-    if (RefPtr renderingContext = dynamicDowncast<WebGL2RenderingContext>(*context))
-        return RenderingContext { renderingContext.releaseNonNull() };
-#endif
-
-    if (RefPtr renderingContext = dynamicDowncast<ImageBitmapRenderingContext>(*context))
-        return RenderingContext { renderingContext.releaseNonNull() };
-
-    if (RefPtr renderingContext = dynamicDowncast<GPUCanvasContext>(*context))
-        return RenderingContext { renderingContext.releaseNonNull() };
-
-    return RenderingContext { downcast<CanvasRenderingContext2D>(*context) };
-}
-
-HTMLCanvasElement& Document::getCSSCanvasElement(const String& name)
-{
-    return m_cssCanvasElements.ensure(name, [&] {
-        return HTMLCanvasElement::create(*this);
-    }).iterator->value;
-}
-
-String Document::nameForCSSCanvasElement(const HTMLCanvasElement& canvasElement) const
-{
-    for (const auto& entry : m_cssCanvasElements) {
-        if (entry.value.ptr() == &canvasElement)
-            return entry.key;
-    }
-    return String();
 }
 
 #if ENABLE(TEXT_AUTOSIZING)
@@ -8770,17 +7915,6 @@ void Document::getParserLocation(String& completedURL, unsigned& line, unsigned&
     column = position.m_column.oneBasedInt();
 }
 
-void Document::addConsoleMessage(std::unique_ptr<Inspector::ConsoleMessage>&& consoleMessage)
-{
-    if (!isContextThread()) {
-        postTask(AddConsoleMessageTask(WTF::move(consoleMessage)));
-        return;
-    }
-
-    if (RefPtr frame = this->frame())
-        frame->console().addMessage(WTF::move(consoleMessage));
-}
-
 void Document::addConsoleMessage(MessageSource source, MessageLevel level, const String& message, unsigned long requestIdentifier)
 {
     if (!isContextThread()) {
@@ -8788,19 +7922,8 @@ void Document::addConsoleMessage(MessageSource source, MessageLevel level, const
         return;
     }
 
-    if (RefPtr frame = this->frame())
-        frame->console().addMessage(source, level, message, requestIdentifier, this);
-}
-
-void Document::addMessage(MessageSource source, MessageLevel level, const String& message, const String& sourceURL, unsigned lineNumber, unsigned columnNumber, RefPtr<Inspector::ScriptCallStack>&& callStack, JSC::JSGlobalObject* state, unsigned long requestIdentifier)
-{
-    if (!isContextThread()) {
-        postTask(AddConsoleMessageTask(source, level, message));
-        return;
-    }
-
-    if (RefPtr frame = this->frame())
-        frame->console().addMessage(source, level, message, sourceURL, lineNumber, columnNumber, WTF::move(callStack), state, requestIdentifier);
+    // Console sink: messages are dropped (a host log hook can attach here later).
+    UNUSED_PARAM(requestIdentifier);
 }
 
 void Document::postTask(Task&& task)
@@ -8861,10 +7984,7 @@ void Document::suspendScheduledTasks(ReasonForSuspension reason)
         return;
     }
 
-    suspendScriptedAnimationControllerCallbacks();
     suspendActiveDOMObjects(reason);
-    if (RefPtr scriptRunner = m_scriptRunner.get())
-        scriptRunner->suspend();
     m_pendingTasksTimer.stop();
 
 #if ENABLE(XSLT)
@@ -8898,59 +8018,14 @@ void Document::resumeScheduledTasks(ReasonForSuspension reason)
 
     if (!m_pendingTasks.isEmpty())
         m_pendingTasksTimer.startOneShot(0_s);
-    if (RefPtr scriptRunner = m_scriptRunner.get())
-        scriptRunner->resume();
     resumeActiveDOMObjects(reason);
-    resumeScriptedAnimationControllerCallbacks();
 
     m_scheduledTasksAreSuspended = false;
-}
-
-void Document::suspendScriptedAnimationControllerCallbacks()
-{
-    if (RefPtr scriptedAnimationController = m_scriptedAnimationController)
-        scriptedAnimationController->suspend();
-}
-
-void Document::resumeScriptedAnimationControllerCallbacks()
-{
-    if (RefPtr scriptedAnimationController = m_scriptedAnimationController)
-        scriptedAnimationController->resume();
-}
-
-void Document::serviceRequestAnimationFrameCallbacks()
-{
-    RefPtr scriptedAnimationController = m_scriptedAnimationController;
-    if (scriptedAnimationController && window())
-        scriptedAnimationController->serviceRequestAnimationFrameCallbacks(window()->frozenNowTimestamp());
 }
 
 void Document::serviceCaretAnimation()
 {
     selection().caretAnimator().serviceCaretAnimation();
-}
-
-void Document::serviceRequestVideoFrameCallbacks()
-{
-#if ENABLE(VIDEO)
-    if (!window())
-        return;
-
-    bool isServicingRequestVideoFrameCallbacks = false;
-    forEachMediaElement([now = window()->frozenNowTimestamp(), &isServicingRequestVideoFrameCallbacks](auto& element) {
-        RefPtr videoElement = dynamicDowncast<HTMLVideoElement>(element);
-        if (videoElement && videoElement->shouldServiceRequestVideoFrameCallbacks()) {
-            isServicingRequestVideoFrameCallbacks = true;
-            videoElement->serviceRequestVideoFrameCallbacks(now);
-        }
-    });
-
-    if (!isServicingRequestVideoFrameCallbacks)
-        return;
-
-    if (RefPtr page = this->page())
-        page->scheduleRenderingUpdate(RenderingUpdateStep::VideoFrameCallbacks);
-#endif
 }
 
 void Document::windowScreenDidChange(PlatformDisplayID displayID)
@@ -9041,7 +8116,7 @@ void Document::reveal()
         inboundTransition->activateViewTransition();
 
         // FIXME: Clean up after running script given document.
-        eventLoop().performMicrotaskCheckpoint(vm());
+        eventLoop().performMicrotaskCheckpoint();
     }
 }
 
@@ -9050,14 +8125,13 @@ void Document::transferViewTransitionParams(Document& newDocument)
     newDocument.m_inboundViewTransitionParams = std::exchange(m_inboundViewTransitionParams, nullptr);
 }
 
-void Document::dispatchPageswapEvent(CanTriggerCrossDocumentViewTransition canTriggerCrossDocumentViewTransition, RefPtr<NavigationActivation>&& activation)
+void Document::dispatchPageswapEvent(CanTriggerCrossDocumentViewTransition canTriggerCrossDocumentViewTransition)
 {
     RefPtr<ViewTransition> oldViewTransition;
 
     auto startTime = MonotonicTime::now();
     PageSwapEvent::Init swapInit;
-    swapInit.activation = WTF::move(activation);
-    if (canTriggerCrossDocumentViewTransition == CanTriggerCrossDocumentViewTransition::Yes && globalObject()) {
+    if (canTriggerCrossDocumentViewTransition == CanTriggerCrossDocumentViewTransition::Yes) {
         oldViewTransition = ViewTransition::setupCrossDocumentViewTransition(*this);
         swapInit.viewTransition = oldViewTransition;
     }
@@ -9088,13 +8162,6 @@ void Document::enqueueHashchangeEvent(const String& oldURL, const String& newURL
     // FIXME: popstate event and hashchange event are supposed to fire in a single task.
     if (RefPtr window = m_domWindow)
         queueTaskToDispatchEventOnWindow(*window, TaskSource::DOMManipulation, HashChangeEvent::create(oldURL, newURL));
-}
-
-void Document::dispatchPopstateEvent(RefPtr<SerializedScriptValue>&& stateObject)
-{
-    auto event = PopStateEvent::create(WTF::move(stateObject), m_domWindow ? &m_domWindow->history() : nullptr);
-    event->setHasUAVisualTransition(page() && page()->isInSwipeAnimation());
-    dispatchWindowEvent(event);
 }
 
 void Document::addMediaCanStartListener(MediaCanStartListener& listener)
@@ -9257,70 +8324,6 @@ double Document::monotonicTimestamp() const
     return (MonotonicTime::now() - loader->timing().startTime()).seconds();
 }
 
-LargestContentfulPaintData& Document::largestContentfulPaintData() const
-{
-    if (!m_largestContentfulPaintData)
-        m_largestContentfulPaintData = makeUnique<LargestContentfulPaintData>();
-
-    return *m_largestContentfulPaintData;
-}
-
-void Document::didLoadImage(Element& element, CachedImage* image) const
-{
-    if (!supportsLargestContentfulPaint())
-        return;
-
-    largestContentfulPaintData().didLoadImage(element, image);
-}
-
-void Document::didPaintImage(Element& element, CachedImage* image, FloatRect localRect) const
-{
-    if (!supportsLargestContentfulPaint())
-        return;
-
-    largestContentfulPaintData().didPaintImage(element, image, localRect);
-}
-
-void Document::didPaintText(const RenderBlockFlow& formattingContextRoot, FloatRect localRect, bool isOnlyTextBoxForElement) const
-{
-    if (!supportsLargestContentfulPaint())
-        return;
-
-    largestContentfulPaintData().didPaintText(formattingContextRoot, localRect, isOnlyTextBoxForElement);
-}
-
-int Document::requestAnimationFrame(Ref<RequestAnimationFrameCallback>&& callback)
-{
-    if (!m_scriptedAnimationController) {
-        m_scriptedAnimationController = ScriptedAnimationController::create(*this);
-
-        // It's possible that the Page may have suspended scripted animations before
-        // we were created. We need to make sure that we don't start up the animation
-        // controller on a background tab, for example.
-        if (!page() || page()->scriptedAnimationsSuspended())
-            m_scriptedAnimationController->suspend();
-
-        if (!topOrigin().isSameOriginDomain(securityOrigin()) && !hasHadUserInteraction())
-            m_scriptedAnimationController->addThrottlingReason(ThrottlingReason::NonInteractedCrossOriginFrame);
-    }
-
-    return m_scriptedAnimationController->registerCallback(WTF::move(callback));
-}
-
-void Document::cancelAnimationFrame(int id)
-{
-    if (!m_scriptedAnimationController)
-        return;
-    m_scriptedAnimationController->cancelCallback(id);
-}
-
-void Document::clearScriptedAnimationController()
-{
-    // FIXME: consider using ActiveDOMObject.
-    if (RefPtr scriptedAnimationController = std::exchange(m_scriptedAnimationController, nullptr))
-        scriptedAnimationController->clearDocumentPointer();
-}
-
 // https://html.spec.whatwg.org/multipage/dom.html#render-blocking-mechanism
 bool Document::allowsAddingRenderBlockedElements() const
 {
@@ -9362,27 +8365,6 @@ void Document::processInternalResourceLinks(Element* element)
         if (RefPtr link = dynamicDowncast<HTMLLinkElement>(blockingElement.get()))
             link->processInternalResourceLink(element);
     }
-}
-
-int Document::requestIdleCallback(Ref<IdleRequestCallback>&& callback, Seconds timeout)
-{
-    if (!m_idleCallbackController)
-        m_idleCallbackController = makeUnique<IdleCallbackController>(*this);
-    return m_idleCallbackController->queueIdleCallback(WTF::move(callback), timeout);
-}
-
-void Document::cancelIdleCallback(int id)
-{
-    if (!m_idleCallbackController)
-        return;
-    m_idleCallbackController->removeIdleCallback(id);
-}
-
-bool Document::hasPendingIdleCallback() const
-{
-    if (activeDOMObjectsAreSuspended() || activeDOMObjectsAreStopped())
-        return false;
-    return m_idleCallbackController && !m_idleCallbackController->isEmpty();
 }
 
 HttpEquivPolicy Document::httpEquivPolicy() const
@@ -9608,14 +8590,6 @@ void Document::updateLastHandledUserGestureTimestamp(MonotonicTime time)
 {
     m_lastHandledUserGestureTimestamp = time;
 
-    if (static_cast<bool>(time) && m_scriptedAnimationController) {
-        // It's OK to always remove NonInteractedCrossOriginFrame even if this frame isn't cross-origin.
-        m_scriptedAnimationController->removeThrottlingReason(ThrottlingReason::NonInteractedCrossOriginFrame);
-    }
-
-    // DOM Timer alignment may depend on the user having interacted with the document.
-    didChangeTimerAlignmentInterval();
-
     if (RefPtr element = ownerElement())
         protect(element->document())->updateLastHandledUserGestureTimestamp(time);
 }
@@ -9722,10 +8696,6 @@ Element* eventTargetElementForDocument(Document* document)
         return documentFullscreen->fullscreenElement();
 #endif
     CheckedPtr element = document->focusedElement();
-    if (!element) {
-        if (auto* pluginDocument = dynamicDowncast<PluginDocument>(*document))
-            element = pluginDocument->pluginElement();
-    }
     if (!element && document->isHTMLDocument())
         element = document->bodyOrFrameset();
     if (!element)
@@ -9811,8 +8781,6 @@ DocumentParserYieldToken::DocumentParserYieldToken(Document& document)
     if (++document.m_parserYieldTokenCount != 1)
         return;
 
-    if (CheckedPtr scriptRunner = document.scriptRunnerIfExists())
-        scriptRunner->didBeginYieldingParser();
     if (RefPtr parser = document.parser())
         parser->didBeginYieldingParser();
 }
@@ -9827,8 +8795,6 @@ DocumentParserYieldToken::~DocumentParserYieldToken()
         return;
 
     Ref protectedDocument = *m_document;
-    if (CheckedPtr scriptRunner = protectedDocument->scriptRunnerIfExists())
-        scriptRunner->didEndYieldingParser();
     if (RefPtr parser = protectedDocument->parser())
         parser->didEndYieldingParser();
 }
@@ -10036,11 +9002,6 @@ Ref<DocumentFragment> Document::documentFragmentForInnerOuterHTML()
     return *m_documentFragmentForInnerOuterHTML;
 }
 
-Ref<FontFaceSet> Document::fonts()
-{
-    return protect(fontSelector())->fontFaceSet();
-}
-
 EditingBehavior Document::editingBehavior() const
 {
     return EditingBehavior { settings().editingBehaviorType() };
@@ -10190,23 +9151,6 @@ void Document::didLoadResourceSynchronously(const URL& url)
 
     if (RefPtr page = this->page())
         page->cookieJar().clearCacheForHost(url.host().toString());
-}
-
-std::optional<Vector<uint8_t>> Document::serializeAndWrapCryptoKey(CryptoKeyData&& keyData)
-{
-    RefPtr page = this->page();
-    if (!page)
-        return std::nullopt;
-
-    return page->cryptoClient().serializeAndWrapCryptoKey(WTF::move(keyData));
-}
-
-std::optional<Vector<uint8_t>>Document::unwrapCryptoKey(const Vector<uint8_t>& wrappedKey)
-{
-    RefPtr page = this->page();
-    if (!page)
-        return std::nullopt;
-    return page->cryptoClient().unwrapCryptoKey(wrappedKey);
 }
 
 Element* Document::activeElement()
@@ -10671,7 +9615,6 @@ void Document::updateResizeObservations(Page& page)
 
     if (hasSkippedResizeObservations()) {
         setHasSkippedResizeObservations(false);
-        reportException("ResizeObserver loop completed with undelivered notifications."_s, 0, 0, url().string(), nullptr, nullptr);
         // Starting a new schedule the next round of notify.
         scheduleRenderingUpdate(RenderingUpdateStep::ResizeObservations);
     }
@@ -10868,8 +9811,6 @@ Logger& Document::logger()
         RefPtr page = this->page();
         logger->setEnabled(this, isAlwaysOnLoggingAllowed());
         logger->addObserver(*this);
-        bool hasFrontends = InspectorInstrumentationPublic::hasFrontends();
-        logger->setHasEnabledInspector(hasFrontends);
     }
 
     return *m_logger;
@@ -11049,9 +9990,6 @@ Vector<Ref<WebAnimation>> Document::matchingAnimations(NOESCAPE const Function<b
     Vector<Ref<WebAnimation>> animations;
 
     auto effectCanBeListed = [&](AnimationEffect* effect) {
-        if (is<CustomEffect>(effect))
-            return true;
-
         if (auto* keyframeEffect = dynamicDowncast<KeyframeEffect>(effect)) {
             RefPtr target = keyframeEffect->target();
             return target && target->isConnected() && &target->document() == this && function(*target);
@@ -11132,10 +10070,6 @@ void Document::addTopLayerElement(Element& element)
         return;
 #endif
 
-    RefPtr dialogElement = dynamicDowncast<HTMLDialogElement>(*candidatePopover);
-    if (dialogElement && dialogElement->isModal())
-        return;
-
     if (candidatePopover->popoverState() == PopoverState::Auto || candidatePopover->popoverState() == PopoverState::Hint) {
         bool asHint = candidatePopover->popoverData() && candidatePopover->popoverData()->showingAsHint();
         addPopoverToList(asHint ? PopoverListType::Hint : PopoverListType::Auto, *candidatePopover);
@@ -11153,16 +10087,6 @@ void Document::removeTopLayerElement(Element& element)
             removePopoverFromList(asHint ? PopoverListType::Hint : PopoverListType::Auto, *candidatePopover);
         }
     }
-}
-
-HTMLDialogElement* Document::activeModalDialog() const
-{
-    for (auto& element : m_topLayerElements | std::views::reverse) {
-        if (auto* dialog = dynamicDowncast<HTMLDialogElement>(element.get()); dialog && dialog->isModal())
-            return dialog;
-    }
-
-    return nullptr;
 }
 
 HTMLElement* Document::topmostAutoPopover() const
@@ -11224,34 +10148,6 @@ void Document::hidePopoversForTopLayerElement(Element& element, FireEvents fireE
     RefPtr hintAncestor = nearestOpenHintAncestor(element);
     hideAutoPopoversUntil(hideUntil.get(), FocusPreviousElement::No, fireEvents);
     closeHintPopoversUntil(hintAncestor.get(), FocusPreviousElement::No, fireEvents);
-}
-
-RefPtr<HTMLDialogElement> Document::nearestClickedDialog(const PointerEvent& event, Node& target) const
-{
-    RefPtr currentNode = dynamicDowncast<Element>(target);
-    RefPtr dialog = dynamicDowncast<HTMLDialogElement>(currentNode);
-
-    if (dialog) {
-        Ref dialogRect = dialog->getBoundingClientRect();
-        auto insideBounds = event.clientX() >= dialogRect->left()
-            && event.clientX() < dialogRect->right()
-            && event.clientY() >= dialogRect->top()
-            && event.clientY() < dialogRect->bottom();
-        if (dialog->isOpen() && dialog->isModal() && !insideBounds)
-            return nullptr;
-    }
-
-    do {
-        if (dialog && dialog->isOpen())
-            return dialog;
-
-        currentNode = currentNode->parentElementInComposedTree();
-        if (!currentNode)
-            break;
-        dialog = dynamicDowncast<HTMLDialogElement>(*currentNode);
-    } while (currentNode);
-
-    return nullptr;
 }
 
 // https://html.spec.whatwg.org/#hide-all-popovers-until
@@ -11398,89 +10294,6 @@ void Document::handlePopoverLightDismiss(const PointerEvent& event, Node& target
     m_popoverHintPointerDownTarget = nullptr;
 }
 
-// https://html.spec.whatwg.org/multipage/interactive-elements.html#dialog-light-dismiss
-void Document::handleDialogLightDismiss(const PointerEvent& event, Node& target)
-{
-    ASSERT(event.isTrusted());
-
-    if (m_openDialogsList.isEmpty())
-        return;
-
-    RefPtr ancestor = nearestClickedDialog(event, target);
-
-    if (event.type() == eventNames().pointerdownEvent) {
-        m_dialogPointerDownTarget = ancestor.get();
-        return;
-    }
-
-    ASSERT(event.type() == eventNames().pointerupEvent);
-
-    bool sameTarget = ancestor.get() == m_dialogPointerDownTarget;
-
-    m_dialogPointerDownTarget = nullptr;
-
-    if (!sameTarget)
-        return;
-
-    RefPtr topMostDialog = m_openDialogsList.last().ptr();
-
-    if (ancestor == topMostDialog)
-        return;
-
-    if (topMostDialog->computedClosedByState() != ClosedByState::Any)
-        return;
-
-    topMostDialog->requestClose(nullString());
-}
-
-#if ENABLE(ATTACHMENT_ELEMENT)
-
-void Document::registerAttachmentIdentifier(const String& identifier, const AttachmentAssociatedElement& element)
-{
-    editor().registerAttachmentIdentifier(identifier, element);
-}
-
-void Document::didInsertAttachmentElement(HTMLAttachmentElement& attachment)
-{
-    auto identifier = attachment.uniqueIdentifier();
-    auto previousIdentifier = identifier;
-    bool previousIdentifierIsNotUnique = !previousIdentifier.isEmpty() && m_attachmentIdentifierToElementMap.contains(previousIdentifier);
-    if (identifier.isEmpty() || previousIdentifierIsNotUnique) {
-        previousIdentifier = identifier;
-        identifier = createVersion4UUIDStringWeak();
-        attachment.setUniqueIdentifier(identifier);
-    }
-
-    m_attachmentIdentifierToElementMap.set(identifier, attachment);
-
-    // FIXME: Can this null check for Frame be removed?
-    if (frame()) {
-        if (previousIdentifierIsNotUnique)
-            editor().cloneAttachmentData(previousIdentifier, identifier);
-        editor().didInsertAttachmentElement(attachment);
-    }
-}
-
-void Document::didRemoveAttachmentElement(HTMLAttachmentElement& attachment)
-{
-    auto identifier = attachment.uniqueIdentifier();
-    if (!identifier)
-        return;
-
-    m_attachmentIdentifierToElementMap.remove(identifier);
-
-    // FIXME: Can this null check for Frame be removed?
-    if (frame())
-        editor().didRemoveAttachmentElement(attachment);
-}
-
-RefPtr<HTMLAttachmentElement> Document::attachmentForIdentifier(const String& identifier) const
-{
-    return m_attachmentIdentifierToElementMap.get(identifier);
-}
-
-#endif // ENABLE(ATTACHMENT_ELEMENT)
-
 static MessageSource messageSourceForWTFLogChannel(const WTFLogChannel& channel)
 {
     auto channelName = unsafeSpan(channel.name);
@@ -11529,76 +10342,11 @@ static inline Vector<JSONLogValue> crossThreadCopy(Vector<JSONLogValue>&& source
 
 void Document::didLogMessage(const WTFLogChannel& channel, WTFLogLevel level, std::optional<WTFLogLocation> location, Vector<JSONLogValue>&& logMessages)
 {
-    if (!isMainThread()) {
-        postTask([weakThis = WeakPtr<Document, WeakPtrImplWithEventTargetData> { *this }, channel, level, location, logMessages = crossThreadCopy(WTF::move(logMessages))](auto&) mutable {
-            if (RefPtr document = weakThis.get())
-                document->didLogMessage(channel, level, location, WTF::move(logMessages));
-        });
-        return;
-    }
-    RefPtr page = this->page();
-    if (!page)
-        return;
-
-    ASSERT(isAlwaysOnLoggingAllowed());
-
-    auto messageSource = messageSourceForWTFLogChannel(channel);
-    if (messageSource == MessageSource::Other)
-        return;
-
-    eventLoop().queueTask(TaskSource::InternalAsyncTask, [weakThis = WeakPtr<Document, WeakPtrImplWithEventTargetData> { *this }, level, messageSource, logMessages = WTF::move(logMessages)]() mutable {
-        RefPtr document = weakThis.get();
-        if (!document || !document->page())
-            return;
-
-        auto messageLevel = messageLevelFromWTFLogLevel(level);
-        auto* globalObject = mainWorldGlobalObject(document->frame());
-        auto message = makeUnique<Inspector::ConsoleMessage>(messageSource, MessageType::Log, messageLevel, WTF::move(logMessages), globalObject);
-        document->addConsoleMessage(WTF::move(message));
-    });
-}
-
-void Document::setServiceWorkerConnection(RefPtr<SWClientConnection>&& serviceWorkerConnection)
-{
-    if (m_serviceWorkerConnection == serviceWorkerConnection || m_hasPreparedForDestruction || m_isSuspended)
-        return;
-
-    if (RefPtr oldServiceWorkerConnection = m_serviceWorkerConnection)
-        oldServiceWorkerConnection->unregisterServiceWorkerClient(identifier());
-
-    m_serviceWorkerConnection = WTF::move(serviceWorkerConnection);
-    updateServiceWorkerClientData();
-}
-
-void Document::updateServiceWorkerClientData()
-{
-    RefPtr serviceWorkerConnection = m_serviceWorkerConnection;
-    if (!serviceWorkerConnection)
-        return;
-
-    if (!Ref { topOrigin() }->isHTTPFamily() && !(page() && page()->isServiceWorkerPage()))
-        return;
-
-    auto controllingServiceWorkerRegistrationIdentifier = activeServiceWorker() ? std::make_optional<ServiceWorkerRegistrationIdentifier>(activeServiceWorker()->registrationIdentifier()) : std::nullopt;
-    serviceWorkerConnection->registerServiceWorkerClient(clientOrigin(), ServiceWorkerClientData::from(*this), controllingServiceWorkerRegistrationIdentifier, userAgent(url()));
-}
-
-void Document::navigateFromServiceWorker(const URL& url, CompletionHandler<void(ScheduleLocationChangeResult)>&& callback)
-{
-    if (activeDOMObjectsAreSuspended() || activeDOMObjectsAreStopped()) {
-        callback(ScheduleLocationChangeResult::Stopped);
-        return;
-    }
-    eventLoop().queueTask(TaskSource::DOMManipulation, [weakThis = WeakPtr<Document, WeakPtrImplWithEventTargetData> { *this }, url, callback = WTF::move(callback)]() mutable {
-        RefPtr frame = weakThis ? weakThis->frame() : nullptr;
-        if (!frame) {
-            callback(ScheduleLocationChangeResult::Stopped);
-            return;
-        }
-        protect(frame->navigationScheduler())->scheduleLocationChange(*weakThis, protect(weakThis->securityOrigin()), url, frame->loader().outgoingReferrer(), LockHistory::Yes, LockBackForwardList::No, NavigationHistoryBehavior::Auto, [callback = WTF::move(callback)](auto result) mutable {
-            callback(result);
-        });
-    });
+    // Console sink: WTF log messages are dropped (a host log hook can attach here later).
+    UNUSED_PARAM(channel);
+    UNUSED_PARAM(level);
+    UNUSED_PARAM(location);
+    UNUSED_PARAM(logMessages);
 }
 
 const Style::CustomPropertyRegistry& Document::customPropertyRegistry() const
@@ -11737,24 +10485,6 @@ bool Document::hitTest(const HitTestRequest& request, const HitTestLocation& loc
     return resultLayer;
 }
 
-PaintWorklet& Document::ensurePaintWorklet()
-{
-    if (!m_paintWorklet)
-        lazyInitialize(m_paintWorklet, PaintWorklet::create(*this));
-    return *m_paintWorklet;
-}
-
-PaintWorkletGlobalScope* Document::paintWorkletGlobalScopeForName(const String& name)
-{
-    return m_paintWorkletGlobalScopes.get(name);
-}
-
-void Document::setPaintWorkletGlobalScopeForName(const String& name, Ref<PaintWorkletGlobalScope>&& scope)
-{
-    auto addResult = m_paintWorkletGlobalScopes.add(name, WTF::move(scope));
-    ASSERT_UNUSED(addResult, addResult);
-}
-
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
 
 ContentChangeObserver& Document::contentChangeObserver()
@@ -11762,14 +10492,6 @@ ContentChangeObserver& Document::contentChangeObserver()
     if (!m_contentChangeObserver)
         lazyInitialize(m_contentChangeObserver, makeUniqueWithoutRefCountedCheck<ContentChangeObserver>(*this));
     return *m_contentChangeObserver;
-}
-
-DOMTimerHoldingTank& Document::domTimerHoldingTank()
-{
-    if (m_domTimerHoldingTank)
-        return *m_domTimerHoldingTank;
-    m_domTimerHoldingTank = makeUnique<DOMTimerHoldingTank>();
-    return *m_domTimerHoldingTank;
 }
 
 #endif
@@ -11790,11 +10512,6 @@ bool Document::shouldIgnoreSyncXHRs() const
 {
     const unsigned maxRejectedSyncXHRsPerEventLoopIteration = 5;
     return m_numberOfRejectedSyncXHRs > maxRejectedSyncXHRsPerEventLoopIteration;
-}
-
-MessagePortChannelProvider& Document::messagePortChannelProvider()
-{
-    return MessagePortChannelProvider::singleton();
 }
 
 #if USE(SYSTEM_PREVIEW)
@@ -11899,46 +10616,6 @@ FragmentDirective& Document::fragmentDirectiveForBindings()
     return m_fragmentDirectiveForBindings;
 }
 
-void Document::prepareCanvasesForDisplayOrFlushIfNeeded()
-{
-    auto contexts = copyToVectorOf<WeakPtr<CanvasRenderingContext>>(m_canvasContextsToPrepare);
-    m_canvasContextsToPrepare.clear();
-    for (auto& weakContext : contexts) {
-        RefPtr context = weakContext.get();
-        if (!context)
-            continue;
-
-        context->setIsInPreparationForDisplayOrFlush(false);
-
-        // Some canvas contexts hold memory that should be periodically freed.
-        if (context->hasDeferredOperations())
-            context->flushDeferredOperations();
-
-        // Some canvases need to do work when rendering has finished but before their content is composited.
-        if (RefPtr htmlCanvas = dynamicDowncast<HTMLCanvasElement>(context->canvasBase())) {
-            if (htmlCanvas->needsPreparationForDisplay())
-                htmlCanvas->prepareForDisplay();
-        }
-    }
-}
-
-void Document::addCanvasNeedingPreparationForDisplayOrFlush(CanvasRenderingContext& context)
-{
-    if (context.hasDeferredOperations() || context.needsPreparationForDisplay()) {
-        bool shouldSchedule = m_canvasContextsToPrepare.isEmptyIgnoringNullReferences();
-        m_canvasContextsToPrepare.add(context);
-        context.setIsInPreparationForDisplayOrFlush(true);
-        if (shouldSchedule)
-            scheduleRenderingUpdate(RenderingUpdateStep::PrepareCanvasesForDisplayOrFlush);
-    }
-}
-
-void Document::removeCanvasNeedingPreparationForDisplayOrFlush(CanvasRenderingContext& context)
-{
-    m_canvasContextsToPrepare.remove(context);
-    context.setIsInPreparationForDisplayOrFlush(false);
-}
-
 void Document::updateSleepDisablerIfNeeded()
 {
     MediaProducerMediaStateFlags activeVideoCaptureMask { MediaProducerMediaState::HasActiveVideoCaptureDevice, MediaProducerMediaState::HasActiveScreenCaptureDevice, MediaProducerMediaState::HasActiveWindowCaptureDevice };
@@ -11947,16 +10624,6 @@ void Document::updateSleepDisablerIfNeeded()
         return;
     }
     m_sleepDisabler = nullptr;
-}
-
-JSC::VM& Document::vm()
-{
-    return commonVM();
-}
-
-JSC::VM* Document::vmIfExists() const
-{
-    return commonVMOrNull();
 }
 
 String Document::debugDescription() const
@@ -11994,19 +10661,6 @@ void Document::whenVisible(Function<void()>&& callback)
         return;
     }
     callback();
-}
-
-NotificationClient* Document::notificationClient()
-{
-#if ENABLE(NOTIFICATIONS)
-    RefPtr page = this->page();
-    if (!page)
-        return nullptr;
-
-    return &NotificationController::from(page)->client();
-#else
-    return nullptr;
-#endif
 }
 
 GraphicsClient* Document::graphicsClient()
@@ -12047,31 +10701,6 @@ bool Document::isSameSiteForCookies(const URL& url) const
 {
     auto domain = isTopDocument() ? RegistrableDomain(securityOrigin().data()) : RegistrableDomain(siteForCookies());
     return domain.matches(url);
-}
-
-void Document::notifyReportObservers(Ref<Report>&& reports)
-{
-    reportingScope().notifyReportObservers(WTF::move(reports));
-}
-
-String Document::endpointURIForToken(const String& token) const
-{
-    return reportingScope().endpointURIForToken(token);
-}
-
-String Document::httpUserAgent() const
-{
-    return userAgent(url());
-}
-
-void Document::sendReportToEndpoints(const URL& baseURL, std::span<const String> endpointURIs, std::span<const String> endpointTokens, Ref<FormData>&& report, ViolationReportType reportType)
-{
-    for (auto& url : endpointURIs)
-        PingLoader::sendViolationReport(*frame(), URL { baseURL, url }, report.copyRef(), reportType);
-    for (auto& token : endpointTokens) {
-        if (auto url = endpointURIForToken(token); !url.isEmpty())
-            PingLoader::sendViolationReport(*frame(), URL { baseURL, url }, report.copyRef(), reportType);
-    }
 }
 
 void Document::addElementWithLangAttrMatchingDocumentElement(Element& element)
@@ -12247,36 +10876,6 @@ void Document::flushDeferredRenderingIsSuppressedForViewTransitionChanges()
         setRenderingIsSuppressedForViewTransitionImmediately();
 }
 
-// https://drafts.csswg.org/css-view-transitions/#ViewTransition-prepare
-RefPtr<ViewTransition> Document::startViewTransition(StartViewTransitionCallbackOptions&& callbackOptions)
-{
-    LOG_WITH_STREAM(ViewTransitions, stream << "Document " << this << " startViewTransition");
-    if (!globalObject())
-        return nullptr;
-
-    Ref viewTransition  = WTF::switchOn(WTF::move(callbackOptions),
-        [&](RefPtr<JSViewTransitionUpdateCallback>&& callback) {
-            return ViewTransition::createSamePage(*this, WTF::move(callback), { });
-        },
-        [&](StartViewTransitionOptions&& options) {
-            return ViewTransition::createSamePage(*this, WTF::move(options.update), WTF::move(options.types).value_or(Vector<AtomString> { }));
-        }
-    );
-
-    if (hidden()) {
-        viewTransition->skipViewTransition(Exception { ExceptionCode::InvalidStateError, "View transition was skipped because document visibility state is hidden."_s });
-        return viewTransition;
-    }
-
-    if (RefPtr activeViewTransition = m_activeViewTransition)
-        activeViewTransition->skipViewTransition(Exception { ExceptionCode::AbortError, "Old view transition aborted by new view transition."_s });
-
-    setActiveViewTransition(WTF::move(viewTransition));
-    scheduleRenderingUpdate(RenderingUpdateStep::PerformPendingViewTransitions);
-
-    return m_activeViewTransition;
-}
-
 void Document::performPendingViewTransitions()
 {
     if (!m_activeViewTransition) {
@@ -12294,12 +10893,6 @@ void Document::performPendingViewTransitions()
 
     if (m_activeViewTransition)
         scheduleRenderingUpdate(RenderingUpdateStep::PerformPendingViewTransitions);
-}
-
-String Document::mediaKeysStorageDirectory()
-{
-    RefPtr currentPage = page();
-    return currentPage ? currentPage->ensureMediaKeysStorageDirectoryForOrigin(securityOrigin().data()) : emptyString();
 }
 
 PermissionsPolicy Document::permissionsPolicy() const
@@ -12397,44 +10990,6 @@ void Document::prefetch(const URL& url, const Vector<String>& tags, std::optiona
         return;
 
     frame->loader().prefetch(url, tags, referrerPolicy, lowPriority);
-}
-
-// https://html.spec.whatwg.org/C#process-the-speculation-rules-header
-void Document::processSpeculationRulesHeader(const String& headerValue, const URL& baseURL)
-{
-    if (!settings().speculationRulesPrefetchEnabled())
-        return;
-
-    // 1. Let parsedList be the result of getting a structured field value given `Speculation-Rules` and "list" from response's header list.
-    auto parsedList = RFC8941::parseListStructuredFieldValue(headerValue);
-    // 2. If parsedList is null, then return.
-    if (!parsedList)
-        return;
-
-    // 3. For each item of parsedList:
-    for (const auto& [itemOrInnerList, parameters] : *parsedList) {
-        // 3.1. If item is not a string, then continue.
-        const auto* bareItem = std::get_if<RFC8941::BareItem>(&itemOrInnerList);
-        if (!bareItem)
-            continue;
-
-        const auto* urlString = std::get_if<String>(bareItem);
-        if (!urlString || urlString->isEmpty())
-            continue;
-
-        // 3.2. Let url be the result of URL parsing item with document's document base URL.
-        URL speculationRulesURL(baseURL, *urlString);
-        // 3.3. If url is failure, then continue.
-        if (!speculationRulesURL.isValid())
-            continue;
-
-        // 3.4.2. Queue a global task on the speculation rules task source given document's relevant global object to perform the following steps
-        eventLoop().queueTask(TaskSource::SpeculationRules, [protectedThis = Ref { *this }, speculationRulesURL] {
-            auto loadableSpeculationRules = LoadableSpeculationRules::create(protectedThis.get(), speculationRulesURL);
-            if (loadableSpeculationRules->load(protectedThis.get(), speculationRulesURL))
-                protectedThis->m_loadableSpeculationRules.append(WTF::move(loadableSpeculationRules));
-        });
-    }
 }
 
 void Document::ariaNotify(const String& announcement)

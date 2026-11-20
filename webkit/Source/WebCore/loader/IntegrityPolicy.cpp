@@ -27,39 +27,13 @@
 #include "IntegrityPolicy.h"
 
 #include "Document.h"
-#include "IntegrityPolicyViolationReportBody.h"
 #include "RFC8941.h"
-#include "Report.h"
 #include "ResourceResponse.h"
 #include "SecurityContext.h"
 #include "SubresourceIntegrity.h"
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
-
-// https://w3c.github.io/webappsec-subresource-integrity/#report-violation
-static void reportViolation(const URL& requestURL, Document& document, bool block, bool reportBlock, const IntegrityPolicy* integrityPolicy, const IntegrityPolicy* integrityPolicyReportOnly)
-{
-    auto sendReport = [&document, &requestURL](bool reportOnly, const Vector<String>& endpoints) {
-        for (const auto& endpoint : endpoints) {
-            const URL& documentURL = document.url();
-
-            auto reportBody = IntegrityPolicyViolationReportBody::create(documentURL.string(), requestURL.string(), "script"_s, reportOnly);
-            Ref reportFormData = Report::createReportFormDataForViolation("integrity-violation"_s, documentURL, document.httpUserAgent(), endpoint, [&](auto& body) {
-                body.setString("documentURL"_s, documentURL.string());
-                body.setString("blockedURL"_s, requestURL.string());
-                body.setString("destination"_s, "script"_s);
-                body.setBoolean("reportOnly"_s, reportOnly);
-            });
-            document.sendReportToEndpoints(documentURL, { }, singleElementSpan(endpoint), WTF::move(reportFormData), ViolationReportType::IntegrityPolicy);
-            document.notifyReportObservers(Report::create(reportBody->type(), reportBody->documentURL(), reportBody.copyRef()));
-        }
-    };
-    if (block)
-        sendReport(false, integrityPolicy->endpoints);
-    if (reportBlock)
-        sendReport(true, integrityPolicyReportOnly->endpoints);
-}
 
 // https://w3c.github.io/webappsec-subresource-integrity/#processing-an-integrity-policy
 std::unique_ptr<IntegrityPolicy> processIntegrityPolicy(const ResourceResponse& response, HTTPHeaderName headerName)
@@ -125,19 +99,9 @@ bool shouldRequestBeBlockedByIntegrityPolicy(ScriptExecutionContext& context, co
 
     // 10. Let block be a boolean, initially false.
     bool block = false;
-    // 11. Let reportBlock be a boolean, initially false.
-    bool reportBlock = false;
     // 12. If policy’s sources contains "inline" and policy’s blocked destinations contains request’s destination, set block to true.
     if (integrityPolicy && integrityPolicy->sources.contains("inline"_s) && integrityPolicy->blockedDestinations.contains("script"_s))
         block = true;
-    // 13. If reportPolicy’s sources contains "inline" and reportPolicy’s blocked destinations contains request’s destination, set reportBlock to true.
-    if (integrityPolicyReportOnly && integrityPolicyReportOnly->sources.contains("inline"_s) && integrityPolicyReportOnly->blockedDestinations.contains("script"_s))
-        reportBlock = true;
-
-    if (block || reportBlock) {
-        Ref document = downcast<Document>(context);
-        reportViolation(url, document, block, reportBlock, integrityPolicy, integrityPolicyReportOnly);
-    }
 
     return block;
 }

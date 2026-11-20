@@ -28,7 +28,6 @@
 #include <WebCore/ContextDestructionObserver.h>
 #include <WebCore/EventTarget.h>
 #include <WebCore/EventTargetInterfaces.h>
-#include <WebCore/JSValueInWrappedObject.h>
 #include <wtf/Function.h>
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
@@ -37,10 +36,7 @@
 
 namespace WebCore {
 
-class AbortAlgorithm;
-class JSDOMGlobalObject;
 class ScriptExecutionContext;
-class WebCoreOpaqueRoot;
 
 class AbortSignal final : public RefCounted<AbortSignal>, public EventTarget, private ContextDestructionObserver {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(AbortSignal, WEBCORE_EXPORT);
@@ -53,29 +49,20 @@ public:
     void deref() const final { RefCounted::deref(); }
     USING_CAN_MAKE_WEAKPTR(EventTarget);
 
-    static Ref<AbortSignal> abort(JSDOMGlobalObject&, ScriptExecutionContext&, JSC::JSValue reason);
-    static Ref<AbortSignal> timeout(ScriptExecutionContext&, uint64_t milliseconds);
     static Ref<AbortSignal> any(ScriptExecutionContext&, const Vector<Ref<AbortSignal>>&);
 
-    static uint32_t addAbortAlgorithmToSignal(AbortSignal&, Ref<AbortAlgorithm>&&);
-    static void removeAbortAlgorithmFromSignal(AbortSignal&, uint32_t algorithmIdentifier);
-
-    void signalAbort(JSC::JSValue reason);
+    // The abort reason was a JS value; it is gone with the bindings.
+    void signalAbort();
     void signalFollow(AbortSignal&);
 
     bool aborted() const { return m_aborted; }
-    const JSValueInWrappedObject& reason() const LIFETIME_BOUND { return m_reason; }
-
-    bool hasActiveTimeoutTimer() const { return m_hasActiveTimeoutTimer; }
     bool hasAbortEventListener() const { return m_hasAbortEventListener; }
 
-    using Algorithm = Function<void(JSC::JSValue reason)>;
+    using Algorithm = Function<void()>;
     uint32_t addAlgorithm(Algorithm&&);
     void removeAlgorithm(uint32_t);
 
     bool isFollowingSignal() const { return !!m_followingSignal; }
-
-    void throwIfAborted(JSC::JSGlobalObject&);
 
     using AbortSignalSet = WeakListHashSet<AbortSignal, WeakPtrImplWithEventTargetData>;
     const AbortSignalSet& sourceSignals() const LIFETIME_BOUND { return m_sourceSignals; }
@@ -86,15 +73,12 @@ public:
 private:
     enum class Aborted : bool { No, Yes };
     AbortSignal(ScriptExecutionContext*, Aborted = Aborted::No);
-    AbortSignal(JSC::JSGlobalObject&, ScriptExecutionContext*, Aborted, JSC::JSValue reason);
-
-    void setHasActiveTimeoutTimer(bool hasActiveTimeoutTimer) { m_hasActiveTimeoutTimer = hasActiveTimeoutTimer; }
 
     void markAsDependent() { m_isDependent = true; }
     void addSourceSignal(AbortSignal&);
     void addDependentSignal(AbortSignal&);
 
-    void markAborted(JSC::JSGlobalObject&, JSC::JSValue);
+    void markAborted();
     void runAbortSteps();
 
     // EventTarget.
@@ -108,15 +92,11 @@ private:
     WeakPtr<AbortSignal, WeakPtrImplWithEventTargetData> m_followingSignal;
     AbortSignalSet m_sourceSignals;
     AbortSignalSet m_dependentSignals;
-    JSValueInWrappedObject m_reason;
     uint32_t m_algorithmIdentifier { 0 };
     bool m_aborted { false };
-    bool m_hasActiveTimeoutTimer { false };
     bool m_hasAbortEventListener { false };
     bool m_isDependent { false };
 };
-
-WebCoreOpaqueRoot NODELETE root(AbortSignal*);
 
 } // namespace WebCore
 

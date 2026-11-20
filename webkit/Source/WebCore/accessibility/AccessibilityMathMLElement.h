@@ -30,11 +30,6 @@
 #if ENABLE(MATHML)
 
 #include "AccessibilityRenderObject.h"
-#include "RenderMathMLBlock.h"
-#include "RenderMathMLFraction.h"
-#include "RenderMathMLMath.h"
-#include "RenderMathMLOperator.h"
-#include "RenderMathMLRoot.h"
 
 namespace WebCore {
 

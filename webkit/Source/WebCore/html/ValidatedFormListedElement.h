@@ -38,13 +38,11 @@
 
 namespace WebCore {
 
-class HTMLMaybeFormAssociatedCustomElement;
 
 class ValidatedFormListedElement : public FormListedElement {
     WTF_MAKE_TZONE_ALLOCATED(ValidatedFormListedElement);
     WTF_MAKE_NONCOPYABLE(ValidatedFormListedElement);
     friend class DelayedUpdateValidityScope;
-    friend class HTMLMaybeFormAssociatedCustomElement;
 public:
     ValidatedFormListedElement();
     virtual ~ValidatedFormListedElement();

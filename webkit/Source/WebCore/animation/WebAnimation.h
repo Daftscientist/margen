@@ -33,7 +33,6 @@
 #include <WebCore/EventTarget.h>
 #include <WebCore/EventTargetInterfaces.h>
 #include <WebCore/ExceptionOr.h>
-#include <WebCore/IDLTypes.h>
 #include <WebCore/ResolvableTimelineRange.h>
 #include <WebCore/Styleable.h>
 #include <WebCore/TimelineRangeValue.h>
@@ -53,8 +52,6 @@ class AnimationEventBase;
 class AnimationTimeline;
 class Document;
 class KeyframeEffect;
-
-template<typename IDLType> class DOMPromiseProxyWithResolveCallback;
 
 namespace Style {
 class ComputedStyle;
@@ -111,11 +108,9 @@ public:
 
     bool pending() const { return hasPendingPauseTask() || hasPendingPlayTask(); }
 
-    using ReadyPromise = DOMPromiseProxyWithResolveCallback<IDLInterface<WebAnimation>>;
-    ReadyPromise& ready() LIFETIME_BOUND { return m_readyPromise.get(); }
-
-    using FinishedPromise = DOMPromiseProxyWithResolveCallback<IDLInterface<WebAnimation>>;
-    FinishedPromise& finished() LIFETIME_BOUND { return m_finishedPromise.get(); }
+    // The ready and finished promises went with JS. "Ready" is !pending(); isFinishedNotified() is true once the finish
+    // notification steps ran for the current finished state (when the finished promise would have resolved).
+    bool isFinishedNotified() const { return m_isFinishedNotified; }
 
     enum class Silently : bool { No, Yes };
     virtual void cancel(Silently = Silently::No);
@@ -138,8 +133,6 @@ public:
     virtual PlayState bindingsPlayState() const { return playState(); }
     virtual ReplaceState bindingsReplaceState() const { return replaceState(); }
     virtual bool bindingsPending() const { return pending(); }
-    virtual ReadyPromise& bindingsReady() LIFETIME_BOUND { return ready(); }
-    virtual FinishedPromise& bindingsFinished() LIFETIME_BOUND { return finished(); }
     virtual ExceptionOr<void> bindingsPlay() { return play(); }
     virtual ExceptionOr<void> bindingsPause() { return pause(); }
     std::optional<WebAnimationTime> holdTime() const { return m_holdTime; }
@@ -212,8 +205,6 @@ private:
     void timingDidChange(DidSeek, SynchronouslyNotify, Silently = Silently::No);
     void updateFinishedState(DidSeek, SynchronouslyNotify);
     WebAnimationTime effectEndTime() const;
-    WebAnimation& NODELETE readyPromiseResolve();
-    WebAnimation& NODELETE finishedPromiseResolve();
     std::optional<WebAnimationTime> currentTime(RespectHoldTime, UseCachedCurrentTime = UseCachedCurrentTime::Yes) const;
     ExceptionOr<void> silentlySetCurrentTime(std::optional<WebAnimationTime>);
     void finishNotificationSteps();
@@ -248,8 +239,6 @@ private:
     RefPtr<AnimationTimeline> m_timeline;
     RefPtr<CSSValue> m_specifiedRangeStart;
     RefPtr<CSSValue> m_specifiedRangeEnd;
-    UniqueRef<ReadyPromise> m_readyPromise;
-    UniqueRef<FinishedPromise> m_finishedPromise;
     std::optional<WebAnimationTime> m_previousCurrentTime;
     std::optional<WebAnimationTime> m_startTime;
     std::optional<WebAnimationTime> m_pendingStartTime;
@@ -264,6 +253,7 @@ private:
 
     bool m_isSuspended { false };
     bool m_finishNotificationStepsMicrotaskPending { false };
+    bool m_isFinishedNotified { false };
     bool m_isRelevant { false };
     bool m_shouldSkipUpdatingFinishedStateWhenResolving { false };
     bool m_hasScheduledEventsDuringTick { false };

@@ -45,7 +45,6 @@
 #include "HTMLSlotElement.h"
 #include "SVGElement.h"
 #include "SelectorCheckerTestFunctions.h"
-#include "SelectorCompiler.h"
 #include "SelectorMatchingState.h"
 #include "ShadowRoot.h"
 #include "StyleProperties.h"

@@ -28,7 +28,6 @@
 
 #include "BlendingKeyframes.h"
 #include "ContainerNodeInlines.h"
-#include "InspectorInstrumentation.h"
 #include "LocalFrameView.h"
 #include "MotionPath.h"
 #include "ReferencedSVGResources.h"
@@ -226,9 +225,6 @@ void RenderLayerModelObject::styleDidChange(Style::Difference diff, const Style:
         if (s_wasTransformed)
             setNeedsLayoutAndInvalidateContentLogicalWidths();
     }
-
-    if (gainedOrLostLayer)
-        InspectorInstrumentation::didAddOrRemoveScrollbars(*this);
 
     if (layer()) {
         layer()->styleChanged(diff, oldStyle);
