@@ -116,6 +116,9 @@ void TimeInputType::handleDOMActivateEvent(Event&)
 
 void TimeInputType::showPicker()
 {
+    // Margen: WebKit shows no picker for time inputs (they are edited inline). Margen lets the host show one,
+    // like for the other date and time types.
+    BaseDateAndTimeInputType::showPicker();
 }
 
 bool TimeInputType::isValidFormat(OptionSet<DateTimeFormatValidationResults> results) const

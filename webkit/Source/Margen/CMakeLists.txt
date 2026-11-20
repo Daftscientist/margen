@@ -28,7 +28,9 @@ set(margen_COMMON_SOURCES
     Engine.cpp
     FileProvider.cpp
     MargenClients.cpp
+    MargenEditing.cpp
     MargenLoaderStrategy.cpp
+    MargenPasteboardStrategy.cpp
     MargenPlatformStrategies.cpp
     RenderPage.cpp
     WebKitDefaults.cpp
@@ -72,9 +74,17 @@ set(margen_features_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTO
 WEBKIT_EXECUTABLE_DECLARE(margen_features)
 WEBKIT_EXECUTABLE(margen_features)
 
+# Scriptable driver for poking at a page (development tool).
+set(margen_drive_SOURCES drive.cpp ${margen_COMMON_SOURCES})
+set(margen_drive_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_drive_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_drive)
+WEBKIT_EXECUTABLE(margen_drive)
+
 # Our own code builds warning-clean (PHASE1-GOAL D1).
 target_compile_options(margen_features PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_snapshot PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_smoke PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_render PRIVATE -Wall -Wextra -Werror)
+target_compile_options(margen_drive PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_reftest PRIVATE -Wall -Wextra -Werror)

@@ -6,8 +6,34 @@
 #include "margen/margen.h"
 #include <WebCore/EmptyClients.h>
 #include <WebCore/EmptyFrameLoaderClient.h>
+#include <WebCore/VisitedLinkStore.h>
+#include <functional>
+#include <string>
+#include <vector>
 
 namespace Margen {
+
+// What a picker request carries, as owned data. The page turns it into the C-shaped PickerRequest.
+struct PickerSpec {
+    PickerKind kind { PickerKind::File };
+    double x { 0 }, y { 0 }, width { 0 }, height { 0 };
+    bool multiple { false };
+    std::string accept;
+    std::string color;
+    bool supportsAlpha { false };
+    std::string inputType;
+    std::string value;
+    double minimum { 0 }, maximum { 0 }, step { 0 };
+    std::vector<std::string> labels;
+    std::vector<int> flags;
+    int selectedIndex { -1 };
+};
+
+// What happens when the host answers (or the request is cancelled).
+struct PendingPicker {
+    std::function<void(const PickerResult&)> complete;
+    std::function<void()> cancel;
+};
 
 // What the WebCore clients need from the page that owns them.
 class ClientHost {
@@ -16,6 +42,11 @@ public:
     virtual PageId pageId() const = 0;
     virtual const HostClient& hostClient() const = 0;
     virtual void viewportSize(int& width, int& height) const = 0;
+    // Registers an open picker and asks the host for it (after the current engine call returns, so that
+    // WebCore has finished wiring the chooser it is about to receive). Returns the picker id.
+    virtual uint32_t openPicker(PickerSpec&&, PendingPicker&&) = 0;
+    // The element side went away: forget the request without calling anything.
+    virtual void closePicker(uint32_t id) = 0;
 };
 
 // Starts from WebCore's do-nothing chrome client and forwards what the host cares about.
@@ -29,6 +60,14 @@ public:
     WebCore::FloatRect windowRect() const override;
     void invalidateContentsAndRootView(const WebCore::IntRect&) override;
     void setCursor(const WebCore::Cursor&) override;
+
+    void elementDidFocus(WebCore::Element&, const WebCore::FocusOptions&) override;
+    void elementDidBlur(WebCore::Element&) override;
+
+    RefPtr<WebCore::PopupMenu> createPopupMenu(WebCore::PopupMenuClient&) const override;
+    RefPtr<WebCore::ColorChooser> createColorChooser(WebCore::ColorChooserClient&, const WebCore::Color&) override;
+    RefPtr<WebCore::DateTimeChooser> createDateTimeChooser(WebCore::DateTimeChooserClient&) override;
+    void runOpenPanel(WebCore::LocalFrame&, WebCore::FileChooser&) override;
 
 private:
     ClientHost& m_host;
@@ -46,6 +85,21 @@ public:
 private:
     void notify(const WebCore::NavigationAction&, const WebCore::ResourceRequest&, const char* target);
 
+    ClientHost& m_host;
+};
+
+// :visited comes from the host's set; the engine records nothing itself.
+class MargenVisitedLinkStore final : public WebCore::VisitedLinkStore {
+public:
+    explicit MargenVisitedLinkStore(ClientHost& host)
+        : m_host(host)
+    {
+    }
+
+    bool isLinkVisited(WebCore::Page&, WebCore::SharedStringHash, const URL& baseURL, const AtomString& attributeURL) final;
+    void addVisitedLink(WebCore::Page&, WebCore::SharedStringHash) final { }
+
+private:
     ClientHost& m_host;
 };
 

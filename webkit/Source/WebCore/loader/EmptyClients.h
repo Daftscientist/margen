@@ -51,6 +51,7 @@ namespace WebCore {
 
 class DiagnosticLoggingClient;
 class EditorClient;
+class KeyboardEvent;
 class HTMLImageElement;
 class PageConfiguration;
 enum class BroadcastFocusedElement : bool;
@@ -100,7 +101,7 @@ class EmptyChromeClient : public ChromeClient {
     bool runJavaScriptConfirm(LocalFrame&, const String&) final { return false; }
     bool runJavaScriptPrompt(LocalFrame&, const String&, const String&, String&) final { return false; }
 
-    RefPtr<PopupMenu> createPopupMenu(PopupMenuClient&) const final;
+    RefPtr<PopupMenu> createPopupMenu(PopupMenuClient&) const override;
     RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient&) const final;
 
     KeyboardUIMode keyboardUIMode() final { return KeyboardAccessDefault; }
@@ -139,24 +140,24 @@ class EmptyChromeClient : public ChromeClient {
 
     void exceededDatabaseQuota(LocalFrame&, const String&, DatabaseDetails) final { }
 
-    RefPtr<ColorChooser> createColorChooser(ColorChooserClient&, const Color&) final;
+    RefPtr<ColorChooser> createColorChooser(ColorChooserClient&, const Color&) override;
 
     RefPtr<DataListSuggestionPicker> createDataListSuggestionPicker(DataListSuggestionsClient&) final;
     bool canShowDataListSuggestionLabels() const final { return false; }
 
-    RefPtr<DateTimeChooser> createDateTimeChooser(DateTimeChooserClient&) final;
+    RefPtr<DateTimeChooser> createDateTimeChooser(DateTimeChooserClient&) override;
 
     void NODELETE setTextIndicator(RefPtr<TextIndicator>&&) const final;
     void NODELETE updateTextIndicator(RefPtr<TextIndicator>&&) const final;
 
     DisplayRefreshMonitorFactory* NODELETE displayRefreshMonitorFactory() const final;
 
-    void NODELETE runOpenPanel(LocalFrame&, FileChooser&) final;
+    void NODELETE runOpenPanel(LocalFrame&, FileChooser&) override;
     void NODELETE showShareSheet(ShareDataWithParsedURL&&, CompletionHandler<void(bool)>&&) final;
     void loadIconForFiles(const Vector<String>&, FileIconLoader&) final { }
 
-    void elementDidFocus(Element&, const FocusOptions&) final { }
-    void elementDidBlur(Element&) final { }
+    void elementDidFocus(Element&, const FocusOptions&) override { }
+    void elementDidBlur(Element&) override { }
 
     void setCursor(const Cursor&) override { }
     void setCursorHiddenUntilMouseMoves(bool) final { }
@@ -228,6 +229,9 @@ class EmptyChromeClient : public ChromeClient {
 
 DiagnosticLoggingClient& NODELETE emptyDiagnosticLoggingClient();
 WEBCORE_EXPORT PageConfiguration pageConfigurationWithEmptyClients(std::optional<PageIdentifier>, PAL::SessionID);
+
+// Margen: the empty editor client forwards keyboard events (key bindings are the embedder's job in WebCore) to this handler.
+WEBCORE_EXPORT void setEmptyEditorKeyboardEventHandler(void (*)(KeyboardEvent&));
 
 class EmptyCryptoClient: public CryptoClient {
     WTF_MAKE_TZONE_ALLOCATED(EmptyCryptoClient);

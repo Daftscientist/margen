@@ -49,12 +49,60 @@ struct NavigationRequest {
     bool userInitiated { false };
 };
 
+// A request for something only the host can show: a file dialog, a colour or date/time picker, or the popup
+// of a <select>. The engine keeps the request open until the host answers it with Page::completePicker or
+// Page::cancelPicker (from inside the callback or later), or until the element goes away.
+enum class PickerKind : int { File, Color, DateTime, Select };
+
+enum PickerOptionFlag : int { OptionDisabled = 1, OptionSeparator = 2, OptionGroupLabel = 4 };
+
+struct PickerRequest {
+    PageId page { 0 };
+    uint32_t id { 0 };
+    PickerKind kind { PickerKind::File };
+    // The element that asked, in CSS pixels relative to the page's top-left (scroll applied).
+    double x { 0 }, y { 0 }, width { 0 }, height { 0 };
+    // File: multiple selection allowed, and the `accept` types joined by commas ("image/png,.jpg").
+    bool multiple { false };
+    const char* accept { "" };
+    // Color: the current colour as "#rrggbb" ("#rrggbbaa" when alpha is used).
+    const char* color { "" };
+    bool supportsAlpha { false };
+    // DateTime: "date", "time", "datetime-local", "month" or "week"; the current value in the input's own
+    // value format; minimum, maximum and step as numbers (the input's units).
+    const char* inputType { "" };
+    const char* value { "" };
+    double minimum { 0 }, maximum { 0 }, step { 0 };
+    // Select: labels and flags (PickerOptionFlag bits) of every row, and the selected row.
+    int optionCount { 0 };
+    const char* const* optionLabels { nullptr };
+    const int* optionFlags { nullptr };
+    int selectedIndex { -1 };
+};
+
+struct PickerResult {
+    const char* value { "" };          // Color: "#rrggbb"; DateTime: the new value in the input's value format
+    int index { -1 };                  // Select: the chosen row
+    std::vector<std::string> paths;    // File: chosen paths
+};
+
 struct HostClient {
     void* userData { nullptr };
     // The engine never navigates by itself: the host decides what a navigation request means.
     void (*onNavigate)(void* userData, const NavigationRequest* request) { nullptr };
     void (*onInvalidate)(void* userData, PageId page, int x, int y, int width, int height) { nullptr };
     void (*onCursorChange)(void* userData, PageId page, int cursorType) { nullptr };
+    // Focus moved to (or away from) an element. `textInput` is true when the focused element accepts text
+    // (so the host can show an on-screen keyboard or enable its input method). The rectangle is the
+    // element's, in CSS pixels; it is all zero when focus left every element.
+    void (*onFocusChange)(void* userData, PageId page, bool textInput, int x, int y, int width, int height) { nullptr };
+    void (*onPicker)(void* userData, const PickerRequest* request) { nullptr };
+    // Clipboard: the process-wide clipboard belongs to the host. Write is called by copy and cut; read
+    // returns the UTF-8 text to paste (the pointer must stay valid until the next call), or null for none.
+    void (*onClipboardWrite)(void* userData, const char* text, const char* html) { nullptr };
+    const char* (*clipboardReadText)(void* userData) { nullptr };
+    // Link state for :visited. `url` is the absolute URL of the link.
+    bool (*isLinkVisited)(void* userData, const char* url) { nullptr };
 };
 
 // ---- Output and input ----------------------------------------------------------------------------
@@ -67,10 +115,15 @@ struct Bitmap {
 
 struct MediaFeatures {
     enum class ColorScheme { Light, Dark };
+    enum class MediaType { Screen, Print };
     ColorScheme colorScheme { ColorScheme::Light };
+    bool reducedMotion { false };             // prefers-reduced-motion: reduce
+    MediaType mediaType { MediaType::Screen }; // the type `@media screen` and `@media print` match
 };
 
 enum class MouseAction { Move, Down, Up };
+
+enum class KeyAction { Down, Up };
 
 // ---- Snapshot (docs/SNAPSHOT-SCHEMA.md) ------------------------------------------------------------
 
@@ -131,8 +184,64 @@ public:
     bool snapshot(const SnapshotOptions& options, std::vector<uint8_t>& out);
     std::string snapshotJSON(const SnapshotOptions& options);
 
-    // Pointer input in CSS pixels. Returns true when the page handled the event.
-    bool mouseEvent(MouseAction action, double x, double y, MouseButton button = MouseButton::Left, unsigned modifiers = 0);
+    // Pointer input in CSS pixels. Returns true when the page handled the event. `clickCount` is 1 for a
+    // click, 2 for a double click (selects a word), 3 for a triple click (selects a paragraph).
+    bool mouseEvent(MouseAction action, double x, double y, MouseButton button = MouseButton::Left, unsigned modifiers = 0, int clickCount = 1);
+    // Wheel input at a point. Positive deltas scroll the content down and to the right (the DOM convention),
+    // in CSS pixels. Returns true when something scrolled or the page handled the event.
+    bool wheelEvent(double x, double y, double deltaX, double deltaY, unsigned modifiers = 0);
+
+    // Keyboard input. `key` is the DOM key value ("a", "Enter", "Backspace", "Tab", "ArrowLeft", "Delete",
+    // "Home", "Escape", ...); `text` is the character the key produces ("a", "\n" for Enter, empty for
+    // keys that produce none). Typing, editing keys, Tab focus movement and shortcuts act as in a browser.
+    bool keyEvent(KeyAction action, const std::string& key, const std::string& text = "", unsigned modifiers = 0);
+    // Input method: inserts committed text at the caret; the composition calls show uncommitted text with
+    // the caret at `cursor` (a UTF-16 offset in `text`) until it is committed (the text given replaces the
+    // composition) or cancelled (the uncommitted text is removed; false when nothing is being composed).
+    bool insertText(const std::string& text);
+    bool setComposition(const std::string& text, unsigned cursor);
+    bool commitComposition(const std::string& text);
+    bool cancelComposition();
+
+    // Focus. A page starts focused and active. setFocused(false) blurs it (no :focus, no caret).
+    void setFocused(bool focused);
+    bool focusElement(const std::string& elementId);
+    // The id attribute of the focused element, or empty.
+    std::string focusedElementId();
+
+    // Selection and clipboard. Copy and cut call HostClient::onClipboardWrite; paste reads clipboardReadText.
+    std::string selectedText();
+    bool selectAll();
+    bool copy();
+    bool cut();
+    bool paste();
+
+    // Scrolling, in CSS pixels. The page scroll position is that of the document; element scrolling
+    // applies to scroll containers (overflow, scroll-snap).
+    void scrollTo(double x, double y);
+    void scrollPosition(double& x, double& y);
+    bool scrollElementTo(const std::string& elementId, double x, double y);
+    bool elementScrollPosition(const std::string& elementId, double& x, double& y);
+    // Moves to a fragment of the current document ("#id" without the hash): scrolls to it and updates :target.
+    bool scrollToFragment(const std::string& fragment);
+
+    // Answers an open PickerRequest. Both return false when the id is not open.
+    bool completePicker(uint32_t id, const PickerResult& result);
+    bool cancelPicker(uint32_t id);
+    // Host trigger: asks the element with this id to show its picker, as if the user activated it.
+    bool showPicker(const std::string& elementId);
+
+    // Re-evaluates :visited after the host's visited set changed.
+    void visitedLinksChanged();
+
+    // Animation clock. Pauses every running CSS animation and transition and sets it to `milliseconds` on
+    // its own timeline (counted from its start, so a delay counts). Returns the number of animations moved.
+    int seekAnimations(double milliseconds);
+
+    // Documents without a DOCTYPE, or with a quirks-triggering one, are laid out in standards mode (the
+    // default). Turn it off to get the engine's native quirks handling (used by the standards test suites).
+    // Takes effect from the next loadHTML.
+    void setForceStandardsMode(bool force);
 
     struct Impl;
 

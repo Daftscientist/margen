@@ -15,7 +15,8 @@ Engine::create()
   createPage(name, w, h, dpr)  -> Page
 Page::loadHTML(content, baseURL, mime)
 Page::layout() / paint(Bitmap&) / dumpLayout()
-Page::mouseEvent(action, x, y, button, modifiers)
+Page::mouseEvent / wheelEvent / keyEvent / insertText / setComposition ...   // input (M5)
+Page::completePicker(id, result) / cancelPicker(id)                         // answer a picker request
 ```
 
 ## Resource provider
@@ -31,18 +32,30 @@ All callbacks are optional (null means "ignore") and run on the engine thread, i
 | `onNavigate(NavigationRequest*)` | A link was activated or a form submitted by user input. Navigations without an input event behind them (`<meta http-equiv=refresh>`) are dropped, never reported. Carries the URL, the target (`_self`, `_blank` or a frame name), the modifier keys, the button and whether a user gesture caused it. **The engine never navigates by itself**: the host decides what to do (load the URL into this page, another page, or ignore it). |
 | `onInvalidate(page, x, y, w, h)` | A region needs repainting. |
 | `onCursorChange(page, cursorType)` | The cursor under the pointer changed. `cursorType` is WebCore's `Cursor::Type` value. |
+| `onFocusChange(page, textInput, x, y, w, h)` | Focus moved to an element (`textInput` true when it accepts text: show an on-screen keyboard or enable your input method; the rectangle is the element's, in CSS pixels) or left every element (all zero). |
+| `onPicker(PickerRequest*)` | Something only the host can show: a file dialog (`File`: `multiple`, `accept`), a colour picker (`Color`: current `#rrggbb`, `supportsAlpha`), a date/time picker (`DateTime`: `date`, `time`, `datetime-local`, `month` or `week`, the current value, min, max, step) or a `<select>` popup (`Select`: option labels, flags, selected row). The request stays open until `completePicker` or `cancelPicker` (from inside the callback or later) or until its element goes away. The callback runs after the engine call that raised it returns to the engine's own code (so answering from inside the callback is safe). |
+| `onClipboardWrite(text, html)` | Copy or cut. The clipboard belongs to the host; the engine reads no system clipboard. |
+| `clipboardReadText()` | Paste asks for text; return a UTF-8 string (valid until the next call) or null for "nothing". |
+| `isLinkVisited(url)` | `:visited` state of a link (absolute URL). Call `Page::visitedLinksChanged()` after the host's set changes. |
 
-Pickers (file, colour, date, select popups), clipboard and text-input state join this table in M5.
+Pickers open from user activation (a click on the control, or the keyboard) and from the host: `Page::showPicker(elementId)` asks the element with that id to show its picker as if the user had activated it. Date and time inputs also open from a click on their picker indicator. WebKit has no picker for `time`; Margen routes it through the same date/time request so the host can show one.
 
 ## Page operations
 
 - `loadHTML(content, baseURL, mime)`: replaces the document. `mime` is `text/html` (default), `application/xhtml+xml` or `image/svg+xml`. Quirks mode is not used. Waits for subresources the document refers to (images, stylesheets, fonts), up to 5 s per round.
 - `setViewport(w, h, dpr)`: CSS pixel size and device pixel ratio. Triggers a relayout on the next `layout()` or `paint()`.
-- `setMediaFeatures({colorScheme})`: `prefers-color-scheme`.
+- `setMediaFeatures({colorScheme, reducedMotion, mediaType})`: `prefers-color-scheme`, `prefers-reduced-motion`, and the media type that `@media screen` or `@media print` matches. Takes effect at once.
 - `layout()`: forces style and layout to be current.
 - `paint(Bitmap&)`: renders into unpremultiplied RGBA8 at `w*dpr` by `h*dpr` pixels (CPU raster via Skia).
-- `dumpLayout()`: the render tree as text (diagnostic; the structured snapshot arrives with M4b).
-- `mouseEvent(action, x, y, button, modifiers)`: pointer input in CSS pixels. A press and release at the same point is a click.
+- `dumpLayout()`, `snapshot()`, `snapshotJSON()`: see `SNAPSHOT-SCHEMA.md`.
+- **Pointer.** `mouseEvent(action, x, y, button, modifiers, clickCount)`: CSS pixels; press and release at the same point is a click; `clickCount` 2 selects a word, 3 a paragraph; dragging (press, move, release) selects text. `wheelEvent(x, y, dx, dy, modifiers)`: positive deltas scroll content down and right; scrolls the innermost scrollable ancestor, else the page.
+- **Keyboard and text.** `keyEvent(action, key, text, modifiers)` takes DOM key values (`a`, `Enter`, `Backspace`, `Tab`, `ArrowLeft`, `Delete`, `Home`, ...). Typed characters insert text; Backspace, Delete, arrows (with Shift to extend the selection, Ctrl for words), Home/End, Enter, Ctrl+A/C/X/V/Z/Y work as in a browser; Tab and Shift+Tab move focus. `insertText` inserts committed text at the caret (input method result). `setComposition(text, cursor)` shows uncommitted text, `commitComposition(text)` replaces it with the committed text, `cancelComposition()` removes it.
+- **Focus.** A page starts focused and active. `setFocused(false)` makes it inactive (no `:focus`, no caret); `focusElement(id)`; `focusedElementId()`.
+- **Selection and clipboard.** `selectedText()`, `selectAll()`, `copy()`, `cut()`, `paste()`.
+- **Scrolling.** `scrollTo(x, y)` / `scrollPosition(x&, y&)` for the page; `scrollElementTo(id, x, y)` / `elementScrollPosition(id, x&, y&)` for scroll containers (clamped to the scrollable range; scroll snapping applies); `scrollToFragment(name)` scrolls to `#name` and updates `:target`. Scrolling is never animated. A link to `#name` is reported through `onNavigate` like any other link; the host decides, and calls `scrollToFragment` to follow it.
+- **Animation clock.** `seekAnimations(ms)` pauses every running CSS animation and transition and sets it to `ms` on its own timeline (counted from its start, so a delay counts). Use it for deterministic frames and for assertions at 0, 50 and 100 percent. Animations are otherwise real-time.
+- **Standards mode.** Documents without a DOCTYPE, or with a quirks-triggering one, are laid out in standards mode (quirks mode is not supported). `setForceStandardsMode(false)` restores the engine's own quirks handling for the next `loadHTML` (the test tools use it, because the standards test suites include quirks tests).
+- `completePicker(id, result)`, `cancelPicker(id)`, `showPicker(elementId)`, `visitedLinksChanged()`: see the host client table.
 
 ## Guarantees
 
@@ -52,4 +65,4 @@ Pickers (file, colour, date, select popups), clipboard and text-input state join
 
 ## Stability
 
-Phase 1 API: expect additions (M5: input, editing, pickers; M4b: snapshot). Names and shapes marked in the header as "C-shaped" are meant to carry over to the C ABI unchanged.
+Phase 1 API: expect small additions (M6: viewer needs; M7: none planned). Names and shapes marked in the header as "C-shaped" are meant to carry over to the C ABI unchanged.

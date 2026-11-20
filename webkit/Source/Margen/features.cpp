@@ -5,12 +5,15 @@
 // Output: one line per test, "ID<TAB>PASS|FAIL<TAB>detail". Exit code 0 when every test passes.
 // Usage: margen_features [ID ...]   (no arguments runs everything)
 
+#include "feature_images.h"
 #include "margen/margen.h"
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <functional>
+#include <sstream>
 #include <map>
 #include <memory>
 #include <set>
@@ -36,8 +39,29 @@ struct Navigation {
     bool userInitiated { false };
 };
 
+struct SeenPicker {
+    PickerKind kind { PickerKind::File };
+    uint32_t id { 0 };
+    double x { 0 }, y { 0 }, width { 0 }, height { 0 };
+    bool multiple { false };
+    std::string accept, color, inputType, value;
+    std::vector<std::string> labels;
+    std::vector<int> flags;
+    int selectedIndex { -1 };
+};
+
 struct State {
     std::map<std::string, Resource> files;
+    std::vector<SeenPicker> pickers;
+    std::string clipboardOut;
+    std::string clipboardOutHtml;
+    int clipboardWrites { 0 };
+    std::string clipboardIn;
+    bool clipboardHasText { false };
+    std::set<std::string> visited;
+    int focusChanges { 0 };
+    bool lastFocusTextInput { false };
+    int lastFocusWidth { 0 };
     std::map<std::string, int> requests;
     std::map<std::string, ResourceKind> kinds;
     std::vector<std::string> requestOrder;
@@ -52,6 +76,16 @@ struct State {
         requestOrder.clear();
         navigations.clear();
         cursorChanges = 0;
+        pickers.clear();
+        clipboardOut.clear();
+        clipboardOutHtml.clear();
+        clipboardWrites = 0;
+        clipboardIn.clear();
+        clipboardHasText = false;
+        visited.clear();
+        focusChanges = 0;
+        lastFocusTextInput = false;
+        lastFocusWidth = 0;
     }
 };
 
@@ -86,6 +120,52 @@ void onNavigate(void*, const NavigationRequest* request)
 void onCursorChange(void*, PageId, int)
 {
     state.cursorChanges++;
+}
+
+void onFocusChange(void*, PageId, bool textInput, int, int, int width, int)
+{
+    state.focusChanges++;
+    state.lastFocusTextInput = textInput;
+    state.lastFocusWidth = width;
+}
+
+void onPicker(void*, const PickerRequest* request)
+{
+    SeenPicker seen;
+    seen.kind = request->kind;
+    seen.id = request->id;
+    seen.x = request->x;
+    seen.y = request->y;
+    seen.width = request->width;
+    seen.height = request->height;
+    seen.multiple = request->multiple;
+    seen.accept = request->accept;
+    seen.color = request->color;
+    seen.inputType = request->inputType;
+    seen.value = request->value;
+    seen.selectedIndex = request->selectedIndex;
+    for (int i = 0; i < request->optionCount; ++i) {
+        seen.labels.push_back(request->optionLabels[i]);
+        seen.flags.push_back(request->optionFlags[i]);
+    }
+    state.pickers.push_back(seen);
+}
+
+void onClipboardWrite(void*, const char* text, const char* html)
+{
+    state.clipboardOut = text;
+    state.clipboardOutHtml = html;
+    state.clipboardWrites++;
+}
+
+const char* clipboardReadText(void*)
+{
+    return state.clipboardHasText ? state.clipboardIn.c_str() : nullptr;
+}
+
+bool isLinkVisited(void*, const char* url)
+{
+    return state.visited.count(url) > 0;
 }
 
 Engine* engine = nullptr;
@@ -839,9 +919,868 @@ bool testF28(std::string& why)
     return true;
 }
 
+// ---- M5 helpers -----------------------------------------------------------------------------------
+
+Resource imageResource(const char* mime, const unsigned char* data, size_t size)
+{
+    return { mime, std::string(reinterpret_cast<const char*>(data), size) };
+}
+
+std::string readWholeFile(const std::string& path)
+{
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream out;
+    out << in.rdbuf();
+    return out.str();
+}
+
+std::string ahemPath()
+{
+    const char* fromEnvironment = getenv("MARGEN_AHEM");
+    return fromEnvironment ? fromEnvironment : "build/reftests/fonts/Ahem.ttf";
+}
+
+size_t countOf(const std::string& haystack, const std::string& needle)
+{
+    size_t count = 0;
+    for (size_t at = haystack.find(needle); at != std::string::npos; at = haystack.find(needle, at + needle.size()))
+        ++count;
+    return count;
+}
+
+// The first line of the layout dump that contains `needle`, or empty.
+std::string lineContaining(const std::string& dump, const std::string& needle)
+{
+    size_t at = dump.find(needle);
+    if (at == std::string::npos)
+        return { };
+    size_t begin = dump.rfind('\n', at);
+    size_t end = dump.find('\n', at);
+    begin = begin == std::string::npos ? 0 : begin + 1;
+    return dump.substr(begin, end == std::string::npos ? std::string::npos : end - begin);
+}
+
+bool hasInk(const Bitmap& bitmap, int x0, int y0, int x1, int y1)
+{
+    for (int y = y0; y < y1; ++y) {
+        for (int x = x0; x < x1; ++x) {
+            if (!isNear(pixelAt(bitmap, x, y), 255, 255, 255))
+                return true;
+        }
+    }
+    return false;
+}
+
+bool regionsDiffer(const Bitmap& a, const Bitmap& b, int x0, int y0, int x1, int y1)
+{
+    for (int y = y0; y < y1; ++y) {
+        for (int x = x0; x < x1; ++x) {
+            Pixel p = pixelAt(a, x, y), q = pixelAt(b, x, y);
+            if (p.r != q.r || p.g != q.g || p.b != q.b)
+                return true;
+        }
+    }
+    return false;
+}
+
+struct Fragment {
+    std::string text;
+    double x { 0 }, y { 0 }, width { 0 }, height { 0 };
+    std::string family;
+};
+
+std::vector<Fragment> fragmentsOf(Page& page)
+{
+    std::vector<Fragment> result;
+    Json snapshot;
+    std::string why;
+    if (!parseSnapshot(page, SnapshotTree | SnapshotBoxes | SnapshotFragments, snapshot, why))
+        return result;
+    const Json& table = snapshot["fragments"];
+    for (size_t i = 0; i < table["text"].size(); ++i) {
+        Fragment fragment;
+        fragment.text = sstr(snapshot, table["text"][i]);
+        const Json& rect = table["rect"][i];
+        fragment.x = rect.real(0);
+        fragment.y = rect.real(1);
+        fragment.width = rect.real(2);
+        fragment.height = rect.real(3);
+        fragment.family = sstr(snapshot, table["font_family"][i]);
+        result.push_back(fragment);
+    }
+    return result;
+}
+
+const Fragment* fragmentWithText(const std::vector<Fragment>& fragments, const std::string& text)
+{
+    for (const auto& fragment : fragments) {
+        if (fragment.text == text)
+            return &fragment;
+    }
+    return nullptr;
+}
+
+bool hasFragmentText(Page& page, const std::string& text)
+{
+    return fragmentWithText(fragmentsOf(page), text) != nullptr;
+}
+
+// Centre of an element's border box in CSS pixels (pages in these tests are not scrolled).
+bool elementCenter(Page& page, const std::string& tag, const std::string& id, double& cx, double& cy)
+{
+    Json snapshot;
+    std::string why;
+    if (!parseSnapshot(page, SnapshotTree | SnapshotBoxes, snapshot, why))
+        return false;
+    int node = findElement(snapshot, tag, id);
+    if (node < 0)
+        return false;
+    int box = snapshot["nodes"]["box"].integer(static_cast<size_t>(node));
+    if (box < 0)
+        return false;
+    const Json& rect = snapshot["boxes"]["border_box"][static_cast<size_t>(box)];
+    cx = rect.real(0) + rect.real(2) / 2;
+    cy = rect.real(1) + rect.real(3) / 2;
+    return true;
+}
+
+void clickAt(Page& page, double x, double y, int clickCount = 1)
+{
+    page.mouseEvent(MouseAction::Down, x, y, MouseButton::Left, 0, clickCount);
+    page.mouseEvent(MouseAction::Up, x, y, MouseButton::Left, 0, clickCount);
+}
+
+bool clickElement(Page& page, const std::string& tag, const std::string& id)
+{
+    double x = 0, y = 0;
+    if (!elementCenter(page, tag, id, x, y))
+        return false;
+    clickAt(page, x, y);
+    return true;
+}
+
+void pressKey(Page& page, const std::string& key, unsigned modifiers = 0)
+{
+    page.keyEvent(KeyAction::Down, key, "", modifiers);
+    page.keyEvent(KeyAction::Up, key, "", modifiers);
+}
+
+void typeText(Page& page, const std::string& characters)
+{
+    for (char c : characters)
+        pressKey(page, std::string(1, c));
+}
+
+// The colour at the centre of an element, painted.
+bool centerColor(Page& page, const std::string& tag, const std::string& id, Pixel& out, float dpr = 1.0f)
+{
+    double x = 0, y = 0;
+    if (!elementCenter(page, tag, id, x, y))
+        return false;
+    Bitmap bitmap;
+    if (!page.paint(bitmap))
+        return false;
+    out = pixelAt(bitmap, static_cast<int>(x * dpr), static_cast<int>(y * dpr));
+    return true;
+}
+
+// ---- M5 tests -------------------------------------------------------------------------------------
+
+bool testF01(std::string& why)
+{
+    state.files["http://app.test/red.png"] = imageResource("image/png", kPngRed, sizeof kPngRed);
+    state.files["http://app.test/red.jpg"] = imageResource("image/jpeg", kJpegRed, sizeof kJpegRed);
+    state.files["http://app.test/red.gif"] = imageResource("image/gif", kGifRed, sizeof kGifRed);
+    state.files["http://app.test/red.webp"] = imageResource("image/webp", kWebpRed, sizeof kWebpRed);
+    state.files["http://app.test/blue.png"] = imageResource("image/png", kPngBlue, sizeof kPngBlue);
+    state.files["http://app.test/blue2.png"] = imageResource("image/png", kPngBlue, sizeof kPngBlue);
+    const char* html = R"html(<!DOCTYPE html><html><head><style>
+        body { margin: 0 }
+        img { position: absolute; top: 0; width: 20px; height: 20px }
+        #bg { position: absolute; left: 0; top: 40px; width: 20px; height: 20px; background: url(red.png) }
+        #set { position: absolute; left: 40px; top: 40px; width: 20px; height: 20px; background-image: image-set(url(red.png) 1x, url(blue2.png) 2x) }
+    </style></head><body>
+        <img style="left:0" src="red.png"><img style="left:30px" src="red.jpg"><img style="left:60px" src="red.gif"><img style="left:90px" src="red.webp">
+        <picture><source srcset="blue.png" media="(min-width: 100px)"><img style="left:120px" src="red.png"></picture>
+        <img style="left:150px;width:30px;height:30px" src="missing.png" alt="x">
+        <div id="bg"></div><div id="set"></div>
+    </body></html>)html";
+    auto page = newPage("f01", 400, 200);
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    Bitmap bitmap;
+    REQUIRE(page->paint(bitmap), "paint");
+    struct Expectation {
+        const char* what;
+        int x, y, r, g, b;
+    };
+    const Expectation expectations[] = {
+        { "png", 10, 10, 255, 0, 0 },
+        { "jpeg", 40, 10, 255, 0, 0 },
+        { "gif", 70, 10, 255, 0, 0 },
+        { "webp", 100, 10, 255, 0, 0 },
+        { "picture source", 130, 10, 0, 0, 255 },
+        { "css background", 10, 50, 255, 0, 0 },
+        { "image-set at 1x", 50, 50, 255, 0, 0 },
+    };
+    for (const auto& e : expectations)
+        REQUIRE(isNear(pixelAt(bitmap, e.x, e.y), e.r, e.g, e.b), std::string(e.what) + " shows its image, got " + describe(pixelAt(bitmap, e.x, e.y)));
+    REQUIRE(state.requests["http://app.test/red.png"] == 1, "red.png is fetched once for four uses, got " + std::to_string(state.requests["http://app.test/red.png"]));
+    REQUIRE(state.requests["http://app.test/blue2.png"] == 0, "the 2x image-set candidate is not fetched at 1x");
+    REQUIRE(state.requests["http://app.test/missing.png"] == 1, "the missing image is requested once");
+    REQUIRE(hasInk(bitmap, 150, 0, 180, 30), "a missing image paints the standard broken-image result, not nothing");
+
+    auto hi = newPage("f01-hi", 400, 200, 2.0f);
+    REQUIRE(hi->loadHTML(html, "http://app.test/index.html"), "load at 2x");
+    Bitmap big;
+    REQUIRE(hi->paint(big), "paint at 2x");
+    REQUIRE(isNear(pixelAt(big, 100, 100), 0, 0, 255), "image-set picks the 2x candidate at dpr 2, got " + describe(pixelAt(big, 100, 100)));
+    return true;
+}
+
+bool testF02(std::string& why)
+{
+    state.files["http://app.test/a.svg"] = { "image/svg+xml", "<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><rect width='20' height='20' fill='#0f0'/></svg>" };
+    const char* html = R"html(<!DOCTYPE html><html><head><style>
+        body { margin: 0 } #img { position: absolute; left: 0; top: 70px } #bg { position: absolute; left: 40px; top: 70px; width: 20px; height: 20px; background: url(a.svg) }
+    </style></head><body>
+        <svg width="200" height="60" style="position:absolute;left:0;top:0">
+          <defs>
+            <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#f00"/><stop offset="1" stop-color="#00f"/></linearGradient>
+            <clipPath id="c"><rect x="110" y="0" width="10" height="20"/></clipPath>
+            <mask id="m"><rect x="140" y="0" width="20" height="20" fill="white"/></mask>
+            <filter id="f"><feFlood flood-color="#00f"/></filter>
+          </defs>
+          <rect x="0" y="0" width="100" height="20" fill="url(#g)"/>
+          <rect x="110" y="0" width="20" height="20" fill="#0f0" clip-path="url(#c)"/>
+          <rect x="140" y="0" width="40" height="20" fill="#f00" mask="url(#m)"/>
+          <rect x="0" y="30" width="30" height="20" fill="#888" filter="url(#f)"/>
+          <text x="50" y="45" font-family="Ahem" font-size="20" fill="#f00">X</text>
+        </svg>
+        <img id="img" src="a.svg"><div id="bg"></div>
+    </body></html>)html";
+    auto page = newPage("f02", 300, 120);
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    Bitmap bitmap;
+    REQUIRE(page->paint(bitmap), "paint");
+    Pixel left = pixelAt(bitmap, 3, 10), right = pixelAt(bitmap, 96, 10);
+    REQUIRE(left.r > 200 && left.b < 60, "gradient starts red, got " + describe(left));
+    REQUIRE(right.b > 200 && right.r < 60, "gradient ends blue, got " + describe(right));
+    REQUIRE(isNear(pixelAt(bitmap, 115, 10), 0, 255, 0), "clip-path keeps the inside, got " + describe(pixelAt(bitmap, 115, 10)));
+    REQUIRE(isNear(pixelAt(bitmap, 125, 10), 255, 255, 255), "clip-path removes the outside, got " + describe(pixelAt(bitmap, 125, 10)));
+    REQUIRE(isNear(pixelAt(bitmap, 145, 10), 255, 0, 0), "mask keeps the inside, got " + describe(pixelAt(bitmap, 145, 10)));
+    REQUIRE(isNear(pixelAt(bitmap, 170, 10), 255, 255, 255), "mask removes the outside, got " + describe(pixelAt(bitmap, 170, 10)));
+    REQUIRE(isNear(pixelAt(bitmap, 15, 40), 0, 0, 255), "filter feFlood paints, got " + describe(pixelAt(bitmap, 15, 40)));
+    REQUIRE(isNear(pixelAt(bitmap, 60, 40), 255, 0, 0), "SVG text paints (Ahem X is a square), got " + describe(pixelAt(bitmap, 60, 40)));
+    REQUIRE(isNear(pixelAt(bitmap, 10, 80), 0, 255, 0), "SVG as <img>, got " + describe(pixelAt(bitmap, 10, 80)));
+    REQUIRE(isNear(pixelAt(bitmap, 50, 80), 0, 255, 0), "SVG as CSS background, got " + describe(pixelAt(bitmap, 50, 80)));
+
+    auto standalone = newPage("f02-doc", 100, 100);
+    REQUIRE(standalone->loadHTML("<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100' height='100' fill='#00f'/></svg>", "http://app.test/s.svg", "image/svg+xml"), "load standalone SVG");
+    Bitmap doc;
+    REQUIRE(standalone->paint(doc), "paint standalone SVG");
+    REQUIRE(isNear(pixelAt(doc, 50, 50), 0, 0, 255), "standalone SVG document paints, got " + describe(pixelAt(doc, 50, 50)));
+    return true;
+}
+
+bool testF03(std::string& why)
+{
+    // Controls render.
+    {
+        auto page = newPage("f03-render", 400, 300);
+        const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:16px Ahem">
+            <input id="cb" type="checkbox"><input id="rd" type="radio"><input id="rg" type="range"><progress id="pg" value="0.5" max="1"></progress><meter id="mt" value="0.5"></meter><br>
+            <input id="tx" type="text" style="width:200px"><br>
+            <textarea id="ta" style="width:200px;height:60px"></textarea></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load controls");
+        std::string dump = page->dumpLayout();
+        for (const char* cls : { "RenderSlider {INPUT}", "RenderProgress {PROGRESS}", "{METER}", "RenderTextControl {INPUT}", "RenderTextControl {TEXTAREA}" })
+            REQUIRE(contains(dump, cls), std::string("renders ") + cls);
+        Bitmap bitmap;
+        REQUIRE(page->paint(bitmap) && hasInk(bitmap, 0, 0, 400, 300), "controls paint");
+    }
+
+    // Checkbox and radio toggle on click and on the space key.
+    {
+        auto page = newPage("f03-toggle", 300, 120);
+        const char* html = R"html(<!DOCTYPE html><html><head><style>
+            body { margin: 0 } div { width: 20px; height: 20px; background: #f00 }
+            #cb:checked + #pc, #rd:checked + #pr { background: #0f0 }
+        </style></head><body><input id="cb" type="checkbox"><div id="pc"></div><input id="rd" type="radio" name="g"><div id="pr"></div></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load toggles");
+        Pixel pixel;
+        REQUIRE(centerColor(*page, "div", "pc", pixel) && isNear(pixel, 255, 0, 0), "checkbox starts unchecked");
+        REQUIRE(clickElement(*page, "input", "cb"), "click checkbox");
+        REQUIRE(centerColor(*page, "div", "pc", pixel) && isNear(pixel, 0, 255, 0), "click checks the checkbox");
+        REQUIRE(clickElement(*page, "input", "cb"), "click checkbox again");
+        REQUIRE(centerColor(*page, "div", "pc", pixel) && isNear(pixel, 255, 0, 0), "second click unchecks it");
+        REQUIRE(page->focusElement("cb"), "focus checkbox");
+        pressKey(*page, " ");
+        REQUIRE(centerColor(*page, "div", "pc", pixel) && isNear(pixel, 0, 255, 0), "space checks the focused checkbox");
+        REQUIRE(clickElement(*page, "input", "rd"), "click radio");
+        REQUIRE(centerColor(*page, "div", "pr", pixel) && isNear(pixel, 0, 255, 0), "click selects the radio button");
+    }
+
+    // Text input and textarea editing from synthetic key events.
+    {
+        auto page = newPage("f03-edit", 400, 200);
+        const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:16px Ahem">
+            <input id="tx" type="text" style="width:200px"><br><textarea id="ta" style="width:200px;height:60px"></textarea></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load editing page");
+        REQUIRE(clickElement(*page, "input", "tx"), "click the text input");
+        REQUIRE(page->focusedElementId() == "tx", "click focuses the input, focused: " + page->focusedElementId());
+        REQUIRE(state.lastFocusTextInput && state.lastFocusWidth > 0, "the host is told a text input has focus");
+        typeText(*page, "hi");
+        REQUIRE(hasFragmentText(*page, "hi"), "typing inserts text");
+        pressKey(*page, "Backspace");
+        REQUIRE(hasFragmentText(*page, "h") && !hasFragmentText(*page, "hi"), "Backspace deletes the last character");
+
+        REQUIRE(clickElement(*page, "textarea", "ta"), "click the textarea");
+        REQUIRE(page->focusedElementId() == "ta", "click focuses the textarea");
+        typeText(*page, "a");
+        pressKey(*page, "Enter");
+        typeText(*page, "b");
+        auto fragments = fragmentsOf(*page);
+        const Fragment* a = fragmentWithText(fragments, "a");
+        const Fragment* b = fragmentWithText(fragments, "b");
+        REQUIRE(a && b && b->y > a->y, "Enter starts a new line in a textarea");
+        pressKey(*page, "Backspace");
+        pressKey(*page, "Backspace");
+        REQUIRE(hasFragmentText(*page, "a") && !hasFragmentText(*page, "b"), "Backspace removes the new line and the character");
+    }
+
+    // select: the popup request carries the options and the host's answer selects one.
+    {
+        auto page = newPage("f03-select", 300, 100);
+        const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:16px Ahem">
+            <select id="s"><option>One</option><option>Two</option><option>Three</option></select></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load select");
+        REQUIRE(clickElement(*page, "select", "s"), "click the select");
+        REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::Select, "a click raises one select picker, got " + std::to_string(state.pickers.size()));
+        REQUIRE(state.pickers[0].labels == std::vector<std::string>({ "One", "Two", "Three" }), "the picker lists the options");
+        REQUIRE(state.pickers[0].selectedIndex == 0, "the first option is selected");
+        PickerResult chosen;
+        chosen.index = 2;
+        REQUIRE(page->completePicker(state.pickers[0].id, chosen), "the host answers");
+        REQUIRE(!page->completePicker(state.pickers[0].id, chosen), "a request can be answered once");
+        REQUIRE(hasFragmentText(*page, "Three"), "the chosen option shows");
+        REQUIRE(clickElement(*page, "select", "s") && state.pickers.size() == 2 && state.pickers[1].selectedIndex == 2, "reopening reports the new selection");
+        REQUIRE(page->cancelPicker(state.pickers[1].id), "cancel");
+        REQUIRE(hasFragmentText(*page, "Three"), "cancelling keeps the selection");
+        REQUIRE(page->showPicker("s") && state.pickers.size() == 3 && state.pickers[2].kind == PickerKind::Select, "the host can trigger the select popup");
+        page->cancelPicker(state.pickers[2].id);
+    }
+
+    // input color.
+    {
+        state.pickers.clear();
+        auto page = newPage("f03-color", 300, 100);
+        const char* html = R"html(<!DOCTYPE html><html><body style="margin:0"><input id="c" type="color" value="#ff0000" style="width:60px;height:30px"></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load colour input");
+        REQUIRE(clickElement(*page, "input", "c"), "click the colour input");
+        REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::Color, "a click raises a colour picker, got " + std::to_string(state.pickers.size()));
+        REQUIRE(state.pickers[0].color == "#ff0000", "the picker carries the current colour, got " + state.pickers[0].color);
+        PickerResult chosen;
+        chosen.value = "#00ff00";
+        REQUIRE(page->completePicker(state.pickers[0].id, chosen), "the host answers");
+        Pixel pixel;
+        REQUIRE(centerColor(*page, "input", "c", pixel) && isNear(pixel, 0, 255, 0), "the chosen colour shows, got " + describe(pixel));
+        REQUIRE(page->showPicker("c") && state.pickers.size() == 2 && state.pickers[1].color == "#00ff00", "the host can trigger the picker");
+        page->cancelPicker(state.pickers[1].id);
+    }
+
+    // input date and time.
+    {
+        state.pickers.clear();
+        auto page = newPage("f03-date", 400, 100);
+        const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:16px Ahem"><input id="d" type="date" value="2026-01-02"><input id="tm" type="time" value="10:30"></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load date and time inputs");
+        REQUIRE(page->showPicker("d"), "trigger the date picker");
+        REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::DateTime && state.pickers[0].inputType == "date", "a date picker request");
+        REQUIRE(state.pickers[0].value == "2026-01-02", "it carries the current value, got " + state.pickers[0].value);
+        PickerResult chosen;
+        chosen.value = "2026-03-04";
+        REQUIRE(page->completePicker(state.pickers[0].id, chosen), "the host answers");
+        auto fragments = fragmentsOf(*page);
+        bool sawMonth = false, sawDay = false;
+        for (const auto& fragment : fragments) {
+            sawMonth = sawMonth || fragment.text == "03";
+            sawDay = sawDay || fragment.text == "04";
+        }
+        REQUIRE(sawMonth && sawDay, "the chosen date shows");
+        REQUIRE(page->showPicker("tm"), "trigger the time picker");
+        REQUIRE(state.pickers.size() == 2 && state.pickers[1].inputType == "time" && state.pickers[1].value == "10:30", "a time picker request with its value");
+        page->cancelPicker(state.pickers[1].id);
+        // Activation by the user: a click on the picker indicator at the right end of the date input.
+        state.pickers.clear();
+        double x = 0, y = 0;
+        REQUIRE(elementCenter(*page, "input", "d", x, y), "find the date input");
+        Json snapshot;
+        REQUIRE(parseSnapshot(*page, SnapshotTree | SnapshotBoxes, snapshot, why), why);
+        int node = findElement(snapshot, "input", "d");
+        const Json& rect = snapshot["boxes"]["border_box"][static_cast<size_t>(snapshot["nodes"]["box"].integer(static_cast<size_t>(node)))];
+        clickAt(*page, rect.real(0) + rect.real(2) - 8, y);
+        REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::DateTime, "a click on the picker indicator raises the date picker, got " + std::to_string(state.pickers.size()));
+        page->cancelPicker(state.pickers[0].id);
+    }
+
+    // input file.
+    {
+        state.pickers.clear();
+        std::string path = "/tmp/margen-f03-chosen.txt";
+        { std::ofstream(path) << "x"; }
+        auto page = newPage("f03-file", 400, 100);
+        const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:16px Ahem"><input id="f" type="file"><br><input id="m" type="file" multiple accept="image/png,.jpg"></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load file inputs");
+        REQUIRE(clickElement(*page, "input", "f"), "click the file input");
+        REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::File && !state.pickers[0].multiple, "a click raises a single-file picker, got " + std::to_string(state.pickers.size()));
+        // The control paints "No file chosen" or the chosen file's name itself (it is not text in the tree), to
+        // the right of the button, so compare pixels before and after.
+        Bitmap before, after;
+        REQUIRE(page->paint(before) && hasInk(before, 120, 2, 380, 28), "the control shows its 'no file chosen' text");
+        PickerResult chosen;
+        chosen.paths = { path };
+        REQUIRE(page->completePicker(state.pickers[0].id, chosen), "the host answers");
+        REQUIRE(page->paint(after) && hasInk(after, 120, 2, 380, 28), "something is painted next to the button");
+        REQUIRE(regionsDiffer(before, after, 120, 2, 380, 28), "the chosen file's name replaces 'no file chosen'");
+        REQUIRE(page->showPicker("m") && state.pickers.size() == 2 && state.pickers[1].multiple, "the host can trigger a multiple-file picker");
+        REQUIRE(contains(state.pickers[1].accept, "image/png") && contains(state.pickers[1].accept, ".jpg"), "accept types are passed on, got " + state.pickers[1].accept);
+        page->cancelPicker(state.pickers[1].id);
+    }
+    return true;
+}
+
+bool testF04(std::string& why)
+{
+    auto page = newPage("f04", 300, 200);
+    const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:16px Ahem">
+        <details id="d"><summary id="s">Sum</summary><p style="margin:0">BODYTEXT</p></details>
+        <details open><summary>Open</summary><p style="margin:0">OPENBODY</p></details></body></html>)html";
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    // A closed details keeps its content out of layout: the content slot has no height.
+    auto firstSlotClosed = [&] {
+        std::string line = lineContaining(page->dumpLayout(), "{SLOT}");
+        return line.size() > 2 && line.compare(line.size() - 2, 2, "x0") == 0;
+    };
+    REQUIRE(hasFragmentText(*page, "Sum"), "the summary shows");
+    REQUIRE(firstSlotClosed() && !hasFragmentText(*page, "BODYTEXT"), "a closed details hides its content");
+    REQUIRE(hasFragmentText(*page, "OPENBODY"), "an open details shows its content");
+    REQUIRE(clickElement(*page, "summary", "s"), "click the summary");
+    REQUIRE(!firstSlotClosed() && hasFragmentText(*page, "BODYTEXT"), "clicking the summary opens the details");
+    REQUIRE(clickElement(*page, "summary", "s"), "click the summary again");
+    REQUIRE(firstSlotClosed(), "clicking again closes it");
+    REQUIRE(page->focusElement("s"), "focus the summary");
+    pressKey(*page, "Enter");
+    REQUIRE(!firstSlotClosed() && hasFragmentText(*page, "BODYTEXT"), "Enter on the focused summary opens it");
+    return true;
+}
+
+bool testF05(std::string& why)
+{
+    auto page = newPage("f05", 400, 400);
+    const char* html = R"html(<!DOCTYPE html><html><head><style>
+        body { margin: 0 }
+        #flex { display: flex; width: 300px } #flex div { flex: 1; height: 10px }
+        #grid { display: grid; width: 200px; grid-template-columns: 50px 1fr } #grid div { height: 11px }
+        table { border-collapse: collapse } td { padding: 0; border: 0; width: 100px; height: 12px }
+        #float { width: 200px } #float .f { float: left; width: 50px; height: 13px } #float p { margin: 0; font: 10px/10px Ahem }
+        #cols { column-count: 2; column-gap: 0; width: 200px } #cols div { height: 15px }
+        #vert { writing-mode: vertical-rl; font: 20px/1 Ahem; width: 100px }
+    </style></head><body>
+        <div id="flex"><div></div><div></div><div></div></div>
+        <div id="grid"><div></div><div></div></div>
+        <table><tr><td></td></tr></table>
+        <div id="float"><div class="f"></div><p>XX</p></div>
+        <div id="cols"><div></div><div></div></div>
+        <div id="vert">XXX</div>
+    </body></html>)html";
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    std::string dump = page->dumpLayout();
+    REQUIRE(countOf(dump, "size 100x10") == 3, "flex: three equal items of 100x10, saw " + std::to_string(countOf(dump, "size 100x10")));
+    REQUIRE(contains(dump, "size 50x11") && contains(dump, "size 150x11"), "grid: a 50px column and a 1fr column");
+    REQUIRE(contains(dump, "size 100x12"), "table: the cell is 100x12");
+    auto fragments = fragmentsOf(*page);
+    const Fragment* floated = fragmentWithText(fragments, "XX");
+    REQUIRE(floated && near(floated->x, 50), "floats: text is pushed beside the 50px float");
+    REQUIRE(contains(dump, "RenderMultiColumnSet") && countOf(dump, "size 100x15") == 2, "multicol: two columns of 100x15");
+    const Fragment* vertical = fragmentWithText(fragments, "XXX");
+    REQUIRE(vertical && near(vertical->width, 20) && near(vertical->height, 60), "writing modes: vertical text runs top to bottom (20x60)");
+    return true;
+}
+
+bool testF06(std::string& why)
+{
+    std::string ahem = readWholeFile(ahemPath());
+    REQUIRE(!ahem.empty(), "cannot read " + ahemPath());
+    state.files["http://app.test/Ahem.ttf"] = { "font/ttf", ahem };
+    const char* html = R"html(<!DOCTYPE html><html><head><style>
+        @font-face { font-family: WebAhem; src: url(Ahem.ttf) format("truetype") }
+        @font-face { font-family: Partial; src: url(Ahem.ttf); unicode-range: U+0058 }
+        @font-face { font-family: Gone; src: url(nope.ttf) }
+        body { margin: 0 } p { margin: 0; font-size: 20px; line-height: 1; white-space: nowrap }
+        #a { font-family: WebAhem } #b { font-family: Partial, monospace } #c { font-family: Gone, monospace }
+    </style></head><body><p id="a">XXX</p><p id="b">XY</p><p id="c">XXX</p></body></html>)html";
+    auto page = newPage("f06", 400, 200);
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    // Everything the first layout needs arrived before loadHTML returned: the first layout is final.
+    auto fragments = fragmentsOf(*page);
+    REQUIRE(fragments.size() >= 3, "text laid out");
+    REQUIRE(state.requests["http://app.test/Ahem.ttf"] >= 1, "the web font is requested through the provider");
+    REQUIRE(near(fragments[0].width, 60), "web font: Ahem advances 1em per character (XXX is 60 wide), got " + std::to_string(fragments[0].width));
+    double lineB = 0;
+    for (const auto& fragment : fragments) {
+        if (fragment.y >= 10 && fragment.y < 30)
+            lineB += fragment.width;
+    }
+    REQUIRE(lineB > 20 && lineB < 40, "unicode-range: only X comes from the web font, so XY is narrower than 40, got " + std::to_string(lineB));
+    REQUIRE(state.requests["http://app.test/nope.ttf"] == 1, "the missing font is requested once");
+    double lineC = 0;
+    for (const auto& fragment : fragments) {
+        if (fragment.y >= 30 && fragment.y < 50)
+            lineC += fragment.width;
+    }
+    REQUIRE(lineC > 0 && !near(lineC, 60), "a missing font falls back to the next family, got " + std::to_string(lineC));
+    auto snapshotRequests = state.requests;
+    page->layout();
+    REQUIRE(snapshotRequests == state.requests, "no late font requests");
+    return true;
+}
+
+bool testF07(std::string& why)
+{
+    const char* html = R"html(<!DOCTYPE html><html><head><style>
+        body { margin: 0 }
+        @keyframes grow { from { width: 10px } to { width: 110px } }
+        #a { position: absolute; left: 0; top: 0; height: 7px; background: #00f; animation: grow 1s linear both }
+        #t { position: absolute; left: 0; top: 20px; width: 10px; height: 9px; background: #00f; transition: width 1s linear }
+        #t:hover { width: 110px }
+        #rm { position: absolute; left: 200px; top: 0; width: 20px; height: 20px; background: #f00 }
+        @media (prefers-reduced-motion: reduce) { #rm { background: #0f0 } }
+    </style></head><body><div id="a"></div><div id="t"></div><div id="rm"></div></body></html>)html";
+    auto page = newPage("f07", 400, 100);
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    page->mouseEvent(MouseAction::Move, 5, 24); // hover starts the transition
+    int moved = page->seekAnimations(0);
+    REQUIRE(moved >= 2, "an animation and a transition are running, moved " + std::to_string(moved));
+    std::string dump = page->dumpLayout();
+    REQUIRE(contains(dump, "size 10x7") && contains(dump, "size 10x9"), "at 0% both are at their start (10px)");
+    page->seekAnimations(500);
+    dump = page->dumpLayout();
+    REQUIRE(contains(dump, "size 60x7") && contains(dump, "size 60x9"), "at 50% both are halfway (60px)");
+    page->seekAnimations(1000);
+    dump = page->dumpLayout();
+    REQUIRE(contains(dump, "size 110x7") && contains(dump, "size 110x9"), "at 100% both are at their end (110px)");
+
+    Pixel pixel;
+    REQUIRE(centerColor(*page, "div", "rm", pixel) && isNear(pixel, 255, 0, 0), "motion allowed by default");
+    MediaFeatures features;
+    features.reducedMotion = true;
+    page->setMediaFeatures(features);
+    REQUIRE(centerColor(*page, "div", "rm", pixel) && isNear(pixel, 0, 255, 0), "prefers-reduced-motion: reduce matches after the toggle");
+    features.reducedMotion = false;
+    page->setMediaFeatures(features);
+    REQUIRE(centerColor(*page, "div", "rm", pixel) && isNear(pixel, 255, 0, 0), "and stops matching when turned off");
+    return true;
+}
+
+bool testF08(std::string& why)
+{
+    const char* html = R"html(<!DOCTYPE html><html><head><style>
+        body { margin: 0 } #w, #s, #r, #p { position: absolute; top: 0; width: 20px; height: 20px; background: #f00 }
+        #w { left: 0 } #s { left: 30px } #r { left: 60px } #p { left: 90px }
+        @media (min-width: 500px) { #w { background: #0f0 } }
+        @media (prefers-color-scheme: dark) { #s { background: #0f0 } }
+        @media (resolution: 2dppx) { #r { background: #0f0 } }
+        @media (resolution: 3dppx) { #r { background: #00f } }
+        @media print { #p { background: #0f0 } }
+        @media screen { #p { background: #f00 } }
+    </style></head><body><div id="w"></div><div id="s"></div><div id="r"></div><div id="p"></div></body></html>)html";
+    auto page = newPage("f08", 400, 100);
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    Bitmap bitmap;
+    REQUIRE(page->paint(bitmap), "paint");
+    REQUIRE(isNear(pixelAt(bitmap, 10, 10), 255, 0, 0), "min-width: 500px does not match at 400");
+    REQUIRE(isNear(pixelAt(bitmap, 40, 10), 255, 0, 0), "light colour scheme by default");
+    REQUIRE(isNear(pixelAt(bitmap, 70, 10), 255, 0, 0), "dppx 1 matches neither 2 nor 3");
+    REQUIRE(isNear(pixelAt(bitmap, 100, 10), 255, 0, 0), "screen media by default");
+
+    page->setViewport(600, 100, 1.0f);
+    REQUIRE(page->paint(bitmap), "paint after resize");
+    REQUIRE(isNear(pixelAt(bitmap, 10, 10), 0, 255, 0), "min-width: 500px matches after resizing to 600, got " + describe(pixelAt(bitmap, 10, 10)));
+    page->setViewport(400, 100, 1.0f);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 10, 10), 255, 0, 0), "and stops matching after shrinking back");
+
+    MediaFeatures features;
+    features.colorScheme = MediaFeatures::ColorScheme::Dark;
+    page->setMediaFeatures(features);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 40, 10), 0, 255, 0), "prefers-color-scheme: dark matches after the switch, got " + describe(pixelAt(bitmap, 40, 10)));
+    features.colorScheme = MediaFeatures::ColorScheme::Light;
+    page->setMediaFeatures(features);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 40, 10), 255, 0, 0), "and back to light");
+
+    features.mediaType = MediaFeatures::MediaType::Print;
+    page->setMediaFeatures(features);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 100, 10), 0, 255, 0), "@media print matches in print media, got " + describe(pixelAt(bitmap, 100, 10)));
+    features.mediaType = MediaFeatures::MediaType::Screen;
+    page->setMediaFeatures(features);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 100, 10), 255, 0, 0), "@media screen again afterwards");
+
+    const struct {
+        float dpr;
+        int r, g, b;
+    } ratios[] = { { 1, 255, 0, 0 }, { 2, 0, 255, 0 }, { 3, 0, 0, 255 } };
+    for (const auto& ratio : ratios) {
+        page->setViewport(400, 100, ratio.dpr);
+        REQUIRE(page->paint(bitmap), "paint at some dpr");
+        int x = static_cast<int>(70 * ratio.dpr), y = static_cast<int>(10 * ratio.dpr);
+        REQUIRE(isNear(pixelAt(bitmap, x, y), ratio.r, ratio.g, ratio.b), "resolution query at dpr " + std::to_string(static_cast<int>(ratio.dpr)) + ", got " + describe(pixelAt(bitmap, x, y)));
+    }
+    return true;
+}
+
+bool testF09(std::string& why)
+{
+    const char* html = R"html(<!DOCTYPE html><html><head><style>
+        body { margin: 0 }
+        a, #h, #t, #in { position: absolute; width: 30px; height: 20px; background: #f00; display: block; border: 0; padding: 0 }
+        #seen { left: 0; top: 0 } #unseen { left: 40px; top: 0 } #h { left: 0; top: 40px } #t { left: 80px; top: 40px } #in { left: 120px; top: 0 }
+        a:visited { background: #0f0 }
+        #h:hover { background: #0f0 } #h:active { background: #00f }
+        #t:target { background: #0f0 }
+        #in:focus { background: #0f0 }
+    </style></head><body><a id="seen" href="/seen"></a><a id="unseen" href="/unseen"></a><div id="h"></div><div id="t"></div><input id="in"></body></html>)html";
+    state.visited.insert("http://app.test/seen");
+    auto page = newPage("f09", 300, 120);
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    Bitmap bitmap;
+    REQUIRE(page->paint(bitmap), "paint");
+    REQUIRE(isNear(pixelAt(bitmap, 15, 10), 0, 255, 0), "a link in the host's visited set matches :visited, got " + describe(pixelAt(bitmap, 15, 10)));
+    REQUIRE(isNear(pixelAt(bitmap, 55, 10), 255, 0, 0), "a link outside it does not");
+    state.visited.insert("http://app.test/unseen");
+    state.visited.erase("http://app.test/seen");
+    page->visitedLinksChanged();
+    REQUIRE(page->paint(bitmap), "paint after the set changed");
+    REQUIRE(isNear(pixelAt(bitmap, 15, 10), 255, 0, 0) && isNear(pixelAt(bitmap, 55, 10), 0, 255, 0), "visitedLinksChanged re-evaluates :visited");
+
+    REQUIRE(isNear(pixelAt(bitmap, 15, 50), 255, 0, 0), "not hovered at first");
+    page->mouseEvent(MouseAction::Move, 15, 50);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 15, 50), 0, 255, 0), "hover matches :hover, got " + describe(pixelAt(bitmap, 15, 50)));
+    page->mouseEvent(MouseAction::Down, 15, 50);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 15, 50), 0, 0, 255), "pressing matches :active, got " + describe(pixelAt(bitmap, 15, 50)));
+    page->mouseEvent(MouseAction::Up, 15, 50);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 15, 50), 0, 255, 0), "releasing ends :active but the pointer is still over it");
+    page->mouseEvent(MouseAction::Move, 250, 110);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 15, 50), 255, 0, 0), "moving away ends :hover");
+
+    REQUIRE(isNear(pixelAt(bitmap, 95, 50), 255, 0, 0), "not the target at first");
+    REQUIRE(page->scrollToFragment("t"), "navigate to #t");
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 95, 50), 0, 255, 0), "the fragment target matches :target, got " + describe(pixelAt(bitmap, 95, 50)));
+
+    REQUIRE(page->focusElement("in"), "focus the input");
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 135, 10), 0, 255, 0), "the focused element matches :focus, got " + describe(pixelAt(bitmap, 135, 10)));
+    page->setFocused(false);
+    REQUIRE(page->paint(bitmap) && isNear(pixelAt(bitmap, 135, 10), 255, 0, 0), "an unfocused page has no :focus");
+    page->setFocused(true);
+
+    auto second = newPage("f09-fv", 300, 100);
+    const char* focusVisible = R"html(<!DOCTYPE html><html><head><style>
+        body { margin: 0 } div { position: absolute; top: 0; width: 30px; height: 20px; background: #f00; outline: none } #k1 { left: 0 } #k2 { left: 40px }
+        div:focus-visible { background: #0f0 }
+    </style></head><body><div id="k1" tabindex="0"></div><div id="k2" tabindex="0"></div></body></html>)html";
+    REQUIRE(second->loadHTML(focusVisible, "http://app.test/index.html"), "load focus-visible page");
+    pressKey(*second, "Tab");
+    REQUIRE(second->focusedElementId() == "k1", "Tab focuses the first focusable element, got '" + second->focusedElementId() + "'");
+    REQUIRE(second->paint(bitmap) && isNear(pixelAt(bitmap, 15, 10), 0, 255, 0), "keyboard focus matches :focus-visible, got " + describe(pixelAt(bitmap, 15, 10)));
+    pressKey(*second, "Tab");
+    REQUIRE(second->focusedElementId() == "k2", "Tab moves to the next element");
+    clickAt(*second, 15, 10);
+    REQUIRE(second->focusedElementId() == "k1", "a click focuses the element");
+    REQUIRE(second->paint(bitmap) && isNear(pixelAt(bitmap, 15, 10), 255, 0, 0), "pointer focus on a non-text element does not match :focus-visible, got " + describe(pixelAt(bitmap, 15, 10)));
+    return true;
+}
+
+bool testF11(std::string& why)
+{
+    // Scroll containers and the wheel.
+    {
+        auto page = newPage("f11-box", 400, 300);
+        const char* html = R"html(<!DOCTYPE html><html><head><style>
+            body { margin: 0 } #o { position: absolute; left: 0; top: 0; width: 100px; height: 100px; overflow: auto } #in { height: 400px; width: 50px }
+            #sn { position: absolute; left: 150px; top: 0; width: 100px; height: 100px; overflow: auto; scroll-snap-type: y mandatory }
+            #sn div { height: 100px; scroll-snap-align: start }
+        </style></head><body><div id="o"><div id="in"></div></div><div id="sn"><div></div><div></div><div></div><div></div></div></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+        double x = -1, y = -1;
+        REQUIRE(page->elementScrollPosition("o", x, y) && y == 0, "starts at the top");
+        REQUIRE(page->wheelEvent(50, 50, 0, 30), "the wheel over a scroll container is handled");
+        REQUIRE(page->elementScrollPosition("o", x, y) && y > 0 && y <= 400, "the wheel scrolls it down, y = " + std::to_string(y));
+        double afterWheel = y;
+        page->wheelEvent(50, 50, 0, -2000);
+        REQUIRE(page->elementScrollPosition("o", x, y) && y == 0, "scrolling up clamps at the top (was " + std::to_string(afterWheel) + ")");
+        REQUIRE(page->scrollElementTo("o", 0, 70), "programmatic element scroll");
+        REQUIRE(page->elementScrollPosition("o", x, y) && y == 70, "lands at 70, got " + std::to_string(y));
+        REQUIRE(page->scrollElementTo("o", 0, 9999) && page->elementScrollPosition("o", x, y) && y == 300, "clamps to the scrollable range (400 - 100), got " + std::to_string(y));
+
+        REQUIRE(page->scrollElementTo("sn", 0, 130), "scroll the snap container");
+        REQUIRE(page->elementScrollPosition("sn", x, y) && (y == 100 || y == 200), "mandatory scroll snap settles on a snap point, got " + std::to_string(y));
+    }
+
+    // The page itself, and sticky positioning.
+    {
+        auto page = newPage("f11-page", 400, 300);
+        const char* html = R"html(<!DOCTYPE html><html><head><style>
+            body { margin: 0 } #tall { height: 2000px } #st { position: sticky; top: 0; height: 37px; width: 100px; background: #00f }
+        </style></head><body><div id="tall"><div id="st"></div></div></body></html>)html";
+        REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+        double x = -1, y = -1;
+        page->scrollPosition(x, y);
+        REQUIRE(y == 0, "starts at the top");
+        REQUIRE(page->wheelEvent(200, 150, 0, 100), "the wheel scrolls the page");
+        page->scrollPosition(x, y);
+        REQUIRE(y > 0, "the page moved, y = " + std::to_string(y));
+        page->scrollTo(0, 500);
+        page->scrollPosition(x, y);
+        REQUIRE(y == 500, "scrollTo lands at 500, got " + std::to_string(y));
+        page->scrollTo(0, 99999);
+        page->scrollPosition(x, y);
+        REQUIRE(y == 1700, "scrollTo clamps to the document (2000 - 300), got " + std::to_string(y));
+        page->scrollTo(0, 200);
+        std::string line = lineContaining(page->dumpLayout(), "size 100x37");
+        REQUIRE(contains(line, "at (0,200)"), "sticky header sticks to the top of the scrolled viewport, line: " + line);
+    }
+    return true;
+}
+
+bool testF12(std::string& why)
+{
+    auto page = newPage("f12", 400, 200);
+    const char* html = R"html(<!DOCTYPE html><html><body style="margin:0"><p id="p" style="margin:0;font:20px/1 Ahem">ABCDE FGHIJ</p>
+        <input id="i" style="position:absolute;left:0;top:50px;width:300px;font:20px Ahem"></body></html>)html";
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+
+    page->mouseEvent(MouseAction::Down, 5, 10);
+    page->mouseEvent(MouseAction::Move, 65, 10);
+    page->mouseEvent(MouseAction::Up, 65, 10);
+    REQUIRE(page->selectedText() == "ABC", "dragging from the first to the fourth character selects ABC, got '" + page->selectedText() + "'");
+    clickAt(*page, 300, 150);
+    REQUIRE(page->selectedText().empty(), "a click elsewhere clears the selection");
+
+    clickAt(*page, 5, 10);
+    clickAt(*page, 5, 10, 2);
+    REQUIRE(page->selectedText() == "ABCDE", "a double click selects the word, got '" + page->selectedText() + "'");
+    REQUIRE(page->copy(), "copy runs");
+    REQUIRE(state.clipboardWrites == 1 && state.clipboardOut == "ABCDE", "copy reaches the host clipboard hook, got '" + state.clipboardOut + "'");
+
+    state.clipboardIn = "pasted";
+    state.clipboardHasText = true;
+    REQUIRE(page->focusElement("i"), "focus the input");
+    REQUIRE(page->paste(), "paste runs");
+    REQUIRE(hasFragmentText(*page, "pasted"), "paste reads the host clipboard into the control");
+    REQUIRE(page->selectAll(), "select all inside the input");
+    REQUIRE(page->selectedText() == "pasted", "it selects the control's text, got '" + page->selectedText() + "'");
+    REQUIRE(page->cut(), "cut runs");
+    REQUIRE(state.clipboardOut == "pasted" && !hasFragmentText(*page, "pasted"), "cut writes to the host and removes the text");
+
+    state.clipboardHasText = false;
+    REQUIRE(!hasFragmentText(*page, "pasted"), "nothing to paste leaves the control alone");
+
+    REQUIRE(page->setComposition("ni", 2), "start a composition");
+    REQUIRE(hasFragmentText(*page, "ni"), "the composition text appears");
+    REQUIRE(page->commitComposition("done"), "commit");
+    REQUIRE(hasFragmentText(*page, "done") && !hasFragmentText(*page, "ni"), "the committed text replaces the composition");
+    REQUIRE(page->setComposition("zz", 2) && hasFragmentText(*page, "donezz"), "a second composition continues after the text");
+    REQUIRE(page->cancelComposition() && hasFragmentText(*page, "done"), "cancelling removes the composition text");
+    REQUIRE(!page->cancelComposition(), "cancelling with nothing composed does nothing (and deletes nothing)");
+    REQUIRE(page->insertText("!") && hasFragmentText(*page, "done!"), "insertText types committed text at the caret");
+    return true;
+}
+
+bool testF13(std::string& why)
+{
+    auto page = newPage("f13", 400, 200);
+    const char* html = R"html(<!DOCTYPE html><html><body style="margin:0"><div id="e" contenteditable="true" style="width:200px;height:100px;font:20px/1 Ahem"></div></body></html>)html";
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load");
+    REQUIRE(clickElement(*page, "div", "e"), "click the editable region");
+    REQUIRE(page->focusedElementId() == "e", "it takes focus, focused: '" + page->focusedElementId() + "'");
+    REQUIRE(state.lastFocusTextInput, "the host is told it accepts text");
+    typeText(*page, "ab");
+    pressKey(*page, "Enter");
+    typeText(*page, "c");
+    auto fragments = fragmentsOf(*page);
+    const Fragment* ab = fragmentWithText(fragments, "ab");
+    const Fragment* c = fragmentWithText(fragments, "c");
+    REQUIRE(ab && c && c->y > ab->y, "typing and Enter make two lines");
+    pressKey(*page, "Backspace");
+    REQUIRE(!hasFragmentText(*page, "c") && hasFragmentText(*page, "ab"), "Backspace deletes the character");
+    pressKey(*page, "Backspace");
+    pressKey(*page, "ArrowLeft");
+    typeText(*page, "X");
+    REQUIRE(hasFragmentText(*page, "aXb"), "arrow keys move the caret: X goes between a and b");
+    REQUIRE(page->selectAll(), "select all");
+    pressKey(*page, "Delete");
+    REQUIRE(!hasFragmentText(*page, "aXb") && !hasFragmentText(*page, "a"), "Delete removes the selection");
+    return true;
+}
+
+bool testF14(std::string& why)
+{
+    const char* body = "<html><body style=\"margin:0\"><p style=\"margin:0;height:10px\"></p></body></html>";
+    auto page = newPage("f14", 400, 300);
+    REQUIRE(page->loadHTML(body, "http://app.test/index.html"), "load without a DOCTYPE");
+    std::string line = lineContaining(page->dumpLayout(), "{BODY}");
+    REQUIRE(contains(line, "size 400x10"), "without a DOCTYPE the body is as tall as its content (standards mode), line: " + line);
+
+    const char* legacy = "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\"><html><body style=\"margin:0\"><p style=\"margin:0;height:10px\"></p></body></html>";
+    REQUIRE(page->loadHTML(legacy, "http://app.test/index.html"), "load with a quirks-triggering DOCTYPE");
+    line = lineContaining(page->dumpLayout(), "{BODY}");
+    REQUIRE(contains(line, "size 400x10"), "a quirks DOCTYPE is laid out in standards mode too, line: " + line);
+
+    page->setForceStandardsMode(false);
+    REQUIRE(page->loadHTML(body, "http://app.test/index.html"), "load with forcing off");
+    line = lineContaining(page->dumpLayout(), "{BODY}");
+    REQUIRE(contains(line, "size 400x300"), "with forcing off the engine's own quirks mode stretches the body, line: " + line);
+    page->setForceStandardsMode(true);
+    REQUIRE(page->loadHTML(body, "http://app.test/index.html"), "load with forcing back on");
+    REQUIRE(contains(lineContaining(page->dumpLayout(), "{BODY}"), "size 400x10"), "forcing back on restores standards mode");
+    return true;
+}
+
+bool testF15(std::string& why)
+{
+    auto page = newPage("f15", 400, 200);
+    const char* good = "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>t</title></head><body style=\"margin:0\"><p style=\"margin:0;font:20px/1 Ahem\">xhtmlok</p><br/><img src=\"x.png\" width=\"1\" height=\"1\"/></body></html>";
+    REQUIRE(page->loadHTML(good, "http://app.test/doc.xhtml", "application/xhtml+xml"), "load well-formed XHTML");
+    REQUIRE(hasFragmentText(*page, "xhtmlok"), "XHTML content renders");
+    Bitmap bitmap;
+    REQUIRE(page->paint(bitmap) && hasInk(bitmap, 0, 0, 400, 30), "XHTML paints");
+
+    const char* bad = "<html xmlns=\"http://www.w3.org/1999/xhtml\"><body><p>broken</body></html>";
+    REQUIRE(page->loadHTML(bad, "http://app.test/bad.xhtml", "application/xhtml+xml"), "ill-formed XML still loads");
+    std::string dump = page->dumpLayout();
+    REQUIRE(!dump.empty(), "the error document has a layout");
+    REQUIRE(contains(dump, "error"), "the engine's error document is shown, dump: " + dump.substr(0, 300));
+    REQUIRE(page->paint(bitmap) && hasInk(bitmap, 0, 0, 400, 200), "the error document paints");
+    // And the page is usable afterwards.
+    REQUIRE(page->loadHTML(good, "http://app.test/doc.xhtml", "application/xhtml+xml") && hasFragmentText(*page, "xhtmlok"), "a good document loads after a bad one");
+    return true;
+}
+
 const std::vector<Test>& tests()
 {
     static const std::vector<Test> all = {
+        { "F01", "images through the provider: formats, picture, image-set, backgrounds, broken image", testF01 },
+        { "F02", "SVG: inline shapes, gradients, clip, mask, filter, text; as image, background and document", testF02 },
+        { "F03", "form controls, text editing, select popup, colour, date, time and file pickers", testF03 },
+        { "F04", "details and summary toggling", testF04 },
+        { "F05", "layout smoke: flex, grid, table, floats, multicol, writing modes", testF05 },
+        { "F06", "web fonts through the provider: unicode-range, first layout, missing font", testF06 },
+        { "F07", "animations and transitions under the host clock; reduced motion", testF07 },
+        { "F08", "media queries: viewport, colour scheme, resolution, print", testF08 },
+        { "F09", ":visited from the host, :hover, :active, :focus, :focus-visible, :target", testF09 },
+        { "F11", "scrolling: wheel, programmatic, snap, sticky", testF11 },
+        { "F12", "selection, clipboard hooks and IME composition", testF12 },
+        { "F13", "contenteditable typing and editing keys", testF13 },
+        { "F14", "documents without a DOCTYPE lay out in standards mode", testF14 },
+        { "F15", "XHTML parses; ill-formed XML gives the error document", testF15 },
         { "F10", "link clicks reach the host as navigation requests", testF10 },
         { "F17", "script inertness", testF17 },
         { "F18", "resource provider", testF18 },
@@ -878,6 +1817,11 @@ int main(int argc, char** argv)
     HostClient client;
     client.onNavigate = onNavigate;
     client.onCursorChange = onCursorChange;
+    client.onFocusChange = onFocusChange;
+    client.onPicker = onPicker;
+    client.onClipboardWrite = onClipboardWrite;
+    client.clipboardReadText = clipboardReadText;
+    client.isLinkVisited = isLinkVisited;
     engine->setHostClient(client);
 
     int failures = 0;

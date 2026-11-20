@@ -39,3 +39,17 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **Generated header is committed.** Builds do not need `flatc`; `scripts/gen-snapshot-schema.sh --check` runs in the acceptance script. Alternative: generate during the build (rejected: adds a tool requirement for every user of the library).
 - **`dumpLayout()` is the snapshot's text view.** Its text format keeps the engine's classic `at (x,y) size WxH` shape so existing assertions still work.
 - **Fork note.** No WebKit source files were edited for M4b; the build changes are in our own CMake (inherit WebCore's include list).
+
+## 2026-11-20, M5: interaction decisions
+
+- **Key bindings are Margen's own table.** WebCore's `Editor::handleKeyboardEvent` only calls the embedder's `EditorClient`; WebKit's ports implement the key-to-command mapping in their UI layer. `MargenEditing.cpp` maps keydown (delete, move, extend selection, word and document moves, select all, clipboard, undo, redo) and keypress (text, Enter) to editor commands. It is reached through a handler registered in WebCore's empty editor client (`setEmptyEditorKeyboardEventHandler`). Alternative: a full `EditorClient` subclass (about 60 methods copied from the empty client); rejected as more code to carry for the same behaviour.
+- **The empty editor client is permissive.** Its `should*` answers are true. We are the only consumer of the empty clients in this tree.
+- **Pickers are request and answer, not blocking calls.** `onPicker` raises a request with an id; the host answers with `completePicker` or `cancelPicker`, from inside the callback or later. This fits a C ABI, async UI toolkits and tests alike. Host callbacks are queued until the engine call returns to Margen's code (see the progress log).
+- **Time input gets a host picker** although WebKit has none; the host decides whether to show one. Alternative: leave time inputs inline-only (rejected: the Phase 1 criteria list time).
+- **`cancelComposition` removes the uncommitted text** (WebCore's own leaves it). It returns false when nothing is being composed.
+- **`seekAnimations` is the animation clock.** It pauses and seeks the Web Animations objects of CSS animations and transitions. Alternative: replace WebCore's timeline clock (rejected: no supported hook; this uses the same public animation API the web platform exposes). Animations remain real-time unless seeked.
+- **Forced standards mode locks the document's compatibility mode right after parsing starts** (`setCompatibilityMode(NoQuirksMode)` then `lockCompatibilityMode()`), so both the parser and style see standards mode from the first token. The test tools turn it off with `setForceStandardsMode(false)`, because WPT's expectations include quirks mode behaviour.
+- **Scrolling is never animated** (`ScrollAnimatorEnabled` off): a wheel step or `scrollTo` lands at once, which keeps output deterministic.
+- **A page starts focused and active.** Selections and carets show without host action; `setFocused(false)` turns that off.
+- **Fork edits** are listed in the M5 progress log entry.
+

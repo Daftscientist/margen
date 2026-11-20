@@ -276,11 +276,22 @@ class EmptyDragClient final : public DragClient {
 
 #endif // ENABLE(DRAG_SUPPORT)
 
+static void (*&keyboardEventHandler())(KeyboardEvent&)
+{
+    static void (*handler)(KeyboardEvent&) = nullptr;
+    return handler;
+}
+
+void setEmptyEditorKeyboardEventHandler(void (*handler)(KeyboardEvent&))
+{
+    keyboardEventHandler() = handler;
+}
+
 class EmptyEditorClient final : public EditorClient {
     WTF_MAKE_TZONE_ALLOCATED(EmptyEditorClient);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(EmptyEditorClient);
 private:
-    bool NODELETE shouldDeleteRange(const std::optional<SimpleRange>&) final { return false; }
+    bool NODELETE shouldDeleteRange(const std::optional<SimpleRange>&) final { return true; }
     bool NODELETE smartInsertDeleteEnabled() final { return false; }
     bool NODELETE isSelectTrailingWhitespaceEnabled() const final { return false; }
     bool NODELETE isContinuousSpellCheckingEnabled() final { return false; }
@@ -289,15 +300,15 @@ private:
     void NODELETE toggleGrammarChecking() final { }
     int NODELETE spellCheckerDocumentTag() final { return -1; }
 
-    bool NODELETE shouldBeginEditing(const SimpleRange&) final { return false; }
-    bool NODELETE shouldEndEditing(const SimpleRange&) final { return false; }
+    bool NODELETE shouldBeginEditing(const SimpleRange&) final { return true; }
+    bool NODELETE shouldEndEditing(const SimpleRange&) final { return true; }
     bool NODELETE shouldInsertNode(Node&, const std::optional<SimpleRange>&, EditorInsertAction) final { return false; }
-    bool NODELETE shouldInsertText(const String&, const std::optional<SimpleRange>&, EditorInsertAction) final { return false; }
-    bool NODELETE shouldChangeSelectedRange(const std::optional<SimpleRange>&, const std::optional<SimpleRange>&, Affinity, bool) final { return false; }
+    bool NODELETE shouldInsertText(const String&, const std::optional<SimpleRange>&, EditorInsertAction) final { return true; }
+    bool NODELETE shouldChangeSelectedRange(const std::optional<SimpleRange>&, const std::optional<SimpleRange>&, Affinity, bool) final { return true; }
 
     bool NODELETE shouldApplyStyle(const StyleProperties&, const std::optional<SimpleRange>&) final { return false; }
     void NODELETE didApplyStyle() final { }
-    bool NODELETE shouldMoveRangeAfterDelete(const SimpleRange&, const SimpleRange&) final { return false; }
+    bool NODELETE shouldMoveRangeAfterDelete(const SimpleRange&, const SimpleRange&) final { return true; }
 
     void NODELETE didBeginEditing() final { }
     void NODELETE respondToChangedContents() final { }
@@ -331,7 +342,12 @@ private:
     void NODELETE undo() final { }
     void NODELETE redo() final { }
 
-    void NODELETE handleKeyboardEvent(KeyboardEvent&) final { }
+    void handleKeyboardEvent(KeyboardEvent& event) final
+    {
+        // Margen: WebCore leaves key bindings to the embedder; the embedder registers its handler here.
+        if (auto handler = keyboardEventHandler())
+            handler(event);
+    }
     void NODELETE handleInputMethodKeydown(KeyboardEvent&) final { }
 
     void NODELETE textFieldDidBeginEditing(Element&) final { }

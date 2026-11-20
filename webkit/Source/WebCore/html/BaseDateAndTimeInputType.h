@@ -158,6 +158,7 @@ private:
     void closeDateTimeChooser();
 
     void showPicker() override;
+    friend class TimeInputType; // Margen: TimeInputType::showPicker calls it
 
     RefPtr<DateTimeChooser> m_dateTimeChooser;
     RefPtr<DateTimeEditElement> m_dateTimeEditElement;

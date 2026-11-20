@@ -27,14 +27,15 @@
  * Margen: derived from Tools/TestWebKitAPI/Tests/WebCore/TestPlatformStrategies.cpp in WebKit
  * (WebKitGTK 2.54.3). Modified for Margen on 2026-11-19: renamed, and intended to become the
  * embedding layer's platform strategies (loader strategy = resource provider, pasteboard
- * strategy = clipboard hook). The loader strategy now lives in MargenLoaderStrategy.cpp (Margen-authored,
- * LGPL-2.1-or-later). The original licence above applies to this file.
+ * strategy = clipboard hook). The loader strategy now lives in MargenLoaderStrategy.cpp and the pasteboard
+ * strategy in MargenPasteboardStrategy.cpp (both Margen-authored, LGPL-2.1-or-later). The original licence above applies to this file.
  */
 
 
 #include "config.h"
 #include "MargenPlatformStrategies.h"
 
+#include "MargenClipboard.h"
 #include "MargenLoaderStrategy.h"
 
 #include <WebCore/BlobRegistry.h>
@@ -55,61 +56,6 @@ namespace Margen {
 using namespace WebCore;
 
 namespace {
-
-// Stubs for now. M4 turns the loader strategy into the resource provider and the pasteboard
-// strategy into the clipboard hook.
-class MargenPasteboardStrategy final : public PasteboardStrategy {
-public:
-#if PLATFORM(IOS_FAMILY)
-    void writeToPasteboard(const PasteboardURL&, const String&, const PasteboardContext*) final { }
-    void writeToPasteboard(const PasteboardWebContent&, const String&, const PasteboardContext*) final { }
-    void writeToPasteboard(const PasteboardImage&, const String&, const PasteboardContext*) final { }
-    void writeToPasteboard(const String&, const String&, const String&, const PasteboardContext*) final { }
-    void updateSupportedTypeIdentifiers(const Vector<String>&, const String&, const PasteboardContext*) final { }
-#endif
-#if PLATFORM(COCOA)
-    void getTypes(Vector<String>&, const String&, const PasteboardContext*) final { }
-    RefPtr<SharedBuffer> bufferForType(const String&, const String&, const PasteboardContext*) final { return nullptr; }
-    void getPathnamesForType(Vector<String>&, const String&, const String&, const PasteboardContext*) final { }
-    String stringForType(const String&, const String&, const PasteboardContext*) final { return { }; }
-    Vector<String> allStringsForType(const String&, const String&, const PasteboardContext*) final { return { }; }
-    int64_t changeCount(const String&, const PasteboardContext*) final { return 0; }
-    Color color(const String&, const PasteboardContext*) final { return { }; }
-    URL url(const String&, const PasteboardContext*) final { return { }; }
-    int getNumberOfFiles(const String&, const PasteboardContext*) final { return 0; }
-    int64_t addTypes(const Vector<String>&, const String&, const PasteboardContext*) final { return 0; }
-    int64_t setTypes(const Vector<String>&, const String&, const PasteboardContext*) final { return 0; }
-    int64_t setBufferForType(SharedBuffer*, const String&, const String&, const PasteboardContext*) final { return 0; }
-    int64_t setURL(const PasteboardURL&, const String&, const PasteboardContext*) final { return 0; }
-    int64_t setColor(const Color&, const String&, const PasteboardContext*) final { return 0; }
-    int64_t setStringForType(const String&, const String&, const String&, const PasteboardContext*) final { return 0; }
-    int64_t writeWebArchive(LegacyWebArchive&, const String&) final { return 0; }
-    bool containsURLStringSuitableForLoading(const String&, const PasteboardContext*) final { return false; }
-    String urlStringSuitableForLoading(const String&, String&, const PasteboardContext*) final { return { }; }
-#endif
-    String readStringFromPasteboard(size_t, const String&, const String&, const PasteboardContext*) final { return { }; }
-    RefPtr<SharedBuffer> readBufferFromPasteboard(std::optional<size_t>, const String&, const String&, const PasteboardContext*) final { return nullptr; }
-    URL readURLFromPasteboard(size_t, const String&, String&, const PasteboardContext*) final { return { }; }
-    std::optional<PasteboardItemInfo> informationForItemAtIndex(size_t, const String&, int64_t, const PasteboardContext*) final { return std::nullopt; }
-    std::optional<Vector<PasteboardItemInfo>> allPasteboardItemInfo(const String&, int64_t, const PasteboardContext*) final { return std::nullopt; }
-    int getPasteboardItemsCount(const String&, const PasteboardContext*) final { return 0; }
-    Vector<String> typesSafeForDOMToReadAndWrite(const String&, const String&, const PasteboardContext*) final { return { }; }
-    int64_t writeCustomData(const Vector<PasteboardCustomData>&, const String&, const PasteboardContext*) final { return 0; }
-    bool containsStringSafeForDOMToReadForType(const String&, const String&, const PasteboardContext*) final { return false; }
-#if PLATFORM(GTK) || PLATFORM(WPE)
-    Vector<String> types(const String&) final { return { }; }
-    String readTextFromClipboard(const String&, const String&) final { return { }; }
-    Vector<String> readFilePathsFromClipboard(const String&) final { return { }; }
-    RefPtr<SharedBuffer> readBufferFromClipboard(const String&, const String&) final { return nullptr; }
-    void writeToClipboard(const String&, SelectionData&&) final { }
-    void clearClipboard(const String&) final { }
-    int64_t changeCount(const String&) final { return 0; }
-#elif USE(LIBWPE)
-    void getTypes(Vector<String>&) final { }
-    void writeToPasteboard(const PasteboardWebContent&) final { }
-    void writeToPasteboard(const String&, const String&) final { }
-#endif
-};
 
 class MargenBlobRegistry final : public BlobRegistry {
 public:
@@ -136,7 +82,7 @@ public:
 class MargenPlatformStrategies final : public PlatformStrategies {
 private:
     LoaderStrategy* createLoaderStrategy() final { return Margen::createLoaderStrategy(); }
-    PasteboardStrategy* createPasteboardStrategy() final { return new MargenPasteboardStrategy; }
+    PasteboardStrategy* createPasteboardStrategy() final { return Margen::createPasteboardStrategy(); }
     MediaStrategy* createMediaStrategy() final { return new MargenMediaStrategy; }
     BlobRegistry* createBlobRegistry() final { return new MargenBlobRegistry; }
 #if ENABLE(DECLARATIVE_WEB_PUSH)
