@@ -11,3 +11,15 @@ An HTML/CSS engine based on WebKit, for native UI and server-side use. It takes 
 **Build** (Linux): `scripts/preflight.sh`, then `scripts/configure.sh` and `scripts/build.sh`.
 
 **License:** LGPL-2.1-or-later for Margen's own code; WebKit-derived files keep their own licences. See `LICENSE.md`, `NOTICE.md` and `docs/LICENSING.md`. WebKit is a trademark of Apple Inc.; Margen is not affiliated with or endorsed by Apple or the WebKit project.
+
+## Demo viewer
+
+`margen-view` (built when SDL2 is installed) is a small host over the public API:
+
+```
+build/htmlcss/bin/margen-view tests/samples/interactive.html
+build/htmlcss/bin/margen-view --screenshot out.png --size 800x600 tests/samples/hello.html   # headless, no display
+```
+
+See `docs/API-PHASE1.md` for the API it is built on.
+

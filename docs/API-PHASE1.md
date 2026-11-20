@@ -25,7 +25,7 @@ Page::completePicker(id, result) / cancelPicker(id)                         // a
 
 ## Host client
 
-All callbacks are optional (null means "ignore") and run on the engine thread, inside the call that triggered them.
+All callbacks are optional (null means "ignore") and run on the engine thread. `onNavigate` and `onPicker` are queued and delivered when the engine call that raised them returns to the engine's own code, so the host may load another document into the page, create or switch pages, or answer the picker from inside the callback. The others (`onInvalidate`, `onCursorChange`, `onFocusChange`, clipboard, `isLinkVisited`) run synchronously, inside WebCore's work: do no engine calls from them. One rule for all: never destroy a page from inside one of its own callbacks (queue it and do it after the engine call returns).
 
 | Callback | When |
 |---|---|

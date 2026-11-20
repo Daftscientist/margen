@@ -23,6 +23,7 @@
 #include <WebCore/ResourceRequest.h>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/RefCounted.h>
 #include <wtf/text/CString.h>
@@ -358,36 +359,55 @@ void MargenFrameLoaderClient::notify(const NavigationAction& action, const Resou
     if (!action.mouseEventData())
         return;
 
-    NavigationRequest info;
-    info.page = m_host.pageId();
-    CString url = request.url().string().utf8();
-    info.url = url.data();
-    info.target = target;
+    struct Captured {
+        std::string url;
+        std::string target;
+        unsigned modifiers { 0 };
+        Margen::MouseButton button { Margen::MouseButton::None };
+        bool userInitiated { false };
+    };
+    auto captured = std::make_shared<Captured>();
+    captured->url = toStd(request.url().string());
+    captured->target = target;
     if (const auto& mouse = action.mouseEventData()) {
         if (mouse->shiftKey)
-            info.modifiers |= ModShift;
+            captured->modifiers |= ModShift;
         if (mouse->ctrlKey)
-            info.modifiers |= ModCtrl;
+            captured->modifiers |= ModCtrl;
         if (mouse->altKey)
-            info.modifiers |= ModAlt;
+            captured->modifiers |= ModAlt;
         if (mouse->metaKey)
-            info.modifiers |= ModMeta;
+            captured->modifiers |= ModMeta;
         switch (mouse->button) {
         case WebCore::MouseButton::Left:
-            info.button = Margen::MouseButton::Left;
+            captured->button = Margen::MouseButton::Left;
             break;
         case WebCore::MouseButton::Middle:
-            info.button = Margen::MouseButton::Middle;
+            captured->button = Margen::MouseButton::Middle;
             break;
         case WebCore::MouseButton::Right:
-            info.button = Margen::MouseButton::Right;
+            captured->button = Margen::MouseButton::Right;
             break;
         default:
             break;
         }
-        info.userInitiated = mouse->isTrusted;
+        captured->userInitiated = mouse->isTrusted;
     }
-    client.onNavigate(client.userData, &info);
+    // Delivered after WebCore's event handling has returned: the host may reload or destroy the page.
+    ClientHost& host = m_host;
+    m_host.deferHostCall([&host, captured] {
+        const HostClient& current = host.hostClient();
+        if (!current.onNavigate)
+            return;
+        NavigationRequest info;
+        info.page = host.pageId();
+        info.url = captured->url.c_str();
+        info.target = captured->target.c_str();
+        info.modifiers = captured->modifiers;
+        info.button = captured->button;
+        info.userInitiated = captured->userInitiated;
+        current.onNavigate(current.userData, &info);
+    });
 }
 
 void MargenFrameLoaderClient::dispatchDecidePolicyForNavigationAction(const NavigationAction& action, const ResourceRequest& request, const ResourceResponse&, FormState*, const String&, std::optional<NavigationIdentifier>, std::optional<HitTestResult>&&, bool, NavigationUpgradeToHTTPSBehavior, SandboxFlags, PolicyDecisionMode, FramePolicyFunction&& function)

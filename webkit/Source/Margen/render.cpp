@@ -6,6 +6,7 @@
 // Usage: margen_render [--size WxH] input.html output.png
 
 #include "FileProvider.h"
+#include "PngWriter.h"
 #include "RenderPage.h"
 #include <cstdio>
 #include <cstdlib>
@@ -13,31 +14,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <png.h>
 #include <string>
-
-static bool writePNG(const char* path, const uint8_t* rgba, int width, int height)
-{
-    FILE* file = std::fopen(path, "wb");
-    if (!file)
-        return false;
-    png_structp png = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
-    png_infop info = png ? png_create_info_struct(png) : nullptr;
-    if (!png || !info || setjmp(png_jmpbuf(png))) {
-        png_destroy_write_struct(&png, &info);
-        std::fclose(file);
-        return false;
-    }
-    png_init_io(png, file);
-    png_set_IHDR(png, info, width, height, 8, PNG_COLOR_TYPE_RGBA, PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_DEFAULT, PNG_FILTER_TYPE_DEFAULT);
-    png_write_info(png, info);
-    for (int y = 0; y < height; ++y)
-        png_write_row(png, const_cast<png_bytep>(rgba + static_cast<size_t>(y) * width * 4));
-    png_write_end(png, nullptr);
-    png_destroy_write_struct(&png, &info);
-    std::fclose(file);
-    return true;
-}
 
 static std::string mimeTypeForPath(const std::string& path)
 {
@@ -102,17 +79,13 @@ int main(int argc, char** argv)
         std::fprintf(stderr, "render failed: %s\n", error.c_str());
         return 1;
     }
-    if (!writePNG(output, bitmap.rgba.data(), width, height)) {
+    if (!Margen::writePNG(output, bitmap.rgba.data(), width, height)) {
         std::fprintf(stderr, "cannot write %s\n", output);
         return 1;
     }
 
     // FNV-1a over the RGBA bytes: checkable evidence that a render is byte-identical across runs.
-    uint64_t hash = 1469598103934665603ULL;
-    for (uint8_t byte : bitmap.rgba) {
-        hash ^= byte;
-        hash *= 1099511628211ULL;
-    }
+    uint64_t hash = Margen::fnv1a(bitmap.rgba.data(), bitmap.rgba.size());
     std::printf("margen_render: wrote %s (%dx%d) fnv1a=%016llx\n", output, width, height, static_cast<unsigned long long>(hash));
     return 0;
 }

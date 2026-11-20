@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Margen viewer demo</title>
+<style>
+  body { margin: 0; font: 16px sans-serif; background: #f4f6f8; color: #222 }
+  header { position: absolute; left: 0; top: 0; right: 0; height: 40px; line-height: 40px; background: #2d6cdf; color: #fff; padding-left: 16px }
+  .btn { position: absolute; top: 56px; width: 110px; height: 28px; line-height: 28px; text-align: center; background: #e1e9fb; border-radius: 4px; text-decoration: none; color: #1b4fb8 }
+  .btn:hover { background: #bcd0fa }
+  .btn:visited { color: #6a1b9a }
+  #b1 { left: 16px } #b2 { left: 140px }
+  #name { position: absolute; left: 16px; top: 100px; width: 220px; height: 24px; padding: 2px 4px; font: 16px sans-serif }
+  #cb { position: absolute; left: 260px; top: 104px; margin: 0; width: 16px; height: 16px }
+  #cbl { position: absolute; left: 284px; top: 100px; line-height: 24px }
+  #cb:checked ~ #state { background: #2f9e44 }
+  #state { position: absolute; left: 420px; top: 100px; width: 24px; height: 24px; background: #e03131 }
+  #pick { position: absolute; left: 16px; top: 150px; width: 120px; height: 34px; font: 16px sans-serif }
+  #col { position: absolute; left: 160px; top: 150px; width: 60px; height: 28px; padding: 0 }
+  #para { position: absolute; left: 16px; top: 200px; margin: 0; font-size: 18px }
+  #tall { position: absolute; left: 16px; top: 260px; width: 400px; height: 900px; background: linear-gradient(#ffffff, #b9c3e6); padding: 8px; box-sizing: border-box }
+</style>
+</head>
+<body>
+<header>Margen viewer demo</header>
+<a id="b1" class="btn" href="interactive-next.html">Next page</a>
+<a id="b2" class="btn" href="interactive-next.html" target="other">Other page</a>
+<input id="name" type="text" placeholder="Type here">
+<input id="cb" type="checkbox"><label id="cbl" for="cb">check me</label><div id="state"></div>
+<select id="pick"><option>Alpha</option><option>Beta</option><option>Gamma</option></select>
+<input id="col" type="color" value="#2d6cdf">
+<p id="para">Select this sentence with the mouse and copy it.</p>
+<div id="tall">Scroll down to see the gradient.</div>
+</body>
+</html>

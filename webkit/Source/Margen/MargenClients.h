@@ -47,6 +47,9 @@ public:
     virtual uint32_t openPicker(PickerSpec&&, PendingPicker&&) = 0;
     // The element side went away: forget the request without calling anything.
     virtual void closePicker(uint32_t id) = 0;
+    // Queues a host callback to run once the engine call in progress returns to Margen's own code, so the
+    // host may reload or destroy the page from inside the callback.
+    virtual void deferHostCall(std::function<void()>&&) = 0;
 };
 
 // Starts from WebCore's do-nothing chrome client and forwards what the host cares about.

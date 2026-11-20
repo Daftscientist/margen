@@ -108,6 +108,7 @@ struct Page::Impl final : public ClientHost {
     }
     uint32_t openPicker(PickerSpec&&, PendingPicker&&) final;
     void closePicker(uint32_t pickerId) final { pickers.erase(pickerId); }
+    void deferHostCall(std::function<void()>&& work) final { deferred.push_back(std::move(work)); }
     // Host callbacks that were queued while WebCore was in the middle of an operation run once it is back
     // in our code (see openPicker).
     void flushHostCallbacks();
@@ -303,6 +304,8 @@ void Page::Impl::settleAndLayout()
     if (document)
         document->updateLayoutIgnorePendingStylesheets();
     view->updateLayoutAndStyleIfNeededRecursive();
+    // WebCore is not on the stack here: deliver queued host callbacks (navigation and picker requests).
+    flushHostCallbacks();
 }
 
 Page::Page() = default;

@@ -16,7 +16,7 @@ report() { # name status detail
 todo() { report "$1" TODO "$2 (check not implemented yet)"; }
 
 # D1 Build: Release build of every Margen target; our own code builds with -Wall -Wextra -Werror (set in CMake).
-if JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features margen_snapshot >/tmp/check-d1.log 2>&1; then
+if JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features margen_snapshot margen_drive margen_view >/tmp/check-d1.log 2>&1; then
   report D1 PASS "all Margen targets build in Release"
 else
   report D1 FAIL "build failed, see /tmp/check-d1.log"
@@ -63,7 +63,12 @@ fi
 
 todo D8 "full tier under ASan and UBSan"
 todo D9 "fuzz smoke"
-todo D10 "viewer and headless screenshots"
+# D10 Viewer: headless screenshots byte-identical across runs; scripted SDL window session (offscreen and X11 under Xvfb).
+if scripts/check-viewer.sh >/tmp/check-d10.log 2>&1; then
+  report D10 PASS "$(grep -E 'headless screenshots|scripted session' /tmp/check-d10.log | tr '\n' ';')"
+else
+  report D10 FAIL "viewer check failed, see /tmp/check-d10.log"
+fi
 todo D11 "docs/PHASE1-REPORT.md with an empty known-issues section"
 todo D12 "hygiene: clean tree, STUBS.md only Phase 2 entries"
 # D13 Snapshot and profiles: generated header current, F24 to F28 pass, and (M9) core and full profiles build and pass.

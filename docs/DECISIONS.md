@@ -53,3 +53,10 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **A page starts focused and active.** Selections and carets show without host action; `setFocused(false)` turns that off.
 - **Fork edits** are listed in the M5 progress log entry.
 
+## 2026-11-20, M6: viewer decisions
+
+- **The viewer is a host, not part of the engine.** It uses only `margen.h` (plus the shared file provider and PNG writer) and builds only when SDL2 is present. Phase 2 bindings are written against the same surface.
+- **Navigation and picker callbacks are queued** until the engine call returns to Margen's own code. Found while writing the viewer (a link click reloaded the page inside its own event). Alternative: tell hosts to defer themselves (rejected: every host and every language binding would have to rediscover it).
+- **Select and colour popups are rendered by the engine** as small pages instead of drawing widgets with SDL (SDL has no text rendering). It keeps the viewer free of a second UI toolkit and shows the architecture working.
+- **A scripted window mode (`--events`)** exists so the SDL input path is testable without a display (offscreen driver) and with a real X11 window (Xvfb). Frames are engine output, so they are identical across video drivers; the check asserts it.
+

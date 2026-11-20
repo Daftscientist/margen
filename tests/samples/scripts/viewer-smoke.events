@@ -1,0 +1,24 @@
+# Scripted session for margen-view (window mode): hover, text input, checkbox, select popup, scroll, resize, link.
+# Run: SDL_VIDEODRIVER=offscreen margen-view --size 600x400 --events tests/samples/scripts/viewer-smoke.events --screenshot-dir build/view tests/samples/interactive.html
+shot v-start.png
+move 70 70
+shot v-hover.png
+click 100 112
+text hello
+key Backspace
+shot v-typed.png
+click 268 112
+shot v-checked.png
+click 40 164
+shot v-select-open.png
+click 40 215
+shot v-select-chosen.png
+scroll 200
+shot v-scrolled.png
+size 400 300
+shot v-resized.png
+size 600 400
+scroll -400
+click 70 70
+shot v-next-page.png
+quit
