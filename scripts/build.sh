@@ -3,6 +3,9 @@
 # Usage: scripts/build.sh [target...]        env: BUILD_DIR, JOBS, MEM_HIGH, MEM_MAX
 # Logs memory samples to $BUILD_DIR/mem.log every 30 s (evidence for peak-memory reporting).
 set -euo pipefail
+# One build at a time in a build tree (several agents may ask for builds): take a lock, wait if needed.
+exec 9>"/tmp/margen-build.lock"
+flock 9
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 BUILD_DIR="${BUILD_DIR:-$PROJECT_ROOT/build/htmlcss}"
