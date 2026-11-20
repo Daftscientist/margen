@@ -29,6 +29,7 @@
 #include "Logging.h"
 #include <wtf/CrossThreadCopier.h>
 #include <wtf/URL.h>
+#include <wtf/JSONValues.h>
 
 using JSC::DataView;
 

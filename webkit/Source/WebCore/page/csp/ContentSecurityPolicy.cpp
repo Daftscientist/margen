@@ -62,6 +62,7 @@
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/StringParsingBuffer.h>
 #include <wtf/text/TextPosition.h>
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
 using namespace Inspector;

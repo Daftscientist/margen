@@ -31,6 +31,7 @@
 #include <wtf/CheckedArithmetic.h>
 #include <wtf/Forward.h>
 #include <wtf/MathExtras.h>
+#include <wtf/JSONValues.h>
 
 #if USE(CG)
 typedef struct CGSize CGSize;

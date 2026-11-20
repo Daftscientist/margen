@@ -181,6 +181,7 @@
 
 #if ENABLE(MEDIA_SESSION_COORDINATOR)
 #include "EventTarget.h"
+#include <wtf/JSONValues.h>
 #endif
 
 #if RELEASE_LOG_DISABLED

@@ -29,6 +29,7 @@
 #include "IntPoint.h"
 #include <wtf/text/TextStream.h>
 #include <wtf/text/WTFString.h>
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
 

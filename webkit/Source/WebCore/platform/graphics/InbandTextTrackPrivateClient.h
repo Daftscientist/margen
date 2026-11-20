@@ -35,6 +35,7 @@
 
 #if ENABLE(DATACUE_VALUE)
 #include <WebCore/SerializedPlatformDataCue.h>
+#include <wtf/JSONValues.h>
 #endif
 
 namespace WebCore {

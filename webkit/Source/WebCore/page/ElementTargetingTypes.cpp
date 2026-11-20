@@ -27,6 +27,7 @@
 #include "ElementTargetingTypes.h"
 
 #include "SharedBuffer.h"
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
 

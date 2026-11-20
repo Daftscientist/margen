@@ -29,6 +29,7 @@
 #include <WebCore/PCMTokens.h>
 #include <WebCore/RegistrableDomain.h>
 #include <wtf/URL.h>
+#include <wtf/JSONValues.h>
 
 namespace WebCore::PCM {
 

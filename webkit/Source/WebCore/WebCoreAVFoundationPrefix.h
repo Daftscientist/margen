@@ -46,6 +46,7 @@
 #include <wtf/cocoa/TypeCastsCocoa.h>
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/TextStream.h>
+#include <wtf/JSONValues.h>
 
 #import <AVFoundation/AVFoundation.h>
 #import <QuartzCore/QuartzCore.h>

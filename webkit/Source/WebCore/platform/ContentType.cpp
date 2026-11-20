@@ -30,6 +30,7 @@
 #include "MIMETypeRegistry.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/URL.h>
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
 

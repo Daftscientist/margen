@@ -31,6 +31,7 @@
 #include "SecurityPolicyViolationEvent.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
 

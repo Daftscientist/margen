@@ -34,6 +34,7 @@
 
 #if PLATFORM(IOS_FAMILY)
 #include <CoreGraphics/CoreGraphics.h>
+#include <wtf/JSONValues.h>
 #endif
 
 #if USE(CG)

@@ -33,6 +33,7 @@
 #include <limits>
 #include <math.h>
 #include <wtf/text/TextStream.h>
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
 

@@ -186,6 +186,7 @@
 #include "Widget.h"
 #include "WindowOrWorkerGlobalScope.h"
 #include "WritingDirection.h"
+#include <wtf/JSONValues.h>
 
 
 #define new ("if you use new/delete make sure to include config.h at the top of the file"())

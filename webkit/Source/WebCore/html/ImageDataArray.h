@@ -30,6 +30,7 @@
 
 #include <WebCore/ImageDataPixelFormat.h>
 #include <optional>
+#include <wtf/JSONValues.h>
 
 namespace WebCore {
 
