@@ -129,3 +129,9 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 
 - **Areas of concern:** Core (HTML/CSS in, laid-out document and snapshot out), Graphics (fonts, image decoding, painting, raster), Runtime (a live page: input, focus, editing, scrolling, forms, animation clock), View (window, event translation, popups, clipboard, cursors, link policy). The callbacks between Runtime and View are the embedder interface: not part of the normal app-facing API; only replacers of the View layer use them.
 - **Planned change (after M8, before the C ABI):** split margen.h into those areas (four headers or clearly named sections), move the callbacks under an explicit Embedder interface, and package the interaction layer now in margen-view (popups, input translation) as a reusable View library so bindings in other languages get webview-standard behaviour by default. Phase 1 acceptance is unchanged.
+
+## 2026-11-21: Phase 2 shape: stage crates over handles into one native engine (user decision, see docs/ARCHITECTURE-PHASE2.md)
+
+- **Decided:** the Rust workspace is a set of typed stage views over stable document handles, implemented through C++ bindings (the C ABI) without rewriting WebCore; no serialization between stages (JSON and FlatBuffers are export formats); stop-at-a-stage independence; pagerun is optional; hostbridge holds the contract only and pageview (or other adapters) the OS implementations; pixpaint may later split into command generation and rasterisation (display list as the interface).
+- **Recorded limits:** style and render tree update together in WebCore; one engine per process on the main thread; stylesheet objects are native handles, not a Rust AST.
+- **Schedule:** after Phase 1 closes; the clean branch is rust-workspace.
