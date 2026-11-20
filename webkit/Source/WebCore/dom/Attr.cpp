@@ -37,7 +37,6 @@
 #include "StyledElement.h"
 #include "TextNodeTraversal.h"
 #include "TreeScopeInlines.h"
-#include "TrustedType.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/AtomString.h>
 
@@ -83,27 +82,7 @@ Attr::~Attr()
 ExceptionOr<void> Attr::setValue(const AtomString& value)
 {
     if (RefPtr element = m_element.get()) {
-        auto verifiedValue = value;
-        if (protect(document())->contextDocument().requiresTrustedTypes()) {
-            auto type = trustedTypeForAttribute(element->nodeName(), qualifiedName().localName(),
-                element->namespaceURI(), qualifiedName().namespaceURI());
-            if (!type.attributeType.isNull()) {
-                auto compliantValue = trustedTypesCompliantAttributeValue(protect(protect(document())->contextDocument()), type.attributeType, value,
-                    type.sink);
-                if (compliantValue.hasException())
-                    return compliantValue.releaseException();
-
-                verifiedValue = compliantValue.releaseReturnValue();
-
-                element = m_element.get();
-                if (!element) {
-                    m_standaloneValue = WTF::move(verifiedValue);
-                    return { };
-                }
-            }
-        }
-
-        element->setAttribute(qualifiedName(), verifiedValue);
+        element->setAttribute(qualifiedName(), value);
     } else
         m_standaloneValue = value;
 

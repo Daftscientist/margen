@@ -57,7 +57,6 @@
 #include "SVGSVGElement.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
-#include "SocketProvider.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/text/TextStream.h>

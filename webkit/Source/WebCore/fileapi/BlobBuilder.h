@@ -33,11 +33,6 @@
 #include "BlobPart.h"
 #include "EndingType.h"
 
-namespace JSC {
-class ArrayBuffer;
-class ArrayBufferView;
-}
-
 namespace WebCore {
 
 class Blob;
@@ -47,8 +42,6 @@ class BlobBuilder {
 public:
     BlobBuilder(EndingType);
 
-    void append(Ref<JSC::ArrayBuffer>&&);
-    void append(Ref<JSC::ArrayBufferView>&&);
     void append(Ref<Blob>&&);
     void append(const String& text);
     void append(Ref<FragmentedSharedBuffer>&&);

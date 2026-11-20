@@ -34,7 +34,6 @@
 #include "Element.h"
 #include "FixedContainerEdges.h"
 #include "FrameSnapshotting.h"
-#include "HTMLIFrameElement.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "ImageBuffer.h"
@@ -98,15 +97,6 @@ static bool isValidSampleLocation(Document& document, const IntPoint& location)
                     return false;
             }
         }
-
-        // Skip `<canvas>` but only if they've been drawn into. Guess this by seeing if there's already
-        // a `CanvasRenderingContext`, which is only created by JavaScript.
-        if (RefPtr canvas = dynamicDowncast<HTMLCanvasElement>(*element); canvas && canvas->renderingContext())
-            return false;
-
-        // Skip 3rd-party `<iframe>` as the content likely won't match the rest of the page.
-        if (is<HTMLIFrameElement>(*element))
-            return false;
     }
 
     return true;

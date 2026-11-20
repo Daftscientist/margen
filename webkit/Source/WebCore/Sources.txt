@@ -45,7 +45,6 @@ accessibility/AXTextRun.cpp
 accessibility/AXTextStateChangeIntent.cpp
 accessibility/AXTreeStore.cpp
 accessibility/AXUtilities.cpp
-accessibility/AXAttachmentHelpers.cpp
 accessibility/AXImageMapHelpers.cpp
 accessibility/AXListHelpers.cpp @header:RenderStyleGetters
 accessibility/AccessibilityListBoxOption.cpp @header:RenderStyleGetters
@@ -110,7 +109,6 @@ css/CSSBorderImageSliceValue.cpp
 css/CSSBorderImageSourceValue.cpp
 css/CSSBorderImageWidthValue.cpp
 css/CSSBoxShadowPropertyValue.cpp
-css/CSSCanvasValue.cpp
 css/CSSClipValue.cpp
 css/CSSColorImageValue.cpp
 css/CSSColorSchemeValue.cpp
@@ -477,7 +475,6 @@ dom/ChildListMutationScope.cpp
 dom/ChildNodeList.cpp
 dom/ClassCollection.cpp
 dom/ClipboardEvent.cpp
-dom/CollectionIndexCache.cpp
 dom/CommandEvent.cpp
 dom/Comment.cpp
 dom/ComposedTreeIterator.cpp
@@ -707,7 +704,6 @@ editing/markup.cpp @header:RenderStyleGetters
 fileapi/AsyncFileStream.cpp
 fileapi/Blob.cpp
 fileapi/BlobBuilder.cpp
-fileapi/BlobCallback.cpp
 fileapi/BlobURL.cpp
 fileapi/File.cpp
 fileapi/FileList.cpp
@@ -977,20 +973,16 @@ layout/layouttree/LayoutInlineTextBox.cpp
 layout/layouttree/LayoutTreeBuilder.cpp @header:RenderStyleGetters
 loader/ApplicationManifestLoader.cpp
 loader/AttributionTriggerData.cpp
-loader/COEPInheritenceViolationReportBody.cpp
-loader/CORPViolationReportBody.cpp
 loader/CanvasActivityRecord.cpp
 loader/ContentFilter.cpp
 loader/CookieJar.cpp
 loader/CrossOriginAccessControl.cpp
 loader/CrossOriginEmbedderPolicy.cpp
 loader/CrossOriginOpenerPolicy.cpp
-loader/CrossOriginPreflightChecker.cpp
 loader/CrossOriginPreflightResultCache.cpp
 loader/CustomHeaderFields.cpp @no-unify-when(bundle<=8)
 loader/DefaultResourceLoadPriority.cpp
 loader/DocumentLoader.cpp
-loader/DocumentThreadableLoader.cpp
 loader/DocumentWriter.cpp
 loader/DocumentPrefetcher.cpp
 loader/EmptyClients.cpp
@@ -1030,22 +1022,11 @@ loader/ResourceLoadNotifier.cpp
 loader/ResourceLoadObserver.cpp
 loader/ResourceLoadStatistics.cpp
 loader/ResourceLoader.cpp
-loader/ResourceMonitor.cpp
-loader/ResourceMonitorChecker.cpp
-loader/ResourceMonitorPersistence.cpp
-loader/ResourceMonitorThrottler.cpp
-loader/ResourceMonitorThrottlerHolder.cpp
-loader/ResourceTiming.cpp
-loader/ResourceTimingInformation.cpp
-loader/ServerTiming.cpp
-loader/ServerTimingParser.cpp
 loader/SinkDocument.cpp
 loader/SpeculationRules.cpp
-loader/SubframeLoader.cpp @header:RenderStyleGetters
 loader/SubresourceIntegrity.cpp
 loader/SubresourceLoader.cpp
 loader/TextResourceDecoder.cpp
-loader/ThreadableLoader.cpp
 loader/archive/Archive.cpp
 loader/archive/ArchiveFactory.cpp
 loader/archive/ArchiveResource.cpp
@@ -1090,7 +1071,6 @@ page/DiagnosticLoggingKeys.cpp
 page/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
 page/EditorClient.cpp
-page/ElementTargetingController.cpp @header:RenderStyleGetters @cost:10
 page/ElementTargetingTypes.cpp
 page/EventHandler.cpp @header:RenderStyleGetters @cost:11
 page/FocusController.cpp
@@ -1170,7 +1150,6 @@ page/csp/ContentSecurityPolicyResponseHeaders.cpp
 page/csp/ContentSecurityPolicySource.cpp
 page/csp/ContentSecurityPolicySourceList.cpp
 page/csp/ContentSecurityPolicySourceListDirective.cpp
-page/csp/ContentSecurityPolicyTrustedTypesDirective.cpp
 page/scrolling/AsyncScrollingCoordinator.cpp @header:RenderStyleGetters @cost:6
 page/scrolling/ScrollAnchoringController.cpp @header:RenderStyleGetters @cost:6
 page/scrolling/ScrollLatchingController.cpp
@@ -1210,9 +1189,6 @@ page/scrolling/ScrollingTreeViewportConstrainedNode.cpp
 page/scrolling/ThreadedScrollingCoordinator.cpp
 page/scrolling/ThreadedScrollingTree.cpp
 page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
-page/text-extraction/TextExtraction.cpp @header:RenderStyleGetters @cost:12
-page/text-extraction/TextExtractionScriptFiltering.cpp @header:RenderStyleGetters
-page/text-extraction/TextExtractionTypes.cpp
 platform/BoxExtents.cpp
 platform/CaretAnimator.cpp
 platform/CommonAtomStrings.cpp
@@ -1243,7 +1219,6 @@ platform/Logging.cpp
 platform/LowPowerModeNotifier.cpp
 platform/MIMETypeRegistry.cpp
 platform/MainThreadSharedTimer.cpp
-platform/MediaStrategy.cpp
 platform/NotImplemented.cpp
 platform/Pasteboard.cpp
 platform/PasteboardCustomData.cpp
@@ -1260,7 +1235,6 @@ platform/ProcessIdentity.cpp
 platform/PublicSuffixStore.cpp
 platform/ReferrerPolicy.cpp
 platform/RunLoopObserver.cpp
-platform/ScreenOrientationManager.cpp
 platform/ScrollAlignment.cpp
 platform/ScrollAnimation.cpp
 platform/ScrollAnimationKeyboard.cpp
@@ -1460,7 +1434,6 @@ platform/graphics/SystemFontDatabase.cpp
 platform/graphics/TextRun.cpp
 platform/graphics/TextTransform.cpp
 platform/graphics/TransparencyLayerContextSwitcher.cpp
-platform/graphics/TypedArrayPixelBuffer.cpp
 platform/graphics/VelocityData.cpp
 platform/graphics/WOFFFileFormat.cpp
 platform/graphics/WidthIterator.cpp
@@ -1651,7 +1624,6 @@ rendering/PointerEventsHitRules.cpp
 rendering/PositionedLayoutConstraints.cpp @header:RenderStyleGetters @cost:6
 rendering/ReferencedSVGResources.cpp @header:RenderStyleGetters @cost:6
 rendering/RegionContext.cpp
-rendering/RenderAttachment.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderBlock.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderBlockFlow.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderBox.cpp @header:RenderStyleGetters @cost:10
@@ -1661,20 +1633,14 @@ rendering/RenderCombineText.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderCounter.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderDeprecatedFlexibleBox.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderElement.cpp @header:RenderStyleGetters @cost:12
-rendering/RenderEmbeddedObject.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderFileUploadControl.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderFlexibleBox.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderFragmentContainer.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderFragmentContainerSet.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderFragmentedFlow.cpp @header:RenderStyleGetters @cost:6
-rendering/RenderFrame.cpp @header:RenderStyleGetters @cost:5
-rendering/RenderFrameBase.cpp @header:RenderStyleGetters @cost:5
-rendering/RenderFrameSet.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderGeometryMap.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderGrid.cpp @header:RenderStyleGetters @cost:7
-rendering/RenderHTMLCanvas.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderHighlight.cpp
-rendering/RenderIFrame.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderImage.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderImageResource.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderInline.cpp @header:RenderStyleGetters @cost:7
@@ -1692,11 +1658,8 @@ rendering/RenderLineBreak.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderListBox.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderListItem.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderListMarker.cpp @header:RenderStyleGetters @cost:8
-rendering/RenderMarquee.cpp @header:RenderStyleGetters @cost:5
-rendering/RenderMedia.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderMenuList.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderMeter.cpp @header:RenderStyleGetters @cost:5
-rendering/RenderModel.cpp
 rendering/RenderMultiColumnFlow.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderMultiColumnSet.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderMultiColumnSpannerPlaceholder.cpp @header:RenderStyleGetters @cost:6
@@ -1729,7 +1692,6 @@ rendering/RenderTreeAsText.cpp @header:RenderStyleGetters
 rendering/RenderTreeOrder.cpp
 rendering/RenderTreeMutationDisallowedScope.cpp
 rendering/RenderVTTCue.cpp @header:RenderStyleGetters
-rendering/RenderVideo.cpp @header:RenderStyleGetters
 rendering/RenderView.cpp @header:RenderStyleGetters
 rendering/RenderViewTransitionCapture.cpp @header:RenderStyleGetters
 rendering/RenderWidget.cpp @header:RenderStyleGetters
@@ -2052,7 +2014,6 @@ style/values/grid/StyleGridTrackBreadth.cpp
 style/values/grid/StyleGridTrackSize.cpp
 style/values/grid/StyleGridTrackSizes.cpp
 style/values/images/kinds/StyleCachedImage.cpp @header:RenderStyleGetters @cost:6
-style/values/images/kinds/StyleCanvasImage.cpp @header:RenderStyleGetters @cost:6
 style/values/images/kinds/StyleCrossfadeImage.cpp
 style/values/images/kinds/StyleCursorImage.cpp
 style/values/images/kinds/StyleFilterImage.cpp @header:RenderStyleGetters @cost:6
@@ -2342,9 +2303,7 @@ CSSValueKeywords.cpp
 ColorData.cpp
 DocumentSyncClient.cpp
 DocumentSyncData.cpp
-EventFactory.cpp
 EventNames.cpp
-EventTargetFactory.cpp
 FrameTreeSyncClient.cpp
 FrameTreeSyncData.cpp
 HTMLElementFactory.cpp

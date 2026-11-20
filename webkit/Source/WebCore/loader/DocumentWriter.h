@@ -46,10 +46,9 @@ class DocumentWriter {
 public:
     DocumentWriter() = default;
 
-    void replaceDocumentWithResultOfExecutingJavascriptURL(const String&, Document* ownerDocument);
 
     WEBCORE_EXPORT bool begin();
-    bool begin(const URL&, bool dispatchWindowObjectAvailable = true, Document* ownerDocument = nullptr, std::optional<ScriptExecutionContextIdentifier> = std::nullopt, const NavigationAction* triggeringAction = nullptr);
+    bool begin(const URL&, std::optional<ScriptExecutionContextIdentifier> = std::nullopt, const NavigationAction* triggeringAction = nullptr);
     void addData(const SharedBuffer&);
     WEBCORE_EXPORT void insertDataSynchronously(const String&); // For an internal use only to prevent the parser from yielding.
     WEBCORE_EXPORT void end();

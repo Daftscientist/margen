@@ -89,7 +89,6 @@
 #include <wtf/unicode/CharacterNames.h>
 
 #if ENABLE(PDFJS)
-#include "PDFJSDocument.h"
 #endif
 
 #if ENABLE(SERVICE_CONTROLS)
@@ -192,7 +191,7 @@ static void prepareContextForQRCode(ContextMenuContext& context)
 
     RefPtr<Element> element;
     for (Ref lineage : lineageOfType<Element>(*nodeElement)) {
-        if (isAnyOf<HTMLTableElement, HTMLCanvasElement, HTMLImageElement, SVGSVGElement>(lineage)) {
+        if (isAnyOf<HTMLTableElement, HTMLImageElement, SVGSVGElement>(lineage)) {
             element = lineage.ptr();
             break;
         }
@@ -256,9 +255,6 @@ std::unique_ptr<ContextMenu> ContextMenuController::maybeCreateContextMenu(Event
 
 void ContextMenuController::showContextMenu(Event& event)
 {
-    if ((!m_menuProvider || protect(m_menuProvider)->contextMenuContextType() == ContextMenuContext::Type::ContextMenu) && m_page->settings().developerExtrasEnabled())
-        addDebuggingItems();
-
     event.setDefaultHandled();
 }
 
@@ -637,10 +633,6 @@ void ContextMenuController::contextMenuItemSelected(ContextMenuAction action, co
         protect(frame->editor())->toggleAutomaticSpellingCorrection();
         break;
 #endif
-    case ContextMenuItemTagInspectElement:
-        if (RefPtr page = frame->page())
-            page->inspectorController().inspect(protect(m_context.hitTestResult().innerNonSharedNode()));
-        break;
     case ContextMenuItemTagDictationAlternative:
         protect(frame->editor())->applyDictationAlternative(title);
         break;
@@ -1260,8 +1252,6 @@ void ContextMenuController::populate()
                 appendItem(SpeechMenuItem, m_contextMenu.get());
 #endif                
             } else {
-                if (!(page && (page->inspectorController().inspectionLevel() > 0 || page->inspectorController().hasRemoteFrontend()))) {
-
                 // In GTK and WPE unavailable items are not hidden but insensitive.
 #if PLATFORM(GTK) || PLATFORM(WPE)
                 appendItem(BackItem, m_contextMenu.get());
@@ -1285,7 +1275,6 @@ void ContextMenuController::populate()
                         appendItem(ReloadItem, m_contextMenu.get());
                 }
 #endif
-                }
 
                 if (page && !isMainFrame && !isPDFJSDocument)
                     appendItem(OpenFrameItem, m_contextMenu.get());
@@ -1501,40 +1490,6 @@ void ContextMenuController::populate()
         appendItem(*separatorItem(), m_contextMenu.get());
     }
 #endif
-}
-
-void ContextMenuController::addDebuggingItems()
-{
-    RefPtr node = m_context.hitTestResult().innerNonSharedNode();
-    if (!node)
-        return;
-
-    RefPtr frame = node->document().frame();
-    if (!frame)
-        return;
-
-    RefPtr page = frame->page();
-    if (!page)
-        return;
-    ASSERT(page->inspectorController().enabled());
-
-#if ENABLE(PDFJS)
-    if (RefPtr ownerElement = frame->ownerElement(); ownerElement && ownerElement->document().isPDFJSDocument())
-        return;
-#endif
-
-    if (m_contextMenu && !m_contextMenu->items().isEmpty())
-        appendItem(*separatorItem(), m_contextMenu.get());
-
-    ContextMenuItem InspectElementItem(ContextMenuItemType::Action, ContextMenuItemTagInspectElement, contextMenuItemTagInspectElement());
-    appendItem(InspectElementItem, m_contextMenu.get());
-
-#if ENABLE(VIDEO)
-    if (page->settings().showMediaStatsContextMenuItemEnabled() && !m_context.hitTestResult().absoluteMediaURL().isEmpty()) {
-        ContextMenuItem ShowMediaStats(ContextMenuItemType::CheckableAction, ContextMenuItemTagShowMediaStats, contextMenuItemTagShowMediaStats());
-        appendItem(ShowMediaStats, m_contextMenu.get());
-    }
-#endif // ENABLE(VIDEO)
 }
 
 bool ContextMenuController::shouldEnableCopyLinkWithHighlight() const

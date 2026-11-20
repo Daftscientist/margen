@@ -94,7 +94,6 @@ class ResourceLoader;
 class FragmentedSharedBuffer;
 class SubresourceLoader;
 class SubstituteResource;
-class UserContentProvider;
 class UserContentURLPattern;
 
 struct IntegrityPolicy;
@@ -303,7 +302,6 @@ public:
     const NavigationAction& triggeringAction() const { return m_triggeringAction; }
     NavigationAction& triggeringAction() { return m_triggeringAction; }
     void setTriggeringAction(NavigationAction&&);
-    void setTriggeringNavigationAPIType(NavigationNavigationType type) { m_triggeringAction.setNavigationAPIType(type); };
 
     void setOverrideEncoding(const String& encoding) { m_overrideEncoding = encoding; }
     void setLastCheckedRequest(ResourceRequest&& request) { m_lastCheckedRequest = WTF::move(request); }
@@ -415,7 +413,6 @@ public:
     void setInlineMediaPlaybackPolicy(InlineMediaPlaybackPolicy policy) { m_inlineMediaPlaybackPolicy = policy; }
 
     struct WebpagePreferences {
-        RefPtr<UserContentProvider> userContentProvider;
         String overrideReferrerForAllRequests;
     };
     const WebpagePreferences& preferences() const LIFETIME_BOUND { return m_preferences; }

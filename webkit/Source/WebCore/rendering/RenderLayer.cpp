@@ -112,7 +112,6 @@
 #include "RenderLayerModelObjectInlines.h"
 #include "RenderLayerSVGAdditionsInlines.h"
 #include "RenderLayerScrollableArea.h"
-#include "RenderMarquee.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderObjectInlines.h"
 #include "RenderReplica.h"

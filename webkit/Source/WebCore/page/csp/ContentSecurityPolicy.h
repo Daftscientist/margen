@@ -41,11 +41,6 @@
 #include <wtf/text/OrdinalNumber.h>
 #include <wtf/text/TextPosition.h>
 
-namespace JSC {
-class CallFrame;
-class JSGlobalObject;
-}
-
 namespace PAL {
 class TextEncoding;
 }
@@ -56,28 +51,11 @@ class OrdinalNumber;
 
 namespace WebCore {
 
-// CodePosition captures source file location for CSP violation reporting.
-// This is used to preserve source location across async boundaries (e.g., microtasks).
-struct CodePosition {
-    String sourceURL;
-    OrdinalNumber line;
-    OrdinalNumber column;
-
-    CodePosition() = default;
-    CodePosition(const String& url, OrdinalNumber l, OrdinalNumber c)
-        : sourceURL(url), line(l), column(c) { }
-    CodePosition(const String& url, const TextPosition& pos)
-        : sourceURL(url), line(pos.m_line), column(pos.m_column) { }
-
-    bool isEmpty() const { return sourceURL.isEmpty() && line == OrdinalNumber::beforeFirst(); }
-};
-
 class ContentSecurityPolicyDirective;
 class ContentSecurityPolicyDirectiveList;
 class ContentSecurityPolicySource;
 class DOMStringList;
 class Element;
-class JSWindowProxy;
 class LocalFrame;
 class ResourceRequest;
 class ScriptExecutionContext;
@@ -87,7 +65,6 @@ enum class ParserInserted : bool { No, Yes };
 static constexpr unsigned bitWidthOfParserInserted = 1;
 static_assert(static_cast<unsigned>(ParserInserted::Yes) <= ((1U << bitWidthOfParserInserted) - 1));
 
-enum class LogToConsole : bool { No, Yes };
 enum class CheckUnsafeHashes : bool { No, Yes };
 
 typedef Vector<std::unique_ptr<ContentSecurityPolicyDirectiveList>> CSPDirectiveListVector;
@@ -98,17 +75,6 @@ enum class ContentSecurityPolicyModeForExtension : uint8_t {
     ManifestV3
 };
 
-enum class AllowTrustedTypePolicy : uint8_t {
-    Allowed,
-    DisallowedName,
-    DisallowedDuplicateName,
-};
-
-enum class IncludeReportOnlyPolicies : bool {
-    Yes,
-    No
-};
-
 using HashAlgorithmSet = uint8_t;
 using HashAlgorithmSetCollection = FixedVector<std::pair<HashAlgorithmSet, FixedVector<String>>>;
 
@@ -117,7 +83,7 @@ class ContentSecurityPolicy final : public CanMakeThreadSafeCheckedPtr<ContentSe
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(ContentSecurityPolicy);
 public:
     explicit ContentSecurityPolicy(URL&&, ScriptExecutionContext&);
-    WEBCORE_EXPORT explicit ContentSecurityPolicy(URL&&, ContentSecurityPolicyClient*, ReportingClient*);
+    WEBCORE_EXPORT explicit ContentSecurityPolicy(URL&&, ContentSecurityPolicyClient*);
     WEBCORE_EXPORT ~ContentSecurityPolicy();
 
     enum class ShouldMakeIsolatedCopy : bool { No, Yes };
@@ -125,8 +91,6 @@ public:
     void inheritHeadersFrom(const ContentSecurityPolicyResponseHeaders&);
     void copyUpgradeInsecureRequestStateFrom(const ContentSecurityPolicy&, ShouldMakeIsolatedCopy = ShouldMakeIsolatedCopy::No);
     void createPolicyForPluginDocumentFrom(const ContentSecurityPolicy&);
-
-    void didCreateWindowProxy(JSWindowProxy&) const;
 
     enum class PolicyFrom {
         API,
@@ -149,8 +113,6 @@ public:
     bool allowInlineScript(const String& contextURL, const TextPosition& contextPosition, StringView scriptContent, Element&, const String& nonce, bool overrideContentSecurityPolicy = false) const;
     bool allowScriptForStrictDynamic(const URL& sourceURL, const URL& contextURL, const OrdinalNumber&, const String& nonce, const String& subResourceIntegrity, const StringView&, ParserInserted) const;
     bool allowInlineStyle(const String& contextURL, const OrdinalNumber& contextLine, StringView styleContent, CheckUnsafeHashes, Element&, const String&, bool overrideContentSecurityPolicy = false) const;
-
-    bool allowEval(JSC::JSGlobalObject*, LogToConsole, StringView codeContent, bool overrideContentSecurityPolicy = false) const;
 
     bool allowPluginType(const String& type, const String& typeAttribute, const URL&, bool overrideContentSecurityPolicy = false) const;
 
@@ -177,13 +139,7 @@ public:
     bool allowObjectFromSource(const URL&, std::optional<TextPosition>&&, RedirectResponseReceived = RedirectResponseReceived::No, const URL& preRedirectURL = URL()) const;
     bool allowBaseURI(const URL&, bool overrideContentSecurityPolicy = false) const;
 
-    AllowTrustedTypePolicy allowTrustedTypesPolicy(const String&, bool isDuplicate) const;
-    bool requireTrustedTypesForSinkGroup(const String& sinkGroup, IncludeReportOnlyPolicies = IncludeReportOnlyPolicies::Yes) const;
-    bool allowMissingTrustedTypesForSinkGroup(const String& stringContext, const String& sink, const String& sinkGroup, StringView source) const;
-
     void NODELETE setOverrideAllowInlineStyle(bool);
-
-    void gatherReportURIs(DOMStringList&) const;
 
     // The following functions are used by internal data structures to call back into this object when parsing, validating,
     // and applying a Content Security Policy.
@@ -192,13 +148,6 @@ public:
 
     // Used by ContentSecurityPolicyMediaListDirective
     void reportInvalidPluginTypes(const String&) const;
-
-    // Used by ContentSecurityPolicyTrustedTypesDirective
-    void reportInvalidTrustedTypesPolicy(const String&) const;
-    void reportInvalidTrustedTypesNoneKeyword() const;
-
-    void reportInvalidTrustedTypesSinkGroup(const String&) const;
-    void reportEmptyRequireTrustedTypesForDirective() const;
 
     // Used by ContentSecurityPolicySourceList
     void reportDirectiveAsSourceExpression(const String& directiveName, StringView sourceExpression) const;
@@ -216,7 +165,6 @@ public:
     void reportMissingReportToTokens(const String&) const;
     void reportMissingReportURI(const String&) const;
     void reportUnsupportedDirective(const String&) const;
-    void reportDeprecatedDirective(const String&) const;
     void reportDeprecatedDirectiveToConsole(const String&) const;
     void enforceSandboxFlags(SandboxFlags sandboxFlags) { m_sandboxFlags.add(sandboxFlags); }
     void addHashAlgorithmsForInlineScripts(OptionSet<ContentSecurityPolicyHashAlgorithm> hashAlgorithmsForInlineScripts)
@@ -252,25 +200,18 @@ public:
 
     bool isHeaderDelivered() const { return m_isHeaderDelivered; }
 
-    const String& evalErrorMessage() const LIFETIME_BOUND { return m_lastPolicyEvalDisabledErrorMessage; }
-    const String& webAssemblyErrorMessage() const LIFETIME_BOUND { return m_lastPolicyWebAssemblyDisabledErrorMessage; }
-
     ContentSecurityPolicyModeForExtension contentSecurityPolicyModeForExtension() const { return m_contentSecurityPolicyModeForExtension; }
     const HashAlgorithmSetCollection& hashesToReport() LIFETIME_BOUND;
 
     void setIsReportingToConsoleEnabled(bool value) { m_isReportingToConsoleEnabled = value; }
     void setIsReportingEnabled(bool value) { m_isReportingEnabled = value; }
 
-    // Captures the current JavaScript source location from the call stack.
-    // Used to preserve source location across async boundaries for CSP violation reporting.
-    WEBCORE_EXPORT static std::optional<CodePosition> getCurrentCodePosition();
-
 private:
-    void logToConsole(const String& message, const String& contextURL = String(), const OrdinalNumber& contextLine = OrdinalNumber::beforeFirst(), const OrdinalNumber& contextColumn = OrdinalNumber::beforeFirst(), JSC::JSGlobalObject* = nullptr) const;
+    void logToConsole(const String& message, const String& contextURL = String(), const OrdinalNumber& contextLine = OrdinalNumber::beforeFirst(), const OrdinalNumber& contextColumn = OrdinalNumber::beforeFirst()) const;
     void applyPolicyToScriptExecutionContext();
     void notifyInsecureNavigationRequestsToUpgradeChanged() const;
 
-    String createURLForReporting(const URL&, const String&, bool usesReportingAPI) const;
+    String createURLForReporting(const URL&, const String&) const;
 
     const PAL::TextEncoding documentEncoding() const;
 
@@ -294,24 +235,18 @@ private:
     using ResourcePredicate = const ContentSecurityPolicyDirective *(ContentSecurityPolicyDirectiveList::*)(const URL &, bool) const;
     bool allowResourceFromSource(const URL&, std::optional<TextPosition>&&, RedirectResponseReceived, ResourcePredicate, const URL& preRedirectURL = URL()) const;
 
-    void reportViolation(const ContentSecurityPolicyDirective& violatedDirective, const String& blockedURL, const String& consoleMessage, JSC::JSGlobalObject*, StringView sourceContent) const;
-    void reportViolation(const String& effectiveViolatedDirective, const ContentSecurityPolicyDirectiveList&, const String& blockedURL, const String& consoleMessage, JSC::JSGlobalObject* = nullptr) const;
-    void reportViolation(const ContentSecurityPolicyDirective& violatedDirective, const String& blockedURL, const String& consoleMessage, const String& sourceURL, StringView sourceContent, std::optional<TextPosition>&& sourcePosition, const URL& preRedirectURL = URL(), JSC::JSGlobalObject* = nullptr, Element* = nullptr) const;
-    void reportViolation(const String& violatedDirective, const ContentSecurityPolicyDirectiveList& violatedDirectiveList, const String& blockedURL, const String& consoleMessage, const String& sourceURL, StringView sourceContent, std::optional<TextPosition>&& sourcePosition, JSC::JSGlobalObject*, const URL& preRedirectURL = URL(), Element* = nullptr) const;
-    void reportBlockedScriptExecutionToInspector(const String& directiveText) const;
+    void reportViolation(const ContentSecurityPolicyDirective& violatedDirective, const String& blockedURL, const String& consoleMessage, const String& sourceURL, StringView sourceContent, std::optional<TextPosition>&& sourcePosition, const URL& preRedirectURL = URL(), Element* = nullptr) const;
+    void reportViolation(const String& violatedDirective, const ContentSecurityPolicyDirectiveList& violatedDirectiveList, const String& blockedURL, const String& consoleMessage, const String& sourceURL, StringView sourceContent, std::optional<TextPosition>&& sourcePosition, const URL& preRedirectURL = URL(), Element* = nullptr) const;
 
     // We can never have both a script execution context and a ContentSecurityPolicyClient.
     WeakPtr<ScriptExecutionContext> m_scriptExecutionContext;
     ContentSecurityPolicyClient* m_client { nullptr };
-    mutable ReportingClient* m_reportingClient { nullptr };
 
     URL m_protectedURL;
     std::optional<URL> m_documentURL;
     std::unique_ptr<ContentSecurityPolicySource> m_selfSource;
     String m_selfSourceProtocol;
     CSPDirectiveListVector m_policies;
-    String m_lastPolicyEvalDisabledErrorMessage;
-    String m_lastPolicyWebAssemblyDisabledErrorMessage;
     String m_referrer;
     SandboxFlags m_sandboxFlags;
     int m_httpStatusCode { 0 };
@@ -326,7 +261,6 @@ private:
     bool m_isReportingToConsoleEnabled : 1 { true };
     bool m_upgradeInsecureRequests : 1 { false };
     bool m_hasAPIPolicy : 1 { false };
-    bool m_trustedEvalEnabled : 1 { true };
     bool m_isHeaderDelivered : 1 { false };
 };
 

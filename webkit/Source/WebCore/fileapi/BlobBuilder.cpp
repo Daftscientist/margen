@@ -44,16 +44,6 @@ BlobBuilder::BlobBuilder(EndingType endings)
 {
 }
 
-void BlobBuilder::append(Ref<ArrayBuffer>&& arrayBuffer)
-{
-    m_appendableData.append(arrayBuffer->span());
-}
-
-void BlobBuilder::append(Ref<ArrayBufferView>&& arrayBufferView)
-{
-    m_appendableData.append(arrayBufferView->span());
-}
-
 void BlobBuilder::append(Ref<Blob>&& blob)
 {
     if (!m_appendableData.isEmpty())

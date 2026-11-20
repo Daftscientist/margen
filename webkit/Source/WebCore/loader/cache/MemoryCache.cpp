@@ -682,18 +682,8 @@ void MemoryCache::adjustSize(bool live, long long delta)
     }
 }
 
-void MemoryCache::removeRequestFromSessionCaches(ScriptExecutionContext& context, const ResourceRequest& request)
+void MemoryCache::removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest& request)
 {
-    if (auto* globalScope = dynamicDowncast<WorkerGlobalScope>(context)) {
-        CheckedPtr workerLoaderProxy = globalScope->thread()->workerLoaderProxy();
-        if (!workerLoaderProxy)
-            return;
-        workerLoaderProxy->postTaskToLoader([request = request.isolatedCopy()] (ScriptExecutionContext& context) {
-            MemoryCache::removeRequestFromSessionCaches(context, request);
-        });
-        return;
-    }
-
     Ref memoryCache = MemoryCache::singleton();
     for (auto& resources : memoryCache->m_sessionResources) {
         if (RefPtr resource = memoryCache->resourceForRequestImpl(request, *resources.value))

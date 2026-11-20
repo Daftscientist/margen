@@ -31,10 +31,7 @@
 #include "FrameDestructionObserverInlines.h"
 #include "FrameSelection.h"
 #include "HTMLDetailsElement.h"
-#include "HTMLDialogElement.h"
-#include "HTMLFrameElement.h"
 #include "HTMLHeadingElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLMeterElement.h"
@@ -50,7 +47,6 @@
 #include <wtf/Compiler.h>
 
 #if ENABLE(ATTACHMENT_ELEMENT)
-#include "HTMLAttachmentElement.h"
 #endif
 
 #if ENABLE(FULLSCREEN_API)
@@ -63,11 +59,9 @@
 #endif
 
 #if ENABLE(VIDEO)
-#include "HTMLMediaElement.h"
 #endif
 
 #if ENABLE(PICTURE_IN_PICTURE_API)
-#include "HTMLVideoElement.h"
 #endif
 
 namespace WebCore {
@@ -576,8 +570,6 @@ ALWAYS_INLINE bool matchesHtmlDocumentPseudoClass(const Element& element)
 
 ALWAYS_INLINE bool matchesModalPseudoClass(const Element& element)
 {
-    if (auto* dialog = dynamicDowncast<HTMLDialogElement>(element))
-        return dialog->isModal();
 #if ENABLE(FULLSCREEN_API)
     return element.hasFullscreenFlag();
 #else
@@ -592,8 +584,6 @@ ALWAYS_INLINE bool matchesPopoverOpenPseudoClass(const Element& element)
 
 ALWAYS_INLINE bool matchesOpenPseudoClass(const Element& element)
 {
-    if (auto* dialog = dynamicDowncast<HTMLDialogElement>(element))
-        return dialog->isOpen();
     if (auto* details = dynamicDowncast<HTMLDetailsElement>(element))
         return details->isOpen();
     if (auto* select = dynamicDowncast<HTMLSelectElement>(element))

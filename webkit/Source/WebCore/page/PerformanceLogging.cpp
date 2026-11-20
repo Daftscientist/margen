@@ -63,26 +63,11 @@ Vector<std::pair<ASCIILiteral, size_t>> PerformanceLogging::memoryUsageStatistic
     stats.append(std::pair { "backforward_cache_page_count"_s, BackForwardCache::singleton().pageCount() });
     stats.append(std::pair { "document_count"_s, Document::allDocuments().size() });
 
-    Ref vm = commonVM();
-    JSC::JSLockHolder locker(vm);
-    stats.append(std::pair { "javascript_gc_heap_capacity_mb"_s, vm->heap.capacity() >> 20 });
-    stats.append(std::pair { "javascript_gc_heap_extra_memory_size_mb"_s, vm->heap.extraMemorySize() >> 20 });
-
-    if (includeExpensive == ShouldIncludeExpensiveComputations::Yes) {
-        stats.append(std::pair { "javascript_gc_heap_size_mb"_s, vm->heap.size() >> 20 });
-        stats.append(std::pair { "javascript_gc_object_count"_s, vm->heap.objectCount() });
-        stats.append(std::pair { "javascript_gc_protected_object_count"_s, vm->heap.protectedObjectCount() });
-        stats.append(std::pair { "javascript_gc_protected_global_object_count"_s, vm->heap.protectedGlobalObjectCount() });
-    }
+    UNUSED_PARAM(includeExpensive);
 
     getPlatformMemoryUsageStatistics(stats);
 
     return stats;
-}
-
-HashCountedSet<ASCIILiteral> PerformanceLogging::javaScriptObjectCounts()
-{
-    return commonVM().heap.objectTypeCounts();
 }
 
 PerformanceLogging::PerformanceLogging(Page& page)

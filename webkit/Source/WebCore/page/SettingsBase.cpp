@@ -29,7 +29,6 @@
 #include "BackForwardCache.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
-#include "DOMTimer.h"
 #include "DocumentResourceLoader.h"
 #include "DocumentView.h"
 #include "FontCache.h"

@@ -102,7 +102,6 @@ private:
 
     void notifyDone(LoadCompletionType);
 
-    void reportResourceTiming(const NetworkLoadMetrics&);
 
 #if USE(QUICK_LOOK)
     bool shouldCreatePreviewLoaderForResponse(const ResourceResponse&) const;

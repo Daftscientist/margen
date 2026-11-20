@@ -54,7 +54,6 @@
 #include <WebCore/Supplementable.h>
 #include <WebCore/Timer.h>
 #include <WebCore/TreeScope.h>
-#include <WebCore/TrustedHTML.h>
 #include <WebCore/URLKeepingBlobAlive.h>
 #include <WebCore/UserActionElementSet.h>
 #include <WebCore/ViewportArguments.h>
@@ -143,11 +142,9 @@ class Frame;
 class GraphicsClient;
 class HTMLAllCollection;
 class HTMLAnchorElement;
-class HTMLAttachmentElement;
 class HTMLBaseElement;
 class HTMLBodyElement;
 class HTMLCollection;
-class HTMLDialogElement;
 class HTMLDocument;
 class HTMLDocumentParser;
 class HTMLElement;
@@ -234,13 +231,8 @@ class VisitedLinkState;
 class WebAnimation;
 class WindowEventLoop;
 
-#if ENABLE(ATTACHMENT_ELEMENT)
-class AttachmentAssociatedElement;
-#endif
-
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
 class ContentChangeObserver;
-class DOMTimerHoldingTank;
 #endif
 
 #if ENABLE(MODEL_ELEMENT_IMMERSIVE)
@@ -486,7 +478,6 @@ public:
     void setShouldNotFireMutationEvents(bool fire) { m_shouldNotFireMutationEvents = fire; }
 
     void setMarkupUnsafe(const String&, OptionSet<ParserContentPolicy>);
-    static ExceptionOr<Ref<Document>> parseHTMLUnsafe(Document&, Variant<Ref<TrustedHTML>, String>&&);
 
     Element* elementForAccessKey(const String& key);
     inline void invalidateAccessKeyCache(); // Defined in DocumentInlines.h
@@ -592,8 +583,6 @@ public:
     void visibilityStateChanged();
     WEBCORE_EXPORT bool hidden() const;
 
-    void setTimerThrottlingEnabled(bool);
-    bool isTimerThrottlingEnabled() const { return m_isTimerThrottlingEnabled; }
 
     void setVisibilityHiddenDueToDismissal(bool);
     void NODELETE clearRevealForReactivation();
@@ -757,7 +746,6 @@ public:
     WEBCORE_EXPORT void willBeRemovedFromFrame();
 
     // Override ScriptExecutionContext methods to do additional work
-    WEBCORE_EXPORT bool shouldBypassMainWorldContentSecurityPolicy() const;
     void suspendActiveDOMObjects(ReasonForSuspension) final;
     void resumeActiveDOMObjects(ReasonForSuspension) final;
     void stopActiveDOMObjects() final;
@@ -814,8 +802,6 @@ public:
     void cancelParsing();
 
     ExceptionOr<void> write(Document* entryDocument, SegmentedString&&);
-    ExceptionOr<void> write(Document* entryDocument, FixedVector<Variant<Ref<TrustedHTML>, String>>&&);
-    ExceptionOr<void> writeln(Document* entryDocument, FixedVector<Variant<Ref<TrustedHTML>, String>>&&);
     WEBCORE_EXPORT ExceptionOr<void> write(Document* entryDocument, FixedVector<String>&&);
     WEBCORE_EXPORT ExceptionOr<void> writeln(Document* entryDocument, FixedVector<String>&&);
 
@@ -823,9 +809,7 @@ public:
 
     const URL& NODELETE url() const LIFETIME_BOUND final { return m_url; }
     WEBCORE_EXPORT void setURL(URL&&);
-    WEBCORE_EXPORT const URL& urlForBindings();
 
-    URL adjustedURL() const;
 
     const URL& creationURL() const LIFETIME_BOUND { return m_creationURL; }
 
@@ -855,8 +839,6 @@ public:
     static const URL& maskedURLForBindings();
 
     WEBCORE_EXPORT String userAgent(const URL&) const final;
-
-    bool requiresTrustedTypes() const { return m_requiresTrustedTypes && !shouldBypassMainWorldContentSecurityPolicy(); }
 
 #if ENABLE(WEB_RTC)
     RTCNetworkManager* rtcNetworkManager() { return m_rtcNetworkManager.get(); }
@@ -1089,8 +1071,6 @@ public:
     ContentChangeObserver* contentChangeObserverIfExists() { return m_contentChangeObserver.get(); }
     WEBCORE_EXPORT ContentChangeObserver& contentChangeObserver();
 
-    DOMTimerHoldingTank* domTimerHoldingTankIfExists() { return m_domTimerHoldingTank.get(); }
-    DOMTimerHoldingTank& domTimerHoldingTank();
 #endif
     void processViewport(const String& features, ViewportArguments::Type origin);
     WEBCORE_EXPORT bool isViewportDocument() const;
@@ -1199,7 +1179,7 @@ public:
     inline DocumentMarkerController& markers(); // Defined in DocumentMarkers.h.
     inline const DocumentMarkerController& markers() const; // Defined in DocumentMarkers.h.
 
-    WEBCORE_EXPORT ExceptionOr<bool> execCommand(const String& command, bool userInterface = false, const Variant<String, Ref<TrustedHTML>>& value = String());
+    WEBCORE_EXPORT ExceptionOr<bool> execCommand(const String& command, bool userInterface = false, const String& value = String());
     WEBCORE_EXPORT ExceptionOr<bool> queryCommandEnabled(const String& command);
     WEBCORE_EXPORT ExceptionOr<bool> queryCommandIndeterm(const String& command);
     WEBCORE_EXPORT ExceptionOr<bool> queryCommandState(const String& command);
@@ -1225,8 +1205,6 @@ public:
 
     bool shouldDeferAsynchronousScriptsUntilParsingFinishes() const;
 
-    bool supportsPaintTiming() const;
-    bool NODELETE supportsLargestContentfulPaint() const;
 
 #if ENABLE(XSLT)
     void scheduleToApplyXSLTransforms();
@@ -1415,10 +1393,6 @@ public:
     WEBCORE_EXPORT double monotonicTimestamp() const;
     const DocumentEventTiming& eventTiming() const LIFETIME_BOUND { return m_eventTiming; }
 
-    LargestContentfulPaintData& largestContentfulPaintData() const;
-    void didLoadImage(Element&, CachedImage*) const;
-    void didPaintImage(Element&, CachedImage*, FloatRect localRect) const;
-    void didPaintText(const RenderBlockFlow&, FloatRect localRect, bool isOnlyTextBoxForElement) const;
 
     WEBCORE_EXPORT void didAddWheelEventHandler(Node&);
     WEBCORE_EXPORT void didRemoveWheelEventHandler(Node&, EventHandlerRemoval = EventHandlerRemoval::One);
@@ -1761,21 +1735,17 @@ public:
     const OrderedHashSet<Ref<HTMLElement>>& autoPopoverList() const LIFETIME_BOUND { return m_autoPopoverList; }
     const OrderedHashSet<Ref<HTMLElement>>& hintPopoverList() const LIFETIME_BOUND { return m_hintPopoverList; }
 
-    OrderedHashSet<Ref<HTMLDialogElement>>& openDialogsList() { return m_openDialogsList; }
 
-    HTMLDialogElement* activeModalDialog() const;
     HTMLElement* NODELETE topmostAutoPopover() const;
     HTMLElement* NODELETE topmostHintPopover() const;
     HTMLElement* NODELETE nearestOpenHintAncestor(Element&) const;
-    RefPtr<HTMLDialogElement> nearestClickedDialog(const PointerEvent&, Node&) const;
 
     void hideAutoPopoversUntil(HTMLElement*, FocusPreviousElement, FireEvents);
     void closeAllHintPopovers(FocusPreviousElement, FireEvents);
     void closeHintPopoversUntil(const HTMLElement* endpoint, FocusPreviousElement, FireEvents);
     void hidePopoversForTopLayerElement(Element&, FireEvents);
     void handlePopoverLightDismiss(const PointerEvent&, Node&);
-    void handleDialogLightDismiss(const PointerEvent&, Node&);
-    bool needsPointerEventHandlingForPopoverOrDialog() const { return !m_autoPopoverList.isEmpty() || !m_hintPopoverList.isEmpty() || !m_openDialogsList.isEmpty(); }
+    bool needsPointerEventHandlingForPopoverOrDialog() const { return !m_autoPopoverList.isEmpty() || !m_hintPopoverList.isEmpty(); }
 
     // True while a popover show or hide algorithm is running (including during the beforetoggle
     // event it dispatches). Showing a popover reentrantly during this window must throw.
@@ -1788,14 +1758,6 @@ public:
     private:
         const Ref<Document> m_document;
     };
-
-#if ENABLE(ATTACHMENT_ELEMENT)
-    void registerAttachmentIdentifier(const String&, const AttachmentAssociatedElement&);
-    void didInsertAttachmentElement(HTMLAttachmentElement&);
-    void didRemoveAttachmentElement(HTMLAttachmentElement&);
-    WEBCORE_EXPORT RefPtr<HTMLAttachmentElement> attachmentForIdentifier(const String&) const;
-    const HashMap<String, Ref<HTMLAttachmentElement>>& attachmentElementsByIdentifier() const LIFETIME_BOUND { return m_attachmentIdentifierToElementMap; }
-#endif
 
 
     bool allowsAddingRenderBlockedElements() const;
@@ -1882,9 +1844,7 @@ public:
 
     void setHasVisuallyNonEmptyCustomContent() { m_hasVisuallyNonEmptyCustomContent = true; }
     bool hasVisuallyNonEmptyCustomContent() const { return m_hasVisuallyNonEmptyCustomContent; }
-    void enqueuePaintTimingEntryIfNeeded();
 
-    void enqueueEventTimingEntriesIfNeeded();
 
     WEBCORE_EXPORT Editor& editor();
     WEBCORE_EXPORT const Editor& editor() const;
@@ -1927,7 +1887,6 @@ public:
     void scheduleContentRelevancyUpdate(ContentRelevancy);
     void updateContentRelevancyForScrollIfNeeded(const Element& scrollAnchor);
 
-    String mediaKeysStorageDirectory();
 
     void invalidateDOMCookieCache();
 
@@ -1996,8 +1955,6 @@ private:
 
     void commonTeardown();
 
-    ExceptionOr<void> write(Document* entryDocument, FixedVector<Variant<Ref<TrustedHTML>, String>>&&, ASCIILiteral lineFeed);
-
     WEBCORE_EXPORT Quirks& ensureQuirks();
     WEBCORE_EXPORT CachedResourceLoader& ensureCachedResourceLoader();
     WEBCORE_EXPORT ExtensionStyleSheets& ensureExtensionStyleSheets();
@@ -2018,7 +1975,6 @@ private:
     void createRenderTree();
     void detachParser();
 
-    DocumentEventTiming* documentEventTimingFromNavigationTiming();
 
     // ScriptExecutionContext
     CSSFontSelector* cssFontSelector() final;
@@ -2037,9 +1993,7 @@ private:
 
     SerializedNode serializeNode(CloningOperation) const final;
 
-    Seconds minimumDOMTimerInterval() const;
 
-    Seconds domTimerAlignmentInterval(bool hasReachedMaxNestingLevel) const;
 
     void updateTitleFromTitleElement();
     void updateTitle(const StringWithDirection&);
@@ -2165,7 +2119,6 @@ private:
     URL m_cookieURL; // The URL to use for cookie access.
     URL m_firstPartyForCookies; // The policy URL for third-party cookie blocking.
     URL m_siteForCookies; // The policy URL for Same-Site cookies.
-    URL m_adjustedURL; // The URL to return for bindings after a cross-site navigation when advanced privacy protections are enabled.
 
     // Document.documentURI:
     // Although URL-like, Document.documentURI can actually be set to any
@@ -2344,7 +2297,6 @@ private:
     ViewportArguments m_viewportArguments;
 
     DocumentEventTiming m_eventTiming;
-    mutable std::unique_ptr<LargestContentfulPaintData> m_largestContentfulPaintData;
 
     RefPtr<MediaQueryMatcher> m_mediaQueryMatcher;
 
@@ -2408,10 +2360,6 @@ private:
     TargetClientToIdMap m_clientToIDMap;
 #endif
 
-#if ENABLE(ATTACHMENT_ELEMENT)
-    HashMap<String, Ref<HTMLAttachmentElement>> m_attachmentIdentifierToElementMap;
-#endif
-
     Timer m_didAssociateFormControlsTimer;
     Timer m_cookieCacheExpiryTimer;
 
@@ -2440,7 +2388,6 @@ private:
 
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
     const std::unique_ptr<ContentChangeObserver> m_contentChangeObserver;
-    std::unique_ptr<DOMTimerHoldingTank> m_domTimerHoldingTank;
 #endif
 
 #if ENABLE(PICTURE_IN_PICTURE_API)
@@ -2459,12 +2406,10 @@ private:
     OrderedHashSet<Ref<Element>> m_topLayerElements;
     OrderedHashSet<Ref<HTMLElement>> m_autoPopoverList;
     OrderedHashSet<Ref<HTMLElement>> m_hintPopoverList;
-    OrderedHashSet<Ref<HTMLDialogElement>> m_openDialogsList;
     unsigned m_popoverShowOrHideDepth { 0 };
 
     WeakPtr<HTMLElement, WeakPtrImplWithEventTargetData> m_popoverPointerDownTarget;
     WeakPtr<HTMLElement, WeakPtrImplWithEventTargetData> m_popoverHintPointerDownTarget;
-    WeakPtr<HTMLDialogElement, WeakPtrImplWithEventTargetData> m_dialogPointerDownTarget;
 
 #if ENABLE(WEB_RTC)
     RefPtr<RTCNetworkManager> m_rtcNetworkManager;
@@ -2604,14 +2549,12 @@ private:
     bool m_needsDOMWindowResizeEvent { false };
     bool m_needsVisualViewportResizeEvent { false };
     bool m_needsVisualViewportScrollEvent { false };
-    bool m_isTimerThrottlingEnabled { false };
     bool m_isSuspended { false };
 
     bool m_scheduledTasksAreSuspended { false };
 
     bool m_areDeviceMotionAndOrientationUpdatesSuspended { false };
 
-    bool m_didEnqueueFirstContentfulPaint { false };
 
     OriginKeyed m_isOriginKeyed { OriginKeyed::No };
 
@@ -2670,8 +2613,6 @@ private:
     bool m_hasBeenRevealed { false };
     bool m_visualUpdatesAllowedChangeRequiresLayoutMilestones { false };
     bool m_visualUpdatesAllowedChangeCompletesPageTransition { false };
-
-    bool m_requiresTrustedTypes { false };
 
     static bool hasEverCreatedAnAXObjectCache;
 

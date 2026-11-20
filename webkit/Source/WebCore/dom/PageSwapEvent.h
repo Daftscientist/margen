@@ -26,7 +26,6 @@
 #pragma once
 
 #include "Event.h"
-#include "NavigationActivation.h"
 #include "ViewTransition.h"
 #include <wtf/TZoneMalloc.h>
 

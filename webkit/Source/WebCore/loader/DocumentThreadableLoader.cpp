@@ -303,7 +303,7 @@ void DocumentThreadableLoader::redirectReceived(CachedResource& resource, Resour
 
     m_responseURL = request.url();
 
-    // FIXME: We restrict this check to Fetch API for the moment, as this might disrupt WorkerScriptLoader.
+    // FIXME: We restrict this check to Fetch API for the moment, as this might disrupt script loading.
     // Reassess this check based on https://github.com/whatwg/fetch/issues/393 discussions.
     // We should also disable that check in navigation mode.
     if (!request.url().protocolIsInHTTPFamily() && m_options.initiatorType == cachedResourceRequestInitiatorTypes().fetch) {

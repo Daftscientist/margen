@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/TrackPrivateBaseClient.h>
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(VIDEO)

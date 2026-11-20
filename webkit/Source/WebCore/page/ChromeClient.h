@@ -21,7 +21,6 @@
 
 #pragma once
 
-#include <WebCore/AutoplayEvent.h>
 #include <WebCore/CornerRadii.h>
 #include <WebCore/DeviceOrientationOrMotionPermissionState.h>
 #include <WebCore/DisabledAdaptations.h>
@@ -30,13 +29,11 @@
 #include <WebCore/ExceptionOr.h>
 #include <WebCore/FocusDirection.h>
 #include <WebCore/FrameIdentifier.h>
-#include <WebCore/HTMLMediaElementEnums.h>
 #include <WebCore/HighlightVisibility.h>
 #include <WebCore/ImageBuffer.h>
 #include <WebCore/ImageBufferResourceLimits.h>
 #include <WebCore/InputMode.h>
 #include <WebCore/LayerHostingContextIdentifier.h>
-#include <WebCore/MediaControlsContextMenuItem.h>
 #include <WebCore/PointerCharacteristics.h>
 #include <WebCore/SyntheticClickResult.h>
 #include <WebCore/WebCoreKeyboardUIMode.h>
@@ -61,10 +58,6 @@ class WAKResponder;
 OBJC_CLASS NSData;
 #endif
 
-#if ENABLE(MEDIA_USAGE)
-#include <WebCore/MediaSessionIdentifier.h>
-#include <WebCore/MediaUsageInfo.h>
-#endif
 
 OBJC_CLASS NSResponder;
 
@@ -96,10 +89,8 @@ class HTMLAttachmentElement;
 class HTMLFrameOwnerElement;
 class HTMLImageElement;
 class HTMLInputElement;
-class HTMLMediaElement;
 class HTMLSelectElement;
 class HTMLTextFormControlElement;
-class HTMLVideoElement;
 class HitTestResult;
 class Icon;
 class IntRect;
@@ -155,7 +146,6 @@ enum class LinkDecorationFilteringTrigger : uint8_t;
 enum class ModalContainerControlType : uint8_t;
 enum class ModalContainerDecision : uint8_t;
 enum class PlatformEventModifier : uint8_t;
-enum class PluginUnavailabilityReason : uint8_t;
 enum class PointerLockRequestResult : uint8_t;
 enum class RouteSharingPolicy : uint8_t;
 enum class ScriptTrackingPrivacyCategory : uint8_t;
@@ -163,13 +153,8 @@ enum class ScrollbarOverlayStyle : uint8_t;
 enum class ScrollbarStyle : uint8_t;
 enum class TextAnimationRunMode : uint8_t;
 
-enum class MediaProducerMediaState : uint32_t;
-using MediaProducerMediaStateFlags = OptionSet<MediaProducerMediaState>;
 
 
-#if ENABLE(WIRELESS_PLAYBACK_TARGET)
-enum class MediaPlaybackTargetMockState : uint8_t;
-#endif
 
 typedef int32_t IntDegrees;
 
@@ -290,8 +275,6 @@ public:
 
     virtual CornerRadii scrollbarAvoidanceCornerRadii() const { return { }; }
 
-    virtual bool shouldUnavailablePluginMessageBeButton(PluginUnavailabilityReason) const { return false; }
-    virtual void unavailablePluginButtonClicked(Element&, PluginUnavailabilityReason) const { }
     virtual void mouseDidMoveOverElement(const HitTestResult&, OptionSet<PlatformEventModifier>, const String& toolTip, TextDirection) = 0;
 
     virtual void print(LocalFrame&, const StringWithDirection&) = 0;
@@ -442,46 +425,6 @@ public:
     WEBCORE_EXPORT virtual RefPtr<ScrollingCoordinator> createScrollingCoordinator(Page&) const;
     WEBCORE_EXPORT virtual void ensureScrollbarsController(Page&, ScrollableArea&, bool update = false) const;
 
-    virtual bool canEnterVideoFullscreen(HTMLVideoElement&, HTMLMediaElementEnums::VideoFullscreenMode) const { return false; }
-    virtual bool supportsVideoFullscreen(HTMLMediaElementEnums::VideoFullscreenMode) { return false; }
-    virtual bool supportsVideoFullscreenStandby() { return false; }
-
-#if ENABLE(VIDEO_PRESENTATION_MODE)
-    virtual void prepareForVideoFullscreen() { }
-#endif
-
-#if ENABLE(VIDEO)
-    virtual void setPlayerIdentifierForVideoElement(HTMLVideoElement&) { }
-    virtual void enterVideoFullscreenForVideoElement(HTMLVideoElement&, HTMLMediaElementEnums::VideoFullscreenMode, bool standby) { UNUSED_PARAM(standby); }
-    virtual void setUpPlaybackControlsManager(HTMLMediaElement&) { }
-    virtual void clearPlaybackControlsManager() { }
-    virtual void mediaEngineChanged(HTMLMediaElement&) { }
-#endif
-
-#if ENABLE(MEDIA_USAGE)
-    virtual void addMediaUsageManagerSession(MediaSessionIdentifier, const String&, const URL&) { }
-    virtual void updateMediaUsageManagerSessionState(MediaSessionIdentifier, const MediaUsageInfo&) { }
-    virtual void removeMediaUsageManagerSession(MediaSessionIdentifier) { }
-#endif
-
-    virtual void exitVideoFullscreenForVideoElement(HTMLVideoElement&, CompletionHandler<void(bool)>&& completionHandler = [](bool) { }) { completionHandler(true); }
-    virtual void exitVideoFullscreenToModeWithoutAnimation(HTMLVideoElement&, HTMLMediaElementEnums::VideoFullscreenMode) { }
-    virtual bool requiresFullscreenForVideoPlayback() { return false; } 
-
-#if ENABLE(FULLSCREEN_API)
-    virtual bool supportsFullScreenForElement(const Element&, bool) { return false; }
-    virtual void enterFullScreenForElement(Element&, HTMLMediaElementEnums::VideoFullscreenMode, CompletionHandler<void(ExceptionOr<void>)>&& willEnterFullscreen, CompletionHandler<bool(bool)>&& didEnterFullscreen);
-#if ENABLE(QUICKLOOK_FULLSCREEN)
-    virtual void updateImageSource(Element&) { }
-#endif // ENABLE(QUICKLOOK_FULLSCREEN)
-    virtual void exitFullScreenForElement(Element*, CompletionHandler<void()>&& completionHandler) { completionHandler(); }
-    virtual void setRootFullScreenLayer(GraphicsLayer*) { }
-#endif
-
-#if ENABLE(VIDEO_PRESENTATION_MODE)
-    virtual void setMockVideoPresentationModeEnabled(bool) { }
-#endif
-
 #if USE(COORDINATED_GRAPHICS)
     virtual IntRect visibleRectForTiledBackingStore() const { return IntRect(); }
 #endif
@@ -561,9 +504,6 @@ public:
     WEBCORE_EXPORT virtual void continueAccessibilitySearchFromChildFrame(FrameIdentifier childFrameID, const AccessibilitySearchCriteriaIPC&, CompletionHandler<void(Vector<AccessibilityRemoteToken>&&)>&&);
 #endif
 
-    virtual void isPlayingMediaDidChange(MediaProducerMediaStateFlags) { }
-    virtual void handleAutoplayEvent(AutoplayEvent, OptionSet<AutoplayEventFlags>) { }
-
 #if ENABLE(TELEPHONE_NUMBER_DETECTION) && PLATFORM(MAC)
     virtual void handleTelephoneNumberClick(const String&, const IntPoint&, const IntRect&) { }
 #endif
@@ -590,16 +530,6 @@ public:
     virtual void inputElementDidResignStrongPasswordAppearance(HTMLInputElement&) { }
 
     virtual void performSwitchHapticFeedback() { }
-
-#if ENABLE(WIRELESS_PLAYBACK_TARGET)
-    virtual void addPlaybackTargetPickerClient(PlaybackTargetClientContextIdentifier) { }
-    virtual void removePlaybackTargetPickerClient(PlaybackTargetClientContextIdentifier) { }
-    virtual void showPlaybackTargetPicker(PlaybackTargetClientContextIdentifier, const IntPoint&, bool /*isVideo*/) { }
-    virtual void playbackTargetPickerClientStateDidChange(PlaybackTargetClientContextIdentifier, MediaProducerMediaStateFlags) { }
-    virtual void setMockMediaPlaybackTargetPickerEnabled(bool)  { }
-    virtual void setMockMediaPlaybackTargetPickerState(const String&, MediaPlaybackTargetMockState) { }
-    virtual void mockMediaPlaybackTargetPickerDismissPopup() { }
-#endif
 
     virtual void imageOrMediaDocumentSizeChanged(const IntSize&) { }
 
@@ -639,10 +569,6 @@ public:
     virtual bool needsImageOverlayControllerForSelectionPainting() const { return false; }
 
     virtual bool needsScrollGeometryUpdates() const { return false; }
-
-#if ENABLE(MEDIA_CONTROLS_CONTEXT_MENUS) && USE(UICONTEXTMENU)
-    virtual void showMediaControlsContextMenu(FloatRect&&, Vector<MediaControlsContextMenuItem>&&, HTMLMediaElement&,  CompletionHandler<void(MediaControlsContextMenuItem::ID)>&& completionHandler) { completionHandler(MediaControlsContextMenuItem::invalidID); }
-#endif // ENABLE(MEDIA_CONTROLS_CONTEXT_MENUS) && USE(UICONTEXTMENU)
 
 #if ENABLE(TEXT_AUTOSIZING)
     virtual void textAutosizingUsesIdempotentModeChanged() { }
@@ -709,12 +635,6 @@ public:
 #if ENABLE(DAMAGE_TRACKING)
     virtual void resetDamageHistoryForTesting() { }
     virtual void foreachRegionInDamageHistoryForTesting(Function<void(const Region&)>&&) const { }
-#endif
-
-    virtual bool usePluginRendererScrollableArea(LocalFrame&) const { return true; }
-
-#if ENABLE(VIDEO)
-    WEBCORE_EXPORT virtual void showCaptionDisplaySettings(HTMLMediaElement&, const ResolvedCaptionDisplaySettingsOptions&, CompletionHandler<void(ExceptionOr<void>)>&&);
 #endif
 
     virtual void updateRemoteIntersectionObserversInOtherWebProcesses() { }

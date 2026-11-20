@@ -30,7 +30,6 @@
 #include "FrameLoader.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
-#include "ResourceTiming.h"
 
 namespace WebCore {
 

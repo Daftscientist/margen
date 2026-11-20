@@ -27,7 +27,6 @@
 
 #include <WebCore/AudioTrackPrivateClient.h>
 #include <WebCore/PlatformAudioTrackConfiguration.h>
-#include <WebCore/TrackPrivateBase.h>
 #include <wtf/Function.h>
 #include <wtf/TZoneMallocInlines.h>
 

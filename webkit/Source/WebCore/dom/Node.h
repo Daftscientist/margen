@@ -376,7 +376,6 @@ public:
     WEBCORE_EXPORT bool isContentEditable() const;
     bool isContentRichlyEditable() const;
 
-    WEBCORE_EXPORT void inspect();
 
     enum class UserSelectAllTreatment : bool { NotEditable, Editable };
     bool hasEditableStyle(UserSelectAllTreatment treatment = UserSelectAllTreatment::NotEditable) const

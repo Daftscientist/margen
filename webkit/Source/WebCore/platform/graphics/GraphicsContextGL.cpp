@@ -40,7 +40,6 @@
 #include "ImageObserver.h"
 #include "NotImplemented.h"
 #include "PixelBuffer.h"
-#include "VideoFrame.h"
 #include <wtf/StdLibExtras.h>
 #include <wtf/text/ParsingUtilities.h>
 

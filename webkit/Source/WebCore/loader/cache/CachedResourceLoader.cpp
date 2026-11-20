@@ -75,7 +75,6 @@
 #include "PlatformStrategies.h"
 #include "RenderElement.h"
 #include "ResourceLoadInfo.h"
-#include "ResourceTiming.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGImage.h"
 #include "SecurityOrigin.h"
@@ -83,7 +82,6 @@
 #include "Settings.h"
 #include "StyleSheetContents.h"
 #include "SubresourceLoader.h"
-#include "UserContentController.h"
 #include "UserStyleSheet.h"
 #include <pal/SessionID.h>
 #include <wtf/RuntimeApplicationChecks.h>
@@ -667,10 +665,6 @@ bool CachedResourceLoader::canRequestAfterRedirection(CachedResource::Type type,
     return true;
 }
 
-// Created by binding generator.
-String convertEnumerationToString(FetchOptions::Destination);
-String convertEnumerationToString(FetchOptions::Mode);
-
 const String& convertEnumerationToString(FetchMetadataSite enumerationValue)
 {
     static NeverDestroyed<const String> none(MAKE_STATIC_STRING_IMPL("none"));
@@ -706,10 +700,10 @@ static void updateRequestFetchMetadataHeaders(ResourceRequest& request, const Re
     if (options.destination == FetchOptions::Destination::EmptyString || options.loadedFromFetch == LoadedFromFetch::Yes)
         destinationString = "empty"_s;
     else
-        destinationString = convertEnumerationToString(options.destination);
+        destinationString = fetchDestinationName(options.destination);
 
     request.setHTTPHeaderField(HTTPHeaderName::SecFetchDest, WTF::move(destinationString));
-    request.setHTTPHeaderField(HTTPHeaderName::SecFetchMode, convertEnumerationToString(options.mode));
+    request.setHTTPHeaderField(HTTPHeaderName::SecFetchMode, fetchModeName(options.mode));
     request.setHTTPHeaderField(HTTPHeaderName::SecFetchSite, convertEnumerationToString(site));
 }
 
@@ -1319,18 +1313,6 @@ ResourceErrorOr<Ref<CachedResource>> CachedResourceLoader::requestResource(Cache
 
             memoryCache->resourceAccessed(*resource);
 
-            if (document && !resource->isLoading()) {
-                Box<NetworkLoadMetrics> metrics;
-                RefPtr documentLoader = document->loader();
-                // Use the actual network load metrics if this is the first time loading this resource and it was loaded
-                // for this document because it may have been speculatively preloaded.
-                if (auto metricsFromResource = resource->takeNetworkLoadMetrics(); metricsFromResource && documentLoader && metricsFromResource->redirectStart >= documentLoader->timing().timeOrigin())
-                    metrics = WTF::move(metricsFromResource);
-                auto resourceTiming = ResourceTiming::fromMemoryCache(url, request.initiatorType(), loadTiming, resource->response(), metrics ? *metrics : NetworkLoadMetrics::emptyMetrics(), *request.origin());
-                m_resourceTimingInfo.storeResourceTimingInitiatorInformation(*resource, request.initiatorType(), frame.ptr());
-                m_resourceTimingInfo.addResourceTiming(*resource.get(), *document, WTF::move(resourceTiming));
-            }
-
             if (forPreload == ForPreload::No)
                 resource->setLoadPriority(request.priority(), request.fetchPriority());
         }
@@ -1420,8 +1402,6 @@ Ref<CachedResource> CachedResourceLoader::revalidateResource(CachedResourceReque
     memoryCache->remove(resource);
     memoryCache->add(newResource);
 
-    m_resourceTimingInfo.storeResourceTimingInitiatorInformation(newResource, newResource->initiatorType(), protect(frame()).get());
-
     return newResource;
 }
 
@@ -1437,8 +1417,6 @@ Ref<CachedResource> CachedResourceLoader::loadResource(CachedResource::Type type
 
     if (resource->allowsCaching() && mayAddToMemoryCache == MayAddToMemoryCache::Yes)
         memoryCache->add(resource);
-
-    m_resourceTimingInfo.storeResourceTimingInitiatorInformation(resource, resource->initiatorType(), protect(frame()).get());
 
     return resource;
 }
@@ -1739,7 +1717,6 @@ void CachedResourceLoader::garbageCollectDocumentResources()
         bool resourceHasExternalUsers = resource->refCount() > (resource->inCache() ? 3u : 2u);
         if (!resourceHasExternalUsers && !resource->loader() && !resource->isPreloaded()) {
             resourcesToDelete.append(resourceEntry.key);
-            m_resourceTimingInfo.removeResourceTiming(resource);
         }
     }
 

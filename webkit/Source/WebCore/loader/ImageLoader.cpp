@@ -45,8 +45,6 @@
 #include "FrameLoader.h"
 #include "HTMLImageElement.h"
 #include "HTMLNames.h"
-#include "HTMLObjectElement.h"
-#include "HTMLPlugInElement.h"
 #include "HTMLSrcsetParser.h"
 #include "LazyLoadImageObserver.h"
 #include "LegacyRenderSVGImage.h"
@@ -242,7 +240,6 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
     auto loadingForElementInShadowTree = element->isInUserAgentShadowTree() || m_elementIsUserAgentShadowRootResource;
     options.contentSecurityPolicyImposition = loadingForElementInShadowTree ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
     options.shouldEnableContentExtensionsCheck = loadingForElementInShadowTree ? ShouldEnableContentExtensionsCheck::No : ShouldEnableContentExtensionsCheck::Yes;
-    options.loadedFromPluginElement = is<HTMLPlugInElement>(element) ? LoadedFromPluginElement::Yes : LoadedFromPluginElement::No;
     options.sameOriginDataURLFlag = SameOriginDataURLFlag::Set;
     RefPtr imageElement = dynamicDowncast<HTMLImageElement>(element);
     if (imageElement) {

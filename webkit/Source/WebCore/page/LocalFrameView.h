@@ -61,7 +61,6 @@ class Page;
 class RegionContext;
 class RenderBox;
 class RenderElement;
-class RenderEmbeddedObject;
 class RenderLayer;
 class RenderLayerModelObject;
 class RenderObject;
@@ -423,8 +422,6 @@ public:
 
     bool safeToPropagateScrollToParent() const;
 
-    void addEmbeddedObjectToUpdate(RenderEmbeddedObject&);
-    void removeEmbeddedObjectToUpdate(RenderEmbeddedObject&);
 
     WEBCORE_EXPORT void paintContents(GraphicsContext&, const IntRect& dirtyRect, SecurityOriginPaintPolicy = SecurityOriginPaintPolicy::AnyOrigin, RegionContext* = nullptr) final;
 
@@ -720,7 +717,6 @@ public:
 
     void renderLayerDidScroll(const RenderLayer&);
 
-    bool inUpdateEmbeddedObjects() const { return m_inUpdateEmbeddedObjects; }
 
     String debugDescription() const final;
 
@@ -859,7 +855,6 @@ private:
 #if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
     void updatePlayStateForAllAnimations(const IntRect& visibleRect);
 #endif
-    void updateScriptedAnimationsAndTimersThrottlingState(const IntRect& visibleRect);
 
     WEBCORE_EXPORT void adjustTiledBackingCoverage();
 
@@ -922,9 +917,6 @@ private:
     void enableSpeculativeTilingIfNeeded();
     void speculativeTilingEnableTimerFired();
 
-    void updateEmbeddedObjectsTimerFired();
-    bool updateEmbeddedObjects();
-    void updateEmbeddedObject(const SingleThreadWeakPtr<RenderEmbeddedObject>&);
 
     void updateWidgetPositionsTimerFired();
 
@@ -996,7 +988,6 @@ private:
     LocalFrameViewLayoutContext m_layoutContext;
 
     HashSet<SingleThreadWeakRef<Widget>> m_widgetsInRenderTree;
-    std::unique_ptr<ListHashSet<SingleThreadWeakRef<RenderEmbeddedObject>>> m_embeddedObjectsToUpdate;
     std::unique_ptr<SingleThreadWeakKeyHashSet<RenderElement>> m_slowRepaintObjects;
 
     HashMap<ScrollingNodeID, WeakPtr<ScrollableArea>> m_scrollingNodeIDToPluginScrollableAreaMap;
@@ -1011,7 +1002,6 @@ private:
     // Renderer to hold our custom scroll corner.
     RenderPtr<RenderScrollbarPart> m_scrollCorner;
 
-    Timer m_updateEmbeddedObjectsTimer;
     Timer m_updateWidgetPositionsTimer;
     Timer m_delayedScrollEventTimer;
     Timer m_delayedScrollToFocusedElementTimer;
@@ -1132,7 +1122,6 @@ private:
     bool m_inAutoSize { false };
     // True if autosize has been run since m_shouldAutoSize was set.
     bool m_didRunAutosize { false };
-    bool m_inUpdateEmbeddedObjects { false };
     bool m_scheduledToScrollToAnchor { false };
 #if ASSERT_ENABLED
     bool m_layerAccessPrevented { false };

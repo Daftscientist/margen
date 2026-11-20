@@ -70,14 +70,6 @@ RefPtr<ScrollingCoordinator> ChromeClient::createScrollingCoordinator(Page&) con
     return nullptr;
 }
 
-#if ENABLE(FULLSCREEN_API)
-void ChromeClient::enterFullScreenForElement(Element&, HTMLMediaElementEnums::VideoFullscreenMode, CompletionHandler<void(ExceptionOr<void>)>&& willEnterFullscreen, CompletionHandler<bool(bool)>&& didEnterFullscreen)
-{
-    willEnterFullscreen({ });
-    didEnterFullscreen(false);
-}
-#endif
-
 #if ENABLE(POINTER_LOCK)
 void ChromeClient::requestPointerLock(CompletionHandler<void(PointerLockRequestResult)>&& completionHandler)
 {
@@ -90,13 +82,6 @@ void ChromeClient::requestTextRecognition(Element&, TextRecognitionOptions&&, Co
 {
     if (completion)
         completion({ });
-}
-#endif
-
-#if ENABLE(VIDEO)
-void ChromeClient::showCaptionDisplaySettings(HTMLMediaElement&, const ResolvedCaptionDisplaySettingsOptions&, CompletionHandler<void(ExceptionOr<void>)>&& completionHandler)
-{
-    completionHandler(Exception { ExceptionCode::NotSupportedError, "Caption Display Settings are not supported."_s });
 }
 #endif
 

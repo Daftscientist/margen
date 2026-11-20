@@ -78,7 +78,6 @@
 #include "MIMETypeRegistry.h"
 #include "MemoryCache.h"
 #include "MixedContentChecker.h"
-#include "NavigationNavigationType.h"
 #include "NavigationRequester.h"
 #include "NavigationScheduler.h"
 #include "NetworkLoadMetrics.h"
@@ -91,13 +90,11 @@
 #include "PolicyChecker.h"
 #include "ProgressTracker.h"
 #include "ResourceLoadObserver.h"
-#include "ResourceMonitor.h"
 #include "ScriptableDocumentParser.h"
 #include "SecurityPolicy.h"
 #include "Settings.h"
 #include "SubresourceLoader.h"
 #include "TextResourceDecoder.h"
-#include "UserContentProvider.h"
 #include "UserContentURLPattern.h"
 #include <wtf/Assertions.h>
 #include <wtf/CompletionHandler.h>
@@ -447,11 +444,6 @@ void DocumentLoader::notifyFinished(CachedResource& resource, const NetworkLoadM
 
     hideRedirectTimingForNoReferrerNavigation(*this, *metrics);
 
-    if (RefPtr document = this->document()) {
-        if (RefPtr window = document->window())
-            protect(window->performance())->documentLoadFinished(*metrics);
-    }
-
     ASSERT_UNUSED(resource, m_mainResource == &resource);
     ASSERT(m_mainResource);
     if (!m_mainResource->errorOccurred() && !m_mainResource->wasCanceled()) {
@@ -793,7 +785,7 @@ std::optional<CrossOriginOpenerPolicyEnforcementResult> DocumentLoader::doCrossO
 
     auto currentCoopEnforcementResult = CrossOriginOpenerPolicyEnforcementResult::from(document->url(), document->securityOrigin(), document->crossOriginOpenerPolicy(), m_triggeringAction.requester(), openerURL);
 
-    auto newCoopEnforcementResult = WebCore::doCrossOriginOpenerHandlingOfResponse(*document, response, m_triggeringAction.requester(), protect(contentSecurityPolicy()).get(), frame->effectiveSandboxFlags(), m_request.httpReferrer(), frameLoader()->stateMachine().isDisplayingInitialEmptyDocument(), currentCoopEnforcementResult);
+    auto newCoopEnforcementResult = WebCore::doCrossOriginOpenerHandlingOfResponse(response, m_triggeringAction.requester(), protect(contentSecurityPolicy()).get(), frame->effectiveSandboxFlags(), frameLoader()->stateMachine().isDisplayingInitialEmptyDocument(), currentCoopEnforcementResult);
     if (!newCoopEnforcementResult) {
         cancelMainResourceLoad(protect(frameLoader())->cancelledError(m_request));
         return std::nullopt;
@@ -874,13 +866,8 @@ void DocumentLoader::responseReceived(const CachedResource& resource, const Reso
     if (shouldClearContentSecurityPolicyForResponse(response))
         m_contentSecurityPolicy = nullptr;
     else {
-        // FIXME(294912): Clean up use of bare pointers for ReportingClient
-        ReportingClient* reportingClient = nullptr;
-        if (frame && frame->document())
-            reportingClient = frame->document();
-
         if (!m_contentSecurityPolicy)
-            m_contentSecurityPolicy = makeUnique<ContentSecurityPolicy>(URL { response.url() }, nullptr, reportingClient);
+            m_contentSecurityPolicy = makeUnique<ContentSecurityPolicy>(URL { response.url() }, nullptr);
         protect(contentSecurityPolicy())->didReceiveHeaders(ContentSecurityPolicyResponseHeaders { response }, m_request.httpReferrer(), ContentSecurityPolicy::ReportParsingErrors::No);
     }
     if (frame && frame->document() && frame->document()->settings().crossOriginOpenerPolicyEnabled())
@@ -935,11 +922,7 @@ void DocumentLoader::responseReceived(ResourceResponse&& response, CompletionHan
     if (m_substituteData.isValid() || !platformStrategies()->loaderStrategy()->havePerformedSecurityChecks(response)) {
         auto url = response.url();
         RefPtr frame = m_frame.get();
-        // FIXME(294912): Clean up use of bare pointers for ReportingClient
-        ReportingClient* reportingClient = nullptr;
-        if (frame && frame->document())
-            reportingClient = frame->document();
-        ContentSecurityPolicy contentSecurityPolicy(URL { url }, this, reportingClient);
+        ContentSecurityPolicy contentSecurityPolicy(URL { url }, this);
         contentSecurityPolicy.didReceiveHeaders(ContentSecurityPolicyResponseHeaders { response }, m_request.httpReferrer());
         if (frame && !contentSecurityPolicy.allowFrameAncestors(*frame, url)) {
             stopLoadingAfterXFrameOptionsOrContentSecurityPolicyDenied(identifier, response);
@@ -1226,7 +1209,7 @@ void DocumentLoader::commitData(const SharedBuffer& data)
 {
     if (!m_gotFirstByte) {
         m_gotFirstByte = true;
-        bool hasBegun = m_writer.begin(documentURL(), false, nullptr, m_resultingClientId, &triggeringAction());
+        bool hasBegun = m_writer.begin(documentURL(), m_resultingClientId, &triggeringAction());
         if (!hasBegun)
             return;
 
@@ -2387,7 +2370,7 @@ CanTriggerCrossDocumentViewTransition DocumentLoader::navigationCanTriggerCrossD
     if (std::holds_alternative<Document::SkipTransition>(oldDocument.resolveViewTransitionRule()))
         return CanTriggerCrossDocumentViewTransition::No;
 
-    if (!m_triggeringAction.navigationAPIType() || *m_triggeringAction.navigationAPIType() == NavigationNavigationType::Reload)
+    if (m_triggeringAction.type() == NavigationType::Reload)
         return CanTriggerCrossDocumentViewTransition::No;
 
     Ref newOrigin = SecurityOrigin::create(documentURL());
@@ -2399,7 +2382,7 @@ CanTriggerCrossDocumentViewTransition DocumentLoader::navigationCanTriggerCrossD
             return CanTriggerCrossDocumentViewTransition::No;
     }
 
-    if (*m_triggeringAction.navigationAPIType() == NavigationNavigationType::Traverse)
+    if (m_triggeringAction.type() == NavigationType::BackForward)
         return CanTriggerCrossDocumentViewTransition::Yes;
 
     if (isRequestFromClientOrUserInput())
@@ -2506,17 +2489,9 @@ URL DocumentLoader::mainDocumentURL() const
 #endif // ENABLE(CONTENT_FILTERING)
 
 #if ENABLE(CONTENT_FILTERING)
-ResourceError DocumentLoader::handleContentFilterDidBlock(ContentFilterUnblockHandler&& unblockHandler, String&& unblockRequestDeniedScript)
+ResourceError DocumentLoader::handleContentFilterDidBlock(ContentFilterUnblockHandler&& unblockHandler, String&&)
 {
     unblockHandler.setUnreachableURL(documentURL());
-    if (!unblockRequestDeniedScript.isEmpty() && frame()) {
-        unblockHandler.wrapWithDecisionHandler([scriptController = WeakPtr { frame()->script() }, script = WTF::move(unblockRequestDeniedScript).isolatedCopy()](bool unblocked) {
-            if (!unblocked && scriptController) {
-                // FIXME: This probably needs to figure out if the origin is considered tainted.
-                scriptController->executeScriptIgnoringException(script, JSC::SourceTaintedOrigin::Untainted);
-            }
-        });
-    }
     frameLoader()->client().contentFilterDidBlockLoad(WTF::move(unblockHandler));
     auto error = protect(frameLoader())->blockedByContentFilterError(request());
 

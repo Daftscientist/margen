@@ -81,7 +81,6 @@
 #include "HTMLAreaElement.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDetailsElement.h"
-#include "HTMLDialogElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLLabelElement.h"
@@ -108,7 +107,6 @@
 #include "Range.h"
 #include "RemoteFrame.h"
 #include "RemoteFrameView.h"
-#include "RenderAttachment.h"
 #include "RenderBox.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderImage.h"
@@ -545,8 +543,7 @@ bool AXObjectCache::isModalElement(Element& element) const
     if (hasAnyRole(element, { "dialog"_s, "alertdialog"_s }) && equalLettersIgnoringASCIICase(element.attributeWithDefaultARIA(aria_modalAttr), "true"_s))
         return true;
 
-    RefPtr dialog = dynamicDowncast<HTMLDialogElement>(element);
-    return dialog && dialog->isModal();
+    return false;
 }
 
 void AXObjectCache::findModalNodes()
@@ -645,12 +642,6 @@ void AXObjectCache::updateCurrentModalNode()
         RefPtr document = this->document();
         if (!document)
             return nullptr;
-
-        // Pick the document active modal <dialog> element if it exists.
-        if (RefPtr activeModalDialog = document->activeModalDialog()) {
-            AX_ASSERT(m_modalElements.contains(activeModalDialog.get()));
-            return activeModalDialog.unsafeGet();
-        }
 
         SetForScope retrievingCurrentModalNode(m_isRetrievingCurrentModalNode, true);
         // We only ever return a modal that contains the keyboard focus, so
@@ -1148,16 +1139,6 @@ AccessibilityObject* AXObjectCache::getOrCreateSlow(Node& node, IsPartOfRelation
         return object.unsafeGet();
     }
 
-    bool inCanvasSubtree = lineageOfType<HTMLCanvasElement>(*composedParent).first();
-    if (inCanvasSubtree) {
-        // Don't include objects that are descendants of user agent shadow trees. For example, in this HTML:
-        //     <canvas><input type="text"></canvas>
-        // <input type="text"> generates a user agent shadow root to host a <div contenteditable>.
-        // We already handle elements that host user agent shadows specially, so don't include their
-        // descendants (like this <div>) just because they happen to be within <canvas>.
-        if (auto* shadowRoot = composedParent->shadowRoot())
-            inCanvasSubtree = !shadowRoot->isUserAgentShadowRoot();
-    }
     // If node is the target of a relationship or a descendant of one, create an AX object unconditionally.
     if (isPartOfRelation == IsPartOfRelation::No && !isDescendantOfRelatedNode(node)) {
         bool insideMeterElement = is<HTMLMeterElement>(*composedParent);
@@ -1168,18 +1149,13 @@ AccessibilityObject* AXObjectCache::getOrCreateSlow(Node& node, IsPartOfRelation
         // YouTube embeds specifically create a render hierarchy with two elements that share a renderer.
         // In this instance, we want the <embed> element to associate its node with an AX element, so we need to create one here.
         bool replacementWillCreateRenderer = isYouTubeReplacement;
-        if (!inCanvasSubtree && !insideMeterElement && !hasDisplayContents && !isPopover && !isNodeFocused(node) && !isAreaElement && !replacementWillCreateRenderer)
+        if (!insideMeterElement && !hasDisplayContents && !isPopover && !isNodeFocused(node) && !isAreaElement && !replacementWillCreateRenderer)
             return nullptr;
     }
 
     // The object may have already been created during relations update.
     if (RefPtr object = get(node))
         return object.unsafeGet();
-
-    // Fallback content is only focusable as long as the canvas is displayed and visible.
-    // Update the style before Element::isFocusable() gets called.
-    if (inCanvasSubtree)
-        protect(node.document())->updateStyleIfNeeded();
 
     RefPtr newObject = createFromNode(node);
 
@@ -3748,10 +3724,7 @@ void AXObjectCache::handleAttributeChange(Element* element, const QualifiedName&
 #endif
     }
     else if (attrName == openAttr) {
-        if (is<HTMLDialogElement>(*element)) {
-            deferModalChange(*element);
-            recomputeIsIgnored(protect(element->parentNode()));
-        } else if (is<HTMLDetailsElement>(*element)) {
+        if (is<HTMLDetailsElement>(*element)) {
             if (RefPtr object = get(*element)) {
                 postNotification(*object, AXNotification::ExpandedChanged);
                 childrenChanged(object.get());
@@ -5599,7 +5572,7 @@ void AXObjectCache::performDeferredCacheUpdate(ForceLayout forceLayout)
 
     AXLOGDeferredCollection("ModalChangedList"_s, m_deferredModalChangedList);
     for (Ref element : m_deferredModalChangedList) {
-        if (!is<HTMLDialogElement>(element) && !hasAnyRole(element.get(), { "dialog"_s, "alertdialog"_s }))
+        if (!hasAnyRole(element.get(), { "dialog"_s, "alertdialog"_s }))
             continue;
         shouldRecomputeModal = true;
 
@@ -5631,11 +5604,6 @@ void AXObjectCache::performDeferredCacheUpdate(ForceLayout forceLayout)
         handleScrollbarUpdate(scrollView);
     });
     m_deferredScrollbarUpdateChangeList.clear();
-
-    AXLOGDeferredCollection("CanvasFocusPathBoundsChanges"_s, m_deferredCanvasFocusPathBoundsChanges);
-    for (const auto& change : m_deferredCanvasFocusPathBoundsChanges)
-        handleCanvasFocusPathBoundsChange(change);
-    m_deferredCanvasFocusPathBoundsChanges.clear();
 
     for (const auto& notificationData : m_deferredNotifications)
         handleDeferredNotification(notificationData);
@@ -6118,39 +6086,9 @@ void AXObjectCache::onPaint(const RenderText& renderText, size_t lineIndex)
 }
 #endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
 
-void AXObjectCache::deferCanvasFocusPathBoundsUpdate(Element& fallbackElement, HTMLCanvasElement& canvas, FloatRect bounds)
-{
-    m_deferredCanvasFocusPathBoundsChanges.append({ fallbackElement, canvas, bounds });
-    if (!m_performCacheUpdateTimer.isActive())
-        m_performCacheUpdateTimer.startOneShot(0_s);
-}
-
 std::optional<IntRect> AXObjectCache::cachedBoundsForID(AXID axID) const
 {
     return m_geometryManager->cachedRectForID(axID);
-}
-
-void AXObjectCache::handleCanvasFocusPathBoundsChange(const CanvasFocusPathBoundsChange& change)
-{
-    RefPtr fallbackElement = change.fallbackElement.get();
-    RefPtr canvas = change.canvas.get();
-    if (!fallbackElement || !canvas)
-        return;
-
-    RefPtr axObject = getOrCreate(*fallbackElement);
-    if (!axObject)
-        return;
-
-    // change.bounds is in the canvas renderer's local coordinate space
-    // (positioned within the replacedContentRect). Map to document-absolute
-    // coordinates, which applies CSS transforms on the canvas and its ancestors.
-    auto documentRelativeBounds = FloatRect(change.bounds);
-    if (CheckedPtr renderer = canvas->renderer())
-        documentRelativeBounds = renderer->localToAbsoluteQuad(FloatQuad(documentRelativeBounds)).boundingBox();
-
-    std::ignore = m_geometryManager->cacheRectIfNeeded(axObject->objectID(), enclosingIntRect(documentRelativeBounds));
-
-    postPlatformNotification(*axObject, AXNotification::LayoutComplete);
 }
 
 void AXObjectCache::deferRecomputeIsIgnoredIfNeeded(Element* element)

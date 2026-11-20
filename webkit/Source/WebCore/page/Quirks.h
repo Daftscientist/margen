@@ -262,13 +262,11 @@ public:
     void setNeedsToCopyUserSelectNoneQuirk() { m_needsToCopyUserSelectNoneQuirk = true; }
 
     bool shouldEnableCanvas2DAdvancedPrivacyProtectionQuirk() const;
-    String advancedPrivacyProtectionSubstituteDataURLForScriptWithFeatures(const String& lastDrawnText, int canvasWidth, int canvasHeight) const;
 
     bool NODELETE needsResettingTransitionCancelsRunningTransitionQuirk() const;
 
     bool shouldDisableDataURLPaddingValidation() const;
 
-    bool needsDisableDOMPasteAccessQuirk() const;
 
     bool NODELETE shouldDisableElementFullscreenQuirk() const;
     bool NODELETE shouldIgnorePlaysInlineRequirementQuirk() const;
@@ -340,7 +338,6 @@ public:
     bool NODELETE shouldSupportHoverMediaQueries() const;
 
     bool shouldRewriteMediaRangeRequestForURL(const URL&) const;
-    bool shouldDelayReloadWhenRegisteringServiceWorker() const;
 
     bool NODELETE ensureCaptionVisibilityInFullscreenAndPictureInPicture() const;
 

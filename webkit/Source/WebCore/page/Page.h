@@ -106,7 +106,6 @@ class DragCaretController;
 class DragController;
 class EditorClient;
 class EditCommandComposition;
-class ElementTargetingController;
 class Element;
 class FocusController;
 class FormData;
@@ -480,7 +479,6 @@ public:
     void progressEstimateChanged(LocalFrame&) const;
     void progressFinished(LocalFrame&) const;
     BackForwardController& backForward() { return m_backForwardController.get(); }
-    ElementTargetingController& elementTargetingController() { return m_elementTargetingController.get(); }
 
     void setTabKeyCyclesThroughElements(bool b) { m_tabKeyCyclesThroughElements = b; }
     bool tabKeyCyclesThroughElements() const { return m_tabKeyCyclesThroughElements; }
@@ -793,7 +791,6 @@ public:
     void userStyleSheetLocationChanged();
     const String& userStyleSheet() const LIFETIME_BOUND;
 
-    WEBCORE_EXPORT void userAgentChanged();
 
     void storageBlockingStateChanged();
 
@@ -1364,7 +1361,6 @@ private:
 #if ENABLE(POINTER_LOCK)
     const UniqueRef<PointerLockController> m_pointerLockController;
 #endif
-    const UniqueRef<ElementTargetingController> m_elementTargetingController;
     RefPtr<ScrollingCoordinator> m_scrollingCoordinator;
 
     const RefPtr<Settings> m_settings;

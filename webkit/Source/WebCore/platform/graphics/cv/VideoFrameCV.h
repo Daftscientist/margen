@@ -28,7 +28,6 @@
 #if ENABLE(VIDEO) && USE(AVFOUNDATION)
 
 #include <WebCore/ImageOrientation.h>
-#include <WebCore/VideoFrame.h>
 #include <wtf/ArgumentCoder.h>
 #include <wtf/RetainPtr.h>
 

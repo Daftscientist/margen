@@ -66,3 +66,18 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **No public suffix list.** Same-site decisions treat a host's last two labels as its registrable domain. Cookies and storage access do not exist, so only `SecurityOrigin` same-site checks see it. Alternative: bundle a suffix list (rejected: extra data for no behaviour a trusted-profile engine uses).
 - **`MARGEN_BUILD` is the strip switch.** One definition exposed to every target (`cmakeconfig.h`), used for the few guards that cannot be expressed through existing feature flags.
 
+
+## 2026-11-20, M7: loader, history and platform strip decisions
+
+- **`javascript:` URLs are inert in the loader.** A navigation to one is dropped (`FrameLoader::loadWithNavigationAction`, `continueLoadAfterNavigationPolicy`); `executeJavaScriptURL`, `DocumentWriter::replaceDocumentWithResultOfExecutingJavascriptURL` and the `ShouldReplaceDocumentIfJavaScriptURL` plumbing are gone.
+- **No Navigation API in the loader.** `NavigationAction::navigationAPIType`, `pendingDispatchNavigateEvent`, `FrameLoadRequest::isFromNavigationAPI` and `skipNavigateEvent`, `FrameLoadType::NavigationAPIReplace`, `HistoryController::goToItemForNavigationAPI`, `HistoryItem` state objects and navigation keys, `FrameLoader::updateURLAndHistory` and `dispatchNavigateEvent` are removed. History traversal and fragment navigation stay.
+- **Reporting API is gone from the loader.** COEP/CORP violation bodies, COOP, integrity-policy and CSP-hash reports are removed; the COEP/COOP header parsing and enforcement stay. `PingLoader::sendViolationReport` is removed.
+- **`lexicalFrameFromCommonVM()` callers use `InitiatedByMainFrame::Unknown`**, the value they got when no script was running.
+- **Resource Timing, the threadable loaders (XHR, fetch, EventSource) and `SubframeLoader` leave the build** (`DROP` in `scripts/strip-lists.py`): only dropped APIs used them.
+- **`FetchOptions.h` has the Fetch destination and mode names** (`fetchDestinationName`, `parseFetchDestination`, `fetchModeName`) that the generated enum conversions used to provide.
+
+## 2026-11-20, user decision: the viewer ships a default interaction layer with webview-standard behaviour
+
+- **Decided (user):** margen-view provides, by default, all interactive UI that a browser webview provides, with the behaviour users know from the web: select popups (arrow keys, Enter, Esc, type-ahead, scrolling, edge-aware placement), a colour picker, date and time pickers (calendar), a file chooser, context menu basics, and scrollbars/cursors as standard. Today the viewer has only simple mouse-only select and colour popups; date, time and file pickers are declined.
+- **Scope:** this is View-layer work (host side, optional, built only with SDL2). It uses only the public API (onPicker, completePicker, keyEvent, ...). Apps may replace it with native UI; the engine and callbacks do not change. Phase 1 acceptance (callbacks fire correctly) is unchanged; the full layer is scheduled after the M7 strip, before M8, so it is tested by the sanitizer and fuzz runs.
+- **Open point recorded:** the file chooser needs a dialog toolkit; SDL has none. Default: a viewer-drawn file browser page rendered by the engine (same approach as the popups).

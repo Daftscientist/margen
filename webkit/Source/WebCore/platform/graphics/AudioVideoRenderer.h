@@ -30,7 +30,6 @@
 #include <WebCore/MediaPromiseTypes.h>
 #include <WebCore/PlatformLayer.h>
 #include <WebCore/ShareableBitmap.h>
-#include <WebCore/TrackInfo.h>
 #include <WebCore/VideoPlaybackQualityMetrics.h>
 #include <WebCore/VideoTarget.h>
 #include <optional>

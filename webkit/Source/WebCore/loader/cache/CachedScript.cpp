@@ -115,52 +115,6 @@ StringView CachedScript::script(ShouldDecodeAsUTF8Only shouldDecodeAsUTF8Only)
     return m_script;
 }
 
-JSC::CodeBlockHash CachedScript::codeBlockHashConcurrently(int startOffset, int endOffset, JSC::CodeSpecializationKind kind, ShouldDecodeAsUTF8Only shouldDecodeAsUTF8Only)
-{
-    Locker locker { m_lock };
-    auto data = m_data;
-    if (!data)
-        return JSC::CodeBlockHash { emptyString(), emptyString(), kind };
-
-    switch (m_decodingState) {
-    case NeverDecoded: {
-        // This is rare, but unfortunately, when running CodeBlockHash concurrently, CachedScript was not decoding the source code.
-        // Thus, we need to decode them and need to compute. This is costly, but fine as CodeBlockHash is only used for debugging.
-        if (!data->isContiguous())
-            data = data->makeContiguous();
-        Ref contiguousData = downcast<SharedBuffer>(*data);
-
-        if (PAL::TextEncoding(encoding()).isByteBasedEncoding() && contiguousData->size() && charactersAreAllASCII(contiguousData->span())) {
-            StringView entireSource { byteCast<Latin1Character>(contiguousData->span()) };
-            return JSC::CodeBlockHash { entireSource.substring(startOffset, endOffset - startOffset), entireSource, kind };
-        }
-
-        String result;
-        if (shouldDecodeAsUTF8Only == ShouldDecodeAsUTF8Only::Yes) {
-            Ref forceUTF8Decoder = TextResourceDecoder::create("text/javascript"_s, PAL::UTF8Encoding());
-            forceUTF8Decoder->setAlwaysUseUTF8();
-            result = forceUTF8Decoder->decodeAndFlush(contiguousData->span());
-        } else {
-            auto decoder = TextResourceDecoder::create(m_decoder->contentType(), m_decoder->encoding(), m_decoder->usesEncodingDetector());
-            result = decoder->decodeAndFlush(contiguousData->span());
-        }
-
-        StringView entireSource { result };
-        return JSC::CodeBlockHash { entireSource.substring(startOffset, endOffset - startOffset), entireSource, kind };
-    }
-    case DataAndDecodedStringHaveSameBytes: {
-        StringView entireSource { byteCast<Latin1Character>(downcast<SharedBuffer>(*data).span()) };
-        return JSC::CodeBlockHash { entireSource.substring(startOffset, endOffset - startOffset), entireSource, kind };
-    }
-
-    case DataAndDecodedStringHaveDifferentBytes: {
-        StringView entireSource { m_script };
-        return JSC::CodeBlockHash { entireSource.substring(startOffset, endOffset - startOffset), entireSource, kind };
-    }
-    }
-    return { };
-}
-
 unsigned CachedScript::scriptHash(ShouldDecodeAsUTF8Only shouldDecodeAsUTF8Only)
 {
     if (m_decodingState == NeverDecoded || (m_decodingState == DataAndDecodedStringHaveDifferentBytes && m_wasForceDecodedAsUTF8 != (shouldDecodeAsUTF8Only == ShouldDecodeAsUTF8Only::Yes)))

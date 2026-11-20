@@ -40,8 +40,6 @@
 #include "LocalFrameInlines.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
-#include "Navigation.h"
-#include "NavigationNavigationType.h"
 #include "Node.h"
 #include "Page.h"
 #include "PageTransitionEvent.h"
@@ -58,7 +56,6 @@
 
 
 namespace WebCore {
-using namespace JSC;
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(CachedPage);
 
@@ -187,40 +184,12 @@ void CachedPage::restore(Page& page)
 
     firePageShowEvent(page);
 
-    // Update Navigation API after pageshow events to ensure correct event ordering.
-    if (CheckedRef backForwardController = page.backForward(); page.settings().navigationAPIEnabled() && localMainFrame)
-        restoreNavigationAPIHistoryItems(*localMainFrame, backForwardController.ptr());
-
     for (auto& domain : m_loadedSubresourceDomains) {
         if (localMainFrame)
             localMainFrame->loader().client().didLoadFromRegistrableDomain(WTF::move(domain));
     }
 
     clear();
-}
-
-void CachedPage::restoreNavigationAPIHistoryItems(LocalFrame& frame, BackForwardController* backForwardController)
-{
-    RefPtr window = frame.window();
-    if (!window)
-        return;
-
-    CheckedPtr checkedBackForwardController = backForwardController;
-    if (!checkedBackForwardController)
-        return;
-
-    if (RefPtr currentItem = frame.loader().history().currentItem()) {
-        RefPtr previousItem = checkedBackForwardController->forwardItem();
-        auto allItems = checkedBackForwardController->allItems(frame.frameID());
-        auto filteredItems = Navigation::filterHistoryItemsForNavigationAPI(WTF::move(allItems), *currentItem);
-
-        protect(window->navigation())->updateForReactivation(WTF::move(filteredItems), *currentItem, previousItem.get());
-    }
-
-    for (RefPtr child = frame.tree().firstChild(); child; child = child->tree().nextSibling()) {
-        if (RefPtr localChild = dynamicDowncast<LocalFrame>(*child))
-            restoreNavigationAPIHistoryItems(*localChild, checkedBackForwardController.get());
-    }
 }
 
 void CachedPage::clear()

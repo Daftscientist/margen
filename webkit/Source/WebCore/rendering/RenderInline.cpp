@@ -771,12 +771,7 @@ void RenderInline::imageChanged(WrappedImagePtr image, const IntRect*)
     if (!parent())
         return;
 
-    bool isNonEmpty;
-    RefPtr styleImage = Style::findLayerUsedImage(style().backgroundLayers(), image, isNonEmpty);
-    if (styleImage && isNonEmpty) {
-        if (auto styleable = Styleable::fromRenderer(*this))
-            protect(document())->didLoadImage(protect(styleable->element).get(), protect(styleImage->cachedImage()));
-    }
+    UNUSED_PARAM(image);
 
     // FIXME: We can do better.
     repaint();

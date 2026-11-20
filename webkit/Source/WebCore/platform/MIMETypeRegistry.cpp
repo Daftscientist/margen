@@ -29,7 +29,6 @@
 
 #include "DeprecatedGlobalSettings.h"
 #include "HTTPParsers.h"
-#include "MediaPlayer.h"
 #include "ThreadGlobalData.h"
 #include <ranges>
 #include <wtf/FixedVector.h>
@@ -251,9 +250,6 @@ const HashSet<String>& MIMETypeRegistry::supportedMediaMIMETypes()
 {
     static NeverDestroyed types = [] {
         HashSet<String> types;
-#if ENABLE(VIDEO)
-        MediaPlayer::getSupportedTypes(types);
-#endif
         return types;
     }();
     return types;

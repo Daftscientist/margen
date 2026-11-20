@@ -540,11 +540,6 @@ RefPtr<LocalFrame> EmptyFrameLoaderClient::createFrame(const AtomString&, HTMLFr
     return nullptr;
 }
 
-RefPtr<Widget> EmptyFrameLoaderClient::createPlugin(HTMLPlugInElement&, const URL&, const Vector<AtomString>&, const Vector<AtomString>&, const String&, bool)
-{
-    return nullptr;
-}
-
 bool EmptyFrameLoaderClient::hasWebView() const
 {
     return true; // mainly for assertions
@@ -780,11 +775,6 @@ void EmptyFrameLoaderClient::finishedLoading(DocumentLoader*)
 {
 }
 
-bool EmptyFrameLoaderClient::shouldFallBack(const ResourceError&) const
-{
-    return false;
-}
-
 void EmptyFrameLoaderClient::loadStorageAccessQuirksIfNeeded()
 {
 }
@@ -911,22 +901,9 @@ bool EmptyFrameLoaderClient::canCachePage() const
     return false;
 }
 
-ObjectContentType EmptyFrameLoaderClient::objectContentType(const URL&, const String&)
-{
-    return ObjectContentType::None;
-}
-
 AtomString EmptyFrameLoaderClient::overrideMediaType() const
 {
     return nullAtom();
-}
-
-void EmptyFrameLoaderClient::redirectDataToPlugin(Widget&)
-{
-}
-
-void EmptyFrameLoaderClient::dispatchDidClearWindowObjectInWorld(DOMWrapperWorld&)
-{
 }
 
 #if PLATFORM(COCOA)

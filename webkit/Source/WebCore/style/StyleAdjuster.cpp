@@ -40,16 +40,13 @@
 #include "ElementInlines.h"
 #include "EventNames.h"
 #include "HTMLBodyElement.h"
-#include "HTMLDialogElement.h"
 #include "HTMLDivElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLLabelElement.h"
-#include "HTMLMarqueeElement.h"
 #include "HTMLNames.h"
 #include "HTMLSlotElement.h"
 #include "HTMLTableElement.h"
 #include "HTMLTextAreaElement.h"
-#include "HTMLVideoElement.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrameView.h"
 #include "NodeName.h"
@@ -608,19 +605,6 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
         if (element->isInUserAgentShadowTree() && !element->userAgentPart().isNull() && !is<HTMLSlotElement>(element))
             style.setUserModify(UserModify::ReadOnly);
 
-        if (is<HTMLMarqueeElement>(*element)) {
-            bool isVertical = style.marqueeDirection() == MarqueeDirection::Up || style.marqueeDirection() == MarqueeDirection::Down;
-            // Make horizontal marquees not wrap.
-            if (!isVertical) {
-                style.setWhiteSpaceCollapse(WhiteSpaceCollapse::Collapse);
-                style.setTextWrapMode(TextWrapMode::NoWrap);
-                style.setTextAlign(TextAlign::Start);
-            }
-            // Apparently this is the expected legacy behavior.
-            if (isVertical && style.height().isAuto())
-                style.setHeight(200_css_px);
-        }
-
         if (m_element->visibilityAdjustment().contains(VisibilityAdjustment::Subtree)) [[unlikely]]
             style.setIsForceHidden();
 
@@ -756,8 +740,6 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
         return is<HTMLElement>(element) && element->hasAttributeWithoutSynchronization(HTMLNames::inertAttr);
     };
     auto isInertSubtreeRoot = [this, hasInertAttribute] (const Element* element) -> bool {
-        SUPPRESS_UNCOUNTED_ARG if (m_document->activeModalDialog() && element == m_document->documentElement())
-            return true;
         if (hasInertAttribute(element))
             return true;
 #if ENABLE(FULLSCREEN_API)
@@ -770,10 +752,6 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
         style.setEffectiveInert(true);
 
     if (RefPtr element = m_element) {
-        // Make sure the active dialog is interactable when the whole document is blocked by the modal dialog
-        SUPPRESS_UNCOUNTED_ARG if (element == m_document->activeModalDialog() && !hasInertAttribute(element.get()))
-            style.setEffectiveInert(false);
-
 #if ENABLE(FULLSCREEN_API)
         if (RefPtr documentFullscreen = m_document->fullscreenIfExists(); documentFullscreen && m_element == documentFullscreen->fullscreenElement() && !hasInertAttribute(m_element.get()))
             style.setEffectiveInert(false);

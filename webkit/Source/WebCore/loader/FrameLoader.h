@@ -66,7 +66,6 @@ class CachedPage;
 class CachedResource;
 class Chrome;
 class SharedBuffer;
-class DOMWrapperWorld;
 class Document;
 class DocumentLoader;
 class Element;
@@ -87,7 +86,6 @@ class PolicyChecker;
 class ResourceError;
 class ResourceRequest;
 class ResourceResponse;
-class SerializedScriptValue;
 class SubstituteData;
 class DocumentPrefetcher;
 
@@ -129,10 +127,6 @@ public:
 
     ResourceLoadNotifier& notifier() const LIFETIME_BOUND { return m_notifier; }
 
-    class SubframeLoader;
-    SubframeLoader& subframeLoader() LIFETIME_BOUND { return m_subframeLoader; }
-    const SubframeLoader& subframeLoader() const LIFETIME_BOUND { return m_subframeLoader; }
-
     void setupForMultipartReplace();
 
     // FIXME: These are all functions which start loads. We have too many.
@@ -168,7 +162,7 @@ public:
     void stopLoading(UnloadEventPolicy);
     void closeURL();
     // FIXME: clear() is trying to do too many things. We should break it down into smaller functions (ideally with fewer raw Boolean parameters).
-    void clear(RefPtr<Document>&& newDocument, bool clearWindowProperties = true, bool clearScriptObjects = true, bool clearFrameView = true, Function<void()>&& handleDOMWindowCreation = nullptr);
+    void clear(RefPtr<Document>&& newDocument, bool clearWindowProperties = true, bool clearFrameView = true, Function<void()>&& handleDOMWindowCreation = nullptr);
 
     bool NODELETE isLoading() const;
     WEBCORE_EXPORT bool NODELETE frameHasLoaded() const;
@@ -189,15 +183,12 @@ public:
     enum class CanIncludeCurrentDocumentLoader : bool { No, Yes };
     WEBCORE_EXPORT RefPtr<DocumentLoader> loaderForWebsitePolicies(CanIncludeCurrentDocumentLoader = CanIncludeCurrentDocumentLoader::Yes) const;
 
-    bool shouldReportResourceTimingToParentFrame() const { return m_shouldReportResourceTimingToParentFrame; };
-    void setShouldReportResourceTimingToParentFrame(bool value) { m_shouldReportResourceTimingToParentFrame = value; }
     
 #if PLATFORM(IOS_FAMILY)
     RetainPtr<CFDictionaryRef> connectionProperties(ResourceLoader*);
 #endif
     void receivedMainResourceError(const ResourceError&, LoadWillContinueInAnotherProcess);
 
-    bool willLoadMediaElementURL(URL&, Node&);
 
     WEBCORE_EXPORT static ResourceError cancelledError(const ResourceRequest&);
     WEBCORE_EXPORT static ResourceError blockedByContentBlockerError(const ResourceRequest&);
@@ -246,7 +237,7 @@ public:
     void didExplicitOpen();
 
     // Callbacks from DocumentWriter
-    void didBeginDocument(bool dispatchWindowObjectAvailable, LocalDOMWindow* previousWindow);
+    void didBeginDocument();
 
     void receivedFirstData();
 
@@ -254,8 +245,6 @@ public:
     String userAgent(const URL&) const;
     String navigatorPlatform() const;
 
-    void dispatchDidClearWindowObjectInWorld(DOMWrapperWorld&);
-    void dispatchDidClearWindowObjectsInAllWorlds();
 
     bool checkIfFormActionAllowedByCSP(const URL&, bool didReceiveRedirectResponse, const URL& preRedirectURL) const;
 
@@ -345,10 +334,9 @@ public:
     void setAlwaysAllowLocalWebarchive(bool alwaysAllowLocalWebarchive) { m_alwaysAllowLocalWebarchive = alwaysAllowLocalWebarchive; }
     bool alwaysAllowLocalWebarchive() const { return m_alwaysAllowLocalWebarchive; }
 
-    enum class IsServiceWorkerNavigationLoad : bool { No, Yes };
     enum class WillOpenInNewWindow : bool { No, Yes };
     // For subresource requests the FrameLoadType parameter has no effect and can be skipped.
-    void updateRequestAndAddExtraFields(ResourceRequest&, IsMainResource, FrameLoadType = FrameLoadType::Standard, ShouldUpdateAppInitiatedValue = ShouldUpdateAppInitiatedValue::Yes, IsServiceWorkerNavigationLoad = IsServiceWorkerNavigationLoad::No, WillOpenInNewWindow = WillOpenInNewWindow::No, Document* = nullptr);
+    void updateRequestAndAddExtraFields(ResourceRequest&, IsMainResource, FrameLoadType = FrameLoadType::Standard, ShouldUpdateAppInitiatedValue = ShouldUpdateAppInitiatedValue::Yes, WillOpenInNewWindow = WillOpenInNewWindow::No, Document* = nullptr);
 
     void scheduleRefreshIfNeeded(Document&, const String& content, IsMetaRefresh);
 
@@ -362,7 +350,6 @@ public:
     WEBCORE_EXPORT void setRequestedHistoryItem(HistoryItem&);
     WEBCORE_EXPORT void loadRequestedHistoryItem(FrameLoadType, PolicyAlreadyDecided = PolicyAlreadyDecided::No);
 
-    void updateURLAndHistory(const URL&, RefPtr<SerializedScriptValue>&& stateObject, NavigationHistoryBehavior = NavigationHistoryBehavior::Replace);
 
     WEBCORE_EXPORT void NODELETE setPendingAsyncBackForwardNavigation();
     WEBCORE_EXPORT void cancelPendingAsyncBackForwardNavigation();
@@ -395,7 +382,6 @@ private:
     RefPtr<LocalFrame> NODELETE nonSrcdocFrame() const;
 
     std::optional<PageIdentifier> NODELETE pageID() const;
-    void executeJavaScriptURL(const URL&, const NavigationAction&);
 
     bool allChildrenAreComplete() const; // immediate children, not all descendants
 
@@ -462,7 +448,7 @@ private:
     WEBCORE_EXPORT void detachChildren();
     void closeAndRemoveChild(LocalFrame&);
 
-    void loadInSameDocument(URL, RefPtr<SerializedScriptValue> stateObject, const SecurityOrigin* requesterOrigin, bool isNewNavigation, NavigationHistoryBehavior historyHandling = NavigationHistoryBehavior::Auto);
+    void loadInSameDocument(URL, const SecurityOrigin* requesterOrigin, bool isNewNavigation, NavigationHistoryBehavior historyHandling = NavigationHistoryBehavior::Auto);
 
     void prepareForLoadStart();
     void provisionalLoadStarted();
@@ -475,7 +461,6 @@ private:
 
     bool shouldTreatURLAsSameAsCurrent(const SecurityOrigin* requesterOrigin, const URL&) const;
 
-    void dispatchGlobalObjectAvailableInAllWorlds();
 
     bool NODELETE isNavigationAllowed() const;
     bool NODELETE isStopLoadingAllowed() const;
@@ -483,7 +468,6 @@ private:
     enum class LoadContinuingState : uint8_t { NotContinuing, ContinuingWithRequest, ContinuingWithHistoryItem };
     bool shouldTreatCurrentLoadAsContinuingLoad() const { return m_currentLoadContinuingState != LoadContinuingState::NotContinuing; }
 
-    // SubframeLoader specific.
     void loadURLIntoChildFrame(const URL&, const String& referer, LocalFrame&);
     void NODELETE started();
 
@@ -491,10 +475,7 @@ private:
     void clearProvisionalLoadForPolicyCheck();
     bool NODELETE hasOpenedFrames() const;
 
-    void updateRequestAndAddExtraFields(Frame&, ResourceRequest&, IsMainResource, FrameLoadType, ShouldUpdateAppInitiatedValue, IsServiceWorkerNavigationLoad, WillOpenInNewWindow, Document*);
-
-    bool dispatchNavigateEvent(FrameLoadType, const FrameLoadRequest&, bool isSameDocument, FormState* = nullptr, Event* = nullptr, SerializedScriptValue* classicHistoryAPIState = nullptr);
-    bool shouldDispatchNavigateEventForHistoryTraversal(const HistoryItem&, const HistoryItem* fromItem);
+    void updateRequestAndAddExtraFields(Frame&, ResourceRequest&, IsMainResource, FrameLoadType, ShouldUpdateAppInitiatedValue, WillOpenInNewWindow, Document*);
 
     WeakRef<LocalFrame> m_frame;
     const UniqueRef<LocalFrameLoaderClient> m_client;
@@ -502,7 +483,6 @@ private:
     const UniqueRef<PolicyChecker> m_policyChecker;
     const UniqueRef<HistoryController> m_history;
     mutable ResourceLoadNotifier m_notifier;
-    const UniqueRef<SubframeLoader> m_subframeLoader;
     mutable FrameLoaderStateMachine m_stateMachine;
 
     class FrameProgressTracker;
@@ -525,7 +505,6 @@ private:
     bool m_sentRedirectNotification { false };
     bool m_inStopAllLoaders { false };
     bool m_inClearProvisionalLoadForPolicyCheck { false };
-    bool m_shouldReportResourceTimingToParentFrame { true };
     bool m_provisionalLoadHappeningInAnotherProcess { false };
 
     String m_outgoingReferrer;
@@ -577,14 +556,10 @@ private:
     bool m_shouldRestoreScrollPositionAndViewState { false };
 
     bool m_errorOccurredInLoading { false };
-    bool m_doNotAbortNavigationAPI { false };
     bool m_isDispatchingPageSwapEvent { false };
-    RefPtr<HistoryItem> m_pendingNavigationAPIItem;
     uint64_t m_requiredCookiesVersion { 0 };
 
     const Ref<DocumentPrefetcher> m_documentPrefetcher;
-
-    Function<bool()> m_pendingDispatchNavigateEvent;
 
     bool m_needsCancellationForContentRuleListCrossOriginRedirect { false };
 };

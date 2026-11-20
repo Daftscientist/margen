@@ -278,8 +278,7 @@ void IntersectionObserver::observe(Element& target)
         m_observationTargets.add(target);
 
         // Per the specification, we should dispatch at least one observation for the target. For this reason, we make sure to keep the
-        // target alive until this first observation. This, in turn, will keep the IntersectionObserver's JS wrapper alive via
-        // isReachableFromOpaqueRoots(), so the callback stays alive.
+        // target alive until this first observation.
         m_targetsWaitingForFirstObservation.append(target);
     }
 
@@ -894,7 +893,6 @@ void IntersectionObserver::notify()
     auto takenRecords = takeRecords();
     auto targetsWaitingForFirstObservation = takeTargetsWaitingForFirstObservation();
 
-    // FIXME: The JSIntersectionObserver wrapper should be kept alive as long as the intersection observer can fire events.
     ASSERT(m_callback->hasCallback());
     if (!m_callback->hasCallback())
         return;
@@ -911,31 +909,7 @@ void IntersectionObserver::notify()
     }
 #endif
 
-    InspectorInstrumentation::willFireObserverCallback(*context, "IntersectionObserver"_s);
     m_callback->invoke(*this, WTF::move(takenRecords.records), *this);
-    InspectorInstrumentation::didFireObserverCallback(*context);
-}
-
-bool IntersectionObserver::isReachableFromOpaqueRoots(JSC::AbstractSlotVisitor& visitor) const
-{
-    Locker locker { m_observationTargetsLock };
-
-    for (auto& target : m_observationTargets) {
-        if (containsWebCoreOpaqueRoot(visitor, target))
-            return true;
-    }
-
-    for (auto& target : m_pendingTargets) {
-        if (containsWebCoreOpaqueRoot(visitor, target.get()))
-            return true;
-    }
-
-    for (auto& target : m_targetsWaitingForFirstObservation) {
-        if (containsWebCoreOpaqueRoot(visitor, target.get()))
-            return true;
-    }
-
-    return false;
 }
 
 } // namespace WebCore

@@ -52,7 +52,6 @@
 #include "LocalFrameInlines.h"
 #include "LocalFrameLoaderClient.h"
 #include "Logging.h"
-#include "Navigation.h"
 #include "NavigationDisabler.h"
 #include "PolicyChecker.h"
 #include "Settings.h"
@@ -85,10 +84,6 @@ public:
         , m_userGestureToForward(UserGestureIndicator::currentUserGesture())
         , m_shouldOpenExternalURLsPolicy(externalURLPolicy)
     {
-        if (RefPtr frame = lexicalFrameFromCommonVM()) {
-            if (frame->isMainFrame())
-                m_initiatedByMainFrame = InitiatedByMainFrame::Yes;
-        }
     }
     virtual ~ScheduledNavigation() = default;
 
@@ -245,11 +240,10 @@ private:
 
 class ScheduledLocationChange : public ScheduledURLNavigation {
 public:
-    ScheduledLocationChange(Document& initiatingDocument, SecurityOrigin* securityOrigin, const URL& url, const String& referrer, LockHistory lockHistory, LockBackForwardList lockBackForwardList, bool duringLoad, NavigationHistoryBehavior navigationHandling, bool hasDispatchedNavigateEvent, CompletionHandler<void(bool)>&& completionHandler)
+    ScheduledLocationChange(Document& initiatingDocument, SecurityOrigin* securityOrigin, const URL& url, const String& referrer, LockHistory lockHistory, LockBackForwardList lockBackForwardList, bool duringLoad, NavigationHistoryBehavior navigationHandling, CompletionHandler<void(bool)>&& completionHandler)
         : ScheduledURLNavigation(initiatingDocument, 0.0, securityOrigin, url, referrer, lockHistory, lockBackForwardList, duringLoad, true)
         , m_completionHandler(WTF::move(completionHandler))
         , m_navigationHistoryBehavior(navigationHandling)
-        , m_hasDispatchedNavigateEvent(hasDispatchedNavigateEvent)
     {
     }
 
@@ -270,7 +264,6 @@ public:
         frameLoadRequest.disableNavigationToInvalidURL();
         frameLoadRequest.setShouldOpenExternalURLsPolicy(shouldOpenExternalURLs());
         frameLoadRequest.setNavigationHistoryBehavior(m_navigationHistoryBehavior);
-        frameLoadRequest.setSkipNavigateEvent(m_hasDispatchedNavigateEvent);
 
         auto completionHandler = std::exchange(m_completionHandler, nullptr);
         frame.changeLocation(WTF::move(frameLoadRequest));
@@ -280,7 +273,6 @@ public:
 private:
     CompletionHandler<void(bool)> m_completionHandler;
     NavigationHistoryBehavior m_navigationHistoryBehavior;
-    bool m_hasDispatchedNavigateEvent { false };
 };
 
 class ScheduledRefresh : public ScheduledURLNavigation {
@@ -400,108 +392,6 @@ private:
     int m_steps;
 };
 
-// This matches ScheduledHistoryNavigation, but instead of having a HistoryItem provided, it finds
-// the HistoryItem corresponding to the provided Navigation API key:
-// https://html.spec.whatwg.org/multipage/browsing-the-web.html#she-navigation-api-key
-class ScheduledHistoryNavigationByKey : public ScheduledNavigation {
-public:
-    explicit ScheduledHistoryNavigationByKey(const String& key, CompletionHandler<void(ScheduleHistoryNavigationResult)>&& completionHandler)
-        : ScheduledNavigation(0, LockHistory::No, LockBackForwardList::No, false, true)
-        , m_key(key)
-        , m_completionHandler(WTF::move(completionHandler))
-    {
-    }
-
-    ~ScheduledHistoryNavigationByKey()
-    {
-        if (m_completionHandler)
-            m_completionHandler(ScheduleHistoryNavigationResult::Aborted);
-    }
-
-    std::optional<Ref<HistoryItem>> findBackForwardItemByKey(const LocalFrame& localFrame) const
-    {
-        RefPtr entry = protect(protect(localFrame.window())->navigation())->findEntryByKey(m_key);
-        if (!entry)
-            return std::nullopt;
-
-        Ref historyItem = entry->associatedHistoryItem();
-
-        if (localFrame.isMainFrame())
-            return historyItem;
-
-        // FIXME: heuristic to fix disambigaute-* tests, we should find something more exact.
-        bool backwards = entry->index() < protect(localFrame.window()->navigation())->currentEntry()->index();
-
-        RefPtr page { localFrame.page() };
-        auto items = protect(page->backForward())->allItems();
-        for (size_t i = 0 ; i < items.size(); i++) {
-            Ref item = items[backwards ? items.size() - 1 - i: i];
-            auto index = item->children().findIf([&historyItem](const auto& child) {
-                return child->itemSequenceNumber() == historyItem->itemSequenceNumber();
-            });
-            if (index != notFound) {
-                historyItem = item;
-                break;
-            }
-        }
-        return historyItem;
-    }
-
-    void fire(Frame& frame) override
-    {
-        RefPtr localFrame = dynamicDowncast<LocalFrame>(frame);
-        RefPtr page { frame.page() };
-        if (!page || !localFrame) {
-            m_completionHandler(ScheduleHistoryNavigationResult::Aborted);
-            return;
-        }
-
-        auto historyItem = findBackForwardItemByKey(*localFrame);
-        if (!historyItem) {
-            m_completionHandler(ScheduleHistoryNavigationResult::Aborted);
-            return;
-        }
-
-        UserGestureIndicator gestureIndicator(userGestureToForward());
-
-        if (RefPtr currentItem = protect(page->backForward())->currentItem(); currentItem && currentItem->itemID() == (*historyItem)->itemID()) {
-            if (RefPtr localFrame = dynamicDowncast<LocalFrame>(frame))
-                localFrame->loader().changeLocation(protect(localFrame->document())->url(), selfTargetFrameName(), 0, ReferrerPolicy::EmptyString, shouldOpenExternalURLs(), std::nullopt, nullAtom(), std::nullopt, NavigationHistoryBehavior::Reload);
-            return;
-        }
-
-        auto completionHandler = std::exchange(m_completionHandler, nullptr);
-
-        Ref rootFrame = localFrame->rootFrame();
-        RefPtr upcomingTraverseMethodTracker = protect(localFrame->window()->navigation())->upcomingTraverseMethodTracker(m_key);
-        page->goToItemForNavigationAPI(rootFrame, *historyItem, FrameLoadType::IndexedBackForward, *localFrame, upcomingTraverseMethodTracker.get());
-
-        completionHandler(ScheduleHistoryNavigationResult::Completed);
-    }
-
-    bool isSameDocumentNavigation(Frame& frame) const final
-    {
-        RefPtr localFrame = dynamicDowncast<LocalFrame>(frame);
-        if (!localFrame)
-            return false;
-
-        RefPtr page { localFrame->page() };
-        if (!page)
-            return false;
-
-        auto historyItem = findBackForwardItemByKey(*localFrame);
-        if (!historyItem)
-            return false;
-
-        URL url { protect(*historyItem)->url() };
-        return equalIgnoringFragmentIdentifier(protect(localFrame->document())->url(), url);
-    }
-
-private:
-    String m_key;
-    CompletionHandler<void(ScheduleHistoryNavigationResult)> m_completionHandler;
-};
-
 class ScheduledFormSubmission final : public ScheduledNavigation {
 public:
     ScheduledFormSubmission(Ref<FormSubmission>&& submission, LockBackForwardList lockBackForwardList, bool duringLoad)
@@ -534,7 +424,6 @@ public:
         frameLoadRequest.setReferrerPolicy(m_submission->referrerPolicy());
         frameLoadRequest.setNewFrameOpenerPolicy(m_submission->newFrameOpenerPolicy());
         frameLoadRequest.setShouldOpenExternalURLsPolicy(shouldOpenExternalURLs());
-        frameLoadRequest.disableShouldReplaceDocumentIfJavaScriptURL();
         m_submission->populateFrameLoadRequest(frameLoadRequest);
         auto navigationHistoryBehavior = m_navigationHistoryBehavior;
         if (localFrame && localFrame->document() != requestingDocument.ptr())
@@ -710,10 +599,7 @@ void NavigationScheduler::scheduleLocationChange(Document& initiatingDocument, S
         && localFrame
         && equalIgnoringFragmentIdentifier(protect(localFrame->document())->url(), url)) {
         ResourceRequest resourceRequest { protect(localFrame->document())->encodingParseURL(url.string()), referrer, ResourceRequestCachePolicy::UseProtocolCachePolicy };
-        RefPtr frame = lexicalFrameFromCommonVM();
-        auto initiatedByMainFrame = frame && frame->isMainFrame() ? InitiatedByMainFrame::Yes : InitiatedByMainFrame::Unknown;
-        
-        FrameLoadRequest frameLoadRequest { initiatingDocument, securityOrigin, WTF::move(resourceRequest), selfTargetFrameName(), initiatedByMainFrame };
+        FrameLoadRequest frameLoadRequest { initiatingDocument, securityOrigin, WTF::move(resourceRequest), selfTargetFrameName(), InitiatedByMainFrame::Unknown };
         frameLoadRequest.setLockHistory(lockHistory);
         frameLoadRequest.setLockBackForwardList(lockBackForwardList);
         frameLoadRequest.disableNavigationToInvalidURL();
@@ -724,30 +610,6 @@ void NavigationScheduler::scheduleLocationChange(Document& initiatingDocument, S
         return completionHandler(ScheduleLocationChangeResult::Completed);
     }
 
-    // Fire Navigation API navigate event synchronously before scheduling navigation.
-    // This ensures proper event ordering where navigate event fires before microtasks.
-    // Only fire for same-origin navigations to avoid cross-origin issues.
-    bool hasDispatchedNavigateEvent = false;
-    if (localFrame && !url.protocolIsJavaScript()) {
-        RefPtr document = localFrame->document();
-        if (document && document->settings().navigationAPIEnabled() && protect(document->securityOrigin())->isSameOriginAs(securityOrigin)) {
-            if (RefPtr window = document->window()) {
-                if (RefPtr navigation = window->navigation()) {
-                    auto navigationType = (historyHandling == NavigationHistoryBehavior::Replace) ? NavigationNavigationType::Replace : NavigationNavigationType::Push;
-                    bool isSameDocument = false;
-                    FormState* formState = nullptr;
-
-                    if (!navigation->dispatchPushReplaceReloadNavigateEvent(url, navigationType, isSameDocument, formState))
-                        return completionHandler(ScheduleLocationChangeResult::Stopped);
-
-                    hasDispatchedNavigateEvent = true;
-                }
-            }
-        }
-    }
-
-    // The frame's page may have been nulled if the navigate event handler
-    // detached the frame (e.g., iframe.remove() inside intercept handler).
     if (!m_frame->page())
         return completionHandler(ScheduleLocationChangeResult::Stopped);
 
@@ -755,7 +617,7 @@ void NavigationScheduler::scheduleLocationChange(Document& initiatingDocument, S
     // This may happen when a frame changes the location of another frame.
     bool duringLoad = loader && !loader->stateMachine().committedFirstRealDocumentLoad();
 
-    schedule(makeUnique<ScheduledLocationChange>(initiatingDocument, &securityOrigin, url, referrer, lockHistory, lockBackForwardList, duringLoad, historyHandling, hasDispatchedNavigateEvent, [completionHandler = WTF::move(completionHandler)] (bool hasStarted) mutable {
+    schedule(makeUnique<ScheduledLocationChange>(initiatingDocument, &securityOrigin, url, referrer, lockHistory, lockBackForwardList, duringLoad, historyHandling, [completionHandler = WTF::move(completionHandler)] (bool hasStarted) mutable {
         completionHandler(hasStarted ? ScheduleLocationChangeResult::Started : ScheduleLocationChangeResult::Stopped);
     }));
 }
@@ -876,16 +738,6 @@ void NavigationScheduler::scheduleHistoryNavigation(Frame& originatingFrame, int
     }
 
     schedule(makeUnique<ScheduledHistoryNavigation>(steps));
-}
-
-void NavigationScheduler::scheduleHistoryNavigationByKey(const String& key, CompletionHandler<void(ScheduleHistoryNavigationResult)>&& completionHandler)
-{
-    if (!shouldScheduleNavigation()) {
-        completionHandler(ScheduleHistoryNavigationResult::Aborted);
-        return;
-    }
-
-    schedule(makeUnique<ScheduledHistoryNavigationByKey>(key, WTF::move(completionHandler)));
 }
 
 void NavigationScheduler::schedulePageBlock(Document& originDocument)

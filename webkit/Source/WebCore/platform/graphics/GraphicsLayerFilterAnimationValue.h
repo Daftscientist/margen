@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "FilterOperations.h"
 #include "GraphicsLayerAnimationValue.h"
 #include <wtf/TZoneMallocInlines.h>
 

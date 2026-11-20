@@ -36,7 +36,6 @@
 #include "AXNotifications.h"
 #include "AXObjectCacheInlines.h"
 #include "AXUtilities.h"
-#include "AccessibilityMediaHelpers.h"
 #include "AccessibilityNodeObjectInlines.h"
 #include "AccessibilityObjectInlines.h"
 #include "AccessibilitySVGObject.h"
@@ -60,16 +59,13 @@
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "HTMLAreaElement.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLBRElement.h"
 #include "HTMLDetailsElement.h"
 #include "HTMLFormElement.h"
-#include "HTMLFrameElementBase.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLLabelElement.h"
 #include "HTMLMapElement.h"
-#include "HTMLMediaElement.h"
 #include "HTMLMeterElement.h"
 #include "HTMLNames.h"
 #include "HTMLOptGroupElement.h"
@@ -80,7 +76,6 @@
 #include "HTMLTableElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HTMLTextFormControlElement.h"
-#include "HTMLVideoElement.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "Image.h"
@@ -107,7 +102,6 @@
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderFileUploadControl.h"
-#include "RenderHTMLCanvas.h"
 #include "RenderImage.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
@@ -357,12 +351,6 @@ AccessibilityObject* AccessibilityRenderObject::crossFrameChildObject() const
 
 bool AccessibilityRenderObject::isAttachment() const
 {
-    RefPtr widget = this->widget();
-    // WebKit2 plugins need to be treated differently than attachments, so return false here.
-    // Only WebKit1 plugins have an associated platformWidget.
-    if (is<PluginViewBase>(widget) && !widget->platformWidget())
-        return false;
-
     CheckedPtr renderer = this->renderer();
     // Widgets are the replaced elements that we represent to AX as attachments
     return renderer && renderer->isRenderWidget();
@@ -2783,21 +2771,6 @@ void AccessibilityRenderObject::addAttachmentChildren()
 }
 
 #if USE(ATSPI)
-// FIXME: Consider removing these ATSPI-only functions with https://bugs.webkit.org/show_bug.cgi?id=282117.
-void AccessibilityRenderObject::addCanvasChildren()
-{
-    // Add the unrendered canvas children as AX nodes, unless we're not using a canvas renderer
-    // because JS is disabled for example.
-    if (elementName() != ElementName::HTML_canvas || (renderer() && !renderer()->isRenderHTMLCanvas()))
-        return;
-
-    // If it's a canvas, it won't have rendered children, but it might have accessible fallback content.
-    // Clear m_childrenInitialized because AccessibilityNodeObject::addChildren will expect it to be false.
-    AX_ASSERT(!m_children.size());
-    m_childrenInitialized = false;
-    AccessibilityNodeObject::addChildren();
-}
-
 // Some elements don't have an associated render object, meaning they won't be picked up by a walk of the render tree.
 // For example, elements with `display: contents`, or aria-hidden=true elements that are focused.
 // This function will find and add these elements to the AX tree.
@@ -3043,7 +3016,6 @@ void AccessibilityRenderObject::addChildren()
         addChildIfNeeded(object);
 
     addNodeOnlyChildren();
-    addCanvasChildren();
 #endif // !USE(ATSPI)
 
     addAttachmentChildren();

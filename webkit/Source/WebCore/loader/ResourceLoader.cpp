@@ -56,7 +56,6 @@
 #include "ProgressTracker.h"
 #include "ResourceError.h"
 #include "ResourceHandle.h"
-#include "ResourceMonitor.h"
 #include "SecurityOrigin.h"
 #include "SubresourceLoader.h"
 #include <wtf/CompletionHandler.h>
@@ -64,7 +63,6 @@
 #include <wtf/text/MakeString.h>
 
 #if ENABLE(CONTENT_EXTENSIONS)
-#include "UserContentController.h"
 #endif
 
 #if USE(QUICK_LOOK)

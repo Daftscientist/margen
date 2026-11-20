@@ -32,10 +32,8 @@ namespace WebCore {
 
 enum class UserScriptInjectionTime : bool { DocumentStart, DocumentEnd };
 
-class DOMWrapperWorld;
 class UserScript;
 
 using UserScriptVector = Vector<std::unique_ptr<UserScript>>;
-using UserScriptMap = HashMap<Ref<DOMWrapperWorld>, std::unique_ptr<UserScriptVector>>;
 
 } // namespace WebCore

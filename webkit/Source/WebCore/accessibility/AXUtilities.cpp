@@ -35,7 +35,6 @@
 #include "ElementInlines.h"
 #include "HTMLImageElement.h"
 #include "HTMLMapElement.h"
-#include "HTMLMediaElement.h"
 #include "HTMLNames.h"
 #include "Node.h"
 #include "RenderImage.h"

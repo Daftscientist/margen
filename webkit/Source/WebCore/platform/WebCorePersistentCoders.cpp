@@ -26,7 +26,6 @@
 #include "config.h"
 #include "WebCorePersistentCoders.h"
 
-#include "AppHighlightRangeData.h"
 #include "CertificateInfo.h"
 #include "ClientOrigin.h"
 #include "ContentSecurityPolicyResponseHeaders.h"
@@ -47,114 +46,6 @@
 #endif
 
 namespace WTF::Persistence {
-
-#if ENABLE(APP_HIGHLIGHTS)
-template<> struct Coder<WebCore::AppHighlightRangeData::NodePathComponent> {
-    static void encodeForPersistence(Encoder& encoder, const WebCore::AppHighlightRangeData::NodePathComponent& instance)
-    {
-        encoder << instance.identifier;
-        encoder << instance.nodeName;
-        encoder << instance.textData;
-        encoder << instance.pathIndex;
-    }
-
-    static std::optional<WebCore::AppHighlightRangeData::NodePathComponent> decodeForPersistence(Decoder& decoder)
-    {
-        std::optional<String> identifier;
-        decoder >> identifier;
-        if (!identifier)
-            return std::nullopt;
-
-        std::optional<String> nodeName;
-        decoder >> nodeName;
-        if (!nodeName)
-            return std::nullopt;
-
-        std::optional<String> textData;
-        decoder >> textData;
-        if (!textData)
-            return std::nullopt;
-
-        std::optional<uint32_t> pathIndex;
-        decoder >> pathIndex;
-        if (!pathIndex)
-            return std::nullopt;
-
-        return { { WTF::move(*identifier), WTF::move(*nodeName), WTF::move(*textData), *pathIndex } };
-    }
-};
-
-constexpr uint64_t highlightFileSignature = 0x4141504832303231; // File Signature  (A)pple(AP)plication(H)ighlights(2021)
-
-void Coder<WebCore::AppHighlightRangeData>::encodeForPersistence(Encoder& encoder, const WebCore::AppHighlightRangeData& instance)
-{
-    constexpr uint64_t currentAppHighlightVersion = 1;
-    
-    encoder << highlightFileSignature;
-    encoder << currentAppHighlightVersion;
-    encoder << instance.identifier();
-    encoder << instance.text();
-    encoder << instance.startContainer();
-    encoder << instance.startOffset();
-    encoder << instance.endContainer();
-    encoder << instance.endOffset();
-}
-
-std::optional<WebCore::AppHighlightRangeData> Coder<WebCore::AppHighlightRangeData>::decodeForPersistence(Decoder& decoder)
-{
-    std::optional<uint64_t> version;
-    
-    std::optional<uint64_t> decodedHighlightFileSignature;
-    decoder >> decodedHighlightFileSignature;
-    if (!decodedHighlightFileSignature)
-        return std::nullopt;
-    if (decodedHighlightFileSignature != highlightFileSignature) {
-        if (!decoder.rewind(sizeof(highlightFileSignature)))
-            return std::nullopt;
-        version = 0;
-    }
-    
-    std::optional<String> identifier;
-    if (version)
-        identifier = nullString();
-    else {
-        decoder >> version;
-        if (!version)
-            return std::nullopt;
-        
-        decoder >> identifier;
-        if (!identifier)
-            return std::nullopt;
-    }
-
-    std::optional<String> text;
-    decoder >> text;
-    if (!text)
-        return std::nullopt;
-
-    std::optional<WebCore::AppHighlightRangeData::NodePath> startContainer;
-    decoder >> startContainer;
-    if (!startContainer)
-        return std::nullopt;
-
-    std::optional<uint32_t> startOffset;
-    decoder >> startOffset;
-    if (!startOffset)
-        return std::nullopt;
-
-    std::optional<WebCore::AppHighlightRangeData::NodePath> endContainer;
-    decoder >> endContainer;
-    if (!endContainer)
-        return std::nullopt;
-
-    std::optional<uint32_t> endOffset;
-    decoder >> endOffset;
-    if (!endOffset)
-        return std::nullopt;
-
-    return { { WTF::move(*identifier), WTF::move(*text), WTF::move(*startContainer), *startOffset, WTF::move(*endContainer), *endOffset } };
-}
-#endif // ENABLE(APP_HIGHLIGHTS)
 
 void Coder<WebCore::ResourceRequest>::encodeForPersistence(Encoder& encoder, const WebCore::ResourceRequest& instance)
 {

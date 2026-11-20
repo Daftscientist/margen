@@ -38,7 +38,6 @@
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "HTMLAnchorElement.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLDocument.h"
 #include "HTMLFormElement.h"
 #include "HTMLImageLoader.h"
@@ -916,23 +915,6 @@ void HTMLImageElement::setAllowsAnimation(std::optional<bool> allowsAnimation)
 }
 #endif
 
-#if ENABLE(ATTACHMENT_ELEMENT)
-
-void HTMLImageElement::setAttachmentElement(Ref<HTMLAttachmentElement>&& attachment)
-{
-    AttachmentAssociatedElement::setAttachmentElement(WTF::move(attachment));
-
-#if ENABLE(SERVICE_CONTROLS)
-    bool shouldEnableImageMenu = true;
-#if ENABLE(MULTI_REPRESENTATION_HEIC)
-    shouldEnableImageMenu = !isMultiRepresentationHEIC();
-#endif
-    setImageMenuEnabled(shouldEnableImageMenu);
-#endif // ENABLE(SERVICE_CONTROLS)
-}
-
-#endif // ENABLE(ATTACHMENT_ELEMENT)
-
 #if ENABLE(SERVICE_CONTROLS)
 bool HTMLImageElement::childShouldCreateRenderer(const Node& child) const
 {
@@ -990,10 +972,6 @@ bool HTMLImageElement::isMultiRepresentationHEIC() const
 
 void HTMLImageElement::copyNonAttributePropertiesFromElement(const Element& source)
 {
-#if ENABLE(ATTACHMENT_ELEMENT)
-    auto& sourceImage = downcast<HTMLImageElement>(source);
-    copyAttachmentAssociatedPropertiesFromElement(sourceImage);
-#endif
     Element::copyNonAttributePropertiesFromElement(source);
 }
 
@@ -1065,9 +1043,6 @@ void HTMLImageElement::invalidateAttributeMapping()
 Ref<Element> HTMLImageElement::cloneElementWithoutAttributesAndChildren(Document& document, CustomElementRegistry*) const
 {
     auto clone = create(document);
-#if ENABLE(ATTACHMENT_ELEMENT)
-    cloneAttachmentAssociatedElementWithoutAttributesAndChildren(clone, document);
-#endif
     return clone;
 }
 

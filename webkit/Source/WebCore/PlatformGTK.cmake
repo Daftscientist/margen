@@ -1,5 +1,7 @@
 include(platform/Adwaita.cmake)
-include(platform/GCrypt.cmake)
+if (NOT MARGEN)
+    include(platform/GCrypt.cmake)
+endif ()
 include(platform/GStreamer.cmake)
 include(platform/ImageDecoders.cmake)
 include(platform/Skia.cmake)

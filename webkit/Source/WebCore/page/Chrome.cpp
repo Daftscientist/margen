@@ -22,7 +22,7 @@
 #include "config.h"
 #include "Chrome.h"
 
-#include "AppHighlight.h"
+#include <WebCore/AppHighlight.h>
 #include "ChromeClient.h"
 #include "ColorChooser.h"
 #include "ContainerNodeInlines.h"

@@ -23,7 +23,6 @@
 #include "config.h"
 #include "StyleMultiImage.h"
 
-#include "CSSCanvasValue.h"
 #include "CSSCrossfadeValue.h"
 #include "CSSFilterImageValue.h"
 #include "CSSGradientValue.h"
@@ -37,7 +36,6 @@
 #include "RenderElement.h"
 #include "RenderView.h"
 #include "StyleCachedImage.h"
-#include "StyleCanvasImage.h"
 #include "StyleCrossfadeImage.h"
 #include "StyleFilterImage.h"
 #include "StyleGradientImage.h"

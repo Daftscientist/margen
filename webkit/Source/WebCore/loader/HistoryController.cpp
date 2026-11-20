@@ -43,13 +43,11 @@
 #include "FrameLoader.h"
 #include "FrameLoaderStateMachine.h"
 #include "FrameTree.h"
-#include "HTMLObjectElement.h"
 #include "HistoryItem.h"
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
-#include "Navigation.h"
 #include "NavigationScheduler.h"
 #include "Page.h"
 #include "ProcessSwapDisposition.h"
@@ -273,7 +271,6 @@ void HistoryController::restoreDocumentState()
     case FrameLoadType::IndexedBackForward:
     case FrameLoadType::RedirectWithLockedBackForwardList:
     case FrameLoadType::Standard:
-    case FrameLoadType::NavigationAPIReplace:
         break;
     }
 
@@ -370,80 +367,13 @@ void HistoryController::goToItem(HistoryItem& targetItem, FrameLoadType frameLoa
         // This must be done before trying to navigate the desired frame, because some
         // navigations can commit immediately (such as about:blank). We must be sure that
         // all frames have provisional items set before the commit.
-        protectedThis->recursiveSetProvisionalItem(targetItem, currentItem.get(), ForNavigationAPI::No);
+        protectedThis->recursiveSetProvisionalItem(targetItem, currentItem.get());
 
         // Now that all other frames have provisional items, do the actual navigation.
         protectedThis->recursiveGoToItem(targetItem, currentItem.get(), frameLoadType, shouldTreatAsContinuingLoad, shouldRestoreFromBackForwardCache);
     };
 
     goToItemShared(targetItem, WTF::move(finishGoToItem), shouldTreatAsContinuingLoad);
-}
-
-struct HistoryController::FrameToNavigate {
-    const Ref<LocalFrame> frame;
-    const RefPtr<HistoryItem> fromItem;
-    const Ref<HistoryItem> toItem;
-};
-
-void HistoryController::goToItemForNavigationAPI(HistoryItem& targetItem, FrameLoadType frameLoadType, LocalFrame& triggeringFrame, NavigationAPIMethodTracker* tracker)
-{
-    RELEASE_LOG(History, "%p - HistoryController::goToItemForNavigationAPI: item %p type=%d", this, &targetItem, static_cast<int>(frameLoadType));
-
-    Ref frame = m_frame.get();
-    RefPtr page = frame->page();
-    if (!page)
-        return;
-
-    auto finishGoToItem = [weakThis = WeakPtr { this }, frame, frameLoadType, page, isInSwipeAnimation = page->isInSwipeAnimation(), triggeringFrame = Ref { triggeringFrame }, targetItem = Ref { targetItem }, tracker = RefPtr { tracker }] (ShouldGoToHistoryItem result) {
-        RefPtr protectedThis = weakThis.get();
-        if (!protectedThis)
-            return;
-
-        if (protectedThis->m_policyItem != targetItem.ptr())
-            return;
-
-        protectedThis->m_policyItem = nullptr;
-
-        // For Navigation API navigations covered by HistoryController:goToItemForNavigationAPI, WebContent processes sometimes
-        // know about an item the UI process doesn't know about. In those cases, policy checks will happen elsewhere, and the
-        // traversal should occur
-        if (result == ShouldGoToHistoryItem::No)
-            return;
-
-        Vector<FrameToNavigate> framesToNavigate;
-        if (RefPtr fromItem = page->backForward().currentItem()) {
-            if (RefPtr localMainFrame = page->localMainFrame())
-                recursiveGatherFramesToNavigate(*localMainFrame, framesToNavigate, targetItem, fromItem.get());
-        }
-
-        page->setIsInSwipeAnimation(isInSwipeAnimation);
-
-        // Set the BF cursor before commit, which lets the user quickly click back/forward again.
-        // - plus, it only makes sense for the top level of the operation through the frame tree,
-        // as opposed to happening for some/one of the page commits that might happen soon
-        CheckedRef backForward = page->backForward();
-        RefPtr currentItem = backForward->currentItem(frame->frameID());
-        backForward->setCurrentItem(targetItem);
-
-        // First set the provisional item of any frames that are not actually navigating.
-        // This must be done before trying to navigate the desired frame, because some
-        // navigations can commit immediately (such as about:blank). We must be sure that
-        // all frames have provisional items set before the commit.
-        protectedThis->recursiveSetProvisionalItem(targetItem, currentItem.get(), ForNavigationAPI::Yes);
-
-        for (auto& frameToNavigate : framesToNavigate) {
-            Ref abortHandler = protect(protect(frameToNavigate.frame->window())->navigation())->registerAbortHandler();
-            frameToNavigate.frame->loader().loadItem(frameToNavigate.toItem, frameToNavigate.fromItem.get(), frameLoadType, ShouldTreatAsContinuingLoad::No);
-            // If the navigation was aborted (by the JS called preventDefault() on the navigate event), then
-            // do not do any further navigations.
-            if (abortHandler->wasAborted()) {
-                protect(protect(triggeringFrame->window())->navigation())->rejectFinishedPromise(tracker.get());
-                break;
-            }
-        }
-    };
-
-    goToItemShared(targetItem, WTF::move(finishGoToItem));
 }
 
 void HistoryController::goToItemShared(HistoryItem& targetItem, CompletionHandler<void(ShouldGoToHistoryItem)>&& completionHandler, ShouldTreatAsContinuingLoad shouldTreatAsContinuingLoad)
@@ -475,34 +405,6 @@ void HistoryController::goToItemShared(HistoryItem& targetItem, CompletionHandle
 void HistoryController::clearPolicyItem()
 {
     m_policyItem = nullptr;
-}
-
-void HistoryController::recursiveGatherFramesToNavigate(LocalFrame& frame, Vector<FrameToNavigate>& framesToNavigate, HistoryItem& targetItem, HistoryItem* fromItem)
-{
-    if (!itemsAreClones(targetItem, fromItem)) {
-        auto frameID = targetItem.frameID();
-        if (!frameID)
-            return;
-        framesToNavigate.append(FrameToNavigate { frame, fromItem, targetItem });
-        if (!fromItem || !fromItem->shouldDoSameDocumentNavigationTo(targetItem))
-            return;
-    }
-    ASSERT(fromItem);
-    for (Ref childItem : targetItem.children()) {
-        auto frameID = childItem->frameID();
-        if (!frameID)
-            continue;
-
-        RefPtr fromChildItem = fromItem->childItemWithFrameID(*frameID);
-        if (!fromChildItem)
-            continue;
-
-        RefPtr subframe = dynamicDowncast<LocalFrame>(frame.tree().descendantByFrameID(*frameID));
-        if (!subframe)
-            continue;
-
-        recursiveGatherFramesToNavigate(*subframe, framesToNavigate, childItem, fromChildItem.get());
-    }
 }
 
 void HistoryController::setDefersLoading(bool defer)
@@ -935,7 +837,6 @@ Ref<HistoryItem> HistoryController::createItemTree(HistoryItemClient& client, Lo
         if (RefPtr previousItem = m_previousItem) {
             if (m_frame.ptr() != &targetFrame) {
                 item->setItemSequenceNumber(previousItem->itemSequenceNumber());
-                item->setStateObject(RefPtr { previousItem->stateObject() });
             }
             item->setDocumentSequenceNumber(previousItem->documentSequenceNumber());
         }
@@ -954,15 +855,13 @@ Ref<HistoryItem> HistoryController::createItemTree(HistoryItemClient& client, Lo
 // tracking whether each frame already has the content the item requests.  If there is
 // a match, we set the provisional item and recurse.  Otherwise we will reload that
 // frame and all its kids in recursiveGoToItem.
-void HistoryController::recursiveSetProvisionalItem(HistoryItem& item, HistoryItem* fromItem, ForNavigationAPI forNavigationAPI)
+void HistoryController::recursiveSetProvisionalItem(HistoryItem& item, HistoryItem* fromItem)
 {
-    if (!itemsAreClones(item, fromItem)) {
-        if (forNavigationAPI == ForNavigationAPI::No || !fromItem || !fromItem->shouldDoSameDocumentNavigationTo(item))
-            return;
-    } else {
-        // Set provisional item, which will be committed in recursiveUpdateForCommit.
-        m_provisionalItem = item;
-    }
+    if (!itemsAreClones(item, fromItem))
+        return;
+
+    // Set provisional item, which will be committed in recursiveUpdateForCommit.
+    m_provisionalItem = item;
 
     for (Ref childItem : copyToVector(item.children())) {
         auto frameID = childItem->frameID();
@@ -1055,12 +954,8 @@ void HistoryController::updateCurrentItem()
         // property of how this HistoryItem was originally created and is not
         // dependent on the document.
         bool isTargetItem = currentItem->isTargetItem();
-        auto navigationAPIKey = currentItem->navigationAPIKey();
-        bool sameOrigin = SecurityOrigin::create(currentItem->url())->isSameOriginAs(SecurityOrigin::create(documentLoader->url()));
         currentItem->reset();
         initializeItem(*currentItem, documentLoader);
-        if (sameOrigin)
-            currentItem->setNavigationAPIKey(navigationAPIKey);
         currentItem->setIsTargetItem(isTargetItem);
     } else {
         // Even if the final URL didn't change, the form data may have changed.
@@ -1068,50 +963,7 @@ void HistoryController::updateCurrentItem()
     }
 }
 
-void HistoryController::pushState(RefPtr<SerializedScriptValue>&& stateObject, const String& urlString)
-{
-    RefPtr currentItem = m_currentItem;
-    if (!currentItem)
-        return;
-
-    Ref frame = m_frame.get();
-    RefPtr page = frame->page();
-    if (!page) {
-        ASSERT_NOT_REACHED();
-        return;
-    }
-
-    bool shouldRestoreScrollPosition = currentItem->shouldRestoreScrollPosition();
-
-    Ref topItem = frame->loader().history().createItemTree(page->historyItemClient(), frame, false, BackForwardItemIdentifier::generate());
-
-    RefPtr document = frame->document();
-    if (document && !document->hasRecentUserInteractionForNavigationFromJS())
-        topItem->setWasCreatedByJSWithoutUserInteraction(true);
-
-    // Override data in the current item (created by createItemTree) to reflect
-    // the pushState() arguments.
-    currentItem = m_currentItem;
-    currentItem->setStateObject(WTF::move(stateObject));
-    currentItem->setURLString(urlString);
-    currentItem->setShouldRestoreScrollPosition(shouldRestoreScrollPosition);
-
-    LOG(History, "HistoryController %p pushState: Adding top item %p, setting url of current item %p to %s, scrollRestoration is %s", this, topItem.ptr(), m_currentItem.get(), urlString.ascii().data(), topItem->shouldRestoreScrollPosition() ? "auto" : "manual");
-
-    m_frame->navigationScheduler().adjustPendingHistoryNavigationForNewBackForwardEntry();
-    protect(page->backForward())->addItem(WTF::move(topItem));
-
-    if (document && document->settings().navigationAPIEnabled())
-        protect(protect(document->window())->navigation())->updateForNavigation(*currentItem, NavigationNavigationType::Push);
-
-    if (!canRecordHistoryForFrame(frame))
-        return;
-
-    addVisitedLink(*page, URL({ }, urlString));
-    protect(frame->loader().client())->updateGlobalHistory();
-}
-
-void HistoryController::updateBackForwardListForReplaceState(RefPtr<SerializedScriptValue>&& stateObject, const String& urlString, WasCreatedByJSWithoutUserInteraction wasCreatedByJSWithoutUserInteraction)
+void HistoryController::updateBackForwardListForReplaceState(const String& urlString, WasCreatedByJSWithoutUserInteraction wasCreatedByJSWithoutUserInteraction)
 {
     RefPtr currentItem = m_currentItem;
     if (!currentItem)
@@ -1121,36 +973,11 @@ void HistoryController::updateBackForwardListForReplaceState(RefPtr<SerializedSc
 
     if (!urlString.isEmpty())
         currentItem->setURLString(urlString);
-    currentItem->setStateObject(WTF::move(stateObject));
     currentItem->setFormData(nullptr);
     currentItem->setFormContentType(String());
     if (wasCreatedByJSWithoutUserInteraction)
         currentItem->setWasCreatedByJSWithoutUserInteraction(true);
     currentItem->notifyChanged();
-}
-
-void HistoryController::replaceState(RefPtr<SerializedScriptValue>&& stateObject, const String& urlString)
-{
-    RefPtr currentItem = m_currentItem;
-    if (!currentItem)
-        return;
-
-    updateBackForwardListForReplaceState(WTF::move(stateObject), urlString);
-
-    Ref frame = m_frame.get();
-    RefPtr page = frame->page();
-    ASSERT(page);
-
-    if (RefPtr document = frame->document(); document && document->settings().navigationAPIEnabled()) {
-        currentItem->setNavigationAPIStateObject(nullptr);
-        protect(protect(document->window())->navigation())->updateForNavigation(*currentItem, NavigationNavigationType::Replace);
-    }
-
-    if (!canRecordHistoryForFrame(frame))
-        return;
-
-    addVisitedLink(*page, URL({ }, urlString));
-    protect(frame->loader().client())->updateGlobalHistory();
 }
 
 void HistoryController::replaceCurrentItem(RefPtr<HistoryItem>&& item)

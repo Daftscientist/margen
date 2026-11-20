@@ -154,7 +154,6 @@
 #include "StyleZoomPrimitivesInlines.h"
 #include "TextIterator.h"
 #include "TouchAction.h"
-#include "TrustedType.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "VisibilityAdjustment.h"
 #include "VoidCallback.h"
@@ -928,14 +927,6 @@ bool Element::isFocusable() const
 {
     if (!isConnected() || !supportsFocus())
         return false;
-
-    if (!renderer()) {
-        // Elements in canvas fallback content are not rendered, but they are allowed to be
-        // focusable as long as their canvas is displayed and visible.
-        RefPtr canvas = ancestorsOfType<HTMLCanvasElement>(*this).first();
-        if (canvas && !canvas->hasFocusableStyle())
-            return false;
-    }
 
     return hasFocusableStyle();
 }
@@ -2147,17 +2138,6 @@ const AtomString& Element::getAttributeNS(const AtomString& namespaceURI, const 
     return getAttribute(QualifiedName(nullAtom(), localName, namespaceURI));
 }
 
-ALWAYS_INLINE unsigned Element::validateAttributeIndex(unsigned index, const QualifiedName& qname) const
-{
-    if (!elementData())
-        return ElementData::attributeNotFound;
-
-    if ((index < elementData()->length()) && (elementData()->attributeAt(index).name() == qname))
-        return index;
-
-    return elementData()->findAttributeIndexByName(qname.localName(), false);
-}
-
 // https://dom.spec.whatwg.org/#dom-element-toggleattribute
 ExceptionOr<bool> Element::toggleAttribute(const AtomString& qualifiedName, std::optional<bool> force)
 {
@@ -2185,11 +2165,6 @@ ExceptionOr<bool> Element::toggleAttribute(const AtomString& qualifiedName, std:
 
 ExceptionOr<void> Element::setAttribute(const AtomString& qualifiedName, const AtomString& value)
 {
-    return setAttribute(qualifiedName, TrustedTypeOrString { value });
-}
-
-ExceptionOr<void> Element::setAttribute(const AtomString& qualifiedName, const TrustedTypeOrString& value)
-{
     if (!NameValidation::isValidAttributeName(qualifiedName))
         return Exception { ExceptionCode::InvalidCharacterError, makeString("Invalid attribute name: '"_s, qualifiedName, '\'') };
 
@@ -2197,22 +2172,7 @@ ExceptionOr<void> Element::setAttribute(const AtomString& qualifiedName, const T
     auto caseAdjustedQualifiedName = shouldIgnoreAttributeCase(*this) ? qualifiedName.convertToASCIILowercase() : qualifiedName;
     unsigned index = elementData() ? elementData()->findAttributeIndexByName(caseAdjustedQualifiedName, false) : ElementData::attributeNotFound;
     auto name = index != ElementData::attributeNotFound ? attributeAt(index).name() : QualifiedName { nullAtom(), caseAdjustedQualifiedName, nullAtom() };
-    if (!document().settings().trustedTypesEnabled())
-        setAttributeInternal(index, name, std::get<AtomString>(value), InSynchronizationOfLazyAttribute::No);
-    else {
-        AttributeTypeAndSink type;
-        if (protect(document().contextDocument())->requiresTrustedTypes())
-            type = trustedTypeForAttribute(nodeName(), name.localName().convertToASCIILowercase(), this->namespaceURI(), name.namespaceURI());
-        auto compliantValue = trustedTypesCompliantAttributeValue(protect(document().contextDocument()), type.attributeType, value, type.sink);
-
-        if (compliantValue.hasException())
-            return compliantValue.releaseException();
-
-        if (!type.attributeType.isNull())
-            index = validateAttributeIndex(index, name);
-
-        setAttributeInternal(index, name, compliantValue.releaseReturnValue(), InSynchronizationOfLazyAttribute::No);
-    }
+    setAttributeInternal(index, name, value, InSynchronizationOfLazyAttribute::No);
     return { };
 }
 
@@ -3402,15 +3362,8 @@ static bool canAttachAuthorShadowRoot(const Element& element)
         break;
     }
 
-    if (auto localName = element.localName(); Document::validateCustomElementName(localName) == CustomElementNameValidationStatus::Valid) {
-        if (auto* window = element.document().window()) {
-            auto* registry = window->customElementRegistry();
-            if (registry && registry->isShadowDisabled(localName))
-                return false;
-        }
-
+    if (Document::validateCustomElementName(element.localName()) == CustomElementNameValidationStatus::Valid)
         return true;
-    }
 
     return false;
 }
@@ -3744,16 +3697,6 @@ ExceptionOr<RefPtr<Attr>> Element::setAttributeNode(Attr& attrNode)
     // before making changes to attrNode's Element connections.
     auto attrNodeValue = attrNode.value();
 
-    if (protect(document().contextDocument())->requiresTrustedTypes()) {
-        auto& name = attrNode.qualifiedName();
-        auto type = trustedTypeForAttribute(nodeName(), name.localName().convertToASCIILowercase(), this->namespaceURI(), name.namespaceURI());
-        auto compliantValue = trustedTypesCompliantAttributeValue(protect(document().contextDocument()), type.attributeType, attrNodeValue, type.sink);
-
-        if (compliantValue.hasException())
-            return compliantValue.releaseException();
-        attrNodeValue = compliantValue.releaseReturnValue();
-    }
-
     RefPtr oldAttrNode = attrIfExists(attrNode.qualifiedName());
     if (oldAttrNode.get() == &attrNode)
         return oldAttrNode;
@@ -3800,19 +3743,6 @@ ExceptionOr<RefPtr<Attr>> Element::setAttributeNodeNS(Attr& attrNode)
     // Attr::value() will return its 'm_standaloneValue' member any time its Element is set to nullptr. We need to cache this value
     // before making changes to attrNode's Element connections.
     auto attrNodeValue = attrNode.value();
-
-    if (protect(document().contextDocument())->requiresTrustedTypes()) {
-        auto& name = attrNode.qualifiedName();
-        auto type = trustedTypeForAttribute(nodeName(), name.localName(), this->namespaceURI(), name.namespaceURI());
-        auto compliantValue = trustedTypesCompliantAttributeValue(protect(document().contextDocument()), type.attributeType, attrNodeValue, type.sink);
-
-        if (compliantValue.hasException())
-            return compliantValue.releaseException();
-        attrNodeValue = compliantValue.releaseReturnValue();
-
-        if (!type.attributeType.isNull() && attrNode.ownerElement() && attrNode.ownerElement() != this)
-            return Exception { ExceptionCode::InUseAttributeError };
-    }
 
     RefPtr oldAttrNode = attrIfExists(attrNode.qualifiedName());
     if (oldAttrNode == &attrNode)
@@ -3872,30 +3802,13 @@ ExceptionOr<Ref<Attr>> Element::removeAttributeNode(Attr& attr)
 
 ExceptionOr<void> Element::setAttributeNS(const AtomString& namespaceURI, const AtomString& qualifiedName, const AtomString& value)
 {
-    return setAttributeNS(namespaceURI, qualifiedName, TrustedTypeOrString { value });
-}
-
-ExceptionOr<void> Element::setAttributeNS(const AtomString& namespaceURI, const AtomString& qualifiedName, const TrustedTypeOrString& value)
-{
     auto parseResult = NameValidation::parseQualifiedAttributeName(namespaceURI, qualifiedName);
     if (parseResult.hasException())
         return parseResult.releaseException();
     QualifiedName parsedAttributeName { parseResult.releaseReturnValue() };
     if (!NameValidation::hasValidNamespaceForAttributes(parsedAttributeName))
         return Exception { ExceptionCode::NamespaceError };
-    if (!document().settings().trustedTypesEnabled())
-        setAttribute(parsedAttributeName, std::get<AtomString>(value));
-    else {
-        AttributeTypeAndSink type;
-        if (protect(document().contextDocument())->requiresTrustedTypes())
-            type = trustedTypeForAttribute(nodeName(), parsedAttributeName.localName(), this->namespaceURI(), parsedAttributeName.namespaceURI());
-        auto compliantValue = trustedTypesCompliantAttributeValue(protect(document().contextDocument()), type.attributeType, value, type.sink);
-
-        if (compliantValue.hasException())
-            return compliantValue.releaseException();
-
-        setAttribute(parsedAttributeName, compliantValue.releaseReturnValue());
-    }
+    setAttribute(parsedAttributeName, value);
 
     return { };
 }
@@ -4359,14 +4272,9 @@ ExceptionOr<void> Element::replaceChildrenWithMarkup(const String& markup, Optio
     return result;
 }
 
-ExceptionOr<void> Element::setHTMLUnsafe(Variant<Ref<TrustedHTML>, String>&& html)
+ExceptionOr<void> Element::setHTMLUnsafe(const String& html)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(html), "Element setHTMLUnsafe"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    return replaceChildrenWithMarkup(stringValueHolder.releaseReturnValue(), { ParserContentPolicy::AllowDeclarativeShadowRoots, ParserContentPolicy::AlwaysParseAsHTML });
+    return replaceChildrenWithMarkup(html, { ParserContentPolicy::AllowDeclarativeShadowRoots, ParserContentPolicy::AlwaysParseAsHTML });
 }
 
 String Element::getHTML(GetHTMLOptions&& options) const
@@ -4393,13 +4301,8 @@ String Element::outerHTML() const
     return serializeFragment(*this, SerializedNodes::SubtreeIncludingNode, nullptr, ResolveURLs::NoExcludingURLsForPrivacy);
 }
 
-ExceptionOr<void> Element::setOuterHTML(Variant<Ref<TrustedHTML>, String>&& html)
+ExceptionOr<void> Element::setOuterHTML(const String& html)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(html), "Element outerHTML"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
     // https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-element-outerhtml
     RefPtr parent = parentNode();
     if (!parent)
@@ -4414,7 +4317,7 @@ ExceptionOr<void> Element::setOuterHTML(Variant<Ref<TrustedHTML>, String>&& html
     RefPtr previous = previousSibling();
     RefPtr next = nextSibling();
 
-    auto fragment = createFragmentForInnerOuterHTML(*contextElement, stringValueHolder.releaseReturnValue(), { ParserContentPolicy::AllowScriptingContent }, protect(CustomElementRegistry::registryForElement(*contextElement)), contextElement->usesNullCustomElementRegistry() ? CustomElementRegistryKind::Null : CustomElementRegistryKind::Window);
+    auto fragment = createFragmentForInnerOuterHTML(*contextElement, html, { ParserContentPolicy::AllowScriptingContent }, protect(CustomElementRegistry::registryForElement(*contextElement)), contextElement->usesNullCustomElementRegistry() ? CustomElementRegistryKind::Null : CustomElementRegistryKind::Window);
     if (fragment.hasException())
         return fragment.releaseException();
 
@@ -4436,14 +4339,9 @@ ExceptionOr<void> Element::setOuterHTML(Variant<Ref<TrustedHTML>, String>&& html
     return { };
 }
 
-ExceptionOr<void> Element::setInnerHTML(Variant<Ref<TrustedHTML>, String>&& html)
+ExceptionOr<void> Element::setInnerHTML(const String& html)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(html), "Element innerHTML"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    return replaceChildrenWithMarkup(stringValueHolder.releaseReturnValue(), { });
+    return replaceChildrenWithMarkup(html, { });
 }
 
 String Element::innerText()
@@ -4587,8 +4485,6 @@ void Element::removeFromTopLayer()
     invalidateStyle();
     if (RefPtr documentElement = document().documentElement())
         documentElement->invalidateStyle();
-    if (RefPtr modalElement = protect(document())->activeModalDialog())
-        modalElement->invalidateStyle();
 
     if (CheckedPtr renderer = this->renderer())
         renderer->establishesTopLayerDidChange();
@@ -6096,14 +5992,9 @@ ExceptionOr<void> Element::insertAdjacentHTML(const String& where, const String&
     return { };
 }
 
-ExceptionOr<void> Element::insertAdjacentHTML(const String& where, Variant<Ref<TrustedHTML>, String>&& markup)
+ExceptionOr<void> Element::insertAdjacentHTML(const String& where, const String& markup)
 {
-    auto stringValueHolder = trustedTypeCompliantString(protect(document().contextDocument()), WTF::move(markup), "Element insertAdjacentHTML"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
-    return insertAdjacentHTML(where, stringValueHolder.releaseReturnValue(), nullptr);
+    return insertAdjacentHTML(where, markup, nullptr);
 }
 
 ExceptionOr<void> Element::insertAdjacentText(const String& where, String&& text)

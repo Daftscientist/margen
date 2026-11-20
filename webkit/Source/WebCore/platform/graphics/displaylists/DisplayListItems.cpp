@@ -31,7 +31,6 @@
 #include "FilterResults.h"
 #include "FontCascade.h"
 #include "ImageBuffer.h"
-#include "MediaPlayer.h"
 #include "SharedBuffer.h"
 #include <wtf/text/TextStream.h>
 

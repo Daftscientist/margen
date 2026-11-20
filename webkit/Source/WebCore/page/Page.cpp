@@ -71,7 +71,6 @@
 #include "Editing.h"
 #include "Editor.h"
 #include "EditorClient.h"
-#include "ElementTargetingController.h"
 #include "EmptyClients.h"
 #include "Event.h"
 #include "EventHandler.h"
@@ -90,7 +89,6 @@
 #include "GraphicsLayer.h"
 #include "HTMLElement.h"
 #include "HTMLImageElement.h"
-#include "HTMLMediaElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HTMLTextFormControlElement.h"
 #include "HistoryController.h"
@@ -139,12 +137,9 @@
 #include "RenderingUpdateScheduler.h"
 #include "ResizeObserver.h"
 #include "ResourceLoadObserver.h"
-#include "ResourceUsageOverlay.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGImage.h"
 #include "ScriptDisallowedScope.h"
-#include "ScriptRunner.h"
-#include "ScriptedAnimationController.h"
 #include "ScrollLatchingController.h"
 #include "ScrollingCoordinator.h"
 #include "Settings.h"
@@ -152,7 +147,6 @@
 #include "StyleAdjuster.h"
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"
-#include "SubframeLoader.h"
 #include "SubresourceLoader.h"
 #include "TextIterator.h"
 #include "TextRecognitionResult.h"
@@ -184,7 +178,6 @@
 #endif
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
-#include "HTMLVideoElement.h"
 #endif
 
 #if PLATFORM(MAC)
@@ -347,7 +340,6 @@ Page::Page(PageConfiguration&& pageConfiguration)
 #if ENABLE(POINTER_LOCK)
     , m_pointerLockController(makeUniqueRefWithoutRefCountedCheck<PointerLockController>(*this))
 #endif
-    , m_elementTargetingController(makeUniqueRef<ElementTargetingController>(*this))
     , m_settings(Settings::create(this))
     , m_progress(makeUniqueRef<ProgressTracker>(*this, WTF::move(pageConfiguration.progressTrackerClient)))
     , m_documentSyncClient(WTF::move(pageConfiguration.documentSyncClient))
@@ -1747,8 +1739,6 @@ void Page::didCommitLoad()
 
     m_fixedContainerEdgesAndElements = std::make_pair(makeUniqueRef<FixedContainerEdges>(), WeakElementEdges { });
 
-    m_elementTargetingController->reset();
-
     m_scriptTrackingPrivacyReports.clear();
 
     m_isWaitingForLoadToFinish = true;
@@ -2139,10 +2129,7 @@ void Page::updateRendering()
         document.evaluateMediaQueriesAndReportChanges();
     });
 
-    // FIXME: This suppression shouldn't be needed.
-    SUPPRESS_UNCOUNTED_LAMBDA_CAPTURE runProcessingStep(RenderingUpdateStep::AdjustVisibility, [&] (auto& document) {
-        m_elementTargetingController->adjustVisibilityInRepeatedlyTargetedRegions(document);
-    });
+    m_renderingUpdateRemainingSteps.last().remove(RenderingUpdateStep::AdjustVisibility);
 
     runProcessingStep(RenderingUpdateStep::Animations, [] (Document& document) {
         document.updateAnimationsAndSendEvents();
@@ -2162,13 +2149,8 @@ void Page::updateRendering()
     });
 #endif
 
-    runProcessingStep(RenderingUpdateStep::VideoFrameCallbacks, [] (Document& document) {
-        document.serviceRequestVideoFrameCallbacks();
-    });
-
-    runProcessingStep(RenderingUpdateStep::AnimationFrameCallbacks, [] (Document& document) {
-        document.serviceRequestAnimationFrameCallbacks();
-    });
+    // Video and animation frame callbacks, and canvas preparation, are gone.
+    m_renderingUpdateRemainingSteps.last().remove({ RenderingUpdateStep::VideoFrameCallbacks, RenderingUpdateStep::AnimationFrameCallbacks });
 
     runProcessingStep(RenderingUpdateStep::CaretAnimation, [] (Document& document) {
         document.serviceCaretAnimation();
@@ -2265,13 +2247,8 @@ void Page::doAfterUpdateRendering()
             frame->eventHandler().updateCursorIfNeeded();
     });
 
-    runProcessingStep(RenderingUpdateStep::PaintTiming, [] (Document& document) {
-        document.enqueuePaintTimingEntryIfNeeded();
-    });
-
-    runProcessingStep(RenderingUpdateStep::EventTiming, [] (Document& document) {
-        document.enqueueEventTimingEntriesIfNeeded();
-    });
+    // The performance timeline (paint and event timing) is gone; these steps have nothing to do.
+    m_renderingUpdateRemainingSteps.last().remove({ RenderingUpdateStep::PaintTiming, RenderingUpdateStep::EventTiming });
 
     forEachRenderableDocument([] (Document& document) {
         document.selection().updateAppearanceAfterUpdatingRendering();
@@ -2345,10 +2322,6 @@ void Page::doAfterUpdateRendering()
     DebugPageOverlays::doAfterUpdateRendering(*this);
 
     m_renderingUpdateRemainingSteps.last().remove(RenderingUpdateStep::PrepareCanvasesForDisplayOrFlush);
-
-    forEachRenderableDocument([] (Document& document) {
-        document.prepareCanvasesForDisplayOrFlushIfNeeded();
-    });
 
     if (localMainFrame) {
         ASSERT(!localMainFrame->view() || !localMainFrame->view()->needsLayout());
@@ -2428,11 +2401,6 @@ void Page::willStartRenderingUpdateDisplay()
 {
     LOG_WITH_STREAM(EventLoop, stream << "Page " << this << " willStartRenderingUpdateDisplay()");
 
-    // Inspector's use of "composite" is rather innacurate. On Apple platforms, the "composite" step happens
-    // in another process; these hooks wrap the non-WebKit CA commit time which is mostly painting-related.
-    if (RefPtr localMainFrame = this->localMainFrame())
-        m_inspectorController->willComposite(*localMainFrame);
-
     if (RefPtr scrollingCoordinator = m_scrollingCoordinator)
         scrollingCoordinator->willStartPlatformRenderingUpdate();
 }
@@ -2443,9 +2411,6 @@ void Page::didCompleteRenderingUpdateDisplay()
 
     if (RefPtr scrollingCoordinator = m_scrollingCoordinator)
         scrollingCoordinator->didCompletePlatformRenderingUpdate();
-
-    if (RefPtr localMainFrame = this->localMainFrame())
-        m_inspectorController->didComposite(*localMainFrame);
 }
 
 void Page::didCompleteRenderingFrame()
@@ -2454,8 +2419,6 @@ void Page::didCompleteRenderingFrame()
 
     // FIXME: This is where we'd call requestPostAnimationFrame callbacks: webkit.org/b/249798.
     // FIXME: Run WindowEventLoop tasks from here: webkit.org/b/249684.
-    if (RefPtr localMainFrame = this->localMainFrame())
-        InspectorInstrumentation::didCompleteRenderingFrame(*localMainFrame);
 }
 
 void Page::didUpdateRendering()
@@ -2483,10 +2446,6 @@ void Page::prioritizeVisibleResources()
     auto computeSchedulingMode = [&] {
         // Parsing generates resource loads.
         if (localTopDocument->parsing())
-            return LoadSchedulingMode::Prioritized;
-        
-        // Async script execution may generate more resource loads that benefit from prioritization.
-        if (auto* scriptRunner = localTopDocument->scriptRunnerIfExists(); scriptRunner && scriptRunner->hasPendingScripts())
             return LoadSchedulingMode::Prioritized;
         
         // We still haven't finished loading the visible resources.
@@ -2575,19 +2534,11 @@ void Page::setPrefersNonBlinkingCursor(bool enabled)
 void Page::suspendScriptedAnimations()
 {
     m_scriptedAnimationsSuspended = true;
-
-    forEachDocument([] (Document& document) {
-        document.suspendScriptedAnimationControllerCallbacks();
-    });
 }
 
 void Page::resumeScriptedAnimations()
 {
     m_scriptedAnimationsSuspended = false;
-
-    forEachDocument([] (Document& document) {
-        document.resumeScriptedAnimationControllerCallbacks();
-    });
 }
 
 void Page::timelineControllerMaximumAnimationFrameRateDidChange(AnimationTimelinesController&)
@@ -2658,8 +2609,6 @@ void Page::handleLowPowerModeChange(bool isLowPowerModeEnabled)
     if (CheckedPtr scheduler = existingRenderingUpdateScheduler())
         scheduler->adjustRenderingUpdateFrequency();
     chrome().client().renderingUpdateFramesPerSecondChanged();
-
-    updateDOMTimerAlignmentInterval();
 }
 
 void Page::handleThermalMitigationChange(bool thermalMitigationEnabled)
@@ -2680,8 +2629,6 @@ void Page::handleThermalMitigationChange(bool thermalMitigationEnabled)
     }
 
     RELEASE_LOG(PerformanceLogging, "%p - Page::handleThermalMitigationChange: thermal mitigation %d, aggressive thermal mitigation %d", this, isThermalMitigationEnabled(), isAggressiveThermalMitigationEnabled());
-
-    updateDOMTimerAlignmentInterval();
 }
 
 void Page::userStyleSheetLocationChanged()
@@ -2752,16 +2699,6 @@ const String& Page::userStyleSheet() const
     m_userStyleSheet = TextResourceDecoder::create(cssContentTypeAtom())->decodeAndFlush(data->span());
 
     return m_userStyleSheet;
-}
-
-void Page::userAgentChanged()
-{
-    forEachDocument([] (Document& document) {
-        if (RefPtr window = document.window()) {
-            if (RefPtr navigator = window->optionalNavigator())
-                navigator->userAgentChanged();
-        }
-    });
 }
 
 void Page::invalidateStylesForAllLinks()
@@ -2854,8 +2791,6 @@ void Page::updateIsPlayingMedia()
         return;
 
     m_mediaState = state;
-
-    chrome().client().isPlayingMediaDidChange(state);
 }
 
 void Page::schedulePlaybackControlsManagerUpdate()
@@ -3703,9 +3638,6 @@ void Page::logNavigation(const Navigation& navigation)
     case FrameLoadType::ReloadExpiredOnly:
         navigationDescription = "reloadRevalidatingExpired"_s;
         break;
-    case FrameLoadType::NavigationAPIReplace:
-        navigationDescription = "navigationAPIReplace"_s;
-        break;
     case FrameLoadType::MultipartReplace:
     case FrameLoadType::RedirectWithLockedBackForwardList:
         // Not logging those for now.
@@ -4169,9 +4101,6 @@ void Page::didChangeMainDocument(Document* newDocument)
     clearDeviceOrientationAndMotionPermissions();
 #endif
 
-    m_elementTargetingController->didChangeMainDocument(newDocument);
-
-    updateActiveNowPlayingSessionNow();
 }
 
 RenderingUpdateScheduler& Page::renderingUpdateScheduler()
@@ -4611,9 +4540,6 @@ void Page::mainFrameDidChangeToNonInitialEmptyDocument()
 {
     RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_mainFrame.get());
     ASSERT_UNUSED(localMainFrame, !localMainFrame || !localMainFrame->loader().stateMachine().isDisplayingInitialEmptyDocument());
-    for (auto& userStyleSheet : borrow(m_userStyleSheetsPendingInjection).get())
-        injectUserStyleSheet(userStyleSheet);
-    m_userStyleSheetsPendingInjection.clear();
 }
 
 WTF::TextStream& operator<<(WTF::TextStream& ts, RenderingUpdateStep step)

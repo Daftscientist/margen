@@ -49,7 +49,6 @@
 #include "FrameLoader.h"
 #include "HTMLFormElement.h"
 #include "HTMLFrameOwnerElement.h"
-#include "HTMLPlugInElement.h"
 #include "HitTestResult.h"
 #include "LoaderStrategy.h"
 #include "LocalDOMWindow.h"
@@ -57,7 +56,6 @@
 #include "LocalFrameInlines.h"
 #include "LocalFrameLoaderClient.h"
 #include "Logging.h"
-#include "Navigation.h"
 #include "NodeDocument.h"
 #include "NodeInlinesLight.h"
 #include "Page.h"
@@ -96,8 +94,6 @@ static bool isAllowedByContentSecurityPolicy(const URL& url, const Element* owne
 
     Ref ownerElementDocument = ownerElement->document();
     ASSERT(ownerElementDocument->contentSecurityPolicy());
-    if (is<HTMLPlugInElement>(ownerElement))
-        return protect(ownerElementDocument->contentSecurityPolicy())->allowObjectFromSource(url, ownerElementDocument->currentParserSourcePosition(), redirectResponseReceived);
     return protect(ownerElementDocument->contentSecurityPolicy())->allowChildFrameFromSource(url, ownerElementDocument->currentParserSourcePosition(), redirectResponseReceived);
 }
 
@@ -131,15 +127,13 @@ URLKeepingBlobAlive PolicyChecker::extendBlobURLLifetimeIfNecessary(const Resour
     return { request.url(), topOrigin };
 }
 
-void PolicyChecker::checkNavigationPolicy(ResourceRequest&& request, const ResourceResponse& redirectResponse, DocumentLoader* loader, RefPtr<const FormSubmission>&& formSubmission, NavigationPolicyDecisionFunction&& function, IsSameDocumentNavigation isSameDocumentNavigation, PolicyDecisionMode policyDecisionMode, std::optional<NavigationNavigationType> navigationAPIType)
+void PolicyChecker::checkNavigationPolicy(ResourceRequest&& request, const ResourceResponse& redirectResponse, DocumentLoader* loader, RefPtr<const FormSubmission>&& formSubmission, NavigationPolicyDecisionFunction&& function, IsSameDocumentNavigation isSameDocumentNavigation, PolicyDecisionMode policyDecisionMode)
 {
     NavigationAction action = loader->triggeringAction();
     Ref frame = m_frame.get();
     if (action.isEmpty()) {
         action = NavigationAction { protect(frame->document()).releaseNonNull(), request, InitiatedByMainFrame::Unknown, loader->isRequestFromClientOrUserInput(), NavigationType::Other, loader->shouldOpenExternalURLsPolicyToPropagate() };
         action.setIsContentRuleListRedirect(loader->isContentRuleListRedirect());
-        if (navigationAPIType)
-            action.setNavigationAPIType(*navigationAPIType);
         loader->setTriggeringAction(NavigationAction { action });
     }
 
@@ -239,15 +233,6 @@ void PolicyChecker::checkNavigationPolicy(ResourceRequest&& request, const Resou
     m_delegateIsDecidingNavigationPolicy = true;
     String suggestedFilename = action.downloadAttribute().isEmpty() ? nullAtom() : action.downloadAttribute();
     FromDownloadAttribute fromDownloadAttribute = action.downloadAttribute().isNull() ? FromDownloadAttribute::No : FromDownloadAttribute::Yes;
-    if (!action.downloadAttribute().isNull()) {
-        RefPtr document = frame->document();
-        if (document && document->settings().navigationAPIEnabled()) {
-            if (RefPtr window = document->window()) {
-                if (!protect(window->navigation())->dispatchDownloadNavigateEvent(request.url(), action.downloadAttribute(), protect(action.sourceElement())))
-                    return function({ }, nullptr, NavigationPolicyDecision::IgnoreLoad);
-            }
-        }
-    }
     FramePolicyFunction decisionHandler = [
         weakThis = WeakPtr { *this },
         function = WTF::move(function),
@@ -365,9 +350,6 @@ std::optional<HitTestResult> PolicyChecker::hitTestResult(const NavigationAction
 void PolicyChecker::checkNewWindowPolicy(NavigationAction&& navigationAction, ResourceRequest&& request, RefPtr<const FormSubmission>&& formSubmission, const AtomString& frameName, NewWindowPolicyDecisionFunction&& function)
 {
     if (m_frame->document() && m_frame->document()->isSandboxed(SandboxFlag::Popups))
-        return function({ }, nullptr, { }, { }, ShouldContinuePolicyCheck::No);
-
-    if (!LocalDOMWindow::allowPopUp(protect(m_frame)))
         return function({ }, nullptr, { }, { }, ShouldContinuePolicyCheck::No);
 
     auto blobURLLifetimeExtension = extendBlobURLLifetimeIfNecessary(request, protect(*m_frame->document()));

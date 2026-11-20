@@ -241,10 +241,6 @@ void LegacyRenderSVGImage::paintForeground(PaintInfo& paintInfo)
 
     auto& context = paintInfo.context();
     context.drawImage(*image, destRect, srcRect, options);
-
-    RefPtr cachedImage = imageResource().cachedImage();
-    if (cachedImage && !context.paintingDisabled())
-        protect(document())->didPaintImage(imageElement(), cachedImage, destRect);
 }
 
 void LegacyRenderSVGImage::invalidateBufferedForeground()
@@ -305,11 +301,6 @@ void LegacyRenderSVGImage::imageChanged(WrappedImagePtr, const IntRect*)
     invalidateBufferedForeground();
 
     repaint();
-
-    if (RefPtr image = imageResource().cachedImage(); image && image->currentFrameIsComplete(this)) {
-        if (auto styleable = Styleable::fromRenderer(*this))
-            protect(document())->didLoadImage(protect(styleable->element).get(), image);
-    }
 }
 
 void LegacyRenderSVGImage::addFocusRingRects(Vector<LayoutRect>& rects, const LayoutPoint&, const RenderLayerModelObject*) const

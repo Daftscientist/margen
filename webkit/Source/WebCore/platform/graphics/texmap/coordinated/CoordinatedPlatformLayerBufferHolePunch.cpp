@@ -31,7 +31,6 @@
 #include "TextureMapper.h"
 
 #if USE(GSTREAMER)
-#include "GStreamerQuirks.h"
 #endif
 
 namespace WebCore {

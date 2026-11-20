@@ -42,13 +42,9 @@
 #include "LocalFrame.h"
 #include "LocalFrameLoaderClient.h"
 #include "MIMETypeRegistry.h"
-#include "MediaDocument.h"
-#include "MediaPlayer.h"
 #include "MediaQueryParser.h"
 #include "NameValidation.h"
-#include "PDFJSDocument.h"
 #include "ParserContentPolicy.h"
-#include "PluginDocument.h"
 #include "SVGDocument.h"
 #include "SVGNames.h"
 #include "SecurityOrigin.h"
@@ -62,7 +58,6 @@
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(MODEL_ELEMENT)
-#include "ModelDocument.h"
 #endif
 
 namespace WebCore {

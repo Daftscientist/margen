@@ -31,7 +31,6 @@
 #include "FrameDestructionObserverInlines.h"
 #include "FrameLoader.h"
 #include "LocalDOMWindow.h"
-#include "MessagePort.h"
 #include "NavigationScheduler.h"
 #include "Page.h"
 #include "RemoteFrame.h"
@@ -51,13 +50,6 @@ RemoteDOMWindow::RemoteDOMWindow(RemoteFrame& frame, GlobalWindowIdentifier&& id
 }
 
 RemoteDOMWindow::~RemoteDOMWindow() = default;
-
-WindowProxy* RemoteDOMWindow::self() const
-{
-    if (!m_frame)
-        return nullptr;
-    return &m_frame->windowProxy();
-}
 
 void RemoteDOMWindow::closePage()
 {
@@ -91,65 +83,6 @@ unsigned RemoteDOMWindow::length() const
         return 0;
 
     return m_frame->tree().childCount();
-}
-
-ExceptionOr<void> RemoteDOMWindow::postMessage(JSC::JSGlobalObject& lexicalGlobalObject, LocalDOMWindow& incumbentWindow, JSC::JSValue message, WindowPostMessageOptions&& options)
-{
-    RefPtr sourceDocument = incumbentWindow.document();
-    if (!sourceDocument)
-        return { };
-
-    RefPtr sourceFrame = incumbentWindow.frame();
-    if (!sourceFrame)
-        return { };
-
-    auto targetSecurityOrigin = createTargetOriginForPostMessage(options.targetOrigin, *sourceDocument);
-    if (targetSecurityOrigin.hasException())
-        return targetSecurityOrigin.releaseException();
-
-    std::optional<SecurityOriginData> target;
-    if (auto origin = targetSecurityOrigin.releaseReturnValue())
-        target = origin->data();
-
-    Vector<Ref<MessagePort>> ports;
-    auto messageData = SerializedScriptValue::create(lexicalGlobalObject, message, WTF::move(options.transfer), ports, SerializationForStorage::No);
-    if (messageData.hasException())
-        return messageData.releaseException();
-
-    auto disentangledPorts = MessagePort::disentanglePorts(WTF::move(ports));
-    if (disentangledPorts.hasException())
-        return messageData.releaseException();
-
-    // Capture the source of the message. We need to do this synchronously
-    // in order to capture the source of the message correctly.
-    auto sourceOrigin = sourceDocument->securityOrigin().data();
-
-    RefPtr userGestureToForward = UserGestureIndicator::currentUserGesture();
-
-    MessageWithMessagePorts messageWithPorts { messageData.releaseReturnValue(), disentangledPorts.releaseReturnValue() };
-    if (RefPtr remoteFrame = frame())
-        remoteFrame->client().postMessageToRemote(sourceFrame->frameID(), sourceOrigin, remoteFrame->frameID(), target, messageWithPorts, userGestureToForward ? std::optional(userGestureToForward->data()) : std::nullopt);
-    return { };
-}
-
-void RemoteDOMWindow::setLocation(LocalDOMWindow& activeWindow, const URL& completedURL, NavigationHistoryBehavior historyHandling, SetLocationLocking locking, CanNavigateState navigationState)
-{
-    if (!passesSetLocationSecurityChecks(activeWindow, completedURL, navigationState))
-        return;
-
-    RefPtr activeDocument = activeWindow.document();
-    if (!activeDocument)
-        return;
-    RefPtr frame = this->frame();
-
-    // We want a new history item if we are processing a user gesture.
-    LockHistory lockHistory = (locking != SetLocationLocking::LockHistoryBasedOnGestureState || !UserGestureIndicator::processingUserGesture()) ? LockHistory::Yes : LockHistory::No;
-    LockBackForwardList lockBackForwardList = (locking != SetLocationLocking::LockHistoryBasedOnGestureState) ? LockBackForwardList::Yes : LockBackForwardList::No;
-    protect(frame->navigationScheduler())->scheduleLocationChange(*activeDocument, protect(activeDocument->securityOrigin()),
-        // FIXME: What if activeDocument()->frame() is 0?
-        completedURL, activeDocument->frame()->loader().outgoingReferrer(),
-        lockHistory, lockBackForwardList,
-        historyHandling);
 }
 
 } // namespace WebCore

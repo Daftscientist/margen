@@ -40,14 +40,12 @@
 #include "StyleProperties.h"
 #include "StyleRule.h"
 #include "StyleRuleImport.h"
-#include "UserContentProvider.h"
 #include <wtf/Deque.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Ref.h>
 #include <wtf/text/MakeString.h>
 
 #if ENABLE(CONTENT_EXTENSIONS)
-#include "UserContentController.h"
 #endif
 
 namespace WebCore {
@@ -591,32 +589,13 @@ bool StyleSheetContents::traverseSubresources(NOESCAPE const Function<bool(const
     });
 }
 
-bool StyleSheetContents::subresourcesAllowReuse(CachePolicy cachePolicy, FrameLoader& loader) const
+bool StyleSheetContents::subresourcesAllowReuse(CachePolicy cachePolicy, FrameLoader&) const
 {
-    RefPtr userContentProvider = loader.frame().userContentProvider();
-
-    bool hasFailedOrExpiredResources = traverseSubresources([cachePolicy, userContentProvider, &loader](const CachedResource& resource) {
+    bool hasFailedOrExpiredResources = traverseSubresources([cachePolicy](const CachedResource& resource) {
         if (resource.loadFailedOrCanceled())
             return true;
         // We can't revalidate subresources individually so don't use reuse the parsed sheet if they need revalidation.
-        if (resource.makeRevalidationDecision(cachePolicy) != CachedResource::RevalidationDecision::No)
-            return true;
-
-#if ENABLE(CONTENT_EXTENSIONS)
-        // If a cached subresource is blocked or made HTTPS by a content blocker, we cannot reuse the cached stylesheet.
-        RefPtr page = loader.frame().page();
-        auto* documentLoader = loader.documentLoader();
-        if (page && documentLoader) {
-            const auto& request = resource.resourceRequest();
-            auto results = userContentProvider->processContentRuleListsForLoad(*page, request.url(), ContentExtensions::toResourceType(resource.type(), resource.resourceRequest().requester(), loader.frame().isMainFrame()), *documentLoader);
-            if (results.shouldBlock() || results.summary.madeHTTPS)
-                return true;
-        }
-#else
-        UNUSED_PARAM(loader);
-#endif
-
-        return false;
+        return resource.makeRevalidationDecision(cachePolicy) != CachedResource::RevalidationDecision::No;
     });
     return !hasFailedOrExpiredResources;
 }

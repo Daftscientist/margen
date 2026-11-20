@@ -63,7 +63,6 @@ protected:
     RefPtr<DocumentLoader> m_documentLoader;
     RefPtr<FrameView> m_view;
     URL m_url;
-    std::unique_ptr<ScriptCachedFrameData> m_cachedFrameScriptData;
     std::unique_ptr<CachedFramePlatformData> m_cachedFramePlatformData;
     bool m_isMainFrame;
 

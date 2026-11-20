@@ -131,7 +131,6 @@ private:
 
     void NODELETE loadStorageAccessQuirksIfNeeded() final;
 
-    bool NODELETE shouldFallBack(const ResourceError&) const final;
 
     bool NODELETE canHandleRequest(const ResourceRequest&) const final;
     bool NODELETE canShowMIMEType(const String&) const final;
@@ -170,13 +169,9 @@ private:
     void NODELETE saveViewStateToItem(HistoryItem&) final;
     bool NODELETE canCachePage() const final;
     RefPtr<LocalFrame> createFrame(const AtomString&, HTMLFrameOwnerElement&) final;
-    RefPtr<Widget> createPlugin(HTMLPlugInElement&, const URL&, const Vector<AtomString>&, const Vector<AtomString>&, const String&, bool) final;
 
-    ObjectContentType NODELETE objectContentType(const URL&, const String&) final;
     AtomString NODELETE overrideMediaType() const final;
 
-    void NODELETE redirectDataToPlugin(Widget&) final;
-    void NODELETE dispatchDidClearWindowObjectInWorld(DOMWrapperWorld&) final;
 
 #if PLATFORM(COCOA)
     RemoteAXObjectRef NODELETE accessibilityRemoteObject() final;

@@ -12,7 +12,7 @@ import re
 import sys
 
 ROOT = 'webkit/Source/WebCore/'
-FILES = ['Sources.txt', 'SourcesGTK.txt', 'platform/SourcesGLib.txt', 'Headers.cmake', 'CMakeLists.txt']
+FILES = ['Sources.txt', 'SourcesGTK.txt', 'platform/SourcesGLib.txt', 'platform/SourcesGCrypt.txt', 'Headers.cmake', 'CMakeLists.txt']
 
 # A path is dropped when it starts with one of these (relative to Source/WebCore).
 DROP = [
@@ -277,6 +277,48 @@ DROP = [
     'page/History.',
     'page/LargestContentfulPaint',
     'page/Location.',
+    # Reporting API bodies (the Reporting API went with its JS surface).
+    'platform/MediaStrategy',
+    'platform/ScreenOrientationManager',
+    # Resource Timing and the threadable (XHR/fetch/EventSource) loaders: only the dropped performance timeline and fetch APIs used them.
+    # Frames, plugins and objects are not created (M7-SPEC decision 11): their subframe loader is dead.
+    'loader/SubframeLoader',
+    # Iframe resource monitoring (content-extension based, SQLite-persisted throttling; no iframes are created).
+    'loader/ResourceMonitor',
+    'loader/ResourceTiming',
+    'loader/ServerTiming',
+    'loader/DocumentThreadableLoader',
+    'loader/ThreadableLoader',
+    'loader/CrossOriginPreflightChecker',
+    # Typed-array pixel buffers (JSC-backed); ByteArrayPixelBuffer is the only PixelBuffer (M7-SPEC decision 5).
+    'platform/graphics/ArrayPixelBuffer',
+    'platform/graphics/TypedArrayPixelBuffer',
+    'loader/COEPInheritenceViolationReportBody',
+    'loader/CORPViolationReportBody',
+    # M7 (dom/html/page/style/rendering slice): file API loaders and callbacks (JS only), Trusted Types CSP directive,
+    # render objects of elements that are no longer created, canvas image kind (-webkit-canvas()), AX helpers for them.
+    'fileapi/BlobLoader',
+    'fileapi/BlobCallback',
+    'fileapi/BlobPropertyBag',
+    'page/csp/ContentSecurityPolicyTrustedTypesDirective',
+    'rendering/RenderAttachment',
+    'rendering/AttachmentLayout',
+    'rendering/RenderEmbeddedObject',
+    'rendering/RenderFrame',
+    'rendering/RenderIFrame',
+    'rendering/RenderMedia',
+    'rendering/RenderVideo',
+    'rendering/RenderModel',
+    'rendering/RenderHTMLCanvas',
+    'rendering/RenderMarquee',
+    'accessibility/AccessibilityMediaHelpers',
+    'accessibility/AXAttachmentHelpers',
+    'style/values/images/kinds/StyleCanvasImage',
+    'dom/CollectionIndexCache.cpp',
+    'css/CSSCanvasValue',
+    # Element targeting (Safari's hide-distracting-items) and the text extraction API it used: Cocoa client features, JS-handle based.
+    'page/ElementTargetingController',
+    'page/text-extraction/',
 ]
 # Exceptions inside dropped prefixes (kept on purpose; see docs/DECISIONS.md).
 KEEP = [

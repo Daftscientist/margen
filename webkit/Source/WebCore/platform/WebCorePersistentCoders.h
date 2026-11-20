@@ -29,9 +29,6 @@
 
 namespace WebCore {
 
-#if ENABLE(APP_HIGHLIGHTS)
-class AppHighlightRangeData;
-#endif
 class CertificateInfo;
 class ContentSecurityPolicyResponseHeaders;
 class HTTPHeaderMap;
@@ -56,9 +53,6 @@ template<> struct Coder<class> { \
     WEBCORE_EXPORT static std::optional<class> decodeForPersistence(Decoder&); \
 }
 
-#if ENABLE(APP_HIGHLIGHTS)
-DECLARE_CODER(WebCore::AppHighlightRangeData);
-#endif
 DECLARE_CODER(WebCore::CertificateInfo);
 DECLARE_CODER(WebCore::ClientOrigin);
 DECLARE_CODER(WebCore::ContentSecurityPolicyResponseHeaders);

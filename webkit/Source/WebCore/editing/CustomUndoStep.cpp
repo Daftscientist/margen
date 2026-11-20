@@ -27,8 +27,6 @@
 #include "CustomUndoStep.h"
 
 #include "Document.h"
-#include "UndoItem.h"
-#include "UndoManager.h"
 #include "VoidCallback.h"
 
 namespace WebCore {

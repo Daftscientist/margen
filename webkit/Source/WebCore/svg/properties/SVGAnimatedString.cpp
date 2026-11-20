@@ -29,7 +29,6 @@
 #include "NodeDocument.h"
 #include "SVGScriptElement.h"
 #include "ScriptExecutionContext.h"
-#include "TrustedType.h"
 
 namespace WebCore {
 

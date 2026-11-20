@@ -56,7 +56,6 @@
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
-#include "Model.h"
 #include "NullGraphicsContext.h"
 #include "Page.h"
 #include "PaintInfo.h"
@@ -76,7 +75,6 @@
 #include "RenderLayerInlines.h"
 #include "RenderLayerSVGAdditions.h"
 #include "RenderLayerScrollableArea.h"
-#include "RenderModel.h"
 #include "RenderSVGHiddenContainer.h"
 #include "RenderSVGModelObject.h"
 #include "RenderTheme.h"
@@ -120,7 +118,6 @@
 #endif
 
 #if ENABLE(MODEL_CONTEXT)
-#include "ModelContext.h"
 #endif
 
 #if USE(SYSTEM_PREVIEW) && ENABLE(MODEL_PROCESS) && ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)

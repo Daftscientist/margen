@@ -75,21 +75,6 @@ File::File(ScriptExecutionContext* context, URL&& url, String&& type, String&& p
 {
 }
 
-File::File(DeserializationContructor, ScriptExecutionContext* context, const String& path, const URL& url, const String& type, const String& name, const std::optional<int64_t>& lastModified)
-    : Blob(deserializationContructor, context, url, type, { }, 0, path)
-    , m_path(path)
-    , m_name(name)
-    , m_lastModifiedDateOverride(lastModified)
-{
-}
-
-File::File(ScriptExecutionContext& context, Vector<BlobPartVariant>&& blobPartVariants, const String& filename, const PropertyBag& propertyBag)
-    : Blob(context, WTF::move(blobPartVariants), propertyBag)
-    , m_name(filename)
-    , m_lastModifiedDateOverride(propertyBag.lastModified.value_or(WallTime::now().secondsSinceEpoch().milliseconds()))
-{
-}
-
 File::File(ScriptExecutionContext* context, const Blob& blob, const String& name)
     : Blob(referencingExistingBlobConstructor, context, blob)
     , m_name(name)

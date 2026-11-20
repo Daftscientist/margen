@@ -110,20 +110,13 @@ void CachedFrameBase::restore()
         WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
         NavigationDisabler disableNavigation { nullptr }; // Disable navigation globally.
 
-        if (localFrame)
-            m_cachedFrameScriptData->restore(*localFrame);
-
         if (CheckedPtr svgExtensions = document->svgExtensionsIfExists())
             svgExtensions->unpauseAnimations();
 
         document->resume(ReasonForSuspension::BackForwardCache);
 
-        // It is necessary to update any platform script objects after restoring the
-        // cached page.
-        if (localFrame) {
-            protect(localFrame->script())->updatePlatformScriptObjects();
+        if (localFrame)
             localFrame->loader().client().didRestoreFromBackForwardCache();
-        }
     }
 
     pruneDetachedChildFrames();
@@ -173,12 +166,8 @@ CachedFrame::CachedFrame(Frame& frame)
         RELEASE_ASSERT(window);
         RELEASE_ASSERT(window->frame());
 
-        // Active DOM objects must be suspended before we cache the frame script data.
         document->suspend(ReasonForSuspension::BackForwardCache);
     }
-
-    RefPtr localFrame = dynamicDowncast<LocalFrame>(frame);
-    m_cachedFrameScriptData = localFrame ? makeUnique<ScriptCachedFrameData>(*localFrame) : nullptr;
 
     if (document)
         protect(document->window())->suspendForBackForwardCache();
@@ -189,6 +178,7 @@ CachedFrame::CachedFrame(Frame& frame)
         localFrameView->resetLayoutMilestones();
 
     // The main frame is reused for the navigation and the opener link to its should thus persist.
+    RefPtr localFrame = dynamicDowncast<LocalFrame>(frame);
     if (localFrame) {
         Ref frameLoader = localFrame->loader();
         if (!frame.isMainFrame())
@@ -271,7 +261,6 @@ void CachedFrame::clear()
     m_url = URL();
 
     m_cachedFramePlatformData = nullptr;
-    m_cachedFrameScriptData = nullptr;
 }
 
 void CachedFrame::destroy()

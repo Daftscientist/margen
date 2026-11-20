@@ -100,7 +100,6 @@
 #endif
 
 #if ENABLE(MODEL_ELEMENT)
-#include "RenderModel.h"
 #endif
 
 #if !PLATFORM(MAC) && !PLATFORM(IOS_FAMILY) && !PLATFORM(GTK) && !PLATFORM(WPE)

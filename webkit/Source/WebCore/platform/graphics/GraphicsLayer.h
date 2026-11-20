@@ -35,7 +35,6 @@
 #include <WebCore/GraphicsLayerClient.h>
 #include <WebCore/GraphicsLayerEnums.h>
 #include <WebCore/GraphicsTypes.h>
-#include <WebCore/HTMLMediaElementIdentifier.h>
 #include <WebCore/LayerHostingContextIdentifier.h>
 #include <WebCore/MediaPlayerEnums.h>
 #include <WebCore/Path.h>

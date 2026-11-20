@@ -63,7 +63,6 @@
 #include "Settings.h"
 #include "SizesAttributeParser.h"
 #include "StyleResolver.h"
-#include "UserContentProvider.h"
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {
@@ -134,7 +133,11 @@ void LinkLoader::loadLinksFromHeader(const String& headerValue, const URL& baseU
         if (equalIgnoringFragmentIdentifier(url, baseURL))
             continue;
 
-        auto fetchPriority = parseEnumerationFromString<RequestPriority>(header.fetchPriority()).value_or(RequestPriority::Auto);
+        auto fetchPriority = RequestPriority::Auto;
+        if (header.fetchPriority() == "high"_s)
+            fetchPriority = RequestPriority::High;
+        else if (header.fetchPriority() == "low"_s)
+            fetchPriority = RequestPriority::Low;
         LinkLoadParameters params { relAttribute, url, header.as(), header.media(), header.mimeType(), header.crossOrigin(), header.imageSrcSet(), header.imageSizes(), header.nonce(),
             parseReferrerPolicy(header.referrerPolicy(), ReferrerPolicySource::ReferrerPolicyAttribute).value_or(ReferrerPolicy::EmptyString), fetchPriority };
 
@@ -147,74 +150,74 @@ std::optional<CachedResource::Type> LinkLoader::resourceTypeFromAsAttribute(cons
 {
     if (equalLettersIgnoringASCIICase(as, "fetch"_s))
         return CachedResource::Type::RawResource;
-    auto destination = parseEnumerationFromString<FetchRequestDestination>(as);
+    auto destination = parseFetchDestination(as);
     if (!destination) {
         if (shouldLogError == ShouldLog::Yes)
             document.addConsoleMessage(MessageSource::Other, MessageLevel::Error, "<link rel=preload> must have a valid `as` value"_s);
         return std::nullopt;
     }
     switch (*destination) {
-    case FetchRequestDestination::EmptyString:
+    case FetchOptions::Destination::EmptyString:
         if (shouldLogError == ShouldLog::Yes)
             document.addConsoleMessage(MessageSource::Other, MessageLevel::Error, "<link rel=preload> cannot have the empty string as `as` value"_s);
         return std::nullopt;
-    case FetchRequestDestination::Audio:
+    case FetchOptions::Destination::Audio:
         if (document.settings().mediaPreloadingEnabled())
             return CachedResource::Type::MediaResource;
         return std::nullopt;
-    case FetchRequestDestination::Audioworklet:
+    case FetchOptions::Destination::Audioworklet:
         return CachedResource::Type::Script;
-    case FetchRequestDestination::Document:
+    case FetchOptions::Destination::Document:
         return std::nullopt;
-    case FetchRequestDestination::Embed:
+    case FetchOptions::Destination::Embed:
         return std::nullopt;
-    case FetchRequestDestination::Environmentmap:
+    case FetchOptions::Destination::Environmentmap:
         return std::nullopt;
-    case FetchRequestDestination::Font:
+    case FetchOptions::Destination::Font:
         return CachedResource::Type::FontResource;
-    case FetchRequestDestination::Image:
+    case FetchOptions::Destination::Image:
         return CachedResource::Type::ImageResource;
-    case FetchRequestDestination::Iframe:
+    case FetchOptions::Destination::Iframe:
         return std::nullopt;
-    case FetchRequestDestination::Json:
+    case FetchOptions::Destination::Json:
         if (isModulePreload == IsModulePreload::Yes)
             return CachedResource::Type::JSON;
         if (shouldLogError == ShouldLog::Yes)
             document.addConsoleMessage(MessageSource::Other, MessageLevel::Error, "<link rel=preload> does not support `json` as `as` value"_s);
         return std::nullopt;
-    case FetchRequestDestination::Manifest:
+    case FetchOptions::Destination::Manifest:
         return std::nullopt;
-    case FetchRequestDestination::Model:
+    case FetchOptions::Destination::Model:
         return std::nullopt;
-    case FetchRequestDestination::Object:
+    case FetchOptions::Destination::Object:
         return std::nullopt;
-    case FetchRequestDestination::Paintworklet:
+    case FetchOptions::Destination::Paintworklet:
         return CachedResource::Type::Script;
-    case FetchRequestDestination::Report:
+    case FetchOptions::Destination::Report:
         return std::nullopt;
-    case FetchRequestDestination::Script:
+    case FetchOptions::Destination::Script:
         return CachedResource::Type::Script;
-    case FetchRequestDestination::Serviceworker:
+    case FetchOptions::Destination::Serviceworker:
         return CachedResource::Type::Script;
-    case FetchRequestDestination::Sharedworker:
+    case FetchOptions::Destination::Sharedworker:
         return CachedResource::Type::Script;
-    case FetchRequestDestination::Speculationrules:
+    case FetchOptions::Destination::Speculationrules:
         return CachedResource::Type::Script;
-    case FetchRequestDestination::Style:
+    case FetchOptions::Destination::Style:
         return CachedResource::Type::CSSStyleSheet;
-    case FetchRequestDestination::Track:
+    case FetchOptions::Destination::Track:
 #if ENABLE(VIDEO)
         return CachedResource::Type::TextTrackResource;
 #else
         return std::nullopt;
 #endif
-    case FetchRequestDestination::Video:
+    case FetchOptions::Destination::Video:
         if (document.settings().mediaPreloadingEnabled())
             return CachedResource::Type::MediaResource;
         return std::nullopt;
-    case FetchRequestDestination::Worker:
+    case FetchOptions::Destination::Worker:
         return CachedResource::Type::Script;
-    case FetchRequestDestination::Xslt:
+    case FetchOptions::Destination::Xslt:
         return std::nullopt;
     }
     return std::nullopt;

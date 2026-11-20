@@ -24,7 +24,6 @@
 #pragma once
 
 #include <WebCore/ActiveDOMObject.h>
-#include <WebCore/AttachmentAssociatedElement.h>
 #include <WebCore/DecodingOptions.h>
 #include <WebCore/FormAssociatedElement.h>
 #include <WebCore/GraphicsTypes.h>
@@ -36,7 +35,6 @@
 namespace WebCore {
 
 class CachedImage;
-class HTMLAttachmentElement;
 class HTMLFormElement;
 class HTMLImageLoader;
 class HTMLMapElement;
@@ -51,9 +49,6 @@ enum class RequestPriority : uint8_t;
 
 class HTMLImageElement
     : public HTMLElement
-#if ENABLE(ATTACHMENT_ELEMENT)
-    , public AttachmentAssociatedElement
-#endif
     , public FormAssociatedElement
     , public ActiveDOMObject {
     WTF_MAKE_TZONE_ALLOCATED(HTMLImageElement);
@@ -105,10 +100,6 @@ public:
 
     enum class IgnoreTouchCallout : bool { No, Yes };
     bool willRespondToMouseClickEventsWithEditability(Editability, IgnoreTouchCallout) const;
-#endif
-
-#if ENABLE(ATTACHMENT_ELEMENT)
-    void setAttachmentElement(Ref<HTMLAttachmentElement>&&) final;
 #endif
 
 
@@ -220,15 +211,6 @@ private:
     FormAssociatedElement* NODELETE asFormAssociatedElement() final { return this; }
     HTMLImageElement& asHTMLElement() final { return *this; }
     const HTMLImageElement& asHTMLElement() const final { return *this; }
-
-#if ENABLE(ATTACHMENT_ELEMENT)
-    void refAttachmentAssociatedElement() const final { HTMLElement::ref(); }
-    void derefAttachmentAssociatedElement() const final { HTMLElement::deref(); }
-
-    AttachmentAssociatedElement* asAttachmentAssociatedElement() final { return this; }
-
-    AttachmentAssociatedElementType attachmentAssociatedElementType() const final { return AttachmentAssociatedElementType::Image; };
-#endif
 
     bool isInteractiveContent() const final;
 

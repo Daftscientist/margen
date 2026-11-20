@@ -37,7 +37,6 @@
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(MEDIA_STREAM) || ENABLE(WEB_CODECS)
-#include "VideoFrame.h"
 #if USE(GSTREAMER)
 #endif
 #endif

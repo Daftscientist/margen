@@ -570,7 +570,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     fileapi/AsyncFileStream.h
     fileapi/Blob.h
-    fileapi/BlobPropertyBag.h
     fileapi/BlobURL.h
     fileapi/EndingType.h
     fileapi/File.h
@@ -813,8 +812,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/AttributionSecondsUntilSendData.h
     loader/AttributionTimeToSendData.h
     loader/AttributionTriggerData.h
-    loader/COEPInheritenceViolationReportBody.h
-    loader/CORPViolationReportBody.h
     loader/CanvasActivityRecord.h
     loader/ContentFilter.h
     loader/ContentFilterClient.h
@@ -885,21 +882,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/ResourceLoaderIdentifier.h
     loader/ResourceLoaderOptions.h
     loader/ResourceLoaderTypes.h
-    loader/ResourceMonitor.h
-    loader/ResourceMonitorChecker.h
-    loader/ResourceMonitorThrottlerHolder.h
-    loader/ResourceTiming.h
-    loader/ResourceTimingInformation.h
-    loader/ServerTiming.h
     loader/ShouldTreatAsContinuingLoad.h
     loader/SpeculationRules.h
-    loader/SubframeLoader.h
     loader/SubresourceLoader.h
     loader/SubstituteData.h
     loader/SubstituteResource.h
     loader/TextResourceDecoder.h
-    loader/ThreadableLoader.h
-    loader/ThreadableLoaderClient.h
     loader/archive/Archive.h
     loader/archive/ArchiveError.h
     loader/archive/ArchiveResource.h
@@ -961,7 +949,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DragController.h
     page/DummySpeechRecognitionProvider.h
     page/EditorClient.h
-    page/ElementTargetingController.h
     page/ElementTargetingTypes.h
     page/EventHandler.h
     page/EventTimingInteractionID.h
@@ -1110,9 +1097,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/scrolling/ThreadedScrollingCoordinator.h
     page/scrolling/ThreadedScrollingTree.h
     page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.h
-    page/text-extraction/TextExtraction.h
-    page/text-extraction/TextExtractionScriptFiltering.h
-    page/text-extraction/TextExtractionTypes.h
     page/writing-tools/WritingToolsTypes.h
 
     platform/AbortableTaskQueue.h
@@ -1177,7 +1161,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/MediaSelectionOption.h
     platform/MediaSessionGroupIdentifier.h
     platform/MediaSessionIdentifier.h
-    platform/MediaStrategy.h
     platform/MediaUniqueIdentifier.h
     platform/MessageClientForTesting.h
     platform/MessageForTesting.h
@@ -1227,7 +1210,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/RegistrableDomain.h
     platform/RubberbandingState.h
     platform/RunLoopObserver.h
-    platform/ScreenOrientationManager.h
     platform/ScreenProperties.h
     platform/ScriptExecutionContextIdentifier.h
     platform/ScrollAlignment.h
@@ -1541,7 +1523,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/TextRun.h
     platform/graphics/TileGridIdentifier.h
     platform/graphics/TiledBacking.h
-    platform/graphics/TypedArrayPixelBuffer.h
     platform/graphics/VelocityData.h
     platform/graphics/VideoLayerManager.h
     platform/graphics/VideoPlaybackQualityMetrics.h
@@ -1770,7 +1751,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/PlatformRenderTheme.h
     rendering/RegionContext.h
     rendering/RelayoutScopeForScrollbarChange.h
-    rendering/RenderAttachment.h
     rendering/RenderBlock.h
     rendering/RenderBlockFlow.h
     rendering/RenderBox.h
@@ -1780,12 +1760,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderElement.h
     rendering/RenderElementInlines.h
     rendering/RenderElementStyleInlines.h
-    rendering/RenderEmbeddedObject.h
     rendering/RenderFlexibleBox.h
-    rendering/RenderFrame.h
-    rendering/RenderFrameBase.h
     rendering/RenderHighlight.h
-    rendering/RenderIFrame.h
     rendering/RenderImage.h
     rendering/RenderImageResource.h
     rendering/RenderInline.h
@@ -1799,9 +1775,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderLayoutState.h
     rendering/RenderLineBoxList.h
     rendering/RenderListItem.h
-    rendering/RenderMedia.h
-    rendering/RenderMediaInlines.h
-    rendering/RenderModel.h
     rendering/RenderObject.h
     rendering/RenderObjectDocument.h
     rendering/RenderObjectEnums.h
@@ -1819,8 +1792,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderTheme.h
     rendering/RenderTreeAsText.h
     rendering/RenderTreeOrder.h
-    rendering/RenderVideo.h
-    rendering/RenderVideoInlines.h
     rendering/RenderView.h
     rendering/RenderWidget.h
     rendering/RepaintRectCalculation.h

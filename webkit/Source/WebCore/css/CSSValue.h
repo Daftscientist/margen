@@ -80,7 +80,6 @@ public:
     bool isBoxShadowPropertyValue() const { return m_classType == ClassType::BoxShadowProperty; }
     bool isColorImageValue() const { return m_classType == ClassType::ColorImage; }
     bool isLightDarkImageValue() const { return m_classType == ClassType::LightDarkImage; }
-    bool isCanvasValue() const { return m_classType == ClassType::Canvas; }
     bool isClipValue() const { return m_classType == ClassType::Clip; }
     bool isColor() const { return m_classType == ClassType::Color; }
 #if ENABLE(DARK_MODE_CSS)
@@ -144,7 +143,7 @@ public:
     bool isWebkitBoxReflectValue() const { return m_classType == ClassType::WebkitBoxReflect; }
 
     bool hasSubstitutionFunctions() const { return isSubstitutionValue() || isShorthandSubstitutionValue(); }
-    bool isImageGeneratorValue() const { return m_classType >= ClassType::Canvas && m_classType <= ClassType::Gradient; }
+    bool isImageGeneratorValue() const { return m_classType >= ClassType::PaintImage && m_classType <= ClassType::Gradient; }
     bool isImplicitInitialValue() const { return m_isImplicitInitialValue; }
     bool containsVector() const { return m_classType >= ClassType::ValueList; }
 
@@ -203,7 +202,6 @@ protected:
         ImageSetOption,
         CursorImage,
         // Image generator classes.
-        Canvas,
         PaintImage,
         NamedImage,
         ColorImage,

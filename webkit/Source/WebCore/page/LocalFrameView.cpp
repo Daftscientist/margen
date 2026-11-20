@@ -66,15 +66,10 @@
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
 #include "HTMLBodyElement.h"
-#include "HTMLEmbedElement.h"
-#include "HTMLFrameElement.h"
-#include "HTMLFrameSetElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
-#include "HTMLObjectElement.h"
-#include "HTMLPlugInElement.h"
-#include "HighlightRegistry.h"
+#include "HitTestResult.h"
+#include <WebCore/HighlightRegistry.h>
 #include "ImageDocument.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LocalDOMWindow.h"
@@ -95,9 +90,7 @@
 #include "RenderAncestorIterator.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderEmbeddedObject.h"
 #include "RenderFlexibleBox.h"
-#include "RenderIFrame.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
 #include "RenderLayerBacking.h"
@@ -118,8 +111,6 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
 #include "ScriptDisallowedScope.h"
-#include "ScriptRunner.h"
-#include "ScriptedAnimationController.h"
 #include "ScrollAnchoringController.h"
 #include "ScrollAnimator.h"
 #include "ScrollSnapOffsetsInfo.h"
@@ -167,9 +158,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(LocalFrameView);
 
 MonotonicTime LocalFrameView::sCurrentPaintTimeStamp { };
 
-// The maximum number of updateEmbeddedObjects iterations that should be done before returning.
-static const unsigned maxUpdateEmbeddedObjectsIterations = 2;
-
 static constexpr unsigned defaultSignificantRenderedTextCharacterThreshold = 3000;
 static constexpr float defaultSignificantRenderedTextMeanLength = 50;
 static constexpr unsigned mainArticleSignificantRenderedTextCharacterThreshold = 1500;
@@ -197,7 +185,6 @@ Pagination::Mode paginationModeForRenderStyle(const Style::ComputedStyle& style)
 LocalFrameView::LocalFrameView(LocalFrame& frame)
     : m_frame(frame)
     , m_layoutContext(*this)
-    , m_updateEmbeddedObjectsTimer(*this, &LocalFrameView::updateEmbeddedObjectsTimerFired)
     , m_updateWidgetPositionsTimer(*this, &LocalFrameView::updateWidgetPositionsTimerFired)
     , m_delayedScrollEventTimer(*this, &LocalFrameView::scheduleScrollEvent)
     , m_delayedScrollToFocusedElementTimer(*this, &LocalFrameView::scrollToFocusedElementTimerFired)
@@ -266,7 +253,6 @@ void LocalFrameView::reset()
     m_cannotBlitToWindow = false;
     m_isOverlapped = false;
     m_contentIsOpaque = false;
-    m_updateEmbeddedObjectsTimer.stop();
     m_lastUserScrollType = std::nullopt;
     m_wasEverScrolledExplicitlyByUser = false;
     m_wasEverScrolledExplicitlyByUserBelowTopEdge = false;
@@ -545,8 +531,6 @@ void LocalFrameView::didDestroyRenderTree()
     ASSERT(!layoutContext().subtreeLayoutRoot());
     ASSERT(m_widgetsInRenderTree.isEmpty());
 
-    ASSERT(!m_embeddedObjectsToUpdate || m_embeddedObjectsToUpdate->isEmpty());
-
     ASSERT(!m_viewportConstrainedObjects || m_viewportConstrainedObjects->isEmptyIgnoringNullReferences());
     ASSERT(!m_slowRepaintObjects || m_slowRepaintObjects->isEmptyIgnoringNullReferences());
 }
@@ -748,12 +732,6 @@ void LocalFrameView::calculateScrollbarModesForLayout(ScrollbarMode& hMode, Scro
         return;
     }
     
-    if (is<HTMLFrameSetElement>(*bodyOrFrameset)) {
-        vMode = ScrollbarMode::AlwaysOff;
-        hMode = ScrollbarMode::AlwaysOff;
-        return;
-    }
-
     if (is<HTMLBodyElement>(*bodyOrFrameset) && rootRenderer) {
         // It's sufficient to just check the X overflow,
         // since it's illegal to have visible in only one direction.
@@ -1230,7 +1208,7 @@ void LocalFrameView::forceLayoutParentViewIfNeeded()
     // layout without knowing about the existence of the embedded SVG document, because RenderReplaced
     // embeddedSVGRoot() returns nullptr, as long as the embedded document isn't loaded yet. Before
     // bothering to lay out the SVG document, mark the ownerRenderer needing layout and ask its
-    // LocalFrameView for a layout. After that the RenderEmbeddedObject (ownerRenderer) carries the
+    // LocalFrameView for a layout. After that the ownerRenderer carries the
     // correct size, which LegacyRenderSVGRoot::computeReplacedLogicalWidth/Height rely on, when laying
     // out for the first time, or when the LegacyRenderSVGRoot size has changed dynamically (eg. via <script>).
 
@@ -1284,10 +1262,6 @@ void LocalFrameView::willDoLayout(SingleThreadWeakPtr<RenderElement> layoutRoot)
     if (subtreeLayout)
         return;
 
-    if (RefPtr body = m_frame->document()->bodyOrFrameset()) {
-        if (is<HTMLFrameSetElement>(*body) && body->renderer())
-            body->renderer()->setChildNeedsLayout();
-    }
     auto firstLayout = !layoutContext().didFirstLayout();
     if (firstLayout) {
         m_lastViewportSize = sizeForResizeEvent();
@@ -1532,26 +1506,6 @@ RenderReplaced* LocalFrameView::embeddedSVGRoot() const
     return dynamicDowncast<RenderSVGRoot>(firstChild);
 }
 
-void LocalFrameView::addEmbeddedObjectToUpdate(RenderEmbeddedObject& embeddedObject)
-{
-    if (!m_embeddedObjectsToUpdate)
-        m_embeddedObjectsToUpdate = makeUnique<ListHashSet<SingleThreadWeakRef<RenderEmbeddedObject>>>();
-
-    Ref element = embeddedObject.frameOwnerElement();
-    if (auto* embedOrObject = dynamicDowncast<HTMLPlugInElement>(element.ptr()))
-        embedOrObject->setNeedsWidgetUpdate(true);
-
-    m_embeddedObjectsToUpdate->add(embeddedObject);
-}
-
-void LocalFrameView::removeEmbeddedObjectToUpdate(RenderEmbeddedObject& embeddedObject)
-{
-    if (!m_embeddedObjectsToUpdate)
-        return;
-
-    m_embeddedObjectsToUpdate->remove(&embeddedObject);
-}
-
 void LocalFrameView::setMediaType(const AtomString& mediaType)
 {
     m_mediaType = mediaType;
@@ -1561,7 +1515,6 @@ AtomString LocalFrameView::mediaType() const
 {
     // See if we have an override type.
     auto overrideType = m_frame->loader().client().overrideMediaType();
-    InspectorInstrumentation::applyEmulatedMedia(m_frame.get(), overrideType);
     if (!overrideType.isNull())
         return overrideType;
     return m_mediaType;
@@ -2890,10 +2843,9 @@ void LocalFrameView::viewportContentsChanged()
         page->updateValidationBubbleStateIfNeeded();
 
     // When the viewport contents changes (scroll, resize, style recalc, layout, ...),
-    // check if we should resume animated images or unthrottle DOM timers.
+    // check if we should resume animated images.
     applyRecursivelyWithVisibleRect([] (LocalFrameView& frameView, const IntRect& visibleRect) {
         frameView.resumeVisibleImageAnimations(visibleRect);
-        frameView.updateScriptedAnimationsAndTimersThrottlingState(visibleRect);
 
         if (auto* renderView = frameView.m_frame->contentRenderer())
             renderView->updateVisibleViewportRect(visibleRect);
@@ -3757,7 +3709,6 @@ void LocalFrameView::didChangeScrollOffset()
 {
     if (RefPtr page = m_frame->page()) {
         page->pageOverlayController().didScrollFrame(m_frame.get());
-        InspectorInstrumentation::didScroll(*page);
     }
 
     m_frame->loader().client().didChangeScrollOffset();
@@ -3839,33 +3790,6 @@ void LocalFrameView::resumeVisibleImageAnimations(const IntRect& visibleRect)
 
     if (auto* renderView = m_frame->contentRenderer())
         renderView->resumePausedImageAnimationsIfNeeded(visibleRect);
-}
-
-void LocalFrameView::updateScriptedAnimationsAndTimersThrottlingState(const IntRect& visibleRect)
-{
-    if (m_frame->isMainFrame())
-        return;
-
-    RefPtr document = m_frame->document();
-    if (!document)
-        return;
-
-    // We don't throttle zero-size or display:none frames because those are usually utility frames.
-    bool shouldThrottle = visibleRect.isEmpty() && !m_lastUsedSizeForLayout.isEmpty() && m_frame->ownerRenderer();
-    document->setTimerThrottlingEnabled(shouldThrottle);
-
-    RefPtr page = m_frame->page();
-    if (!page || !page->canUpdateThrottlingReason(ThrottlingReason::OutsideViewport))
-        return;
-
-    RefPtr scriptedAnimationController = document->scriptedAnimationController();
-    if (!scriptedAnimationController)
-        return;
-
-    if (shouldThrottle)
-        scriptedAnimationController->addThrottlingReason(ThrottlingReason::OutsideViewport);
-    else
-        scriptedAnimationController->removeThrottlingReason(ThrottlingReason::OutsideViewport);
 }
 
 void LocalFrameView::resumeVisibleImageAnimationsIncludingSubframes()
@@ -4151,7 +4075,6 @@ void LocalFrameView::addedOrRemovedScrollbar()
 
     updateTiledBackingAdaptiveSizing();
 
-    InspectorInstrumentation::didAddOrRemoveScrollbars(*this);
 }
 
 OptionSet<TiledBacking::Scrollability> LocalFrameView::computeScrollability() const
@@ -4782,65 +4705,9 @@ void LocalFrameView::scrollToPendingTextFragmentRange()
     }
 }
 
-void LocalFrameView::updateEmbeddedObject(const SingleThreadWeakPtr<RenderEmbeddedObject>& embeddedObject)
-{
-    // The to-be-updated renderer is passed in as WeakPtr for convenience, but it will be alive at this point.
-    ASSERT(embeddedObject);
-
-    // No need to update if it's already crashed or known to be missing.
-    if (embeddedObject->isPluginUnavailable())
-        return;
-
-    if (RefPtr embedOrObject = dynamicDowncast<HTMLPlugInElement>(embeddedObject->frameOwnerElement())) {
-        if (embedOrObject->needsWidgetUpdate())
-            embedOrObject->updateWidget(CreatePlugins::Yes);
-    } else
-        ASSERT_NOT_REACHED();
-
-    // It's possible the renderer was destroyed below updateWidget() since loading a plugin may execute arbitrary JavaScript.
-    if (!embeddedObject)
-        return;
-
-    auto ignoreWidgetState = embeddedObject->updateWidgetPosition();
-    UNUSED_PARAM(ignoreWidgetState);
-}
-
-bool LocalFrameView::updateEmbeddedObjects()
-{
-    SetForScope inUpdateEmbeddedObjects(m_inUpdateEmbeddedObjects, true);
-    if (layoutContext().isLayoutNested() || !m_embeddedObjectsToUpdate || m_embeddedObjectsToUpdate->isEmpty())
-        return true;
-
-    WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
-
-    // Make sure we process at most numberOfObjectsToUpdate objects to avoid
-    // potential infinite loops if objects get added to m_embeddedObjectsToUpdate
-    // during the execution of this loop.
-    unsigned numberOfObjectsToUpdate = m_embeddedObjectsToUpdate->size();
-    for (unsigned i = 0; i < numberOfObjectsToUpdate; ++i) {
-        if (m_embeddedObjectsToUpdate->isEmpty())
-            break;
-        WeakPtr embeddedObject = m_embeddedObjectsToUpdate->takeFirst().get();
-        updateEmbeddedObject(embeddedObject);
-    }
-
-    return m_embeddedObjectsToUpdate->isEmpty();
-}
-
-void LocalFrameView::updateEmbeddedObjectsTimerFired()
-{
-    m_updateEmbeddedObjectsTimer.stop();
-    for (unsigned i = 0; i < maxUpdateEmbeddedObjectsIterations; ++i) {
-        if (updateEmbeddedObjects())
-            break;
-    }
-}
-
 void LocalFrameView::flushAnyPendingPostLayoutTasks()
 {
     layoutContext().flushPostLayoutTasks();
-    if (m_updateEmbeddedObjectsTimer.isActive())
-        updateEmbeddedObjectsTimerFired();
 }
 
 void LocalFrameView::performPostLayoutTasks()
@@ -4871,8 +4738,6 @@ void LocalFrameView::performPostLayoutTasks()
     updateWidgetPositions();
 
     updateSnapOffsets();
-
-    m_updateEmbeddedObjectsTimer.startOneShot(0_s);
 
     if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
         scrollingCoordinator->frameViewLayoutUpdated(*this);
@@ -5027,12 +4892,6 @@ void LocalFrameView::scheduleResizeEventIfNeeded()
 
     LOG_WITH_STREAM(Events, stream << "LocalFrameView " << this << " scheduleResizeEventIfNeeded scheduling resize event for document" << document << ", size " << currentSize);
     document->setNeedsDOMWindowResizeEvent();
-
-    bool isMainFrame = m_frame->isMainFrame();
-    if (InspectorInstrumentation::hasFrontends() && isMainFrame) {
-        if (InspectorBackendClient* inspectorBackendClient = page ? page->inspectorController().inspectorBackendClient() : nullptr)
-            inspectorBackendClient->didResizeMainFrame(m_frame.ptr());
-    }
 }
 
 void LocalFrameView::willStartLiveResize()
@@ -5782,8 +5641,6 @@ void LocalFrameView::willPaintContents(GraphicsContext& context, const IntRect&,
 {
     RefPtr document = m_frame->document();
 
-    if (!context.paintingDisabled())
-        InspectorInstrumentation::willPaint(*renderView());
 
     paintingState.isTopLevelPainter = !sCurrentPaintTimeStamp;
 
@@ -5835,7 +5692,6 @@ void LocalFrameView::didPaintContents(GraphicsContext& context, const IntRect& d
         sCurrentPaintTimeStamp = MonotonicTime();
 
     if (!context.paintingDisabled()) {
-        InspectorInstrumentation::didPaint(*renderView(), dirtyRect);
         // FIXME: should probably not fire milestones for snapshot painting. https://bugs.webkit.org/show_bug.cgi?id=117623
         firePaintRelatedMilestonesIfNeeded();
     }

@@ -33,7 +33,6 @@
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
 #include "Logging.h"
-#include "MediaPlayer.h"
 #include "NotImplemented.h"
 #include <numbers>
 #include <wtf/MathExtras.h>

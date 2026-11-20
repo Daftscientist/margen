@@ -30,7 +30,6 @@
 #include <WebCore/FloatSize.h>
 #include <WebCore/IntPoint.h>
 #include <WebCore/NodeIdentifier.h>
-#include <WebCore/WebKitJSHandle.h>
 #include <wtf/Forward.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/URL.h>

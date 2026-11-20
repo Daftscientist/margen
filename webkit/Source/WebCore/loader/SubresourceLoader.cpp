@@ -55,7 +55,6 @@
 #include "PlatformStrategies.h"
 #include "RemoteFrame.h"
 #include "ResourceLoadObserver.h"
-#include "ResourceTiming.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include <wtf/CompletionHandler.h>
@@ -540,8 +539,6 @@ void SubresourceLoader::didReceiveResponse(ResourceResponse&& response, Completi
 
         if (responseHasHTTPStatusCodeError()) {
             m_loadTiming.markEndTime();
-            auto* metrics = this->response().deprecatedNetworkLoadMetricsOrNull();
-            reportResourceTiming(metrics ? *metrics : NetworkLoadMetrics::emptyMetrics());
 
             m_state = Finishing;
             resource->error(CachedResource::LoadError);
@@ -762,16 +759,6 @@ void SubresourceLoader::didFinishLoading(const NetworkLoadMetrics& networkLoadMe
 
     m_loadTiming.markEndTime();
 
-    if (networkLoadMetrics.isComplete())
-        reportResourceTiming(networkLoadMetrics);
-    else {
-        // This is the legacy path for platforms (and ResourceHandle paths) that do not provide
-        // complete load metrics in didFinishLoad. In those cases, fall back to the possibility
-        // that they populated partial load timing information on the ResourceResponse.
-        const auto* timing = resource->response().deprecatedNetworkLoadMetricsOrNull();
-        reportResourceTiming(timing ? *timing : NetworkLoadMetrics::emptyMetrics());
-    }
-
     if (resource->type() != CachedResource::Type::MainResource)
         tracePoint(SubresourceLoadDidEnd, identifier() ? identifier()->toUInt64() : 0);
 
@@ -919,34 +906,6 @@ void SubresourceLoader::releaseResources()
         protect(cachedResource())->clearLoader();
     m_resource = nullptr;
     ResourceLoader::releaseResources();
-}
-
-void SubresourceLoader::reportResourceTiming(const NetworkLoadMetrics& networkLoadMetrics)
-{
-    RefPtr resource = m_resource;
-    ASSERT(resource);
-    if (!resource || !ResourceTimingInformation::shouldAddResourceTiming(*resource))
-        return;
-
-    RefPtr documentLoader = this->documentLoader();
-    RefPtr document = documentLoader->cachedResourceLoader().document();
-    if (!document)
-        return;
-
-    Ref origin = m_origin ? *m_origin : document->securityOrigin();
-    auto resourceTiming = ResourceTiming::fromLoad(*resource, resource->resourceRequest().url(), resource->initiatorType(), m_loadTiming, networkLoadMetrics, origin);
-
-    if (resource->type() == CachedResource::Type::MainResource
-        && document->frame()
-        && document->frame()->loader().shouldReportResourceTimingToParentFrame()) {
-        if (RefPtr remoteParent = dynamicDowncast<RemoteFrame>(document->frame()->tree().parent())) {
-            resourceTiming.overrideInitiatorType(document->frame()->ownerElement() ? document->frame()->ownerElement()->localName() : "iframe"_s);
-            remoteParent->addResourceTimingFromChild(WTF::move(resourceTiming));
-            return;
-        }
-    }
-
-    documentLoader->cachedResourceLoader().resourceTimingInformation().addResourceTiming(*protect(cachedResource()), *document, WTF::move(resourceTiming));
 }
 
 const HTTPHeaderMap* SubresourceLoader::originalHeaders() const
