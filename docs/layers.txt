@@ -1,0 +1,12 @@
+# Proposed layering for the stage crates, bottom first. A directory belongs to the layer with the longest matching prefix.
+# An edge from a lower layer to a higher one is an upward dependency: work to remove (interface, callback, or move).
+support:    WTF bmalloc std PAL WebCore/PAL ThirdParty
+text:       WebCore/platform/text WebCore/platform/graphics/harfbuzz
+codecs:     WebCore/platform/image-decoders
+tokenize:   WebCore/css/parser WebCore/html/parser
+dom:        WebCore/dom WebCore/xml WebCore/html WebCore/fileapi WebCore/history WebCore/Modules
+css:        WebCore/css
+style:      WebCore/style WebCore/animation
+render:     WebCore/rendering WebCore/layout WebCore/svg
+paint:      WebCore/platform/graphics
+page:       WebCore/page WebCore/editing WebCore/accessibility WebCore/loader

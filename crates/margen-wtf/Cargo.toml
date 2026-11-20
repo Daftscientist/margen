@@ -1,0 +1,14 @@
+[package]
+name = "margen-wtf"
+description = "WebKit's WTF support library (strings, containers, threading) built standalone on the system allocator; shared native base of the Margen crates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_wtf"
+build = "build.rs"
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }
+pkg-config = "0.3"

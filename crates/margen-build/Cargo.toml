@@ -1,0 +1,11 @@
+[package]
+name = "margen-build"
+description = "Build-script helper for Margen native crates: compiler flags, include roots and forwarding headers for vendored WebKit sources"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cc = { version = "1", features = ["parallel"] }
+pkg-config = "0.3"

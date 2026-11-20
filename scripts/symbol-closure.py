@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+"""Symbol-level link closure over the built object files (what --gc-sections would keep from given roots).
+
+Builds the graph of ELF sections (one per function or data item, thanks to -ffunction-sections and
+-fdata-sections) linked by relocations, across all objects of the given thin archives, then reports
+what is reachable from root symbols: bytes, by source directory (class name -> header/source dir), and the
+external symbols left over (which become system library dependencies).
+
+Usage:
+  symbol-closure.py --build DIR --src DIR [--cache FILE] [--init] [--json OUT] [--list N] ROOT_REGEX...
+ROOT_REGEX matches demangled global symbol names (any match is a root).
+--init also treats .init_array sections of reached objects as roots (static initialisers, linker behaviour).
+The graph is cached in --cache (npz-like pickle) because parsing the objects takes minutes.
+"""
+import argparse
+import collections
+import json
+import os
+import pickle
+import re
+import subprocess
+import sys
+
+import numpy as np
+
+SEC_DT = np.dtype([('name', '<u4'), ('type', '<u4'), ('flags', '<u8'), ('addr', '<u8'), ('offset', '<u8'),
+                   ('size', '<u8'), ('link', '<u4'), ('info', '<u4'), ('align', '<u8'), ('entsize', '<u8')])
+SYM_DT = np.dtype([('name', '<u4'), ('info', 'u1'), ('other', 'u1'), ('shndx', '<u2'), ('value', '<u8'), ('size', '<u8')])
+RELA_DT = np.dtype([('off', '<u8'), ('info', '<u8'), ('addend', '<i8')])
+SHT_SYMTAB, SHT_RELA, SHT_NOBITS = 2, 4, 8
+SHF_ALLOC = 2
+
+
+def cstr(buf, off):
+    end = buf.find(b'\0', off)
+    return buf[off:end].decode('utf-8', 'replace')
+
+
+def parse_objects(paths):
+    names = {}            # global symbol name -> id
+    name_list = []
+    defs = {}             # name id -> node
+    node_obj = []         # node -> object index
+    node_size = []
+    node_name = []        # section name
+    edges = {}            # node -> np.int64 array (>=0 node, <0 ~nameid)
+    obj_init = collections.defaultdict(list)
+
+    def intern(n):
+        i = names.get(n)
+        if i is None:
+            i = len(name_list)
+            names[n] = i
+            name_list.append(n)
+        return i
+
+    for oi, path in enumerate(paths):
+        data = np.fromfile(path, dtype=np.uint8)
+        raw = data.tobytes()
+        shoff = int(np.frombuffer(raw, '<u8', 1, 0x28)[0])
+        shnum = int(np.frombuffer(raw, '<u2', 1, 0x3C)[0])
+        shstrndx = int(np.frombuffer(raw, '<u2', 1, 0x3E)[0])
+        secs = np.frombuffer(raw, SEC_DT, shnum, shoff)
+        shstr_off = int(secs['offset'][shstrndx])
+        shstr = raw[shstr_off:shstr_off + int(secs['size'][shstrndx])]
+        secnode = np.full(shnum, -1, dtype=np.int64)
+        for i in range(1, shnum):
+            if int(secs['flags'][i]) & SHF_ALLOC:
+                nm = cstr(shstr, int(secs['name'][i]))
+                if nm == '.eh_frame':
+                    continue
+                n = len(node_obj)
+                secnode[i] = n
+                node_obj.append(oi)
+                node_size.append(int(secs['size'][i]))
+                node_name.append(nm)
+                if nm.startswith(('.init_array', '.ctors', '.fini_array')):
+                    obj_init[oi].append(n)
+        symtab_idx = next((i for i in range(shnum) if int(secs['type'][i]) == SHT_SYMTAB), None)
+        if symtab_idx is None:
+            continue
+        so, ss = int(secs['offset'][symtab_idx]), int(secs['size'][symtab_idx])
+        syms = np.frombuffer(raw, SYM_DT, ss // 24, so)
+        strndx = int(secs['link'][symtab_idx])
+        stro = int(secs['offset'][strndx])
+        strtab = raw[stro:stro + int(secs['size'][strndx])]
+        binding = syms['info'] >> 4
+        stype = syms['info'] & 0xF
+        shndx = syms['shndx'].astype(np.int64)
+        defined = (shndx > 0) & (shndx < 0xFF00)
+        # defining global symbols
+        for si in np.nonzero(defined & (binding >= 1) & (binding <= 2) & (stype != 3))[0]:
+            node = int(secnode[shndx[si]])
+            if node >= 0:
+                defs.setdefault(intern(cstr(strtab, int(syms['name'][si]))), node)
+        # per-symbol resolution table: local/section symbols -> node; global (defined or not) -> ~nameid
+        symref = np.zeros(len(syms), dtype=np.int64)
+        sym_local = defined & ((binding == 0) | (stype == 3))
+        symref[sym_local] = secnode[shndx[sym_local]]
+        need = np.nonzero(~sym_local)[0]
+        # globals: intern lazily only when referenced; do it for all non-local symbols that have names
+        gl = need[(syms['name'][need] != 0)]
+        for si in gl:
+            symref[si] = ~intern(cstr(strtab, int(syms['name'][si])))
+        for ri in range(shnum):
+            if int(secs['type'][ri]) != SHT_RELA:
+                continue
+            target = int(secs['info'][ri])
+            if target >= shnum or secnode[target] < 0:
+                continue
+            ro, rs = int(secs['offset'][ri]), int(secs['size'][ri])
+            rel = np.frombuffer(raw, RELA_DT, rs // 24, ro)
+            refs = symref[(rel['info'] >> 32).astype(np.int64)]
+            refs = np.unique(refs)
+            edges[int(secnode[target])] = refs[refs != 0] if len(refs) else refs
+    return dict(name_list=name_list, defs=defs, node_obj=np.array(node_obj, dtype=np.int32),
+                node_size=np.array(node_size, dtype=np.int64), node_name=node_name, edges=edges,
+                obj_init=dict(obj_init), paths=paths)
+
+
+def thin_members(build, archives):
+    out = []
+    for a in archives:
+        res = subprocess.run(['ar', 't', os.path.join(build, a)], capture_output=True, text=True, check=True)
+        for line in res.stdout.splitlines():
+            # thin archive members are printed relative to the archive path as given (or the cwd)
+            p = os.path.normpath(line)
+            if not os.path.exists(p):
+                p = os.path.normpath(os.path.join(os.path.dirname(os.path.join(build, a)), line))
+            if not os.path.exists(p):
+                p = os.path.normpath(os.path.join(build, line))
+            if os.path.exists(p):
+                out.append(p)
+            else:
+                print('missing member', line, file=sys.stderr)
+    return out
+
+
+def demangle(names):
+    p = subprocess.run(['c++filt', '-n'], input='\n'.join(names) + '\n', capture_output=True, text=True)
+    return p.stdout.splitlines()
+
+
+def build_dir_index(src):
+    idx = {}
+    for root_rel in ('Source/WebCore', 'Source/WTF/wtf', 'Source/PAL/pal', 'Source/Margen', 'Source/ThirdParty/skia'):
+        base = os.path.join(src, root_rel)
+        for root, _, files in os.walk(base):
+            rel = os.path.relpath(root, os.path.join(src, 'Source'))
+            for f in files:
+                if f.endswith(('.h', '.cpp', '.mm')):
+                    idx.setdefault(os.path.splitext(f)[0], rel)
+    return idx
+
+
+SKIP_TOKENS = {'WebCore', 'WTF', 'Style', 'Layout', 'LayoutIntegration', 'anonymous', 'namespace', 'void', 'auto', 'decltype', 'bool', 'int', 'unsigned', 'double', 'float', 'char', 'long', 'const', 'unsigned', 'short', 'operator', 'lambda', 'std', 'bmalloc', 'PAL', 'Internal', 'Detail', 'internal', 'detail'}
+
+
+def group_of(demangled, idx):
+    """Attribute a symbol to a source directory. Template instantiations belong to the engine type they are
+    instantiated over (WTF::Vector<WebCore::Foo>::append is Foo's), otherwise to the owning class."""
+    s = demangled
+    s = re.sub(r'^(non-virtual thunk to |virtual thunk to |vtable for |typeinfo for |typeinfo name for |guard variable for |construction vtable for |VTT for )', '', s)
+    s = re.sub(r'^(?:[a-z_ ]+\)?[^(]*? )?(?=[A-Za-z_]+::)', '', s) if False else s
+    qualified = re.findall(r'[A-Za-z_~][A-Za-z0-9_]*(?:::[A-Za-z_~][A-Za-z0-9_]*)*', s)
+    first_ns = [q for q in qualified if q.startswith(('WebCore::', 'Style::', 'Layout::', 'PAL::', 'Margen::'))]
+    for q in first_ns + qualified:
+        toks = [t for t in q.split('::') if t not in SKIP_TOKENS]
+        for tok in toks:
+            d = idx.get(tok)
+            if d:
+                parts = d.split('/')
+                return '/'.join(parts[:3]) if parts[0] == 'WebCore' and len(parts) > 1 and parts[1] in ('platform', 'rendering', 'css', 'html') else '/'.join(parts[:2])
+            break  # only the class (first non-namespace token) of each qualified name
+    for q in first_ns:
+        toks = q.split('::')
+        if 'Style' in toks[:2]:
+            return 'WebCore/style'
+        if 'Layout' in toks[:2] or 'LayoutIntegration' in toks[:2] or 'InlineDisplay' in toks:
+            return 'WebCore/layout'
+        cls = toks[-1] if len(toks) < 3 else toks[1]
+        for prefix, where in (('CSS', 'WebCore/css'), ('SVG', 'WebCore/svg'), ('HTML', 'WebCore/html'), ('Render', 'WebCore/rendering'),
+                              ('AX', 'WebCore/accessibility'), ('Accessibility', 'WebCore/accessibility'), ('Settings', 'WebCore/page')):
+            if cls.startswith(prefix):
+                return where
+        return 'WebCore/?'
+    if s.startswith('WTF::') or s.startswith('std::') or s.startswith('bmalloc'):
+        return s.split('::')[0]
+    return '?:' + (qualified[0] if qualified else s[:20])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--build', required=True)
+    ap.add_argument('--src', required=True)
+    ap.add_argument('--cache')
+    ap.add_argument('--init', action='store_true')
+    ap.add_argument('--json')
+    ap.add_argument('--list', type=int, default=0)
+    ap.add_argument('--archives', default='lib/libWebCore.a,lib/libWTFGTK.a,lib/libPAL.a,lib/libbmalloc.a')
+    ap.add_argument('--why', help='print the shortest dependency chain from the roots to the first symbol matching this regex')
+    ap.add_argument('--find', action='store_true', help='only list global symbols matching the roots')
+    ap.add_argument('roots', nargs='+')
+    a = ap.parse_args()
+
+    if a.cache and os.path.exists(a.cache):
+        g = pickle.load(open(a.cache, 'rb'))
+    else:
+        paths = thin_members(a.build, a.archives.split(','))
+        print('parsing %d objects...' % len(paths), file=sys.stderr)
+        g = parse_objects(paths)
+        if a.cache:
+            pickle.dump(g, open(a.cache, 'wb'))
+    name_list, defs, edges = g['name_list'], g['defs'], g['edges']
+    node_size, node_obj, node_name = g['node_size'], g['node_obj'], g['node_name']
+    print('graph: %d objects, %d sections, %d global symbols, %.1f MB alloc' % (
+        len(g['paths']), len(node_size), len(name_list), node_size.sum() / 1e6), file=sys.stderr)
+
+    # roots by demangled name
+    dnames = demangle([name_list[i] for i in defs])
+    def_ids = list(defs)
+    rx = [re.compile(r) for r in a.roots]
+    if a.find:
+        for d in dnames:
+            if any(r.search(d) for r in rx):
+                print(d[:200])
+        return
+    roots = [defs[i] for i, d in zip(def_ids, dnames) if any(r.search(d) for r in rx)]
+    if not roots:
+        sys.exit('no roots match')
+    if a.why:
+        wr = re.compile(a.why)
+        targets = {defs[i] for i, d in zip(def_ids, dnames) if wr.search(d)}
+        node_def_name = {}
+        for i, d in zip(def_ids, dnames):
+            node_def_name.setdefault(defs[i], d)
+        parent = {r: None for r in roots}
+        queue = collections.deque(roots)
+        hit = None
+        while queue and hit is None:
+            n = queue.popleft()
+            if n in targets:
+                hit = n
+                break
+            e = edges.get(n)
+            if e is None:
+                continue
+            for r in e.tolist():
+                t = r if r >= 0 else defs.get(~r)
+                if t is not None and t not in parent:
+                    parent[t] = n
+                    queue.append(t)
+        if hit is None:
+            print('no path')
+            return
+        chain = []
+        n = hit
+        while n is not None:
+            chain.append(n)
+            n = parent[n]
+        chain.reverse()
+        mang = []
+        for n in chain:
+            nm = node_name[n]
+            m2 = re.match(r'\.[a-z.]*?\.?(_Z.*)$', nm)
+            mang.append(m2.group(1) if m2 else nm)
+        for n, d in zip(chain, demangle(mang)):
+            print('  ->', d[:160])
+        return
+    seen = np.zeros(len(node_size), dtype=bool)
+    stack = list(roots)
+    unresolved = set()
+    pulled_objs = set()
+    while stack:
+        n = stack.pop()
+        if seen[n]:
+            continue
+        seen[n] = True
+        o = int(node_obj[n])
+        if a.init and o not in pulled_objs:
+            pulled_objs.add(o)
+            stack.extend(g['obj_init'].get(o, []))
+        e = edges.get(n)
+        if e is None:
+            continue
+        for r in e.tolist():
+            if r >= 0:
+                if not seen[r]:
+                    stack.append(r)
+            else:
+                nid = ~r
+                d = defs.get(nid)
+                if d is None:
+                    unresolved.add(nid)
+                elif not seen[d]:
+                    stack.append(d)
+    total = int(node_size[seen].sum())
+    print('roots: %d symbols; reachable: %d sections, %.2f MB (%.1f%% of %.1f MB)' % (
+        len(roots), int(seen.sum()), total / 1e6, 100.0 * total / node_size.sum(), node_size.sum() / 1e6))
+
+    # group by source directory using section names (.text.<mangled>) demangled
+    idx = build_dir_index(a.src)
+    reached = np.nonzero(seen)[0]
+    mang = []
+    keep = []
+    for n in reached.tolist():
+        nm = node_name[n]
+        m = re.match(r'\.(?:text|rodata|data\.rel\.ro|data|bss|tbss|tdata)\.(?:unlikely\.|hot\.|startup\.)?(_Z.*)$', nm)
+        if m:
+            mang.append(m.group(1))
+            keep.append(n)
+    dem = dict(zip(keep, demangle(mang)))
+    by_group = collections.Counter()
+    by_group_n = collections.Counter()
+    for n in reached.tolist():
+        gname = group_of(dem[n], idx) if n in dem else '(unnamed data)'
+        by_group[gname] += int(node_size[n])
+        by_group_n[gname] += 1
+    print('by source directory:')
+    for k, v in by_group.most_common(a.list or 40):
+        print('  %-44s %8.1f KB  %6d sections' % (k, v / 1e3, by_group_n[k]))
+
+    ext = collections.Counter()
+    for nid in unresolved:
+        n = name_list[nid]
+        ext[re.sub(r'^(_ZN?[0-9]*)?', '', n)[:0] or ('icu' if n.startswith(('u_', 'ubrk_', 'ucal_', 'unorm', 'uloc_', 'ucol_', 'utext', 'ucnv', 'uset', 'ures', 'uidna', 'udat', 'unum', 'uscript', 'ucpmap', 'umutablecptrie', 'ucptrie', 'uchar', 'uspoof', 'ulist', 'upv', 'usprep')) or n.startswith('_ZN6icu') else 'hb' if n.startswith('hb_') else 'freetype' if n.startswith('FT_') else 'fontconfig' if n.startswith('Fc') else 'xml' if n.startswith(('xml', 'html')) else 'png/jpeg/webp' if n.startswith(('png_', 'jpeg_', 'WebP', 'jpeg')) else 'skia/c++' if n.startswith(('_ZN2sk', '_ZNK2sk', '_ZN3SkS', 'Sk')) else 'glib/gio' if n.startswith(('g_', 'G')) else 'libc/libstdc++/other')] += 1
+    print('external (unresolved) symbols: %d' % len(unresolved))
+    for k, v in ext.most_common():
+        print('  %-22s %d' % (k, v))
+    if a.json:
+        json.dump({'roots': a.roots, 'bytes': total, 'sections': int(seen.sum()),
+                   'by_group': dict(by_group), 'external': sorted(name_list[i] for i in unresolved)}, open(a.json, 'w'), indent=1)
+
+
+main()

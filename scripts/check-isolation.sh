@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+# Isolation test for one crate: it must build and pass its tests from a copy of the workspace that contains
+# only the crate and its dependencies (no webkit/ tree, no engine build), and its linked test binary must not
+# contain engine subsystems it does not own.
+# Usage: scripts/check-isolation.sh CRATE "FORBIDDEN_SYMBOL_REGEX" [DEP_CRATE...]
+#   e.g. scripts/check-isolation.sh cssparse 'WebCore::(Document|Render|Style::|Node|Frame|Page)|Skia|SkCanvas|FontCascade' margen-wtf margen-build
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+. scripts/rust-env.sh
+crate="$1"; forbidden="$2"; shift 2
+deps=("$@")
+
+tmp="/tmp/margen-isolation-src-$crate"   # stable path so cargo can reuse its fingerprints
+rm -rf "$tmp"
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/crates" "$tmp/.cargo"
+cp .cargo/config.toml "$tmp/.cargo/"
+for c in "$crate" "${deps[@]}"; do cp -a "crates/$c" "$tmp/crates/$c"; done
+{
+  echo '[workspace]'; echo 'resolver = "2"'; printf 'members = ['
+  for c in "$crate" "${deps[@]}"; do printf '"crates/%s", ' "$c"; done
+  echo ']'
+  sed -n '/^\[workspace.package\]/,/^$/p' Cargo.toml
+  echo '[profile.release]'; echo 'debug = false'
+} > "$tmp/Cargo.toml"
+cp Cargo.lock "$tmp/" 2>/dev/null || true
+
+echo "== isolated build in $tmp (crates: $(ls "$tmp/crates" | tr '\n' ' '))"
+test ! -e "$tmp/webkit" && echo "no webkit/ tree present"
+target="/tmp/margen-isolation-target-$crate"
+( cd "$tmp" && CARGO_TARGET_DIR="$target" cargo test --release -p "$crate" -j "${JOBS:-3}" 2>&1 | grep -E "^error|test result|FAILED|Finished" )
+
+# test binaries: older cargo layout (release/deps) or the newer per-package layout (release/build/<pkg>/<hash>/out)
+bins=$(find "$target/release" -type f -perm -u+x -regex '.*/\(deps\|out\)/[A-Za-z0-9_]+-[0-9a-f]+' ! -name 'build_script_build*' | head -20)
+echo "== linked test binaries"
+fail=0
+for b in $bins; do
+  size=$(stat -c %s "$b")
+  hits=$(nm -C --defined-only "$b" 2>/dev/null | grep -E -c "$forbidden" || true)
+  webcore=$({ nm -C --defined-only "$b" 2>/dev/null | grep -o -E 'WebCore::[A-Za-z_]+' || true; } | sort -u | wc -l)
+  libs=$({ ldd "$b" | awk '{print $1}' | grep -E -v '^(linux-vdso|/lib64)' || true; } | sed 's/\.so.*//' | tr '\n' ' ')
+  printf '%s: %d bytes, %d distinct WebCore:: classes, %d forbidden symbols\n  dynamic libs: %s\n' "$(basename "$b")" "$size" "$webcore" "$hits" "$libs"
+  [ "$hits" -eq 0 ] || fail=1
+done
+echo "== WebCore classes linked:"
+for b in $bins; do nm -C --defined-only "$b" 2>/dev/null | grep -o -E 'WebCore::[A-Za-z_]+' || true; done | sort | uniq -c | sort -rn | head -15
+if [ "$fail" -eq 0 ]; then echo "ISOLATION OK ($crate)"; else echo "ISOLATION FAILED ($crate): forbidden engine symbols linked"; exit 1; fi

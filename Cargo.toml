@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/margen-build",
+    "crates/margen-wtf",
+    "crates/cssparse",
+]
+# The engine fork and build products are not Rust.
+exclude = ["webkit", "upstream", "third_party", "build"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "LGPL-2.1-or-later"
+repository = "https://github.com/Daftscientist/margen"
+
+[profile.release]
+debug = false
+lto = false
