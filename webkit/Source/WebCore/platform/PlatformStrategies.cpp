@@ -28,7 +28,6 @@
 
 #include "BlobRegistry.h"
 #include "LoaderStrategy.h"
-#include "MediaStrategy.h"
 #include "PasteboardStrategy.h"
 
 #if ENABLE(DECLARATIVE_WEB_PUSH)
@@ -78,14 +77,6 @@ CheckedPtr<PasteboardStrategy> PlatformStrategies::pasteboardStrategy()
     if (!m_pasteboardStrategy)
         m_pasteboardStrategy = createPasteboardStrategy();
     return m_pasteboardStrategy;
-}
-
-CheckedRef<MediaStrategy> PlatformStrategies::mediaStrategy()
-{
-    std::call_once(m_onceKeyForMediaStrategies, [&] {
-        m_mediaStrategy = createMediaStrategy();
-    });
-    return *m_mediaStrategy;
 }
 
 CheckedPtr<BlobRegistry> PlatformStrategies::blobRegistry()

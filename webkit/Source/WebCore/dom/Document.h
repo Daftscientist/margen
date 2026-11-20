@@ -78,12 +78,6 @@
 #include <wtf/ThreadingPrimitives.h>
 #endif
 
-namespace JSC {
-class CallFrame;
-class InputCursor;
-class JSObject;
-}
-
 namespace WTF {
 class TextStream;
 class TextPosition;
@@ -99,7 +93,6 @@ namespace WebCore {
 class AXObjectCache;
 class AppHighlightStorage;
 class Attr;
-class CanvasBase;
 class CDATASection;
 class CSSCounterStyleRegistry;
 class CSSFontSelector;
@@ -110,8 +103,6 @@ class CachedImage;
 class CachedFrameBase;
 class CachedResourceLoader;
 class CachedScript;
-class CanvasRenderingContext;
-class CanvasRenderingContext2D;
 class CaretPosition;
 class CharacterData;
 class Comment;
@@ -121,9 +112,6 @@ class CustomElementRegistry;
 class DOMImplementation;
 class DOMSelection;
 class LocalDOMWindow;
-class DOMWrapperWorld;
-class Database;
-class DatabaseThread;
 class DeviceMotionClient;
 class DeviceMotionController;
 class DeviceOrientationClient;
@@ -152,14 +140,12 @@ class FormController;
 class FragmentDirective;
 class FrameSelection;
 class Frame;
-class GPUCanvasContext;
 class GraphicsClient;
 class HTMLAllCollection;
 class HTMLAnchorElement;
 class HTMLAttachmentElement;
 class HTMLBaseElement;
 class HTMLBodyElement;
-class HTMLCanvasElement;
 class HTMLCollection;
 class HTMLDialogElement;
 class HTMLDocument;
@@ -178,13 +164,8 @@ class HighlightRegistry;
 class HitTestLocation;
 class HitTestRequest;
 class HitTestResult;
-class IdleCallbackController;
-class IdleRequestCallback;
-class ImageBitmapRenderingContext;
 class IntPoint;
 class IntersectionObserver;
-class JSNode;
-class JSViewTransitionUpdateCallback;
 class LargestContentfulPaintData;
 class LayoutPoint;
 class LayoutRect;
@@ -200,16 +181,12 @@ class MediaPlaybackTargetClient;
 class MediaProducer;
 class MediaQueryList;
 class MediaQueryMatcher;
-class MessagePortChannelProvider;
 class MouseEventWithHitTestResults;
-class NavigationActivation;
 class NodeFilter;
 class NodeIterator;
 class NodeList;
 class OrientationNotifier;
 class Page;
-class PaintWorklet;
-class PaintWorkletGlobalScope;
 class PermissionsPolicy;
 class PlatformMouseEvent;
 class PointerEvent;
@@ -223,8 +200,6 @@ class Region;
 class RenderBlockFlow;
 class RenderTreeBuilder;
 class RenderView;
-class ReportingScope;
-class RequestAnimationFrameCallback;
 class ResizeObserver;
 class ResourceMonitor;
 class FrameMemoryMonitor;
@@ -232,23 +207,15 @@ class SVGDocumentExtensions;
 class SVGElement;
 class SVGSVGElement;
 class SVGUseElement;
-class SWClientConnection;
-class ScriptModuleLoader;
-class ScriptRunner;
 class ScriptableDocumentParser;
-class ScriptedAnimationController;
 class SecurityOrigin;
 class SegmentedString;
 class SelectorQuery;
 class SelectorQueryCache;
-class SerializedScriptValue;
 class Settings;
 class SleepDisabler;
 class SpaceSplitString;
 class SpeculationRules;
-class LoadableSpeculationRules;
-class SpeechRecognition;
-class StorageConnection;
 class StringCallback;
 class StyleOriginatedTimelinesController;
 class StyleSheet;
@@ -260,22 +227,12 @@ class TextManipulationController;
 class TextResourceDecoder;
 class TransformSource;
 class TreeWalker;
-class UndoManager;
 class ValidationMessage;
 class VisibilityChangeClient;
 class ViewTransition;
-class ViewTransitionUpdateCallback;
 class VisitedLinkState;
-class WakeLockManager;
 class WebAnimation;
-class WebGL2RenderingContext;
-class WebGLRenderingContext;
 class WindowEventLoop;
-class WindowProxy;
-class XPathEvaluator;
-class XPathExpression;
-class XPathNSResolver;
-class XPathResult;
 
 #if ENABLE(ATTACHMENT_ELEMENT)
 class AttachmentAssociatedElement;
@@ -352,7 +309,6 @@ enum class ScheduleLocationChangeResult : uint8_t;
 enum class ScrollEventType : bool;
 enum class ShouldOpenExternalURLsPolicy : uint8_t;
 enum class StyleColorOptions : uint8_t;
-enum class ViolationReportType : uint8_t;
 enum class VisibilityState : bool;
 
 #if ENABLE(TOUCH_EVENTS)
@@ -424,16 +380,6 @@ enum class CustomElementNameValidationStatus {
 
 enum class ClonedDocumentType : uint8_t { XMLDocument, XHTMLDocument, HTMLDocument, SVGDocument, Document };
 
-using RenderingContext = Variant<
-#if ENABLE(WEBGL)
-    Ref<WebGLRenderingContext>,
-    Ref<WebGL2RenderingContext>,
-#endif
-    Ref<GPUCanvasContext>,
-    Ref<ImageBitmapRenderingContext>,
-    Ref<CanvasRenderingContext2D>
->;
-
 class DocumentParserYieldToken {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(DocumentParserYieldToken, WEBCORE_EXPORT);
 public:
@@ -451,8 +397,7 @@ class Document
     , public FontSelectorClient
     , public FrameDestructionObserver
     , public Supplementable<Document>
-    , public Logger::Observer
-    , public ReportingClient {
+    , public Logger::Observer {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(Document, WEBCORE_EXPORT);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(Document);
 public:
@@ -586,12 +531,8 @@ public:
 
     WEBCORE_EXPORT Ref<Element> createElement(const QualifiedName&, bool createdByParser, CustomElementRegistry* = nullptr);
 
-    RefPtr<CustomElementRegistry> customElementRegistryForBindings();
     CustomElementRegistry* NODELETE effectiveGlobalCustomElementRegistry();
     static CustomElementNameValidationStatus validateCustomElementName(const AtomString&);
-    CustomElementRegistry* activeCustomElementConstructorRegistry(JSC::JSObject* constructor);
-    void addToActiveCustomElementConstructorMap(JSC::JSObject* constructor, CustomElementRegistry&);
-    void removeFromActiveCustomElementConstructorMap(JSC::JSObject* constructor);
 
     WEBCORE_EXPORT RefPtr<Range> caretRangeFromPoint(int x, int y, HitTestSource = HitTestSource::Script);
     std::optional<BoundaryPoint> caretPositionFromPoint(const LayoutPoint& clientPoint, HitTestSource);
@@ -673,8 +614,6 @@ public:
     Ref<HTMLCollection> documentNamedItems(const AtomString&);
 
     WEBCORE_EXPORT Ref<NodeList> getElementsByName(const AtomString& elementName);
-
-    WakeLockManager& wakeLockManager();
 
     // Other methods (not part of DOM)
     bool isSynthesized() const { return m_isSynthesized; }
@@ -818,11 +757,11 @@ public:
     WEBCORE_EXPORT void willBeRemovedFromFrame();
 
     // Override ScriptExecutionContext methods to do additional work
-    WEBCORE_EXPORT bool shouldBypassMainWorldContentSecurityPolicy() const final;
+    WEBCORE_EXPORT bool shouldBypassMainWorldContentSecurityPolicy() const;
     void suspendActiveDOMObjects(ReasonForSuspension) final;
     void resumeActiveDOMObjects(ReasonForSuspension) final;
     void stopActiveDOMObjects() final;
-    bool isEventLoopGroupStoppedPermanently() const final;
+    bool isEventLoopGroupStoppedPermanently() const;
     GraphicsClient* graphicsClient() final;
 
     inline const SettingsValues& settingsValues() const final; // Defined in DocumentSettingsValues.h.
@@ -856,9 +795,6 @@ public:
     bool visuallyOrdered() const { return m_visuallyOrdered; }
 
     WEBCORE_EXPORT DocumentLoader* NODELETE loader() const;
-
-    WEBCORE_EXPORT ExceptionOr<RefPtr<WindowProxy>> openForBindings(LocalDOMWindow& activeWindow, LocalDOMWindow& firstDOMWindow, const String& url, const AtomString& name, const String& features);
-    WEBCORE_EXPORT ExceptionOr<Document&> openForBindings(Document* entryDocument, const String&, const String&);
 
     // FIXME: We should rename this at some point and give back the name 'open' to the HTML specified ones.
     WEBCORE_EXPORT ExceptionOr<void> open(Document* entryDocument = nullptr);
@@ -920,16 +856,7 @@ public:
 
     WEBCORE_EXPORT String userAgent(const URL&) const final;
 
-    void disableEval(const String& errorMessage) final;
-    void disableWebAssembly(const String& errorMessage) final;
-    void setTrustedTypesEnforcement(JSC::TrustedTypesEnforcement) final;
-
     bool requiresTrustedTypes() const { return m_requiresTrustedTypes && !shouldBypassMainWorldContentSecurityPolicy(); }
-
-    IDBClient::IDBConnectionProxy* idbConnectionProxy() final;
-    StorageConnection* storageConnection();
-    SocketProvider* NODELETE socketProvider() final;
-    RefPtr<RTCDataChannelRemoteHandlerConnection> createRTCDataChannelRemoteHandlerConnection() final;
 
 #if ENABLE(WEB_RTC)
     RTCNetworkManager* rtcNetworkManager() { return m_rtcNetworkManager.get(); }
@@ -1081,9 +1008,6 @@ public:
 
     LocalDOMWindow* window() const { return m_domWindow.get(); }
 
-    // In DOM Level 2, the Document's LocalDOMWindow is called the defaultView.
-    WEBCORE_EXPORT WindowProxy* NODELETE windowProxy() const;
-
     inline bool hasBrowsingContext() const; // Defined in DocumentInlines.h.
 
     Document& NODELETE contextDocument() const;
@@ -1093,7 +1017,6 @@ public:
     void setParserContentPolicy(OptionSet<ParserContentPolicy> policy) { m_parserContentPolicy = policy; }
 
     // Helper functions for forwarding LocalDOMWindow event related tasks to the LocalDOMWindow if it exists.
-    void setWindowAttributeEventListener(const AtomString& eventType, const QualifiedName& attributeName, const AtomString& value, DOMWrapperWorld&);
     WEBCORE_EXPORT void dispatchWindowEvent(Event&, EventTarget* = nullptr);
     void dispatchWindowLoadEvent();
 
@@ -1283,8 +1206,6 @@ public:
     WEBCORE_EXPORT ExceptionOr<bool> queryCommandSupported(const String& command);
     WEBCORE_EXPORT ExceptionOr<String> queryCommandValue(const String& command);
 
-    UndoManager& undoManager() const;
-
     // designMode support
     enum class DesignMode : bool { Off, On };
     bool inDesignMode() const { return m_designMode == DesignMode::On; }
@@ -1297,10 +1218,6 @@ public:
     bool isTopDocument() const { return mainFrameDocument() == this; }
 
     RefPtr<Document> sameOriginTopLevelTraversable() const;
-
-    ScriptRunner* scriptRunnerIfExists() { return m_scriptRunner.get(); }
-    inline ScriptRunner& scriptRunner();
-    inline ScriptModuleLoader& moduleLoader();
 
     Element* currentScript() const { return !m_currentScriptStack.isEmpty() ? m_currentScriptStack.last().get() : nullptr; }
     void pushCurrentScript(Element*);
@@ -1327,31 +1244,13 @@ public:
 
     WEBCORE_EXPORT String originIdentifierForPasteboard() const;
 
-    // XPathEvaluator methods
-    WEBCORE_EXPORT ExceptionOr<Ref<XPathExpression>> createExpression(const String& expression, RefPtr<XPathNSResolver>&&);
-    WEBCORE_EXPORT Ref<XPathNSResolver> createNSResolver(Node& nodeResolver);
-    WEBCORE_EXPORT ExceptionOr<Ref<XPathResult>> evaluate(const String& expression, Node& contextNode, RefPtr<XPathNSResolver>&&, unsigned short type, XPathResult*);
-    static void createNSResolverForBindings(Node&) { } // Legacy.
-
     bool hasNodesWithMissingStyle() const { return m_hasNodesWithMissingStyle; }
     void setHasNodesWithMissingStyle() { m_hasNodesWithMissingStyle = true; }
-
-    // Extension for manipulating canvas drawing contexts for use in CSS
-    std::optional<RenderingContext> getCSSCanvasContext(const String& type, const String& name, int width, int height);
-    HTMLCanvasElement& getCSSCanvasElement(const String& name);
-    String NODELETE nameForCSSCanvasElement(const HTMLCanvasElement&) const;
 
     WEBCORE_EXPORT void postTask(Task&&) final; // Executes the task on context's thread asynchronously.
 
     WEBCORE_EXPORT EventLoopTaskGroup& eventLoop() final;
     WindowEventLoop& windowEventLoop();
-
-    ScriptedAnimationController* scriptedAnimationController() { return m_scriptedAnimationController.get(); }
-    void suspendScriptedAnimationControllerCallbacks();
-    void resumeScriptedAnimationControllerCallbacks();
-
-    void serviceRequestAnimationFrameCallbacks();
-    void serviceRequestVideoFrameCallbacks();
 
     void serviceCaretAnimation();
 
@@ -1429,7 +1328,6 @@ public:
     void enforceSandboxFlags(SandboxFlags, SandboxFlagsSource = SandboxFlagsSource::Other) final;
 
     void updateURLForPushOrReplaceState(const URL&);
-    void statePopped(Ref<SerializedScriptValue>&&);
 
     bool processingLoadEvent() const { return m_processingLoadEvent; }
     bool loadEventFinished() const { return m_loadEventFinished; }
@@ -1439,16 +1337,14 @@ public:
     bool NODELETE crossOriginIsolated() const final;
     bool NODELETE originAgentCluster() const;
     String agentClusterID() const final;
-    bool isJSExecutionForbidden() const final { return false; }
 
     void queueTaskToDispatchEventOnWindow(LocalDOMWindow&, TaskSource, Ref<Event>&&);
     void dispatchPageshowEvent(PageshowEventPersistence);
     void dispatchPagehideEvent(PageshowEventPersistence);
-    WEBCORE_EXPORT void dispatchPageswapEvent(CanTriggerCrossDocumentViewTransition, RefPtr<NavigationActivation>&&);
+    WEBCORE_EXPORT void dispatchPageswapEvent(CanTriggerCrossDocumentViewTransition);
     void transferViewTransitionParams(Document&);
     WEBCORE_EXPORT void enqueueSecurityPolicyViolationEvent(SecurityPolicyViolationEventInit&&);
     void enqueueHashchangeEvent(const String& oldURL, const String& newURL);
-    void dispatchPopstateEvent(RefPtr<SerializedScriptValue>&& stateObject);
 
     class SkipTransition { };
     Variant<SkipTransition, Vector<AtomString>> resolveViewTransitionRule();
@@ -1523,17 +1419,6 @@ public:
     void didLoadImage(Element&, CachedImage*) const;
     void didPaintImage(Element&, CachedImage*, FloatRect localRect) const;
     void didPaintText(const RenderBlockFlow&, FloatRect localRect, bool isOnlyTextBoxForElement) const;
-
-    int requestAnimationFrame(Ref<RequestAnimationFrameCallback>&&);
-    void cancelAnimationFrame(int id);
-
-    int requestIdleCallback(Ref<IdleRequestCallback>&&, Seconds timeout);
-    void cancelIdleCallback(int id);
-    bool NODELETE hasPendingIdleCallback() const;
-    IdleCallbackController* idleCallbackController() const { return m_idleCallbackController.get(); }
-
-    EventTarget* NODELETE errorEventTarget() final;
-    void logExceptionToConsole(const String& errorMessage, const String& sourceURL, int lineNumber, int columnNumber, RefPtr<Inspector::ScriptCallStack>&&) final;
 
     WEBCORE_EXPORT void didAddWheelEventHandler(Node&);
     WEBCORE_EXPORT void didRemoveWheelEventHandler(Node&, EventHandlerRemoval = EventHandlerRemoval::One);
@@ -1654,15 +1539,9 @@ public:
 
     void getParserLocation(String& url, unsigned& line, unsigned& column) const;
 
-    WEBCORE_EXPORT void addConsoleMessage(std::unique_ptr<Inspector::ConsoleMessage>&&) final;
-
-    // The following addConsoleMessage function is deprecated.
-    // Callers should try to create the ConsoleMessage themselves.
+    // Console sink: drops the message (docs/M7-SPEC.md decision 3; a host log hook can attach later).
+    using ScriptExecutionContext::addConsoleMessage;
     WEBCORE_EXPORT void addConsoleMessage(MessageSource, MessageLevel, const String& message, unsigned long requestIdentifier = 0) final;
-
-    // The following addMessage function is deprecated.
-    // Callers should try to create the ConsoleMessage themselves.
-    void addMessage(MessageSource, MessageLevel, const String& message, const String& sourceURL, unsigned lineNumber, unsigned columnNumber, RefPtr<Inspector::ScriptCallStack>&&, JSC::JSGlobalObject* = nullptr, unsigned long requestIdentifier = 0) final;
 
     SecurityOrigin& securityOrigin() const { return *SecurityContext::securityOrigin(); }
     WEBCORE_EXPORT SecurityOrigin& topOrigin() const final;
@@ -1683,10 +1562,6 @@ public:
     bool hasLoadedThirdPartyScript() const { return m_hasLoadedThirdPartyScript; }
     bool hasLoadedThirdPartyFrame() const { return m_hasLoadedThirdPartyFrame; }
 
-    Ref<FontFaceSet> fonts();
-
-    std::optional<Vector<uint8_t>> serializeAndWrapCryptoKey(CryptoKeyData&&) final;
-    std::optional<Vector<uint8_t>> unwrapCryptoKey(const Vector<uint8_t>&) final;
 
     void setHasStyleWithViewportUnits() { m_hasStyleWithViewportUnits = true; }
     bool hasStyleWithViewportUnits() const { return m_hasStyleWithViewportUnits; }
@@ -1710,7 +1585,6 @@ public:
 
     WEBCORE_EXPORT void addAudioProducer(MediaProducer&);
     WEBCORE_EXPORT void removeAudioProducer(MediaProducer&);
-    void setActiveSpeechRecognition(SpeechRecognition*);
     MediaProducerMediaStateFlags mediaState() const { return m_mediaState; }
     void noteUserInteractionWithMediaElement();
     bool NODELETE isCapturing() const;
@@ -1787,8 +1661,6 @@ public:
     void unobserveForContainIntrinsicSize(Element&);
     void resetObservationSizeForContainIntrinsicSize(Element&);
 
-    using StartViewTransitionCallbackOptions = Variant<RefPtr<JSViewTransitionUpdateCallback>, StartViewTransitionOptions>;
-    RefPtr<ViewTransition> startViewTransition(StartViewTransitionCallbackOptions&&);
     ViewTransition* NODELETE activeViewTransition() const;
     bool activeViewTransitionCapturedDocumentElement() const;
     void setActiveViewTransition(RefPtr<ViewTransition>&&);
@@ -1824,9 +1696,6 @@ public:
     WEBCORE_EXPORT bool isTelephoneNumberParsingAllowed() const { return m_isTelephoneNumberParsingAllowed; }
     WEBCORE_EXPORT bool NODELETE isTelephoneNumberParsingEnabled() const;
 #endif
-
-    using ContainerNode::setAttributeEventListener;
-    void setAttributeEventListener(const AtomString& eventType, const QualifiedName& attributeName, const AtomString& value, DOMWrapperWorld& isolatedWorld);
 
     DOMSelection* getSelection();
 
@@ -1928,9 +1797,6 @@ public:
     const HashMap<String, Ref<HTMLAttachmentElement>>& attachmentElementsByIdentifier() const LIFETIME_BOUND { return m_attachmentIdentifierToElementMap; }
 #endif
 
-    void setServiceWorkerConnection(RefPtr<SWClientConnection>&&);
-    void updateServiceWorkerClientData() final;
-    WEBCORE_EXPORT void navigateFromServiceWorker(const URL&, CompletionHandler<void(ScheduleLocationChangeResult)>&&);
 
     bool allowsAddingRenderBlockedElements() const;
     bool NODELETE isRenderBlocked() const;
@@ -1961,9 +1827,6 @@ public:
 
     const FixedVector<CSSPropertyID>& exposedComputedCSSPropertyIDs();
 
-    PaintWorklet& ensurePaintWorklet();
-    PaintWorkletGlobalScope* paintWorkletGlobalScopeForName(const String& name);
-    void setPaintWorkletGlobalScopeForName(const String& name, Ref<PaintWorkletGlobalScope>&&);
 
     WEBCORE_EXPORT bool hitTest(const HitTestRequest&, HitTestResult&);
     bool hitTest(const HitTestRequest&, const HitTestLocation&, HitTestResult&);
@@ -1971,7 +1834,6 @@ public:
     bool inHitTesting() const { return m_inHitTesting; }
 #endif
 
-    MessagePortChannelProvider& messagePortChannelProvider();
 
 #if USE(SYSTEM_PREVIEW)
     WEBCORE_EXPORT void dispatchSystemPreviewActionEvent(const SystemPreviewInfo&, const String& message);
@@ -2034,15 +1896,9 @@ public:
 
     FragmentDirective& NODELETE fragmentDirectiveForBindings();
 
-    void prepareCanvasesForDisplayOrFlushIfNeeded();
-    void addCanvasNeedingPreparationForDisplayOrFlush(CanvasRenderingContext&);
-    void removeCanvasNeedingPreparationForDisplayOrFlush(CanvasRenderingContext&);
-
     bool contains(const Node& node) const { return this == &node.treeScope() && node.isConnected(); }
     bool contains(const Node* node) const { return node && contains(*node); }
 
-    WEBCORE_EXPORT JSC::VM& vm() final;
-    JSC::VM* vmIfExists() const final;
 
     String debugDescription() const override;
 
@@ -2059,15 +1915,9 @@ public:
 
     std::optional<PAL::SessionID> sessionID() const final;
 
-    ReportingScope* reportingScopeIfExists() const { return m_reportingScope.get(); }
-    inline ReportingScope& reportingScope() const;
-    WEBCORE_EXPORT String endpointURIForToken(const String&) const final;
 
     bool hasSleepDisabler() const { return !!m_sleepDisabler; }
 
-    void notifyReportObservers(Ref<Report>&&) final;
-    void sendReportToEndpoints(const URL& baseURL, std::span<const String> endpointURIs, std::span<const String> endpointTokens, Ref<FormData>&& report, ViolationReportType) final;
-    String httpUserAgent() const final;
 
     virtual void didChangeViewSize() { }
     static bool isNavigationBlockedByThirdPartyIFrameRedirectBlocking(const NavigationRequester&, Frame& targetFrame, const URL& destinationURL);
@@ -2107,7 +1957,6 @@ public:
 
     WEBCORE_EXPORT void prefetch(const URL&, const Vector<String>&, std::optional<ReferrerPolicy>, bool lowPriority = false);
 
-    void processSpeculationRulesHeader(const String& headerValue, const URL& baseURL);
     CachedSetInnerHTML& cachedSetInnerHTML() LIFETIME_BOUND { return m_cachedSetInnerHTML; }
     void updateCachedSetInnerHTML(const String& sourceString, ContainerNode&, Element& contextElement);
     void invalidateCachedSetInnerHTML();
@@ -2154,8 +2003,6 @@ private:
     WEBCORE_EXPORT ExtensionStyleSheets& ensureExtensionStyleSheets();
     WEBCORE_EXPORT DocumentMarkerController& ensureMarkers();
     VisitedLinkState& ensureVisitedLinkState();
-    ScriptRunner& ensureScriptRunner();
-    ScriptModuleLoader& ensureModuleLoader();
     WEBCORE_EXPORT DocumentFullscreen& ensureFullscreen();
 #if ENABLE(MODEL_ELEMENT_IMMERSIVE)
     WEBCORE_EXPORT DocumentImmersive& NODELETE ensureImmersive();
@@ -2163,9 +2010,7 @@ private:
     inline DocumentFontLoader& fontLoader();
     DocumentFontLoader& ensureFontLoader();
     CSSFontSelector& ensureFontSelector();
-    UndoManager& ensureUndoManager();
     Editor& ensureEditor();
-    WEBCORE_EXPORT ReportingScope& ensureReportingScope();
 
     RenderObject* renderer() const = delete;
     void setRenderer(RenderObject*) = delete;
@@ -2192,9 +2037,9 @@ private:
 
     SerializedNode serializeNode(CloningOperation) const final;
 
-    Seconds minimumDOMTimerInterval() const final;
+    Seconds minimumDOMTimerInterval() const;
 
-    Seconds domTimerAlignmentInterval(bool hasReachedMaxNestingLevel) const final;
+    Seconds domTimerAlignmentInterval(bool hasReachedMaxNestingLevel) const;
 
     void updateTitleFromTitleElement();
     void updateTitle(const StringWithDirection&);
@@ -2275,7 +2120,6 @@ private:
 
     Style::Update& ensurePendingRenderTreeUpdate();
 
-    NotificationClient* notificationClient() final;
 
     void updateSleepDisablerIfNeeded();
 
@@ -2400,9 +2244,6 @@ private:
 #if !LOG_DISABLED
     MonotonicTime m_documentCreationTime;
 #endif
-    const std::unique_ptr<ScriptRunner> m_scriptRunner;
-    std::unique_ptr<ScriptModuleLoader> m_moduleLoader;
-
     Vector<RefPtr<Element>> m_currentScriptStack;
 
 #if ENABLE(XSLT)
@@ -2427,16 +2268,7 @@ private:
     HashSet<HTMLCollection*> m_collectionsInvalidatedAtDocument;
     std::array<unsigned, numNodeListInvalidationTypes> m_nodeListAndCollectionCounts = { };
 
-    RefPtr<XPathEvaluator> m_xpathEvaluator;
-
     std::unique_ptr<SVGDocumentExtensions> m_svgExtensions;
-
-    // Collection of canvas contexts that need periodic work in "PrepareCanvasesForDisplayOrFlush" phase of
-    // render update. Hold canvases via rendering context, since there is no common base class that
-    // would be managed.
-    WeakHashSet<CanvasRenderingContext> m_canvasContextsToPrepare;
-
-    HashMap<String, Ref<HTMLCanvasElement>> m_cssCanvasElements;
 
     WeakHashSet<Element, WeakPtrImplWithEventTargetData> m_documentSuspensionCallbackElements;
 
@@ -2525,11 +2357,6 @@ private:
     MonotonicTime m_lastHandledUserGestureTimestamp;
     MonotonicTime m_userActivatedMediaFinishedPlayingTimestamp;
 
-    void clearScriptedAnimationController();
-    RefPtr<ScriptedAnimationController> m_scriptedAnimationController;
-
-    std::unique_ptr<IdleCallbackController> m_idleCallbackController;
-
 #if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
     std::unique_ptr<DeviceMotionClient> m_deviceMotionClient;
     std::unique_ptr<DeviceMotionController> m_deviceMotionController;
@@ -2571,11 +2398,8 @@ private:
     const std::unique_ptr<DocumentFontLoader> m_fontLoader;
 
     WeakHashSet<MediaProducer> m_audioProducers;
-    WeakPtr<SpeechRecognition> m_activeSpeechRecognition;
 
     WeakListHashSet<ShadowRoot, WeakPtrImplWithEventTargetData> m_inDocumentShadowRoots;
-
-    HashMap<uintptr_t, RefPtr<CustomElementRegistry>> m_activeCustomElementConstructorMap;
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
     using TargetIdToClientMap = HashMap<PlaybackTargetClientContextIdentifier, WeakPtr<MediaPlaybackTargetClient>>;
@@ -2584,16 +2408,12 @@ private:
     TargetClientToIdMap m_clientToIDMap;
 #endif
 
-    RefPtr<IDBClient::IDBConnectionProxy> m_idbConnectionProxy;
-
 #if ENABLE(ATTACHMENT_ELEMENT)
     HashMap<String, Ref<HTMLAttachmentElement>> m_attachmentIdentifierToElementMap;
 #endif
 
     Timer m_didAssociateFormControlsTimer;
     Timer m_cookieCacheExpiryTimer;
-
-    RefPtr<SocketProvider> m_socketProvider;
 
     String m_cachedDOMCookies;
 
@@ -2613,15 +2433,10 @@ private:
     RefPtr<WindowEventLoop> m_eventLoop;
     std::unique_ptr<EventLoopTaskGroup> m_documentTaskGroup;
 
-    RefPtr<SWClientConnection> m_serviceWorkerConnection;
-
     RegistrableDomain m_registrableDomainRequestedPageSpecificStorageAccessWithUserInteraction { };
     String m_referrerOverride;
     
     std::optional<FixedVector<CSSPropertyID>> m_exposedComputedCSSPropertyIDs;
-
-    const RefPtr<PaintWorklet> m_paintWorklet;
-    HashMap<String, Ref<PaintWorkletGlobalScope>> m_paintWorkletGlobalScopes;
 
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
     const std::unique_ptr<ContentChangeObserver> m_contentChangeObserver;
@@ -2634,7 +2449,6 @@ private:
 
     std::unique_ptr<TextManipulationController> m_textManipulationController;
 
-    const RefPtr<UndoManager> m_undoManager;
     const std::unique_ptr<Editor> m_editor;
     const UniqueRef<FrameSelection> m_selection;
 
@@ -2662,9 +2476,7 @@ private:
 
     WeakHashSet<Element, WeakPtrImplWithEventTargetData> m_renderBlockingElements;
 
-    const RefPtr<ReportingScope> m_reportingScope;
 
-    const std::unique_ptr<WakeLockManager> m_wakeLockManager;
     std::unique_ptr<SleepDisabler> m_sleepDisabler;
 
 #if ENABLE(MEDIA_STREAM)
@@ -2884,8 +2696,6 @@ private:
     mutable RefPtr<CSSCalc::RandomCachingKeyMap> m_randomCachingKeyMap;
 
     const Ref<DocumentSyncData> m_syncData;
-
-    Vector<Ref<LoadableSpeculationRules>> m_loadableSpeculationRules;
 
     CachedSetInnerHTML m_cachedSetInnerHTML;
 }; // class Document

@@ -39,13 +39,11 @@
 #include "FormDataEvent.h"
 #include "FrameDestructionObserverInlines.h"
 #include "FrameLoader.h"
-#include "HTMLDialogElement.h"
 #include "HTMLFieldSetElement.h"
 #include "HTMLFormControlsCollection.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
-#include "HTMLObjectElement.h"
 #include "HTMLTableElement.h"
 #include "InputTypeNames.h"
 #include "LocalDOMWindow.h"
@@ -408,27 +406,12 @@ void HTMLFormElement::submit(Event* event, bool processingUserGesture, FormSubmi
 
     m_plannedFormSubmission = formSubmission;
 
-    if (formSubmission->method() == FormSubmission::Method::Dialog)
-        submitDialog(formSubmission.releaseNonNull());
-    else
+    // method=dialog closes the nearest open <dialog>; dialog is not an element class here, so there is nothing to close.
+    if (formSubmission->method() != FormSubmission::Method::Dialog)
         frame->loader().submitForm(formSubmission.releaseNonNull());
 
     m_shouldSubmit = false;
     m_isSubmittingOrPreparingForSubmission = false;
-}
-
-// https://html.spec.whatwg.org/#submit-dialog
-void HTMLFormElement::submitDialog(Ref<FormSubmission>&& formSubmission)
-{
-    // Let subject be the nearest ancestor dialog element of form, if any.
-    RefPtr dialog = ancestorsOfType<HTMLDialogElement>(*this).first();
-
-    // If there isn't one, or if it does not have an open attribute, do nothing.
-    if (!dialog || !dialog->isOpen())
-        return;
-
-    // Then, close the dialog subject. If there is a result, let that be the return value.
-    dialog->close(formSubmission->returnValue());
 }
 
 void HTMLFormElement::reset()

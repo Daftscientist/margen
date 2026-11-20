@@ -105,16 +105,12 @@ FloatSize CanvasImage::fixedSize(const RenderElement& renderer) const
     return { };
 }
 
-void CanvasImage::didAddClient(RenderElement& renderer)
+void CanvasImage::didAddClient(RenderElement&)
 {
-    if (RefPtr element = this->element(protect(renderer.document())))
-        InspectorInstrumentation::didChangeCSSCanvasClientNodes(*element);
 }
 
-void CanvasImage::didRemoveClient(RenderElement& renderer)
+void CanvasImage::didRemoveClient(RenderElement&)
 {
-    if (RefPtr element = this->element(protect(renderer.document())))
-        InspectorInstrumentation::didChangeCSSCanvasClientNodes(*element);
 }
 
 void CanvasImage::canvasChanged(CanvasBase& canvasBase, const FloatRect& changedRect)

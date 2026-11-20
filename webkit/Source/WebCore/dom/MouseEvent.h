@@ -39,11 +39,6 @@
 #pragma clang diagnostic pop
 #endif
 
-namespace JSC {
-class CallFrame;
-class JSValue;
-}
-
 namespace WebCore {
 
 class Node;
@@ -62,7 +57,7 @@ public:
         IsCancelable,
         IsComposed,
         MonotonicTime timestamp,
-        RefPtr<WindowProxy>&&,
+        RefPtr<DOMWindow>&&,
         int detail,
         const DoublePoint& screenLocation,
         const DoublePoint& windowLocation,
@@ -83,7 +78,7 @@ public:
 
     WEBCORE_EXPORT static Ref<MouseEvent> create(
         const AtomString& eventType,
-        RefPtr<WindowProxy>&&,
+        RefPtr<DOMWindow>&&,
         const PlatformMouseEvent&,
         const Vector<Ref<MouseEvent>>& coalescedEvents,
         const Vector<Ref<MouseEvent>>& predictedEvents,
@@ -97,7 +92,7 @@ public:
         IsCancelable,
         IsComposed,
         MonotonicTime timestamp,
-        RefPtr<WindowProxy>&&,
+        RefPtr<DOMWindow>&&,
         int detail,
         double screenX,
         double screenY,
@@ -116,7 +111,7 @@ public:
 
 #if ENABLE(TOUCH_EVENTS) && PLATFORM(IOS_FAMILY)
     enum class ShouldComputeMovementDelta : bool { No, Yes };
-    static Ref<MouseEvent> create(const PlatformTouchEvent&, unsigned touchIndex, Ref<WindowProxy>&&, IsCancelable = IsCancelable::Yes, ShouldComputeMovementDelta = ShouldComputeMovementDelta::No);
+    static Ref<MouseEvent> create(const PlatformTouchEvent&, unsigned touchIndex, Ref<DOMWindow>&&, IsCancelable = IsCancelable::Yes, ShouldComputeMovementDelta = ShouldComputeMovementDelta::No);
 #endif
 
     virtual ~MouseEvent();
@@ -125,7 +120,7 @@ public:
         const AtomString& type,
         bool canBubble,
         bool cancelable,
-        RefPtr<WindowProxy>&&,
+        RefPtr<DOMWindow>&&,
         int detail,
         double screenX,
         double screenY,
@@ -169,7 +164,7 @@ protected:
         IsCancelable,
         IsComposed,
         MonotonicTime timestamp,
-        RefPtr<WindowProxy>&&,
+        RefPtr<DOMWindow>&&,
         int detail,
         const DoublePoint& screenLocation,
         const DoublePoint& windowLocation,
@@ -195,7 +190,7 @@ protected:
         IsCancelable,
         IsComposed,
         MonotonicTime timestamp,
-        RefPtr<WindowProxy>&&,
+        RefPtr<DOMWindow>&&,
         int detail,
         const DoublePoint& screenLocation,
         const DoublePoint& clientLocation,

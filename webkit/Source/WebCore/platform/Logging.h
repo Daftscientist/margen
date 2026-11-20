@@ -169,8 +169,6 @@ namespace WebCore {
     M(ScrollLatching) \
     M(Selection) \
     M(Services) \
-    M(ServiceWorker) \
-    M(SharedWorker) \
     M(SiteIsolation) \
     M(SpellingAndGrammar) \
     M(SQLDatabase) \

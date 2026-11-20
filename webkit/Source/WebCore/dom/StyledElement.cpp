@@ -165,7 +165,6 @@ void StyledElement::styleAttributeChanged(const AtomString& newStyleString, Attr
     elementData()->setStyleAttributeIsDirty(false);
 
     Node::invalidateStyle(Style::Validity::InlineStyleInvalid);
-    InspectorInstrumentation::didInvalidateStyleAttr(*this);
 }
 
 void StyledElement::synchronizeStyleAttributeForSelectorInvalidation()
@@ -214,7 +213,6 @@ void StyledElement::inlineStyleChanged()
 {
     setDidMutateSubtreeAfterSetInnerHTMLOnAncestors();
     invalidateStyleAttribute();
-    InspectorInstrumentation::didInvalidateStyleAttr(*this);
 }
     
 bool StyledElement::setInlineStyleProperty(CSSPropertyID propertyID, CSSValueID identifier, IsImportant important)

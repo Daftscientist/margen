@@ -59,7 +59,6 @@
 #include "ShadowRootMode.h"
 #include "SlotAssignmentMode.h"
 #include "Text.h"
-#include "UserScriptTypes.h"
 #include <unicode/ubrk.h>
 #include <wtf/text/TextBreakIterator.h>
 
@@ -299,15 +298,6 @@ RefPtr<HTMLFormElement> HTMLConstructionSite::takeForm()
     return WTF::move(m_form);
 }
 
-void HTMLConstructionSite::dispatchDocumentElementAvailableIfNeeded()
-{
-    if (m_isParsingFragment)
-        return;
-
-    if (RefPtr frame = document().frame())
-        frame->injectUserScripts(UserScriptInjectionTime::DocumentStart);
-}
-
 void HTMLConstructionSite::insertHTMLHtmlStartTagBeforeHTML(AtomHTMLToken&& token)
 {
     auto element = HTMLHtmlElement::create(protect(m_document));
@@ -316,7 +306,6 @@ void HTMLConstructionSite::insertHTMLHtmlStartTagBeforeHTML(AtomHTMLToken&& toke
     m_openElements.pushHTMLHtmlElement(HTMLStackItem(element.copyRef(), WTF::move(token)));
 
     executeQueuedTasks();
-    dispatchDocumentElementAvailableIfNeeded();
 }
 
 void HTMLConstructionSite::mergeAttributesFromTokenIntoElement(AtomHTMLToken&& token, Element& element)
@@ -587,26 +576,6 @@ void HTMLConstructionSite::insertHTMLTemplateElement(AtomHTMLToken&& token)
     insertHTMLElement(WTF::move(token));
 }
 
-std::unique_ptr<CustomElementConstructionData> HTMLConstructionSite::insertHTMLElementOrFindCustomElementInterface(AtomHTMLToken&& token)
-{
-    auto [element, elementInterface, registry] = createHTMLElementOrFindCustomElementInterface(token);
-    if (elementInterface) [[unlikely]] {
-        RELEASE_ASSERT(registry);
-        return makeUnique<CustomElementConstructionData>(elementInterface.releaseNonNull(), registry.releaseNonNull(), token.name(), WTF::move(token.attributes()));
-    }
-    attachLater(protect(currentNode()), *element);
-    m_openElements.push(HTMLStackItem(element.releaseNonNull(), WTF::move(token)));
-    return nullptr;
-}
-
-void HTMLConstructionSite::insertCustomElement(Ref<Element>&& element, Vector<Attribute>&& attributes)
-{
-    setAttributes(element, attributes, HasDuplicateAttribute::No, m_parserContentPolicy);
-    attachLater(protect(currentNode()), element.copyRef());
-    m_openElements.push(HTMLStackItem(WTF::move(element), WTF::move(attributes)));
-    executeQueuedTasks();
-}
-
 void HTMLConstructionSite::insertSelfClosingHTMLElement(AtomHTMLToken&& token)
 {
     ASSERT(token.type() == HTMLToken::Type::StartTag);
@@ -827,39 +796,20 @@ static CustomElementRegistry* registryForCurrentNode(Node& currentNode, TreeScop
     return CustomElementRegistry::registryForNodeOrTreeScope(currentNode, treeScope);
 }
 
-std::tuple<RefPtr<HTMLElement>, RefPtr<JSCustomElementInterface>, RefPtr<CustomElementRegistry>> HTMLConstructionSite::createHTMLElementOrFindCustomElementInterface(AtomHTMLToken& token)
+Ref<HTMLElement> HTMLConstructionSite::createHTMLElement(AtomHTMLToken& token)
 {
     Ref treeScope = treeScopeForCurrentNode();
     Ref ownerDocument = treeScope->documentScope();
     RefPtr element = HTMLElementFactory::createKnownElement(token.tagName(), ownerDocument, true);
     RefPtr<CustomElementRegistry> registry = m_openElements.stackDepth() > 1 ? RefPtr { registryForCurrentNode(protect(currentNode()), treeScope) } : m_registry;
     if (!element) [[unlikely]] {
-        RefPtr elementInterface = registry ? registry->findInterface(token.name()) : nullptr;
-        if (elementInterface) [[unlikely]] {
-            bool shouldUseNullCustomElementRegistry = false;
-            for (auto& attribute : token.attributes()) {
-                if (attribute.name() == HTMLNames::customelementregistryAttr) {
-                    shouldUseNullCustomElementRegistry = true;
-                    break;
-                }
-            }
-            if (!shouldUseNullCustomElementRegistry) {
-                if (!m_isParsingFragment)
-                    return { nullptr, elementInterface, WTF::move(registry) };
-                ASSERT(qualifiedNameForHTMLTag(token) == elementInterface->name());
-                element = elementInterface->createElement(ownerDocument);
-                element->setIsCustomElementUpgradeCandidate();
-                element->enqueueToUpgrade(*elementInterface);
-            }
-        }
-        if (!element) {
-            auto qualifiedName = qualifiedNameForHTMLTag(token);
-            if (Document::validateCustomElementName(token.name()) == CustomElementNameValidationStatus::Valid) {
-                element = HTMLMaybeFormAssociatedCustomElement::create(qualifiedName, ownerDocument);
-                element->setIsCustomElementUpgradeCandidate();
-            } else
-                element = HTMLUnknownElement::create(qualifiedName, ownerDocument);
-        }
+        // Custom elements are never defined (the registry is parse-only): valid names parse as undefined custom elements.
+        auto qualifiedName = qualifiedNameForHTMLTag(token);
+        if (Document::validateCustomElementName(token.name()) == CustomElementNameValidationStatus::Valid) {
+            element = HTMLMaybeFormAssociatedCustomElement::create(qualifiedName, ownerDocument);
+            element->setIsCustomElementUpgradeCandidate();
+        } else
+            element = HTMLUnknownElement::create(qualifiedName, ownerDocument);
     }
     ASSERT(element);
     if (!registry && containerForCurrentNode().usesNullCustomElementRegistry())
@@ -883,15 +833,6 @@ std::tuple<RefPtr<HTMLElement>, RefPtr<JSCustomElementInterface>, RefPtr<CustomE
     }
 
     setAttributes(*element, token, m_parserContentPolicy);
-    return { element, nullptr, nullptr };
-}
-
-Ref<HTMLElement> HTMLConstructionSite::createHTMLElement(AtomHTMLToken& token)
-{
-    auto [element, jsInterface, registry] = createHTMLElementOrFindCustomElementInterface(token);
-    ASSERT(element);
-    ASSERT_UNUSED(jsInterface, !jsInterface);
-    ASSERT_UNUSED(registry, !registry);
     return element.releaseNonNull();
 }
 

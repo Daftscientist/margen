@@ -33,7 +33,6 @@
 #include "DocumentFragment.h"
 #include "DocumentInlines.h"
 #include "DocumentType.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLScriptElement.h"
 #include "HTMLTemplateElement.h"
 #include "NodeDocument.h"
@@ -145,11 +144,6 @@ Ref<Node> SerializedNode::deserialize(SerializedNode&& serializedNode, WebCore::
     }
 
     return node;
-}
-
-JSC::JSValue SerializedNode::deserialize(SerializedNode&& serializedNode, JSC::JSGlobalObject* lexicalGlobalObject, JSDOMGlobalObject* domGlobalObject, WebCore::Document& document)
-{
-    return toJSNewlyCreated(lexicalGlobalObject, domGlobalObject, deserialize(WTF::move(serializedNode), document));
 }
 
 SerializedNode::QualifiedName::QualifiedName(const WebCore::QualifiedName& name)

@@ -25,7 +25,6 @@
 #include "MouseEvent.h"
 
 #include "EventNames.h"
-#include "HTMLIFrameElement.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "PlatformMouseEvent.h"
@@ -53,7 +52,7 @@ Ref<MouseEvent> MouseEvent::create(const AtomString& type, const MouseEventInit&
 
 Ref<MouseEvent> MouseEvent::create(
     const AtomString& eventType,
-    RefPtr<WindowProxy>&& view,
+    RefPtr<DOMWindow>&& view,
     const PlatformMouseEvent& event,
     const Vector<Ref<MouseEvent>>& coalescedEvents,
     const Vector<Ref<MouseEvent>>& predictedEvents,
@@ -97,7 +96,7 @@ Ref<MouseEvent> MouseEvent::create(
     IsCancelable isCancelable,
     IsComposed isComposed,
     MonotonicTime timestamp,
-    RefPtr<WindowProxy>&& view,
+    RefPtr<DOMWindow>&& view,
     int detail,
     const DoublePoint& screenLocation,
     const DoublePoint& windowLocation,
@@ -151,7 +150,7 @@ Ref<MouseEvent> MouseEvent::create(
     IsCancelable isCancelable,
     IsComposed isComposed,
     MonotonicTime timestamp,
-    RefPtr<WindowProxy>&& view,
+    RefPtr<DOMWindow>&& view,
     int detail,
     double screenX,
     double screenY,
@@ -213,7 +212,7 @@ MouseEvent::MouseEvent(
     IsCancelable isCancelable,
     IsComposed isComposed,
     MonotonicTime timestamp,
-    RefPtr<WindowProxy>&& view,
+    RefPtr<DOMWindow>&& view,
     int detail,
     const DoublePoint& screenLocation,
     const DoublePoint& windowLocation,
@@ -267,7 +266,7 @@ MouseEvent::MouseEvent(
     IsCancelable isCancelable,
     IsComposed isComposed,
     MonotonicTime timestamp,
-    RefPtr<WindowProxy>&& view,
+    RefPtr<DOMWindow>&& view,
     int detail,
     const DoublePoint& screenLocation,
     const DoublePoint& clientLocation,
@@ -325,7 +324,7 @@ void MouseEvent::initMouseEvent(
     const AtomString& type,
     bool canBubble,
     bool cancelable,
-    RefPtr<WindowProxy>&& view,
+    RefPtr<DOMWindow>&& view,
     int detail,
     double screenX,
     double screenY,

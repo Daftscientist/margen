@@ -28,16 +28,9 @@
 #include "NavigatorBase.h"
 
 #include "ContextDestructionObserverInlines.h"
-#include "Document.h"
-#include "ScriptTrackingPrivacyCategory.h"
-#include "Settings.h"
-#include <mutex>
 #include <wtf/Language.h>
 #include <wtf/NeverDestroyed.h>
-#include <wtf/NumberOfCores.h>
 #include <wtf/TZoneMallocInlines.h>
-#include <wtf/UniqueRef.h>
-#include <wtf/WeakRandom.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/WTFString.h>
 
@@ -144,58 +137,6 @@ Vector<String> NavigatorBase::languages()
 {
     // We intentionally expose only the primary language for privacy reasons.
     return { defaultLanguage() };
-}
-
-StorageManager& NavigatorBase::storage()
-{
-    if (!m_storageManager)
-        m_storageManager = StorageManager::create(*this);
-
-    return *m_storageManager;
-}
-
-WebLockManager& NavigatorBase::locks()
-{
-    if (!m_webLockManager)
-        m_webLockManager = WebLockManager::create(*this);
-
-    return *m_webLockManager;
-}
-
-ServiceWorkerContainer& NavigatorBase::serviceWorker()
-{
-    ASSERT(!scriptExecutionContext() || scriptExecutionContext()->settingsValues().serviceWorkersEnabled);
-    if (!m_serviceWorkerContainer)
-        m_serviceWorkerContainer = ServiceWorkerContainer::create(protect(scriptExecutionContext()).get(), *this).moveToUniquePtr();
-    return *m_serviceWorkerContainer;
-}
-
-ExceptionOr<ServiceWorkerContainer&> NavigatorBase::serviceWorker(ScriptExecutionContext& context)
-{
-    if (RefPtr document = dynamicDowncast<Document>(context); document && document->isSandboxed(SandboxFlag::Origin))
-        return Exception { ExceptionCode::SecurityError, "Service Worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag"_s };
-    return serviceWorker();
-}
-
-int NavigatorBase::hardwareConcurrency(ScriptExecutionContext& context)
-{
-    if (context.requiresScriptTrackingPrivacyProtection(ScriptTrackingPrivacyCategory::HardwareConcurrency)) {
-        auto randomSeed = static_cast<unsigned>(context.noiseInjectionHashSalt().value_or(0));
-        return 1 + WeakRandom { randomSeed }.getUint32(63);
-    }
-
-    // Enforce a maximum for the number of cores reported to mitigate
-    // fingerprinting for the minority of machines with large numbers of cores.
-    // If machines with more than 8 cores become commonplace, we should bump this number.
-    // see https://bugs.webkit.org/show_bug.cgi?id=132588 for the
-    // rationale behind this decision.
-    static int numberOfCores = WTF::numberOfProcessorCores() < 8 ? 4 : 8;
-    return numberOfCores;
-}
-
-WebCoreOpaqueRoot root(NavigatorBase* navigator)
-{
-    return WebCoreOpaqueRoot { navigator };
 }
 
 } // namespace WebCore

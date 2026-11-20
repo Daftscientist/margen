@@ -32,8 +32,6 @@
 #include "RemoteFrame.h"
 #include "RemoteFrameClient.h"
 #include "RenderWidget.h"
-#include "SVGDocument.h"
-#include "SVGElementTypeHelpers.h"
 #include "ShadowRoot.h"
 #include "StyleTreeResolver.h"
 #include <wtf/Ref.h>
@@ -103,11 +101,6 @@ Document* HTMLFrameOwnerElement::contentDocument() const
     return nullptr;
 }
 
-WindowProxy* HTMLFrameOwnerElement::contentWindow() const
-{
-    return m_contentFrame ? &m_contentFrame->windowProxy() : nullptr;
-}
-
 void HTMLFrameOwnerElement::setSandboxFlags(SandboxFlags flags)
 {
     m_sandboxFlags = flags;
@@ -118,14 +111,6 @@ void HTMLFrameOwnerElement::setSandboxFlags(SandboxFlags flags)
 bool HTMLFrameOwnerElement::isKeyboardFocusable(const FocusEventData& focusEventData) const
 {
     return m_contentFrame && HTMLElement::isKeyboardFocusable(focusEventData);
-}
-
-Document* HTMLFrameOwnerElement::getSVGDocument() const
-{
-    auto* document = contentDocument();
-    if (is<SVGDocument>(document))
-        return document;
-    return nullptr;
 }
 
 void HTMLFrameOwnerElement::scheduleInvalidateStyleAndLayerComposition()

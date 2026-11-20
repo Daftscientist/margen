@@ -26,6 +26,7 @@
 #include "config.h"
 #include "PixelBuffer.h"
 
+#include <cmath>
 #include <wtf/StdLibExtras.h>
 #include <wtf/text/TextStream.h>
 
@@ -123,7 +124,13 @@ uint8_t PixelBuffer::item(size_t index) const
 void PixelBuffer::set(size_t index, double value)
 {
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(index < m_bytes.size());
-    m_bytes[index] = JSC::Uint8ClampedAdaptor::toNativeFromDouble(value);
+    // Uint8Clamped conversion: NaN becomes 0, values are clamped to [0, 255] and rounded half to even.
+    if (!(value > 0))
+        m_bytes[index] = 0;
+    else if (value >= 255)
+        m_bytes[index] = 255;
+    else
+        m_bytes[index] = static_cast<uint8_t>(std::nearbyint(value));
 }
 
 } // namespace WebCore

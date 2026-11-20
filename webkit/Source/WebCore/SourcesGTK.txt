@@ -50,8 +50,6 @@ loader/soup/ResourceLoaderSoup.cpp
 
 page/glib/DragControllerGLib.cpp
 
-page/linux/ResourceUsageOverlayLinux.cpp
-page/linux/ResourceUsageThreadLinux.cpp
 
 
 platform/generic/ScrollbarsControllerGeneric.cpp

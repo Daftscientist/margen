@@ -41,11 +41,6 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/AtomString.h>
 
-namespace JSC {
-class AbstractSlotVisitor;
-class SlotVisitor;
-}
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Attr);

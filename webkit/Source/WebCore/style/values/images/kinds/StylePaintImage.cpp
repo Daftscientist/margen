@@ -30,7 +30,6 @@
 
 #include "CSSPaintImageValue.h"
 #include "CSSVariableData.h"
-#include "CustomPaintImage.h"
 #include "DeprecatedCSSOMValue.h"
 #include "RenderElement.h"
 #include "RenderObjectInlines.h"
@@ -82,37 +81,8 @@ RefPtr<WebCore::Image> PaintImage::image(const RenderElement* renderer, const Fl
     if (size.isEmpty())
         return nullptr;
 
-    RefPtr selectedGlobalScope = protect(renderer->document())->paintWorkletGlobalScopeForName(m_name.value);
-    if (!selectedGlobalScope)
-        return nullptr;
-
-    Locker locker { selectedGlobalScope->paintDefinitionLock() };
-    CheckedPtr registration = selectedGlobalScope->paintDefinitionMap().get(m_name.value);
-
-    if (!registration)
-        return nullptr;
-
-    // FIXME: Check if argument list matches syntax.
-    Vector<WTF::String> arguments;
-    CSSParserTokenRange localRange(m_arguments->tokenRange());
-
-    while (!localRange.atEnd()) {
-        StringBuilder builder;
-        while (!localRange.atEnd() && localRange.peek() != CommaToken) {
-            if (localRange.peek() == CommentToken)
-                localRange.consume();
-            else if (localRange.peek().getBlockType() == CSSParserToken::BlockStart) {
-                localRange.peek().serialize(builder);
-                builder.append(localRange.consumeBlock().serialize(), ')');
-            } else
-                localRange.consume().serialize(builder);
-        }
-        if (!localRange.atEnd())
-            localRange.consume(); // comma token
-        arguments.append(builder.toString());
-    }
-
-    return CustomPaintImage::create(*registration, size, *renderer, arguments);
+    // paint() needs a paint worklet, and worklets went with JavaScript (PROJECT.md 4.2): nothing is drawn.
+    return nullptr;
 }
 
 bool PaintImage::knownToBeOpaque(const RenderElement&) const

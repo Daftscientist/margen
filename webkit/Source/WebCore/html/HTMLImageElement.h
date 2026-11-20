@@ -36,7 +36,6 @@
 namespace WebCore {
 
 class CachedImage;
-class DeferredPromise;
 class HTMLAttachmentElement;
 class HTMLFormElement;
 class HTMLImageLoader;
@@ -100,7 +99,6 @@ public:
 
     DecodingMode decodingMode() const;
     
-    WEBCORE_EXPORT void decode(Ref<DeferredPromise>&&);
 
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
     bool willRespondToMouseClickEventsWithEditability(Editability) const override;
@@ -113,7 +111,6 @@ public:
     void setAttachmentElement(Ref<HTMLAttachmentElement>&&) final;
 #endif
 
-    WEBCORE_EXPORT size_t NODELETE pendingDecodePromisesCountForTesting() const;
 
     bool canContainRangeEndPoint() const override { return false; }
 

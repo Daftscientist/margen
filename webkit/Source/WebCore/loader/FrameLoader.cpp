@@ -736,7 +736,6 @@ void FrameLoader::clear(RefPtr<Document>&& newDocument, bool clearWindowProperti
     
     // Do this after detaching the document so that the unload event works.
     if (clearWindowProperties) {
-        InspectorInstrumentation::frameWindowDiscarded(frame, protect(document->window()).get());
         protect(document->window())->resetUnlessSuspendedForDocumentSuspension();
         protect(frame->windowProxy())->clearJSWindowProxiesNotMatchingDOMWindow(protect(newDocument->window()).get(), frame->document()->backForwardCacheState() == Document::AboutToEnterBackForwardCache);
 
@@ -3363,8 +3362,6 @@ String FrameLoader::userAgent(const URL& url) const
             userAgent = mainFrame->customUserAgent();
     }
 
-    InspectorInstrumentation::applyUserAgentOverride(protect(m_frame), userAgent);
-
     if (userAgent.isEmpty() || m_client->hasCustomUserAgent())
         userAgent = m_client->userAgent(url);
 
@@ -3438,8 +3435,6 @@ void FrameLoader::detachFromParent()
         // handlers might start a new subresource load in this frame.
         stopAllLoaders(ClearProvisionalItem::Yes, StopLoadingPolicy::AlwaysStopLoading);
     }
-
-    InspectorInstrumentation::frameDetachedFromParent(frame);
 
     detachViewsAndDocumentLoader();
 
@@ -4408,7 +4403,6 @@ void FrameLoader::loadedResourceFromMemoryCache(CachedResource& resource, Resour
         return;
 
     if (!page->areMemoryCacheClientCallsEnabled()) {
-        InspectorInstrumentation::didLoadResourceFromMemoryCache(*page, documentloader.get(), &resource);
         documentloader->recordMemoryCacheLoadForFutureClientNotification(resource.resourceRequest());
         documentloader->didTellClientAboutLoad(resource.url().string());
         page->setHasPendingMemoryCacheLoadNotifications(true);
@@ -4416,7 +4410,6 @@ void FrameLoader::loadedResourceFromMemoryCache(CachedResource& resource, Resour
     }
 
     if (m_client->dispatchDidLoadResourceFromMemoryCache(documentloader.get(), newRequest, resource.response(), resource.encodedSize())) {
-        InspectorInstrumentation::didLoadResourceFromMemoryCache(*page, documentloader.get(), &resource);
         documentloader->didTellClientAboutLoad(resource.url().string());
         return;
     }
@@ -4901,7 +4894,6 @@ void FrameLoader::dispatchDidClearWindowObjectInWorld(DOMWrapperWorld& world)
     if (RefPtr page = frame->page())
         page->inspectorController().didClearWindowObjectInWorld(frame, world);
 
-    InspectorInstrumentation::didClearWindowObjectInWorld(frame, world);
 }
 
 void FrameLoader::dispatchGlobalObjectAvailableInAllWorlds()
@@ -4936,7 +4928,6 @@ void FrameLoader::dispatchDidCommitLoad(std::optional<HasInsecureContent> initia
     if (RefPtr page = m_frame->page(); page && m_frame->isMainFrame())
         page->didCommitLoad();
 
-    InspectorInstrumentation::didCommitLoad(protect(m_frame), protect(documentLoader()));
 }
 
 void FrameLoader::tellClientAboutPastMemoryCacheLoads()

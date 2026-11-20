@@ -1480,20 +1480,6 @@ details[open] > summary:first-of-type {
 
 /* other elements */
 
-frameset, frame {
-    position: static !important;
-    display: block !important;
-    float: none !important;
-}
-
-frameset {
-    border-color: inherit;
-}
-
-iframe {
-    border: 2px inset;
-}
-
 hr, bdi, legend, output {
     unicode-bidi: isolate;
 }

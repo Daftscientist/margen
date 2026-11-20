@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include "CustomElementReactionQueue.h"
 #include "Element.h"
 #include "HTMLNames.h"
 #include "MutationObserverInterestGroup.h"
@@ -58,14 +57,6 @@ public:
         if (m_mutationRecipients && m_mutationRecipients->isOldValueRequested())
             shouldReadOldValue = true;
 
-        if (m_element->isDefinedCustomElement()) [[unlikely]] {
-            auto* reactionQueue = m_element->reactionQueue();
-            if (reactionQueue && reactionQueue->observesStyleAttribute()) {
-                m_isCustomElement = true;
-                shouldReadOldValue = true;
-            }
-        }
-
         if (shouldReadOldValue)
             m_oldValue = m_element->getAttribute(HTMLNames::styleAttr);
     }
@@ -85,11 +76,6 @@ public:
             auto mutation = MutationRecord::createAttributes(*m_element, HTMLNames::styleAttr, m_oldValue);
             m_mutationRecipients->enqueueMutationRecord(WTF::move(mutation));
         }
-
-        if (m_isCustomElement) {
-            auto& newValue = m_element->getAttribute(HTMLNames::styleAttr);
-            CustomElementReactionQueue::enqueueAttributeChangedCallbackIfNeeded(*m_element, HTMLNames::styleAttr, m_oldValue, newValue);
-        }
     }
 
     void enqueueMutationRecord()
@@ -104,7 +90,6 @@ private:
     std::unique_ptr<MutationObserverInterestGroup> m_mutationRecipients;
     AtomString m_oldValue;
     RefPtr<Element> m_element;
-    bool m_isCustomElement { false };
     bool m_shouldDeliver { false };
 };
 

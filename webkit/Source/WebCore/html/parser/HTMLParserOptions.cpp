@@ -27,8 +27,6 @@
 #include "HTMLParserOptions.h"
 
 #include "Document.h"
-#include "FrameDestructionObserverInlines.h"
-#include "LocalFrame.h"
 #include "Settings.h"
 
 namespace WebCore {
@@ -44,11 +42,7 @@ HTMLParserOptions::HTMLParserOptions()
 
 HTMLParserOptions::HTMLParserOptions(Document& document)
 {
-    RefPtr frame = document.frame();
-    if (document.settings().htmlParserScriptingFlagPolicy() == HTMLParserScriptingFlagPolicy::Enabled)
-        scriptingFlag = true;
-    else
-        scriptingFlag = frame && protect(frame->script())->canExecuteScripts(ReasonForCallingCanExecuteScripts::NotAboutToExecuteScript) && document.allowsContentJavaScript();
+    scriptingFlag = document.settings().htmlParserScriptingFlagPolicy() == HTMLParserScriptingFlagPolicy::Enabled;
 
     usePreHTML5ParserQuirks = document.settings().usePreHTML5ParserQuirks();
     enhancedSelect = document.settings().htmlEnhancedSelectParsingEnabled();

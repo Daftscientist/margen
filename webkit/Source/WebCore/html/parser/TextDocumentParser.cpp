@@ -27,7 +27,6 @@
 
 #include "CSSTokenizerInputStream.h"
 #include "HTMLTreeBuilder.h"
-#include "ScriptElement.h"
 
 namespace WebCore {
 

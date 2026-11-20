@@ -28,18 +28,11 @@
 #include "ActiveDOMObject.h"
 #include "CSSFontFace.h"
 #include "CSSPropertyNames.h"
-#include "IDLTypes.h"
 #include <wtf/UniqueRef.h>
 #include <wtf/WeakPtr.h>
 
-namespace JSC {
-class ArrayBuffer;
-class ArrayBufferView;
-}
-
 namespace WebCore {
 
-template<typename IDLType> class DOMPromiseProxyWithResolveCallback;
 template<typename> class ExceptionOr;
 
 class FontFace final : public RefCounted<FontFace>, public ActiveDOMObject, public CSSFontFaceClient {
@@ -57,8 +50,8 @@ public:
         String sizeAdjust;
     };
     
-    using Source = Variant<String, Ref<JSC::ArrayBuffer>, Ref<JSC::ArrayBufferView>>;
-    static Ref<FontFace> create(ScriptExecutionContext&, const AtomString& family, Source&&, const Descriptors&);
+    // The source is a CSS src descriptor value (the ArrayBuffer sources and the loaded promise went with JS).
+    static Ref<FontFace> create(ScriptExecutionContext&, const AtomString& family, const String& source, const Descriptors&);
     static Ref<FontFace> create(ScriptExecutionContext*, CSSFontFace&);
     virtual ~FontFace();
 
@@ -94,9 +87,7 @@ public:
     enum class LoadStatus { Unloaded, Loading, Loaded, Error };
     LoadStatus NODELETE status() const;
 
-    using LoadedPromise = DOMPromiseProxyWithResolveCallback<IDLInterface<FontFace>>;
-    LoadedPromise& NODELETE loadedForBindings();
-    LoadedPromise& loadForBindings();
+    void load();
 
     void adopt(CSSFontFace&);
 
@@ -108,17 +99,9 @@ private:
     explicit FontFace(CSSFontSelector&);
     explicit FontFace(ScriptExecutionContext*, CSSFontFace&);
 
-    // ActiveDOMObject.
-    bool NODELETE virtualHasPendingActivity() const final;
-
-    // Callback for LoadedPromise.
-    FontFace& NODELETE loadedPromiseResolve();
     void setErrorState();
 
     Ref<CSSFontFace> m_backing;
-    const UniqueRef<LoadedPromise> m_loadedPromise;
-    bool m_mayLoadedPromiseBeScriptObservable { false };
-    bool m_sourceIsImmediateBuffer { false };
 };
 
 }

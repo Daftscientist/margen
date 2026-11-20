@@ -416,13 +416,6 @@ static void dispatchToAllFontCaches(F function)
     ASSERT(isMainThread());
 
     function(protect(FontCache::forCurrentThread()).get());
-
-    for (Ref thread : WorkerOrWorkletThread::workerOrWorkletThreads()) {
-        thread->runLoop().postTask([function](ScriptExecutionContext&) {
-            if (CheckedPtr fontCache = FontCache::forCurrentThreadIfExists())
-                function(*fontCache);
-        });
-    }
 }
 
 void FontCache::invalidateAllFontCaches(ShouldRunInvalidationCallback shouldRunInvalidationCallback)

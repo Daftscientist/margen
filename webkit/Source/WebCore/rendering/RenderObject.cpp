@@ -705,11 +705,6 @@ void RenderObject::invalidateContainerContentLogicalWidths(const RenderBlock* an
     }
 }
 
-void RenderObject::notifyInspectorOfLayoutInvalidate()
-{
-    InspectorInstrumentation::willInvalidateLayout(*this);
-}
-
 void RenderObject::setLayerNeedsFullRepaint()
 {
     ASSERT(hasLayer());

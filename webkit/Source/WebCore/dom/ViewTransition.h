@@ -33,7 +33,6 @@
 #include "LayoutRect.h"
 #include "MutableStyleProperties.h"
 #include "Styleable.h"
-#include "ViewTransitionUpdateCallback.h"
 #include "VisibilityChangeClient.h"
 #include <wtf/CheckedRef.h>
 #include <wtf/OrderedHashSet.h>
@@ -41,18 +40,13 @@
 #include <wtf/TZoneMalloc.h>
 #include <wtf/text/AtomString.h>
 
-namespace JSC {
-class JSValue;
-}
-
 namespace WTF {
 class TextStream;
 }
 
 namespace WebCore {
 
-class DOMPromise;
-class DeferredPromise;
+class Exception;
 class RenderLayerModelObject;
 class RenderViewTransitionCapture;
 class ViewTransitionTypeSet;
@@ -174,7 +168,6 @@ public:
 class ViewTransition : public RefCounted<ViewTransition>, public VisibilityChangeClient, public ActiveDOMObject {
     WTF_MAKE_TZONE_ALLOCATED(ViewTransition);
 public:
-    static Ref<ViewTransition> createSamePage(Document&, RefPtr<ViewTransitionUpdateCallback>&&, Vector<AtomString>&&);
     static RefPtr<ViewTransition> resolveInboundCrossDocumentViewTransition(Document&, std::unique_ptr<ViewTransitionParams>);
     static Ref<ViewTransition> setupCrossDocumentViewTransition(Document&);
     ~ViewTransition();
@@ -185,7 +178,7 @@ public:
     USING_CAN_MAKE_WEAKPTR(VisibilityChangeClient);
 
     void skipTransition();
-    void skipViewTransition(ExceptionOr<JSC::JSValue>&&);
+    void skipViewTransition(Exception&&);
 
     void setupViewTransition();
     void handleTransitionFrame();
@@ -195,10 +188,6 @@ public:
     LayoutRect containingBlockRect();
 
     UniqueRef<ViewTransitionParams> takeViewTransitionParams();
-
-    DOMPromise& NODELETE ready();
-    DOMPromise& NODELETE updateCallbackDone();
-    DOMPromise& NODELETE finished();
 
     ViewTransitionPhase phase() const { return m_phase; }
     const OrderedNamedElementsMap& namedElements() const { return m_namedElements; };
@@ -215,7 +204,6 @@ public:
     static constexpr Seconds defaultTimeout = 4_s;
 
 private:
-    ViewTransition(Document&, RefPtr<ViewTransitionUpdateCallback>&&, Vector<AtomString>&&);
     ViewTransition(Document&, Vector<AtomString>&&);
 
     void copyElementBaseProperties(RenderLayerModelObject&, CapturedElement::State&);
@@ -251,14 +239,7 @@ private:
     FloatSize m_initialLargeViewportSize;
     float m_initialPageZoom { 1 };
 
-    RefPtr<ViewTransitionUpdateCallback> m_updateCallback;
     bool m_isCrossDocument { false };
-
-    using PromiseAndWrapper = std::pair<Ref<DOMPromise>, Ref<DeferredPromise>>;
-    PromiseAndWrapper m_ready;
-    PromiseAndWrapper m_updateCallbackDone;
-    PromiseAndWrapper m_finished;
-    EventLoopTimerHandle m_updateCallbackTimeout;
 
     Ref<ViewTransitionTypeSet> m_types;
 };

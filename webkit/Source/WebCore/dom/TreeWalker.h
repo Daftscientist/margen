@@ -32,7 +32,6 @@
 
 namespace WebCore {
 
-class WebCoreOpaqueRoot;
 template<typename> class ExceptionOr;
 
 class TreeWalker final : public RefCounted<TreeWalker>, public NodeIteratorBase {
@@ -45,8 +44,6 @@ public:
 
     Node& currentNode() { return m_current.get(); }
     const Node& currentNode() const { return m_current.get(); }
-
-    WebCoreOpaqueRoot opaqueRootForCurrentNodeInGCThread() const;
 
     WEBCORE_EXPORT void setCurrentNode(Node&);
 

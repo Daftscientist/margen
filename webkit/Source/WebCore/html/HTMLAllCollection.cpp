@@ -45,34 +45,6 @@ inline HTMLAllCollection::HTMLAllCollection(Document& document, CollectionType t
 {
 }
 
-// https://html.spec.whatwg.org/multipage/infrastructure.html#dom-htmlallcollection-item
-std::optional<Variant<Ref<HTMLCollection>, Ref<Element>>> HTMLAllCollection::namedOrIndexedItemOrItems(const AtomString& nameOrIndex) const
-{
-    if (nameOrIndex.isNull())
-        return std::nullopt;
-
-    if (auto index = JSC::parseIndex(*nameOrIndex.impl())) {
-        if (RefPtr element = item(index.value()))
-            return Variant<Ref<HTMLCollection>, Ref<Element>> { element.releaseNonNull() };
-        return std::nullopt;
-    }
-
-    return namedItemOrItems(nameOrIndex);
-}
-
-// https://html.spec.whatwg.org/multipage/infrastructure.html#concept-get-all-named
-std::optional<Variant<Ref<HTMLCollection>, Ref<Element>>> HTMLAllCollection::namedItemOrItems(const AtomString& name) const
-{
-    auto namedItems = this->namedItems(name);
-
-    if (namedItems.isEmpty())
-        return std::nullopt;
-    if (namedItems.size() == 1)
-        return Variant<Ref<HTMLCollection>, Ref<Element>> { Ref<Element> { WTF::move(namedItems[0]) } };
-
-    return Variant<Ref<HTMLCollection>, Ref<Element>> { Ref<HTMLCollection> { downcast<Document>(ownerNode()).allFilteredByName(name) } };
-}
-
 HTMLAllNamedSubCollection::HTMLAllNamedSubCollection(Document& document, CollectionType type, const AtomString& name)
     : CachedHTMLCollection(document, type)
     , m_name(name)

@@ -42,8 +42,6 @@ Ref<CSSTransition> CSSTransition::create(const Styleable& owningElement, const A
     result->initialize(&oldStyle, newStyle, { nullptr });
     result->setTimingProperties(delay, duration);
 
-    InspectorInstrumentation::didCreateWebAnimation(result.get());
-
     return result;
 }
 

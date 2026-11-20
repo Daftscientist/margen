@@ -42,19 +42,6 @@ OBJC_CLASS NSView;
 
 namespace WebCore {
 
-namespace ShapeDetection {
-class BarcodeDetector;
-struct BarcodeDetectorOptions;
-enum class BarcodeFormat : uint8_t;
-class FaceDetector;
-struct FaceDetectorOptions;
-class TextDetector;
-}
-
-namespace WebGPU {
-class GPU;
-}
-
 enum class BroadcastFocusedElement : bool;
 enum class PlatformEventModifier : uint8_t;
 enum class TextDirection : bool;
@@ -82,24 +69,13 @@ class PopupMenu;
 class PopupMenuClient;
 class PopupOpeningObserver;
 class SearchPopupMenu;
-class WorkerClient;
 
 struct AppHighlight;
 struct AriaNotifyData;
-struct ContactInfo;
-struct ContactsRequestData;
 struct FocusOptions;
 struct LiveRegionAnnouncementData;
-struct ShareDataWithParsedURL;
 struct ViewportArguments;
 struct WindowFeatures;
-
-#if ENABLE(WEB_AUTHN)
-class SecurityOriginData;
-struct DigitalCredentialsResponseData;
-struct ExceptionData;
-struct MobileDocumentRequest;
-#endif
 
 class Chrome : public HostWindow {
     WTF_MAKE_TZONE_ALLOCATED(Chrome);
@@ -131,17 +107,6 @@ public:
 
     RefPtr<ImageBuffer> createImageBuffer(const FloatSize&, RenderingMode, RenderingPurpose, float resolutionScale, const DestinationColorSpace&, ImageBufferFormat) const override;
     RefPtr<WebCore::ImageBuffer> sinkIntoImageBuffer(std::unique_ptr<WebCore::SerializedImageBuffer>) override;
-
-#if ENABLE(WEBGL)
-    RefPtr<GraphicsContextGL> createGraphicsContextGL(const GraphicsContextGLAttributes&) const override;
-#endif
-#if HAVE(WEBGPU_IMPLEMENTATION)
-    RefPtr<WebGPU::GPU> createGPUForWebGPU() const override;
-#endif
-    RefPtr<ShapeDetection::BarcodeDetector> createBarcodeDetector(const ShapeDetection::BarcodeDetectorOptions&) const;
-    void getBarcodeDetectorSupportedFormats(CompletionHandler<void(Vector<ShapeDetection::BarcodeFormat>&&)>&&) const;
-    RefPtr<ShapeDetection::FaceDetector> createFaceDetector(const ShapeDetection::FaceDetectorOptions&) const;
-    RefPtr<ShapeDetection::TextDetector> createTextDetector() const;
 
     PlatformDisplayID NODELETE displayID() const override;
     void windowScreenDidChange(PlatformDisplayID, std::optional<FramesPerSecond>) override;
@@ -203,17 +168,8 @@ public:
 
     RefPtr<DateTimeChooser> createDateTimeChooser(DateTimeChooserClient&);
 
-    std::unique_ptr<WorkerClient> createWorkerClient(SerialFunctionDispatcher&);
-
     void runOpenPanel(LocalFrame&, FileChooser&);
     void transcodeChosenFiles(Vector<String>&& transcodingPaths, String&& destinationUTI, String&& destinationExtension, CompletionHandler<void(Vector<String>&&)>&&);
-    void showShareSheet(ShareDataWithParsedURL&&, CompletionHandler<void(bool)>&&);
-    void showContactPicker(ContactsRequestData&&, CompletionHandler<void(std::optional<Vector<ContactInfo>>&&)>&&);
-
-#if ENABLE(WEB_AUTHN)
-    void showDigitalCredentialsChooser(const DigitalCredentialsRequestData&, WTF::CompletionHandler<void(Expected<WebCore::DigitalCredentialsResponseData, WebCore::ExceptionData>&&)>&&);
-    void dismissDigitalCredentialsChooser(CompletionHandler<void(bool)>&&);
-#endif
 
     void loadIconForFiles(const Vector<String>&, FileIconLoader&);
 

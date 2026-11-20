@@ -39,7 +39,6 @@
 #include "DocumentPage.h"
 #include "DocumentQuirks.h"
 #include "DocumentSecurityOrigin.h"
-#include "FrameConsoleClient.h"
 #include "FrameDestructionObserverInlines.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
@@ -443,8 +442,7 @@ void ResourceLoader::willSendRequestInternal(ResourceRequest&& request, const Re
 
         if (frameLoader)
             frameLoader->notifier().willSendRequest(*this, *m_identifier, request, redirectResponse);
-    } else if (RefPtr frame = m_frame.get())
-        InspectorInstrumentation::willSendRequest(frame.get(), *m_identifier, protect(frame->loader().documentLoader()), request, redirectResponse, protect(cachedResource()).get(), this);
+    }
 
 #if USE(QUICK_LOOK)
     if (m_documentLoader) {
@@ -506,18 +504,12 @@ static void logResourceResponseSource(LocalFrame* frame, ResourceResponse::Sourc
     case ResourceResponse::Source::DiskCacheAfterValidation:
         sourceKey = DiagnosticLoggingKeys::diskCacheAfterValidationKey();
         break;
-    case ResourceResponse::Source::ServiceWorker:
-        sourceKey = DiagnosticLoggingKeys::serviceWorkerKey();
-        break;
     case ResourceResponse::Source::MemoryCache:
         sourceKey = DiagnosticLoggingKeys::memoryCacheKey();
         break;
     case ResourceResponse::Source::MemoryCacheAfterValidation:
         sourceKey = DiagnosticLoggingKeys::memoryCacheAfterValidationKey();
         break;
-    case ResourceResponse::Source::DOMCache:
-    case ResourceResponse::Source::LegacyApplicationCachePlaceholder:
-    case ResourceResponse::Source::InspectorOverride:
     case ResourceResponse::Source::Unknown:
         return;
     }
@@ -562,7 +554,7 @@ void ResourceLoader::didReceiveResponse(ResourceResponse&& r, CompletionHandler<
         if (RefPtr document = frame->document()) {
             if (!document->usedLegacyTLS()) {
                 RESOURCELOADER_RELEASE_LOG("usedLegacyTLS:");
-                frame->console().addMessage(MessageSource::Network, MessageLevel::Warning, makeString("Loaded resource from "_s, r.url().host(), " using TLS 1.0 or 1.1, which are deprecated protocols that will be removed. Please use TLS 1.2 or newer instead."_s), 0, document.get());
+                document->addConsoleMessage(MessageSource::Network, MessageLevel::Warning, makeString("Loaded resource from "_s, r.url().host(), " using TLS 1.0 or 1.1, which are deprecated protocols that will be removed. Please use TLS 1.2 or newer instead."_s));
                 document->setUsedLegacyTLS(true);
             }
         }
@@ -835,11 +827,7 @@ bool ResourceLoader::isAllowedToAskUserForCredentials() const
 
 bool ResourceLoader::shouldIncludeCertificateInfo() const
 {
-    if (m_options.certificateInfoPolicy == CertificateInfoPolicy::IncludeCertificateInfo)
-        return true;
-    if (InspectorInstrumentation::hasFrontends()) [[unlikely]]
-        return true;
-    return false;
+    return m_options.certificateInfoPolicy == CertificateInfoPolicy::IncludeCertificateInfo;
 }
 
 void ResourceLoader::didReceiveAuthenticationChallenge(ResourceHandle* handle, const AuthenticationChallenge& challenge)

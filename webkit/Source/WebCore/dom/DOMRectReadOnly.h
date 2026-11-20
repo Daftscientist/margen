@@ -36,8 +36,6 @@
 
 namespace WebCore {
 
-class WebCoreOpaqueRoot;
-
 class DOMRectReadOnly : public RefCounted<DOMRectReadOnly>, public NoVirtualDestructorBase {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(DOMRectReadOnly, WEBCORE_EXPORT);
 public:
@@ -74,7 +72,5 @@ protected:
     double m_width { 0 }; // Can be negative.
     double m_height { 0 }; // Can be negative.
 };
-
-WebCoreOpaqueRoot NODELETE root(DOMRectReadOnly*);
 
 } // namespace WebCore

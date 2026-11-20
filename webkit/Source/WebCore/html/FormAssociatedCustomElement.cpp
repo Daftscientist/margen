@@ -26,7 +26,6 @@
 #include "config.h"
 #include "FormAssociatedCustomElement.h"
 
-#include "CustomElementReactionQueue.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "FrameDestructionObserverInlines.h"
 #include "HTMLFieldSetElement.h"
@@ -157,22 +156,18 @@ void FormAssociatedCustomElement::reset()
 {
     ASSERT(m_element->isDefinedCustomElement());
     setInteractedWithSinceLastFormSubmitEvent(false);
-    CustomElementReactionQueue::enqueueFormResetCallbackIfNeeded(protect(asHTMLElement()).get());
 }
 
 void FormAssociatedCustomElement::disabledStateChanged()
 {
     ASSERT(m_element->isDefinedCustomElement());
     ValidatedFormListedElement::disabledStateChanged();
-    CustomElementReactionQueue::enqueueFormDisabledCallbackIfNeeded(protect(asHTMLElement()).get(), isDisabled());
 }
 
 void FormAssociatedCustomElement::didChangeForm()
 {
     ASSERT(m_element->isDefinedCustomElement());
     ValidatedFormListedElement::didChangeForm();
-    if (!belongsToFormThatIsBeingDestroyed())
-        CustomElementReactionQueue::enqueueFormAssociatedCallbackIfNeeded(protect(asHTMLElement()).get(), protect(form()).get());
 }
 
 void FormAssociatedCustomElement::willUpgrade()
@@ -282,23 +277,10 @@ FormControlState FormAssociatedCustomElement::saveFormControlState() const
     );
 }
 
-void FormAssociatedCustomElement::restoreFormControlState(const FormControlState& savedState)
+void FormAssociatedCustomElement::restoreFormControlState(const FormControlState&)
 {
+    // The state would go to the element's formStateRestoreCallback, which only a JS definition provides.
     ASSERT(m_element->isDefinedCustomElement());
-
-    CustomElementFormValue restoredState;
-
-    Ref element = asHTMLElement();
-    if (savedState.size() == 1)
-        restoredState.emplace<String>(savedState[0]);
-    else {
-        auto formData = DOMFormData::create(&protect(element->document()).get(), PAL::UTF8Encoding());
-        for (size_t i = 0; i < savedState.size(); i += 2)
-            formData->append(savedState[i], savedState[i + 1]);
-        restoredState.emplace<Ref<DOMFormData>>(WTF::move(formData));
-    }
-
-    CustomElementReactionQueue::enqueueFormStateRestoreCallbackIfNeeded(element.get(), WTF::move(restoredState));
 }
 
 } // namespace Webcore

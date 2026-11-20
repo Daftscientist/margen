@@ -34,26 +34,31 @@
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
 #include "Logging.h"
-#include "Microtasks.h"
 #include "ResourceLoadObserver.h"
 #include "SecurityOrigin.h"
 #include <wtf/MainThread.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(UserGestureIndicator);
 
-static UserGestureToken* NODELETE currentToken(JSC::VM& vm)
+static RefPtr<UserGestureToken>& NODELETE currentTokenSlot()
 {
     ASSERT(isMainThread());
-    SUPPRESS_MEMORY_UNSAFE_CAST return static_cast<UserGestureToken*>(vm.crossTaskToken());
+    static NeverDestroyed<RefPtr<UserGestureToken>> token;
+    return token.get();
 }
 
-static void setCurrentToken(JSC::VM& vm, RefPtr<UserGestureToken>&& token)
+static UserGestureToken* NODELETE currentToken()
 {
-    ASSERT(isMainThread());
-    vm.setCrossTaskToken(WTF::move(token));
+    return currentTokenSlot().get();
+}
+
+static void setCurrentToken(RefPtr<UserGestureToken>&& token)
+{
+    currentTokenSlot() = WTF::move(token);
 }
 
 UserGestureToken::UserGestureToken(IsProcessingUserGesture isProcessingUserGesture, UserGestureType gestureType, Document* document, std::optional<WTF::UUID> authorizationToken, CanRequestDOMPaste canRequestDOMPaste, MonotonicTime startTime, DOMPasteAccessPolicy domPasteAccessPolicy, GestureScope gestureScope)
@@ -122,51 +127,6 @@ void UserGestureToken::forEachImpactedDocument(Function<void(Document&)>&& funct
     m_documentsImpactedByUserGesture.forEach(function);
 }
 
-class UserGestureInitiatedMicrotaskDispatcher final : public WebCoreMicrotaskDispatcher {
-    WTF_MAKE_COMPACT_TZONE_ALLOCATED(UserGestureInitiatedMicrotaskDispatcher);
-public:
-
-    UserGestureInitiatedMicrotaskDispatcher(EventLoopTaskGroup& group, Ref<UserGestureToken>&& userGestureToken)
-        : WebCoreMicrotaskDispatcher(Type::WebCoreUserGestureIndicator, group)
-        , m_userGestureToken(WTF::move(userGestureToken))
-    {
-    }
-
-    ~UserGestureInitiatedMicrotaskDispatcher() final = default;
-
-    JSC::QueuedTask::Result run(JSC::QueuedTask& task) final
-    {
-        auto runnability = currentRunnability();
-        if (runnability == JSC::QueuedTask::Result::Executed) {
-            auto* globalObject = task.globalObject();
-            UserGestureIndicator gestureIndicator(m_userGestureToken.ptr(), m_userGestureToken->scope(), UserGestureToken::ShouldPropagateToMicroTask::Yes);
-            JSC::runMicrotaskWithDebugger(globalObject, globalObject->vm(), task);
-        }
-        return runnability;
-    }
-
-    static Ref<UserGestureInitiatedMicrotaskDispatcher> create(EventLoopTaskGroup& group, Ref<UserGestureToken>&& userGestureToken)
-    {
-        return adoptRef(*new UserGestureInitiatedMicrotaskDispatcher(group, WTF::move(userGestureToken)));
-    }
-
-private:
-    const Ref<UserGestureToken> m_userGestureToken;
-};
-
-WTF_MAKE_COMPACT_TZONE_ALLOCATED_IMPL(UserGestureInitiatedMicrotaskDispatcher);
-
-RefPtr<JSC::MicrotaskDispatcher> UserGestureToken::createMicrotaskDispatcher(JSC::VM&, JSC::JSGlobalObject* globalObject)
-{
-    auto* domGlobalObject = downcast<JSDOMGlobalObject>(globalObject);
-    RefPtr context = domGlobalObject->scriptExecutionContext();
-    if (!context) [[unlikely]]
-        return nullptr;
-    if (!context->settingsValues().userGesturePromisePropagationEnabled)
-        return nullptr;
-    return UserGestureInitiatedMicrotaskDispatcher::create(protect(context->eventLoop()), Ref { *this });
-}
-
 UserGestureIndicator::UserGestureIndicator(const UserGestureTokenData& data, Document* document)
     : UserGestureIndicator(data.isProcessingUserGesture, document, data.userGestureType, ProcessInteractionStyle::Immediate, data.authorizationToken, data.canRequestDOMPaste, data.startTime, data.domPasteAccessPolicy, data.scope)
 {
@@ -176,14 +136,13 @@ UserGestureIndicator::UserGestureIndicator(std::optional<IsProcessingUserGesture
 {
     ASSERT(isMainThread());
 
-    auto& vm = commonVM();
-    m_previousToken = currentToken(vm);
+    m_previousToken = currentToken();
 
     if (isProcessingUserGesture)
-        setCurrentToken(vm, UserGestureToken::create(isProcessingUserGesture.value(), gestureType, document, authorizationToken, canRequestDOMPaste, startTime, domPasteAccessPolicy, gestureScope));
+        setCurrentToken(UserGestureToken::create(isProcessingUserGesture.value(), gestureType, document, authorizationToken, canRequestDOMPaste, startTime, domPasteAccessPolicy, gestureScope));
 
-    if (isProcessingUserGesture && document && currentToken(vm)->processingUserGesture()) {
-        document->updateLastHandledUserGestureTimestamp(currentToken(vm)->startTime());
+    if (isProcessingUserGesture && document && currentToken()->processingUserGesture()) {
+        document->updateLastHandledUserGestureTimestamp(currentToken()->startTime());
         if (processInteractionStyle == ProcessInteractionStyle::Immediate)
             ResourceLoadObserver::singleton().logUserInteractionWithReducedTimeResolution(*document);
 
@@ -196,7 +155,7 @@ UserGestureIndicator::UserGestureIndicator(std::optional<IsProcessingUserGesture
                 if (RefPtr localAncestor = dynamicDowncast<LocalFrame>(ancestor)) {
                     localAncestor->setHasHadUserInteraction();
                     if (RefPtr ancestorDocument = localAncestor->document())
-                        ancestorDocument->updateLastHandledUserGestureTimestamp(currentToken(vm)->startTime());
+                        ancestorDocument->updateLastHandledUserGestureTimestamp(currentToken()->startTime());
                 }
             }
         }
@@ -206,24 +165,22 @@ UserGestureIndicator::UserGestureIndicator(std::optional<IsProcessingUserGesture
         // NOTE: Only activate the relevent DOMWindow when the gestureType is an ActivationTriggering one
         RefPtr window = document->window();
         if (window && gestureType == UserGestureType::ActivationTriggering)
-            window->notifyActivated(currentToken(vm)->startTime());
+            window->notifyActivated(currentToken()->startTime());
     }
 }
 
-UserGestureIndicator::UserGestureIndicator(RefPtr<UserGestureToken> token, UserGestureToken::GestureScope scope, UserGestureToken::ShouldPropagateToMicroTask shouldPropagateToMicroTask)
+UserGestureIndicator::UserGestureIndicator(RefPtr<UserGestureToken> token, UserGestureToken::GestureScope scope)
 {
     // Silently ignore UserGestureIndicators on non main threads.
     if (!isMainThread())
         return;
 
     // It is only safe to use currentToken() on the main thread.
-    auto& vm = commonVM();
-    m_previousToken = currentToken(vm);
+    m_previousToken = currentToken();
 
     if (token) {
         token->setScope(scope);
-        token->setShouldPropagateToMicroTask(shouldPropagateToMicroTask);
-        setCurrentToken(vm, WTF::move(token));
+        setCurrentToken(WTF::move(token));
     }
 }
 
@@ -232,14 +189,12 @@ UserGestureIndicator::~UserGestureIndicator()
     if (!isMainThread())
         return;
 
-    auto& vm = commonVM();
-    if (auto* token = currentToken(vm)) {
+    if (auto* token = currentToken()) {
         token->resetDOMPasteAccess();
         token->resetScope();
-        token->resetShouldPropagateToMicroTask();
     }
 
-    setCurrentToken(vm, WTF::move(m_previousToken));
+    setCurrentToken(WTF::move(m_previousToken));
 }
 
 RefPtr<UserGestureToken> UserGestureIndicator::currentUserGesture()
@@ -247,7 +202,7 @@ RefPtr<UserGestureToken> UserGestureIndicator::currentUserGesture()
     if (!isMainThread())
         return nullptr;
 
-    return currentToken(commonVM());
+    return currentToken();
 }
 
 bool UserGestureIndicator::processingUserGesture(const Document* document)
@@ -255,7 +210,7 @@ bool UserGestureIndicator::processingUserGesture(const Document* document)
     if (!isMainThread())
         return false;
 
-    RefPtr token = currentToken(commonVM());
+    RefPtr token = currentToken();
     if (!token || !token->processingUserGesture())
         return false;
 
@@ -267,7 +222,7 @@ bool UserGestureIndicator::processingUserGestureForMedia()
     if (!isMainThread())
         return false;
 
-    RefPtr token = currentToken(commonVM());
+    RefPtr token = currentToken();
     return token && token->processingUserGestureForMedia();
 }
 
@@ -276,7 +231,7 @@ std::optional<WTF::UUID> UserGestureIndicator::authorizationToken() const
     if (!isMainThread())
         return std::nullopt;
 
-    RefPtr token = currentToken(commonVM());
+    RefPtr token = currentToken();
     return token ? token->authorizationToken() : std::nullopt;
 }
 

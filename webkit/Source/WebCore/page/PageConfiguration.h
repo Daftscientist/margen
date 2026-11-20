@@ -43,14 +43,8 @@
 #include <wtf/UniqueRef.h>
 #include <wtf/Vector.h>
 
-#if ENABLE(APPLICATION_MANIFEST)
-#endif
-
 #if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
 #include <WebCore/DeviceOrientationUpdateProvider.h>
-#endif
-
-#if PLATFORM(VISION) && ENABLE(GAMEPAD)
 #endif
 
 #if ENABLE(IMAGE_ANALYSIS)
@@ -61,49 +55,29 @@ namespace WebCore {
 
 class AlternativeTextClient;
 class AttachmentElementClient;
-class AuthenticatorCoordinatorClient;
 class BackForwardClient;
-class BadgeClient;
-class BroadcastChannelRegistry;
-class CacheStorageProvider;
 class ChromeClient;
 class ContextMenuClient;
 class CookieJar;
-class CredentialRequestCoordinatorClient;
-class CryptoClient;
-class DatabaseProvider;
 class DiagnosticLoggingClient;
 class DragClient;
 class EditorClient;
 class Frame;
 class FrameLoader;
 class HistoryItemClient;
-class InspectorBackendClient;
 class LocalFrameLoaderClient;
-class MediaSessionManagerInterface;
-class ModelPlayerProvider;
 class PaymentCoordinatorClient;
 class PerformanceLoggingClient;
-class PluginInfoProvider;
 class DocumentSyncClient;
 class ProgressTrackerClient;
 class RemoteFrame;
 class RemoteFrameClient;
-class ScreenOrientationManager;
-class SocketProvider;
-class SpeechRecognitionProvider;
-class SpeechSynthesisClient;
-class StorageNamespaceProvider;
-class StorageProvider;
-class UserContentProvider;
 class UserContentURLPattern;
 class ValidationMessageClient;
 class VisitedLinkStore;
-class WebRTCProvider;
 
 enum class SandboxFlag : uint16_t;
 using SandboxFlags = OptionSet<SandboxFlag>;
-using MediaSessionManagerFactory = Function<RefPtr<MediaSessionManagerInterface> (PageIdentifier)>;
 
 class PageConfiguration {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(PageConfiguration, WEBCORE_EXPORT);
@@ -122,21 +96,12 @@ public:
         std::optional<BrowsingContextGroupIdentifier>,
         PAL::SessionID,
         UniqueRef<EditorClient>&&,
-        Ref<SocketProvider>&&,
-        UniqueRef<WebRTCProvider>&&,
-        Ref<CacheStorageProvider>&&,
-        Ref<UserContentProvider>&&,
         Ref<BackForwardClient>&&,
         Ref<CookieJar>&&,
         UniqueRef<ProgressTrackerClient>&&,
         MainFrameCreationParameters&&,
         FrameIdentifier mainFrameIdentifier,
         RefPtr<Frame>&& mainFrameOpener,
-        UniqueRef<SpeechRecognitionProvider>&&,
-        Ref<BroadcastChannelRegistry>&&,
-        UniqueRef<StorageProvider>&&,
-        Ref<ModelPlayerProvider>&&,
-        Ref<BadgeClient>&&,
         Ref<HistoryItemClient>&&,
 #if ENABLE(CONTEXT_MENUS)
         UniqueRef<ContextMenuClient>&&,
@@ -145,11 +110,7 @@ public:
         Ref<PaymentCoordinatorClient>&&,
 #endif
         UniqueRef<ChromeClient>&&,
-        UniqueRef<CryptoClient>&&,
         UniqueRef<DocumentSyncClient>&&
-#if ENABLE(WEB_AUTHN)
-        , Ref<CredentialRequestCoordinatorClient>&&
-#endif
     );
     WEBCORE_EXPORT ~PageConfiguration();
     PageConfiguration(PageConfiguration&&);
@@ -163,22 +124,10 @@ public:
     UniqueRef<ContextMenuClient> contextMenuClient;
 #endif
     UniqueRef<EditorClient> editorClient;
-    Ref<SocketProvider> socketProvider;
     std::unique_ptr<DragClient> dragClient;
-    std::unique_ptr<InspectorBackendClient> inspectorBackendClient;
 #if ENABLE(APPLE_PAY)
     Ref<PaymentCoordinatorClient> paymentCoordinatorClient;
 #endif
-
-#if ENABLE(WEB_AUTHN)
-    std::unique_ptr<AuthenticatorCoordinatorClient> authenticatorCoordinatorClient;
-#endif
-
-#if ENABLE(APPLICATION_MANIFEST)
-    std::optional<ApplicationManifest> applicationManifest;
-#endif
-
-    UniqueRef<WebRTCProvider> webRTCProvider;
 
     UniqueRef<ProgressTrackerClient> progressTrackerClient;
     Ref<BackForwardClient> backForwardClient;
@@ -191,25 +140,14 @@ public:
     RefPtr<Frame> mainFrameOpener;
     std::unique_ptr<DiagnosticLoggingClient> diagnosticLoggingClient;
     std::unique_ptr<PerformanceLoggingClient> performanceLoggingClient;
-#if ENABLE(SPEECH_SYNTHESIS)
-    RefPtr<SpeechSynthesisClient> speechSynthesisClient;
-#endif
 
-    RefPtr<DatabaseProvider> databaseProvider;
-    Ref<CacheStorageProvider> cacheStorageProvider;
-    RefPtr<PluginInfoProvider> pluginInfoProvider;
-    RefPtr<StorageNamespaceProvider> storageNamespaceProvider;
-    Ref<UserContentProvider> userContentProvider;
     RefPtr<VisitedLinkStore> visitedLinkStore;
-    Ref<BroadcastChannelRegistry> broadcastChannelRegistry;
-    WeakPtr<ScreenOrientationManager> screenOrientationManager;
 
 #if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
     RefPtr<DeviceOrientationUpdateProvider> deviceOrientationUpdateProvider;
 #endif
     Vector<UserContentURLPattern> corsDisablingPatterns;
     HashSet<String> maskedURLSchemes;
-    UniqueRef<SpeechRecognitionProvider> speechRecognitionProvider;
 
     // FIXME: These should be all be Settings.
     bool loadsSubresources { true };
@@ -222,24 +160,15 @@ public:
     bool canShowWhileLocked { false };
 #endif
 
-    UniqueRef<StorageProvider> storageProvider;
-
-    Ref<ModelPlayerProvider> modelPlayerProvider;
 #if ENABLE(ATTACHMENT_ELEMENT)
     std::unique_ptr<AttachmentElementClient> attachmentElementClient;
 #endif
 
-    Ref<BadgeClient> badgeClient;
     Ref<HistoryItemClient> historyItemClient;
 
     ContentSecurityPolicyModeForExtension contentSecurityPolicyModeForExtension { WebCore::ContentSecurityPolicyModeForExtension::None };
-    UniqueRef<CryptoClient> cryptoClient;
 
     UniqueRef<DocumentSyncClient> documentSyncClient;
-
-#if PLATFORM(VISION) && ENABLE(GAMEPAD)
-    ShouldRequireExplicitConsentForGamepadAccess gamepadAccessRequiresExplicitConsent { ShouldRequireExplicitConsentForGamepadAccess::No };
-#endif
 
 #if HAVE(AUDIT_TOKEN)
     std::optional<audit_token_t> presentingApplicationAuditToken;
@@ -249,14 +178,8 @@ public:
     String presentingApplicationBundleIdentifier;
 #endif
 
-    std::optional<MediaSessionManagerFactory> mediaSessionManagerFactory;
-
 #if ENABLE(IMAGE_ANALYSIS)
     std::optional<ImageTranslationLanguageIdentifiers> imageTranslationLanguageIdentifiers;
-#endif
-
-#if ENABLE(WEB_AUTHN)
-    Ref<CredentialRequestCoordinatorClient> credentialRequestCoordinatorClient;
 #endif
 };
 

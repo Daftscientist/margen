@@ -26,7 +26,6 @@
 
 #include <WebCore/Node.h>
 #include <WebCore/QualifiedName.h>
-#include <wtf/Lock.h>
 
 namespace WebCore {
 

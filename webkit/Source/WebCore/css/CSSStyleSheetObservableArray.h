@@ -26,13 +26,15 @@
 #pragma once
 
 #include "CSSStyleSheet.h"
+#include <wtf/RefCounted.h>
 
 namespace WebCore {
 
 class ContainerNode;
 template<typename> class ExceptionOr;
 
-class CSSStyleSheetObservableArray : public JSC::ObservableArray {
+// A tree scope's adopted style sheets (the JS observable-array wrapper is gone; the list is set from C++).
+class CSSStyleSheetObservableArray : public RefCounted<CSSStyleSheetObservableArray> {
 public:
     static Ref<CSSStyleSheetObservableArray> create(ContainerNode& treeScope);
 
@@ -43,13 +45,6 @@ private:
     explicit CSSStyleSheetObservableArray(ContainerNode& treeScope);
 
     std::optional<Exception> shouldThrowWhenAddingSheet(const CSSStyleSheet&) const;
-
-    // JSC::ObservableArray
-    bool setValueAt(JSC::JSGlobalObject*, unsigned index, JSC::JSValue) final;
-    void removeLast() final;
-    JSC::JSValue valueAt(JSC::JSGlobalObject*, unsigned index) const final;
-    unsigned length() const final { return m_sheets.size(); }
-    void shrinkTo(unsigned) final;
 
     TreeScope* NODELETE treeScope() const;
 

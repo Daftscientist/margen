@@ -28,16 +28,12 @@
 #include "config.h"
 #include "EmptyClients.h"
 
-#include "AppHighlight.h"
 #include "BackForwardClient.h"
-#include "BroadcastChannelRegistry.h"
-#include "CacheStorageProvider.h"
 #include "ColorChooser.h"
 #include "ContextMenuClient.h"
 #include "CookieJar.h"
 #include "DOMPasteAccess.h"
 #include "DataListSuggestionPicker.h"
-#include "DatabaseProvider.h"
 #include "DateTimeChooser.h"
 #include "DiagnosticLoggingClient.h"
 #include "DisplayRefreshMonitor.h"
@@ -46,7 +42,6 @@
 #include "DocumentLoader.h"
 #include "DocumentSyncClient.h"
 #include "DragClient.h"
-#include "DummySpeechRecognitionProvider.h"
 #include "EditorClient.h"
 #include "EmptyAttachmentElementClient.h"
 #include "EmptyFrameLoaderClient.h"
@@ -66,35 +61,19 @@
 #include "RemoteFrameClient.h"
 #include "SearchPopupMenu.h"
 #include "SecurityOriginData.h"
-#include "SocketProvider.h"
 #include "TextCheckerClient.h"
-#include "UserContentProvider.h"
 #include "VisitedLinkStore.h"
 #include <pal/SessionID.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
-#if ENABLE(CONTENT_EXTENSIONS)
-#endif
-
 #if USE(QUICK_LOOK)
 #include "LegacyPreviewLoaderClient.h"
 #endif
 
-#if ENABLE(WEB_AUTHN)
-#include "ExceptionData.h"
-#endif
-
-#if USE(GSTREAMER_WEBRTC) && USE(LIBRICE)
-#endif
-
 namespace WebCore {
 
-WTF_MAKE_TZONE_ALLOCATED_IMPL(DummyStorageProvider);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(EmptyChromeClient);
-WTF_MAKE_TZONE_ALLOCATED_IMPL(EmptyCryptoClient);
-
-class UserMessageHandlerDescriptor;
 
 class EmptyBackForwardClient final : public BackForwardClient {
     void NODELETE addItem(Ref<HistoryItem>&&) final { }
@@ -178,53 +157,6 @@ private:
     RefPtr<DisplayRefreshMonitor> createDisplayRefreshMonitor(PlatformDisplayID displayID) final
     {
         return EmptyDisplayRefreshMonitor::create(displayID);
-    }
-};
-
-class EmptyDatabaseProvider final : public DatabaseProvider {
-    struct EmptyIDBConnectionToServerDeletegate final : public IDBClient::IDBConnectionToServerDelegate, public RefCounted<EmptyIDBConnectionToServerDeletegate> {
-        static Ref<EmptyIDBConnectionToServerDeletegate> create() { return adoptRef(*new EmptyIDBConnectionToServerDeletegate); }
-
-        void NODELETE ref() const final { RefCounted::ref(); }
-        void deref() const final { RefCounted::deref(); }
-
-        std::optional<IDBConnectionIdentifier> NODELETE identifier() const final { return std::nullopt; }
-        void NODELETE deleteDatabase(const IDBOpenRequestData&) final { }
-        void NODELETE openDatabase(const IDBOpenRequestData&) final { }
-        void NODELETE abortTransaction(const IDBResourceIdentifier&) final { }
-        void NODELETE commitTransaction(const IDBResourceIdentifier&, uint64_t) final { }
-        void NODELETE didFinishHandlingVersionChangeTransaction(IDBDatabaseConnectionIdentifier, const IDBResourceIdentifier&) final { }
-        void NODELETE createObjectStore(const IDBRequestData&, const IDBObjectStoreInfo&) final { }
-        void NODELETE deleteObjectStore(const IDBRequestData&, const String&) final { }
-        void NODELETE renameObjectStore(const IDBRequestData&, IDBObjectStoreIdentifier, const String&) final { }
-        void NODELETE clearObjectStore(const IDBRequestData&, IDBObjectStoreIdentifier) final { }
-        void NODELETE createIndex(const IDBRequestData&, const IDBIndexInfo&) final { }
-        void NODELETE deleteIndex(const IDBRequestData&, IDBObjectStoreIdentifier, const String&) final { }
-        void NODELETE renameIndex(const IDBRequestData&, IDBObjectStoreIdentifier, IDBIndexIdentifier, const String&) final { }
-        void NODELETE putOrAdd(const IDBRequestData&, const IDBKeyData&, const IDBValue&, const IndexIDToIndexKeyMap&, const IndexedDB::ObjectStoreOverwriteMode) final { }
-        void NODELETE getRecord(const IDBRequestData&, const IDBGetRecordData&) final { }
-        void NODELETE getAllRecords(const IDBRequestData&, const IDBGetAllRecordsData&) final { }
-        void NODELETE getCount(const IDBRequestData&, const IDBKeyRangeData&) final { }
-        void NODELETE deleteRecord(const IDBRequestData&, const IDBKeyRangeData&) final { }
-        void NODELETE openCursor(const IDBRequestData&, const IDBCursorInfo&) final { }
-        void NODELETE iterateCursor(const IDBRequestData&, const IDBIterateCursorData&) final { }
-        void NODELETE establishTransaction(IDBDatabaseConnectionIdentifier, const IDBTransactionInfo&) final { }
-        void NODELETE databaseConnectionPendingClose(IDBDatabaseConnectionIdentifier) final { }
-        void NODELETE databaseConnectionClosed(IDBDatabaseConnectionIdentifier) final { }
-        void NODELETE abortOpenAndUpgradeNeeded(IDBDatabaseConnectionIdentifier, const std::optional<IDBResourceIdentifier>&) final { }
-        void NODELETE didFireVersionChangeEvent(IDBDatabaseConnectionIdentifier, const IDBResourceIdentifier&, const IndexedDB::ConnectionClosedOnBehalfOfServer) final { }
-        void NODELETE openDBRequestCancelled(const IDBOpenRequestData&) final { }
-        void NODELETE getAllDatabaseNamesAndVersions(const IDBResourceIdentifier&, const ClientOrigin&) final { }
-        void NODELETE didGenerateIndexKeyForRecord(const IDBResourceIdentifier&, const IDBResourceIdentifier&, const IDBIndexInfo&, const IDBKeyData&, const IndexKey&, std::optional<int64_t>) { }
-    private:
-        EmptyIDBConnectionToServerDeletegate() = default;
-    };
-
-    IDBClient::IDBConnectionToServer& idbConnectionToServerForSession(PAL::SessionID sessionID) final
-    {
-        static NeverDestroyed<Ref<EmptyIDBConnectionToServerDeletegate>> emptyDelegate = EmptyIDBConnectionToServerDeletegate::create();
-        static NeverDestroyed<Ref<IDBClient::IDBConnectionToServer>> emptyConnection = IDBClient::IDBConnectionToServer::create(emptyDelegate.get(), sessionID).leakRef();
-        return emptyConnection->get();
     }
 };
 
@@ -436,17 +368,6 @@ private:
 #endif
 };
 
-class EmptyInspectorBackendClient final : public InspectorBackendClient {
-    WTF_MAKE_TZONE_ALLOCATED(EmptyInspectorBackendClient);
-    void NODELETE inspectedPageDestroyed() final { }
-    Inspector::FrontendChannel* NODELETE openLocalFrontend(PageInspectorController*) final { return nullptr; }
-    void NODELETE bringFrontendToFront() final { }
-    void NODELETE highlight() final { }
-    void NODELETE hideHighlight() final { }
-};
-
-WTF_MAKE_TZONE_ALLOCATED_IMPL(EmptyInspectorBackendClient);
-
 #if ENABLE(APPLE_PAY)
 
 class EmptyPaymentCoordinatorClient final : public PaymentCoordinatorClient, public RefCounted<EmptyPaymentCoordinatorClient> {
@@ -484,46 +405,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(EmptyPaymentCoordinatorClient);
 
 #endif
 
-#if ENABLE(WEB_AUTHN)
-class EmptyCredentialRequestCoordinatorClient final : public CredentialRequestCoordinatorClient {
-    WTF_MAKE_TZONE_ALLOCATED(EmptyCredentialRequestCoordinatorClient);
-public:
-    static Ref<EmptyCredentialRequestCoordinatorClient> create()
-    {
-        return adoptRef(*new EmptyCredentialRequestCoordinatorClient);
-    }
-
-    void showDigitalCredentialsChooser(std::optional<FrameIdentifier>, DigitalCredentialsRawRequests&&, const DigitalCredentialsRequestData&, CompletionHandler<void(Expected<DigitalCredentialsResponseData, ExceptionData>&&)>&& completionHandler)
-    {
-        callOnMainThread([completionHandler = WTF::move(completionHandler)]() mutable {
-            completionHandler(makeUnexpected(ExceptionData { ExceptionCode::NotSupportedError, "Empty client."_s }));
-        });
-    }
-
-    void dismissDigitalCredentialsChooser(CompletionHandler<void(bool)>&& completionHandler) final
-    {
-        callOnMainThread([completionHandler = WTF::move(completionHandler)]() mutable {
-            completionHandler(false);
-        });
-    }
-
-    ExceptionOr<Vector<ValidatedDigitalCredentialRequest>> validateAndParseDigitalCredentialRequests(const SecurityOrigin&, const Document&, const Vector<UnvalidatedDigitalCredentialRequest>&)
-    {
-        return Exception { ExceptionCode::InvalidStateError };
-    }
-
-private:
-    EmptyCredentialRequestCoordinatorClient() = default;
-};
-WTF_MAKE_TZONE_ALLOCATED_IMPL(EmptyCredentialRequestCoordinatorClient);
-#endif
-
-class EmptyPluginInfoProvider final : public PluginInfoProvider {
-    void NODELETE refreshPlugins() final { };
-    Vector<PluginInfo> NODELETE pluginInfo(Page&, std::optional<Vector<SupportedPluginIdentifier>>&) final { return { }; }
-    Vector<PluginInfo> NODELETE webVisiblePluginInfo(Page&, const URL&) final { return { }; }
-};
-
 class EmptyPopupMenu : public PopupMenu {
 private:
     void NODELETE show(const IntRect&, LocalFrameView&, int) final { }
@@ -554,54 +435,6 @@ private:
     bool NODELETE enabled() final { return false; }
 
     const Ref<EmptyPopupMenu> m_popup;
-};
-
-class EmptyStorageNamespaceProvider final : public StorageNamespaceProvider {
-    struct EmptyStorageArea : public StorageArea {
-        unsigned NODELETE length() final { return 0; }
-        String NODELETE key(unsigned) final { return { }; }
-        String NODELETE item(const String&) final { return { }; }
-        void NODELETE setItem(LocalFrame&, const String&, const String&, bool&) final { }
-        void NODELETE removeItem(LocalFrame&, const String&) final { }
-        void NODELETE clear(LocalFrame&) final { }
-        bool NODELETE contains(const String&) final { return false; }
-        StorageType NODELETE storageType() const final { return StorageType::Local; }
-        size_t NODELETE memoryBytesUsedByCache() final { return 0; }
-    };
-
-    struct EmptyStorageNamespace final : public StorageNamespace {
-        explicit EmptyStorageNamespace(PAL::SessionID sessionID)
-            : m_sessionID(sessionID)
-        {
-        }
-
-        const SecurityOrigin* NODELETE topLevelOrigin() const final { return nullptr; };
-
-    private:
-        Ref<StorageArea> storageArea(const SecurityOrigin&) final { return adoptRef(*new EmptyStorageArea); }
-        Ref<StorageNamespace> copy(Page&) final { return adoptRef(*new EmptyStorageNamespace { m_sessionID }); }
-        PAL::SessionID NODELETE sessionID() const final { return m_sessionID; }
-        void NODELETE setSessionIDForTesting(PAL::SessionID sessionID) final { m_sessionID = sessionID; };
-
-        PAL::SessionID m_sessionID;
-    };
-
-    Ref<StorageNamespace> createLocalStorageNamespace(unsigned, PAL::SessionID) final;
-    Ref<StorageNamespace> createTransientLocalStorageNamespace(SecurityOrigin&, unsigned, PAL::SessionID) final;
-    RefPtr<StorageNamespace> sessionStorageNamespace(const SecurityOrigin&, Page&, ShouldCreateNamespace) final;
-};
-
-class EmptyUserContentProvider final : public UserContentProvider {
-    void NODELETE forEachUserScript(NOESCAPE const Function<void(DOMWrapperWorld&, const UserScript&)>&) const final { }
-    void NODELETE forEachUserStyleSheet(NOESCAPE const Function<void(const UserStyleSheet&)>&) const final { }
-#if ENABLE(USER_MESSAGE_HANDLERS)
-    void NODELETE forEachUserMessageHandler(NOESCAPE const Function<void(const UserMessageHandlerDescriptor&)>&) const final { }
-#endif
-    bool NODELETE hasBuffersForWorld(const DOMWrapperWorld&) const final { return false; }
-    WebKitBuffer* NODELETE buffer(const DOMWrapperWorld&, const String&) const final { return nullptr; }
-#if ENABLE(CONTENT_EXTENSIONS)
-    const ContentExtensions::ContentExtensionsBackend& NODELETE userContentExtensionBackend() const final { static NeverDestroyed<ContentExtensions::ContentExtensionsBackend> backend; return backend.get(); };
-#endif
 };
 
 class EmptyVisitedLinkStore final : public VisitedLinkStore {
@@ -656,10 +489,6 @@ void EmptyChromeClient::runOpenPanel(LocalFrame&, FileChooser&)
 {
 }
     
-void EmptyChromeClient::showShareSheet(ShareDataWithParsedURL&&, CompletionHandler<void(bool)>&&)
-{
-}
-
 RefPtr<Icon> EmptyChromeClient::createIconForFiles(const Vector<String>& /* filenames */)
 {
     return nullptr;
@@ -1198,48 +1027,8 @@ void NODELETE EmptyEditorClient::registerRedoStep(UndoStep&)
 {
 }
 
-RefPtr<StorageNamespace> EmptyStorageNamespaceProvider::sessionStorageNamespace(const SecurityOrigin&, Page& page, ShouldCreateNamespace)
-{
-    return adoptRef(*new EmptyStorageNamespace { page.sessionID() });
-}
-
-Ref<StorageNamespace> EmptyStorageNamespaceProvider::createLocalStorageNamespace(unsigned, PAL::SessionID sessionID)
-{
-    return adoptRef(*new EmptyStorageNamespace { sessionID });
-}
-
-Ref<StorageNamespace> EmptyStorageNamespaceProvider::createTransientLocalStorageNamespace(SecurityOrigin&, unsigned, PAL::SessionID sessionID)
-{
-    return adoptRef(*new EmptyStorageNamespace { sessionID });
-}
-
 class EmptyStorageSessionProvider final : public StorageSessionProvider {
     NetworkStorageSession* NODELETE storageSession() const final { return nullptr; }
-};
-
-class EmptyBroadcastChannelRegistry final : public BroadcastChannelRegistry {
-public:
-    static Ref<EmptyBroadcastChannelRegistry> create()
-    {
-        return adoptRef(*new EmptyBroadcastChannelRegistry);
-    }
-private:
-    EmptyBroadcastChannelRegistry() = default;
-
-    void NODELETE registerChannel(const PartitionedSecurityOrigin&, const String&, BroadcastChannelIdentifier) final { }
-    void NODELETE unregisterChannel(const PartitionedSecurityOrigin&, const String&, BroadcastChannelIdentifier) final { }
-    void NODELETE postMessage(const PartitionedSecurityOrigin&, const String&, BroadcastChannelIdentifier, Ref<SerializedScriptValue>&&, CompletionHandler<void()>&&) final { }
-};
-
-class EmptySocketProvider final : public SocketProvider {
-public:
-    RefPtr<ThreadableWebSocketChannel> createWebSocketChannel(Document&, WebSocketChannelClient&, IsInitiatedByDedicatedWorker) final { return nullptr; }
-
-    std::pair<RefPtr<WebTransportSession>, Ref<WebTransportSessionPromise>> initializeWebTransportSession(ScriptExecutionContext&, WebTransportSessionClient&, const URL&, const WebTransportOptions&) { return { nullptr, WebTransportSessionPromise::createAndReject() }; }
-
-#if USE(LIBRICE)
-    RefPtr<WebCore::RiceBackend> createRiceBackend(WebCore::RiceBackendClient&) final { return nullptr; }
-#endif
 };
 
 class EmptyHistoryItemClient final : public HistoryItemClient {
@@ -1257,10 +1046,6 @@ PageConfiguration pageConfigurationWithEmptyClients(std::optional<PageIdentifier
         std::nullopt,
         sessionID,
         makeUniqueRef<EmptyEditorClient>(),
-        adoptRef(*new EmptySocketProvider),
-        WebRTCProvider::create(),
-        CacheStorageProvider::create(),
-        adoptRef(*new EmptyUserContentProvider),
         adoptRef(*new EmptyBackForwardClient),
         CookieJar::create(adoptRef(*new EmptyStorageSessionProvider)),
         makeUniqueRef<EmptyProgressTrackerClient>(),
@@ -1273,11 +1058,6 @@ PageConfiguration pageConfigurationWithEmptyClients(std::optional<PageIdentifier
         },
         generateFrameIdentifier(),
         nullptr,
-        makeUniqueRef<DummySpeechRecognitionProvider>(),
-        EmptyBroadcastChannelRegistry::create(),
-        makeUniqueRef<DummyStorageProvider>(),
-        DummyModelPlayerProvider::create(),
-        EmptyBadgeClient::create(),
         EmptyHistoryItemClient::create(),
 #if ENABLE(CONTEXT_MENUS)
         makeUniqueRef<EmptyContextMenuClient>(),
@@ -1286,24 +1066,15 @@ PageConfiguration pageConfigurationWithEmptyClients(std::optional<PageIdentifier
         EmptyPaymentCoordinatorClient::create(),
 #endif
         makeUniqueRef<EmptyChromeClient>(),
-        makeUniqueRef<EmptyCryptoClient>(),
         makeUniqueRef<DocumentSyncClient>()
-#if ENABLE(WEB_AUTHN)
-        , EmptyCredentialRequestCoordinatorClient::create()
-#endif
     };
 
 #if ENABLE(DRAG_SUPPORT)
     pageConfiguration.dragClient = makeUnique<EmptyDragClient>();
 #endif
 
-    pageConfiguration.inspectorBackendClient = makeUnique<EmptyInspectorBackendClient>();
-
     pageConfiguration.diagnosticLoggingClient = makeUnique<EmptyDiagnosticLoggingClient>();
 
-    pageConfiguration.databaseProvider = adoptRef(*new EmptyDatabaseProvider);
-    pageConfiguration.pluginInfoProvider = adoptRef(*new EmptyPluginInfoProvider);
-    pageConfiguration.storageNamespaceProvider = adoptRef(*new EmptyStorageNamespaceProvider);
     pageConfiguration.visitedLinkStore = adoptRef(*new EmptyVisitedLinkStore);
     
 #if ENABLE(ATTACHMENT_ELEMENT)

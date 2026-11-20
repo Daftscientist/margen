@@ -40,7 +40,6 @@ namespace WebCore {
 
 class Document;
 class HTMLDocumentParser;
-class ScriptElement;
 
 class ActiveParserSession {
 public:
@@ -58,9 +57,7 @@ public:
 
     unsigned processedTokens { 0 };
     unsigned processedTokensOnLastCheck { 0 };
-    unsigned processedTokensOnLastYieldBeforeScript { 0 };
     MonotonicTime startTime { MonotonicTime::now() };
-    bool didSeeScript { false };
 };
 
 class HTMLParserScheduler final : public RefCountedAndCanMakeWeakPtr<HTMLParserScheduler> {
@@ -81,13 +78,12 @@ public:
         if (m_documentHasActiveParserYieldTokens) [[unlikely]]
             return true;
 
-        if (session.processedTokens > session.processedTokensOnLastCheck + numberOfTokensBeforeCheckingForYield || session.didSeeScript) [[unlikely]]
+        if (session.processedTokens > session.processedTokensOnLastCheck + numberOfTokensBeforeCheckingForYield) [[unlikely]]
             return checkForYield(session);
 
         ++session.processedTokens;
         return false;
     }
-    bool shouldYieldBeforeExecutingScript(const ScriptElement*, PumpSession&);
 
     void scheduleForResume();
     bool isScheduledForResume() const { return m_isSuspendedWithActiveTimer || m_continueNextChunkTimer.isActive() || m_documentHasActiveParserYieldTokens; }
@@ -120,7 +116,6 @@ private:
     bool checkForYield(PumpSession& session)
     {
         session.processedTokensOnLastCheck = session.processedTokens;
-        session.didSeeScript = false;
 
         Seconds elapsedTime = MonotonicTime::now() - session.startTime;
         return elapsedTime > m_parserTimeLimit;

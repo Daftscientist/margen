@@ -31,7 +31,6 @@
 #include "CommonAtomStrings.h"
 #include "ContainerNodeAlgorithms.h"
 #include "ContainerNodeInlines.h"
-#include "CustomElementReactionQueue.h"
 #include "DocumentInlines.h"
 #include "DocumentQuirks.h"
 #include "Editor.h"
@@ -651,8 +650,6 @@ ExceptionOr<void> ContainerNode::insertBefore(Node& newChild, RefPtr<Node>&& ref
     Ref<ContainerNode> protectedThis(*this);
     Ref next = refChild.releaseNonNull();
 
-    uint64_t beforeScriptExecutionCount = ScriptController::scriptExecutionCount();
-
     NodeVector targets;
     auto removeResult = removeSelfOrChildNodesForInsertion(newChild, targets);
     if (removeResult.hasException())
@@ -660,8 +657,8 @@ ExceptionOr<void> ContainerNode::insertBefore(Node& newChild, RefPtr<Node>&& ref
     if (targets.isEmpty())
         return { };
 
-    if (ScriptController::scriptExecutionCount() != beforeScriptExecutionCount) {
-        // Check conditions again when events in removeSelfOrChildNodesForInsertion executed js.
+    {
+        // Check conditions again: event listeners run by removeSelfOrChildNodesForInsertion may have changed the tree.
         for (auto& child : targets) {
             auto checkAcceptResult = checkAcceptChildGuaranteedNodeTypes(*this, child);
             if (checkAcceptResult.hasException())
@@ -674,8 +671,6 @@ ExceptionOr<void> ContainerNode::insertBefore(Node& newChild, RefPtr<Node>&& ref
                 return { };
         }
     }
-
-    InspectorInstrumentation::willInsertDOMNode(protect(document()), *this);
 
     executeNodeInsertionWithScriptAssertion(*this, targets, next.ptr(), ChildChange::Source::API, ReplacedAllChildren::No, [&](Node& child) {
         child.setTreeScopeRecursively(treeScope());
@@ -761,8 +756,6 @@ ExceptionOr<void> ContainerNode::replaceChild(Node& newChild, Node& oldChild)
     if (validityResult.hasException())
         return validityResult.releaseException();
 
-    uint64_t beforeScriptExecutionCount = ScriptController::scriptExecutionCount();
-
     RefPtr refChild = oldChild.nextSibling();
     if (refChild.get() == &newChild)
         refChild = refChild->nextSibling();
@@ -775,8 +768,8 @@ ExceptionOr<void> ContainerNode::replaceChild(Node& newChild, Node& oldChild)
             return collectResult.releaseException();
     }
 
-    if (ScriptController::scriptExecutionCount() != beforeScriptExecutionCount) {
-        // Check conditions again when events in removeSelfOrChildNodesForInsertion executed js.
+    {
+        // Check conditions again: event listeners run by removeSelfOrChildNodesForInsertion may have changed the tree.
         for (auto& child : targets) {
             validityResult = checkPreReplacementValidity(*this, child, oldChild, ShouldValidateChildParent::No);
             if (validityResult.hasException())
@@ -788,7 +781,6 @@ ExceptionOr<void> ContainerNode::replaceChild(Node& newChild, Node& oldChild)
             if (child->parentNode())
                 return { };
         }
-        beforeScriptExecutionCount = ScriptController::scriptExecutionCount();
     }
 
     // Remove the node we're replacing.
@@ -802,8 +794,8 @@ ExceptionOr<void> ContainerNode::replaceChild(Node& newChild, Node& oldChild)
         if (removeResult.hasException())
             return removeResult.releaseException();
 
-        if (ScriptController::scriptExecutionCount() != beforeScriptExecutionCount) {
-            // Check conditions again because events in removeChildWithMutationStatus executed js.
+        {
+            // Check conditions again: event listeners run by removeChild may have changed the tree.
             for (auto& child : targets) {
                 validityResult = checkPreReplacementValidity(*this, child, oldChild, ShouldValidateChildParent::No);
                 if (validityResult.hasException())
@@ -817,8 +809,6 @@ ExceptionOr<void> ContainerNode::replaceChild(Node& newChild, Node& oldChild)
             }
         }
     }
-
-    InspectorInstrumentation::willInsertDOMNode(protect(document()), *this);
 
     executeNodeInsertionWithScriptAssertion(*this, targets, refChild.get(), ChildChange::Source::API, ReplacedAllChildren::No, [&](Node& child) {
         child.setTreeScopeRecursively(treeScope());
@@ -866,8 +856,6 @@ ExceptionOr<void> ContainerNode::removeChild(Node& oldChild)
 
 void ContainerNode::removeBetween(Node* previousChild, Node* nextChild, Node& oldChild)
 {
-    InspectorInstrumentation::didRemoveDOMNode(Ref<Document> { oldChild.document() }, oldChild);
-
     ScriptDisallowedScope::InMainThread scriptDisallowedScope;
 
     ASSERT(oldChild.parentNode() == this);
@@ -921,8 +909,6 @@ void ContainerNode::replaceAll(Node* node)
         appendChildWithoutPreInsertionValidityCheck(*node);
         return;
     }
-
-    InspectorInstrumentation::willInsertDOMNode(protect(document()), *this);
 
     Ref protectedThis { *this };
     ChildListMutationScope mutation(*this);
@@ -986,8 +972,6 @@ ExceptionOr<void> ContainerNode::appendChildWithoutPreInsertionValidityCheck(Nod
 {
     Ref protectedThis { *this };
 
-    uint64_t beforeScriptExecutionCount = ScriptController::scriptExecutionCount();
-
     NodeVector targets;
     auto removeResult = removeSelfOrChildNodesForInsertion(newChild, targets);
     if (removeResult.hasException())
@@ -996,8 +980,8 @@ ExceptionOr<void> ContainerNode::appendChildWithoutPreInsertionValidityCheck(Nod
     if (targets.isEmpty())
         return { };
 
-    if (ScriptController::scriptExecutionCount() != beforeScriptExecutionCount) {
-        // Check conditions when events in removeSelfOrChildNodesForInsertion executed js.
+    {
+        // Check conditions again: event listeners run by removeSelfOrChildNodesForInsertion may have changed the tree.
         for (auto& child : targets) {
             auto nodeTypeResult = checkAcceptChildGuaranteedNodeTypes(*this, child);
             if (nodeTypeResult.hasException())
@@ -1008,8 +992,6 @@ ExceptionOr<void> ContainerNode::appendChildWithoutPreInsertionValidityCheck(Nod
                 return { };
         }
     }
-
-    InspectorInstrumentation::willInsertDOMNode(protect(document()), *this);
 
     executeNodeInsertionWithScriptAssertion(*this, targets, nullptr, ChildChange::Source::API, ReplacedAllChildren::No, [&](Node& child) {
         child.setTreeScopeRecursively(treeScope());
@@ -1022,8 +1004,6 @@ ExceptionOr<void> ContainerNode::appendChildWithoutPreInsertionValidityCheck(Nod
 
 ExceptionOr<void> ContainerNode::insertChildrenBeforeWithoutPreInsertionValidityCheck(NodeVector&& newChildren, Node* nextChild)
 {
-    uint64_t beforeScriptExecutionCount = ScriptController::scriptExecutionCount();
-
     RefPtr refChild = nextChild;
     for (auto& child : newChildren) {
         if (RefPtr oldParent = child->parentNode()) {
@@ -1034,8 +1014,8 @@ ExceptionOr<void> ContainerNode::insertChildrenBeforeWithoutPreInsertionValidity
         }
     }
 
-    if (ScriptController::scriptExecutionCount() != beforeScriptExecutionCount) {
-        // Check conditions when events in removeChild executed js.
+    {
+        // Check conditions again: event listeners run by removeChild may have changed the tree.
         for (auto& child : newChildren) {
             auto nodeTypeResult = checkAcceptChildGuaranteedNodeTypes(*this, child);
             if (nodeTypeResult.hasException())
@@ -1049,8 +1029,6 @@ ExceptionOr<void> ContainerNode::insertChildrenBeforeWithoutPreInsertionValidity
 
     if (refChild && refChild->parentNode() != this)
         return { };
-
-    InspectorInstrumentation::willInsertDOMNode(protect(document()), *this);
 
     executeNodeInsertionWithScriptAssertion(*this, newChildren, refChild.get(), ChildChange::Source::API, ReplacedAllChildren::No, [&](auto& child) {
         child->setTreeScopeRecursively(treeScope());
@@ -1256,8 +1234,6 @@ static void dispatchChildRemovalEvents(Ref<Node>& child)
 {
     ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isEventDispatchAllowedInSubtree(child));
     Ref<Document> document = child->document();
-    InspectorInstrumentation::willRemoveDOMNode(document, child.get());
-
     if (child->isInShadowTree() || document->shouldNotFireMutationEvents())
         return;
 
@@ -1512,18 +1488,10 @@ ExceptionOr<void> ContainerNode::moveBefore(Node& node, RefPtr<Node>&& refChild)
         ChildListMutationScope(*this).childAdded(node);
     }
 
-    auto newParentIsConnected = isConnected();
-
     // FIXME(281223): Need to recurse into shadow trees.
     for (RefPtr inclusiveDescendant = &node; inclusiveDescendant; inclusiveDescendant = NodeTraversal::next(*inclusiveDescendant, &node)) {
         bool isSubtreeRoot = inclusiveDescendant.get() == &node;
-
         inclusiveDescendant->movingSteps(isSubtreeRoot, *oldParent);
-
-        if (newParentIsConnected) {
-            if (RefPtr element = dynamicDowncast<Element>(*inclusiveDescendant); element && element->isDefinedCustomElement())
-                CustomElementReactionQueue::enqueueConnectedMoveCallbackIfNeeded(*element);
-        }
     }
 
     // FIXME: Add a new type for ChildChange.

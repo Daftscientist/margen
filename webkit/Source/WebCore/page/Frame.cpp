@@ -33,7 +33,6 @@
 #include "FrameLoader.h"
 #include "FrameLoaderClient.h"
 #include "HTMLFrameOwnerElement.h"
-#include "HTMLIFrameElement.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrameView.h"
 #include "NavigationScheduler.h"
@@ -116,7 +115,6 @@ Frame::Frame(Page& page, FrameIdentifier frameID, FrameType frameType, HTMLFrame
     : m_page(page)
     , m_frameID(frameID)
     , m_treeNode(*this, addToFrameTree == AddToFrameTree::Yes ? parent : nullptr)
-    , m_windowProxy(WindowProxy::create(*this))
     , m_ownerElement(ownerElement)
     , m_mainFrame(parent ? page.mainFrame() : *this)
     , m_settings(page.settings())
@@ -142,17 +140,11 @@ Frame::Frame(Page& page, FrameIdentifier frameID, FrameType frameType, HTMLFrame
 
 Frame::~Frame()
 {
-    protect(windowProxy())->detachFromFrame();
     protect(navigationScheduler())->cancel();
 
 #if ASSERT_ENABLED
     FrameLifetimeVerifier::singleton().frameDestroyed(*this);
 #endif
-}
-
-void Frame::resetWindowProxy()
-{
-    m_windowProxy = WindowProxy::create(*this);
 }
 
 void Frame::detachFromPage()
@@ -175,28 +167,6 @@ void Frame::disconnectOwnerElement()
     }
 
     frameWasDisconnectedFromOwner();
-}
-
-void Frame::takeWindowProxyAndOpenerFrom(Frame& frame)
-{
-    ASSERT(is<LocalDOMWindow>(window()) != is<LocalDOMWindow>(frame.window()) || page() != frame.page());
-    ASSERT(m_windowProxy->frame() == this);
-    protect(windowProxy())->detachFromFrame();
-    m_windowProxy = frame.windowProxy();
-    frame.resetWindowProxy();
-    protect(windowProxy())->replaceFrame(*this);
-
-    ASSERT(!m_opener);
-    m_opener = frame.m_opener;
-    if (m_opener)
-        m_opener->m_openedFrames.add(*this);
-
-    for (Ref opened : frame.m_openedFrames) {
-        ASSERT(opened->m_opener.get() == &frame);
-        opened->m_opener = *this;
-        m_openedFrames.add(opened);
-    }
-    frame.m_openedFrames.clear();
 }
 
 std::optional<uint64_t> Frame::indexInFrameTreeSiblings() const
@@ -321,9 +291,7 @@ std::optional<OwnerPermissionsPolicyData> Frame::ownerPermissionsPolicy() const
     auto documentOrigin = protect(owner->document())->securityOrigin().data();
     auto documentPolicy = protect(owner->document())->permissionsPolicy();
 
-    RefPtr iframe = dynamicDowncast<HTMLIFrameElement>(owner);
-    auto containerPolicy = iframe ? PermissionsPolicy::processPermissionsPolicyAttribute(*iframe) : PermissionsPolicy::PolicyDirective { };
-    return OwnerPermissionsPolicyData { WTF::move(documentOrigin), WTF::move(documentPolicy), WTF::move(containerPolicy) };
+    return OwnerPermissionsPolicyData { WTF::move(documentOrigin), WTF::move(documentPolicy), PermissionsPolicy::PolicyDirective { } };
 }
 
 void Frame::updateSandboxFlags(SandboxFlags flags, NotifyUIProcess notifyUIProcess)

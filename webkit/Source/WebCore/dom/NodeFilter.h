@@ -79,6 +79,4 @@ public:
     };
 };
 
-inline WebCoreOpaqueRoot root(NodeFilter* filter) { return WebCoreOpaqueRoot { filter }; }
-
 } // namespace WebCore

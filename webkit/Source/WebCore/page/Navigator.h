@@ -21,20 +21,13 @@
 
 #include <WebCore/LocalDOMWindowProperty.h>
 #include <WebCore/NavigatorBase.h>
-#include <WebCore/ShareData.h>
 #include <WebCore/Supplementable.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
 
-class Blob;
-class DeferredPromise;
-class DOMMimeTypeArray;
-class DOMPluginArray;
 class Page;
-class ShareDataReader;
-class NavigatorUAData;
 
 class Navigator final
     : public NavigatorBase
@@ -49,18 +42,12 @@ public:
     virtual ~Navigator();
 
     String appVersion() const;
-    DOMPluginArray& plugins();
-    DOMMimeTypeArray& mimeTypes();
-    bool pdfViewerEnabled();
     bool cookieEnabled() const;
     bool javaEnabled() const { return false; }
     const String& userAgent() const final;
     String platform() const final;
     void userAgentChanged();
     bool onLine() const final;
-    bool canShare(Document&, const ShareData&);
-    void share(Document&, const ShareData&, Ref<DeferredPromise>&&);
-    NavigatorUAData& userAgentData() const;
     
 #if ENABLE(NAVIGATOR_STANDALONE)
     bool NODELETE standalone() const;
@@ -68,30 +55,15 @@ public:
 
     int NODELETE maxTouchPoints() const;
 
-    WEBCORE_EXPORT GPU* gpu();
-
     Page* NODELETE page();
 
     const Document* NODELETE document() const;
     Document* document();
 
-    void setAppBadge(ScriptExecutionContext&, std::optional<unsigned long long>, Ref<DeferredPromise>&&);
-    void clearAppBadge(ScriptExecutionContext&, Ref<DeferredPromise>&&);
-
 private:
-    void showShareData(ExceptionOr<ShareDataWithParsedURL&>, Ref<DeferredPromise>&&);
     explicit Navigator(ScriptExecutionContext*, LocalDOMWindow&);
 
-    void initializePluginAndMimeTypeArrays();
-
-    mutable RefPtr<ShareDataReader> m_loader;
-    mutable bool m_hasPendingShare { false };
-    mutable bool m_pdfViewerEnabled { false };
-    mutable RefPtr<DOMPluginArray> m_plugins;
-    mutable RefPtr<DOMMimeTypeArray> m_mimeTypes;
     mutable String m_userAgent;
     mutable String m_platform;
-    mutable RefPtr<NavigatorUAData> m_navigatorUAData;
-    RefPtr<GPU> m_gpuForWebGPU;
 };
 }

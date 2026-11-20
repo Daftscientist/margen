@@ -71,16 +71,6 @@ private:
 
     CSSStyleSheet* NODELETE styleSheet() const final { return m_styleSheet.get(); }
 
-    // CSSStyleSheet::item() lazily creates the child wrappers, so it must not be reached from the
-    // GC marker threads; the sheet is the list's opaque root anyway.
-    WebCoreOpaqueRoot opaqueRootForGCThread() const final
-    {
-        SUPPRESS_UNCOUNTED_LOCAL CSSStyleSheet* styleSheet = m_styleSheet.get();
-        if (!styleSheet)
-            return WebCoreOpaqueRoot { nullptr };
-        return styleSheet->opaqueRootForGCThread();
-    }
-
     SingleThreadWeakPtr<CSSStyleSheet> m_styleSheet;
 };
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleSheetCSSRuleList);
@@ -286,21 +276,7 @@ void CSSStyleSheet::forEachStyleScope(NOESCAPE const Function<void(Style::Scope&
 
 void CSSStyleSheet::clearOwnerNode()
 {
-    Locker locker { m_opaqueRootLockForGC };
     m_ownerNode = nullptr;
-}
-
-WebCoreOpaqueRoot CSSStyleSheet::opaqueRootForGCThread()
-{
-    Locker locker { m_opaqueRootLockForGC };
-    if (m_ownerNode)
-        return root(m_ownerNode.get());
-    if (SUPPRESS_UNCOUNTED_LOCAL SUPPRESS_UNCHECKED_LOCAL CSSImportRule* ownerRule = m_ownerRule.get()) {
-        Locker ruleLocker { ownerRule->opaqueRootLockForGC() };
-        if (auto* parentSheet = ownerRule->parentStyleSheet())
-            return parentSheet->opaqueRootForGCThread();
-    }
-    return WebCoreOpaqueRoot { this };
 }
 
 CSSImportRule* CSSStyleSheet::ownerRule() const
@@ -310,7 +286,6 @@ CSSImportRule* CSSStyleSheet::ownerRule() const
 
 void CSSStyleSheet::clearOwnerRule()
 {
-    Locker locker { m_opaqueRootLockForGC };
     m_ownerRule = nullptr;
 }
 
@@ -555,15 +530,6 @@ String CSSStyleSheet::cssText(const CSS::SerializationContext& context)
         result.append(ruleText);
     }
     return result.toString();
-}
-
-// https://w3c.github.io/csswg-drafts/cssom-1/#dom-cssstylesheet-replace
-void CSSStyleSheet::replace(String&& text, Ref<DeferredPromise>&& promise)
-{
-    auto result = replaceSync(WTF::move(text));
-    if (result.hasException())
-        promise->reject(result.releaseException());
-    promise->resolve<IDLInterface<CSSStyleSheet>>(*this);
 }
 
 // https://w3c.github.io/csswg-drafts/cssom-1/#dom-cssstylesheet-replacesync

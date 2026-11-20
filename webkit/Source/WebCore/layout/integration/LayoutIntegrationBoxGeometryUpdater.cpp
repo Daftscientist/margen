@@ -42,13 +42,9 @@
 #include "RenderButton.h"
 #include "RenderDeprecatedFlexibleBox.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderEmbeddedObject.h"
 #include "RenderFileUploadControl.h"
 #include "RenderFlexibleBox.h"
-#include "RenderFrameSet.h"
 #include "RenderGrid.h"
-#include "RenderHTMLCanvas.h"
-#include "RenderIFrame.h"
 #include "RenderImage.h"
 #include "RenderInline.h"
 #include "RenderLayer.h"
@@ -384,10 +380,7 @@ static std::optional<LayoutUnit> baselineForBox(const RenderBox& renderBox)
         return { };
 
     bool noBoxBaseline = isAnyOf<
-        RenderIFrame,
-        RenderEmbeddedObject,
         LegacyRenderSVGRoot,
-        RenderHTMLCanvas,
         RenderViewTransitionCapture,
         RenderTextControlMultiLine,
 #if ENABLE(MODEL_ELEMENT)

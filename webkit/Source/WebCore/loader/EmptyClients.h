@@ -29,7 +29,6 @@
 #pragma once
 
 #include <WebCore/ChromeClient.h>
-#include <WebCore/CryptoClient.h>
 #include <WebCore/ExceptionOr.h>
 #include <WebCore/FocusOptions.h>
 #include <WebCore/PageIdentifier.h>
@@ -87,7 +86,7 @@ class EmptyChromeClient : public ChromeClient {
 
     void setResizable(bool) final { }
 
-    void addMessageToConsole(JSC::MessageSource, JSC::MessageLevel, const String&, unsigned, unsigned, const String&) final { }
+    void addMessageToConsole(MessageSource, MessageLevel, const String&, unsigned, unsigned, const String&) final { }
 
     bool canRunBeforeUnloadConfirmPanel() final { return false; }
     bool runBeforeUnloadConfirmPanel(String&&, LocalFrame&) final { return true; }
@@ -138,8 +137,6 @@ class EmptyChromeClient : public ChromeClient {
 
     void print(LocalFrame&, const StringWithDirection&) final { }
 
-    void exceededDatabaseQuota(LocalFrame&, const String&, DatabaseDetails) final { }
-
     RefPtr<ColorChooser> createColorChooser(ColorChooserClient&, const Color&) override;
 
     RefPtr<DataListSuggestionPicker> createDataListSuggestionPicker(DataListSuggestionsClient&) final;
@@ -153,7 +150,6 @@ class EmptyChromeClient : public ChromeClient {
     DisplayRefreshMonitorFactory* NODELETE displayRefreshMonitorFactory() const final;
 
     void NODELETE runOpenPanel(LocalFrame&, FileChooser&) override;
-    void NODELETE showShareSheet(ShareDataWithParsedURL&&, CompletionHandler<void(bool)>&&) final;
     void loadIconForFiles(const Vector<String>&, FileIconLoader&) final { }
 
     void elementDidFocus(Element&, const FocusOptions&) override { }
@@ -232,9 +228,5 @@ WEBCORE_EXPORT PageConfiguration pageConfigurationWithEmptyClients(std::optional
 
 // Margen: the empty editor client forwards keyboard events (key bindings are the embedder's job in WebCore) to this handler.
 WEBCORE_EXPORT void setEmptyEditorKeyboardEventHandler(void (*)(KeyboardEvent&));
-
-class EmptyCryptoClient: public CryptoClient {
-    WTF_MAKE_TZONE_ALLOCATED(EmptyCryptoClient);
-};
 
 }

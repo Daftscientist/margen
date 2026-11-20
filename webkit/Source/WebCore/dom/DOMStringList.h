@@ -69,6 +69,4 @@ private:
     Vector<String> m_strings;
 };
 
-inline WebCoreOpaqueRoot root(DOMStringList* list) { return WebCoreOpaqueRoot { list }; }
-
 } // namespace WebCore

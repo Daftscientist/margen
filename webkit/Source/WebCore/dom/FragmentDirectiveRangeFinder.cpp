@@ -33,15 +33,11 @@
 #include "DocumentType.h"
 #include "Editor.h"
 #include "FragmentDirectiveUtilities.h"
-#include "HTMLAudioElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLMeterElement.h"
-#include "HTMLObjectElement.h"
 #include "HTMLProgressElement.h"
 #include "HTMLScriptElement.h"
 #include "HTMLStyleElement.h"
-#include "HTMLVideoElement.h"
 #include "ICUSearcher.h"
 #include "NodeRenderStyle.h"
 #include "NodeTraversal.h"
@@ -72,14 +68,8 @@ static bool NODELETE isSearchInvisible(const Node& node)
     // FIXME: Is a select element whose multiple content attribute is absent.
 
     return isAnyOf<
-#if ENABLE(VIDEO)
-        HTMLVideoElement,
-        HTMLAudioElement,
-#endif // ENABLE(VIDEO)
-        HTMLIFrameElement,
         HTMLImageElement,
         HTMLMeterElement,
-        HTMLObjectElement,
         HTMLProgressElement,
         HTMLStyleElement,
         HTMLScriptElement

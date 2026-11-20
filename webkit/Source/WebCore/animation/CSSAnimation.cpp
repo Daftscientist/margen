@@ -50,8 +50,6 @@ Ref<CSSAnimation> CSSAnimation::create(const Styleable& owningElement, Style::An
     auto result = adoptRef(*new CSSAnimation(owningElement, WTF::move(*name), WTF::move(backingStyleAnimation), backingStyleZoomForLength));
     result->initialize(oldStyle, newStyle, resolutionContext);
 
-    InspectorInstrumentation::didCreateWebAnimation(result.get());
-
     return result;
 }
 

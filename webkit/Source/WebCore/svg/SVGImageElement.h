@@ -55,7 +55,6 @@ public:
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGImageElement, SVGGraphicsElement, SVGURIReference>;
 
-    void decode(Ref<DeferredPromise>&&);
 
 private:
     SVGImageElement(const QualifiedName&, Document&);

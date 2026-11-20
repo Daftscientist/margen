@@ -44,7 +44,6 @@ public:
     bool addToSetLike(const AtomString& state);
     bool removeFromSetLike(const AtomString& state);
     void clearFromSetLike();
-    void initializeSetLike(DOMSetAdapter&) { };
 
     bool NODELETE has(const AtomString&) const;
 

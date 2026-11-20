@@ -94,14 +94,6 @@ void CrossOriginPreflightChecker::validatePreflightResponse(DocumentThreadableLo
         return;
     }
 
-    // FIXME: <https://webkit.org/b/164889> Web Inspector: Show Preflight Request information in inspector
-    // This is only showing success preflight requests and responses but we should show network events
-    // for preflight failures and distinguish them better from non-preflight requests.
-    NetworkLoadMetrics emptyMetrics;
-    RefPtr documentLoader = frame->loader().documentLoader();
-    InspectorInstrumentation::didReceiveResourceResponse(*frame, *identifier, documentLoader.get(), response, nullptr);
-    InspectorInstrumentation::didFinishLoading(frame.get(), documentLoader.get(), *identifier, emptyMetrics, nullptr);
-
     loader.preflightSuccess(WTF::move(request));
 }
 
@@ -147,7 +139,6 @@ void CrossOriginPreflightChecker::startPreflight()
     ResourceLoaderOptions options;
     options.referrerPolicy = loader->options().referrerPolicy;
     options.contentSecurityPolicyImposition = ContentSecurityPolicyImposition::SkipPolicyCheck;
-    options.serviceWorkersMode = ServiceWorkersMode::None;
     options.initiatorContext = loader->options().initiatorContext;
 
     bool includeFetchMetadata = !loaderDocument->quirks().shouldDisableFetchMetadata();

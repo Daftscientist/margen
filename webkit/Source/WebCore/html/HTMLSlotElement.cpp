@@ -221,8 +221,6 @@ void HTMLSlotElement::enqueueSlotChangeEvent()
         m_inSignalSlotList = true;
         MutationObserver::enqueueSlotChangeEvent(*this);
     }
-
-    InspectorInstrumentation::didChangeAssignedNodes(*this);
 }
 
 void HTMLSlotElement::dispatchSlotChangeEvent()

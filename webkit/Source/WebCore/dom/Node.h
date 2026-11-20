@@ -75,7 +75,6 @@ class SVGQualifiedName;
 class ShadowRoot;
 class TouchEvent;
 class TreeScope;
-class WebCoreOpaqueRoot;
 
 struct SerializedNode;
 
@@ -308,8 +307,6 @@ public:
         bool composed;
     };
     Node& NODELETE getRootNode(const GetRootNodeOptions&) const;
-
-    inline WebCoreOpaqueRoot opaqueRoot() const final { return WebCoreOpaqueRoot { m_shadowIncludingRoot }; }
 
     template<typename T, typename Task> static void queueTaskKeepingNodeAlive(T&, TaskSource, Task&&);
     void queueTaskToDispatchEvent(TaskSource, Ref<Event>&&);
@@ -801,8 +798,6 @@ private:
     void moveNodeToNewDocumentFastCase(Document& oldDocument, Document& newDocument);
     void moveNodeToNewDocumentSlowCase(Document& oldDocument, Document& newDocument);
     void adoptCustomElementRegistryIntoScopedRegistryDocument();
-
-    WEBCORE_EXPORT void notifyInspectorOfRendererChange();
 
 #if ASSERT_ENABLED
     mutable bool m_inRemovedLastRefFunction { false };

@@ -41,7 +41,6 @@
 #include <WebCore/BlobRegistry.h>
 #include <WebCore/Color.h>
 #include <WebCore/LoaderStrategy.h>
-#include <WebCore/MediaStrategy.h>
 #include <WebCore/PasteboardItemInfo.h>
 #include <WebCore/PasteboardStrategy.h>
 #include <WebCore/PlatformStrategies.h>
@@ -72,18 +71,10 @@ public:
     void writeBlobsToTemporaryFilesForIndexedDB(const Vector<String>&, CompletionHandler<void(Vector<String>&&)>&&) final { }
 };
 
-class MargenMediaStrategy final : public MediaStrategy {
-public:
-#if ENABLE(WEB_AUDIO)
-    Ref<AudioDestination> createAudioDestination(const AudioDestinationCreationOptions&) final { RELEASE_ASSERT_NOT_REACHED(); }
-#endif
-};
-
 class MargenPlatformStrategies final : public PlatformStrategies {
 private:
     LoaderStrategy* createLoaderStrategy() final { return Margen::createLoaderStrategy(); }
     PasteboardStrategy* createPasteboardStrategy() final { return Margen::createPasteboardStrategy(); }
-    MediaStrategy* createMediaStrategy() final { return new MargenMediaStrategy; }
     BlobRegistry* createBlobRegistry() final { return new MargenBlobRegistry; }
 #if ENABLE(DECLARATIVE_WEB_PUSH)
     PushStrategy* createPushStrategy() final { return nullptr; }

@@ -28,7 +28,6 @@
 #include "BoundaryPointInlines.h"
 #include "Comment.h"
 #include "ContainerNodeInlines.h"
-#include "CustomElementReactionQueue.h"
 #include "DOMRect.h"
 #include "DOMRectList.h"
 #include "DocumentFragment.h"
@@ -49,7 +48,6 @@
 #include "ScopedEventQueue.h"
 #include "ShadowRoot.h"
 #include "TextIterator.h"
-#include "TrustedType.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "VisibleUnits.h"
 #include "markup.h"
@@ -343,10 +341,7 @@ ExceptionOr<RefPtr<DocumentFragment>> Range::processContents(ActionType action)
         return fragment;
     }
 
-    Vector<Ref<Element>> elementsToUpgrade;
     {
-        CustomElementReactionStack customElementsReactionHoldingTank(protect(commonRoot->document())->globalObject());
-
         // Since mutation events can modify the range during the process, the boundary points need to be saved.
         RangeBoundaryPoint originalStart(m_start);
         RangeBoundaryPoint originalEnd(m_end);
@@ -439,18 +434,7 @@ ExceptionOr<RefPtr<DocumentFragment>> Range::processContents(ActionType action)
             if (result.hasException())
                 return result.releaseException();
         }
-
-        HashSet<Ref<Element>> elementSet;
-        for (Ref element : customElementsReactionHoldingTank.takeElements())
-            elementSet.add(element.get());
-        if (!elementSet.isEmpty()) {
-            for (Ref element : descendantsOfType<Element>(*fragment)) {
-                if (elementSet.contains(element.get()))
-                    elementsToUpgrade.append(element.get());
-            }
-        }
     }
-    CustomElementReactionQueue::enqueueElementsOnAppropriateElementQueue(elementsToUpgrade);
 
     return fragment;
 }
@@ -741,14 +725,9 @@ String Range::toString() const
 }
 
 // https://w3c.github.io/DOM-Parsing/#widl-Range-createContextualFragment-DocumentFragment-DOMString-fragment
-ExceptionOr<Ref<DocumentFragment>> Range::createContextualFragment(Variant<Ref<TrustedHTML>, String>&& markup)
+ExceptionOr<Ref<DocumentFragment>> Range::createContextualFragment(const String& markup)
 {
     Ref node = startContainer();
-    auto stringValueHolder = trustedTypeCompliantString(protect(node->document().contextDocument()), WTF::move(markup), "Range createContextualFragment"_s);
-
-    if (stringValueHolder.hasException())
-        return stringValueHolder.releaseException();
-
     RefPtr<Element> element;
     if (isAnyOf<Document, DocumentFragment>(node))
         element = nullptr;
@@ -758,7 +737,7 @@ ExceptionOr<Ref<DocumentFragment>> Range::createContextualFragment(Variant<Ref<T
         element = node->parentElement();
     if (!element || (element->document().isHTMLDocument() && is<HTMLHtmlElement>(*element)))
         element = HTMLBodyElement::create(protect(node->document()));
-    return WebCore::createContextualFragment(*element, stringValueHolder.releaseReturnValue(), { ParserContentPolicy::AllowScriptingContent, ParserContentPolicy::DoNotMarkAlreadyStarted });
+    return WebCore::createContextualFragment(*element, markup, { ParserContentPolicy::AllowScriptingContent, ParserContentPolicy::DoNotMarkAlreadyStarted });
 }
 
 ExceptionOr<RefPtr<Node>> Range::checkNodeOffsetPair(Node& node, unsigned offset)
@@ -1176,13 +1155,6 @@ RefPtr<Range> createLiveRange(const std::optional<SimpleRange>& range)
     if (!range)
         return nullptr;
     return createLiveRange(*range);
-}
-
-void Range::visitNodesInGCThread(JSC::AbstractSlotVisitor& visitor) const
-{
-    Locker locker { m_boundaryPointLock };
-    addWebCoreOpaqueRoot(visitor, m_start.container());
-    addWebCoreOpaqueRoot(visitor, m_end.container());
 }
 
 } // namespace WebCore

@@ -34,7 +34,6 @@
 
 namespace WebCore {
 
-class DeferredPromise;
 class Document;
 class ImageLoader;
 class Page;
@@ -78,8 +77,6 @@ public:
     CachedImage* image() const { return m_image.get(); }
     void clearImage(); // Cancels pending load events, and doesn't dispatch new ones.
     
-    size_t pendingDecodePromisesCountForTesting() const { return m_decodingPromises.size(); }
-    void decode(Ref<DeferredPromise>&&);
 
     void setLoadManually(bool loadManually) { m_loadManually = loadManually; }
     void setElementIsUserAgentShadowRootResource(bool value) { m_elementIsUserAgentShadowRootResource = value; }
@@ -120,10 +117,6 @@ private:
     void clearImageWithoutConsideringPendingLoadEvent();
     void clearFailedLoadURL();
 
-    bool hasPendingDecodePromises() const { return !m_decodingPromises.isEmpty(); }
-    void resolveDecodePromises();
-    void rejectDecodePromises(ASCIILiteral message);
-    void decode();
     
     void timerFired();
 
@@ -137,7 +130,6 @@ private:
     RefPtr<Element> m_protectedElement;
     String m_failedLoadURL;
     String m_pendingURL;
-    Vector<Ref<DeferredPromise>> m_decodingPromises;
     bool m_hasPendingBeforeLoadEvent : 1;
     bool m_hasPendingLoadEvent : 1;
     bool m_hasPendingErrorEvent : 1;

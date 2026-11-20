@@ -24,8 +24,9 @@
  */
 
 /*
- * Margen: derived from JavaScriptCore/runtime/ConsoleTypes.h (WebKitGTK 2.54.3). Modified for Margen on
- * 2026-11-20: moved from namespace JSC into WebCore (JavaScriptCore is removed). The licence above applies.
+ * Margen: derived from runtime/ConsoleTypes.h of WebKit's JavaScript engine (WebKitGTK 2.54.3). Modified for
+ * Margen on 2026-11-20: moved from namespace JSC into WebCore (the JavaScript engine is removed). The licence
+ * above applies.
  */
 
 #pragma once

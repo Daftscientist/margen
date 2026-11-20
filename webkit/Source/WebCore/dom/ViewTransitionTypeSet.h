@@ -42,8 +42,6 @@ public:
         return adoptRef(*new ViewTransitionTypeSet(document, WTF::move(initialActiveTypes)));
     }
 
-    void initializeSetLike(DOMSetAdapter&) const;
-
     void clearFromSetLike();
     void addToSetLike(const AtomString&);
     bool removeFromSetLike(const AtomString&);

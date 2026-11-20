@@ -30,14 +30,12 @@
 #include <wtf/Function.h>
 #include <wtf/MonotonicTime.h>
 #include <wtf/Noncopyable.h>
+#include <wtf/RefCounted.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/UUID.h>
 #include <wtf/Vector.h>
 #include <wtf/WeakHashSet.h>
 
-namespace JSC {
-class VM;
-}
 namespace WebCore {
 
 class Document;
@@ -65,7 +63,7 @@ struct UserGestureTokenData {
     }
 };
 
-class UserGestureToken : public JSC::CrossTaskToken {
+class UserGestureToken : public RefCounted<UserGestureToken> {
 public:
     using GestureScope = WebCore::GestureScope;
 
@@ -107,10 +105,6 @@ public:
     void resetScope() { m_data.scope = GestureScope::All; }
     GestureScope scope() const { return m_data.scope; }
 
-    // Expand the following methods if more propagation sources are added later.
-    enum class ShouldPropagateToMicroTask : bool { No, Yes };
-    void setShouldPropagateToMicroTask(ShouldPropagateToMicroTask is) { CrossTaskToken::setShouldPropagateToMicroTask(is == ShouldPropagateToMicroTask::Yes); }
-
     bool hasExpired(Seconds expirationInterval) const
     {
         return m_data.hasExpired(expirationInterval);
@@ -125,8 +119,6 @@ public:
     bool NODELETE isValidForDocument(const Document&) const;
 
     void forEachImpactedDocument(Function<void(Document&)>&&);
-
-    RefPtr<JSC::MicrotaskDispatcher> createMicrotaskDispatcher(JSC::VM&, JSC::JSGlobalObject*) override;
 
     const UserGestureTokenData& data() const { return m_data; }
 
@@ -151,7 +143,7 @@ public:
     using ProcessInteractionStyle = WebCore::ProcessInteractionStyle;
     WEBCORE_EXPORT explicit UserGestureIndicator(const UserGestureTokenData&, Document*);
     WEBCORE_EXPORT explicit UserGestureIndicator(std::optional<IsProcessingUserGesture>, Document* = nullptr, UserGestureType = UserGestureType::ActivationTriggering, ProcessInteractionStyle = ProcessInteractionStyle::Immediate, std::optional<WTF::UUID> authorizationToken = std::nullopt, CanRequestDOMPaste = CanRequestDOMPaste::Yes, MonotonicTime startTime = MonotonicTime::now(), DOMPasteAccessPolicy = DOMPasteAccessPolicy::NotRequestedYet, GestureScope = GestureScope::All);
-    WEBCORE_EXPORT explicit UserGestureIndicator(RefPtr<UserGestureToken>, UserGestureToken::GestureScope = UserGestureToken::GestureScope::All, UserGestureToken::ShouldPropagateToMicroTask = UserGestureToken::ShouldPropagateToMicroTask::No);
+    WEBCORE_EXPORT explicit UserGestureIndicator(RefPtr<UserGestureToken>, UserGestureToken::GestureScope = UserGestureToken::GestureScope::All);
     WEBCORE_EXPORT ~UserGestureIndicator();
 
     WEBCORE_EXPORT std::optional<WTF::UUID> authorizationToken() const;

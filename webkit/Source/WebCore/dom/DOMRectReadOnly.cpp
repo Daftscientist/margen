@@ -36,10 +36,5 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(DOMRectReadOnly);
 
-WebCoreOpaqueRoot root(DOMRectReadOnly* rect)
-{
-    return WebCoreOpaqueRoot { rect };
-}
-
 } // namespace WebCore
 

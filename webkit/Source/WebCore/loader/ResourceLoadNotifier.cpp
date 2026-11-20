@@ -104,7 +104,6 @@ void ResourceLoadNotifier::didFailToLoad(ResourceLoader& loader, ResourceLoaderI
     if (!error.isNull())
         frame->loader().client().dispatchDidFailLoading(protect(loader.documentLoader()), identifier, error);
 
-    InspectorInstrumentation::didFailLoading(frame.ptr(), protect(loader.documentLoader()), identifier, error);
 }
 
 void ResourceLoadNotifier::assignIdentifierToInitialRequest(ResourceLoaderIdentifier identifier, DocumentLoader* loader, const ResourceRequest& request)
@@ -142,7 +141,6 @@ void ResourceLoadNotifier::dispatchWillSendRequest(DocumentLoader* loader, Resou
             documentLoader->didTellClientAboutLoad(request.url().string());
     }
 
-    InspectorInstrumentation::willSendRequest(frame.ptr(), identifier, loader, request, redirectResponse, cachedResource, resourceLoader);
 }
 
 void ResourceLoadNotifier::dispatchDidReceiveResponse(DocumentLoader* loader, ResourceLoaderIdentifier identifier, const ResourceResponse& r, ResourceLoader* resourceLoader)
@@ -151,7 +149,6 @@ void ResourceLoadNotifier::dispatchDidReceiveResponse(DocumentLoader* loader, Re
     Ref frame = m_frame.get();
     frame->loader().client().dispatchDidReceiveResponse(loader, identifier, r);
 
-    InspectorInstrumentation::didReceiveResourceResponse(frame, identifier, loader, r, resourceLoader);
 }
 
 void ResourceLoadNotifier::dispatchDidReceiveData(DocumentLoader* loader, ResourceLoaderIdentifier identifier, const SharedBuffer* buffer, int expectedDataLength, int encodedDataLength)
@@ -160,7 +157,6 @@ void ResourceLoadNotifier::dispatchDidReceiveData(DocumentLoader* loader, Resour
     Ref frame = m_frame.get();
     frame->loader().client().dispatchDidReceiveContentLength(loader, identifier, expectedDataLength);
 
-    InspectorInstrumentation::didReceiveData(frame.ptr(), identifier, buffer, encodedDataLength);
 }
 
 void ResourceLoadNotifier::dispatchDidFinishLoading(DocumentLoader* loader, ResourceLoaderIdentifier identifier, const NetworkLoadMetrics& networkLoadMetrics, ResourceLoader* resourceLoader)
@@ -169,7 +165,6 @@ void ResourceLoadNotifier::dispatchDidFinishLoading(DocumentLoader* loader, Reso
     Ref frame = m_frame.get();
     frame->loader().client().dispatchDidFinishLoading(loader, identifier);
 
-    InspectorInstrumentation::didFinishLoading(frame.ptr(), loader, identifier, networkLoadMetrics, resourceLoader);
 }
 
 void ResourceLoadNotifier::dispatchDidFailLoading(DocumentLoader* loader, ResourceLoaderIdentifier identifier, const ResourceError& error)
@@ -178,7 +173,6 @@ void ResourceLoadNotifier::dispatchDidFailLoading(DocumentLoader* loader, Resour
     Ref frame = m_frame.get();
     frame->loader().client().dispatchDidFailLoading(loader, identifier, error);
 
-    InspectorInstrumentation::didFailLoading(frame.ptr(), loader, identifier, error);
 }
 
 void ResourceLoadNotifier::sendRemainingDelegateMessages(DocumentLoader* loader, ResourceLoaderIdentifier identifier, const ResourceRequest& request, const ResourceResponse& response, const SharedBuffer* buffer, int expectedDataLength, int encodedDataLength, const ResourceError& error)

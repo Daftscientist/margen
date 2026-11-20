@@ -39,13 +39,6 @@ TreeWalker::TreeWalker(Node& rootNode, unsigned long whatToShow, RefPtr<NodeFilt
 {
 }
 
-WebCoreOpaqueRoot TreeWalker::opaqueRootForCurrentNodeInGCThread() const
-{
-    Locker locker { m_currentLock };
-    // Cannot ref in a GC thread.
-    SUPPRESS_UNCOUNTED_LOCAL return m_current->opaqueRoot();
-}
-
 void TreeWalker::setCurrentNode(Node& node)
 {
     Locker locker { m_currentLock };

@@ -296,8 +296,6 @@ set(WebCore_NON_SVG_IDL_FILES
     animation/CompositeOperationOrAuto.idl
     animation/ComputedEffectTiming.idl
     animation/CustomAnimationOptions.idl
-    animation/CustomEffect.idl
-    animation/CustomEffectCallback.idl
     animation/DocumentTimeline.idl
     animation/DocumentTimelineOptions.idl
     animation/EffectTiming.idl
@@ -341,7 +339,6 @@ set(WebCore_NON_SVG_IDL_FILES
     css/CSSNestedDeclarations.idl
     css/CSSPageDescriptors.idl
     css/CSSPageRule.idl
-    css/CSSPaintCallback.idl
     css/CSSPaintSize.idl
     css/CSSPositionTryDescriptors.idl
     css/CSSPositionTryRule.idl
@@ -423,7 +420,6 @@ set(WebCore_NON_SVG_IDL_FILES
     css/typedom/transform/CSSTransformValue.idl
     css/typedom/transform/CSSTranslate.idl
 
-    dom/AbortAlgorithm.idl
     dom/AbortController.idl
     dom/AbortSignal.idl
     dom/AbstractRange.idl
@@ -431,7 +427,6 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/AriaNotifyOptions.idl
     dom/Attr.idl
     dom/BeforeUnloadEvent.idl
-    dom/BroadcastChannel.idl
     dom/CDATASection.idl
     dom/CaretPosition.idl
     dom/CaretPositionFromPointOptions.idl
@@ -474,7 +469,6 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/Element.idl
     dom/ElementCreationOptions.idl
     dom/ElementInternals.idl
-    dom/ErrorEvent.idl
     dom/Event.idl
     dom/EventInit.idl
     dom/EventListenerOptions.idl
@@ -492,10 +486,6 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/ImportNodeOptions.idl
     dom/InputEvent.idl
     dom/KeyboardEvent.idl
-    dom/MapperCallback.idl
-    dom/MessageChannel.idl
-    dom/MessageEvent.idl
-    dom/MessagePort.idl
     dom/MouseEvent.idl
     dom/MouseEventInit.idl
     dom/MutationCallback.idl
@@ -507,63 +497,36 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/NodeFilter.idl
     dom/NodeIterator.idl
     dom/NodeList.idl
-    dom/Observable.idl
-    dom/ObservableInspector.idl
-    dom/ObservableInspectorAbortCallback.idl
     dom/PageRevealEvent.idl
     dom/PageSwapEvent.idl
     dom/PageTransitionEvent.idl
     dom/PointerEvent.idl
     dom/PointerLockOptions.idl
-    dom/PopStateEvent.idl
-    dom/PredicateCallback.idl
     dom/ProcessingInstruction.idl
     dom/ProgressEvent.idl
-    dom/PromiseRejectionEvent.idl
     dom/Range.idl
-    dom/ReducerCallback.idl
-    dom/RequestAnimationFrameCallback.idl
     dom/SecurityPolicyViolationEvent.idl
     dom/SecurityPolicyViolationEventDisposition.idl
     dom/ShadowRoot.idl
     dom/ShadowRootInit.idl
     dom/ShadowRootMode.idl
     dom/SlotAssignmentMode.idl
-    dom/StartViewTransitionOptions.idl
     dom/StaticRange.idl
     dom/StringCallback.idl
     dom/SubscribeOptions.idl
-    dom/Subscriber.idl
-    dom/SubscriberCallback.idl
-    dom/SubscriptionObserver.idl
-    dom/SubscriptionObserverCallback.idl
     dom/Text.idl
-    dom/TextDecoder.idl
-    dom/TextDecoderStream.idl
-    dom/TextDecoderStreamDecoder.idl
-    dom/TextEncoder.idl
-    dom/TextEncoderStream.idl
-    dom/TextEncoderStreamEncoder.idl
     dom/TextEvent.idl
     dom/ToggleEvent.idl
     dom/Touch.idl
     dom/TouchEvent.idl
     dom/TouchList.idl
     dom/TreeWalker.idl
-    dom/TrustedHTML.idl
-    dom/TrustedScript.idl
-    dom/TrustedScriptURL.idl
-    dom/TrustedTypePolicy.idl
-    dom/TrustedTypePolicyFactory.idl
-    dom/TrustedTypePolicyOptions.idl
     dom/UIEvent.idl
     dom/UIEventInit.idl
     dom/ValidityStateFlags.idl
     dom/ViewTransition.idl
     dom/ViewTransitionTypeSet.idl
-    dom/ViewTransitionUpdateCallback.idl
     dom/VisibilityState.idl
-    dom/VisitorCallback.idl
     dom/WheelEvent.idl
     dom/XMLDocument.idl
 
@@ -581,8 +544,6 @@ set(WebCore_NON_SVG_IDL_FILES
     html/HTMLAllCollection.idl
     html/HTMLAnchorElement.idl
     html/HTMLAreaElement.idl
-    html/HTMLAttachmentElement.idl
-    html/HTMLAudioElement.idl
     html/HTMLBRElement.idl
     html/HTMLBaseElement.idl
     html/HTMLBodyElement.idl
@@ -592,23 +553,18 @@ set(WebCore_NON_SVG_IDL_FILES
     html/HTMLDataElement.idl
     html/HTMLDataListElement.idl
     html/HTMLDetailsElement.idl
-    html/HTMLDialogElement.idl
     html/HTMLDirectoryElement.idl
     html/HTMLDivElement.idl
     html/HTMLDocument.idl
     html/HTMLElement.idl
-    html/HTMLEmbedElement.idl
     html/HTMLFieldSetElement.idl
     html/HTMLFontElement.idl
     html/HTMLFormControlsCollection.idl
     html/HTMLFormElement.idl
-    html/HTMLFrameElement.idl
-    html/HTMLFrameSetElement.idl
     html/HTMLHRElement.idl
     html/HTMLHeadElement.idl
     html/HTMLHeadingElement.idl
     html/HTMLHtmlElement.idl
-    html/HTMLIFrameElement.idl
     html/HTMLImageElement.idl
     html/HTMLInputElement.idl
     html/HTMLLIElement.idl
@@ -616,20 +572,16 @@ set(WebCore_NON_SVG_IDL_FILES
     html/HTMLLegendElement.idl
     html/HTMLLinkElement.idl
     html/HTMLMapElement.idl
-    html/HTMLMarqueeElement.idl
-    html/HTMLMediaElement.idl
     html/HTMLMenuElement.idl
     html/HTMLMetaElement.idl
     html/HTMLMeterElement.idl
     html/HTMLModElement.idl
     html/HTMLOListElement.idl
-    html/HTMLObjectElement.idl
     html/HTMLOptGroupElement.idl
     html/HTMLOptionElement.idl
     html/HTMLOptionsCollection.idl
     html/HTMLOutputElement.idl
     html/HTMLParagraphElement.idl
-    html/HTMLParamElement.idl
     html/HTMLPictureElement.idl
     html/HTMLPreElement.idl
     html/HTMLProgressElement.idl
@@ -651,24 +603,13 @@ set(WebCore_NON_SVG_IDL_FILES
     html/HTMLTextAreaElement.idl
     html/HTMLTimeElement.idl
     html/HTMLTitleElement.idl
-    html/HTMLTrackElement.idl
     html/HTMLUListElement.idl
     html/HTMLUnknownElement.idl
-    html/HTMLVideoElement.idl
-    html/ImageBitmap.idl
-    html/ImageBitmapOptions.idl
-    html/ImageData.idl
-    html/ImageDataPixelFormat.idl
-    html/ImageDataSettings.idl
-    html/MediaController.idl
-    html/MediaEncryptedEvent.idl
     html/MediaError.idl
-    html/Origin.idl
     html/RadioNodeList.idl
     html/ResolvedCaptionDisplaySettingsOptions.idl
     html/SubmitEvent.idl
     html/TextMetrics.idl
-    html/TimeRanges.idl
     html/URLSearchParams.idl
     html/UserActivation.idl
     html/ValidityState.idl
@@ -685,49 +626,17 @@ set(WebCore_NON_SVG_IDL_FILES
     loader/CORPViolationReportBody.idl
 
 
-    page/BarProp.idl
-    page/Crypto.idl
     page/DOMSelection.idl
     page/DOMWindow.idl
-    page/EventCounts.idl
-    page/EventSource.idl
     page/FragmentDirective.idl
     page/GetComposedRangesOptions.idl
-    page/History.idl
     page/IsLoggedIn.idl
     page/IntersectionObserver.idl
     page/IntersectionObserverCallback.idl
     page/IntersectionObserverEntry.idl
-    page/LargestContentfulPaint.idl
-    page/Location.idl
-    page/NavigateEvent.idl
-    page/Navigation.idl
-    page/NavigationActivation.idl
-    page/NavigationCurrentEntryChangeEvent.idl
-    page/NavigationDestination.idl
-    page/NavigationHistoryEntry.idl
-    page/NavigationInterceptHandler.idl
     page/NavigationNavigationType.idl
-    page/NavigationTransition.idl
     page/Navigator.idl
-    page/NavigatorUABrandVersion.idl
-    page/NavigatorUAData.idl
     page/Performance.idl
-    page/PerformanceEntry.idl
-    page/PerformanceEventTiming.idl
-    page/PerformanceMark.idl
-    page/PerformanceMarkOptions.idl
-    page/PerformanceMeasure.idl
-    page/PerformanceMeasureOptions.idl
-    page/PerformanceObserver.idl
-    page/PerformanceObserverCallback.idl
-    page/PerformanceObserverEntryList.idl
-    page/PerformanceNavigation.idl
-    page/PerformanceNavigationTiming.idl
-    page/PerformancePaintTiming.idl
-    page/PerformanceResourceTiming.idl
-    page/PerformanceServerTiming.idl
-    page/PerformanceTiming.idl
     page/ResizeObserver.idl
     page/ResizeObserverBoxOptions.idl
     page/ResizeObserverCallback.idl
@@ -735,29 +644,13 @@ set(WebCore_NON_SVG_IDL_FILES
     page/ResizeObserverOptions.idl
     page/ResizeObserverSize.idl
     page/Screen.idl
-    page/ScreenOrientation.idl
     page/ScrollBehavior.idl
     page/ScrollIntoViewOptions.idl
     page/ScrollLogicalPosition.idl
     page/ScrollOptions.idl
     page/ScrollToOptions.idl
-    page/ShadowRealmGlobalScope.idl
-    page/ShareData.idl
-    page/StructuredSerializeOptions.idl
-    page/UADataValues.idl
-    page/UALowEntropyJSON.idl
-    page/UndoItem.idl
-    page/UndoManager.idl
     page/VisualViewport.idl
-    page/WebKitBuffer.idl
-    page/WebKitBufferNamespace.idl
-    page/WebKitJSHandle.idl
-    page/WebKitNodeSnapshot.idl
-    page/WebKitPoint.idl
-    page/WindowPostMessageOptions.idl
-    page/WorkerNavigator.idl
 
-    page/csp/CSPViolationReportBody.idl
 
 
 
@@ -1007,10 +900,7 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     html/HTMLElement+CSSOMView.idl
     html/HTMLHyperlinkElementUtils.idl
     html/HTMLImageElement+CSSOMView.idl
-    html/HTMLMediaElement+AudioOutput.idl
     html/HTMLOrSVGOrMathMLElement.idl
-    html/HTMLVideoElement+CaptionDisplaySettings.idl
-    html/HTMLVideoElement+RequestVideoFrameCallback.idl
     html/HyperlinkElementUtils.idl
     html/PopoverInvokerElement.idl
 
@@ -1025,7 +915,6 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     page/DOMWindow+VisualViewport.idl
     page/Navigator+UserActivation.idl
     page/NavigatorCookies.idl
-    page/NavigatorGlobalPrivacyControl.idl
     page/NavigatorID.idl
     page/NavigatorLanguage.idl
     page/NavigatorOnLine.idl
@@ -1033,7 +922,6 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     page/NavigatorServiceWorker.idl
     page/NavigatorShare.idl
     page/NavigatorStorage.idl
-    page/NavigatorUA.idl
     page/PaintTimingMixin.idl
     page/Performance+EventCounts.idl
     page/Performance+NavigationTiming.idl
@@ -1042,9 +930,6 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     page/Performance+UserTiming.idl
     page/WindowEventHandlers.idl
     page/WindowLocalStorage.idl
-    page/WindowOrWorkerGlobalScope+Crypto.idl
-    page/WindowOrWorkerGlobalScope+Performance.idl
-    page/WindowOrWorkerGlobalScope.idl
     page/WindowSessionStorage.idl
 
     svg/Document+SVG.idl
@@ -1194,7 +1079,6 @@ list(APPEND WebCore_IDL_FILES
 if (ENABLE_ENCRYPTED_MEDIA)
     list(APPEND WebCore_SOURCES
 
-        html/MediaEncryptedEvent.cpp
     )
 
     list(APPEND WebCore_PRIVATE_INCLUDE_DIRECTORIES
@@ -1233,17 +1117,10 @@ elseif (USE_ANGLE_EGL)
 endif ()
 
 list(APPEND WebCore_IDL_FILES
-    page/UserMessageHandler.idl
-    page/UserMessageHandlersNamespace.idl
-    page/WebKitNamespace.idl
 )
 
 if (ENABLE_USER_MESSAGE_HANDLERS)
     list(APPEND WebCore_SOURCES
-        page/UserMessageHandler.cpp
-        page/UserMessageHandlerDescriptor.cpp
-        page/UserMessageHandlersNamespace.cpp
-        page/WebKitNamespace.cpp
     )
 endif ()
 
@@ -1532,13 +1409,12 @@ list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/HTMLNames.cpp ${WebCo
 
 
 GENERATE_EVENT_FACTORY(${WEBCORE_DIR}/dom/EventInterfaces.in Event)
+# Only the interface enums are used; the generated *Factory.cpp files are JS wrapper factories (toJS) and stay out.
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/EventInterfaces.h)
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/EventFactory.cpp)
 
 
 GENERATE_EVENT_FACTORY(${WEBCORE_DIR}/dom/EventTargetFactory.in EventTarget)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/EventTargetInterfaces.h)
-list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/EventTargetFactory.cpp)
 
 
 GENERATE_EVENT_NAMES(${WEBCORE_DIR}/dom/EventNames.json)

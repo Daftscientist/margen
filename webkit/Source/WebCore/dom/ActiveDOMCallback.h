@@ -33,11 +33,6 @@
 
 #include <WebCore/ContextDestructionObserver.h>
 
-namespace JSC {
-class AbstractSlotVisitor;
-class SlotVisitor;
-}
-
 namespace WebCore {
 
 class ScriptExecutionContext;

@@ -83,9 +83,6 @@ inline NamedNodeMap* Node::attributesMap() const
 inline void Node::setRenderer(RenderObject* renderer)
 {
     m_renderer = renderer;
-
-    if (InspectorInstrumentationPublic::hasFrontends()) [[unlikely]]
-        notifyInspectorOfRendererChange();
 }
 
 inline Element* Node::parentElement() const

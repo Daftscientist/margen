@@ -226,23 +226,6 @@ String FragmentedSharedBuffer::toHexString() const
     return stringBuilder.toString();
 }
 
-RefPtr<ArrayBuffer> FragmentedSharedBuffer::tryCreateArrayBuffer() const
-{
-    // FIXME: This check is no longer needed to avoid integer truncation. Consider removing it.
-    if (size() > std::numeric_limits<unsigned>::max()) {
-        WTFLogAlways("SharedBuffer::tryCreateArrayBuffer Unable to create buffer. Requested size is too large (%zu)\n", size());
-        return nullptr;
-    }
-    auto arrayBuffer = ArrayBuffer::tryCreateUninitialized(size(), 1);
-    if (!arrayBuffer) {
-        WTFLogAlways("SharedBuffer::tryCreateArrayBuffer Unable to create buffer. Requested size was %zu\n", size());
-        return nullptr;
-    }
-    copyTo(arrayBuffer->mutableSpan());
-    ASSERT(internallyConsistent());
-    return arrayBuffer;
-}
-
 void FragmentedSharedBuffer::clear()
 {
     m_size = 0;
@@ -598,14 +581,6 @@ bool DataSegment::containsMappedFileData() const
     return std::holds_alternative<FileSystem::MappedFileData>(m_immutableData);
 }
 
-RefPtr<ArrayBuffer> SharedBufferBuilder::tryCreateArrayBuffer() const
-{
-    if (isEmpty())
-        return ArrayBuffer::tryCreate();
-    updateBufferIfNeeded();
-    return RefPtr { m_buffer }->tryCreateArrayBuffer();
-}
-
 Ref<FragmentedSharedBuffer> SharedBufferBuilder::takeBuffer()
 {
     if (isEmpty())
@@ -619,13 +594,6 @@ Ref<FragmentedSharedBuffer> SharedBufferBuilder::takeBuffer()
 Ref<SharedBuffer> SharedBufferBuilder::takeBufferAsContiguous()
 {
     return takeBuffer()->makeContiguous();
-}
-
-RefPtr<ArrayBuffer> SharedBufferBuilder::takeBufferAsArrayBuffer()
-{
-    if (isEmpty())
-        return ArrayBuffer::tryCreate();
-    return takeBuffer()->tryCreateArrayBuffer();
 }
 
 void SharedBufferBuilder::updateBufferIfNeeded() const

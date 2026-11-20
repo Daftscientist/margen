@@ -501,7 +501,6 @@ public:
     void setIdempotentModeAutosizingOnlyHonorsPercentages(bool idempotentModeAutosizingOnlyHonorsPercentages) { m_idempotentModeAutosizingOnlyHonorsPercentages = idempotentModeAutosizingOnlyHonorsPercentages; }
     bool idempotentModeAutosizingOnlyHonorsPercentages() const { return m_idempotentModeAutosizingOnlyHonorsPercentages; }
 
-    WEBCORE_EXPORT bool setControllingServiceWorkerRegistration(ServiceWorkerRegistrationData&&);
     std::optional<ScriptExecutionContextIdentifier> resultingClientId() const { return m_resultingClientId; }
 
     bool lastNavigationWasAppInitiated() const { return m_lastNavigationWasAppInitiated; }
@@ -557,8 +556,6 @@ protected:
 private:
     Document* NODELETE document() const;
 
-    void matchRegistration(const URL&, CompletionHandler<void(std::optional<ServiceWorkerRegistrationData>&&)>&&);
-    void unregisterReservedServiceWorkerClient();
 
     std::optional<CrossOriginOpenerPolicyEnforcementResult> doCrossOriginOpenerHandlingOfResponse(const ResourceResponse&);
 
@@ -757,7 +754,6 @@ private:
 
     Markable<ScriptExecutionContextIdentifier> m_resultingClientId;
 
-    std::unique_ptr<ServiceWorkerRegistrationData> m_serviceWorkerRegistrationData;
 
 #if ENABLE(DEVICE_ORIENTATION)
     DeviceOrientationOrMotionPermissionState m_deviceOrientationAndMotionAccessState { DeviceOrientationOrMotionPermissionState::Prompt };
@@ -824,7 +820,6 @@ private:
     bool m_blockedByContentFilter { false };
 #endif
 
-    bool m_canUseServiceWorkers { true };
     bool m_prefetchResponseFailed { false };
 
 #if ASSERT_ENABLED

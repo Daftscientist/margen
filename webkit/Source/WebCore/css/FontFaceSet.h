@@ -29,15 +29,8 @@
 #include "CSSFontFaceSet.h"
 #include "EventTarget.h"
 #include "EventTargetInterfaces.h"
-#include "IDLTypes.h"
-#include <wtf/UniqueRef.h>
 
 namespace WebCore {
-
-template<typename IDLType> class DOMPromiseDeferred;
-template<typename IDLType> class DOMPromiseProxyWithResolveCallback;
-
-class DOMException;
 
 class FontFaceSet final : public RefCounted<FontFaceSet>, private FontEventClient, public EventTarget, public ActiveDOMObject {
     WTF_MAKE_TZONE_ALLOCATED(FontFaceSet);
@@ -57,15 +50,15 @@ public:
     bool remove(FontFace&);
     void clear();
 
-    using LoadPromise = DOMPromiseDeferred<IDLSequence<IDLInterface<FontFace>>>;
-    void load(ScriptExecutionContext&, const String& font, const String& text, LoadPromise&&);
+    // Starts loading the faces matching font and text (the promise-returning load() went with JS).
+    ExceptionOr<void> load(ScriptExecutionContext&, const String& font, const String& text);
     ExceptionOr<bool> check(ScriptExecutionContext&, const String& font, const String& text);
 
     enum class LoadStatus { Loading, Loaded };
     LoadStatus status() const;
 
-    using ReadyPromise = DOMPromiseProxyWithResolveCallback<IDLInterface<FontFaceSet>>;
-    ReadyPromise& ready() LIFETIME_BOUND { return m_readyPromise.get(); }
+    // What the ready promise reported: the document has loaded and no font face is loading.
+    bool isReady() const { return m_isDocumentLoaded && !m_backing->hasActiveFontFaces(); }
     void documentDidFinishLoading();
 
     CSSFontFaceSet& backing() { return m_backing; }
@@ -82,22 +75,6 @@ public:
     Iterator createIterator(ScriptExecutionContext*) { return Iterator(*this); }
 
 private:
-    struct PendingPromise : RefCounted<PendingPromise> {
-        static Ref<PendingPromise> create(LoadPromise&& promise)
-        {
-            return adoptRef(*new PendingPromise(WTF::move(promise)));
-        }
-        ~PendingPromise();
-
-    private:
-        explicit PendingPromise(LoadPromise&&);
-
-    public:
-        Vector<Ref<FontFace>> faces;
-        UniqueRef<LoadPromise> promise;
-        bool hasReachedTerminalState { false };
-    };
-
     FontFaceSet(ScriptExecutionContext&, const Vector<Ref<FontFace>>&);
     FontFaceSet(ScriptExecutionContext&, CSSFontFaceSet&);
 
@@ -112,12 +89,7 @@ private:
     void refEventTarget() final { ref(); }
     void derefEventTarget() final { deref(); }
 
-    // Callback for ReadyPromise.
-    FontFaceSet& NODELETE readyPromiseResolve();
-
     const Ref<CSSFontFaceSet> m_backing;
-    HashMap<Ref<FontFace>, Vector<Ref<PendingPromise>>> m_pendingPromises;
-    UniqueRef<ReadyPromise> m_readyPromise;
 
     bool m_isDocumentLoaded { true };
 };

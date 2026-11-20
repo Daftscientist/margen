@@ -26,7 +26,7 @@
 #pragma once
 
 #include "ActiveDOMCallback.h"
-#include "CallbackResult.h"
+#include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
@@ -34,6 +34,7 @@ namespace WebCore {
 class ResizeObserver;
 class ResizeObserverEntry;
 
+// The C++ callback of a ResizeObserver (implemented by the embedder or a future DOM API layer).
 class ResizeObserverCallback : public RefCounted<ResizeObserverCallback>, public ActiveDOMCallback {
 public:
     using ActiveDOMCallback::ActiveDOMCallback;
@@ -42,11 +43,7 @@ public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
 
-    virtual bool hasCallback() const = 0;
-    virtual bool isJSResizeObserverCallback() const { return false; }
-
-    virtual CallbackResult<void> invoke(ResizeObserver&, const Vector<Ref<ResizeObserverEntry>>&, ResizeObserver&) = 0;
-    virtual CallbackResult<void> invokeRethrowingException(ResizeObserver&, const Vector<Ref<ResizeObserverEntry>>&, ResizeObserver&) = 0;
+    virtual void invoke(ResizeObserver&, const Vector<Ref<ResizeObserverEntry>>&) = 0;
 };
 
 } // namespace WebCore

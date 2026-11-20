@@ -59,14 +59,6 @@ public:
 
     std::span<uint8_t> bytes() const { return m_bytes; }
 
-    enum class Type {
-        ByteArray,
-#if ENABLE(PIXEL_FORMAT_RGBA16F)
-        Float16Array,
-#endif
-        Other
-    };
-    virtual Type type() const = 0;
     virtual RefPtr<PixelBuffer> createScratchPixelBuffer(const IntSize&) const = 0;
 
     bool setRange(std::span<const uint8_t> data, size_t byteOffset);

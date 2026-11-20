@@ -65,17 +65,11 @@ PseudoElement::~PseudoElement()
 
 Ref<PseudoElement> PseudoElement::create(Element& host, PseudoElementType pseudoElementType)
 {
-    Ref pseudoElement = adoptRef(*new PseudoElement(host, pseudoElementType));
-
-    InspectorInstrumentation::pseudoElementCreated(protect(host.document().page()).get(), pseudoElement.get());
-
-    return pseudoElement;
+    return adoptRef(*new PseudoElement(host, pseudoElementType));
 }
 
 void PseudoElement::clearHostElement()
 {
-    InspectorInstrumentation::pseudoElementDestroyed(protect(document().page()).get(), *this);
-
     Styleable::fromElement(*this).elementWasRemoved();
 
     m_hostElement = nullptr;

@@ -187,14 +187,11 @@ auto DocumentScope::collectResolverScopes() -> ResolverScopes
 template <typename TestFunction>
 void DocumentScope::evaluateMediaQueries(TestFunction&& testFunction)
 {
-    bool hadChanges = false;
-
     auto resolverScopes = collectResolverScopes();
     for (auto& [resolver, scopes] : resolverScopes) {
         auto evaluationChanges = testFunction(resolver.get());
         if (!evaluationChanges)
             continue;
-        hadChanges = true;
 
         for (auto& scope : scopes) {
             switch (evaluationChanges->type) {
@@ -209,9 +206,6 @@ void DocumentScope::evaluateMediaQueries(TestFunction&& testFunction)
             }
         }
     }
-
-    if (hadChanges)
-        InspectorInstrumentation::mediaQueryResultChanged(m_document);
 }
 
 void DocumentScope::didChangeStyleSheetEnvironment()

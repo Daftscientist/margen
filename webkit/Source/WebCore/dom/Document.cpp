@@ -66,11 +66,8 @@
 #include "CookieJar.h"
 #include "CryptoClient.h"
 #include "ContainerNodeInlines.h"
-#include "CustomEffect.h"
-#include "CustomElementReactionQueue.h"
 #include "CustomElementRegistry.h"
 #include "CustomEvent.h"
-#include "DOMCSSPaintWorklet.h"
 #include "DOMImplementation.h"
 #include "DOMRect.h"
 #include "DOMTimer.h"
@@ -111,7 +108,6 @@
 #include "FontFaceSet.h"
 #include "FormController.h"
 #include "FragmentDirective.h"
-#include "FrameConsoleClient.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
 #include "FrameMemoryMonitor.h"
@@ -120,42 +116,34 @@
 #include "GraphicsTypes.h"
 #include "HTMLAllCollection.h"
 #include "HTMLAnchorElement.h"
-#include "HTMLAttachmentElement.h"
 #include "HTMLBaseElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLButtonElement.h"
 #include "HTMLCollectionInlines.h"
 #include "HTMLConstructionSite.h"
-#include "HTMLDialogElement.h"
 #include "HTMLDocument.h"
 #include "HTMLDocumentParserFastPath.h"
 #include "HTMLElementFactory.h"
 #include "HTMLFormControlElement.h"
-#include "HTMLFrameElement.h"
 #include "HTMLFrameOwnerElement.h"
-#include "HTMLFrameSetElement.h"
 #include "HTMLHeadElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLLinkElement.h"
 #include "HTMLMaybeFormAssociatedCustomElement.h"
-#include "HTMLMediaElement.h"
 #include "HTMLMetaElement.h"
 #include "HTMLNameCollection.h"
 #include "HTMLPictureElement.h"
-#include "HTMLPlugInElement.h"
 #include "HTMLScriptElement.h"
 #include "HTMLSelectElement.h"
 #include "HTMLStyleElement.h"
 #include "HTMLTitleElement.h"
 #include "HTMLUnknownElement.h"
-#include "HTMLVideoElement.h"
 #include "HTTPHeaderNames.h"
 #include "HTTPParsers.h"
 #include "HashChangeEvent.h"
-#include "HighlightRegistry.h"
+#include <WebCore/HighlightRegistry.h>
 #include "History.h"
 #include "HitTestResult.h"
 #include "IdleCallbackController.h"
@@ -171,7 +159,6 @@
 #include "LayoutDisallowedScope.h"
 #include "LazyLoadImageObserver.h"
 #include "LegacySchemeRegistry.h"
-#include "LoadableSpeculationRules.h"
 #include "LoaderStrategy.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
@@ -183,13 +170,10 @@
 #include "MediaProducer.h"
 #include "MediaQueryList.h"
 #include "MediaQueryMatcher.h"
-#include "MessageEvent.h"
 #include "MouseEventWithHitTestResults.h"
 #include "MutationEvent.h"
 #include "NameNodeList.h"
 #include "NameValidation.h"
-#include "Navigation.h"
-#include "NavigationActivation.h"
 #include "NavigationDisabler.h"
 #include "NavigationRequester.h"
 #include "NavigationScheduler.h"
@@ -199,7 +183,6 @@
 #include "NodeRareData.h"
 #include "NodeWithIndex.h"
 #include "NoiseInjectionPolicy.h"
-#include "OpportunisticTaskScheduler.h"
 #include "OrientationNotifier.h"
 #include "OwnerPermissionsPolicyData.h"
 #include "Page.h"
@@ -208,17 +191,14 @@
 #include "PageSwapEvent.h"
 #include "PageTransitionEvent.h"
 #include "Performance.h"
-#include "PerformanceNavigationTiming.h"
 #include "PingLoader.h"
 #include "PlatformLocale.h"
 #include "PlatformScreen.h"
 #include "PlatformStrategies.h"
-#include "PluginDocument.h"
 #include "PointerCaptureController.h"
 #include "PointerEvent.h"
 #include "PointerLockController.h"
 #include "PolicyChecker.h"
-#include "PopStateEvent.h"
 #include "Position.h"
 #include "ProcessingInstruction.h"
 #include "PseudoClassChangeInvalidation.h"
@@ -239,7 +219,6 @@
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "RenderWidgetInlines.h"
-#include "RequestAnimationFrameCallback.h"
 #include "ResizeObserver.h"
 #include "ResizeObserverEntry.h"
 #include "ResolvedStyle.h"
@@ -256,9 +235,7 @@
 #include "ScopedEventQueue.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptExecutionContextInlines.h"
-#include "ScriptRunner.h"
 #include "ScriptTrackingPrivacyCategory.h"
-#include "ScriptedAnimationController.h"
 #include "ScrollAnimator.h"
 #include "ScrollbarTheme.h"
 #include "ScrollingCoordinator.h"
@@ -274,7 +251,6 @@
 #include "ShadowRoot.h"
 #include "Site.h"
 #include "SleepDisabler.h"
-#include "SocketProvider.h"
 #include "SpeculationRules.h"
 #include "SpeculationRulesMatcher.h"
 #include "StartViewTransitionOptions.h"
@@ -310,7 +286,6 @@
 #include "TreeWalker.h"
 #include "TrustedType.h"
 #include "TypedElementDescendantIteratorInlines.h"
-#include "UndoManager.h"
 #include "UserGestureIndicator.h"
 #include "ValidationMessage.h"
 #include "ValidationMessageClient.h"
@@ -350,7 +325,7 @@
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(APP_HIGHLIGHTS)
-#include "AppHighlightStorage.h"
+#include <WebCore/AppHighlightStorage.h>
 #endif
 
 #if ENABLE(DEVICE_ORIENTATION)
@@ -401,11 +376,9 @@
 #if ENABLE(VIDEO)
 #include "CaptionUserPreferences.h"
 #include "CueMatch.h"
-#include "LazyLoadVideoObserver.h"
 #endif
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
-#include "MediaPlaybackTargetClient.h"
 #endif
 
 #if ENABLE(XSLT)
@@ -571,8 +544,6 @@ void Document::configureSharedLogger()
         return document->isAlwaysOnLoggingAllowed();
     });
     logger->setEnabled(sharedLoggerOwner(), alwaysOnLoggingAllowed);
-    bool hasFrontends = InspectorInstrumentationPublic::hasFrontends();
-    logger->setHasEnabledInspector(hasFrontends);
 }
 
 void Document::addToDocumentsMap()
@@ -644,7 +615,6 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
     , m_sharedObjectPoolClearTimer(*this, &Document::clearSharedObjectPool)
     , m_didAssociateFormControlsTimer(*this, &Document::didAssociateFormControlsTimerFired)
     , m_cookieCacheExpiryTimer(*this, &Document::invalidateDOMCookieCache)
-    , m_socketProvider(page() ? &page()->socketProvider() : nullptr)
     , m_selection(makeUniqueRef<FrameSelection>(this))
     , m_fragmentDirectiveForBindings(FragmentDirective::create())
     , m_documentClasses(documentClasses)
@@ -670,7 +640,6 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
 
     initSecurityContext();
 
-    InspectorInstrumentation::addEventListenersToNode(*this);
     setStorageBlockingPolicy(m_settings->storageBlockingPolicy());
 
     ASSERT(!m_quirks);
@@ -678,8 +647,6 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
     ASSERT(!m_extensionStyleSheets);
     ASSERT(!m_visitedLinkState);
     ASSERT(!m_markers);
-    ASSERT(!m_scriptRunner);
-    ASSERT(!m_moduleLoader);
 #if ENABLE(FULLSCREEN_API)
     ASSERT(!m_fullscreen);
 #endif
@@ -688,9 +655,7 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
 #endif
     ASSERT(!m_fontSelector);
     ASSERT(!m_fontLoader);
-    ASSERT(!m_undoManager);
     ASSERT(!m_editor);
-    ASSERT(!m_reportingScope);
     ASSERT(!hasEmptySecurityOriginPolicyAndContentSecurityPolicy() || !hasInitializedSecurityOriginPolicyOrContentSecurityPolicy());
     m_constructionDidFinish = true;
 
@@ -789,8 +754,6 @@ Document::~Document()
     // FIXME: Should we reset m_domWindow when we detach from the Frame?
     if (RefPtr window = m_domWindow)
         window->resetUnlessSuspendedForDocumentSuspension();
-
-    m_moduleLoader = nullptr;
 
     removeAllEventListeners();
 
@@ -897,8 +860,6 @@ void Document::removedLastRef()
 
         if (CheckedPtr markers = m_markers.get())
             markers->detach();
-
-        m_cssCanvasElements.clear();
     }
 
     commonTeardown();
@@ -924,7 +885,6 @@ void Document::removedLastRef()
 void Document::commonTeardown()
 {
     stopActiveDOMObjects();
-    clearMicrotaskGlobalObjects();
 
 #if ENABLE(FULLSCREEN_API)
     if (RefPtr fullscreen = m_fullscreen.get())
@@ -938,8 +898,6 @@ void Document::commonTeardown()
 
     if (CheckedPtr svgExtensions = svgExtensionsIfExists())
         svgExtensions->pauseAnimations();
-
-    clearScriptedAnimationController();
 
     m_documentFragmentForInnerOuterHTML = nullptr;
     m_frameMemoryMonitor = nullptr;
@@ -955,8 +913,6 @@ void Document::commonTeardown()
         if (RefPtr resizeObserver = weakResizeObserver.get())
             resizeObserver->disconnect();
     }
-
-    scriptRunner().clearPendingScripts();
 
     if (m_highlightRegistry)
         m_highlightRegistry->clear();
@@ -8715,9 +8671,6 @@ void Document::addConsoleMessage(std::unique_ptr<Inspector::ConsoleMessage>&& co
         postTask(AddConsoleMessageTask(WTF::move(consoleMessage)));
         return;
     }
-
-    if (RefPtr frame = this->frame())
-        frame->console().addMessage(WTF::move(consoleMessage));
 }
 
 void Document::addConsoleMessage(MessageSource source, MessageLevel level, const String& message, unsigned long requestIdentifier)
@@ -8727,8 +8680,8 @@ void Document::addConsoleMessage(MessageSource source, MessageLevel level, const
         return;
     }
 
-    if (RefPtr frame = this->frame())
-        frame->console().addMessage(source, level, message, requestIdentifier, this);
+    // Console sink: messages are dropped (a host log hook can attach here later).
+    UNUSED_PARAM(requestIdentifier);
 }
 
 void Document::addMessage(MessageSource source, MessageLevel level, const String& message, const String& sourceURL, unsigned lineNumber, unsigned columnNumber, RefPtr<Inspector::ScriptCallStack>&& callStack, JSC::JSGlobalObject* state, unsigned long requestIdentifier)
@@ -8737,9 +8690,6 @@ void Document::addMessage(MessageSource source, MessageLevel level, const String
         postTask(AddConsoleMessageTask(source, level, message));
         return;
     }
-
-    if (RefPtr frame = this->frame())
-        frame->console().addMessage(source, level, message, sourceURL, lineNumber, columnNumber, WTF::move(callStack), state, requestIdentifier);
 }
 
 void Document::postTask(Task&& task)
@@ -10988,9 +10938,6 @@ Vector<Ref<WebAnimation>> Document::matchingAnimations(NOESCAPE const Function<b
     Vector<Ref<WebAnimation>> animations;
 
     auto effectCanBeListed = [&](AnimationEffect* effect) {
-        if (is<CustomEffect>(effect))
-            return true;
-
         if (auto* keyframeEffect = dynamicDowncast<KeyframeEffect>(effect)) {
             RefPtr target = keyframeEffect->target();
             return target && target->isConnected() && &target->document() == this && function(*target);

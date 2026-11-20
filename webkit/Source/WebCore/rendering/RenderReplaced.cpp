@@ -50,7 +50,6 @@
 #include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderFragmentedFlow.h"
-#include "RenderHTMLCanvas.h"
 #include "RenderHighlight.h"
 #include "RenderImage.h"
 #include "RenderLayer.h"
@@ -58,7 +57,6 @@
 #include "RenderObjectInlines.h"
 #include "RenderSVGRoot.h"
 #include "RenderTheme.h"
-#include "RenderVideo.h"
 #include "RenderView.h"
 #include "RenderedDocumentMarker.h"
 #include "SVGResources.h"
@@ -147,9 +145,6 @@ void RenderReplaced::styleDidChange(Style::Difference diff, const Style::Compute
 
 static bool shouldRepaintOnSizeChange(RenderReplaced& renderer)
 {
-    if (is<RenderHTMLCanvas>(renderer))
-        return true;
-
 #if ENABLE(VIDEO)
     if (auto* renderImage = dynamicDowncast<RenderImage>(renderer); renderImage && !is<RenderMedia>(*renderImage) && !renderImage->isShowingMissingOrImageError())
         return true;

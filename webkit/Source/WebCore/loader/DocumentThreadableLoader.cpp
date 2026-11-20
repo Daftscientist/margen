@@ -107,12 +107,6 @@ bool DocumentThreadableLoader::shouldSetHTTPHeadersToKeep() const
     if (m_options.mode == FetchOptions::Mode::Cors && shouldPerformSecurityChecks())
         return true;
 
-    if (m_options.serviceWorkersMode == ServiceWorkersMode::All && m_async) {
-        RefPtr document = m_document;
-        return m_options.serviceWorkerRegistrationIdentifier || (document && document->activeServiceWorker());
-    }
-
-
     return false;
 }
 
@@ -212,15 +206,6 @@ void DocumentThreadableLoader::makeCrossOriginAccessRequest(ResourceRequest&& re
         if (!document)
             return;
 
-        if (m_options.serviceWorkersMode == ServiceWorkersMode::All && m_async) {
-            if (m_options.serviceWorkerRegistrationIdentifier || document->activeServiceWorker()) {
-                ASSERT(!m_bypassingPreflightForServiceWorkerRequest);
-                m_bypassingPreflightForServiceWorkerRequest = WTF::move(request);
-                m_options.serviceWorkersMode = ServiceWorkersMode::Only;
-                loadRequest(ResourceRequest { m_bypassingPreflightForServiceWorkerRequest.value() }, SecurityCheckPolicy::SkipSecurityCheck);
-                return;
-            }
-        }
         if (!checkURLSchemeAsCORSEnabled(request.url()))
             return;
 
@@ -374,8 +359,6 @@ void DocumentThreadableLoader::redirectReceived(CachedResource& resource, Resour
         m_originalHeaders->remove(HTTPHeaderName::Authorization);
     request.setHTTPHeaderFields(*m_originalHeaders);
 
-    if (redirectResponse.source() != ResourceResponse::Source::ServiceWorker && redirectResponse.source() != ResourceResponse::Source::MemoryCache)
-        m_options.serviceWorkersMode = ServiceWorkersMode::None;
     makeCrossOriginAccessRequest(ResourceRequest(request));
     completionHandler(WTF::move(request));
 }
@@ -392,7 +375,7 @@ void DocumentThreadableLoader::responseReceived(const CachedResource& resource, 
 {
     ASSERT_UNUSED(resource, &resource == m_resource);
     ResourceResponse responseWithCorrectFragmentIdentifier;
-    if (response.source() != ResourceResponse::Source::ServiceWorker && response.url().fragmentIdentifier() != m_responseURL.fragmentIdentifier()) {
+    if (response.url().fragmentIdentifier() != m_responseURL.fragmentIdentifier()) {
         responseWithCorrectFragmentIdentifier = response;
         responseWithCorrectFragmentIdentifier.setURL(URL { m_responseURL });
     }
@@ -414,19 +397,9 @@ void DocumentThreadableLoader::didReceiveResponse(ResourceLoaderIdentifier ident
     ASSERT(client);
     ASSERT(response.type() != ResourceResponse::Type::Error);
 
-    // https://fetch.spec.whatwg.org/commit-snapshots/6257e220d70f560a037e46f1b4206325400db8dc/#main-fetch step 17.
-    if (response.source() == ResourceResponse::Source::ServiceWorker && response.url() != protect(m_resource)->url()) {
-        if (!isResponseAllowedByContentSecurityPolicy(response)) {
-            reportContentSecurityPolicyError(response.url());
-            return;
-        }
-    }
-
     RefPtr document = m_document;
     if (!document)
         return;
-
-    InspectorInstrumentation::didReceiveThreadableLoaderResponse(*document, *this, identifier);
 
     if (m_delayCallbacksForIntegrityCheck)
         return;
@@ -446,7 +419,7 @@ void DocumentThreadableLoader::didReceiveResponse(ResourceLoaderIdentifier ident
         }
         return;
     }
-    ASSERT(response.type() == ResourceResponse::Type::Opaqueredirect || response.source() == ResourceResponse::Source::ServiceWorker || response.source() == ResourceResponse::Source::MemoryCache);
+    ASSERT(response.type() == ResourceResponse::Type::Opaqueredirect || response.source() == ResourceResponse::Source::MemoryCache);
     client->didReceiveResponse(document->identifier(), identifier, WTF::move(response));
 }
 
@@ -465,21 +438,6 @@ void DocumentThreadableLoader::didReceiveData(const SharedBuffer& buffer)
         return;
 
     client->didReceiveData(buffer);
-}
-
-void DocumentThreadableLoader::finishedTimingForWorkerLoad(CachedResource& resource, const ResourceTiming& resourceTiming)
-{
-    ASSERT(m_client);
-    ASSERT_UNUSED(resource, &resource == m_resource);
-
-    finishedTimingForWorkerLoad(resourceTiming);
-}
-
-void DocumentThreadableLoader::finishedTimingForWorkerLoad(const ResourceTiming& resourceTiming)
-{
-    ASSERT(m_options.initiatorContext == InitiatorContext::Worker);
-
-    Ref { *m_client }->didFinishTiming(resourceTiming);
 }
 
 void DocumentThreadableLoader::notifyFinished(CachedResource& resource, const NetworkLoadMetrics& metrics, LoadWillContinueInAnotherProcess)
@@ -534,14 +492,6 @@ void DocumentThreadableLoader::didFinishLoading(std::optional<ResourceLoaderIden
 void DocumentThreadableLoader::didFail(std::optional<ResourceLoaderIdentifier>, const ResourceError& error)
 {
     ASSERT(m_client);
-    if (m_bypassingPreflightForServiceWorkerRequest && error.isCancellation()) {
-        clearResource();
-
-        m_options.serviceWorkersMode = ServiceWorkersMode::None;
-        makeCrossOriginAccessRequestWithPreflight(*std::exchange(m_bypassingPreflightForServiceWorkerRequest, std::nullopt));
-        return;
-    }
-
     RefPtr document = m_document;
     if (!document)
         return;
@@ -564,17 +514,13 @@ void DocumentThreadableLoader::preflightSuccess(ResourceRequest&& request)
     loadRequest(WTF::move(actualRequest), SecurityCheckPolicy::SkipSecurityCheck);
 }
 
-void DocumentThreadableLoader::preflightFailure(std::optional<ResourceLoaderIdentifier> identifier, const ResourceError& error)
+void DocumentThreadableLoader::preflightFailure(std::optional<ResourceLoaderIdentifier>, const ResourceError& error)
 {
     m_preflightChecker = nullptr;
 
     RefPtr document = m_document;
     if (!document)
         return;
-
-    RefPtr frame = document->frame();
-    if (identifier)
-        InspectorInstrumentation::didFailLoading(frame.get(), protect(frame->loader().documentLoader()), *identifier, error);
 
     if (m_shouldLogError == ShouldLogError::Yes)
         logError(*document, error, m_options.initiatorType);
@@ -710,12 +656,8 @@ void DocumentThreadableLoader::loadRequest(ResourceRequest&& request, SecurityCh
     if (data)
         didReceiveData(*data);
 
-    if (options().initiatorContext == InitiatorContext::Worker)
-        finishedTimingForWorkerLoad(resourceTiming);
-    else {
-        if (RefPtr window = document->window())
-            protect(window->performance())->addResourceTiming(WTF::move(resourceTiming));
-    }
+    if (RefPtr window = document->window())
+        protect(window->performance())->addResourceTiming(WTF::move(resourceTiming));
 
     didFinishLoading(identifier, { });
 }
@@ -734,11 +676,6 @@ bool DocumentThreadableLoader::isAllowedByContentSecurityPolicy(const URL& url, 
     }
     ASSERT_NOT_REACHED();
     return false;
-}
-
-bool DocumentThreadableLoader::isResponseAllowedByContentSecurityPolicy(const ResourceResponse& response)
-{
-    return isAllowedByContentSecurityPolicy(response.url(), ContentSecurityPolicy::RedirectResponseReceived::Yes, { });
 }
 
 bool DocumentThreadableLoader::isAllowedRedirect(const URL& url)

@@ -27,13 +27,6 @@
 #include "Event.h"
 #include "EventNames.h"
 #include "HTMLNames.h"
-#include "HTMLObjectElement.h"
-#include "HTMLVideoElement.h"
-#include "LocalDOMWindow.h"
-#include "MIMETypeRegistry.h"
-#include "Settings.h"
-
-#include <WebCore/HTTPStatusCodes.h>
 
 namespace WebCore {
 
@@ -48,54 +41,8 @@ HTMLImageLoader::~HTMLImageLoader() = default;
 
 void HTMLImageLoader::dispatchLoadEvent()
 {
-#if ENABLE(VIDEO)
-    // HTMLVideoElement uses this class to load the poster image, but it should not fire events for loading or failure.
-    if (is<HTMLVideoElement>(element()))
-        return;
-#endif
-
-#if PLATFORM(IOS_FAMILY)
-    // iOS loads PDF inside <object> elements as images since we don't support loading them
-    // as plugins (see logic in WebFrameLoaderClient::objectContentType()). However, WebKit
-    // doesn't normally fire load/error events when loading <object> as plugins. Therefore,
-    // firing such events for PDF loads on iOS can cause confusion on some sites.
-    // See rdar://107795151.
-    if (RefPtr objectElement = dynamicDowncast<HTMLObjectElement>(element())) {
-        if (MIMETypeRegistry::isPDFMIMEType(objectElement->serviceType()))
-            return;
-    }
-#endif
-
-    RefPtr image = this->image();
-    bool errorOccurred = image->errorOccurred();
-    if (!errorOccurred && image->response().httpStatusCode() >= httpStatus400BadRequest)
-        errorOccurred = is<HTMLObjectElement>(element()); // An <object> considers a 404 to be an error and should fire onerror.
+    bool errorOccurred = protect(image())->errorOccurred();
     protect(element())->dispatchEvent(Event::create(errorOccurred ? eventNames().errorEvent : eventNames().loadEvent, Event::CanBubble::No, Event::IsCancelable::No));
-}
-
-void HTMLImageLoader::notifyFinished(CachedResource&, const NetworkLoadMetrics& metrics, LoadWillContinueInAnotherProcess loadWillContinueInAnotherProcess)
-{
-    ASSERT(image());
-    Ref cachedImage = *image();
-
-    Ref<Element> protect(element());
-    ImageLoader::notifyFinished(cachedImage, metrics, loadWillContinueInAnotherProcess);
-
-    bool loadError = cachedImage->errorOccurred() || cachedImage->response().httpStatusCode() >= httpStatus400BadRequest;
-    if (!loadError) {
-        if (!element().isConnected()) {
-            JSC::VM& vm = commonVM();
-            JSC::JSLockHolder lock(vm);
-            // FIXME: Adopt reportExtraMemoryVisited, and switch to reportExtraMemoryAllocated.
-            // https://bugs.webkit.org/show_bug.cgi?id=142595
-            vm.heap.deprecatedReportExtraMemory(cachedImage->encodedSize());
-        }
-    }
-
-    if (loadError) {
-        if (RefPtr objectElement = dynamicDowncast<HTMLObjectElement>(element()))
-            objectElement->renderFallbackContent();
-    }
 }
 
 }

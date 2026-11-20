@@ -30,7 +30,6 @@
 #include "CSSTokenizerInputStream.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
-#include "CustomElementRegistry.h"
 #include "DocumentFragment.h"
 #include "HTMLDocument.h"
 #include "HTMLDocumentParser.h"
@@ -40,14 +39,12 @@
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLParserIdioms.h"
-#include "HTMLScriptElement.h"
 #include "HTMLTableElement.h"
 #include "HTMLTemplateElement.h"
 #include "LocalizedStrings.h"
 #include "MathMLNames.h"
 #include "NotImplemented.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGScriptElement.h"
 #include "XLinkNames.h"
 #include "XMLNSNames.h"
 #include "XMLNames.h"
@@ -68,16 +65,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLTreeBuilder);
 
 using namespace ElementNames;
 using namespace HTMLNames;
-
-CustomElementConstructionData::CustomElementConstructionData(Ref<JSCustomElementInterface>&& customElementInterface, Ref<CustomElementRegistry>&& registry, const AtomString& name, Vector<Attribute>&& attributes)
-    : elementInterface(WTF::move(customElementInterface))
-    , registry(WTF::move(registry))
-    , name(name)
-    , attributes(WTF::move(attributes))
-{
-}
-
-CustomElementConstructionData::~CustomElementConstructionData() = default;
 
 namespace {
 
@@ -263,7 +250,6 @@ HTMLTreeBuilder::HTMLTreeBuilder(HTMLDocumentParser& parser, HTMLDocument& docum
     : m_parser(parser)
     , m_options(options)
     , m_tree(document, parserContentPolicy, options.maximumDOMTreeDepth)
-    , m_scriptToProcessStartPosition(uninitializedPositionValue1())
 {
 #if ASSERT_ENABLED
     m_destructionProhibited = false;
@@ -275,7 +261,6 @@ HTMLTreeBuilder::HTMLTreeBuilder(HTMLDocumentParser& parser, DocumentFragment& f
     , m_options(options)
     , m_fragmentContext(fragment, contextElement)
     , m_tree(fragment, parserContentPolicy, options.maximumDOMTreeDepth, registry)
-    , m_scriptToProcessStartPosition(uninitializedPositionValue1())
 {
     ASSERT(isMainThread());
 
@@ -314,21 +299,6 @@ inline HTMLStackItem& HTMLTreeBuilder::FragmentParsingContext::contextElementSta
 {
     ASSERT(m_fragment);
     return m_contextElementStackItem;
-}
-
-RefPtr<ScriptElement> HTMLTreeBuilder::takeScriptToProcess(TextPosition& scriptStartPosition)
-{
-    ASSERT(!m_destroyed);
-
-    if (!m_scriptToProcess)
-        return nullptr;
-
-    // Unpause ourselves, callers may pause us again when processing the script.
-    // The HTML5 spec is written as though scripts are executed inside the tree builder.
-    // We pause the parser to exit the tree builder, and then resume before running scripts.
-    scriptStartPosition = m_scriptToProcessStartPosition;
-    m_scriptToProcessStartPosition = uninitializedPositionValue1();
-    return WTF::move(m_scriptToProcess);
 }
 
 void HTMLTreeBuilder::constructTree(AtomHTMLToken&& token)
@@ -1012,12 +982,7 @@ void HTMLTreeBuilder::processStartTagForInBody(AtomHTMLToken&& token)
 
 inline void HTMLTreeBuilder::insertGenericHTMLElement(AtomHTMLToken&& token)
 {
-    m_customElementToConstruct = m_tree.insertHTMLElementOrFindCustomElementInterface(WTF::move(token));
-}
-
-void HTMLTreeBuilder::didCreateCustomOrFallbackElement(Ref<Element>&& element, CustomElementConstructionData& data)
-{
-    m_tree.insertCustomElement(WTF::move(element), WTF::move(data.attributes));
+    m_tree.insertHTMLElement(WTF::move(token));
 }
 
 void HTMLTreeBuilder::processTemplateStartTag(AtomHTMLToken&& token)
@@ -2386,10 +2351,8 @@ void HTMLTreeBuilder::processEndTag(AtomHTMLToken&& token)
         break;
     case InsertionMode::Text:
         if (token.tagName() == TagName::script) {
-            // Pause ourselves so that parsing stops until the script can be processed by the caller.
+            // Scripts are inert: the element is closed and parsing continues.
             ASSERT(m_tree.currentStackItem().elementName() == HTML::script);
-            if (scriptingContentIsAllowed(m_tree.parserContentPolicy()))
-                m_scriptToProcess = downcast<HTMLScriptElement>(m_tree.currentElement());
             m_tree.openElements().pop();
             m_insertionMode = m_originalInsertionMode;
 
@@ -3029,11 +2992,6 @@ void HTMLTreeBuilder::processScriptStartTag(AtomHTMLToken&& token)
     m_tree.insertScriptElement(WTF::move(token));
     m_parser->tokenizer().setScriptDataState();
     m_originalInsertionMode = m_insertionMode;
-
-    TextPosition position = protect(m_parser.get())->textPosition();
-
-    m_scriptToProcessStartPosition = position;
-
     m_insertionMode = InsertionMode::Text;
 }
 
@@ -3176,8 +3134,6 @@ void HTMLTreeBuilder::processTokenInForeignContent(AtomHTMLToken&& token)
             adjustSVGTagNameCase(token);
 
         if (token.tagName() == TagName::script && m_tree.currentStackItem().elementName() == SVG::script) {
-            if (scriptingContentIsAllowed(m_tree.parserContentPolicy()))
-                m_scriptToProcess = downcast<SVGScriptElement>(m_tree.currentElement());
             m_tree.openElements().pop();
             return;
         }

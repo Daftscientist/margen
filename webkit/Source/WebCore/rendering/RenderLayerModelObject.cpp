@@ -226,9 +226,6 @@ void RenderLayerModelObject::styleDidChange(Style::Difference diff, const Style:
             setNeedsLayoutAndInvalidateContentLogicalWidths();
     }
 
-    if (gainedOrLostLayer)
-        InspectorInstrumentation::didAddOrRemoveScrollbars(*this);
-
     if (layer()) {
         layer()->styleChanged(diff, oldStyle);
         if (s_hadLayer && layer()->isSelfPaintingLayer() != s_layerWasSelfPainting)

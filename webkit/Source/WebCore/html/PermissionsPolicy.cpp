@@ -29,7 +29,6 @@
 #include "Allowlist.h"
 #include "Document.h"
 #include "ElementInlines.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
 #include "LocalDOMWindow.h"
 #include "OwnerPermissionsPolicyData.h"
@@ -99,113 +98,6 @@ static ASCIILiteral toFeatureNameForLogging(PermissionsPolicy::Feature feature)
 }
 
 // https://w3c.github.io/webappsec-permissions-policy/#serialized-policy-directive
-static std::pair<PermissionsPolicy::Feature, StringView> readFeatureIdentifier(StringView value)
-{
-    value = value.trim(isASCIIWhitespace<char16_t>);
-
-    PermissionsPolicy::Feature feature = PermissionsPolicy::Feature::Invalid;
-    StringView remainingValue;
-
-    constexpr auto cameraToken { "camera"_s };
-    constexpr auto microphoneToken { "microphone"_s };
-    constexpr auto speakerSelectionToken { "speaker-selection"_s };
-    constexpr auto displayCaptureToken { "display-capture"_s };
-    constexpr auto gamepadToken { "gamepad"_s };
-    constexpr auto geolocationToken { "geolocation"_s };
-    constexpr auto paymentToken { "payment"_s };
-    constexpr auto screenWakeLockToken { "screen-wake-lock"_s };
-    constexpr auto syncXHRToken { "sync-xhr"_s };
-    constexpr auto fullscreenToken { "fullscreen"_s };
-    constexpr auto webShareToken { "web-share"_s };
-#if ENABLE(DEVICE_ORIENTATION)
-    constexpr auto gyroscopeToken { "gyroscope"_s };
-    constexpr auto accelerometerToken { "accelerometer"_s };
-    constexpr auto magnetometerToken { "magnetometer"_s };
-#endif
-#if ENABLE(WEB_AUTHN)
-    constexpr auto publickeyCredentialsGetRuleToken { "publickey-credentials-get"_s };
-    constexpr auto digitalCredentialsGetRuleToken { "digital-credentials-get"_s };
-#endif
-#if ENABLE(WEBXR)
-    constexpr auto xrSpatialTrackingToken { "xr-spatial-tracking"_s };
-#endif
-    constexpr auto privateTokenToken { "private-token"_s };
-    constexpr auto storageAccessToken { "storage-access"_s };
-
-    if (value.startsWith(cameraToken)) {
-        feature = PermissionsPolicy::Feature::Camera;
-        remainingValue = value.substring(cameraToken.length());
-    } else if (value.startsWith(microphoneToken)) {
-        feature = PermissionsPolicy::Feature::Microphone;
-        remainingValue = value.substring(microphoneToken.length());
-    } else if (value.startsWith(speakerSelectionToken)) {
-        feature = PermissionsPolicy::Feature::SpeakerSelection;
-        remainingValue = value.substring(speakerSelectionToken.length());
-    } else if (value.startsWith(displayCaptureToken)) {
-        feature = PermissionsPolicy::Feature::DisplayCapture;
-        remainingValue = value.substring(displayCaptureToken.length());
-    } else if (value.startsWith(gamepadToken)) {
-        feature = PermissionsPolicy::Feature::Gamepad;
-        remainingValue = value.substring(gamepadToken.length());
-    } else if (value.startsWith(geolocationToken)) {
-        feature = PermissionsPolicy::Feature::Geolocation;
-        remainingValue = value.substring(geolocationToken.length());
-    } else if (value.startsWith(paymentToken)) {
-        feature = PermissionsPolicy::Feature::Payment;
-        remainingValue = value.substring(paymentToken.length());
-    } else if (value.startsWith(screenWakeLockToken)) {
-        feature = PermissionsPolicy::Feature::ScreenWakeLock;
-        remainingValue = value.substring(screenWakeLockToken.length());
-    } else if (value.startsWith(syncXHRToken)) {
-        feature = PermissionsPolicy::Feature::SyncXHR;
-        remainingValue = value.substring(syncXHRToken.length());
-    } else if (value.startsWith(fullscreenToken)) {
-        feature = PermissionsPolicy::Feature::Fullscreen;
-        remainingValue = value.substring(fullscreenToken.length());
-    } else if (value.startsWith(webShareToken)) {
-        feature = PermissionsPolicy::Feature::WebShare;
-        remainingValue = value.substring(webShareToken.length());
-#if ENABLE(DEVICE_ORIENTATION)
-    } else if (value.startsWith(gyroscopeToken)) {
-        feature = PermissionsPolicy::Feature::Gyroscope;
-        remainingValue = value.substring(gyroscopeToken.length());
-    } else if (value.startsWith(accelerometerToken)) {
-        feature = PermissionsPolicy::Feature::Accelerometer;
-        remainingValue = value.substring(accelerometerToken.length());
-    } else if (value.startsWith(magnetometerToken)) {
-        feature = PermissionsPolicy::Feature::Magnetometer;
-        remainingValue = value.substring(magnetometerToken.length());
-#endif
-#if ENABLE(WEB_AUTHN)
-    } else if (value.startsWith(publickeyCredentialsGetRuleToken)) {
-        feature = PermissionsPolicy::Feature::PublickeyCredentialsGetRule;
-        remainingValue = value.substring(publickeyCredentialsGetRuleToken.length());
-    } else if (value.startsWith(digitalCredentialsGetRuleToken)) {
-        feature = PermissionsPolicy::Feature::DigitalCredentialsGetRule;
-        remainingValue = value.substring(digitalCredentialsGetRuleToken.length());
-#endif
-#if ENABLE(WEBXR)
-    } else if (value.startsWith(xrSpatialTrackingToken)) {
-        feature = PermissionsPolicy::Feature::XRSpatialTracking;
-        remainingValue = value.substring(xrSpatialTrackingToken.length());
-#endif
-    } else if (value.startsWith(privateTokenToken)) {
-        feature = PermissionsPolicy::Feature::PrivateToken;
-        remainingValue = value.substring(privateTokenToken.length());
-    } else if (value.startsWith(storageAccessToken)) {
-        feature = PermissionsPolicy::Feature::StorageAccess;
-        remainingValue = value.substring(storageAccessToken.length());
-    }
-
-    // FIXME: webkit.org/b/274159.
-    // Using colon as delimiter is no longer standard behavior. We should drop this,
-    // update tests and use splitOnAsciiWhiteSpace to read feature identifier.
-    if (remainingValue.startsWith(":"_s))
-        remainingValue = remainingValue.substring(1);
-
-    return { feature, remainingValue };
-}
-
 static ASCIILiteral defaultAllowlistValue(PermissionsPolicy::Feature feature)
 {
     switch (feature) {
@@ -272,39 +164,6 @@ static bool checkPermissionsPolicy(const PermissionsPolicy& permissionsPolicy, P
 }
 
 // Similar to https://infra.spec.whatwg.org/#split-on-ascii-whitespace but only extract one token at a time.
-static std::pair<StringView, StringView> splitOnAsciiWhiteSpace(StringView input)
-{
-    input = input.trim(isASCIIWhitespace<char16_t>);
-    auto position = input.find(isASCIIWhitespace<char16_t>);
-    if (position == notFound)
-        return { input, StringView { } };
-
-    return  { input.left(position), input.substring(position) };
-}
-
-// https://w3c.github.io/webappsec-permissions-policy/#declared-origin
-static Ref<SecurityOrigin> declaredOrigin(const HTMLIFrameElement& iframe)
-{
-    Ref document = iframe.document();
-    if (document->isSandboxed(SandboxFlag::Origin) || (iframe.sandboxFlags().contains(SandboxFlag::Origin)))
-        return SecurityOrigin::createOpaque();
-
-    if (iframe.hasAttributeWithoutSynchronization(srcdocAttr))
-        return document->securityOrigin();
-
-    if (iframe.hasAttributeWithoutSynchronization(srcAttr)) {
-        auto url = document->encodingParseURL(iframe.getAttribute(srcAttr));
-        if (url.isValid()) {
-            if (url.protocolIsInHTTPFamily())
-                return SecurityOrigin::create(url);
-            if (RefPtr contentDocument = iframe.contentDocument())
-                return contentDocument->securityOrigin();
-        }
-    }
-
-    return document->securityOrigin();
-}
-
 // https://w3c.github.io/webappsec-permissions-policy/#algo-is-feature-enabled
 static bool computeFeatureEnabled(PermissionsPolicy::Feature feature, const Document& document, const SecurityOriginData& origin, PermissionsPolicy::ShouldReportViolation shouldReportViolation)
 {
@@ -316,67 +175,6 @@ static bool computeFeatureEnabled(PermissionsPolicy::Feature feature, const Docu
     }
 
     return enabled;
-}
-
-static Allowlist parseAllowlist(StringView value, const SecurityOriginData& containerOrigin, const SecurityOriginData& targetOrigin)
-{
-    if (value.isEmpty())
-        return Allowlist { targetOrigin };
-
-    HashSet<SecurityOriginData> allowedOrigins;
-    while (!value.isEmpty()) {
-        auto [token, remainingValue] = splitOnAsciiWhiteSpace(value);
-        if (!token.isEmpty()) {
-            if (token == "*"_s)
-                return Allowlist::AllowAllOrigins { };
-
-            if (equalIgnoringASCIICase(token, "'none'"_s))
-                return Allowlist { };
-
-            if (equalIgnoringASCIICase(token, "'self'"_s))
-                allowedOrigins.add(containerOrigin);
-            else if (equalIgnoringASCIICase(token, "'src'"_s))
-                allowedOrigins.add(targetOrigin);
-            else {
-                URL url { { }, token.toString() };
-                if (url.isValid()) {
-                    auto origin = SecurityOriginData::fromURL(url);
-                    if (!origin.isOpaque())
-                        allowedOrigins.add(origin);
-                }
-            }
-        }
-        value = remainingValue;
-    }
-
-    return Allowlist { WTF::move(allowedOrigins) };
-}
-
-// https://w3c.github.io/webappsec-permissions-policy/#algo-parse-policy-directive
-static PermissionsPolicy::PolicyDirective parsePolicyDirective(StringView value, const SecurityOriginData& containerOrigin, const SecurityOriginData& targetOrigin)
-{
-    PermissionsPolicy::PolicyDirective result;
-    for (auto item : value.split(';')) {
-        auto [feature, remainingItem] = readFeatureIdentifier(item);
-        if (feature == PermissionsPolicy::Feature::Invalid)
-            continue;
-
-        result.add(feature, parseAllowlist(remainingItem, containerOrigin, targetOrigin));
-    }
-
-    return result;
-}
-
-// https://w3c.github.io/webappsec-permissions-policy/#algo-process-policy-attributes
-PermissionsPolicy::PolicyDirective PermissionsPolicy::processPermissionsPolicyAttribute(const HTMLIFrameElement& iframe)
-{
-    auto allowAttributeValue = iframe.attributeWithoutSynchronization(allowAttr);
-    auto policyDirective = parsePolicyDirective(allowAttributeValue, protect(iframe.document())->securityOrigin().data(), declaredOrigin(iframe)->data());
-
-    if (iframe.hasAttributeWithoutSynchronization(allowfullscreenAttr) || iframe.hasAttributeWithoutSynchronization(webkitallowfullscreenAttr))
-        policyDirective.add(Feature::Fullscreen, Allowlist::AllowAllOrigins { });
-
-    return policyDirective;
 }
 
 // https://w3c.github.io/webappsec-permissions-policy/#algo-get-feature-value-for-origin

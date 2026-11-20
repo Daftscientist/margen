@@ -35,10 +35,6 @@
 #include <wtf/WeakHashSet.h>
 #include <wtf/text/AtomString.h>
 
-namespace JSC {
-class JSValue;
-}
-
 namespace WebCore {
 
 class CSSStyleSheet;
@@ -48,7 +44,6 @@ class CustomElementRegistry;
 class Document;
 class Element;
 class FloatPoint;
-class JSDOMGlobalObject;
 class HTMLAnchorElement;
 class HTMLImageElement;
 class HTMLLabelElement;
@@ -139,7 +134,6 @@ public:
 
     RadioButtonGroups& radioButtonGroups();
 
-    JSC::JSValue adoptedStyleSheetWrapper(JSDOMGlobalObject&);
     std::span<const Ref<CSSStyleSheet>> NODELETE adoptedStyleSheets() const;
     ExceptionOr<void> setAdoptedStyleSheets(Vector<Ref<CSSStyleSheet>>&&);
 

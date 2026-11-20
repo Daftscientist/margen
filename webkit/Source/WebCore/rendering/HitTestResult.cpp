@@ -35,10 +35,8 @@
 #include "FrameSelection.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLAttachmentElement.h"
-#include "HTMLEmbedElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
-#include "HTMLObjectElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HTMLVideoElement.h"
 #include "ImageOverlay.h"
@@ -482,7 +480,7 @@ URL HitTestResult::absoluteImageURL() const
         return { };
 
     if (RefPtr element = dynamicDowncast<Element>(*imageNode); element
-        && isAnyOf<HTMLEmbedElement, HTMLImageElement, HTMLInputElement, HTMLObjectElement, SVGImageElement>(*element)) {
+        && isAnyOf<HTMLImageElement, HTMLInputElement, SVGImageElement>(*element)) {
         auto imageURL = protect(imageNode->document())->encodingParseURL(element->imageSourceURL());
         if (RefPtr page = imageNode->document().page())
             return page->applyLinkDecorationFiltering(imageURL, LinkDecorationFilteringTrigger::Unspecified);
@@ -490,24 +488,6 @@ URL HitTestResult::absoluteImageURL() const
     }
 
     return { };
-}
-
-URL HitTestResult::absolutePDFURL() const
-{
-    if (!m_innerNonSharedNode)
-        return URL();
-
-    RefPtr element = dynamicDowncast<HTMLPlugInElement>(*m_innerNonSharedNode);
-    if (!element)
-        return URL();
-
-    auto url = protect(m_innerNonSharedNode)->document().encodingParseURL(element->url());
-    if (!url.isValid())
-        return URL();
-
-    if (element->serviceType() == "application/pdf"_s || (element->serviceType().isEmpty() && url.path().endsWithIgnoringASCIICase(".pdf"_s)))
-        return url;
-    return URL();
 }
 
 URL HitTestResult::absoluteMediaURL() const

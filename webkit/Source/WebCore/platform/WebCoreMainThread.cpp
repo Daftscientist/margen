@@ -42,9 +42,7 @@ bool shouldUseWebThread()
 
 static inline void initializeMainThreadWebCore()
 {
-    JSC::initialize();
     WTF::initializeMainThread();
-    WebCore::populateJITOperations();
 }
 
 void initializeMainThreadIfNeeded()

@@ -42,12 +42,6 @@ ViewTransitionTypeSet::ViewTransitionTypeSet(Document& document, Vector<AtomStri
         m_typeSet.add(initialActiveType);
 }
 
-void ViewTransitionTypeSet::initializeSetLike(DOMSetAdapter& setAdapter) const
-{
-    for (auto activeType : m_typeSet)
-        setAdapter.add<IDLDOMString>(activeType);
-}
-
 void ViewTransitionTypeSet::clearFromSetLike()
 {
     std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;

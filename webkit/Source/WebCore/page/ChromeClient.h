@@ -66,20 +66,12 @@ OBJC_CLASS NSData;
 #include <WebCore/MediaUsageInfo.h>
 #endif
 
-#if ENABLE(WEBXR)
-#endif
-
-#if ENABLE(WEB_AUTHN)
-#endif
-
 OBJC_CLASS NSResponder;
 
-namespace JSC {
+namespace WebCore {
+
 enum class MessageSource : uint8_t;
 enum class MessageLevel : uint8_t;
-}
-
-namespace WebCore {
 
 class AccessibilityObject;
 class ColorChooser;
@@ -129,17 +121,6 @@ class SecurityOriginData;
 class TextIndicator;
 class ViewportConstraints;
 class Widget;
-class WorkerClient;
-
-#if ENABLE(WEB_AUTHN)
-struct DigitalCredentialsMobileDocumentRequestData;
-struct MobileDocumentRequest;
-#endif
-
-#if ENABLE(WEBGL)
-class GraphicsContextGL;
-struct GraphicsContextGLAttributes;
-#endif
 
 struct AppHighlight;
 struct AccessibilityRemoteToken;
@@ -147,7 +128,6 @@ struct AccessibilitySearchCriteriaIPC;
 struct ApplePayAMSUIRequest;
 struct AriaNotifyData;
 struct CharacterRange;
-struct ContactsRequestData;
 struct ContentRuleListMatchedRule;
 struct ContentRuleListResults;
 struct DataDetectorElementInfo;
@@ -155,9 +135,7 @@ struct DateTimeChooserParameters;
 struct FocusOptions;
 struct GraphicsDeviceAdapter;
 struct LiveRegionAnnouncementData;
-struct MockWebAuthenticationConfiguration;
 struct ResolvedCaptionDisplaySettingsOptions;
-struct ShareDataWithParsedURL;
 struct SimpleRange;
 struct StringWithDirection;
 struct SystemPreviewInfo;
@@ -173,7 +151,6 @@ enum class AXTextChange : uint8_t;
 enum class BroadcastFocusedElement : bool;
 enum class ContentChange : uint8_t;
 enum class DidFilterLinkDecoration : bool { No, Yes };
-enum class IsLoggedIn : uint8_t;
 enum class LinkDecorationFilteringTrigger : uint8_t;
 enum class ModalContainerControlType : uint8_t;
 enum class ModalContainerDecision : uint8_t;
@@ -196,26 +173,11 @@ enum class MediaPlaybackTargetMockState : uint8_t;
 
 typedef int32_t IntDegrees;
 
-namespace ShapeDetection {
-class BarcodeDetector;
-struct BarcodeDetectorOptions;
-enum class BarcodeFormat : uint8_t;
-class FaceDetector;
-struct FaceDetectorOptions;
-class TextDetector;
-}
-
 namespace WritingTools {
 using TextSuggestionID = WTF::UUID;
 using SessionID = WTF::UUID;
 enum class TextSuggestionState : uint8_t;
 }
-
-#if HAVE(WEBGPU_IMPLEMENTATION)
-namespace WebGPU {
-class GPU;
-}
-#endif
 
 class ChromeClient {
 public:
@@ -250,7 +212,7 @@ public:
 
     virtual void setResizable(bool) = 0;
 
-    virtual void addMessageToConsole(JSC::MessageSource, JSC::MessageLevel, const String& message, unsigned lineNumber, unsigned columnNumber, const String& sourceID) = 0;
+    virtual void addMessageToConsole(MessageSource, MessageLevel, const String& message, unsigned lineNumber, unsigned columnNumber, const String& sourceID) = 0;
 
     virtual bool canRunBeforeUnloadConfirmPanel() = 0;
     virtual bool runBeforeUnloadConfirmPanel(String&& message, LocalFrame&) = 0;
@@ -351,10 +313,6 @@ public:
     virtual WebCore::HighlightVisibility appHighlightsVisiblility() const { return HighlightVisibility::Hidden; };
 #endif
 
-    virtual void exceededDatabaseQuota(LocalFrame&, const String& databaseName, DatabaseDetails) = 0;
-
-    WEBCORE_EXPORT virtual std::unique_ptr<WorkerClient> createWorkerClient(SerialFunctionDispatcher&);
-
 #if ENABLE(IOS_TOUCH_EVENTS)
     virtual void didPreventDefaultForEvent() = 0;
 #endif
@@ -412,22 +370,6 @@ public:
 
     virtual void runOpenPanel(LocalFrame&, FileChooser&) = 0;
     WEBCORE_EXPORT virtual void transcodeChosenFiles(Vector<String>&& transcodingPaths, String&& destinationUTI, String&& destinationExtension, CompletionHandler<void(Vector<String>&&)>&&);
-    virtual void showShareSheet(ShareDataWithParsedURL&&, CompletionHandler<void(bool)>&& callback) { callback(false); }
-    virtual void showContactPicker(ContactsRequestData&&, CompletionHandler<void(std::optional<Vector<ContactInfo>>&&)>&& callback) { callback(std::nullopt); }
-
-#if ENABLE(WEB_AUTHN)
-    virtual void showDigitalCredentialsChooser(const DigitalCredentialsRequestData&, CompletionHandler<void(Expected<DigitalCredentialsResponseData, ExceptionData>&&)>&& completionHandler)
-    {
-        completionHandler(makeUnexpected(ExceptionData { ExceptionCode::NotSupportedError, "Digital credentials are not supported."_s }));
-    }
-
-    virtual void dismissDigitalCredentialsChooser(CompletionHandler<void(bool)>&& completionHandler)
-    {
-        completionHandler(false);
-    }
-
-    WEBCORE_EXPORT virtual ExceptionOr<Vector<ValidatedDigitalCredentialRequest>> validateAndParseDigitalCredentialRequests(const SecurityOrigin&, const Document&, const Vector<UnvalidatedDigitalCredentialRequest>&);
-#endif
 
     // Asynchronous request to load an icon for specified filenames.
     virtual void loadIconForFiles(const Vector<String>&, FileIconLoader&) = 0;
@@ -453,17 +395,6 @@ public:
 
     virtual RefPtr<ImageBuffer> createImageBuffer(const FloatSize&, RenderingMode, RenderingPurpose, float, const DestinationColorSpace&, ImageBufferFormat) const { return nullptr; }
     WEBCORE_EXPORT virtual RefPtr<WebCore::ImageBuffer> sinkIntoImageBuffer(std::unique_ptr<WebCore::SerializedImageBuffer>);
-
-#if ENABLE(WEBGL)
-    WEBCORE_EXPORT virtual RefPtr<GraphicsContextGL> createGraphicsContextGL(const GraphicsContextGLAttributes&) const;
-#endif
-#if HAVE(WEBGPU_IMPLEMENTATION)
-    virtual RefPtr<WebGPU::GPU> createGPUForWebGPU() const { return nullptr; }
-#endif
-    virtual RefPtr<ShapeDetection::BarcodeDetector> createBarcodeDetector(const ShapeDetection::BarcodeDetectorOptions&) const;
-    virtual void getBarcodeDetectorSupportedFormats(CompletionHandler<void(Vector<ShapeDetection::BarcodeFormat>&&)>&&) const;
-    virtual RefPtr<ShapeDetection::FaceDetector> createFaceDetector(const ShapeDetection::FaceDetectorOptions&) const;
-    virtual RefPtr<ShapeDetection::TextDetector> createTextDetector() const;
 
     virtual void registerBlobPathForTesting(const String&, CompletionHandler<void()>&&) { }
 
@@ -681,9 +612,6 @@ public:
     virtual void requestStorageAccess(RegistrableDomain&& subFrameDomain, RegistrableDomain&& topFrameDomain, LocalFrame&, StorageAccessScope scope, HasUserGestureOrNoUserGestureRequired, CompletionHandler<void(RequestStorageAccessResult)>&& completionHandler) { completionHandler({ StorageAccessWasGranted::No, StorageAccessPromptWasShown::No, scope, WTF::move(topFrameDomain), WTF::move(subFrameDomain) }); }
     virtual bool hasPageLevelStorageAccess(const RegistrableDomain& /*topLevelDomain*/, const RegistrableDomain& /*resourceDomain*/) const { return false; }
 
-    virtual void setLoginStatus(RegistrableDomain&&, IsLoggedIn, CompletionHandler<void()>&&) { }
-    virtual void isLoggedIn(RegistrableDomain&&, CompletionHandler<void(bool)>&&) { }
-
 #if ENABLE(DEVICE_ORIENTATION)
     virtual void shouldAllowDeviceOrientationAndMotionAccess(LocalFrame&, bool /* mayPrompt */, CompletionHandler<void(DeviceOrientationOrMotionPermissionState)>&& callback) { callback(DeviceOrientationOrMotionPermissionState::Denied); }
 #endif
@@ -692,10 +620,6 @@ public:
 
     virtual bool userIsInteracting() const { return false; }
     virtual void setUserIsInteracting(bool) { }
-
-#if ENABLE(WEB_AUTHN)
-    virtual void setMockWebAuthenticationConfiguration(const MockWebAuthenticationConfiguration&) { }
-#endif
 
     virtual HTMLFrameOwnerElement* frameOwnerElementForFrameID(FrameIdentifier) const { return nullptr; }
 
@@ -720,11 +644,6 @@ public:
     virtual void showMediaControlsContextMenu(FloatRect&&, Vector<MediaControlsContextMenuItem>&&, HTMLMediaElement&,  CompletionHandler<void(MediaControlsContextMenuItem::ID)>&& completionHandler) { completionHandler(MediaControlsContextMenuItem::invalidID); }
 #endif // ENABLE(MEDIA_CONTROLS_CONTEXT_MENUS) && USE(UICONTEXTMENU)
 
-#if ENABLE(WEBXR)
-    virtual void enumerateImmersiveXRDevices(CompletionHandler<void(const PlatformXR::DeviceList&)>&& completionHandler) { completionHandler({ }); }
-    virtual void requestPermissionOnXRSessionFeatures(const SecurityOriginData&, PlatformXR::SessionMode, const PlatformXR::Device::FeatureList& granted, const PlatformXR::Device::FeatureList& /* consentRequired */, const PlatformXR::Device::FeatureList& /* consentOptional */, const PlatformXR::Device::FeatureList& /* requiredFeaturesRequested */, const PlatformXR::Device::FeatureList& /* optionalFeaturesRequested */, CompletionHandler<void(std::optional<PlatformXR::Device::FeatureList>&&)>&& completionHandler) { completionHandler(granted); }
-#endif
-
 #if ENABLE(TEXT_AUTOSIZING)
     virtual void textAutosizingUsesIdempotentModeChanged() { }
 #endif
@@ -747,10 +666,6 @@ public:
     virtual FloatSize screenSizeForFingerprintingProtections(const LocalFrame&, FloatSize defaultSize) const { return defaultSize; }
 
     virtual void didAdjustVisibilityWithSelectors(Vector<String>&&) { }
-
-#if ENABLE(GAMEPAD)
-    virtual void gamepadsRecentlyAccessed() { }
-#endif
 
     virtual double baseViewportLayoutSizeScaleFactor() const { return 1; }
 

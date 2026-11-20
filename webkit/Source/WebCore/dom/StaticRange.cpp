@@ -66,12 +66,6 @@ ExceptionOr<Ref<StaticRange>> StaticRange::create(Init&& init)
     return create({ { WTF::move(init.startContainer), init.startOffset }, { WTF::move(init.endContainer), init.endOffset } });
 }
 
-void StaticRange::visitNodesInGCThread(JSC::AbstractSlotVisitor& visitor) const
-{
-    addWebCoreOpaqueRoot(visitor, start.container.get());
-    addWebCoreOpaqueRoot(visitor, end.container.get());
-}
-
 bool StaticRange::computeValidity() const
 {
     Ref startContainer = this->startContainer();

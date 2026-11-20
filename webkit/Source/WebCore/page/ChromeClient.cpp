@@ -33,11 +33,6 @@
 #include "ScrollableArea.h"
 #include "ScrollbarsController.h"
 #include "ScrollingCoordinator.h"
-#include "WorkerClient.h"
-
-#if ENABLE(WEBGL)
-#include "GraphicsContextGL.h"
-#endif
 
 namespace WebCore {
 
@@ -57,18 +52,6 @@ void ChromeClient::transcodeChosenFiles(Vector<String>&& transcodingPaths, Strin
 #endif
 }
 
-std::unique_ptr<WorkerClient> ChromeClient::createWorkerClient(SerialFunctionDispatcher&)
-{
-    return nullptr;
-}
-
-#if ENABLE(WEBGL)
-RefPtr<GraphicsContextGL> ChromeClient::createGraphicsContextGL(const GraphicsContextGLAttributes& attributes) const
-{
-    return createWebProcessGraphicsContextGL(attributes);
-}
-#endif
-
 RefPtr<ImageBuffer> ChromeClient::sinkIntoImageBuffer(std::unique_ptr<WebCore::SerializedImageBuffer> imageBuffer)
 {
     return SerializedImageBuffer::sinkIntoImageBuffer(WTF::move(imageBuffer));
@@ -86,33 +69,6 @@ RefPtr<ScrollingCoordinator> ChromeClient::createScrollingCoordinator(Page&) con
 {
     return nullptr;
 }
-
-RefPtr<ShapeDetection::BarcodeDetector> ChromeClient::createBarcodeDetector(const ShapeDetection::BarcodeDetectorOptions&) const
-{
-    return nullptr;
-}
-
-void ChromeClient::getBarcodeDetectorSupportedFormats(CompletionHandler<void(Vector<ShapeDetection::BarcodeFormat>&&)>&& completionHandler) const
-{
-    completionHandler({ });
-}
-
-RefPtr<ShapeDetection::FaceDetector> ChromeClient::createFaceDetector(const ShapeDetection::FaceDetectorOptions&) const
-{
-    return nullptr;
-}
-
-RefPtr<ShapeDetection::TextDetector> ChromeClient::createTextDetector() const
-{
-    return nullptr;
-}
-
-#if ENABLE(WEB_AUTHN)
-ExceptionOr<Vector<ValidatedDigitalCredentialRequest>> ChromeClient::validateAndParseDigitalCredentialRequests(const SecurityOrigin&, const Document&, const Vector<UnvalidatedDigitalCredentialRequest>&)
-{
-    return Exception { ExceptionCode::NotSupportedError, "Digital credentials are not supported."_s };
-};
-#endif
 
 #if ENABLE(FULLSCREEN_API)
 void ChromeClient::enterFullScreenForElement(Element&, HTMLMediaElementEnums::VideoFullscreenMode, CompletionHandler<void(ExceptionOr<void>)>&& willEnterFullscreen, CompletionHandler<bool(bool)>&& didEnterFullscreen)

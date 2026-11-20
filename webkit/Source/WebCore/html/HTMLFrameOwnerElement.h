@@ -40,7 +40,6 @@ public:
     virtual ~HTMLFrameOwnerElement();
 
     Frame* contentFrame() const { return m_contentFrame.get(); }
-    WEBCORE_EXPORT WindowProxy* NODELETE contentWindow() const;
     WEBCORE_EXPORT Document* NODELETE contentDocument() const;
 
     WEBCORE_EXPORT void NODELETE setContentFrame(Frame&);
@@ -52,8 +51,6 @@ public:
     // except for HTMLObjectElement and HTMLEmbedElement which may return any
     // RenderElement when using fallback content.
     RenderWidget* NODELETE renderWidget() const;
-
-    Document* NODELETE getSVGDocument() const;
 
     virtual ScrollbarMode scrollingMode() const { return ScrollbarMode::Auto; }
 

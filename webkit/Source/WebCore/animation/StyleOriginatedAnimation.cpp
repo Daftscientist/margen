@@ -155,18 +155,6 @@ bool StyleOriginatedAnimation::bindingsPending() const
     return WebAnimation::bindingsPending();
 }
 
-WebAnimation::ReadyPromise& StyleOriginatedAnimation::bindingsReady()
-{
-    flushPendingStyleChanges();
-    return WebAnimation::bindingsReady();
-}
-
-WebAnimation::FinishedPromise& StyleOriginatedAnimation::bindingsFinished()
-{
-    flushPendingStyleChanges();
-    return WebAnimation::bindingsFinished();
-}
-
 ExceptionOr<void> StyleOriginatedAnimation::bindingsPlay()
 {
     flushPendingStyleChanges();

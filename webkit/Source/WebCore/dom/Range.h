@@ -39,7 +39,6 @@ class DocumentFragment;
 class LocalDOMWindow;
 class NodeWithIndex;
 class Text;
-class TrustedHTML;
 
 struct SimpleRange;
 
@@ -92,7 +91,7 @@ public:
     Ref<DOMRect> getBoundingClientRect() const;
     static Ref<DOMRect> boundingClientRect(const SimpleRange&);
 
-    WEBCORE_EXPORT ExceptionOr<Ref<DocumentFragment>> createContextualFragment(Variant<Ref<TrustedHTML>, String>&& fragment);
+    WEBCORE_EXPORT ExceptionOr<Ref<DocumentFragment>> createContextualFragment(const String& fragment);
 
     // Expand range to a unit (word or sentence or block or document) boundary.
     // Please refer to https://bugs.webkit.org/show_bug.cgi?id=27632 comment #5 for details.
@@ -130,8 +129,6 @@ public:
 #if ENABLE(TREE_DEBUGGING)
     String debugDescription() const;
 #endif
-
-    void visitNodesInGCThread(JSC::AbstractSlotVisitor&) const;
 
     enum ActionType : uint8_t { Delete, Extract, Clone };
 

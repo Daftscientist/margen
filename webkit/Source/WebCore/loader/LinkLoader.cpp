@@ -440,7 +440,6 @@ void LinkLoader::prefetchIfNeeded(const LinkLoadParameters& params, Document& do
     options.credentials = FetchOptions::Credentials::SameOrigin;
     options.redirect = FetchOptions::Redirect::Manual;
     options.mode = FetchOptions::Mode::Navigate;
-    options.serviceWorkersMode = ServiceWorkersMode::None;
     options.cachingPolicy = CachingPolicy::DisallowCaching;
     options.referrerPolicy = params.referrerPolicy;
     options.nonce = params.nonce;

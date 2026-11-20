@@ -191,7 +191,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSVariableData.h
     css/CSSWideKeyword.h
     css/ComputedStyleDependencies.h
-    css/DOMCSSPaintWorklet.h
     css/FontLoadTimingOverride.h
     css/ImmutableStyleProperties.h
     css/IsImportant.h
@@ -328,7 +327,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/Attribute.h
     dom/BoundaryPoint.h
     dom/BoundaryPointInlines.h
-    dom/BroadcastChannel.h
     dom/BroadcastChannelIdentifier.h
     dom/BroadcastChannelRegistry.h
     dom/CDATASection.h
@@ -346,7 +344,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ContextDestructionObserverInlines.h
     dom/CrossOriginMode.h
     dom/CustomElementDefaultARIA.h
-    dom/CustomElementReactionQueue.h
     dom/CustomElementRegistry.h
     dom/DOMException.h
     dom/DOMHighResTimeStamp.h
@@ -427,14 +424,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/KeyboardEvent.h
     dom/LiveNodeList.h
     dom/LiveNodeListInlines.h
-    dom/LoadableClassicScript.h
-    dom/LoadableScript.h
-    dom/LoadableScriptClient.h
-    dom/LoadableScriptError.h
     dom/LocalNameWithNamespace.h
-    dom/MessagePort.h
     dom/MessagePortIdentifier.h
-    dom/ModuleFetchParameters.h
     dom/MouseEvent.h
     dom/MouseEventInit.h
     dom/MouseEventTypes.h
@@ -478,10 +469,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/SandboxFlags.h
     dom/ScriptDisallowedScope.h
     dom/ScriptElement.h
-    dom/ScriptElementCachedScriptFetcher.h
     dom/ScriptExecutionContext.h
     dom/ScriptExecutionContextInlines.h
-    dom/ScriptRunner.h
     dom/ScriptType.h
     dom/SecurityContext.h
     dom/SecurityPolicyViolationEvent.h
@@ -495,7 +484,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/SimulatedClickOptions.h
     dom/SlotAssignmentMode.h
     dom/SpaceSplitString.h
-    dom/StartViewTransitionOptions.h
     dom/StaticRange.h
     dom/StyledElement.h
     dom/TaskSource.h
@@ -509,10 +497,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/TreeScopeInlines.h
     dom/TreeScopeOrderedMap.h
     dom/TreeWalker.h
-    dom/TrustedHTML.h
-    dom/TrustedScript.h
-    dom/TrustedScriptURL.h
-    dom/TrustedType.h
     dom/TypedElementDescendantIterator.h
     dom/TypedElementDescendantIteratorInlines.h
     dom/UIEvent.h
@@ -524,7 +508,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ValidityStateFlags.h
     dom/ViewTransition.h
     dom/ViewTransitionTypeSet.h
-    dom/ViewTransitionUpdateCallback.h
     dom/ViewportArguments.h
     dom/VisibilityChangeClient.h
     dom/VisibilityState.h
@@ -533,11 +516,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/WritingSuggestionData.h
     dom/XMLDocument.h
 
-    dom/messageports/MessagePortChannel.h
-    dom/messageports/MessagePortChannelProvider.h
-    dom/messageports/MessagePortChannelRegistry.h
-    dom/messageports/MessageWithMessagePorts.h
-    dom/messageports/TransferredMessagePort.h
 
     editing/CachedMatchFinder.h
     editing/CharacterRange.h
@@ -611,14 +589,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     history/ProcessSwapDisposition.h
 
     html/Allowlist.h
-    html/AttachmentAssociatedElement.h
     html/Autocapitalize.h
     html/AutocapitalizeTypes.h
     html/Autofill.h
     html/CachedHTMLCollection.h
     html/CachedHTMLCollectionInlines.h
-    html/CanvasBase.h
-    html/CanvasNoiseInjection.h
     html/CaptionDisplaySettingsClient.h
     html/CaptionDisplaySettingsOptions.h
     html/CollectionTraversal.h
@@ -635,8 +610,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLAnchorElement.h
     html/HTMLAreaElement.h
     html/HTMLArticleElement.h
-    html/HTMLAttachmentElement.h
-    html/HTMLAudioElement.h
     html/HTMLBRElement.h
     html/HTMLBaseElement.h
     html/HTMLBodyElement.h
@@ -649,20 +622,15 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLDivElement.h
     html/HTMLDocument.h
     html/HTMLElement.h
-    html/HTMLEmbedElement.h
     html/HTMLFieldSetElement.h
     html/HTMLFontElement.h
     html/HTMLFormControlElement.h
     html/HTMLFormElement.h
-    html/HTMLFrameElement.h
-    html/HTMLFrameElementBase.h
     html/HTMLFrameOwnerElement.h
-    html/HTMLFrameSetElement.h
     html/HTMLHRElement.h
     html/HTMLHeadElement.h
     html/HTMLHeadingElement.h
     html/HTMLHtmlElement.h
-    html/HTMLIFrameElement.h
     html/HTMLImageElement.h
     html/HTMLInputElement.h
     html/HTMLLIElement.h
@@ -670,24 +638,17 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLLegendElement.h
     html/HTMLLinkElement.h
     html/HTMLMapElement.h
-    html/HTMLMarqueeElement.h
     html/HTMLMaybeFormAssociatedCustomElement.h
-    html/HTMLMediaElement.h
-    html/HTMLMediaElementEnums.h
-    html/HTMLMediaElementIdentifier.h
     html/HTMLMenuElement.h
     html/HTMLMetaElement.h
     html/HTMLModElement.h
     html/HTMLOListElement.h
-    html/HTMLObjectElement.h
     html/HTMLOptGroupElement.h
     html/HTMLOptionElement.h
     html/HTMLOptionsCollection.h
     html/HTMLOptionsCollectionInlines.h
     html/HTMLParagraphElement.h
-    html/HTMLParamElement.h
     html/HTMLPictureElement.h
-    html/HTMLPlugInElement.h
     html/HTMLPreElement.h
     html/HTMLQuoteElement.h
     html/HTMLScriptElement.h
@@ -706,32 +667,18 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLTitleElement.h
     html/HTMLUListElement.h
     html/HTMLUnknownElement.h
-    html/HTMLVideoElement.h
-    html/ImageBitmap.h
-    html/ImageData.h
-    html/ImageDataArray.h
-    html/ImageDataPixelFormat.h
-    html/ImageDataSettings.h
     html/ImageDocument.h
     html/InputMode.h
     html/InputType.h
     html/LinkIconCollector.h
     html/LinkIconType.h
     html/LinkRelAttribute.h
-    html/MediaControllerInterface.h
-    html/MediaDocument.h
-    html/MediaElementSession.h
-    html/MediaEncryptedEventInit.h
     html/MediaError.h
-    html/Origin.h
     html/OwnerPermissionsPolicyData.h
-    html/PDFJSDocument.h
     html/PermissionsPolicy.h
-    html/PluginDocument.h
     html/ResolvedCaptionDisplaySettingsOptions.h
     html/ResolvedCaptionDisplaySettingsOptionsWrapper.h
     html/SwitchTrigger.h
-    html/TimeRanges.h
     html/TypeAhead.h
     html/URLDecomposition.h
     html/URLRegistry.h
@@ -999,10 +946,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/CryptoClient.h
     page/CueMatch.h
     page/DOMSelection.h
-    page/DOMTimer.h
     page/DOMWindow.h
-    page/DOMWindowExtension.h
-    page/DatabaseProvider.h
     page/DebugOverlayRegions.h
     page/DebugPageOverlays.h
     page/DeprecatedGlobalSettings.h
@@ -1026,7 +970,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/FocusDirection.h
     page/FocusEventData.h
     page/Frame.h
-    page/FrameConsoleClient.h
     page/FrameDestructionObserver.h
     page/FrameDestructionObserverInlines.h
     page/FrameIdentifier.h
@@ -1058,12 +1001,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/MediaProducer.h
     page/MemoryRelease.h
     page/ModalContainerTypes.h
-    page/NavigationActivation.h
     page/NavigationNavigationType.h
     page/Navigator.h
     page/NavigatorBase.h
-    page/NavigatorLoginStatus.h
-    page/NavigatorUAData.h
     page/OriginAccessPatterns.h
     page/Page.h
     page/PageColorSampler.h
@@ -1074,7 +1014,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/PageOverlayController.h
     page/PagePasteboardContext.h
     page/PartitionedSecurityOrigin.h
-    page/PerformanceEventTimingCandidate.h
     page/PerformanceLogging.h
     page/PerformanceLoggingClient.h
     page/PointerCaptureController.h
@@ -1104,33 +1043,18 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/SecurityOriginHash.h
     page/SecurityPolicy.h
     page/SettingsBase.h
-    page/ShadowRealmGlobalScope.h
-    page/ShareData.h
-    page/SocketProvider.h
-    page/SpeechRecognitionProvider.h
-    page/SpeechSynthesisClient.h
     page/StageModeOperations.h
     page/StorageBlockingPolicy.h
-    page/StructuredSerializeOptions.h
     page/SystemPreviewInfo.h
     page/TextAnimationTypes.h
     page/TextDirectionSubmenuInclusionBehavior.h
     page/TextIndicator.h
     page/TranslationContextMenuInfo.h
-    page/UADataValues.h
-    page/UALowEntropyJSON.h
-    page/UndoManager.h
-    page/UserContentController.h
-    page/UserContentProvider.h
     page/UserContentTypes.h
     page/UserContentURLPattern.h
     page/UserGestureTokenIdentifier.h
     page/UserInterfaceDirectionPolicy.h
     page/UserMediaRequestIdentifier.h
-    page/UserMessageHandler.h
-    page/UserMessageHandlerDescriptor.h
-    page/UserMessageHandlersNamespace.h
-    page/UserScript.h
     page/UserScriptTypes.h
     page/UserStyleSheet.h
     page/UserStyleSheetTypes.h
@@ -1138,18 +1062,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/ViewportConfiguration.h
     page/VisitedLinkStore.h
     page/WebCoreKeyboardUIMode.h
-    page/WebKitBuffer.h
-    page/WebKitJSHandle.h
-    page/WebKitNamespace.h
-    page/WebKitNodeSnapshot.h
     page/WheelEventDeltaFilter.h
     page/WheelEventTestMonitor.h
     page/WindowFeatures.h
-    page/WindowOrWorkerGlobalScope.h
-    page/WindowPostMessageOptions.h
-    page/WorkerClient.h
 
-    page/csp/CSPViolationReportBody.h
     page/csp/ContentSecurityPolicy.h
     page/csp/ContentSecurityPolicyClient.h
     page/csp/ContentSecurityPolicyHash.h
@@ -1407,13 +1323,13 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     platform/graphics/AlphaPremultiplication.h
     platform/graphics/AnimationFrameRate.h
-    platform/graphics/ArrayPixelBuffer.h
     platform/graphics/AudioTrackPrivate.h
     platform/graphics/AudioTrackPrivateClient.h
     platform/graphics/AudioVideoRenderer.h
     platform/graphics/BezierUtilities.h
     platform/graphics/BifurcatedGraphicsContext.h
     platform/graphics/BitmapImage.h
+    platform/graphics/ByteArrayPixelBuffer.h
     platform/graphics/CachedSubimage.h
     platform/graphics/Color.h
     platform/graphics/ColorBlending.h

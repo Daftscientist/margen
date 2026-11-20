@@ -102,12 +102,6 @@ CSSFontFaceSource::CSSFontFaceSource(CSSFontFace& owner, AtomString fontFaceName
 {
 }
 
-CSSFontFaceSource::CSSFontFaceSource(CSSFontFace& owner, Ref<JSC::ArrayBufferView>&& arrayBufferView)
-    : m_owningCSSFontFace(owner)
-    , m_immediateSource(WTF::move(arrayBufferView))
-{
-}
-
 CSSFontFaceSource::~CSSFontFaceSource()
 {
     if (m_fontRequest)
@@ -189,11 +183,6 @@ void CSSFontFaceSource::load(DownloadableBinaryFontTrustedTypes trustedTypes, Do
                     }
                 }
             }
-        } else if (m_immediateSource) {
-            ASSERT(!m_immediateFontCustomPlatformData);
-            auto buffer = SharedBuffer::create(protect(*m_immediateSource)->span());
-            m_immediateFontCustomPlatformData = loadCustomFont(buffer.get(), trustedTypes);
-            success = static_cast<bool>(m_immediateFontCustomPlatformData);
         } else {
             // We are only interested in whether or not fontForFamily() returns null or not. Luckily, none of
             // the values in the FontDescription other than the family name can cause the function to return
@@ -217,12 +206,6 @@ RefPtr<Font> CSSFontFaceSource::font(const FontDescription& fontDescription, boo
     bool usesInDocumentSVGFont = m_hasSVGFontFaceElement;
 
     if (!m_fontRequest && !usesInDocumentSVGFont) {
-        if (m_immediateSource) {
-            if (!m_immediateFontCustomPlatformData)
-                return nullptr;
-            return Font::create(CachedFont::platformDataFromCustomData(protect(*m_immediateFontCustomPlatformData), fontDescription, fontCreationContext), Font::Origin::Remote);
-        }
-
         // We're local. Just return a Font from the normal cache.
         // We don't want to check alternate font family names here, so pass true as the exactFamilyNameMatch parameter.
         OptionSet<FontLookupOptions> options(FontLookupOptions::ExactFamilyNameMatch);

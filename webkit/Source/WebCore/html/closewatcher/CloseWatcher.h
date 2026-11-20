@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <WebCore/AbortSignal.h>
 #include <WebCore/ActiveDOMObject.h>
 #include <WebCore/EventTarget.h>
 #include <WebCore/EventTargetInterfaces.h>
@@ -42,19 +41,13 @@ enum class RequireHistoryActionActivation : bool { No, Yes };
 class CloseWatcher final : public RefCounted<CloseWatcher>, public EventTarget, public ActiveDOMObject {
     WTF_MAKE_TZONE_ALLOCATED(CloseWatcher);
 public:
-    struct Options {
-        RefPtr<AbortSignal> signal;
-    };
-
     static RefPtr<CloseWatcher> create(Document&);
-    static ExceptionOr<Ref<CloseWatcher>> create(ScriptExecutionContext&, const Options&);
 
     explicit CloseWatcher(Document&);
     ~CloseWatcher();
 
     bool isActive() const { return m_active; }
 
-    void requestClose();
     bool requestToClose(RequireHistoryActionActivation);
     void close();
     void destroy();
@@ -85,8 +78,6 @@ private:
     bool m_hasCancelEventListener { false };
     bool m_hasCloseEventListener { false };
     bool m_enabled { true };
-    RefPtr<AbortSignal> m_signal;
-    uint32_t m_signalAlgorithm { };
 };
 
 } // namespace WebCore

@@ -1000,8 +1000,8 @@ void HTMLTextFormControlElement::adjustInnerTextStyle(const Style::ComputedStyle
 
 bool HTMLTextFormControlElement::shouldApplyScriptTrackingPrivacyProtection() const
 {
-    SUPPRESS_UNCOUNTED_ARG return (wasEverChangedByUserEdit() || !wasCreatedByTaintedScript())
-        && document().requiresScriptTrackingPrivacyProtection(ScriptTrackingPrivacyCategory::FormControls);
+    // Script tracking privacy applies to values read by script; Margen runs no script.
+    return false;
 }
 
 } // namespace WebCore

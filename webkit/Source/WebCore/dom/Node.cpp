@@ -406,8 +406,6 @@ Node::~Node()
     ASSERT(deletionHasBegun());
     ASSERT(!m_adoptionIsRequired);
 
-    InspectorInstrumentation::willDestroyDOMNode(*this);
-
     if (hasStateFlag(StateFlag::HasNodeIdentifier)) [[unlikely]]
         nodeIdentifiersMap().remove(*this);
     else
@@ -1351,8 +1349,6 @@ void Node::setManuallyAssignedSlot(HTMLSlotElement* slotElement)
         RenderTreeUpdater::tearDownRenderer(*text);
 
     ensureRareData().setManuallyAssignedSlot(slotElement);
-
-    InspectorInstrumentation::didChangeAssignedSlot(*this);
 }
 
 bool Node::hasEverPaintedImages() const
@@ -2727,7 +2723,7 @@ void Node::dispatchDOMActivateEvent(Event& underlyingClickEvent)
     ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
     auto* uiEvent = dynamicDowncast<UIEvent>(underlyingClickEvent);
     int detail = uiEvent ? uiEvent->detail() : 0;
-    Ref event = UIEvent::create(eventNames().DOMActivateEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes, document().windowProxy(), detail);
+    Ref event = UIEvent::create(eventNames().DOMActivateEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes, document().window(), detail);
     event->setUnderlyingEvent(&underlyingClickEvent);
     dispatchScopedEvent(event);
     if (event->defaultHandled())
@@ -3020,11 +3016,6 @@ void Node::setUsesEffectiveTextDirection(bool value)
 bool Node::inRenderedDocument() const
 {
     return isConnected() && document().hasLivingRenderTree();
-}
-
-void Node::notifyInspectorOfRendererChange()
-{
-    InspectorInstrumentation::didChangeRendererForDOMNode(*this);
 }
 
 ScriptExecutionContext* Node::scriptExecutionContext() const

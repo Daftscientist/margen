@@ -55,11 +55,6 @@ ExceptionOr<Ref<DOMPoint>> DOMPointReadOnly::matrixTransform(DOMMatrixInit&& mat
     return { DOMPoint::create(x, y, z, w) };
 }
 
-WebCoreOpaqueRoot root(DOMPointReadOnly* point)
-{
-    return WebCoreOpaqueRoot { point };
-}
-
 DOMPointReadOnly::~DOMPointReadOnly() = default;
 
 } // namespace WebCore

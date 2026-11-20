@@ -47,13 +47,6 @@ OBJC_CLASS NSArray;
 typedef struct HBITMAP__* HBITMAP;
 #endif
 
-typedef const struct OpaqueJSContext* JSContextRef;
-typedef const struct OpaqueJSValue* JSValueRef;
-
-namespace JSC { namespace Yarr {
-class RegularExpression;
-} }
-
 namespace WTF {
 class TextStream;
 }
@@ -62,7 +55,6 @@ namespace WebCore {
 
 class Color;
 class LocalDOMWindow;
-class DOMWrapperWorld;
 class DataDetectionResultsStorage;
 class Document;
 class Editor;
@@ -71,13 +63,10 @@ class EventHandler;
 class FloatPoint;
 class FloatSize;
 class FrameDestructionObserver;
-class FrameConsoleClient;
-class FrameInspectorController;
 class FrameLoader;
 class FrameSelection;
 class HTMLFrameOwnerElement;
 class HTMLIFrameElement;
-class HTMLTableCellElement;
 class HitTestResult;
 class ImageBuffer;
 class IntPoint;
@@ -92,10 +81,7 @@ class RenderLayer;
 class RenderView;
 class RenderWidget;
 class ResourceMonitor;
-class ScriptController;
 class SecurityOrigin;
-class UserContentProvider;
-class UserScript;
 class VisiblePosition;
 class Widget;
 
@@ -106,7 +92,6 @@ struct ViewportArguments;
 
 enum class ReferrerPolicy : uint8_t;
 enum class SandboxFlag : uint16_t;
-enum class UserScriptInjectionTime : bool;
 
 using SandboxFlags = OptionSet<SandboxFlag>;
 using IntDegrees = int32_t;
@@ -171,9 +156,6 @@ public:
 
     inline FrameSelection& selection(); // Defined in LocalFrameInlines.h
     inline const FrameSelection& selection() const; // Defined in LocalFrameInlines.h
-    ScriptController& script() { return m_script; }
-    const ScriptController& script() const { return m_script; }
-    void resetScript();
     FrameView* NODELETE virtualView() const final;
 
     bool isRootFrame() const final { return m_rootFrame.get() == this; }
@@ -191,16 +173,7 @@ public:
 
     String debugDescription() const override;
 
-    WEBCORE_EXPORT static LocalFrame* fromJSContext(JSContextRef);
-    WEBCORE_EXPORT static LocalFrame* contentFrameFromWindowOrFrameElement(JSContextRef, JSValueRef);
-
 // ======== All public functions below this point are candidates to move out of Frame into another class. ========
-
-    WEBCORE_EXPORT void injectUserScripts(UserScriptInjectionTime);
-    WEBCORE_EXPORT void injectUserScriptImmediately(DOMWrapperWorld&, const UserScript&);
-    UserContentProvider* NODELETE userContentProvider();
-    const UserContentProvider* userContentProvider() const;
-    WEBCORE_EXPORT bool NODELETE hasUserContentProvider(const UserContentProvider&);
 
     WEBCORE_EXPORT String trackedRepaintRectsAsText() const;
 
@@ -289,10 +262,6 @@ public:
     Document* documentAtPoint(const IntPoint& windowPoint);
     WEBCORE_EXPORT std::optional<SimpleRange> rangeForPoint(const IntPoint& framePoint);
 
-    WEBCORE_EXPORT String searchForLabelsAboveCell(const JSC::Yarr::RegularExpression&, HTMLTableCellElement*, size_t* resultDistanceFromStartOfCell);
-    WEBCORE_EXPORT String searchForLabelsBeforeElement(const Vector<String>& labels, Element*, size_t* resultDistance, bool* resultIsInCellAbove);
-    WEBCORE_EXPORT String matchLabelsAgainstElement(const Vector<String>& labels, Element*);
-
 #if PLATFORM(IOS_FAMILY)
     WEBCORE_EXPORT int preferredHeight() const;
     WEBCORE_EXPORT void updateLayout() const;
@@ -353,7 +322,6 @@ public:
     WEBCORE_EXPORT void reportMixedContentViolation(bool blocked, const URL& target) const final;
     WEBCORE_EXPORT void setScrollingMode(ScrollbarMode);
     WEBCORE_EXPORT void showMemoryMonitorError();
-    WEBCORE_EXPORT static void applyMemoryMonitorErrorToIFrameElement(HTMLIFrameElement&);
 
 #if ENABLE(CONTENT_EXTENSIONS)
     WEBCORE_EXPORT void showResourceMonitoringError();
@@ -362,11 +330,6 @@ public:
 #endif
 
     bool frameCanCreatePaymentSession() const final;
-
-    FrameInspectorController& inspectorController() { return m_inspectorController.get(); }
-    const FrameInspectorController& inspectorController() const { return m_inspectorController.get(); }
-    FrameConsoleClient& console() { return m_consoleClient.get(); }
-    const FrameConsoleClient& console() const { return m_consoleClient.get(); }
 
 protected:
     void frameWasDisconnectedFromOwner() const final;
@@ -400,8 +363,6 @@ private:
     RefPtr<LocalFrameView> m_view;
     RefPtr<Document> m_doc;
 
-    UniqueRef<ScriptController> m_script;
-
 #if ENABLE(DATA_DETECTION)
     std::unique_ptr<DataDetectionResultsStorage> m_dataDetectionResults;
 #endif
@@ -431,9 +392,6 @@ private:
     ReferrerPolicy m_parentFrameOrOpenerReferrerPolicy;
     const UniqueRef<EventHandler> m_eventHandler;
     std::unique_ptr<HashSet<RegistrableDomain>> m_storageAccessExceptionDomains;
-
-    const UniqueRef<FrameInspectorController> m_inspectorController;
-    const UniqueRef<FrameConsoleClient> m_consoleClient;
 };
 
 WTF::TextStream& operator<<(WTF::TextStream&, const LocalFrame&);

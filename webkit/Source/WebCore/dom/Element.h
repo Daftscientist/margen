@@ -36,11 +36,6 @@
 
 #define DUMP_NODE_STATISTICS 0
 
-namespace JSC {
-class JSGlobalObject;
-class JSValue;
-}
-
 namespace WebCore {
 
 class Attr;
@@ -49,13 +44,11 @@ class AttributeIteratorAccessor;
 class CSSAnimation;
 class CSSTransition;
 class CustomElementDefaultARIA;
-class CustomElementReactionQueue;
 class CustomStateSet;
 class DatasetDOMStringMap;
 class DOMRect;
 class DOMRectList;
 class DOMTokenList;
-class DeferredPromise;
 class Document;
 class ElementAnimationRareData;
 class ElementData;
@@ -66,7 +59,6 @@ class HTMLButtonElement;
 class HTMLDocument;
 class HTMLElement;
 class IntSize;
-class JSCustomElementInterface;
 class KeyframeEffectStack;
 class KeyboardEvent;
 class LayoutUnit;
@@ -139,7 +131,6 @@ struct GetAnimationsOptions;
 struct GetHTMLOptions;
 struct IntersectionObserverData;
 struct KeyframeAnimationOptions;
-struct ElementLargestContentfulPaintData;
 struct PointerLockOptions;
 struct ResizeObserverData;
 struct ScrollIntoViewOptions;
@@ -213,9 +204,6 @@ public:
     WEBCORE_EXPORT void setElementsArrayAttribute(const QualifiedName& attributeName, std::optional<Vector<Ref<Element>>>&& value);
     static bool NODELETE isElementReflectionAttribute(const Settings&, const QualifiedName&);
     static bool NODELETE isElementsArrayReflectionAttribute(const QualifiedName&);
-
-    WEBCORE_EXPORT void setUserInfo(JSC::JSGlobalObject&, JSC::JSValue);
-    WEBCORE_EXPORT String NODELETE userInfo() const;
 
     // Call this to get the value of an attribute that is known not to be the style
     // attribute or one of the SVG animatable attributes.
@@ -396,8 +384,6 @@ public:
     ElementName elementName() const { return m_tagName.nodeName(); }
     Namespace nodeNamespace() const { return m_tagName.nodeNamespace(); }
 
-    void setPrefixForCustomElementUpgrade(const AtomString&);
-
     String nodeName() const override;
 
     Ref<Element> cloneElementWithChildren(Document&, CustomElementRegistry*) const;
@@ -452,13 +438,9 @@ public:
     virtual bool isReplaced(const Style::ComputedStyle* = nullptr) const { return false; }
 
     inline ShadowRoot* shadowRoot() const;
-    RefPtr<ShadowRoot> shadowRootForBindings(JSC::JSGlobalObject&) const;
     RefPtr<ShadowRoot> NODELETE openOrClosedShadowRoot() const;
     RefPtr<Element> resolveReferenceTarget() const;
     RefPtr<Element> retargetReferenceTargetForBindings(RefPtr<Element>) const;
-
-    bool isInLargestContentfulPaintTextContentSet() const { return hasStateFlag(StateFlag::InLargestContentfulPaintTextContentSet); }
-    void setInLargestContentfulPaintTextContentSet() { setStateFlag(StateFlag::InLargestContentfulPaintTextContentSet); }
 
     enum class CustomElementRegistryKind : bool { Window, Null };
 
@@ -469,13 +451,7 @@ public:
     WEBCORE_EXPORT ShadowRoot& ensureUserAgentShadowRoot();
     WEBCORE_EXPORT ShadowRoot& createUserAgentShadowRoot();
 
-    void setIsDefinedCustomElement(JSCustomElementInterface&);
-    void setIsFailedCustomElement();
-    void setIsFailedOrPrecustomizedCustomElementWithoutClearingReactionQueue();
-    void clearReactionQueueFromFailedCustomElement();
     void setIsCustomElementUpgradeCandidate();
-    void enqueueToUpgrade(JSCustomElementInterface&);
-    CustomElementReactionQueue* NODELETE reactionQueue() const;
     CustomElementRegistry* customElementRegistry() const;
 
     CustomElementDefaultARIA& customElementDefaultARIA();
@@ -861,17 +837,11 @@ public:
     void storeDisplayContentsOrNoneStyle(std::unique_ptr<Style::ComputedStyle>);
     void clearDisplayContentsOrNoneStyle();
 
-    using ContainerNode::setAttributeEventListener;
-    void setAttributeEventListener(const AtomString& eventType, const QualifiedName& attributeName, const AtomString& value);
-
     virtual IntersectionObserverData& ensureIntersectionObserverData() LIFETIME_BOUND;
     virtual IntersectionObserverData* NODELETE intersectionObserverDataIfExists() const LIFETIME_BOUND;
 
     ResizeObserverData& ensureResizeObserverData() LIFETIME_BOUND;
     ResizeObserverData* NODELETE resizeObserverDataIfExists() const LIFETIME_BOUND;
-
-    ElementLargestContentfulPaintData& ensureLargestContentfulPaintData() LIFETIME_BOUND;
-    ElementLargestContentfulPaintData* NODELETE largestContentfulPaintDataIfExists() const LIFETIME_BOUND;
 
     std::optional<LayoutUnit> NODELETE lastRememberedLogicalWidth() const;
     std::optional<LayoutUnit> NODELETE lastRememberedLogicalHeight() const;
@@ -882,7 +852,6 @@ public:
 
     RefPtr<Element> findAnchorElementForLink(String& outAnchorName);
 
-    ExceptionOr<Ref<WebAnimation>> animate(JSC::JSGlobalObject&, JSC::Strong<JSC::JSObject>&&, Variant<double, KeyframeAnimationOptions>&&);
     Vector<Ref<WebAnimation>> getAnimations(std::optional<GetAnimationsOptions>);
 
     String description() const override;

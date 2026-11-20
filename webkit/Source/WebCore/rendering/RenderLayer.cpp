@@ -77,9 +77,7 @@
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
 #include "HTMLFormControlElement.h"
-#include "HTMLFrameElement.h"
 #include "HTMLFrameOwnerElement.h"
-#include "HTMLIFrameElement.h"
 #include "HTMLNames.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
@@ -104,7 +102,6 @@
 #include "RenderFlexibleBox.h"
 #include "RenderFragmentContainer.h"
 #include "RenderFragmentedFlow.h"
-#include "RenderHTMLCanvas.h"
 #include "RenderImage.h"
 #include "RenderInline.h"
 #include "RenderIterator.h"
@@ -6043,13 +6040,6 @@ static bool rendererHasHDRContent(const RenderElement& renderer)
             if (cachedImage->hasHDRContent())
                 return true;
         }
-#if ENABLE(PIXEL_FORMAT_RGBA16F)
-    } else if (CheckedPtr canvasRenderer = dynamicDowncast<RenderHTMLCanvas>(renderer)) {
-        if (auto* renderingContext = canvasRenderer->canvasElement().renderingContext()) {
-            if (renderingContext->isHDR())
-                return true;
-        }
-#endif
     }
 
     auto styleHasHDRContent = [](const auto& style) {
@@ -6494,8 +6484,6 @@ void RenderLayer::updateLayerScrollableArea()
         if (renderer().settings().asyncOverflowScrollingEnabled())
             setNeedsCompositingConfigurationUpdate();
     }
-
-    InspectorInstrumentation::didAddOrRemoveScrollbars(m_renderer);
 }
 
 void RenderLayer::updateFilterPaintingStrategy()
@@ -6561,9 +6549,6 @@ bool RenderLayer::isTransparentRespectingParentFrames() const
 #if ENABLE(RE_DYNAMIC_CONTENT_SCALING)
 bool RenderLayer::allowsDynamicContentScaling() const
 {
-    if (is<RenderHTMLCanvas>(renderer()))
-        return false;
-
     if (isBitmapOnly())
         return false;
 
@@ -6575,9 +6560,6 @@ bool RenderLayer::isBitmapOnly() const
 {
     if (hasVisibleBoxDecorationsOrBackground())
         return false;
-
-    if (is<RenderHTMLCanvas>(renderer()))
-        return true;
 
     if (CheckedPtr imageRenderer = dynamicDowncast<RenderImage>(renderer())) {
         if (auto* cachedImage = imageRenderer->cachedImage()) {

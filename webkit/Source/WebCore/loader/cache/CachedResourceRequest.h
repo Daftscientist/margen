@@ -41,7 +41,6 @@ struct ContentRuleListResults;
 class Document;
 class FrameLoader;
 class Page;
-struct ServiceWorkerRegistrationData;
 enum class CachePolicy : uint8_t;
 enum class ReferrerPolicy : uint8_t;
 
@@ -114,8 +113,6 @@ public:
     static String acceptHeaderValueFromType(CachedResource::Type, bool usingSecureProtocol);
 
     void NODELETE setClientIdentifierIfNeeded(ScriptExecutionContextIdentifier);
-    void NODELETE setSelectedServiceWorkerRegistrationIdentifierIfNeeded(ServiceWorkerRegistrationIdentifier);
-    void NODELETE setNavigationServiceWorkerRegistrationData(const std::optional<ServiceWorkerRegistrationData>&);
 
 private:
     ResourceRequest m_resourceRequest;

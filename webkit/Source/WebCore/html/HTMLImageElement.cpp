@@ -827,11 +827,6 @@ DecodingMode HTMLImageElement::decodingMode() const
     return DecodingMode::Auto;
 }
     
-void HTMLImageElement::decode(Ref<DeferredPromise>&& promise)
-{
-    return m_imageLoader->decode(WTF::move(promise));
-}
-
 void HTMLImageElement::addSubresourceAttributeURLs(OrderedHashSet<URL>& urls) const
 {
     HTMLElement::addSubresourceAttributeURLs(urls);
@@ -1017,11 +1012,6 @@ bool HTMLImageElement::virtualHasPendingActivity() const
     return m_imageLoader->hasPendingActivity();
 }
 
-size_t HTMLImageElement::pendingDecodePromisesCountForTesting() const
-{
-    return m_imageLoader->pendingDecodePromisesCountForTesting();
-}
-
 bool HTMLImageElement::usesSrcsetOrPicture() const
 {
     return !attributeWithoutSynchronization(srcsetAttr).isNull() || !!pictureElement();
@@ -1039,9 +1029,8 @@ bool HTMLImageElement::isDeferred() const
 
 bool HTMLImageElement::isLazyLoadable() const
 {
-    if (!document().frame() || !protect(document().frame()->script())->canExecuteScripts(ReasonForCallingCanExecuteScripts::NotAboutToExecuteScript))
-        return false;
-    return hasLazyLoadableAttributeValue(attributeWithoutSynchronization(HTMLNames::loadingAttr));
+    // The HTML spec lazy-loads images only when scripting is enabled; scripting is always disabled here.
+    return false;
 }
 
 String HTMLImageElement::referrerPolicyForBindings() const

@@ -52,8 +52,6 @@
 #include "HTMLAnchorElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLNames.h"
-#include "HTMLPlugInElement.h"
-#include "HTMLVideoElement.h"
 #include "LayerAncestorClippingStack.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
@@ -71,21 +69,17 @@
 #include "RenderBoxInlines.h"
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
-#include "RenderEmbeddedObject.h"
 #include "RenderFragmentContainer.h"
 #include "RenderFragmentedFlow.h"
-#include "RenderHTMLCanvas.h"
 #include "RenderImage.h"
 #include "RenderLayerCompositor.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerSVGAdditions.h"
 #include "RenderLayerScrollableArea.h"
-#include "RenderMedia.h"
 #include "RenderModel.h"
 #include "RenderSVGHiddenContainer.h"
 #include "RenderSVGModelObject.h"
 #include "RenderTheme.h"
-#include "RenderVideo.h"
 #include "RenderView.h"
 #include "RenderViewTransitionCapture.h"
 #include "RotateTransformOperation.h"
@@ -137,25 +131,6 @@ namespace WebCore {
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderLayerBacking);
 
 using namespace HTMLNames;
-
-CanvasCompositingStrategy canvasCompositingStrategy(const RenderObject& renderer)
-{
-    ASSERT(renderer.isRenderHTMLCanvas());
-    RefPtr context = downcast<RenderHTMLCanvas>(renderer).canvasElement().renderingContext();
-    if (!context)
-        return CanvasPaintedToEnclosingLayer;
-    if (context->delegatesDisplay())
-        return CanvasAsLayerContents;
-    if (RefPtr context2D = dynamicDowncast<CanvasRenderingContext2DBase>(context)) {
-        // If the canvas is accelerated but drawing is not, ensure we get a
-        // standalone layer for the canvas. RenderLayerBacking::createPrimaryGraphicsLayer()
-        // will enable acceleration for that layer, so that we don't incur readback.
-        if (context2D->isAccelerated() && (!renderer.view().layer()->compositor().acceleratedDrawingEnabled() || renderer.view().layer()->compositor().useDynamicContentScalingDisplayListsForDOMRendering()))
-            return CanvasPaintedToLayer;
-    }
-
-    return CanvasPaintedToEnclosingLayer;
-}
 
 // This acts as a cache of what we know about what is painting into this RenderLayerBacking.
 class PaintedContentsInfo {
@@ -635,13 +610,6 @@ void RenderLayerBacking::createPrimaryGraphicsLayer()
         m_graphicsLayer->setAppliesPageScale();
 #endif
 
-#if USE(CA)
-    if (!compositor().acceleratedDrawingEnabled() && renderer().isRenderHTMLCanvas()) {
-        const RefPtr canvas = downcast<HTMLCanvasElement>(renderer().element());
-        if (canvas->shouldAccelerate())
-            m_graphicsLayer->setAcceleratesDrawing(true);
-    }
-#endif    
     auto& style = renderer().style();
     updateOpacity(style);
     updateTransform(style);
@@ -655,15 +623,6 @@ void RenderLayerBacking::createPrimaryGraphicsLayer()
 #if ENABLE(VIDEO)
     updateVideoGravity(style);
 #endif
-    updateContentsScalingFilters(style);
-}
-
-bool RenderLayerBacking::shouldSetContentsDisplayDelegate() const
-{
-    if (!renderer().isRenderHTMLCanvas())
-        return false;
-
-    return canvasCompositingStrategy(renderer()) == CanvasAsLayerContents;
 }
 
 #if PLATFORM(IOS_FAMILY)
@@ -955,26 +914,6 @@ void RenderLayerBacking::updateVideoGravity(const Style::ComputedStyle& style)
 }
 #endif
 
-void RenderLayerBacking::updateContentsScalingFilters(const Style::ComputedStyle& style)
-{
-    if (!renderer().isRenderHTMLCanvas() || canvasCompositingStrategy(renderer()) != CanvasAsLayerContents)
-        return;
-    auto minificationFilter = GraphicsLayer::ScalingFilter::Linear;
-    auto magnificationFilter = GraphicsLayer::ScalingFilter::Linear;
-    switch (style.imageRendering()) {
-    case ImageRendering::CrispEdges:
-    case ImageRendering::Pixelated:
-        // FIXME: In order to match other code-paths, we treat these the same.
-        minificationFilter = GraphicsLayer::ScalingFilter::Nearest;
-        magnificationFilter = GraphicsLayer::ScalingFilter::Nearest;
-        break;
-    default:
-        break;
-    }
-    m_graphicsLayer->setContentsMinificationFilter(minificationFilter);
-    m_graphicsLayer->setContentsMagnificationFilter(magnificationFilter);
-}
-
 #if HAVE(CORE_MATERIAL)
 void RenderLayerBacking::updateAppleVisualEffect(const Style::ComputedStyle& style)
 {
@@ -1131,9 +1070,6 @@ void RenderLayerBacking::updateAfterWidgetResize()
         auto snappedContentOrigin = roundPointToDevicePixels(contentsBox().location(), deviceScaleFactor());
         innerCompositor->frameViewDidChangeLocation(snappedContentOrigin);
     }
-
-    if (RefPtr contentsLayer = layerForContents())
-        contentsLayer->setPosition(flooredIntPoint(contentsBox().location()));
 }
 
 void RenderLayerBacking::updateAfterLayout(bool needsClippingUpdate, bool needsFullRepaint)
@@ -1186,7 +1122,6 @@ void RenderLayerBacking::updateConfigurationAfterStyleChange()
 #endif
     updateBackdropRoot();
     updateBlendMode(style);
-    updateContentsScalingFilters(style);
 
 #if ENABLE(VIDEO)
     updateVideoGravity(style);
@@ -1297,35 +1232,8 @@ bool RenderLayerBacking::updateConfiguration(const RenderLayer* compositingAnces
         layerConfigChanged = true;
     }
 
-    bool shouldPaintUsingCompositeCopy = unscaledBitmap && is<RenderHTMLCanvas>(renderer()) && m_owningLayer.hasVisibleContent();
-    if (shouldPaintUsingCompositeCopy != m_shouldPaintUsingCompositeCopy) {
-        m_shouldPaintUsingCompositeCopy = shouldPaintUsingCompositeCopy;
-        m_graphicsLayer->setShouldPaintUsingCompositeCopy(shouldPaintUsingCompositeCopy);
-        layerConfigChanged = true;
-    }
-
-    auto attachPluginLayer = [&](RenderEmbeddedObject& rendererEmbeddedObject) {
-        RefPtr pluginViewBase = dynamicDowncast<PluginViewBase>(rendererEmbeddedObject.widget());
-        if (!pluginViewBase)
-            return;
-
-        switch (pluginViewBase->layerHostingStrategy()) {
-        case PluginLayerHostingStrategy::None:
-            break;
-        case PluginLayerHostingStrategy::PlatformLayer:
-            m_graphicsLayer->setContentsToPlatformLayer(pluginViewBase->platformLayer(), GraphicsLayer::ContentsLayerPurpose::Plugin);
-            break;
-        case PluginLayerHostingStrategy::GraphicsLayer:
-            // layer is parented in RenderLayerCompositor::updateBackingAndHierarchy().
-            break;
-        }
-    };
-
-    if (RenderLayerCompositor::isCompositedPlugin(renderer()))
-        attachPluginLayer(downcast<RenderEmbeddedObject>(renderer()));
-
 #if ENABLE(VIDEO)
-    else if (auto* renderVideo = dynamicDowncast<RenderVideo>(renderer()); renderVideo && renderVideo->shouldDisplayVideo()) {
+    if (auto* renderVideo = dynamicDowncast<RenderVideo>(renderer()); renderVideo && renderVideo->shouldDisplayVideo()) {
         Ref videoElement = downcast<HTMLVideoElement>(*renderer().element());
         if (m_graphicsLayer->layerMode() == GraphicsLayer::LayerMode::LayerHostingContextId
 #if ENABLE(GPU_PROCESS)
@@ -1339,16 +1247,10 @@ bool RenderLayerBacking::updateConfiguration(const RenderLayer* compositingAnces
             m_graphicsLayer->setContentsToPlatformLayer(videoElement->platformLayer(), GraphicsLayer::ContentsLayerPurpose::Media);
         updateContentsRects();
     }
+    else
 #endif
-    else if (RefPtr remoteFrame = is<RenderWidget>(renderer()) ? downcast<RenderWidget>(renderer()).remoteFrame() : nullptr; remoteFrame && remoteFrame->layerHostingContextIdentifier())
+    if (RefPtr remoteFrame = is<RenderWidget>(renderer()) ? downcast<RenderWidget>(renderer()).remoteFrame() : nullptr; remoteFrame && remoteFrame->layerHostingContextIdentifier())
         m_graphicsLayer->setContentsToPlatformLayerHost(*remoteFrame->layerHostingContextIdentifier());
-    else if (shouldSetContentsDisplayDelegate()) {
-        RefPtr canvas = downcast<HTMLCanvasElement>(renderer().element());
-        if (RefPtr context = canvas->renderingContext())
-            context->setContentsToLayer(*m_graphicsLayer);
-
-        layerConfigChanged = true;
-    }
 #if ENABLE(MODEL_ELEMENT)
     else if (is<RenderModel>(renderer())) {
         RefPtr element = downcast<HTMLModelElement>(renderer().element());
@@ -1565,7 +1467,6 @@ void RenderLayerBacking::updateGeometry(const RenderLayer* compositedAncestor)
 #endif
     updateBackdropRoot();
     updateBlendMode(style);
-    updateContentsScalingFilters(style);
 
 #if ENABLE(VIDEO)
     updateVideoGravity(style);
@@ -1960,21 +1861,6 @@ void RenderLayerBacking::updateDirectlyCompositedBoxDecorations(PaintedContentsI
     // to also update the contentsRect.
     updateDirectlyCompositedBackgroundColor(contentsInfo, didUpdateContentsRect);
     updateDirectlyCompositedBackgroundImage(contentsInfo, didUpdateContentsRect);
-}
-
-GraphicsLayer* RenderLayerBacking::layerForContents() const
-{
-    if (!RenderLayerCompositor::isCompositedPlugin(renderer()))
-        return nullptr;
-
-    RefPtr pluginViewBase = dynamicDowncast<PluginViewBase>(downcast<RenderEmbeddedObject>(renderer()).widget());
-    if (!pluginViewBase)
-        return nullptr;
-
-    if (pluginViewBase->layerHostingStrategy() != PluginLayerHostingStrategy::GraphicsLayer)
-        return nullptr;
-
-    return pluginViewBase->graphicsLayer();
 }
 
 void RenderLayerBacking::updateInternalHierarchy()
@@ -3668,11 +3554,6 @@ bool RenderLayerBacking::containsPaintedContent(PaintedContentsInfo& contentsInf
         return m_owningLayer.hasVisibleBoxDecorationsOrBackground() || (!(renderVideo->supportsAcceleratedRendering()) && m_requiresOwnBackingStore);
 #endif
 
-#if ENABLE(WEBGL) || ENABLE(OFFSCREEN_CANVAS)
-    if (is<RenderHTMLCanvas>(renderer()) && canvasCompositingStrategy(renderer()) == CanvasAsLayerContents)
-        return m_owningLayer.hasVisibleBoxDecorationsOrBackground();
-#endif
-
     return true;
 }
 
@@ -3743,7 +3624,8 @@ bool RenderLayerBacking::layerAllowsDynamicContentScaling(const GraphicsLayer*) 
 
 bool RenderLayerBacking::isUnscaledBitmapOnly() const
 {
-    if (!is<RenderImage>(renderer()) && !is<RenderHTMLCanvas>(renderer()))
+    CheckedPtr imageRenderer = dynamicDowncast<RenderImage>(renderer());
+    if (!imageRenderer)
         return false;
 
     if (m_owningLayer.hasVisibleBoxDecorationsOrBackground())
@@ -3756,30 +3638,18 @@ bool RenderLayerBacking::isUnscaledBitmapOnly() const
     if (contents.location() != LayoutPoint(0, 0))
         return false;
 
-    if (CheckedPtr imageRenderer = dynamicDowncast<RenderImage>(renderer())) {
-        if (RefPtr cachedImage = imageRenderer->cachedImage()) {
-            if (!cachedImage->hasImage())
-                return false;
-
-            RefPtr image = dynamicDowncast<BitmapImage>(cachedImage->imageForRenderer(imageRenderer.get()));
-            if (!image)
-                return false;
-
-            if (image->currentFrameOrientation() != ImageOrientation::Orientation::None)
-                return false;
-
-            return contents.size() == image->size();
-        }
-        return false;
-    }
-
-    if (renderer().style().imageRendering() == ImageRendering::CrispEdges || renderer().style().imageRendering() == ImageRendering::Pixelated)
+    RefPtr cachedImage = imageRenderer->cachedImage();
+    if (!cachedImage || !cachedImage->hasImage())
         return false;
 
-    auto& canvasRenderer = downcast<RenderHTMLCanvas>(renderer());
-    if (snappedIntRect(contents).size() == canvasRenderer.canvasElement().size())
-        return true;
-    return false;
+    RefPtr image = dynamicDowncast<BitmapImage>(cachedImage->imageForRenderer(imageRenderer.get()));
+    if (!image)
+        return false;
+
+    if (image->currentFrameOrientation() != ImageOrientation::Orientation::None)
+        return false;
+
+    return contents.size() == image->size();
 }
 
 #if HAVE(SUPPORT_HDR_DISPLAY)
@@ -3825,20 +3695,7 @@ void RenderLayerBacking::contentChanged(ContentChangeType changeType, const std:
     if ((changeType == ContentChangeType::MaskImage) && m_maskLayer)
         m_owningLayer.setNeedsCompositingConfigurationUpdate();
 
-#if ENABLE(WEBGL) || ENABLE(OFFSCREEN_CANVAS)
-    if ((changeType == ContentChangeType::Canvas || changeType == ContentChangeType::CanvasPixels) && renderer().isRenderHTMLCanvas() && canvasCompositingStrategy(renderer()) == CanvasAsLayerContents) {
-        if (changeType == ContentChangeType::Canvas)
-            compositor().scheduleCompositingLayerUpdate();
-
-        if (dirtyRect)
-            m_graphicsLayer->setContentsNeedsDisplayInRect(*dirtyRect);
-        else
-            m_graphicsLayer->setContentsNeedsDisplay();
-        return;
-    }
-#else
     UNUSED_PARAM(dirtyRect);
-#endif
 }
 
 void RenderLayerBacking::updateImageContents(PaintedContentsInfo& contentsInfo)
@@ -4155,8 +4012,6 @@ void RenderLayerBacking::paintIntoLayer(const GraphicsLayer* graphicsLayer, Grap
     auto paintOneLayer = [&](RenderLayer& layer, OptionSet<RenderLayer::PaintLayerFlag> paintFlags) {
         LocalFrameView::PaintingState paintingState;
         if (!regionContext) {
-            InspectorInstrumentation::willPaint(layer.renderer());
-
             if (layer.isRenderViewLayer())
                 renderer().view().frameView().willPaintContents(context, paintDirtyRect, paintingState, regionContext);
         }
@@ -4188,8 +4043,6 @@ void RenderLayerBacking::paintIntoLayer(const GraphicsLayer* graphicsLayer, Grap
         if (!regionContext) {
             if (layer.isRenderViewLayer())
                 renderer().view().frameView().didPaintContents(context, paintDirtyRect, paintingState);
-
-            InspectorInstrumentation::didPaint(layer.renderer(), paintDirtyRect);
         }
 
         ASSERT(!m_owningLayer.m_usedTransparency);

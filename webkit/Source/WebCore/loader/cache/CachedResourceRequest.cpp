@@ -341,28 +341,4 @@ void CachedResourceRequest::setClientIdentifierIfNeeded(ScriptExecutionContextId
         m_options.clientIdentifier = clientIdentifier.object();
 }
 
-void CachedResourceRequest::setSelectedServiceWorkerRegistrationIdentifierIfNeeded(ServiceWorkerRegistrationIdentifier identifier)
-{
-    if (isNonSubresourceRequest(m_options.destination))
-        return;
-    if (isPotentialNavigationOrSubresourceRequest(m_options.destination))
-        return;
-
-    if (m_options.serviceWorkersMode == ServiceWorkersMode::None)
-        return;
-    if (m_options.serviceWorkerRegistrationIdentifier)
-        return;
-
-    m_options.serviceWorkerRegistrationIdentifier = identifier;
-}
-
-void CachedResourceRequest::setNavigationServiceWorkerRegistrationData(const std::optional<ServiceWorkerRegistrationData>& data)
-{
-    if (!data || !data->activeWorker) {
-        m_options.serviceWorkersMode = ServiceWorkersMode::None;
-        return;
-    }
-    m_options.serviceWorkerRegistrationIdentifier = data->identifier;
-}
-
 } // namespace WebCore

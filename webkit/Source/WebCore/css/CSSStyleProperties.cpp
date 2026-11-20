@@ -611,8 +611,6 @@ void StyleRuleCSSStyleProperties::reattach(MutableStyleProperties& propertySet)
 
 bool InlineCSSStyleProperties::willMutate()
 {
-    if (m_parentElement)
-        InspectorInstrumentation::willInvalidateStyleAttr(protect(*m_parentElement));
     return true;
 }
 
@@ -637,7 +635,6 @@ void InlineCSSStyleProperties::didMutate(MutationType type)
     // the normal attribute change notification path.
     parentElement->setDidMutateSubtreeAfterSetInnerHTMLOnAncestors();
     parentElement->invalidateStyleAttribute();
-    InspectorInstrumentation::didInvalidateStyleAttr(*parentElement);
 }
 
 CSSStyleSheet* InlineCSSStyleProperties::parentStyleSheet() const

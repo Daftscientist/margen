@@ -590,8 +590,6 @@ void Scope::updateActiveStyleSheets(UpdateType updateType)
     m_activeStyleSheets.swap(activeCSSStyleSheets);
     m_styleSheetsForStyleSheetList.swap(collection.styleSheetsForStyleSheetList);
 
-    InspectorInstrumentation::activeStyleSheetsUpdated(m_document);
-
     for (const auto& sheet : m_activeStyleSheets) {
         if (sheet->contents().usesStyleBasedEditability())
             m_usesStyleBasedEditability = true;

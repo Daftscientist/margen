@@ -502,24 +502,6 @@ bool SVGImage::isAnimating() const
     return rootElement->hasActiveAnimation();
 }
 
-void SVGImage::reportApproximateMemoryCost() const
-{
-    RefPtr localTopDocument = protect(m_page)->localTopDocument();
-    if (!localTopDocument)
-        return;
-
-    size_t decodedImageMemoryCost = 0;
-
-    for (RefPtr<Node> node = localTopDocument; node; node = NodeTraversal::next(*node))
-        decodedImageMemoryCost += node->approximateMemoryCost();
-
-    JSC::VM& vm = commonVM();
-    JSC::JSLockHolder lock(vm);
-    // FIXME: Adopt reportExtraMemoryVisited, and switch to reportExtraMemoryAllocated.
-    // https://bugs.webkit.org/show_bug.cgi?id=142595
-    vm.heap.deprecatedReportExtraMemory(decodedImageMemoryCost + data()->size());
-}
-
 EncodedDataStatus SVGImage::dataChanged(bool allDataReceived)
 {
     // Don't do anything; it is an empty image.
@@ -580,7 +562,6 @@ EncodedDataStatus SVGImage::dataChanged(bool allDataReceived)
 
         // Set the intrinsic size before a container size is available.
         m_intrinsicSize = containerSize();
-        reportApproximateMemoryCost();
     }
 
     return m_page ? EncodedDataStatus::Complete : EncodedDataStatus::Unknown;

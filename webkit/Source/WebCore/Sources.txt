@@ -83,7 +83,6 @@ animation/CSSAnimationEvent.cpp
 animation/CSSTransition.cpp
 animation/CSSTransitionEvent.cpp
 animation/CompositeOperation.cpp
-animation/CustomEffect.cpp
 animation/DocumentTimeline.cpp @header:RenderStyleGetters
 animation/EffectTiming.cpp
 animation/ElementAnimationRareData.cpp
@@ -229,7 +228,6 @@ css/CSSViewValue.cpp
 css/CSSWebkitBoxReflectValue.cpp
 css/ComputedStyleDependencies.cpp
 css/DOMCSSNamespace.cpp
-css/DOMCSSPaintWorklet.cpp
 css/DOMCSSRegisterCustomProperty.cpp @cost:3
 css/DOMMatrix.cpp
 css/DOMMatrixReadOnly.cpp @cost:4
@@ -472,7 +470,6 @@ dom/Attr.cpp
 dom/BeforeTextInsertedEvent.cpp
 dom/BeforeUnloadEvent.cpp
 dom/BoundaryPoint.cpp
-dom/BroadcastChannel.cpp
 dom/CDATASection.cpp
 dom/CaretPosition.cpp
 dom/CharacterData.cpp
@@ -492,7 +489,6 @@ dom/ContentVisibilityAutoStateChangeEvent.cpp
 dom/ContentVisibilityDocumentState.cpp @header:RenderStyleGetters
 dom/ContextDestructionObserver.cpp
 dom/CustomElementDefaultARIA.cpp
-dom/CustomElementReactionQueue.cpp
 dom/CustomElementRegistry.cpp
 dom/CustomEvent.cpp
 dom/CustomStateSet.cpp
@@ -522,7 +518,6 @@ dom/DocumentFragment.cpp
 dom/DocumentFullscreen.cpp
 dom/DocumentImmersive.cpp
 dom/DocumentMarkerController.cpp @header:RenderStyleGetters
-dom/DocumentMediaElement.cpp @header:RenderStyleGetters
 dom/DocumentOrShadowRootFullscreen.cpp
 dom/DocumentParser.cpp
 dom/DocumentSharedObjectPool.cpp
@@ -535,7 +530,6 @@ dom/ElementData.cpp
 dom/ElementInternals.cpp
 dom/ElementRareData.cpp
 dom/ElementTextDirection.cpp
-dom/ErrorEvent.cpp
 dom/Event.cpp
 dom/EventContext.cpp
 dom/EventDispatcher.cpp
@@ -552,39 +546,16 @@ dom/FragmentDirectiveGenerator.cpp
 dom/FragmentDirectiveParser.cpp
 dom/FragmentDirectiveRangeFinder.cpp @header:RenderStyleGetters
 dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
-dom/GCReachableRef.cpp
 dom/HashChangeEvent.cpp
 dom/IdTargetObserver.cpp
 dom/IdTargetObserverRegistry.cpp
 dom/IdleCallbackController.cpp
 dom/IdleDeadline.cpp
 dom/ImageOverlay.cpp @header:RenderStyleGetters
-dom/InlineClassicScript.cpp
 dom/InlineStyleSheetOwner.cpp
 dom/InputEvent.cpp
-dom/InternalObserver.cpp
-dom/InternalObserverDrop.cpp
-dom/InternalObserverEvery.cpp
-dom/InternalObserverFilter.cpp
-dom/InternalObserverFind.cpp
-dom/InternalObserverFirst.cpp
-dom/InternalObserverForEach.cpp
-dom/InternalObserverFromScript.cpp
-dom/InternalObserverInspect.cpp
-dom/InternalObserverLast.cpp
-dom/InternalObserverMap.cpp
-dom/InternalObserverReduce.cpp
-dom/InternalObserverSome.cpp
-dom/InternalObserverTake.cpp
 dom/KeyboardEvent.cpp
 dom/LiveNodeList.cpp
-dom/LoadableClassicScript.cpp
-dom/LoadableModuleScript.cpp
-dom/LoadableSpeculationRules.cpp
-dom/LoadableScript.cpp
-dom/MessageChannel.cpp
-dom/MessageEvent.cpp
-dom/MessagePort.cpp
 dom/Microtasks.cpp
 dom/MouseEvent.cpp
 dom/MouseRelatedEvent.cpp @header:RenderStyleGetters
@@ -603,33 +574,25 @@ dom/NodeIterator.cpp
 dom/NodeList.cpp
 dom/NodeRareData.cpp
 dom/NodeTraversal.cpp
-dom/Observable.cpp
 dom/PageRevealEvent.cpp
 dom/PageSwapEvent.cpp
 dom/PageTransitionEvent.cpp
-dom/PendingScript.cpp
 dom/PointerEvent.cpp
 dom/PointerEventTypeNames.cpp
-dom/PopStateEvent.cpp
 dom/PopoverData.cpp
 dom/Position.cpp @header:RenderStyleGetters
 dom/PositionIterator.cpp @header:RenderStyleGetters
 dom/ProcessingInstruction.cpp
 dom/ProgressEvent.cpp
-dom/PromiseRejectionEvent.cpp
 dom/PseudoElement.cpp @header:RenderStyleGetters
 dom/QualifiedName.cpp
 dom/QualifiedNameCache.cpp
 dom/RadioButtonGroups.cpp
 dom/Range.cpp
-dom/RejectedPromiseTracker.cpp
 dom/ScopedEventQueue.cpp
 dom/ScriptElement.cpp
-dom/ScriptElementCachedScriptFetcher.cpp
 dom/ScriptExecutionContext.cpp
-dom/ScriptRunner.cpp
 dom/ScriptableDocumentParser.cpp
-dom/ScriptedAnimationController.cpp
 dom/SecurityContext.cpp
 dom/SecurityOriginPolicy.cpp
 dom/SecurityPolicyViolationEvent.cpp
@@ -646,14 +609,9 @@ dom/StaticNodeList.cpp
 dom/StaticRange.cpp
 dom/StringCallback.cpp
 dom/StyledElement.cpp
-dom/Subscriber.cpp
 dom/TagCollection.cpp
 dom/TemplateContentDocumentFragment.cpp
 dom/Text.cpp @header:RenderStyleGetters
-dom/TextDecoder.cpp
-dom/TextDecoderStreamDecoder.cpp
-dom/TextEncoder.cpp
-dom/TextEncoderStreamEncoder.cpp
 dom/TextEvent.cpp
 dom/TextNodeTraversal.cpp
 dom/ToggleEvent.cpp
@@ -666,12 +624,6 @@ dom/Traversal.cpp
 dom/TreeScope.cpp
 dom/TreeScopeOrderedMap.cpp
 dom/TreeWalker.cpp
-dom/TrustedHTML.cpp
-dom/TrustedScript.cpp
-dom/TrustedScriptURL.cpp
-dom/TrustedType.cpp
-dom/TrustedTypePolicy.cpp
-dom/TrustedTypePolicyFactory.cpp
 dom/UIEvent.cpp
 dom/UIEventWithKeyState.cpp
 dom/UserActionElementSet.cpp
@@ -683,13 +635,7 @@ dom/ViewportArguments.cpp
 dom/VisitedLinkState.cpp
 dom/WheelEvent.cpp
 dom/WindowEventLoop.cpp
-dom/WindowOrWorkerGlobalScopeTrustedTypes.cpp
 dom/XMLDocument.cpp
-dom/messageports/MessagePortChannel.cpp
-dom/messageports/MessagePortChannelProvider.cpp
-dom/messageports/MessagePortChannelProviderImpl.cpp
-dom/messageports/MessagePortChannelRegistry.cpp
-dom/messageports/WorkerMessagePortChannelProvider.cpp
 editing/AlternativeTextController.cpp @cost:3
 editing/AppendNodeCommand.cpp
 editing/ApplyBlockElementCommand.cpp @header:RenderStyleGetters
@@ -772,7 +718,6 @@ history/BackForwardController.cpp
 history/CachedFrame.cpp @header:RenderStyleGetters
 history/CachedPage.cpp
 history/HistoryItem.cpp
-html/AttachmentAssociatedElement.cpp
 html/Autocapitalize.cpp
 html/Autofill.cpp
 html/BaseButtonInputType.cpp
@@ -781,12 +726,8 @@ html/BaseClickableWithKeyInputType.cpp
 html/BaseDateAndTimeInputType.cpp
 html/BaseTextInputType.cpp
 html/ButtonInputType.cpp
-html/CanvasBase.cpp @header:RenderStyleGetters @cost:8
-html/CanvasNoiseInjection.cpp
 html/CheckboxInputType.cpp @header:RenderStyleGetters @cost:6
 html/ColorInputType.cpp @header:RenderStyleGetters @cost:9
-html/CustomPaintCanvas.cpp
-html/CustomPaintImage.cpp @header:RenderStyleGetters @cost:6
 html/DOMFormData.cpp
 html/DOMTokenList.cpp
 html/DOMURL.cpp
@@ -806,8 +747,6 @@ html/HTMLAllCollection.cpp
 html/HTMLAnchorElement.cpp
 html/HTMLAreaElement.cpp @header:RenderStyleGetters @cost:5
 html/HTMLArticleElement.cpp
-html/HTMLAttachmentElement.cpp @header:RenderStyleGetters @cost:6
-html/HTMLAudioElement.cpp
 html/HTMLBDIElement.cpp
 html/HTMLBRElement.cpp @header:RenderStyleGetters @cost:4
 html/HTMLBaseElement.cpp
@@ -818,26 +757,20 @@ html/HTMLDListElement.cpp
 html/HTMLDataElement.cpp
 html/HTMLDataListElement.cpp
 html/HTMLDetailsElement.cpp
-html/HTMLDialogElement.cpp
 html/HTMLDirectoryElement.cpp
 html/HTMLDivElement.cpp
 html/HTMLDocument.cpp
 html/HTMLElement.cpp
-html/HTMLEmbedElement.cpp
 html/HTMLFieldSetElement.cpp
 html/HTMLFontElement.cpp
 html/HTMLFormControlElement.cpp @header:RenderStyleGetters @cost:7
 html/HTMLFormControlsCollection.cpp
 html/HTMLFormElement.cpp
-html/HTMLFrameElement.cpp
-html/HTMLFrameElementBase.cpp
 html/HTMLFrameOwnerElement.cpp
-html/HTMLFrameSetElement.cpp @header:RenderStyleGetters @cost:6
 html/HTMLHRElement.cpp
 html/HTMLHeadElement.cpp
 html/HTMLHeadingElement.cpp
 html/HTMLHtmlElement.cpp
-html/HTMLIFrameElement.cpp @header:RenderStyleGetters @cost:5
 html/HTMLImageElement.cpp @header:RenderStyleGetters @cost:8
 html/HTMLImageLoader.cpp
 html/HTMLInputElement.cpp @header:RenderStyleGetters @cost:9
@@ -846,24 +779,19 @@ html/HTMLLabelElement.cpp
 html/HTMLLegendElement.cpp
 html/HTMLLinkElement.cpp
 html/HTMLMapElement.cpp
-html/HTMLMarqueeElement.cpp @header:RenderStyleGetters @cost:5
 html/HTMLMaybeFormAssociatedCustomElement.cpp
-html/HTMLMediaElement.cpp @header:RenderStyleGetters @cost:15
 html/HTMLMenuElement.cpp
 html/HTMLMetaElement.cpp
 html/HTMLMeterElement.cpp @header:RenderStyleGetters @cost:5
 html/HTMLModElement.cpp
 html/HTMLNameCollection.cpp
 html/HTMLOListElement.cpp
-html/HTMLObjectElement.cpp
 html/HTMLOptGroupElement.cpp
 html/HTMLOptionElement.cpp @header:RenderStyleGetters @cost:7
 html/HTMLOptionsCollection.cpp
 html/HTMLOutputElement.cpp
 html/HTMLParagraphElement.cpp
-html/HTMLParamElement.cpp
 html/HTMLPictureElement.cpp
-html/HTMLPlugInElement.cpp @header:RenderStyleGetters @cost:9
 html/HTMLPreElement.cpp
 html/HTMLProgressElement.cpp @header:RenderStyleGetters @cost:6
 html/HTMLQuoteElement.cpp
@@ -888,40 +816,24 @@ html/HTMLTextAreaElement.cpp @header:RenderStyleGetters @cost:8
 html/HTMLTextFormControlElement.cpp @header:RenderStyleGetters @cost:9
 html/HTMLTimeElement.cpp
 html/HTMLTitleElement.cpp
-html/HTMLTrackElement.cpp
 html/HTMLUListElement.cpp
 html/HTMLUnknownElement.cpp
-html/HTMLVideoElement.cpp
-html/HTMLVideoElementCaptionDisplaySettings.cpp
 html/HTMLWBRElement.cpp
 html/HiddenInputType.cpp
-html/ImageBitmap.cpp
-html/ImageData.cpp
-html/ImageDataArray.cpp
 html/ImageDocument.cpp
 html/ImageInputType.cpp @header:RenderStyleGetters @cost:5
 html/InputMode.cpp
 html/InputType.cpp @header:RenderStyleGetters @cost:7
 html/InputTypeNames.cpp
 html/LabelsNodeList.cpp
-html/LazyLoadFrameObserver.cpp
 html/LazyLoadImageObserver.cpp
-html/LazyLoadVideoObserver.cpp
 html/LinkIconCollector.cpp
 html/LinkRelAttribute.cpp
-html/MediaController.cpp
-html/MediaDocument.cpp
-html/MediaElementSession.cpp @header:RenderStyleGetters @cost:8
-html/MediaFragmentURIParser.cpp
-html/ModelDocument.cpp
 html/MonthInputType.cpp
 html/NavigatorUserActivation.cpp
 html/NumberInputType.cpp @header:RenderStyleGetters @cost:6
-html/Origin.cpp
-html/PDFJSDocument.cpp
 html/PasswordInputType.cpp
 html/PermissionsPolicy.cpp
-html/PluginDocument.cpp
 html/PublicURLManager.cpp
 html/RadioInputType.cpp
 html/RadioNodeList.cpp
@@ -936,7 +848,6 @@ html/TextDocument.cpp
 html/TextFieldInputType.cpp @header:RenderStyleGetters @cost:9
 html/TextInputType.cpp
 html/TimeInputType.cpp
-html/TimeRanges.cpp
 html/TypeAhead.cpp
 html/URLDecomposition.cpp
 html/URLInputType.cpp
@@ -949,7 +860,6 @@ html/WeekInputType.cpp
 html/closewatcher/CloseWatcher.cpp
 html/closewatcher/CloseWatcherManager.cpp
 html/forms/FileIconLoader.cpp
-html/parser/CSSPreloadScanner.cpp
 html/parser/HTMLConstructionSite.cpp
 html/parser/HTMLDocumentParser.cpp
 html/parser/HTMLDocumentParserFastPath.cpp
@@ -962,9 +872,6 @@ html/parser/HTMLNameCache.cpp
 html/parser/HTMLParserIdioms.cpp
 html/parser/HTMLParserOptions.cpp
 html/parser/HTMLParserScheduler.cpp
-html/parser/HTMLPreloadScanner.cpp
-html/parser/HTMLResourcePreloader.cpp
-html/parser/HTMLScriptRunner.cpp
 html/parser/HTMLSrcsetParser.cpp
 html/parser/HTMLTokenizer.cpp
 html/parser/HTMLTreeBuilder.cpp
@@ -976,7 +883,6 @@ html/shadow/DateTimeFieldElement.cpp @header:RenderStyleGetters @cost:6
 html/shadow/DateTimeFieldElements.cpp
 html/shadow/DateTimeNumericFieldElement.cpp @header:RenderStyleGetters @cost:6
 html/shadow/DateTimeSymbolicFieldElement.cpp @header:RenderStyleGetters @cost:6
-html/shadow/MediaControlTextTrackContainerElement.cpp @header:RenderStyleGetters @cost:7
 html/shadow/SelectFallbackButtonElement.cpp @header:RenderStyleGetters @cost:6
 html/shadow/SelectPopoverElement.cpp @header:RenderStyleGetters @cost:5
 html/shadow/SliderThumbElement.cpp @header:RenderStyleGetters @cost:8
@@ -1170,18 +1076,13 @@ loader/cache/TrustedFonts.cpp
 loader/icon/IconLoader.cpp
 page/ActivityState.cpp
 page/AutoscrollController.cpp @header:RenderStyleGetters @cost:6
-page/BarProp.cpp
 page/CaptionUserPreferences.cpp
 page/Chrome.cpp
 page/ChromeClient.cpp
 page/ContextMenuContext.cpp
 page/ContextMenuController.cpp
-page/Crypto.cpp
 page/DOMSelection.cpp
-page/DOMTimer.cpp
 page/DOMWindow.cpp
-page/DOMWindowExtension.cpp
-page/DatabaseProvider.cpp
 page/DebugPageOverlays.cpp @header:RenderStyleGetters @cost:6
 page/DeprecatedGlobalSettings.cpp
 page/DeviceController.cpp
@@ -1191,48 +1092,30 @@ page/DragController.cpp @header:RenderStyleGetters @cost:8
 page/EditorClient.cpp
 page/ElementTargetingController.cpp @header:RenderStyleGetters @cost:10
 page/ElementTargetingTypes.cpp
-page/EventCounts.cpp
 page/EventHandler.cpp @header:RenderStyleGetters @cost:11
-page/EventSource.cpp
 page/FocusController.cpp
 page/Frame.cpp
-page/FrameConsoleClient.cpp
 page/FrameDestructionObserver.cpp
 page/FrameIdentifier.cpp
 page/FrameSnapshotting.cpp @header:RenderStyleGetters @cost:6
 page/FrameTree.cpp
 page/FrameView.cpp @header:RenderStyleGetters @cost:6
-page/History.cpp
 page/ImageAnalysisQueue.cpp
 page/ImageOverlayController.cpp @header:RenderStyleGetters @cost:6
 page/IntelligenceTextEffectsSupport.cpp
 page/InteractionRegion.cpp @header:RenderStyleGetters @cost:9
 page/IntersectionObserver.cpp @header:RenderStyleGetters @cost:9
 page/IntersectionObserverEntry.cpp
-page/LargestContentfulPaint.cpp
-page/LargestContentfulPaintData.cpp @header:RenderStyleGetters @cost:7
 page/LocalDOMWindow.cpp
 page/LocalDOMWindowProperty.cpp
 page/LocalFrame.cpp @header:RenderStyleGetters @cost:11
 page/LocalFrameView.cpp @header:RenderStyleGetters @cost:13
 page/LocalFrameViewLayoutContext.cpp @header:RenderStyleGetters @cost:8
-page/Location.cpp
 page/LoginStatus.cpp
 page/MemoryRelease.cpp @header:RenderStyleGetters @cost:9
 page/MouseEventWithHitTestResults.cpp
-page/NavigateEvent.cpp
-page/Navigation.cpp
-page/NavigationActivation.cpp
-page/NavigationCurrentEntryChangeEvent.cpp
-page/NavigationDestination.cpp
-page/NavigationHistoryEntry.cpp
-page/NavigationTransition.cpp
 page/Navigator.cpp
 page/NavigatorBase.cpp
-page/NavigatorGlobalPrivacyControl.cpp
-page/NavigatorLoginStatus.cpp
-page/NavigatorUAData.cpp
-page/OpportunisticTaskScheduler.cpp
 page/OriginAccessEntry.cpp
 page/OriginAccessPatterns.cpp
 page/Page.cpp @header:RenderStyleGetters @cost:16
@@ -1244,21 +1127,9 @@ page/PageOverlay.cpp
 page/PageOverlayController.cpp
 page/PageSerializer.cpp
 page/Performance.cpp
-page/PerformanceEntry.cpp
-page/PerformanceEventTiming.cpp
 page/PerformanceLogging.cpp
 page/PerformanceLoggingClient.cpp
-page/PerformanceMark.cpp
-page/PerformanceMeasure.cpp
 page/PerformanceMonitor.cpp
-page/PerformanceNavigation.cpp
-page/PerformanceNavigationTiming.cpp
-page/PerformanceObserver.cpp
-page/PerformanceObserverEntryList.cpp
-page/PerformanceResourceTiming.cpp
-page/PerformanceServerTiming.cpp
-page/PerformanceTiming.cpp
-page/PerformanceUserTiming.cpp
 page/PointerCaptureController.cpp
 page/PointerLockController.cpp
 page/PrintContext.cpp @header:RenderStyleGetters @cost:7
@@ -1272,41 +1143,24 @@ page/RemoteFrameView.cpp
 page/RenderingUpdateScheduler.cpp
 page/ResizeObservation.cpp @header:RenderStyleGetters @cost:5
 page/ResizeObserver.cpp
-page/ResourceUsageOverlay.cpp
-page/ResourceUsageThread.cpp
 page/Screen.cpp
-page/ScreenOrientation.cpp
 page/ScriptTrackingPrivacyCategory.cpp
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
 page/SecurityOrigin.cpp
 page/SecurityOriginData.cpp
 page/SecurityPolicy.cpp
 page/SettingsBase.cpp @header:RenderStyleGetters @cost:6
-page/ShadowRealmGlobalScope.cpp
-page/ShareDataReader.cpp
 page/SpatialNavigation.cpp @header:RenderStyleGetters @cost:6
 page/TextIndicator.cpp @header:RenderStyleGetters @cost:6
-page/UndoItem.cpp
-page/UndoManager.cpp
-page/UserContentController.cpp
-page/UserContentProvider.cpp
 page/UserContentURLPattern.cpp
 page/UserAgentStringParser.cpp
-page/UserScript.cpp
 page/UserStyleSheet.cpp
 page/VisitedLinkStore.cpp
 page/VisualViewport.cpp
-page/WebKitJSHandle.cpp
-page/WebKitNodeSnapshot.cpp
-page/WebKitBuffer.cpp
-page/WebKitBufferNamespace.cpp
 page/WheelEventDeltaFilter.cpp
 page/WheelEventTestMonitor.cpp
 page/WindowFeatures.cpp
 page/WindowFocusAllowedIndicator.cpp
-page/WindowOrWorkerGlobalScope.cpp
-page/WorkerNavigator.cpp
-page/csp/CSPViolationReportBody.cpp
 page/csp/ContentSecurityPolicy.cpp
 page/csp/ContentSecurityPolicyDirective.cpp
 page/csp/ContentSecurityPolicyDirectiveList.cpp
@@ -1473,12 +1327,12 @@ platform/animation/values/shapes/AcceleratedEffectRayFunction.cpp
 platform/animation/values/shapes/AcceleratedEffectShapeFunction.cpp
 platform/graphics/AlphaPremultiplication.cpp
 platform/graphics/AnimationFrameRate.cpp
-platform/graphics/ArrayPixelBuffer.cpp
 platform/graphics/BezierUtilities.cpp
 platform/graphics/BifurcatedGraphicsContext.cpp
 platform/graphics/BitmapImage.cpp
 platform/graphics/BitmapImageDescriptor.cpp
 platform/graphics/BitmapImageSource.cpp
+platform/graphics/ByteArrayPixelBuffer.cpp
 platform/graphics/CachedSubimage.cpp
 platform/graphics/CornerShapeUtilities.cpp
 platform/graphics/Color.cpp

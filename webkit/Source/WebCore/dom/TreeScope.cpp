@@ -646,11 +646,6 @@ std::span<const Ref<CSSStyleSheet>> TreeScope::adoptedStyleSheets() const
     return m_adoptedStyleSheets ? m_adoptedStyleSheets->sheets().span() : std::span<const Ref<CSSStyleSheet>> { };
 }
 
-JSC::JSValue TreeScope::adoptedStyleSheetWrapper(JSDOMGlobalObject& lexicalGlobalObject)
-{
-    return JSC::JSObservableArray::create(&lexicalGlobalObject, ensureAdoptedStyleSheets());
-}
-
 ExceptionOr<void> TreeScope::setAdoptedStyleSheets(Vector<Ref<CSSStyleSheet>>&& sheets)
 {
     if (!m_adoptedStyleSheets && sheets.isEmpty())

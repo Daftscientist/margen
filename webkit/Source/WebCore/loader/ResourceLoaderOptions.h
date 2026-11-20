@@ -33,9 +33,11 @@
 #include <WebCore/ContentSecurityPolicyResponseHeaders.h>
 #include <WebCore/CrossOriginAccessControl.h>
 #include <WebCore/CrossOriginEmbedderPolicy.h>
+#include <WebCore/FetchIdentifier.h>
 #include <WebCore/FetchOptions.h>
 #include <WebCore/HTTPHeaderNames.h>
 #include <WebCore/LoadedFromOpaqueSource.h>
+#include <WebCore/RequestPriority.h>
 #include <WebCore/StoredCredentialsPolicy.h>
 #include <wtf/HashSet.h>
 #include <wtf/Vector.h>
@@ -108,7 +110,6 @@ static constexpr unsigned bitWidthOfSameOriginDataURLFlag = 1;
 
 enum class InitiatorContext : uint8_t {
     Document,
-    Worker,
 };
 static constexpr unsigned bitWidthOfInitiatorContext = 1;
 
@@ -123,13 +124,6 @@ enum class Initiator : uint8_t {
     Xslt
 };
 static constexpr unsigned bitWidthOfInitiator = 3;
-
-enum class ServiceWorkersMode : uint8_t {
-    All,
-    None,
-    Only // An error will happen if service worker is not handling the fetch. Used to bypass preflight safely.
-};
-static constexpr unsigned bitWidthOfServiceWorkersMode = 2;
 
 enum class ContentEncodingSniffingPolicy : bool {
     Default,
@@ -174,7 +168,6 @@ struct ResourceLoaderOptions : public FetchOptions {
         , sameOriginDataURLFlag(SameOriginDataURLFlag::Unset)
         , initiatorContext(InitiatorContext::Document)
         , initiator(Initiator::EmptyString)
-        , serviceWorkersMode(ServiceWorkersMode::All)
         , clientCredentialPolicy(ClientCredentialPolicy::CannotAskClientForCredentials)
         , preflightPolicy(PreflightPolicy::Consider)
         , loadedFromOpaqueSource(LoadedFromOpaqueSource::No)
@@ -198,7 +191,6 @@ struct ResourceLoaderOptions : public FetchOptions {
         , sameOriginDataURLFlag(SameOriginDataURLFlag::Unset)
         , initiatorContext(InitiatorContext::Document)
         , initiator(Initiator::EmptyString)
-        , serviceWorkersMode(ServiceWorkersMode::All)
         , clientCredentialPolicy(credentialPolicy)
         , preflightPolicy(PreflightPolicy::Consider)
         , loadedFromOpaqueSource(LoadedFromOpaqueSource::No)
@@ -211,7 +203,6 @@ struct ResourceLoaderOptions : public FetchOptions {
         this->mode = mode;
     }
 
-    Markable<ServiceWorkerRegistrationIdentifier> serviceWorkerRegistrationIdentifier;
     Markable<ContentSecurityPolicyResponseHeaders> cspResponseHeaders;
     std::optional<CrossOriginEmbedderPolicy> crossOriginEmbedderPolicy;
 
@@ -231,7 +222,6 @@ struct ResourceLoaderOptions : public FetchOptions {
     SameOriginDataURLFlag sameOriginDataURLFlag : bitWidthOfSameOriginDataURLFlag;
     InitiatorContext initiatorContext : bitWidthOfInitiatorContext;
     Initiator initiator : bitWidthOfInitiator;
-    ServiceWorkersMode serviceWorkersMode : bitWidthOfServiceWorkersMode;
     ClientCredentialPolicy clientCredentialPolicy : bitWidthOfClientCredentialPolicy;
     PreflightPolicy preflightPolicy : bitWidthOfPreflightPolicy;
     LoadedFromOpaqueSource loadedFromOpaqueSource : bitWidthOfLoadedFromOpaqueSource;
@@ -242,7 +232,6 @@ struct ResourceLoaderOptions : public FetchOptions {
 
     Markable<FetchIdentifier> navigationPreloadIdentifier;
     String nonce;
-    FetchingWorkerIdentifier workerIdentifier;
 };
 
 } // namespace WebCore

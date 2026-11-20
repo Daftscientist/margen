@@ -4825,6 +4825,7 @@ JavaScriptMarkupEnabled:
 JavaScriptRuntimeFlags:
   type: uint32_t
   refinedType: JSC::RuntimeFlags
+  webcoreBinding: none
   status: embedder
   webKitLegacyPreferenceKey: WebKitJavaScriptRuntimeFlagsPreferenceKey
   defaultValue:
@@ -6194,6 +6195,7 @@ NavigatorUserAgentDataJavaScriptAPIEnabled:
 NavigatorWebDriverActivePolicy:
   type: uint32_t
   refinedType: WebCore::NavigatorWebDriverActivePolicy
+  webcoreBinding: none
   status: embedder
   defaultValue:
     WebKitLegacy:

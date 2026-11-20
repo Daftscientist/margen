@@ -35,12 +35,6 @@
 #include <wtf/RefPtr.h>
 #include <wtf/text/WTFString.h>
 
-namespace JSC {
-
-class AbstractSlotVisitor;
-
-}
-
 namespace WebCore {
 
 class CharacterData;
@@ -72,8 +66,6 @@ public:
     virtual const AtomString& attributeNamespace() { return nullAtom(); }
 
     virtual String oldValue() { return String(); }
-
-    virtual void visitNodesInGCThread(JSC::AbstractSlotVisitor&) const = 0;
 };
 
 } // namespace WebCore

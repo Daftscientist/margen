@@ -29,7 +29,6 @@
 #include "AnchorPositionEvaluator.h"
 #include "AnimationFrameRate.h"
 #include "AnimationTimelinesController.h"
-#include "AppHighlightStorage.h"
 #include "ArchiveResource.h"
 #include "AsyncNodeDeletionQueueInlines.h"
 #include "AttachmentElementClient.h"
@@ -37,8 +36,6 @@
 #include "BackForwardClient.h"
 #include "BackForwardController.h"
 #include "BoundaryPointInlines.h"
-#include "BroadcastChannelRegistry.h"
-#include "CacheStorageProvider.h"
 #include "CachedImage.h"
 #include "CaptionDisplaySettingsClient.h"
 #include "Chrome.h"
@@ -49,12 +46,9 @@
 #include "ContextMenuClient.h"
 #include "ContextMenuController.h"
 #include "CookieJar.h"
-#include "CryptoClient.h"
 #include "CueMatch.h"
 #include "DOMRect.h"
 #include "DOMRectList.h"
-#include "DOMTimer.h"
-#include "DatabaseProvider.h"
 #include "DebugOverlayRegions.h"
 #include "DebugPageOverlays.h"
 #include "DeviceOrientationAndMotionAccessController.h"
@@ -89,7 +83,6 @@
 #include "FocusController.h"
 #include "FontCache.h"
 #include "FragmentDirectiveGenerator.h"
-#include "FrameConsoleClient.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
 #include "FrameSelection.h"
@@ -119,8 +112,6 @@
 #include "MediaCanStartListener.h"
 #include "MemoryCache.h"
 #include "NavigationScheduler.h"
-#include "Navigator.h"
-#include "OpportunisticTaskScheduler.h"
 #include "PageColorSampler.h"
 #include "PageConfiguration.h"
 #include "PageGroup.h"
@@ -151,7 +142,6 @@
 #include "ResourceUsageOverlay.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGImage.h"
-#include "ScreenOrientationManager.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptRunner.h"
 #include "ScriptedAnimationController.h"
@@ -159,24 +149,16 @@
 #include "ScrollingCoordinator.h"
 #include "Settings.h"
 #include "SharedBuffer.h"
-#include "SocketProvider.h"
-#include "SpeechRecognitionProvider.h"
-#include "SpeechSynthesisClient.h"
-#include "StringCallback.h"
 #include "StyleAdjuster.h"
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"
 #include "SubframeLoader.h"
 #include "SubresourceLoader.h"
-#include "TextExtraction.h"
 #include "TextIterator.h"
 #include "TextRecognitionResult.h"
 #include "TextResourceDecoder.h"
 #include "ThermalMitigationNotifier.h"
-#include "UserContentProvider.h"
 #include "UserContentURLPattern.h"
-#include "UserScript.h"
-#include "UserStyleSheet.h"
 #include "ValidationMessageClient.h"
 #include "VisibilityState.h"
 #include "VisitedLinkState.h"
@@ -361,14 +343,12 @@ Page::Page(PageConfiguration&& pageConfiguration)
 #if ENABLE(CONTEXT_MENUS)
     , m_contextMenuController(makeUniqueRef<ContextMenuController>(*this, WTF::move(pageConfiguration.contextMenuClient)))
 #endif
-    , m_inspectorController(makeUniqueRefWithoutRefCountedCheck<PageInspectorController>(*this, WTF::move(pageConfiguration.inspectorBackendClient)))
     , m_pointerCaptureController(makeUniqueRef<PointerCaptureController>(*this))
 #if ENABLE(POINTER_LOCK)
     , m_pointerLockController(makeUniqueRefWithoutRefCountedCheck<PointerLockController>(*this))
 #endif
     , m_elementTargetingController(makeUniqueRef<ElementTargetingController>(*this))
     , m_settings(Settings::create(this))
-    , m_cryptoClient(WTF::move(pageConfiguration.cryptoClient))
     , m_progress(makeUniqueRef<ProgressTracker>(*this, WTF::move(pageConfiguration.progressTrackerClient)))
     , m_documentSyncClient(WTF::move(pageConfiguration.documentSyncClient))
     , m_backForwardController(makeUniqueRef<BackForwardController>(*this, WTF::move(pageConfiguration.backForwardClient)))
@@ -377,29 +357,13 @@ Page::Page(PageConfiguration&& pageConfiguration)
     , m_validationMessageClient(WTF::move(pageConfiguration.validationMessageClient))
     , m_diagnosticLoggingClient(WTF::move(pageConfiguration.diagnosticLoggingClient))
     , m_performanceLoggingClient(WTF::move(pageConfiguration.performanceLoggingClient))
-#if ENABLE(SPEECH_SYNTHESIS)
-    , m_speechSynthesisClient(WTF::move(pageConfiguration.speechSynthesisClient))
-#endif
-    , m_speechRecognitionProvider((WTF::move(pageConfiguration.speechRecognitionProvider)))
-    , m_webRTCProvider(WTF::move(pageConfiguration.webRTCProvider))
-    , m_rtcController(RTCController::create())
 #if PLATFORM(IOS_FAMILY)
     , m_canShowWhileLocked(pageConfiguration.canShowWhileLocked)
 #endif
-    , m_domTimerAlignmentInterval(DOMTimer::defaultAlignmentInterval())
-    , m_domTimerAlignmentIntervalIncreaseTimer(*this, &Page::domTimerAlignmentIntervalIncreaseTimerFired)
     , m_activityState(pageInitialActivityState())
     , m_alternativeTextClient(WTF::move(pageConfiguration.alternativeTextClient))
-    , m_socketProvider(WTF::move(pageConfiguration.socketProvider))
     , m_cookieJar(WTF::move(pageConfiguration.cookieJar))
-    , m_cacheStorageProvider(WTF::move(pageConfiguration.cacheStorageProvider))
-    , m_databaseProvider(*WTF::move(pageConfiguration.databaseProvider))
-    , m_pluginInfoProvider(*WTF::move(pageConfiguration.pluginInfoProvider))
-    , m_storageNamespaceProvider(*WTF::move(pageConfiguration.storageNamespaceProvider))
-    , m_userContentProvider(WTF::move(pageConfiguration.userContentProvider))
-    , m_screenOrientationManager(WTF::move(pageConfiguration.screenOrientationManager))
     , m_visitedLinkStore(*WTF::move(pageConfiguration.visitedLinkStore))
-    , m_broadcastChannelRegistry(WTF::move(pageConfiguration.broadcastChannelRegistry))
     , m_sessionID(pageConfiguration.sessionID)
 #if ENABLE(VIDEO)
     , m_playbackControlsManagerUpdateTimer(*this, &Page::playbackControlsManagerUpdateTimerFired)
@@ -420,13 +384,6 @@ Page::Page(PageConfiguration&& pageConfiguration)
 #if ENABLE(APPLE_PAY)
     , m_paymentCoordinator(PaymentCoordinator::create(WTF::move(pageConfiguration.paymentCoordinatorClient)))
 #endif
-#if ENABLE(WEB_AUTHN)
-    , m_authenticatorCoordinator(makeUniqueRefWithoutRefCountedCheck<AuthenticatorCoordinator>(*this, WTF::move(pageConfiguration.authenticatorCoordinatorClient)))
-    , m_credentialRequestCoordinator(CredentialRequestCoordinator::create(WTF::move(pageConfiguration.credentialRequestCoordinatorClient), *this))
-#endif
-#if ENABLE(APPLICATION_MANIFEST)
-    , m_applicationManifest(pageConfiguration.applicationManifest)
-#endif
 #if ENABLE(DEVICE_ORIENTATION) && PLATFORM(IOS_FAMILY)
     , m_deviceOrientationUpdateProvider(WTF::move(pageConfiguration.deviceOrientationUpdateProvider))
 #endif
@@ -438,25 +395,17 @@ Page::Page(PageConfiguration&& pageConfiguration)
     , m_fixedContainerEdgesAndElements(std::make_pair(makeUniqueRef<FixedContainerEdges>(), WeakElementEdges { }))
     , m_httpsUpgradeEnabled(pageConfiguration.httpsUpgradeEnabled)
     , m_portsForUpgradingInsecureSchemeForTesting(WTF::move(pageConfiguration.portsForUpgradingInsecureSchemeForTesting))
-    , m_storageProvider(WTF::move(pageConfiguration.storageProvider))
-    , m_modelPlayerProvider(WTF::move(pageConfiguration.modelPlayerProvider))
 #if ENABLE(ATTACHMENT_ELEMENT)
     , m_attachmentElementClient(WTF::move(pageConfiguration.attachmentElementClient))
 #endif
-    , m_opportunisticTaskScheduler(OpportunisticTaskScheduler::create(*this))
     , m_contentSecurityPolicyModeForExtension(WTF::move(pageConfiguration.contentSecurityPolicyModeForExtension))
-    , m_badgeClient(WTF::move(pageConfiguration.badgeClient))
     , m_historyItemClient(WTF::move(pageConfiguration.historyItemClient))
-#if PLATFORM(VISION) && ENABLE(GAMEPAD)
-    , m_gamepadAccessRequiresExplicitConsent(pageConfiguration.gamepadAccessRequiresExplicitConsent)
-#endif
 #if ENABLE(WRITING_TOOLS)
     , m_writingToolsController(makeUniqueRef<WritingToolsController>(*this))
 #endif
 #if ENABLE(WRITING_TOOLS_TEXT_EFFECTS)
     , m_textEffectController(makeUniqueRef<TextEffectController>(*this))
 #endif
-    , m_activeNowPlayingSessionUpdateTimer(*this, &Page::updateActiveNowPlayingSessionNow)
     , m_topDocumentSyncData(DocumentSyncData::create())
 #if HAVE(AUDIT_TOKEN)
     , m_presentingApplicationAuditToken(WTF::move(pageConfiguration.presentingApplicationAuditToken))
@@ -464,12 +413,7 @@ Page::Page(PageConfiguration&& pageConfiguration)
 #if PLATFORM(COCOA)
     , m_presentingApplicationBundleIdentifier(WTF::move(pageConfiguration.presentingApplicationBundleIdentifier))
 #endif
-    , m_mediaSessionManagerFactory(WTF::move(pageConfiguration.mediaSessionManagerFactory))
 {
-    updateTimerThrottlingState();
-
-    protect(pluginInfoProvider())->addPage(*this);
-    Ref { m_userContentProvider }->addPage(*this);
     protect(m_visitedLinkStore)->addPage(*this);
 
     static bool firstTimeInitializationRan = false;
@@ -485,8 +429,6 @@ Page::Page(PageConfiguration&& pageConfiguration)
         ++gNonUtilityPageCount;
         MemoryPressureHandler::setPageCount(gNonUtilityPageCount);
     }
-
-    storageNamespaceProvider().setSessionStorageQuota(m_settings->sessionStorageQuota());
 
 #if PLATFORM(COCOA)
     platformInitialize();
@@ -529,8 +471,6 @@ Page::~Page()
         MemoryPressureHandler::setPageCount(gNonUtilityPageCount);
     }
 
-    m_inspectorController->inspectedPageDestroyed();
-
     forEachLocalFrame([] (LocalFrame& frame) {
         frame.willDetachPage();
         frame.detachFromPage();
@@ -549,8 +489,6 @@ Page::~Page()
     if (!isUtilityPage())
         BackForwardCache::singleton().removeAllItemsForPage(*this);
 
-    protect(pluginInfoProvider())->removePage(*this);
-    Ref { m_userContentProvider }->removePage(*this);
     protect(m_visitedLinkStore)->removePage(*this);
 }
 
@@ -759,24 +697,8 @@ Ref<DOMRectList> Page::passiveTouchEventListenerRectsForTesting()
     return DOMRectList::create(rects.map([](auto& rect) { return FloatQuad { FloatRect { rect } }; }));
 }
 
-void Page::setConsoleMessageListenerForTesting(RefPtr<StringCallback>&& listener)
-{
-    m_consoleMessageListenerForTesting = listener;
-}
-
-RefPtr<StringCallback> NODELETE Page::consoleMessageListenerForTesting() const
-{
-    return m_consoleMessageListenerForTesting;
-}
-
 void Page::settingsDidChange()
 {
-#if ENABLE(WEB_RTC)
-    m_webRTCProvider->setH265Support(settings().webRTCH265CodecEnabled());
-    m_webRTCProvider->setVP9Support(settings().webRTCVP9Profile0CodecEnabled(), settings().webRTCVP9Profile2CodecEnabled());
-    m_webRTCProvider->setAV1Support(settings().webRTCAV1CodecEnabled());
-    m_webRTCProvider->setPortAllocatorRange(settings().webRTCUDPPortRange());
-#endif
 }
 
 std::optional<AXTreeData> Page::accessibilityTreeData(IncludeDOMInfo includeDOMInfo) const
@@ -1006,13 +928,6 @@ void Page::goToItem(LocalFrame& frame, HistoryItem& item, FrameLoadType type, Sh
     frame.loader().history().goToItem(item, type, shouldTreatAsContinuingLoad, shouldRestoreFromBackForwardCache);
 }
 
-void Page::goToItemForNavigationAPI(LocalFrame& frame, HistoryItem& item, FrameLoadType type, LocalFrame& triggeringFrame, NavigationAPIMethodTracker* tracker)
-{
-    if (frame.loader().history().shouldStopLoadingForHistoryItem(item))
-        frame.loader().stopAllLoadersAndCheckCompleteness();
-    frame.loader().history().goToItemForNavigationAPI(item, type, triggeringFrame, tracker);
-}
-
 void Page::setGroupName(const String& name)
 {
     if (CheckedPtr group = m_group.get(); group && !group->name().isEmpty()) {
@@ -1033,11 +948,6 @@ void Page::setGroupName(const String& name)
 const String& Page::groupName() const
 {
     return m_group ? m_group->name() : nullAtom().string();
-}
-
-void Page::setBroadcastChannelRegistry(Ref<BroadcastChannelRegistry>&& broadcastChannelRegistry)
-{
-    m_broadcastChannelRegistry = WTF::move(broadcastChannelRegistry);
 }
 
 void Page::initGroup()
@@ -1078,37 +988,6 @@ void Page::setNeedsRecalcStyleInAllFrames()
     forEachDocument([] (Document& document) {
         document.styleScope().didChangeStyleSheetEnvironment();
     });
-}
-
-void Page::refreshPlugins(bool reload)
-{
-    WeakHashSet<PluginInfoProvider> pluginInfoProviders;
-
-    for (auto& page : allPages())
-        pluginInfoProviders.add(protect(page.get().pluginInfoProvider()));
-
-    for (Ref pluginInfoProvider : pluginInfoProviders)
-        pluginInfoProvider->refresh(reload);
-}
-
-PluginData& Page::pluginData()
-{
-    if (!m_pluginData)
-        m_pluginData = PluginData::create(*this);
-    return *m_pluginData;
-}
-
-void Page::clearPluginData()
-{
-    m_pluginData = nullptr;
-}
-
-bool Page::showAllPlugins() const
-{
-    if (m_showAllPlugins)
-        return true;
-
-    return mainFrameOrigin().isLocal();
 }
 
 inline std::optional<std::pair<WeakRef<MediaCanStartListener>, WeakRef<Document, WeakPtrImplWithEventTargetData>>>  Page::takeAnyMediaCanStartListener()
@@ -2541,10 +2420,8 @@ void Page::renderingUpdateCompleted()
         m_unfulfilledRequestedSteps = { };
     }
 
-    if (!isUtilityPage()) {
-        auto nextRenderingUpdate = m_lastRenderingUpdateTimestamp + preferredRenderingUpdateInterval();
-        protect(opportunisticTaskScheduler())->rescheduleIfNeeded(nextRenderingUpdate);
-    }
+    // Upstream defers this to idle time through the JS VM's opportunistic scheduler; there is no VM here.
+    deleteRemovedNodesAndDetachedRenderers();
 }
 
 void Page::willStartRenderingUpdateDisplay()
@@ -2911,17 +2788,6 @@ void Page::invalidateInjectedStyleSheetCacheInAllFrames()
     });
 }
 
-void Page::setDebugger(JSC::Debugger* debugger)
-{
-    if (m_debugger == debugger)
-        return;
-
-    m_debugger = debugger;
-
-    for (RefPtr frame = m_mainFrame.get(); frame; frame = frame->tree().traverseNext())
-        protect(frame->windowProxy())->attachDebugger(m_debugger);
-}
-
 bool Page::hasCustomHTMLTokenizerTimeDelay() const
 {
     return m_settings->maxParseDuration() != -1;
@@ -2968,112 +2834,6 @@ void Page::setEditable(bool isEditable)
             cache->handlePageEditibilityChanged(document);
         });
     }
-}
-
-void Page::hiddenPageDOMTimerThrottlingStateChanged()
-{
-    // Disable & reengage to ensure state is updated.
-    setTimerThrottlingState(TimerThrottlingState::Disabled);
-    updateTimerThrottlingState();
-}
-
-void Page::updateTimerThrottlingState()
-{
-    // Timer throttling disabled if page is visually active, or disabled by setting.
-    if (!m_settings->hiddenPageDOMTimerThrottlingEnabled() || !(m_activityState & ActivityState::IsVisuallyIdle)) {
-        setTimerThrottlingState(TimerThrottlingState::Disabled);
-        return;
-    }
-
-    // If the page is visible (but idle), there is any activity (loading, media playing, etc), or per setting,
-    // we allow timer throttling, but not increasing timer throttling.
-    if (!m_settings->hiddenPageDOMTimerThrottlingAutoIncreases()
-        || m_activityState.containsAny({ActivityState::IsVisible, ActivityState::IsAudible, ActivityState::IsLoading, ActivityState::IsCapturingMedia })) {
-        setTimerThrottlingState(TimerThrottlingState::Enabled);
-        return;
-    }
-
-    // If we get here increasing timer throttling is enabled.
-    setTimerThrottlingState(TimerThrottlingState::EnabledIncreasing);
-}
-
-void Page::setTimerThrottlingState(TimerThrottlingState state)
-{
-    if (state == m_timerThrottlingState)
-        return;
-
-    m_timerThrottlingState = state;
-    m_timerThrottlingStateLastChangedTime = MonotonicTime::now();
-
-    updateDOMTimerAlignmentInterval();
-
-    // When throttling is disabled, release all throttled timers.
-    if (state == TimerThrottlingState::Disabled) {
-        forEachDocument([] (Document& document) {
-            document.didChangeTimerAlignmentInterval();
-        });
-    }
-}
-
-void Page::setDOMTimerAlignmentIntervalIncreaseLimit(Seconds limit)
-{
-    m_domTimerAlignmentIntervalIncreaseLimit = limit;
-
-    // If (m_domTimerAlignmentIntervalIncreaseLimit < m_domTimerAlignmentInterval) then we need
-    // to update m_domTimerAlignmentInterval, if greater then need to restart the increase timer.
-    if (m_timerThrottlingState == TimerThrottlingState::EnabledIncreasing)
-        updateDOMTimerAlignmentInterval();
-}
-
-void Page::updateDOMTimerAlignmentInterval()
-{
-    bool needsIncreaseTimer = false;
-
-    switch (m_timerThrottlingState) {
-    case TimerThrottlingState::Disabled: {
-        bool isInLowPowerOrThermallyMitigatedMode = isLowPowerModeEnabled() || isThermalMitigationEnabled();
-        m_domTimerAlignmentInterval = isInLowPowerOrThermallyMitigatedMode ? DOMTimer::defaultAlignmentIntervalInLowPowerOrThermallyMitigatedMode() : DOMTimer::defaultAlignmentInterval();
-        break;
-    }
-    case TimerThrottlingState::Enabled:
-        m_domTimerAlignmentInterval = DOMTimer::hiddenPageAlignmentInterval();
-        break;
-
-    case TimerThrottlingState::EnabledIncreasing:
-        // For pages in prerender state maximum throttling kicks in immediately.
-        if (m_isPrerender)
-            m_domTimerAlignmentInterval = m_domTimerAlignmentIntervalIncreaseLimit;
-        else {
-            ASSERT(!!m_timerThrottlingStateLastChangedTime);
-            m_domTimerAlignmentInterval = MonotonicTime::now() - m_timerThrottlingStateLastChangedTime;
-            // If we're below the limit, set the timer. If above, clamp to limit.
-            if (m_domTimerAlignmentInterval < m_domTimerAlignmentIntervalIncreaseLimit)
-                needsIncreaseTimer = true;
-            else
-                m_domTimerAlignmentInterval = m_domTimerAlignmentIntervalIncreaseLimit;
-        }
-        // Alignment interval should not be less than DOMTimer::hiddenPageAlignmentInterval().
-        m_domTimerAlignmentInterval = std::max(m_domTimerAlignmentInterval, DOMTimer::hiddenPageAlignmentInterval());
-    }
-
-    // If throttling is enabled, auto-increasing of throttling is enabled, and the auto-increase
-    // limit has not yet been reached, and then arm the timer to consider an increase. Time to wait
-    // between increases is equal to the current throttle time. Since alignment interval increases
-    // exponentially, time between steps is exponential too.
-    if (!needsIncreaseTimer)
-        m_domTimerAlignmentIntervalIncreaseTimer.stop();
-    else if (!m_domTimerAlignmentIntervalIncreaseTimer.isActive())
-        m_domTimerAlignmentIntervalIncreaseTimer.startOneShot(m_domTimerAlignmentInterval);
-}
-
-void Page::domTimerAlignmentIntervalIncreaseTimerFired()
-{
-    ASSERT(m_settings->hiddenPageDOMTimerThrottlingAutoIncreases());
-    ASSERT(m_timerThrottlingState == TimerThrottlingState::EnabledIncreasing);
-    ASSERT(m_domTimerAlignmentInterval < m_domTimerAlignmentIntervalIncreaseLimit);
-
-    // Alignment interval is increased to equal the time the page has been throttled, to a limit.
-    updateDOMTimerAlignmentInterval();
 }
 
 void Page::storageBlockingStateChanged()
@@ -3379,17 +3139,11 @@ void Page::setActivityState(OptionSet<ActivityState> activityState)
             view->updateTiledBackingAdaptiveSizing();
     }
 
-    if (changed.containsAny({ActivityState::IsVisible, ActivityState::IsVisuallyIdle, ActivityState::IsAudible, ActivityState::IsLoading, ActivityState::IsCapturingMedia }))
-        updateTimerThrottlingState();
-
     for (CheckedRef observer : m_activityStateChangeObservers)
         observer->activityStateDidChange(oldActivityState, m_activityState);
 
-    if (wasVisibleAndActive != isVisibleAndActive()) {
-        if (RefPtr manager = mediaSessionManagerIfExists())
-            manager->updateNowPlayingInfoIfNecessary();
+    if (wasVisibleAndActive != isVisibleAndActive())
         stopKeyboardScrollAnimation();
-    }
 
     if (RefPtr document = localMainFrame ? localMainFrame->document() : nullptr) {
         if (CheckedPtr cache = document->existingAXObjectCache())
@@ -3521,7 +3275,6 @@ void Page::setIsVisibleInternal(bool isVisible)
 void Page::setIsPrerender()
 {
     m_isPrerender = true;
-    updateDOMTimerAlignmentInterval();
 }
 
 VisibilityState NODELETE Page::visibilityState() const
@@ -3580,9 +3333,6 @@ bool Page::shouldApplyScreenFingerprintingProtections(Document& document) const
 {
     if (advancedPrivacyProtections().contains(AdvancedPrivacyProtections::FingerprintingProtections))
         return true;
-
-    if (advancedPrivacyProtections().contains(AdvancedPrivacyProtections::ScriptTrackingPrivacy))
-        return document.requiresScriptTrackingPrivacyProtection(ScriptTrackingPrivacyCategory::ScreenOrViewport);
 
     return false;
 }
@@ -3981,20 +3731,6 @@ void Page::mainFrameLoadStarted(const URL& destinationURL, FrameLoadType type)
     logNavigation(navigation);
 }
 
-PluginInfoProvider& Page::pluginInfoProvider()
-{
-    return m_pluginInfoProvider;
-}
-
-void Page::setUserContentProviderForWebKitLegacy(Ref<UserContentProvider>&& userContentProvider)
-{
-    Ref { m_userContentProvider }->removePage(*this);
-    m_userContentProvider = WTF::move(userContentProvider);
-    Ref { m_userContentProvider }->addPage(*this);
-
-    invalidateInjectedStyleSheetCacheInAllFrames();
-}
-
 VisitedLinkStore& Page::visitedLinkStore()
 {
     return m_visitedLinkStore;
@@ -4030,16 +3766,6 @@ void Page::setSessionID(PAL::SessionID sessionID)
     ASSERT(sessionID.isValid());
     ASSERT(m_sessionID == PAL::SessionID::legacyPrivateSessionID() || m_sessionID == PAL::SessionID::defaultSessionID());
     ASSERT(sessionID == PAL::SessionID::legacyPrivateSessionID() || sessionID == PAL::SessionID::defaultSessionID());
-
-    if (sessionID != m_sessionID)
-        m_idbConnectionToServer = nullptr;
-
-    if (sessionID != m_sessionID) {
-        constexpr auto doNotCreate = StorageNamespaceProvider::ShouldCreateNamespace::No;
-        RefPtr topOrigin = mainFrameOrigin();
-        if (RefPtr sessionStorage = topOrigin ? m_storageNamespaceProvider->sessionStorageNamespace(*topOrigin, *this, doNotCreate) : nullptr)
-            sessionStorage->setSessionIDForTesting(sessionID);
-    }
 
     bool privateBrowsingStateChanged = (sessionID.isEphemeral() != m_sessionID.isEphemeral());
 
@@ -4187,22 +3913,6 @@ void Page::setAllowsMediaDocumentInlinePlayback(bool flag)
 
 #endif
 
-IDBClient::IDBConnectionToServer& Page::idbConnection()
-{
-    if (RefPtr cached = m_idbConnectionToServer; cached && !cached->isValid())
-        m_idbConnectionToServer = nullptr;
-
-    if (!m_idbConnectionToServer)
-        m_idbConnectionToServer = m_databaseProvider->idbConnectionToServerForSession(m_sessionID);
-
-    return *m_idbConnectionToServer;
-}
-
-IDBClient::IDBConnectionToServer* Page::optionalIDBConnection()
-{
-    return m_idbConnectionToServer.get();
-}
-
 #if ENABLE(RESOURCE_USAGE)
 void Page::setResourceUsageOverlayVisible(bool visible)
 {
@@ -4237,7 +3947,6 @@ void Page::accessibilitySettingsDidChange()
         document.scheduleRenderingUpdate(RenderingUpdateStep::MediaQueryEvaluation);
     });
 
-    InspectorInstrumentation::accessibilitySettingsDidChange(*this);
 }
 
 void Page::appearanceDidChange()
@@ -4307,7 +4016,6 @@ void Page::setUseColorAppearance(bool useDarkAppearance, bool useElevatedUserInt
     m_useDarkAppearance = useDarkAppearance;
     m_useElevatedUserInterfaceLevel = useElevatedUserInterfaceLevel;
 
-    InspectorInstrumentation::defaultAppearanceDidChange(*this);
 
     appearanceDidChange();
 #else
@@ -4414,22 +4122,6 @@ Document* Page::outermostFullscreenDocument() const
     return outermostFullscreenDocument.unsafeGet();
 #else
     return nullptr;
-#endif
-}
-
-void Page::disableICECandidateFiltering()
-{
-    m_shouldEnableICECandidateFilteringByDefault = false;
-#if ENABLE(WEB_RTC)
-    m_rtcController->disableICECandidateFilteringForAllOrigins();
-#endif
-}
-
-void Page::enableICECandidateFiltering()
-{
-    m_shouldEnableICECandidateFilteringByDefault = true;
-#if ENABLE(WEB_RTC)
-    m_rtcController->enableICECandidateFiltering();
 #endif
 }
 
@@ -4795,11 +4487,6 @@ void Page::configureLoggingChannel(const String& channelName, WTFLogChannelState
         channel->state = state;
         channel->level = level;
 
-#if USE(LIBWEBRTC)
-        RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_mainFrame.get());
-        if (channel == &LogWebRTC && localMainFrame && localMainFrame->document() && isAlwaysOnLoggingAllowed() && (m_settings->webCodecsVideoEnabled() || m_settings->peerConnectionEnabled()))
-            webRTCProvider().setLoggingLevel(LogWebRTC.level);
-#endif
     }
 
     chrome().client().configureLoggingChannel(channelName, state, level);
@@ -4920,55 +4607,6 @@ void Page::revealCurrentSelection()
     protect(focusedOrMainFrame->selection())->revealSelection({ SelectionRevealMode::Reveal, ScrollAlignment::alignCenterIfNeeded });
 }
 
-void Page::injectUserStyleSheet(UserStyleSheet& userStyleSheet)
-{
-#if ENABLE(APP_BOUND_DOMAINS)
-    if (RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_mainFrame.get())) {
-        if (localMainFrame->loader().client().shouldEnableInAppBrowserPrivacyProtections()) {
-            localMainFrame->console().addMessage(MessageSource::Security, MessageLevel::Warning, "Ignoring user style sheet for non-app bound domain."_s);
-            return;
-        }
-        localMainFrame->loader().client().notifyPageOfAppBoundBehavior();
-    }
-#endif
-
-    // We need to wait until we're no longer displaying the initial empty document before we can inject the stylesheets.
-    RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_mainFrame.get());
-    if (localMainFrame && localMainFrame->loader().stateMachine().isDisplayingInitialEmptyDocument()) {
-        m_userStyleSheetsPendingInjection.append(userStyleSheet);
-        return;
-    }
-
-    if (userStyleSheet.injectedFrames() == UserContentInjectedFrames::InjectInTopFrameOnly) {
-        if (RefPtr document = localMainFrame ? localMainFrame->document() : nullptr)
-            protect(document->extensionStyleSheets())->injectPageSpecificUserStyleSheet(userStyleSheet);
-    } else {
-        forEachDocument([&] (Document& document) {
-            protect(document.extensionStyleSheets())->injectPageSpecificUserStyleSheet(userStyleSheet);
-        });
-    }
-}
-
-void Page::removeInjectedUserStyleSheet(UserStyleSheet& userStyleSheet)
-{
-    if (!m_userStyleSheetsPendingInjection.isEmpty()) {
-        m_userStyleSheetsPendingInjection.removeFirstMatching([userStyleSheet](auto& storedUserStyleSheet) {
-            return storedUserStyleSheet.url() == userStyleSheet.url();
-        });
-        return;
-    }
-
-    if (userStyleSheet.injectedFrames() == UserContentInjectedFrames::InjectInTopFrameOnly) {
-        RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_mainFrame.get());
-        if (RefPtr document = localMainFrame ? localMainFrame->document() : nullptr)
-            protect(document->extensionStyleSheets())->removePageSpecificUserStyleSheet(userStyleSheet);
-    } else {
-        forEachDocument([&] (Document& document) {
-            protect(document.extensionStyleSheets())->removePageSpecificUserStyleSheet(userStyleSheet);
-        });
-    }
-}
-
 void Page::mainFrameDidChangeToNonInitialEmptyDocument()
 {
     RefPtr localMainFrame = dynamicDowncast<LocalFrame>(m_mainFrame.get());
@@ -4976,11 +4614,6 @@ void Page::mainFrameDidChangeToNonInitialEmptyDocument()
     for (auto& userStyleSheet : borrow(m_userStyleSheetsPendingInjection).get())
         injectUserStyleSheet(userStyleSheet);
     m_userStyleSheetsPendingInjection.clear();
-}
-
-SpeechRecognitionConnection& Page::speechRecognitionConnection()
-{
-    return m_speechRecognitionProvider->speechRecognitionConnection();
 }
 
 WTF::TextStream& operator<<(WTF::TextStream& ts, RenderingUpdateStep step)
@@ -5031,12 +4664,6 @@ ImageOverlayController& Page::imageOverlayController()
     if (!m_imageOverlayController)
         lazyInitialize(m_imageOverlayController, makeUniqueWithoutRefCountedCheck<ImageOverlayController>(*this));
     return *m_imageOverlayController;
-}
-
-Page* Page::serviceWorkerPage(ScriptExecutionContextIdentifier serviceWorkerPageIdentifier)
-{
-    auto* serviceWorkerPageDocument = Document::allDocumentsMap().get(serviceWorkerPageIdentifier);
-    return serviceWorkerPageDocument ? serviceWorkerPageDocument->page() : nullptr;
 }
 
 #if ENABLE(IMAGE_ANALYSIS)
@@ -5119,74 +4746,6 @@ void Page::resetTextRecognitionResult(const HTMLElement& element)
 
 #endif // ENABLE(IMAGE_ANALYSIS)
 
-JSC::JSGlobalObject* Page::serviceWorkerGlobalObject(DOMWrapperWorld& world)
-{
-    RefPtr serviceWorkerGlobalScope = m_serviceWorkerGlobalScope.get();
-    if (!serviceWorkerGlobalScope)
-        return nullptr;
-
-    CheckedPtr scriptController = serviceWorkerGlobalScope->script();
-    if (!scriptController)
-        return nullptr;
-
-    // FIXME: We currently do not support non-normal worlds in service workers.
-    RELEASE_ASSERT(&downcast<JSVMClientData>(serviceWorkerGlobalScope->vm().clientData)->normalWorldSingleton() == &world);
-    return scriptController->globalScopeWrapper();
-}
-
-void Page::setServiceWorkerGlobalScope(ServiceWorkerGlobalScope& serviceWorkerGlobalScope)
-{
-    ASSERT(isMainThread());
-    ASSERT(m_isServiceWorkerPage);
-    m_serviceWorkerGlobalScope = serviceWorkerGlobalScope;
-}
-
-StorageConnection& Page::storageConnection()
-{
-    return m_storageProvider->storageConnection();
-}
-
-ModelPlayerProvider& Page::modelPlayerProvider()
-{
-    return m_modelPlayerProvider.get();
-}
-
-void Page::setupForRemoteWorker(const URL& scriptURL, const SecurityOriginData& topOrigin, const String& referrerPolicy, OptionSet<AdvancedPrivacyProtections> advancedPrivacyProtections)
-{
-    RefPtr localMainFrame = this->localMainFrame();
-    if (!localMainFrame)
-        return;
-    // FIXME: <rdar://117922051> Investigate if the correct origins are set here with site isolation enabled.
-    localMainFrame->loader().initForSynthesizedDocument({ });
-    Ref document = Document::createNonRenderedPlaceholder(*localMainFrame, scriptURL);
-    document->createDOMWindow();
-    document->storageBlockingStateDidChange();
-
-    Ref origin = topOrigin.securityOrigin();
-    URL originAsURL = origin->toURL();
-    document->setSiteForCookies(originAsURL);
-    document->setFirstPartyForCookies(originAsURL);
-
-    if (auto* documentLoader = localMainFrame->loader().documentLoader())
-        documentLoader->setAdvancedPrivacyProtections(advancedPrivacyProtections);
-
-    document->setStorageBlockingPolicy(document->settings().storageBlockingPolicy());
-
-    if (auto policy = parseReferrerPolicy(referrerPolicy, ReferrerPolicySource::HTTPHeader))
-        document->setReferrerPolicy(*policy);
-
-    // Mark the synthetic document's load event as finished so that the
-    // CachedResourceLoader's m_validatedURLs optimization (which avoids
-    // re-fetching resources during initial page load) does not apply. Without
-    // this, worker module fetches to the same URL with different import
-    // attributes (e.g. JSON vs JavaScript) can incorrectly reuse a cached
-    // response from the MemoryCache, because m_validatedURLs bypasses all
-    // freshness and revalidation checks.
-    document->dispatchWindowLoadEvent();
-
-    localMainFrame->setDocument(WTF::move(document));
-}
-
 void Page::forceRepaintAllFrames()
 {
     for (RefPtr frame = mainFrame(); frame; frame = frame->tree().traverseNext()) {
@@ -5231,11 +4790,6 @@ void Page::removeIndividuallyPlayingAnimationElement(HTMLImageElement& element)
 }
 #endif // ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
 
-ScreenOrientationManager* Page::screenOrientationManager() const
-{
-    return m_screenOrientationManager.get();
-}
-
 URL Page::applyLinkDecorationFiltering(const URL& url, LinkDecorationFilteringTrigger trigger) const
 {
     return chrome().client().applyLinkDecorationFiltering(url, trigger);
@@ -5279,19 +4833,6 @@ void Page::removeRootFrame(LocalFrame& frame)
     chrome().client().rootFrameRemoved(frame);
 }
 
-String Page::ensureMediaKeysStorageDirectoryForOrigin(const SecurityOriginData& origin)
-{
-    if (usesEphemeralSession())
-        return emptyString();
-
-    return m_storageProvider->ensureMediaKeysStorageDirectoryForOrigin(origin);
-}
-
-void Page::setMediaKeysStorageDirectory(const String& directory)
-{
-    m_storageProvider->setMediaKeysStorageDirectory(directory);
-}
-
 void Page::reloadExecutionContextsForOrigin(const ClientOrigin& origin, std::optional<FrameIdentifier> triggeringFrame) const
 {
     if (mainFrameOrigin().data() != origin.topOrigin)
@@ -5311,29 +4852,6 @@ void Page::reloadExecutionContextsForOrigin(const ClientOrigin& origin, std::opt
         protect(localFrame->navigationScheduler())->scheduleRefresh(*document);
         frame = frame->tree().traverseNextSkippingChildren();
     }
-}
-
-void Page::opportunisticallyRunIdleCallbacks(MonotonicTime deadline)
-{
-    forEachWindowEventLoop([&](auto& eventLoop) {
-        eventLoop.opportunisticallyRunIdleCallbacks(deadline);
-    });
-}
-
-void Page::willChangeLocationInCompletelyLoadedSubframe()
-{
-    commonVM().heap.scheduleOpportunisticFullCollection();
-}
-
-void Page::performOpportunisticallyScheduledTasks(MonotonicTime deadline)
-{
-    OptionSet<JSC::VM::SchedulerOptions> options;
-    if (m_opportunisticTaskScheduler->hasImminentlyScheduledWork())
-        options.add(JSC::VM::SchedulerOptions::HasImminentlyScheduledWork);
-
-    commonVM().performOpportunisticallyScheduledTasks(deadline.approximate<ApproximateTime>(), options);
-
-    deleteRemovedNodesAndDetachedRenderers();
 }
 
 void Page::deleteRemovedNodesAndDetachedRenderers()
@@ -5720,29 +5238,6 @@ void Page::intelligenceTextAnimationsDidComplete()
 }
 #endif
 
-void Page::hasActiveNowPlayingSessionChanged()
-{
-    if (!m_activeNowPlayingSessionUpdateTimer.isActive())
-        m_activeNowPlayingSessionUpdateTimer.startOneShot(0_s);
-}
-
-void Page::updateActiveNowPlayingSessionNow()
-{
-    if (m_activeNowPlayingSessionUpdateTimer.isActive())
-        m_activeNowPlayingSessionUpdateTimer.stop();
-
-    RefPtr manager = mediaSessionManagerIfExists();
-    if (!manager)
-        return;
-
-    bool hasActiveNowPlayingSession = manager->hasActiveNowPlayingSessionInGroup(mediaSessionGroupIdentifier());
-    if (hasActiveNowPlayingSession == m_hasActiveNowPlayingSession)
-        return;
-
-    m_hasActiveNowPlayingSession = hasActiveNowPlayingSession;
-    chrome().client().hasActiveNowPlayingSessionChanged(hasActiveNowPlayingSession);
-}
-
 void Page::setLastAuthentication(LoginStatus::AuthenticationType authType)
 {
     auto loginStatus = LoginStatus::create(RegistrableDomain(mainFrameURL()), emptyString(), LoginStatus::CredentialTokenType::HTTPStateToken, authType, LoginStatus::TimeToLiveAuthentication);
@@ -5922,58 +5417,6 @@ bool Page::requiresUserGestureForVideoPlayback() const
     if (autoplayPolicy != AutoplayPolicy::Default)
         return autoplayPolicy == AutoplayPolicy::Deny;
     return m_settings->requiresUserGestureForVideoPlayback();
-}
-
-static RefPtr<PlatformMediaSessionManager>& NODELETE mediaSessionManagerSingleton()
-{
-    static NeverDestroyed<RefPtr<PlatformMediaSessionManager>> manager;
-    return manager.get();
-}
-
-RefPtr<MediaSessionManagerInterface> Page::mediaSessionManager()
-{
-    if (!m_identifier)
-        return nullptr;
-
-    if (!m_mediaSessionManager) {
-        if (!m_mediaSessionManagerFactory) {
-            m_mediaSessionManagerFactory = [](PageIdentifier identifier) {
-                RefPtr<PlatformMediaSessionManager>& manager = mediaSessionManagerSingleton();
-                if (!manager) {
-                    manager = PlatformMediaSessionManager::create(identifier);
-                    manager->resetRestrictions();
-                }
-                return manager;
-            };
-        }
-
-        m_mediaSessionManager = m_mediaSessionManagerFactory.value()(*m_identifier);
-        if (!m_mediaSessionManager)
-            return nullptr;
-
-#if USE(AUDIO_SESSION)
-        Ref { *m_mediaSessionManager }->setShouldDeactivateAudioSession(true);
-#endif
-
-        PlatformMediaEngineConfigurationFactory::setMediaSessionManagerProvider([](PageIdentifier identifier) {
-            return Page::mediaSessionManagerForPageIdentifier(identifier);
-        });
-    }
-
-    return *m_mediaSessionManager;
-}
-
-MediaSessionManagerInterface* Page::mediaSessionManagerIfExists() const
-{
-    return m_mediaSessionManager.get();
-}
-
-RefPtr<MediaSessionManagerInterface> Page::mediaSessionManagerForPageIdentifier(PageIdentifier identifier)
-{
-    if (RefPtr page = Page::fromPageIdentifier(identifier))
-        return page->mediaSessionManager().get();
-
-    return nullptr;
 }
 
 #if PLATFORM(IOS_FAMILY)

@@ -36,7 +36,7 @@ class Node;
 class FocusEvent final : public UIEvent {
     WTF_MAKE_TZONE_ALLOCATED(FocusEvent);
 public:
-    static Ref<FocusEvent> create(const AtomString& type, CanBubble canBubble, IsCancelable cancelable, RefPtr<WindowProxy>&& view, int detail, RefPtr<EventTarget>&& relatedTarget)
+    static Ref<FocusEvent> create(const AtomString& type, CanBubble canBubble, IsCancelable cancelable, RefPtr<DOMWindow>&& view, int detail, RefPtr<EventTarget>&& relatedTarget)
     {
         return adoptRef(*new FocusEvent(type, canBubble, cancelable, WTF::move(view), detail, WTF::move(relatedTarget)));
     }
@@ -62,7 +62,7 @@ public:
 
 private:
     FocusEvent();
-    FocusEvent(const AtomString& type, CanBubble, IsCancelable, RefPtr<WindowProxy>&&, int, RefPtr<EventTarget>&&);
+    FocusEvent(const AtomString& type, CanBubble, IsCancelable, RefPtr<DOMWindow>&&, int, RefPtr<EventTarget>&&);
     FocusEvent(const AtomString& type, Init&&);
 
     void setRelatedTarget(RefPtr<EventTarget>&& relatedTarget) final { m_relatedTarget = WTF::move(relatedTarget); }

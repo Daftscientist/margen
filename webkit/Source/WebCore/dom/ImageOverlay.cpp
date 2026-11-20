@@ -46,7 +46,6 @@
 #include "HTMLBRElement.h"
 #include "HTMLDivElement.h"
 #include "HTMLImageElement.h"
-#include "HTMLMediaElement.h"
 #include "HTMLStyleElement.h"
 #include "ImageOverlayController.h"
 #include "RenderBoxInlines.h"

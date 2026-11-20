@@ -86,8 +86,6 @@ ScrollbarUpdateScope::~ScrollbarUpdateScope()
         m_renderLayerScrollableArea->m_layer.setNeedsPostLayoutCompositingUpdate();
 
     m_renderLayerScrollableArea->resnapAfterLayout();
-
-    InspectorInstrumentation::didAddOrRemoveScrollbars(m_renderLayerScrollableArea->m_layer.renderer());
 }
 
 } // namespace WebCore

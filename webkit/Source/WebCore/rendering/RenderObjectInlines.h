@@ -25,7 +25,6 @@
 #include <WebCore/LocalFrameInlines.h>
 #include <WebCore/LocalFrameView.h>
 #include <WebCore/RenderElement.h>
-#include <WebCore/RenderIFrame.h>
 #include <WebCore/RenderObject.h>
 #include <WebCore/RenderObjectDocument.h>
 #include <WebCore/RenderObjectNode.h>
@@ -89,8 +88,6 @@ inline void RenderObject::setNeedsLayout(MarkingBehavior markParents)
     ASSERT(!isSetNeedsLayoutForbidden());
     if (selfNeedsLayout())
         return;
-    if (InspectorInstrumentationPublic::hasFrontends()) [[unlikely]]
-        notifyInspectorOfLayoutInvalidate();
     m_stateBitfields.setFlag(StateFlag::NeedsLayout);
     if (markParents == MarkingBehavior::MarkContainingBlockChain)
         scheduleLayout(CheckedPtr { markContainingBlocksForLayout() });
@@ -106,8 +103,7 @@ inline void RenderObject::setNeedsLayoutAndInvalidateContentLogicalWidths()
 
 inline bool RenderObject::isNonReplacedAtomicInlineLevelBox() const
 {
-    // FIXME: Check if iframe should really behave like non-replaced here.
-    return (is<RenderIFrame>(*this) && isInline()) || (!is<RenderReplaced>(*this) && isAtomicInlineLevelBox());
+    return !is<RenderReplaced>(*this) && isAtomicInlineLevelBox();
 }
 
 inline auto RenderObject::visibleRectContextForRepaint() -> VisibleRectContext

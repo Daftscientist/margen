@@ -32,101 +32,26 @@
 
 #pragma once
 
-#include "ContextDestructionObserver.h"
 #include "DOMHighResTimeStamp.h"
-#include "EventTarget.h"
-#include "EventTargetInterfaces.h"
-#include "PerformanceEntry.h"
-#include "ScriptExecutionContext.h"
-#include "Timer.h"
-#include <array>
-#include <limits>
-#include <memory>
-#include <wtf/ContinuousTime.h>
-#include <wtf/Forward.h>
 #include <wtf/MonotonicTime.h>
-#include <wtf/OrderedHashSet.h>
-
-namespace JSC {
-class JSGlobalObject;
-}
+#include <wtf/ReducedResolutionSeconds.h>
+#include <wtf/RefCounted.h>
+#include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
 
-class CachedResource;
-class Document;
-class DocumentLoadTiming;
-class DocumentLoader;
-class EventCounts;
-class LargestContentfulPaint;
-class NetworkLoadMetrics;
-class PerformanceUserTiming;
-class PerformanceMark;
-class PerformanceMeasure;
-class PerformanceNavigation;
-class PerformanceNavigationTiming;
-class PerformanceObserver;
-class PerformanceTiming;
-class ResourceResponse;
-class ResourceTiming;
-class ScriptExecutionContext;
-enum class EventType : uint16_t;
-struct PerformanceEventTimingCandidate;
-struct PerformanceMarkOptions;
-struct PerformanceMeasureOptions;
-template<typename> class ExceptionOr;
-
-class Performance final : public RefCounted<Performance>, public ContextDestructionObserver, public EventTarget {
+// The document's high-resolution clock: its time origin and reduced-resolution "now" (event time stamps,
+// animation timelines). The performance timeline, its entries and observers were JS-only and are gone.
+class Performance final : public RefCounted<Performance> {
     WTF_MAKE_TZONE_ALLOCATED(Performance);
 public:
-    static Ref<Performance> create(ScriptExecutionContext* context, MonotonicTime timeOrigin) { return adoptRef(*new Performance(context, timeOrigin)); }
+    static Ref<Performance> create(MonotonicTime timeOrigin) { return adoptRef(*new Performance(timeOrigin)); }
     ~Performance();
-
-    // ContextDestructionObserver.
-    void ref() const final { RefCounted::ref(); }
-    void deref() const final { RefCounted::deref(); }
-    USING_CAN_MAKE_WEAKPTR(EventTarget);
 
     DOMHighResTimeStamp now() const;
     DOMHighResTimeStamp timeOrigin() const;
     MonotonicTime monotonicTimeFromOriginRelative(Seconds offset) const;
     ReducedResolutionSeconds nowInReducedResolutionSeconds() const;
-
-    PerformanceNavigation& navigation();
-    PerformanceTiming& timing();
-    EventCounts& eventCounts() LIFETIME_BOUND;
-
-    uint64_t NODELETE interactionCount();
-
-    Vector<Ref<PerformanceEntry>> getEntries() const;
-    Vector<Ref<PerformanceEntry>> getEntriesByType(const String& entryType) const;
-    Vector<Ref<PerformanceEntry>> getEntriesByName(const String& name, const String& entryType) const;
-    void appendBufferedEntriesByType(const String& entryType, Vector<Ref<PerformanceEntry>>&, PerformanceObserver&) const;
-
-    void countEvent(EventType);
-    void processEventEntry(const PerformanceEventTimingCandidate&);
-
-    void clearResourceTimings();
-    void NODELETE setResourceTimingBufferSize(unsigned);
-
-    ExceptionOr<Ref<PerformanceMark>> mark(JSC::JSGlobalObject&, const String& markName, std::optional<PerformanceMarkOptions>&&);
-    void clearMarks(const String& markName);
-
-    using StartOrMeasureOptions = Variant<String, PerformanceMeasureOptions>;
-    ExceptionOr<Ref<PerformanceMeasure>> measure(JSC::JSGlobalObject&, const String& measureName, StartOrMeasureOptions&&, const String& endMark);
-    void clearMeasures(const String& measureName);
-
-    void addNavigationTiming(DocumentLoader&, Document&, CachedResource&, const DocumentLoadTiming&, const NetworkLoadMetrics&);
-    void documentLoadFinished(const NetworkLoadMetrics&);
-    void navigationFinished(MonotonicTime loadEventEnd);
-    void addResourceTiming(ResourceTiming&&);
-
-    void reportFirstContentfulPaint(DOMHighResTimeStamp);
-    void enqueueLargestContentfulPaint(Ref<LargestContentfulPaint>&&);
-
-    void removeAllObservers();
-    void registerPerformanceObserver(PerformanceObserver&);
-    void unregisterPerformanceObserver(PerformanceObserver&);
 
     static void NODELETE allowHighPrecisionTime();
     static Seconds NODELETE timeResolution();
@@ -136,67 +61,10 @@ public:
     DOMHighResTimeStamp relativeTimeFromTimeOriginInReducedResolution(MonotonicTime) const;
     MonotonicTime NODELETE monotonicTimeFromRelativeTime(DOMHighResTimeStamp) const;
 
-    ScriptExecutionContext* NODELETE scriptExecutionContext() const final;
-
-    void scheduleTaskIfNeeded();
-
-    PerformanceNavigationTiming* navigationTiming() { return m_navigationTiming.get(); }
-
 private:
-    Performance(ScriptExecutionContext*, MonotonicTime timeOrigin);
-
-    void contextDestroyed() override;
-
-    enum EventTargetInterfaceType eventTargetInterface() const final { return EventTargetInterfaceType::Performance; }
-
-    void refEventTarget() final { ref(); }
-    void derefEventTarget() final { deref(); }
-
-    bool NODELETE isResourceTimingBufferFull() const;
-    void resourceTimingBufferFullTimerFired();
-
-    void queueEntry(PerformanceEntry&);
-
-    // https://w3c.github.io/performance-timeline/#performance-entry-buffer-map
-    struct PerformanceEntryBuffer {
-        Vector<Ref<PerformanceEntry>> buffer;
-        unsigned maxBufferSize { std::numeric_limits<unsigned>::max() };
-        unsigned droppedEntriesCount { 0 };
-        bool availableFromTimeline { true };
-    };
-
-    static unsigned entryTypeIndex(PerformanceEntry::Type type) { return static_cast<unsigned>(type); }
-    PerformanceEntryBuffer& entryBufferTuple(PerformanceEntry::Type);
-    const PerformanceEntryBuffer& entryBufferTuple(PerformanceEntry::Type) const;
-
-    void initializeEntryBufferMap();
-    bool addToEntryBuffer(PerformanceEntry&);
-    void clearEntryBuffer(PerformanceEntry::Type, const String& name = { });
-
-    const std::unique_ptr<EventCounts> m_eventCounts;
-    mutable RefPtr<PerformanceNavigation> m_navigation;
-    mutable RefPtr<PerformanceTiming> m_timing;
-
-    Timer m_resourceTimingBufferFullTimer;
-    Vector<Ref<PerformanceEntry>> m_backupResourceTimingBuffer;
-
-    RefPtr<PerformanceEntry> m_firstInput;
-
-    // https://w3c.github.io/resource-timing/#dfn-resource-timing-buffer-full-flag
-    bool m_resourceTimingBufferFullFlag { false };
-    bool m_waitingForBackupBufferToBeProcessed { false };
-    bool m_hasScheduledDeliveryTask { false };
+    explicit Performance(MonotonicTime timeOrigin);
 
     MonotonicTime m_timeOrigin;
-    ContinuousTime m_continuousTimeOrigin;
-
-    RefPtr<PerformanceNavigationTiming> m_navigationTiming;
-    std::unique_ptr<PerformanceUserTiming> m_userTiming;
-
-    std::array<PerformanceEntryBuffer, PerformanceEntry::performanceEntryTypeCount> m_entryBufferMap;
-    OrderedHashSet<Ref<PerformanceObserver>> m_observers;
 };
 
 } // namespace WebCore
-
-SPECIALIZE_TYPE_TRAITS_EVENTTARGET(Performance)

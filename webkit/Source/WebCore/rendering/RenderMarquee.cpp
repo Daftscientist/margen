@@ -46,7 +46,6 @@
 
 #include "RenderMarquee.h"
 
-#include "HTMLMarqueeElement.h"
 #include "HTMLNames.h"
 #include "LocalFrameView.h"
 #include "RenderBoxInlines.h"
@@ -80,10 +79,7 @@ RenderMarquee::~RenderMarquee() = default;
 int RenderMarquee::marqueeSpeed() const
 {
     CheckedRef layer = m_layer.get();
-    auto result = static_cast<int>(layer->renderer().style().marqueeSpeed().asMilliseconds());
-    if (RefPtr marquee = dynamicDowncast<HTMLMarqueeElement>(layer->renderer().element()))
-        result = std::max(result, marquee->minimumDelay());
-    return result;
+    return static_cast<int>(layer->renderer().style().marqueeSpeed().asMilliseconds());
 }
 
 static MarqueeDirection NODELETE reverseDirection(MarqueeDirection direction)

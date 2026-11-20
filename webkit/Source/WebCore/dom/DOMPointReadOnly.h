@@ -40,7 +40,6 @@
 namespace WebCore {
 
 class DOMPoint;
-class WebCoreOpaqueRoot;
 struct DOMMatrixInit;
 template<typename> class ExceptionOr;
 
@@ -76,8 +75,6 @@ protected:
     double m_z;
     double m_w;
 };
-
-WebCoreOpaqueRoot NODELETE root(DOMPointReadOnly*);
 
 } // namespace WebCore
 

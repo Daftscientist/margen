@@ -309,7 +309,6 @@ public:
     GraphicsLayer* layerForScrollCorner() const { return m_layerForScrollCorner.get(); }
     GraphicsLayer* overflowControlsContainer() const { return m_overflowControlsContainer.get(); }
 
-    GraphicsLayer* layerForContents() const;
 
     void adjustOverflowControlsPositionRelativeToAncestor(const RenderLayer&);
 
@@ -425,7 +424,6 @@ private:
 #if ENABLE(VIDEO)
     void updateVideoGravity(const Style::ComputedStyle&);
 #endif
-    void updateContentsScalingFilters(const Style::ComputedStyle&);
 #if HAVE(CORE_MATERIAL)
     void updateAppleVisualEffect(const Style::ComputedStyle&);
 #endif
@@ -481,7 +479,6 @@ private:
     LayoutRect computeParentGraphicsLayerRect(const RenderLayer* compositedAncestor) const;
     LayoutRect computePrimaryGraphicsLayerRect(const RenderLayer* compositedAncestor, const LayoutRect& parentGraphicsLayerRect) const;
 
-    bool shouldSetContentsDisplayDelegate() const;
 
     void setNeedsFixedContainerEdgesUpdateIfNeeded();
 
@@ -556,13 +553,6 @@ private:
 #endif
     bool m_shouldPaintUsingCompositeCopy { false };
 };
-
-enum CanvasCompositingStrategy {
-    CanvasPaintedToEnclosingLayer,
-    CanvasPaintedToLayer,
-    CanvasAsLayerContents
-};
-CanvasCompositingStrategy canvasCompositingStrategy(const RenderObject&);
 
 WTF::TextStream& operator<<(WTF::TextStream&, const RenderLayerBacking&);
 

@@ -58,7 +58,6 @@ Ref<FontFaceSet> FontFaceSet::create(ScriptExecutionContext& context, CSSFontFac
 FontFaceSet::FontFaceSet(ScriptExecutionContext& context, const Vector<Ref<FontFace>>& initialFaces)
     : ActiveDOMObject(&context)
     , m_backing(CSSFontFaceSet::create())
-    , m_readyPromise(makeUniqueRef<ReadyPromise>(*this, &FontFaceSet::readyPromiseResolve))
 {
     m_backing->addFontEventClient(*this);
     for (auto& face : initialFaces)
@@ -68,15 +67,11 @@ FontFaceSet::FontFaceSet(ScriptExecutionContext& context, const Vector<Ref<FontF
 FontFaceSet::FontFaceSet(ScriptExecutionContext& context, CSSFontFaceSet& backing)
     : ActiveDOMObject(&context)
     , m_backing(backing)
-    , m_readyPromise(makeUniqueRef<ReadyPromise>(*this, &FontFaceSet::readyPromiseResolve))
 {
     if (auto* document = dynamicDowncast<Document>(context)) {
         if (document->frame())
             m_isDocumentLoaded = document->loadEventFinished() && !document->processingLoadEvent();
     }
-
-    if (m_isDocumentLoaded && !backing.hasActiveFontFaces())
-        m_readyPromise->resolve(*this);
 
     m_backing->addFontEventClient(*this);
 }
@@ -94,13 +89,6 @@ RefPtr<FontFace> FontFaceSet::Iterator::next()
         return nullptr;
     return protect(m_target->backing()).get()[m_index++].wrapper(protect(m_target->scriptExecutionContext()).get());
 }
-
-FontFaceSet::PendingPromise::PendingPromise(LoadPromise&& promise)
-    : promise(makeUniqueRef<LoadPromise>(WTF::move(promise)))
-{
-}
-
-FontFaceSet::PendingPromise::~PendingPromise() = default;
 
 bool FontFaceSet::has(FontFace& face) const
 {
@@ -144,71 +132,16 @@ void FontFaceSet::clear()
     }
 }
 
-void FontFaceSet::load(ScriptExecutionContext& context, const String& font, const String& text, LoadPromise&& promise)
+ExceptionOr<void> FontFaceSet::load(ScriptExecutionContext& context, const String& font, const String& text)
 {
     m_backing->updateStyleIfNeeded();
     auto matchingFacesResult = m_backing->matchingFacesExcludingPreinstalledFonts(context, font, text);
-    if (matchingFacesResult.hasException()) {
-        promise.reject(matchingFacesResult.releaseException());
-        return;
-    }
-    auto matchingFaces = matchingFacesResult.releaseReturnValue();
+    if (matchingFacesResult.hasException())
+        return matchingFacesResult.releaseException();
 
-    if (matchingFaces.isEmpty()) {
-        promise.resolve({ });
-        return;
-    }
-
-    for (Ref face : matchingFaces)
+    for (Ref face : matchingFacesResult.releaseReturnValue())
         face->load();
-
-    if (CheckedPtr document = dynamicDowncast<Document>(scriptExecutionContext())) {
-        if (document->quirks().shouldEnableFontLoadingAPIQuirk()) {
-            // HBOMax.com expects that loading fonts will succeed, and will totally break when it doesn't. But when lockdown mode is enabled, fonts
-            // fail to load, because that's the whole point of lockdown mode.
-            //
-            // This is a bit of a hack to say "When lockdown mode is enabled, and lockdown mode has removed all the remote fonts, then just pretend
-            // that the fonts loaded successfully." If there are any non-remote fonts still present, don't make any behavior change.
-            //
-            // See also: https://github.com/w3c/csswg-drafts/issues/7680
-
-            bool hasSource = false;
-            for (Ref face : matchingFaces) {
-                if (face->sourceCount()) {
-                    hasSource = true;
-                    break;
-                }
-            }
-            if (!hasSource) {
-                promise.resolve(matchingFaces.map([scriptExecutionContext = CheckedPtr { scriptExecutionContext() }] (const auto& matchingFace) {
-                    return matchingFace->wrapper(scriptExecutionContext.get());
-                }));
-                return;
-            }
-        }
-    }
-
-    for (Ref face : matchingFaces) {
-        if (face->status() == CSSFontFace::Status::Failure) {
-            promise.reject(ExceptionCode::NetworkError);
-            return;
-        }
-    }
-
-    auto pendingPromise = PendingPromise::create(WTF::move(promise));
-    bool waiting = false;
-
-    for (Ref face : matchingFaces) {
-        pendingPromise->faces.append(face->wrapper(protect(scriptExecutionContext()).get()));
-        if (face->status() == CSSFontFace::Status::Success)
-            continue;
-        waiting = true;
-        ASSERT(face->existingWrapper());
-        m_pendingPromises.add(*face->existingWrapper(), Vector<Ref<PendingPromise>>()).iterator->value.append(pendingPromise.copyRef());
-    }
-
-    if (!waiting)
-        pendingPromise->promise->resolve(pendingPromise->faces);
+    return { };
 }
 
 ExceptionOr<bool> FontFaceSet::check(ScriptExecutionContext& context, const String& family, const String& text)
@@ -231,52 +164,22 @@ auto FontFaceSet::status() const -> LoadStatus
     return LoadStatus::Loaded;
 }
 
-void FontFaceSet::faceFinished(CSSFontFace& face, CSSFontFace::Status newStatus)
+void FontFaceSet::faceFinished(CSSFontFace&, CSSFontFace::Status)
 {
-    if (!face.existingWrapper())
-        return;
-
-    for (auto& pendingPromise : m_pendingPromises.take(protect(*face.existingWrapper()))) {
-        if (pendingPromise->hasReachedTerminalState)
-            continue;
-        if (newStatus == CSSFontFace::Status::Success) {
-            if (pendingPromise->hasOneRef()) {
-                pendingPromise->promise->resolve(pendingPromise->faces);
-                pendingPromise->hasReachedTerminalState = true;
-            }
-        } else {
-            ASSERT(newStatus == CSSFontFace::Status::Failure);
-            pendingPromise->promise->reject(ExceptionCode::NetworkError);
-            pendingPromise->hasReachedTerminalState = true;
-        }
-    }
 }
 
 void FontFaceSet::startedLoading()
 {
-    if (m_readyPromise->isFulfilled())
-        m_readyPromise = makeUniqueRef<ReadyPromise>(*this, &FontFaceSet::readyPromiseResolve);
     queueTaskToDispatchEvent(*this, TaskSource::FontLoading, Event::create(eventNames().loadingEvent, Event::CanBubble::No, Event::IsCancelable::No));
 }
 
 void FontFaceSet::documentDidFinishLoading()
 {
     m_isDocumentLoaded = true;
-    if (!m_backing->hasActiveFontFaces() && !m_readyPromise->isFulfilled())
-        m_readyPromise->resolve(*this);
 }
 
 void FontFaceSet::completedLoading()
 {
-    queueTaskKeepingObjectAlive(*this, TaskSource::FontLoading, [](auto& set) {
-        if (set.m_isDocumentLoaded && !set.m_readyPromise->isFulfilled())
-            set.m_readyPromise->resolve(set);
-    });
-}
-
-FontFaceSet& FontFaceSet::readyPromiseResolve()
-{
-    return *this;
 }
 
 ScriptExecutionContext* FontFaceSet::scriptExecutionContext() const

@@ -51,7 +51,7 @@ MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface)
 }
 
 MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface, const AtomString& eventType, CanBubble canBubble, IsCancelable isCancelable, IsComposed isComposed,
-    MonotonicTime timestamp, RefPtr<WindowProxy>&& view, int detail,
+    MonotonicTime timestamp, RefPtr<DOMWindow>&& view, int detail,
     const DoublePoint& screenLocation, const DoublePoint& windowLocation, double movementX, double movementY, OptionSet<Modifier> modifiers, IsSimulated isSimulated, IsTrusted isTrusted)
     : UIEventWithKeyState(eventInterface, eventType, canBubble, isCancelable, isComposed, timestamp, WTF::move(view), detail, modifiers, isTrusted)
         , m_movementX(movementX)
@@ -63,7 +63,7 @@ MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface, con
     init(m_isSimulated, windowLocation);
 }
 
-MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface, const AtomString& type, IsCancelable isCancelable, MonotonicTime timestamp, RefPtr<WindowProxy>&& view, const DoublePoint& globalLocation, OptionSet<Modifier> modifiers)
+MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface, const AtomString& type, IsCancelable isCancelable, MonotonicTime timestamp, RefPtr<DOMWindow>&& view, const DoublePoint& globalLocation, OptionSet<Modifier> modifiers)
     : MouseRelatedEvent(eventInterface, type, CanBubble::Yes, isCancelable, IsComposed::Yes, timestamp,
         WTF::move(view), 0, globalLocation, globalLocation /* Converted in init */, 0, 0, modifiers, IsSimulated::No)
 {
@@ -105,7 +105,7 @@ static inline bool isMoveEventType(const AtomString& eventType)
 void MouseRelatedEvent::init(bool isSimulated, const DoublePoint& windowLocation)
 {
     if (!isSimulated) {
-        if (RefPtr frameView = frameViewFromWindowProxy(protect(view()))) {
+        if (RefPtr frameView = frameViewFromWindow(protect(view()))) {
             DoublePoint absolutePoint = frameView->windowToContents(windowLocation);
             DoublePoint documentPoint = frameView->absoluteToDocumentPoint(absolutePoint);
             m_pageLocation = WTF::move(documentPoint);
@@ -132,12 +132,12 @@ void MouseRelatedEvent::initCoordinates()
     m_hasCachedRelativePosition = false;
 }
 
-LocalFrameView* MouseRelatedEvent::frameViewFromWindowProxy(WindowProxy* windowProxy)
+LocalFrameView* MouseRelatedEvent::frameViewFromWindow(DOMWindow* domWindow)
 {
-    if (!windowProxy)
+    if (!domWindow)
         return nullptr;
 
-    RefPtr window = dynamicDowncast<LocalDOMWindow>(windowProxy->window());
+    RefPtr window = dynamicDowncast<LocalDOMWindow>(domWindow);
     if (!window)
         return nullptr;
 
@@ -167,7 +167,7 @@ void MouseRelatedEvent::initCoordinates(const DoublePoint& clientLocation)
     // Correct values are computed lazily, see computeRelativePosition.
 
     auto documentToClientOffset = [&] -> DoubleSize {
-        if (RefPtr frameView = frameViewFromWindowProxy(protect(view())))
+        if (RefPtr frameView = frameViewFromWindow(protect(view())))
             return frameView->documentToClientOffset();
         return { };
     };
@@ -184,7 +184,7 @@ void MouseRelatedEvent::initCoordinates(const DoublePoint& clientLocation)
 
 float MouseRelatedEvent::documentToAbsoluteScaleFactor() const
 {
-    if (RefPtr frameView = frameViewFromWindowProxy(protect(view())))
+    if (RefPtr frameView = frameViewFromWindow(protect(view())))
         return frameView->documentToAbsoluteScaleFactor();
 
     return 1;
@@ -192,7 +192,7 @@ float MouseRelatedEvent::documentToAbsoluteScaleFactor() const
 
 void MouseRelatedEvent::computePageLocation()
 {
-    m_absoluteLocation = pagePointToAbsolutePoint(m_pageLocation, frameViewFromWindowProxy(protect(view())));
+    m_absoluteLocation = pagePointToAbsolutePoint(m_pageLocation, frameViewFromWindow(protect(view())));
 }
 
 void MouseRelatedEvent::receivedTarget()
@@ -279,7 +279,7 @@ void MouseRelatedEvent::computeRelativePosition()
 
 DoublePoint MouseRelatedEvent::locationInRootViewCoordinates() const
 {
-    if (RefPtr frameView = frameViewFromWindowProxy(protect(view())))
+    if (RefPtr frameView = frameViewFromWindow(protect(view())))
         return frameView->contentsToRootView(m_absoluteLocation);
 
     return m_absoluteLocation;

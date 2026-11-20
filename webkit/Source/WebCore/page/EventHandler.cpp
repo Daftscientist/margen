@@ -2722,7 +2722,7 @@ bool EventHandler::dispatchDragEvent(const AtomString& eventType, Element& dragT
         relatedTarget = nullptr;
 
     auto dragEvent = DragEvent::create(eventType, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes,
-        event.timestamp(), &frame->windowProxy(), 0,
+        event.timestamp(), frame->window(), 0,
         flooredIntPoint(event.globalPosition()), flooredIntPoint(event.position()), event.movementDelta().x(), event.movementDelta().y(),
         event.modifiers(), MouseButton::Left, 0, WTF::move(relatedTarget), event.force(), SyntheticClickType::NoTap, &dataTransfer);
 
@@ -4312,7 +4312,7 @@ bool EventHandler::internalKeyEvent(const PlatformKeyboardEvent& initialKeyEvent
     PlatformKeyboardEvent keyDownEvent = initialKeyEvent;    
     if (keyDownEvent.type() != PlatformEvent::Type::RawKeyDown)
         keyDownEvent.disambiguateKeyDownEvent(PlatformEvent::Type::RawKeyDown, backwardCompatibilityMode);
-    auto keydown = KeyboardEvent::create(keyDownEvent, &frame->windowProxy());
+    auto keydown = KeyboardEvent::create(keyDownEvent, frame->window());
     if (matchedAnAccessKey)
         keydown->preventDefault();
     keydown->setTarget(element.copyRef());
@@ -4354,7 +4354,7 @@ bool EventHandler::internalKeyEvent(const PlatformKeyboardEvent& initialKeyEvent
     
     if (handledByInputMethod) {
         keyDownEvent.setWindowsVirtualKeyCode(CompositionEventKeyCode);
-        keydown = KeyboardEvent::create(keyDownEvent, &frame->windowProxy());
+        keydown = KeyboardEvent::create(keyDownEvent, frame->window());
         keydown->setTarget(element.copyRef());
         keydown->setIsDefaultEventHandlerIgnored();
     }
@@ -4412,7 +4412,7 @@ bool EventHandler::internalKeyEvent(const PlatformKeyboardEvent& initialKeyEvent
         return false;
     };
 
-    auto keypress = KeyboardEvent::create(keyPressEvent, &frame->windowProxy());
+    auto keypress = KeyboardEvent::create(keyPressEvent, frame->window());
     keypress->setTarget(element.copyRef());
     if (keypress->isComposing() || shouldAvoidDispatchingKeyPressEvent()) {
         protect(frame->editor())->handleKeyboardEvent(keypress);
@@ -4956,7 +4956,7 @@ bool EventHandler::handleTextInputEvent(const String& text, Event* underlyingEve
     if (!target)
         return false;
 
-    auto event = TextEvent::create(&frame->windowProxy(), text, inputType);
+    auto event = TextEvent::create(frame->window(), text, inputType);
     event->setUnderlyingEvent(underlyingEvent);
 
     target->dispatchEvent(event);
@@ -5612,7 +5612,7 @@ Expected<bool, RemoteFrameGeometryTransformer> EventHandler::handleTouchEvent(co
         // Apple's m_touchLastGlobalPositionAndDeltaMap
         Ref page = *document->page();
         page->pointerCaptureController().dispatchEventForTouchAtIndex(
-            *pointerTarget, event, index, !index, *document->windowProxy(), { 0, 0 });
+            *pointerTarget, event, index, !index, *document->window(), { 0, 0 });
 
         // https://w3c.github.io/pointerevents/#suppressing-a-compatibility-mouse-event
         // If pointerdown was canceled via preventDefault(), suppress compatibility mouse events
@@ -5681,7 +5681,7 @@ Expected<bool, RemoteFrameGeometryTransformer> EventHandler::handleTouchEvent(co
             ASSERT(targetTouches);
 
             Ref<TouchEvent> touchEvent = TouchEvent::create(effectiveTouches.get(), targetTouches.get(), changedTouches[state].m_touches.get(),
-                stateName, downcast<Node>(*target).document().windowProxy(), { }, event.modifiers());
+                stateName, downcast<Node>(*target).document().window(), { }, event.modifiers());
             target->dispatchEvent(touchEvent);
             swallowedEvent = swallowedEvent || touchEvent->defaultPrevented() || touchEvent->defaultHandled();
         }

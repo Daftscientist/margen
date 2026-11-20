@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include "GCReachableRef.h"
 #include "ResizeObservation.h"
 #include "ResizeObserverCallback.h"
 #include <wtf/Lock.h>
@@ -34,12 +33,6 @@
 #include <wtf/WeakHashMap.h>
 #include <wtf/WeakHashSet.h>
 #include <wtf/WeakPtr.h>
-
-namespace JSC {
-
-class AbstractSlotVisitor;
-
-}
 
 namespace WebCore {
 
@@ -53,7 +46,7 @@ struct ResizeObserverData {
 };
 
 using NativeResizeObserverCallback = void (*)(const Vector<Ref<ResizeObserverEntry>>&, ResizeObserver&);
-using JSOrNativeResizeObserverCallback = Variant<Ref<ResizeObserverCallback>, NativeResizeObserverCallback>;
+using ResizeObserverCallbackOrNative = Variant<Ref<ResizeObserverCallback>, NativeResizeObserverCallback>;
 
 class ResizeObserver : public RefCountedAndCanMakeWeakPtr<ResizeObserver> {
     WTF_MAKE_TZONE_ALLOCATED(ResizeObserver);
@@ -83,18 +76,16 @@ public:
     const Vector<WeakPtr<Element, WeakPtrImplWithEventTargetData>>& targetsWaitingForFirstObservation() const LIFETIME_BOUND WTF_REQUIRES_LOCK(m_observationTargetsLock) { return m_targetsWaitingForFirstObservation; }
     Lock& observationTargetsLock() LIFETIME_BOUND WTF_RETURNS_LOCK(m_observationTargetsLock) { return m_observationTargetsLock; }
 
-    ResizeObserverCallback* callbackConcurrently();
-    bool isReachableFromOpaqueRoots(JSC::AbstractSlotVisitor&) const;
 
 private:
-    ResizeObserver(Document&, JSOrNativeResizeObserverCallback&&);
+    ResizeObserver(Document&, ResizeObserverCallbackOrNative&&);
 
     bool removeTarget(Element&);
     void removeAllTargets();
     bool removeObservation(const Element&);
     void observeInternal(Element&, const ResizeObserverBoxOptions);
     bool NODELETE isNativeCallback();
-    bool NODELETE isJSCallback();
+    bool NODELETE isCallbackObject();
 
     struct ResizeObservationHashFunctions {
         using T = Ref<ResizeObservation>;
@@ -111,7 +102,7 @@ private:
     };
 
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_document;
-    const JSOrNativeResizeObserverCallback m_JSOrNativeCallback;
+    const ResizeObserverCallbackOrNative m_callback;
     OrderedHashSet<Ref<ResizeObservation>, ResizeObservationHashFunctions> m_observations;
     WeakHashMap<Element, Ref<ResizeObservation>, WeakPtrImplWithEventTargetData> m_observationMap;
 

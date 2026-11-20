@@ -66,7 +66,6 @@ class CachedRawResource;
         void clearClient() { m_client = nullptr; }
 
         friend CrossOriginPreflightChecker;
-        friend class InspectorInstrumentation;
         friend class InspectorNetworkAgent;
 
         // CachedResourceClient, ThreadableLoader.
@@ -88,8 +87,6 @@ class CachedRawResource;
         void responseReceived(const CachedResource&, const ResourceResponse&, CompletionHandler<void()>&&) override;
         void dataReceived(CachedResource&, const SharedBuffer&) override;
         void redirectReceived(CachedResource&, ResourceRequest&&, const ResourceResponse&, CompletionHandler<void(ResourceRequest&&)>&&) override;
-        void finishedTimingForWorkerLoad(CachedResource&, const ResourceTiming&) override;
-        void finishedTimingForWorkerLoad(const ResourceTiming&);
         void notifyFinished(CachedResource&, const NetworkLoadMetrics&, LoadWillContinueInAnotherProcess) override;
 
         void didReceiveResponse(ResourceLoaderIdentifier, ResourceResponse&&);
@@ -105,7 +102,6 @@ class CachedRawResource;
         void loadRequest(ResourceRequest&&, SecurityCheckPolicy);
         bool isAllowedRedirect(const URL&);
         bool isAllowedByContentSecurityPolicy(const URL&, ContentSecurityPolicy::RedirectResponseReceived, const URL& preRedirectURL = URL());
-        bool isResponseAllowedByContentSecurityPolicy(const ResourceResponse&);
 
         Ref<SecurityOrigin> topOrigin() const;
         SecurityOrigin& securityOrigin() const;
@@ -145,7 +141,6 @@ class CachedRawResource;
         URL m_responseURL;
 
         ShouldLogError m_shouldLogError;
-        std::optional<ResourceRequest> m_bypassingPreflightForServiceWorkerRequest;
     };
 
 } // namespace WebCore

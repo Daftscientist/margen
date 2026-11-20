@@ -30,8 +30,10 @@
 
 namespace WebCore {
 
+class DOMWindow;
+
 struct UIEventInit : public EventInit {
-    RefPtr<WindowProxy> view;
+    RefPtr<DOMWindow> view;
     int detail { 0 };
 };
 

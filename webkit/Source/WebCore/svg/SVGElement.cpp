@@ -402,21 +402,7 @@ bool SVGElement::removeEventListener(const AtomString& eventType, EventListener&
     for (auto& instance : copyToVectorOf<Ref<SVGElement>>(instances())) {
         ASSERT(instance->correspondingElement() == this);
         ASSERT(instance->isInUserAgentShadowTree());
-
-        if (instance->Node::removeEventListener(eventType, listener, options))
-            continue;
-
-        // This case can only be hit for event listeners created from markup
-        ASSERT(JSEventListener::wasCreatedFromMarkup(listener));
-
-        // If the event listener 'listener' has been created from markup and has been fired before
-        // then JSLazyEventListener::parseCode() has been called and m_jsFunction of that listener
-        // has been created (read: it's not 0 anymore). During shadow tree creation, the event
-        // listener DOM attribute has been cloned, and another event listener has been setup in
-        // the shadow tree. If that event listener has not been used yet, m_jsFunction is still 0,
-        // and tryRemoveEventListener() above will fail. Work around that very rare problem.
-        ASSERT(instance->eventTargetData());
-        instance->eventTargetData()->eventListenerMap.removeFirstEventListenerCreatedFromMarkup(eventType);
+        instance->Node::removeEventListener(eventType, listener, options);
     }
 
     return true;
@@ -541,8 +527,6 @@ void SVGElement::attributeChanged(const QualifiedName& name, const AtomString& o
             setTabIndexExplicitly(optionalTabIndex.value());
         break;
     default:
-        if (auto& eventName = HTMLElement::eventNameForEventHandlerAttribute(name); !eventName.isNull())
-            setAttributeEventListener(eventName, name, newValue);
         break;
     }
 

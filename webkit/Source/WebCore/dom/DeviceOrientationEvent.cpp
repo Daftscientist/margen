@@ -120,26 +120,4 @@ void DeviceOrientationEvent::initDeviceOrientationEvent(const AtomString& type, 
 
 #endif
 
-#if ENABLE(DEVICE_ORIENTATION)
-void DeviceOrientationEvent::requestPermission(Document& document, PermissionPromise&& promise)
-{
-    RefPtr window = document.window();
-    RefPtr page = document.page();
-    if (!window || !page)
-        return promise.reject(Exception { ExceptionCode::InvalidStateError, "No browsing context"_s });
-
-    String errorMessage;
-    if (!window->isAllowedToUseDeviceOrientation(errorMessage)) {
-        document.addConsoleMessage(MessageSource::JS, MessageLevel::Warning, makeString("Call to requestPermission() failed, reason: "_s, errorMessage, '.'));
-        return promise.resolve(PermissionState::Denied);
-    }
-
-    protect(page->deviceOrientationAndMotionAccessController())->shouldAllowAccess(protect(document), [promise = WTF::move(promise)](PermissionState permissionState) mutable {
-        if (permissionState == PermissionState::Prompt)
-            return promise.reject(Exception { ExceptionCode::NotAllowedError, "Requesting device orientation access requires a user gesture to prompt"_s });
-        promise.resolve(permissionState);
-    });
-}
-#endif
-
 } // namespace WebCore

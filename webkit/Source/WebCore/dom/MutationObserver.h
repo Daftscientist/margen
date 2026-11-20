@@ -39,10 +39,6 @@
 #include <wtf/Vector.h>
 #include <wtf/WeakHashSet.h>
 
-namespace JSC {
-class AbstractSlotVisitor;
-}
-
 namespace WebCore {
 
 class Document;
@@ -86,8 +82,6 @@ public:
     void setHasTransientRegistration(Document&);
     bool canDeliver();
 
-    bool isReachableFromOpaqueRoots(JSC::AbstractSlotVisitor&) const;
-
     MutationCallback& callback() const { return m_callback.get(); }
 
     static void enqueueSlotChangeEvent(HTMLSlotElement&);
@@ -109,9 +103,7 @@ private:
     Vector<Ref<MutationRecord>> m_records;
     HashSet<GCReachableRef<Node>> m_pendingTargets;
     WeakHashSet<MutationObserverRegistration> m_registrations;
-    unsigned m_priority : 30;
-    unsigned m_isInNonNormalWorld : 1;
-    unsigned m_isAutoFillWorld : 1;
+    unsigned m_priority;
 };
 
 } // namespace WebCore

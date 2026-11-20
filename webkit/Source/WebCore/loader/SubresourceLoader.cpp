@@ -410,16 +410,6 @@ void SubresourceLoader::didReceiveResponse(ResourceResponse&& response, Completi
             return;
     }
 #endif
-    // Implementing step 10 of https://fetch.spec.whatwg.org/#main-fetch for service worker responses.
-    if (response.source() == ResourceResponse::Source::ServiceWorker && response.url() != request().url()) {
-        Ref loader = documentLoader()->cachedResourceLoader();
-        if (!loader->allowedByContentSecurityPolicy(m_resource->type(), response.url(), options(), ContentSecurityPolicy::RedirectResponseReceived::Yes)) {
-            SUBRESOURCELOADER_RELEASE_LOG(SubResourceLoaderDidReceiveResponseCancelingLoadBlockedByContentPolicy);
-            cancel(ResourceError({ }, 0, response.url(), { }, ResourceError::Type::General));
-            return;
-        }
-    }
-
     // Implementing step 20 of https://fetch.spec.whatwg.org/#concept-main-fetch.
     if (auto error = validateRangeRequestedFlag(request(), response)) {
         SUBRESOURCELOADER_RELEASE_LOG(SubResourceLoaderDidReceiveResponseCancelingLoadReceivedUnexpectedRangeResponse);
@@ -675,14 +665,6 @@ Expected<void, String> SubresourceLoader::checkResponseCrossOriginAccessControl(
         && response.tainting() == ResourceResponse::Tainting::Basic)
         return { };
 
-    if (response.source() == ResourceResponse::Source::ServiceWorker) {
-        if (response.tainting() == ResourceResponse::Tainting::Opaque) {
-            // FIXME: This should have an error message.
-            return makeUnexpected(String());
-        }
-        return { };
-    }
-
     ASSERT(m_origin);
 
     return passesAccessControlCheck(response, options().credentials == FetchOptions::Credentials::Include ? StoredCredentialsPolicy::Use : StoredCredentialsPolicy::DoNotUse, *protect(m_origin), &CrossOriginAccessControlCheckDisabler::singleton());
@@ -832,7 +814,7 @@ void SubresourceLoader::didFail(const ResourceError& error)
     LOG(ResourceLoading, "Failed to load '%s'.\n", resource->url().string().latin1().data());
 
     RefPtr frame = m_frame;
-    if (frame && frame->document() && error.isAccessControl() && error.domain() != InspectorNetworkAgent::errorDomain() && resource->type() != CachedResource::Type::Ping)
+    if (frame && frame->document() && error.isAccessControl() && resource->type() != CachedResource::Type::Ping)
         protect(frame->document())->addConsoleMessage(MessageSource::Security, MessageLevel::Error, error.localizedDescription());
 
     Ref protectedThis { *this };
@@ -953,17 +935,6 @@ void SubresourceLoader::reportResourceTiming(const NetworkLoadMetrics& networkLo
 
     Ref origin = m_origin ? *m_origin : document->securityOrigin();
     auto resourceTiming = ResourceTiming::fromLoad(*resource, resource->resourceRequest().url(), resource->initiatorType(), m_loadTiming, networkLoadMetrics, origin);
-
-    // Worker resources loaded here are all CachedRawResources loaded through WorkerThreadableLoader.
-    // Pass the ResourceTiming information on so that WorkerThreadableLoader may add them to the
-    // Worker's Performance object.
-    if (options().initiatorContext == InitiatorContext::Worker) {
-        ASSERT(m_origin);
-        downcast<CachedRawResource>(*resource).finishedTimingForWorkerLoad(WTF::move(resourceTiming));
-        return;
-    }
-
-    ASSERT(options().initiatorContext == InitiatorContext::Document);
 
     if (resource->type() == CachedResource::Type::MainResource
         && document->frame()
