@@ -1099,6 +1099,7 @@ loader/FrameMemoryMonitor.cpp
 loader/HTTPHeaderField.cpp
 loader/HeaderFieldTokenizer.cpp
 loader/HistoryController.cpp
+loader/IPAddressSpace.cpp
 loader/ImageLoader.cpp
 loader/IntegrityPolicy.cpp
 loader/LinkHeader.cpp

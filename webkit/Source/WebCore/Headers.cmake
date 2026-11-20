@@ -859,6 +859,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     layout/layouttree/LayoutInlineTextBox.h
     layout/layouttree/LayoutIterator.h
 
+    loader/FetchIdentifier.h
+    loader/FetchRequestDestination.h
+    loader/IPAddressSpace.h
+    loader/RequestPriority.h
+    page/ConsoleTypes.h
     loader/AttributionSecondsUntilSendData.h
     loader/AttributionTimeToSendData.h
     loader/AttributionTriggerData.h

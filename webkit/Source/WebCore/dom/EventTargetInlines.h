@@ -120,11 +120,4 @@ inline bool EventTarget::containsMatchingEventListener(NOESCAPE const CallbackTy
     return false;
 }
 
-template<typename Visitor>
-inline void EventTarget::visitJSEventListenersInGCThread(Visitor& visitor)
-{
-    if (auto* data = eventTargetDataConcurrently())
-        data->eventListenerMap.visitJSEventListenersInGCThread(visitor);
-}
-
 } // namespace WebCore

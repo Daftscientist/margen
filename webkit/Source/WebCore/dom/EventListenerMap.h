@@ -108,10 +108,7 @@ public:
         return false;
     }
 
-    void removeFirstEventListenerCreatedFromMarkup(const AtomString& eventType);
-    void copyEventListenersNotCreatedFromMarkupToTarget(EventTarget*);
     
-    template<typename Visitor> void visitJSEventListenersInGCThread(Visitor&);
     Lock& lock() LIFETIME_BOUND { return m_lock; }
 
 private:
@@ -135,15 +132,5 @@ private:
     Lock m_lock;
     uint32_t m_threadUID { 0 };
 };
-
-template<typename Visitor>
-void EventListenerMap::visitJSEventListenersInGCThread(Visitor& visitor)
-{
-    Locker locker { m_lock };
-    for (auto& entry : m_entries) {
-        for (auto& eventListener : entry.second)
-            eventListener->callback().visitJSFunctionInGCThread(visitor);
-    }
-}
 
 } // namespace WebCore
