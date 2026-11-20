@@ -309,6 +309,10 @@ void Page::Impl::settleAndLayout()
     if (document)
         document->updateLayoutIgnorePendingStylesheets();
     view->updateLayoutAndStyleIfNeededRecursive();
+    // WebCore applies selection changes to the render tree (the highlight) as part of its rendering update,
+    // which Margen does not run; do it here so a paint after a selection change shows the highlight (KI-6).
+    if (localFrame->document() && localFrame->document()->renderView())
+        localFrame->selection().updateAppearanceAfterUpdatingRendering();
     // WebCore is not on the stack here: deliver queued host callbacks (navigation and picker requests).
     flushHostCallbacks();
 }

@@ -12,3 +12,4 @@ Running list; every entry needs an owner milestone. The Phase 1 report's "Known 
 
 | KI-6 | M5 | Selected text is never painted (selectedText() and Copy work; found by the viewer agent with a pixel probe): the selection highlight is missing from raster output. | M8 |
 | KI-7 | M5 | An input of type week paints empty; month and week inputs raise no picker request. date, time and datetime-local work. | M8 |
+| KI-8 | M8 | `css/css-ui/resize-child-will-change-transform.html` fails: with CPU painting the resize corner of an overflow:auto box is covered by a child with will-change: transform. The test used to pass by accident while the corner icon was missing (see tests/golden/README.md). | M8 |

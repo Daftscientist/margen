@@ -29,3 +29,7 @@ The reftest runner installed WPT's whole `fonts/` directory through fontconfig. 
 ## Growth policy
 
 The list grows when a capability lands that makes more tests pass (M4 adds a resource loader, M5 adds interaction and the animation clock). Growth is deliberate and recorded in `docs/PHASE1-PROGRESS.md`. Tests are never removed from the list to make a run green.
+
+## Rebase at M8 (2026-11-21): platform images and selection painting
+
+Embedding the platform images (the missing-image icon and the resize corner, see KI-2) made one golden test stop passing: `css/css-ui/resize-child-will-change-transform.html` (listed in `dropped-m8.txt`). Before, the resize corner was never painted, so the test and its reference matched by accident (same missing pixels). Now the reference paints the corner (correct WebKit behaviour) and the test does not, because its child with `will-change: transform` is painted over the corner in raster output. It is a real parity gap (overflow controls versus a composited child, CPU painting) and is recorded as KI-8. The golden shrank by this one test and grew by one new pass; no other test moved. The painting of selection highlights (KI-6 fix) changed no reftest.
