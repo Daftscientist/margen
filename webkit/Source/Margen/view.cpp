@@ -11,17 +11,29 @@
 //       SDL_VIDEODRIVER=offscreen, which is how the viewer's input path is tested without a display
 //
 // Links to local files load into this window (target _self) or into another page (named targets);
-// everything else is ignored with a message. Select popups and colour pickers are drawn by the viewer as
-// small Margen pages (the engine renders its own UI); file and date/time pickers are declined with a message.
+// everything else is ignored with a message.
+//
+// The viewer is a webview with the interface users know from the web: select popups, a colour picker, date and
+// time pickers, a file chooser and a context menu (popups.h; each is a small Margen page rendered by the
+// engine itself and composited over the frame), standard cursors, and page scrolling with Space, Shift+Space,
+// PageUp/PageDown, Home/End and the arrow keys when no field has the keyboard.
 //
 // Event script, one command per line (# starts a comment):
-//   size W H | move X Y | down X Y | up X Y | click X Y [COUNT] | scroll DY | text STRING | comp STRING
-//   key NAME [ctrl] [shift] [alt] | shot FILE.png | hash | wait MS | quit
+//   size W H | move X Y | down X Y | up X Y | click X Y [COUNT] [ctrl] [shift] | rclick X Y
+//   drag X1 Y1 X2 Y2 | scroll DY (at the last pointer position) | text STRING | comp STRING
+//   key NAME [ctrl] [shift] [alt]   (NAME: SDL names or DOM names such as ArrowDown, Enter, Escape, Space, a)
+//   shot FILE.png | hash | pos (prints the page scroll position) | cursor (prints the last cursor type)
+//   focused (prints the id of the focused element) | pick TYPE VALUE|- X Y W H [MIN MAX STEP] (opens a date/time popup)
+//   wait MS | quit
+// MARGEN_VIEW_NOW=YYYY-MM-DDTHH:MM fixes the clock of the date pickers, MARGEN_VIEW_FILE_DIR the folder
+// the file chooser starts in (the default is the folder of the shown document).
 
 #include "FileProvider.h"
 #include "MargenResources.h"
 #include "PngWriter.h"
 #include "RenderPage.h"
+#include "popups.h"
+#include "view_support.h"
 #include "margen/margen.h"
 #include <SDL.h>
 #include <algorithm>
@@ -39,6 +51,7 @@
 #include <vector>
 
 using namespace Margen;
+namespace MV = MargenView;
 
 namespace {
 
@@ -95,21 +108,6 @@ bool splitFileURL(const std::string& url, std::string& path, std::string& fragme
     return true;
 }
 
-std::string htmlEscape(const std::string& text)
-{
-    std::string out;
-    for (char c : text) {
-        switch (c) {
-        case '&': out += "&amp;"; break;
-        case '<': out += "&lt;"; break;
-        case '>': out += "&gt;"; break;
-        case '"': out += "&quot;"; break;
-        default: out += c;
-        }
-    }
-    return out;
-}
-
 bool parseSize(const char* text, int& width, int& height)
 {
     return std::sscanf(text, "%dx%d", &width, &height) == 2 && width > 0 && height > 0;
@@ -123,12 +121,55 @@ void configurePage(Page& page, const Options& options)
 // ---- The viewer ----------------------------------------------------------------------------------
 
 struct PopupState {
+    std::unique_ptr<MV::Popup> logic;
     std::unique_ptr<Page> page;
     PageId owner { 0 };
     uint32_t pickerId { 0 };
-    PickerKind kind { PickerKind::Select };
-    int x { 0 }, y { 0 }, width { 0 }, height { 0 }; // CSS pixels
+    bool menu { false };
+    std::string linkUrl; // context menu: the link under the pointer
 };
+
+// WebCore's Cursor::Type values (platform/Cursor.h, PlatformCursorType) that the viewer maps to SDL cursors.
+enum CursorType { CursorCross = 2, CursorHand = 3, CursorIBeam = 4, CursorWait = 5, CursorEastResize = 7, CursorNorthResize = 8, CursorNorthEastResize = 9, CursorNorthWestResize = 10,
+    CursorSouthResize = 11, CursorSouthEastResize = 12, CursorSouthWestResize = 13, CursorWestResize = 14, CursorNorthSouthResize = 15, CursorEastWestResize = 16,
+    CursorNorthEastSouthWestResize = 17, CursorNorthWestSouthEastResize = 18, CursorColumnResize = 19, CursorRowResize = 20, CursorMiddlePanning = 21, CursorWestPanning = 29,
+    CursorMove = 30, CursorVerticalText = 31, CursorCell = 32, CursorProgress = 35, CursorNoDrop = 36, CursorNotAllowed = 39, CursorGrab = 42, CursorGrabbing = 43 };
+
+SDL_SystemCursor systemCursorFor(int type)
+{
+    switch (type) {
+    case CursorCross:
+    case CursorCell: return SDL_SYSTEM_CURSOR_CROSSHAIR;
+    case CursorHand:
+    case CursorGrab:
+    case CursorGrabbing: return SDL_SYSTEM_CURSOR_HAND;
+    case CursorIBeam:
+    case CursorVerticalText: return SDL_SYSTEM_CURSOR_IBEAM;
+    case CursorWait: return SDL_SYSTEM_CURSOR_WAIT;
+    case CursorProgress: return SDL_SYSTEM_CURSOR_WAITARROW;
+    case CursorEastResize:
+    case CursorWestResize:
+    case CursorEastWestResize:
+    case CursorColumnResize: return SDL_SYSTEM_CURSOR_SIZEWE;
+    case CursorNorthResize:
+    case CursorSouthResize:
+    case CursorNorthSouthResize:
+    case CursorRowResize: return SDL_SYSTEM_CURSOR_SIZENS;
+    case CursorNorthEastResize:
+    case CursorSouthWestResize:
+    case CursorNorthEastSouthWestResize: return SDL_SYSTEM_CURSOR_SIZENESW;
+    case CursorNorthWestResize:
+    case CursorSouthEastResize:
+    case CursorNorthWestSouthEastResize: return SDL_SYSTEM_CURSOR_SIZENWSE;
+    case CursorMove: return SDL_SYSTEM_CURSOR_SIZEALL;
+    case CursorNoDrop:
+    case CursorNotAllowed: return SDL_SYSTEM_CURSOR_NO;
+    default:
+        if (type >= CursorMiddlePanning && type <= CursorWestPanning)
+            return SDL_SYSTEM_CURSOR_SIZEALL;
+        return SDL_SYSTEM_CURSOR_ARROW;
+    }
+}
 
 class Viewer {
 public:
@@ -159,8 +200,8 @@ public:
     // Host callbacks.
     void onNavigate(const NavigationRequest&);
     void onInvalidate() { m_dirty = true; }
-    void onCursorChange(int type);
-    void onFocusChange(bool textInput, int x, int y, int width, int height);
+    void onCursorChange(PageId, int type);
+    void onFocusChange(PageId, bool textInput, int x, int y, int width, int height);
     void onPicker(const PickerRequest&);
     void onClipboardWrite(const char* text);
     const char* clipboardText();
@@ -176,9 +217,16 @@ private:
     void settle();
     void render();
     void resizeTo(int width, int height);
-    void openPopup(const PickerRequest&);
-    void answerPopup(const std::string& value);
+    MV::Env makeEnv(MV::Rect anchor);
+    std::string fileDirectory() const;
+    void startPopup(std::unique_ptr<MV::Popup>, PageId owner, uint32_t pickerId, bool menu);
+    void refreshPopup();
+    void finishPopup();
     void closePopup();
+    void openContextMenu(int x, int y);
+    void runMenuAction(Page& owner, const std::string& action, const std::string& linkUrl);
+    void setCursor(SDL_SystemCursor);
+    void scrollByKey(const std::string& key, unsigned modifiers);
     bool savePNG(const std::string& path);
 
     Engine& m_engine;
@@ -204,17 +252,19 @@ private:
     std::string m_clipboard;
     std::map<int, SDL_Cursor*> m_cursors;
     PopupState m_popup;
-    std::string m_pendingPick;  // answer chosen in the popup, applied after the event returns
-    bool m_hasPendingPick { false };
-    bool m_pendingCancel { false };
+    int m_pageCursor { 1 };     // the last cursor type the page asked for (Cursor::Type)
+    int m_lastCursorReport { 0 };
+    std::map<PageId, std::string> m_urls;
+    std::string m_fileDirectory;
+    MV::Rect m_focusRect;       // the focused element, window coordinates
 };
 
 Viewer* gViewer = nullptr;
 
 void hostNavigate(void*, const NavigationRequest* request) { gViewer->onNavigate(*request); }
 void hostInvalidate(void*, PageId, int, int, int, int) { gViewer->onInvalidate(); }
-void hostCursor(void*, PageId, int type) { gViewer->onCursorChange(type); }
-void hostFocus(void*, PageId, bool textInput, int x, int y, int w, int h) { gViewer->onFocusChange(textInput, x, y, w, h); }
+void hostCursor(void*, PageId page, int type) { gViewer->onCursorChange(page, type); }
+void hostFocus(void*, PageId page, bool textInput, int x, int y, int w, int h) { gViewer->onFocusChange(page, textInput, x, y, w, h); }
 void hostPicker(void*, const PickerRequest* request) { gViewer->onPicker(*request); }
 void hostClipboardWrite(void*, const char* text, const char*) { gViewer->onClipboardWrite(text); }
 const char* hostClipboardRead(void*) { return gViewer->clipboardText(); }
@@ -253,6 +303,7 @@ bool Viewer::loadFile(Page& page, const std::string& path, const std::string& fr
         return false;
     }
     std::string url = "file://" + path;
+    m_urls[page.id()] = url;
     m_visited.insert(url);
     bool ok = page.loadHTML(content, url, mimeTypeForPath(path));
     if (ok && !fragment.empty())
@@ -313,20 +364,14 @@ bool Viewer::open()
     std::string title = std::filesystem::path(m_options.input).filename().string() + " - Margen";
     SDL_SetWindowTitle(m_window, title.c_str());
     SDL_StartTextInput();
+    MV::setPopupClock(SDL_GetTicks);
     return true;
 }
 
 void Viewer::onNavigate(const NavigationRequest& request)
 {
-    if (m_popup.page && request.page == m_popup.page->id()) {
-        const std::string prefix = "margen-pick:";
-        std::string url = request.url;
-        if (url.compare(0, prefix.size(), prefix) == 0) {
-            m_pendingPick = url.substr(prefix.size());
-            m_hasPendingPick = true;
-        }
-        return; // the popup is closed after the event that caused this returns
-    }
+    if (m_popup.page && request.page == m_popup.page->id())
+        return; // popups have no links
     std::string path, fragment;
     if (!splitFileURL(request.url, path, fragment)) {
         std::fprintf(stderr, "margen-view: not following %s (only file: links are followed)\n", request.url);
@@ -356,13 +401,8 @@ void Viewer::onNavigate(const NavigationRequest& request)
     loadFile(*destination, path, fragment);
 }
 
-void Viewer::onCursorChange(int type)
+void Viewer::setCursor(SDL_SystemCursor system)
 {
-    SDL_SystemCursor system = SDL_SYSTEM_CURSOR_ARROW;
-    if (type == 2) // Cursor::Type::Hand
-        system = SDL_SYSTEM_CURSOR_HAND;
-    else if (type == 3) // IBeam
-        system = SDL_SYSTEM_CURSOR_IBEAM;
     auto found = m_cursors.find(system);
     if (found == m_cursors.end())
         found = m_cursors.emplace(system, SDL_CreateSystemCursor(system)).first;
@@ -370,9 +410,23 @@ void Viewer::onCursorChange(int type)
         SDL_SetCursor(found->second);
 }
 
-void Viewer::onFocusChange(bool textInput, int x, int y, int width, int height)
+void Viewer::onCursorChange(PageId page, int type)
 {
+    if (m_popup.page && page == m_popup.page->id())
+        return;
+    m_pageCursor = type;
+    m_lastCursorReport = type;
+    if (m_popup.logic && m_popup.logic->rect.contains(m_mouseX, m_mouseY))
+        return; // the popup owns the pointer
+    setCursor(systemCursorFor(type));
+}
+
+void Viewer::onFocusChange(PageId page, bool textInput, int x, int y, int width, int height)
+{
+    if (m_popup.page && page == m_popup.page->id())
+        return;
     m_textInput = textInput;
+    m_focusRect = { x, y, width, height };
     if (textInput) {
         SDL_Rect rect { x, y + height, width, 1 };
         SDL_SetTextInputRect(&rect);
@@ -396,109 +450,207 @@ const char* Viewer::clipboardText()
     return m_clipboard.empty() ? nullptr : m_clipboard.c_str();
 }
 
-void Viewer::onPicker(const PickerRequest& request)
+std::string Viewer::fileDirectory() const
 {
-    if (request.kind != PickerKind::Select && request.kind != PickerKind::Color) {
-        std::fprintf(stderr, "margen-view: the demo viewer has no %s picker; declined\n", request.kind == PickerKind::File ? "file" : "date/time");
-        Page* owner = pageById(request.page);
-        if (owner)
-            owner->cancelPicker(request.id);
-        return;
-    }
-    if (m_popup.page) {
-        // One popup at a time: decline the new request.
-        Page* owner = pageById(request.page);
-        if (owner)
-            owner->cancelPicker(request.id);
-        return;
-    }
-    openPopup(request);
+    if (const char* fixed = std::getenv("MARGEN_VIEW_FILE_DIR"))
+        return fixed;
+    if (!m_fileDirectory.empty())
+        return m_fileDirectory;
+    return std::filesystem::absolute(m_options.input).parent_path().string();
 }
 
-void Viewer::openPopup(const PickerRequest& request)
+MV::Env Viewer::makeEnv(MV::Rect anchor)
 {
-    std::ostringstream html;
-    html << "<!DOCTYPE html><html><head><style>"
-            "body{margin:0;font:14px sans-serif;background:#fff;color:#111;border:1px solid #888;box-sizing:border-box;padding:2px 0}"
-            "a{display:block;padding:3px 10px;color:#111;text-decoration:none;white-space:nowrap}"
-            "a:hover{background:#2d6cdf;color:#fff} .sel{font-weight:bold} .off{padding:3px 10px;color:#999}"
-            ".grp{padding:3px 10px;font-weight:bold;color:#555} hr{margin:2px 0;border:0;border-top:1px solid #ccc}"
-            ".sw{display:inline-block;width:24px;height:24px;margin:3px;border:1px solid #666}"
-            ".sw:hover{border-color:#000;outline:2px solid #2d6cdf}"
-            "</style></head><body>";
-    int rows = 0, widest = std::max(request.width, 80.0);
-    if (request.kind == PickerKind::Select) {
-        for (int i = 0; i < request.optionCount; ++i) {
-            std::string label = htmlEscape(request.optionLabels[i]);
-            int flags = request.optionFlags[i];
-            if (flags & OptionSeparator)
-                html << "<hr>";
-            else if (flags & OptionGroupLabel)
-                html << "<div class=grp>" << label << "</div>";
-            else if (flags & OptionDisabled)
-                html << "<div class=off>" << label << "</div>";
-            else
-                html << "<a href=\"margen-pick:" << i << "\"" << (i == request.selectedIndex ? " class=sel" : "") << ">" << label << "</a>";
-            widest = std::max(widest, static_cast<int>(label.size()) * 9 + 24);
-            ++rows;
-        }
-    } else {
-        static const char* palette[] = { "#000000", "#444444", "#888888", "#cccccc", "#ffffff", "#e03131", "#f08c00", "#fcc419", "#2f9e44", "#1c7ed6", "#7048e8", "#d6336c",
-            "#ff8787", "#ffc078", "#ffe066", "#8ce99a", "#74c0fc", "#b197fc", "#faa2c1", "#a5d8ff" };
-        html << "<div style=\"width:" << 6 * 32 << "px;padding:2px\">";
-        for (const char* color : palette)
-            html << "<a class=sw style=\"background:" << color << "\" href=\"margen-pick:" << color << "\"></a>";
-        html << "</div>";
-        widest = 6 * 32 + 8;
-        rows = 4 * 32 / 22;
-    }
-    html << "</body></html>";
+    MV::Env env;
+    env.viewWidth = m_width;
+    env.viewHeight = m_height;
+    env.anchor = anchor;
+    env.measure = [this](const std::vector<std::string>& texts, const std::string& css) { return MV::measureTexts(m_engine, texts, css); };
+    env.startDirectory = fileDirectory();
+    return env;
+}
 
-    int popupHeight = request.kind == PickerKind::Select ? std::min(rows * 26 + 8, std::max(m_height - 20, 60)) : 4 * 32 + 8;
-    int popupWidth = std::min(widest, std::max(m_width - 4, 60));
-    int x = std::min(static_cast<int>(request.x), std::max(m_width - popupWidth, 0));
-    int y = static_cast<int>(request.y + request.height);
-    if (y + popupHeight > m_height)
-        y = std::max(static_cast<int>(request.y) - popupHeight, 0);
-
-    m_popup.page = m_engine.createPage("margen-popup", popupWidth, popupHeight, m_dpr);
-    if (!m_popup.page) {
-        if (Page* owner = pageById(request.page))
-            owner->cancelPicker(request.id);
+void Viewer::onPicker(const PickerRequest& request)
+{
+    Page* owner = pageById(request.page);
+    if (!owner)
+        return;
+    if (m_popup.logic) {
+        owner->cancelPicker(request.id); // one popup at a time
         return;
     }
-    m_popup.owner = request.page;
-    m_popup.pickerId = request.id;
-    m_popup.kind = request.kind;
-    m_popup.x = x;
-    m_popup.y = y;
-    m_popup.width = popupWidth;
-    m_popup.height = popupHeight;
-    m_popup.page->loadHTML(html.str(), "margen-popup:///", "text/html");
-    m_dirty = true;
+    MV::Rect anchor { static_cast<int>(request.x), static_cast<int>(request.y), static_cast<int>(request.width), static_cast<int>(request.height) };
+    MV::Env env = makeEnv(anchor);
+    std::unique_ptr<MV::Popup> popup;
+    switch (request.kind) {
+    case PickerKind::Select: popup = MV::makeSelectPopup(request, env); break;
+    case PickerKind::Color: popup = MV::makeColorPopup(request, env); break;
+    case PickerKind::DateTime: popup = MV::makeDateTimePopup(request, env); break;
+    case PickerKind::File: popup = MV::makeFilePopup(request, env); break;
+    }
+    if (!popup) {
+        owner->cancelPicker(request.id);
+        return;
+    }
+    startPopup(std::move(popup), request.page, request.id, false);
+}
+
+void Viewer::startPopup(std::unique_ptr<MV::Popup> popup, PageId owner, uint32_t pickerId, bool menu)
+{
+    auto page = m_engine.createPage("margen-popup", popup->rect.w, popup->rect.h, m_dpr);
+    if (!page) {
+        if (Page* p = pageById(owner); p && !menu)
+            p->cancelPicker(pickerId);
+        return;
+    }
+    configurePage(*page, m_options);
+    m_popup.logic = std::move(popup);
+    m_popup.page = std::move(page);
+    m_popup.owner = owner;
+    m_popup.pickerId = pickerId;
+    m_popup.menu = menu;
+    refreshPopup();
+    setCursor(SDL_SYSTEM_CURSOR_ARROW);
+}
+
+void Viewer::refreshPopup()
+{
+    if (!m_popup.logic || !m_popup.page)
+        return;
+    if (m_popup.logic->takeDirty()) {
+        m_popup.page->loadHTML(m_popup.logic->html(), "margen-popup:///", "text/html");
+        m_dirty = true;
+    }
 }
 
 void Viewer::closePopup()
 {
     m_popup.page.reset();
+    m_popup.logic.reset();
     m_popup.pickerId = 0;
+    m_popup.menu = false;
+    m_popup.linkUrl.clear();
+    setCursor(systemCursorFor(m_pageCursor));
     m_dirty = true;
 }
 
-void Viewer::answerPopup(const std::string& value)
+void Viewer::finishPopup()
 {
     Page* owner = pageById(m_popup.owner);
     uint32_t id = m_popup.pickerId;
-    PickerKind kind = m_popup.kind;
+    bool menu = m_popup.menu;
+    bool chosen = m_popup.logic->state() == MV::Popup::State::Chosen;
+    std::string value = m_popup.logic->value();
+    int index = m_popup.logic->index();
+    std::vector<std::string> paths = m_popup.logic->paths();
+    std::string linkUrl = m_popup.linkUrl;
     closePopup();
     if (!owner)
         return;
+    if (menu) {
+        if (chosen)
+            runMenuAction(*owner, value, linkUrl);
+        return;
+    }
+    if (!chosen) {
+        owner->cancelPicker(id);
+        return;
+    }
+    if (!paths.empty()) {
+        m_fileDirectory = std::filesystem::path(paths.front()).parent_path().string();
+    }
     PickerResult result;
-    if (kind == PickerKind::Select)
-        result.index = std::atoi(value.c_str());
-    else
-        result.value = value.c_str();
+    result.value = value.c_str();
+    result.index = index;
+    result.paths = std::move(paths);
     owner->completePicker(id, result);
+}
+
+void Viewer::runMenuAction(Page& owner, const std::string& action, const std::string& linkUrl)
+{
+    if (action == "copy")
+        owner.copy();
+    else if (action == "cut")
+        owner.cut();
+    else if (action == "paste")
+        owner.paste();
+    else if (action == "selectAll")
+        owner.selectAll();
+    else if (action == "copyLink")
+        onClipboardWrite(linkUrl.c_str());
+    else if (action == "openLink") {
+        NavigationRequest request;
+        request.page = owner.id();
+        request.url = linkUrl.c_str();
+        request.target = "_self";
+        request.button = MouseButton::Left;
+        request.userInitiated = true;
+        onNavigate(request);
+    }
+    m_dirty = true;
+}
+
+void Viewer::openContextMenu(int x, int y)
+{
+    if (!m_current)
+        return;
+    // Refresh the cursor under the pointer; a click into an unfocused text field focuses it (as in a browser).
+    m_current->mouseEvent(MouseAction::Move, x, y);
+    if (m_current->selectedText().empty() && m_lastCursorReport == CursorIBeam) {
+        m_current->mouseEvent(MouseAction::Down, x, y, MouseButton::Left, 0, 1);
+        m_current->mouseEvent(MouseAction::Up, x, y, MouseButton::Left, 0, 1);
+    }
+    std::string link = MV::linkAt(*m_current, m_urls[m_current->id()], x, y);
+    bool selection = !m_current->selectedText().empty();
+    bool paste = m_textInput && clipboardText() != nullptr;
+    std::vector<MV::MenuItem> items;
+    if (!link.empty()) {
+        items.push_back({ "Open link", "openLink", "", true, false });
+        items.push_back({ "Copy link address", "copyLink", "", true, false });
+        items.push_back({ "", "", "", true, true });
+    }
+    items.push_back({ "Copy", "copy", "Ctrl+C", selection, false });
+    items.push_back({ "Cut", "cut", "Ctrl+X", selection && m_textInput, false });
+    items.push_back({ "Paste", "paste", "Ctrl+V", paste, false });
+    items.push_back({ "", "", "", true, true });
+    items.push_back({ "Select all", "selectAll", "Ctrl+A", true, false });
+    startPopup(MV::makeContextMenu(std::move(items), makeEnv({ x, y, 0, 0 })), m_current->id(), 0, true);
+    m_popup.linkUrl = link;
+}
+
+void Viewer::scrollByKey(const std::string& key, unsigned modifiers)
+{
+    if (!m_current || (modifiers & (ModCtrl | ModAlt | ModMeta)))
+        return;
+    bool shift = modifiers & ModShift;
+    double x = 0, y = 0;
+    m_current->scrollPosition(x, y);
+    double page = std::max(40.0, m_height * 0.875), line = 40;
+    double nx = x, ny = y;
+    if (key == " ")
+        ny += shift ? -page : page;
+    else if (shift)
+        return;
+    else if (key == "PageDown")
+        ny += page;
+    else if (key == "PageUp")
+        ny -= page;
+    else if (key == "Home")
+        ny = 0;
+    else if (key == "End")
+        ny = 1e7;
+    else if (key == "ArrowDown")
+        ny += line;
+    else if (key == "ArrowUp")
+        ny -= line;
+    else if (key == "ArrowRight")
+        nx += line;
+    else if (key == "ArrowLeft")
+        nx -= line;
+    else
+        return;
+    m_current->scrollTo(std::max(nx, 0.0), std::max(ny, 0.0));
+    m_dirty = true;
 }
 
 void Viewer::resizeTo(int width, int height)
@@ -511,6 +663,8 @@ void Viewer::resizeTo(int width, int height)
         m_dpr = static_cast<float>(outputWidth) / static_cast<float>(width);
     for (auto& [name, page] : m_pages)
         page->setViewport(m_width, m_height, m_dpr);
+    if (m_popup.logic)
+        m_popup.logic->requestCancel(); // a popup does not survive a resize
     m_dirty = true;
 }
 
@@ -532,6 +686,7 @@ const char* namedKey(SDL_Keycode key)
     case SDLK_END: return "End";
     case SDLK_PAGEUP: return "PageUp";
     case SDLK_PAGEDOWN: return "PageDown";
+    case SDLK_F4: return "F4";
     default: return nullptr;
     }
 }
@@ -556,26 +711,39 @@ void Viewer::handleKey(const SDL_Event& event)
     SDL_Keycode sym = event.key.keysym.sym;
     unsigned modifiers = modifiersFrom(event.key.keysym.mod);
 
-    if (m_popup.page) {
-        if (down && sym == SDLK_ESCAPE)
-            m_pendingCancel = true;
-        return;
-    }
-    if (!m_current)
-        return;
     const char* name = namedKey(sym);
     std::string key;
     if (name)
         key = name;
     else if ((modifiers & (ModCtrl | ModMeta)) && sym > 0 && sym < 128 && std::isalnum(sym))
         key = std::string(1, static_cast<char>(std::tolower(sym)));
-    else if (sym == SDLK_SPACE && !m_textInput)
+
+    if (m_popup.logic) {
+        // Popups get named keys here and typed characters (including the space) through text input.
+        if (down && !key.empty())
+            m_popup.logic->key(key, modifiers);
+        return;
+    }
+    if (!m_current)
+        return;
+    if (key.empty() && sym == SDLK_SPACE && !m_textInput)
         key = " "; // activates buttons and checkboxes; in a text field the text-input event types the space
     if (key.empty())
         return;
     if (m_composing)
         return; // the input method owns the keyboard during a composition
-    m_current->keyEvent(down ? KeyAction::Down : KeyAction::Up, key, "", modifiers);
+    // Alt+Down or F4 on a focused control opens its picker (date and time inputs have no visible indicator).
+    if (down && (key == "F4" || (key == "ArrowDown" && (modifiers & ModAlt)))) {
+        std::string focused = m_current->focusedElementId();
+        if (focused.empty() && m_focusRect.w > 0)
+            focused = MV::controlIdAt(*m_current, m_focusRect.x + m_focusRect.w / 2, m_focusRect.y + m_focusRect.h / 2);
+        if (!focused.empty() && m_current->showPicker(focused))
+            return;
+    }
+    bool handled = m_current->keyEvent(down ? KeyAction::Down : KeyAction::Up, key, "", modifiers);
+    // Nothing used the key and no field has the keyboard: it scrolls the page.
+    if (down && !handled && !m_textInput)
+        scrollByKey(key, modifiers);
     m_dirty = true;
 }
 
@@ -604,12 +772,26 @@ void Viewer::handleMouse(const SDL_Event& event)
     MouseAction action = event.type == SDL_MOUSEMOTION ? MouseAction::Move : event.type == SDL_MOUSEBUTTONDOWN ? MouseAction::Down : MouseAction::Up;
     int clickCount = event.type == SDL_MOUSEMOTION ? 0 : std::clamp(static_cast<int>(event.button.clicks), 1, 3);
 
-    if (m_popup.page) {
-        bool inside = x >= m_popup.x && x < m_popup.x + m_popup.width && y >= m_popup.y && y < m_popup.y + m_popup.height;
-        if (inside)
-            m_popup.page->mouseEvent(action, x - m_popup.x, y - m_popup.y, button, modifiers, clickCount);
-        else if (action == MouseAction::Down)
-            m_pendingCancel = true;
+    if (m_popup.logic) {
+        const MV::Rect& rect = m_popup.logic->rect;
+        bool inside = rect.contains(x, y);
+        bool capturing = m_popup.logic->capturing();
+        if (action == MouseAction::Down && !inside && !capturing)
+            m_popup.logic->requestCancel(); // a click outside closes the popup (and is not passed on)
+        else if ((inside || capturing) && button == MouseButton::Left)
+            m_popup.logic->mouse(action, x - rect.x, y - rect.y, modifiers, clickCount);
+        SDL_SystemCursor cursor = SDL_SYSTEM_CURSOR_ARROW;
+        if (inside) {
+            MV::PopupCursor kind = m_popup.logic->cursorAt(x - rect.x, y - rect.y);
+            cursor = kind == MV::PopupCursor::Hand ? SDL_SYSTEM_CURSOR_HAND : kind == MV::PopupCursor::IBeam ? SDL_SYSTEM_CURSOR_IBEAM : SDL_SYSTEM_CURSOR_ARROW;
+        }
+        setCursor(cursor);
+        m_dirty = true;
+        return;
+    }
+    if (button == MouseButton::Right && action != MouseAction::Move) {
+        if (action == MouseAction::Down)
+            openContextMenu(x, y);
         m_dirty = true;
         return;
     }
@@ -639,12 +821,20 @@ void Viewer::handleEvent(const SDL_Event& event)
         handleMouse(event);
         break;
     case SDL_MOUSEWHEEL: {
-        if (m_popup.page || !m_current)
+        if (!m_current)
             break;
         double dx = event.wheel.preciseX, dy = event.wheel.preciseY;
         if (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
             dx = -dx;
             dy = -dy;
+        }
+        if (m_popup.logic) {
+            // The wheel over a popup scrolls the popup only; elsewhere it does nothing while a popup is open.
+            const MV::Rect& rect = m_popup.logic->rect;
+            if (rect.contains(m_mouseX, m_mouseY))
+                m_popup.logic->wheel(m_mouseX - rect.x, m_mouseY - rect.y, -dy * 40);
+            m_dirty = true;
+            break;
         }
         // SDL: positive y is away from the user (scroll up); a line is about 40 CSS pixels.
         m_current->wheelEvent(m_mouseX, m_mouseY, -dx * 40, -dy * 40, modifiersFrom(static_cast<Uint16>(SDL_GetModState())));
@@ -656,7 +846,12 @@ void Viewer::handleEvent(const SDL_Event& event)
         handleKey(event);
         break;
     case SDL_TEXTINPUT:
-        if (m_popup.page || !m_current)
+        if (m_popup.logic) {
+            m_popup.logic->text(event.text.text);
+            m_dirty = true;
+            break;
+        }
+        if (!m_current)
             break;
         if (m_composing) {
             m_current->commitComposition(event.text.text);
@@ -666,7 +861,7 @@ void Viewer::handleEvent(const SDL_Event& event)
         m_dirty = true;
         break;
     case SDL_TEXTEDITING:
-        if (m_popup.page || !m_current)
+        if (m_popup.logic || !m_current)
             break;
         if (event.edit.text[0]) {
             m_current->setComposition(event.edit.text, static_cast<unsigned>(std::max(event.edit.start, 0)));
@@ -682,25 +877,16 @@ void Viewer::handleEvent(const SDL_Event& event)
     }
 }
 
-// Work that must not happen inside a callback or an event: closing the popup, answering pickers.
+// Work that must not happen inside a callback or an event: closing popups, answering pickers, regenerating
+// the popup page after its state changed.
 void Viewer::settle()
 {
-    if (m_hasPendingPick) {
-        std::string value = m_pendingPick;
-        m_hasPendingPick = false;
-        m_pendingCancel = false;
-        answerPopup(value);
-    }
-    if (m_pendingCancel) {
-        m_pendingCancel = false;
-        if (m_popup.page) {
-            Page* owner = pageById(m_popup.owner);
-            uint32_t id = m_popup.pickerId;
-            closePopup();
-            if (owner)
-                owner->cancelPicker(id);
-        }
-    }
+    if (!m_popup.logic)
+        return;
+    if (m_popup.logic->state() != MV::Popup::State::Open)
+        finishPopup();
+    else
+        refreshPopup();
 }
 
 void Viewer::render()
@@ -713,10 +899,10 @@ void Viewer::render()
     m_frame = bitmap.rgba;
     m_frameWidth = bitmap.width;
     m_frameHeight = bitmap.height;
-    if (m_popup.page) {
+    if (m_popup.page && m_popup.logic) {
         Bitmap popup;
         if (m_popup.page->paint(popup)) {
-            int originX = static_cast<int>(m_popup.x * m_dpr), originY = static_cast<int>(m_popup.y * m_dpr);
+            int originX = static_cast<int>(m_popup.logic->rect.x * m_dpr), originY = static_cast<int>(m_popup.logic->rect.y * m_dpr);
             for (int row = 0; row < popup.height; ++row) {
                 int destinationY = originY + row;
                 if (destinationY < 0 || destinationY >= m_frameHeight)
@@ -816,13 +1002,34 @@ int Viewer::runScript(const std::string& script)
             event.motion.x = a;
             event.motion.y = b;
             push(event);
-        } else if (command == "down" || command == "up" || command == "click") {
-            args >> a >> b >> c;
+        } else if (command == "down" || command == "up" || command == "click" || command == "rclick") {
+            args >> a >> b;
+            std::string flag;
+            Uint16 mod = 0;
+            while (args >> flag) {
+                if (flag == "ctrl")
+                    mod |= KMOD_CTRL;
+                else if (flag == "shift")
+                    mod |= KMOD_SHIFT;
+                else if (flag == "alt")
+                    mod |= KMOD_ALT;
+                else
+                    c = std::atoi(flag.c_str());
+            }
+            SDL_SetModState(static_cast<SDL_Keymod>(mod));
+            // A pointer move first, as a real pointer would, so hover and the cursor are current.
+            SDL_Event motion;
+            SDL_zero(motion);
+            motion.type = SDL_MOUSEMOTION;
+            motion.motion.x = a;
+            motion.motion.y = b;
+            SDL_PushEvent(&motion);
+            Uint8 which = command == "rclick" ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT;
             auto button = [&](Uint32 type) {
                 SDL_Event e;
                 SDL_zero(e);
                 e.type = type;
-                e.button.button = SDL_BUTTON_LEFT;
+                e.button.button = which;
                 e.button.state = type == SDL_MOUSEBUTTONDOWN ? SDL_PRESSED : SDL_RELEASED;
                 e.button.clicks = static_cast<Uint8>(c);
                 e.button.x = a;
@@ -831,8 +1038,37 @@ int Viewer::runScript(const std::string& script)
             };
             if (command != "up")
                 button(SDL_MOUSEBUTTONDOWN);
-            if (command != "down")
+            if (command != "down" && command != "rclick")
                 button(SDL_MOUSEBUTTONUP);
+            if (command == "rclick")
+                button(SDL_MOUSEBUTTONUP);
+        } else if (command == "drag") {
+            int x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+            args >> x1 >> y1 >> x2 >> y2;
+            auto motion = [&](int x, int y) {
+                SDL_Event e;
+                SDL_zero(e);
+                e.type = SDL_MOUSEMOTION;
+                e.motion.x = x;
+                e.motion.y = y;
+                SDL_PushEvent(&e);
+            };
+            auto button = [&](Uint32 type, int x, int y) {
+                SDL_Event e;
+                SDL_zero(e);
+                e.type = type;
+                e.button.button = SDL_BUTTON_LEFT;
+                e.button.state = type == SDL_MOUSEBUTTONDOWN ? SDL_PRESSED : SDL_RELEASED;
+                e.button.clicks = 1;
+                e.button.x = x;
+                e.button.y = y;
+                SDL_PushEvent(&e);
+            };
+            motion(x1, y1);
+            button(SDL_MOUSEBUTTONDOWN, x1, y1);
+            for (int step = 1; step <= 8; ++step)
+                motion(x1 + (x2 - x1) * step / 8, y1 + (y2 - y1) * step / 8);
+            button(SDL_MOUSEBUTTONUP, x2, y2);
         } else if (command == "scroll") {
             double dy = 0;
             args >> dy;
@@ -862,8 +1098,12 @@ int Viewer::runScript(const std::string& script)
                 else if (flag == "alt")
                     mod |= KMOD_ALT;
             }
-            SDL_Keycode sym = SDL_GetKeyFromName(name.c_str());
-            for (Uint32 type : { static_cast<Uint32>(SDL_KEYDOWN), static_cast<Uint32>(SDL_KEYUP) }) {
+            static const std::map<std::string, std::string> aliases { { "ArrowUp", "Up" }, { "ArrowDown", "Down" }, { "ArrowLeft", "Left" }, { "ArrowRight", "Right" }, { "Enter", "Return" },
+                { "Esc", "Escape" } };
+            auto alias = aliases.find(name);
+            SDL_Keycode sym = SDL_GetKeyFromName(alias != aliases.end() ? alias->second.c_str() : name.c_str());
+            SDL_SetModState(static_cast<SDL_Keymod>(mod));
+            auto keyEvent = [&](Uint32 type) {
                 SDL_Event e;
                 SDL_zero(e);
                 e.type = type;
@@ -871,7 +1111,14 @@ int Viewer::runScript(const std::string& script)
                 e.key.keysym.mod = mod;
                 e.key.state = type == SDL_KEYDOWN ? SDL_PRESSED : SDL_RELEASED;
                 SDL_PushEvent(&e);
+            };
+            keyEvent(SDL_KEYDOWN);
+            if (sym == SDLK_SPACE && !(mod & (KMOD_CTRL | KMOD_ALT))) { // SDL also reports the typed space
+                event.type = SDL_TEXTINPUT;
+                std::snprintf(event.text.text, sizeof event.text.text, " ");
+                push(event);
             }
+            keyEvent(SDL_KEYUP);
         } else if (command == "shot") {
             pump();
             std::string path = (std::filesystem::path(m_options.screenshotDir) / rest).string();
@@ -880,6 +1127,48 @@ int Viewer::runScript(const std::string& script)
                 status = 1;
             } else
                 std::printf("shot %s %dx%d fnv1a=%016llx\n", path.c_str(), m_frameWidth, m_frameHeight, static_cast<unsigned long long>(fnv1a(m_frame.data(), m_frame.size())));
+            continue;
+        } else if (command == "pos") {
+            pump();
+            double sx = 0, sy = 0;
+            if (m_current)
+                m_current->scrollPosition(sx, sy);
+            std::printf("pos %g %g\n", sx, sy);
+            continue;
+        } else if (command == "pick") {
+            // Test hook: open a date/time popup as if the engine had asked for it (the engine raises no request
+            // for month and week inputs). pick TYPE VALUE|- X Y W H [MIN MAX STEP]
+            std::string type, value;
+            int px = 0, py = 0, pw = 0, ph = 0;
+            double minimum = 0, maximum = 0, step = 0;
+            args >> type >> value >> px >> py >> pw >> ph >> minimum >> maximum >> step;
+            if (value == "-")
+                value.clear();
+            if (!args.fail() || args.eof()) {
+                if (!(minimum || maximum))
+                    minimum = -1e15, maximum = 1e15;
+                PickerRequest request;
+                request.page = m_current ? m_current->id() : 0;
+                request.id = 9999;
+                request.kind = PickerKind::DateTime;
+                request.x = px;
+                request.y = py;
+                request.width = pw;
+                request.height = ph;
+                request.inputType = type.c_str();
+                request.value = value.c_str();
+                request.minimum = minimum;
+                request.maximum = maximum;
+                request.step = step;
+                onPicker(request);
+            }
+        } else if (command == "focused") {
+            pump();
+            std::printf("focused '%s'\n", m_current ? m_current->focusedElementId().c_str() : "");
+            continue;
+        } else if (command == "cursor") {
+            pump();
+            std::printf("cursor %d\n", m_lastCursorReport);
             continue;
         } else if (command == "hash") {
             pump();
@@ -895,6 +1184,7 @@ int Viewer::runScript(const std::string& script)
             status = 2;
         }
         pump();
+        SDL_SetModState(KMOD_NONE);
     }
     return status;
 }

@@ -1,0 +1,20 @@
+# <select> popup, keyboard: opens on the selected option, arrows skip disabled rows and group labels, Home/End, Enter chooses.
+# Run: SDL_VIDEODRIVER=offscreen margen-view --size 640x520 --events tests/samples/scripts/select-keyboard.events --screenshot-dir DIR tests/samples/forms.html
+shot sk-closed.png
+click 240 71
+shot sk-open.png
+key ArrowDown
+key ArrowDown
+shot sk-down.png
+key Home
+shot sk-home.png
+key End
+shot sk-end.png
+key PageUp
+shot sk-pageup.png
+key Escape
+shot sk-escaped.png
+click 240 71
+key End
+key Enter
+shot sk-chosen.png

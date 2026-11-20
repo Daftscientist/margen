@@ -1,0 +1,27 @@
+# File chooser: single file with an accept filter, folders, multiple selection with Shift/Ctrl, typed path, Open/Cancel.
+# Run with MARGEN_VIEW_FILE_DIR=tests/samples/chooser (the check script does).
+click 198 422
+shot fc-open.png
+click 200 191
+shot fc-selected.png
+key Enter
+shot fc-chosen.png
+click 202 466
+click 200 191
+click 200 247 shift
+click 200 275 ctrl
+shot fc-multi.png
+key Escape
+shot fc-cancelled.png
+click 202 466
+key Home
+key Enter
+shot fc-folder.png
+key Backspace
+key Tab
+text docs
+key Enter
+shot fc-typed.png
+key Down
+key Enter
+shot fc-final.png

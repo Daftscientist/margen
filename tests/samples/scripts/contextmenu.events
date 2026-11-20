@@ -1,0 +1,24 @@
+# Context menu: on a link, on selected text, in a text field (Paste), Select all; Open link follows the link.
+click 440 151 2
+shot cm-selected.png
+rclick 440 151
+shot cm-text.png
+key ArrowDown
+key Enter
+click 500 71
+key a ctrl
+rclick 500 71
+shot cm-input.png
+key ArrowDown
+key ArrowDown
+key Enter
+shot cm-cut.png
+rclick 500 71
+key ArrowDown
+key Enter
+shot cm-pasted.png
+rclick 480 115
+shot cm-link.png
+key ArrowDown
+key Enter
+shot cm-opened.png

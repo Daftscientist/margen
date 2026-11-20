@@ -1,0 +1,12 @@
+# <select> popup, type-ahead (letters jump to the next option starting with them, the buffer resets after 1 s) and mouse hover.
+click 240 71
+text d
+shot st-d.png
+text a
+wait 1200
+text e
+shot st-e.png
+move 200 105
+shot st-hover.png
+key Enter
+shot st-chosen.png

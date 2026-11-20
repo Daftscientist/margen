@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Margen forms demo</title>
+<style>
+  body { margin: 0; font: 15px sans-serif; background: #f4f6f8; color: #222; height: 760px }
+  header { position: absolute; left: 0; top: 0; right: 0; height: 40px; line-height: 40px; background: #2d6cdf; color: #fff; padding-left: 16px }
+  label { position: absolute; left: 16px; width: 130px; height: 30px; line-height: 30px }
+  .c { position: absolute; left: 150px; height: 30px; box-sizing: border-box; font: 15px sans-serif }
+  .r { position: absolute; left: 400px; }
+  #fruit { top: 56px; width: 180px } #country { top: 100px; width: 180px }
+  #date { top: 144px; width: 190px } #time { top: 188px; width: 150px } #dtl { top: 232px; width: 230px }
+  #month { top: 276px; width: 190px } #week { top: 320px; width: 190px }
+  #color { top: 364px; width: 64px; padding: 0 }
+  #file { top: 408px; width: 230px } #files { top: 452px; width: 230px }
+  #flip { left: 400px; top: 486px; width: 180px }
+  #name { left: 400px; top: 56px; width: 200px; padding: 2px 6px }
+  #link { left: 400px; top: 100px; line-height: 30px; color: #1b4fb8 }
+  #para { left: 400px; top: 140px; width: 220px; margin: 0 }
+  #area { left: 400px; top: 230px; width: 200px; height: 70px; font: 15px sans-serif }
+</style>
+</head>
+<body>
+<header>Margen forms demo</header>
+<label style="top:56px">Fruit</label>
+<select id="fruit" class="c">
+  <option>Apple</option><option>Apricot</option><option>Avocado</option><option selected>Banana</option>
+  <optgroup label="Citrus"><option>Lemon</option><option disabled>Lime (sold out)</option><option>Orange</option></optgroup>
+  <hr>
+  <option>Cherry</option><option>Date</option><option>Elderberry</option>
+</select>
+<label style="top:100px">Country</label>
+<select id="country" class="c">
+  <option>Argentina</option><option>Australia</option><option>Austria</option><option>Belgium</option><option>Brazil</option><option>Canada</option>
+  <option>Chile</option><option>China</option><option>Colombia</option><option>Denmark</option><option>Egypt</option><option>Finland</option>
+  <option>France</option><option>Germany</option><option>Greece</option><option>India</option><option>Ireland</option><option>Italy</option>
+  <option>Japan</option><option>Kenya</option><option>Mexico</option><option>Norway</option><option>Peru</option><option>Poland</option>
+  <option>Portugal</option><option>Spain</option><option>Sweden</option><option>Switzerland</option><option>Turkey</option><option>Vietnam</option>
+</select>
+<label style="top:144px">Date</label>
+<input id="date" class="c" type="date" value="2026-11-18" min="2026-11-05" max="2027-01-31">
+<label style="top:188px">Time</label>
+<input id="time" class="c" type="time" value="09:30" min="08:00" max="18:00" step="900">
+<label style="top:232px">Date and time</label>
+<input id="dtl" class="c" type="datetime-local" value="2026-11-20T10:30">
+<label style="top:276px">Month</label>
+<input id="month" class="c" type="month" value="2026-11">
+<label style="top:320px">Week</label>
+<input id="week" class="c" type="week" value="2026-W47">
+<label style="top:364px">Colour</label>
+<input id="color" class="c" type="color" value="#2d6cdf">
+<label style="top:408px">Image or page</label>
+<input id="file" class="c" type="file" accept=".html,image/*">
+<label style="top:452px">Many files</label>
+<input id="files" class="c" type="file" multiple>
+<input id="name" class="r" type="text" value="Margen">
+<a id="link" class="r" href="interactive.html">A link to the demo</a>
+<p id="para" class="r">Right-click here, or select this sentence, to try the context menu.</p>
+<textarea id="area" class="r">Some text in a text area.</textarea>
+<select id="flip" class="c"><option>Near the bottom</option><option>Opens upwards</option><option>When there is no room</option><option>below the control</option></select>
+</body>
+</html>

@@ -344,8 +344,21 @@ bool SVGTextLayoutEngine::currentLogicalCharacterMetrics(SVGTextLayoutAttributes
     unsigned textMetricsSize = textMetricsValues->size();
     while (true) {
         if (m_logicalMetricsListOffset == textMetricsSize) {
+            auto* previousAttributes = logicalAttributes;
+            auto previousPosition = m_layoutAttributesPosition;
             if (!currentLogicalCharacterAttributes(logicalAttributes))
                 return false;
+            // Same attributes again and nothing consumed: all metrics of this text are used but the
+            // character count differs from the text length (white space collapsed across a display: contents
+            // tspan boundary). Move on to the next text; without this the loop never ends (KI-1).
+            if (logicalAttributes == previousAttributes && m_layoutAttributesPosition == previousPosition) {
+                ++m_layoutAttributesPosition;
+                if (m_layoutAttributesPosition == m_layoutAttributes.size())
+                    return false;
+                logicalAttributes = m_layoutAttributes[m_layoutAttributesPosition];
+                m_logicalMetricsListOffset = 0;
+                m_logicalCharacterOffset = 0;
+            }
 
             textMetricsValues = &logicalAttributes->textMetricsValues();
             textMetricsSize = textMetricsValues->size();

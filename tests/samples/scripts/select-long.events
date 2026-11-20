@@ -1,0 +1,16 @@
+# <select> popup with 30 options: wheel scrolling over the popup, the scrollbar thumb, and a popup that flips above the control.
+click 240 115
+shot sl-open.png
+move 240 300
+scroll 120
+shot sl-wheel.png
+drag 335 220 335 330
+shot sl-drag.png
+key End
+shot sl-end.png
+click 240 380
+shot sl-chosen.png
+click 480 506
+shot sl-flip.png
+key Escape
+shot sl-flip-closed.png

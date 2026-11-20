@@ -1,0 +1,18 @@
+# Keyboard scrolling of the page when no text field has focus (run on tests/samples/interactive.html, 600x400).
+shot sc-start.png
+key PageDown
+pos
+shot sc-pagedown.png
+key Space
+pos
+key Space shift
+pos
+key ArrowDown
+pos
+shot sc-arrow.png
+key End
+pos
+shot sc-end.png
+key Home
+pos
+shot sc-home.png

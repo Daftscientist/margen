@@ -1261,6 +1261,23 @@ list(APPEND WebCoreTestSupport_DEPENDENCIES WebCore)
 MAKE_HASH_TOOLS(${WEBCORE_DIR}/platform/ColorData)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/ColorData.cpp)
 
+# Margen: the small platform images (missing-image icon, resize corner, pan icon) are embedded as C arrays
+# (WebKitGTK shipped them in a GResource bundle built by the WebKit UI layer, which Margen does not have).
+set(WebCore_PLATFORM_RESOURCE_IMAGES
+    ${WEBCORE_DIR}/Resources/missingImage.png
+    ${WEBCORE_DIR}/Resources/missingImage@2x.png
+    ${WEBCORE_DIR}/Resources/missingImage@3x.png
+    ${WEBCORE_DIR}/Resources/panIcon.png
+    ${WEBCORE_DIR}/Resources/textAreaResizeCorner.png
+    ${WEBCORE_DIR}/Resources/textAreaResizeCorner@2x.png
+)
+add_custom_command(
+    OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/PlatformResourcesData.h
+    DEPENDS ${WEBCORE_DIR}/Scripts/embed-platform-resources.py ${WebCore_PLATFORM_RESOURCE_IMAGES}
+    COMMAND ${PYTHON_EXECUTABLE} ${WEBCORE_DIR}/Scripts/embed-platform-resources.py ${WebCore_DERIVED_SOURCES_DIR}/PlatformResourcesData.h ${WebCore_PLATFORM_RESOURCE_IMAGES}
+    VERBATIM)
+list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/PlatformResourcesData.h)
+
 # Generate HTML entity table
 add_custom_command(
     OUTPUT ${WebCore_DERIVED_SOURCES_DIR}/HTMLEntityTable.cpp

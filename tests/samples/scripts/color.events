@@ -1,0 +1,17 @@
+# Colour picker: click in the saturation/value square, drag the hue slider, type a hex colour, OK; then Cancel keeps the value.
+click 182 379
+shot co-open.png
+click 300 60
+shot co-square.png
+drag 262 188 330 188
+shot co-hue.png
+key Tab
+text 1c9e4a
+shot co-hex.png
+key Enter
+shot co-chosen.png
+click 182 379
+click 172 282
+shot co-recent.png
+key Escape
+shot co-cancelled.png
