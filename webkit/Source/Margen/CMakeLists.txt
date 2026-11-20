@@ -7,7 +7,6 @@
 set(margen_FRAMEWORKS
     WebCore
     PAL
-    JavaScriptCore
     WTF
     bmalloc
 )

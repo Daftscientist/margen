@@ -35,17 +35,8 @@
 #include <wtf/TZoneMalloc.h>
 #include <wtf/WeakHashSet.h>
 
-namespace JSC {
-class JSGlobalObject;
-class JSMicrotaskDispatcher;
-class QueuedTask;
-class MicrotaskDispatcher;
-class VM;
-}
-
 namespace WebCore {
 
-class ActiveDOMCallbackMicrotask;
 class EventLoopTaskGroup;
 class EventLoopTimer;
 class EventTarget;
@@ -117,10 +108,10 @@ public:
     void removeRepeatingTimer(EventLoopTimer&);
 
     // https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-microtask
-    void queueMicrotask(JSC::QueuedTask&&);
+    void queueMicrotask(std::unique_ptr<EventLoopTask>&&);
 
     // https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint
-    void performMicrotaskCheckpoint(JSC::VM&);
+    WEBCORE_EXPORT void performMicrotaskCheckpoint();
     virtual MicrotaskQueue& microtaskQueue() = 0;
 
     void resumeGroup(EventLoopTaskGroup&);
@@ -142,7 +133,7 @@ public:
 
 protected:
     EventLoop();
-    void run(JSC::VM&, std::optional<ApproximateTime> deadline = std::nullopt);
+    void run(std::optional<ApproximateTime> deadline = std::nullopt);
     void clearAllTasks();
 
     bool hasTasksForFullyActiveDocument() const;
@@ -199,12 +190,11 @@ public:
     WEBCORE_EXPORT void queueTask(TaskSource, EventLoop::TaskFunction&&);
 
     // https://html.spec.whatwg.org/multipage/webappapis.html#queue-a-microtask
-    WEBCORE_EXPORT void queueMicrotask(JSC::VM&, EventLoop::TaskFunction&&);
-    WEBCORE_EXPORT void queueMicrotask(JSC::QueuedTask&&);
+    WEBCORE_EXPORT void queueMicrotask(EventLoop::TaskFunction&&);
     MicrotaskQueue& microtaskQueue() { return protect(m_eventLoop)->microtaskQueue(); }
 
     // https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint
-    void performMicrotaskCheckpoint(JSC::VM&);
+    void performMicrotaskCheckpoint();
 
     void runAtEndOfMicrotaskCheckpoint(EventLoop::TaskFunction&&);
 

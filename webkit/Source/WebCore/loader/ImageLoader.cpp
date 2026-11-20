@@ -612,7 +612,7 @@ void ImageLoader::decode(Ref<DeferredPromise>&& promise)
 
     if (m_imageComplete) {
         Ref document = element().document();
-        document->eventLoop().queueMicrotask(document->vm(), [weakThis = WeakPtr { *this }]() mutable {
+        document->eventLoop().queueMicrotask([weakThis = WeakPtr { *this }]() mutable {
             RefPtr protectedThis = weakThis;
             if (!protectedThis || !protectedThis->m_imageComplete)
                 return;

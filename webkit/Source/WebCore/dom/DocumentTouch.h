@@ -39,11 +39,11 @@ class Document;
 class EventTarget;
 class Touch;
 class TouchList;
-class WindowProxy;
+class DOMWindow;
 
 class DocumentTouch {
 public:
-    static Ref<Touch> createTouch(Document&, RefPtr<WindowProxy>&&, EventTarget*, int identifier, double pageX, double pageY, double screenX, double screenY, double radiusX, double radiusY, float rotationAngle, float force);
+    static Ref<Touch> createTouch(Document&, RefPtr<DOMWindow>&&, EventTarget*, int identifier, double pageX, double pageY, double screenX, double screenY, double radiusX, double radiusY, float rotationAngle, float force);
     static Ref<TouchList> createTouchList(Document&, FixedVector<std::reference_wrapper<Touch>>&&);
 };
 

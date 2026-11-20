@@ -28,10 +28,6 @@
 #include <wtf/Ref.h>
 #include <wtf/RefCounted.h>
 
-namespace JSC {
-class JSValue;
-}
-
 namespace WebCore {
 
 class AbortSignal;
@@ -44,9 +40,7 @@ public:
     ~AbortController();
 
     AbortSignal& signal() { return m_signal; }
-    void abort(JSC::JSValue reason);
-
-    WebCoreOpaqueRoot NODELETE opaqueRoot();
+    void abort();
 
 private:
     explicit AbortController(ScriptExecutionContext&);

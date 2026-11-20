@@ -22,63 +22,44 @@
 #pragma once
 
 #include "EventLoop.h"
+#include <wtf/Deque.h>
 #include <wtf/Forward.h>
+#include <wtf/RefCounted.h>
 #include <wtf/TZoneMalloc.h>
-#include <wtf/Vector.h>
-#include <wtf/WeakHashMap.h>
 #include <wtf/WeakPtr.h>
-
-namespace JSC {
-class VM;
-} // namespace JSC
 
 namespace WebCore {
 
-class WebCoreMicrotaskDispatcher : public JSC::MicrotaskDispatcher {
-    WTF_MAKE_COMPACT_TZONE_ALLOCATED(WebCoreMicrotaskDispatcher);
-public:
-    WebCoreMicrotaskDispatcher(Type type, EventLoopTaskGroup& group)
-        : JSC::MicrotaskDispatcher(type)
-        , m_group(group)
-    {
-    }
-
-    bool isRunnable() const final
-    {
-        return currentRunnability() == JSC::QueuedTask::Result::Executed;
-    }
-
-    JSC::QueuedTask::Result NODELETE currentRunnability() const;
-
-private:
-    WeakPtr<EventLoopTaskGroup> m_group;
-};
-
-class MicrotaskQueue final : public JSC::MicrotaskQueue {
+// A plain C++ microtask queue. Each microtask is an EventLoopTask (a Function<void()> bound to a task group),
+// so microtasks of suspended groups wait and those of stopped groups are dropped.
+class MicrotaskQueue final : public RefCounted<MicrotaskQueue> {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(MicrotaskQueue, WEBCORE_EXPORT);
 public:
-    WEBCORE_EXPORT static Ref<MicrotaskQueue> create(JSC::VM&, EventLoop&);
+    WEBCORE_EXPORT static Ref<MicrotaskQueue> create(EventLoop&);
     WEBCORE_EXPORT ~MicrotaskQueue();
 
-    WEBCORE_EXPORT void performMicrotaskCheckpoint(JSC::VM&);
+    void append(std::unique_ptr<EventLoopTask>&&);
+
+    // https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint
+    WEBCORE_EXPORT void performMicrotaskCheckpoint();
 
     WEBCORE_EXPORT void addCheckpointTask(std::unique_ptr<EventLoopTask>&&);
 
     bool isPerformingCheckpoint() const { return m_performingMicrotaskCheckpoint; }
+    bool hasMicrotasksForFullyActiveDocument() const;
+
+    bool isScheduledToRun() const { return m_isScheduledToRun; }
+    void setIsScheduledToRun(bool value) { m_isScheduledToRun = value; }
 
 private:
-    WEBCORE_EXPORT MicrotaskQueue(JSC::VM&, EventLoop&);
-
-    void scheduleToRunIfNeeded() override;
+    explicit MicrotaskQueue(EventLoop&);
 
     bool m_performingMicrotaskCheckpoint { false };
+    bool m_isScheduledToRun { false };
     WeakPtr<EventLoop> m_eventLoop;
 
+    Deque<std::unique_ptr<EventLoopTask>> m_microtasks;
     EventLoop::TaskVector m_checkpointTasks;
 };
 
 } // namespace WebCore
-
-SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::WebCoreMicrotaskDispatcher)
-    static bool isType(const JSC::MicrotaskDispatcher& dispatcher) { return dispatcher.isWebCoreMicrotaskDispatcher(); }
-SPECIALIZE_TYPE_TRAITS_END()

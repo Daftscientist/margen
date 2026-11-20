@@ -37,23 +37,15 @@ public:
 
     static Ref<CustomEvent> create(IsTrusted = IsTrusted::No);
 
-    struct Init : EventInit {
-        JSC::JSValue detail;
-    };
+    using Init = EventInit; // The JS 'detail' value is gone with the bindings.
 
-    WEBCORE_EXPORT static Ref<CustomEvent> create(JSC::JSGlobalObject&, const AtomString& type, Init&&, IsTrusted = IsTrusted::No);
+    WEBCORE_EXPORT static Ref<CustomEvent> create(const AtomString& type, Init&&, IsTrusted = IsTrusted::No);
 
-    void initCustomEvent(JSC::JSGlobalObject&, const AtomString& type, bool canBubble, bool cancelable, JSC::JSValue detail = JSC::JSValue::JSUndefined);
-
-    const JSValueInWrappedObject& detail() const LIFETIME_BOUND { return m_detail; }
-    JSValueInWrappedObject& cachedDetail() LIFETIME_BOUND { return m_cachedDetail; }
+    void initCustomEvent(const AtomString& type, bool canBubble, bool cancelable);
 
 private:
     CustomEvent(IsTrusted);
-    CustomEvent(JSC::JSGlobalObject&, const AtomString& type, Init&&, IsTrusted);
-
-    JSValueInWrappedObject m_detail;
-    JSValueInWrappedObject m_cachedDetail;
+    CustomEvent(const AtomString& type, Init&&, IsTrusted);
 };
 
 } // namespace WebCore

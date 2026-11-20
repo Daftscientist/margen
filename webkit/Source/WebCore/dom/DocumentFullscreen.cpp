@@ -722,16 +722,6 @@ void DocumentFullscreen::fullyExitFullscreen()
     });
 }
 
-static bool NODELETE hasJSEventListener(Node& node, const AtomString& eventType)
-{
-    for (const auto& listener : node.eventListeners(eventType)) {
-        if (listener->callback().type() == EventListener::JSEventListenerType)
-            return true;
-    }
-
-    return false;
-}
-
 // MARK: - Fullscreen rendering update steps / event dispatching.
 // https://fullscreen.spec.whatwg.org/#run-the-fullscreen-steps
 
@@ -763,14 +753,10 @@ void DocumentFullscreen::dispatchPendingEvents()
         }();
 
         switch (eventType) {
-        case EventType::Change: {
-            Ref targetDocument = target->document();
+        case EventType::Change:
             target->dispatchEvent(Event::create(eventNames().fullscreenchangeEvent, Event::CanBubble::Yes, Event::IsCancelable::No, Event::IsComposed::Yes));
-            bool shouldEmitUnprefixed = !(hasJSEventListener(target, eventNames().webkitfullscreenchangeEvent) && hasJSEventListener(target, eventNames().fullscreenchangeEvent)) && !(hasJSEventListener(targetDocument, eventNames().webkitfullscreenchangeEvent) && hasJSEventListener(targetDocument, eventNames().fullscreenchangeEvent));
-            if (shouldEmitUnprefixed)
-                target->dispatchEvent(Event::create(eventNames().webkitfullscreenchangeEvent, Event::CanBubble::Yes, Event::IsCancelable::No, Event::IsComposed::Yes));
+            target->dispatchEvent(Event::create(eventNames().webkitfullscreenchangeEvent, Event::CanBubble::Yes, Event::IsCancelable::No, Event::IsComposed::Yes));
             break;
-        }
         case EventType::Error:
             target->dispatchEvent(Event::create(eventNames().fullscreenerrorEvent, Event::CanBubble::Yes, Event::IsCancelable::No, Event::IsComposed::Yes));
             target->dispatchEvent(Event::create(eventNames().webkitfullscreenerrorEvent, Event::CanBubble::Yes, Event::IsCancelable::No, Event::IsComposed::Yes));

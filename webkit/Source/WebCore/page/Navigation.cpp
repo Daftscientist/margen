@@ -1136,7 +1136,7 @@ private:
 
         // Step 3 / 6.1 Queue a microtask to perform successSteps given « ».
         if (!m_totalPromises) {
-            protect(document.eventLoop())->queueMicrotask(document.vm(), [protectThis = Ref { *this }]() {
+            protect(document.eventLoop())->queueMicrotask([protectThis = Ref { *this }]() {
                 protectThis->resolve();
             });
         }
@@ -1268,7 +1268,7 @@ std::optional<Navigation::DispatchResult> Navigation::handleSameDocumentNavigati
             // so the committed promise reactions must run before navigatesuccess.
             // https://html.spec.whatwg.org/multipage/nav-history-apis.html#inner-navigate-event-firing-algorithm
             if (navigationType == NavigationNavigationType::Traverse)
-                protect(document->eventLoop())->queueMicrotask(document->vm(), WTF::move(dispatchSuccess));
+                protect(document->eventLoop())->queueMicrotask(WTF::move(dispatchSuccess));
             else
                 dispatchSuccess();
         };

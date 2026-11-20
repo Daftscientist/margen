@@ -112,7 +112,7 @@ void HTMLScriptRunner::executePendingScriptAndDispatchEvent(PendingScript& pendi
         stopWatchingForLoad(pendingScript);
 
     if (!isExecutingScript() && m_document)
-        protect(m_document.get())->eventLoop().performMicrotaskCheckpoint(protect(m_document.get())->vm());
+        protect(m_document.get())->eventLoop().performMicrotaskCheckpoint();
 
     {
         NestingLevelIncrementer nestingLevelIncrementer(m_scriptNestingLevel);
@@ -247,7 +247,7 @@ void HTMLScriptRunner::runScript(ScriptElement& scriptElement, const TextPositio
     // unfortunately no obvious way to tell if prepareScript is going to
     // execute the script before calling it.
     if (!isExecutingScript() && m_document)
-        protect(m_document.get())->eventLoop().performMicrotaskCheckpoint(protect(m_document.get())->vm());
+        protect(m_document.get())->eventLoop().performMicrotaskCheckpoint();
 
     InsertionPointRecord insertionPointRecord(m_host.inputStream());
     NestingLevelIncrementer nestingLevelIncrementer(m_scriptNestingLevel);

@@ -45,22 +45,9 @@ AbortController::AbortController(ScriptExecutionContext& context)
 
 AbortController::~AbortController() = default;
 
-void AbortController::abort(JSC::JSValue reason)
+void AbortController::abort()
 {
-    m_signal->signalAbort(reason);
+    m_signal->signalAbort();
 }
-
-WebCoreOpaqueRoot AbortController::opaqueRoot()
-{
-    return root(&signal());
-}
-
-template<typename Visitor>
-void JSAbortController::visitAdditionalChildrenInGCThread(Visitor& visitor)
-{
-    wrapped().signal().reason().visitInGCThread(visitor);
-}
-
-DEFINE_VISIT_ADDITIONAL_CHILDREN_IN_GC_THREAD(JSAbortController);
 
 }

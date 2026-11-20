@@ -26,10 +26,7 @@
 #include "config.h"
 #include "AbortSignal.h"
 
-#include "AbortAlgorithm.h"
 #include "ContextDestructionObserverInlines.h"
-#include "DOMException.h"
-#include "DOMTimer.h"
 #include "Event.h"
 #include "EventNames.h"
 #include "EventTargetInlines.h"
@@ -45,34 +42,6 @@ Ref<AbortSignal> AbortSignal::create(ScriptExecutionContext* context)
     return adoptRef(*new AbortSignal(context));
 }
 
-// https://dom.spec.whatwg.org/#dom-abortsignal-abort
-Ref<AbortSignal> AbortSignal::abort(JSDOMGlobalObject& globalObject, ScriptExecutionContext& context, JSC::JSValue reason)
-{
-    ASSERT(reason);
-    if (reason.isUndefined())
-        reason = toJS(&globalObject, &globalObject, DOMException::create(ExceptionCode::AbortError));
-    return adoptRef(*new AbortSignal(globalObject, &context, Aborted::Yes, reason));
-}
-
-// https://dom.spec.whatwg.org/#dom-abortsignal-timeout
-Ref<AbortSignal> AbortSignal::timeout(ScriptExecutionContext& context, uint64_t milliseconds)
-{
-    Ref signal = AbortSignal::create(&context);
-    signal->setHasActiveTimeoutTimer(true);
-    auto action = [signal](ScriptExecutionContext& context) mutable {
-        signal->setHasActiveTimeoutTimer(false);
-
-        auto* globalObject = downcast<JSDOMGlobalObject>(context.globalObject());
-        if (!globalObject)
-            return;
-
-        Locker locker { globalObject->vm().apiLock() };
-        signal->signalAbort(toJS(globalObject, globalObject, DOMException::create(ExceptionCode::TimeoutError)));
-    };
-    DOMTimer::install(context, WTF::move(action), Seconds::fromMilliseconds(milliseconds), DOMTimer::Type::SingleShot);
-    return signal;
-}
-
 Ref<AbortSignal> AbortSignal::any(ScriptExecutionContext& context, const Vector<Ref<AbortSignal>>& signals)
 {
     Ref resultSignal = AbortSignal::create(&context);
@@ -81,7 +50,7 @@ Ref<AbortSignal> AbortSignal::any(ScriptExecutionContext& context, const Vector<
         return signal->aborted();
     });
     if (abortedSignalIndex != notFound) {
-        resultSignal->signalAbort(signals[abortedSignalIndex]->reason().getValue());
+        resultSignal->signalAbort();
         return resultSignal;
     }
 
@@ -94,13 +63,6 @@ Ref<AbortSignal> AbortSignal::any(ScriptExecutionContext& context, const Vector<
 
 AbortSignal::AbortSignal(ScriptExecutionContext* context, Aborted aborted)
     : ContextDestructionObserver(context)
-    , m_aborted(aborted == Aborted::Yes)
-{
-}
-
-AbortSignal::AbortSignal(JSC::JSGlobalObject& globalObject, ScriptExecutionContext* context, Aborted aborted, JSC::JSValue reason)
-    : ContextDestructionObserver(context)
-    , m_reason(globalObject, reason)
     , m_aborted(aborted == Aborted::Yes)
 {
 }
@@ -126,33 +88,22 @@ void AbortSignal::addDependentSignal(AbortSignal& signal)
 }
 
 // https://dom.spec.whatwg.org/#abortsignal-signal-abort
-void AbortSignal::signalAbort(JSC::JSValue reason)
+void AbortSignal::signalAbort()
 {
     // 1. If signal’s aborted flag is set, then return.
     if (m_aborted)
         return;
 
-    RefPtr context = scriptExecutionContext();
-    if (!context)
+    if (!scriptExecutionContext())
         return;
 
-    auto* globalObject = downcast<JSDOMGlobalObject>(context->globalObject());
-    if (!globalObject)
-        return;
-
-    // 2. ... if the reason is not given, set it to a new "AbortError" DOMException.
-    ASSERT(reason);
-    if (reason.isUndefined())
-        reason = toJS(globalObject, globalObject, DOMException::create(ExceptionCode::AbortError));
-
-    // 2. Set signal’s abort reason to reason if it is given; otherwise to a new "AbortError" DOMException.
-    markAborted(*globalObject, reason);
+    markAborted();
 
     Vector<Ref<AbortSignal>> dependentSignalsToAbort;
 
     for (Ref dependentSignal : std::exchange(m_dependentSignals, { })) {
         if (!dependentSignal->aborted()) {
-            dependentSignal->markAborted(*globalObject, reason);
+            dependentSignal->markAborted();
             dependentSignalsToAbort.append(WTF::move(dependentSignal));
         }
     }
@@ -165,24 +116,18 @@ void AbortSignal::signalAbort(JSC::JSValue reason)
         dependentSignal->runAbortSteps();
 }
 
-void AbortSignal::markAborted(JSC::JSGlobalObject& globalObject, JSC::JSValue reason)
+void AbortSignal::markAborted()
 {
     m_aborted = true;
     m_sourceSignals.clear();
-
-    ASSERT(reason);
-    m_reason.set(globalObject, wrapper(), reason);
 }
 
 void AbortSignal::runAbortSteps()
 {
-    auto reason = m_reason.getValue();
-    ASSERT(reason);
-
     // 1. For each algorithm of signal's abort algorithms: run algorithm.
     //    2. Empty signal's abort algorithms. (std::exchange empties)
     for (auto& algorithm : std::exchange(m_algorithms, { }))
-        algorithm.second(reason);
+        algorithm.second();
 
     // 3. Fire an event named abort at signal.
     dispatchEvent(Event::create(eventNames().abortEvent, Event::CanBubble::No, Event::IsCancelable::No));
@@ -195,37 +140,21 @@ void AbortSignal::signalFollow(AbortSignal& signal)
         return;
 
     if (signal.aborted()) {
-        signalAbort(signal.reason().getValue());
+        signalAbort();
         return;
     }
 
     ASSERT(!m_followingSignal);
     m_followingSignal = signal;
-    signal.addAlgorithm([weakThis = WeakPtr { *this }](JSC::JSValue reason) {
+    signal.addAlgorithm([weakThis = WeakPtr { *this }] {
         if (RefPtr signal = weakThis.get())
-            signal->signalAbort(reason);
+            signal->signalAbort();
     });
 }
 
 void AbortSignal::eventListenersDidChange()
 {
     m_hasAbortEventListener = hasEventListeners(eventNames().abortEvent);
-}
-
-uint32_t AbortSignal::addAbortAlgorithmToSignal(AbortSignal& signal, Ref<AbortAlgorithm>&& algorithm)
-{
-    if (signal.aborted()) {
-        algorithm->invoke(signal.m_reason.getValue());
-        return 0;
-    }
-    return signal.addAlgorithm([algorithm = WTF::move(algorithm)](JSC::JSValue value) mutable {
-        algorithm->invoke(value);
-    });
-}
-
-void AbortSignal::removeAbortAlgorithmFromSignal(AbortSignal& signal, uint32_t algorithmIdentifier)
-{
-    signal.removeAlgorithm(algorithmIdentifier);
 }
 
 uint32_t AbortSignal::addAlgorithm(Algorithm&& algorithm)
@@ -241,24 +170,9 @@ void AbortSignal::removeAlgorithm(uint32_t algorithmIdentifier)
     });
 }
 
-void AbortSignal::throwIfAborted(JSC::JSGlobalObject& lexicalGlobalObject)
-{
-    if (!aborted())
-        return;
-
-    Ref vm = lexicalGlobalObject.vm();
-    auto scope = DECLARE_THROW_SCOPE(vm);
-    throwException(&lexicalGlobalObject, scope, m_reason.getValue());
-}
-
 ScriptExecutionContext* AbortSignal::scriptExecutionContext() const
 {
     return ContextDestructionObserver::scriptExecutionContext();
-}
-
-WebCoreOpaqueRoot root(AbortSignal* signal)
-{
-    return WebCoreOpaqueRoot { signal };
 }
 
 } // namespace WebCore
