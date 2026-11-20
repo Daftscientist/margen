@@ -1,5 +1,8 @@
 include(platform/Adwaita.cmake)
-if (NOT MARGEN)
+if (MARGEN)
+    # Hashing (CryptoDigest) still needs gcrypt; the WebCrypto sources are gone.
+    list(APPEND WebCore_LIBRARIES LibGcrypt::LibGcrypt)
+else ()
     include(platform/GCrypt.cmake)
 endif ()
 include(platform/GStreamer.cmake)

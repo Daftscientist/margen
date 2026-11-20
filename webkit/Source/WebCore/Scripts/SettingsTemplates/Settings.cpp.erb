@@ -29,7 +29,6 @@
 #include "Settings.h"
 
 #include "DeprecatedGlobalSettings.h"
-#include "InspectorInstrumentation.h"
 #include "Page.h"
 
 // Default values.
@@ -200,7 +199,6 @@ void Settings::disableFeaturesForLockdownMode()
 {
 <%- if @setting.hasInspectorOverride? -%>
     if (m_values.<%= @setting.name %>InspectorOverride) [[unlikely]] {
-        ASSERT(InspectorInstrumentation::hasFrontends());
         return m_values.<%= @setting.name %>InspectorOverride.value();
     }
 <%- end -%>
