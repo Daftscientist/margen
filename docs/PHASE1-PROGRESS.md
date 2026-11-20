@@ -14,13 +14,21 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 | M4b Snapshot (Core) | done | 2026-11-19: `Page::snapshot` (FlatBuffers), `Page::snapshotJSON`, `snapshotToJSON`, `dumpLayout` generated from the snapshot; schema `docs/SNAPSHOT-SCHEMA.md` and `webkit/Source/Margen/snapshot/snapshot.fbs`; feature tests F24 to F28 pass (12 of 12 feature tests), byte-identical across runs and across processes. See the log. |
 | M5 Interaction and forms | done | 2026-11-19/20: pointer (click counts, drag selection, wheel), keyboard and editing keys, IME composition, focus, selection and clipboard hooks, scrolling, host pickers (file, colour, date, time, select), `:visited` from the host, media features (colour scheme, reduced motion, print), animation clock, forced standards mode. Feature tests F01 to F09 and F11 to F15 added and passing (26 of 26 feature tests, golden grown from 12 to 26); full reftest tier unchanged (14,859 pass, none lost; golden 14,746 plus 113 blank-versus-blank passes). See the log. |
 | M6 Demo viewer | done | 2026-11-20: `build/htmlcss/bin/margen-view` (SDL2): window mode (resize, wheel, hover, click, text input, IME events, selection, clipboard, links between pages, select and colour popups drawn by the engine itself), `--screenshot out.png [--size WxH] [--dpr N] [--seek MS]` headless with no window or display, `--events script` scripted window sessions. `scripts/check-viewer.sh` (D10) passes: 5 sample pages byte-identical across two runs, a 9-frame scripted session identical across runs and between SDL's offscreen driver and a real X11 window under Xvfb. Full tier unchanged. Screenshots viewed are listed in the log. |
-| M7 Strip (7a to 7f) | pending | |
+| M7 Strip (7a to 7f) | in progress | 7a done 2026-11-20 (libsoup out, D3 passes). See the log. |
 | M8 Hardening | pending | |
 | M9 Final verification and report | pending | |
 
 ## Log
 
 (Newest first. One entry per milestone or significant event: date, what was done, exact commands and results, surprises, time and peak memory for builds.)
+
+### 2026-11-20: M7a networking (libsoup removed)
+
+- **What changed.** `USE(SOUP)` is off in a Margen build (`MARGEN_BUILD` is exposed by `OptionsGTK.cmake` and honoured in `WTF/wtf/PlatformUse.h`); `find_package(Soup3)` is skipped; `platform/Soup.cmake` is replaced by `platform/Margen.cmake` and `platform/SourcesMargen.txt`. New files under `platform/network/margen/` replace the libsoup platform types with plain C++: `ResourceRequest`, `ResourceResponse`, `ResourceError`, `CertificateInfo` (always empty), `AuthenticationChallenge`, and `NetworkStorageSessionMargen.cpp` (a session that stores no cookies and answers every cookie call with "none"); `platform/margen/PublicSuffixStoreMargen.cpp` (no public suffix list: every host's registrable domain is its last two labels, the rule libsoup's version already used for unknown names). `Credential` falls back to the generic class. `loader/soup/ResourceLoaderSoup.cpp` is empty without `USE(SOUP)`. `ResourceHandle`'s platform stubs are enabled for Margen.
+- **Fork edits to WebKit sources** (licence modification notices): `WTF/wtf/PlatformUse.h`, `WebCore/PlatformGTK.cmake`, `cmake/OptionsGTK.cmake`, `WebCore/platform/network/ResourceHandle.cpp` (guard), `WebCore/loader/soup/ResourceLoaderSoup.cpp` (guard); new files derived from the libsoup ones keep their Apple licence header with a Margen modification note.
+- **Evidence.** `ldd` of every binary shows no libsoup, libcurl or libnghttp2 (before: libsoup-3.0 and libnghttp2). `scripts/check-network.sh`: NETWORK CHECK OK. Feature tests 26 of 26. Full tier: 18,120 reftests in 152 s, PASS 14,859, golden lost 0 (identical to before).
+- **Still to do in 7a:** the network code that remains but is unreachable (`ResourceHandle` and its stubs, `NetworkStateNotifier`, DNS, cookie classes) goes with the dependency cleanup in 7b to 7d, as callers disappear; `check-removed.sh` will list what must be gone.
+- Next: 7b to 7d (dropped `Modules/` and subsystems), then 7e and 7f (script plumbing and JavaScriptCore).
 
 ### 2026-11-20: M6 demo viewer
 

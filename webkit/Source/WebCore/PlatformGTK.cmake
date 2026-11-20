@@ -3,7 +3,11 @@ include(platform/GCrypt.cmake)
 include(platform/GStreamer.cmake)
 include(platform/ImageDecoders.cmake)
 include(platform/Skia.cmake)
-include(platform/Soup.cmake)
+if (MARGEN)
+    include(platform/Margen.cmake)
+else ()
+    include(platform/Soup.cmake)
+endif ()
 include(platform/TextureMapper.cmake)
 
 list(APPEND WebCore_UNIFIED_SOURCE_LIST_FILES

@@ -60,3 +60,9 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **Select and colour popups are rendered by the engine** as small pages instead of drawing widgets with SDL (SDL has no text rendering). It keeps the viewer free of a second UI toolkit and shows the architecture working.
 - **A scripted window mode (`--events`)** exists so the SDL input path is testable without a display (offscreen driver) and with a real X11 window (Xvfb). Frames are engine output, so they are identical across video drivers; the check asserts it.
 
+## 2026-11-20, M7a: networking removal decisions
+
+- **A Margen platform network layer replaces libsoup's** instead of porting the generic stubs in other ports (curl, Cocoa). The libsoup headers were copied and stripped of everything that touched `SoupMessage`, GIO TLS or `GUri`; what is left is the data classes WebCore's loader and cache code needs (`ResourceRequest`, `ResourceResponse`, `ResourceError`, `CertificateInfo`, `AuthenticationChallenge`, `NetworkStorageSession`). Alternative: delete these classes and their callers (rejected for 7a: the loader and cache code that stays uses them; they shrink as callers go).
+- **No public suffix list.** Same-site decisions treat a host's last two labels as its registrable domain. Cookies and storage access do not exist, so only `SecurityOrigin` same-site checks see it. Alternative: bundle a suffix list (rejected: extra data for no behaviour a trusted-profile engine uses).
+- **`MARGEN_BUILD` is the strip switch.** One definition exposed to every target (`cmakeconfig.h`), used for the few guards that cannot be expressed through existing feature flags.
+

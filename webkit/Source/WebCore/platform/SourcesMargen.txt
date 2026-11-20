@@ -1,0 +1,6 @@
+// Margen network platform (no network): see platform/Margen.cmake.
+platform/margen/PublicSuffixStoreMargen.cpp
+platform/network/margen/NetworkStorageSessionMargen.cpp
+platform/network/margen/ResourceErrorMargen.cpp
+platform/network/margen/ResourceRequestMargen.cpp
+platform/network/margen/ResourceResponseMargen.cpp

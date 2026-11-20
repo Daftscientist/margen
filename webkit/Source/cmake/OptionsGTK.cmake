@@ -19,7 +19,9 @@ list(APPEND WEBKIT_UNSAFE_BUFFER_WARNING_FLAGS -Wno-unsafe-buffer-usage-in-forma
 find_package(GLib 2.70.0 REQUIRED COMPONENTS GioUnix Thread Module)
 find_package(Cairo 1.16.0 REQUIRED)
 find_package(LibGcrypt 1.7.0 REQUIRED)
-find_package(Soup3 3.0.0 REQUIRED)
+if (NOT MARGEN)
+    find_package(Soup3 3.0.0 REQUIRED)
+endif ()
 find_package(Tasn1 REQUIRED)
 find_package(HarfBuzz 2.7.4 REQUIRED COMPONENTS ICU)
 find_package(ICU 70.1 REQUIRED COMPONENTS data i18n uc)
@@ -501,6 +503,11 @@ if (ENABLE_2022_GLIB_API)
     set(WebKitGTKWebProcessExtension_PKGCONFIG_FILE ${CMAKE_BINARY_DIR}/Source/WebKit/webkitgtk-web-process-extension-${WEBKITGTK_API_VERSION}.pc)
 else ()
     set(WebKitGTKWebProcessExtension_PKGCONFIG_FILE ${CMAKE_BINARY_DIR}/Source/WebKit/webkit2gtk-web-extension-${WEBKITGTK_API_VERSION}.pc)
+endif ()
+
+if (MARGEN)
+    # Margen has no network layer: USE(SOUP) stays off (see WTF/wtf/PlatformUse.h) and platform/Margen.cmake supplies the platform network types.
+    SET_AND_EXPOSE_TO_BUILD(MARGEN_BUILD 1)
 endif ()
 
 if (MARGEN)

@@ -27,6 +27,9 @@
  */
 
 #include "config.h"
+
+// Margen: libsoup is not used, so this file is empty in a Margen build.
+#if USE(SOUP)
 #include "MIMETypeRegistry.h"
 #include "ResourceLoader.h"
 
@@ -123,3 +126,5 @@ void ResourceLoader::loadGResource()
 }
 
 } // namespace WebCore
+
+#endif // USE(SOUP)
