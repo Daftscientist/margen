@@ -37,3 +37,12 @@ D2, D3 (done in 7a) and D4 pass; F16 and F23 pass and join the golden; the refte
 ## Progress
 
 See `PHASE1-PROGRESS.md` (log entries titled "M7"). The git tag `phase1-pre-js-removal` marks the last commit with a working JS-bearing build.
+
+## Working state (update as you go)
+
+- **Branch `m7-strip`** holds the surgery (WIP commits, build red until step 3 completes); `main` stays green and is merged from the branch when the full tier passes. Tag `phase1-pre-js-removal` = last JS-bearing green commit.
+- **Done so far (2026-11-20):** step 1 lists pruned by `scripts/strip-lists.py` (idempotent; `DROP` and `KEEP` lists at the top are the source of truth for what is dropped); JS bindings generation, builtins and the `WebCoreJSBindings` and `WebCoreInspector` subtargets removed from `WebCore/CMakeLists.txt`; modern media controls rules removed; precompiled headers disabled (`-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON` in `configure.sh`: the prefix headers name dropped headers); more features set OFF in `configure.sh`.
+- **Tools:** `scripts/find-dropped-includes.py [--by-includer] [--generated]` lists kept files that include a header living only in a dropped directory (the dependency worklist; output also saved under `build/logs/`); `scripts/syntax-check.sh FILE.cpp...` compiles single files with `-fsyntax-only` using the real WebCore flags (about 10 s a file); `build/logs/js-worklist.txt` (regenerate with the script in the log) ranks surviving files by JS-related hits.
+- **Measured worklist after step 1:** 592 surviving files with about 4,900 hits (many are false positives such as JSON); `dom` 207 files, `page` 111, `html` 49, `loader` 37, `css` 29, `animation` 9. The central headers carry few direct hits each (ScriptExecutionContext.h 14, EventTarget.h 8, Event.h 4, Document.h 13, Node.h 2): ScriptWrappable base, WebCoreOpaqueRoot, DOMWrapperWorld, JSC::VM and JSGlobalObject in signatures, SerializedScriptValue, ServiceWorker types, console and error reporting.
+- **Next:** (a) core headers by hand (ScriptExecutionContext, EventTarget, Event, EventListener, Node, Document, LocalDOMWindow, LocalFrame, Page, PageConfiguration, Chrome, ChromeClient); (b) mechanical passes for ScriptWrappable, WebCoreOpaqueRoot, JS*.h includes, InspectorInstrumentation calls; (c) per-directory fix-ups checked with `syntax-check.sh`; (d) full build, then link; (e) JavaScriptCore removal from the build graph and tree; (f) `git rm` of dead directories; (g) F16, F23, `check-removed.sh`, D2 and D4.
+
