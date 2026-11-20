@@ -22,7 +22,8 @@ else
   report D1 FAIL "build failed, see /tmp/check-d1.log"
 fi
 
-todo D2 "no JavaScriptCore symbols, no bindings/js, script inert"
+# D2 No JS: no JSC symbols in any binary or library, no JavaScriptCore in the build graph, no bindings/js, scripts inert (F17).
+if scripts/check-removed.sh d2 >/tmp/check-d2.log 2>&1; then report D2 PASS "no JSC symbols, no JavaScriptCore target, no bindings/js, F17 passes"; else report D2 FAIL "see /tmp/check-d2.log"; fi
 # D3 No network: no socket is created and nothing connects (strace), and no network library is linked.
 if scripts/check-network.sh >/tmp/check-d3.log 2>&1; then d3_run=ok; else d3_run=bad; fi
 linked=$(for b in margen_features margen_render margen_reftest; do ldd "build/htmlcss/bin/$b" 2>/dev/null; done | grep -E "libsoup|libcurl|libnghttp" | awk '{print $1}' | sort -u | tr '\n' ' ')
@@ -31,7 +32,8 @@ if [ "$d3_run" = ok ] && [ -z "$linked" ]; then
 else
   report D3 FAIL "syscall check: $d3_run; network libraries linked: ${linked:-none}"
 fi
-todo D4 "dropped subsystems absent (scripts/check-removed.sh)"
+# D4 Dropped subsystems absent from the tree, build graph and binaries.
+if scripts/check-removed.sh d4 >/tmp/check-d4.log 2>&1; then report D4 PASS "dropped subsystems are absent from tree, build graph and binaries"; else report D4 FAIL "see /tmp/check-d4.log"; fi
 # D5 Kept features work: every feature test F01 to F28 passes and none is missing.
 if scripts/run-features.sh >/tmp/check-d5.log 2>&1; then d5_run=ok; else d5_run=bad; fi
 passed=$(awk -F'\t' '$2=="PASS"' build/features/results.tsv 2>/dev/null | wc -l)

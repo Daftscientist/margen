@@ -172,14 +172,7 @@ model {
 }
 #endif
 
-audio {
-    width: 200px;
-    height: 25px;
-}
-
-audio:not([controls]) {
-    display: none !important;
-}
+/* Margen: audio is not supported; its content renders as fallback like any unknown inline element */
 
 /* heading elements */
 

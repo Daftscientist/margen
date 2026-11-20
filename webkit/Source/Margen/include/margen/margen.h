@@ -179,6 +179,10 @@ public:
     // Text view of the layout, generated from the snapshot (diagnostic).
     std::string dumpLayout();
 
+    // Accessibility tree of the page as text, one line per object: indentation, role, name or value.
+    // Enables accessibility for the process on first use (diagnostic and for assistive-technology bridges).
+    std::string accessibilityTree();
+
     // Copy-out of the laid-out document. snapshot() returns FlatBuffers bytes, snapshotJSON() the same data
     // as JSON; equal input gives equal output. Both return an empty result when the page has no document.
     bool snapshot(const SnapshotOptions& options, std::vector<uint8_t>& out);

@@ -341,6 +341,8 @@ DROP = [
 # Exceptions inside dropped prefixes (kept on purpose; see docs/DECISIONS.md).
 KEEP = [
     'Modules/highlight/',
+    'mathml/mathattrs.in',   # name tables: the HTML parser creates MathML-namespace names for foreign content
+    'mathml/mathtags.in',
 ]
 
 PATH_LINE = re.compile(r'^\s*"?(?:\$\{WEBCORE_DIR\}/)?([A-Za-z0-9_./+-]+?)"?(?:\s|$)')

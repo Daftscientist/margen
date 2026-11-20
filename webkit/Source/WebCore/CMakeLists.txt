@@ -1343,22 +1343,6 @@ add_custom_command(
     VERBATIM)
 list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/UserAgentStyleSheetsData.cpp)
 
-if (WebCore_USER_AGENT_SCRIPTS)
-    # Necessary variables:
-    # WebCore_USER_AGENT_SCRIPTS containing the JavaScript sources list
-    # WebCore_USER_AGENT_SCRIPTS_DEPENDENCIES containing the source file that will load the scripts to add the proper
-    #   dependency and having them built at the right moment
-
-    MAKE_JS_FILE_ARRAYS(
-        ${WebCore_DERIVED_SOURCES_DIR}/UserAgentScriptsData.cpp
-        ${WebCore_DERIVED_SOURCES_DIR}/UserAgentScripts.h
-        WebCore
-        WebCore_USER_AGENT_SCRIPTS
-        WebCore_USER_AGENT_SCRIPTS_DEPENDENCIES
-    )
-    list(APPEND WebCore_SOURCES ${WebCore_DERIVED_SOURCES_DIR}/UserAgentScriptsData.cpp)
-endif ()
-
 set(FEATURE_DEFINES_JAVASCRIPT "LANGUAGE_JAVASCRIPT ${FEATURE_DEFINES_WITH_SPACE_SEPARATOR}")
 
 set(SETTINGS_TEMPLATES

@@ -44,7 +44,6 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StylePadding.h"
 #include "ThemeAdwaita.h"
-#include "UserAgentScripts.h"
 #include "UserAgentStyleSheets.h"
 #include <wtf/text/Base64.h>
 

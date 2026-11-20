@@ -116,7 +116,9 @@ int main()
             continue;
         }
         double a = 0, b = 0, c = 0, d = 0;
-        if (command == "dump")
+        if (command == "ax")
+            std::printf("%s", page->accessibilityTree().c_str());
+        else if (command == "dump")
             std::printf("%s\n", page->dumpLayout().c_str());
         else if (command == "click" || command == "down" || command == "up" || command == "move") {
             int count = 1;
