@@ -25,8 +25,10 @@
 
 #pragma once
 
-
+#include <WebCore/PlatformExportMacros.h>
 #include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
+#include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
 

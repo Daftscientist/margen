@@ -104,7 +104,6 @@ Ref<DocumentParser> HTMLDocument::createParser()
 void HTMLDocument::addDocumentNamedItem(const AtomString& name, Element& item)
 {
     m_documentNamedItem.add(name, item, *this);
-    addImpureProperty(name);
 }
 
 void HTMLDocument::removeDocumentNamedItem(const AtomString& name, Element& item)

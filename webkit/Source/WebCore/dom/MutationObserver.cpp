@@ -40,6 +40,7 @@
 #include "MutationCallback.h"
 #include "MutationObserverRegistration.h"
 #include "MutationRecord.h"
+#include "NodeDocument.h"
 #include "WindowEventLoop.h"
 #include <algorithm>
 #include <ranges>

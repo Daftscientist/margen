@@ -36,6 +36,7 @@
 #include "HTMLScriptElement.h"
 #include "HTMLTemplateElement.h"
 #include "NodeDocument.h"
+#include "NodeInlines.h"
 #include "ProcessingInstruction.h"
 #include "QualifiedName.h"
 #include "SVGScriptElement.h"

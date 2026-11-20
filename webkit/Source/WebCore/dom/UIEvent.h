@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <WebCore/DOMWindow.h>
 #include <WebCore/Event.h>
 #include <WebCore/EventTimingInteractionID.h>
 #include <WebCore/UIEventInit.h>

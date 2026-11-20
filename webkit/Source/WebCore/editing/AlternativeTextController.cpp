@@ -44,6 +44,7 @@
 #include "FrameDestructionObserverInlines.h"
 #include "HTMLElement.h"
 #include "HTMLTextFormControlElement.h"
+#include "LocalDOMWindow.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "Page.h"

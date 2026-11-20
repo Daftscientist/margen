@@ -509,11 +509,6 @@ RefPtr<SearchPopupMenu> Chrome::createSearchPopupMenu(PopupMenuClient& client) c
     return m_client->createSearchPopupMenu(client);
 }
 
-bool Chrome::requiresFullscreenForVideoPlayback()
-{
-    return m_client->requiresFullscreenForVideoPlayback();
-}
-
 void Chrome::didReceiveDocType(LocalFrame& frame)
 {
 #if !PLATFORM(IOS_FAMILY)

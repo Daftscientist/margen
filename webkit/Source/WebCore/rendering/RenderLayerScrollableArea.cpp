@@ -1965,16 +1965,6 @@ void RenderLayerScrollableArea::scrollByRecursively(const IntSize& delta, Scroll
     }
 }
 
-bool RenderLayerScrollableArea::mockScrollbarsControllerEnabled() const
-{
-    return m_layer.renderer().settings().mockScrollbarsControllerEnabled();
-}
-
-void RenderLayerScrollableArea::logMockScrollbarsControllerMessage(const String& message) const
-{
-    protect(m_layer.renderer().document())->addConsoleMessage(MessageSource::Other, MessageLevel::Debug, makeString("RenderLayer: "_s, message));
-}
-
 String RenderLayerScrollableArea::debugDescription() const
 {
     return m_layer.debugDescription();

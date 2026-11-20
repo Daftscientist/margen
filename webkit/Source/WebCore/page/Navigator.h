@@ -41,19 +41,9 @@ public:
     static Ref<Navigator> create(ScriptExecutionContext* context, LocalDOMWindow& window) { return adoptRef(*new Navigator(context, window)); }
     virtual ~Navigator();
 
-    String appVersion() const;
-    bool cookieEnabled() const;
-    bool javaEnabled() const { return false; }
     const String& userAgent() const final;
     String platform() const final;
     void userAgentChanged();
-    bool onLine() const final;
-    
-#if ENABLE(NAVIGATOR_STANDALONE)
-    bool NODELETE standalone() const;
-#endif
-
-    int NODELETE maxTouchPoints() const;
 
     Page* NODELETE page();
 

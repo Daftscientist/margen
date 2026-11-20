@@ -518,13 +518,11 @@ dom/DocumentMarkerController.cpp @header:RenderStyleGetters
 dom/DocumentOrShadowRootFullscreen.cpp
 dom/DocumentParser.cpp
 dom/DocumentSharedObjectPool.cpp
-dom/DocumentStorageAccess.cpp
 dom/DocumentTouch.cpp @no-unify-when(bundle<=8)
 dom/DocumentType.cpp
 dom/DragEvent.cpp
 dom/Element.cpp @header:RenderStyleGetters
 dom/ElementData.cpp
-dom/ElementInternals.cpp
 dom/ElementRareData.cpp
 dom/ElementTextDirection.cpp
 dom/Event.cpp
@@ -546,8 +544,6 @@ dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
 dom/HashChangeEvent.cpp
 dom/IdTargetObserver.cpp
 dom/IdTargetObserverRegistry.cpp
-dom/IdleCallbackController.cpp
-dom/IdleDeadline.cpp
 dom/ImageOverlay.cpp @header:RenderStyleGetters
 dom/InlineStyleSheetOwner.cpp
 dom/InputEvent.cpp
@@ -601,7 +597,6 @@ dom/SimpleRange.cpp
 dom/SimulatedClick.cpp
 dom/SlotAssignment.cpp @header:RenderStyleGetters
 dom/SpaceSplitString.cpp
-dom/SpeculationRulesMatcher.cpp
 dom/StaticNodeList.cpp
 dom/StaticRange.cpp
 dom/StringCallback.cpp
@@ -643,7 +638,6 @@ editing/ChangeListTypeCommand.cpp
 editing/CharacterRange.cpp
 editing/CompositeEditCommand.cpp @header:RenderStyleGetters
 editing/CreateLinkCommand.cpp
-editing/CustomUndoStep.cpp
 editing/DeleteFromTextNodeCommand.cpp
 editing/DeleteSelectionCommand.cpp @header:RenderStyleGetters
 editing/DictationCommand.cpp
@@ -734,7 +728,6 @@ html/EmailInputType.cpp
 html/EnterKeyHint.cpp
 html/FallbackPopupMenu.cpp
 html/FileInputType.cpp
-html/FormAssociatedCustomElement.cpp
 html/FormAssociatedElement.cpp
 html/FormController.cpp
 html/FormListedElement.cpp
@@ -775,7 +768,6 @@ html/HTMLLabelElement.cpp
 html/HTMLLegendElement.cpp
 html/HTMLLinkElement.cpp
 html/HTMLMapElement.cpp
-html/HTMLMaybeFormAssociatedCustomElement.cpp
 html/HTMLMenuElement.cpp
 html/HTMLMetaElement.cpp
 html/HTMLMeterElement.cpp @header:RenderStyleGetters @cost:5
@@ -826,7 +818,6 @@ html/LazyLoadImageObserver.cpp
 html/LinkIconCollector.cpp
 html/LinkRelAttribute.cpp
 html/MonthInputType.cpp
-html/NavigatorUserActivation.cpp
 html/NumberInputType.cpp @header:RenderStyleGetters @cost:6
 html/PasswordInputType.cpp
 html/PermissionsPolicy.cpp
@@ -849,7 +840,6 @@ html/URLDecomposition.cpp
 html/URLInputType.cpp
 html/URLRegistry.cpp
 html/URLSearchParams.cpp
-html/UserActivation.cpp
 html/ValidatedFormListedElement.cpp
 html/ValidationMessage.cpp @header:RenderStyleGetters @cost:5
 html/WeekInputType.cpp
@@ -1023,7 +1013,6 @@ loader/ResourceLoadObserver.cpp
 loader/ResourceLoadStatistics.cpp
 loader/ResourceLoader.cpp
 loader/SinkDocument.cpp
-loader/SpeculationRules.cpp
 loader/SubresourceIntegrity.cpp
 loader/SubresourceLoader.cpp
 loader/TextResourceDecoder.cpp
@@ -2287,7 +2276,6 @@ svg/graphics/SVGResourceImage.cpp
 svg/graphics/filters/SVGFilterPrimitiveGraph.cpp
 svg/graphics/filters/SVGFilterRenderer.cpp
 svg/properties/SVGAnimatedPropertyBase.cpp
-svg/properties/SVGAnimatedString.cpp
 svg/properties/SVGAnimationAdditiveValueFunctionImpl.cpp
 svg/properties/SVGAttributeAnimator.cpp
 svg/properties/SVGPropertyTraits.cpp @header:RenderStyleGetters

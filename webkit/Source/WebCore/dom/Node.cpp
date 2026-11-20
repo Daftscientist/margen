@@ -169,8 +169,7 @@ static ASCIILiteral stringForRareDataUseType(NodeRareData::UseType useType)
         return "CustomElementReactionQueue"_s;
     case NodeRareData::UseType::CustomElementDefaultARIA:
         return "CustomElementDefaultARIA"_s;
-    case NodeRareData::UseType::FormAssociatedCustomElement:
-        return "FormAssociatedCustomElement"_s;
+
     case NodeRareData::UseType::AttributeMap:
         return "AttributeMap"_s;
     case NodeRareData::UseType::InteractionObserver:

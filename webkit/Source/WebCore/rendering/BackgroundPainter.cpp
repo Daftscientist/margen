@@ -566,11 +566,6 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
             if (!context.paintingDisabled()) {
                 if (m_renderer.element())
                     protect(m_renderer)->element()->setHasEverPaintedImages(true);
-
-                if (RefPtr image = bgImage->cachedImage(); image && image->currentFrameIsComplete(&m_renderer)) {
-                    if (auto styleable = Styleable::fromRenderer(m_renderer))
-                        document().didPaintImage(protect(styleable->element), image, geometry.destinationRect);
-                }
             }
         }
     }

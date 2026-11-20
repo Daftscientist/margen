@@ -1080,44 +1080,6 @@ Ref<CSSStyleDeclaration> LocalDOMWindow::getComputedStyle(Element& element, cons
     return CSSComputedStyleDeclaration::create(resolved.element.releaseNonNull(), resolved.identifier);
 }
 
-RefPtr<CSSRuleList> LocalDOMWindow::getMatchedCSSRules(Element* element, const String& pseudoElement, bool authorOnly) const
-{
-    if (!isCurrentlyDisplayedInFrame())
-        return nullptr;
-
-    Ref document = *this->document();
-    auto pseudoElementIdentifier = CSSSelectorParser::parsePseudoElement(pseudoElement, CSSSelectorParserContext { document });
-    // Reject new features, such as ::highlight(name) and ::file-selector-button.
-    if (pseudoElementIdentifier && !pseudoElementIdentifier->nameOrPart.isNull())
-        pseudoElementIdentifier = std::nullopt;
-    if (!pseudoElementIdentifier && !pseudoElement.isEmpty())
-        return nullptr;
-
-    document->styleScope().flushPendingUpdate();
-
-    unsigned rulesToInclude = Style::Resolver::AuthorCSSRules;
-    if (!authorOnly)
-        rulesToInclude |= Style::Resolver::UAAndUserCSSRules;
-
-    auto matchedRules = document->styleScope().resolver().pseudoStyleRulesForElement(element, pseudoElementIdentifier, rulesToInclude);
-    if (matchedRules.isEmpty())
-        return nullptr;
-
-    bool allowCrossOrigin = document->settings().crossOriginCheckInGetMatchedCSSRulesDisabled();
-
-    auto ruleList = StaticCSSRuleList::create();
-    for (auto& rule : matchedRules) {
-        if (!allowCrossOrigin && !rule->hasDocumentSecurityOrigin())
-            continue;
-        ruleList->rules().append(rule->createCSSOMWrapper());
-    }
-
-    if (ruleList->rules().isEmpty())
-        return nullptr;
-
-    return ruleList;
-}
-
 double LocalDOMWindow::devicePixelRatio() const
 {
     RefPtr frame = this->frame();

@@ -136,7 +136,6 @@
 #include "IOSurfacePool.h"
 #include "IOSurfacePoolIdentifier.h"
 #endif
-#include "ImageBitmap.h"
 #include "ImageBuffer.h"
 #include "ImageBufferAllocator.h"
 #include "ImageBufferBackend.h"
@@ -153,7 +152,6 @@
 #include "Pagination.h"
 #include "PasteboardWriterData.h"
 #include "Pattern.h"
-#include "PerformanceEventTimingCandidate.h"
 #include "PixelBufferFormat.h"
 #include "PlatformGraphicsContext.h"
 #include "Position.h"
@@ -184,7 +182,6 @@
 #include "VisiblePosition.h"
 #include "VisibleSelection.h"
 #include "Widget.h"
-#include "WindowOrWorkerGlobalScope.h"
 #include "WritingDirection.h"
 #include <wtf/JSONValues.h>
 

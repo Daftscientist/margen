@@ -4545,65 +4545,6 @@ bool NODELETE LocalFrameLoaderClient::hasHTMLView() const
     return true;
 }
 
-std::pair<RefPtr<Frame>, CreatedNewPage> createWindow(LocalFrame& openerFrame, FrameLoadRequest&& request, WindowFeatures&& features)
-{
-    ASSERT(!features.dialog || request.frameName().isEmpty());
-    ASSERT(request.resourceRequest().httpMethod() == "GET"_s);
-
-    // FIXME: Provide line number information with respect to the opener's document.
-    if (request.resourceRequest().url().protocolIsJavaScript() && !protect(protect(openerFrame.document())->contentSecurityPolicy())->allowJavaScriptURLs(protect(openerFrame.document())->url().string(), { }, request.resourceRequest().url().string(), nullptr))
-        return { nullptr, CreatedNewPage::No };
-
-    if (!request.frameName().isEmpty() && !isBlankTargetFrameName(request.frameName())) {
-        if (RefPtr frame = openerFrame.loader().findFrameForNavigation(request.frameName(), protect(openerFrame.document()).get())) {
-            if (!isSelfTargetFrameName(request.frameName())) {
-                RefPtr openerWindow = openerFrame.window();
-                if (RefPtr page = frame->page(); page && isInVisibleAndActivePage(openerFrame) && openerWindow && openerWindow->hasTransientActivation())
-                    page->chrome().focus();
-            }
-            frame->updateOpener(openerFrame);
-            return { frame, CreatedNewPage::No };
-        }
-    }
-
-    // Sandboxed frames cannot open new auxiliary browsing contexts.
-    if (isDocumentSandboxed(openerFrame, SandboxFlag::Popups)) {
-        // FIXME: This message should be moved off the console once a solution to https://bugs.webkit.org/show_bug.cgi?id=103274 exists.
-        protect(openerFrame.document())->addConsoleMessage(MessageSource::Security, MessageLevel::Error, makeString("Blocked opening '"_s, request.resourceRequest().url().stringCenterEllipsizedToLength(), "' in a new window because the request was made in a sandboxed frame whose 'allow-popups' permission is not set."_s));
-        return { nullptr, CreatedNewPage::No };
-    }
-
-    // FIXME: Setting the referrer should be the caller's responsibility.
-    String referrer = features.wantsNoReferrer() ? String() :  SecurityPolicy::generateReferrerHeader(openerFrame.document()->referrerPolicy(), request.resourceRequest().url(), openerFrame.loader().outgoingReferrerURL(), OriginAccessPatternsForWebProcess::singleton());
-    if (!referrer.isEmpty())
-        request.resourceRequest().setHTTPReferrer(referrer);
-    FrameLoader::addSameSiteInfoToRequestIfNeeded(request.resourceRequest(), protect(openerFrame.document()).get());
-
-    RefPtr oldPage = openerFrame.page();
-    if (!oldPage)
-        return { nullptr, CreatedNewPage::No };
-
-#if PLATFORM(GTK)
-    features.oldWindowRect = oldPage->chrome().windowRect();
-#endif
-
-    String openedMainFrameName = isBlankTargetFrameName(request.frameName()) ? String() : request.frameName();
-    ShouldOpenExternalURLsPolicy shouldOpenExternalURLsPolicy = shouldOpenExternalURLsPolicyToApply(openerFrame, request);
-    NavigationAction action { request, NavigationType::Other };
-    action.setShouldOpenExternalURLsPolicy(shouldOpenExternalURLsPolicy);
-    action.setNewFrameOpenerPolicy(features.wantsNoOpener() ? NewFrameOpenerPolicy::Suppress : NewFrameOpenerPolicy::Allow);
-    RefPtr page = oldPage->chrome().createWindow(openerFrame, openedMainFrameName, features, action);
-    if (!page)
-        return { nullptr, CreatedNewPage::No };
-
-    Ref frame = page->mainFrame();
-
-    if (!frame->page())
-        return { nullptr, CreatedNewPage::No };
-
-    return { WTF::move(frame), CreatedNewPage::Yes };
-}
-
 // At the moment, we do not actually create a new browsing context / frame. We merely clear properties of the frame
 // (opener, openees, name), so that it appears the same as a new browsing context.
 void FrameLoader::switchBrowsingContextsGroup()

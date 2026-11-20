@@ -24,7 +24,7 @@
 #include "FileChooser.h"
 #include "HTMLFormElement.h"
 #include "HTMLInputElement.h"
-#include "HTMLMaybeFormAssociatedCustomElement.h"
+
 #include "ScriptDisallowedScope.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/NeverDestroyed.h>
@@ -184,8 +184,6 @@ static bool shouldBeUsedForFormSignature(const Element& element)
 {
     if (auto* formControl = dynamicDowncast<HTMLFormControlElement>(element))
         return formControl->shouldSaveAndRestoreFormControlState();
-    if (auto* customElement = dynamicDowncast<HTMLMaybeFormAssociatedCustomElement>(element))
-        return customElement->hasFormAssociatedInterface() || element.isCustomElementUpgradeCandidate();
     return false;
 }
 

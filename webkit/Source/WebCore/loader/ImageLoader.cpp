@@ -61,7 +61,6 @@
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(VIDEO)
-#include "RenderVideo.h"
 #endif
 
 #if ENABLE(SPATIAL_IMAGE_CONTROLS)
@@ -501,11 +500,6 @@ RenderImageResource* ImageLoader::renderImageResource()
 
     if (auto* svgImage = dynamicDowncast<RenderSVGImage>(*renderer))
         return &svgImage->imageResource();
-
-#if ENABLE(VIDEO)
-    if (auto* renderVideo = dynamicDowncast<RenderVideo>(*renderer))
-        return &renderVideo->imageResource();
-#endif
 
     return nullptr;
 }

@@ -1135,16 +1135,6 @@ IntRect RenderListBox::scrollableAreaBoundingBox(bool*) const
     return absoluteBoundingBoxRect();
 }
 
-bool RenderListBox::mockScrollbarsControllerEnabled() const
-{
-    return settings().mockScrollbarsControllerEnabled();
-}
-
-void RenderListBox::logMockScrollbarsControllerMessage(const String& message) const
-{
-    document().addConsoleMessage(MessageSource::Other, MessageLevel::Debug, makeString("RenderListBox: "_s, message));
-}
-
 String RenderListBox::debugDescription() const
 {
     return RenderObject::debugDescription();

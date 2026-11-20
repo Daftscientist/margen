@@ -130,7 +130,7 @@
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLLinkElement.h"
-#include "HTMLMaybeFormAssociatedCustomElement.h"
+
 #include "HTMLMetaElement.h"
 #include "HTMLNameCollection.h"
 #include "HTMLPictureElement.h"
@@ -144,7 +144,6 @@
 #include "HashChangeEvent.h"
 #include <WebCore/HighlightRegistry.h>
 #include "HitTestResult.h"
-#include "IdleCallbackController.h"
 #include "ImageLoader.h"
 #include "ImageOverlayController.h"
 #include "ImportNodeOptions.h"
@@ -246,8 +245,7 @@
 #include "ShadowRoot.h"
 #include "Site.h"
 #include "SleepDisabler.h"
-#include "SpeculationRules.h"
-#include "SpeculationRulesMatcher.h"
+
 #include "StaticNodeList.h"
 #include "StringCallback.h"
 #include "StyleAdjuster.h"
@@ -580,7 +578,6 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
     , ScriptExecutionContext(Type::Document, identifier)
     , FrameDestructionObserver(frame)
     , m_settings(settings)
-    , m_speculationRules(SpeculationRules::create())
     , m_parserContentPolicy(DefaultParserContentPolicy)
     , m_creationURL(url)
     , m_domTreeVersion(++s_globalTreeVersion)
@@ -1376,7 +1373,7 @@ static ALWAYS_INLINE Ref<HTMLElement> createUpgradeCandidateElement(Document& do
         return element;
     }
 
-    Ref element = HTMLMaybeFormAssociatedCustomElement::create(name, document);
+    Ref element = HTMLElement::create(name, document);
     element->setIsCustomElementUpgradeCandidate();
 
     return element;
@@ -2759,10 +2756,6 @@ void Document::resolveStyle(ResolveStyleType type)
 
     if (CheckedPtr styleOriginatedTimelinesController = this->styleOriginatedTimelinesController())
         styleOriginatedTimelinesController->documentDidResolveStyle();
-
-    // Re-evaluate speculation rules after DOM changes that trigger style recalculation.
-    // That helps ensure CSS selector matching works correctly.
-    considerSpeculationRules();
 }
 
 void Document::updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText)
@@ -3714,7 +3707,7 @@ void Document::setVisuallyOrdered()
 Ref<DocumentParser> Document::createParser()
 {
     // FIXME: this should probably pass the frame instead
-    return XMLDocumentParser::create(*this, view() ? XMLDocumentParser::IsInFrameView::Yes : XMLDocumentParser::IsInFrameView::No, m_parserContentPolicy);
+    return XMLDocumentParser::create(*this, m_parserContentPolicy);
 }
 
 bool Document::hasHighlight() const
@@ -4376,120 +4369,6 @@ void Document::updateBaseURL()
         m_baseURL = URL();
 
     invalidateCachedCSSParserContext();
-    considerSpeculationRules();
-}
-
-// https://html.spec.whatwg.org/C#consider-speculative-loads
-void Document::considerSpeculationRules()
-{
-    if (!settings().speculationRulesPrefetchEnabled())
-        return;
-
-    // 1. If document's node navigable is not a top-level traversable, then return.
-    RefPtr frame = this->frame();
-    if (!frame ||  !frame->isMainFrame() || frame->documentIsBeingReplaced() || !frame->window() || !isHTMLDocument() || !m_domWindow)
-        return;
-
-    // 2. If document's consider speculative loads microtask queued is true, then return.
-    if (m_speculationRulesConsiderationScheduled)
-        return;
-
-    // 3. Set document's consider speculative loads microtask queued to true.
-    m_speculationRulesConsiderationScheduled = true;
-    // 4. Queue a microtask given document to run the following steps:
-    eventLoop().queueMicrotask([weakThis = WeakPtr<Document, WeakPtrImplWithEventTargetData> { *this }] {
-        RefPtr protectedThis = weakThis.get();
-        if (!protectedThis)
-            return;
-
-        // 4.1. Set document's consider speculative loads microtask queued to false.
-        protectedThis->m_speculationRulesConsiderationScheduled = false;
-        // 4.2 Run the inner consider speculative loads steps for document.
-        protectedThis->processSpeculationRules();
-    });
-}
-
-// https://html.spec.whatwg.org/C#inner-consider-speculative-loads-steps
-void Document::processSpeculationRules()
-{
-    // 1. If document is not fully active, then return.
-    if (!isFullyActive() || !isHTMLDocument())
-        return;
-
-    RefPtr frame = this->frame();
-    ASSERT(frame);
-
-    // Only scan all anchors if there are rules requiring eager matching
-    // (Immediate/Eager/Moderate). Conservative rules are matched lazily
-    // on user interaction in HTMLAnchorElement::defaultEventHandler().
-    if (speculationRules().hasNonConservativePrefetchRules()) {
-        auto anchors = links();
-        auto iterator = anchors->createIterator(this);
-        for (RefPtr element = iterator.next(); element; element = iterator.next()) {
-            if (RefPtr anchorElement = dynamicDowncast<HTMLAnchorElement>(element.get())) {
-                if (auto prefetchRule = SpeculationRulesMatcher::hasMatchingRule(*this, *anchorElement))
-                    anchorElement->setShouldBePrefetched(prefetchRule->eagerness, WTF::move(prefetchRule->tags), WTF::move(prefetchRule->referrerPolicy));
-            }
-        }
-    }
-    // Prefetch all the URL lists that need to be prefetched immediately
-    // https://html.spec.whatwg.org/C#prefetch-candidate-grouping
-    constexpr bool lowPriority { true };
-
-    struct PrefetchCandidate {
-        Vector<Vector<String>> tagSets;
-        std::optional<ReferrerPolicy> referrerPolicy;
-    };
-
-    HashMap<URL, PrefetchCandidate> urlGroups;
-
-    for (auto [node, rules] : speculationRules().prefetchRules()) {
-        for (const auto& rule : rules) {
-            for (const auto& url : rule.urls) {
-                auto& group = urlGroups.ensure(url, [] {
-                    return PrefetchCandidate { };
-                }).iterator->value;
-
-                group.tagSets.append(rule.tags);
-
-                // Use the first referrer policy encountered for each URL
-                if (!group.referrerPolicy)
-                    group.referrerPolicy = rule.referrerPolicy;
-            }
-        }
-    }
-
-    for (auto& [url, group] : urlGroups) {
-        // 7.2 Let tagsToSend be the result of collecting tags from speculative load candidates given group.
-        // https://html.spec.whatwg.org/C#collect-tags-from-speculative-load-candidates
-        HashSet<String> uniqueTags;
-        bool hasNullTag = false;
-        for (const auto& tags : group.tagSets) {
-            for (const auto& tag : tags) {
-                if (tag.isNull()) {
-                    hasNullTag = true;
-                    continue;
-                }
-                uniqueTags.add(tag);
-            }
-        }
-
-        Vector<String> tagsToSend;
-        tagsToSend.reserveCapacity(uniqueTags.size() + (hasNullTag ? 1 : 0));
-        if (hasNullTag)
-            tagsToSend.append(nullAtom());
-        for (const auto& tag : uniqueTags)
-            tagsToSend.append(tag);
-        std::sort(tagsToSend.begin(), tagsToSend.end(), codePointCompareLessThan);
-
-        // 7.4. Start a referrer-initiated navigational prefetch given document and prefetchRecord.
-        frame->loader().prefetch(url, tagsToSend, group.referrerPolicy, lowPriority);
-    }
-}
-
-SpeculationRules& Document::speculationRules() const
-{
-    return m_speculationRules;
 }
 
 void Document::setBaseURLOverride(const URL& url)
@@ -8244,6 +8123,33 @@ void Document::reveal()
 void Document::transferViewTransitionParams(Document& newDocument)
 {
     newDocument.m_inboundViewTransitionParams = std::exchange(m_inboundViewTransitionParams, nullptr);
+}
+
+void Document::dispatchPageswapEvent(CanTriggerCrossDocumentViewTransition canTriggerCrossDocumentViewTransition)
+{
+    RefPtr<ViewTransition> oldViewTransition;
+
+    auto startTime = MonotonicTime::now();
+    PageSwapEvent::Init swapInit;
+    if (canTriggerCrossDocumentViewTransition == CanTriggerCrossDocumentViewTransition::Yes) {
+        oldViewTransition = ViewTransition::setupCrossDocumentViewTransition(*this);
+        swapInit.viewTransition = oldViewTransition;
+    }
+
+    dispatchWindowEvent(PageSwapEvent::create(eventNames().pageswapEvent, WTF::move(swapInit)), this);
+
+    // FIXME: This should actually defer the navigation, and run the setupViewTransition
+    // (capture the old state) on the next rendering update.
+    // https://html.spec.whatwg.org/multipage/browsing-the-web.html#deactivate-a-document-for-a-cross-document-navigation
+    if (oldViewTransition && oldViewTransition->phase() != ViewTransitionPhase::Done) {
+        oldViewTransition->setupViewTransition();
+
+        // FIXME: This should set the params on the new Document, but it doesn't exist yet.
+        // Store it on the old, and we'll call transferViewTransitionParams soon.
+        m_inboundViewTransitionParams = oldViewTransition->takeViewTransitionParams().moveToUniquePtr();
+        m_inboundViewTransitionParams->startTime = startTime;
+        m_inboundViewTransitionParams->oldDocumentOrigin = &securityOrigin();
+    }
 }
 
 void Document::enqueueSecurityPolicyViolationEvent(SecurityPolicyViolationEventInit&& eventInit)

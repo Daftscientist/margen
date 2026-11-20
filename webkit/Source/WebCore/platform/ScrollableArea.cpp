@@ -43,6 +43,7 @@
 #include "ScrollAnchoringController.h"
 #include "ScrollAnimator.h"
 #include "ScrollbarTheme.h"
+#include "ScrollbarsController.h"
 #include "StyleScrollbarGutter.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -92,13 +93,7 @@ ScrollbarsController& ScrollableArea::scrollbarsController() const
 
 void ScrollableArea::internalCreateScrollbarsController()
 {
-    if (mockScrollbarsControllerEnabled()) {
-        auto mockController = makeUnique<ScrollbarsControllerMock>(const_cast<ScrollableArea&>(*this), [this](const String& message) {
-            logMockScrollbarsControllerMessage(message);
-        });
-        setScrollbarsController(WTF::move(mockController));
-    } else
-        createScrollbarsController();
+    createScrollbarsController();
 }
 
 void ScrollableArea::createScrollbarsController()

@@ -39,7 +39,7 @@
 #include "HTMLFormElement.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLImageElement.h"
-#include "HTMLMaybeFormAssociatedCustomElement.h"
+
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLParserIdioms.h"
@@ -806,7 +806,7 @@ Ref<HTMLElement> HTMLConstructionSite::createHTMLElement(AtomHTMLToken& token)
         // Custom elements are never defined (the registry is parse-only): valid names parse as undefined custom elements.
         auto qualifiedName = qualifiedNameForHTMLTag(token);
         if (Document::validateCustomElementName(token.name()) == CustomElementNameValidationStatus::Valid) {
-            element = HTMLMaybeFormAssociatedCustomElement::create(qualifiedName, ownerDocument);
+            element = HTMLElement::create(qualifiedName, ownerDocument);
             element->setIsCustomElementUpgradeCandidate();
         } else
             element = HTMLUnknownElement::create(qualifiedName, ownerDocument);

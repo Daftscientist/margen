@@ -32,8 +32,6 @@
 
 namespace WebCore {
 
-class DOMSetAdapter;
-
 class HighlightRange : public RefCountedAndCanMakeWeakPtr<HighlightRange> {
 public:
     static Ref<HighlightRange> create(Ref<AbstractRange>&& range)
@@ -64,10 +62,9 @@ class Highlight : public RefCounted<Highlight> {
 public:
     WEBCORE_EXPORT static Ref<Highlight> create(FixedVector<std::reference_wrapper<AbstractRange>>&&);
     static void repaintRange(const AbstractRange&);
-    void clearFromSetLike();
-    bool addToSetLike(AbstractRange&);
-    bool removeFromSetLike(const AbstractRange&);
-    void initializeSetLike(DOMSetAdapter&);
+    void clear();
+    bool add(AbstractRange&);
+    bool remove(const AbstractRange&);
 
     enum class Type : uint8_t { Highlight, SpellingError, GrammarError };
     Type type() const { return m_type; }

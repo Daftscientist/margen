@@ -38,7 +38,6 @@
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "DocumentStorageAccess.h"
 #include "DocumentView.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementInlines.h"
@@ -61,18 +60,14 @@
 #include "LocalFrameView.h"
 #include "Logging.h"
 #include "MouseEvent.h"
-#include "NetworkStorageSession.h"
 #include "NodeRenderStyle.h"
 #include "OrganizationStorageAccessPromptQuirk.h"
 #include "Page.h"
-#include "PlatformMouseEvent.h"
 #include "QuirksData.h"
 #include "RegistrableDomain.h"
 #include "RenderView.h"
-#include "ResourceLoadObserver.h"
 #include "ResourceRequest.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGPathElement.h"
 #include "SVGSVGElement.h"
 #include "Settings.h"
 #include "SpaceSplitString.h"
@@ -1401,186 +1396,10 @@ bool Quirks::shouldNotAutoUpgradeToHTTPSNavigation(const URL& url)
     return shouldNotAutoUpgradeToHTTPSNavigationInternal(url);
 }
 
-// kinja.com and related sites rdar://60601895
-static bool isKinjaLoginAvatarElement(const Element& element)
-{
-    // The click event handler has been found to trigger on a div or
-    // span with these class names, or the svg, or the svg's path.
-    if (element.hasClass() && (element.hasClassName("js_switch-to-burner-login"_s)
-        || element.hasClassName("js_header-userbutton"_s)
-        || element.hasClassName("sc-1il3uru-3"_s) || element.hasClassName("cIhKfd"_s)
-        || element.hasClassName("iyvn34-0"_s) || element.hasClassName("bYIjtl"_s))) {
-        return true;
-    }
-
-    RefPtr<const Element> svgElement;
-    if (is<SVGSVGElement>(element))
-        svgElement = element;
-    else if (is<SVGPathElement>(element) && is<SVGSVGElement>(element.parentElement()))
-        svgElement = element.parentElement();
-
-    return svgElement && svgElement->attributeWithoutSynchronization(HTMLNames::aria_labelAttr) == "UserFilled icon"_s;
-}
-
-// teams.microsoft.com https://bugs.webkit.org/show_bug.cgi?id=219505
-bool Quirks::isMicrosoftTeamsRedirectURL(const URL& url)
-{
-    return url.host() == "teams.microsoft.com"_s && url.query().contains("Retried+3+times+without+success"_s);
-}
-
-static bool isStorageAccessQuirkDomainAndElement(const URL& url, const Element& element)
-{
-    // Microsoft Teams login case.
-    // FIXME(218779): Remove this quirk once microsoft.com completes their login flow redesign.
-    if (url.host() == "www.microsoft.com"_s) {
-        return element.hasClass()
-        && (element.hasClassName("glyph_signIn_circle"_s)
-        || element.hasClassName("mectrl_headertext"_s)
-        || element.hasClassName("mectrl_header"_s));
-    }
-    // Sony Network Entertainment login case.
-    // FIXME(218760): Remove this quirk once playstation.com completes their login flow redesign.
-    if (url.host() == "www.playstation.com"_s || url.host() == "my.playstation.com"_s) {
-        return element.hasClass()
-        && (element.hasClassName("web-toolbar__signin-button"_s)
-        || element.hasClassName("web-toolbar__signin-button-label"_s)
-        || element.hasClassName("sb-signin-button"_s));
-    }
-
-    return false;
-}
-
-// playstation.com - rdar://72062985
-bool Quirks::hasStorageAccessForAllLoginDomains(const HashSet<RegistrableDomain>& loginDomains, const RegistrableDomain& topFrameDomain)
-{
-    for (auto& loginDomain : loginDomains) {
-        if (!ResourceLoadObserver::singleton().hasCrossPageStorageAccess(loginDomain, topFrameDomain))
-            return false;
-    }
-    return true;
-}
-
-Quirks::StorageAccessResult Quirks::requestStorageAccessAndHandleClick(CompletionHandler<void(ShouldDispatchClick)>&& completionHandler) const
-{
-    RefPtr document = m_document.get();
-    auto firstPartyDomain = RegistrableDomain(topDocumentURL());
-    auto domainsInNeedOfStorageAccess = NetworkStorageSession::subResourceDomainsInNeedOfStorageAccessForFirstParty(firstPartyDomain);
-    if (!domainsInNeedOfStorageAccess || domainsInNeedOfStorageAccess.value().isEmpty()) {
-        completionHandler(ShouldDispatchClick::No);
-        return Quirks::StorageAccessResult::ShouldNotCancelEvent;
-    }
-
-    if (hasStorageAccessForAllLoginDomains(*domainsInNeedOfStorageAccess, firstPartyDomain)) {
-        completionHandler(ShouldDispatchClick::No);
-        return Quirks::StorageAccessResult::ShouldNotCancelEvent;
-    }
-
-    auto domainInNeedOfStorageAccess = RegistrableDomain(*domainsInNeedOfStorageAccess.value().begin().get());
-
-    if (!document) {
-        completionHandler(ShouldDispatchClick::No);
-        return Quirks::StorageAccessResult::ShouldNotCancelEvent;
-    }
-
-    document->addConsoleMessage(MessageSource::Other, MessageLevel::Info, makeString("requestStorageAccess is invoked on behalf of domain \""_s, domainInNeedOfStorageAccess.string(), "\""_s));
-    DocumentStorageAccess::requestStorageAccessForNonDocumentQuirk(*document, WTF::move(domainInNeedOfStorageAccess), [firstPartyDomain, domainInNeedOfStorageAccess, completionHandler = WTF::move(completionHandler)](StorageAccessWasGranted storageAccessGranted) mutable {
-        if (storageAccessGranted == StorageAccessWasGranted::No) {
-            completionHandler(ShouldDispatchClick::Yes);
-            return;
-        }
-
-        ResourceLoadObserver::singleton().setDomainsWithCrossPageStorageAccess({ { firstPartyDomain, Vector<RegistrableDomain> { domainInNeedOfStorageAccess } } }, [completionHandler = WTF::move(completionHandler)] () mutable {
-            completionHandler(ShouldDispatchClick::Yes);
-        });
-    });
-    return Quirks::StorageAccessResult::ShouldCancelEvent;
-}
 
 static bool isProbablyRegistrableDomainForBrand(const RegistrableDomain& domain, const String& brandName)
 {
     return PublicSuffixStore::singleton().topPrivatelyControlledDomain(domain.string()).startsWithIgnoringASCIICase(makeString(brandName, "."_s));
-}
-
-void Quirks::triggerOptionalStorageAccessIframeQuirk(const URL& frameURL, CompletionHandler<void()>&& completionHandler) const
-{
-    if (RefPtr document = m_document.get()) {
-        if (document->frame() && !m_document->frame()->isMainFrame()) {
-            Ref mainFrame = document->frame()->mainFrame();
-            if (RefPtr localMainFrame = dynamicDowncast<LocalFrame>(mainFrame); localMainFrame && localMainFrame->document()) {
-                protect(localMainFrame->document())->quirks().triggerOptionalStorageAccessIframeQuirk(frameURL, WTF::move(completionHandler));
-                return;
-            }
-        }
-
-        bool isMSOLoginButNotMSTeams = document->url().hasQuery() && document->url().host() == "login.microsoftonline.com"_s && !document->url().query().contains("redirect_uri=https%3A%2F%2Fteams.microsoft.com"_s);
-        bool isProbablyGoogleCCTLD = isProbablyRegistrableDomainForBrand(RegistrableDomain { document->url() }, "google"_s);
-        bool isGoogleMyAccountForProfilePicture = isProbablyGoogleCCTLD && frameURL.hasQuery() && frameURL.host() == "myaccount.google.com"_s && frameURL.query().contains("startPath=profile-picture"_s);
-        RegistrableDomain frameDomain { frameURL };
-        if (isGoogleMyAccountForProfilePicture || (!isMSOLoginButNotMSTeams && subFrameDomainsForStorageAccessQuirk().contains(frameDomain))) {
-            return DocumentStorageAccess::requestStorageAccessForNonDocumentQuirk(*document, WTF::move(frameDomain), [completionHandler = WTF::move(completionHandler)](StorageAccessWasGranted) mutable {
-                completionHandler();
-            });
-        }
-    }
-    completionHandler();
-}
-
-// rdar://64549429
-Quirks::StorageAccessResult Quirks::triggerOptionalStorageAccessQuirk(Element& element, const PlatformMouseEvent& platformEvent, const AtomString& eventType, int detail, Element* relatedTarget, bool isParentProcessAFullWebBrowser, IsSyntheticClick isSyntheticClick) const
-{
-    if (!DeprecatedGlobalSettings::trackingPreventionEnabled() || !isParentProcessAFullWebBrowser)
-        return Quirks::StorageAccessResult::ShouldNotCancelEvent;
-
-    QUIRKS_EARLY_RETURN_IF_DISABLED_WITH_VALUE(Quirks::StorageAccessResult::ShouldNotCancelEvent);
-
-    RegistrableDomain domain { protect(m_document)->url() };
-
-    static NeverDestroyed<HashSet<RegistrableDomain>> kinjaQuirks = [] {
-        HashSet<RegistrableDomain> set;
-        set.add(RegistrableDomain::uncheckedCreateFromRegistrableDomainString("jalopnik.com"_s));
-        set.add(RegistrableDomain::uncheckedCreateFromRegistrableDomainString("kotaku.com"_s));
-        set.add(RegistrableDomain::uncheckedCreateFromRegistrableDomainString("theroot.com"_s));
-        set.add(RegistrableDomain::uncheckedCreateFromRegistrableDomainString("theinventory.com"_s));
-        return set;
-    }();
-    static NeverDestroyed kinjaURL = URL { "https://kinja.com"_str };
-    static NeverDestroyed<RegistrableDomain> kinjaDomain { kinjaURL };
-
-    static NeverDestroyed<RegistrableDomain> youTubeDomain = RegistrableDomain::uncheckedCreateFromRegistrableDomainString("youtube.com"_s);
-
-    if (isAnyClick(eventType)) {
-        RefPtr document = m_document.get();
-        if (!document)
-            return Quirks::StorageAccessResult::ShouldNotCancelEvent;
-
-        // Embedded YouTube case.
-        if (element.hasClass() && domain == youTubeDomain && !document->isTopDocument() && ResourceLoadObserver::singleton().hasHadUserInteraction(youTubeDomain)) {
-            if (element.hasClassName("ytp-watch-later-icon"_s))
-                DocumentStorageAccess::requestStorageAccessForDocumentQuirk(*document, [](StorageAccessWasGranted) { });
-            return Quirks::StorageAccessResult::ShouldNotCancelEvent;
-        }
-
-        // Kinja login case.
-        if (kinjaQuirks.get().contains(domain) && isKinjaLoginAvatarElement(element)) {
-            if (ResourceLoadObserver::singleton().hasHadUserInteraction(kinjaDomain)) {
-                DocumentStorageAccess::requestStorageAccessForNonDocumentQuirk(*document, kinjaDomain.get().isolatedCopy(), [](StorageAccessWasGranted) { });
-                return Quirks::StorageAccessResult::ShouldNotCancelEvent;
-            }
-        }
-
-        // If the click is synthetic, the user has already gone through the storage access flow and we should not request again.
-        if (isStorageAccessQuirkDomainAndElement(document->url(), element) && isSyntheticClick == IsSyntheticClick::No) {
-            return requestStorageAccessAndHandleClick([element = WeakPtr { element }, platformEvent, eventType, detail, relatedTarget = WeakPtr { relatedTarget }] (ShouldDispatchClick shouldDispatchClick) mutable {
-                RefPtr protectedElement = element.get();
-                if (!protectedElement)
-                    return;
-
-                if (shouldDispatchClick == ShouldDispatchClick::Yes)
-                    protectedElement->dispatchMouseEvent(platformEvent, eventType, detail, RefPtr { relatedTarget.get() }.get(), IsSyntheticClick::Yes);
-            });
-        }
-    }
-    return Quirks::StorageAccessResult::ShouldNotCancelEvent;
 }
 
 // youtube.com rdar://66242343

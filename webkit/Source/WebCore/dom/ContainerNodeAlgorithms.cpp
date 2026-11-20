@@ -86,25 +86,6 @@ void notifyChildNodeInserted(ContainerNode& parentOfInsertedTree, Node& node, No
         notifyNodeInsertedIntoTree(parentOfInsertedTree, node, treeScopeChange);
 }
 
-inline RemovedSubtreeObservability NODELETE observabilityOfRemovedNode(Node& node)
-{
-    bool isRootOfRemovedTree = !node.parentNode();
-    return node.refCount() > 1 && !isRootOfRemovedTree ? RemovedSubtreeObservability::MaybeObservableByRefPtr : RemovedSubtreeObservability::NotObservable;
-}
-
-inline RemovedSubtreeObservability NODELETE observabilityOfRemovedShadowRoot(ShadowRoot& shadowRoot)
-{
-    constexpr unsigned referenceCountHeldByThisRemoval = 2;
-    ASSERT(!shadowRoot.parentNode());
-    ASSERT_WITH_SECURITY_IMPLICATION(shadowRoot.refCount() >= referenceCountHeldByThisRemoval);
-    return shadowRoot.refCount() > referenceCountHeldByThisRemoval ? RemovedSubtreeObservability::MaybeObservableByRefPtr : RemovedSubtreeObservability::NotObservable;
-}
-
-inline void NODELETE updateObservability(RemovedSubtreeObservability& currentObservability, RemovedSubtreeObservability newStatus)
-{
-    if (newStatus == RemovedSubtreeObservability::MaybeObservableByRefPtr)
-        currentObservability = newStatus;
-}
 
 static RemovedSubtreeResult notifyNodeRemovedFromDocument(ContainerNode& oldParentOfRemovedTree, TreeScopeChange treeScopeChange, Node& node)
 {
@@ -112,23 +93,19 @@ static RemovedSubtreeResult notifyNodeRemovedFromDocument(ContainerNode& oldPare
     ASSERT(oldParentOfRemovedTree.isConnected());
     ASSERT(node.isConnected());
 
-    RemovedSubtreeObservability observability = RemovedSubtreeObservability::NotObservable;
     auto canDelayNodeDeletion = ContainerNode::CanDelayNodeDeletion::Yes;
     unsigned subTreeSize = 0;
     for (RefPtr currentNode = node; currentNode; currentNode = NodeTraversal::next(*currentNode)) {
         ++subTreeSize;
         currentNode->removingSteps(Node::RemovalType { /* disconnectedFromDocument */ true, treeScopeChange == TreeScopeChange::Changed }, oldParentOfRemovedTree);
         updateCanDelayNodeDeletion(canDelayNodeDeletion, AsyncNodeDeletionQueue::canNodeBeDeletedAsync(*currentNode));
-        updateObservability(observability, observabilityOfRemovedNode(*currentNode));
         if (RefPtr root = currentNode->shadowRoot()) {
-            updateObservability(observability, observabilityOfRemovedShadowRoot(*root));
-            auto [shadowTreeSize, newObservability, canBeDelayed] = notifyNodeRemovedFromDocument(oldParentOfRemovedTree, TreeScopeChange::DidNotChange, *root);
+            auto [shadowTreeSize, canBeDelayed] = notifyNodeRemovedFromDocument(oldParentOfRemovedTree, TreeScopeChange::DidNotChange, *root);
             subTreeSize += shadowTreeSize;
             updateCanDelayNodeDeletion(canDelayNodeDeletion, canBeDelayed);
-            updateObservability(observability, newObservability);
         }
     }
-    return { subTreeSize, observability, canDelayNodeDeletion };
+    return { subTreeSize, canDelayNodeDeletion };
 }
 
 static RemovedSubtreeResult notifyNodeRemovedFromTree(ContainerNode& oldParentOfRemovedTree, TreeScopeChange treeScopeChange, Node& node)
@@ -137,21 +114,17 @@ static RemovedSubtreeResult notifyNodeRemovedFromTree(ContainerNode& oldParentOf
     ASSERT(!oldParentOfRemovedTree.isConnected());
     unsigned subTreeSize = 0;
     auto canDelayNodeDeletion = ContainerNode::CanDelayNodeDeletion::Yes;
-    RemovedSubtreeObservability observability = RemovedSubtreeObservability::NotObservable;
     for (RefPtr currentNode = node; currentNode; currentNode = NodeTraversal::next(*currentNode)) {
         ++subTreeSize;
         currentNode->removingSteps(Node::RemovalType { /* disconnectedFromDocument */ false, treeScopeChange == TreeScopeChange::Changed }, oldParentOfRemovedTree);
         updateCanDelayNodeDeletion(canDelayNodeDeletion, AsyncNodeDeletionQueue::canNodeBeDeletedAsync(*currentNode));
-        updateObservability(observability, observabilityOfRemovedNode(*currentNode));
         if (RefPtr root = currentNode->shadowRoot()) {
-            updateObservability(observability, observabilityOfRemovedShadowRoot(*root));
-            auto [shadowTreeSize, newObservability, canBeDelayed] = notifyNodeRemovedFromTree(oldParentOfRemovedTree, TreeScopeChange::DidNotChange, *root);
+            auto [shadowTreeSize, canBeDelayed] = notifyNodeRemovedFromTree(oldParentOfRemovedTree, TreeScopeChange::DidNotChange, *root);
             subTreeSize += shadowTreeSize;
             updateCanDelayNodeDeletion(canDelayNodeDeletion, canBeDelayed);
-            updateObservability(observability, newObservability);
         }
     }
-    return { subTreeSize, observability, canDelayNodeDeletion };
+    return { subTreeSize, canDelayNodeDeletion };
 }
 
 RemovedSubtreeResult notifyChildNodeRemoved(ContainerNode& oldParentOfRemovedTree, Node& child)

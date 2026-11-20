@@ -212,7 +212,7 @@ class SelectorQueryCache;
 class Settings;
 class SleepDisabler;
 class SpaceSplitString;
-class SpeculationRules;
+
 class StringCallback;
 class StyleOriginatedTimelinesController;
 class StyleSheet;
@@ -822,11 +822,6 @@ public:
     const AtomString& baseTarget() const LIFETIME_BOUND { return m_baseTarget; }
     HTMLBaseElement* NODELETE firstBaseElement() const;
     void processBaseElement();
-
-    // https://wicg.github.io/nav-speculation/speculation-rules.html#consider-speculation
-    void considerSpeculationRules();
-    void processSpeculationRules();
-    SpeculationRules& NODELETE speculationRules() const;
 
     URL baseURLForComplete(const URL& baseURLOverride) const;
     WEBCORE_EXPORT URL parseURL(const String&) const final;
@@ -2099,8 +2094,6 @@ private:
 
     const std::unique_ptr<Quirks> m_quirks;
 
-    const Ref<SpeculationRules> m_speculationRules;
-    bool m_speculationRulesConsiderationScheduled { false };
 
     RefPtr<LocalDOMWindow> m_domWindow;
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_contextDocument;

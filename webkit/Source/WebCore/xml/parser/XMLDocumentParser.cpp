@@ -40,7 +40,6 @@
 #include "ImageLoader.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
-#include "PendingScript.h"
 #include "ProcessingInstruction.h"
 #include "ResourceError.h"
 #include "ResourceRequest.h"
@@ -49,7 +48,6 @@
 #include "SVGForeignObjectElement.h"
 #include "SVGNames.h"
 #include "SVGStyleElement.h"
-#include "ScriptElement.h"
 #include "StyleDocumentScope.h"
 #include "TextResourceDecoder.h"
 #include "XMLNSNames.h"
@@ -122,11 +120,6 @@ void XMLDocumentParser::append(RefPtr<StringImpl>&& inputSource)
     if (isStopped() || m_sawXSLTransform)
         return;
 
-    if (m_parserPaused) {
-        m_pendingSrc.append(source);
-        return;
-    }
-
     doWrite(source);
 }
 
@@ -179,7 +172,6 @@ bool XMLDocumentParser::updateLeafTextNode()
 
 void XMLDocumentParser::detach()
 {
-    m_scriptWaitingForStylesheets = nullptr;
     clearCurrentNodeStack();
     ScriptableDocumentParser::detach();
 }
@@ -195,10 +187,6 @@ void XMLDocumentParser::end()
     // doEnd() call above can detach the parser and null out its document.
     // In that case, we just bail out.
     if (isDetached())
-        return;
-
-    // doEnd() could process a script tag, thus pausing parsing.
-    if (m_parserPaused)
         return;
 
     if (m_sawError && !isStopped()) {
@@ -236,67 +224,13 @@ void XMLDocumentParser::finish()
 
     Ref<XMLDocumentParser> protectedThis(*this);
 
-    if (m_parserPaused)
-        m_finishCalled = true;
-    else
-        end();
+    end();
 }
 
 void XMLDocumentParser::insertErrorMessageBlock()
 {
     ASSERT(m_xmlErrors);
     m_xmlErrors->insertErrorMessageBlock();
-}
-
-void XMLDocumentParser::notifyFinished(PendingScript& pendingScript)
-{
-    ASSERT(&pendingScript == m_pendingScript.get());
-
-    // JavaScript can detach this parser, make sure it's kept alive even if detached.
-    Ref<XMLDocumentParser> protectedThis(*this);
-
-    m_pendingScript = nullptr;
-    pendingScript.clearClient();
-
-    pendingScript.element().executePendingScript(pendingScript);
-
-    if (!isDetached() && !m_requestingScript)
-        resumeParsing();
-}
-
-bool XMLDocumentParser::hasScriptsWaitingForStylesheets() const
-{
-    return !!m_scriptWaitingForStylesheets;
-}
-
-void XMLDocumentParser::executeScriptsWaitingForStylesheets()
-{
-    ASSERT(!isDetached());
-
-    RefPtr document = this->document();
-    if (document->styleScope().hasPendingSheets())
-        return;
-
-    ASSERT(m_scriptWaitingForStylesheets);
-
-    RefPtr pendingScript = std::exchange(m_scriptWaitingForStylesheets, nullptr);
-    if (!pendingScript)
-        return;
-
-    pendingScript->element().executePendingScript(*pendingScript);
-
-    if (!isDetached() && !m_requestingScript)
-        resumeParsing();
-}
-
-void XMLDocumentParser::pauseParsing()
-{
-    ASSERT(!m_parserPaused);
-
-    if (m_parsingFragment)
-        return;
-
-    m_parserPaused = true;
 }
 
 struct XMLParsingNamespaces {

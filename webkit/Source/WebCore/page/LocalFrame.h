@@ -300,8 +300,6 @@ public:
     void documentURLOrOriginDidChange();
     void dispatchLoadEventToParent();
 
-    void storageAccessExceptionReceivedForDomain(const RegistrableDomain&);
-    bool requestSkipUserActivationCheckForStorageAccess(const RegistrableDomain&);
 
     String customUserAgent() const final;
     String customUserAgentAsSiteSpecificQuirks() const final;
@@ -391,7 +389,7 @@ private:
     SandboxFlags m_sandboxFlags;
     ReferrerPolicy m_parentFrameOrOpenerReferrerPolicy;
     const UniqueRef<EventHandler> m_eventHandler;
-    std::unique_ptr<HashSet<RegistrableDomain>> m_storageAccessExceptionDomains;
+
 };
 
 WTF::TextStream& operator<<(WTF::TextStream&, const LocalFrame&);

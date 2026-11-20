@@ -69,9 +69,6 @@ void ProcessWarming::prewarmGlobally()
     // Prewarms user agent stylesheet.
     Style::UserAgentStyle::initDefaultStyleSheet();
     MQ::Features::allSchemas();
-    
-    // Prewarms JS VM.
-    commonVM();
 
     // Prewarm font cache
     FontCache::prewarmGlobally();

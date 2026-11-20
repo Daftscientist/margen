@@ -143,7 +143,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/WebAnimationUtilities.h
 
 
-    bindings/IDLTypes.h
 
 
 
@@ -376,7 +375,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DocumentResourceLoader.h
     dom/DocumentSecurityOrigin.h
     dom/DocumentSettingsValues.h
-    dom/DocumentStorageAccess.h
     dom/DocumentType.h
     dom/DocumentView.h
     dom/DocumentWindow.h
@@ -637,7 +635,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLLegendElement.h
     html/HTMLLinkElement.h
     html/HTMLMapElement.h
-    html/HTMLMaybeFormAssociatedCustomElement.h
     html/HTMLMenuElement.h
     html/HTMLMetaElement.h
     html/HTMLModElement.h
@@ -883,7 +880,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/ResourceLoaderOptions.h
     loader/ResourceLoaderTypes.h
     loader/ShouldTreatAsContinuingLoad.h
-    loader/SpeculationRules.h
     loader/SubresourceLoader.h
     loader/SubstituteData.h
     loader/SubstituteResource.h
@@ -920,7 +916,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/AutoplayEvent.h
     page/AutoplayPolicy.h
     page/AutoscrollController.h
-    page/CacheStorageProvider.h
     page/CaptionUserPreferences.h
     page/CaptionUserPreferencesMediaAF.h
     page/Chrome.h
@@ -1156,7 +1151,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/MIMETypeRegistry.h
     platform/MainThreadSharedTimer.h
     platform/MediaDescription.h
-    platform/MediaPromiseTypes.h
     platform/MediaSample.h
     platform/MediaSelectionOption.h
     platform/MediaSessionGroupIdentifier.h
@@ -1307,7 +1301,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/AnimationFrameRate.h
     platform/graphics/AudioTrackPrivate.h
     platform/graphics/AudioTrackPrivateClient.h
-    platform/graphics/AudioVideoRenderer.h
     platform/graphics/BezierUtilities.h
     platform/graphics/BifurcatedGraphicsContext.h
     platform/graphics/BitmapImage.h

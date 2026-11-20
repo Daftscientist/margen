@@ -23,14 +23,15 @@
 #include "config.h"
 #include "Navigator.h"
 
-#include "CookieJar.h"
+
 #include "DocumentQuirks.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameLoaderClient.h"
-#include "PlatformStrategies.h"
-#include "ResourceLoadObserver.h"
+#include "DocumentPage.h"
+#include "Page.h"
+
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include <optional>
@@ -51,23 +52,11 @@ Navigator::Navigator(ScriptExecutionContext* context, LocalDOMWindow& window)
 
 Navigator::~Navigator() = default;
 
-String Navigator::appVersion() const
-{
-    RefPtr frame = this->frame();
-    if (!frame)
-        return String();
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logNavigatorAPIAccessed(*protect(frame->document()), NavigatorAPIsAccessed::AppVersion);
-    return NavigatorBase::appVersion();
-}
-
 const String& Navigator::userAgent() const
 {
     RefPtr frame = this->frame();
     if (!frame || !frame->page())
         return m_userAgent;
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logNavigatorAPIAccessed(*protect(frame->document()), NavigatorAPIsAccessed::UserAgent);
 
 #if PLATFORM(IOS_FAMILY)
     if (RefPtr document = frame->document(); document && document->quirks().needsChromeOSNavigatorUserAgentQuirk(*document)) {
@@ -100,44 +89,6 @@ void Navigator::userAgentChanged()
     m_userAgent = String();
 }
 
-bool Navigator::onLine() const
-{
-    return platformStrategies()->loaderStrategy()->isOnLine();
-}
-
-bool Navigator::cookieEnabled() const
-{
-    RefPtr frame = this->frame();
-    if (!frame)
-        return false;
-
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logNavigatorAPIAccessed(*protect(frame->document()), NavigatorAPIsAccessed::CookieEnabled);
-
-    RefPtr page = frame->page();
-    if (!page)
-        return false;
-
-    if (!page->settings().cookieEnabled())
-        return false;
-
-    RefPtr document = frame->document();
-    if (!document)
-        return false;
-
-    return page->cookieJar().cookiesEnabled(*document);
-}
-
-#if ENABLE(NAVIGATOR_STANDALONE)
-
-bool Navigator::standalone() const
-{
-    auto* frame = this->frame();
-    return frame && frame->settings().standalone();
-}
-
-#endif
-
 Page* Navigator::page()
 {
     auto* frame = this->frame();
@@ -154,17 +105,6 @@ Document* Navigator::document()
 {
     auto* frame = this->frame();
     return frame ? frame->document() : nullptr;
-}
-
-int Navigator::maxTouchPoints() const
-{
-#if ENABLE(IOS_TOUCH_EVENTS) && !PLATFORM(MACCATALYST)
-    RefPtr document = this->document();
-    if (!document || !document->quirks().needsZeroMaxTouchPointsQuirk())
-        return 5;
-#endif
-
-    return 0;
 }
 
 } // namespace WebCore

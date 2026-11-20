@@ -79,8 +79,6 @@ static String elementURL(Element& element)
         return element.attributeWithoutSynchronization(HTMLNames::srcAttr);
     if (is<SVGImageElement>(element))
         return element.attributeWithoutSynchronization(XLinkNames::hrefAttr);
-    if (is<HTMLEmbedElement>(element) || is<HTMLObjectElement>(element))
-        return element.imageSourceURL();
     return nullString();
 }
 

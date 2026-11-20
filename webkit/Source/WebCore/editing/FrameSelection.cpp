@@ -2626,12 +2626,6 @@ static RefPtr<HTMLFormElement> scanForForm(Element* start)
             return form;
         if (element->isFormListedElement())
             return element->asFormListedElement()->form();
-        if (RefPtr frameElement = dynamicDowncast<HTMLFrameElementBase>(element)) {
-            if (RefPtr contentDocument = frameElement->contentDocument()) {
-                if (RefPtr frameResult = scanForForm(protect(contentDocument->documentElement())))
-                    return frameResult;
-            }
-        }
     }
     return nullptr;
 }

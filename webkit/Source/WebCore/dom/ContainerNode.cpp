@@ -112,7 +112,7 @@ ALWAYS_INLINE auto ContainerNode::removeAllChildrenWithScriptAssertion(ChildChan
 
     if (isDocumentFragmentForInnerOuterHTML()) [[unlikely]] {
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
-        RELEASE_ASSERT(!connectedSubframeCount() && !hasRareData() && !wrapper());
+        RELEASE_ASSERT(!connectedSubframeCount() && !hasRareData());
         bool hadElementChild = false;
         while (RefPtr child = m_firstChild.get()) {
             hadElementChild |= is<Element>(*child);
@@ -172,12 +172,10 @@ ALWAYS_INLINE auto ContainerNode::removeAllChildrenWithScriptAssertion(ChildChan
                 hadElementChild = true;
 
             removeBetween(nullptr, protect(child->nextSibling()).get(), *child);
-            auto [subTreeSize, subtreeObservability, subtreeCanDelayNodeDeletion] = notifyChildNodeRemoved(*this, *child);
+            auto [subTreeSize, subtreeCanDelayNodeDeletion] = notifyChildNodeRemoved(*this, *child);
             treeSize += subTreeSize;
             ASSERT(subtreeCanDelayNodeDeletion != CanDelayNodeDeletion::Unknown);
             updateCanDelayNodeDeletion(canDelayNodeDeletion, subtreeCanDelayNodeDeletion);
-            if (source == ChildChange::Source::API && subtreeObservability == RemovedSubtreeObservability::MaybeObservableByRefPtr)
-                willCreatePossiblyOrphanedTreeByRemoval(*child);
         }
 
         childChange.affectsElements = hadElementChild ? ContainerNode::ChildChange::AffectsElements::Yes : ContainerNode::ChildChange::AffectsElements::No;
@@ -248,7 +246,6 @@ ALWAYS_INLINE bool ContainerNode::removeNodeWithScriptAssertion(Node& childToRem
 
     auto childChange = makeChildChangeForRemoval(childToRemove, source);
 
-    RemovedSubtreeObservability subtreeObservability;
     {
         WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
@@ -266,11 +263,8 @@ ALWAYS_INLINE bool ContainerNode::removeNodeWithScriptAssertion(Node& childToRem
         RefPtr nextSibling = childToRemove.nextSibling();
 
         removeBetween(previousSibling.get(), nextSibling.get(), childToRemove);
-        subtreeObservability = notifyChildNodeRemoved(*this, childToRemove).removedSubtreeObservability;
+        notifyChildNodeRemoved(*this, childToRemove);
     }
-
-    if (source == ChildChange::Source::API && subtreeObservability == RemovedSubtreeObservability::MaybeObservableByRefPtr)
-        willCreatePossiblyOrphanedTreeByRemoval(childToRemove);
 
     ASSERT_WITH_SECURITY_IMPLICATION(!document().selection().selection().isOrphan());
 
@@ -1061,7 +1055,7 @@ void ContainerNode::parserAppendChild(Node& newChild)
 void ContainerNode::parserAppendChildIntoIsolatedTree(Node& newChild)
 {
     ASSERT(!inRenderedDocument());
-    ASSERT(!newChild.traverseToRootNode().wrapper());
+
     ASSERT(!newChild.parentNode()); // Use appendChild if you need to handle reparenting (and want DOM mutation events).
     ASSERT(is<Element>(*this) || is<DocumentFragment>(*this)); // Only Element calls parserNotifyChildrenChanged
     ASSERT(is<DocumentFragment>(*this) || !isParsingChildrenFinished());
@@ -1079,7 +1073,7 @@ void ContainerNode::parserAppendChildIntoIsolatedTree(Node& newChild)
 void ContainerNode::parserNotifyChildrenChanged()
 {
     ASSERT(!inRenderedDocument());
-    ASSERT(!traverseToRootNode().wrapper());
+
     ASSERT(is<Element>(*this));
     ASSERT(hasHeldBackChildrenChanged());
     clearHasHeldBackChildrenChanged();

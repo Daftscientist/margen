@@ -1010,7 +1010,7 @@ void ApplyStyleCommand::applyInlineStyleToPushDown(Node& node, EditingStyle* sty
 {
     protect(node.document())->updateStyleIfNeeded();
 
-    if (!style || style->isEmpty() || !node.renderer() || is<HTMLIFrameElement>(node))
+    if (!style || style->isEmpty() || !node.renderer())
         return;
 
     RefPtr newInlineStyle = style;

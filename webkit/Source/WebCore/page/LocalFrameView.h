@@ -886,8 +886,6 @@ private:
 #endif
 
     bool usesCompositedScrolling() const final;
-    bool NODELETE mockScrollbarsControllerEnabled() const final;
-    void logMockScrollbarsControllerMessage(const String&) const final;
 
     bool canShowNonOverlayScrollbars() const final;
 

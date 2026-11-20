@@ -115,13 +115,5 @@ File* DataTransferItem::getAsFile() const
     return m_file;
 }
 
-RefPtr<FileSystemEntry> DataTransferItem::getAsEntry(ScriptExecutionContext& context) const
-{
-    RefPtr file = getAsFile();
-    if (!file)
-        return nullptr;
-
-    return DOMFileSystem::createEntryForFile(context, file.releaseNonNull());
-}
 
 } // namespace WebCore

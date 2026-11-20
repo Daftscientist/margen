@@ -49,8 +49,6 @@ Document* MainThreadStylePropertyMapReadOnly::documentFromContext(ScriptExecutio
 {
     ASSERT(isMainThread());
 
-    if (auto* paintWorklet = dynamicDowncast<PaintWorkletGlobalScope>(context))
-        return paintWorklet->responsibleDocument();
     return &downcast<Document>(context);
 }
 

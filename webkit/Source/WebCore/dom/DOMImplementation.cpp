@@ -157,7 +157,6 @@ Ref<Document> DOMImplementation::createDocument(const String& contentType, Local
     // This is internal, not a DOM API. Maybe we should put it in a new class called DocumentFactory,
     // because of the analogy with HTMLElementFactory.
 
-    // Plug-ins cannot take over for HTML, XHTML, plain text, or non-PDF images.
     if (equalLettersIgnoringASCIICase(contentType, "text/html"_s))
         return HTMLDocument::create(frame, settings, url, documentIdentifier);
     if (equalLettersIgnoringASCIICase(contentType, "application/xhtml+xml"_s))
@@ -188,14 +187,6 @@ Ref<Document> DOMImplementation::createDocument(const String& contentType, Local
         return ModelDocument::create(frame, settings, url);
 #endif
 
-    // The following is the relatively costly lookup that requires initializing the plug-in database.
-    if (frame && frame->page()) {
-        if (protect(protect(frame->page())->pluginData())->supportsWebVisibleMimeType(contentType, PluginData::OnlyApplicationPlugins))
-            return PluginDocument::create(*frame, url);
-    }
-
-    // Items listed here, after the plug-in checks, can be overridden by plug-ins.
-    // For example, plug-ins can take over support for PDF or SVG.
     if (frame && isImage)
         return ImageDocument::create(*frame, url);
     if (MIMETypeRegistry::isTextMIMEType(contentType))

@@ -27,7 +27,7 @@
 
 namespace WebCore {
 
-class ElementInternals;
+
 class FormListedElement;
 class FormAssociatedElement;
 class HTMLButtonElement;
@@ -137,7 +137,7 @@ public:
 
     WEBCORE_EXPORT static bool shouldExtendSelectionToTargetNode(const Node& targetNode, const VisibleSelection& selectionBeforeUpdate);
 
-    WEBCORE_EXPORT ExceptionOr<Ref<ElementInternals>> attachInternals();
+
 
     struct ShowPopoverOptions {
         RefPtr<HTMLElement> source;

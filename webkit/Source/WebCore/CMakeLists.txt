@@ -467,7 +467,6 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/DragEvent.idl
     dom/Element.idl
     dom/ElementCreationOptions.idl
-    dom/ElementInternals.idl
     dom/Event.idl
     dom/EventInit.idl
     dom/EventListenerOptions.idl
@@ -479,9 +478,6 @@ set(WebCore_NON_SVG_IDL_FILES
     dom/FullscreenOptions.idl
     dom/GetHTMLOptions.idl
     dom/HashChangeEvent.idl
-    dom/IdleDeadline.idl
-    dom/IdleRequestCallback.idl
-    dom/IdleRequestOptions.idl
     dom/ImportNodeOptions.idl
     dom/InputEvent.idl
     dom/KeyboardEvent.idl
@@ -608,7 +604,6 @@ set(WebCore_NON_SVG_IDL_FILES
     html/SubmitEvent.idl
     html/TextMetrics.idl
     html/URLSearchParams.idl
-    html/UserActivation.idl
     html/ValidityState.idl
     html/VideoFrameMetadata.idl
     html/VideoFrameRequestCallback.idl

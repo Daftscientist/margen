@@ -33,8 +33,6 @@
 
 namespace WebCore {
 
-class DOMMapAdapter;
-class DOMString;
 class Highlight;
 class StaticRange;
 
@@ -42,8 +40,7 @@ class HighlightRegistry : public RefCounted<HighlightRegistry> {
 public:
     static Ref<HighlightRegistry> create() { return adoptRef(*new HighlightRegistry); }
 
-    void initializeMapLike(DOMMapAdapter&);
-    void setFromMapLike(AtomString&&, Ref<Highlight>&&);
+    void set(AtomString&&, Ref<Highlight>&&);
     void clear();
     bool remove(const AtomString&);
     bool isEmpty() const { return map().isEmpty(); }    

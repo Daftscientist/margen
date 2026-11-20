@@ -28,7 +28,7 @@
 #include <WebCore/HTMLNames.h>
 #include <WebCore/PrivateClickMeasurement.h>
 #include <WebCore/SharedStringHash.h>
-#include <WebCore/SpeculationRules.h>
+
 #include <WebCore/URLDecomposition.h>
 #include <wtf/OptionSet.h>
 
@@ -83,13 +83,9 @@ public:
     ReferrerPolicy referrerPolicy() const;
 
     Node::NeedsPostConnectionSteps insertionSteps(InsertionType, ContainerNode& parentOfInsertedTree) override;
-    void postConnectionSteps() override;
 
     AtomString target() const override;
 
-    void setShouldBePrefetched(SpeculationRules::Eagerness, Vector<String>&& tags, std::optional<ReferrerPolicy>&&);
-
-    WEBCORE_EXPORT String prefetchEagernessForTesting() const;
 
 protected:
     HTMLAnchorElement(const QualifiedName&, Document&);
@@ -135,17 +131,6 @@ private:
     URL fullURL() const final { return href(); }
     void setFullURL(const URL&) final;
 
-    void checkForSpeculationRules();
-
-    enum class PrefetchEagerness : uint8_t {
-        None,
-        Conservative,
-        Immediate,
-    };
-
-    PrefetchEagerness m_prefetchEagerness { PrefetchEagerness::None };
-    Vector<String> m_speculationRulesTags;
-    std::optional<ReferrerPolicy> m_prefetchReferrerPolicy;
 
     bool m_hasRootEditableElementForSelectionOnMouseDown { false };
     bool m_wasShiftKeyDownOnMouseDown { false };

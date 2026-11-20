@@ -793,8 +793,6 @@ void TextManipulationController::updateInsertions(Vector<NodeEntry>& lastTopDown
             Ref<Node> node = currentTopDownPath[i];
             if (!insertedNodes.add(node.copyRef()).isNewEntry) {
                 auto clonedNode = node->cloneNode(false);
-                if (auto* data = node->eventTargetData())
-                    data->eventListenerMap.copyEventListenersNotCreatedFromMarkupToTarget(clonedNode.ptr());
                 node = WTF::move(clonedNode);
             }
             insertions.append(NodeInsertion { lastTopDownPath.size() ? lastTopDownPath.last().second.ptr() : nullptr, node.copyRef() });

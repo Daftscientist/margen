@@ -139,10 +139,6 @@ Node::NeedsPostConnectionSteps ShadowRoot::insertionSteps(InsertionType insertio
     }
     if (insertionType.connectedToDocument) {
         protect(document())->didInsertInDocumentShadowRoot(*this);
-        if (m_hasScopedCustomElementRegistry) {
-            if (RefPtr registry = customElementRegistry())
-                registry->didAssociateWithDocument(protect(document()));
-        }
     }
     if (!adoptedStyleSheets().empty() && document().frame())
         protect(styleScope())->didChangeActiveStyleSheetCandidates();

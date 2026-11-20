@@ -830,12 +830,12 @@ String HTMLLinkElement::debugDescription() const
 
 String HTMLLinkElement::fetchPriorityForBindings() const
 {
-    return convertEnumerationToString(fetchPriority());
+    return requestPriorityName(fetchPriority());
 }
 
 RequestPriority HTMLLinkElement::fetchPriority() const
 {
-    return parseEnumerationFromString<RequestPriority>(attributeWithoutSynchronization(fetchpriorityAttr)).value_or(RequestPriority::Auto);
+    return parseRequestPriority(attributeWithoutSynchronization(fetchpriorityAttr));
 }
 
 } // namespace WebCore

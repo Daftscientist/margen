@@ -1592,20 +1592,6 @@ bool LocalFrameView::usesAsyncScrolling() const
     return false;
 }
 
-bool LocalFrameView::mockScrollbarsControllerEnabled() const
-{
-    return m_frame->settings().mockScrollbarsControllerEnabled();
-}
-
-void LocalFrameView::logMockScrollbarsControllerMessage(const String& message) const
-{
-    RefPtr document = m_frame->document();
-    if (!document)
-        return;
-    document->addConsoleMessage(MessageSource::Other, MessageLevel::Debug,
-        makeString(m_frame->isMainFrame() ? "Main"_s : ""_s, "LocalFrameView: "_s, message));
-}
-
 String LocalFrameView::debugDescription() const
 {
     return makeString("LocalFrameView 0x"_s, hex(reinterpret_cast<uintptr_t>(this), Lowercase), ' ', m_frame->debugDescription());

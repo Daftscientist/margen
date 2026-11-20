@@ -35,20 +35,17 @@ class PageSwapEvent final : public Event {
     WTF_MAKE_TZONE_ALLOCATED(PageSwapEvent);
 public:
     struct Init : EventInit {
-        RefPtr<NavigationActivation> activation;
         RefPtr<ViewTransition> viewTransition;
     };
 
     static Ref<PageSwapEvent> create(const AtomString& type, Init&&, IsTrusted = IsTrusted::No);
     ~PageSwapEvent();
 
-    const RefPtr<NavigationActivation>& activation() const { return m_activation; }
     const RefPtr<ViewTransition>& viewTransition() const { return m_viewTransition; }
 
 private:
     PageSwapEvent(const AtomString& type, Init&&, IsTrusted);
 
-    RefPtr<NavigationActivation> m_activation;
     RefPtr<ViewTransition> m_viewTransition;
 };
 

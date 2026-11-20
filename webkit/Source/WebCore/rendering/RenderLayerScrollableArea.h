@@ -208,8 +208,6 @@ public:
     bool NODELETE forceUpdateScrollbarsOnMainThreadForPerformanceTesting() const final;
     bool isScrollSnapInProgress() const final;
     bool NODELETE scrollAnimatorEnabled() const final;
-    bool NODELETE mockScrollbarsControllerEnabled() const final;
-    void logMockScrollbarsControllerMessage(const String&) const final;
 
     String debugDescription() const final;
     void didStartScrollAnimation() final;

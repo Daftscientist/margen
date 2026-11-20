@@ -47,7 +47,7 @@
 #include "Editor.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
-#include "ElementInternals.h"
+
 #include "ElementRareData.h"
 #include "EnterKeyHint.h"
 #include "Event.h"
@@ -64,7 +64,7 @@
 #include "HTMLFormElement.h"
 #include "HTMLHeadingElement.h"
 #include "HTMLInputElement.h"
-#include "HTMLMaybeFormAssociatedCustomElement.h"
+
 #include "HTMLNames.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
@@ -876,8 +876,7 @@ bool HTMLElement::canBeActuallyDisabled() const
 {
     if (isAnyOf<HTMLButtonElement, HTMLInputElement, HTMLSelectElement, HTMLTextAreaElement, HTMLOptGroupElement, HTMLOptionElement, HTMLFieldSetElement>(*this))
         return true;
-    auto* customElement = dynamicDowncast<HTMLMaybeFormAssociatedCustomElement>(*this);
-    return customElement && customElement->isFormAssociatedCustomElement();
+    return false;
 }
 
 bool HTMLElement::isActuallyDisabled() const
@@ -1026,25 +1025,6 @@ bool HTMLElement::shouldExtendSelectionToTargetNode(const Node& targetNode, cons
     }
 
     return true;
-}
-
-ExceptionOr<Ref<ElementInternals>> HTMLElement::attachInternals()
-{
-    CheckedPtr queue = reactionQueue();
-    if (!queue)
-        return Exception { ExceptionCode::NotSupportedError, "attachInternals is only supported on a custom element instance"_s };
-
-    if (queue->isElementInternalsDisabled())
-        return Exception { ExceptionCode::NotSupportedError, "attachInternals is disabled"_s };
-
-    if (queue->isElementInternalsAttached())
-        return Exception { ExceptionCode::NotSupportedError, "There is already an existing ElementInternals"_s };
-
-    if (!isPrecustomizedOrDefinedCustomElement())
-        return Exception { ExceptionCode::NotSupportedError, "Custom element is in an invalid state"_s };
-
-    queue->setElementInternalsAttached();
-    return ElementInternals::create(*this);
 }
 
 static ExceptionOr<bool> checkPopoverValidity(HTMLElement& element, PopoverVisibilityState expectedState, Document* expectedDocument = nullptr)

@@ -26,7 +26,6 @@
 #include "config.h"
 #include "Highlight.h"
 
-#include "IDLTypes.h"
 #include "NodeTraversal.h"
 #include "Range.h"
 #include "RenderBlockFlow.h"
@@ -57,13 +56,7 @@ Highlight::Highlight(FixedVector<std::reference_wrapper<AbstractRange>>&& initia
     });
 }
 
-void Highlight::initializeSetLike(DOMSetAdapter& set)
-{
-    for (auto& highlightRange : m_highlightRanges)
-        set.add<IDLInterface<AbstractRange>>(highlightRange->range());
-}
-
-bool Highlight::removeFromSetLike(const AbstractRange& range)
+bool Highlight::remove(const AbstractRange& range)
 {
     return m_highlightRanges.removeFirstMatching([&range](const Ref<HighlightRange>& current) {
         repaintRange(range);
@@ -71,13 +64,13 @@ bool Highlight::removeFromSetLike(const AbstractRange& range)
     });
 }
 
-void Highlight::clearFromSetLike()
+void Highlight::clear()
 {
     for (auto& highlightRange : std::exchange(m_highlightRanges, { }))
         repaintRange(highlightRange->range());
 }
 
-bool Highlight::addToSetLike(AbstractRange& range)
+bool Highlight::add(AbstractRange& range)
 {
     auto index = m_highlightRanges.findIf([&range](const Ref<HighlightRange>& current) {
         return &current->range() == &range;
@@ -87,7 +80,7 @@ bool Highlight::addToSetLike(AbstractRange& range)
         m_highlightRanges.append(HighlightRange::create(range));
         return true;
     }
-    // Move to last since SetLike is an ordered set.
+    // Move to last since the ranges form an ordered set.
     m_highlightRanges.append(WTF::move(m_highlightRanges[index]));
     m_highlightRanges.removeAt(index);
     return false;

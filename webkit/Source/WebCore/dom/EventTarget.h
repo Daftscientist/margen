@@ -151,7 +151,7 @@ protected:
         HasDuplicateAttribute = 1 << 8,
         HasLangAttr = 1 << 9,
         HasXMLLangAttr = 1 << 10,
-        HasFormAssociatedCustomElementInterface = 1 << 11,
+
         HasShadowRootContainingSlots = 1 << 12,
         IsInTopLayer = 1 << 13,
         HasInternalTouchEventHandling = 1 << 14,

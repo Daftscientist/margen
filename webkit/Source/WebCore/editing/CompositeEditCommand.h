@@ -101,7 +101,6 @@ private:
     EditCommandComposition(Document&, const VisibleSelection& startingSelection, const VisibleSelection& endingSelection, EditAction);
 
     String label() const final;
-    void didRemoveFromUndoManager() final { }
     bool NODELETE areRootEditabledElementsConnected();
 
     const Ref<Document> m_document;

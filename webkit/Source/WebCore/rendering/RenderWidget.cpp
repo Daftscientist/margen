@@ -501,10 +501,8 @@ bool RenderWidget::shouldInvalidateContentWidths() const
 
 RenderReplaced* RenderWidget::embeddedSVGRoot() const
 {
-    if (!is<RenderEmbeddedObject>(this))
-        return nullptr;
-    RefPtr frameView = dynamicDowncast<LocalFrameView>(widget());
-    return frameView ? frameView->embeddedSVGRoot() : nullptr;
+    // Only <embed> and <object> hosted an SVG document in a widget, and those elements are no longer created.
+    return nullptr;
 }
 
 FloatSize RenderWidget::preferredAspectRatioAsSize() const

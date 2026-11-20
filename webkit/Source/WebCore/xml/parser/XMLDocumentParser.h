@@ -25,7 +25,6 @@
 #pragma once
 
 #include "ParserContentPolicy.h"
-#include "PendingScriptClient.h"
 #include "ScriptableDocumentParser.h"
 #include "SegmentedString.h"
 #include "XMLErrors.h"
@@ -43,7 +42,6 @@ class ContainerNode;
 class CachedResourceLoader;
 class DocumentFragment;
 class Element;
-class PendingCallbacks;
 class Text;
 
 class XMLParserContext : public RefCounted<XMLParserContext> {
@@ -62,14 +60,13 @@ private:
     xmlParserCtxtPtr m_context;
 };
 
-class XMLDocumentParser final : public ScriptableDocumentParser, public PendingScriptClient, public CanMakeCheckedPtr<XMLDocumentParser> {
+class XMLDocumentParser final : public ScriptableDocumentParser, public CanMakeCheckedPtr<XMLDocumentParser> {
     WTF_MAKE_TZONE_ALLOCATED(XMLDocumentParser);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(XMLDocumentParser);
 public:
-    enum class IsInFrameView : bool { No, Yes };
-    static Ref<XMLDocumentParser> create(Document& document, IsInFrameView isInFrameView, OptionSet<ParserContentPolicy> policy = DefaultParserContentPolicy)
+    static Ref<XMLDocumentParser> create(Document& document, OptionSet<ParserContentPolicy> policy = DefaultParserContentPolicy)
     {
-        return adoptRef(*new XMLDocumentParser(document, isInFrameView, policy));
+        return adoptRef(*new XMLDocumentParser(document, policy));
     }
     static Ref<XMLDocumentParser> create(DocumentFragment& fragment, HashMap<AtomString, AtomString>&& prefixToNamespaceMap, const AtomString& defaultNamespaceURI, OptionSet<ParserContentPolicy> parserContentPolicy)
     {
@@ -93,15 +90,8 @@ public:
     static bool supportsXMLVersion(const String&);
 
 private:
-    explicit XMLDocumentParser(Document&, IsInFrameView, OptionSet<ParserContentPolicy>);
+    explicit XMLDocumentParser(Document&, OptionSet<ParserContentPolicy>);
     XMLDocumentParser(DocumentFragment&, HashMap<AtomString, AtomString>&&, const AtomString&, OptionSet<ParserContentPolicy>);
-
-    // CheckedPtr interface
-    uint32_t checkedPtrCount() const final { return CanMakeCheckedPtr::checkedPtrCount(); }
-    uint32_t checkedPtrCountWithoutThreadCheck() const final { return CanMakeCheckedPtr::checkedPtrCountWithoutThreadCheck(); }
-    void incrementCheckedPtrCount() const final { CanMakeCheckedPtr::incrementCheckedPtrCount(); }
-    void decrementCheckedPtrCount() const final { CanMakeCheckedPtr::decrementCheckedPtrCount(); }
-    void setDidBeginCheckedPtrDeletion() final { CanMakeCheckedPtr::setDidBeginCheckedPtrDeletion(); }
 
     void insert(SegmentedString&&) final;
     void append(RefPtr<StringImpl>&&) final;
@@ -112,15 +102,7 @@ private:
     TextPosition textPosition() const final;
     bool shouldAssociateConsoleMessagesWithTextPosition() const final;
 
-    void notifyFinished(PendingScript&) final;
-
-    bool hasScriptsWaitingForStylesheets() const final;
-    void executeScriptsWaitingForStylesheets() final;
-
     void end();
-
-    void NODELETE pauseParsing();
-    void resumeParsing();
 
     bool appendFragmentSource(const String&);
 
@@ -162,12 +144,9 @@ private:
 
     xmlParserCtxtPtr context() const { return m_context ? m_context->context() : nullptr; };
 
-    IsInFrameView m_isInFrameView { IsInFrameView::No };
-
     SegmentedString m_originalSourceForTransform;
 
     RefPtr<XMLParserContext> m_context;
-    const UniqueRef<PendingCallbacks> m_pendingCallbacks;
     Vector<xmlChar> m_bufferedText;
 
     WeakPtr<ContainerNode, WeakPtrImplWithEventTargetData> m_currentNode;
@@ -180,9 +159,6 @@ private:
     bool m_sawXSLTransform { false };
     bool m_sawFirstElement { false };
     bool m_isXHTMLDocument { false };
-    bool m_parserPaused { false };
-    bool m_requestingScript { false };
-    bool m_finishCalled { false };
 
     const uint64_t m_maxEntityExpansionCount;
 
@@ -199,16 +175,10 @@ private:
 
     std::unique_ptr<XMLErrors> m_xmlErrors;
 
-    RefPtr<PendingScript> m_pendingScript;
-    RefPtr<PendingScript> m_scriptWaitingForStylesheets;
-    TextPosition m_scriptStartPosition;
-
     bool m_parsingFragment { false };
 
     HashMap<AtomString, AtomString> m_prefixToNamespaceMap;
     AtomString m_defaultNamespaceURI;
-
-    SegmentedString m_pendingSrc;
 };
 
 #if ENABLE(XSLT)

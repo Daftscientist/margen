@@ -53,7 +53,7 @@ class Document;
 class ElementAnimationRareData;
 class ElementData;
 class ElementRareData;
-class FormAssociatedCustomElement;
+
 class FormListedElement;
 class HTMLButtonElement;
 class HTMLDocument;
@@ -635,7 +635,7 @@ public:
 
     virtual bool NODELETE isFormListedElement() const { return false; }
     virtual bool NODELETE isValidatedFormListedElement() const { return false; }
-    virtual bool NODELETE isMaybeFormAssociatedCustomElement() const { return false; }
+
     virtual bool NODELETE isSpinButtonElement() const { return false; }
     virtual bool NODELETE isTextFormControlElement() const { return false; }
     virtual bool NODELETE isTextField() const { return false; }
@@ -913,8 +913,6 @@ protected:
     StylePropertyMap* NODELETE attributeStyleMap();
     void setAttributeStyleMap(Ref<StylePropertyMap>&&);
 
-    FormAssociatedCustomElement& NODELETE formAssociatedCustomElementUnsafe() const;
-    void ensureFormAssociatedCustomElement();
 
     void disconnectFromIntersectionObservers();
     static AtomString makeTargetBlankIfHasDanglingMarkup(const AtomString& target);

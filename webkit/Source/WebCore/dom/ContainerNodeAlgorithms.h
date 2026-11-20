@@ -64,14 +64,8 @@ public:
 void notifyChildNodeInserted(ContainerNode& parentOfInsertedTree, Node&, NodeVector& postInsertionNotificationTargets);
 inline void updateCanDelayNodeDeletion(ContainerNode::CanDelayNodeDeletion& currentCanDelayDeletion, ContainerNode::CanDelayNodeDeletion newStatus);
 
-enum class RemovedSubtreeObservability : bool {
-    NotObservable,
-    MaybeObservableByRefPtr,
-};
-
 struct RemovedSubtreeResult {
     unsigned subTreeSize;
-    RemovedSubtreeObservability removedSubtreeObservability;
     ContainerNode::CanDelayNodeDeletion canBeDelayed;
 };
 

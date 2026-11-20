@@ -43,22 +43,6 @@
 #import <pal/system/ios/Device.h>
 #endif
 
-#ifndef WEBCORE_NAVIGATOR_PRODUCT
-#define WEBCORE_NAVIGATOR_PRODUCT "Gecko"_s
-#endif // ifndef WEBCORE_NAVIGATOR_PRODUCT
-
-#ifndef WEBCORE_NAVIGATOR_PRODUCT_SUB
-#define WEBCORE_NAVIGATOR_PRODUCT_SUB "20030107"_s
-#endif // ifndef WEBCORE_NAVIGATOR_PRODUCT_SUB
-
-#ifndef WEBCORE_NAVIGATOR_VENDOR
-#define WEBCORE_NAVIGATOR_VENDOR "Apple Computer, Inc."_s
-#endif // ifndef WEBCORE_NAVIGATOR_VENDOR
-
-#ifndef WEBCORE_NAVIGATOR_VENDOR_SUB
-#define WEBCORE_NAVIGATOR_VENDOR_SUB emptyString()
-#endif // ifndef WEBCORE_NAVIGATOR_VENDOR_SUB
-
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(NavigatorBase);
@@ -69,18 +53,6 @@ NavigatorBase::NavigatorBase(ScriptExecutionContext* context)
 }
 
 NavigatorBase::~NavigatorBase() = default;
-
-String NavigatorBase::appName()
-{
-    return "Netscape"_s;
-}
-
-String NavigatorBase::appVersion() const
-{
-    // Version is everything in the user agent string past the "Mozilla/" prefix.
-    const String& agent = userAgent();
-    return agent.substring(agent.find('/') + 1);
-}
 
 String NavigatorBase::platform() const
 {
@@ -101,31 +73,6 @@ String NavigatorBase::platform() const
 #else
     return ""_s;
 #endif
-}
-
-String NavigatorBase::appCodeName()
-{
-    return "Mozilla"_s;
-}
-
-String NavigatorBase::product()
-{
-    return WEBCORE_NAVIGATOR_PRODUCT;
-}
-
-String NavigatorBase::productSub()
-{
-    return WEBCORE_NAVIGATOR_PRODUCT_SUB;
-}
-
-String NavigatorBase::vendor()
-{
-    return WEBCORE_NAVIGATOR_VENDOR;
-}
-
-String NavigatorBase::vendorSub()
-{
-    return WEBCORE_NAVIGATOR_VENDOR_SUB;
 }
 
 String NavigatorBase::language()

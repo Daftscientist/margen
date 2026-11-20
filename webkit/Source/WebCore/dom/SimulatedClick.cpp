@@ -31,6 +31,7 @@
 #include "Document.h"
 #include "Element.h"
 #include "EventNames.h"
+#include "LocalDOMWindow.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
 #include "PointerEvent.h"
@@ -147,12 +148,12 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(SimulatedPointerEvent);
 
 static void simulateMouseEvent(const AtomString& eventType, Element& element, Event* underlyingEvent, SimulatedClickSource source)
 {
-    element.dispatchEvent(SimulatedMouseEvent::create(eventType, protect(element.document().window()).get(), underlyingEvent, element, source));
+    element.dispatchEvent(SimulatedMouseEvent::create(eventType, RefPtr<DOMWindow> { element.document().window() }, underlyingEvent, element, source));
 }
 
 static void simulatePointerEvent(const AtomString& eventType, Element& element, Event* underlyingEvent, SimulatedClickSource source)
 {
-    Ref mouseEvent = SimulatedMouseEvent::create(eventType, protect(element.document().window()).get(), underlyingEvent, element, source);
+    Ref mouseEvent = SimulatedMouseEvent::create(eventType, RefPtr<DOMWindow> { element.document().window() }, underlyingEvent, element, source);
     Ref pointerEvent = SimulatedPointerEvent::create(eventType, mouseEvent.get(), underlyingEvent, element, source);
 
     element.dispatchEvent(pointerEvent.get());

@@ -29,7 +29,7 @@
 #include "Element.h"
 #include "ElementAnimationRareData.h"
 #include "EventTarget.h"
-#include "FormAssociatedCustomElement.h"
+
 #include "IntersectionObserver.h"
 #include "KeyframeEffectStack.h"
 #include "NamedNodeMap.h"
@@ -74,8 +74,7 @@ public:
     CustomElementDefaultARIA* customElementDefaultARIA() { return m_customElementDefaultARIA.get(); }
     void setCustomElementDefaultARIA(std::unique_ptr<CustomElementDefaultARIA>&& defaultARIA) { m_customElementDefaultARIA = WTF::move(defaultARIA); }
 
-    FormAssociatedCustomElement* formAssociatedCustomElement() { return m_formAssociatedCustomElement.get(); }
-    void setFormAssociatedCustomElement(const std::unique_ptr<FormAssociatedCustomElement>&& element) { lazyInitialize(m_formAssociatedCustomElement, std::move(element)); }
+
 
     NamedNodeMap* attributeMap() const { return m_attributeMap.get(); }
     void setAttributeMap(const std::unique_ptr<NamedNodeMap>&& attributeMap) { lazyInitialize(m_attributeMap, std::move(attributeMap)); }
@@ -178,8 +177,7 @@ public:
             result.add(UseType::ClassList);
         if (m_customElementDefaultARIA)
             result.add(UseType::CustomElementDefaultARIA);
-        if (m_formAssociatedCustomElement)
-            result.add(UseType::FormAssociatedCustomElement);
+
         if (m_attributeMap)
             result.add(UseType::AttributeMap);
         if (m_intersectionObserverData)
@@ -228,7 +226,7 @@ private:
     const std::unique_ptr<DatasetDOMStringMap> m_dataset;
     const std::unique_ptr<DOMTokenList> m_classList;
     std::unique_ptr<CustomElementDefaultARIA> m_customElementDefaultARIA;
-    const std::unique_ptr<FormAssociatedCustomElement> m_formAssociatedCustomElement;
+
     const std::unique_ptr<NamedNodeMap> m_attributeMap;
 
     std::unique_ptr<IntersectionObserverData> m_intersectionObserverData;

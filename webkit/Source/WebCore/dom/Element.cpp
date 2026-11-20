@@ -63,7 +63,7 @@
 #include "EventNames.h"
 #include "FocusController.h"
 #include "FocusEvent.h"
-#include "FormAssociatedCustomElement.h"
+
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "FullscreenOptions.h"
@@ -549,15 +549,6 @@ Element::DispatchMouseEventResult Element::dispatchMouseEvent(const PlatformMous
     if (dispatchPointerEventIfNeeded(*this, mouseEvent, platformEvent, didNotSwallowEvent) == ShouldIgnoreMouseEvent::Yes)
         return { Element::EventIsDispatched::No, eventIsDefaultPrevented };
 
-    auto isParentProcessAFullWebBrowser = false;
-#if PLATFORM(IOS_FAMILY)
-    if (RefPtr frame = document().frame())
-        isParentProcessAFullWebBrowser = frame->loader().client().isParentProcessAFullWebBrowser();
-#elif PLATFORM(MAC)
-    isParentProcessAFullWebBrowser = WTF::MacApplication::isSafari();
-#endif
-    if (Quirks::StorageAccessResult::ShouldCancelEvent == protect(document())->quirks().triggerOptionalStorageAccessQuirk(*this, platformEvent, eventType, detail, relatedTarget, isParentProcessAFullWebBrowser, isSyntheticClick))
-        return { Element::EventIsDispatched::No, eventIsDefaultPrevented };
 
     bool shouldNotDispatchMouseEvent = isAnyClick(mouseEvent) || mouseEvent->type() == eventNames().contextmenuEvent;
     if (!shouldNotDispatchMouseEvent) {
@@ -6067,23 +6058,6 @@ StylePropertyMap* Element::attributeStyleMap()
 void Element::setAttributeStyleMap(Ref<StylePropertyMap>&& map)
 {
     ensureElementRareData().setAttributeStyleMap(WTF::move(map));
-}
-
-void Element::ensureFormAssociatedCustomElement()
-{
-    auto& customElement = downcast<HTMLMaybeFormAssociatedCustomElement>(*this);
-    auto& data = ensureElementRareData();
-    if (!data.formAssociatedCustomElement())
-        data.setFormAssociatedCustomElement(makeUniqueWithoutRefCountedCheck<FormAssociatedCustomElement>(customElement));
-}
-
-FormAssociatedCustomElement& Element::formAssociatedCustomElementUnsafe() const
-{
-    RELEASE_ASSERT(is<HTMLMaybeFormAssociatedCustomElement>(*this));
-    ASSERT(hasRareData());
-    auto* customElement = elementRareData()->formAssociatedCustomElement();
-    ASSERT(customElement);
-    return *customElement;
 }
 
 StylePropertyMapReadOnly& Element::computedStyleMap()

@@ -315,10 +315,6 @@ void LocalFrame::setDocument(RefPtr<Document>&& newDocument)
     }
 
     if (RefPtr previousDocument = m_doc) {
-#if ENABLE(ATTACHMENT_ELEMENT)
-        for (Ref attachment : previousDocument->attachmentElementsByIdentifier().values())
-            protect(editor())->didRemoveAttachmentElement(attachment);
-#endif
 
         if (previousDocument->backForwardCacheState() != Document::InBackForwardCache)
             previousDocument->willBeRemovedFromFrame();
@@ -335,14 +331,6 @@ void LocalFrame::setDocument(RefPtr<Document>&& newDocument)
     // that the document is not destroyed during this function call.
     if (newDocument)
         newDocument->didBecomeCurrentDocumentInFrame();
-
-#if ENABLE(ATTACHMENT_ELEMENT)
-    if (RefPtr document = m_doc) {
-        Ref editor = this->editor();
-        for (Ref attachment : document->attachmentElementsByIdentifier().values())
-            editor->didInsertAttachmentElement(attachment);
-    }
-#endif
 
     if (RefPtr page = this->page(); page && isMainFrame()) {
         if (m_doc && !loader().stateMachine().isDisplayingInitialEmptyDocument())
@@ -1008,27 +996,6 @@ void LocalFrame::frameWasDisconnectedFromOwner() const
     // cached (matches the guards in setView() and setDocument()).
     if (m_doc->backForwardCacheState() != Document::InBackForwardCache)
         protect(document())->willBeRemovedFromFrame();
-}
-
-void LocalFrame::storageAccessExceptionReceivedForDomain(const RegistrableDomain& domain)
-{
-    if (!m_storageAccessExceptionDomains)
-        m_storageAccessExceptionDomains = makeUnique<HashSet<RegistrableDomain>>();
-    m_storageAccessExceptionDomains->add(domain);
-}
-
-bool LocalFrame::requestSkipUserActivationCheckForStorageAccess(const RegistrableDomain& domain)
-{
-    if (!m_storageAccessExceptionDomains)
-        return false;
-
-    auto iter = m_storageAccessExceptionDomains->find(domain);
-    if (iter == m_storageAccessExceptionDomains->end())
-        return false;
-
-    // We only allow the domain to skip check once.
-    m_storageAccessExceptionDomains->remove(iter);
-    return true;
 }
 
 String LocalFrame::customUserAgent() const

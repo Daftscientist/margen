@@ -24,9 +24,36 @@
 
 #pragma once
 
+#include <wtf/text/ASCIILiteral.h>
+#include <wtf/text/StringView.h>
+#include <wtf/text/WTFString.h>
+
 namespace WebCore {
 
 enum class RequestPriority : uint8_t { High, Low, Auto };
+
+// The fetchpriority attribute's enumerated values (replaces the generated JS enum conversions).
+inline RequestPriority parseRequestPriority(StringView value)
+{
+    if (equalLettersIgnoringASCIICase(value, "high"_s))
+        return RequestPriority::High;
+    if (equalLettersIgnoringASCIICase(value, "low"_s))
+        return RequestPriority::Low;
+    return RequestPriority::Auto;
+}
+
+inline String requestPriorityName(RequestPriority priority)
+{
+    switch (priority) {
+    case RequestPriority::High:
+        return "high"_s;
+    case RequestPriority::Low:
+        return "low"_s;
+    case RequestPriority::Auto:
+        break;
+    }
+    return "auto"_s;
+}
 
 static constexpr unsigned bitWidthOfRequestPriority = 2;
 

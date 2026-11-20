@@ -26,17 +26,9 @@
 #include "config.h"
 #include "HighlightRegistry.h"
 
-#include "IDLTypes.h"
-
 namespace WebCore {
     
-void HighlightRegistry::initializeMapLike(DOMMapAdapter& map)
-{
-    for (auto& keyValue : m_map)
-        map.set<IDLDOMString, IDLInterface<Highlight>>(keyValue.key, keyValue.value);
-}
-
-void HighlightRegistry::setFromMapLike(AtomString&& key, Ref<Highlight>&& value)
+void HighlightRegistry::set(AtomString&& key, Ref<Highlight>&& value)
 {
     auto addResult = m_map.set(key, WTF::move(value));
     if (addResult.isNewEntry) {
@@ -51,7 +43,7 @@ void HighlightRegistry::clear()
     m_highlightNames.clear();
     auto map = std::exchange(m_map, { });
     for (auto& highlight : map.values())
-        highlight->clearFromSetLike();
+        highlight->clear();
 }
 
 bool HighlightRegistry::remove(const AtomString& key)
@@ -86,9 +78,9 @@ static ASCIILiteral annotationHighlightKey()
 void HighlightRegistry::addAnnotationHighlightWithRange(Ref<StaticRange>&& value)
 {
     if (m_map.contains(annotationHighlightKey()))
-        protect(*m_map.get(annotationHighlightKey()))->addToSetLike(value);
+        protect(*m_map.get(annotationHighlightKey()))->add(value);
     else
-        setFromMapLike(annotationHighlightKey(), Highlight::create({ std::ref<AbstractRange>(value.get()) }));
+        set(annotationHighlightKey(), Highlight::create({ std::ref<AbstractRange>(value.get()) }));
 }
 
 }

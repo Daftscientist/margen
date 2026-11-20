@@ -48,7 +48,6 @@
 #include "CompositionHighlight.h"
 #include "ContainerNodeInlines.h"
 #include "CreateLinkCommand.h"
-#include "CustomUndoStep.h"
 #include "DataTransfer.h"
 #include "DeleteSelectionCommand.h"
 #include "DeprecatedGlobalSettings.h"
@@ -96,6 +95,7 @@
 #include "InsertListCommand.h"
 #include "InsertTextCommand.h"
 #include "KeyboardEvent.h"
+#include "LocalDOMWindow.h"
 #include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
@@ -2110,13 +2110,6 @@ void Editor::redo()
 {
     if (client())
         client()->redo();
-}
-
-void Editor::registerCustomUndoStep(Ref<CustomUndoStep>&& undoStep)
-{
-    ASSERT(document().settings().undoManagerAPIEnabled());
-    if (CheckedPtr client = this->client())
-        client->registerUndoStep(WTF::move(undoStep));
 }
 
 void Editor::didBeginEditing()

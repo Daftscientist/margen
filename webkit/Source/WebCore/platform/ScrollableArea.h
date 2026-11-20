@@ -414,9 +414,6 @@ public:
     void verticalScrollbarLayerDidChange();
     void horizontalScrollbarLayerDidChange();
 
-    virtual bool mockScrollbarsControllerEnabled() const { return false; }
-    virtual void logMockScrollbarsControllerMessage(const String&) const { };
-
     virtual bool shouldPlaceVerticalScrollbarOnLeft() const = 0;
     
     virtual bool isHorizontalWritingMode() const { return false; }

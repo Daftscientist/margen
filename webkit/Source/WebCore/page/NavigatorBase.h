@@ -48,18 +48,8 @@ public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
 
-    static String appName();
-    String appVersion() const;
     virtual const String& userAgent() const = 0;
     virtual String platform() const;
-
-    static String appCodeName();
-    static String product();
-    static String productSub();
-    static String vendor();
-    static String NODELETE vendorSub();
-
-    virtual bool onLine() const = 0;
 
     static String language();
     static Vector<String> languages();

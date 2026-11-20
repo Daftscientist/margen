@@ -195,7 +195,7 @@ public:
 
     // WebKit extensions
 
-    WEBCORE_EXPORT RefPtr<CSSRuleList> getMatchedCSSRules(Element*, const String& pseudoElt, bool authorOnly = true) const;
+
     double devicePixelRatio() const;
 
     void languagesChanged();

@@ -839,10 +839,6 @@ void DocumentLoader::stopLoadingAfterXFrameOptionsOrContentSecurityPolicyDenied(
         cancelMainResourceLoad(frameLoader->cancelledError(m_request));
 }
 
-static URL microsoftTeamsRedirectURL()
-{
-    return URL { "https://www.microsoft.com/en-us/microsoft-365/microsoft-teams/"_str };
-}
 
 bool DocumentLoader::shouldClearContentSecurityPolicyForResponse(const ResourceResponse& response) const
 {
@@ -883,21 +879,6 @@ void DocumentLoader::responseReceived(const CachedResource& resource, const Reso
         if (m_responseClearSiteDataValues.containsAny({ ClearSiteDataValue::Cache, ClearSiteDataValue::PrefetchCache })) {
             Ref origin = SecurityOrigin::create(response.url());
             frame->loader().documentPrefetcher().clearPrefetchedResourcesForOrigin(origin);
-        }
-    }
-
-    // FIXME(218779): Remove this quirk once microsoft.com completes their login flow redesign.
-    if (frame && frame->document()) {
-        Ref document = *frame->document();
-        if (Quirks::isMicrosoftTeamsRedirectURL(response.url())) {
-            auto firstPartyDomain = RegistrableDomain(response.url());
-            if (auto loginDomains = NetworkStorageSession::subResourceDomainsInNeedOfStorageAccessForFirstParty(firstPartyDomain)) {
-                if (!Quirks::hasStorageAccessForAllLoginDomains(*loginDomains, firstPartyDomain)) {
-                    protect(frame->navigationScheduler())->scheduleRedirect(document, 0, microsoftTeamsRedirectURL(), IsMetaRefresh::No);
-                    completionHandler();
-                    return;
-                }
-            }
         }
     }
 

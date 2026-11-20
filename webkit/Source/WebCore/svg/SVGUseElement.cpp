@@ -27,6 +27,7 @@
 #include "config.h"
 #include "SVGUseElement.h"
 
+#include "AbortSignal.h"
 #include "CachedSVGDocument.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentResourceLoader.h"
@@ -612,8 +613,21 @@ void SVGUseElement::transferEventListenersToShadowTree() const
 {
     // FIXME: Don't directly add event listeners on each descendant. Copy event listeners on the use element instead.
     for (Ref descendant : descendantsOfType<SVGElement>(*userAgentShadowRoot())) {
-        if (EventTargetData* data = descendant->correspondingElement()->eventTargetData())
-            data->eventListenerMap.copyEventListenersNotCreatedFromMarkupToTarget(descendant.ptr());
+        EventTargetData* data = descendant->correspondingElement()->eventTargetData();
+        if (!data)
+            continue;
+        for (auto& type : data->eventListenerMap.eventTypes()) {
+            auto* listeners = data->eventListenerMap.find(type);
+            if (!listeners)
+                continue;
+            for (auto& listener : *listeners) {
+                AddEventListenerOptions options;
+                options.capture = listener->useCapture();
+                options.passive = listener->isPassive();
+                options.once = listener->isOnce();
+                descendant->addEventListener(type, Ref { listener->callback() }, options);
+            }
+        }
     }
 }
 

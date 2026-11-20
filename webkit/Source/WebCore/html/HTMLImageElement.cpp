@@ -1048,12 +1048,12 @@ Ref<Element> HTMLImageElement::cloneElementWithoutAttributesAndChildren(Document
 
 String HTMLImageElement::fetchPriorityForBindings() const
 {
-    return convertEnumerationToString(fetchPriority());
+    return requestPriorityName(fetchPriority());
 }
 
 RequestPriority HTMLImageElement::fetchPriority() const
 {
-    return parseEnumerationFromString<RequestPriority>(attributeWithoutSynchronization(fetchpriorityAttr)).value_or(RequestPriority::Auto);
+    return parseRequestPriority(attributeWithoutSynchronization(fetchpriorityAttr));
 }
 
 bool HTMLImageElement::originClean(const SecurityOrigin& origin) const

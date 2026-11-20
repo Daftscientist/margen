@@ -49,6 +49,7 @@
 #include "PageConfiguration.h"
 #include "RenderSVGRoot.h"
 #include "RenderView.h"
+#include "SVGDocument.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFEImageElement.h"
 #include "SVGForeignObjectElement.h"
@@ -610,14 +611,9 @@ void SVGImage::tryCreateFromData(std::span<const uint8_t> data, CompletionHandle
 
 bool SVGImage::isDataDecodable(const Settings& settings, std::span<const uint8_t> data)
 {
-    Ref document = Document::create(settings, aboutBlankURL());
-    Ref domParser = DOMParser::create(document.get());
-    auto parseResult = domParser->parseFromString(String::fromUTF8(data), imageSVGContentTypeAtom());
-    if (parseResult.hasException())
-        return false;
-
-    Ref result = parseResult.returnValue();
-    return result->hasSVGRootNode();
+    Ref document = SVGDocument::create(nullptr, settings, URL { });
+    document->setMarkupUnsafe(String::fromUTF8(data), { });
+    return document->hasSVGRootNode();
 }
 
 }

@@ -30,6 +30,7 @@
 
 namespace WebCore {
 
+AddEventListenerOptions::AddEventListenerOptions() = default;
 AddEventListenerOptions::~AddEventListenerOptions() = default;
 
 } // namespace WebCore
