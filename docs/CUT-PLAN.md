@@ -1,0 +1,45 @@
+# Cut plan: fully separated components (dom, css, style, render, paint, page runtime)
+
+Requirement (project owner, 2026-11-20): every stage is its own crate with its own native closure and nothing unneeded; style and render are fully separated and modular; sizes as small as possible. A Rust view over a shared 15 to 20 MB core is not acceptable.
+
+Rule of direction (downward only): `support` (WTF, ICU glue) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `dom` < `style` < `render` (render tree + layout) < `paint` < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events, accessibility). A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows.
+
+## Method (the M7 method, aimed at edges instead of directories)
+
+1. `scripts/seams.sh` lists, for a component, every call edge that leaves it in the wrong direction (symbol to foreign symbol). `scripts/dir-deps.py` with `docs/layers.txt` lists upward directory edges.
+2. Each upward edge is removed by one of: (a) an abstract interface in the lower layer that the upper layer implements (dependency inversion); (b) moving a function or data member to the layer that owns it; (c) replacing an inlined ref-count release or type with an out-of-line handle.
+3. Edits are made per directory by agents with a written brief, built with census builds, checked by the quick reftest tier (golden must not lose a test), and re-measured with the closure tools. A gate passes when the closure number drops below its bound and `scripts/check-isolation.sh` passes for the crate.
+4. The integrated engine (`webkit/Source/Margen`, the viewer, all Phase 1 tests) stays green throughout: it is the parity oracle.
+
+## Measured starting point
+
+| Component | Reachable code now | Foreign classes reached (cut edges) |
+|---|---|---|
+| css parsing (stylesheet + values) | 22.4 MB (5.4 MB after about 100 real cuts) | Node, Document, CachedResource*, Page, FontCascade, RenderView |
+| dom + html parser | 22.4 MB (14.9 MB after the page runtime is cut) | Page 214, ChromeClient 183, Style 300, RenderObject 152, Element 119, LocalFrameView 85, FrameLoader 59 |
+| style resolution | 22.4 MB (16.6 MB) | Page 230, ChromeClient 183, RenderObject 165, LocalFrameView 89, FrameLoader 86 |
+| render tree + layout | 22.4 MB (20.5 MB) | Page 377, ChromeClient 183, Editor 110, FrameLoader 59, CachedResourceLoader 58, FrameSelection 49 |
+
+The page-runtime header includes (Page, LocalFrame, LocalFrameView, Chrome, ChromeClient, FrameLoader, Editor, EventHandler, FrameSelection, CachedResourceLoader, AXObjectCache) occur in .cpp files of: dom 36 of 172, html 41 of 169, css 9 of 365, style 14 of 335, rendering 56 of 252, layout 1 of 86, svg 11 of 140, animation 4 of 32. That is about 170 files for the page-runtime cut. The single largest edge group, `Page::~Page` (117 to 201 edges per stage), comes from inlined `Ref<Page>`/`RefPtr<Page>` release, not from behaviour.
+
+## Gates
+
+**G1 Page runtime inverted.** Define small interfaces in the lower layers (frame/page services: settings, scheduling a rendering update, session, appearance, main-frame access, scrolling coordinator hook, wheel-event test hooks, accessibility cache lookup, resource-loader lookup, editor/selection queries, event-capture hooks) implemented by `Page`/`LocalFrame`/`LocalFrameView`. `Document`, render objects and style hold the interface, not the page types; `Page` release no longer inlines `~Page` into callers. Bound: dom, style and render closures contain none of `Page`, `Chrome*`, `FrameLoader`, `Editor`, `EventHandler`, `FrameSelection`, `CachedResourceLoader`, `AXObjectCache` (zero cut edges to that set).
+
+**G2 css model as its own crate.** Stylesheet, rule, selector and value parsing without `Document`/`Node`/loader/`Page`. Seams: loader handles inside image and font values (`CachedResourceHandle` becomes an interface held by value objects), `Node`/`Document` reached from value conversion and `CSSToLengthConversionData` destruction, `StyleRuleImport` fetch through a request interface. Bound: closure at most 6 MB; grows the `cssparse` crate from tokenizer to stylesheets.
+
+**G3 dom without style, render, svg, animation, accessibility.** Inversions: `Node` holds an opaque renderer handle (a small base class that `RenderObject` derives from) instead of `RenderObject`; element factories ask a renderer-factory interface for renderers; computed style storage is an opaque handle owned by the style layer; SVG, animation and accessibility hang off the document through registered extension interfaces. Bound: dom closure at most 6 MB; crates `domtree` and `markdom`.
+
+**G4 style separated from render.** `Style::Resolver`/`Adjuster` take renderer facts as plain inputs; the glue that runs style and builds renderers (`TreeResolver`, `RenderTreeUpdater`) moves to a separate compose component above both. Bound: style closure contains no `Render*` and no `Layout::`; crate `cssstyle`.
+
+**G5 render/layout separated from the page runtime and from paint backends.** Render objects use only dom, style and paint interfaces. Bound: render closure contains no page-runtime class; crates `rendertree` and `boxlayout`.
+
+**G6 paint split.** Display list generation and Skia raster separate; crates `paintlist`, `pixpaint`.
+
+**G7 compose and parity.** `pagerun` (page runtime on top), `docshot`, `axtree`, `hostbridge`, `pageview`, `margen` facade; the Phase 1 suites pass through the crate pipeline with the same pass lists.
+
+Each gate ends with: closure numbers before and after in this file, `check-isolation.sh` output for the new crates, quick reftest tier green, golden unchanged or grown, feature tests F01 to F28 green.
+
+## Where the work happens
+
+Branch `rust-workspace`, worktree `../webcore-htmlcss-cut` (build tree `build/cut` there), so Phase 1 on `main` and its long sanitizer and fuzz runs are not disturbed. `main` is merged into the branch regularly.
