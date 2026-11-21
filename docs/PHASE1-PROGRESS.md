@@ -15,7 +15,7 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 | M5 Interaction and forms | done | 2026-11-19/20: pointer (click counts, drag selection, wheel), keyboard and editing keys, IME composition, focus, selection and clipboard hooks, scrolling, host pickers (file, colour, date, time, select), `:visited` from the host, media features (colour scheme, reduced motion, print), animation clock, forced standards mode. Feature tests F01 to F09 and F11 to F15 added and passing (26 of 26 feature tests, golden grown from 12 to 26); full reftest tier unchanged (14,859 pass, none lost; golden 14,746 plus 113 blank-versus-blank passes). See the log. |
 | M6 Demo viewer | done | 2026-11-20: `build/htmlcss/bin/margen-view` (SDL2): window mode (resize, wheel, hover, click, text input, IME events, selection, clipboard, links between pages, select and colour popups drawn by the engine itself), `--screenshot out.png [--size WxH] [--dpr N] [--seek MS]` headless with no window or display, `--events script` scripted window sessions. `scripts/check-viewer.sh` (D10) passes: 5 sample pages byte-identical across two runs, a 9-frame scripted session identical across runs and between SDL's offscreen driver and a real X11 window under Xvfb. Full tier unchanged. Screenshots viewed are listed in the log. |
 | M7 Strip (7a to 7f) | done | 2026-11-20/21: libsoup, JavaScriptCore, the JS bindings and every dropped subsystem are out of the tree, the build graph and the binaries. Stripped WebCore builds and links; full reftest tier identical to before (14,859 pass, none lost); 28 of 28 feature tests (F16 and F23 added); D2, D3 (linked libs) and D4 pass via `scripts/check-removed.sh`. Stripped viewer 30.2 MB (62.6 MB before), 11.5 MB gzipped. See the log. |
-| M8 Hardening | pending | |
+| M8 Hardening | in progress | 2026-11-21: ASan+UBSan full tier (18,120 tests) and 29 features: zero sanitizer reports (12 golden tests differ only at -O1 and pass in Release). Known issues analysed (docs/ki): KI-3, KI-5 (partial), KI-7 fixed, KI-8 and parts of KI-1/2/3/5 shown upstream. Fresh-configure breakages fixed (stale JS headers, SVGElementFactory bundling, RenderIterator headers). Overlay-scrollbar order dependence fixed. Open: web-font order dependence, KI-5 residuals, fuzz finding (nested multicol timeout), profiles (D13). |
 | M9 Final verification and report | pending | |
 
 ## Log
@@ -114,6 +114,15 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 - Still linked at this point, by design: `libsoup-3.0` (network backend, removed in M7a, check D3).
 - WPT pinned at `4f52a077e116ab514602459a21f59a334037bd55`; manifest builder, ratchet tool and fetch script written (M3 prerequisites): 21,989 reftests found, 18,120 selected, 3,869 excluded by mechanical rules, quick sample 585.
 - Next: M2 (build `margen_render`, render a sample page to PNG).
+
+### 2026-11-21: M8 hardening (in progress)
+
+- ASan+UBSan tree (`scripts/configure.sh --sanitize`; runtimes from the libclang-rt-20-dev package unpacked by `scripts/fetch-clang-rt.sh`, no system install): full tier 15,015 pass, 0 AddressSanitizer reports, 0 UBSan runtime errors; features 29/29 with no reports. The 12 golden tests that fail under -O1 all pass in the Release build (run `full-lost12-release`).
+- A fresh configure did not work: stale JS binding headers in Headers.cmake, `JSWindowEventHandlers+Gamepad.cpp` in Sources.txt, and SVGElementFactory.cpp merged into the HTMLElementFactory bundle (duplicate static constructors) once bundles are regenerated. All fixed; a fresh-clone build is the M9 gate.
+- Known issues: KI-7 fixed (week fields, month/week pickers, F29); KI-3 12 fixes plus analysis; KI-5 21 fixes plus analysis; KI-8 upstream; KI-4 no longer reproduces (guard in F01). New: transient overlay scrollbars made headless renders depend on load time (fixed with `Page::setOverlayScrollbarsHidden`); web-font loading order dependence (open).
+- Fuzzing: libFuzzer harnesses `margen_fuzz_html`/`margen_fuzz_css` (`scripts/run-fuzz.sh`); first 20-minute HTML run found a timeout (nested multicol with `column-width: 0`, 7.8 s in Release), triage in progress (docs/FUZZING.md). A coverage-instrumented fuzz tree (`-fsanitize=fuzzer-no-link` throughout) is being built so coverage guidance reaches WebCore.
+- Build capacity: a build container on the de1 host (12 threads, 28 GB) now does most builds; Desk keeps the reference trees.
+- `scripts/check-phase1.sh` now implements D8, D9, D11 (`scripts/gen-report.py`) and D12; D13 profiles in progress on branch `profiles`.
 
 ### 2026-11-19: M0 setup on desk
 
