@@ -1886,6 +1886,7 @@ bool testF23(std::string& why)
     return true;
 }
 
+#if MARGEN_INTERACTION
 // The texts of the text fragments whose centre lies inside the border box of the input with this id.
 std::vector<std::string> fragmentTextsInInput(Page& page, const std::string& id)
 {
@@ -1911,7 +1912,6 @@ bool hasText(const std::vector<std::string>& texts, const std::string& text)
     return std::find(texts.begin(), texts.end(), text) != texts.end();
 }
 
-#if MARGEN_INTERACTION
 // KI-7: an input of type week painted nothing, and month and week raised no picker request.
 bool testF29(std::string& why)
 {
