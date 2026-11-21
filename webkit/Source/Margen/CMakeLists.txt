@@ -98,6 +98,22 @@ else ()
     message(STATUS "SDL2 not found: margen-view (the demo viewer) is not built")
 endif ()
 
+# libFuzzer harnesses (D9): only in a sanitizer tree configured with -DMARGEN_FUZZ=ON (scripts/configure.sh --sanitize --fuzz).
+option(MARGEN_FUZZ "Build the libFuzzer harnesses" OFF)
+if (MARGEN_FUZZ)
+    foreach (_fuzz html css)
+        set(margen_fuzz_${_fuzz}_SOURCES fuzz_html.cpp ${margen_COMMON_SOURCES})
+        set(margen_fuzz_${_fuzz}_FRAMEWORKS ${margen_FRAMEWORKS})
+        set(margen_fuzz_${_fuzz}_LIBRARIES PNG::PNG)
+        set(margen_fuzz_${_fuzz}_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+        WEBKIT_EXECUTABLE_DECLARE(margen_fuzz_${_fuzz})
+        WEBKIT_EXECUTABLE(margen_fuzz_${_fuzz})
+        target_compile_options(margen_fuzz_${_fuzz} PRIVATE -fsanitize=fuzzer-no-link)
+        target_link_options(margen_fuzz_${_fuzz} PRIVATE -fsanitize=fuzzer)
+    endforeach ()
+    target_compile_definitions(margen_fuzz_css PRIVATE MARGEN_FUZZ_CSS=1)
+endif ()
+
 # Our own code builds warning-clean (PHASE1-GOAL D1).
 target_compile_options(margen_features PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_snapshot PRIVATE -Wall -Wextra -Werror)

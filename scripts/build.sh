@@ -4,11 +4,12 @@
 # Logs memory samples to $BUILD_DIR/mem.log every 30 s (evidence for peak-memory reporting).
 set -euo pipefail
 # One build at a time in a build tree (several agents may ask for builds): take a lock, wait if needed.
-exec 9>"/tmp/margen-build.lock"
-flock 9
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 BUILD_DIR="${BUILD_DIR:-$PROJECT_ROOT/build/htmlcss}"
+# One build at a time per build tree (several agents may ask for builds): take a per-tree lock, wait if needed.
+exec 9>"/tmp/margen-build-$(basename "$BUILD_DIR").lock"
+flock 9
 MEM_HIGH="${MEM_HIGH:-4G}"
 MEM_MAX="${MEM_MAX:-5G}"
 
