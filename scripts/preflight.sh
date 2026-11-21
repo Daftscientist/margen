@@ -34,6 +34,14 @@ for p in harfbuzz freetype2 fontconfig icu-uc libpng libjpeg libwebp libxml-2.0 
   v=$(pkg-config --modversion "$p" 2>/dev/null) && ok "$p $v" || bad "$p missing"
 done
 
+echo "== system fonts (reftest golden lists depend on them)"
+# The golden pass lists were recorded with this font set (Ubuntu 24.04 packages): fonts-dejavu-core fonts-dejavu-mono
+# fonts-jetbrains-mono fonts-liberation fonts-liberation-sans-narrow fonts-noto-cjk fonts-noto-color-emoji fonts-noto-core
+# fonts-noto-mono fonts-ubuntu fonts-ubuntu-console fonts-urw-base35. Fallback fonts (counter-style symbols, CJK, emoji)
+# change rendering, so a machine without them fails tests that pass elsewhere.
+for fam in "Noto Serif" "Noto Sans" "Noto Sans Mono" "Noto Sans CJK JP" "Noto Color Emoji" "Liberation Serif" "Liberation Sans" "DejaVu Sans" "Nimbus Roman" "Ubuntu" "JetBrains Mono"; do
+  fc-list ":family=$fam" family | grep -q . && ok "font: $fam" || bad "font missing: $fam (install the packages listed in scripts/preflight.sh)"
+done
 echo "== project"
 [ -d "$root/webkit/Source/WebCore" ] && ok "webkit/ source tree present" || bad "webkit/ source tree missing"
 [ -f "$root/upstream/webkitgtk-2.54.3.tar.xz" ] && ok "pristine tarball present" || warn "pristine tarball missing"
