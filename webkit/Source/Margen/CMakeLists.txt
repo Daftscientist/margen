@@ -73,6 +73,15 @@ set(margen_features_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTO
 WEBKIT_EXECUTABLE_DECLARE(margen_features)
 WEBKIT_EXECUTABLE(margen_features)
 
+# G1 internal contract/parity check; kept separate from the public feature suite.
+set(margen_g1_plumbing_SOURCES g1_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g1_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g1_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g1_plumbing)
+WEBKIT_EXECUTABLE(margen_g1_plumbing)
+set_target_properties(margen_g1_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g1_plumbing PRIVATE -Wall -Wextra -Werror)
+
 # Scriptable driver for poking at a page (development tool).
 set(margen_drive_SOURCES drive.cpp ${margen_COMMON_SOURCES})
 set(margen_drive_FRAMEWORKS ${margen_FRAMEWORKS})
