@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#pragma once
+
+#include <memory>
+#include <optional>
+#include <wtf/Forward.h>
+#include <wtf/OptionSet.h>
+#include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
+#include <wtf/AbstractThreadSafeRefCountedAndCanMakeWeakPtr.h>
+#include <wtf/CheckedPtr.h>
+#include <wtf/Function.h>
+#include <wtf/MonotonicTime.h>
+#include <wtf/ReducedResolutionSeconds.h>
+#include <wtf/Seconds.h>
+
+namespace WebCore {
+
+class Document;
+class CloseWatcherManager; class CustomElementRegistry; class DOMSelection; class EventTarget; class Performance; class VisualViewport;
+class WindowServices : public WTF::AbstractRefCounted {
+public:
+    virtual ~WindowServices() = default;
+    virtual EventTarget& eventTarget() = 0;                         // the window as an event target (dispatch, listeners)
+    virtual void dispatchLoadEvent() = 0;
+    virtual void willDetachDocumentFromFrame() = 0;
+    virtual void frameDestroyed() = 0;
+    virtual void resetUnlessSuspendedForDocumentSuspension() = 0;
+    virtual void didSecureTransitionTo(Document&) = 0;
+    virtual ReducedResolutionSeconds nowTimestamp() const = 0;
+    virtual ReducedResolutionSeconds frozenNowTimestamp() const = 0;
+    virtual Performance& performance() const = 0;
+    // user activation
+    virtual bool hasTransientActivation() const = 0;
+    virtual bool consumeTransientActivation() = 0;
+    virtual void notifyActivated(MonotonicTime) = 0;
+    virtual MonotonicTime lastActivationTimestamp() const = 0;
+    virtual bool hasHistoryActionActivation() const = 0;
+    virtual bool consumeHistoryActionUserActivation() = 0;
+    // misc DOM APIs reached from dom/html
+    virtual CloseWatcherManager& closeWatcherManager() = 0;
+    virtual CustomElementRegistry& ensureCustomElementRegistry() = 0;
+    virtual VisualViewport& visualViewport() = 0;
+    virtual DOMSelection* getSelection() = 0;
+    virtual void printErrorMessage(const String&) const = 0;
+};
+
+} // namespace WebCore

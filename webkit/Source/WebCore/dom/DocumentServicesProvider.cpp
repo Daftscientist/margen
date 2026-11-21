@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#include "config.h"
+#include "DocumentServicesProvider.h"
+#include "Document.h"
+#include "DocumentEditing.h"
+#include "AXTextStateChangeIntent.h"
+#include "CachedResourceHandle.h"
+#include "AXNotificationSink.h"
+#include "ResourceRequester.h"
+#include "WindowServices.h"
+#include "StyleEnvironment.h"
+#include "VisibleSelection.h"
+#include "CompositionUnderline.h"
+#include "CompositionHighlight.h"
+#include "CachedCSSStyleSheet.h"
+#include "CachedImage.h"
+#include "CachedFont.h"
+#include "CachedSVGDocument.h"
+#include "CachedXSLStyleSheet.h"
+#include "CachedResourceRequest.h"
+#include "ResourceLoaderOptions.h"
+#include "Pagination.h"
+#include "CommonAtomStrings.h"
+#include "StyleColorOptions.h"
+#include <wtf/NeverDestroyed.h>
+namespace WebCore {
+namespace {
+class NullDocumentEditing final : public DocumentEditing, public CanMakeCheckedPtr<NullDocumentEditing> {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullDocumentEditing);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(NullDocumentEditing);
+public:
+    OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullDocumentEditing>);
+    void nodeWillBeRemoved(Node& arg0) final {  }
+    void textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3) final {  }
+    void updateFromAssociatedLiveRange() final {  }
+    void willBeRemovedFromFrame() final {  }
+    void documentWillBeDestroyed() final {  }
+    const VisibleSelection& selection() const final { return m_selection; }
+    void setSelection(const VisibleSelection& arg0, OptionSet<SetSelectionOption> arg1, AXTextStateChangeIntent arg2, CursorAlignOnScroll arg3, TextGranularity arg4) final { m_selection = arg0; }
+    void moveWithoutValidationTo(const Position& arg0, const Position& arg1, bool arg2, OptionSet<SetSelectionOption> arg3, const AXTextStateChangeIntent& arg4) final { m_selection = VisibleSelection { arg0, arg1 }; }
+    bool shouldChangeSelection(const VisibleSelection& arg0) const final { return false; }
+    void revealSelection(const RevealSelectionOptions& arg0) final {  }
+    void setNeedsSelectionUpdate(RevealSelectionAfterUpdate arg0) final {  }
+    void setCaretRectNeedsUpdate() final {  }
+    bool isFocusedAndActive() const final { return false; }
+    bool selectionContains(const LayoutPoint& arg0) const final { return false; }
+    RenderBlock* caretRendererWithoutUpdatingLayout() const final { return { }; }
+    void paintCaret(GraphicsContext& arg0, const LayoutPoint& arg1) final {  }
+    bool shouldShowBlockCursor() const final { return false; }
+    CaretAnimator& caretAnimator() final { RELEASE_ASSERT_NOT_REACHED(); }
+    void serviceCaretAnimation() final {  }
+    RenderBlock* dragCaretRenderer() const final { return { }; }
+    void paintDragCaret(GraphicsContext& arg0, const LayoutPoint& arg1) const final {  }
+    bool dragCaretIsContentEditable() const final { return false; }
+    EditingBehavior behavior() const final { return EditingBehavior { EditingBehaviorType::Unix }; }
+    bool markedTextMatchesAreHighlighted() const final { return false; }
+    Text* compositionNode() const final { return { }; }
+    unsigned compositionStart() const final { return { }; }
+    unsigned compositionEnd() const final { return { }; }
+    const Vector<CompositionUnderline>& customCompositionUnderlines() const final { static NeverDestroyed<Vector<CompositionUnderline>> values; return values.get(); }
+    const Vector<CompositionHighlight>& customCompositionHighlights() const final { static NeverDestroyed<Vector<CompositionHighlight>> values; return values.get(); }
+    RenderInline* writingSuggestionRenderer() const final { return { }; }
+    void setWritingSuggestionRenderer(RenderInline& arg0) final {  }
+    WritingSuggestionData* writingSuggestionData() const final { return { }; }
+    Node* nodeBeforeWritingSuggestions() const final { return { }; }
+    Vector<String> dictationAlternativesForMarker(const DocumentMarker& arg0) final { return { }; }
+    void renderLayerDidScroll(const RenderLayer& arg0) final {  }
+    bool shouldBeginEditing(const SimpleRange& arg0) final { return false; }
+    void didBeginEditing() final {  }
+    void didEndEditing() final {  }
+    void textFieldDidBeginEditing(Element& arg0) final {  }
+    void textFieldDidEndEditing(Element& arg0) final {  }
+    void textDidChangeInTextField(Element& arg0) final {  }
+    void textDidChangeInTextArea(Element& arg0) final {  }
+    bool doTextFieldCommandFromEvent(Element& arg0, KeyboardEvent* arg1) final { return false; }
+    void markMisspellingsAndBadGrammar(const VisibleSelection& arg0) final {  }
+    void clearMisspellingsAndBadGrammar(const VisibleSelection& arg0) final {  }
+    String selectedText() const final { return { }; }
+    bool executeCommand(const String& arg0, bool arg1, const String& arg2) final { return false; }
+    bool isCommandEnabled(const String& arg0) final { return false; }
+    void removeTextEffects() final {  }
+    bool isDocumentEditingController() const final { return false; }
+private:
+    VisibleSelection m_selection;
+};
+class NullResourceRequester final : public RefCounted<NullResourceRequester>, public ResourceRequester {
+public:
+    void ref() const final { RefCounted<NullResourceRequester>::ref(); }
+    void deref() const final { RefCounted<NullResourceRequester>::deref(); }
+    ResourceErrorOr<RefPtr<CachedImage>> requestImage(CachedResourceRequest&& arg0, ImageLoading arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+    ResourceErrorOr<Ref<CachedCSSStyleSheet>> requestCSSStyleSheet(CachedResourceRequest&& arg0) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+    CachedResourceHandle<CachedCSSStyleSheet> requestUserCSSStyleSheet(CachedResourceRequest&& arg0) final { return { }; }
+    ResourceErrorOr<Ref<CachedFont>> requestFont(CachedResourceRequest&& arg0, bool arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+    ResourceErrorOr<Ref<CachedSVGDocument>> requestSVGDocument(CachedResourceRequest&& arg0) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+#if ENABLE(XSLT)
+    ResourceErrorOr<Ref<CachedXSLStyleSheet>> requestXSLStyleSheet(CachedResourceRequest&& arg0) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+#endif
+    ResourceErrorOr<Ref<CachedResource>> requestLinkResource(CachedResourceType arg0, CachedResourceRequest&& arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+    CachedResource* cachedResource(const URL& arg0) const final { return { }; }
+    bool imagesEnabled() const final { return { }; }
+    bool autoLoadImages() const final { return { }; }
+    bool shouldDeferImageLoad(const URL& arg0) const final { return { }; }
+    void incrementRequestCount(const CachedResource& arg0) final {  }
+    void decrementRequestCount(const CachedResource& arg0) final {  }
+    void clearPreloads(ClearPreloadsMode arg0) final {  }
+    void stopUnusedPreloadsTimer() final {  }
+    Document* document() const final { return m_document.get(); }
+    void setDocument(Document* arg0) final { m_document = arg0; }
+private:
+    WeakPtr<Document, WeakPtrImplWithEventTargetData> m_document;
+};
+class NullStyleEnvironment final : public StyleEnvironment {
+public:
+    float pageZoomFactor() const final { return 1; }
+    float textZoomFactor() const final { return 1; }
+    float frameScaleFactor() const final { return 1; }
+    float deviceScaleFactor() const final { return 1; }
+    float initialScaleIgnoringContentSize() const final { return 1; }
+    bool useDarkAppearance() const final { return { }; }
+    bool ownerElementAncestorsUseDarkAppearance() const final { return { }; }
+    OptionSet<StyleColorOptions> styleColorOptions() const final { return { }; }
+    AtomString mediaType() const final { return screenAtom(); }
+    IntSize layoutSizeForMediaQueries() const final { return { }; }
+    Widget* screenQueryWidget() const final { return { }; }
+    FloatSize screenSize() const final { return { }; }
+    std::optional<PointerCharacteristics> primaryPointingDevice() const final { return { }; }
+    OptionSet<PointerCharacteristics> allPointingDevices() const final { return { }; }
+    bool hoverSupportedByPrimaryPointingDevice() const final { return { }; }
+    bool hoverSupportedByAnyAvailablePointingDevice() const final { return { }; }
+    Headroom displayEDRHeadroom() const final { return Headroom::None; }
+    bool isPrinting() const final { return { }; }
+    FloatSize sizeForCSSSmallViewportUnits() const final { return { }; }
+    FloatSize sizeForCSSLargeViewportUnits() const final { return { }; }
+    FloatSize sizeForCSSDynamicViewportUnits() const final { return { }; }
+    FloatSize sizeForCSSDefaultViewportUnits() const final { return { }; }
+    const Pagination& viewPagination() const final { static NeverDestroyed<Pagination> pagination; return pagination.get(); }
+    bool shouldBuildInteractionRegions() const final { return { }; }
+    std::optional<FramesPerSecond> displayNominalFramesPerSecond() const final { return { }; }
+    std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond() const final { return { }; }
+    Seconds preferredRenderingUpdateInterval() const final { return 1_s / 60; }
+    bool imageAnimationEnabled() const final { return { }; }
+};
+class NullDocumentServicesProvider final : public DocumentServicesProvider {
+public:
+    std::unique_ptr<DocumentEditing> createEditing(Document&) final { return makeUnique<NullDocumentEditing>(); }
+    std::unique_ptr<AXNotificationSink> createAXSink(Document&) final { return nullptr; }
+    Ref<ResourceRequester> createResourceRequester(Document& document, DocumentHost*) final
+    {
+        auto requester = adoptRef(*new NullResourceRequester);
+        requester->setDocument(&document);
+        return requester;
+    }
+    RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
+};
+DocumentServicesProvider* registeredProvider;
+unsigned pageCount;
+} // namespace
+DocumentServicesProvider& DocumentServicesProvider::current()
+{
+    if (registeredProvider)
+        return *registeredProvider;
+    static NeverDestroyed<NullDocumentServicesProvider> provider;
+    return provider.get();
+}
+void DocumentServicesProvider::registerProvider(DocumentServicesProvider& provider)
+{
+    RELEASE_ASSERT(!registeredProvider || registeredProvider == &provider);
+    registeredProvider = &provider;
+}
+const StyleEnvironment& DocumentServicesProvider::nullStyleEnvironment()
+{
+    static NeverDestroyed<NullStyleEnvironment> environment;
+    return environment.get();
+}
+unsigned DocumentServicesProvider::nonUtilityPageCount() { return pageCount; }
+void DocumentServicesProvider::incrementNonUtilityPageCount() { ++pageCount; }
+void DocumentServicesProvider::decrementNonUtilityPageCount() { ASSERT(pageCount); --pageCount; }
+} // namespace WebCore

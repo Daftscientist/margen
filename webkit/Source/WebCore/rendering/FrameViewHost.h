@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#pragma once
+#include <WebCore/DoublePoint.h>
+#include <WebCore/InsetType.h>
+
+#include <memory>
+#include <optional>
+#include <wtf/Forward.h>
+#include <wtf/OptionSet.h>
+#include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
+#include <wtf/AbstractThreadSafeRefCountedAndCanMakeWeakPtr.h>
+#include <wtf/CheckedPtr.h>
+#include <wtf/Function.h>
+#include <wtf/MonotonicTime.h>
+#include <wtf/ReducedResolutionSeconds.h>
+#include <wtf/Seconds.h>
+#include <WebCore/FrameIdentifier.h>
+#include <WebCore/LayoutRect.h>
+#include <WebCore/BoxExtents.h>
+#include <WebCore/CornerRadii.h>
+#include <WebCore/ImageTypes.h>
+#include <WebCore/CompositingPolicy.h>
+#include <WebCore/CompositingTriggerFlags.h>
+#include <WebCore/RenderingUpdateStep.h>
+#include <WebCore/LinkDecorationFilteringTrigger.h>
+#include <WebCore/SimpleRange.h>
+
+namespace WebCore {
+
+class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
+struct Pagination; struct FixedContainerEdges;
+enum class FilterRenderingMode : uint8_t;
+
+enum class ScrollbarStyle : uint8_t;
+class Frame; class GraphicsLayer; class GraphicsLayerFactory; class HTMLFrameOwnerElement; class LocalFrameViewBase;
+class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
+class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
+
+class FrameViewHost {
+public:
+    virtual ~FrameViewHost() = default;
+    // frame tree
+    virtual bool isMainFrame() const = 0;
+    virtual bool isRootFrame() const = 0;
+    virtual std::optional<FrameIdentifier> frameID() const = 0;
+    virtual LocalFrameViewBase* rootFrameView() const = 0;          // frame().rootFrame().view()
+    virtual LocalFrameViewBase* parentFrameView() const = 0;
+    virtual LocalFrameViewBase* localMainFrameView() const = 0;
+    virtual RenderWidget* ownerRenderer() const = 0;
+    virtual HTMLFrameOwnerElement* ownerElement() const = 0;
+    virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
+    // page metrics and state
+    virtual float deviceScaleFactor() const = 0;
+    virtual float pageScaleFactor() const = 0;
+    virtual float zoomedOutPageScaleFactor() const = 0;
+    virtual bool delegatesScaling() const = 0;
+    virtual bool isPageVisible() const = 0;
+    virtual bool isInWindow() const = 0;
+    virtual bool isPageActive() const = 0;                          // focusController().isActive()
+    virtual int pageHeaderHeight() const = 0;                       // FrameView::headerHeight
+    virtual int pageFooterHeight() const = 0;
+    virtual FloatBoxExtent obscuredContentInsets(InsetType) const = 0;
+    virtual CornerRadii scrollbarAvoidanceCornerRadii() const = 0;
+    virtual float visibleContentScaleFactor() const = 0;
+    virtual HostWindow* hostWindow() const = 0;                     // Chrome (already an abstract platform class)
+    virtual void invalidateContentsAndRootView(const IntRect&) = 0;
+    virtual void recommendedScrollbarStyleDidChange(ScrollbarStyle) = 0;
+    virtual const Pagination& pagePagination() const = 0;
+    virtual bool imageAnimationEnabled() const = 0;
+    virtual bool inLowQualityImageInterpolationMode() const = 0;
+    virtual OptionSet<FilterRenderingMode> preferredFilterRenderingModes(const GraphicsContext&) const = 0;
+    virtual Headroom displayEDRHeadroom() const = 0;
+    virtual bool hdrLayersRequireTonemapping() const = 0;
+    virtual Color underPageBackgroundColorOverride() const = 0;
+    virtual bool shouldBuildInteractionRegions() const = 0;
+    virtual bool shouldBuildEditableRegion() const = 0;
+    virtual MonotonicTime lastRenderingUpdateTimestamp() const = 0;
+    virtual void scheduleRenderingUpdate(OptionSet<RenderingUpdateStep>) = 0;
+    virtual void setPageIsPainting(bool) = 0;
+    virtual bool pageIsPainting() const = 0;
+    virtual bool hasLocalDataForURL(const URL&) const = 0;
+    virtual URL applyLinkDecorationFiltering(const URL&, LinkDecorationFilteringTrigger) const = 0;
+    // paint milestones and contentful paint (Page)
+    virtual void addRelevantRepaintedObject(const RenderObject&, const LayoutRect&) = 0;
+    virtual void addRelevantUnpaintedObject(const RenderObject&, const LayoutRect&) = 0;
+    virtual void didLayout(bool isScrollRelatedLayout) = 0;          // ChromeClient::didLayout + FrameLoader milestones
+    virtual void willPaintContents(bool flattened) = 0;
+    virtual void didPaintContents(bool flattened, bool paintingDisabled) = 0;
+    // compositing (ChromeClient, Page, page overlays)
+    virtual GraphicsLayerFactory* graphicsLayerFactory() const = 0;
+    virtual void attachRootGraphicsLayer(GraphicsLayer*) = 0;
+    virtual void didFlushCompositingLayers() = 0;
+    virtual void didAddHeaderLayer(GraphicsLayer&) = 0;
+    virtual void didAddFooterLayer(GraphicsLayer&) = 0;
+    virtual CompositingTriggerFlags allowedCompositingTriggers() const = 0;
+    virtual std::optional<CompositingPolicy> compositingPolicyOverride() const = 0;
+    virtual bool shouldUseTiledBacking() const = 0;
+    virtual bool isUsingUISideCompositing() const = 0;
+    virtual bool hasStablePageScaleFactor() const = 0;
+    virtual const FixedContainerEdges& fixedContainerEdges() const = 0;
+    virtual void setNeedsFixedContainerEdgesUpdate() = 0;
+    virtual void pageExtendedBackgroundColorDidChange() = 0;
+    virtual size_t pageOverlayCount() const = 0;
+    virtual bool hasDocumentOverlays() const = 0;
+    virtual GraphicsLayer* layerWithDocumentOverlays() = 0;
+    virtual ScrollingNodeRegistry* scrollingNodeRegistry() const = 0;
+    virtual PerformanceLoggingClient* performanceLoggingClient() const = 0;
+    // scrolling (ChromeClient, EventHandler, WheelEventTestMonitor)
+    virtual void ensureScrollbarsController(ScrollableArea&, bool update) const = 0;
+    virtual void didStartOverflowScroll() = 0;
+    virtual void didEndOverflowScroll() = 0;
+    virtual void attachWheelEventTestMonitorIfNeeded(ScrollAnimator&) const = 0;
+    virtual bool isHandlingWheelEvent() const = 0;
+    virtual DoublePoint lastKnownMousePosition() const = 0;
+    virtual void scheduleCursorUpdate() = 0;
+    virtual RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient&) const = 0;
+    // hit testing helpers that need the frame
+    virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const = 0;
+    virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;
+};
+
+} // namespace WebCore

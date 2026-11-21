@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#pragma once
+
+#include <memory>
+#include <optional>
+#include <wtf/Forward.h>
+#include <wtf/OptionSet.h>
+#include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
+#include <wtf/AbstractThreadSafeRefCountedAndCanMakeWeakPtr.h>
+#include <wtf/CheckedPtr.h>
+#include <wtf/Function.h>
+#include <wtf/MonotonicTime.h>
+#include <wtf/ReducedResolutionSeconds.h>
+#include <wtf/Seconds.h>
+#include <WebCore/FrameIdentifier.h>
+#include <WebCore/PageIdentifier.h>
+#include <WebCore/FrameLoadState.h>
+#include <WebCore/RenderingUpdateStep.h>
+#include <WebCore/InvalidateContentEventRegionsReason.h>
+#include <WebCore/LinkDecorationFilteringTrigger.h>
+#include <WebCore/ReferrerPolicy.h>
+#include <WebCore/SandboxFlags.h>
+#include <pal/SessionID.h>
+
+
+namespace WebCore {
+
+struct StringWithDirection; struct ViewportArguments;
+enum class LayoutMilestone : uint16_t;
+enum class AdvancedPrivacyProtections : uint16_t;
+enum class AutoplayPolicy : uint8_t;
+enum class CachePolicy : uint8_t;
+enum class ShouldOpenExternalURLsPolicy : uint8_t;
+enum class NewFrameOpenerPolicy : uint8_t;
+enum class IsMetaRefresh : bool;
+enum class VisibilityState : bool;
+enum class UserInterfaceLayoutDirection : bool;
+enum class MediaProducerMutedState : uint8_t;
+using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
+class FragmentedSharedBuffer;
+
+enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
+class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
+class Element; class Event; class FormSubmission; class HTMLFrameOwnerElement; class HTMLImageElement;
+class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
+
+class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
+public:
+    virtual ~DocumentHost() = default;
+
+    // --- sibling services (same lifetime as the host; do not store) ---
+    virtual const StyleEnvironment& styleEnvironment() const = 0;
+    virtual DocumentUIClient& uiClient() = 0;
+    virtual DocumentInteraction& interaction() = 0;
+    virtual LocalFrameViewBase* frameView() const = 0;              // replaces document.view() below page
+    virtual LocalFrame* localFrame() const = 0;                     // opaque back pointer for Document::frame(); never dereferenced below page
+
+    // --- position in the frame tree ---
+    virtual bool isMainFrame() const = 0;
+    virtual bool isRootFrame() const = 0;
+    virtual std::optional<FrameIdentifier> frameID() const = 0;
+    virtual std::optional<PageIdentifier> pageID() const = 0;
+    virtual HTMLFrameOwnerElement* ownerElement() const = 0;
+    virtual Document* parentDocument() const = 0;                   // frame().tree().parent()->document()
+    virtual Document* mainFrameDocument() const = 0;                // null when the main frame is remote
+    virtual BrowsingContext* findFrameForNavigation(const AtomString& name, Document* activeDocument) = 0;
+    virtual unsigned connectedSubframeCount() const = 0;
+    virtual SandboxFlags effectiveSandboxFlags() const = 0;
+    virtual bool documentIsBeingReplaced() const = 0;
+
+    // --- load lifecycle (FrameLoader) ---
+    virtual void didFinishParsing() = 0;                            // loader().finishedParsing()
+    virtual void checkCompleted() = 0;
+    virtual void checkLoadComplete() = 0;
+    virtual void checkCallImplicitClose() = 0;
+    virtual void dispatchOnloadEvents() = 0;
+    virtual void completePageTransitionIfNeeded() = 0;
+    virtual void didReachLayoutMilestone(OptionSet<LayoutMilestone>) = 0;
+    virtual OptionSet<LayoutMilestone> requestedLayoutMilestones() const = 0;
+    virtual void setDocumentVisualUpdatesAllowed(bool) = 0;
+    virtual void stopAllLoaders() = 0;
+    virtual FrameLoadState loadState() const = 0;                   // P0: FrameState enum moved to FrameLoadState.h
+    virtual bool isLoadingMultipartContent() const = 0;             // ImageDocument
+    virtual RefPtr<FragmentedSharedBuffer> mainResourceData() const = 0; // ImageDocument
+    virtual void didExplicitOpen() = 0;
+    virtual void advanceStatePastInitialEmptyDocument() = 0;
+    virtual bool isInitialAboutBlank() const = 0;
+
+    // --- loader facts ---
+    virtual String referrer() const = 0;
+    virtual String userAgent(const URL&) const = 0;
+    virtual const ResourceResponse* mainResourceResponse() const = 0; // activeDocumentLoader()->response()
+    virtual String responseMIMEType() const = 0;
+    virtual URL responseURL() const = 0;
+    virtual CachePolicy subresourceCachePolicy(const URL&) const = 0;
+    virtual bool shouldTreatURLAsSrcdocDocument(const URL&) const = 0;
+    virtual bool shouldSuppressTextInputFromEditing() const = 0;
+    virtual void setOutgoingReferrer(const URL&) = 0;
+    virtual void setTitle(const StringWithDirection&) = 0;          // DocumentLoader::setTitle via loader client
+    virtual void startIconLoading() = 0;
+    virtual void loadApplicationManifest() = 0;
+    virtual OptionSet<AdvancedPrivacyProtections> advancedPrivacyProtections() const = 0;
+    virtual AutoplayPolicy autoplayPolicy() const = 0;
+
+    // --- navigation requests (anchors, forms, meta refresh, link prefetch) ---
+    virtual void changeLocation(const URL&, const AtomString& target, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy,
+        std::optional<NewFrameOpenerPolicy>, const AtomString& downloadAttribute) = 0;
+    virtual void submitForm(Ref<FormSubmission>&&) = 0;
+    virtual void scheduleRefreshIfNeeded(Document&, const String& content, IsMetaRefresh) = 0;
+    virtual void prefetch(const URL&, const Vector<String>& tags, std::optional<ReferrerPolicy>, bool lowPriority) = 0;
+    virtual URL applyLinkDecorationFiltering(const URL&, LinkDecorationFilteringTrigger) const = 0;
+
+    // --- page facts ---
+    virtual PAL::SessionID sessionID() const = 0;
+    virtual bool usesEphemeralSession() const = 0;
+    virtual bool canUseCredentialStorage() const = 0;
+    virtual CookieJar* cookieJar() const = 0;
+    virtual const URL& mainFrameURL() const = 0;
+    virtual bool isVisible() const = 0;
+    virtual VisibilityState visibilityState() const = 0;
+    virtual bool isEditablePage() const = 0;
+    virtual bool autofocusProcessed() const = 0;
+    virtual void setAutofocusProcessed() = 0;
+    virtual void setUserDidInteractWithPage(bool) = 0;
+    virtual bool hasHadUserInteraction() const = 0;
+    virtual void setHasHadUserInteraction() = 0;
+    virtual const ViewportArguments* overrideViewportArguments() const = 0;
+    virtual UserInterfaceLayoutDirection userInterfaceLayoutDirection() const = 0;
+    virtual std::optional<Seconds> customHTMLTokenizerTimeDelay() const = 0; // HTMLParserScheduler
+
+    // --- rendering-update scheduling ---
+    virtual void scheduleRenderingUpdate(OptionSet<RenderingUpdateStep>) = 0;
+    virtual void invalidateContentEventRegionsIfNeeded(InvalidateContentEventRegionsReason) = 0;
+    virtual void didFinishLoadingImageForElement(HTMLImageElement&) = 0;
+    virtual void didFinishLoadingImageForSVGImage(SVGImageElement&) = 0;
+    virtual void updateIsPlayingMedia() = 0;
+    virtual MediaProducerMutedStateFlags mutedState() const = 0;
+
+    // --- console ---
+    virtual void addConsoleMessage(MessageSource, MessageLevel, const String&) = 0;
+};
+
+} // namespace WebCore
