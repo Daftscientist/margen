@@ -2,8 +2,9 @@
 # Configure the HTML+CSS renderer build (PORT=GTK platform layer in MARGEN mode).
 # Usage: scripts/configure.sh [--sanitize] [--profile core|full] [extra cmake args]      env: BUILD_DIR, BUILD_TYPE
 #   --sanitize        AddressSanitizer + UBSan tree (default dir build/asan, -O1); delete after use (PROJECT.md 2.4)
-#   --profile NAME    named flag set (default dir build/profile-NAME): `full` is the default build; `core` drops
-#                     the interaction runtime and image encoders (see PROJECT.md section 3 and docs/DECISIONS.md)
+#   --profile NAME    named flag set. `full` is the default build (dir build/htmlcss). `core` (dir build/profile-core)
+#                     has no GPU code (Skia Ganesh, EGL, TextureMapper), no image encoders and no interaction
+#                     runtime or tools: MARGEN_PROFILE_CORE=ON, USE_SKIA_ENCODERS=OFF (PROJECT.md "Build profiles")
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
@@ -17,7 +18,7 @@ while [ $# -gt 0 ]; do
 done
 DEFAULT_DIR="$PROJECT_ROOT/build/htmlcss"
 [ "$SANITIZE" = 1 ] && DEFAULT_DIR="$PROJECT_ROOT/build/asan"
-[ -n "$PROFILE" ] && DEFAULT_DIR="$PROJECT_ROOT/build/profile-$PROFILE"
+[ -n "$PROFILE" ] && [ "$PROFILE" != full ] && DEFAULT_DIR="$PROJECT_ROOT/build/profile-$PROFILE"
 BUILD_DIR="${BUILD_DIR:-$DEFAULT_DIR}"
 VARIANT=()
 if [ "$SANITIZE" = 1 ]; then
@@ -29,7 +30,7 @@ if [ "$SANITIZE" = 1 ]; then
 fi
 case "$PROFILE" in
   ""|full) ;;
-  core) VARIANT+=(-DMARGEN_PROFILE_CORE=ON) ;;
+  core) VARIANT+=(-DMARGEN_PROFILE_CORE=ON -DUSE_SKIA_ENCODERS=OFF) ;;
   *) echo "unknown profile $PROFILE" >&2; exit 1 ;;
 esac
 BUILD_TYPE="${BUILD_TYPE:-Release}"

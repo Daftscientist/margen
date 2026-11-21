@@ -28,34 +28,42 @@
 
 #if USE(SKIA)
 
-#include "BitmapTexture.h"
 #include "ColorSpaceSkia.h"
-#include "GLContext.h"
-#include "GLFence.h"
 #include "GraphicsTypes.h"
 #include "NotImplemented.h"
-#include "PlatformDisplay.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkBitmap.h>
+#include <skia/core/SkImage.h>
+#include <skia/core/SkPixmap.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
+#include <wtf/RunLoop.h>
+#include <wtf/TZoneMallocInlines.h>
+#include <wtf/ThreadSafeWeakPtr.h>
+
+#if USE(MARGEN_GPU)
+#include "BitmapTexture.h"
+#include "GLContext.h"
+#include "GLFence.h"
+#include "PlatformDisplay.h"
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/gpu/ganesh/SkImageGanesh.h>
 #include <skia/gpu/ganesh/SkSurfaceGanesh.h>
 #include <skia/gpu/ganesh/gl/GrGLBackendSurface.h>
 #include <skia/private/chromium/GrPromiseImageTexture.h>
 #include <skia/private/chromium/SkImageChromium.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
-#include <wtf/RunLoop.h>
-#include <wtf/TZoneMallocInlines.h>
-#include <wtf/ThreadSafeWeakPtr.h>
 
 #if USE(LIBEPOXY)
 #include <epoxy/gl.h>
 #else
 #include <GLES3/gl3.h>
 #endif
+#endif // USE(MARGEN_GPU)
 
 namespace WebCore {
 namespace SkiaUtilities {
 
+#if USE(MARGEN_GPU)
 GrBackendTexture createBackendTexture(const BitmapTexture& texture)
 {
     RELEASE_ASSERT(texture.id());
@@ -129,6 +137,8 @@ std::unique_ptr<GLFence> flushAndSubmitWithFence(GrDirectContext* grContext)
     grContext->flush();
     return createFenceAfterFlush(grContext);
 }
+
+#endif // USE(MARGEN_GPU)
 
 SkBlendMode toSkiaBlendMode(BlendMode blendMode, std::optional<CompositeOperator> operation)
 {
@@ -206,6 +216,7 @@ SkBlendMode toSkiaBlendMode(BlendMode blendMode, std::optional<CompositeOperator
     return SkBlendMode::kSrcOver;
 }
 
+#if USE(MARGEN_GPU)
 class PromiseImageContext {
     WTF_MAKE_TZONE_ALLOCATED_INLINE(PromiseImageContext);
 public:
@@ -289,6 +300,15 @@ sk_sp<SkImage> createPromiseImageIfNeeded(const sk_sp<SkImage>& image, const sk_
             std::unique_ptr<PromiseImageContext> context(static_cast<PromiseImageContext*>(userData));
         }, context.release());
 }
+
+#else // !USE(MARGEN_GPU)
+
+sk_sp<SkImage> createPromiseImageIfNeeded(const sk_sp<SkImage>& image, const sk_sp<GrContextThreadSafeProxy>&)
+{
+    return image;
+}
+
+#endif // USE(MARGEN_GPU)
 
 sk_sp<SkImage> scaleImagePixels(const sk_sp<SkImage>& image, const IntSize& scaledSize)
 {

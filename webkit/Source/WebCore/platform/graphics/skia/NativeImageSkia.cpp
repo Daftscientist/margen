@@ -27,9 +27,11 @@
 #include "NativeImage.h"
 
 #if USE(SKIA)
-#include "GLContext.h"
 #include "GraphicsContextSkia.h"
+#if USE(MARGEN_GPU)
+#include "GLContext.h"
 #include "PlatformDisplay.h"
+#endif
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN // GLib/Win ports
 #include <skia/core/SkPixmap.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
@@ -94,6 +96,7 @@ std::optional<Color> NativeImage::singlePixelSolidColor() const
         return std::nullopt;
 
     auto platformImage = this->platformImage();
+#if USE(MARGEN_GPU)
     if (platformImage->isTextureBacked()) {
         if (!PlatformDisplay::sharedDisplay().skiaGLContext()->makeContextCurrent())
             return std::nullopt;
@@ -107,6 +110,7 @@ std::optional<Color> NativeImage::singlePixelSolidColor() const
 
         return pixmap.getColor(0, 0);
     }
+#endif
 
     SkPixmap pixmap;
     if (!platformImage->peekPixels(&pixmap))
