@@ -73,16 +73,20 @@ else
 fi
 todo D11 "docs/PHASE1-REPORT.md with an empty known-issues section"
 todo D12 "hygiene: clean tree, STUBS.md only Phase 2 entries"
-# D13 Snapshot and profiles: generated header current, F24 to F28 pass, and (M9) core and full profiles build and pass.
+# D13 Snapshot and profiles: generated header and schema document current, F24 to F28 pass, and the core and full
+# profiles build and pass their suites (scripts/check-profiles.sh; sizes in build/profiles/sizes.txt).
 d13_missing=""
 scripts/gen-snapshot-schema.sh --check >/tmp/check-d13.log 2>&1 || d13_missing="$d13_missing generated-header"
+if [ -f scripts/check-snapshot-doc.py ]; then
+  python3 -I scripts/check-snapshot-doc.py >>/tmp/check-d13.log 2>&1 || d13_missing="$d13_missing snapshot-doc"
+fi
 for i in 24 25 26 27 28; do grep -q "^F$i	PASS" build/features/results.tsv 2>/dev/null || d13_missing="$d13_missing F$i"; done
 if [ -n "$d13_missing" ]; then
   report D13 FAIL "not passing:$d13_missing"
 elif [ ! -x scripts/check-profiles.sh ]; then
-  report D13 TODO "snapshot checks pass; core and full build profiles are not implemented yet (check not complete)"
+  report D13 FAIL "scripts/check-profiles.sh is missing or not executable"
 elif scripts/check-profiles.sh >/tmp/check-d13p.log 2>&1; then
-  report D13 PASS "snapshot checks pass; core and full profiles build and pass"
+  report D13 PASS "snapshot checks pass; core and full profiles build and pass their suites (build/profiles/sizes.txt)"
 else
   report D13 FAIL "profile check failed, see /tmp/check-d13p.log"
 fi
