@@ -9,6 +9,7 @@
 #include "MargenEditing.h"
 #endif
 #include "MargenClients.h"
+#include "MargenLoaderStrategy.h"
 #include "MargenPlatformStrategies.h"
 #include "MargenResources.h"
 #include "WebKitDefaults.h"
@@ -308,7 +309,7 @@ void Page::Impl::settleAndLayout()
     // references, then what style and layout discover (fonts, images used by CSS), until nothing is pending.
     auto settleLoads = [&] {
         auto deadline = MonotonicTime::now() + 5_s;
-        while (document && document->cachedResourceLoader().requestCount() > 0 && MonotonicTime::now() < deadline)
+        while (document && (document->cachedResourceLoader().requestCount() > 0 || hasPendingSubresourceLoads()) && MonotonicTime::now() < deadline)
             RunLoop::cycle();
     };
     settleLoads();
@@ -317,7 +318,7 @@ void Page::Impl::settleAndLayout()
         if (document)
             document->updateLayoutIgnorePendingStylesheets();
         view->updateLayoutAndStyleIfNeededRecursive();
-        if (!document || !document->cachedResourceLoader().requestCount())
+        if (!document || (!document->cachedResourceLoader().requestCount() && !hasPendingSubresourceLoads()))
             break;
         rebuildAfterLoads = true;
         settleLoads();
@@ -325,6 +326,8 @@ void Page::Impl::settleAndLayout()
     // Image decoding and load events are run-loop tasks. Give them a chance to run, then lay out again.
     for (int i = 0; i < 200; ++i)
         RunLoop::cycle();
+    // Decoding and load events can start further loads (an SVG image document fetching its own resources).
+    settleLoads();
     if (document)
         document->updateLayoutIgnorePendingStylesheets();
     view->updateLayoutAndStyleIfNeededRecursive();
@@ -343,7 +346,7 @@ void Page::Impl::settleAndLayout()
             root->invalidateStyleAndRenderersForSubtree();
         document->updateLayoutIgnorePendingStylesheets();
         view->updateLayoutAndStyleIfNeededRecursive();
-        rebuildAfterLoads = document->cachedResourceLoader().requestCount() > 0;
+        rebuildAfterLoads = document->cachedResourceLoader().requestCount() > 0 || hasPendingSubresourceLoads();
         if (rebuildAfterLoads) {
             settleLoads();
             for (int i = 0; i < 200; ++i)

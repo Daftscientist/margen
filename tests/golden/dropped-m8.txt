@@ -1,2 +1,3 @@
 css/css-ui/resize-child-will-change-transform.html
 css/css-writing-modes/wm-propagation-svg-root-scrollbar.svg
+css/css-writing-modes/text-combine-upright-layout-rules-001.html
