@@ -155,6 +155,22 @@ private:
     void populateDateTimeFieldsState(DateTimeFieldsState&, DateTimePlaceholderIfNoValue) final;
 };
 
+// Margen: the week-of-year field of input type=week (1 to 53). Upstream has no such field.
+class DateTimeWeekFieldElement final : public DateTimeNumericFieldElement {
+    WTF_MAKE_TZONE_ALLOCATED(DateTimeWeekFieldElement);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(DateTimeWeekFieldElement);
+
+public:
+    static Ref<DateTimeWeekFieldElement> create(Document&, DateTimeFieldElementFieldOwner&);
+
+private:
+    DateTimeWeekFieldElement(Document&, DateTimeFieldElementFieldOwner&);
+
+    // DateTimeFieldElement functions:
+    void setValueAsDate(const DateComponents&) final;
+    void populateDateTimeFieldsState(DateTimeFieldsState&, DateTimePlaceholderIfNoValue) final;
+};
+
 class DateTimeYearFieldElement final : public DateTimeNumericFieldElement {
     WTF_MAKE_TZONE_ALLOCATED(DateTimeYearFieldElement);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(DateTimeYearFieldElement);

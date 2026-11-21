@@ -334,6 +334,54 @@ void DateTimeSymbolicMonthFieldElement::setValueAsDate(const DateComponents& dat
     setValueAsInteger(date.month());
 }
 
+WTF_MAKE_TZONE_ALLOCATED_IMPL(DateTimeWeekFieldElement);
+
+// The ISO 8601 week number of the placeholder date (today).
+static int isoWeeksInYear(int year)
+{
+    auto p = [](int y) { return (y + y / 4 - y / 100 + y / 400) % 7; };
+    return 52 + ((p(year) == 4 || p(year - 1) == 3) ? 1 : 0);
+}
+
+static int placeholderWeek(const GregorianDateTime& date)
+{
+    int isoWeekday = date.weekDay() ? date.weekDay() : 7; // GregorianDateTime: 0 is Sunday
+    int week = (date.yearDay() + 1 - isoWeekday + 10) / 7; // yearDay() counts from 0
+    if (week < 1)
+        return isoWeeksInYear(date.year() - 1);
+    if (week > isoWeeksInYear(date.year()))
+        return 1;
+    return week;
+}
+
+DateTimeWeekFieldElement::DateTimeWeekFieldElement(Document& document, DateTimeFieldElementFieldOwner& fieldOwner)
+    : DateTimeNumericFieldElement(document, fieldOwner, Range(1, 53), placeholderWeek(fieldOwner.placeholderDate()))
+{
+}
+
+Ref<DateTimeWeekFieldElement> DateTimeWeekFieldElement::create(Document& document, DateTimeFieldElementFieldOwner& fieldOwner)
+{
+    auto element = adoptRef(*new DateTimeWeekFieldElement(document, fieldOwner));
+    ScriptDisallowedScope::EventAllowedScope eventAllowedScope { element };
+    element->setUserAgentPart(UserAgentParts::internalDatetimeEditWeekField());
+    element->setAttributeWithoutSynchronization(HTMLNames::aria_labelAttr, AtomString { AXDateFieldWeekText() });
+    element->setAttributeWithoutSynchronization(HTMLNames::roleAttr, AtomString { "spinbutton"_s });
+    return element;
+}
+
+void DateTimeWeekFieldElement::populateDateTimeFieldsState(DateTimeFieldsState& state, DateTimePlaceholderIfNoValue placeholderIfNoValue)
+{
+    if (hasValue())
+        state.week = valueAsInteger();
+    else if (placeholderIfNoValue == DateTimePlaceholderIfNoValue::Yes)
+        state.week = placeholderValueAsInteger();
+}
+
+void DateTimeWeekFieldElement::setValueAsDate(const DateComponents& date)
+{
+    setValueAsInteger(date.week());
+}
+
 WTF_MAKE_TZONE_ALLOCATED_IMPL(DateTimeYearFieldElement);
 
 DateTimeYearFieldElement::DateTimeYearFieldElement(Document& document, DateTimeFieldElementFieldOwner& fieldOwner)
