@@ -22,6 +22,10 @@ else
   report D1 FAIL "build failed, see /tmp/check-d1.log"
 fi
 
+# The feature tests run once, right after the build: D2 (F17 script inertness), D3 (their font config and strace run)
+# and D5 all read build/features/results.tsv.
+if scripts/run-features.sh >/tmp/check-d5.log 2>&1; then d5_run=ok; else d5_run=bad; fi
+
 # D2 No JS: no JSC symbols in any binary or library, no JavaScriptCore in the build graph, no bindings/js, scripts inert (F17).
 if scripts/check-removed.sh d2 >/tmp/check-d2.log 2>&1; then report D2 PASS "no JSC symbols, no JavaScriptCore target, no bindings/js, F17 passes"; else report D2 FAIL "see /tmp/check-d2.log"; fi
 # D3 No network: no socket is created and nothing connects (strace), and no network library is linked.
@@ -34,8 +38,7 @@ else
 fi
 # D4 Dropped subsystems absent from the tree, build graph and binaries.
 if scripts/check-removed.sh d4 >/tmp/check-d4.log 2>&1; then report D4 PASS "dropped subsystems are absent from tree, build graph and binaries"; else report D4 FAIL "see /tmp/check-d4.log"; fi
-# D5 Kept features work: every feature test F01 to F28 passes and none is missing.
-if scripts/run-features.sh >/tmp/check-d5.log 2>&1; then d5_run=ok; else d5_run=bad; fi
+# D5 Kept features work: every golden feature test passes (the run happened right after D1).
 passed=$(awk -F'\t' '$2=="PASS"' build/features/results.tsv 2>/dev/null | wc -l)
 missing=""
 for f in $(cat tests/golden/features-pass.txt); do grep -q "^$f	PASS" build/features/results.tsv 2>/dev/null || missing="$missing $f"; done
