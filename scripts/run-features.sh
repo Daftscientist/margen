@@ -8,12 +8,17 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-BIN=build/htmlcss/bin/margen_features
+BIN=${BUILD_DIR:-build/htmlcss}/bin/margen_features
 [ -x "$BIN" ] || { echo "missing $BIN: build margen_features first"; exit 1; }
 
 mkdir -p build/features build/reftests/fc-cache build/reftests/fonts
 [ -d third_party/wpt/fonts ] || scripts/fetch-wpt.sh >/dev/null
 cp third_party/wpt/fonts/Ahem.ttf build/reftests/fonts/Ahem.ttf
+cp -r third_party/wpt/fonts/CSSTest build/reftests/fonts/   # unique family names, as run-reftests.py
+mkdir -p build/reftests/fonts/ahem-extra   # as run-reftests.py: not the files named after a CSS generic family
+for f in third_party/wpt/fonts/ahem-extra/*; do
+  case "$(basename "$f" | tr A-Z a-z)" in ahem_serif.ttf|ahem_sans-serif.ttf|ahem_monospace.ttf|ahem_cursive.ttf|ahem_fantasy.ttf) ;; *) cp "$f" build/reftests/fonts/ahem-extra/ ;; esac
+done
 cat > build/features/fonts.conf <<EOF
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
