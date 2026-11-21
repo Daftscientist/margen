@@ -8,7 +8,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-BIN=build/htmlcss/bin/margen_features
+BIN="${BUILD_DIR:-build/htmlcss}/bin/margen_features"   # BUILD_DIR selects the build tree
 [ -x "$BIN" ] || { echo "missing $BIN: build margen_features first"; exit 1; }
 
 mkdir -p build/features build/reftests/fc-cache build/reftests/fonts

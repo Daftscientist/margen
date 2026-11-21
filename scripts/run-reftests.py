@@ -29,7 +29,9 @@ import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 WPT = os.path.join(ROOT, "third_party", "wpt")
-BIN = os.path.join(ROOT, "build", "htmlcss", "bin", "margen_reftest")
+# BUILD_DIR (absolute, or relative to the project root) selects the build tree; default build/htmlcss.
+BUILD_DIR = os.path.join(ROOT, os.environ.get("BUILD_DIR") or os.path.join("build", "htmlcss"))
+BIN = os.path.join(BUILD_DIR, "bin", "margen_reftest")
 CHUNK = 250
 EDGE_TIMEOUT = 40.0
 

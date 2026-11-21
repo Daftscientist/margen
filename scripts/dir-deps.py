@@ -73,6 +73,34 @@ def main():
     name_list, defs, edges = g['name_list'], g['defs'], g['edges']
     node_size, node_name = g['node_size'], g['node_name']
     idx = build_dir_index(a.src)
+    layers = []
+    if a.layers:
+        for line in open(a.layers):
+            line = line.split('#')[0].strip()
+            if not line:
+                continue
+            name, prefixes = line.split(':', 1)
+            layers.append((name.strip(), prefixes.split()))
+    # Preserve explicitly classified file stems before directory-depth aggregation.
+    # Symbol ownership remains the same class-name heuristic as symbol-closure.py.
+    file_prefixes = {}
+    for _, prefixes in layers:
+        for prefix in prefixes:
+            base = os.path.join(a.src, 'Source', prefix)
+            if any(os.path.isfile(base + suffix) for suffix in ('.h', '.cpp', '.mm')):
+                stem = os.path.basename(prefix)
+                if idx.get(stem) == os.path.dirname(prefix):
+                    file_prefixes[stem] = prefix
+
+    exact_idx = dict(idx)
+    exact_idx.update({stem: '@file:' + prefix.replace('/', ':') for stem, prefix in file_prefixes.items()})
+
+    def attributed_group(symbol):
+        # group_of preserves non-WebCore index entries verbatim. A slash-free
+        # marker survives group_of directory truncation and keeps file attribution intact without changing other tools.
+        group = group_of(symbol, exact_idx)
+        return group.removeprefix('@file:').replace(':', '/') if group.startswith('@file:') else group
+
 
     mang, keep = [], []
     for n, nm in enumerate(node_name):
@@ -84,11 +112,11 @@ def main():
     dirof = {}
     example = {}
     for n, d in zip(keep, dem):
-        grp = group_of(d, idx)
+        grp = attributed_group(d)
         if grp.startswith('?:'):
             grp = '?'
         parts = grp.split('/')
-        dirof[n] = '/'.join(parts[:max(a.depth, 1) + (1 if parts[0] == 'WebCore' else 0)]) if grp != '?' else '?'
+        dirof[n] = grp if grp in file_prefixes.values() else ('/'.join(parts[:max(a.depth, 1) + (1 if parts[0] == 'WebCore' else 0)]) if grp != '?' else '?')
         example[n] = d
 
     weight = collections.Counter()
@@ -135,14 +163,6 @@ def main():
         lines.append('- %-40s %8.0f KB  out %3d  in %3d' % (d, s / 1e3, len(graph.get(d, ())), fan_in[d]))
 
     if a.layers:
-        layers = []
-        for line in open(a.layers):
-            line = line.split('#')[0].strip()
-            if not line:
-                continue
-            nm, prefixes = line.split(':', 1)
-            layers.append((nm.strip(), prefixes.split()))
-
         def layer_of(d):
             best, bl = None, -1
             for li, (_, prefixes) in enumerate(layers):

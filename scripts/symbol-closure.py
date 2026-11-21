@@ -342,7 +342,7 @@ def main():
             print('  %-40s %d' % (k, v))
         print('seams (component symbol -> foreign symbol):')
         for src, dst in seams:
-            print('  %s  ->  %s' % (allnames.get(src, node_name[src])[:110], allnames.get(dst, node_name[dst])[:110]))
+            print('  %s  ->  %s' % (allnames.get(src, node_name[src]), allnames.get(dst, node_name[dst])))
         return
     seen = np.zeros(len(node_size), dtype=bool)
     stack = list(roots)
