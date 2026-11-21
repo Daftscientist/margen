@@ -13947,7 +13947,6 @@ css/css-writing-modes/wm-propagation-body-052.html
 css/css-writing-modes/wm-propagation-body-053.html
 css/css-writing-modes/wm-propagation-body-055.html
 css/css-writing-modes/wm-propagation-body-contain-root.html
-css/css-writing-modes/wm-propagation-svg-root-scrollbar.svg
 css/css-writing-modes/writing-mode-horizontal-001l.html
 css/css-writing-modes/writing-mode-horizontal-001r.html
 css/css-writing-modes/writing-mode-initial.html

@@ -42,6 +42,9 @@ echo "== system fonts (reftest golden lists depend on them)"
 for fam in "Noto Serif" "Noto Sans" "Noto Sans Mono" "Noto Sans CJK JP" "Noto Color Emoji" "Liberation Serif" "Liberation Sans" "DejaVu Sans" "Nimbus Roman" "Ubuntu" "JetBrains Mono"; do
   fc-list ":family=$fam" family | grep -q . && ok "font: $fam" || bad "font missing: $fam (install the packages listed in scripts/preflight.sh)"
 done
+# Ubuntu desktop fontconfig rules (package language-selector-common) change script-specific font preferences;
+# the golden lists were recorded with them (Georgian, Kannada and Armenian counter-style tests depend on them).
+[ -e /etc/fonts/conf.d/56-language-selector-prefer.conf ] && ok "fontconfig: language-selector rules" || bad "fontconfig: language-selector rules missing (apt install language-selector-common)"
 echo "== project"
 [ -d "$root/webkit/Source/WebCore" ] && ok "webkit/ source tree present" || bad "webkit/ source tree missing"
 [ -f "$root/upstream/webkitgtk-2.54.3.tar.xz" ] && ok "pristine tarball present" || warn "pristine tarball missing"

@@ -637,6 +637,8 @@ public:
     bool shouldSuppressScrollbarAnimations() const { return m_suppressScrollbarAnimations; }
     WEBCORE_EXPORT void setShouldSuppressScrollbarAnimations(bool suppressAnimations);
     void lockAllOverlayScrollbarsToHidden(bool lockOverlayScrollbars);
+    // Margen: set by lockAllOverlayScrollbarsToHidden; overlay scrollbars created later start hidden too.
+    bool overlayScrollbarsLockedHidden() const { return m_overlayScrollbarsLockedHidden; }
 
     WEBCORE_EXPORT void setVerticalScrollElasticity(ScrollElasticity);
     ScrollElasticity verticalScrollElasticity() const { return static_cast<ScrollElasticity>(m_verticalScrollElasticity); }
@@ -1422,6 +1424,7 @@ private:
     float m_initialScaleIgnoringContentSize { 1.0f };
     
     bool m_suppressScrollbarAnimations { false };
+    bool m_overlayScrollbarsLockedHidden { false };
 
 #if HAVE(NSREFRESHCONTROLLER)
     bool m_hasRefreshController { false };

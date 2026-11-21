@@ -258,6 +258,9 @@ bool Page::Impl::createWebCorePage(std::string& error)
         ReferrerPolicy::EmptyString
     };
     page = WebCore::Page::create(WTF::move(configuration));
+    // Overlay-scrollbar policy is per page and must hold from the first scrollbar the new document creates.
+    if (overlayScrollbarsHidden)
+        page->lockAllOverlayScrollbarsToHidden(true);
 
     // Start from WebKit's real defaults (WebCore's own are conservative; for example images do not load),
     // then apply Margen's overrides.
