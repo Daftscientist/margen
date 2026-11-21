@@ -4,8 +4,10 @@
 #include "config.h"
 
 #include "Internal.h"
+#if MARGEN_INTERACTION
 #include "MargenClipboard.h"
 #include "MargenEditing.h"
+#endif
 #include "MargenClients.h"
 #include "MargenPlatformStrategies.h"
 #include "MargenResources.h"
@@ -116,8 +118,10 @@ struct Page::Impl final : public ClientHost {
         w = width;
         h = height;
     }
+#if MARGEN_INTERACTION
     uint32_t openPicker(PickerSpec&&, PendingPicker&&) final;
     void closePicker(uint32_t pickerId) final { pickers.erase(pickerId); }
+#endif
     void deferHostCall(std::function<void()>&& work) final { deferred.push_back(std::move(work)); }
     // Host callbacks that were queued while WebCore was in the middle of an operation run once it is back
     // in our code (see openPicker).
@@ -141,8 +145,10 @@ struct Page::Impl final : public ClientHost {
     MediaFeatures media;
     bool forceStandards { true };
     bool overlayScrollbarsHidden { false };
+#if MARGEN_INTERACTION
     std::map<uint32_t, PendingPicker> pickers;
     uint32_t nextPickerId { 1 };
+#endif
     std::vector<std::function<void()>> deferred;
     RefPtr<WebCore::Page> page;
 };
@@ -159,6 +165,7 @@ struct HostCallbackScope {
 };
 } // namespace
 
+#if MARGEN_INTERACTION
 uint32_t Page::Impl::openPicker(PickerSpec&& spec, PendingPicker&& pending)
 {
     uint32_t pickerId = nextPickerId++;
@@ -202,6 +209,7 @@ uint32_t Page::Impl::openPicker(PickerSpec&& spec, PendingPicker&& pending)
     });
     return pickerId;
 }
+#endif // MARGEN_INTERACTION
 
 void Page::Impl::flushHostCallbacks()
 {
@@ -533,6 +541,7 @@ std::string snapshotToJSON(const uint8_t* data, size_t size)
     return Snapshot::toJSON(model);
 }
 
+#if MARGEN_INTERACTION
 bool Page::mouseEvent(MouseAction action, double x, double y, MouseButton button, unsigned modifiers, int clickCount)
 {
     HostCallbackScope scope(*m_impl);
@@ -828,6 +837,7 @@ bool Page::selectAll() { return runEditorCommand(*m_impl, "SelectAll"); }
 bool Page::copy() { return runEditorCommand(*m_impl, "Copy"); }
 bool Page::cut() { return runEditorCommand(*m_impl, "Cut"); }
 bool Page::paste() { return runEditorCommand(*m_impl, "Paste"); }
+#endif // MARGEN_INTERACTION
 
 void Page::scrollTo(double x, double y)
 {
@@ -887,6 +897,7 @@ bool Page::scrollToFragment(const std::string& fragment)
     return found;
 }
 
+#if MARGEN_INTERACTION
 bool Page::completePicker(uint32_t id, const PickerResult& result)
 {
     HostCallbackScope scope(*m_impl);
@@ -930,6 +941,7 @@ bool Page::showPicker(const std::string& elementId)
         return !select->showPicker().hasException();
     return false;
 }
+#endif // MARGEN_INTERACTION
 
 void Page::visitedLinksChanged()
 {
@@ -981,11 +993,14 @@ std::unique_ptr<Engine> Engine::create()
         WTF::initialize();
         WTF::initializeMainThread();
         ensurePlatformStrategiesInstalled();
+#if MARGEN_INTERACTION
         setEmptyEditorKeyboardEventHandler(&Margen::handleKeyboardEvent);
+#endif
     });
     std::unique_ptr<Engine> engine(new Engine);
     engine->m_impl = std::make_unique<Impl>();
     liveEngine = engine->m_impl.get();
+#if MARGEN_INTERACTION
     // The clipboard is the host's: copy and cut go to HostClient::onClipboardWrite, paste reads
     // HostClient::clipboardReadText.
     Impl* impl = liveEngine;
@@ -1004,13 +1019,16 @@ std::unique_ptr<Engine> Engine::create()
         return true;
     };
     setClipboardBridge(std::move(bridge));
+#endif
     return engine;
 }
 
 Engine::~Engine()
 {
     if (m_impl.get() == liveEngine) {
+#if MARGEN_INTERACTION
         setClipboardBridge({ });
+#endif
         liveEngine = nullptr;
     }
 }

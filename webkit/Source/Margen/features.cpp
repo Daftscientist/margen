@@ -5,6 +5,7 @@
 // Output: one line per test, "ID<TAB>PASS|FAIL<TAB>detail". Exit code 0 when every test passes.
 // Usage: margen_features [ID ...]   (no arguments runs everything)
 
+#include "config.h"
 #include "feature_images.h"
 #include "margen/margen.h"
 #include <algorithm>
@@ -40,6 +41,7 @@ struct Navigation {
     bool userInitiated { false };
 };
 
+#if MARGEN_INTERACTION
 struct SeenPicker {
     PickerKind kind { PickerKind::File };
     uint32_t id { 0 };
@@ -52,9 +54,13 @@ struct SeenPicker {
     int selectedIndex { -1 };
 };
 
+#endif // MARGEN_INTERACTION
+
 struct State {
     std::map<std::string, Resource> files;
+#if MARGEN_INTERACTION
     std::vector<SeenPicker> pickers;
+#endif
     std::string clipboardOut;
     std::string clipboardOutHtml;
     int clipboardWrites { 0 };
@@ -78,7 +84,9 @@ struct State {
         requestOrder.clear();
         navigations.clear();
         cursorChanges = 0;
+#if MARGEN_INTERACTION
         pickers.clear();
+#endif
         clipboardOut.clear();
         clipboardOutHtml.clear();
         clipboardWrites = 0;
@@ -119,6 +127,7 @@ void onNavigate(void*, const NavigationRequest* request)
     state.navigations.push_back(navigation);
 }
 
+#if MARGEN_INTERACTION
 void onCursorChange(void*, PageId, int)
 {
     state.cursorChanges++;
@@ -167,6 +176,7 @@ const char* clipboardReadText(void*)
 {
     return state.clipboardHasText ? state.clipboardIn.c_str() : nullptr;
 }
+#endif // MARGEN_INTERACTION
 
 bool isLinkVisited(void*, const char* url)
 {
@@ -432,6 +442,7 @@ bool near(double a, double b, double tolerance = 1.0)
 
 // ---- Tests ---------------------------------------------------------------------------------------
 
+#if MARGEN_INTERACTION
 bool testF10(std::string& why)
 {
     auto page = newPage("f10");
@@ -486,7 +497,9 @@ bool testF10(std::string& why)
     REQUIRE(page->dumpLayout() == before, "document unchanged after navigation requests");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF17(std::string& why)
 {
     state.files["http://base.test/dir/pic.svg"] = { "image/svg+xml", "<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='10' height='10'/></svg>" };
@@ -526,6 +539,7 @@ bool testF17(std::string& why)
     REQUIRE(state.navigations.empty(), "still no navigation after pumping the run loop");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 bool testF18(std::string& why)
 {
@@ -976,6 +990,7 @@ bool hasInk(const Bitmap& bitmap, int x0, int y0, int x1, int y1)
     return false;
 }
 
+#if MARGEN_INTERACTION
 bool regionsDiffer(const Bitmap& a, const Bitmap& b, int x0, int y0, int x1, int y1)
 {
     for (int y = y0; y < y1; ++y) {
@@ -987,6 +1002,7 @@ bool regionsDiffer(const Bitmap& a, const Bitmap& b, int x0, int y0, int x1, int
     }
     return false;
 }
+#endif // MARGEN_INTERACTION
 
 struct Fragment {
     std::string text;
@@ -1030,6 +1046,7 @@ bool hasFragmentText(Page& page, const std::string& text)
     return fragmentWithText(fragmentsOf(page), text) != nullptr;
 }
 
+#if MARGEN_INTERACTION
 // Centre of an element's border box in CSS pixels (pages in these tests are not scrolled).
 bool elementCenter(Page& page, const std::string& tag, const std::string& id, double& cx, double& cy)
 {
@@ -1088,6 +1105,7 @@ bool centerColor(Page& page, const std::string& tag, const std::string& id, Pixe
     out = pixelAt(bitmap, static_cast<int>(x * dpr), static_cast<int>(y * dpr));
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 // ---- M5 tests -------------------------------------------------------------------------------------
 
@@ -1212,6 +1230,7 @@ bool testF02(std::string& why)
     return true;
 }
 
+#if MARGEN_INTERACTION
 bool testF03(std::string& why)
 {
     // Controls render.
@@ -1378,7 +1397,9 @@ bool testF03(std::string& why)
     }
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF04(std::string& why)
 {
     auto page = newPage("f04", 300, 200);
@@ -1403,6 +1424,7 @@ bool testF04(std::string& why)
     REQUIRE(!firstSlotClosed() && hasFragmentText(*page, "BODYTEXT"), "Enter on the focused summary opens it");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 bool testF05(std::string& why)
 {
@@ -1475,6 +1497,7 @@ bool testF06(std::string& why)
     return true;
 }
 
+#if MARGEN_INTERACTION
 bool testF07(std::string& why)
 {
     const char* html = R"html(<!DOCTYPE html><html><head><style>
@@ -1511,6 +1534,7 @@ bool testF07(std::string& why)
     REQUIRE(centerColor(*page, "div", "rm", pixel) && isNear(pixel, 255, 0, 0), "and stops matching when turned off");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 bool testF08(std::string& why)
 {
@@ -1567,6 +1591,7 @@ bool testF08(std::string& why)
     return true;
 }
 
+#if MARGEN_INTERACTION
 bool testF09(std::string& why)
 {
     const char* html = R"html(<!DOCTYPE html><html><head><style>
@@ -1627,7 +1652,9 @@ bool testF09(std::string& why)
     REQUIRE(second->paint(bitmap) && isNear(pixelAt(bitmap, 15, 10), 255, 0, 0), "pointer focus on a non-text element does not match :focus-visible, got " + describe(pixelAt(bitmap, 15, 10)));
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF11(std::string& why)
 {
     // Scroll containers and the wheel.
@@ -1679,7 +1706,9 @@ bool testF11(std::string& why)
     }
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF12(std::string& why)
 {
     auto page = newPage("f12", 400, 200);
@@ -1723,7 +1752,9 @@ bool testF12(std::string& why)
     REQUIRE(page->insertText("!") && hasFragmentText(*page, "done!"), "insertText types committed text at the caret");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF13(std::string& why)
 {
     auto page = newPage("f13", 400, 200);
@@ -1750,6 +1781,7 @@ bool testF13(std::string& why)
     REQUIRE(!hasFragmentText(*page, "aXb") && !hasFragmentText(*page, "a"), "Delete removes the selection");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 bool testF14(std::string& why)
 {
@@ -1879,6 +1911,7 @@ bool hasText(const std::vector<std::string>& texts, const std::string& text)
     return std::find(texts.begin(), texts.end(), text) != texts.end();
 }
 
+#if MARGEN_INTERACTION
 // KI-7: an input of type week painted nothing, and month and week raised no picker request.
 bool testF29(std::string& why)
 {
@@ -1944,27 +1977,46 @@ bool testF29(std::string& why)
     }
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 const std::vector<Test>& tests()
 {
     static const std::vector<Test> all = {
         { "F01", "images through the provider: formats, picture, image-set, backgrounds, broken image", testF01 },
         { "F02", "SVG: inline shapes, gradients, clip, mask, filter, text; as image, background and document", testF02 },
+#if MARGEN_INTERACTION
         { "F03", "form controls, text editing, select popup, colour, date, time and file pickers", testF03 },
+#endif // MARGEN_INTERACTION
+#if MARGEN_INTERACTION
         { "F04", "details and summary toggling", testF04 },
+#endif // MARGEN_INTERACTION
         { "F05", "layout smoke: flex, grid, table, floats, multicol, writing modes", testF05 },
         { "F06", "web fonts through the provider: unicode-range, first layout, missing font", testF06 },
+#if MARGEN_INTERACTION
         { "F07", "animations and transitions under the host clock; reduced motion", testF07 },
+#endif // MARGEN_INTERACTION
         { "F08", "media queries: viewport, colour scheme, resolution, print", testF08 },
+#if MARGEN_INTERACTION
         { "F09", ":visited from the host, :hover, :active, :focus, :focus-visible, :target", testF09 },
+#endif // MARGEN_INTERACTION
+#if MARGEN_INTERACTION
         { "F11", "scrolling: wheel, programmatic, snap, sticky", testF11 },
+#endif // MARGEN_INTERACTION
+#if MARGEN_INTERACTION
         { "F12", "selection, clipboard hooks and IME composition", testF12 },
+#endif // MARGEN_INTERACTION
+#if MARGEN_INTERACTION
         { "F13", "contenteditable typing and editing keys", testF13 },
+#endif // MARGEN_INTERACTION
         { "F14", "documents without a DOCTYPE lay out in standards mode", testF14 },
         { "F15", "XHTML parses; ill-formed XML gives the error document", testF15 },
+#if MARGEN_INTERACTION
         { "F10", "link clicks reach the host as navigation requests", testF10 },
+#endif // MARGEN_INTERACTION
         { "F16", "dropped elements parse and follow the fallback rules", testF16 },
+#if MARGEN_INTERACTION
         { "F17", "script inertness", testF17 },
+#endif // MARGEN_INTERACTION
         { "F18", "resource provider", testF18 },
         { "F19", "two pages in one engine", testF19 },
         { "F20", "viewport and device pixel ratio", testF20 },
@@ -1976,7 +2028,9 @@ const std::vector<Test>& tests()
         { "F26", "snapshot styles: interned, computed versus used", testF26 },
         { "F27", "snapshot fragments: text runs, lines, fonts, directions", testF27 },
         { "F28", "snapshot encoding: determinism, round trip, versioning, opt-in sections", testF28 },
+#if MARGEN_INTERACTION
         { "F29", "month and week inputs: week edit fields paint, month and week raise date-like picker requests", testF29 },
+#endif // MARGEN_INTERACTION
     };
     return all;
 }
@@ -2000,11 +2054,13 @@ int main(int argc, char** argv)
     engine->setResourceProvider(provider);
     HostClient client;
     client.onNavigate = onNavigate;
+#if MARGEN_INTERACTION
     client.onCursorChange = onCursorChange;
     client.onFocusChange = onFocusChange;
     client.onPicker = onPicker;
     client.onClipboardWrite = onClipboardWrite;
     client.clipboardReadText = clipboardReadText;
+#endif
     client.isLinkVisited = isLinkVisited;
     engine->setHostClient(client);
 

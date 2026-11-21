@@ -22,20 +22,24 @@ set(margen_PRIVATE_INCLUDE_DIRECTORIES
     $<TARGET_PROPERTY:WebCore,INCLUDE_DIRECTORIES>
 )
 
-# Sources shared by the tools.
+# Sources shared by the tools. The interaction runtime (editing key bindings, clipboard) is `full` only.
 set(margen_COMMON_SOURCES
     Engine.cpp
     FileProvider.cpp
     MargenClients.cpp
-    MargenEditing.cpp
     MargenLoaderStrategy.cpp
-    MargenPasteboardStrategy.cpp
     MargenPlatformStrategies.cpp
     RenderPage.cpp
     WebKitDefaults.cpp
     snapshot/SnapshotCapture.cpp
     snapshot/SnapshotSerialize.cpp
 )
+if (NOT MARGEN_PROFILE_CORE)
+    list(APPEND margen_COMMON_SOURCES
+        MargenEditing.cpp
+        MargenPasteboardStrategy.cpp
+    )
+endif ()
 
 # Link check: proves the pieces link and run.
 set(margen_smoke_SOURCES smoke.cpp)
@@ -44,20 +48,25 @@ set(margen_smoke_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIE
 WEBKIT_EXECUTABLE_DECLARE(margen_smoke)
 WEBKIT_EXECUTABLE(margen_smoke)
 
-# HTML file in, PNG out.
-set(margen_render_SOURCES render.cpp PngWriter.cpp ${margen_COMMON_SOURCES})
-set(margen_render_FRAMEWORKS ${margen_FRAMEWORKS})
-set(margen_render_LIBRARIES PNG::PNG)
-set(margen_render_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
-WEBKIT_EXECUTABLE_DECLARE(margen_render)
-WEBKIT_EXECUTABLE(margen_render)
+# margen_render (PNG writer, libpng) and margen_reftest (pixel comparison) are `full` only.
+if (NOT MARGEN_PROFILE_CORE)
+    # HTML file in, PNG out.
+    set(margen_render_SOURCES render.cpp PngWriter.cpp ${margen_COMMON_SOURCES})
+    set(margen_render_FRAMEWORKS ${margen_FRAMEWORKS})
+    set(margen_render_LIBRARIES PNG::PNG)
+    set(margen_render_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+    WEBKIT_EXECUTABLE_DECLARE(margen_render)
+    WEBKIT_EXECUTABLE(margen_render)
+endif ()
 
-# Batch reftest comparison (M3).
-set(margen_reftest_SOURCES reftest.cpp ${margen_COMMON_SOURCES})
-set(margen_reftest_FRAMEWORKS ${margen_FRAMEWORKS})
-set(margen_reftest_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
-WEBKIT_EXECUTABLE_DECLARE(margen_reftest)
-WEBKIT_EXECUTABLE(margen_reftest)
+if (NOT MARGEN_PROFILE_CORE)
+    # Batch reftest comparison (M3).
+    set(margen_reftest_SOURCES reftest.cpp ${margen_COMMON_SOURCES})
+    set(margen_reftest_FRAMEWORKS ${margen_FRAMEWORKS})
+    set(margen_reftest_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+    WEBKIT_EXECUTABLE_DECLARE(margen_reftest)
+    WEBKIT_EXECUTABLE(margen_reftest)
+endif ()
 
 # Snapshot printer.
 set(margen_snapshot_SOURCES snapshot_tool.cpp ${margen_COMMON_SOURCES})
@@ -73,29 +82,31 @@ set(margen_features_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTO
 WEBKIT_EXECUTABLE_DECLARE(margen_features)
 WEBKIT_EXECUTABLE(margen_features)
 
-# Scriptable driver for poking at a page (development tool).
-set(margen_drive_SOURCES drive.cpp ${margen_COMMON_SOURCES})
-set(margen_drive_FRAMEWORKS ${margen_FRAMEWORKS})
-set(margen_drive_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
-WEBKIT_EXECUTABLE_DECLARE(margen_drive)
-WEBKIT_EXECUTABLE(margen_drive)
+if (NOT MARGEN_PROFILE_CORE)
+    # Scriptable driver for poking at a page (development tool).
+    set(margen_drive_SOURCES drive.cpp ${margen_COMMON_SOURCES})
+    set(margen_drive_FRAMEWORKS ${margen_FRAMEWORKS})
+    set(margen_drive_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+    WEBKIT_EXECUTABLE_DECLARE(margen_drive)
+    WEBKIT_EXECUTABLE(margen_drive)
 
-# Demo viewer (Margen View layer): optional, needs SDL2 (Ubuntu: libsdl2-dev). The engine does not depend on it.
-find_package(PkgConfig QUIET)
-if (PKG_CONFIG_FOUND)
-    pkg_check_modules(MARGEN_SDL2 QUIET IMPORTED_TARGET sdl2)
-endif ()
-if (MARGEN_SDL2_FOUND)
-    set(margen_view_SOURCES view.cpp view_support.cpp popups.cpp popup_color.cpp popup_datetime.cpp popup_file.cpp PngWriter.cpp ${margen_COMMON_SOURCES})
-    set(margen_view_FRAMEWORKS ${margen_FRAMEWORKS})
-    set(margen_view_LIBRARIES PNG::PNG PkgConfig::MARGEN_SDL2)
-    set(margen_view_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
-    WEBKIT_EXECUTABLE_DECLARE(margen_view)
-    WEBKIT_EXECUTABLE(margen_view)
-    set_target_properties(margen_view PROPERTIES OUTPUT_NAME margen-view)
-    target_compile_options(margen_view PRIVATE -Wall -Wextra -Werror)
-else ()
-    message(STATUS "SDL2 not found: margen-view (the demo viewer) is not built")
+    # Demo viewer (Margen View layer): optional, needs SDL2 (Ubuntu: libsdl2-dev). The engine does not depend on it.
+    find_package(PkgConfig QUIET)
+    if (PKG_CONFIG_FOUND)
+        pkg_check_modules(MARGEN_SDL2 QUIET IMPORTED_TARGET sdl2)
+    endif ()
+    if (MARGEN_SDL2_FOUND)
+        set(margen_view_SOURCES view.cpp view_support.cpp popups.cpp popup_color.cpp popup_datetime.cpp popup_file.cpp PngWriter.cpp ${margen_COMMON_SOURCES})
+        set(margen_view_FRAMEWORKS ${margen_FRAMEWORKS})
+        set(margen_view_LIBRARIES PNG::PNG PkgConfig::MARGEN_SDL2)
+        set(margen_view_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+        WEBKIT_EXECUTABLE_DECLARE(margen_view)
+        WEBKIT_EXECUTABLE(margen_view)
+        set_target_properties(margen_view PROPERTIES OUTPUT_NAME margen-view)
+        target_compile_options(margen_view PRIVATE -Wall -Wextra -Werror)
+    else ()
+        message(STATUS "SDL2 not found: margen-view (the demo viewer) is not built")
+    endif ()
 endif ()
 
 # libFuzzer harnesses (D9): only in a sanitizer tree configured with -DMARGEN_FUZZ=ON (scripts/configure.sh --sanitize --fuzz).
@@ -118,6 +129,8 @@ endif ()
 target_compile_options(margen_features PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_snapshot PRIVATE -Wall -Wextra -Werror)
 target_compile_options(margen_smoke PRIVATE -Wall -Wextra -Werror)
-target_compile_options(margen_render PRIVATE -Wall -Wextra -Werror)
-target_compile_options(margen_drive PRIVATE -Wall -Wextra -Werror)
-target_compile_options(margen_reftest PRIVATE -Wall -Wextra -Werror)
+if (NOT MARGEN_PROFILE_CORE)
+    target_compile_options(margen_render PRIVATE -Wall -Wextra -Werror)
+    target_compile_options(margen_drive PRIVATE -Wall -Wextra -Werror)
+    target_compile_options(margen_reftest PRIVATE -Wall -Wextra -Werror)
+endif ()

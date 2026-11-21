@@ -41,6 +41,7 @@ std::string toStd(const String& string)
     return std::string(utf8.data(), utf8.length());
 }
 
+#if MARGEN_INTERACTION
 // "#rrggbb", or "#rrggbbaa" when the colour is not opaque.
 std::string colorToHex(const Color& color)
 {
@@ -235,6 +236,7 @@ private:
     PopupMenuClient* m_client;
     uint32_t m_id { 0 };
 };
+#endif // MARGEN_INTERACTION
 
 } // namespace
 
@@ -252,6 +254,7 @@ void MargenChromeClient::invalidateContentsAndRootView(const IntRect& rect)
         client.onInvalidate(client.userData, m_host.pageId(), rect.x(), rect.y(), rect.width(), rect.height());
 }
 
+#if MARGEN_INTERACTION
 void MargenChromeClient::setCursor(const Cursor& cursor)
 {
     const HostClient& client = m_host.hostClient();
@@ -342,6 +345,7 @@ void MargenChromeClient::runOpenPanel(LocalFrame&, FileChooser& chooser)
     pending.cancel = [] { };
     m_host.openPicker(WTF::move(spec), WTF::move(pending));
 }
+#endif // MARGEN_INTERACTION
 
 MargenFrameLoaderClient::MargenFrameLoaderClient(FrameLoader& frameLoader, ClientHost& host)
     : EmptyFrameLoaderClient(frameLoader)

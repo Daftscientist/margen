@@ -33,7 +33,7 @@
 
 #if USE(COORDINATED_GRAPHICS) && USE(SKIA)
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
-#include <skia/gpu/ganesh/GrContextThreadSafeProxy.h>
+#include "SkiaGPUTypes.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #endif
 
