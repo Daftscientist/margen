@@ -43,6 +43,7 @@
  */
 
 #pragma once
+#include <WebCore/ScrollRectToVisibleOptions.h>
 
 #include <WebCore/AffineTransform.h>
 #include <WebCore/ClipRect.h>
@@ -72,6 +73,12 @@ class TextStream;
 void outputLayerPositionTreeRecursive(TextStream&, const WebCore::RenderLayer&, unsigned, const WebCore::RenderLayer*);
 
 namespace WebCore {
+
+class AXNotificationSink;
+class DocumentEditing;
+class DocumentInteraction;
+class FrameViewHost;
+class StyleEnvironment;
 
 namespace Style {
 class ComputedStyle;
@@ -148,20 +155,7 @@ enum class IndirectCompositingReason {
     Preserve3D
 };
 
-enum class ShouldAllowCrossOriginScrolling : bool { No, Yes };
-enum class SkipScrollingTargetElement : bool { No, Yes };
 
-struct ScrollRectToVisibleOptions {
-    SelectionRevealMode revealMode { SelectionRevealMode::Reveal };
-    ScrollAlignment alignX { ScrollAlignment::alignCenterIfNeeded };
-    ScrollAlignment alignY { ScrollAlignment::alignCenterIfNeeded };
-    ShouldAllowCrossOriginScrolling shouldAllowCrossOriginScrolling { ShouldAllowCrossOriginScrolling::No };
-    ScrollBehavior behavior { ScrollBehavior::Auto };
-    OnlyAllowForwardScrolling onlyAllowForwardScrolling { OnlyAllowForwardScrolling::No };
-    AllowScrollingOverflowHidden allowScrollingOverflowHidden { AllowScrollingOverflowHidden::Yes };
-    std::optional<LayoutRect> visibilityCheckRect { std::nullopt };
-    SkipScrollingTargetElement skipScrollingTargetElement { SkipScrollingTargetElement::No };
-};
 
 enum class UpdateBackingSharingFlags {
     DuringCompositingUpdate = 1 << 0,
@@ -195,6 +189,12 @@ public:
     String name() const;
 
     inline Page& page() const; // Defined in RenderLayerInlines.h
+    // G1 accessors (defined in RenderLayerInlines.h); they replace page() below the page layer.
+    inline FrameViewHost& viewHost() const;
+    inline DocumentEditing& editing() const;
+    inline const StyleEnvironment& styleEnvironment() const;
+    inline DocumentInteraction& interaction() const;
+    inline AXNotificationSink* axSink() const;
     RenderLayerModelObject& renderer() const { return m_renderer; }
     RenderBox* renderBox() const { return dynamicDowncast<RenderBox>(renderer()); }
 

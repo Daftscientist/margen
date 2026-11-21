@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/BrowsingContext.h>
 
 #include <WebCore/FrameIdentifier.h>
 #include <WebCore/FrameTree.h>
@@ -66,7 +67,7 @@ enum class ScrollbarMode : uint8_t;
 
 using SandboxFlags = OptionSet<SandboxFlag>;
 
-class Frame : public RefCountedAndCanMakeWeakPtr<Frame> {
+class Frame : public RefCounted<Frame>, public BrowsingContext {
 public:
     virtual ~Frame();
 
@@ -79,6 +80,15 @@ public:
     FrameTree& tree() const LIFETIME_BOUND { return m_treeNode; }
     WEBCORE_EXPORT std::optional<uint64_t> NODELETE indexInFrameTreeSiblings() const;
     WEBCORE_EXPORT Vector<uint64_t> pathToFrame() const;
+    void ref() const final { RefCounted<Frame>::ref(); }
+    void deref() const final { RefCounted<Frame>::deref(); }
+    bool isLocal() const final;
+    FrameIdentifier browsingContextID() const final { return frameID(); }
+    Document* contentDocument() const final;
+    LocalFrameViewBase* contentFrameView() const final;
+    Widget* contentWidget() const final;
+    void ownerElementDidChangeSandboxFlags(SandboxFlags) final;
+
     FrameIdentifier frameID() const { return m_frameID; }
     WEBCORE_EXPORT SecurityOrigin& topOrigin() const;
     inline Page* page() const; // Defined in DocumentPage.h.
@@ -104,10 +114,10 @@ public:
     WEBCORE_EXPORT void setOwnerElement(HTMLFrameOwnerElement*);
     inline HTMLFrameOwnerElement* ownerElement() const; // Defined in FrameInlines.h.
 
-    WEBCORE_EXPORT void disconnectOwnerElement();
+    WEBCORE_EXPORT void disconnectOwnerElement() override;
     NavigationScheduler& navigationScheduler() const LIFETIME_BOUND { return m_navigationScheduler.get(); }
 
-    virtual void frameDetached() = 0;
+    void frameDetached() override = 0;
     virtual bool preventsParentFromBeingComplete() const = 0;
     virtual void changeLocation(FrameLoadRequest&&) = 0;
     virtual void loadFrameRequest(FrameLoadRequest&&, Event*) = 0;

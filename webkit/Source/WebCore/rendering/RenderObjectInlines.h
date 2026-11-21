@@ -176,4 +176,6 @@ inline LayoutRect RenderObject::computeRectForRepaint(const LayoutRect& rect, co
     return computeRects({ rect }, repaintContainer, visibleRectContextForRepaint()).clippedOverflowRect;
 }
 
+inline FrameViewHost& RenderObject::viewHost() const { return view().frameView().host(); }
+
 } // namespace WebCore

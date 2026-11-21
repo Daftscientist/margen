@@ -22,6 +22,8 @@
 
 #pragma once
 
+#include <WebCore/CachedResourceType.h>
+
 #include <WebCore/CacheValidation.h>
 #include <WebCore/CachedResourceClient.h>
 #include <WebCore/FrameLoaderTypes.h>
@@ -74,36 +76,8 @@ class CachedResource : public RefCountedAndCanMakeWeakPtr<CachedResource> {
     friend class MemoryCache;
 
 public:
-    enum class Type : uint8_t {
-        MainResource,
-        ImageResource,
-        JSON,
-        CSSStyleSheet,
-        Script,
-        FontResource,
-        SVGFontResource,
-        MediaResource,
-#if ENABLE(MODEL_ELEMENT)
-        EnvironmentMapResource,
-        ModelResource,
-#endif
-        RawResource,
-        Icon,
-        Beacon,
-        Ping,
-#if ENABLE(XSLT)
-        XSLStyleSheet,
-#endif
-        LinkPrefetch,
-#if ENABLE(VIDEO)
-        TextTrackResource,
-#endif
-#if ENABLE(APPLICATION_MANIFEST)
-        ApplicationManifest,
-#endif
-        SVGDocumentResource,
-        LastType = SVGDocumentResource,
-    };
+    using Type = CachedResourceType;
+
     static constexpr unsigned bitWidthOfType = 5;
     static_assert(static_cast<unsigned>(Type::LastType) <= ((1U << bitWidthOfType) - 1));
 

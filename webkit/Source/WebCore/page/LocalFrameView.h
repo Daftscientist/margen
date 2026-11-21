@@ -23,6 +23,8 @@
 */
 
 #pragma once
+#include <WebCore/FrameViewServices.h>
+#include <WebCore/LocalFrameViewBase.h>
 
 #include <WebCore/AdjustViewSize.h>
 #include <WebCore/BoxSides.h>
@@ -93,11 +95,13 @@ enum class LayoutViewportConstraint : bool { Unconstrained, ConstrainedToDocumen
 
 using WeakElementEdges = RectEdges<WeakPtr<Element, WeakPtrImplWithEventTargetData>>;
 
-class LocalFrameView final : public FrameView {
+class LocalFrameView final : public LocalFrameViewBase {
     WTF_MAKE_TZONE_ALLOCATED(LocalFrameView);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(LocalFrameView);
 public:
+    FrameViewHost& host() const final { return m_services; }
     friend class Internals;
+    friend class FrameViewServices;
     friend class LocalFrameViewLayoutContext;
     friend class RenderView;
 
@@ -793,6 +797,7 @@ public:
     void scrollOriginDidChange() final;
 
 private:
+    mutable FrameViewServices m_services { *this };
     explicit LocalFrameView(LocalFrame&);
 
     bool isLocalFrameView() const final { return true; }

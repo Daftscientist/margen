@@ -24,6 +24,13 @@
 */
 
 #pragma once
+#include <WebCore/ResourceRequester.h>
+
+#include <WebCore/ResourceErrorOr.h>
+
+#include <WebCore/ClearPreloadsMode.h>
+
+#include <WebCore/ImageLoadingTypes.h>
 
 #include <WebCore/CachedRawResource.h>
 #include <WebCore/CachedResource.h>
@@ -65,11 +72,10 @@ class Page;
 class SVGImage;
 class Settings;
 
-template <typename T>
-using ResourceErrorOr = Expected<T, ResourceError>;
+
 
 enum class CachePolicy : uint8_t;
-enum class ImageLoading : uint8_t { Immediate, DeferredUntilVisible };
+
 enum class FetchMetadataSite : uint8_t { None, SameOrigin, SameSite, CrossSite };
 
 const String& convertEnumerationToString(FetchMetadataSite);
@@ -82,30 +88,34 @@ const String& convertEnumerationToString(FetchMetadataSite);
 // RefPtr<CachedResourceLoader> for their lifetime (and will create one if they
 // are initialized without a Frame), so a Document can keep a CachedResourceLoader
 // alive past detach if scripts still reference the Document.
-class CachedResourceLoader : public RefCountedAndCanMakeWeakPtr<CachedResourceLoader> {
+class CachedResourceLoader : public RefCounted<CachedResourceLoader>, public ResourceRequester {
     WTF_MAKE_NONCOPYABLE(CachedResourceLoader); WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(CachedResourceLoader, Loader);
 friend class ImageLoader;
 friend class ResourceCacheValidationSuppressor;
 
 public:
+    void ref() const final { RefCounted<CachedResourceLoader>::ref(); }
+    void deref() const final { RefCounted<CachedResourceLoader>::deref(); }
+    CachedResourceHandle<CachedCSSStyleSheet> requestUserCSSStyleSheet(CachedResourceRequest&&) final;
+
     static Ref<CachedResourceLoader> create(DocumentLoader* documentLoader) { return adoptRef(*new CachedResourceLoader(documentLoader)); }
     ~CachedResourceLoader();
 
-    ResourceErrorOr<RefPtr<CachedImage>> requestImage(CachedResourceRequest&&, ImageLoading = ImageLoading::Immediate);
-    ResourceErrorOr<Ref<CachedCSSStyleSheet>> requestCSSStyleSheet(CachedResourceRequest&&);
+    ResourceErrorOr<RefPtr<CachedImage>> requestImage(CachedResourceRequest&&, ImageLoading = ImageLoading::Immediate) final;
+    ResourceErrorOr<Ref<CachedCSSStyleSheet>> requestCSSStyleSheet(CachedResourceRequest&&) final;
     CachedResourceHandle<CachedCSSStyleSheet> requestUserCSSStyleSheet(Page&, CachedResourceRequest&&);
     ResourceErrorOr<Ref<CachedScript>> requestScript(CachedResourceRequest&&);
-    ResourceErrorOr<Ref<CachedFont>> requestFont(CachedResourceRequest&&, bool isSVG);
+    ResourceErrorOr<Ref<CachedFont>> requestFont(CachedResourceRequest&&, bool isSVG) final;
     ResourceErrorOr<Ref<CachedRawResource>> requestMedia(CachedResourceRequest&&);
     ResourceErrorOr<Ref<CachedRawResource>> requestIcon(CachedResourceRequest&&);
     ResourceErrorOr<Ref<CachedRawResource>> requestBeaconResource(CachedResourceRequest&&);
     ResourceErrorOr<Ref<CachedRawResource>> requestPingResource(CachedResourceRequest&&);
     ResourceErrorOr<Ref<CachedRawResource>> requestMainResource(CachedResourceRequest&&);
-    ResourceErrorOr<Ref<CachedSVGDocument>> requestSVGDocument(CachedResourceRequest&&);
+    ResourceErrorOr<Ref<CachedSVGDocument>> requestSVGDocument(CachedResourceRequest&&) final;
 #if ENABLE(XSLT)
-    ResourceErrorOr<Ref<CachedXSLStyleSheet>> requestXSLStyleSheet(CachedResourceRequest&&);
+    ResourceErrorOr<Ref<CachedXSLStyleSheet>> requestXSLStyleSheet(CachedResourceRequest&&) final;
 #endif
-    ResourceErrorOr<Ref<CachedResource>> requestLinkResource(CachedResource::Type, CachedResourceRequest&&);
+    ResourceErrorOr<Ref<CachedResource>> requestLinkResource(CachedResource::Type, CachedResourceRequest&&) final;
 #if ENABLE(VIDEO)
     ResourceErrorOr<Ref<CachedTextTrack>> requestTextTrack(CachedResourceRequest&&);
 #endif
@@ -125,7 +135,7 @@ public:
     void printAccessDeniedMessage(const URL& url) const;
 
     WEBCORE_EXPORT CachedResource* cachedResource(const String& url) const;
-    CachedResource* cachedResource(const URL& url) const;
+    CachedResource* cachedResource(const URL& url) const final;
 
     typedef HashMap<String, CachedResourceHandle<CachedResource>> DocumentResourceMap;
     const DocumentResourceMap& allCachedResources() const LIFETIME_BOUND { return m_documentResources; }
@@ -133,36 +143,36 @@ public:
     void notifyFinished(const CachedResource&);
     Vector<Ref<SVGImage>> allCachedSVGImages() const;
 
-    bool autoLoadImages() const { return m_autoLoadImages; }
+    bool autoLoadImages() const final { return m_autoLoadImages; }
     void setAutoLoadImages(bool);
 
-    bool imagesEnabled() const { return m_imagesEnabled; }
+    bool imagesEnabled() const final { return m_imagesEnabled; }
     void setImagesEnabled(bool);
 
-    bool shouldDeferImageLoad(const URL&) const;
+    bool shouldDeferImageLoad(const URL&) const final;
     bool shouldPerformImageLoad(const URL&) const;
     
     CachePolicy cachePolicy(CachedResource::Type, const URL&) const;
     
     LocalFrame* NODELETE frame() const; // Can be null
-    Document* document() const { return m_document.get(); } // Can be null
-    void setDocument(Document* document) { m_document = document; }
+    Document* document() const final { return m_document.get(); } // Can be null
+    void setDocument(Document* document) final { m_document = document; }
     void NODELETE clearDocumentLoader();
     void loadDone(LoadCompletionType, bool shouldPerformPostLoadActions = true);
 
     WEBCORE_EXPORT void garbageCollectDocumentResources();
 
-    void NODELETE incrementRequestCount(const CachedResource&);
-    void NODELETE decrementRequestCount(const CachedResource&);
+    void NODELETE incrementRequestCount(const CachedResource&) final;
+    void NODELETE decrementRequestCount(const CachedResource&) final;
     int requestCount() const { return m_requestCount; }
 
     WEBCORE_EXPORT bool isPreloaded(const String& urlString) const;
-    enum class ClearPreloadsMode { ClearSpeculativePreloads, ClearAllPreloads };
-    void clearPreloads(ClearPreloadsMode);
+    using ClearPreloadsMode = WebCore::ClearPreloadsMode;
+    void clearPreloads(ClearPreloadsMode) final;
     ResourceErrorOr<Ref<CachedResource>> preload(CachedResource::Type, CachedResourceRequest&&);
     void printPreloadStats();
     void warnUnusedPreloads();
-    void stopUnusedPreloadsTimer();
+    void stopUnusedPreloadsTimer() final;
 
     bool updateRequestAfterRedirection(CachedResource::Type, ResourceRequest&, const ResourceLoaderOptions&, FetchMetadataSite, const URL& preRedirectURL, const URL& lastRedirectURL);
     bool allowedByContentSecurityPolicy(CachedResource::Type, const URL&, const ResourceLoaderOptions&, ContentSecurityPolicy::RedirectResponseReceived, const URL& preRedirectURL = URL(), bool shouldReportViolationAsConsoleMessage = true) const;

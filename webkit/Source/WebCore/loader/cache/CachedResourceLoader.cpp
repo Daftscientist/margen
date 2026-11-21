@@ -1873,20 +1873,7 @@ Vector<CachedResourceHandle<CachedResource>> CachedResourceLoader::visibleResour
 
 const ResourceLoaderOptions& CachedResourceLoader::defaultCachedResourceOptions()
 {
-    static NeverDestroyed<ResourceLoaderOptions> options(
-        SendCallbackPolicy::SendCallbacks,
-        ContentSniffingPolicy::SniffContent,
-        DataBufferingPolicy::BufferData,
-        StoredCredentialsPolicy::Use,
-        ClientCredentialPolicy::MayAskClientForCredentials,
-        FetchOptions::Credentials::Include,
-        SecurityCheckPolicy::DoSecurityCheck,
-        FetchOptions::Mode::NoCors,
-        CertificateInfoPolicy::DoNotIncludeCertificateInfo,
-        ContentSecurityPolicyImposition::DoPolicyCheck,
-        DefersLoadingPolicy::AllowDefersLoading,
-        CachingPolicy::AllowCaching);
-    return options;
+    return ResourceRequester::defaultOptions();
 }
 
 }
@@ -1895,3 +1882,14 @@ const ResourceLoaderOptions& CachedResourceLoader::defaultCachedResourceOptions(
 #undef FRAME_ID
 #undef CACHEDRESOURCELOADER_RELEASE_LOG
 #undef CACHEDRESOURCELOADER_RELEASE_LOG_WITH_FRAME
+
+namespace WebCore {
+CachedResourceHandle<CachedCSSStyleSheet> CachedResourceLoader::requestUserCSSStyleSheet(CachedResourceRequest&& request)
+{
+    if (RefPtr document = this->document(); document && document->page()) {
+        Ref page = *document->page();
+        return requestUserCSSStyleSheet(page, WTF::move(request));
+    }
+    return { };
+}
+} // namespace WebCore

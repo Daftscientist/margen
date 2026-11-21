@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <WebCore/ScrollRectToVisibleOptions.h>
 #include <WebCore/AXTextStateChangeIntent.h>
 #include <WebCore/ContainerNode.h>
 #include <WebCore/EventOptions.h>
@@ -102,7 +103,6 @@ enum class ShadowRootMode : uint8_t;
 enum class ShadowRootClonable : bool { No, Yes };
 enum class ShadowRootSerializable : bool { No, Yes };
 enum class SlotAssignmentMode : bool;
-enum class AllowScrollingOverflowHidden : bool { No, Yes };
 enum class VisibilityAdjustment : uint8_t;
 
 // https://github.com/whatwg/html/pull/9841

@@ -24,6 +24,7 @@
 
 #include "config.h"
 #include "RenderElement.h"
+#include <wtf/ZippedRange.h>
 
 #include "AXObjectCache.h"
 #include "AnchorPositionEvaluator.h"

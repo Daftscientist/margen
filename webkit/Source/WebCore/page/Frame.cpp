@@ -30,6 +30,7 @@
 #include "DocumentPage.h"
 #include "DocumentView.h"
 #include "FrameInlines.h"
+#include "LocalFrameInlines.h"
 #include "FrameLoader.h"
 #include "FrameLoaderClient.h"
 #include "HTMLFrameOwnerElement.h"
@@ -406,3 +407,11 @@ TextStream& operator<<(TextStream& ts, const Frame& frame)
 
 
 } // namespace WebCore
+
+namespace WebCore {
+bool Frame::isLocal() const { return is<LocalFrame>(*this); }
+Document* Frame::contentDocument() const { auto* frame = dynamicDowncast<LocalFrame>(this); return frame ? frame->document() : nullptr; }
+LocalFrameViewBase* Frame::contentFrameView() const { auto* frame = dynamicDowncast<LocalFrame>(this); return frame ? frame->view() : nullptr; }
+Widget* Frame::contentWidget() const { return virtualView(); }
+void Frame::ownerElementDidChangeSandboxFlags(SandboxFlags flags) { updateSandboxFlags(flags, NotifyUIProcess::Yes); }
+}

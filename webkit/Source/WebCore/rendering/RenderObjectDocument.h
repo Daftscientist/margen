@@ -61,4 +61,17 @@ inline bool RenderObject::renderTreeBeingDestroyed() const
     return document().renderTreeBeingDestroyed();
 }
 
+inline DocumentEditing& RenderObject::editing() const { return document().editing(); }
+inline const StyleEnvironment& RenderObject::styleEnvironment() const
+{
+    ASSERT(document().styleEnvironment());
+    return *document().styleEnvironment();
+}
+inline DocumentInteraction& RenderObject::interaction() const
+{
+    ASSERT(document().interaction());
+    return *document().interaction();
+}
+inline AXNotificationSink* RenderObject::axSink() const { return document().axSink(); }
+
 }

@@ -1,4 +1,65 @@
 set(WebCore_PRIVATE_FRAMEWORK_HEADERS
+    # G1 relocated internal headers, also available to the stage build helpers.
+    dom/IntersectionObserver.h
+    dom/IntersectionObserverCallback.h
+    dom/IntersectionObserverEntry.h
+    dom/ResizeObservation.h
+    dom/ResizeObserver.h
+    dom/ResizeObserverBoxOptions.h
+    dom/ResizeObserverCallback.h
+    dom/ResizeObserverEntry.h
+    dom/ResizeObserverOptions.h
+    dom/ResizeObserverSize.h
+    page/svgimage/SVGImageClients.h
+    rendering/ScrollAnchoringController.h
+
+    accessibility/AXObjectCacheDocument.h
+    loader/DocumentLoaderInlines.h
+    dom/DocumentResourceRequester.h
+    dom/DocumentAXSink.h
+
+    page/FrameViewServices.h
+
+    rendering/LocalFrameViewBase.h
+    platform/InsetType.h
+    rendering/ScrollingNodeRegistry.h
+    rendering/ScrollingNodeLayers.h
+
+    page/PageRuntimeServicesProvider.h
+
+    editing/DocumentEditingController.h
+
+    page/LocalFrameServices.h
+
+    css/ResourceRequester.h
+    css/StyleEnvironment.h
+    dom/DocumentHost.h
+    dom/DocumentUIClient.h
+    dom/DocumentInteraction.h
+    dom/DocumentEditing.h
+    dom/AXNotificationSink.h
+    dom/WindowServices.h
+    dom/BrowsingContext.h
+    dom/DocumentServicesProvider.h
+    rendering/FrameViewHost.h
+    rendering/ScrollRectToVisibleOptions.h
+
+    dom/FrameLimits.h
+    dom/RenderingUpdateStep.h
+    dom/PreferredRenderingUpdateOption.h
+    rendering/CompositingPolicy.h
+    dom/LinkDecorationFilteringTrigger.h
+    rendering/LayoutType.h
+    rendering/CompositingTriggerFlags.h
+    dom/InvalidateContentEventRegionsReason.h
+    dom/FrameLoadState.h
+    css/ImageLoadingTypes.h
+    css/ClearPreloadsMode.h
+    css/CachedResourceType.h
+    css/ResourceErrorOr.h
+    dom/SetSelectionOptions.h
+    dom/ForceLayout.h
+
 
 
 
@@ -71,7 +132,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AXListHelpers.h
     accessibility/AXLogger.h
     accessibility/AXLoggerBase.h
-    accessibility/AXNotifications.h
+    dom/AXNotifications.h
     accessibility/AXObjectCache.h
     accessibility/AXObjectCacheInlines.h
     accessibility/AXObjectTypes.h
@@ -369,15 +430,15 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DocumentMarker.h
     dom/DocumentMarkerController.h
     dom/DocumentMarkers.h
-    dom/DocumentPage.h
+    page/DocumentPage.h
     dom/DocumentParser.h
     dom/DocumentQuirks.h
-    dom/DocumentResourceLoader.h
+    loader/cache/DocumentResourceLoader.h
     dom/DocumentSecurityOrigin.h
     dom/DocumentSettingsValues.h
     dom/DocumentType.h
-    dom/DocumentView.h
-    dom/DocumentWindow.h
+    page/DocumentView.h
+    page/DocumentWindow.h
     dom/Element.h
     dom/ElementAncestorIterator.h
     dom/ElementAncestorIteratorInlines.h
@@ -958,7 +1019,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/FrameInlines.h
     page/FrameSnapshotting.h
     page/FrameTree.h
-    page/FrameView.h
+    rendering/FrameView.h
     page/GetComposedRangesOptions.h
     page/GlobalFrameIdentifier.h
     page/GlobalWindowIdentifier.h
@@ -966,7 +1027,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/ImageAnalysisQueue.h
     page/ImmediateActionStage.h
     page/InteractionRegion.h
-    page/IntersectionObserverMarginBox.h
+    dom/IntersectionObserverMarginBox.h
     page/IsLoggedIn.h
     page/LayoutMilestone.h
     page/LinkDecorationFilteringData.h
@@ -976,7 +1037,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/LocalFrameInlines.h
     page/LocalFrameView.h
     page/LocalFrameViewInlines.h
-    page/LocalFrameViewLayoutContext.h
+    rendering/LocalFrameViewLayoutContext.h
     page/LoginStatus.h
     page/MediaCanStartListener.h
     page/MediaControlsContextMenuItem.h
@@ -1004,8 +1065,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/PrewarmInformation.h
     page/PrintContext.h
     page/ProcessWarming.h
-    page/Quirks.h
-    page/QuirksData.h
+    dom/Quirks.h
+    dom/QuirksData.h
     page/RemoteDOMWindow.h
     page/RemoteFrame.h
     page/RemoteFrameClient.h
@@ -2263,9 +2324,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     svg/SVGUnitTypes.h
 
 
-    svg/graphics/SVGImage.h
+    page/svgimage/SVGImage.h
     svg/graphics/SVGImageCache.h
-    svg/graphics/SVGImageForContainer.h
+    page/svgimage/SVGImageForContainer.h
 
     svg/graphics/filters/SVGFilterExpression.h
     svg/graphics/filters/SVGFilterRenderer.h

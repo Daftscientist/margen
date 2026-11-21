@@ -1068,18 +1068,18 @@ page/FrameDestructionObserver.cpp
 page/FrameIdentifier.cpp
 page/FrameSnapshotting.cpp @header:RenderStyleGetters @cost:6
 page/FrameTree.cpp
-page/FrameView.cpp @header:RenderStyleGetters @cost:6
+rendering/FrameView.cpp @header:RenderStyleGetters @cost:6
 page/ImageAnalysisQueue.cpp
 page/ImageOverlayController.cpp @header:RenderStyleGetters @cost:6
 page/IntelligenceTextEffectsSupport.cpp
 page/InteractionRegion.cpp @header:RenderStyleGetters @cost:9
-page/IntersectionObserver.cpp @header:RenderStyleGetters @cost:9
-page/IntersectionObserverEntry.cpp
+dom/IntersectionObserver.cpp @header:RenderStyleGetters @cost:9
+dom/IntersectionObserverEntry.cpp
 page/LocalDOMWindow.cpp
 page/LocalDOMWindowProperty.cpp
 page/LocalFrame.cpp @header:RenderStyleGetters @cost:11
 page/LocalFrameView.cpp @header:RenderStyleGetters @cost:13
-page/LocalFrameViewLayoutContext.cpp @header:RenderStyleGetters @cost:8
+rendering/LocalFrameViewLayoutContext.cpp @header:RenderStyleGetters @cost:8
 page/LoginStatus.cpp
 page/MemoryRelease.cpp @header:RenderStyleGetters @cost:9
 page/MouseEventWithHitTestResults.cpp
@@ -1103,15 +1103,15 @@ page/PointerCaptureController.cpp
 page/PointerLockController.cpp
 page/PrintContext.cpp @header:RenderStyleGetters @cost:7
 page/ProcessWarming.cpp
-page/Quirks.cpp @header:RenderStyleGetters @cost:11
+dom/Quirks.cpp @header:RenderStyleGetters @cost:11
 page/RemoteDOMWindow.cpp
 page/RemoteFrame.cpp
 page/RemoteFrameGeometryTransformer.cpp
 page/RemoteFrameLayoutInfo.cpp
 page/RemoteFrameView.cpp
 page/RenderingUpdateScheduler.cpp
-page/ResizeObservation.cpp @header:RenderStyleGetters @cost:5
-page/ResizeObserver.cpp
+dom/ResizeObservation.cpp @header:RenderStyleGetters @cost:5
+dom/ResizeObserver.cpp
 page/Screen.cpp
 page/ScriptTrackingPrivacyCategory.cpp
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
@@ -1140,7 +1140,7 @@ page/csp/ContentSecurityPolicySource.cpp
 page/csp/ContentSecurityPolicySourceList.cpp
 page/csp/ContentSecurityPolicySourceListDirective.cpp
 page/scrolling/AsyncScrollingCoordinator.cpp @header:RenderStyleGetters @cost:6
-page/scrolling/ScrollAnchoringController.cpp @header:RenderStyleGetters @cost:6
+rendering/ScrollAnchoringController.cpp @header:RenderStyleGetters @cost:6
 page/scrolling/ScrollLatchingController.cpp
 page/scrolling/ScrollSnapOffsetsInfo.cpp @header:RenderStyleGetters @cost:6
 page/scrolling/ScrollingConstraints.cpp
@@ -2269,9 +2269,9 @@ svg/SVGZoomAndPan.cpp
 svg/animation/SMILTime.cpp
 svg/animation/SMILTimeContainer.cpp
 svg/animation/SVGSMILElement.cpp
-svg/graphics/SVGImage.cpp @header:RenderStyleGetters
+page/svgimage/SVGImage.cpp @header:RenderStyleGetters
 svg/graphics/SVGImageCache.cpp
-svg/graphics/SVGImageForContainer.cpp
+page/svgimage/SVGImageForContainer.cpp
 svg/graphics/SVGResourceImage.cpp
 svg/graphics/filters/SVGFilterPrimitiveGraph.cpp
 svg/graphics/filters/SVGFilterRenderer.cpp
@@ -2309,3 +2309,20 @@ UserAgentStyleSheetsData.cpp
 // IDL bindings
 // FIXME: We should probably move these into ${DerivedSources}/bindings/js/ so they get bundled with the custom bindings.
 
+
+css/ResourceRequester.cpp
+
+page/LocalFrameServices.cpp
+
+editing/DocumentEditingController.cpp
+
+dom/AXNotificationSink.cpp
+dom/DocumentServicesProvider.cpp
+page/PageRuntimeServicesProvider.cpp
+
+rendering/LocalFrameViewBase.cpp
+page/scrolling/ScrollingNodeRegistryAdapter.cpp
+
+page/FrameViewServices.cpp
+
+page/DocumentPageRuntime.cpp

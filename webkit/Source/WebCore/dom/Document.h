@@ -26,6 +26,11 @@
  */
 
 #pragma once
+#include <WebCore/AXNotificationSink.h>
+#include <WebCore/ResourceRequester.h>
+#include <WebCore/WindowServices.h>
+#include <WebCore/DocumentEditing.h>
+#include <WebCore/DocumentHost.h>
 
 #include <WebCore/AsyncNodeDeletionQueue.h>
 #include <WebCore/Color.h>
@@ -983,6 +988,19 @@ public:
     void createDOMWindow();
     void takeDOMWindowFrom(Document&);
 
+    ResourceRequester& resourceRequester();
+    AXNotificationSink* axSink() const;
+    AXNotificationSink* ensureAXSink() const;
+    WindowServices* windowServices() const;
+    EventTarget* windowEventTarget() const;
+    DocumentHost* host() const { return m_host.get(); }
+    bool hasHost() const { return !!m_host; }
+    const StyleEnvironment* styleEnvironment() const { return m_host ? &m_host->styleEnvironment() : nullptr; }
+    DocumentUIClient* uiClient() const { return m_host ? &m_host->uiClient() : nullptr; }
+    DocumentInteraction* interaction() const { return m_host ? &m_host->interaction() : nullptr; }
+    LocalFrameViewBase* frameView() const { return m_host ? m_host->frameView() : nullptr; }
+    void attachToHost(DocumentHost& host) { m_host = host; }
+
     LocalDOMWindow* window() const { return m_domWindow.get(); }
 
     inline bool hasBrowsingContext() const; // Defined in DocumentInlines.h.
@@ -1843,8 +1861,9 @@ public:
 
     WEBCORE_EXPORT Editor& editor();
     WEBCORE_EXPORT const Editor& editor() const;
-    FrameSelection& selection() { return m_selection; }
-    const FrameSelection& selection() const { return m_selection; }
+    FrameSelection& selection();
+    const FrameSelection& selection() const;
+    DocumentEditing& editing() const { return *m_editing; }
 
     void setFragmentDirective(const String& fragmentDirective) { m_fragmentDirective = fragmentDirective; }
     const String& fragmentDirective() const LIFETIME_BOUND { return m_fragmentDirective; }
@@ -2095,6 +2114,7 @@ private:
     const std::unique_ptr<Quirks> m_quirks;
 
 
+    WeakPtr<DocumentHost> m_host;
     RefPtr<LocalDOMWindow> m_domWindow;
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_contextDocument;
     OptionSet<ParserContentPolicy> m_parserContentPolicy;
@@ -2389,8 +2409,7 @@ private:
 
     std::unique_ptr<TextManipulationController> m_textManipulationController;
 
-    const std::unique_ptr<Editor> m_editor;
-    const UniqueRef<FrameSelection> m_selection;
+    const std::unique_ptr<DocumentEditing> m_editing;
 
     String m_fragmentDirective;
 

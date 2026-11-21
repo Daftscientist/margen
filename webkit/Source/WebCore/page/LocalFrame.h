@@ -26,6 +26,9 @@
  */
 
 #pragma once
+#include <WebCore/LocalFrameServices.h>
+
+#include <WebCore/InvalidateContentEventRegionsReason.h>
 
 #include <WebCore/DOMPasteAccess.h>
 #include <WebCore/Frame.h>
@@ -122,6 +125,8 @@ public:
     WEBCORE_EXPORT static Ref<LocalFrame> createMainFrame(Page&, ClientCreator&&, FrameIdentifier, SandboxFlags, ReferrerPolicy, Frame* opener, Ref<FrameTreeSyncData>&&);
     WEBCORE_EXPORT static Ref<LocalFrame> createSubframe(Page&, ClientCreator&&, FrameIdentifier, SandboxFlags, ReferrerPolicy, HTMLFrameOwnerElement&, Ref<FrameTreeSyncData>&&);
     WEBCORE_EXPORT static Ref<LocalFrame> createProvisionalSubframe(Page&, ClientCreator&&, FrameIdentifier, SandboxFlags, ReferrerPolicy, ScrollbarMode, Frame& parent, Ref<FrameTreeSyncData>&&);
+
+    LocalFrameServices& services() const { return m_services; }
 
     WEBCORE_EXPORT void init();
 #if PLATFORM(IOS_FAMILY)
@@ -288,7 +293,7 @@ public:
     void resumeActiveDOMObjectsAndAnimations();
     bool activeDOMObjectsAndAnimationsSuspended() const { return m_activeDOMObjectsAndAnimationsSuspendedCount > 0; }
 
-    enum class InvalidateContentEventRegionsReason { Layout, EventHandlerChange };
+    using InvalidateContentEventRegionsReason = WebCore::InvalidateContentEventRegionsReason;
     void invalidateContentEventRegionsIfNeeded(InvalidateContentEventRegionsReason);
 
     WEBCORE_EXPORT FloatSize screenSize() const;
@@ -333,6 +338,7 @@ protected:
     void frameWasDisconnectedFromOwner() const final;
 
 private:
+    const UniqueRef<LocalFrameServices> m_services;
     friend class NavigationDisabler;
 
     LocalFrame(Page&, ClientCreator&&, FrameIdentifier, SandboxFlags, ReferrerPolicy, std::optional<ScrollbarMode>, HTMLFrameOwnerElement*, Frame* parent, Frame* opener, Ref<FrameTreeSyncData>&&, AddToFrameTree = AddToFrameTree::Yes);

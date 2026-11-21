@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/AXNotificationSink.h>
 
 #include <WebCore/AXAnnouncementTypes.h>
 #include <WebCore/AXObjectTypes.h>
@@ -265,7 +266,7 @@ enum class AXLoadingEvent : uint8_t {
 enum class AXTextChange : uint8_t { Inserted, Deleted, Replaced, AttributesChanged };
 #endif
 
-enum class PostTarget { Element, ObservableParent };
+// PostTarget moved to dom/AXNotificationSink.h.
 
 struct DeferredNotificationData {
     // The renderer or element to post a notification for.
@@ -283,7 +284,7 @@ struct DeferredNotificationData {
 };
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(AXObjectCache);
-class AXObjectCache final : public CanMakeWeakPtr<AXObjectCache>, public CanMakeCheckedPtr<AXObjectCache>
+class AXObjectCache final : public AXNotificationSink, public CanMakeCheckedPtr<AXObjectCache>
     , public AXTreeStore<AXObjectCache> {
     WTF_MAKE_NONCOPYABLE(AXObjectCache);
     WTF_MAKE_TZONE_ALLOCATED(AXObjectCache);
@@ -292,6 +293,7 @@ class AXObjectCache final : public CanMakeWeakPtr<AXObjectCache>, public CanMake
     friend class AXTextMarker;
     friend WTF::TextStream& operator<<(WTF::TextStream&, AXObjectCache&);
 public:
+    OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<AXObjectCache>);
     explicit AXObjectCache(LocalFrame&, Document*);
     ~AXObjectCache();
 
@@ -370,8 +372,8 @@ public:
     }
     std::optional<AXID> getAXID(RenderObject&) const;
 
-    void remove(RenderObject&);
-    void remove(Node&);
+    void remove(RenderObject&) final;
+    void remove(Node&) final;
     void remove(Widget&);
     void remove(std::optional<AXID> axID)
     {
@@ -401,7 +403,7 @@ public:
     void setPageActivityState(OptionSet<ActivityState> state) { m_pageActivityState = state; }
     OptionSet<ActivityState> pageActivityState() const { return m_pageActivityState; }
 
-    inline void childrenChanged(Node& node)
+    inline void childrenChanged(Node& node) final
     {
         if (!node.renderer()) {
             // We only need to handle DOM changes for things that don't have renderers.
@@ -410,30 +412,30 @@ public:
             childrenChanged(RefPtr { get(node) }.get());
         }
     }
-    void childrenChanged(RenderObject&, RenderObject* newChild = nullptr);
+    void childrenChanged(RenderObject&, RenderObject* newChild = nullptr) final;
     void childrenChanged(AccessibilityObject*);
-    void onDetailsSummarySlotChange(const HTMLDetailsElement&);
+    void onDetailsSummarySlotChange(const HTMLDetailsElement&) final;
     void onDragElementChanged(Element* oldElement, Element* newElement);
     void onDraggingStarted(Element&);
     void onDraggingEnded(Element&);
     void onDraggingEnteredDropZone(Element&);
     void onDraggingExitedDropZone(Element&);
     void onDraggingDropped(Element&);
-    void onEventListenerAdded(Node&, const AtomString& eventType);
-    void onEventListenerRemoved(Node&, const AtomString& eventType);
-    void onFocusChange(Element* oldElement, Element* newElement);
+    void onEventListenerAdded(Node&, const AtomString& eventType) final;
+    void onEventListenerRemoved(Node&, const AtomString& eventType) final;
+    void onFocusChange(Element* oldElement, Element* newElement) final;
     void onFrameSelectionFocusedOrActiveStateChanged(Document&);
-    void onInertOrVisibilityChange(RenderElement&);
-    void onPopoverToggle(const HTMLElement&);
-    void onRadioGroupMembershipChanged(HTMLElement&);
+    void onInertOrVisibilityChange(RenderElement&) final;
+    void onPopoverToggle(const HTMLElement&) final;
+    void onRadioGroupMembershipChanged(HTMLElement&) final;
     void onRemoteFrameGainedFocus(RemoteFrame&);
     void onScrollbarFrameRectChange(const Scrollbar&);
-    void onSelectedOptionChanged(Element&);
-    void onSelectedOptionChanged(HTMLSelectElement&, int optionIndex);
+    void onSelectedOptionChanged(Element&) final;
+    void onSelectedOptionChanged(HTMLSelectElement&, int optionIndex) final;
     void onSelectedTextChanged(const VisiblePositionRange&, AccessibilityObject* = nullptr);
-    void onSlottedContentChange(const HTMLSlotElement&);
-    void onStyleChange(Element&, OptionSet<Style::Change>, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle);
-    void onStyleChange(RenderText&, Style::Difference, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle);
+    void onSlottedContentChange(const HTMLSlotElement&) final;
+    void onStyleChange(Element&, OptionSet<Style::Change>, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle) final;
+    void onStyleChange(RenderText&, Style::Difference, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle) final;
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     void onAccessibilityPaintStarted();
     void onAccessibilityPaintFinished();
@@ -442,24 +444,24 @@ public:
     // Returns true if the text color changes, requiring all descendants to update the TextColor property.
     bool onTextColorChange(Element&, const Style::ComputedStyle*, const Style::ComputedStyle*);
 #endif // ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void onTextSecurityChanged(HTMLInputElement&);
-    void onTitleChange(Document&);
-    void onValidityChange(Element&);
+    void onTextSecurityChanged(HTMLInputElement&) final;
+    void onTitleChange(Document&) final;
+    void onValidityChange(Element&) final;
     void onTextCompositionChange(Node&, CompositionState, bool, const String&, size_t, bool);
-    void onWidgetVisibilityChanged(RenderWidget&);
+    void onWidgetVisibilityChanged(RenderWidget&) final;
     void onPostRenderingUpdate();
-    void valueChanged(Element&);
-    void checkedStateChanged(Element&);
-    void autofillTypeChanged(HTMLInputElement&);
+    void valueChanged(Element&) final;
+    void checkedStateChanged(Element&) final;
+    void autofillTypeChanged(HTMLInputElement&) final;
     void handleRoleChanged(AccessibilityObject&, AccessibilityRole previousRole);
-    void handleReferenceTargetChanged();
+    void handleReferenceTargetChanged() final;
 
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     void columnIndexChanged(AccessibilityObject&);
     void rowIndexChanged(AccessibilityObject&);
 #endif
 
-    void onRendererCreated(Node&);
+    void onRendererCreated(Node&) final;
 #if PLATFORM(MAC)
     void onDocumentRenderTreeCreation(const Document&);
 #endif
@@ -467,18 +469,18 @@ public:
     void onTextRunsChanged(const RenderObject&);
 #endif
 
-    void onLaidOutInlineContent(const RenderBlockFlow&);
+    void onLaidOutInlineContent(const RenderBlockFlow&) final;
     const Vector<AXStitchGroup>* stitchGroupsOwnedBy(AccessibilityObject&);
 
     void updateLoadingProgress(double);
     void loadingFinished() { updateLoadingProgress(1); }
     double loadingProgress() const { return m_loadingProgress; }
 
-    void onTopDocumentLoaded(RenderObject&);
-    void onNonTopDocumentLoaded(RenderObject&);
-    void handlePageEditibilityChanged(Document&);
+    void onTopDocumentLoaded(RenderObject&) final;
+    void onNonTopDocumentLoaded(RenderObject&) final;
+    void handlePageEditibilityChanged(Document&) final;
     void onAutocorrectionOccured(Element&);
-    void onEditableTextValueChanged(Node&);
+    void onEditableTextValueChanged(Node&) final;
     void onDocumentInitialFocus(Node&);
     void onLayoutComplete(RenderObject&);
 
@@ -517,12 +519,12 @@ public:
     bool isRetrievingCurrentModalNode() { return m_isRetrievingCurrentModalNode; }
     Node* modalNode();
 
-    void deferAttributeChangeIfNeeded(Element&, const QualifiedName&, const AtomString&, const AtomString&);
+    void deferAttributeChangeIfNeeded(Element&, const QualifiedName&, const AtomString&, const AtomString&) final;
 
     // True for the attributes in relationAttributes() (aria-labelledby, aria-owns, etc.).
     static bool isRelationAttribute(const QualifiedName&);
     // Records that an element carries a relation attribute so the next relations rebuild includes it.
-    void trackRelationAttributeElement(Element&);
+    void trackRelationAttributeElement(Element&) final;
 
     void recomputeIsIgnored(RenderObject&);
     void recomputeIsIgnored(Node*);
@@ -591,12 +593,12 @@ public:
     Node* nodeForID(std::optional<AXID>) const;
 
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void onPaint(const RenderObject&, IntRect&&) const;
-    void onPaint(const Widget&, IntRect&&) const;
+    void onPaint(const RenderObject&, IntRect&&) const final;
+    void onPaint(const Widget&, IntRect&&) const final;
     void onPaint(const RenderText&, size_t lineIndex);
 #else
-    NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderObject&, IntRect&&) const { ASSERT_NOT_REACHED(); }
-    NO_RETURN_DUE_TO_ASSERT void onPaint(const Widget&, IntRect&&) const { ASSERT_NOT_REACHED(); }
+    NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderObject&, IntRect&&) const final { ASSERT_NOT_REACHED(); }
+    NO_RETURN_DUE_TO_ASSERT void onPaint(const Widget&, IntRect&&) const final { ASSERT_NOT_REACHED(); }
     NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderText&, size_t) { ASSERT_NOT_REACHED(); }
 #endif
 
@@ -649,8 +651,8 @@ public:
     // Index
     CharacterOffset characterOffsetForIndex(int, const AXCoreObject*);
 
-    void postNotification(RenderObject*, AXNotification, PostTarget = PostTarget::Element);
-    void postNotification(Node*, AXNotification, PostTarget = PostTarget::Element);
+    void postNotification(RenderObject*, AXNotification, PostTarget = PostTarget::Element) final;
+    void postNotification(Node*, AXNotification, PostTarget = PostTarget::Element) final;
     void postNotification(AccessibilityObject*, Document*, AXNotification, PostTarget = PostTarget::Element);
     void postNotification(AccessibilityObject* object, AXNotification notification)
     {
@@ -659,7 +661,7 @@ public:
     }
     void postNotification(AccessibilityObject&, AXNotification);
     void postDeferredNotification(RenderObject&, AXNotification);
-    void postARIANotifyNotification(Node&, const String&, const AriaNotifyOptions&);
+    void postARIANotifyNotification(Node&, const String&, const AriaNotifyOptions&) final;
 #if PLATFORM(COCOA)
     void postLiveRegionNotification(AccessibilityObject&, LiveRegionStatus, const AttributedString&);
 #endif
@@ -687,7 +689,7 @@ public:
 
     void frameLoadingEventNotification(LocalFrame*, AXLoadingEvent);
 
-    void prepareForDocumentDestruction(const Document&);
+    void prepareForDocumentDestruction(const Document&) final;
 
     void startCachingComputedObjectAttributesUntilTreeMutates();
     void stopCachingComputedObjectAttributes();
@@ -740,14 +742,14 @@ public:
     static void NODELETE setShouldRepostNotificationsForTests(bool);
 #endif
 
-    void deferRecomputeIsIgnoredIfNeeded(Element*);
-    void deferRecomputeIsIgnored(Element*);
+    void deferRecomputeIsIgnoredIfNeeded(Element*) final;
+    void deferRecomputeIsIgnored(Element*) final;
     void deferRecomputeTableIsExposed(Element*);
     void deferRecomputeTableCellSlots(AccessibilityNodeObject&);
-    void deferTextChangedIfNeeded(Node*);
-    void deferSelectedChildrenChangedIfNeeded(Element&);
-    WEBCORE_EXPORT void performDeferredCacheUpdate(ForceLayout);
-    void deferTextReplacementNotificationForTextControl(HTMLTextFormControlElement&, const String& previousValue);
+    void deferTextChangedIfNeeded(Node*) final;
+    void deferSelectedChildrenChangedIfNeeded(Element&) final;
+    WEBCORE_EXPORT void performDeferredCacheUpdate(ForceLayout) final;
+    void deferTextReplacementNotificationForTextControl(HTMLTextFormControlElement&, const String& previousValue) final;
 
     std::optional<SimpleRange> rangeMatchesTextNearRange(const SimpleRange&, const String&);
 
@@ -758,14 +760,16 @@ public:
     enum class UpdateRelations : bool { No, Yes };
     // Returns the IDs of the objects that relate to the given object with the specified relationship.
     std::optional<ListHashSet<AXID>> relatedObjectIDsFor(const AXCoreObject&, AXRelation, UpdateRelations = UpdateRelations::Yes);
-    void updateRelations(Element&, const QualifiedName&);
+    void updateRelations(Element&, const QualifiedName&) final;
     bool hasAriaOwnsRelations() const { return m_relationsNeedUpdate || m_hasAriaOwnsRelations; }
 
 #if PLATFORM(IOS_FAMILY)
     void relayNotification(String&&, RetainPtr<NSData>&&);
 
-    void setWillPresentDatePopover(bool willPresent) { m_willPresentDatePopover = willPresent; }
+    void setWillPresentDatePopover(bool willPresent) final { m_willPresentDatePopover = willPresent; }
     bool willPresentDatePopover() const { return m_willPresentDatePopover; }
+#else
+    void setWillPresentDatePopover(bool) final { }
 #endif
 
 #if PLATFORM(MAC)
@@ -782,7 +786,7 @@ public:
 
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     inline void scheduleObjectRegionsUpdate(bool scheduleImmediately = false);
-    inline void willUpdateObjectRegions();
+    inline void willUpdateObjectRegions() final;
     static bool isIsolatedTreeEnabled() { return accessibilityMode() == AccessibilityMode::AXThread; }
     WEBCORE_EXPORT static void initializeAXThreadIfNeeded();
     WEBCORE_EXPORT static bool NODELETE isAXThreadInitialized();
@@ -815,6 +819,8 @@ private:
     void updateIsolatedTree(AccessibilityObject*, AXProperty) const;
     void updateIsolatedTree(AccessibilityObject&, AXProperty) const;
     void startUpdateTreeSnapshotTimer();
+#else
+    void willUpdateObjectRegions() final { }
 #endif
     void updateCachedTextOfAssociatedObjects(AccessibilityObject&);
 

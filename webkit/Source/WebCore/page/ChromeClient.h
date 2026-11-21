@@ -21,6 +21,10 @@
 
 #pragma once
 
+#include <WebCore/CompositingTriggerFlags.h>
+
+#include <WebCore/LayoutType.h>
+
 #include <WebCore/CornerRadii.h>
 #include <WebCore/DeviceOrientationOrMotionPermissionState.h>
 #include <WebCore/DisabledAdaptations.h>
@@ -165,6 +169,18 @@ enum class TextSuggestionState : uint8_t;
 
 class ChromeClient {
 public:
+    using CompositingTrigger = WebCore::CompositingTrigger;
+    using CompositingTriggerFlags = WebCore::CompositingTriggerFlags;
+    static constexpr auto ThreeDTransformTrigger = WebCore::ThreeDTransformTrigger;
+    static constexpr auto VideoTrigger = WebCore::VideoTrigger;
+    static constexpr auto PluginTrigger = WebCore::PluginTrigger;
+    static constexpr auto CanvasTrigger = WebCore::CanvasTrigger;
+    static constexpr auto AnimationTrigger = WebCore::AnimationTrigger;
+    static constexpr auto FilterTrigger = WebCore::FilterTrigger;
+    static constexpr auto ScrollableNonMainFrameTrigger = WebCore::ScrollableNonMainFrameTrigger;
+    static constexpr auto AnimatedOpacityTrigger = WebCore::AnimatedOpacityTrigger;
+    static constexpr auto AllTriggers = WebCore::AllTriggers;
+
     virtual void chromeDestroyed() = 0;
 
     virtual void setWindowRect(const FloatRect&) = 0;
@@ -306,7 +322,9 @@ public:
     virtual void setNeedsScrollNotifications(LocalFrame&, bool) = 0;
     virtual void notifyRevealedSelectionByScrollingFrame(LocalFrame&) = 0;
 
-    enum LayoutType { NormalLayout, Scroll };
+    using LayoutType = WebCore::LayoutType;
+    static constexpr auto NormalLayout = WebCore::NormalLayout;
+    static constexpr auto Scroll = WebCore::Scroll;
     virtual void didLayout(LayoutType = NormalLayout) = 0;
     virtual void didStartOverflowScroll() = 0;
     virtual void didEndOverflowScroll() = 0;
@@ -402,18 +420,7 @@ public:
 
     virtual bool isWebChromeClient() const { return false; }
 
-    enum CompositingTrigger {
-        ThreeDTransformTrigger = 1 << 0,
-        VideoTrigger = 1 << 1,
-        PluginTrigger = 1 << 2,
-        CanvasTrigger = 1 << 3,
-        AnimationTrigger = 1 << 4,
-        FilterTrigger = 1 << 5,
-        ScrollableNonMainFrameTrigger = 1 << 6,
-        AnimatedOpacityTrigger = 1 << 7,
-        AllTriggers = 0xFFFFFFFF
-    };
-    typedef unsigned CompositingTriggerFlags;
+
 
     // Returns a bitfield indicating conditions that can trigger the compositor.
     virtual CompositingTriggerFlags allowedCompositingTriggers() const { return static_cast<CompositingTriggerFlags>(AllTriggers); }

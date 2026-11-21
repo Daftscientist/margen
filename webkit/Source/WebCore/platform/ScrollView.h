@@ -25,6 +25,7 @@
  */
 
 #pragma once
+#include <WebCore/InsetType.h>
 
 #include <WebCore/DoublePoint.h>
 #include <WebCore/FloatRect.h>
@@ -190,7 +191,7 @@ public:
     // for content insets, so when the inset type is WebCoreOrPlatformInset, platformContentInsets()
     // will be returned instead of the value set on Page.
     // FIXME: Note that WebCoreOrPlatformInset may return either WebCore obscured insets or platform content insets.
-    enum class InsetType : bool { WebCoreInset, WebCoreOrPlatformInset };
+    using InsetType = WebCore::InsetType;
     virtual FloatBoxExtent obscuredContentInsets(InsetType = InsetType::WebCoreInset) const { return 0; }
     IntRect frameRectShrunkByInset() const;
 

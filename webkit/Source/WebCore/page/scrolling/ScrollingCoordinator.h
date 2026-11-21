@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/ScrollingNodeRegistry.h>
 
 #include <WebCore/EventTrackingRegions.h>
 #include <WebCore/FrameIdentifier.h>
@@ -65,9 +66,17 @@ struct KeyboardScroll;
 using FramesPerSecond = unsigned;
 using PlatformDisplayID = uint32_t;
 
-class ScrollingCoordinator : public ThreadSafeRefCountedAndCanMakeThreadSafeWeakPtr<ScrollingCoordinator> {
+class ScrollingCoordinator : public ThreadSafeRefCountedAndCanMakeThreadSafeWeakPtr<ScrollingCoordinator>, public ScrollingNodeRegistry {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(ScrollingCoordinator, WEBCORE_EXPORT);
 public:
+    WTF_ABSTRACT_THREAD_SAFE_REF_COUNTED_AND_CAN_MAKE_WEAK_PTR_IMPL;
+    void setFrameScrollingNodeState(ScrollingNodeID arg0, const LocalFrameViewBase& arg1) final;
+    void frameViewRootLayerDidChange(LocalFrameViewBase& arg0) final;
+    void frameViewWillBeDetached(LocalFrameViewBase& arg0) final;
+    void frameViewFixedObjectsDidChange(LocalFrameViewBase& arg0) final;
+    void frameViewEventTrackingRegionsChanged(LocalFrameViewBase& arg0) final;
+    bool coordinatesScrollingForFrameView(const LocalFrameViewBase& arg0) const final;
+    bool shouldUpdateScrollLayerPositionSynchronously(const LocalFrameViewBase& arg0) const final;
     static Ref<ScrollingCoordinator> create(Page*);
     virtual ~ScrollingCoordinator();
 
@@ -80,7 +89,7 @@ public:
     WEBCORE_EXPORT virtual bool coordinatesScrollingForFrameView(const LocalFrameView&) const;
 
     // Return whether this scrolling coordinator handles scrolling for the given overflow scroll layer.
-    WEBCORE_EXPORT virtual bool coordinatesScrollingForOverflowLayer(const RenderLayer&) const;
+    WEBCORE_EXPORT virtual bool coordinatesScrollingForOverflowLayer(const RenderLayer&) const override;
 
     // Returns the ScrollingNodeID of the innermost scrolling node that scrolls the renderer.
     WEBCORE_EXPORT virtual std::optional<ScrollingNodeID> scrollableContainerNodeID(const RenderObject&) const;
@@ -124,72 +133,62 @@ public:
     // These virtual functions are currently unique to the threaded scrolling architecture. 
     virtual void commitTreeStateIfNeeded() { }
 
-    virtual bool requestStartKeyboardScrollAnimation(ScrollableArea&, const KeyboardScroll&) { return false; }
-    virtual bool requestStopKeyboardScrollAnimation(ScrollableArea&, bool) { return false; }
+    virtual bool requestStartKeyboardScrollAnimation(ScrollableArea&, const KeyboardScroll&) override { return false; }
+    virtual bool requestStopKeyboardScrollAnimation(ScrollableArea&, bool) override { return false; }
 
-    virtual bool requestScrollToPosition(ScrollableArea&, const ScrollPosition&, const ScrollPositionChangeOptions&) { return false; }
-    virtual void stopAnimatedScroll(ScrollableArea&) { }
+    virtual bool requestScrollToPosition(ScrollableArea&, const ScrollPosition&, const ScrollPositionChangeOptions&) override { return false; }
+    virtual void stopAnimatedScroll(ScrollableArea&) override { }
 
-    virtual WheelEventHandlingResult handleWheelEventForScrolling(const PlatformWheelEvent&, ScrollingNodeID, std::optional<WheelScrollGestureState>) { return WheelEventHandlingResult::unhandled(WheelEventProcessingSteps::SynchronousScrolling); }
+    virtual WheelEventHandlingResult handleWheelEventForScrolling(const PlatformWheelEvent&, ScrollingNodeID, std::optional<WheelScrollGestureState>) override { return WheelEventHandlingResult::unhandled(WheelEventProcessingSteps::SynchronousScrolling); }
     virtual void wheelEventWasProcessedByMainThread(const PlatformWheelEvent&, std::optional<WheelScrollGestureState>) { }
 
     // Create an unparented node.
-    virtual std::optional<ScrollingNodeID> createNode(FrameIdentifier, ScrollingNodeType, ScrollingNodeID newNodeID) { return newNodeID; }
+    virtual std::optional<ScrollingNodeID> createNode(FrameIdentifier, ScrollingNodeType, ScrollingNodeID newNodeID) override { return newNodeID; }
     // Parent a node in the scrolling tree. This may return a new nodeID if the node type changed. parentID = 0 sets the root node.
-    virtual std::optional<ScrollingNodeID> insertNode(FrameIdentifier, ScrollingNodeType, ScrollingNodeID newNodeID, std::optional<ScrollingNodeID> /*parentID*/, size_t /*childIndex*/ = notFound) { return newNodeID; }
+    virtual std::optional<ScrollingNodeID> insertNode(FrameIdentifier, ScrollingNodeType, ScrollingNodeID newNodeID, std::optional<ScrollingNodeID> /*parentID*/, size_t /*childIndex*/ = notFound) override { return newNodeID; }
     // Node will be unparented, but not destroyed. It's the client's responsibility to either re-parent or destroy this node.
-    virtual void unparentNode(ScrollingNodeID) { }
+    virtual void unparentNode(ScrollingNodeID) override { }
     // Node will be destroyed, and its children left unparented.
-    virtual void unparentChildrenAndDestroyNode(std::optional<ScrollingNodeID>) { }
+    virtual void unparentChildrenAndDestroyNode(std::optional<ScrollingNodeID>) override { }
     // Node will be unparented, and it and its children destroyed.
     virtual void detachAndDestroySubtree(ScrollingNodeID) { }
     // Destroy the tree, including both parented and unparented nodes.
-    virtual void clearAllNodes(FrameIdentifier) { }
+    virtual void clearAllNodes(FrameIdentifier) override { }
 
     virtual std::optional<ScrollingNodeID> parentOfNode(ScrollingNodeID) const { return std::nullopt; }
-    virtual Vector<ScrollingNodeID> childrenOfNode(ScrollingNodeID) const { return { }; }
+    virtual Vector<ScrollingNodeID> childrenOfNode(ScrollingNodeID) const override { return { }; }
 
     virtual void scrollBySimulatingWheelEventForTesting(ScrollingNodeID, FloatSize) { }
 
-    struct NodeLayers {
-        RefPtr<GraphicsLayer> layer { nullptr };
-        RefPtr<GraphicsLayer> scrollContainerLayer { nullptr };
-        RefPtr<GraphicsLayer> scrolledContentsLayer { nullptr };
-        RefPtr<GraphicsLayer> counterScrollingLayer { nullptr };
-        RefPtr<GraphicsLayer> insetClipLayer { nullptr };
-        RefPtr<GraphicsLayer> rootContentsLayer { nullptr };
-        RefPtr<GraphicsLayer> horizontalScrollbarLayer { nullptr };
-        RefPtr<GraphicsLayer> verticalScrollbarLayer { nullptr };
-        RefPtr<GraphicsLayer> viewportAnchorLayer { nullptr };
-    };
-    virtual void setNodeLayers(ScrollingNodeID, const NodeLayers&) { }
+    using NodeLayers = ScrollingNodeLayers;
+    virtual void setNodeLayers(ScrollingNodeID, const NodeLayers&) override { }
 
-    virtual void setScrollingNodeScrollableAreaGeometry(std::optional<ScrollingNodeID>, ScrollableArea&) { }
+    virtual void setScrollingNodeScrollableAreaGeometry(std::optional<ScrollingNodeID>, ScrollableArea&) override { }
     virtual void setFrameScrollingNodeState(ScrollingNodeID, const LocalFrameView&) { }
-    virtual void setViewportConstraintedNodeConstraints(ScrollingNodeID, const ViewportConstraints&) { }
-    virtual void setPositionedNodeConstraints(ScrollingNodeID, const AbsolutePositionConstraints&) { }
-    virtual void setRelatedOverflowScrollingNodes(ScrollingNodeID, Vector<ScrollingNodeID>&&) { }
-    virtual void setSynchronousScrollingReasons(std::optional<ScrollingNodeID>, OptionSet<SynchronousScrollingReason>) { }
-    virtual OptionSet<SynchronousScrollingReason> synchronousScrollingReasons(std::optional<ScrollingNodeID>) const { return { }; }
-    bool hasSynchronousScrollingReasons(std::optional<ScrollingNodeID> nodeID) const { return !!synchronousScrollingReasons(nodeID); }
+    virtual void setViewportConstraintedNodeConstraints(ScrollingNodeID, const ViewportConstraints&) override { }
+    virtual void setPositionedNodeConstraints(ScrollingNodeID, const AbsolutePositionConstraints&) override { }
+    virtual void setRelatedOverflowScrollingNodes(ScrollingNodeID, Vector<ScrollingNodeID>&&) override { }
+    virtual void setSynchronousScrollingReasons(std::optional<ScrollingNodeID>, OptionSet<SynchronousScrollingReason>) override { }
+    virtual OptionSet<SynchronousScrollingReason> synchronousScrollingReasons(std::optional<ScrollingNodeID>) const override { return { }; }
+    bool hasSynchronousScrollingReasons(std::optional<ScrollingNodeID> nodeID) const override { return !!synchronousScrollingReasons(nodeID); }
     virtual void applyScrollUpdate(ScrollUpdate&&, ScrollType = ScrollType::User, ViewportRectStability = ViewportRectStability::Stable) { }
 
     virtual void reconcileViewportConstrainedLayerPositions(std::optional<ScrollingNodeID>, const LayoutRect&, ScrollingLayerPositionAction) { }
     virtual String scrollingStateTreeAsText(OptionSet<ScrollingStateTreeAsTextBehavior> = { }) const;
     virtual String scrollingTreeAsText(OptionSet<ScrollingStateTreeAsTextBehavior> = { }) const;
     virtual bool haveScrollingTree() const { return false; }
-    virtual bool isRubberBandInProgress(std::optional<ScrollingNodeID>) const { return false; }
-    virtual bool isUserScrollInProgress(std::optional<ScrollingNodeID>) const { return false; }
-    virtual bool isScrollSnapInProgress(std::optional<ScrollingNodeID>) const { return false; }
+    virtual bool isRubberBandInProgress(std::optional<ScrollingNodeID>) const override { return false; }
+    virtual bool isUserScrollInProgress(std::optional<ScrollingNodeID>) const override { return false; }
+    virtual bool isScrollSnapInProgress(std::optional<ScrollingNodeID>) const override { return false; }
     virtual void setScrollPinningBehavior(ScrollPinningBehavior) { }
-    virtual bool hasSubscrollers(FrameIdentifier) const { return false; }
+    virtual bool hasSubscrollers(FrameIdentifier) const override { return false; }
 
     // Generated a unique id for scrolling nodes.
-    WEBCORE_EXPORT ScrollingNodeID uniqueScrollingNodeID();
+    WEBCORE_EXPORT ScrollingNodeID uniqueScrollingNodeID() override;
 
     bool shouldUpdateScrollLayerPositionSynchronously(const LocalFrameView&) const;
 
-    virtual void scrollableAreaScrollbarLayerDidChange(ScrollableArea&, ScrollbarOrientation) { }
+    virtual void scrollableAreaScrollbarLayerDidChange(ScrollableArea&, ScrollbarOrientation) override { }
 
     virtual void scrollableAreaWillBeDetached(ScrollableArea&) { }
 
@@ -216,7 +215,7 @@ public:
     WEBCORE_EXPORT virtual void setMouseIsOverScrollbar(Scrollbar*, bool) { }
 #endif
     WEBCORE_EXPORT virtual void setScrollbarEnabled(Scrollbar&) { }
-    WEBCORE_EXPORT virtual void setLayerHostingContextIdentifierForFrameHostingNode(ScrollingNodeID, std::optional<LayerHostingContextIdentifier>) { }
+    WEBCORE_EXPORT virtual void setLayerHostingContextIdentifierForFrameHostingNode(ScrollingNodeID, std::optional<LayerHostingContextIdentifier>) override { }
     WEBCORE_EXPORT virtual void setScrollbarLayoutDirection(ScrollableArea&, UserInterfaceLayoutDirection) { }
     WEBCORE_EXPORT virtual void setScrollbarWidth(ScrollableArea&, ScrollbarWidth) { }
     WEBCORE_EXPORT virtual void setScrollbarColor(ScrollableArea&, std::optional<ScrollbarColor>);

@@ -27,6 +27,8 @@
 
 #include "config.h"
 #include "Document.h"
+#include "DocumentServicesProvider.h"
+#include "DocumentEditingController.h"
 
 #include "AXIsolatedTree.h"
 #include "AXObjectCacheInlines.h"
@@ -603,7 +605,7 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
     , m_sharedObjectPoolClearTimer(*this, &Document::clearSharedObjectPool)
     , m_didAssociateFormControlsTimer(*this, &Document::didAssociateFormControlsTimerFired)
     , m_cookieCacheExpiryTimer(*this, &Document::invalidateDOMCookieCache)
-    , m_selection(makeUniqueRef<FrameSelection>(this))
+    , m_editing(DocumentServicesProvider::current().createEditing(*this))
     , m_fragmentDirectiveForBindings(FragmentDirective::create())
     , m_documentClasses(documentClasses)
     , m_latestFocusTrigger { FocusTrigger::Other }
@@ -631,6 +633,8 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
     setStorageBlockingPolicy(m_settings->storageBlockingPolicy());
 
     ASSERT(!m_quirks);
+    if (frame)
+        attachToHost(frame->services());
     ASSERT(!m_cachedResourceLoader);
     ASSERT(!m_extensionStyleSheets);
     ASSERT(!m_visitedLinkState);
@@ -643,7 +647,7 @@ Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, 
 #endif
     ASSERT(!m_fontSelector);
     ASSERT(!m_fontLoader);
-    ASSERT(!m_editor);
+    ASSERT(m_editing);
     ASSERT(!hasEmptySecurityOriginPolicyAndContentSecurityPolicy() || !hasInitializedSecurityOriginPolicyOrContentSecurityPolicy());
     m_constructionDidFinish = true;
 
@@ -835,7 +839,7 @@ void Document::removedLastRef()
 
         detachParser();
 
-        RELEASE_ASSERT(m_selection->isNone());
+        RELEASE_ASSERT(editing().selection().isNone());
 
         // removeDetachedChildren() doesn't always unregister IDs,
         // so tear down scope information up front to avoid having
@@ -1052,27 +1056,6 @@ CSSFontSelector& Document::ensureFontSelector()
     lazyInitialize(m_fontSelector, CSSFontSelector::create(*this));
     m_fontSelector->registerForInvalidationCallbacks(*this);
     return *m_fontSelector;
-}
-
-Editor& Document::editor()
-{
-    if (!m_editor)
-        return ensureEditor();
-    return *m_editor;
-}
-
-const Editor& Document::editor() const
-{
-    if (!m_editor)
-        return const_cast<Document&>(*this).ensureEditor();
-    return *m_editor;
-}
-
-Editor& Document::ensureEditor()
-{
-    ASSERT(m_constructionDidFinish);
-    lazyInitialize(m_editor, makeUniqueWithoutRefCountedCheck<Editor>(*this));
-    return *m_editor;
 }
 
 void Document::setMarkupUnsafe(const String& markup, OptionSet<ParserContentPolicy> parserContentPolicy)
@@ -3370,6 +3353,7 @@ void Document::frameDestroyed()
 
 void Document::willDetachPage()
 {
+    m_host = nullptr;
     FrameDestructionObserver::willDetachPage();
 #if ENABLE(CONTENT_CHANGE_OBSERVER)
     contentChangeObserver().willDetachPage();
@@ -3381,8 +3365,10 @@ void Document::attachToCachedFrame(CachedFrameBase& cachedFrame)
     RELEASE_ASSERT(cachedFrame.document() == this);
     ASSERT(cachedFrame.view());
     ASSERT(m_backForwardCacheState == Document::InBackForwardCache);
-    if (CheckedPtr localFrameView = dynamicDowncast<LocalFrameView>(cachedFrame.view()))
+    if (CheckedPtr localFrameView = dynamicDowncast<LocalFrameView>(cachedFrame.view())) {
         observeFrame(protect(localFrameView->frame()).ptr());
+        attachToHost(localFrameView->frame().services());
+    }
 }
 
 void Document::detachFromCachedFrame(CachedFrameBase& cachedFrame)
@@ -3533,7 +3519,7 @@ void Document::willBeRemovedFromFrame()
     }
 
     selection().willBeRemovedFromFrame();
-    if (RefPtr editor = m_editor.get())
+    if (RefPtr editor = DocumentEditingController::from(*this).existingEditor())
         editor->clear();
     detachFromFrame();
 
@@ -10434,6 +10420,7 @@ const FixedVector<CSSPropertyID>& Document::exposedComputedCSSPropertyIDs()
 
 void Document::detachFromFrame()
 {
+    m_host = nullptr;
     observeFrame(nullptr);
 }
 
@@ -11052,3 +11039,11 @@ bool Document::shouldUseTouchEventRegions() const
 
 #undef DOCUMENT_RELEASE_LOG
 #undef DOCUMENT_RELEASE_LOG_ERROR
+
+namespace WebCore {
+ResourceRequester& Document::resourceRequester() { return cachedResourceLoader(); }
+AXNotificationSink* Document::axSink() const { return existingAXObjectCache(); }
+AXNotificationSink* Document::ensureAXSink() const { return axObjectCache(); }
+WindowServices* Document::windowServices() const { return m_domWindow.get(); }
+EventTarget* Document::windowEventTarget() const { return m_domWindow.get(); }
+}

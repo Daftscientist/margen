@@ -28,17 +28,13 @@
 
 #pragma once
 
+#include <WebCore/FrameLoadState.h>
+
 #include <WebCore/ProcessIdentifier.h>
 
 namespace WebCore {
 
-enum class FrameState : uint8_t {
-    Provisional,
-    // This state indicates we are ready to commit to a page,
-    // which means the view will transition to use the new data source.
-    CommittedPage,
-    Complete
-};
+
 
 enum class PolicyAction : uint8_t {
     Use,

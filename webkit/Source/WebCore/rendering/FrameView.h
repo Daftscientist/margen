@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/FrameViewHost.h>
 
 #include <WebCore/ScrollView.h>
 #include <wtf/TZoneMalloc.h>
@@ -36,6 +37,7 @@ enum class FrameOwnerElementAppearance : uint8_t;
 enum class RenderAsTextFlag : uint16_t;
 
 class FrameView : public ScrollView {
+    friend class FrameViewServices;
     WTF_MAKE_TZONE_ALLOCATED(FrameView);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(FrameView);
 public:
@@ -43,6 +45,7 @@ public:
     virtual Type viewType() const = 0;
     virtual void writeRenderTreeAsText(TextStream&, OptionSet<RenderAsTextFlag>) = 0;
     virtual Frame& frame() const = 0;
+    virtual FrameViewHost& host() const = 0;
 
     WEBCORE_EXPORT int headerHeight() const final;
     WEBCORE_EXPORT int footerHeight() const final;

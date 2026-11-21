@@ -19,6 +19,8 @@
 
 #include "config.h"
 #include "Page.h"
+#include "PageRuntimeServicesProvider.h"
+#include "DocumentServicesProvider.h"
 
 #include "AXIsolatedTree.h"
 #include "AXLogger.h"
@@ -406,6 +408,7 @@ Page::Page(PageConfiguration&& pageConfiguration)
     , m_presentingApplicationBundleIdentifier(WTF::move(pageConfiguration.presentingApplicationBundleIdentifier))
 #endif
 {
+    PageRuntimeServicesProvider::registerOnce();
     protect(m_visitedLinkStore)->addPage(*this);
 
     static bool firstTimeInitializationRan = false;
@@ -419,6 +422,7 @@ Page::Page(PageConfiguration&& pageConfiguration)
 
     if (!isUtilityPage()) {
         ++gNonUtilityPageCount;
+        DocumentServicesProvider::incrementNonUtilityPageCount();
         MemoryPressureHandler::setPageCount(gNonUtilityPageCount);
     }
 
@@ -460,6 +464,7 @@ Page::~Page()
     allPages().remove(*this);
     if (!isUtilityPage()) {
         --gNonUtilityPageCount;
+        DocumentServicesProvider::decrementNonUtilityPageCount();
         MemoryPressureHandler::setPageCount(gNonUtilityPageCount);
     }
 

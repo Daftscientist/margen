@@ -25,6 +25,7 @@
  */
 
 #pragma once
+#include <WebCore/WindowServices.h>
 
 #include <WebCore/ContextDestructionObserver.h>
 #include <WebCore/DOMHighResTimeStamp.h>
@@ -82,6 +83,7 @@ public:
 
 class LocalDOMWindow final
     : public DOMWindow
+    , public WindowServices
     , public ContextDestructionObserver
     , public Supplementable<LocalDOMWindow> {
     WTF_MAKE_TZONE_ALLOCATED(LocalDOMWindow);
@@ -90,6 +92,9 @@ public:
     static Ref<LocalDOMWindow> create(Document& document) { return adoptRef(*new LocalDOMWindow(document)); }
     WEBCORE_EXPORT virtual ~LocalDOMWindow();
 
+    EventTarget& eventTarget() final { return *this; }
+    void printErrorMessage(const String& message) const final { DOMWindow::printErrorMessage(message); }
+
     // ContextDestructionObserver.
     void ref() const final { DOMWindow::ref(); }
     void deref() const final { DOMWindow::deref(); }
@@ -97,12 +102,12 @@ public:
 
     // In some rare cases, we'll reuse a LocalDOMWindow for a new Document (the initial empty document
     // and the document that replaces it share a window). See also SecurityContext::isSecureTransitionTo.
-    void didSecureTransitionTo(Document&);
+    void didSecureTransitionTo(Document&) final;
 
     WEBCORE_EXPORT void registerObserver(LocalDOMWindowObserver&);
     WEBCORE_EXPORT void unregisterObserver(LocalDOMWindowObserver&);
 
-    void resetUnlessSuspendedForDocumentSuspension();
+    void resetUnlessSuspendedForDocumentSuspension() final;
     void suspendForBackForwardCache();
     void resumeFromBackForwardCache();
 
@@ -130,13 +135,13 @@ public:
     }
     WEBCORE_EXPORT void NODELETE consumeLastActivationIfNecessary();
     void consumeHistoryActionActivation() { m_hasHistoryActionActivation = false; }
-    MonotonicTime lastActivationTimestamp() const { return m_lastActivationTimestamp; }
-    void notifyActivated(MonotonicTime);
-    WEBCORE_EXPORT bool hasTransientActivation() const;
+    MonotonicTime lastActivationTimestamp() const final { return m_lastActivationTimestamp; }
+    void notifyActivated(MonotonicTime) final;
+    WEBCORE_EXPORT bool hasTransientActivation() const final;
     bool hasStickyActivation() const;
-    WEBCORE_EXPORT bool consumeTransientActivation();
-    WEBCORE_EXPORT bool NODELETE hasHistoryActionActivation() const;
-    WEBCORE_EXPORT bool NODELETE consumeHistoryActionUserActivation();
+    WEBCORE_EXPORT bool consumeTransientActivation() final;
+    WEBCORE_EXPORT bool NODELETE hasHistoryActionActivation() const final;
+    WEBCORE_EXPORT bool NODELETE consumeHistoryActionUserActivation() final;
     WEBCORE_EXPORT static Seconds NODELETE transientActivationDuration();
 
     struct ClickEventData {
@@ -146,7 +151,7 @@ public:
     void updateLastUserClickEvent(OptionSet<PlatformEventModifier>);
     WEBCORE_EXPORT std::optional<ClickEventData> NODELETE consumeLastUserClickEvent();
 
-    DOMSelection* getSelection();
+    DOMSelection* getSelection() final;
 
     HTMLFrameOwnerElement* NODELETE frameElement() const;
 
@@ -211,7 +216,7 @@ public:
     void resizeBy(int x, int y) const;
     void resizeTo(int width, int height) const;
 
-    VisualViewport& visualViewport();
+    VisualViewport& visualViewport() final;
 
     // Secure Contexts
     bool isSecureContext() const;
@@ -229,12 +234,12 @@ public:
     using EventTarget::dispatchEvent;
     void dispatchEvent(Event&, EventTarget*);
 
-    void dispatchLoadEvent();
+    void dispatchLoadEvent() final;
 
     void finishedLoading();
 
     CustomElementRegistry* customElementRegistry() { return m_customElementRegistry.get(); }
-    CustomElementRegistry& ensureCustomElementRegistry();
+    CustomElementRegistry& ensureCustomElementRegistry() final;
 
 #if ENABLE(ORIENTATION_EVENTS)
     // This is the interface orientation in degrees. Some examples are:
@@ -243,12 +248,12 @@ public:
     IntDegrees orientation() const;
 #endif
 
-    Performance& performance() const;
+    Performance& performance() const final;
 
-    WEBCORE_EXPORT ReducedResolutionSeconds nowTimestamp() const;
+    WEBCORE_EXPORT ReducedResolutionSeconds nowTimestamp() const final;
     void freezeNowTimestamp();
     void NODELETE unfreezeNowTimestamp();
-    ReducedResolutionSeconds frozenNowTimestamp() const;
+    ReducedResolutionSeconds frozenNowTimestamp() const final;
 
 #if PLATFORM(IOS_FAMILY)
     void incrementScrollEventListenersCount();
@@ -275,21 +280,21 @@ public:
     bool hasTouchOrGestureEventListeners() const { return m_touchAndGestureEventListenerCount > 0; }
 #endif
 
-    void willDetachDocumentFromFrame();
+    void willDetachDocumentFromFrame() final;
     void willDestroyCachedFrame();
 
     void enableSuddenTermination();
     void disableSuddenTermination();
 
     void willDestroyDocumentInFrame();
-    void frameDestroyed();
+    void frameDestroyed() final;
 
     void setMayReuseForNavigation(bool mayReuseForNavigation) { m_mayReuseForNavigation = mayReuseForNavigation; }
     bool mayReuseForNavigation() const { return m_mayReuseForNavigation; }
 
     Page* NODELETE page() const;
 
-    CloseWatcherManager& closeWatcherManager();
+    CloseWatcherManager& closeWatcherManager() final;
 
 private:
     explicit LocalDOMWindow(Document&);

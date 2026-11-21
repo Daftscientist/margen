@@ -19,6 +19,15 @@
  */
 
 #pragma once
+#include <WebCore/FrameLimits.h>
+
+#include <WebCore/LinkDecorationFilteringTrigger.h>
+
+#include <WebCore/CompositingPolicy.h>
+
+#include <WebCore/PreferredRenderingUpdateOption.h>
+
+#include <WebCore/RenderingUpdateStep.h>
 
 #include <WebCore/ActivityState.h>
 #include <WebCore/AnimationFrameRate.h>
@@ -233,61 +242,15 @@ enum class MainFrameMainResource : bool { No, Yes };
 
 enum class PageIsEditable : bool { No, Yes };
 
-enum class CompositingPolicy : bool {
-    Normal,
-    Conservative, // Used in low memory situations.
-};
+
 
 enum class FinalizeRenderingUpdateFlags : uint8_t {
     ApplyScrollingTreeLayerPositions    = 1 << 0,
 };
 
-enum class RenderingUpdateStep : uint32_t {
-    Reveal                              = 1 << 0,
-    Resize                              = 1 << 1,
-    Scroll                              = 1 << 2,
-    MediaQueryEvaluation                = 1 << 3,
-    Animations                          = 1 << 4,
-    Fullscreen                          = 1 << 5,
-    AnimationFrameCallbacks             = 1 << 6,
-    UpdateContentRelevancy              = 1 << 7,
-    PerformPendingViewTransitions       = 1 << 8,
-    IntersectionObservations            = 1 << 9,
-    ResizeObservations                  = 1 << 10,
-    PaintTiming                         = 1 << 11,
-    EventTiming                         = 1 << 12,
-    Images                              = 1 << 13,
-    WheelEventMonitorCallbacks          = 1 << 14,
-    CursorUpdate                        = 1 << 15,
-    EventRegionUpdate                   = 1 << 16,
-    LayerFlush                          = 1 << 17,
-#if ENABLE(ASYNC_SCROLLING)
-    ScrollingTreeUpdate                 = 1 << 18,
-#endif
-    FlushAutofocusCandidates            = 1 << 19,
-    VideoFrameCallbacks                 = 1 << 20,
-    PrepareCanvasesForDisplayOrFlush    = 1 << 21,
-    CaretAnimation                      = 1 << 22,
-    FocusFixup                          = 1 << 23,
-    UpdateValidationMessagePositions    = 1 << 25,
-#if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    AccessibilityRegionUpdate           = 1 << 26,
-#endif
-    RestoreScrollPositionAndViewState   = 1 << 27,
-    AdjustVisibility                    = 1 << 28,
-    SnapshottedScrollOffsets            = 1 << 29,
-#if ENABLE(MODEL_ELEMENT_IMMERSIVE)
-    Immersive                           = 1 << 30,
-#endif
 
-};
 
-enum class LinkDecorationFilteringTrigger : uint8_t {
-    Unspecified,
-    Navigation,
-    Copy,
-    Paste,
-};
+
 
 // For accessibility tree debugging.
 enum class IncludeDOMInfo : bool { No, Yes };
@@ -580,10 +543,7 @@ public:
     // This can return nullopt if throttling reasons result in a frequency less than one, in which case
     // preferredRenderingUpdateInterval provides the frequency.
     // FIXME: Have a single function that returns a Variant<>.
-    enum class PreferredRenderingUpdateOption : uint8_t {
-        IncludeThrottlingReasons    = 1 << 0,
-        IncludeAnimationsFrameRate  = 1 << 1
-    };
+    using PreferredRenderingUpdateOption = WebCore::PreferredRenderingUpdateOption;
     static constexpr OptionSet<PreferredRenderingUpdateOption> allPreferredRenderingUpdateOptions = { PreferredRenderingUpdateOption::IncludeThrottlingReasons, PreferredRenderingUpdateOption::IncludeAnimationsFrameRate };
     WEBCORE_EXPORT std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond(OptionSet<PreferredRenderingUpdateOption> = allPreferredRenderingUpdateOptions) const;
     WEBCORE_EXPORT Seconds preferredRenderingUpdateInterval() const;
@@ -818,7 +778,7 @@ public:
     // This seems like a reasonable upper bound, and otherwise mutually
     // recursive frameset pages can quickly bring the program to its knees
     // with exponential growth in the number of frames.
-    static constexpr int maxNumberOfFrames = 1000;
+    static constexpr int maxNumberOfFrames = WebCore::maxNumberOfFrames;
 
     // Don't allow more than a certain frame depth to avoid stack exhaustion.
     static constexpr int maxFrameDepth = 32;

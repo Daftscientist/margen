@@ -170,6 +170,7 @@ static const LocalFrame& NODELETE rootFrame(const LocalFrame& frame, Frame* pare
 
 LocalFrame::LocalFrame(Page& page, ClientCreator&& clientCreator, FrameIdentifier identifier, SandboxFlags sandboxFlags, ReferrerPolicy referrerPolicy, std::optional<ScrollbarMode> scrollingMode, HTMLFrameOwnerElement* ownerElement, Frame* parent, Frame* opener, Ref<FrameTreeSyncData>&& frameTreeSyncData, AddToFrameTree addToFrameTree)
     : Frame(page, identifier, FrameType::Local, ownerElement, parent, opener, WTF::move(frameTreeSyncData), addToFrameTree)
+    , m_services(makeUniqueRefWithoutRefCountedCheck<LocalFrameServices>(*this))
     , m_loader(makeUniqueRefWithoutRefCountedCheck<FrameLoader>(*this, WTF::move(clientCreator)))
 #if PLATFORM(IOS_FAMILY)
     , m_viewportArguments(makeUniqueRef<ViewportArguments>())
@@ -320,6 +321,8 @@ void LocalFrame::setDocument(RefPtr<Document>&& newDocument)
             previousDocument->willBeRemovedFromFrame();
     }
 
+    if (newDocument)
+        newDocument->attachToHost(m_services);
     m_doc = newDocument.copyRef();
     ASSERT(!m_doc || m_doc->window());
     ASSERT(!m_doc || m_doc->window()->frame() == this);

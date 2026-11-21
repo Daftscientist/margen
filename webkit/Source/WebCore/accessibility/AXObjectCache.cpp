@@ -274,6 +274,7 @@ static std::optional<AccessibilityMode> attemptModeTransition(AccessibilityMode 
         return std::nullopt;
 
     AXObjectCache::gAccessibilityMode.store(*resolvedMode, std::memory_order_relaxed);
+    AXNotificationSink::setAccessibilityEnabled(!isAccessibilityModeOff(*resolvedMode));
 
     if (shouldSyncToOtherProcesses == ShouldSyncToOtherProcesses::Yes) {
         if (auto& callback = syncModeToOtherProcessesCallback())
@@ -348,6 +349,7 @@ std::optional<AccessibilityMode> AXObjectCache::transitionToAXThreadModeIfNeeded
         // In test contexts, failing to start the real AX thread is expected
         // because the test runner uses its own fake AX thread.
         gAccessibilityMode.store(previousMode, std::memory_order_relaxed);
+        AXNotificationSink::setAccessibilityEnabled(!isAccessibilityModeOff(previousMode));
         return std::nullopt;
     }
 
@@ -6324,28 +6326,9 @@ Vector<QualifiedName>& AXObjectCache::relationAttributes()
     return relationAttributes;
 }
 
-bool AXObjectCache::isRelationAttribute(const QualifiedName& attribute)
+bool AXObjectCache::isRelationAttribute(const QualifiedName& name)
 {
-    // A faster equivalent of relationAttributes().contains(attribute) for the DOM-mutation hot
-    // path (Element::attributeChanged). Keep this in sync with the list in relationAttributes().
-    switch (attribute.nodeName()) {
-    case AttributeNames::aria_actionsAttr:
-    case AttributeNames::aria_activedescendantAttr:
-    case AttributeNames::aria_controlsAttr:
-    case AttributeNames::aria_describedbyAttr:
-    case AttributeNames::aria_detailsAttr:
-    case AttributeNames::aria_errormessageAttr:
-    case AttributeNames::aria_flowtoAttr:
-    case AttributeNames::aria_labelledbyAttr:
-    case AttributeNames::aria_labeledbyAttr:
-    case AttributeNames::aria_ownsAttr:
-    case AttributeNames::commandforAttr:
-    case AttributeNames::headersAttr:
-    case AttributeNames::popovertargetAttr:
-        return true;
-    default:
-        return false;
-    }
+    return AXNotificationSink::isRelationAttribute(name);
 }
 
 AXRelation AXObjectCache::symmetricRelation(AXRelation relation)

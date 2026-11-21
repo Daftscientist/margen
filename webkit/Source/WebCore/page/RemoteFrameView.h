@@ -24,6 +24,7 @@
  */
 
 #pragma once
+#include <WebCore/FrameViewServices.h>
 
 #include <WebCore/FrameView.h>
 #include <WebCore/RemoteFrame.h>
@@ -38,6 +39,7 @@ class RemoteFrameView final : public FrameView {
     WTF_MAKE_TZONE_ALLOCATED(RemoteFrameView);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RemoteFrameView);
 public:
+    FrameViewHost& host() const final { return m_services; }
     static Ref<RemoteFrameView> create(RemoteFrame& frame) { return adoptRef(*new RemoteFrameView(frame)); }
 
     Type viewType() const final { return Type::Remote; }
@@ -58,6 +60,7 @@ public:
     TransformationMatrix absoluteToChildFrameOwnerLocalTransform(const Frame&) const final;
 
 private:
+    mutable FrameViewServices m_services { *this };
     WEBCORE_EXPORT RemoteFrameView(RemoteFrame&);
 
     bool isRemoteFrameView() const final { return true; }

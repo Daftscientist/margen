@@ -107,4 +107,10 @@ inline LayoutRect RenderLayer::rect() const
     return LayoutRect(location(), size());
 }
 
+inline FrameViewHost& RenderLayer::viewHost() const { return renderer().viewHost(); }
+inline DocumentEditing& RenderLayer::editing() const { return renderer().editing(); }
+inline const StyleEnvironment& RenderLayer::styleEnvironment() const { return renderer().styleEnvironment(); }
+inline DocumentInteraction& RenderLayer::interaction() const { return renderer().interaction(); }
+inline AXNotificationSink* RenderLayer::axSink() const { return renderer().axSink(); }
+
 } // namespace WebCore

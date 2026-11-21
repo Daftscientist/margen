@@ -25,6 +25,8 @@
 
 #pragma once
 
+#include <WebCore/SetSelectionOptions.h>
+
 #include <WebCore/AXTextStateChangeIntent.h>
 #include <WebCore/CaretAnimator.h>
 #include <WebCore/Color.h>
@@ -55,7 +57,7 @@ class RenderView;
 class VisiblePosition;
 
 enum class UserTriggered : bool { No, Yes };
-enum class RevealExtentOption : bool { RevealExtent, DoNotRevealExtent };
+
 enum class ForceCenterScroll : bool { No, Yes };
 enum class CaretVisibility : bool { Visible, Hidden };
 
@@ -120,13 +122,7 @@ private:
     VisiblePosition m_position;
 };
 
-struct RevealSelectionOptions {
-    SelectionRevealMode selectionRevealMode { SelectionRevealMode::Reveal };
-    ScrollAlignment scrollAlignment { ScrollAlignment::alignCenterIfNeeded };
-    RevealExtentOption revealExtentOption { RevealExtentOption::DoNotRevealExtent };
-    ScrollBehavior scrollBehavior { ScrollBehavior::Instant };
-    OnlyAllowForwardScrolling onlyAllowForwardScrolling { OnlyAllowForwardScrolling::No };
-};
+
 
 class FrameSelection final : private CaretBase, public CaretAnimationClient, public CanMakeCheckedPtr<FrameSelection> {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(FrameSelection, WEBCORE_EXPORT);
@@ -135,26 +131,8 @@ class FrameSelection final : private CaretBase, public CaretAnimationClient, pub
 public:
     enum class ShouldUpdateAppearance : bool { No, Yes };
     enum class Alteration : bool { Move, Extend };
-    enum class CursorAlignOnScroll : bool { IfNeeded, Always };
-    enum class SetSelectionOption : uint32_t {
-        FireSelectEvent = 1 << 0,
-        CloseTyping = 1 << 1,
-        ClearTypingStyle = 1 << 2,
-        SpellCorrectionTriggered = 1 << 3,
-        DoNotSetFocus = 1 << 4,
-        DictationTriggered = 1 << 5,
-        IsUserTriggered = 1 << 6,
-        RevealSelection = 1 << 7,
-        RevealSelectionUpToMainFrame = 1 << 8,
-        SmoothScroll = 1 << 9,
-        DelegateMainFrameScroll = 1 << 10,
-        RevealSelectionBounds = 1 << 11,
-        ForceCenterScroll = 1 << 12,
-        ForBindings = 1 << 13,
-        DoNotNotifyEditorClients = 1 << 14,
-        MaintainLiveRange = 1 << 15,
-        OnlyAllowForwardScrolling = 1 << 16
-    };
+    using CursorAlignOnScroll = WebCore::CursorAlignOnScroll;
+    using SetSelectionOption = WebCore::SetSelectionOption;
     static constexpr OptionSet<SetSelectionOption> defaultSetSelectionOptions(UserTriggered = UserTriggered::No);
 
     WEBCORE_EXPORT explicit FrameSelection(Document* = nullptr);
@@ -180,7 +158,7 @@ public:
 
     void updateAppearanceAfterUpdatingRendering();
 
-    enum class RevealSelectionAfterUpdate : bool { NotForced, Forced };
+    using RevealSelectionAfterUpdate = WebCore::RevealSelectionAfterUpdate;
     void setNeedsSelectionUpdate(RevealSelectionAfterUpdate = RevealSelectionAfterUpdate::NotForced);
 
     WEBCORE_EXPORT bool contains(const LayoutPoint&) const;
