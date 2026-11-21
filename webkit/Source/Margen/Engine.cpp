@@ -140,6 +140,7 @@ struct Page::Impl final : public ClientHost {
     float dpr;
     MediaFeatures media;
     bool forceStandards { true };
+    bool overlayScrollbarsHidden { false };
     std::map<uint32_t, PendingPicker> pickers;
     uint32_t nextPickerId { 1 };
     std::vector<std::function<void()>> deferred;
@@ -400,6 +401,13 @@ void Page::setMediaFeatures(const MediaFeatures& features)
     m_impl->applyMediaFeatures();
 }
 
+void Page::setOverlayScrollbarsHidden(bool hidden)
+{
+    m_impl->overlayScrollbarsHidden = hidden;
+    if (m_impl->page)
+        m_impl->page->lockAllOverlayScrollbarsToHidden(hidden);
+}
+
 void Page::setForceStandardsMode(bool force)
 {
     m_impl->forceStandards = force;
@@ -417,6 +425,9 @@ bool Page::paint(Bitmap& out)
         return false;
     m_impl->settleAndLayout();
     RefPtr view = frame->view();
+    // Scrollable areas created since the last paint start with visible overlay scrollbars: lock them too.
+    if (m_impl->overlayScrollbarsHidden && m_impl->page)
+        m_impl->page->lockAllOverlayScrollbarsToHidden(true);
 
     int width = m_impl->width;
     int height = m_impl->height;

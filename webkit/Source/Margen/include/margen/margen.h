@@ -247,6 +247,11 @@ public:
     // Takes effect from the next loadHTML.
     void setForceStandardsMode(bool force);
 
+    // Keep overlay scrollbars hidden (default false). A new overlay scrollbar is shown and fades out after a
+    // wall-clock delay, so a headless render or screenshot could catch it half way. Hidden scrollbars still
+    // scroll; they are just not painted. For screenshots and other non-interactive rendering.
+    void setOverlayScrollbarsHidden(bool hidden);
+
     struct Impl;
 
 private:

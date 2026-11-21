@@ -54,6 +54,8 @@ bool renderDocument(const std::string& utf8Content, const std::string& mimeType,
     // The tools measure the engine itself (reftests compare against standards-suite expectations that
     // include quirks mode), so they keep native quirks handling instead of Margen's forced standards mode.
     page->setForceStandardsMode(false);
+    // Non-interactive render: transient overlay scrollbars must not depend on how long loading took.
+    page->setOverlayScrollbarsHidden(true);
     if (!page->loadHTML(utf8Content, url, mimeType)) {
         error = "cannot load document";
         return false;
