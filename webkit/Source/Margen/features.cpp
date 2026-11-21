@@ -7,6 +7,7 @@
 
 #include "feature_images.h"
 #include "margen/margen.h"
+#include <algorithm>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -45,6 +46,7 @@ struct SeenPicker {
     double x { 0 }, y { 0 }, width { 0 }, height { 0 };
     bool multiple { false };
     std::string accept, color, inputType, value;
+    double minimum { 0 }, maximum { 0 }, step { 0 };
     std::vector<std::string> labels;
     std::vector<int> flags;
     int selectedIndex { -1 };
@@ -143,6 +145,9 @@ void onPicker(void*, const PickerRequest* request)
     seen.color = request->color;
     seen.inputType = request->inputType;
     seen.value = request->value;
+    seen.minimum = request->minimum;
+    seen.maximum = request->maximum;
+    seen.step = request->step;
     seen.selectedIndex = request->selectedIndex;
     for (int i = 0; i < request->optionCount; ++i) {
         seen.labels.push_back(request->optionLabels[i]);
@@ -1134,6 +1139,31 @@ bool testF01(std::string& why)
     Bitmap big;
     REQUIRE(hi->paint(big), "paint at 2x");
     REQUIRE(isNear(pixelAt(big, 100, 100), 0, 0, 255), "image-set picks the 2x candidate at dpr 2, got " + describe(pixelAt(big, 100, 100)));
+
+    // KI-4: tests/samples/resources/page.html at 500x300 once left out its SVG <img> (it showed at 500x400 and
+    // 500x600). The page overflows a 300 px viewport, so a scroll bar and a second layout are involved. The SVG
+    // is a red rounded rectangle with a yellow circle, drawn at (24, 192) with a size of 120x60.
+    state.files["http://app.test/sample/style.css"] = { "text/css", "body { margin: 24px; background: #fff8e1; font-family: sans-serif; }\n"
+        ".swatch { width: 160px; height: 60px; background: #00897b; border-radius: 10px; margin: 12px 0; }\n"
+        ".note { color: #4e342e; font-size: 14px; }\n" };
+    state.files["http://app.test/sample/swatch.svg"] = { "image/svg+xml", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"60\" viewBox=\"0 0 120 60\">"
+        "<rect width=\"120\" height=\"60\" rx=\"8\" fill=\"#e53935\"/><circle cx=\"30\" cy=\"30\" r=\"18\" fill=\"#fdd835\"/>"
+        "<rect x=\"62\" y=\"14\" width=\"44\" height=\"32\" fill=\"#1e88e5\"/></svg>" };
+    const char* samplePage = R"html(<!DOCTYPE html><html><head><meta charset="utf-8"><title>Subresource sample</title>
+        <link rel="stylesheet" href="style.css"><style>.big { font: 40px Ahem; color: #1a237e; }</style></head><body>
+        <p class="big">XX Ahem XX</p><div class="swatch"></div><img src="swatch.svg" width="120" height="60" alt="">
+        <p class="note">Styled by style.css; the image above is swatch.svg.</p></body></html>)html";
+    for (int height : { 200, 250, 300, 301, 320, 400, 600 }) {
+        auto sample = newPage("f01-ki4-" + std::to_string(height), 500, height);
+        REQUIRE(sample->loadHTML(samplePage, "http://app.test/sample/page.html"), "load the sample page");
+        Bitmap shot;
+        REQUIRE(sample->paint(shot), "paint the sample page");
+        if (height <= 250)
+            continue; // the image starts at y = 192 and is only partly visible; the larger sizes show it whole
+        REQUIRE(isNear(pixelAt(shot, 30, 215), 229, 57, 53), "the SVG <img> shows at 500x" + std::to_string(height) + " (red), got " + describe(pixelAt(shot, 30, 215)));
+        REQUIRE(isNear(pixelAt(shot, 54, 222), 253, 216, 53), "the SVG circle shows at 500x" + std::to_string(height) + " (yellow), got " + describe(pixelAt(shot, 54, 222)));
+        REQUIRE(isNear(pixelAt(shot, 108, 222), 30, 136, 229), "the SVG square shows at 500x" + std::to_string(height) + " (blue), got " + describe(pixelAt(shot, 108, 222)));
+    }
     return true;
 }
 
@@ -1824,6 +1854,97 @@ bool testF23(std::string& why)
     return true;
 }
 
+// The texts of the text fragments whose centre lies inside the border box of the input with this id.
+std::vector<std::string> fragmentTextsInInput(Page& page, const std::string& id)
+{
+    std::vector<std::string> texts;
+    Json snapshot;
+    std::string why;
+    if (!parseSnapshot(page, SnapshotTree | SnapshotBoxes, snapshot, why))
+        return texts;
+    int node = findElement(snapshot, "input", id);
+    if (node < 0)
+        return texts;
+    const Json& rect = snapshot["boxes"]["border_box"][static_cast<size_t>(snapshot["nodes"]["box"].integer(static_cast<size_t>(node)))];
+    for (const auto& fragment : fragmentsOf(page)) {
+        double cx = fragment.x + fragment.width / 2, cy = fragment.y + fragment.height / 2;
+        if (cx >= rect.real(0) && cx <= rect.real(0) + rect.real(2) && cy >= rect.real(1) && cy <= rect.real(1) + rect.real(3))
+            texts.push_back(fragment.text);
+    }
+    return texts;
+}
+
+bool hasText(const std::vector<std::string>& texts, const std::string& text)
+{
+    return std::find(texts.begin(), texts.end(), text) != texts.end();
+}
+
+// KI-7: an input of type week painted nothing, and month and week raised no picker request.
+bool testF29(std::string& why)
+{
+    state.pickers.clear();
+    auto page = newPage("f29", 400, 160);
+    const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:16px Ahem">
+<div><input id="m" type="month" value="2026-03" min="2026-01" max="2026-12"></div>
+<div><input id="w" type="week" value="2026-W05" min="2026-W01"></div>
+<div><input id="e" type="week"></div>
+</body></html>)html";
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load month and week inputs");
+
+    // The edit fields paint: a week input shows its year and week, an empty one shows its placeholders.
+    auto week = fragmentTextsInInput(*page, "w");
+    REQUIRE(hasText(week, "2026") && hasText(week, "05"), "a week input shows its year and week fields, got " + std::to_string(week.size()) + " fragments");
+    auto empty = fragmentTextsInInput(*page, "e");
+    size_t numeric = 0;
+    for (const auto& text : empty)
+        numeric += !text.empty() && std::all_of(text.begin(), text.end(), [](unsigned char c) { return std::isdigit(c); });
+    REQUIRE(numeric >= 2, "an empty week input shows its year and week placeholders, got " + std::to_string(numeric));
+    auto month = fragmentTextsInInput(*page, "m");
+    REQUIRE(hasText(month, "2026"), "a month input shows its year field");
+
+    // The host can trigger the picker, with the input's type, value and limits (month in months since 1970,
+    // week in milliseconds since the epoch, like date).
+    REQUIRE(page->showPicker("m"), "trigger the month picker");
+    REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::DateTime && state.pickers[0].inputType == "month", "a month picker request");
+    REQUIRE(state.pickers[0].value == "2026-03", "the month request carries the value, got " + state.pickers[0].value);
+    REQUIRE(state.pickers[0].minimum == 672 && state.pickers[0].maximum == 683, "the month limits are months since 1970, got " + std::to_string(state.pickers[0].minimum) + " to " + std::to_string(state.pickers[0].maximum));
+    PickerResult chosenMonth;
+    chosenMonth.value = "2026-07";
+    REQUIRE(page->completePicker(state.pickers[0].id, chosenMonth), "the host answers the month picker");
+    month = fragmentTextsInInput(*page, "m");
+    REQUIRE(hasText(month, "07") || hasText(month, "Jul") || hasText(month, "July"), "the chosen month shows");
+
+    REQUIRE(page->showPicker("w"), "trigger the week picker");
+    REQUIRE(state.pickers.size() == 2 && state.pickers[1].kind == PickerKind::DateTime && state.pickers[1].inputType == "week", "a week picker request");
+    REQUIRE(state.pickers[1].value == "2026-W05", "the week request carries the value, got " + state.pickers[1].value);
+    REQUIRE(state.pickers[1].minimum == 1766966400000.0, "the week minimum is the Monday of 2026-W01 in milliseconds, got " + std::to_string(state.pickers[1].minimum));
+    PickerResult chosenWeek;
+    chosenWeek.value = "2026-W10";
+    REQUIRE(page->completePicker(state.pickers[1].id, chosenWeek), "the host answers the week picker");
+    week = fragmentTextsInInput(*page, "w");
+    REQUIRE(hasText(week, "10") && !hasText(week, "05"), "the chosen week shows");
+
+    // An empty week input asks as well, with no value.
+    state.pickers.clear();
+    REQUIRE(page->showPicker("e") && state.pickers.size() == 1 && state.pickers[0].inputType == "week" && state.pickers[0].value.empty(), "an empty week input raises a request without a value");
+    page->cancelPicker(state.pickers[0].id);
+
+    // Activation by the user: a click at the right end of the input, like for date.
+    for (const char* id : { "m", "w" }) {
+        state.pickers.clear();
+        Json snapshot;
+        REQUIRE(parseSnapshot(*page, SnapshotTree | SnapshotBoxes, snapshot, why), why);
+        int node = findElement(snapshot, "input", id);
+        REQUIRE(node >= 0, std::string("find the input ") + id);
+        const Json& rect = snapshot["boxes"]["border_box"][static_cast<size_t>(snapshot["nodes"]["box"].integer(static_cast<size_t>(node)))];
+        clickAt(*page, rect.real(0) + rect.real(2) - 8, rect.real(1) + rect.real(3) / 2);
+        REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::DateTime && state.pickers[0].inputType == (id[0] == 'm' ? "month" : "week"),
+            std::string("a click at the right end of the ") + id + " input raises its picker, got " + std::to_string(state.pickers.size()));
+        page->cancelPicker(state.pickers[0].id);
+    }
+    return true;
+}
+
 const std::vector<Test>& tests()
 {
     static const std::vector<Test> all = {
@@ -1855,6 +1976,7 @@ const std::vector<Test>& tests()
         { "F26", "snapshot styles: interned, computed versus used", testF26 },
         { "F27", "snapshot fragments: text runs, lines, fonts, directions", testF27 },
         { "F28", "snapshot encoding: determinism, round trip, versioning, opt-in sections", testF28 },
+        { "F29", "month and week inputs: week edit fields paint, month and week raise date-like picker requests", testF29 },
     };
     return all;
 }
