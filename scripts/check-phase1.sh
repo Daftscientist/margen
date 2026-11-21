@@ -63,16 +63,51 @@ else
   report D7 FAIL "reftest run failed"
 fi
 
-todo D8 "full tier under ASan and UBSan"
-todo D9 "fuzz smoke"
+# D8 Memory safety: build the ASan+UBSan tree (scripts/configure.sh --sanitize), run the full tier there, zero reports.
+if [ "${SKIP_SANITIZERS:-0}" = 1 ]; then
+  report D8 FAIL "skipped (SKIP_SANITIZERS=1)"
+else
+  ( [ -f build/asan/build.ninja ] || scripts/configure.sh --sanitize ) >/tmp/check-d8.log 2>&1
+  if BUILD_DIR=build/asan JOBS="${JOBS:-3}" scripts/build.sh margen_reftest margen_features >>/tmp/check-d8.log 2>&1 \
+     && ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 BUILD_DIR=build/asan scripts/run-reftests.sh --tier full --workers 2 --name check-asan >>/tmp/check-d8.log 2>&1 \
+     && ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 BUILD_DIR=build/asan scripts/run-features.sh >>/tmp/check-d8.log 2>&1; then
+    n=$(cat build/reftests/runs/full-check-asan/worker-stderr.log build/features/stderr.log 2>/dev/null | grep -cE "ERROR: AddressSanitizer|runtime error")
+    if [ "$n" -eq 0 ]; then report D8 PASS "full tier and features under ASan+UBSan: zero reports"; else report D8 FAIL "$n sanitizer reports (see build/reftests/runs/full-check-asan/worker-stderr.log)"; fi
+  else
+    report D8 FAIL "sanitizer build or run failed, see /tmp/check-d8.log"
+  fi
+fi
+# D9 Fuzz smoke: both libFuzzer harnesses 20 minutes each, zero crashes/timeouts/OOM (FUZZ_SECONDS to shorten for dry runs only).
+if [ "${SKIP_FUZZ:-0}" = 1 ]; then
+  report D9 FAIL "skipped (SKIP_FUZZ=1)"
+elif ( grep -q "MARGEN_FUZZ:BOOL=ON" build/asan/CMakeCache.txt 2>/dev/null || cmake -DMARGEN_FUZZ=ON build/asan ) >/tmp/check-d9.log 2>&1 \
+     && BUILD_DIR=build/asan JOBS="${JOBS:-3}" scripts/build.sh margen_fuzz_html margen_fuzz_css >>/tmp/check-d9.log 2>&1 \
+     && scripts/run-fuzz.sh "${FUZZ_SECONDS:-1200}" >>/tmp/check-d9.log 2>&1; then
+  report D9 PASS "$(tr '\n' ';' < build/fuzz/summary.txt)"
+else
+  report D9 FAIL "$(tr '\n' ';' < build/fuzz/summary.txt 2>/dev/null) see /tmp/check-d9.log"
+fi
 # D10 Viewer: headless screenshots byte-identical across runs; scripted SDL window session (offscreen and X11 under Xvfb).
 if scripts/check-viewer.sh >/tmp/check-d10.log 2>&1; then
   report D10 PASS "$(grep -E 'headless screenshots|scripted session' /tmp/check-d10.log | tr '\n' ';')"
 else
   report D10 FAIL "viewer check failed, see /tmp/check-d10.log"
 fi
-todo D11 "docs/PHASE1-REPORT.md with an empty known-issues section"
-todo D12 "hygiene: clean tree, STUBS.md only Phase 2 entries"
+# D11 Report: generated from this run's data; its Known issues section must say None.
+if python3 -I scripts/gen-report.py --run build/reftests/runs/full-check-phase1-1 --asan build/reftests/runs/full-check-asan \
+     --build-log /tmp/check-d1.log >/tmp/check-d11.log 2>&1 && sed -n '/^## Known issues/,$p' docs/PHASE1-REPORT.md | grep -qx "None."; then
+  report D11 PASS "docs/PHASE1-REPORT.md generated; Known issues: None"
+else
+  report D11 FAIL "report has open known issues or failed: $(tail -1 /tmp/check-d11.log)"
+fi
+# D12 Hygiene: no uncommitted changes besides the generated report; every STUBS.md row is a "Phase 2 restores" row.
+dirty=$(git status --porcelain | grep -v " docs/PHASE1-REPORT.md$" | wc -l)
+bad_stubs=$(grep -E "^\| " docs/STUBS.md | grep -vE "^\| Stub \||^\|---" | grep -vc "Phase 2 restores")
+if [ "$dirty" -eq 0 ] && [ "$bad_stubs" -eq 0 ]; then
+  report D12 PASS "clean tree; STUBS.md has only Phase 2 restores rows"
+else
+  report D12 FAIL "uncommitted files: $dirty; STUBS.md rows that are not Phase 2 restores: $bad_stubs"
+fi
 # D13 Snapshot and profiles: generated header current, F24 to F28 pass, and (M9) core and full profiles build and pass.
 d13_missing=""
 scripts/gen-snapshot-schema.sh --check >/tmp/check-d13.log 2>&1 || d13_missing="$d13_missing generated-header"

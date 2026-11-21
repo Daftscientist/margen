@@ -135,3 +135,14 @@ Append-only. Planning-time decisions live in `PROJECT.md` section 11. One entry 
 - **Decided:** the Rust workspace is a set of typed stage views over stable document handles, implemented through C++ bindings (the C ABI) without rewriting WebCore; no serialization between stages (JSON and FlatBuffers are export formats); stop-at-a-stage independence; pagerun is optional; hostbridge holds the contract only and pageview (or other adapters) the OS implementations; pixpaint may later split into command generation and rasterisation (display list as the interface).
 - **Recorded limits:** style and render tree update together in WebCore; one engine per process on the main thread; stylesheet objects are native handles, not a Rust AST.
 - **Schedule:** after Phase 1 closes; the clean branch is rust-workspace.
+
+## 2026-11-21: Permanent simplifications (moved from STUBS.md)
+
+- **Decided:** these are designed behaviour of a no-JS, no-network engine, not stubs to remove in Phase 1 or Phase 2. (Phase 2 may still delete ResourceHandle when the loader stops naming it; the G1 cut on branch rust-workspace introduces a ResourceRequester interface for that.)
+
+| Simplification | Reason |
+|---|---|
+| Pixel buffers: one concrete ByteArrayPixelBuffer with plain storage | Typed arrays were JS objects |
+| Margen platform network layer: empty CertificateInfo and AuthenticationChallenge, NetworkStorageSession stores no cookies, no public suffix list (platform/network/margen, platform/margen) | No network layer; resources come from the host provider |
+| ResourceHandle and its platform stubs (platform/network/ResourceHandle.cpp, enabled by MARGEN_BUILD) | Kept loader classes still name the type; it can never be started (permanent (removable once the loader no longer names it)) |
+| Settings for dropped features remain in the generated Settings class (inspector overrides, media, ...) | Generated from the shared preferences file; unread |
