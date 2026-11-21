@@ -29,8 +29,9 @@ SKIP_NAME = re.compile(r"(-|_)(ref|notref|manual)\d*\.[a-z]+$|^ref-", re.I)
 
 LINK_TAG = re.compile(r"<(?:\w+:)?link\b[^>]*>", re.I)
 ATTR = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))""")
-META_FUZZY = re.compile(r"""<meta\b[^>]*name\s*=\s*["']fuzzy["'][^>]*content\s*=\s*["']([^"']+)["']""", re.I)
-META_FUZZY_REV = re.compile(r"""<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*name\s*=\s*["']fuzzy["']""", re.I)
+# The attribute value of name may be unquoted (<meta name=fuzzy content="0-5;0-150">, as in the image-orientation tests).
+META_FUZZY = re.compile(r"""<meta\b[^>]*name\s*=\s*["']?fuzzy\b["']?[^>]*content\s*=\s*["']([^"']+)["']""", re.I)
+META_FUZZY_REV = re.compile(r"""<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*name\s*=\s*["']?fuzzy\b["']?""", re.I)
 
 # Mechanical exclusion rules, evaluated on the test and on every file in its reference closure.
 TAG = lambda names: re.compile(r"<(?:\w+:)?(?:%s)\b" % names, re.I)
@@ -53,13 +54,21 @@ RULES = [
 
 def parse_fuzzy(value):
     """'maxDifference=0-2;totalPixels=0-100' -> [maxMin, maxMax, totMin, totMax].
-    A single number N is read as the range 0-N (WPT: a bare value is the allowed maximum)."""
+    A single number N is read as the range 0-N (WPT: a bare value is the allowed maximum).
+    The WPT shorthand without names ('0-5;0-150') is positional: maxDifference first, totalPixels second (KI-3:
+    eight image-orientation tests carry it, and ignoring it made the harness demand an exact match)."""
     out = {}
-    for part in value.split(";"):
-        if "=" not in part:
+    positional = ["maxDifference", "totalPixels"]
+    for index, part in enumerate(value.split(";")):
+        if not part.strip():
             continue
-        key, rng = part.split("=", 1)
-        key = key.strip().split(":")[-1]
+        if "=" in part:
+            key, rng = part.split("=", 1)
+            key = key.strip().split(":")[-1]
+        elif index < len(positional):
+            key, rng = positional[index], part
+        else:
+            return None
         if "-" in rng:
             lo, hi = rng.split("-", 1)
         else:

@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <WebCore/CachedResource.h>
+#include <WebCore/HTTPHeaderNames.h>
+#include <WebCore/HTTPParsers.h>
 #include <WebCore/LoaderStrategy.h>
 #include <WebCore/NetworkLoadMetrics.h>
 #include <WebCore/ResourceError.h>
@@ -81,8 +83,18 @@ void deliver(SubresourceLoader& loader)
         return;
     }
 
-    ResourceResponse response(URL(url), String::fromUTF8(result.mimeType.c_str()), static_cast<long long>(result.data.size()), String());
+    // result.mimeType is the Content-Type value. A network stack reports it as a response header and WebCore
+    // reads it back from there: CachedCSSStyleSheet::responseMIMEType() takes it from the header, so without
+    // the header a text/plain stylesheet would pass the strict-mode MIME check (KI-3, content-type-001).
+    String contentType = String::fromUTF8(result.mimeType.c_str());
+    String mimeType = extractMIMETypeFromMediaType(contentType);
+    String charset = extractCharsetFromMediaType(contentType).toString();
+    ResourceResponse response(URL(url), String { mimeType.isEmpty() ? contentType : mimeType }, static_cast<long long>(result.data.size()), String { charset });
     response.setHTTPStatusCode(result.status);
+    if (!contentType.isEmpty())
+        response.setHTTPHeaderField(HTTPHeaderName::ContentType, contentType);
+    for (auto& [name, value] : result.headers)
+        response.setHTTPHeaderField(String::fromUTF8(name.c_str()), String::fromUTF8(value.c_str()));
 
     Ref buffer = SharedBuffer::create(std::span<const uint8_t>(result.data.data(), result.data.size()));
     long long size = static_cast<long long>(result.data.size());

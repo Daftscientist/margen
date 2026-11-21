@@ -62,6 +62,11 @@
 #include <WebCore/PixelBufferFormat.h>
 #include <WebCore/PlatformMouseEvent.h>
 #include <WebCore/RenderTreeAsText.h>
+#include <WebCore/CachedImage.h>
+#include <WebCore/Image.h>
+#include <WebCore/RenderImage.h>
+#include <WebCore/RenderDescendantIterator.h>
+#include <WebCore/RenderView.h>
 #include <WebCore/SandboxFlags.h>
 #include <WebCore/Settings.h>
 #include <WebCore/SharedBuffer.h>
@@ -309,6 +314,19 @@ void Page::Impl::settleAndLayout()
     if (document)
         document->updateLayoutIgnorePendingStylesheets();
     view->updateLayoutAndStyleIfNeededRecursive();
+    // Decode the first frame of every loaded <img> now. RenderImage::foregroundIsKnownToBeOpaqueInRect() (which makes
+    // an <img> skip its own background) asks the image for its alpha, and a frame that has not been decoded yet
+    // reports "has alpha". Decoding happens lazily at the first draw, so the first page that uses an image in a
+    // process painted the background and every later page (memory cache hit, frame already decoded) did not:
+    // the same markup rendered differently depending on what the process had rendered before (KI-3, white-space-trim-inline-block).
+    if (CheckedPtr renderView = document ? document->renderView() : nullptr) {
+        for (auto& renderImage : descendantsOfType<RenderImage>(*renderView)) {
+            if (CachedImage* cachedImage = renderImage.cachedImage(); cachedImage && cachedImage->isLoaded()) {
+                if (RefPtr image = cachedImage->imageForRenderer(&renderImage))
+                    image->nativeImage();
+            }
+        }
+    }
     // WebCore applies selection changes to the render tree (the highlight) as part of its rendering update,
     // which Margen does not run; do it here so a paint after a selection change shows the highlight (KI-6).
     if (localFrame->document() && localFrame->document()->renderView())
