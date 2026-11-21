@@ -312,12 +312,14 @@ void Page::Impl::settleAndLayout()
             RunLoop::cycle();
     };
     settleLoads();
+    bool rebuildAfterLoads = false;
     for (int round = 0; round < 8; ++round) {
         if (document)
             document->updateLayoutIgnorePendingStylesheets();
         view->updateLayoutAndStyleIfNeededRecursive();
         if (!document || !document->cachedResourceLoader().requestCount())
             break;
+        rebuildAfterLoads = true;
         settleLoads();
     }
     // Image decoding and load events are run-loop tasks. Give them a chance to run, then lay out again.
@@ -326,6 +328,28 @@ void Page::Impl::settleAndLayout()
     if (document)
         document->updateLayoutIgnorePendingStylesheets();
     view->updateLayoutAndStyleIfNeededRecursive();
+    // A page with @font-face rules may have been laid out before its fonts arrived (the load starts at the first
+    // text that needs the font, which can be before this function runs).
+    if (document && document->hasWebFontFaces())
+        rebuildAfterLoads = true;
+    // Layout done while a resource (a web font, an image used by CSS) was still loading ran with the fallback and
+    // was then patched up incrementally when the resource arrived. That patching is not equivalent to a layout
+    // with the resource at hand: multicol and float state keeps positions from the first pass, inline text keeps
+    // fallback metrics. Whether a page hit that path depended on what the process had rendered before, because
+    // the memory cache serves a font that an earlier document loaded (it honours max-age) synchronously, which
+    // is the one-pass case. Rebuild the render tree from the loaded resources so both give the same result.
+    for (int pass = 0; pass < 3 && document && rebuildAfterLoads; ++pass) {
+        if (RefPtr root = document->documentElement())
+            root->invalidateStyleAndRenderersForSubtree();
+        document->updateLayoutIgnorePendingStylesheets();
+        view->updateLayoutAndStyleIfNeededRecursive();
+        rebuildAfterLoads = document->cachedResourceLoader().requestCount() > 0;
+        if (rebuildAfterLoads) {
+            settleLoads();
+            for (int i = 0; i < 200; ++i)
+                RunLoop::cycle();
+        }
+    }
     // Decode the first frame of every loaded <img> now. RenderImage::foregroundIsKnownToBeOpaqueInRect() (which makes
     // an <img> skip its own background) asks the image for its alpha, and a frame that has not been decoded yet
     // reports "has alpha". Decoding happens lazily at the first draw, so the first page that uses an image in a
