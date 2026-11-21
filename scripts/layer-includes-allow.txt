@@ -40,3 +40,6 @@ loader/cache/CachedFont*.h
 loader/cache/CachedCSSStyleSheet*.h
 loader/cache/CachedSVGDocument*.h
 loader/cache/CachedXSLStyleSheet*.h
+
+# Font parsing policy values used by platform/graphics/Font.h (G2 resource boundary).
+loader/cache/TrustedFonts.h

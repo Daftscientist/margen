@@ -8,6 +8,7 @@ The allowlist contains data/model headers, never runtime service implementations
 """
 import argparse
 import fnmatch
+from functools import lru_cache
 from pathlib import Path
 import re
 import subprocess
@@ -24,6 +25,7 @@ MODEL = {'Position', 'PositionIterator', 'PositionInlines', 'VisiblePosition', '
 RECLASSIFIED = {'VisualViewport', 'Screen', 'UserStyleSheet'}
 
 
+@lru_cache(maxsize=None)
 def core_path(path, build):
     p = Path(path)
     if not p.is_absolute():
