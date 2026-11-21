@@ -42,10 +42,12 @@ int main()
     page->layout();
     RefPtr<WebCore::Document> document;
     WebCore::Page::forEachPage([&](WebCore::Page& corePage) {
-        if (corePage.isUtilityPage())
-            return;
+        // MargenChromeClient inherits EmptyChromeClient, so Margen pages also
+        // count as utility pages. Identify this test's document by its URL.
         auto* frame = corePage.localMainFrame();
-        CHECK(frame && frame->document());
+        if (!frame || !frame->document() || frame->document()->url().string() != WTF::String::fromUTF8("http://app.test/g1"))
+            return;
+        CHECK(!document);
         document = frame->document();
         CHECK(document->hasHost());
         CHECK(document->host() == &frame->services());
@@ -103,8 +105,11 @@ int main()
     CHECK(!previousDocument->hasHost());
     document = nullptr;
     WebCore::Page::forEachPage([&](WebCore::Page& corePage) {
-        if (!corePage.isUtilityPage())
-            document = corePage.localMainFrame()->document();
+        auto* frame = corePage.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == WTF::String::fromUTF8("http://app.test/replacement")) {
+            CHECK(!document);
+            document = frame->document();
+        }
     });
     CHECK(document && document->hasHost());
     RefPtr<WebCore::DocumentHost> protectedHost = document->host();
