@@ -50,7 +50,7 @@ fi
 
 # D6 Parity ratchet and D7 determinism: three full runs, identical results, golden still passing.
 rm -rf build/reftests/runs/full-check-phase1* 2>/dev/null
-if scripts/run-reftests.sh --tier full --workers 2 --repeat 3 --name check-phase1 >/tmp/check-d6.log 2>&1; then
+if scripts/run-reftests.sh --tier full --workers "${REFTEST_WORKERS:-2}" --repeat 3 --name check-phase1 >/tmp/check-d6.log 2>&1; then
   if grep -q "differing between runs: 0" /tmp/check-d6.log; then
     report D7 PASS "three full runs give identical results"
   else
@@ -72,7 +72,7 @@ if [ "${SKIP_SANITIZERS:-0}" = 1 ]; then
 else
   ( [ -f build/asan/build.ninja ] || scripts/configure.sh --sanitize ) >/tmp/check-d8.log 2>&1
   if BUILD_DIR=build/asan JOBS="${JOBS:-3}" scripts/build.sh margen_reftest margen_features >>/tmp/check-d8.log 2>&1 \
-     && ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 BUILD_DIR=build/asan scripts/run-reftests.sh --tier full --workers 2 --name check-asan >>/tmp/check-d8.log 2>&1 \
+     && ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 BUILD_DIR=build/asan scripts/run-reftests.sh --tier full --workers "${REFTEST_WORKERS:-2}" --name check-asan >>/tmp/check-d8.log 2>&1 \
      && ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 BUILD_DIR=build/asan scripts/run-features.sh >>/tmp/check-d8.log 2>&1; then
     n=$(cat build/reftests/runs/full-check-asan/worker-stderr.log build/features/stderr.log 2>/dev/null | grep -cE "ERROR: AddressSanitizer|runtime error")
     if [ "$n" -eq 0 ]; then report D8 PASS "full tier and features under ASan+UBSan: zero reports"; else report D8 FAIL "$n sanitizer reports (see build/reftests/runs/full-check-asan/worker-stderr.log)"; fi
