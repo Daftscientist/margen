@@ -96,21 +96,6 @@ if scripts/check-viewer.sh >/tmp/check-d10.log 2>&1; then
 else
   report D10 FAIL "viewer check failed, see /tmp/check-d10.log"
 fi
-# D11 Report: generated from this run's data; its Known issues section must say None.
-if python3 -I scripts/gen-report.py --run build/reftests/runs/full-check-phase1-1 --asan build/reftests/runs/full-check-asan \
-     --build-log /tmp/check-d1.log >/tmp/check-d11.log 2>&1 && sed -n '/^## Known issues/,$p' docs/PHASE1-REPORT.md | grep -qx "None."; then
-  report D11 PASS "docs/PHASE1-REPORT.md generated; Known issues: None"
-else
-  report D11 FAIL "report has open known issues or failed: $(tail -1 /tmp/check-d11.log)"
-fi
-# D12 Hygiene: no uncommitted changes besides the generated report; every STUBS.md row is a "Phase 2 restores" row.
-dirty=$(git status --porcelain | grep -v " docs/PHASE1-REPORT.md$" | wc -l)
-bad_stubs=$(grep -E "^\| " docs/STUBS.md | grep -vE "^\| Stub \||^\|---" | grep -vc "Phase 2 restores")
-if [ "$dirty" -eq 0 ] && [ "$bad_stubs" -eq 0 ]; then
-  report D12 PASS "clean tree; STUBS.md has only Phase 2 restores rows"
-else
-  report D12 FAIL "uncommitted files: $dirty; STUBS.md rows that are not Phase 2 restores: $bad_stubs"
-fi
 # D13 Snapshot and profiles: generated header and schema document current, F24 to F28 pass, and the core and full
 # profiles build and pass their suites (scripts/check-profiles.sh; sizes in build/profiles/sizes.txt).
 d13_missing=""
@@ -127,6 +112,21 @@ elif scripts/check-profiles.sh >/tmp/check-d13p.log 2>&1; then
   report D13 PASS "snapshot checks pass; core and full profiles build and pass their suites (build/profiles/sizes.txt)"
 else
   report D13 FAIL "profile check failed, see /tmp/check-d13p.log"
+fi
+# D11 Report: generated from this run's data; its Known issues section must say None.
+if python3 -I scripts/gen-report.py --run build/reftests/runs/full-check-phase1-1 --asan build/reftests/runs/full-check-asan \
+     --build-log /tmp/check-d1.log >/tmp/check-d11.log 2>&1 && sed -n '/^## Known issues/,$p' docs/PHASE1-REPORT.md | grep -qx "None."; then
+  report D11 PASS "docs/PHASE1-REPORT.md generated; Known issues: None"
+else
+  report D11 FAIL "report has open known issues or failed: $(tail -1 /tmp/check-d11.log)"
+fi
+# D12 Hygiene: no uncommitted changes besides the generated report; every STUBS.md row is a "Phase 2 restores" row.
+dirty=$(git status --porcelain | grep -v " docs/PHASE1-REPORT.md$" | wc -l)
+bad_stubs=$(grep -E "^\| " docs/STUBS.md | grep -vE "^\| Stub \||^\|---" | grep -vc "Phase 2 restores")
+if [ "$dirty" -eq 0 ] && [ "$bad_stubs" -eq 0 ]; then
+  report D12 PASS "clean tree; STUBS.md has only Phase 2 restores rows"
+else
+  report D12 FAIL "uncommitted files: $dirty; STUBS.md rows that are not Phase 2 restores: $bad_stubs"
 fi
 
 echo
