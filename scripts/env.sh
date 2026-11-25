@@ -13,7 +13,8 @@ fi
 # Pass to CMake as -DCMAKE_{EXE,SHARED,MODULE}_LINKER_FLAGS="$LLD_FLAGS"
 export LLD_FLAGS="--ld-path=$LLVM_BIN/ld.lld"
 
-export CCACHE_DIR="$PROJECT_ROOT/build/.ccache"
+# A caller may share one cache between checkouts (set CCACHE_DIR and CCACHE_BASEDIR so absolute paths match).
+export CCACHE_DIR="${CCACHE_DIR:-$PROJECT_ROOT/build/.ccache}"
 export CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-2G}"
 
 # Parallel compile jobs: about 1.5 GB per job, counting available RAM plus half of free swap.
