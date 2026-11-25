@@ -43,3 +43,8 @@ Each gate ends with: closure numbers before and after in this file, `check-isola
 ## Where the work happens
 
 Branch `rust-workspace`, worktree `../webcore-htmlcss-cut` (build tree `build/cut` there), so Phase 1 on `main` and its long sanitizer and fuzz runs are not disturbed. `main` is merged into the branch regularly.
+
+## Scope rule (2026-11-25)
+
+Every gate is completed in full. No coupling is written off as integral and no component is merged back with another to avoid a cut: when a dependency resists, the code is restructured (interfaces, moved responsibilities, changed ownership of data) until the closure measurements show the component standing alone.
+

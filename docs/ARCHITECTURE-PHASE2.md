@@ -64,7 +64,7 @@ Reading:
 
 1. CSS parsing is the first realistic big extraction: about 5 MB and roughly 100 real seams (loader handles inside image and font values, `Node`/`Document` reached from value conversion), the rest are value types it owns. Next crate after the leaf set: `cssparse` growing from tokenizer to selectors, values and stylesheets.
 2. For DOM, style and layout, about 95% of the cut edges land on one small set of classes, the page runtime (`Page`, `ChromeClient`, `Chrome`, `FrameLoader`, `LocalFrame`/`LocalFrameView`, `Editor`, `FrameSelection`, `EventHandler`, `CachedResourceLoader`, `AXObjectCache`). Putting that behind one interface (the Embedder interface of the Phase 1 design, now an engineering need) is the single most valuable cut: it separates the engine core from the runtime and is what `pagerun`/`hostbridge` model.
-3. After the page runtime is cut, DOM, style and render/layout are still one 15 to 20 MB mutually dependent block (`Style` 300 from DOM, `RenderObject` 152 from DOM and 165 from style). Separating them needs many more cuts; until then the core is one native crate with stage entry points, and `domtree`/`cssstyle`/`rendertree`/`boxlayout` are Rust APIs over that one component. Stopping at a stage still avoids linking everything above it where the linker can drop it, which `check-isolation.sh` measures per example. This is the honest limit of what independence the middle stages can have in the near term.
+3. After the page runtime is cut, DOM, style and render/layout are still one 15 to 20 MB mutually dependent block (`Style` 300 from DOM, `RenderObject` 152 from DOM and 165 from style). Gates G3 and G4 separate them completely: DOM holds no style or render types (opaque renderer and computed-style handles owned by the layers above), style takes renderer facts as inputs, and the style-plus-render-tree glue moves to a compose component above both. Each of these is a separate crate with its own native closure.
 
 ## Crate map and status
 
@@ -97,7 +97,7 @@ The core is cut by changing how components get their inputs (small interfaces th
 4. Style evaluation stops reaching layout and page teardown.
 5. After each cut: re-run `scripts/closure-ladder.sh`; a component graduates to its own crate when its closure is below an agreed bound and `check-isolation.sh` passes.
 
-If a dependency proves integral to an algorithm, the component stays together in one native crate with the integral parts, and that is recorded here rather than papered over.
+No coupling is accepted as integral. Where a dependency looks inseparable from an algorithm, the algorithm's inputs, ownership or data layout are redesigned until the component stands alone (project rule, 2026-11-25): the plan is implemented in full.
 
 ## Acceptance: isolation
 
