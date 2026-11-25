@@ -73,6 +73,20 @@ void FrameViewServices::forEachChildFrameView(NOESCAPE const Function<void(Local
 {
     for (auto* child = m_view.frame().tree().firstChild(); child; child = child->tree().nextSibling()) { if (auto* frame = dynamicDowncast<LocalFrame>(child); frame && frame->view()) arg0(*frame->view()); }
 }
+Document* FrameViewServices::document() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? frame->document() : nullptr;
+}
+const Settings* FrameViewServices::pageSettings() const
+{
+    auto* page = m_view.frame().page();
+    return page ? &page->settings() : nullptr;
+}
+float FrameViewServices::frameScaleFactor() const
+{
+    return m_view.frame().frameScaleFactor();
+}
 float FrameViewServices::deviceScaleFactor() const
 {
     return protectedPage()->deviceScaleFactor();
@@ -138,11 +152,13 @@ HostWindow* FrameViewServices::hostWindow() const
 }
 void FrameViewServices::invalidateContentsAndRootView(const IntRect& arg0)
 {
-    protectedPage()->chrome().invalidateContentsAndRootView(arg0);
+    if (RefPtr page = m_view.frame().page())
+        page->chrome().invalidateContentsAndRootView(arg0);
 }
 void FrameViewServices::recommendedScrollbarStyleDidChange(ScrollbarStyle arg0)
 {
-    protectedPage()->chrome().client().recommendedScrollbarStyleDidChange(arg0);
+    if (RefPtr page = m_view.frame().page())
+        page->chrome().client().recommendedScrollbarStyleDidChange(arg0);
 }
 const Pagination& FrameViewServices::pagePagination() const
 {

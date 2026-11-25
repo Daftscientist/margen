@@ -28,6 +28,7 @@
 
 namespace WebCore {
 
+class Settings; class Document;
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
 enum class FilterRenderingMode : uint8_t;
@@ -50,6 +51,9 @@ public:
     virtual RenderWidget* ownerRenderer() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
+    virtual Document* document() const = 0;
+    virtual const Settings* pageSettings() const = 0;
+    virtual float frameScaleFactor() const = 0;
     // page metrics and state
     virtual float deviceScaleFactor() const = 0;
     virtual float pageScaleFactor() const = 0;

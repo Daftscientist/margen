@@ -16,6 +16,9 @@ public:
     RenderWidget* ownerRenderer() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
     void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const final;
+    Document* document() const final;
+    const Settings* pageSettings() const final;
+    float frameScaleFactor() const final;
     float deviceScaleFactor() const final;
     float pageScaleFactor() const final;
     float zoomedOutPageScaleFactor() const final;
