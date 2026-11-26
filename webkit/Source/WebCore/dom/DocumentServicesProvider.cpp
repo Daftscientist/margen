@@ -103,6 +103,7 @@ public:
     bool shouldDeferImageLoad(const URL& arg0) const final { return { }; }
     void incrementRequestCount(const CachedResource& arg0) final {  }
     void decrementRequestCount(const CachedResource& arg0) final {  }
+    void notifyFinished(const CachedResource&) final { }
     void clearPreloads(ClearPreloadsMode arg0) final {  }
     void stopUnusedPreloadsTimer() final {  }
     Document* document() const final { return m_document.get(); }
