@@ -132,6 +132,7 @@ HostWindow* FrameView::hostWindow() const
 
 void FrameView::scrollbarStyleChanged(ScrollbarStyle newStyle, bool forceUpdate)
 {
+    Ref protectedThis { *this };
     if (!host().isMainFrame())
         return;
 
