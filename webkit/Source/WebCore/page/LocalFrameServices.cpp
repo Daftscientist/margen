@@ -55,7 +55,7 @@
 #include "UserMediaController.h"
 #endif
 #if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
-#include "MediaSessionManager.h"
+#include "MediaSessionManagerInterface.h"
 #endif
 
 namespace WebCore {
