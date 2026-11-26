@@ -26,20 +26,14 @@
 #include "CachedImage.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentMarkerController.h"
-#include "DocumentPage.h"
 #include "DocumentSecurityOrigin.h"
-#include "DocumentView.h"
-#include "Editor.h"
 #include "ElementInlines.h"
 #include "File.h"
-#include "FrameSelection.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLTextAreaElement.h"
 #include "ImageOverlay.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
 #include "OriginAccessPatterns.h"
 #include "PseudoElement.h"
 #include "Range.h"
@@ -194,15 +188,6 @@ void HitTestResult::setScrollbar(RefPtr<Scrollbar>&& scrollbar)
     m_scrollbar = WTF::move(scrollbar);
 }
 
-LocalFrame* HitTestResult::innerNodeFrame() const
-{
-    if (m_innerNonSharedNode)
-        return m_innerNonSharedNode->document().frame();
-    if (m_innerNode)
-        return m_innerNode->document().frame();
-    return 0;
-}
-
 void HitTestResult::setLocalPoint(const LayoutPoint& p)
 {
     m_localPoint = m_pseudoElementIdentifier ? LayoutPoint() : p;
@@ -219,36 +204,16 @@ void HitTestResult::setPseudoElementIdentifier(std::optional<Style::PseudoElemen
     m_pseudoElementIdentifier = pseudoElementIdentifier;
 }
 
-LocalFrame* HitTestResult::frame() const
-{
-    if (m_innerNonSharedNode)
-        return m_innerNonSharedNode->document().frame();
-
-    return nullptr;
-}
-
-RefPtr<Frame> HitTestResult::targetFrame() const
-{
-    if (!m_innerURLElement)
-        return nullptr;
-
-    RefPtr frame = m_innerURLElement->document().frame();
-    if (!frame)
-        return nullptr;
-
-    return frame->tree().findBySpecifiedName(protect(m_innerURLElement)->target(), *frame);
-}
-
 bool HitTestResult::isSelected() const
 {
     if (!m_innerNonSharedNode)
         return false;
 
-    RefPtr frame = m_innerNonSharedNode->document().frame();
-    if (!frame)
+    RefPtr host = m_innerNonSharedNode->document().host();
+    if (!host)
         return false;
 
-    return frame->selection().contains(m_hitTestLocation.point());
+    return host->currentDocument()->editing().selectionContains(m_hitTestLocation.point());
 }
 
 bool HitTestResult::allowsFollowingLink() const
@@ -257,11 +222,12 @@ bool HitTestResult::allowsFollowingLink() const
     if (linkURL.isEmpty())
         return false;
 
-    RefPtr innerFrame = innerNodeFrame();
-    if (!innerFrame)
+    RefPtr node = m_innerNonSharedNode ? m_innerNonSharedNode : m_innerNode;
+    RefPtr host = node ? node->document().host() : nullptr;
+    if (!host)
         return false;
 
-    RefPtr document = innerFrame->document();
+    RefPtr document = host->currentDocument();
     if (!document)
         return false;
 
@@ -274,11 +240,12 @@ bool HitTestResult::allowsFollowingImageURL() const
     if (linkURL.isEmpty())
         return false;
 
-    RefPtr innerFrame = innerNodeFrame();
-    if (!innerFrame)
+    RefPtr node = m_innerNonSharedNode ? m_innerNonSharedNode : m_innerNode;
+    RefPtr host = node ? node->document().host() : nullptr;
+    if (!host)
         return false;
 
-    RefPtr document = innerFrame->document();
+    RefPtr document = host->currentDocument();
     if (!document)
         return false;
 
@@ -290,11 +257,11 @@ String HitTestResult::selectedText() const
     if (!m_innerNonSharedNode)
         return emptyString();
 
-    RefPtr frame = m_innerNonSharedNode->document().frame();
-    if (!frame)
+    RefPtr host = m_innerNonSharedNode->document().host();
+    if (!host)
         return emptyString();
 
-    auto range = frame->selection().selection().toNormalizedRange();
+    auto range = host->currentDocument()->editing().selection().toNormalizedRange();
     if (!range)
         return emptyString();
 
@@ -303,7 +270,7 @@ String HitTestResult::selectedText() const
         int length = it.text().length();
         for (int i = 0; i < length; ++i) {
             if (!(U_GET_GC_MASK(it.text()[i]) & U_GC_Z_MASK))
-                return frame->displayStringModifiedByEncoding(protect(frame->editor())->selectedText());
+                return host->displayStringModifiedByEncoding(host->currentDocument()->editing().selectedText());
         }
     }
     return emptyString();
@@ -457,12 +424,9 @@ bool HitTestResult::hasEntireImage() const
     if (imageURL.isEmpty() || imageRect().isEmpty())
         return false;
 
-    RefPtr innerFrame = innerNodeFrame();
-    if (!innerFrame)
-        return false;
-
-    if (RefPtr page = innerFrame->page())
-        return page->hasLocalDataForURL(imageURL);
+    RefPtr node = m_innerNonSharedNode ? m_innerNonSharedNode : m_innerNode;
+    if (RefPtr host = node ? node->document().host() : nullptr)
+        return host->hasLocalDataForURL(imageURL);
 
     return false;
 }
@@ -480,8 +444,8 @@ URL HitTestResult::absoluteImageURL() const
     if (RefPtr element = dynamicDowncast<Element>(*imageNode); element
         && isAnyOf<HTMLImageElement, HTMLInputElement, SVGImageElement>(*element)) {
         auto imageURL = protect(imageNode->document())->encodingParseURL(element->imageSourceURL());
-        if (RefPtr page = imageNode->document().page())
-            return page->applyLinkDecorationFiltering(imageURL, LinkDecorationFilteringTrigger::Unspecified);
+        if (RefPtr host = imageNode->document().host())
+            return host->applyLinkDecorationFiltering(imageURL, LinkDecorationFilteringTrigger::Unspecified);
         return imageURL;
     }
 
@@ -722,15 +686,15 @@ bool HitTestResult::isOverTextInsideFormControlElement() const
     if (!element || !element->isTextField())
         return false;
 
-    RefPtr frame = element->document().frame();
-    if (!frame)
+    RefPtr host = element->document().host();
+    if (!host)
         return false;
 
     auto framePoint = roundedPointInInnerNodeFrame();
-    if (!frame->rangeForPoint(framePoint))
+    if (!host->rangeForPoint(framePoint))
         return false;
 
-    auto position = frame->visiblePositionForPoint(framePoint);
+    auto position = host->visiblePositionForPoint(framePoint);
     if (position.isNull())
         return false;
 
@@ -744,8 +708,8 @@ URL HitTestResult::absoluteLinkURL() const
         return { };
 
     auto url = protect(m_innerURLElement)->absoluteLinkURL();
-    if (RefPtr page = m_innerURLElement->document().page())
-        return page->applyLinkDecorationFiltering(url, LinkDecorationFilteringTrigger::Unspecified);
+    if (RefPtr host = m_innerURLElement->document().host())
+        return host->applyLinkDecorationFiltering(url, LinkDecorationFilteringTrigger::Unspecified);
 
     return url;
 }
@@ -756,8 +720,8 @@ bool HitTestResult::hasLocalDataForLinkURL() const
     if (linkURL.isEmpty())
         return false;
 
-    if (RefPtr page = m_innerURLElement->document().page())
-        return page->hasLocalDataForURL(linkURL);
+    if (RefPtr host = m_innerURLElement->document().host())
+        return host->hasLocalDataForURL(linkURL);
 
     return false;
 }
@@ -883,11 +847,11 @@ Vector<String> HitTestResult::dictationAlternatives() const
     if (!marker)
         return Vector<String>();
 
-    RefPtr frame = innerNonSharedNode()->document().frame();
-    if (!frame)
+    RefPtr host = innerNonSharedNode()->document().host();
+    if (!host)
         return Vector<String>();
 
-    return protect(frame->editor())->dictationAlternativesForMarker(*marker);
+    return host->currentDocument()->editing().dictationAlternativesForMarker(*marker);
 }
 
 Element* HitTestResult::targetElement() const
