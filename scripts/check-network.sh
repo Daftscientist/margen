@@ -27,7 +27,7 @@ echo "socket-creating or connecting syscalls: $feat"
 
 echo "== reftests ($N comparisons)"
 # A fresh clone has no manifest until the reftests have run once; build it the way run-reftests.sh does.
-[ -f build/reftests/manifest.jsonl ] || python3 -I scripts/reftest-manifest.py >/dev/null
+[ build/reftests/manifest.jsonl -nt scripts/reftest-manifest.py ] || python3 -I scripts/reftest-manifest.py >/dev/null
 python3 -I - "$N" <<'PY'
 import json, sys
 n = int(sys.argv[1])

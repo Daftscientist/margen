@@ -10,8 +10,10 @@ BUILD_DIR="${BUILD_DIR:-$PROJECT_ROOT/build/htmlcss}"
 # One build at a time per build tree (several agents may ask for builds): take a per-tree lock, wait if needed.
 exec 9>"/tmp/margen-build-$(basename "$BUILD_DIR").lock"
 flock 9
-MEM_HIGH="${MEM_HIGH:-4G}"
-MEM_MAX="${MEM_MAX:-5G}"
+# About 3 GB per compile job (some WebCore unified sources peak near 2.5 GB). MemoryHigh defaults to the hard cap:
+# a soft limit below it, with no swap, throttles the compilers indefinitely (a silent hang) instead of failing.
+MEM_MAX="${MEM_MAX:-$(( JOBS * 3 ))G}"
+MEM_HIGH="${MEM_HIGH:-$MEM_MAX}"
 
 grep -q "^MARGEN:BOOL=ON" "$BUILD_DIR/CMakeCache.txt" 2>/dev/null || "$PROJECT_ROOT/scripts/configure.sh"
 mkdir -p "$BUILD_DIR"
