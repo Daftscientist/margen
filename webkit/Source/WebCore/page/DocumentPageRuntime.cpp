@@ -2138,7 +2138,7 @@ static bool hasRealtimeMediaSource(const HashSet<Ref<RealtimeMediaSource>>& sour
 #endif
 
 #if ENABLE(MEDIA_STREAM) && ENABLE(MEDIA_SESSION)
-void Document::processCaptureStateDidChange(Function<bool(const Page&)>&& isPageMutedCallback, Function<bool(const RealtimeMediaSource&)>&& filterSource, MediaSessionAction action)
+void Document::processCaptureStateDidChange(Function<bool(MediaProducerMutedStateFlags)>&& isPageMutedCallback, Function<bool(const RealtimeMediaSource&)>&& filterSource, MediaSessionAction action)
 {
     RefPtr page = this->page();
     if (!page)
@@ -2152,14 +2152,14 @@ void Document::processCaptureStateDidChange(Function<bool(const Page&)>&& isPage
     if (!hasRealtimeMediaSource(m_captureSources, filterSource))
         return;
 
-    bool isPageMuted = isPageMutedCallback(*page);
+    bool isPageMuted = isPageMutedCallback(page->mutedState());
     eventLoop().queueTask(TaskSource::MediaElement, [weakDocument = WeakPtr { *this }, weakSession = WeakPtr { *mediaSession }, isPageMuted, filterSource = WTF::move(filterSource), isPageMutedCallback = WTF::move(isPageMutedCallback), action] {
         RefPtr protecteDocument = weakDocument.get();
         if (!protecteDocument)
             return;
 
         RefPtr page = protecteDocument->page();
-        if (!page || isPageMuted != isPageMutedCallback(*page) || !hasRealtimeMediaSource(protecteDocument->m_captureSources, filterSource))
+        if (!page || isPageMuted != isPageMutedCallback(page->mutedState()) || !hasRealtimeMediaSource(protecteDocument->m_captureSources, filterSource))
             return;
 
         if (RefPtr protectedSession = weakSession.get()) {

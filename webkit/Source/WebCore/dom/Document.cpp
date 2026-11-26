@@ -4748,8 +4748,8 @@ void Document::sceneIdentifierDidChange()
 
 void Document::cameraCaptureStateDidChange()
 {
-    processCaptureStateDidChange([] (auto& page) {
-        return page.mutedState().contains(MediaProducerMutedState::VideoCaptureIsMuted);
+    processCaptureStateDidChange([] (auto mutedState) {
+        return mutedState.contains(MediaProducerMutedState::VideoCaptureIsMuted);
     }, [] (auto& source) {
         return source.deviceType() == CaptureDevice::DeviceType::Camera;
     }, MediaSessionAction::Togglecamera);
@@ -4757,8 +4757,8 @@ void Document::cameraCaptureStateDidChange()
 
 void Document::microphoneCaptureStateDidChange()
 {
-    processCaptureStateDidChange([] (auto& page) {
-        return page.mutedState().contains(MediaProducerMutedState::AudioCaptureIsMuted);
+    processCaptureStateDidChange([] (auto mutedState) {
+        return mutedState.contains(MediaProducerMutedState::AudioCaptureIsMuted);
     }, [] (auto& source) {
         return source.deviceType() == CaptureDevice::DeviceType::Microphone;
     }, MediaSessionAction::Togglemicrophone);
@@ -4766,8 +4766,8 @@ void Document::microphoneCaptureStateDidChange()
 
 void Document::screenshareCaptureStateDidChange()
 {
-    processCaptureStateDidChange([] (auto& page) {
-        return page.mutedState().contains(MediaProducerMutedState::ScreenCaptureIsMuted) || page.mutedState().contains(MediaProducerMutedState::WindowCaptureIsMuted);
+    processCaptureStateDidChange([] (auto mutedState) {
+        return mutedState.contains(MediaProducerMutedState::ScreenCaptureIsMuted) || mutedState.contains(MediaProducerMutedState::WindowCaptureIsMuted);
     }, [] (auto& source) {
         return source.deviceType() == CaptureDevice::DeviceType::Screen || source.deviceType() == CaptureDevice::DeviceType::Window;
     }, MediaSessionAction::Togglescreenshare);

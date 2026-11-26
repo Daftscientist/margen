@@ -1606,7 +1606,7 @@ public:
     WEBCORE_EXPORT void updateIsPlayingMedia();
 
 #if ENABLE(MEDIA_STREAM) && ENABLE(MEDIA_SESSION)
-    void processCaptureStateDidChange(Function<bool(const Page&)>&&, Function<bool(const RealtimeMediaSource&)>&&, MediaSessionAction);
+    void processCaptureStateDidChange(Function<bool(MediaProducerMutedStateFlags)>&&, Function<bool(const RealtimeMediaSource&)>&&, MediaSessionAction);
     void cameraCaptureStateDidChange();
     void microphoneCaptureStateDidChange();
     void screenshareCaptureStateDidChange();
