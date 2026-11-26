@@ -81,6 +81,9 @@ public:
     const ViewportArguments* overrideViewportArguments() const final;
     UserInterfaceLayoutDirection userInterfaceLayoutDirection() const final;
     std::optional<Seconds> customHTMLTokenizerTimeDelay() const final;
+    Function<void()> suspendMemoryCacheClientCalls() final;
+    void timelineControllerMaximumAnimationFrameRateDidChange(AnimationTimelinesController&) final;
+    void animationDidFinishForElement(Element&) final;
     void scheduleRenderingUpdate(OptionSet<RenderingUpdateStep> arg0) final;
     void invalidateContentEventRegionsIfNeeded(InvalidateContentEventRegionsReason arg0) final;
     void didFinishLoadingImageForElement(HTMLImageElement& arg0) final;
@@ -99,6 +102,7 @@ public:
     AtomString mediaType() const final;
     IntSize layoutSizeForMediaQueries() const final;
     Widget* screenQueryWidget() const final;
+    std::optional<Widget*> localMainFrameScreenQueryWidget() const final;
     FloatSize screenSize() const final;
     std::optional<PointerCharacteristics> primaryPointingDevice() const final;
     OptionSet<PointerCharacteristics> allPointingDevices() const final;
@@ -114,6 +118,7 @@ public:
     bool shouldBuildInteractionRegions() const final;
     std::optional<FramesPerSecond> displayNominalFramesPerSecond() const final;
     std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond() const final;
+    std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond(OptionSet<PreferredRenderingUpdateOption>) const final;
     Seconds preferredRenderingUpdateInterval() const final;
     bool imageAnimationEnabled() const final;
     RefPtr<PopupMenu> createPopupMenu(PopupMenuClient& arg0) const final;

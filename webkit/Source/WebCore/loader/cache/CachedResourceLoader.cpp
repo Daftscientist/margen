@@ -107,6 +107,17 @@
 
 namespace WebCore {
 
+void ResourceRequester::suspendPendingRequests()
+{
+    platformStrategies()->loaderStrategy()->suspendPendingRequests();
+}
+
+void ResourceRequester::resumePendingRequests()
+{
+    platformStrategies()->loaderStrategy()->resumePendingRequests();
+}
+
+
 // Timeout for link preloads to be used after window.onload
 static const Seconds unusedPreloadTimeout { 3_s };
 
