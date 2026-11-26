@@ -40,7 +40,7 @@ enum class FilterRenderingMode : uint8_t;
 
 enum class ScrollbarStyle : uint8_t;
 class Frame; class GraphicsLayer; class GraphicsLayerFactory; class HTMLFrameOwnerElement; class LocalFrameViewBase;
-class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
+class PopupMenu; class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
 class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
 
 class FrameViewHost {
@@ -54,6 +54,7 @@ public:
     virtual void setIsOverlapped(bool) = 0;
     virtual bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const = 0;
     virtual bool isMainFrame() const = 0;
+    virtual bool isSVGImage() const = 0;
     virtual bool isRootFrame() const = 0;
     virtual std::optional<FrameIdentifier> rootFrameID() const = 0;
     virtual bool hasEverSetVisibilityAdjustment() const = 0;
@@ -150,6 +151,7 @@ public:
     virtual DoublePoint lastKnownMousePosition() const = 0;
     virtual void scheduleCursorUpdate() = 0;
     virtual RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient&) const = 0;
+    virtual void showPopupMenu(PopupMenu&, const IntRect&, int selectedIndex) = 0;
     virtual std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const = 0;
     virtual std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t indent, OptionSet<LayerTreeAsTextOptions>) const = 0;
     // hit testing helpers that need the frame

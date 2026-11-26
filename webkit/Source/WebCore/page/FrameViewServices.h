@@ -14,6 +14,7 @@ public:
     void setIsOverlapped(bool) final;
     bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const final;
     bool isMainFrame() const final;
+    bool isSVGImage() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> rootFrameID() const final;
     bool hasEverSetVisibilityAdjustment() const final;
@@ -106,6 +107,7 @@ public:
     DoublePoint lastKnownMousePosition() const final;
     void scheduleCursorUpdate() final;
     RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient& arg0) const final;
+    void showPopupMenu(PopupMenu&, const IntRect&, int selectedIndex) final;
     std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const final;
     std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t, OptionSet<LayerTreeAsTextOptions>) const final;
     VisiblePosition visiblePositionForPoint(const IntPoint& arg0) const final;

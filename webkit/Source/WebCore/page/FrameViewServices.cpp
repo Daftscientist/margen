@@ -30,6 +30,7 @@
 #include "ScrollAnimator.h"
 #include "ScrollbarsController.h"
 #include "SearchPopupMenu.h"
+#include "PopupMenu.h"
 #include "RenderWidget.h"
 #include "RenderWidgetInlines.h"
 #include "RenderView.h"
@@ -78,6 +79,11 @@ bool FrameViewServices::frameOwnerContentIsSameOriginDomain(const HTMLFrameOwner
         return false;
     RefPtr origin = contentFrame->frameDocumentSecurityOrigin();
     return origin && protect(protect(document)->securityOrigin())->isSameOriginDomain(*origin);
+}
+bool FrameViewServices::isSVGImage() const
+{
+    RefPtr page = m_view.frame().page();
+    return page && page->chrome().client().isSVGImageChromeClient();
 }
 bool FrameViewServices::isMainFrame() const
 {
@@ -517,6 +523,11 @@ DoublePoint FrameViewServices::lastKnownMousePosition() const
 void FrameViewServices::scheduleCursorUpdate()
 {
     if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame())) frame->eventHandler().scheduleCursorUpdate();
+}
+void FrameViewServices::showPopupMenu(PopupMenu& popup, const IntRect& rect, int selectedIndex)
+{
+    if (RefPtr view = localView())
+        popup.show(rect, *view, selectedIndex);
 }
 RefPtr<SearchPopupMenu> FrameViewServices::createSearchPopupMenu(PopupMenuClient& arg0) const
 {
