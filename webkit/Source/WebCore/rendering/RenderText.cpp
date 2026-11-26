@@ -26,7 +26,7 @@
 #include "config.h"
 #include "RenderText.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BreakablePositions.h"
 #include "BreakingContext.h"
 #include "DocumentMarkerController.h"
@@ -559,7 +559,7 @@ void RenderText::styleDidChange(Style::Difference diff, const Style::ComputedSty
     if (needsLayoutBoxStyleUpdate)
         LayoutIntegration::LineLayout::updateStyle(*this);
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->onStyleChange(*this, diff, oldStyle, newStyle);
 
     setHorizontalWritingMode(newStyle.writingMode().isHorizontal());
@@ -1911,7 +1911,7 @@ void RenderText::setTextInternal(const String& text, bool force)
 
     updateRenderedText(text);
 
-    if (AXObjectCache* cache = protect(document())->existingAXObjectCache())
+    if (AXNotificationSink* cache = protect(document())->axSink())
         cache->deferTextChangedIfNeeded(protect(textNode()));
 }
 
