@@ -380,7 +380,7 @@ void RenderTableSection::layout()
     m_grid.shrinkToFit();
 
     LayoutStateMaintainer statePusher(*this, locationOffset(), isTransformed() || hasReflection() || writingMode().isBlockFlipped());
-    bool paginated = view().frameView().layoutContext().layoutState()->isPaginated();
+    bool paginated = layoutContext().layoutState()->isPaginated();
 
     for (size_t rowIndex = 0; rowIndex < m_grid.size(); ++rowIndex) {
         auto& columnList = m_grid[rowIndex].row;
@@ -401,7 +401,7 @@ void RenderTableSection::layout()
         }
 
         if (rowRenderer) {
-            if (!rowRenderer->needsLayout() && paginated && view().frameView().layoutContext().layoutState()->pageLogicalHeightChanged())
+            if (!rowRenderer->needsLayout() && paginated && layoutContext().layoutState()->pageLogicalHeightChanged())
                 rowRenderer->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
 
             rowRenderer->layoutIfNeeded();
@@ -645,7 +645,7 @@ void RenderTableSection::layoutRows()
 
                 setLogicalPositionForCell(cell, columnIndex);
 
-                auto* layoutState = view().frameView().layoutContext().layoutState();
+                auto* layoutState = layoutContext().layoutState();
                 if (!cell->needsLayout() && layoutState->pageLogicalHeight() && layoutState->pageLogicalOffset(cell, cell->logicalTop()) != cell->pageLogicalOffset())
                     cell->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
 
@@ -667,7 +667,7 @@ void RenderTableSection::layoutRows()
 
                 LayoutSize childOffset(cell->location() - oldCellRect.location());
                 if (childOffset.width() || childOffset.height()) {
-                    view().frameView().layoutContext().addLayoutDelta(childOffset);
+                    layoutContext().addLayoutDelta(childOffset);
 
                     // If the child moved, we have to repaint it as well as any floating/positioned
                     // descendants. An exception is if we need a layout. In this case, we know we're going to
@@ -1770,7 +1770,7 @@ void RenderTableSection::setLogicalPositionForCell(RenderTableCell* cell, unsign
     if (cell->isOrthogonal())
         cellLocation = cellLocation.transposedPoint();
     cell->setLogicalLocation(cellLocation);
-    view().frameView().layoutContext().addLayoutDelta(oldCellLocation - cell->location());
+    layoutContext().addLayoutDelta(oldCellLocation - cell->location());
 }
 
 } // namespace WebCore

@@ -40,7 +40,6 @@
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "VisibleSelection.h"
-#include "VisibleSelection.h"
 #include <wtf/WeakRef.h>
 #include <wtf/text/TextStream.h>
 

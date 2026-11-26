@@ -30,7 +30,6 @@
 #include "BreakablePositions.h"
 #include "BreakingContext.h"
 #include "DocumentMarkerController.h"
-#include "DocumentView.h"
 #include "FloatQuad.h"
 #include "FontCascadeFonts.h"
 #include "FontCascadeInlines.h"
@@ -45,8 +44,7 @@
 #include "LayoutIntegrationLineLayout.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
 #include "LineSelection.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Range.h"
 #include "RenderBlock.h"
 #include "RenderCombineText.h"
@@ -80,7 +78,6 @@
 #if PLATFORM(IOS_FAMILY)
 #include "Document.h"
 #include "EditorClient.h"
-#include "Page.h"
 #endif
 
 namespace WebCore {
@@ -2037,7 +2034,7 @@ auto RenderText::localRectsForRepaint(RepaintOutlineBounds) const -> RepaintRect
     LayoutRect overflowRect = linesBoundingBox();
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
-    overflowRect.move(view().frameView().layoutContext().layoutDelta());
+    overflowRect.move(layoutContext().layoutDelta());
 
     return RepaintRects { overflowRect };
 }

@@ -39,7 +39,7 @@
 #include "HTMLTableElement.h"
 #include "InlineIteratorInlineBox.h"
 #include "LayoutRepainter.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "PaintInfoInlines.h"
 #include "RenderBlockFlow.h"
 #include "RenderBlockInlines.h"
@@ -688,7 +688,7 @@ void RenderTable::layout()
         updateLayerTransform();
     }
 
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
     if (layoutState && layoutState->pageLogicalHeight())
         setPageLogicalOffset(layoutState->pageLogicalOffset(this, logicalTop()));
 
@@ -1802,7 +1802,7 @@ bool RenderTable::nodeAtPoint(const HitTestRequest& request, HitTestResult& resu
 
 void RenderTable::markForPaginationRelayoutIfNeeded()
 {
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
     if (!layoutState || !layoutState->isPaginated() || (!layoutState->pageLogicalHeightChanged() && (!layoutState->pageLogicalHeight() || layoutState->pageLogicalOffset(this, logicalTop()) == pageLogicalOffset())))
         return;
     
