@@ -275,6 +275,26 @@ public:
     void repaintContentRectangle(const IntRect&) final;
     void paintContents(GraphicsContext&, const IntRect& dirtyRect, Node* subtreePaintRoot, SecurityOriginPaintPolicy, RegionContext*);
 
+    void setNeedsCompositingConfigurationUpdate();
+    void setNeedsCompositingGeometryUpdate();
+    void setDescendantsNeedUpdateBackingAndHierarchyTraversal();
+    WEBCORE_EXPORT void recalculateScrollbarOverlayStyle();
+    void updateBaseBackgroundColorIfNecessary();
+    WEBCORE_EXPORT bool NODELETE isTransparent() const;
+    WEBCORE_EXPORT void setTransparent(bool isTransparent);
+    bool NODELETE hasOpaqueBackground() const;
+    void invalidateForBaseBackgroundChange();
+    WEBCORE_EXPORT Color NODELETE baseBackgroundColor() const;
+    WEBCORE_EXPORT void setBaseBackgroundColor(const Color&);
+    void updateExtendBackgroundIfNecessary();
+    bool hasExtendedBackgroundRectForPainting() const;
+    IntRect extendedBackgroundRectForPainting() const;
+    WEBCORE_EXPORT Color documentBackgroundColor() const;
+    WEBCORE_EXPORT bool useDarkAppearance() const final;
+    OptionSet<StyleColorOptions> styleColorOptions() const;
+    RenderElement* NODELETE rendererForColorScheme() const;
+    bool NODELETE isViewForDocumentInFrame() const;
+
 protected:
     bool m_isPainting { false };
     LocalFrameViewBase();
@@ -310,6 +330,11 @@ protected:
     bool m_hasReachedSignificantRenderedTextThreshold { false };
 #if ASSERT_ENABLED
     bool m_layerAccessPrevented { false };
+#endif
+    Color m_baseBackgroundColor { Color::white };
+    bool m_isTransparent { false };
+#if ENABLE(DARK_MODE_CSS)
+    OptionSet<StyleColorOptions> m_styleColorOptions;
 #endif
 };
 

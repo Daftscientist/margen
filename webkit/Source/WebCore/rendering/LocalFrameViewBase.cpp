@@ -33,6 +33,10 @@
 #include "AccessibilityRegionContext.h"
 #include "LocalFrameViewBase.h"
 #include "Document.h"
+#include "ContainerNodeInlines.h"
+#include "RenderElementInlines.h"
+#include "ColorBlending.h"
+#include "HTMLBodyElement.h"
 #include "CommonAtomStrings.h"
 #include "StyleDocumentScope.h"
 #include "DocumentQuirks.h"
@@ -1208,6 +1212,296 @@ void LocalFrameViewBase::incrementVisuallyNonEmptyCharacterCount(const String& i
         return;
 
     incrementVisuallyNonEmptyCharacterCountSlowCase(inlineText);
+}
+
+void LocalFrameViewBase::recalculateScrollbarOverlayStyle()
+{
+    auto style = [this] {
+        if (auto clientStyle = host().preferredScrollbarOverlayStyle())
+            return *clientStyle;
+        auto background = documentBackgroundColor();
+        if (background.isVisible()) {
+            if (background.lightness() <= .5f)
+                return ScrollbarOverlayStyle::Light;
+        } else {
+            if (useDarkAppearance())
+                return ScrollbarOverlayStyle::Light;
+        }
+        return ScrollbarOverlayStyle::Default;
+    }();
+    if (scrollbarOverlayStyle() != style) {
+        setScrollbarOverlayStyle(style);
+        setNeedsCompositingGeometryUpdate();
+        // The scroll corner must be repainted to match the new scrollbar appearance.
+        invalidateScrollCorner(scrollCornerRect());
+    }
+}
+
+#if ENABLE(DARK_MODE_CSS)
+RenderElement* LocalFrameViewBase::rendererForColorScheme() const
+{
+    auto* document = this->document();
+    auto* documentElement = document ? document->documentElement() : nullptr;
+    auto* documentElementRenderer = documentElement ? documentElement->renderer() : nullptr;
+    if (documentElementRenderer && documentElementRenderer->style().hasExplicitlySetColorScheme())
+        return documentElementRenderer;
+    return { };
+}
+#endif
+
+bool LocalFrameViewBase::useDarkAppearance() const
+{
+#if ENABLE(DARK_MODE_CSS)
+    if (auto* renderer = rendererForColorScheme())
+        return renderer->useDarkAppearance();
+#endif
+    if (RefPtr document = this->document())
+        return document->useDarkAppearance(static_cast<const Style::ComputedStyle*>(nullptr));
+    return false;
+}
+
+OptionSet<StyleColorOptions> LocalFrameViewBase::styleColorOptions() const
+{
+#if ENABLE(DARK_MODE_CSS)
+    if (auto* renderer = rendererForColorScheme())
+        return renderer->styleColorOptions();
+#endif
+    if (RefPtr document = this->document())
+        return document->styleColorOptions(static_cast<const Style::ComputedStyle*>(nullptr));
+    return { };
+}
+
+void LocalFrameViewBase::setNeedsCompositingConfigurationUpdate()
+{
+    CheckedPtr renderView = this->renderView();
+    if (renderView && renderView->usesCompositing()) {
+        if (auto* rootLayer = renderView->layer())
+            rootLayer->setNeedsCompositingConfigurationUpdate();
+        renderView->compositor().scheduleCompositingLayerUpdate();
+    }
+}
+
+void LocalFrameViewBase::setNeedsCompositingGeometryUpdate()
+{
+    CheckedPtr renderView = this->renderView();
+    if (renderView->usesCompositing()) {
+        if (auto* rootLayer = renderView->layer())
+            rootLayer->setNeedsCompositingGeometryUpdate();
+        renderView->compositor().scheduleCompositingLayerUpdate();
+    }
+}
+
+void LocalFrameViewBase::setDescendantsNeedUpdateBackingAndHierarchyTraversal()
+{
+    CheckedPtr renderView = this->renderView();
+    if (renderView->usesCompositing()) {
+        if (auto* rootLayer = renderView->layer())
+            rootLayer->setDescendantsNeedUpdateBackingAndHierarchyTraversal();
+        renderView->compositor().scheduleCompositingLayerUpdate();
+    }
+}
+
+bool LocalFrameViewBase::isTransparent() const
+{
+    return m_isTransparent;
+}
+
+void LocalFrameViewBase::setTransparent(bool isTransparent)
+{
+    if (m_isTransparent == isTransparent)
+        return;
+
+    m_isTransparent = isTransparent;
+
+    // setTransparent can be called in the window between LocalFrameView initialization
+    // and switching in the new Document; this means that the RenderView that we
+    // retrieve is actually attached to the previous Document, which is going away,
+    // and must not update compositing layers.
+    if (!isViewForDocumentInFrame())
+        return;
+
+    setNeedsLayoutAfterViewConfigurationChange();
+    setNeedsCompositingConfigurationUpdate();
+}
+
+bool LocalFrameViewBase::hasOpaqueBackground() const
+{
+    return !m_isTransparent && m_baseBackgroundColor.isOpaque();
+}
+
+Color LocalFrameViewBase::baseBackgroundColor() const
+{
+    return m_baseBackgroundColor;
+}
+
+void LocalFrameViewBase::invalidateForBaseBackgroundChange()
+{
+    recalculateScrollbarOverlayStyle();
+    setNeedsLayoutAfterViewConfigurationChange();
+    setNeedsCompositingConfigurationUpdate();
+}
+
+void LocalFrameViewBase::setBaseBackgroundColor(const Color& backgroundColor)
+{
+    Color newBaseBackgroundColor = backgroundColor.isValid() ? backgroundColor : Color::white;
+    if (m_baseBackgroundColor == newBaseBackgroundColor)
+        return;
+
+#if ENABLE(DARK_MODE_CSS)
+    m_styleColorOptions = styleColorOptions();
+#endif
+    m_baseBackgroundColor = newBaseBackgroundColor;
+
+    if (!isViewForDocumentInFrame())
+        return;
+
+    invalidateForBaseBackgroundChange();
+}
+
+#if ENABLE(DARK_MODE_CSS)
+void LocalFrameViewBase::updateBaseBackgroundColorIfNecessary()
+{
+    auto styleColorOptions = this->styleColorOptions();
+    if (m_styleColorOptions == styleColorOptions)
+        return;
+
+    m_styleColorOptions = styleColorOptions;
+    std::optional<Color> backgroundColor;
+    if (m_isTransparent)
+        backgroundColor = Color(Color::transparentBlack);
+
+    host().updateBackgroundRecursively(backgroundColor);
+}
+#endif
+
+bool LocalFrameViewBase::hasExtendedBackgroundRectForPainting() const
+{
+    CheckedPtr tiledBacking = host().tiledBacking();
+    if (!tiledBacking)
+        return false;
+
+    return tiledBacking->hasMargins();
+}
+
+void LocalFrameViewBase::updateExtendBackgroundIfNecessary()
+{
+    const auto mode = host().calculateExtendedBackgroundMode();
+    if (mode.isEmpty())
+        return;
+
+    host().updateTilesForExtendedBackgroundMode(mode);
+}
+
+IntRect LocalFrameViewBase::extendedBackgroundRectForPainting() const
+{
+    CheckedPtr tiledBacking = host().tiledBacking();
+    if (!tiledBacking)
+        return IntRect();
+
+    CheckedPtr renderView = this->renderView();
+    if (!renderView)
+        return IntRect();
+
+    LayoutRect extendedRect = renderView->unextendedBackgroundRect();
+    if (!tiledBacking->hasMargins())
+        return snappedIntRect(extendedRect);
+
+    extendedRect.moveBy(LayoutPoint(-tiledBacking->leftMarginWidth(), -tiledBacking->topMarginHeight()));
+    extendedRect.expand(LayoutSize(tiledBacking->leftMarginWidth() + tiledBacking->rightMarginWidth(), tiledBacking->topMarginHeight() + tiledBacking->bottomMarginHeight()));
+    return snappedIntRect(extendedRect);
+}
+
+Color LocalFrameViewBase::documentBackgroundColor() const
+{
+    // <https://bugs.webkit.org/show_bug.cgi?id=59540> We blend the background color of
+    // the document and the body against the base background color of the frame view.
+    // Background images are unfortunately impractical to include.
+
+    // Return invalid Color objects whenever there is insufficient information.
+    RefPtr backgroundDocument = [&] {
+#if ENABLE(FULLSCREEN_API)
+        if (RefPtr page = m_frame->page()) {
+            if (auto* fullscreenDocument = page->outermostFullscreenDocument())
+                return fullscreenDocument;
+        }
+#endif
+        return this->document();
+    }();
+
+    if (!backgroundDocument)
+        return Color();
+
+    RefPtr htmlElement = backgroundDocument->documentElement();
+    RefPtr bodyElement = backgroundDocument->bodyOrFrameset();
+
+    // Start with invalid colors.
+    Color htmlBackgroundColor;
+    Color bodyBackgroundColor;
+    if (htmlElement && htmlElement->renderer())
+        htmlBackgroundColor = htmlElement->renderer()->style().visitedDependentBackgroundColorApplyingColorFilter();
+    if (bodyElement && bodyElement->renderer())
+        bodyBackgroundColor = bodyElement->renderer()->style().visitedDependentBackgroundColorApplyingColorFilter();
+
+#if ENABLE(FULLSCREEN_API)
+    Color fullscreenBackgroundColor = [&] () -> Color {
+        RefPtr documentFullscreen = backgroundDocument->fullscreenIfExists();
+        if (!documentFullscreen)
+            return { };
+
+        RefPtr fullscreenElement = documentFullscreen->fullscreenElement();
+        if (!fullscreenElement)
+            return { };
+
+        CheckedPtr fullscreenRenderer = fullscreenElement->renderer();
+        if (!fullscreenRenderer)
+            return { };
+
+        auto fullscreenElementColor = fullscreenRenderer->style().visitedDependentBackgroundColorApplyingColorFilter();
+
+        WeakPtr backdropRenderer = fullscreenRenderer->pseudoElementRenderer(PseudoElementType::Backdrop);
+        if (!backdropRenderer)
+            return fullscreenElementColor;
+
+        // Do not blend the fullscreenElementColor atop the backdrop color. The backdrop should
+        // intentionally be visible underneath (and around) the fullscreen element.
+        return backdropRenderer->style().visitedDependentBackgroundColorApplyingColorFilter();
+    }();
+
+    // Replace or blend the fullscreen background color with the body background color, if present.
+    if (fullscreenBackgroundColor.isValid()) {
+        if (!bodyBackgroundColor.isValid())
+            bodyBackgroundColor = fullscreenBackgroundColor;
+        else
+            bodyBackgroundColor = blendSourceOver(bodyBackgroundColor, fullscreenBackgroundColor);
+    }
+#endif
+
+    if (!bodyBackgroundColor.isValid()) {
+        if (!htmlBackgroundColor.isValid())
+            return Color();
+        return blendSourceOver(baseBackgroundColor(), htmlBackgroundColor);
+    }
+
+    if (!htmlBackgroundColor.isValid())
+        return blendSourceOver(baseBackgroundColor(), bodyBackgroundColor);
+
+    // We take the aggregate of the base background color
+    // the <html> background color, and the <body>
+    // background color to find the document color. The
+    // addition of the base background color is not
+    // technically part of the document background, but it
+    // otherwise poses problems when the aggregate is not
+    // fully opaque.
+    return blendSourceOver(blendSourceOver(baseBackgroundColor(), htmlBackgroundColor), bodyBackgroundColor);
+}
+
+bool LocalFrameViewBase::isViewForDocumentInFrame() const
+{
+    auto* renderView = this->renderView();
+    if (!renderView)
+        return false;
+
+    return &renderView->frameView() == this;
 }
 
 }

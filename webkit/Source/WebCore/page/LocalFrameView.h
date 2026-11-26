@@ -125,9 +125,6 @@ public:
     void setContentsSize(const IntSize&) final;
     void updateContentsSize() final;
 
-    void setNeedsCompositingConfigurationUpdate();
-    void setNeedsCompositingGeometryUpdate();
-    void setDescendantsNeedUpdateBackingAndHierarchyTraversal();
 
     WEBCORE_EXPORT bool renderedCharactersExceed(unsigned threshold);
 
@@ -185,37 +182,26 @@ public:
     void resetScrollbarsAndClearContentsSize();
     void prepareForDetach();
     void detachCustomScrollbars();
-    WEBCORE_EXPORT void recalculateScrollbarOverlayStyle();
 
 #if ENABLE(DARK_MODE_CSS)
-    void updateBaseBackgroundColorIfNecessary();
 #endif
 
     void clear();
     void NODELETE resetLayoutMilestones();
 
     // This represents externally-imposed transparency. iframes are transparent by default, but that's handled in RenderView::shouldPaintBaseBackground().
-    WEBCORE_EXPORT bool NODELETE isTransparent() const;
-    WEBCORE_EXPORT void setTransparent(bool isTransparent);
     
     // True if the FrameView is not transparent, and the base background color is opaque.
-    bool NODELETE hasOpaqueBackground() const;
 
     void invalidateForFrameOwnerColorSchemeChange();
 
-    void invalidateForBaseBackgroundChange();
-    WEBCORE_EXPORT Color NODELETE baseBackgroundColor() const;
-    WEBCORE_EXPORT void setBaseBackgroundColor(const Color&);
     WEBCORE_EXPORT void updateBackgroundRecursively(const std::optional<Color>& backgroundColor);
 
     using ExtendedBackgroundMode = BoxSideSet;
 
-    void updateExtendBackgroundIfNecessary();
     void updateTilesForExtendedBackgroundMode(ExtendedBackgroundMode);
     ExtendedBackgroundMode calculateExtendedBackgroundMode() const;
 
-    bool hasExtendedBackgroundRectForPainting() const;
-    IntRect extendedBackgroundRectForPainting() const;
 
     bool NODELETE shouldUpdateWhileOffscreen() const;
     WEBCORE_EXPORT void NODELETE setShouldUpdateWhileOffscreen(bool);
@@ -337,7 +323,6 @@ public:
     void paintScrollCorner(GraphicsContext&, const IntRect& cornerRect) final;
     void paintScrollbar(GraphicsContext&, Scrollbar&, const IntRect&) final;
 
-    WEBCORE_EXPORT Color documentBackgroundColor() const;
 
 
     WEBCORE_EXPORT void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> = { });
@@ -434,8 +419,6 @@ public:
     bool NODELETE isHandlingWheelEvent() const final;
     bool NODELETE shouldSetCursor() const;
 
-    WEBCORE_EXPORT bool useDarkAppearance() const final;
-    OptionSet<StyleColorOptions> styleColorOptions() const;
 
     // FIXME: Remove this method once plugin loading is decoupled from layout.
 
@@ -689,7 +672,6 @@ private:
     void contentsResized() final;
 
 #if ENABLE(DARK_MODE_CSS)
-    RenderElement* NODELETE rendererForColorScheme() const;
 #endif
 
     bool usesCompositedScrolling() const final;
@@ -750,7 +732,6 @@ private:
     bool qualifiesAsSignificantRenderedText() const;
     void updateHasReachedSignificantRenderedTextThreshold();
 
-    bool NODELETE isViewForDocumentInFrame() const;
 
     void notifyWidgetsInAllFrames(WidgetNotification);
     void removeFromAXObjectCache();
@@ -803,7 +784,6 @@ private:
 
     LayoutSize m_lastUsedSizeForLayout;
 
-    Color m_baseBackgroundColor { Color::white };
     IntSize m_lastViewportSize;
 
     
@@ -854,10 +834,6 @@ private:
     bool m_canHaveScrollbars { true };
     bool m_firstLayoutCallbackPending { false };
 
-    bool m_isTransparent { false };
-#if ENABLE(DARK_MODE_CSS)
-    OptionSet<StyleColorOptions> m_styleColorOptions;
-#endif
 
     bool m_shouldScrollToFocusedElement { false };
 
