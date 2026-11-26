@@ -25,16 +25,15 @@
 #include "config.h"
 #include "RenderBlock.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
-#include "Editor.h"
 #include "Element.h"
 #include "ElementInlines.h"
 #include "EventRegion.h"
 #include "FloatQuad.h"
 #include "FontCascadeInlines.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
 #include "GraphicsContext.h"
 #include "HTMLNames.h"
 #include "HTMLTextFormControlElement.h"
@@ -89,6 +88,7 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "TransformState.h"
+#include "VisibleSelection.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
@@ -1163,24 +1163,24 @@ void RenderBlock::paintCaret(PaintInfo& paintInfo, const LayoutPoint& paintOffse
 
     switch (type) {
     case CaretType::CursorCaret: {
-        auto caretPainter = frame().selection().caretRendererWithoutUpdatingLayout();
+        auto caretPainter = editing().caretRendererWithoutUpdatingLayout();
         if (!caretPainter)
             return;
 
-        bool isContentEditable = frame().selection().selection().hasEditableStyle();
+        bool isContentEditable = editing().selection().hasEditableStyle();
 
         if (shouldPaintCaret(caretPainter, isContentEditable))
-            frame().selection().paintCaret(paintInfo.context(), paintOffset);
+            editing().paintCaret(paintInfo.context(), paintOffset);
         break;
     }
     case CaretType::DragCaret: {
-        auto caretPainter = page().dragCaretController().caretRenderer();
+        auto caretPainter = editing().dragCaretRenderer();
         if (!caretPainter)
             return;
 
-        bool isContentEditable = page().dragCaretController().isContentEditable();
+        bool isContentEditable = editing().dragCaretIsContentEditable();
         if (shouldPaintCaret(caretPainter, isContentEditable))
-            page().dragCaretController().paintDragCaret(protect(frame()).ptr(), paintInfo.context(), paintOffset);
+            editing().paintDragCaret(paintInfo.context(), paintOffset);
 
         break;
     }
