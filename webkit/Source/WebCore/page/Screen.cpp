@@ -30,14 +30,12 @@
 #include "config.h"
 #include "Screen.h"
 
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
+#include "Document.h"
+#include "DocumentHost.h"
+#include "StyleEnvironment.h"
+#include "WindowServices.h"
 #include "FloatRect.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
 #include "PlatformScreen.h"
 #include "ResourceLoadObserver.h"
 #include "Settings.h"
@@ -47,128 +45,121 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Screen);
 
-Screen::Screen(LocalDOMWindow& window)
-    : LocalDOMWindowProperty(&window)
+Screen::Screen(WindowServices& window)
+    : m_window(window.eventTarget())
 {
 }
 
 Screen::~Screen() = default;
 
-static bool shouldApplyScreenFingerprintingProtections(const LocalFrame& frame)
+Document* Screen::document() const
 {
-    RefPtr page = frame.page();
-    if (!page)
-        return false;
-
-    RefPtr document = frame.document();
-    if (!document)
-        return false;
-
-    return page->shouldApplyScreenFingerprintingProtections(*document);
-}
-
-static bool shouldFlipScreenDimensions(const LocalFrame& frame)
-{
-    RefPtr document = frame.document();
-    return document && document->quirks().shouldFlipScreenDimensions();
+    return m_window ? dynamicDowncast<Document>(m_window->scriptExecutionContext()) : nullptr;
 }
 
 int Screen::height() const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = this->document();
+    RefPtr host = document ? document->host() : nullptr;
+    if (!host)
         return 0;
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*protect(frame->document()), ScreenAPIsAccessed::Height);
+    if (document->settings().webAPIStatisticsEnabled())
+        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::Height);
 
-    if (shouldFlipScreenDimensions(*frame))
-        return static_cast<int>(frame->screenSize().width());
+    if (document->quirks().shouldFlipScreenDimensions())
+        return static_cast<int>(host->styleEnvironment().screenSize().width());
 
-    return static_cast<int>(frame->screenSize().height());
+    return static_cast<int>(host->styleEnvironment().screenSize().height());
 }
 
 int Screen::width() const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = this->document();
+    RefPtr host = document ? document->host() : nullptr;
+    if (!host)
         return 0;
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*protect(frame->document()), ScreenAPIsAccessed::Width);
+    if (document->settings().webAPIStatisticsEnabled())
+        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::Width);
 
-    if (shouldFlipScreenDimensions(*frame))
-        return static_cast<int>(frame->screenSize().height());
+    if (document->quirks().shouldFlipScreenDimensions())
+        return static_cast<int>(host->styleEnvironment().screenSize().height());
 
-    return static_cast<int>(frame->screenSize().width());
+    return static_cast<int>(host->styleEnvironment().screenSize().width());
 }
 
 unsigned Screen::colorDepth() const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = this->document();
+    RefPtr host = document ? document->host() : nullptr;
+    if (!host)
         return 24;
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*protect(frame->document()), ScreenAPIsAccessed::ColorDepth);
-    return static_cast<unsigned>(screenDepth(protect(frame->view()).get()));
+    if (document->settings().webAPIStatisticsEnabled())
+        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::ColorDepth);
+    return host->styleEnvironment().screenColorDepth();
 }
 
 int Screen::availLeft() const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = this->document();
+    RefPtr host = document ? document->host() : nullptr;
+    if (!host)
         return 0;
 
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*protect(frame->document()), ScreenAPIsAccessed::AvailLeft);
+    if (document->settings().webAPIStatisticsEnabled())
+        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::AvailLeft);
 
-    if (shouldApplyScreenFingerprintingProtections(*frame))
+    if (host->shouldApplyScreenFingerprintingProtections(*document))
         return 0;
 
-    return static_cast<int>(screenAvailableRect(protect(frame->view()).get()).x());
+    return static_cast<int>(host->styleEnvironment().screenAvailableRect().x());
 }
 
 int Screen::availTop() const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = this->document();
+    RefPtr host = document ? document->host() : nullptr;
+    if (!host)
         return 0;
 
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*protect(frame->document()), ScreenAPIsAccessed::AvailTop);
+    if (document->settings().webAPIStatisticsEnabled())
+        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::AvailTop);
 
-    if (shouldApplyScreenFingerprintingProtections(*frame))
+    if (host->shouldApplyScreenFingerprintingProtections(*document))
         return 0;
 
-    return static_cast<int>(screenAvailableRect(protect(frame->view()).get()).y());
+    return static_cast<int>(host->styleEnvironment().screenAvailableRect().y());
 }
 
 int Screen::availHeight() const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = this->document();
+    RefPtr host = document ? document->host() : nullptr;
+    if (!host)
         return 0;
 
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*protect(frame->document()), ScreenAPIsAccessed::AvailHeight);
+    if (document->settings().webAPIStatisticsEnabled())
+        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::AvailHeight);
 
-    if (shouldApplyScreenFingerprintingProtections(*frame))
-        return static_cast<int>(frame->screenSize().height());
+    if (host->shouldApplyScreenFingerprintingProtections(*document))
+        return static_cast<int>(host->styleEnvironment().screenSize().height());
 
-    return static_cast<int>(screenAvailableRect(protect(frame->view()).get()).height());
+    return static_cast<int>(host->styleEnvironment().screenAvailableRect().height());
 }
 
 int Screen::availWidth() const
 {
-    RefPtr frame = this->frame();
-    if (!frame)
+    RefPtr document = this->document();
+    RefPtr host = document ? document->host() : nullptr;
+    if (!host)
         return 0;
 
-    if (frame->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*protect(frame->document()), ScreenAPIsAccessed::AvailWidth);
+    if (document->settings().webAPIStatisticsEnabled())
+        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::AvailWidth);
 
-    if (shouldApplyScreenFingerprintingProtections(*frame))
-        return static_cast<int>(frame->screenSize().width());
+    if (host->shouldApplyScreenFingerprintingProtections(*document))
+        return static_cast<int>(host->styleEnvironment().screenSize().width());
 
-    return static_cast<int>(screenAvailableRect(protect(frame->view()).get()).width());
+    return static_cast<int>(host->styleEnvironment().screenAvailableRect().width());
 }
 
 } // namespace WebCore

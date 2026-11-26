@@ -27,15 +27,14 @@
 #include "config.h"
 #include "Editing.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#include "DocumentEditing.h"
 #include "CachedImage.h"
 #include "ContainerNodeInlines.h"
 #include "EditingInlines.h"
-#include "Editor.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementInlines.h"
 #include "ElementRareData.h"
-#include "FrameDestructionObserverInlines.h"
 #include "GraphicsLayer.h"
 #include "HTMLBodyElement.h"
 #include "HTMLDListElement.h"
@@ -54,7 +53,6 @@
 #include "HTMLUListElement.h"
 #include "HitTestSource.h"
 #include "ImageOverlay.h"
-#include "LocalFrame.h"
 #include "NodeTraversal.h"
 #include "PositionIterator.h"
 #include "Range.h"
@@ -128,10 +126,10 @@ Element* lowestEditableAncestor(Node* node)
 
 static bool isEditableToAccessibility(const Node& node)
 {
-    ASSERT(AXObjectCache::accessibilityEnabled());
-    ASSERT(node.document().existingAXObjectCache());
+    ASSERT(AXNotificationSink::accessibilityEnabled());
+    ASSERT(node.document().axSink());
 
-    if (CheckedPtr cache = protect(node.document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(node.document())->axSink())
         return cache->rootAXEditableElement(&node);
 
     return false;
@@ -188,7 +186,7 @@ Element* editableRootForPosition(const Position& position, EditableType editable
 
     switch (editableType) {
     case HasEditableAXRole:
-        if (CheckedPtr cache = protect(node->document())->existingAXObjectCache())
+        if (CheckedPtr cache = protect(node->document())->axSink())
             return const_cast<Element*>(cache->rootAXEditableElement(node.get()));
         [[fallthrough]];
     case ContentIsEditable:
@@ -472,7 +470,7 @@ VisiblePosition visiblePositionAfterNode(Node& node)
 
 VisiblePosition closestEditablePositionInElementForAbsolutePoint(const Element& element, const IntPoint& point)
 {
-    if (!element.isConnected() || !element.document().frame())
+    if (!element.isConnected() || !element.document().hasHost())
         return { };
 
     Ref<const Element> protectedElement { element };
@@ -781,12 +779,8 @@ bool isEmptyTableCell(const Node* node)
 
 Ref<HTMLElement> createDefaultParagraphElement(Document& document)
 {
-    switch (document.editor().defaultParagraphSeparator()) {
-    case EditorParagraphSeparator::div:
+    if (document.editing().defaultParagraphSeparatorIsDiv())
         return HTMLDivElement::create(document);
-    case EditorParagraphSeparator::p:
-        break;
-    }
     return HTMLParagraphElement::create(document);
 }
 
@@ -992,7 +986,7 @@ int indexForVisiblePosition(const VisiblePosition& visiblePosition, RefPtr<Conta
     auto position = visiblePosition.deepEquivalent();
     Ref document = *position.document();
 
-    auto editableRoot = highestEditableRoot(position, AXObjectCache::accessibilityEnabled() ? HasEditableAXRole : ContentIsEditable);
+    auto editableRoot = highestEditableRoot(position, AXNotificationSink::accessibilityEnabled() ? HasEditableAXRole : ContentIsEditable);
     if (editableRoot && !document->inDesignMode())
         scope = editableRoot;
     else {

@@ -32,7 +32,6 @@
 #include "Document.h"
 #include "Element.h"
 #include "Logging.h"
-#include "Page.h"
 #include "ResizeObserverEntry.h"
 #include "ResizeObserverOptions.h"
 #include <wtf/TZoneMallocInlines.h>

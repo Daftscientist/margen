@@ -27,15 +27,19 @@
 
 #include "EventTarget.h"
 #include "EventTargetInterfaces.h"
-#include "LocalDOMWindowProperty.h"
+#include "EventTarget.h"
+#include <wtf/WeakPtr.h>
 #include <wtf/RefCounted.h>
 
 namespace WebCore {
 
-class VisualViewport final : public RefCounted<VisualViewport>, public EventTarget, public LocalDOMWindowProperty {
+class Document;
+class WindowServices;
+
+class VisualViewport final : public RefCounted<VisualViewport>, public EventTarget {
     WTF_MAKE_TZONE_ALLOCATED(VisualViewport);
 public:
-    static Ref<VisualViewport> create(LocalDOMWindow& window) { return adoptRef(*new VisualViewport(window)); }
+    static Ref<VisualViewport> create(WindowServices& window) { return adoptRef(*new VisualViewport(window)); }
     ~VisualViewport();
 
     // EventTarget
@@ -58,7 +62,9 @@ public:
     using RefCounted::deref;
 
 private:
-    explicit VisualViewport(LocalDOMWindow&);
+    explicit VisualViewport(WindowServices&);
+    Document* document() const;
+    WeakPtr<EventTarget, WeakPtrImplWithEventTargetData> m_window;
 
     void refEventTarget() final { ref(); }
     void derefEventTarget() final { deref(); }
