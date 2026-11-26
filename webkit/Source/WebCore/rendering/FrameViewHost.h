@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 #include <WebCore/DoublePoint.h>
+#include <WebCore/FloatSize.h>
 #include <WebCore/InsetType.h>
 
 #include <memory>
@@ -40,6 +41,17 @@ class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
 class FrameViewHost {
 public:
     virtual ~FrameViewHost() = default;
+    virtual float documentToAbsoluteScaleFactor() const = 0;
+    virtual DoublePoint absoluteToDocumentPoint(DoublePoint point) const = 0;
+    virtual DoublePoint documentToClientPoint(DoublePoint point) const = 0;
+    virtual FloatSize documentToClientOffset() const = 0;
+    virtual FloatPoint clientToLayoutViewportPoint(FloatPoint point) const = 0;
+    virtual FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const = 0;
+    virtual bool needsLayout() const = 0;
+#if ASSERT_ENABLED
+    virtual bool layerAccessPrevented() const = 0;
+    virtual void setLayerAccessPrevented(bool) = 0;
+#endif
     // frame tree
     virtual bool isMainFrame() const = 0;
     virtual bool isRootFrame() const = 0;

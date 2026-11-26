@@ -37,6 +37,60 @@
 namespace WebCore {
 Ref<Page> FrameViewServices::protectedPage() const { return *m_view.frame().page(); }
 LocalFrameView* FrameViewServices::localView() const { return dynamicDowncast<LocalFrameView>(m_view); }
+
+float FrameViewServices::documentToAbsoluteScaleFactor() const
+{
+    auto* view = localView();
+    return view ? view->documentToAbsoluteScaleFactor() : float { 1 };
+}
+
+DoublePoint FrameViewServices::absoluteToDocumentPoint(DoublePoint point) const
+{
+    auto* view = localView();
+    return view ? view->absoluteToDocumentPoint(point) : DoublePoint { point };
+}
+
+DoublePoint FrameViewServices::documentToClientPoint(DoublePoint point) const
+{
+    auto* view = localView();
+    return view ? view->documentToClientPoint(point) : DoublePoint { point };
+}
+
+FloatSize FrameViewServices::documentToClientOffset() const
+{
+    auto* view = localView();
+    return view ? view->documentToClientOffset() : FloatSize {  };
+}
+
+FloatPoint FrameViewServices::clientToLayoutViewportPoint(FloatPoint point) const
+{
+    auto* view = localView();
+    return view ? view->clientToLayoutViewportPoint(point) : point;
+}
+
+FloatPoint FrameViewServices::layoutViewportToAbsolutePoint(FloatPoint point) const
+{
+    auto* view = localView();
+    return view ? view->layoutViewportToAbsolutePoint(point) : point;
+}
+
+bool FrameViewServices::needsLayout() const
+{
+    auto* view = localView();
+    return view ? view->needsLayout() : false;
+}
+#if ASSERT_ENABLED
+bool FrameViewServices::layerAccessPrevented() const
+{
+    auto* view = localView();
+    return view && view->layerAccessPrevented();
+}
+void FrameViewServices::setLayerAccessPrevented(bool value)
+{
+    if (auto* view = localView())
+        view->setLayerAcessPrevented(value);
+}
+#endif
 bool FrameViewServices::isMainFrame() const
 {
     return m_view.frame().isMainFrame();

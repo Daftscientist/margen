@@ -7,6 +7,17 @@ class FrameView; class Page; class LocalFrameView;
 class FrameViewServices final : public FrameViewHost {
 public:
     explicit FrameViewServices(FrameView& view) : m_view(view) { }
+    float documentToAbsoluteScaleFactor() const final;
+    DoublePoint absoluteToDocumentPoint(DoublePoint point) const final;
+    DoublePoint documentToClientPoint(DoublePoint point) const final;
+    FloatSize documentToClientOffset() const final;
+    FloatPoint clientToLayoutViewportPoint(FloatPoint point) const final;
+    FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const final;
+    bool needsLayout() const final;
+#if ASSERT_ENABLED
+    bool layerAccessPrevented() const final;
+    void setLayerAccessPrevented(bool) final;
+#endif
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
