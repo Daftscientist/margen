@@ -1017,7 +1017,7 @@ public:
     DocumentHost* pageHost() const
     {
         auto* host = boundHost();
-        return host && host->pageID() ? host : nullptr;
+        return host && host->hasPage() ? host : nullptr;
     }
     bool hasHost() const { return !!m_host; }
     const StyleEnvironment* styleEnvironment() const { return m_host ? &m_host->styleEnvironment() : nullptr; }

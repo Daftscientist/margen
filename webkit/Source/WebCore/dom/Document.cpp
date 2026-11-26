@@ -8529,7 +8529,6 @@ void Document::dispatchSystemPreviewActionEvent(const SystemPreviewInfo& systemP
 #endif
 
 #if ENABLE(PICTURE_IN_PICTURE_API)
-;
 
 void Document::setPictureInPictureElement(HTMLVideoElement* element)
 {
