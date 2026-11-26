@@ -24,6 +24,8 @@
  */
 
 #include "config.h"
+#include "SecurityOriginData.h"
+#include "SecurityOrigin.h"
 #include "Frame.h"
 
 #include "ContainerNodeInlines.h"
@@ -414,4 +416,17 @@ Document* Frame::contentDocument() const { auto* frame = dynamicDowncast<LocalFr
 LocalFrameViewBase* Frame::contentFrameView() const { auto* frame = dynamicDowncast<LocalFrame>(this); return frame ? frame->view() : nullptr; }
 Widget* Frame::contentWidget() const { return virtualView(); }
 void Frame::ownerElementDidChangeSandboxFlags(SandboxFlags flags) { updateSandboxFlags(flags, NotifyUIProcess::Yes); }
+
+BrowsingContext* Frame::parentContext() const { return parent().get(); }
+SecurityOrigin* Frame::contextSecurityOrigin() const { return frameDocumentSecurityOrigin(); }
+RenderWidget* Frame::contextOwnerRenderer() const { return ownerRenderer(); }
+
+SecurityOriginData SecurityOriginData::fromLocalFrame(LocalFrame* frame)
+{
+    return fromBrowsingContext(frame);
+}
+SecurityOriginData SecurityOriginData::fromFrame(const Frame& frame)
+{
+    return fromBrowsingContext(&frame);
+}
 }

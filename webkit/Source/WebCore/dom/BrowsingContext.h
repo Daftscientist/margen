@@ -19,10 +19,14 @@
 namespace WebCore {
 
 
+class SecurityOrigin; class RenderWidget;
 class Document; class HTMLFrameOwnerElement; class LocalFrameViewBase; class Widget;
 class BrowsingContext : public AbstractRefCountedAndCanMakeWeakPtr<BrowsingContext> {
 public:
     virtual ~BrowsingContext() = default;
+    virtual BrowsingContext* parentContext() const = 0;
+    virtual SecurityOrigin* contextSecurityOrigin() const = 0;
+    virtual RenderWidget* contextOwnerRenderer() const = 0;
     virtual bool isLocal() const = 0;
     virtual FrameIdentifier browsingContextID() const = 0;
     virtual Document* contentDocument() const = 0;                  // null for remote frames

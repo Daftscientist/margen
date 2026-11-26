@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #pragma once
+#include <WebCore/LayoutRect.h>
+#include <WebCore/TransformationMatrix.h>
 #include <WebCore/DoublePoint.h>
 #include <WebCore/InsetType.h>
 
@@ -27,6 +29,7 @@
 #include <WebCore/SimpleRange.h>
 
 namespace WebCore {
+class BrowsingContext; class FrameView; class RenderView;
 
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
@@ -40,6 +43,15 @@ class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
 class FrameViewHost {
 public:
     virtual ~FrameViewHost() = default;
+    virtual BrowsingContext& browsingContext() const = 0;
+    virtual FrameView* parentFrameViewIncludingRemote() const = 0;
+    virtual RenderView* renderView() const = 0;
+    virtual LayoutRect layoutViewportRectIncludingObscuredInsets() const = 0;
+    virtual FloatRect absoluteToClientRect(FloatRect, std::optional<float>) const = 0;
+    virtual std::optional<LayoutRect> visibleRectOfChild(const BrowsingContext&) const = 0;
+    virtual LayoutPoint childFrameOwnerContentBoxLocation(const BrowsingContext&) const = 0;
+    virtual TransformationMatrix childFrameOwnerToRootContentTransform(const BrowsingContext&) const = 0;
+    virtual TransformationMatrix absoluteToChildFrameOwnerLocalTransform(const BrowsingContext&) const = 0;
     // frame tree
     virtual bool isMainFrame() const = 0;
     virtual bool isRootFrame() const = 0;

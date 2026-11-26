@@ -7,6 +7,15 @@ class FrameView; class Page; class LocalFrameView;
 class FrameViewServices final : public FrameViewHost {
 public:
     explicit FrameViewServices(FrameView& view) : m_view(view) { }
+    BrowsingContext& browsingContext() const final;
+    FrameView* parentFrameViewIncludingRemote() const final;
+    RenderView* renderView() const final;
+    LayoutRect layoutViewportRectIncludingObscuredInsets() const final;
+    FloatRect absoluteToClientRect(FloatRect, std::optional<float>) const final;
+    std::optional<LayoutRect> visibleRectOfChild(const BrowsingContext&) const final;
+    LayoutPoint childFrameOwnerContentBoxLocation(const BrowsingContext&) const final;
+    TransformationMatrix childFrameOwnerToRootContentTransform(const BrowsingContext&) const final;
+    TransformationMatrix absoluteToChildFrameOwnerLocalTransform(const BrowsingContext&) const final;
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
