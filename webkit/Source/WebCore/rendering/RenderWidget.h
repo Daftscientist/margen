@@ -28,6 +28,7 @@
 
 namespace WebCore {
 
+class LocalFrameViewBase;
 class RemoteFrame;
 
 class WidgetHierarchyUpdatesSuspensionScope {
@@ -45,10 +46,10 @@ public:
     }
 
     static bool isSuspended() { return s_widgetHierarchyUpdateSuspendCount; }
-    static void scheduleWidgetToMove(Widget&, LocalFrameView*);
+    static void scheduleWidgetToMove(Widget&, LocalFrameViewBase*);
 
 private:
-    using WidgetToParentMap = HashMap<Ref<Widget>, SingleThreadWeakPtr<LocalFrameView>>;
+    using WidgetToParentMap = HashMap<Ref<Widget>, SingleThreadWeakPtr<LocalFrameViewBase>>;
     static WidgetToParentMap& NODELETE widgetNewParentMap();
 
     WEBCORE_EXPORT void moveWidgets();
