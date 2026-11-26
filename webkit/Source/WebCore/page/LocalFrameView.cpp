@@ -7202,6 +7202,12 @@ int LocalFrameView::insetForLeftScrollbarSpace() const
     return 0;
 }
 
+bool LocalFrameView::overlayScrollbarsLockedHiddenByPage() const
+{
+    RefPtr page = m_frame->page();
+    return page && page->overlayScrollbarsLockedHidden();
+}
+
 } // namespace WebCore
 
 #undef PAGE_ID

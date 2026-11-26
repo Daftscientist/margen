@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<!-- The same with an absolute unit: no deprecated-accessor path, the descriptor is accepted and the list reads I..VI
+     (range 1 to 6). Compare with counter-style-calc-em.html, which stays decimal. -->
+<style>
+@counter-style a { system: extends upper-roman; range: calc(2 - sign(100px - 1px)) calc(5 + sign(100px - 1px)); }
+</style>
+<ol style="list-style-type: a;"><li><li><li><li><li><li></ol>

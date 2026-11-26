@@ -66,6 +66,41 @@ bool startsWith(const std::string& s, const std::string& prefix)
     return s.size() >= prefix.size() && s.compare(0, prefix.size(), prefix) == 0;
 }
 
+std::string trim(const std::string& s)
+{
+    size_t begin = s.find_first_not_of(" \t\r\n");
+    if (begin == std::string::npos)
+        return "";
+    size_t end = s.find_last_not_of(" \t\r\n");
+    return s.substr(begin, end - begin + 1);
+}
+
+// web-platform-tests keeps per-file response headers next to the file: "<name>.headers", one "Name: value"
+// per line (the wpt server turns them into real headers). Apply them the way the server would, so that a
+// stylesheet served as text/plain is seen as text/plain.
+void applyHeadersSidecar(const std::string& path, ResourceResponseData& out)
+{
+    std::ifstream sidecar(path + ".headers");
+    if (!sidecar)
+        return;
+    std::string line;
+    while (std::getline(sidecar, line)) {
+        auto colon = line.find(':');
+        if (colon == std::string::npos)
+            continue;
+        std::string name = trim(line.substr(0, colon));
+        std::string value = trim(line.substr(colon + 1));
+        if (name.empty())
+            continue;
+        std::string lowered = name;
+        std::transform(lowered.begin(), lowered.end(), lowered.begin(), [](unsigned char c) { return std::tolower(c); });
+        if (lowered == "content-type")
+            out.mimeType = value;
+        else
+            out.headers.emplace_back(name, value);
+    }
+}
+
 } // namespace
 
 ResourceProviderFunction makeFileProvider(const std::string& root, const std::string& virtualOrigin)
@@ -91,6 +126,7 @@ ResourceProviderFunction makeFileProvider(const std::string& root, const std::st
         out.data.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
         out.mimeType = mimeTypeForPath(path);
         out.status = 200;
+        applyHeadersSidecar(path, out);
         return true;
     };
 }

@@ -35,8 +35,11 @@
 #include "config.h"
 #include "MargenPlatformStrategies.h"
 
-#include "MargenClipboard.h"
 #include "MargenLoaderStrategy.h"
+#include "margen/margen.h"
+#if MARGEN_INTERACTION
+#include "MargenClipboard.h"
+#endif
 
 #include <WebCore/BlobRegistry.h>
 #include <WebCore/Color.h>
@@ -74,7 +77,11 @@ public:
 class MargenPlatformStrategies final : public PlatformStrategies {
 private:
     LoaderStrategy* createLoaderStrategy() final { return Margen::createLoaderStrategy(); }
+#if MARGEN_INTERACTION
     PasteboardStrategy* createPasteboardStrategy() final { return Margen::createPasteboardStrategy(); }
+#else
+    PasteboardStrategy* createPasteboardStrategy() final { return nullptr; } // core: no clipboard
+#endif
     BlobRegistry* createBlobRegistry() final { return new MargenBlobRegistry; }
 #if ENABLE(DECLARATIVE_WEB_PUSH)
     PushStrategy* createPushStrategy() final { return nullptr; }

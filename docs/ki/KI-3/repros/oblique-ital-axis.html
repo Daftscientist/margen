@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- FontStyleTest-slnt_ital-VF has slnt and ital axes. For font-style: oblique WebCore sends only slnt
+     (FontCustomPlatformDataSkia.cpp) and leaves ital to the typeface clone: line 1 shows italic letter forms
+     (v with a curl). Line 2 adds font-variation-settings: "ital" 0, which is what the spec calls for: roman
+     letter forms, slanted. -->
+<style>
+@font-face { font-family: F; src: url("/third_party/wpt/css/css-fonts/variations/resources/FontStyleTest-slnt_ital-VF.woff2"); font-style: oblique 0deg 15deg; }
+p { font: oblique 3em F; }
+.ital0 { font-variation-settings: "ital" 0; }
+</style>
+<p>varfont</p>
+<p class=ital0>varfont</p>

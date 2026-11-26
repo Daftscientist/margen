@@ -1,5 +1,6 @@
 # Date and time pickers: calendar with min/max, keyboard, month buttons, Today; time lists (F4 opens the picker of the focused
-# input); datetime-local; month and week (the engine raises no request for those two, so the pick command opens them).
+# input); datetime-local; month and week (clicking the right end of the input raises their picker request like date's;
+# the pick command, which opens a popup without an input, is kept for sessions on pages that have none).
 click 332 159
 shot da-open.png
 key ArrowRight
@@ -36,13 +37,13 @@ key ArrowDown
 shot dt-time.png
 key Enter
 shot dt-chosen.png
-pick month 2026-11 150 276 190 30
+click 332 291
 shot mo-open.png
 key ArrowDown
 key ArrowRight
 shot mo-moved.png
 key Enter
-pick week 2026-W47 150 320 190 30
+click 332 335
 shot wk-open.png
 key ArrowDown
 shot wk-moved.png

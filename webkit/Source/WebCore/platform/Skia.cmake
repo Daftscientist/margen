@@ -23,6 +23,7 @@ list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/skia/SkiaCompositingLayerOverlapRegions.h
     platform/graphics/skia/SkiaDamageRegion.h
     platform/graphics/skia/SkiaGPUAtlas.h
+    platform/graphics/skia/SkiaGPUTypes.h
     platform/graphics/skia/SkiaHarfBuzzFont.h
     platform/graphics/skia/SkiaHarfBuzzFontCache.h
     platform/graphics/skia/SkiaImageAtlasLayout.h

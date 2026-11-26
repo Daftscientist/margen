@@ -5,8 +5,10 @@
 // Output: one line per test, "ID<TAB>PASS|FAIL<TAB>detail". Exit code 0 when every test passes.
 // Usage: margen_features [ID ...]   (no arguments runs everything)
 
+#include "config.h"
 #include "feature_images.h"
 #include "margen/margen.h"
+#include <algorithm>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -39,20 +41,26 @@ struct Navigation {
     bool userInitiated { false };
 };
 
+#if MARGEN_INTERACTION
 struct SeenPicker {
     PickerKind kind { PickerKind::File };
     uint32_t id { 0 };
     double x { 0 }, y { 0 }, width { 0 }, height { 0 };
     bool multiple { false };
     std::string accept, color, inputType, value;
+    double minimum { 0 }, maximum { 0 }, step { 0 };
     std::vector<std::string> labels;
     std::vector<int> flags;
     int selectedIndex { -1 };
 };
 
+#endif // MARGEN_INTERACTION
+
 struct State {
     std::map<std::string, Resource> files;
+#if MARGEN_INTERACTION
     std::vector<SeenPicker> pickers;
+#endif
     std::string clipboardOut;
     std::string clipboardOutHtml;
     int clipboardWrites { 0 };
@@ -76,7 +84,9 @@ struct State {
         requestOrder.clear();
         navigations.clear();
         cursorChanges = 0;
+#if MARGEN_INTERACTION
         pickers.clear();
+#endif
         clipboardOut.clear();
         clipboardOutHtml.clear();
         clipboardWrites = 0;
@@ -117,6 +127,7 @@ void onNavigate(void*, const NavigationRequest* request)
     state.navigations.push_back(navigation);
 }
 
+#if MARGEN_INTERACTION
 void onCursorChange(void*, PageId, int)
 {
     state.cursorChanges++;
@@ -143,6 +154,9 @@ void onPicker(void*, const PickerRequest* request)
     seen.color = request->color;
     seen.inputType = request->inputType;
     seen.value = request->value;
+    seen.minimum = request->minimum;
+    seen.maximum = request->maximum;
+    seen.step = request->step;
     seen.selectedIndex = request->selectedIndex;
     for (int i = 0; i < request->optionCount; ++i) {
         seen.labels.push_back(request->optionLabels[i]);
@@ -162,6 +176,7 @@ const char* clipboardReadText(void*)
 {
     return state.clipboardHasText ? state.clipboardIn.c_str() : nullptr;
 }
+#endif // MARGEN_INTERACTION
 
 bool isLinkVisited(void*, const char* url)
 {
@@ -427,6 +442,7 @@ bool near(double a, double b, double tolerance = 1.0)
 
 // ---- Tests ---------------------------------------------------------------------------------------
 
+#if MARGEN_INTERACTION
 bool testF10(std::string& why)
 {
     auto page = newPage("f10");
@@ -481,7 +497,9 @@ bool testF10(std::string& why)
     REQUIRE(page->dumpLayout() == before, "document unchanged after navigation requests");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF17(std::string& why)
 {
     state.files["http://base.test/dir/pic.svg"] = { "image/svg+xml", "<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='10' height='10'/></svg>" };
@@ -521,6 +539,7 @@ bool testF17(std::string& why)
     REQUIRE(state.navigations.empty(), "still no navigation after pumping the run loop");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 bool testF18(std::string& why)
 {
@@ -971,6 +990,7 @@ bool hasInk(const Bitmap& bitmap, int x0, int y0, int x1, int y1)
     return false;
 }
 
+#if MARGEN_INTERACTION
 bool regionsDiffer(const Bitmap& a, const Bitmap& b, int x0, int y0, int x1, int y1)
 {
     for (int y = y0; y < y1; ++y) {
@@ -982,6 +1002,7 @@ bool regionsDiffer(const Bitmap& a, const Bitmap& b, int x0, int y0, int x1, int
     }
     return false;
 }
+#endif // MARGEN_INTERACTION
 
 struct Fragment {
     std::string text;
@@ -1025,6 +1046,7 @@ bool hasFragmentText(Page& page, const std::string& text)
     return fragmentWithText(fragmentsOf(page), text) != nullptr;
 }
 
+#if MARGEN_INTERACTION
 // Centre of an element's border box in CSS pixels (pages in these tests are not scrolled).
 bool elementCenter(Page& page, const std::string& tag, const std::string& id, double& cx, double& cy)
 {
@@ -1083,6 +1105,7 @@ bool centerColor(Page& page, const std::string& tag, const std::string& id, Pixe
     out = pixelAt(bitmap, static_cast<int>(x * dpr), static_cast<int>(y * dpr));
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 // ---- M5 tests -------------------------------------------------------------------------------------
 
@@ -1134,6 +1157,31 @@ bool testF01(std::string& why)
     Bitmap big;
     REQUIRE(hi->paint(big), "paint at 2x");
     REQUIRE(isNear(pixelAt(big, 100, 100), 0, 0, 255), "image-set picks the 2x candidate at dpr 2, got " + describe(pixelAt(big, 100, 100)));
+
+    // KI-4: tests/samples/resources/page.html at 500x300 once left out its SVG <img> (it showed at 500x400 and
+    // 500x600). The page overflows a 300 px viewport, so a scroll bar and a second layout are involved. The SVG
+    // is a red rounded rectangle with a yellow circle, drawn at (24, 192) with a size of 120x60.
+    state.files["http://app.test/sample/style.css"] = { "text/css", "body { margin: 24px; background: #fff8e1; font-family: sans-serif; }\n"
+        ".swatch { width: 160px; height: 60px; background: #00897b; border-radius: 10px; margin: 12px 0; }\n"
+        ".note { color: #4e342e; font-size: 14px; }\n" };
+    state.files["http://app.test/sample/swatch.svg"] = { "image/svg+xml", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"120\" height=\"60\" viewBox=\"0 0 120 60\">"
+        "<rect width=\"120\" height=\"60\" rx=\"8\" fill=\"#e53935\"/><circle cx=\"30\" cy=\"30\" r=\"18\" fill=\"#fdd835\"/>"
+        "<rect x=\"62\" y=\"14\" width=\"44\" height=\"32\" fill=\"#1e88e5\"/></svg>" };
+    const char* samplePage = R"html(<!DOCTYPE html><html><head><meta charset="utf-8"><title>Subresource sample</title>
+        <link rel="stylesheet" href="style.css"><style>.big { font: 40px Ahem; color: #1a237e; }</style></head><body>
+        <p class="big">XX Ahem XX</p><div class="swatch"></div><img src="swatch.svg" width="120" height="60" alt="">
+        <p class="note">Styled by style.css; the image above is swatch.svg.</p></body></html>)html";
+    for (int height : { 200, 250, 300, 301, 320, 400, 600 }) {
+        auto sample = newPage("f01-ki4-" + std::to_string(height), 500, height);
+        REQUIRE(sample->loadHTML(samplePage, "http://app.test/sample/page.html"), "load the sample page");
+        Bitmap shot;
+        REQUIRE(sample->paint(shot), "paint the sample page");
+        if (height <= 250)
+            continue; // the image starts at y = 192 and is only partly visible; the larger sizes show it whole
+        REQUIRE(isNear(pixelAt(shot, 30, 215), 229, 57, 53), "the SVG <img> shows at 500x" + std::to_string(height) + " (red), got " + describe(pixelAt(shot, 30, 215)));
+        REQUIRE(isNear(pixelAt(shot, 54, 222), 253, 216, 53), "the SVG circle shows at 500x" + std::to_string(height) + " (yellow), got " + describe(pixelAt(shot, 54, 222)));
+        REQUIRE(isNear(pixelAt(shot, 108, 222), 30, 136, 229), "the SVG square shows at 500x" + std::to_string(height) + " (blue), got " + describe(pixelAt(shot, 108, 222)));
+    }
     return true;
 }
 
@@ -1182,6 +1230,7 @@ bool testF02(std::string& why)
     return true;
 }
 
+#if MARGEN_INTERACTION
 bool testF03(std::string& why)
 {
     // Controls render.
@@ -1348,7 +1397,9 @@ bool testF03(std::string& why)
     }
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF04(std::string& why)
 {
     auto page = newPage("f04", 300, 200);
@@ -1373,6 +1424,7 @@ bool testF04(std::string& why)
     REQUIRE(!firstSlotClosed() && hasFragmentText(*page, "BODYTEXT"), "Enter on the focused summary opens it");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 bool testF05(std::string& why)
 {
@@ -1445,6 +1497,7 @@ bool testF06(std::string& why)
     return true;
 }
 
+#if MARGEN_INTERACTION
 bool testF07(std::string& why)
 {
     const char* html = R"html(<!DOCTYPE html><html><head><style>
@@ -1481,6 +1534,7 @@ bool testF07(std::string& why)
     REQUIRE(centerColor(*page, "div", "rm", pixel) && isNear(pixel, 255, 0, 0), "and stops matching when turned off");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 bool testF08(std::string& why)
 {
@@ -1537,6 +1591,7 @@ bool testF08(std::string& why)
     return true;
 }
 
+#if MARGEN_INTERACTION
 bool testF09(std::string& why)
 {
     const char* html = R"html(<!DOCTYPE html><html><head><style>
@@ -1597,7 +1652,9 @@ bool testF09(std::string& why)
     REQUIRE(second->paint(bitmap) && isNear(pixelAt(bitmap, 15, 10), 255, 0, 0), "pointer focus on a non-text element does not match :focus-visible, got " + describe(pixelAt(bitmap, 15, 10)));
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF11(std::string& why)
 {
     // Scroll containers and the wheel.
@@ -1649,7 +1706,9 @@ bool testF11(std::string& why)
     }
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF12(std::string& why)
 {
     auto page = newPage("f12", 400, 200);
@@ -1693,7 +1752,9 @@ bool testF12(std::string& why)
     REQUIRE(page->insertText("!") && hasFragmentText(*page, "done!"), "insertText types committed text at the caret");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
+#if MARGEN_INTERACTION
 bool testF13(std::string& why)
 {
     auto page = newPage("f13", 400, 200);
@@ -1720,6 +1781,7 @@ bool testF13(std::string& why)
     REQUIRE(!hasFragmentText(*page, "aXb") && !hasFragmentText(*page, "a"), "Delete removes the selection");
     return true;
 }
+#endif // MARGEN_INTERACTION
 
 bool testF14(std::string& why)
 {
@@ -1824,26 +1886,137 @@ bool testF23(std::string& why)
     return true;
 }
 
+#if MARGEN_INTERACTION
+// The texts of the text fragments whose centre lies inside the border box of the input with this id.
+std::vector<std::string> fragmentTextsInInput(Page& page, const std::string& id)
+{
+    std::vector<std::string> texts;
+    Json snapshot;
+    std::string why;
+    if (!parseSnapshot(page, SnapshotTree | SnapshotBoxes, snapshot, why))
+        return texts;
+    int node = findElement(snapshot, "input", id);
+    if (node < 0)
+        return texts;
+    const Json& rect = snapshot["boxes"]["border_box"][static_cast<size_t>(snapshot["nodes"]["box"].integer(static_cast<size_t>(node)))];
+    for (const auto& fragment : fragmentsOf(page)) {
+        double cx = fragment.x + fragment.width / 2, cy = fragment.y + fragment.height / 2;
+        if (cx >= rect.real(0) && cx <= rect.real(0) + rect.real(2) && cy >= rect.real(1) && cy <= rect.real(1) + rect.real(3))
+            texts.push_back(fragment.text);
+    }
+    return texts;
+}
+
+bool hasText(const std::vector<std::string>& texts, const std::string& text)
+{
+    return std::find(texts.begin(), texts.end(), text) != texts.end();
+}
+
+// KI-7: an input of type week painted nothing, and month and week raised no picker request.
+bool testF29(std::string& why)
+{
+    state.pickers.clear();
+    auto page = newPage("f29", 400, 160);
+    const char* html = R"html(<!DOCTYPE html><html><body style="margin:0;font:16px Ahem">
+<div><input id="m" type="month" value="2026-03" min="2026-01" max="2026-12"></div>
+<div><input id="w" type="week" value="2026-W05" min="2026-W01"></div>
+<div><input id="e" type="week"></div>
+</body></html>)html";
+    REQUIRE(page->loadHTML(html, "http://app.test/index.html"), "load month and week inputs");
+
+    // The edit fields paint: a week input shows its year and week, an empty one shows its placeholders.
+    auto week = fragmentTextsInInput(*page, "w");
+    REQUIRE(hasText(week, "2026") && hasText(week, "05"), "a week input shows its year and week fields, got " + std::to_string(week.size()) + " fragments");
+    auto empty = fragmentTextsInInput(*page, "e");
+    size_t numeric = 0;
+    for (const auto& text : empty)
+        numeric += !text.empty() && std::all_of(text.begin(), text.end(), [](unsigned char c) { return std::isdigit(c); });
+    REQUIRE(numeric >= 2, "an empty week input shows its year and week placeholders, got " + std::to_string(numeric));
+    auto month = fragmentTextsInInput(*page, "m");
+    REQUIRE(hasText(month, "2026"), "a month input shows its year field");
+
+    // The host can trigger the picker, with the input's type, value and limits (month in months since 1970,
+    // week in milliseconds since the epoch, like date).
+    REQUIRE(page->showPicker("m"), "trigger the month picker");
+    REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::DateTime && state.pickers[0].inputType == "month", "a month picker request");
+    REQUIRE(state.pickers[0].value == "2026-03", "the month request carries the value, got " + state.pickers[0].value);
+    REQUIRE(state.pickers[0].minimum == 672 && state.pickers[0].maximum == 683, "the month limits are months since 1970, got " + std::to_string(state.pickers[0].minimum) + " to " + std::to_string(state.pickers[0].maximum));
+    PickerResult chosenMonth;
+    chosenMonth.value = "2026-07";
+    REQUIRE(page->completePicker(state.pickers[0].id, chosenMonth), "the host answers the month picker");
+    month = fragmentTextsInInput(*page, "m");
+    REQUIRE(hasText(month, "07") || hasText(month, "Jul") || hasText(month, "July"), "the chosen month shows");
+
+    REQUIRE(page->showPicker("w"), "trigger the week picker");
+    REQUIRE(state.pickers.size() == 2 && state.pickers[1].kind == PickerKind::DateTime && state.pickers[1].inputType == "week", "a week picker request");
+    REQUIRE(state.pickers[1].value == "2026-W05", "the week request carries the value, got " + state.pickers[1].value);
+    REQUIRE(state.pickers[1].minimum == 1766966400000.0, "the week minimum is the Monday of 2026-W01 in milliseconds, got " + std::to_string(state.pickers[1].minimum));
+    PickerResult chosenWeek;
+    chosenWeek.value = "2026-W10";
+    REQUIRE(page->completePicker(state.pickers[1].id, chosenWeek), "the host answers the week picker");
+    week = fragmentTextsInInput(*page, "w");
+    REQUIRE(hasText(week, "10") && !hasText(week, "05"), "the chosen week shows");
+
+    // An empty week input asks as well, with no value.
+    state.pickers.clear();
+    REQUIRE(page->showPicker("e") && state.pickers.size() == 1 && state.pickers[0].inputType == "week" && state.pickers[0].value.empty(), "an empty week input raises a request without a value");
+    page->cancelPicker(state.pickers[0].id);
+
+    // Activation by the user: a click at the right end of the input, like for date.
+    for (const char* id : { "m", "w" }) {
+        state.pickers.clear();
+        Json snapshot;
+        REQUIRE(parseSnapshot(*page, SnapshotTree | SnapshotBoxes, snapshot, why), why);
+        int node = findElement(snapshot, "input", id);
+        REQUIRE(node >= 0, std::string("find the input ") + id);
+        const Json& rect = snapshot["boxes"]["border_box"][static_cast<size_t>(snapshot["nodes"]["box"].integer(static_cast<size_t>(node)))];
+        clickAt(*page, rect.real(0) + rect.real(2) - 8, rect.real(1) + rect.real(3) / 2);
+        REQUIRE(state.pickers.size() == 1 && state.pickers[0].kind == PickerKind::DateTime && state.pickers[0].inputType == (id[0] == 'm' ? "month" : "week"),
+            std::string("a click at the right end of the ") + id + " input raises its picker, got " + std::to_string(state.pickers.size()));
+        page->cancelPicker(state.pickers[0].id);
+    }
+    return true;
+}
+#endif // MARGEN_INTERACTION
+
 const std::vector<Test>& tests()
 {
     static const std::vector<Test> all = {
         { "F01", "images through the provider: formats, picture, image-set, backgrounds, broken image", testF01 },
         { "F02", "SVG: inline shapes, gradients, clip, mask, filter, text; as image, background and document", testF02 },
+#if MARGEN_INTERACTION
         { "F03", "form controls, text editing, select popup, colour, date, time and file pickers", testF03 },
+#endif // MARGEN_INTERACTION
+#if MARGEN_INTERACTION
         { "F04", "details and summary toggling", testF04 },
+#endif // MARGEN_INTERACTION
         { "F05", "layout smoke: flex, grid, table, floats, multicol, writing modes", testF05 },
         { "F06", "web fonts through the provider: unicode-range, first layout, missing font", testF06 },
+#if MARGEN_INTERACTION
         { "F07", "animations and transitions under the host clock; reduced motion", testF07 },
+#endif // MARGEN_INTERACTION
         { "F08", "media queries: viewport, colour scheme, resolution, print", testF08 },
+#if MARGEN_INTERACTION
         { "F09", ":visited from the host, :hover, :active, :focus, :focus-visible, :target", testF09 },
+#endif // MARGEN_INTERACTION
+#if MARGEN_INTERACTION
         { "F11", "scrolling: wheel, programmatic, snap, sticky", testF11 },
+#endif // MARGEN_INTERACTION
+#if MARGEN_INTERACTION
         { "F12", "selection, clipboard hooks and IME composition", testF12 },
+#endif // MARGEN_INTERACTION
+#if MARGEN_INTERACTION
         { "F13", "contenteditable typing and editing keys", testF13 },
+#endif // MARGEN_INTERACTION
         { "F14", "documents without a DOCTYPE lay out in standards mode", testF14 },
         { "F15", "XHTML parses; ill-formed XML gives the error document", testF15 },
+#if MARGEN_INTERACTION
         { "F10", "link clicks reach the host as navigation requests", testF10 },
+#endif // MARGEN_INTERACTION
         { "F16", "dropped elements parse and follow the fallback rules", testF16 },
+#if MARGEN_INTERACTION
         { "F17", "script inertness", testF17 },
+#endif // MARGEN_INTERACTION
         { "F18", "resource provider", testF18 },
         { "F19", "two pages in one engine", testF19 },
         { "F20", "viewport and device pixel ratio", testF20 },
@@ -1855,6 +2028,9 @@ const std::vector<Test>& tests()
         { "F26", "snapshot styles: interned, computed versus used", testF26 },
         { "F27", "snapshot fragments: text runs, lines, fonts, directions", testF27 },
         { "F28", "snapshot encoding: determinism, round trip, versioning, opt-in sections", testF28 },
+#if MARGEN_INTERACTION
+        { "F29", "month and week inputs: week edit fields paint, month and week raise date-like picker requests", testF29 },
+#endif // MARGEN_INTERACTION
     };
     return all;
 }
@@ -1878,11 +2054,13 @@ int main(int argc, char** argv)
     engine->setResourceProvider(provider);
     HostClient client;
     client.onNavigate = onNavigate;
+#if MARGEN_INTERACTION
     client.onCursorChange = onCursorChange;
     client.onFocusChange = onFocusChange;
     client.onPicker = onPicker;
     client.onClipboardWrite = onClipboardWrite;
     client.clipboardReadText = clipboardReadText;
+#endif
     client.isLinkVisited = isLinkVisited;
     engine->setHostClient(client);
 
