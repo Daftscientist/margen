@@ -45,6 +45,7 @@
 #include "MediaCanStartListener.h"
 #include "MediaProducer.h"
 #include "SecurityPolicy.h"
+#include "WindowFeatures.h"
 #include "DocumentServicesProvider.h"
 
 #include "AnimationTimelinesController.h"
