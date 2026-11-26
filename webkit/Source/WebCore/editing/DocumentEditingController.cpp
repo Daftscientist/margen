@@ -239,4 +239,9 @@ const FrameSelection& Document::selection() const { return DocumentEditingContro
 Editor& Document::editor() { return DocumentEditingController::from(*this).editor(); }
 const Editor& Document::editor() const { return DocumentEditingController::from(*this).editor(); }
 Editor& Document::ensureEditor() { return editor(); }
+
+bool DocumentEditingController::defaultParagraphSeparatorIsDiv() const
+{
+    return editor().defaultParagraphSeparator() == EditorParagraphSeparator::div;
+}
 } // namespace WebCore

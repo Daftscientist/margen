@@ -56,6 +56,7 @@ public:
     virtual void paintDragCaret(GraphicsContext&, const LayoutPoint&) const = 0;
     virtual bool dragCaretIsContentEditable() const = 0;
     // editor state read by rendering (Editor)
+    virtual bool defaultParagraphSeparatorIsDiv() const = 0;
     virtual EditingBehavior behavior() const = 0;
     virtual bool markedTextMatchesAreHighlighted() const = 0;
     virtual Text* compositionNode() const = 0;

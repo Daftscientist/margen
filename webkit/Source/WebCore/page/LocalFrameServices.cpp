@@ -48,6 +48,7 @@
 #include "StyleColorOptions.h"
 #include "CommonAtomStrings.h"
 #include "Screen.h"
+#include "PlatformScreen.h"
 
 namespace WebCore {
 void LocalFrameServices::ref() const { m_frame.ref(); }
@@ -1021,4 +1022,56 @@ bool LocalFrameServices::scrollRectToVisible(const LayoutRect& arg0, const Rende
     return LocalFrameView::scrollRectToVisible(arg0, arg1, arg2, arg3);
 }
 
+
+bool LocalFrameServices::synthesizesAutoplayPauseEvents() const
+{
+    auto* loader = m_frame.loader().documentLoader();
+    return loader && loader->allowedAutoplayQuirks().contains(AutoplayQuirk::SynthesizedPauseEvents);
+}
+
+bool LocalFrameServices::requiresConsistentPrivacyQuirkForDomain(const URL& url) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->requiresConsistentPrivacyQuirkForDomain(url);
+}
+
+FloatRect LocalFrameServices::screenAvailableRect() const
+{
+    return WebCore::screenAvailableRect(m_frame.view());
+}
+
+unsigned LocalFrameServices::screenColorDepth() const
+{
+    return static_cast<unsigned>(screenDepth(m_frame.view()));
+}
+
+FloatRect LocalFrameServices::visualViewportRect() const
+{
+    RefPtr view = m_frame.view();
+    return view ? FloatRect { view->visualViewportRect() } : FloatRect { };
+}
+
+FloatRect LocalFrameServices::layoutViewportRect() const
+{
+    RefPtr view = m_frame.view();
+    return view ? FloatRect { view->layoutViewportRect() } : FloatRect { };
+}
+
+double LocalFrameServices::visualViewportScale() const
+{
+    RefPtr page = m_frame.page();
+    return page ? page->pageScaleFactor() / page->chrome().client().baseViewportLayoutSizeScaleFactor() : 1;
+}
+
+bool LocalFrameServices::shouldApplyScreenFingerprintingProtections(Document& document) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->shouldApplyScreenFingerprintingProtections(document);
+}
+
+bool LocalFrameServices::isWithinResizeDebounceWindow() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->isWithinResizeDebounceWindow();
+}
 }

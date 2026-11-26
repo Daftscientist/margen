@@ -137,6 +137,11 @@ public:
     virtual void updateIsPlayingMedia() = 0;
     virtual MediaProducerMutedStateFlags mutedState() const = 0;
 
+    virtual bool shouldApplyScreenFingerprintingProtections(Document&) const = 0;
+    virtual bool isWithinResizeDebounceWindow() const = 0;
+    virtual bool synthesizesAutoplayPauseEvents() const = 0;
+    virtual bool requiresConsistentPrivacyQuirkForDomain(const URL&) const = 0;
+
     // --- console ---
     virtual void addConsoleMessage(MessageSource, MessageLevel, const String&) = 0;
 };

@@ -53,6 +53,7 @@ public:
     RenderBlock* dragCaretRenderer() const final { return { }; }
     void paintDragCaret(GraphicsContext& arg0, const LayoutPoint& arg1) const final {  }
     bool dragCaretIsContentEditable() const final { return false; }
+    bool defaultParagraphSeparatorIsDiv() const final { return true; }
     EditingBehavior behavior() const final { return EditingBehavior { EditingBehaviorType::Unix }; }
     bool markedTextMatchesAreHighlighted() const final { return false; }
     Text* compositionNode() const final { return { }; }
@@ -123,6 +124,11 @@ public:
     AtomString mediaType() const final { return screenAtom(); }
     IntSize layoutSizeForMediaQueries() const final { return { }; }
     Widget* screenQueryWidget() const final { return { }; }
+    FloatRect screenAvailableRect() const final { return { }; }
+    unsigned screenColorDepth() const final { return 24; }
+    FloatRect visualViewportRect() const final { return { }; }
+    FloatRect layoutViewportRect() const final { return { }; }
+    double visualViewportScale() const final { return 1; }
     FloatSize screenSize() const final { return { }; }
     std::optional<PointerCharacteristics> primaryPointingDevice() const final { return { }; }
     OptionSet<PointerCharacteristics> allPointingDevices() const final { return { }; }

@@ -12,6 +12,10 @@ class LocalFrameServices final : public DocumentHost, public StyleEnvironment, p
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(LocalFrameServices);
 public:
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }
+    bool shouldApplyScreenFingerprintingProtections(Document&) const final;
+    bool isWithinResizeDebounceWindow() const final;
+    bool synthesizesAutoplayPauseEvents() const final;
+    bool requiresConsistentPrivacyQuirkForDomain(const URL&) const final;
     void ref() const final;
     void deref() const final;
     const StyleEnvironment& styleEnvironment() const final;
@@ -100,6 +104,11 @@ public:
     IntSize layoutSizeForMediaQueries() const final;
     Widget* screenQueryWidget() const final;
     FloatSize screenSize() const final;
+    FloatRect screenAvailableRect() const final;
+    unsigned screenColorDepth() const final;
+    FloatRect visualViewportRect() const final;
+    FloatRect layoutViewportRect() const final;
+    double visualViewportScale() const final;
     std::optional<PointerCharacteristics> primaryPointingDevice() const final;
     OptionSet<PointerCharacteristics> allPointingDevices() const final;
     bool hoverSupportedByPrimaryPointingDevice() const final;

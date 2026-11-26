@@ -14,6 +14,7 @@
 #include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/Seconds.h>
 #include <WebCore/FloatSize.h>
+#include <WebCore/FloatRect.h>
 #include <WebCore/IntSize.h>
 #include <WebCore/ImageTypes.h>
 #include <WebCore/PointerCharacteristics.h>
@@ -40,7 +41,12 @@ public:
     virtual AtomString mediaType() const = 0;                          // LocalFrameView::mediaType
     virtual IntSize layoutSizeForMediaQueries() const = 0;             // view()->layoutWidth/layoutHeight
     virtual Widget* screenQueryWidget() const = 0;                     // main frame's view, for screenDepth()/screenSupportsExtendedColor()
-    virtual FloatSize screenSize() const = 0;                          // LocalFrame::screenSize / Chrome::screenSize
+    virtual FloatSize screenSize() const = 0;
+    virtual FloatRect screenAvailableRect() const = 0;
+    virtual unsigned screenColorDepth() const = 0;
+    virtual FloatRect visualViewportRect() const = 0;
+    virtual FloatRect layoutViewportRect() const = 0;
+    virtual double visualViewportScale() const = 0;                          // LocalFrame::screenSize / Chrome::screenSize
     virtual std::optional<PointerCharacteristics> primaryPointingDevice() const = 0;
     virtual OptionSet<PointerCharacteristics> allPointingDevices() const = 0;
     virtual bool hoverSupportedByPrimaryPointingDevice() const = 0;
