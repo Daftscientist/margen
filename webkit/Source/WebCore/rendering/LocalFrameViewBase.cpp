@@ -25,6 +25,12 @@
  */
 
 #include "config.h"
+#include "DocumentHost.h"
+#include "ScrollingNodeRegistry.h"
+#include "RenderLayerCompositor.h"
+#include "RenderLayerScrollableArea.h"
+#include "GraphicsContext.h"
+#include "AccessibilityRegionContext.h"
 #include "LocalFrameViewBase.h"
 #include "Document.h"
 #include "CommonAtomStrings.h"
@@ -824,6 +830,384 @@ FloatSize LocalFrameViewBase::sizeForCSSDynamicViewportUnits() const
         return unobscuredContentRectIncludingScrollbars().size();
 
     return viewportConstrainedVisibleContentRect().size();
+}
+
+MonotonicTime LocalFrameViewBase::sCurrentPaintTimeStamp { };
+template<typename CharacterType>
+static size_t nonWhitespaceLength(std::span<const CharacterType> characters)
+{
+    size_t result = characters.size();
+    for (auto character : characters) {
+        if (isASCIIWhitespace(character))
+            --result;
+    }
+    return result;
+}
+
+void LocalFrameViewBase::setNeedsOneShotDrawingSynchronization()
+{
+    host().setNeedsOneShotDrawingSynchronization();
+}
+
+void LocalFrameViewBase::setCannotBlitToWindow()
+{
+    m_cannotBlitToWindow = true;
+    host().updateCanBlitOnScrollRecursively();
+}
+
+void LocalFrameViewBase::addSlowRepaintObject(RenderElement& renderer)
+{
+    bool hadSlowRepaintObjects = hasSlowRepaintObjects();
+
+    if (!m_slowRepaintObjects)
+        m_slowRepaintObjects = makeUnique<SingleThreadWeakKeyHashSet<RenderElement>>();
+
+    auto addResult = m_slowRepaintObjects->add(renderer);
+    if (addResult.isNewEntry) {
+        if (CheckedPtr layer = renderer.enclosingLayer())
+            layer->setNeedsScrollingTreeUpdate();
+    }
+
+    if (hadSlowRepaintObjects)
+        return;
+
+    host().updateCanBlitOnScrollRecursively();
+}
+
+void LocalFrameViewBase::removeSlowRepaintObject(RenderElement& renderer)
+{
+    if (!m_slowRepaintObjects)
+        return;
+
+    bool removed = m_slowRepaintObjects->remove(renderer);
+    if (removed) {
+        if (CheckedPtr layer = renderer.enclosingLayer())
+            layer->setNeedsScrollingTreeUpdate();
+    }
+
+    if (!m_slowRepaintObjects->isEmptyIgnoringNullReferences())
+        return;
+
+    m_slowRepaintObjects = nullptr;
+    host().updateCanBlitOnScrollRecursively();
+}
+
+bool LocalFrameViewBase::hasSlowRepaintObject(const RenderElement& renderer) const
+{
+    return m_slowRepaintObjects && m_slowRepaintObjects->contains(renderer);
+}
+
+bool LocalFrameViewBase::hasSlowRepaintObjects() const
+{
+    return m_slowRepaintObjects && !m_slowRepaintObjects->isEmptyIgnoringNullReferences();
+}
+
+void LocalFrameViewBase::addViewportConstrainedObject(RenderLayerModelObject& object)
+{
+    if (!m_viewportConstrainedObjects)
+        m_viewportConstrainedObjects = makeUnique<SingleThreadWeakHashSet<RenderLayerModelObject>>();
+
+    if (!m_viewportConstrainedObjects->contains(object)) {
+        m_viewportConstrainedObjects->add(object);
+        if (platformWidget())
+            host().updateCanBlitOnScrollRecursively();
+
+        if (auto* scrollingCoordinator = host().scrollingNodeRegistry())
+            scrollingCoordinator->frameViewFixedObjectsDidChange(*this);
+
+        host().didAddOrRemoveViewportConstrainedObjects();
+
+        clearCachedHasAnchorPositionedViewportConstrainedObjects();
+    }
+}
+
+void LocalFrameViewBase::removeViewportConstrainedObject(RenderLayerModelObject& object)
+{
+    if (m_viewportConstrainedObjects && m_viewportConstrainedObjects->remove(object)) {
+        if (auto* scrollingCoordinator = host().scrollingNodeRegistry())
+            scrollingCoordinator->frameViewFixedObjectsDidChange(*this);
+
+        // FIXME: In addFixedObject() we only call this if there's a platform widget,
+        // why isn't the same check being made here?
+        host().updateCanBlitOnScrollRecursively();
+
+        host().didAddOrRemoveViewportConstrainedObjects();
+
+        clearCachedHasAnchorPositionedViewportConstrainedObjects();
+    }
+}
+
+bool LocalFrameViewBase::hasAnchorPositionedViewportConstrainedObjects() const
+{
+    auto compute = [&] {
+        if (!m_viewportConstrainedObjects)
+            return false;
+        for (CheckedRef renderer : *m_viewportConstrainedObjects) {
+            if (Style::AnchorPositionEvaluator::isAnchorPositioned(renderer->style()))
+                return true;
+        }
+        return false;
+    };
+
+    if (!m_hasAnchorPositionedViewportConstrainedObjects)
+        m_hasAnchorPositionedViewportConstrainedObjects = compute();
+
+    return *m_hasAnchorPositionedViewportConstrainedObjects;
+}
+
+void LocalFrameViewBase::clearCachedHasAnchorPositionedViewportConstrainedObjects()
+{
+    m_hasAnchorPositionedViewportConstrainedObjects = { };
+}
+
+void LocalFrameViewBase::setIsOverlapped(bool isOverlapped)
+{
+    if (isOverlapped == m_isOverlapped)
+        return;
+
+    m_isOverlapped = isOverlapped;
+    host().updateCanBlitOnScrollRecursively();
+}
+
+void LocalFrameViewBase::setContentIsOpaque(bool contentIsOpaque)
+{
+    if (contentIsOpaque == m_contentIsOpaque)
+        return;
+
+    m_contentIsOpaque = contentIsOpaque;
+    host().updateCanBlitOnScrollRecursively();
+}
+
+void LocalFrameViewBase::addTrackedRepaintRect(const FloatRect& r)
+{
+    if (!m_isTrackingRepaints || r.isEmpty())
+        return;
+
+    FloatRect repaintRect = r;
+    repaintRect.moveBy(-scrollPosition());
+    m_trackedRepaintRects.append(repaintRect);
+}
+
+void LocalFrameViewBase::repaintContentRectangle(const IntRect& r)
+{
+    ASSERT(!host().ownerElement());
+
+    if (!host().shouldUpdate())
+        return;
+
+    ScrollView::repaintContentRectangle(r);
+}
+
+void LocalFrameViewBase::willPaintContents(GraphicsContext& context, const IntRect&, PaintingState& paintingState, RegionContext* regionContext)
+{
+    RefPtr document = this->document();
+
+    paintingState.isTopLevelPainter = !sCurrentPaintTimeStamp;
+
+    if (paintingState.isTopLevelPainter)
+        sCurrentPaintTimeStamp = MonotonicTime::now();
+
+    paintingState.paintBehavior = m_paintBehavior;
+
+    if (RefPtr parentView = (parent() ? host().parentFrameView() : nullptr)) {
+        static constexpr OptionSet flagsToCopy {
+            PaintBehavior::FlattenCompositingLayers,
+            PaintBehavior::Snapshotting,
+            PaintBehavior::DefaultAsynchronousImageDecode,
+            PaintBehavior::ForceSynchronousImageDecode,
+            PaintBehavior::ExcludeReplacedContentExceptForIFrames,
+            PaintBehavior::ExcludeText,
+            PaintBehavior::FixedAndStickyLayersOnly,
+        };
+        m_paintBehavior.add(parentView->paintBehavior() & flagsToCopy);
+    }
+
+    if (document->printing()) {
+        m_paintBehavior.add(PaintBehavior::FlattenCompositingLayers);
+        m_paintBehavior.add(PaintBehavior::Snapshotting);
+    }
+
+    if (is<AccessibilityRegionContext>(regionContext))
+        m_paintBehavior.add(PaintBehavior::FlattenCompositingLayers);
+
+    paintingState.isFlatteningPaintOfRootFrame = (m_paintBehavior & PaintBehavior::FlattenCompositingLayers) && !host().ownerElement() && !context.detectingContentfulPaint();
+    host().willPaintContents(paintingState.isFlatteningPaintOfRootFrame);
+
+    ASSERT(!m_isPainting);
+    m_isPainting = true;
+}
+
+void LocalFrameViewBase::didPaintContents(GraphicsContext& context, const IntRect& dirtyRect, PaintingState& paintingState)
+{
+    m_isPainting = false;
+
+    host().didPaintContents(paintingState.isFlatteningPaintOfRootFrame, true);
+
+    m_paintBehavior = paintingState.paintBehavior;
+    m_lastPaintTime = MonotonicTime::now();
+
+    if (paintingState.isTopLevelPainter)
+        sCurrentPaintTimeStamp = MonotonicTime();
+
+    if (!context.paintingDisabled()) {
+        // FIXME: should probably not fire milestones for snapshot painting. https://bugs.webkit.org/show_bug.cgi?id=117623
+        host().didPaintContents(false, false);
+    }
+}
+
+void LocalFrameViewBase::paintContents(GraphicsContext& context, const IntRect& dirtyRect, SecurityOriginPaintPolicy securityOriginPaintPolicy, RegionContext* regionContext)
+{
+    paintContents(context, dirtyRect, nullptr, securityOriginPaintPolicy, regionContext);
+}
+
+void LocalFrameViewBase::paintContents(GraphicsContext& context, const IntRect& dirtyRect, Node* subtreePaintRoot, SecurityOriginPaintPolicy securityOriginPaintPolicy, RegionContext* regionContext)
+{
+#ifndef NDEBUG
+    bool fillWithWarningColor = [&] {
+        if (this->document()->printing())
+            return false; // Printing, don't fill with warning color (can't remember why).
+
+        if (host().ownerElement())
+            return false; // Subframe, don't fill with warning color.
+
+        if (isTransparent())
+            return false; // Transparent, don't fill with warning color.
+
+        if (m_paintBehavior.containsAny({ PaintBehavior::SelectionOnly, PaintBehavior::FixedAndStickyLayersOnly }))
+            return false; // Don't fill with warning color for selection and fixed-position snapshots.
+
+        if (subtreePaintRoot)
+            return false; // Element images are transparent, don't fill with warning color.
+
+        return true;
+    }();
+
+    if (fillWithWarningColor) {
+        IntRect debugRect = frameRect();
+        debugRect.intersect(dirtyRect);
+        context.fillRect(debugRect, SRGBA<uint8_t> { 255, 64, 255 });
+    }
+#endif
+
+    CheckedPtr renderView = this->renderView();
+    if (!renderView) {
+        LOG_ERROR("called LocalFrameViewBase::paint with nil renderer");
+        return;
+    }
+
+    if (!layoutContext().inPaintableState())
+        return;
+
+    ASSERT(!needsLayout());
+    if (needsLayout()) {
+        RELEASE_LOG_FORWARDABLE(Layout, LocalFrameViewNotPaintingLayoutNeeded, host().pageID() ? host().pageID()->toUInt64() : 0, host().frameID() ? host().frameID()->toUInt64() : 0, host().isMainFrame());
+        return;
+    }
+
+    PaintingState paintingState;
+    willPaintContents(context, dirtyRect, paintingState, regionContext);
+
+    // subtreePaintRoot is used to draw only one element (and its descendants).
+    RenderObject* renderer = subtreePaintRoot ? subtreePaintRoot->renderer() : nullptr;
+    CheckedPtr rootLayer = renderView->layer();
+
+    RenderObject::SetLayoutNeededForbiddenScope forbidSetNeedsLayout(rootLayer->renderer());
+
+    rootLayer->paint(context, dirtyRect, LayoutSize(), m_paintBehavior, renderer, { }, securityOriginPaintPolicy == SecurityOriginPaintPolicy::AnyOrigin ? RenderLayer::SecurityOriginPaintPolicy::AnyOrigin : RenderLayer::SecurityOriginPaintPolicy::AccessibleOriginOnly, regionContext);
+    if (auto* scrollableRootLayer = rootLayer->scrollableArea()) {
+        if (scrollableRootLayer->containsDirtyOverlayScrollbars() && !regionContext)
+            scrollableRootLayer->paintOverlayScrollbars(context, dirtyRect, m_paintBehavior, renderer);
+    }
+
+    didPaintContents(context, dirtyRect, paintingState);
+}
+
+void LocalFrameViewBase::setPaintBehavior(OptionSet<PaintBehavior> behavior)
+{
+    m_paintBehavior = behavior;
+}
+
+OptionSet<PaintBehavior> LocalFrameViewBase::paintBehavior() const
+{
+    return m_paintBehavior;
+}
+
+bool LocalFrameViewBase::isPainting() const
+{
+    return m_isPainting;
+}
+
+void LocalFrameViewBase::incrementVisuallyNonEmptyCharacterCountSlowCase(const String& inlineText)
+{
+    if (inlineText.is8Bit())
+        m_visuallyNonEmptyCharacterCount += nonWhitespaceLength(inlineText.span8());
+    else
+        m_visuallyNonEmptyCharacterCount += nonWhitespaceLength(inlineText.span16());
+    ++m_textRendererCountForVisuallyNonEmptyCharacters;
+}
+
+void LocalFrameViewBase::setTracksRepaints(bool trackRepaints)
+{
+    if (trackRepaints == m_isTrackingRepaints)
+        return;
+
+    // Force layout to flush out any pending repaints.
+    if (trackRepaints) {
+        if (RefPtr document = this->document())
+            document->updateLayout(LayoutOptions::UpdateCompositingLayers);
+    }
+
+    host().forEachFrameView([trackRepaints] (LocalFrameViewBase& view) {
+        if (CheckedPtr renderView = view.renderView())
+            renderView->compositor().setTracksRepaints(trackRepaints);
+    });
+
+    resetTrackedRepaints();
+    m_isTrackingRepaints = trackRepaints;
+}
+
+void LocalFrameViewBase::resetTrackedRepaints()
+{
+    m_trackedRepaintRects.clear();
+    if (CheckedPtr renderView = this->renderView())
+        renderView->compositor().resetTrackedRepaintRects();
+}
+
+String LocalFrameViewBase::trackedRepaintRectsAsText() const
+{
+    Ref protectedView { *this };
+
+    if (RefPtr document = this->document())
+        document->updateLayout();
+
+    TextStream ts;
+    if (!m_trackedRepaintRects.isEmpty()) {
+        ts << "(repaint rects\n"_s;
+        for (auto& rect : m_trackedRepaintRects)
+            ts << "  (rect "_s << LayoutUnit(rect.x()) << ' ' << LayoutUnit(rect.y()) << ' ' << LayoutUnit(rect.width()) << ' ' << LayoutUnit(rect.height()) << ")\n"_s;
+        ts << ")\n"_s;
+    }
+    return ts.release();
+}
+
+void LocalFrameViewBase::incrementVisuallyNonEmptyPixelCount(const IntSize& size)
+{
+    if (m_visuallyNonEmptyPixelCount > visualPixelThreshold)
+        return;
+
+    auto area = size.area<RecordOverflow>() + m_visuallyNonEmptyPixelCount;
+    if (area.hasOverflowed()) [[unlikely]]
+        m_visuallyNonEmptyPixelCount = std::numeric_limits<decltype(m_visuallyNonEmptyPixelCount)>::max();
+    else
+        m_visuallyNonEmptyPixelCount = area;
+}
+
+void LocalFrameViewBase::incrementVisuallyNonEmptyCharacterCount(const String& inlineText)
+{
+    if (m_visuallyNonEmptyCharacterCount > visualCharacterThreshold && m_hasReachedSignificantRenderedTextThreshold)
+        return;
+
+    incrementVisuallyNonEmptyCharacterCountSlowCase(inlineText);
 }
 
 }

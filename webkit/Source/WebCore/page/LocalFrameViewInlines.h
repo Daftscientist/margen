@@ -30,25 +30,9 @@
 
 namespace WebCore {
 
-inline void LocalFrameView::incrementVisuallyNonEmptyPixelCount(const IntSize& size)
-{
-    if (m_visuallyNonEmptyPixelCount > visualPixelThreshold)
-        return;
 
-    auto area = size.area<RecordOverflow>() + m_visuallyNonEmptyPixelCount;
-    if (area.hasOverflowed()) [[unlikely]]
-        m_visuallyNonEmptyPixelCount = std::numeric_limits<decltype(m_visuallyNonEmptyPixelCount)>::max();
-    else
-        m_visuallyNonEmptyPixelCount = area;
-}
 
-inline void LocalFrameView::incrementVisuallyNonEmptyCharacterCount(const String& inlineText)
-{
-    if (m_visuallyNonEmptyCharacterCount > visualCharacterThreshold && m_hasReachedSignificantRenderedTextThreshold)
-        return;
 
-    incrementVisuallyNonEmptyCharacterCountSlowCase(inlineText);
-}
 
 inline bool LocalFrameView::hasEnoughContentForVisualMilestones() const
 {

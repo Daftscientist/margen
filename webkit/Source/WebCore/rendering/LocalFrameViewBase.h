@@ -98,7 +98,6 @@ public:
     ~LocalFrameViewBase() override;
     friend class LocalFrameViewLayoutContext;
     Document* document() const { return host().document(); }
-    bool isPainting() const { return m_isPainting; }
     enum class TriggerLayoutOrNot : bool { No, Yes };
     WEBCORE_EXPORT RenderView* NODELETE renderView() const;
     int mapFromLayoutToCSSUnits(LayoutUnit) const;
@@ -201,6 +200,81 @@ public:
     void overrideWidthForCSSLargeViewportUnits(float);
     void resetOverriddenWidthForCSSLargeViewportUnits();
 
+    struct PaintingState {
+        OptionSet<PaintBehavior> paintBehavior;
+        bool isTopLevelPainter;
+        bool isFlatteningPaintOfRootFrame;
+        PaintingState()
+            : paintBehavior()
+            , isTopLevelPainter(false)
+            , isFlatteningPaintOfRootFrame(false)
+        {
+        }
+    };
+#if ASSERT_ENABLED
+    struct AutoPreventLayerAccess {
+        AutoPreventLayerAccess(LocalFrameViewBase* view)
+            : frameView(view)
+            , oldPreventLayerAccess(view && view->layerAccessPrevented())
+        {
+            if (view)
+                view->setLayerAcessPrevented(true);
+        }
+
+        ~AutoPreventLayerAccess()
+        {
+            if (frameView)
+                frameView->setLayerAcessPrevented(oldPreventLayerAccess);
+        }
+
+    private:
+        SingleThreadWeakPtr<LocalFrameViewBase> frameView;
+        bool oldPreventLayerAccess { false };
+    };
+
+    void setLayerAcessPrevented(bool prevented) { m_layerAccessPrevented = prevented; }
+    bool layerAccessPrevented() const { return m_layerAccessPrevented; }
+#else
+    struct AutoPreventLayerAccess {
+        AutoPreventLayerAccess(LocalFrameViewBase*) { }
+    };
+#endif
+    void setNeedsOneShotDrawingSynchronization();
+    void setCannotBlitToWindow();
+    void setIsOverlapped(bool);
+    void setContentIsOpaque(bool);
+    void addSlowRepaintObject(RenderElement&);
+    void removeSlowRepaintObject(RenderElement&);
+    bool NODELETE hasSlowRepaintObject(const RenderElement& renderer) const;
+    bool NODELETE hasSlowRepaintObjects() const;
+    SingleThreadWeakKeyHashSet<RenderElement>* slowRepaintObjects() const LIFETIME_BOUND { return m_slowRepaintObjects.get(); }
+    void addViewportConstrainedObject(RenderLayerModelObject&);
+    void removeViewportConstrainedObject(RenderLayerModelObject&);
+    const SingleThreadWeakHashSet<RenderLayerModelObject>* viewportConstrainedObjects() const LIFETIME_BOUND { return m_viewportConstrainedObjects.get(); }
+    bool hasAnchorPositionedViewportConstrainedObjects() const;
+    void NODELETE clearCachedHasAnchorPositionedViewportConstrainedObjects();
+    WEBCORE_EXPORT void paintContents(GraphicsContext&, const IntRect& dirtyRect, SecurityOriginPaintPolicy = SecurityOriginPaintPolicy::AnyOrigin, RegionContext* = nullptr) final;
+    void willPaintContents(GraphicsContext&, const IntRect& dirtyRect, PaintingState&, RegionContext* = nullptr);
+    void didPaintContents(GraphicsContext&, const IntRect& dirtyRect, PaintingState&);
+    WEBCORE_EXPORT void NODELETE setPaintBehavior(OptionSet<PaintBehavior>);
+    WEBCORE_EXPORT OptionSet<PaintBehavior> NODELETE paintBehavior() const;
+    bool NODELETE isPainting() const;
+    bool hasEverPainted() const { return !!m_lastPaintTime; }
+    void setLastPaintTime(MonotonicTime lastPaintTime) { m_lastPaintTime = lastPaintTime; }
+    static MonotonicTime currentPaintTimeStamp() { return sCurrentPaintTimeStamp; } // returns 0 if not painting
+    void incrementVisuallyNonEmptyCharacterCount(const String&);
+    void incrementVisuallyNonEmptyPixelCount(const IntSize&);
+    bool isVisuallyNonEmpty() const { return m_contentQualifiesAsVisuallyNonEmpty; }
+    WEBCORE_EXPORT void setTracksRepaints(bool);
+    bool isTrackingRepaints() const { return m_isTrackingRepaints; }
+    WEBCORE_EXPORT void resetTrackedRepaints();
+    const Vector<FloatRect>& trackedRepaintRects() const LIFETIME_BOUND { return m_trackedRepaintRects; }
+    String trackedRepaintRectsAsText() const;
+    void addTrackedRepaintRect(const FloatRect&);
+    void NODELETE incrementVisuallyNonEmptyCharacterCountSlowCase(const String&);
+    void repaintContentRectangle(const IntRect&) final;
+    void paintContents(GraphicsContext&, const IntRect& dirtyRect, Node* subtreePaintRoot, SecurityOriginPaintPolicy, RegionContext*);
+
 protected:
     bool m_isPainting { false };
     LocalFrameViewBase();
@@ -217,6 +291,26 @@ protected:
     std::optional<OverrideViewportSize> m_largeViewportSizeOverride;
     bool m_shouldUseDynamicViewportUnitsAsDefault { false };
     Pagination m_pagination;
+    static MonotonicTime sCurrentPaintTimeStamp; // used for detecting decoded resource thrash in the cache
+    std::unique_ptr<SingleThreadWeakKeyHashSet<RenderElement>> m_slowRepaintObjects;
+    MonotonicTime m_lastPaintTime;
+    Vector<FloatRect> m_trackedRepaintRects;
+    OptionSet<PaintBehavior> m_paintBehavior;
+    unsigned m_visuallyNonEmptyCharacterCount { 0 };
+    unsigned m_visuallyNonEmptyPixelCount { 0 };
+    unsigned m_textRendererCountForVisuallyNonEmptyCharacters { 0 };
+    mutable std::optional<bool> m_hasAnchorPositionedViewportConstrainedObjects;
+    static const unsigned visualCharacterThreshold = 200;
+    static const unsigned visualPixelThreshold = 32 * 32;
+    bool m_cannotBlitToWindow { false };
+    bool m_isOverlapped { false };
+    bool m_contentIsOpaque { false };
+    bool m_isTrackingRepaints { false }; // Used for testing.
+    bool m_contentQualifiesAsVisuallyNonEmpty { false };
+    bool m_hasReachedSignificantRenderedTextThreshold { false };
+#if ASSERT_ENABLED
+    bool m_layerAccessPrevented { false };
+#endif
 };
 
 } // namespace WebCore
