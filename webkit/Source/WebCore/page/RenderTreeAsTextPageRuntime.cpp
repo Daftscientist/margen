@@ -26,6 +26,7 @@
 #include "config.h"
 #include "RenderTreeAsText.h"
 #include "Document.h"
+#include "DocumentView.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "PrintContext.h"
