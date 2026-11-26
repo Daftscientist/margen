@@ -21,6 +21,7 @@ public:
     DocumentUIClient& uiClient() final;
     DocumentInteraction& interaction() final;
     LocalFrameViewBase* frameView() const final;
+    Document* document() const final;
     LocalFrame* localFrame() const final;
     void bindDocument(Document&) final;
     void unbindDocument(Document&) final;

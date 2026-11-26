@@ -179,7 +179,7 @@ public:
 
     static const ResourceLoaderOptions& defaultCachedResourceOptions();
 
-    void documentDidFinishLoadEvent();
+    void documentDidFinishLoadEvent() final;
 
 
     KeepaliveRequestTracker& keepaliveRequestTracker() { return m_keepaliveRequestTracker.get(); }

@@ -54,6 +54,7 @@ public:
     virtual DocumentUIClient& uiClient() = 0;
     virtual DocumentInteraction& interaction() = 0;
     virtual LocalFrameViewBase* frameView() const = 0;              // replaces document.view() below page
+    virtual Document* document() const = 0;                         // the frame's current document
     virtual LocalFrame* localFrame() const = 0;                     // opaque back pointer for Document::frame(); never dereferenced below page
 
     // --- document binding (replaces Document's FrameDestructionObserver registration) ---

@@ -72,6 +72,11 @@ LocalFrameViewBase* LocalFrameServices::frameView() const
     return m_frame.view();
 }
 
+Document* LocalFrameServices::document() const
+{
+    return m_frame.document();
+}
+
 LocalFrame* LocalFrameServices::localFrame() const
 {
     return &m_frame;
