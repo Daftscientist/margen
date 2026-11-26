@@ -33,26 +33,18 @@
 #include "DataTransferItemList.h"
 #include "DeprecatedGlobalSettings.h"
 #include "DocumentFragment.h"
-#include "DocumentPage.h"
+#include "DocumentServicesProvider.h"
+#include "LocalFrameViewBase.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
 #include "DragData.h"
-#include "Editor.h"
 #include "FileList.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLImageElement.h"
 #include "HostWindow.h"
 #include "Image.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "NodeDocument.h"
-#include "Page.h"
-#include "PagePasteboardContext.h"
 #include "Pasteboard.h"
 #include "Settings.h"
 #include "StaticPasteboard.h"
-#include "WebContentReader.h"
 #include "WebCorePasteboardFileReader.h"
 #include "markup.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -170,13 +162,13 @@ void DataTransfer::clearData(const String& type)
         m_itemList->didClearStringData(normalizedType);
 }
 
-static String readURLsFromPasteboardAsString(Page* page, Pasteboard& pasteboard, Function<bool(const String&)>&& shouldIncludeURL)
+static String readURLsFromPasteboardAsString(DocumentHost* host, Pasteboard& pasteboard, Function<bool(const String&)>&& shouldIncludeURL)
 {
     StringBuilder urlList;
     auto urlStrings = pasteboard.readAllStrings("text/uri-list"_s);
-    if (page) {
+    if (host) {
         urlStrings = urlStrings.map([&](auto& string) {
-            return page->applyLinkDecorationFiltering(string, LinkDecorationFilteringTrigger::Paste);
+            return host->filterLinkDecoration(string, LinkDecorationFilteringTrigger::Paste);
         });
     }
 
@@ -195,7 +187,7 @@ String DataTransfer::getDataForItem(Document& document, const String& type) cons
     auto lowercaseType = type.trim(isASCIIWhitespace).convertToASCIILowercase();
     if (shouldSuppressGetAndSetDataToAvoidExposingFilePaths()) {
         if (lowercaseType == "text/uri-list"_s) {
-            return readURLsFromPasteboardAsString(protect(document.page()), *m_pasteboard, [] (auto& urlString) {
+            return readURLsFromPasteboardAsString(protect(document.host()), *m_pasteboard, [] (auto& urlString) {
                 return Pasteboard::canExposeURLToDOMWhenPasteboardContainsFiles(urlString);
             });
         }
@@ -230,22 +222,19 @@ String DataTransfer::readStringFromPasteboard(Document& document, const String& 
         return { };
 
     if (!is<StaticPasteboard>(*m_pasteboard) && lowercaseType == textHTMLContentTypeAtom()) {
-        if (!document.frame())
-            return { };
-        WebContentMarkupReader reader { protect(document.frame()).releaseNonNull() };
-        m_pasteboard->read(reader, policy);
-        return reader.takeMarkup();
+        RefPtr host = document.host();
+        return host ? host->readPasteboardMarkup(*m_pasteboard, policy) : String { };
     }
 
     if (!is<StaticPasteboard>(*m_pasteboard) && lowercaseType == "text/uri-list"_s) {
-        return readURLsFromPasteboardAsString(protect(document.page()).get(), *m_pasteboard, [] (auto&) {
+        return readURLsFromPasteboardAsString(protect(document.host()).get(), *m_pasteboard, [] (auto&) {
             return true;
         });
     }
 
     auto string = m_pasteboard->readString(lowercaseType);
-    if (RefPtr page = document.page())
-        return page->applyLinkDecorationFiltering(string, LinkDecorationFilteringTrigger::Paste);
+    if (RefPtr host = document.host())
+        return host->filterLinkDecoration(string, LinkDecorationFilteringTrigger::Paste);
 
     return string;
 }
@@ -311,8 +300,8 @@ void DataTransfer::setDataFromItemList(Document& document, const String& type, c
         sanitizedData = data; // Nothing to sanitize.
 
     if (type == "text/uri-list"_s || type == textPlainContentTypeAtom()) {
-        if (RefPtr page = document.page())
-            sanitizedData = page->applyLinkDecorationFiltering(sanitizedData, LinkDecorationFilteringTrigger::Copy);
+        if (RefPtr host = document.host())
+            sanitizedData = host->filterLinkDecoration(sanitizedData, LinkDecorationFilteringTrigger::Copy);
     }
 
     if (sanitizedData != data)
@@ -542,7 +531,7 @@ void DataTransfer::setDragImage(Ref<Element>&&, int, int)
 
 Ref<DataTransfer> DataTransfer::createForDrag(const Document& document)
 {
-    return adoptRef(*new DataTransfer(StoreMode::ReadWrite, Pasteboard::createForDragAndDrop(PagePasteboardContext::create(document.pageID())), Type::DragAndDropData));
+    return adoptRef(*new DataTransfer(StoreMode::ReadWrite, Pasteboard::createForDragAndDrop(DocumentServicesProvider::current().createPasteboardContext(document.pageID())), Type::DragAndDropData));
 }
 
 Ref<DataTransfer> DataTransfer::createForDragStartEvent(const Document& document)
@@ -624,14 +613,14 @@ DragImageRef DataTransfer::createDragImage(const Document* document, IntPoint& l
     location = m_dragLocation;
 
     if (m_dragImage) {
-        HostWindow* hostWindow = document && document->view() ? protect(document->view())->hostWindow() : nullptr;
+        HostWindow* hostWindow = document && document->frameView() ? protect(document->frameView())->hostWindow() : nullptr;
         auto deviceScaleFactor = document ? document->deviceScaleFactor() : 1.f;
         return createDragImageFromImage(protect(protect(m_dragImage)->image()).get(), ImageOrientation::Orientation::None, hostWindow, deviceScaleFactor);
     }
 
     if (m_dragImageElement) {
-        if (RefPtr frame = m_dragImageElement->document().frame())
-            return createDragImageForNode(*frame, dragImageElement().releaseNonNull());
+        if (RefPtr host = m_dragImageElement->document().host())
+            return host->createDragImageForElement(dragImageElement().releaseNonNull());
     }
 
     // We do not have enough information to create a drag image, use the default icon.

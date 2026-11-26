@@ -27,9 +27,8 @@
 #include "UserTypingGestureIndicator.h"
 
 #include "Document.h"
+#include "DocumentServicesProvider.h"
 #include "Element.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
@@ -52,11 +51,18 @@ Node* UserTypingGestureIndicator::focusedElementAtGestureStart()
 }
 
 UserTypingGestureIndicator::UserTypingGestureIndicator(LocalFrame& frame)
+    : UserTypingGestureIndicator([&]() -> Document* {
+        auto* host = DocumentServicesProvider::current().hostForFrame(&frame);
+        return host ? host->document() : nullptr;
+    }())
+{
+}
+
+UserTypingGestureIndicator::UserTypingGestureIndicator(Document* document)
     : m_previousProcessingUserTypingGesture(s_processingUserTypingGesture)
     , m_previousFocusedNode(focusedNode())
 {
     s_processingUserTypingGesture = true;
-    RefPtr document = frame.document();
     focusedNode() = document ? document->focusedElement() : nullptr;
 }
 
