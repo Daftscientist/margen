@@ -77,6 +77,23 @@ LocalFrame* LocalFrameServices::localFrame() const
     return &m_frame;
 }
 
+LocalFrameServices::~LocalFrameServices() = default;
+
+void LocalFrameServices::bindDocument(Document& document)
+{
+    m_boundDocuments.add(document);
+}
+
+void LocalFrameServices::unbindDocument(Document& document)
+{
+    m_boundDocuments.remove(document);
+}
+
+Vector<Ref<Document>> LocalFrameServices::boundDocuments() const
+{
+    return copyToVectorOf<Ref<Document>>(m_boundDocuments);
+}
+
 bool LocalFrameServices::isMainFrame() const
 {
     return m_frame.isMainFrame();

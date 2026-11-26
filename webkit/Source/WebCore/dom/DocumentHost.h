@@ -56,6 +56,11 @@ public:
     virtual LocalFrameViewBase* frameView() const = 0;              // replaces document.view() below page
     virtual LocalFrame* localFrame() const = 0;                     // opaque back pointer for Document::frame(); never dereferenced below page
 
+    // --- document binding (replaces Document's FrameDestructionObserver registration) ---
+    // A bound document receives Document::hostWillDetachPage()/hostDestroyed() from the frame.
+    virtual void bindDocument(Document&) = 0;
+    virtual void unbindDocument(Document&) = 0;
+
     // --- position in the frame tree ---
     virtual bool isMainFrame() const = 0;
     virtual bool isRootFrame() const = 0;

@@ -5,13 +5,16 @@
 #include <WebCore/StyleEnvironment.h>
 #include <WebCore/DocumentUIClient.h>
 #include <WebCore/DocumentInteraction.h>
+#include <wtf/WeakHashSet.h>
 
 namespace WebCore {
 class LocalFrame;
+class WeakPtrImplWithEventTargetData;
 class LocalFrameServices final : public DocumentHost, public StyleEnvironment, public DocumentUIClient, public DocumentInteraction {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(LocalFrameServices);
 public:
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }
+    ~LocalFrameServices();
     void ref() const final;
     void deref() const final;
     const StyleEnvironment& styleEnvironment() const final;
@@ -19,6 +22,9 @@ public:
     DocumentInteraction& interaction() final;
     LocalFrameViewBase* frameView() const final;
     LocalFrame* localFrame() const final;
+    void bindDocument(Document&) final;
+    void unbindDocument(Document&) final;
+    Vector<Ref<Document>> boundDocuments() const; // LocalFrame delivers the document lifecycle callbacks to these
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
@@ -188,5 +194,6 @@ public:
     bool scrollRectToVisible(const LayoutRect& arg0, const RenderObject& arg1, bool arg2, const ScrollRectToVisibleOptions& arg3) final;
 private:
     LocalFrame& m_frame;
+    WeakHashSet<Document, WeakPtrImplWithEventTargetData> m_boundDocuments;
 };
 }
