@@ -232,7 +232,7 @@ public:
     void removeAllEventListeners() final;
 
     using EventTarget::dispatchEvent;
-    void dispatchEvent(Event&, EventTarget*);
+    void dispatchEvent(Event&, EventTarget*) final;
 
     void dispatchLoadEvent() final;
 
