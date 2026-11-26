@@ -26,6 +26,7 @@
  */
 
 #include "config.h"
+#include "FrameViewHost.h"
 #include "StyleFilterImage.h"
 
 #include "BitmapImage.h"
@@ -143,7 +144,7 @@ RefPtr<WebCore::Image> FilterImage::image(const RenderElement* renderElement, co
     if (!image || image->isNull())
         return &WebCore::Image::nullImage();
 
-    auto preferredFilterRenderingModes = protect(renderer->page())->preferredFilterRenderingModes(destinationContext);
+    auto preferredFilterRenderingModes = renderer->viewHost().preferredFilterRenderingModes(destinationContext);
     auto sourceImageRect = FloatRect { { }, size };
 
     auto renderingOptions(protect(renderer->settings())->showDebugBorders() ? std::make_optional(FilterRenderingOption::ShowDebugOverlay) : std::nullopt);

@@ -32,9 +32,7 @@
 
 #include "CSSFontSelector.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
 #include "ElementAncestorIterator.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementInlines.h"
@@ -47,10 +45,7 @@
 #include "HTMLSlotElement.h"
 #include "HTMLTableElement.h"
 #include "HTMLTextAreaElement.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrameView.h"
 #include "NodeName.h"
-#include "Page.h"
 #include "PathOperation.h"
 #include "PlatformRenderTheme.h"
 #include "RenderBox.h"
@@ -90,6 +85,11 @@
 #if ENABLE(FULLSCREEN_API)
 #include "DocumentFullscreen.h"
 #endif
+
+#include "StyleEnvironment.h"
+
+#include "Pagination.h"
+
 
 namespace WebCore {
 namespace Style {
@@ -211,7 +211,7 @@ static TouchAction computeUsedTouchAction(const Style::ComputedStyle& style, Tou
 bool Adjuster::adjustEventListenerRegionTypesForRootStyle(Style::ComputedStyle& rootStyle, const Document& document)
 {
     auto regionTypes = computeEventListenerRegionTypes(document, rootStyle, document, { });
-    if (RefPtr window = document.window())
+    if (RefPtr window = document.windowEventTarget())
         regionTypes.add(computeEventListenerRegionTypes(document, rootStyle, *window, { }));
 
 #if ENABLE(TOUCH_EVENT_REGIONS)
@@ -299,7 +299,7 @@ OptionSet<EventListenerRegionType> Adjuster::computeEventListenerRegionTypes(con
 #endif
 
 #if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
-    if (document.page() && document.page()->shouldBuildInteractionRegions()) {
+    if (document.styleEnvironment() && document.styleEnvironment()->shouldBuildInteractionRegions()) {
         if (const auto* node = dynamicDowncast<Node>(eventTarget)) {
             if (node->willRespondToMouseClickEventsWithEditability(node->computeEditabilityForMouseClickEvents(&style)))
                 types.add(EventListenerRegionType::MouseClick);
@@ -662,8 +662,12 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
     // Call setStylesForPaginationMode() if a pagination mode is set for any non-root elements. If these
     // styles are specified on a root element, then they will be incorporated in
     // Style::createForm_document.
-    if ((style.overflowY() == Overflow::PagedX || style.overflowY() == Overflow::PagedY) && !(m_element && (m_element->hasTagName(htmlTag) || m_element->hasTagName(bodyTag))))
-        adjustColumnStylesForPaginationMode(style, WebCore::paginationModeForRenderStyle(style));
+    if ((style.overflowY() == Overflow::PagedX || style.overflowY() == Overflow::PagedY) && !(m_element && (m_element->hasTagName(htmlTag) || m_element->hasTagName(bodyTag)))) {
+        auto mode = style.overflowY() == Overflow::PagedX
+            ? (style.writingMode().isAnyLeftToRight() ? PaginationMode::LeftToRightPaginated : PaginationMode::RightToLeftPaginated)
+            : (style.writingMode().isAnyTopToBottom() ? PaginationMode::TopToBottomPaginated : PaginationMode::BottomToTopPaginated);
+        adjustColumnStylesForPaginationMode(style, mode);
+    }
 
 #if ENABLE(WEBKIT_OVERFLOW_SCROLLING_CSS_PROPERTY)
     // Touch overflow scrolling creates a stacking context.
@@ -1206,7 +1210,7 @@ void Adjuster::propagateToDocumentElementAndInitialContainingBlock(Update& updat
         auto newRootStyle = Style::ComputedStyle::clonePtr(document.renderView()->style());
         newRootStyle->setWritingMode(writingMode);
         newRootStyle->setDirection(direction);
-        adjustColumnStylesForPaginationMode(*newRootStyle, document.view()->pagination().mode);
+        adjustColumnStylesForPaginationMode(*newRootStyle, document.styleEnvironment()->viewPagination().mode);
         update.addInitialContainingBlockUpdate(WTF::move(newRootStyle));
     }
 
@@ -1264,7 +1268,7 @@ auto Adjuster::adjustmentForTextAutosizing(const Style::ComputedStyle& style, co
     if (style.textSizeAdjust().isNone())
         return adjustmentForTextAutosizing;
 
-    float initialScale = document->page() ? document->page()->initialScaleIgnoringContentSize() : 1;
+    float initialScale = document->styleEnvironment() ? document->styleEnvironment()->initialScaleIgnoringContentSize() : 1;
     auto adjustLineHeightIfNeeded = [&](auto computedFontSize) {
         auto lineHeight = style.specifiedLineHeight();
         constexpr static unsigned eligibleFontSize = 12;

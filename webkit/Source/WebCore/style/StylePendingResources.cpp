@@ -77,7 +77,7 @@ static void loadPendingImage(Document& document, const Image* image, const Eleme
         }
     }
 
-    const_cast<Image&>(*image).load(document.resourceRequester(), options);
+    const_cast<Image&>(*image).load(protect(document.resourceRequester()), options);
 }
 
 static void loadExternalSVGResource(Document& document, const WTF::URL& url)
@@ -101,7 +101,7 @@ static void loadExternalSVGResource(Document& document, const WTF::URL& url)
 
     CachedResourceRequest request(ResourceRequest(WTF::URL { documentURL }), options);
     request.setInitiatorType(cachedResourceRequestInitiatorTypes().css);
-    RefPtr cachedImage = document.resourceRequester().requestImage(WTF::move(request)).value_or(nullptr);
+    RefPtr cachedImage = protect(document.resourceRequester())->requestImage(WTF::move(request)).value_or(nullptr);
     if (!cachedImage)
         return;
     extensions->addExternalSVGResource(documentURL, *cachedImage, document);

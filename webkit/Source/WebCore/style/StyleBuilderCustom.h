@@ -36,13 +36,10 @@
 #include "CSSValuePair.h"
 #include "CSSValuePool.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "FontCascadeInlines.h"
 #include "FontSelectionValueInlines.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLElement.h"
-#include "LocalFrame.h"
 #include "OpenTypeMathData.h"
 #include "SVGElement.h"
 #include "SVGElementTypeHelpers.h"
@@ -64,6 +61,8 @@
 #include "TextSpacing.h"
 #include "ViewTimeline.h"
 #include <ranges>
+
+#include "StyleEnvironment.h"
 
 namespace WebCore {
 namespace Style {
@@ -327,9 +326,9 @@ inline void BuilderCustom::applyInitialLineHeight(BuilderState& builderState)
 static inline float computeBaseSpecifiedFontSize(const Document& document, const ComputedStyle& style, bool percentageAutosizingEnabled)
 {
     float result = style.specifiedFontSize();
-    auto* frame = document.frame();
-    if (frame && style.textZoom() != TextZoom::Reset)
-        result *= frame->textZoomFactor();
+    auto* environment = document.styleEnvironment();
+    if (environment && style.textZoom() != TextZoom::Reset)
+        result *= environment->textZoomFactor();
     result *= style.usedZoom();
     if (percentageAutosizingEnabled
         && (!document.settings().textAutosizingUsesIdempotentMode() || document.settings().idempotentModeAutosizingOnlyHonorsPercentages()))
