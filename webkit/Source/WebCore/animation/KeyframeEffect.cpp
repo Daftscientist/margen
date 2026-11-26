@@ -44,7 +44,6 @@
 #include "CSSValueKeywords.h"
 #include "CSSValuePool.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
 #include "Element.h"
 #include "ElementRareData.h"
 #include "EventLoop.h"
@@ -52,7 +51,6 @@
 #include "GeometryUtilities.h"
 #include "GraphicsLayerAnimation.h"
 #include "KeyframeEffectStack.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MutableStyleProperties.h"
 #include "PropertyAllowlist.h"
@@ -96,6 +94,10 @@
 #if ENABLE(THREADED_ANIMATIONS)
 #include "AcceleratedEffect.h"
 #endif
+
+#include "LocalFrameViewBase.h"
+
+#include "FrameViewHost.h"
 
 namespace WebCore {
 
@@ -635,11 +637,12 @@ bool KeyframeEffect::forceLayoutIfNeeded()
         return false;
 
     ASSERT(document());
-    RefPtr frameView = document()->view();
+    RefPtr host = document()->host();
+    RefPtr frameView = document()->frameView();
     if (!frameView)
         return false;
 
-    frameView->forceLayout();
+    frameView->host().forceLayout();
     return true;
 }
 
@@ -2613,7 +2616,7 @@ void KeyframeEffect::scheduleAssociatedAcceleratedEffectStackUpdate(const std::o
         return;
 
     ASSERT(document());
-    if (!document()->page())
+    if (!document()->hasHost())
         return;
 
     CheckedPtr timelinesController = document()->timelinesController();
