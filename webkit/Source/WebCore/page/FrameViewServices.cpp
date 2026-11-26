@@ -501,9 +501,9 @@ bool FrameViewServices::isTransparent() const
     RELEASE_ASSERT(localView());
     return localView()->isTransparent();
 }
-void FrameViewServices::updateLayoutAndStyleIfNeededRecursive()
+void FrameViewServices::updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options)
 {
     RELEASE_ASSERT(localView());
-    localView()->updateLayoutAndStyleIfNeededRecursive();
+    localView()->updateLayoutAndStyleIfNeededRecursive(options);
 }
 }

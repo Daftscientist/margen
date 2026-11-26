@@ -31,6 +31,7 @@ namespace WebCore {
 
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
+enum class LayoutOptions : uint8_t;
 enum class FilterRenderingMode : uint8_t;
 
 enum class ScrollbarStyle : uint8_t;
@@ -146,7 +147,7 @@ public:
     virtual FloatRect absoluteToDocumentRect(FloatRect rect, std::optional<float> zoom) const = 0;
     virtual FloatRect documentToClientRect(FloatRect rect) const = 0;
     virtual bool isTransparent() const = 0;
-    virtual void updateLayoutAndStyleIfNeededRecursive() = 0;
+    virtual void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> = { }) = 0;
 };
 
 } // namespace WebCore

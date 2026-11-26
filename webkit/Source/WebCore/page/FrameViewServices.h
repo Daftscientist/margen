@@ -105,7 +105,7 @@ public:
     FloatRect absoluteToDocumentRect(FloatRect rect, std::optional<float> zoom) const final;
     FloatRect documentToClientRect(FloatRect rect) const final;
     bool isTransparent() const final;
-    void updateLayoutAndStyleIfNeededRecursive() final;
+    void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> = { }) final;
 private:
     Ref<Page> protectedPage() const;
     LocalFrameView* localView() const;
