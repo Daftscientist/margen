@@ -26,6 +26,7 @@
 #pragma once
 
 #include <WebCore/Document.h>
+#include <WebCore/FrameDestructionObserverInlines.h>
 #include <WebCore/LocalFrame.h>
 #include <WebCore/LocalFrameView.h>
 
@@ -38,7 +39,8 @@ inline LocalFrameView* LocalFrame::view() const
 
 inline LocalFrameView* Document::view() const
 {
-    return m_frame ? m_frame->view() : nullptr;
+    auto* frame = this->frame();
+    return frame ? frame->view() : nullptr;
 }
 
 }

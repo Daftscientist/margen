@@ -30,11 +30,10 @@
 
 namespace WebCore {
 
+// Page-layer accessor: the page runtime's provider always supplies a CachedResourceLoader as the requester.
 inline CachedResourceLoader& Document::cachedResourceLoader()
 {
-    if (!m_cachedResourceLoader)
-        return ensureCachedResourceLoader();
-    return *m_cachedResourceLoader;
+    return static_cast<CachedResourceLoader&>(resourceRequester());
 }
 
 }
