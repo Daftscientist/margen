@@ -29,7 +29,7 @@
 #include "ContainerNodeInlines.h"
 #include "Font.h"
 #include "FontCascadeInlines.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
 #include "InlineIteratorLineBox.h"
@@ -275,11 +275,11 @@ void RenderTextControlSingleLine::layout()
     if (inputElement().isSearchField())
         RenderThemeIOS::adjustRoundBorderRadius(mutableStyle(), *this);
 #endif
-    if (innerTextSizeChanged && frame().selection().isFocusedAndActive() && document().focusedElement() == &inputElement()) {
+    if (innerTextSizeChanged && editing().isFocusedAndActive() && document().focusedElement() == &inputElement()) {
         // The caps lock indicator was hidden or shown. If it is now visible then it may be occluding
         // the current selection (say, the caret was after the last character in the text field).
         // Schedule an update and reveal of the current selection.
-        frame().selection().setNeedsSelectionUpdate(FrameSelection::RevealSelectionAfterUpdate::Forced);
+        editing().setNeedsSelectionUpdate(RevealSelectionAfterUpdate::Forced);
     }
 }
 

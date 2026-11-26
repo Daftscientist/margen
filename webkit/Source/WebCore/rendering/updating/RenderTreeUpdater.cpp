@@ -26,13 +26,13 @@
 #include "config.h"
 #include "RenderTreeUpdater.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "Element.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
 #include "HTMLSlotElement.h"
 #include "LayoutState.h"
 #include "LayoutTreeBuilder.h"
@@ -529,7 +529,7 @@ void RenderTreeUpdater::createRenderer(Element& element, Style::ComputedStyle&& 
     if (textManipulationController) [[unlikely]]
         textManipulationController->didAddOrCreateRendererForNode(element);
 
-    if (auto* cache = m_document->axObjectCache())
+    if (auto* cache = m_document->ensureAXSink())
         cache->onRendererCreated(element);
 }
 
@@ -627,7 +627,7 @@ void RenderTreeUpdater::createTextRenderer(Text& textNode, const Style::TextUpda
     if (textManipulationController) [[unlikely]]
         textManipulationController->didAddOrCreateRendererForNode(textNode);
 
-    if (CheckedPtr cache = m_document->axObjectCache())
+    if (CheckedPtr cache = m_document->ensureAXSink())
         cache->onRendererCreated(textNode);
 }
 
@@ -809,7 +809,7 @@ static std::optional<DidRepaintAndMarkContainingBlock> repaintAndMarkContainingB
         // If child is the start or end of the selection, then clear the selection to
         // avoid problems of invalid pointers.
         if (renderer->isSelectionBorder())
-            renderer->frame().selection().setNeedsSelectionUpdate();
+            renderer->editing().setNeedsSelectionUpdate(RevealSelectionAfterUpdate::NotForced);
 
         auto* renderElement = dynamicDowncast<RenderElement>(renderer);
         if (!renderElement)
