@@ -21,9 +21,7 @@
 
 #include <WebCore/DocumentPage.h>
 #include <WebCore/FloatQuad.h>
-#include <WebCore/FrameDestructionObserverInlines.h>
-#include <WebCore/LocalFrameInlines.h>
-#include <WebCore/LocalFrameView.h>
+#include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/RenderElement.h>
 #include <WebCore/RenderObject.h>
 #include <WebCore/RenderObjectDocument.h>
@@ -55,7 +53,7 @@ inline bool RenderObject::isTransformed() const
 
 inline LocalFrameViewLayoutContext& RenderObject::layoutContext() const
 {
-    return view().frameView().layoutContext();
+    return document().frameView()->layoutContext();
 }
 
 inline TreeScope& RenderObject::treeScopeForSVGReferences() const
@@ -176,6 +174,6 @@ inline LayoutRect RenderObject::computeRectForRepaint(const LayoutRect& rect, co
     return computeRects({ rect }, repaintContainer, visibleRectContextForRepaint()).clippedOverflowRect;
 }
 
-inline FrameViewHost& RenderObject::viewHost() const { return view().frameView().host(); }
+inline FrameViewHost& RenderObject::viewHost() const { return document().frameView()->host(); }
 
 } // namespace WebCore

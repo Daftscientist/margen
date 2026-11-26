@@ -30,7 +30,7 @@
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
 #include "ContentVisibilityDocumentState.h"
-#include "DocumentView.h"
+#include "LocalFrameViewBase.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
 #include "HTMLAnchorElement.h"
@@ -89,7 +89,6 @@
 #include "RenderView.h"
 #include "ResolvedStyle.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGLengthContext.h"
 #include "SVGRenderSupport.h"
 #include "SVGSVGElement.h"
@@ -104,8 +103,8 @@
 #include "StyleScope.h"
 #include "Styleable.h"
 #include "TextAutoSizing.h"
-#include "TextManipulationController.h"
 #include "ViewTransition.h"
+#include "VisibleSelection.h"
 #include <wtf/MathExtras.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -1050,14 +1049,14 @@ void RenderElement::styleWillChange(Style::Difference diff, const Style::Compute
             newStyleSlowScroll = false;
     }
 
-    if (view().frameView().hasSlowRepaintObject(*this)) {
+    if (document().frameView()->hasSlowRepaintObject(*this)) {
         if (!newStyleSlowScroll)
-            protect(view())->frameView().removeSlowRepaintObject(*this);
+            protect(document().frameView())->removeSlowRepaintObject(*this);
     } else if (newStyleSlowScroll)
-        protect(view())->frameView().addSlowRepaintObject(*this);
+        protect(document().frameView())->addSlowRepaintObject(*this);
 
     if (isDocumentElementRenderer() || isBody())
-        protect(view())->frameView().updateExtendBackgroundIfNecessary();
+        protect(document().frameView())->updateExtendBackgroundIfNecessary();
 }
 
 inline void RenderCounter::rendererStyleChanged(RenderElement& renderer, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle)
@@ -1073,8 +1072,7 @@ void RenderElement::styleDidChange(Style::Difference diff, const Style::Computed
     RefPtr protectedElement = element();
     if (protectedElement && protectedElement->shouldNotifyTextManipulationControllerIfDisplayed() && !isSkippedContent()) {
         protectedElement->clearShouldNotifyTextManipulationControllerIfDisplayed();
-        if (auto* textManipulationController = document().textManipulationControllerIfExists())
-            textManipulationController->didAddOrCreateRendererForNode(*protectedElement);
+        editing().didAddOrCreateRendererForNode(*protectedElement);
     }
 
     auto registerImages = [this](auto* style, auto* oldStyle) {
@@ -1180,7 +1178,7 @@ void RenderElement::styleDidChange(Style::Difference diff, const Style::Computed
                     }
                 }
             }
-            return protect(renderer.view().frameView())->scrollAnchoringController();
+            return protect(renderer.document().frameView())->scrollAnchoringController();
         };
 
         // https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
@@ -1267,7 +1265,7 @@ inline void RenderElement::clearSubtreeLayoutRootIfNeeded() const
     if (renderTreeBeingDestroyed())
         return;
 
-    if (view().frameView().layoutContext().subtreeLayoutRoot() != this)
+    if (document().frameView()->layoutContext().subtreeLayoutRoot() != this)
         return;
 
     // Normally when a renderer is detached from the tree, the appropriate dirty bits get set
@@ -1277,7 +1275,7 @@ inline void RenderElement::clearSubtreeLayoutRootIfNeeded() const
     // This indicates a failure to layout the child, which is why
     // the layout root is still set to |this|. Make sure to clear it
     // since we are getting destroyed.
-    view().frameView().layoutContext().clearSubtreeLayoutRoot();
+    document().frameView()->layoutContext().clearSubtreeLayoutRoot();
 }
 
 void RenderElement::willBeDestroyed()
@@ -1287,7 +1285,7 @@ void RenderElement::willBeDestroyed()
         protect(document())->contentChangeObserver().rendererWillBeDestroyed(protect(*element()));
 #endif
     if (Style::hasImageWithAttachment(m_style.backgroundLayers(), FillAttachment::FixedBackground) && !settings().fixedBackgroundsPaintRelativeToDocument())
-        protect(view())->frameView().removeSlowRepaintObject(*this);
+        protect(document().frameView())->removeSlowRepaintObject(*this);
 
     unregisterForVisibleInViewportCallback();
 
@@ -1717,7 +1715,7 @@ bool RenderElement::borderImageIsLoadedAndCanBeRendered() const
 
 bool RenderElement::mayCauseRepaintInsideViewport(const IntRect* optionalViewportRect) const
 {
-    Ref frameView = view().frameView();
+    Ref frameView = *document().frameView();
     if (frameView->isOffscreen())
         return false;
 
@@ -1740,7 +1738,7 @@ bool RenderElement::isVisibleIgnoringGeometry() const
         return false;
     if (style().usedVisibility() != Visibility::Visible)
         return false;
-    if (protect(view())->frameView().isOffscreen())
+    if (protect(document().frameView())->isOffscreen())
         return false;
 
     return true;
@@ -1803,7 +1801,7 @@ void RenderElement::visibleInViewportStateChanged()
 
 bool RenderElement::isVisibleInViewport() const
 {
-    Ref frameView = view().frameView();
+    Ref frameView = *document().frameView();
     auto visibleRect = frameView->windowToContents(frameView->windowClipRect());
     return isVisibleInDocumentRect(visibleRect);
 }
@@ -1901,12 +1899,8 @@ bool RenderElement::repaintForPausedImageAnimationsIfNeeded(const IntRect& visib
 
     repaint();
 
-    if (RefPtr image = cachedImage.image()) {
-        if (auto* svgImage = dynamicDowncast<SVGImage>(*image))
-            svgImage->scheduleStartAnimation();
-        else
-            image->startAnimation();
-    }
+    if (RefPtr image = cachedImage.image())
+        image->scheduleStartAnimation();
 
     // For directly-composited animated GIFs it does not suffice to call repaint() to resume animation. We need to mark the image as changed.
     if (CheckedPtr modelObject = dynamicDowncast<RenderBoxModelObject>(*this))
@@ -1999,7 +1993,7 @@ Color RenderElement::selectionColor() const
     // If the element is unselectable, or we are only painting the selection,
     // don't override the foreground color with the selection foreground color.
     if (style().usedUserSelect() == UserSelect::None
-        || (view().frameView().paintBehavior().containsAny({ PaintBehavior::SelectionOnly, PaintBehavior::SelectionAndBackgroundsOnly })))
+        || (document().frameView()->paintBehavior().containsAny({ PaintBehavior::SelectionOnly, PaintBehavior::SelectionAndBackgroundsOnly })))
         return Color();
 
     if (auto pseudoStyle = selectionPseudoStyle()) {
@@ -2135,8 +2129,8 @@ bool RenderElement::getLeadingCorner(FloatPoint& point, bool& insideFixed) const
 
     // If the target doesn't have any children or siblings that could be used to calculate the scroll position, we must be
     // at the end of the document. Scroll to the bottom. FIXME: who said anything about scrolling?
-    if (!o && document().view()) {
-        point = FloatPoint(0, protect(document())->view()->contentsHeight());
+    if (!o && document().frameView()) {
+        point = FloatPoint(0, protect(document())->frameView()->contentsHeight());
         return true;
     }
     return false;
@@ -2275,7 +2269,7 @@ void RenderElement::updateOutlineAutoAncestor(bool hasOutlineAuto)
 
 bool RenderElement::hasOutlineAnnotation() const
 {
-    return element() && element()->isLink() && (protect(document())->printing() || (view().frameView().paintBehavior() & PaintBehavior::AnnotateLinks));
+    return element() && element()->isLink() && (protect(document())->printing() || (document().frameView()->paintBehavior() & PaintBehavior::AnnotateLinks));
 }
 
 bool RenderElement::hasSelfPaintingLayer() const
@@ -2403,7 +2397,7 @@ bool RenderElement::isViewTransitionRoot() const
 
 bool RenderElement::checkForRepaintDuringLayout() const
 {
-    if (!everHadLayout() || hasSelfPaintingLayer() || document().view()->layoutContext().needsFullRepaint())
+    if (!everHadLayout() || hasSelfPaintingLayer() || document().frameView()->layoutContext().needsFullRepaint())
         return false;
 
     // Descendants of SVG hidden/resource containers (<defs>, <clipPath>, <mask>, <pattern>)
@@ -2585,7 +2579,7 @@ void RenderElement::repaintOldAndNewPositionsForSVGRenderer() const
             return std::nullopt;
 
         // Don't attempt to update anything during layout - the post-layout phase will invoke RenderLayer::updateLayerPosition(), if necessary.
-        if (document().view()->layoutContext().isInLayout())
+        if (document().frameView()->layoutContext().isInLayout())
             return std::nullopt;
 
         // If no layers are available, always use the renderer based repaint() logic.

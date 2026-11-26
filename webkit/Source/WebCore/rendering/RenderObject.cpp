@@ -27,16 +27,18 @@
 #include "config.h"
 #include "RenderObject.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#if ENABLE(TREE_DEBUGGING)
 #include "AXUtilities.h"
+#endif
 #include "BoundaryPointInlines.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
 #include "EditingInlines.h"
+#if PLATFORM(IOS_FAMILY)
 #include "Editor.h"
+#endif
 #include "ElementAncestorIteratorInlines.h"
 #include "FloatQuad.h"
-#include "FrameSelection.h"
 #include "GeometryUtilities.h"
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
@@ -47,11 +49,9 @@
 #include "LayoutIntegrationCoverage.h"
 #include "LegacyRenderSVGModelObject.h"
 #include "LegacyRenderSVGRoot.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Editing.h"
 #include "OutlinePainter.h"
-#include "Page.h"
 #include "PlatformRenderTheme.h"
 #include "PseudoElement.h"
 #include "ReferencedSVGResources.h"
@@ -86,6 +86,7 @@
 #include "RenderViewTransitionCapture.h"
 #include "RenderWidget.h"
 #include "RenderedPosition.h"
+#include "VisibleUnits.h"
 #include "SVGRenderSupport.h"
 #include "ScrollAnchoringController.h"
 #include "SelectionGeometry.h"
@@ -584,10 +585,10 @@ void RenderObject::clearNeedsLayout(HadSkippedLayout hadSkippedLayout)
 void RenderObject::scheduleLayout(RenderElement* layoutRoot)
 {
     if (auto* renderView = dynamicDowncast<RenderView>(layoutRoot))
-        return protect(renderView->frameView().layoutContext())->scheduleLayout();
+        return protect(renderView->layoutContext())->scheduleLayout();
 
     if (layoutRoot && layoutRoot->isRooted())
-        protect(layoutRoot->view().frameView().layoutContext())->scheduleSubtreeLayout(*layoutRoot);
+        protect(layoutRoot->document().frameView()->layoutContext())->scheduleSubtreeLayout(*layoutRoot);
 }
 
 RenderElement* RenderObject::markContainingBlocksForLayout(RenderElement* layoutRoot)
@@ -1048,7 +1049,7 @@ void RenderObject::issueRepaint(std::optional<LayoutRect> partialRepaintRect, Cl
 
 void RenderObject::repaint(ForceRepaint forceRepaint) const
 {
-    if (view().frameView().layoutContext().repaintsBlocked())
+    if (document().frameView()->layoutContext().repaintsBlocked())
         return;
 
     ASSERT(isDescendantOf(&view()) || is<RenderScrollbarPart>(this) || is<RenderReplica>(this));
@@ -1073,7 +1074,7 @@ void RenderObject::repaintRectangle(const LayoutRect& repaintRect, ClipRepaintTo
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
     auto dirtyRect = repaintRect;
-    dirtyRect.move(view().frameView().layoutContext().layoutDelta());
+    dirtyRect.move(document().frameView()->layoutContext().layoutDelta());
     issueRepaint(dirtyRect, shouldClipToLayer, forceRepaint, additionalRepaintOutsets);
 }
 
@@ -1092,7 +1093,7 @@ void RenderObject::repaintSlowRepaintObject() const
     // If this is the root background, we need to check if there is an extended background rect. If
     // there is, then we should not allow painting to clip to the layer size.
     if (isDocumentElementRenderer() || isBody()) {
-        clipRepaintToLayer = protect(view->frameView())->hasExtendedBackgroundRectForPainting() ? ClipRepaintToLayer::No : ClipRepaintToLayer::Yes;
+        clipRepaintToLayer = protect(view->document().frameView())->hasExtendedBackgroundRectForPainting() ? ClipRepaintToLayer::No : ClipRepaintToLayer::Yes;
         repaintRect = snappedIntRect(view->backgroundRect());
     } else
         repaintRect = snappedIntRect(clippedOverflowRectForRepaint(repaintContainer.get()));
@@ -1652,7 +1653,7 @@ bool RenderObject::participatesInPreserve3D() const
 
 HostWindow* RenderObject::hostWindow() const
 {
-    return view().frameView().root() ? protect(view().frameView().root())->hostWindow() : nullptr;
+    return document().frameView()->root() ? protect(document().frameView()->root())->hostWindow() : nullptr;
 }
 
 bool RenderObject::isRooted() const
@@ -1787,9 +1788,9 @@ bool RenderObject::setCapturedInViewTransition(bool captured)
 void RenderObject::willBeDestroyed()
 {
     ASSERT(!m_parent);
-    ASSERT(renderTreeBeingDestroyed() || !is<RenderElement>(*this) || !view().frameView().hasSlowRepaintObject(downcast<RenderElement>(*this)));
+    ASSERT(renderTreeBeingDestroyed() || !is<RenderElement>(*this) || !document().frameView()->hasSlowRepaintObject(downcast<RenderElement>(*this)));
 
-    if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = document().existingAXObjectCache())
+    if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = document().axSink())
         cache->remove(*this);
 
     setCapturedInViewTransition(false);
@@ -2387,7 +2388,7 @@ ScrollAnchoringController* RenderObject::searchParentChainForScrollAnchoringCont
                 return controller;
         }
     }
-    return protect(renderer.view().frameView())->scrollAnchoringController();
+    return protect(renderer.document().frameView())->scrollAnchoringController();
 }
 
 void RenderObject::RepaintRects::transform(const TransformationMatrix& matrix)

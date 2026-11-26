@@ -475,7 +475,7 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
         if (!shouldPaintBaseBackground)
             baseBgColorUsage = BaseBackgroundColorSkip;
 
-        view().frameView().setContentIsOpaque(isOpaqueRoot);
+        document().frameView()->setContentIsOpaque(isOpaqueRoot);
     }
 
     // Paint the color first underneath all images, culled if background image occludes it.
@@ -492,7 +492,7 @@ template<typename Layer> void BackgroundPainter::paintFillLayerImpl(const Color&
             Color baseColor;
             bool shouldClearBackground = false;
             if ((baseBgColorUsage != BaseBackgroundColorSkip) && isOpaqueRoot) {
-                baseColor = view().frameView().baseBackgroundColor();
+                baseColor = document().frameView()->baseBackgroundColor();
                 if (!baseColor.isVisible())
                     shouldClearBackground = true;
             }
@@ -647,8 +647,8 @@ template<typename Layer> BackgroundImageGeometry BackgroundPainter::calculateFil
         if (renderer.isDocumentElementRenderer()) {
             positioningAreaSize = downcast<RenderBox>(renderer).borderBoxSize() - LayoutSize(left + right, top + bottom);
             positioningAreaSize = LayoutSize(snapSizeToDevicePixel(positioningAreaSize, LayoutPoint(), deviceScaleFactor));
-            if (protect(view)->frameView().hasExtendedBackgroundRectForPainting()) {
-                LayoutRect extendedBackgroundRect = protect(view)->frameView().extendedBackgroundRectForPainting();
+            if (protect(view)->document().frameView()->hasExtendedBackgroundRectForPainting()) {
+                LayoutRect extendedBackgroundRect = protect(view)->document().frameView()->extendedBackgroundRectForPainting();
                 left += (renderer.marginLeft() - extendedBackgroundRect.x());
                 top += (renderer.marginTop() - extendedBackgroundRect.y());
             }
@@ -662,7 +662,7 @@ template<typename Layer> BackgroundImageGeometry BackgroundPainter::calculateFil
         if (renderer.settings().fixedBackgroundsPaintRelativeToDocument())
             viewportRect = view.unscaledDocumentRect();
         else {
-            CheckedRef frameView = view.frameView();
+            CheckedRef frameView = *view.document().frameView();
             bool useFixedLayout = frameView->useFixedLayout() && !frameView->fixedLayoutSize().isEmpty();
 
             if (useFixedLayout) {

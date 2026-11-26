@@ -58,7 +58,7 @@
 #include "InlineRunAndOffset.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LegacyRenderSVGResourceClipper.h"
-#include "LocalFrameViewInlines.h"
+#include "LocalFrameViewBase.h"
 #include "PaintInfo.h"
 #include "PositionedLayoutConstraints.h"
 #include "RenderBlockFlowInlines.h"
@@ -324,7 +324,7 @@ void RenderBox::styleWillChange(Style::Difference diff, const Style::ComputedSty
         view().unregisterPositionTryBox(*this);
 
     if (oldStyle && Style::AnchorPositionEvaluator::isAnchorPositioned(newStyle) != Style::AnchorPositionEvaluator::isAnchorPositioned(*oldStyle))
-        view().frameView().clearCachedHasAnchorPositionedViewportConstrainedObjects();
+        document().frameView()->clearCachedHasAnchorPositionedViewportConstrainedObjects();
 
     RenderBoxModelObject::styleWillChange(diff, newStyle);
 }
@@ -393,7 +393,7 @@ void RenderBox::styleDidChange(Style::Difference diff, const Style::ComputedStyl
 
     if (layer() && oldStyle && oldStyle->scrollbarWidth() != newStyle.scrollbarWidth()) {
         if (isDocElementRenderer)
-            protect(view())->frameView().scrollbarWidthChanged(Style::toPlatform(newStyle.scrollbarWidth()));
+            protect(document().frameView())->scrollbarWidthChanged(Style::toPlatform(newStyle.scrollbarWidth()));
         else if (CheckedPtr scrollableArea = layer()->scrollableArea())
             scrollableArea->scrollbarWidthChanged(Style::toPlatform(newStyle.scrollbarWidth()));
     }
@@ -410,7 +410,7 @@ void RenderBox::styleDidChange(Style::Difference diff, const Style::ComputedStyl
         }
 
         if (isDocElementRenderer)
-            view().frameView().scrollbarColorDidChange(scrollbarColor);
+            document().frameView()->scrollbarColorDidChange(scrollbarColor);
         else if (auto* scrollableArea = layer()->scrollableArea())
             scrollableArea->scrollbarColorDidChange(scrollbarColor);
     }
@@ -429,7 +429,7 @@ void RenderBox::styleDidChange(Style::Difference diff, const Style::ComputedStyl
     bool isBodyRenderer = isBody();
 
     if (isDocElementRenderer || isBodyRenderer) {
-        protect(view())->frameView().recalculateScrollbarOverlayStyle();
+        protect(document().frameView())->recalculateScrollbarOverlayStyle();
         
         if (diff != Style::DifferenceResult::Equal)
             view().compositor().rootOrBodyStyleChanged(*this, oldStyle);
@@ -1022,7 +1022,7 @@ LayoutRect RenderBox::outlineBoundsForRepaint(const RenderLayerModelObject* repa
     
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
-    box.move(view().frameView().layoutContext().layoutDelta());
+    box.move(document().frameView()->layoutContext().layoutDelta());
 
     return LayoutRect(snapRectToDevicePixels(box, protect(document())->deviceScaleFactor()));
 }
@@ -1231,7 +1231,7 @@ void RenderBox::autoscroll(const IntPoint& position)
 bool RenderBox::canAutoscroll() const
 {
     if (isRenderView())
-        return protect(view())->frameView().isScrollable();
+        return protect(document().frameView())->isScrollable();
 
     // Check for a box that can be scrolled in its own right.
     if (canBeScrolledAndHasScrollableArea())
@@ -1245,8 +1245,8 @@ bool RenderBox::canAutoscroll() const
 IntSize RenderBox::calculateAutoscrollDirection(const IntPoint& windowPoint) const
 {
     IntRect box(absoluteBoundingBoxRect());
-    box.moveBy(protect(view())->frameView().scrollPosition());
-    IntRect windowBox = protect(view())->frameView().contentsToWindow(box);
+    box.moveBy(protect(document().frameView())->scrollPosition());
+    IntRect windowBox = protect(document().frameView())->contentsToWindow(box);
 
     IntPoint windowAutoscrollPoint = windowPoint;
 
@@ -2162,7 +2162,7 @@ void RenderBox::imageChanged(WrappedImagePtr image, const IntRect*)
         return;
     }
 
-    if (!view().frameView().layoutContext().isInRenderTreeLayout() && isFloating()) {
+    if (!document().frameView()->layoutContext().isInRenderTreeLayout() && isFloating()) {
         if (RefPtr shapeOutsideImage = style().shapeOutside().image(); shapeOutsideImage && shapeOutsideImage->data() == image) {
             ensureShapeOutsideInfo().markShapeAsDirty();
             markShapeOutsideDependentsForLayout();
@@ -2207,7 +2207,7 @@ void RenderBox::incrementVisuallyNonEmptyPixelCountIfNeeded(const IntSize& size)
     if (didContibuteToVisuallyNonEmptyPixelCount())
         return;
 
-    protect(view())->frameView().incrementVisuallyNonEmptyPixelCount(size);
+    protect(document().frameView())->incrementVisuallyNonEmptyPixelCount(size);
     setDidContibuteToVisuallyNonEmptyPixelCount();
 }
 
@@ -2226,8 +2226,8 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image, const Layers& l
                     layerRenderer = &view();
 
                     auto& renderView = downcast<RenderView>(*layerRenderer);
-                    LayoutUnit rw = protect(renderView)->frameView().contentsWidth();
-                    LayoutUnit rh = protect(renderView)->frameView().contentsHeight();
+                    LayoutUnit rw = protect(renderView.document().frameView())->contentsWidth();
+                    LayoutUnit rh = protect(renderView.document().frameView())->contentsHeight();
 
                     rendererRect = LayoutRect(-layerRenderer->marginLeft(),
                         -layerRenderer->marginTop(),
@@ -2261,9 +2261,9 @@ bool RenderBox::repaintLayerRectsForImage(WrappedImagePtr image, const Layers& l
             // If this is the root background layer, we may need to extend the repaintRect if the FrameView has an
             // extendedBackground. We should only extend the rect if it is already extending the full width or height
             // of the rendererRect.
-            if (drawingRootBackground && protect(view())->frameView().hasExtendedBackgroundRectForPainting()) {
+            if (drawingRootBackground && protect(document().frameView())->hasExtendedBackgroundRectForPainting()) {
                 shouldClipToLayer = false;
-                IntRect extendedBackgroundRect = protect(view())->frameView().extendedBackgroundRectForPainting();
+                IntRect extendedBackgroundRect = protect(document().frameView())->extendedBackgroundRectForPainting();
                 if (rectToRepaint.width() == rendererRect.width()) {
                     rectToRepaint.move(extendedBackgroundRect.x(), 0);
                     rectToRepaint.setWidth(extendedBackgroundRect.width());
@@ -2498,8 +2498,8 @@ LayoutUnit RenderBox::perpendicularContainingBlockLogicalHeight() const
     }
 
     LayoutUnit fillFallbackExtent = containingBlockStyle.writingMode().isHorizontal()
-        ? protect(view())->frameView().layoutSize().height()
-        : protect(view())->frameView().layoutSize().width();
+        ? protect(document().frameView())->layoutSize().height()
+        : protect(document().frameView())->layoutSize().width();
     auto containingBlockHasIndefiniteHeight = [&] {
         // When the containing block's block size is indefinite, the orthogonal
         // child's available inline space is indefinite. Use the viewport fallback
@@ -2535,8 +2535,8 @@ void RenderBox::mapLocalToContainer(const RenderLayerModelObject* ancestorContai
     if (ancestorContainer == this)
         return;
 
-    if (!ancestorContainer && view().frameView().layoutContext().isPaintOffsetCacheEnabled()) {
-        auto* layoutState = view().frameView().layoutContext().layoutState();
+    if (!ancestorContainer && document().frameView()->layoutContext().isPaintOffsetCacheEnabled()) {
+        auto* layoutState = document().frameView()->layoutContext().layoutState();
         LayoutSize offset = layoutState->paintOffset() + locationOffset();
         if (style().hasInFlowPosition() && layer())
             offset += layer()->offsetForInFlowPosition();
@@ -2643,7 +2643,7 @@ auto RenderBox::localRectsForRepaint(RepaintOutlineBounds repaintOutlineBounds) 
     auto overflowRect = visualOverflowRect();
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
-    overflowRect.move(view().frameView().layoutContext().layoutDelta());
+    overflowRect.move(document().frameView()->layoutContext().layoutDelta());
 
     auto rects = RepaintRects { overflowRect };
     if (repaintOutlineBounds == RepaintOutlineBounds::Yes)
@@ -2655,7 +2655,7 @@ auto RenderBox::localRectsForRepaint(RepaintOutlineBounds repaintOutlineBounds) 
 auto RenderBox::computeVisibleRectsUsingPaintOffset(const RepaintRects& rects) const -> RepaintRects
 {
     auto adjustedRects = rects;
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
 
     if (hasLayer() && layer()->transform())
         adjustedRects.transform(*layer()->transform(), protect(document())->deviceScaleFactor());
@@ -2683,7 +2683,7 @@ auto RenderBox::computeVisibleRectsInContainer(const RepaintRects& rects, const 
     // physical coordinate space of the container.
     const Style::ComputedStyle& styleToUse = style();
     // Paint offset cache is only valid for root-relative, non-fixed position repainting
-    if (view().frameView().layoutContext().isPaintOffsetCacheEnabled() && !container && styleToUse.position() != PositionType::Fixed && !context.options.contains(VisibleRectContext::Option::UseEdgeInclusiveIntersection))
+    if (document().frameView()->layoutContext().isPaintOffsetCacheEnabled() && !container && styleToUse.position() != PositionType::Fixed && !context.options.contains(VisibleRectContext::Option::UseEdgeInclusiveIntersection))
         return computeVisibleRectsUsingPaintOffset(rects);
 
     auto adjustedRects = rects;
@@ -3960,12 +3960,12 @@ template<typename SizeType> std::optional<LayoutUnit> RenderBox::computePercenta
     if (updateDescendants == UpdatePercentageHeightDescendants::Yes)
         containingBlock->addPercentHeightDescendant(const_cast<RenderBox&>(*this));
 
-    if (is<RenderView>(containingBlock) && view().frameView().isAutoSizeEnabled()) {
+    if (is<RenderView>(containingBlock) && document().frameView()->isAutoSizeEnabled()) {
         // Dynamic height units like percentage don't play well with autosizing when we don't have a definite viewport size. Let's treat percentage as auto instead.
         return { };
     }
 
-    if (isFlexItem() && view().frameView().layoutContext().isPercentHeightResolveDisabledFor(*this))
+    if (isFlexItem() && document().frameView()->layoutContext().isPercentHeightResolveDisabledFor(*this))
         return { };
 
     auto isOrthogonal = isHorizontal != containingBlock->isHorizontalWritingMode();
@@ -5240,7 +5240,7 @@ void RenderBox::flipForWritingMode(RepaintRects& rects) const
 
 LayoutPoint RenderBox::topLeftLocationWithFlipping() const
 {
-    ASSERT(view().frameView().hasFlippedBlockRenderers());
+    ASSERT(document().frameView()->hasFlippedBlockRenderers());
 
     auto* containerBlock = containingBlock();
     if (!containerBlock || containerBlock == this)
@@ -5518,7 +5518,7 @@ bool RenderBox::hasRelativeLogicalWidth() const
 
 LayoutUnit RenderBox::offsetFromLogicalTopOfFirstPage() const
 {
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
     if ((layoutState && !layoutState->isPaginated()) || (!layoutState && !enclosingFragmentedFlow()))
         return 0;
 
@@ -5626,7 +5626,7 @@ void RenderBox::updateFloatPainterAfterSelfPaintingLayerChange()
 
     // Find the ancestor renderer that is supposed to paint this float now that it is not self painting anymore.
     auto floatingObjectForFloatPainting = [&]() -> FloatingObject* {
-        auto& layoutContext = view().frameView().layoutContext();
+        auto& layoutContext = document().frameView()->layoutContext();
         if (!layoutContext.isInLayout() || layoutContext.subtreeLayoutRoot() != this)
             return nullptr;
 

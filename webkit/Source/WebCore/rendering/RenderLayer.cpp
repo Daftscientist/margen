@@ -53,26 +53,18 @@
 #include "BoxLayoutShape.h"
 #include "CSSFilterRenderer.h"
 #include "CSSPropertyNames.h"
-#include "Chrome.h"
 #include "ContainerNodeInlines.h"
-#include "DebugPageOverlays.h"
 #include "Document.h"
+#include "DebugOverlayRegions.h"
 #include "DocumentMarkerController.h"
-#include "Editor.h"
 #include "Element.h"
 #include "ElementInlines.h"
-#include "EventHandler.h"
 #include "FEColorMatrix.h"
 #include "FEMerge.h"
 #include "FloatConversion.h"
 #include "FloatPoint3D.h"
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
-#include "FocusController.h"
-#include "FrameInlines.h"
-#include "FrameLoader.h"
-#include "FrameSelection.h"
-#include "FrameTree.h"
 #include "Gradient.h"
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
@@ -87,12 +79,9 @@
 #include "LegacyRenderSVGImage.h"
 #include "LegacyRenderSVGResourceClipper.h"
 #include "LegacyRenderSVGRoot.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "OverlapTestRequestClient.h"
-#include "Page.h"
 #include "PlatformMouseEvent.h"
 #include "ReferencedSVGResources.h"
 #include "RenderAncestorIterator.h"
@@ -141,7 +130,7 @@
 #include "Scrollbar.h"
 #include "ScrollbarTheme.h"
 #include "ScrollbarUpdateScope.h"
-#include "ScrollingCoordinator.h"
+#include "ScrollingNodeRegistry.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SourceGraphic.h"
@@ -158,7 +147,6 @@
 #include "TransformPaintScope.h"
 #include "TransformationMatrix.h"
 #include "ViewTransition.h"
-#include "WheelEventTestMonitor.h"
 #include <ranges>
 #include <stdio.h>
 #include <wtf/HexNumber.h>
@@ -397,7 +385,7 @@ RenderLayer::RenderLayer(RenderLayerModelObject& renderer)
 RenderLayer::~RenderLayer()
 {
     if (inResizeMode())
-        renderer().frame().eventHandler().resizeLayerDestroyed();
+        renderer().interaction().resizeLayerDestroyed();
 
     if (m_reflection)
         removeReflection();
@@ -942,7 +930,7 @@ void RenderLayer::collectLayers(std::unique_ptr<Vector<RenderLayer*>>& positiveZ
 
     bool isStacking = isStackingContext();
     bool layerOrDescendantsAreVisible = m_hasVisibleContent || m_alwaysIncludedInZOrderLists || m_hasVisibleDescendant || m_hasAlwaysIncludedInZOrderListsDescendants;
-    layerOrDescendantsAreVisible |= page().hasEverSetVisibilityAdjustment();
+    layerOrDescendantsAreVisible |= viewHost().hasEverSetVisibilityAdjustment();
     // Normal flow layers are just painted by their enclosing layers, so they don't get put in zorder lists.
     if (!isNormalFlowOnly()) {
         if (layerOrDescendantsAreVisible) {
@@ -1339,7 +1327,7 @@ void RenderLayer::recursiveUpdateLayerPositions(OptionSet<UpdateLayerPositionsFl
         // FIXME: Paint offset cache does not work with RenderLayers as there is not a 1-to-1
         // mapping between them and the RenderObjects. It would be neat to enable
         // LayoutState outside the layout() phase and use it here.
-        ASSERT(!renderer().view().frameView().layoutContext().isPaintOffsetCacheEnabled());
+        ASSERT(!renderer().document().frameView()->layoutContext().isPaintOffsetCacheEnabled());
 
         WeakPtr repaintContainer = renderer().containerForRepaint().renderer.get();
 
@@ -2965,7 +2953,7 @@ bool RenderLayer::shouldTryToScrollForScrollIntoView(const ScrollRectToVisibleOp
 
     auto& box = *renderBox();
 
-    if (box.frame().eventHandler().autoscrollInProgress()) {
+    if (box.interaction().autoscrollInProgress()) {
         // The "programmatically" here is misleading; this asks whether the box has scrollable overflow,
         // or is a special case like a form control.
         return box.canBeProgramaticallyScrolled();
@@ -2977,8 +2965,8 @@ bool RenderLayer::shouldTryToScrollForScrollIntoView(const ScrollRectToVisibleOp
 
 void RenderLayer::autoscroll(const IntPoint& positionInWindow)
 {
-    IntPoint currentDocumentPosition = renderer().view().frameView().windowToContents(positionInWindow);
-    LocalFrameView::scrollRectToVisible(LayoutRect(currentDocumentPosition, LayoutSize(1, 1)), renderer(), false, { SelectionRevealMode::Reveal, ScrollAlignment::alignToEdgeIfNeeded, ScrollAlignment::alignToEdgeIfNeeded, ShouldAllowCrossOriginScrolling::Yes });
+    IntPoint currentDocumentPosition = renderer().document().frameView()->windowToContents(positionInWindow);
+    renderer().interaction().scrollRectToVisible(LayoutRect(currentDocumentPosition, LayoutSize(1, 1)), renderer(), false, { SelectionRevealMode::Reveal, ScrollAlignment::alignToEdgeIfNeeded, ScrollAlignment::alignToEdgeIfNeeded, ShouldAllowCrossOriginScrolling::Yes });
 }
 
 bool RenderLayer::canResize() const
@@ -3017,12 +3005,12 @@ void RenderLayer::resize(const PlatformMouseEvent& evt, const LayoutSize& oldOff
     CheckedPtr renderer = downcast<RenderBox>(styledElement->renderer());
 
     Ref document = styledElement->document();
-    if (!document->frame()->eventHandler().mousePressed())
+    if (!document->interaction()->mousePressed())
         return;
 
     float zoomFactor = renderer->style().usedZoom();
 
-    auto absolutePoint = document->view()->windowToContents(evt.position());
+    auto absolutePoint = document->frameView()->windowToContents(evt.position());
     auto localPoint = roundedIntPoint(absoluteToContents(LayoutPoint(absolutePoint)));
 
     LayoutSize newOffset = offsetFromResizeCorner(localPoint);
@@ -3476,9 +3464,9 @@ bool RenderLayer::setupFontSubpixelQuantization(GraphicsContext& context, bool& 
         return false;
 
     bool documentScrollsOnMainThread = [&]() {
-        CheckedRef frameView = renderer().view().frameView();
+        CheckedRef frameView = *renderer().document().frameView();
 #if ENABLE(ASYNC_SCROLLING)
-        if (RefPtr scrollingCoordinator = page().scrollingCoordinator())
+        if (auto* scrollingCoordinator = viewHost().scrollingNodeRegistry())
             return scrollingCoordinator->shouldUpdateScrollLayerPositionSynchronously(frameView);
 #endif
         if (frameView->isScrollableOrRubberbandable())
@@ -3488,7 +3476,7 @@ bool RenderLayer::setupFontSubpixelQuantization(GraphicsContext& context, bool& 
     }();
 
     bool contentScrollsByPainting = box->hasScrollableOverflow() && !usesCompositedScrolling();
-    bool isZooming = !page().chrome().client().hasStablePageScaleFactor();
+    bool isZooming = !viewHost().hasStablePageScaleFactor();
     if (documentScrollsOnMainThread || contentScrollsByPainting || isZooming) {
         didQuantizeFonts = context.shouldSubpixelQuantizeFonts();
         context.setShouldSubpixelQuantizeFonts(false);
@@ -3712,7 +3700,7 @@ void RenderLayer::paintLayerContents(GraphicsContext& context, const LayerPainti
         if (isViewportConstrained())
             return false;
 
-        if (!m_renderer->frame().isMainFrame())
+        if (!m_renderer->viewHost().isMainFrame())
             return false;
 
         return true;
@@ -3800,7 +3788,7 @@ void RenderLayer::paintLayerContents(GraphicsContext& context, const LayerPainti
     bool selectionAndBackgroundsOnly = paintingInfo.paintBehavior.contains(PaintBehavior::SelectionAndBackgroundsOnly);
     bool selectionOnly = paintingInfo.paintBehavior.contains(PaintBehavior::SelectionOnly);
 
-    m_paintFrequencyTracker.track(page().lastRenderingUpdateTimestamp());
+    m_paintFrequencyTracker.track(viewHost().lastRenderingUpdateTimestamp());
 
     LayerFragments layerFragments;
     RenderObject* subtreePaintRootForRenderer = nullptr;
@@ -4487,10 +4475,10 @@ bool RenderLayer::hitTest(const HitTestRequest& request, const HitTestLocation& 
     LayoutRect hitTestArea = renderer().view().documentRect();
     if (!request.ignoreClipping()) {
         const auto& settings = renderer().settings();
-        CheckedRef frameView = renderer().view().frameView();
+        CheckedRef frameView = *renderer().document().frameView();
         if (settings.visualViewportEnabled() && settings.clientCoordinatesRelativeToLayoutViewport()) {
             LayoutRect absoluteLayoutViewportRect = frameView->layoutViewportRect();
-            auto scaleFactor = frameView->frame().frameScaleFactor();
+            auto scaleFactor = frameView->frameScaleFactor();
             if (scaleFactor > 1)
                 absoluteLayoutViewportRect.scale(scaleFactor);
             hitTestArea.intersect(absoluteLayoutViewportRect);
@@ -5235,7 +5223,7 @@ void RenderLayer::calculateClipRects(const ClipRectsContext& clipRectsContext, C
             offset = toLayoutPoint(offsetFromAncestor(clipRectsContext.rootLayer, AdjustForColumns));
 
         if (clipRects.fixed() && &clipRectsContext.rootLayer->renderer() == &renderer().view())
-            offset -= toLayoutSize(renderer().view().frameView().scrollPositionForFixedPosition());
+            offset -= toLayoutSize(renderer().document().frameView()->scrollPositionForFixedPosition());
 
         if (renderer().hasNonVisibleOverflow()) {
             ClipRect newOverflowClip = rendererOverflowClipRectForChildLayers({ }, clipRectsContext.overlayScrollbarSizeRelevancy());
@@ -5317,7 +5305,7 @@ ClipRect RenderLayer::backgroundClipRect(const ClipRectsContext& clipRectsContex
     RenderView& view = renderer().view();
     // Note: infinite clipRects should not be scrolled here, otherwise they will accidentally no longer be considered infinite.
     if (parentRects->fixed() && &clipRectsContext.rootLayer->renderer() == &view && !backgroundClipRect.isInfinite())
-        backgroundClipRect.moveBy(view.frameView().scrollPositionForFixedPosition());
+        backgroundClipRect.moveBy(view.document().frameView()->scrollPositionForFixedPosition());
 
     LOG_WITH_STREAM(ClipRects, stream << "RenderLayer " << this << " backgroundClipRect with context " << clipRectsContext << " returning " << backgroundClipRect);
     return backgroundClipRect;
@@ -5539,7 +5527,7 @@ LayoutRect RenderLayer::localBoundingBox(OptionSet<CalculateLayerBoundsFlag> fla
             // If the root layer becomes composited (e.g. because some descendant with negative z-index is composited),
             // then it has to be big enough to cover the viewport in order to display the background. This is akin
             // to the code in RenderBox::paintRootBoxFillLayers().
-            CheckedRef frameView = renderer().view().frameView();
+            CheckedRef frameView = *renderer().document().frameView();
             result.setWidth(std::max(result.width(), frameView->contentsWidth() - result.x()));
             result.setHeight(std::max(result.height(), frameView->contentsHeight() - result.y()));
         }
@@ -5550,7 +5538,7 @@ LayoutRect RenderLayer::localBoundingBox(OptionSet<CalculateLayerBoundsFlag> fla
 LayoutRect RenderLayer::boundingBox(const RenderLayer* ancestorLayer, const LayoutSize& offsetFromRoot, OptionSet<CalculateLayerBoundsFlag> flags) const
 {
     LayoutRect result = localBoundingBox(flags);
-    if (renderer().view().frameView().hasFlippedBlockRenderers()) {
+    if (renderer().document().frameView()->hasFlippedBlockRenderers()) {
         if (renderer().isRenderBox())
             renderBox()->flipForWritingMode(result);
         else
@@ -5651,7 +5639,7 @@ LayoutRect RenderLayer::calculateLayerBounds(const RenderLayer* ancestorLayer, c
         localBoundingBoxFlags.add(ExcludeFilterOutsetsFromSelfBounds);
 
     LayoutRect boundingBoxRect = localBoundingBox(localBoundingBoxFlags);
-    if (renderer().view().frameView().hasFlippedBlockRenderers()) {
+    if (renderer().document().frameView()->hasFlippedBlockRenderers()) {
         if (CheckedPtr box = dynamicDowncast<RenderBox>(renderer()))
             box->flipForWritingMode(boundingBoxRect);
         else
@@ -6389,7 +6377,7 @@ RenderLayerFilters& RenderLayer::ensureLayerFilters()
     if (m_filters)
         return *m_filters;
     
-    auto scale = page().deviceScaleFactor();
+    auto scale = viewHost().deviceScaleFactor();
     m_filters = RenderLayerFilters::create(*this, { scale, scale });
     return *m_filters;
 }
@@ -6566,7 +6554,7 @@ bool RenderLayer::isBitmapOnly() const
 
 void RenderLayer::simulateFrequentPaint()
 {
-    m_paintFrequencyTracker.track(page().lastRenderingUpdateTimestamp());
+    m_paintFrequencyTracker.track(viewHost().lastRenderingUpdateTimestamp());
 }
 
 void RenderLayer::purgeFrontBufferForTesting()
