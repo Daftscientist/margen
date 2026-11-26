@@ -27,8 +27,9 @@
 
 #include "CaretRectComputation.h"
 #include "CompositionHighlight.h"
+#include "CompositionUnderline.h"
 #include "DocumentMarkerController.h"
-#include "Editor.h"
+#include "DocumentEditing.h"
 #include "EventRegion.h"
 #include "FontCascadeInlines.h"
 #include "GraphicsContext.h"
@@ -202,9 +203,9 @@ TextBoxPainter::TextBoxPainter(const LayoutIntegration::InlineContent& inlineCon
 {
     ASSERT(paintInfo.phase == PaintPhase::Foreground || paintInfo.phase == PaintPhase::Selection || paintInfo.phase == PaintPhase::TextClip || paintInfo.phase == PaintPhase::EventRegion || paintInfo.phase == PaintPhase::Accessibility);
 
-    SUPPRESS_UNCOUNTED_LOCAL auto& editor = m_renderer->frame().editor();
+    SUPPRESS_UNCOUNTED_LOCAL auto& editor = m_renderer->editing();
     m_containsComposition = m_renderer->textNode() && editor.compositionNode() == m_renderer->textNode();
-    m_compositionWithCustomUnderlines = m_containsComposition && editor.compositionUsesCustomUnderlines();
+    m_compositionWithCustomUnderlines = m_containsComposition && !editor.customCompositionUnderlines().isEmpty();
 }
 
 TextBoxPainter::~TextBoxPainter() = default;
@@ -279,7 +280,7 @@ void TextBoxPainter::paint()
         if (m_compositionWithCustomUnderlines)
             paintCompositionUnderlines();
 
-        protect(m_renderer->page())->addRelevantRepaintedObject(m_renderer, enclosingLayoutRect(m_paintRect));
+        m_renderer->viewHost().addRelevantRepaintedObject(m_renderer, enclosingLayoutRect(m_paintRect));
     }
 
     if (glyphRotation) {
@@ -309,8 +310,10 @@ void TextBoxPainter::paintCompositionForeground(const StyledMarkedText& markedTe
         if (!m_containsComposition)
             return false;
 
-        Ref editor = protect(m_renderer->frame())->editor();
-        return editor->compositionUsesCustomHighlights();
+        RefPtr protectedHost = m_document->host();
+        Ref protectedDocument = m_renderer->document();
+        CheckedRef editor = protectedDocument->editing();
+        return !editor->customCompositionHighlights().isEmpty();
     };
 
     if (!hasCompositionCustomHighlights()) {
@@ -321,7 +324,9 @@ void TextBoxPainter::paintCompositionForeground(const StyledMarkedText& markedTe
     // The highlight ranges must be "packed" so that there is no non-empty interval between
     // any two adjacent highlight ranges. This is needed since otherwise, `paintForeground`
     // will not be called in those would-be non-empty intervals.
-    Ref editor = protect(m_renderer->frame())->editor();
+    RefPtr protectedHost = m_document->host();
+    Ref protectedDocument = m_renderer->document();
+    CheckedRef editor = protectedDocument->editing();
     auto highlights = editor->customCompositionHighlights();
 
     Vector<CompositionHighlight> highlightsWithForeground;
@@ -521,9 +526,11 @@ void TextBoxPainter::paintForegroundAndDecorations()
 void TextBoxPainter::paintBackgroundFill()
 {
     if (m_containsComposition && !m_compositionWithCustomUnderlines) {
-        Ref editor = protect(m_renderer->frame())->editor();
+        RefPtr protectedHost = m_document->host();
+        Ref protectedDocument = m_renderer->document();
+        CheckedRef editor = protectedDocument->editing();
 
-        if (editor->compositionUsesCustomHighlights()) {
+        if (!editor->customCompositionHighlights().isEmpty()) {
             for (auto& highlight : editor->customCompositionHighlights()) {
                 if (!highlight.backgroundColor)
                     continue;
@@ -1296,8 +1303,9 @@ void TextBoxPainter::fillCompositionUnderline(float start, float width, const Co
 
 void TextBoxPainter::paintCompositionUnderlines()
 {        
-    Ref protectedFrame = m_renderer->frame();
-    auto& underlines = protectedFrame->editor().customCompositionUnderlines();
+    RefPtr protectedHost = m_document->host();
+    Ref protectedDocument = m_renderer->document();
+    auto& underlines = protectedDocument->editing().customCompositionUnderlines();
     auto underlineCount = underlines.size();
 
     if (!underlineCount)
