@@ -166,7 +166,9 @@ void AnchorScrollAdjuster::addScrollSnapshot(const RenderBox& scroller)
 
 void AnchorScrollAdjuster::addViewportSnapshot(const RenderView& renderView, AnchorScrollAdjuster::Direction direction)
 {
-    CheckedRef view = *renderView.document().frameView();
+    CheckedPtr view = renderView.document().frameView();
+    if (!view)
+        return;
     auto position = view->constrainedScrollPosition(ScrollPosition(view->host().scrollPositionRespectingCustomFixedPosition()));
     m_scrollSnapshots.insert(0, AnchorScrollSnapshot { position });
     m_adjustmentForViewport = direction;
@@ -177,7 +179,9 @@ LayoutSize AnchorScrollAdjuster::adjustmentForViewport(const RenderView& renderV
     if (m_adjustmentForViewport) {
         // Viewport snapshot is stored in the first slot.
         ASSERT(m_scrollSnapshots.size() && !m_scrollSnapshots.first().m_scroller);
-        CheckedRef view = *renderView.document().frameView();
+        CheckedPtr view = renderView.document().frameView();
+        if (!view)
+            return { };
         auto adjustment = m_scrollSnapshots.first().m_scrollSnapshot
             - view->constrainedScrollPosition(IntPoint(view->host().scrollPositionRespectingCustomFixedPosition()));
         adjustment.scale(m_adjustmentForViewport);
@@ -481,9 +485,9 @@ static LayoutRect boxBoundingBoxInContainer(const RenderBoxModelObject& box, con
     auto boxQuadInContainer = box.localToContainerQuad(FloatQuad { box.borderBoundingBox() }, &container, { MapCoordinatesMode::UseTransforms, MapCoordinatesMode::ClampOverscroll }, &wasFixed);
     LayoutRect boundingBox { boxQuadInContainer.boundingBox() };
 
-    if (wasFixed) {
+    if (CheckedPtr view = box.document().frameView(); wasFixed && view) {
         // Undo the scrolling transform applied by RenderView when the box is fixed positioned.
-        boundingBox.moveBy(-box.document().frameView()->host().scrollPositionRespectingCustomFixedPosition());
+        boundingBox.moveBy(-view->host().scrollPositionRespectingCustomFixedPosition());
     }
 
     if (CheckedPtr descendantInline = dynamicDowncast<RenderInline>(&box)) {
@@ -583,8 +587,7 @@ LayoutRect AnchorPositionEvaluator::computeAnchorRectRelativeToContainingBlock(C
     if (&containingBlock == &containingBlock.view()) {
         bool anchoredFixed = isFixed(anchoredBox);
         bool anchorFixed = isFixed(anchor);
-        if (anchoredFixed != anchorFixed) {
-            CheckedRef view = *anchor->document().frameView();
+        if (CheckedPtr view = anchor->document().frameView(); anchoredFixed != anchorFixed && view) {
             auto offset = view->constrainedScrollPosition(ScrollPosition(view->host().scrollPositionRespectingCustomFixedPosition()));
             if (anchoredFixed)
                 anchorBox.moveBy(-offset);
