@@ -40,7 +40,6 @@
 #include "RenderTreeBuilder.h"
 #include "RenderView.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGRenderingContext.h"
 #include "SVGResources.h"
 #include "SVGResourcesCache.h"
@@ -131,7 +130,7 @@ FloatSize LegacyRenderSVGRoot::preferredAspectRatioAsSize() const
 
 bool LegacyRenderSVGRoot::isEmbeddedThroughSVGImage() const
 {
-    return isInSVGImage(protect(svgSVGElement()).ptr());
+    return viewHost().isSVGImage();
 }
 
 bool LegacyRenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const
@@ -208,7 +207,7 @@ void LegacyRenderSVGRoot::layout()
     m_resourcesNeedingToInvalidateClients.clear();
 
     // Arbitrary affine transforms are incompatible with RenderLayoutState.
-    LayoutStateDisabler layoutStateDisabler((*document().frameView()).layoutContext());
+    LayoutStateDisabler layoutStateDisabler(document().frameView()->layoutContext());
 
     bool needsLayout = selfNeedsLayout();
     auto checkForRepaintOverride = !needsLayout ? std::make_optional(LayoutRepainter::CheckForRepaint::No) : std::nullopt;

@@ -43,7 +43,7 @@ auto LegacyRenderSVGResourceSolidColor::applyResource(RenderElement& renderer, c
     ASSERT(context);
     ASSERT(!resourceMode.isEmpty());
 
-    bool isRenderingMask = (*renderer.document().frameView()).paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
+    bool isRenderingMask = renderer.document().frameView()->paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
 
     Style::ColorResolver colorResolver { style };
 
