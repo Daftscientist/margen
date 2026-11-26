@@ -111,6 +111,8 @@ public:
     GraphicsLayer* layerWithDocumentOverlays() final;
     ScrollingNodeRegistry* scrollingNodeRegistry() const final;
     PerformanceLoggingClient* performanceLoggingClient() const final;
+    DebugOverlayVisibility debugOverlayVisibility() const final;
+    void logFilledVisibleFreshTile(unsigned blankPixelCount) final;
     void ensureScrollbarsController(ScrollableArea& arg0, bool arg1) const final;
     void didStartOverflowScroll() final;
     void didEndOverflowScroll() final;

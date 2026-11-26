@@ -156,6 +156,15 @@ public:
     virtual GraphicsLayer* layerWithDocumentOverlays() = 0;
     virtual ScrollingNodeRegistry* scrollingNodeRegistry() const = 0;
     virtual PerformanceLoggingClient* performanceLoggingClient() const = 0;
+    struct DebugOverlayVisibility {
+        bool touchActionRegion;
+        bool wheelEventHandlerRegion;
+        bool touchEventRegion;
+        bool editableElementRegion;
+        bool interactionRegion;
+    };
+    virtual DebugOverlayVisibility debugOverlayVisibility() const = 0;
+    virtual void logFilledVisibleFreshTile(unsigned blankPixelCount) = 0;
     // scrolling (ChromeClient, EventHandler, WheelEventTestMonitor)
     virtual void ensureScrollbarsController(ScrollableArea&, bool update) const = 0;
     virtual void didStartOverflowScroll() = 0;

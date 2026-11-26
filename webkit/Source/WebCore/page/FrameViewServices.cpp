@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "DebugOverlayRegions.h"
+#include "PerformanceLoggingClient.h"
 #include "FrameViewServices.h"
 #include "FrameView.h"
 #include "LocalFrameView.h"
@@ -34,7 +36,6 @@
 #include "FrameLoader.h"
 #include "LocalFrameLoaderClient.h"
 #include "DebugPageOverlays.h"
-#include "PerformanceLoggingClient.h"
 #include "WheelEventTestMonitor.h"
 #include "PageOverlay.h"
 #include "HostWindow.h"
@@ -142,7 +143,7 @@ void FrameViewServices::forEachRenderedDescendantFrameView(NOESCAPE const Functi
 }
 void FrameViewServices::forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const
 {
-    for (RefPtr frame = &protectedPage()->mainFrame(); frame; frame = frame->tree().traverseNext()) {
+    for (RefPtr frame = &m_view.frame().tree().top(); frame; frame = frame->tree().traverseNext()) {
         if (RefPtr local = dynamicDowncast<LocalFrame>(frame); local && local->view())
             callback(*local->view());
     }
@@ -606,4 +607,22 @@ std::optional<SimpleRange> FrameViewServices::rangeForPoint(const IntPoint& arg0
 {
     auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()); return frame ? frame->rangeForPoint(arg0) : std::nullopt;
 }
+FrameViewHost::DebugOverlayVisibility FrameViewServices::debugOverlayVisibility() const
+{
+    auto regions = OptionSet<DebugOverlayRegions>::fromRaw(settings().visibleDebugOverlayRegions());
+    return {
+        regions.contains(DebugOverlayRegions::TouchActionRegion),
+        regions.contains(DebugOverlayRegions::WheelEventHandlerRegion),
+        regions.contains(DebugOverlayRegions::TouchEventRegion),
+        regions.contains(DebugOverlayRegions::EditableElementRegion),
+        regions.contains(DebugOverlayRegions::InteractionRegion),
+    };
+}
+
+void FrameViewServices::logFilledVisibleFreshTile(unsigned blankPixelCount)
+{
+    if (auto* client = performanceLoggingClient())
+        client->logScrollingEvent(PerformanceLoggingClient::ScrollingEvent::FilledTile, MonotonicTime::now(), blankPixelCount);
+}
+
 }
