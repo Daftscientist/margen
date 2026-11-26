@@ -17,10 +17,25 @@
 namespace WebCore {
 
 class Document; class Event;
+class DOMWindow; class LocalDOMWindow;
+class LocalFrameViewBase;
+
+// An event's view may be a local or remote window. Retain it through this
+// interface while keeping the legacy DOMWindow projection opaque to DOM code.
+class EventView : public WTF::AbstractRefCounted {
+public:
+    virtual ~EventView() = default;
+    virtual DOMWindow* domWindow() = 0;
+    virtual Document* eventDocument() const = 0;
+    virtual LocalFrameViewBase* eventFrameView() const = 0;
+};
+
 class CloseWatcherManager; class CustomElementRegistry; class DOMSelection; class EventTarget; class Performance; class VisualViewport;
 class WindowServices : public WTF::AbstractRefCounted {
 public:
     virtual ~WindowServices() = default;
+    virtual EventView& eventView() = 0;
+    virtual LocalDOMWindow* localDOMWindow() = 0; // Opaque compatibility projection.
     virtual EventTarget& eventTarget() = 0;                         // the window as an event target (dispatch, listeners)
     virtual void dispatchLoadEvent() = 0;
     virtual void dispatchEvent(Event&, EventTarget* target) = 0; // Document::dispatchWindowEvent
@@ -31,6 +46,7 @@ public:
     virtual ReducedResolutionSeconds nowTimestamp() const = 0;
     virtual ReducedResolutionSeconds frozenNowTimestamp() const = 0;
     virtual Performance& performance() const = 0;
+    virtual double eventTimestamp(MonotonicTime) const = 0;
     // user activation
     virtual bool hasTransientActivation() const = 0;
     virtual bool consumeTransientActivation() = 0;
@@ -45,5 +61,10 @@ public:
     virtual DOMSelection* getSelection() = 0;
     virtual void printErrorMessage(const String&) const = 0;
 };
+
+inline EventView* eventView(WindowServices* window)
+{
+    return window ? &window->eventView() : nullptr;
+}
 
 } // namespace WebCore

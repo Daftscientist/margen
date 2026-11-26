@@ -96,6 +96,9 @@ public:
     void printErrorMessage(const String& message) const final { DOMWindow::printErrorMessage(message); }
 
     // ContextDestructionObserver.
+    EventView& eventView() final { return *this; }
+    LocalDOMWindow* localDOMWindow() final { return this; }
+    double eventTimestamp(MonotonicTime) const final;
     void ref() const final { DOMWindow::ref(); }
     void deref() const final { DOMWindow::deref(); }
     USING_CAN_MAKE_WEAKPTR(DOMWindow);
