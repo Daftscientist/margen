@@ -46,6 +46,7 @@ public:
     virtual bool shouldDeferImageLoad(const URL&) const = 0;
     virtual void incrementRequestCount(const CachedResource&) = 0;
     virtual void decrementRequestCount(const CachedResource&) = 0;
+    virtual void notifyFinished(const CachedResource&) = 0;
     virtual void clearPreloads(ClearPreloadsMode) = 0;
     virtual void stopUnusedPreloadsTimer() = 0;
     virtual Document* document() const = 0;
