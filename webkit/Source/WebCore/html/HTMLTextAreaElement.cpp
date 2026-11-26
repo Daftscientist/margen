@@ -42,6 +42,7 @@
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P1/P2/P3) lands
 #include "LocalizedStrings.h"
 #include "NodeName.h"
 #include "RenderObjectInlines.h"
