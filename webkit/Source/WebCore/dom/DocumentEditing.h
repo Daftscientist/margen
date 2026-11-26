@@ -30,6 +30,9 @@ class RenderLayer; class Text; class VisibleSelection; struct SimpleRange; class
 class DocumentEditing : public AbstractCanMakeCheckedPtr {
 public:
     virtual ~DocumentEditing() = default;
+    virtual bool hasTextManipulationController() const = 0;
+    virtual void removeTextManipulationNode(Node&) = 0;
+    virtual void didUpdateTextManipulationContent(Text&) = 0;
     // DOM mutation notifications (Document, ContainerNode, CharacterData, Range)
     virtual void nodeWillBeRemoved(Node&) = 0;                      // FrameSelection + DragCaretController
     virtual void textWasReplaced(CharacterData&, unsigned offset, unsigned oldLength, unsigned newLength) = 0;
