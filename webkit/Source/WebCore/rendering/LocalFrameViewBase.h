@@ -295,6 +295,45 @@ public:
     RenderElement* NODELETE rendererForColorScheme() const;
     bool NODELETE isViewForDocumentInFrame() const;
 
+    void updateLayerPositionsAfterOverflowScroll(RenderLayer&);
+    void viewportContentsChanged();
+    ScrollableArea* scrollableAreaForNode(ContainerNode&);
+    bool isFrameViewScrollCorner(const RenderScrollbarPart& scrollCorner) const { return m_scrollCorner.get() == &scrollCorner; }
+    // isScrollable() takes an optional Scrollability parameter that allows the caller to define what they mean by 'scrollable.'
+    enum class Scrollability { Scrollable, ScrollableOrRubberbandable };
+    WEBCORE_EXPORT bool isScrollable(Scrollability definitionOfScrollable = Scrollability::Scrollable);
+    enum ScrollbarModesCalculationStrategy { RulesFromWebContentOnly, AnyRule };
+    void calculateScrollbarModesForLayout(ScrollbarMode& hMode, ScrollbarMode& vMode, ScrollbarModesCalculationStrategy = AnyRule);
+    typedef WeakHashSet<ScrollableArea> ScrollableAreaSet;
+    WEBCORE_EXPORT bool addScrollableArea(ScrollableArea*);
+    WEBCORE_EXPORT bool removeScrollableArea(ScrollableArea*);
+    bool NODELETE containsScrollableArea(ScrollableArea*) const;
+    const ScrollableAreaSet* scrollableAreas() const LIFETIME_BOUND { return m_scrollableAreas.get(); }
+    void addScrollableAreaForAnimatedScroll(ScrollableArea*);
+    void removeScrollableAreaForAnimatedScroll(ScrollableArea*);
+    const ScrollableAreaSet* scrollableAreasForAnimatedScroll() const LIFETIME_BOUND { return m_scrollableAreasForAnimatedScroll.get(); }
+    void updateWidgetPositions();
+    void scheduleUpdateWidgetPositions();
+    void didAddWidgetToRenderTree(Widget&);
+    void willRemoveWidgetFromRenderTree(Widget&);
+    const HashSet<SingleThreadWeakRef<Widget>>& widgetsInRenderTree() const LIFETIME_BOUND { return m_widgetsInRenderTree; }
+    void didChangeScrollOffset();
+    void invalidateScrollbarsForAllScrollableAreas();
+    void addScrollableAreaForScrollAnchoring(ScrollableArea&);
+    void removeScrollableAreaForScrollAnchoring(ScrollableArea&);
+    const ScrollableAreaSet* scrollableAreasForScrollAnchoring() const LIFETIME_BOUND { return m_anchoringScrollableAreas.get(); }
+    void dequeueScrollableAreaForScrollAnchoringUpdate(ScrollableArea&);
+    void queueScrollableAreaForScrollAnchoringUpdate(ScrollableArea&);
+    void clearScrollAnchorsInScrollableAreas();
+    void updateScrollAnchoringBeforeLayoutForScrollableAreas();
+    void adjustScrollAnchoringPositionForScrollableAreas();
+    ScrollAnchoringController* scrollAnchoringController() const final { return m_scrollAnchoringController.get(); }
+    int scrollbarGutterWidth(bool isHorizontalWritingMode = true) const;
+    void applyOverflowToViewport(const RenderElement&, ScrollbarMode& hMode, ScrollbarMode& vMode);
+    void updateWidgetPositionsTimerFired();
+    void scrollableAreaSetChanged();
+    RenderElement* viewportRenderer() const;
+
 protected:
     bool m_isPainting { false };
     LocalFrameViewBase();
@@ -336,6 +375,17 @@ protected:
 #if ENABLE(DARK_MODE_CSS)
     OptionSet<StyleColorOptions> m_styleColorOptions;
 #endif
+    HashSet<SingleThreadWeakRef<Widget>> m_widgetsInRenderTree;
+    RenderPtr<RenderScrollbarPart> m_scrollCorner;
+    Timer m_updateWidgetPositionsTimer;
+    std::unique_ptr<ScrollableAreaSet> m_scrollableAreas;
+    std::unique_ptr<ScrollableAreaSet> m_scrollableAreasForAnimatedScroll;
+    std::unique_ptr<ScrollableAreaSet> m_anchoringScrollableAreas;
+    enum class ViewportRendererType : uint8_t { None, Document, Body };
+    ViewportRendererType m_viewportRendererType { ViewportRendererType::None };
+    ScrollableAreaSet m_scrollableAreasWithScrollAnchoringControllersNeedingUpdate;
+    std::unique_ptr<ScrollAnchoringController> m_scrollAnchoringController;
+    bool m_canHaveScrollbars { true };
 };
 
 } // namespace WebCore

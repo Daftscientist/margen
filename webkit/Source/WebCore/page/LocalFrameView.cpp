@@ -182,7 +182,6 @@ Pagination::Mode paginationModeForRenderStyle(const Style::ComputedStyle& style)
 
 LocalFrameView::LocalFrameView(LocalFrame& frame)
     : m_frame(frame)
-    , m_updateWidgetPositionsTimer(*this, &LocalFrameView::updateWidgetPositionsTimerFired)
     , m_delayedScrollEventTimer(*this, &LocalFrameView::scheduleScrollEvent)
     , m_delayedScrollToFocusedElementTimer(*this, &LocalFrameView::scrollToFocusedElementTimerFired)
     , m_speculativeTilingEnableTimer(*this, &LocalFrameView::speculativeTilingEnableTimerFired)
@@ -242,6 +241,11 @@ LocalFrameView::~LocalFrameView()
     ASSERT(!m_scrollCorner);
 
     ASSERT(m_frame->view() != this || !m_frame->contentRenderer());
+    m_scrollAnchoringController = nullptr;
+    m_updateWidgetPositionsTimer.stop();
+    m_layoutContext.reset();
+    m_layoutContext.deleteDetachedInlineContentNow();
+    m_layoutContext.deleteDetachedRenderersNow();
 }
 
 void LocalFrameView::reset()
@@ -553,79 +557,6 @@ void LocalFrameView::scrollOriginDidChange()
         page->chrome().scrollOriginDidChange(m_frame.get());
 }
 
-void LocalFrameView::applyOverflowToViewport(const RenderElement& renderer, ScrollbarMode& hMode, ScrollbarMode& vMode)
-{
-    // Handle the overflow:hidden/scroll case for the body/html elements.  WinIE treats
-    // overflow:hidden and overflow:scroll on <body> as applying to the document's
-    // scrollbars.  The CSS2.1 draft states that HTML UAs should use the <html> or <body> element and XML/XHTML UAs should
-    // use the root element.
-
-    // To combat the inability to scroll on a page with overflow:hidden on the root when scaled, disregard hidden when
-    // there is a frameScaleFactor that is greater than one on the main frame. Also disregard hidden if there is a
-    // header or footer.
-
-    bool overrideHidden = m_frame->isMainFrame() && ((m_frame->frameScaleFactor() > 1) || headerHeight() || footerHeight());
-
-    Overflow overflowX = renderer.style().overflowX();
-    Overflow overflowY = renderer.style().overflowY();
-
-    if (CheckedPtr renderSVGRoot = dynamicDowncast<RenderSVGRoot>(renderer)) {
-        // FIXME: evaluate if we can allow overflow for these cases too.
-        // Overflow is always hidden when stand-alone SVG documents are embedded.
-        if (renderSVGRoot->isEmbeddedThroughFrameContainingSVGDocument()) {
-            overflowX = Overflow::Hidden;
-            overflowY = Overflow::Hidden;
-        }
-    }
-
-    if (CheckedPtr legacyRenderSVGRoot = dynamicDowncast<LegacyRenderSVGRoot>(renderer)) {
-        // FIXME: evaluate if we can allow overflow for these cases too.
-        // Overflow is always hidden when stand-alone SVG documents are embedded.
-        if (legacyRenderSVGRoot->isEmbeddedThroughFrameContainingSVGDocument()) {
-            overflowX = Overflow::Hidden;
-            overflowY = Overflow::Hidden;
-        }
-    }
-
-    switch (overflowX) {
-    case Overflow::Hidden:
-    case Overflow::Clip:
-        if (overrideHidden)
-            hMode = ScrollbarMode::Auto;
-        else
-            hMode = ScrollbarMode::AlwaysOff;
-        break;
-    case Overflow::Scroll:
-        hMode = ScrollbarMode::AlwaysOn;
-        break;
-    case Overflow::Auto:
-        hMode = ScrollbarMode::Auto;
-        break;
-    default:
-        // Don't set it at all.
-        ;
-    }
-
-    switch (overflowY) {
-    case Overflow::Hidden:
-    case Overflow::Clip:
-        if (overrideHidden)
-            vMode = ScrollbarMode::Auto;
-        else
-            vMode = ScrollbarMode::AlwaysOff;
-        break;
-    case Overflow::Scroll:
-        vMode = ScrollbarMode::AlwaysOn;
-        break;
-    case Overflow::Auto:
-        vMode = ScrollbarMode::Auto;
-        break;
-    default:
-        // Don't set it at all. Values of Overflow::PagedX and Overflow::PagedY are handled by applyPaginationToViewPort().
-        ;
-    }
-}
-
 void LocalFrameView::applyPaginationToViewport()
 {
     RefPtr document = m_frame->document();
@@ -659,61 +590,6 @@ void LocalFrameView::applyPaginationToViewport()
     setPagination(pagination);
 }
 
-void LocalFrameView::calculateScrollbarModesForLayout(ScrollbarMode& hMode, ScrollbarMode& vMode, ScrollbarModesCalculationStrategy strategy)
-{
-    m_viewportRendererType = ViewportRendererType::None;
-
-    if (m_frame->scrollingMode() == ScrollbarMode::AlwaysOff) {
-        hMode = ScrollbarMode::AlwaysOff;
-        vMode = ScrollbarMode::AlwaysOff;
-        return;
-    }  
-    
-    if (m_canHaveScrollbars || strategy == RulesFromWebContentOnly) {
-        hMode = ScrollbarMode::Auto;
-        vMode = ScrollbarMode::Auto;
-    } else {
-        hMode = ScrollbarMode::AlwaysOff;
-        vMode = ScrollbarMode::AlwaysOff;
-    }
-    
-    if (layoutContext().subtreeLayoutRoot())
-        return;
-
-    RefPtr document = m_frame->document();
-    if (!document)
-        return;
-
-    RefPtr documentElement = document->documentElement();
-    if (!documentElement)
-        return;
-
-    RefPtr bodyOrFrameset = document->bodyOrFrameset();
-    CheckedPtr rootRenderer = documentElement->renderer();
-    if (!bodyOrFrameset || !bodyOrFrameset->renderer()) {
-        if (rootRenderer) {
-            applyOverflowToViewport(*rootRenderer, hMode, vMode);
-            m_viewportRendererType = ViewportRendererType::Document;
-        }
-        return;
-    }
-    
-    if (is<HTMLBodyElement>(*bodyOrFrameset) && rootRenderer) {
-        // It's sufficient to just check the X overflow,
-        // since it's illegal to have visible in only one direction.
-        if (rootRenderer->effectiveOverflowX() == Overflow::Visible && is<HTMLHtmlElement>(documentElement)) {
-            CheckedPtr bodyRenderer = bodyOrFrameset->renderer();
-            if (bodyRenderer) {
-                applyOverflowToViewport(*bodyRenderer, hMode, vMode);
-                m_viewportRendererType = ViewportRendererType::Body;
-            }
-        } else {
-            applyOverflowToViewport(*rootRenderer, hMode, vMode);
-            m_viewportRendererType = ViewportRendererType::Document;
-        }
-    }
-}
-
 void LocalFrameView::willRecalcStyle()
 {
     CheckedPtr renderView = this->renderView();
@@ -730,17 +606,6 @@ void LocalFrameView::styleAndRenderTreeDidChange()
         return;
 
     checkAndDispatchDidReachVisuallyNonEmptyState();
-}
-
-void LocalFrameView::invalidateScrollbarsForAllScrollableAreas()
-{
-    if (!m_scrollableAreas)
-        return;
-
-    for (CheckedRef area : *m_scrollableAreas) {
-        CheckedPtr<ScrollableArea> scrollableArea(area);
-        scrollableArea->invalidateScrollbars();
-    }
 }
 
 GraphicsLayer* LocalFrameView::layerForHorizontalScrollbar() const
@@ -2235,26 +2100,6 @@ ScrollPosition LocalFrameView::maximumScrollPosition() const
     return maximumPosition;
 }
 
-void LocalFrameView::viewportContentsChanged()
-{
-    if (!m_frame->view()) {
-        // The frame is being destroyed.
-        return;
-    }
-
-    if (RefPtr page = m_frame->page())
-        page->updateValidationBubbleStateIfNeeded();
-
-    // When the viewport contents changes (scroll, resize, style recalc, layout, ...),
-    // check if we should resume animated images.
-    applyRecursivelyWithVisibleRect([] (LocalFrameView& frameView, const IntRect& visibleRect) {
-        frameView.resumeVisibleImageAnimations(visibleRect);
-
-        if (auto* renderView = frameView.m_frame->contentRenderer())
-            renderView->updateVisibleViewportRect(visibleRect);
-    });
-}
-
 IntRect LocalFrameView::viewRectExpandedByContentInsets() const
 {
     FloatRect viewRect;
@@ -2613,23 +2458,6 @@ void LocalFrameView::scrollElementToRect(const Element& element, const IntRect& 
     int centeringOffsetX = (rect.width() - bounds.width()) / 2;
     int centeringOffsetY = (rect.height() - bounds.height()) / 2;
     setScrollPosition(IntPoint(bounds.x() - centeringOffsetX - rect.x(), bounds.y() - centeringOffsetY - rect.y()));
-}
-
-ScrollableArea* LocalFrameView::scrollableAreaForNode(ContainerNode& node)
-{
-    if (node.isDocumentNode())
-        return this;
-
-    if (CheckedPtr renderer = node.renderer()) {
-        if (auto* renderListBox = dynamicDowncast<RenderListBox>(*renderer))
-            return renderListBox;
-
-        if (CheckedPtr layer = renderer->enclosingLayer()) {
-            if (CheckedPtr scrollableLayer = layer->enclosingScrollableLayer(IncludeSelfOrNot::IncludeSelf, CrossFrameBoundaries::No))
-                return scrollableLayer->scrollableArea();
-        }
-    }
-    return nullptr;
 }
 
 void LocalFrameView::setScrollOffsetWithOptions(std::optional<int> x, std::optional<int> y, const ScrollPositionChangeOptions& options)
@@ -3042,15 +2870,6 @@ void LocalFrameView::delegatedScrollingModeDidChange()
     }
 }
 
-void LocalFrameView::didChangeScrollOffset()
-{
-    if (RefPtr page = m_frame->page()) {
-        page->pageOverlayController().didScrollFrame(m_frame.get());
-    }
-
-    m_frame->loader().client().didChangeScrollOffset();
-}
-
 void LocalFrameView::scrollOffsetChangedViaPlatformWidgetImpl(const ScrollOffset& oldOffset, const ScrollOffset& newOffset)
 {
 #if PLATFORM(COCOA)
@@ -3164,13 +2983,6 @@ void LocalFrameView::updateLayerPositionsAfterScrolling()
             renderView->layer()->updateLayerPositionsAfterDocumentScroll();
         }
     }
-}
-
-void LocalFrameView::updateLayerPositionsAfterOverflowScroll(RenderLayer& layer)
-{
-    layoutContext().flushUpdateLayerPositions();
-    layer.updateLayerPositionsAfterOverflowScroll();
-    scheduleUpdateWidgetPositions();
 }
 
 ScrollingCoordinator* LocalFrameView::scrollingCoordinator() const
@@ -3932,61 +3744,6 @@ void LocalFrameView::performPostLayoutTasks()
         m_frame->eventHandler().scheduleMouseEventTargetUpdateAfterLayout();
 }
 
-void LocalFrameView::addScrollableAreaForScrollAnchoring(ScrollableArea& scrollableArea)
-{
-    if (!m_anchoringScrollableAreas)
-        m_anchoringScrollableAreas = makeUnique<ScrollableAreaSet>();
-
-    m_anchoringScrollableAreas->add(scrollableArea);
-}
-
-void LocalFrameView::removeScrollableAreaForScrollAnchoring(ScrollableArea& scrollableArea)
-{
-    if (m_anchoringScrollableAreas)
-        m_anchoringScrollableAreas->remove(scrollableArea);
-}
-
-void LocalFrameView::dequeueScrollableAreaForScrollAnchoringUpdate(ScrollableArea& scrollableArea)
-{
-    m_scrollableAreasWithScrollAnchoringControllersNeedingUpdate.remove(scrollableArea);
-}
-
-void LocalFrameView::queueScrollableAreaForScrollAnchoringUpdate(ScrollableArea& scrollableArea)
-{
-    m_scrollableAreasWithScrollAnchoringControllersNeedingUpdate.add(scrollableArea);
-}
-
-void LocalFrameView::clearScrollAnchorsInScrollableAreas()
-{
-    clearScrollAnchor();
-    if (!m_anchoringScrollableAreas)
-        return;
-
-    for (CheckedRef scrollableArea : *m_anchoringScrollableAreas)
-        scrollableArea->clearScrollAnchor();
-}
-
-void LocalFrameView::updateScrollAnchoringBeforeLayoutForScrollableAreas()
-{
-    if (CheckedPtr controller = scrollAnchoringController())
-        controller->updateBeforeLayout();
-
-    if (!m_anchoringScrollableAreas)
-        return;
-
-    for (CheckedRef scrollableArea : *m_anchoringScrollableAreas) {
-        if (CheckedPtr controller = scrollableArea->scrollAnchoringController())
-            controller->updateBeforeLayout();
-    }
-}
-
-void LocalFrameView::adjustScrollAnchoringPositionForScrollableAreas()
-{
-    auto scrollableAreasNeedingUpdate = std::exchange(m_scrollableAreasWithScrollAnchoringControllersNeedingUpdate, { });
-    for (auto& scrollableArea : scrollableAreasNeedingUpdate)
-        scrollableArea.adjustScrollAnchoringPosition();
-}
-
 void LocalFrameView::updateAnchorPositionedAfterScroll()
 {
     if (CheckedPtr view = renderView())
@@ -4258,33 +4015,6 @@ void LocalFrameView::setAutoSizeFixedMinimumHeight(int fixedMinimumHeight)
     setNeedsLayoutAfterViewConfigurationChange();
 }
 
-RenderElement* LocalFrameView::viewportRenderer() const
-{
-    if (m_viewportRendererType == ViewportRendererType::None)
-        return nullptr;
-
-    auto* document = m_frame->document();
-    if (!document)
-        return nullptr;
-
-    if (m_viewportRendererType == ViewportRendererType::Document) {
-        auto* documentElement = document->documentElement();
-        if (!documentElement)
-            return nullptr;
-        return documentElement->renderer();
-    }
-
-    if (m_viewportRendererType == ViewportRendererType::Body) {
-        auto* body = document->body();
-        if (!body)
-            return nullptr;
-        return body->renderer();
-    }
-
-    ASSERT_NOT_REACHED();
-    return nullptr;
-}
-
 IntRect LocalFrameView::windowClipRect() const
 {
     ASSERT(m_frame->view() == this);
@@ -4391,46 +4121,6 @@ void LocalFrameView::setVisibleScrollerThumbRect(const IntRect& scrollerThumb)
 
     if (RefPtr page = m_frame->page())
         page->chrome().client().notifyScrollerThumbIsVisibleInRect(scrollerThumb);
-}
-
-bool LocalFrameView::isScrollable(Scrollability definitionOfScrollable)
-{
-    // Check for:
-    // 1) If there an actual overflow.
-    // 2) display:none or visibility:hidden set to self or inherited.
-    // 3) overflow{-x,-y}: hidden;
-    // 4) scrolling: no;
-    if (!didFirstLayout())
-        return false;
-
-#if HAVE(RUBBER_BANDING)
-    bool requiresActualOverflowToBeConsideredScrollable = !m_frame->isMainFrame() || definitionOfScrollable != Scrollability::ScrollableOrRubberbandable;
-#else
-    UNUSED_PARAM(definitionOfScrollable);
-    bool requiresActualOverflowToBeConsideredScrollable = true;
-#endif
-
-    // Covers #1
-    if (requiresActualOverflowToBeConsideredScrollable) {
-        IntSize totalContentsSize = this->totalContentsSize();
-        IntSize visibleContentSize = visibleContentRect(LegacyIOSDocumentVisibleRect).size();
-        if (totalContentsSize.height() <= visibleContentSize.height() && totalContentsSize.width() <= visibleContentSize.width())
-            return false;
-    }
-
-    // Covers #2.
-    RefPtr owner = m_frame->ownerElement();
-    if (owner && (!owner->renderer() || !owner->renderer()->visibleToHitTesting()))
-        return false;
-
-    // Cover #3 and #4.
-    ScrollbarMode horizontalMode;
-    ScrollbarMode verticalMode;
-    calculateScrollbarModesForLayout(horizontalMode, verticalMode, RulesFromWebContentOnly);
-    if (horizontalMode == ScrollbarMode::AlwaysOff && verticalMode == ScrollbarMode::AlwaysOff)
-        return false;
-
-    return true;
 }
 
 bool LocalFrameView::isScrollableOrRubberbandable()
@@ -5100,53 +4790,6 @@ unsigned LocalFrameView::renderLayerPositionUpdateCount()
     return layoutContext().renderLayerPositionUpdateCount();
 }
 
-void LocalFrameView::addScrollableAreaForAnimatedScroll(ScrollableArea* scrollableArea)
-{
-    if (!m_scrollableAreasForAnimatedScroll)
-        m_scrollableAreasForAnimatedScroll = makeUnique<ScrollableAreaSet>();
-    
-    m_scrollableAreasForAnimatedScroll->add(*scrollableArea);
-}
-
-void LocalFrameView::removeScrollableAreaForAnimatedScroll(ScrollableArea* scrollableArea)
-{
-    if (m_scrollableAreasForAnimatedScroll)
-        m_scrollableAreasForAnimatedScroll->remove(*scrollableArea);
-}
-
-bool LocalFrameView::addScrollableArea(ScrollableArea* scrollableArea)
-{
-    if (!m_scrollableAreas)
-        m_scrollableAreas = makeUnique<ScrollableAreaSet>();
-    
-    if (m_scrollableAreas->add(*scrollableArea).isNewEntry) {
-        scrollableAreaSetChanged();
-        return true;
-    }
-
-    return false;
-}
-
-bool LocalFrameView::removeScrollableArea(ScrollableArea* scrollableArea)
-{
-    if (m_scrollableAreas && m_scrollableAreas->remove(*scrollableArea)) {
-        scrollableAreaSetChanged();
-        return true;
-    }
-    return false;
-}
-
-bool LocalFrameView::containsScrollableArea(ScrollableArea* scrollableArea) const
-{
-    return m_scrollableAreas && m_scrollableAreas->contains(*scrollableArea);
-}
-
-void LocalFrameView::scrollableAreaSetChanged()
-{
-    if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
-        scrollingCoordinator->frameViewEventTrackingRegionsChanged(*this);
-}
-
 void LocalFrameView::scrollDidEnd()
 {
     if (!isAwaitingScrollend())
@@ -5456,48 +5099,11 @@ LocalFrame& LocalFrameView::frame() const
     return m_frame;
 }
 
-void LocalFrameView::didAddWidgetToRenderTree(Widget& widget)
-{
-    ASSERT(!m_widgetsInRenderTree.contains(widget));
-    m_widgetsInRenderTree.add(widget);
-}
-
-void LocalFrameView::willRemoveWidgetFromRenderTree(Widget& widget)
-{
-    ASSERT(m_widgetsInRenderTree.contains(widget));
-    m_widgetsInRenderTree.remove(widget);
-}
-
 static Vector<Ref<Widget>> collectAndProtectWidgets(const HashSet<SingleThreadWeakRef<Widget>>& set)
 {
     return WTF::map(set, [](auto& widget) -> Ref<Widget> {
         return widget.get();
     });
-}
-
-void LocalFrameView::updateWidgetPositions()
-{
-    m_updateWidgetPositionsTimer.stop();
-    // updateWidgetPosition() can possibly cause layout to be re-entered (via plug-ins running
-    // scripts in response to NPP_SetWindow, for example), so we need to keep the Widgets
-    // alive during enumeration.
-    for (auto& widget : collectAndProtectWidgets(m_widgetsInRenderTree)) {
-        if (RefPtr renderer = RenderWidget::find(widget)) {
-            auto ignoreWidgetState = renderer->updateWidgetPosition();
-            UNUSED_PARAM(ignoreWidgetState);
-        }
-    }
-}
-
-void LocalFrameView::scheduleUpdateWidgetPositions()
-{
-    if (!m_updateWidgetPositionsTimer.isActive())
-        m_updateWidgetPositionsTimer.startOneShot(0_s);
-}
-
-void LocalFrameView::updateWidgetPositionsTimerFired()
-{
-    updateWidgetPositions();
 }
 
 void LocalFrameView::notifyWidgets(WidgetNotification notification)
@@ -5752,20 +5358,6 @@ void LocalFrameView::scrollbarWidthChanged(ScrollbarWidth width)
 {
     scrollbarsController().scrollbarWidthChanged(width);
     m_needsDeferredScrollbarsUpdate = true;
-}
-
-int LocalFrameView::scrollbarGutterWidth(bool isHorizontalWritingMode) const
-{
-    if (verticalScrollbar() && protect(verticalScrollbar())->isOverlayScrollbar())
-        return 0;
-
-    if (!verticalScrollbar() && !(scrollbarGutterStyle().isAuto() || ScrollbarTheme::theme().usesOverlayScrollbars()) && isHorizontalWritingMode)
-        return ScrollbarTheme::theme().scrollbarThickness(scrollbarWidthStyle());
-
-    if (!verticalScrollbar())
-        return 0;
-
-    return protect(verticalScrollbar())->width();
 }
 
 IntSize LocalFrameView::totalScrollbarSpace() const

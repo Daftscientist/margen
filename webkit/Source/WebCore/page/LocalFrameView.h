@@ -221,7 +221,6 @@ public:
     void cancelScheduledScrolls();
     void scrollToFocusedElementImmediatelyIfNeeded();
     void updateLayerPositionsAfterScrolling() final;
-    void updateLayerPositionsAfterOverflowScroll(RenderLayer&);
     void updateCompositingLayersAfterScrolling() final;
     static WEBCORE_EXPORT bool scrollRectToVisible(const LayoutRect& absoluteRect, const RenderObject&, bool insideFixed, const ScrollRectToVisibleOptions&);
 
@@ -260,7 +259,6 @@ public:
 
     WEBCORE_EXPORT void layoutOrVisualViewportChanged();
 
-    void viewportContentsChanged();
     WEBCORE_EXPORT void resumeVisibleImageAnimationsIncludingSubframes();
 #if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
     void updatePlayStateForAllAnimationsIncludingSubframes();
@@ -367,7 +365,6 @@ public:
     void maintainScrollPositionAtScrollToTextFragmentRange(SimpleRange&);
     WEBCORE_EXPORT void scrollElementToRect(const Element&, const IntRect&);
 
-    ScrollableArea* scrollableAreaForNode(ContainerNode&);
 
     // Coordinate systems:
     //
@@ -399,21 +396,15 @@ public:
 
     // Unlike client coordinates, layout viewport coordinates are affected by page zoom.
 
-    bool isFrameViewScrollCorner(const RenderScrollbarPart& scrollCorner) const { return m_scrollCorner.get() == &scrollCorner; }
 
-    // isScrollable() takes an optional Scrollability parameter that allows the caller to define what they mean by 'scrollable.'
     // Most callers are interested in the default value, Scrollability::Scrollable, which means that there is actually content
     // to scroll to, and a scrollbar that will allow you to access it. In some cases, callers want to know if the FrameView is allowed
     // to rubber-band, which the main frame might be allowed to do even if there is no content to scroll to. In that case,
     // callers use Scrollability::ScrollableOrRubberbandable.
-    enum class Scrollability { Scrollable, ScrollableOrRubberbandable };
-    WEBCORE_EXPORT bool isScrollable(Scrollability definitionOfScrollable = Scrollability::Scrollable);
 
     bool isScrollableOrRubberbandable() final;
     bool hasScrollableOrRubberbandableAncestor() final;
 
-    enum ScrollbarModesCalculationStrategy { RulesFromWebContentOnly, AnyRule };
-    void calculateScrollbarModesForLayout(ScrollbarMode& hMode, ScrollbarMode& vMode, ScrollbarModesCalculationStrategy = AnyRule);
 
     IntPoint lastKnownMousePositionInView() const final;
     bool NODELETE isHandlingWheelEvent() const final;
@@ -432,17 +423,9 @@ public:
     WEBCORE_EXPORT void NODELETE startTrackingRenderLayerPositionUpdates();
     WEBCORE_EXPORT unsigned NODELETE renderLayerPositionUpdateCount();
 
-    typedef WeakHashSet<ScrollableArea> ScrollableAreaSet;
     // Returns whether the scrollable area has just been newly added.
-    WEBCORE_EXPORT bool addScrollableArea(ScrollableArea*);
     // Returns whether the scrollable area has just been removed.
-    WEBCORE_EXPORT bool removeScrollableArea(ScrollableArea*);
-    bool NODELETE containsScrollableArea(ScrollableArea*) const;
-    const ScrollableAreaSet* scrollableAreas() const LIFETIME_BOUND { return m_scrollableAreas.get(); }
     
-    void addScrollableAreaForAnimatedScroll(ScrollableArea*);
-    void removeScrollableAreaForAnimatedScroll(ScrollableArea*);
-    const ScrollableAreaSet* scrollableAreasForAnimatedScroll() const LIFETIME_BOUND { return m_scrollableAreasForAnimatedScroll.get(); }
 
     WEBCORE_EXPORT void addChild(Widget&) final;
     WEBCORE_EXPORT void removeChild(Widget&) final;
@@ -487,13 +470,8 @@ public:
     bool hasFlippedBlockRenderers() const { return m_hasFlippedBlockRenderers; }
     void setHasFlippedBlockRenderers(bool b) { m_hasFlippedBlockRenderers = b; }
 
-    void updateWidgetPositions();
-    void scheduleUpdateWidgetPositions();
 
-    void didAddWidgetToRenderTree(Widget&);
-    void willRemoveWidgetFromRenderTree(Widget&);
 
-    const HashSet<SingleThreadWeakRef<Widget>>& widgetsInRenderTree() const LIFETIME_BOUND { return m_widgetsInRenderTree; }
 
     void notifyAllFramesThatContentAreaWillPaint() const;
 
@@ -510,7 +488,6 @@ public:
 
     float adjustVerticalPageScrollStepForFixedContent(float step) final;
 
-    void didChangeScrollOffset();
 
     void show() final;
     void hide() final;
@@ -529,7 +506,6 @@ public:
     void updateAccessibilityObjectRegions();
     AXObjectCache* axObjectCache() const;
 
-    void invalidateScrollbarsForAllScrollableAreas();
 
     GraphicsLayer* layerForHorizontalScrollbar() const final;
     GraphicsLayer* layerForVerticalScrollbar() const final;
@@ -553,17 +529,8 @@ public:
     std::optional<ScrollbarColor> scrollbarColorStyle() const final;
 
     // overflow:hidden scrollable areas can participate in anchoring, so they need their own set.
-    void addScrollableAreaForScrollAnchoring(ScrollableArea&);
-    void removeScrollableAreaForScrollAnchoring(ScrollableArea&);
-    const ScrollableAreaSet* scrollableAreasForScrollAnchoring() const LIFETIME_BOUND { return m_anchoringScrollableAreas.get(); }
 
-    void dequeueScrollableAreaForScrollAnchoringUpdate(ScrollableArea&);
-    void queueScrollableAreaForScrollAnchoringUpdate(ScrollableArea&);
-    void clearScrollAnchorsInScrollableAreas();
 
-    void updateScrollAnchoringBeforeLayoutForScrollableAreas();
-    void adjustScrollAnchoringPositionForScrollableAreas();
-    ScrollAnchoringController* scrollAnchoringController() const final { return m_scrollAnchoringController.get(); }
 
     void updateAnchorPositionedAfterScroll() final;
 
@@ -574,7 +541,6 @@ public:
     WEBCORE_EXPORT std::optional<FrameIdentifier> NODELETE rootFrameID() const final;
 
     IntSize totalScrollbarSpace() const final;
-    int scrollbarGutterWidth(bool isHorizontalWritingMode = true) const;
     int insetForLeftScrollbarSpace() const final;
 
     TemporarySelectionChange revealRangeWithTemporarySelection(const SimpleRange&, OptionSet<TemporarySelectionOption> extraOptions = { });
@@ -626,7 +592,6 @@ private:
 
     void scrollOffsetChangedViaPlatformWidgetImpl(const ScrollOffset& oldOffset, const ScrollOffset& newOffset) final;
 
-    void applyOverflowToViewport(const RenderElement&, ScrollbarMode& hMode, ScrollbarMode& vMode);
     void applyPaginationToViewport();
 
     void forceLayoutParentViewIfNeeded();
@@ -704,7 +669,6 @@ private:
     void enableSpeculativeTilingIfNeeded();
     void speculativeTilingEnableTimerFired();
 
-    void updateWidgetPositionsTimerFired();
 
     enum class IsRetry : bool { No, Yes };
     bool scrollToTextFragment(IsRetry = IsRetry::No);
@@ -714,7 +678,6 @@ private:
     void scrollToAnchor();
     void scrollToPendingTextFragmentRange();
     void scrollPositionChanged(const ScrollPosition& oldPosition, const ScrollPosition& newPosition);
-    void scrollableAreaSetChanged();
     void scheduleScrollEvent();
     void resetScrollAnchor();
 
@@ -737,7 +700,6 @@ private:
     void removeFromAXObjectCache();
     void notifyWidgets(WidgetNotification);
 
-    RenderElement* viewportRenderer() const;
     
     void willDoLayout(SingleThreadWeakPtr<RenderElement> layoutRoot);
     void didLayout(SingleThreadWeakPtr<RenderElement> layoutRoot, bool canDeferUpdateLayerPositions);
@@ -758,7 +720,6 @@ private:
 
     const Ref<LocalFrame> m_frame;
 
-    HashSet<SingleThreadWeakRef<Widget>> m_widgetsInRenderTree;
 
     HashMap<ScrollingNodeID, WeakPtr<ScrollableArea>> m_scrollingNodeIDToPluginScrollableAreaMap;
 
@@ -770,9 +731,7 @@ private:
     bool m_skipScrollResetOfScrollToTextFragmentRange { false };
 
     // Renderer to hold our custom scroll corner.
-    RenderPtr<RenderScrollbarPart> m_scrollCorner;
 
-    Timer m_updateWidgetPositionsTimer;
     Timer m_delayedScrollEventTimer;
     Timer m_delayedScrollToFocusedElementTimer;
     Timer m_speculativeTilingEnableTimer;
@@ -812,26 +771,18 @@ private:
 
     IntSize m_scrollGeometryContentSize;
 
-    std::unique_ptr<ScrollableAreaSet> m_scrollableAreas;
-    std::unique_ptr<ScrollableAreaSet> m_scrollableAreasForAnimatedScroll;
-    std::unique_ptr<ScrollableAreaSet> m_anchoringScrollableAreas;
 
     OptionSet<LayoutMilestone> m_milestonesPendingPaint;
 
 
-    enum class ViewportRendererType : uint8_t { None, Document, Body };
-    ViewportRendererType m_viewportRendererType { ViewportRendererType::None };
     SelectionRevealMode m_selectionRevealModeForFocusedElement { SelectionRevealMode::DoNotReveal };
-    ScrollableAreaSet m_scrollableAreasWithScrollAnchoringControllersNeedingUpdate;
 
-    std::unique_ptr<ScrollAnchoringController> m_scrollAnchoringController;
 
     std::optional<UserScrollType> m_lastUserScrollType;
     bool m_wasEverScrolledExplicitlyByUser { false };
     bool m_wasEverScrolledExplicitlyByUserBelowTopEdge { false };
 
     bool m_shouldUpdateWhileOffscreen { true };
-    bool m_canHaveScrollbars { true };
     bool m_firstLayoutCallbackPending { false };
 
 
