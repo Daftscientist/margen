@@ -8,6 +8,7 @@
 #include "LocalFrameInlines.h"
 #include "LocalFrame.h"
 #include "RemoteFrame.h"
+#include "RemoteFrameClient.h"
 #include "Page.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
@@ -432,6 +433,18 @@ void FrameViewServices::scheduleCursorUpdate()
 RefPtr<SearchPopupMenu> FrameViewServices::createSearchPopupMenu(PopupMenuClient& arg0) const
 {
     return protectedPage()->chrome().createSearchPopupMenu(arg0);
+}
+std::optional<LayerHostingContextIdentifier> FrameViewServices::remoteLayerHostingContext(const RenderWidget& widget) const
+{
+    RefPtr frame = widget.remoteFrame();
+    return frame ? frame->layerHostingContextIdentifier() : std::nullopt;
+}
+std::optional<String> FrameViewServices::remoteLayerTreeAsText(const RenderWidget& widget, size_t indent, OptionSet<LayerTreeAsTextOptions> options) const
+{
+    RefPtr frame = widget.remoteFrame();
+    if (!frame)
+        return std::nullopt;
+    return frame->client().layerTreeAsText(indent, options);
 }
 VisiblePosition FrameViewServices::visiblePositionForPoint(const IntPoint& arg0) const
 {

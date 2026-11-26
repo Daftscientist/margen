@@ -3,6 +3,7 @@
 #pragma once
 #include <WebCore/DoublePoint.h>
 #include <WebCore/InsetType.h>
+#include <WebCore/LayerHostingContextIdentifier.h>
 
 #include <memory>
 #include <optional>
@@ -31,6 +32,7 @@ namespace WebCore {
 class TiledBacking; class RenderElement; class Settings; class Document;
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
+enum class LayerTreeAsTextOptions : uint16_t;
 enum class FilterRenderingMode : uint8_t;
 
 enum class ScrollbarStyle : uint8_t;
@@ -129,6 +131,8 @@ public:
     virtual DoublePoint lastKnownMousePosition() const = 0;
     virtual void scheduleCursorUpdate() = 0;
     virtual RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient&) const = 0;
+    virtual std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const = 0;
+    virtual std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t indent, OptionSet<LayerTreeAsTextOptions>) const = 0;
     // hit testing helpers that need the frame
     virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const = 0;
     virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;

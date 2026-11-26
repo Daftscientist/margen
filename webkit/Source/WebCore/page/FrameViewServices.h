@@ -90,6 +90,8 @@ public:
     DoublePoint lastKnownMousePosition() const final;
     void scheduleCursorUpdate() final;
     RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient& arg0) const final;
+    std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const final;
+    std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t, OptionSet<LayerTreeAsTextOptions>) const final;
     VisiblePosition visiblePositionForPoint(const IntPoint& arg0) const final;
     std::optional<SimpleRange> rangeForPoint(const IntPoint& arg0) final;
 private:
