@@ -70,6 +70,7 @@ public:
     virtual bool isMainFrame() const = 0;
     virtual bool isRootFrame() const = 0;
     virtual std::optional<FrameIdentifier> frameID() const = 0;
+    virtual bool hasPage() const = 0;
     virtual std::optional<PageIdentifier> pageID() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual Document* parentDocument() const = 0;                   // frame().tree().parent()->document()

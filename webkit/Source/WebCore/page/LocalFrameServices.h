@@ -29,6 +29,7 @@ public:
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
+    bool hasPage() const final;
     std::optional<PageIdentifier> pageID() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
     Document* parentDocument() const final;

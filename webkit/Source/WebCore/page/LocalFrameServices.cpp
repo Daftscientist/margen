@@ -227,6 +227,11 @@ std::optional<FrameIdentifier> LocalFrameServices::frameID() const
     return m_frame.frameID();
 }
 
+bool LocalFrameServices::hasPage() const
+{
+    return !!m_frame.page();
+}
+
 std::optional<PageIdentifier> LocalFrameServices::pageID() const
 {
     RefPtr page = m_frame.page();
