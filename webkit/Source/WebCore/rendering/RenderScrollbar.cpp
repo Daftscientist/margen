@@ -27,10 +27,7 @@
 #include "RenderScrollbar.h"
 
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderObjectInlines.h"
 #include "RenderScrollbarPart.h"
@@ -43,17 +40,17 @@
 
 namespace WebCore {
 
-Ref<Scrollbar> RenderScrollbar::createCustomScrollbar(ScrollableArea& scrollableArea, ScrollbarOrientation orientation, Element* ownerElement, LocalFrame* owningFrame)
+Ref<Scrollbar> RenderScrollbar::createCustomScrollbar(ScrollableArea& scrollableArea, ScrollbarOrientation orientation, Element* ownerElement, LocalFrameViewBase* owningView)
 {
-    return adoptRef(*new RenderScrollbar(scrollableArea, orientation, ownerElement, owningFrame));
+    return adoptRef(*new RenderScrollbar(scrollableArea, orientation, ownerElement, owningView));
 }
 
-RenderScrollbar::RenderScrollbar(ScrollableArea& scrollableArea, ScrollbarOrientation orientation, Element* ownerElement, LocalFrame* owningFrame)
+RenderScrollbar::RenderScrollbar(ScrollableArea& scrollableArea, ScrollbarOrientation orientation, Element* ownerElement, LocalFrameViewBase* owningView)
     : Scrollbar(scrollableArea, orientation, ScrollbarWidth::Auto, RenderScrollbarTheme::renderScrollbarTheme(), true)
     , m_ownerElement(ownerElement)
-    , m_owningFrame(owningFrame)
+    , m_owningView(owningView)
 {
-    ASSERT(ownerElement || owningFrame);
+    ASSERT(ownerElement || owningView);
 
     // FIXME: We need to do this because RenderScrollbar::styleChanged is called as soon as the scrollbar is created.
     relaxAdoptionRequirement();
@@ -78,10 +75,13 @@ RenderScrollbar::~RenderScrollbar() = default;
 
 RenderBox* RenderScrollbar::owningRenderer() const
 {
-    if (RefPtr frame = m_owningFrame.get())
-        return frame->ownerRenderer();
+    if (RefPtr view = m_owningView.get()) {
+        RefPtr protectedHost = view->host().documentHost();
+        return view->host().ownerRenderer();
+    }
 
-    ASSERT(m_ownerElement);
+    if (!m_ownerElement)
+        return nullptr;
     if (auto* renderer = m_ownerElement->renderer())
         return &renderer->enclosingBox();
     return nullptr;
@@ -163,8 +163,8 @@ std::unique_ptr<Style::ComputedStyle> RenderScrollbar::getScrollbarPseudoStyle(S
     // unless explicitly specified as transparent. So we force it.
     // This is because WebKit assumes scrollbar to be always painted and missing background
     // causes visual artifact like non-repainted dirty region.
-    if (result && m_owningFrame && !result->hasBackground()) {
-        RefPtr view = m_owningFrame->view();
+    if (result && m_owningView && !result->hasBackground()) {
+        RefPtr view = m_owningView.get();
         if (view && !view->isTransparent())
             result->setBackgroundColor(Color::white);
     }
