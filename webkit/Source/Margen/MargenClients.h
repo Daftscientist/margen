@@ -13,6 +13,7 @@
 
 namespace Margen {
 
+#if MARGEN_INTERACTION
 // What a picker request carries, as owned data. The page turns it into the C-shaped PickerRequest.
 struct PickerSpec {
     PickerKind kind { PickerKind::File };
@@ -35,6 +36,8 @@ struct PendingPicker {
     std::function<void()> cancel;
 };
 
+#endif // MARGEN_INTERACTION
+
 // What the WebCore clients need from the page that owns them.
 class ClientHost {
 public:
@@ -42,11 +45,13 @@ public:
     virtual PageId pageId() const = 0;
     virtual const HostClient& hostClient() const = 0;
     virtual void viewportSize(int& width, int& height) const = 0;
+#if MARGEN_INTERACTION
     // Registers an open picker and asks the host for it (after the current engine call returns, so that
     // WebCore has finished wiring the chooser it is about to receive). Returns the picker id.
     virtual uint32_t openPicker(PickerSpec&&, PendingPicker&&) = 0;
     // The element side went away: forget the request without calling anything.
     virtual void closePicker(uint32_t id) = 0;
+#endif
     // Queues a host callback to run once the engine call in progress returns to Margen's own code, so the
     // host may reload or destroy the page from inside the callback.
     virtual void deferHostCall(std::function<void()>&&) = 0;
@@ -62,6 +67,7 @@ public:
 
     WebCore::FloatRect windowRect() const override;
     void invalidateContentsAndRootView(const WebCore::IntRect&) override;
+#if MARGEN_INTERACTION
     void setCursor(const WebCore::Cursor&) override;
 
     void elementDidFocus(WebCore::Element&, const WebCore::FocusOptions&) override;
@@ -71,6 +77,7 @@ public:
     RefPtr<WebCore::ColorChooser> createColorChooser(WebCore::ColorChooserClient&, const WebCore::Color&) override;
     RefPtr<WebCore::DateTimeChooser> createDateTimeChooser(WebCore::DateTimeChooserClient&) override;
     void runOpenPanel(WebCore::LocalFrame&, WebCore::FileChooser&) override;
+#endif // MARGEN_INTERACTION
 
 private:
     ClientHost& m_host;

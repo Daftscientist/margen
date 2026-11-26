@@ -21,6 +21,11 @@ BIN=build/htmlcss/bin/margen-view
 mkdir -p build/features build/reftests/fc-cache build/reftests/fonts
 [ -f third_party/wpt/fonts/Ahem.ttf ] || scripts/fetch-wpt.sh >/dev/null
 cp third_party/wpt/fonts/Ahem.ttf build/reftests/fonts/Ahem.ttf
+cp -r third_party/wpt/fonts/CSSTest build/reftests/fonts/   # unique family names, as run-reftests.py
+mkdir -p build/reftests/fonts/ahem-extra   # as run-reftests.py: not the files named after a CSS generic family
+for f in third_party/wpt/fonts/ahem-extra/*; do
+  case "$(basename "$f" | tr A-Z a-z)" in ahem_serif.ttf|ahem_sans-serif.ttf|ahem_monospace.ttf|ahem_cursive.ttf|ahem_fantasy.ttf) ;; *) cp "$f" build/reftests/fonts/ahem-extra/ ;; esac
+done
 cat > build/features/fonts.conf <<EOF
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">

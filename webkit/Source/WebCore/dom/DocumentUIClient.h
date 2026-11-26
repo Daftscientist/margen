@@ -26,6 +26,7 @@ class PopupOpeningObserver; class SearchPopupMenu; struct FocusOptions;
 class DocumentUIClient {
 public:
     virtual ~DocumentUIClient() = default;
+    virtual void animationDidFinishForElement(Element&) = 0;
     // form-control UI
     virtual RefPtr<PopupMenu> createPopupMenu(PopupMenuClient&) const = 0;
     virtual RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient&) const = 0;

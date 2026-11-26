@@ -42,6 +42,19 @@
 namespace WebCore {
 Ref<Page> FrameViewServices::protectedPage() const { return *m_view.frame().page(); }
 LocalFrameView* FrameViewServices::localView() const { return dynamicDowncast<LocalFrameView>(m_view); }
+void FrameViewServices::forceLayout()
+{
+    if (auto* view = localView())
+        view->forceLayout();
+}
+
+LayoutPoint FrameViewServices::scrollPositionRespectingCustomFixedPosition() const
+{
+    if (auto* view = localView())
+        return view->scrollPositionRespectingCustomFixedPosition();
+    return { };
+}
+
 bool FrameViewServices::isMainFrame() const
 {
     return m_view.frame().isMainFrame();

@@ -2,7 +2,8 @@
 // Copyright (c) 2026 Margen contributors
 
 // margen_snapshot: print a snapshot of an HTML file, for inspection and scripting.
-// Usage: margen_snapshot [--size WxH] [--sections tree,boxes,styles,fragments|all] [--format json|text|bin] file.html
+// Usage: margen_snapshot [--size WxH] [--root DIR] [--sections tree,boxes,styles,fragments|all] [--format json|text|bin] file.html
+//   --root DIR      file.html is relative to DIR and loads at http://web-platform.test (root-relative URLs work)
 //   --format text   the layout text (what Page::dumpLayout() returns)
 //   --format bin    FlatBuffers bytes on stdout (pipe it to a file)
 
@@ -19,7 +20,7 @@
 int main(int argc, char** argv)
 {
     int width = 800, height = 600;
-    std::string sections = "tree,boxes", format = "json", input;
+    std::string sections = "tree,boxes", format = "json", input, root;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--size") && i + 1 < argc)
             std::sscanf(argv[++i], "%dx%d", &width, &height);
@@ -27,6 +28,8 @@ int main(int argc, char** argv)
             sections = argv[++i];
         else if (!std::strcmp(argv[i], "--format") && i + 1 < argc)
             format = argv[++i];
+        else if (!std::strcmp(argv[i], "--root") && i + 1 < argc)
+            root = argv[++i];
         else
             input = argv[i];
     }
@@ -49,7 +52,9 @@ int main(int argc, char** argv)
             mask |= Margen::SnapshotFragments;
     }
 
-    std::ifstream file(input, std::ios::binary);
+    // With --root the input is relative to it and loads at the WPT virtual origin, exactly as margen_render
+    // and margen_reftest do (root-relative URLs such as /fonts/Ahem.ttf resolve under the root).
+    std::ifstream file(root.empty() ? input : root + "/" + input, std::ios::binary);
     if (!file) {
         std::fprintf(stderr, "cannot read %s\n", input.c_str());
         return 2;
@@ -57,9 +62,17 @@ int main(int argc, char** argv)
     std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 
     Margen::Engine& engine = Margen::toolEngine();
-    Margen::setResourceProvider(Margen::makeFileProvider("", ""));
+    std::string url;
+    if (root.empty()) {
+        Margen::setResourceProvider(Margen::makeFileProvider("", ""));
+        url = "file://" + std::filesystem::absolute(input).string();
+    } else {
+        Margen::setResourceProvider(Margen::makeFileProvider(std::filesystem::absolute(root).string(), "http://web-platform.test"));
+        url = "http://web-platform.test/" + input;
+    }
     auto page = engine.createPage("snapshot", width, height, 1.0f);
-    std::string url = "file://" + std::filesystem::absolute(input).string();
+    if (!root.empty())
+        page->setForceStandardsMode(false); // as the reftest tools: native quirks handling
     if (!page->loadHTML(content, url, Margen::mimeTypeForPath(input))) {
         std::fprintf(stderr, "cannot load document\n");
         return 1;

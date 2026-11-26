@@ -66,7 +66,7 @@ private:
 
     bool canRender(const RenderElement*, float multiplier) const final;
     bool isPending() const final { return m_isPending; }
-    void load(CachedResourceLoader&, const ResourceLoaderOptions&) final;
+    void load(ResourceRequester&, const ResourceLoaderOptions&) final;
     bool isLoaded(const RenderElement*) const final;
     bool errorOccurred() const final;
     FloatSize imageSize(const RenderElement*, float multiplier, WebCore::CachedImage::SizeType = WebCore::CachedImage::UsedSize) const final;
