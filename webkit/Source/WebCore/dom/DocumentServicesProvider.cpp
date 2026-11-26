@@ -31,6 +31,7 @@ class NullDocumentEditing final : public DocumentEditing, public CanMakeCheckedP
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(NullDocumentEditing);
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullDocumentEditing>);
+    void didAddOrCreateRendererForNode(Node&) final { }
     void nodeWillBeRemoved(Node& arg0) final {  }
     void textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3) final {  }
     void updateFromAssociatedLiveRange() final {  }

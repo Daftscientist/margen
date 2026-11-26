@@ -31,6 +31,7 @@ class DocumentEditing : public AbstractCanMakeCheckedPtr {
 public:
     virtual ~DocumentEditing() = default;
     // DOM mutation notifications (Document, ContainerNode, CharacterData, Range)
+    virtual void didAddOrCreateRendererForNode(Node&) = 0;
     virtual void nodeWillBeRemoved(Node&) = 0;                      // FrameSelection + DragCaretController
     virtual void textWasReplaced(CharacterData&, unsigned offset, unsigned oldLength, unsigned newLength) = 0;
     virtual void updateFromAssociatedLiveRange() = 0;
