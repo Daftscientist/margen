@@ -22,6 +22,7 @@ public:
     Document* currentDocument() const final;
     String displayStringModifiedByEncoding(const String&) const final;
     bool hasLocalDataForURL(const URL&) const final;
+    bool canDisplayURL(const Document&, const URL&) const final;
     VisiblePosition visiblePositionForPoint(const IntPoint&) const final;
     std::optional<SimpleRange> rangeForPoint(const IntPoint&) final;
     bool isMainFrame() const final;

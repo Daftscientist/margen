@@ -63,6 +63,7 @@ public:
     virtual Document* currentDocument() const = 0;
     virtual String displayStringModifiedByEncoding(const String&) const = 0;
     virtual bool hasLocalDataForURL(const URL&) const = 0;
+    virtual bool canDisplayURL(const Document&, const URL&) const = 0;
     virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const = 0;
     virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;
 

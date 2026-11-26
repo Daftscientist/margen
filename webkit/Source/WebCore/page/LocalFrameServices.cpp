@@ -13,6 +13,9 @@
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "Document.h"
+#include "DocumentSecurityOrigin.h"
+#include "SecurityOrigin.h"
+#include "OriginAccessPatterns.h"
 #include "DocumentView.h"
 #include "DocumentPage.h"
 #include "DocumentLoader.h"
@@ -84,6 +87,10 @@ Document* LocalFrameServices::currentDocument() const
 String LocalFrameServices::displayStringModifiedByEncoding(const String& text) const
 {
     return m_frame.displayStringModifiedByEncoding(text);
+}
+bool LocalFrameServices::canDisplayURL(const Document& document, const URL& url) const
+{
+    return protect(document.securityOrigin())->canDisplay(url, OriginAccessPatternsForWebProcess::singleton());
 }
 bool LocalFrameServices::hasLocalDataForURL(const URL& url) const
 {
