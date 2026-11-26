@@ -101,6 +101,11 @@ Vector<Ref<Document>> LocalFrameServices::boundDocuments() const
     return copyToVectorOf<Ref<Document>>(m_boundDocuments);
 }
 
+bool LocalFrameServices::isDescendantOfFrameOwnerContent(const HTMLFrameOwnerElement& owner) const
+{
+    return m_frame.tree().isDescendantOf(owner.contentFrame());
+}
+
 Document* LocalFrameServices::openerDocument() const
 {
     if (auto* opener = dynamicDowncast<LocalFrame>(m_frame.opener()))

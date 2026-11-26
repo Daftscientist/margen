@@ -95,6 +95,7 @@ public:
     void updateIsPlayingMedia() final;
     MediaProducerMutedStateFlags mutedState() const final;
     void addConsoleMessage(MessageSource arg0, MessageLevel arg1, const String& arg2) final;
+    bool isDescendantOfFrameOwnerContent(const HTMLFrameOwnerElement&) const final;
     Document* openerDocument() const final;
     bool hasProvisionalDocumentLoader() const final;
     bool isInFinishedLoadingOfEmptyDocument() const final;

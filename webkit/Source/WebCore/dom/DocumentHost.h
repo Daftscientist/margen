@@ -147,6 +147,7 @@ public:
     virtual void addConsoleMessage(MessageSource, MessageLevel, const String&) = 0;
 
     // --- Document lifecycle, loader and page facts needed by dom/Document.cpp (P1) ---
+    virtual bool isDescendantOfFrameOwnerContent(const HTMLFrameOwnerElement&) const = 0;
     virtual Document* openerDocument() const = 0;                   // the opener frame's document (local openers)
     virtual bool hasProvisionalDocumentLoader() const = 0;
     virtual bool isInFinishedLoadingOfEmptyDocument() const = 0;    // loader().documentLoader()
