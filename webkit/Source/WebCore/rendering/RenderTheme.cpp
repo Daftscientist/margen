@@ -21,6 +21,7 @@
 
 #include "config.h"
 #include "RenderTheme.h"
+#include "DocumentServicesProvider.h"
 
 #include "BorderShape.h"
 #include "ButtonPart.h"
@@ -38,9 +39,7 @@
 #include "FileList.h"
 #include "FloatConversion.h"
 #include "FloatRoundedRect.h"
-#include "FocusController.h"
 #include "FontSelector.h"
-#include "FrameSelection.h"
 #include "GraphicsContext.h"
 #include "GraphicsTypes.h"
 #include "HTMLButtonElement.h"
@@ -55,12 +54,10 @@
 #include "ImageAdapter.h"
 #include "ImageControlsButtonPart.h"
 #include "InnerSpinButtonPart.h"
-#include "LocalFrame.h"
 #include "LocalizedStrings.h"
 #include "MenuListButtonPart.h"
 #include "MenuListPart.h"
 #include "MeterPart.h"
-#include "Page.h"
 #include "PaintInfo.h"
 #include "PlatformRenderTheme.h"
 #include "ProgressBarPart.h"
@@ -1206,7 +1203,7 @@ bool RenderTheme::supportsFocusRing(const RenderElement&, const Style::ComputedS
 
 bool RenderTheme::isWindowActive(const RenderElement& renderer) const
 {
-    return renderer.page().focusController().isActive();
+    return renderer.viewHost().isPageActive();
 }
 
 bool RenderTheme::isChecked(const RenderElement& renderer) const
@@ -1241,8 +1238,8 @@ bool RenderTheme::isFocused(const RenderElement& renderer) const
         delegate = sliderThumb->hostInput();
 
     Ref document = delegate->document();
-    RefPtr frame = document->frame();
-    return delegate == document->focusedElement() && frame && protect(frame->selection())->isFocusedAndActive();
+    RefPtr host = document->host();
+    return delegate == document->focusedElement() && host && document->editing().isFocusedAndActive();
 }
 
 bool RenderTheme::isPressed(const RenderElement& renderer) const
@@ -1741,7 +1738,7 @@ void RenderTheme::platformColorsDidChange()
 {
     m_colorCacheMap.clear();
 
-    Page::updateStyleForAllPagesAfterGlobalChangeInEnvironment();
+    DocumentServicesProvider::current().updateStyleForAllPagesAfterGlobalChangeInEnvironment();
 }
 
 auto RenderTheme::colorCache(OptionSet<StyleColorOptions> options) const -> ColorCache&
