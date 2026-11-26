@@ -105,6 +105,8 @@ public:
     void decrementRequestCount(const CachedResource& arg0) final {  }
     void clearPreloads(ClearPreloadsMode arg0) final {  }
     void stopUnusedPreloadsTimer() final {  }
+    void suspendPendingRequests() final { }
+    void resumePendingRequests() final { }
     Document* document() const final { return m_document.get(); }
     void setDocument(Document* arg0) final { m_document = arg0; }
 private:

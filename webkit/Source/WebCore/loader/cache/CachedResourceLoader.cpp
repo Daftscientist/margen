@@ -107,12 +107,12 @@
 
 namespace WebCore {
 
-void ResourceRequester::suspendPendingRequests()
+void CachedResourceLoader::suspendPendingRequests()
 {
     platformStrategies()->loaderStrategy()->suspendPendingRequests();
 }
 
-void ResourceRequester::resumePendingRequests()
+void CachedResourceLoader::resumePendingRequests()
 {
     platformStrategies()->loaderStrategy()->resumePendingRequests();
 }
