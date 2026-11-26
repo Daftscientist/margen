@@ -98,6 +98,8 @@ public:
     ResourceErrorOr<Ref<CachedXSLStyleSheet>> requestXSLStyleSheet(CachedResourceRequest&& arg0) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
 #endif
     ResourceErrorOr<Ref<CachedResource>> requestLinkResource(CachedResourceType arg0, CachedResourceRequest&& arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+    ResourceErrorOr<Ref<CachedResource>> preload(CachedResourceType type, CachedResourceRequest&& request) final { return requestLinkResource(type, WTF::move(request)); }
+    RefPtr<CachedImage> createManuallyLoadedImage(CachedResourceRequest&&, Document&) final { return nullptr; }
     CachedResource* cachedResource(const URL& arg0) const final { return { }; }
     bool imagesEnabled() const final { return { }; }
     bool autoLoadImages() const final { return { }; }

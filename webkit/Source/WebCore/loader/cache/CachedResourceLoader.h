@@ -169,7 +169,8 @@ public:
     WEBCORE_EXPORT bool isPreloaded(const String& urlString) const;
     using ClearPreloadsMode = WebCore::ClearPreloadsMode;
     void clearPreloads(ClearPreloadsMode) final;
-    ResourceErrorOr<Ref<CachedResource>> preload(CachedResource::Type, CachedResourceRequest&&);
+    ResourceErrorOr<Ref<CachedResource>> preload(CachedResource::Type, CachedResourceRequest&&) final;
+    RefPtr<CachedImage> createManuallyLoadedImage(CachedResourceRequest&&, Document&) final;
     void printPreloadStats();
     void warnUnusedPreloads();
     void stopUnusedPreloadsTimer() final;

@@ -39,6 +39,8 @@ enum class UserInterfaceLayoutDirection : bool;
 enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
+class ResourceRequest; class ResourceError; class Page;
+enum class StoredCredentialsPolicy : uint8_t;
 
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
@@ -139,6 +141,11 @@ public:
 
     virtual bool shouldApplyScreenFingerprintingProtections(Document&) const = 0;
     virtual bool isWithinResizeDebounceWindow() const = 0;
+    virtual bool belongsToPage(const Page*) const = 0;
+    virtual bool hasDocumentLoader() const = 0;
+    virtual bool pageIsBeingDismissed() const = 0;
+    virtual void prefetchDNSIfNeeded(const URL&) = 0;
+    virtual void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&) = 0;
     virtual bool synthesizesAutoplayPauseEvents() const = 0;
     virtual bool requiresConsistentPrivacyQuirkForDomain(const URL&) const = 0;
 

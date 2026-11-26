@@ -14,6 +14,11 @@ public:
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }
     bool shouldApplyScreenFingerprintingProtections(Document&) const final;
     bool isWithinResizeDebounceWindow() const final;
+    bool belongsToPage(const Page*) const final;
+    bool hasDocumentLoader() const final;
+    bool pageIsBeingDismissed() const final;
+    void prefetchDNSIfNeeded(const URL&) final;
+    void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&) final;
     bool synthesizesAutoplayPauseEvents() const final;
     bool requiresConsistentPrivacyQuirkForDomain(const URL&) const final;
     void ref() const final;

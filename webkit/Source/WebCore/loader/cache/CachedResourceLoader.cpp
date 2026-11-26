@@ -259,6 +259,19 @@ LocalFrame* NODELETE CachedResourceLoader::frame() const
     return m_documentLoader ? m_documentLoader->frame() : nullptr;
 }
 
+RefPtr<CachedImage> CachedResourceLoader::createManuallyLoadedImage(CachedResourceRequest&& request, Document& document)
+{
+    bool autoLoadOtherImages = autoLoadImages();
+    setAutoLoadImages(false);
+    RefPtr page = document.page();
+    Ref image = adoptRef(*new CachedImage(WTF::move(request), page->sessionID(), &page->cookieJar()));
+    image->setStatus(CachedResource::Pending);
+    image->setLoading(true);
+    m_documentResources.set(image->url().string(), image.get());
+    setAutoLoadImages(autoLoadOtherImages);
+    return image;
+}
+
 ResourceErrorOr<RefPtr<CachedImage>> CachedResourceLoader::requestImage(CachedResourceRequest&& request, ImageLoading imageLoading)
 {
     if (RefPtr frame = this->frame()) {

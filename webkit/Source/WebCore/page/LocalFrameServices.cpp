@@ -49,6 +49,8 @@
 #include "CommonAtomStrings.h"
 #include "Screen.h"
 #include "PlatformScreen.h"
+#include "PlatformStrategies.h"
+#include "LoaderStrategy.h"
 
 namespace WebCore {
 void LocalFrameServices::ref() const { m_frame.ref(); }
@@ -1073,5 +1075,31 @@ bool LocalFrameServices::isWithinResizeDebounceWindow() const
 {
     RefPtr page = m_frame.page();
     return page && page->isWithinResizeDebounceWindow();
+}
+
+bool LocalFrameServices::hasDocumentLoader() const
+{
+    return m_frame.loader().documentLoader();
+}
+
+bool LocalFrameServices::pageIsBeingDismissed() const
+{
+    return m_frame.loader().pageDismissalEventBeingDispatched() != FrameLoader::PageDismissalType::None;
+}
+
+void LocalFrameServices::prefetchDNSIfNeeded(const URL& url)
+{
+    m_frame.loader().prefetchDNSIfNeeded(url);
+}
+
+void LocalFrameServices::preconnect(ResourceRequest&& request, StoredCredentialsPolicy credentials, Function<void(const ResourceError&)>&& completion)
+{
+    ASSERT(m_frame.loader().networkingContext());
+    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), WTF::move(request), credentials, LoaderStrategy::ShouldPreconnectAsFirstParty::No, WTF::move(completion));
+}
+
+bool LocalFrameServices::belongsToPage(const Page* page) const
+{
+    return m_frame.page() == page;
 }
 }
