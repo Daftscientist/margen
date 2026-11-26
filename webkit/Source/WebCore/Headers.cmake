@@ -1815,10 +1815,13 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderElementInlines.h
     rendering/RenderElementStyleInlines.h
     rendering/RenderFlexibleBox.h
+    rendering/RenderAncestorIterator.h
+    rendering/RenderDescendantIterator.h
     rendering/RenderHighlight.h
     rendering/RenderImage.h
     rendering/RenderImageResource.h
     rendering/RenderInline.h
+    rendering/RenderIterator.h
     rendering/RenderLayer.h
     rendering/ScrollbarUpdateScope.h
     rendering/RenderLayerBacking.h

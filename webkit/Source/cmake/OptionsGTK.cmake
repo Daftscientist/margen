@@ -508,6 +508,17 @@ endif ()
 if (MARGEN)
     # Margen has no network layer: USE(SOUP) stays off (see WTF/wtf/PlatformUse.h) and platform/Margen.cmake supplies the platform network types.
     SET_AND_EXPOSE_TO_BUILD(MARGEN_BUILD 1)
+
+    # Build profiles (docs/PROJECT.md "Build profiles"; scripts/configure.sh --profile).
+    # core: parse, style, layout and snapshot on CPU raster; no GPU code (Skia Ganesh, EGL, TextureMapper),
+    # no image encoders, no interaction runtime. full (default) builds everything.
+    option(MARGEN_PROFILE_CORE "Build the core profile (no GPU code, image encoders or interaction paths)" OFF)
+    if (MARGEN_PROFILE_CORE)
+        SET_AND_EXPOSE_TO_BUILD(MARGEN_PROFILE_CORE 1)
+        SET_AND_EXPOSE_TO_BUILD(USE_MARGEN_GPU 0)
+    else ()
+        SET_AND_EXPOSE_TO_BUILD(USE_MARGEN_GPU 1)
+    endif ()
 endif ()
 
 if (MARGEN)

@@ -28,13 +28,15 @@
 #if USE(SKIA)
 
 #include "GraphicsContext.h"
+#include "SkiaGPUTypes.h"
+#if USE(MARGEN_GPU)
 #include "SkiaRecordingResult.h"
+#endif
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkCanvas.h>
 #include <skia/core/SkImage.h>
 #include <skia/core/SkPath.h>
 #include <skia/effects/SkDashPathEffect.h>
-#include <skia/gpu/ganesh/GrContextThreadSafeProxy.h>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #include <wtf/CompletionHandler.h>
 #include <wtf/HashMap.h>
@@ -58,9 +60,11 @@ public:
 
     const DestinationColorSpace& colorSpace() const final;
 
+#if USE(MARGEN_GPU)
     enum class RecordingMode : bool { Tile, Canvas };
     void beginRecording(RecordingMode, const sk_sp<GrContextThreadSafeProxy>& = nullptr);
     SkiaRecordingData endRecording();
+#endif
 
     void replayStateOnCanvas(SkCanvas&) const;
 
@@ -200,9 +204,13 @@ private:
     SkiaState m_skiaState;
     Vector<SkiaState, 1> m_skiaStateStack;
     sk_sp<GrContextThreadSafeProxy> m_threadSafeGrContext;
+#if USE(MARGEN_GPU)
     SkiaImageToFenceMap m_imageToFenceMap;
+#endif
     bool m_enableStateReplayTracking : 1 { false };
+#if USE(MARGEN_GPU)
     std::unique_ptr<SkiaImageAtlasLayoutBuilder> m_atlasLayoutBuilder;
+#endif
     const DestinationColorSpace m_colorSpace;
 };
 

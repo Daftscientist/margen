@@ -36,10 +36,12 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkRect.h>
 #include <skia/core/SkRefCnt.h>
 #include <skia/core/SkSamplingOptions.h>
+#if USE(MARGEN_GPU)
 #include <skia/gpu/ganesh/GrBackendSurface.h>
-#include <skia/gpu/ganesh/GrContextThreadSafeProxy.h>
 #include <skia/gpu/ganesh/GrDirectContext.h>
+#endif
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
+#include "SkiaGPUTypes.h"
 #include <wtf/MathExtras.h>
 
 class SkImage;
@@ -85,6 +87,7 @@ inline SkSamplingOptions samplingOptionsForImageDraw(const SkMatrix& deviceMatri
     return samplingOptionsForMatrix(matrix);
 }
 
+#if USE(MARGEN_GPU)
 // Creates a GrBackendTexture from a BitmapTexture's GL texture.
 GrBackendTexture createBackendTexture(const BitmapTexture&);
 
@@ -114,9 +117,11 @@ std::unique_ptr<GLFence> flushAndSubmitImageWithFence(GrDirectContext*, const sk
 // synchronization. Falls back to synchronous submit if fences are not
 // supported or creation fails, and returns nullptr.
 std::unique_ptr<GLFence> flushAndSubmitWithFence(GrDirectContext*);
+#endif // USE(MARGEN_GPU)
 
 SkBlendMode toSkiaBlendMode(BlendMode, std::optional<CompositeOperator> = std::nullopt);
 
+// Core profile: returns the image unchanged (no texture-backed images exist).
 sk_sp<SkImage> createPromiseImageIfNeeded(const sk_sp<SkImage>&, const sk_sp<GrContextThreadSafeProxy>&);
 
 sk_sp<SkImage> scaleImagePixels(const sk_sp<SkImage>&, const IntSize& scaledSize);

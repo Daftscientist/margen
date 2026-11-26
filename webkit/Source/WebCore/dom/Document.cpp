@@ -3239,6 +3239,11 @@ void Document::pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int&
     marginLeft = style->marginLeft().isAuto() ? marginLeft : Style::evaluate<int>(style->marginLeft(), pageSize.width(), zoomFactor);
 }
 
+bool Document::hasWebFontFaces() const
+{
+    return m_fontSelector && m_fontSelector->cssFontFaceSet().faceCount();
+}
+
 void Document::fontsNeedUpdate(FontSelector&)
 {
     ASSERT(!deletionHasBegun());

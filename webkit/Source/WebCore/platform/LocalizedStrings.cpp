@@ -757,6 +757,11 @@ String AXDateFieldMonthText()
     return WEB_UI_STRING("month", "accessibility label for a date field month input.");
 }
 
+String AXDateFieldWeekText()
+{
+    return WEB_UI_STRING("week", "accessibility label for a date field week input.");
+}
+
 String AXDateFieldDayText()
 {
     return WEB_UI_STRING("day", "accessibility label for a date field day input.");

@@ -185,6 +185,7 @@ public:
     bool NODELETE shouldPlaceVerticalScrollbarOnLeft() const final;
 
     bool isRenderLayer() const final { return true; }
+    bool overlayScrollbarsLockedHiddenByPage() const final;
     void invalidateScrollbarRect(Scrollbar&, const IntRect&) final;
     void invalidateScrollCornerRect(const IntRect&) final;
     bool NODELETE isActive() const final;
