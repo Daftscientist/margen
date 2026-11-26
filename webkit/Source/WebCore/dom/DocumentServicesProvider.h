@@ -26,6 +26,8 @@ public:
     virtual Ref<ResourceRequester> createResourceRequester(Document&, DocumentHost*) = 0;
     virtual RefPtr<WindowServices> createWindow(Document&) = 0;
 
+    virtual void updateStyleForAllPagesAfterGlobalChangeInEnvironment() = 0;
+
     static DocumentServicesProvider& current();          // registered provider, or the null provider
     static void registerProvider(DocumentServicesProvider&); // Page::Page calls this once (std::once_flag)
     static const StyleEnvironment& nullStyleEnvironment();

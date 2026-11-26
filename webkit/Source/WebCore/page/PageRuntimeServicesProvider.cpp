@@ -13,6 +13,7 @@
 #include "DocumentLoader.h"
 #include "CachedResourceLoader.h"
 #include "LocalDOMWindow.h"
+#include "Page.h"
 #include <mutex>
 #include <wtf/NeverDestroyed.h>
 namespace WebCore {
@@ -45,5 +46,9 @@ Ref<ResourceRequester> PageRuntimeServicesProvider::createResourceRequester(Docu
 RefPtr<WindowServices> PageRuntimeServicesProvider::createWindow(Document& document)
 {
     return LocalDOMWindow::create(document);
+}
+void PageRuntimeServicesProvider::updateStyleForAllPagesAfterGlobalChangeInEnvironment()
+{
+    Page::updateStyleForAllPagesAfterGlobalChangeInEnvironment();
 }
 }

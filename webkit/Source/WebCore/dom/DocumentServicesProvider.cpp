@@ -153,6 +153,7 @@ public:
         return requester;
     }
     RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
+    void updateStyleForAllPagesAfterGlobalChangeInEnvironment() final { }
 };
 DocumentServicesProvider* registeredProvider;
 unsigned pageCount;
