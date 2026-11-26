@@ -41,7 +41,7 @@ enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
 class DeviceOrientationUpdateProvider;
-enum class HighlightVisibility : uint8_t;
+enum class HighlightVisibility : bool;
 
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
