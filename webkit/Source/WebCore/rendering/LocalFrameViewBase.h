@@ -95,6 +95,10 @@ using WeakElementEdges = RectEdges<WeakPtr<Element, WeakPtrImplWithEventTargetDa
 class LocalFrameViewBase : public FrameView {
 public:
     ~LocalFrameViewBase() override;
+    virtual bool isTransparent() const = 0;
+    virtual bool hasFlippedBlockRenderers() const = 0;
+    virtual void setPaintBehavior(OptionSet<PaintBehavior>) = 0;
+    virtual OptionSet<PaintBehavior> paintBehavior() const = 0;
     friend class LocalFrameViewLayoutContext;
     Document* document() const { return host().document(); }
     bool isPainting() const { return m_isPainting; }

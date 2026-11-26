@@ -203,7 +203,7 @@ public:
     void NODELETE resetLayoutMilestones();
 
     // This represents externally-imposed transparency. iframes are transparent by default, but that's handled in RenderView::shouldPaintBaseBackground().
-    WEBCORE_EXPORT bool NODELETE isTransparent() const;
+    WEBCORE_EXPORT bool NODELETE isTransparent() const final;
     WEBCORE_EXPORT void setTransparent(bool isTransparent);
     
     // True if the FrameView is not transparent, and the base background color is opaque.
@@ -407,8 +407,8 @@ public:
     WEBCORE_EXPORT void didReplaceMultipartContent();
 #endif
 
-    WEBCORE_EXPORT void NODELETE setPaintBehavior(OptionSet<PaintBehavior>);
-    WEBCORE_EXPORT OptionSet<PaintBehavior> NODELETE paintBehavior() const;
+    WEBCORE_EXPORT void NODELETE setPaintBehavior(OptionSet<PaintBehavior>) final;
+    WEBCORE_EXPORT OptionSet<PaintBehavior> NODELETE paintBehavior() const final;
     bool NODELETE isPainting() const;
     bool hasEverPainted() const { return !!m_lastPaintTime; }
     void setLastPaintTime(MonotonicTime lastPaintTime) { m_lastPaintTime = lastPaintTime; }
@@ -609,7 +609,7 @@ public:
     WEBCORE_EXPORT void setScrollPinningBehavior(ScrollPinningBehavior);
 
 
-    bool hasFlippedBlockRenderers() const { return m_hasFlippedBlockRenderers; }
+    bool hasFlippedBlockRenderers() const final { return m_hasFlippedBlockRenderers; }
     void setHasFlippedBlockRenderers(bool b) { m_hasFlippedBlockRenderers = b; }
 
     void updateWidgetPositions();

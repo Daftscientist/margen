@@ -30,6 +30,7 @@
 namespace WebCore {
 
 class TiledBacking; class RenderElement; class Settings; class Document;
+class DocumentHost;
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
 enum class LayoutOptions : uint8_t;
@@ -46,8 +47,16 @@ class FrameViewHost {
 public:
     virtual ~FrameViewHost() = default;
     // frame tree
+    virtual DocumentHost* documentHost() const = 0;
+    virtual void deviceOrPageScaleFactorChanged() = 0;
+    virtual void scheduleResizeEventIfNeeded() = 0;
+    virtual bool useSlowRepaintsIfNotOverlapped() const = 0;
+    virtual void setIsOverlapped(bool) = 0;
+    virtual bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const = 0;
     virtual bool isMainFrame() const = 0;
     virtual bool isRootFrame() const = 0;
+    virtual std::optional<FrameIdentifier> rootFrameID() const = 0;
+    virtual bool hasEverSetVisibilityAdjustment() const = 0;
     virtual std::optional<FrameIdentifier> frameID() const = 0;
     virtual LocalFrameViewBase* rootFrameView() const = 0;          // frame().rootFrame().view()
     virtual LocalFrameViewBase* parentFrameView() const = 0;
@@ -135,8 +144,8 @@ public:
     virtual void ensureScrollbarsController(ScrollableArea&, bool update) const = 0;
     virtual void didStartOverflowScroll() = 0;
     virtual void didEndOverflowScroll() = 0;
-    virtual bool isMonitoringWheelEvents() const = 0;
     virtual void attachWheelEventTestMonitorIfNeeded(ScrollAnimator&) const = 0;
+    virtual void attachWheelEventTestMonitorIfNeeded(ScrollableArea&) const = 0;
     virtual bool isHandlingWheelEvent() const = 0;
     virtual DoublePoint lastKnownMousePosition() const = 0;
     virtual void scheduleCursorUpdate() = 0;

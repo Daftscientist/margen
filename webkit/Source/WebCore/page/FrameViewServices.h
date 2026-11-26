@@ -7,8 +7,16 @@ class FrameView; class Page; class LocalFrameView;
 class FrameViewServices final : public FrameViewHost {
 public:
     explicit FrameViewServices(FrameView& view) : m_view(view) { }
+    DocumentHost* documentHost() const final;
+    void deviceOrPageScaleFactorChanged() final;
+    void scheduleResizeEventIfNeeded() final;
+    bool useSlowRepaintsIfNotOverlapped() const final;
+    void setIsOverlapped(bool) final;
+    bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const final;
     bool isMainFrame() const final;
     bool isRootFrame() const final;
+    std::optional<FrameIdentifier> rootFrameID() const final;
+    bool hasEverSetVisibilityAdjustment() const final;
     std::optional<FrameIdentifier> frameID() const final;
     LocalFrameViewBase* rootFrameView() const final;
     LocalFrameViewBase* parentFrameView() const final;
@@ -92,8 +100,8 @@ public:
     void ensureScrollbarsController(ScrollableArea& arg0, bool arg1) const final;
     void didStartOverflowScroll() final;
     void didEndOverflowScroll() final;
-    bool isMonitoringWheelEvents() const final;
     void attachWheelEventTestMonitorIfNeeded(ScrollAnimator& arg0) const final;
+    void attachWheelEventTestMonitorIfNeeded(ScrollableArea&) const final;
     bool isHandlingWheelEvent() const final;
     DoublePoint lastKnownMousePosition() const final;
     void scheduleCursorUpdate() final;
