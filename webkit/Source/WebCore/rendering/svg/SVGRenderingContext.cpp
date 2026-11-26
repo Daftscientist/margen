@@ -52,7 +52,7 @@ namespace WebCore {
 
 static inline bool NODELETE isRenderingMaskImage(const RenderObject& object)
 {
-    return (*object.document().frameView()).paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
+    return object.document().frameView()->paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
 }
 
 SVGRenderingContext::SVGRenderingContext(SVGRenderingContext&& other)

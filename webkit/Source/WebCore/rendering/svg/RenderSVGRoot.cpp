@@ -44,7 +44,6 @@
 #include "RenderView.h"
 #include "SVGContainerLayout.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGLayerTransformUpdater.h"
 #include "SVGSVGElement.h"
 #include "SVGViewSpec.h"
@@ -143,7 +142,7 @@ FloatSize RenderSVGRoot::preferredAspectRatioAsSize() const
 
 bool RenderSVGRoot::isEmbeddedThroughSVGImage() const
 {
-    return isInSVGImage(protect(svgSVGElement()).ptr());
+    return viewHost().isSVGImage();
 }
 
 bool RenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const
@@ -246,7 +245,7 @@ void RenderSVGRoot::layout()
     svgSVGElement().invalidateCachedViewportSizeExcludingZoom();
 
     // Arbitrary affine transforms are incompatible with RenderLayoutState.
-    LayoutStateDisabler layoutStateDisabler((*document().frameView()).layoutContext());
+    LayoutStateDisabler layoutStateDisabler(document().frameView()->layoutContext());
 
     LayoutRepainter repainter(*this);
 
@@ -556,7 +555,7 @@ FloatSize RenderSVGRoot::computeViewportSize() const
 
 void RenderSVGRoot::mapLocalToContainer(const RenderLayerModelObject* repaintContainer, TransformState& transformState, OptionSet<MapCoordinatesMode> mode, bool* wasFixed) const
 {
-    ASSERT(!isInLayout() || !(*document().frameView()).layoutContext().isPaintOffsetCacheEnabled());
+    ASSERT(!isInLayout() || !document().frameView()->layoutContext().isPaintOffsetCacheEnabled());
 
     if (repaintContainer == this)
         return;
