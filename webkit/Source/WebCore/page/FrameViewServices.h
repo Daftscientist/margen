@@ -124,6 +124,7 @@ public:
     bool isHandlingWheelEvent() const final;
     DoublePoint lastKnownMousePosition() const final;
     void scheduleCursorUpdate() final;
+    void showPopupMenu(PopupMenu&, const IntRect&, int selectedIndex) final;
     RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient& arg0) const final;
     std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const final;
     std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t, OptionSet<LayerTreeAsTextOptions>) const final;

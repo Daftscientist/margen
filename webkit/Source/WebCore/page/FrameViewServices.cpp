@@ -28,6 +28,7 @@
 #include "ScrollAnimator.h"
 #include "ScrollbarsController.h"
 #include "SearchPopupMenu.h"
+#include "PopupMenu.h"
 #include "RenderWidget.h"
 #include "RenderView.h"
 #include "VisiblePosition.h"
@@ -604,6 +605,12 @@ void FrameViewServices::scheduleCursorUpdate()
 {
     if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame())) frame->eventHandler().scheduleCursorUpdate();
 }
+void FrameViewServices::showPopupMenu(PopupMenu& popup, const IntRect& bounds, int selectedIndex)
+{
+    if (RefPtr view = localView())
+        popup.show(bounds, *view, selectedIndex);
+}
+
 RefPtr<SearchPopupMenu> FrameViewServices::createSearchPopupMenu(PopupMenuClient& arg0) const
 {
     return protectedPage()->chrome().createSearchPopupMenu(arg0);

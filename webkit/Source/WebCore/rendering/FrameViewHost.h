@@ -42,7 +42,7 @@ enum class FilterRenderingMode : uint8_t;
 enum class ScrollbarStyle : uint8_t;
 enum class ScrollbarOverlayStyle : uint8_t;
 class Frame; class GraphicsLayer; class GraphicsLayerFactory; class HTMLFrameOwnerElement; class LocalFrameViewBase;
-class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
+class PopupMenu; class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
 class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
 
 class FrameViewHost {
@@ -177,6 +177,7 @@ public:
     virtual bool isHandlingWheelEvent() const = 0;
     virtual DoublePoint lastKnownMousePosition() const = 0;
     virtual void scheduleCursorUpdate() = 0;
+    virtual void showPopupMenu(PopupMenu&, const IntRect&, int selectedIndex) = 0;
     virtual RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient&) const = 0;
     virtual std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const = 0;
     virtual std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t indent, OptionSet<LayerTreeAsTextOptions>) const = 0;
