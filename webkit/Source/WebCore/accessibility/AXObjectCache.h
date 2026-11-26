@@ -595,11 +595,11 @@ public:
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
     void onPaint(const RenderObject&, IntRect&&) const final;
     void onPaint(const Widget&, IntRect&&) const final;
-    void onPaint(const RenderText&, size_t lineIndex);
+    void onPaint(const RenderText&, size_t lineIndex) final;
 #else
     NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderObject&, IntRect&&) const final { ASSERT_NOT_REACHED(); }
     NO_RETURN_DUE_TO_ASSERT void onPaint(const Widget&, IntRect&&) const final { ASSERT_NOT_REACHED(); }
-    NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderText&, size_t) { ASSERT_NOT_REACHED(); }
+    NO_RETURN_DUE_TO_ASSERT void onPaint(const RenderText&, size_t) final { ASSERT_NOT_REACHED(); }
 #endif
 
     std::optional<IntRect> cachedBoundsForID(AXID) const;

@@ -49,6 +49,7 @@ public:
     virtual void onInertOrVisibilityChange(RenderElement&) = 0;
     virtual void onPaint(const RenderObject&, IntRect&&) const = 0;
     virtual void onPaint(const Widget&, IntRect&&) const = 0;
+    virtual void onPaint(const RenderText&, size_t lineIndex) = 0;
     virtual void willUpdateObjectRegions() = 0;
     // style changes
     virtual void onStyleChange(Element&, OptionSet<Style::Change>, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle) = 0;
