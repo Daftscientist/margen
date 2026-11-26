@@ -33,7 +33,6 @@
 #include "FocusEvent.h"
 #include "HTMLFieldSetElement.h"
 #include "HTMLFormElement.h"
-#include "LocalDOMWindow.h"
 #include "MouseEvent.h"
 #include "TouchEvent.h"
 #include <wtf/TZoneMallocInlines.h>

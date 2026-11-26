@@ -23,11 +23,9 @@
 #include "config.h"
 #include "MouseRelatedEvent.h"
 
-#include "DocumentView.h"
 #include "EventNames.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
+#include "FrameViewHost.h"
 #include "MouseEventInit.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderLayer.h"
@@ -51,7 +49,7 @@ MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface)
 }
 
 MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface, const AtomString& eventType, CanBubble canBubble, IsCancelable isCancelable, IsComposed isComposed,
-    MonotonicTime timestamp, RefPtr<DOMWindow>&& view, int detail,
+    MonotonicTime timestamp, RefPtr<EventView>&& view, int detail,
     const DoublePoint& screenLocation, const DoublePoint& windowLocation, double movementX, double movementY, OptionSet<Modifier> modifiers, IsSimulated isSimulated, IsTrusted isTrusted)
     : UIEventWithKeyState(eventInterface, eventType, canBubble, isCancelable, isComposed, timestamp, WTF::move(view), detail, modifiers, isTrusted)
         , m_movementX(movementX)
@@ -63,7 +61,7 @@ MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface, con
     init(m_isSimulated, windowLocation);
 }
 
-MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface, const AtomString& type, IsCancelable isCancelable, MonotonicTime timestamp, RefPtr<DOMWindow>&& view, const DoublePoint& globalLocation, OptionSet<Modifier> modifiers)
+MouseRelatedEvent::MouseRelatedEvent(enum EventInterfaceType eventInterface, const AtomString& type, IsCancelable isCancelable, MonotonicTime timestamp, RefPtr<EventView>&& view, const DoublePoint& globalLocation, OptionSet<Modifier> modifiers)
     : MouseRelatedEvent(eventInterface, type, CanBubble::Yes, isCancelable, IsComposed::Yes, timestamp,
         WTF::move(view), 0, globalLocation, globalLocation /* Converted in init */, 0, 0, modifiers, IsSimulated::No)
 {
@@ -105,9 +103,9 @@ static inline bool isMoveEventType(const AtomString& eventType)
 void MouseRelatedEvent::init(bool isSimulated, const DoublePoint& windowLocation)
 {
     if (!isSimulated) {
-        if (RefPtr frameView = frameViewFromWindow(protect(view()))) {
+        if (RefPtr frameView = frameViewFromWindow(protect(eventView()))) {
             DoublePoint absolutePoint = frameView->windowToContents(windowLocation);
-            DoublePoint documentPoint = frameView->absoluteToDocumentPoint(absolutePoint);
+            DoublePoint documentPoint = frameView->host().absoluteToDocumentPoint(absolutePoint);
             m_pageLocation = WTF::move(documentPoint);
             m_clientLocation = pagePointToClientPoint(m_pageLocation, frameView.get());
         }
@@ -132,33 +130,25 @@ void MouseRelatedEvent::initCoordinates()
     m_hasCachedRelativePosition = false;
 }
 
-LocalFrameView* MouseRelatedEvent::frameViewFromWindow(DOMWindow* domWindow)
+LocalFrameViewBase* MouseRelatedEvent::frameViewFromWindow(EventView* view)
 {
-    if (!domWindow)
-        return nullptr;
-
-    RefPtr window = dynamicDowncast<LocalDOMWindow>(domWindow);
-    if (!window)
-        return nullptr;
-
-    RefPtr frame = window->frame();
-    return frame ? frame->view() : nullptr;
+    return view ? view->eventFrameView() : nullptr;
 }
 
-DoublePoint MouseRelatedEvent::pagePointToClientPoint(DoublePoint pagePoint, LocalFrameView* frameView)
+DoublePoint MouseRelatedEvent::pagePointToClientPoint(DoublePoint pagePoint, LocalFrameViewBase* frameView)
 {
     if (!frameView)
         return pagePoint;
 
-    return frameView->documentToClientPoint(pagePoint);
+    return frameView->host().documentToClientPoint(pagePoint);
 }
 
-DoublePoint MouseRelatedEvent::pagePointToAbsolutePoint(DoublePoint pagePoint, LocalFrameView* frameView)
+DoublePoint MouseRelatedEvent::pagePointToAbsolutePoint(DoublePoint pagePoint, LocalFrameViewBase* frameView)
 {
     if (!frameView)
         return pagePoint;
     
-    return pagePoint.scaled(frameView->documentToAbsoluteScaleFactor());
+    return pagePoint.scaled(frameView->host().documentToAbsoluteScaleFactor());
 }
 
 void MouseRelatedEvent::initCoordinates(const DoublePoint& clientLocation)
@@ -167,8 +157,8 @@ void MouseRelatedEvent::initCoordinates(const DoublePoint& clientLocation)
     // Correct values are computed lazily, see computeRelativePosition.
 
     auto documentToClientOffset = [&] -> DoubleSize {
-        if (RefPtr frameView = frameViewFromWindow(protect(view())))
-            return frameView->documentToClientOffset();
+        if (RefPtr frameView = frameViewFromWindow(protect(eventView())))
+            return frameView->host().documentToClientOffset();
         return { };
     };
 
@@ -184,15 +174,15 @@ void MouseRelatedEvent::initCoordinates(const DoublePoint& clientLocation)
 
 float MouseRelatedEvent::documentToAbsoluteScaleFactor() const
 {
-    if (RefPtr frameView = frameViewFromWindow(protect(view())))
-        return frameView->documentToAbsoluteScaleFactor();
+    if (RefPtr frameView = frameViewFromWindow(protect(eventView())))
+        return frameView->host().documentToAbsoluteScaleFactor();
 
     return 1;
 }
 
 void MouseRelatedEvent::computePageLocation()
 {
-    m_absoluteLocation = pagePointToAbsolutePoint(m_pageLocation, frameViewFromWindow(protect(view())));
+    m_absoluteLocation = pagePointToAbsolutePoint(m_pageLocation, frameViewFromWindow(protect(eventView())));
 }
 
 void MouseRelatedEvent::receivedTarget()
@@ -279,7 +269,7 @@ void MouseRelatedEvent::computeRelativePosition()
 
 DoublePoint MouseRelatedEvent::locationInRootViewCoordinates() const
 {
-    if (RefPtr frameView = frameViewFromWindow(protect(view())))
+    if (RefPtr frameView = frameViewFromWindow(protect(eventView())))
         return frameView->contentsToRootView(m_absoluteLocation);
 
     return m_absoluteLocation;

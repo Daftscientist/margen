@@ -25,19 +25,15 @@
 
 #include "config.h"
 #include "EventDispatcher.h"
+#include "LocalFrameViewBase.h"
 
 #include "CompositionEvent.h"
-#include "DocumentView.h"
 #include "EventContext.h"
 #include "EventNames.h"
 #include "EventPath.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLInputElement.h"
 #include "InputEvent.h"
 #include "KeyboardEvent.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
@@ -47,7 +43,6 @@
 #include "ShadowRoot.h"
 #include "TextEvent.h"
 #include "TouchEvent.h"
-#include "page/LocalDOMWindow.h"
 #include <wtf/Scope.h>
 #include <wtf/text/TextStream.h>
 
@@ -127,11 +122,13 @@ static bool shouldSuppressEventDispatchInDOM(Node& node, Event& event)
     if (!event.isTrusted())
         return false;
 
-    RefPtr localMainFrame = protect(node.document())->localMainFrame();
-    if (!localMainFrame)
+    RefPtr host = node.document().host();
+    RefPtr mainDocument = host ? host->mainFrameDocument() : nullptr;
+    RefPtr mainHost = mainDocument ? mainDocument->host() : nullptr;
+    if (!mainHost)
         return false;
 
-    if (!localMainFrame->loader().shouldSuppressTextInputFromEditing())
+    if (!mainHost->shouldSuppressTextInputFromEditing())
         return false;
 
     if (auto* textEvent = dynamicDowncast<TextEvent>(event))
@@ -185,7 +182,7 @@ void EventDispatcher::dispatchEvent(Node& node, Event& event)
 
     Ref protectedNode { node };
     Ref document = node.document();
-    RefPtr protectedView { document->view() };
+    RefPtr protectedView { document->frameView() };
 
     auto typeInfo = eventNames().typeInfoForEvent(event.type());
     auto listenerCounts = eventListenerCounts(document, event);

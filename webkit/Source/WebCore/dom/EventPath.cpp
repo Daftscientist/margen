@@ -29,7 +29,6 @@
 #include "EventNames.h"
 #include "FocusEvent.h"
 #include "HTMLSlotElement.h"
-#include "LocalDOMWindow.h"
 #include "MouseEvent.h"
 #include "PseudoElement.h"
 #include "ShadowRoot.h"
@@ -119,7 +118,7 @@ void EventPath::buildPath(Node& originalTarget, Event& event)
                 if (auto* document = dynamicDowncast<Document>(*node); document && event.type() != eventNames().loadEvent) {
                     ASSERT(target);
                     if (target) {
-                        if (RefPtr window = document->window())
+                        if (RefPtr window = document->windowEventTarget())
                             m_path.append(EventContext { EventContext::Type::Window, node.get(), window.get(), target.get(), closedShadowDepth });
                     }
                 }

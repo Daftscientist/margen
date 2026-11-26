@@ -214,7 +214,7 @@ PointerEvent::PointerEvent(
         isCancelable,
         isComposed,
         mouseEvent.timeStamp(),
-        mouseEvent.view(),
+        mouseEvent.eventView(),
         mouseEvent.detail(),
         mouseEvent.screenLocation(),
         mouseEvent.windowLocation(),

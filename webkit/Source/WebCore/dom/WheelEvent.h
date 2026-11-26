@@ -41,7 +41,7 @@ public:
         DOM_DELTA_PAGE
     };
 
-    static Ref<WheelEvent> create(const PlatformWheelEvent&, RefPtr<DOMWindow>&&, IsCancelable = IsCancelable::Yes);
+    static Ref<WheelEvent> create(const PlatformWheelEvent&, RefPtr<EventView>&&, IsCancelable = IsCancelable::Yes);
     static Ref<WheelEvent> createForBindings();
 
     struct Init : MouseEventInit {
@@ -75,7 +75,7 @@ public:
 private:
     WheelEvent();
     WheelEvent(const AtomString&, const Init&);
-    WheelEvent(const PlatformWheelEvent&, RefPtr<DOMWindow>&&, IsCancelable);
+    WheelEvent(const PlatformWheelEvent&, RefPtr<EventView>&&, IsCancelable);
 
     IntPoint m_wheelDelta;
     double m_deltaX { 0 };
