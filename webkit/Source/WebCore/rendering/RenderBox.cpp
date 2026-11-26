@@ -665,7 +665,8 @@ void RenderBox::resetLogicalHeightBeforeLayoutIfNeeded()
 
 static void setupWheelEventMonitor(RenderLayerScrollableArea& scrollableArea)
 {
-    scrollableArea.layer().renderer().viewHost().attachWheelEventTestMonitorIfNeeded(scrollableArea.scrollAnimator());
+    RefPtr host = scrollableArea.layer().renderer().document().host();
+    scrollableArea.layer().renderer().viewHost().attachWheelEventTestMonitorIfNeeded(scrollableArea);
 }
 
 void RenderBox::setScrollLeft(int newLeft, const ScrollPositionChangeOptions& options)
@@ -1061,7 +1062,7 @@ LayoutRect RenderBox::reflectedRect(const LayoutRect& r) const
     return result;
 }
 
-bool RenderBox::fixedElementLaysOutRelativeToFrame(const LocalFrameView& frameView) const
+bool RenderBox::fixedElementLaysOutRelativeToFrame(const LocalFrameViewBase& frameView) const
 {
     return isFixedPositioned() && container()->isRenderView() && frameView.fixedElementsLayoutRelativeToFrame();
 }
