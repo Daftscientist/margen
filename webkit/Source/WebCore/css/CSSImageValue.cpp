@@ -26,7 +26,7 @@
 #include "CSSValuePool.h"
 #include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 #include "CachedImage.h"
-#include "CachedResourceLoader.h"
+#include "ResourceRequester.h"
 #include "CachedResourceRequest.h"
 #include "CachedResourceRequestInitiatorTypes.h"
 #include "DeprecatedCSSOMPrimitiveValue.h"
@@ -119,7 +119,7 @@ RefPtr<Style::Image> CSSImageValue::createStyleImage(const Style::BuilderState& 
     return Style::CachedImage::create(WTF::move(styleLocation), WTF::move(result));
 }
 
-CachedImage* CSSImageValue::loadImage(CachedResourceLoader& loader, const ResourceLoaderOptions& options)
+CachedImage* CSSImageValue::loadImage(ResourceRequester& loader, const ResourceLoaderOptions& options)
 {
     if (!m_cachedImage) {
         ASSERT(loader.document());

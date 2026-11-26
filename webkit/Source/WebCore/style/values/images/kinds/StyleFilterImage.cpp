@@ -33,7 +33,7 @@
 #include "CSSFilterRenderer.h"
 #include "CSSValuePool.h"
 #include "CachedImage.h"
-#include "CachedResourceLoader.h"
+#include "ResourceRequester.h"
 #include "DeprecatedCSSOMValue.h"
 #include "HostWindow.h"
 #include "ImageBuffer.h"
@@ -97,7 +97,7 @@ bool FilterImage::isPending() const
     return image && image->isPending();
 }
 
-void FilterImage::load(CachedResourceLoader& cachedResourceLoader, const ResourceLoaderOptions& options)
+void FilterImage::load(ResourceRequester& cachedResourceLoader, const ResourceLoaderOptions& options)
 {
     RefPtr oldCachedImage = m_cachedImage;
 

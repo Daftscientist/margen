@@ -69,7 +69,7 @@ bool NamedImage::isPending() const
     return false;
 }
 
-void NamedImage::load(CachedResourceLoader&, const ResourceLoaderOptions&)
+void NamedImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
 }
 

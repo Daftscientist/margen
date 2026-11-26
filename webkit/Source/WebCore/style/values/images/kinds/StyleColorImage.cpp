@@ -69,7 +69,7 @@ bool ColorImage::isPending() const
     return false;
 }
 
-void ColorImage::load(CachedResourceLoader&, const ResourceLoaderOptions&)
+void ColorImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
 }
 

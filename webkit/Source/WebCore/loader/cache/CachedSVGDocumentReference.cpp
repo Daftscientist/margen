@@ -28,7 +28,7 @@
 #include "CachedSVGDocumentReference.h"
 
 #include "CachedResourceHandle.h"
-#include "CachedResourceLoader.h"
+#include "ResourceRequester.h"
 #include "CachedResourceRequest.h"
 #include "CachedResourceRequestInitiatorTypes.h"
 #include "CachedSVGDocument.h"
@@ -51,7 +51,7 @@ CachedSVGDocumentReference::~CachedSVGDocumentReference()
         document->removeClient(*this);
 }
 
-void CachedSVGDocumentReference::load(CachedResourceLoader& loader, const ResourceLoaderOptions& options)
+void CachedSVGDocumentReference::load(ResourceRequester& loader, const ResourceLoaderOptions& options)
 {
     if (m_loadRequested)
         return;

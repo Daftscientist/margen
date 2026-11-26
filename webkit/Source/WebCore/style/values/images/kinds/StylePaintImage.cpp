@@ -69,7 +69,7 @@ bool PaintImage::isPending() const
     return false;
 }
 
-void PaintImage::load(CachedResourceLoader&, const ResourceLoaderOptions&)
+void PaintImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
 }
 

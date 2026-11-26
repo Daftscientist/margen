@@ -26,7 +26,7 @@
 #include "StyleFilterReference.h"
 
 #include "CSSFilterReference.h"
-#include "CachedResourceLoader.h"
+#include "ResourceRequester.h"
 #include "Document.h"
 #include "SVGURIReference.h"
 #include "StyleBuilderState.h"
@@ -34,14 +34,14 @@
 namespace WebCore {
 namespace Style {
 
-void FilterReference::loadExternalDocumentIfNeeded(CachedResourceLoader& cachedResourceLoader, const ResourceLoaderOptions& options)
+void FilterReference::loadExternalDocumentIfNeeded(ResourceRequester& cachedResourceLoader, const ResourceLoaderOptions& options)
 {
     if (cachedSVGDocumentReference)
         return;
     if (!SVGURIReference::isExternalURIReference(url.resolved.string(), *protect(cachedResourceLoader.document())))
         return;
     lazyInitialize(cachedSVGDocumentReference, CachedSVGDocumentReference::create(url));
-    cachedSVGDocumentReference->load(protect(cachedResourceLoader), options);
+    cachedSVGDocumentReference->load(cachedResourceLoader, options);
 }
 
 // MARK: - Conversion
