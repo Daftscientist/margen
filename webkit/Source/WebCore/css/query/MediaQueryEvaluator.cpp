@@ -27,7 +27,6 @@
 
 #include "CSSToLengthConversionData.h"
 #include "Document.h"
-#include "DocumentView.h"
 #include "FontCascade.h"
 #include "MediaQuery.h"
 #include "MediaQueryFeatures.h"
@@ -78,7 +77,8 @@ bool MediaQueryEvaluator::evaluate(const MediaQuery& query) const
         if (!document)
             return m_staticMediaConditionResult;
 
-        if (!document->view() || !document->documentElement())
+        RefPtr host = document->host();
+        if (!document->frameView() || !document->documentElement())
             return EvaluationResult::Unknown;
 
         FeatureEvaluationContext context { *document, { document->initialStyle(), &document->initialStyle(), &document->initialStyle(), document->renderView(), nullptr, CSS::RangeZoomOptions::Unzoomed }, nullptr };

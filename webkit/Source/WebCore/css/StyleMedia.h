@@ -26,20 +26,21 @@
 
 #pragma once
 
-#include "LocalDOMWindowProperty.h"
 #include <wtf/RefCounted.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
-class StyleMedia final : public RefCounted<StyleMedia>, public LocalDOMWindowProperty {
+class WindowServices;
+
+class StyleMedia final : public RefCounted<StyleMedia> {
 public:
-    static Ref<StyleMedia> create(LocalDOMWindow& window) { return adoptRef(*new StyleMedia(window)); }
+    static Ref<StyleMedia> create(WindowServices& window) { return adoptRef(*new StyleMedia(window)); }
 
     String type() const;
 
 private:
-    explicit StyleMedia(LocalDOMWindow&);
+    explicit StyleMedia(WindowServices&);
 };
 
 } // namespace WebCore
