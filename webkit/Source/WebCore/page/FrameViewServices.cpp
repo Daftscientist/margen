@@ -133,6 +133,40 @@ void FrameViewServices::didLayoutRenderTree()
 {
     if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame())) DebugPageOverlays::didLayout(*frame);
 }
+void FrameViewServices::forEachRenderedDescendantFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const
+{
+    for (RefPtr child = m_view.frame().tree().firstRenderedChild(); child; child = child->tree().traverseNextRendered()) {
+        if (RefPtr local = dynamicDowncast<LocalFrame>(child); local && local->view())
+            callback(*local->view());
+    }
+}
+void FrameViewServices::forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const
+{
+    for (RefPtr frame = &protectedPage()->mainFrame(); frame; frame = frame->tree().traverseNext()) {
+        if (RefPtr local = dynamicDowncast<LocalFrame>(frame); local && local->view())
+            callback(*local->view());
+    }
+}
+void FrameViewServices::triggerRenderingUpdateForTesting()
+{
+    protectedPage()->triggerRenderingUpdateForTesting();
+}
+void FrameViewServices::updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options)
+{
+    if (auto* view = localView()) view->updateLayoutAndStyleIfNeededRecursive(options);
+}
+bool FrameViewServices::hasRemoteFrame(const RenderWidget& widget) const
+{
+    return !!widget.remoteFrame();
+}
+OptionSet<LayoutMilestone> FrameViewServices::milestonesPendingPaint() const
+{
+    return localView() ? localView()->milestonesPendingPaint() : OptionSet<LayoutMilestone> { };
+}
+void FrameViewServices::firePaintRelatedMilestonesIfNeeded()
+{
+    if (auto* view = localView()) view->firePaintRelatedMilestonesIfNeeded();
+}
 float FrameViewServices::deviceScaleFactor() const
 {
     return protectedPage()->deviceScaleFactor();

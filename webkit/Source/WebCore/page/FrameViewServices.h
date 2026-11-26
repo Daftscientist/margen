@@ -17,6 +17,13 @@ public:
     HTMLFrameOwnerElement* ownerElement() const final;
     void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const final;
     Document* document() const final;
+    void forEachRenderedDescendantFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const final;
+    void forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const final;
+    void triggerRenderingUpdateForTesting() final;
+    void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options) final;
+    bool hasRemoteFrame(const RenderWidget& widget) const final;
+    OptionSet<LayoutMilestone> milestonesPendingPaint() const final;
+    void firePaintRelatedMilestonesIfNeeded() final;
     const Settings* pageSettings() const final;
     float frameScaleFactor() const final;
     float pageZoomFactor() const final;

@@ -32,6 +32,8 @@ namespace WebCore {
 class TiledBacking; class RenderElement; class Settings; class Document;
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
+enum class LayoutOptions : uint8_t;
+enum class LayoutMilestone : uint16_t;
 enum class LayerTreeAsTextOptions : uint16_t;
 enum class FilterRenderingMode : uint8_t;
 
@@ -54,6 +56,13 @@ public:
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
     virtual Document* document() const = 0;
+    virtual void forEachRenderedDescendantFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const = 0;
+    virtual void forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const = 0;
+    virtual void triggerRenderingUpdateForTesting() = 0;
+    virtual void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options) = 0;
+    virtual bool hasRemoteFrame(const RenderWidget& widget) const = 0;
+    virtual OptionSet<LayoutMilestone> milestonesPendingPaint() const = 0;
+    virtual void firePaintRelatedMilestonesIfNeeded() = 0;
     virtual const Settings* pageSettings() const = 0;
     virtual float frameScaleFactor() const = 0;
     virtual float pageZoomFactor() const = 0;
