@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #pragma once
+#include <memory>
 #include <WebCore/ScrollingNodeLayers.h>
 #include <WebCore/ScrollingCoordinatorTypes.h>
 #include <WebCore/ScrollTypes.h>
@@ -13,6 +14,11 @@ class LocalFrameViewBase; class RenderLayer; class ScrollableArea; class Viewpor
 class ScrollingNodeRegistry : public AbstractThreadSafeRefCountedAndCanMakeWeakPtr {
 public:
     virtual ~ScrollingNodeRegistry() = default;
+    class LayerTreeHitTestLock {
+    public:
+        virtual ~LayerTreeHitTestLock() = default;
+    };
+    virtual std::unique_ptr<LayerTreeHitTestLock> lockLayersForHitTesting() = 0;
     using NodeLayers = ScrollingNodeLayers;
     virtual std::optional<ScrollingNodeID> createNode(FrameIdentifier, ScrollingNodeType, ScrollingNodeID newNodeID) = 0;
     virtual std::optional<ScrollingNodeID> insertNode(FrameIdentifier, ScrollingNodeType, ScrollingNodeID newNodeID, std::optional<ScrollingNodeID> , size_t  = notFound) = 0;

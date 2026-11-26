@@ -16,6 +16,26 @@ public:
     RenderWidget* ownerRenderer() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
     void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const final;
+    Document* document() const final;
+    void forEachRenderedDescendantFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const final;
+    void forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const final;
+    void triggerRenderingUpdateForTesting() final;
+    void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options) final;
+    bool hasRemoteFrame(const RenderWidget& widget) const final;
+    OptionSet<LayoutMilestone> milestonesPendingPaint() const final;
+    void firePaintRelatedMilestonesIfNeeded() final;
+    const Settings* pageSettings() const final;
+    float frameScaleFactor() const final;
+    float pageZoomFactor() const final;
+    TiledBacking* tiledBacking() const final;
+    void broadcastLayoutViewportRect(const LayoutRect& rect) final;
+    void autoSizeIfEnabled() final;
+    void adjustViewSize() final;
+    void willDoLayout(SingleThreadWeakPtr<RenderElement> root) final;
+    void didLayout(SingleThreadWeakPtr<RenderElement> root, bool defer) final;
+    void performPostLayoutTasks() final;
+    void applyPaginationToViewport() final;
+    void didLayoutRenderTree() final;
     float deviceScaleFactor() const final;
     float pageScaleFactor() const final;
     float zoomedOutPageScaleFactor() const final;
@@ -77,6 +97,8 @@ public:
     DoublePoint lastKnownMousePosition() const final;
     void scheduleCursorUpdate() final;
     RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient& arg0) const final;
+    std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const final;
+    std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t, OptionSet<LayerTreeAsTextOptions>) const final;
     VisiblePosition visiblePositionForPoint(const IntPoint& arg0) const final;
     std::optional<SimpleRange> rangeForPoint(const IntPoint& arg0) final;
 private:

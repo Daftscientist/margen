@@ -1,12 +1,176 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
-// Copyright (c) 2026 Margen contributors
+/*
+   Copyright (C) 1997 Martin Jones (mjones@kde.org)
+             (C) 1998 Waldo Bastian (bastian@kde.org)
+             (C) 1998, 1999 Torben Weis (weis@kde.org)
+             (C) 1999 Lars Knoll (knoll@kde.org)
+             (C) 1999 Antti Koivisto (koivisto@kde.org)
+   Copyright (C) 2004-2019 Apple Inc. All rights reserved.
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Library General Public
+   License as published by the Free Software Foundation; either
+   version 2 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Library General Public License for more details.
+
+   You should have received a copy of the GNU Library General Public License
+   along with this library; see the file COPYING.LIB.  If not, write to
+   the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+   Boston, MA 02110-1301, USA.
+*/
+
 #pragma once
+
+#include <WebCore/AdjustViewSize.h>
+#include <WebCore/BoxSides.h>
+#include <WebCore/Color.h>
 #include <WebCore/FrameView.h>
+#include <WebCore/LayoutMilestone.h>
+#include <WebCore/LayoutRect.h>
+#include <WebCore/LocalFrameViewLayoutContext.h>
+#include <WebCore/Pagination.h>
+#include <WebCore/PaintPhase.h>
+#include <WebCore/RenderPtr.h>
+#include <WebCore/SimpleRange.h>
+#include <wtf/Function.h>
+#include <wtf/HashSet.h>
+#include <wtf/ListHashSet.h>
+#include <wtf/TZoneMalloc.h>
+#include <wtf/WeakHashSet.h>
+#include <wtf/WeakRef.h>
+#include <wtf/text/WTFString.h>
+
+namespace WTF {
+class TextStream;
+}
+
 namespace WebCore {
+
+class AXObjectCache;
+class ContainerNode;
+class Element;
+class FloatSize;
+class Frame;
+class GraphicsContext;
+class HTMLFrameOwnerElement;
+class Page;
+class RegionContext;
+class RenderBox;
+class RenderElement;
+class RenderLayer;
+class RenderLayerModelObject;
+class RenderObject;
+class RenderReplaced;
+class RenderScrollbarPart;
+class RenderView;
+class RenderWidget;
+class ScrollingCoordinator;
+class ScrollAnchoringController;
+class TemporarySelectionChange;
+class TiledBacking;
+
+struct FixedContainerEdges;
+struct ScrollRectToVisibleOptions;
+struct SimpleRange;
+struct VelocityData;
+
+enum class NullGraphicsContextPaintInvalidationReasons : uint8_t;
+enum class StyleColorOptions : uint8_t;
+enum class TemporarySelectionOption : uint16_t;
+enum class TiledBackingScrollability : uint8_t;
+
+namespace Style {
+class ComputedStyle;
+}
+
+Pagination::Mode NODELETE paginationModeForRenderStyle(const Style::ComputedStyle&);
+
+enum class LayoutViewportConstraint : bool { Unconstrained, ConstrainedToDocumentRect };
+
+using WeakElementEdges = RectEdges<WeakPtr<Element, WeakPtrImplWithEventTargetData>>;
+
 class LocalFrameViewBase : public FrameView {
 public:
     ~LocalFrameViewBase() override;
+    friend class LocalFrameViewLayoutContext;
+    Document* document() const { return host().document(); }
+    bool isPainting() const { return m_isPainting; }
+    enum class TriggerLayoutOrNot : bool { No, Yes };
+    WEBCORE_EXPORT RenderView* NODELETE renderView() const;
+    int mapFromLayoutToCSSUnits(LayoutUnit) const;
+    LayoutUnit mapFromCSSToLayoutUnits(int) const;
+    const LocalFrameViewLayoutContext& NODELETE layoutContext() const { return m_layoutContext; }
+    LocalFrameViewLayoutContext& NODELETE layoutContext() { return m_layoutContext; }
+    WEBCORE_EXPORT bool NODELETE didFirstLayout() const;
+    WEBCORE_EXPORT bool needsLayout() const;
+    WEBCORE_EXPORT void setNeedsLayoutAfterViewConfigurationChange();
+    WEBCORE_EXPORT void setViewportConstrainedObjectsNeedLayout();
+    ScrollPosition unscaledMinimumScrollPosition() const;
+    ScrollPosition unscaledMaximumScrollPosition() const;
+    IntPoint unscaledScrollOrigin() const;
+    WEBCORE_EXPORT LayoutPoint minStableLayoutViewportOrigin() const;
+    WEBCORE_EXPORT LayoutPoint maxStableLayoutViewportOrigin() const;
+    void setBaseLayoutViewportOrigin(LayoutPoint, TriggerLayoutOrNot = TriggerLayoutOrNot::Yes);
+    WEBCORE_EXPORT LayoutSize baseLayoutViewportSize() const;
+    WEBCORE_EXPORT void setLayoutViewportOverrideRect(std::optional<LayoutRect>, TriggerLayoutOrNot = TriggerLayoutOrNot::Yes);
+    std::optional<LayoutRect> layoutViewportOverrideRect() const { return m_layoutViewportOverrideRect; }
+    WEBCORE_EXPORT void NODELETE setVisualViewportOverrideRect(std::optional<LayoutRect>);
+    std::optional<LayoutRect> visualViewportOverrideRect() const { return m_visualViewportOverrideRect; }
+    WEBCORE_EXPORT LayoutRect layoutViewportRect() const final;
+    void updateLayoutViewportRect();
+    WEBCORE_EXPORT LayoutRect visualViewportRect() const;
+    static LayoutRect visibleDocumentRect(const FloatRect& visibleContentRect, float headerHeight, float footerHeight, const FloatSize& totalContentsSize, float pageScaleFactor);
+    LayoutRect viewportConstrainedVisibleContentRect() const;
+    LayoutRect rectForFixedPositionLayout() const;
+    WEBCORE_EXPORT bool NODELETE hasViewportConstrainedObjects() const;
+    float frameScaleFactor() const;
+    LayoutPoint scrollPositionForFixedPosition() const;
+    WEBCORE_EXPORT static LayoutPoint scrollPositionForFixedPosition(const LayoutRect& visibleContentRect, const LayoutSize& totalContentsSize, const LayoutPoint& scrollPosition, const LayoutPoint& scrollOrigin, float frameScaleFactor, bool fixedElementsLayoutRelativeToFrame, ScrollBehaviorForFixedElements, int headerHeight, int footerHeight);
+    WEBCORE_EXPORT static LayoutSize expandedLayoutViewportSize(const LayoutSize& baseLayoutViewportSize, const LayoutSize& documentSize, double heightExpansionFactor);
+    WEBCORE_EXPORT static LayoutRect computeUpdatedLayoutViewportRect(const LayoutRect& layoutViewport, const LayoutRect& documentRect, const LayoutSize& unobscuredContentSize, const LayoutRect& unobscuredContentRect, const LayoutSize& baseLayoutViewportSize, const LayoutPoint& stableLayoutViewportOriginMin, const LayoutPoint& stableLayoutViewportOriginMax, LayoutViewportConstraint);
+    WEBCORE_EXPORT static LayoutPoint computeLayoutViewportOrigin(const LayoutRect& visualViewport, const LayoutPoint& stableLayoutViewportOriginMin, const LayoutPoint& stableLayoutViewportOriginMax, const LayoutRect& layoutViewport, ScrollBehaviorForFixedElements);
+    static FloatRect insetClipLayerRect(const FloatPoint& scrollPosition, const FloatSize& totalContentsSize, const FloatBoxExtent& obscuredContentInsets, const FloatSize& sizeForVisibleContent);
+    WEBCORE_EXPORT static FloatPoint positionForRootContentLayer(const FloatPoint& scrollPosition, const FloatPoint& scrollOrigin, const FloatBoxExtent& obscuredContentInsets, float headerHeight);
+    WEBCORE_EXPORT FloatPoint positionForRootContentLayer() const;
+    WEBCORE_EXPORT static float yPositionForHeaderLayer(const FloatPoint& scrollPosition, float topInset);
+    WEBCORE_EXPORT static float yPositionForFooterLayer(const FloatPoint& scrollPosition, float topInset, float totalContentsHeight, float footerHeight);
+    bool NODELETE fixedElementsLayoutRelativeToFrame() const;
+    float documentToAbsoluteScaleFactor(std::optional<float> usedZoom = { }) const;
+    float absoluteToDocumentScaleFactor(std::optional<float> usedZoom = { }) const;
+    WEBCORE_EXPORT FloatRect absoluteToDocumentRect(FloatRect, std::optional<float> usedZoom = { }) const;
+    WEBCORE_EXPORT FloatPoint absoluteToDocumentPoint(FloatPoint, std::optional<float> usedZoom = { }) const;
+    WEBCORE_EXPORT DoublePoint absoluteToDocumentPoint(DoublePoint, std::optional<float> usedZoom = { }) const;
+    FloatRect absoluteToClientRect(FloatRect, std::optional<float> usedZoom = { }) const;
+    FloatSize documentToClientOffset() const;
+    WEBCORE_EXPORT FloatRect documentToClientRect(FloatRect) const;
+    FloatPoint documentToClientPoint(FloatPoint) const;
+    DoublePoint documentToClientPoint(DoublePoint) const;
+    WEBCORE_EXPORT FloatRect clientToDocumentRect(FloatRect) const;
+    WEBCORE_EXPORT FloatPoint clientToDocumentPoint(FloatPoint) const;
+    WEBCORE_EXPORT FloatRect clientToLayoutViewportRect(FloatRect) const;
+    WEBCORE_EXPORT FloatPoint NODELETE clientToLayoutViewportPoint(FloatPoint) const;
+    void flushAnyPendingPostLayoutTasks();
+    LayoutRect fixedScrollableAreaBoundsInflatedForScrolling(const LayoutRect& uninflatedBounds) const;
+    LayoutPoint scrollPositionRespectingCustomFixedPosition() const;
+    ScrollBehaviorForFixedElements NODELETE scrollBehaviorForFixedElements() const;
+
 protected:
-    LocalFrameViewBase() = default;
+    bool m_isPainting { false };
+    LocalFrameViewBase();
+    LocalFrameViewLayoutContext m_layoutContext;
+    LayoutPoint m_layoutViewportOrigin;
+    std::optional<LayoutRect> m_layoutViewportOverrideRect;
+    std::optional<LayoutRect> m_visualViewportOverrideRect; // Used when the iOS keyboard is showing.
+    ScrollPinningBehavior m_scrollPinningBehavior { ScrollPinningBehavior::DoNotPin };
+    std::unique_ptr<SingleThreadWeakHashSet<RenderLayerModelObject>> m_viewportConstrainedObjects;
 };
-}
+
+} // namespace WebCore
+
+SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::LocalFrameViewBase)
+static bool isType(const WebCore::FrameView& view) { return view.viewType() == WebCore::FrameView::Type::Local; }
+static bool isType(const WebCore::Widget& widget) { return widget.isLocalFrameView(); }
+SPECIALIZE_TYPE_TRAITS_END()

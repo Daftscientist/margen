@@ -8,6 +8,7 @@
 #include "LocalFrameInlines.h"
 #include "LocalFrame.h"
 #include "RemoteFrame.h"
+#include "RemoteFrameClient.h"
 #include "Page.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
@@ -30,6 +31,9 @@
 #include "VisiblePosition.h"
 #include "SimpleRange.h"
 #include "Settings.h"
+#include "FrameLoader.h"
+#include "LocalFrameLoaderClient.h"
+#include "DebugPageOverlays.h"
 #include "PerformanceLoggingClient.h"
 #include "WheelEventTestMonitor.h"
 #include "PageOverlay.h"
@@ -72,6 +76,96 @@ HTMLFrameOwnerElement* FrameViewServices::ownerElement() const
 void FrameViewServices::forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const
 {
     for (auto* child = m_view.frame().tree().firstChild(); child; child = child->tree().nextSibling()) { if (auto* frame = dynamicDowncast<LocalFrame>(child); frame && frame->view()) arg0(*frame->view()); }
+}
+Document* FrameViewServices::document() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? frame->document() : nullptr;
+}
+const Settings* FrameViewServices::pageSettings() const
+{
+    auto* page = m_view.frame().page();
+    return page ? &page->settings() : nullptr;
+}
+float FrameViewServices::frameScaleFactor() const
+{
+    return m_view.frame().frameScaleFactor();
+}
+float FrameViewServices::pageZoomFactor() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? frame->pageZoomFactor() : 1;
+}
+TiledBacking* FrameViewServices::tiledBacking() const
+{
+    return localView() ? localView()->tiledBacking() : nullptr;
+}
+void FrameViewServices::broadcastLayoutViewportRect(const LayoutRect& rect)
+{
+    if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()))
+        frame->loader().client().broadcastFrameLayoutViewportRectToOtherProcesses(rect);
+}
+void FrameViewServices::autoSizeIfEnabled()
+{
+    if (auto* view = localView()) view->autoSizeIfEnabled();
+}
+void FrameViewServices::adjustViewSize()
+{
+    if (auto* view = localView()) view->adjustViewSize();
+}
+void FrameViewServices::willDoLayout(SingleThreadWeakPtr<RenderElement> root)
+{
+    if (auto* view = localView()) view->willDoLayout(root);
+}
+void FrameViewServices::didLayout(SingleThreadWeakPtr<RenderElement> root, bool defer)
+{
+    if (auto* view = localView()) view->didLayout(root, defer);
+}
+void FrameViewServices::performPostLayoutTasks()
+{
+    if (auto* view = localView()) view->performPostLayoutTasks();
+}
+void FrameViewServices::applyPaginationToViewport()
+{
+    if (auto* view = localView()) view->applyPaginationToViewport();
+}
+void FrameViewServices::didLayoutRenderTree()
+{
+    if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame())) DebugPageOverlays::didLayout(*frame);
+}
+void FrameViewServices::forEachRenderedDescendantFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const
+{
+    for (RefPtr child = m_view.frame().tree().firstRenderedChild(); child; child = child->tree().traverseNextRendered()) {
+        if (RefPtr local = dynamicDowncast<LocalFrame>(child); local && local->view())
+            callback(*local->view());
+    }
+}
+void FrameViewServices::forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const
+{
+    for (RefPtr frame = &protectedPage()->mainFrame(); frame; frame = frame->tree().traverseNext()) {
+        if (RefPtr local = dynamicDowncast<LocalFrame>(frame); local && local->view())
+            callback(*local->view());
+    }
+}
+void FrameViewServices::triggerRenderingUpdateForTesting()
+{
+    protectedPage()->triggerRenderingUpdateForTesting();
+}
+void FrameViewServices::updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options)
+{
+    if (auto* view = localView()) view->updateLayoutAndStyleIfNeededRecursive(options);
+}
+bool FrameViewServices::hasRemoteFrame(const RenderWidget& widget) const
+{
+    return !!widget.remoteFrame();
+}
+OptionSet<LayoutMilestone> FrameViewServices::milestonesPendingPaint() const
+{
+    return localView() ? localView()->milestonesPendingPaint() : OptionSet<LayoutMilestone> { };
+}
+void FrameViewServices::firePaintRelatedMilestonesIfNeeded()
+{
+    if (auto* view = localView()) view->firePaintRelatedMilestonesIfNeeded();
 }
 float FrameViewServices::deviceScaleFactor() const
 {
@@ -138,11 +232,13 @@ HostWindow* FrameViewServices::hostWindow() const
 }
 void FrameViewServices::invalidateContentsAndRootView(const IntRect& arg0)
 {
-    protectedPage()->chrome().invalidateContentsAndRootView(arg0);
+    if (RefPtr page = m_view.frame().page())
+        page->chrome().invalidateContentsAndRootView(arg0);
 }
 void FrameViewServices::recommendedScrollbarStyleDidChange(ScrollbarStyle arg0)
 {
-    protectedPage()->chrome().client().recommendedScrollbarStyleDidChange(arg0);
+    if (RefPtr page = m_view.frame().page())
+        page->chrome().client().recommendedScrollbarStyleDidChange(arg0);
 }
 const Pagination& FrameViewServices::pagePagination() const
 {
@@ -371,6 +467,18 @@ void FrameViewServices::scheduleCursorUpdate()
 RefPtr<SearchPopupMenu> FrameViewServices::createSearchPopupMenu(PopupMenuClient& arg0) const
 {
     return protectedPage()->chrome().createSearchPopupMenu(arg0);
+}
+std::optional<LayerHostingContextIdentifier> FrameViewServices::remoteLayerHostingContext(const RenderWidget& widget) const
+{
+    RefPtr frame = widget.remoteFrame();
+    return frame ? frame->layerHostingContextIdentifier() : std::nullopt;
+}
+std::optional<String> FrameViewServices::remoteLayerTreeAsText(const RenderWidget& widget, size_t indent, OptionSet<LayerTreeAsTextOptions> options) const
+{
+    RefPtr frame = widget.remoteFrame();
+    if (!frame)
+        return std::nullopt;
+    return frame->client().layerTreeAsText(indent, options);
 }
 VisiblePosition FrameViewServices::visiblePositionForPoint(const IntPoint& arg0) const
 {

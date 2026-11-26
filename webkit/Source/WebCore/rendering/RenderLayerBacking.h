@@ -32,7 +32,7 @@
 #include <WebCore/GraphicsLayerEnums.h>
 #include <WebCore/RenderLayer.h>
 #include <WebCore/RenderLayerCompositor.h>
-#include <WebCore/ScrollingCoordinator.h>
+#include <WebCore/ScrollingNodeRegistry.h>
 #include <wtf/Platform.h>
 #include <wtf/Range.h>
 #include <wtf/TZoneMalloc.h>

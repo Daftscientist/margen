@@ -69,6 +69,7 @@ using PlatformDisplayID = uint32_t;
 class ScrollingCoordinator : public ThreadSafeRefCountedAndCanMakeThreadSafeWeakPtr<ScrollingCoordinator>, public ScrollingNodeRegistry {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(ScrollingCoordinator, WEBCORE_EXPORT);
 public:
+    std::unique_ptr<LayerTreeHitTestLock> lockLayersForHitTesting() final;
     WTF_ABSTRACT_THREAD_SAFE_REF_COUNTED_AND_CAN_MAKE_WEAK_PTR_IMPL;
     void setFrameScrollingNodeState(ScrollingNodeID arg0, const LocalFrameViewBase& arg1) final;
     void frameViewRootLayerDidChange(LocalFrameViewBase& arg0) final;

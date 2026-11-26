@@ -24,6 +24,8 @@
  */
 
 #include "config.h"
+#include "FrameViewHost.h"
+#include "ScrollingNodeRegistry.h"
 
 #include "RenderLayerBacking.h"
 
@@ -33,13 +35,13 @@
 #include "BorderShape.h"
 #include "CSSPropertyNames.h"
 #include "CachedImage.h"
-#include "Chrome.h"
 #include "ColorBlending.h"
 #include "ContainerNodeInlines.h"
 #include "CornerRadii.h"
 #include "DebugOverlayRegions.h"
+#if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
 #include "DebugPageOverlays.h"
-#include "DocumentPage.h"
+#endif
 #include "EventRegion.h"
 #include "FontCascade.h"
 #include "FontSelector.h"
@@ -53,17 +55,13 @@
 #include "HTMLBodyElement.h"
 #include "HTMLNames.h"
 #include "LayerAncestorClippingStack.h"
-#include "LocalFrame.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
 #include "NullGraphicsContext.h"
-#include "Page.h"
 #include "PaintInfo.h"
 #include "PathOperation.h"
 #include "PerformanceLoggingClient.h"
 #include "ProgressTracker.h"
-#include "RemoteFrame.h"
-#include "RemoteFrameClient.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBoxInlines.h"
 #include "RenderDescendantIterator.h"
@@ -83,7 +81,6 @@
 #include "RotateTransformOperation.h"
 #include "SVGGraphicsElement.h"
 #include "ScaleTransformOperation.h"
-#include "ScrollingCoordinator.h"
 #include "Settings.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleResolver.h"
@@ -282,9 +279,9 @@ RenderLayerBacking::RenderLayerBacking(RenderLayer& layer)
     : m_owningLayer(layer)
 {
     if (layer.isRenderViewLayer()) {
-        m_isMainFrameRenderViewLayer = renderer().frame().isMainFrame();
-        m_isRootFrameRenderViewLayer = renderer().frame().isRootFrame();
-        m_isFrameLayerWithTiledBacking = renderer().page().chrome().client().shouldUseTiledBackingForFrameView(renderer().view().frameView());
+        m_isMainFrameRenderViewLayer = renderer().viewHost().isMainFrame();
+        m_isRootFrameRenderViewLayer = renderer().viewHost().isRootFrame();
+        m_isFrameLayerWithTiledBacking = renderer().viewHost().shouldUseTiledBacking();
     }
 
     createPrimaryGraphicsLayer();
@@ -316,7 +313,7 @@ RenderLayerBacking::RenderLayerBacking(RenderLayer& layer)
 #endif
 
     if (auto* tiledBacking = this->tiledBacking()) {
-        tiledBacking->setIsInWindow(renderer().page().isInWindow());
+        tiledBacking->setIsInWindow(renderer().viewHost().isInWindow());
 
         if (m_isFrameLayerWithTiledBacking) {
             tiledBacking->setScrollingPerformanceTestingEnabled(renderer().settings().scrollingPerformanceTestingEnabled());
@@ -405,7 +402,7 @@ void RenderLayerBacking::clearBackingSharingLayers(OptionSet<UpdateBackingSharin
 
 Ref<GraphicsLayer> RenderLayerBacking::createGraphicsLayer(const String& name, GraphicsLayer::Type layerType)
 {
-    auto* graphicsLayerFactory = renderer().page().chrome().client().graphicsLayerFactory();
+    auto* graphicsLayerFactory = renderer().viewHost().graphicsLayerFactory();
 
     auto graphicsLayer = GraphicsLayer::create(graphicsLayerFactory, *this, layerType);
 
@@ -460,7 +457,7 @@ TiledBacking* RenderLayerBacking::tiledBacking() const
 static TiledBacking::TileCoverage computePageTiledBackingCoverage(const RenderLayer& layer)
 {
     // If the page is non-visible, don't incur the cost of keeping extra tiles for scrolling.
-    if (!layer.page().isVisible())
+    if (!layer.renderer().viewHost().isPageVisible())
         return TiledBacking::CoverageForVisibleArea;
 
     CheckedRef frameView = layer.renderer().view().frameView();
@@ -481,7 +478,7 @@ static TiledBacking::TileCoverage computePageTiledBackingCoverage(const RenderLa
 static TiledBacking::TileCoverage computeOverflowTiledBackingCoverage(const RenderLayer& layer)
 {
     // If the page is non-visible, don't incur the cost of keeping extra tiles for scrolling.
-    if (!layer.page().isVisible())
+    if (!layer.renderer().viewHost().isPageVisible())
         return TiledBacking::CoverageForVisibleArea;
     
     CheckedRef frameView = layer.renderer().view().frameView();
@@ -1246,8 +1243,8 @@ bool RenderLayerBacking::updateConfiguration(const RenderLayer* compositingAnces
     }
     else
 #endif
-    if (RefPtr remoteFrame = is<RenderWidget>(renderer()) ? downcast<RenderWidget>(renderer()).remoteFrame() : nullptr; remoteFrame && remoteFrame->layerHostingContextIdentifier())
-        m_graphicsLayer->setContentsToPlatformLayerHost(*remoteFrame->layerHostingContextIdentifier());
+    if (auto context = is<RenderWidget>(renderer()) ? renderer().viewHost().remoteLayerHostingContext(downcast<RenderWidget>(renderer())) : std::nullopt)
+        m_graphicsLayer->setContentsToPlatformLayerHost(*context);
 #if ENABLE(MODEL_ELEMENT)
     else if (is<RenderModel>(renderer())) {
         RefPtr element = downcast<HTMLModelElement>(renderer().element());
@@ -2032,9 +2029,9 @@ void RenderLayerBacking::updateDrawsContent(PaintedContentsInfo& contentsInfo)
 #if HAVE(SUPPORT_HDR_DISPLAY)
     m_graphicsLayer->setDrawsHDRContent(contentsInfo.paintsHDRContent() || contentsInfo.rendererHasHDRContent());
     if (contentsInfo.paintsHDRContent() || contentsInfo.rendererHasHDRContent()) {
-        LOG_WITH_STREAM(HDR, stream << "RenderLayerBacking " << *this << " updateDrawContent headroom " << m_owningLayer.page().displayEDRHeadroom());
-        m_graphicsLayer->setNeedsDisplayIfEDRHeadroomExceeds(m_owningLayer.page().displayEDRHeadroom());
-        m_graphicsLayer->setTonemappingEnabled(m_owningLayer.page().hdrLayersRequireTonemapping());
+        LOG_WITH_STREAM(HDR, stream << "RenderLayerBacking " << *this << " updateDrawContent headroom " << m_owningLayer.renderer().viewHost().displayEDRHeadroom());
+        m_graphicsLayer->setNeedsDisplayIfEDRHeadroomExceeds(m_owningLayer.renderer().viewHost().displayEDRHeadroom());
+        m_graphicsLayer->setTonemappingEnabled(m_owningLayer.renderer().viewHost().hdrLayersRequireTonemapping());
     } else
         m_graphicsLayer->setTonemappingEnabled(false);
 #endif
@@ -2043,7 +2040,7 @@ void RenderLayerBacking::updateDrawsContent(PaintedContentsInfo& contentsInfo)
 #if ENABLE(ASYNC_SCROLLING)
 bool RenderLayerBacking::maintainsEventRegion() const
 {
-    if (!m_owningLayer.page().scrollingCoordinator())
+    if (!m_owningLayer.renderer().viewHost().scrollingNodeRegistry())
         return false;
 
     if (paintsIntoCompositedAncestor())
@@ -2057,8 +2054,8 @@ bool RenderLayerBacking::maintainsEventRegion() const
         return true;
 #endif
 #if ENABLE(EDITABLE_REGION)
-    LOG_WITH_STREAM(EventRegions, stream << "RenderLayerBacking: " << this << " maintainsEventRegion - mayHaveEditableElements: " << renderer().document().mayHaveEditableElements() << " shouldBuildEditableRegion: " << renderer().page().shouldBuildEditableRegion());
-    if (renderer().document().mayHaveEditableElements() && renderer().page().shouldBuildEditableRegion())
+    LOG_WITH_STREAM(EventRegions, stream << "RenderLayerBacking: " << this << " maintainsEventRegion - mayHaveEditableElements: " << renderer().document().mayHaveEditableElements() << " shouldBuildEditableRegion: " << renderer().viewHost().shouldBuildEditableRegion());
+    if (renderer().document().mayHaveEditableElements() && renderer().viewHost().shouldBuildEditableRegion())
         return true;
 #endif
 #if ENABLE(WHEEL_EVENT_REGIONS)
@@ -2066,7 +2063,7 @@ bool RenderLayerBacking::maintainsEventRegion() const
         return true;
 #endif
 #if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
-    if (renderer().page().shouldBuildInteractionRegions())
+    if (renderer().viewHost().shouldBuildInteractionRegions())
         return true;
 #endif
 #if ENABLE(TOUCH_EVENT_REGIONS)
@@ -2085,7 +2082,7 @@ bool RenderLayerBacking::maintainsEventRegion() const
     if (!settings->asyncFrameScrollingEnabled() && !settings->asyncOverflowScrollingEnabled())
         return false;
 
-    if (!m_owningLayer.page().scrollingCoordinator()->hasSubscrollers(renderer().view().frame().rootFrame().frameID()))
+    if (!m_owningLayer.renderer().viewHost().scrollingNodeRegistry()->hasSubscrollers(*renderer().view().frameView().rootFrameID()))
         return false;
 
     return true;
@@ -2129,7 +2126,7 @@ void RenderLayerBacking::updateEventRegion()
         NullGraphicsContext nullContext;
         EventRegion eventRegion;
 #if ENABLE(EDITABLE_REGION)
-        if (renderer().page().shouldBuildEditableRegion())
+        if (renderer().viewHost().shouldBuildEditableRegion())
             eventRegion.ensureEditableRegion();
 #endif
         auto eventRegionContext = eventRegion.makeContext();
@@ -2269,7 +2266,7 @@ bool RenderLayerBacking::updateAncestorClippingStack(Vector<CompositedClipData>&
     if (!m_ancestorClippingStack && clippingData.isEmpty())
         return false;
 
-    RefPtr scrollingCoordinator = m_owningLayer.page().scrollingCoordinator();
+    auto* scrollingCoordinator = m_owningLayer.renderer().viewHost().scrollingNodeRegistry();
 
     if (m_ancestorClippingStack && clippingData.isEmpty()) {
         m_ancestorClippingStack->clear(scrollingCoordinator);
@@ -2302,7 +2299,7 @@ bool RenderLayerBacking::updateAncestorClippingStack(Vector<CompositedClipData>&
 
 void RenderLayerBacking::ensureOverflowControlsHostLayerAncestorClippingStack(const RenderLayer* compositedAncestor)
 {
-    RefPtr scrollingCoordinator = m_owningLayer.page().scrollingCoordinator();
+    auto* scrollingCoordinator = m_owningLayer.renderer().viewHost().scrollingNodeRegistry();
     auto clippingData = m_ancestorClippingStack->compositedClipData();
 
     if (m_overflowControlsHostLayerAncestorClippingStack)
@@ -2415,7 +2412,7 @@ bool RenderLayerBacking::updateAncestorClipping(bool needsAncestorClip, const Re
             layersChanged = true;
         }
     } else if (m_ancestorClippingStack) {
-        RefPtr scrollingCoordinator = m_owningLayer.page().scrollingCoordinator();
+        auto* scrollingCoordinator = m_owningLayer.renderer().viewHost().scrollingNodeRegistry();
 
         m_ancestorClippingStack->clear(scrollingCoordinator);
         m_ancestorClippingStack = nullptr;
@@ -2460,7 +2457,7 @@ bool RenderLayerBacking::needsRepaintOnCompositedScroll() const
     if (Style::hasImageWithAttachment(renderer().style().backgroundLayers(), FillAttachment::LocalBackground))
         return true;
 
-    if (RefPtr scrollingCoordinator = m_owningLayer.page().scrollingCoordinator())
+    if (auto* scrollingCoordinator = m_owningLayer.renderer().viewHost().scrollingNodeRegistry())
         return scrollingCoordinator->hasSynchronousScrollingReasons(m_scrollingNodeID);
 
     return false;
@@ -2594,7 +2591,7 @@ bool RenderLayerBacking::updateOverflowControlsLayers(bool needsHorizontalScroll
 
     layersChanged |= createOrDestroyLayer(m_layerForScrollCorner, needsScrollCornerLayer, true, "scroll corner"_s);
 
-    if (RefPtr scrollingCoordinator = m_owningLayer.page().scrollingCoordinator()) {
+    if (auto* scrollingCoordinator = m_owningLayer.renderer().viewHost().scrollingNodeRegistry()) {
         if (auto* scrollableArea = m_owningLayer.scrollableArea()) {
             if (horizontalScrollbarLayerChanged)
                 scrollingCoordinator->scrollableAreaScrollbarLayerDidChange(*scrollableArea, ScrollbarOrientation::Horizontal);
@@ -2999,7 +2996,7 @@ void RenderLayerBacking::detachFromScrollingCoordinator(OptionSet<ScrollCoordina
     if (!m_scrollingNodeID && !m_ancestorClippingStack && !m_frameHostingNodeID && !m_pluginHostingNodeID && !m_viewportConstrainedNodeID && !m_positioningNodeID)
         return;
 
-    RefPtr scrollingCoordinator = m_owningLayer.page().scrollingCoordinator();
+    auto* scrollingCoordinator = m_owningLayer.renderer().viewHost().scrollingNodeRegistry();
     if (!scrollingCoordinator)
         return;
 
@@ -4380,7 +4377,7 @@ void RenderLayerBacking::paintDebugOverlays(const GraphicsLayer* graphicsLayer, 
 void RenderLayerBacking::paintContents(const GraphicsLayer& graphicsLayer, GraphicsContext& context, const FloatRect& clip, OptionSet<GraphicsLayerPaintBehavior> layerPaintBehavior)
 {
 #ifndef NDEBUG
-    renderer().page().setIsPainting(true);
+    renderer().viewHost().setPageIsPainting(true);
 #endif
 
 #if PLATFORM(MAC)
@@ -4389,7 +4386,7 @@ void RenderLayerBacking::paintContents(const GraphicsLayer& graphicsLayer, Graph
 
 #if HAVE(SUPPORT_HDR_DISPLAY)
     if (layerPaintBehavior.contains(GraphicsLayerPaintBehavior::TonemapHDRToDisplayHeadroom))
-        context.setMaxEDRHeadroom(m_owningLayer.page().displayEDRHeadroom());
+        context.setMaxEDRHeadroom(m_owningLayer.renderer().viewHost().displayEDRHeadroom());
     else
         context.setMaxEDRHeadroom(std::nullopt);
 #endif
@@ -4466,7 +4463,7 @@ void RenderLayerBacking::paintContents(const GraphicsLayer& graphicsLayer, Graph
         scrollableArea->paintResizer(context, IntPoint(), controlsRects.resizer, transformedClip);
     }
 #ifndef NDEBUG
-    renderer().page().setIsPainting(false);
+    renderer().viewHost().setPageIsPainting(false);
 #endif
 #if HAVE(SUPPORT_HDR_DISPLAY)
     context.setMaxEDRHeadroom(std::nullopt);
@@ -4598,14 +4595,14 @@ bool RenderLayerBacking::cssUnprefixedBackdropFilterEnabled() const
 
 void RenderLayerBacking::logFilledVisibleFreshTile(unsigned blankPixelCount)
 {
-    if (auto* loggingClient = renderer().page().performanceLoggingClient())
+    if (auto* loggingClient = renderer().viewHost().performanceLoggingClient())
         loggingClient->logScrollingEvent(PerformanceLoggingClient::ScrollingEvent::FilledTile, MonotonicTime::now(), blankPixelCount);
 }
 
 #ifndef NDEBUG
 void RenderLayerBacking::verifyNotPainting()
 {
-    ASSERT(!renderer().page().isPainting());
+    ASSERT(!renderer().viewHost().pageIsPainting());
 }
 #endif
 
@@ -5138,9 +5135,12 @@ void RenderLayerBacking::dumpProperties(const GraphicsLayer* layer, TextStream& 
         return;
 
     // If this is the leaf layer for a RemoteFrame, then collect layers from the frame's process.
-    if (RefPtr remoteFrame = downcast<RenderWidget>(renderer()).remoteFrame(); remoteFrame && layer->children().isEmpty()) {
+    if (layer->children().isEmpty()) {
+        auto tree = renderer().viewHost().remoteLayerTreeAsText(downcast<RenderWidget>(renderer()), ts.indent() + 1, options);
+        if (!tree)
+            return;
         ts << indent << "(children 1\n"_s;
-        ts << remoteFrame->client().layerTreeAsText(ts.indent() + 1, options);
+        ts << *tree;
         ts << indent << ")\n"_s;
     }
 }
@@ -5150,7 +5150,7 @@ void RenderLayerBacking::setNeedsFixedContainerEdgesUpdateIfNeeded()
     if (!m_owningLayer.isViewportConstrained())
         return;
 
-    renderer().page().chrome().client().setNeedsFixedContainerEdgesUpdate();
+    renderer().viewHost().setNeedsFixedContainerEdgesUpdate();
 }
 
 OptionSet<ContentsFormat> RenderLayerBacking::screenContentsFormats() const

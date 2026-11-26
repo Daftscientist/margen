@@ -1,7 +1,584 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
-// Copyright (c) 2026 Margen contributors
 #include "config.h"
 #include "LocalFrameViewBase.h"
+#include "Document.h"
+#include "DocumentQuirks.h"
+#include "Quirks.h"
+#include "RenderView.h"
+#include "RenderBoxModelObject.h"
+#include "RenderLayer.h"
+#include "RenderObjectInlines.h"
+#include "Settings.h"
+#include "Logging.h"
+#include "TiledBacking.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include <wtf/text/TextStream.h>
 namespace WebCore {
+LocalFrameViewBase::LocalFrameViewBase()
+    : m_layoutContext(*this)
+{
+}
 LocalFrameViewBase::~LocalFrameViewBase() = default;
+
+bool LocalFrameViewBase::didFirstLayout() const
+{
+    return layoutContext().didFirstLayout();
+}
+
+LayoutRect LocalFrameViewBase::fixedScrollableAreaBoundsInflatedForScrolling(const LayoutRect& uninflatedBounds) const
+{
+    LayoutPoint scrollPosition;
+    LayoutSize topLeftExpansion;
+    LayoutSize bottomRightExpansion;
+
+    if (document()->settings().visualViewportEnabled()) {
+        // FIXME: this is wrong under zooming; uninflatedBounds is scaled but the scroll positions are not.
+        scrollPosition = layoutViewportRect().location();
+        topLeftExpansion = scrollPosition - unscaledMinimumScrollPosition();
+        bottomRightExpansion = unscaledMaximumScrollPosition() - scrollPosition;
+    } else {
+        scrollPosition = scrollPositionRespectingCustomFixedPosition();
+        topLeftExpansion = scrollPosition - minimumScrollPosition();
+        bottomRightExpansion = maximumScrollPosition() - scrollPosition;
+    }
+
+    return LayoutRect(uninflatedBounds.location() - topLeftExpansion, uninflatedBounds.size() + topLeftExpansion + bottomRightExpansion);
+}
+
+LayoutPoint LocalFrameViewBase::scrollPositionRespectingCustomFixedPosition() const
+{
+#if PLATFORM(IOS_FAMILY)
+    if (!document()->settings().visualViewportEnabled())
+        return useCustomFixedPositionLayoutRect() ? customFixedPositionLayoutRect().location() : scrollPosition();
+#endif
+
+    return scrollPositionForFixedPosition();
+}
+
+bool LocalFrameViewBase::hasViewportConstrainedObjects() const
+{
+    return m_viewportConstrainedObjects && !m_viewportConstrainedObjects->isEmptyIgnoringNullReferences();
+}
+
+LayoutSize LocalFrameViewBase::expandedLayoutViewportSize(const LayoutSize& baseLayoutViewportSize, const LayoutSize& documentSize, double heightExpansionFactor)
+{
+    if (!heightExpansionFactor)
+        return baseLayoutViewportSize;
+
+    auto documentHeight = documentSize.height();
+    auto layoutViewportHeight = baseLayoutViewportSize.height();
+    if (layoutViewportHeight > documentHeight)
+        return baseLayoutViewportSize;
+
+    if (auto expandedHeight = LayoutUnit((1 + heightExpansionFactor) * layoutViewportHeight); expandedHeight < documentHeight)
+        layoutViewportHeight = expandedHeight;
+
+    return { baseLayoutViewportSize.width(), std::min(documentHeight, layoutViewportHeight) };
+}
+
+LayoutRect LocalFrameViewBase::computeUpdatedLayoutViewportRect(const LayoutRect& layoutViewport, const LayoutRect& documentRect, const LayoutSize& unobscuredContentSize, const LayoutRect& unobscuredContentRect, const LayoutSize& baseLayoutViewportSize, const LayoutPoint& stableLayoutViewportOriginMin, const LayoutPoint& stableLayoutViewportOriginMax, LayoutViewportConstraint constraint)
+{
+    LayoutRect layoutViewportRect = layoutViewport;
+    
+    // The layout viewport is never smaller than baseLayoutViewportSize, and never be smaller than the unobscuredContentRect.
+    LayoutSize constrainedSize = baseLayoutViewportSize;
+    layoutViewportRect.setSize(constrainedSize.expandedTo(unobscuredContentSize));
+        
+    LayoutPoint layoutViewportOrigin = computeLayoutViewportOrigin(unobscuredContentRect, stableLayoutViewportOriginMin, stableLayoutViewportOriginMax, layoutViewportRect, ScrollBehaviorForFixedElements::StickToViewportBounds);
+
+    // FIXME: Is this equivalent to calling computeLayoutViewportOrigin() with StickToDocumentBounds?
+    if (constraint == LayoutViewportConstraint::ConstrainedToDocumentRect) {
+        // The max stable layout viewport origin really depends on the size of the layout viewport itself, so we need to adjust the location of the layout viewport one final time to make sure it does not end up out of bounds of the document.
+        // Without this adjustment (and with using the non-constrained unobscuredContentRect's size as the size of the layout viewport) the layout viewport can be pushed past the bounds of the document during rubber-banding, and cannot be pushed
+        // back in until the user scrolls back in the other direction.
+        layoutViewportOrigin.setX(clampTo<float>(layoutViewportOrigin.x().toFloat(), documentRect.x(), documentRect.maxX() - layoutViewportRect.width()));
+        layoutViewportOrigin.setY(clampTo<float>(layoutViewportOrigin.y().toFloat(), documentRect.y(), documentRect.maxY() - layoutViewportRect.height()));
+    }
+    layoutViewportRect.setLocation(layoutViewportOrigin);
+
+    return layoutViewportRect;
+}
+
+LayoutPoint LocalFrameViewBase::computeLayoutViewportOrigin(const LayoutRect& visualViewport, const LayoutPoint& stableLayoutViewportOriginMin, const LayoutPoint& stableLayoutViewportOriginMax, const LayoutRect& layoutViewport, ScrollBehaviorForFixedElements fixedBehavior)
+{
+    LayoutPoint layoutViewportOrigin = layoutViewport.location();
+    bool allowRubberBanding = fixedBehavior == ScrollBehaviorForFixedElements::StickToViewportBounds;
+
+    if (visualViewport.width() > layoutViewport.width()) {
+        layoutViewportOrigin.setX(visualViewport.x());
+        if (!allowRubberBanding) {
+            if (layoutViewportOrigin.x() < stableLayoutViewportOriginMin.x())
+                layoutViewportOrigin.setX(stableLayoutViewportOriginMin.x());
+            else if (layoutViewportOrigin.x() > stableLayoutViewportOriginMax.x())
+                layoutViewportOrigin.setX(stableLayoutViewportOriginMax.x());
+        }
+    } else {
+        bool rubberbandingAtLeft = allowRubberBanding && visualViewport.x() < stableLayoutViewportOriginMin.x();
+        bool rubberbandingAtRight = allowRubberBanding && (visualViewport.maxX() - layoutViewport.width()) > stableLayoutViewportOriginMax.x();
+
+        if (visualViewport.x() < layoutViewport.x() || rubberbandingAtLeft)
+            layoutViewportOrigin.setX(visualViewport.x());
+
+        if (visualViewport.maxX() > layoutViewport.maxX() || rubberbandingAtRight)
+            layoutViewportOrigin.setX(visualViewport.maxX() - layoutViewport.width());
+
+        if (!rubberbandingAtLeft && layoutViewportOrigin.x() < stableLayoutViewportOriginMin.x())
+            layoutViewportOrigin.setX(stableLayoutViewportOriginMin.x());
+        
+        if (!rubberbandingAtRight && layoutViewportOrigin.x() > stableLayoutViewportOriginMax.x())
+            layoutViewportOrigin.setX(stableLayoutViewportOriginMax.x());
+    }
+
+    if (visualViewport.height() > layoutViewport.height()) {
+        layoutViewportOrigin.setY(visualViewport.y());
+        if (!allowRubberBanding) {
+            if (layoutViewportOrigin.y() < stableLayoutViewportOriginMin.y())
+                layoutViewportOrigin.setY(stableLayoutViewportOriginMin.y());
+            else if (layoutViewportOrigin.y() > stableLayoutViewportOriginMax.y())
+                layoutViewportOrigin.setY(stableLayoutViewportOriginMax.y());
+        }
+    } else {
+        bool rubberbandingAtTop = allowRubberBanding && visualViewport.y() < stableLayoutViewportOriginMin.y();
+        bool rubberbandingAtBottom = allowRubberBanding && (visualViewport.maxY() - layoutViewport.height()) > stableLayoutViewportOriginMax.y();
+
+        if (visualViewport.y() < layoutViewport.y() || rubberbandingAtTop)
+            layoutViewportOrigin.setY(visualViewport.y());
+
+        if (visualViewport.maxY() > layoutViewport.maxY() || rubberbandingAtBottom)
+            layoutViewportOrigin.setY(visualViewport.maxY() - layoutViewport.height());
+
+        if (!rubberbandingAtTop && layoutViewportOrigin.y() < stableLayoutViewportOriginMin.y())
+            layoutViewportOrigin.setY(stableLayoutViewportOriginMin.y());
+
+        if (!rubberbandingAtBottom && layoutViewportOrigin.y() > stableLayoutViewportOriginMax.y())
+            layoutViewportOrigin.setY(stableLayoutViewportOriginMax.y());
+    }
+
+    return layoutViewportOrigin;
+}
+
+void LocalFrameViewBase::setBaseLayoutViewportOrigin(LayoutPoint origin, TriggerLayoutOrNot layoutTriggering)
+{
+    ASSERT(document()->settings().visualViewportEnabled());
+
+    if (origin == m_layoutViewportOrigin)
+        return;
+
+    m_layoutViewportOrigin = origin;
+    if (layoutTriggering == TriggerLayoutOrNot::Yes)
+        setViewportConstrainedObjectsNeedLayout();
+    
+    if (TiledBacking* tiledBacking = host().tiledBacking()) {
+        FloatRect layoutViewport = layoutViewportRect();
+        layoutViewport.moveBy(unscaledScrollOrigin()); // tiledBacking deals in top-left relative coordinates.
+        tiledBacking->setLayoutViewportRect(layoutViewport);
+    }
+}
+
+void LocalFrameViewBase::setLayoutViewportOverrideRect(std::optional<LayoutRect> rect, TriggerLayoutOrNot layoutTriggering)
+{
+    if (rect == m_layoutViewportOverrideRect)
+        return;
+
+    LayoutRect oldRect = layoutViewportRect();
+    m_layoutViewportOverrideRect = rect;
+    LayoutRect newRect = layoutViewportRect();
+
+    // Triggering layout on height changes is necessary to make bottom-fixed elements behave correctly.
+    if (oldRect.height() != newRect.height())
+        layoutTriggering = TriggerLayoutOrNot::Yes;
+
+    LOG_WITH_STREAM(Scrolling, stream << "\nFrameView " << this << " setLayoutViewportOverrideRect() - changing override layout viewport from " << oldRect << " to " << valueOrDefault(m_layoutViewportOverrideRect) << " layoutTriggering " << (layoutTriggering == TriggerLayoutOrNot::Yes ? "yes" : "no"));
+
+    if (layoutTriggering == TriggerLayoutOrNot::Yes) {
+        if (oldRect != newRect)
+            setViewportConstrainedObjectsNeedLayout();
+
+        if (oldRect.size() != newRect.size()) {
+            if (RefPtr document = this->document())
+                document->updateViewportUnitsOnResize();
+        }
+    }
+}
+
+void LocalFrameViewBase::setVisualViewportOverrideRect(std::optional<LayoutRect> rect)
+{
+    m_visualViewportOverrideRect = rect;
+}
+
+LayoutSize LocalFrameViewBase::baseLayoutViewportSize() const
+{
+    return renderView() ? renderView()->borderBoxSize() : size();
+}
+
+LayoutPoint LocalFrameViewBase::minStableLayoutViewportOrigin() const
+{
+    return unscaledMinimumScrollPosition();
+}
+
+LayoutPoint LocalFrameViewBase::maxStableLayoutViewportOrigin() const
+{
+    LayoutPoint maxPosition = unscaledMaximumScrollPosition();
+    maxPosition = (maxPosition - LayoutSize(0, headerHeight() + footerHeight())).expandedTo({ });
+    return maxPosition;
+}
+
+IntPoint LocalFrameViewBase::unscaledScrollOrigin() const
+{
+    if (CheckedPtr renderView = this->renderView())
+        return -renderView->unscaledDocumentRect().location(); // Akin to code in adjustViewSize().
+
+    return { };
+}
+
+LayoutRect LocalFrameViewBase::layoutViewportRect() const
+{
+    if (m_layoutViewportOverrideRect)
+        return m_layoutViewportOverrideRect.value();
+
+    // Size of initial containing block, anchored at scroll position, in document coordinates (unchanged by scale factor).
+    return LayoutRect(m_layoutViewportOrigin, baseLayoutViewportSize());
+}
+
+void LocalFrameViewBase::updateLayoutViewportRect()
+{
+    host().broadcastLayoutViewportRect(layoutViewportRect());
+}
+
+LayoutRect LocalFrameViewBase::visibleDocumentRect(const FloatRect& visibleContentRect, float headerHeight, float footerHeight, const FloatSize& totalContentsSize, float pageScaleFactor)
+{
+    float contentsHeight = totalContentsSize.height() - headerHeight - footerHeight;
+
+    float rubberBandTop = std::min<float>(visibleContentRect.y(), 0);
+    float visibleScaledDocumentTop = std::max<float>(visibleContentRect.y() - headerHeight, 0) + rubberBandTop;
+    
+    float rubberBandBottom = std::min<float>((totalContentsSize.height() - visibleContentRect.y()) - visibleContentRect.height(), 0);
+    float visibleScaledDocumentBottom = std::min<float>(visibleContentRect.maxY() - headerHeight, contentsHeight) - rubberBandBottom;
+
+    FloatRect visibleDocumentRect = visibleContentRect;
+    visibleDocumentRect.setY(visibleScaledDocumentTop);
+    visibleDocumentRect.setHeight(std::max<float>(visibleScaledDocumentBottom - visibleScaledDocumentTop, 0));
+    visibleDocumentRect.scale(1 / pageScaleFactor);
+    
+    return LayoutRect(visibleDocumentRect);
+}
+
+LayoutRect LocalFrameViewBase::visualViewportRect() const
+{
+    if (m_visualViewportOverrideRect)
+        return m_visualViewportOverrideRect.value();
+
+    FloatRect visibleContentRect = this->visibleContentRect(LegacyIOSDocumentVisibleRect);
+    return visibleDocumentRect(visibleContentRect, headerHeight(), footerHeight(), totalContentsSize(), frameScaleFactor());
+}
+
+LayoutRect LocalFrameViewBase::viewportConstrainedVisibleContentRect() const
+{
+    ASSERT(!document()->settings().visualViewportEnabled());
+
+#if PLATFORM(IOS_FAMILY)
+    if (useCustomFixedPositionLayoutRect())
+        return customFixedPositionLayoutRect();
+#endif
+    LayoutRect viewportRect = visibleContentRect();
+
+    viewportRect.setLocation(scrollPositionForFixedPosition());
+    return viewportRect;
+}
+
+LayoutRect LocalFrameViewBase::rectForFixedPositionLayout() const
+{
+    if (document()->settings().visualViewportEnabled())
+        return layoutViewportRect();
+
+    return viewportConstrainedVisibleContentRect();
+}
+
+float LocalFrameViewBase::frameScaleFactor() const
+{
+    return host().frameScaleFactor();
+}
+
+LayoutPoint LocalFrameViewBase::scrollPositionForFixedPosition() const
+{
+    if (document()->settings().visualViewportEnabled())
+        return layoutViewportRect().location();
+
+    return scrollPositionForFixedPosition(visibleContentRect(), totalContentsSize(), scrollPosition(), scrollOrigin(), frameScaleFactor(), fixedElementsLayoutRelativeToFrame(), scrollBehaviorForFixedElements(), headerHeight(), footerHeight());
+}
+
+LayoutPoint LocalFrameViewBase::scrollPositionForFixedPosition(const LayoutRect& visibleContentRect, const LayoutSize& totalContentsSize, const LayoutPoint& scrollPosition, const LayoutPoint& scrollOrigin, float frameScaleFactor, bool fixedElementsLayoutRelativeToFrame, ScrollBehaviorForFixedElements behaviorForFixed, int headerHeight, int footerHeight)
+{
+    LayoutPoint position;
+    if (behaviorForFixed == ScrollBehaviorForFixedElements::StickToDocumentBounds)
+        position = ScrollableArea::constrainScrollPositionForOverhang(visibleContentRect, totalContentsSize, scrollPosition, scrollOrigin, headerHeight, footerHeight);
+    else {
+        position = scrollPosition;
+        position.setY(position.y() - headerHeight);
+    }
+
+    LayoutSize maxSize = totalContentsSize - visibleContentRect.size();
+
+    float dragFactorX = (fixedElementsLayoutRelativeToFrame || !maxSize.width()) ? 1 : (totalContentsSize.width() - visibleContentRect.width() * frameScaleFactor) / maxSize.width();
+    float dragFactorY = (fixedElementsLayoutRelativeToFrame || !maxSize.height()) ? 1 : (totalContentsSize.height() - visibleContentRect.height() * frameScaleFactor) / maxSize.height();
+
+    return LayoutPoint(position.x() * dragFactorX / frameScaleFactor, position.y() * dragFactorY / frameScaleFactor);
+}
+
+FloatRect LocalFrameViewBase::insetClipLayerRect(const FloatPoint& scrollPosition, const FloatSize& totalContentsSize, const FloatBoxExtent& obscuredContentInset, const FloatSize& sizeForVisibleContent)
+{
+    auto computeOffset = [](float scrollAmount, float insetAmount) {
+        if (!insetAmount)
+            return 0.f;
+
+        // The insetClipLayer should not move for negative scroll values.
+        auto clampedScrollPosition = std::max<float>(0, scrollAmount);
+        if (clampedScrollPosition >= insetAmount)
+            return 0.f;
+
+        return insetAmount - clampedScrollPosition;
+    };
+
+    FloatPoint position { computeOffset(scrollPosition.x(), obscuredContentInset.left()), computeOffset(scrollPosition.y(), obscuredContentInset.top()) };
+
+    auto adjustedSize = sizeForVisibleContent;
+    if (obscuredContentInset.top())
+        adjustedSize.setHeight(std::max(0.f, adjustedSize.height() - position.y()));
+
+    if (obscuredContentInset.bottom()) {
+        float visibleContentTop = std::max(0.f, scrollPosition.y());
+        float visibleContentBottom = visibleContentTop + sizeForVisibleContent.height();
+        // How much of the visible content rect eats into the bottom obscured content inset area.
+        float obscuredInsetOverlap = std::max(0.f, visibleContentBottom - (obscuredContentInset.top() + totalContentsSize.height()));
+
+        adjustedSize.setHeight(std::max(0.f, adjustedSize.height() - obscuredInsetOverlap));
+    }
+
+    if (obscuredContentInset.left())
+        adjustedSize.setWidth(std::max(0.f, adjustedSize.width() - position.x()));
+
+    if (obscuredContentInset.right()) {
+        float visibleContentLeft = std::max(0.f, scrollPosition.x());
+        float visibleContentRight = visibleContentLeft + sizeForVisibleContent.width();
+        // How much of the visible content rect eats into the right obscured content inset area.
+        float obscureInsetOverlap = std::max(0.f, visibleContentRight - (obscuredContentInset.left() + totalContentsSize.width()));
+
+        adjustedSize.setWidth(std::max(0.f, adjustedSize.width() - obscureInsetOverlap));
+    }
+
+    return { position, adjustedSize };
+}
+
+float LocalFrameViewBase::yPositionForHeaderLayer(const FloatPoint& scrollPosition, float topInset)
+{
+    if (!topInset)
+        return 0;
+
+    float scrollY = std::max<float>(0, scrollPosition.y());
+
+    if (scrollY >= topInset)
+        return topInset;
+
+    return scrollY;
+}
+
+float LocalFrameViewBase::yPositionForFooterLayer(const FloatPoint& scrollPosition, float topInset, float totalContentsHeight, float footerHeight)
+{
+    return yPositionForHeaderLayer(scrollPosition, topInset) + totalContentsHeight - footerHeight;
+}
+
+FloatPoint LocalFrameViewBase::positionForRootContentLayer(const FloatPoint& scrollPosition, const FloatPoint& scrollOrigin, const FloatBoxExtent& obscuredContentInsets, float headerHeight)
+{
+    return {
+        (scrollPosition.x() >= obscuredContentInsets.left() ? obscuredContentInsets.left() : std::max<float>(0, scrollPosition.x())) - scrollOrigin.x(),
+        yPositionForHeaderLayer(scrollPosition, obscuredContentInsets.top()) + headerHeight - scrollOrigin.y()
+    };
+}
+
+FloatPoint LocalFrameViewBase::positionForRootContentLayer() const
+{
+    return positionForRootContentLayer(scrollPosition(), scrollOrigin(), obscuredContentInsets(), headerHeight());
+}
+
+ScrollPosition LocalFrameViewBase::unscaledMinimumScrollPosition() const
+{
+    if (CheckedPtr renderView = this->renderView()) {
+        IntRect unscaledDocumentRect = renderView->unscaledDocumentRect();
+        ScrollPosition minimumPosition = unscaledDocumentRect.location();
+
+        if (host().isMainFrame() && m_scrollPinningBehavior == ScrollPinningBehavior::PinToBottom)
+            minimumPosition.setY(unscaledMaximumScrollPosition().y());
+
+        return minimumPosition;
+    }
+
+    return minimumScrollPosition();
+}
+
+ScrollPosition LocalFrameViewBase::unscaledMaximumScrollPosition() const
+{
+    if (CheckedPtr renderView = this->renderView()) {
+        IntRect unscaledDocumentRect = renderView->unscaledDocumentRect();
+        unscaledDocumentRect.expand(0, headerHeight() + footerHeight());
+        ScrollPosition maximumPosition = ScrollPosition(unscaledDocumentRect.maxXMaxYCorner() - visibleSize()).expandedTo({ 0, 0 });
+        if (host().isMainFrame() && m_scrollPinningBehavior == ScrollPinningBehavior::PinToTop)
+            maximumPosition.setY(unscaledMinimumScrollPosition().y());
+
+        return maximumPosition;
+    }
+
+    return maximumScrollPosition();
+}
+
+bool LocalFrameViewBase::fixedElementsLayoutRelativeToFrame() const
+{
+    return document()->settings().fixedElementsLayoutRelativeToFrame();
+}
+
+void LocalFrameViewBase::setViewportConstrainedObjectsNeedLayout()
+{
+    if (!hasViewportConstrainedObjects())
+        return;
+
+    for (CheckedRef renderer : *m_viewportConstrainedObjects) {
+        renderer->setNeedsLayout();
+        if (renderer->hasLayer()) {
+            auto* layer = downcast<RenderBoxModelObject>(renderer).layer();
+            layer->setNeedsCompositingGeometryUpdate();
+        }
+    }
+}
+
+bool LocalFrameViewBase::needsLayout() const
+{
+    return layoutContext().needsLayout();
+}
+
+void LocalFrameViewBase::setNeedsLayoutAfterViewConfigurationChange()
+{
+    layoutContext().setNeedsLayoutAfterViewConfigurationChange();
+}
+
+void LocalFrameViewBase::flushAnyPendingPostLayoutTasks()
+{
+    layoutContext().flushPostLayoutTasks();
+}
+
+float LocalFrameViewBase::documentToAbsoluteScaleFactor(std::optional<float> usedZoom) const
+{
+    // If usedZoom is passed, it already factors in pageZoomFactor().
+#if CPU(X86_64)
+    // FIXME(rdar://165780260): Remove when this optimizer issue is resolved.
+    // Clang's Intel optimizer requires us to help it figure out `value_or` to
+    // avoid a performance regression.
+    if (usedZoom.has_value()) [[unlikely]]
+        return usedZoom.value() * host().frameScaleFactor();
+    return host().pageZoomFactor() * host().frameScaleFactor();
+#else
+    return usedZoom.value_or(host().pageZoomFactor()) * host().frameScaleFactor();
+#endif
+}
+
+float LocalFrameViewBase::absoluteToDocumentScaleFactor(std::optional<float> usedZoom) const
+{
+    // If usedZoom is passed, it already factors in pageZoomFactor().
+    return 1 / documentToAbsoluteScaleFactor(usedZoom);
+}
+
+FloatRect LocalFrameViewBase::absoluteToDocumentRect(FloatRect rect, std::optional<float> usedZoom) const
+{
+    rect.scale(absoluteToDocumentScaleFactor(usedZoom));
+    return rect;
+}
+
+FloatPoint LocalFrameViewBase::absoluteToDocumentPoint(FloatPoint p, std::optional<float> usedZoom) const
+{
+    return p.scaled(absoluteToDocumentScaleFactor(usedZoom));
+}
+
+DoublePoint LocalFrameViewBase::absoluteToDocumentPoint(DoublePoint p, std::optional<float> usedZoom) const
+{
+    return p.scaled(absoluteToDocumentScaleFactor(usedZoom));
+}
+
+FloatRect LocalFrameViewBase::absoluteToClientRect(FloatRect rect, std::optional<float> usedZoom) const
+{
+    return documentToClientRect(absoluteToDocumentRect(rect, usedZoom));
+}
+
+FloatSize LocalFrameViewBase::documentToClientOffset() const
+{
+    FloatSize clientOrigin;
+    RefPtr document = this->document();
+    if (document && document->quirks().shouldUseLayoutViewportForClientRects())
+        clientOrigin = -toFloatSize(layoutViewportRect().location());
+    else
+        clientOrigin = -toFloatSize(visibleContentRect().location());
+
+    // Layout and visual viewports are affected by page zoom, so we need to factor that out.
+    return clientOrigin.scaled(1 / (host().pageZoomFactor() * host().frameScaleFactor()));
+}
+
+FloatRect LocalFrameViewBase::documentToClientRect(FloatRect rect) const
+{
+    rect.move(documentToClientOffset());
+    return rect;
+}
+
+FloatPoint LocalFrameViewBase::documentToClientPoint(FloatPoint p) const
+{
+    p.move(documentToClientOffset());
+    return p;
+}
+
+DoublePoint LocalFrameViewBase::documentToClientPoint(DoublePoint p) const
+{
+    p.move(documentToClientOffset());
+    return p;
+}
+
+FloatRect LocalFrameViewBase::clientToDocumentRect(FloatRect rect) const
+{
+    rect.move(-documentToClientOffset());
+    return rect;
+}
+
+FloatPoint LocalFrameViewBase::clientToDocumentPoint(FloatPoint point) const
+{
+    point.move(-documentToClientOffset());
+    return point;
+}
+
+FloatRect LocalFrameViewBase::clientToLayoutViewportRect(FloatRect rect) const
+{
+    ASSERT(document()->settings().visualViewportEnabled());
+    rect.scale(host().pageZoomFactor());
+    return rect;
+}
+
+FloatPoint LocalFrameViewBase::clientToLayoutViewportPoint(FloatPoint p) const
+{
+    ASSERT(document()->settings().visualViewportEnabled());
+    return p.scaled(host().pageZoomFactor());
+}
+
+ScrollBehaviorForFixedElements LocalFrameViewBase::scrollBehaviorForFixedElements() const
+{
+    return document()->settings().backgroundShouldExtendBeyondPage() ? ScrollBehaviorForFixedElements::StickToViewportBounds : ScrollBehaviorForFixedElements::StickToDocumentBounds;
+}
+
+RenderView* LocalFrameViewBase::renderView() const
+{
+    return document() ? document()->renderView() : nullptr;
+}
+
+int LocalFrameViewBase::mapFromLayoutToCSSUnits(LayoutUnit value) const
+{
+    return value / (host().pageZoomFactor() * host().frameScaleFactor());
+}
+
+LayoutUnit LocalFrameViewBase::mapFromCSSToLayoutUnits(int value) const
+{
+    return LayoutUnit(value * host().pageZoomFactor() * host().frameScaleFactor());
+}
 }

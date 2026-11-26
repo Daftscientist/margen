@@ -184,7 +184,6 @@ Pagination::Mode paginationModeForRenderStyle(const Style::ComputedStyle& style)
 
 LocalFrameView::LocalFrameView(LocalFrame& frame)
     : m_frame(frame)
-    , m_layoutContext(*this)
     , m_updateWidgetPositionsTimer(*this, &LocalFrameView::updateWidgetPositionsTimerFired)
     , m_delayedScrollEventTimer(*this, &LocalFrameView::scheduleScrollEvent)
     , m_delayedScrollToFocusedElementTimer(*this, &LocalFrameView::scrollToFocusedElementTimerFired)
@@ -417,11 +416,6 @@ void LocalFrameView::didReplaceMultipartContent()
         tileCache->setTilingMode(LegacyTileCache::Normal);
 }
 #endif
-
-bool LocalFrameView::didFirstLayout() const
-{
-    return layoutContext().didFirstLayout();
-}
 
 void LocalFrameView::setFrameRect(const IntRect& newRect)
 {
@@ -1037,36 +1031,6 @@ GraphicsLayer* LocalFrameView::graphicsLayerForTransientZoomShadow()
     return renderView->compositor().layerForContentShadow();
 }
 #endif
-
-LayoutRect LocalFrameView::fixedScrollableAreaBoundsInflatedForScrolling(const LayoutRect& uninflatedBounds) const
-{
-    LayoutPoint scrollPosition;
-    LayoutSize topLeftExpansion;
-    LayoutSize bottomRightExpansion;
-
-    if (m_frame->settings().visualViewportEnabled()) {
-        // FIXME: this is wrong under zooming; uninflatedBounds is scaled but the scroll positions are not.
-        scrollPosition = layoutViewportRect().location();
-        topLeftExpansion = scrollPosition - unscaledMinimumScrollPosition();
-        bottomRightExpansion = unscaledMaximumScrollPosition() - scrollPosition;
-    } else {
-        scrollPosition = scrollPositionRespectingCustomFixedPosition();
-        topLeftExpansion = scrollPosition - minimumScrollPosition();
-        bottomRightExpansion = maximumScrollPosition() - scrollPosition;
-    }
-
-    return LayoutRect(uninflatedBounds.location() - topLeftExpansion, uninflatedBounds.size() + topLeftExpansion + bottomRightExpansion);
-}
-
-LayoutPoint LocalFrameView::scrollPositionRespectingCustomFixedPosition() const
-{
-#if PLATFORM(IOS_FAMILY)
-    if (!m_frame->settings().visualViewportEnabled())
-        return useCustomFixedPositionLayoutRect() ? customFixedPositionLayoutRect().location() : scrollPosition();
-#endif
-
-    return scrollPositionForFixedPosition();
-}
 
 void LocalFrameView::clearObscuredInsetsAdjustmentsIfNeeded()
 {
@@ -1701,11 +1665,6 @@ bool LocalFrameView::hasSlowRepaintObjects() const
     return m_slowRepaintObjects && !m_slowRepaintObjects->isEmptyIgnoringNullReferences();
 }
 
-bool LocalFrameView::hasViewportConstrainedObjects() const
-{
-    return m_viewportConstrainedObjects && !m_viewportConstrainedObjects->isEmptyIgnoringNullReferences();
-}
-
 void LocalFrameView::addViewportConstrainedObject(RenderLayerModelObject& object)
 {
     if (!m_viewportConstrainedObjects)
@@ -1766,157 +1725,7 @@ void LocalFrameView::clearCachedHasAnchorPositionedViewportConstrainedObjects()
     m_hasAnchorPositionedViewportConstrainedObjects = { };
 }
 
-LayoutSize LocalFrameView::expandedLayoutViewportSize(const LayoutSize& baseLayoutViewportSize, const LayoutSize& documentSize, double heightExpansionFactor)
-{
-    if (!heightExpansionFactor)
-        return baseLayoutViewportSize;
-
-    auto documentHeight = documentSize.height();
-    auto layoutViewportHeight = baseLayoutViewportSize.height();
-    if (layoutViewportHeight > documentHeight)
-        return baseLayoutViewportSize;
-
-    if (auto expandedHeight = LayoutUnit((1 + heightExpansionFactor) * layoutViewportHeight); expandedHeight < documentHeight)
-        layoutViewportHeight = expandedHeight;
-
-    return { baseLayoutViewportSize.width(), std::min(documentHeight, layoutViewportHeight) };
-}
-
-LayoutRect LocalFrameView::computeUpdatedLayoutViewportRect(const LayoutRect& layoutViewport, const LayoutRect& documentRect, const LayoutSize& unobscuredContentSize, const LayoutRect& unobscuredContentRect, const LayoutSize& baseLayoutViewportSize, const LayoutPoint& stableLayoutViewportOriginMin, const LayoutPoint& stableLayoutViewportOriginMax, LayoutViewportConstraint constraint)
-{
-    LayoutRect layoutViewportRect = layoutViewport;
-    
-    // The layout viewport is never smaller than baseLayoutViewportSize, and never be smaller than the unobscuredContentRect.
-    LayoutSize constrainedSize = baseLayoutViewportSize;
-    layoutViewportRect.setSize(constrainedSize.expandedTo(unobscuredContentSize));
-        
-    LayoutPoint layoutViewportOrigin = computeLayoutViewportOrigin(unobscuredContentRect, stableLayoutViewportOriginMin, stableLayoutViewportOriginMax, layoutViewportRect, ScrollBehaviorForFixedElements::StickToViewportBounds);
-
-    // FIXME: Is this equivalent to calling computeLayoutViewportOrigin() with StickToDocumentBounds?
-    if (constraint == LayoutViewportConstraint::ConstrainedToDocumentRect) {
-        // The max stable layout viewport origin really depends on the size of the layout viewport itself, so we need to adjust the location of the layout viewport one final time to make sure it does not end up out of bounds of the document.
-        // Without this adjustment (and with using the non-constrained unobscuredContentRect's size as the size of the layout viewport) the layout viewport can be pushed past the bounds of the document during rubber-banding, and cannot be pushed
-        // back in until the user scrolls back in the other direction.
-        layoutViewportOrigin.setX(clampTo<float>(layoutViewportOrigin.x().toFloat(), documentRect.x(), documentRect.maxX() - layoutViewportRect.width()));
-        layoutViewportOrigin.setY(clampTo<float>(layoutViewportOrigin.y().toFloat(), documentRect.y(), documentRect.maxY() - layoutViewportRect.height()));
-    }
-    layoutViewportRect.setLocation(layoutViewportOrigin);
-
-    return layoutViewportRect;
-}
-
 // visualViewport and layoutViewport are both in content coordinates (unzoomed).
-LayoutPoint LocalFrameView::computeLayoutViewportOrigin(const LayoutRect& visualViewport, const LayoutPoint& stableLayoutViewportOriginMin, const LayoutPoint& stableLayoutViewportOriginMax, const LayoutRect& layoutViewport, ScrollBehaviorForFixedElements fixedBehavior)
-{
-    LayoutPoint layoutViewportOrigin = layoutViewport.location();
-    bool allowRubberBanding = fixedBehavior == ScrollBehaviorForFixedElements::StickToViewportBounds;
-
-    if (visualViewport.width() > layoutViewport.width()) {
-        layoutViewportOrigin.setX(visualViewport.x());
-        if (!allowRubberBanding) {
-            if (layoutViewportOrigin.x() < stableLayoutViewportOriginMin.x())
-                layoutViewportOrigin.setX(stableLayoutViewportOriginMin.x());
-            else if (layoutViewportOrigin.x() > stableLayoutViewportOriginMax.x())
-                layoutViewportOrigin.setX(stableLayoutViewportOriginMax.x());
-        }
-    } else {
-        bool rubberbandingAtLeft = allowRubberBanding && visualViewport.x() < stableLayoutViewportOriginMin.x();
-        bool rubberbandingAtRight = allowRubberBanding && (visualViewport.maxX() - layoutViewport.width()) > stableLayoutViewportOriginMax.x();
-
-        if (visualViewport.x() < layoutViewport.x() || rubberbandingAtLeft)
-            layoutViewportOrigin.setX(visualViewport.x());
-
-        if (visualViewport.maxX() > layoutViewport.maxX() || rubberbandingAtRight)
-            layoutViewportOrigin.setX(visualViewport.maxX() - layoutViewport.width());
-
-        if (!rubberbandingAtLeft && layoutViewportOrigin.x() < stableLayoutViewportOriginMin.x())
-            layoutViewportOrigin.setX(stableLayoutViewportOriginMin.x());
-        
-        if (!rubberbandingAtRight && layoutViewportOrigin.x() > stableLayoutViewportOriginMax.x())
-            layoutViewportOrigin.setX(stableLayoutViewportOriginMax.x());
-    }
-
-    if (visualViewport.height() > layoutViewport.height()) {
-        layoutViewportOrigin.setY(visualViewport.y());
-        if (!allowRubberBanding) {
-            if (layoutViewportOrigin.y() < stableLayoutViewportOriginMin.y())
-                layoutViewportOrigin.setY(stableLayoutViewportOriginMin.y());
-            else if (layoutViewportOrigin.y() > stableLayoutViewportOriginMax.y())
-                layoutViewportOrigin.setY(stableLayoutViewportOriginMax.y());
-        }
-    } else {
-        bool rubberbandingAtTop = allowRubberBanding && visualViewport.y() < stableLayoutViewportOriginMin.y();
-        bool rubberbandingAtBottom = allowRubberBanding && (visualViewport.maxY() - layoutViewport.height()) > stableLayoutViewportOriginMax.y();
-
-        if (visualViewport.y() < layoutViewport.y() || rubberbandingAtTop)
-            layoutViewportOrigin.setY(visualViewport.y());
-
-        if (visualViewport.maxY() > layoutViewport.maxY() || rubberbandingAtBottom)
-            layoutViewportOrigin.setY(visualViewport.maxY() - layoutViewport.height());
-
-        if (!rubberbandingAtTop && layoutViewportOrigin.y() < stableLayoutViewportOriginMin.y())
-            layoutViewportOrigin.setY(stableLayoutViewportOriginMin.y());
-
-        if (!rubberbandingAtBottom && layoutViewportOrigin.y() > stableLayoutViewportOriginMax.y())
-            layoutViewportOrigin.setY(stableLayoutViewportOriginMax.y());
-    }
-
-    return layoutViewportOrigin;
-}
-
-void LocalFrameView::setBaseLayoutViewportOrigin(LayoutPoint origin, TriggerLayoutOrNot layoutTriggering)
-{
-    ASSERT(m_frame->settings().visualViewportEnabled());
-
-    if (origin == m_layoutViewportOrigin)
-        return;
-
-    m_layoutViewportOrigin = origin;
-    if (layoutTriggering == TriggerLayoutOrNot::Yes)
-        setViewportConstrainedObjectsNeedLayout();
-    
-    if (TiledBacking* tiledBacking = this->tiledBacking()) {
-        FloatRect layoutViewport = layoutViewportRect();
-        layoutViewport.moveBy(unscaledScrollOrigin()); // tiledBacking deals in top-left relative coordinates.
-        tiledBacking->setLayoutViewportRect(layoutViewport);
-    }
-}
-
-void LocalFrameView::setLayoutViewportOverrideRect(std::optional<LayoutRect> rect, TriggerLayoutOrNot layoutTriggering)
-{
-    if (rect == m_layoutViewportOverrideRect)
-        return;
-
-    LayoutRect oldRect = layoutViewportRect();
-    m_layoutViewportOverrideRect = rect;
-    LayoutRect newRect = layoutViewportRect();
-
-    // Triggering layout on height changes is necessary to make bottom-fixed elements behave correctly.
-    if (oldRect.height() != newRect.height())
-        layoutTriggering = TriggerLayoutOrNot::Yes;
-
-    LOG_WITH_STREAM(Scrolling, stream << "\nFrameView " << this << " setLayoutViewportOverrideRect() - changing override layout viewport from " << oldRect << " to " << valueOrDefault(m_layoutViewportOverrideRect) << " layoutTriggering " << (layoutTriggering == TriggerLayoutOrNot::Yes ? "yes" : "no"));
-
-    if (layoutTriggering == TriggerLayoutOrNot::Yes) {
-        if (oldRect != newRect)
-            setViewportConstrainedObjectsNeedLayout();
-
-        if (oldRect.size() != newRect.size()) {
-            if (RefPtr document = m_frame->document())
-                document->updateViewportUnitsOnResize();
-        }
-    }
-}
-
-void LocalFrameView::setVisualViewportOverrideRect(std::optional<LayoutRect> rect)
-{
-    m_visualViewportOverrideRect = rect;
-}
-
-LayoutSize LocalFrameView::baseLayoutViewportSize() const
-{
-    return renderView() ? renderView()->borderBoxSize() : size();
-}
 
 void LocalFrameView::updateLayoutViewport()
 {
@@ -1953,70 +1762,10 @@ void LocalFrameView::updateLayoutViewport()
     layoutOrVisualViewportChanged();
 }
 
-LayoutPoint LocalFrameView::minStableLayoutViewportOrigin() const
-{
-    return unscaledMinimumScrollPosition();
-}
-
-LayoutPoint LocalFrameView::maxStableLayoutViewportOrigin() const
-{
-    LayoutPoint maxPosition = unscaledMaximumScrollPosition();
-    maxPosition = (maxPosition - LayoutSize(0, headerHeight() + footerHeight())).expandedTo({ });
-    return maxPosition;
-}
-
-IntPoint LocalFrameView::unscaledScrollOrigin() const
-{
-    if (CheckedPtr renderView = this->renderView())
-        return -renderView->unscaledDocumentRect().location(); // Akin to code in adjustViewSize().
-
-    return { };
-}
-
-LayoutRect LocalFrameView::layoutViewportRect() const
-{
-    if (m_layoutViewportOverrideRect)
-        return m_layoutViewportOverrideRect.value();
-
-    // Size of initial containing block, anchored at scroll position, in document coordinates (unchanged by scale factor).
-    return LayoutRect(m_layoutViewportOrigin, baseLayoutViewportSize());
-}
-
-void LocalFrameView::updateLayoutViewportRect()
-{
-    m_frame->loader().client().broadcastFrameLayoutViewportRectToOtherProcesses(layoutViewportRect());
-}
-
 // visibleContentRect is in the bounds of the scroll view content. That consists of an
 // optional header, the document, and an optional footer. Only the document is scaled,
 // so we have to compute the visible part of the document in unscaled document coordinates.
 // On iOS, pageScaleFactor is always 1 here, and we never have headers and footers.
-LayoutRect LocalFrameView::visibleDocumentRect(const FloatRect& visibleContentRect, float headerHeight, float footerHeight, const FloatSize& totalContentsSize, float pageScaleFactor)
-{
-    float contentsHeight = totalContentsSize.height() - headerHeight - footerHeight;
-
-    float rubberBandTop = std::min<float>(visibleContentRect.y(), 0);
-    float visibleScaledDocumentTop = std::max<float>(visibleContentRect.y() - headerHeight, 0) + rubberBandTop;
-    
-    float rubberBandBottom = std::min<float>((totalContentsSize.height() - visibleContentRect.y()) - visibleContentRect.height(), 0);
-    float visibleScaledDocumentBottom = std::min<float>(visibleContentRect.maxY() - headerHeight, contentsHeight) - rubberBandBottom;
-
-    FloatRect visibleDocumentRect = visibleContentRect;
-    visibleDocumentRect.setY(visibleScaledDocumentTop);
-    visibleDocumentRect.setHeight(std::max<float>(visibleScaledDocumentBottom - visibleScaledDocumentTop, 0));
-    visibleDocumentRect.scale(1 / pageScaleFactor);
-    
-    return LayoutRect(visibleDocumentRect);
-}
-
-LayoutRect LocalFrameView::visualViewportRect() const
-{
-    if (m_visualViewportOverrideRect)
-        return m_visualViewportOverrideRect.value();
-
-    FloatRect visibleContentRect = this->visibleContentRect(LegacyIOSDocumentVisibleRect);
-    return visibleDocumentRect(visibleContentRect, headerHeight(), footerHeight(), totalContentsSize(), frameScaleFactor());
-}
 
 LayoutRect LocalFrameView::layoutViewportRectIncludingObscuredInsets() const
 {
@@ -2039,20 +1788,6 @@ LayoutRect LocalFrameView::layoutViewportRectIncludingObscuredInsets() const
         LayoutUnit::fromFloatRound(insets.left()),
     });
     return layoutViewportRect;
-}
-
-LayoutRect LocalFrameView::viewportConstrainedVisibleContentRect() const
-{
-    ASSERT(!m_frame->settings().visualViewportEnabled());
-
-#if PLATFORM(IOS_FAMILY)
-    if (useCustomFixedPositionLayoutRect())
-        return customFixedPositionLayoutRect();
-#endif
-    LayoutRect viewportRect = visibleContentRect();
-
-    viewportRect.setLocation(scrollPositionForFixedPosition());
-    return viewportRect;
 }
 
 std::optional<LayoutRect> LocalFrameView::visibleRectOfChild(const Frame& child) const
@@ -2151,45 +1886,6 @@ TransformationMatrix LocalFrameView::absoluteToChildFrameOwnerLocalTransform(con
 
     auto matrix = transformState.releaseTrackedTransform();
     return valueOrDefault(matrix->inverse());
-}
-
-LayoutRect LocalFrameView::rectForFixedPositionLayout() const
-{
-    if (m_frame->settings().visualViewportEnabled())
-        return layoutViewportRect();
-
-    return viewportConstrainedVisibleContentRect();
-}
-
-float LocalFrameView::frameScaleFactor() const
-{
-    return m_frame->frameScaleFactor();
-}
-
-LayoutPoint LocalFrameView::scrollPositionForFixedPosition() const
-{
-    if (m_frame->settings().visualViewportEnabled())
-        return layoutViewportRect().location();
-
-    return scrollPositionForFixedPosition(visibleContentRect(), totalContentsSize(), scrollPosition(), scrollOrigin(), frameScaleFactor(), fixedElementsLayoutRelativeToFrame(), scrollBehaviorForFixedElements(), headerHeight(), footerHeight());
-}
-
-LayoutPoint LocalFrameView::scrollPositionForFixedPosition(const LayoutRect& visibleContentRect, const LayoutSize& totalContentsSize, const LayoutPoint& scrollPosition, const LayoutPoint& scrollOrigin, float frameScaleFactor, bool fixedElementsLayoutRelativeToFrame, ScrollBehaviorForFixedElements behaviorForFixed, int headerHeight, int footerHeight)
-{
-    LayoutPoint position;
-    if (behaviorForFixed == ScrollBehaviorForFixedElements::StickToDocumentBounds)
-        position = ScrollableArea::constrainScrollPositionForOverhang(visibleContentRect, totalContentsSize, scrollPosition, scrollOrigin, headerHeight, footerHeight);
-    else {
-        position = scrollPosition;
-        position.setY(position.y() - headerHeight);
-    }
-
-    LayoutSize maxSize = totalContentsSize - visibleContentRect.size();
-
-    float dragFactorX = (fixedElementsLayoutRelativeToFrame || !maxSize.width()) ? 1 : (totalContentsSize.width() - visibleContentRect.width() * frameScaleFactor) / maxSize.width();
-    float dragFactorY = (fixedElementsLayoutRelativeToFrame || !maxSize.height()) ? 1 : (totalContentsSize.height() - visibleContentRect.height() * frameScaleFactor) / maxSize.height();
-
-    return LayoutPoint(position.x() * dragFactorX / frameScaleFactor, position.y() * dragFactorY / frameScaleFactor);
 }
 
 static bool isHiddenOrNearlyTransparent(const RenderBox& box)
@@ -2642,81 +2338,6 @@ std::pair<FixedContainerEdges, WeakElementEdges> LocalFrameView::fixedContainerE
     return { WTF::move(edges), WTF::move(containers) };
 }
 
-FloatRect LocalFrameView::insetClipLayerRect(const FloatPoint& scrollPosition, const FloatSize& totalContentsSize, const FloatBoxExtent& obscuredContentInset, const FloatSize& sizeForVisibleContent)
-{
-    auto computeOffset = [](float scrollAmount, float insetAmount) {
-        if (!insetAmount)
-            return 0.f;
-
-        // The insetClipLayer should not move for negative scroll values.
-        auto clampedScrollPosition = std::max<float>(0, scrollAmount);
-        if (clampedScrollPosition >= insetAmount)
-            return 0.f;
-
-        return insetAmount - clampedScrollPosition;
-    };
-
-    FloatPoint position { computeOffset(scrollPosition.x(), obscuredContentInset.left()), computeOffset(scrollPosition.y(), obscuredContentInset.top()) };
-
-    auto adjustedSize = sizeForVisibleContent;
-    if (obscuredContentInset.top())
-        adjustedSize.setHeight(std::max(0.f, adjustedSize.height() - position.y()));
-
-    if (obscuredContentInset.bottom()) {
-        float visibleContentTop = std::max(0.f, scrollPosition.y());
-        float visibleContentBottom = visibleContentTop + sizeForVisibleContent.height();
-        // How much of the visible content rect eats into the bottom obscured content inset area.
-        float obscuredInsetOverlap = std::max(0.f, visibleContentBottom - (obscuredContentInset.top() + totalContentsSize.height()));
-
-        adjustedSize.setHeight(std::max(0.f, adjustedSize.height() - obscuredInsetOverlap));
-    }
-
-    if (obscuredContentInset.left())
-        adjustedSize.setWidth(std::max(0.f, adjustedSize.width() - position.x()));
-
-    if (obscuredContentInset.right()) {
-        float visibleContentLeft = std::max(0.f, scrollPosition.x());
-        float visibleContentRight = visibleContentLeft + sizeForVisibleContent.width();
-        // How much of the visible content rect eats into the right obscured content inset area.
-        float obscureInsetOverlap = std::max(0.f, visibleContentRight - (obscuredContentInset.left() + totalContentsSize.width()));
-
-        adjustedSize.setWidth(std::max(0.f, adjustedSize.width() - obscureInsetOverlap));
-    }
-
-    return { position, adjustedSize };
-}
-
-float LocalFrameView::yPositionForHeaderLayer(const FloatPoint& scrollPosition, float topInset)
-{
-    if (!topInset)
-        return 0;
-
-    float scrollY = std::max<float>(0, scrollPosition.y());
-
-    if (scrollY >= topInset)
-        return topInset;
-
-    return scrollY;
-}
-
-float LocalFrameView::yPositionForFooterLayer(const FloatPoint& scrollPosition, float topInset, float totalContentsHeight, float footerHeight)
-{
-    return yPositionForHeaderLayer(scrollPosition, topInset) + totalContentsHeight - footerHeight;
-}
-
-FloatPoint LocalFrameView::positionForRootContentLayer(const FloatPoint& scrollPosition, const FloatPoint& scrollOrigin, const FloatBoxExtent& obscuredContentInsets, float headerHeight)
-{
-    return {
-        (scrollPosition.x() >= obscuredContentInsets.left() ? obscuredContentInsets.left() : std::max<float>(0, scrollPosition.x())) - scrollOrigin.x(),
-        yPositionForHeaderLayer(scrollPosition, obscuredContentInsets.top()) + headerHeight - scrollOrigin.y()
-    };
-}
-
-FloatPoint LocalFrameView::positionForRootContentLayer() const
-{
-    return positionForRootContentLayer(scrollPosition(), scrollOrigin(), obscuredContentInsets(), headerHeight());
-}
-
 #if PLATFORM(IOS_FAMILY)
 LayoutRect LocalFrameView::rectForViewportConstrainedObjects(const LayoutRect& visibleContentRect, const LayoutSize& totalContentsSize, float frameScaleFactor, bool fixedElementsLayoutRelativeToFrame, ScrollBehaviorForFixedElements scrollBehavior)
 {
@@ -2788,36 +2409,6 @@ ScrollPosition LocalFrameView::maximumScrollPosition() const
     return maximumPosition;
 }
 
-ScrollPosition LocalFrameView::unscaledMinimumScrollPosition() const
-{
-    if (CheckedPtr renderView = this->renderView()) {
-        IntRect unscaledDocumentRect = renderView->unscaledDocumentRect();
-        ScrollPosition minimumPosition = unscaledDocumentRect.location();
-
-        if (m_frame->isMainFrame() && m_scrollPinningBehavior == ScrollPinningBehavior::PinToBottom)
-            minimumPosition.setY(unscaledMaximumScrollPosition().y());
-
-        return minimumPosition;
-    }
-
-    return minimumScrollPosition();
-}
-
-ScrollPosition LocalFrameView::unscaledMaximumScrollPosition() const
-{
-    if (CheckedPtr renderView = this->renderView()) {
-        IntRect unscaledDocumentRect = renderView->unscaledDocumentRect();
-        unscaledDocumentRect.expand(0, headerHeight() + footerHeight());
-        ScrollPosition maximumPosition = ScrollPosition(unscaledDocumentRect.maxXMaxYCorner() - visibleSize()).expandedTo({ 0, 0 });
-        if (m_frame->isMainFrame() && m_scrollPinningBehavior == ScrollPinningBehavior::PinToTop)
-            maximumPosition.setY(unscaledMinimumScrollPosition().y());
-
-        return maximumPosition;
-    }
-
-    return maximumScrollPosition();
-}
-
 void LocalFrameView::viewportContentsChanged()
 {
     if (!m_frame->view()) {
@@ -2850,11 +2441,6 @@ IntRect LocalFrameView::viewRectExpandedByContentInsets() const
         viewRect.expand(page->contentInsets());
 
     return IntRect(viewRect);
-}
-
-bool LocalFrameView::fixedElementsLayoutRelativeToFrame() const
-{
-    return m_frame->settings().fixedElementsLayoutRelativeToFrame();
 }
 
 IntPoint LocalFrameView::lastKnownMousePositionInView() const
@@ -3677,20 +3263,6 @@ void LocalFrameView::delegatedScrollingModeDidChange()
     }
 }
 
-void LocalFrameView::setViewportConstrainedObjectsNeedLayout()
-{
-    if (!hasViewportConstrainedObjects())
-        return;
-
-    for (CheckedRef renderer : *m_viewportConstrainedObjects) {
-        renderer->setNeedsLayout();
-        if (renderer->hasLayer()) {
-            auto* layer = downcast<RenderBoxModelObject>(renderer).layer();
-            layer->setNeedsCompositingGeometryUpdate();
-        }
-    }
-}
-
 void LocalFrameView::didChangeScrollOffset()
 {
     if (RefPtr page = m_frame->page()) {
@@ -4208,16 +3780,6 @@ void LocalFrameView::hide()
     adjustTiledBackingCoverage();
 }
 
-bool LocalFrameView::needsLayout() const
-{
-    return layoutContext().needsLayout();
-}
-
-void LocalFrameView::setNeedsLayoutAfterViewConfigurationChange()
-{
-    layoutContext().setNeedsLayoutAfterViewConfigurationChange();
-}
-
 void LocalFrameView::setNeedsCompositingConfigurationUpdate()
 {
     CheckedPtr renderView = this->renderView();
@@ -4689,11 +4251,6 @@ void LocalFrameView::scrollToPendingTextFragmentRange()
             m_haveCreatedTextIndicator = true;
         }
     }
-}
-
-void LocalFrameView::flushAnyPendingPostLayoutTasks()
-{
-    layoutContext().flushPostLayoutTasks();
 }
 
 void LocalFrameView::performPostLayoutTasks()
@@ -5627,7 +5184,6 @@ void LocalFrameView::willPaintContents(GraphicsContext& context, const IntRect&,
 {
     RefPtr document = m_frame->document();
 
-
     paintingState.isTopLevelPainter = !sCurrentPaintTimeStamp;
 
     if (paintingState.isTopLevelPainter)
@@ -6178,104 +5734,6 @@ void LocalFrameView::adjustPageHeightDeprecated(float *newBottom, float oldTop, 
     renderView->setPrintRect(IntRect());
 }
 
-float LocalFrameView::documentToAbsoluteScaleFactor(std::optional<float> usedZoom) const
-{
-    // If usedZoom is passed, it already factors in pageZoomFactor().
-#if CPU(X86_64)
-    // FIXME(rdar://165780260): Remove when this optimizer issue is resolved.
-    // Clang's Intel optimizer requires us to help it figure out `value_or` to
-    // avoid a performance regression.
-    if (usedZoom.has_value()) [[unlikely]]
-        return usedZoom.value() * m_frame->frameScaleFactor();
-    return m_frame->pageZoomFactor() * m_frame->frameScaleFactor();
-#else
-    return usedZoom.value_or(m_frame->pageZoomFactor()) * m_frame->frameScaleFactor();
-#endif
-}
-
-float LocalFrameView::absoluteToDocumentScaleFactor(std::optional<float> usedZoom) const
-{
-    // If usedZoom is passed, it already factors in pageZoomFactor().
-    return 1 / documentToAbsoluteScaleFactor(usedZoom);
-}
-
-FloatRect LocalFrameView::absoluteToDocumentRect(FloatRect rect, std::optional<float> usedZoom) const
-{
-    rect.scale(absoluteToDocumentScaleFactor(usedZoom));
-    return rect;
-}
-
-FloatPoint LocalFrameView::absoluteToDocumentPoint(FloatPoint p, std::optional<float> usedZoom) const
-{
-    return p.scaled(absoluteToDocumentScaleFactor(usedZoom));
-}
-
-DoublePoint LocalFrameView::absoluteToDocumentPoint(DoublePoint p, std::optional<float> usedZoom) const
-{
-    return p.scaled(absoluteToDocumentScaleFactor(usedZoom));
-}
-
-FloatRect LocalFrameView::absoluteToClientRect(FloatRect rect, std::optional<float> usedZoom) const
-{
-    return documentToClientRect(absoluteToDocumentRect(rect, usedZoom));
-}
-
-FloatSize LocalFrameView::documentToClientOffset() const
-{
-    FloatSize clientOrigin;
-    RefPtr document = m_frame->document();
-    if (document && document->quirks().shouldUseLayoutViewportForClientRects())
-        clientOrigin = -toFloatSize(layoutViewportRect().location());
-    else
-        clientOrigin = -toFloatSize(visibleContentRect().location());
-
-    // Layout and visual viewports are affected by page zoom, so we need to factor that out.
-    return clientOrigin.scaled(1 / (m_frame->pageZoomFactor() * m_frame->frameScaleFactor()));
-}
-
-FloatRect LocalFrameView::documentToClientRect(FloatRect rect) const
-{
-    rect.move(documentToClientOffset());
-    return rect;
-}
-
-FloatPoint LocalFrameView::documentToClientPoint(FloatPoint p) const
-{
-    p.move(documentToClientOffset());
-    return p;
-}
-
-DoublePoint LocalFrameView::documentToClientPoint(DoublePoint p) const
-{
-    p.move(documentToClientOffset());
-    return p;
-}
-
-FloatRect LocalFrameView::clientToDocumentRect(FloatRect rect) const
-{
-    rect.move(-documentToClientOffset());
-    return rect;
-}
-
-FloatPoint LocalFrameView::clientToDocumentPoint(FloatPoint point) const
-{
-    point.move(-documentToClientOffset());
-    return point;
-}
-
-FloatRect LocalFrameView::clientToLayoutViewportRect(FloatRect rect) const
-{
-    ASSERT(m_frame->settings().visualViewportEnabled());
-    rect.scale(m_frame->pageZoomFactor());
-    return rect;
-}
-
-FloatPoint LocalFrameView::clientToLayoutViewportPoint(FloatPoint p) const
-{
-    ASSERT(m_frame->settings().visualViewportEnabled());
-    return p.scaled(m_frame->pageZoomFactor());
-}
-
 void LocalFrameView::setTracksRepaints(bool trackRepaints)
 {
     if (trackRepaints == m_isTrackingRepaints)
@@ -6695,31 +6153,9 @@ void LocalFrameView::setScrollPinningBehavior(ScrollPinningBehavior pinning)
     updateScrollbars(scrollPosition());
 }
 
-ScrollBehaviorForFixedElements LocalFrameView::scrollBehaviorForFixedElements() const
-{
-    return m_frame->settings().backgroundShouldExtendBeyondPage() ? ScrollBehaviorForFixedElements::StickToViewportBounds : ScrollBehaviorForFixedElements::StickToDocumentBounds;
-}
-
 LocalFrame& LocalFrameView::frame() const
 {
     return m_frame;
-}
-
-RenderView* LocalFrameView::renderView() const
-{
-    return m_frame->contentRenderer();
-}
-
-int LocalFrameView::mapFromLayoutToCSSUnits(LayoutUnit value) const
-{
-    Ref frame = m_frame;
-    return value / (frame->pageZoomFactor() * frame->frameScaleFactor());
-}
-
-LayoutUnit LocalFrameView::mapFromCSSToLayoutUnits(int value) const
-{
-    Ref frame = m_frame;
-    return LayoutUnit(value * frame->pageZoomFactor() * frame->frameScaleFactor());
 }
 
 void LocalFrameView::didAddWidgetToRenderTree(Widget& widget)

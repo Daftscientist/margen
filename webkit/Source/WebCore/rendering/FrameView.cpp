@@ -26,14 +26,8 @@
 #include "config.h"
 #include "FrameView.h"
 
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentPage.h"
-#include "FocusController.h"
-#include "FrameInlines.h"
 #include "HTMLFrameOwnerElement.h"
-#include "Page.h"
 #include "RenderElement.h"
 #include "RenderLayer.h"
 #include "RenderLayerScrollableArea.h"
@@ -48,77 +42,40 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(FrameView);
 
 int FrameView::headerHeight() const
 {
-    Ref frame = this->frame();
-    if (!frame->isMainFrame())
-        return 0;
-    RefPtr page = frame->page();
-    return page ? page->headerHeight() : 0;
+    return host().pageHeaderHeight();
 }
 
 int FrameView::footerHeight() const
 {
-    Ref frame = this->frame();
-    if (!frame->isMainFrame())
-        return 0;
-    RefPtr page = frame->page();
-    return page ? page->footerHeight() : 0;
+    return host().pageFooterHeight();
 }
 
 FloatBoxExtent FrameView::obscuredContentInsets(InsetType type) const
 {
-    if (platformWidget() && type == InsetType::WebCoreOrPlatformInset)
-        return platformContentInsets();
-
-    Ref frame = this->frame();
-    if (!frame->isMainFrame())
-        return { };
-
-    if (auto* page = frame->page())
-        return page->obscuredContentInsets();
-
-    return { };
+    return host().obscuredContentInsets(type);
 }
 
 CornerRadii FrameView::scrollbarAvoidanceCornerRadii() const
 {
-    Ref frame = this->frame();
-    if (!frame->isMainFrame())
-        return { };
-
-    if (RefPtr page = frame->page())
-        return page->chrome().client().scrollbarAvoidanceCornerRadii();
-
-    return { };
+    return host().scrollbarAvoidanceCornerRadii();
 }
 
 float FrameView::visibleContentScaleFactor() const
 {
-    Ref frame = this->frame();
-    if (!frame->isMainFrame())
-        return 1;
-
-    RefPtr page = frame->page();
-    // FIXME: This !delegatesScaling() is confusing, and the opposite behavior to Frame::frameScaleFactor().
-    // This function should probably be renamed to delegatedPageScaleFactor().
-    if (!page || !page->delegatesScaling())
-        return 1;
-
-    return page->pageScaleFactor();
+    return host().visibleContentScaleFactor();
 }
 
 bool FrameView::isActive() const
 {
-    RefPtr page = frame().page();
-    return page && page->focusController().isActive();
+    return host().isPageActive();
 }
 
 ScrollableArea* FrameView::enclosingScrollableArea() const
 {
-    Ref frame = this->frame();
-    if (frame->isMainFrame())
+    if (host().isMainFrame())
         return nullptr;
 
-    RefPtr ownerElement = frame->ownerElement();
+    RefPtr ownerElement = host().ownerElement();
     if (!ownerElement)
         return nullptr;
 
@@ -139,14 +96,12 @@ ScrollableArea* FrameView::enclosingScrollableArea() const
 
 void FrameView::invalidateRect(const IntRect& rect)
 {
-    Ref frame = this->frame();
     if (!parent()) {
-        if (RefPtr page = frame->page())
-            page->chrome().invalidateContentsAndRootView(rect);
+        host().invalidateContentsAndRootView(rect);
         return;
     }
 
-    CheckedPtr renderer = frame->ownerRenderer();
+    CheckedPtr renderer = host().ownerRenderer();
     if (!renderer)
         return;
 
@@ -157,13 +112,13 @@ void FrameView::invalidateRect(const IntRect& rect)
 
 bool FrameView::forceUpdateScrollbarsOnMainThreadForPerformanceTesting() const
 {
-    RefPtr page = frame().page();
-    return page && page->settings().scrollingPerformanceTestingEnabled();
+    auto* settings = host().pageSettings();
+    return settings && settings->scrollingPerformanceTestingEnabled();
 }
 
 IntRect FrameView::scrollableAreaBoundingBox(bool*) const
 {
-    RefPtr ownerRenderer = protect(frame())->ownerRenderer();
+    RefPtr ownerRenderer = host().ownerRenderer();
     if (!ownerRenderer)
         return frameRect();
 
@@ -172,38 +127,29 @@ IntRect FrameView::scrollableAreaBoundingBox(bool*) const
 
 HostWindow* FrameView::hostWindow() const
 {
-    if (auto* page = frame().page())
-        return &page->chrome();
-    return nullptr;
+    return host().hostWindow();
 }
 
 void FrameView::scrollbarStyleChanged(ScrollbarStyle newStyle, bool forceUpdate)
 {
-    Ref frame = this->frame();
-    if (!frame->isMainFrame())
+    if (!host().isMainFrame())
         return;
 
-    if (RefPtr page = frame->page())
-        page->chrome().client().recommendedScrollbarStyleDidChange(newStyle);
-
+    host().recommendedScrollbarStyleDidChange(newStyle);
     ScrollView::scrollbarStyleChanged(newStyle, forceUpdate);
 }
 
 bool FrameView::scrollAnimatorEnabled() const
 {
-    if (auto* page = frame().page())
-        return page->settings().scrollAnimatorEnabled();
-
-    return false;
+    auto* settings = host().pageSettings();
+    return settings && settings->scrollAnimatorEnabled();
 }
 
 #if ENABLE(FORM_CONTROL_REFRESH)
 bool FrameView::formControlRefreshEnabled() const
 {
-    if (RefPtr page = frame().page())
-        return page->settings().formControlRefreshEnabled();
-
-    return false;
+    auto* settings = host().pageSettings();
+    return settings && settings->formControlRefreshEnabled();
 }
 #endif
 
@@ -287,39 +233,31 @@ FloatRect FrameView::convertFromContainingViewToRenderer(const RenderElement* re
 
 FloatPoint FrameView::absoluteToLayoutViewportPoint(FloatPoint p) const
 {
-    Ref frame = this->frame();
-
-    ASSERT(frame->settings().visualViewportEnabled());
-    p.scale(1 / frame->frameScaleFactor());
+    ASSERT(host().pageSettings() && host().pageSettings()->visualViewportEnabled());
+    p.scale(1 / host().frameScaleFactor());
     p.moveBy(-layoutViewportRect().location());
     return p;
 }
 
 FloatPoint FrameView::layoutViewportToAbsolutePoint(FloatPoint p) const
 {
-    Ref frame = this->frame();
-
-    ASSERT(frame->settings().visualViewportEnabled());
+    ASSERT(host().pageSettings() && host().pageSettings()->visualViewportEnabled());
     p.moveBy(layoutViewportRect().location());
-    return p.scaled(frame->frameScaleFactor());
+    return p.scaled(host().frameScaleFactor());
 }
 
 FloatRect FrameView::layoutViewportToAbsoluteRect(FloatRect rect) const
 {
-    Ref frame = this->frame();
-
-    ASSERT(frame->settings().visualViewportEnabled());
+    ASSERT(host().pageSettings() && host().pageSettings()->visualViewportEnabled());
     rect.moveBy(layoutViewportRect().location());
-    rect.scale(frame->frameScaleFactor());
+    rect.scale(host().frameScaleFactor());
     return rect;
 }
 
 FloatRect FrameView::absoluteToLayoutViewportRect(FloatRect rect) const
 {
-    Ref frame = this->frame();
-
-    ASSERT(frame->settings().visualViewportEnabled());
-    rect.scale(1 / frame->frameScaleFactor());
+    ASSERT(host().pageSettings() && host().pageSettings()->visualViewportEnabled());
+    rect.scale(1 / host().frameScaleFactor());
     rect.moveBy(-layoutViewportRect().location());
     return rect;
 }
@@ -331,7 +269,7 @@ IntPoint FrameView::convertToContainingView(IntPoint localPoint) const
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return localPoint;
 
@@ -349,7 +287,7 @@ FloatPoint FrameView::convertToContainingView(FloatPoint localPoint) const
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return localPoint;
 
@@ -367,7 +305,7 @@ IntRect FrameView::convertToContainingView(const IntRect& localRect) const
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return localRect;
 
@@ -385,7 +323,7 @@ FloatRect FrameView::convertToContainingView(const FloatRect& localRect) const
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return localRect;
 
@@ -405,7 +343,7 @@ IntPoint FrameView::convertFromContainingView(IntPoint parentPoint) const
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return parentPoint;
 
@@ -423,7 +361,7 @@ FloatPoint FrameView::convertFromContainingView(FloatPoint parentPoint) const
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return parentPoint;
 
@@ -441,7 +379,7 @@ DoublePoint FrameView::convertFromContainingView(DoublePoint parentPoint) const
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return parentPoint;
 
@@ -460,7 +398,7 @@ IntRect FrameView::convertFromContainingView(const IntRect& parentRect) const
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return parentRect;
 
@@ -478,7 +416,7 @@ FloatRect FrameView::convertFromContainingView(const FloatRect& parentRect) cons
     if (RefPtr parentScrollView = parent()) {
         if (RefPtr parentView = dynamicDowncast<FrameView>(*parentScrollView)) {
             // Get our renderer in the parent view
-            RefPtr renderer = protect(frame())->ownerRenderer();
+            RefPtr renderer = host().ownerRenderer();
             if (!renderer)
                 return parentRect;
 
