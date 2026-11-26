@@ -32,8 +32,7 @@
 #include "LegacyRenderSVGResourceFilter.h"
 #include "LegacyRenderSVGResourceMasker.h"
 #include "LegacyRenderSVGRoot.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "PathOperation.h"
 #include "RenderElementInlines.h"
 #include "RenderLayer.h"
@@ -53,7 +52,7 @@ namespace WebCore {
 
 static inline bool NODELETE isRenderingMaskImage(const RenderObject& object)
 {
-    return object.view().frameView().paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
+    return (*object.document().frameView()).paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
 }
 
 SVGRenderingContext::SVGRenderingContext(SVGRenderingContext&& other)

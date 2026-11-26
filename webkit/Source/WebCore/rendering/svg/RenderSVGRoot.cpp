@@ -29,8 +29,6 @@
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
-#include "LocalFrame.h"
-#include "Page.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementStyleInlines.h"
@@ -152,9 +150,9 @@ bool RenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const
 {
     // If our frame has an owner renderer, we're embedded through eg. object/embed/iframe,
     // but we only negotiate if we're in an SVG document inside object/embed, not iframe.
-    if (!frame().ownerRenderer() || !frame().ownerRenderer()->isRenderEmbeddedObject() || !isDocumentElementRenderer())
+    if (!viewHost().ownerRenderer() || !viewHost().ownerRenderer()->isRenderEmbeddedObject() || !isDocumentElementRenderer())
         return false;
-    return frame().document()->isSVGDocument();
+    return document().host()->currentDocument()->isSVGDocument();
 }
 
 LayoutUnit RenderSVGRoot::computeReplacedLogicalWidth(IsComputingIntrinsicSize isComputingIntrinsicSize) const
@@ -248,7 +246,7 @@ void RenderSVGRoot::layout()
     svgSVGElement().invalidateCachedViewportSizeExcludingZoom();
 
     // Arbitrary affine transforms are incompatible with RenderLayoutState.
-    LayoutStateDisabler layoutStateDisabler(view().frameView().layoutContext());
+    LayoutStateDisabler layoutStateDisabler((*document().frameView()).layoutContext());
 
     LayoutRepainter repainter(*this);
 
@@ -414,7 +412,7 @@ void RenderSVGRoot::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOf
     if (!firstChild()) {
         // FIXME: We should only call addRelevantUnpaintedObject() if there is no filter. Revisit this if we add filter support to LBSE.
         if (paintInfo.phase == PaintPhase::Foreground)
-            protect(page())->addRelevantUnpaintedObject(*this, visualOverflowRect());
+            viewHost().addRelevantUnpaintedObject(*this, visualOverflowRect());
         return;
     }
 
@@ -558,7 +556,7 @@ FloatSize RenderSVGRoot::computeViewportSize() const
 
 void RenderSVGRoot::mapLocalToContainer(const RenderLayerModelObject* repaintContainer, TransformState& transformState, OptionSet<MapCoordinatesMode> mode, bool* wasFixed) const
 {
-    ASSERT(!isInLayout() || !view().frameView().layoutContext().isPaintOffsetCacheEnabled());
+    ASSERT(!isInLayout() || !(*document().frameView()).layoutContext().isPaintOffsetCacheEnabled());
 
     if (repaintContainer == this)
         return;
@@ -642,7 +640,7 @@ void RenderSVGRoot::mapLocalToContainer(const RenderLayerModelObject* repaintCon
     }
 
     // Respect scroll offset, after mapping to container coordinates.
-    if (RefPtr view = document().view()) {
+    if (RefPtr view = document().frameView()) {
         LayoutPoint scrollPosition = view->scrollPosition();
         scrollPosition.scale(scale);
         transformState.move(-toLayoutSize(scrollPosition));

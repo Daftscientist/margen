@@ -21,8 +21,7 @@
 #include "LegacyRenderSVGResourceSolidColor.h"
 
 #include "GraphicsContext.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "RenderElement.h"
 #include "RenderObjectDocument.h"
 #include "RenderView.h"
@@ -44,7 +43,7 @@ auto LegacyRenderSVGResourceSolidColor::applyResource(RenderElement& renderer, c
     ASSERT(context);
     ASSERT(!resourceMode.isEmpty());
 
-    bool isRenderingMask = renderer.view().frameView().paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
+    bool isRenderingMask = (*renderer.document().frameView()).paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask);
 
     Style::ColorResolver colorResolver { style };
 

@@ -27,7 +27,7 @@
 #include "ElementChildIteratorInlines.h"
 #include "GraphicsContext.h"
 #include "LegacyRenderSVGRoot.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "NativeImage.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFitToViewBox.h"

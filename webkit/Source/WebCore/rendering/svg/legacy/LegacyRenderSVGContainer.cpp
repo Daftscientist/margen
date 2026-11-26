@@ -28,7 +28,7 @@
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "RenderIterator.h"
 #include "RenderObjectInlines.h"
 #include "RenderTreeBuilder.h"
@@ -77,7 +77,7 @@ void LegacyRenderSVGContainer::layout()
     ASSERT(needsLayout());
 
     // LegacyRenderSVGRoot disables paint offset cache for the SVG rendering tree.
-    ASSERT(!view().frameView().layoutContext().isPaintOffsetCacheEnabled());
+    ASSERT(!(*document().frameView()).layoutContext().isPaintOffsetCacheEnabled());
     auto repaintIsSuspendedForChildrenDuringLayoutScope = SetForScope { m_repaintIsSuspendedForChildrenDuringLayout, shouldSuspendRepaintForChildren(*this) };
 
     auto checkForRepaintOverride = m_repaintIsSuspendedForChildrenDuringLayout || selfWillPaint() ? LayoutRepainter::CheckForRepaint::Yes : SVGRenderSupport::checkForSVGRepaintDuringLayout(*this);

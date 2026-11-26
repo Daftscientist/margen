@@ -22,7 +22,7 @@
 #pragma once
 
 #include "RenderSVGResourceGradient.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "RenderView.h"
 #include "SVGPaintServerHandling.h"
 #include "SVGRenderSupport.h"
@@ -71,7 +71,7 @@ template<SVGPaintServerHandling::Operation op, SVGPaintServerHandling::URIResolv
 SVGPaintServerOrColor SVGPaintServerHandling::requestPaintServer(const RenderLayerModelObject& targetRenderer, const Style::ComputedStyle& style)
 {
     // When rendering the mask for a RenderSVGResourceClipper, always use the initial fill paint server.
-    if (targetRenderer.view().frameView().paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask)) {
+    if ((*targetRenderer.document().frameView()).paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask)) {
         if constexpr (op == Operation::Fill)
             return Style::ComputedStyle::initialFill().colorDisregardingType().resolvedColor();
         else
@@ -124,7 +124,7 @@ SVGPaintServerOrColor SVGPaintServerHandling::requestPaintServer(const RenderLay
 
 inline void SVGPaintServerHandling::prepareFillOperation(const RenderLayerModelObject& renderer, const Style::ComputedStyle& style, const Color& fillColor) const
 {
-    if (renderer.view().frameView().paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask)) {
+    if ((*renderer.document().frameView()).paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask)) {
         m_context.setAlpha(1);
         m_context.setFillRule(style.clipRule());
     } else {
