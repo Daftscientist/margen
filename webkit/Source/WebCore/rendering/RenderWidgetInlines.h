@@ -27,10 +27,11 @@
 
 #include "RenderObjectNode.h"
 #include "RenderWidget.h"
+#include "LocalFrameViewBase.h"
 
 namespace WebCore {
 
-inline void WidgetHierarchyUpdatesSuspensionScope::scheduleWidgetToMove(Widget& widget, LocalFrameView* frame)
+inline void WidgetHierarchyUpdatesSuspensionScope::scheduleWidgetToMove(Widget& widget, LocalFrameViewBase* frame)
 {
     s_haveScheduledWidgetToMove = true;
     widgetNewParentMap().set(widget, frame);
