@@ -25,16 +25,23 @@
 
 #include "config.h"
 #include "Element.h"
+#include "DocumentAXSink.h"
+#include "DocumentEditing.h"
+#include "VisibleSelection.h"
+#include "ScrollRectToVisibleOptions.h"
+#include "DocumentInteraction.h"
+#include "DocumentUIClient.h"
+#include "LocalFrameViewBase.h"
+#include "FrameViewHost.h"
+#include "StyleEnvironment.h"
+#include "UserGestureIndicator.h"
 
-#include "AXObjectCache.h"
 #include "AriaNotifyOptions.h"
 #include "Attr.h"
 #include "AttributeChangeInvalidation.h"
 #include "CheckVisibilityOptions.h"
 #include "ChildChangeInvalidation.h"
 #include "ChildListMutationScope.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ClassChangeInvalidation.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
@@ -51,7 +58,6 @@
 #include "DocumentInlines.h"
 #include "DocumentQuirks.h"
 #include "DocumentSharedObjectPool.h"
-#include "DocumentView.h"
 #include "EditingInlines.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementAnimationRareData.h"
@@ -59,13 +65,9 @@
 #include "ElementRareData.h"
 #include "ElementTextDirection.h"
 #include "EventDispatcher.h"
-#include "EventHandler.h"
 #include "EventNames.h"
-#include "FocusController.h"
 #include "FocusEvent.h"
 
-#include "FrameLoader.h"
-#include "FrameSelection.h"
 #include "FullscreenOptions.h"
 #include "GetAnimationsOptions.h"
 #include "GetHTMLOptions.h"
@@ -91,9 +93,6 @@
 #include "KeyboardEvent.h"
 #include "KeyframeAnimationOptions.h"
 #include "KeyframeEffect.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MutationObserverInterestGroup.h"
 #include "MutationRecord.h"
@@ -102,9 +101,10 @@
 #include "NodeRenderStyle.h"
 #include "PlatformMouseEvent.h"
 #include "PlatformWheelEvent.h"
-#include "PointerCaptureController.h"
 #include "PointerEvent.h"
+#if ENABLE(POINTER_LOCK)
 #include "PointerLockController.h"
+#endif
 #include "PointerLockOptions.h"
 #include "PopoverData.h"
 #include "PseudoClassChangeInvalidation.h"
@@ -133,7 +133,6 @@
 #include "SVGScriptElement.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollIntoViewOptions.h"
-#include "ScrollLatchingController.h"
 #include "ScrollSnapOffsetsInfo.h"
 #include "ScrollToOptions.h"
 #include "SecurityPolicyViolationEvent.h"
@@ -249,8 +248,8 @@ static Attr* NODELETE findAttrNodeInList(Vector<Ref<Attr>>& attrNodeList, const 
 static bool shouldAutofocus(const Element& element)
 {
     Ref document = element.document();
-    RefPtr page = document->page();
-    if (!page || page->autofocusProcessed())
+    RefPtr host = document->host();
+    if (!host || host->autofocusProcessed())
         return false;
 
     if (!element.hasAttributeWithoutSynchronization(HTMLNames::autofocusAttr))
@@ -267,23 +266,15 @@ static bool shouldAutofocus(const Element& element)
 
     // Make sure all navigable ancestors are of the same origin.
     bool allAncestorsAreSameOrigin = [&] {
-        RefPtr<Frame> currentFrame = document->frame();
         RefPtr<Document> currentDocument = document.ptr();
-        while (currentFrame) {
-            if (!currentDocument || !protect(document->topOrigin())->isSameOriginDomain(protect(currentDocument->securityOrigin())))
+        while (RefPtr currentHost = currentDocument->host()) {
+            if (!protect(document->topOrigin())->isSameOriginDomain(protect(currentDocument->securityOrigin())))
                 return false;
-
-            RefPtr parentFrame = currentFrame->tree().parent();
-            if (!parentFrame)
-                return currentFrame->isMainFrame();
-
-            // If the parent frame is not local then it is definitely a different origin.
-            RefPtr localParent = dynamicDowncast<LocalFrame>(parentFrame.get());
-            if (!localParent)
+            if (currentHost->isMainFrame())
+                return true;
+            currentDocument = currentHost->parentDocument();
+            if (!currentDocument)
                 return false;
-
-            currentFrame = WTF::move(parentFrame);
-            currentDocument = localParent->document();
         }
         return true;
     }();
@@ -476,47 +467,13 @@ static bool NODELETE isForceEvent(const PlatformMouseEvent& platformEvent)
     return platformEvent.type() == PlatformEvent::Type::MouseForceChanged || platformEvent.type() == PlatformEvent::Type::MouseForceDown || platformEvent.type() == PlatformEvent::Type::MouseForceUp;
 }
 
-static bool isCompatibilityMouseEvent(const MouseEvent& mouseEvent)
-{
-    // https://www.w3.org/TR/pointerevents/#compatibility-mapping-with-mouse-events
-    const auto& type = mouseEvent.type();
-    auto& eventNames = WebCore::eventNames();
-    return !isAnyClick(mouseEvent) && type != eventNames.mouseoverEvent && type != eventNames.mouseoutEvent && type != eventNames.mouseenterEvent && type != eventNames.mouseleaveEvent;
-}
-
 enum class ShouldIgnoreMouseEvent : bool { No, Yes };
 static ShouldIgnoreMouseEvent dispatchPointerEventIfNeeded(Element& element, const MouseEvent& mouseEvent, const PlatformMouseEvent& platformEvent, bool& didNotSwallowEvent)
 {
-    if (RefPtr page = element.document().page()) {
-        auto& pointerCaptureController = page->pointerCaptureController();
-#if ENABLE(TOUCH_EVENTS)
-        if (platformEvent.pointerId() != mousePointerID && !isAnyClick(mouseEvent) && pointerCaptureController.preventsCompatibilityMouseEventsForIdentifier(platformEvent.pointerId()))
+    if (RefPtr host = element.document().host()) {
+        if (host->interaction().dispatchPointerEventIfNeeded(element, mouseEvent, platformEvent, didNotSwallowEvent))
             return ShouldIgnoreMouseEvent::Yes;
-#else
-        UNUSED_PARAM(platformEvent);
-#endif
-
-        // FIXME: <https://webkit.org/b/314881> This early-return is using synthetic click type
-        // and input source to approximate "pointer events for this interaction have already been
-        // dispatched upstream by other compat paths."
-        // That state should live in PointerCaptureController, not be inferred from event tags.
-        // Migrating there would make this short circuit unnecessary.
-        if (platformEvent.syntheticClickType() != SyntheticClickType::NoTap && !isAnyClick(mouseEvent) && mouseEvent.type() != eventNames().contextmenuEvent && platformEvent.inputSource() != MouseEventInputSource::Automation)
-            return ShouldIgnoreMouseEvent::No;
-
-        if (RefPtr pointerEvent = pointerCaptureController.pointerEventForMouseEvent(mouseEvent, platformEvent.pointerId(), platformEvent.pointerType())) {
-            pointerCaptureController.dispatchEvent(*pointerEvent, &element);
-            if (isCompatibilityMouseEvent(mouseEvent) && pointerCaptureController.preventsCompatibilityMouseEventsForIdentifier(pointerEvent->pointerId()))
-                return ShouldIgnoreMouseEvent::Yes;
-
-            if (pointerEvent->defaultPrevented() || pointerEvent->defaultHandled()) {
-                didNotSwallowEvent = false;
-                if (pointerEvent->type() == eventNames().pointerdownEvent)
-                    return ShouldIgnoreMouseEvent::Yes;
-            }
-        }
     }
-
     return ShouldIgnoreMouseEvent::No;
 }
 
@@ -528,17 +485,17 @@ Element::DispatchMouseEventResult Element::dispatchMouseEvent(const PlatformMous
 
     Vector<Ref<MouseEvent>> childMouseEvents;
     for (const auto& childPlatformEvent : platformEvent.coalescedEvents()) {
-        Ref childMouseEvent = MouseEvent::create(eventType, document().window(), childPlatformEvent, { }, { }, detail, relatedTarget);
+        Ref childMouseEvent = MouseEvent::create(eventType, eventView(document().windowServices()), childPlatformEvent, { }, { }, detail, relatedTarget);
         childMouseEvents.append(WTF::move(childMouseEvent));
     }
 
     Vector<Ref<MouseEvent>> predictedEvents;
     for (const auto& childPlatformEvent : platformEvent.predictedEvents()) {
-        Ref childMouseEvent = MouseEvent::create(eventType, document().window(), childPlatformEvent, { }, { }, detail, relatedTarget);
+        Ref childMouseEvent = MouseEvent::create(eventType, eventView(document().windowServices()), childPlatformEvent, { }, { }, detail, relatedTarget);
         predictedEvents.append(WTF::move(childMouseEvent));
     }
 
-    Ref mouseEvent = MouseEvent::create(eventType, document().window(), platformEvent, childMouseEvents, predictedEvents, detail, relatedTarget);
+    Ref mouseEvent = MouseEvent::create(eventType, eventView(document().windowServices()), platformEvent, childMouseEvents, predictedEvents, detail, relatedTarget);
 
     if (mouseEvent->type().isEmpty())
         return { Element::EventIsDispatched::Yes, eventIsDefaultPrevented }; // Shouldn't happen.
@@ -571,7 +528,7 @@ Element::DispatchMouseEventResult Element::dispatchMouseEvent(const PlatformMous
             mouseEvent->cancelable() ? Event::IsCancelable::Yes : Event::IsCancelable::No,
             Event::IsComposed::Yes,
             MonotonicTime::now(),
-            mouseEvent->view(), mouseEvent->detail(),
+            mouseEvent->eventView(), mouseEvent->detail(),
             mouseEvent->screenX(), mouseEvent->screenY(), mouseEvent->clientX(), mouseEvent->clientY(),
             mouseEvent->modifierKeys(), mouseEvent->button(), mouseEvent->buttons(), mouseEvent->syntheticClickType(), relatedTarget);
 
@@ -587,7 +544,7 @@ Element::DispatchMouseEventResult Element::dispatchMouseEvent(const PlatformMous
 
 bool Element::dispatchWheelEvent(const PlatformWheelEvent& platformEvent, OptionSet<EventHandling>& processing, Event::IsCancelable isCancelable)
 {
-    Ref event = WheelEvent::create(platformEvent, document().window(), isCancelable);
+    Ref event = WheelEvent::create(platformEvent, eventView(document().windowServices()), isCancelable);
 
     // Events with no deltas are important because they convey platform information about scroll gestures
     // and momentum beginning or ending. However, those events should not be sent to the DOM since some
@@ -615,10 +572,10 @@ bool Element::dispatchWheelEvent(const PlatformWheelEvent& platformEvent, Option
 
 bool Element::dispatchKeyEvent(const PlatformKeyboardEvent& platformEvent)
 {
-    Ref event = KeyboardEvent::create(platformEvent, document().window());
+    Ref event = KeyboardEvent::create(platformEvent, eventView(document().windowServices()));
 
-    if (RefPtr frame = document().frame()) {
-        if (frame->eventHandler().accessibilityPreventsEventPropagation(event))
+    if (RefPtr host = document().host()) {
+        if (host->interaction().accessibilityPreventsEventPropagation(event))
             event->stopPropagation();
     }
 
@@ -1266,7 +1223,8 @@ void Element::scrollIntoView(Variant<bool, ScrollIntoViewOptions>&& arg)
         .behavior = options.behavior,
         .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
     };
-    LocalFrameView::scrollRectToVisible(absoluteBounds, *renderer, insideFixed, visibleOptions);
+    if (auto* interaction = this->document().interaction())
+        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, visibleOptions);
 }
 
 void Element::scrollIntoView(bool alignToTop) 
@@ -1291,7 +1249,8 @@ void Element::scrollIntoView(bool alignToTop)
         .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
     };
 
-    LocalFrameView::scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    if (auto* interaction = this->document().interaction())
+        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
 }
 
 void Element::scrollIntoViewIfNeeded(bool centerIfNeeded)
@@ -1317,7 +1276,8 @@ void Element::scrollIntoViewIfNeeded(bool centerIfNeeded)
         .alignY = centerIfNeeded ? ScrollAlignment::alignCenterIfNeeded : ScrollAlignment::alignToEdgeIfNeeded,
         .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
     };
-    LocalFrameView::scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    if (auto* interaction = this->document().interaction())
+        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
 }
 
 void Element::scrollIntoViewIfNotVisible(bool centerIfNotVisible, AllowScrollingOverflowHidden allowScrollingOverflowHidden)
@@ -1339,7 +1299,8 @@ void Element::scrollIntoViewIfNotVisible(bool centerIfNotVisible, AllowScrolling
         .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
     };
 
-    LocalFrameView::scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    if (auto* interaction = this->document().interaction())
+        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
 }
 
 void Element::scrollBy(const ScrollToOptions& options)
@@ -1361,8 +1322,8 @@ void Element::scrollTo(const ScrollToOptions& options, ScrollClamping clamping, 
     LOG_WITH_STREAM(Scrolling, stream << "Element " << *this << " scrollTo " << options.left << ", " << options.top << " behavior " << options.behavior);
 
     Ref document = this->document();
-    if (RefPtr view = document->view())
-        view->cancelScheduledScrolls();
+    if (RefPtr host = document->host())
+        host->cancelScheduledScrolls();
 
     // We can avoid triggering layout if this is a scrollTo(0,0) on a element that cannot be the scrollingElement,
     // and was last scrolled to 0,0.
@@ -1392,11 +1353,12 @@ void Element::scrollTo(const ScrollToOptions& options, ScrollClamping clamping, 
         // If the element is the scrolling element and is not potentially scrollable,
         // invoke scroll() on window with options as the only argument, and terminate these steps.
         // FIXME: Scrolling an independently scrollable body is broken: webkit.org/b/161612.
-        RefPtr window = document->window();
+        RefPtr window = document->windowServices();
         if (!window)
             return;
 
-        window->scrollTo(options, clamping, snapPointSelectionMethod, originalScrollDelta);
+        if (RefPtr host = document->host())
+            host->scrollWindowTo(options, clamping, snapPointSelectionMethod, originalScrollDelta);
         return;
     }
 
@@ -1459,9 +1421,9 @@ static double NODELETE localZoomForRenderer(const RenderElement& renderer)
     return zoomFactor;
 }
 
-static int adjustContentsScrollPositionOrSizeForZoom(int value, const LocalFrame& frame)
+static int adjustContentsScrollPositionOrSizeForZoom(int value, const StyleEnvironment& environment)
 {
-    double zoomFactor = frame.pageZoomFactor() * frame.frameScaleFactor();
+    double zoomFactor = environment.pageZoomFactor() * environment.frameScaleFactor();
     if (zoomFactor == 1)
         return value;
     // FIXME (webkit.org/b/189397): Why can't we just ceil/floor?
@@ -1697,20 +1659,14 @@ double Element::currentCSSZoom()
     document->updateStyleIfNeeded();
 
     float initialZoom = 1.0f;
-    if (RefPtr frame = document->frame()) {
+    if (const auto* environment = document->styleEnvironment()) {
         if (!document->printing())
-            initialZoom = frame->pageZoomFactor();
+            initialZoom = environment->pageZoomFactor();
     }
 
     if (auto* renderer = this->renderer())
         return renderer->style().usedZoom() / initialZoom;
     return 1.0;
-}
-
-ALWAYS_INLINE LocalFrame* Element::documentFrameWithNonNullView() const
-{
-    auto* frame = document().frame();
-    return frame && frame->view() ? frame : nullptr;
 }
 
 int Element::scrollLeft()
@@ -1719,8 +1675,8 @@ int Element::scrollLeft()
     document->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
     if (document->scrollingElement() == this) {
-        if (RefPtr frame = documentFrameWithNonNullView())
-            return adjustContentsScrollPositionOrSizeForZoom(protect(frame->view())->contentsScrollPosition().x(), *frame);
+        if (RefPtr view = document->frameView())
+            return adjustContentsScrollPositionOrSizeForZoom(view->contentsScrollPosition().x(), *document->styleEnvironment());
         return 0;
     }
 
@@ -1735,8 +1691,8 @@ int Element::scrollTop()
     document->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
     if (document->scrollingElement() == this) {
-        if (RefPtr frame = documentFrameWithNonNullView())
-            return adjustContentsScrollPositionOrSizeForZoom(protect(frame->view())->contentsScrollPosition().y(), *frame);
+        if (RefPtr view = document->frameView())
+            return adjustContentsScrollPositionOrSizeForZoom(view->contentsScrollPosition().y(), *document->styleEnvironment());
         return 0;
     }
 
@@ -1758,9 +1714,9 @@ void Element::setScrollLeft(int newLeft)
         setHasEverHadSmoothScroll(true);
 
     if (document->scrollingElement() == this) {
-        if (RefPtr frame = documentFrameWithNonNullView()) {
-            IntPoint position(clampTo<int>(newLeft * frame->pageZoomFactor() * frame->frameScaleFactor()), protect(frame->view())->scrollY());
-            protect(frame->view())->setScrollPosition(position, options);
+        if (RefPtr view = document->frameView()) {
+            IntPoint position(clampTo<int>(newLeft * document->styleEnvironment()->pageZoomFactor() * document->styleEnvironment()->frameScaleFactor()), view->scrollY());
+            view->setScrollPosition(position, options);
         }
         return;
     }
@@ -1786,9 +1742,9 @@ void Element::setScrollTop(int newTop)
         setHasEverHadSmoothScroll(true);
 
     if (document->scrollingElement() == this) {
-        if (RefPtr frame = documentFrameWithNonNullView()) {
-            IntPoint position(protect(frame->view())->scrollX(), clampTo<int>(newTop * frame->pageZoomFactor() * frame->frameScaleFactor()));
-            protect(frame->view())->setScrollPosition(position, options);
+        if (RefPtr view = document->frameView()) {
+            IntPoint position(view->scrollX(), clampTo<int>(newTop * document->styleEnvironment()->pageZoomFactor() * document->styleEnvironment()->frameScaleFactor()));
+            view->setScrollPosition(position, options);
         }
         return;
     }
@@ -1809,8 +1765,8 @@ int Element::scrollWidth()
     if (document->scrollingElement() == this) {
         // FIXME (webkit.org/b/182289): updateLayoutIfDimensionsOutOfDate seems to ignore zoom level change.
         document->updateLayoutIgnorePendingStylesheets();
-        if (RefPtr frame = documentFrameWithNonNullView())
-            return adjustContentsScrollPositionOrSizeForZoom(protect(frame->view())->contentsWidth(), *frame);
+        if (RefPtr view = document->frameView())
+            return adjustContentsScrollPositionOrSizeForZoom(view->contentsWidth(), *document->styleEnvironment());
         return 0;
     }
 
@@ -1827,8 +1783,8 @@ int Element::scrollHeight()
     if (document->scrollingElement() == this) {
         // FIXME (webkit.org/b/182289): updateLayoutIfDimensionsOutOfDate seems to ignore zoom level change.
         document->updateLayoutIgnorePendingStylesheets();
-        if (RefPtr frame = documentFrameWithNonNullView())
-            return adjustContentsScrollPositionOrSizeForZoom(protect(frame->view())->contentsHeight(), *frame);
+        if (RefPtr view = document->frameView())
+            return adjustContentsScrollPositionOrSizeForZoom(view->contentsHeight(), *document->styleEnvironment());
         return 0;
     }
 
@@ -1869,7 +1825,7 @@ IntRect Element::boundsInRootViewSpace()
     Ref document = this->document();
     document->updateLayoutIgnorePendingStylesheets();
 
-    RefPtr view = document->view();
+    RefPtr view = document->frameView();
     if (!view)
         return IntRect();
 
@@ -1889,7 +1845,7 @@ IntRect Element::boundsInRootViewSpace()
 IntRect Element::boundingBoxInRootViewCoordinates() const
 {
     if (CheckedPtr renderer = this->renderer())
-        return protect(document().view())->contentsToRootView(renderer->absoluteBoundingBoxRect());
+        return protect(document().frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
     return IntRect();
 }
 
@@ -1996,7 +1952,7 @@ LayoutRect Element::absoluteEventBoundsOfElementAndDescendants(bool& includesFix
 LayoutRect Element::absoluteEventHandlerBounds(bool& includesFixedPositionElements)
 {
     // This is not web-exposed, so don't call the FOUC-inducing updateLayoutIgnorePendingStylesheets().
-    if (!document().view())
+    if (!document().frameView())
         return LayoutRect();
 
     return absoluteEventBoundsOfElementAndDescendants(includesFixedPositionElements);
@@ -2073,7 +2029,16 @@ FloatRect Element::boundingClientRect()
 {
     Ref document = this->document();
     document->updateLayoutIfDimensionsOutOfDate(*this, { DimensionsCheck::Left, DimensionsCheck::Top, DimensionsCheck::Width, DimensionsCheck::Height, DimensionsCheck::IgnoreOverflow }, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::CanDeferUpdateLayerPositions, LayoutOptions::IgnorePendingStylesheets });
-    LocalFrameView::AutoPreventLayerAccess preventAccess(document->view());
+#if ASSERT_ENABLED
+    SingleThreadWeakPtr debugView = document->frameView();
+    bool oldPreventLayerAccess = debugView && debugView->host().layerAccessPrevented();
+    if (debugView)
+        debugView->host().setLayerAccessPrevented(true);
+    auto restoreLayerAccess = makeScopeExit([&] {
+        if (debugView)
+            debugView->host().setLayerAccessPrevented(oldPreventLayerAccess);
+    });
+#endif
     auto pair = boundingAbsoluteRectWithoutLayout();
     if (!pair)
         return { };
@@ -2091,7 +2056,7 @@ Ref<DOMRect> Element::getBoundingClientRect()
 IntRect Element::screenRect() const
 {
     if (CheckedPtr renderer = this->renderer())
-        return protect(document().view())->contentsToScreen(renderer->absoluteBoundingBoxRect());
+        return protect(document().frameView())->contentsToScreen(renderer->absoluteBoundingBoxRect());
     return IntRect();
 }
 
@@ -2275,7 +2240,7 @@ void Element::notifyAttributeChanged(const QualifiedName& name, const AtomString
             ? IsMutationBySetInnerHTML::Yes
             : IsMutationBySetInnerHTML::No;
         invalidateNodeListCollectionAndInnerHTMLPrefixCachesInAncestorsForAttribute(name, isMutationBySetInnerHTML);
-        if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = document().existingAXObjectCache())
+        if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = document().axSink())
             cache->deferAttributeChangeIfNeeded(*this, name, oldValue, newValue);
 
         if (isConnected() && oldValue == nullAtom())
@@ -2374,7 +2339,7 @@ void Element::attributeChanged(const QualifiedName& name, const AtomString& oldV
             if (auto* map = explicitlySetAttrElementsMapIfExists())
                 map->remove(name);
         }
-        if (CheckedPtr cache = document->existingAXObjectCache(); cache && AXObjectCache::isRelationAttribute(name))
+        if (CheckedPtr cache = document->axSink(); cache && AXNotificationSink::isRelationAttribute(name))
             cache->trackRelationAttributeElement(*this);
         break;
     }
@@ -2478,7 +2443,7 @@ void Element::setElementAttribute(const QualifiedName& attributeName, Element* e
 
     explicitlySetAttrElementsMap().set(attributeName, Vector<WeakPtr<Element, WeakPtrImplWithEventTargetData>> { element });
     
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->updateRelations(*this, attributeName);
 }
 
@@ -2562,7 +2527,7 @@ void Element::setElementsArrayAttribute(const QualifiedName& attributeName, std:
     auto newElements = copyToVectorOf<WeakPtr<Element, WeakPtrImplWithEventTargetData>>(*elements);
     explicitlySetAttrElementsMap().set(attributeName, WTF::move(newElements));
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache()) {
+    if (CheckedPtr cache = protect(document())->axSink()) {
         for (auto element : elements.value()) {
             // FIXME: Should this pass `element` instead of `*this`?
             cache->updateRelations(*this, attributeName);
@@ -3022,7 +2987,7 @@ Node::NeedsPostConnectionSteps Element::insertionSteps(InsertionType insertionTy
                 if (treeScope().customElementRegistry() != document().customElementRegistry()) [[unlikely]] {
                     // This element was moved into a shadow tree with a scoped custom elemnt registry.
                     // Keep using the document's non-scoped custom element registry.
-                    if (RefPtr window = document().window())
+                    if (RefPtr window = document().windowServices())
                         CustomElementRegistry::addToScopedCustomElementRegistryMap(*this, protect(window->ensureCustomElementRegistry()));
                 }
             }
@@ -3094,16 +3059,12 @@ void Element::removingSteps(RemovalType removalType, ContainerNode& oldParentOfR
 {
     ContainerNode::removingSteps(removalType, oldParentOfRemovedTree);
 
-    if (RefPtr<Page> page = document().page()) {
 #if ENABLE(POINTER_LOCK)
+    if (RefPtr page = document().page())
         page->pointerLockController().elementWasRemoved(*this);
 #endif
-        page->pointerCaptureController().elementWasRemoved(*this);
-#if ENABLE(WHEEL_EVENT_LATCHING)
-        if (auto* scrollLatchingController = page->scrollLatchingControllerIfExists())
-            scrollLatchingController->removeLatchingStateForTarget(*this);
-#endif
-    }
+    if (RefPtr host = document().host())
+        host->interaction().elementWasRemoved(*this);
 
     if (removalType.treeScopeChanged) {
         Ref oldTreeScope = oldParentOfRemovedTree.treeScope();
@@ -3503,7 +3464,7 @@ void Element::setIsCustomElementUpgradeCandidate()
 
 CustomElementRegistry* Element::customElementRegistry() const
 {
-    if (RefPtr window = document().window())
+    if (RefPtr window = document().windowServices())
         window->ensureCustomElementRegistry(); // Create the global registry before querying since registryForElement doesn't ensure it.
     return CustomElementRegistry::registryForElement(*this);
 }
@@ -4012,8 +3973,8 @@ void Element::focus(const FocusOptions& options)
 
     Ref document { this->document() };
     if (document->focusedElement() == this) {
-        if (RefPtr page = document->page())
-            page->chrome().client().elementDidRefocus(*this, options);
+        if (RefPtr host = document->host())
+            host->uiClient().elementDidRefocus(*this, options);
         return;
     }
 
@@ -4030,8 +3991,8 @@ void Element::focus(const FocusOptions& options)
     if (RefPtr root = shadowRootWithDelegatesFocus(*this)) {
         RefPtr currentlyFocusedElement = document->focusedElement();
         if (root->isShadowIncludingInclusiveAncestorOf(currentlyFocusedElement.get())) {
-            if (RefPtr page = document->page())
-                page->chrome().client().elementDidRefocus(*currentlyFocusedElement, options);
+            if (RefPtr host = document->host())
+                host->uiClient().elementDidRefocus(*currentlyFocusedElement, options);
             return;
         }
 
@@ -4041,9 +4002,8 @@ void Element::focus(const FocusOptions& options)
     } else if (!isProgramaticallyFocusable(*newTarget))
         return;
 
-    if (RefPtr page = document->page()) {
-        Ref frame = *document->frame();
-        if (!frame->hasHadUserInteraction() && !UserGestureIndicator::processingUserGesture() && !frame->isMainFrame() && !protect(document->topOrigin())->isSameOriginDomain(protect(document->securityOrigin())))
+    if (RefPtr host = document->host()) {
+        if (!host->hasHadUserInteraction() && !UserGestureIndicator::processingUserGesture() && !host->isMainFrame() && !protect(document->topOrigin())->isSameOriginDomain(protect(document->securityOrigin())))
             return;
 
         FocusOptions optionsWithVisibility = options;
@@ -4057,7 +4017,7 @@ void Element::focus(const FocusOptions& options)
         // Focus and change event handlers can cause us to lose our last ref.
         // If a focus event handler changes the focus to a different node it
         // does not make sense to continue and update appearence.
-        if (!page->focusController().setFocusedElement(newTarget.get(), frame.ptr(), optionsWithVisibility))
+        if (!host->interaction().setFocusedElement(newTarget.get(), optionsWithVisibility, BroadcastFocusedElement::Yes))
             return;
     }
 
@@ -4096,36 +4056,36 @@ RefPtr<Element> Element::focusAppearanceUpdateTarget()
 void Element::updateFocusAppearance(SelectionRestorationMode, SelectionRevealMode revealMode)
 {
     if (isRootEditableElement()) {
-        // Keep frame alive in this method, since setSelection() may release the last reference to |frame|.
-        RefPtr frame { document().frame() };
-        if (!frame)
+        // Keep the host alive, since setSelection() may release the last reference to its frame.
+        RefPtr host { document().host() };
+        if (!host)
             return;
         
         // When focusing an editable element in an iframe, don't reset the selection if it already contains a selection.
-        if (this == frame->selection().selection().rootEditableElement()) {
-            frame->selection().revealSelection();
+        if (this == document().editing().selection().rootEditableElement()) {
+            document().editing().revealSelection({ });
             return;
         }
 
         // FIXME: We should restore the previous selection if there is one.
         VisibleSelection newSelection = VisibleSelection(firstPositionInOrBeforeNode(this));
         
-        if (frame->selection().shouldChangeSelection(newSelection)) {
-            frame->selection().setSelection(newSelection, FrameSelection::defaultSetSelectionOptions(), Element::defaultFocusTextStateChangeIntent());
-            frame->selection().revealSelection({ revealMode });
+        if (document().editing().shouldChangeSelection(newSelection)) {
+            document().editing().setSelection(newSelection, OptionSet { SetSelectionOption::CloseTyping, SetSelectionOption::ClearTypingStyle }, Element::defaultFocusTextStateChangeIntent(), CursorAlignOnScroll::IfNeeded, TextGranularity::CharacterGranularity);
+            document().editing().revealSelection({ revealMode });
             return;
         }
     }
 
-    if (RefPtr view = document().view())
-        view->scheduleScrollToFocusedElement(revealMode);
+    if (RefPtr host = document().host())
+        host->scheduleScrollToFocusedElement(revealMode);
 }
 
 void Element::blur()
 {
     if (treeScope().focusedElementInScope() == this) {
-        if (RefPtr frame = document().frame())
-            frame->page()->focusController().setFocusedElement(nullptr, frame.get());
+        if (RefPtr host = document().host())
+            host->interaction().setFocusedElement(nullptr, { }, BroadcastFocusedElement::Yes);
         else
             protect(document())->setFocusedElement(nullptr);
     }
@@ -4142,7 +4102,7 @@ void Element::dispatchFocusInEventIfNeeded(RefPtr<Element>&& oldFocusedElement)
     if (!document->hasListenerType(Document::ListenerType::FocusIn))
         return;
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
-    dispatchScopedEvent(FocusEvent::create(eventNames().focusinEvent, Event::CanBubble::Yes, Event::IsCancelable::No, document->window(), 0, WTF::move(oldFocusedElement)));
+    dispatchScopedEvent(FocusEvent::create(eventNames().focusinEvent, Event::CanBubble::Yes, Event::IsCancelable::No, eventView(document->windowServices()), 0, WTF::move(oldFocusedElement)));
 }
 
 void Element::dispatchFocusOutEventIfNeeded(RefPtr<Element>&& newFocusedElement)
@@ -4151,7 +4111,7 @@ void Element::dispatchFocusOutEventIfNeeded(RefPtr<Element>&& newFocusedElement)
     if (!document->hasListenerType(Document::ListenerType::FocusOut))
         return;
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
-    dispatchScopedEvent(FocusEvent::create(eventNames().focusoutEvent, Event::CanBubble::Yes, Event::IsCancelable::No, document->window(), 0, WTF::move(newFocusedElement)));
+    dispatchScopedEvent(FocusEvent::create(eventNames().focusoutEvent, Event::CanBubble::Yes, Event::IsCancelable::No, eventView(document->windowServices()), 0, WTF::move(newFocusedElement)));
 }
 
 void Element::dispatchFocusEvent(RefPtr<Element>&& oldFocusedElement, const FocusOptions& options)
@@ -4166,13 +4126,13 @@ void Element::dispatchFocusEvent(RefPtr<Element>&& oldFocusedElement, const Focu
         Ref beforefocusEvent = Event::create(eventNames().webkitbeforefocusEvent, Event::CanBubble::Yes, Event::IsCancelable::No, Event::IsComposed::Yes);
         beforefocusEvent->setIsAutofillEvent();
         element.dispatchEvent(beforefocusEvent);
-        element.dispatchEvent(FocusEvent::create(eventNames().focusEvent, Event::CanBubble::No, Event::IsCancelable::No, document().window(), 0, WTF::move(oldFocusedElement)));
+        element.dispatchEvent(FocusEvent::create(eventNames().focusEvent, Event::CanBubble::No, Event::IsCancelable::No, eventView(document().windowServices()), 0, WTF::move(oldFocusedElement)));
     };
     if (dispatchEventBeforeNotifyingClient)
         dispatchEvent(*this);
 
-    if (RefPtr page = document().page(); page && document().focusedElement() == this)
-        page->chrome().client().elementDidFocus(*this, options);
+    if (RefPtr host = document().host(); host && document().focusedElement() == this)
+        host->uiClient().elementDidFocus(*this, options);
 
     if (!dispatchEventBeforeNotifyingClient)
         dispatchEvent(*this);
@@ -4184,15 +4144,15 @@ void Element::dispatchBlurEvent(RefPtr<Element>&& newFocusedElement)
     beforeblurEvent->setIsAutofillEvent();
     dispatchEvent(beforeblurEvent);
 
-    dispatchEvent(FocusEvent::create(eventNames().blurEvent, Event::CanBubble::No, Event::IsCancelable::No, document().window(), 0, WTF::move(newFocusedElement)));
-    if (RefPtr page = document().page())
-        page->chrome().client().elementDidBlur(*this);
+    dispatchEvent(FocusEvent::create(eventNames().blurEvent, Event::CanBubble::No, Event::IsCancelable::No, eventView(document().windowServices()), 0, WTF::move(newFocusedElement)));
+    if (RefPtr host = document().host())
+        host->uiClient().elementDidBlur(*this);
 }
 
 void Element::enqueueFocusedElementDisconnectedEvent()
 {
     queueTaskKeepingNodeAlive(*this, TaskSource::DOMManipulation, [](auto& element) {
-        Ref event = FocusEvent::create(eventNames().webkitfocusedelementdisconnectedEvent, Event::CanBubble::No, Event::IsCancelable::No, element.document().window(), 0, nullptr);
+        Ref event = FocusEvent::create(eventNames().webkitfocusedelementdisconnectedEvent, Event::CanBubble::No, Event::IsCancelable::No, eventView(element.document().windowServices()), 0, nullptr);
         event->setIsAutofillEvent();
         element.dispatchEvent(event);
     });
@@ -4209,12 +4169,12 @@ bool Element::dispatchMouseForceWillBegin()
     if (!document().hasListenerType(Document::ListenerType::ForceWillBegin))
         return false;
 
-    RefPtr frame = document().frame();
-    if (!frame)
+    RefPtr host = document().host();
+    if (!host)
         return false;
 
-    PlatformMouseEvent platformMouseEvent { frame->eventHandler().lastKnownMousePosition(), frame->eventHandler().lastKnownMouseGlobalPosition(), MouseButton::None, PlatformEvent::Type::NoType, 1, { }, MonotonicTime::now(), ForceAtClick, SyntheticClickType::NoTap, MouseEventInputSource::UserDriven };
-    auto mouseForceWillBeginEvent = MouseEvent::create(eventNames().webkitmouseforcewillbeginEvent, document().window(), platformMouseEvent, { }, { }, 0, nullptr);
+    PlatformMouseEvent platformMouseEvent { host->interaction().lastKnownMousePosition(), host->interaction().lastKnownMouseGlobalPosition(), MouseButton::None, PlatformEvent::Type::NoType, 1, { }, MonotonicTime::now(), ForceAtClick, SyntheticClickType::NoTap, MouseEventInputSource::UserDriven };
+    auto mouseForceWillBeginEvent = MouseEvent::create(eventNames().webkitmouseforcewillbeginEvent, eventView(document().windowServices()), platformMouseEvent, { }, { }, 0, nullptr);
     mouseForceWillBeginEvent->setTarget(Ref { *this });
     dispatchEvent(mouseForceWillBeginEvent);
 
@@ -5037,22 +4997,22 @@ void Element::setFullscreenFlag(bool flag)
 
 ExceptionOr<void> Element::setPointerCapture(int32_t pointerId)
 {
-    if (RefPtr page = document().page())
-        return page->pointerCaptureController().setPointerCapture(this, pointerId);
+    if (RefPtr host = document().host())
+        return host->interaction().setPointerCapture(*this, pointerId);
     return { };
 }
 
 ExceptionOr<void> Element::releasePointerCapture(int32_t pointerId)
 {
-    if (RefPtr page = document().page())
-        return page->pointerCaptureController().releasePointerCapture(this, pointerId);
+    if (RefPtr host = document().host())
+        return host->interaction().releasePointerCapture(*this, pointerId);
     return { };
 }
 
 bool Element::hasPointerCapture(int32_t pointerId)
 {
-    if (RefPtr page = document().page())
-        return page->pointerCaptureController().hasPointerCapture(this, pointerId);
+    if (RefPtr host = document().host())
+        return host->interaction().hasPointerCapture(*this, pointerId);
     return false;
 }
 
@@ -6201,17 +6161,17 @@ void Element::setVisibilityAdjustment(OptionSet<VisibilityAdjustment> adjustment
     if (!adjustment)
         return;
 
-    if (auto* page = document().page())
-        page->didSetVisibilityAdjustment();
+    if (auto* host = document().host())
+        host->didSetVisibilityAdjustment();
 }
 
 bool Element::isInVisibilityAdjustmentSubtree() const
 {
-    RefPtr page = document().page();
-    if (!page)
+    RefPtr host = document().host();
+    if (!host)
         return false;
 
-    if (!page->hasEverSetVisibilityAdjustment())
+    if (!host->hasEverSetVisibilityAdjustment())
         return false;
 
     auto lineageIsInAdjustmentSubtree = [this] {
@@ -6783,7 +6743,7 @@ void Element::ariaNotify(const String& announcement)
     if (!document().settings().isARIANotifyEnabled())
         return;
 
-    if (CheckedPtr cache = protect(document())->axObjectCache())
+    if (CheckedPtr cache = protect(document())->ensureAXSink())
         cache->postARIANotifyNotification(*this, announcement, { });
 }
 
@@ -6792,7 +6752,7 @@ void Element::ariaNotify(const String& announcement, const AriaNotifyOptions& op
     if (!document().settings().isARIANotifyEnabled())
         return;
 
-    if (CheckedPtr cache = protect(document())->axObjectCache())
+    if (CheckedPtr cache = protect(document())->ensureAXSink())
         cache->postARIANotifyNotification(*this, announcement, options);
 }
 
