@@ -82,7 +82,7 @@ LayoutRect LocalFrameViewBase::fixedScrollableAreaBoundsInflatedForScrolling(con
     LayoutSize topLeftExpansion;
     LayoutSize bottomRightExpansion;
 
-    if (document()->settings().visualViewportEnabled()) {
+    if (host().settings().visualViewportEnabled()) {
         // FIXME: this is wrong under zooming; uninflatedBounds is scaled but the scroll positions are not.
         scrollPosition = layoutViewportRect().location();
         topLeftExpansion = scrollPosition - unscaledMinimumScrollPosition();
@@ -99,7 +99,7 @@ LayoutRect LocalFrameViewBase::fixedScrollableAreaBoundsInflatedForScrolling(con
 LayoutPoint LocalFrameViewBase::scrollPositionRespectingCustomFixedPosition() const
 {
 #if PLATFORM(IOS_FAMILY)
-    if (!document()->settings().visualViewportEnabled())
+    if (!host().settings().visualViewportEnabled())
         return useCustomFixedPositionLayoutRect() ? customFixedPositionLayoutRect().location() : scrollPosition();
 #endif
 
@@ -210,7 +210,7 @@ LayoutPoint LocalFrameViewBase::computeLayoutViewportOrigin(const LayoutRect& vi
 
 void LocalFrameViewBase::setBaseLayoutViewportOrigin(LayoutPoint origin, TriggerLayoutOrNot layoutTriggering)
 {
-    ASSERT(document()->settings().visualViewportEnabled());
+    ASSERT(host().settings().visualViewportEnabled());
 
     if (origin == m_layoutViewportOrigin)
         return;
@@ -325,7 +325,7 @@ LayoutRect LocalFrameViewBase::visualViewportRect() const
 
 LayoutRect LocalFrameViewBase::viewportConstrainedVisibleContentRect() const
 {
-    ASSERT(!document()->settings().visualViewportEnabled());
+    ASSERT(!host().settings().visualViewportEnabled());
 
 #if PLATFORM(IOS_FAMILY)
     if (useCustomFixedPositionLayoutRect())
@@ -339,7 +339,7 @@ LayoutRect LocalFrameViewBase::viewportConstrainedVisibleContentRect() const
 
 LayoutRect LocalFrameViewBase::rectForFixedPositionLayout() const
 {
-    if (document()->settings().visualViewportEnabled())
+    if (host().settings().visualViewportEnabled())
         return layoutViewportRect();
 
     return viewportConstrainedVisibleContentRect();
@@ -352,7 +352,7 @@ float LocalFrameViewBase::frameScaleFactor() const
 
 LayoutPoint LocalFrameViewBase::scrollPositionForFixedPosition() const
 {
-    if (document()->settings().visualViewportEnabled())
+    if (host().settings().visualViewportEnabled())
         return layoutViewportRect().location();
 
     return scrollPositionForFixedPosition(visibleContentRect(), totalContentsSize(), scrollPosition(), scrollOrigin(), frameScaleFactor(), fixedElementsLayoutRelativeToFrame(), scrollBehaviorForFixedElements(), headerHeight(), footerHeight());
@@ -483,7 +483,7 @@ ScrollPosition LocalFrameViewBase::unscaledMaximumScrollPosition() const
 
 bool LocalFrameViewBase::fixedElementsLayoutRelativeToFrame() const
 {
-    return document()->settings().fixedElementsLayoutRelativeToFrame();
+    return host().settings().fixedElementsLayoutRelativeToFrame();
 }
 
 void LocalFrameViewBase::setViewportConstrainedObjectsNeedLayout()
@@ -602,20 +602,20 @@ FloatPoint LocalFrameViewBase::clientToDocumentPoint(FloatPoint point) const
 
 FloatRect LocalFrameViewBase::clientToLayoutViewportRect(FloatRect rect) const
 {
-    ASSERT(document()->settings().visualViewportEnabled());
+    ASSERT(host().settings().visualViewportEnabled());
     rect.scale(host().pageZoomFactor());
     return rect;
 }
 
 FloatPoint LocalFrameViewBase::clientToLayoutViewportPoint(FloatPoint p) const
 {
-    ASSERT(document()->settings().visualViewportEnabled());
+    ASSERT(host().settings().visualViewportEnabled());
     return p.scaled(host().pageZoomFactor());
 }
 
 ScrollBehaviorForFixedElements LocalFrameViewBase::scrollBehaviorForFixedElements() const
 {
-    return document()->settings().backgroundShouldExtendBeyondPage() ? ScrollBehaviorForFixedElements::StickToViewportBounds : ScrollBehaviorForFixedElements::StickToDocumentBounds;
+    return host().settings().backgroundShouldExtendBeyondPage() ? ScrollBehaviorForFixedElements::StickToViewportBounds : ScrollBehaviorForFixedElements::StickToDocumentBounds;
 }
 
 RenderView* LocalFrameViewBase::renderView() const
@@ -843,7 +843,7 @@ FloatSize LocalFrameViewBase::sizeForCSSDynamicViewportUnits() const
     if (useFixedLayout())
         return fixedLayoutSize();
 
-    if (document()->settings().visualViewportEnabled())
+    if (host().settings().visualViewportEnabled())
         return unobscuredContentRectIncludingScrollbars().size();
 
     return viewportConstrainedVisibleContentRect().size();
@@ -1193,6 +1193,7 @@ void LocalFrameViewBase::resetTrackedRepaints()
 String LocalFrameViewBase::trackedRepaintRectsAsText() const
 {
     Ref protectedView { *this };
+    RefPtr protectedHost = document() ? document()->host() : nullptr;
 
     if (RefPtr document = this->document())
         document->updateLayout();
