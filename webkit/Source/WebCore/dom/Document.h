@@ -1012,6 +1012,12 @@ public:
     WindowServices* windowServices() const { return m_window.get(); }
     EventTarget* windowEventTarget() const { return m_window ? &m_window->eventTarget() : nullptr; }
     DocumentHost* host() const { return m_host.get(); }
+    // Page services remain reachable after hostWillDetachPage(), until Frame::detachFromPage().
+    DocumentHost* pageHost() const
+    {
+        auto* host = boundHost();
+        return host && host->pageID() ? host : nullptr;
+    }
     bool hasHost() const { return !!m_host; }
     const StyleEnvironment* styleEnvironment() const { return m_host ? &m_host->styleEnvironment() : nullptr; }
     DocumentUIClient* uiClient() const { return m_host ? &m_host->uiClient() : nullptr; }

@@ -930,7 +930,7 @@ URL Document::topURL() const
     if (isTopDocument())
         return url();
 
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         return host->mainFrameURL();
 
     return { };
@@ -1165,7 +1165,7 @@ const Color& Document::themeColor()
             m_cachedThemeColor = m_activeThemeColorMetaElement->contentColor();
 
         if (!m_cachedThemeColor.isValid()) {
-            if (auto* environment = styleEnvironment(); environment && environment->useDarkAppearance())
+            if (auto* environment = pageHost() ? &pageHost()->styleEnvironment() : nullptr; environment && environment->useDarkAppearance())
                 m_cachedThemeColor = m_applicationManifestThemeColorDark;
 
             if (!m_cachedThemeColor.isValid())
@@ -1234,7 +1234,7 @@ void Document::childrenChanged(const ChildChange& change)
     // FIXME: Chrome::didReceiveDocType() used to be called only when the doctype changed. We need to check the
     // impact of calling this systematically. If the overhead is negligible, we need to rename didReceiveDocType,
     // otherwise, we need to detect the doc type changes before updating the viewport.
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         host->uiClient().didReceiveDocType();
 
     RefPtr newDocumentElement = childrenOfType<Element>(*this).first();
@@ -1823,7 +1823,7 @@ void Document::removeVisualUpdatePreventedReasons(OptionSet<VisualUpdatesPrevent
         host->setDocumentVisualUpdatesAllowed(true);
 
     if (m_visualUpdatesAllowedChangeRequiresLayoutMilestones) {
-        if (RefPtr host = this->host()) {
+        if (RefPtr host = this->pageHost()) {
             if (host->isMainFrame()) {
                 host->addPaintPendingMilestones(LayoutMilestone::DidFirstPaintAfterSuppressedIncrementalRendering);
                 if (host->requestedLayoutMilestones() & LayoutMilestone::DidFirstLayoutAfterSuppressedIncrementalRendering)
@@ -2242,13 +2242,13 @@ void Document::unregisterForVisibilityStateChangedCallbacks(VisibilityChangeClie
 void Document::visibilityStateChanged()
 {
     // https://w3c.github.io/page-visibility/#reacting-to-visibilitychange-changes
-    if (bool pageIsVisible = host() && host()->isVisible(); !pageIsVisible)
+    if (bool pageIsVisible = pageHost() && pageHost()->isVisible(); !pageIsVisible)
         m_deferResizeEventForVisibilityChange = true;
 
     queueTaskKeepingNodeAlive(*this, TaskSource::UserInteraction, [](auto& document) {
         document.dispatchEvent(Event::create(eventNames().visibilitychangeEvent, Event::CanBubble::Yes, Event::IsCancelable::No));
 
-        if (bool pageIsVisible = document.host() && document.host()->isVisible(); !pageIsVisible)
+        if (bool pageIsVisible = document.pageHost() && document.pageHost()->isVisible(); !pageIsVisible)
             return;
 
         document.m_deferResizeEventForVisibilityChange = false;
@@ -2286,7 +2286,7 @@ VisibilityState Document::visibilityState() const
     // page. If there is no page associated with the document, we will assume
     // that the page is hidden, as specified by the spec:
     // https://w3c.github.io/page-visibility/#visibilitystate-attribute
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host || m_visibilityHiddenDueToDismissal)
         return VisibilityState::Hidden;
 #if ENABLE(PICTURE_IN_PICTURE_API)
@@ -3577,7 +3577,7 @@ bool Document::isFullyActiveAndHasUserAttention() const
 {
     if (!isFullyActive() || visibilityState() != VisibilityState::Visible)
         return false;
-    auto* interaction = this->interaction();
+    auto* interaction = pageHost() ? &pageHost()->interaction() : nullptr;
     if (!interaction)
         return false;
     return interaction->isPageActive() && interaction->isPageFocused();
@@ -3825,7 +3825,7 @@ void Document::setURL(URL&& url)
     if (newURL == m_url)
         return;
 
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         m_fragmentDirective = host->mainFrameURLFragment();
 
     if (m_fragmentDirective.isEmpty())
@@ -4040,7 +4040,7 @@ void Document::dispatchDisabledAdaptationsDidChangeForMainFrame()
     if (!boundHost() || !boundHost()->isMainFrame())
         return;
 
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host)
         return;
 
@@ -4069,7 +4069,7 @@ void Document::processViewport(const String& features, ViewportArguments::Type o
 
 ViewportArguments Document::viewportArguments() const
 {
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host)
         return m_viewportArguments;
     return host->overrideViewportArguments() ? *host->overrideViewportArguments() : m_viewportArguments;
@@ -4077,7 +4077,7 @@ ViewportArguments Document::viewportArguments() const
 
 bool Document::isViewportDocument() const
 {
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host)
         return false;
 
@@ -4091,7 +4091,7 @@ bool Document::isViewportDocument() const
 
 void Document::updateViewportArguments()
 {
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host)
         return;
 
@@ -4140,7 +4140,7 @@ void Document::themeColorChanged()
 {
     scheduleRenderingUpdate({ });
 
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         host->uiClient().themeColorChanged();
 }
 
@@ -4197,7 +4197,7 @@ void Document::processColorScheme(const String& colorSchemeString)
 
     m_colorScheme = colorScheme;
 
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         host->updateStyleAfterChangeInEnvironment();
 }
 
@@ -4508,7 +4508,7 @@ void Document::setNeedsVisualViewportResize()
 // https://drafts.csswg.org/cssom-view/#run-the-resize-steps
 void Document::runResizeSteps()
 {
-    if (RefPtr host = this->host(); host && host->shouldDeferResizeEvents())
+    if (RefPtr host = this->pageHost(); host && host->shouldDeferResizeEvents())
         return;
 
     if (m_deferResizeEventForVisibilityChange)
@@ -4581,7 +4581,7 @@ static bool serviceScrollAnimationForScrollableArea(const ScrollableArea* scroll
 // https://drafts.csswg.org/cssom-view/#run-the-scroll-steps
 void Document::runScrollSteps()
 {
-    if (RefPtr host = this->host(); host && host->shouldDeferScrollEvents())
+    if (RefPtr host = this->pageHost(); host && host->shouldDeferScrollEvents())
         return;
 
     // Service user scroll animations before scroll event dispatch.
@@ -4603,7 +4603,7 @@ void Document::runScrollSteps()
                 scrollAnimationsInProgress = true;
         }
         if (scrollAnimationsInProgress)
-            protect(host())->scheduleRenderingUpdate({ RenderingUpdateStep::Scroll });
+            protect(pageHost())->scheduleRenderingUpdate({ RenderingUpdateStep::Scroll });
 
         frameView->host().adjustScrollAnchoringPositionForScrollableAreas();
     }
@@ -4697,7 +4697,7 @@ void Document::noteUserInteractionWithMediaElement()
     if (m_userHasInteractedWithMediaElement)
         return;
 
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host || !host->userDidInteractWithPage())
         return;
 
@@ -4752,7 +4752,7 @@ void Document::updateIsPlayingMedia()
 
     m_mediaState = state;
 
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         host->updateIsPlayingMedia();
 
 #if ENABLE(MEDIA_STREAM)
@@ -5000,7 +5000,7 @@ void Document::appendAutofocusCandidate(Element& candidate)
 {
     ASSERT(isTopDocument());
 
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host)
         return;
     ASSERT(!host->autofocusProcessed());
@@ -5022,7 +5022,7 @@ void Document::clearAutofocusCandidates()
 void Document::flushAutofocusCandidates()
 {
     ASSERT(isTopDocument());
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host || host->autofocusProcessed())
         return;
 
@@ -5220,7 +5220,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
             }
 
             // Dispatch the blur event and let the node do any other blur related activities (important for text fields)
-            if (auto* interaction = this->interaction(); interaction && interaction->isPageFocused())
+            if (auto* interaction = pageHost() ? &pageHost()->interaction() : nullptr; interaction && interaction->isPageFocused())
                 oldFocusedElement->dispatchBlurEvent(newFocusedElement);
 
             if (m_focusedElement) {
@@ -5240,7 +5240,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
             // Match the order in HTMLTextFormControlElement::dispatchBlurEvent.
             if (RefPtr inputElement = dynamicDowncast<HTMLInputElement>(*oldFocusedElement))
                 inputElement->endEditing();
-            if (RefPtr host = this->host())
+            if (RefPtr host = this->pageHost())
                 host->uiClient().elementDidBlur(*oldFocusedElement);
             ASSERT(!m_focusedElement);
         }
@@ -5301,7 +5301,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
         }
 
         // Dispatch the focus event and let the node do any other focus related activities (important for text fields)
-        if (auto* interaction = this->interaction(); interaction && interaction->isPageFocused())
+        if (auto* interaction = pageHost() ? &pageHost()->interaction() : nullptr; interaction && interaction->isPageFocused())
             focusedElement->dispatchFocusEvent(oldFocusedElement.copyRef(), options);
 
         if (m_focusedElement != focusedElement) {
@@ -5346,7 +5346,7 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
 #endif
         cache->onFocusChange(oldFocusedElement.get(), newFocusedElement);
 
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         host->uiClient().focusedElementChanged(protect(focusedElement()).get(), options, broadcast);
 
     return true;
@@ -6170,7 +6170,7 @@ Document* Document::parentDocument() const
 Document* Document::mainFrameDocument() const
 {
     if (settings().siteIsolationEnabled()) {
-        if (RefPtr host = this->host())
+        if (RefPtr host = this->pageHost())
             return host->mainFrameDocument();
         return nullptr;
     }
@@ -6179,7 +6179,7 @@ Document* Document::mainFrameDocument() const
     // of AXObjectCache teardown or notification posting for cached or being-destroyed documents.
     if (backForwardCacheState() == NotInBackForwardCache && !m_renderTreeBeingDestroyed) {
         Document* localMainDocument = nullptr;
-        if (RefPtr host = this->host())
+        if (RefPtr host = this->pageHost())
             localMainDocument = host->mainFrameDocument();
         return localMainDocument ? localMainDocument : const_cast<Document*>(this);
     }
@@ -6972,7 +6972,7 @@ void Document::wheelOrTouchEventHandlersChanged(Node* node)
 
 void Document::wheelEventHandlersChanged(Node* node)
 {
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host)
         return;
 
@@ -7535,7 +7535,7 @@ EditingBehavior Document::editingBehavior() const
 float Document::deviceScaleFactor() const
 {
     float deviceScaleFactor = 1.0;
-    if (auto* environment = styleEnvironment())
+    if (auto* environment = pageHost() ? &pageHost()->styleEnvironment() : nullptr)
         deviceScaleFactor = environment->deviceScaleFactor();
     return deviceScaleFactor;
 }
@@ -7560,7 +7560,7 @@ bool Document::useDarkAppearance([[maybe_unused]] const Style::ComputedStyle* st
 #endif
 
     bool pageUsesDarkAppearance = false;
-    if (auto* environment = styleEnvironment())
+    if (auto* environment = pageHost() ? &pageHost()->styleEnvironment() : nullptr)
         pageUsesDarkAppearance = environment->useDarkAppearance();
 
     if (settings().useSystemAppearance())
@@ -7588,7 +7588,7 @@ void Document::appearanceDidChange()
 
 bool Document::useElevatedUserInterfaceLevel() const
 {
-    if (auto* environment = styleEnvironment())
+    if (auto* environment = pageHost() ? &pageHost()->styleEnvironment() : nullptr)
         return environment->useElevatedUserInterfaceLevel();
     return false;
 }
@@ -7621,7 +7621,7 @@ CompositeOperator Document::compositeOperatorForBackgroundColor(const Color& col
 
 void Document::didAssociateFormControl(Element& element)
 {
-    RefPtr host = this->host();
+    RefPtr host = this->pageHost();
     if (!host)
         return;
     if (!host->uiClient().shouldNotifyOnFormChanges()
@@ -7641,7 +7641,7 @@ void Document::didAssociateFormControlsTimerFired()
         return std::nullopt;
     });
 
-    if (RefPtr host = this->host(); host && !controls.isEmpty()) {
+    if (RefPtr host = this->pageHost(); host && !controls.isEmpty()) {
         ASSERT(hasFrame());
         host->uiClient().didAssociateFormControls(controls);
     }
@@ -7865,7 +7865,7 @@ void Document::scheduleRenderingUpdate(OptionSet<RenderingUpdateStep> requestedS
         m_intersectionObserversInitialUpdateTimer.stop();
         requestedSteps.add(RenderingUpdateStep::IntersectionObservations);
     }
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         host->scheduleRenderingUpdate(requestedSteps);
 }
 
@@ -8185,7 +8185,7 @@ Logger& Document::logger()
 
 std::optional<PageIdentifier> Document::pageID() const
 {
-    if (auto* host = this->host())
+    if (auto* host = this->pageHost())
         return host->pageID();
     return std::nullopt;
 }
@@ -9015,7 +9015,7 @@ void Document::whenVisible(Function<void()>&& callback)
 
 std::optional<PAL::SessionID> Document::sessionID() const
 {
-    if (RefPtr host = this->host())
+    if (RefPtr host = this->pageHost())
         return host->sessionID();
 
     return std::nullopt;
