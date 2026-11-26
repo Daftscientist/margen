@@ -30,6 +30,9 @@
 #include "VisiblePosition.h"
 #include "SimpleRange.h"
 #include "Settings.h"
+#include "FrameLoader.h"
+#include "LocalFrameLoaderClient.h"
+#include "DebugPageOverlays.h"
 #include "PerformanceLoggingClient.h"
 #include "WheelEventTestMonitor.h"
 #include "PageOverlay.h"
@@ -86,6 +89,48 @@ const Settings* FrameViewServices::pageSettings() const
 float FrameViewServices::frameScaleFactor() const
 {
     return m_view.frame().frameScaleFactor();
+}
+float FrameViewServices::pageZoomFactor() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? frame->pageZoomFactor() : 1;
+}
+TiledBacking* FrameViewServices::tiledBacking() const
+{
+    return localView() ? localView()->tiledBacking() : nullptr;
+}
+void FrameViewServices::broadcastLayoutViewportRect(const LayoutRect& rect)
+{
+    if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()))
+        frame->loader().client().broadcastFrameLayoutViewportRectToOtherProcesses(rect);
+}
+void FrameViewServices::autoSizeIfEnabled()
+{
+    if (auto* view = localView()) view->autoSizeIfEnabled();
+}
+void FrameViewServices::adjustViewSize()
+{
+    if (auto* view = localView()) view->adjustViewSize();
+}
+void FrameViewServices::willDoLayout(SingleThreadWeakPtr<RenderElement> root)
+{
+    if (auto* view = localView()) view->willDoLayout(root);
+}
+void FrameViewServices::didLayout(SingleThreadWeakPtr<RenderElement> root, bool defer)
+{
+    if (auto* view = localView()) view->didLayout(root, defer);
+}
+void FrameViewServices::performPostLayoutTasks()
+{
+    if (auto* view = localView()) view->performPostLayoutTasks();
+}
+void FrameViewServices::applyPaginationToViewport()
+{
+    if (auto* view = localView()) view->applyPaginationToViewport();
+}
+void FrameViewServices::didLayoutRenderTree()
+{
+    if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame())) DebugPageOverlays::didLayout(*frame);
 }
 float FrameViewServices::deviceScaleFactor() const
 {

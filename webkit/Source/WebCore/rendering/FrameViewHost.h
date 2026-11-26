@@ -28,7 +28,7 @@
 
 namespace WebCore {
 
-class Settings; class Document;
+class TiledBacking; class RenderElement; class Settings; class Document;
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
 enum class FilterRenderingMode : uint8_t;
@@ -54,6 +54,16 @@ public:
     virtual Document* document() const = 0;
     virtual const Settings* pageSettings() const = 0;
     virtual float frameScaleFactor() const = 0;
+    virtual float pageZoomFactor() const = 0;
+    virtual TiledBacking* tiledBacking() const = 0;
+    virtual void broadcastLayoutViewportRect(const LayoutRect& rect) = 0;
+    virtual void autoSizeIfEnabled() = 0;
+    virtual void adjustViewSize() = 0;
+    virtual void willDoLayout(SingleThreadWeakPtr<RenderElement> root) = 0;
+    virtual void didLayout(SingleThreadWeakPtr<RenderElement> root, bool defer) = 0;
+    virtual void performPostLayoutTasks() = 0;
+    virtual void applyPaginationToViewport() = 0;
+    virtual void didLayoutRenderTree() = 0;
     // page metrics and state
     virtual float deviceScaleFactor() const = 0;
     virtual float pageScaleFactor() const = 0;

@@ -19,6 +19,16 @@ public:
     Document* document() const final;
     const Settings* pageSettings() const final;
     float frameScaleFactor() const final;
+    float pageZoomFactor() const final;
+    TiledBacking* tiledBacking() const final;
+    void broadcastLayoutViewportRect(const LayoutRect& rect) final;
+    void autoSizeIfEnabled() final;
+    void adjustViewSize() final;
+    void willDoLayout(SingleThreadWeakPtr<RenderElement> root) final;
+    void didLayout(SingleThreadWeakPtr<RenderElement> root, bool defer) final;
+    void performPostLayoutTasks() final;
+    void applyPaginationToViewport() final;
+    void didLayoutRenderTree() final;
     float deviceScaleFactor() const final;
     float pageScaleFactor() const final;
     float zoomedOutPageScaleFactor() const final;
