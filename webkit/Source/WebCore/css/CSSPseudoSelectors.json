@@ -270,6 +270,10 @@
             "settings-flag": "imageControlsEnabled",
             "user-agent-part": true
         },
+        "-internal-datetime-edit-week-field": {
+            "comment": "Margen: the week field of input type=week (upstream has none). Only styled in the user agent stylesheet.",
+            "user-agent-part": true
+        },
         "-internal-loading-auto-fill-button": {
             "user-agent-part": true
         },

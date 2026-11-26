@@ -33,7 +33,6 @@
 #include "DeprecatedCSSOMValue.h"
 #include "Document.h"
 #include "HTMLNames.h"
-#include "LocalDOMWindow.h"
 #include "MutableStyleProperties.h"
 #include "Quirks.h"
 #include "Settings.h"

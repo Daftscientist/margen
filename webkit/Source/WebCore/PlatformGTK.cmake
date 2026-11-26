@@ -120,6 +120,23 @@ list(APPEND WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/cairo/RefPtrCairo.h
 )
 
+if (MARGEN_PROFILE_CORE)
+    # Core profile: CPU raster only. Margen never composites, so no GPU code is compiled: EGL/GBM display
+    # code, the Skia accelerated and compositing backends, and TextureMapper with its coordinated layers.
+    list(APPEND WebCore_UNIFIED_SOURCE_EXCLUDES
+        "platform/graphics/PlatformDisplay\\.cpp"
+        "platform/graphics/egl/"
+        "platform/graphics/gbm/"
+        "platform/graphics/skia/(ImageBufferSkiaAcceleratedBackend|SkiaGPUAtlas|PlatformDisplaySkia|SkiaBackingStore|SkiaCompositingLayer|SkiaPaintingEngine|SkiaReplayAtlas|SkiaReplayCanvas|SkiaRecordingResult|SkiaSerializedImageBuffer|SkiaTextureAtlasPacker|SkiaImageAtlasLayout|GraphicsContextGLSkia)"
+        "platform/graphics/DMABufBuffer\\.cpp"
+    )
+    list(FILTER WebCore_SOURCES EXCLUDE REGEX "platform/graphics/texmap/|page/scrolling/coordinated/")
+    # No TextureMapper / coordinated graphics means no compositing backend: provide a software (no-op)
+    # GraphicsLayer so the compositing entry points (RenderLayerCompositor, RenderLayerBacking,
+    # PageOverlayController) still link. Margen never composites, so these are never painted.
+    list(APPEND WebCore_SOURCES platform/margen/SoftwareGraphicsLayer.cpp)
+endif ()
+
 include_directories(SYSTEM
     ${WebCore_SYSTEM_INCLUDE_DIRECTORIES}
 )

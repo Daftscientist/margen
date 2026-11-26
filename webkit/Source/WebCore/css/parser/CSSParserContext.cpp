@@ -29,11 +29,9 @@
 
 #include "CSSPropertyNames.h"
 #include "CSSValuePool.h"
-#include "DocumentLoader.h"
 #include "DocumentQuirks.h"
 #include "DocumentSecurityOrigin.h"
 #include "OriginAccessPatterns.h"
-#include "Page.h"
 #include "Settings.h"
 #include <wtf/NeverDestroyed.h>
 

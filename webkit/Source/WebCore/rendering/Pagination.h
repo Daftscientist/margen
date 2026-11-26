@@ -27,6 +27,8 @@
 
 namespace WebCore {
 
+namespace Style { class ComputedStyle; }
+
 enum class PaginationMode : uint8_t { Unpaginated, LeftToRightPaginated, RightToLeftPaginated, TopToBottomPaginated, BottomToTopPaginated };
 
 struct Pagination {
@@ -39,5 +41,7 @@ struct Pagination {
     unsigned pageLength { 0 };
     unsigned gap { 0 };
 };
+
+Pagination::Mode NODELETE paginationModeForRenderStyle(const Style::ComputedStyle&);
 
 } // namespace WebCore

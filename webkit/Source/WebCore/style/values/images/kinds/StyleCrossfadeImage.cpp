@@ -32,7 +32,7 @@
 #include "CSSCrossfadeValue.h"
 #include "CSSValuePool.h"
 #include "CachedImage.h"
-#include "CachedResourceLoader.h"
+#include "ResourceRequester.h"
 #include "CrossfadeGeneratedImage.h"
 #include "DeprecatedCSSOMValue.h"
 #include "RenderElement.h"
@@ -118,7 +118,7 @@ bool CrossfadeImage::isPending() const
     return false;
 }
 
-void CrossfadeImage::load(CachedResourceLoader& loader, const ResourceLoaderOptions& options)
+void CrossfadeImage::load(ResourceRequester& loader, const ResourceLoaderOptions& options)
 {
     auto oldCachedFromImage = m_cachedFromImage;
     auto oldCachedToImage = m_cachedToImage;

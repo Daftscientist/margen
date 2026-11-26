@@ -31,12 +31,11 @@
 
 #include "CSSValueKeywords.h"
 #include "DocumentSettingsValues.h"
-#include "DocumentView.h"
 #include "FontMetrics.h"
 #include "FontSizeAdjust.h"
-#include "FrameDestructionObserverInlines.h"
-#include "LocalFrame.h"
 #include "StyleComputedStyle+GettersInlines.h"
+
+#include "StyleEnvironment.h"
 
 namespace WebCore {
 
@@ -88,9 +87,9 @@ ComputedFontSize computedFontSizeFromSpecifiedSize(float specifiedSize, bool isA
     float zoomFactor = 1.0f;
     if (!useSVGZoomRules) {
         zoomFactor = style.usedZoom();
-        auto* frame = document.frame();
-        if (frame && style.textZoom() != TextZoom::Reset)
-            zoomFactor *= frame->textZoomFactor();
+        auto* environment = document.styleEnvironment();
+        if (environment && style.textZoom() != TextZoom::Reset)
+            zoomFactor *= environment->textZoomFactor();
     }
     return { computedFontSizeFromSpecifiedSize(specifiedSize, isAbsoluteSize, zoomFactor, useSVGZoomRules ? MinimumFontSizeRule::None : MinimumFontSizeRule::AbsoluteAndRelative, document.settingsValues()), zoomFactor };
 }

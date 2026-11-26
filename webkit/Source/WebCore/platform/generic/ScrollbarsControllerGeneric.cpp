@@ -66,6 +66,13 @@ void ScrollbarsControllerGeneric::didAddVerticalScrollbar(Scrollbar* scrollbar)
     if (!scrollbar->isOverlayScrollbar())
         return;
     m_verticalOverlayScrollbar = scrollbar;
+    if (m_overlayScrollbarsLocked || scrollableArea().overlayScrollbarsLockedHiddenByPage()) {
+        m_overlayScrollbarsLocked = true;
+        m_overlayScrollbarAnimationTimer.stop();
+        m_overlayScrollbarAnimationCurrent = 0;
+        scrollbar->setOpacity(0);
+        return;
+    }
     if (!m_horizontalOverlayScrollbar)
         m_overlayScrollbarAnimationCurrent = 1;
     m_verticalOverlayScrollbar->setOpacity(m_overlayScrollbarAnimationCurrent);
@@ -79,6 +86,13 @@ void ScrollbarsControllerGeneric::didAddHorizontalScrollbar(Scrollbar* scrollbar
     if (!scrollbar->isOverlayScrollbar())
         return;
     m_horizontalOverlayScrollbar = scrollbar;
+    if (m_overlayScrollbarsLocked || scrollableArea().overlayScrollbarsLockedHiddenByPage()) {
+        m_overlayScrollbarsLocked = true;
+        m_overlayScrollbarAnimationTimer.stop();
+        m_overlayScrollbarAnimationCurrent = 0;
+        scrollbar->setOpacity(0);
+        return;
+    }
     if (!m_verticalOverlayScrollbar)
         m_overlayScrollbarAnimationCurrent = 1;
     m_horizontalOverlayScrollbar->setOpacity(m_overlayScrollbarAnimationCurrent);

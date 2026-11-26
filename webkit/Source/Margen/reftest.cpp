@@ -68,6 +68,18 @@ std::shared_ptr<Margen::Bitmap> render(Context& context, const std::string& path
     if (!Margen::renderDocument(content, mimeTypeForPath(path), "http://web-platform.test/" + path, context.width, context.height, *bitmap, error))
         return nullptr;
 
+    // Debugging aid: MARGEN_REFTEST_DUMP=DIR writes every rendered page as DIR/<path with / as _>.ppm (RGB).
+    if (const char* dumpDir = std::getenv("MARGEN_REFTEST_DUMP")) {
+        std::string name = path;
+        std::replace(name.begin(), name.end(), '/', '_');
+        if (std::FILE* f = std::fopen((std::string(dumpDir) + "/" + name + ".ppm").c_str(), "wb")) {
+            std::fprintf(f, "P6\n%d %d\n255\n", bitmap->width, bitmap->height);
+            for (size_t i = 0; i + 3 < bitmap->rgba.size(); i += 4)
+                std::fwrite(&bitmap->rgba[i], 1, 3, f);
+            std::fclose(f);
+        }
+    }
+
     if (context.cache.size() > 128)
         context.cache.clear();
     context.cache[path] = bitmap;

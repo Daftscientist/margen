@@ -7,6 +7,8 @@ class FrameView; class Page; class LocalFrameView;
 class FrameViewServices final : public FrameViewHost {
 public:
     explicit FrameViewServices(FrameView& view) : m_view(view) { }
+    void forceLayout() final;
+    LayoutPoint scrollPositionRespectingCustomFixedPosition() const final;
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;

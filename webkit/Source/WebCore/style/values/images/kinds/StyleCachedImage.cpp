@@ -185,7 +185,7 @@ bool CachedImage::isRenderSVGResource(const RenderElement* renderer) const
     return renderSVGResource(renderer) || legacyRenderSVGResource(renderer);
 }
 
-void CachedImage::load(CachedResourceLoader& loader, const ResourceLoaderOptions& options)
+void CachedImage::load(ResourceRequester& loader, const ResourceLoaderOptions& options)
 {
     ASSERT(m_isPending);
     m_isPending = false;

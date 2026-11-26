@@ -46,6 +46,7 @@ enum class HighlightVisibility : bool;
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
 class Element; class Event; class FormSubmission; class HTMLFrameOwnerElement; class HTMLImageElement;
+class AnimationTimelinesController;
 class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
@@ -137,6 +138,10 @@ public:
     virtual const ViewportArguments* overrideViewportArguments() const = 0;
     virtual UserInterfaceLayoutDirection userInterfaceLayoutDirection() const = 0;
     virtual std::optional<Seconds> customHTMLTokenizerTimeDelay() const = 0; // HTMLParserScheduler
+
+    // Returns a callback retaining the main browsing context until cache clients can resume.
+    virtual Function<void()> suspendMemoryCacheClientCalls() = 0;
+    virtual void timelineControllerMaximumAnimationFrameRateDidChange(AnimationTimelinesController&) = 0;
 
     // --- rendering-update scheduling ---
     virtual void scheduleRenderingUpdate(OptionSet<RenderingUpdateStep>) = 0;

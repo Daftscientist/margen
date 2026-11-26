@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<!-- The root element has a 40px margin and a 60x60 background image, no-repeat, top left. The image belongs at
+     the top left of the root element box, at (40,40). WebKit (non-Cocoa) puts it at (0,0): see
+     BackgroundPainter::calculateFillLayerImageGeometryImpl, where the root margin is added to the positioning
+     origin only when the frame has an extended background rect. Reference: root-bg-margin-ref.html. -->
+<style> html { margin: 40px; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAIAAAC1nk4lAAAAV0lEQVR4nO3OwQ0AEAAAMey/Mzt4VCTXCTr3+M96HbhRWimtlFZKK6WV0kpppbRSWimtlFZKK6WV0kpppbRSWimtlFZKK6WV0kpppbRSWimtlFZKK6WVA19dAXeCZpB0AAAAAElFTkSuQmCC) no-repeat top left; } </style>
+<body>x</body>

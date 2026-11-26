@@ -110,6 +110,8 @@ public:
     void documentDidFinishLoadEvent() final { }
     void beginLoadFont(CachedFont&) final { }
     void fontLoadDone() final { }
+    void suspendPendingRequests() final { }
+    void resumePendingRequests() final { }
     Document* document() const final { return m_document.get(); }
     void setDocument(Document* arg0) final { m_document = arg0; }
 private:
@@ -129,6 +131,7 @@ public:
     AtomString mediaType() const final { return screenAtom(); }
     IntSize layoutSizeForMediaQueries() const final { return { }; }
     Widget* screenQueryWidget() const final { return { }; }
+    std::optional<Widget*> localMainFrameScreenQueryWidget() const final { return std::nullopt; }
     FloatSize screenSize() const final { return { }; }
     std::optional<PointerCharacteristics> primaryPointingDevice() const final { return { }; }
     OptionSet<PointerCharacteristics> allPointingDevices() const final { return { }; }
@@ -144,6 +147,7 @@ public:
     bool shouldBuildInteractionRegions() const final { return { }; }
     std::optional<FramesPerSecond> displayNominalFramesPerSecond() const final { return { }; }
     std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond() const final { return { }; }
+    std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond(OptionSet<PreferredRenderingUpdateOption>) const final { return { }; }
     Seconds preferredRenderingUpdateInterval() const final { return 1_s / 60; }
     bool imageAnimationEnabled() const final { return { }; }
 };

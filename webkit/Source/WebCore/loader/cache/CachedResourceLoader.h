@@ -176,6 +176,8 @@ public:
     void printPreloadStats();
     void warnUnusedPreloads();
     void stopUnusedPreloadsTimer() final;
+    void suspendPendingRequests() final;
+    void resumePendingRequests() final;
 
     bool updateRequestAfterRedirection(CachedResource::Type, ResourceRequest&, const ResourceLoaderOptions&, FetchMetadataSite, const URL& preRedirectURL, const URL& lastRedirectURL);
     bool allowedByContentSecurityPolicy(CachedResource::Type, const URL&, const ResourceLoaderOptions&, ContentSecurityPolicy::RedirectResponseReceived, const URL& preRedirectURL = URL(), bool shouldReportViolationAsConsoleMessage = true) const;

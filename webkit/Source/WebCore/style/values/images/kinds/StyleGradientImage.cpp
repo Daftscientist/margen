@@ -75,7 +75,7 @@ bool GradientImage::isPending() const
     return false;
 }
 
-void GradientImage::load(CachedResourceLoader&, const ResourceLoaderOptions&)
+void GradientImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
 }
 

@@ -52,6 +52,8 @@
 #include "Settings.h"
 #endif
 
+#include "LocalFrameViewBase.h"
+
 namespace WebCore {
 
 Ref<ScrollTimeline> ScrollTimeline::create(Document& document, ScrollTimelineOptions&& options)
@@ -338,7 +340,7 @@ ScrollableArea* ScrollTimeline::scrollableAreaForSourceRenderer(const RenderElem
         return nullptr;
 
     if (renderer->element() == Ref { document }->scrollingElement())
-        return &renderer->view().frameView();
+        return document.frameView();
 
     return renderBox->hasLayer() ? renderBox->layer()->scrollableArea() : nullptr;
 }
@@ -410,8 +412,8 @@ void ScrollTimeline::animationTimingDidChange(WebAnimation& animation)
     if (!source || !animation.pending() || animation.isEffectInvalidationSuspended())
         return;
 
-    if (RefPtr page = source->element.document().page())
-        page->scheduleRenderingUpdate(RenderingUpdateStep::Animations);
+    if (RefPtr host = source->element.document().host())
+        host->scheduleRenderingUpdate(RenderingUpdateStep::Animations);
 }
 
 bool ScrollTimeline::matchesAnonymousScrollFunctionForSource(const Style::ScrollFunction& scrollFunction, const Styleable& source) const

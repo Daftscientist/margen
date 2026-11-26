@@ -48,7 +48,7 @@
 #include "ImageBufferCGPDFDocumentBackend.h"
 #endif
 
-#if USE(SKIA)
+#if USE(SKIA) && USE(MARGEN_GPU)
 #include "GLContext.h"
 #include "ImageBufferSkiaAcceleratedBackend.h"
 #include "PlatformDisplay.h"
@@ -95,7 +95,7 @@ RefPtr<ImageBuffer> ImageBuffer::create(const FloatSize& size, RenderingMode ren
             if (auto imageBuffer = ImageBuffer::create<ImageBufferIOSurfaceBackend>(size, resolutionScale, colorSpace, pixelFormat, purpose, creationContext))
                 return imageBuffer;
         }
-#elif USE(SKIA)
+#elif USE(SKIA) && USE(MARGEN_GPU)
         if (auto imageBuffer = ImageBuffer::create<ImageBufferSkiaAcceleratedBackend>(size, resolutionScale, colorSpace, pixelFormat, purpose, { }))
             return imageBuffer;
 #endif
@@ -157,7 +157,7 @@ RefPtr<ImageBuffer> SerializedImageBuffer::sinkIntoImageBuffer(std::unique_ptr<S
     return buffer->sinkIntoImageBuffer();
 }
 
-#if !USE(SKIA)
+#if !USE(SKIA) || !USE(MARGEN_GPU)
 // The default serialization of an ImageBuffer just assumes that we can
 // pass it as-is, as long as this is the only reference.
 class DefaultSerializedImageBuffer : public SerializedImageBuffer {
@@ -192,7 +192,7 @@ std::unique_ptr<SerializedImageBuffer> ImageBuffer::sinkIntoSerializedImageBuffe
 {
     ASSERT(hasOneRef());
     ASSERT(!controlBlock().weakRefCount());
-#if USE(SKIA)
+#if USE(SKIA) && USE(MARGEN_GPU)
     return makeUnique<SkiaSerializedImageBuffer>(*this);
 #else
     return makeUnique<DefaultSerializedImageBuffer>(this);

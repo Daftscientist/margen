@@ -38,7 +38,7 @@
 namespace WebCore {
 
 class CachedImage;
-class CachedResourceLoader;
+class ResourceRequester;
 class CSSStyleDeclaration;
 class CSSValue;
 class CSSValuePool;
@@ -66,7 +66,7 @@ public:
 
     // Loading.
     virtual bool isPending() const = 0;
-    virtual void load(CachedResourceLoader&, const ResourceLoaderOptions&) = 0;
+    virtual void load(ResourceRequester&, const ResourceLoaderOptions&) = 0;
     virtual bool isLoaded(const RenderElement*) const { return true; }
     virtual bool errorOccurred() const { return false; }
     virtual bool usesDataProtocol() const { return false; }
