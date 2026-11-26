@@ -51,6 +51,13 @@
 #include "CommonAtomStrings.h"
 #include "Screen.h"
 
+#if ENABLE(MEDIA_STREAM)
+#include "UserMediaController.h"
+#endif
+#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
+#include "MediaSessionManager.h"
+#endif
+
 namespace WebCore {
 void LocalFrameServices::ref() const { m_frame.ref(); }
 void LocalFrameServices::deref() const { m_frame.deref(); }
@@ -686,7 +693,7 @@ Headroom LocalFrameServices::displayEDRHeadroom() const
 bool LocalFrameServices::isPrinting() const
 {
     // Document::printing() forwards here; answer from the frame directly.
-    return m_frame.document() && m_frame.isPrinting();
+    return m_frame.isPrinting();
 }
 
 FloatSize LocalFrameServices::sizeForCSSSmallViewportUnits() const
@@ -1151,5 +1158,50 @@ bool LocalFrameServices::scrollRectToVisible(const LayoutRect& arg0, const Rende
 {
     return LocalFrameView::scrollRectToVisible(arg0, arg1, arg2, arg3);
 }
+
+#if ENABLE(ORIENTATION_EVENTS)
+IntDegrees LocalFrameServices::orientation() const
+{
+    return m_frame.orientation();
+}
+#endif
+
+#if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
+DeviceOrientationUpdateProvider* LocalFrameServices::deviceOrientationUpdateProvider() const
+{
+    return m_frame.page() ? m_frame.page()->deviceOrientationUpdateProvider() : nullptr;
+}
+#endif
+
+#if ENABLE(FULLSCREEN_API)
+Document* LocalFrameServices::outermostFullscreenDocument() const
+{
+    return m_frame.page() ? m_frame.page()->outermostFullscreenDocument() : nullptr;
+}
+#endif
+
+#if ENABLE(APP_HIGHLIGHTS)
+HighlightVisibility LocalFrameServices::appHighlightsVisibility() const
+{
+    return m_frame.page()->chrome().client().appHighlightsVisiblility();
+}
+#endif
+
+#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
+bool LocalFrameServices::shouldUpdateCaptureAfterVisibilityChange() const
+{
+    RefPtr manager = m_frame.page()->mediaSessionManagerIfExists();
+    return manager && !manager->isInterrupted();
+}
+#endif
+
+#if ENABLE(MEDIA_STREAM)
+void LocalFrameServices::checkDocumentForVoiceActivity(Document& document)
+{
+    if (auto* controller = UserMediaController::from(m_frame.page()))
+        controller->checkDocumentForVoiceActivity(&document);
+}
+#endif
+
 
 }

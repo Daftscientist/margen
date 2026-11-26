@@ -14,6 +14,7 @@
 #include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/Seconds.h>
 #include <WebCore/FrameIdentifier.h>
+#include <WebCore/IntDegrees.h>
 #include <WebCore/PageIdentifier.h>
 #include <WebCore/FrameLoadState.h>
 #include <WebCore/RenderingUpdateStep.h>
@@ -39,6 +40,8 @@ enum class UserInterfaceLayoutDirection : bool;
 enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
+class DeviceOrientationUpdateProvider;
+enum class HighlightVisibility : uint8_t;
 
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
@@ -163,6 +166,26 @@ public:
     virtual void updateStyleAfterChangeInEnvironment() = 0;
     virtual void eventTrackingRegionsChanged() = 0;                 // ScrollingCoordinator::frameViewEventTrackingRegionsChanged(view)
     virtual void didChangeEventHandlers() = 0;                      // DebugPageOverlays
+    // Feature-specific page operations used by Document.
+#if ENABLE(ORIENTATION_EVENTS)
+    virtual IntDegrees orientation() const = 0;
+#endif
+#if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
+    virtual DeviceOrientationUpdateProvider* deviceOrientationUpdateProvider() const = 0;
+#endif
+#if ENABLE(FULLSCREEN_API)
+    virtual Document* outermostFullscreenDocument() const = 0;
+#endif
+#if ENABLE(APP_HIGHLIGHTS)
+    virtual HighlightVisibility appHighlightsVisibility() const = 0;
+#endif
+#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
+    virtual bool shouldUpdateCaptureAfterVisibilityChange() const = 0;
+#endif
+#if ENABLE(MEDIA_STREAM)
+    virtual void checkDocumentForVoiceActivity(Document& document) = 0;
+#endif
+
 };
 
 } // namespace WebCore

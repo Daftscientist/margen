@@ -210,6 +210,25 @@ public:
     bool hasPointerCapture(Element& arg0, PointerID arg1) final;
     void elementWasRemoved(Element& arg0) final;
     bool scrollRectToVisible(const LayoutRect& arg0, const RenderObject& arg1, bool arg2, const ScrollRectToVisibleOptions& arg3) final;
+#if ENABLE(ORIENTATION_EVENTS)
+    IntDegrees orientation() const final;
+#endif
+#if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
+    DeviceOrientationUpdateProvider* deviceOrientationUpdateProvider() const final;
+#endif
+#if ENABLE(FULLSCREEN_API)
+    Document* outermostFullscreenDocument() const final;
+#endif
+#if ENABLE(APP_HIGHLIGHTS)
+    HighlightVisibility appHighlightsVisibility() const final;
+#endif
+#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
+    bool shouldUpdateCaptureAfterVisibilityChange() const final;
+#endif
+#if ENABLE(MEDIA_STREAM)
+    void checkDocumentForVoiceActivity(Document& document) final;
+#endif
+
 private:
     LocalFrame& m_frame;
     WeakHashSet<Document, WeakPtrImplWithEventTargetData> m_boundDocuments;
