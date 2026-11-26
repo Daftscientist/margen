@@ -1,7 +1,34 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
+/*
+ * Copyright (C) 1998, 1999 Torben Weis <weis@kde.org>
+ *                     1999 Lars Knoll <knoll@kde.org>
+ *                     1999 Antti Koivisto <koivisto@kde.org>
+ *                     2000 Dirk Mueller <mueller@kde.org>
+ * Copyright (C) 2004-2026 Apple Inc. All rights reserved.
+ *           (C) 2006 Graham Dennis (graham.dennis@gmail.com)
+ *           (C) 2006 Alexey Proskuryakov (ap@nypop.com)
+ * Copyright (C) 2009 Google Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Library General Public
+ * License as published by the Free Software Foundation; either
+ * version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU Library General Public License
+ * along with this library; see the file COPYING.LIB.  If not, write to
+ * the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+ * Boston, MA 02110-1301, USA.
+ */
+
 #include "config.h"
 #include "LocalFrameViewBase.h"
 #include "Document.h"
+#include "CommonAtomStrings.h"
+#include "StyleDocumentScope.h"
 #include "DocumentQuirks.h"
 #include "Quirks.h"
 #include "RenderView.h"
@@ -16,6 +43,7 @@
 namespace WebCore {
 LocalFrameViewBase::LocalFrameViewBase()
     : m_layoutContext(*this)
+    , m_mediaType(screenAtom())
 {
 }
 LocalFrameViewBase::~LocalFrameViewBase() = default;
@@ -79,11 +107,11 @@ LayoutSize LocalFrameViewBase::expandedLayoutViewportSize(const LayoutSize& base
 LayoutRect LocalFrameViewBase::computeUpdatedLayoutViewportRect(const LayoutRect& layoutViewport, const LayoutRect& documentRect, const LayoutSize& unobscuredContentSize, const LayoutRect& unobscuredContentRect, const LayoutSize& baseLayoutViewportSize, const LayoutPoint& stableLayoutViewportOriginMin, const LayoutPoint& stableLayoutViewportOriginMax, LayoutViewportConstraint constraint)
 {
     LayoutRect layoutViewportRect = layoutViewport;
-    
+
     // The layout viewport is never smaller than baseLayoutViewportSize, and never be smaller than the unobscuredContentRect.
     LayoutSize constrainedSize = baseLayoutViewportSize;
     layoutViewportRect.setSize(constrainedSize.expandedTo(unobscuredContentSize));
-        
+
     LayoutPoint layoutViewportOrigin = computeLayoutViewportOrigin(unobscuredContentRect, stableLayoutViewportOriginMin, stableLayoutViewportOriginMax, layoutViewportRect, ScrollBehaviorForFixedElements::StickToViewportBounds);
 
     // FIXME: Is this equivalent to calling computeLayoutViewportOrigin() with StickToDocumentBounds?
@@ -124,7 +152,7 @@ LayoutPoint LocalFrameViewBase::computeLayoutViewportOrigin(const LayoutRect& vi
 
         if (!rubberbandingAtLeft && layoutViewportOrigin.x() < stableLayoutViewportOriginMin.x())
             layoutViewportOrigin.setX(stableLayoutViewportOriginMin.x());
-        
+
         if (!rubberbandingAtRight && layoutViewportOrigin.x() > stableLayoutViewportOriginMax.x())
             layoutViewportOrigin.setX(stableLayoutViewportOriginMax.x());
     }
@@ -167,7 +195,7 @@ void LocalFrameViewBase::setBaseLayoutViewportOrigin(LayoutPoint origin, Trigger
     m_layoutViewportOrigin = origin;
     if (layoutTriggering == TriggerLayoutOrNot::Yes)
         setViewportConstrainedObjectsNeedLayout();
-    
+
     if (TiledBacking* tiledBacking = host().tiledBacking()) {
         FloatRect layoutViewport = layoutViewportRect();
         layoutViewport.moveBy(unscaledScrollOrigin()); // tiledBacking deals in top-left relative coordinates.
@@ -251,7 +279,7 @@ LayoutRect LocalFrameViewBase::visibleDocumentRect(const FloatRect& visibleConte
 
     float rubberBandTop = std::min<float>(visibleContentRect.y(), 0);
     float visibleScaledDocumentTop = std::max<float>(visibleContentRect.y() - headerHeight, 0) + rubberBandTop;
-    
+
     float rubberBandBottom = std::min<float>((totalContentsSize.height() - visibleContentRect.y()) - visibleContentRect.height(), 0);
     float visibleScaledDocumentBottom = std::min<float>(visibleContentRect.maxY() - headerHeight, contentsHeight) - rubberBandBottom;
 
@@ -259,7 +287,7 @@ LayoutRect LocalFrameViewBase::visibleDocumentRect(const FloatRect& visibleConte
     visibleDocumentRect.setY(visibleScaledDocumentTop);
     visibleDocumentRect.setHeight(std::max<float>(visibleScaledDocumentBottom - visibleScaledDocumentTop, 0));
     visibleDocumentRect.scale(1 / pageScaleFactor);
-    
+
     return LayoutRect(visibleDocumentRect);
 }
 
@@ -581,4 +609,221 @@ LayoutUnit LocalFrameViewBase::mapFromCSSToLayoutUnits(int value) const
 {
     return LayoutUnit(value * host().pageZoomFactor() * host().frameScaleFactor());
 }
+void LocalFrameViewBase::setMediaType(const AtomString& mediaType)
+{
+    m_mediaType = mediaType;
+}
+
+AtomString LocalFrameViewBase::mediaType() const
+{
+    // See if we have an override type.
+    auto overrideType = host().overrideMediaType();
+    if (!overrideType.isNull())
+        return overrideType;
+    return m_mediaType;
+}
+
+void LocalFrameViewBase::adjustMediaTypeForPrinting(bool printing)
+{
+    if (printing) {
+        if (m_mediaTypeWhenNotPrinting.isNull())
+            m_mediaTypeWhenNotPrinting = mediaType();
+        setMediaType(printAtom());
+    } else {
+        if (!m_mediaTypeWhenNotPrinting.isNull())
+            setMediaType(m_mediaTypeWhenNotPrinting);
+        m_mediaTypeWhenNotPrinting = nullAtom();
+    }
+}
+
+const Pagination& LocalFrameViewBase::pagination() const
+{
+    if (m_pagination != Pagination())
+        return m_pagination;
+
+    if (host().isMainFrame()) {
+        if (host().pageSettings())
+            return host().pagePagination();
+    }
+
+    return m_pagination;
+}
+
+void LocalFrameViewBase::setPagination(const Pagination& pagination)
+{
+    if (m_pagination == pagination)
+        return;
+
+    m_pagination = pagination;
+
+    this->document()->styleScope().didChangeStyleSheetEnvironment();
+}
+
+void LocalFrameViewBase::clearSizeOverrideForCSSDefaultViewportUnits()
+{
+    if (!m_defaultViewportSizeOverride)
+        return;
+
+    m_defaultViewportSizeOverride = std::nullopt;
+    if (RefPtr document = this->document())
+        document->styleScope().didChangeStyleSheetEnvironment();
+}
+
+void LocalFrameViewBase::setSizeForCSSDefaultViewportUnits(FloatSize size)
+{
+    setOverrideSizeForCSSDefaultViewportUnits({ size.width(), size.height() });
+}
+
+void LocalFrameViewBase::overrideWidthForCSSDefaultViewportUnits(float width)
+{
+    setOverrideSizeForCSSDefaultViewportUnits({ width, m_defaultViewportSizeOverride ? m_defaultViewportSizeOverride->height : std::nullopt });
+}
+
+void LocalFrameViewBase::resetOverriddenWidthForCSSDefaultViewportUnits()
+{
+    setOverrideSizeForCSSDefaultViewportUnits({ { }, m_defaultViewportSizeOverride ? m_defaultViewportSizeOverride->height : std::nullopt });
+}
+
+void LocalFrameViewBase::setOverrideSizeForCSSDefaultViewportUnits(OverrideViewportSize size)
+{
+    if (m_defaultViewportSizeOverride == size)
+        return;
+
+    m_defaultViewportSizeOverride = size;
+
+    if (RefPtr document = this->document())
+        document->styleScope().didChangeStyleSheetEnvironment();
+}
+
+FloatSize LocalFrameViewBase::sizeForCSSDefaultViewportUnits() const
+{
+    if (m_shouldUseDynamicViewportUnitsAsDefault)
+        return sizeForCSSDynamicViewportUnits();
+
+    return calculateSizeForCSSViewportUnitsOverride(m_defaultViewportSizeOverride);
+}
+
+void LocalFrameViewBase::clearSizeOverrideForCSSSmallViewportUnits()
+{
+    if (!m_smallViewportSizeOverride)
+        return;
+
+    m_smallViewportSizeOverride = std::nullopt;
+    if (RefPtr document = this->document())
+        document->updateViewportUnitsOnResize();
+}
+
+void LocalFrameViewBase::setSizeForCSSSmallViewportUnits(FloatSize size)
+{
+    setOverrideSizeForCSSSmallViewportUnits({ size.width(), size.height() });
+}
+
+void LocalFrameViewBase::overrideWidthForCSSSmallViewportUnits(float width)
+{
+    setOverrideSizeForCSSSmallViewportUnits({ width, m_smallViewportSizeOverride ? m_smallViewportSizeOverride->height : std::nullopt });
+}
+
+void LocalFrameViewBase::resetOverriddenWidthForCSSSmallViewportUnits()
+{
+    setOverrideSizeForCSSSmallViewportUnits({ { }, m_smallViewportSizeOverride ? m_smallViewportSizeOverride->height : std::nullopt });
+}
+
+void LocalFrameViewBase::setOverrideSizeForCSSSmallViewportUnits(OverrideViewportSize size)
+{
+    if (m_smallViewportSizeOverride && *m_smallViewportSizeOverride == size)
+        return;
+
+    m_smallViewportSizeOverride = size;
+
+    if (RefPtr document = this->document())
+        document->updateViewportUnitsOnResize();
+}
+
+FloatSize LocalFrameViewBase::sizeForCSSSmallViewportUnits() const
+{
+    return calculateSizeForCSSViewportUnitsOverride(m_smallViewportSizeOverride);
+}
+
+void LocalFrameViewBase::clearSizeOverrideForCSSLargeViewportUnits()
+{
+    if (!m_largeViewportSizeOverride)
+        return;
+
+    m_largeViewportSizeOverride = std::nullopt;
+    if (RefPtr document = this->document())
+        document->updateViewportUnitsOnResize();
+}
+
+void LocalFrameViewBase::setSizeForCSSLargeViewportUnits(FloatSize size)
+{
+    setOverrideSizeForCSSLargeViewportUnits({ size.width(), size.height() });
+}
+
+void LocalFrameViewBase::overrideWidthForCSSLargeViewportUnits(float width)
+{
+    setOverrideSizeForCSSLargeViewportUnits({ width, m_largeViewportSizeOverride ? m_largeViewportSizeOverride->height : std::nullopt });
+}
+
+void LocalFrameViewBase::resetOverriddenWidthForCSSLargeViewportUnits()
+{
+    setOverrideSizeForCSSLargeViewportUnits({ { }, m_largeViewportSizeOverride ? m_largeViewportSizeOverride->height : std::nullopt });
+}
+
+void LocalFrameViewBase::setOverrideSizeForCSSLargeViewportUnits(OverrideViewportSize size)
+{
+    if (m_largeViewportSizeOverride && *m_largeViewportSizeOverride == size)
+        return;
+
+    m_largeViewportSizeOverride = size;
+
+    if (RefPtr document = this->document())
+        document->updateViewportUnitsOnResize();
+}
+
+FloatSize LocalFrameViewBase::sizeForCSSLargeViewportUnits() const
+{
+    return calculateSizeForCSSViewportUnitsOverride(m_largeViewportSizeOverride);
+}
+
+FloatSize LocalFrameViewBase::calculateSizeForCSSViewportUnitsOverride(std::optional<OverrideViewportSize> override) const
+{
+    OverrideViewportSize viewportSize;
+
+    if (override) {
+        viewportSize = *override;
+
+        // auto-size overrides the width only, so we can't always bail out early here.
+        if (viewportSize.width && viewportSize.height)
+            return { *viewportSize.width, *viewportSize.height };
+    }
+
+    if (useFixedLayout()) {
+        auto fixedLayoutSize = this->fixedLayoutSize();
+        viewportSize.width = viewportSize.width.value_or(fixedLayoutSize.width());
+        viewportSize.height = viewportSize.height.value_or(fixedLayoutSize.height());
+        return { *viewportSize.width, *viewportSize.height };
+    }
+
+    // FIXME: the value returned should take into account the value of the overflow
+    // property on the root element.
+    auto visibleContentSizeIncludingScrollbars = visibleContentRectIncludingScrollbars().size();
+    viewportSize.width = viewportSize.width.value_or(visibleContentSizeIncludingScrollbars.width());
+    viewportSize.height = viewportSize.height.value_or(visibleContentSizeIncludingScrollbars.height());
+    return { *viewportSize.width, *viewportSize.height };
+}
+
+FloatSize LocalFrameViewBase::sizeForCSSDynamicViewportUnits() const
+{
+    if (m_layoutViewportOverrideRect)
+        return m_layoutViewportOverrideRect->size();
+
+    if (useFixedLayout())
+        return fixedLayoutSize();
+
+    if (document()->settings().visualViewportEnabled())
+        return unobscuredContentRectIncludingScrollbars().size();
+
+    return viewportConstrainedVisibleContentRect().size();
+}
+
 }

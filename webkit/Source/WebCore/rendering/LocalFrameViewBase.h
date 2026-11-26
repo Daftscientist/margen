@@ -36,6 +36,7 @@
 #include <WebCore/RenderPtr.h>
 #include <WebCore/SimpleRange.h>
 #include <wtf/Function.h>
+#include <wtf/text/AtomString.h>
 #include <wtf/HashSet.h>
 #include <wtf/ListHashSet.h>
 #include <wtf/TZoneMalloc.h>
@@ -157,6 +158,49 @@ public:
     LayoutPoint scrollPositionRespectingCustomFixedPosition() const;
     ScrollBehaviorForFixedElements NODELETE scrollBehaviorForFixedElements() const;
 
+    struct OverrideViewportSize {
+        std::optional<float> width;
+        std::optional<float> height;
+
+        friend bool operator==(const OverrideViewportSize&, const OverrideViewportSize&) = default;
+    };
+    WEBCORE_EXPORT void setOverrideSizeForCSSDefaultViewportUnits(OverrideViewportSize);
+    std::optional<OverrideViewportSize> overrideSizeForCSSDefaultViewportUnits() const { return m_defaultViewportSizeOverride; }
+    WEBCORE_EXPORT void setSizeForCSSDefaultViewportUnits(FloatSize);
+    void clearSizeOverrideForCSSDefaultViewportUnits();
+    FloatSize sizeForCSSDefaultViewportUnits() const;
+    void setShouldUseDynamicViewportUnitsAsDefault(bool value) { m_shouldUseDynamicViewportUnitsAsDefault = value; }
+    bool shouldUseDynamicViewportUnitsAsDefault() const { return m_shouldUseDynamicViewportUnitsAsDefault; }
+    WEBCORE_EXPORT void setOverrideSizeForCSSSmallViewportUnits(OverrideViewportSize);
+    std::optional<OverrideViewportSize> overrideSizeForCSSSmallViewportUnits() const { return m_smallViewportSizeOverride; }
+    WEBCORE_EXPORT void setSizeForCSSSmallViewportUnits(FloatSize);
+    void clearSizeOverrideForCSSSmallViewportUnits();
+    FloatSize sizeForCSSSmallViewportUnits() const;
+    WEBCORE_EXPORT void setOverrideSizeForCSSLargeViewportUnits(OverrideViewportSize);
+    std::optional<OverrideViewportSize> overrideSizeForCSSLargeViewportUnits() const { return m_largeViewportSizeOverride; }
+    WEBCORE_EXPORT void setSizeForCSSLargeViewportUnits(FloatSize);
+    void clearSizeOverrideForCSSLargeViewportUnits();
+    FloatSize sizeForCSSLargeViewportUnits() const;
+    FloatSize sizeForCSSDynamicViewportUnits() const;
+    AtomString mediaType() const;
+    WEBCORE_EXPORT void setMediaType(const AtomString&);
+    void adjustMediaTypeForPrinting(bool printing);
+    // Page and LocalFrameView both store a Pagination value. Page::pagination() is set only by API,
+    // and LocalFrameView::pagination() is set only by CSS. Page::pagination() will affect all
+    // FrameViews in the back/forward cache, but LocalFrameView::pagination() only affects the current
+    // LocalFrameView. LocalFrameView::pagination() will return m_pagination if it has been set. Otherwise,
+    // it will return Page::pagination() since currently there are no callers that need to
+    // distinguish between the two.
+    const Pagination& NODELETE pagination() const LIFETIME_BOUND;
+    void setPagination(const Pagination&);
+    FloatSize calculateSizeForCSSViewportUnitsOverride(std::optional<OverrideViewportSize>) const;
+    void overrideWidthForCSSDefaultViewportUnits(float);
+    void resetOverriddenWidthForCSSDefaultViewportUnits();
+    void overrideWidthForCSSSmallViewportUnits(float);
+    void resetOverriddenWidthForCSSSmallViewportUnits();
+    void overrideWidthForCSSLargeViewportUnits(float);
+    void resetOverriddenWidthForCSSLargeViewportUnits();
+
 protected:
     bool m_isPainting { false };
     LocalFrameViewBase();
@@ -166,6 +210,13 @@ protected:
     std::optional<LayoutRect> m_visualViewportOverrideRect; // Used when the iOS keyboard is showing.
     ScrollPinningBehavior m_scrollPinningBehavior { ScrollPinningBehavior::DoNotPin };
     std::unique_ptr<SingleThreadWeakHashSet<RenderLayerModelObject>> m_viewportConstrainedObjects;
+    AtomString m_mediaType;
+    AtomString m_mediaTypeWhenNotPrinting;
+    std::optional<OverrideViewportSize> m_defaultViewportSizeOverride;
+    std::optional<OverrideViewportSize> m_smallViewportSizeOverride;
+    std::optional<OverrideViewportSize> m_largeViewportSizeOverride;
+    bool m_shouldUseDynamicViewportUnitsAsDefault { false };
+    Pagination m_pagination;
 };
 
 } // namespace WebCore

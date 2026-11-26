@@ -190,7 +190,6 @@ LocalFrameView::LocalFrameView(LocalFrame& frame)
     , m_speculativeTilingEnableTimer(*this, &LocalFrameView::speculativeTilingEnableTimerFired)
     , m_delayedTextFragmentIndicatorTimer(*this, &LocalFrameView::textFragmentIndicatorTimerFired)
     , m_scrollToTextFragmentRetryTimer(*this, &LocalFrameView::scrollToTextFragmentRetryTimerFired)
-    , m_mediaType(screenAtom())
 {
     init();
 
@@ -1468,33 +1467,6 @@ RenderReplaced* LocalFrameView::embeddedSVGRoot() const
         return svgRoot;
 
     return dynamicDowncast<RenderSVGRoot>(firstChild);
-}
-
-void LocalFrameView::setMediaType(const AtomString& mediaType)
-{
-    m_mediaType = mediaType;
-}
-
-AtomString LocalFrameView::mediaType() const
-{
-    // See if we have an override type.
-    auto overrideType = m_frame->loader().client().overrideMediaType();
-    if (!overrideType.isNull())
-        return overrideType;
-    return m_mediaType;
-}
-
-void LocalFrameView::adjustMediaTypeForPrinting(bool printing)
-{
-    if (printing) {
-        if (m_mediaTypeWhenNotPrinting.isNull())
-            m_mediaTypeWhenNotPrinting = mediaType();
-        setMediaType(printAtom());
-    } else {
-        if (!m_mediaTypeWhenNotPrinting.isNull())
-            setMediaType(m_mediaTypeWhenNotPrinting);
-        m_mediaTypeWhenNotPrinting = nullAtom();
-    }
 }
 
 bool LocalFrameView::useSlowRepaints(bool considerOverlap) const
@@ -4662,29 +4634,6 @@ RenderElement* LocalFrameView::viewportRenderer() const
     return nullptr;
 }
 
-const Pagination& LocalFrameView::pagination() const
-{
-    if (m_pagination != Pagination())
-        return m_pagination;
-
-    if (m_frame->isMainFrame()) {
-        if (Page* page = m_frame->page())
-            return page->pagination();
-    }
-
-    return m_pagination;
-}
-
-void LocalFrameView::setPagination(const Pagination& pagination)
-{
-    if (m_pagination == pagination)
-        return;
-
-    m_pagination = pagination;
-
-    m_frame->document()->styleScope().didChangeStyleSheetEnvironment();
-}
-
 IntRect LocalFrameView::windowClipRect() const
 {
     ASSERT(m_frame->view() == this);
@@ -6233,173 +6182,6 @@ void LocalFrameView::setViewExposedRect(std::optional<FloatRect> viewExposedRect
         page->scheduleRenderingUpdate(RenderingUpdateStep::LayerFlush);
         page->pageOverlayController().didChangeViewExposedRect();
     }
-}
-
-void LocalFrameView::clearSizeOverrideForCSSDefaultViewportUnits()
-{
-    if (!m_defaultViewportSizeOverride)
-        return;
-
-    m_defaultViewportSizeOverride = std::nullopt;
-    if (RefPtr document = m_frame->document())
-        document->styleScope().didChangeStyleSheetEnvironment();
-}
-
-void LocalFrameView::setSizeForCSSDefaultViewportUnits(FloatSize size)
-{
-    setOverrideSizeForCSSDefaultViewportUnits({ size.width(), size.height() });
-}
-
-void LocalFrameView::overrideWidthForCSSDefaultViewportUnits(float width)
-{
-    setOverrideSizeForCSSDefaultViewportUnits({ width, m_defaultViewportSizeOverride ? m_defaultViewportSizeOverride->height : std::nullopt });
-}
-
-void LocalFrameView::resetOverriddenWidthForCSSDefaultViewportUnits()
-{
-    setOverrideSizeForCSSDefaultViewportUnits({ { }, m_defaultViewportSizeOverride ? m_defaultViewportSizeOverride->height : std::nullopt });
-}
-
-void LocalFrameView::setOverrideSizeForCSSDefaultViewportUnits(OverrideViewportSize size)
-{
-    if (m_defaultViewportSizeOverride == size)
-        return;
-
-    m_defaultViewportSizeOverride = size;
-
-    if (RefPtr document = m_frame->document())
-        document->styleScope().didChangeStyleSheetEnvironment();
-}
-
-FloatSize LocalFrameView::sizeForCSSDefaultViewportUnits() const
-{
-    if (m_shouldUseDynamicViewportUnitsAsDefault)
-        return sizeForCSSDynamicViewportUnits();
-
-    return calculateSizeForCSSViewportUnitsOverride(m_defaultViewportSizeOverride);
-}
-
-void LocalFrameView::clearSizeOverrideForCSSSmallViewportUnits()
-{
-    if (!m_smallViewportSizeOverride)
-        return;
-
-    m_smallViewportSizeOverride = std::nullopt;
-    if (RefPtr document = m_frame->document())
-        document->updateViewportUnitsOnResize();
-}
-
-void LocalFrameView::setSizeForCSSSmallViewportUnits(FloatSize size)
-{
-    setOverrideSizeForCSSSmallViewportUnits({ size.width(), size.height() });
-}
-
-void LocalFrameView::overrideWidthForCSSSmallViewportUnits(float width)
-{
-    setOverrideSizeForCSSSmallViewportUnits({ width, m_smallViewportSizeOverride ? m_smallViewportSizeOverride->height : std::nullopt });
-}
-
-void LocalFrameView::resetOverriddenWidthForCSSSmallViewportUnits()
-{
-    setOverrideSizeForCSSSmallViewportUnits({ { }, m_smallViewportSizeOverride ? m_smallViewportSizeOverride->height : std::nullopt });
-}
-
-void LocalFrameView::setOverrideSizeForCSSSmallViewportUnits(OverrideViewportSize size)
-{
-    if (m_smallViewportSizeOverride && *m_smallViewportSizeOverride == size)
-        return;
-
-    m_smallViewportSizeOverride = size;
-
-    if (RefPtr document = m_frame->document())
-        document->updateViewportUnitsOnResize();
-}
-
-FloatSize LocalFrameView::sizeForCSSSmallViewportUnits() const
-{
-    return calculateSizeForCSSViewportUnitsOverride(m_smallViewportSizeOverride);
-}
-
-void LocalFrameView::clearSizeOverrideForCSSLargeViewportUnits()
-{
-    if (!m_largeViewportSizeOverride)
-        return;
-
-    m_largeViewportSizeOverride = std::nullopt;
-    if (RefPtr document = m_frame->document())
-        document->updateViewportUnitsOnResize();
-}
-
-void LocalFrameView::setSizeForCSSLargeViewportUnits(FloatSize size)
-{
-    setOverrideSizeForCSSLargeViewportUnits({ size.width(), size.height() });
-}
-
-void LocalFrameView::overrideWidthForCSSLargeViewportUnits(float width)
-{
-    setOverrideSizeForCSSLargeViewportUnits({ width, m_largeViewportSizeOverride ? m_largeViewportSizeOverride->height : std::nullopt });
-}
-
-void LocalFrameView::resetOverriddenWidthForCSSLargeViewportUnits()
-{
-    setOverrideSizeForCSSLargeViewportUnits({ { }, m_largeViewportSizeOverride ? m_largeViewportSizeOverride->height : std::nullopt });
-}
-
-void LocalFrameView::setOverrideSizeForCSSLargeViewportUnits(OverrideViewportSize size)
-{
-    if (m_largeViewportSizeOverride && *m_largeViewportSizeOverride == size)
-        return;
-
-    m_largeViewportSizeOverride = size;
-
-    if (RefPtr document = m_frame->document())
-        document->updateViewportUnitsOnResize();
-}
-
-FloatSize LocalFrameView::sizeForCSSLargeViewportUnits() const
-{
-    return calculateSizeForCSSViewportUnitsOverride(m_largeViewportSizeOverride);
-}
-
-FloatSize LocalFrameView::calculateSizeForCSSViewportUnitsOverride(std::optional<OverrideViewportSize> override) const
-{
-    OverrideViewportSize viewportSize;
-
-    if (override) {
-        viewportSize = *override;
-
-        // auto-size overrides the width only, so we can't always bail out early here.
-        if (viewportSize.width && viewportSize.height)
-            return { *viewportSize.width, *viewportSize.height };
-    }
-
-    if (useFixedLayout()) {
-        auto fixedLayoutSize = this->fixedLayoutSize();
-        viewportSize.width = viewportSize.width.value_or(fixedLayoutSize.width());
-        viewportSize.height = viewportSize.height.value_or(fixedLayoutSize.height());
-        return { *viewportSize.width, *viewportSize.height };
-    }
-    
-    // FIXME: the value returned should take into account the value of the overflow
-    // property on the root element.
-    auto visibleContentSizeIncludingScrollbars = visibleContentRectIncludingScrollbars().size();
-    viewportSize.width = viewportSize.width.value_or(visibleContentSizeIncludingScrollbars.width());
-    viewportSize.height = viewportSize.height.value_or(visibleContentSizeIncludingScrollbars.height());
-    return { *viewportSize.width, *viewportSize.height };
-}
-
-FloatSize LocalFrameView::sizeForCSSDynamicViewportUnits() const
-{
-    if (m_layoutViewportOverrideRect)
-        return m_layoutViewportOverrideRect->size();
-
-    if (useFixedLayout())
-        return fixedLayoutSize();
-
-    if (m_frame->settings().visualViewportEnabled())
-        return unobscuredContentRectIncludingScrollbars().size();
-
-    return viewportConstrainedVisibleContentRect().size();
 }
 
 bool LocalFrameView::shouldPlaceVerticalScrollbarOnLeft() const

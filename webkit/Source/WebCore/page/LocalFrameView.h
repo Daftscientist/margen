@@ -91,7 +91,6 @@ class ComputedStyle;
 
 Pagination::Mode NODELETE paginationModeForRenderStyle(const Style::ComputedStyle&);
 
-
 using WeakElementEdges = RectEdges<WeakPtr<Element, WeakPtrImplWithEventTargetData>>;
 
 class LocalFrameView final : public LocalFrameViewBase {
@@ -116,8 +115,6 @@ public:
 
     WEBCORE_EXPORT LocalFrame& NODELETE frame() const final;
 
-
-
     WEBCORE_EXPORT void setCanHaveScrollbars(bool) final;
     WEBCORE_EXPORT void updateCanHaveScrollbars();
 
@@ -128,13 +125,9 @@ public:
     void setContentsSize(const IntSize&) final;
     void updateContentsSize() final;
 
-
-
-
     void setNeedsCompositingConfigurationUpdate();
     void setNeedsCompositingGeometryUpdate();
     void setDescendantsNeedUpdateBackingAndHierarchyTraversal();
-
 
     WEBCORE_EXPORT bool renderedCharactersExceed(unsigned threshold);
 
@@ -231,36 +224,6 @@ public:
 
     WEBCORE_EXPORT void adjustViewSize();
 
-    struct OverrideViewportSize {
-        std::optional<float> width;
-        std::optional<float> height;
-
-        friend bool operator==(const OverrideViewportSize&, const OverrideViewportSize&) = default;
-    };
-
-    WEBCORE_EXPORT void setOverrideSizeForCSSDefaultViewportUnits(OverrideViewportSize);
-    std::optional<OverrideViewportSize> overrideSizeForCSSDefaultViewportUnits() const { return m_defaultViewportSizeOverride; }
-    WEBCORE_EXPORT void setSizeForCSSDefaultViewportUnits(FloatSize);
-    void clearSizeOverrideForCSSDefaultViewportUnits();
-    FloatSize sizeForCSSDefaultViewportUnits() const;
-
-    void setShouldUseDynamicViewportUnitsAsDefault(bool value) { m_shouldUseDynamicViewportUnitsAsDefault = value; }
-    bool shouldUseDynamicViewportUnitsAsDefault() const { return m_shouldUseDynamicViewportUnitsAsDefault; }
-
-    WEBCORE_EXPORT void setOverrideSizeForCSSSmallViewportUnits(OverrideViewportSize);
-    std::optional<OverrideViewportSize> overrideSizeForCSSSmallViewportUnits() const { return m_smallViewportSizeOverride; }
-    WEBCORE_EXPORT void setSizeForCSSSmallViewportUnits(FloatSize);
-    void clearSizeOverrideForCSSSmallViewportUnits();
-    FloatSize sizeForCSSSmallViewportUnits() const;
-
-    WEBCORE_EXPORT void setOverrideSizeForCSSLargeViewportUnits(OverrideViewportSize);
-    std::optional<OverrideViewportSize> overrideSizeForCSSLargeViewportUnits() const { return m_largeViewportSizeOverride; }
-    WEBCORE_EXPORT void setSizeForCSSLargeViewportUnits(FloatSize);
-    void clearSizeOverrideForCSSLargeViewportUnits();
-    FloatSize sizeForCSSLargeViewportUnits() const;
-
-    FloatSize sizeForCSSDynamicViewportUnits() const;
-
     IntRect windowClipRect() const final;
     WEBCORE_EXPORT IntRect windowClipRectForFrameOwner(const HTMLFrameOwnerElement*, bool clipToLayerContents) const;
 
@@ -291,14 +254,11 @@ public:
     // The scrollOrigin, scrollPosition, minimumScrollPosition and maximumScrollPosition are all affected by frame scale,
     // but layoutViewport computations require unscaled scroll positions.
 
-
-
     // This origin can be overridden by setLayoutViewportOverrideRect.
     // This size can be overridden by setLayoutViewportOverrideRect.
     
     // If set, overrides the default "m_layoutViewportOrigin, size of initial containing block" rect.
     // Used with delegated scrolling (i.e. iOS).
-
 
     // These are in document coordinates, unaffected by page scale (but affected by zooming).
 
@@ -310,22 +270,16 @@ public:
     TransformationMatrix childFrameOwnerToRootContentTransform(const Frame&) const final;
     TransformationMatrix absoluteToChildFrameOwnerLocalTransform(const Frame&) const final;
 
-
     // This is different than visibleContentRect() in that it ignores negative (or overly positive)
     // offsets from rubber-banding, and it takes zooming into account. 
 
     WEBCORE_EXPORT void layoutOrVisualViewportChanged();
-
 
     void viewportContentsChanged();
     WEBCORE_EXPORT void resumeVisibleImageAnimationsIncludingSubframes();
 #if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
     void updatePlayStateForAllAnimationsIncludingSubframes();
 #endif
-
-    AtomString mediaType() const;
-    WEBCORE_EXPORT void setMediaType(const AtomString&);
-    void adjustMediaTypeForPrinting(bool printing);
 
     void setCannotBlitToWindow();
     void setIsOverlapped(bool);
@@ -344,7 +298,6 @@ public:
     bool hasAnchorPositionedViewportConstrainedObjects() const;
     void NODELETE clearCachedHasAnchorPositionedViewportConstrainedObjects();
 
-
     // Functions for querying the current scrolled position, negating the effects of overhang
     // and adjusting for page scale.
 
@@ -352,13 +305,11 @@ public:
     
     // Static function can be called from another thread.
 
-
     
 
     // These layers are positioned differently when there are obscured content insets, a header, or a footer.
     // These value need to be computed on both the main thread and the scrolling thread.
     // FIXME (webkit.org/b/316233): this function should take scrollOffset instead of scrollPosition.
-
 
 #if PLATFORM(IOS_FAMILY)
     WEBCORE_EXPORT LayoutRect viewportConstrainedObjectsRect() const;
@@ -369,7 +320,6 @@ public:
     IntRect viewRectExpandedByContentInsets() const;
 
     IntSize scrollGeometryContentSize() const { return m_scrollGeometryContentSize; }
-
 
     bool speculativeTilingEnabled() const { return m_speculativeTilingEnabled; }
     void loadProgressingStatusChanged();
@@ -384,7 +334,6 @@ public:
     WEBCORE_EXPORT void setLastUserScrollType(std::optional<UserScrollType>);
 
     bool safeToPropagateScrollToParent() const;
-
 
     WEBCORE_EXPORT void paintContents(GraphicsContext&, const IntRect& dirtyRect, SecurityOriginPaintPolicy = SecurityOriginPaintPolicy::AnyOrigin, RegionContext* = nullptr) final;
 
@@ -500,10 +449,6 @@ public:
     //    Similar to client coordinates, but affected by page zoom (but not page scale).
     //
 
-
-
-
-
     // Unlike client coordinates, layout viewport coordinates are affected by page zoom.
 
     bool isFrameViewScrollCorner(const RenderScrollbarPart& scrollCorner) const { return m_scrollCorner.get() == &scrollCorner; }
@@ -568,15 +513,6 @@ public:
 
     WEBCORE_EXPORT void setScrollingPerformanceTestingEnabled(bool);
 
-    // Page and LocalFrameView both store a Pagination value. Page::pagination() is set only by API,
-    // and LocalFrameView::pagination() is set only by CSS. Page::pagination() will affect all
-    // FrameViews in the back/forward cache, but LocalFrameView::pagination() only affects the current
-    // LocalFrameView. LocalFrameView::pagination() will return m_pagination if it has been set. Otherwise,
-    // it will return Page::pagination() since currently there are no callers that need to
-    // distinguish between the two.
-    const Pagination& NODELETE pagination() const LIFETIME_BOUND;
-    void setPagination(const Pagination&);
-
 #if HAVE(RUBBER_BANDING)
     GraphicsLayer* setWantsLayerForTopOverhangColorExtension(bool) const;
     WEBCORE_EXPORT GraphicsLayer* setWantsLayerForTopOverhangImage(bool) const;
@@ -585,7 +521,6 @@ public:
 
     // This function "smears" the "position:fixed" uninflatedBounds for scrolling, returning a rect that is the union of
     // all possible locations of the given rect under page scrolling.
-
 
     WEBCORE_EXPORT void clearObscuredInsetsAdjustmentsIfNeeded();
     void obscuredInsetsWillChange(FloatBoxExtent&& delta);
@@ -607,7 +542,6 @@ public:
     OptionSet<LayoutMilestone> milestonesPendingPaint() const { return m_milestonesPendingPaint; }
 
     WEBCORE_EXPORT void setScrollPinningBehavior(ScrollPinningBehavior);
-
 
     bool hasFlippedBlockRenderers() const { return m_hasFlippedBlockRenderers; }
     void setHasFlippedBlockRenderers(bool b) { m_hasFlippedBlockRenderers = b; }
@@ -661,7 +595,6 @@ public:
     GraphicsLayer* layerForVerticalScrollbar() const final;
 
     void renderLayerDidScroll(const RenderLayer&);
-
 
     String debugDescription() const final;
 
@@ -861,7 +794,6 @@ private:
     void enableSpeculativeTilingIfNeeded();
     void speculativeTilingEnableTimerFired();
 
-
     void updateWidgetPositionsTimerFired();
 
     enum class IsRetry : bool { No, Yes };
@@ -901,17 +833,6 @@ private:
     
     void willDoLayout(SingleThreadWeakPtr<RenderElement> layoutRoot);
     void didLayout(SingleThreadWeakPtr<RenderElement> layoutRoot, bool canDeferUpdateLayerPositions);
-
-    FloatSize calculateSizeForCSSViewportUnitsOverride(std::optional<OverrideViewportSize>) const;
-
-    void overrideWidthForCSSDefaultViewportUnits(float);
-    void resetOverriddenWidthForCSSDefaultViewportUnits();
-
-    void overrideWidthForCSSSmallViewportUnits(float);
-    void resetOverriddenWidthForCSSSmallViewportUnits();
-
-    void overrideWidthForCSSLargeViewportUnits(float);
-    void resetOverriddenWidthForCSSLargeViewportUnits();
 
     void didFinishProhibitingScrollingWhenChangingContentSize() final;
 
@@ -961,13 +882,9 @@ private:
     Color m_baseBackgroundColor { Color::white };
     IntSize m_lastViewportSize;
 
-    AtomString m_mediaType;
-    AtomString m_mediaTypeWhenNotPrinting;
-
     Vector<FloatRect> m_trackedRepaintRects;
     
     IntRect* m_cachedWindowClipRect { nullptr };
-
 
     std::optional<FloatRect> m_viewExposedRect;
 
@@ -987,12 +904,6 @@ private:
     std::optional<IntSize> m_customSizeForResizeEvent;
 #endif
 
-    std::optional<OverrideViewportSize> m_defaultViewportSizeOverride;
-    std::optional<OverrideViewportSize> m_smallViewportSizeOverride;
-    std::optional<OverrideViewportSize> m_largeViewportSizeOverride;
-
-    bool m_shouldUseDynamicViewportUnitsAsDefault { false };
-
     // The view size when autosizing.
     IntSize m_autoSizeConstraint;
     // The fixed height to resize the view to after autosizing is complete.
@@ -1011,8 +922,6 @@ private:
 
     static const unsigned visualCharacterThreshold = 200;
     static const unsigned visualPixelThreshold = 32 * 32;
-
-    Pagination m_pagination;
 
     enum class ViewportRendererType : uint8_t { None, Document, Body };
     ViewportRendererType m_viewportRendererType { ViewportRendererType::None };
@@ -1039,7 +948,6 @@ private:
 
     bool m_isTrackingRepaints { false }; // Used for testing.
     bool m_shouldScrollToFocusedElement { false };
-
 
     bool m_contentQualifiesAsVisuallyNonEmpty { false };
     bool m_firstVisuallyNonEmptyLayoutMilestoneIsPending { true };
