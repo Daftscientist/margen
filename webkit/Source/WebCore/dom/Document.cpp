@@ -314,31 +314,12 @@
 #include "MathMLNames.h"
 #endif
 
-#if ENABLE(MEDIA_STREAM)
-#endif
-
-#if ENABLE(MODEL_ELEMENT)
-#endif
-
-#if ENABLE(PICTURE_IN_PICTURE_API)
-#endif
-
 #if USE(QUICK_LOOK)
 #include "QuickLook.h"
 #endif
 
 #if ENABLE(TOUCH_EVENTS)
 #include "TouchEvent.h"
-#endif
-
-
-#if ENABLE(WIRELESS_PLAYBACK_TARGET)
-#endif
-
-#if ENABLE(XSLT)
-#endif
-
-#if ENABLE(WEBGL)
 #endif
 
 #if ENABLE(MODEL_ELEMENT_IMMERSIVE)
@@ -492,8 +473,8 @@ auto Document::allDocuments() -> DocumentsMap::ValuesIteratorRange
 static inline IntDegrees NODELETE currentOrientation(const Document& document)
 {
 #if ENABLE(ORIENTATION_EVENTS)
-    if (RefPtr frame = document.frame())
-        return frame->orientation();
+    if (RefPtr host = document.boundHost())
+        return host->orientation();
 #else
     UNUSED_PARAM(document);
 #endif
@@ -522,9 +503,9 @@ Document::Document(HostConstruction, DocumentHost* host, const Settings& setting
     , m_intersectionObserversInitialUpdateTimer(*this, &Document::intersectionObserversInitialUpdateTimerFired)
     , m_loadEventDelayTimer(*this, &Document::loadEventDelayTimerFired)
 #if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
-    , m_deviceMotionClient(makeUnique<DeviceMotionClientIOS>(page() ? page()->deviceOrientationUpdateProvider() : nullptr))
+    , m_deviceMotionClient(makeUnique<DeviceMotionClientIOS>(pageHost() ? pageHost()->deviceOrientationUpdateProvider() : nullptr))
     , m_deviceMotionController(makeUnique<DeviceMotionController>(*m_deviceMotionClient))
-    , m_deviceOrientationClient(makeUnique<DeviceOrientationClientIOS>(page() ? page()->deviceOrientationUpdateProvider() : nullptr))
+    , m_deviceOrientationClient(makeUnique<DeviceOrientationClientIOS>(pageHost() ? pageHost()->deviceOrientationUpdateProvider() : nullptr))
     , m_deviceOrientationController(makeUnique<DeviceOrientationController>(*m_deviceOrientationClient))
 #endif
     , m_pendingTasksTimer(*this, &Document::pendingTasksTimerFired)
@@ -935,7 +916,6 @@ URL Document::topURL() const
 
     return { };
 }
-
 
 inline DocumentFontLoader& Document::fontLoader()
 {
@@ -2261,12 +2241,8 @@ void Document::visibilityStateChanged()
     });
 
 #if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
-    if (RefPtr page = this->page()) {
-        if (RefPtr mediaSessionManager = page->mediaSessionManagerIfExists()) {
-            if (!mediaSessionManager->isInterrupted())
-                updateCaptureAccordingToMutedState();
-        }
-    }
+    if (RefPtr host = pageHost(); host && host->shouldUpdateCaptureAfterVisibilityChange())
+        updateCaptureAccordingToMutedState();
 #endif
 
     if (!hidden()) {
@@ -3459,8 +3435,8 @@ HighlightRegistry& Document::appHighlightRegistry()
 {
     if (!m_appHighlightRegistry) {
         lazyInitialize(m_appHighlightRegistry, HighlightRegistry::create());
-        if (RefPtr currentPage = page())
-            m_appHighlightRegistry->setHighlightVisibility(currentPage->chrome().client().appHighlightsVisiblility());
+        if (RefPtr host = pageHost())
+            m_appHighlightRegistry->setHighlightVisibility(host->appHighlightsVisibility());
     }
     return *m_appHighlightRegistry;
 }
@@ -3964,17 +3940,6 @@ void Document::setRTCNetworkManager(Ref<RTCNetworkManager>&& rtcNetworkManager)
     m_rtcNetworkManager = WTF::move(rtcNetworkManager);
 }
 
-void Document::startGatheringRTCLogs(RTCController::LogCallback&& callback)
-{
-    if (RefPtr page = this->page())
-        page->rtcController().startGatheringLogs(*this, WTF::move(callback));
-}
-
-void Document::stopGatheringRTCLogs()
-{
-    if (RefPtr page = this->page())
-        page->rtcController().stopGatheringLogs();
-}
 #endif
 
 void Document::willLoadScriptElement(const URL& scriptURL)
@@ -4082,7 +4047,7 @@ bool Document::isViewportDocument() const
         return false;
 
 #if ENABLE(FULLSCREEN_API)
-    if (auto* outermostFullscreenDocument = page()->outermostFullscreenDocument())
+    if (auto* outermostFullscreenDocument = host->outermostFullscreenDocument())
         return outermostFullscreenDocument == this;
 #endif
 
@@ -4232,12 +4197,6 @@ void Document::processFormatDetection(const String& features)
         if (equalLettersIgnoringASCIICase(key, "telephone"_s) && equalLettersIgnoringASCIICase(value, "no"_s))
             m_isTelephoneNumberParsingAllowed = false;
     });
-}
-
-void Document::processWebAppOrientations()
-{
-    if (RefPtr page = this->page())
-        page->chrome().client().webAppOrientationsUpdated();
 }
 
 #endif
@@ -4760,8 +4719,8 @@ void Document::updateIsPlayingMedia()
         mediaStreamCaptureStateChanged();
 
     if (microphoneMutedStateChanged) {
-        if (auto* controller = UserMediaController::from(page()))
-            controller->checkDocumentForVoiceActivity(this);
+        if (RefPtr host = pageHost())
+            host->checkDocumentForVoiceActivity(*this);
     }
 #endif
 }
@@ -4781,47 +4740,6 @@ void Document::sceneIdentifierDidChange()
 #endif
 
 #if ENABLE(MEDIA_STREAM) && ENABLE(MEDIA_SESSION)
-static bool hasRealtimeMediaSource(const HashSet<Ref<RealtimeMediaSource>>& sources, NOESCAPE const Function<bool(const RealtimeMediaSource&)>& filterSource)
-{
-    for (Ref source : sources) {
-        if (!source->isEnded() && filterSource(source.get()))
-            return true;
-    }
-    return false;
-}
-
-void Document::processCaptureStateDidChange(Function<bool(const Page&)>&& isPageMutedCallback, Function<bool(const RealtimeMediaSource&)>&& filterSource, MediaSessionAction action)
-{
-    RefPtr page = this->page();
-    if (!page)
-        return;
-
-    RefPtr window = this->window();
-    RefPtr mediaSession = window ? NavigatorMediaSession::mediaSessionIfExists(protect(window->navigator())) : nullptr;
-    if (!mediaSession)
-        return;
-
-    if (!hasRealtimeMediaSource(m_captureSources, filterSource))
-        return;
-
-    bool isPageMuted = isPageMutedCallback(*page);
-    eventLoop().queueTask(TaskSource::MediaElement, [weakDocument = WeakPtr { *this }, weakSession = WeakPtr { *mediaSession }, isPageMuted, filterSource = WTF::move(filterSource), isPageMutedCallback = WTF::move(isPageMutedCallback), action] {
-        RefPtr protecteDocument = weakDocument.get();
-        if (!protecteDocument)
-            return;
-
-        RefPtr page = protecteDocument->page();
-        if (!page || isPageMuted != isPageMutedCallback(*page) || !hasRealtimeMediaSource(protecteDocument->m_captureSources, filterSource))
-            return;
-
-        if (RefPtr protectedSession = weakSession.get()) {
-            MediaSessionActionDetails details;
-            details.action = action;
-            details.isActivating = !isPageMuted;
-            protectedSession->callActionHandler(details);
-        }
-    });
-}
 
 void Document::cameraCaptureStateDidChange()
 {
@@ -4855,36 +4773,6 @@ bool Document::hasMutedAudioCaptureDevice() const
     return mediaState().contains(MediaProducerMediaState::HasMutedAudioCaptureDevice);
 }
 
-void Document::setShouldListenToVoiceActivity(bool shouldListen)
-{
-    if (m_shouldListenToVoiceActivity == shouldListen)
-        return;
-
-    m_shouldListenToVoiceActivity = shouldListen;
-
-    if (auto* controller = UserMediaController::from(page()))
-        controller->setShouldListenToVoiceActivity(*this, m_shouldListenToVoiceActivity);
-}
-
-void Document::voiceActivityDetected()
-{
-    if (!isFullyActive() || hidden() || !hasMutedAudioCaptureDevice())
-        return;
-
-    RefPtr window = this->window();
-    RefPtr mediaSession = window ? NavigatorMediaSession::mediaSessionIfExists(protect(window->navigator())) : nullptr;
-    if (!mediaSession)
-        return;
-
-    eventLoop().queueTask(TaskSource::MediaElement, [weakDocument = WeakPtr { *this }, weakSession = WeakPtr { *mediaSession }] {
-        RefPtr protecteDocument = weakDocument.get();
-        if (!protecteDocument || !protecteDocument->hasMutedAudioCaptureDevice())
-            return;
-
-        if (RefPtr protectedSession = weakSession.get())
-            protectedSession->callActionHandler({ .action = MediaSessionAction:: Voiceactivity });
-    });
-}
 #endif
 
 void Document::pageMutedStateDidChange()
@@ -4896,74 +4784,6 @@ void Document::pageMutedStateDidChange()
     updateCaptureAccordingToMutedState();
 #endif
 }
-
-#if ENABLE(MEDIA_STREAM)
-static void updateCaptureSourceToPageMutedState(Document& document, Page& page, RealtimeMediaSource& source)
-{
-    ASSERT(source.isCaptureSource());
-    switch (source.deviceType()) {
-    case CaptureDevice::DeviceType::Microphone:
-#if PLATFORM(IOS_FAMILY)
-        if (document.settings().manageCaptureStatusBarInGPUProcessEnabled() && !document.settings().interruptAudioOnPageVisibilityChangeEnabled())
-            source.setIsInBackground(document.hidden());
-#endif
-        source.setMuted(page.mutedState().contains(MediaProducerMutedState::AudioCaptureIsMuted) || (document.hidden() && document.settings().interruptAudioOnPageVisibilityChangeEnabled()));
-        break;
-    case CaptureDevice::DeviceType::Camera:
-    case CaptureDevice::DeviceType::Canvas:
-        source.setMuted(page.mutedState().contains(MediaProducerMutedState::VideoCaptureIsMuted) || (document.hidden() && document.settings().interruptVideoOnPageVisibilityChangeEnabled()));
-        break;
-    case CaptureDevice::DeviceType::Screen:
-        source.setMuted(page.mutedState().contains(MediaProducerMutedState::ScreenCaptureIsMuted));
-        break;
-    case CaptureDevice::DeviceType::Window:
-        source.setMuted(page.mutedState().contains(MediaProducerMutedState::WindowCaptureIsMuted));
-        break;
-    case CaptureDevice::DeviceType::SystemAudio:
-    case CaptureDevice::DeviceType::Speaker:
-    case CaptureDevice::DeviceType::Unknown:
-        ASSERT_NOT_REACHED();
-        break;
-    }
-}
-
-void Document::addCaptureSource(Ref<RealtimeMediaSource>&& source)
-{
-    ASSERT(!source->isEnded());
-
-    RefPtr page = this->page();
-    if (!page)
-        return;
-
-    updateCaptureSourceToPageMutedState(*this, *page, source.get());
-    source->registerOwnerCallback([document = WeakPtr { *this }](auto& source, bool isNewClonedSource) {
-        RefPtr protectedDocument = document.get();
-        if (!protectedDocument || protectedDocument->m_isUpdatingCaptureAccordingToMutedState)
-            return;
-        if (source.isEnded())
-            protectedDocument->m_captureSources.remove(source);
-        else if (isNewClonedSource)
-            protectedDocument->m_captureSources.add(source);
-        protectedDocument->updateIsPlayingMedia();
-    });
-
-    m_captureSources.add(WTF::move(source));
-}
-
-void Document::updateCaptureAccordingToMutedState()
-{
-    RefPtr page = this->page();
-    if (!page)
-        return;
-
-    m_isUpdatingCaptureAccordingToMutedState = true;
-    for (auto& source : m_captureSources)
-        updateCaptureSourceToPageMutedState(*this, *page, source.get());
-    m_isUpdatingCaptureAccordingToMutedState = false;
-
-    updateIsPlayingMedia();
-}
-#endif // ENABLE(MEDIA_STREAM)
 
 static bool NODELETE isNodeInSubtree(Node& node, Node& container, Document::NodeRemoval nodeRemoval)
 {
@@ -5175,12 +4995,8 @@ void Document::invalidateRenderingDependentRegions()
 #endif
 
 #if PLATFORM(IOS_FAMILY)
-    if (RefPtr page = this->page()) {
-        if (RefPtr frameView = this->frameView()) {
-            if (RefPtr scrollingCoordinator = page->scrollingCoordinator())
-                scrollingCoordinator->frameViewEventTrackingRegionsChanged(*frameView);
-        }
-    }
+    if (RefPtr host = pageHost(); host && frameView())
+        host->eventTrackingRegionsChanged();
 #endif
 }
 
@@ -5999,14 +5815,6 @@ void Document::privateBrowsingStateDidChange(PAL::SessionID sessionID)
 
 #if ENABLE(VIDEO)
 
-void Document::registerForCaptionPreferencesChangedCallbacks(HTMLMediaElement& element)
-{
-    if (RefPtr page = this->page())
-        page->group().ensureCaptionPreferences().setInterestedInCaptionPreferenceChanges();
-
-    m_captionPreferencesChangedElements.add(element);
-}
-
 void Document::unregisterForCaptionPreferencesChangedCallbacks(HTMLMediaElement& element)
 {
     m_captionPreferencesChangedElements.remove(element);
@@ -6096,47 +5904,6 @@ void Document::logXSLTDeprecationWarningIfNeeded()
         return;
     m_hasLoggedXSLTDeprecationWarning = true;
     addConsoleMessage(MessageSource::JS, MessageLevel::Warning, "XSLT is deprecated and will be removed in a future version of WebKit."_s);
-}
-
-void Document::applyPendingXSLTransformsTimerFired()
-{
-    ASSERT(settings().isXSLTEnabled());
-
-    if (parsing())
-        return;
-
-    m_hasPendingXSLTransforms = false;
-    ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
-    for (auto& processingInstruction : styleScope().collectXSLTransforms()) {
-        ASSERT(processingInstruction->isXSL());
-
-        // Don't apply XSL transforms to already transformed documents -- <rdar://problem/4132806>
-        if (transformSourceDocument() || !processingInstruction->sheet())
-            return;
-
-        // Don't attempt to compile a stylesheet whose import chain is still loading.
-        // Compiling a partially-loaded tree can cause libxslt to free imported docs
-        // that WebKit still references, leading to use-after-free.
-        if (processingInstruction->sheet()->isLoading())
-            continue;
-
-        // If the Document has already been detached from the frame, or the frame is currently in the process of
-        // changing to a new document, don't attempt to create a new Document from the XSLT.
-        if (!frame() || frame()->documentIsBeingReplaced())
-            return;
-
-        logXSLTDeprecationWarningIfNeeded();
-
-        Ref processor = XSLTProcessor::create();
-        processor->setXSLStyleSheet(downcast<XSLStyleSheet>(processingInstruction->sheet()));
-        String resultMIMEType;
-        String newSource;
-        String resultEncoding;
-        if (!processor->transformToString(*this, resultMIMEType, newSource, resultEncoding))
-            continue;
-        // FIXME: If the transform failed we should probably report an error (like Mozilla does).
-        processor->createDocumentFromSource(newSource, resultEncoding, resultMIMEType, this, protect(frame()).get());
-    }
 }
 
 void Document::setTransformSource(std::unique_ptr<TransformSource> source)
@@ -6771,12 +6538,6 @@ void Document::addScreenPropertiesChangedObserver(const ScreenPropertiesChangedO
 }
 
 #if HAVE(SPATIAL_TRACKING_LABEL)
-String Document::defaultSpatialTrackingLabel() const
-{
-    if (RefPtr page = this->page())
-        return page->defaultSpatialTrackingLabel();
-    return emptyString();
-}
 
 void Document::defaultSpatialTrackingLabelChanged(const String& defaultSpatialTrackingLabel)
 {
@@ -6848,22 +6609,6 @@ void Document::simulateDeviceOrientationChange(double alpha, double beta, double
 {
     Ref orientation = DeviceOrientationData::create(alpha, beta, gamma, std::nullopt, std::nullopt);
     deviceOrientationController().didChangeDeviceOrientation(orientation.ptr());
-}
-
-#endif
-
-#if ENABLE(POINTER_LOCK)
-
-void Document::exitPointerLock()
-{
-    RefPtr page = this->page();
-    if (!page)
-        return;
-    if (auto* target = page->pointerLockController().element()) {
-        if (&target->document() != this)
-            return;
-    }
-    page->pointerLockController().requestPointerUnlock();
 }
 
 #endif
@@ -7677,72 +7422,6 @@ Element* Document::activeElement()
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
 
-void Document::addPlaybackTargetPickerClient(MediaPlaybackTargetClient& client)
-{
-    RefPtr page = this->page();
-    if (!page)
-        return;
-
-    // FIXME: change this back to an ASSERT once https://webkit.org/b/144970 is fixed.
-    m_clientToIDMap.removeNullReferences();
-    if (m_clientToIDMap.contains(client))
-        return;
-
-    auto contextId = PlaybackTargetClientContextIdentifier::generate();
-    m_clientToIDMap.add(client, contextId);
-    m_idToClientMap.add(contextId, &client);
-    page->addPlaybackTargetPickerClient(contextId);
-}
-
-void Document::removePlaybackTargetPickerClient(MediaPlaybackTargetClient& client)
-{
-    m_clientToIDMap.removeNullReferences();
-    auto it = m_clientToIDMap.find(client);
-    if (it == m_clientToIDMap.end())
-        return;
-
-    auto clientId = it->value;
-    m_idToClientMap.remove(clientId);
-    m_clientToIDMap.remove(client);
-
-    // Unable to ref the page as it may have started destruction.
-    if (WeakPtr page = this->page())
-        page->removePlaybackTargetPickerClient(clientId);
-}
-
-void Document::showPlaybackTargetPicker(MediaPlaybackTargetClient& client, bool isVideo, RouteSharingPolicy routeSharingPolicy, const String& routingContextUID)
-{
-    RefPtr page = this->page();
-    if (!page)
-        return;
-
-    if (!frame())
-        return;
-
-    m_clientToIDMap.removeNullReferences();
-    auto it = m_clientToIDMap.find(client);
-    if (it == m_clientToIDMap.end())
-        return;
-
-    // FIXME: This is probably wrong for subframes.
-    auto position = flooredIntPoint(frame()->eventHandler().lastKnownMousePosition());
-    page->showPlaybackTargetPicker(it->value, position, isVideo, routeSharingPolicy, routingContextUID);
-}
-
-void Document::playbackTargetPickerClientStateDidChange(MediaPlaybackTargetClient& client, MediaProducerMediaStateFlags state)
-{
-    RefPtr page = this->page();
-    if (!page)
-        return;
-
-    m_clientToIDMap.removeNullReferences();
-    auto it = m_clientToIDMap.find(client);
-    if (it == m_clientToIDMap.end())
-        return;
-
-    page->playbackTargetPickerClientStateDidChange(it->value, state);
-}
-
 void Document::playbackTargetAvailabilityDidChange(PlaybackTargetClientContextIdentifier contextId, bool available)
 {
     auto it = m_idToClientMap.find(contextId);
@@ -7784,43 +7463,6 @@ void Document::playbackTargetPickerWasDismissed(PlaybackTargetClientContextIdent
 }
 
 #endif // ENABLE(WIRELESS_PLAYBACK_TARGET)
-
-#if USE(QUICK_LOOK)
-
-bool Document::shouldEnforceQuickLookSandbox() const
-{
-    if (m_isSynthesized || !frame())
-        return false;
-    RefPtr documentLoader = frame()->loader().activeDocumentLoader();
-    return documentLoader && documentLoader->response().isQuickLook();
-}
-
-void Document::applyQuickLookSandbox()
-{
-    Ref documentLoader = *frame()->loader().activeDocumentLoader();
-    auto documentURL = documentLoader->documentURL();
-    auto& responseURL = documentLoader->responseURL();
-    ASSERT(!documentURL.protocolIs(QLPreviewProtocol));
-    ASSERT(responseURL.protocolIs(QLPreviewProtocol));
-
-    setStorageBlockingPolicy(StorageBlockingPolicy::BlockAll);
-    auto securityOrigin = SecurityOrigin::createNonLocalWithAllowedFilePath(responseURL, documentURL.fileSystemPath());
-    setSecurityOriginPolicy(SecurityOriginPolicy::create(WTF::move(securityOrigin)));
-
-    static NeverDestroyed<String> quickLookCSP = makeString("default-src "_s, QLPreviewProtocol, ": 'unsafe-inline'; base-uri 'none'; sandbox allow-same-origin allow-scripts"_s);
-    RELEASE_ASSERT(contentSecurityPolicy());
-    // The sandbox directive is only allowed if the policy is from an HTTP header.
-    protect(contentSecurityPolicy())->didReceiveHeader(quickLookCSP, ContentSecurityPolicyHeaderType::Enforce, ContentSecurityPolicy::PolicyFrom::HTTPHeader, referrer());
-
-    SandboxFlags sandboxFlagsToDisable { SandboxFlag::Navigation };
-    if (isPluginDocument())
-        sandboxFlagsToDisable.add(SandboxFlag::Plugins);
-    disableSandboxFlags(sandboxFlagsToDisable);
-
-    setReferrerPolicy(ReferrerPolicy::NoReferrer);
-}
-
-#endif
 
 void Document::applyContentDispositionAttachmentSandbox()
 {
@@ -8089,24 +7731,6 @@ void Document::mediaStreamCaptureStateChanged()
     });
 }
 
-void Document::updateVideoCaptureStateForMicrophoneInterruption(bool isMicrophoneInterrupted)
-{
-    RELEASE_LOG_INFO(WebRTC, "Document::updateVideoCaptureStateForMicrophoneInterruption %d", isMicrophoneInterrupted);
-
-    RefPtr page = this->page();
-    if (!page)
-        return;
-
-    for (auto& document : allDocuments()) {
-        Ref protectedDocument = document.get();
-        if (page.get() != document->page())
-            continue;
-        for (auto& captureSource : document->m_captureSources) {
-            if (!captureSource->isEnded() && captureSource->deviceType() == CaptureDevice::DeviceType::Camera)
-                captureSource->setMuted(isMicrophoneInterrupted);
-        }
-    }
-}
 #endif // ENABLE(MEDIA_STREAM)
 
 const AtomString& Document::bgColor() const
@@ -8900,22 +8524,7 @@ void Document::dispatchSystemPreviewActionEvent(const SystemPreviewInfo& systemP
 #endif
 
 #if ENABLE(PICTURE_IN_PICTURE_API)
-HTMLVideoElement* Document::pictureInPictureElement() const
-{
-    if (quirks().returnNullPictureInPictureElementDuringFullscreenChange()) {
-        auto* JSDOMWindowBase = toJSDOMWindow(frame(), mainThreadNormalWorldSingleton());
-
-        if (!JSDOMWindowBase)
-            return m_pictureInPictureElement.get();
-
-        RefPtr currentEvent = JSDOMWindowBase->currentEvent();
-
-        if (currentEvent && currentEvent->type() == eventNames().fullscreenchangeEvent)
-            return nullptr;
-    }
-
-    return m_pictureInPictureElement.get();
-};
+;
 
 void Document::setPictureInPictureElement(HTMLVideoElement* element)
 {
@@ -8934,7 +8543,6 @@ void Document::setPictureInPictureElement(HTMLVideoElement* element)
     m_pictureInPictureElement = element;
 }
 #endif
-
 
 LazyLoadImageObserver& Document::lazyLoadImageObserver()
 {
@@ -9267,17 +8875,6 @@ void Document::elementDisconnectedFromDocument(const Element& element)
 ResourceMonitor* Document::resourceMonitorIfExists()
 {
     return m_resourceMonitor.get();
-}
-
-ResourceMonitor& Document::resourceMonitor()
-{
-    ASSERT(!frame()->isMainFrame());
-
-    if (!m_resourceMonitor) {
-        m_resourceMonitor = ResourceMonitor::create(*frame());
-        DOCUMENT_RELEASE_LOG(ResourceMonitoring, "ResourceMonitor is created for the document.");
-    }
-    return *m_resourceMonitor.get();
 }
 
 ResourceMonitor* Document::parentResourceMonitorIfExists()
