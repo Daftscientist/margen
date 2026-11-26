@@ -35,35 +35,41 @@
 
 #include "CSSStyleSheet.h"
 #include "CachedCSSStyleSheet.h"
-#include "CachedResourceLoader.h"
 #include "CachedResourceRequest.h"
 #include "ContainerNode.h"
+#include "Document.h"
+#include "DocumentHost.h"
+#include "ResourceRequester.h"
 #include "CrossOriginAccessControl.h"
 #include "DefaultResourceLoadPriority.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
-#include "DocumentResourceLoader.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLSrcsetParser.h"
 #include "LinkHeader.h"
 #include "LinkPreloadResourceClients.h"
 #include "LinkRelAttribute.h"
-#include "LoaderStrategy.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
-#include "LocalFrameView.h"
 #include "MIMETypeRegistry.h"
 #include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
 #include "NodeRenderStyle.h"
-#include "PlatformStrategies.h"
 #include "RenderElement.h"
 #include "ResourceError.h"
 #include "Settings.h"
 #include "SizesAttributeParser.h"
 #include "StyleResolver.h"
 #include <wtf/text/MakeString.h>
+
+#if ENABLE(CONTENT_EXTENSIONS)
+#include "CachedResourceLoader.h"
+#include "DocumentLoader.h"
+#include "DocumentPage.h"
+#include "DocumentResourceLoader.h"
+#include "FrameDestructionObserverInlines.h"
+#include "FrameLoader.h"
+#include "LoaderStrategy.h"
+#include "LocalFrame.h"
+#include "LocalFrameLoaderClient.h"
+#include "LocalFrameView.h"
+#include "PlatformStrategies.h"
+#endif
 
 namespace WebCore {
 
@@ -303,7 +309,7 @@ bool LinkLoader::isSupportedType(CachedResource::Type resourceType, const String
 
 void LinkLoader::preconnectIfNeeded(const LinkLoadParameters& params, Document& document)
 {
-    if (!params.relAttribute.isLinkPreconnect || !params.href.isValid() || !params.href.protocolIsInHTTPFamily() || !document.frame())
+    if (!params.relAttribute.isLinkPreconnect || !params.href.isValid() || !params.href.protocolIsInHTTPFamily() || !document.hasHost())
         return;
 
     ResourceRequest request { URL { params.href } };
@@ -324,8 +330,8 @@ void LinkLoader::preconnectIfNeeded(const LinkLoadParameters& params, Document& 
     StoredCredentialsPolicy storageCredentialsPolicy = StoredCredentialsPolicy::Use;
     if (equalLettersIgnoringASCIICase(params.crossOrigin, "anonymous"_s) && !protect(document.securityOrigin())->isSameOriginDomain(SecurityOrigin::create(params.href)))
         storageCredentialsPolicy = StoredCredentialsPolicy::DoNotUse;
-    ASSERT(document.frame()->loader().networkingContext());
-    platformStrategies()->loaderStrategy()->preconnectTo(document.frame()->loader(), WTF::move(request), storageCredentialsPolicy, LoaderStrategy::ShouldPreconnectAsFirstParty::No, [weakDocument = WeakPtr { document }, href = params.href](ResourceError error) {
+    RefPtr host = document.host();
+    host->preconnect(WTF::move(request), storageCredentialsPolicy, [weakDocument = WeakPtr { document }, href = params.href](ResourceError error) {
         RefPtr document = weakDocument.get();
         if (!document)
             return;
@@ -340,7 +346,7 @@ void LinkLoader::preconnectIfNeeded(const LinkLoadParameters& params, Document& 
 RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadParameters& params, Document& document, LinkLoader* loader)
 {
     std::optional<CachedResource::Type> type;
-    if (!document.loader())
+    if (!document.host() || !document.host()->hasDocumentLoader())
         return nullptr;
 
     if (params.relAttribute.isLinkModulePreload) {
@@ -383,7 +389,7 @@ RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadPara
     if (!isSupportedType(type.value(), params.mimeType, document))
         return nullptr;
 
-    auto options = CachedResourceLoader::defaultCachedResourceOptions();
+    auto options = ResourceRequester::defaultOptions();
     options.referrerPolicy = params.referrerPolicy;
     options.fetchPriority = params.fetchPriority;
     options.nonce = params.nonce;
@@ -408,7 +414,7 @@ RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadPara
         linkRequest.setIsLinkModulePreload();
 
     RefPtr<CachedResource> cachedLinkResource;
-    if (auto result = protect(document.cachedResourceLoader())->preload(type.value(), WTF::move(linkRequest)))
+    if (auto result = protect(document.resourceRequester())->preload(type.value(), WTF::move(linkRequest)))
         cachedLinkResource = WTF::move(result.value());
 
     if (cachedLinkResource && cachedLinkResource->type() != *type)
@@ -424,7 +430,7 @@ RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadPara
 
 void LinkLoader::prefetchIfNeeded(const LinkLoadParameters& params, Document& document)
 {
-    if (!params.href.isValid() || !document.frame())
+    if (!params.href.isValid() || !document.hasHost())
         return;
 
     ASSERT(document.settings().linkPrefetchEnabled());
@@ -437,7 +443,7 @@ void LinkLoader::prefetchIfNeeded(const LinkLoadParameters& params, Document& do
     // FIXME: Add further prefetch restrictions/limitations:
     // - third-party iframes cannot trigger prefetches
     // - Number of prefetches of a given page is limited (to 1 maybe?)
-    ResourceLoaderOptions options = CachedResourceLoader::defaultCachedResourceOptions();
+    ResourceLoaderOptions options = ResourceRequester::defaultOptions();
     options.contentSecurityPolicyImposition = ContentSecurityPolicyImposition::DoPolicyCheck;
     options.certificateInfoPolicy = CertificateInfoPolicy::IncludeCertificateInfo;
     options.credentials = FetchOptions::Credentials::SameOrigin;
@@ -446,7 +452,7 @@ void LinkLoader::prefetchIfNeeded(const LinkLoadParameters& params, Document& do
     options.cachingPolicy = CachingPolicy::DisallowCaching;
     options.referrerPolicy = params.referrerPolicy;
     options.nonce = params.nonce;
-    if (auto result = protect(document.cachedResourceLoader())->requestLinkResource(type, CachedResourceRequest(ResourceRequest { document.encodingParseURL(params.href.string()) }, options, priority)))
+    if (auto result = protect(document.resourceRequester())->requestLinkResource(type, CachedResourceRequest(ResourceRequest { document.encodingParseURL(params.href.string()) }, options, priority)))
         m_cachedLinkResource = WTF::move(result.value());
     else
         m_cachedLinkResource = nullptr;
@@ -463,8 +469,8 @@ void LinkLoader::cancelLoad()
 void LinkLoader::loadLink(const LinkLoadParameters& params, Document& document)
 {
     if (params.relAttribute.isDNSPrefetch) {
-        if (RefPtr frame = document.frame())
-            frame->loader().prefetchDNSIfNeeded(params.href);
+        if (RefPtr host = document.host())
+            host->prefetchDNSIfNeeded(params.href);
     } else if (params.relAttribute.isLinkPreconnect)
         preconnectIfNeeded(params, document);
     else if (params.relAttribute.isLinkPrefetch) {
