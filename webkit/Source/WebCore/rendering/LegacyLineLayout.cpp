@@ -28,7 +28,6 @@
 #include "AXNotificationSink.h"
 #include "BidiResolver.h"
 #include "BreakingContext.h"
-#include "DocumentView.h"
 #include "FloatingObjects.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorTextBox.h"

@@ -24,7 +24,6 @@
 #include "HitTestResult.h"
 #include "LegacyInlineFlowBox.h"
 #include "LegacyRootInlineBox.h"
-#include "LocalFrame.h"
 #include "RenderBlockFlow.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderLineBreak.h"
