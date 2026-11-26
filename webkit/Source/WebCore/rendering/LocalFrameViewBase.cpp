@@ -510,6 +510,15 @@ void LocalFrameViewBase::setNeedsLayoutAfterViewConfigurationChange()
     layoutContext().setNeedsLayoutAfterViewConfigurationChange();
 }
 
+void LocalFrameViewBase::scheduleSelectionUpdate()
+{
+    if (needsLayout())
+        return;
+    // FIXME: We should not need to go through the layout process since selection update does not change dimension/geometry.
+    // However we can't tell at this point if the tree is stable yet, so let's just schedule a root only layout for now.
+    setNeedsLayoutAfterViewConfigurationChange();
+}
+
 void LocalFrameViewBase::flushAnyPendingPostLayoutTasks()
 {
     layoutContext().flushPostLayoutTasks();

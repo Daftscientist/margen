@@ -127,7 +127,6 @@ public:
 
     WEBCORE_EXPORT bool renderedCharactersExceed(unsigned threshold);
 
-    void scheduleSelectionUpdate();
 
 #if PLATFORM(IOS_FAMILY)
     WEBCORE_EXPORT void setCustomFixedPositionLayoutRect(const IntRect&);

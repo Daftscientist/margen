@@ -3255,14 +3255,6 @@ void LocalFrameView::hide()
     adjustTiledBackingCoverage();
 }
 
-void LocalFrameView::scheduleSelectionUpdate()
-{
-    if (needsLayout())
-        return;
-    // FIXME: We should not need to go through the layout process since selection update does not change dimension/geometry.
-    // However we can't tell at this point if the tree is stable yet, so let's just schedule a root only layout for now.
-    setNeedsLayoutAfterViewConfigurationChange();
-}
 
 void LocalFrameView::invalidateForFrameOwnerColorSchemeChange()
 {

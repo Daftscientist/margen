@@ -106,6 +106,9 @@ public:
     WEBCORE_EXPORT bool NODELETE didFirstLayout() const;
     WEBCORE_EXPORT bool needsLayout() const;
     WEBCORE_EXPORT void setNeedsLayoutAfterViewConfigurationChange();
+    void scheduleSelectionUpdate();
+    bool isAutoSizeEnabled() const { return host().isAutoSizeEnabled(); }
+    bool hasEnoughContentForVisualMilestones() const { return host().hasEnoughContentForVisualMilestones(); }
     WEBCORE_EXPORT void setViewportConstrainedObjectsNeedLayout();
     ScrollPosition unscaledMinimumScrollPosition() const;
     ScrollPosition unscaledMaximumScrollPosition() const;
