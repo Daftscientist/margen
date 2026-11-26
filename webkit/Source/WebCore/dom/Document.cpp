@@ -42,12 +42,9 @@
 #include "DisabledAdaptations.h"
 // Page/editing-layer data and model headers still needed by DOM code; candidates for reclassification (see P1 handback).
 #include "FragmentDirective.h"
-#include "FrameMemoryMonitor.h"
 #include "MediaCanStartListener.h"
 #include "MediaProducer.h"
 #include "SecurityPolicy.h"
-#include "TextManipulationController.h"
-#include "WindowFeatures.h"
 #include "DocumentServicesProvider.h"
 
 #include "AnimationTimelinesController.h"
@@ -68,7 +65,6 @@
 #include "CSSViewTransitionRule.h"
 #include "CachedCSSStyleSheet.h"
 #include "CachedFontLoadRequest.h"
-#include "CachedFrame.h"
 #include "CaretPosition.h"
 #include "CaretPositionFromPointOptions.h"
 #include "Comment.h"
@@ -97,7 +93,6 @@
 #include "DocumentSyncData.h"
 #include "DocumentTimeline.h"
 #include "DocumentType.h"
-#include "DocumentView.h"
 #include "DragEvent.h"
 #include "Editing.h"
 #include "ElementAncestorIteratorInlines.h"
@@ -156,7 +151,7 @@
 #include "LayoutDisallowedScope.h"
 #include "LazyLoadImageObserver.h"
 #include "LegacySchemeRegistry.h"
-#include "LocalFrameView.h"
+#include "FrameViewHost.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "Logging.h"
 #include "MediaQueryList.h"
@@ -176,7 +171,6 @@
 #include "PageTransitionEvent.h"
 #include "PlatformLocale.h"
 #include "PlatformScreen.h"
-#include "PlatformStrategies.h"
 #include "PointerEvent.h"
 #include "Position.h"
 #include "ProcessingInstruction.h"
@@ -336,8 +330,6 @@
 #include "TouchEvent.h"
 #endif
 
-#if ENABLE(VIDEO)
-#endif
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
 #endif
@@ -427,7 +419,8 @@ static bool acceptsEditingFocus(const Element& element)
 
     RefPtr root = element.rootEditableElement();
     Ref document = element.document();
-    if (!document->hasFrame() || !root)
+    RefPtr host = document->boundHost();
+    if (!host || !root)
         return false;
 
     return document->editing().shouldBeginEditing(makeRangeSelectingNodeContents(*root));
@@ -511,6 +504,7 @@ Document::Document(HostConstruction, DocumentHost* host, const Settings& setting
     , TreeScope(*this)
     , ScriptExecutionContext(Type::Document, identifier)
     , m_settings(settings)
+    , m_host(host)
     , m_frameBinding(host)
     , m_parserContentPolicy(DefaultParserContentPolicy)
     , m_creationURL(url)
@@ -824,7 +818,8 @@ void Document::commonTeardown()
         svgExtensions->pauseAnimations();
 
     m_documentFragmentForInnerOuterHTML = nullptr;
-    m_frameMemoryMonitor = nullptr;
+    if (m_pageRuntimeData)
+        m_pageRuntimeData->clearFrameMemoryMonitor();
 
     auto localIntersectionObservers = m_localIntersectionObservers;
     for (auto& weakLocalIntersectionObserver : localIntersectionObservers) {
@@ -940,22 +935,6 @@ URL Document::topURL() const
     return { };
 }
 
-SecurityOrigin& Document::topOrigin() const
-{
-    // Keep exact pre-site-isolation behavior to avoid risking changing behavior when site isolation is not enabled.
-    if (!settings().siteIsolationEnabled()) {
-        ASSERT(mainFrameDocument());
-        return mainFrameDocument()->securityOrigin();
-    }
-
-    if (isTopDocument())
-        return securityOrigin();
-
-    if (RefPtr frame = this->frame())
-        return frame->topOrigin();
-
-    return SecurityOrigin::opaqueOrigin();
-}
 
 inline DocumentFontLoader& Document::fontLoader()
 {
@@ -1254,8 +1233,8 @@ void Document::childrenChanged(const ChildChange& change)
     // FIXME: Chrome::didReceiveDocType() used to be called only when the doctype changed. We need to check the
     // impact of calling this systematically. If the overhead is negligible, we need to rename didReceiveDocType,
     // otherwise, we need to detect the doc type changes before updating the viewport.
-    if (auto* uiClient = this->uiClient())
-        uiClient->didReceiveDocType();
+    if (RefPtr host = this->host())
+        host->uiClient().didReceiveDocType();
 
     RefPtr newDocumentElement = childrenOfType<Element>(*this).first();
     if (newDocumentElement == m_documentElement)
@@ -1459,14 +1438,8 @@ ExceptionOr<Ref<Node>> Document::adoptNode(Node& source)
             return Exception { ExceptionCode::HierarchyRequestError };
         }
         if (auto* frameOwnerElement = dynamicDowncast<HTMLFrameOwnerElement>(source)) {
-            // Is this document's frame the owner's content frame or one of its descendants?
-            RefPtr contentDocument = frameOwnerElement->contentDocument();
-            if (auto* contentHost = contentDocument ? contentDocument->boundHost() : nullptr) {
-                for (RefPtr<const Document> document = this; document && document->boundHost(); document = document->parentDocument()) {
-                    if (document->boundHost() == contentHost)
-                        return Exception { ExceptionCode::HierarchyRequestError };
-                }
-            }
+            if (RefPtr host = boundHost(); host && host->isDescendantOfFrameOwnerContent(*frameOwnerElement))
+                return Exception { ExceptionCode::HierarchyRequestError };
         }
         auto result = source.remove();
         if (result.hasException())
@@ -2180,13 +2153,8 @@ void Document::setTitle(String&& title)
 
         Ref titleElement = *m_titleElement;
         titleElement->setTextContent(String { title });
-        CheckedPtr textManipulationController = textManipulationControllerIfExists();
-        if (textManipulationController) [[unlikely]] {
-            if (!oldTitle)
-                textManipulationController->didAddOrCreateRendererForNode(titleElement);
-            else if (*oldTitle != title)
-                textManipulationController->didUpdateContentForNode(titleElement);
-        }
+        if (m_pageRuntimeData)
+            m_pageRuntimeData->titleElementTextChanged(titleElement, !oldTitle, oldTitle && *oldTitle != title);
     }
 }
 
@@ -2525,19 +2493,19 @@ void Document::resolveStyle(ResolveStyleType type)
 {
     ScriptDisallowedScope::InMainThread scriptDisallowedScope;
 
-    ASSERT(!view() || !view()->isPainting());
+    ASSERT(!frameView() || !frameView()->host().isPainting());
 
     // NOTE: XSL code seems to be the only client stumbling in here without a RenderView.
     if (!m_renderView)
         return;
 
-    Ref frameView = m_renderView->frameView();
+    Ref frameView = *this->frameView();
 
     if (isInWebProcess()) {
-        RELEASE_ASSERT(!frameView->isPainting());
+        RELEASE_ASSERT(!frameView->host().isPainting());
         RELEASE_ASSERT(!m_inStyleRecalc);
     } else {
-        if (frameView->isPainting())
+        if (frameView->host().isPainting())
             return;
         if (m_inStyleRecalc)
             return;
@@ -2555,7 +2523,7 @@ void Document::resolveStyle(ResolveStyleType type)
         element->updateUserAgentShadowTree();
 
     styleScope().flushPendingUpdate();
-    frameView->willRecalcStyle();
+    frameView->host().willRecalcStyle();
 
     bool updatedCompositingLayers = false;
     {
@@ -2597,8 +2565,8 @@ void Document::resolveStyle(ResolveStyleType type)
 
                     updateRenderTree(WTF::move(styleUpdate));
 
-                    if (frameView->layoutContext().needsLayout())
-                        frameView->layoutContext().interleavedLayout();
+                    if (frameView->host().layoutContext().needsLayout())
+                        frameView->host().layoutContext().interleavedLayout();
                 }
 
                 styleUpdate = resolver.resolve();
@@ -2617,14 +2585,14 @@ void Document::resolveStyle(ResolveStyleType type)
 
             if (styleUpdate) {
                 updateRenderTree(WTF::move(styleUpdate));
-                frameView->styleAndRenderTreeDidChange();
+                frameView->host().styleAndRenderTreeDidChange();
             }
         }
 
-        updatedCompositingLayers = frameView->layoutContext().updateCompositingLayersAfterStyleChange();
+        updatedCompositingLayers = frameView->host().layoutContext().updateCompositingLayersAfterStyleChange();
 
         if (m_renderView->needsLayout())
-            frameView->layoutContext().scheduleLayout();
+            frameView->host().layoutContext().scheduleLayout();
 
         ++m_styleRecalcCount;
         // FIXME: Assert ASSERT(!needsStyleRecalc()) here. fast/events/media-element-focus-tab.html hits this assertion.
@@ -2633,11 +2601,11 @@ void Document::resolveStyle(ResolveStyleType type)
     // Some animated images may now be inside the viewport due to style recalc,
     // resume them if necessary if there is no layout pending. Otherwise, we'll
     // check if they need to be resumed after layout.
-    if (updatedCompositingLayers && !frameView->needsLayout())
-        frameView->viewportContentsChanged();
+    if (updatedCompositingLayers && !frameView->host().needsLayout())
+        frameView->host().viewportContentsChanged();
 
 #if ENABLE(DARK_MODE_CSS)
-    frameView->updateBaseBackgroundColorIfNecessary();
+    frameView->host().updateBaseBackgroundColorIfNecessary();
 #endif
 
     if (CheckedPtr styleOriginatedTimelinesController = this->styleOriginatedTimelinesController())
@@ -2668,8 +2636,8 @@ void Document::updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateTy
                 element.invalidateStyleAndLayerComposition();
                 return;
             }
-            if (RefPtr frameView = view())
-                frameView->layoutContext().addPendingSVGTransformAttributeUpdate(*layerRenderer);
+            if (RefPtr frameView = this->frameView())
+                frameView->host().layoutContext().addPendingSVGTransformAttributeUpdate(*layerRenderer);
         }
         return;
     }
@@ -2716,12 +2684,12 @@ bool Document::updateStyleIfNeeded()
     if (isInStyleInterleavedLayoutForSelfOrAncestor())
         return false;
 
-    RefPtr frameView = view();
+    RefPtr frameView = this->frameView();
     {
         ASSERT(isMainThread());
-        ASSERT(!frameView || !frameView->isPainting());
+        ASSERT(!frameView || !frameView->host().isPainting());
 
-        if (!frameView || frameView->layoutContext().isInRenderTreeLayout())
+        if (!frameView || frameView->host().layoutContext().isInRenderTreeLayout())
             return false;
 
         styleScope().flushPendingUpdate();
@@ -2794,8 +2762,8 @@ auto Document::updateLayout(OptionSet<LayoutOptions> layoutOptions, const Elemen
 
     ASSERT(isMainThread());
 
-    RefPtr frameView = view();
-    if (frameView && frameView->layoutContext().isInRenderTreeLayout()) {
+    RefPtr frameView = this->frameView();
+    if (frameView && frameView->host().layoutContext().isInRenderTreeLayout()) {
         // View layout should not be re-entrant.
         ASSERT_NOT_REACHED();
         return UpdateLayoutResult::NoChange;
@@ -2818,13 +2786,13 @@ auto Document::updateLayout(OptionSet<LayoutOptions> layoutOptions, const Elemen
         // LBSE: drain queued transform-attribute updates after style recalc so updateLayerTransform
         // sees post-style geometry and re-enqueues from style callbacks land in this pass.
         if (frameView)
-            frameView->layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
+            frameView->host().layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
 
         StackStats::LayoutCheckPoint layoutCheckPoint;
 
         if (frameView && renderView()) {
 
-            CheckedRef layoutContext = frameView->layoutContext();
+            CheckedRef layoutContext = frameView->host().layoutContext();
             auto runForcedLayoutOnSkippedContentIfNeeded = [&] {
                 if (!layoutOptions.containsAny({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::TreatRevealedWhenFoundAsVisible }))
                     return false;
@@ -2893,8 +2861,8 @@ auto Document::updateLayout(OptionSet<LayoutOptions> layoutOptions, const Elemen
         }
     }
 
-    if (layoutOptions.contains(LayoutOptions::RunPostLayoutTasksSynchronously) && view())
-        protect(view())->flushAnyPendingPostLayoutTasks();
+    if (layoutOptions.contains(LayoutOptions::RunPostLayoutTasksSynchronously) && this->frameView())
+        protect(this->frameView())->host().flushAnyPendingPostLayoutTasks();
 
     m_ignorePendingStylesheets = oldIgnore;
     return result;
@@ -2948,14 +2916,14 @@ bool Document::updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<Dim
     }
 
     // Check for re-entrancy and assert (same code that is in updateLayout()).
-    RefPtr frameView = view();
+    RefPtr frameView = this->frameView();
 
     // LBSE: drain before the re-entrancy early-return so re-entrant geometry queries see
     // the fresh layer transform.
     if (frameView)
-        frameView->layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
+        frameView->host().layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
 
-    if (frameView && frameView->layoutContext().isInRenderTreeLayout()) {
+    if (frameView && frameView->host().layoutContext().isInRenderTreeLayout()) {
         // View layout should not be re-entrant.
         ASSERT_NOT_REACHED();
         return true;
@@ -2978,7 +2946,7 @@ bool Document::updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<Dim
     // LBSE: drain queued transform-attribute updates after style recalc so updateLayerTransform
     // sees post-style geometry, and re-enqueues from style callbacks land here.
     if (frameView)
-        frameView->layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
+        frameView->host().layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
 
     if (layoutOptions.containsAll({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible })) {
         if (CheckedPtr renderer = element.renderer(); renderer &&  renderer->style().isSkippedRootOrSkippedContent()) {
@@ -2989,7 +2957,7 @@ bool Document::updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<Dim
         }
     }
 
-    if (!element.renderer() || !frameView->layoutContext().needsLayout()) {
+    if (!element.renderer() || !frameView->host().layoutContext().needsLayout()) {
         // Tree is clean, we don't need to walk the ancestor chain to figure out whether we have a sufficiently clean subtree.
         return false;
     }
@@ -3084,7 +3052,7 @@ bool Document::updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<Dim
                 }
             }
 
-            if (currentRenderer == frameView->layoutContext().subtreeLayoutRoot())
+            if (currentRenderer == frameView->host().layoutContext().subtreeLayoutRoot())
                 break;
         }
     }
@@ -3247,8 +3215,8 @@ void Document::destroyRenderTree()
 
     documentWillBecomeInactive();
 
-    if (RefPtr view = this->view())
-        view->willDestroyRenderTree();
+    if (RefPtr view = this->frameView())
+        view->host().willDestroyRenderTree();
 
     m_pendingRenderTreeUpdate = { };
     m_initialContainingBlockStyle = { };
@@ -3260,16 +3228,16 @@ void Document::destroyRenderTree()
 
     unscheduleStyleRecalc();
 
-    // FIXME: RenderObject::view() uses m_renderView and we can't null it before destruction is completed
+    // FIXME: RenderObject::frameView() uses m_renderView and we can't null it before destruction is completed
     {
         RenderTreeBuilder builder(*m_renderView);
         // FIXME: This is a workaround for leftover content (see webkit.org/b/182547).
         while (m_renderView->firstChild())
             builder.destroy(*m_renderView->firstChild());
 
-        if (RefPtr view = this->view()) {
-            view->layoutContext().deleteDetachedRenderersNow();
-            view->layoutContext().deleteDetachedInlineContentNow();
+        if (RefPtr view = this->frameView()) {
+            view->host().layoutContext().deleteDetachedRenderersNow();
+            view->host().layoutContext().deleteDetachedInlineContentNow();
         }
 
         m_renderView->destroy();
@@ -3282,8 +3250,8 @@ void Document::destroyRenderTree()
     m_textAutoSizing = nullptr;
 #endif
 
-    if (RefPtr view = this->view())
-        view->didDestroyRenderTree();
+    if (RefPtr view = this->frameView())
+        view->host().didDestroyRenderTree();
 }
 
 void Document::removeAllEventListeners()
@@ -3755,8 +3723,8 @@ void Document::setParsing(bool b)
     if (m_bParsing && !m_sharedObjectPool)
         m_sharedObjectPool = makeUnique<DocumentSharedObjectPool>(securityOrigin());
 
-    if (!m_bParsing && view() && !view()->needsLayout())
-        protect(view())->fireLayoutRelatedMilestonesIfNeeded();
+    if (!m_bParsing && frameView() && !frameView()->host().needsLayout())
+        protect(frameView())->host().fireLayoutRelatedMilestonesIfNeeded();
 }
 
 bool Document::shouldScheduleLayout() const
@@ -3769,14 +3737,14 @@ bool Document::shouldScheduleLayout() const
         return false;
     if (styleScope().hasPendingSheetsBeforeBody())
         return false;
-    if (view() && !view()->isVisuallyNonEmpty())
+    if (frameView() && !frameView()->host().isVisuallyNonEmpty())
         return false;
     return true;
 }
 
 bool Document::isLayoutPending() const
 {
-    return view() && view()->layoutContext().isLayoutPending();
+    return frameView() && frameView()->host().layoutContext().isLayoutPending();
 }
 
 ExceptionOr<void> Document::write(Document* entryDocument, SegmentedString&& text)
@@ -4043,7 +4011,7 @@ bool Document::usesStyleBasedEditability() const
     if (m_hasElementUsingStyleBasedEditability)
         return true;
 
-    ASSERT(!m_renderView || !m_renderView->frameView().isPainting());
+    ASSERT(!m_renderView || !frameView()->host().isPainting());
     ASSERT(!m_inStyleRecalc);
 
     auto& styleScope = const_cast<Style::DocumentScope&>(this->styleScope());
@@ -4171,8 +4139,8 @@ void Document::themeColorChanged()
 {
     scheduleRenderingUpdate({ });
 
-    if (auto* uiClient = this->uiClient())
-        uiClient->themeColorChanged();
+    if (RefPtr host = this->host())
+        host->uiClient().themeColorChanged();
 }
 
 #if ENABLE(DARK_MODE_CSS)
@@ -4616,16 +4584,16 @@ void Document::runScrollSteps()
         return;
 
     // Service user scroll animations before scroll event dispatch.
-    if (RefPtr frameView = view()) {
+    if (RefPtr frameView = this->frameView()) {
         MonotonicTime now = MonotonicTime::now();
         bool scrollAnimationsInProgress = serviceScrollAnimationForScrollableArea(frameView.get(), now);
         HashSet<CheckedPtr<ScrollableArea>> scrollableAreasToUpdate;
-        if (auto userScrollableAreas = frameView->scrollableAreas()) {
+        if (auto userScrollableAreas = frameView->host().scrollableAreas()) {
             for (CheckedRef area : *userScrollableAreas)
                 scrollableAreasToUpdate.add(CheckedPtr<ScrollableArea>(area));
         }
 
-        if (auto nonUserScrollableAreas = frameView->scrollableAreasForAnimatedScroll()) {
+        if (auto nonUserScrollableAreas = frameView->host().scrollableAreasForAnimatedScroll()) {
             for (CheckedRef area : *nonUserScrollableAreas)
                 scrollableAreasToUpdate.add(CheckedPtr<ScrollableArea>(area));
         }
@@ -4636,7 +4604,7 @@ void Document::runScrollSteps()
         if (scrollAnimationsInProgress)
             protect(host())->scheduleRenderingUpdate({ RenderingUpdateStep::Scroll });
 
-        frameView->adjustScrollAnchoringPositionForScrollableAreas();
+        frameView->host().adjustScrollAnchoringPositionForScrollableAreas();
     }
 
     // FIXME: The order of dispatching is not specified: https://github.com/WICG/visual-viewport/issues/66.
@@ -4658,11 +4626,11 @@ void Document::runScrollSteps()
                 if (type != ScrollEventType::Scroll)
                     return nullptr;
 
-                RefPtr frameView = view();
+                RefPtr frameView = this->frameView();
                 if (!frameView)
                     return nullptr;
 
-                return frameView->scrollableAreaForNode(target.get());
+                return frameView->host().scrollableAreaForNode(target.get());
             }();
 
             if (targetScrollableArea)
@@ -4694,8 +4662,8 @@ void Document::flushDeferredIntersectionObservations()
 
 void Document::invalidateScrollbars()
 {
-    if (RefPtr frameView = view())
-        frameView->invalidateScrollbarsForAllScrollableAreas();
+    if (RefPtr frameView = this->frameView())
+        frameView->host().invalidateScrollbarsForAllScrollableAreas();
 }
 
 void Document::scheduleToAdjustValidationMessagePosition(ValidationMessage& validationMessage)
@@ -5207,7 +5175,7 @@ void Document::invalidateRenderingDependentRegions()
 
 #if PLATFORM(IOS_FAMILY)
     if (RefPtr page = this->page()) {
-        if (RefPtr frameView = view()) {
+        if (RefPtr frameView = this->frameView()) {
             if (RefPtr scrollingCoordinator = page->scrollingCoordinator())
                 scrollingCoordinator->frameViewEventTrackingRegionsChanged(*frameView);
         }
@@ -5271,8 +5239,8 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
             // Match the order in HTMLTextFormControlElement::dispatchBlurEvent.
             if (RefPtr inputElement = dynamicDowncast<HTMLInputElement>(*oldFocusedElement))
                 inputElement->endEditing();
-            if (auto* uiClient = this->uiClient())
-                uiClient->elementDidBlur(*oldFocusedElement);
+            if (RefPtr host = this->host())
+                host->uiClient().elementDidBlur(*oldFocusedElement);
             ASSERT(!m_focusedElement);
         }
 
@@ -5377,8 +5345,8 @@ bool Document::setFocusedElement(Element* newFocusedElement, const FocusOptions&
 #endif
         cache->onFocusChange(oldFocusedElement.get(), newFocusedElement);
 
-    if (auto* uiClient = this->uiClient())
-        uiClient->focusedElementChanged(protect(focusedElement()).get(), options, broadcast);
+    if (RefPtr host = this->host())
+        host->uiClient().focusedElementChanged(protect(focusedElement()).get(), options, broadcast);
 
     return true;
 }
@@ -5993,9 +5961,9 @@ const URL& Document::maskedURLForBindings()
 
 void Document::documentWillBecomeInactive()
 {
-    ASSERT_IMPLIES(renderView(), view());
-    if (RefPtr frameView = view())
-        frameView->setIsInWindow(false);
+    ASSERT_IMPLIES(renderView(), frameView());
+    if (RefPtr frameView = this->frameView())
+        frameView->host().setIsInWindow(false);
 }
 
 void Document::registerForDocumentSuspensionCallbacks(Element& element)
@@ -6099,7 +6067,7 @@ bool Document::shouldDeferAsynchronousScriptsUntilParsingFinishes() const
     if (quirks().shouldBypassAsyncScriptDeferring())
         return false;
 
-    return parsing() && !(view() && view()->hasEverPainted());
+    return parsing() && !(frameView() && frameView()->host().hasEverPainted());
 }
 
 #if ENABLE(XSLT)
@@ -6279,7 +6247,7 @@ bool Document::drawsHDRContent() const
     if (!hasHDRContent())
         return false;
 
-    if (RefPtr frameView = view())
+    if (RefPtr frameView = this->frameView())
         return screenSupportsHighDynamicRange(frameView.get());
 
     return false;
@@ -7271,12 +7239,12 @@ std::optional<float> Document::zoomForClient(const Style::ComputedStyle& style) 
 
 void Document::convertAbsoluteToClientQuads(Vector<FloatQuad>& quads, const Style::ComputedStyle& style)
 {
-    RefPtr frameView = view();
+    RefPtr frameView = this->frameView();
     if (!frameView)
         return;
 
-    float inverseFrameScale = frameView->absoluteToDocumentScaleFactor(zoomForClient(style));
-    auto documentToClientOffset = frameView->documentToClientOffset();
+    float inverseFrameScale = frameView->host().absoluteToDocumentScaleFactor(zoomForClient(style));
+    auto documentToClientOffset = frameView->host().documentToClientOffset();
 
     for (auto& quad : quads) {
         if (inverseFrameScale != 1)
@@ -7288,12 +7256,12 @@ void Document::convertAbsoluteToClientQuads(Vector<FloatQuad>& quads, const Styl
 
 void Document::convertAbsoluteToClientRects(Vector<FloatRect>& rects, const Style::ComputedStyle& style)
 {
-    RefPtr frameView = view();
+    RefPtr frameView = this->frameView();
     if (!frameView)
         return;
 
-    float inverseFrameScale = frameView->absoluteToDocumentScaleFactor(zoomForClient(style));
-    auto documentToClientOffset = frameView->documentToClientOffset();
+    float inverseFrameScale = frameView->host().absoluteToDocumentScaleFactor(zoomForClient(style));
+    auto documentToClientOffset = frameView->host().documentToClientOffset();
 
     for (auto& rect : rects) {
         if (inverseFrameScale != 1)
@@ -7305,12 +7273,12 @@ void Document::convertAbsoluteToClientRects(Vector<FloatRect>& rects, const Styl
 
 void Document::convertAbsoluteToClientRect(FloatRect& rect, const Style::ComputedStyle& style)
 {
-    RefPtr frameView = view();
+    RefPtr frameView = this->frameView();
     if (!frameView)
         return;
 
-    rect = frameView->absoluteToDocumentRect(rect, zoomForClient(style));
-    rect = frameView->documentToClientRect(rect);
+    rect = frameView->host().absoluteToDocumentRect(rect, zoomForClient(style));
+    rect = frameView->host().documentToClientRect(rect);
 }
 
 bool Document::hasActiveParser()
@@ -7641,21 +7609,21 @@ CompositeOperator Document::compositeOperatorForBackgroundColor(const Color& col
     if (!settings().punchOutWhiteBackgroundsInDarkMode() || !Color::isWhiteColor(color) || !renderer.useDarkAppearance()) [[likely]]
         return CompositeOperator::SourceOver;
 
-    RefPtr frameView = view();
+    RefPtr frameView = this->frameView();
     if (!frameView)
         return CompositeOperator::SourceOver;
 
     // Mail on macOS uses a transparent view, and on iOS it is an opaque view. We need to
     // use different composite modes to get the right results in this case.
-    return frameView->isTransparent() ? CompositeOperator::DestinationOut : CompositeOperator::DestinationIn;
+    return frameView->host().isTransparent() ? CompositeOperator::DestinationOut : CompositeOperator::DestinationIn;
 }
 
 void Document::didAssociateFormControl(Element& element)
 {
-    auto* uiClient = this->uiClient();
-    if (!uiClient)
+    RefPtr host = this->host();
+    if (!host)
         return;
-    if (!uiClient->shouldNotifyOnFormChanges()
+    if (!host->uiClient().shouldNotifyOnFormChanges()
         && !eventListenerCountsOfType(eventNames().webkitassociateformcontrolsEvent).hasAny())
         return;
 
@@ -7672,9 +7640,9 @@ void Document::didAssociateFormControlsTimerFired()
         return std::nullopt;
     });
 
-    if (auto* uiClient = this->uiClient(); uiClient && !controls.isEmpty()) {
+    if (RefPtr host = this->host(); host && !controls.isEmpty()) {
         ASSERT(hasFrame());
-        uiClient->didAssociateFormControls(controls);
+        host->uiClient().didAssociateFormControls(controls);
     }
 
     for (Ref control : controls) {
@@ -8277,10 +8245,10 @@ void Document::updateMainArticleElementAfterLayout()
     if (tallestArticleHeight < minimumSecondTallestArticleHeightFactor * secondTallestArticleHeight)
         return;
 
-    if (!view())
+    if (!frameView())
         return;
 
-    auto viewportSize = view()->layoutViewportRect().size();
+    auto viewportSize = frameView()->layoutViewportRect().size();
     if (tallestArticleWidth * tallestArticleHeight < minimumViewportAreaFactor * (viewportSize.width() * viewportSize.height()).toFloat())
         return;
 
@@ -8854,12 +8822,12 @@ bool Document::hitTest(const HitTestRequest& request, const HitTestLocation& loc
     if (!renderView())
         return false;
 
-    Ref frameView = renderView()->frameView();
+    Ref frameView = *this->frameView();
 
     // If hit testing can descend into child frames, then we should make sure those frames have an updated layout
     // before proceeding
     if (request.allowsAnyFrameContent())
-        frameView->updateLayoutAndStyleIfNeededRecursive();
+        frameView->host().updateLayoutAndStyleIfNeededRecursive();
     else
         updateLayout();
 
@@ -8966,12 +8934,6 @@ void Document::setPictureInPictureElement(HTMLVideoElement* element)
 }
 #endif
 
-TextManipulationController& Document::textManipulationController()
-{
-    if (!m_textManipulationController)
-        m_textManipulationController = makeUnique<TextManipulationController>(*this);
-    return *m_textManipulationController;
-}
 
 LazyLoadImageObserver& Document::lazyLoadImageObserver()
 {

@@ -12,7 +12,6 @@
 #include "DocumentEditingController.h"
 #include "FrameDestructionObserverInlines.h"
 #include "DocumentServicesProvider.h"
-#include "DocumentEditingController.h"
 
 #include "AXIsolatedTree.h"
 #include "AXObjectCacheInlines.h"
@@ -418,6 +417,41 @@ static void updateAndNotifyIntersectionObservers(const Vector<WeakPtr<Intersecti
     }
 }
 
+class Document::PageRuntimeDataImpl final : public Document::PageRuntimeData {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(PageRuntimeDataImpl);
+public:
+    TextManipulationController* textManipulationControllerIfExists() const final { return textManipulationController.get(); }
+    void titleElementTextChanged(Element& element, bool newTitle, bool changedTitle) final
+    {
+        if (!textManipulationController)
+            return;
+        if (newTitle)
+            textManipulationController->didAddOrCreateRendererForNode(element);
+        else if (changedTitle)
+            textManipulationController->didUpdateContentForNode(element);
+    }
+    void clearFrameMemoryMonitor() final { frameMemoryMonitor = nullptr; }
+    void clearTextManipulationController() final { textManipulationController = nullptr; }
+
+    std::unique_ptr<TextManipulationController> textManipulationController;
+    RefPtr<FrameMemoryMonitor> frameMemoryMonitor;
+};
+
+Document::PageRuntimeDataImpl& Document::ensurePageRuntimeData()
+{
+    if (!m_pageRuntimeData)
+        m_pageRuntimeData = makeUnique<PageRuntimeDataImpl>();
+    return static_cast<PageRuntimeDataImpl&>(*m_pageRuntimeData);
+}
+
+TextManipulationController& Document::textManipulationController()
+{
+    auto& data = ensurePageRuntimeData();
+    if (!data.textManipulationController)
+        data.textManipulationController = makeUnique<TextManipulationController>(*this);
+    return *data.textManipulationController;
+}
+
 Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, DocumentClasses documentClasses, OptionSet<ConstructionFlag> constructionFlags, std::optional<ScriptExecutionContextIdentifier> identifier)
     : Document(HostConstruction { }, frame ? &frame->services() : nullptr, settings, url, documentClasses, constructionFlags, identifier)
 {
@@ -711,7 +745,8 @@ void Document::willBeRemovedFromFrame()
     clearTouchEventHandlersAndListeners();
 #endif
 
-    m_textManipulationController = nullptr; // Free nodes kept alive by TextManipulationController.
+    if (m_pageRuntimeData)
+        m_pageRuntimeData->clearTextManipulationController(); // Free nodes kept alive by TextManipulationController.
 
     if (!isTopDocument()) {
         // Let the ax cache know that this subframe goes out of scope.
@@ -2006,12 +2041,28 @@ std::optional<uint64_t> Document::noiseInjectionHashSalt() const
 
 FrameMemoryMonitor& Document::frameMemoryMonitor()
 {
-    ASSERT(!frame()->isMainFrame());
+    auto& data = ensurePageRuntimeData();
+    if (!data.frameMemoryMonitor)
+        data.frameMemoryMonitor = FrameMemoryMonitor::create(*frame());
+    return *data.frameMemoryMonitor;
+}
 
-    if (!m_frameMemoryMonitor)
-        m_frameMemoryMonitor = FrameMemoryMonitor::create(*frame());
 
-    return *m_frameMemoryMonitor;
+SecurityOrigin& Document::topOrigin() const
+{
+    // Keep exact pre-site-isolation behavior to avoid risking changing behavior when site isolation is not enabled.
+    if (!settings().siteIsolationEnabled()) {
+        ASSERT(mainFrameDocument());
+        return mainFrameDocument()->securityOrigin();
+    }
+
+    if (isTopDocument())
+        return securityOrigin();
+
+    if (RefPtr frame = this->frame())
+        return frame->topOrigin();
+
+    return SecurityOrigin::opaqueOrigin();
 }
 
 } // namespace WebCore

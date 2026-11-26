@@ -395,6 +395,19 @@ class Document
     , public Logger::Observer {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(Document, WEBCORE_EXPORT);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(Document);
+
+    // Lazily created by page-only accessors. DOM owns the lifetime through this
+    // interface so its constructor/destructor need no concrete runtime types.
+    class PageRuntimeData {
+    public:
+        virtual ~PageRuntimeData() = default;
+        virtual TextManipulationController* textManipulationControllerIfExists() const = 0;
+        virtual void titleElementTextChanged(Element&, bool newTitle, bool changedTitle) = 0;
+        virtual void clearFrameMemoryMonitor() = 0;
+        virtual void clearTextManipulationController() = 0;
+    };
+    class PageRuntimeDataImpl;
+    PageRuntimeDataImpl& ensurePageRuntimeData();
 public:
     USING_CAN_MAKE_WEAKPTR(EventTarget);
     USING_CAN_MAKE_CHECKEDPTR(ScriptExecutionContext);
@@ -419,6 +432,8 @@ public:
     // Defined in page/FrameDestructionObserverInlines.h; lower layers use host()/hasHost().
     inline LocalFrame* frame() const;
     bool hasFrame() const { return !!m_frameBinding; }
+    // Unlike host(), the frame binding survives willDetachPage until detachFromFrame.
+    DocumentHost* boundHost() const { return m_frameBinding.get(); }
 
     // Nodes belonging to this document increase referencingNodeCount -
     // these are enough to keep the document from being destroyed, but
@@ -1001,7 +1016,7 @@ public:
     const StyleEnvironment* styleEnvironment() const { return m_host ? &m_host->styleEnvironment() : nullptr; }
     DocumentUIClient* uiClient() const { return m_host ? &m_host->uiClient() : nullptr; }
     DocumentInteraction* interaction() const { return m_host ? &m_host->interaction() : nullptr; }
-    LocalFrameViewBase* frameView() const { return m_host ? m_host->frameView() : nullptr; }
+    LocalFrameViewBase* frameView() const { return m_frameBinding ? m_frameBinding->frameView() : nullptr; }
     void attachToHost(DocumentHost& host) { m_host = host; }
     // Frame binding (formerly FrameDestructionObserver). The bound frame delivers these explicitly.
     void hostWillDetachPage();
@@ -1826,7 +1841,7 @@ public:
 #endif
 
     WEBCORE_EXPORT TextManipulationController& textManipulationController();
-    TextManipulationController* textManipulationControllerIfExists() { return m_textManipulationController.get(); }
+    TextManipulationController* textManipulationControllerIfExists() { return m_pageRuntimeData ? m_pageRuntimeData->textManipulationControllerIfExists() : nullptr; }
 
     bool NODELETE hasHighlight() const;
     HighlightRegistry* highlightRegistryIfExists() const { return m_highlightRegistry.get(); }
@@ -1974,7 +1989,6 @@ private:
 
     void updateTitleElement(Element& changingTitleElement);
     void bindToHost(DocumentHost*);
-    DocumentHost* boundHost() const { return m_frameBinding.get(); }
     DocumentHost* boundHostIfCurrentDocument() const; // The bound frame, when this is its current document.
 
     void commonTeardown();
@@ -2418,7 +2432,7 @@ private:
     WeakPtr<HTMLVideoElement> m_pictureInPictureElement;
 #endif
 
-    std::unique_ptr<TextManipulationController> m_textManipulationController;
+    std::unique_ptr<PageRuntimeData> m_pageRuntimeData;
 
     const std::unique_ptr<DocumentEditing> m_editing;
 
@@ -2651,7 +2665,6 @@ private:
 #if !ENABLE_ACCESSIBILITY_LOCAL_FRAME
     mutable WeakPtr<AXNotificationSink> m_topAXSink;
 #endif
-    RefPtr<FrameMemoryMonitor> m_frameMemoryMonitor;
 
 #if ENABLE(CONTENT_EXTENSIONS)
     RefPtr<ResourceMonitor> m_resourceMonitor;
