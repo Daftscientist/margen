@@ -490,21 +490,6 @@ void LocalFrameView::didRestoreFromBackForwardCache()
     updateScrollableAreaSet();
 }
 
-void LocalFrameView::willDestroyRenderTree()
-{
-    detachCustomScrollbars();
-    layoutContext().clearSubtreeLayoutRoot();
-}
-
-void LocalFrameView::didDestroyRenderTree()
-{
-    ASSERT(!layoutContext().subtreeLayoutRoot());
-    ASSERT(m_widgetsInRenderTree.isEmpty());
-
-    ASSERT(!m_viewportConstrainedObjects || m_viewportConstrainedObjects->isEmptyIgnoringNullReferences());
-    ASSERT(!m_slowRepaintObjects || m_slowRepaintObjects->isEmptyIgnoringNullReferences());
-}
-
 void LocalFrameView::setContentsSize(const IntSize& size)
 {
     if (size == contentsSize())
@@ -588,24 +573,6 @@ void LocalFrameView::applyPaginationToViewport()
         }
     }
     setPagination(pagination);
-}
-
-void LocalFrameView::willRecalcStyle()
-{
-    CheckedPtr renderView = this->renderView();
-    if (!renderView)
-        return;
-
-    renderView->compositor().willRecalcStyle();
-}
-
-void LocalFrameView::styleAndRenderTreeDidChange()
-{
-    ScrollView::styleAndRenderTreeDidChange();
-    if (!renderView())
-        return;
-
-    checkAndDispatchDidReachVisuallyNonEmptyState();
 }
 
 GraphicsLayer* LocalFrameView::layerForHorizontalScrollbar() const
@@ -908,12 +875,6 @@ void LocalFrameView::obscuredContentInsetsDidChange(const FloatBoxExtent& newObs
         page->chrome().client().scheduleAccessibilityFrameGeometryUpdate();
 #endif
     }
-}
-
-void LocalFrameView::topContentDirectionDidChange()
-{
-    m_needsDeferredScrollbarsUpdate = true;
-    m_needsDeferredPositionScrollbarLayers = true;
 }
 
 void LocalFrameView::handleDeferredScrollbarsUpdate()
@@ -1286,21 +1247,6 @@ bool LocalFrameView::shouldDeferScrollUpdateAfterContentSizeChange()
     return (layoutContext().layoutPhase() < LocalFrameViewLayoutContext::LayoutPhase::InPostLayout) && (layoutContext().layoutPhase() != LocalFrameViewLayoutContext::LayoutPhase::OutsideLayout);
 }
 
-RenderReplaced* LocalFrameView::embeddedSVGRoot() const
-{
-    CheckedPtr renderView = this->renderView();
-    if (!renderView)
-        return nullptr;
-
-    auto* firstChild = renderView->firstChild();
-
-    // Currently only embedded SVG documents participate in the size-negotiation logic.
-    if (auto* svgRoot = dynamicDowncast<LegacyRenderSVGRoot>(firstChild))
-        return svgRoot;
-
-    return dynamicDowncast<RenderSVGRoot>(firstChild);
-}
-
 bool LocalFrameView::useSlowRepaints(bool considerOverlap) const
 {
     bool mustBeSlow = hasSlowRepaintObjects() || (platformWidget() && hasViewportConstrainedObjects());
@@ -1457,29 +1403,6 @@ void LocalFrameView::updateLayoutViewport()
 // optional header, the document, and an optional footer. Only the document is scaled,
 // so we have to compute the visible part of the document in unscaled document coordinates.
 // On iOS, pageScaleFactor is always 1 here, and we never have headers and footers.
-
-LayoutRect LocalFrameView::layoutViewportRectIncludingObscuredInsets() const
-{
-    auto layoutViewportRect = this->layoutViewportRect();
-    if (!m_frame->isMainFrame())
-        return layoutViewportRect;
-
-    FloatBoxExtent insets;
-    if (auto* page = m_frame->page()) {
-#if PLATFORM(IOS_FAMILY)
-        insets = page->obscuredInsets();
-#else
-        insets = page->obscuredContentInsets();
-#endif
-    }
-    layoutViewportRect.expand({
-        LayoutUnit::fromFloatRound(insets.top()),
-        LayoutUnit::fromFloatRound(insets.right()),
-        LayoutUnit::fromFloatRound(insets.bottom()),
-        LayoutUnit::fromFloatRound(insets.left()),
-    });
-    return layoutViewportRect;
-}
 
 std::optional<LayoutRect> LocalFrameView::visibleRectOfChild(const Frame& child) const
 {
@@ -4915,10 +4838,6 @@ AXObjectCache* LocalFrameView::axObjectCache() const
 }
 
 #if PLATFORM(IOS_FAMILY)
-bool LocalFrameView::useCustomFixedPositionLayoutRect() const
-{
-    return !m_frame->settings().visualViewportEnabled() && m_useCustomFixedPositionLayoutRect;
-}
 
 void LocalFrameView::setCustomFixedPositionLayoutRect(const IntRect& rect)
 {
@@ -5340,24 +5259,9 @@ void LocalFrameView::writeRenderTreeAsText(TextStream& ts, OptionSet<RenderAsTex
     externalRepresentationForLocalFrame(ts, frame(), behavior);
 }
 
-void LocalFrameView::scrollbarStyleDidChange()
-{
-    if (auto scrollableAreas = this->scrollableAreas()) {
-        for (CheckedRef scrollableArea : *scrollableAreas)
-            scrollableArea->scrollbarsController().updateScrollbarStyle();
-    }
-    scrollbarsController().updateScrollbarStyle();
-}
-
 std::optional<FrameIdentifier> LocalFrameView::rootFrameID() const
 {
     return m_frame->rootFrame().frameID();
-}
-
-void LocalFrameView::scrollbarWidthChanged(ScrollbarWidth width)
-{
-    scrollbarsController().scrollbarWidthChanged(width);
-    m_needsDeferredScrollbarsUpdate = true;
 }
 
 IntSize LocalFrameView::totalScrollbarSpace() const

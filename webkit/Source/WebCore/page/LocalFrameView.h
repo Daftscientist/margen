@@ -131,8 +131,6 @@ public:
     void scheduleSelectionUpdate();
 
 #if PLATFORM(IOS_FAMILY)
-    bool useCustomFixedPositionLayoutRect() const;
-    IntRect customFixedPositionLayoutRect() const { return m_customFixedPositionLayoutRect; }
     WEBCORE_EXPORT void setCustomFixedPositionLayoutRect(const IntRect&);
     bool updateFixedPositionLayoutRect();
 
@@ -140,11 +138,8 @@ public:
 
     WEBCORE_EXPORT void setScrollVelocity(const VelocityData&);
 #else
-    bool useCustomFixedPositionLayoutRect() const { return false; }
 #endif
 
-    void willRecalcStyle();
-    void styleAndRenderTreeDidChange() override;
 
     // Called when changes to the GraphicsLayer hierarchy have to be synchronized with
     // content rendered via the normal painting path.
@@ -246,7 +241,6 @@ public:
 
     // These are in document coordinates, unaffected by page scale (but affected by zooming).
 
-    LayoutRect layoutViewportRectIncludingObscuredInsets() const;
 
     std::optional<LayoutRect> visibleRectOfChild(const Frame&) const final;
     OptionSet<FrameOwnerElementAppearance> appearanceOfOwnerElementOfChildFrame(const Frame&) const final;
@@ -289,9 +283,7 @@ public:
 
     IntRect viewRectExpandedByContentInsets() const;
 
-    IntSize scrollGeometryContentSize() const { return m_scrollGeometryContentSize; }
 
-    bool speculativeTilingEnabled() const { return m_speculativeTilingEnabled; }
     void loadProgressingStatusChanged();
 
     WEBCORE_EXPORT void updateControlTints();
@@ -415,7 +407,6 @@ public:
 
     bool NODELETE shouldSuspendScrollAnimations() const final;
 
-    RenderReplaced* embeddedSVGRoot() const;
     
 
     WEBCORE_EXPORT void NODELETE startTrackingLayoutUpdates();
@@ -450,7 +441,6 @@ public:
     void obscuredInsetsWillChange(FloatBoxExtent&& delta);
     void obscuredContentInsetsDidChange(const FloatBoxExtent&);
 
-    void NODELETE topContentDirectionDidChange();
 
     WEBCORE_EXPORT void willStartLiveResize() final;
     WEBCORE_EXPORT void willEndLiveResize() final;
@@ -467,8 +457,6 @@ public:
 
     WEBCORE_EXPORT void setScrollPinningBehavior(ScrollPinningBehavior);
 
-    bool hasFlippedBlockRenderers() const { return m_hasFlippedBlockRenderers; }
-    void setHasFlippedBlockRenderers(bool b) { m_hasFlippedBlockRenderers = b; }
 
 
 
@@ -481,7 +469,6 @@ public:
     // clipping by other UI elements), whereas visibleContentRect is
     // internal to WebCore and doesn't respect those things.
     WEBCORE_EXPORT void setViewExposedRect(std::optional<FloatRect>);
-    std::optional<FloatRect> viewExposedRect() const { return m_viewExposedRect; }
 
     void updateSnapOffsets() final;
     bool isScrollSnapInProgress() const final;
@@ -497,8 +484,6 @@ public:
 
     void didRestoreFromBackForwardCache();
 
-    void willDestroyRenderTree();
-    void NODELETE didDestroyRenderTree();
 
     void setSpeculativeTilingDelayDisabledForTesting(bool disabled) { m_speculativeTilingDelayDisabledForTesting = disabled; }
 
@@ -534,9 +519,7 @@ public:
 
     void updateAnchorPositionedAfterScroll() final;
 
-    WEBCORE_EXPORT void scrollbarStyleDidChange();
 
-    void scrollbarWidthChanged(ScrollbarWidth) override;
 
     WEBCORE_EXPORT std::optional<FrameIdentifier> NODELETE rootFrameID() const final;
 
@@ -748,7 +731,6 @@ private:
     
     IntRect* m_cachedWindowClipRect { nullptr };
 
-    std::optional<FloatRect> m_viewExposedRect;
 
 
     float m_lastUsedZoomFactor { 1 };
@@ -756,9 +738,7 @@ private:
     int m_footerHeight { 0 };
 
 #if PLATFORM(IOS_FAMILY)
-    bool m_useCustomFixedPositionLayoutRect { false };
 
-    IntRect m_customFixedPositionLayoutRect;
     std::optional<IntSize> m_customSizeForResizeEvent;
 #endif
 
@@ -769,7 +749,6 @@ private:
     // The intrinsic content size decided by autosizing.
     IntSize m_autoSizeContentSize;
 
-    IntSize m_scrollGeometryContentSize;
 
 
     OptionSet<LayoutMilestone> m_milestonesPendingPaint;
@@ -792,10 +771,6 @@ private:
 
     bool m_renderedSignificantAmountOfText { false };
 
-    bool m_needsDeferredScrollbarsUpdate { false };
-    bool m_needsDeferredPositionScrollbarLayers { false };
-    bool m_speculativeTilingEnabled { false };
-    bool m_hasFlippedBlockRenderers { false };
     bool m_speculativeTilingDelayDisabledForTesting { false };
 
     AutoSizeMode m_autoSizeMode { AutoSizeMode::FixedWidth };

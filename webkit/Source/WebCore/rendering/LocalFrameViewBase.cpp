@@ -1931,4 +1931,96 @@ int LocalFrameViewBase::scrollbarGutterWidth(bool isHorizontalWritingMode) const
     return protect(verticalScrollbar())->width();
 }
 
+void LocalFrameViewBase::willDestroyRenderTree()
+{
+    host().detachCustomScrollbars();
+    layoutContext().clearSubtreeLayoutRoot();
+}
+
+void LocalFrameViewBase::didDestroyRenderTree()
+{
+    ASSERT(!layoutContext().subtreeLayoutRoot());
+    ASSERT(m_widgetsInRenderTree.isEmpty());
+
+    ASSERT(!m_viewportConstrainedObjects || m_viewportConstrainedObjects->isEmptyIgnoringNullReferences());
+    ASSERT(!m_slowRepaintObjects || m_slowRepaintObjects->isEmptyIgnoringNullReferences());
+}
+
+void LocalFrameViewBase::willRecalcStyle()
+{
+    CheckedPtr renderView = this->renderView();
+    if (!renderView)
+        return;
+
+    renderView->compositor().willRecalcStyle();
+}
+
+void LocalFrameViewBase::styleAndRenderTreeDidChange()
+{
+    ScrollView::styleAndRenderTreeDidChange();
+    if (!renderView())
+        return;
+
+    host().checkAndDispatchDidReachVisuallyNonEmptyState();
+}
+
+void LocalFrameViewBase::topContentDirectionDidChange()
+{
+    m_needsDeferredScrollbarsUpdate = true;
+    m_needsDeferredPositionScrollbarLayers = true;
+}
+
+RenderReplaced* LocalFrameViewBase::embeddedSVGRoot() const
+{
+    CheckedPtr renderView = this->renderView();
+    if (!renderView)
+        return nullptr;
+
+    auto* firstChild = renderView->firstChild();
+
+    // Currently only embedded SVG documents participate in the size-negotiation logic.
+    if (auto* svgRoot = dynamicDowncast<LegacyRenderSVGRoot>(firstChild))
+        return svgRoot;
+
+    return dynamicDowncast<RenderSVGRoot>(firstChild);
+}
+
+LayoutRect LocalFrameViewBase::layoutViewportRectIncludingObscuredInsets() const
+{
+    auto layoutViewportRect = this->layoutViewportRect();
+    if (!host().isMainFrame())
+        return layoutViewportRect;
+
+    FloatBoxExtent insets = host().layoutViewportObscuredInsets();
+    layoutViewportRect.expand({
+        LayoutUnit::fromFloatRound(insets.top()),
+        LayoutUnit::fromFloatRound(insets.right()),
+        LayoutUnit::fromFloatRound(insets.bottom()),
+        LayoutUnit::fromFloatRound(insets.left()),
+    });
+    return layoutViewportRect;
+}
+
+#if PLATFORM(IOS_FAMILY)
+bool LocalFrameViewBase::useCustomFixedPositionLayoutRect() const
+{
+    return !host().settings().visualViewportEnabled() && m_useCustomFixedPositionLayoutRect;
+}
+#endif
+
+void LocalFrameViewBase::scrollbarStyleDidChange()
+{
+    if (auto scrollableAreas = this->scrollableAreas()) {
+        for (CheckedRef scrollableArea : *scrollableAreas)
+            scrollableArea->scrollbarsController().updateScrollbarStyle();
+    }
+    scrollbarsController().updateScrollbarStyle();
+}
+
+void LocalFrameViewBase::scrollbarWidthChanged(ScrollbarWidth width)
+{
+    scrollbarsController().scrollbarWidthChanged(width);
+    m_needsDeferredScrollbarsUpdate = true;
+}
+
 }

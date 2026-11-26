@@ -334,6 +334,27 @@ public:
     void scrollableAreaSetChanged();
     RenderElement* viewportRenderer() const;
 
+    void willRecalcStyle();
+    void styleAndRenderTreeDidChange() override;
+    LayoutRect layoutViewportRectIncludingObscuredInsets() const;
+    IntSize scrollGeometryContentSize() const { return m_scrollGeometryContentSize; }
+    bool speculativeTilingEnabled() const { return m_speculativeTilingEnabled; }
+    RenderReplaced* embeddedSVGRoot() const;
+    void NODELETE topContentDirectionDidChange();
+    bool hasFlippedBlockRenderers() const { return m_hasFlippedBlockRenderers; }
+    void setHasFlippedBlockRenderers(bool b) { m_hasFlippedBlockRenderers = b; }
+    std::optional<FloatRect> viewExposedRect() const { return m_viewExposedRect; }
+    void willDestroyRenderTree();
+    void NODELETE didDestroyRenderTree();
+    WEBCORE_EXPORT void scrollbarStyleDidChange();
+    void scrollbarWidthChanged(ScrollbarWidth) override;
+#if PLATFORM(IOS_FAMILY)
+    bool useCustomFixedPositionLayoutRect() const;
+    IntRect customFixedPositionLayoutRect() const { return m_customFixedPositionLayoutRect; }
+#else
+    bool useCustomFixedPositionLayoutRect() const { return false; }
+#endif
+
 protected:
     bool m_isPainting { false };
     LocalFrameViewBase();
@@ -386,6 +407,16 @@ protected:
     ScrollableAreaSet m_scrollableAreasWithScrollAnchoringControllersNeedingUpdate;
     std::unique_ptr<ScrollAnchoringController> m_scrollAnchoringController;
     bool m_canHaveScrollbars { true };
+    std::optional<FloatRect> m_viewExposedRect;
+    IntSize m_scrollGeometryContentSize;
+    bool m_needsDeferredScrollbarsUpdate { false };
+    bool m_needsDeferredPositionScrollbarLayers { false };
+    bool m_speculativeTilingEnabled { false };
+    bool m_hasFlippedBlockRenderers { false };
+#if PLATFORM(IOS_FAMILY)
+    bool m_useCustomFixedPositionLayoutRect { false };
+    IntRect m_customFixedPositionLayoutRect;
+#endif
 };
 
 } // namespace WebCore
