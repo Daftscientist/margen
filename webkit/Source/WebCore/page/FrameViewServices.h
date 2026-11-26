@@ -92,6 +92,7 @@ public:
     void ensureScrollbarsController(ScrollableArea& arg0, bool arg1) const final;
     void didStartOverflowScroll() final;
     void didEndOverflowScroll() final;
+    bool isMonitoringWheelEvents() const final;
     void attachWheelEventTestMonitorIfNeeded(ScrollAnimator& arg0) const final;
     bool isHandlingWheelEvent() const final;
     DoublePoint lastKnownMousePosition() const final;

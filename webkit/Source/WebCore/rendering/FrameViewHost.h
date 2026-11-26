@@ -135,6 +135,7 @@ public:
     virtual void ensureScrollbarsController(ScrollableArea&, bool update) const = 0;
     virtual void didStartOverflowScroll() = 0;
     virtual void didEndOverflowScroll() = 0;
+    virtual bool isMonitoringWheelEvents() const = 0;
     virtual void attachWheelEventTestMonitorIfNeeded(ScrollAnimator&) const = 0;
     virtual bool isHandlingWheelEvent() const = 0;
     virtual DoublePoint lastKnownMousePosition() const = 0;

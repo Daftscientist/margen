@@ -448,6 +448,10 @@ void FrameViewServices::didEndOverflowScroll()
     protectedPage()->chrome().client().didEndOverflowScroll();
 #endif
 }
+bool FrameViewServices::isMonitoringWheelEvents() const
+{
+    return protectedPage()->isMonitoringWheelEvents();
+}
 void FrameViewServices::attachWheelEventTestMonitorIfNeeded(ScrollAnimator& arg0) const
 {
     if (RefPtr monitor = protectedPage()->wheelEventTestMonitor()) arg0.setWheelEventTestMonitor(WTF::move(monitor));
