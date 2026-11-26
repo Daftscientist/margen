@@ -94,6 +94,7 @@ friend class ImageLoader;
 friend class ResourceCacheValidationSuppressor;
 
 public:
+    bool isCachedResourceLoader() const final { return true; }
     void ref() const final { RefCounted<CachedResourceLoader>::ref(); }
     void deref() const final { RefCounted<CachedResourceLoader>::deref(); }
     CachedResourceHandle<CachedCSSStyleSheet> requestUserCSSStyleSheet(CachedResourceRequest&&) final;
@@ -264,3 +265,7 @@ private:
 };
 
 } // namespace WebCore
+
+SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::CachedResourceLoader)
+    static bool isType(const WebCore::ResourceRequester& requester) { return requester.isCachedResourceLoader(); }
+SPECIALIZE_TYPE_TRAITS_END()

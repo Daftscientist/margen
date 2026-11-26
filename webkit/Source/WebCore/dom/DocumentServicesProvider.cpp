@@ -87,6 +87,7 @@ private:
 };
 class NullResourceRequester final : public RefCounted<NullResourceRequester>, public ResourceRequester {
 public:
+    bool isCachedResourceLoader() const final { return false; }
     void ref() const final { RefCounted<NullResourceRequester>::ref(); }
     void deref() const final { RefCounted<NullResourceRequester>::deref(); }
     ResourceErrorOr<RefPtr<CachedImage>> requestImage(CachedResourceRequest&& arg0, ImageLoading arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }

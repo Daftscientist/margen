@@ -29,6 +29,7 @@ struct ResourceLoaderOptions;
 class ResourceRequester : public AbstractRefCountedAndCanMakeWeakPtr<ResourceRequester> {
 public:
     virtual ~ResourceRequester() = default;
+    virtual bool isCachedResourceLoader() const = 0;
 
     virtual ResourceErrorOr<RefPtr<CachedImage>> requestImage(CachedResourceRequest&&, ImageLoading = ImageLoading::Immediate) = 0;
     virtual ResourceErrorOr<Ref<CachedCSSStyleSheet>> requestCSSStyleSheet(CachedResourceRequest&&) = 0;
