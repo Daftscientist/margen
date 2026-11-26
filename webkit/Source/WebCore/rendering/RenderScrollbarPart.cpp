@@ -25,6 +25,7 @@
 
 #include "config.h"
 #include "RenderScrollbarPart.h"
+#include "LocalFrameViewBase.h"
 
 #include "PaintInfo.h"
 #include "RenderBoxInlines.h"
@@ -153,7 +154,7 @@ void RenderScrollbarPart::imageChanged(WrappedImagePtr image, const IntRect* rec
     if (m_scrollbar && m_part != NoPart)
         m_scrollbar->theme().invalidatePart(protect(*m_scrollbar), m_part);
     else {
-        CheckedRef frameView = view().frameView();
+        CheckedRef frameView = *document().frameView();
         if (frameView->isFrameViewScrollCorner(*this)) {
             frameView->invalidateScrollCorner(frameView->scrollCornerRect());
             return;
