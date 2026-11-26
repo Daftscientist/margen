@@ -26,6 +26,7 @@
 
 #include "config.h"
 #include "LocalFrameView.h"
+#include "LocalFrameViewInlines.h"
 
 #include "AXObjectCache.h"
 #include "AccessibilityRegionContext.h"

@@ -193,7 +193,7 @@ public:
     void resetScrollbarsAndClearContentsSize();
     void prepareForDetach();
     void detachCustomScrollbars();
-    WEBCORE_EXPORT void recalculateScrollbarOverlayStyle();
+    WEBCORE_EXPORT void recalculateScrollbarOverlayStyle() final;
 
 #if ENABLE(DARK_MODE_CSS)
     void updateBaseBackgroundColorIfNecessary();
@@ -212,18 +212,18 @@ public:
     void invalidateForFrameOwnerColorSchemeChange();
 
     void invalidateForBaseBackgroundChange();
-    WEBCORE_EXPORT Color NODELETE baseBackgroundColor() const;
+    WEBCORE_EXPORT Color NODELETE baseBackgroundColor() const final;
     WEBCORE_EXPORT void setBaseBackgroundColor(const Color&);
     WEBCORE_EXPORT void updateBackgroundRecursively(const std::optional<Color>& backgroundColor);
 
     using ExtendedBackgroundMode = BoxSideSet;
 
-    void updateExtendBackgroundIfNecessary();
+    void updateExtendBackgroundIfNecessary() final;
     void updateTilesForExtendedBackgroundMode(ExtendedBackgroundMode);
     ExtendedBackgroundMode calculateExtendedBackgroundMode() const;
 
-    bool hasExtendedBackgroundRectForPainting() const;
-    IntRect extendedBackgroundRectForPainting() const;
+    bool hasExtendedBackgroundRectForPainting() const final;
+    IntRect extendedBackgroundRectForPainting() const final;
 
     bool NODELETE shouldUpdateWhileOffscreen() const;
     WEBCORE_EXPORT void NODELETE setShouldUpdateWhileOffscreen(bool);
@@ -329,20 +329,20 @@ public:
 
     void setCannotBlitToWindow();
     void setIsOverlapped(bool);
-    void setContentIsOpaque(bool);
+    void setContentIsOpaque(bool) final;
 
-    void addSlowRepaintObject(RenderElement&);
-    void removeSlowRepaintObject(RenderElement&);
-    bool NODELETE hasSlowRepaintObject(const RenderElement& renderer) const;
+    void addSlowRepaintObject(RenderElement&) final;
+    void removeSlowRepaintObject(RenderElement&) final;
+    bool NODELETE hasSlowRepaintObject(const RenderElement& renderer) const final;
     bool NODELETE hasSlowRepaintObjects() const;
     SingleThreadWeakKeyHashSet<RenderElement>* slowRepaintObjects() const LIFETIME_BOUND { return m_slowRepaintObjects.get(); }
 
     // Includes fixed- and sticky-position objects.
-    void addViewportConstrainedObject(RenderLayerModelObject&);
-    void removeViewportConstrainedObject(RenderLayerModelObject&);
+    void addViewportConstrainedObject(RenderLayerModelObject&) final;
+    void removeViewportConstrainedObject(RenderLayerModelObject&) final;
     const SingleThreadWeakHashSet<RenderLayerModelObject>* viewportConstrainedObjects() const LIFETIME_BOUND { return m_viewportConstrainedObjects.get(); }
     bool hasAnchorPositionedViewportConstrainedObjects() const;
-    void NODELETE clearCachedHasAnchorPositionedViewportConstrainedObjects();
+    void NODELETE clearCachedHasAnchorPositionedViewportConstrainedObjects() final;
 
 
     // Functions for querying the current scrolled position, negating the effects of overhang
@@ -427,18 +427,18 @@ public:
 
     WEBCORE_EXPORT void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> = { });
 
-    inline void incrementVisuallyNonEmptyCharacterCount(const String&); // Defined in LocalFrameViewInlines.h
-    inline void incrementVisuallyNonEmptyPixelCount(const IntSize&); // Defined in LocalFrameViewInlines.h
+    inline void incrementVisuallyNonEmptyCharacterCount(const String&) final; // Defined in LocalFrameViewInlines.h
+    inline void incrementVisuallyNonEmptyPixelCount(const IntSize&) final; // Defined in LocalFrameViewInlines.h
     bool isVisuallyNonEmpty() const { return m_contentQualifiesAsVisuallyNonEmpty; }
 
-    inline bool hasEnoughContentForVisualMilestones() const; // Defined in LocalFrameViewInlines.h
+    inline bool hasEnoughContentForVisualMilestones() const final; // Defined in LocalFrameViewInlines.h
     bool NODELETE hasContentfulDescendants() const;
     void checkAndDispatchDidReachVisuallyNonEmptyState();
 
     WEBCORE_EXPORT void enableFixedWidthAutoSizeMode(bool enable, const IntSize& minSize);
     WEBCORE_EXPORT void enableSizeToContentAutoSizeMode(bool enable, const IntSize& maxSize);
     WEBCORE_EXPORT void setAutoSizeFixedMinimumHeight(int);
-    bool isAutoSizeEnabled() const { return m_shouldAutoSize; }
+    bool isAutoSizeEnabled() const final { return m_shouldAutoSize; }
     bool isFixedWidthAutoSizeEnabled() const { return m_shouldAutoSize && m_autoSizeMode == AutoSizeMode::FixedWidth; }
     bool isSizeToContentAutoSizeEnabled() const { return m_shouldAutoSize && m_autoSizeMode == AutoSizeMode::SizeToContent; }
     IntSize autoSizingIntrinsicContentSize() const { return m_autoSizeContentSize; }
@@ -506,15 +506,14 @@ public:
 
     // Unlike client coordinates, layout viewport coordinates are affected by page zoom.
 
-    bool isFrameViewScrollCorner(const RenderScrollbarPart& scrollCorner) const { return m_scrollCorner.get() == &scrollCorner; }
+    bool isFrameViewScrollCorner(const RenderScrollbarPart& scrollCorner) const final { return m_scrollCorner.get() == &scrollCorner; }
 
     // isScrollable() takes an optional Scrollability parameter that allows the caller to define what they mean by 'scrollable.'
     // Most callers are interested in the default value, Scrollability::Scrollable, which means that there is actually content
     // to scroll to, and a scrollbar that will allow you to access it. In some cases, callers want to know if the FrameView is allowed
     // to rubber-band, which the main frame might be allowed to do even if there is no content to scroll to. In that case,
     // callers use Scrollability::ScrollableOrRubberbandable.
-    enum class Scrollability { Scrollable, ScrollableOrRubberbandable };
-    WEBCORE_EXPORT bool isScrollable(Scrollability definitionOfScrollable = Scrollability::Scrollable);
+    WEBCORE_EXPORT bool isScrollable(Scrollability definitionOfScrollable = Scrollability::Scrollable) final;
 
     bool isScrollableOrRubberbandable() final;
     bool hasScrollableOrRubberbandableAncestor() final;
@@ -574,7 +573,7 @@ public:
     // LocalFrameView. LocalFrameView::pagination() will return m_pagination if it has been set. Otherwise,
     // it will return Page::pagination() since currently there are no callers that need to
     // distinguish between the two.
-    const Pagination& NODELETE pagination() const LIFETIME_BOUND;
+    const Pagination& NODELETE pagination() const LIFETIME_BOUND final;
     void setPagination(const Pagination&);
 
 #if HAVE(RUBBER_BANDING)
@@ -610,13 +609,13 @@ public:
 
 
     bool hasFlippedBlockRenderers() const final { return m_hasFlippedBlockRenderers; }
-    void setHasFlippedBlockRenderers(bool b) { m_hasFlippedBlockRenderers = b; }
+    void setHasFlippedBlockRenderers(bool b) final { m_hasFlippedBlockRenderers = b; }
 
     void updateWidgetPositions();
     void scheduleUpdateWidgetPositions();
 
-    void didAddWidgetToRenderTree(Widget&);
-    void willRemoveWidgetFromRenderTree(Widget&);
+    void didAddWidgetToRenderTree(Widget&) final;
+    void willRemoveWidgetFromRenderTree(Widget&) final;
 
     const HashSet<SingleThreadWeakRef<Widget>>& widgetsInRenderTree() const LIFETIME_BOUND { return m_widgetsInRenderTree; }
 

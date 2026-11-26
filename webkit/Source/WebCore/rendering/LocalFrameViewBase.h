@@ -99,6 +99,31 @@ public:
     virtual bool hasFlippedBlockRenderers() const = 0;
     virtual void setPaintBehavior(OptionSet<PaintBehavior>) = 0;
     virtual OptionSet<PaintBehavior> paintBehavior() const = 0;
+    // Rendering-facing operations keep their existing page-view implementations
+    // until P6 moves the corresponding state into this base.
+    virtual void addSlowRepaintObject(RenderElement&) = 0;
+    virtual void addViewportConstrainedObject(RenderLayerModelObject&) = 0;
+    virtual Color NODELETE baseBackgroundColor() const = 0;
+    virtual void NODELETE clearCachedHasAnchorPositionedViewportConstrainedObjects() = 0;
+    virtual void didAddWidgetToRenderTree(Widget&) = 0;
+    virtual IntRect extendedBackgroundRectForPainting() const = 0;
+    virtual bool hasEnoughContentForVisualMilestones() const = 0;
+    virtual bool hasExtendedBackgroundRectForPainting() const = 0;
+    virtual bool NODELETE hasSlowRepaintObject(const RenderElement& renderer) const = 0;
+    virtual void incrementVisuallyNonEmptyCharacterCount(const String&) = 0;
+    virtual void incrementVisuallyNonEmptyPixelCount(const IntSize&) = 0;
+    virtual bool isAutoSizeEnabled() const = 0;
+    virtual bool isFrameViewScrollCorner(const RenderScrollbarPart& scrollCorner) const = 0;
+    enum class Scrollability { Scrollable, ScrollableOrRubberbandable };
+    virtual bool isScrollable(Scrollability definitionOfScrollable = Scrollability::Scrollable) = 0;
+    virtual const Pagination& NODELETE pagination() const LIFETIME_BOUND = 0;
+    virtual void recalculateScrollbarOverlayStyle() = 0;
+    virtual void removeSlowRepaintObject(RenderElement&) = 0;
+    virtual void removeViewportConstrainedObject(RenderLayerModelObject&) = 0;
+    virtual void setContentIsOpaque(bool) = 0;
+    virtual void setHasFlippedBlockRenderers(bool b) = 0;
+    virtual void updateExtendBackgroundIfNecessary() = 0;
+    virtual void willRemoveWidgetFromRenderTree(Widget&) = 0;
     friend class LocalFrameViewLayoutContext;
     Document* document() const { return host().document(); }
     bool isPainting() const { return m_isPainting; }
