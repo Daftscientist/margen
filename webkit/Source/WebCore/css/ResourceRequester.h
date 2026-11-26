@@ -49,6 +49,8 @@ public:
     virtual void clearPreloads(ClearPreloadsMode) = 0;
     virtual void stopUnusedPreloadsTimer() = 0;
     virtual void documentDidFinishLoadEvent() = 0;
+    virtual void beginLoadFont(CachedFont&) = 0;
+    virtual void fontLoadDone() = 0;
     virtual Document* document() const = 0;
     virtual void setDocument(Document*) = 0;   // XMLDocumentParserScope swaps the loader's document
 

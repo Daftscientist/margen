@@ -1892,4 +1892,14 @@ CachedResourceHandle<CachedCSSStyleSheet> CachedResourceLoader::requestUserCSSSt
     }
     return { };
 }
+void CachedResourceLoader::beginLoadFont(CachedFont& font)
+{
+    font.beginLoadIfNeeded(*this);
+}
+
+void CachedResourceLoader::fontLoadDone()
+{
+    loadDone(LoadCompletionType::Finish);
+}
+
 } // namespace WebCore

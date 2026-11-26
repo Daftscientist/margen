@@ -159,6 +159,8 @@ public:
     void setDocument(Document* document) final { m_document = document; }
     void NODELETE clearDocumentLoader();
     void loadDone(LoadCompletionType, bool shouldPerformPostLoadActions = true);
+    void beginLoadFont(CachedFont&) final;
+    void fontLoadDone() final;
 
     WEBCORE_EXPORT void garbageCollectDocumentResources();
 
