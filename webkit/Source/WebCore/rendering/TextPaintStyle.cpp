@@ -25,13 +25,10 @@
 
 #include "config.h"
 #include "TextPaintStyle.h"
-#include "DocumentView.h"
 
 #include "ColorLuminance.h"
-#include "FocusController.h"
 #include "GraphicsContext.h"
-#include "LocalFrame.h"
-#include "Page.h"
+#include "LocalFrameViewBase.h"
 #include "PaintInfo.h"
 #include "PlatformRenderTheme.h"
 #include "RenderObjectInlines.h"
@@ -77,8 +74,8 @@ static Color adjustColorForVisibilityOnBackground(const Color& textColor, const 
 
 TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::ComputedStyle& lineStyle, const PaintInfo& paintInfo)
 {
-    Ref frame = renderer.frame();
-    RefPtr frameView = frame->view();
+    RefPtr protectedHost = renderer.document().host();
+    RefPtr frameView = renderer.document().frameView();
     TextPaintStyle paintStyle;
 
     auto viewportSize = frameView ? frameView->size() : IntSize();
@@ -96,10 +93,9 @@ TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::Co
     }
 
     if (lineStyle.insideDefaultButton()) {
-        RefPtr page = renderer.frame().page();
-        if (page && page->focusController().isActive()) {
+        if (renderer.document().hasHost() && renderer.interaction().isPageActive()) {
             OptionSet<StyleColorOptions> options;
-            if (page->settings().useSystemAppearance())
+            if (renderer.settings().useSystemAppearance())
                 options.add(StyleColorOptions::UseSystemAppearance);
             paintStyle.fillColor = RenderTheme::singleton().defaultButtonTextColor(options);
             return paintStyle;
@@ -107,10 +103,9 @@ TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::Co
     }
 
     if (lineStyle.insideSubmitButton()) {
-        RefPtr page = renderer.frame().page();
         auto focusControllerActive = true;
 #if PLATFORM(MAC)
-        focusControllerActive = page && page->focusController().isActive();
+        focusControllerActive = renderer.document().hasHost() && renderer.interaction().isPageActive();
 #endif
         if (focusControllerActive) {
             paintStyle.fillColor = RenderTheme::singleton().submitButtonTextColor(renderer);
@@ -121,11 +116,11 @@ TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::Co
     paintStyle.fillColor = lineStyle.visitedDependentTextFillColorApplyingColorFilter(paintInfo.paintBehavior);
 
     bool forceBackgroundToWhite = false;
-    if (frame->document() && protect(frame->document())->printing()) {
+    if (protectedHost && protectedHost->currentDocument() && protect(protectedHost->currentDocument())->printing()) {
         if (lineStyle.printColorAdjust() == PrintColorAdjust::Economy)
             forceBackgroundToWhite = true;
 
-        if (frame->settings().shouldPrintBackgrounds())
+        if (renderer.settings().shouldPrintBackgrounds())
             forceBackgroundToWhite = false;
 
         if (forceBackgroundToWhite) {
@@ -166,7 +161,7 @@ TextPaintStyle computeTextSelectionPaintStyle(const TextPaintStyle& textPaintSty
     if (emphasisMarkForeground.isValid() && emphasisMarkForeground != selectionPaintStyle.emphasisMarkColor)
         selectionPaintStyle.emphasisMarkColor = emphasisMarkForeground;
 
-    RefPtr view = renderer.frame().view();
+    RefPtr view = renderer.document().frameView();
     if (auto pseudoStyle = renderer.selectionPseudoStyle()) {
         selectionPaintStyle.hasExplicitlySetFillColor = pseudoStyle->hasExplicitlySetColor();
         selectionShadow = paintInfo.forceTextColor() ? Style::TextShadows { CSS::Keyword::None { } } : pseudoStyle->textShadow();

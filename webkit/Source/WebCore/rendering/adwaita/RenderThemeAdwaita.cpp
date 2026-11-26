@@ -34,7 +34,6 @@
 #include "FloatRoundedRect.h"
 #include "GraphicsContext.h"
 #include "HTMLInputElement.h"
-#include "Page.h"
 #include "PaintInfo.h"
 #include "RenderBox.h"
 #include "RenderObjectInlines.h"
@@ -364,7 +363,7 @@ Style::PaddingBox RenderThemeAdwaita::platformPopupInternalPaddingBox(const Styl
 
 Seconds RenderThemeAdwaita::animationRepeatIntervalForProgressBar(const RenderProgress& renderer) const
 {
-    return renderer.page().preferredRenderingUpdateInterval();
+    return renderer.styleEnvironment().preferredRenderingUpdateInterval();
 }
 
 IntRect RenderThemeAdwaita::progressBarRectForBounds(const RenderProgress& renderer, const IntRect& bounds) const
