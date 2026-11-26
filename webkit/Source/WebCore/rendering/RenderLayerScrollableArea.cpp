@@ -45,6 +45,7 @@
  */
 
 #include "config.h"
+#include "LocalFrameViewBase.h"
 #include "DocumentHost.h"
 #include "DocumentEditing.h"
 #include "DocumentInteraction.h"
@@ -55,7 +56,6 @@
 #include "AnchorPositionEvaluator.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
 #include "ElementInlinesLight.h"
 #include "ElementRuleCollector.h"

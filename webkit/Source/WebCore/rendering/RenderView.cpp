@@ -19,14 +19,13 @@
  */
 
 #include "config.h"
+#include "DocumentHost.h"
+#include "FrameViewHost.h"
 #include "RenderView.h"
 
 #include "ContainerNodeInlines.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
 #include "Element.h"
 #include "FloatQuad.h"
-#include "FrameInlines.h"
 #include "GraphicsContext.h"
 #include "GraphicsLayerEnums.h"
 #include "HTMLBodyElement.h"
@@ -40,11 +39,9 @@
 #include "LayoutIntegrationFormattingContextLayout.h"
 #include "LayoutState.h"
 #include "LegacyRenderSVGRoot.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "NodeTraversal.h"
-#include "Page.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderCounter.h"
@@ -65,7 +62,9 @@
 #include "RenderTreeBuilder.h"
 #include "RenderWidget.h"
 #include "SVGElementTypeHelpers.h"
+#if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
 #include "SVGImage.h"
+#endif
 #include "SVGSVGElement.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -81,13 +80,13 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderView);
 
 RenderView::RenderView(Document& document, Style::ComputedStyle&& style)
     : RenderBlockFlow(Type::View, document, WTF::move(style))
-    , m_frameView(*document.view())
+    , m_frameView(*document.frameView())
     , m_initialContainingBlock(makeUniqueRef<Layout::InitialContainingBlock>(Style::ComputedStyle::clone(this->style())))
     , m_layoutState(makeUniqueRef<Layout::LayoutState>(document, m_initialContainingBlock, Layout::LayoutState::Type::Primary, LayoutIntegration::layoutWithFormattingContextForBox, LayoutIntegration::formattingContextRootLogicalWidthForType, LayoutIntegration::formattingContextRootLogicalHeightForType, LayoutIntegration::layoutWithFormattingContextForBlockInInline))
     , m_selection(*this)
 {
     // FIXME: We should find a way to enforce this at compile time.
-    ASSERT(document.view());
+    ASSERT(document.frameView());
 
     // init RenderObject attributes
     setInline(false);
@@ -243,7 +242,7 @@ LayoutUnit RenderView::clientLogicalWidthForFixedPosition() const
 {
     Ref frameView = this->frameView();
     if (frameView->fixedElementsLayoutRelativeToFrame())
-        return LayoutUnit((isHorizontalWritingMode() ? frameView->visibleWidth() : frameView->visibleHeight()) / protect(frameView->frame())->frameScaleFactor());
+        return LayoutUnit((isHorizontalWritingMode() ? frameView->visibleWidth() : frameView->visibleHeight()) / frameView->frameScaleFactor());
 
 #if PLATFORM(IOS_FAMILY)
     if (frameView->useCustomFixedPositionLayoutRect())
@@ -260,7 +259,7 @@ LayoutUnit RenderView::clientLogicalHeightForFixedPosition() const
 {
     Ref frameView = this->frameView();
     if (frameView->fixedElementsLayoutRelativeToFrame())
-        return LayoutUnit((isHorizontalWritingMode() ? frameView->visibleHeight() : frameView->visibleWidth()) / protect(frameView->frame())->frameScaleFactor());
+        return LayoutUnit((isHorizontalWritingMode() ? frameView->visibleHeight() : frameView->visibleWidth()) / frameView->frameScaleFactor());
 
 #if PLATFORM(IOS_FAMILY)
     if (frameView->useCustomFixedPositionLayoutRect())
@@ -447,8 +446,8 @@ void RenderView::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint&)
 
     compositor().rootBackgroundColorOrTransparencyChanged();
 
-    RefPtr page = document->page();
-    float pageScaleFactor = page ? page->pageScaleFactor() : 1;
+    auto& host = frameView().host();
+    float pageScaleFactor = host.pageSettings() ? host.pageScaleFactor() : 1;
 
     // If painting will entirely fill the view, no need to fill the background.
     if (rootFillsViewport && rootObscuresBackground && pageScaleFactor >= 1 && rootElementShouldPaintBaseBackground())
@@ -653,7 +652,7 @@ bool RenderView::isScrollableOrRubberbandableBox() const
 {
     // The main frame might be allowed to rubber-band even if there is no content to scroll to. This is unique to
     // the main frame; subframes and overflow areas have to have content that can be scrolled to in order to rubber-band.
-    LocalFrameView::Scrollability defineScrollable = frame().ownerElement() ? LocalFrameView::Scrollability::Scrollable : LocalFrameView::Scrollability::ScrollableOrRubberbandable;
+    LocalFrameViewBase::Scrollability defineScrollable = frameView().host().ownerElement() ? LocalFrameViewBase::Scrollability::Scrollable : LocalFrameViewBase::Scrollability::ScrollableOrRubberbandable;
     return frameView().isScrollable(defineScrollable);
 }
 
@@ -679,7 +678,7 @@ bool RenderView::shouldUsePrintingLayout() const
 {
     if (!printing())
         return false;
-    return frameView().frame().shouldUsePrintingLayout();
+    return frameView().host().shouldUsePrintingLayout();
 }
 
 LayoutRect RenderView::viewRect() const
@@ -709,7 +708,7 @@ bool RenderView::shouldPaintBaseBackground() const
     Ref frameView = this->frameView();
 
     // Fill with a base color if we're the root document.
-    if (frameView->frame().isMainFrame())
+    if (frameView->host().isMainFrame())
         return !frameView->isTransparent();
 
     if (auto* ownerElement = document->ownerElement(); ownerElement && ownerElement->hasTagName(HTMLNames::frameTag))
@@ -725,19 +724,18 @@ bool RenderView::shouldPaintBaseBackground() const
     if (!body)
         return !document->hasSVGRootNode();
 
-    if (RefPtr parentFrame = frameView->frame().parent()) {
-        if (auto* documentLoader = document->loader(); documentLoader && documentLoader->isInitialAboutBlank() == IsInitialAboutBlank::Yes) {
+    if (frameView->host().hasParentFrame()) {
+        if (auto* host = document->host(); host && host->isInitialAboutBlank()) {
             // https://github.com/w3c/csswg-drafts/issues/9624#issuecomment-1944425637
             // > RESOLVED: initial about:blank iframes are always transparent
             return false;
         }
 
-        if (RefPtr parentFrameView = parentFrame->virtualView()) {
+        if (auto useDarkAppearance = frameView->host().ownerElementDarkAppearance()) {
             // iframes should fill with a base color if the used color scheme of the
             // element and the used color scheme of the embedded document’s root
             // element do not match.
-            bool useDarkAppearance = parentFrameView->appearanceOfOwnerElementOfChildFrame(protect(frameView->frame())).contains(FrameOwnerElementAppearance::IsDark);
-            if (frameView->useDarkAppearance() != useDarkAppearance)
+            if (frameView->useDarkAppearance() != *useDarkAppearance)
                 return !frameView->isTransparent();
         }
     }
@@ -822,10 +820,10 @@ void RenderView::setPageLogicalSize(LayoutSize size)
 
 float RenderView::pageZoomFactor() const
 {
-    return frameView().frame().pageZoomFactor();
+    return frameView().host().pageZoomFactor();
 }
 
-LocalFrameView& RenderView::frameView() const
+LocalFrameViewBase& RenderView::frameView() const
 {
     return m_frameView.get();
 }
@@ -1023,7 +1021,7 @@ static SVGSVGElement* NODELETE svgSvgElementFrom(RenderElement& renderElement)
 
 void RenderView::updatePlayStateForAllAnimations(const IntRect& visibleRect)
 {
-    bool animationEnabled = page().imageAnimationEnabled();
+    bool animationEnabled = frameView().host().imageAnimationEnabled();
     for (auto& renderElement : descendantsOfType<RenderElement>(*this)) {
         bool needsRepaint = false;
         bool shouldAnimate = animationEnabled && renderElement.isVisibleInDocumentRect(visibleRect);
@@ -1106,7 +1104,7 @@ RenderView::RepaintRegionAccumulator::~RepaintRegionAccumulator()
 unsigned RenderView::pageNumberForBlockProgressionOffset(int offset) const
 {
     int columnNumber = 0;
-    const Pagination& pagination = page().pagination();
+    const Pagination& pagination = frameView().host().pagePagination();
     if (pagination.mode == Pagination::Mode::Unpaginated)
         return columnNumber;
     
@@ -1131,7 +1129,7 @@ unsigned RenderView::pageNumberForBlockProgressionOffset(int offset) const
 
 unsigned RenderView::pageCount() const
 {
-    const Pagination& pagination = page().pagination();
+    const Pagination& pagination = frameView().host().pagePagination();
     if (pagination.mode == Pagination::Mode::Unpaginated)
         return 0;
     

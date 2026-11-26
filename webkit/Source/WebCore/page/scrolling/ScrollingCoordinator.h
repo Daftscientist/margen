@@ -53,6 +53,7 @@ class Document;
 class GraphicsLayer;
 class LocalFrame;
 class LocalFrameView;
+class LocalFrameViewBase;
 class Page;
 class Region;
 class RenderObject;
@@ -71,13 +72,6 @@ class ScrollingCoordinator : public ThreadSafeRefCountedAndCanMakeThreadSafeWeak
 public:
     std::unique_ptr<LayerTreeHitTestLock> lockLayersForHitTesting() final;
     WTF_ABSTRACT_THREAD_SAFE_REF_COUNTED_AND_CAN_MAKE_WEAK_PTR_IMPL;
-    void setFrameScrollingNodeState(ScrollingNodeID arg0, const LocalFrameViewBase& arg1) final;
-    void frameViewRootLayerDidChange(LocalFrameViewBase& arg0) final;
-    void frameViewWillBeDetached(LocalFrameViewBase& arg0) final;
-    void frameViewFixedObjectsDidChange(LocalFrameViewBase& arg0) final;
-    void frameViewEventTrackingRegionsChanged(LocalFrameViewBase& arg0) final;
-    bool coordinatesScrollingForFrameView(const LocalFrameViewBase& arg0) const final;
-    bool shouldUpdateScrollLayerPositionSynchronously(const LocalFrameViewBase& arg0) const final;
     static Ref<ScrollingCoordinator> create(Page*);
     virtual ~ScrollingCoordinator();
 
@@ -87,7 +81,7 @@ public:
     virtual bool isRemoteScrollingCoordinator() const { return false; }
 
     // Return whether this scrolling coordinator handles scrolling for the given frame view.
-    WEBCORE_EXPORT virtual bool coordinatesScrollingForFrameView(const LocalFrameView&) const;
+    WEBCORE_EXPORT virtual bool coordinatesScrollingForFrameView(const LocalFrameViewBase&) const override;
 
     // Return whether this scrolling coordinator handles scrolling for the given overflow scroll layer.
     WEBCORE_EXPORT virtual bool coordinatesScrollingForOverflowLayer(const RenderLayer&) const override;
@@ -96,21 +90,21 @@ public:
     WEBCORE_EXPORT virtual std::optional<ScrollingNodeID> scrollableContainerNodeID(const RenderObject&) const;
 
     // Should be called whenever the given frame view has been laid out.
-    virtual void frameViewLayoutUpdated(LocalFrameView&) { }
+    virtual void frameViewLayoutUpdated(LocalFrameViewBase&) { }
 
     // Should be called whenever the set of fixed objects changes.
-    void frameViewFixedObjectsDidChange(LocalFrameView&);
+    void frameViewFixedObjectsDidChange(LocalFrameViewBase&) override;
 
     // Should be called whenever the FrameView's visual viewport changed.
-    virtual void frameViewVisualViewportChanged(LocalFrameView&) { }
+    virtual void frameViewVisualViewportChanged(LocalFrameViewBase&) { }
 
     // Called whenever the non-fast scrollable region changes for reasons other than layout.
-    virtual void frameViewEventTrackingRegionsChanged(LocalFrameView&) { }
+    virtual void frameViewEventTrackingRegionsChanged(LocalFrameViewBase&) override { }
 
     // Should be called whenever the root layer for the given frame view changes.
-    virtual void frameViewRootLayerDidChange(LocalFrameView&);
+    virtual void frameViewRootLayerDidChange(LocalFrameViewBase&) override;
 
-    virtual void frameViewWillBeDetached(LocalFrameView&) { }
+    virtual void frameViewWillBeDetached(LocalFrameViewBase&) override { }
     virtual void rootFrameWasRemoved(FrameIdentifier) { }
 
     // Traverses the scrolling tree, setting layer positions to represent the current scrolled state.
@@ -165,7 +159,7 @@ public:
     virtual void setNodeLayers(ScrollingNodeID, const NodeLayers&) override { }
 
     virtual void setScrollingNodeScrollableAreaGeometry(std::optional<ScrollingNodeID>, ScrollableArea&) override { }
-    virtual void setFrameScrollingNodeState(ScrollingNodeID, const LocalFrameView&) { }
+    virtual void setFrameScrollingNodeState(ScrollingNodeID, const LocalFrameViewBase&) override { }
     virtual void setViewportConstraintedNodeConstraints(ScrollingNodeID, const ViewportConstraints&) override { }
     virtual void setPositionedNodeConstraints(ScrollingNodeID, const AbsolutePositionConstraints&) override { }
     virtual void setRelatedOverflowScrollingNodes(ScrollingNodeID, Vector<ScrollingNodeID>&&) override { }
@@ -187,7 +181,7 @@ public:
     // Generated a unique id for scrolling nodes.
     WEBCORE_EXPORT ScrollingNodeID uniqueScrollingNodeID() override;
 
-    bool shouldUpdateScrollLayerPositionSynchronously(const LocalFrameView&) const;
+    bool shouldUpdateScrollLayerPositionSynchronously(const LocalFrameViewBase&) const override;
 
     virtual void scrollableAreaScrollbarLayerDidChange(ScrollableArea&, ScrollbarOrientation) override { }
 
@@ -199,7 +193,7 @@ public:
     String synchronousScrollingReasonsAsText() const;
 
     EventTrackingRegions absoluteEventTrackingRegions() const;
-    virtual void updateIsMonitoringWheelEventsForFrameView(const LocalFrameView&) { }
+    virtual void updateIsMonitoringWheelEventsForFrameView(const LocalFrameViewBase&) { }
 
     virtual void startMonitoringWheelEvents(bool /* clearLatchingState */) { }
     virtual void stopMonitoringWheelEvents() { }
@@ -229,23 +223,23 @@ public:
 protected:
     explicit ScrollingCoordinator(Page*);
 
-    GraphicsLayer* scrollContainerLayerForFrameView(LocalFrameView&);
-    GraphicsLayer* scrolledContentsLayerForFrameView(LocalFrameView&);
-    GraphicsLayer* counterScrollingLayerForFrameView(LocalFrameView&);
-    GraphicsLayer* insetClipLayerForFrameView(LocalFrameView&);
-    GraphicsLayer* rootContentsLayerForFrameView(LocalFrameView&);
-    GraphicsLayer* contentShadowLayerForFrameView(LocalFrameView&);
-    GraphicsLayer* headerLayerForFrameView(LocalFrameView&);
-    GraphicsLayer* footerLayerForFrameView(LocalFrameView&);
+    GraphicsLayer* scrollContainerLayerForFrameView(LocalFrameViewBase&);
+    GraphicsLayer* scrolledContentsLayerForFrameView(LocalFrameViewBase&);
+    GraphicsLayer* counterScrollingLayerForFrameView(LocalFrameViewBase&);
+    GraphicsLayer* insetClipLayerForFrameView(LocalFrameViewBase&);
+    GraphicsLayer* rootContentsLayerForFrameView(LocalFrameViewBase&);
+    GraphicsLayer* contentShadowLayerForFrameView(LocalFrameViewBase&);
+    GraphicsLayer* headerLayerForFrameView(LocalFrameViewBase&);
+    GraphicsLayer* footerLayerForFrameView(LocalFrameViewBase&);
 
     virtual void willCommitTree(FrameIdentifier) { }
 
     WEBCORE_EXPORT Page* NODELETE page() const;
 
 private:
-    virtual bool hasVisibleSlowRepaintViewportConstrainedObjects(const LocalFrameView&) const;
+    virtual bool hasVisibleSlowRepaintViewportConstrainedObjects(const LocalFrameViewBase&) const;
 
-    void updateSynchronousScrollingReasons(LocalFrameView&);
+    void updateSynchronousScrollingReasons(LocalFrameViewBase&);
     void updateSynchronousScrollingReasonsForAllFrames();
 
     EventTrackingRegions absoluteEventTrackingRegionsForFrame(const LocalFrame&) const;

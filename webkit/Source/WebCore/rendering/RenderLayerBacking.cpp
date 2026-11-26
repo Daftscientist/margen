@@ -38,7 +38,6 @@
 #include "ColorBlending.h"
 #include "ContainerNodeInlines.h"
 #include "CornerRadii.h"
-#include "DebugOverlayRegions.h"
 #if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
 #include "DebugPageOverlays.h"
 #endif
@@ -55,13 +54,11 @@
 #include "HTMLBodyElement.h"
 #include "HTMLNames.h"
 #include "LayerAncestorClippingStack.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "NullGraphicsContext.h"
 #include "PaintInfo.h"
 #include "PathOperation.h"
-#include "PerformanceLoggingClient.h"
-#include "ProgressTracker.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBoxInlines.h"
 #include "RenderDescendantIterator.h"
@@ -4004,7 +4001,7 @@ void RenderLayerBacking::paintIntoLayer(const GraphicsLayer* graphicsLayer, Grap
     RenderObject::SetLayoutNeededForbiddenScope forbidSetNeedsLayout(renderer());
 
     auto paintOneLayer = [&](RenderLayer& layer, OptionSet<RenderLayer::PaintLayerFlag> paintFlags) {
-        LocalFrameView::PaintingState paintingState;
+        LocalFrameViewBase::PaintingState paintingState;
         if (!regionContext) {
             if (layer.isRenderViewLayer())
                 renderer().view().frameView().willPaintContents(context, paintDirtyRect, paintingState, regionContext);
@@ -4249,15 +4246,15 @@ void RenderLayerBacking::paintDebugOverlays(const GraphicsLayer* graphicsLayer, 
     auto contentOffset = roundedIntSize(graphicsLayer->offsetFromRenderer());
     context.translate(contentOffset);
 
-    auto visibleDebugOverlayRegions = OptionSet<DebugOverlayRegions>::fromRaw(renderer().settings().visibleDebugOverlayRegions());
-    if (visibleDebugOverlayRegions.containsAny({ DebugOverlayRegions::TouchActionRegion, DebugOverlayRegions::WheelEventHandlerRegion })) {
+    auto visibleDebugOverlayRegions = renderer().viewHost().debugOverlayVisibility();
+    if (visibleDebugOverlayRegions.touchActionRegion || visibleDebugOverlayRegions.wheelEventHandlerRegion) {
         constexpr auto regionColor = Color::blue.colorWithAlphaByte(50);
         context.setFillColor(regionColor);
         for (auto rect : eventRegion.region().rects())
             context.fillRect(rect);
     }
 
-    if (visibleDebugOverlayRegions.contains(DebugOverlayRegions::TouchEventRegion)) {
+    if (visibleDebugOverlayRegions.touchEventRegion) {
         static constexpr auto regionColor = Color::red.colorWithAlphaByte(50);
         context.setFillColor(regionColor);
         for (auto rect : eventRegion.region().rects())
@@ -4265,7 +4262,7 @@ void RenderLayerBacking::paintDebugOverlays(const GraphicsLayer* graphicsLayer, 
     }
 
 #if ENABLE(TOUCH_ACTION_REGIONS)
-    if (visibleDebugOverlayRegions.contains(DebugOverlayRegions::TouchActionRegion)) {
+    if (visibleDebugOverlayRegions.touchActionRegion) {
         constexpr std::array touchActionList {
             TouchAction::None,
             TouchAction::Manipulation,
@@ -4291,7 +4288,7 @@ void RenderLayerBacking::paintDebugOverlays(const GraphicsLayer* graphicsLayer, 
 #endif
 
 #if ENABLE(WHEEL_EVENT_REGIONS)
-    if (visibleDebugOverlayRegions.contains(DebugOverlayRegions::WheelEventHandlerRegion)) {
+    if (visibleDebugOverlayRegions.wheelEventHandlerRegion) {
         for (auto type : { EventListenerRegionType::Wheel, EventListenerRegionType::NonPassiveWheel }) {
             auto fillPattern = patternForEventListenerRegionType(type, graphicsLayer->offsetFromRenderer(), context);
             context.setFillPattern(fillPattern.releaseNonNull());
@@ -4304,7 +4301,7 @@ void RenderLayerBacking::paintDebugOverlays(const GraphicsLayer* graphicsLayer, 
 #endif
 
 #if ENABLE(TOUCH_EVENT_REGIONS)
-    if (visibleDebugOverlayRegions.contains(DebugOverlayRegions::TouchEventRegion)) {
+    if (visibleDebugOverlayRegions.touchEventRegion) {
         const auto& touchEventRegion = graphicsLayer->eventRegion().touchEventListenerRegion();
 
         if (!touchEventRegion.asynchronousDispatchRegion.isEmpty()) {
@@ -4347,7 +4344,7 @@ void RenderLayerBacking::paintDebugOverlays(const GraphicsLayer* graphicsLayer, 
 #endif
 
 #if ENABLE(EDITABLE_REGION)
-    if (visibleDebugOverlayRegions.contains(DebugOverlayRegions::EditableElementRegion)) {
+    if (visibleDebugOverlayRegions.editableElementRegion) {
         context.setFillColor(SRGBA<uint8_t> { 128, 0, 128, 50 });
         for (auto rect : eventRegion.rectsForEditableElements())
             context.fillRect(rect);
@@ -4425,9 +4422,9 @@ void RenderLayerBacking::paintContents(const GraphicsLayer& graphicsLayer, Graph
 
         paintIntoLayer(&graphicsLayer, context, dirtyRect, behavior);
 
-        auto visibleDebugOverlayRegions = OptionSet<DebugOverlayRegions>::fromRaw(renderer().settings().visibleDebugOverlayRegions());
+        auto visibleDebugOverlayRegions = renderer().viewHost().debugOverlayVisibility();
 
-        if (visibleDebugOverlayRegions.containsAny({ DebugOverlayRegions::TouchActionRegion, DebugOverlayRegions::TouchEventRegion, DebugOverlayRegions::EditableElementRegion, DebugOverlayRegions::WheelEventHandlerRegion, DebugOverlayRegions::InteractionRegion }))
+        if (visibleDebugOverlayRegions.touchActionRegion || visibleDebugOverlayRegions.touchEventRegion || visibleDebugOverlayRegions.editableElementRegion || visibleDebugOverlayRegions.wheelEventHandlerRegion || visibleDebugOverlayRegions.interactionRegion)
             paintDebugOverlays(&graphicsLayer, context);
 
 #if USE(SYSTEM_PREVIEW) && ENABLE(MODEL_PROCESS)
@@ -4595,8 +4592,7 @@ bool RenderLayerBacking::cssUnprefixedBackdropFilterEnabled() const
 
 void RenderLayerBacking::logFilledVisibleFreshTile(unsigned blankPixelCount)
 {
-    if (auto* loggingClient = renderer().viewHost().performanceLoggingClient())
-        loggingClient->logScrollingEvent(PerformanceLoggingClient::ScrollingEvent::FilledTile, MonotonicTime::now(), blankPixelCount);
+    renderer().viewHost().logFilledVisibleFreshTile(blankPixelCount);
 }
 
 #ifndef NDEBUG

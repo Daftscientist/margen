@@ -31,9 +31,6 @@
 namespace WebCore {
 
 
-
-
-
 inline bool LocalFrameView::hasEnoughContentForVisualMilestones() const
 {
     if (!m_frame->page())

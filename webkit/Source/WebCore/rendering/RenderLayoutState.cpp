@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "LocalFrameViewBase.h"
 #include "RenderLayoutState.h"
 
 #include "RenderBoxModelObjectInlines.h"

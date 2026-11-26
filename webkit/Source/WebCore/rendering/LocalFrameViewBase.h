@@ -24,7 +24,6 @@
 
 #pragma once
 
-#include <WebCore/AdjustViewSize.h>
 #include <WebCore/BoxSides.h>
 #include <WebCore/Color.h>
 #include <WebCore/FrameView.h>
@@ -152,6 +151,7 @@ public:
     WEBCORE_EXPORT FloatPoint clientToDocumentPoint(FloatPoint) const;
     WEBCORE_EXPORT FloatRect clientToLayoutViewportRect(FloatRect) const;
     WEBCORE_EXPORT FloatPoint NODELETE clientToLayoutViewportPoint(FloatPoint) const;
+    void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options = { }) { host().updateLayoutAndStyleIfNeededRecursive(options); }
     void flushAnyPendingPostLayoutTasks();
     LayoutRect fixedScrollableAreaBoundsInflatedForScrolling(const LayoutRect& uninflatedBounds) const;
     LayoutPoint scrollPositionRespectingCustomFixedPosition() const;
