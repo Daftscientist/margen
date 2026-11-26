@@ -26,8 +26,9 @@
  */
 
 #include "config.h"
-#include "FrameViewHost.h"
 #include "StyleFilterImage.h"
+
+#include "FrameViewHost.h"
 
 #include "BitmapImage.h"
 #include "CSSFilterImageValue.h"

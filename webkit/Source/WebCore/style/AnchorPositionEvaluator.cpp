@@ -23,9 +23,10 @@
  */
 
 #include "config.h"
+#include "AnchorPositionEvaluator.h"
+
 #include "LocalFrameViewBase.h"
 #include "FrameViewHost.h"
-#include "AnchorPositionEvaluator.h"
 
 #include "CSSPropertyNames.h"
 #include "CSSValue.h"
