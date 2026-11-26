@@ -37,7 +37,7 @@
 #include "LayoutState.h"
 #include "LayoutTreeBuilder.h"
 #include "LegacyRenderSVGResource.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "NodeRenderStyle.h"
 #include "PseudoElement.h"
@@ -62,7 +62,6 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleResolver.h"
 #include "StyleTreeResolver.h"
-#include "TextManipulationController.h"
 #include <wtf/Scope.h>
 #include <wtf/SystemTracing.h>
 
@@ -525,9 +524,7 @@ void RenderTreeUpdater::createRenderer(Element& element, Style::ComputedStyle&& 
 
     m_builder.attach(insertionPosition.parent(), WTF::move(newRenderer), insertionPosition.nextSibling());
 
-    auto* textManipulationController = m_document->textManipulationControllerIfExists();
-    if (textManipulationController) [[unlikely]]
-        textManipulationController->didAddOrCreateRendererForNode(element);
+    m_document->editing().didAddOrCreateRendererForNode(element);
 
     if (auto* cache = m_document->ensureAXSink())
         cache->onRendererCreated(element);
@@ -623,9 +620,7 @@ void RenderTreeUpdater::createTextRenderer(Text& textNode, const Style::TextUpda
 
     m_builder.attach(renderTreePosition.parent(), WTF::move(textRenderer), renderTreePosition.nextSibling());
 
-    auto* textManipulationController = m_document->textManipulationControllerIfExists();
-    if (textManipulationController) [[unlikely]]
-        textManipulationController->didAddOrCreateRendererForNode(textNode);
+    m_document->editing().didAddOrCreateRendererForNode(textNode);
 
     if (CheckedPtr cache = m_document->ensureAXSink())
         cache->onRendererCreated(textNode);
