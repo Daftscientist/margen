@@ -32,6 +32,7 @@ class NullDocumentEditing final : public DocumentEditing, public CanMakeCheckedP
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullDocumentEditing>);
     void nodeWillBeRemoved(Node& arg0) final {  }
+    void nodeWillBeMoved(Node&) final { }
     void textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3) final {  }
     void updateFromAssociatedLiveRange() final {  }
     void willBeRemovedFromFrame() final {  }
@@ -119,6 +120,7 @@ public:
     float deviceScaleFactor() const final { return 1; }
     float initialScaleIgnoringContentSize() const final { return 1; }
     bool useDarkAppearance() const final { return { }; }
+    bool useElevatedUserInterfaceLevel() const final { return { }; }
     bool ownerElementAncestorsUseDarkAppearance() const final { return { }; }
     OptionSet<StyleColorOptions> styleColorOptions() const final { return { }; }
     AtomString mediaType() const final { return screenAtom(); }

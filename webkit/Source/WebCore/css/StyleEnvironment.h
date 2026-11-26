@@ -34,6 +34,7 @@ public:
     virtual float initialScaleIgnoringContentSize() const = 0;
     // appearance
     virtual bool useDarkAppearance() const = 0;                        // Page::useDarkAppearance && settings
+    virtual bool useElevatedUserInterfaceLevel() const = 0;
     virtual bool ownerElementAncestorsUseDarkAppearance() const = 0;   // walks the frame tree in the impl
     virtual OptionSet<StyleColorOptions> styleColorOptions() const = 0;
     // media queries

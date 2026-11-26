@@ -16,6 +16,8 @@
 #include "DocumentView.h"
 #include "DocumentPage.h"
 #include "DocumentLoader.h"
+#include "DebugPageOverlays.h"
+#include "ScrollingCoordinator.h"
 #include "FrameLoader.h"
 #include "FrameLoaderStateMachine.h"
 #include "LocalFrameLoaderClient.h"
@@ -97,6 +99,105 @@ void LocalFrameServices::unbindDocument(Document& document)
 Vector<Ref<Document>> LocalFrameServices::boundDocuments() const
 {
     return copyToVectorOf<Ref<Document>>(m_boundDocuments);
+}
+
+Document* LocalFrameServices::openerDocument() const
+{
+    if (auto* opener = dynamicDowncast<LocalFrame>(m_frame.opener()))
+        return opener->document();
+    return nullptr;
+}
+
+bool LocalFrameServices::hasProvisionalDocumentLoader() const
+{
+    return !!m_frame.loader().provisionalDocumentLoader();
+}
+
+bool LocalFrameServices::isInFinishedLoadingOfEmptyDocument() const
+{
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader && loader->isInFinishedLoadingOfEmptyDocument();
+}
+
+std::optional<MonotonicTime> LocalFrameServices::documentLoadStartTime() const
+{
+    RefPtr loader = m_frame.loader().documentLoader();
+    if (!loader)
+        return std::nullopt;
+    return loader->timing().startTime();
+}
+
+void LocalFrameServices::documentURLOrOriginDidChange()
+{
+    m_frame.documentURLOrOriginDidChange();
+}
+
+void LocalFrameServices::addPaintPendingMilestones(OptionSet<LayoutMilestone> milestones)
+{
+    if (RefPtr view = m_frame.view())
+        view->addPaintPendingMilestones(milestones);
+}
+
+bool LocalFrameServices::scrollToFragment(const URL& url)
+{
+    RefPtr view = m_frame.view();
+    return view && view->scrollToFragment(url);
+}
+
+String LocalFrameServices::mainFrameURLFragment() const
+{
+    RefPtr page = m_frame.page();
+    return page->mainFrameURLFragment();
+}
+
+bool LocalFrameServices::userDidInteractWithPage() const
+{
+    RefPtr page = m_frame.page();
+    return page->userDidInteractWithPage();
+}
+
+bool LocalFrameServices::defersLoading() const
+{
+    RefPtr page = m_frame.page();
+    return page->defersLoading();
+}
+
+bool LocalFrameServices::shouldDeferResizeEvents() const
+{
+    RefPtr page = m_frame.page();
+    return page->shouldDeferResizeEvents();
+}
+
+bool LocalFrameServices::shouldDeferScrollEvents() const
+{
+    RefPtr page = m_frame.page();
+    return page->shouldDeferScrollEvents();
+}
+
+void LocalFrameServices::updateStyleAfterChangeInEnvironment()
+{
+    RefPtr page = m_frame.page();
+    page->updateStyleAfterChangeInEnvironment();
+}
+
+void LocalFrameServices::eventTrackingRegionsChanged()
+{
+    RefPtr page = m_frame.page();
+    if (RefPtr view = m_frame.view()) {
+        if (RefPtr scrollingCoordinator = page->scrollingCoordinator())
+            scrollingCoordinator->frameViewEventTrackingRegionsChanged(*view);
+    }
+}
+
+void LocalFrameServices::didChangeEventHandlers()
+{
+    DebugPageOverlays::didChangeEventHandlers(m_frame);
+}
+
+bool LocalFrameServices::useElevatedUserInterfaceLevel() const
+{
+    RefPtr page = m_frame.page();
+    return page->useElevatedUserInterfaceLevel();
 }
 
 bool LocalFrameServices::isMainFrame() const
@@ -577,7 +678,8 @@ Headroom LocalFrameServices::displayEDRHeadroom() const
 
 bool LocalFrameServices::isPrinting() const
 {
-    return m_frame.document() && m_frame.document()->printing();
+    // Document::printing() forwards here; answer from the frame directly.
+    return m_frame.document() && m_frame.isPrinting();
 }
 
 FloatSize LocalFrameServices::sizeForCSSSmallViewportUnits() const
@@ -762,7 +864,7 @@ void LocalFrameServices::scheduleValidationMessageUpdate(ValidatedFormListedElem
 void LocalFrameServices::focusedElementChanged(Element* arg0, const FocusOptions& arg1, BroadcastFocusedElement arg2)
 {
     RefPtr page = m_frame.page();
-    page->chrome().client().focusedElementChanged(arg0, &m_frame, arg1, arg2);
+    page->chrome().focusedElementChanged(arg0, page->focusController().localFocusedFrame(), arg1, arg2);
 }
 
 void LocalFrameServices::elementDidFocus(Element& arg0, const FocusOptions& arg1)

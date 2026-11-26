@@ -145,6 +145,23 @@ public:
 
     // --- console ---
     virtual void addConsoleMessage(MessageSource, MessageLevel, const String&) = 0;
+
+    // --- Document lifecycle, loader and page facts needed by dom/Document.cpp (P1) ---
+    virtual Document* openerDocument() const = 0;                   // the opener frame's document (local openers)
+    virtual bool hasProvisionalDocumentLoader() const = 0;
+    virtual bool isInFinishedLoadingOfEmptyDocument() const = 0;    // loader().documentLoader()
+    virtual std::optional<MonotonicTime> documentLoadStartTime() const = 0; // loader().documentLoader()->timing().startTime()
+    virtual void documentURLOrOriginDidChange() = 0;
+    virtual void addPaintPendingMilestones(OptionSet<LayoutMilestone>) = 0; // LocalFrameView
+    virtual bool scrollToFragment(const URL&) = 0;                  // LocalFrameView
+    virtual String mainFrameURLFragment() const = 0;
+    virtual bool userDidInteractWithPage() const = 0;
+    virtual bool defersLoading() const = 0;
+    virtual bool shouldDeferResizeEvents() const = 0;
+    virtual bool shouldDeferScrollEvents() const = 0;
+    virtual void updateStyleAfterChangeInEnvironment() = 0;
+    virtual void eventTrackingRegionsChanged() = 0;                 // ScrollingCoordinator::frameViewEventTrackingRegionsChanged(view)
+    virtual void didChangeEventHandlers() = 0;                      // DebugPageOverlays
 };
 
 } // namespace WebCore
