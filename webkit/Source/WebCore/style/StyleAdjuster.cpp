@@ -663,10 +663,7 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
     // styles are specified on a root element, then they will be incorporated in
     // Style::createForm_document.
     if ((style.overflowY() == Overflow::PagedX || style.overflowY() == Overflow::PagedY) && !(m_element && (m_element->hasTagName(htmlTag) || m_element->hasTagName(bodyTag)))) {
-        auto mode = style.overflowY() == Overflow::PagedX
-            ? (style.writingMode().isAnyLeftToRight() ? PaginationMode::LeftToRightPaginated : PaginationMode::RightToLeftPaginated)
-            : (style.writingMode().isAnyTopToBottom() ? PaginationMode::TopToBottomPaginated : PaginationMode::BottomToTopPaginated);
-        adjustColumnStylesForPaginationMode(style, mode);
+        adjustColumnStylesForPaginationMode(style, paginationModeForRenderStyle(style));
     }
 
 #if ENABLE(WEBKIT_OVERFLOW_SCROLLING_CSS_PROPERTY)

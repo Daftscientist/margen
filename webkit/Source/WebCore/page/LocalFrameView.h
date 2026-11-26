@@ -89,7 +89,6 @@ namespace Style {
 class ComputedStyle;
 }
 
-Pagination::Mode NODELETE paginationModeForRenderStyle(const Style::ComputedStyle&);
 
 enum class LayoutViewportConstraint : bool { Unconstrained, ConstrainedToDocumentRect };
 
