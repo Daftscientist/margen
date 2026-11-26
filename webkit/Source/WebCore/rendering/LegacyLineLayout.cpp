@@ -598,7 +598,7 @@ const Style::ComputedStyle& LegacyLineLayout::style() const
 
 const LocalFrameViewLayoutContext& LegacyLineLayout::layoutContext() const
 {
-    return m_flow.view().frameView().layoutContext();
+    return m_flow.layoutContext();
 }
 
 void LegacyLineLayout::shiftLineBy(LayoutUnit shiftX, LayoutUnit shiftY)

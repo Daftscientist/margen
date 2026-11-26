@@ -34,7 +34,6 @@
 #include "HTMLInputElement.h"
 #include "HTMLTextAreaElement.h"
 #include "ImageOverlay.h"
-#include "OriginAccessPatterns.h"
 #include "PseudoElement.h"
 #include "Range.h"
 #include "RenderBlockFlow.h"
@@ -52,7 +51,6 @@
 #include "VisibleUnits.h"
 #include "XLinkNames.h"
 #include <wtf/TZoneMallocInlines.h>
-#include "FrameDestructionObserverInlines.h"
 
 #if ENABLE(SERVICE_CONTROLS)
 #include "ImageControlsMac.h"
@@ -231,7 +229,7 @@ bool HitTestResult::allowsFollowingLink() const
     if (!document)
         return false;
 
-    return protect(document->securityOrigin())->canDisplay(linkURL, OriginAccessPatternsForWebProcess::singleton());
+    return host->canDisplayURL(*document, linkURL);
 }
 
 bool HitTestResult::allowsFollowingImageURL() const
@@ -249,7 +247,7 @@ bool HitTestResult::allowsFollowingImageURL() const
     if (!document)
         return false;
 
-    return protect(document->securityOrigin())->canDisplay(linkURL, OriginAccessPatternsForWebProcess::singleton());
+    return host->canDisplayURL(*document, linkURL);
 }
 
 String HitTestResult::selectedText() const
@@ -269,8 +267,10 @@ String HitTestResult::selectedText() const
     for (TextIterator it(*range); !it.atEnd(); it.advance()) {
         int length = it.text().length();
         for (int i = 0; i < length; ++i) {
-            if (!(U_GET_GC_MASK(it.text()[i]) & U_GC_Z_MASK))
-                return host->displayStringModifiedByEncoding(host->currentDocument()->editing().selectedText());
+            if (!(U_GET_GC_MASK(it.text()[i]) & U_GC_Z_MASK)) {
+                Ref currentDocument = *host->currentDocument();
+                return host->displayStringModifiedByEncoding(currentDocument->editing().selectedText());
+            }
         }
     }
     return emptyString();
@@ -851,7 +851,8 @@ Vector<String> HitTestResult::dictationAlternatives() const
     if (!host)
         return Vector<String>();
 
-    return host->currentDocument()->editing().dictationAlternativesForMarker(*marker);
+    Ref currentDocument = *host->currentDocument();
+    return currentDocument->editing().dictationAlternativesForMarker(*marker);
 }
 
 Element* HitTestResult::targetElement() const
