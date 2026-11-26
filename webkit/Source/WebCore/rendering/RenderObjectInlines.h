@@ -21,8 +21,6 @@
 
 #include <WebCore/DocumentPage.h>
 #include <WebCore/FloatQuad.h>
-// Transitional RenderView callers still require the concrete view accessor until P6/Z.
-#include <WebCore/DocumentView.h>
 #include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/RenderElement.h>
 #include <WebCore/RenderObject.h>
