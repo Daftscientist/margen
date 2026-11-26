@@ -95,6 +95,8 @@ public:
     virtual float pageZoomFactor() const = 0;
     virtual TiledBacking* tiledBacking() const = 0;
     virtual void broadcastLayoutViewportRect(const LayoutRect& rect) = 0;
+    virtual bool isAutoSizeEnabled() const = 0;
+    virtual bool hasEnoughContentForVisualMilestones() const = 0;
     virtual void autoSizeIfEnabled() = 0;
     virtual void adjustViewSize() = 0;
     virtual void willDoLayout(SingleThreadWeakPtr<RenderElement> root) = 0;

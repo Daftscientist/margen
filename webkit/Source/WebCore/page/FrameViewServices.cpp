@@ -119,6 +119,14 @@ void FrameViewServices::broadcastLayoutViewportRect(const LayoutRect& rect)
     if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()))
         frame->loader().client().broadcastFrameLayoutViewportRectToOtherProcesses(rect);
 }
+bool FrameViewServices::isAutoSizeEnabled() const
+{
+    return localView() && localView()->isAutoSizeEnabled();
+}
+bool FrameViewServices::hasEnoughContentForVisualMilestones() const
+{
+    return localView() && localView()->hasEnoughContentForVisualMilestones();
+}
 void FrameViewServices::autoSizeIfEnabled()
 {
     if (auto* view = localView()) view->autoSizeIfEnabled();

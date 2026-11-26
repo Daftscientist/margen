@@ -53,6 +53,8 @@ public:
     float pageZoomFactor() const final;
     TiledBacking* tiledBacking() const final;
     void broadcastLayoutViewportRect(const LayoutRect& rect) final;
+    bool isAutoSizeEnabled() const final;
+    bool hasEnoughContentForVisualMilestones() const final;
     void autoSizeIfEnabled() final;
     void adjustViewSize() final;
     void willDoLayout(SingleThreadWeakPtr<RenderElement> root) final;
