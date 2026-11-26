@@ -167,6 +167,124 @@ void FrameViewServices::firePaintRelatedMilestonesIfNeeded()
 {
     if (auto* view = localView()) view->firePaintRelatedMilestonesIfNeeded();
 }
+bool FrameViewServices::shouldUpdate() const
+{
+    return localView() && localView()->shouldUpdate();
+}
+FloatBoxExtent FrameViewServices::layoutViewportObscuredInsets() const
+{
+    RefPtr page = m_view.frame().page();
+    if (!page)
+        return { };
+#if PLATFORM(IOS_FAMILY)
+    return page->obscuredInsets();
+#else
+    return page->obscuredContentInsets();
+#endif
+}
+const Settings& FrameViewServices::settings() const
+{
+    return m_view.frame().settings();
+}
+AtomString FrameViewServices::overrideMediaType() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? frame->loader().client().overrideMediaType() : AtomString { };
+}
+void FrameViewServices::updateCanBlitOnScrollRecursively()
+{
+    if (auto* view = localView()) view->updateCanBlitOnScrollRecursively();
+}
+void FrameViewServices::didAddOrRemoveViewportConstrainedObjects()
+{
+    if (RefPtr page = m_view.frame().page())
+        page->chrome().client().didAddOrRemoveViewportConstrainedObjects();
+}
+void FrameViewServices::setNeedsOneShotDrawingSynchronization()
+{
+    if (RefPtr page = m_view.frame().page())
+        page->chrome().client().setNeedsOneShotDrawingSynchronization();
+}
+bool FrameViewServices::hasParentFrame() const
+{
+    return !!m_view.frame().tree().parent();
+}
+std::optional<bool> FrameViewServices::ownerElementDarkAppearance() const
+{
+    RefPtr parent = m_view.frame().tree().parent();
+    if (!parent)
+        return std::nullopt;
+    RefPtr view = parent->virtualView();
+    if (!view)
+        return std::nullopt;
+    return view->appearanceOfOwnerElementOfChildFrame(m_view.frame()).contains(FrameOwnerElementAppearance::IsDark);
+}
+bool FrameViewServices::shouldUsePrintingLayout() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame && frame->shouldUsePrintingLayout();
+}
+std::optional<ScrollbarOverlayStyle> FrameViewServices::preferredScrollbarOverlayStyle() const
+{
+    if (RefPtr page = m_view.frame().page())
+        return page->chrome().client().preferredScrollbarOverlayStyle();
+    return std::nullopt;
+}
+void FrameViewServices::updateBackgroundRecursively(const std::optional<Color>& color)
+{
+    if (auto* view = localView()) view->updateBackgroundRecursively(color);
+}
+BoxSideSet FrameViewServices::calculateExtendedBackgroundMode() const
+{
+    return localView() ? localView()->calculateExtendedBackgroundMode() : BoxSideSet { };
+}
+void FrameViewServices::updateTilesForExtendedBackgroundMode(BoxSideSet mode)
+{
+    if (auto* view = localView()) view->updateTilesForExtendedBackgroundMode(mode);
+}
+void FrameViewServices::checkAndDispatchDidReachVisuallyNonEmptyState()
+{
+    if (auto* view = localView()) view->checkAndDispatchDidReachVisuallyNonEmptyState();
+}
+void FrameViewServices::detachCustomScrollbars()
+{
+    if (auto* view = localView()) view->detachCustomScrollbars();
+}
+bool FrameViewServices::hasFrameView() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame && frame->view();
+}
+void FrameViewServices::updateValidationBubbleStateIfNeeded()
+{
+    if (RefPtr page = m_view.frame().page())
+        page->updateValidationBubbleStateIfNeeded();
+}
+void FrameViewServices::applyRecursivelyWithVisibleRect(NOESCAPE const Function<void(LocalFrameViewBase&, const IntRect&)>& callback)
+{
+    if (auto* view = localView())
+        view->applyRecursivelyWithVisibleRect([&callback] (LocalFrameView& child, const IntRect& rect) {
+            callback(child, rect);
+        });
+}
+void FrameViewServices::resumeVisibleImageAnimations(const IntRect& rect)
+{
+    if (auto* view = localView()) view->resumeVisibleImageAnimations(rect);
+}
+void FrameViewServices::didChangeScrollOffset()
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    if (!frame)
+        return;
+    if (RefPtr page = frame->page())
+        page->pageOverlayController().didScrollFrame(*frame);
+    frame->loader().client().didChangeScrollOffset();
+}
+ScrollbarMode FrameViewServices::scrollingMode() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? frame->scrollingMode() : ScrollbarMode::Auto;
+}
 float FrameViewServices::deviceScaleFactor() const
 {
     return protectedPage()->deviceScaleFactor();

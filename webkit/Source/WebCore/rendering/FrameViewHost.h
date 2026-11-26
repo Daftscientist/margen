@@ -3,6 +3,8 @@
 #pragma once
 #include <WebCore/DoublePoint.h>
 #include <WebCore/InsetType.h>
+#include <WebCore/BoxSides.h>
+#include <WebCore/ScrollTypes.h>
 #include <WebCore/LayerHostingContextIdentifier.h>
 
 #include <memory>
@@ -38,6 +40,7 @@ enum class LayerTreeAsTextOptions : uint16_t;
 enum class FilterRenderingMode : uint8_t;
 
 enum class ScrollbarStyle : uint8_t;
+enum class ScrollbarOverlayStyle : uint8_t;
 class Frame; class GraphicsLayer; class GraphicsLayerFactory; class HTMLFrameOwnerElement; class LocalFrameViewBase;
 class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
 class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
@@ -56,6 +59,28 @@ public:
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
     virtual Document* document() const = 0;
+    virtual bool shouldUpdate() const = 0;
+    virtual FloatBoxExtent layoutViewportObscuredInsets() const = 0;
+    virtual const Settings& settings() const = 0;
+    virtual AtomString overrideMediaType() const = 0;
+    virtual void updateCanBlitOnScrollRecursively() = 0;
+    virtual void didAddOrRemoveViewportConstrainedObjects() = 0;
+    virtual void setNeedsOneShotDrawingSynchronization() = 0;
+    virtual bool hasParentFrame() const = 0;
+    virtual std::optional<bool> ownerElementDarkAppearance() const = 0;
+    virtual bool shouldUsePrintingLayout() const = 0;
+    virtual std::optional<ScrollbarOverlayStyle> preferredScrollbarOverlayStyle() const = 0;
+    virtual void updateBackgroundRecursively(const std::optional<Color>& color) = 0;
+    virtual BoxSideSet calculateExtendedBackgroundMode() const = 0;
+    virtual void updateTilesForExtendedBackgroundMode(BoxSideSet mode) = 0;
+    virtual void checkAndDispatchDidReachVisuallyNonEmptyState() = 0;
+    virtual void detachCustomScrollbars() = 0;
+    virtual bool hasFrameView() const = 0;
+    virtual void updateValidationBubbleStateIfNeeded() = 0;
+    virtual void applyRecursivelyWithVisibleRect(NOESCAPE const Function<void(LocalFrameViewBase&, const IntRect&)>& callback) = 0;
+    virtual void resumeVisibleImageAnimations(const IntRect& rect) = 0;
+    virtual void didChangeScrollOffset() = 0;
+    virtual ScrollbarMode scrollingMode() const = 0;
     virtual void forEachRenderedDescendantFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const = 0;
     virtual void forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const = 0;
     virtual void triggerRenderingUpdateForTesting() = 0;
