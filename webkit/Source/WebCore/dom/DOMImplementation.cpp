@@ -24,14 +24,13 @@
 
 #include "config.h"
 #include "DOMImplementation.h"
+#include "DocumentServicesProvider.h"
 
 #include "CSSStyleSheet.h"
 #include "ContentType.h"
 #include "DeprecatedGlobalSettings.h"
-#include "DocumentPage.h"
 #include "DocumentType.h"
 #include "Element.h"
-#include "FrameLoader.h"
 #include "HTMLBodyElement.h"
 #include "HTMLDocument.h"
 #include "HTMLHeadElement.h"
@@ -39,8 +38,6 @@
 #include "HTMLTitleElement.h"
 #include "Image.h"
 #include "ImageDocument.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
 #include "MIMETypeRegistry.h"
 #include "MediaQueryParser.h"
 #include "NameValidation.h"
@@ -84,9 +81,9 @@ static inline Ref<XMLDocument> createXMLDocument(const String& namespaceURI, con
     if (namespaceURI == SVGNames::svgNamespaceURI)
         document = SVGDocument::create(nullptr, settings, URL());
     else if (namespaceURI == HTMLNames::xhtmlNamespaceURI)
-        document = XMLDocument::createXHTML(nullptr, settings, URL());
+        document = XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings, URL());
     else
-        document = XMLDocument::create(nullptr, settings, URL());
+        document = XMLDocument::create(XMLDocument::HostConstruction { }, nullptr, settings, URL());
     document->setParserContentPolicy({ ParserContentPolicy::AllowScriptingContent });
     return document.releaseNonNull();
 }
@@ -101,7 +98,7 @@ ExceptionOr<Ref<XMLDocument>> DOMImplementation::createDocument(const AtomString
 
     RefPtr<Element> documentElement;
     if (!qualifiedName.isEmpty()) {
-        ASSERT(!document->window()); // If domWindow is not null, createElementNS could find CustomElementRegistry and arbitrary scripts.
+        ASSERT(!document->windowServices()); // If domWindow is not null, createElementNS could find CustomElementRegistry and arbitrary scripts.
         auto result = document->createElementNS(namespaceURI, qualifiedName);
         if (result.hasException())
             return result.releaseException();
@@ -151,55 +148,28 @@ Ref<HTMLDocument> DOMImplementation::createHTMLDocument(String&& title)
     return document;
 }
 
-Ref<Document> DOMImplementation::createDocument(const String& contentType, LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier)
+Ref<Document> DOMImplementation::createDocument(const String& contentType, LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
 {
-    // FIXME: Inelegant to have this here just because this is the home of DOM APIs for creating documents.
-    // This is internal, not a DOM API. Maybe we should put it in a new class called DocumentFactory,
-    // because of the analogy with HTMLElementFactory.
+    return createDocument(XMLDocument::HostConstruction { }, contentType, DocumentServicesProvider::current().hostForFrame(frame), settings, url, identifier);
+}
 
-    if (equalLettersIgnoringASCIICase(contentType, "text/html"_s))
-        return HTMLDocument::create(frame, settings, url, documentIdentifier);
+Ref<Document> DOMImplementation::createDocument(XMLDocument::HostConstruction tag, const String& contentType, DocumentHost* host, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier)
+{
+    if (host)
+        return host->createDocumentForMIMEType(contentType, settings, url, documentIdentifier);
+
     if (equalLettersIgnoringASCIICase(contentType, "application/xhtml+xml"_s))
-        return XMLDocument::createXHTML(frame, settings, url);
-    if (equalLettersIgnoringASCIICase(contentType, "text/plain"_s))
-        return TextDocument::create(frame, settings, url, documentIdentifier);
-
-#if ENABLE(PDFJS)
-    if (frame && settings.pdfJSViewerEnabled() && MIMETypeRegistry::isPDFMIMEType(contentType))
-        return PDFJSDocument::create(*frame, url);
-#endif
-
-    bool isImage = MIMETypeRegistry::isSupportedImageMIMEType(contentType);
-    if (frame && isImage && !MIMETypeRegistry::isPDFMIMEType(contentType))
-        return ImageDocument::create(*frame, url);
-
-    // The "image documents for subframe PDFs" mode will override a PDF plug-in.
-    if (frame && !frame->isMainFrame() && MIMETypeRegistry::isPDFMIMEType(contentType) && frame->settings().useImageDocumentForSubframePDF())
-        return ImageDocument::create(*frame, url);
-
-#if ENABLE(VIDEO)
-    if (MIMETypeRegistry::isSupportedMediaMIMEType(contentType))
-        return MediaDocument::create(frame, settings, url);
-#endif
-
-#if ENABLE(MODEL_ELEMENT)
-    if (MIMETypeRegistry::isUSDMIMEType(contentType) && DeprecatedGlobalSettings::modelDocumentEnabled())
-        return ModelDocument::create(frame, settings, url);
-#endif
-
-    if (frame && isImage)
-        return ImageDocument::create(*frame, url);
-    if (MIMETypeRegistry::isTextMIMEType(contentType))
-        return TextDocument::create(frame, settings, url, documentIdentifier);
+        return XMLDocument::createXHTML(tag, nullptr, settings, url);
+    if (MIMETypeRegistry::isTextMIMEType(contentType) && !equalLettersIgnoringASCIICase(contentType, "text/html"_s))
+        return TextDocument::create(nullptr, settings, url, documentIdentifier);
     if (equalLettersIgnoringASCIICase(contentType, "image/svg+xml"_s))
-        return SVGDocument::create(frame, settings, url);
+        return SVGDocument::create(nullptr, settings, url);
     if (MIMETypeRegistry::isXMLMIMEType(contentType)) {
-        auto document = XMLDocument::create(frame, settings, url);
+        auto document = XMLDocument::create(tag, nullptr, settings, url);
         document->overrideMIMEType(contentType);
         return document;
     }
-
-    return HTMLDocument::create(frame, settings, url, documentIdentifier);
+    return HTMLDocument::create(nullptr, settings, url, documentIdentifier);
 }
 
 }

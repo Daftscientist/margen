@@ -35,23 +35,19 @@
 #include "Document.h"
 #include "DocumentFragment.h"
 #include "DocumentInlines.h"
-#include "DocumentResourceLoader.h"
+#include "DocumentResourceRequester.h"
 #include "DocumentSecurityOrigin.h"
 #include "DocumentType.h"
 #include "ElementInlines.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLEntityParser.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLTemplateElement.h"
 #include "HTTPParsers.h"
-#include "LocalFrame.h"
 #include "MIMETypeRegistry.h"
 #include "NameValidation.h"
 #include "NodeDocument.h"
 #include "NodeInlines.h"
 #include "OriginAccessPatterns.h"
-#include "Page.h"
 #include "ProcessingInstruction.h"
 #include "ResourceError.h"
 #include "ResourceResponse.h"
@@ -91,14 +87,14 @@ static inline bool shouldRenderInXMLTreeViewerMode(Document& document)
     if (document.transformSourceDocument())
         return false;
 
-    RefPtr frame = document.frame();
-    if (!frame)
+    RefPtr host = document.host();
+    if (!host)
         return false;
 
-    if (!frame->settings().developerExtrasEnabled())
+    if (!document.settings().developerExtrasEnabled())
         return false;
 
-    if (frame->tree().parent())
+    if (!host->isMainFrame())
         return false; // This document is not in a top frame
 
     return true;
@@ -146,7 +142,7 @@ static int matchFunc(const char*)
 {
     // Only match loads initiated due to uses of libxml2 from within XMLDocumentParser to avoid
     // interfering with client applications that also use libxml2.  http://bugs.webkit.org/show_bug.cgi?id=17353
-    return XMLDocumentParserScope::currentCachedResourceLoader() && libxmlLoaderThread == &Thread::currentSingleton();
+    return XMLDocumentParserScope::currentResourceRequester() && libxmlLoaderThread == &Thread::currentSingleton();
 }
 
 class OffsetBuffer {
@@ -229,7 +225,7 @@ static bool shouldAllowExternalLoad(const URL& url)
 
     // This will crash due a missing XMLDocumentParserScope object in WebKit, or when
     // a non-WebKit, in-process framework/library uses libxml2 off the main thread.
-    ASSERT(!!XMLDocumentParserScope::currentCachedResourceLoader());
+    ASSERT(!!XMLDocumentParserScope::currentResourceRequester());
 
     // The libxml doesn't give us a lot of context for deciding whether to
     // allow this request.  In the worst case, this load could be for an
@@ -237,11 +233,11 @@ static bool shouldAllowExternalLoad(const URL& url)
     // retrieved content.  If we had more context, we could potentially allow
     // the parser to load a DTD.  As things stand, we take the conservative
     // route and allow same-origin requests only.
-    RefPtr currentCachedResourceLoader = XMLDocumentParserScope::currentCachedResourceLoader().get();
-    if (!currentCachedResourceLoader || !currentCachedResourceLoader->document())
+    RefPtr currentResourceRequester = XMLDocumentParserScope::currentResourceRequester().get();
+    if (!currentResourceRequester || !currentResourceRequester->document())
         return false;
-    if (!protect(protect(currentCachedResourceLoader->document())->securityOrigin())->canRequest(url, OriginAccessPatternsForWebProcess::singleton())) {
-        currentCachedResourceLoader->printAccessDeniedMessage(url);
+    if (!protect(protect(currentResourceRequester->document())->securityOrigin())->canRequest(url, OriginAccessPatternsForWebProcess::singleton())) {
+        currentResourceRequester->printAccessDeniedMessage(url);
         return false;
     }
 
@@ -250,14 +246,14 @@ static bool shouldAllowExternalLoad(const URL& url)
 
 static void* openFunc(const char* uri)
 {
-    ASSERT(XMLDocumentParserScope::currentCachedResourceLoader());
+    ASSERT(XMLDocumentParserScope::currentResourceRequester());
     ASSERT(libxmlLoaderThread == &Thread::currentSingleton());
 
-    RefPtr cachedResourceLoader = XMLDocumentParserScope::currentCachedResourceLoader().get();
-    if (!cachedResourceLoader)
+    RefPtr resourceRequester = XMLDocumentParserScope::currentResourceRequester().get();
+    if (!resourceRequester)
         return &globalDescriptor;
 
-    RefPtr document = cachedResourceLoader->document();
+    RefPtr document = resourceRequester->document();
     // Same logic as Document::completeURL(). Keep them in sync.
     auto* encoding = (document && document->decoder()) ? protect(document->decoder())->encodingForURLParsing() : nullptr;
     URL url(document ? document->fallbackBaseURL() : URL(), String::fromLatin1(uri), encoding);
@@ -269,15 +265,10 @@ static void* openFunc(const char* uri)
     RefPtr<SharedBuffer> data;
 
     {
-        ResourceError error;
         XMLDocumentParserScope scope(nullptr);
         // FIXME: We should restore the original global error handler as well.
 
-        if (cachedResourceLoader->frame()) {
-            FetchOptions options;
-            options.mode = FetchOptions::Mode::SameOrigin;
-            options.credentials = FetchOptions::Credentials::Include;
-            cachedResourceLoader->frame()->loader().loadResourceSynchronously(URL { url }, ClientCredentialPolicy::MayAskClientForCredentials, options, { }, error, response, data);
+        if (resourceRequester->loadXMLExternalEntity(url, response, data)) {
 
             if (response.url().isEmpty()) {
                 if (document)
@@ -455,7 +446,7 @@ void XMLDocumentParser::doWrite(const String& parseString)
         // keep this alive until this function is done.
         Ref<XMLDocumentParser> protectedThis(*this);
 
-        XMLDocumentParserScope scope(&protect(document())->cachedResourceLoader());
+        XMLDocumentParserScope scope(&protect(document())->resourceRequester());
 
         // FIXME: Can we parse 8-bit strings directly as Latin-1 instead of upconverting to UTF-16?
         switchToUTF16(context->context());
@@ -1142,7 +1133,7 @@ void XMLDocumentParser::doEnd()
         if (m_context) {
             // Tell libxml we're done.
             {
-                XMLDocumentParserScope scope(&protect(document())->cachedResourceLoader());
+                XMLDocumentParserScope scope(&protect(document())->resourceRequester());
                 xmlParseChunk(context(), nullptr, 0, 1);
             }
 
@@ -1160,7 +1151,7 @@ void XMLDocumentParser::doEnd()
         XMLTreeViewer xmlTreeViewer(*document);
         xmlTreeViewer.transformDocumentToTreeView();
     } else if (m_sawXSLTransform) {
-        xmlDocPtr doc = xmlDocPtrForString(protect(document->cachedResourceLoader()), m_originalSourceForTransform.toString(), document->url().string());
+        xmlDocPtr doc = xmlDocPtrForString(protect(document->resourceRequester()), m_originalSourceForTransform.toString(), document->url().string());
         document->setTransformSource(makeUnique<TransformSource>(doc));
 
         document->setParsing(false); // Make the document think it's done, so it will apply XSL stylesheets.
@@ -1184,7 +1175,7 @@ static inline const char* NODELETE nativeEndianUTF16Encoding()
     return BOMHighByte == 0xFF ? "UTF-16LE" : "UTF-16BE";
 }
 
-xmlDocPtr xmlDocPtrForString(CachedResourceLoader& cachedResourceLoader, const String& source, const String& url)
+xmlDocPtr xmlDocPtrForString(ResourceRequester& resourceRequester, const String& source, const String& url)
 {
     if (source.isEmpty())
         return nullptr;
@@ -1201,7 +1192,7 @@ xmlDocPtr xmlDocPtrForString(CachedResourceLoader& cachedResourceLoader, const S
     if (sizeInBytes > std::numeric_limits<int>::max())
         return nullptr;
 
-    XMLDocumentParserScope scope(&cachedResourceLoader, errorFunc);
+    XMLDocumentParserScope scope(&resourceRequester, errorFunc);
     return xmlReadMemory(characters.data(), static_cast<int>(sizeInBytes), url.latin1().data(), encoding, XSLT_PARSE_OPTIONS);
 }
 #endif
@@ -1242,7 +1233,7 @@ bool XMLDocumentParser::appendFragmentSource(const String& chunk)
         return false;
 
     initializeParserContext(chunkAsUTF8);
-    XMLDocumentParserScope scope(&protect(document())->cachedResourceLoader());
+    XMLDocumentParserScope scope(&protect(document())->resourceRequester());
     xmlParseContent(context());
     endDocument(); // Close any open text nodes.
 
@@ -1288,7 +1279,7 @@ static void attributesStartElementNsHandler(void* closure, const xmlChar* xmlLoc
     }
 }
 
-std::optional<HashMap<String, String>> parseAttributes(CachedResourceLoader& cachedResourceLoader, const String& string)
+std::optional<HashMap<String, String>> parseAttributes(ResourceRequester& resourceRequester, const String& string)
 {
     auto parseString = makeString("<?xml version=\"1.0\"?><attrs "_s, string, " />"_s);
 
@@ -1301,7 +1292,7 @@ std::optional<HashMap<String, String>> parseAttributes(CachedResourceLoader& cac
 
     auto parser = XMLParserContext::createStringParser(&sax, &attributes);
 
-    XMLDocumentParserScope scope(&cachedResourceLoader);
+    XMLDocumentParserScope scope(&resourceRequester);
     // FIXME: Can we parse 8-bit strings directly as Latin-1 instead of upconverting to UTF-16?
     xmlParseChunk(parser->context(), reinterpret_cast<const char*>(StringView(parseString).upconvertedCharacters().get()), parseString.length() * sizeof(char16_t), 1);
 

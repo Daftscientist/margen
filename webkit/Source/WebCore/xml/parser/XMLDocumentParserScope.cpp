@@ -26,36 +26,38 @@
 #include "config.h"
 #include "XMLDocumentParserScope.h"
 
-#include "CachedResourceLoader.h"
+#include "Document.h"
+#include "ResourceRequester.h"
+#include <wtf/NeverDestroyed.h>
 #include "XMLDocumentParser.h"
 
 namespace WebCore {
 
-WeakPtr<CachedResourceLoader>& XMLDocumentParserScope::currentCachedResourceLoader()
+WeakPtr<ResourceRequester>& XMLDocumentParserScope::currentResourceRequester()
 {
-    static NeverDestroyed<WeakPtr<CachedResourceLoader>> currentCachedResourceLoader;
-    return currentCachedResourceLoader;
+    static NeverDestroyed<WeakPtr<ResourceRequester>> currentResourceRequester;
+    return currentResourceRequester;
 }
 
 #if ENABLE(XSLT)
-XMLDocumentParserScope::XMLDocumentParserScope(CachedResourceLoader* cachedResourceLoader)
-    : XMLDocumentParserScope(cachedResourceLoader, xmlGenericError, xmlStructuredError, xmlGenericErrorContext, xmlStructuredErrorContext)
+XMLDocumentParserScope::XMLDocumentParserScope(ResourceRequester* resourceRequester)
+    : XMLDocumentParserScope(resourceRequester, xmlGenericError, xmlStructuredError, xmlGenericErrorContext, xmlStructuredErrorContext)
 {
 }
 #else
-XMLDocumentParserScope::XMLDocumentParserScope(CachedResourceLoader* cachedResourceLoader)
-    : m_oldCachedResourceLoader(currentCachedResourceLoader())
+XMLDocumentParserScope::XMLDocumentParserScope(ResourceRequester* resourceRequester)
+    : m_oldResourceRequester(currentResourceRequester())
 {
     initializeXMLParser();
     m_oldEntityLoader = xmlGetExternalEntityLoader();
-    currentCachedResourceLoader() = cachedResourceLoader;
+    currentResourceRequester() = resourceRequester;
     xmlSetExternalEntityLoader(WebCore::externalEntityLoader);
 }
 #endif // ENABLE(XSLT)
 
 #if ENABLE(XSLT)
-XMLDocumentParserScope::XMLDocumentParserScope(CachedResourceLoader* cachedResourceLoader, xmlGenericErrorFunc genericErrorFunc, xmlStructuredErrorFunc structuredErrorFunc, void* genericErrorContext, void* structuredErrorContext)
-    : m_oldCachedResourceLoader(currentCachedResourceLoader())
+XMLDocumentParserScope::XMLDocumentParserScope(ResourceRequester* resourceRequester, xmlGenericErrorFunc genericErrorFunc, xmlStructuredErrorFunc structuredErrorFunc, void* genericErrorContext, void* structuredErrorContext)
+    : m_oldResourceRequester(currentResourceRequester())
     , m_oldGenericErrorFunc(xmlGenericError)
     , m_oldStructuredErrorFunc(xmlStructuredError)
     , m_oldGenericErrorContext(xmlGenericErrorContext)
@@ -63,7 +65,7 @@ XMLDocumentParserScope::XMLDocumentParserScope(CachedResourceLoader* cachedResou
 {
     initializeXMLParser();
     m_oldEntityLoader = xmlGetExternalEntityLoader();
-    currentCachedResourceLoader() = cachedResourceLoader;
+    currentResourceRequester() = resourceRequester;
     xmlSetExternalEntityLoader(WebCore::externalEntityLoader);
     if (genericErrorFunc)
         xmlSetGenericErrorFunc(genericErrorContext, genericErrorFunc);
@@ -74,7 +76,7 @@ XMLDocumentParserScope::XMLDocumentParserScope(CachedResourceLoader* cachedResou
 
 XMLDocumentParserScope::~XMLDocumentParserScope()
 {
-    currentCachedResourceLoader() = m_oldCachedResourceLoader;
+    currentResourceRequester() = m_oldResourceRequester;
     xmlSetExternalEntityLoader(m_oldEntityLoader);
 #if ENABLE(XSLT)
     xmlSetGenericErrorFunc(m_oldGenericErrorContext, m_oldGenericErrorFunc);
