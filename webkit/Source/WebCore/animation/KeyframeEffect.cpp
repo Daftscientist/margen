@@ -637,7 +637,6 @@ bool KeyframeEffect::forceLayoutIfNeeded()
         return false;
 
     ASSERT(document());
-    RefPtr host = document()->host();
     RefPtr frameView = document()->frameView();
     if (!frameView)
         return false;

@@ -77,7 +77,6 @@ bool MediaQueryEvaluator::evaluate(const MediaQuery& query) const
         if (!document)
             return m_staticMediaConditionResult;
 
-        RefPtr host = document->host();
         if (!document->frameView() || !document->documentElement())
             return EvaluationResult::Unknown;
 
