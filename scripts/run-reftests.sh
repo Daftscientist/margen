@@ -7,5 +7,5 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 [ -d third_party/wpt/.git ] || scripts/fetch-wpt.sh
-[ -f build/reftests/manifest.jsonl ] || python3 -I scripts/reftest-manifest.py
+[ build/reftests/manifest.jsonl -nt scripts/reftest-manifest.py ] || python3 -I scripts/reftest-manifest.py
 exec python3 -I scripts/run-reftests.py "$@"
