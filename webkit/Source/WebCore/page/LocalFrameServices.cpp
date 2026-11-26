@@ -77,6 +77,27 @@ LocalFrame* LocalFrameServices::localFrame() const
     return &m_frame;
 }
 
+Document* LocalFrameServices::currentDocument() const
+{
+    return m_frame.document();
+}
+String LocalFrameServices::displayStringModifiedByEncoding(const String& text) const
+{
+    return m_frame.displayStringModifiedByEncoding(text);
+}
+bool LocalFrameServices::hasLocalDataForURL(const URL& url) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->hasLocalDataForURL(url);
+}
+VisiblePosition LocalFrameServices::visiblePositionForPoint(const IntPoint& point) const
+{
+    return m_frame.visiblePositionForPoint(point);
+}
+std::optional<SimpleRange> LocalFrameServices::rangeForPoint(const IntPoint& point)
+{
+    return m_frame.rangeForPoint(point);
+}
 bool LocalFrameServices::isMainFrame() const
 {
     return m_frame.isMainFrame();

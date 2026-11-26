@@ -21,6 +21,7 @@
 #include <WebCore/LinkDecorationFilteringTrigger.h>
 #include <WebCore/ReferrerPolicy.h>
 #include <WebCore/SandboxFlags.h>
+#include <WebCore/SimpleRange.h>
 #include <pal/SessionID.h>
 
 
@@ -39,6 +40,8 @@ enum class UserInterfaceLayoutDirection : bool;
 enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
+class IntPoint;
+class VisiblePosition;
 
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
@@ -55,6 +58,13 @@ public:
     virtual DocumentInteraction& interaction() = 0;
     virtual LocalFrameViewBase* frameView() const = 0;              // replaces document.view() below page
     virtual LocalFrame* localFrame() const = 0;                     // opaque back pointer for Document::frame(); never dereferenced below page
+
+    // Frame-dependent hit-test and text-display services.
+    virtual Document* currentDocument() const = 0;
+    virtual String displayStringModifiedByEncoding(const String&) const = 0;
+    virtual bool hasLocalDataForURL(const URL&) const = 0;
+    virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const = 0;
+    virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;
 
     // --- position in the frame tree ---
     virtual bool isMainFrame() const = 0;
