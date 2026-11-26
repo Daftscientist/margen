@@ -945,7 +945,7 @@ void RenderElement::styleWillChange(Style::Difference diff, const Style::Compute
 
         if (visibilityChanged || inertChanged) {
             Ref document = this->document();
-            if (auto* sink = axSink())
+            if (CheckedPtr sink = document->axSink())
                 sink->onInertOrVisibilityChange(*this);
         }
 
@@ -2628,7 +2628,9 @@ static RenderObject::BlockContentHeightType includeNonFixedHeight(const RenderOb
 
 void RenderElement::adjustComputedFontSizesOnBlocks(float size, float visibleWidth)
 {
-    Ref document = this->document();
+    RefPtr document = view().frameView().frame().document();
+    if (!document)
+        return;
 
     Vector<int> depthStack;
     int currentDepth = 0;
@@ -2656,7 +2658,9 @@ void RenderElement::adjustComputedFontSizesOnBlocks(float size, float visibleWid
 
 void RenderElement::resetTextAutosizing()
 {
-    Ref document = this->document();
+    RefPtr document = view().frameView().frame().document();
+    if (!document)
+        return;
 
     LOG(TextAutosizing, "RenderElement::resetTextAutosizing()");
 
