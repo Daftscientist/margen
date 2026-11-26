@@ -1578,6 +1578,19 @@ CachedResourceLoader::RevalidationPolicy CachedResourceLoader::determineRevalida
     return Use;
 }
 
+bool CachedResourceLoader::loadXMLExternalEntity(const URL& url, ResourceResponse& response, RefPtr<SharedBuffer>& data)
+{
+    RefPtr frame = this->frame();
+    if (!frame)
+        return false;
+    ResourceError error;
+    FetchOptions options;
+    options.mode = FetchOptions::Mode::SameOrigin;
+    options.credentials = FetchOptions::Credentials::Include;
+    frame->loader().loadResourceSynchronously(URL { url }, ClientCredentialPolicy::MayAskClientForCredentials, options, { }, error, response, data);
+    return true;
+}
+
 void CachedResourceLoader::printAccessDeniedMessage(const URL& url) const
 {
     if (url.isNull())

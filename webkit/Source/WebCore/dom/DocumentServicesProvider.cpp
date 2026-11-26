@@ -97,6 +97,8 @@ public:
     ResourceErrorOr<Ref<CachedXSLStyleSheet>> requestXSLStyleSheet(CachedResourceRequest&& arg0) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
 #endif
     ResourceErrorOr<Ref<CachedResource>> requestLinkResource(CachedResourceType arg0, CachedResourceRequest&& arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+    void printAccessDeniedMessage(const URL&) const final { }
+    bool loadXMLExternalEntity(const URL&, ResourceResponse&, RefPtr<SharedBuffer>&) final { return false; }
     CachedResource* cachedResource(const URL& arg0) const final { return { }; }
     bool imagesEnabled() const final { return { }; }
     bool autoLoadImages() const final { return { }; }
