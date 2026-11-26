@@ -77,7 +77,7 @@ bool FrameViewServices::frameOwnerContentIsSameOriginDomain(const HTMLFrameOwner
     if (!contentFrame)
         return false;
     RefPtr origin = contentFrame->frameDocumentSecurityOrigin();
-    return origin && protect(document.securityOrigin())->isSameOriginDomain(*origin);
+    return origin && protect(protect(document)->securityOrigin())->isSameOriginDomain(*origin);
 }
 bool FrameViewServices::isMainFrame() const
 {
