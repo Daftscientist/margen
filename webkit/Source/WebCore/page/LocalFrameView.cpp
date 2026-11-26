@@ -501,7 +501,7 @@ Ref<Scrollbar> LocalFrameView::createScrollbar(ScrollbarOrientation orientation)
     // FIXME: Seems bad to do this for cross-origin frames.
     RefPtr frameRenderer = m_frame->ownerRenderer();
     if (frameRenderer && frameRenderer->style().usesLegacyScrollbarStyle())
-        return RenderScrollbar::createCustomScrollbar(*this, orientation, nullptr, m_frame.ptr());
+        return RenderScrollbar::createCustomScrollbar(*this, orientation, nullptr, this);
 
     // Nobody set a custom style, so we just use a native scrollbar.
     return Scrollbar::createNativeScrollbar(*this, orientation, scrollbarWidthStyle());
