@@ -26,19 +26,13 @@
 #include "RenderElement.h"
 #include <wtf/ZippedRange.h>
 
-#include "AXObjectCache.h"
 #include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
 #include "ContentVisibilityDocumentState.h"
-#include "DocumentPage.h"
-#include "DocumentResourceLoader.h"
 #include "DocumentView.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
-#include "EventHandler.h"
-#include "FocusController.h"
-#include "FrameSelection.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
@@ -51,11 +45,9 @@
 #include "InlineWalker.h"
 #include "LayoutElementBox.h"
 #include "LayoutIntegrationLineLayout.h"
-#include "LocalFrame.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "Logging.h"
 #include "OutlinePainter.h"
-#include "Page.h"
 #include "PathUtilities.h"
 #include "ReferencedSVGResources.h"
 #include "RenderBlock.h"
@@ -953,8 +945,8 @@ void RenderElement::styleWillChange(Style::Difference diff, const Style::Compute
 
         if (visibilityChanged || inertChanged) {
             Ref document = this->document();
-            if (CheckedPtr cache = document->existingAXObjectCache())
-                cache->onInertOrVisibilityChange(*this);
+            if (auto* sink = axSink())
+                sink->onInertOrVisibilityChange(*this);
         }
 
         // Keep layer hierarchy visibility bits up to date if visibility or skipped content state changes.
@@ -981,7 +973,7 @@ void RenderElement::styleWillChange(Style::Difference diff, const Style::Compute
             bool wasEditable = m_style.usedUserModify() != UserModify::ReadOnly;
             bool isEditable = newStyle.usedUserModify() != UserModify::ReadOnly;
             if (wasEditable != isEditable)
-                return protect(page())->shouldBuildEditableRegion();
+                return viewHost().shouldBuildEditableRegion();
 #endif
             return false;
         };
@@ -1144,7 +1136,7 @@ void RenderElement::styleDidChange(Style::Difference diff, const Style::Computed
 
 #if !PLATFORM(IOS_FAMILY)
     if (oldStyle && oldStyle->cursor() != style().cursor())
-        frame().eventHandler().scheduleCursorUpdate();
+        interaction().scheduleCursorUpdate();
 #endif
 
     bool hadOutlineAuto = oldStyle && oldStyle->outlineStyle() == OutlineStyle::Auto;
@@ -1818,8 +1810,8 @@ bool RenderElement::isVisibleInViewport() const
 
 bool RenderElement::useSystemDarkAppearance() const
 {
-    if (RefPtr page = document().page())
-        return page->useDarkAppearance();
+    if (const auto* environment = document().styleEnvironment())
+        return environment->useDarkAppearance();
     return false;
 }
 
@@ -1854,14 +1846,14 @@ void RenderElement::notifyFinished(CachedResource& resource, const NetworkLoadMe
     if (auto* cachedImage = dynamicDowncast<CachedImage>(resource))
         imageContentChanged(*cachedImage);
 
-    protect(protect(document())->cachedResourceLoader())->notifyFinished(resource);
+    protect(protect(document())->resourceRequester())->notifyFinished(resource);
 }
 
 bool RenderElement::allowsAnimation() const
 {
     if (RefPtr imageElement = dynamicDowncast<HTMLImageElement>(element()))
         return imageElement->allowsAnimation();
-    return page().imageAnimationEnabled();
+    return viewHost().imageAnimationEnabled();
 }
 
 void RenderElement::didRemoveCachedImageClient(CachedImage& cachedImage)
@@ -1897,8 +1889,8 @@ void RenderElement::imageContentChanged(CachedImage& cachedImage)
 
 void RenderElement::scheduleRenderingUpdateForImage(CachedImage&)
 {
-    if (RefPtr page = document().page())
-        page->scheduleRenderingUpdate(RenderingUpdateStep::Images);
+    if (RefPtr host = document().host())
+        host->scheduleRenderingUpdate(RenderingUpdateStep::Images);
 }
 
 bool RenderElement::repaintForPausedImageAnimationsIfNeeded(const IntRect& visibleRect, CachedImage& cachedImage)
@@ -2018,7 +2010,7 @@ Color RenderElement::selectionColor() const
         return color;
     }
 
-    if (frame().selection().isFocusedAndActive())
+    if (editing().isFocusedAndActive())
         return theme().activeSelectionForegroundColor(styleColorOptions());
     return theme().inactiveSelectionForegroundColor(styleColorOptions());
 }
@@ -2056,7 +2048,7 @@ Color RenderElement::selectionBackgroundColor() const
     if (style().usedUserSelect() == UserSelect::None)
         return Color();
 
-    if (frame().selection().shouldShowBlockCursor() && frame().selection().isCaret())
+    if (editing().shouldShowBlockCursor() && editing().selection().isCaret())
         return theme().transformSelectionBackgroundColor(style().visitedDependentColorApplyingColorFilter(), styleColorOptions());
 
     auto pseudoStyleCandidate = this;
@@ -2069,7 +2061,7 @@ Color RenderElement::selectionBackgroundColor() const
             return theme().transformSelectionBackgroundColor(pseudoStyle->visitedDependentBackgroundColorApplyingColorFilter(), styleColorOptions());
     }
 
-    if (frame().selection().isFocusedAndActive())
+    if (editing().isFocusedAndActive())
         return theme().activeSelectionBackgroundColor(styleColorOptions());
     return theme().inactiveSelectionBackgroundColor(styleColorOptions());
 }
@@ -2636,9 +2628,7 @@ static RenderObject::BlockContentHeightType includeNonFixedHeight(const RenderOb
 
 void RenderElement::adjustComputedFontSizesOnBlocks(float size, float visibleWidth)
 {
-    RefPtr document = view().frameView().frame().document();
-    if (!document)
-        return;
+    Ref document = this->document();
 
     Vector<int> depthStack;
     int currentDepth = 0;
@@ -2666,9 +2656,7 @@ void RenderElement::adjustComputedFontSizesOnBlocks(float size, float visibleWid
 
 void RenderElement::resetTextAutosizing()
 {
-    RefPtr document = view().frameView().frame().document();
-    if (!document)
-        return;
+    Ref document = this->document();
 
     LOG(TextAutosizing, "RenderElement::resetTextAutosizing()");
 

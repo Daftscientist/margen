@@ -35,7 +35,6 @@
 #include "CSSFontSelector.h"
 #include "Document.h"
 #include "EditingInlines.h"
-#include "EventHandler.h"
 #include "FloatQuad.h"
 #include "FloatRoundedRect.h"
 #include "FloatingObjects.h"
@@ -59,9 +58,7 @@
 #include "InlineRunAndOffset.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LegacyRenderSVGResourceClipper.h"
-#include "LocalFrame.h"
 #include "LocalFrameViewInlines.h"
-#include "Page.h"
 #include "PaintInfo.h"
 #include "PositionedLayoutConstraints.h"
 #include "RenderBlockFlowInlines.h"
@@ -178,8 +175,8 @@ RenderBox::~RenderBox() = default;
 
 void RenderBox::willBeDestroyed()
 {
-    if (frame().eventHandler().autoscrollRenderer() == this)
-        frame().eventHandler().stopAutoscrollTimer(true);
+    if (interaction().autoscrollRenderer() == this)
+        interaction().stopAutoscrollTimer(true);
 
     if (hasInitializedStyle()) {
         if (!style().scrollSnapAlign().isNone())
@@ -668,10 +665,7 @@ void RenderBox::resetLogicalHeightBeforeLayoutIfNeeded()
 
 static void setupWheelEventMonitor(RenderLayerScrollableArea& scrollableArea)
 {
-    Ref page = scrollableArea.layer().renderer().page();
-    if (!page->isMonitoringWheelEvents())
-        return;
-    scrollableArea.scrollAnimator().setWheelEventTestMonitor(page->wheelEventTestMonitor());
+    scrollableArea.layer().renderer().viewHost().attachWheelEventTestMonitorIfNeeded(scrollableArea.scrollAnimator());
 }
 
 void RenderBox::setScrollLeft(int newLeft, const ScrollPositionChangeOptions& options)
