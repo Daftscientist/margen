@@ -32,6 +32,7 @@
 #include "Editing.h"
 #include "FloatRect.h"
 #include "LegacyRenderSVGModelObject.h"
+#include "LocalFrameInlines.h"
 #include "LocalFrameView.h"
 #include "Logging.h"
 #include "Quirks.h"
