@@ -13,6 +13,11 @@
 #include <wtf/MonotonicTime.h>
 #include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/Seconds.h>
+#include <WebCore/BoxExtents.h>
+#include <WebCore/FloatSize.h>
+#include <WebCore/DragImage.h>
+#include <WebCore/SharedStringHash.h>
+#include <WebCore/ScriptExecutionContextIdentifier.h>
 #include <WebCore/FrameIdentifier.h>
 #include <WebCore/PageIdentifier.h>
 #include <WebCore/FrameLoadState.h>
@@ -39,6 +44,9 @@ enum class UserInterfaceLayoutDirection : bool;
 enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
+class ImageBuffer; class RenderLayerModelObject; class LayoutSize; class LayoutRect;
+class Page; class IntersectionObserver; class Settings; class Pasteboard; enum class WebContentReadingPolicy : bool;
+struct ScrollToOptions; enum class ScrollClamping : bool; enum class ScrollSnapPointSelectionMethod : uint8_t; enum class SelectionRevealMode : uint8_t;
 
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
@@ -49,6 +57,16 @@ class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
     virtual ~DocumentHost() = default;
 
+    virtual Ref<Document> createDocumentForMIMEType(const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) = 0;
+
+    virtual void cancelScheduledScrolls() = 0;
+    virtual void scheduleScrollToFocusedElement(SelectionRevealMode) = 0;
+    virtual void scrollWindowTo(const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize>) = 0;
+    virtual String filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const = 0;
+    virtual String readPasteboardMarkup(Pasteboard& pasteboard, WebContentReadingPolicy policy) = 0;
+    virtual DragImageRef createDragImageForElement(Ref<Element>&& element) = 0;
+    virtual bool isAssociatedWithPage(const Page*) const = 0;
+    virtual RefPtr<ImageBuffer> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) = 0;
     // --- sibling services (same lifetime as the host; do not store) ---
     virtual const StyleEnvironment& styleEnvironment() const = 0;
     virtual DocumentUIClient& uiClient() = 0;
@@ -116,6 +134,21 @@ public:
     virtual void scheduleRefreshIfNeeded(Document&, const String& content, IsMetaRefresh) = 0;
     virtual void prefetch(const URL&, const Vector<String>& tags, std::optional<ReferrerPolicy>, bool lowPriority) = 0;
     virtual URL applyLinkDecorationFiltering(const URL&, LinkDecorationFilteringTrigger) const = 0;
+
+    virtual bool updateIntersectionObservations(IntersectionObserver&) = 0;
+
+    // DOM consumers of page data and frame-tree traversal.
+    virtual FloatBoxExtent unobscuredSafeAreaInsets() const = 0;
+    virtual FloatBoxExtent fullscreenInsets() const = 0;
+    virtual Seconds fullscreenAutoHideDuration() const = 0;
+    virtual String userStyleSheet() const = 0;
+    virtual bool isLinkVisited(SharedStringHash, const URL& baseURL, const AtomString& attribute) const = 0;
+    virtual void forEachAncestorDocument(NOESCAPE const Function<void(Document&)>&) const = 0;
+    virtual void forEachDocumentInPage(NOESCAPE const Function<void(Document&)>&) const = 0;
+    virtual void recordUserInteractionInAncestors(MonotonicTime) = 0;
+    virtual void setUserDidInteractWithPageExcludingForcedUserGestures(bool) = 0;
+    virtual void didSetVisibilityAdjustment() = 0;
+    virtual bool hasEverSetVisibilityAdjustment() const = 0;
 
     // --- page facts ---
     virtual PAL::SessionID sessionID() const = 0;

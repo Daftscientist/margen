@@ -26,6 +26,15 @@ public:
     void bindDocument(Document&) final;
     void unbindDocument(Document&) final;
     Vector<Ref<Document>> boundDocuments() const; // LocalFrame delivers the document lifecycle callbacks to these
+    Ref<Document> createDocumentForMIMEType(const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) final;
+    void cancelScheduledScrolls() final;
+    void scheduleScrollToFocusedElement(SelectionRevealMode) final;
+    void scrollWindowTo(const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize>) final;
+    String filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const final;
+    String readPasteboardMarkup(Pasteboard& pasteboard, WebContentReadingPolicy policy) final;
+    DragImageRef createDragImageForElement(Ref<Element>&& element) final;
+    bool isAssociatedWithPage(const Page*) const final;
+    RefPtr<ImageBuffer> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) final;
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
@@ -72,6 +81,19 @@ public:
     void scheduleRefreshIfNeeded(Document& arg0, const String& arg1, IsMetaRefresh arg2) final;
     void prefetch(const URL& arg0, const Vector<String>& arg1, std::optional<ReferrerPolicy> arg2, bool arg3) final;
     URL applyLinkDecorationFiltering(const URL& arg0, LinkDecorationFilteringTrigger arg1) const final;
+    FloatBoxExtent unobscuredSafeAreaInsets() const final;
+    FloatBoxExtent fullscreenInsets() const final;
+    Seconds fullscreenAutoHideDuration() const final;
+    String userStyleSheet() const final;
+    bool isLinkVisited(SharedStringHash, const URL& baseURL, const AtomString& attribute) const final;
+    void forEachAncestorDocument(NOESCAPE const Function<void(Document&)>&) const final;
+    void forEachDocumentInPage(NOESCAPE const Function<void(Document&)>&) const final;
+    void recordUserInteractionInAncestors(MonotonicTime) final;
+    void setUserDidInteractWithPageExcludingForcedUserGestures(bool) final;
+    void didSetVisibilityAdjustment() final;
+    bool hasEverSetVisibilityAdjustment() const final;
+
+    bool updateIntersectionObservations(IntersectionObserver&) final;
     PAL::SessionID sessionID() const final;
     bool usesEphemeralSession() const final;
     bool canUseCredentialStorage() const final;
@@ -158,6 +180,11 @@ public:
     void wheelEventHandlersChanged(bool arg0) final;
     void didInvalidateDocumentMarkerRects() final;
     void imageOrMediaDocumentSizeChanged(const IntSize& arg0) final;
+    bool dispatchPointerEventIfNeeded(Element&, const MouseEvent&, const PlatformMouseEvent&, bool& didNotSwallowEvent) final;
+    Element* focusedFrameOwnerElement() const final;
+#if ENABLE(CONTEXT_MENUS)
+    void handleContextMenuEvent(Event&) final;
+#endif
     bool isPageActive() const final;
     bool isPageFocused() const final;
     bool isFocusedDocument(const Document& arg0) const final;
