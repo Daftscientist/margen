@@ -101,6 +101,8 @@ public:
     virtual OptionSet<PaintBehavior> paintBehavior() const = 0;
     // Rendering-facing operations keep their existing page-view implementations
     // until P6 moves the corresponding state into this base.
+    virtual bool addScrollableArea(ScrollableArea*) = 0;
+    virtual bool removeScrollableArea(ScrollableArea*) = 0;
     virtual void addSlowRepaintObject(RenderElement&) = 0;
     virtual void addViewportConstrainedObject(RenderLayerModelObject&) = 0;
     virtual Color NODELETE baseBackgroundColor() const = 0;

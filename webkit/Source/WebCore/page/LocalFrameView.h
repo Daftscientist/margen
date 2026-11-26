@@ -547,9 +547,9 @@ public:
 
     typedef WeakHashSet<ScrollableArea> ScrollableAreaSet;
     // Returns whether the scrollable area has just been newly added.
-    WEBCORE_EXPORT bool addScrollableArea(ScrollableArea*);
+    WEBCORE_EXPORT bool addScrollableArea(ScrollableArea*) final;
     // Returns whether the scrollable area has just been removed.
-    WEBCORE_EXPORT bool removeScrollableArea(ScrollableArea*);
+    WEBCORE_EXPORT bool removeScrollableArea(ScrollableArea*) final;
     bool NODELETE containsScrollableArea(ScrollableArea*) const;
     const ScrollableAreaSet* scrollableAreas() const LIFETIME_BOUND { return m_scrollableAreas.get(); }
     
