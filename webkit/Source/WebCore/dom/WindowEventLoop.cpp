@@ -27,7 +27,7 @@
 #include "WindowEventLoop.h"
 
 #include "ContextDestructionObserverInlines.h"
-#include "DocumentPage.h"
+#include "Document.h"
 #include "HTMLSlotElement.h"
 #include "Microtasks.h"
 #include "MutationCallback.h"

@@ -29,9 +29,7 @@
 #include "ViewportArguments.h"
 
 #include "Document.h"
-#include "FrameDestructionObserverInlines.h"
 #include "IntSize.h"
-#include "LocalFrame.h"
 #include "ScriptableDocumentParser.h"
 #include "Settings.h"
 #include <wtf/text/MakeString.h>
@@ -374,7 +372,7 @@ static String viewportErrorMessage(ViewportErrorCode errorCode, StringView repla
 static void reportViewportWarning(Document& document, ViewportErrorCode errorCode, const String& message)
 {
     // FIXME: Why is this null check needed? Can't addConsoleMessage deal with this?
-    if (!document.frame())
+    if (!document.hasHost())
         return;
 
     // FIXME: This message should be moved off the console once a solution to https://bugs.webkit.org/show_bug.cgi?id=103274 exists.

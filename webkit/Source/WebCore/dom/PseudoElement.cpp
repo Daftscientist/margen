@@ -28,7 +28,7 @@
 #include "config.h"
 #include "PseudoElement.h"
 
-#include "DocumentPage.h"
+#include "Document.h"
 #include "KeyframeEffectStack.h"
 #include "PseudoElementUtilitiesInlines.h"
 #include "RenderElement.h"

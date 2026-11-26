@@ -29,9 +29,8 @@
 #include "ExtensionStyleSheets.h"
 
 #include "CSSStyleSheet.h"
-#include "DocumentPage.h"
+#include "Document.h"
 #include "Element.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLLinkElement.h"
 #include "HTMLStyleElement.h"
 #include "ProcessingInstruction.h"
@@ -77,11 +76,11 @@ CSSStyleSheet* ExtensionStyleSheets::pageUserSheet()
     if (m_pageUserSheet)
         return m_pageUserSheet.get();
     
-    RefPtr owningPage = m_document->page();
-    if (!owningPage)
+    RefPtr host = m_document->host();
+    if (!host)
         return nullptr;
     
-    String userSheetText = owningPage->userStyleSheet();
+    String userSheetText = host->userStyleSheet();
     if (userSheetText.isEmpty())
         return nullptr;
     
@@ -128,8 +127,8 @@ void ExtensionStyleSheets::updateInjectedStyleSheetCache() const
     m_injectedStyleSheetToSource.clear();
 
     Ref document = m_document;
-    RefPtr owningPage = document->page();
-    if (!owningPage)
+    RefPtr host = document->host();
+    if (!host)
         return;
 
     auto addStyleSheet = [&](const UserStyleSheet& userStyleSheet) {
