@@ -41,7 +41,6 @@
 #include "LayoutRepainter.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LineSelection.h"
-#include "LocalFrame.h"
 #include "PositionedLayoutConstraints.h"
 #include "PaintInfoInlines.h"
 #include "RenderBlock.h"
@@ -1072,7 +1071,7 @@ auto RenderReplaced::localRectsForRepaint(RepaintOutlineBounds repaintOutlineBou
 
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
-    overflowRect.move(view().frameView().layoutContext().layoutDelta());
+    overflowRect.move(layoutContext().layoutDelta());
 
     auto rects = RepaintRects { overflowRect };
     if (repaintOutlineBounds == RepaintOutlineBounds::Yes)
@@ -1086,7 +1085,7 @@ bool RenderReplaced::isContentLikelyVisibleInViewport()
     if (!isVisibleIgnoringGeometry())
         return false;
 
-    CheckedRef frameView = view().frameView();
+    CheckedRef frameView = *document().frameView();
     auto visibleRect = LayoutRect(frameView->windowToContents(frameView->windowClipRect()));
     auto contentRect = computeRectForRepaint(replacedContentRect(), nullptr);
 
@@ -1105,7 +1104,7 @@ bool RenderReplaced::shouldInvalidateContentWidths() const
 
 LayoutSize RenderReplaced::intrinsicSize() const
 {
-    if (!view().frameView().layoutContext().isInRenderTreeLayout()) {
+    if (!layoutContext().isInRenderTreeLayout()) {
         // 'contain' removes the natural aspect ratio / width / height only for the purposes of sizing and layout of the box.
         return m_intrinsicSize;
     }

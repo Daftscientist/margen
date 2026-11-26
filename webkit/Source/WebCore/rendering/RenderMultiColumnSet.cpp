@@ -30,7 +30,7 @@
 
 #include "BorderPainter.h"
 #include "HitTestResult.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "PaintInfo.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxFragmentInfo.h"
@@ -175,7 +175,7 @@ void RenderMultiColumnSet::setAndConstrainColumnHeight(LayoutUnit newHeight)
     // here.
     m_availableColumnHeight = m_computedColumnHeight;
     if (multiColumnFlow() && !multiColumnFlow()->progressionIsInline() && parent()->isRenderView()) {
-        int pageLength = view().frameView().pagination().pageLength;
+        int pageLength = document().frameView()->pagination().pageLength;
         if (pageLength)
             m_computedColumnHeight = pageLength;
     }
