@@ -45,7 +45,7 @@ InvalidImage::InvalidImage()
 {
 }
 
-void InvalidImage::load(CachedResourceLoader&, const ResourceLoaderOptions&)
+void InvalidImage::load(ResourceRequester&, const ResourceLoaderOptions&)
 {
 }
 

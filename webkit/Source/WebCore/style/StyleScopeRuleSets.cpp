@@ -35,14 +35,9 @@
 #include "CSSViewTransitionRule.h"
 #include "DeclarationOrigin.h"
 #include "DocumentInlines.h"
-#include "DocumentPage.h"
 #include "ExtensionStyleSheets.h"
-#include "FrameLoader.h"
 #include "HTMLNames.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
 #include "MediaQueryEvaluator.h"
-#include "Page.h"
 #include "RuleSetBuilder.h"
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"
@@ -50,6 +45,14 @@
 #include <ranges>
 #include <wtf/MainThread.h>
 #include <wtf/PointerComparison.h>
+
+#if ENABLE(APP_BOUND_DOMAINS)
+#include "DocumentPage.h"
+#include "FrameLoader.h"
+#include "LocalFrame.h"
+#include "LocalFrameLoaderClient.h"
+#include "Page.h"
+#endif
 
 namespace WebCore {
 namespace Style {

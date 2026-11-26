@@ -26,12 +26,9 @@
 #include "config.h"
 #include "StyleMedia.h"
 
-#include "Document.h"
-
 namespace WebCore {
 
-StyleMedia::StyleMedia(LocalDOMWindow& window)
-    : LocalDOMWindowProperty(&window)
+StyleMedia::StyleMedia(WindowServices&)
 {
 }
 

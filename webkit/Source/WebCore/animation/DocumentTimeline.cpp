@@ -37,7 +37,6 @@
 #include "KeyframeEffectStack.h"
 #include "Logging.h"
 #include "Node.h"
-#include "Page.h"
 #include "RenderElement.h"
 #include "RenderObjectInlines.h"
 #include "Settings.h"
@@ -47,9 +46,12 @@
 
 #if ENABLE(THREADED_ANIMATIONS)
 #include "AcceleratedEffectStackUpdater.h"
-#include "LocalDOMWindow.h"
 #include "Performance.h"
 #endif
+
+#include "StyleEnvironment.h"
+
+#include "WindowServices.h"
 
 namespace WebCore {
 
@@ -94,10 +96,10 @@ void DocumentTimeline::detachFromDocument()
 
 Seconds DocumentTimeline::animationInterval() const
 {
-    if (!m_document || !m_document->page())
+    if (!m_document || !m_document->host())
         return Seconds::infinity();
 
-    return protect(m_document->page())->preferredRenderingUpdateInterval();
+    return m_document->styleEnvironment()->preferredRenderingUpdateInterval();
 }
 
 void DocumentTimeline::suspendAnimations()
@@ -153,7 +155,7 @@ void DocumentTimeline::removeAnimation(WebAnimation& animation)
 
 void DocumentTimeline::scheduleAnimationResolution()
 {
-    if (animationsAreSuspended() || m_animationResolutionScheduled || !m_document || !m_document->page())
+    if (animationsAreSuspended() || m_animationResolutionScheduled || !m_document || !m_document->host())
         return;
 
     bool havePendingActivity = shouldRunUpdateAnimationsAndSendEventsIgnoringSuspensionState();
@@ -163,7 +165,7 @@ void DocumentTimeline::scheduleAnimationResolution()
     if (!havePendingActivity)
         return;
 
-    protect(m_document->page())->scheduleRenderingUpdate(RenderingUpdateStep::Animations);
+    protect(m_document->host())->scheduleRenderingUpdate(RenderingUpdateStep::Animations);
     m_animationResolutionScheduled = true;
 }
 
@@ -486,9 +488,9 @@ unsigned DocumentTimeline::numberOfAnimationTimelineInvalidationsForTesting() co
 
 std::optional<FramesPerSecond> DocumentTimeline::maximumFrameRate() const
 {
-    if (!m_document || !m_document->page())
+    if (!m_document || !m_document->host())
         return std::nullopt;
-    return m_document->page()->displayNominalFramesPerSecond();
+    return m_document->styleEnvironment()->displayNominalFramesPerSecond();
 }
 
 Seconds DocumentTimeline::convertTimelineTimeToOriginRelativeTime(Seconds timelineTime) const
@@ -500,7 +502,7 @@ Seconds DocumentTimeline::convertTimelineTimeToOriginRelativeTime(Seconds timeli
 #if ENABLE(THREADED_ANIMATIONS)
 bool DocumentTimeline::canBeAccelerated() const
 {
-    return m_document && m_document->window();
+    return m_document && m_document->windowServices();
 }
 
 Ref<AcceleratedTimeline> DocumentTimeline::createAcceleratedRepresentation() const
@@ -509,9 +511,9 @@ Ref<AcceleratedTimeline> DocumentTimeline::createAcceleratedRepresentation() con
     // of the document's associated performance object. We must convert this
     // origin time back to the time scale used in the remote layer tree.
     ASSERT(m_document);
-    ASSERT(m_document->window());
+    ASSERT(m_document->windowServices());
     ASSERT(m_document->settings().threadedTimeBasedAnimationsEnabled());
-    Ref window = *m_document->window();
+    Ref window = *m_document->windowServices();
     auto convertedOriginTime = protect(window->performance())->monotonicTimeFromOriginRelative(m_originTime).secondsSinceEpoch();
     return AcceleratedTimeline::create(m_acceleratedTimelineIdentifier, convertedOriginTime);
 }

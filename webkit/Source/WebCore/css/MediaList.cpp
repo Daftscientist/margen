@@ -25,7 +25,6 @@
 #include "CSSMediaRule.h"
 #include "CSSStyleSheet.h"
 #include "Document.h"
-#include "LocalDOMWindow.h"
 #include "MediaQuery.h"
 #include "MediaQueryParser.h"
 #include <wtf/NeverDestroyed.h>

@@ -20,13 +20,10 @@
 #include "config.h"
 #include "MediaQueryMatcher.h"
 
-#include "DocumentView.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MediaQueryEvaluator.h"
+#include "StyleEnvironment.h"
 #include "MediaQueryList.h"
 #include "MediaQueryParser.h"
 #include "MediaQueryParserContext.h"
@@ -58,10 +55,10 @@ void MediaQueryMatcher::documentDestroyed()
 
 AtomString MediaQueryMatcher::mediaType() const
 {
-    if (!m_document || !m_document->frame() || !m_document->frame()->view())
+    if (!m_document || !m_document->frameView())
         return nullAtom();
 
-    return protect(m_document->frame()->view())->mediaType();
+    return m_document->styleEnvironment()->mediaType();
 }
 
 bool MediaQueryMatcher::evaluate(const MQ::MediaQueryList& queries)

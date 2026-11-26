@@ -32,12 +32,13 @@
 #include "ContainerQueryFeatures.h"
 #include "ContainerQueryParser.h"
 #include "Document.h"
-#include "DocumentView.h"
 #include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
 #include "RenderElement.h"
 #include "StyleBuilder.h"
 #include "StyleCustomProperty.h"
+
+#include "StyleEnvironment.h"
 
 namespace WebCore {
 namespace Style {
@@ -85,8 +86,8 @@ MQ::EvaluationResult IfConditionEvaluator::evaluateQueryInParens(const MQ::Query
                 return MQ::EvaluationResult::Unknown;
 
             auto& document = m_styleBuilder.state().document();
-            CheckedPtr view = document.view();
-            MQ::MediaQueryEvaluator evaluator { view ? view->mediaType() : screenAtom(), document };
+            bool hasView = document.frameView();
+            MQ::MediaQueryEvaluator evaluator { hasView ? document.styleEnvironment()->mediaType() : screenAtom(), document };
             return evaluator.evaluate(*mediaQuery) ? MQ::EvaluationResult::True : MQ::EvaluationResult::False;
         }
 

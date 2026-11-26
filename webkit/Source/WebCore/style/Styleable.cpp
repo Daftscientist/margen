@@ -35,7 +35,6 @@
 #include "ContainerNodeInlines.h"
 #include "DocumentQuirks.h"
 #include "DocumentTimeline.h"
-#include "DocumentView.h"
 #include "Element.h"
 #include "KeyframeEffect.h"
 #include "KeyframeEffectStack.h"
