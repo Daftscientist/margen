@@ -238,7 +238,9 @@ Document* LocalFrameServices::parentDocument() const
 
 Document* LocalFrameServices::mainFrameDocument() const
 {
-    if (RefPtr main = m_frame.localMainFrame()) return main->document(); return nullptr;
+    RefPtr page = m_frame.page();
+    RefPtr main = page ? page->localMainFrame() : nullptr;
+    return main ? main->document() : nullptr;
 }
 
 BrowsingContext* LocalFrameServices::findFrameForNavigation(const AtomString& arg0, Document* arg1)
