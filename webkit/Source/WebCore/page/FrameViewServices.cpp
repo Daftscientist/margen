@@ -85,6 +85,19 @@ bool FrameViewServices::isSVGImage() const
     RefPtr page = m_view.frame().page();
     return page && page->chrome().client().isSVGImageChromeClient();
 }
+void FrameViewServices::forceLayout()
+{
+    if (auto* view = localView())
+        view->forceLayout();
+}
+
+LayoutPoint FrameViewServices::scrollPositionRespectingCustomFixedPosition() const
+{
+    if (auto* view = localView())
+        return view->scrollPositionRespectingCustomFixedPosition();
+    return { };
+}
+
 bool FrameViewServices::isMainFrame() const
 {
     return m_view.frame().isMainFrame();

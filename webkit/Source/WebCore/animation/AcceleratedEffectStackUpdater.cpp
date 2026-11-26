@@ -27,11 +27,11 @@
 #include "AcceleratedEffectStackUpdater.h"
 
 #if ENABLE(THREADED_ANIMATIONS)
+#include "DocumentPage.h"
 
 #include "AcceleratedEffectStack.h"
 #include "AcceleratedTimeline.h"
 #include "AcceleratedTimelinesUpdater.h"
-#include "DocumentPage.h"
 #include "KeyframeEffectStack.h"
 #include "NodeDocument.h"
 #include "RenderElement.h"

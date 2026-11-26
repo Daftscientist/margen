@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Recreate the sparse web-platform-tests checkout at the pinned revision (third_party/wpt, untracked).
 # Directories: support dirs, CSS modules from PHASE1-GOAL.md, html/rendering, svg. About 285 MB.
+# images/ is the top-level support directory behind /images/... URLs (about 270 KB; KI-3: the list-style-image
+# test names /images/green-16x16.png, and without the directory both test and reference rendered a broken image).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REV="$(grep -vE '^\s*(#|$)' "$ROOT/tests/reftests/WPT_REV" | head -1)"
@@ -11,7 +13,7 @@ css-position css-transforms css-values css-variables css-lists css-overflow css-
 css-writing-modes css-multicol css-images css-animations css-transitions css-content css-counter-styles
 css-logical css-pseudo css-shapes css-ui css-contain css-cascade css-masking selectors"
 
-DIRS=(fonts common resources html/rendering svg css/reference css/support css/filter-effects)
+DIRS=(fonts common resources images html/rendering svg css/reference css/support css/filter-effects)
 for m in $CSS_MODULES; do DIRS+=("css/$m"); done
 
 mkdir -p "$ROOT/third_party"

@@ -54,6 +54,8 @@ public:
 
     // Replaces CachedResourceLoader::defaultCachedResourceOptions(); defined in css/ResourceRequester.cpp.
     static const ResourceLoaderOptions& defaultOptions();
+    virtual void suspendPendingRequests() = 0;
+    virtual void resumePendingRequests() = 0;
 };
 
 } // namespace WebCore

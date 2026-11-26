@@ -852,7 +852,9 @@ else ()
     endif ()
 endif ()
 
-if (USE_LIBEPOXY)
+if (MARGEN_PROFILE_CORE)
+    # No EGL interface in core.
+elseif (USE_LIBEPOXY)
     target_sources(Skia PRIVATE src/gpu/ganesh/gl/epoxy/GrGLMakeEpoxyEGLInterface.cpp)
     target_link_libraries(Skia PRIVATE Epoxy::Epoxy)
 else ()
@@ -1066,10 +1068,12 @@ endif ()
 # Enable the Ganesh GPU renderer.
 #
 # FIXME: Support other combinations.
-target_compile_definitions(Skia PRIVATE
-    SK_GL
-    SK_GANESH
-)
+if (NOT MARGEN_PROFILE_CORE)
+    target_compile_definitions(Skia PRIVATE
+        SK_GL
+        SK_GANESH
+    )
+endif ()
 
 #
 # FIXME: We may want to support both GLES and "traditional" GL, so we maybe
@@ -1177,6 +1181,14 @@ if (WTF_CPU_LOONGARCH64)
     WEBKIT_ADD_COMPILER_FLAGS(CXX SOURCE src/core/SkSwizzler_opts_lasx.cpp -mlasx)
     WEBKIT_ADD_COMPILER_FLAGS(CXX SOURCE src/core/SkBlitRow_opts_lasx.cpp -mlasx)
     WEBKIT_ADD_COMPILER_FLAGS(CXX SOURCE src/opts/SkOpts_lasx.cpp -mlasx)
+endif ()
+
+# Margen core profile: CPU raster only, so no Ganesh (GPU) backend. SK_GANESH and SK_GL are not defined and the
+# Ganesh, shared GPU and EGL sources are not compiled (src/text/gpu and src/sksl stay: the CPU path uses them).
+if (MARGEN_PROFILE_CORE)
+    get_target_property(_skiaSources Skia SOURCES)
+    list(FILTER _skiaSources EXCLUDE REGEX "^src/gpu/")
+    set_property(TARGET Skia PROPERTY SOURCES ${_skiaSources})
 endif ()
 
 add_library(Skia::Skia ALIAS Skia)

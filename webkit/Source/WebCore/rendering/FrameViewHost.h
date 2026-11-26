@@ -53,6 +53,8 @@ public:
     virtual bool useSlowRepaintsIfNotOverlapped() const = 0;
     virtual void setIsOverlapped(bool) = 0;
     virtual bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const = 0;
+    virtual void forceLayout() = 0;
+    virtual LayoutPoint scrollPositionRespectingCustomFixedPosition() const = 0;
     virtual bool isMainFrame() const = 0;
     virtual bool isSVGImage() const = 0;
     virtual bool isRootFrame() const = 0;

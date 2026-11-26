@@ -168,6 +168,12 @@ void DateTimeEditBuilder::visitField(DateTimeFormat::FieldType fieldType, int co
         return;
     }
 
+    case DateTimeFormat::FieldTypeWeekOfYear: {
+        // Margen: the week field of input type=week.
+        m_editElement->addField(DateTimeWeekFieldElement::create(document.get(), m_editElement));
+        return;
+    }
+
     case DateTimeFormat::FieldTypeYear: {
         m_editElement->addField(DateTimeYearFieldElement::create(document.get(), m_editElement));
         return;

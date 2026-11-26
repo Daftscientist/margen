@@ -43,7 +43,7 @@ typedef cairo_pattern_t* PlatformPatternPtr;
 #elif USE(SKIA)
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkShader.h>
-#include <skia/gpu/ganesh/GrContextThreadSafeProxy.h>
+#include "SkiaGPUTypes.h"
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 typedef sk_sp<SkShader> PlatformPatternPtr;
 #endif

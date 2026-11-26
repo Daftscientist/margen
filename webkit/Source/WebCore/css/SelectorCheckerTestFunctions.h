@@ -26,10 +26,8 @@
 
 #pragma once
 
-#include "DocumentPage.h"
-#include "FocusController.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
+#include "DocumentInteraction.h"
 #include "HTMLDetailsElement.h"
 #include "HTMLHeadingElement.h"
 #include "HTMLImageElement.h"
@@ -37,8 +35,6 @@
 #include "HTMLMeterElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
-#include "LocalFrameInlines.h"
-#include "Page.h"
 #include "SelectPopoverElement.h"
 #include "SelectorChecker.h"
 #include "Settings.h"
@@ -161,10 +157,10 @@ ALWAYS_INLINE bool isValid(const Element& element)
 
 ALWAYS_INLINE bool isWindowInactive(const Element& element)
 {
-    auto* page = element.document().page();
-    if (!page)
+    auto* interaction = element.document().interaction();
+    if (!interaction)
         return false;
-    return !page->focusController().isActive();
+    return !interaction->isPageActive();
 }
 
 #if ENABLE(ATTACHMENT_ELEMENT)
@@ -534,7 +530,7 @@ ALWAYS_INLINE bool matchesVolumeLockedPseudoClass(const Element& element)
 
 ALWAYS_INLINE bool isFrameFocused(const Element& element)
 {
-    return element.document().frame() && element.document().frame()->selection().isFocusedAndActive();
+    return element.document().hasHost() && element.document().editing().isFocusedAndActive();
 }
 
 ALWAYS_INLINE bool matchesLegacyDirectFocusPseudoClass(const Element& element)

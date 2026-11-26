@@ -13,6 +13,8 @@ public:
     bool useSlowRepaintsIfNotOverlapped() const final;
     void setIsOverlapped(bool) final;
     bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const final;
+    void forceLayout() final;
+    LayoutPoint scrollPositionRespectingCustomFixedPosition() const final;
     bool isMainFrame() const final;
     bool isSVGImage() const final;
     bool isRootFrame() const final;

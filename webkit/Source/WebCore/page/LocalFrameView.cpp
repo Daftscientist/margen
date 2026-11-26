@@ -164,25 +164,6 @@ static constexpr float defaultSignificantRenderedTextMeanLength = 50;
 static constexpr unsigned mainArticleSignificantRenderedTextCharacterThreshold = 1500;
 static constexpr float mainArticleSignificantRenderedTextMeanLength = 25;
 
-Pagination::Mode paginationModeForRenderStyle(const Style::ComputedStyle& style)
-{
-    auto overflow = style.overflowY();
-    if (overflow != Overflow::PagedX && overflow != Overflow::PagedY)
-        return Pagination::Mode::Unpaginated;
-
-    // paged-x always corresponds to LeftToRightPaginated or RightToLeftPaginated. If the WritingMode
-    // is horizontal, then we use TextDirection to choose between those options. If the WritingMode
-    // is vertical, then the block flow direction dictates the choice.
-    if (overflow == Overflow::PagedX) {
-        return style.writingMode().isAnyLeftToRight() ? Pagination::Mode::LeftToRightPaginated : Pagination::Mode::RightToLeftPaginated;
-    }
-
-    // paged-y always corresponds to TopToBottomPaginated or BottomToTopPaginated. If the WritingMode
-    // is horizontal, then the block flow direction dictates the choice. If the WritingMode
-    // is vertical, then we use TextDirection to choose between those options. 
-    return style.writingMode().isAnyTopToBottom() ? Pagination::Mode::TopToBottomPaginated : Pagination::Mode::BottomToTopPaginated;
-}
-
 LocalFrameView::LocalFrameView(LocalFrame& frame)
     : m_frame(frame)
     , m_updateWidgetPositionsTimer(*this, &LocalFrameView::updateWidgetPositionsTimerFired)
@@ -6656,6 +6637,12 @@ int LocalFrameView::insetForLeftScrollbarSpace() const
     if (scrollbarGutterStyle().isStableBothEdges() || shouldPlaceVerticalScrollbarOnLeft())
         return scrollbarGutterWidth();
     return 0;
+}
+
+bool LocalFrameView::overlayScrollbarsLockedHiddenByPage() const
+{
+    RefPtr page = m_frame->page();
+    return page && page->overlayScrollbarsLockedHidden();
 }
 
 } // namespace WebCore

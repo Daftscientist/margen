@@ -28,12 +28,10 @@
 
 #include "CSSCursorImageValue.h"
 #include "CachedImage.h"
-#include "CachedResourceLoader.h"
+#include "ResourceRequester.h"
 #include "CachedResourceRequest.h"
 #include "CachedResourceRequestInitiatorTypes.h"
 #include "Document.h"
-#include "DocumentResourceLoader.h"
-#include "DocumentView.h"
 #include "NodeInlinesLight.h"
 #include "ResourceRequest.h"
 #include "SVGDocumentExtensions.h"
@@ -60,7 +58,7 @@ static void loadPendingImage(Document& document, const Image* image, const Eleme
         return;
 
     bool isInUserAgentShadowTree = element && element->isInUserAgentShadowTree();
-    ResourceLoaderOptions options = CachedResourceLoader::defaultCachedResourceOptions();
+    ResourceLoaderOptions options = ResourceRequester::defaultOptions();
     options.contentSecurityPolicyImposition = isInUserAgentShadowTree ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
     options.shouldEnableContentExtensionsCheck = isInUserAgentShadowTree ? ShouldEnableContentExtensionsCheck::No : ShouldEnableContentExtensionsCheck::Yes;
 
@@ -79,7 +77,7 @@ static void loadPendingImage(Document& document, const Image* image, const Eleme
         }
     }
 
-    const_cast<Image&>(*image).load(protect(document.cachedResourceLoader()), options);
+    const_cast<Image&>(*image).load(protect(document.resourceRequester()), options);
 }
 
 static void loadExternalSVGResource(Document& document, const WTF::URL& url)
@@ -97,13 +95,13 @@ static void loadExternalSVGResource(Document& document, const WTF::URL& url)
     if (extensions->hasExternalSVGResource(documentURL))
         return;
 
-    auto options = CachedResourceLoader::defaultCachedResourceOptions();
+    auto options = ResourceRequester::defaultOptions();
     options.mode = FetchOptions::Mode::SameOrigin;
     options.sameOriginDataURLFlag = SameOriginDataURLFlag::Set;
 
     CachedResourceRequest request(ResourceRequest(WTF::URL { documentURL }), options);
     request.setInitiatorType(cachedResourceRequestInitiatorTypes().css);
-    RefPtr cachedImage = protect(document.cachedResourceLoader())->requestImage(WTF::move(request)).value_or(nullptr);
+    RefPtr cachedImage = protect(document.resourceRequester())->requestImage(WTF::move(request)).value_or(nullptr);
     if (!cachedImage)
         return;
     extensions->addExternalSVGResource(documentURL, *cachedImage, document);

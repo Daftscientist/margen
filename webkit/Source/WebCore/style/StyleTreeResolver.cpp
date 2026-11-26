@@ -26,18 +26,17 @@
 #include "config.h"
 #include "StyleTreeResolver.h"
 
-#include "AXObjectCache.h"
 #include "AnchorPositionEvaluator.h"
+#include "AXNotificationSink.h"
+#include "ResourceRequester.h"
 #include "CSSFontSelector.h"
 #include "CSSPositionTryRule.h"
 #include "CSSSerializationContext.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
 #include "Document.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
 #include "DocumentTimeline.h"
-#include "DocumentView.h"
 #include "EventTarget.h"
 #include "HTMLBodyElement.h"
 #include "HTMLInputElement.h"
@@ -47,18 +46,15 @@
 #include "HTMLSelectElement.h"
 #include "HTMLSlotElement.h"
 #include "KeyframeEffectStack.h"
-#include "LoaderStrategy.h"
-#include "LocalFrame.h"
 #include "MatchResultCache.h"
 #include "NodeInlinesLight.h"
 #include "NodeRenderStyle.h"
-#include "Page.h"
-#include "PlatformStrategies.h"
 #include "PositionTryOrder.h"
 #include "PositionedLayoutConstraints.h"
 #include "RenderBoxInlines.h"
 #include "RenderElement.h"
 #include "RenderView.h"
+#include "RenderText.h"
 #include "ResolvedStyle.h"
 #include "ScriptDisallowedScope.h"
 #include "SelectPopoverElement.h"
@@ -1364,7 +1360,7 @@ void TreeResolver::resolveComposedTree()
 
             if (element->hasCustomStyleResolveCallbacks())
                 element->didRecalcStyle(elementUpdate.changes);
-            if (CheckedPtr cache = m_document->existingAXObjectCache()) {
+            if (CheckedPtr cache = m_document->axSink()) {
                 cache->onStyleChange(element.get(), elementUpdate.changes, style, elementUpdate.style.get());
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
                 if (!didAXUpdateFontSubtree)
@@ -2027,9 +2023,9 @@ static Vector<Function<void ()>>& NODELETE postResolutionCallbackQueue()
     return vector;
 }
 
-static Vector<Ref<Frame>>& NODELETE memoryCacheClientCallsResumeQueue()
+static Vector<Function<void()>>& NODELETE memoryCacheClientCallsResumeQueue()
 {
-    static NeverDestroyed<Vector<Ref<Frame>>> vector;
+    static NeverDestroyed<Vector<Function<void()>>> vector;
     return vector;
 }
 
@@ -2040,14 +2036,10 @@ void deprecatedQueuePostResolutionCallback(Function<void()>&& callback)
 
 static void suspendMemoryCacheClientCalls(Document& document)
 {
-    RefPtr page = document.page();
-    if (!page || !page->areMemoryCacheClientCallsEnabled())
-        return;
-
-    page->setMemoryCacheClientCallsEnabled(false);
-
-    if (RefPtr mainFrame = page->mainFrame())
-        memoryCacheClientCallsResumeQueue().append(mainFrame.releaseNonNull());
+    if (RefPtr host = document.host()) {
+        if (auto resume = host->suspendMemoryCacheClientCalls())
+            memoryCacheClientCallsResumeQueue().append(WTF::move(resume));
+    }
 }
 
 static unsigned resolutionNestingDepth;
@@ -2057,8 +2049,10 @@ PostResolutionCallbackDisabler::PostResolutionCallbackDisabler(Document& documen
 {
     ++resolutionNestingDepth;
 
-    if (resolutionNestingDepth == 1)
-        platformStrategies()->loaderStrategy()->suspendPendingRequests();
+    if (resolutionNestingDepth == 1) {
+        m_resourceRequester = document.resourceRequester();
+        m_resourceRequester->suspendPendingRequests();
+    }
 
     // FIXME: It's strange to build this into the disabler.
     suspendMemoryCacheClientCalls(document);
@@ -2077,12 +2071,11 @@ PostResolutionCallbackDisabler::~PostResolutionCallbackDisabler()
 
         auto& queue = memoryCacheClientCallsResumeQueue();
         for (size_t i = 0; i < queue.size(); ++i) {
-            if (RefPtr page = queue[i]->page())
-                page->setMemoryCacheClientCallsEnabled(true);
+            queue[i]();
         }
         queue.clear();
 
-        platformStrategies()->loaderStrategy()->resumePendingRequests();
+        m_resourceRequester->resumePendingRequests();
     }
 
     --resolutionNestingDepth;

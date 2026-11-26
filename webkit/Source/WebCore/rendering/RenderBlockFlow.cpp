@@ -3988,6 +3988,10 @@ void RenderBlockFlow::paintBlockLevelContentInInline(PaintInfo& paintInfo, const
     }
 }
 
+// Number of currently active RenderBlockFlow::relayoutForPagination() balancing passes.
+// Used to skip redundant re-balancing of nested multicol (see layoutExcludedChildren())
+// and so avoid O(2^depth) layout blowup on deeply nested multicol containers.
+static int multicolBalancingDepth = 0;
 bool RenderBlockFlow::relayoutForPagination()
 {
     if (!multiColumnFlow() || !multiColumnFlow()->shouldRelayoutForPagination())
@@ -3995,6 +3999,7 @@ bool RenderBlockFlow::relayoutForPagination()
     
     multiColumnFlow()->setNeedsHeightsRecalculation(false);
     multiColumnFlow()->setInBalancingPass(true); // Prevent re-entering this method (and recursion into layout).
+    ++multicolBalancingDepth;
 
     bool needsRelayout;
     bool neededRelayout = false;
@@ -4026,7 +4031,8 @@ bool RenderBlockFlow::relayoutForPagination()
         }
         firstPass = false;
     } while (needsRelayout);
-    
+
+    --multicolBalancingDepth;
     multiColumnFlow()->setInBalancingPass(false);
     
     return neededRelayout;
@@ -4629,11 +4635,20 @@ void RenderBlockFlow::layoutExcludedChildren(RelayoutChildren relayoutChildren)
         fragmentedFlow->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
 
     if (fragmentedFlow->needsLayout()) {
+        // A multicol that needs layout normally has to re-balance its columns as well:
+        // prepareForLayout() resets the computed column height and relayoutForPagination()
+        // re-derives it. But when an ancestor multicol is already inside its own balancing
+        // pass, this nested multicol is being re-laid out only because the ancestor's column
+        // *height* changed. For an auto-height nested multicol the column width and available
+        // height are both unchanged, so re-balancing here would re-derive the same column
+        // height. Skipping it turns the O(2^depth) work of deeply nested multicol into
+        // O(depth) and avoids the libFuzzer timeouts it otherwise causes.
+        bool rebalance = fragmentedFlow->inBalancingPass() || !multicolBalancingDepth || fragmentedFlow->columnHeightAvailable();
         for (RenderMultiColumnSet* columnSet = fragmentedFlow->firstMultiColumnSet(); columnSet; columnSet = columnSet->nextSiblingMultiColumnSet())
-            columnSet->prepareForLayout(!fragmentedFlow->inBalancingPass());
+            columnSet->prepareForLayout(rebalance && !fragmentedFlow->inBalancingPass());
 
         fragmentedFlow->invalidateFragments(MarkingBehavior::MarkOnlyThis);
-        fragmentedFlow->setNeedsHeightsRecalculation(true);
+        fragmentedFlow->setNeedsHeightsRecalculation(rebalance);
         fragmentedFlow->layout();
     } else {
         // At the end of multicol layout, relayoutForPagination() is called unconditionally, but if

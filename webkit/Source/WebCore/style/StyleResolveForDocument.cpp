@@ -33,11 +33,8 @@
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "FontCascade.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "LocaleToScriptMapping.h"
 #include "NodeRenderStyle.h"
-#include "Page.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "Settings.h"
@@ -45,6 +42,11 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleFontSizeFunctions.h"
 #include "StyleResolver.h"
+
+#include "StyleEnvironment.h"
+
+#include "Pagination.h"
+
 
 namespace WebCore {
 
@@ -60,8 +62,8 @@ Style::ComputedStyle resolveForDocument(const Document& document)
 
     documentStyle.setDisplay(DisplayType::BlockFlow);
     documentStyle.setRTLOrdering(document.visuallyOrdered() ? WebCore::Order::Visual : WebCore::Order::Logical);
-    documentStyle.setZoom(!document.printing() ? renderView->frame().pageZoomFactor() : 1);
-    if (auto frameScaleFactor = protect(renderView->frame())->frameScaleFactor(); frameScaleFactor != 1) {
+    documentStyle.setZoom(!document.printing() ? document.styleEnvironment()->pageZoomFactor() : 1);
+    if (auto frameScaleFactor = document.styleEnvironment()->frameScaleFactor(); frameScaleFactor != 1) {
         documentStyle.setTransform(Style::Transform { Style::TransformFunction { Style::ScaleTransformFunction::create(frameScaleFactor, frameScaleFactor, Style::TransformFunctionType::Scale) } });
         documentStyle.setTransformOrigin(Style::TransformOrigin { 0_css_px, 0_css_px, 0_css_px });
     }
@@ -75,8 +77,8 @@ Style::ComputedStyle resolveForDocument(const Document& document)
 
     Adjuster::adjustEventListenerRegionTypesForRootStyle(documentStyle, document);
     
-    auto& pagination = renderView->frameView().pagination();
-    if (pagination.mode != Pagination::Mode::Unpaginated) {
+    auto& pagination = document.styleEnvironment()->viewPagination();
+    if (pagination.mode != PaginationMode::Unpaginated) {
         Adjuster::adjustColumnStylesForPaginationMode(documentStyle, pagination.mode);
         documentStyle.setColumnGap(GapGutter::Fixed { static_cast<float>(pagination.gap) });
         if (renderView->multiColumnFlow())
@@ -84,7 +86,7 @@ Style::ComputedStyle resolveForDocument(const Document& document)
     }
 
     auto fontDescription = [&]() {
-        auto& settings = renderView->frame().settings();
+        auto& settings = document.settings();
 
         FontCascadeDescription fontDescription;
         fontDescription.setSpecifiedLocale(document.contentLanguage());

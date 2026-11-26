@@ -437,6 +437,32 @@ std::optional<Seconds> LocalFrameServices::customHTMLTokenizerTimeDelay() const
     return page ? std::optional<Seconds> { Seconds { page->customHTMLTokenizerTimeDelay() } } : std::nullopt;
 }
 
+Function<void()> LocalFrameServices::suspendMemoryCacheClientCalls()
+{
+    RefPtr page = m_frame.page();
+    if (!page || !page->areMemoryCacheClientCallsEnabled())
+        return { };
+
+    page->setMemoryCacheClientCallsEnabled(false);
+    Ref mainFrame = page->mainFrame();
+    return [mainFrame = WTF::move(mainFrame)] {
+        if (RefPtr page = mainFrame->page())
+            page->setMemoryCacheClientCallsEnabled(true);
+    };
+}
+
+void LocalFrameServices::timelineControllerMaximumAnimationFrameRateDidChange(AnimationTimelinesController& controller)
+{
+    if (RefPtr page = m_frame.page())
+        page->timelineControllerMaximumAnimationFrameRateDidChange(controller);
+}
+
+void LocalFrameServices::animationDidFinishForElement(Element& element)
+{
+    if (RefPtr page = m_frame.page())
+        page->chrome().client().animationDidFinishForElement(element);
+}
+
 void LocalFrameServices::scheduleRenderingUpdate(OptionSet<RenderingUpdateStep> arg0)
 {
     RefPtr page = m_frame.page();
@@ -542,6 +568,13 @@ Widget* LocalFrameServices::screenQueryWidget() const
     return m_frame.mainFrame().virtualView();
 }
 
+std::optional<Widget*> LocalFrameServices::localMainFrameScreenQueryWidget() const
+{
+    if (auto* frame = dynamicDowncast<LocalFrame>(m_frame.mainFrame()))
+        return frame->view();
+    return std::nullopt;
+}
+
 FloatSize LocalFrameServices::screenSize() const
 {
     return m_frame.screenSize();
@@ -631,6 +664,12 @@ std::optional<FramesPerSecond> LocalFrameServices::preferredRenderingUpdateFrame
 {
     RefPtr page = m_frame.page();
     return page->preferredRenderingUpdateFramesPerSecond();
+}
+
+std::optional<FramesPerSecond> LocalFrameServices::preferredRenderingUpdateFramesPerSecond(OptionSet<PreferredRenderingUpdateOption> options) const
+{
+    RefPtr page = m_frame.page();
+    return page->preferredRenderingUpdateFramesPerSecond(options);
 }
 
 Seconds LocalFrameServices::preferredRenderingUpdateInterval() const

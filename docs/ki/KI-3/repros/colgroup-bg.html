@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- A column group with a 60x60 red background image, no-repeat, bottom right. Spec: the image is positioned in
+     the column group box (120x120 here), so only a 60x60 square at its bottom right shows. WebKit positions it
+     in each cell (RenderTableCell::paintBackgroundsBehindCell: "FIXME: This should also apply to columns and
+     column groups"), so every cell shows its own red square. Reference: colgroup-bg-ref.html. -->
+<style>
+table { border-spacing: 0; }
+td { padding: 0; width: 60px; height: 60px; }
+colgroup { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAIAAAC1nk4lAAAAV0lEQVR4nO3OwQ0AEAAAMey/Mzt4VCTXCTr3+M96HbhRWimtlFZKK6WV0kpppbRSWimtlFZKK6WV0kpppbRSWimtlFZKK6WV0kpppbRSWimtlFZKK6WVA19dAXeCZpB0AAAAAElFTkSuQmCC) no-repeat bottom right; }
+</style>
+<table><colgroup><col><col></colgroup><tr><td></td><td></td></tr><tr><td></td><td></td></tr></table>

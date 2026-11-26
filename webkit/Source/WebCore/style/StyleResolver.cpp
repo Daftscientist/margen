@@ -44,13 +44,8 @@
 #include "CompositeOperation.h"
 #include "CustomFunctionRegistry.h"
 #include "DocumentInlines.h"
-#include "DocumentResourceLoader.h"
-#include "DocumentView.h"
 #include "ElementRuleCollector.h"
 #include "FontCascadeInlines.h"
-#include "FrameSelection.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MatchResultCache.h"
 #include "MediaList.h"
@@ -102,6 +97,8 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
 #include <wtf/text/AtomStringHash.h>
+
+#include "StyleEnvironment.h"
 
 namespace WebCore {
 namespace Style {
@@ -177,9 +174,8 @@ void Resolver::initialize()
 {
     UserAgentStyle::initDefaultStyleSheet();
 
-    CheckedPtr view = document().view();
-    if (view)
-        m_mediaQueryEvaluator = MQ::MediaQueryEvaluator { view->mediaType(), document() };
+    if (document().frameView())
+        m_mediaQueryEvaluator = MQ::MediaQueryEvaluator { document().styleEnvironment()->mediaType(), document() };
     else
         m_mediaQueryEvaluator = MQ::MediaQueryEvaluator { };
 

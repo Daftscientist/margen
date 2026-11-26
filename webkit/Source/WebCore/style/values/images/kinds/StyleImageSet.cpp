@@ -30,12 +30,12 @@
 #include "CSSImageSetValue.h"
 #include "CSSPrimitiveValue.h"
 #include "DeprecatedCSSOMValue.h"
-#include "DocumentPage.h"
 #include "MIMETypeRegistry.h"
-#include "Page.h"
 #include "StyleInvalidImage.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include <wtf/TZoneMallocInlines.h>
+
+#include "StyleEnvironment.h"
 
 namespace WebCore {
 namespace Style {
@@ -124,7 +124,7 @@ void ImageSet::updateDeviceScaleFactor(const Document& document)
     // FIXME: In the future, we want to take much more than deviceScaleFactor into acount here.
     // All forms of scale should be included: Page::pageScaleFactor(), Frame::pageZoomFactor(),
     // and any CSS transforms. https://bugs.webkit.org/show_bug.cgi?id=81698
-    float deviceScaleFactor = document.page() ? document.page()->deviceScaleFactor() : 1;
+    float deviceScaleFactor = document.styleEnvironment() ? document.styleEnvironment()->deviceScaleFactor() : 1;
     if (deviceScaleFactor == m_deviceScaleFactor)
         return;
     m_deviceScaleFactor = deviceScaleFactor;

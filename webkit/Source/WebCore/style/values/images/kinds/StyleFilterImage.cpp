@@ -28,12 +28,14 @@
 #include "config.h"
 #include "StyleFilterImage.h"
 
+#include "FrameViewHost.h"
+
 #include "BitmapImage.h"
 #include "CSSFilterImageValue.h"
 #include "CSSFilterRenderer.h"
 #include "CSSValuePool.h"
 #include "CachedImage.h"
-#include "CachedResourceLoader.h"
+#include "ResourceRequester.h"
 #include "DeprecatedCSSOMValue.h"
 #include "HostWindow.h"
 #include "ImageBuffer.h"
@@ -97,7 +99,7 @@ bool FilterImage::isPending() const
     return image && image->isPending();
 }
 
-void FilterImage::load(CachedResourceLoader& cachedResourceLoader, const ResourceLoaderOptions& options)
+void FilterImage::load(ResourceRequester& cachedResourceLoader, const ResourceLoaderOptions& options)
 {
     RefPtr oldCachedImage = m_cachedImage;
 
@@ -143,7 +145,7 @@ RefPtr<WebCore::Image> FilterImage::image(const RenderElement* renderElement, co
     if (!image || image->isNull())
         return &WebCore::Image::nullImage();
 
-    auto preferredFilterRenderingModes = protect(renderer->page())->preferredFilterRenderingModes(destinationContext);
+    auto preferredFilterRenderingModes = renderer->viewHost().preferredFilterRenderingModes(destinationContext);
     auto sourceImageRect = FloatRect { { }, size };
 
     auto renderingOptions(protect(renderer->settings())->showDebugBorders() ? std::make_optional(FilterRenderingOption::ShowDebugOverlay) : std::nullopt);

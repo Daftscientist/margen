@@ -27,10 +27,12 @@
 #include "ImageUtilities.h"
 
 #if USE(SKIA)
-#include "GLContext.h"
 #include "MIMETypeRegistry.h"
 #include "NativeImage.h"
+#if USE(MARGEN_GPU)
+#include "GLContext.h"
 #include "PlatformDisplay.h"
+#endif
 
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkData.h>
@@ -79,6 +81,7 @@ static SkWebpEncoder::Options webpEncoderOptions(std::optional<double> quality)
     return options;
 }
 
+#if USE(MARGEN_GPU)
 static sk_sp<SkData> encodeAcceleratedImage(const NativeImage& nativeImage, const String& mimeType, std::optional<double> quality)
 {
     if (!PlatformDisplay::sharedDisplay().skiaGLContext()->makeContextCurrent())
@@ -102,6 +105,8 @@ static sk_sp<SkData> encodeAcceleratedImage(const NativeImage& nativeImage, cons
 
     return nullptr;
 }
+
+#endif // USE(MARGEN_GPU)
 
 static Vector<uint8_t> encodeUnacceleratedImage(const SkPixmap& pixmap, const String& mimeType, std::optional<double> quality)
 {
@@ -131,6 +136,7 @@ Vector<uint8_t> platformEncodeData(const NativeImage& nativeImage, const String&
     if (!image)
         return { };
 
+#if USE(MARGEN_GPU)
     if (image->isTextureBacked()) {
         auto data = encodeAcceleratedImage(nativeImage, mimeType, quality);
         if (!data)
@@ -138,6 +144,7 @@ Vector<uint8_t> platformEncodeData(const NativeImage& nativeImage, const String&
 
         return unsafeMakeSpan(reinterpret_cast<const uint8_t*>(data->data()), data->size());
     }
+#endif
 
     SkPixmap pixmap;
     if (!image->peekPixels(&pixmap))

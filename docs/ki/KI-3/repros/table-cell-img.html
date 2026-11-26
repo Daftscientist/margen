@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<!-- A replaced element with display: table-cell is not a table cell (CSS 2.1 17.2.1, css-display-3): it is
+     wrapped like inline content. WebKit keeps it block-level, so the two images of the second row stack and the
+     white space between them is dropped. Reference: table-cell-img-ref.html. -->
+<style> .table { display: table; white-space: pre; } .row { display: table-row; } .cell { display: table-cell; } </style>
+<div class="table"><div class="row"> <img class="cell" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAIAAAC0tAIdAAAAGUlEQVR4nGNkYPjPQDRgIl7pqOpR1TRRDQDXjwEdiB1n9gAAAABJRU5ErkJggg==">	 <img class="cell" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAIAAAC0tAIdAAAAGUlEQVR4nGNkYPjPQDRgIl7pqOpR1TRRDQDXjwEdiB1n9gAAAABJRU5ErkJggg==">   <div class="cell">x</div></div></div>
