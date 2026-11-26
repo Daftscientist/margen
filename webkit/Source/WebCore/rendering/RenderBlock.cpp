@@ -43,12 +43,10 @@
 #include "InlineIteratorInlineBox.h"
 #include "LayoutRepainter.h"
 #include "LayoutScope.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
 #include "OutlinePainter.h"
-#include "Page.h"
 #include "PaintInfo.h"
 #include "PaintInfoInlines.h"
 #include "PositionedLayoutConstraints.h"
@@ -463,12 +461,12 @@ bool RenderBlock::isSelfCollapsingBlock() const
 
 void RenderBlock::beginUpdateScrollInfoAfterLayoutTransaction()
 {
-    ++view().frameView().layoutContext().updateScrollInfoAfterLayoutTransaction().nestedCount;
+    ++document().frameView()->layoutContext().updateScrollInfoAfterLayoutTransaction().nestedCount;
 }
 
 void RenderBlock::endAndCommitUpdateScrollInfoAfterLayoutTransaction()
 {
-    auto* transaction = view().frameView().layoutContext().updateScrollInfoAfterLayoutTransactionIfExists();
+    auto* transaction = document().frameView()->layoutContext().updateScrollInfoAfterLayoutTransactionIfExists();
     ASSERT(transaction);
     if (--transaction->nestedCount)
         return;
@@ -500,7 +498,7 @@ void RenderBlock::endAndCommitUpdateScrollInfoAfterLayoutTransaction()
 
 static inline bool NODELETE isDelayingUpdateScrollInfoAfterLayout(const RenderBlock& renderer)
 {
-    auto* transaction = renderer.view().frameView().layoutContext().updateScrollInfoAfterLayoutTransactionIfExists();
+    auto* transaction = renderer.document().frameView()->layoutContext().updateScrollInfoAfterLayoutTransactionIfExists();
     // FIXME: https://bugs.webkit.org/show_bug.cgi?id=97937
     // Workaround for now. We cannot delay the scroll info for overflow
     // for items with opposite writing directions, as the contents needs
@@ -515,7 +513,7 @@ std::optional<ScrollbarUpdateScope> RenderBlock::updateScrollInfoAfterLayout()
     if (isDelayingUpdateScrollInfoAfterLayout(*this)) {
         auto shouldUpdate = hasNonVisibleOverflow || hasControlClip();
         if (shouldUpdate) {
-            view().frameView().layoutContext().updateScrollInfoAfterLayoutTransactionIfExists()->blocks.add(*this);
+            document().frameView()->layoutContext().updateScrollInfoAfterLayoutTransactionIfExists()->blocks.add(*this);
             return { };
         }
     }
@@ -711,11 +709,11 @@ void RenderBlock::setLogicalLeftForChild(RenderBox& child, LayoutUnit logicalLef
 {
     if (isHorizontalWritingMode()) {
         if (applyDelta == ApplyLayoutDelta)
-            view().frameView().layoutContext().addLayoutDelta(LayoutSize(child.x() - logicalLeft, 0_lu));
+            document().frameView()->layoutContext().addLayoutDelta(LayoutSize(child.x() - logicalLeft, 0_lu));
         child.setX(logicalLeft);
     } else {
         if (applyDelta == ApplyLayoutDelta)
-            view().frameView().layoutContext().addLayoutDelta(LayoutSize(0_lu, child.y() - logicalLeft));
+            document().frameView()->layoutContext().addLayoutDelta(LayoutSize(0_lu, child.y() - logicalLeft));
         child.setY(logicalLeft);
     }
 }
@@ -724,11 +722,11 @@ void RenderBlock::setLogicalTopForChild(RenderBox& child, LayoutUnit logicalTop,
 {
     if (isHorizontalWritingMode()) {
         if (applyDelta == ApplyLayoutDelta)
-            view().frameView().layoutContext().addLayoutDelta(LayoutSize(0_lu, child.y() - logicalTop));
+            document().frameView()->layoutContext().addLayoutDelta(LayoutSize(0_lu, child.y() - logicalTop));
         child.setY(logicalTop);
     } else {
         if (applyDelta == ApplyLayoutDelta)
-            view().frameView().layoutContext().addLayoutDelta(LayoutSize(child.x() - logicalTop, 0_lu));
+            document().frameView()->layoutContext().addLayoutDelta(LayoutSize(child.x() - logicalTop, 0_lu));
         child.setX(logicalTop);
     }
 }
@@ -931,7 +929,7 @@ void RenderBlock::layoutOutOfFlowBox(RenderBox& outOfFlowBox, RelayoutChildren r
     // If we are paginated or in a line grid, compute a vertical position for our object now.
     // If it's wrong we'll lay out again.
     LayoutUnit oldLogicalTop;
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
     bool needsBlockDirectionLocationSetBeforeLayout = outOfFlowBox.needsLayout() && layoutState && layoutState->needsBlockDirectionLocationSetBeforeLayout();
     if (needsBlockDirectionLocationSetBeforeLayout) {
         if (isHorizontalWritingMode() == outOfFlowBox.isHorizontalWritingMode())
@@ -995,7 +993,7 @@ void RenderBlock::markOutOfFlowBoxesForLayout()
 
 void RenderBlock::markForPaginationRelayoutIfNeeded()
 {
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
     if (needsLayout() || !layoutState || !layoutState->isPaginated())
         return;
 
@@ -1279,13 +1277,13 @@ void RenderBlock::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOffs
         // though it's actually the inner text element of the control that is editable.
         // So, no need to traverse to find the inner text element in this case.
         if (!isRenderTextControl()) {
-            needsTraverseDescendants |= document->mayHaveEditableElements() && protect(page())->shouldBuildEditableRegion();
-            LOG_WITH_STREAM(EventRegions, stream << "  needs editable event region: " << (document->mayHaveEditableElements() && page().shouldBuildEditableRegion()));
+            needsTraverseDescendants |= document->mayHaveEditableElements() && viewHost().shouldBuildEditableRegion();
+            LOG_WITH_STREAM(EventRegions, stream << "  needs editable event region: " << (document->mayHaveEditableElements() && viewHost().shouldBuildEditableRegion()));
         }
 #endif
 
 #if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
-        needsTraverseDescendants |= page().shouldBuildInteractionRegions();
+        needsTraverseDescendants |= viewHost().shouldBuildInteractionRegions();
 #endif
 
         if (!needsTraverseDescendants)
@@ -1783,7 +1781,7 @@ void RenderBlock::addOutOfFlowBox(RenderBox& outOfFlowBox)
     // FIXME: Find out if we can do this as part of outOfFlowBox.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis)
     if (outOfFlowBox.needsLayout()) {
         // We should turn this bit on only while in layout.
-        ASSERT(outOfFlowChildNeedsLayout() || view().frameView().layoutContext().isInLayout());
+        ASSERT(outOfFlowChildNeedsLayout() || document().frameView()->layoutContext().isInLayout());
         setOutOfFlowChildNeedsLayoutBit(true);
     }
     outOfFlowDescendantsMap().addDescendant(*this, outOfFlowBox);
@@ -1922,7 +1920,7 @@ LayoutUnit RenderBlock::adjustLogicalLeftOffsetForLine(LayoutUnit offsetFromFloa
         return left;
     
     // Push in our left offset so that it is aligned with the character grid.
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
     if (!layoutState)
         return left;
 
@@ -1959,7 +1957,7 @@ LayoutUnit RenderBlock::adjustLogicalRightOffsetForLine(LayoutUnit offsetFromFlo
         return right;
     
     // Push in our right offset so that it is aligned with the character grid.
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
     if (!layoutState)
         return right;
 
@@ -2701,7 +2699,7 @@ const Style::ComputedStyle& RenderBlock::outlineStyleForRepaint() const
 
 LayoutUnit RenderBlock::offsetFromLogicalTopOfFirstPage() const
 {
-    auto* layoutState = view().frameView().layoutContext().layoutState();
+    auto* layoutState = document().frameView()->layoutContext().layoutState();
     if (layoutState && !layoutState->isPaginated())
         return 0;
 
@@ -2742,7 +2740,7 @@ bool RenderBlock::childBoxIsUnsplittableForFragmentation(const RenderBox& child)
 {
     CheckedPtr fragmentedFlow = enclosingFragmentedFlow();
     bool checkColumnBreaks = fragmentedFlow && fragmentedFlow->shouldCheckColumnBreaks();
-    bool checkPageBreaks = !checkColumnBreaks && view().frameView().layoutContext().layoutState()->pageLogicalHeight();
+    bool checkPageBreaks = !checkColumnBreaks && document().frameView()->layoutContext().layoutState()->pageLogicalHeight();
     return child.isUnsplittableForPagination() || child.style().breakInside() == BreakInside::Avoid
         || (checkColumnBreaks && child.style().breakInside() == BreakInside::AvoidColumn)
         || (checkPageBreaks && child.style().breakInside() == BreakInside::AvoidPage);
@@ -3545,7 +3543,7 @@ LayoutUnit RenderBlock::layoutOverflowLogicalBottom(const RenderBlock& renderer)
 
 void RenderBlock::updateInFlowDescendantTransformsAfterLayout()
 {
-    auto boxes = view().frameView().layoutContext().takeBoxesNeedingTransformUpdateAfterContainerLayout(*this);
+    auto boxes = document().frameView()->layoutContext().takeBoxesNeedingTransformUpdateAfterContainerLayout(*this);
     for (auto& box : boxes) {
         if (box && box->hasLayer() && !box->isOutOfFlowPositioned())
             protect(box.get())->layer()->updateTransform();
@@ -3554,7 +3552,7 @@ void RenderBlock::updateInFlowDescendantTransformsAfterLayout()
 
 void RenderBlock::updateOutOfFlowDescendantTransformsAfterLayout()
 {
-    auto boxes = view().frameView().layoutContext().takeBoxesNeedingTransformUpdateAfterContainerLayout(*this);
+    auto boxes = document().frameView()->layoutContext().takeBoxesNeedingTransformUpdateAfterContainerLayout(*this);
     for (auto& box : boxes) {
         if (box && box->hasLayer() && box->isOutOfFlowPositioned())
             protect(box.get())->layer()->updateTransform();

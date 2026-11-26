@@ -41,8 +41,7 @@
 #include "ImageBuffer.h"
 #include "ImageQualityController.h"
 #include "InlineIteratorInlineBox.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Path.h"
 #include "RenderBlock.h"
 #include "RenderBoxInlines.h"
@@ -192,7 +191,7 @@ void RenderBoxModelObject::updateFromStyle()
     setHorizontalWritingMode(styleToUse.writingMode().isHorizontal());
     setPaintContainmentApplies(shouldApplyPaintContainment());
     if (writingMode().isBlockFlipped())
-        view().frameView().setHasFlippedBlockRenderers(true);
+        document().frameView()->setHasFlippedBlockRenderers(true);
 }
 
 static inline bool NODELETE isOutOfFlowPositionedWithImplicitHeight(const RenderBoxModelObject& child)
@@ -658,7 +657,7 @@ FloatRect RenderBoxModelObject::constrainingRectForStickyPosition() const
         return constrainingRect;
     }
     
-    return protect(view().frameView())->rectForFixedPositionLayout();
+    return protect(document().frameView())->rectForFixedPositionLayout();
 }
 
 LayoutSize RenderBoxModelObject::stickyPositionOffset() const
@@ -815,7 +814,7 @@ bool RenderBoxModelObject::fixedBackgroundPaintsInLocalCoordinates() const
     if (!isDocumentElementRenderer())
         return false;
 
-    if (view().frameView().paintBehavior().contains(PaintBehavior::FlattenCompositingLayers))
+    if (document().frameView()->paintBehavior().contains(PaintBehavior::FlattenCompositingLayers))
         return false;
 
     auto* rootLayer = view().layer();
