@@ -26,9 +26,8 @@
 #include "config.h"
 #include "AccessibilityRegionContext.h"
 
-#include "AXObjectCache.h"
-#include "DocumentView.h"
-#include "FrameInlines.h"
+#include "AXNotificationSink.h"
+#include "LocalFrameViewBase.h"
 #include "RenderBox.h"
 #include "RenderBoxModelObject.h"
 #include "RenderInline.h"
@@ -45,17 +44,17 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(AccessibilityRegionContext);
 
 AccessibilityRegionContext::~AccessibilityRegionContext()
 {
-    WeakPtr<AXObjectCache> cache;
+    WeakPtr<AXNotificationSink> cache;
     // Release all accumulated RenderText frames to the cache.
     for (auto renderTextToFrame : m_accumulatedRenderTextRects) {
         if (!cache) {
             // Use this RenderText to get to the "canonical" AXObjectCache (attached to the page).
-            cache = protect(renderTextToFrame.key.document())->axObjectCache();
+            cache = protect(renderTextToFrame.key.document())->ensureAXSink();
         }
 
         if (cache) {
             // Every RenderText should reference the same AXObjectCache (the canonical one).
-            ASSERT(cache.get() == renderTextToFrame.key.document().axObjectCache());
+            ASSERT(cache.get() == renderTextToFrame.key.document().ensureAXSink());
             cache->onPaint(renderTextToFrame.key, enclosingIntRect(renderTextToFrame.value));
         }
     }
@@ -119,11 +118,11 @@ void AccessibilityRegionContext::takeBoundsInternal(const RenderBoxModelObject& 
     // We want to cache element rects without scroll applied (that's handled by AXFrameGeometry), so don't apply contentsToView.
     UNUSED_PARAM(renderObject);
 #else
-    if (RefPtr view = renderObject.document().view())
+    if (RefPtr view = renderObject.document().frameView())
         paintRect = view->contentsToRootView(paintRect);
 #endif
 
-    if (CheckedPtr cache = protect(renderObject.document())->axObjectCache())
+    if (CheckedPtr cache = protect(renderObject.document())->ensureAXSink())
         cache->onPaint(renderObject, WTF::move(paintRect));
 }
 
@@ -137,7 +136,7 @@ void AccessibilityRegionContext::takeBounds(const RenderText& renderText, FloatR
     // Same as takeBoundsInternal: keep rects in content space for ACCESSIBILITY_LOCAL_FRAME.
     UNUSED_PARAM(renderText);
 #else
-    if (RefPtr view = renderText.document().view())
+    if (RefPtr view = renderText.document().frameView())
         mappedPaintRect = view->contentsToRootView(mappedPaintRect);
 #endif
 
@@ -147,7 +146,7 @@ void AccessibilityRegionContext::takeBounds(const RenderText& renderText, FloatR
     else
         accumulatedRectIterator->value.unite(mappedPaintRect);
 
-    if (CheckedPtr cache = protect(renderText.document())->axObjectCache()) {
+    if (CheckedPtr cache = protect(renderText.document())->ensureAXSink()) {
         // Note that the line-index provided here is relative to the containing-block, which could include lines
         // belonging to other RenderTexts. Concretely, this means the first painted line for |renderText| could
         // have a line index greater than zero. We adjust this later in AXObjectCache::onAccessibilityPaintFinished.
@@ -157,7 +156,7 @@ void AccessibilityRegionContext::takeBounds(const RenderText& renderText, FloatR
 
 void AccessibilityRegionContext::onPaint(const ScrollView& scrollView)
 {
-    auto* frameView = dynamicDowncast<LocalFrameView>(scrollView);
+    auto* frameView = dynamicDowncast<LocalFrameViewBase>(scrollView);
     if (!frameView) {
         // We require a frameview here because ScrollView has no existing mechanism to get an associated document,
         // and we need that to make the frame viewport-relative and to get an AXObjectCache.
@@ -167,8 +166,8 @@ void AccessibilityRegionContext::onPaint(const ScrollView& scrollView)
 
     auto relativeFrame = frameView->frameRectShrunkByInset();
     // Only normalize the rect to the root view if this scrollview isn't already associated with the root view (i.e. it has a frame owner).
-    if (RefPtr frameOwnerElement = frameView->frame().ownerElement()) {
-        if (RefPtr ownerDocumentFrameView = frameOwnerElement->document().view()) {
+    if (RefPtr frameOwnerElement = frameView->host().ownerElement()) {
+        if (RefPtr ownerDocumentFrameView = frameOwnerElement->document().frameView()) {
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
             // Zero out the iframe position since frameScreenPosition accounts for it.
             relativeFrame.setLocation(IntPoint());
@@ -178,7 +177,7 @@ void AccessibilityRegionContext::onPaint(const ScrollView& scrollView)
         }
     }
 
-    if (CheckedPtr cache = frameView->axObjectCache())
+    if (CheckedPtr cache = frameView->document() ? frameView->document()->ensureAXSink() : nullptr)
         cache->onPaint(*frameView, WTF::move(relativeFrame));
 }
 
