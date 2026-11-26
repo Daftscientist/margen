@@ -167,7 +167,7 @@ void layoutWithFormattingContextForBlockInInline(const Layout::ElementBox& block
     auto& placedFloats = parentBlockLayoutState.placedFloats();
     CheckedRef blockRenderer = downcast<RenderBox>(*block.rendererForIntegration());
     CheckedRef rootBlockContainer = downcast<RenderBlockFlow>(*rootLayoutBox(block).rendererForIntegration());
-    auto& renderTreeLayoutState = *rootBlockContainer->view().frameView().layoutContext().layoutState();
+    auto& renderTreeLayoutState = *rootBlockContainer->layoutContext().layoutState();
 
     auto updateRenderTreeBeforeLayout = [&] {
         populateRootRendererWithFloatsFromIFC(rootBlockContainer.get(), placedFloats);
