@@ -1975,6 +1975,7 @@ private:
     void updateTitleElement(Element& changingTitleElement);
     void bindToHost(DocumentHost*);
     DocumentHost* boundHost() const { return m_frameBinding.get(); }
+    DocumentHost* boundHostIfCurrentDocument() const; // The bound frame, when this is its current document.
 
     void commonTeardown();
 
