@@ -2049,8 +2049,10 @@ PostResolutionCallbackDisabler::PostResolutionCallbackDisabler(Document& documen
 {
     ++resolutionNestingDepth;
 
-    if (resolutionNestingDepth == 1)
-        ResourceRequester::suspendPendingRequests();
+    if (resolutionNestingDepth == 1) {
+        m_resourceRequester = document.resourceRequester();
+        m_resourceRequester->suspendPendingRequests();
+    }
 
     // FIXME: It's strange to build this into the disabler.
     suspendMemoryCacheClientCalls(document);
@@ -2073,7 +2075,7 @@ PostResolutionCallbackDisabler::~PostResolutionCallbackDisabler()
         }
         queue.clear();
 
-        ResourceRequester::resumePendingRequests();
+        m_resourceRequester->resumePendingRequests();
     }
 
     --resolutionNestingDepth;
