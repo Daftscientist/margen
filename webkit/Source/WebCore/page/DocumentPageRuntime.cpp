@@ -2041,6 +2041,7 @@ std::optional<uint64_t> Document::noiseInjectionHashSalt() const
 
 FrameMemoryMonitor& Document::frameMemoryMonitor()
 {
+    ASSERT(!frame()->isMainFrame());
     auto& data = ensurePageRuntimeData();
     if (!data.frameMemoryMonitor)
         data.frameMemoryMonitor = FrameMemoryMonitor::create(*frame());
