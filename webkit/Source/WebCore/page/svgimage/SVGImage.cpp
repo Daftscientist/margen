@@ -410,6 +410,12 @@ bool SVGImage::hasIntrinsicWidth() const
     return rootElement && rootElement->hasIntrinsicWidth();
 }
 
+bool SVGImage::isDimensionless() const
+{
+    RefPtr rootElement = this->rootElement();
+    return rootElement && !rootElement->hasIntrinsicDimensions();
+}
+
 bool SVGImage::hasIntrinsicHeight() const
 {
     RefPtr rootElement = this->rootElement();
