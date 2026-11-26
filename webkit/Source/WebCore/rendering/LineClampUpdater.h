@@ -26,8 +26,9 @@
 #pragma once
 
 #include "RenderLayoutState.h"
-#include <WebCore/LocalFrameView.h>
+#include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/RenderView.h>
+#include <WebCore/StylePrimitiveNumericTypes.h>
 #include <WebCore/StyleMaximumLines.h>
 #include <wtf/CheckedPtr.h>
 
@@ -47,7 +48,7 @@ private:
 inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
     : m_blockContainer(blockContainer)
 {
-    auto* layoutState = m_blockContainer->view().frameView().layoutContext().layoutState();
+    auto* layoutState = m_blockContainer->layoutContext().layoutState();
     if (!layoutState)
         return;
 
@@ -82,7 +83,7 @@ inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
 
 inline LineClampUpdater::~LineClampUpdater()
 {
-    auto* layoutState = m_blockContainer->view().frameView().layoutContext().layoutState();
+    auto* layoutState = m_blockContainer->layoutContext().layoutState();
     if (!layoutState)
         return;
 
