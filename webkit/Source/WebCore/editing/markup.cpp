@@ -90,7 +90,6 @@
 #include "Settings.h"
 #include "StylePropertiesInlines.h"
 #include "TextIterator.h"
-#include "TextManipulationController.h"
 #include "TypedElementDescendantIterator.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UnicodeHelpers.h"
