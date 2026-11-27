@@ -32,7 +32,7 @@
 #include "config.h"
 #include "BaseDateAndTimeInputType.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BaseClickableWithKeyInputType.h"
 #include "Chrome.h"
 #include "ContainerNodeInlines.h"
@@ -363,7 +363,7 @@ void BaseDateAndTimeInputType::showPicker()
 
 
 #if PLATFORM(IOS_FAMILY)
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->setWillPresentDatePopover(true);
 #endif
 
@@ -576,7 +576,7 @@ void BaseDateAndTimeInputType::didChangeValueFromControl()
     InputType::setValue(value, valueChanged, DispatchNoEvent, DoNotSet);
 
     if (!valueChanged) {
-        if (CheckedPtr cache = protect(input->document())->existingAXObjectCache()) {
+        if (CheckedPtr cache = protect(input->document())->axSink()) {
             // This method is called when a sub-field of a date or time input changes. An HTML input's DOM value
             // only changes when all fields are filled out, but accessibility needs to represent the partial value
             // for assistive technologies, so notify accessibility here so it can take the appropriate actions, e.g.

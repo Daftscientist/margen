@@ -37,7 +37,7 @@
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "DocumentResourceLoader.h"
+#include "DocumentResourceRequester.h"
 #include "DocumentView.h"
 #include "ElementInlines.h"
 #include "Event.h"
@@ -362,7 +362,7 @@ void HTMLLinkElement::process()
 
         m_integrityMetadataForPendingSheetRequest = attributeWithoutSynchronization(HTMLNames::integrityAttr);
 
-        ResourceLoaderOptions options = CachedResourceLoader::defaultCachedResourceOptions();
+        ResourceLoaderOptions options = ResourceRequester::defaultOptions();
         options.nonce = nonce();
         options.sameOriginDataURLFlag = SameOriginDataURLFlag::Set;
         if (protect(document->contentSecurityPolicy())->allowStyleWithNonce(options.nonce))
@@ -377,7 +377,7 @@ void HTMLLinkElement::process()
         request.setInitiator(*this);
 
         ASSERT_WITH_SECURITY_IMPLICATION(!m_cachedSheet);
-        if (auto result = protect(document->cachedResourceLoader())->requestCSSStyleSheet(WTF::move(request)))
+        if (auto result = protect(document->resourceRequester())->requestCSSStyleSheet(WTF::move(request)))
             m_cachedSheet = WTF::move(result.value());
         else
             m_cachedSheet = nullptr;

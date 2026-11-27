@@ -26,7 +26,7 @@
 #include "config.h"
 #include "HTMLSlotElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "ElementInlines.h"
 #include "Event.h"
 #include "EventNames.h"
@@ -234,7 +234,7 @@ void HTMLSlotElement::dispatchSlotChangeEvent()
 
 void HTMLSlotElement::updateAccessibilityOnSlotChange() const
 {
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->onSlottedContentChange(*this);
 }
 

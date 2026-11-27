@@ -30,7 +30,7 @@
 #include "Document.h"
 #include "ElementInlines.h"
 #include "HTMLNames.h"
-#include "LocalDOMWindow.h"
+#include "WindowServices.h"
 #include "OwnerPermissionsPolicyData.h"
 #include "Quirks.h"
 #include "SecurityOrigin.h"
@@ -170,7 +170,7 @@ static bool computeFeatureEnabled(PermissionsPolicy::Feature feature, const Docu
     bool enabled = checkPermissionsPolicy(document.permissionsPolicy(), feature, origin, document.securityOrigin().data());
     // FIXME: Spec suggests generating violation report for Reporting API but we only add log now.
     if (!enabled && shouldReportViolation == PermissionsPolicy::ShouldReportViolation::Yes) {
-        if (RefPtr window = document.window())
+        if (RefPtr window = document.windowServices())
             window->printErrorMessage(makeString("Permission policy '"_s, toFeatureNameForLogging(feature), "' check failed for document with origin '"_s, origin.toString(), "'."_s));
     }
 

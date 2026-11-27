@@ -26,7 +26,7 @@
 #include "config.h"
 #include "HTMLTextAreaElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
 #include "CSSValueKeywords.h"
 #include "Chrome.h"
@@ -405,7 +405,7 @@ void HTMLTextAreaElement::setValueCommon(const String& newValue, TextFieldEventB
 
     setTextAsOfLastFormControlChangeEvent(String(normalizedValue));
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->valueChanged(*this);
 
     if (eventBehavior == DispatchNoEvent && !valueWasEmpty && normalizedValue.isEmpty()) {

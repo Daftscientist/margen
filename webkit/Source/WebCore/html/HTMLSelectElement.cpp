@@ -28,7 +28,8 @@
 #include "config.h"
 #include "HTMLSelectElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#include "RenderText.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "CommonAtomStrings.h"
@@ -2641,10 +2642,10 @@ HostWindow* HTMLSelectElement::hostWindow() const
 
 void HTMLSelectElement::didUpdateActiveOption(int optionIndex)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
 
-    CheckedPtr axCache = protect(document())->existingAXObjectCache();
+    CheckedPtr axCache = protect(document())->axSink();
     if (!axCache)
         return;
 

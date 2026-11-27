@@ -30,7 +30,7 @@
 #include "config.h"
 #include "ValidatedFormListedElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentPage.h"
 #include "ElementAncestorIteratorInlines.h"
@@ -283,7 +283,7 @@ void ValidatedFormListedElement::updateValidity()
             }
         }
 
-        if (CheckedPtr cache = protect(element)->document().existingAXObjectCache())
+        if (CheckedPtr cache = protect(element)->document().axSink())
             cache->onValidityChange(element);
     }
 

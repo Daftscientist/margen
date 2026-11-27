@@ -29,7 +29,7 @@
 #include "config.h"
 #include "HTMLInputElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
 #include "CSSGradientValue.h"
 #include "CSSPropertyNames.h"
@@ -795,7 +795,7 @@ void HTMLInputElement::attributeChanged(const QualifiedName& name, const AtomStr
             updateEffectiveTextDirection();
         m_valueAttributeWasUpdatedAfterParsing = !m_parsingInProgress;
 
-        if (CheckedPtr cache = document().existingAXObjectCache())
+        if (CheckedPtr cache = document().axSink())
             cache->valueChanged(*this);
 
         break;
@@ -1087,7 +1087,7 @@ void HTMLInputElement::setChecked(bool isChecked, WasSetByJavaScript wasCheckedB
     // RenderTextView), but it's not possible to do it at the moment
     // because of the way the code is structured.
     if (CheckedPtr renderer = this->renderer()) {
-        if (CheckedPtr cache = renderer->document().existingAXObjectCache())
+        if (CheckedPtr cache = renderer->document().axSink())
             cache->checkedStateChanged(*this);
     }
 }
@@ -1103,7 +1103,7 @@ void HTMLInputElement::setIndeterminate(bool newValue)
     if (CheckedPtr renderer = this->renderer(); renderer && renderer->style().hasUsedAppearance())
         renderer->repaint();
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->valueChanged(*this);
 }
 
@@ -1549,7 +1549,7 @@ void HTMLInputElement::setAutofilledAndObscured(bool autoFilledAndObscured)
     Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillAndObscured, autoFilledAndObscured);
     m_isAutoFilledAndObscured = autoFilledAndObscured;
 
-    if (CheckedPtr cache = document().existingAXObjectCache())
+    if (CheckedPtr cache = document().axSink())
         cache->onTextSecurityChanged(*this);
 }
 
@@ -1564,7 +1564,7 @@ void HTMLInputElement::setAutofillButtonType(AutoFillButtonType autoFillButtonTy
     updateInnerTextElementEditability();
     invalidateStyleForSubtree();
 
-    if (CheckedPtr cache = document().existingAXObjectCache())
+    if (CheckedPtr cache = document().axSink())
         cache->autofillTypeChanged(*this);
 }
 

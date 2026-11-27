@@ -32,7 +32,7 @@
 #include "config.h"
 #include "ColorInputType.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "CSSPropertyParserConsumer+ColorInlines.h"
 #include "CSSSelector.h"
 #include "Chrome.h"
@@ -240,7 +240,7 @@ void ColorInputType::attributeChanged(const QualifiedName& name)
         updateColorSwatch();
 
         Ref input = *element();
-        if (CheckedPtr cache = protect(input->document())->existingAXObjectCache())
+        if (CheckedPtr cache = protect(input->document())->axSink())
             cache->valueChanged(input);
     }
 
@@ -302,7 +302,7 @@ void ColorInputType::didChooseColor(const Color& color)
     updateColorSwatch();
     input->dispatchFormControlChangeEvent();
 
-    if (CheckedPtr cache = protect(input->document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(input->document())->axSink())
         cache->valueChanged(input);
 }
 

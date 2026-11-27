@@ -25,7 +25,7 @@
 #include "config.h"
 #include "HTMLFormControlElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "Autofill.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentQuirks.h"

@@ -22,7 +22,7 @@
 #include "config.h"
 #include "HTMLDetailsElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentView.h"
 #include "ElementChildIteratorInlines.h"
@@ -75,7 +75,7 @@ void DetailsSlotAssignment::hostChildElementDidChange(const Element& childElemen
         didChangeSlot(summarySlotName(), shadowRoot);
 
         if (RefPtr associatedDetails = dynamicDowncast<HTMLDetailsElement>(shadowRoot.host())) {
-            if (CheckedPtr cache = protect(associatedDetails->document())->existingAXObjectCache())
+            if (CheckedPtr cache = protect(associatedDetails->document())->axSink())
                 cache->onDetailsSummarySlotChange(*associatedDetails);
         }
     } else

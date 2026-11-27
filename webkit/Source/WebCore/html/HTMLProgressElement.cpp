@@ -22,7 +22,8 @@
 #include "config.h"
 #include "HTMLProgressElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#include "NodeName.h"
 #include "ContainerNodeInlines.h"
 #include "ElementInlines.h"
 #include "HTMLDivElement.h"
@@ -146,7 +147,7 @@ void HTMLProgressElement::didChangeElementValue()
     if (CheckedPtr renderer = renderProgress())
         renderer->updateFromElement();
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->valueChanged(*this);
 }
 

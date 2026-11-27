@@ -26,7 +26,7 @@
 #include "config.h"
 #include "HTMLTextFormControlElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "CaretRectComputation.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
@@ -747,7 +747,7 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
                     previousValue = renderText->textWithoutConvertingBackslashToYenSymbol();
             }
 #endif
-            if (CheckedPtr cache = document().existingAXObjectCache())
+            if (CheckedPtr cache = document().axSink())
                 cache->onEditableTextValueChanged(*this);
         }
 #endif
@@ -765,7 +765,7 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
 
 #if PLATFORM(COCOA) || USE(ATSPI)
         if (textIsChanged && renderer()) {
-            if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+            if (CheckedPtr cache = protect(document())->axSink())
                 cache->deferTextReplacementNotificationForTextControl(*this, previousValue);
         }
 #endif

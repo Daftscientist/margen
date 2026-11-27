@@ -26,7 +26,8 @@
 #include "config.h"
 #include "HTMLElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#include "RenderBlock.h"
 #include "AddEventListenerOptions.h"
 #include "CSSMarkup.h"
 #include "CSSParserFastPaths.h"
@@ -1204,7 +1205,7 @@ ExceptionOr<void> HTMLElement::showPopoverInternal(HTMLElement* source)
 
     queuePopoverToggleEventTask(ToggleState::Closed, ToggleState::Open, source);
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->onPopoverToggle(*this);
 
     return { };
@@ -1310,7 +1311,7 @@ ExceptionOr<void> HTMLElement::hidePopoverInternal(FocusPreviousElement focusPre
         popoverData()->setPreviouslyFocusedElement(nullptr);
     }
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->onPopoverToggle(*this);
 
     if (RefPtr closeWatcher = popoverData()->closeWatcher()) {
