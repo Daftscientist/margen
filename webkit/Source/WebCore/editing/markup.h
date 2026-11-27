@@ -48,7 +48,7 @@ class HTMLElement;
 class LocalFrame;
 class Node;
 class Page;
-struct PageConfiguration;
+class PageConfiguration;
 class QualifiedName;
 class VisibleSelection;
 
