@@ -29,17 +29,13 @@
 #include "config.h"
 #include "VisitedLinkState.h"
 
-#include "DocumentPage.h"
+#include "Document.h"
 #include "ElementIterator.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLAnchorElementInlines.h"
-#include "LocalFrame.h"
-#include "Page.h"
 #include "SVGAElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
 #include "TypedElementDescendantIteratorInlines.h"
-#include "VisitedLinkStore.h"
 #include "XLinkNames.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -116,17 +112,13 @@ InsideLink VisitedLinkState::determineLinkStateSlowCase(const Element& element)
     if (!hash)
         return InsideLink::InsideVisited;
 
-    RefPtr frame = element.document().frame();
-    if (!frame)
-        return InsideLink::InsideUnvisited;
-
-    RefPtr page = frame->page();
-    if (!page)
+    RefPtr host = element.document().host();
+    if (!host)
         return InsideLink::InsideUnvisited;
 
     m_linksCheckedForVisitedState.add(hash);
 
-    if (!protect(page->visitedLinkStore())->isLinkVisited(*page, hash, element.document().baseURL(), attribute))
+    if (!host->isLinkVisited(hash, element.document().baseURL(), attribute))
         return InsideLink::InsideUnvisited;
 
     return InsideLink::InsideVisited;

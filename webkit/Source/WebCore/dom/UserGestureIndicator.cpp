@@ -26,15 +26,12 @@
 #include "config.h"
 #include "UserGestureIndicator.h"
 
-#include "DocumentPage.h"
+#include "Document.h"
 #include "DocumentSettingsValues.h"
 #include "EventLoop.h"
-#include "FrameDestructionObserverInlines.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
+#include "WindowServices.h"
 #include "Logging.h"
-#include "ResourceLoadObserver.h"
+#include "DocumentServicesProvider.h"
 #include "SecurityOrigin.h"
 #include <wtf/MainThread.h>
 #include <wtf/NeverDestroyed.h>
@@ -71,28 +68,19 @@ UserGestureToken::UserGestureToken(IsProcessingUserGesture isProcessingUserGestu
     // as well as all same-origin documents on the page.
     m_documentsImpactedByUserGesture.add(*document);
 
-    RefPtr documentFrame = document->frame();
-    if (!documentFrame)
+    RefPtr host = document->host();
+    if (!host)
         return;
 
-    for (RefPtr ancestorFrame = documentFrame->tree().parent(); ancestorFrame; ancestorFrame = ancestorFrame->tree().parent()) {
-        RefPtr localAncestor = dynamicDowncast<LocalFrame>(ancestorFrame);
-        if (!localAncestor)
-            continue;
-        if (RefPtr ancestorDocument = localAncestor->document())
-            m_documentsImpactedByUserGesture.add(*ancestorDocument);
-    }
+    host->forEachAncestorDocument([&](Document& ancestor) {
+        m_documentsImpactedByUserGesture.add(ancestor);
+    });
 
     Ref documentOrigin = document->securityOrigin();
-    for (RefPtr frame = documentFrame->tree().top(); frame; frame = frame->tree().traverseNext()) {
-        RefPtr localFrame = dynamicDowncast<LocalFrame>(frame);
-        if (!localFrame)
-            continue;
-        RefPtr frameDocument = localFrame->document();
-        Ref frameOrigin = frameDocument->securityOrigin();
-        if (frameDocument && documentOrigin->isSameOriginDomain(frameOrigin.get()))
-            m_documentsImpactedByUserGesture.add(*frameDocument);
-    }
+    host->forEachDocumentInPage([&](Document& candidate) {
+        if (documentOrigin->isSameOriginDomain(candidate.securityOrigin()))
+            m_documentsImpactedByUserGesture.add(candidate);
+    });
 }
 
 UserGestureToken::~UserGestureToken()
@@ -144,26 +132,18 @@ UserGestureIndicator::UserGestureIndicator(std::optional<IsProcessingUserGesture
     if (isProcessingUserGesture && document && currentToken()->processingUserGesture()) {
         document->updateLastHandledUserGestureTimestamp(currentToken()->startTime());
         if (processInteractionStyle == ProcessInteractionStyle::Immediate)
-            ResourceLoadObserver::singleton().logUserInteractionWithReducedTimeResolution(*document);
+            DocumentServicesProvider::current().logUserInteraction(*document);
 
-        if (RefPtr page = document->page()) {
-            page->setUserDidInteractWithPage(true);
-            page->setUserDidInteractWithPageExcludingForcedUserGestures(processInteractionStyle != ProcessInteractionStyle::Never);
-        }
-        if (RefPtr frame = document->frame(); frame && !frame->hasHadUserInteraction()) {
-            for (RefPtr<Frame> ancestor = WTF::move(frame); ancestor; ancestor = ancestor->tree().parent()) {
-                if (RefPtr localAncestor = dynamicDowncast<LocalFrame>(ancestor)) {
-                    localAncestor->setHasHadUserInteraction();
-                    if (RefPtr ancestorDocument = localAncestor->document())
-                        ancestorDocument->updateLastHandledUserGestureTimestamp(currentToken()->startTime());
-                }
-            }
+        if (RefPtr host = document->host()) {
+            host->setUserDidInteractWithPage(true);
+            host->setUserDidInteractWithPageExcludingForcedUserGestures(processInteractionStyle != ProcessInteractionStyle::Never);
+            host->recordUserInteractionInAncestors(currentToken()->startTime());
         }
 
         // https://html.spec.whatwg.org/multipage/interaction.html#user-activation-processing-model
         // When a user interaction causes firing of an activation triggering input event in a Document...
         // NOTE: Only activate the relevent DOMWindow when the gestureType is an ActivationTriggering one
-        RefPtr window = document->window();
+        RefPtr window = document->windowServices();
         if (window && gestureType == UserGestureType::ActivationTriggering)
             window->notifyActivated(currentToken()->startTime());
     }

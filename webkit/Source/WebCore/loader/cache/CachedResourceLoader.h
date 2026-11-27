@@ -133,7 +133,8 @@ public:
     ResourceErrorOr<Ref<CachedRawResource>> requestRawResource(CachedResourceRequest&&);
 
     // Logs an access denied message to the console for the specified URL.
-    void printAccessDeniedMessage(const URL& url) const;
+    void printAccessDeniedMessage(const URL& url) const final;
+    bool loadXMLExternalEntity(const URL&, ResourceResponse&, RefPtr<SharedBuffer>&) final;
 
     WEBCORE_EXPORT CachedResource* cachedResource(const String& url) const;
     CachedResource* cachedResource(const URL& url) const final;

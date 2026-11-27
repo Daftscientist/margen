@@ -27,9 +27,9 @@
 #pragma once
 
 #include "Event.h"
-#include "LocalDOMWindow.h"
 #include "Supplementable.h"
 #include "Timer.h"
+#include "WindowServices.h"
 #include <wtf/CheckedRef.h>
 #include <wtf/HashCountedSet.h>
 #include <wtf/TZoneMalloc.h>
@@ -37,6 +37,7 @@
 namespace WebCore {
 
 class DeviceClient;
+class LocalDOMWindow;
 class Page;
 
 class DeviceController : public Supplement<Page>, public CanMakeCheckedPtr<DeviceController> {
@@ -60,10 +61,14 @@ public:
     virtual RefPtr<Event> getLastEvent() { return nullptr; }
 
 private:
+    void addDeviceEventListener(WindowServices&);
+    void removeDeviceEventListener(WindowServices&);
+    void removeAllDeviceEventListeners(WindowServices&);
+    bool hasDeviceEventListener(WindowServices&) const;
     void fireDeviceEvent();
 
-    HashCountedSet<RefPtr<LocalDOMWindow>> m_listeners;
-    HashCountedSet<RefPtr<LocalDOMWindow>> m_lastEventListeners;
+    HashCountedSet<RefPtr<WindowServices>> m_listeners;
+    HashCountedSet<RefPtr<WindowServices>> m_lastEventListeners;
     Timer m_timer;
 };
 

@@ -56,7 +56,6 @@ class RenderObject;
 class RenderView;
 class VisiblePosition;
 
-enum class UserTriggered : bool { No, Yes };
 
 enum class ForceCenterScroll : bool { No, Yes };
 enum class CaretVisibility : bool { Visible, Hidden };
@@ -148,7 +147,7 @@ public:
     void moveWithoutValidationTo(const Position&, const Position&, bool selectionHasDirection, OptionSet<SetSelectionOption> = defaultSetSelectionOptions(), const AXTextStateChangeIntent& = AXTextStateChangeIntent());
 
     const VisibleSelection& selection() const LIFETIME_BOUND { return m_selection; }
-    WEBCORE_EXPORT void setSelection(const VisibleSelection&, OptionSet<SetSelectionOption> = defaultSetSelectionOptions(), AXTextStateChangeIntent = AXTextStateChangeIntent(), CursorAlignOnScroll = CursorAlignOnScroll::IfNeeded, TextGranularity = TextGranularity::CharacterGranularity);
+    WEBCORE_EXPORT void setSelection(const VisibleSelection&, OptionSet<SetSelectionOption> = defaultSetSelectionOptions(), AXTextStateChangeIntent = AXTextStateChangeIntent(), CursorAlignOnScroll = defaultCursorAlignOnScroll, TextGranularity = defaultSelectionGranularity);
 
     enum class ShouldCloseTyping : bool { No, Yes };
     WEBCORE_EXPORT bool setSelectedRange(const std::optional<SimpleRange>&, Affinity, ShouldCloseTyping, UserTriggered = UserTriggered::No);
@@ -381,10 +380,7 @@ private:
 
 constexpr auto FrameSelection::defaultSetSelectionOptions(UserTriggered userTriggered) -> OptionSet<SetSelectionOption>
 {
-    OptionSet<SetSelectionOption> options { SetSelectionOption::CloseTyping, SetSelectionOption::ClearTypingStyle };
-    if (userTriggered == UserTriggered::Yes)
-        options.add({ SetSelectionOption::RevealSelection, SetSelectionOption::FireSelectEvent, SetSelectionOption::IsUserTriggered });
-    return options;
+    return WebCore::defaultSetSelectionOptions(userTriggered);
 }
 
 inline EditingStyle* FrameSelection::typingStyle() const

@@ -96,6 +96,9 @@ public:
     void printErrorMessage(const String& message) const final { DOMWindow::printErrorMessage(message); }
 
     // ContextDestructionObserver.
+    EventView& eventView() final { return *this; }
+    LocalDOMWindow* localDOMWindow() final { return this; }
+    double eventTimestamp(MonotonicTime) const final;
     void ref() const final { DOMWindow::ref(); }
     void deref() const final { DOMWindow::deref(); }
     USING_CAN_MAKE_WEAKPTR(DOMWindow);
@@ -207,7 +210,7 @@ public:
 
     void scrollBy(const ScrollToOptions&) const;
     void scrollBy(double x, double y) const;
-    void scrollTo(const ScrollToOptions&, ScrollClamping = ScrollClamping::Clamped, ScrollSnapPointSelectionMethod = ScrollSnapPointSelectionMethod::Closest, std::optional<FloatSize> originalScrollDelta = std::nullopt) const;
+    void scrollTo(const ScrollToOptions&, ScrollClamping = ScrollClamping::Clamped, ScrollSnapPointSelectionMethod = ScrollSnapPointSelectionMethod::Closest, std::optional<FloatSize> originalScrollDelta = std::nullopt) const final;
     void scrollTo(double x, double y, ScrollClamping = ScrollClamping::Clamped) const;
 
     void moveBy(int x, int y) const;

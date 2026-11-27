@@ -28,17 +28,17 @@
 
 #include "config.h"
 #include "TreeScope.h"
+#include "Document.h"
+#include "DocumentInteraction.h"
+#include "LocalFrameViewBase.h"
+#include "FrameViewHost.h"
+#include "StyleEnvironment.h"
 
 #include "Attr.h"
 #include "CSSStyleSheet.h"
 #include "CSSStyleSheetObservableArray.h"
 #include "ContainerNodeInlines.h"
 #include "CustomElementRegistry.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
-#include "FocusController.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameInlines.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLImageElement.h"
@@ -47,12 +47,10 @@
 #include "HitTestResult.h"
 #include "IdTargetObserverRegistry.h"
 #include "LegacyRenderSVGResourceContainer.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "NodeRareData.h"
-#include "Page.h"
+#if ENABLE(POINTER_LOCK)
 #include "PointerLockController.h"
+#endif
 #include "PseudoElement.h"
 #include "RadioButtonGroups.h"
 #include "RenderView.h"
@@ -361,25 +359,25 @@ const Vector<WeakRef<Element, WeakPtrImplWithEventTargetData>>* TreeScope::label
 
 static std::optional<LayoutPoint> absolutePointIfNotClipped(Document& document, const LayoutPoint& clientPoint)
 {
-    if (!document.frame() || !document.view())
+    if (!document.host() || !document.frameView())
         return std::nullopt;
 
-    const auto& settings = document.frame()->settings();
+    const auto& settings = document.settings();
     if (settings.visualViewportEnabled() && settings.clientCoordinatesRelativeToLayoutViewport()) {
         document.updateLayout();
-        if (!document.view() || !document.hasLivingRenderTree())
+        if (!document.frameView() || !document.hasLivingRenderTree())
             return std::nullopt;
-        RefPtr view = document.view();
-        FloatPoint layoutViewportPoint = view->clientToLayoutViewportPoint(clientPoint);
+        RefPtr view = document.frameView();
+        FloatPoint layoutViewportPoint = view->host().clientToLayoutViewportPoint(clientPoint);
         FloatRect layoutViewportBounds({ }, view->layoutViewportRect().size());
         if (!layoutViewportBounds.contains(layoutViewportPoint))
             return std::nullopt;
-        return LayoutPoint(view->layoutViewportToAbsolutePoint(layoutViewportPoint));
+        return LayoutPoint(view->host().layoutViewportToAbsolutePoint(layoutViewportPoint));
     }
 
-    RefPtr frame = document.frame();
-    CheckedPtr view = document.view();
-    float scaleFactor = frame->pageZoomFactor() * frame->frameScaleFactor();
+    RefPtr host = document.host();
+    CheckedPtr view = document.frameView();
+    float scaleFactor = host->styleEnvironment().pageZoomFactor() * host->styleEnvironment().frameScaleFactor();
 
     LayoutPoint absolutePoint = clientPoint;
     absolutePoint.scale(scaleFactor);
@@ -522,22 +520,13 @@ bool TreeScope::isMatchingAnchor(HTMLAnchorElement& anchor, StringView name)
     return false;
 }
 
-static Element* NODELETE focusedFrameOwnerElement(Frame* focusedFrame, LocalFrame* currentFrame)
-{
-    for (; focusedFrame; focusedFrame = focusedFrame->tree().parent()) {
-        if (focusedFrame->tree().parent() == currentFrame)
-            return focusedFrame->ownerElement();
-    }
-    return nullptr;
-}
-
 Element* TreeScope::focusedElementInScope()
 {
     auto& document = documentScope();
     auto* element = document.focusedElement();
 
-    if (!element && document.page())
-        element = focusedFrameOwnerElement(document.page()->focusController().focusedFrame(), document.frame());
+    if (!element && document.interaction())
+        element = document.interaction()->focusedFrameOwnerElement();
 
     return ancestorElementInThisScope(element);
 }

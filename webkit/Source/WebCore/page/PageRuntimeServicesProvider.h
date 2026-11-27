@@ -5,10 +5,18 @@
 namespace WebCore {
 class PageRuntimeServicesProvider final : public DocumentServicesProvider {
 public:
+    DocumentHost* hostForFrame(LocalFrame*) const final;
+    WindowServices& servicesForWindow(LocalDOMWindow&) const final;
+    void allowHighPrecisionTime() final;
+    void logUserInteraction(Document&) final;
+    String decodeDocumentBytes(DocumentWriter&, std::span<const uint8_t>) final;
+    String flushDocumentBytes(DocumentWriter&) final;
+
     static void registerOnce();
     std::unique_ptr<DocumentEditing> createEditing(Document&) final;
     std::unique_ptr<AXNotificationSink> createAXSink(Document&) final;
     Ref<ResourceRequester> createResourceRequester(Document&, DocumentHost*) final;
     RefPtr<WindowServices> createWindow(Document&) final;
+    std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) final;
 };
 }

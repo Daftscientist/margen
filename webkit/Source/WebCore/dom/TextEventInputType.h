@@ -27,6 +27,11 @@
 
 namespace WebCore {
 
+enum class MailBlockquoteHandling : bool {
+    RespectBlockquote,
+    IgnoreBlockquote,
+};
+
 enum TextEventInputType {
     TextEventInputKeyboard, // any newline characters in the text are line breaks only, not paragraph separators.
     TextEventInputAutocompletion,

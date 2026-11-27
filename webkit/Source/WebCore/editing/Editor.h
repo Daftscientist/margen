@@ -112,11 +112,6 @@ struct SerializedAttachmentData;
 enum class EditorCommandSource : uint8_t { MenuOrKeyBinding, DOM, DOMWithUserInterface };
 enum class EditorParagraphSeparator : bool { div, p };
 
-enum class MailBlockquoteHandling : bool {
-    RespectBlockquote,
-    IgnoreBlockquote,
-};
-
 enum class ClipboardEventKind : uint8_t {
     Copy,
     CopyFont,

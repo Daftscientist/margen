@@ -31,7 +31,6 @@
 #include "Document.h"
 #include "Element.h"
 #include "EventNames.h"
-#include "LocalDOMWindow.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
 #include "PointerEvent.h"
@@ -44,7 +43,7 @@ namespace WebCore {
 class SimulatedMouseEvent : public MouseEvent {
     WTF_MAKE_TZONE_ALLOCATED(SimulatedMouseEvent);
 public:
-    static Ref<SimulatedMouseEvent> create(const AtomString& eventType, RefPtr<DOMWindow>&& view, RefPtr<Event>&& underlyingEvent, Element& target, SimulatedClickSource source)
+    static Ref<SimulatedMouseEvent> create(const AtomString& eventType, RefPtr<EventView>&& view, RefPtr<Event>&& underlyingEvent, Element& target, SimulatedClickSource source)
     {
         return adoptRef(*new SimulatedMouseEvent(eventType, WTF::move(view), WTF::move(underlyingEvent), target, source));
     }
@@ -52,7 +51,7 @@ public:
 private:
     SimulatedMouseEvent(
         const AtomString& eventType,
-        RefPtr<DOMWindow>&& view,
+        RefPtr<EventView>&& view,
         RefPtr<Event>&& underlyingEvent,
         Element& target,
         SimulatedClickSource source
@@ -148,12 +147,12 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(SimulatedPointerEvent);
 
 static void simulateMouseEvent(const AtomString& eventType, Element& element, Event* underlyingEvent, SimulatedClickSource source)
 {
-    element.dispatchEvent(SimulatedMouseEvent::create(eventType, RefPtr<DOMWindow> { element.document().window() }, underlyingEvent, element, source));
+    element.dispatchEvent(SimulatedMouseEvent::create(eventType, RefPtr<EventView> { eventView(element.document().windowServices()) }, underlyingEvent, element, source));
 }
 
 static void simulatePointerEvent(const AtomString& eventType, Element& element, Event* underlyingEvent, SimulatedClickSource source)
 {
-    Ref mouseEvent = SimulatedMouseEvent::create(eventType, RefPtr<DOMWindow> { element.document().window() }, underlyingEvent, element, source);
+    Ref mouseEvent = SimulatedMouseEvent::create(eventType, RefPtr<EventView> { eventView(element.document().windowServices()) }, underlyingEvent, element, source);
     Ref pointerEvent = SimulatedPointerEvent::create(eventType, mouseEvent.get(), underlyingEvent, element, source);
 
     element.dispatchEvent(pointerEvent.get());
