@@ -123,12 +123,7 @@ static bool shouldSuppressEventDispatchInDOM(Node& node, Event& event)
         return false;
 
     RefPtr host = node.document().host();
-    RefPtr mainDocument = host ? host->mainFrameDocument() : nullptr;
-    RefPtr mainHost = mainDocument ? mainDocument->host() : nullptr;
-    if (!mainHost)
-        return false;
-
-    if (!mainHost->shouldSuppressTextInputFromEditing())
+    if (!host || !host->mainFrameShouldSuppressTextInputFromEditing())
         return false;
 
     if (auto* textEvent = dynamicDowncast<TextEvent>(event))
