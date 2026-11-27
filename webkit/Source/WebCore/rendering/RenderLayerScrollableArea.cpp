@@ -2012,7 +2012,7 @@ bool RenderLayerScrollableArea::formControlRefreshEnabled() const
 
 bool RenderLayerScrollableArea::overlayScrollbarsLockedHiddenByPage() const
 {
-    return m_layer.page().overlayScrollbarsLockedHidden();
+    return m_layer.renderer().viewHost().overlayScrollbarsLockedHidden();
 }
 
 } // namespace WebCore
