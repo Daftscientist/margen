@@ -35,15 +35,12 @@
 #include "CSSPropertyNames.h"
 #include "CSSValuePool.h"
 #include "CheckboxInputType.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ColorInputType.h"
 #include "ContainerNodeInlines.h"
 #include "DateComponents.h"
 #include "DateTimeChooser.h"
 #include "DocumentSecurityOrigin.h"
 #include "DocumentView.h"
-#include "Editor.h"
 #include "ElementInlines.h"
 #include "EventLoop.h"
 #include "EventNames.h"
@@ -51,7 +48,6 @@
 #include "FileInputType.h"
 #include "FileList.h"
 #include "FormController.h"
-#include "FrameSelection.h"
 #include "HTMLDataListElement.h"
 #include "HTMLFormElement.h"
 #include "HTMLImageLoader.h"
@@ -94,6 +90,10 @@
 #if ENABLE(TOUCH_EVENTS)
 #include "TouchEvent.h"
 #endif
+
+#include "DocumentEditing.h"
+
+#include "DocumentUIClient.h"
 
 namespace WebCore {
 
@@ -465,8 +465,8 @@ void HTMLInputElement::setDefaultSelectionAfterFocus(SelectionRestorationMode re
     ASSERT(isTextField());
     unsigned start = 0;
     auto direction = SelectionHasNoDirection;
-    RefPtr frame = document().frame();
-    if (frame && frame->editor().behavior().shouldMoveSelectionToEndWhenFocusingTextInput()) {
+    RefPtr host = document().boundHost();
+    if (host && document().editing().behavior().shouldMoveSelectionToEndWhenFocusingTextInput()) {
         start = std::numeric_limits<unsigned>::max();
         direction = SelectionHasForwardDirection;
     }
@@ -479,8 +479,8 @@ void HTMLInputElement::endEditing()
     if (!isTextField())
         return;
 
-    if (RefPtr frame = document().frame())
-        frame->editor().textFieldDidEndEditing(*this);
+    if (RefPtr host = document().boundHost())
+        document().editing().textFieldDidEndEditing(*this);
 }
 
 bool HTMLInputElement::shouldUseInputMethod()
@@ -509,8 +509,8 @@ void HTMLInputElement::resignStrongPasswordAppearance()
     setAutofilled(false);
     setAutofilledAndViewable(false);
     setAutofillButtonType(AutoFillButtonType::None);
-    if (RefPtr page = document().page())
-        page->chrome().client().inputElementDidResignStrongPasswordAppearance(*this);
+    if (RefPtr pageHost = document().pageHost())
+        pageHost->uiClient().inputElementDidResignStrongPasswordAppearance(*this);
 }
 
 void HTMLInputElement::updateType(const AtomString& typeAttributeValue)
@@ -1189,8 +1189,8 @@ ExceptionOr<void> HTMLInputElement::setValue(const String& value, TextFieldEvent
             setAutofilledAndObscured(false);
 
         if (valueChanged && value.isEmpty()) {
-            if (RefPtr page = document().page())
-                page->chrome().client().didProgrammaticallyClearTextFormControl(*this);
+            if (RefPtr pageHost = document().pageHost())
+                pageHost->uiClient().didProgrammaticallyClearTextFormControl(*this);
         }
     }
 

@@ -60,6 +60,8 @@
 #include "UserGestureIndicator.h"
 #include <wtf/TZoneMallocInlines.h>
 
+#include "DocumentUIClient.h"
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ColorInputType);
@@ -262,7 +264,7 @@ void ColorInputType::handleDOMActivateEvent(Event& event)
 
 void ColorInputType::showPicker()
 {
-    auto* chrome = this->chrome();
+    auto* chrome = this->uiClient();
     if (!chrome)
         return;
 

@@ -34,7 +34,6 @@
 
 #include "AXNotificationSink.h"
 #include "BaseClickableWithKeyInputType.h"
-#include "Chrome.h"
 #include "ContainerNodeInlines.h"
 #include "CSSSelector.h"
 #include "DateComponents.h"
@@ -42,7 +41,6 @@
 #include "Decimal.h"
 #include "DocumentPage.h"
 #include "DocumentView.h"
-#include "FocusController.h"
 #include "HTMLDataListElement.h"
 #include "HTMLDivElement.h"
 #include "HTMLInputElement.h"
@@ -67,6 +65,10 @@
 #include <wtf/MathExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringView.h>
+
+#include "DocumentUIClient.h"
+
+#include "DocumentInteraction.h"
 
 namespace WebCore {
 
@@ -354,7 +356,7 @@ void BaseDateAndTimeInputType::showPicker()
         return;
 
     Ref document = element()->document();
-    if (!document->page())
+    if (!document->pageHost())
         return;
 
     DateTimeChooserParameters parameters;
@@ -367,7 +369,7 @@ void BaseDateAndTimeInputType::showPicker()
         cache->setWillPresentDatePopover(true);
 #endif
 
-    if (auto* chrome = this->chrome()) {
+    if (auto* chrome = this->uiClient()) {
         m_dateTimeChooser = chrome->createDateTimeChooser(*this);
         showDateTimeChooser(parameters);
     }
@@ -541,8 +543,8 @@ void BaseDateAndTimeInputType::handleFocusEvent(Node* oldFocusedNode, FocusDirec
         // If the element received focus when going backwards, advance the focus one more time
         // so that this element no longer has focus. In this case, one of the children should
         // not be focused as the element is losing focus entirely.
-        if (RefPtr page = element()->document().page())
-            page->focusController().advanceFocus(direction, 0);
+        if (auto* interaction = element()->document().interaction())
+            interaction->advanceFocus(direction, nullptr, false);
 
     } else {
         // If the element received focus in any other direction, transfer focus to the first focusable child.

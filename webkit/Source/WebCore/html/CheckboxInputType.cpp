@@ -32,21 +32,14 @@
 #include "config.h"
 #include "CheckboxInputType.h"
 
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentPage.h"
-#include "EventHandler.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLDivElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLInputElementInlines.h"
 #include "InputTypeNames.h"
 #include "KeyboardEvent.h"
 #include "LayoutPoint.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
@@ -64,6 +57,12 @@
 #if ENABLE(IOS_TOUCH_EVENTS)
 #include "TouchEvent.h"
 #endif
+
+#include "DocumentInteraction.h"
+
+#include "DocumentUIClient.h"
+
+#include "StyleEnvironment.h"
 
 namespace WebCore {
 
@@ -281,8 +280,8 @@ void CheckboxInputType::startSwitchPointerTracking(LayoutPoint absoluteLocation)
     ASSERT(element());
     Ref element = *this->element();
     ASSERT(element->renderer());
-    if (RefPtr frame = element->document().frame()) {
-        frame->eventHandler().setCapturingMouseEventsElement(element.ptr());
+    if (RefPtr host = element->document().boundHost()) {
+        host->interaction().setCapturingMouseEventsElement(element.ptr());
         m_isSwitchVisuallyOn = element->checked();
         m_switchPointerTrackingLogicalLeftPositionStart = switchPointerTrackingLogicalLeftPosition(element.get(), absoluteLocation);
     }
@@ -294,8 +293,8 @@ void CheckboxInputType::stopSwitchPointerTracking()
     if (!isSwitchPointerTracking())
         return;
 
-    if (RefPtr frame = element()->document().frame())
-        frame->eventHandler().setCapturingMouseEventsElement(nullptr);
+    if (RefPtr host = element()->document().boundHost())
+        host->interaction().setCapturingMouseEventsElement(nullptr);
     m_hasSwitchVisuallyOnChanged = false;
     m_switchPointerTrackingLogicalLeftPositionStart = { };
 }
@@ -343,8 +342,8 @@ void CheckboxInputType::willUpdateCheckedness(bool, WasSetByJavaScript wasChecke
 // ask a more knowledgable system for a refresh callback (perhaps passing a desired FPS).
 static Seconds switchAnimationUpdateInterval(HTMLInputElement& element)
 {
-    if (RefPtr page = element.document().page())
-        return page->preferredRenderingUpdateInterval();
+    if (auto* environment = element.document().styleEnvironment())
+        return environment->preferredRenderingUpdateInterval();
     return 0_s;
 }
 
@@ -415,8 +414,8 @@ void CheckboxInputType::performSwitchVisuallyOnAnimation(SwitchTrigger trigger)
     if (trigger == SwitchTrigger::Click && !UserGestureIndicator::processingUserGesture())
         return;
 
-    if (RefPtr page = element()->document().page())
-        page->chrome().client().performSwitchHapticFeedback();
+    if (RefPtr pageHost = element()->document().pageHost())
+        pageHost->uiClient().performSwitchHapticFeedback();
 }
 
 void CheckboxInputType::setIsSwitchHeld(bool isHeld)

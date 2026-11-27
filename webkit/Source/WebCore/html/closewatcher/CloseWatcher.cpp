@@ -29,6 +29,7 @@
 
 #include "ContextDestructionObserverInlines.h"
 #include "CloseWatcherManager.h"
+#include "Document.h"
 
 #include "Event.h"
 #include "EventNames.h"

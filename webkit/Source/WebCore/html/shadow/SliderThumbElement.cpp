@@ -37,11 +37,9 @@
 #include "CSSValueKeywords.h"
 #include "Decimal.h"
 #include "Event.h"
-#include "EventHandler.h"
 #include "EventNames.h"
 #include "HTMLInputElement.h"
 #include "HTMLParserIdioms.h"
-#include "LocalFrame.h"
 #include "MouseEvent.h"
 #include "RenderBoxInlines.h"
 #include "RenderFlexibleBox.h"
@@ -60,9 +58,14 @@
 
 #if ENABLE(IOS_TOUCH_EVENTS)
 #include "Document.h"
-#include "Page.h"
 #include "TouchEvent.h"
 #endif
+
+#include "DocumentInteraction.h"
+
+#include "DocumentUIClient.h"
+
+#include "StyleEnvironment.h"
 
 namespace WebCore {
 
@@ -311,8 +314,8 @@ void SliderThumbElement::setPositionFromPoint(const LayoutPoint& absolutePoint)
 
 void SliderThumbElement::startDragging()
 {
-    if (RefPtr frame = document().frame()) {
-        frame->eventHandler().setCapturingMouseEventsElement(this);
+    if (RefPtr host = document().boundHost()) {
+        host->interaction().setCapturingMouseEventsElement(this);
         m_inDragMode = true;
     }
 }
@@ -322,8 +325,8 @@ void SliderThumbElement::stopDragging()
     if (!m_inDragMode)
         return;
 
-    if (RefPtr frame = document().frame())
-        frame->eventHandler().setCapturingMouseEventsElement(nullptr);
+    if (RefPtr host = document().boundHost())
+        host->interaction().setCapturingMouseEventsElement(nullptr);
     m_inDragMode = false;
     if (CheckedPtr renderer = this->renderer())
         renderer->setNeedsLayout();
@@ -388,8 +391,8 @@ bool SliderThumbElement::willRespondToMouseClickEventsWithEditability(Editabilit
 void SliderThumbElement::willDetachRenderers()
 {
     if (m_inDragMode) {
-        if (RefPtr frame = document().frame())
-            frame->eventHandler().setCapturingMouseEventsElement(nullptr);
+        if (RefPtr host = document().boundHost())
+            host->interaction().setCapturingMouseEventsElement(nullptr);
     }
 #if ENABLE(IOS_TOUCH_EVENTS)
     unregisterForTouchEvents(EventHandlerRemovalReason::RendererDetached);

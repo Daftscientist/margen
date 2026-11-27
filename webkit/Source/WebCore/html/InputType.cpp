@@ -38,7 +38,6 @@
 #include "DateInputType.h"
 #include "DateTimeLocalInputType.h"
 #include "Decimal.h"
-#include "DocumentPage.h"
 #include "ElementInlines.h"
 #include "ElementTextDirection.h"
 #include "EmailInputType.h"
@@ -84,6 +83,8 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringHash.h>
 #include <wtf/text/TextBreakIterator.h>
+
+#include "DocumentUIClient.h"
 
 namespace WebCore {
 
@@ -687,12 +688,10 @@ void InputType::dispatchSimulatedClickIfActive(KeyboardEvent& event) const
     event.setDefaultHandled();
 }
 
-Chrome* InputType::chrome() const
+DocumentUIClient* InputType::uiClient() const
 {
     ASSERT(element());
-    if (Page* page = element()->document().page())
-        return &page->chrome();
-    return nullptr;
+    return element()->document().uiClient();
 }
 
 bool InputType::canSetStringValue() const

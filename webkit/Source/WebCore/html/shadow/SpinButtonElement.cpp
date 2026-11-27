@@ -27,17 +27,11 @@
 #include "config.h"
 #include "SpinButtonElement.h"
 
-#include "Chrome.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentPage.h"
-#include "EventHandler.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLNames.h"
-#include "LocalFrame.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
-#include "Page.h"
 #include "RenderBox.h"
 #include "RenderTheme.h"
 #include "ScriptDisallowedScope.h"
@@ -45,6 +39,12 @@
 #include "UserAgentParts.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
+
+#include "DocumentInteraction.h"
+
+#include "DocumentUIClient.h"
+
+#include "StyleEnvironment.h"
 
 namespace WebCore {
 
@@ -130,11 +130,11 @@ void SpinButtonElement::defaultEventHandler(Event& event)
     else if (mouseEvent->type() == eventNames().mousemoveEvent) {
         if (box->borderBoxRect().contains(local)) {
             if (!m_capturing) {
-                if (RefPtr frame = document().frame()) {
-                    frame->eventHandler().setCapturingMouseEventsElement(this);
+                if (RefPtr host = document().boundHost()) {
+                    host->interaction().setCapturingMouseEventsElement(this);
                     m_capturing = true;
-                    if (RefPtr page = document().page())
-                        page->chrome().registerPopupOpeningObserver(*this);
+                    if (RefPtr pageHost = document().pageHost())
+                        pageHost->uiClient().registerPopupOpeningObserver(*this);
                 }
             }
             UpDownState oldUpDownState = m_upDownState;
@@ -199,11 +199,11 @@ void SpinButtonElement::releaseCapture()
 {
     stopRepeatingTimer();
     if (m_capturing) {
-        if (RefPtr frame = document().frame()) {
-            frame->eventHandler().setCapturingMouseEventsElement(nullptr);
+        if (RefPtr host = document().boundHost()) {
+            host->interaction().setCapturingMouseEventsElement(nullptr);
             m_capturing = false;
-            if (RefPtr page = document().page())
-                page->chrome().unregisterPopupOpeningObserver(*this);
+            if (RefPtr pageHost = document().pageHost())
+                pageHost->uiClient().unregisterPopupOpeningObserver(*this);
         }
     }
 }
