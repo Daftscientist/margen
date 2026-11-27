@@ -485,6 +485,16 @@ CookieJar* LocalFrameServices::cookieJar() const
     return page ? &page->cookieJar() : nullptr;
 }
 
+void LocalFrameServices::deleteCookie(const Document& document, const URL& url, const String& name, CompletionHandler<void()>&& completion) const
+{
+    RefPtr page = m_frame.page();
+    if (!page) {
+        completion();
+        return;
+    }
+    page->cookieJar().deleteCookie(document, url, name, WTF::move(completion));
+}
+
 const URL& LocalFrameServices::mainFrameURL() const
 {
     RefPtr page = m_frame.page();

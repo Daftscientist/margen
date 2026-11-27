@@ -130,6 +130,7 @@ public:
     virtual bool usesEphemeralSession() const = 0;
     virtual bool canUseCredentialStorage() const = 0;
     virtual CookieJar* cookieJar() const = 0;
+    virtual void deleteCookie(const Document&, const URL&, const String&, CompletionHandler<void()>&&) const = 0;
     virtual const URL& mainFrameURL() const = 0;
     virtual bool isVisible() const = 0;
     virtual VisibilityState visibilityState() const = 0;

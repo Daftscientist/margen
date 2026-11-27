@@ -87,6 +87,7 @@ public:
     bool usesEphemeralSession() const final;
     bool canUseCredentialStorage() const final;
     CookieJar* cookieJar() const final;
+    void deleteCookie(const Document&, const URL&, const String&, CompletionHandler<void()>&&) const final;
     const URL& mainFrameURL() const final;
     bool isVisible() const final;
     VisibilityState visibilityState() const final;
