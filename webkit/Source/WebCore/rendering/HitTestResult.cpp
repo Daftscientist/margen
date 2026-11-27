@@ -207,7 +207,7 @@ bool HitTestResult::isSelected() const
     if (!m_innerNonSharedNode)
         return false;
 
-    RefPtr host = m_innerNonSharedNode->document().host();
+    RefPtr host = m_innerNonSharedNode->document().boundHost();
     if (!host)
         return false;
 
@@ -221,7 +221,7 @@ bool HitTestResult::allowsFollowingLink() const
         return false;
 
     RefPtr node = m_innerNonSharedNode ? m_innerNonSharedNode : m_innerNode;
-    RefPtr host = node ? node->document().host() : nullptr;
+    RefPtr host = node ? node->document().boundHost() : nullptr;
     if (!host)
         return false;
 
@@ -239,7 +239,7 @@ bool HitTestResult::allowsFollowingImageURL() const
         return false;
 
     RefPtr node = m_innerNonSharedNode ? m_innerNonSharedNode : m_innerNode;
-    RefPtr host = node ? node->document().host() : nullptr;
+    RefPtr host = node ? node->document().boundHost() : nullptr;
     if (!host)
         return false;
 
@@ -255,7 +255,7 @@ String HitTestResult::selectedText() const
     if (!m_innerNonSharedNode)
         return emptyString();
 
-    RefPtr host = m_innerNonSharedNode->document().host();
+    RefPtr host = m_innerNonSharedNode->document().boundHost();
     if (!host)
         return emptyString();
 
@@ -425,7 +425,7 @@ bool HitTestResult::hasEntireImage() const
         return false;
 
     RefPtr node = m_innerNonSharedNode ? m_innerNonSharedNode : m_innerNode;
-    if (RefPtr host = node ? node->document().host() : nullptr)
+    if (RefPtr host = node ? node->document().pageHost() : nullptr)
         return host->hasLocalDataForURL(imageURL);
 
     return false;
@@ -444,7 +444,7 @@ URL HitTestResult::absoluteImageURL() const
     if (RefPtr element = dynamicDowncast<Element>(*imageNode); element
         && isAnyOf<HTMLImageElement, HTMLInputElement, SVGImageElement>(*element)) {
         auto imageURL = protect(imageNode->document())->encodingParseURL(element->imageSourceURL());
-        if (RefPtr host = imageNode->document().host())
+        if (RefPtr host = imageNode->document().pageHost())
             return host->applyLinkDecorationFiltering(imageURL, LinkDecorationFilteringTrigger::Unspecified);
         return imageURL;
     }
@@ -686,7 +686,7 @@ bool HitTestResult::isOverTextInsideFormControlElement() const
     if (!element || !element->isTextField())
         return false;
 
-    RefPtr host = element->document().host();
+    RefPtr host = element->document().boundHost();
     if (!host)
         return false;
 
@@ -708,7 +708,7 @@ URL HitTestResult::absoluteLinkURL() const
         return { };
 
     auto url = protect(m_innerURLElement)->absoluteLinkURL();
-    if (RefPtr host = m_innerURLElement->document().host())
+    if (RefPtr host = m_innerURLElement->document().pageHost())
         return host->applyLinkDecorationFiltering(url, LinkDecorationFilteringTrigger::Unspecified);
 
     return url;
@@ -720,7 +720,7 @@ bool HitTestResult::hasLocalDataForLinkURL() const
     if (linkURL.isEmpty())
         return false;
 
-    if (RefPtr host = m_innerURLElement->document().host())
+    if (RefPtr host = m_innerURLElement->document().pageHost())
         return host->hasLocalDataForURL(linkURL);
 
     return false;
@@ -847,7 +847,7 @@ Vector<String> HitTestResult::dictationAlternatives() const
     if (!marker)
         return Vector<String>();
 
-    RefPtr host = innerNonSharedNode()->document().host();
+    RefPtr host = innerNonSharedNode()->document().boundHost();
     if (!host)
         return Vector<String>();
 
