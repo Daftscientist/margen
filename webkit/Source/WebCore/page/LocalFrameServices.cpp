@@ -979,8 +979,9 @@ RefPtr<DateTimeChooser> LocalFrameServices::createDateTimeChooser(DateTimeChoose
 
 void LocalFrameServices::runOpenPanel(FileChooser& arg0)
 {
-    RefPtr page = m_frame.page();
-    page->chrome().runOpenPanel(m_frame, arg0);
+    Ref frame { m_frame };
+    RefPtr page = frame->page();
+    page->chrome().runOpenPanel(frame.get(), arg0);
 }
 
 void LocalFrameServices::loadIconForFiles(const Vector<String>& arg0, FileIconLoader& arg1)
