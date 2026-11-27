@@ -691,7 +691,8 @@ void InputType::dispatchSimulatedClickIfActive(KeyboardEvent& event) const
 DocumentUIClient* InputType::uiClient() const
 {
     ASSERT(element());
-    return element()->document().uiClient();
+    auto* host = element()->document().pageHost();
+    return host ? &host->uiClient() : nullptr;
 }
 
 bool InputType::canSetStringValue() const

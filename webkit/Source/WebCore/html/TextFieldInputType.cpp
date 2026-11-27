@@ -30,6 +30,8 @@
  */
 
 #include "config.h"
+#include "LocalFrameViewBase.h"
+#include "VisibleSelection.h"
 #include "TextFieldInputType.h"
 
 #include "BeforeTextInsertedEvent.h"
@@ -37,20 +39,15 @@
 #include "CSSSelector.h"
 #include "DOMFormData.h"
 #include "DocumentEventLoop.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
 #include "ElementRareData.h"
 #include "EventLoop.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLDataListElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HTMLOptionElement.h"
 #include "HTMLParserIdioms.h"
 #include "KeyboardEvent.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
 #include "LocalizedStrings.h"
 #include "NodeRenderStyle.h"
 #include "PlatformKeyboardEvent.h"
@@ -934,7 +931,7 @@ IntRect TextFieldInputType::elementRectInRootViewCoordinates() const
     if (!element()->renderer())
         return IntRect();
     Ref element = *this->element();
-    return protect(element->document().view())->contentsToRootView(protect(element->renderer())->absoluteBoundingBoxRect());
+    return protect(element->document().frameView())->contentsToRootView(protect(element->renderer())->absoluteBoundingBoxRect());
 }
 
 std::optional<FrameIdentifier> TextFieldInputType::rootFrameID() const
@@ -942,7 +939,7 @@ std::optional<FrameIdentifier> TextFieldInputType::rootFrameID() const
     RefPtr element = this->element();
     if (!element)
         return std::nullopt;
-    RefPtr view = element->document().view();
+    RefPtr view = element->document().frameView();
     if (!view)
         return std::nullopt;
     return view->rootFrameID();

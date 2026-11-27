@@ -39,15 +39,14 @@
 #include "DateComponents.h"
 #include "DateTimeChooserParameters.h"
 #include "Decimal.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
 #include "HTMLDataListElement.h"
 #include "HTMLDivElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HTMLOptionElement.h"
 #include "KeyboardEvent.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
+#include "FrameViewHost.h"
 #include "NodeName.h"
 #include "PlatformLocale.h"
 #include "PseudoClassChangeInvalidation.h"
@@ -658,7 +657,7 @@ bool BaseDateAndTimeInputType::setupDateTimeChooserParameters(DateTimeChooserPar
 
     Ref document = element->document();
 
-    if (!document->view())
+    if (!document->frameView())
         return false;
 
     parameters.type = element->type();
@@ -683,10 +682,10 @@ bool BaseDateAndTimeInputType::setupDateTimeChooserParameters(DateTimeChooserPar
     }
 
     if (CheckedPtr renderer = element->renderer())
-        parameters.anchorRectInRootView = protect(document->view())->contentsToRootView(renderer->absoluteBoundingBoxRect());
+        parameters.anchorRectInRootView = protect(document->frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
     else
         parameters.anchorRectInRootView = IntRect();
-    parameters.rootFrameID = document->view()->rootFrameID();
+    parameters.rootFrameID = document->frameView()->rootFrameID();
     parameters.currentValue = element->value();
 
     CheckedRef computedStyle = *element->computedStyle();

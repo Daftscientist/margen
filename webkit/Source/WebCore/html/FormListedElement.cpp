@@ -25,7 +25,6 @@
 #include "config.h"
 #include "FormListedElement.h"
 
-#include "EditorClient.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementInlines.h"
 #include "FormController.h"
@@ -33,7 +32,6 @@
 #include "HTMLFormElement.h"
 #include "HTMLNames.h"
 #include "IdTargetObserver.h"
-#include "LocalFrame.h"
 #include "Settings.h"
 #include "TreeScopeInlines.h"
 #include <wtf/TZoneMallocInlines.h>

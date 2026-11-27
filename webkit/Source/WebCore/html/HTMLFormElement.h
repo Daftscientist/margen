@@ -23,8 +23,8 @@
 
 #pragma once
 
-#include <WebCore/FormState.h>
-#include <WebCore/FormSubmission.h>
+#include "FormSubmissionAttributes.h"
+
 #include <WebCore/HTMLElement.h>
 #include <WebCore/RadioButtonGroups.h>
 #include <memory>
@@ -33,6 +33,7 @@
 
 namespace WebCore {
 
+class FormSubmission;
 class DOMFormData;
 class Event;
 class FormListedElement;
@@ -121,7 +122,7 @@ public:
     static HTMLFormElement* findClosestFormAncestor(const Element&);
     
     RefPtr<DOMFormData> constructEntryList(RefPtr<HTMLFormControlElement>&&, Ref<DOMFormData>&&, StringPairVector*);
-    const FormSubmission::Attributes& attributes() const LIFETIME_BOUND { return m_attributes; }
+    const FormSubmissionAttributes& attributes() const LIFETIME_BOUND { return m_attributes; }
     
 private:
     HTMLFormElement(const QualifiedName&, Document&);
@@ -164,7 +165,7 @@ private:
 
     RefPtr<HTMLFormControlElement> findSubmitButton(HTMLFormControlElement* submitter, bool needButtonActivation);
 
-    FormSubmission::Attributes m_attributes;
+    FormSubmissionAttributes m_attributes;
     HashMap<AtomString, WeakPtr<HTMLElement, WeakPtrImplWithEventTargetData>> m_pastNamesMap;
 
     RadioButtonGroups m_radioButtonGroups;

@@ -23,33 +23,25 @@
  */
 
 #include "config.h"
+#include "VisibleSelection.h"
+#include "BrowsingContext.h"
+#include "DocumentEditing.h"
+#include "DocumentInteraction.h"
 #include "HTMLAnchorElement.h"
 
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
 #include "DOMTokenList.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
 #include "DocumentSecurityOrigin.h"
 #include "ElementAncestorIteratorInlines.h"
-#include "EventHandler.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "FrameLoaderTypes.h"
-#include "FrameSelection.h"
 #include "HTMLImageElement.h"
 #include "HTMLParserIdioms.h"
 #include "HTMLPictureElement.h"
 #include "KeyboardEvent.h"
-#include "LoaderStrategy.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameLoaderClient.h"
 #include "MouseEvent.h"
 #include "OriginAccessPatterns.h"
-#include "PingLoader.h"
-#include "PlatformStrategies.h"
 #include "PrivateClickMeasurement.h"
 #include "RegistrableDomain.h"
 #include "RenderImage.h"
@@ -71,6 +63,12 @@
 #if PLATFORM(COCOA)
 #include "DataDetection.h"
 #include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
+#endif
+
+#if USE(SYSTEM_PREVIEW) || (ENABLE(DATA_DETECTION) && PLATFORM(IOS_FAMILY))
+#include "DocumentPage.h"
+#include "Chrome.h"
+#include "ChromeClient.h"
 #endif
 
 namespace WebCore {
@@ -129,11 +127,11 @@ bool HTMLAnchorElement::isKeyboardFocusable(const FocusEventData& focusEventData
     if (isFocusable() && Element::supportsFocus())
         return HTMLElement::isKeyboardFocusable(focusEventData);
 
-    RefPtr frame = document().frame();
-    if (!frame)
+    RefPtr host = document().boundHost();
+    if (!host)
         return false;
 
-    if (isLink() && !frame->eventHandler().tabsToLinks(focusEventData))
+    if (isLink() && !host->interaction().tabsToLinks(focusEventData))
         return false;
     return HTMLElement::isKeyboardFocusable(focusEventData);
 }
@@ -178,8 +176,8 @@ void HTMLAnchorElement::defaultEventHandler(Event& event)
             // This keeps track of the editable block that the selection was in (if it was in one) just before the link was clicked
             // for the LiveWhenNotFocused editable link behavior
             auto& eventNames = WebCore::eventNames();
-            if (auto* mouseEvent = dynamicDowncast<MouseEvent>(event); event.type() == eventNames.mousedownEvent && mouseEvent && mouseEvent->button() != MouseButton::Right && document().frame()) {
-                setRootEditableElementForSelectionOnMouseDown(protect(document().frame()->selection().selection().rootEditableElement()).get());
+            if (auto* mouseEvent = dynamicDowncast<MouseEvent>(event); event.type() == eventNames.mousedownEvent && mouseEvent && mouseEvent->button() != MouseButton::Right && document().boundHost()) {
+                setRootEditableElementForSelectionOnMouseDown(protect(document().editing().selection().rootEditableElement()).get());
                 m_wasShiftKeyDownOnMouseDown = mouseEvent->shiftKey();
             } else if (event.type() == eventNames.mouseoverEvent) {
                 // These are cleared on mouseover and not mouseout because their values are needed for drag events,
@@ -203,7 +201,7 @@ void HTMLAnchorElement::setActive(bool down, Style::InvalidationScope invalidati
 
         // Don't set the link to be active if the current selection is in the same editable block as this link.
         case EditableLinkBehavior::LiveWhenNotFocused:
-            if (down && document().frame() && document().frame()->selection().selection().rootEditableElement() == rootEditableElement())
+            if (down && document().boundHost() && document().editing().selection().rootEditableElement() == rootEditableElement())
                 return;
             break;
         
@@ -338,7 +336,7 @@ bool HTMLAnchorElement::isLiveLink() const
 
 void HTMLAnchorElement::sendPings(const URL& destinationURL)
 {
-    if (!document().frame())
+    if (!document().boundHost())
         return;
 
     const auto& pingValue = attributeWithoutSynchronization(pingAttr);
@@ -348,7 +346,7 @@ void HTMLAnchorElement::sendPings(const URL& destinationURL)
     Ref document = this->document();
     SpaceSplitString pingURLs(pingValue, SpaceSplitString::ShouldFoldCase::No);
     for (auto& pingURL : pingURLs)
-        PingLoader::sendPing(*protect(document->frame()), document->encodingParseURL(pingURL), destinationURL);
+        protect(document->boundHost())->sendPing( document->encodingParseURL(pingURL), destinationURL);
 }
 
 #if USE(SYSTEM_PREVIEW)
@@ -391,8 +389,8 @@ std::optional<URL> HTMLAnchorElement::attributionDestinationURLForPCM() const
 std::optional<RegistrableDomain> HTMLAnchorElement::mainDocumentRegistrableDomainForPCM() const
 {
     Ref document = this->document();
-    if (RefPtr page = document->page()) {
-        if (auto mainFrameURL = page->mainFrameURL(); !mainFrameURL.isEmpty())
+    if (RefPtr host = document->pageHost()) {
+        if (auto mainFrameURL = host->mainFrameURL(); !mainFrameURL.isEmpty())
             return RegistrableDomain(mainFrameURL);
     }
 
@@ -465,8 +463,8 @@ std::optional<PrivateClickMeasurement> HTMLAnchorElement::parsePrivateClickMeasu
     using SourceSite = PCM::SourceSite;
     using AttributionDestinationSite = PCM::AttributionDestinationSite;
 
-    RefPtr page = document().page();
-    if (!page || !document().settings().privateClickMeasurementEnabled() || !UserGestureIndicator::processingUserGesture())
+    RefPtr host = document().pageHost();
+    if (!host || !document().settings().privateClickMeasurementEnabled() || !UserGestureIndicator::processingUserGesture())
         return std::nullopt;
 
     if (auto pcm = parsePrivateClickMeasurementForSKAdNetwork(hrefURL))
@@ -502,7 +500,7 @@ std::optional<PrivateClickMeasurement> HTMLAnchorElement::parsePrivateClickMeasu
         return std::nullopt;
     }
 
-    auto& mainURL = page->mainFrameURL();
+    auto& mainURL = host->mainFrameURL();
     if (mainURL.isEmpty()) {
         protect(document())->addConsoleMessage(MessageSource::Other, MessageLevel::Warning, "Could not find a main document to use as source site for Private Click Measurement."_s);
         return std::nullopt;
@@ -526,7 +524,7 @@ std::optional<PrivateClickMeasurement> HTMLAnchorElement::parsePrivateClickMeasu
         AttributionDestinationSite(destinationURL),
         bundleID,
         WallTime::now(),
-        page->sessionID().isEphemeral() ? PCM::AttributionEphemeral::Yes : PCM::AttributionEphemeral::No
+        host->sessionID().isEphemeral() ? PCM::AttributionEphemeral::Yes : PCM::AttributionEphemeral::No
     };
 
     if (auto ephemeralNonce = attributionSourceNonceForPCM())
@@ -540,8 +538,8 @@ void HTMLAnchorElement::handleClick(Event& event)
     event.setDefaultHandled();
 
     Ref document = this->document();
-    RefPtr frame { document->frame() };
-    if (!frame)
+    RefPtr host { document->boundHost() };
+    if (!host)
         return;
 
     if (!hasTagName(aTag) && !isConnected())
@@ -600,14 +598,13 @@ void HTMLAnchorElement::handleClick(Event& event)
     // Thus, URLs should be empty for now.
     ASSERT(!privateClickMeasurement || (privateClickMeasurement->attributionReportClickSourceURL().isNull() && privateClickMeasurement->attributionReportClickDestinationURL().isNull()));
     
-    frame->loader().changeLocation(completedURL, effectiveTarget, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy, downloadAttribute, WTF::move(privateClickMeasurement), NavigationHistoryBehavior::Auto, this);
+    host->changeLocationForAnchor(completedURL, effectiveTarget, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy, downloadAttribute, WTF::move(privateClickMeasurement), *this);
 
     sendPings(completedURL);
 
     // Preconnect to the link's target for improved page load time.
-    if (completedURL.protocolIsInHTTPFamily() && document->settings().linkPreconnectEnabled() && ((frame->isMainFrame() && isSelfTargetFrameName(effectiveTarget)) || isBlankTargetFrameName(effectiveTarget))) {
-        auto storageCredentialsPolicy = frame->page() && frame->page()->canUseCredentialStorage() ? StoredCredentialsPolicy::Use : StoredCredentialsPolicy::DoNotUse;
-        platformStrategies()->loaderStrategy()->preconnectTo(frame->loader(), ResourceRequest { WTF::move(completedURL) }, storageCredentialsPolicy, LoaderStrategy::ShouldPreconnectAsFirstParty::Yes, [] (ResourceError) { });
+    if (completedURL.protocolIsInHTTPFamily() && document->settings().linkPreconnectEnabled() && ((host->isMainFrame() && isSelfTargetFrameName(effectiveTarget)) || isBlankTargetFrameName(effectiveTarget))) {
+        host->preconnectAsFirstParty(completedURL);
     }
 }
 

@@ -27,6 +27,7 @@
  */
 
 #include "config.h"
+#include "WindowServices.h"
 #include "HTMLInputElement.h"
 
 #include "AXNotificationSink.h"
@@ -40,7 +41,6 @@
 #include "DateComponents.h"
 #include "DateTimeChooser.h"
 #include "DocumentSecurityOrigin.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
 #include "EventLoop.h"
 #include "EventNames.h"
@@ -56,14 +56,10 @@
 #include "HTMLParserIdioms.h"
 #include "IdTargetObserver.h"
 #include "KeyboardEvent.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
 #include "NodeRenderStyle.h"
-#include "Page.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RadioInputType.h"
 #include "RenderObjectInlines.h"
@@ -1412,8 +1408,8 @@ bool HTMLInputElement::isURLAttribute(const Attribute& attribute) const
 
 ExceptionOr<void> HTMLInputElement::showPicker()
 {
-    RefPtr frame = document().frame();
-    if (!frame)
+    RefPtr host = document().boundHost();
+    if (!host)
         return { };
 
     if (!isMutable())
@@ -1422,12 +1418,12 @@ ExceptionOr<void> HTMLInputElement::showPicker()
     // In cross-origin iframes it should throw a "SecurityError" DOMException except on file and color. In same-origin iframes it should work fine.
     // https://github.com/whatwg/html/issues/6909#issuecomment-917138991
     if (!m_inputType->allowsShowPickerAcrossFrames()) {
-        RefPtr localTopFrame = dynamicDowncast<LocalFrame>(frame->tree().top());
-        if (!localTopFrame || !protect(protect(frame->document())->securityOrigin())->isSameOriginAs(protect(protect(localTopFrame->document())->securityOrigin())))
+        RefPtr topDocument = host->topDocument();
+        if (!topDocument || !protect(host->document()->securityOrigin())->isSameOriginAs(protect(topDocument->securityOrigin())))
             return Exception { ExceptionCode::SecurityError, "Input showPicker() called from cross-origin iframe."_s };
     }
 
-    RefPtr window = frame->window();
+    RefPtr window = host->document() ? host->document()->windowServices() : nullptr;
     if (!window || !window->consumeTransientActivation())
         return Exception { ExceptionCode::NotAllowedError, "Input showPicker() requires a user gesture."_s };
 
@@ -1508,9 +1504,9 @@ ExceptionOr<void> HTMLInputElement::setSize(unsigned size)
 
 void HTMLInputElement::logUserInteraction()
 {
-    if (!document().frame() || !document().frame()->localMainFrame())
+    if (!document().boundHost())
         return;
-    if (RefPtr mainFrameDocument = document().frame()->localMainFrame()->document())
+    if (RefPtr mainFrameDocument = document().boundHost()->mainFrameDocument())
         ResourceLoadObserver::singleton().logUserInteractionWithReducedTimeResolution(*mainFrameDocument);
 }
 

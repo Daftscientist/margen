@@ -55,21 +55,14 @@
 
 #include "CSSPropertyNames.h"
 #include "CookieJar.h"
-#include "DocumentLoader.h"
 #include "DocumentQuirks.h"
 #include "DocumentSettingsValues.h"
 #include "DocumentType.h"
-#include "FocusController.h"
-#include "FrameLoader.h"
-#include "FrameTree.h"
 #include "HTMLBodyElement.h"
 #include "HTMLDocumentParser.h"
 #include "HTMLElementFactory.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "StyleResolver.h"
 #include <wtf/RobinHoodHashSet.h>
 #include <wtf/TZoneMallocInlines.h>

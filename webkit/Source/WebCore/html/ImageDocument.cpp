@@ -23,33 +23,26 @@
  */
 
 #include "config.h"
+#include "ResourceResponse.h"
+#include "DocumentUIClient.h"
+#include "StyleEnvironment.h"
 #include "ImageDocument.h"
 
 #include "CachedImage.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
 #include "EventListener.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHeadElement.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLNames.h"
 #include "LayoutSize.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
+#include "FrameViewHost.h"
 #include "LocalizedStrings.h"
 #include "MIMETypeRegistry.h"
 #include "MouseEvent.h"
-#include "Page.h"
 #include "RawDataDocumentParser.h"
 #include "RenderElement.h"
 #include "Settings.h"
@@ -145,7 +138,7 @@ LayoutSize ImageDocument::imageSize()
     RefPtr cachedImage = imageElement->cachedImage();
     if (!cachedImage)
         return { };
-    return cachedImage->imageSizeForRenderer(protect(imageElement->renderer()).get(), frame() ? frame()->pageZoomFactor() : 1);
+    return cachedImage->imageSizeForRenderer(protect(imageElement->renderer()).get(), boundHost() ? boundHost()->styleEnvironment().pageZoomFactor() : 1);
 }
 
 void ImageDocument::updateDuringParsing()
@@ -156,10 +149,10 @@ void ImageDocument::updateDuringParsing()
     if (!m_imageElement)
         createDocumentStructure();
 
-    if (!frame())
+    if (!boundHost())
         return;
 
-    if (RefPtr buffer = protect(loader())->mainResourceData()) {
+    if (RefPtr buffer = protect(boundHost())->mainResourceData()) {
         if (RefPtr cachedImage = m_imageElement->cachedImage())
             cachedImage->updateBuffer(*buffer);
     }
@@ -176,12 +169,12 @@ void ImageDocument::finishedParsing()
 
     if (RefPtr imageElement = m_imageElement; imageElement && imageElement->cachedImage()) {
         RefPtr cachedImage = *imageElement->cachedImage();
-        Ref loader = *this->loader();
-        RefPtr data = loader->mainResourceData();
+        Ref host = *boundHost();
+        RefPtr data = host->mainResourceData();
 
         // If this is a multipart image, make a copy of the current part, since the resource data
         // will be overwritten by the next part.
-        if (data && loader->isLoadingMultipartContent())
+        if (data && host->isLoadingMultipartContent())
             data = data->copy();
 
         cachedImage->finishLoading(data.get(), { });
@@ -251,10 +244,10 @@ void ImageDocument::createDocumentStructure()
     Ref head = HTMLHeadElement::create(*this);
     rootElement->appendChild(head);
 
-    RefPtr documentLoader = loader();
+    RefPtr documentHost = boundHost();
     Ref body = HTMLBodyElement::create(*this);
     body->setAttribute(styleAttr, "margin: 0px; height: 100%"_s);
-    if (documentLoader && MIMETypeRegistry::isPDFMIMEType(documentLoader->responseMIMEType()))
+    if (auto* response = documentHost ? documentHost->documentResponse(*this) : nullptr; response && MIMETypeRegistry::isPDFMIMEType(response->mimeType()))
         body->setInlineStyleProperty(CSSPropertyBackgroundColor, "white"_s);
     rootElement->appendChild(body);
     
@@ -265,8 +258,10 @@ void ImageDocument::createDocumentStructure()
         imageElement->setAttribute(styleAttr, "-webkit-user-select:none; display:block; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);"_s);
     imageElement->setLoadManually(true);
     imageElement->setAttributeWithoutSynchronization(srcAttr, AtomString { url().string() });
-    if (RefPtr cachedImage = imageElement->cachedImage(); documentLoader && cachedImage)
-        cachedImage->setResponse(ResourceResponse { documentLoader->response() });
+    if (RefPtr cachedImage = imageElement->cachedImage(); documentHost && cachedImage) {
+        if (auto* response = documentHost->documentResponse(*this))
+            cachedImage->setResponse(ResourceResponse { *response });
+    }
     body->appendChild(imageElement);
     imageElement->setLoadManually(false);
     
@@ -298,12 +293,12 @@ void ImageDocument::imageUpdated()
 
     if (m_shouldShrinkImage) {
 #if PLATFORM(IOS_FAMILY)
-        FloatSize screenSize = page()->chrome().screenSize();
+        FloatSize screenSize = pageHost()->styleEnvironment().screenSize();
         if (imageSize.width() > screenSize.width())
             processViewport(makeString("width="_s, imageSize.width().toInt(), ",viewport-fit=cover"_s), ViewportArguments::Type::ImageDocument);
 
-        if (page())
-            page()->chrome().client().imageOrMediaDocumentSizeChanged(IntSize(imageSize.width(), imageSize.height()));
+        if (pageHost())
+            pageHost()->uiClient().imageOrMediaDocumentSizeChanged(IntSize(imageSize.width(), imageSize.height()));
 #else
         // Call didChangeViewSize for its side effect of sizing the image.
         didChangeViewSize();
@@ -317,7 +312,7 @@ float ImageDocument::scale()
     if (!m_imageElement)
         return 1;
 
-    RefPtr view = this->view();
+    RefPtr view = frameView();
     if (!view)
         return 1;
 
@@ -371,7 +366,7 @@ bool ImageDocument::imageFitsInWindow()
     if (!m_imageElement)
         return true;
 
-    RefPtr view = this->view();
+    RefPtr view = frameView();
     if (!view)
         return true;
 
@@ -432,7 +427,7 @@ void ImageDocument::imageClicked(int x, int y)
 
         updateLayout();
 
-        RefPtr view = this->view();
+        RefPtr view = frameView();
         if (!view)
             return;
 

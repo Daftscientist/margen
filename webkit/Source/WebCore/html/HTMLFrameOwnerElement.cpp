@@ -23,14 +23,6 @@
 #include "HTMLFrameOwnerElement.h"
 
 #include "ContainerNodeInlines.h"
-#include "FrameInlines.h"
-#include "FrameLoader.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
-#include "FrameDestructionObserverInlines.h"
-#include "RemoteFrame.h"
-#include "RemoteFrameClient.h"
 #include "RenderWidget.h"
 #include "ShadowRoot.h"
 #include "StyleTreeResolver.h"
@@ -53,10 +45,10 @@ RenderWidget* HTMLFrameOwnerElement::renderWidget() const
     return dynamicDowncast<RenderWidget>(renderer());
 }
 
-void HTMLFrameOwnerElement::setContentFrame(Frame& frame)
+void HTMLFrameOwnerElement::setContentFrame(BrowsingContext& frame)
 {
     // Make sure we will not end up with two frames referencing the same owner element.
-    ASSERT(!m_contentFrame || m_contentFrame->ownerElement() != this);
+    ASSERT(!m_contentFrame || m_contentFrame->ownerElementForContext() != this);
     // Disconnected frames should not be allowed to load.
     ASSERT(isConnected());
     m_contentFrame = frame;
@@ -96,16 +88,14 @@ HTMLFrameOwnerElement::~HTMLFrameOwnerElement()
 
 Document* HTMLFrameOwnerElement::contentDocument() const
 {
-    if (auto* localFrame = dynamicDowncast<LocalFrame>(m_contentFrame.get()))
-        return localFrame->document();
-    return nullptr;
+    return m_contentFrame ? m_contentFrame->contentDocument() : nullptr;
 }
 
 void HTMLFrameOwnerElement::setSandboxFlags(SandboxFlags flags)
 {
     m_sandboxFlags = flags;
     if (RefPtr contentFrame = m_contentFrame.get())
-        contentFrame->updateSandboxFlags(flags, Frame::NotifyUIProcess::Yes);
+        contentFrame->ownerElementDidChangeSandboxFlags(flags);
 }
 
 bool HTMLFrameOwnerElement::isKeyboardFocusable(const FocusEventData& focusEventData) const
@@ -128,19 +118,8 @@ bool HTMLFrameOwnerElement::isProhibitedSelfReference(const URL& completeURL) co
 {
     if (completeURL.isAboutBlank() || completeURL.isAboutSrcDoc())
         return false;
-    // We allow one level of self-reference because some websites depend on that, but we don't allow more than one.
-    bool foundOneSelfReference = false;
-    for (RefPtr<Frame> frame = document().frame(); frame; frame = frame->tree().parent()) {
-        RefPtr localFrame = dynamicDowncast<LocalFrame>(frame);
-        if (!localFrame)
-            continue;
-        // Use creationURL() because url() can be changed via History.replaceState() so it's not reliable.
-        if (equalIgnoringFragmentIdentifier(localFrame->document()->creationURL(), completeURL)) {
-            if (foundOneSelfReference)
-                return true;
-            foundOneSelfReference = true;
-        }
-    }
+    if (auto* host = document().boundHost())
+        return host->isProhibitedSelfReference(completeURL);
     return false;
 }
 

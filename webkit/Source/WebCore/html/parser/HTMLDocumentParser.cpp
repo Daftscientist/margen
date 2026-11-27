@@ -25,18 +25,15 @@
  */
 
 #include "config.h"
+#include "ResourceResponse.h"
 #include "HTMLDocumentParser.h"
 
 #include "DocumentFragment.h"
-#include "DocumentLoader.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLDocument.h"
 #include "HTMLParserScheduler.h"
 #include "HTMLTreeBuilder.h"
 #include "HTMLUnknownElement.h"
 #include "LinkLoader.h"
-#include "LocalFrame.h"
-#include "NavigationScheduler.h"
 #include "NodeDocument.h"
 #include <wtf/SystemTracing.h>
 
@@ -215,13 +212,13 @@ Document* HTMLDocumentParser::contextForParsingSession()
 bool HTMLDocumentParser::pumpTokenizerLoop(SynchronousMode mode, bool parsingFragment, PumpSession& session)
 {
     RefPtr parserScheduler = m_parserScheduler;
-    RefPtr frame = parsingFragment ? nullptr : document()->frame();
+    RefPtr host = parsingFragment ? nullptr : document()->boundHost();
     do {
         // FIXME: It's wrong for the HTMLDocumentParser to reach back to the Frame, but this approach is
         // how the parser has always handled stopping when the page assigns window.location. What should
         // happen instead is that assigning window.location causes the parser to stop parsing cleanly.
         // The problem is we're not prepared to do that at every point where we run JavaScript.
-        SUPPRESS_UNCOUNTED_ARG if (frame && frame->navigationScheduler().locationChangePending()) [[unlikely]]
+        SUPPRESS_UNCOUNTED_ARG if (host && host->locationChangePending()) [[unlikely]]
             return false;
 
         if (mode == SynchronousMode::AllowYield && parserScheduler->shouldYieldBeforeToken(session)) [[unlikely]]
@@ -271,8 +268,10 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode)
 
     RefPtr document = this->document();
     // The viewport definition is known here, so we can load link preloads with media attributes.
-    if (document->loader())
-        LinkLoader::loadLinksFromHeader(document->loader()->response().httpHeaderField(HTTPHeaderName::Link), document->url(), *document, LinkLoader::MediaAttributeCheck::MediaAttributeNotEmpty);
+    if (auto* host = document->boundHost()) {
+        if (auto* response = host->documentResponse(*document))
+            LinkLoader::loadLinksFromHeader(response->httpHeaderField(HTTPHeaderName::Link), document->url(), *document, LinkLoader::MediaAttributeCheck::MediaAttributeNotEmpty);
+    }
 }
 
 void HTMLDocumentParser::constructTreeFromHTMLToken(HTMLTokenizer::TokenPtr& rawToken)

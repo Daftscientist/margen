@@ -18,6 +18,7 @@
  */
 
 #include "config.h"
+#include "LocalFrameViewBase.h"
 #include "FallbackPopupMenu.h"
 
 #include "AbortSignal.h"
@@ -27,7 +28,6 @@
 #include "CSSValueKeywords.h"
 #include "ColorSerialization.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
 #include "Event.h"
 #include "EventListener.h"
 #include "EventNames.h"
@@ -36,7 +36,6 @@
 #include "HTMLNames.h"
 #include "HTMLSelectElement.h"
 #include "KeyboardEvent.h"
-#include "LocalDOMWindow.h"
 #include "MouseEvent.h"
 #include "Node.h"
 #include "NodeDocument.h"
@@ -216,7 +215,7 @@ void FallbackPopupMenu::updateFromElement()
         m_updateTimer.startOneShot(0_s);
         return;
     }
-    RefPtr view = element->document().view();
+    RefPtr view = element->document().frameView();
     if (!view)
         return;
     deletePopupTree();
@@ -355,7 +354,7 @@ void FallbackPopupMenu::buildPopupTree(const IntRect& elementRect, LocalFrameVie
     document->addEventListener(eventNames().mousedownEvent, dismissListener, captureOptions);
     document->addEventListener(eventNames().keydownEvent, dismissListener, captureOptions);
     document->addEventListener(eventNames().scrollEvent, dismissListener, captureOptions);
-    if (RefPtr window = document->window())
+    if (RefPtr window = document->windowEventTarget())
         window->addEventListener(eventNames().resizeEvent, dismissListener, captureOptions);
     m_dismissListener = WTF::move(dismissListener);
 }
@@ -371,7 +370,7 @@ void FallbackPopupMenu::deletePopupTree()
             document->removeEventListener(eventNames().mousedownEvent, dismissListener, captureOptions);
             document->removeEventListener(eventNames().keydownEvent, dismissListener, captureOptions);
             document->removeEventListener(eventNames().scrollEvent, dismissListener, captureOptions);
-            if (RefPtr window = element->document().window())
+            if (RefPtr window = element->document().windowEventTarget())
                 window->removeEventListener(eventNames().resizeEvent, dismissListener, captureOptions);
         }
     }

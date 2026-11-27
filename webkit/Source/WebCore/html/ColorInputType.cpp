@@ -30,17 +30,16 @@
  */
 
 #include "config.h"
+#include "LocalFrameViewBase.h"
 #include "ColorInputType.h"
 
 #include "AXNotificationSink.h"
 #include "CSSPropertyParserConsumer+ColorInlines.h"
 #include "CSSSelector.h"
-#include "Chrome.h"
 #include "Color.h"
 #include "ColorSerialization.h"
 #include "ColorTypes.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
 #include "ElementRareData.h"
 #include "Event.h"
 #include "HTMLDataListElement.h"
@@ -350,12 +349,12 @@ IntRect ColorInputType::elementRectRelativeToRootView() const
     CheckedPtr renderer = element->renderer();
     if (!renderer)
         return IntRect();
-    return protect(element->document().view())->contentsToRootView(renderer->absoluteBoundingBoxRect());
+    return protect(element->document().frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
 }
 
 std::optional<FrameIdentifier> ColorInputType::rootFrameID() const
 {
-    return element()->document().view()->rootFrameID();
+    return element()->document().frameView()->rootFrameID();
 }
 
 bool ColorInputType::supportsAlpha() const

@@ -24,7 +24,6 @@
 
 #include "AXNotificationSink.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
 #include "EventLoop.h"

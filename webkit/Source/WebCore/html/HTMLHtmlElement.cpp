@@ -25,13 +25,9 @@
 #include "HTMLHtmlElement.h"
 
 #include "Document.h"
-#include "DocumentLoader.h"
 #include "DocumentParser.h"
 #include "ElementInlines.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLNames.h"
-#include "LocalFrame.h"
 #include "Logging.h"
 #include <wtf/TZoneMallocInlines.h>
 

@@ -22,7 +22,7 @@
 #pragma once
 
 #include <WebCore/Document.h>
-#include <WebCore/Frame.h>
+#include <WebCore/BrowsingContext.h>
 #include <WebCore/HTMLElement.h>
 #include <WebCore/ReferrerPolicy.h>
 #include <WebCore/SecurityContext.h>
@@ -32,6 +32,7 @@
 namespace WebCore {
 
 class RenderWidget;
+class Frame;
 
 class HTMLFrameOwnerElement : public HTMLElement {
     WTF_MAKE_TZONE_ALLOCATED(HTMLFrameOwnerElement);
@@ -40,9 +41,10 @@ public:
     virtual ~HTMLFrameOwnerElement();
 
     Frame* contentFrame() const;
+    BrowsingContext* contentBrowsingContext() const { return m_contentFrame.get(); }
     WEBCORE_EXPORT Document* NODELETE contentDocument() const;
 
-    WEBCORE_EXPORT void NODELETE setContentFrame(Frame&);
+    WEBCORE_EXPORT void NODELETE setContentFrame(BrowsingContext&);
     void NODELETE clearContentFrame();
 
     void disconnectContentFrame();
@@ -74,7 +76,7 @@ protected:
 private:
     bool isHTMLFrameOwnerElement() const final { return true; }
 
-    WeakPtr<Frame> m_contentFrame;
+    WeakPtr<BrowsingContext> m_contentFrame;
     SandboxFlags m_sandboxFlags;
 };
 

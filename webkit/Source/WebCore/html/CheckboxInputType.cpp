@@ -342,8 +342,8 @@ void CheckboxInputType::willUpdateCheckedness(bool, WasSetByJavaScript wasChecke
 // ask a more knowledgable system for a refresh callback (perhaps passing a desired FPS).
 static Seconds switchAnimationUpdateInterval(HTMLInputElement& element)
 {
-    if (auto* environment = element.document().styleEnvironment())
-        return environment->preferredRenderingUpdateInterval();
+    if (auto* host = element.document().pageHost())
+        return host->styleEnvironment().preferredRenderingUpdateInterval();
     return 0_s;
 }
 

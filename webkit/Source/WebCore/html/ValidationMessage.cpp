@@ -30,8 +30,8 @@
  */
 
 #include "config.h"
+#include "DocumentUIClient.h"
 #include "ValidationMessage.h"
-#include "DocumentPage.h"
 
 #include "ContainerNodeInlines.h"
 #include "CSSPropertyNames.h"
@@ -41,7 +41,6 @@
 #include "HTMLDivElement.h"
 #include "HTMLFormControlElement.h"
 #include "HTMLNames.h"
-#include "Page.h"
 #include "RenderBlock.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "ScriptDisallowedScope.h"
@@ -50,7 +49,6 @@
 #include "StyleResolver.h"
 #include "Text.h"
 #include "UserAgentParts.h"
-#include "ValidationMessageClient.h"
 #include <wtf/TZoneMalloc.h>
 #include <wtf/text/MakeString.h>
 
@@ -73,7 +71,7 @@ ValidationMessage::ValidationMessage(HTMLElement& element)
 
 ValidationMessage::~ValidationMessage()
 {
-    if (ValidationMessageClient* client = validationMessageClient()) {
+    if (DocumentUIClient* client = validationMessageClient()) {
         client->hideValidationMessage(protect(*m_element));
         return;
     }
@@ -81,10 +79,10 @@ ValidationMessage::~ValidationMessage()
     deleteBubbleTree();
 }
 
-ValidationMessageClient* ValidationMessage::validationMessageClient() const
+DocumentUIClient* ValidationMessage::validationMessageClient() const
 {
-    if (Page* page = m_element->document().page())
-        return page->validationMessageClient();
+    if (auto* host = m_element->document().pageHost(); host && host->uiClient().hasValidationMessageClient())
+        return &host->uiClient();
     return 0;
 }
 
@@ -121,7 +119,7 @@ void ValidationMessage::updateValidationMessage(HTMLElement& element, const Stri
 
 void ValidationMessage::setMessage(String&& message)
 {
-    if (ValidationMessageClient* client = validationMessageClient()) {
+    if (DocumentUIClient* client = validationMessageClient()) {
         client->showValidationMessage(protect(*m_element), WTF::move(message));
         return;
     }
@@ -158,7 +156,7 @@ void ValidationMessage::setMessageDOMAndStartTimer()
         }
     }
 
-    int magnification = document->page() ? document->page()->settings().validationMessageTimerMagnification() : -1;
+    int magnification = document->pageHost() ? document->settings().validationMessageTimerMagnification() : -1;
     if (magnification <= 0)
         m_timer = nullptr;
     else {
@@ -246,7 +244,7 @@ void ValidationMessage::buildBubbleTree()
 
 void ValidationMessage::requestToHideMessage()
 {
-    if (ValidationMessageClient* client = validationMessageClient()) {
+    if (DocumentUIClient* client = validationMessageClient()) {
         client->hideValidationMessage(protect(*m_element));
         return;
     }
@@ -279,7 +277,7 @@ void ValidationMessage::deleteBubbleTree()
 
 bool ValidationMessage::isVisible() const
 {
-    if (ValidationMessageClient* client = validationMessageClient())
+    if (DocumentUIClient* client = validationMessageClient())
         return client->isValidationMessageVisible(protect(*m_element));
     return !m_message.isEmpty();
 }

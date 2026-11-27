@@ -23,22 +23,20 @@
  */
 
 #include "config.h"
+#include "LocalFrameViewBase.h"
+#include "FrameViewHost.h"
 #include "HTMLFormElement.h"
 
 #include "CommonAtomStrings.h"
 #include "DOMFormData.h"
 #include "DOMTokenList.h"
 #include "DiagnosticLoggingClient.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "Event.h"
 #include "EventNames.h"
 #include "FormController.h"
 #include "FormData.h"
 #include "FormDataEvent.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLFieldSetElement.h"
 #include "HTMLFormControlsCollection.h"
 #include "HTMLImageElement.h"
@@ -46,13 +44,9 @@
 #include "HTMLNames.h"
 #include "HTMLTableElement.h"
 #include "InputTypeNames.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
 #include "MixedContentChecker.h"
 #include "NodeName.h"
 #include "NodeRareData.h"
-#include "Page.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RadioNodeList.h"
 #include "RenderTextControl.h"
@@ -72,26 +66,6 @@ namespace WebCore {
 WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLFormElement);
 
 using namespace HTMLNames;
-
-struct FormRelAttributes {
-    bool noopener { false };
-    bool noreferrer { false };
-    bool opener { false };
-};
-
-static FormRelAttributes parseFormRelAttributes(StringView string)
-{
-    FormRelAttributes attributes;
-    for (auto token : string.split(' ')) {
-        if (equalLettersIgnoringASCIICase(token, "noopener"_s))
-            attributes.noopener = true;
-        else if (equalLettersIgnoringASCIICase(token, "noreferrer"_s))
-            attributes.noreferrer = true;
-        else if (equalLettersIgnoringASCIICase(token, "opener"_s))
-            attributes.opener = true;
-    }
-    return attributes;
-}
 
 HTMLFormElement::HTMLFormElement(const QualifiedName& tagName, Document& document)
     : HTMLElement(tagName, document, TypeFlag::HasDidMoveToNewDocument)
@@ -220,7 +194,7 @@ bool HTMLFormElement::validateInteractively()
 
     // Make sure layout is up-to-date in case we call isFocusable() (which
     // has !renderer()->needsLayout() assertion).
-    ASSERT(!document().view() || !document().view()->needsLayout());
+    ASSERT(!document().frameView() || !document().frameView()->host().needsLayout());
 
     Ref<HTMLFormElement> protectedThis(*this);
 
@@ -245,8 +219,8 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
     if (!isConnected())
         return;
 
-    RefPtr frame { document().frame() };
-    if (m_isSubmittingOrPreparingForSubmission || !frame)
+    RefPtr host { document().boundHost() };
+    if (m_isSubmittingOrPreparingForSubmission || !host)
         return;
 
     m_isSubmittingOrPreparingForSubmission = true;
@@ -257,7 +231,7 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
             formControlElement->setInteractedWithSinceLastFormSubmitEvent(true);
     }
 
-    bool shouldValidate = document().page() && document().page()->settings().interactiveFormValidationEnabled() && !noValidate();
+    bool shouldValidate = document().pageHost() && document().settings().interactiveFormValidationEnabled() && !noValidate();
     if (shouldValidate) {
         RefPtr submitElement = submitter ? submitter : findSubmitter(event);
         if (submitElement && submitElement->formNoValidate())
@@ -270,12 +244,7 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
         return;
     }
 
-    RefPtr targetFrame = frame->loader().findFrameForNavigation(effectiveTarget(event, submitter), protect(&document()));
-    if (!targetFrame)
-        targetFrame = frame.get();
-    auto formState = FormState::create(*this, textFieldValues(), protect(document()), NotSubmittedByJavaScript);
-    if (RefPtr localTargetFrame = dynamicDowncast<LocalFrame>(targetFrame))
-        localTargetFrame->loader().client().dispatchWillSendSubmitEvent(WTF::move(formState));
+    host->dispatchWillSendSubmitEvent(*this, effectiveTarget(event, submitter), textFieldValues());
 
     Ref protectedThis { *this };
 
@@ -291,8 +260,7 @@ void HTMLFormElement::submitIfPossible(Event* event, HTMLFormControlElement* sub
     if (!m_shouldSubmit)
         return;
 
-    if (auto plannedFormSubmission = std::exchange(m_plannedFormSubmission, nullptr))
-        plannedFormSubmission->cancel();
+    host->cancelFormSubmission(m_plannedFormSubmission);
 
     submit(event, !submitter, trigger, submitter);
 }
@@ -366,9 +334,9 @@ void HTMLFormElement::submit(Event* event, bool processingUserGesture, FormSubmi
     if (m_isConstructingEntryList)
         return;
 
-    RefPtr view { document().view() };
-    RefPtr frame { document().frame() };
-    if (!view || !frame)
+    RefPtr view { document().frameView() };
+    RefPtr host { document().boundHost() };
+    if (!view || !host)
         return;
 
     if (trigger != SubmittedByJavaScript && m_isSubmittingOrPreparingForSubmission) {
@@ -392,23 +360,8 @@ void HTMLFormElement::submit(Event* event, bool processingUserGesture, FormSubmi
 
     Ref protectedThis { *this }; // Form submission can execute arbitary JavaScript.
 
-    auto shouldLockHistory = processingUserGesture ? LockHistory::No : LockHistory::Yes;
-    auto formSubmission = FormSubmission::create(*this, submitter, m_attributes, event, shouldLockHistory, trigger);
-
-    if (!formSubmission || !isConnected())
+    if (!host->prepareAndSubmitForm(*this, submitter, m_attributes, event, processingUserGesture, trigger, m_plannedFormSubmission))
         return;
-
-    auto relAttributes = parseFormRelAttributes(getAttribute(HTMLNames::relAttr));
-    if (relAttributes.noopener || relAttributes.noreferrer || (!relAttributes.opener && isBlankTargetFrameName(formSubmission->target()) && !formSubmission->requestURL().protocolIsJavaScript()))
-        formSubmission->setNewFrameOpenerPolicy(NewFrameOpenerPolicy::Suppress);
-    if (relAttributes.noreferrer)
-        formSubmission->setReferrerPolicy(ReferrerPolicy::NoReferrer);
-
-    m_plannedFormSubmission = formSubmission;
-
-    // method=dialog closes the nearest open <dialog>; dialog is not an element class here, so there is nothing to close.
-    if (formSubmission->method() != FormSubmission::Method::Dialog)
-        frame->loader().submitForm(formSubmission.releaseNonNull());
 
     m_shouldSubmit = false;
     m_isSubmittingOrPreparingForSubmission = false;
@@ -419,8 +372,8 @@ void HTMLFormElement::reset()
     if (m_isInResetFunction)
         return;
 
-    RefPtr protectedFrame { document().frame() };
-    if (!protectedFrame)
+    RefPtr protectedHost { document().boundHost() };
+    if (!protectedHost)
         return;
 
     Ref<HTMLFormElement> protectedThis(*this);
@@ -670,7 +623,7 @@ String HTMLFormElement::action() const
 
 String HTMLFormElement::method() const
 {
-    return FormSubmission::Attributes::methodString(m_attributes.method());
+    return FormSubmissionAttributes::methodString(m_attributes.method());
 }
 
 DOMTokenList& HTMLFormElement::relList()

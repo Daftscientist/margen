@@ -24,6 +24,9 @@
  */
 
 #include "config.h"
+#include "VisibleSelection.h"
+#include "SimpleRange.h"
+#include "DocumentUIClient.h"
 #include "HTMLElement.h"
 
 #include "AXNotificationSink.h"
@@ -36,27 +39,21 @@
 #include "CSSValueKeywords.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "CloseWatcher.h"
 #include "CommonAtomStrings.h"
 #include "DOMTokenList.h"
 #include "DocumentFragment.h"
 #include "DocumentInlines.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "Editor.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
 
 #include "ElementRareData.h"
 #include "EnterKeyHint.h"
 #include "Event.h"
-#include "EventHandler.h"
 #include "EventListener.h"
 #include "EventLoop.h"
 #include "EventNames.h"
-#include "FrameLoader.h"
 #include "HTMLBRElement.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDocument.h"
@@ -75,8 +72,6 @@
 #include "HTMLTextFormControlElement.h"
 #include "ImageOverlay.h"
 #include "LabelsNodeList.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MutableStyleProperties.h"
 #include "NodeName.h"
@@ -347,8 +342,8 @@ void HTMLElement::attributeChanged(const QualifiedName& name, const AtomString& 
         return;
     case AttributeNames::inputmodeAttr:
         if (Ref document = this->document(); this == document->focusedElement()) {
-            if (RefPtr page = document->page())
-                page->chrome().client().focusedElementDidChangeInputMode(*this, canonicalInputMode());
+            if (RefPtr host = document->pageHost())
+                host->uiClient().focusedElementDidChangeInputMode(*this, canonicalInputMode());
         }
         return;
     case AttributeNames::popoverAttr:
@@ -1061,8 +1056,8 @@ static void runPopoverFocusingSteps(HTMLElement& popover)
         return;
 
     Ref controlDocument = control->document();
-    RefPtr page = controlDocument->page();
-    if (!page)
+    RefPtr host = controlDocument->pageHost();
+    if (!host)
         return;
 
     control->runFocusingStepsForAutofocus();
@@ -1072,7 +1067,7 @@ static void runPopoverFocusingSteps(HTMLElement& popover)
         return;
 
     topDocument->clearAutofocusCandidates();
-    page->setAutofocusProcessed();
+    host->setAutofocusProcessed();
 }
 
 void HTMLElement::queuePopoverToggleEventTask(ToggleState oldState, ToggleState newState, Element* source)
