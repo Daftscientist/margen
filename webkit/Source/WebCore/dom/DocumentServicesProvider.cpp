@@ -44,6 +44,8 @@ public:
     void revealSelection(const RevealSelectionOptions& arg0) final {  }
     void setNeedsSelectionUpdate(RevealSelectionAfterUpdate arg0) final {  }
     void setCaretRectNeedsUpdate() final {  }
+    void setSelection(const VisibleSelection& selection) final { m_selection = selection; }
+    void clearSelection() final { m_selection = VisibleSelection(); }
     bool isFocusedAndActive() const final { return false; }
     bool selectionContains(const LayoutPoint& arg0) const final { return false; }
     RenderBlock* caretRendererWithoutUpdatingLayout() const final { return { }; }

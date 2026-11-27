@@ -29,6 +29,8 @@ public:
     void revealSelection(const RevealSelectionOptions& arg0) final;
     void setNeedsSelectionUpdate(RevealSelectionAfterUpdate arg0) final;
     void setCaretRectNeedsUpdate() final;
+    void setSelection(const VisibleSelection&) final;
+    void clearSelection() final;
     bool isFocusedAndActive() const final;
     bool selectionContains(const LayoutPoint& arg0) const final;
     RenderBlock* caretRendererWithoutUpdatingLayout() const final;

@@ -80,6 +80,16 @@ void DocumentEditingController::setCaretRectNeedsUpdate()
 {
     m_selection->setCaretRectNeedsUpdate();
 }
+void DocumentEditingController::setSelection(const VisibleSelection& selection)
+{
+    m_selection->setSelection(selection);
+}
+
+void DocumentEditingController::clearSelection()
+{
+    m_selection->clear();
+}
+
 bool DocumentEditingController::isFocusedAndActive() const
 {
     return m_selection->isFocusedAndActive();
