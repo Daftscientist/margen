@@ -34,6 +34,7 @@
 #include "FloatRoundedRect.h"
 #include "GeometryUtilities.h"
 #include "GraphicsContext.h"
+#include "ImageBuffer.h"
 #include "InlineIteratorInlineBox.h"
 #include "PaintInfo.h"
 #include "RenderBoxInlines.h"

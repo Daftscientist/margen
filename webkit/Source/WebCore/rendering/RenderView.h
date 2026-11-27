@@ -31,7 +31,7 @@
 
 namespace WebCore {
 
-class LocalFrameView;
+class LocalFrameViewBase;
 class ImageQualityController;
 class RenderLayerCompositor;
 class RenderLayoutState;
@@ -73,7 +73,7 @@ public:
 
     float NODELETE pageZoomFactor() const;
 
-    WEBCORE_EXPORT LocalFrameView& NODELETE frameView() const LIFETIME_BOUND;
+    WEBCORE_EXPORT LocalFrameViewBase& NODELETE frameView() const LIFETIME_BOUND;
 
     Layout::InitialContainingBlock& initialContainingBlock() { return m_initialContainingBlock.get(); }
     const Layout::InitialContainingBlock& initialContainingBlock() const { return m_initialContainingBlock.get(); }
@@ -258,7 +258,7 @@ private:
 
     void updateInitialContainingBlockSize();
 
-    const CheckedRef<LocalFrameView> m_frameView;
+    const CheckedRef<LocalFrameViewBase> m_frameView;
 
     // Include this RenderView.
     uint64_t m_rendererCount { 1 };

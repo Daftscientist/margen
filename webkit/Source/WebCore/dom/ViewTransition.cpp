@@ -435,9 +435,9 @@ ExceptionOr<void> ViewTransition::captureOldState()
     protect(document())->updateLayoutIgnorePendingStylesheets();
 
     if (CheckedPtr view = document()->renderView()) {
-        Ref frame = view->frameView().frame();
+        RefPtr host = document()->host();
         m_initialLargeViewportSize = view->sizeForCSSLargeViewportUnits();
-        m_initialPageZoom = frame->pageZoomFactor() * frame->frameScaleFactor();
+        m_initialPageZoom = view->frameView().documentToAbsoluteScaleFactor();
 
         auto result = forEachRendererInPaintOrder([&](RenderLayerModelObject& renderer) -> ExceptionOr<void> {
             auto styleable = Styleable::fromRenderer(renderer);
@@ -634,8 +634,8 @@ ExceptionOr<void> ViewTransition::checkForViewportSizeChange()
     if (!view)
         return Exception { ExceptionCode::InvalidStateError, "Skipping view transition because viewport size changed."_s };
 
-    Ref frame = view->frameView().frame();
-    if (view->sizeForCSSLargeViewportUnits() != m_initialLargeViewportSize || m_initialPageZoom != (frame->pageZoomFactor() * frame->frameScaleFactor()))
+    RefPtr host = document()->host();
+    if (view->sizeForCSSLargeViewportUnits() != m_initialLargeViewportSize || m_initialPageZoom != (view->frameView().documentToAbsoluteScaleFactor()))
         return Exception { ExceptionCode::InvalidStateError, "Skipping view transition because viewport size changed."_s };
     return { };
 }

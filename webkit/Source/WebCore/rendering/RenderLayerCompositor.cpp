@@ -25,13 +25,12 @@
 
 #include "config.h"
 #include "RenderLayerCompositor.h"
+#include "FrameViewHost.h"
+#include "ScrollingNodeRegistry.h"
 
-#include "AsyncScrollingCoordinator.h"
 #include "BorderData.h"
 #include "BorderShape.h"
 #include "CSSPropertyNames.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentFullscreen.h"
 #include "FixedContainerEdges.h"
@@ -42,14 +41,10 @@
 #include "KeyframeEffectStack.h"
 #include "LayerAncestorClippingStack.h"
 #include "LayerOverlapMap.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "NodeList.h"
-#include "Page.h"
-#include "PageOverlayController.h"
 #include "PathOperation.h"
-#include "RemoteFrame.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderFragmentedFlow.h"
@@ -605,7 +600,7 @@ void RenderLayerCompositor::cacheAcceleratedCompositingFlags()
     // We allow the chrome to override the settings, in case the page is rendered
     // on a chrome that doesn't allow accelerated compositing.
     if (hasAcceleratedCompositing) {
-        m_compositingTriggers = page().chrome().client().allowedCompositingTriggers();
+        m_compositingTriggers = viewHost().allowedCompositingTriggers();
         hasAcceleratedCompositing = m_compositingTriggers;
     }
 
@@ -686,8 +681,8 @@ bool RenderLayerCompositor::updateCompositingPolicy()
         return false;
 
     auto currentPolicy = m_compositingPolicy;
-    if (page().compositingPolicyOverride()) {
-        m_compositingPolicy = page().compositingPolicyOverride().value();
+    if (viewHost().compositingPolicyOverride()) {
+        m_compositingPolicy = viewHost().compositingPolicyOverride().value();
         return m_compositingPolicy != currentPolicy;
     }
 
@@ -723,7 +718,7 @@ bool RenderLayerCompositor::canUpdateCompositingPolicy() const
 
 bool RenderLayerCompositor::canRender3DTransforms() const
 {
-    return hasAcceleratedCompositing() && (m_compositingTriggers & ChromeClient::ThreeDTransformTrigger);
+    return hasAcceleratedCompositing() && (m_compositingTriggers & ThreeDTransformTrigger);
 }
 
 void RenderLayerCompositor::willRecalcStyle()
@@ -775,7 +770,7 @@ void RenderLayerCompositor::scheduleRenderingUpdate()
 {
     ASSERT(!m_flushingLayers);
 
-    protect(page())->scheduleRenderingUpdate(RenderingUpdateStep::LayerFlush);
+    viewHost().scheduleRenderingUpdate(RenderingUpdateStep::LayerFlush);
 }
 
 static inline ScrollableArea::VisibleContentRectIncludesScrollbars NODELETE scrollbarInclusionForVisibleRect()
@@ -824,7 +819,7 @@ void RenderLayerCompositor::flushPendingLayerChanges(bool isFlushRoot)
 
         if (RefPtr rootLayer = rootGraphicsLayer()) {
 #if ENABLE(ASYNC_SCROLLING) && ENABLE(SCROLLING_THREAD)
-            LayerTreeHitTestLocker layerLocker(scrollingCoordinator());
+            auto layerLocker = scrollingCoordinator() ? scrollingCoordinator()->lockLayersForHitTesting() : nullptr;
 #endif
             FloatRect visibleRect = visibleRectForLayerFlushing();
             LOG_WITH_STREAM(Compositing,  stream << "\nRenderLayerCompositor " << this << " flushPendingLayerChanges (is root " << isFlushRoot << ") visible rect " << visibleRect);
@@ -845,7 +840,7 @@ void RenderLayerCompositor::flushPendingLayerChanges(bool isFlushRoot)
     updateScrollCoordinatedLayersAfterFlushIncludingSubframes();
 
     if (isFlushRoot)
-        page().chrome().client().didFlushCompositingLayers();
+        viewHost().didFlushCompositingLayers();
 #endif
 
     ++m_layerFlushCount;
@@ -886,7 +881,7 @@ void RenderLayerCompositor::updateScrollCoordinatedLayersAfterFlush()
 
 void RenderLayerCompositor::didChangePlatformLayerForLayer(RenderLayer& layer, const GraphicsLayer*)
 {
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
     if (!scrollingCoordinator)
         return;
 
@@ -915,8 +910,8 @@ void RenderLayerCompositor::didPaintBacking(RenderLayerBacking*)
 {
     Ref frameView = m_renderView.frameView();
     frameView->setLastPaintTime(MonotonicTime::now());
-    if (frameView->milestonesPendingPaint())
-        frameView->firePaintRelatedMilestonesIfNeeded();
+    if (viewHost().milestonesPendingPaint())
+        viewHost().firePaintRelatedMilestonesIfNeeded();
 }
 
 void RenderLayerCompositor::didChangeVisibleRect()
@@ -942,7 +937,7 @@ void RenderLayerCompositor::layerTiledBackingUsageChanged(const GraphicsLayer* g
 {
     if (usingTiledBacking) {
         ++m_layersWithTiledBackingCount;
-        graphicsLayer->tiledBacking()->setIsInWindow(page().isInWindow());
+        graphicsLayer->tiledBacking()->setIsInWindow(viewHost().isInWindow());
     } else {
         ASSERT(m_layersWithTiledBackingCount > 0);
         --m_layersWithTiledBackingCount;
@@ -1002,13 +997,13 @@ void RenderLayerCompositor::updateEventRegions()
     m_renderView.setNeedsEventRegionUpdateForNonCompositedFrame(false);
 }
 
-static std::optional<ScrollingNodeID> frameHostingNodeForFrame(LocalFrame& frame)
+static std::optional<ScrollingNodeID> frameHostingNodeForFrame(LocalFrameViewBase& frameView)
 {
-    if (!frame.document() || !frame.view())
+    if (!frameView.document())
         return { };
 
     // Find the frame's enclosing layer in our render tree.
-    RefPtr ownerElement = frame.document()->ownerElement();
+    RefPtr ownerElement = frameView.document()->ownerElement();
     if (!ownerElement)
         return { };
 
@@ -1059,7 +1054,7 @@ bool RenderLayerCompositor::updateCompositingLayers(CompositingUpdateType update
         return false;
     }
 
-    if (!m_compositing && (m_forceCompositingMode || (isRootFrameCompositor() && page().pageOverlayController().overlayCount())))
+    if (!m_compositing && (m_forceCompositingMode || (isRootFrameCompositor() && viewHost().pageOverlayCount())))
         enableCompositingMode(true);
 
     bool isPageScroll = !updateRootArg || updateRootArg == &rootRenderLayer();
@@ -1110,9 +1105,8 @@ bool RenderLayerCompositor::updateCompositingLayers(CompositingUpdateType update
         m_obligatoryBackingStoreBytes = 0;
         m_secondaryBackingStoreBytes = 0;
 
-        auto& frame = m_renderView.frameView().frame();
         bool isRootFrame = isRootFrameCompositor();
-        LOG_WITH_STREAM(Compositing, stream << "\nUpdate " << m_rootLayerUpdateCount << " of " << (isRootFrame ? "root frame"_s : makeString("frame "_s, frame.frameID().toUInt64())) << " - compositing policy is " << m_compositingPolicy);
+        LOG_WITH_STREAM(Compositing, stream << "\nUpdate " << m_rootLayerUpdateCount << " of " << (isRootFrame ? "root frame"_s : makeString("frame "_s, viewHost().frameID()->toUInt64())) << " - compositing policy is " << m_compositingPolicy);
     }
 #endif
 
@@ -1138,13 +1132,13 @@ bool RenderLayerCompositor::updateCompositingLayers(CompositingUpdateType update
         ScrollingTreeState scrollingTreeState;
         scrollingTreeState.hasParent = true;
 
-        if (!m_renderView.frame().isMainFrame()) {
-            scrollingTreeState.parentNodeID = frameHostingNodeForFrame(protect(m_renderView.frame()));
+        if (!viewHost().isMainFrame()) {
+            scrollingTreeState.parentNodeID = frameHostingNodeForFrame(m_renderView.frameView());
             scrollingTreeState.hasParent = !!scrollingTreeState.parentNodeID;
         }
 
-        RefPtr scrollingCoordinator = this->scrollingCoordinator();
-        bool hadSubscrollers = scrollingCoordinator ? scrollingCoordinator->hasSubscrollers(m_renderView.frame().rootFrame().frameID()) : false;
+        auto* scrollingCoordinator = this->scrollingCoordinator();
+        bool hadSubscrollers = scrollingCoordinator ? scrollingCoordinator->hasSubscrollers(*m_renderView.frameView().rootFrameID()) : false;
 
         UpdateBackingTraversalState traversalState;
         Vector<Ref<GraphicsLayer>> childList;
@@ -1162,7 +1156,7 @@ bool RenderLayerCompositor::updateCompositingLayers(CompositingUpdateType update
         else if (RefPtr rootContentsLayer = m_rootContentsLayer)
             rootContentsLayer->setChildren(WTF::move(childList));
 
-        if (scrollingCoordinator && scrollingCoordinator->hasSubscrollers(m_renderView.frame().rootFrame().frameID()) != hadSubscrollers)
+        if (scrollingCoordinator && scrollingCoordinator->hasSubscrollers(*m_renderView.frameView().rootFrameID()) != hadSubscrollers)
             invalidateEventRegionForAllFrames();
 
         resolveScrollingTreeRelationships();
@@ -2039,16 +2033,16 @@ void RenderLayerCompositor::appendDocumentOverlayLayers(Vector<Ref<GraphicsLayer
     if (!isRootFrameCompositor() || !m_compositing)
         return;
 
-    if (!page().pageOverlayController().hasDocumentOverlays())
+    if (!viewHost().hasDocumentOverlays())
         return;
 
-    Ref<GraphicsLayer> overlayHost = page().pageOverlayController().layerWithDocumentOverlays();
+    Ref<GraphicsLayer> overlayHost = *viewHost().layerWithDocumentOverlays();
     childList.append(WTF::move(overlayHost));
 }
 
 bool RenderLayerCompositor::needsCompositingForContentOrOverlays() const
 {
-    return m_contentLayersCount + page().pageOverlayController().overlayCount();
+    return m_contentLayersCount + viewHost().pageOverlayCount();
 }
 
 void RenderLayerCompositor::layerBecameComposited(const RenderLayer& layer)
@@ -2424,7 +2418,7 @@ bool RenderLayerCompositor::updateBacking(RenderLayer& layer, RequiresCompositin
 
             if (layer.isRenderViewLayer() && useCoordinatedScrollingForLayer(layer)) {
                 Ref frameView = m_renderView.frameView();
-                if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+                if (auto* scrollingCoordinator = this->scrollingCoordinator())
                     scrollingCoordinator->frameViewRootLayerDidChange(frameView);
 #if HAVE(RUBBER_BANDING)
                 updateLayerForHeader(frameView->headerHeight());
@@ -2491,7 +2485,7 @@ bool RenderLayerCompositor::updateBacking(RenderLayer& layer, RequiresCompositin
             layerChanged = true;
         }
         if (layerChanged) {
-            if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+            if (auto* scrollingCoordinator = this->scrollingCoordinator())
                 scrollingCoordinator->frameViewFixedObjectsDidChange(m_renderView.frameView());
         }
     } else
@@ -2727,7 +2721,7 @@ LayoutRect RenderLayerCompositor::computeClippedOverlapBounds(LayerOverlapMap& o
     auto clippedBounds = extent.bounds;
     if (!clipRect.isInfinite()) {
         // With delegated page scaling, pageScaleFactor() is not applied by RenderView, so we should not scale here.
-        if (!page().delegatesScaling())
+        if (!viewHost().delegatesScaling())
             clipRect.scale(pageScaleFactor());
 
         clippedBounds.intersect(clipRect);
@@ -2854,7 +2848,7 @@ void RenderLayerCompositor::widgetDidChangeSize(RenderWidget& widget)
 
 bool RenderLayerCompositor::hasCoordinatedScrolling() const
 {
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
     return scrollingCoordinator && scrollingCoordinator->coordinatesScrollingForFrameView(m_renderView.frameView());
 }
 
@@ -2866,7 +2860,7 @@ void RenderLayerCompositor::updateScrollLayerPosition()
     Ref frameView = m_renderView.frameView();
     IntPoint scrollPosition = frameView->scrollPosition();
 
-    // We use scroll position here because the root content layer is offset to account for scrollOrigin (see LocalFrameView::positionForRootContentLayer).
+    // We use scroll position here because the root content layer is offset to account for scrollOrigin (see LocalFrameViewBase::positionForRootContentLayer).
     m_scrolledContentsLayer->setPosition(FloatPoint(-scrollPosition.x(), -scrollPosition.y()));
 
     if (RefPtr fixedBackgroundLayer = fixedRootBackgroundLayer())
@@ -2902,7 +2896,7 @@ FloatRect RenderLayerCompositor::insetClipLayerRect() const
 {
     Ref frameView = m_renderView.frameView();
 
-    auto insetClipLayerRect = LocalFrameView::insetClipLayerRect(frameView->scrollPosition(), frameView->totalContentsSize(), frameView->obscuredContentInsets(), frameView->sizeForVisibleContent());
+    auto insetClipLayerRect = LocalFrameViewBase::insetClipLayerRect(frameView->scrollPosition(), frameView->totalContentsSize(), frameView->obscuredContentInsets(), frameView->sizeForVisibleContent());
     insetClipLayerRect.move(frameView->insetForLeftScrollbarSpace(), 0);
     return insetClipLayerRect;
 }
@@ -2947,17 +2941,14 @@ void RenderLayerCompositor::updateCompositingForLayerTreeAsTextDump()
 {
     Ref frameView = m_renderView.frameView();
 
-    frameView->updateLayoutAndStyleIfNeededRecursive(LayoutOptions::UpdateCompositingLayers);
+    viewHost().updateLayoutAndStyleIfNeededRecursive(LayoutOptions::UpdateCompositingLayers);
 
     updateEventRegions();
 
-    for (RefPtr child = frameView->frame().tree().firstRenderedChild(); child; child = child->tree().traverseNextRendered()) {
-        RefPtr localChild = dynamicDowncast<LocalFrame>(child);
-        if (!localChild)
-            continue;
-        if (auto* renderer = localChild->contentRenderer())
+    viewHost().forEachRenderedDescendantFrameView([] (LocalFrameViewBase& child) {
+        if (auto* renderer = child.renderView())
             renderer->compositor().updateEventRegions();
-    }
+    });
 
     updateCompositingLayers(CompositingUpdateType::AfterLayout);
 
@@ -2967,7 +2958,7 @@ void RenderLayerCompositor::updateCompositingForLayerTreeAsTextDump()
     flushPendingLayerChanges(true);
     // We need to trigger an update because the flushPendingLayerChanges() will have pushed changes to platform layers,
     // which may cause painting to happen in the current runloop.
-    protect(page())->triggerRenderingUpdateForTesting();
+    viewHost().triggerRenderingUpdateForTesting();
 }
 
 String RenderLayerCompositor::layerTreeAsText(OptionSet<LayerTreeAsTextOptions> options, uint32_t baseIndent)
@@ -3066,14 +3057,14 @@ auto RenderLayerCompositor::attachWidgetContentLayersIfNecessary(RenderWidget& r
         result.layerHierarchyChanged = addContentsLayerChildIfNecessary(*iframeRootLayer, isVisible);
 
     if (auto frameHostingNodeID = backing->scrollingNodeIDForRole(ScrollCoordinationRole::FrameHosting)) {
-        RefPtr scrollingCoordinator = this->scrollingCoordinator();
+        auto* scrollingCoordinator = this->scrollingCoordinator();
         if (!scrollingCoordinator)
             return result;
 
         auto* contentsRenderView = frameContentsRenderView(renderer);
         if (auto frameRootScrollingNodeID = contentsRenderView->frameView().scrollingNodeID()) {
             if (isVisible)
-                scrollingCoordinator->insertNode(m_renderView.frameView().frame().rootFrame().frameID(), ScrollingNodeType::Subframe, *frameRootScrollingNodeID, *frameHostingNodeID, 0);
+                scrollingCoordinator->insertNode(*m_renderView.frameView().rootFrameID(), ScrollingNodeType::Subframe, *frameRootScrollingNodeID, *frameHostingNodeID, 0);
             else
                 scrollingCoordinator->unparentNode(*frameRootScrollingNodeID);
         }
@@ -3183,13 +3174,10 @@ void RenderLayerCompositor::setIsInWindow(bool isInWindow)
 
 void RenderLayerCompositor::invalidateEventRegionForAllFrames()
 {
-    for (RefPtr frame = &page().mainFrame(); frame; frame = frame->tree().traverseNext()) {
-        RefPtr localFrame = dynamicDowncast<LocalFrame>(frame);
-        if (!localFrame)
-            continue;
-        if (auto* view = localFrame->contentRenderer())
+    viewHost().forEachFrameView([] (LocalFrameViewBase& frameView) {
+        if (auto* view = frameView.renderView())
             view->compositor().invalidateEventRegionForAllLayers();
-    }
+    });
 }
 
 void RenderLayerCompositor::invalidateEventRegionForAllLayers()
@@ -3224,7 +3212,7 @@ void RenderLayerCompositor::updateRootLayerPosition()
     bool wantsLayer = m_layerForTopOverhangColorExtension;
     Color cachedTopColor;
     if (!wantsLayer) {
-        cachedTopColor = page().fixedContainerEdges().predominantColor(BoxSide::Top);
+        cachedTopColor = viewHost().fixedContainerEdges().predominantColor(BoxSide::Top);
         wantsLayer = cachedTopColor.isVisible();
     }
 
@@ -3796,14 +3784,14 @@ bool RenderLayerCompositor::clipsCompositingDescendants(const RenderLayer& layer
 
 bool RenderLayerCompositor::requiresCompositingForAnimation(RenderLayerModelObject& renderer) const
 {
-    if (!(m_compositingTriggers & ChromeClient::AnimationTrigger))
+    if (!(m_compositingTriggers & AnimationTrigger))
         return false;
 
     if (auto styleable = Styleable::fromRenderer(renderer)) {
         if (styleable->hasRunningAcceleratedAnimations())
             return true;
         if (auto* effectsStack = styleable->keyframeEffectStack()) {
-            return (effectsStack->isCurrentlyAffectingProperty(CSSPropertyOpacity) && (usesCompositing() || (m_compositingTriggers & ChromeClient::AnimatedOpacityTrigger)))
+            return (effectsStack->isCurrentlyAffectingProperty(CSSPropertyOpacity) && (usesCompositing() || (m_compositingTriggers & AnimatedOpacityTrigger)))
                 || effectsStack->isCurrentlyAffectingProperty(CSSPropertyFilter)
                 || effectsStack->isCurrentlyAffectingProperty(CSSPropertyBackdropFilter)
                 || effectsStack->isCurrentlyAffectingProperty(CSSPropertyWebkitBackdropFilter)
@@ -3832,7 +3820,7 @@ static bool styleTransformOperationsAreRepresentableIn2D(const Style::ComputedSt
 
 bool RenderLayerCompositor::requiresCompositingForTransform(RenderLayerModelObject& renderer) const
 {
-    if (!(m_compositingTriggers & ChromeClient::ThreeDTransformTrigger))
+    if (!(m_compositingTriggers & ThreeDTransformTrigger))
         return false;
 
     // Note that we ask the renderer if it has a transform, because the style may have transforms,
@@ -3856,7 +3844,7 @@ bool RenderLayerCompositor::requiresCompositingForTransform(RenderLayerModelObje
 
 bool RenderLayerCompositor::requiresCompositingForBackfaceVisibility(RenderLayerModelObject& renderer) const
 {
-    if (!(m_compositingTriggers & ChromeClient::ThreeDTransformTrigger))
+    if (!(m_compositingTriggers & ThreeDTransformTrigger))
         return false;
 
     if (renderer.style().backfaceVisibility() != BackfaceVisibility::Hidden)
@@ -3880,7 +3868,7 @@ bool RenderLayerCompositor::requiresCompositingForViewTransition(RenderLayerMode
 
 bool RenderLayerCompositor::requiresCompositingForVideo(RenderLayerModelObject& renderer) const
 {
-    if (!(m_compositingTriggers & ChromeClient::VideoTrigger))
+    if (!(m_compositingTriggers & VideoTrigger))
         return false;
 
 #if ENABLE(VIDEO)
@@ -3906,7 +3894,7 @@ bool RenderLayerCompositor::requiresCompositingForFilters(RenderLayerModelObject
         return true;
 #endif
 
-    if (!(m_compositingTriggers & ChromeClient::FilterTrigger))
+    if (!(m_compositingTriggers & FilterTrigger))
         return false;
 
     return renderer.hasFilter();
@@ -3988,7 +3976,7 @@ bool RenderLayerCompositor::requiresCompositingForScrollableFrame(RequiresCompos
         return false;
 #endif
 
-    if (!(m_compositingTriggers & ChromeClient::ScrollableNonMainFrameTrigger))
+    if (!(m_compositingTriggers & ScrollableNonMainFrameTrigger))
         return false;
 
     if (queryData.layoutUpToDate == LayoutUpToDate::No) {
@@ -4231,7 +4219,7 @@ bool RenderLayerCompositor::useCoordinatedScrollingForLayer(const RenderLayer& l
     if (layer.isRenderViewLayer() && hasCoordinatedScrolling())
         return true;
 
-    if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+    if (auto* scrollingCoordinator = this->scrollingCoordinator())
         return scrollingCoordinator->coordinatesScrollingForOverflowLayer(layer);
 
     return false;
@@ -4308,7 +4296,7 @@ ScrollPositioningBehavior RenderLayerCompositor::computeCoordinatedPositioningFo
     if (!layer.hasCompositedScrollingAncestor())
         return ScrollPositioningBehavior::None;
 
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
     if (!scrollingCoordinator)
         return ScrollPositioningBehavior::None;
 
@@ -4347,8 +4335,7 @@ bool RenderLayerCompositor::isLayerForIFrameWithScrollCoordinatedContents(const 
     if (!renderWidget)
         return false;
 
-    RefPtr frame = renderWidget->frameOwnerElement().contentFrame();
-    if (frame && is<RemoteFrame>(frame))
+    if (viewHost().hasRemoteFrame(*renderWidget))
         return renderWidget->hasLayer() && renderWidget->layer()->isComposited();
 
     RefPtr contentDocument = renderWidget->frameOwnerElement().contentDocument();
@@ -4359,7 +4346,7 @@ bool RenderLayerCompositor::isLayerForIFrameWithScrollCoordinatedContents(const 
     if (!view)
         return false;
 
-    if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+    if (auto* scrollingCoordinator = this->scrollingCoordinator())
         return scrollingCoordinator->coordinatesScrollingForFrameView(view->frameView());
 
     return false;
@@ -4367,7 +4354,7 @@ bool RenderLayerCompositor::isLayerForIFrameWithScrollCoordinatedContents(const 
 
 bool RenderLayerCompositor::isRunningTransformAnimation(RenderLayerModelObject& renderer) const
 {
-    if (!(m_compositingTriggers & ChromeClient::AnimationTrigger))
+    if (!(m_compositingTriggers & AnimationTrigger))
         return false;
 
     if (auto styleable = Styleable::fromRenderer(renderer)) {
@@ -4515,17 +4502,17 @@ void RenderLayerCompositor::resetTrackedRepaintRects()
 
 float RenderLayerCompositor::deviceScaleFactor() const
 {
-    return page().deviceScaleFactor();
+    return viewHost().deviceScaleFactor();
 }
 
 float RenderLayerCompositor::pageScaleFactor() const
 {
-    return page().pageScaleFactor();
+    return viewHost().pageScaleFactor();
 }
 
 float RenderLayerCompositor::zoomedOutPageScaleFactor() const
 {
-    return page().zoomedOutPageScaleFactor();
+    return viewHost().zoomedOutPageScaleFactor();
 }
 
 FloatSize RenderLayerCompositor::enclosingFrameViewVisibleSize() const
@@ -4572,12 +4559,12 @@ bool RenderLayerCompositor::documentUsesTiledBacking() const
 
 bool RenderLayerCompositor::isRootFrameCompositor() const
 {
-    return m_renderView.frameView().frame().isRootFrame();
+    return viewHost().isRootFrame();
 }
 
 bool RenderLayerCompositor::isMainFrameCompositor() const
 {
-    return m_renderView.frameView().frame().isMainFrame();
+    return viewHost().isMainFrame();
 }
 
 bool RenderLayerCompositor::shouldCompositeOverflowControls() const
@@ -4723,7 +4710,7 @@ GraphicsLayer* RenderLayerCompositor::updateLayerForHeader(bool wantsLayer)
 
             // The ScrollingTree knows about the header layer, and the position of the root layer is affected
             // by the header layer, so if we remove the header, we need to tell the scrolling tree.
-            if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+            if (auto* scrollingCoordinator = this->scrollingCoordinator())
                 scrollingCoordinator->frameViewRootLayerDidChange(m_renderView.frameView());
         }
         return nullptr;
@@ -4737,14 +4724,14 @@ GraphicsLayer* RenderLayerCompositor::updateLayerForHeader(bool wantsLayer)
 
     Ref frameView = m_renderView.frameView();
     m_layerForHeader->setPosition(FloatPoint(0,
-        LocalFrameView::yPositionForHeaderLayer(frameView->scrollPosition(), frameView->obscuredContentInsets().top())));
+        LocalFrameViewBase::yPositionForHeaderLayer(frameView->scrollPosition(), frameView->obscuredContentInsets().top())));
     m_layerForHeader->setAnchorPoint(FloatPoint3D());
     RefPtr { m_layerForHeader }->setSize(FloatSize(frameView->visibleWidth(), frameView->headerHeight()));
 
-    if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+    if (auto* scrollingCoordinator = this->scrollingCoordinator())
         scrollingCoordinator->frameViewRootLayerDidChange(frameView);
 
-    page().chrome().client().didAddHeaderLayer(*m_layerForHeader);
+    viewHost().didAddHeaderLayer(*m_layerForHeader);
 
     return m_layerForHeader.get();
 }
@@ -4762,7 +4749,7 @@ GraphicsLayer* RenderLayerCompositor::updateLayerForFooter(bool wantsLayer)
 
             // The ScrollingTree knows about the footer layer, and the total scrollable size is affected
             // by the footer layer, so if we remove the footer, we need to tell the scrolling tree.
-            if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+            if (auto* scrollingCoordinator = this->scrollingCoordinator())
                 scrollingCoordinator->frameViewRootLayerDidChange(frameView);
         }
         return nullptr;
@@ -4775,15 +4762,15 @@ GraphicsLayer* RenderLayerCompositor::updateLayerForFooter(bool wantsLayer)
     }
 
     float totalContentHeight = m_rootContentsLayer->size().height() + frameView->headerHeight() + frameView->footerHeight();
-    m_layerForFooter->setPosition(FloatPoint(0, LocalFrameView::yPositionForFooterLayer(frameView->scrollPosition(),
+    m_layerForFooter->setPosition(FloatPoint(0, LocalFrameViewBase::yPositionForFooterLayer(frameView->scrollPosition(),
         frameView->obscuredContentInsets().top(), totalContentHeight, frameView->footerHeight())));
     m_layerForFooter->setAnchorPoint(FloatPoint3D());
     RefPtr { m_layerForFooter }->setSize(FloatSize(frameView->visibleWidth(), frameView->footerHeight()));
 
-    if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+    if (auto* scrollingCoordinator = this->scrollingCoordinator())
         scrollingCoordinator->frameViewRootLayerDidChange(frameView);
 
-    page().chrome().client().didAddFooterLayer(*m_layerForFooter);
+    viewHost().didAddFooterLayer(*m_layerForFooter);
 
     return m_layerForFooter.get();
 }
@@ -4797,7 +4784,7 @@ void RenderLayerCompositor::updateLayerForOverhangAreasBackgroundColor()
 
     if (m_renderView.settings().backgroundShouldExtendBeyondPage()) {
         backgroundColor = ([&] {
-            if (auto underPageBackgroundColorOverride = page().underPageBackgroundColorOverride(); underPageBackgroundColorOverride.isValid())
+            if (auto underPageBackgroundColorOverride = viewHost().underPageBackgroundColorOverride(); underPageBackgroundColorOverride.isValid())
                 return underPageBackgroundColorOverride;
 
             return m_rootExtendedBackgroundColor;
@@ -4905,7 +4892,7 @@ void RenderLayerCompositor::rootBackgroundColorOrTransparencyChanged()
     m_rootExtendedBackgroundColor = extendedBackgroundColor;
     
     if (extendedBackgroundColorChanged) {
-        page().chrome().client().pageExtendedBackgroundColorDidChange();
+        viewHost().pageExtendedBackgroundColorDidChange();
         
 #if HAVE(RUBBER_BANDING)
         updateLayerForOverhangAreasBackgroundColor();
@@ -4995,13 +4982,13 @@ void RenderLayerCompositor::updateOverflowControlsLayers()
 #endif
             RefPtr { m_overflowControlsHostLayer }->addChild(*m_layerForHorizontalScrollbar);
 
-            if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+            if (auto* scrollingCoordinator = this->scrollingCoordinator())
                 scrollingCoordinator->scrollableAreaScrollbarLayerDidChange(m_renderView.frameView(), ScrollbarOrientation::Horizontal);
         }
     } else if (m_layerForHorizontalScrollbar) {
         GraphicsLayer::unparentAndClear(m_layerForHorizontalScrollbar);
 
-        if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+        if (auto* scrollingCoordinator = this->scrollingCoordinator())
             scrollingCoordinator->scrollableAreaScrollbarLayerDidChange(m_renderView.frameView(), ScrollbarOrientation::Horizontal);
     }
 
@@ -5017,13 +5004,13 @@ void RenderLayerCompositor::updateOverflowControlsLayers()
 #endif
             RefPtr { m_overflowControlsHostLayer }->addChild(*m_layerForVerticalScrollbar);
 
-            if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+            if (auto* scrollingCoordinator = this->scrollingCoordinator())
                 scrollingCoordinator->scrollableAreaScrollbarLayerDidChange(m_renderView.frameView(), ScrollbarOrientation::Vertical);
         }
     } else if (m_layerForVerticalScrollbar) {
         GraphicsLayer::unparentAndClear(m_layerForVerticalScrollbar);
 
-        if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+        if (auto* scrollingCoordinator = this->scrollingCoordinator())
             scrollingCoordinator->scrollableAreaScrollbarLayerDidChange(m_renderView.frameView(), ScrollbarOrientation::Vertical);
     }
 
@@ -5059,7 +5046,7 @@ void RenderLayerCompositor::ensureRootLayer()
 
 #if PLATFORM(IOS_FAMILY)
         // Page scale is applied above this on iOS, so we'll just say that our root layer applies it.
-        if (m_renderView.frameView().frame().isRootFrame())
+        if (viewHost().isRootFrame())
             m_rootContentsLayer->setAppliesPageScale();
 #endif
 
@@ -5094,7 +5081,7 @@ void RenderLayerCompositor::ensureRootLayer()
             }
 #endif
             // FIXME: m_scrollContainerLayer and m_clipLayer have similar roles here, but m_clipLayer has some special positioning to
-            // account for clipping and top content inset (see LocalFrameView::insetClipLayerRect()).
+            // account for clipping and top content inset (see LocalFrameViewBase::insetClipLayerRect()).
             if (!m_scrollContainerLayer) {
                 m_clipLayer = GraphicsLayer::create(graphicsLayerFactory(), *this);
                 RefPtr clipLayer = m_clipLayer;
@@ -5147,7 +5134,7 @@ void RenderLayerCompositor::destroyRootLayer()
 
     if (m_layerForHorizontalScrollbar) {
         GraphicsLayer::unparentAndClear(m_layerForHorizontalScrollbar);
-        if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+        if (auto* scrollingCoordinator = this->scrollingCoordinator())
             scrollingCoordinator->scrollableAreaScrollbarLayerDidChange(frameView, ScrollbarOrientation::Horizontal);
         if (RefPtr horizontalScrollbar = frameView->horizontalScrollbar())
             frameView->invalidateScrollbar(*horizontalScrollbar, IntRect(IntPoint(0, 0), horizontalScrollbar->frameRect().size()));
@@ -5155,7 +5142,7 @@ void RenderLayerCompositor::destroyRootLayer()
 
     if (m_layerForVerticalScrollbar) {
         GraphicsLayer::unparentAndClear(m_layerForVerticalScrollbar);
-        if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+        if (auto* scrollingCoordinator = this->scrollingCoordinator())
             scrollingCoordinator->scrollableAreaScrollbarLayerDidChange(frameView, ScrollbarOrientation::Vertical);
         if (RefPtr verticalScrollbar = frameView->verticalScrollbar())
             frameView->invalidateScrollbar(*verticalScrollbar, IntRect(IntPoint(0, 0), verticalScrollbar->frameRect().size()));
@@ -5188,7 +5175,7 @@ void RenderLayerCompositor::attachRootLayer(RootLayerAttachment attachment)
             ASSERT_NOT_REACHED();
             break;
         case RootLayerAttachedViaChromeClient: {
-            page().chrome().client().attachRootGraphicsLayer(protect(m_renderView.frameView().frame()), RefPtr { rootGraphicsLayer() }.get());
+            viewHost().attachRootGraphicsLayer(RefPtr { rootGraphicsLayer() }.get());
             break;
         }
         case RootLayerAttachedViaEnclosingFrame: {
@@ -5217,7 +5204,7 @@ void RenderLayerCompositor::detachRootLayer()
     if (!m_rootContentsLayer || m_rootLayerAttachment == RootLayerUnattached)
         return;
 
-    if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+    if (auto* scrollingCoordinator = this->scrollingCoordinator())
         scrollingCoordinator->frameViewWillBeDetached(m_renderView.frameView());
 
     switch (m_rootLayerAttachment) {
@@ -5233,7 +5220,7 @@ void RenderLayerCompositor::detachRootLayer()
             ownerElement->scheduleInvalidateStyleAndLayerComposition();
 
         if (auto frameRootScrollingNodeID = m_renderView.frameView().scrollingNodeID()) {
-            if (RefPtr scrollingCoordinator = this->scrollingCoordinator()) {
+            if (auto* scrollingCoordinator = this->scrollingCoordinator()) {
                 scrollingCoordinator->frameViewWillBeDetached(m_renderView.frameView());
                 scrollingCoordinator->unparentNode(*frameRootScrollingNodeID);
             }
@@ -5241,9 +5228,9 @@ void RenderLayerCompositor::detachRootLayer()
         break;
     }
     case RootLayerAttachedViaChromeClient: {
-        if (RefPtr scrollingCoordinator = this->scrollingCoordinator())
+        if (auto* scrollingCoordinator = this->scrollingCoordinator())
             scrollingCoordinator->frameViewWillBeDetached(m_renderView.frameView());
-        page().chrome().client().attachRootGraphicsLayer(protect(m_renderView.frameView().frame()), nullptr);
+        viewHost().attachRootGraphicsLayer(nullptr);
     }
     break;
     case RootLayerUnattached:
@@ -5273,10 +5260,10 @@ void RenderLayerCompositor::rootLayerAttachmentChanged()
     if (auto* backing = layer ? layer->backing() : nullptr)
         backing->updateDrawsContent();
 
-    if (!m_renderView.frameView().frame().isMainFrame())
+    if (!viewHost().isMainFrame())
         return;
 
-    Ref<GraphicsLayer> overlayHost = page().pageOverlayController().layerWithDocumentOverlays();
+    Ref<GraphicsLayer> overlayHost = *viewHost().layerWithDocumentOverlays();
     RefPtr { m_rootContentsLayer }->addChild(WTF::move(overlayHost));
 }
 
@@ -5433,7 +5420,7 @@ static inline ScrollCoordinationRole NODELETE scrollCoordinationRoleForNodeType(
 
 std::optional<ScrollingNodeID> RenderLayerCompositor::attachScrollingNode(RenderLayer& layer, ScrollingNodeType nodeType, ScrollingTreeState& treeState)
 {
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
     if (!scrollingCoordinator)
         return std::nullopt;
 
@@ -5469,15 +5456,15 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::attachScrollingNode(Render
     return nodeID;
 }
 
-std::optional<ScrollingNodeID> RenderLayerCompositor::registerScrollingNodeID(ScrollingCoordinator& scrollingCoordinator, std::optional<ScrollingNodeID> nodeID, ScrollingNodeType nodeType, struct ScrollingTreeState& treeState)
+std::optional<ScrollingNodeID> RenderLayerCompositor::registerScrollingNodeID(ScrollingNodeRegistry& scrollingCoordinator, std::optional<ScrollingNodeID> nodeID, ScrollingNodeType nodeType, struct ScrollingTreeState& treeState)
 {
     if (!nodeID)
         nodeID = scrollingCoordinator.uniqueScrollingNodeID();
 
     if (nodeType == ScrollingNodeType::Subframe && !treeState.hasParent)
-        nodeID = scrollingCoordinator.createNode(m_renderView.frameView().frame().rootFrame().frameID(), nodeType, *nodeID);
+        nodeID = scrollingCoordinator.createNode(*m_renderView.frameView().rootFrameID(), nodeType, *nodeID);
     else {
-        auto newNodeID = scrollingCoordinator.insertNode(m_renderView.frameView().frame().rootFrame().frameID(), nodeType, *nodeID, treeState.parentNodeID, treeState.nextChildIndex);
+        auto newNodeID = scrollingCoordinator.insertNode(*m_renderView.frameView().rootFrameID(), nodeType, *nodeID, treeState.parentNodeID, treeState.nextChildIndex);
         if (newNodeID != nodeID) {
             // We'll get a new nodeID if the type changed (and not if the node is new).
             scrollingCoordinator.unparentChildrenAndDestroyNode(*nodeID);
@@ -5494,7 +5481,7 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::registerScrollingNodeID(Sc
     return nodeID;
 }
 
-void RenderLayerCompositor::detachScrollCoordinatedLayerWithRole(RenderLayer& layer, ScrollingCoordinator& scrollingCoordinator, ScrollCoordinationRole role)
+void RenderLayerCompositor::detachScrollCoordinatedLayerWithRole(RenderLayer& layer, ScrollingNodeRegistry& scrollingCoordinator, ScrollCoordinationRole role)
 {
     auto unregisterNode = [&](ScrollingNodeID nodeID) {
         auto childNodes = scrollingCoordinator.childrenOfNode(nodeID);
@@ -5530,7 +5517,7 @@ void RenderLayerCompositor::detachScrollCoordinatedLayer(RenderLayer& layer, Opt
     if (!backing)
         return;
 
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
     if (!scrollingCoordinator)
         return;
 
@@ -5656,7 +5643,7 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollCoordinationFo
 
 std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForViewportConstrainedRole(RenderLayer& layer, ScrollingTreeState& treeState, OptionSet<ScrollingNodeChangeFlags> changes)
 {
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
 
     auto nodeType = ScrollingNodeType::Fixed;
     if (layer.renderer().style().position() == PositionType::Sticky)
@@ -5724,7 +5711,7 @@ LayoutRoundedRect RenderLayerCompositor::parentRelativeScrollableRect(const Rend
     return scrollableRect;
 }
 
-void RenderLayerCompositor::updateScrollingNodeLayers(ScrollingNodeID nodeID, RenderLayer& layer, ScrollingCoordinator& scrollingCoordinator)
+void RenderLayerCompositor::updateScrollingNodeLayers(ScrollingNodeID nodeID, RenderLayer& layer, ScrollingNodeRegistry& scrollingCoordinator)
 {
     if (layer.isRenderViewLayer()) {
         Ref frameView = m_renderView.frameView();
@@ -5746,7 +5733,7 @@ void RenderLayerCompositor::updateScrollingNodeLayers(ScrollingNodeID nodeID, Re
 
 std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForScrollingRole(RenderLayer& layer, ScrollingTreeState& treeState, OptionSet<ScrollingNodeChangeFlags> changes)
 {
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
 
     std::optional<ScrollingNodeID> newNodeID;
 
@@ -5754,7 +5741,7 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForScro
         Ref frameView = m_renderView.frameView();
         ASSERT_UNUSED(frameView, scrollingCoordinator->coordinatesScrollingForFrameView(frameView));
 
-        newNodeID = attachScrollingNode(*m_renderView.layer(), m_renderView.frame().isMainFrame() ? ScrollingNodeType::MainFrame : ScrollingNodeType::Subframe, treeState);
+        newNodeID = attachScrollingNode(*m_renderView.layer(), viewHost().isMainFrame() ? ScrollingNodeType::MainFrame : ScrollingNodeType::Subframe, treeState);
 
         if (!newNodeID) {
             ASSERT_NOT_REACHED();
@@ -5768,7 +5755,7 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForScro
             scrollingCoordinator->setScrollingNodeScrollableAreaGeometry(*newNodeID, frameView);
             scrollingCoordinator->setFrameScrollingNodeState(*newNodeID, frameView);
         }
-        page().chrome().client().ensureScrollbarsController(protect(page()), frameView, true);
+        viewHost().ensureScrollbarsController(frameView, true);
 
     } else {
         newNodeID = attachScrollingNode(layer, ScrollingNodeType::Overflow, treeState);
@@ -5785,13 +5772,13 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForScro
                 scrollingCoordinator->setScrollingNodeScrollableAreaGeometry(*newNodeID, *scrollableArea);
         }
         if (CheckedPtr scrollableArea = layer.scrollableArea())
-            page().chrome().client().ensureScrollbarsController(protect(page()), *scrollableArea, true);
+            viewHost().ensureScrollbarsController(*scrollableArea, true);
     }
 
     return newNodeID;
 }
 
-bool RenderLayerCompositor::setupScrollProxyRelatedOverflowScrollingNode(ScrollingCoordinator& scrollingCoordinator, ScrollingNodeID scrollingProxyNodeID, RenderLayer& overflowScrollingLayer)
+bool RenderLayerCompositor::setupScrollProxyRelatedOverflowScrollingNode(ScrollingNodeRegistry& scrollingCoordinator, ScrollingNodeID scrollingProxyNodeID, RenderLayer& overflowScrollingLayer)
 {
     auto* backing = overflowScrollingLayer.backing();
     if (!backing)
@@ -5807,7 +5794,7 @@ bool RenderLayerCompositor::setupScrollProxyRelatedOverflowScrollingNode(Scrolli
 
 std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForScrollingProxyRole(RenderLayer& layer, ScrollingTreeState& treeState, OptionSet<ScrollingNodeChangeFlags> changes)
 {
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
     auto* clippingStack = layer.backing()->ancestorClippingStack();
     if (!clippingStack)
         return treeState.parentNodeID;
@@ -5850,7 +5837,7 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForScro
 
 std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForFrameHostingRole(RenderLayer& layer, ScrollingTreeState& treeState, OptionSet<ScrollingNodeChangeFlags> changes)
 {
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
 
     auto newNodeID = attachScrollingNode(layer, ScrollingNodeType::FrameHosting, treeState);
     if (!newNodeID) {
@@ -5862,10 +5849,8 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForFram
         scrollingCoordinator->setNodeLayers(*newNodeID, { layer.backing()->graphicsLayer() });
 
     if (auto* renderWidget = dynamicDowncast<RenderWidget>(layer.renderer())) {
-        if (RefPtr frame = renderWidget->frameOwnerElement().contentFrame()) {
-            if (auto* remoteFrame = dynamicDowncast<RemoteFrame>(frame.get()))
-                scrollingCoordinator->setLayerHostingContextIdentifierForFrameHostingNode(*newNodeID, remoteFrame->layerHostingContextIdentifier());
-        }
+        if (viewHost().hasRemoteFrame(*renderWidget))
+            scrollingCoordinator->setLayerHostingContextIdentifierForFrameHostingNode(*newNodeID, viewHost().remoteLayerHostingContext(*renderWidget));
     }
     return newNodeID;
 }
@@ -5885,7 +5870,7 @@ std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForPlug
 
 std::optional<ScrollingNodeID> RenderLayerCompositor::updateScrollingNodeForPositioningRole(RenderLayer& layer, const RenderLayer* compositingAncestor, ScrollingTreeState& treeState, OptionSet<ScrollingNodeChangeFlags> changes)
 {
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
 
     auto newNodeID = attachScrollingNode(layer, ScrollingNodeType::Positioned, treeState);
     if (!newNodeID) {
@@ -5919,7 +5904,7 @@ void RenderLayerCompositor::resolveScrollingTreeRelationships()
     if (m_layersWithUnresolvedRelations.isEmptyIgnoringNullReferences())
         return;
 
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
 
     for (CheckedRef layer : m_layersWithUnresolvedRelations | dereferenceView) {
         LOG_WITH_STREAM(ScrollingTree, stream << "RenderLayerCompositor::resolveScrollingTreeRelationships - resolving relationship for layer " << &layer);
@@ -5949,7 +5934,7 @@ void RenderLayerCompositor::updateSynchronousScrollingNodes()
     if (m_renderView.settings().fixedBackgroundsPaintRelativeToDocument())
         return;
 
-    RefPtr scrollingCoordinator = this->scrollingCoordinator();
+    auto* scrollingCoordinator = this->scrollingCoordinator();
     ASSERT(scrollingCoordinator);
 
     auto rootScrollingNodeID = m_renderView.frameView().scrollingNodeID();
@@ -6069,27 +6054,21 @@ void RenderLayerCompositor::didAddScrollingLayer(RenderLayer& layer)
 #endif
 }
 
-ScrollingCoordinator* RenderLayerCompositor::scrollingCoordinator() const
+ScrollingNodeRegistry* RenderLayerCompositor::scrollingCoordinator() const
 {
-    RefPtr frame = m_renderView.document().frame();
-    if (!frame)
+    if (!m_renderView.document().hasHost())
         return nullptr;
-
-    RefPtr page = frame->page();
-    if (!page)
-        return nullptr;
-
-    return page->scrollingCoordinator();
+    return viewHost().scrollingNodeRegistry();
 }
 
 GraphicsLayerFactory* RenderLayerCompositor::graphicsLayerFactory() const
 {
-    return page().chrome().client().graphicsLayerFactory();
+    return viewHost().graphicsLayerFactory();
 }
 
-Page& RenderLayerCompositor::page() const
+FrameViewHost& RenderLayerCompositor::viewHost() const
 {
-    return m_renderView.page();
+    return m_renderView.frameView().host();
 }
 
 TextStream& operator<<(TextStream& ts, CompositingUpdateType updateType)
