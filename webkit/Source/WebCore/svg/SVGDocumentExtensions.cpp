@@ -24,11 +24,8 @@
 
 #include "CachedImage.h"
 #include "Document.h"
-#include "DocumentPage.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
+#include "DocumentHost.h"
 #include "IsolatedSVGDocumentContext.h"
-#include "LocalFrame.h"
 #include "SMILTimeContainer.h"
 #include "SVGElement.h"
 #include "SVGFontFaceElement.h"
@@ -36,6 +33,7 @@
 #include "SVGSMILElement.h"
 #include "SVGSVGElement.h"
 #include "SVGUseElement.h"
+#include "StyleEnvironment.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/AtomString.h>
 #include <wtf/text/MakeString.h>
@@ -47,7 +45,8 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGDocumentExtensions);
 
 static bool NODELETE animationsPausedForDocument(Document& document)
 {
-    return !document.page() || !document.page()->isVisible() || !document.page()->imageAnimationEnabled();
+    auto* host = document.pageHost();
+    return !host || !host->isVisible() || !host->styleEnvironment().imageAnimationEnabled();
 }
 
 SVGDocumentExtensions::SVGDocumentExtensions(Document& document)
@@ -117,7 +116,7 @@ void SVGDocumentExtensions::dispatchLoadEventToOutermostSVGElements()
 
 static void reportMessage(Document& document, MessageLevel level, const String& message)
 {
-    if (document.frame())
+    if (document.hasHost())
         document.addConsoleMessage(MessageSource::Rendering, level, message);
 }
 

@@ -31,17 +31,15 @@
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "DocumentClasses.h"
-#include "DocumentPage.h"
+#include "DocumentHost.h"
 #include "ElementChildIteratorInlines.h"
 #include "Event.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "NodeName.h"
-#include "Page.h"
 #include "RenderAncestorIterator.h"
 #include "RenderSVGResourceContainer.h"
 #include "ResolvedStyle.h"
@@ -423,7 +421,7 @@ static bool hasLoadListener(Element* element)
 
 void SVGElement::sendLoadEventIfPossible()
 {
-    if (!isConnected() || !document().frame())
+    if (!isConnected() || !document().hasHost())
         return;
 
     if (!haveLoadedRequiredResources() || !hasLoadListener(this))
@@ -819,14 +817,14 @@ bool SVGElement::filterOutAnimatableAttribute(const QualifiedName&) const
 
 String SVGElement::title() const
 {
-    RefPtr page = document().page();
-    if (!page)
+    RefPtr host = document().pageHost();
+    if (!host)
         return String();
 
     // According to spec, for stand-alone SVG documents we should not return a title when
     // hovering over the rootmost SVG element (the first <title> element is the title of
     // the document, not a tooltip) so we instantly return.
-    if (isOutermostSVGSVGElement() && page->topDocumentHasDocumentClass(DocumentClass::SVG))
+    if (isOutermostSVGSVGElement() && host->topDocumentHasDocumentClass(DocumentClass::SVG))
         return String();
     RefPtr firstTitle = childrenOfType<SVGTitleElement>(*this).first();
     return firstTitle ? const_cast<SVGTitleElement&>(*firstTitle).innerText() : String();

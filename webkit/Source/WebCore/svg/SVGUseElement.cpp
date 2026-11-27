@@ -28,9 +28,10 @@
 #include "SVGUseElement.h"
 
 #include "AbortSignal.h"
+#include "CachedResourceRequest.h"
 #include "CachedSVGDocument.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentResourceLoader.h"
+#include "DocumentResourceRequester.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
 #include "Event.h"
@@ -691,14 +692,14 @@ void SVGUseElement::updateExternalDocument()
     if (externalDocumentURL.isNull())
         m_externalDocument = nullptr;
     else {
-        ResourceLoaderOptions options = CachedResourceLoader::defaultCachedResourceOptions();
+        ResourceLoaderOptions options = ResourceRequester::defaultOptions();
         options.contentSecurityPolicyImposition = isInUserAgentShadowTree() ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
         options.mode = FetchOptions::Mode::SameOrigin;
         options.destination = FetchOptions::Destination::Image;
         options.sniffContent = ContentSniffingPolicy::DoNotSniffContent;
         CachedResourceRequest request { ResourceRequest { WTF::move(externalDocumentURL) }, options };
         request.setInitiator(*this);
-        if (auto result = protect(document->cachedResourceLoader())->requestSVGDocument(WTF::move(request)))
+        if (auto result = protect(document->resourceRequester())->requestSVGDocument(WTF::move(request)))
             m_externalDocument = WTF::move(result.value());
         else
             m_externalDocument = nullptr;
