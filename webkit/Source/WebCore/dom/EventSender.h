@@ -135,6 +135,7 @@ template<typename T, typename WeakPtrImpl> void EventSender<T, WeakPtrImpl>::dis
         if (!weakSender)
             continue;
         auto sender = std::exchange(weakSender, nullptr);
+        // FIXME: Use DocumentHost::isAssociatedWithPage once P2 lands.
         if (!page || (sender->document().host() && sender->document().host()->belongsToPage(page)))
             sender->dispatchPendingEvent(this, eventType);
         else

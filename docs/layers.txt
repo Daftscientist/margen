@@ -4,7 +4,8 @@ support:    WTF bmalloc std PAL WebCore/PAL ThirdParty
 text:       WebCore/platform/text WebCore/platform/graphics/harfbuzz
 codecs:     WebCore/platform/image-decoders
 tokenize:   WebCore/css/parser WebCore/html/parser
-dom:        WebCore/dom WebCore/xml WebCore/html WebCore/fileapi WebCore/history WebCore/Modules
+# DOM models retained at their upstream paths; file-stem prefixes override page directories.
+dom:        WebCore/dom WebCore/xml WebCore/html WebCore/fileapi WebCore/history WebCore/Modules WebCore/editing/Editing WebCore/editing/EditingInlines WebCore/editing/EditingBoundary WebCore/editing/markup WebCore/editing/VisiblePosition WebCore/editing/VisibleSelection WebCore/editing/VisibleUnits WebCore/editing/TextIterator WebCore/editing/TextIteratorBehavior WebCore/editing/EditingBehavior WebCore/editing/EditingBehaviorType WebCore/editing/TextAffinity WebCore/editing/TextGranularity WebCore/editing/CompositionHighlight WebCore/editing/CompositionUnderline WebCore/editing/WritingSuggestionData WebCore/editing/CharacterRange WebCore/page/VisualViewport WebCore/page/Screen WebCore/page/SecurityOrigin WebCore/page/SecurityOriginData WebCore/page/SecurityOriginHash WebCore/page/UserStyleSheet WebCore/page/UserStyleSheetTypes WebCore/loader/ImageLoader WebCore/loader/LinkLoader WebCore/loader/LinkLoaderClient
 css:        WebCore/css
 style:      WebCore/style WebCore/animation
 render:     WebCore/rendering WebCore/layout WebCore/svg
