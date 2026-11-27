@@ -51,6 +51,7 @@ class BrowsingContext; class CookieJar; class Document; class DocumentInteractio
 class Element; class Event; class FormSubmission; class HTMLFrameOwnerElement; class HTMLImageElement;
 class AnimationTimelinesController;
 class RenderWidget;
+class Page;
 enum class DocumentClass : uint16_t;
 class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
 
@@ -156,6 +157,8 @@ public:
     virtual void didFinishLoadingImageForSVGImage(SVGImageElement&) = 0;
     virtual void updateIsPlayingMedia() = 0;
     virtual MediaProducerMutedStateFlags mutedState() const = 0;
+
+    virtual bool isAssociatedWithPage(const Page*) const = 0;
 
     // --- SVG frame and page facts ---
     virtual RenderWidget* ownerRenderer() const = 0;

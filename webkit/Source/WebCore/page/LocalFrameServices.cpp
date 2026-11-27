@@ -1248,6 +1248,11 @@ void LocalFrameServices::checkDocumentForVoiceActivity(Document& document)
 #endif
 
 
+bool LocalFrameServices::isAssociatedWithPage(const Page* page) const
+{
+    return m_frame.page() == page;
+}
+
 RenderWidget* LocalFrameServices::ownerRenderer() const
 {
     return m_frame.ownerRenderer();

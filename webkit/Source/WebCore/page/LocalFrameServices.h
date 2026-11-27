@@ -26,6 +26,7 @@ public:
     void bindDocument(Document&) final;
     void unbindDocument(Document&) final;
     Vector<Ref<Document>> boundDocuments() const; // LocalFrame delivers the document lifecycle callbacks to these
+    bool isAssociatedWithPage(const Page*) const final;
     RenderWidget* ownerRenderer() const final;
     void setPageZoomFactor(float scale) final;
     bool topDocumentHasDocumentClass(DocumentClass documentClass) const final;
