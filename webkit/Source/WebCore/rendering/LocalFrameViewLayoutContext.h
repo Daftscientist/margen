@@ -42,8 +42,7 @@ namespace WebCore {
 class Document;
 class LayoutScope;
 class LayoutSize;
-class LocalFrame;
-class LocalFrameView;
+class LocalFrameViewBase;
 class RenderBlock;
 class RenderBlockFlow;
 class RenderBox;
@@ -74,7 +73,7 @@ class LocalFrameViewLayoutContext final : public CanMakeCheckedPtr<LocalFrameVie
     WTF_MAKE_TZONE_ALLOCATED(LocalFrameViewLayoutContext);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(LocalFrameViewLayoutContext);
 public:
-    LocalFrameViewLayoutContext(LocalFrameView&);
+    LocalFrameViewLayoutContext(LocalFrameViewBase&);
     ~LocalFrameViewLayoutContext();
 
     WEBCORE_EXPORT void layout(bool canDeferUpdateLayerPositions = false);
@@ -254,12 +253,11 @@ private:
     void allowRepaints() { m_repaintsBlocked = false; }
     void blockRepaints() { m_repaintsBlocked = true; }
 
-    LocalFrame& NODELETE frame() const;
-    LocalFrameView& NODELETE view() const;
+    LocalFrameViewBase& NODELETE view() const;
     RenderView* NODELETE renderView() const;
     Document* NODELETE document() const;
 
-    SingleThreadWeakRef<LocalFrameView> m_frameView;
+    SingleThreadWeakRef<LocalFrameViewBase> m_frameView;
     Timer m_layoutTimer;
     Timer m_postLayoutTaskTimer;
     SingleThreadWeakPtr<RenderElement> m_subtreeLayoutRoot;

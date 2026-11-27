@@ -36,7 +36,7 @@
 namespace WebCore {
 
 class Document;
-class LocalFrameView;
+class LocalFrameViewBase;
 class RenderBox;
 class RenderElement;
 class RenderObject;
@@ -101,7 +101,7 @@ private:
         return status == AnchorSearchStatus::Constrain || status == AnchorSearchStatus::Choose;
     }
 
-    LocalFrameView& frameView() const;
+    LocalFrameViewBase& frameView() const;
 
     bool findPriorityCandidate(Document&);
 

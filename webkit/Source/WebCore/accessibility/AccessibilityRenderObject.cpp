@@ -1384,7 +1384,7 @@ bool AccessibilityRenderObject::computeIsIgnored() const
 int AccessibilityRenderObject::layoutCount() const
 {
     auto* view = dynamicDowncast<RenderView>(m_renderer.get());
-    return view ? view->frameView().layoutUpdateCount() : 0;
+    return view ? view->frameView().layoutContext().layoutUpdateCount() : 0;
 }
 
 CharacterRange AccessibilityRenderObject::documentBasedSelectedTextRange() const
@@ -1938,7 +1938,7 @@ LocalFrameView* AccessibilityRenderObject::documentFrameView() const
     if (!m_renderer)
         return AccessibilityNodeObject::documentFrameView();
 
-    return &m_renderer->view().frameView();
+    return dynamicDowncast<LocalFrameView>(m_renderer->view().frameView());
 }
 
 Widget* AccessibilityRenderObject::widgetForAttachmentView() const

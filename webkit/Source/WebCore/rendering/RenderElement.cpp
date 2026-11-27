@@ -2636,7 +2636,7 @@ static RenderObject::BlockContentHeightType includeNonFixedHeight(const RenderOb
 
 void RenderElement::adjustComputedFontSizesOnBlocks(float size, float visibleWidth)
 {
-    RefPtr document = view().frameView().frame().document();
+    RefPtr document = view().frameView().document();
     if (!document)
         return;
 
@@ -2666,7 +2666,7 @@ void RenderElement::adjustComputedFontSizesOnBlocks(float size, float visibleWid
 
 void RenderElement::resetTextAutosizing()
 {
-    RefPtr document = view().frameView().frame().document();
+    RefPtr document = view().frameView().document();
     if (!document)
         return;
 

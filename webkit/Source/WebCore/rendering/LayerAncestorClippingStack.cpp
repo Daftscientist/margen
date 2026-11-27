@@ -28,7 +28,7 @@
 
 #include "GraphicsLayer.h"
 #include "ScrollingConstraints.h"
-#include "ScrollingCoordinator.h"
+#include "ScrollingNodeRegistry.h"
 #include <ranges>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -65,7 +65,7 @@ bool LayerAncestorClippingStack::hasAnyScrollingLayers() const
     return false;
 }
 
-void LayerAncestorClippingStack::clear(ScrollingCoordinator* scrollingCoordinator)
+void LayerAncestorClippingStack::clear(ScrollingNodeRegistry* scrollingCoordinator)
 {
     for (auto& entry : m_stack) {
         if (entry.overflowScrollProxyNodeID) {
@@ -79,7 +79,7 @@ void LayerAncestorClippingStack::clear(ScrollingCoordinator* scrollingCoordinato
     }
 }
 
-void LayerAncestorClippingStack::detachFromScrollingCoordinator(ScrollingCoordinator& scrollingCoordinator)
+void LayerAncestorClippingStack::detachFromScrollingCoordinator(ScrollingNodeRegistry& scrollingCoordinator)
 {
     for (auto& entry : m_stack) {
         if (entry.overflowScrollProxyNodeID) {
@@ -109,7 +109,7 @@ std::optional<ScrollingNodeID> LayerAncestorClippingStack::lastOverflowScrollPro
     return std::nullopt;
 }
 
-void LayerAncestorClippingStack::updateScrollingNodeLayers(ScrollingCoordinator& scrollingCoordinator)
+void LayerAncestorClippingStack::updateScrollingNodeLayers(ScrollingNodeRegistry& scrollingCoordinator)
 {
     for (const auto& entry : m_stack) {
         if (!entry.clipData.isOverflowScroll || !entry.overflowScrollProxyNodeID)
@@ -119,7 +119,7 @@ void LayerAncestorClippingStack::updateScrollingNodeLayers(ScrollingCoordinator&
     }
 }
 
-bool LayerAncestorClippingStack::updateWithClipData(ScrollingCoordinator* scrollingCoordinator, Vector<CompositedClipData>&& clipDataStack)
+bool LayerAncestorClippingStack::updateWithClipData(ScrollingNodeRegistry* scrollingCoordinator, Vector<CompositedClipData>&& clipDataStack)
 {
     bool stackChanged = false;
 
