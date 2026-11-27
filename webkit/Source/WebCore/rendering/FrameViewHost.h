@@ -56,10 +56,6 @@ public:
     virtual DoublePoint documentToClientPoint(DoublePoint point) const = 0;
     virtual FloatPoint clientToLayoutViewportPoint(FloatPoint point) const = 0;
     virtual FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const = 0;
-#if ASSERT_ENABLED
-    virtual bool layerAccessPrevented() const = 0;
-    virtual void setLayerAccessPrevented(bool) = 0;
-#endif
     // frame tree
     virtual void forceLayout() = 0;
     virtual LayoutPoint scrollPositionRespectingCustomFixedPosition() const = 0;

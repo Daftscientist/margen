@@ -78,18 +78,6 @@ FloatPoint FrameViewServices::layoutViewportToAbsolutePoint(FloatPoint point) co
     return view ? view->layoutViewportToAbsolutePoint(point) : point;
 }
 
-#if ASSERT_ENABLED
-bool FrameViewServices::layerAccessPrevented() const
-{
-    auto* view = localView();
-    return view && view->layerAccessPrevented();
-}
-void FrameViewServices::setLayerAccessPrevented(bool value)
-{
-    if (auto* view = localView())
-        view->setLayerAcessPrevented(value);
-}
-#endif
 void FrameViewServices::forceLayout()
 {
     if (auto* view = localView())

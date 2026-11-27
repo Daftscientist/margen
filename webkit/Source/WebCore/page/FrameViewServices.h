@@ -12,10 +12,6 @@ public:
     DoublePoint documentToClientPoint(DoublePoint point) const final;
     FloatPoint clientToLayoutViewportPoint(FloatPoint point) const final;
     FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const final;
-#if ASSERT_ENABLED
-    bool layerAccessPrevented() const final;
-    void setLayerAccessPrevented(bool) final;
-#endif
     void forceLayout() final;
     LayoutPoint scrollPositionRespectingCustomFixedPosition() const final;
     bool hasEverSetVisibilityAdjustment() const final;
