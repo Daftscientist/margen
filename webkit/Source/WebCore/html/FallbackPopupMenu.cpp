@@ -189,7 +189,7 @@ FallbackPopupMenu::~FallbackPopupMenu()
     deletePopupTree();
 }
 
-void FallbackPopupMenu::show(const IntRect& rect, LocalFrameView& frameView, int)
+void FallbackPopupMenu::show(const IntRect& rect, LocalFrameViewBase& frameView, int)
 {
     if (m_container)
         return;
@@ -264,7 +264,7 @@ void FallbackPopupMenu::maybeClose(Node& target, Event& event)
     hide();
 }
 
-void FallbackPopupMenu::buildPopupTree(const IntRect& elementRect, LocalFrameView& frameView)
+void FallbackPopupMenu::buildPopupTree(const IntRect& elementRect, LocalFrameViewBase& frameView)
 {
     RefPtr element = m_element.get();
     if (!element)

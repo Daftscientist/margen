@@ -58,7 +58,105 @@
 #include "MediaSessionManagerInterface.h"
 #endif
 
+#include "PingLoader.h"
+
+#include "PlatformStrategies.h"
+
+#include "LoaderStrategy.h"
+
+#include "CachedCSSStyleSheet.h"
+
+#include "CSSParserContext.h"
+
+#include "FormState.h"
+
+#include "HTMLAnchorElement.h"
+
+#include "PrivateClickMeasurement.h"
+
+#include "DocumentSecurityOrigin.h"
+
+#include "StyleSheetContents.h"
+
+#include "SpaceSplitString.h"
+
+#include "HTMLNames.h"
+
+#include "ResourceError.h"
+
 namespace WebCore {
+Frame* HTMLFrameOwnerElement::contentFrame() const { return static_cast<Frame*>(m_contentFrame.get()); }
+HTMLFrameOwnerElement* Frame::ownerElementForContext() const { return ownerElement(); }
+
+
+bool LocalFrameServices::belongsToPage(const Page* page) const { return m_frame.page() == page; }
+bool LocalFrameServices::locationChangePending() const { return m_frame.navigationScheduler().locationChangePending(); }
+Document* LocalFrameServices::topDocument() const { return m_frame.tree().top().contentDocument(); }
+bool LocalFrameServices::isProhibitedSelfReference(const URL& url) const
+{
+    bool found = false;
+    for (RefPtr<Frame> frame = &m_frame; frame; frame = frame->tree().parent()) {
+        RefPtr local = dynamicDowncast<LocalFrame>(frame);
+        if (!local)
+            continue;
+        if (equalIgnoringFragmentIdentifier(local->document()->creationURL(), url)) {
+            if (found)
+                return true;
+            found = true;
+        }
+    }
+    return false;
+}
+void LocalFrameServices::sendPing(URL&& ping, const URL& destination) { PingLoader::sendPing(m_frame, WTF::move(ping), destination); }
+void LocalFrameServices::preconnectAsFirstParty(const URL& url)
+{
+    auto policy = m_frame.page() && m_frame.page()->canUseCredentialStorage() ? StoredCredentialsPolicy::Use : StoredCredentialsPolicy::DoNotUse;
+    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), ResourceRequest { URL { url } }, policy, LoaderStrategy::ShouldPreconnectAsFirstParty::Yes, [] (ResourceError) { });
+}
+void LocalFrameServices::changeLocationForAnchor(const URL& url, const AtomString& target, Event* event, const ReferrerPolicy& policy, ShouldOpenExternalURLsPolicy external, NewFrameOpenerPolicy opener, const AtomString& download, std::optional<PrivateClickMeasurement>&& pcm, Element& source)
+{
+    m_frame.loader().changeLocation(url, target, event, policy, external, opener, download, WTF::move(pcm), NavigationHistoryBehavior::Auto, &source);
+}
+void LocalFrameServices::dispatchWillSendSubmitEvent(HTMLFormElement& form, const AtomString& target, Vector<std::pair<String, String>>&& values)
+{
+    RefPtr targetFrame = m_frame.loader().findFrameForNavigation(target, &form.document());
+    if (!targetFrame)
+        targetFrame = &m_frame;
+    auto state = FormState::create(form, WTF::move(values), form.document(), NotSubmittedByJavaScript);
+    if (RefPtr local = dynamicDowncast<LocalFrame>(targetFrame))
+        local->loader().client().dispatchWillSendSubmitEvent(WTF::move(state));
+}
+void LocalFrameServices::cancelFormSubmission(FormSubmission& submission) { submission.cancel(); }
+bool LocalFrameServices::prepareAndSubmitForm(HTMLFormElement& form, HTMLFormControlElement* submitter, const FormSubmissionAttributes& attributes, Event* event, bool processingUserGesture, FormSubmissionTrigger trigger, WeakPtr<FormSubmission>& planned)
+{
+    auto submission = FormSubmission::create(form, submitter, attributes, event, processingUserGesture ? LockHistory::No : LockHistory::Yes, trigger);
+    if (!submission || !form.isConnected())
+        return false;
+    bool noopener = false, noreferrer = false, opener = false;
+    for (auto token : StringView(form.getAttribute(HTMLNames::relAttr)).split(' ')) {
+        if (equalLettersIgnoringASCIICase(token, "noopener"_s))
+            noopener = true;
+        else if (equalLettersIgnoringASCIICase(token, "noreferrer"_s))
+            noreferrer = true;
+        else if (equalLettersIgnoringASCIICase(token, "opener"_s))
+            opener = true;
+    }
+    if (noopener || noreferrer || (!opener && isBlankTargetFrameName(submission->target()) && !submission->requestURL().protocolIsJavaScript()))
+        submission->setNewFrameOpenerPolicy(NewFrameOpenerPolicy::Suppress);
+    if (noreferrer)
+        submission->setReferrerPolicy(ReferrerPolicy::NoReferrer);
+    planned = submission;
+    if (submission->method() != FormSubmission::Method::Dialog)
+        m_frame.loader().submitForm(submission.releaseNonNull());
+    return true;
+}
+RefPtr<StyleSheetContents> LocalFrameServices::restoreParsedStyleSheet(CachedCSSStyleSheet& sheet, const CSSParserContext& context, CachePolicy policy)
+{
+    return sheet.restoreParsedStyleSheet(context, policy, m_frame.loader());
+}
+bool LocalFrameServices::hasValidationMessageClient() const { return m_frame.page() && m_frame.page()->validationMessageClient(); }
+bool LocalFrameServices::tabsToAllFormControls(const FocusEventData& data) const { return m_frame.eventHandler().tabsToAllFormControls(data); }
+
 void LocalFrameServices::ref() const { m_frame.ref(); }
 void LocalFrameServices::deref() const { m_frame.deref(); }
 const StyleEnvironment& LocalFrameServices::styleEnvironment() const

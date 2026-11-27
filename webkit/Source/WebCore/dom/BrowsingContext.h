@@ -23,6 +23,7 @@ class Document; class HTMLFrameOwnerElement; class LocalFrameViewBase; class Wid
 class BrowsingContext : public AbstractRefCountedAndCanMakeWeakPtr<BrowsingContext> {
 public:
     virtual ~BrowsingContext() = default;
+    virtual HTMLFrameOwnerElement* ownerElementForContext() const = 0;
     virtual bool isLocal() const = 0;
     virtual FrameIdentifier browsingContextID() const = 0;
     virtual Document* contentDocument() const = 0;                  // null for remote frames

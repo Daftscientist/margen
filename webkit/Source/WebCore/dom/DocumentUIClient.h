@@ -17,6 +17,7 @@
 
 namespace WebCore {
 
+
 class Color; class Event; class HTMLElement; class ValidatedFormListedElement; class IntSize; struct ViewportArguments; enum class DisabledAdaptations : uint8_t; enum class BroadcastFocusedElement : bool;
 class ColorChooser; class ColorChooserClient; class DataListSuggestionPicker; class DataListSuggestionsClient;
 class DateTimeChooser; class DateTimeChooserClient; class Element; class FileChooser; class FileIconLoader;
@@ -26,6 +27,7 @@ class PopupOpeningObserver; class SearchPopupMenu; struct FocusOptions;
 class DocumentUIClient {
 public:
     virtual ~DocumentUIClient() = default;
+    virtual bool hasValidationMessageClient() const = 0;
     virtual void animationDidFinishForElement(Element&) = 0;
     // form-control UI
     virtual RefPtr<PopupMenu> createPopupMenu(PopupMenuClient&) const = 0;

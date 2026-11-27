@@ -69,6 +69,7 @@ using SandboxFlags = OptionSet<SandboxFlag>;
 
 class Frame : public RefCounted<Frame>, public BrowsingContext {
 public:
+    HTMLFrameOwnerElement* ownerElementForContext() const final;
     virtual ~Frame();
 
     enum class AddToFrameTree : bool { No, Yes };

@@ -20,6 +20,7 @@
 
 namespace WebCore {
 
+
 class Document; class FloatQuad; enum class BroadcastFocusedElement : bool; enum class FocusDirection : uint8_t; enum class PlatformEventModifier : uint8_t;
 class Element; class KeyboardEvent; class Node; class RenderBox; class RenderElement; class RenderObject;
 class TextEvent; class WheelEvent; struct FocusEventData; struct FocusOptions; struct ScrollRectToVisibleOptions;
@@ -27,6 +28,7 @@ class TextEvent; class WheelEvent; struct FocusEventData; struct FocusOptions; s
 class DocumentInteraction {
 public:
     virtual ~DocumentInteraction() = default;
+    virtual bool tabsToAllFormControls(const FocusEventData&) const = 0;
     // focus (FocusController)
     virtual bool isPageActive() const = 0;                          // focusController().isActive()
     virtual bool isPageFocused() const = 0;                         // focusController().isFocused()

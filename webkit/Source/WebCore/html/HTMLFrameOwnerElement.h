@@ -39,7 +39,7 @@ class HTMLFrameOwnerElement : public HTMLElement {
 public:
     virtual ~HTMLFrameOwnerElement();
 
-    Frame* contentFrame() const { return m_contentFrame.get(); }
+    Frame* contentFrame() const;
     WEBCORE_EXPORT Document* NODELETE contentDocument() const;
 
     WEBCORE_EXPORT void NODELETE setContentFrame(Frame&);
