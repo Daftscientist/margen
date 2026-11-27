@@ -176,13 +176,6 @@ void LocalFrameServices::scheduleScrollToFocusedElement(SelectionRevealMode mode
         view->scheduleScrollToFocusedElement(mode);
 }
 
-void LocalFrameServices::scrollWindowTo(const ScrollToOptions& options, ScrollClamping clamping, ScrollSnapPointSelectionMethod method, std::optional<FloatSize> delta)
-{
-    if (RefPtr document = m_frame.document()) {
-        if (RefPtr window = document->window())
-            window->scrollTo(options, clamping, method, delta);
-    }
-}
 
 String LocalFrameServices::filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const
 {

@@ -16,7 +16,9 @@
 
 namespace WebCore {
 
-class Document; class Event;
+class Document; class Event; class FloatSize; struct ScrollToOptions;
+enum class ScrollClamping : bool;
+enum class ScrollSnapPointSelectionMethod : uint8_t;
 class DOMWindow; class LocalDOMWindow;
 class LocalFrameViewBase;
 
@@ -47,6 +49,7 @@ public:
     virtual ReducedResolutionSeconds frozenNowTimestamp() const = 0;
     virtual Performance& performance() const = 0;
     virtual double eventTimestamp(MonotonicTime) const = 0;
+    virtual void scrollTo(const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize>) const = 0;
     // user activation
     virtual bool hasTransientActivation() const = 0;
     virtual bool consumeTransientActivation() = 0;

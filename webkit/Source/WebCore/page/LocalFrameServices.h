@@ -29,7 +29,6 @@ public:
     Ref<Document> createDocumentForMIMEType(const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) final;
     void cancelScheduledScrolls() final;
     void scheduleScrollToFocusedElement(SelectionRevealMode) final;
-    void scrollWindowTo(const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize>) final;
     String filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const final;
     String readPasteboardMarkup(Pasteboard& pasteboard, WebContentReadingPolicy policy) final;
     DragImageRef createDragImageForElement(Ref<Element>&& element) final;

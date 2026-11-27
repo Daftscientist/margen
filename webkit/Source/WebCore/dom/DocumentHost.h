@@ -65,7 +65,6 @@ public:
 
     virtual void cancelScheduledScrolls() = 0;
     virtual void scheduleScrollToFocusedElement(SelectionRevealMode) = 0;
-    virtual void scrollWindowTo(const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize>) = 0;
     virtual String filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const = 0;
     virtual String readPasteboardMarkup(Pasteboard& pasteboard, WebContentReadingPolicy policy) = 0;
     virtual DragImageRef createDragImageForElement(Ref<Element>&& element) = 0;
