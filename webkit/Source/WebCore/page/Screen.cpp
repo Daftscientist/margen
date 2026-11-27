@@ -37,7 +37,6 @@
 #include "WindowServices.h"
 #include "FloatRect.h"
 #include "PlatformScreen.h"
-#include "ResourceLoadObserver.h"
 #include "Settings.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -64,7 +63,7 @@ int Screen::height() const
     if (!host)
         return 0;
     if (document->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::Height);
+        host->logScreenPropertyAccess(*document, ScreenProperty::Height);
 
     if (document->quirks().shouldFlipScreenDimensions())
         return static_cast<int>(host->styleEnvironment().screenSize().width());
@@ -79,7 +78,7 @@ int Screen::width() const
     if (!host)
         return 0;
     if (document->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::Width);
+        host->logScreenPropertyAccess(*document, ScreenProperty::Width);
 
     if (document->quirks().shouldFlipScreenDimensions())
         return static_cast<int>(host->styleEnvironment().screenSize().height());
@@ -94,7 +93,7 @@ unsigned Screen::colorDepth() const
     if (!host)
         return 24;
     if (document->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::ColorDepth);
+        host->logScreenPropertyAccess(*document, ScreenProperty::ColorDepth);
     return host->styleEnvironment().screenColorDepth();
 }
 
@@ -106,7 +105,7 @@ int Screen::availLeft() const
         return 0;
 
     if (document->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::AvailLeft);
+        host->logScreenPropertyAccess(*document, ScreenProperty::AvailLeft);
 
     if (host->shouldApplyScreenFingerprintingProtections(*document))
         return 0;
@@ -122,7 +121,7 @@ int Screen::availTop() const
         return 0;
 
     if (document->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::AvailTop);
+        host->logScreenPropertyAccess(*document, ScreenProperty::AvailTop);
 
     if (host->shouldApplyScreenFingerprintingProtections(*document))
         return 0;
@@ -138,7 +137,7 @@ int Screen::availHeight() const
         return 0;
 
     if (document->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::AvailHeight);
+        host->logScreenPropertyAccess(*document, ScreenProperty::AvailHeight);
 
     if (host->shouldApplyScreenFingerprintingProtections(*document))
         return static_cast<int>(host->styleEnvironment().screenSize().height());
@@ -154,7 +153,7 @@ int Screen::availWidth() const
         return 0;
 
     if (document->settings().webAPIStatisticsEnabled())
-        ResourceLoadObserver::singleton().logScreenAPIAccessed(*document, ScreenAPIsAccessed::AvailWidth);
+        host->logScreenPropertyAccess(*document, ScreenProperty::AvailWidth);
 
     if (host->shouldApplyScreenFingerprintingProtections(*document))
         return static_cast<int>(host->styleEnvironment().screenSize().width());

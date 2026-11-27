@@ -27,7 +27,6 @@
 
 #include "EventTarget.h"
 #include "EventTargetInterfaces.h"
-#include "EventTarget.h"
 #include <wtf/WeakPtr.h>
 #include <wtf/RefCounted.h>
 
