@@ -29,7 +29,6 @@
 #include "config.h"
 #include "markup.h"
 
-#include "ArchiveResource.h"
 #include "BoundaryPointInlines.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSPropertyNames.h"
@@ -45,20 +44,15 @@
 #include "DeprecatedGlobalSettings.h"
 #include "Document.h"
 #include "DocumentFragment.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
+#include "DocumentServicesProvider.h"
 #include "DocumentQuirks.h"
 #include "DocumentType.h"
-#include "DocumentView.h"
 #include "EditingInlines.h"
-#include "Editor.h"
-#include "EditorClient.h"
+#include "EditingStyle.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
 #include "ElementTraversal.h"
-#include "EmptyClients.h"
 #include "File.h"
-#include "FrameLoader.h"
 #include "HTMLBRElement.h"
 #include "HTMLBaseElement.h"
 #include "HTMLBodyElement.h"
@@ -77,12 +71,9 @@
 #include "HTMLTextAreaElement.h"
 #include "HTMLTextFormControlElement.h"
 #include "HTMLTitleElement.h"
-#include "LocalFrameInlines.h"
 #include "MarkupAccumulator.h"
 #include "MutableStyleProperties.h"
 #include "NodeList.h"
-#include "Page.h"
-#include "PageConfiguration.h"
 #include "PasteboardItemInfo.h"
 #include "PositionInlines.h"
 #include "Range.h"
@@ -209,79 +200,9 @@ void removeSubresourceURLAttributes(Ref<DocumentFragment>&& fragment, Function<b
         element->removeAttribute(attribute);
 }
 
-Ref<Page> createPageForSanitizingWebContent(Document* destinationDocument, std::optional<PageConfiguration>&& overrideConfiguration)
-{
-    bool useDarkAppearance = false;
-    bool useElevatedUserInterfaceLevel = false;
-    std::optional<FontGenericFamilies> fontGenericFamilies;
-    DownloadableBinaryFontTrustedTypes fontTrustedTypes = DownloadableBinaryFontTrustedTypes::Any;
-
-    if (destinationDocument) {
-        if (RefPtr destinationPage = destinationDocument->page()) {
-            bool documentNeedsDarkAppearance = [&] {
-                if (RefPtr destinationFrameView = destinationDocument->view())
-                    return destinationFrameView->useDarkAppearance();
-
-                return false;
-            }();
-
-            useDarkAppearance = documentNeedsDarkAppearance && destinationPage->useDarkAppearance();
-            useElevatedUserInterfaceLevel = destinationPage->useElevatedUserInterfaceLevel();
-            fontGenericFamilies = destinationPage->settings().fontGenericFamilies();
-            fontTrustedTypes = destinationPage->settings().downloadableBinaryFontTrustedTypes();
-        }
-    }
-
-    Ref page = Page::create(*WTF::move(overrideConfiguration).or_else([] {
-        return std::make_optional(pageConfigurationWithEmptyClients(std::nullopt, PAL::SessionID::defaultSessionID()));
-    }));
-    page->setUseColorAppearance(useDarkAppearance, useElevatedUserInterfaceLevel);
-#if ENABLE(VIDEO)
-    page->settings().setMediaEnabled(false);
-#endif
-    page->settings().setScriptEnabled(false);
-    page->settings().setHTMLParserScriptingFlagPolicy(HTMLParserScriptingFlagPolicy::Enabled);
-    page->settings().setAcceleratedCompositingEnabled(false);
-    page->settings().setLinkPreloadEnabled(false);
-    page->settings().setDownloadableBinaryFontTrustedTypes(fontTrustedTypes);
-
-    if (fontGenericFamilies)
-        page->settings().fontGenericFamilies() = *fontGenericFamilies;
-
-    RefPtr frame = page->localMainFrame();
-    if (!frame)
-        return page;
-
-    frame->setView(LocalFrameView::create(*frame, IntSize { 800, 600 }));
-    frame->init();
-
-    FrameLoader& loader = frame->loader();
-    static constexpr ASCIILiteral markup = "<!DOCTYPE html><html><head><meta name='color-scheme' content='light dark'/></head><body></body></html>"_s;
-    RefPtr activeDocumentLoader = loader.activeDocumentLoader();
-    ASSERT(activeDocumentLoader);
-    auto& writer = activeDocumentLoader->writer();
-    writer.setMIMEType("text/html"_s);
-    writer.begin();
-    writer.insertDataSynchronously(markup);
-    writer.end();
-    RELEASE_ASSERT(frame->document()->body());
-
-    return page;
-}
-
 String sanitizeMarkup(const String& rawHTML, Document* destinationDocument, MSOListQuirks msoListQuirks, NOESCAPE const Function<void(DocumentFragment&)>& fragmentSanitizer, NOESCAPE const Function<void(Element&)>& postLayoutSanitizer)
 {
-    Ref page = createPageForSanitizingWebContent(destinationDocument);
-    RefPtr stagingDocument = page->localTopDocument();
-    if (!stagingDocument)
-        return String();
-
-    auto fragment = createFragmentFromMarkup(*stagingDocument, rawHTML, emptyString(), { });
-
-    if (fragmentSanitizer)
-        fragmentSanitizer(fragment);
-
-    return sanitizedMarkupForFragmentInDocument(WTF::move(fragment), *stagingDocument, msoListQuirks, rawHTML, postLayoutSanitizer);
+    return DocumentServicesProvider::current().sanitizeMarkup(rawHTML, destinationDocument, msoListQuirks, fragmentSanitizer, postLayoutSanitizer);
 }
 
 String sanitizeSVG(const String& svg, Document* destinationDocument)
