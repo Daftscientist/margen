@@ -55,6 +55,10 @@
 #include <wtf/TZoneMallocInlines.h>
 
 #if ENABLE(MODEL_ELEMENT)
+#include "ModelDocument.h"
+#endif
+#if ENABLE(VIDEO)
+#include "MediaDocument.h"
 #endif
 
 namespace WebCore {
@@ -153,23 +157,73 @@ Ref<Document> DOMImplementation::createDocument(const String& contentType, Local
     return createDocument(XMLDocument::HostConstruction { }, contentType, DocumentServicesProvider::current().hostForFrame(frame), settings, url, identifier);
 }
 
+static DocumentKind documentKindForMIMEType(const String& contentType, DocumentHost* host, const Settings& settings)
+{
+    if (equalLettersIgnoringASCIICase(contentType, "text/html"_s))
+        return DocumentKind::HTML;
+    if (equalLettersIgnoringASCIICase(contentType, "application/xhtml+xml"_s))
+        return DocumentKind::XHTML;
+    if (equalLettersIgnoringASCIICase(contentType, "text/plain"_s))
+        return DocumentKind::Text;
+#if ENABLE(PDFJS)
+    if (host && settings.pdfJSViewerEnabled() && MIMETypeRegistry::isPDFMIMEType(contentType))
+        return DocumentKind::PDFJS;
+#endif
+    bool isImage = MIMETypeRegistry::isSupportedImageMIMEType(contentType);
+    if (host && isImage && !MIMETypeRegistry::isPDFMIMEType(contentType))
+        return DocumentKind::Image;
+    if (host && !host->isMainFrame() && MIMETypeRegistry::isPDFMIMEType(contentType) && settings.useImageDocumentForSubframePDF())
+        return DocumentKind::Image;
+#if ENABLE(VIDEO)
+    if (MIMETypeRegistry::isSupportedMediaMIMEType(contentType))
+        return DocumentKind::Media;
+#endif
+#if ENABLE(MODEL_ELEMENT)
+    if (MIMETypeRegistry::isUSDMIMEType(contentType) && DeprecatedGlobalSettings::modelDocumentEnabled())
+        return DocumentKind::Model;
+#endif
+    if (host && isImage)
+        return DocumentKind::Image;
+    if (MIMETypeRegistry::isTextMIMEType(contentType))
+        return DocumentKind::Text;
+    if (equalLettersIgnoringASCIICase(contentType, "image/svg+xml"_s))
+        return DocumentKind::SVG;
+    if (MIMETypeRegistry::isXMLMIMEType(contentType))
+        return DocumentKind::XML;
+    return DocumentKind::HTML;
+}
+
 Ref<Document> DOMImplementation::createDocument(XMLDocument::HostConstruction tag, const String& contentType, DocumentHost* host, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier)
 {
+    auto kind = documentKindForMIMEType(contentType, host, settings);
     if (host)
-        return host->createDocumentForMIMEType(contentType, settings, url, documentIdentifier);
+        return host->createDocumentForMIMEType(kind, contentType, settings, url, documentIdentifier);
 
-    if (equalLettersIgnoringASCIICase(contentType, "application/xhtml+xml"_s))
+    switch (kind) {
+    case DocumentKind::HTML:
+        return HTMLDocument::create(nullptr, settings, url, documentIdentifier);
+    case DocumentKind::XHTML:
         return XMLDocument::createXHTML(tag, nullptr, settings, url);
-    if (MIMETypeRegistry::isTextMIMEType(contentType) && !equalLettersIgnoringASCIICase(contentType, "text/html"_s))
+    case DocumentKind::Text:
         return TextDocument::create(nullptr, settings, url, documentIdentifier);
-    if (equalLettersIgnoringASCIICase(contentType, "image/svg+xml"_s))
+#if ENABLE(VIDEO)
+    case DocumentKind::Media:
+        return MediaDocument::create(nullptr, settings, url);
+#endif
+#if ENABLE(MODEL_ELEMENT)
+    case DocumentKind::Model:
+        return ModelDocument::create(nullptr, settings, url);
+#endif
+    case DocumentKind::SVG:
         return SVGDocument::create(nullptr, settings, url);
-    if (MIMETypeRegistry::isXMLMIMEType(contentType)) {
+    case DocumentKind::XML: {
         auto document = XMLDocument::create(tag, nullptr, settings, url);
         document->overrideMIMEType(contentType);
         return document;
     }
-    return HTMLDocument::create(nullptr, settings, url, documentIdentifier);
+    default:
+        RELEASE_ASSERT_NOT_REACHED();
+    }
 }
 
 }

@@ -26,7 +26,7 @@ public:
     void bindDocument(Document&) final;
     void unbindDocument(Document&) final;
     Vector<Ref<Document>> boundDocuments() const; // LocalFrame delivers the document lifecycle callbacks to these
-    Ref<Document> createDocumentForMIMEType(const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) final;
+    Ref<Document> createDocumentForMIMEType(DocumentKind, const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) final;
     void cancelScheduledScrolls() final;
     void scheduleScrollToFocusedElement(SelectionRevealMode) final;
     String filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const final;

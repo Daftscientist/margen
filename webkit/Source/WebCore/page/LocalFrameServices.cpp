@@ -115,53 +115,40 @@ LocalFrame* LocalFrameServices::localFrame() const
     return &m_frame;
 }
 
-Ref<Document> LocalFrameServices::createDocumentForMIMEType(const String& contentType, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier)
+Ref<Document> LocalFrameServices::createDocumentForMIMEType(DocumentKind kind, const String& contentType, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier)
 {
     auto* frame = &m_frame;
-
-    if (equalLettersIgnoringASCIICase(contentType, "text/html"_s))
+    switch (kind) {
+    case DocumentKind::HTML:
         return HTMLDocument::create(frame, settings, url, documentIdentifier);
-    if (equalLettersIgnoringASCIICase(contentType, "application/xhtml+xml"_s))
+    case DocumentKind::XHTML:
         return XMLDocument::createXHTML(frame, settings, url);
-    if (equalLettersIgnoringASCIICase(contentType, "text/plain"_s))
+    case DocumentKind::Text:
         return TextDocument::create(frame, settings, url, documentIdentifier);
-
+    case DocumentKind::Image:
+        return ImageDocument::create(*frame, url);
 #if ENABLE(PDFJS)
-    if (frame && settings.pdfJSViewerEnabled() && MIMETypeRegistry::isPDFMIMEType(contentType))
+    case DocumentKind::PDFJS:
         return PDFJSDocument::create(*frame, url);
 #endif
-
-    bool isImage = MIMETypeRegistry::isSupportedImageMIMEType(contentType);
-    if (frame && isImage && !MIMETypeRegistry::isPDFMIMEType(contentType))
-        return ImageDocument::create(*frame, url);
-
-    // The "image documents for subframe PDFs" mode will override a PDF plug-in.
-    if (frame && !frame->isMainFrame() && MIMETypeRegistry::isPDFMIMEType(contentType) && frame->settings().useImageDocumentForSubframePDF())
-        return ImageDocument::create(*frame, url);
-
 #if ENABLE(VIDEO)
-    if (MIMETypeRegistry::isSupportedMediaMIMEType(contentType))
+    case DocumentKind::Media:
         return MediaDocument::create(frame, settings, url);
 #endif
-
 #if ENABLE(MODEL_ELEMENT)
-    if (MIMETypeRegistry::isUSDMIMEType(contentType) && DeprecatedGlobalSettings::modelDocumentEnabled())
+    case DocumentKind::Model:
         return ModelDocument::create(frame, settings, url);
 #endif
-
-    if (frame && isImage)
-        return ImageDocument::create(*frame, url);
-    if (MIMETypeRegistry::isTextMIMEType(contentType))
-        return TextDocument::create(frame, settings, url, documentIdentifier);
-    if (equalLettersIgnoringASCIICase(contentType, "image/svg+xml"_s))
+    case DocumentKind::SVG:
         return SVGDocument::create(frame, settings, url);
-    if (MIMETypeRegistry::isXMLMIMEType(contentType)) {
+    case DocumentKind::XML: {
         auto document = XMLDocument::create(frame, settings, url);
         document->overrideMIMEType(contentType);
         return document;
     }
-
-    return HTMLDocument::create(frame, settings, url, documentIdentifier);
+    default:
+        RELEASE_ASSERT_NOT_REACHED();
+    }
 }
 
 void LocalFrameServices::cancelScheduledScrolls()

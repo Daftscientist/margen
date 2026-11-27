@@ -45,6 +45,7 @@ enum class UserInterfaceLayoutDirection : bool;
 enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
+enum class DocumentKind : uint8_t { HTML, XHTML, Text, Image, PDFJS, Media, Model, SVG, XML };
 class ImageBuffer; class RenderLayerModelObject; class LayoutSize; class LayoutRect;
 class Page; class IntersectionObserver; class Settings; class Pasteboard; enum class WebContentReadingPolicy : bool;
 struct ScrollToOptions; enum class ScrollClamping : bool; enum class ScrollSnapPointSelectionMethod : uint8_t; enum class SelectionRevealMode : uint8_t;
@@ -61,7 +62,7 @@ class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
     virtual ~DocumentHost() = default;
 
-    virtual Ref<Document> createDocumentForMIMEType(const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) = 0;
+    virtual Ref<Document> createDocumentForMIMEType(DocumentKind, const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) = 0;
 
     virtual void cancelScheduledScrolls() = 0;
     virtual void scheduleScrollToFocusedElement(SelectionRevealMode) = 0;
