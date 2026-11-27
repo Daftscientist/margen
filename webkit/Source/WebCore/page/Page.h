@@ -19,6 +19,8 @@
  */
 
 #pragma once
+
+#include <WebCore/DocumentHost.h>
 #include <WebCore/FrameLimits.h>
 
 #include <WebCore/LinkDecorationFilteringTrigger.h>
@@ -240,7 +242,7 @@ using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 enum class EventThrottlingBehavior : bool { Responsive, Unresponsive };
 enum class MainFrameMainResource : bool { No, Yes };
 
-enum class PageIsEditable : bool { No, Yes };
+
 
 
 

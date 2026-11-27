@@ -28,6 +28,7 @@
 namespace WebCore {
 class Page; class PrivateClickMeasurement; class HTMLFormElement; class HTMLFormControlElement; class FormSubmissionAttributes; class CachedCSSStyleSheet; class StyleSheetContents; struct CSSParserContext;
 enum FormSubmissionTrigger : unsigned;
+enum class PageIsEditable : bool { No, Yes };
 
 
 struct StringWithDirection; struct ViewportArguments;
@@ -55,6 +56,7 @@ class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGIma
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
     virtual ~DocumentHost() = default;
+    virtual const ResourceResponse* documentResponse(const Document&) const = 0;
     virtual bool belongsToPage(const Page*) const = 0;
     virtual bool locationChangePending() const = 0;
     virtual Document* topDocument() const = 0;
@@ -63,7 +65,7 @@ public:
     virtual void preconnectAsFirstParty(const URL&) = 0;
     virtual void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) = 0;
     virtual void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) = 0;
-    virtual void cancelFormSubmission(FormSubmission&) = 0;
+    virtual void cancelFormSubmission(WeakPtr<FormSubmission>&) = 0;
     virtual bool prepareAndSubmitForm(HTMLFormElement&, HTMLFormControlElement*, const FormSubmissionAttributes&, Event*, bool processingUserGesture, FormSubmissionTrigger, WeakPtr<FormSubmission>&) = 0;
     virtual RefPtr<StyleSheetContents> restoreParsedStyleSheet(CachedCSSStyleSheet&, const CSSParserContext&, CachePolicy) = 0;
 

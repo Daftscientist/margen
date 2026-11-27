@@ -13,6 +13,7 @@ class WeakPtrImplWithEventTargetData;
 class LocalFrameServices final : public DocumentHost, public StyleEnvironment, public DocumentUIClient, public DocumentInteraction {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(LocalFrameServices);
 public:
+    const ResourceResponse* documentResponse(const Document&) const final;
     bool belongsToPage(const Page*) const final;
     bool locationChangePending() const final;
     Document* topDocument() const final;
@@ -21,7 +22,7 @@ public:
     void preconnectAsFirstParty(const URL&) final;
     void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) final;
     void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) final;
-    void cancelFormSubmission(FormSubmission&) final;
+    void cancelFormSubmission(WeakPtr<FormSubmission>&) final;
     bool prepareAndSubmitForm(HTMLFormElement&, HTMLFormControlElement*, const FormSubmissionAttributes&, Event*, bool processingUserGesture, FormSubmissionTrigger, WeakPtr<FormSubmission>&) final;
     RefPtr<StyleSheetContents> restoreParsedStyleSheet(CachedCSSStyleSheet&, const CSSParserContext&, CachePolicy) final;
     bool hasValidationMessageClient() const final;

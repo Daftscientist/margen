@@ -3,6 +3,7 @@
 #pragma once
 
 #include <memory>
+#include <wtf/text/StringView.h>
 #include <optional>
 #include <wtf/Forward.h>
 #include <wtf/OptionSet.h>
@@ -33,5 +34,37 @@ public:
     virtual void ownerElementDidChangeSandboxFlags(SandboxFlags) = 0; // updateSandboxFlags(flags, NotifyUIProcess::Yes)
     virtual void frameDetached() = 0;
 };
+
+inline ASCIILiteral blankTargetFrameName()
+{
+    return "_blank"_s;
+}
+
+// FIXME: Is it important to have this? Can't we just use the empty string everywhere this is used, instead?
+inline ASCIILiteral selfTargetFrameName()
+{
+    return "_self"_s;
+}
+
+inline bool isBlankTargetFrameName(StringView name)
+{
+    return equalIgnoringASCIICase(name, "_blank"_s);
+}
+
+inline bool isParentTargetFrameName(StringView name)
+{
+    return equalIgnoringASCIICase(name, "_parent"_s);
+}
+
+inline bool isSelfTargetFrameName(StringView name)
+{
+    // FIXME: Some day we should remove _current, which is not part of the HTML specification.
+    return name.isEmpty() || equalIgnoringASCIICase(name, "_self"_s) || name == "_current"_s;
+}
+
+inline bool isTopTargetFrameName(StringView name)
+{
+    return equalIgnoringASCIICase(name, "_top"_s);
+}
 
 } // namespace WebCore

@@ -116,6 +116,12 @@ Frame* HTMLFrameOwnerElement::contentFrame() const { return static_cast<Frame*>(
 HTMLFrameOwnerElement* Frame::ownerElementForContext() const { return ownerElement(); }
 
 
+const ResourceResponse* LocalFrameServices::documentResponse(const Document& document) const
+{
+    auto* loader = m_frame.loader().documentLoader();
+    return loader && m_frame.document() == &document ? &loader->response() : nullptr;
+}
+
 bool LocalFrameServices::belongsToPage(const Page* page) const { return m_frame.page() == page; }
 bool LocalFrameServices::locationChangePending() const { return m_frame.navigationScheduler().locationChangePending(); }
 Document* LocalFrameServices::topDocument() const { return m_frame.tree().top().contentDocument(); }
@@ -153,7 +159,11 @@ void LocalFrameServices::dispatchWillSendSubmitEvent(HTMLFormElement& form, cons
     if (RefPtr local = dynamicDowncast<LocalFrame>(targetFrame))
         local->loader().client().dispatchWillSendSubmitEvent(WTF::move(state));
 }
-void LocalFrameServices::cancelFormSubmission(FormSubmission& submission) { submission.cancel(); }
+void LocalFrameServices::cancelFormSubmission(WeakPtr<FormSubmission>& submission)
+{
+    if (auto planned = std::exchange(submission, nullptr))
+        planned->cancel();
+}
 bool LocalFrameServices::prepareAndSubmitForm(HTMLFormElement& form, HTMLFormControlElement* submitter, const FormSubmissionAttributes& attributes, Event* event, bool processingUserGesture, FormSubmissionTrigger trigger, WeakPtr<FormSubmission>& planned)
 {
     auto submission = FormSubmission::create(form, submitter, attributes, event, processingUserGesture ? LockHistory::No : LockHistory::Yes, trigger);
@@ -458,12 +468,12 @@ FrameLoadState LocalFrameServices::loadState() const
 
 bool LocalFrameServices::isLoadingMultipartContent() const
 {
-    auto* loader = m_frame.loader().activeDocumentLoader(); return loader && loader->isLoadingMultipartContent();
+    auto* loader = m_frame.loader().documentLoader(); return loader && loader->isLoadingMultipartContent();
 }
 
 RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData() const
 {
-    auto* loader = m_frame.loader().activeDocumentLoader(); return loader ? loader->mainResourceData() : nullptr;
+    auto* loader = m_frame.loader().documentLoader(); return loader ? loader->mainResourceData() : nullptr;
 }
 
 void LocalFrameServices::didExplicitOpen()
