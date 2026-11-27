@@ -37,7 +37,6 @@
 #include "ContextDestructionObserverInlines.h"
 #include "DocumentEventLoop.h"
 #include "DocumentTimeline.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
 #include "FrameSnapshotting.h"
 #include "HostWindow.h"

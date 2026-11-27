@@ -165,7 +165,6 @@
 #include "markup.h"
 #include <ranges>
 #include <wtf/NeverDestroyed.h>
-#include <wtf/Scope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/CString.h>
 #include <wtf/text/MakeString.h>
@@ -2028,16 +2027,7 @@ FloatRect Element::boundingClientRect()
 {
     Ref document = this->document();
     document->updateLayoutIfDimensionsOutOfDate(*this, { DimensionsCheck::Left, DimensionsCheck::Top, DimensionsCheck::Width, DimensionsCheck::Height, DimensionsCheck::IgnoreOverflow }, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::CanDeferUpdateLayerPositions, LayoutOptions::IgnorePendingStylesheets });
-#if ASSERT_ENABLED
-    SingleThreadWeakPtr debugView = document->frameView();
-    bool oldPreventLayerAccess = debugView && debugView->host().layerAccessPrevented();
-    if (debugView)
-        debugView->host().setLayerAccessPrevented(true);
-    auto restoreLayerAccess = makeScopeExit([&] {
-        if (debugView)
-            debugView->host().setLayerAccessPrevented(oldPreventLayerAccess);
-    });
-#endif
+    LocalFrameViewBase::AutoPreventLayerAccess preventLayerAccess(document->frameView());
     auto pair = boundingAbsoluteRectWithoutLayout();
     if (!pair)
         return { };
