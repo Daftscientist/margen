@@ -25,7 +25,10 @@
 
 #pragma once
 
+#include <WebCore/CompositingTriggerFlags.h>
+#if PLATFORM(IOS_FAMILY)
 #include <WebCore/ChromeClient.h>
+#endif
 #include <WebCore/GraphicsLayerClient.h>
 #include <WebCore/LayerAncestorClippingStack.h>
 #include <WebCore/RenderLayer.h>
@@ -46,7 +49,8 @@ class GraphicsLayer;
 class LayerOverlapMap;
 class RenderVideo;
 class RenderWidget;
-class ScrollingCoordinator;
+class ScrollingNodeRegistry;
+class FrameViewHost;
 class StickyPositionViewportConstraints;
 class TiledBacking;
 
@@ -527,10 +531,10 @@ private:
 
     FloatRect visibleRectForLayerFlushing() const;
     
-    Page& NODELETE page() const;
+    FrameViewHost& NODELETE viewHost() const;
 
     GraphicsLayerFactory* graphicsLayerFactory() const;
-    ScrollingCoordinator* scrollingCoordinator() const;
+    ScrollingNodeRegistry* scrollingCoordinator() const;
 
     // Non layout-dependent
     bool requiresCompositingForAnimation(RenderLayerModelObject&) const;
@@ -563,7 +567,7 @@ private:
     };
 
     std::optional<ScrollingNodeID> attachScrollingNode(RenderLayer&, ScrollingNodeType, struct ScrollingTreeState&);
-    std::optional<ScrollingNodeID> registerScrollingNodeID(ScrollingCoordinator&, std::optional<ScrollingNodeID>, ScrollingNodeType, struct ScrollingTreeState&);
+    std::optional<ScrollingNodeID> registerScrollingNodeID(ScrollingNodeRegistry&, std::optional<ScrollingNodeID>, ScrollingNodeType, struct ScrollingTreeState&);
 
     OptionSet<ScrollCoordinationRole> coordinatedScrollingRolesForLayer(const RenderLayer&, const RenderLayer* compositingAncestor) const;
 
@@ -578,13 +582,13 @@ private:
     std::optional<ScrollingNodeID> updateScrollingNodeForPluginHostingRole(RenderLayer&, struct ScrollingTreeState&, OptionSet<ScrollingNodeChangeFlags>);
     std::optional<ScrollingNodeID> updateScrollingNodeForPositioningRole(RenderLayer&, const RenderLayer* compositingAncestor, struct ScrollingTreeState&, OptionSet<ScrollingNodeChangeFlags>);
 
-    void updateScrollingNodeLayers(ScrollingNodeID, RenderLayer&, ScrollingCoordinator&);
+    void updateScrollingNodeLayers(ScrollingNodeID, RenderLayer&, ScrollingNodeRegistry&);
 
     void detachScrollCoordinatedLayer(RenderLayer&, OptionSet<ScrollCoordinationRole>);
-    void detachScrollCoordinatedLayerWithRole(RenderLayer&, ScrollingCoordinator&, ScrollCoordinationRole);
+    void detachScrollCoordinatedLayerWithRole(RenderLayer&, ScrollingNodeRegistry&, ScrollCoordinationRole);
     
     void resolveScrollingTreeRelationships();
-    bool setupScrollProxyRelatedOverflowScrollingNode(ScrollingCoordinator&, ScrollingNodeID, RenderLayer&);
+    bool setupScrollProxyRelatedOverflowScrollingNode(ScrollingNodeRegistry&, ScrollingNodeID, RenderLayer&);
 
     void updateSynchronousScrollingNodes();
 
@@ -629,7 +633,7 @@ private:
     Timer m_updateCompositingLayersTimer;
     Timer m_updateRenderingTimer;
 
-    ChromeClient::CompositingTriggerFlags m_compositingTriggers { static_cast<ChromeClient::CompositingTriggerFlags>(ChromeClient::AllTriggers) };
+    CompositingTriggerFlags m_compositingTriggers { static_cast<CompositingTriggerFlags>(AllTriggers) };
     bool m_hasAcceleratedCompositing { true };
     
     CompositingPolicy m_compositingPolicy;

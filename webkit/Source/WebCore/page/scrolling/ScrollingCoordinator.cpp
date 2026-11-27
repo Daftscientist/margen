@@ -24,8 +24,9 @@
  */
 
 #include "config.h"
-
 #include "ScrollingCoordinator.h"
+#include "LocalFrameViewBase.h"
+
 
 #include "DocumentClasses.h"
 #include "DocumentView.h"
@@ -74,7 +75,7 @@ void ScrollingCoordinator::pageDestroyed()
     m_page = nullptr;
 }
 
-bool ScrollingCoordinator::coordinatesScrollingForFrameView(const LocalFrameView& frameView) const
+bool ScrollingCoordinator::coordinatesScrollingForFrameView(const LocalFrameViewBase& frameView) const
 {
     ASSERT(isMainThread());
     ASSERT(m_page);
@@ -87,7 +88,7 @@ bool ScrollingCoordinator::coordinatesScrollingForFrameView(const LocalFrameView
     )
         return false;
 
-    CheckedPtr renderView = localFrame->contentRenderer();
+    CheckedPtr renderView = frameView.renderView();
     if (!renderView)
         return false;
     return renderView->usesCompositing();
@@ -192,7 +193,7 @@ EventTrackingRegions ScrollingCoordinator::absoluteEventTrackingRegions() const
     return absoluteEventTrackingRegionsForFrame(*localMainFrame);
 }
 
-void ScrollingCoordinator::frameViewFixedObjectsDidChange(LocalFrameView& frameView)
+void ScrollingCoordinator::frameViewFixedObjectsDidChange(LocalFrameViewBase& frameView)
 {
     ASSERT(isMainThread());
     ASSERT(m_page);
@@ -203,24 +204,24 @@ void ScrollingCoordinator::frameViewFixedObjectsDidChange(LocalFrameView& frameV
     updateSynchronousScrollingReasons(frameView);
 }
 
-GraphicsLayer* ScrollingCoordinator::scrollContainerLayerForFrameView(LocalFrameView& frameView)
+GraphicsLayer* ScrollingCoordinator::scrollContainerLayerForFrameView(LocalFrameViewBase& frameView)
 {
-    if (CheckedPtr renderView = frameView.frame().contentRenderer())
+    if (CheckedPtr renderView = frameView.renderView())
         return renderView->compositor().scrollContainerLayer();
     return nullptr;
 }
 
-GraphicsLayer* ScrollingCoordinator::scrolledContentsLayerForFrameView(LocalFrameView& frameView)
+GraphicsLayer* ScrollingCoordinator::scrolledContentsLayerForFrameView(LocalFrameViewBase& frameView)
 {
-    if (CheckedPtr renderView = frameView.frame().contentRenderer())
+    if (CheckedPtr renderView = frameView.renderView())
         return renderView->compositor().scrolledContentsLayer();
     return nullptr;
 }
 
-GraphicsLayer* ScrollingCoordinator::headerLayerForFrameView(LocalFrameView& frameView)
+GraphicsLayer* ScrollingCoordinator::headerLayerForFrameView(LocalFrameViewBase& frameView)
 {
 #if HAVE(RUBBER_BANDING)
-    if (CheckedPtr renderView = frameView.frame().contentRenderer())
+    if (CheckedPtr renderView = frameView.renderView())
         return renderView->compositor().headerLayer();
     return nullptr;
 #else
@@ -229,10 +230,10 @@ GraphicsLayer* ScrollingCoordinator::headerLayerForFrameView(LocalFrameView& fra
 #endif
 }
 
-GraphicsLayer* ScrollingCoordinator::footerLayerForFrameView(LocalFrameView& frameView)
+GraphicsLayer* ScrollingCoordinator::footerLayerForFrameView(LocalFrameViewBase& frameView)
 {
 #if HAVE(RUBBER_BANDING)
-    if (CheckedPtr renderView = frameView.frame().contentRenderer())
+    if (CheckedPtr renderView = frameView.renderView())
         return renderView->compositor().footerLayer();
     return nullptr;
 #else
@@ -246,24 +247,24 @@ Page* ScrollingCoordinator::page() const
     return m_page.get();
 }
 
-GraphicsLayer* ScrollingCoordinator::counterScrollingLayerForFrameView(LocalFrameView& frameView)
+GraphicsLayer* ScrollingCoordinator::counterScrollingLayerForFrameView(LocalFrameViewBase& frameView)
 {
-    if (CheckedPtr renderView = frameView.frame().contentRenderer())
+    if (CheckedPtr renderView = frameView.renderView())
         return renderView->compositor().fixedRootBackgroundLayer();
     return nullptr;
 }
 
-GraphicsLayer* ScrollingCoordinator::insetClipLayerForFrameView(LocalFrameView& frameView)
+GraphicsLayer* ScrollingCoordinator::insetClipLayerForFrameView(LocalFrameViewBase& frameView)
 {
-    if (CheckedPtr renderView = frameView.frame().contentRenderer())
+    if (CheckedPtr renderView = frameView.renderView())
         return renderView->compositor().clipLayer();
     return nullptr;
 }
 
-GraphicsLayer* ScrollingCoordinator::contentShadowLayerForFrameView(LocalFrameView& frameView)
+GraphicsLayer* ScrollingCoordinator::contentShadowLayerForFrameView(LocalFrameViewBase& frameView)
 {
 #if HAVE(RUBBER_BANDING)
-    if (CheckedPtr renderView = frameView.frame().contentRenderer())
+    if (CheckedPtr renderView = frameView.renderView())
         return renderView->compositor().layerForContentShadow();
     return nullptr;
 #else
@@ -272,14 +273,14 @@ GraphicsLayer* ScrollingCoordinator::contentShadowLayerForFrameView(LocalFrameVi
 #endif
 }
 
-GraphicsLayer* ScrollingCoordinator::rootContentsLayerForFrameView(LocalFrameView& frameView)
+GraphicsLayer* ScrollingCoordinator::rootContentsLayerForFrameView(LocalFrameViewBase& frameView)
 {
-    if (CheckedPtr renderView = frameView.frame().contentRenderer())
+    if (CheckedPtr renderView = frameView.renderView())
         return renderView->compositor().rootContentsLayer();
     return nullptr;
 }
 
-void ScrollingCoordinator::frameViewRootLayerDidChange(LocalFrameView& frameView)
+void ScrollingCoordinator::frameViewRootLayerDidChange(LocalFrameViewBase& frameView)
 {
     ASSERT(isMainThread());
     ASSERT(m_page);
@@ -291,7 +292,7 @@ void ScrollingCoordinator::frameViewRootLayerDidChange(LocalFrameView& frameView
     updateSynchronousScrollingReasons(frameView);
 }
 
-bool ScrollingCoordinator::hasVisibleSlowRepaintViewportConstrainedObjects(const LocalFrameView& frameView) const
+bool ScrollingCoordinator::hasVisibleSlowRepaintViewportConstrainedObjects(const LocalFrameViewBase& frameView) const
 {
     auto* viewportConstrainedObjects = frameView.viewportConstrainedObjects();
     if (!viewportConstrainedObjects)
@@ -309,7 +310,7 @@ bool ScrollingCoordinator::hasVisibleSlowRepaintViewportConstrainedObjects(const
     return false;
 }
 
-void ScrollingCoordinator::updateSynchronousScrollingReasons(LocalFrameView& frameView)
+void ScrollingCoordinator::updateSynchronousScrollingReasons(LocalFrameViewBase& frameView)
 {
     ASSERT(coordinatesScrollingForFrameView(frameView));
 
@@ -354,7 +355,7 @@ void ScrollingCoordinator::setForceSynchronousScrollLayerPositionUpdates(bool fo
     updateSynchronousScrollingReasonsForAllFrames();
 }
 
-bool ScrollingCoordinator::shouldUpdateScrollLayerPositionSynchronously(const LocalFrameView& frameView) const
+bool ScrollingCoordinator::shouldUpdateScrollLayerPositionSynchronously(const LocalFrameViewBase& frameView) const
 {
     return !synchronousScrollingReasons(frameView.scrollingNodeID()).isEmpty();
 }

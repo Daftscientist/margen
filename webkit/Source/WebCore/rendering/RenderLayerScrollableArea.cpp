@@ -46,21 +46,19 @@
 
 #include "config.h"
 #include "RenderLayerScrollableArea.h"
+#include "LocalFrameViewBase.h"
+#include "DocumentHost.h"
+#include "DocumentEditing.h"
+#include "DocumentInteraction.h"
+#include "FrameViewHost.h"
+#include "ScrollingNodeRegistry.h"
 
 #include "AnchorPositionEvaluator.h"
-#include "Chrome.h"
 #include "ContainerNodeInlines.h"
-#include "DebugPageOverlays.h"
 #include "DocumentInlines.h"
-#include "DocumentView.h"
-#include "Editor.h"
 #include "ElementInlines.h"
 #include "ElementInlinesLight.h"
 #include "ElementRuleCollector.h"
-#include "EventHandler.h"
-#include "FocusController.h"
-#include "FrameInlines.h"
-#include "FrameSelection.h"
 #include "GraphicsLayer.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
@@ -85,7 +83,6 @@
 #include "ScrollbarTheme.h"
 #include "ScrollbarUpdateScope.h"
 #include "ScrollbarsController.h"
-#include "ScrollingCoordinator.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/SetForScope.h>
@@ -192,7 +189,7 @@ bool RenderLayerScrollableArea::isUserScrollInProgress() const
     if (!scrollsOverflow())
         return false;
 
-    if (RefPtr scrollingCoordinator = protect(m_layer.page())->scrollingCoordinator()) {
+    if (auto* scrollingCoordinator = m_layer.renderer().viewHost().scrollingNodeRegistry()) {
         if (scrollingCoordinator->isUserScrollInProgress(scrollingNodeID()))
             return true;
     }
@@ -209,7 +206,7 @@ bool RenderLayerScrollableArea::isRubberBandInProgress() const
     if (!scrollsOverflow())
         return false;
 
-    if (RefPtr scrollingCoordinator = protect(m_layer.page())->scrollingCoordinator()) {
+    if (auto* scrollingCoordinator = m_layer.renderer().viewHost().scrollingNodeRegistry()) {
         if (scrollingCoordinator->isRubberBandInProgress(scrollingNodeID()))
             return true;
     }
@@ -273,7 +270,7 @@ bool RenderLayerScrollableArea::requestScrollToPosition(const ScrollPosition& po
 #if ENABLE(ASYNC_SCROLLING)
     LOG_WITH_STREAM(Scrolling, stream << "RenderLayerScrollableArea::requestScrollToPosition " << position << " options  " << options);
 
-    if (RefPtr scrollingCoordinator = protect(m_layer.page())->scrollingCoordinator())
+    if (auto* scrollingCoordinator = m_layer.renderer().viewHost().scrollingNodeRegistry())
         return scrollingCoordinator->requestScrollToPosition(*this, position, options);
 #else
     UNUSED_PARAM(position);
@@ -284,7 +281,7 @@ bool RenderLayerScrollableArea::requestScrollToPosition(const ScrollPosition& po
 
 bool RenderLayerScrollableArea::requestStartKeyboardScrollAnimation(const KeyboardScroll& scrollData)
 {
-    if (RefPtr scrollingCoordinator = protect(m_layer.page())->scrollingCoordinator())
+    if (auto* scrollingCoordinator = m_layer.renderer().viewHost().scrollingNodeRegistry())
         return scrollingCoordinator->requestStartKeyboardScrollAnimation(*this, scrollData);
 
     return false;
@@ -292,7 +289,7 @@ bool RenderLayerScrollableArea::requestStartKeyboardScrollAnimation(const Keyboa
 
 bool RenderLayerScrollableArea::requestStopKeyboardScrollAnimation(bool immediate)
 {
-    if (RefPtr scrollingCoordinator = protect(m_layer.page())->scrollingCoordinator())
+    if (auto* scrollingCoordinator = m_layer.renderer().viewHost().scrollingNodeRegistry())
         return scrollingCoordinator->requestStopKeyboardScrollAnimation(*this, immediate);
 
     return false;
@@ -303,7 +300,7 @@ void RenderLayerScrollableArea::stopAsyncAnimatedScroll()
 #if ENABLE(ASYNC_SCROLLING)
     LOG_WITH_STREAM(Scrolling, stream << m_layer << " stopAsyncAnimatedScroll");
 
-    if (RefPtr scrollingCoordinator = protect(m_layer.page())->scrollingCoordinator())
+    if (auto* scrollingCoordinator = m_layer.renderer().viewHost().scrollingNodeRegistry())
         return scrollingCoordinator->stopAnimatedScroll(*this);
 #endif
 }
@@ -393,20 +390,20 @@ void RenderLayerScrollableArea::scrollTo(const ScrollPosition& position)
 
         // Update regions, scrolling may change the clip of a particular region.
         protect(renderer.document())->invalidateRenderingDependentRegions();
-        DebugPageOverlays::didLayout(protect(renderer.frame()));
+        renderer.viewHost().didLayoutRenderTree();
     }
 
-    Ref frame = renderer.frame();
+    RefPtr host = renderer.document().host();
     CheckedPtr repaintContainer = renderer.containerForRepaint().renderer;
     // The caret rect needs to be invalidated after scrolling
-    frame->selection().setCaretRectNeedsUpdate();
+    renderer.editing().setCaretRectNeedsUpdate();
 
     auto rectForRepaint = valueOrCompute(layer().cachedClippedOverflowRect(), [&] { return renderer.clippedOverflowRectForRepaint(repaintContainer.get()); });
 
     FloatQuad quadForFakeMouseMoveEvent = FloatQuad(rectForRepaint);
     if (repaintContainer)
         quadForFakeMouseMoveEvent = repaintContainer->localToAbsoluteQuad(quadForFakeMouseMoveEvent);
-    frame->eventHandler().dispatchFakeMouseMoveEventSoonInQuad(quadForFakeMouseMoveEvent);
+    renderer.interaction().dispatchFakeMouseMoveEventSoonInQuad(quadForFakeMouseMoveEvent);
 
     bool requiresRepaint = true;
     if (usesCompositedScrolling()) {
@@ -445,7 +442,7 @@ void RenderLayerScrollableArea::scrollTo(const ScrollPosition& position)
     if (!view.frameView().layoutContext().isInRenderTreeLayout())
         view.frameView().viewportContentsChanged();
 
-    protect(frame->editor())->renderLayerDidScroll(m_layer);
+    renderer.editing().renderLayerDidScroll(m_layer);
 }
 
 void RenderLayerScrollableArea::scrollDidEnd()
@@ -532,7 +529,7 @@ bool RenderLayerScrollableArea::handleWheelEventForScrolling(const PlatformWheel
 
 #if ENABLE(ASYNC_SCROLLING)
     if (usesAsyncScrolling() && scrollingNodeID()) {
-        if (RefPtr scrollingCoordinator = protect(m_layer.page())->scrollingCoordinator()) {
+        if (auto* scrollingCoordinator = m_layer.renderer().viewHost().scrollingNodeRegistry()) {
             auto result = scrollingCoordinator->handleWheelEventForScrolling(wheelEvent, *scrollingNodeID(), gestureState);
             if (!result.needsMainThreadProcessing())
                 return result.wasHandled;
@@ -668,18 +665,18 @@ bool RenderLayerScrollableArea::shouldSuspendScrollAnimations() const
 #if PLATFORM(IOS_FAMILY)
 void RenderLayerScrollableArea::didStartScroll()
 {
-    m_layer.page().chrome().client().didStartOverflowScroll();
+    m_layer.renderer().viewHost().didStartOverflowScroll();
 }
 
 void RenderLayerScrollableArea::didEndScroll()
 {
-    m_layer.page().chrome().client().didEndOverflowScroll();
+    m_layer.renderer().viewHost().didEndOverflowScroll();
 }
 
 void RenderLayerScrollableArea::didUpdateScroll()
 {
     // Send this notification when we scroll, since this is how we keep selection updated.
-    m_layer.page().chrome().client().didLayout(ChromeClient::Scroll);
+    m_layer.renderer().viewHost().didLayout(true);
 }
 #endif
 
@@ -847,7 +844,7 @@ bool RenderLayerScrollableArea::canShowNonOverlayScrollbars() const
 
 void RenderLayerScrollableArea::createScrollbarsController()
 {
-    m_layer.page().chrome().client().ensureScrollbarsController(protect(m_layer.page()), *this);
+    m_layer.renderer().viewHost().ensureScrollbarsController(*this, false);
 }
 
 static inline RenderElement* rendererForScrollbar(RenderLayerModelObject& renderer)
@@ -879,8 +876,7 @@ Ref<Scrollbar> RenderLayerScrollableArea::createScrollbar(ScrollbarOrientation o
         widget = Scrollbar::createNativeScrollbar(*this, orientation, scrollbarWidthStyle());
         
         didAddScrollbar(widget.get(), orientation);
-        if (Ref page = m_layer.page(); page->isMonitoringWheelEvents())
-            scrollAnimator().setWheelEventTestMonitor(page->wheelEventTestMonitor());
+        m_layer.renderer().viewHost().attachWheelEventTestMonitorIfNeeded(scrollAnimator());
     }
     protect(renderer.view().frameView())->addChild(*widget);
     return widget.releaseNonNull();
@@ -1572,7 +1568,7 @@ bool RenderLayerScrollableArea::scroll(ScrollDirection direction, ScrollGranular
 
 bool RenderLayerScrollableArea::isActive() const
 {
-    return m_layer.page().focusController().isActive();
+    return m_layer.renderer().viewHost().isPageActive();
 }
 
 IntPoint RenderLayerScrollableArea::lastKnownMousePositionInView() const
@@ -1582,7 +1578,7 @@ IntPoint RenderLayerScrollableArea::lastKnownMousePositionInView() const
 
 bool RenderLayerScrollableArea::isHandlingWheelEvent() const
 {
-    return m_layer.renderer().frame().eventHandler().isHandlingWheelEvent();
+    return m_layer.renderer().interaction().isHandlingWheelEvent();
 }
 
 bool RenderLayerScrollableArea::useDarkAppearance() const
@@ -1613,7 +1609,7 @@ bool RenderLayerScrollableArea::isScrollSnapInProgress() const
     if (!scrollsOverflow())
         return false;
 
-    if (RefPtr scrollingCoordinator = protect(m_layer.page())->scrollingCoordinator()) {
+    if (auto* scrollingCoordinator = m_layer.renderer().viewHost().scrollingNodeRegistry()) {
         if (scrollingCoordinator->isScrollSnapInProgress(scrollingNodeID()))
             return true;
     }
@@ -1626,7 +1622,7 @@ bool RenderLayerScrollableArea::isScrollSnapInProgress() const
 
 bool RenderLayerScrollableArea::scrollAnimatorEnabled() const
 {
-    return m_layer.page().settings().scrollAnimatorEnabled();
+    return m_layer.renderer().settings().scrollAnimatorEnabled();
 }
 
 void RenderLayerScrollableArea::paintOverlayScrollbars(GraphicsContext& context, const LayoutRect& damageRect, OptionSet<PaintBehavior> paintBehavior, RenderObject* subtreePaintRoot)
@@ -1705,7 +1701,7 @@ void RenderLayerScrollableArea::updateScrollableAreaSet(bool hasOverflow)
     Ref frameView = renderer.view().frameView();
 
     bool isVisibleToHitTest = renderer.visibleToHitTesting();
-    if (RefPtr owner = frameView->frame().ownerElement())
+    if (RefPtr owner = frameView->host().ownerElement())
         isVisibleToHitTest &= owner->renderer() && owner->renderer()->visibleToHitTesting();
 
     bool needsToBeRegistered = (hasOverflow && isVisibleToHitTest) || scrollAnimationStatus() == ScrollAnimationStatus::Animating;
@@ -1843,7 +1839,7 @@ static inline IntSize adjustedScrollDelta(const IntSize& delta)
 
 void RenderLayerScrollableArea::panScrollFromPoint(const IntPoint& sourcePoint)
 {
-    IntPoint lastKnownMousePosition = flooredIntPoint(m_layer.renderer().frame().eventHandler().lastKnownMousePosition());
+    IntPoint lastKnownMousePosition = flooredIntPoint(m_layer.renderer().viewHost().lastKnownMousePosition());
 
     // We need to check if the last known mouse position is out of the window. When the mouse is out of the window, the position is incoherent
     static IntPoint previousMousePosition;
@@ -1899,7 +1895,7 @@ LayoutRect RenderLayerScrollableArea::scrollRectToVisible(const LayoutRect& abso
     revealRect.move(-scrollingViewportWithPadding.x(), -scrollingViewportWithPadding.y());
 
     auto scrollPositionOptions = ScrollPositionChangeOptions::createProgrammatic();
-    if (!box->frame().eventHandler().autoscrollInProgress() && box->element() && useSmoothScrolling(options.behavior, protect(box->element()).get()))
+    if (!box->interaction().autoscrollInProgress() && box->element() && useSmoothScrolling(options.behavior, protect(box->element()).get()))
         scrollPositionOptions.animated = ScrollIsAnimated::Yes;
 
     if (auto result = updateScrollPositionForScrollIntoView(scrollPositionOptions, toLayoutSize(revealRect.location()), localExposeRect))
@@ -1951,7 +1947,7 @@ void RenderLayerScrollableArea::scrollByRecursively(const IntSize& delta, Scroll
                     scrollableArea->scrollByRecursively(remainingScrollOffset, scrolledArea);
             }
 
-            renderer.frame().eventHandler().updateAutoscrollRenderer();
+            renderer.interaction().updateAutoscrollRenderer();
         }
     } else {
         // If we are here, we were called on a renderer that can be programmatically scrolled, but doesn't
@@ -1972,7 +1968,7 @@ String RenderLayerScrollableArea::debugDescription() const
 
 void RenderLayerScrollableArea::didStartScrollAnimation()
 {
-    protect(m_layer.page())->scheduleRenderingUpdate({ RenderingUpdateStep::Scroll });
+    m_layer.renderer().viewHost().scheduleRenderingUpdate({ RenderingUpdateStep::Scroll });
 }
 
 void RenderLayerScrollableArea::animatedScrollDidEnd()
@@ -1997,7 +1993,7 @@ void RenderLayerScrollableArea::updateAnchorPositionedAfterScroll()
 
 std::optional<FrameIdentifier> RenderLayerScrollableArea::rootFrameID() const
 {
-    return m_layer.renderer().frame().rootFrame().frameID();
+    return m_layer.renderer().view().frameView().rootFrameID();
 }
 
 void RenderLayerScrollableArea::scrollbarWidthChanged(ScrollbarWidth width)
@@ -2009,14 +2005,14 @@ void RenderLayerScrollableArea::scrollbarWidthChanged(ScrollbarWidth width)
 #if ENABLE(FORM_CONTROL_REFRESH)
 bool RenderLayerScrollableArea::formControlRefreshEnabled() const
 {
-    return m_layer.page().settings().formControlRefreshEnabled();
+    return m_layer.renderer().settings().formControlRefreshEnabled();
 }
 #endif
 
 
 bool RenderLayerScrollableArea::overlayScrollbarsLockedHiddenByPage() const
 {
-    return m_layer.page().overlayScrollbarsLockedHidden();
+    return m_layer.renderer().viewHost().overlayScrollbarsLockedHidden();
 }
 
 } // namespace WebCore

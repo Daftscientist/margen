@@ -40,7 +40,7 @@ class TextStream;
 
 namespace WebCore {
 
-class ScrollingCoordinator;
+class ScrollingNodeRegistry;
 
 struct CompositedClipData {
     CompositedClipData(RenderLayer* layer, const LayoutRoundedRect& roundedRect, bool isOverflowScrollEntry)
@@ -69,14 +69,14 @@ public:
     bool NODELETE hasAnyScrollingLayers() const;
     
     bool NODELETE equalToClipData(const Vector<CompositedClipData>&) const;
-    bool updateWithClipData(ScrollingCoordinator*, Vector<CompositedClipData>&&);
+    bool updateWithClipData(ScrollingNodeRegistry*, Vector<CompositedClipData>&&);
     
     Vector<CompositedClipData> compositedClipData() const;
 
-    void clear(ScrollingCoordinator*);
-    void detachFromScrollingCoordinator(ScrollingCoordinator&);
+    void clear(ScrollingNodeRegistry*);
+    void detachFromScrollingCoordinator(ScrollingNodeRegistry&);
 
-    void updateScrollingNodeLayers(ScrollingCoordinator&);
+    void updateScrollingNodeLayers(ScrollingNodeRegistry&);
 
     GraphicsLayer* NODELETE firstLayer() const;
     GraphicsLayer* NODELETE lastLayer() const;

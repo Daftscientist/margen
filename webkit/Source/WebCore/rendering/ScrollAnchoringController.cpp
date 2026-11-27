@@ -32,7 +32,7 @@
 #include "Editing.h"
 #include "FloatRect.h"
 #include "LegacyRenderSVGModelObject.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "Quirks.h"
 #include "RenderBlockFlow.h"
@@ -142,12 +142,12 @@ void ScrollAnchoringController::updateScrollableAreaRegistration()
         frameView->removeScrollableAreaForScrollAnchoring(m_owningScrollableArea);
 }
 
-LocalFrameView& ScrollAnchoringController::frameView() const
+LocalFrameViewBase& ScrollAnchoringController::frameView() const
 {
     if (auto* renderLayerScrollableArea = dynamicDowncast<RenderLayerScrollableArea>(m_owningScrollableArea.get()))
         return renderLayerScrollableArea->layer().renderer().view().frameView();
 
-    return downcast<LocalFrameView>(downcast<ScrollView>(m_owningScrollableArea));
+    return downcast<LocalFrameViewBase>(downcast<ScrollView>(m_owningScrollableArea));
 }
 
 RenderBox* ScrollAnchoringController::scrollableAreaBox() const
@@ -155,7 +155,7 @@ RenderBox* ScrollAnchoringController::scrollableAreaBox() const
     if (auto* renderLayerScrollableArea = dynamicDowncast<RenderLayerScrollableArea>(m_owningScrollableArea.get()))
         return renderLayerScrollableArea->layer().renderBox();
 
-    if (auto* frameView = dynamicDowncast<LocalFrameView>(downcast<ScrollView>(m_owningScrollableArea.get())))
+    if (auto* frameView = dynamicDowncast<LocalFrameViewBase>(downcast<ScrollView>(m_owningScrollableArea.get())))
         return frameView->renderView();
 
     return nullptr;
@@ -234,14 +234,14 @@ auto ScrollAnchoringController::computeScrollerRelativeRects(RenderObject& candi
     LOG_WITH_STREAM(ScrollAnchoring, stream << "computeScrollerRelativeRects - candidate " << candidate << " localAnchoringRect " << localAnchoringRect);
 
     if (scrollerBox->isRenderView()) {
-        RefPtr frameView = dynamicDowncast<LocalFrameView>(downcast<ScrollView>(m_owningScrollableArea.get()));
+        RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(downcast<ScrollView>(m_owningScrollableArea.get()));
         if (!frameView)
             return { };
 
         // This is not affected by page scale.
         auto scrollViewport = frameView->visualViewportRect();
 
-        RefPtr documentElement = frameView->frame().document() ? frameView->frame().document()->documentElement() : nullptr;
+        RefPtr documentElement = frameView->document() ? frameView->document()->documentElement() : nullptr;
         if (!documentElement)
             return { };
 
@@ -599,7 +599,7 @@ void ScrollAnchoringController::updateBeforeLayout()
     }
 
     if (!m_anchorObject) {
-        RefPtr document = frameView().frame().document();
+        RefPtr document = frameView().document();
         if (!document)
             return;
 
@@ -652,7 +652,7 @@ void ScrollAnchoringController::adjustScrollPositionForAnchoring()
     // FIXME: Handle content-visibility.
 
     if (scrollerBox->isRenderView()) {
-        auto pageScale = protect(frameView())->frame().frameScaleFactor();
+        auto pageScale = frameView().frameScaleFactor();
         adjustment.scale(pageScale);
     }
 
@@ -663,14 +663,14 @@ void ScrollAnchoringController::adjustScrollPositionForAnchoring()
     roundedAdjustment = constrainedToBlockDirection(roundedAdjustment, scrollerBox->writingMode());
 
     if (m_disablementHeuristic.disabledByHeuristic(roundedAdjustment)) {
-        RELEASE_LOG(ScrollAnchoring, "ScrollAnchoringController::adjustScrollPositionForAnchoring() is main frame: %d, is main scroller: %d, adjustment (%.2f, %.2f) disabled by heuristic",  frameView().frame().isMainFrame(), !m_owningScrollableArea->isRenderLayer(), adjustment.width(), adjustment.height());
+        RELEASE_LOG(ScrollAnchoring, "ScrollAnchoringController::adjustScrollPositionForAnchoring() is main frame: %d, is main scroller: %d, adjustment (%.2f, %.2f) disabled by heuristic",  frameView().host().isMainFrame(), !m_owningScrollableArea->isRenderLayer(), adjustment.width(), adjustment.height());
         return;
     }
 
     auto currentPosition = m_owningScrollableArea->scrollPosition();
     auto newScrollPosition = currentPosition + roundedAdjustment;
 
-    RELEASE_LOG(ScrollAnchoring, "ScrollAnchoringController::adjustScrollPositionForAnchoring() is main frame: %d, is main scroller: %d, adjusting from (%d, %d) to (%d, %d)",  frameView().frame().isMainFrame(), !m_owningScrollableArea->isRenderLayer(), currentPosition.x(), currentPosition.y(), newScrollPosition.x(), newScrollPosition.y());
+    RELEASE_LOG(ScrollAnchoring, "ScrollAnchoringController::adjustScrollPositionForAnchoring() is main frame: %d, is main scroller: %d, adjusting from (%d, %d) to (%d, %d)",  frameView().host().isMainFrame(), !m_owningScrollableArea->isRenderLayer(), currentPosition.x(), currentPosition.y(), newScrollPosition.x(), newScrollPosition.y());
     LOG_WITH_STREAM(ScrollAnchoring, stream << "ScrollAnchoringController " << this << " adjustScrollPositionForAnchoring() for scroller element: " << ValueOrNull(scrollableAreaBox()) << " anchor: " << *m_anchorObject << " adjusting from " << currentPosition << " to " << newScrollPosition);
 
     auto options = ScrollPositionChangeOptions::createProgrammatic();

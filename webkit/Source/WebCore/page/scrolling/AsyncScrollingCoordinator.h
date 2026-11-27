@@ -68,7 +68,7 @@ public:
 
     WEBCORE_EXPORT void setActiveScrollSnapIndices(ScrollingNodeID, std::optional<unsigned> horizontalIndex, std::optional<unsigned> verticalIndex);
 
-    WEBCORE_EXPORT void updateIsMonitoringWheelEventsForFrameView(const LocalFrameView&) override;
+    WEBCORE_EXPORT void updateIsMonitoringWheelEventsForFrameView(const LocalFrameViewBase&) override;
 
     void reportExposedUnfilledArea(MonotonicTime, unsigned unfilledArea);
     void reportSynchronousScrollingReasonsChanged(MonotonicTime, OptionSet<SynchronousScrollingReason>);
@@ -120,15 +120,15 @@ protected:
 private:
     bool isAsyncScrollingCoordinator() const override { return true; }
 
-    bool hasVisibleSlowRepaintViewportConstrainedObjects(const LocalFrameView&) const override { return false; }
+    bool hasVisibleSlowRepaintViewportConstrainedObjects(const LocalFrameViewBase&) const override { return false; }
 
     WEBCORE_EXPORT std::optional<ScrollingNodeID> scrollableContainerNodeID(const RenderObject&) const override;
 
-    WEBCORE_EXPORT void frameViewLayoutUpdated(LocalFrameView&) override;
-    WEBCORE_EXPORT void frameViewRootLayerDidChange(LocalFrameView&) override;
-    WEBCORE_EXPORT void frameViewVisualViewportChanged(LocalFrameView&) override;
-    WEBCORE_EXPORT void frameViewEventTrackingRegionsChanged(LocalFrameView&) override;
-    WEBCORE_EXPORT void frameViewWillBeDetached(LocalFrameView&) override;
+    WEBCORE_EXPORT void frameViewLayoutUpdated(LocalFrameViewBase&) override;
+    WEBCORE_EXPORT void frameViewRootLayerDidChange(LocalFrameViewBase&) override;
+    WEBCORE_EXPORT void frameViewVisualViewportChanged(LocalFrameViewBase&) override;
+    WEBCORE_EXPORT void frameViewEventTrackingRegionsChanged(LocalFrameViewBase&) override;
+    WEBCORE_EXPORT void frameViewWillBeDetached(LocalFrameViewBase&) override;
     WEBCORE_EXPORT void rootFrameWasRemoved(FrameIdentifier rootFrameID) final;
 
     WEBCORE_EXPORT bool requestStartKeyboardScrollAnimation(ScrollableArea&, const KeyboardScroll&) final;
@@ -152,13 +152,13 @@ private:
     WEBCORE_EXPORT void setNodeLayers(ScrollingNodeID, const NodeLayers&) override;
 
     WEBCORE_EXPORT void setScrollingNodeScrollableAreaGeometry(std::optional<ScrollingNodeID>, ScrollableArea&) override;
-    WEBCORE_EXPORT void setFrameScrollingNodeState(ScrollingNodeID, const LocalFrameView&) override;
+    WEBCORE_EXPORT void setFrameScrollingNodeState(ScrollingNodeID, const LocalFrameViewBase&) override;
     WEBCORE_EXPORT void setViewportConstraintedNodeConstraints(ScrollingNodeID, const ViewportConstraints&) override;
     WEBCORE_EXPORT void setPositionedNodeConstraints(ScrollingNodeID, const AbsolutePositionConstraints&) override;
     WEBCORE_EXPORT void setRelatedOverflowScrollingNodes(ScrollingNodeID, Vector<ScrollingNodeID>&&) override;
 
-    void reconcileScrollingState(LocalFrameView&, const FloatPoint&, const std::optional<LayoutViewportOriginOrOverrideRect>&, ScrollType, ViewportRectStability, ScrollingLayerPositionAction);
-    void reconcileScrollPosition(LocalFrameView&, ScrollingLayerPositionAction);
+    void reconcileScrollingState(LocalFrameViewBase&, const FloatPoint&, const std::optional<LayoutViewportOriginOrOverrideRect>&, ScrollType, ViewportRectStability, ScrollingLayerPositionAction);
+    void reconcileScrollPosition(LocalFrameViewBase&, ScrollingLayerPositionAction);
 
     WEBCORE_EXPORT void scrollBySimulatingWheelEventForTesting(ScrollingNodeID, FloatSize) final;
 
@@ -180,7 +180,7 @@ private:
 
     virtual void scheduleTreeStateCommit() = 0;
 
-    void ensureRootStateNodeForFrameView(LocalFrameView&);
+    void ensureRootStateNodeForFrameView(LocalFrameViewBase&);
 
     void updateEventTrackingRegions(FrameIdentifier rootFrameID);
     
