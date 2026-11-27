@@ -28,6 +28,8 @@
 #include "config.h"
 #include "SVGImage.h"
 
+#include "SVGDocument.h"
+#include "SVGImageForContainer.h"
 #include "Chrome.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
@@ -614,6 +616,20 @@ bool SVGImage::isDataDecodable(const Settings& settings, std::span<const uint8_t
     Ref document = SVGDocument::create(nullptr, settings, URL { });
     document->setMarkupUnsafe(String::fromUTF8(data), { });
     return document->hasSVGRootNode();
+}
+
+SVGDocument* SVGImage::svgDocument() const
+{
+    RefPtr page = m_page;
+    if (!page)
+        return nullptr;
+    RefPtr frame = page->localMainFrame();
+    return frame ? dynamicDowncast<SVGDocument>(frame->document()) : nullptr;
+}
+
+RefPtr<Image> SVGImage::createForContainer(const FloatSize& size, float zoom, const URL& url)
+{
+    return SVGImageForContainer::create(this, size, zoom, url);
 }
 
 }
