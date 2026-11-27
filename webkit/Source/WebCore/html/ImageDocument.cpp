@@ -223,14 +223,14 @@ void ImageDocumentParser::finish()
     protect(document())->finishedParsing();
 }
 
-ImageDocument::ImageDocument(LocalFrame& frame, const URL& url)
-    : HTMLDocument(&frame, frame.settings(), url, { }, { DocumentClass::Image })
+ImageDocument::ImageDocument(DocumentHost& host, const Settings& settings, const URL& url)
+    : HTMLDocument(HostConstruction { }, &host, settings, url, { }, { DocumentClass::Image })
     , m_imageElement(nullptr)
     , m_imageSizeIsKnown(false)
 #if !PLATFORM(IOS_FAMILY)
     , m_didShrinkImage(false)
 #endif
-    , m_shouldShrinkImage(frame.settings().shrinksStandaloneImagesToFit() && frame.isMainFrame())
+    , m_shouldShrinkImage(settings.shrinksStandaloneImagesToFit() && host.isMainFrame())
 {
     setCompatibilityMode(DocumentCompatibilityMode::NoQuirksMode);
     lockCompatibilityMode();
