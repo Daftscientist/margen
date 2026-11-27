@@ -172,7 +172,7 @@ static DocumentKind documentKindForMIMEType(const String& contentType, DocumentH
     bool isImage = MIMETypeRegistry::isSupportedImageMIMEType(contentType);
     if (host && isImage && !MIMETypeRegistry::isPDFMIMEType(contentType))
         return DocumentKind::Image;
-    if (host && !host->isMainFrame() && MIMETypeRegistry::isPDFMIMEType(contentType) && settings.useImageDocumentForSubframePDF())
+    if (host && !host->isMainFrame() && MIMETypeRegistry::isPDFMIMEType(contentType) && host->useImageDocumentForSubframePDF())
         return DocumentKind::Image;
 #if ENABLE(VIDEO)
     if (MIMETypeRegistry::isSupportedMediaMIMEType(contentType))
