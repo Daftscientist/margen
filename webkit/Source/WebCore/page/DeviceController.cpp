@@ -28,6 +28,7 @@
 #include "DeviceController.h"
 
 #include "DeviceClient.h"
+#include "LocalDOMWindow.h"
 #include "Document.h"
 #include "SecurityOrigin.h"
 #include <wtf/TZoneMallocInlines.h>

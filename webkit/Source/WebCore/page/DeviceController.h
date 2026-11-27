@@ -27,7 +27,6 @@
 #pragma once
 
 #include "Event.h"
-#include "LocalDOMWindow.h"
 #include "Supplementable.h"
 #include "Timer.h"
 #include <wtf/CheckedRef.h>
@@ -37,6 +36,7 @@
 namespace WebCore {
 
 class DeviceClient;
+class LocalDOMWindow;
 class Page;
 
 class DeviceController : public Supplement<Page>, public CanMakeCheckedPtr<DeviceController> {
