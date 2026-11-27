@@ -407,7 +407,7 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(EmptyPaymentCoordinatorClient);
 
 class EmptyPopupMenu : public PopupMenu {
 private:
-    void NODELETE show(const IntRect&, LocalFrameView&, int) final { }
+    void NODELETE show(const IntRect&, LocalFrameViewBase&, int) final { }
     void NODELETE hide() final { }
     void NODELETE updateFromElement() final { }
     void NODELETE disconnectClient() final { }
