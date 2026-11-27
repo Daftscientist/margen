@@ -65,6 +65,7 @@ public:
     float pageScaleFactor() const final;
     float zoomedOutPageScaleFactor() const final;
     bool delegatesScaling() const final;
+    bool overlayScrollbarsLockedHidden() const final;
     bool isPageVisible() const final;
     bool isInWindow() const final;
     bool isPageActive() const final;

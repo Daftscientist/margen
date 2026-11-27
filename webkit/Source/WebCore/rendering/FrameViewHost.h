@@ -110,6 +110,7 @@ public:
     virtual float pageScaleFactor() const = 0;
     virtual float zoomedOutPageScaleFactor() const = 0;
     virtual bool delegatesScaling() const = 0;
+    virtual bool overlayScrollbarsLockedHidden() const = 0;
     virtual bool isPageVisible() const = 0;
     virtual bool isInWindow() const = 0;
     virtual bool isPageActive() const = 0;                          // focusController().isActive()

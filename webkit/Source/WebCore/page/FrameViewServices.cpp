@@ -320,6 +320,11 @@ bool FrameViewServices::delegatesScaling() const
 {
     return protectedPage()->delegatesScaling();
 }
+bool FrameViewServices::overlayScrollbarsLockedHidden() const
+{
+    RefPtr page = m_view.frame().page();
+    return page && page->overlayScrollbarsLockedHidden();
+}
 bool FrameViewServices::isPageVisible() const
 {
     RefPtr page = m_view.frame().page();
