@@ -10,5 +10,6 @@ public:
     std::unique_ptr<AXNotificationSink> createAXSink(Document&) final;
     Ref<ResourceRequester> createResourceRequester(Document&, DocumentHost*) final;
     RefPtr<WindowServices> createWindow(Document&) final;
+    String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) final;
 };
 }

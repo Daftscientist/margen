@@ -160,6 +160,7 @@ public:
         return requester;
     }
     RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
+    String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) final { return { }; }
 };
 DocumentServicesProvider* registeredProvider;
 unsigned pageCount;

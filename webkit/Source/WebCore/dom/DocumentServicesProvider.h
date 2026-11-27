@@ -17,6 +17,8 @@
 namespace WebCore {
 
 
+enum class MSOListQuirks : bool;
+class DocumentFragment; class Element;
 class StyleEnvironment; class AXNotificationSink; class Document; class DocumentEditing; class DocumentHost; class ResourceRequester; class WindowServices;
 class DocumentServicesProvider {
 public:
@@ -25,6 +27,8 @@ public:
     virtual std::unique_ptr<AXNotificationSink> createAXSink(Document& topDocument) = 0;  // returns null when AX is off
     virtual Ref<ResourceRequester> createResourceRequester(Document&, DocumentHost*) = 0;
     virtual RefPtr<WindowServices> createWindow(Document&) = 0;
+
+    virtual String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) = 0;
 
     static DocumentServicesProvider& current();          // registered provider, or the null provider
     static void registerProvider(DocumentServicesProvider&); // Page::Page calls this once (std::once_flag)
