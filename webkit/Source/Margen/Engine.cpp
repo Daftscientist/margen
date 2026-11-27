@@ -4,9 +4,12 @@
 #include "config.h"
 
 #include "Internal.h"
+#if MARGEN_INTERACTION
 #include "MargenClipboard.h"
 #include "MargenEditing.h"
+#endif
 #include "MargenClients.h"
+#include "MargenLoaderStrategy.h"
 #include "MargenPlatformStrategies.h"
 #include "MargenResources.h"
 #include "WebKitDefaults.h"
@@ -62,6 +65,11 @@
 #include <WebCore/PixelBufferFormat.h>
 #include <WebCore/PlatformMouseEvent.h>
 #include <WebCore/RenderTreeAsText.h>
+#include <WebCore/CachedImage.h>
+#include <WebCore/Image.h>
+#include <WebCore/RenderImage.h>
+#include <WebCore/RenderDescendantIterator.h>
+#include <WebCore/RenderView.h>
 #include <WebCore/SandboxFlags.h>
 #include <WebCore/Settings.h>
 #include <WebCore/SharedBuffer.h>
@@ -111,8 +119,10 @@ struct Page::Impl final : public ClientHost {
         w = width;
         h = height;
     }
+#if MARGEN_INTERACTION
     uint32_t openPicker(PickerSpec&&, PendingPicker&&) final;
     void closePicker(uint32_t pickerId) final { pickers.erase(pickerId); }
+#endif
     void deferHostCall(std::function<void()>&& work) final { deferred.push_back(std::move(work)); }
     // Host callbacks that were queued while WebCore was in the middle of an operation run once it is back
     // in our code (see openPicker).
@@ -135,8 +145,11 @@ struct Page::Impl final : public ClientHost {
     float dpr;
     MediaFeatures media;
     bool forceStandards { true };
+    bool overlayScrollbarsHidden { false };
+#if MARGEN_INTERACTION
     std::map<uint32_t, PendingPicker> pickers;
     uint32_t nextPickerId { 1 };
+#endif
     std::vector<std::function<void()>> deferred;
     RefPtr<WebCore::Page> page;
 };
@@ -153,6 +166,7 @@ struct HostCallbackScope {
 };
 } // namespace
 
+#if MARGEN_INTERACTION
 uint32_t Page::Impl::openPicker(PickerSpec&& spec, PendingPicker&& pending)
 {
     uint32_t pickerId = nextPickerId++;
@@ -196,6 +210,7 @@ uint32_t Page::Impl::openPicker(PickerSpec&& spec, PendingPicker&& pending)
     });
     return pickerId;
 }
+#endif // MARGEN_INTERACTION
 
 void Page::Impl::flushHostCallbacks()
 {
@@ -244,6 +259,9 @@ bool Page::Impl::createWebCorePage(std::string& error)
         ReferrerPolicy::EmptyString
     };
     page = WebCore::Page::create(WTF::move(configuration));
+    // Overlay-scrollbar policy is per page and must hold from the first scrollbar the new document creates.
+    if (overlayScrollbarsHidden)
+        page->lockAllOverlayScrollbarsToHidden(true);
 
     // Start from WebKit's real defaults (WebCore's own are conservative; for example images do not load),
     // then apply Margen's overrides.
@@ -291,24 +309,63 @@ void Page::Impl::settleAndLayout()
     // references, then what style and layout discover (fonts, images used by CSS), until nothing is pending.
     auto settleLoads = [&] {
         auto deadline = MonotonicTime::now() + 5_s;
-        while (document && document->cachedResourceLoader().requestCount() > 0 && MonotonicTime::now() < deadline)
+        while (document && (document->cachedResourceLoader().requestCount() > 0 || hasPendingSubresourceLoads()) && MonotonicTime::now() < deadline)
             RunLoop::cycle();
     };
     settleLoads();
+    bool rebuildAfterLoads = false;
     for (int round = 0; round < 8; ++round) {
         if (document)
             document->updateLayoutIgnorePendingStylesheets();
         view->updateLayoutAndStyleIfNeededRecursive();
-        if (!document || !document->cachedResourceLoader().requestCount())
+        if (!document || (!document->cachedResourceLoader().requestCount() && !hasPendingSubresourceLoads()))
             break;
+        rebuildAfterLoads = true;
         settleLoads();
     }
     // Image decoding and load events are run-loop tasks. Give them a chance to run, then lay out again.
     for (int i = 0; i < 200; ++i)
         RunLoop::cycle();
+    // Decoding and load events can start further loads (an SVG image document fetching its own resources).
+    settleLoads();
     if (document)
         document->updateLayoutIgnorePendingStylesheets();
     view->updateLayoutAndStyleIfNeededRecursive();
+    // A page with @font-face rules may have been laid out before its fonts arrived (the load starts at the first
+    // text that needs the font, which can be before this function runs).
+    if (document && document->hasWebFontFaces())
+        rebuildAfterLoads = true;
+    // Layout done while a resource (a web font, an image used by CSS) was still loading ran with the fallback and
+    // was then patched up incrementally when the resource arrived. That patching is not equivalent to a layout
+    // with the resource at hand: multicol and float state keeps positions from the first pass, inline text keeps
+    // fallback metrics. Whether a page hit that path depended on what the process had rendered before, because
+    // the memory cache serves a font that an earlier document loaded (it honours max-age) synchronously, which
+    // is the one-pass case. Rebuild the render tree from the loaded resources so both give the same result.
+    for (int pass = 0; pass < 3 && document && rebuildAfterLoads; ++pass) {
+        if (RefPtr root = document->documentElement())
+            root->invalidateStyleAndRenderersForSubtree();
+        document->updateLayoutIgnorePendingStylesheets();
+        view->updateLayoutAndStyleIfNeededRecursive();
+        rebuildAfterLoads = document->cachedResourceLoader().requestCount() > 0 || hasPendingSubresourceLoads();
+        if (rebuildAfterLoads) {
+            settleLoads();
+            for (int i = 0; i < 200; ++i)
+                RunLoop::cycle();
+        }
+    }
+    // Decode the first frame of every loaded <img> now. RenderImage::foregroundIsKnownToBeOpaqueInRect() (which makes
+    // an <img> skip its own background) asks the image for its alpha, and a frame that has not been decoded yet
+    // reports "has alpha". Decoding happens lazily at the first draw, so the first page that uses an image in a
+    // process painted the background and every later page (memory cache hit, frame already decoded) did not:
+    // the same markup rendered differently depending on what the process had rendered before (KI-3, white-space-trim-inline-block).
+    if (CheckedPtr renderView = document ? document->renderView() : nullptr) {
+        for (auto& renderImage : descendantsOfType<RenderImage>(*renderView)) {
+            if (CachedImage* cachedImage = renderImage.cachedImage(); cachedImage && cachedImage->isLoaded()) {
+                if (RefPtr image = cachedImage->imageForRenderer(&renderImage))
+                    image->nativeImage();
+            }
+        }
+    }
     // WebCore applies selection changes to the render tree (the highlight) as part of its rendering update,
     // which Margen does not run; do it here so a paint after a selection change shows the highlight (KI-6).
     if (localFrame->document() && localFrame->document()->renderView())
@@ -382,6 +439,13 @@ void Page::setMediaFeatures(const MediaFeatures& features)
     m_impl->applyMediaFeatures();
 }
 
+void Page::setOverlayScrollbarsHidden(bool hidden)
+{
+    m_impl->overlayScrollbarsHidden = hidden;
+    if (m_impl->page)
+        m_impl->page->lockAllOverlayScrollbarsToHidden(hidden);
+}
+
 void Page::setForceStandardsMode(bool force)
 {
     m_impl->forceStandards = force;
@@ -399,6 +463,9 @@ bool Page::paint(Bitmap& out)
         return false;
     m_impl->settleAndLayout();
     RefPtr view = frame->view();
+    // Scrollable areas created since the last paint start with visible overlay scrollbars: lock them too.
+    if (m_impl->overlayScrollbarsHidden && m_impl->page)
+        m_impl->page->lockAllOverlayScrollbarsToHidden(true);
 
     int width = m_impl->width;
     int height = m_impl->height;
@@ -504,6 +571,7 @@ std::string snapshotToJSON(const uint8_t* data, size_t size)
     return Snapshot::toJSON(model);
 }
 
+#if MARGEN_INTERACTION
 bool Page::mouseEvent(MouseAction action, double x, double y, MouseButton button, unsigned modifiers, int clickCount)
 {
     HostCallbackScope scope(*m_impl);
@@ -799,6 +867,7 @@ bool Page::selectAll() { return runEditorCommand(*m_impl, "SelectAll"); }
 bool Page::copy() { return runEditorCommand(*m_impl, "Copy"); }
 bool Page::cut() { return runEditorCommand(*m_impl, "Cut"); }
 bool Page::paste() { return runEditorCommand(*m_impl, "Paste"); }
+#endif // MARGEN_INTERACTION
 
 void Page::scrollTo(double x, double y)
 {
@@ -858,6 +927,7 @@ bool Page::scrollToFragment(const std::string& fragment)
     return found;
 }
 
+#if MARGEN_INTERACTION
 bool Page::completePicker(uint32_t id, const PickerResult& result)
 {
     HostCallbackScope scope(*m_impl);
@@ -901,6 +971,7 @@ bool Page::showPicker(const std::string& elementId)
         return !select->showPicker().hasException();
     return false;
 }
+#endif // MARGEN_INTERACTION
 
 void Page::visitedLinksChanged()
 {
@@ -952,11 +1023,14 @@ std::unique_ptr<Engine> Engine::create()
         WTF::initialize();
         WTF::initializeMainThread();
         ensurePlatformStrategiesInstalled();
+#if MARGEN_INTERACTION
         setEmptyEditorKeyboardEventHandler(&Margen::handleKeyboardEvent);
+#endif
     });
     std::unique_ptr<Engine> engine(new Engine);
     engine->m_impl = std::make_unique<Impl>();
     liveEngine = engine->m_impl.get();
+#if MARGEN_INTERACTION
     // The clipboard is the host's: copy and cut go to HostClient::onClipboardWrite, paste reads
     // HostClient::clipboardReadText.
     Impl* impl = liveEngine;
@@ -975,13 +1049,16 @@ std::unique_ptr<Engine> Engine::create()
         return true;
     };
     setClipboardBridge(std::move(bridge));
+#endif
     return engine;
 }
 
 Engine::~Engine()
 {
     if (m_impl.get() == liveEngine) {
+#if MARGEN_INTERACTION
         setClipboardBridge({ });
+#endif
         liveEngine = nullptr;
     }
 }

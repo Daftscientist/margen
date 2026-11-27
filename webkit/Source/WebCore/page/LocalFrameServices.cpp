@@ -16,6 +16,8 @@
 #include "DocumentView.h"
 #include "DocumentPage.h"
 #include "DocumentLoader.h"
+#include "DebugPageOverlays.h"
+#include "ScrollingCoordinator.h"
 #include "FrameLoader.h"
 #include "FrameLoaderStateMachine.h"
 #include "LocalFrameLoaderClient.h"
@@ -52,6 +54,13 @@
 #include "PlatformStrategies.h"
 #include "LoaderStrategy.h"
 
+#if ENABLE(MEDIA_STREAM)
+#include "UserMediaController.h"
+#endif
+#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
+#include "MediaSessionManagerInterface.h"
+#endif
+
 namespace WebCore {
 void LocalFrameServices::ref() const { m_frame.ref(); }
 void LocalFrameServices::deref() const { m_frame.deref(); }
@@ -75,9 +84,135 @@ LocalFrameViewBase* LocalFrameServices::frameView() const
     return m_frame.view();
 }
 
+Document* LocalFrameServices::document() const
+{
+    return m_frame.document();
+}
+
 LocalFrame* LocalFrameServices::localFrame() const
 {
     return &m_frame;
+}
+
+LocalFrameServices::~LocalFrameServices() = default;
+
+void LocalFrameServices::bindDocument(Document& document)
+{
+    m_boundDocuments.add(document);
+}
+
+void LocalFrameServices::unbindDocument(Document& document)
+{
+    m_boundDocuments.remove(document);
+}
+
+Vector<Ref<Document>> LocalFrameServices::boundDocuments() const
+{
+    return copyToVectorOf<Ref<Document>>(m_boundDocuments);
+}
+
+bool LocalFrameServices::isDescendantOfFrameOwnerContent(const HTMLFrameOwnerElement& owner) const
+{
+    return m_frame.tree().isDescendantOf(owner.contentFrame());
+}
+
+Document* LocalFrameServices::openerDocument() const
+{
+    if (auto* opener = dynamicDowncast<LocalFrame>(m_frame.opener()))
+        return opener->document();
+    return nullptr;
+}
+
+bool LocalFrameServices::hasProvisionalDocumentLoader() const
+{
+    return !!m_frame.loader().provisionalDocumentLoader();
+}
+
+bool LocalFrameServices::isInFinishedLoadingOfEmptyDocument() const
+{
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader && loader->isInFinishedLoadingOfEmptyDocument();
+}
+
+std::optional<MonotonicTime> LocalFrameServices::documentLoadStartTime() const
+{
+    RefPtr loader = m_frame.loader().documentLoader();
+    if (!loader)
+        return std::nullopt;
+    return loader->timing().startTime();
+}
+
+void LocalFrameServices::documentURLOrOriginDidChange()
+{
+    m_frame.documentURLOrOriginDidChange();
+}
+
+void LocalFrameServices::addPaintPendingMilestones(OptionSet<LayoutMilestone> milestones)
+{
+    if (RefPtr view = m_frame.view())
+        view->addPaintPendingMilestones(milestones);
+}
+
+bool LocalFrameServices::scrollToFragment(const URL& url)
+{
+    RefPtr view = m_frame.view();
+    return view && view->scrollToFragment(url);
+}
+
+String LocalFrameServices::mainFrameURLFragment() const
+{
+    RefPtr page = m_frame.page();
+    return page->mainFrameURLFragment();
+}
+
+bool LocalFrameServices::userDidInteractWithPage() const
+{
+    RefPtr page = m_frame.page();
+    return page->userDidInteractWithPage();
+}
+
+bool LocalFrameServices::defersLoading() const
+{
+    RefPtr page = m_frame.page();
+    return page->defersLoading();
+}
+
+bool LocalFrameServices::shouldDeferResizeEvents() const
+{
+    RefPtr page = m_frame.page();
+    return page->shouldDeferResizeEvents();
+}
+
+bool LocalFrameServices::shouldDeferScrollEvents() const
+{
+    RefPtr page = m_frame.page();
+    return page->shouldDeferScrollEvents();
+}
+
+void LocalFrameServices::updateStyleAfterChangeInEnvironment()
+{
+    RefPtr page = m_frame.page();
+    page->updateStyleAfterChangeInEnvironment();
+}
+
+void LocalFrameServices::eventTrackingRegionsChanged()
+{
+    RefPtr page = m_frame.page();
+    if (RefPtr view = m_frame.view()) {
+        if (RefPtr scrollingCoordinator = page->scrollingCoordinator())
+            scrollingCoordinator->frameViewEventTrackingRegionsChanged(*view);
+    }
+}
+
+void LocalFrameServices::didChangeEventHandlers()
+{
+    DebugPageOverlays::didChangeEventHandlers(m_frame);
+}
+
+bool LocalFrameServices::useElevatedUserInterfaceLevel() const
+{
+    RefPtr page = m_frame.page();
+    return page->useElevatedUserInterfaceLevel();
 }
 
 bool LocalFrameServices::isMainFrame() const
@@ -93,6 +228,11 @@ bool LocalFrameServices::isRootFrame() const
 std::optional<FrameIdentifier> LocalFrameServices::frameID() const
 {
     return m_frame.frameID();
+}
+
+bool LocalFrameServices::hasPage() const
+{
+    return !!m_frame.page();
 }
 
 std::optional<PageIdentifier> LocalFrameServices::pageID() const
@@ -113,7 +253,9 @@ Document* LocalFrameServices::parentDocument() const
 
 Document* LocalFrameServices::mainFrameDocument() const
 {
-    if (RefPtr main = m_frame.localMainFrame()) return main->document(); return nullptr;
+    RefPtr page = m_frame.page();
+    RefPtr main = page ? page->localMainFrame() : nullptr;
+    return main ? main->document() : nullptr;
 }
 
 BrowsingContext* LocalFrameServices::findFrameForNavigation(const AtomString& arg0, Document* arg1)
@@ -412,6 +554,32 @@ std::optional<Seconds> LocalFrameServices::customHTMLTokenizerTimeDelay() const
     return page ? std::optional<Seconds> { Seconds { page->customHTMLTokenizerTimeDelay() } } : std::nullopt;
 }
 
+Function<void()> LocalFrameServices::suspendMemoryCacheClientCalls()
+{
+    RefPtr page = m_frame.page();
+    if (!page || !page->areMemoryCacheClientCallsEnabled())
+        return { };
+
+    page->setMemoryCacheClientCallsEnabled(false);
+    Ref mainFrame = page->mainFrame();
+    return [mainFrame = WTF::move(mainFrame)] {
+        if (RefPtr page = mainFrame->page())
+            page->setMemoryCacheClientCallsEnabled(true);
+    };
+}
+
+void LocalFrameServices::timelineControllerMaximumAnimationFrameRateDidChange(AnimationTimelinesController& controller)
+{
+    if (RefPtr page = m_frame.page())
+        page->timelineControllerMaximumAnimationFrameRateDidChange(controller);
+}
+
+void LocalFrameServices::animationDidFinishForElement(Element& element)
+{
+    if (RefPtr page = m_frame.page())
+        page->chrome().client().animationDidFinishForElement(element);
+}
+
 void LocalFrameServices::scheduleRenderingUpdate(OptionSet<RenderingUpdateStep> arg0)
 {
     RefPtr page = m_frame.page();
@@ -517,6 +685,13 @@ Widget* LocalFrameServices::screenQueryWidget() const
     return m_frame.mainFrame().virtualView();
 }
 
+std::optional<Widget*> LocalFrameServices::localMainFrameScreenQueryWidget() const
+{
+    if (auto* frame = dynamicDowncast<LocalFrame>(m_frame.mainFrame()))
+        return frame->view();
+    return std::nullopt;
+}
+
 FloatSize LocalFrameServices::screenSize() const
 {
     return m_frame.screenSize();
@@ -558,7 +733,8 @@ Headroom LocalFrameServices::displayEDRHeadroom() const
 
 bool LocalFrameServices::isPrinting() const
 {
-    return m_frame.document() && m_frame.document()->printing();
+    // Document::printing() forwards here; answer from the frame directly.
+    return m_frame.isPrinting();
 }
 
 FloatSize LocalFrameServices::sizeForCSSSmallViewportUnits() const
@@ -606,6 +782,12 @@ std::optional<FramesPerSecond> LocalFrameServices::preferredRenderingUpdateFrame
 {
     RefPtr page = m_frame.page();
     return page->preferredRenderingUpdateFramesPerSecond();
+}
+
+std::optional<FramesPerSecond> LocalFrameServices::preferredRenderingUpdateFramesPerSecond(OptionSet<PreferredRenderingUpdateOption> options) const
+{
+    RefPtr page = m_frame.page();
+    return page->preferredRenderingUpdateFramesPerSecond(options);
 }
 
 Seconds LocalFrameServices::preferredRenderingUpdateInterval() const
@@ -743,7 +925,7 @@ void LocalFrameServices::scheduleValidationMessageUpdate(ValidatedFormListedElem
 void LocalFrameServices::focusedElementChanged(Element* arg0, const FocusOptions& arg1, BroadcastFocusedElement arg2)
 {
     RefPtr page = m_frame.page();
-    page->chrome().client().focusedElementChanged(arg0, &m_frame, arg1, arg2);
+    page->chrome().focusedElementChanged(arg0, page->focusController().localFocusedFrame(), arg1, arg2);
 }
 
 void LocalFrameServices::elementDidFocus(Element& arg0, const FocusOptions& arg1)
@@ -1102,4 +1284,49 @@ bool LocalFrameServices::belongsToPage(const Page* page) const
 {
     return m_frame.page() == page;
 }
+#if ENABLE(ORIENTATION_EVENTS)
+IntDegrees LocalFrameServices::orientation() const
+{
+    return m_frame.orientation();
+}
+#endif
+
+#if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
+DeviceOrientationUpdateProvider* LocalFrameServices::deviceOrientationUpdateProvider() const
+{
+    return m_frame.page() ? m_frame.page()->deviceOrientationUpdateProvider() : nullptr;
+}
+#endif
+
+#if ENABLE(FULLSCREEN_API)
+Document* LocalFrameServices::outermostFullscreenDocument() const
+{
+    return m_frame.page() ? m_frame.page()->outermostFullscreenDocument() : nullptr;
+}
+#endif
+
+#if ENABLE(APP_HIGHLIGHTS)
+HighlightVisibility LocalFrameServices::appHighlightsVisibility() const
+{
+    return m_frame.page()->chrome().client().appHighlightsVisiblility();
+}
+#endif
+
+#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
+bool LocalFrameServices::shouldUpdateCaptureAfterVisibilityChange() const
+{
+    RefPtr manager = m_frame.page()->mediaSessionManagerIfExists();
+    return manager && !manager->isInterrupted();
+}
+#endif
+
+#if ENABLE(MEDIA_STREAM)
+void LocalFrameServices::checkDocumentForVoiceActivity(Document& document)
+{
+    if (auto* controller = UserMediaController::from(m_frame.page()))
+        controller->checkDocumentForVoiceActivity(&document);
+}
+#endif
+
+
 }

@@ -33,7 +33,6 @@
 #include "CSSToLengthConversionData.h"
 
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
 #include "FloatSize.h"
 #include "RenderView.h"
 #include "StyleBuilderState.h"
@@ -48,7 +47,7 @@ CSSToLengthConversionData::CSSToLengthConversionData(CSSToLengthConversionData&&
 // FIXME: Only rely on the RenderView for style resolution if we have an active LocalFrameView.
 static RenderView* NODELETE renderViewForDocument(const Document& document)
 {
-    if (document.view()) [[likely]]
+    if (document.frameView()) [[likely]]
         return document.renderView();
     return nullptr;
 }

@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <wtf/OptionSet.h>
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -34,5 +35,7 @@ WEBCORE_EXPORT String watchAdaptationName();
 enum class DisabledAdaptations : uint8_t {
     Watch = 1 << 0,
 };
+
+OptionSet<DisabledAdaptations> parseDisabledAdaptations(StringView);
 
 } // namespace WebCore

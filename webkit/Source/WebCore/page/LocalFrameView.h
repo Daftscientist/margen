@@ -89,7 +89,6 @@ namespace Style {
 class ComputedStyle;
 }
 
-Pagination::Mode NODELETE paginationModeForRenderStyle(const Style::ComputedStyle&);
 
 enum class LayoutViewportConstraint : bool { Unconstrained, ConstrainedToDocumentRect };
 
@@ -801,6 +800,7 @@ private:
     explicit LocalFrameView(LocalFrame&);
 
     bool isLocalFrameView() const final { return true; }
+    bool overlayScrollbarsLockedHiddenByPage() const final;
     bool scrollContentsFastPath(const IntSize& scrollDelta, const IntRect& rectToScroll, const IntRect& clipRect) final;
     void scrollContentsSlowPath(const IntRect& updateRect) final;
 

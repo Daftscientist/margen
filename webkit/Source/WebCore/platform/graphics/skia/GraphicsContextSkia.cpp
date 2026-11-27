@@ -31,19 +31,21 @@
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
 #include "FontRenderOptions.h"
-#include "GLContext.h"
 #include "ImageBuffer.h"
 #include "IntRect.h"
 #include "NativeImage.h"
 #include "NotImplemented.h"
 #include "PathSegment.h"
 #include "Pattern.h"
-#include "PlatformDisplay.h"
 #include "ProcessCapabilities.h"
+#include "SkiaUtilities.h"
+#if USE(MARGEN_GPU)
+#include "GLContext.h"
+#include "PlatformDisplay.h"
 #include "SkiaImageAtlasLayoutBuilder.h"
 #include "SkiaPaintingEngine.h"
 #include "SkiaRecordingResult.h"
-#include "SkiaUtilities.h"
+#endif
 #include <cmath>
 #include <ranges>
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
@@ -59,7 +61,9 @@ WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkSurface.h>
 #include <skia/core/SkTileMode.h>
 #include <skia/effects/SkImageFilters.h>
+#if USE(MARGEN_GPU)
 #include <skia/gpu/ganesh/SkSurfaceGanesh.h>
+#endif
 WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #include <wtf/MathExtras.h>
 
@@ -107,6 +111,7 @@ const DestinationColorSpace& GraphicsContextSkia::colorSpace() const
 
 bool GraphicsContextSkia::makeGLContextCurrentIfNeeded() const
 {
+#if USE(MARGEN_GPU)
     if (m_renderingMode == RenderingMode::Unaccelerated)
         return true;
 
@@ -117,6 +122,9 @@ bool GraphicsContextSkia::makeGLContextCurrentIfNeeded() const
         return true;
 
     return PlatformDisplay::sharedDisplay().skiaGLContext()->makeContextCurrent();
+#else
+    return true; // Core profile: CPU raster only, no GL context to make current.
+#endif
 }
 
 void GraphicsContextSkia::pushSkiaState()
@@ -203,6 +211,9 @@ static SkSamplingOptions toSkSamplingOptions(InterpolationQuality quality)
 
 sk_sp<SkImage> GraphicsContextSkia::imageForCurrentThread(const sk_sp<SkImage>& image) const
 {
+#if !USE(MARGEN_GPU)
+    return image; // Core profile: images are never texture backed.
+#else
     if (!image->isTextureBacked())
         return image;
 
@@ -224,6 +235,7 @@ sk_sp<SkImage> GraphicsContextSkia::imageForCurrentThread(const sk_sp<SkImage>& 
 
     // When drawing GPU-backed image on CPU-backed canvas we need to convert image to CPU-backed one.
     return imageInThisThread->makeRasterImage(grContext);
+#endif
 }
 
 void GraphicsContextSkia::drawNativeImage(const NativeImage& nativeImage, const FloatRect& destRect, const FloatRect& srcRect, ImagePaintingOptions options)
@@ -232,11 +244,13 @@ void GraphicsContextSkia::drawNativeImage(const NativeImage& nativeImage, const 
     if (!image)
         return;
 
+#if USE(MARGEN_GPU)
     // Collect raster images for atlas batching during recording.
     if (m_contextMode == ContextMode::TileRecordingMode && m_renderingMode == RenderingMode::Accelerated && !image->isTextureBacked()) {
         ASSERT(m_atlasLayoutBuilder);
         m_atlasLayoutBuilder->collectRasterImage(image);
     }
+#endif
 
     auto imageSize = nativeImage.size();
     if (options.orientation().usesWidthAsHeight())
@@ -1067,6 +1081,7 @@ void GraphicsContextSkia::fillRectWithRoundedHole(const FloatRect& outerRect, co
     m_canvas.drawDRRect(SkRRect::MakeRect(outerRect), innerRRect, paint);
 }
 
+#if USE(MARGEN_GPU)
 // FIXME: Make this a GraphicsContextSkia static function, and use it throughout WebCore.
 static sk_sp<SkSurface> createAcceleratedSurface(const IntSize& size)
 {
@@ -1085,6 +1100,7 @@ static sk_sp<SkSurface> createAcceleratedSurface(const IntSize& size)
 
     return surface;
 }
+#endif
 
 void GraphicsContextSkia::drawPattern(const NativeImage& nativeImage, const FloatRect& destRect, const FloatRect& tileRect, const AffineTransform& patternTransform, const FloatPoint& phase, const FloatSize& spacing, ImagePaintingOptions options)
 {
@@ -1133,6 +1149,7 @@ void GraphicsContextSkia::drawPattern(const NativeImage& nativeImage, const Floa
             trackAcceleratedRenderingFenceIfNeeded(image, nativeImage.grContext());
     } else {
         auto tileFloatRectWithSpacing = FloatRect(0, 0, tileRect.width() + spacing.width() / patternTransform.a(), tileRect.height() + spacing.height() / patternTransform.d());
+#if USE(MARGEN_GPU)
         if (image->isTextureBacked()) {
             auto enclosingTileIntRect = enclosingIntRect(tileRect);
             auto dstRect = SkRect::MakeWH(enclosingTileIntRect.width(), enclosingTileIntRect.height());
@@ -1148,7 +1165,9 @@ void GraphicsContextSkia::drawPattern(const NativeImage& nativeImage, const Floa
                 if (!m_threadSafeGrContext)
                     trackAcceleratedRenderingFenceIfNeeded(tileImage, grContext);
             }
-        } else {
+        } else
+#endif
+        {
             auto dstRect = SkRect::MakeWH(tileRect.width(), tileRect.height());
             auto clipRect = SkRect::MakeWH(tileFloatRectWithSpacing.width(), tileFloatRectWithSpacing.height());
             // For raster images we can save creating a copy altogether, by using SkPicture recording instead.
@@ -1164,6 +1183,7 @@ void GraphicsContextSkia::drawPattern(const NativeImage& nativeImage, const Floa
     m_canvas.drawRect(destRect, paint);
 }
 
+#if USE(MARGEN_GPU)
 void GraphicsContextSkia::beginRecording(RecordingMode recordingMode, const sk_sp<GrContextThreadSafeProxy>& threadSafeGrContext)
 {
     ASSERT(m_contextMode == ContextMode::PaintingMode);
@@ -1214,6 +1234,8 @@ SkiaRecordingData GraphicsContextSkia::endRecording()
     return { };
 }
 
+#endif // USE(MARGEN_GPU)
+
 void GraphicsContextSkia::replayStateOnCanvas(SkCanvas& canvas) const
 {
     for (const auto& state : m_skiaStateStack) {
@@ -1242,6 +1264,15 @@ void GraphicsContextSkia::replayStateOnCanvas(SkCanvas& canvas) const
     canvas.setMatrix(m_canvas.getTotalMatrix());
 }
 
+#if !USE(MARGEN_GPU)
+void GraphicsContextSkia::trackAcceleratedRenderingFenceIfNeeded(const sk_sp<SkImage>&, GrDirectContext*)
+{
+}
+
+void GraphicsContextSkia::trackAcceleratedRenderingFenceIfNeeded(Pattern&)
+{
+}
+#else
 void GraphicsContextSkia::trackAcceleratedRenderingFenceIfNeeded(const sk_sp<SkImage>& image, GrDirectContext* grContext)
 {
     ASSERT(!m_threadSafeGrContext);
@@ -1269,6 +1300,7 @@ void GraphicsContextSkia::trackAcceleratedRenderingFenceIfNeeded(Pattern& patter
 
     trackAcceleratedRenderingFenceIfNeeded(nativeImage->platformImage(), nativeImage->grContext());
 }
+#endif // !USE(MARGEN_GPU)
 
 void GraphicsContextSkia::drawSkiaText(const sk_sp<SkTextBlob>& blob, SkScalar x, SkScalar y, bool enableAntialias, bool isVertical)
 {

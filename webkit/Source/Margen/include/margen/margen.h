@@ -13,6 +13,17 @@
 #include <string>
 #include <vector>
 
+// Build profiles (docs/PROJECT.md "Build profiles"). The `core` profile (MARGEN_PROFILE_CORE=1) parses, styles,
+// lays out, paints on the CPU and takes snapshots; it has no interaction runtime. MARGEN_INTERACTION marks the
+// API that only the `full` profile provides: pointer, wheel, keyboard and input-method events, focus, selection
+// and clipboard, pickers, and the host callbacks that serve them. Define MARGEN_PROFILE_CORE=1 when compiling
+// against a core library (the build does this for its own targets).
+#if defined(MARGEN_PROFILE_CORE) && MARGEN_PROFILE_CORE
+#define MARGEN_INTERACTION 0
+#else
+#define MARGEN_INTERACTION 1
+#endif
+
 namespace Margen {
 
 using PageId = uint32_t;
@@ -49,6 +60,7 @@ struct NavigationRequest {
     bool userInitiated { false };
 };
 
+#if MARGEN_INTERACTION
 // A request for something only the host can show: a file dialog, a colour or date/time picker, or the popup
 // of a <select>. The engine keeps the request open until the host answers it with Page::completePicker or
 // Page::cancelPicker (from inside the callback or later), or until the element goes away.
@@ -86,11 +98,14 @@ struct PickerResult {
     std::vector<std::string> paths;    // File: chosen paths
 };
 
+#endif // MARGEN_INTERACTION
+
 struct HostClient {
     void* userData { nullptr };
     // The engine never navigates by itself: the host decides what a navigation request means.
     void (*onNavigate)(void* userData, const NavigationRequest* request) { nullptr };
     void (*onInvalidate)(void* userData, PageId page, int x, int y, int width, int height) { nullptr };
+#if MARGEN_INTERACTION
     void (*onCursorChange)(void* userData, PageId page, int cursorType) { nullptr };
     // Focus moved to (or away from) an element. `textInput` is true when the focused element accepts text
     // (so the host can show an on-screen keyboard or enable its input method). The rectangle is the
@@ -101,6 +116,7 @@ struct HostClient {
     // returns the UTF-8 text to paste (the pointer must stay valid until the next call), or null for none.
     void (*onClipboardWrite)(void* userData, const char* text, const char* html) { nullptr };
     const char* (*clipboardReadText)(void* userData) { nullptr };
+#endif // MARGEN_INTERACTION
     // Link state for :visited. `url` is the absolute URL of the link.
     bool (*isLinkVisited)(void* userData, const char* url) { nullptr };
 };
@@ -121,9 +137,11 @@ struct MediaFeatures {
     MediaType mediaType { MediaType::Screen }; // the type `@media screen` and `@media print` match
 };
 
+#if MARGEN_INTERACTION
 enum class MouseAction { Move, Down, Up };
 
 enum class KeyAction { Down, Up };
+#endif
 
 // ---- Snapshot (docs/SNAPSHOT-SCHEMA.md) ------------------------------------------------------------
 
@@ -188,6 +206,7 @@ public:
     bool snapshot(const SnapshotOptions& options, std::vector<uint8_t>& out);
     std::string snapshotJSON(const SnapshotOptions& options);
 
+#if MARGEN_INTERACTION
     // Pointer input in CSS pixels. Returns true when the page handled the event. `clickCount` is 1 for a
     // click, 2 for a double click (selects a word), 3 for a triple click (selects a paragraph).
     bool mouseEvent(MouseAction action, double x, double y, MouseButton button = MouseButton::Left, unsigned modifiers = 0, int clickCount = 1);
@@ -220,6 +239,8 @@ public:
     bool cut();
     bool paste();
 
+#endif // MARGEN_INTERACTION
+
     // Scrolling, in CSS pixels. The page scroll position is that of the document; element scrolling
     // applies to scroll containers (overflow, scroll-snap).
     void scrollTo(double x, double y);
@@ -229,11 +250,13 @@ public:
     // Moves to a fragment of the current document ("#id" without the hash): scrolls to it and updates :target.
     bool scrollToFragment(const std::string& fragment);
 
+#if MARGEN_INTERACTION
     // Answers an open PickerRequest. Both return false when the id is not open.
     bool completePicker(uint32_t id, const PickerResult& result);
     bool cancelPicker(uint32_t id);
     // Host trigger: asks the element with this id to show its picker, as if the user activated it.
     bool showPicker(const std::string& elementId);
+#endif // MARGEN_INTERACTION
 
     // Re-evaluates :visited after the host's visited set changed.
     void visitedLinksChanged();
@@ -246,6 +269,11 @@ public:
     // default). Turn it off to get the engine's native quirks handling (used by the standards test suites).
     // Takes effect from the next loadHTML.
     void setForceStandardsMode(bool force);
+
+    // Keep overlay scrollbars hidden (default false). A new overlay scrollbar is shown and fades out after a
+    // wall-clock delay, so a headless render or screenshot could catch it half way. Hidden scrollbars still
+    // scroll; they are just not painted. For screenshots and other non-interactive rendering.
+    void setOverlayScrollbarsHidden(bool hidden);
 
     struct Impl;
 

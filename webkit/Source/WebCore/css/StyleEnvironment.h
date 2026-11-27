@@ -18,6 +18,7 @@
 #include <WebCore/IntSize.h>
 #include <WebCore/ImageTypes.h>
 #include <WebCore/PointerCharacteristics.h>
+#include <WebCore/PreferredRenderingUpdateOption.h>
 #include <WebCore/StyleColorOptions.h>
 
 namespace WebCore {
@@ -35,18 +36,20 @@ public:
     virtual float initialScaleIgnoringContentSize() const = 0;
     // appearance
     virtual bool useDarkAppearance() const = 0;                        // Page::useDarkAppearance && settings
+    virtual bool useElevatedUserInterfaceLevel() const = 0;
     virtual bool ownerElementAncestorsUseDarkAppearance() const = 0;   // walks the frame tree in the impl
     virtual OptionSet<StyleColorOptions> styleColorOptions() const = 0;
     // media queries
     virtual AtomString mediaType() const = 0;                          // LocalFrameView::mediaType
     virtual IntSize layoutSizeForMediaQueries() const = 0;             // view()->layoutWidth/layoutHeight
     virtual Widget* screenQueryWidget() const = 0;                     // main frame's view, for screenDepth()/screenSupportsExtendedColor()
-    virtual FloatSize screenSize() const = 0;
+    virtual std::optional<Widget*> localMainFrameScreenQueryWidget() const = 0;
+    virtual FloatSize screenSize() const = 0;                          // LocalFrame::screenSize / Chrome::screenSize
     virtual FloatRect screenAvailableRect() const = 0;
     virtual unsigned screenColorDepth() const = 0;
     virtual FloatRect visualViewportRect() const = 0;
     virtual FloatRect layoutViewportRect() const = 0;
-    virtual double visualViewportScale() const = 0;                          // LocalFrame::screenSize / Chrome::screenSize
+    virtual double visualViewportScale() const = 0;
     virtual std::optional<PointerCharacteristics> primaryPointingDevice() const = 0;
     virtual OptionSet<PointerCharacteristics> allPointingDevices() const = 0;
     virtual bool hoverSupportedByPrimaryPointingDevice() const = 0;
@@ -63,6 +66,7 @@ public:
     // animation clock
     virtual std::optional<FramesPerSecond> displayNominalFramesPerSecond() const = 0;
     virtual std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond() const = 0;
+    virtual std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond(OptionSet<PreferredRenderingUpdateOption>) const = 0;
     virtual Seconds preferredRenderingUpdateInterval() const = 0;
     virtual bool imageAnimationEnabled() const = 0;
 };

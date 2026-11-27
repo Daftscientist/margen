@@ -31,14 +31,11 @@
 #include "CSSTransition.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentEventLoop.h"
-#include "DocumentPage.h"
 #include "DocumentTimeline.h"
-#include "DocumentWindow.h"
 #include "ElementInlines.h"
 #include "EventLoop.h"
 #include "GraphicsLayer.h"
 #include "KeyframeEffect.h"
-#include "LocalDOMWindow.h"
 #include "Logging.h"
 #include "RenderBoxModelObject.h"
 #include "RenderLayer.h"
@@ -58,6 +55,10 @@
 #include "AcceleratedEffectStackUpdater.h"
 #endif
 
+#include "StyleEnvironment.h"
+
+#include "WindowServices.h"
+
 namespace WebCore {
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(AnimationTimelinesController);
 
@@ -65,8 +66,8 @@ AnimationTimelinesController::AnimationTimelinesController(Document& document)
     : m_cachedCurrentTimeClearanceTimer(*this, &AnimationTimelinesController::clearCachedCurrentTime)
     , m_document(document)
 {
-    if (RefPtr page = document.page()) {
-        if (page->settings().hiddenPageCSSAnimationSuspensionEnabled() && !page->isVisible())
+    if (RefPtr host = document.host()) {
+        if (document.settings().hiddenPageCSSAnimationSuspensionEnabled() && !host->isVisible())
             suspendAnimations();
     }
 }
@@ -109,11 +110,11 @@ void AnimationTimelinesController::updateAnimationsAndSendEvents(ReducedResoluti
     std::optional<FramesPerSecond> defaultTimelineFrameRate;
     // This will hold the frame rate used for this timeline until now.
     std::optional<FramesPerSecond> previousTimelineFrameRate;
-    if (RefPtr page = m_document->page()) {
-        defaultTimelineFrameRate = page->preferredRenderingUpdateFramesPerSecond({ Page::PreferredRenderingUpdateOption::IncludeThrottlingReasons });
-        previousTimelineFrameRate = page->preferredRenderingUpdateFramesPerSecond({
-            Page::PreferredRenderingUpdateOption::IncludeThrottlingReasons,
-            Page::PreferredRenderingUpdateOption::IncludeAnimationsFrameRate
+    if (auto* environment = m_document->styleEnvironment()) {
+        defaultTimelineFrameRate = environment->preferredRenderingUpdateFramesPerSecond({ PreferredRenderingUpdateOption::IncludeThrottlingReasons });
+        previousTimelineFrameRate = environment->preferredRenderingUpdateFramesPerSecond({
+            PreferredRenderingUpdateOption::IncludeThrottlingReasons,
+            PreferredRenderingUpdateOption::IncludeAnimationsFrameRate
         });
     }
 
@@ -197,9 +198,9 @@ void AnimationTimelinesController::updateAnimationsAndSendEvents(ReducedResoluti
 
     // Ensure the timeline updates at the maximum frame rate we've encountered for our animations.
     if (previousMaximumAnimationFrameRate != maximumAnimationFrameRate) {
-        if (RefPtr page = m_document->page()) {
+        if (RefPtr host = m_document->host()) {
             if (previousTimelineFrameRate != maximumAnimationFrameRate)
-                page->timelineControllerMaximumAnimationFrameRateDidChange(*this);
+                host->timelineControllerMaximumAnimationFrameRateDidChange(*this);
         }
     }
 
@@ -329,12 +330,12 @@ void AnimationTimelinesController::resumeAnimations()
 
 ReducedResolutionSeconds AnimationTimelinesController::liveCurrentTime() const
 {
-    return protect(document().window())->nowTimestamp();
+    return protect(document().windowServices())->nowTimestamp();
 }
 
 std::optional<ReducedResolutionSeconds> AnimationTimelinesController::currentTime(UseCachedCurrentTime useCachedCurrentTime)
 {
-    if (!m_document->window())
+    if (!m_document->windowServices())
         return std::nullopt;
 
     if (useCachedCurrentTime == UseCachedCurrentTime::No && !m_isSuspended)
@@ -375,8 +376,8 @@ void AnimationTimelinesController::cacheCurrentTime(ReducedResolutionSeconds new
     if (!m_isSuspended) {
         // In order to not have a stale cached current time, we schedule a timer to reset it
         // in the time it would take an animation frame to run under normal circumstances.
-        RefPtr page = m_document->page();
-        auto renderingUpdateInterval = page ? page->preferredRenderingUpdateInterval() : FullSpeedAnimationInterval;
+        RefPtr host = m_document->host();
+        auto renderingUpdateInterval = host ? host->styleEnvironment().preferredRenderingUpdateInterval() : FullSpeedAnimationInterval;
         m_cachedCurrentTimeClearanceTimer.startOneShot(renderingUpdateInterval);
     }
 }

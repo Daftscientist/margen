@@ -31,7 +31,7 @@
 namespace WebCore {
 
 class CachedImage;
-class CachedResourceLoader;
+class ResourceRequester;
 class DeprecatedCSSOMValue;
 class CSSStyleDeclaration;
 class RenderElement;
@@ -52,7 +52,7 @@ public:
     Ref<CSSImageValue> copyForComputedStyle(const CSS::URL& resolvedURL) const;
 
     bool NODELETE isPending() const;
-    CachedImage* loadImage(CachedResourceLoader&, const ResourceLoaderOptions&);
+    CachedImage* loadImage(ResourceRequester&, const ResourceLoaderOptions&);
     CachedImage* cachedImage() const { return m_cachedImage ? m_cachedImage.value().get() : nullptr; }
 
     // Take care when using this, and read https://drafts.csswg.org/css-values/#relative-urls

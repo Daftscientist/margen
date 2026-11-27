@@ -36,11 +36,8 @@
 #include "CSSUnitValue.h"
 #include "CSSUnits.h"
 #include "CSSValuePool.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
 #include "ContextDestructionObserverInlines.h"
-#include "DocumentPage.h"
 #include "DocumentTimeline.h"
 #include "Element.h"
 #include "EventLoop.h"
@@ -64,6 +61,8 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
 #include <wtf/text/WTFString.h>
+
+#include "DocumentUIClient.h"
 
 namespace WebCore {
 
@@ -1130,8 +1129,8 @@ void WebAnimation::finishNotificationSteps()
 
     if (RefPtr keyframeEffect = this->keyframeEffect()) {
         if (RefPtr target = keyframeEffect->target()) {
-            if (RefPtr page = target->document().page())
-                page->chrome().client().animationDidFinishForElement(*target);
+            if (RefPtr host = target->document().host())
+                host->uiClient().animationDidFinishForElement(*target);
         }
     }
 }

@@ -8,12 +8,15 @@
 #include <cstdio>
 #include <cstdlib>
 #include <WebCore/CachedResource.h>
+#include <WebCore/HTTPHeaderNames.h>
+#include <WebCore/HTTPParsers.h>
 #include <WebCore/LoaderStrategy.h>
 #include <WebCore/NetworkLoadMetrics.h>
 #include <WebCore/ResourceError.h>
 #include <WebCore/ResourceResponse.h>
 #include <WebCore/SharedBuffer.h>
 #include <WebCore/SubresourceLoader.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/RunLoop.h>
 #include <wtf/URL.h>
 #include <wtf/text/WTFString.h>
@@ -53,6 +56,15 @@ ResourceKind kindFor(CachedResource::Type type)
     }
 }
 
+// Every subresource load this strategy starts, until WebCore reports it finished. Loads made by documents other
+// than the page's main document (an SVG image's internal document loading its own images and fonts) are not in the
+// main document's CachedResourceLoader count, so the settle step waits on this list too.
+static Vector<Ref<SubresourceLoader>>& inFlightLoaders()
+{
+    static NeverDestroyed<Vector<Ref<SubresourceLoader>>> loaders;
+    return loaders.get();
+}
+
 // Serves one subresource from the provider. Runs from the run loop, never inside loadResource(),
 // so WebCore has finished wiring the loader to its CachedResource before data arrives.
 void deliver(SubresourceLoader& loader)
@@ -81,8 +93,18 @@ void deliver(SubresourceLoader& loader)
         return;
     }
 
-    ResourceResponse response(URL(url), String::fromUTF8(result.mimeType.c_str()), static_cast<long long>(result.data.size()), String());
+    // result.mimeType is the Content-Type value. A network stack reports it as a response header and WebCore
+    // reads it back from there: CachedCSSStyleSheet::responseMIMEType() takes it from the header, so without
+    // the header a text/plain stylesheet would pass the strict-mode MIME check (KI-3, content-type-001).
+    String contentType = String::fromUTF8(result.mimeType.c_str());
+    String mimeType = extractMIMETypeFromMediaType(contentType);
+    String charset = extractCharsetFromMediaType(contentType).toString();
+    ResourceResponse response(URL(url), String { mimeType.isEmpty() ? contentType : mimeType }, static_cast<long long>(result.data.size()), String { charset });
     response.setHTTPStatusCode(result.status);
+    if (!contentType.isEmpty())
+        response.setHTTPHeaderField(HTTPHeaderName::ContentType, contentType);
+    for (auto& [name, value] : result.headers)
+        response.setHTTPHeaderField(String::fromUTF8(name.c_str()), String::fromUTF8(value.c_str()));
 
     Ref buffer = SharedBuffer::create(std::span<const uint8_t>(result.data.data(), result.data.size()));
     long long size = static_cast<long long>(result.data.size());
@@ -102,8 +124,10 @@ public:
         SubresourceLoader::create(frame, resource, WTF::move(request), options, [completionHandler = WTF::move(completionHandler)](RefPtr<SubresourceLoader>&& loader) mutable {
             if (getenv("MARGEN_TRACE"))
                 fprintf(stderr, "margen: SubresourceLoader::create -> %s\n", loader ? "loader" : "null");
-            if (loader)
+            if (loader) {
+                inFlightLoaders().append(*loader);
                 RunLoop::mainSingleton().dispatch([loader = Ref { *loader }] { deliver(loader.get()); });
+            }
             completionHandler(WTF::move(loader));
         });
     }
@@ -139,6 +163,12 @@ public:
 };
 
 } // namespace
+
+bool hasPendingSubresourceLoads()
+{
+    inFlightLoaders().removeAllMatching([](auto& loader) { return loader->reachedTerminalState(); });
+    return !inFlightLoaders().isEmpty();
+}
 
 LoaderStrategy* createLoaderStrategy()
 {

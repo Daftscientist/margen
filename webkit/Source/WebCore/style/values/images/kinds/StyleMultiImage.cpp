@@ -32,7 +32,7 @@
 #include "CSSPaintImageValue.h"
 #include "CSSVariableData.h"
 #include "CachedImage.h"
-#include "CachedResourceLoader.h"
+#include "ResourceRequester.h"
 #include "RenderElement.h"
 #include "RenderView.h"
 #include "StyleCachedImage.h"
@@ -60,7 +60,7 @@ bool MultiImage::equals(const MultiImage& other) const
     return !m_isPending && !other.m_isPending && arePointingToEqualData(m_selectedImage, other.m_selectedImage);
 }
 
-void MultiImage::load(CachedResourceLoader& loader, const ResourceLoaderOptions& options)
+void MultiImage::load(ResourceRequester& loader, const ResourceLoaderOptions& options)
 {
     ASSERT(m_isPending);
     ASSERT(loader.document());

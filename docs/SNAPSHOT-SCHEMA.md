@@ -62,3 +62,7 @@ The JSON mirrors the tables exactly: one object, the same column names, arrays o
 ## Not in version 0.1
 
 Display list and paint data (Phase 1b), glyph positions (arrive with the display list), pseudo-element boxes' own style rows beyond the owning element's, and incremental diffs.
+
+## Schema type index (`snapshot.fbs`, namespace `Margen.Snapshot`)
+
+The tables above are the FlatBuffers types of the schema: `Snapshot` is the root table (the header fields and the sections below); `Nodes`, `Boxes`, `Styles`, `Lines` and `Fragments` are the column tables for `nodes`, `boxes`, `styles`, `lines` and `fragments`; `Rect` (x, y, width, height) and `Insets` (top, right, bottom, left) are fixed structs; `NodeKind` is the enum Document, Element, Text; `Pseudo` is the enum None, Before, After, Marker, FirstLine, FirstLetter, Other. `scripts/check-snapshot-doc.py` fails when the schema gains a name this document does not mention, and `scripts/gen-snapshot-schema.sh --check` fails when the generated header is out of date.

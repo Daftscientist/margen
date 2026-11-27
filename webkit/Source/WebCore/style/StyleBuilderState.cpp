@@ -46,13 +46,10 @@
 #include "CSSNamedImageValue.h"
 #include "CSSPaintImageValue.h"
 #include "DocumentInlines.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
 #include "ElementTraversal.h"
 #include "FontCache.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLElement.h"
-#include "LocalFrame.h"
 #include "RenderTheme.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
@@ -76,6 +73,8 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleScope.h"
 
+#include "StyleEnvironment.h"
+
 namespace WebCore {
 namespace Style {
 
@@ -97,8 +96,8 @@ const CSSRegisteredCustomProperty* BuilderState::registeredProperty(const AtomSt
 
 float BuilderState::zoomWithTextZoomFactor()
 {
-    if (auto* frame = document().frame()) {
-        float textZoomFactor = style().textZoom() != TextZoom::Reset ? frame->textZoomFactor() : 1.0f;
+    if (auto* environment = document().styleEnvironment()) {
+        float textZoomFactor = style().textZoom() != TextZoom::Reset ? environment->textZoomFactor() : 1.0f;
         float usedZoom = evaluationTimeZoomEnabled(*this) ? 1.0f : style().usedZoom();
         return usedZoom * textZoomFactor;
     }
@@ -203,8 +202,8 @@ void BuilderState::updateFontForTextSizeAdjust()
         baseSize *= m_style.textSizeAdjust().multiplier();
 
     float zoomFactor = m_style.usedZoom();
-    if (auto* frame = document().frame(); frame && m_style.textZoom() != TextZoom::Reset)
-        zoomFactor *= frame->textZoomFactor();
+    if (auto* environment = document().styleEnvironment(); environment && m_style.textZoom() != TextZoom::Reset)
+        zoomFactor *= environment->textZoomFactor();
     newFontDescription.setComputedSize(baseSize * zoomFactor, zoomFactor);
 
     m_style.setFontDescriptionWithoutUpdate(WTF::move(newFontDescription));

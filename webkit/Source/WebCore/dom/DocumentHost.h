@@ -14,6 +14,7 @@
 #include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/Seconds.h>
 #include <WebCore/FrameIdentifier.h>
+#include <WebCore/IntDegrees.h>
 #include <WebCore/PageIdentifier.h>
 #include <WebCore/FrameLoadState.h>
 #include <WebCore/RenderingUpdateStep.h>
@@ -41,10 +42,13 @@ using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
 class ResourceRequest; class ResourceError; class Page;
 enum class StoredCredentialsPolicy : uint8_t;
+class DeviceOrientationUpdateProvider;
+enum class HighlightVisibility : bool;
 
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
 class Element; class Event; class FormSubmission; class HTMLFrameOwnerElement; class HTMLImageElement;
+class AnimationTimelinesController;
 class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
@@ -56,12 +60,19 @@ public:
     virtual DocumentUIClient& uiClient() = 0;
     virtual DocumentInteraction& interaction() = 0;
     virtual LocalFrameViewBase* frameView() const = 0;              // replaces document.view() below page
+    virtual Document* document() const = 0;                         // the frame's current document
     virtual LocalFrame* localFrame() const = 0;                     // opaque back pointer for Document::frame(); never dereferenced below page
+
+    // --- document binding (replaces Document's FrameDestructionObserver registration) ---
+    // A bound document receives Document::hostWillDetachPage()/hostDestroyed() from the frame.
+    virtual void bindDocument(Document&) = 0;
+    virtual void unbindDocument(Document&) = 0;
 
     // --- position in the frame tree ---
     virtual bool isMainFrame() const = 0;
     virtual bool isRootFrame() const = 0;
     virtual std::optional<FrameIdentifier> frameID() const = 0;
+    virtual bool hasPage() const = 0;
     virtual std::optional<PageIdentifier> pageID() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual Document* parentDocument() const = 0;                   // frame().tree().parent()->document()
@@ -131,6 +142,10 @@ public:
     virtual UserInterfaceLayoutDirection userInterfaceLayoutDirection() const = 0;
     virtual std::optional<Seconds> customHTMLTokenizerTimeDelay() const = 0; // HTMLParserScheduler
 
+    // Returns a callback retaining the main browsing context until cache clients can resume.
+    virtual Function<void()> suspendMemoryCacheClientCalls() = 0;
+    virtual void timelineControllerMaximumAnimationFrameRateDidChange(AnimationTimelinesController&) = 0;
+
     // --- rendering-update scheduling ---
     virtual void scheduleRenderingUpdate(OptionSet<RenderingUpdateStep>) = 0;
     virtual void invalidateContentEventRegionsIfNeeded(InvalidateContentEventRegionsReason) = 0;
@@ -151,6 +166,44 @@ public:
 
     // --- console ---
     virtual void addConsoleMessage(MessageSource, MessageLevel, const String&) = 0;
+
+    // --- Document lifecycle, loader and page facts needed by dom/Document.cpp (P1) ---
+    virtual bool isDescendantOfFrameOwnerContent(const HTMLFrameOwnerElement&) const = 0;
+    virtual Document* openerDocument() const = 0;                   // the opener frame's document (local openers)
+    virtual bool hasProvisionalDocumentLoader() const = 0;
+    virtual bool isInFinishedLoadingOfEmptyDocument() const = 0;    // loader().documentLoader()
+    virtual std::optional<MonotonicTime> documentLoadStartTime() const = 0; // loader().documentLoader()->timing().startTime()
+    virtual void documentURLOrOriginDidChange() = 0;
+    virtual void addPaintPendingMilestones(OptionSet<LayoutMilestone>) = 0; // LocalFrameView
+    virtual bool scrollToFragment(const URL&) = 0;                  // LocalFrameView
+    virtual String mainFrameURLFragment() const = 0;
+    virtual bool userDidInteractWithPage() const = 0;
+    virtual bool defersLoading() const = 0;
+    virtual bool shouldDeferResizeEvents() const = 0;
+    virtual bool shouldDeferScrollEvents() const = 0;
+    virtual void updateStyleAfterChangeInEnvironment() = 0;
+    virtual void eventTrackingRegionsChanged() = 0;                 // ScrollingCoordinator::frameViewEventTrackingRegionsChanged(view)
+    virtual void didChangeEventHandlers() = 0;                      // DebugPageOverlays
+    // Feature-specific page operations used by Document.
+#if ENABLE(ORIENTATION_EVENTS)
+    virtual IntDegrees orientation() const = 0;
+#endif
+#if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
+    virtual DeviceOrientationUpdateProvider* deviceOrientationUpdateProvider() const = 0;
+#endif
+#if ENABLE(FULLSCREEN_API)
+    virtual Document* outermostFullscreenDocument() const = 0;
+#endif
+#if ENABLE(APP_HIGHLIGHTS)
+    virtual HighlightVisibility appHighlightsVisibility() const = 0;
+#endif
+#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
+    virtual bool shouldUpdateCaptureAfterVisibilityChange() const = 0;
+#endif
+#if ENABLE(MEDIA_STREAM)
+    virtual void checkDocumentForVoiceActivity(Document& document) = 0;
+#endif
+
 };
 
 } // namespace WebCore

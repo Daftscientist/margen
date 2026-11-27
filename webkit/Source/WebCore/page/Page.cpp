@@ -1841,6 +1841,7 @@ void Page::setHasRefreshController(bool hasRefreshController)
 
 void Page::lockAllOverlayScrollbarsToHidden(bool lockOverlayScrollbars)
 {
+    m_overlayScrollbarsLockedHidden = lockOverlayScrollbars;
     RefPtr view = protect(mainFrame())->virtualView();
     if (!view)
         return;

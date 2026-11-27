@@ -45,6 +45,7 @@ namespace WebCore {
 class Document;
 class Element;
 class Node;
+class ResourceRequester;
 class ShadowRoot;
 
 namespace Style {
@@ -268,6 +269,7 @@ public:
 
 private:
     DrainCallbacks m_drainCallbacks;
+    RefPtr<ResourceRequester> m_resourceRequester;
 };
 
 } // namespace Style

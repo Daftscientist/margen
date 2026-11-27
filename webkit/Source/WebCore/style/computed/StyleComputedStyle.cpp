@@ -43,6 +43,26 @@
 #include <wtf/unicode/CharacterNames.h>
 
 namespace WebCore {
+
+Pagination::Mode paginationModeForRenderStyle(const Style::ComputedStyle& style)
+{
+    auto overflow = style.overflowY();
+    if (overflow != Overflow::PagedX && overflow != Overflow::PagedY)
+        return Pagination::Mode::Unpaginated;
+
+    // paged-x always corresponds to LeftToRightPaginated or RightToLeftPaginated. If the WritingMode
+    // is horizontal, then we use TextDirection to choose between those options. If the WritingMode
+    // is vertical, then the block flow direction dictates the choice.
+    if (overflow == Overflow::PagedX) {
+        return style.writingMode().isAnyLeftToRight() ? Pagination::Mode::LeftToRightPaginated : Pagination::Mode::RightToLeftPaginated;
+    }
+
+    // paged-y always corresponds to TopToBottomPaginated or BottomToTopPaginated. If the WritingMode
+    // is horizontal, then the block flow direction dictates the choice. If the WritingMode
+    // is vertical, then we use TextDirection to choose between those options.
+    return style.writingMode().isAnyTopToBottom() ? Pagination::Mode::TopToBottomPaginated : Pagination::Mode::BottomToTopPaginated;
+}
+
 namespace Style {
 
 struct SameSizeAsBorderValue {

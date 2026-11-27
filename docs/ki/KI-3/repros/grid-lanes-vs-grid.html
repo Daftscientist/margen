@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- The same stretched image in a minmax(auto, 0) row: inline-grid (second) and inline grid-lanes (first) size
+     the container and the item differently. Layout dump: margen_snapshot --format text. No resource loading
+     involved (data: URL). -->
+<style>
+.g { display: inline grid-lanes; grid-template-rows: minmax(auto, 0); border: 5px solid goldenrod; }
+.r { display: inline grid; grid-template-rows: minmax(auto, 0); border: 5px solid goldenrod; }
+img { border: 2px solid indigo; align-self: stretch; justify-self: stretch; }
+</style>
+<div class="g"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAIAAAD/gAIDAAAA5klEQVR4nO3QQQkAIADAQDW50a3gXiLcJRibYw8urdcBPzErMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCs4MosBSL/dChIAAAAASUVORK5CYII="></div> grid-lanes<br>
+<div class="r"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAIAAAD/gAIDAAAA5klEQVR4nO3QQQkAIADAQDW50a3gXiLcJRibYw8urdcBPzErMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCswKzArMCs4MosBSL/dChIAAAAASUVORK5CYII="></div> grid<br>

@@ -26,23 +26,19 @@
 #include "MediaQueryFeatures.h"
 
 #include "CSSPrimitiveNumericCategory.h"
-#include "Chrome.h"
 #include "ComputedStyleDependencies.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
-#include "FrameDestructionObserverInlines.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "MediaQueryEvaluator.h"
+#include "Pagination.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderLayerCompositor.h"
 #include "RenderView.h"
 #include "ScreenProperties.h"
 #include "Settings.h"
+#include "StyleEnvironment.h"
 #include "StyleZoomPrimitivesInlines.h"
 #include "Theme.h"
+#include "Widget.h"
 #include <wtf/Function.h>
 
 namespace WebCore::MQ {
@@ -196,11 +192,13 @@ private:
 
 static float deviceScaleFactor(const FeatureEvaluationContext& context)
 {
-    Ref frame = *context.document->frame();
-    auto mediaType = protect(frame->view())->mediaType();
-    
+    auto* environment = context.document->styleEnvironment();
+    if (!environment)
+        return 0;
+
+    auto mediaType = environment->mediaType();
     if (mediaType == screenAtom())
-        return frame->page() ? frame->page()->deviceScaleFactor() : 1;
+        return environment->deviceScaleFactor();
 
     if (mediaType == printAtom()) {
         // The resolution of images while printing should not depend on the dpi
@@ -232,8 +230,8 @@ static const IdentifierSchema& anyHoverFeatureSchema()
         [](auto& context) {
             if (context.document->quirks().shouldSupportHoverMediaQueries())
                 return MatchingIdentifiers { CSSValueHover };
-            RefPtr page = context.document->frame()->page();
-            bool isSupported = page && page->chrome().client().hoverSupportedByAnyAvailablePointingDevice();
+            auto* environment = context.document->styleEnvironment();
+            bool isSupported = environment && environment->hoverSupportedByAnyAvailablePointingDevice();
             return MatchingIdentifiers { isSupported ? CSSValueHover : CSSValueNone };
         }
     };
@@ -247,8 +245,8 @@ static const IdentifierSchema& anyPointerFeatureSchema()
         FixedVector { CSSValueNone, CSSValueFine, CSSValueCoarse },
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
-            RefPtr page = context.document->frame()->page();
-            auto pointerCharacteristics = page ? page->chrome().client().pointerCharacteristicsOfAllAvailablePointingDevices() : OptionSet<PointerCharacteristics>();
+            auto* environment = context.document->styleEnvironment();
+            auto pointerCharacteristics = environment ? environment->allPointingDevices() : OptionSet<PointerCharacteristics>();
 
             MatchingIdentifiers identifiers;
             if (pointerCharacteristics.contains(PointerCharacteristics::Fine))
@@ -270,8 +268,7 @@ static const RatioSchema& aspectRatioFeatureSchema()
         "aspect-ratio"_s,
         MediaQueryDynamicDependency::Viewport,
         [](auto& context) {
-            auto& view = *context.document->view();
-            return FloatSize(view.layoutWidth(), view.layoutHeight());
+            return context.document->styleEnvironment()->layoutSizeForMediaQueries();
         }
     };
     return schema;
@@ -283,7 +280,7 @@ static const IntegerSchema& colorFeatureSchema()
         "color"_s,
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
-            return screenDepthPerComponent(protect(context.document->frame()->mainFrame().virtualView()).get());
+            return screenDepthPerComponent(protect(context.document->styleEnvironment()->screenQueryWidget()).get());
         }
     };
     return schema;
@@ -298,7 +295,7 @@ static const IdentifierSchema& colorGamutFeatureSchema()
         [](auto& context) {
             // FIXME: At some point we should start detecting displays that support more colors.
             MatchingIdentifiers identifiers { CSSValueSRGB };
-            if (screenSupportsExtendedColor(protect(protect(context.document->frame())->mainFrame().virtualView()).get()))
+            if (screenSupportsExtendedColor(protect(context.document->styleEnvironment()->screenQueryWidget()).get()))
                 identifiers.append(CSSValueP3);
             return identifiers;
         }
@@ -322,10 +319,8 @@ static const RatioSchema& deviceAspectRatioFeatureSchema()
         "device-aspect-ratio"_s,
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
-            if (RefPtr frame = context.document->frame()) {
-                auto screenSize = frame->screenSize();
-                return FloatSize { screenSize.width(), screenSize.height() };
-            }
+            if (auto* environment = context.document->styleEnvironment())
+                return environment->screenSize();
             return FloatSize { 0.0f, 0.0f };
         }
     };
@@ -338,8 +333,8 @@ static const LengthSchema& deviceHeightFeatureSchema()
         "device-height"_s,
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
-            if (RefPtr frame = context.document->frame())
-                return LayoutUnit { frame->screenSize().height() };
+            if (auto* environment = context.document->styleEnvironment())
+                return LayoutUnit { environment->screenSize().height() };
             return LayoutUnit { 0.0f };
         }
     };
@@ -364,8 +359,8 @@ static const LengthSchema& deviceWidthFeatureSchema()
         "device-width"_s,
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
-            if (RefPtr frame = context.document->frame())
-                return LayoutUnit { frame->screenSize().width() };
+            if (auto* environment = context.document->styleEnvironment())
+                return LayoutUnit { environment->screenSize().width() };
             return LayoutUnit { 0.0f };
         }
     };
@@ -380,12 +375,11 @@ static const IdentifierSchema& dynamicRangeFeatureSchema()
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
             bool supportsHighDynamicRange = [&] {
-                Ref frame = *context.document->frame();
-                if (frame->settings().forcedSupportsHighDynamicRangeValue() == ForcedAccessibilityValue::On)
+                if (context.document->settings().forcedSupportsHighDynamicRangeValue() == ForcedAccessibilityValue::On)
                     return true;
-                if (frame->settings().forcedSupportsHighDynamicRangeValue() == ForcedAccessibilityValue::Off)
+                if (context.document->settings().forcedSupportsHighDynamicRangeValue() == ForcedAccessibilityValue::Off)
                     return false;
-                return screenSupportsHighDynamicRange(protect(frame->mainFrame().virtualView()).get());
+                return screenSupportsHighDynamicRange(protect(context.document->styleEnvironment()->screenQueryWidget()).get());
             }();
 
             MatchingIdentifiers identifiers { CSSValueStandard };
@@ -426,7 +420,7 @@ static const LengthSchema& heightFeatureSchema()
         "height"_s,
         MediaQueryDynamicDependency::Viewport,
         [](auto& context) {
-            auto height = protect(context.document->view())->layoutHeight();
+            auto height = context.document->styleEnvironment()->layoutSizeForMediaQueries().height();
             if (CheckedPtr renderView = context.document->renderView())
                 height = Style::adjustForAbsoluteZoom(height, *renderView);
             return height;
@@ -444,8 +438,8 @@ static const IdentifierSchema& hoverFeatureSchema()
         [](auto& context) {
             if (context.document->quirks().shouldSupportHoverMediaQueries())
                 return MatchingIdentifiers { CSSValueHover };
-            RefPtr page = context.document->frame()->page();
-            bool isSupported =  page && page->chrome().client().hoverSupportedByPrimaryPointingDevice();
+            auto* environment = context.document->styleEnvironment();
+            bool isSupported = environment && environment->hoverSupportedByPrimaryPointingDevice();
             return MatchingIdentifiers { isSupported ? CSSValueHover : CSSValueNone };
         }
     };
@@ -460,10 +454,9 @@ static const IdentifierSchema& invertedColorsFeatureSchema()
         MediaQueryDynamicDependency::Accessibility,
         [](auto& context) {
             bool isInverted = [&] {
-                Ref frame = *context.document->frame();
-                if (frame->settings().forcedColorsAreInvertedAccessibilityValue() == ForcedAccessibilityValue::On)
+                if (context.document->settings().forcedColorsAreInvertedAccessibilityValue() == ForcedAccessibilityValue::On)
                     return true;
-                if (frame->settings().forcedColorsAreInvertedAccessibilityValue() == ForcedAccessibilityValue::Off)
+                if (context.document->settings().forcedColorsAreInvertedAccessibilityValue() == ForcedAccessibilityValue::Off)
                     return false;
                 return screenHasInvertedColors();
             }();
@@ -480,19 +473,19 @@ static const IntegerSchema& monochromeFeatureSchema()
         "monochrome"_s,
         MediaQueryDynamicDependency::Accessibility,
         [](auto& context) {
-            Ref frame = *context.document->frame();
-            RefPtr localFrame = context.document->localMainFrame();
+            auto localMainFrameWidget = context.document->styleEnvironment()->localMainFrameScreenQueryWidget();
+            RefPtr screenWidget = localMainFrameWidget.value_or(nullptr);
             bool isMonochrome = [&] {
-                if (frame->settings().forcedDisplayIsMonochromeAccessibilityValue() == ForcedAccessibilityValue::On)
+                if (context.document->settings().forcedDisplayIsMonochromeAccessibilityValue() == ForcedAccessibilityValue::On)
                     return true;
-                if (frame->settings().forcedDisplayIsMonochromeAccessibilityValue() == ForcedAccessibilityValue::Off)
+                if (context.document->settings().forcedDisplayIsMonochromeAccessibilityValue() == ForcedAccessibilityValue::Off)
                     return false;
-                if (localFrame)
-                    return screenIsMonochrome(protect(localFrame->view()).get());
+                if (localMainFrameWidget)
+                    return screenIsMonochrome(screenWidget.get());
                 return false;
             }();
 
-            return isMonochrome && localFrame ? screenDepthPerComponent(protect(localFrame->view()).get()) : 0;
+            return isMonochrome && localMainFrameWidget ? screenDepthPerComponent(screenWidget.get()) : 0;
         }
     };
     return schema;
@@ -508,9 +501,9 @@ static const IdentifierSchema& orientationFeatureSchema()
             if (context.document->quirks().shouldPreventOrientationMediaQueryFromEvaluatingToLandscape())
                 return MatchingIdentifiers { CSSValuePortrait };
 
-            Ref view = *context.document->view();
             // Square viewport is portrait.
-            bool isPortrait = view->layoutHeight() >= view->layoutWidth();
+            auto layoutSize = context.document->styleEnvironment()->layoutSizeForMediaQueries();
+            bool isPortrait = layoutSize.height() >= layoutSize.width();
             return MatchingIdentifiers { isPortrait ? CSSValuePortrait : CSSValueLandscape };
         }
     };
@@ -524,8 +517,12 @@ static const IdentifierSchema& pointerFeatureSchema()
         FixedVector { CSSValueNone, CSSValueFine, CSSValueCoarse },
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
-            RefPtr page = context.document->frame()->page();
-            auto pointerCharacteristics = page ? page->chrome().client().pointerCharacteristicsOfPrimaryPointingDevice() : OptionSet<PointerCharacteristics>();
+            auto* environment = context.document->styleEnvironment();
+            OptionSet<PointerCharacteristics> pointerCharacteristics;
+            if (environment) {
+                if (auto primaryPointer = environment->primaryPointingDevice())
+                    pointerCharacteristics.add(*primaryPointer);
+            }
             MatchingIdentifiers identifiers;
             if (pointerCharacteristics.contains(PointerCharacteristics::Fine))
                 identifiers.append(CSSValueFine);
@@ -548,8 +545,7 @@ static const IdentifierSchema& prefersContrastFeatureSchema()
         MediaQueryDynamicDependency::Accessibility,
         [](auto& context) {
             InterfaceContrastPreference userPreferredContrast = [&] {
-                Ref frame = *context.document->frame();
-                switch (frame->settings().forcedPrefersContrastAccessibilityValue()) {
+                switch (context.document->settings().forcedPrefersContrastAccessibilityValue()) {
                 case ForcedAccessibilityValue::On:
                     return InterfaceContrastPreference::MoreContrast;
                 case ForcedAccessibilityValue::Off:
@@ -581,8 +577,7 @@ static const IdentifierSchema& prefersDarkInterfaceFeatureSchema()
         FixedVector { CSSValueNoPreference, CSSValuePrefers },
         MediaQueryDynamicDependency::Appearance,
         [](auto& context) {
-            Ref page = *context.document->frame()->page();
-            bool prefersDarkInterface = page->settings().useSystemAppearance() && page->useDarkAppearance();
+            bool prefersDarkInterface = context.document->settings().useSystemAppearance() && context.document->styleEnvironment()->useDarkAppearance();
 
             return MatchingIdentifiers { prefersDarkInterface ? CSSValuePrefers : CSSValueNoPreference };
         }
@@ -598,8 +593,7 @@ static const IdentifierSchema& prefersReducedMotionFeatureSchema()
         MediaQueryDynamicDependency::Accessibility,
         [](auto& context) {
             bool userPrefersReducedMotion = [&] {
-                Ref frame = *context.document->frame();
-                switch (frame->settings().forcedPrefersReducedMotionAccessibilityValue()) {
+                switch (context.document->settings().forcedPrefersReducedMotionAccessibilityValue()) {
                 case ForcedAccessibilityValue::On:
                     return true;
                 case ForcedAccessibilityValue::Off:
@@ -695,8 +689,8 @@ static const IdentifierSchema& updateFeatureSchema()
         FixedVector { CSSValueNone, CSSValueSlow, CSSValueFast },
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
-            RefPtr frameView = context.document->frame()->view();
-            if (frameView && frameView->mediaType() == printAtom())
+            auto* environment = context.document->styleEnvironment();
+            if (environment && environment->mediaType() == printAtom())
                 return MatchingIdentifiers { CSSValueNone };
 
             // FIXME: Potentially add a hook for ports to change this value.
@@ -712,7 +706,7 @@ static const BooleanSchema& videoPlayableInlineFeatureSchema()
         "-webkit-video-playable-inline"_s,
         OptionSet<MediaQueryDynamicDependency>(),
         [](auto& context) {
-            return context.document->frame()->settings().allowsInlineMediaPlayback();
+            return context.document->settings().allowsInlineMediaPlayback();
         }
     };
     return schema;
@@ -724,7 +718,7 @@ static const LengthSchema& widthFeatureSchema()
         "width"_s,
         MediaQueryDynamicDependency::Viewport,
         [](auto& context) {
-            auto width = protect(context.document->view())->layoutWidth();
+            auto width = context.document->styleEnvironment()->layoutSizeForMediaQueries().width();
             if (CheckedPtr renderView = context.document->renderView())
                 width = Style::adjustForAbsoluteZoom(width, *renderView);
             return width;
@@ -777,10 +771,10 @@ static const IdentifierSchema& overflowBlockFeatureSchema()
         [](auto& context) {
             // FIXME: Match none when scrollEnabled is set to false by UIKit.
             bool matchesPaged = [&] {
-                RefPtr frameView = context.document->frame()->view();
-                if (!frameView)
+                auto* environment = context.document->styleEnvironment();
+                if (!environment)
                     return false;
-                return frameView->mediaType() == printAtom() || frameView->pagination().mode != PaginationMode::Unpaginated;
+                return environment->mediaType() == printAtom() || environment->viewPagination().mode != PaginationMode::Unpaginated;
             }();
             return MatchingIdentifiers { matchesPaged ? CSSValuePaged : CSSValueScroll };
         }
@@ -803,35 +797,6 @@ static const IdentifierSchema& overflowInlineFeatureSchema()
 }
 
 #if ENABLE(DARK_MODE_CSS)
-static bool frameOwnerElementAncestorsUseDarkAppearance(const Frame& frame)
-{
-    {
-        RefPtr<const Frame> child = &frame;
-        RefPtr<const Frame> parent = child->parent();
-
-        // From CSS Media Queries Level 5: if the frame is a subframe, its preferred color scheme
-        // is the color scheme of its owner element:
-        // > the preferred color scheme must reflect the value of the used color scheme on the
-        // > embedding node in the embedding document.
-
-        // Iterate up the chain of owner elements to find the first one with explicitly set color scheme.
-        while (parent) {
-            ASSERT(child);
-
-            auto ownerElementAppearance = protect(parent->virtualView())->appearanceOfOwnerElementOfChildFrame(*child);
-
-            if (ownerElementAppearance.contains(FrameOwnerElementAppearance::ExplicitlySet))
-                return ownerElementAppearance.contains(FrameOwnerElementAppearance::IsDark);
-
-            child = parent;
-            parent = child->parent();
-        }
-    }
-
-    // If none of the ancestor owner elements specify color scheme, fallback to the system appearance.
-    return protect(frame.page())->useDarkAppearance();
-}
-
 static const IdentifierSchema& prefersColorSchemeFeatureSchema()
 {
     static MainThreadNeverDestroyed<IdentifierSchema> schema {
@@ -839,7 +804,7 @@ static const IdentifierSchema& prefersColorSchemeFeatureSchema()
         FixedVector { CSSValueLight, CSSValueDark },
         MediaQueryDynamicDependency::Appearance,
         [](auto& context) {
-            bool useDarkAppearance = frameOwnerElementAncestorsUseDarkAppearance(*context.document->frame());
+            bool useDarkAppearance = context.document->styleEnvironment()->ownerElementAncestorsUseDarkAppearance();
 
             return MatchingIdentifiers { useDarkAppearance ? CSSValueDark : CSSValueLight };
         }

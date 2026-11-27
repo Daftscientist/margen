@@ -32,6 +32,7 @@ class NullDocumentEditing final : public DocumentEditing, public CanMakeCheckedP
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullDocumentEditing>);
     void nodeWillBeRemoved(Node& arg0) final {  }
+    void nodeWillBeMoved(Node&) final { }
     void textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3) final {  }
     void updateFromAssociatedLiveRange() final {  }
     void willBeRemovedFromFrame() final {  }
@@ -87,6 +88,7 @@ private:
 };
 class NullResourceRequester final : public RefCounted<NullResourceRequester>, public ResourceRequester {
 public:
+    bool isCachedResourceLoader() const final { return false; }
     void ref() const final { RefCounted<NullResourceRequester>::ref(); }
     void deref() const final { RefCounted<NullResourceRequester>::deref(); }
     ResourceErrorOr<RefPtr<CachedImage>> requestImage(CachedResourceRequest&& arg0, ImageLoading arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
@@ -108,6 +110,11 @@ public:
     void decrementRequestCount(const CachedResource& arg0) final {  }
     void clearPreloads(ClearPreloadsMode arg0) final {  }
     void stopUnusedPreloadsTimer() final {  }
+    void documentDidFinishLoadEvent() final { }
+    void beginLoadFont(CachedFont&) final { }
+    void fontLoadDone() final { }
+    void suspendPendingRequests() final { }
+    void resumePendingRequests() final { }
     Document* document() const final { return m_document.get(); }
     void setDocument(Document* arg0) final { m_document = arg0; }
 private:
@@ -121,6 +128,7 @@ public:
     float deviceScaleFactor() const final { return 1; }
     float initialScaleIgnoringContentSize() const final { return 1; }
     bool useDarkAppearance() const final { return { }; }
+    bool useElevatedUserInterfaceLevel() const final { return { }; }
     bool ownerElementAncestorsUseDarkAppearance() const final { return { }; }
     OptionSet<StyleColorOptions> styleColorOptions() const final { return { }; }
     AtomString mediaType() const final { return screenAtom(); }
@@ -131,6 +139,7 @@ public:
     FloatRect visualViewportRect() const final { return { }; }
     FloatRect layoutViewportRect() const final { return { }; }
     double visualViewportScale() const final { return 1; }
+    std::optional<Widget*> localMainFrameScreenQueryWidget() const final { return std::nullopt; }
     FloatSize screenSize() const final { return { }; }
     std::optional<PointerCharacteristics> primaryPointingDevice() const final { return { }; }
     OptionSet<PointerCharacteristics> allPointingDevices() const final { return { }; }
@@ -146,6 +155,7 @@ public:
     bool shouldBuildInteractionRegions() const final { return { }; }
     std::optional<FramesPerSecond> displayNominalFramesPerSecond() const final { return { }; }
     std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond() const final { return { }; }
+    std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond(OptionSet<PreferredRenderingUpdateOption>) const final { return { }; }
     Seconds preferredRenderingUpdateInterval() const final { return 1_s / 60; }
     bool imageAnimationEnabled() const final { return { }; }
 };

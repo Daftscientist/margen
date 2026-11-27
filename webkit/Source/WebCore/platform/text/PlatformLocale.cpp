@@ -353,8 +353,10 @@ String Locale::formatDateTime(const DateComponents& date, FormatType formatType)
     case DateComponentsType::Month:
         builder.build(formatType == FormatTypeShort ? shortMonthFormat() : monthFormat());
         break;
-    case DateComponentsType::Week:    
-        // FIXME: Add support for formatting weeks.
+    case DateComponentsType::Week:
+        // Margen: the locale has no week pattern; use the value format (2026-W05), which is also what the
+        // week edit fields show.
+        builder.build("yyyy-'W'ww"_s);
         break;
     case DateComponentsType::DateTimeLocal:
         builder.build(formatType == FormatTypeShort ? dateTimeFormatWithoutSeconds() : dateTimeFormatWithSeconds());

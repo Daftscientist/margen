@@ -26,6 +26,7 @@
 #pragma once
 
 #include <WebCore/Document.h>
+#include <WebCore/FrameDestructionObserverInlines.h>
 #include <WebCore/LocalFrame.h>
 #include <WebCore/Page.h>
 
@@ -45,7 +46,8 @@ inline std::optional<PageIdentifier> Frame::pageID() const
 
 inline Page* Document::page() const
 {
-    return m_frame ? m_frame->page() : nullptr;
+    auto* frame = this->frame();
+    return frame ? frame->page() : nullptr;
 }
 
 }

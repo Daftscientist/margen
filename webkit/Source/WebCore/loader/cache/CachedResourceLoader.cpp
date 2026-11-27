@@ -107,6 +107,17 @@
 
 namespace WebCore {
 
+void CachedResourceLoader::suspendPendingRequests()
+{
+    platformStrategies()->loaderStrategy()->suspendPendingRequests();
+}
+
+void CachedResourceLoader::resumePendingRequests()
+{
+    platformStrategies()->loaderStrategy()->resumePendingRequests();
+}
+
+
 // Timeout for link preloads to be used after window.onload
 static const Seconds unusedPreloadTimeout { 3_s };
 
@@ -1905,4 +1916,14 @@ CachedResourceHandle<CachedCSSStyleSheet> CachedResourceLoader::requestUserCSSSt
     }
     return { };
 }
+void CachedResourceLoader::beginLoadFont(CachedFont& font)
+{
+    font.beginLoadIfNeeded(*this);
+}
+
+void CachedResourceLoader::fontLoadDone()
+{
+    loadDone(LoadCompletionType::Finish);
+}
+
 } // namespace WebCore

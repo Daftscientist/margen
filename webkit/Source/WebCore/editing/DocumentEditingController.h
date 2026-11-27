@@ -17,6 +17,7 @@ public:
     Editor* existingEditor() const { return m_editor.get(); }
     FrameSelection& frameSelection() const { return m_selection; }
     void nodeWillBeRemoved(Node& arg0) final;
+    void nodeWillBeMoved(Node&) final;
     void textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3) final;
     void updateFromAssociatedLiveRange() final;
     void willBeRemovedFromFrame() final;

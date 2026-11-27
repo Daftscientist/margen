@@ -83,10 +83,23 @@ def worker_env(out_dir):
     ahem_dir = os.path.join(ROOT, "build", "reftests", "fonts")
     os.makedirs(ahem_dir, exist_ok=True)
     shutil.copyfile(os.path.join(WPT, "fonts", "Ahem.ttf"), os.path.join(ahem_dir, "Ahem.ttf"))
+    # The CSS Fonts tests ("CSSTest Verify", "CSSTest Fallback" ...) assume the CSSTest fonts are installed
+    # ("Test fonts must be installed for this test"). Their family names are unique, so they cannot take over
+    # a generic family the way the ahem-extra/AHEM_*.TTF files do.
+    shutil.copytree(os.path.join(WPT, "fonts", "CSSTest"), os.path.join(ahem_dir, "CSSTest"), dirs_exist_ok=True)
+    # CSS2 font-family tests need "White Space", "Ahem!", "SmallCaps" and friends (AHEM_<family>.TTF). The five
+    # files named after a CSS generic family (serif, sans-serif, monospace, cursive, fantasy) stay out: they
+    # would make Ahem the generic again.
+    extra = os.path.join(ahem_dir, "ahem-extra")
+    os.makedirs(extra, exist_ok=True)
+    for name in os.listdir(os.path.join(WPT, "fonts", "ahem-extra")):
+        if name.lower() not in ("ahem_serif.ttf", "ahem_sans-serif.ttf", "ahem_monospace.ttf", "ahem_cursive.ttf", "ahem_fantasy.ttf"):
+            shutil.copyfile(os.path.join(WPT, "fonts", "ahem-extra", name), os.path.join(extra, name))
     with open(conf, "w") as f:
         f.write('<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n'
                 '  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>\n'
-                "  <dir>%s</dir>\n  <cachedir>%s</cachedir>\n</fontconfig>\n" % (ahem_dir, cache))
+                "  <dir>%s</dir>\n  <cachedir>%s</cachedir>\n</fontconfig>\n"
+                % (ahem_dir, cache))
     env = dict(os.environ)
     env.update({"FONTCONFIG_FILE": conf, "GSETTINGS_BACKEND": "memory", "LC_ALL": "C.UTF-8"})
     return env
