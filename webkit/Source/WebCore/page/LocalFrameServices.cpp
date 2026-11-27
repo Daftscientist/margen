@@ -115,6 +115,11 @@ LocalFrame* LocalFrameServices::localFrame() const
     return &m_frame;
 }
 
+bool LocalFrameServices::useImageDocumentForSubframePDF() const
+{
+    return m_frame.settings().useImageDocumentForSubframePDF();
+}
+
 Ref<Document> LocalFrameServices::createDocumentForMIMEType(DocumentKind kind, const String& contentType, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier)
 {
     auto* frame = &m_frame;

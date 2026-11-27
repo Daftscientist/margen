@@ -60,6 +60,7 @@ class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGIma
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
+    virtual bool useImageDocumentForSubframePDF() const = 0;
     virtual ~DocumentHost() = default;
 
     virtual Ref<Document> createDocumentForMIMEType(DocumentKind, const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) = 0;
