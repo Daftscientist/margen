@@ -27,9 +27,8 @@
 #include "CSSValueKeywords.h"
 #include "ContainerNodeInlines.h"
 #include "DOMPoint.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
 #include "LegacyRenderSVGResource.h"
-#include "LocalFrame.h"
 #include "PositionInlines.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGText.h"
@@ -40,6 +39,7 @@
 #include "SVGPropertyOwnerRegistry.h"
 #include "SVGRect.h"
 #include "SVGTextQuery.h"
+#include "VisibleSelection.h"
 #include "XMLNames.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -128,9 +128,9 @@ ExceptionOr<void> SVGTextContentElement::selectSubString(unsigned charnum, unsig
 
     nchars = std::min(nchars, numberOfChars - charnum);
 
-    RefPtr frame = document().frame();
-    ASSERT(frame);
-    CheckedRef selection = frame->selection();
+    RefPtr host = document().host();
+    ASSERT(host);
+    CheckedRef selection = document().editing();
 
     // Find selection start
     VisiblePosition start(firstPositionInNode(const_cast<SVGTextContentElement&>(*this)));

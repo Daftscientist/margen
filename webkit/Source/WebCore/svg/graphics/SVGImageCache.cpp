@@ -21,20 +21,15 @@
 #include "config.h"
 #include "SVGImageCache.h"
 
-#include "GraphicsContext.h"
-#include "ImageBuffer.h"
 #include "LayoutSize.h"
-#include "LegacyRenderSVGRoot.h"
-#include "LocalFrameView.h"
-#include "SVGImage.h"
-#include "SVGImageForContainer.h"
+#include "RenderObject.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGImageCache);
 
-SVGImageCache::SVGImageCache(SVGImage* svgImage)
+SVGImageCache::SVGImageCache(Image* svgImage)
     : m_svgImage(svgImage)
 {
     ASSERT(m_svgImage);
@@ -64,7 +59,7 @@ void SVGImageCache::setContainerContextForClient(const CachedImageClient& client
     FloatSize containerSizeWithoutZoom(containerSize);
     containerSizeWithoutZoom.scale(1 / containerZoom);
 
-    m_imageForContainerMap.set(&client, SVGImageForContainer::create(protect(m_svgImage).get(), containerSizeWithoutZoom, containerZoom, imageURL));
+    m_imageForContainerMap.set(&client, protect(m_svgImage)->createForContainer(containerSizeWithoutZoom, containerZoom, imageURL).releaseNonNull());
 }
 
 Image* SVGImageCache::findImageForRenderer(const RenderObject* renderer) const

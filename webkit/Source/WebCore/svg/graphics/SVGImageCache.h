@@ -31,14 +31,12 @@ class CachedImage;
 class CachedImageClient;
 class ImageBuffer;
 class LayoutSize;
-class SVGImage;
-class SVGImageForContainer;
 class RenderObject;
 
 class SVGImageCache {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(SVGImageCache, WEBCORE_EXPORT);
 public:
-    explicit SVGImageCache(SVGImage*);
+    explicit SVGImageCache(Image*);
     ~SVGImageCache();
 
     void removeClientFromCache(const CachedImageClient*);
@@ -51,9 +49,9 @@ public:
 private:
     Image* findImageForRenderer(const RenderObject*) const;
 
-    using ImageForContainerMap = HashMap<const CachedImageClient*, Ref<SVGImageForContainer>>;
+    using ImageForContainerMap = HashMap<const CachedImageClient*, Ref<Image>>;
 
-    WeakPtr<SVGImage> m_svgImage;
+    WeakPtr<Image> m_svgImage;
     ImageForContainerMap m_imageForContainerMap;
 };
 
