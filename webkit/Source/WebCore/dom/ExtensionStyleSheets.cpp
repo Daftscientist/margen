@@ -127,8 +127,7 @@ void ExtensionStyleSheets::updateInjectedStyleSheetCache() const
     m_injectedStyleSheetToSource.clear();
 
     Ref document = m_document;
-    RefPtr host = document->host();
-    if (!host)
+    if (!document->hasHost())
         return;
 
     auto addStyleSheet = [&](const UserStyleSheet& userStyleSheet) {
