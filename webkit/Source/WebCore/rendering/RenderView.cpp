@@ -19,9 +19,9 @@
  */
 
 #include "config.h"
+#include "RenderView.h"
 #include "DocumentHost.h"
 #include "FrameViewHost.h"
-#include "RenderView.h"
 
 #include "ContainerNodeInlines.h"
 #include "Element.h"

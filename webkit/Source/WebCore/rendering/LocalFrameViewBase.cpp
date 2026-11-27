@@ -25,6 +25,7 @@
  */
 
 #include "config.h"
+#include "LocalFrameViewBase.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "ContainerNodeInlines.h"
@@ -43,7 +44,6 @@
 #include "RenderLayerScrollableArea.h"
 #include "GraphicsContext.h"
 #include "AccessibilityRegionContext.h"
-#include "LocalFrameViewBase.h"
 #include "Document.h"
 #include "ContainerNodeInlines.h"
 #include "RenderElementInlines.h"

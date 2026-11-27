@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "FrameViewServices.h"
 #include "DebugOverlayRegions.h"
 #include "PerformanceLoggingClient.h"
-#include "FrameViewServices.h"
 #include "FrameView.h"
 #include "LocalFrameView.h"
 #include "LocalFrameViewInlines.h"

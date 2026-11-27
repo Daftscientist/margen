@@ -24,9 +24,9 @@
  */
 
 #include "config.h"
+#include "RenderLayerCompositor.h"
 #include "FrameViewHost.h"
 #include "ScrollingNodeRegistry.h"
-#include "RenderLayerCompositor.h"
 
 #include "BorderData.h"
 #include "BorderShape.h"

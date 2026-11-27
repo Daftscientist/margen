@@ -42,7 +42,6 @@ namespace WebCore {
 class Document;
 class LayoutScope;
 class LayoutSize;
-class LocalFrame;
 class LocalFrameViewBase;
 class RenderBlock;
 class RenderBlockFlow;

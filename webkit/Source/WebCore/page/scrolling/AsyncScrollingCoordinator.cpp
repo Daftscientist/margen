@@ -24,10 +24,10 @@
  */
 
 #include "config.h"
+#include "AsyncScrollingCoordinator.h"
 #include "LocalFrameViewBase.h"
 
 #if ENABLE(ASYNC_SCROLLING)
-#include "AsyncScrollingCoordinator.h"
 
 #include "ContainerNodeInlines.h"
 #include "DebugPageOverlays.h"

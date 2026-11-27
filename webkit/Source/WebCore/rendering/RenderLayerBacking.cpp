@@ -24,10 +24,10 @@
  */
 
 #include "config.h"
+#include "RenderLayerBacking.h"
 #include "FrameViewHost.h"
 #include "ScrollingNodeRegistry.h"
 
-#include "RenderLayerBacking.h"
 
 #include "BackgroundPainter.h"
 #include "BitmapImage.h"
