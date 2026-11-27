@@ -69,6 +69,7 @@ public:
     URL responseURL() const final;
     CachePolicy subresourceCachePolicy(const URL& arg0) const final;
     bool shouldTreatURLAsSrcdocDocument(const URL& arg0) const final;
+    bool mainFrameShouldSuppressTextInputFromEditing() const final;
     bool shouldSuppressTextInputFromEditing() const final;
     void setOutgoingReferrer(const URL& arg0) final;
     void setTitle(const StringWithDirection& arg0) final;

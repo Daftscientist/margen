@@ -123,6 +123,7 @@ public:
     virtual URL responseURL() const = 0;
     virtual CachePolicy subresourceCachePolicy(const URL&) const = 0;
     virtual bool shouldTreatURLAsSrcdocDocument(const URL&) const = 0;
+    virtual bool mainFrameShouldSuppressTextInputFromEditing() const = 0;
     virtual bool shouldSuppressTextInputFromEditing() const = 0;
     virtual void setOutgoingReferrer(const URL&) = 0;
     virtual void setTitle(const StringWithDirection&) = 0;          // DocumentLoader::setTitle via loader client

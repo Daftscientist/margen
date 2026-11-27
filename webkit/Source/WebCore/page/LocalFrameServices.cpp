@@ -550,6 +550,13 @@ bool LocalFrameServices::shouldTreatURLAsSrcdocDocument(const URL& arg0) const
     return m_frame.loader().shouldTreatURLAsSrcdocDocument(arg0);
 }
 
+bool LocalFrameServices::mainFrameShouldSuppressTextInputFromEditing() const
+{
+    RefPtr page = m_frame.page();
+    RefPtr mainFrame = page ? page->localMainFrame() : nullptr;
+    return mainFrame && mainFrame->loader().shouldSuppressTextInputFromEditing();
+}
+
 bool LocalFrameServices::shouldSuppressTextInputFromEditing() const
 {
     return m_frame.loader().shouldSuppressTextInputFromEditing();
