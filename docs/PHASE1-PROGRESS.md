@@ -131,3 +131,10 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 - Idle desktop apps were quit with SIGTERM to free memory; nothing else was touched (details in the untracked `docs/MACHINES.local.md`).
 - Pristine tree verified against the published sha256 and imported untouched.
 - Next: M1 (port skeleton). The biggest unknown is whether WebCore builds without `Source/WebKit` in a new port (`PROJECT.md` section 7, Unverified).
+
+
+### 2026-11-27: G1 P8 submitted for integration review
+
+- Reclassified DOM models use abstract context, host, editing, AX and resource services; staging-page sanitization lives in the runtime provider. Six P0b commits add the required operations. Detailed scope, counts and remaining owners: `docs/cut/P8-implementation.md`.
+- Verified after merging rust-workspace at `b4d15d1c`: 19/19 model syntax checks; all six targets build; quick/full reftest ratchets GREEN with 0 lost (484 / 14,982 current passes); all 29 feature tests pass in both tiers. Golden and harness files unchanged.
+- Controlled owned-source include dependencies: 784 to 489. Whole integrated gate remains RED (207 objects / 8,531 violations); Z/shared model-policy dependencies are recorded, not waived. Next: lead review and reconciliation, including the explicit P2 `isAssociatedWithPage` transition once P2 lands. No merge performed.
