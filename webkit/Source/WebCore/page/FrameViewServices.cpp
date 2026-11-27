@@ -17,6 +17,9 @@
 #include "FrameTree.h"
 #include "FrameInlines.h"
 #include "Document.h"
+#if ENABLE(FULLSCREEN_API)
+#include "DocumentFullscreen.h"
+#endif
 #include "DocumentView.h"
 #include "DocumentPage.h"
 #include "FocusController.h"
@@ -92,6 +95,18 @@ void FrameViewServices::forEachChildFrameView(NOESCAPE const Function<void(Local
 {
     for (auto* child = m_view.frame().tree().firstChild(); child; child = child->tree().nextSibling()) { if (auto* frame = dynamicDowncast<LocalFrame>(child); frame && frame->view()) arg0(*frame->view()); }
 }
+#if ENABLE(FULLSCREEN_API)
+Element* FrameViewServices::fullscreenElement(Document& document) const
+{
+    RefPtr fullscreen = document.fullscreenIfExists();
+    return fullscreen ? fullscreen->fullscreenElement() : nullptr;
+}
+Document* FrameViewServices::outermostFullscreenDocument() const
+{
+    RefPtr page = m_view.frame().page();
+    return page ? page->outermostFullscreenDocument() : nullptr;
+}
+#endif
 Document* FrameViewServices::document() const
 {
     auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());

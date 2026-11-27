@@ -32,7 +32,7 @@
 
 namespace WebCore {
 
-class TiledBacking; class RenderElement; class Settings; class Document;
+class TiledBacking; class RenderElement; class Settings; class Document; class Element;
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
 enum class LayoutOptions : uint8_t;
@@ -62,6 +62,10 @@ public:
     virtual RenderWidget* ownerRenderer() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
+#if ENABLE(FULLSCREEN_API)
+    virtual Document* outermostFullscreenDocument() const = 0;
+    virtual Element* fullscreenElement(Document&) const = 0;
+#endif
     virtual Document* document() const = 0;
     virtual bool shouldUpdate() const = 0;
     virtual FloatBoxExtent layoutViewportObscuredInsets() const = 0;

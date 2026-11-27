@@ -18,6 +18,10 @@ public:
     RenderWidget* ownerRenderer() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
     void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const final;
+#if ENABLE(FULLSCREEN_API)
+    Document* outermostFullscreenDocument() const final;
+    Element* fullscreenElement(Document&) const final;
+#endif
     Document* document() const final;
     bool shouldUpdate() const final;
     FloatBoxExtent layoutViewportObscuredInsets() const final;
