@@ -24,9 +24,10 @@
  */
 
 #include "config.h"
+#include "AsyncScrollingCoordinator.h"
+#include "LocalFrameViewBase.h"
 
 #if ENABLE(ASYNC_SCROLLING)
-#include "AsyncScrollingCoordinator.h"
 
 #include "ContainerNodeInlines.h"
 #include "DebugPageOverlays.h"
@@ -208,7 +209,7 @@ void AsyncScrollingCoordinator::updateEventTrackingRegions(FrameIdentifier rootF
     m_eventTrackingRegionsDirty = false;
 }
 
-void AsyncScrollingCoordinator::frameViewLayoutUpdated(LocalFrameView& frameView)
+void AsyncScrollingCoordinator::frameViewLayoutUpdated(LocalFrameViewBase& frameView)
 {
     ASSERT(isMainThread());
     ASSERT(page());
@@ -242,7 +243,7 @@ void AsyncScrollingCoordinator::frameViewLayoutUpdated(LocalFrameView& frameView
 #endif
 }
 
-void AsyncScrollingCoordinator::frameViewVisualViewportChanged(LocalFrameView& frameView)
+void AsyncScrollingCoordinator::frameViewVisualViewportChanged(LocalFrameViewBase& frameView)
 {
     ASSERT(isMainThread());
     ASSERT(page());
@@ -255,7 +256,7 @@ void AsyncScrollingCoordinator::frameViewVisualViewportChanged(LocalFrameView& f
     if (!frameScrollingNode)
         return;
 
-    auto visualViewportIsSmallerThanLayoutViewport = [](const LocalFrameView& frameView) {
+    auto visualViewportIsSmallerThanLayoutViewport = [](const LocalFrameViewBase& frameView) {
         auto layoutViewport = frameView.layoutViewportRect();
         auto visualViewport = frameView.visualViewportRect();
         return visualViewport.width() < layoutViewport.width() || visualViewport.height() < layoutViewport.height();
@@ -263,7 +264,7 @@ void AsyncScrollingCoordinator::frameViewVisualViewportChanged(LocalFrameView& f
     frameScrollingNode->setVisualViewportIsSmallerThanLayoutViewport(visualViewportIsSmallerThanLayoutViewport(frameView));
 }
 
-void AsyncScrollingCoordinator::frameViewWillBeDetached(LocalFrameView& frameView)
+void AsyncScrollingCoordinator::frameViewWillBeDetached(LocalFrameViewBase& frameView)
 {
     ASSERT(isMainThread());
     ASSERT(page());
@@ -286,7 +287,7 @@ void AsyncScrollingCoordinator::scrollableAreaWillBeDetached(ScrollableArea& are
     node->setScrollPosition(area.scrollPosition());
 }
 
-void AsyncScrollingCoordinator::updateIsMonitoringWheelEventsForFrameView(const LocalFrameView& frameView)
+void AsyncScrollingCoordinator::updateIsMonitoringWheelEventsForFrameView(const LocalFrameViewBase& frameView)
 {
     RefPtr page = frameView.frame().page();
     if (!page)
@@ -299,20 +300,20 @@ void AsyncScrollingCoordinator::updateIsMonitoringWheelEventsForFrameView(const 
     node->setIsMonitoringWheelEvents(page->isMonitoringWheelEvents());
 }
 
-void AsyncScrollingCoordinator::frameViewEventTrackingRegionsChanged(LocalFrameView& frameView)
+void AsyncScrollingCoordinator::frameViewEventTrackingRegionsChanged(LocalFrameViewBase& frameView)
 {
     m_eventTrackingRegionsDirty = true;
-    if (!ensureScrollingStateTreeForRootFrameID(frameView.frame().rootFrame().frameID()).rootStateNode())
+    if (!ensureScrollingStateTreeForRootFrameID(*frameView.rootFrameID()).rootStateNode())
         return;
 
     // We have to schedule a commit, but the computed non-fast region may not have actually changed.
     // FIXME: This needs to disambiguate between event regions in the scrolling tree, and those in GraphicsLayers.
     scheduleTreeStateCommit();
 
-    DebugPageOverlays::didChangeEventHandlers(protect(frameView.frame()));
+    DebugPageOverlays::didChangeEventHandlers(protect(downcast<LocalFrame>(frameView.frame())));
 }
 
-void AsyncScrollingCoordinator::frameViewRootLayerDidChange(LocalFrameView& frameView)
+void AsyncScrollingCoordinator::frameViewRootLayerDidChange(LocalFrameViewBase& frameView)
 {
     ASSERT(isMainThread());
     ASSERT(page());
@@ -862,7 +863,7 @@ void AsyncScrollingCoordinator::updateScrollPositionAfterAsyncScroll(ScrollingNo
     }
 }
 
-void AsyncScrollingCoordinator::reconcileScrollingState(LocalFrameView& frameView, const FloatPoint& scrollPosition, const std::optional<LayoutViewportOriginOrOverrideRect>& layoutViewportOriginOrOverrideRect, ScrollType scrollType, ViewportRectStability viewportRectStability, ScrollingLayerPositionAction scrollingLayerPositionAction)
+void AsyncScrollingCoordinator::reconcileScrollingState(LocalFrameViewBase& frameView, const FloatPoint& scrollPosition, const std::optional<LayoutViewportOriginOrOverrideRect>& layoutViewportOriginOrOverrideRect, ScrollType scrollType, ViewportRectStability viewportRectStability, ScrollingLayerPositionAction scrollingLayerPositionAction)
 {
     LOG_WITH_STREAM(Scrolling, stream << getCurrentProcessID() << " AsyncScrollingCoordinator " << this << " reconcileScrollingState scrollPosition " << scrollPosition << " type " << scrollType << " stability " << viewportRectStability << " " << scrollingLayerPositionAction);
 
@@ -873,7 +874,7 @@ void AsyncScrollingCoordinator::reconcileScrollingState(LocalFrameView& frameVie
     if (layoutViewportOriginOrOverrideRect) {
         WTF::switchOn(*layoutViewportOriginOrOverrideRect,
             [&frameView](FloatPoint origin) {
-                frameView.setBaseLayoutViewportOrigin(LayoutPoint(origin), LocalFrameView::TriggerLayoutOrNot::No);
+                frameView.setBaseLayoutViewportOrigin(LayoutPoint(origin), LocalFrameViewBase::TriggerLayoutOrNot::No);
             }, [&layoutViewportRect](FloatRect overrideRect) {
                 layoutViewportRect = overrideRect;
             }
@@ -910,15 +911,15 @@ void AsyncScrollingCoordinator::reconcileScrollingState(LocalFrameView& frameVie
 
     FloatRect insetClipLayerRect;
     if (insetClipLayer) {
-        insetClipLayerRect = LocalFrameView::insetClipLayerRect(scrollPosition, frameView.totalContentsSize(), obscuredContentInsets, frameView.sizeForVisibleContent());
+        insetClipLayerRect = LocalFrameViewBase::insetClipLayerRect(scrollPosition, frameView.totalContentsSize(), obscuredContentInsets, frameView.sizeForVisibleContent());
         insetClipLayerRect.move(frameView.insetForLeftScrollbarSpace(), 0);
         insetClipLayer->setSize(insetClipLayerRect.size());
     }
     FloatPoint positionForContentsLayer = frameView.positionForRootContentLayer();
     
-    FloatPoint positionForHeaderLayer = FloatPoint(scrollPositionForFixed.x(), LocalFrameView::yPositionForHeaderLayer(scrollPosition, obscuredContentInsets.top()));
+    FloatPoint positionForHeaderLayer = FloatPoint(scrollPositionForFixed.x(), LocalFrameViewBase::yPositionForHeaderLayer(scrollPosition, obscuredContentInsets.top()));
     FloatPoint positionForFooterLayer = FloatPoint(scrollPositionForFixed.x(),
-        LocalFrameView::yPositionForFooterLayer(scrollPosition, obscuredContentInsets.top(), frameView.totalContentsSize().height(), frameView.footerHeight()));
+        LocalFrameViewBase::yPositionForFooterLayer(scrollPosition, obscuredContentInsets.top(), frameView.totalContentsSize().height(), frameView.footerHeight()));
 
     if (scrollType == ScrollType::Programmatic || scrollingLayerPositionAction == ScrollingLayerPositionAction::Set) {
         reconcileScrollPosition(frameView, ScrollingLayerPositionAction::Set);
@@ -953,7 +954,7 @@ void AsyncScrollingCoordinator::reconcileScrollingState(LocalFrameView& frameVie
     }
 }
 
-void AsyncScrollingCoordinator::reconcileScrollPosition(LocalFrameView& frameView, ScrollingLayerPositionAction scrollingLayerPositionAction)
+void AsyncScrollingCoordinator::reconcileScrollPosition(LocalFrameViewBase& frameView, ScrollingLayerPositionAction scrollingLayerPositionAction)
 {
 #if PLATFORM(IOS_FAMILY)
     // Doing all scrolling like this (UIScrollView style) would simplify code.
@@ -965,7 +966,7 @@ void AsyncScrollingCoordinator::reconcileScrollPosition(LocalFrameView& frameVie
     else
         scrollContainerLayer->syncBoundsOrigin(frameView.scrollPosition());
 #else
-    // This uses scrollPosition because the root content layer accounts for scrollOrigin (see LocalFrameView::positionForRootContentLayer()).
+    // This uses scrollPosition because the root content layer accounts for scrollOrigin (see LocalFrameViewBase::positionForRootContentLayer()).
     RefPtr scrolledContentsLayer = scrolledContentsLayerForFrameView(frameView);
     if (!scrolledContentsLayer)
         return;
@@ -1067,7 +1068,7 @@ void AsyncScrollingCoordinator::reconcileViewportConstrainedLayerPositions(std::
         stateTree->reconcileViewportConstrainedLayerPositions(scrollingNodeID, viewportRect, action);
 }
 
-void AsyncScrollingCoordinator::ensureRootStateNodeForFrameView(LocalFrameView& frameView)
+void AsyncScrollingCoordinator::ensureRootStateNodeForFrameView(LocalFrameViewBase& frameView)
 {
     ASSERT(frameView.scrollingNodeID());
     if (stateNodeForScrollableArea(frameView))
@@ -1076,7 +1077,7 @@ void AsyncScrollingCoordinator::ensureRootStateNodeForFrameView(LocalFrameView& 
     // For non-main frames, it is only possible to arrive in this function from
     // RenderLayerCompositor::updateBacking where the node has already been created.
     ASSERT(frameView.frame().isMainFrame());
-    insertNode(frameView.frame().rootFrame().frameID(), ScrollingNodeType::MainFrame, *frameView.scrollingNodeID(), { }, 0);
+    insertNode(*frameView.rootFrameID(), ScrollingNodeType::MainFrame, *frameView.scrollingNodeID(), { }, 0);
 }
 
 void AsyncScrollingCoordinator::setNodeLayers(ScrollingNodeID nodeID, const NodeLayers& nodeLayers)
@@ -1109,7 +1110,7 @@ void AsyncScrollingCoordinator::setNodeLayers(ScrollingNodeID nodeID, const Node
         stickyNode->setViewportAnchorLayer(nodeLayers.viewportAnchorLayer.get());
 }
 
-void AsyncScrollingCoordinator::setFrameScrollingNodeState(ScrollingNodeID nodeID, const LocalFrameView& frameView)
+void AsyncScrollingCoordinator::setFrameScrollingNodeState(ScrollingNodeID nodeID, const LocalFrameViewBase& frameView)
 {
     RefPtr stateNode = stateNodeForNodeID(nodeID);
     ASSERT(stateNode);
@@ -1140,7 +1141,7 @@ void AsyncScrollingCoordinator::setFrameScrollingNodeState(ScrollingNodeID nodeI
     else
         frameScrollingNode->setOverrideVisualViewportSize(std::nullopt);
 
-    auto visualViewportIsSmallerThanLayoutViewport = [](const LocalFrameView& frameView) {
+    auto visualViewportIsSmallerThanLayoutViewport = [](const LocalFrameViewBase& frameView) {
         auto layoutViewport = frameView.layoutViewportRect();
         auto visualViewport = frameView.visualViewportRect();
         return visualViewport.width() < layoutViewport.width() || visualViewport.height() < layoutViewport.height();

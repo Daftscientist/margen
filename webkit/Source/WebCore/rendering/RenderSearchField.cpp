@@ -121,7 +121,7 @@ void RenderSearchField::showPopup()
     FloatPoint absTopLeft = localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms);
     IntRect absBounds = absoluteBoundingBoxRectIgnoringTransforms();
     absBounds.setLocation(roundedIntPoint(absTopLeft));
-    protect(protect(m_searchPopup)->popupMenu())->show(absBounds, protect(view().frameView()), -1);
+    viewHost().showPopupMenu(*protect(protect(m_searchPopup)->popupMenu()), absBounds, -1);
 }
 
 void RenderSearchField::hidePopup()
