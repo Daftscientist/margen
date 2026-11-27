@@ -54,7 +54,6 @@ Ref<CustomElementRegistry> CustomElementRegistry::create(ScriptExecutionContext&
 CustomElementRegistry::CustomElementRegistry(ScriptExecutionContext& scriptExecutionContext, WindowServices& window)
     : ContextDestructionObserver(&scriptExecutionContext)
     , m_window(window.eventTarget())
-    , m_windowServices(&window)
 {
 }
 
@@ -67,7 +66,7 @@ CustomElementRegistry::~CustomElementRegistry() = default;
 
 Document* CustomElementRegistry::document() const
 {
-    return m_window ? m_windowServices->eventView().eventDocument() : nullptr;
+    return m_window ? dynamicDowncast<Document>(m_window->scriptExecutionContext()) : nullptr;
 }
 
 void CustomElementRegistry::addToScopedCustomElementRegistryMap(Element& element, CustomElementRegistry& registry)

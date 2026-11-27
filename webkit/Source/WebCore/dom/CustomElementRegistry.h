@@ -90,7 +90,6 @@ private:
     static WeakHashMap<Element, Ref<CustomElementRegistry>, WeakPtrImplWithEventTargetData>& NODELETE scopedCustomElementRegistryMap();
 
     WeakPtr<EventTarget, WeakPtrImplWithEventTargetData> m_window;
-    WindowServices* m_windowServices { nullptr }; // Borrowed while m_window is alive.
 };
 
 }
