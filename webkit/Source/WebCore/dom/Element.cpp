@@ -1357,8 +1357,7 @@ void Element::scrollTo(const ScrollToOptions& options, ScrollClamping clamping, 
         if (!window)
             return;
 
-        if (RefPtr host = document->host())
-            host->scrollWindowTo(options, clamping, snapPointSelectionMethod, originalScrollDelta);
+        window->scrollTo(options, clamping, snapPointSelectionMethod, originalScrollDelta);
         return;
     }
 
