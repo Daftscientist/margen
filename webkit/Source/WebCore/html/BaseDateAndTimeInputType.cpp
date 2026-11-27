@@ -542,8 +542,8 @@ void BaseDateAndTimeInputType::handleFocusEvent(Node* oldFocusedNode, FocusDirec
         // If the element received focus when going backwards, advance the focus one more time
         // so that this element no longer has focus. In this case, one of the children should
         // not be focused as the element is losing focus entirely.
-        if (auto* interaction = element()->document().interaction())
-            interaction->advanceFocus(direction, nullptr, false);
+        if (RefPtr host = element()->document().pageHost())
+            host->interaction().advanceFocus(direction, nullptr, false);
 
     } else {
         // If the element received focus in any other direction, transfer focus to the first focusable child.
