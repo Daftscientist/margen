@@ -32,7 +32,6 @@
 #include "StyleComputedStyle.h"
 #include "StyleResolver.h"
 #include "Text.h"
-#include "TextManipulationController.h"
 #include "TextNodeTraversal.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>

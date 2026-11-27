@@ -65,7 +65,6 @@
 #include "RenderObjectInlines.h"
 #include "RenderTextControlSingleLine.h"
 #include "RenderTheme.h"
-#include "ResourceLoadObserver.h"
 #include "ScopedEventQueue.h"
 #include "SearchInputType.h"
 #include "Settings.h"
@@ -1504,10 +1503,8 @@ ExceptionOr<void> HTMLInputElement::setSize(unsigned size)
 
 void HTMLInputElement::logUserInteraction()
 {
-    if (!document().boundHost())
-        return;
-    if (RefPtr mainFrameDocument = document().boundHost()->mainFrameDocument())
-        ResourceLoadObserver::singleton().logUserInteractionWithReducedTimeResolution(*mainFrameDocument);
+    if (RefPtr host = document().boundHost())
+        host->logUserInteractionWithReducedTimeResolution();
 }
 
 void HTMLInputElement::setAutofilled(bool autoFilled)

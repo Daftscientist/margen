@@ -54,7 +54,6 @@
 #include "HTMLDocument.h"
 
 #include "CSSPropertyNames.h"
-#include "CookieJar.h"
 #include "DocumentQuirks.h"
 #include "DocumentSettingsValues.h"
 #include "DocumentType.h"

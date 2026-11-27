@@ -46,9 +46,8 @@
 #include "RegistrableDomain.h"
 #include "RenderImage.h"
 #include "ResourceRequest.h"
-#include "SVGImage.h"
+#include "DocumentUIClient.h"
 #include "SecurityOrigin.h"
-#include "SecurityPolicy.h"
 #include "Settings.h"
 
 #include "SystemPreviewInfo.h"
@@ -660,7 +659,9 @@ bool isEnterKeyKeydownEvent(Event& event)
 
 bool shouldProhibitLinks(Element* element)
 {
-    return isInSVGImage(element);
+    ASSERT(element);
+    auto* host = element->document().pageHost();
+    return host && host->uiClient().isSVGImageChromeClient();
 }
 
 bool HTMLAnchorElement::willRespondToMouseClickEventsWithEditability(Editability editability) const

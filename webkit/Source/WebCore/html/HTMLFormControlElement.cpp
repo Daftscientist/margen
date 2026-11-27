@@ -41,7 +41,6 @@
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderBox.h"
 #include "RenderTheme.h"
-#include "ScriptTrackingPrivacyCategory.h"
 #include "SelectionRestorationMode.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"

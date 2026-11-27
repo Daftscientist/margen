@@ -26,7 +26,6 @@
 #include "Document.h"
 #include "ElementInlines.h"
 #include "HTMLNames.h"
-#include "TextResourceDecoder.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
