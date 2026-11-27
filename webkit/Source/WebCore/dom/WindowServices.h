@@ -16,13 +16,14 @@
 
 namespace WebCore {
 
-class Document;
+class Document; class Event;
 class CloseWatcherManager; class CustomElementRegistry; class DOMSelection; class EventTarget; class Performance; class VisualViewport;
 class WindowServices : public WTF::AbstractRefCounted {
 public:
     virtual ~WindowServices() = default;
     virtual EventTarget& eventTarget() = 0;                         // the window as an event target (dispatch, listeners)
     virtual void dispatchLoadEvent() = 0;
+    virtual void dispatchEvent(Event&, EventTarget* target) = 0; // Document::dispatchWindowEvent
     virtual void willDetachDocumentFromFrame() = 0;
     virtual void frameDestroyed() = 0;
     virtual void resetUnlessSuspendedForDocumentSuspension() = 0;
