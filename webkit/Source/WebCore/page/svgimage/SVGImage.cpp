@@ -70,6 +70,8 @@
 
 namespace WebCore {
 
+WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGImageChromeClient);
+
 SVGImage::SVGImage(ImageObserver* observer)
     : Image(observer)
     , m_startAnimationTimer(*this, &SVGImage::startAnimationTimerFired)
