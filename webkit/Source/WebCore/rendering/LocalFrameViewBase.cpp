@@ -1443,10 +1443,8 @@ Color LocalFrameViewBase::documentBackgroundColor() const
     // Return invalid Color objects whenever there is insufficient information.
     RefPtr backgroundDocument = [&] {
 #if ENABLE(FULLSCREEN_API)
-        if (RefPtr page = m_frame->page()) {
-            if (auto* fullscreenDocument = page->outermostFullscreenDocument())
-                return fullscreenDocument;
-        }
+        if (auto* fullscreenDocument = host().outermostFullscreenDocument())
+            return fullscreenDocument;
 #endif
         return this->document();
     }();
@@ -1467,11 +1465,7 @@ Color LocalFrameViewBase::documentBackgroundColor() const
 
 #if ENABLE(FULLSCREEN_API)
     Color fullscreenBackgroundColor = [&] () -> Color {
-        RefPtr documentFullscreen = backgroundDocument->fullscreenIfExists();
-        if (!documentFullscreen)
-            return { };
-
-        RefPtr fullscreenElement = documentFullscreen->fullscreenElement();
+        RefPtr fullscreenElement = host().fullscreenElement(*backgroundDocument);
         if (!fullscreenElement)
             return { };
 
