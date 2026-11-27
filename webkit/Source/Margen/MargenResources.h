@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace Margen {
@@ -19,8 +20,11 @@ struct ResourceRequestInfo {
 
 struct ResourceResponseData {
     std::vector<uint8_t> data;
+    // The Content-Type value: a media type, optionally with parameters ("text/css; charset=utf-8").
     std::string mimeType;
     int status { 200 };
+    // Further response headers (for example X-Content-Type-Options). Content-Type comes from mimeType.
+    std::vector<std::pair<std::string, std::string>> headers;
 };
 
 using ResourceProviderFunction = std::function<bool(const ResourceRequestInfo&, ResourceResponseData&)>;

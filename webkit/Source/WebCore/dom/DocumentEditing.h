@@ -35,6 +35,7 @@ public:
     virtual void didUpdateTextManipulationContent(Text&) = 0;
     // DOM mutation notifications (Document, ContainerNode, CharacterData, Range)
     virtual void nodeWillBeRemoved(Node&) = 0;                      // FrameSelection + DragCaretController
+    virtual void nodeWillBeMoved(Node&) = 0;                        // FrameSelection only
     virtual void textWasReplaced(CharacterData&, unsigned offset, unsigned oldLength, unsigned newLength) = 0;
     virtual void updateFromAssociatedLiveRange() = 0;
     virtual void willBeRemovedFromFrame() = 0;                      // selection + editor clear

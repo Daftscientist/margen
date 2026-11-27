@@ -34,7 +34,7 @@
 namespace WebCore {
 
 class CachedSVGDocument;
-class CachedResourceLoader;
+class ResourceRequester;
 struct ResourceLoaderOptions;
 
 class CachedSVGDocumentReference final : public CachedSVGDocumentClient, public RefCounted<CachedSVGDocumentReference> {
@@ -48,7 +48,7 @@ public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
 
-    void load(CachedResourceLoader&, const ResourceLoaderOptions&);
+    void load(ResourceRequester&, const ResourceLoaderOptions&);
     bool loadRequested() const { return m_loadRequested; }
 
     CachedSVGDocument* document() { return m_document.get(); }

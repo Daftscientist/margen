@@ -16,6 +16,7 @@
 #include <wtf/MonotonicTime.h>
 #include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/Seconds.h>
+#include <wtf/WeakHashSet.h>
 #include <WebCore/FrameIdentifier.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/BoxExtents.h>
@@ -31,9 +32,11 @@ namespace WebCore {
 
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
+enum class LayoutOptions : uint8_t;
 enum class FilterRenderingMode : uint8_t;
 
 enum class ScrollbarStyle : uint8_t;
+class ContainerNode; class LocalFrameViewLayoutContext;
 class Frame; class GraphicsLayer; class GraphicsLayerFactory; class HTMLFrameOwnerElement; class LocalFrameViewBase;
 class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
 class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
@@ -44,15 +47,15 @@ public:
     virtual float documentToAbsoluteScaleFactor() const = 0;
     virtual DoublePoint absoluteToDocumentPoint(DoublePoint point) const = 0;
     virtual DoublePoint documentToClientPoint(DoublePoint point) const = 0;
-    virtual FloatSize documentToClientOffset() const = 0;
     virtual FloatPoint clientToLayoutViewportPoint(FloatPoint point) const = 0;
     virtual FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const = 0;
-    virtual bool needsLayout() const = 0;
 #if ASSERT_ENABLED
     virtual bool layerAccessPrevented() const = 0;
     virtual void setLayerAccessPrevented(bool) = 0;
 #endif
     // frame tree
+    virtual void forceLayout() = 0;
+    virtual LayoutPoint scrollPositionRespectingCustomFixedPosition() const = 0;
     virtual bool isMainFrame() const = 0;
     virtual bool isRootFrame() const = 0;
     virtual std::optional<FrameIdentifier> frameID() const = 0;
@@ -130,6 +133,33 @@ public:
     // hit testing helpers that need the frame
     virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const = 0;
     virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;
+
+    // Local document view operations; P6 owns their implementation extraction.
+    virtual LocalFrameViewLayoutContext& layoutContext() = 0;
+    virtual bool isPainting() const = 0;
+    virtual bool needsLayout() const = 0;
+    virtual void willRecalcStyle() = 0;
+    virtual void styleAndRenderTreeDidChange() = 0;
+    virtual void viewportContentsChanged() = 0;
+    virtual void updateBaseBackgroundColorIfNecessary() = 0;
+    virtual void flushAnyPendingPostLayoutTasks() = 0;
+    virtual void willDestroyRenderTree() = 0;
+    virtual void didDestroyRenderTree() = 0;
+    virtual void fireLayoutRelatedMilestonesIfNeeded() = 0;
+    virtual bool isVisuallyNonEmpty() const = 0;
+    virtual bool hasEverPainted() const = 0;
+    virtual const WeakHashSet<ScrollableArea>* scrollableAreas() const = 0;
+    virtual const WeakHashSet<ScrollableArea>* scrollableAreasForAnimatedScroll() const = 0;
+    virtual void adjustScrollAnchoringPositionForScrollableAreas() = 0;
+    virtual ScrollableArea* scrollableAreaForNode(ContainerNode& node) = 0;
+    virtual void invalidateScrollbarsForAllScrollableAreas() = 0;
+    virtual void setIsInWindow(bool value) = 0;
+    virtual float absoluteToDocumentScaleFactor(std::optional<float> zoom) const = 0;
+    virtual FloatSize documentToClientOffset() const = 0;
+    virtual FloatRect absoluteToDocumentRect(FloatRect rect, std::optional<float> zoom) const = 0;
+    virtual FloatRect documentToClientRect(FloatRect rect) const = 0;
+    virtual bool isTransparent() const = 0;
+    virtual void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> = { }) = 0;
 };
 
 } // namespace WebCore

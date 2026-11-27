@@ -135,13 +135,8 @@ std::optional<DateComponents> MonthInputType::setMillisecondToDateComponents(dou
     return DateComponents::fromMonthsSinceEpoch(value);
 }
 
-void MonthInputType::handleDOMActivateEvent(Event&)
-{
-}
-
-void MonthInputType::showPicker()
-{
-}
+// Margen: upstream overrides handleDOMActivateEvent and showPicker with empty bodies for month (only Cocoa has a
+// month picker). They are removed so BaseDateAndTimeInputType raises the host picker request, like for date.
 
 bool MonthInputType::isValidFormat(OptionSet<DateTimeFormatValidationResults> results) const
 {

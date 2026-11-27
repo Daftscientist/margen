@@ -80,6 +80,8 @@ public:
     virtual bool isScrollView() const { return false; }
     virtual bool isRenderLayer() const { return false; }
     virtual bool isListBox() const { return false; }
+    // Margen: the owning page keeps overlay scrollbars hidden (non-interactive rendering); new scrollbars start hidden.
+    virtual bool overlayScrollbarsLockedHiddenByPage() const { return false; }
 
     WEBCORE_EXPORT void beginKeyboardScroll(const KeyboardScroll& scrollData);
     WEBCORE_EXPORT void endKeyboardScroll(bool);

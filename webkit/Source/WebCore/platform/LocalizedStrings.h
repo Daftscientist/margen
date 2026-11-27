@@ -253,6 +253,7 @@ namespace WebCore {
     String AXDateFieldMonthText();
     String AXDateFieldDayText();
     String AXDateFieldYearText();
+    String AXDateFieldWeekText();
     String AXTimeFieldHourText();
     String AXTimeFieldMinuteText();
     String AXTimeFieldSecondText();

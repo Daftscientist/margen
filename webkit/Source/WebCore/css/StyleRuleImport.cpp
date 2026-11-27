@@ -23,11 +23,11 @@
 #include "StyleRuleImport.h"
 
 #include "CSSStyleSheet.h"
+#include "Document.h"
 #include "CachedCSSStyleSheet.h"
 #include "CachedResourceRequest.h"
 #include "CachedResourceRequestInitiatorTypes.h"
-#include "DocumentPage.h"
-#include "DocumentResourceLoader.h"
+#include "ResourceRequester.h"
 #include "MediaList.h"
 #include "MediaQueryParserContext.h"
 #include "SecurityOrigin.h"
@@ -111,8 +111,8 @@ void StyleRuleImport::requestStyleSheet()
     CheckedPtr document = m_parentStyleSheet->singleOwnerDocument();
     if (!document)
         return;
-    RefPtr page = document->page();
-    if (!page)
+    RefPtr host = document->host();
+    if (!host)
         return;
 
     URL absURL;
@@ -134,7 +134,7 @@ void StyleRuleImport::requestStyleSheet()
 
     // FIXME: Skip Content Security Policy check when stylesheet is in a user agent shadow tree.
     // See <https://bugs.webkit.org/show_bug.cgi?id=146663>.
-    CachedResourceRequest request(WTF::move(absURL), CachedResourceLoader::defaultCachedResourceOptions(), std::nullopt, String(m_parentStyleSheet->charset()));
+    CachedResourceRequest request(WTF::move(absURL), ResourceRequester::defaultOptions(), std::nullopt, String(m_parentStyleSheet->charset()));
     request.setInitiatorType(cachedResourceRequestInitiatorTypes().css);
     if (m_cachedSheet)
         protect(m_cachedSheet)->removeClient(protect(m_styleSheetClient));
@@ -157,12 +157,12 @@ void StyleRuleImport::requestStyleSheet()
 
         request.setOptions(WTF::move(options));
 
-        m_cachedSheet = protect(document->cachedResourceLoader())->requestUserCSSStyleSheet(*page, WTF::move(request));
+        m_cachedSheet = protect(document->resourceRequester())->requestUserCSSStyleSheet(WTF::move(request));
     } else {
         auto options = request.options();
         options.loadedFromOpaqueSource = m_parentStyleSheet->loadedFromOpaqueSource();
         request.setOptions(WTF::move(options));
-        if (auto result = protect(document->cachedResourceLoader())->requestCSSStyleSheet(WTF::move(request)))
+        if (auto result = protect(document->resourceRequester())->requestCSSStyleSheet(WTF::move(request)))
             m_cachedSheet = WTF::move(result.value());
         else
             m_cachedSheet = nullptr;

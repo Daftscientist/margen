@@ -29,7 +29,7 @@
 
 namespace WebCore {
 
-class CachedResourceLoader;
+class ResourceRequester;
 class FilterOperation;
 struct ResourceLoaderOptions;
 
@@ -55,7 +55,7 @@ struct FilterReference {
     // FIXME: This only needs to return true for graphs that include ConvolveMatrix, DisplacementMap, Morphology and possibly Lighting. https://bugs.webkit.org/show_bug.cgi?id=171753
     constexpr bool shouldBeRestrictedBySecurityOrigin() const { return true; }
 
-    void loadExternalDocumentIfNeeded(CachedResourceLoader&, const ResourceLoaderOptions&);
+    void loadExternalDocumentIfNeeded(ResourceRequester&, const ResourceLoaderOptions&);
 
     // Override's operator-> to allow it to be used in generic contexts with filter functions.
     const FilterReference* operator->() const { return this; }

@@ -2174,6 +2174,12 @@ static bool NODELETE recompositeChangeRequiresChildrenGeometryUpdate(const Style
 
 void RenderLayerCompositor::layerGainedCompositedScrollableOverflow(RenderLayer& layer)
 {
+    // Margen: canUseCompositedScrolling() follows asyncOverflowScrollingEnabled, not whether this layer can be
+    // composited at all. Forcing a backing here when it cannot (accelerated compositing disabled) leaves a layer
+    // that paintLayer() skips as "painted elsewhere" until a later full compositing update happens to drop it.
+    if (!canBeComposited(layer))
+        return;
+
     RequiresCompositingData queryData;
     queryData.layoutUpToDate = LayoutUpToDate::No;
 

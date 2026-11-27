@@ -38,6 +38,7 @@ public:
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
+    bool hasPage() const final;
     std::optional<PageIdentifier> pageID() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
     Document* parentDocument() const final;
@@ -110,6 +111,9 @@ public:
     const ViewportArguments* overrideViewportArguments() const final;
     UserInterfaceLayoutDirection userInterfaceLayoutDirection() const final;
     std::optional<Seconds> customHTMLTokenizerTimeDelay() const final;
+    Function<void()> suspendMemoryCacheClientCalls() final;
+    void timelineControllerMaximumAnimationFrameRateDidChange(AnimationTimelinesController&) final;
+    void animationDidFinishForElement(Element&) final;
     void scheduleRenderingUpdate(OptionSet<RenderingUpdateStep> arg0) final;
     void invalidateContentEventRegionsIfNeeded(InvalidateContentEventRegionsReason arg0) final;
     void didFinishLoadingImageForElement(HTMLImageElement& arg0) final;
@@ -117,6 +121,23 @@ public:
     void updateIsPlayingMedia() final;
     MediaProducerMutedStateFlags mutedState() const final;
     void addConsoleMessage(MessageSource arg0, MessageLevel arg1, const String& arg2) final;
+    bool isDescendantOfFrameOwnerContent(const HTMLFrameOwnerElement&) const final;
+    Document* openerDocument() const final;
+    bool hasProvisionalDocumentLoader() const final;
+    bool isInFinishedLoadingOfEmptyDocument() const final;
+    std::optional<MonotonicTime> documentLoadStartTime() const final;
+    void documentURLOrOriginDidChange() final;
+    void addPaintPendingMilestones(OptionSet<LayoutMilestone>) final;
+    bool scrollToFragment(const URL&) final;
+    String mainFrameURLFragment() const final;
+    bool userDidInteractWithPage() const final;
+    bool defersLoading() const final;
+    bool shouldDeferResizeEvents() const final;
+    bool shouldDeferScrollEvents() const final;
+    void updateStyleAfterChangeInEnvironment() final;
+    void eventTrackingRegionsChanged() final;
+    void didChangeEventHandlers() final;
+    bool useElevatedUserInterfaceLevel() const final;
     float pageZoomFactor() const final;
     float textZoomFactor() const final;
     float frameScaleFactor() const final;
@@ -128,6 +149,7 @@ public:
     AtomString mediaType() const final;
     IntSize layoutSizeForMediaQueries() const final;
     Widget* screenQueryWidget() const final;
+    std::optional<Widget*> localMainFrameScreenQueryWidget() const final;
     FloatSize screenSize() const final;
     std::optional<PointerCharacteristics> primaryPointingDevice() const final;
     OptionSet<PointerCharacteristics> allPointingDevices() const final;
@@ -143,6 +165,7 @@ public:
     bool shouldBuildInteractionRegions() const final;
     std::optional<FramesPerSecond> displayNominalFramesPerSecond() const final;
     std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond() const final;
+    std::optional<FramesPerSecond> preferredRenderingUpdateFramesPerSecond(OptionSet<PreferredRenderingUpdateOption>) const final;
     Seconds preferredRenderingUpdateInterval() const final;
     bool imageAnimationEnabled() const final;
     RefPtr<PopupMenu> createPopupMenu(PopupMenuClient& arg0) const final;
@@ -220,6 +243,25 @@ public:
     bool hasPointerCapture(Element& arg0, PointerID arg1) final;
     void elementWasRemoved(Element& arg0) final;
     bool scrollRectToVisible(const LayoutRect& arg0, const RenderObject& arg1, bool arg2, const ScrollRectToVisibleOptions& arg3) final;
+#if ENABLE(ORIENTATION_EVENTS)
+    IntDegrees orientation() const final;
+#endif
+#if PLATFORM(IOS_FAMILY) && ENABLE(DEVICE_ORIENTATION)
+    DeviceOrientationUpdateProvider* deviceOrientationUpdateProvider() const final;
+#endif
+#if ENABLE(FULLSCREEN_API)
+    Document* outermostFullscreenDocument() const final;
+#endif
+#if ENABLE(APP_HIGHLIGHTS)
+    HighlightVisibility appHighlightsVisibility() const final;
+#endif
+#if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
+    bool shouldUpdateCaptureAfterVisibilityChange() const final;
+#endif
+#if ENABLE(MEDIA_STREAM)
+    void checkDocumentForVoiceActivity(Document& document) final;
+#endif
+
 private:
     LocalFrame& m_frame;
     WeakHashSet<Document, WeakPtrImplWithEventTargetData> m_boundDocuments;

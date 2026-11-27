@@ -20,6 +20,7 @@ public:
     void removeTextManipulationNode(Node&) final;
     void didUpdateTextManipulationContent(Text&) final;
     void nodeWillBeRemoved(Node& arg0) final;
+    void nodeWillBeMoved(Node&) final;
     void textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3) final;
     void updateFromAssociatedLiveRange() final;
     void willBeRemovedFromFrame() final;

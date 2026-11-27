@@ -28,12 +28,9 @@
 
 #include "ContextDestructionObserverInlines.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "FontFace.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "ScriptExecutionContext.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -69,7 +66,7 @@ FontFaceSet::FontFaceSet(ScriptExecutionContext& context, CSSFontFaceSet& backin
     , m_backing(backing)
 {
     if (auto* document = dynamicDowncast<Document>(context)) {
-        if (document->frame())
+        if (document->hasHost())
             m_isDocumentLoaded = document->loadEventFinished() && !document->processingLoadEvent();
     }
 

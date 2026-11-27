@@ -1136,8 +1136,9 @@ int Viewer::runScript(const std::string& script)
             std::printf("pos %g %g\n", sx, sy);
             continue;
         } else if (command == "pick") {
-            // Test hook: open a date/time popup as if the engine had asked for it (the engine raises no request
-            // for month and week inputs). pick TYPE VALUE|- X Y W H [MIN MAX STEP]
+            // Test hook: open a date/time popup as if the engine had asked for it, without needing an input in
+            // the page (the engine raises the same request for date, time, datetime-local, month and week
+            // inputs). pick TYPE VALUE|- X Y W H [MIN MAX STEP]
             std::string type, value;
             int px = 0, py = 0, pw = 0, ph = 0;
             double minimum = 0, maximum = 0, step = 0;
