@@ -51,6 +51,7 @@
 #include "FrameInlines.h"
 #include "FrameLoadRequest.h"
 #include "FrameLoader.h"
+#include "FormSubmission.h"
 #include "FrameSelection.h"
 #include "FrameSnapshotting.h"
 #include "HTMLFormControlElement.h"
