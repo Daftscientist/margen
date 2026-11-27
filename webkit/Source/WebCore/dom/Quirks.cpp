@@ -28,8 +28,6 @@
 
 #include "Attr.h"
 #include "ContainerNodeInlines.h"
-#include "Cookie.h"
-#include "CookieJar.h"
 #include "DNS.h"
 #include "DatasetDOMStringMap.h"
 #include "DeprecatedGlobalSettings.h"
@@ -69,6 +67,7 @@
 #include "UserAgent.h"
 #include "UserContentTypes.h"
 #include "UserScriptTypes.h"
+#include <wtf/CompletionHandler.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
@@ -2422,14 +2421,13 @@ void Quirks::clearLogoutSurvivingIdentityCookiesIfNeeded(const URL& fetchURL, in
         return;
 
     RefPtr host = document->host();
-    auto* cookieJar = host ? host->cookieJar() : nullptr;
-    if (!cookieJar)
+    if (!host)
         return;
 
     auto& documentURL = document->url();
     static constexpr std::array cookiesToDelete = { "__ssid"_s, "__cf_bm"_s, "anthropic-device-id"_s, "lastActiveOrg"_s, "activitySessionId"_s };
     for (auto& cookieName : cookiesToDelete)
-        cookieJar->deleteCookie(*document, documentURL, cookieName, [] { });
+        host->deleteCookie(*document, documentURL, cookieName, [] { });
 }
 
 bool Quirks::needsCustomUserAgentData() const
