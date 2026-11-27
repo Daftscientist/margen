@@ -6171,7 +6171,8 @@ bool Element::isInVisibilityAdjustmentSubtree() const
     if (!host)
         return false;
 
-    if (!host->hasEverSetVisibilityAdjustment())
+    auto* view = document().frameView();
+    if (!view || !view->host().hasEverSetVisibilityAdjustment())
         return false;
 
     auto lineageIsInAdjustmentSubtree = [this] {
