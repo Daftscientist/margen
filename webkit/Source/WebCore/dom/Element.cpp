@@ -4070,7 +4070,7 @@ void Element::updateFocusAppearance(SelectionRestorationMode, SelectionRevealMod
         VisibleSelection newSelection = VisibleSelection(firstPositionInOrBeforeNode(this));
         
         if (document().editing().shouldChangeSelection(newSelection)) {
-            document().editing().setSelection(newSelection, OptionSet { SetSelectionOption::CloseTyping, SetSelectionOption::ClearTypingStyle }, Element::defaultFocusTextStateChangeIntent(), CursorAlignOnScroll::IfNeeded, TextGranularity::CharacterGranularity);
+            document().editing().setSelection(newSelection, defaultSetSelectionOptions(), Element::defaultFocusTextStateChangeIntent(), defaultCursorAlignOnScroll, defaultSelectionGranularity);
             document().editing().revealSelection({ revealMode });
             return;
         }
