@@ -28,7 +28,7 @@
 #include "DeviceController.h"
 
 #include "DeviceClient.h"
-#include "LocalDOMWindow.h"
+#include "EventTarget.h"
 #include "Document.h"
 #include "SecurityOrigin.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -44,7 +44,7 @@ DeviceController::DeviceController()
 
 DeviceController::~DeviceController() = default;
 
-void DeviceController::addDeviceEventListener(LocalDOMWindow& window)
+void DeviceController::addDeviceEventListener(WindowServices& window)
 {
     bool wasEmpty = m_listeners.isEmpty();
     m_listeners.add(&window);
@@ -59,7 +59,7 @@ void DeviceController::addDeviceEventListener(LocalDOMWindow& window)
         protect(client())->startUpdating();
 }
 
-void DeviceController::removeDeviceEventListener(LocalDOMWindow& window)
+void DeviceController::removeDeviceEventListener(WindowServices& window)
 {
     m_listeners.remove(&window);
     m_lastEventListeners.remove(&window);
@@ -67,7 +67,7 @@ void DeviceController::removeDeviceEventListener(LocalDOMWindow& window)
         protect(client())->stopUpdating();
 }
 
-void DeviceController::removeAllDeviceEventListeners(LocalDOMWindow& window)
+void DeviceController::removeAllDeviceEventListeners(WindowServices& window)
 {
     m_listeners.removeAll(&window);
     m_lastEventListeners.removeAll(&window);
@@ -75,7 +75,7 @@ void DeviceController::removeAllDeviceEventListeners(LocalDOMWindow& window)
         protect(client())->stopUpdating();
 }
 
-bool DeviceController::hasDeviceEventListener(LocalDOMWindow& window) const
+bool DeviceController::hasDeviceEventListener(WindowServices& window) const
 {
     return m_listeners.contains(&window);
 }
@@ -83,9 +83,9 @@ bool DeviceController::hasDeviceEventListener(LocalDOMWindow& window) const
 void DeviceController::dispatchDeviceEvent(Event& event)
 {
     for (auto& listener : copyToVector(m_listeners.values())) {
-        RefPtr document = listener->document();
+        RefPtr document = listener->eventView().eventDocument();
         if (document && !document->activeDOMObjectsAreSuspended() && !document->activeDOMObjectsAreStopped())
-            listener->dispatchEvent(event);
+            listener->eventTarget().dispatchEvent(event);
     }
 }
 
@@ -97,10 +97,10 @@ void DeviceController::fireDeviceEvent()
     auto listenerVector = copyToVector(m_lastEventListeners.values());
     m_lastEventListeners.clear();
     for (auto& listener : listenerVector) {
-        RefPtr document = listener->document();
+        RefPtr document = listener->eventView().eventDocument();
         if (document && !document->activeDOMObjectsAreSuspended() && !document->activeDOMObjectsAreStopped()) {
             if (RefPtr lastEvent = getLastEvent())
-                listener->dispatchEvent(*lastEvent);
+                listener->eventTarget().dispatchEvent(*lastEvent);
         }
     }
 }

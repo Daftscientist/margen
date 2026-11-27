@@ -2553,3 +2553,28 @@ bool DeviceOrientationController::isActiveAt(Page* page)
 }
 
 } // namespace WebCore
+
+namespace WebCore {
+
+// Transitional page-facing overloads; the listener model retains only services.
+void DeviceController::addDeviceEventListener(LocalDOMWindow& window)
+{
+    addDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+void DeviceController::removeDeviceEventListener(LocalDOMWindow& window)
+{
+    removeDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+void DeviceController::removeAllDeviceEventListeners(LocalDOMWindow& window)
+{
+    removeAllDeviceEventListeners(DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+bool DeviceController::hasDeviceEventListener(LocalDOMWindow& window) const
+{
+    return hasDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+} // namespace WebCore
