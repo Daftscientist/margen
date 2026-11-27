@@ -10,5 +10,6 @@ public:
     std::unique_ptr<AXNotificationSink> createAXSink(Document&) final;
     Ref<ResourceRequester> createResourceRequester(Document&, DocumentHost*) final;
     RefPtr<WindowServices> createWindow(Document&) final;
+    void removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest&) final;
 };
 }

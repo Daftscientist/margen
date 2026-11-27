@@ -59,6 +59,7 @@ public:
     virtual const ResourceResponse* documentResponse(const Document&) const = 0;
     virtual bool belongsToPage(const Page*) const = 0;
     virtual bool locationChangePending() const = 0;
+    virtual void logUserInteractionWithReducedTimeResolution() = 0;
     virtual Document* topDocument() const = 0;
     virtual bool isProhibitedSelfReference(const URL&) const = 0;
     virtual void sendPing(URL&&, const URL&) = 0;

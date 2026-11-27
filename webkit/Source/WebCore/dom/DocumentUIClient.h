@@ -28,6 +28,7 @@ class DocumentUIClient {
 public:
     virtual ~DocumentUIClient() = default;
     virtual bool hasValidationMessageClient() const = 0;
+    virtual bool isSVGImageChromeClient() const = 0;
     virtual void animationDidFinishForElement(Element&) = 0;
     // form-control UI
     virtual RefPtr<PopupMenu> createPopupMenu(PopupMenuClient&) const = 0;

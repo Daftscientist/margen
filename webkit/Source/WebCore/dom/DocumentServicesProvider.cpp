@@ -162,6 +162,8 @@ public:
         return requester;
     }
     RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
+    // The standalone DOM provider has no resource cache.
+    void removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest&) final { }
 };
 DocumentServicesProvider* registeredProvider;
 unsigned pageCount;

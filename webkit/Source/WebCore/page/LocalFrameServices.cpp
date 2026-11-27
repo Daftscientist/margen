@@ -58,6 +58,7 @@
 #include "MediaSessionManagerInterface.h"
 #endif
 
+#include "ResourceLoadObserver.h"
 #include "PingLoader.h"
 
 #include "PlatformStrategies.h"
@@ -191,6 +192,18 @@ RefPtr<StyleSheetContents> LocalFrameServices::restoreParsedStyleSheet(CachedCSS
 {
     return sheet.restoreParsedStyleSheet(context, policy, m_frame.loader());
 }
+bool LocalFrameServices::isSVGImageChromeClient() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->chrome().client().isSVGImageChromeClient();
+}
+
+void LocalFrameServices::logUserInteractionWithReducedTimeResolution()
+{
+    if (RefPtr document = mainFrameDocument())
+        ResourceLoadObserver::singleton().logUserInteractionWithReducedTimeResolution(*document);
+}
+
 bool LocalFrameServices::hasValidationMessageClient() const { return m_frame.page() && m_frame.page()->validationMessageClient(); }
 bool LocalFrameServices::tabsToAllFormControls(const FocusEventData& data) const { return m_frame.eventHandler().tabsToAllFormControls(data); }
 
