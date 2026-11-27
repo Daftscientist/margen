@@ -701,11 +701,6 @@ void LocalFrameServices::didSetVisibilityAdjustment()
         page->didSetVisibilityAdjustment();
 }
 
-bool LocalFrameServices::hasEverSetVisibilityAdjustment() const
-{
-    auto* page = m_frame.page();
-    return page && page->hasEverSetVisibilityAdjustment();
-}
 
 bool LocalFrameServices::updateIntersectionObservations(IntersectionObserver& observer)
 {

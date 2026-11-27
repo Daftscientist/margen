@@ -65,6 +65,7 @@ public:
     virtual RenderWidget* ownerRenderer() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
+    virtual bool hasEverSetVisibilityAdjustment() const = 0;
     // page metrics and state
     virtual float deviceScaleFactor() const = 0;
     virtual float pageScaleFactor() const = 0;

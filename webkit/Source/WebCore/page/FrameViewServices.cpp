@@ -94,6 +94,12 @@ LayoutPoint FrameViewServices::scrollPositionRespectingCustomFixedPosition() con
     return { };
 }
 
+bool FrameViewServices::hasEverSetVisibilityAdjustment() const
+{
+    RefPtr page = m_view.frame().page();
+    return page && page->hasEverSetVisibilityAdjustment();
+}
+
 bool FrameViewServices::isMainFrame() const
 {
     return m_view.frame().isMainFrame();

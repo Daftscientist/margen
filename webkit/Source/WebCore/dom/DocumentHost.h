@@ -153,7 +153,6 @@ public:
     virtual void recordUserInteractionInAncestors(MonotonicTime) = 0;
     virtual void setUserDidInteractWithPageExcludingForcedUserGestures(bool) = 0;
     virtual void didSetVisibilityAdjustment() = 0;
-    virtual bool hasEverSetVisibilityAdjustment() const = 0;
 
     // --- page facts ---
     virtual PAL::SessionID sessionID() const = 0;

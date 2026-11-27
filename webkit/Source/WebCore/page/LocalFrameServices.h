@@ -92,7 +92,6 @@ public:
     void recordUserInteractionInAncestors(MonotonicTime) final;
     void setUserDidInteractWithPageExcludingForcedUserGestures(bool) final;
     void didSetVisibilityAdjustment() final;
-    bool hasEverSetVisibilityAdjustment() const final;
 
     bool updateIntersectionObservations(IntersectionObserver&) final;
     PAL::SessionID sessionID() const final;
