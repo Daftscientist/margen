@@ -28,15 +28,14 @@
 #include "DocumentMarkerController.h"
 
 #include "BoundaryPointInlines.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "DocumentMarkers.h"
-#include "DocumentView.h"
+#include "DocumentHost.h"
+#include "DocumentUIClient.h"
+#include "FrameViewHost.h"
+#include "LocalFrameViewBase.h"
 #include "FloatQuad.h"
 #include "FontCascadeInlines.h"
-#include "LocalFrame.h"
 #include "NodeTraversal.h"
-#include "Page.h"
 #include "RenderBlockFlow.h"
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
@@ -200,7 +199,7 @@ void DocumentMarkerController::filterMarkers(const SimpleRange& range, NOESCAPE 
 
 static void updateRenderedRectsForMarker(RenderedDocumentMarker& marker, Node& node)
 {
-    ASSERT(!node.document().view() || !node.document().view()->needsLayout());
+    ASSERT(!node.document().frameView() || !node.document().frameView()->host().needsLayout());
     marker.setUnclippedAbsoluteRects(boundingBoxes(RenderObject::absoluteTextQuads(makeSimpleRange(node, marker), RenderObject::BoundingRectBehavior::UseSelectionHeight)));
 }
 
@@ -214,8 +213,8 @@ void DocumentMarkerController::invalidateRectsForAllMarkers()
             marker.invalidate();
     }
 
-    if (RefPtr page = m_document->page())
-        page->chrome().client().didInvalidateDocumentMarkerRects();
+    if (RefPtr host = m_document->host())
+        host->uiClient().didInvalidateDocumentMarkerRects();
 }
 
 void DocumentMarkerController::invalidateRectsForMarkersInNode(Node& node)
@@ -229,18 +228,19 @@ void DocumentMarkerController::invalidateRectsForMarkersInNode(Node& node)
     for (auto& marker : *markers)
         marker.invalidate();
 
-    if (RefPtr page = m_document->page())
-        page->chrome().client().didInvalidateDocumentMarkerRects();
+    if (RefPtr host = m_document->host())
+        host->uiClient().didInvalidateDocumentMarkerRects();
 }
 
 static void updateMainFrameLayoutIfNeeded(Document& document)
 {
-    RefPtr localMainFrame = document.localMainFrame();
+    RefPtr host = document.host();
+    RefPtr localMainFrame = host ? host->mainFrameDocument() : nullptr;
     if (!localMainFrame)
         return;
 
-    if (RefPtr mainFrameView = localMainFrame->view())
-        mainFrameView->updateLayoutAndStyleIfNeededRecursive();
+    if (RefPtr mainFrameView = localMainFrame->frameView())
+        mainFrameView->host().updateLayoutAndStyleIfNeededRecursive();
 }
 
 
@@ -272,10 +272,10 @@ Vector<FloatRect> DocumentMarkerController::renderedRectsForMarkers(DocumentMark
         return result;
     ASSERT(!m_markers.isEmpty());
 
-    RefPtr frame = m_document->frame();
+    RefPtr frame = m_document->boundHost();
     if (!frame)
         return result;
-    RefPtr frameView = frame->view();
+    RefPtr frameView = frame->frameView();
     if (!frameView)
         return result;
 

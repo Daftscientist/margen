@@ -44,7 +44,6 @@
 #include <WebCore/FindOptions.h>
 #include <WebCore/FocusControllerTypes.h>
 #include <WebCore/FontSelectorClient.h>
-#include <WebCore/FrameDestructionObserver.h>
 #include <WebCore/FrameIdentifier.h>
 #include <WebCore/HitTestSource.h>
 #include <WebCore/MutationObserverOptions.h>
@@ -392,11 +391,23 @@ class Document
     , public TreeScope
     , public ScriptExecutionContext
     , public FontSelectorClient
-    , public FrameDestructionObserver
     , public Supplementable<Document>
     , public Logger::Observer {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(Document, WEBCORE_EXPORT);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(Document);
+
+    // Lazily created by page-only accessors. DOM owns the lifetime through this
+    // interface so its constructor/destructor need no concrete runtime types.
+    class PageRuntimeData {
+    public:
+        virtual ~PageRuntimeData() = default;
+        virtual TextManipulationController* textManipulationControllerIfExists() const = 0;
+        virtual void titleElementTextChanged(Element&, bool newTitle, bool changedTitle) = 0;
+        virtual void clearFrameMemoryMonitor() = 0;
+        virtual void clearTextManipulationController() = 0;
+    };
+    class PageRuntimeDataImpl;
+    PageRuntimeDataImpl& ensurePageRuntimeData();
 public:
     USING_CAN_MAKE_WEAKPTR(EventTarget);
     USING_CAN_MAKE_CHECKEDPTR(ScriptExecutionContext);
@@ -414,9 +425,15 @@ public:
 
     virtual ~Document();
 
-    // FrameDestructionObserver.
-    void ref() const final { ContainerNode::ref(); }
-    void deref() const final { ContainerNode::deref(); }
+    void ref() const { ContainerNode::ref(); }
+    void deref() const { ContainerNode::deref(); }
+
+    // Page-layer compatibility accessor: the frame this document is bound to (null when unbound).
+    // Defined in page/FrameDestructionObserverInlines.h; lower layers use host()/hasHost().
+    inline LocalFrame* frame() const;
+    bool hasFrame() const { return !!m_frameBinding; }
+    // Unlike host(), the frame binding survives willDetachPage until detachFromFrame.
+    DocumentHost* boundHost() const { return m_frameBinding.get(); }
 
     // Nodes belonging to this document increase referencingNodeCount -
     // these are enough to keep the document from being destroyed, but
@@ -745,7 +762,7 @@ public:
     // auto is specified.
     WEBCORE_EXPORT void pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int& marginTop, int& marginRight, int& marginBottom, int& marginLeft);
 
-    inline CachedResourceLoader& cachedResourceLoader(); // Defined in DocumentResourceLoader.h
+    inline CachedResourceLoader& cachedResourceLoader(); // Page-layer compatibility; defined in DocumentResourceLoader.h.
 
     WEBCORE_EXPORT void didBecomeCurrentDocumentInFrame();
     void destroyRenderTree();
@@ -777,7 +794,8 @@ public:
 
     bool updateLayoutIfDimensionsOutOfDate(Element&, OptionSet<DimensionsCheck> = { DimensionsCheck::Width, DimensionsCheck::Height }, OptionSet<LayoutOptions> = { });
 
-    inline AXObjectCache* existingAXObjectCache() const;
+    // Page-layer compatibility accessors for the AX sink; defined in page/DocumentPageRuntime.cpp.
+    WEBCORE_EXPORT AXObjectCache* existingAXObjectCache() const;
     WEBCORE_EXPORT AXObjectCache* axObjectCache() const;
     void clearAXObjectCache();
 
@@ -989,20 +1007,29 @@ public:
     void createDOMWindow();
     void takeDOMWindowFrom(Document&);
 
-    ResourceRequester& resourceRequester();
-    AXNotificationSink* axSink() const;
-    AXNotificationSink* ensureAXSink() const;
-    WindowServices* windowServices() const;
-    EventTarget* windowEventTarget() const;
+    ResourceRequester& resourceRequester() { return m_resourceRequester ? *m_resourceRequester : ensureResourceRequester(); }
+    AXNotificationSink* axSink() const { return hasEverCreatedAnAXSink ? existingAXSinkSlow() : nullptr; }
+    WEBCORE_EXPORT AXNotificationSink* ensureAXSink() const;
+    WindowServices* windowServices() const { return m_window.get(); }
+    EventTarget* windowEventTarget() const { return m_window ? &m_window->eventTarget() : nullptr; }
     DocumentHost* host() const { return m_host.get(); }
+    // Page services remain reachable after hostWillDetachPage(), until Frame::detachFromPage().
+    DocumentHost* pageHost() const
+    {
+        auto* host = boundHost();
+        return host && host->hasPage() ? host : nullptr;
+    }
     bool hasHost() const { return !!m_host; }
     const StyleEnvironment* styleEnvironment() const { return m_host ? &m_host->styleEnvironment() : nullptr; }
     DocumentUIClient* uiClient() const { return m_host ? &m_host->uiClient() : nullptr; }
     DocumentInteraction* interaction() const { return m_host ? &m_host->interaction() : nullptr; }
-    LocalFrameViewBase* frameView() const { return m_host ? m_host->frameView() : nullptr; }
+    LocalFrameViewBase* frameView() const { return m_frameBinding ? m_frameBinding->frameView() : nullptr; }
     void attachToHost(DocumentHost& host) { m_host = host; }
+    // Frame binding (formerly FrameDestructionObserver). The bound frame delivers these explicitly.
+    void hostWillDetachPage();
+    void hostDestroyed();
 
-    LocalDOMWindow* window() const { return m_domWindow.get(); }
+    WEBCORE_EXPORT LocalDOMWindow* window() const; // Page-layer compatibility; defined in page/DocumentPageRuntime.cpp.
 
     inline bool hasBrowsingContext() const; // Defined in DocumentInlines.h.
 
@@ -1330,7 +1357,7 @@ public:
     bool NODELETE originAgentCluster() const;
     String agentClusterID() const final;
 
-    void queueTaskToDispatchEventOnWindow(LocalDOMWindow&, TaskSource, Ref<Event>&&);
+    void queueTaskToDispatchEventOnWindow(EventTarget& window, TaskSource, Ref<Event>&&);
     void dispatchPageshowEvent(PageshowEventPersistence);
     void dispatchPagehideEvent(PageshowEventPersistence);
     WEBCORE_EXPORT void dispatchPageswapEvent(CanTriggerCrossDocumentViewTransition);
@@ -1579,7 +1606,7 @@ public:
     WEBCORE_EXPORT void updateIsPlayingMedia();
 
 #if ENABLE(MEDIA_STREAM) && ENABLE(MEDIA_SESSION)
-    void processCaptureStateDidChange(Function<bool(const Page&)>&&, Function<bool(const RealtimeMediaSource&)>&&, MediaSessionAction);
+    void processCaptureStateDidChange(Function<bool(MediaProducerMutedStateFlags)>&&, Function<bool(const RealtimeMediaSource&)>&&, MediaSessionAction);
     void cameraCaptureStateDidChange();
     void microphoneCaptureStateDidChange();
     void screenshareCaptureStateDidChange();
@@ -1691,8 +1718,8 @@ public:
     void didRemoveInDocumentShadowRoot(ShadowRoot&);
     const WeakListHashSet<ShadowRoot, WeakPtrImplWithEventTargetData>& inDocumentShadowRoots() const LIFETIME_BOUND { return m_inDocumentShadowRoots; }
 
-    void attachToCachedFrame(CachedFrameBase&);
-    void detachFromCachedFrame(CachedFrameBase&);
+    void attachToCachedFrame(CachedFrameBase&); // Defined in page/DocumentPageRuntime.cpp.
+    void detachFromCachedFrame(CachedFrameBase&); // Defined in page/DocumentPageRuntime.cpp.
 
     ConstantPropertyMap& constantProperties() const;
 
@@ -1821,7 +1848,7 @@ public:
 #endif
 
     WEBCORE_EXPORT TextManipulationController& textManipulationController();
-    TextManipulationController* textManipulationControllerIfExists() { return m_textManipulationController.get(); }
+    TextManipulationController* textManipulationControllerIfExists() { return m_pageRuntimeData ? m_pageRuntimeData->textManipulationControllerIfExists() : nullptr; }
 
     bool NODELETE hasHighlight() const;
     HighlightRegistry* highlightRegistryIfExists() const { return m_highlightRegistry.get(); }
@@ -1947,7 +1974,10 @@ protected:
         Synthesized = 1 << 0,
         NonRenderedPlaceholder = 1 << 1
     };
+    // Page-layer entry point kept for the subclasses; defined in page/DocumentPageRuntime.cpp, delegates to the host constructor.
     WEBCORE_EXPORT Document(LocalFrame*, const Settings&, const URL&, DocumentClasses = { }, OptionSet<ConstructionFlag> = { }, std::optional<ScriptExecutionContextIdentifier> = std::nullopt);
+    struct HostConstruction { };
+    WEBCORE_EXPORT Document(HostConstruction, DocumentHost*, const Settings&, const URL&, DocumentClasses = { }, OptionSet<ConstructionFlag> = { }, std::optional<ScriptExecutionContextIdentifier> = std::nullopt);
 
     void clearXMLVersion() { m_xmlVersion = String(); }
 
@@ -1965,13 +1995,13 @@ private:
     friend class UnloadCountIncrementer;
 
     void updateTitleElement(Element& changingTitleElement);
-    void willDetachPage() final;
-    void frameDestroyed() final;
+    void bindToHost(DocumentHost*);
+    DocumentHost* boundHostIfCurrentDocument() const; // The bound frame, when this is its current document.
 
     void commonTeardown();
 
     WEBCORE_EXPORT Quirks& ensureQuirks();
-    WEBCORE_EXPORT CachedResourceLoader& ensureCachedResourceLoader();
+    WEBCORE_EXPORT ResourceRequester& ensureResourceRequester();
     WEBCORE_EXPORT ExtensionStyleSheets& ensureExtensionStyleSheets();
     WEBCORE_EXPORT DocumentMarkerController& ensureMarkers();
     VisitedLinkState& ensureVisitedLinkState();
@@ -2056,7 +2086,7 @@ private:
     void wheelOrTouchEventHandlersChanged(Node* = nullptr);
 
     HttpEquivPolicy httpEquivPolicy() const;
-    AXObjectCache* existingAXObjectCacheSlow() const;
+    AXNotificationSink* existingAXSinkSlow() const;
 
     bool shouldMaskURLForBindingsInternal(const URL&) const;
 
@@ -2115,13 +2145,14 @@ private:
     const std::unique_ptr<Quirks> m_quirks;
 
 
-    WeakPtr<DocumentHost> m_host;
-    RefPtr<LocalDOMWindow> m_domWindow;
+    WeakPtr<DocumentHost> m_host; // Services host; cleared when the frame detaches from its page.
+    WeakPtr<DocumentHost> m_frameBinding; // Frame binding; cleared by detachFromFrame(). Backs frame().
+    RefPtr<WindowServices> m_window;
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_contextDocument;
     OptionSet<ParserContentPolicy> m_parserContentPolicy;
     AsyncNodeDeletionQueue m_asyncNodeDeletionQueue;
 
-    RefPtr<CachedResourceLoader> m_cachedResourceLoader;
+    RefPtr<ResourceRequester> m_resourceRequester;
     RefPtr<DocumentParser> m_parser;
 
     // Document URLs.
@@ -2408,7 +2439,7 @@ private:
     WeakPtr<HTMLVideoElement> m_pictureInPictureElement;
 #endif
 
-    std::unique_ptr<TextManipulationController> m_textManipulationController;
+    std::unique_ptr<PageRuntimeData> m_pageRuntimeData;
 
     const std::unique_ptr<DocumentEditing> m_editing;
 
@@ -2627,7 +2658,7 @@ private:
     bool m_visualUpdatesAllowedChangeRequiresLayoutMilestones { false };
     bool m_visualUpdatesAllowedChangeCompletesPageTransition { false };
 
-    static bool hasEverCreatedAnAXObjectCache;
+    WEBCORE_EXPORT static bool hasEverCreatedAnAXSink;
 
     const RefPtr<ResizeObserver> m_resizeObserverForContainIntrinsicSize;
 
@@ -2637,11 +2668,10 @@ private:
     mutable std::unique_ptr<CSSParserContext> m_cachedCSSParserContext;
     mutable std::unique_ptr<PermissionsPolicy> m_permissionsPolicy;
 
-    mutable std::unique_ptr<AXObjectCache> m_axObjectCache;
+    mutable std::unique_ptr<AXNotificationSink> m_axSink;
 #if !ENABLE_ACCESSIBILITY_LOCAL_FRAME
-    mutable WeakPtr<AXObjectCache> m_topAXObjectCache;
+    mutable WeakPtr<AXNotificationSink> m_topAXSink;
 #endif
-    RefPtr<FrameMemoryMonitor> m_frameMemoryMonitor;
 
 #if ENABLE(CONTENT_EXTENSIONS)
     RefPtr<ResourceMonitor> m_resourceMonitor;
@@ -2653,13 +2683,6 @@ private:
 
     CachedSetInnerHTML m_cachedSetInnerHTML;
 }; // class Document
-
-inline AXObjectCache* Document::existingAXObjectCache() const
-{
-    if (!hasEverCreatedAnAXObjectCache)
-        return nullptr;
-    return existingAXObjectCacheSlow();
-}
 
 inline bool Document::hasBrowsingContext() const
 {

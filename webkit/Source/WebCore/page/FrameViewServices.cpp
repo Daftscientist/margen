@@ -571,4 +571,125 @@ RemoteFrame* NODELETE RenderWidget::remoteFrame() const
     return dynamicDowncast<RemoteFrame>(frameOwnerElement().contentFrame());
 }
 
+
+LocalFrameViewLayoutContext& FrameViewServices::layoutContext()
+{
+    RELEASE_ASSERT(localView());
+    return localView()->layoutContext();
+}
+bool FrameViewServices::isPainting() const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->isPainting();
+}
+bool FrameViewServices::needsLayout() const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->needsLayout();
+}
+void FrameViewServices::willRecalcStyle()
+{
+    RELEASE_ASSERT(localView());
+    localView()->willRecalcStyle();
+}
+void FrameViewServices::styleAndRenderTreeDidChange()
+{
+    RELEASE_ASSERT(localView());
+    localView()->styleAndRenderTreeDidChange();
+}
+void FrameViewServices::viewportContentsChanged()
+{
+    RELEASE_ASSERT(localView());
+    localView()->viewportContentsChanged();
+}
+void FrameViewServices::updateBaseBackgroundColorIfNecessary()
+{
+    RELEASE_ASSERT(localView());
+    localView()->updateBaseBackgroundColorIfNecessary();
+}
+void FrameViewServices::flushAnyPendingPostLayoutTasks()
+{
+    RELEASE_ASSERT(localView());
+    localView()->flushAnyPendingPostLayoutTasks();
+}
+void FrameViewServices::willDestroyRenderTree()
+{
+    RELEASE_ASSERT(localView());
+    localView()->willDestroyRenderTree();
+}
+void FrameViewServices::didDestroyRenderTree()
+{
+    RELEASE_ASSERT(localView());
+    localView()->didDestroyRenderTree();
+}
+void FrameViewServices::fireLayoutRelatedMilestonesIfNeeded()
+{
+    RELEASE_ASSERT(localView());
+    localView()->fireLayoutRelatedMilestonesIfNeeded();
+}
+bool FrameViewServices::isVisuallyNonEmpty() const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->isVisuallyNonEmpty();
+}
+bool FrameViewServices::hasEverPainted() const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->hasEverPainted();
+}
+const WeakHashSet<ScrollableArea>* FrameViewServices::scrollableAreas() const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->scrollableAreas();
+}
+const WeakHashSet<ScrollableArea>* FrameViewServices::scrollableAreasForAnimatedScroll() const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->scrollableAreasForAnimatedScroll();
+}
+void FrameViewServices::adjustScrollAnchoringPositionForScrollableAreas()
+{
+    RELEASE_ASSERT(localView());
+    localView()->adjustScrollAnchoringPositionForScrollableAreas();
+}
+ScrollableArea* FrameViewServices::scrollableAreaForNode(ContainerNode& node)
+{
+    RELEASE_ASSERT(localView());
+    return localView()->scrollableAreaForNode(node);
+}
+void FrameViewServices::invalidateScrollbarsForAllScrollableAreas()
+{
+    RELEASE_ASSERT(localView());
+    localView()->invalidateScrollbarsForAllScrollableAreas();
+}
+void FrameViewServices::setIsInWindow(bool value)
+{
+    RELEASE_ASSERT(localView());
+    localView()->setIsInWindow(value);
+}
+float FrameViewServices::absoluteToDocumentScaleFactor(std::optional<float> zoom) const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->absoluteToDocumentScaleFactor(zoom);
+}
+FloatSize FrameViewServices::documentToClientOffset() const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->documentToClientOffset();
+}
+FloatRect FrameViewServices::absoluteToDocumentRect(FloatRect rect, std::optional<float> zoom) const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->absoluteToDocumentRect(rect, zoom);
+}
+FloatRect FrameViewServices::documentToClientRect(FloatRect rect) const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->documentToClientRect(rect);
+}
+bool FrameViewServices::isTransparent() const
+{
+    RELEASE_ASSERT(localView());
+    return localView()->isTransparent();
+}
 }

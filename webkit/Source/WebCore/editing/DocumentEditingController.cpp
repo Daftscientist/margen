@@ -38,6 +38,10 @@ void DocumentEditingController::nodeWillBeRemoved(Node& arg0)
 {
     m_selection->nodeWillBeRemoved(arg0); if (RefPtr page = m_document.page()) page->dragCaretController().nodeWillBeRemoved(arg0);
 }
+void DocumentEditingController::nodeWillBeMoved(Node& node)
+{
+    m_selection->nodeWillBeRemoved(node);
+}
 void DocumentEditingController::textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3)
 {
     m_selection->textWasReplaced(arg0, arg1, arg2, arg3);

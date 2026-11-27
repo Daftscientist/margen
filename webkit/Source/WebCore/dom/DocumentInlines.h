@@ -82,7 +82,7 @@ inline const Document* Document::templateDocument() const
 
 inline Ref<Document> Document::create(const Settings& settings, const URL& url)
 {
-    auto document = adoptRef(*new Document(nullptr, settings, url));
+    auto document = adoptRef(*new Document(HostConstruction { }, nullptr, settings, url));
     document->addToContextsMap();
     return document;
 }
