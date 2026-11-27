@@ -14,6 +14,7 @@ class LocalFrameServices final : public DocumentHost, public StyleEnvironment, p
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(LocalFrameServices);
 public:
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }
+    void logScreenPropertyAccess(Document&, ScreenProperty) const final;
     bool shouldApplyScreenFingerprintingProtections(Document&) const final;
     bool isWithinResizeDebounceWindow() const final;
     bool belongsToPage(const Page*) const final;

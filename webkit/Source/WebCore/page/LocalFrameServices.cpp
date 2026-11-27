@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "ResourceLoadObserver.h"
 #include "LocalFrameServices.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
@@ -1245,6 +1246,35 @@ double LocalFrameServices::visualViewportScale() const
 {
     RefPtr page = m_frame.page();
     return page ? page->pageScaleFactor() / page->chrome().client().baseViewportLayoutSizeScaleFactor() : 1;
+}
+
+void LocalFrameServices::logScreenPropertyAccess(Document& document, ScreenProperty property) const
+{
+    ScreenAPIsAccessed api;
+    switch (property) {
+    case ScreenProperty::Height:
+        api = ScreenAPIsAccessed::Height;
+        break;
+    case ScreenProperty::Width:
+        api = ScreenAPIsAccessed::Width;
+        break;
+    case ScreenProperty::ColorDepth:
+        api = ScreenAPIsAccessed::ColorDepth;
+        break;
+    case ScreenProperty::AvailLeft:
+        api = ScreenAPIsAccessed::AvailLeft;
+        break;
+    case ScreenProperty::AvailTop:
+        api = ScreenAPIsAccessed::AvailTop;
+        break;
+    case ScreenProperty::AvailHeight:
+        api = ScreenAPIsAccessed::AvailHeight;
+        break;
+    case ScreenProperty::AvailWidth:
+        api = ScreenAPIsAccessed::AvailWidth;
+        break;
+    }
+    ResourceLoadObserver::singleton().logScreenAPIAccessed(document, api);
 }
 
 bool LocalFrameServices::shouldApplyScreenFingerprintingProtections(Document& document) const

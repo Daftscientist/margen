@@ -44,6 +44,7 @@ class ResourceRequest; class ResourceError; class Page;
 enum class StoredCredentialsPolicy : uint8_t;
 class DeviceOrientationUpdateProvider;
 enum class HighlightVisibility : bool;
+enum class ScreenProperty : uint8_t { Height, Width, ColorDepth, AvailLeft, AvailTop, AvailHeight, AvailWidth };
 
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
@@ -154,6 +155,7 @@ public:
     virtual void updateIsPlayingMedia() = 0;
     virtual MediaProducerMutedStateFlags mutedState() const = 0;
 
+    virtual void logScreenPropertyAccess(Document&, ScreenProperty) const = 0;
     virtual bool shouldApplyScreenFingerprintingProtections(Document&) const = 0;
     virtual bool isWithinResizeDebounceWindow() const = 0;
     virtual bool belongsToPage(const Page*) const = 0;
