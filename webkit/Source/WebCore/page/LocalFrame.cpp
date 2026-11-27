@@ -244,6 +244,10 @@ LocalFrame::~LocalFrame()
     while (RefPtr destructionObserver = m_destructionObservers.takeAny())
         destructionObserver->frameDestroyed();
 
+    // Documents bound to this frame (formerly FrameDestructionObservers) are notified explicitly.
+    for (Ref document : m_services->boundDocuments())
+        document->hostDestroyed();
+
     RefPtr localMainFrame = this->localMainFrame();
     if (!isMainFrame() && localMainFrame)
         localMainFrame->selfOnlyDeref();
@@ -591,6 +595,10 @@ void LocalFrame::willDetachPage()
 {
     for (Ref observer : m_destructionObservers)
         observer->willDetachPage();
+
+    // Documents bound to this frame (formerly FrameDestructionObservers) are notified explicitly.
+    for (Ref document : m_services->boundDocuments())
+        document->hostWillDetachPage();
 
     // FIXME: It's unclear as to why this is called more than once, but it is,
     // so page() could be NULL.

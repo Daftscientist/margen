@@ -94,6 +94,7 @@ friend class ImageLoader;
 friend class ResourceCacheValidationSuppressor;
 
 public:
+    bool isCachedResourceLoader() const final { return true; }
     void ref() const final { RefCounted<CachedResourceLoader>::ref(); }
     void deref() const final { RefCounted<CachedResourceLoader>::deref(); }
     CachedResourceHandle<CachedCSSStyleSheet> requestUserCSSStyleSheet(CachedResourceRequest&&) final;
@@ -159,6 +160,8 @@ public:
     void setDocument(Document* document) final { m_document = document; }
     void NODELETE clearDocumentLoader();
     void loadDone(LoadCompletionType, bool shouldPerformPostLoadActions = true);
+    void beginLoadFont(CachedFont&) final;
+    void fontLoadDone() final;
 
     WEBCORE_EXPORT void garbageCollectDocumentResources();
 
@@ -181,7 +184,7 @@ public:
 
     static const ResourceLoaderOptions& defaultCachedResourceOptions();
 
-    void documentDidFinishLoadEvent();
+    void documentDidFinishLoadEvent() final;
 
 
     KeepaliveRequestTracker& keepaliveRequestTracker() { return m_keepaliveRequestTracker.get(); }
@@ -264,3 +267,7 @@ private:
 };
 
 } // namespace WebCore
+
+SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::CachedResourceLoader)
+    static bool isType(const WebCore::ResourceRequester& requester) { return requester.isCachedResourceLoader(); }
+SPECIALIZE_TYPE_TRAITS_END()

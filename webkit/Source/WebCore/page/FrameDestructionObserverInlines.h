@@ -25,6 +25,8 @@
 
 #pragma once
 
+#include <WebCore/Document.h>
+#include <WebCore/DocumentHost.h>
 #include <WebCore/FrameDestructionObserver.h>
 #include <WebCore/LocalFrame.h>
 
@@ -33,6 +35,13 @@ namespace WebCore {
 inline LocalFrame* FrameDestructionObserver::frame() const
 {
     return m_frame;
+}
+
+// Page-layer accessor: the frame a document is bound to. Lower layers use Document::host()/hasHost().
+inline LocalFrame* Document::frame() const
+{
+    auto* binding = m_frameBinding.get();
+    return binding ? binding->localFrame() : nullptr;
 }
 
 }

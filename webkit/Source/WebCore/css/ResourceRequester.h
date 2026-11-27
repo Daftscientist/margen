@@ -29,6 +29,7 @@ struct ResourceLoaderOptions;
 class ResourceRequester : public AbstractRefCountedAndCanMakeWeakPtr<ResourceRequester> {
 public:
     virtual ~ResourceRequester() = default;
+    virtual bool isCachedResourceLoader() const = 0;
 
     virtual ResourceErrorOr<RefPtr<CachedImage>> requestImage(CachedResourceRequest&&, ImageLoading = ImageLoading::Immediate) = 0;
     virtual ResourceErrorOr<Ref<CachedCSSStyleSheet>> requestCSSStyleSheet(CachedResourceRequest&&) = 0;
@@ -48,6 +49,9 @@ public:
     virtual void decrementRequestCount(const CachedResource&) = 0;
     virtual void clearPreloads(ClearPreloadsMode) = 0;
     virtual void stopUnusedPreloadsTimer() = 0;
+    virtual void documentDidFinishLoadEvent() = 0;
+    virtual void beginLoadFont(CachedFont&) = 0;
+    virtual void fontLoadDone() = 0;
     virtual Document* document() const = 0;
     virtual void setDocument(Document*) = 0;   // XMLDocumentParserScope swaps the loader's document
 
