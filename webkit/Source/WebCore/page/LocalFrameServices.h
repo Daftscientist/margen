@@ -26,6 +26,11 @@ public:
     void bindDocument(Document&) final;
     void unbindDocument(Document&) final;
     Vector<Ref<Document>> boundDocuments() const; // LocalFrame delivers the document lifecycle callbacks to these
+    RenderWidget* ownerRenderer() const final;
+    void setPageZoomFactor(float scale) final;
+    bool topDocumentHasDocumentClass(DocumentClass documentClass) const final;
+    bool isSVGImageDocument() const final;
+    bool shouldThrottleSVGAnimations() const final;
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
