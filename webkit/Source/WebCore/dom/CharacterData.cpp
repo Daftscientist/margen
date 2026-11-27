@@ -62,7 +62,7 @@ void CharacterData::setData(const String& data)
     if (m_data == nonNullData && canUseSetDataOptimization(*this)) {
         Ref document = this->document();
         document->textRemoved(*this, 0, oldLength);
-        if (RefPtr host = document->host())
+        if (document->hasHost())
             document->editing().textWasReplaced(*this, 0, oldLength, oldLength);
         return;
     }
@@ -216,7 +216,7 @@ void CharacterData::setDataAndUpdate(const String& newData, unsigned offsetOfRep
     else if (auto processingIntruction = dynamicDowncast<ProcessingInstruction>(*this))
         processingIntruction->checkStyleSheet();
 
-    if (RefPtr host = document->host())
+    if (document->hasHost())
         document->editing().textWasReplaced(*this, offsetOfReplacedData, oldLength, newLength);
 
     notifyParentAfterChange(childChange);

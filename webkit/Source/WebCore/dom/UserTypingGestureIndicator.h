@@ -41,7 +41,6 @@ public:
     WEBCORE_EXPORT static Node* NODELETE focusedElementAtGestureStart();
 
     WEBCORE_EXPORT explicit UserTypingGestureIndicator(LocalFrame&);
-    explicit UserTypingGestureIndicator(Document*);
     WEBCORE_EXPORT ~UserTypingGestureIndicator();
 
 private:

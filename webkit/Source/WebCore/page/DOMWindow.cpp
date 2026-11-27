@@ -24,8 +24,9 @@
  */
 
 #include "config.h"
-#include "Performance.h"
 #include "DOMWindow.h"
+
+#include "Performance.h"
 
 #include "BackForwardController.h"
 #include "ConsoleTypes.h"

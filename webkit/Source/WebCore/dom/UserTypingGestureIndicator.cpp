@@ -51,18 +51,12 @@ Node* UserTypingGestureIndicator::focusedElementAtGestureStart()
 }
 
 UserTypingGestureIndicator::UserTypingGestureIndicator(LocalFrame& frame)
-    : UserTypingGestureIndicator([&]() -> Document* {
-        auto* host = DocumentServicesProvider::current().hostForFrame(&frame);
-        return host ? host->document() : nullptr;
-    }())
-{
-}
-
-UserTypingGestureIndicator::UserTypingGestureIndicator(Document* document)
     : m_previousProcessingUserTypingGesture(s_processingUserTypingGesture)
     , m_previousFocusedNode(focusedNode())
 {
     s_processingUserTypingGesture = true;
+    auto* host = DocumentServicesProvider::current().hostForFrame(&frame);
+    RefPtr document = host ? host->document() : nullptr;
     focusedNode() = document ? document->focusedElement() : nullptr;
 }
 
