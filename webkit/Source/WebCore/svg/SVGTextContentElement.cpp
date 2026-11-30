@@ -128,7 +128,8 @@ ExceptionOr<void> SVGTextContentElement::selectSubString(unsigned charnum, unsig
 
     nchars = std::min(nchars, numberOfChars - charnum);
 
-    RefPtr host = document().host();
+    // Keep the bound frame alive while selection callbacks run.
+    RefPtr host = document().boundHost();
     ASSERT(host);
     CheckedRef selection = document().editing();
 

@@ -116,7 +116,7 @@ void SVGDocumentExtensions::dispatchLoadEventToOutermostSVGElements()
 
 static void reportMessage(Document& document, MessageLevel level, const String& message)
 {
-    if (document.hasHost())
+    if (document.boundHost())
         document.addConsoleMessage(MessageSource::Rendering, level, message);
 }
 

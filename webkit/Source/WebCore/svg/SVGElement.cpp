@@ -421,7 +421,7 @@ static bool hasLoadListener(Element* element)
 
 void SVGElement::sendLoadEventIfPossible()
 {
-    if (!isConnected() || !document().hasHost())
+    if (!isConnected() || !document().boundHost())
         return;
 
     if (!haveLoadedRequiredResources() || !hasLoadListener(this))

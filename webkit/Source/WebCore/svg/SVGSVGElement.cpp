@@ -123,7 +123,7 @@ RefPtr<DocumentHost> SVGSVGElement::hostForCurrentScale() const
     // If the document is embedded, the scaling is handled by the host renderer.
     if (!isConnected() || !isOutermostSVGSVGElement() || document().documentElement() != this)
         return nullptr;
-    RefPtr host = document().host();
+    RefPtr host = document().boundHost();
     return host && host->isMainFrame() ? host : nullptr;
 }
 
@@ -218,7 +218,7 @@ void SVGSVGElement::svgAttributeChanged(const QualifiedName& attrName)
             if (CheckedPtr renderer = this->renderer()) {
                 if (isEmbeddedThroughFrameContainingSVGDocument(*renderer)) {
                     protect(renderer->view())->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-                    if (RefPtr host = document().host()) {
+                    if (RefPtr host = document().boundHost()) {
                         if (CheckedPtr ownerRenderer = host->ownerRenderer())
                             ownerRenderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
                     }
@@ -255,7 +255,7 @@ void SVGSVGElement::svgAttributeChanged(const QualifiedName& attrName)
         // FIXME: try to get rid of this custom handling of embedded SVG invalidation, maybe through abstraction.
         if (CheckedPtr renderer = this->renderer()) {
             if (isEmbeddedThroughFrameContainingSVGDocument(*renderer)) {
-                if (RefPtr host = document().host()) {
+                if (RefPtr host = document().boundHost()) {
                     if (CheckedPtr ownerRenderer = host->ownerRenderer())
                         ownerRenderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
                 }
@@ -317,7 +317,8 @@ bool SVGSVGElement::checkEnclosure(Ref<SVGElement>&& element, SVGRect& rect)
 
 void SVGSVGElement::deselectAll()
 {
-    if (RefPtr host = document().host())
+    // Protect the bound frame across selection callbacks, including during page detachment.
+    if (RefPtr host = document().boundHost())
         document().editing().clearSelection();
 }
 

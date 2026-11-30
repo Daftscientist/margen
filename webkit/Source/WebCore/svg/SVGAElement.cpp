@@ -161,7 +161,7 @@ void SVGAElement::defaultEventHandler(Event& event)
             if (hasRel(Relation::NoOpener) || hasRel(Relation::NoReferrer) || (!hasRel(Relation::Opener) && isBlankTargetFrameName(target) && !completedURL.protocolIsJavaScript()))
                 newFrameOpenerPolicy = NewFrameOpenerPolicy::Suppress;
 
-            if (RefPtr host = document->host())
+            if (RefPtr host = document->boundHost())
                 host->changeLocation(completedURL, target, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy, { });
             return;
         }
@@ -203,7 +203,7 @@ bool SVGAElement::isKeyboardFocusable(const FocusEventData& focusEventData) cons
     if (isFocusable() && Element::supportsFocus())
         return SVGElement::isKeyboardFocusable(focusEventData);
 
-    RefPtr host = document().host();
+    RefPtr host = document().boundHost();
     if (!host)
         return false;
 
