@@ -41,6 +41,9 @@ public:
     virtual String decodeDocumentBytes(DocumentWriter&, std::span<const uint8_t>) = 0;
     virtual String flushDocumentBytes(DocumentWriter&) = 0;
 
+    // The integrated runtime installs its lazy bootstrap without constructing a
+    // Page. Sanitization can therefore be the first operation to need a Page.
+    static void registerMarkupProviderInitializer(void (*)());
     static void requestHighPrecisionTime();
     static DocumentServicesProvider& current();          // registered provider, or the null provider
     static void registerProvider(DocumentServicesProvider&); // Page::Page calls this once (std::once_flag)

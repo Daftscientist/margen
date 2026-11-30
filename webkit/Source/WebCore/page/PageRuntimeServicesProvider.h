@@ -3,6 +3,11 @@
 #pragma once
 #include <WebCore/DocumentServicesProvider.h>
 namespace WebCore {
+class Page;
+class PageConfiguration;
+Ref<Page> createPageForSanitizingWebContent(Document* destinationDocument);
+Ref<Page> createPageForSanitizingWebContent(Document* destinationDocument, std::optional<PageConfiguration>&&);
+
 class PageRuntimeServicesProvider final : public DocumentServicesProvider {
 public:
     DocumentHost* hostForFrame(LocalFrame*) const final;

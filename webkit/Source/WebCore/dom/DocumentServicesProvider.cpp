@@ -27,6 +27,7 @@
 #include <wtf/NeverDestroyed.h>
 namespace WebCore {
 namespace {
+void (*markupProviderInitializer)();
 class NullDocumentEditing final : public DocumentEditing, public CanMakeCheckedPtr<NullDocumentEditing> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullDocumentEditing);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(NullDocumentEditing);
@@ -185,7 +186,14 @@ public:
     }
     std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) final { return makeUnique<NullPasteboardContext>(); }
     RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
-    String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) final { return { }; }
+    String sanitizeMarkup(const String& markup, Document* document, MSOListQuirks quirks, NOESCAPE const Function<void(DocumentFragment&)>& fragmentSanitizer, NOESCAPE const Function<void(Element&)>& postLayoutSanitizer) final
+    {
+        // A DOM-only build cannot create the staging Page. Never silently
+        // discard markup when the runtime's sanitizer is unavailable.
+        RELEASE_ASSERT(markupProviderInitializer);
+        markupProviderInitializer();
+        return DocumentServicesProvider::current().sanitizeMarkup(markup, document, quirks, fragmentSanitizer, postLayoutSanitizer);
+    }
 };
 DocumentServicesProvider* registeredProvider;
 unsigned pageCount;
@@ -197,6 +205,12 @@ DocumentServicesProvider& DocumentServicesProvider::current()
     static NeverDestroyed<NullDocumentServicesProvider> provider;
     return provider.get();
 }
+void DocumentServicesProvider::registerMarkupProviderInitializer(void (*initializer)())
+{
+    RELEASE_ASSERT(!markupProviderInitializer || markupProviderInitializer == initializer);
+    markupProviderInitializer = initializer;
+}
+
 static bool highPrecisionTimeRequested;
 
 void DocumentServicesProvider::requestHighPrecisionTime()

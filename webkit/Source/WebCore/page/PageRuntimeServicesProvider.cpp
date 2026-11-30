@@ -61,6 +61,13 @@
 #include <mutex>
 #include <wtf/NeverDestroyed.h>
 namespace WebCore {
+namespace {
+// Register the lazy bootstrap even when no Page has been constructed yet.
+[[maybe_unused]] const bool markupProviderInitializerRegistered = [] {
+    DocumentServicesProvider::registerMarkupProviderInitializer(&PageRuntimeServicesProvider::registerOnce);
+    return true;
+}();
+}
 void PageRuntimeServicesProvider::registerOnce()
 {
     static std::once_flag once;
