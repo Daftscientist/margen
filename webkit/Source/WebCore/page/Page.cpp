@@ -3831,7 +3831,9 @@ void Page::startMonitoringWheelEvents(bool clearLatchingState)
 WheelEventTestMonitor& Page::ensureWheelEventTestMonitor()
 {
     if (!m_wheelEventTestMonitor)
-        m_wheelEventTestMonitor = adoptRef(new WheelEventTestMonitor(*this));
+        m_wheelEventTestMonitor = adoptRef(new WheelEventTestMonitor([weakPage = WeakRef { *this }] {
+            protect(weakPage)->scheduleRenderingUpdate(RenderingUpdateStep::WheelEventMonitorCallbacks);
+        }));
 
     return *m_wheelEventTestMonitor;
 }
