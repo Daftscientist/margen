@@ -92,12 +92,17 @@ def scan(allow, counts):
             c = COND.match(line)
             if c:
                 kind, rest = c.group(1), c.group(2).strip()
+                # Each stack level keeps the conditions of every branch of its #if chain seen so far.
+                # The effective guard of the current branch is the negation of the earlier ones plus its own.
                 if kind in ('if', 'ifdef', 'ifndef'):
-                    stack.append(('#ifndef ' if kind == 'ifndef' else '#ifdef ' if kind == 'ifdef' else '') + rest)
+                    cond = ('!defined(' + rest + ')' if kind == 'ifndef' else 'defined(' + rest + ')' if kind == 'ifdef' else rest)
+                    stack.append({'previous': [], 'current': cond})
                 elif kind == 'endif' and stack:
                     stack.pop()
                 elif kind in ('elif', 'else') and stack:
-                    stack[-1] = kind + ' ' + rest
+                    level = stack[-1]
+                    level['previous'].append(level['current'])
+                    level['current'] = rest if kind == 'elif' else None
                 continue
             m = INCLUDE.match(line)
             if not m:
@@ -106,7 +111,13 @@ def scan(allow, counts):
             for header in by_base.get(Path(spelled).name, []):
                 if '/' in spelled and not header.endswith(spelled):
                     continue
-                guard = ' && '.join(g for g in stack if not GUARD_NOISE.match(g))
+                parts = []
+                for level in stack:
+                    branch = ['!(' + p + ')' for p in level['previous']]
+                    if level['current'] is not None:
+                        branch.append(level['current'])
+                    parts.extend(g for g in branch if not GUARD_NOISE.match(g))
+                guard = ' && '.join(parts)
                 yield rel, number, header, guard, counts.get(header, 0)
 
 
