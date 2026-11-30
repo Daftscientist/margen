@@ -7,6 +7,8 @@
 // existingAXObjectCache(), axObjectCache(), loader(), localMainFrame(), the LocalFrame*
 // constructor) are defined here too. The include list is Document.cpp's original one.
 #include "config.h"
+#include "DeviceMotionController.h"
+#include "DeviceOrientationController.h"
 #include "Document.h"
 
 #include "DocumentEditingController.h"
@@ -2523,3 +2525,56 @@ ResourceMonitor& Document::resourceMonitor()
 
 #undef DOCUMENT_RELEASE_LOG
 #undef DOCUMENT_RELEASE_LOG_ERROR
+
+namespace WebCore {
+
+DeviceMotionController* DeviceMotionController::from(Page* page)
+{
+    return downcast<DeviceMotionController>(Supplement<Page>::from(page, supplementName()));
+}
+
+bool DeviceMotionController::isActiveAt(Page* page)
+{
+    if (CheckedPtr self = DeviceMotionController::from(page))
+        return self->isActive();
+    return false;
+}
+
+DeviceOrientationController* DeviceOrientationController::from(Page* page)
+{
+    return downcast<DeviceOrientationController>(Supplement<Page>::from(page, supplementName()));
+}
+
+bool DeviceOrientationController::isActiveAt(Page* page)
+{
+    if (CheckedPtr self = DeviceOrientationController::from(page))
+        return self->isActive();
+    return false;
+}
+
+} // namespace WebCore
+
+namespace WebCore {
+
+// Transitional page-facing overloads; the listener model retains only services.
+void DeviceController::addDeviceEventListener(LocalDOMWindow& window)
+{
+    addDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+void DeviceController::removeDeviceEventListener(LocalDOMWindow& window)
+{
+    removeDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+void DeviceController::removeAllDeviceEventListeners(LocalDOMWindow& window)
+{
+    removeAllDeviceEventListeners(DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+bool DeviceController::hasDeviceEventListener(LocalDOMWindow& window) const
+{
+    return hasDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+} // namespace WebCore

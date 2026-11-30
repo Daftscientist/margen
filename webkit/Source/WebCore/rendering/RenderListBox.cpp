@@ -1185,7 +1185,7 @@ bool RenderListBox::isVisibleToHitTesting() const
 
 std::optional<FrameIdentifier> RenderListBox::rootFrameID() const
 {
-    return viewHost().rootFrameID();
+    return view().frameView().rootFrameID();
 }
 
 void RenderListBox::scrollDidEnd()

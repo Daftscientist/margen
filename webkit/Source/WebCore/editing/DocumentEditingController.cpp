@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "TextManipulationController.h"
 #include "DocumentEditingController.h"
 #include "Document.h"
 #include "DocumentPage.h"
@@ -249,4 +250,19 @@ const FrameSelection& Document::selection() const { return DocumentEditingContro
 Editor& Document::editor() { return DocumentEditingController::from(*this).editor(); }
 const Editor& Document::editor() const { return DocumentEditingController::from(*this).editor(); }
 Editor& Document::ensureEditor() { return editor(); }
+bool DocumentEditingController::hasTextManipulationController() const
+{
+    return m_document.textManipulationControllerIfExists();
+}
+void DocumentEditingController::removeTextManipulationNode(Node& node)
+{
+    if (CheckedPtr controller = m_document.textManipulationControllerIfExists())
+        controller->removeNode(node);
+}
+void DocumentEditingController::didUpdateTextManipulationContent(Text& text)
+{
+    if (CheckedPtr controller = m_document.textManipulationControllerIfExists())
+        controller->didUpdateContentForNode(text);
+}
+
 } // namespace WebCore

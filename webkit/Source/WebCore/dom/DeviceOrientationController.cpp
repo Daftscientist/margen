@@ -32,7 +32,6 @@
 #include "DeviceOrientationData.h"
 #include "DeviceOrientationEvent.h"
 #include "EventNames.h"
-#include "Page.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -82,17 +81,6 @@ RefPtr<Event> DeviceOrientationController::getLastEvent()
 
 #endif // PLATFORM(IOS_FAMILY)
 
-DeviceOrientationController* DeviceOrientationController::from(Page* page)
-{
-    return downcast<DeviceOrientationController>(Supplement<Page>::from(page, supplementName()));
-}
-
-bool DeviceOrientationController::isActiveAt(Page* page)
-{
-    if (CheckedPtr self = DeviceOrientationController::from(page))
-        return self->isActive();
-    return false;
-}
 
 DeviceClient& DeviceOrientationController::client()
 {

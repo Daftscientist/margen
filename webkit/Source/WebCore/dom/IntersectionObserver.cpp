@@ -45,6 +45,7 @@
 #include "LegacyRenderSVGModelObject.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LocalDOMWindow.h"
+#include "LocalFrameInlines.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P2/P8) lands
 #include "Logging.h"
 #include "Performance.h"
 #include "RenderAncestorIterator.h"

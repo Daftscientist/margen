@@ -39,7 +39,7 @@
 namespace WebCore {
 
 class ContainerNode;
-class CachedResourceLoader;
+class ResourceRequester;
 class DocumentFragment;
 class Element;
 class Text;
@@ -182,12 +182,12 @@ private:
 };
 
 #if ENABLE(XSLT)
-xmlDocPtr xmlDocPtrForString(CachedResourceLoader&, const String& source, const String& url);
+xmlDocPtr xmlDocPtrForString(ResourceRequester&, const String& source, const String& url);
 #endif
 
 xmlParserInputPtr externalEntityLoader(const char* url, const char* id, xmlParserCtxtPtr);
 void initializeXMLParser();
 
-std::optional<HashMap<String, String>> parseAttributes(CachedResourceLoader&, const String&);
+std::optional<HashMap<String, String>> parseAttributes(ResourceRequester&, const String&);
 
 } // namespace WebCore

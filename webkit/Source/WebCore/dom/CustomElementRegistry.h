@@ -38,6 +38,7 @@ namespace WebCore {
 
 class CustomElementRegistry;
 class LocalDOMWindow;
+class WindowServices;
 class Document;
 class Element;
 class Node;
@@ -48,6 +49,7 @@ class QualifiedName;
 class CustomElementRegistry : public RefCounted<CustomElementRegistry>, public ContextDestructionObserver {
 public:
     static Ref<CustomElementRegistry> create(ScriptExecutionContext&, LocalDOMWindow&);
+    static Ref<CustomElementRegistry> create(ScriptExecutionContext&, WindowServices&);
     static Ref<CustomElementRegistry> create(ScriptExecutionContext&);
     ~CustomElementRegistry();
 
@@ -82,12 +84,12 @@ public:
     static void removeFromScopedCustomElementRegistryMap(Element&);
 
 private:
-    CustomElementRegistry(ScriptExecutionContext&, LocalDOMWindow&);
+    CustomElementRegistry(ScriptExecutionContext&, WindowServices&);
     CustomElementRegistry(ScriptExecutionContext&);
 
     static WeakHashMap<Element, Ref<CustomElementRegistry>, WeakPtrImplWithEventTargetData>& NODELETE scopedCustomElementRegistryMap();
 
-    WeakPtr<LocalDOMWindow, WeakPtrImplWithEventTargetData> m_window;
+    WeakPtr<EventTarget, WeakPtrImplWithEventTargetData> m_window;
 };
 
 }

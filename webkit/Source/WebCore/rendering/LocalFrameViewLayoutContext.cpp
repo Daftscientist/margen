@@ -246,7 +246,7 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
         if (view().hasOneRef())
             return;
 
-        view().host().autoSizeIfEnabled();
+        protect(view())->host().autoSizeIfEnabled();
         if (!renderView())
             return;
 
@@ -255,7 +255,7 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
 
         LOG_WITH_STREAM(Layout, stream << "LocalFrameView " << &view() << " layout " << m_layoutUpdateCount << " - subtree root " << subtreeLayoutRoot() << ", needsFullRepaint " << m_needsFullRepaint);
 
-        view().host().willDoLayout(layoutRoot);
+        protect(view())->host().willDoLayout(layoutRoot);
         m_firstLayout = false;
     }
 
@@ -315,7 +315,7 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
         if (is<RenderView>(layoutRoot) && !renderView()->printing()) {
             // This is to protect m_needsFullRepaint's value when layout() is getting re-entered through adjustViewSize().
             SetForScope needsFullRepaint(m_needsFullRepaint);
-            view().host().adjustViewSize();
+            protect(view())->host().adjustViewSize();
             // FIXME: Firing media query callbacks synchronously on nested frames could produced a detached FrameView here by
             // navigating away from the current document (see webkit.org/b/173329).
             if (view().hasOneRef())
@@ -327,7 +327,7 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
         if (m_needsFullRepaint)
             renderView()->repaintRootContents();
         ASSERT(!layoutRoot->needsLayout());
-        view().host().didLayout(layoutRoot, canDeferUpdateLayerPositions);
+        protect(view())->host().didLayout(layoutRoot, canDeferUpdateLayerPositions);
         runOrScheduleAsynchronousTasks(canDeferUpdateLayerPositions);
     }
     view().host().didLayoutRenderTree();
@@ -365,7 +365,7 @@ void LocalFrameViewLayoutContext::runPostLayoutTasks()
     if (m_inAsynchronousTasks)
         return;
     SetForScope inAsynchronousTasks(m_inAsynchronousTasks, true);
-    view().host().performPostLayoutTasks();
+    protect(view())->host().performPostLayoutTasks();
 }
 
 void LocalFrameViewLayoutContext::flushPostLayoutTasks()
@@ -718,10 +718,10 @@ void LocalFrameViewLayoutContext::scheduleLayout()
 {
     // FIXME: We should assert the page is not in the back/forward cache, but that is causing
     // too many false assertions. See <rdar://problem/7218118>.
-    ASSERT(document()->frameView() == &view());
     RefPtr document = this->document();
     if (!document)
         return;
+    ASSERT(document->frameView() == &view());
 
     if (subtreeLayoutRoot())
         convertSubtreeLayoutToFullLayout();
@@ -891,7 +891,7 @@ void LocalFrameViewLayoutContext::updateStyleForLayout()
     document->updateElementsAffectedByMediaQueries();
     // If there is any pagination to apply, it will affect the RenderView's style, so we should
     // take care of that now.
-    view().host().applyPaginationToViewport();
+    protect(view())->host().applyPaginationToViewport();
     // Always ensure our style info is up-to-date. This can happen in situations where
     // the layout beats any sort of style recalc update that needs to occur.
     document->updateStyleIfNeeded();

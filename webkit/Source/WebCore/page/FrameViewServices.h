@@ -11,15 +11,18 @@ public:
     void deviceOrPageScaleFactorChanged() final;
     void scheduleResizeEventIfNeeded() final;
     bool useSlowRepaintsIfNotOverlapped() const final;
-    void setIsOverlapped(bool) final;
     bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const final;
+    float documentToAbsoluteScaleFactor() const final;
+    DoublePoint absoluteToDocumentPoint(DoublePoint point) const final;
+    DoublePoint documentToClientPoint(DoublePoint point) const final;
+    FloatPoint clientToLayoutViewportPoint(FloatPoint point) const final;
+    FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const final;
     void forceLayout() final;
     LayoutPoint scrollPositionRespectingCustomFixedPosition() const final;
+    bool hasEverSetVisibilityAdjustment() const final;
     bool isMainFrame() const final;
     bool isSVGImage() const final;
     bool isRootFrame() const final;
-    std::optional<FrameIdentifier> rootFrameID() const final;
-    bool hasEverSetVisibilityAdjustment() const final;
     std::optional<FrameIdentifier> frameID() const final;
     LocalFrameViewBase* rootFrameView() const final;
     LocalFrameViewBase* parentFrameView() const final;
@@ -27,11 +30,36 @@ public:
     RenderWidget* ownerRenderer() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
     void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const final;
+#if ENABLE(FULLSCREEN_API)
+    Document* outermostFullscreenDocument() const final;
+    Element* fullscreenElement(Document&) const final;
+#endif
     Document* document() const final;
+    bool shouldUpdate() const final;
+    FloatBoxExtent layoutViewportObscuredInsets() const final;
+    const Settings& settings() const final;
+    AtomString overrideMediaType() const final;
+    void updateCanBlitOnScrollRecursively() final;
+    void didAddOrRemoveViewportConstrainedObjects() final;
+    void setNeedsOneShotDrawingSynchronization() final;
+    bool hasParentFrame() const final;
+    std::optional<bool> ownerElementDarkAppearance() const final;
+    bool shouldUsePrintingLayout() const final;
+    std::optional<ScrollbarOverlayStyle> preferredScrollbarOverlayStyle() const final;
+    void updateBackgroundRecursively(const std::optional<Color>& color) final;
+    BoxSideSet calculateExtendedBackgroundMode() const final;
+    void updateTilesForExtendedBackgroundMode(BoxSideSet mode) final;
+    void checkAndDispatchDidReachVisuallyNonEmptyState() final;
+    void detachCustomScrollbars() final;
+    bool hasFrameView() const final;
+    void updateValidationBubbleStateIfNeeded() final;
+    void applyRecursivelyWithVisibleRect(NOESCAPE const Function<void(LocalFrameViewBase&, const IntRect&)>& callback) final;
+    void resumeVisibleImageAnimations(const IntRect& rect) final;
+    void didChangeScrollOffset() final;
+    ScrollbarMode scrollingMode() const final;
     void forEachRenderedDescendantFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const final;
     void forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const final;
     void triggerRenderingUpdateForTesting() final;
-    void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options = { }) final;
     bool hasRemoteFrame(const RenderWidget& widget) const final;
     OptionSet<LayoutMilestone> milestonesPendingPaint() const final;
     void firePaintRelatedMilestonesIfNeeded() final;
@@ -40,6 +68,8 @@ public:
     float pageZoomFactor() const final;
     TiledBacking* tiledBacking() const final;
     void broadcastLayoutViewportRect(const LayoutRect& rect) final;
+    bool isAutoSizeEnabled() const final;
+    bool hasEnoughContentForVisualMilestones() const final;
     void autoSizeIfEnabled() final;
     void adjustViewSize() final;
     void willDoLayout(SingleThreadWeakPtr<RenderElement> root) final;
@@ -51,6 +81,7 @@ public:
     float pageScaleFactor() const final;
     float zoomedOutPageScaleFactor() const final;
     bool delegatesScaling() const final;
+    bool overlayScrollbarsLockedHidden() const final;
     bool isPageVisible() const final;
     bool isInWindow() const final;
     bool isPageActive() const final;
@@ -100,6 +131,8 @@ public:
     GraphicsLayer* layerWithDocumentOverlays() final;
     ScrollingNodeRegistry* scrollingNodeRegistry() const final;
     PerformanceLoggingClient* performanceLoggingClient() const final;
+    DebugOverlayVisibility debugOverlayVisibility() const final;
+    void logFilledVisibleFreshTile(unsigned blankPixelCount) final;
     void ensureScrollbarsController(ScrollableArea& arg0, bool arg1) const final;
     void didStartOverflowScroll() final;
     void didEndOverflowScroll() final;
@@ -108,8 +141,8 @@ public:
     bool isHandlingWheelEvent() const final;
     DoublePoint lastKnownMousePosition() const final;
     void scheduleCursorUpdate() final;
-    RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient& arg0) const final;
     void showPopupMenu(PopupMenu&, const IntRect&, int selectedIndex) final;
+    RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient& arg0) const final;
     std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const final;
     std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t, OptionSet<LayerTreeAsTextOptions>) const final;
     VisiblePosition visiblePositionForPoint(const IntPoint& arg0) const final;
@@ -140,6 +173,7 @@ public:
     FloatRect absoluteToDocumentRect(FloatRect rect, std::optional<float> zoom) const final;
     FloatRect documentToClientRect(FloatRect rect) const final;
     bool isTransparent() const final;
+    void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> = { }) final;
 private:
     Ref<Page> protectedPage() const;
     LocalFrameView* localView() const;

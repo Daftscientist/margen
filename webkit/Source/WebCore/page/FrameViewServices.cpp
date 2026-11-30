@@ -6,6 +6,8 @@
 #include "HTMLFrameOwnerElement.h"
 #include "LocalFrameServices.h"
 #include "SecurityOrigin.h"
+#include "DebugOverlayRegions.h"
+#include "PerformanceLoggingClient.h"
 #include "FrameView.h"
 #include "LocalFrameView.h"
 #include "LocalFrameViewInlines.h"
@@ -19,6 +21,9 @@
 #include "FrameTree.h"
 #include "FrameInlines.h"
 #include "Document.h"
+#if ENABLE(FULLSCREEN_API)
+#include "DocumentFullscreen.h"
+#endif
 #include "DocumentView.h"
 #include "DocumentPage.h"
 #include "FocusController.h"
@@ -40,7 +45,6 @@
 #include "FrameLoader.h"
 #include "LocalFrameLoaderClient.h"
 #include "DebugPageOverlays.h"
-#include "PerformanceLoggingClient.h"
 #include "WheelEventTestMonitor.h"
 #include "PageOverlay.h"
 #include "HostWindow.h"
@@ -67,11 +71,6 @@ bool FrameViewServices::useSlowRepaintsIfNotOverlapped() const
     auto* view = localView();
     return view && view->useSlowRepaintsIfNotOverlapped();
 }
-void FrameViewServices::setIsOverlapped(bool value)
-{
-    if (auto* view = localView())
-        view->setIsOverlapped(value);
-}
 bool FrameViewServices::frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement& owner, const Document& document) const
 {
     RefPtr contentFrame = owner.contentFrame();
@@ -85,6 +84,38 @@ bool FrameViewServices::isSVGImage() const
     RefPtr page = m_view.frame().page();
     return page && page->chrome().client().isSVGImageChromeClient();
 }
+
+float FrameViewServices::documentToAbsoluteScaleFactor() const
+{
+    auto* view = localView();
+    return view ? view->documentToAbsoluteScaleFactor() : float { 1 };
+}
+
+DoublePoint FrameViewServices::absoluteToDocumentPoint(DoublePoint point) const
+{
+    auto* view = localView();
+    return view ? view->absoluteToDocumentPoint(point) : DoublePoint { point };
+}
+
+DoublePoint FrameViewServices::documentToClientPoint(DoublePoint point) const
+{
+    auto* view = localView();
+    return view ? view->documentToClientPoint(point) : DoublePoint { point };
+}
+
+
+FloatPoint FrameViewServices::clientToLayoutViewportPoint(FloatPoint point) const
+{
+    auto* view = localView();
+    return view ? view->clientToLayoutViewportPoint(point) : point;
+}
+
+FloatPoint FrameViewServices::layoutViewportToAbsolutePoint(FloatPoint point) const
+{
+    auto* view = localView();
+    return view ? view->layoutViewportToAbsolutePoint(point) : point;
+}
+
 void FrameViewServices::forceLayout()
 {
     if (auto* view = localView())
@@ -98,18 +129,15 @@ LayoutPoint FrameViewServices::scrollPositionRespectingCustomFixedPosition() con
     return { };
 }
 
+bool FrameViewServices::hasEverSetVisibilityAdjustment() const
+{
+    RefPtr page = m_view.frame().page();
+    return page && page->hasEverSetVisibilityAdjustment();
+}
+
 bool FrameViewServices::isMainFrame() const
 {
     return m_view.frame().isMainFrame();
-}
-std::optional<FrameIdentifier> FrameViewServices::rootFrameID() const
-{
-    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
-    return frame ? std::optional { frame->rootFrame().frameID() } : std::nullopt;
-}
-bool FrameViewServices::hasEverSetVisibilityAdjustment() const
-{
-    return protectedPage()->hasEverSetVisibilityAdjustment();
 }
 bool FrameViewServices::isRootFrame() const
 {
@@ -143,6 +171,18 @@ void FrameViewServices::forEachChildFrameView(NOESCAPE const Function<void(Local
 {
     for (auto* child = m_view.frame().tree().firstChild(); child; child = child->tree().nextSibling()) { if (auto* frame = dynamicDowncast<LocalFrame>(child); frame && frame->view()) arg0(*frame->view()); }
 }
+#if ENABLE(FULLSCREEN_API)
+Element* FrameViewServices::fullscreenElement(Document& document) const
+{
+    RefPtr fullscreen = document.fullscreenIfExists();
+    return fullscreen ? fullscreen->fullscreenElement() : nullptr;
+}
+Document* FrameViewServices::outermostFullscreenDocument() const
+{
+    RefPtr page = m_view.frame().page();
+    return page ? page->outermostFullscreenDocument() : nullptr;
+}
+#endif
 Document* FrameViewServices::document() const
 {
     auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
@@ -170,6 +210,14 @@ void FrameViewServices::broadcastLayoutViewportRect(const LayoutRect& rect)
 {
     if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()))
         frame->loader().client().broadcastFrameLayoutViewportRectToOtherProcesses(rect);
+}
+bool FrameViewServices::isAutoSizeEnabled() const
+{
+    return localView() && localView()->isAutoSizeEnabled();
+}
+bool FrameViewServices::hasEnoughContentForVisualMilestones() const
+{
+    return localView() && localView()->hasEnoughContentForVisualMilestones();
 }
 void FrameViewServices::autoSizeIfEnabled()
 {
@@ -208,7 +256,7 @@ void FrameViewServices::forEachRenderedDescendantFrameView(NOESCAPE const Functi
 }
 void FrameViewServices::forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const
 {
-    for (RefPtr frame = &protectedPage()->mainFrame(); frame; frame = frame->tree().traverseNext()) {
+    for (RefPtr frame = &m_view.frame().tree().top(); frame; frame = frame->tree().traverseNext()) {
         if (RefPtr local = dynamicDowncast<LocalFrame>(frame); local && local->view())
             callback(*local->view());
     }
@@ -216,10 +264,6 @@ void FrameViewServices::forEachFrameView(NOESCAPE const Function<void(LocalFrame
 void FrameViewServices::triggerRenderingUpdateForTesting()
 {
     protectedPage()->triggerRenderingUpdateForTesting();
-}
-void FrameViewServices::updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options)
-{
-    if (auto* view = localView()) view->updateLayoutAndStyleIfNeededRecursive(options);
 }
 bool FrameViewServices::hasRemoteFrame(const RenderWidget& widget) const
 {
@@ -232,6 +276,124 @@ OptionSet<LayoutMilestone> FrameViewServices::milestonesPendingPaint() const
 void FrameViewServices::firePaintRelatedMilestonesIfNeeded()
 {
     if (auto* view = localView()) view->firePaintRelatedMilestonesIfNeeded();
+}
+bool FrameViewServices::shouldUpdate() const
+{
+    return localView() && localView()->shouldUpdate();
+}
+FloatBoxExtent FrameViewServices::layoutViewportObscuredInsets() const
+{
+    RefPtr page = m_view.frame().page();
+    if (!page)
+        return { };
+#if PLATFORM(IOS_FAMILY)
+    return page->obscuredInsets();
+#else
+    return page->obscuredContentInsets();
+#endif
+}
+const Settings& FrameViewServices::settings() const
+{
+    return m_view.frame().settings();
+}
+AtomString FrameViewServices::overrideMediaType() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? frame->loader().client().overrideMediaType() : AtomString { };
+}
+void FrameViewServices::updateCanBlitOnScrollRecursively()
+{
+    if (auto* view = localView()) view->updateCanBlitOnScrollRecursively();
+}
+void FrameViewServices::didAddOrRemoveViewportConstrainedObjects()
+{
+    if (RefPtr page = m_view.frame().page())
+        page->chrome().client().didAddOrRemoveViewportConstrainedObjects();
+}
+void FrameViewServices::setNeedsOneShotDrawingSynchronization()
+{
+    if (RefPtr page = m_view.frame().page())
+        page->chrome().client().setNeedsOneShotDrawingSynchronization();
+}
+bool FrameViewServices::hasParentFrame() const
+{
+    return !!m_view.frame().tree().parent();
+}
+std::optional<bool> FrameViewServices::ownerElementDarkAppearance() const
+{
+    RefPtr parent = m_view.frame().tree().parent();
+    if (!parent)
+        return std::nullopt;
+    RefPtr view = parent->virtualView();
+    if (!view)
+        return std::nullopt;
+    return view->appearanceOfOwnerElementOfChildFrame(m_view.frame()).contains(FrameOwnerElementAppearance::IsDark);
+}
+bool FrameViewServices::shouldUsePrintingLayout() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame && frame->shouldUsePrintingLayout();
+}
+std::optional<ScrollbarOverlayStyle> FrameViewServices::preferredScrollbarOverlayStyle() const
+{
+    if (RefPtr page = m_view.frame().page())
+        return page->chrome().client().preferredScrollbarOverlayStyle();
+    return std::nullopt;
+}
+void FrameViewServices::updateBackgroundRecursively(const std::optional<Color>& color)
+{
+    if (auto* view = localView()) view->updateBackgroundRecursively(color);
+}
+BoxSideSet FrameViewServices::calculateExtendedBackgroundMode() const
+{
+    return localView() ? localView()->calculateExtendedBackgroundMode() : BoxSideSet { };
+}
+void FrameViewServices::updateTilesForExtendedBackgroundMode(BoxSideSet mode)
+{
+    if (auto* view = localView()) view->updateTilesForExtendedBackgroundMode(mode);
+}
+void FrameViewServices::checkAndDispatchDidReachVisuallyNonEmptyState()
+{
+    if (auto* view = localView()) view->checkAndDispatchDidReachVisuallyNonEmptyState();
+}
+void FrameViewServices::detachCustomScrollbars()
+{
+    if (auto* view = localView()) view->detachCustomScrollbars();
+}
+bool FrameViewServices::hasFrameView() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame && frame->view();
+}
+void FrameViewServices::updateValidationBubbleStateIfNeeded()
+{
+    if (RefPtr page = m_view.frame().page())
+        page->updateValidationBubbleStateIfNeeded();
+}
+void FrameViewServices::applyRecursivelyWithVisibleRect(NOESCAPE const Function<void(LocalFrameViewBase&, const IntRect&)>& callback)
+{
+    if (auto* view = localView())
+        view->applyRecursivelyWithVisibleRect([&callback] (LocalFrameView& child, const IntRect& rect) {
+            callback(child, rect);
+        });
+}
+void FrameViewServices::resumeVisibleImageAnimations(const IntRect& rect)
+{
+    if (auto* view = localView()) view->resumeVisibleImageAnimations(rect);
+}
+void FrameViewServices::didChangeScrollOffset()
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    if (!frame)
+        return;
+    if (RefPtr page = frame->page())
+        page->pageOverlayController().didScrollFrame(*frame);
+    frame->loader().client().didChangeScrollOffset();
+}
+ScrollbarMode FrameViewServices::scrollingMode() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? frame->scrollingMode() : ScrollbarMode::Auto;
 }
 float FrameViewServices::deviceScaleFactor() const
 {
@@ -248,6 +410,11 @@ float FrameViewServices::zoomedOutPageScaleFactor() const
 bool FrameViewServices::delegatesScaling() const
 {
     return protectedPage()->delegatesScaling();
+}
+bool FrameViewServices::overlayScrollbarsLockedHidden() const
+{
+    RefPtr page = m_view.frame().page();
+    return page && page->overlayScrollbarsLockedHidden();
 }
 bool FrameViewServices::isPageVisible() const
 {
@@ -537,11 +704,12 @@ void FrameViewServices::scheduleCursorUpdate()
 {
     if (auto* frame = dynamicDowncast<LocalFrame>(m_view.frame())) frame->eventHandler().scheduleCursorUpdate();
 }
-void FrameViewServices::showPopupMenu(PopupMenu& popup, const IntRect& rect, int selectedIndex)
+void FrameViewServices::showPopupMenu(PopupMenu& popup, const IntRect& bounds, int selectedIndex)
 {
     if (RefPtr view = localView())
-        popup.show(rect, *view, selectedIndex);
+        popup.show(bounds, *view, selectedIndex);
 }
+
 RefPtr<SearchPopupMenu> FrameViewServices::createSearchPopupMenu(PopupMenuClient& arg0) const
 {
     return protectedPage()->chrome().createSearchPopupMenu(arg0);
@@ -566,11 +734,30 @@ std::optional<SimpleRange> FrameViewServices::rangeForPoint(const IntPoint& arg0
 {
     auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()); return frame ? frame->rangeForPoint(arg0) : std::nullopt;
 }
+FrameViewHost::DebugOverlayVisibility FrameViewServices::debugOverlayVisibility() const
+{
+    auto regions = OptionSet<DebugOverlayRegions>::fromRaw(settings().visibleDebugOverlayRegions());
+    return {
+        regions.contains(DebugOverlayRegions::TouchActionRegion),
+        regions.contains(DebugOverlayRegions::WheelEventHandlerRegion),
+        regions.contains(DebugOverlayRegions::TouchEventRegion),
+        regions.contains(DebugOverlayRegions::EditableElementRegion),
+        regions.contains(DebugOverlayRegions::InteractionRegion),
+    };
+}
+
+void FrameViewServices::logFilledVisibleFreshTile(unsigned blankPixelCount)
+{
+    if (auto* client = performanceLoggingClient())
+        client->logScrollingEvent(PerformanceLoggingClient::ScrollingEvent::FilledTile, MonotonicTime::now(), blankPixelCount);
+}
+
+
+// RenderWidget::remoteFrame() needs the RemoteFrame type, so its body lives in this page-layer TU.
 RemoteFrame* NODELETE RenderWidget::remoteFrame() const
 {
     return dynamicDowncast<RemoteFrame>(frameOwnerElement().contentFrame());
 }
-
 
 LocalFrameViewLayoutContext& FrameViewServices::layoutContext()
 {
@@ -691,5 +878,10 @@ bool FrameViewServices::isTransparent() const
 {
     RELEASE_ASSERT(localView());
     return localView()->isTransparent();
+}
+void FrameViewServices::updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options)
+{
+    RELEASE_ASSERT(localView());
+    localView()->updateLayoutAndStyleIfNeededRecursive(options);
 }
 }

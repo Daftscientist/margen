@@ -45,17 +45,17 @@
  */
 
 #include "config.h"
+#include "RenderLayerScrollableArea.h"
+#include "LocalFrameViewBase.h"
 #include "DocumentHost.h"
 #include "DocumentEditing.h"
 #include "DocumentInteraction.h"
 #include "FrameViewHost.h"
 #include "ScrollingNodeRegistry.h"
-#include "RenderLayerScrollableArea.h"
 
 #include "AnchorPositionEvaluator.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
 #include "ElementInlinesLight.h"
 #include "ElementRuleCollector.h"
@@ -2012,7 +2012,7 @@ bool RenderLayerScrollableArea::formControlRefreshEnabled() const
 
 bool RenderLayerScrollableArea::overlayScrollbarsLockedHiddenByPage() const
 {
-    return m_layer.page().overlayScrollbarsLockedHidden();
+    return m_layer.renderer().viewHost().overlayScrollbarsLockedHidden();
 }
 
 } // namespace WebCore

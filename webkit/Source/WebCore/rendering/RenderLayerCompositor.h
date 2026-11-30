@@ -25,7 +25,10 @@
 
 #pragma once
 
+#include <WebCore/CompositingTriggerFlags.h>
+#if PLATFORM(IOS_FAMILY)
 #include <WebCore/ChromeClient.h>
+#endif
 #include <WebCore/GraphicsLayerClient.h>
 #include <WebCore/LayerAncestorClippingStack.h>
 #include <WebCore/RenderLayer.h>
@@ -630,7 +633,7 @@ private:
     Timer m_updateCompositingLayersTimer;
     Timer m_updateRenderingTimer;
 
-    ChromeClient::CompositingTriggerFlags m_compositingTriggers { static_cast<ChromeClient::CompositingTriggerFlags>(ChromeClient::AllTriggers) };
+    CompositingTriggerFlags m_compositingTriggers { static_cast<CompositingTriggerFlags>(AllTriggers) };
     bool m_hasAcceleratedCompositing { true };
     
     CompositingPolicy m_compositingPolicy;

@@ -24,9 +24,9 @@
  */
 
 #include "config.h"
+#include "RenderLayerCompositor.h"
 #include "FrameViewHost.h"
 #include "ScrollingNodeRegistry.h"
-#include "RenderLayerCompositor.h"
 
 #include "BorderData.h"
 #include "BorderShape.h"
@@ -41,7 +41,7 @@
 #include "KeyframeEffectStack.h"
 #include "LayerAncestorClippingStack.h"
 #include "LayerOverlapMap.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "NodeList.h"
 #include "PathOperation.h"
@@ -2860,7 +2860,7 @@ void RenderLayerCompositor::updateScrollLayerPosition()
     Ref frameView = m_renderView.frameView();
     IntPoint scrollPosition = frameView->scrollPosition();
 
-    // We use scroll position here because the root content layer is offset to account for scrollOrigin (see LocalFrameView::positionForRootContentLayer).
+    // We use scroll position here because the root content layer is offset to account for scrollOrigin (see LocalFrameViewBase::positionForRootContentLayer).
     m_scrolledContentsLayer->setPosition(FloatPoint(-scrollPosition.x(), -scrollPosition.y()));
 
     if (RefPtr fixedBackgroundLayer = fixedRootBackgroundLayer())
@@ -2896,7 +2896,7 @@ FloatRect RenderLayerCompositor::insetClipLayerRect() const
 {
     Ref frameView = m_renderView.frameView();
 
-    auto insetClipLayerRect = LocalFrameView::insetClipLayerRect(frameView->scrollPosition(), frameView->totalContentsSize(), frameView->obscuredContentInsets(), frameView->sizeForVisibleContent());
+    auto insetClipLayerRect = LocalFrameViewBase::insetClipLayerRect(frameView->scrollPosition(), frameView->totalContentsSize(), frameView->obscuredContentInsets(), frameView->sizeForVisibleContent());
     insetClipLayerRect.move(frameView->insetForLeftScrollbarSpace(), 0);
     return insetClipLayerRect;
 }
@@ -4724,7 +4724,7 @@ GraphicsLayer* RenderLayerCompositor::updateLayerForHeader(bool wantsLayer)
 
     Ref frameView = m_renderView.frameView();
     m_layerForHeader->setPosition(FloatPoint(0,
-        LocalFrameView::yPositionForHeaderLayer(frameView->scrollPosition(), frameView->obscuredContentInsets().top())));
+        LocalFrameViewBase::yPositionForHeaderLayer(frameView->scrollPosition(), frameView->obscuredContentInsets().top())));
     m_layerForHeader->setAnchorPoint(FloatPoint3D());
     RefPtr { m_layerForHeader }->setSize(FloatSize(frameView->visibleWidth(), frameView->headerHeight()));
 
@@ -4762,7 +4762,7 @@ GraphicsLayer* RenderLayerCompositor::updateLayerForFooter(bool wantsLayer)
     }
 
     float totalContentHeight = m_rootContentsLayer->size().height() + frameView->headerHeight() + frameView->footerHeight();
-    m_layerForFooter->setPosition(FloatPoint(0, LocalFrameView::yPositionForFooterLayer(frameView->scrollPosition(),
+    m_layerForFooter->setPosition(FloatPoint(0, LocalFrameViewBase::yPositionForFooterLayer(frameView->scrollPosition(),
         frameView->obscuredContentInsets().top(), totalContentHeight, frameView->footerHeight())));
     m_layerForFooter->setAnchorPoint(FloatPoint3D());
     RefPtr { m_layerForFooter }->setSize(FloatSize(frameView->visibleWidth(), frameView->footerHeight()));
@@ -5081,7 +5081,7 @@ void RenderLayerCompositor::ensureRootLayer()
             }
 #endif
             // FIXME: m_scrollContainerLayer and m_clipLayer have similar roles here, but m_clipLayer has some special positioning to
-            // account for clipping and top content inset (see LocalFrameView::insetClipLayerRect()).
+            // account for clipping and top content inset (see LocalFrameViewBase::insetClipLayerRect()).
             if (!m_scrollContainerLayer) {
                 m_clipLayer = GraphicsLayer::create(graphicsLayerFactory(), *this);
                 RefPtr clipLayer = m_clipLayer;

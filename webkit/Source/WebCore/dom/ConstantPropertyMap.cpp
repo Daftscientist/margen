@@ -30,7 +30,7 @@
 #include "CSSCustomPropertyValue.h"
 #include "CSSParserTokenRange.h"
 #include "CSSVariableData.h"
-#include "DocumentPage.h"
+#include "Document.h"
 #include "StyleCustomProperty.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -130,8 +130,8 @@ static Ref<CSSVariableData> variableDataForPositiveDuration(Seconds durationInSe
 
 void ConstantPropertyMap::updateConstantsForSafeAreaInsets()
 {
-    RefPtr page = m_document->page();
-    FloatBoxExtent unobscuredSafeAreaInsets = page ? page->unobscuredSafeAreaInsets() : FloatBoxExtent();
+    RefPtr host = m_document->host();
+    FloatBoxExtent unobscuredSafeAreaInsets = host ? host->unobscuredSafeAreaInsets() : FloatBoxExtent();
     setValueForProperty(ConstantProperty::SafeAreaInsetTop, variableDataForPositivePixelLength(unobscuredSafeAreaInsets.top()));
     setValueForProperty(ConstantProperty::SafeAreaInsetRight, variableDataForPositivePixelLength(unobscuredSafeAreaInsets.right()));
     setValueForProperty(ConstantProperty::SafeAreaInsetBottom, variableDataForPositivePixelLength(unobscuredSafeAreaInsets.bottom()));
@@ -146,14 +146,14 @@ void ConstantPropertyMap::didChangeSafeAreaInsets()
 
 void ConstantPropertyMap::updateConstantsForFullscreen()
 {
-    RefPtr page = m_document->page();
-    FloatBoxExtent fullscreenInsets = page ? page->fullscreenInsets() : FloatBoxExtent();
+    RefPtr host = m_document->host();
+    FloatBoxExtent fullscreenInsets = host ? host->fullscreenInsets() : FloatBoxExtent();
     setValueForProperty(ConstantProperty::FullscreenInsetTop, variableDataForPositivePixelLength(fullscreenInsets.top()));
     setValueForProperty(ConstantProperty::FullscreenInsetRight, variableDataForPositivePixelLength(fullscreenInsets.right()));
     setValueForProperty(ConstantProperty::FullscreenInsetBottom, variableDataForPositivePixelLength(fullscreenInsets.bottom()));
     setValueForProperty(ConstantProperty::FullscreenInsetLeft, variableDataForPositivePixelLength(fullscreenInsets.left()));
 
-    Seconds fullscreenAutoHideDuration = page ? page->fullscreenAutoHideDuration() : 0_s;
+    Seconds fullscreenAutoHideDuration = host ? host->fullscreenAutoHideDuration() : 0_s;
     setValueForProperty(ConstantProperty::FullscreenAutoHideDuration, variableDataForPositiveDuration(fullscreenAutoHideDuration));
 }
 

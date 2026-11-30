@@ -132,6 +132,7 @@ HostWindow* FrameView::hostWindow() const
 
 void FrameView::scrollbarStyleChanged(ScrollbarStyle newStyle, bool forceUpdate)
 {
+    Ref protectedThis { *this };
     if (!host().isMainFrame())
         return;
 
@@ -233,7 +234,7 @@ FloatRect FrameView::convertFromContainingViewToRenderer(const RenderElement* re
 
 FloatPoint FrameView::absoluteToLayoutViewportPoint(FloatPoint p) const
 {
-    ASSERT(host().pageSettings() && host().pageSettings()->visualViewportEnabled());
+    ASSERT(host().settings().visualViewportEnabled());
     p.scale(1 / host().frameScaleFactor());
     p.moveBy(-layoutViewportRect().location());
     return p;
@@ -241,14 +242,14 @@ FloatPoint FrameView::absoluteToLayoutViewportPoint(FloatPoint p) const
 
 FloatPoint FrameView::layoutViewportToAbsolutePoint(FloatPoint p) const
 {
-    ASSERT(host().pageSettings() && host().pageSettings()->visualViewportEnabled());
+    ASSERT(host().settings().visualViewportEnabled());
     p.moveBy(layoutViewportRect().location());
     return p.scaled(host().frameScaleFactor());
 }
 
 FloatRect FrameView::layoutViewportToAbsoluteRect(FloatRect rect) const
 {
-    ASSERT(host().pageSettings() && host().pageSettings()->visualViewportEnabled());
+    ASSERT(host().settings().visualViewportEnabled());
     rect.moveBy(layoutViewportRect().location());
     rect.scale(host().frameScaleFactor());
     return rect;
@@ -256,7 +257,7 @@ FloatRect FrameView::layoutViewportToAbsoluteRect(FloatRect rect) const
 
 FloatRect FrameView::absoluteToLayoutViewportRect(FloatRect rect) const
 {
-    ASSERT(host().pageSettings() && host().pageSettings()->visualViewportEnabled());
+    ASSERT(host().settings().visualViewportEnabled());
     rect.scale(1 / host().frameScaleFactor());
     rect.moveBy(-layoutViewportRect().location());
     return rect;

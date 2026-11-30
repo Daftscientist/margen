@@ -923,7 +923,6 @@ protected:
 private:
     Element(ClangVTableWorkaroundTag, const QualifiedName&, Document&);
 
-    LocalFrame* documentFrameWithNonNullView() const;
     void hideNonceSlow();
 
     bool NODELETE isUserActionElementInActiveChain() const;

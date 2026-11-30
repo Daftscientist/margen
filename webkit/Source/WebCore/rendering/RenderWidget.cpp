@@ -375,7 +375,7 @@ void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 void RenderWidget::setOverlapTestResult(bool isOverlapped)
 {
     ASSERT(m_widget);
-    downcast<LocalFrameViewBase>(*protect(m_widget)).host().setIsOverlapped(isOverlapped);
+    downcast<LocalFrameViewBase>(*protect(m_widget)).setIsOverlapped(isOverlapped);
 }
 
 RenderWidget::ChildWidgetState RenderWidget::updateWidgetPosition()

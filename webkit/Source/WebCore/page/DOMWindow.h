@@ -27,6 +27,7 @@
 
 #include <WebCore/DocumentEnums.h>
 #include <WebCore/EventTarget.h>
+#include <WebCore/WindowServices.h>
 #include <WebCore/EventTargetInterfaces.h>
 #include <WebCore/GlobalWindowIdentifier.h>
 #include <wtf/RefCounted.h>
@@ -37,7 +38,7 @@ class Document;
 class Frame;
 class LocalDOMWindow;
 
-class DOMWindow : public RefCounted<DOMWindow>, public EventTarget {
+class DOMWindow : public RefCounted<DOMWindow>, public EventTarget, public EventView {
     WTF_MAKE_TZONE_ALLOCATED(DOMWindow);
 public:
     virtual ~DOMWindow();
@@ -49,8 +50,12 @@ public:
     bool isLocalDOMWindow() const { return m_type == DOMWindowType::Local; }
     bool isRemoteDOMWindow() const { return m_type == DOMWindowType::Remote; }
 
-    using RefCounted::ref;
-    using RefCounted::deref;
+    void ref() const override { RefCounted::ref(); }
+    void deref() const override { RefCounted::deref(); }
+
+    DOMWindow* domWindow() final { return this; }
+    Document* eventDocument() const final;
+    LocalFrameViewBase* eventFrameView() const final;
 
     bool NODELETE closed() const;
     WEBCORE_EXPORT void close();

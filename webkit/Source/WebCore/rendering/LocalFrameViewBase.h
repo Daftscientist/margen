@@ -24,7 +24,6 @@
 
 #pragma once
 
-#include <WebCore/AdjustViewSize.h>
 #include <WebCore/BoxSides.h>
 #include <WebCore/Color.h>
 #include <WebCore/FrameView.h>
@@ -36,6 +35,7 @@
 #include <WebCore/RenderPtr.h>
 #include <WebCore/SimpleRange.h>
 #include <wtf/Function.h>
+#include <wtf/text/AtomString.h>
 #include <wtf/HashSet.h>
 #include <wtf/ListHashSet.h>
 #include <wtf/TZoneMalloc.h>
@@ -53,10 +53,8 @@ class AXObjectCache;
 class ContainerNode;
 class Element;
 class FloatSize;
-class Frame;
 class GraphicsContext;
 class HTMLFrameOwnerElement;
-class Page;
 class RegionContext;
 class RenderBox;
 class RenderElement;
@@ -95,40 +93,8 @@ using WeakElementEdges = RectEdges<WeakPtr<Element, WeakPtrImplWithEventTargetDa
 class LocalFrameViewBase : public FrameView {
 public:
     ~LocalFrameViewBase() override;
-    virtual bool isTransparent() const = 0;
-    virtual bool hasFlippedBlockRenderers() const = 0;
-    virtual void setPaintBehavior(OptionSet<PaintBehavior>) = 0;
-    virtual OptionSet<PaintBehavior> paintBehavior() const = 0;
-    // Rendering-facing operations keep their existing page-view implementations
-    // until P6 moves the corresponding state into this base.
-    virtual bool addScrollableArea(ScrollableArea*) = 0;
-    virtual bool removeScrollableArea(ScrollableArea*) = 0;
-    virtual void addSlowRepaintObject(RenderElement&) = 0;
-    virtual void addViewportConstrainedObject(RenderLayerModelObject&) = 0;
-    virtual Color NODELETE baseBackgroundColor() const = 0;
-    virtual void NODELETE clearCachedHasAnchorPositionedViewportConstrainedObjects() = 0;
-    virtual void didAddWidgetToRenderTree(Widget&) = 0;
-    virtual IntRect extendedBackgroundRectForPainting() const = 0;
-    virtual bool hasEnoughContentForVisualMilestones() const = 0;
-    virtual bool hasExtendedBackgroundRectForPainting() const = 0;
-    virtual bool NODELETE hasSlowRepaintObject(const RenderElement& renderer) const = 0;
-    virtual void incrementVisuallyNonEmptyCharacterCount(const String&) = 0;
-    virtual void incrementVisuallyNonEmptyPixelCount(const IntSize&) = 0;
-    virtual bool isAutoSizeEnabled() const = 0;
-    virtual bool isFrameViewScrollCorner(const RenderScrollbarPart& scrollCorner) const = 0;
-    enum class Scrollability { Scrollable, ScrollableOrRubberbandable };
-    virtual bool isScrollable(Scrollability definitionOfScrollable = Scrollability::Scrollable) = 0;
-    virtual const Pagination& NODELETE pagination() const LIFETIME_BOUND = 0;
-    virtual void recalculateScrollbarOverlayStyle() = 0;
-    virtual void removeSlowRepaintObject(RenderElement&) = 0;
-    virtual void removeViewportConstrainedObject(RenderLayerModelObject&) = 0;
-    virtual void setContentIsOpaque(bool) = 0;
-    virtual void setHasFlippedBlockRenderers(bool b) = 0;
-    virtual void updateExtendBackgroundIfNecessary() = 0;
-    virtual void willRemoveWidgetFromRenderTree(Widget&) = 0;
     friend class LocalFrameViewLayoutContext;
     Document* document() const { return host().document(); }
-    bool isPainting() const { return m_isPainting; }
     enum class TriggerLayoutOrNot : bool { No, Yes };
     WEBCORE_EXPORT RenderView* NODELETE renderView() const;
     int mapFromLayoutToCSSUnits(LayoutUnit) const;
@@ -138,6 +104,9 @@ public:
     WEBCORE_EXPORT bool NODELETE didFirstLayout() const;
     WEBCORE_EXPORT bool needsLayout() const;
     WEBCORE_EXPORT void setNeedsLayoutAfterViewConfigurationChange();
+    void scheduleSelectionUpdate();
+    bool isAutoSizeEnabled() const { return host().isAutoSizeEnabled(); }
+    bool hasEnoughContentForVisualMilestones() const { return host().hasEnoughContentForVisualMilestones(); }
     WEBCORE_EXPORT void setViewportConstrainedObjectsNeedLayout();
     ScrollPosition unscaledMinimumScrollPosition() const;
     ScrollPosition unscaledMaximumScrollPosition() const;
@@ -183,10 +152,209 @@ public:
     WEBCORE_EXPORT FloatPoint clientToDocumentPoint(FloatPoint) const;
     WEBCORE_EXPORT FloatRect clientToLayoutViewportRect(FloatRect) const;
     WEBCORE_EXPORT FloatPoint NODELETE clientToLayoutViewportPoint(FloatPoint) const;
+    void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> options = { }) { host().updateLayoutAndStyleIfNeededRecursive(options); }
     void flushAnyPendingPostLayoutTasks();
     LayoutRect fixedScrollableAreaBoundsInflatedForScrolling(const LayoutRect& uninflatedBounds) const;
     LayoutPoint scrollPositionRespectingCustomFixedPosition() const;
     ScrollBehaviorForFixedElements NODELETE scrollBehaviorForFixedElements() const;
+
+    struct OverrideViewportSize {
+        std::optional<float> width;
+        std::optional<float> height;
+
+        friend bool operator==(const OverrideViewportSize&, const OverrideViewportSize&) = default;
+    };
+    WEBCORE_EXPORT void setOverrideSizeForCSSDefaultViewportUnits(OverrideViewportSize);
+    std::optional<OverrideViewportSize> overrideSizeForCSSDefaultViewportUnits() const { return m_defaultViewportSizeOverride; }
+    WEBCORE_EXPORT void setSizeForCSSDefaultViewportUnits(FloatSize);
+    void clearSizeOverrideForCSSDefaultViewportUnits();
+    FloatSize sizeForCSSDefaultViewportUnits() const;
+    void setShouldUseDynamicViewportUnitsAsDefault(bool value) { m_shouldUseDynamicViewportUnitsAsDefault = value; }
+    bool shouldUseDynamicViewportUnitsAsDefault() const { return m_shouldUseDynamicViewportUnitsAsDefault; }
+    WEBCORE_EXPORT void setOverrideSizeForCSSSmallViewportUnits(OverrideViewportSize);
+    std::optional<OverrideViewportSize> overrideSizeForCSSSmallViewportUnits() const { return m_smallViewportSizeOverride; }
+    WEBCORE_EXPORT void setSizeForCSSSmallViewportUnits(FloatSize);
+    void clearSizeOverrideForCSSSmallViewportUnits();
+    FloatSize sizeForCSSSmallViewportUnits() const;
+    WEBCORE_EXPORT void setOverrideSizeForCSSLargeViewportUnits(OverrideViewportSize);
+    std::optional<OverrideViewportSize> overrideSizeForCSSLargeViewportUnits() const { return m_largeViewportSizeOverride; }
+    WEBCORE_EXPORT void setSizeForCSSLargeViewportUnits(FloatSize);
+    void clearSizeOverrideForCSSLargeViewportUnits();
+    FloatSize sizeForCSSLargeViewportUnits() const;
+    FloatSize sizeForCSSDynamicViewportUnits() const;
+    AtomString mediaType() const;
+    WEBCORE_EXPORT void setMediaType(const AtomString&);
+    void adjustMediaTypeForPrinting(bool printing);
+    // Page and LocalFrameView both store a Pagination value. Page::pagination() is set only by API,
+    // and LocalFrameView::pagination() is set only by CSS. Page::pagination() will affect all
+    // FrameViews in the back/forward cache, but LocalFrameView::pagination() only affects the current
+    // LocalFrameView. LocalFrameView::pagination() will return m_pagination if it has been set. Otherwise,
+    // it will return Page::pagination() since currently there are no callers that need to
+    // distinguish between the two.
+    const Pagination& NODELETE pagination() const LIFETIME_BOUND;
+    void setPagination(const Pagination&);
+    FloatSize calculateSizeForCSSViewportUnitsOverride(std::optional<OverrideViewportSize>) const;
+    void overrideWidthForCSSDefaultViewportUnits(float);
+    void resetOverriddenWidthForCSSDefaultViewportUnits();
+    void overrideWidthForCSSSmallViewportUnits(float);
+    void resetOverriddenWidthForCSSSmallViewportUnits();
+    void overrideWidthForCSSLargeViewportUnits(float);
+    void resetOverriddenWidthForCSSLargeViewportUnits();
+
+    struct PaintingState {
+        OptionSet<PaintBehavior> paintBehavior;
+        bool isTopLevelPainter;
+        bool isFlatteningPaintOfRootFrame;
+        PaintingState()
+            : paintBehavior()
+            , isTopLevelPainter(false)
+            , isFlatteningPaintOfRootFrame(false)
+        {
+        }
+    };
+#if ASSERT_ENABLED
+    struct AutoPreventLayerAccess {
+        AutoPreventLayerAccess(LocalFrameViewBase* view)
+            : frameView(view)
+            , oldPreventLayerAccess(view && view->layerAccessPrevented())
+        {
+            if (view)
+                view->setLayerAcessPrevented(true);
+        }
+
+        ~AutoPreventLayerAccess()
+        {
+            if (frameView)
+                frameView->setLayerAcessPrevented(oldPreventLayerAccess);
+        }
+
+    private:
+        SingleThreadWeakPtr<LocalFrameViewBase> frameView;
+        bool oldPreventLayerAccess { false };
+    };
+
+    void setLayerAcessPrevented(bool prevented) { m_layerAccessPrevented = prevented; }
+    bool layerAccessPrevented() const { return m_layerAccessPrevented; }
+#else
+    struct AutoPreventLayerAccess {
+        AutoPreventLayerAccess(LocalFrameViewBase*) { }
+    };
+#endif
+    void setNeedsOneShotDrawingSynchronization();
+    void setCannotBlitToWindow();
+    void setIsOverlapped(bool);
+    void setContentIsOpaque(bool);
+    void addSlowRepaintObject(RenderElement&);
+    void removeSlowRepaintObject(RenderElement&);
+    bool NODELETE hasSlowRepaintObject(const RenderElement& renderer) const;
+    bool NODELETE hasSlowRepaintObjects() const;
+    SingleThreadWeakKeyHashSet<RenderElement>* slowRepaintObjects() const LIFETIME_BOUND { return m_slowRepaintObjects.get(); }
+    void addViewportConstrainedObject(RenderLayerModelObject&);
+    void removeViewportConstrainedObject(RenderLayerModelObject&);
+    const SingleThreadWeakHashSet<RenderLayerModelObject>* viewportConstrainedObjects() const LIFETIME_BOUND { return m_viewportConstrainedObjects.get(); }
+    bool hasAnchorPositionedViewportConstrainedObjects() const;
+    void NODELETE clearCachedHasAnchorPositionedViewportConstrainedObjects();
+    WEBCORE_EXPORT void paintContents(GraphicsContext&, const IntRect& dirtyRect, SecurityOriginPaintPolicy = SecurityOriginPaintPolicy::AnyOrigin, RegionContext* = nullptr) final;
+    void willPaintContents(GraphicsContext&, const IntRect& dirtyRect, PaintingState&, RegionContext* = nullptr);
+    void didPaintContents(GraphicsContext&, const IntRect& dirtyRect, PaintingState&);
+    WEBCORE_EXPORT void NODELETE setPaintBehavior(OptionSet<PaintBehavior>);
+    WEBCORE_EXPORT OptionSet<PaintBehavior> NODELETE paintBehavior() const;
+    bool NODELETE isPainting() const;
+    bool hasEverPainted() const { return !!m_lastPaintTime; }
+    void setLastPaintTime(MonotonicTime lastPaintTime) { m_lastPaintTime = lastPaintTime; }
+    static MonotonicTime currentPaintTimeStamp() { return sCurrentPaintTimeStamp; } // returns 0 if not painting
+    void incrementVisuallyNonEmptyCharacterCount(const String&);
+    void incrementVisuallyNonEmptyPixelCount(const IntSize&);
+    bool isVisuallyNonEmpty() const { return m_contentQualifiesAsVisuallyNonEmpty; }
+    WEBCORE_EXPORT void setTracksRepaints(bool);
+    bool isTrackingRepaints() const { return m_isTrackingRepaints; }
+    WEBCORE_EXPORT void resetTrackedRepaints();
+    const Vector<FloatRect>& trackedRepaintRects() const LIFETIME_BOUND { return m_trackedRepaintRects; }
+    String trackedRepaintRectsAsText() const;
+    void addTrackedRepaintRect(const FloatRect&);
+    void NODELETE incrementVisuallyNonEmptyCharacterCountSlowCase(const String&);
+    void repaintContentRectangle(const IntRect&) final;
+    void paintContents(GraphicsContext&, const IntRect& dirtyRect, Node* subtreePaintRoot, SecurityOriginPaintPolicy, RegionContext*);
+
+    void setNeedsCompositingConfigurationUpdate();
+    void setNeedsCompositingGeometryUpdate();
+    void setDescendantsNeedUpdateBackingAndHierarchyTraversal();
+    WEBCORE_EXPORT void recalculateScrollbarOverlayStyle();
+    void updateBaseBackgroundColorIfNecessary();
+    WEBCORE_EXPORT bool NODELETE isTransparent() const;
+    WEBCORE_EXPORT void setTransparent(bool isTransparent);
+    bool NODELETE hasOpaqueBackground() const;
+    void invalidateForBaseBackgroundChange();
+    WEBCORE_EXPORT Color NODELETE baseBackgroundColor() const;
+    WEBCORE_EXPORT void setBaseBackgroundColor(const Color&);
+    void updateExtendBackgroundIfNecessary();
+    bool hasExtendedBackgroundRectForPainting() const;
+    IntRect extendedBackgroundRectForPainting() const;
+    WEBCORE_EXPORT Color documentBackgroundColor() const;
+    WEBCORE_EXPORT bool useDarkAppearance() const final;
+    OptionSet<StyleColorOptions> styleColorOptions() const;
+    RenderElement* NODELETE rendererForColorScheme() const;
+    bool NODELETE isViewForDocumentInFrame() const;
+
+    void updateLayerPositionsAfterOverflowScroll(RenderLayer&);
+    void viewportContentsChanged();
+    ScrollableArea* scrollableAreaForNode(ContainerNode&);
+    bool isFrameViewScrollCorner(const RenderScrollbarPart& scrollCorner) const { return m_scrollCorner.get() == &scrollCorner; }
+    // isScrollable() takes an optional Scrollability parameter that allows the caller to define what they mean by 'scrollable.'
+    enum class Scrollability { Scrollable, ScrollableOrRubberbandable };
+    WEBCORE_EXPORT bool isScrollable(Scrollability definitionOfScrollable = Scrollability::Scrollable);
+    enum ScrollbarModesCalculationStrategy { RulesFromWebContentOnly, AnyRule };
+    void calculateScrollbarModesForLayout(ScrollbarMode& hMode, ScrollbarMode& vMode, ScrollbarModesCalculationStrategy = AnyRule);
+    typedef WeakHashSet<ScrollableArea> ScrollableAreaSet;
+    WEBCORE_EXPORT bool addScrollableArea(ScrollableArea*);
+    WEBCORE_EXPORT bool removeScrollableArea(ScrollableArea*);
+    bool NODELETE containsScrollableArea(ScrollableArea*) const;
+    const ScrollableAreaSet* scrollableAreas() const LIFETIME_BOUND { return m_scrollableAreas.get(); }
+    void addScrollableAreaForAnimatedScroll(ScrollableArea*);
+    void removeScrollableAreaForAnimatedScroll(ScrollableArea*);
+    const ScrollableAreaSet* scrollableAreasForAnimatedScroll() const LIFETIME_BOUND { return m_scrollableAreasForAnimatedScroll.get(); }
+    void updateWidgetPositions();
+    void scheduleUpdateWidgetPositions();
+    void didAddWidgetToRenderTree(Widget&);
+    void willRemoveWidgetFromRenderTree(Widget&);
+    const HashSet<SingleThreadWeakRef<Widget>>& widgetsInRenderTree() const LIFETIME_BOUND { return m_widgetsInRenderTree; }
+    void didChangeScrollOffset();
+    void invalidateScrollbarsForAllScrollableAreas();
+    void addScrollableAreaForScrollAnchoring(ScrollableArea&);
+    void removeScrollableAreaForScrollAnchoring(ScrollableArea&);
+    const ScrollableAreaSet* scrollableAreasForScrollAnchoring() const LIFETIME_BOUND { return m_anchoringScrollableAreas.get(); }
+    void dequeueScrollableAreaForScrollAnchoringUpdate(ScrollableArea&);
+    void queueScrollableAreaForScrollAnchoringUpdate(ScrollableArea&);
+    void clearScrollAnchorsInScrollableAreas();
+    void updateScrollAnchoringBeforeLayoutForScrollableAreas();
+    void adjustScrollAnchoringPositionForScrollableAreas();
+    ScrollAnchoringController* scrollAnchoringController() const final { return m_scrollAnchoringController.get(); }
+    int scrollbarGutterWidth(bool isHorizontalWritingMode = true) const;
+    void applyOverflowToViewport(const RenderElement&, ScrollbarMode& hMode, ScrollbarMode& vMode);
+    void updateWidgetPositionsTimerFired();
+    void scrollableAreaSetChanged();
+    RenderElement* viewportRenderer() const;
+
+    void willRecalcStyle();
+    void styleAndRenderTreeDidChange() override;
+    LayoutRect layoutViewportRectIncludingObscuredInsets() const;
+    IntSize scrollGeometryContentSize() const { return m_scrollGeometryContentSize; }
+    bool speculativeTilingEnabled() const { return m_speculativeTilingEnabled; }
+    RenderReplaced* embeddedSVGRoot() const;
+    void NODELETE topContentDirectionDidChange();
+    bool hasFlippedBlockRenderers() const { return m_hasFlippedBlockRenderers; }
+    void setHasFlippedBlockRenderers(bool b) { m_hasFlippedBlockRenderers = b; }
+    std::optional<FloatRect> viewExposedRect() const { return m_viewExposedRect; }
+    void willDestroyRenderTree();
+    void NODELETE didDestroyRenderTree();
+    WEBCORE_EXPORT void scrollbarStyleDidChange();
+    void scrollbarWidthChanged(ScrollbarWidth) override;
+#if PLATFORM(IOS_FAMILY)
+    bool useCustomFixedPositionLayoutRect() const;
+    IntRect customFixedPositionLayoutRect() const { return m_customFixedPositionLayoutRect; }
+#else
+    bool useCustomFixedPositionLayoutRect() const { return false; }
+#endif
 
 protected:
     bool m_isPainting { false };
@@ -197,6 +365,59 @@ protected:
     std::optional<LayoutRect> m_visualViewportOverrideRect; // Used when the iOS keyboard is showing.
     ScrollPinningBehavior m_scrollPinningBehavior { ScrollPinningBehavior::DoNotPin };
     std::unique_ptr<SingleThreadWeakHashSet<RenderLayerModelObject>> m_viewportConstrainedObjects;
+    AtomString m_mediaType;
+    AtomString m_mediaTypeWhenNotPrinting;
+    std::optional<OverrideViewportSize> m_defaultViewportSizeOverride;
+    std::optional<OverrideViewportSize> m_smallViewportSizeOverride;
+    std::optional<OverrideViewportSize> m_largeViewportSizeOverride;
+    bool m_shouldUseDynamicViewportUnitsAsDefault { false };
+    Pagination m_pagination;
+    static MonotonicTime sCurrentPaintTimeStamp; // used for detecting decoded resource thrash in the cache
+    std::unique_ptr<SingleThreadWeakKeyHashSet<RenderElement>> m_slowRepaintObjects;
+    MonotonicTime m_lastPaintTime;
+    Vector<FloatRect> m_trackedRepaintRects;
+    OptionSet<PaintBehavior> m_paintBehavior;
+    unsigned m_visuallyNonEmptyCharacterCount { 0 };
+    unsigned m_visuallyNonEmptyPixelCount { 0 };
+    unsigned m_textRendererCountForVisuallyNonEmptyCharacters { 0 };
+    mutable std::optional<bool> m_hasAnchorPositionedViewportConstrainedObjects;
+    static const unsigned visualCharacterThreshold = 200;
+    static const unsigned visualPixelThreshold = 32 * 32;
+    bool m_cannotBlitToWindow { false };
+    bool m_isOverlapped { false };
+    bool m_contentIsOpaque { false };
+    bool m_isTrackingRepaints { false }; // Used for testing.
+    bool m_contentQualifiesAsVisuallyNonEmpty { false };
+    bool m_hasReachedSignificantRenderedTextThreshold { false };
+#if ASSERT_ENABLED
+    bool m_layerAccessPrevented { false };
+#endif
+    Color m_baseBackgroundColor { Color::white };
+    bool m_isTransparent { false };
+#if ENABLE(DARK_MODE_CSS)
+    OptionSet<StyleColorOptions> m_styleColorOptions;
+#endif
+    HashSet<SingleThreadWeakRef<Widget>> m_widgetsInRenderTree;
+    RenderPtr<RenderScrollbarPart> m_scrollCorner;
+    Timer m_updateWidgetPositionsTimer;
+    std::unique_ptr<ScrollableAreaSet> m_scrollableAreas;
+    std::unique_ptr<ScrollableAreaSet> m_scrollableAreasForAnimatedScroll;
+    std::unique_ptr<ScrollableAreaSet> m_anchoringScrollableAreas;
+    enum class ViewportRendererType : uint8_t { None, Document, Body };
+    ViewportRendererType m_viewportRendererType { ViewportRendererType::None };
+    ScrollableAreaSet m_scrollableAreasWithScrollAnchoringControllersNeedingUpdate;
+    std::unique_ptr<ScrollAnchoringController> m_scrollAnchoringController;
+    bool m_canHaveScrollbars { true };
+    std::optional<FloatRect> m_viewExposedRect;
+    IntSize m_scrollGeometryContentSize;
+    bool m_needsDeferredScrollbarsUpdate { false };
+    bool m_needsDeferredPositionScrollbarLayers { false };
+    bool m_speculativeTilingEnabled { false };
+    bool m_hasFlippedBlockRenderers { false };
+#if PLATFORM(IOS_FAMILY)
+    bool m_useCustomFixedPositionLayoutRect { false };
+    IntRect m_customFixedPositionLayoutRect;
+#endif
 };
 
 } // namespace WebCore
