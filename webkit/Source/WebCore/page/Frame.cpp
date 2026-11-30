@@ -24,9 +24,10 @@
  */
 
 #include "config.h"
-#include "SecurityOriginData.h"
-#include "SecurityOrigin.h"
 #include "Frame.h"
+
+#include "SecurityOrigin.h"
+#include "SecurityOriginData.h"
 
 #include "ContainerNodeInlines.h"
 #include "DocumentPage.h"
