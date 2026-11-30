@@ -48,7 +48,12 @@ VisualViewport::~VisualViewport() = default;
 
 Document* VisualViewport::document() const
 {
-    return m_window ? dynamicDowncast<Document>(m_window->scriptExecutionContext()) : nullptr;
+    return m_window ? m_window->windowServicesForProperty()->documentForWindowProperty() : nullptr;
+}
+
+DocumentHost* VisualViewport::host() const
+{
+    return m_window ? m_window->windowServicesForProperty()->hostForWindowProperty() : nullptr;
 }
 
 enum EventTargetInterfaceType VisualViewport::eventTargetInterface() const
@@ -66,21 +71,22 @@ bool VisualViewport::addEventListener(const AtomString& eventType, Ref<EventList
     if (!EventTarget::addEventListener(eventType, WTF::move(listener), options))
         return false;
 
-    if (RefPtr document = this->document(); document && document->hasHost())
-        document->addListenerTypeIfNeeded(eventType);
+    if (RefPtr host = this->host())
+        protect(host->document())->addListenerTypeIfNeeded(eventType);
     return true;
 }
 
 void VisualViewport::updateFrameLayout() const
 {
-    RefPtr document = this->document();
-    ASSERT(document && document->hasHost());
+    RefPtr host = this->host();
+    ASSERT(host);
+    RefPtr document = host->document();
     document->updateLayout({ LayoutOptions::IgnorePendingStylesheets, LayoutOptions::RunPostLayoutTasksSynchronously });
 }
 
 double VisualViewport::offsetLeft() const
 {
-    if (!document() || !document()->hasHost())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -89,7 +95,7 @@ double VisualViewport::offsetLeft() const
 
 double VisualViewport::offsetTop() const
 {
-    if (!document() || !document()->hasHost())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -98,7 +104,7 @@ double VisualViewport::offsetTop() const
 
 double VisualViewport::pageLeft() const
 {
-    if (!document() || !document()->hasHost())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -107,7 +113,7 @@ double VisualViewport::pageLeft() const
 
 double VisualViewport::pageTop() const
 {
-    if (!document() || !document()->hasHost())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -116,7 +122,7 @@ double VisualViewport::pageTop() const
 
 double VisualViewport::width() const
 {
-    if (!document() || !document()->hasHost())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -125,7 +131,7 @@ double VisualViewport::width() const
 
 double VisualViewport::height() const
 {
-    if (!document() || !document()->hasHost())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -135,8 +141,8 @@ double VisualViewport::height() const
 double VisualViewport::scale() const
 {
     // Subframes always have scale 1 since they aren't scaled relative to their parent frame.
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (!host || !host->isMainFrame())
         return 1;
 
@@ -154,8 +160,8 @@ void VisualViewport::update()
     double height = 0;
     double scale = 1;
 
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (host) {
         auto& environment = host->styleEnvironment();
         if (host->frameView()) {

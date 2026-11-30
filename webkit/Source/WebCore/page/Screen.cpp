@@ -51,15 +51,15 @@ Screen::Screen(WindowServices& window)
 
 Screen::~Screen() = default;
 
-Document* Screen::document() const
+DocumentHost* Screen::host() const
 {
-    return m_window ? dynamicDowncast<Document>(m_window->scriptExecutionContext()) : nullptr;
+    return m_window ? m_window->windowServicesForProperty()->hostForWindowProperty() : nullptr;
 }
 
 int Screen::height() const
 {
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 0;
     if (document->settings().webAPIStatisticsEnabled())
@@ -73,8 +73,8 @@ int Screen::height() const
 
 int Screen::width() const
 {
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 0;
     if (document->settings().webAPIStatisticsEnabled())
@@ -88,8 +88,8 @@ int Screen::width() const
 
 unsigned Screen::colorDepth() const
 {
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 24;
     if (document->settings().webAPIStatisticsEnabled())
@@ -99,8 +99,8 @@ unsigned Screen::colorDepth() const
 
 int Screen::availLeft() const
 {
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 0;
 
@@ -115,8 +115,8 @@ int Screen::availLeft() const
 
 int Screen::availTop() const
 {
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 0;
 
@@ -131,8 +131,8 @@ int Screen::availTop() const
 
 int Screen::availHeight() const
 {
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 0;
 
@@ -147,8 +147,8 @@ int Screen::availHeight() const
 
 int Screen::availWidth() const
 {
-    RefPtr document = this->document();
-    RefPtr host = document ? document->host() : nullptr;
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 0;
 

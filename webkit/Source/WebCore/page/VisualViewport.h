@@ -33,6 +33,7 @@
 namespace WebCore {
 
 class Document;
+class DocumentHost;
 class WindowServices;
 
 class VisualViewport final : public RefCounted<VisualViewport>, public EventTarget {
@@ -63,6 +64,7 @@ public:
 private:
     explicit VisualViewport(WindowServices&);
     Document* document() const;
+    DocumentHost* host() const;
     WeakPtr<EventTarget, WeakPtrImplWithEventTargetData> m_window;
 
     void refEventTarget() final { ref(); }

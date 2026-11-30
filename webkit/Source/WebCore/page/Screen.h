@@ -38,6 +38,7 @@
 namespace WebCore {
 
 class Document;
+class DocumentHost;
 class WindowServices;
 
 class Screen final : public RefCounted<Screen> {
@@ -56,7 +57,7 @@ public:
 
 private:
     explicit Screen(WindowServices&);
-    Document* document() const;
+    DocumentHost* host() const;
     WeakPtr<EventTarget, WeakPtrImplWithEventTargetData> m_window;
 };
 
