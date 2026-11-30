@@ -28,7 +28,7 @@ This package does not claim the integrated G1 include gate is green. No dependen
 - P5/Z: `rendering/RenderObjectDocument.h` includes FrameDestructionObserverInlines and LocalFrame; `RenderObjectInlines.h` includes DocumentPage, LocalFrameInlines and LocalFrameView. These enter the observer/editing model dependency closures through renderer helpers. Removing their compatibility accessors is explicitly assigned to P5/Z.
 - P2/shared contracts: Document/AX/editing interface headers still bring data headers from loader/accessibility/editing into otherwise independent model sources. The final audit records every path, including AXTextStateChangeIntent, FindOptions and cross-origin policy types.
 - Shared MODEL/allowlist synchronization requested: EditingInlines, EditingBoundary and TextIteratorBehavior are classified as models in `docs/layers.txt` but are absent (or misspelled as TextIteratorBehaviors) in the gate's MODEL set. Additional data/model boundaries encountered are HTMLInterchange, InlineRunAndOffset, RenderedPosition, EditingStyle, MarkupAccumulator/MarkupExclusionRule, ICUSearcher, LinkHeader/LinkPreloadResourceClients, DefaultResourceLoadPriority, OriginAccessEntry, SecurityPolicy, UserContentTypes, UserScriptTypes and ElementTargetingTypes. The lead must review each boundary rather than blindly allowlisting the report.
-- Per the lead's PR #3 decision, EventSender retains its compiling `belongsToPage` call and an explicit FIXME naming `isAssociatedWithPage`. P2 has not landed in `origin/rust-workspace` (`b4d15d1c`); when it lands, replace the call and remove P8's duplicate operation from DocumentHost and LocalFrameServices while keeping P2's operation.
+- Completed the lead decision after merging P2: EventSender uses P2's `isAssociatedWithPage`; P8's `belongsToPage` declaration, adapter implementation and FIXME are removed. P2's operation is retained unchanged.
 
 ## Verification (2026-11-27)
 
@@ -43,3 +43,31 @@ Verified code head: `78518139843ce56c5c520d6a04d44e7013ff953a`. A final fetch co
 - `git diff --check origin/rust-workspace..HEAD` passes. Tracked golden lists, test tolerances, harnesses, scripts, gate policies and build manifests are unchanged from the integrated base.
 
 Exact build tail and test-summary lines, per-source include counts, all six P0b commits and integration dependencies are also included in the PR body. Logs remain in `/home/leo/projects/g1-p8/build` on the build container. The lead reviews and merges; this package does not claim G1 as a whole is complete.
+
+## Integration update (2026-11-30)
+
+Merge commit: `1536ea092d126f6ed1c57673052563511f3f5d63`, merging
+`origin/rust-workspace` at `75183424095b7854637d85cbd0d59a9167abe5ba`
+(P4, P1, P6 and P2). Reviewed the staged resolution before committing.
+Kept merged package operations and implementations wherever they overlapped
+P8, including P2's `isAssociatedWithPage`. Removed `belongsToPage`
+from DocumentHost and LocalFrameServices; EventSender uses the P2 operation
+and the transition FIXME is gone.
+
+Conflict resolutions:
+- ResourceRequester: retain P2's document-swap surface and P8 preload/manual-image operations once.
+- DocumentHost/LocalFrameServices: retain P1/P2 lifecycle, factories and observer operations; preserve distinct P8 screen, viewport, cookie and loader services.
+- DocumentServicesProvider and PageRuntimeServicesProvider headers/implementations: combine P1's factory/lifecycle changes with P8 sanitization and null-service implementations.
+- DocumentEditingController: combine P2 selection operations with P8 paragraph-separator query.
+- FrameViewHost/FrameViewServices: retain merged P6 view operations and P8 observer geometry once.
+- EventSender: use P2 page association and remove the temporary FIXME.
+
+Verification on the merged code, with `~/g1env.sh`:
+- Six targets (`margen_render margen_reftest margen_features margen_snapshot margen_drive margen_smoke`): exit 0; Ninja reports no work to do, build finished in 1s (`build/p8-update-build.log`).
+- Deleted `build/reftests/manifest.jsonl` separately before each tier.
+- Quick: 585 tests, PASS=484, FAIL=101; golden 480, current 484, lost 0, newly passing 4; GREEN; QUICK TIER OK (`build/p8-update-quick.log`, exit 0).
+- Full: 18,120 tests in 122s, PASS=14,982, FAIL=3,138; golden 14,876, current 14,982, lost 0, newly passing 106; GREEN; FULL TIER OK (`build/p8-update-full.log`, exit 0).
+- Both tiers: 29 feature tests passing, 0 failing, 0 lost; GREEN.
+- Include reports before/after this update: 207 objects / 8,160 violations in both (`build/p8-update-includes-{before,after}.log`). This is still the integrated G1 include gate, RED pending remaining packages/Z.
+- All merged operations retained across the nine checked interface/adapter headers; no source reference to `belongsToPage` remains. Whitespace checks pass; golden lists, test scripts/harnesses and build manifests unchanged relative to the merged base.
+- No required build or test remains running. No rebase, force-push or PR merge.
