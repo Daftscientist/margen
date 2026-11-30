@@ -25,11 +25,13 @@
 #include "config.h"
 #include "LegacyRenderSVGRoot.h"
 
+#include "FrameViewHost.h"
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
 #include "LegacyRenderSVGResource.h"
 #include "LegacyRenderSVGResourceContainer.h"
+#include "LocalFrameViewBase.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementStyleInlines.h"
@@ -130,7 +132,11 @@ FloatSize LegacyRenderSVGRoot::preferredAspectRatioAsSize() const
 
 bool LegacyRenderSVGRoot::isEmbeddedThroughSVGImage() const
 {
-    return viewHost().isSVGImage();
+    // Original rule (isInSVGImage): no page means not in an SVG image; load the page binding once.
+    if (!document().pageHost())
+        return false;
+    RefPtr view = document().frameView();
+    return view && view->host().isSVGImage();
 }
 
 bool LegacyRenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const
@@ -139,7 +145,8 @@ bool LegacyRenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const
     // but we only negotiate if we're in an SVG document inside object/embed, not iframe.
     if (!viewHost().ownerRenderer() || !viewHost().ownerRenderer()->isRenderEmbeddedObject() || !isDocumentElementRenderer())
         return false;
-    return document().host()->currentDocument()->isSVGDocument();
+    // The bound frame lives as long as the original frame() reference did.
+    return protect(document().boundHost()->document())->isSVGDocument();
 }
 
 LayoutUnit LegacyRenderSVGRoot::computeReplacedLogicalWidth(IsComputingIntrinsicSize isComputingIntrinsicSize) const

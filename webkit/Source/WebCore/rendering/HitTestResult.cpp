@@ -29,23 +29,25 @@
 #include "DocumentSecurityOrigin.h"
 #include "ElementInlines.h"
 #include "File.h"
+#include "FrameViewHost.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLTextAreaElement.h"
 #include "ImageOverlay.h"
+#include "LocalFrameViewBase.h"
 #include "PseudoElement.h"
 #include "Range.h"
 #include "RenderBlockFlow.h"
 #include "RenderImage.h"
 #include "RenderInline.h"
 #include "RenderObjectStyle.h"
-#include "SVGAElement.h"
-#include "SVGElementTypeHelpers.h"
-#include "SVGImageElement.h"
 #include "Scrollbar.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "SVGAElement.h"
+#include "SVGElementTypeHelpers.h"
+#include "SVGImageElement.h"
 #include "TextIterator.h"
 #include "UserGestureIndicator.h"
 #include "VisibleUnits.h"
@@ -211,7 +213,7 @@ bool HitTestResult::isSelected() const
     if (!host)
         return false;
 
-    return host->currentDocument()->editing().selectionContains(m_hitTestLocation.point());
+    return protect(host->document())->editing().selectionContains(m_hitTestLocation.point());
 }
 
 bool HitTestResult::allowsFollowingLink() const
@@ -225,7 +227,7 @@ bool HitTestResult::allowsFollowingLink() const
     if (!host)
         return false;
 
-    RefPtr document = host->currentDocument();
+    RefPtr document = host->document();
     if (!document)
         return false;
 
@@ -243,7 +245,7 @@ bool HitTestResult::allowsFollowingImageURL() const
     if (!host)
         return false;
 
-    RefPtr document = host->currentDocument();
+    RefPtr document = host->document();
     if (!document)
         return false;
 
@@ -259,7 +261,7 @@ String HitTestResult::selectedText() const
     if (!host)
         return emptyString();
 
-    auto range = host->currentDocument()->editing().selection().toNormalizedRange();
+    auto range = protect(host->document())->editing().selection().toNormalizedRange();
     if (!range)
         return emptyString();
 
@@ -268,8 +270,8 @@ String HitTestResult::selectedText() const
         int length = it.text().length();
         for (int i = 0; i < length; ++i) {
             if (!(U_GET_GC_MASK(it.text()[i]) & U_GC_Z_MASK)) {
-                Ref currentDocument = *host->currentDocument();
-                return host->displayStringModifiedByEncoding(currentDocument->editing().selectedText());
+                Ref currentDocument = *host->document();
+                return currentDocument->displayStringModifiedByEncoding(currentDocument->editing().selectedText());
             }
         }
     }
@@ -425,8 +427,10 @@ bool HitTestResult::hasEntireImage() const
         return false;
 
     RefPtr node = m_innerNonSharedNode ? m_innerNonSharedNode : m_innerNode;
-    if (RefPtr host = node ? node->document().pageHost() : nullptr)
-        return host->hasLocalDataForURL(imageURL);
+    if (RefPtr host = node ? node->document().pageHost() : nullptr) {
+        if (RefPtr view = node->document().frameView())
+            return view->host().hasLocalDataForURL(imageURL);
+    }
 
     return false;
 }
@@ -690,11 +694,15 @@ bool HitTestResult::isOverTextInsideFormControlElement() const
     if (!host)
         return false;
 
-    auto framePoint = roundedPointInInnerNodeFrame();
-    if (!host->rangeForPoint(framePoint))
+    RefPtr view = element->document().frameView();
+    if (!view)
         return false;
 
-    auto position = host->visiblePositionForPoint(framePoint);
+    auto framePoint = roundedPointInInnerNodeFrame();
+    if (!view->host().rangeForPoint(framePoint))
+        return false;
+
+    auto position = view->host().visiblePositionForPoint(framePoint);
     if (position.isNull())
         return false;
 
@@ -720,8 +728,10 @@ bool HitTestResult::hasLocalDataForLinkURL() const
     if (linkURL.isEmpty())
         return false;
 
-    if (RefPtr host = m_innerURLElement->document().pageHost())
-        return host->hasLocalDataForURL(linkURL);
+    if (RefPtr host = m_innerURLElement->document().pageHost()) {
+        if (RefPtr view = m_innerURLElement->document().frameView())
+            return view->host().hasLocalDataForURL(linkURL);
+    }
 
     return false;
 }
@@ -851,7 +861,7 @@ Vector<String> HitTestResult::dictationAlternatives() const
     if (!host)
         return Vector<String>();
 
-    Ref currentDocument = *host->currentDocument();
+    Ref currentDocument = *host->document();
     return currentDocument->editing().dictationAlternativesForMarker(*marker);
 }
 

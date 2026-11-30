@@ -74,7 +74,8 @@ static Color adjustColorForVisibilityOnBackground(const Color& textColor, const 
 
 TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::ComputedStyle& lineStyle, const PaintInfo& paintInfo)
 {
-    RefPtr protectedHost = renderer.document().host();
+    // Keeps the bound frame alive across painting, as the original protect(renderer.frame()) did.
+    RefPtr protectedHost = renderer.document().boundHost();
     RefPtr frameView = renderer.document().frameView();
     TextPaintStyle paintStyle;
 
@@ -93,7 +94,8 @@ TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::Co
     }
 
     if (lineStyle.insideDefaultButton()) {
-        if (renderer.document().hasHost() && renderer.interaction().isPageActive()) {
+        RefPtr pageHost = renderer.document().pageHost();
+        if (pageHost && pageHost->interaction().isPageActive()) {
             OptionSet<StyleColorOptions> options;
             if (renderer.settings().useSystemAppearance())
                 options.add(StyleColorOptions::UseSystemAppearance);
@@ -105,7 +107,8 @@ TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::Co
     if (lineStyle.insideSubmitButton()) {
         auto focusControllerActive = true;
 #if PLATFORM(MAC)
-        focusControllerActive = renderer.document().hasHost() && renderer.interaction().isPageActive();
+        RefPtr pageHost = renderer.document().pageHost();
+        focusControllerActive = pageHost && pageHost->interaction().isPageActive();
 #endif
         if (focusControllerActive) {
             paintStyle.fillColor = RenderTheme::singleton().submitButtonTextColor(renderer);
@@ -116,7 +119,7 @@ TextPaintStyle computeTextPaintStyle(const RenderText& renderer, const Style::Co
     paintStyle.fillColor = lineStyle.visitedDependentTextFillColorApplyingColorFilter(paintInfo.paintBehavior);
 
     bool forceBackgroundToWhite = false;
-    if (protectedHost && protectedHost->currentDocument() && protect(protectedHost->currentDocument())->printing()) {
+    if (protectedHost && protectedHost->document() && protect(protectedHost->document())->printing()) {
         if (lineStyle.printColorAdjust() == PrintColorAdjust::Economy)
             forceBackgroundToWhite = true;
 
