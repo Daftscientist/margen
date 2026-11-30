@@ -82,7 +82,6 @@
 #include "MediaSessionManagerInterface.h"
 #endif
 
-#include "ResourceLoadObserver.h"
 #include "PingLoader.h"
 
 #include "PlatformStrategies.h"
@@ -220,12 +219,6 @@ bool LocalFrameServices::isSVGImageChromeClient() const
 {
     RefPtr page = m_frame.page();
     return page && page->chrome().client().isSVGImageChromeClient();
-}
-
-void LocalFrameServices::logUserInteractionWithReducedTimeResolution()
-{
-    if (RefPtr document = mainFrameDocument())
-        ResourceLoadObserver::singleton().logUserInteractionWithReducedTimeResolution(*document);
 }
 
 bool LocalFrameServices::hasValidationMessageClient() const { return m_frame.page() && m_frame.page()->validationMessageClient(); }

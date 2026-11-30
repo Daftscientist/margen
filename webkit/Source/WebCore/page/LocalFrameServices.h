@@ -27,7 +27,6 @@ public:
     RefPtr<StyleSheetContents> restoreParsedStyleSheet(CachedCSSStyleSheet&, const CSSParserContext&, CachePolicy) final;
     bool hasValidationMessageClient() const final;
     bool isSVGImageChromeClient() const final;
-    void logUserInteractionWithReducedTimeResolution() final;
     bool tabsToAllFormControls(const FocusEventData&) const final;
     bool useImageDocumentForSubframePDF() const final;
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }
