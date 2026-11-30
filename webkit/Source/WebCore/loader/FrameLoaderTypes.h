@@ -29,7 +29,7 @@
 #pragma once
 
 #include <WebCore/FrameLoadState.h>
-#include <WebCore/DocumentHost.h>
+#include <WebCore/NewFrameOpenerPolicy.h>
 
 #include <WebCore/ProcessIdentifier.h>
 

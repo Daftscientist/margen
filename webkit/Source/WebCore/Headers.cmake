@@ -52,6 +52,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/LayoutType.h
     rendering/CompositingTriggerFlags.h
     dom/InvalidateContentEventRegionsReason.h
+    dom/NewFrameOpenerPolicy.h
     dom/FrameLoadState.h
     css/ImageLoadingTypes.h
     css/ClearPreloadsMode.h

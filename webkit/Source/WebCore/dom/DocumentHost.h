@@ -25,6 +25,7 @@
 #include <WebCore/RenderingUpdateStep.h>
 #include <WebCore/InvalidateContentEventRegionsReason.h>
 #include <WebCore/LinkDecorationFilteringTrigger.h>
+#include <WebCore/NewFrameOpenerPolicy.h>
 #include <WebCore/ReferrerPolicy.h>
 #include <WebCore/SandboxFlags.h>
 #include <pal/SessionID.h>
@@ -38,10 +39,6 @@ enum class AdvancedPrivacyProtections : uint16_t;
 enum class AutoplayPolicy : uint8_t;
 enum class CachePolicy : uint8_t;
 enum class ShouldOpenExternalURLsPolicy : uint8_t;
-enum class NewFrameOpenerPolicy : uint8_t {
-    Suppress,
-    Allow
-};
 enum class IsMetaRefresh : bool;
 enum class VisibilityState : bool;
 enum class UserInterfaceLayoutDirection : bool;
