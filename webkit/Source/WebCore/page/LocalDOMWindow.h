@@ -115,6 +115,10 @@ public:
     void resumeFromBackForwardCache();
 
     WEBCORE_EXPORT LocalFrame* NODELETE frame() const final;
+    bool isLocalWindowEventTarget() const final { return true; }
+    WindowServices* windowServicesForProperty() final { return this; }
+    Document* documentForWindowProperty() const final;
+    DocumentHost* hostForWindowProperty() const final;
 
     RefPtr<WebCore::MediaQueryList> matchMedia(const String&);
 
