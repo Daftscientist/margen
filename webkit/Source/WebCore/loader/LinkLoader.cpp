@@ -346,7 +346,8 @@ void LinkLoader::preconnectIfNeeded(const LinkLoadParameters& params, Document& 
 RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadParameters& params, Document& document, LinkLoader* loader)
 {
     std::optional<CachedResource::Type> type;
-    if (!document.boundHost() || !document.boundHost()->hasDocumentLoader())
+    RefPtr host = document.boundHost();
+    if (!host || host->document() != &document || !host->hasDocumentLoader())
         return nullptr;
 
     if (params.relAttribute.isLinkModulePreload) {
