@@ -43,3 +43,94 @@ loader/cache/CachedXSLStyleSheet*.h
 
 # Font parsing policy values used by platform/graphics/Font.h (G2 resource boundary).
 loader/cache/TrustedFonts.h
+
+# ---- Z1 data and model headers. Every entry below has a decision row in docs/cut/G1-data-headers.md.
+# ---- An entry means: the header holds only values, a DOM-level model or an abstract interface.
+# ---- Runtime classes are never listed here; the gate still checks each header transitively.
+
+# Z1: loading, security-policy and Private Click Measurement value types (target crate webdata). See docs/cut/G1-data-headers.md
+loader/AttributionSecondsUntilSendData.h
+loader/AttributionTimeToSendData.h
+loader/AttributionTriggerData.h
+loader/CanvasActivityRecord.h
+loader/CrossOriginEmbedderPolicy.h
+loader/CrossOriginEmbedderPolicyValue.h
+loader/CrossOriginOpenerPolicy.h
+loader/EphemeralNonce.h
+loader/FetchIdentifier.h
+loader/FrameLoaderTypes.h
+loader/HTTPHeaderField.h
+loader/IPAddressSpace.h
+loader/LoadedFromOpaqueSource.h
+loader/LoaderMalloc.h
+loader/PCMSites.h
+loader/PCMTokens.h
+loader/PolicyContainer.h
+loader/PrivateClickMeasurement.h
+loader/RequestPriority.h
+loader/ResourceCryptographicDigest.h
+loader/ResourceLoadStatistics.h
+loader/ResourceLoaderIdentifier.h
+loader/cache/CachePolicy.h
+page/csp/ContentSecurityPolicyResponseHeaders.h
+
+# Z1: text decoding (target crate htmlparse). See docs/cut/G1-data-headers.md
+loader/TextResourceDecoder.h
+
+# Z1: DOM-level values, security policy and abstract interfaces (target crate domtree). See docs/cut/G1-data-headers.md
+accessibility/ForcedAccessibilityValue.h
+editing/ClipboardAccessPolicy.h
+editing/DictationAlternative.h
+editing/DictationContext.h
+editing/EditableLinkBehavior.h
+editing/FindOptions.h
+editing/HTMLInterchange.h
+editing/ICUSearcher.h
+editing/MarkupAccumulator.h
+editing/MarkupExclusionRule.h
+editing/WebCorePasteboardFileReader.h
+loader/CrossOriginAccessControl.h
+loader/IntegrityPolicy.h
+loader/LinkHeader.h
+loader/ResourceLoadObserver.h
+page/ClientOrigin.h
+page/DeviceClient.h
+page/DiagnosticLoggingClient.h
+page/DiagnosticLoggingDomain.h
+page/ElementTargetingTypes.h
+page/EventTimingInteractionID.h
+page/FocusEventData.h
+page/FragmentDirective.h
+page/MediaCanStartListener.h
+page/MediaProducer.h
+page/OriginAccessEntry.h
+page/OriginAccessPatterns.h
+page/PopupOpeningObserver.h
+page/ScriptTrackingPrivacyCategory.h
+page/ScrollLogicalPosition.h
+page/ScrollOptions.h
+page/SecurityPolicy.h
+page/StorageBlockingPolicy.h
+page/SystemPreviewInfo.h
+page/TextDirectionSubmenuInclusionBehavior.h
+page/UserContentTypes.h
+page/UserContentURLPattern.h
+page/UserInterfaceDirectionPolicy.h
+page/UserScriptTypes.h
+page/ValidationMessageClient.h
+page/WindowFeatures.h
+
+# Z1: abstract interface held by CSS (target crate cssmodel). See docs/cut/G1-data-headers.md
+loader/FontLoadRequest.h
+
+# Z1: render-level values and models (target crate rendertree). See docs/cut/G1-data-headers.md
+editing/InlineRunAndOffset.h
+editing/RenderedPosition.h
+page/InteractionRegion.h
+
+# Z1: G2 resource boundary (CachedResource family, target crate resload). See docs/cut/G1-data-headers.md
+loader/DefaultResourceLoadPriority.h
+loader/ResourceLoadInfo.h
+loader/SubresourceIntegrity.h
+loader/cache/CachedSVGFont.h
+loader/cache/CachedStyleSheetClient.h

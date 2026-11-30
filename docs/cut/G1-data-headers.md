@@ -1,0 +1,377 @@
+# G1 data and model header classification (closing step Z1)
+
+Base: `rust-workspace` 75183424 (P0, P4, P1, P6 and P2 merged). Author: Claude Sonnet 5.5. This record is the justification for every line that Z1 adds to `scripts/layer-includes-allow.txt` and for the `MODEL` set change in `scripts/check-layer-includes.py`. `python3 scripts/g1-include-entries.py --check-decisions docs/cut/G1-data-headers.md` verifies it against the gate.
+
+## Why
+
+About 5,000 of the 8,368 include-gate violations on rust-workspace came from headers that hold only values but live in `page/`, `loader/`, `editing/` or `accessibility/`. Lower-layer headers (`SecurityContext.h`, `ResourceLoaderOptions.h`, `CachedResource.h`, `SettingsBase.h`, `Position.h`, `Document.h`) include them, so every object that reaches those headers counted a violation for a value type. Allowlisting such a header does not hide a runtime dependency: the gate still reads the real Ninja dependencies and checks every allowed header transitively, so a header that pulls Page, LocalFrame, FrameLoader or an editor class in would still be reported, and the link gate (`g1-gate.sh`) is untouched.
+
+## Rules
+
+A header is **allow-data** when it holds only enums, structs, identifiers or value classes. Every page-runtime type in its declarations is an opaque forward declaration, and every include it makes is allowed or itself decided here.
+
+A header is **allow-model** when it is a DOM-level model or an abstract interface (pure virtuals or default no-op virtuals, no state that belongs to a frame or page). Editing models are added to the gate's `MODEL` set instead of the allowlist.
+
+A header is **not-data** when it contains runtime state or behaviour. It gets no allowlist entry; its owner (a P package or a Z item) removes the coupling. Headers that Z2 moves or removes (TextIndicator, DragActions, WheelEventTestMonitor, CookieJar, PagePasteboardContext), the CSP headers (Z4) and `AXTextStateChangeIntent.h` (P3 empties it) are recorded here and not allowlisted.
+
+An allowed header may still have a `.cpp` whose bodies call the runtime. The include gate does not look at bodies, the link gate does. Such bodies are listed in the "runtime bodies" column and keep their owner (Z4 or Z5); the header being data does not clear them.
+
+## Gate changes
+
+- `MODEL` in `scripts/check-layer-includes.py`: `TextIteratorBehaviors` was a misspelling (the file is `TextIteratorBehavior.h`); `EditingBoundary` and `EditingInlines` were missing. P8 PR #6 asked for all three. The `.cpp` stems of those names do not exist, so no source changes layer.
+- `load_allow()` is the allowlist parser that `main()` used inline; it is now a function so `scripts/g1-include-entries.py` imports it. Dependency reading, counting and the exit logic are unchanged.
+- `scripts/layer-includes-allow.txt`: one new section starting at `# ---- Z1 data and model headers`, grouped by target crate, each group commented with a pointer to this file. No glob was added; every entry is one header path.
+
+## Tool
+
+`scripts/g1-include-entries.py` is a read-only report. For every non-forbidden file that the gate treats as lower layer (via the gate's own `lower_source()`), plus `platform/**` and allowlisted headers, it lists each direct `#include` of a forbidden header with `file:line`, the enclosing `#if` guard and the number of violation pairs that header causes in a `check-layer-includes.py` report.
+
+```
+python3 scripts/check-layer-includes.py --build build/g1 --report-only > build/z1-includes-before.txt
+python3 scripts/g1-include-entries.py build/z1-includes-before.txt --by-header
+python3 scripts/g1-include-entries.py build/z1-includes-before.txt --delta build/z1-includes-after.txt
+python3 scripts/g1-include-entries.py --check-decisions docs/cut/G1-data-headers.md
+```
+
+## Target crates
+
+The "target crate" column says where the header belongs after the crate split, so no header stays in `page/` or `loader/` by default. An allowlist entry is a G1 gate classification, not a final location. Crate names follow `docs/ARCHITECTURE-PHASE2.md`; `webdata`, `resload` and `htmlparse` placement are proposals for the lead to confirm.
+
+| Crate | Meaning | Physical home |
+|---|---|---|
+| `webdata` | Value types of loading and security policy below `domtree` (no DOM, no runtime). `platform/network/ResourceRequestBase.h`, `ResourceResponseBase.h`, `BlobData.h` already include them, so the home is `platform/` | `platform/network/` |
+| `domtree` | DOM-level security policy, editing models, Settings enums and abstract interfaces that the DOM holds | `dom/`, `dom/editing/` (Z9 relocation) |
+| `cssmodel` | Abstract interface held by CSS values | `css/` |
+| `rendertree` | Values and models over render objects and inline iterators | `rendering/` |
+| `htmlparse` | Text decoding that depends only on the HTML meta charset parser | `html/parser/` |
+| `resload` | The G2 resource boundary: the CachedResource family and its clients, which G2 inverts. These headers stay together with `CachedResource.h` | G2 decides |
+
+Moves are `git mv` with the same basename, so includers do not change (the `<WebCore/X.h>` forwarding headers resolve by basename). They are not done in Z1: `Sources.txt`, `Headers.cmake` and the P3/P5/P7/P8 files are out of Z1's scope, and Z9 owns the relocation.
+
+## Decisions
+
+Columns: header; decision; reason; transitive `page/`, `loader/`, `editing/`, `accessibility/` includes through headers decided here (each is allowed); bodies in its `.cpp` that call the runtime; owner (not-data); target crate and physical move (allowed); violations before (objects that reached the header on rust-workspace, from `build/z1-includes-before.txt`).
+
+| Header | Decision | Reason | Transitive includes | Runtime bodies in .cpp | Owner | Target crate and move | Violations before |
+|---|---|---|---|---|---|---|---|
+| `loader/CrossOriginEmbedderPolicy.h` | allow-data | Value struct (two enum values, two reporting endpoint strings, encode/decode); `LocalFrame` and `ScriptExecutionContext` are forward declarations only. | CrossOriginEmbedderPolicyValue | none. `obtainCrossOriginEmbedderPolicy` (COEP.cpp:43) reads only `ScriptExecutionContext::settingsValues()`; the FrameLoader.h and LocalFrame.h includes (lines 29, 31) are unused. | - | webdata: `platform/network/` | 193 |
+| `loader/CrossOriginEmbedderPolicyValue.h` | allow-data | One enum and a constexpr array. | none | none (header only) | - | webdata: `platform/network/` | 193 |
+| `loader/CrossOriginOpenerPolicy.h` | allow-data | Value structs and enums plus pure policy functions over `ResourceResponse`, `SecurityOrigin` and `NavigationRequester`; `ContentSecurityPolicy*` is a forward declaration. | FrameLoaderTypes | none call Page/Frame. `computeResponseOriginAndCOOP` (COOP.cpp:116) and `doCrossOriginOpenerHandlingOfResponse` (:221) read `ContentSecurityPolicy::sandboxFlags()`: Z4. The LocalFrame.h and Page.h includes (lines 33, 35) are unused. | - | webdata: `platform/network/` | 193 |
+| `loader/FrameLoaderTypes.h` | allow-data | Only enums (`PolicyAction`, `FrameLoadType`, `NavigationType`, ...); includes dom/FrameLoadState.h and platform/ProcessIdentifier.h. Included by platform/network/ResourceRequestBase.h. | none | none (header only) | - | webdata: `platform/network/` | 193 |
+| `loader/IPAddressSpace.h` | allow-data | Enum plus constexpr rank helpers; `determineIPAddressSpace(URL)` is a pure URL classification. Included by platform/network/ResourceRequestBase.h, ResourceResponseBase.h. | none | none | - | webdata: `platform/network/` | 193 |
+| `loader/LoadedFromOpaqueSource.h` | allow-data | Only enums, identifiers and constexpr helpers; includes only allowed or platform headers. | none | none (header only) | - | webdata: `platform/network/` | 193 |
+| `editing/FindOptions.h` | allow-data | One `OptionSet` enum. | none | none (header only) | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 191 |
+| `loader/FetchIdentifier.h` | allow-data | Only enums, identifiers and constexpr helpers; includes only allowed or platform headers. | none | none (header only) | - | webdata: `platform/network/` | 183 |
+| `loader/RequestPriority.h` | allow-data | Only enums, identifiers and constexpr helpers; includes only allowed or platform headers. | none | none (header only) | - | webdata: `platform/network/` | 183 |
+| `page/csp/ContentSecurityPolicyResponseHeaders.h` | allow-data | Value class holding response header strings; `ContentSecurityPolicy` appears only as a `friend` forward declaration. The CSP object itself is Z4. | none | none (`ResourceResponse` header reads only) | - | webdata: `platform/network/` | 183 |
+| `loader/LoaderMalloc.h` | allow-data | Only `DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(Loader)`, the allocator tag of loader types. | none | LoaderMalloc.cpp defines the allocator only; its LocalFrameLoaderClient.h include (line 29) is unused. | - | webdata: `platform/network/` | 181 |
+| `loader/PolicyContainer.h` | allow-data | Plain struct of COEP, COOP, CSP response headers, referrer policy and IP address space; `addPolicyContainerHeaders` writes only a `ResourceResponse`. | CrossOriginEmbedderPolicy, CrossOriginEmbedderPolicyValue, CrossOriginOpenerPolicy, FrameLoaderTypes, IPAddressSpace, ContentSecurityPolicyResponseHeaders | none | - | webdata: `platform/network/` | 181 |
+| `loader/ResourceCryptographicDigest.h` | allow-data | Digest value struct, hash traits and parse helpers; no runtime type. | none | none | - | webdata: `platform/network/` | 181 |
+| `loader/ResourceLoaderIdentifier.h` | allow-data | Only enums, identifiers and constexpr helpers; includes only allowed or platform headers. | none | none (header only) | - | webdata: `platform/network/` | 181 |
+| `accessibility/ForcedAccessibilityValue.h` | allow-data | One enum, included by SettingsBase.h (Settings is support-level data, D4). | none | none (header only) | - | domtree: `dom/` next to Settings.h | 161 |
+| `editing/ClipboardAccessPolicy.h` | allow-data | One enum, included by SettingsBase.h (Settings is support-level data, D4). | none | none (header only) | - | domtree: `dom/` next to Settings.h | 161 |
+| `editing/EditableLinkBehavior.h` | allow-data | One enum, included by SettingsBase.h (Settings is support-level data, D4). | none | none (header only) | - | domtree: `dom/` next to Settings.h | 161 |
+| `page/StorageBlockingPolicy.h` | allow-data | One enum, included by SettingsBase.h (Settings is support-level data, D4). | none | none (header only) | - | domtree: `dom/` next to Settings.h | 161 |
+| `page/TextDirectionSubmenuInclusionBehavior.h` | allow-data | One enum, included by SettingsBase.h (Settings is support-level data, D4). | none | none (header only) | - | domtree: `dom/` next to Settings.h | 161 |
+| `page/UserInterfaceDirectionPolicy.h` | allow-data | One enum, included by SettingsBase.h (Settings is support-level data, D4). | none | none (header only) | - | domtree: `dom/` next to Settings.h | 161 |
+| `loader/TextResourceDecoder.h` | allow-data | Byte-to-string decoder over PAL text codecs and `HTMLMetaCharsetParser`; no document, frame or page state. | none | none (TextResourceDecoder.cpp includes no runtime header and uses no runtime type) | - | htmlparse: `html/parser/` (only non-text dependency is HTMLMetaCharsetParser) | 139 |
+| `page/InteractionRegion.h` | allow-data | Region value struct over geometry types; `Page` and `RenderObject` are forward declarations. | none | `interactionRegionForRenderedRegion` (InteractionRegion.cpp:~430-460, called from rendering/EventRegion.cpp:147) reads `renderer.document().frame()->mainFrame()`, `LocalFrame::view()` and the page (LocalFrame/LocalFrameView/Page/AXObjectCache includes at :30-73): **Z5**. `InteractionRegion::clearCache` is called only from page/MemoryRelease.cpp. | - | rendertree: `rendering/` | 86 |
+| `page/ScriptTrackingPrivacyCategory.h` | allow-data | Enums, flag set and pure helpers (`description`, `shouldEnableScriptTrackingPrivacy`). | none | none | - | domtree: `dom/` | 85 |
+| `page/EventTimingInteractionID.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | none | none (header only) | - | domtree: `dom/` | 36 |
+| `loader/AttributionSecondsUntilSendData.h` | allow-data | Private Click Measurement value classes (sites, tokens, trigger data, timing); no runtime type. | none | none (header only) | - | webdata: `platform/network/` | 28 |
+| `loader/AttributionTimeToSendData.h` | allow-data | Private Click Measurement value classes (sites, tokens, trigger data, timing); no runtime type. | none | none (header only) | - | webdata: `platform/network/` | 28 |
+| `loader/AttributionTriggerData.h` | allow-data | Private Click Measurement value classes (sites, tokens, trigger data, timing); no runtime type. | EphemeralNonce, PCMTokens | none | - | webdata: `platform/network/` | 28 |
+| `loader/EphemeralNonce.h` | allow-data | Private Click Measurement value classes (sites, tokens, trigger data, timing); no runtime type. | none | none (header only) | - | webdata: `platform/network/` | 28 |
+| `loader/PCMSites.h` | allow-data | Private Click Measurement value classes (sites, tokens, trigger data, timing); no runtime type. | none | none (header only) | - | webdata: `platform/network/` | 28 |
+| `loader/PCMTokens.h` | allow-data | Private Click Measurement value classes (sites, tokens, trigger data, timing); no runtime type. | none | none (header only) | - | webdata: `platform/network/` | 28 |
+| `loader/PrivateClickMeasurement.h` | allow-data | Private Click Measurement value classes (sites, tokens, trigger data, timing); no runtime type. | AttributionSecondsUntilSendData, AttributionTimeToSendData, AttributionTriggerData, EphemeralNonce, PCMSites, PCMTokens | none | - | webdata: `platform/network/` | 28 |
+| `page/UserContentTypes.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | none | none (header only) | - | domtree: `dom/` | 26 |
+| `page/ClientOrigin.h` | allow-data | Value struct of two `SecurityOriginData`; SecurityOrigin* is already DOM-level. | SecurityOriginData | none (header only) | - | domtree: `dom/` | 24 |
+| `page/FocusEventData.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | none | none (header only) | - | domtree: `dom/` | 24 |
+| `editing/InlineRunAndOffset.h` | allow-data | One struct over `InlineIterator::LeafBoxIterator` (rendering data). | none | none (header only) | - | rendertree: `rendering/` | 21 |
+| `editing/DictationContext.h` | allow-data | Identifier and range value structs. | none | none (header only) | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 16 |
+| `editing/MarkupExclusionRule.h` | allow-data | One struct of atom strings. | none | none (header only) | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 11 |
+| `editing/DictationAlternative.h` | allow-data | Identifier and range value structs. | CharacterRange, DictationContext | none (header only) | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 9 |
+| `page/ElementTargetingTypes.h` | allow-data | Targeted-element request/info value structs. Note: it uses `PositionType` from RenderStyleConstants.h, so dom/Quirks.cpp must stop including it at the crate split (Z9). | FrameIdentifier | none | - | domtree: `dom/` | 9 |
+| `loader/CanvasActivityRecord.h` | allow-data | Statistics value structs (`ResourceLoadStatistics`, `CanvasActivityRecord`); no runtime type. | none | none | - | webdata: `platform/network/` | 3 |
+| `loader/ResourceLoadStatistics.h` | allow-data | Statistics value structs (`ResourceLoadStatistics`, `CanvasActivityRecord`); no runtime type. | CanvasActivityRecord | none | - | webdata: `platform/network/` | 3 |
+| `loader/DefaultResourceLoadPriority.h` | allow-data | Priority table and content-extension enums keyed by `CachedResource::Type`; no runtime type. | CachedResource | none | - | resload: stays with the CachedResource family; public header of the G2 resource-boundary crate | 2 |
+| `page/ScrollLogicalPosition.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | none | none (header only) | - | domtree: `dom/` | 2 |
+| `page/ScrollOptions.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | ScrollBehavior | none (header only) | - | domtree: `dom/` | 2 |
+| `loader/LinkHeader.h` | allow-data | Link header parser value classes (`LinkHeader`, `LinkHeaderSet`); no runtime type. | none | none | - | domtree: `dom/` | 1 |
+| `loader/ResourceLoadInfo.h` | allow-data | Priority table and content-extension enums keyed by `CachedResource::Type`; no runtime type. | CachedResource | none | - | resload: stays with the CachedResource family; public header of the G2 resource-boundary crate | 1 |
+| `loader/cache/CachePolicy.h` | allow-data | Only enums, identifiers and constexpr helpers; includes only allowed or platform headers. | none | none (header only) | - | webdata: `platform/network/` | 1 |
+| `page/DiagnosticLoggingDomain.h` | allow-data | One enum. | none | none (header only) | - | domtree: `dom/` | 1 |
+| `page/FragmentDirective.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | none | none (header only) | - | domtree: `dom/` | 1 |
+| `page/SystemPreviewInfo.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | none | none (header only) | - | domtree: `dom/` | 1 |
+| `page/UserScriptTypes.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | none | none (header only) | - | domtree: `dom/` | 1 |
+| `page/WindowFeatures.h` | allow-data | Plain struct or enum; includes only allowed or platform headers. | DisabledAdaptations | none | - | domtree: `dom/` | 1 |
+| `loader/HTTPHeaderField.h` | allow-data | Name/value header field value class; no runtime type. Included by platform/network/HTTPParsers.cpp. | none | none | - | webdata: `platform/network/` | 0 |
+| `loader/CrossOriginAccessControl.h` | allow-model | CORS algorithms over `ResourceRequest`, `ResourceResponse` and `SecurityOrigin`; `Document` and `CachedResourceRequest` appear only as forward declarations. `CrossOriginAccessControlCheckDisabler` is a plain singleton flag. | none | `createPotentialAccessControlRequest` (CrossOriginAccessControl.cpp:149-164) calls `Page::shouldDisableCorsForRequestTo` (via `document.page()`) and `DocumentLoader::lastNavigationWasAppInitiated`: **Z4** (callers HTMLLinkElement, ImageLoader, LinkLoader). The link gate still reports it. | - | domtree: `dom/` after Z4 removes `createPotentialAccessControlRequest` | 183 |
+| `editing/EditingBoundary.h` | allow-model | Editing model header: boundary-crossing enums, `TextIterator` behavior flags, inline position helpers over `Editing.h` and `PositionInlines.h`. Added to the gate MODEL set (P8 PR #6 request), not to the allowlist. | none | none (header only) | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 170 |
+| `editing/TextIteratorBehavior.h` | allow-model | Editing model header: boundary-crossing enums, `TextIterator` behavior flags, inline position helpers over `Editing.h` and `PositionInlines.h`. Added to the gate MODEL set (P8 PR #6 request), not to the allowlist. | none | none (header only) | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 83 |
+| `loader/cache/CachedStyleSheetClient.h` | allow-model | G2 resource-boundary class (same set as CachedCSSStyleSheet and CachedSVGDocument, already allowed); no page-runtime type, `CookieJar` and `Settings` only as pointer/reference parameters. | CachedResourceClient | none | - | resload: stays with the CachedResource family; public header of the G2 resource-boundary crate | 21 |
+| `page/PopupOpeningObserver.h` | allow-model | Abstract interface (pure virtuals only, `Document` forward-declared) implemented by an upper layer. | none | none (header only) | - | domtree: `dom/` | 12 |
+| `editing/HTMLInterchange.h` | allow-model | Interchange-format constants and `convertHTMLTextToInterchangeFormat(String, const Text*)`; DOM-level markup model. | none | none (HTMLInterchange.cpp includes Editing.h) | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 11 |
+| `editing/EditingInlines.h` | allow-model | Editing model header: boundary-crossing enums, `TextIterator` behavior flags, inline position helpers over `Editing.h` and `PositionInlines.h`. Added to the gate MODEL set (P8 PR #6 request), not to the allowlist. | Editing | none (header only) | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 10 |
+| `page/OriginAccessPatterns.h` | allow-model | Origin access allow-list and referrer-policy functions; static state only, no document, frame or page access. | none | none (OriginAccessPatterns.cpp, OriginAccessEntry.cpp, SecurityPolicy.cpp and UserContentURLPattern.cpp use no runtime type) | - | domtree: `dom/` | 7 |
+| `loader/FontLoadRequest.h` | allow-model | Abstract interface (`FontLoadRequest`, `FontLoadRequestClient`) that CSSFontFaceSource holds; implemented by CachedFontLoadRequest. | none | none (header only) | - | cssmodel: `css/FontLoadRequest.h` | 5 |
+| `editing/ICUSearcher.h` | allow-model | ICU string-search helper behind `TextIterator` (find in range); no document or frame state. | FindOptions | none | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 3 |
+| `editing/RenderedPosition.h` | allow-model | Render-level position model over inline iterators, used by Editing.cpp, VisibleUnits.cpp and RenderObject.cpp; includes only editing models and rendering headers. | TextAffinity | none (RenderedPosition.cpp includes only editing models and InlineRunAndOffset.h) | - | rendertree: `rendering/` | 3 |
+| `loader/ResourceLoadObserver.h` | allow-model | Abstract observer singleton with default no-op virtuals; `Document`, `LocalFrame` and `ResourceRequest` appear only as forward declarations and parameter types. `singleton()` returns a no-op observer unless one is registered. | CanvasActivityRecord, LoaderMalloc, ResourceLoadStatistics | none (ResourceLoadObserver.cpp: `singleton`, `singletonIfExists`, `setShared`) | - | domtree: `dom/` | 3 |
+| `page/SecurityPolicy.h` | allow-model | Origin access allow-list and referrer-policy functions; static state only, no document, frame or page access. | FetchOptions | none (OriginAccessPatterns.cpp, OriginAccessEntry.cpp, SecurityPolicy.cpp and UserContentURLPattern.cpp use no runtime type) | - | domtree: `dom/` | 3 |
+| `page/UserContentURLPattern.h` | allow-model | Origin access allow-list and referrer-policy functions; static state only, no document, frame or page access. | none | none (OriginAccessPatterns.cpp, OriginAccessEntry.cpp, SecurityPolicy.cpp and UserContentURLPattern.cpp use no runtime type) | - | domtree: `dom/` | 3 |
+| `editing/MarkupAccumulator.h` | allow-model | Markup serializer base class of markup.h (a gate MODEL header); no runtime state. | markup | none in bodies; the DocumentLoader.h, Editor.h, FrameDestructionObserverInlines.h and FrameLoader.h includes (MarkupAccumulator.cpp:36-42) are unused | - | domtree: `dom/editing/` (Z9 relocation group for editing models) | 2 |
+| `editing/WebCorePasteboardFileReader.h` | allow-model | Pasteboard file reader that builds `File`/`Blob` objects in a `ScriptExecutionContext`; DOM-level. | none | none (creates File and Blob only) | - | domtree: `dom/` | 2 |
+| `loader/IntegrityPolicy.h` | allow-model | Integrity-Policy header parse plus `shouldRequestBeBlockedByIntegrityPolicy(ScriptExecutionContext&, ...)`; DOM-level security policy. | none | none (IntegrityPolicy.cpp includes Document.h only) | - | domtree: `dom/` (SecurityContext owns the policy) | 2 |
+| `loader/SubresourceIntegrity.h` | allow-model | Integrity matching over `CachedResource` and `ResourceCryptographicDigest` (G2 resource boundary). | ResourceCryptographicDigest, CachedResource | none; the LocalFrame.h, LocalFrameInlines.h and SubresourceLoader.h includes (SubresourceIntegrity.cpp:30,31,34) are unused | - | resload: stays with the CachedResource family; public header of the G2 resource-boundary crate | 2 |
+| `page/DeviceClient.h` | allow-model | Abstract interface (pure virtuals only, `Document` forward-declared) implemented by an upper layer. | none | none (header only) | - | domtree: `dom/` | 2 |
+| `loader/cache/CachedSVGFont.h` | allow-model | G2 resource-boundary class (same set as CachedCSSStyleSheet and CachedSVGDocument, already allowed); no page-runtime type, `CookieJar` and `Settings` only as pointer/reference parameters. | CachedFont | none | - | resload: stays with the CachedResource family; public header of the G2 resource-boundary crate | 1 |
+| `page/DiagnosticLoggingClient.h` | allow-model | Abstract client interface (pure virtuals, `Document` and `Element` forward-declared); the access path `page()->...Client()` is a Page edge in the including file, not in this header. | DiagnosticLoggingDomain | none (DiagnosticLoggingClient.cpp, ValidationMessageClient: header only) | - | domtree: `dom/` | 1 |
+| `page/MediaCanStartListener.h` | allow-model | Abstract interface (pure virtuals only, `Document` forward-declared) implemented by an upper layer. | none | none (header only) | - | domtree: `dom/` | 1 |
+| `page/MediaProducer.h` | allow-model | Media state enums and the abstract `MediaProducer` interface. | none | none (header only) | - | domtree: `dom/` | 1 |
+| `page/OriginAccessEntry.h` | allow-model | Origin access allow-list and referrer-policy functions; static state only, no document, frame or page access. | none | none (OriginAccessPatterns.cpp, OriginAccessEntry.cpp, SecurityPolicy.cpp and UserContentURLPattern.cpp use no runtime type) | - | domtree: `dom/` | 1 |
+| `page/ValidationMessageClient.h` | allow-model | Abstract client interface (pure virtuals, `Document` and `Element` forward-declared); the access path `page()->...Client()` is a Page edge in the including file, not in this header. | none | none (DiagnosticLoggingClient.cpp, ValidationMessageClient: header only) | - | domtree: `dom/` | 1 |
+| `accessibility/AXTextStateChangeIntent.h` | not-data | Runtime class: `AXTextStateChangeIntent` plus selection enums that P3 moves to dom/SetSelectionOptions.h. | n/a | n/a | P3 (empties it) | - | 193 |
+| `page/TextIndicator.h` | not-data | Page-runtime class whose creation reads Frame, Editor and FrameSelection. | n/a | n/a | Z2 (moves the data class to platform/graphics/) | - | 191 |
+| `page/Frame.h` | not-data | Runtime class `Frame` (base of LocalFrame and RemoteFrame) and the frame tree; P3 moves HTMLFrameOwnerElement.h to BrowsingContext.h. | n/a | n/a | P3 + P5 | - | 105 |
+| `page/FrameTree.h` | not-data | Runtime class `Frame` (base of LocalFrame and RemoteFrame) and the frame tree; P3 moves HTMLFrameOwnerElement.h to BrowsingContext.h. | n/a | n/a | P3 + P5 | - | 105 |
+| `page/LocalFrame.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P7 + P8 + Z3/Z8 | - | 97 |
+| `page/FrameDestructionObserverInlines.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P7 + P8 + Z3/Z8 | - | 96 |
+| `page/LocalFrameView.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P7 + P8 + Z2 + Z3/Z8 | - | 91 |
+| `page/Page.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P7 + P8 + Z2 + Z3/Z8 | - | 85 |
+| `page/DocumentPage.h` | not-data | Transitional page-layer accessor header: inline definitions of `Document::page()/view()/window()/frame()` and their frame helpers (D10). | n/a | n/a | Z5, Z7 and Z8 (transitional accessors) | - | 84 |
+| `editing/Editor.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 | - | 76 |
+| `editing/FrameSelection.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P7 | - | 76 |
+| `page/LocalFrameInlines.h` | not-data | Transitional page-layer accessor header: inline definitions of `Document::page()/view()/window()/frame()` and their frame helpers (D10). | n/a | n/a | Z5, Z7 and Z8 (transitional accessors) | - | 76 |
+| `loader/FormState.h` | not-data | Runtime: form submission state bound to LocalFrame and Document; P3 replaces its use in HTMLFormElement.h with FormSubmissionAttributes. | n/a | n/a | P3 | - | 73 |
+| `loader/FormSubmission.h` | not-data | Runtime: form submission state bound to LocalFrame and Document; P3 replaces its use in HTMLFormElement.h with FormSubmissionAttributes. | n/a | n/a | P3 | - | 73 |
+| `page/DocumentView.h` | not-data | Transitional page-layer accessor header: inline definitions of `Document::page()/view()/window()/frame()` and their frame helpers (D10). | n/a | n/a | Z5, Z7 and Z8 (transitional accessors) | - | 68 |
+| `page/csp/ContentSecurityPolicyClient.h` | not-data | CSP object: `ContentSecurityPolicy.cpp` calls Page (:108, :889), frame presence (:723) and `FrameLoader` client (:945-948); reclassified down and inverted by Z4. | n/a | n/a | Z4 | - | 34 |
+| `page/csp/ContentSecurityPolicy.h` | not-data | CSP object: `ContentSecurityPolicy.cpp` calls Page (:108, :889), frame presence (:723) and `FrameLoader` client (:945-948); reclassified down and inverted by Z4. | n/a | n/a | Z4 | - | 32 |
+| `page/csp/ContentSecurityPolicyHash.h` | not-data | CSP object: `ContentSecurityPolicy.cpp` calls Page (:108, :889), frame presence (:723) and `FrameLoader` client (:945-948); reclassified down and inverted by Z4. | n/a | n/a | Z4 | - | 32 |
+| `loader/LocalFrameLoaderClient.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 + Z3/Z8 | - | 31 |
+| `accessibility/AccessibilityObject.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 27 |
+| `accessibility/AccessibilityRole.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 27 |
+| `accessibility/AXObjectCache.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 | - | 26 |
+| `page/DragActions.h` | not-data | Pure enums, but Z2 moves it to platform/ with git mv, so no allowlist entry. | n/a | n/a | Z2 | - | 21 |
+| `page/Chrome.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 + Z2 + Z3/Z8 | - | 18 |
+| `page/ChromeClient.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 + Z2 + Z3/Z8 | - | 16 |
+| `page/LocalDOMWindow.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P8 + Z3/Z8 | - | 15 |
+| `loader/FrameLoader.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P7 + P8 + Z3/Z8 | - | 13 |
+| `page/EventHandler.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P7 + Z3/Z8 | - | 12 |
+| `page/PageConfiguration.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 11 |
+| `page/svgimage/SVGImage.h` | not-data | Runtime class: creates a Page and a LocalFrame. | n/a | n/a | Z6 (with P7) | - | 10 |
+| `loader/DocumentLoader.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P8 + Z3/Z8 | - | 9 |
+| `loader/MixedContentChecker.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 | - | 9 |
+| `loader/cache/CachedResourceLoader.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 8 |
+| `loader/cache/DocumentResourceLoader.h` | not-data | Transitional page-layer accessor header: inline definitions of `Document::page()/view()/window()/frame()` and their frame helpers (D10). | n/a | n/a | Z5, Z7 and Z8 (transitional accessors) | - | 8 |
+| `page/FocusController.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 | - | 8 |
+| `editing/TextManipulationController.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 | - | 5 |
+| `page/FrameInlines.h` | not-data | Transitional page-layer accessor header: inline definitions of `Document::page()/view()/window()/frame()` and their frame helpers (D10). | n/a | n/a | Z5, Z7 and Z8 (transitional accessors) | - | 5 |
+| `page/WheelEventTestMonitor.h` | not-data | Runtime class: constructor takes `Page&`, schedules rendering updates. | n/a | n/a | Z2 | - | 5 |
+| `page/EditorClient.h` | not-data | Embedder client owned by Editor, reached through `page().editorClient()`; includes EditorInsertAction, UndoStep and SerializedAttachmentData. | n/a | n/a | P8 (markup.cpp) + P3 + P5 | - | 4 |
+| `loader/CookieJar.h` | not-data | Runtime class: `CookieJar.cpp` calls Page and FrameLoader. | n/a | n/a | Z2 | - | 3 |
+| `page/LocalDOMWindowProperty.h` | not-data | Base class bound to LocalDOMWindow and its frame; Screen.h and VisualViewport.h derive from it. | n/a | n/a | P8 (Screen, VisualViewport) | - | 3 |
+| `page/RemoteFrame.h` | not-data | Remote-frame runtime (RemoteFrameClient derives FrameLoaderClient). | n/a | n/a | P3 + P5 | - | 3 |
+| `loader/EmptyClients.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 2 |
+| `loader/LoaderStrategy.h` | not-data | Platform strategy whose signatures take `LocalFrame&`, `FrameLoader&` and `Page&`; LoaderStrategy.cpp calls Page. G2 STOP set (`LoaderStrategy::`). | n/a | n/a | G2 (STOP boundary) with P3/P8 | - | 2 |
+| `loader/archive/ArchiveResource.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 2 |
+| `loader/cache/MemoryCache.h` | not-data | Runtime cache singleton: MemoryCache.cpp calls FrameLoader and LocalFrameView. G2 STOP set (`MemoryCache::`). | n/a | n/a | G2 (STOP boundary) with P8 | - | 2 |
+| `page/DeviceController.h` | not-data | Page `Supplement` with a timer and window listeners; included only by the DEVICE_ORIENTATION controllers (feature disabled, D12). | n/a | n/a | Z8 (remove with the disabled DeviceMotion/Orientation controllers) | - | 2 |
+| `page/FrameSnapshotting.h` | not-data | Runtime functions that snapshot a LocalFrame (FrameSelection, LocalFrameView, Page). | n/a | n/a | Z2 (DragImage) + P8 (ViewTransition) | - | 2 |
+| `page/LocalFrameViewInlines.h` | not-data | Transitional page-layer accessor header: inline definitions of `Document::page()/view()/window()/frame()` and their frame helpers (D10). | n/a | n/a | Z5, Z7 and Z8 (transitional accessors) | - | 2 |
+| `page/RemoteFrameView.h` | not-data | Remote-frame runtime (RemoteFrameClient derives FrameLoaderClient). | n/a | n/a | P3 + P5 | - | 2 |
+| `page/SpatialNavigation.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P5 | - | 2 |
+| `page/svgimage/SVGImageForContainer.h` | not-data | Runtime class: creates a Page and a LocalFrame. | n/a | n/a | Z6 (with P7) | - | 2 |
+| `accessibility/AXUtilities.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P5 | - | 1 |
+| `loader/LinkPreloadResourceClients.h` | not-data | Includes CachedRawResource.h, CachedRawResourceClient.h, CachedScript.h and CachedTextTrack.h, which are not part of the G2 allow set; classify together with LinkLoader. | n/a | n/a | P8 (LinkLoader) with G2 | - | 1 |
+| `loader/NavigationScheduler.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 | - | 1 |
+| `loader/PingLoader.h` | not-data | Runtime class: calls FrameLoader and CachedResourceLoader. | n/a | n/a | Z4 | - | 1 |
+| `page/DebugPageOverlays.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P5 | - | 1 |
+| `page/DocumentWindow.h` | not-data | Transitional page-layer accessor header: inline definitions of `Document::page()/view()/window()/frame()` and their frame helpers (D10). | n/a | n/a | Z5, Z7 and Z8 (transitional accessors) | - | 1 |
+| `page/ImageOverlayController.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P5 + Z3/Z8 | - | 1 |
+| `page/PagePasteboardContext.h` | not-data | Page-bound pasteboard context. | n/a | n/a | Z2 | - | 1 |
+| `page/Performance.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | Z3/Z8 | - | 1 |
+| `page/PrintContext.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P5 | - | 1 |
+| `page/RemoteFrameClient.h` | not-data | Remote-frame runtime (RemoteFrameClient derives FrameLoaderClient). | n/a | n/a | P3 + P5 | - | 1 |
+| `page/scrolling/ScrollingCoordinator.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P5 | - | 1 |
+| `page/svgimage/SVGImageClients.h` | not-data | Runtime class: creates a Page and a LocalFrame. | n/a | n/a | Z6 (with P7) | - | 1 |
+| `editing/SelectionGeometryGatherer.h` | not-data | Runtime class: `SelectionGeometryGatherer.cpp` reads frame, page and Editor; included only under ENABLE(SERVICE_CONTROLS)=0. | n/a | n/a | P5 (RenderSelection) | - | 0 |
+| `loader/ContentFilter.h` | not-data | Runtime class, included from platform/ only under a disabled or non-Linux feature flag (CONTENT_FILTERING, VIDEO, WEB_ARCHIVE, MEDIA_ACCESSIBILITY_FRAMEWORK). | n/a | n/a | Z2 (platform entry; no gate violation today) | - | 0 |
+| `loader/PolicyChecker.h` | not-data | Runtime class, included from platform/ only under a disabled or non-Linux feature flag (CONTENT_FILTERING, VIDEO, WEB_ARCHIVE, MEDIA_ACCESSIBILITY_FRAMEWORK). | n/a | n/a | Z2 (platform entry; no gate violation today) | - | 0 |
+| `loader/archive/ArchiveFactory.h` | not-data | Runtime class, included from platform/ only under a disabled or non-Linux feature flag (CONTENT_FILTERING, VIDEO, WEB_ARCHIVE, MEDIA_ACCESSIBILITY_FRAMEWORK). | n/a | n/a | Z2 (platform entry; no gate violation today) | - | 0 |
+| `page/CaptionUserPreferences.h` | not-data | Runtime class, included from platform/ only under a disabled or non-Linux feature flag (CONTENT_FILTERING, VIDEO, WEB_ARCHIVE, MEDIA_ACCESSIBILITY_FRAMEWORK). | n/a | n/a | Z2 (platform entry; no gate violation today) | - | 0 |
+| `page/PageInlines.h` | not-data | Transitional page accessor header (`Page` inline members). | n/a | n/a | Z2 (CaretAnimator rewrite removes the include) | - | 0 |
+| `page/PointerLockController.h` | not-data | Runtime controller, included only under a disabled feature (POINTER_LOCK, WRITING_TOOLS; D12). | n/a | n/a | Z3/Z8 (no gate violation today) | - | 0 |
+| `page/writing-tools/TextEffectController.h` | not-data | Runtime controller, included only under a disabled feature (POINTER_LOCK, WRITING_TOOLS; D12). | n/a | n/a | Z3/Z8 (no gate violation today) | - | 0 |
+
+## Headers reached only through a not-data header
+
+No lower file includes these directly, so none needs its own decision. Each disappears from the include report when the not-data header that includes it falls (see the Owner column above). Several are plain enums (`EditAction`, `EditorInsertAction`, `WritingDirection`, `LoadSchedulingMode`, `AdjustViewSize`); if a lower header ever includes one directly, the entry report lists it and it is allowed on its own merits. Violations are the baseline counts.
+
+| Header | Violations before | Included by |
+|---|---|---|
+| `page/FrameDestructionObserver.h` | 110 | `DocumentLoader`, `FormState`, `FrameDestructionObserverInlines`, `PrintContext` |
+| `page/RemoteFrameLayoutInfo.h` | 106 | a .cpp include |
+| `page/LocalFrameServices.h` | 97 | `LocalFrame` |
+| `page/AdjustViewSize.h` | 91 | `LocalFrameView` |
+| `page/FrameViewServices.h` | 91 | `LocalFrameView`, `RemoteFrameView` |
+| `loader/LoadSchedulingMode.h` | 85 | `LoaderStrategy`, `Page` |
+| `editing/EditAction.h` | 77 | `ChangeListTypeCommand`, `EditCommand`, `Editor`, `FormatBlockCommand` +3 |
+| `editing/EditorInsertAction.h` | 77 | `Editor`, `EditorClient` |
+| `editing/EditingStyle.h` | 76 | `Editor` |
+| `editing/WritingDirection.h` | 76 | `ApplyStyleCommand`, `EditingStyle`, `Editor`, `TextAnimationTypes` |
+| `loader/NavigationIdentifier.h` | 32 | `DocumentLoader`, `FrameLoaderClient` |
+| `loader/FrameLoaderClient.h` | 31 | `LocalFrameLoaderClient`, `RemoteFrameClient` |
+| `accessibility/AXCoreObject.h` | 27 | `AXComputedObjectAttributeCache`, `AXGeometryManager`, `AXLiveRegionManager`, `AXLogger` +8 |
+| `accessibility/AXID.h` | 27 | `AXAnnouncementTypes`, `AXCoreObject`, `AXCrossProcessSearch`, `AXStitchGroup` |
+| `accessibility/AXLoggerBase.h` | 27 | `AXStitchGroup`, `AXTextRun`, `AXTreeStore`, `AccessibilitySVGObject` +2 |
+| `accessibility/AXObjectTypes.h` | 27 | `AXObjectCache`, `CompositeEditCommand`, `RemoteFrame`, `RemoteFrameClient` |
+| `accessibility/AXStitchGroup.h` | 27 | `AXCoreObject` |
+| `accessibility/AXTextRun.h` | 27 | `AXCoreObject`, `AccessibilityObject`, `AXIsolatedTree` |
+| `accessibility/atspi/AccessibilityAtspi.h` | 27 | `AccessibilityObjectAtspi` |
+| `accessibility/atspi/AccessibilityAtspiEnums.h` | 27 | `AccessibilityObjectAtspi`, `AccessibilityRootAtspi` |
+| `accessibility/atspi/AccessibilityObjectAtspi.h` | 27 | `AXCoreObject` |
+| `accessibility/atspi/AccessibilityRootAtspi.h` | 27 | `AccessibilityObjectAtspi` |
+| `accessibility/AXAnnouncementTypes.h` | 26 | `AXLiveRegionManager`, `AXObjectCache` |
+| `accessibility/AXTreeStore.h` | 26 | `AXObjectCache`, `AXIsolatedTree` |
+| `accessibility/AccessibilityRemoteToken.h` | 26 | `AXCrossProcessSearch`, `AXObjectCache`, `AXSearchManager` |
+| `page/WebCoreKeyboardUIMode.h` | 16 | `ChromeClient` |
+| `page/DOMWindow.h` | 15 | `LocalDOMWindow`, `RemoteDOMWindow` |
+| `page/GlobalWindowIdentifier.h` | 15 | `DOMWindow` |
+| `loader/FrameLoadRequest.h` | 14 | `NavigationAction` |
+| `loader/NavigationAction.h` | 14 | `DocumentLoader`, `DocumentWriter`, `FrameLoader` |
+| `loader/NavigationRequester.h` | 14 | `DocumentLoader`, `FrameLoader`, `NavigationAction` |
+| `loader/ShouldTreatAsContinuingLoad.h` | 14 | `FrameLoadRequest`, `HistoryController` |
+| `loader/SubstituteData.h` | 14 | `DocumentLoader`, `FrameLoadRequest` |
+| `loader/cache/CachedRawResourceClient.h` | 14 | `ApplicationManifestLoader`, `DocumentLoader`, `DocumentPrefetcher`, `LinkPreloadResourceClients` +2 |
+| `loader/FrameLoaderStateMachine.h` | 13 | `FrameLoader` |
+| `loader/ResourceLoadNotifier.h` | 13 | `FrameLoader` |
+| `page/ImmediateActionStage.h` | 12 | `EventHandler` |
+| `loader/ContentFilterClient.h` | 9 | `DocumentLoader` |
+| `loader/DocumentLoadTiming.h` | 9 | `DocumentLoader` |
+| `loader/DocumentWriter.h` | 9 | `DocumentLoader` |
+| `loader/ResourceLoadTiming.h` | 9 | `DocumentLoadTiming`, `ResourceLoader` |
+| `loader/cache/CachedRawResource.h` | 8 | `LinkPreloadResourceClients`, `CachedResourceLoader` |
+| `loader/cache/KeepaliveRequestTracker.h` | 8 | `CachedResourceLoader` |
+| `editing/TextManipulationControllerExclusionRule.h` | 5 | `TextManipulationController` |
+| `editing/TextManipulationControllerManipulationFailure.h` | 5 | `TextManipulationController` |
+| `editing/TextManipulationItem.h` | 5 | `TextManipulationController`, `TextManipulationControllerManipulationFailure` |
+| `editing/TextManipulationItemIdentifier.h` | 5 | `TextManipulationItem` |
+| `editing/TextManipulationToken.h` | 5 | `TextManipulationItem` |
+| `editing/UndoStep.h` | 5 | `CompositeEditCommand`, `EditorClient` |
+| `editing/CompositeEditCommand.h` | 4 | `ApplyBlockElementCommand`, `ApplyStyleCommand`, `BreakBlockquoteCommand`, `ChangeListTypeCommand` +21 |
+| `editing/EditCommand.h` | 4 | `AppendNodeCommand`, `CompositeEditCommand`, `DeleteFromTextNodeCommand`, `InsertIntoTextNodeCommand` +7 |
+| `editing/SerializedAttachmentData.h` | 4 | `EditorClient` |
+| `editing/ApplyStyleCommand.h` | 3 | a .cpp include |
+| `editing/AlternativeTextController.h` | 2 | a .cpp include |
+| `editing/ApplyBlockElementCommand.h` | 2 | `FormatBlockCommand`, `IndentOutdentCommand` |
+| `editing/BreakBlockquoteCommand.h` | 2 | a .cpp include |
+| `editing/CachedMatchFinder.h` | 2 | a .cpp include |
+| `editing/ChangeListTypeCommand.h` | 2 | a .cpp include |
+| `editing/DeleteSelectionCommand.h` | 2 | a .cpp include |
+| `editing/InsertTextCommand.h` | 2 | `TypingCommand` |
+| `editing/ReplaceSelectionCommand.h` | 2 | a .cpp include |
+| `editing/SpellingCorrectionCommand.h` | 2 | a .cpp include |
+| `editing/TextCheckingHelper.h` | 2 | a .cpp include |
+| `editing/TextInsertionBaseCommand.h` | 2 | `DictationCommand`, `TypingCommand` |
+| `editing/TypingCommand.h` | 2 | a .cpp include |
+| `editing/UnlinkCommand.h` | 2 | a .cpp include |
+| `editing/WebContentReader.h` | 2 | a .cpp include |
+| `loader/ResourceLoader.h` | 2 | `NetscapePlugInStreamLoader`, `SubresourceLoader`, `SubstituteResource` |
+| `loader/ResourceLoaderTypes.h` | 2 | `ResourceLoader` |
+| `loader/SubstituteResource.h` | 2 | `ArchiveResource` |
+| `loader/archive/ArchiveError.h` | 2 | `ArchiveResource` |
+| `page/AlternativeTextClient.h` | 2 | `AlternativeTextController` |
+| `editing/AppendNodeCommand.h` | 1 | a .cpp include |
+| `editing/CreateLinkCommand.h` | 1 | a .cpp include |
+| `editing/DictationCommand.h` | 1 | a .cpp include |
+| `editing/FontAttributeChanges.h` | 1 | a .cpp include |
+| `editing/FontAttributes.h` | 1 | a .cpp include |
+| `editing/FontShadow.h` | 1 | `FontAttributeChanges`, `FontAttributes` |
+| `editing/FormatBlockCommand.h` | 1 | a .cpp include |
+| `editing/IndentOutdentCommand.h` | 1 | a .cpp include |
+| `editing/InsertLineBreakCommand.h` | 1 | a .cpp include |
+| `editing/InsertListCommand.h` | 1 | a .cpp include |
+| `editing/InsertNestedListCommand.h` | 1 | a .cpp include |
+| `editing/InsertParagraphSeparatorCommand.h` | 1 | a .cpp include |
+| `editing/ModifySelectionListLevel.h` | 1 | a .cpp include |
+| `editing/RemoveFormatCommand.h` | 1 | a .cpp include |
+| `editing/ReplaceRangeWithTextCommand.h` | 1 | a .cpp include |
+| `editing/SimplifyMarkupCommand.h` | 1 | a .cpp include |
+| `editing/SpellChecker.h` | 1 | a .cpp include |
+| `editing/WrapContentsInDummySpanCommand.h` | 1 | a .cpp include |
+| `editing/WritingToolsCompositionCommand.h` | 1 | a .cpp include |
+| `loader/cache/CachedScript.h` | 1 | `LinkPreloadResourceClients` |
+| `loader/cache/CachedTextTrack.h` | 1 | `LinkPreloadResourceClients` |
+| `page/DebugOverlayRegions.h` | 1 | `DebugPageOverlays` |
+| `page/PageOverlay.h` | 1 | `ImageOverlayController`, `PageOverlayController` |
+| `page/RenderingUpdateScheduler.h` | 1 | a .cpp include |
+| `page/UserAgentStringData.h` | 1 | a .cpp include |
+| `page/UserAgentStringParser.h` | 1 | a .cpp include |
+| `page/VisitedLinkStore.h` | 1 | a .cpp include |
+| `page/WheelEventDeltaFilter.h` | 1 | a .cpp include |
+
+## Runtime that stays behind allowed headers
+
+The link gate reports these; the headers being data does not clear them.
+
+| Body | Where | Owner |
+|---|---|---|
+| `createPotentialAccessControlRequest` calls `Page::shouldDisableCorsForRequestTo` and `DocumentLoader::lastNavigationWasAppInitiated` | `loader/CrossOriginAccessControl.cpp:149-165`, reached from HTMLLinkElement, ImageLoader, LinkLoader | Z4 |
+| `computeResponseOriginAndCOOP` and `doCrossOriginOpenerHandlingOfResponse` read `ContentSecurityPolicy::sandboxFlags()` | `loader/CrossOriginOpenerPolicy.cpp:116,221` | Z4 (CSP) |
+| `interactionRegionForRenderedRegion` reads `document().frame()->mainFrame()`, `LocalFrame::view()` and the page | `page/InteractionRegion.cpp` (called from `rendering/EventRegion.cpp:147`) | Z5 |
+
+Unused page includes in the `.cpp` of allowed headers. They compile Page, LocalFrame, Editor or FrameLoader headers into objects without using them (the include gate does not count `.cpp` files of `loader/` and `editing/` that are not lower sources, but a crate that vendors these files would pull them in). They are outside Z1's edit scope; Z7 (include-only repairs) should delete them:
+
+- `loader/CrossOriginEmbedderPolicy.cpp:29,31` (FrameLoader.h, LocalFrame.h)
+- `loader/CrossOriginOpenerPolicy.cpp:33,35` (LocalFrame.h, Page.h)
+- `loader/LoaderMalloc.cpp:29` (LocalFrameLoaderClient.h)
+- `loader/SubresourceIntegrity.cpp:30,31,34` (LocalFrame.h, LocalFrameInlines.h, SubresourceLoader.h)
+- `editing/MarkupAccumulator.cpp:36,38,41,42` (DocumentLoader.h, Editor.h, FrameDestructionObserverInlines.h, FrameLoader.h)
+
+## Entry edges that remain in platform/
+
+`platform/**` is not a lower-layer source for the gate (its objects are not counted unless a lower unit includes them), so these do not show up in the 207-object report. Z2's verification ("platform/** has no active include of a forbidden header") should use `scripts/g1-include-entries.py`. After Z1 the platform entries are:
+
+- `platform/DragImage.cpp:40` includes `page/TextIndicator.h`
+- `platform/DragImage.h:33` includes `page/TextIndicator.h`
+- `platform/skia/DragImageSkia.cpp:27` includes `page/TextIndicator.h`
+- `platform/DragImage.cpp:33` includes `page/LocalFrameView.h`
+- `platform/KeyboardScrollingAnimator.cpp:30` includes `page/LocalFrameView.h`
+- `platform/Scrollbar.cpp:30` includes `page/LocalFrameView.h`
+- `platform/gtk/PlatformScreenGtk.cpp:37` includes `page/LocalFrameView.h`
+- `platform/network/FormData.cpp:32` includes `page/Page.h`
+- `platform/CaretAnimator.cpp:29` includes `page/DocumentPage.h`
+- `platform/DragImage.cpp:32` includes `page/LocalFrameInlines.h`
+- `platform/DragData.h:29` includes `page/DragActions.h`
+- `platform/DragItem.h:28` includes `page/DragActions.h`
+- `platform/ScrollableArea.cpp:35` includes `page/Chrome.h`
+- `platform/network/FormData.cpp:27` includes `page/Chrome.h`
+- `platform/ScrollableArea.cpp:36` includes `page/ChromeClient.h`
+- `platform/graphics/Image.cpp:38` includes `page/svgimage/SVGImage.h`
+- `platform/ScrollAnimator.h:38` includes `page/WheelEventTestMonitor.h`
+- `platform/ScrollingEffectsController.h:38` includes `page/WheelEventTestMonitor.h`
+- `platform/network/CacheValidation.cpp:29` includes `loader/CookieJar.h`
+- `platform/network/CookieRequestHeaderFieldProxy.h:28` includes `loader/CookieJar.h`
+- `platform/network/NetworkStorageSession.cpp:31` includes `loader/CookieJar.h`
+- `platform/PlatformStrategies.cpp:30` includes `loader/LoaderStrategy.h`
+- `platform/DragImage.cpp:30` includes `page/FrameSnapshotting.h`
+- `platform/DragData.cpp:28` includes `page/PagePasteboardContext.h`
+- `platform/LegacySchemeRegistry.cpp:37` includes `loader/ContentFilter.h` (guard: `ENABLE(CONTENT_FILTERING)`)
+- `platform/graphics/PlatformMediaResourceLoader.h:30` includes `loader/PolicyChecker.h` (guard: `ENABLE(VIDEO)`)
+- `platform/MIMETypeRegistry.cpp:53` includes `loader/archive/ArchiveFactory.h` (guard: `ENABLE(WEB_ARCHIVE) || ENABLE(MHTML)`)
+- `platform/CaptionPreferencesDelegate.h:30` includes `page/CaptionUserPreferences.h` (guard: `HAVE(MEDIA_ACCESSIBILITY_FRAMEWORK)`)
+- `platform/CaretAnimator.cpp:31` includes `page/PageInlines.h`
+
+## Other findings
+
+- `dom/Quirks.cpp` (P8) includes `ElementTargetingTypes.h`, which needs `PositionType` from `RenderStyleConstants.h`. At the crate split, `Quirks` must not depend on the targeting types, or the type moves to `cssstyle`.
+- `page/DeviceController.h` is a page `Supplement` included only by the DeviceMotion and DeviceOrientation controllers (feature disabled, D12). It is not allowed; Z8 should delete it with those controllers.
+- `loader/LinkPreloadResourceClients.h` is the one P8-side header that cannot be decided in Z1: it includes `CachedScript.h` and `CachedTextTrack.h`, which are neither in the G2 allow set nor in the STOP regex. P8 or G2 decides.
+- No P0b operation was needed; Z1 changes only scripts and this document.
+
+## Results
+
+TBD
