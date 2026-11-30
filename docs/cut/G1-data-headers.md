@@ -374,4 +374,95 @@ Unused page includes in the `.cpp` of allowed headers. They compile Page, LocalF
 
 ## Results
 
-TBD
+Measured on the build of 75183424 (no source file changed, so no rebuild was needed; `ninja: no work to do`) with `python3 scripts/check-layer-includes.py --build build/g1 --report-only`.
+
+| | Objects | Violations |
+|---|---|---|
+| before (`build/z1-includes-before.txt`) | 207 | 8,368 |
+| after (`build/z1-includes-after.txt`) | 207 | 3,545 |
+
+Violations by source layer (before to after): rendering 1,932 to 1,037; html 1,440 to 805; style 1,193 to 265; dom 986 to 381; css 788 to 125; svg 689 to 246; editing 485 to 326; layout 423 to 151; page 165 to 90; animation 141 to 57; loader 94 to 57; xml 32 to 5. The 3,545 that remain name 165 distinct forbidden headers (page 1,810, editing 555, loader 558, accessibility 622 pairs). All of them are runtime headers (not-data rows) or headers reached only through one.
+
+Link gate (`BUILD_DIR=build/g1 scripts/g1-gate.sh --report-only`), before and after: dom 289 PAGE / 373 STOP, style 289 / 370, render 289 / 370, css 289 / 370. The PAGE and STOP counts and their per-class breakdown are identical, as they must be: an allowlist cannot change a link edge.
+
+Per-header delta (every header whose count changed; the rest are unchanged):
+
+| Header | Before | After | Delta |
+|---|---|---|---|
+| `loader/CrossOriginEmbedderPolicy.h` | 193 | 0 | -193 |
+| `loader/CrossOriginEmbedderPolicyValue.h` | 193 | 0 | -193 |
+| `loader/CrossOriginOpenerPolicy.h` | 193 | 0 | -193 |
+| `loader/FrameLoaderTypes.h` | 193 | 0 | -193 |
+| `loader/IPAddressSpace.h` | 193 | 0 | -193 |
+| `loader/LoadedFromOpaqueSource.h` | 193 | 0 | -193 |
+| `editing/FindOptions.h` | 191 | 0 | -191 |
+| `loader/CrossOriginAccessControl.h` | 183 | 0 | -183 |
+| `loader/FetchIdentifier.h` | 183 | 0 | -183 |
+| `loader/RequestPriority.h` | 183 | 0 | -183 |
+| `page/csp/ContentSecurityPolicyResponseHeaders.h` | 183 | 0 | -183 |
+| `loader/LoaderMalloc.h` | 181 | 0 | -181 |
+| `loader/PolicyContainer.h` | 181 | 0 | -181 |
+| `loader/ResourceCryptographicDigest.h` | 181 | 0 | -181 |
+| `loader/ResourceLoaderIdentifier.h` | 181 | 0 | -181 |
+| `editing/EditingBoundary.h` | 170 | 0 | -170 |
+| `accessibility/ForcedAccessibilityValue.h` | 161 | 0 | -161 |
+| `editing/ClipboardAccessPolicy.h` | 161 | 0 | -161 |
+| `editing/EditableLinkBehavior.h` | 161 | 0 | -161 |
+| `page/StorageBlockingPolicy.h` | 161 | 0 | -161 |
+| `page/TextDirectionSubmenuInclusionBehavior.h` | 161 | 0 | -161 |
+| `page/UserInterfaceDirectionPolicy.h` | 161 | 0 | -161 |
+| `loader/TextResourceDecoder.h` | 139 | 0 | -139 |
+| `page/InteractionRegion.h` | 86 | 0 | -86 |
+| `page/ScriptTrackingPrivacyCategory.h` | 85 | 0 | -85 |
+| `editing/TextIteratorBehavior.h` | 83 | 0 | -83 |
+| `page/EventTimingInteractionID.h` | 36 | 0 | -36 |
+| `loader/AttributionSecondsUntilSendData.h` | 28 | 0 | -28 |
+| `loader/AttributionTimeToSendData.h` | 28 | 0 | -28 |
+| `loader/AttributionTriggerData.h` | 28 | 0 | -28 |
+| `loader/EphemeralNonce.h` | 28 | 0 | -28 |
+| `loader/PCMSites.h` | 28 | 0 | -28 |
+| `loader/PCMTokens.h` | 28 | 0 | -28 |
+| `loader/PrivateClickMeasurement.h` | 28 | 0 | -28 |
+| `page/UserContentTypes.h` | 26 | 0 | -26 |
+| `page/ClientOrigin.h` | 24 | 0 | -24 |
+| `page/FocusEventData.h` | 24 | 0 | -24 |
+| `editing/InlineRunAndOffset.h` | 21 | 0 | -21 |
+| `loader/cache/CachedStyleSheetClient.h` | 21 | 0 | -21 |
+| `editing/DictationContext.h` | 16 | 0 | -16 |
+| `page/PopupOpeningObserver.h` | 12 | 0 | -12 |
+| `editing/HTMLInterchange.h` | 11 | 0 | -11 |
+| `editing/MarkupExclusionRule.h` | 11 | 0 | -11 |
+| `editing/EditingInlines.h` | 10 | 0 | -10 |
+| `editing/DictationAlternative.h` | 9 | 0 | -9 |
+| `page/ElementTargetingTypes.h` | 9 | 0 | -9 |
+| `page/OriginAccessPatterns.h` | 7 | 0 | -7 |
+| `loader/FontLoadRequest.h` | 5 | 0 | -5 |
+| `editing/ICUSearcher.h` | 3 | 0 | -3 |
+| `editing/RenderedPosition.h` | 3 | 0 | -3 |
+| `loader/CanvasActivityRecord.h` | 3 | 0 | -3 |
+| `loader/ResourceLoadObserver.h` | 3 | 0 | -3 |
+| `loader/ResourceLoadStatistics.h` | 3 | 0 | -3 |
+| `page/SecurityPolicy.h` | 3 | 0 | -3 |
+| `page/UserContentURLPattern.h` | 3 | 0 | -3 |
+| `editing/MarkupAccumulator.h` | 2 | 0 | -2 |
+| `editing/WebCorePasteboardFileReader.h` | 2 | 0 | -2 |
+| `loader/DefaultResourceLoadPriority.h` | 2 | 0 | -2 |
+| `loader/IntegrityPolicy.h` | 2 | 0 | -2 |
+| `loader/SubresourceIntegrity.h` | 2 | 0 | -2 |
+| `page/DeviceClient.h` | 2 | 0 | -2 |
+| `page/ScrollLogicalPosition.h` | 2 | 0 | -2 |
+| `page/ScrollOptions.h` | 2 | 0 | -2 |
+| `loader/LinkHeader.h` | 1 | 0 | -1 |
+| `loader/ResourceLoadInfo.h` | 1 | 0 | -1 |
+| `loader/cache/CachePolicy.h` | 1 | 0 | -1 |
+| `loader/cache/CachedSVGFont.h` | 1 | 0 | -1 |
+| `page/DiagnosticLoggingClient.h` | 1 | 0 | -1 |
+| `page/DiagnosticLoggingDomain.h` | 1 | 0 | -1 |
+| `page/FragmentDirective.h` | 1 | 0 | -1 |
+| `page/MediaCanStartListener.h` | 1 | 0 | -1 |
+| `page/MediaProducer.h` | 1 | 0 | -1 |
+| `page/OriginAccessEntry.h` | 1 | 0 | -1 |
+| `page/SystemPreviewInfo.h` | 1 | 0 | -1 |
+| `page/UserScriptTypes.h` | 1 | 0 | -1 |
+| `page/ValidationMessageClient.h` | 1 | 0 | -1 |
+| `page/WindowFeatures.h` | 1 | 0 | -1 |
