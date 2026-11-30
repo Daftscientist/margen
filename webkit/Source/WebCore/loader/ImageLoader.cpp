@@ -117,7 +117,7 @@ static ImageEventSender& loadEventSender()
 
 static inline bool NODELETE pageIsBeingDismissed(Document& document)
 {
-    auto* host = document.host();
+    auto* host = document.boundHost();
     return host && host->pageIsBeingDismissed();
 }
 

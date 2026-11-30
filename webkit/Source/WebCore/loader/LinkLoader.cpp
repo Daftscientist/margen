@@ -309,7 +309,7 @@ bool LinkLoader::isSupportedType(CachedResource::Type resourceType, const String
 
 void LinkLoader::preconnectIfNeeded(const LinkLoadParameters& params, Document& document)
 {
-    if (!params.relAttribute.isLinkPreconnect || !params.href.isValid() || !params.href.protocolIsInHTTPFamily() || !document.hasHost())
+    if (!params.relAttribute.isLinkPreconnect || !params.href.isValid() || !params.href.protocolIsInHTTPFamily() || !document.boundHost())
         return;
 
     ResourceRequest request { URL { params.href } };
@@ -330,7 +330,7 @@ void LinkLoader::preconnectIfNeeded(const LinkLoadParameters& params, Document& 
     StoredCredentialsPolicy storageCredentialsPolicy = StoredCredentialsPolicy::Use;
     if (equalLettersIgnoringASCIICase(params.crossOrigin, "anonymous"_s) && !protect(document.securityOrigin())->isSameOriginDomain(SecurityOrigin::create(params.href)))
         storageCredentialsPolicy = StoredCredentialsPolicy::DoNotUse;
-    RefPtr host = document.host();
+    RefPtr host = document.boundHost();
     host->preconnect(WTF::move(request), storageCredentialsPolicy, [weakDocument = WeakPtr { document }, href = params.href](ResourceError error) {
         RefPtr document = weakDocument.get();
         if (!document)
@@ -346,7 +346,7 @@ void LinkLoader::preconnectIfNeeded(const LinkLoadParameters& params, Document& 
 RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadParameters& params, Document& document, LinkLoader* loader)
 {
     std::optional<CachedResource::Type> type;
-    if (!document.host() || !document.host()->hasDocumentLoader())
+    if (!document.boundHost() || !document.boundHost()->hasDocumentLoader())
         return nullptr;
 
     if (params.relAttribute.isLinkModulePreload) {
@@ -430,7 +430,7 @@ RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadPara
 
 void LinkLoader::prefetchIfNeeded(const LinkLoadParameters& params, Document& document)
 {
-    if (!params.href.isValid() || !document.hasHost())
+    if (!params.href.isValid() || !document.boundHost())
         return;
 
     ASSERT(document.settings().linkPrefetchEnabled());
@@ -469,7 +469,7 @@ void LinkLoader::cancelLoad()
 void LinkLoader::loadLink(const LinkLoadParameters& params, Document& document)
 {
     if (params.relAttribute.isDNSPrefetch) {
-        if (RefPtr host = document.host())
+        if (RefPtr host = document.boundHost())
             host->prefetchDNSIfNeeded(params.href);
     } else if (params.relAttribute.isLinkPreconnect)
         preconnectIfNeeded(params, document);

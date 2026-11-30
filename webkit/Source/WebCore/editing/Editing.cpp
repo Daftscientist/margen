@@ -470,7 +470,7 @@ VisiblePosition visiblePositionAfterNode(Node& node)
 
 VisiblePosition closestEditablePositionInElementForAbsolutePoint(const Element& element, const IntPoint& point)
 {
-    if (!element.isConnected() || !element.document().hasHost())
+    if (!element.isConnected() || !element.document().boundHost())
         return { };
 
     Ref<const Element> protectedElement { element };
