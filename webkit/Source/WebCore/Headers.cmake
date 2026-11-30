@@ -1000,7 +1000,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DiagnosticLoggingKeys.h
     page/DiagnosticLoggingResultType.h
     page/DisabledAdaptations.h
-    page/DragActions.h
     page/DragClient.h
     page/DragController.h
     page/DummySpeechRecognitionProvider.h
@@ -1091,7 +1090,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/SystemPreviewInfo.h
     page/TextAnimationTypes.h
     page/TextDirectionSubmenuInclusionBehavior.h
-    page/TextIndicator.h
     page/TranslationContextMenuInfo.h
     page/UserContentTypes.h
     page/UserContentURLPattern.h
@@ -1106,7 +1104,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/VisitedLinkStore.h
     page/WebCoreKeyboardUIMode.h
     page/WheelEventDeltaFilter.h
-    page/WheelEventTestMonitor.h
     page/WindowFeatures.h
 
     page/csp/ContentSecurityPolicy.h
@@ -1182,6 +1179,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/DateTimeChooserParameters.h
     platform/Decimal.h
     platform/DeferrableTask.h
+    platform/DragActions.h
     platform/DragData.h
     platform/DragEventTargetData.h
     platform/DragImage.h
@@ -1320,6 +1318,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/VideoFrameTimeMetadata.h
     platform/VideoReceiverEndpoint.h
     platform/WebCorePersistentCoders.h
+    platform/WheelEventTestMonitor.h
     platform/Widget.h
     platform/WindowsKeyboardCodes.h
     platform/animation/AcceleratedEffect.h
@@ -1573,6 +1572,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/SystemFontDatabase.h
     platform/graphics/SystemImage.h
     platform/graphics/TabSize.h
+    platform/graphics/TextIndicator.h
     platform/graphics/TextMeasurementCache.h
     platform/graphics/TextRun.h
     platform/graphics/TileGridIdentifier.h
