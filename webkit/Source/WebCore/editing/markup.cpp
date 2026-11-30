@@ -201,6 +201,8 @@ void removeSubresourceURLAttributes(Ref<DocumentFragment>&& fragment, Function<b
 
 String sanitizeMarkup(const String& rawHTML, Document* destinationDocument, MSOListQuirks msoListQuirks, NOESCAPE const Function<void(DocumentFragment&)>& fragmentSanitizer, NOESCAPE const Function<void(Element&)>& postLayoutSanitizer)
 {
+    // The runtime installs a lazy sanitizer bootstrap before any Page exists,
+    // preserving the original staging-page construction for first-use callers.
     return DocumentServicesProvider::current().sanitizeMarkup(rawHTML, destinationDocument, msoListQuirks, fragmentSanitizer, postLayoutSanitizer);
 }
 
