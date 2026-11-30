@@ -69,6 +69,7 @@
 #include "Logging.h"
 #include "MutableStyleProperties.h"
 #include "OpacityCaretAnimator.h"
+#include "Page.h"
 #include "PlatformRenderTheme.h"
 #include "PositionInlines.h"
 #include "PseudoClassChangeInvalidation.h"
@@ -2104,6 +2105,28 @@ Document* FrameSelection::document()
 Node* FrameSelection::caretNode()
 {
     return selection().visibleStart().deepEquivalent().deprecatedNode();
+}
+
+// Formerly CaretAnimator::page(): the caret animator reaches the page only through these client hooks.
+Page* FrameSelection::caretAnimationPage()
+{
+    if (RefPtr document = this->document())
+        return document->page();
+
+    return nullptr;
+}
+
+#if ENABLE(ACCESSIBILITY_NON_BLINKING_CURSOR)
+bool FrameSelection::caretAnimationPrefersNonBlinkingCursor()
+{
+    return caretAnimationPage() && caretAnimationPage()->prefersNonBlinkingCursor();
+}
+#endif
+
+void FrameSelection::scheduleCaretAnimationRenderingUpdate()
+{
+    if (RefPtr page = caretAnimationPage())
+        page->scheduleRenderingUpdate(RenderingUpdateStep::CaretAnimation);
 }
 
 bool FrameSelection::contains(const LayoutPoint& point) const
