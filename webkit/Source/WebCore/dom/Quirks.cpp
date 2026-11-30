@@ -75,7 +75,7 @@
 #include <pal/system/ios/UserInterfaceIdiom.h>
 #endif
 
-#if PLATFORM(IOS_FAMILY) || PLATFORM(MAC) || ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
+#if PLATFORM(IOS_FAMILY) || ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
 #include "AccessibilityObject.h"
 #include "AccessibilityRole.h"
 #include "DocumentLoader.h"
@@ -153,25 +153,6 @@ static constexpr auto ceacBeforeUnloadFixScript = R"js((function() {
         return origAEL.apply(this, arguments);
     };
 })();)js"_s;
-
-#if PLATFORM(MAC)
-static inline OptionSet<AutoplayQuirk> NODELETE allowedAutoplayQuirks(Document& document)
-{
-    auto* loader = document.loader();
-    if (!loader)
-        return { };
-
-    return loader->allowedAutoplayQuirks();
-}
-
-static inline OptionSet<AutoplayQuirk> NODELETE allowedAutoplayQuirks(Document* document)
-{
-    if (!document)
-        return { };
-    return allowedAutoplayQuirks(*document);
-}
-
-#endif
 
 static HashMap<RegistrableDomain, String>& NODELETE updatableStorageAccessUserAgentStringQuirks()
 {
@@ -273,11 +254,12 @@ bool Quirks::needsAutoplayPlayPauseEvents() const
         return true;
 
     Ref document = *m_document;
-    if (document->host() && document->host()->synthesizesAutoplayPauseEvents())
+    if (auto* host = document->boundHost(); host && host->document() == document.ptr() && host->synthesizesAutoplayPauseEvents())
         return true;
 
-    RefPtr mainDocument = document->host() ? document->host()->mainFrameDocument() : nullptr;
-    return mainDocument && mainDocument->host() && mainDocument->host()->synthesizesAutoplayPauseEvents();
+    RefPtr mainDocument = document->mainFrameDocument();
+    auto* mainHost = mainDocument ? mainDocument->boundHost() : nullptr;
+    return mainHost && mainHost->document() == mainDocument.get() && mainHost->synthesizesAutoplayPauseEvents();
 }
 
 // netflix.com https://bugs.webkit.org/show_bug.cgi?id=173030
@@ -300,7 +282,8 @@ bool Quirks::needsPerDocumentAutoplayBehavior() const
 #if PLATFORM(MAC)
     Ref document = *m_document;
     ASSERT(document->isTopDocument());
-    return allowedAutoplayQuirks(document).contains(AutoplayQuirk::PerDocumentAutoplayBehavior);
+    auto* host = document->boundHost();
+    return host && host->document() == document.ptr() && host->usesPerDocumentAutoplayBehavior();
 #else
     return m_quirksData.isNetflix || m_quirksData.isNBA;
 #endif
@@ -1167,8 +1150,8 @@ bool Quirks::shouldBypassBackForwardCache() const
     // because it changes the opacity of its body to 0 when navigating away and fails to restore the original opacity
     // when coming back from the back/forward cache (e.g. in 'pageshow' event handler). See <rdar://problem/56996057>.
     if (m_quirksData.isVimeo && topDocumentURL().protocolIs("https"_s)) {
-        if (auto* host = document->host()) {
-            if (auto* response = host->mainResourceResponse())
+        if (auto* host = document->boundHost()) {
+            if (auto* response = host->currentDocumentResponse())
                 return response->cacheControlContainsNoStore();
         }
     }
@@ -1222,7 +1205,7 @@ bool Quirks::shouldBypassAsyncScriptDeferring() const
 bool Quirks::shouldMakeEventListenerPassive(const EventTarget& eventTarget, const EventTypeInfo& eventType)
 {
     auto eventTargetIsRoot = [](const EventTarget& eventTarget) {
-        if (auto* context = eventTarget.scriptExecutionContext(); is<Document>(context) && downcast<Document>(*context).windowEventTarget() == &eventTarget)
+        if (eventTarget.isLocalWindowEventTarget())
             return true;
 
         if (auto* node = dynamicDowncast<Node>(eventTarget)) {
@@ -1870,7 +1853,7 @@ bool Quirks::needsConsistentQueryParameterFilteringQuirk(const URL& url) const
     bool enableQuirk = m_document->settings().consistentQueryParameterFilteringInternalQuirkEnabled()
         && needsConsistentQueryParameterFilteringInternal(lowercaseURL);
 
-    if (auto* host = m_document->host())
+    if (auto* host = m_document->pageHost())
         enableQuirk |= host->requiresConsistentPrivacyQuirkForDomain(url);
 
     if (enableQuirk && !wasLoggedOnce) {
@@ -2420,7 +2403,7 @@ void Quirks::clearLogoutSurvivingIdentityCookiesIfNeeded(const URL& fetchURL, in
     if (!document)
         return;
 
-    RefPtr host = document->host();
+    RefPtr host = document->pageHost();
     if (!host)
         return;
 
