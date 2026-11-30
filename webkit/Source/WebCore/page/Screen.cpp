@@ -62,10 +62,10 @@ int Screen::height() const
     RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 0;
-    if (document->settings().webAPIStatisticsEnabled())
+    if (host->webAPIStatisticsEnabled())
         host->logScreenPropertyAccess(*document, ScreenProperty::Height);
 
-    if (document->quirks().shouldFlipScreenDimensions())
+    if (document && document->quirks().shouldFlipScreenDimensions())
         return static_cast<int>(host->styleEnvironment().screenSize().width());
 
     return static_cast<int>(host->styleEnvironment().screenSize().height());
@@ -77,10 +77,10 @@ int Screen::width() const
     RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 0;
-    if (document->settings().webAPIStatisticsEnabled())
+    if (host->webAPIStatisticsEnabled())
         host->logScreenPropertyAccess(*document, ScreenProperty::Width);
 
-    if (document->quirks().shouldFlipScreenDimensions())
+    if (document && document->quirks().shouldFlipScreenDimensions())
         return static_cast<int>(host->styleEnvironment().screenSize().height());
 
     return static_cast<int>(host->styleEnvironment().screenSize().width());
@@ -92,7 +92,7 @@ unsigned Screen::colorDepth() const
     RefPtr document = host ? host->document() : nullptr;
     if (!host)
         return 24;
-    if (document->settings().webAPIStatisticsEnabled())
+    if (host->webAPIStatisticsEnabled())
         host->logScreenPropertyAccess(*document, ScreenProperty::ColorDepth);
     return host->styleEnvironment().screenColorDepth();
 }
@@ -104,10 +104,10 @@ int Screen::availLeft() const
     if (!host)
         return 0;
 
-    if (document->settings().webAPIStatisticsEnabled())
+    if (host->webAPIStatisticsEnabled())
         host->logScreenPropertyAccess(*document, ScreenProperty::AvailLeft);
 
-    if (host->shouldApplyScreenFingerprintingProtections(*document))
+    if (document && host->shouldApplyScreenFingerprintingProtections(*document))
         return 0;
 
     return static_cast<int>(host->styleEnvironment().screenAvailableRect().x());
@@ -120,10 +120,10 @@ int Screen::availTop() const
     if (!host)
         return 0;
 
-    if (document->settings().webAPIStatisticsEnabled())
+    if (host->webAPIStatisticsEnabled())
         host->logScreenPropertyAccess(*document, ScreenProperty::AvailTop);
 
-    if (host->shouldApplyScreenFingerprintingProtections(*document))
+    if (document && host->shouldApplyScreenFingerprintingProtections(*document))
         return 0;
 
     return static_cast<int>(host->styleEnvironment().screenAvailableRect().y());
@@ -136,10 +136,10 @@ int Screen::availHeight() const
     if (!host)
         return 0;
 
-    if (document->settings().webAPIStatisticsEnabled())
+    if (host->webAPIStatisticsEnabled())
         host->logScreenPropertyAccess(*document, ScreenProperty::AvailHeight);
 
-    if (host->shouldApplyScreenFingerprintingProtections(*document))
+    if (document && host->shouldApplyScreenFingerprintingProtections(*document))
         return static_cast<int>(host->styleEnvironment().screenSize().height());
 
     return static_cast<int>(host->styleEnvironment().screenAvailableRect().height());
@@ -152,10 +152,10 @@ int Screen::availWidth() const
     if (!host)
         return 0;
 
-    if (document->settings().webAPIStatisticsEnabled())
+    if (host->webAPIStatisticsEnabled())
         host->logScreenPropertyAccess(*document, ScreenProperty::AvailWidth);
 
-    if (host->shouldApplyScreenFingerprintingProtections(*document))
+    if (document && host->shouldApplyScreenFingerprintingProtections(*document))
         return static_cast<int>(host->styleEnvironment().screenSize().width());
 
     return static_cast<int>(host->styleEnvironment().screenAvailableRect().width());
