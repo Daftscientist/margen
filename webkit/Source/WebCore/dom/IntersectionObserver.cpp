@@ -187,10 +187,11 @@ IntersectionObserver::IntersectionObserver(Document& document, Ref<IntersectionO
     } else if (root) {
         auto& observerData = downcast<Element>(*root).ensureIntersectionObserverData();
         observerData.observers.append(*this);
-    } else if (RefPtr host = document.host()) {
-        if (RefPtr mainDocument = host->mainFrameDocument()) {
-            // implicitRootDocument is in same process
-            m_implicitRootDocument = mainDocument;
+    } else if (RefPtr host = document.boundHost()) {
+        Ref mainFrame = host->mainFrameContext();
+        if (mainFrame->isLocal()) {
+            // A local main frame may not yet have a document.
+            m_implicitRootDocument = mainFrame->contentDocument();
         } else {
             // Main frame's document is in different process, so the current document tracks it.
             m_type = Type::Remote;
@@ -706,7 +707,8 @@ auto IntersectionObserver::computeIntersectionState(const IntersectionObserverRe
         // Not applicable on iOS family as they apply page scale differently.
         // FIXME: replace the platform ifdef with something else.
 #if !PLATFORM(IOS_FAMILY)
-        rect.scale(hostFrameView.host().pageScaleFactor());
+        if (auto pageScaleFactor = hostFrameView.host().pageScaleFactorIfPresent())
+            rect.scale(*pageScaleFactor);
 #endif
 
         return rect;
@@ -793,7 +795,7 @@ auto IntersectionObserver::updateObservations(const BrowsingContext& hostFrame) 
         if (intersectionState.observationChanged) {
             if (intersectionState.isIntersecting) {
                 if (RefPtr document = dynamicDowncast<Document>(m_callback->scriptExecutionContext())) {
-                    if (RefPtr host = document->host()) {
+                    if (RefPtr host = document->pageHost()) {
                         if (document->quirks().shouldDeferIntersectionObserversDuringResize() && host->isWithinResizeDebounceWindow()) {
                             registration.previousThresholdIndex = intersectionState.thresholdIndex;
                             continue;
@@ -808,15 +810,17 @@ auto IntersectionObserver::updateObservations(const BrowsingContext& hostFrame) 
                 ASSERT(intersectionState.absoluteTargetRect);
                 ASSERT(intersectionState.absoluteRootBounds);
 
-                RefPtr targetHost = target->document().host();
-                auto* targetFrameView = targetHost->frameView();
+                RefPtr targetHost = target->document().boundHost();
+                RefPtr<LocalFrameViewBase> targetFrameView = targetHost ? targetHost->frameView() : nullptr;
+                if (!targetFrameView)
+                    continue;
                 auto targetZoomForClient = target->document().zoomForClient(target->renderer()->style());
-                targetBoundingClientRect = targetFrameView->host().absoluteToClientRect(*intersectionState.absoluteTargetRect, targetZoomForClient);
+                targetBoundingClientRect = targetFrameView->absoluteToClientRect(*intersectionState.absoluteTargetRect, targetZoomForClient);
                 clientRootBounds = hostFrameView->absoluteToLayoutViewportRect(*intersectionState.absoluteRootBounds);
 
                 if (intersectionState.isIntersecting) {
                     ASSERT(intersectionState.absoluteIntersectionRect);
-                    clientIntersectionRect = targetFrameView->host().absoluteToClientRect(*intersectionState.absoluteIntersectionRect, targetZoomForClient);
+                    clientIntersectionRect = targetFrameView->absoluteToClientRect(*intersectionState.absoluteIntersectionRect, targetZoomForClient);
                 }
             }
 
@@ -881,7 +885,7 @@ void IntersectionObserver::notify()
 
     if (RefPtr context = m_callback->scriptExecutionContext()) {
         if (RefPtr document = dynamicDowncast<Document>(context.get())) {
-            if (RefPtr host = document->host()) {
+            if (RefPtr host = document->pageHost()) {
                 if (document->quirks().shouldDeferIntersectionObserversDuringResize() && host->isWithinResizeDebounceWindow())
                     return;
             }
