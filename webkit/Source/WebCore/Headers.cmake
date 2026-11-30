@@ -1709,6 +1709,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/CacheValidation.h
     platform/network/CertificateSummary.h
     platform/network/CookieRequestHeaderFieldProxy.h
+    platform/network/CookieRequestHeaderProvider.h
     platform/network/CookieStorage.h
     platform/network/Credential.h
     platform/network/CredentialBase.h

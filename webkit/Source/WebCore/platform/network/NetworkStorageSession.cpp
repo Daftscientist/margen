@@ -28,7 +28,7 @@
 
 #include "ClientOrigin.h"
 #include "Cookie.h"
-#include "CookieJar.h"
+#include "CookieRequestHeaderProvider.h"
 #include "HTTPCookieAcceptPolicy.h"
 #include "Logging.h"
 #include "NotImplemented.h"
