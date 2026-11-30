@@ -41,6 +41,7 @@
 #include "RenderSVGRoot.h"
 #include "RenderSVGViewportContainer.h"
 #include "RenderView.h"
+#include "RenderWidget.h"
 #include "SMILTimeContainer.h"
 #include "SVGAngle.h"
 #include "SVGDocumentExtensions.h"
@@ -537,7 +538,8 @@ void SVGSVGElement::unpauseAnimations()
 
 bool SVGSVGElement::resumePausedAnimationsIfNeeded(const IntRect& visibleRect)
 {
-    bool animationEnabled = document().pageHost() ? document().pageHost()->styleEnvironment().imageAnimationEnabled() : true;
+    auto* pageHost = document().pageHost();
+    bool animationEnabled = pageHost ? pageHost->styleEnvironment().imageAnimationEnabled() : true;
     if (!animationEnabled || !renderer() || !renderer()->isVisibleInDocumentRect(visibleRect))
         return false;
 
@@ -586,7 +588,8 @@ bool SVGSVGElement::hasTransformRelatedAttributes() const
 
 static bool isEmbeddedThroughSVGImage(const SVGSVGElement& element)
 {
-    return element.document().documentElement() == &element && element.document().pageHost() && element.document().pageHost()->isSVGImageDocument();
+    auto* pageHost = element.document().pageHost();
+    return element.document().documentElement() == &element && pageHost && pageHost->isSVGImageDocument();
 }
 
 FloatRect SVGSVGElement::currentViewBoxRect() const

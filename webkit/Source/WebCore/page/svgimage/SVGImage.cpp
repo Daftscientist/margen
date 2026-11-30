@@ -28,8 +28,6 @@
 #include "config.h"
 #include "SVGImage.h"
 
-#include "SVGDocument.h"
-#include "SVGImageForContainer.h"
 #include "Chrome.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
@@ -57,6 +55,7 @@
 #include "SVGForeignObjectElement.h"
 #include "SVGImageClients.h"
 #include "SVGImageElement.h"
+#include "SVGImageForContainer.h"
 #include "SVGSVGElement.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"

@@ -59,7 +59,9 @@ void SVGImageCache::setContainerContextForClient(const CachedImageClient& client
     FloatSize containerSizeWithoutZoom(containerSize);
     containerSizeWithoutZoom.scale(1 / containerZoom);
 
-    m_imageForContainerMap.set(&client, protect(m_svgImage)->createForContainer(containerSizeWithoutZoom, containerZoom, imageURL).releaseNonNull());
+    // Only SVG images provide container variants. Other images leave the cache empty.
+    if (RefPtr image = protect(m_svgImage)->createForContainer(containerSizeWithoutZoom, containerZoom, imageURL))
+        m_imageForContainerMap.set(&client, image.releaseNonNull());
 }
 
 Image* SVGImageCache::findImageForRenderer(const RenderObject* renderer) const
