@@ -74,6 +74,9 @@ public:
     bool isInitialAboutBlank() const final;
     String referrer() const final;
     String userAgent(const URL& arg0) const final;
+    const ResourceResponse* currentDocumentResponse() const final;
+    bool isMainFrameLocal() const final;
+    bool usesPerDocumentAutoplayBehavior() const final;
     const ResourceResponse* mainResourceResponse() const final;
     String responseMIMEType() const final;
     URL responseURL() const final;

@@ -520,6 +520,27 @@ String LocalFrameServices::userAgent(const URL& arg0) const
     return m_frame.loader().userAgent(arg0);
 }
 
+const ResourceResponse* LocalFrameServices::currentDocumentResponse() const
+{
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader ? &loader->response() : nullptr;
+}
+
+bool LocalFrameServices::isMainFrameLocal() const
+{
+    return is<LocalFrame>(m_frame.mainFrame());
+}
+
+bool LocalFrameServices::usesPerDocumentAutoplayBehavior() const
+{
+#if PLATFORM(MAC)
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader && loader->allowedAutoplayQuirks().contains(AutoplayQuirk::PerDocumentAutoplayBehavior);
+#else
+    return false;
+#endif
+}
+
 const ResourceResponse* LocalFrameServices::mainResourceResponse() const
 {
     auto* loader = m_frame.loader().activeDocumentLoader(); return loader ? &loader->response() : nullptr;
