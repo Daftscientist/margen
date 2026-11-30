@@ -27,7 +27,6 @@
 #include <WebCore/LinkDecorationFilteringTrigger.h>
 #include <WebCore/ReferrerPolicy.h>
 #include <WebCore/SandboxFlags.h>
-#include <WebCore/SimpleRange.h>
 #include <pal/SessionID.h>
 
 
@@ -46,8 +45,6 @@ enum class UserInterfaceLayoutDirection : bool;
 enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
-class IntPoint;
-class VisiblePosition;
 enum class DocumentKind : uint8_t { HTML, XHTML, Text, Image, PDFJS, Media, Model, SVG, XML };
 class ImageBuffer; class RenderLayerModelObject; class LayoutSize; class LayoutRect;
 class Page; class IntersectionObserver; class Settings; class Pasteboard; enum class WebContentReadingPolicy : bool;
@@ -83,13 +80,8 @@ public:
     virtual Document* document() const = 0;                         // the frame's current document
     virtual LocalFrame* localFrame() const = 0;                     // opaque back pointer for Document::frame(); never dereferenced below page
 
-    // Frame-dependent hit-test and text-display services.
-    virtual Document* currentDocument() const = 0;
-    virtual String displayStringModifiedByEncoding(const String&) const = 0;
-    virtual bool hasLocalDataForURL(const URL&) const = 0;
+    // Frame-dependent hit-test link check.
     virtual bool canDisplayURL(const Document&, const URL&) const = 0;
-    virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const = 0;
-    virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;
     // --- document binding (replaces Document's FrameDestructionObserver registration) ---
     // A bound document receives Document::hostWillDetachPage()/hostDestroyed() from the frame.
     virtual void bindDocument(Document&) = 0;

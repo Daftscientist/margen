@@ -24,12 +24,7 @@ public:
     LocalFrameViewBase* frameView() const final;
     Document* document() const final;
     LocalFrame* localFrame() const final;
-    Document* currentDocument() const final;
-    String displayStringModifiedByEncoding(const String&) const final;
-    bool hasLocalDataForURL(const URL&) const final;
     bool canDisplayURL(const Document&, const URL&) const final;
-    VisiblePosition visiblePositionForPoint(const IntPoint&) const final;
-    std::optional<SimpleRange> rangeForPoint(const IntPoint&) final;
     void bindDocument(Document&) final;
     void unbindDocument(Document&) final;
     Vector<Ref<Document>> boundDocuments() const; // LocalFrame delivers the document lifecycle callbacks to these
