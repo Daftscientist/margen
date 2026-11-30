@@ -38,7 +38,6 @@
 #include "HTMLNames.h"
 #include "HTMLParagraphElement.h"
 #include "HTMLStyleElement.h"
-#include "LocalFrame.h"
 #include "SVGNames.h"
 #include "Text.h"
 #include <wtf/TZoneMallocInlines.h>

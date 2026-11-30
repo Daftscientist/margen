@@ -46,6 +46,38 @@
 namespace WebCore {
 Ref<Page> FrameViewServices::protectedPage() const { return *m_view.frame().page(); }
 LocalFrameView* FrameViewServices::localView() const { return dynamicDowncast<LocalFrameView>(m_view); }
+
+float FrameViewServices::documentToAbsoluteScaleFactor() const
+{
+    auto* view = localView();
+    return view ? view->documentToAbsoluteScaleFactor() : float { 1 };
+}
+
+DoublePoint FrameViewServices::absoluteToDocumentPoint(DoublePoint point) const
+{
+    auto* view = localView();
+    return view ? view->absoluteToDocumentPoint(point) : DoublePoint { point };
+}
+
+DoublePoint FrameViewServices::documentToClientPoint(DoublePoint point) const
+{
+    auto* view = localView();
+    return view ? view->documentToClientPoint(point) : DoublePoint { point };
+}
+
+
+FloatPoint FrameViewServices::clientToLayoutViewportPoint(FloatPoint point) const
+{
+    auto* view = localView();
+    return view ? view->clientToLayoutViewportPoint(point) : point;
+}
+
+FloatPoint FrameViewServices::layoutViewportToAbsolutePoint(FloatPoint point) const
+{
+    auto* view = localView();
+    return view ? view->layoutViewportToAbsolutePoint(point) : point;
+}
+
 void FrameViewServices::forceLayout()
 {
     if (auto* view = localView())
@@ -57,6 +89,12 @@ LayoutPoint FrameViewServices::scrollPositionRespectingCustomFixedPosition() con
     if (auto* view = localView())
         return view->scrollPositionRespectingCustomFixedPosition();
     return { };
+}
+
+bool FrameViewServices::hasEverSetVisibilityAdjustment() const
+{
+    RefPtr page = m_view.frame().page();
+    return page && page->hasEverSetVisibilityAdjustment();
 }
 
 bool FrameViewServices::isMainFrame() const

@@ -31,7 +31,7 @@
 namespace WebCore {
 
 class DataTransfer;
-class DOMWindow;
+class DOMWindow; class EventView;
 
 enum class IsInputMethodComposing : bool { No, Yes };
 
@@ -46,7 +46,7 @@ public:
 
     virtual ~InputEvent();
 
-    static Ref<InputEvent> create(const AtomString& eventType, const String& inputType, IsCancelable, RefPtr<DOMWindow>&& view,
+    static Ref<InputEvent> create(const AtomString& eventType, const String& inputType, IsCancelable, RefPtr<EventView>&& view,
         const String& data, RefPtr<DataTransfer>&&, const Vector<Ref<StaticRange>>& targetRanges, int detail, IsInputMethodComposing);
 
     static Ref<InputEvent> create(const AtomString& type, const Init& initializer)
@@ -61,7 +61,7 @@ public:
     bool isInputMethodComposing() const { return m_isInputMethodComposing; }
 
 private:
-    InputEvent(const AtomString& eventType, const String& inputType, IsCancelable, RefPtr<DOMWindow>&&,
+    InputEvent(const AtomString& eventType, const String& inputType, IsCancelable, RefPtr<EventView>&&,
         const String& data, RefPtr<DataTransfer>&&, const Vector<Ref<StaticRange>>& targetRanges, int detail, IsInputMethodComposing);
     InputEvent(const AtomString& eventType, const Init&);
 

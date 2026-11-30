@@ -27,9 +27,8 @@
 #include "DecodedDataDocumentParser.h"
 
 #include "Document.h"
-#include "DocumentWriter.h"
+#include "DocumentServicesProvider.h"
 #include "SegmentedString.h"
-#include "TextResourceDecoder.h"
 
 namespace WebCore {
 
@@ -43,21 +42,19 @@ void DecodedDataDocumentParser::appendBytes(DocumentWriter& writer, std::span<co
     if (data.empty())
         return;
 
-    String decoded = protect(writer.decoder())->decode(data);
+    String decoded = DocumentServicesProvider::current().decodeDocumentBytes(writer, data);
     if (decoded.isEmpty())
         return;
 
-    writer.reportDataReceived();
     append(decoded.releaseImpl());
 }
 
 void DecodedDataDocumentParser::flush(DocumentWriter& writer)
 {
-    String remainingData = protect(writer.decoder())->flush();
+    String remainingData = DocumentServicesProvider::current().flushDocumentBytes(writer);
     if (remainingData.isEmpty())
         return;
 
-    writer.reportDataReceived();
     append(remainingData.releaseImpl());
 }
 

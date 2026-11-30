@@ -31,7 +31,7 @@
 #include "config.h"
 #include "NodeRareData.h"
 
-#include "Page.h"
+#include "FrameLimits.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -47,7 +47,7 @@ struct SameSizeAsNodeRareData {
 static_assert(sizeof(NodeRareData) == sizeof(SameSizeAsNodeRareData), "NodeRareData should stay small");
 
 // Ensure the 10 bits reserved for the m_connectedFrameCount cannot overflow
-static_assert(Page::maxNumberOfFrames < 1024, "Frame limit should fit in rare data count");
+static_assert(maxNumberOfFrames < 1024, "Frame limit should fit in rare data count");
 
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(NodeListsNodeData);
 DEFINE_COMPACT_ALLOCATOR_WITH_HEAP_IDENTIFIER(NodeRareData);

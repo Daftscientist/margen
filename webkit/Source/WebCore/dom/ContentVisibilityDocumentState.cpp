@@ -31,8 +31,7 @@
 #include "DocumentTimeline.h"
 #include "ElementInlinesLight.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
 #include "IntersectionObserverCallback.h"
 #include "IntersectionObserverEntry.h"
 #include "Logging.h"
@@ -142,7 +141,7 @@ bool ContentVisibilityDocumentState::checkRelevancyOfContentVisibilityElement(El
         setRelevancyValue(ContentRelevancy::Focused, target.hasFocusWithin());
 
     auto targetContainsSelection = [](Element& target) {
-        auto selectionRange = target.document().selection().selection().range();
+        auto selectionRange = target.document().editing().selection().range();
         return selectionRange && intersects<ComposedTree>(*selectionRange, target);
     };
 
@@ -205,7 +204,7 @@ HadInitialVisibleContentVisibilityDetermination ContentVisibilityDocumentState::
     auto hadInitialVisibleContentVisibilityDetermination = HadInitialVisibleContentVisibilityDetermination::No;
     if (!elementsToCheck.isEmpty()) {
         Ref document = elementsToCheck.first()->document();
-        if (protect(m_observer)->updateObservations(*protect(document->frame())) == IntersectionObserver::NeedNotify::Yes)
+        if (RefPtr host = document->host(); host && host->updateIntersectionObservations(*protect(m_observer)))
             protect(m_observer)->notify();
 
         for (auto& element : elementsToCheck) {

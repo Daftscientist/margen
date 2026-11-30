@@ -7,8 +7,14 @@ class FrameView; class Page; class LocalFrameView;
 class FrameViewServices final : public FrameViewHost {
 public:
     explicit FrameViewServices(FrameView& view) : m_view(view) { }
+    float documentToAbsoluteScaleFactor() const final;
+    DoublePoint absoluteToDocumentPoint(DoublePoint point) const final;
+    DoublePoint documentToClientPoint(DoublePoint point) const final;
+    FloatPoint clientToLayoutViewportPoint(FloatPoint point) const final;
+    FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const final;
     void forceLayout() final;
     LayoutPoint scrollPositionRespectingCustomFixedPosition() const final;
+    bool hasEverSetVisibilityAdjustment() const final;
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;

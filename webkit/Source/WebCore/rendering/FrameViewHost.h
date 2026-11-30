@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 #include <WebCore/DoublePoint.h>
+#include <WebCore/FloatSize.h>
 #include <WebCore/InsetType.h>
 #include <WebCore/BoxSides.h>
 #include <WebCore/ScrollTypes.h>
@@ -50,6 +51,11 @@ class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
 class FrameViewHost {
 public:
     virtual ~FrameViewHost() = default;
+    virtual float documentToAbsoluteScaleFactor() const = 0;
+    virtual DoublePoint absoluteToDocumentPoint(DoublePoint point) const = 0;
+    virtual DoublePoint documentToClientPoint(DoublePoint point) const = 0;
+    virtual FloatPoint clientToLayoutViewportPoint(FloatPoint point) const = 0;
+    virtual FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const = 0;
     // frame tree
     virtual void forceLayout() = 0;
     virtual LayoutPoint scrollPositionRespectingCustomFixedPosition() const = 0;
@@ -62,6 +68,7 @@ public:
     virtual RenderWidget* ownerRenderer() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
+    virtual bool hasEverSetVisibilityAdjustment() const = 0;
 #if ENABLE(FULLSCREEN_API)
     virtual Document* outermostFullscreenDocument() const = 0;
     virtual Element* fullscreenElement(Document&) const = 0;

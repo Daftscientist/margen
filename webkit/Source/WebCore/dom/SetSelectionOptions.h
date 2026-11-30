@@ -5,6 +5,7 @@
 #include <WebCore/ScrollAlignment.h>
 #include <WebCore/ScrollBehavior.h>
 #include <WebCore/ScrollTypes.h>
+#include <WebCore/TextGranularity.h>
 #include <cstdint>
 #include <wtf/Forward.h>
 #include <wtf/OptionSet.h>
@@ -12,6 +13,9 @@
 namespace WebCore {
 
 enum class CursorAlignOnScroll : bool { IfNeeded, Always };
+enum class UserTriggered : bool { No, Yes };
+inline constexpr auto defaultCursorAlignOnScroll = CursorAlignOnScroll::IfNeeded;
+inline constexpr auto defaultSelectionGranularity = TextGranularity::CharacterGranularity;
 
 enum class SetSelectionOption : uint32_t {
     FireSelectEvent = 1 << 0,
@@ -32,6 +36,14 @@ enum class SetSelectionOption : uint32_t {
     MaintainLiveRange = 1 << 15,
     OnlyAllowForwardScrolling = 1 << 16
 };
+
+constexpr OptionSet<SetSelectionOption> defaultSetSelectionOptions(UserTriggered userTriggered = UserTriggered::No)
+{
+    OptionSet<SetSelectionOption> options { SetSelectionOption::CloseTyping, SetSelectionOption::ClearTypingStyle };
+    if (userTriggered == UserTriggered::Yes)
+        options.add({ SetSelectionOption::RevealSelection, SetSelectionOption::FireSelectEvent, SetSelectionOption::IsUserTriggered });
+    return options;
+}
 
 enum class RevealSelectionAfterUpdate : bool { NotForced, Forced };
 

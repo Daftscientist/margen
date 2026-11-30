@@ -31,7 +31,6 @@
 #include "DeviceMotionData.h"
 #include "DeviceMotionEvent.h"
 #include "EventNames.h"
-#include "Page.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -79,17 +78,6 @@ RefPtr<Event> DeviceMotionController::getLastEvent()
     return DeviceMotionEvent::create(eventNames().devicemotionEvent, lastMotion.get());
 }
 
-DeviceMotionController* DeviceMotionController::from(Page* page)
-{
-    return downcast<DeviceMotionController>(Supplement<Page>::from(page, supplementName()));
-}
-
-bool DeviceMotionController::isActiveAt(Page* page)
-{
-    if (CheckedPtr self = DeviceMotionController::from(page))
-        return self->isActive();
-    return false;
-}
 
 DeviceClient& DeviceMotionController::client()
 {

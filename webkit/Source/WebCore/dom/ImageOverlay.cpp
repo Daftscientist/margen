@@ -32,22 +32,32 @@
 #include "DOMTokenList.h"
 #include "DOMURL.h"
 #include "DocumentEventLoop.h"
+#if ENABLE(IMAGE_ANALYSIS)
 #include "DocumentPage.h"
+#endif
+#if ENABLE(IMAGE_ANALYSIS)
 #include "DocumentView.h"
+#endif
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
+#if ENABLE(IMAGE_ANALYSIS)
 #include "EventHandler.h"
+#endif
 #include "EventLoop.h"
 #include "FloatRect.h"
 #include "FloatSize.h"
+#if ENABLE(IMAGE_ANALYSIS)
 #include "FrameDestructionObserverInlines.h"
+#endif
 #include "GeometryUtilities.h"
 #include "HTMLBRElement.h"
 #include "HTMLDivElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLStyleElement.h"
+#if ENABLE(IMAGE_ANALYSIS)
 #include "ImageOverlayController.h"
+#endif
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderImage.h"

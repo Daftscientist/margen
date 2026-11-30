@@ -26,9 +26,8 @@
 #include "ChildChangeInvalidation.h"
 #include "ElementTraversal.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameSelection.h"
-#include "LocalFrameInlines.h"
+#include "DocumentEditing.h"
+#include "DocumentHost.h"
 #include "HTMLStyleElement.h"
 #include "MutationEvent.h"
 #include "MutationObserverInterestGroup.h"
@@ -63,8 +62,8 @@ void CharacterData::setData(const String& data)
     if (m_data == nonNullData && canUseSetDataOptimization(*this)) {
         Ref document = this->document();
         document->textRemoved(*this, 0, oldLength);
-        if (RefPtr frame = document->frame())
-            protect(frame->selection())->textWasReplaced(*this, 0, oldLength, oldLength);
+        if (document->hasHost())
+            document->editing().textWasReplaced(*this, 0, oldLength, oldLength);
         return;
     }
 
@@ -217,8 +216,8 @@ void CharacterData::setDataAndUpdate(const String& newData, unsigned offsetOfRep
     else if (auto processingIntruction = dynamicDowncast<ProcessingInstruction>(*this))
         processingIntruction->checkStyleSheet();
 
-    if (RefPtr frame = document->frame())
-        protect(frame->selection())->textWasReplaced(*this, offsetOfReplacedData, oldLength, newLength);
+    if (document->hasHost())
+        document->editing().textWasReplaced(*this, offsetOfReplacedData, oldLength, newLength);
 
     notifyParentAfterChange(childChange);
 
