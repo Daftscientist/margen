@@ -96,6 +96,7 @@ struct DragImageData {
     RefPtr<TextIndicator> textIndicator;
 };
 // FIXME: These platform helpers should be refactored to avoid using `LocalFrame` and `Node`.
+// The LocalFrame-taking factories are defined in page/DragController.cpp (Z2); Z8 moves their declarations to a page header.
 WEBCORE_EXPORT DragImageRef createDragImageForNode(LocalFrame&, Node&);
 WEBCORE_EXPORT DragImageData createDragImageForSelection(LocalFrame&, bool forceBlackText = false);
 WEBCORE_EXPORT DragImageRef createDragImageForRange(LocalFrame&, const SimpleRange&, bool forceBlackText = false);
