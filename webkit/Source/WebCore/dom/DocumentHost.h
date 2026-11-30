@@ -67,7 +67,6 @@ public:
     virtual bool useImageDocumentForSubframePDF() const = 0;
     virtual ~DocumentHost() = default;
     virtual const ResourceResponse* documentResponse(const Document&) const = 0;
-    virtual bool belongsToPage(const Page*) const = 0;
     virtual bool locationChangePending() const = 0;
     virtual Document* topDocument() const = 0;
     virtual bool isProhibitedSelfReference(const URL&) const = 0;

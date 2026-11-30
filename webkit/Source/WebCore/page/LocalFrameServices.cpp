@@ -146,7 +146,6 @@ const ResourceResponse* LocalFrameServices::documentResponse(const Document& doc
     return loader && m_frame.document() == &document ? &loader->response() : nullptr;
 }
 
-bool LocalFrameServices::belongsToPage(const Page* page) const { return m_frame.page() == page; }
 bool LocalFrameServices::locationChangePending() const { return m_frame.navigationScheduler().locationChangePending(); }
 Document* LocalFrameServices::topDocument() const { return m_frame.tree().top().contentDocument(); }
 bool LocalFrameServices::isProhibitedSelfReference(const URL& url) const

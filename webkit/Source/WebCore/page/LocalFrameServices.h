@@ -14,7 +14,6 @@ class LocalFrameServices final : public DocumentHost, public StyleEnvironment, p
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(LocalFrameServices);
 public:
     const ResourceResponse* documentResponse(const Document&) const final;
-    bool belongsToPage(const Page*) const final;
     bool locationChangePending() const final;
     Document* topDocument() const final;
     bool isProhibitedSelfReference(const URL&) const final;
