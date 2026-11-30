@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "TextManipulationController.h"
 #include "DocumentEditingController.h"
 #include "Document.h"
 #include "DocumentPage.h"
@@ -248,4 +249,19 @@ bool DocumentEditingController::defaultParagraphSeparatorIsDiv() const
 {
     return editor().defaultParagraphSeparator() == EditorParagraphSeparator::div;
 }
+bool DocumentEditingController::hasTextManipulationController() const
+{
+    return m_document.textManipulationControllerIfExists();
+}
+void DocumentEditingController::removeTextManipulationNode(Node& node)
+{
+    if (CheckedPtr controller = m_document.textManipulationControllerIfExists())
+        controller->removeNode(node);
+}
+void DocumentEditingController::didUpdateTextManipulationContent(Text& text)
+{
+    if (CheckedPtr controller = m_document.textManipulationControllerIfExists())
+        controller->didUpdateContentForNode(text);
+}
+
 } // namespace WebCore

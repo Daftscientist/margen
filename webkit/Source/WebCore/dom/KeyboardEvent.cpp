@@ -25,11 +25,9 @@
 #include "KeyboardEvent.h"
 
 #include "Document.h"
-#include "Editor.h"
-#include "EventHandler.h"
 #include "EventNames.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrameInlines.h"
+#include "DocumentEditing.h"
+#include "DocumentInteraction.h"
 #include "PlatformKeyboardEvent.h"
 #include "WindowsKeyboardCodes.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -106,18 +104,13 @@ inline KeyboardEvent::KeyboardEvent()
 {
 }
 
-static bool viewIsCompositing(DOMWindow* view)
+static bool viewIsCompositing(EventView* view)
 {
-    if (!view)
-        return false;
-    RefPtr window = dynamicDowncast<LocalDOMWindow>(view);
-    if (!window)
-        return false;
-    RefPtr localFrame = window->frame();
-    return localFrame && localFrame->editor().hasComposition();
+    RefPtr document = view ? view->eventDocument() : nullptr;
+    return document && document->hasHost() && document->editing().compositionNode();
 }
 
-inline KeyboardEvent::KeyboardEvent(const PlatformKeyboardEvent& key, RefPtr<DOMWindow>&& view)
+inline KeyboardEvent::KeyboardEvent(const PlatformKeyboardEvent& key, RefPtr<EventView>&& view)
     : UIEventWithKeyState(EventInterfaceType::KeyboardEvent, eventTypeForKeyboardEventType(key.type()), CanBubble::Yes, IsCancelable::Yes, IsComposed::Yes,
         key.timestamp(), view.copyRef(), 0, key.modifiers(), IsTrusted::Yes)
     , m_underlyingPlatformEvent(makeUnique<PlatformKeyboardEvent>(key))
@@ -152,7 +145,7 @@ inline KeyboardEvent::KeyboardEvent(const AtomString& eventType, const Init& ini
 
 KeyboardEvent::~KeyboardEvent() = default;
 
-Ref<KeyboardEvent> KeyboardEvent::create(const PlatformKeyboardEvent& platformEvent, RefPtr<DOMWindow>&& view)
+Ref<KeyboardEvent> KeyboardEvent::create(const PlatformKeyboardEvent& platformEvent, RefPtr<EventView>&& view)
 {
     return adoptRef(*new KeyboardEvent(platformEvent, WTF::move(view)));
 }
@@ -167,7 +160,7 @@ Ref<KeyboardEvent> KeyboardEvent::create(const AtomString& type, const Init& ini
     return adoptRef(*new KeyboardEvent(type, initializer, isTrusted));
 }
 
-void KeyboardEvent::initKeyboardEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<DOMWindow>&& view,
+void KeyboardEvent::initKeyboardEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<EventView>&& view,
     const AtomString& keyIdentifier, unsigned location, bool ctrlKey, bool altKey, bool shiftKey, bool metaKey)
 {
     if (isBeingDispatched())
@@ -232,10 +225,10 @@ int KeyboardEvent::charCode() const
     // Firefox: 0 for keydown/keyup events, character code for keypress
     // We match Firefox, unless in backward compatibility mode, where we always return the character code.
     bool backwardCompatibilityMode = false;
-    RefPtr view = this->view();
-    RefPtr window = dynamicDowncast<LocalDOMWindow>(view.get());
-    if (RefPtr frame = window ? window->frame() : nullptr)
-        backwardCompatibilityMode = frame->eventHandler().needsKeyboardEventDisambiguationQuirks();
+    RefPtr view = this->eventView();
+    RefPtr document = view ? view->eventDocument() : nullptr;
+    if (auto* interaction = document ? document->interaction() : nullptr)
+        backwardCompatibilityMode = interaction->needsKeyboardEventDisambiguationQuirks();
 
     if (!m_underlyingPlatformEvent || (type() != eventNames().keypressEvent && !backwardCompatibilityMode))
         return 0;

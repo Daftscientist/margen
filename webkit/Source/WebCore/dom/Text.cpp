@@ -34,7 +34,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleResolver.h"
 #include "StyleUpdate.h"
-#include "TextManipulationController.h"
+#include "DocumentEditing.h"
 #include "TextNodeTraversal.h"
 #include <wtf/CheckedArithmetic.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -246,9 +246,8 @@ void Text::setDataAndUpdate(const String& newData, unsigned offsetOfReplacedData
     // FIXME: Does not seem correct to do this for 0 offset only.
     if (!offsetOfReplacedData) {
         Ref document = this->document();
-        CheckedPtr textManipulationController = document->textManipulationControllerIfExists();
-        if (textManipulationController && oldData != newData) [[unlikely]]
-            textManipulationController->didUpdateContentForNode(*this);
+        if (oldData != newData) [[unlikely]]
+            document->editing().didUpdateTextManipulationContent(*this);
     }
 }
 

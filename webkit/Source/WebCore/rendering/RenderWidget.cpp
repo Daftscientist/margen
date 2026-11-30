@@ -87,7 +87,7 @@ void WidgetHierarchyUpdatesSuspensionScope::moveWidgets()
     s_haveScheduledWidgetToMove = false;
 }
 
-static void moveWidgetToParentSoon(Widget& child, LocalFrameView* parent)
+static void moveWidgetToParentSoon(Widget& child, LocalFrameViewBase* parent)
 {
     if (!WidgetHierarchyUpdatesSuspensionScope::isSuspended()) {
         if (parent)

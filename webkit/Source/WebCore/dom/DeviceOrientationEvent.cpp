@@ -29,8 +29,12 @@
 #include "DeviceOrientationAndMotionAccessController.h"
 #include "DeviceOrientationData.h"
 #include "Document.h"
+#if ENABLE(DEVICE_ORIENTATION)
 #include "DocumentPage.h"
+#endif
+#if ENABLE(DEVICE_ORIENTATION)
 #include "LocalDOMWindow.h"
+#endif
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 

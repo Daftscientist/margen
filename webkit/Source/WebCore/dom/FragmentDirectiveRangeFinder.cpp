@@ -26,12 +26,9 @@
 #include "config.h"
 #include "FragmentDirectiveRangeFinder.h"
 
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ComposedTreeIterator.h"
 #include "Document.h"
 #include "DocumentType.h"
-#include "Editor.h"
 #include "FragmentDirectiveUtilities.h"
 #include "HTMLImageElement.h"
 #include "HTMLMeterElement.h"

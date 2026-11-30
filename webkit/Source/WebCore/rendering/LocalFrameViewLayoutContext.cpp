@@ -26,11 +26,10 @@
 #include "config.h"
 #include "LocalFrameViewLayoutContext.h"
 
-#include "DebugPageOverlays.h"
 #include "Document.h"
 #include "DocumentEnums.h"
 #include "DocumentQuirks.h"
-#include "FrameInlines.h"
+#include "DocumentHost.h"
 #include "LayoutBoxGeometry.h"
 #include "LayoutContext.h"
 #include "LayoutDisallowedScope.h"
@@ -38,7 +37,7 @@
 #include "LayoutIntegrationLineLayout.h"
 #include "LayoutState.h"
 #include "LayoutTreeBuilder.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "Quirks.h"
 #include "RenderBlockFlowInlines.h"
@@ -111,13 +110,13 @@ private:
 RepaintBlocker::RepaintBlocker(Document& document)
     : m_document(document)
 {
-    if (auto* view = m_document->view())
+    if (auto* view = m_document->frameView())
         view->layoutContext().blockRepaints();
 }
 
 RepaintBlocker::~RepaintBlocker()
 {
-    if (auto* view = m_document->view())
+    if (auto* view = m_document->frameView())
         view->layoutContext().allowRepaints();
 }
 
@@ -138,13 +137,13 @@ public:
     }
         
 private:
-    const Ref<LocalFrameView> m_view;
+    const Ref<LocalFrameViewBase> m_view;
     SetForScope<LocalFrameViewLayoutContext::LayoutNestedState> m_nestedState;
     SetForScope<bool> m_schedulingIsEnabled;
     ScrollType m_previousScrollType;
 };
 
-LocalFrameViewLayoutContext::LocalFrameViewLayoutContext(LocalFrameView& frameView)
+LocalFrameViewLayoutContext::LocalFrameViewLayoutContext(LocalFrameViewBase& frameView)
     : m_frameView(frameView)
     , m_layoutTimer(*this, &LocalFrameViewLayoutContext::layoutTimerFired)
     , m_postLayoutTaskTimer(*this, &LocalFrameViewLayoutContext::runPostLayoutTasks)
@@ -204,11 +203,11 @@ void LocalFrameViewLayoutContext::interleavedLayout()
 
 void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPositions)
 {
-    Ref frame = this->frame();
+    RefPtr host = document()->host();
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(!document()->inRenderTreeUpdate());
     ASSERT(LayoutDisallowedScope::isLayoutAllowed());
     ASSERT(!view().isPainting());
-    ASSERT(frame->view() == &view());
+    ASSERT(document()->frameView() == &view());
     ASSERT(document());
     ASSERT(document()->backForwardCacheState() == Document::NotInBackForwardCache
         || document()->backForwardCacheState() == Document::AboutToEnterBackForwardCache);
@@ -226,7 +225,7 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
     m_setNeedsLayoutWasDeferred = false;
 
 #if !LOG_DISABLED
-    if (m_firstLayout && !frame->ownerElement())
+    if (m_firstLayout && !view().host().ownerElement())
         LOG_WITH_STREAM(Layout, stream << "LocalFrameView " << &view() << " elapsed time before first layout: " << document()->timeSinceDocumentCreation());
 #endif
 #if PLATFORM(IOS_FAMILY)
@@ -247,7 +246,7 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
         if (view().hasOneRef())
             return;
 
-        protect(view())->autoSizeIfEnabled();
+        protect(view())->host().autoSizeIfEnabled();
         if (!renderView())
             return;
 
@@ -256,7 +255,7 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
 
         LOG_WITH_STREAM(Layout, stream << "LocalFrameView " << &view() << " layout " << m_layoutUpdateCount << " - subtree root " << subtreeLayoutRoot() << ", needsFullRepaint " << m_needsFullRepaint);
 
-        protect(view())->willDoLayout(layoutRoot);
+        protect(view())->host().willDoLayout(layoutRoot);
         m_firstLayout = false;
     }
 
@@ -316,7 +315,7 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
         if (is<RenderView>(layoutRoot) && !renderView()->printing()) {
             // This is to protect m_needsFullRepaint's value when layout() is getting re-entered through adjustViewSize().
             SetForScope needsFullRepaint(m_needsFullRepaint);
-            protect(view())->adjustViewSize();
+            protect(view())->host().adjustViewSize();
             // FIXME: Firing media query callbacks synchronously on nested frames could produced a detached FrameView here by
             // navigating away from the current document (see webkit.org/b/173329).
             if (view().hasOneRef())
@@ -328,10 +327,10 @@ void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPosition
         if (m_needsFullRepaint)
             renderView()->repaintRootContents();
         ASSERT(!layoutRoot->needsLayout());
-        protect(view())->didLayout(layoutRoot, canDeferUpdateLayerPositions);
+        protect(view())->host().didLayout(layoutRoot, canDeferUpdateLayerPositions);
         runOrScheduleAsynchronousTasks(canDeferUpdateLayerPositions);
     }
-    DebugPageOverlays::didLayout(frame);
+    view().host().didLayoutRenderTree();
 }
 
 void LocalFrameViewLayoutContext::runOrScheduleAsynchronousTasks(bool canDeferUpdateLayerPositions)
@@ -366,7 +365,7 @@ void LocalFrameViewLayoutContext::runPostLayoutTasks()
     if (m_inAsynchronousTasks)
         return;
     SetForScope inAsynchronousTasks(m_inAsynchronousTasks, true);
-    protect(view())->performPostLayoutTasks();
+    protect(view())->host().performPostLayoutTasks();
 }
 
 void LocalFrameViewLayoutContext::flushPostLayoutTasks()
@@ -411,7 +410,7 @@ void LocalFrameViewLayoutContext::flushUpdateLayerPositions()
     if (!view)
         return;
 
-    auto repaintRectEnvironment = RepaintRectEnvironment { view->page().deviceScaleFactor(), document()->printing(), protect(this->view())->useFixedLayout() };
+    auto repaintRectEnvironment = RepaintRectEnvironment { this->view().host().deviceScaleFactor(), document()->printing(), protect(this->view())->useFixedLayout() };
     bool environmentChanged = repaintRectEnvironment != m_lastRepaintRectEnvironment;
 
     auto updateLayerPositions = *std::exchange(m_pendingUpdateLayerPositions, std::nullopt);
@@ -431,7 +430,7 @@ bool LocalFrameViewLayoutContext::updateCompositingLayersAfterStyleChange()
     if (needsLayout() || isInLayout())
         return false;
 
-    auto repaintRectEnvironment = RepaintRectEnvironment { view->page().deviceScaleFactor(), document()->printing(), protect(this->view())->useFixedLayout() };
+    auto repaintRectEnvironment = RepaintRectEnvironment { this->view().host().deviceScaleFactor(), document()->printing(), protect(this->view())->useFixedLayout() };
     bool environmentChanged = repaintRectEnvironment != m_lastRepaintRectEnvironment;
 
     view->layer()->updateLayerPositionsAfterStyleChange(environmentChanged);
@@ -451,7 +450,7 @@ void LocalFrameViewLayoutContext::markForUpdateLayerPositionsAfterSVGTransformCh
         return;
 
     requestUpdateLayerPositions();
-    protect(view->page())->scheduleRenderingUpdate({ RenderingUpdateStep::LayerFlush });
+    this->view().host().scheduleRenderingUpdate({ RenderingUpdateStep::LayerFlush });
 }
 
 void LocalFrameViewLayoutContext::addPendingSVGTransformAttributeUpdate(RenderLayerModelObject& renderer)
@@ -471,7 +470,7 @@ void LocalFrameViewLayoutContext::addPendingSVGTransformAttributeUpdate(RenderLa
     // force a layout pass every animation frame. The flush runs the position update inline,
     // keeping needsLayout() false.
     if (wasEmpty)
-        view->page().scheduleRenderingUpdate({ RenderingUpdateStep::LayerFlush });
+        this->view().host().scheduleRenderingUpdate({ RenderingUpdateStep::LayerFlush });
 }
 
 void LocalFrameViewLayoutContext::flushPendingSVGTransformAttributeUpdatesIfNeeded()
@@ -719,10 +718,10 @@ void LocalFrameViewLayoutContext::scheduleLayout()
 {
     // FIXME: We should assert the page is not in the back/forward cache, but that is causing
     // too many false assertions. See <rdar://problem/7218118>.
-    ASSERT(frame().view() == &view());
     RefPtr document = this->document();
     if (!document)
         return;
+    ASSERT(document->frameView() == &view());
 
     if (subtreeLayoutRoot())
         convertSubtreeLayoutToFullLayout();
@@ -755,7 +754,7 @@ void LocalFrameViewLayoutContext::unscheduleLayout()
 
 #if !LOG_DISABLED
     if (!document()->ownerElement())
-        LOG_WITH_STREAM(Layout, stream << "LocalFrameViewLayoutContext for LocalFrameView " << frame().view() << " layout timer unscheduled at " << document()->timeSinceDocumentCreation().value());
+        LOG_WITH_STREAM(Layout, stream << "LocalFrameViewLayoutContext for LocalFrameView " << &view() << " layout timer unscheduled at " << document()->timeSinceDocumentCreation().value());
 #endif
 
     m_layoutTimer.stop();
@@ -768,7 +767,7 @@ void LocalFrameViewLayoutContext::scheduleSubtreeLayout(RenderElement& layoutRoo
 
     // Try to catch unnecessary work during render tree teardown.
     ASSERT(!renderView->renderTreeBeingDestroyed());
-    ASSERT(frame().view() == &view());
+    ASSERT(document()->frameView() == &view());
 
     if (renderView->needsLayout() && !subtreeLayoutRoot()) {
         layoutRoot.markContainingBlocksForLayout(renderView.ptr());
@@ -815,7 +814,7 @@ void LocalFrameViewLayoutContext::layoutTimerFired()
 {
 #if !LOG_DISABLED
     if (!document()->ownerElement())
-        LOG_WITH_STREAM(Layout, stream << "LocalFrameViewLayoutContext for LocalFrameView " << frame().view() << " layout timer fired at " << document()->timeSinceDocumentCreation().value());
+        LOG_WITH_STREAM(Layout, stream << "LocalFrameViewLayoutContext for LocalFrameView " << &view() << " layout timer fired at " << document()->timeSinceDocumentCreation().value());
 #endif
     layout();
 }
@@ -892,7 +891,7 @@ void LocalFrameViewLayoutContext::updateStyleForLayout()
     document->updateElementsAffectedByMediaQueries();
     // If there is any pagination to apply, it will affect the RenderView's style, so we should
     // take care of that now.
-    protect(view())->applyPaginationToViewport();
+    protect(view())->host().applyPaginationToViewport();
     // Always ensure our style info is up-to-date. This can happen in situations where
     // the layout beats any sort of style recalc update that needs to occur.
     document->updateStyleIfNeeded();
@@ -1146,12 +1145,7 @@ void LocalFrameViewLayoutContext::removeScrollerFromAnchorScrollAdjusters(const 
     }
 }
 
-LocalFrame& LocalFrameViewLayoutContext::frame() const
-{
-    return view().frame();
-}
-
-LocalFrameView& LocalFrameViewLayoutContext::view() const
+LocalFrameViewBase& LocalFrameViewLayoutContext::view() const
 {
     return m_frameView.get();
 }
@@ -1163,7 +1157,7 @@ RenderView* LocalFrameViewLayoutContext::renderView() const
 
 Document* LocalFrameViewLayoutContext::document() const
 {
-    return frame().document();
+    return view().document();
 }
 
 } // namespace WebCore

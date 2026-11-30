@@ -37,7 +37,6 @@
 #include "ContextDestructionObserverInlines.h"
 #include "DocumentEventLoop.h"
 #include "DocumentTimeline.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
 #include "FrameSnapshotting.h"
 #include "HostWindow.h"
@@ -323,54 +322,6 @@ static LayoutPoint layerToLayoutOffset(const RenderLayerModelObject& renderer)
     return { };
 }
 
-static RefPtr<ImageBuffer> snapshotElementVisualOverflowClippedToViewport(LocalFrame& frame, RenderLayerModelObject& renderer, const LayoutRect& snapshotRect, const LayoutSize& subpixelOffset = { })
-{
-    ASSERT(renderer.hasLayer());
-    CheckedRef layerRenderer = renderer;
-
-    IntRect paintRect = enclosingIntRect(snapshotRect);
-
-    if (layerRenderer->isDocumentElementRenderer()) {
-        CheckedRef view = layerRenderer->view();
-        layerRenderer = view.get();
-
-        auto scrollPosition = protect(view->frameView())->scrollPosition();
-        paintRect.moveBy(scrollPosition);
-    }
-
-    ASSERT(frame.page());
-    float scaleFactor = frame.page()->deviceScaleFactor();
-
-    ASSERT(frame.document());
-    RefPtr frameView = frame.document()->view();
-    if (!frameView)
-        return nullptr;
-
-    auto hostWindow = frameView->root() ? protect(frameView->root())->hostWindow() : nullptr;
-    auto colorSpace = screenColorSpace(frameView);
-#if PLATFORM(IOS_FAMILY)
-    colorSpace = DestinationColorSpace::SRGB(); // FIXME: We should use the screen colorspace on iOS too, but that has blending issues: webkit.org/b/318764.
-#endif
-
-    auto buffer = ImageBuffer::create(paintRect.size(), RenderingMode::Accelerated, RenderingPurpose::Snapshot, scaleFactor, colorSpace, PixelFormat::BGRA8, hostWindow);
-    if (!buffer)
-        return nullptr;
-
-    buffer->context().translate(-paintRect.location());
-
-    auto oldPaintBehavior = frameView->paintBehavior();
-    frameView->setPaintBehavior(oldPaintBehavior | PaintBehavior::FlattenCompositingLayers | PaintBehavior::Snapshotting);
-
-    auto paintFlags = RenderLayer::paintLayerPaintingCompositingAllPhasesFlags();
-    paintFlags.add(RenderLayer::PaintLayerFlag::TemporaryClipRects);
-    paintFlags.add(RenderLayer::PaintLayerFlag::AppliedTransform);
-    paintFlags.add(RenderLayer::PaintLayerFlag::PaintingSkipDescendantViewTransition);
-    layerRenderer->layer()->paint(buffer->context(), paintRect, subpixelOffset, frameView->paintBehavior(), nullptr, paintFlags);
-
-    frameView->setPaintBehavior(oldPaintBehavior);
-    return buffer;
-}
-
 // This only iterates through elements with a RenderLayer, which is sufficient for View Transitions which force their creation.
 static ExceptionOr<void> forEachRendererInPaintOrder(NOESCAPE const std::function<ExceptionOr<void>(RenderLayerModelObject&)>& function, RenderLayer& layer)
 {
@@ -435,9 +386,9 @@ ExceptionOr<void> ViewTransition::captureOldState()
     protect(document())->updateLayoutIgnorePendingStylesheets();
 
     if (CheckedPtr view = document()->renderView()) {
-        Ref frame = view->frameView().frame();
+        RefPtr host = document()->host();
         m_initialLargeViewportSize = view->sizeForCSSLargeViewportUnits();
-        m_initialPageZoom = frame->pageZoomFactor() * frame->frameScaleFactor();
+        m_initialPageZoom = view->frameView().documentToAbsoluteScaleFactor();
 
         auto result = forEachRendererInPaintOrder([&](RenderLayerModelObject& renderer) -> ExceptionOr<void> {
             auto styleable = Styleable::fromRenderer(renderer);
@@ -467,8 +418,8 @@ ExceptionOr<void> ViewTransition::captureOldState()
         CapturedElement capture;
 
         copyElementBaseProperties(renderer.get(), capture.oldState);
-        if (RefPtr frame = document()->frame())
-            capture.oldImage = snapshotElementVisualOverflowClippedToViewport(*frame, renderer.get(), capture.oldState.overflowRect, capture.oldState.subpixelOffset);
+        if (RefPtr host = document()->host())
+            capture.oldImage = host->snapshotElementForViewTransition(renderer.get(), capture.oldState.overflowRect, capture.oldState.subpixelOffset);
 
         auto styleable = Styleable::fromRenderer(renderer);
         ASSERT(styleable);
@@ -634,8 +585,8 @@ ExceptionOr<void> ViewTransition::checkForViewportSizeChange()
     if (!view)
         return Exception { ExceptionCode::InvalidStateError, "Skipping view transition because viewport size changed."_s };
 
-    Ref frame = view->frameView().frame();
-    if (view->sizeForCSSLargeViewportUnits() != m_initialLargeViewportSize || m_initialPageZoom != (frame->pageZoomFactor() * frame->frameScaleFactor()))
+    RefPtr host = document()->host();
+    if (view->sizeForCSSLargeViewportUnits() != m_initialLargeViewportSize || m_initialPageZoom != (view->frameView().documentToAbsoluteScaleFactor()))
         return Exception { ExceptionCode::InvalidStateError, "Skipping view transition because viewport size changed."_s };
     return { };
 }
@@ -767,7 +718,7 @@ LayoutRect ViewTransition::containingBlockRect()
     RefPtr document = this->document();
     if (!document)
         return { };
-    RefPtr frameView = document->view();
+    RefPtr frameView = document->frameView();
     if (!frameView)
         return { };
     // FIXME: Bug 285400 - Correctly account for insets.
@@ -932,9 +883,10 @@ ExceptionOr<void> ViewTransition::updatePseudoElementRenderers()
                     viewTransitionCapture->setNeedsLayout();
 
                 RefPtr<ImageBuffer> image;
-                if (RefPtr frame = document->frame(); !viewTransitionCapture->canUseExistingLayers()) {
+                if (!viewTransitionCapture->canUseExistingLayers()) {
                     document->updateLayoutIgnorePendingStylesheets();
-                    image = snapshotElementVisualOverflowClippedToViewport(*frame, *renderer, capturedElement->newState.overflowRect);
+                    if (RefPtr host = document->host())
+                        image = host->snapshotElementForViewTransition(*renderer, capturedElement->newState.overflowRect, { });
                 } else if (auto* layer = renderer->isDocumentElementRenderer() ? renderer->view().layer() : renderer->layer())
                     layer->setNeedsCompositingGeometryUpdate();
                 viewTransitionCapture->setImage(image);

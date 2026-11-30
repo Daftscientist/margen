@@ -33,7 +33,7 @@ namespace WebCore {
 class CompositionEvent final : public UIEvent {
     WTF_MAKE_TZONE_ALLOCATED(CompositionEvent);
 public:
-    static Ref<CompositionEvent> create(const AtomString& type, RefPtr<DOMWindow>&& view, const String& data)
+    static Ref<CompositionEvent> create(const AtomString& type, RefPtr<EventView>&& view, const String& data)
     {
         return adoptRef(*new CompositionEvent(type, WTF::move(view), data));
     }
@@ -54,13 +54,13 @@ public:
 
     virtual ~CompositionEvent();
 
-    void initCompositionEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<DOMWindow>&&, const String& data);
+    void initCompositionEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<EventView>&&, const String& data);
 
     String data() const { return m_data; }
 
 private:
     CompositionEvent();
-    CompositionEvent(const AtomString& type, RefPtr<DOMWindow>&&, const String&);
+    CompositionEvent(const AtomString& type, RefPtr<EventView>&&, const String&);
     CompositionEvent(const AtomString& type, Init&&);
 
     String m_data;

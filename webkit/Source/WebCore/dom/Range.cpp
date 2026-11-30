@@ -34,13 +34,12 @@
 #include "DocumentType.h"
 #include "ElementInlines.h"
 #include "Event.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
+#include "WindowServices.h"
 #include "GeometryUtilities.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "NodeTraversal.h"
 #include "NodeWithIndex.h"
 #include "ProcessingInstruction.h"
@@ -96,7 +95,7 @@ Node* Range::commonAncestorContainer() const
 void Range::updateAssociatedSelection()
 {
     if (m_isAssociatedWithSelection)
-        m_ownerDocument->selection().updateFromAssociatedLiveRange();
+        m_ownerDocument->editing().updateFromAssociatedLiveRange();
 }
 
 void Range::updateAssociatedHighlight()
@@ -1118,7 +1117,8 @@ void Range::updateFromSelection(const SimpleRange& value)
 
 LocalDOMWindow* Range::window() const
 {
-    return m_isAssociatedWithSelection ? m_ownerDocument->window() : nullptr;
+    auto* window = m_isAssociatedWithSelection ? m_ownerDocument->windowServices() : nullptr;
+    return window ? window->localDOMWindow() : nullptr;
 }
 
 SimpleRange makeSimpleRange(const Range& range)

@@ -4,7 +4,11 @@
 #include <WebCore/LayoutRect.h>
 #include <WebCore/TransformationMatrix.h>
 #include <WebCore/DoublePoint.h>
+#include <WebCore/FloatSize.h>
 #include <WebCore/InsetType.h>
+#include <WebCore/BoxSides.h>
+#include <WebCore/ScrollTypes.h>
+#include <WebCore/LayerHostingContextIdentifier.h>
 
 #include <memory>
 #include <optional>
@@ -32,15 +36,19 @@
 namespace WebCore {
 class BrowsingContext; class FrameView; class RenderView;
 
+class TiledBacking; class RenderElement; class Settings; class Document; class Element;
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
 enum class LayoutOptions : uint8_t;
+enum class LayoutMilestone : uint16_t;
+enum class LayerTreeAsTextOptions : uint16_t;
 enum class FilterRenderingMode : uint8_t;
 
 enum class ScrollbarStyle : uint8_t;
+enum class ScrollbarOverlayStyle : uint8_t;
 class ContainerNode; class LocalFrameViewLayoutContext;
 class Frame; class GraphicsLayer; class GraphicsLayerFactory; class HTMLFrameOwnerElement; class LocalFrameViewBase;
-class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
+class PopupMenu; class PopupMenuClient; class RenderLayer; class RenderObject; class RenderWidget; class ScrollAnimator;
 class ScrollableArea; class ScrollingNodeRegistry; class SearchPopupMenu;
 
 class FrameViewHost {
@@ -55,6 +63,11 @@ public:
     virtual LayoutPoint childFrameOwnerContentBoxLocation(const BrowsingContext&) const = 0;
     virtual TransformationMatrix childFrameOwnerToRootContentTransform(const BrowsingContext&) const = 0;
     virtual TransformationMatrix absoluteToChildFrameOwnerLocalTransform(const BrowsingContext&) const = 0;
+    virtual float documentToAbsoluteScaleFactor() const = 0;
+    virtual DoublePoint absoluteToDocumentPoint(DoublePoint point) const = 0;
+    virtual DoublePoint documentToClientPoint(DoublePoint point) const = 0;
+    virtual FloatPoint clientToLayoutViewportPoint(FloatPoint point) const = 0;
+    virtual FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const = 0;
     // frame tree
     virtual void forceLayout() = 0;
     virtual LayoutPoint scrollPositionRespectingCustomFixedPosition() const = 0;
@@ -67,11 +80,60 @@ public:
     virtual RenderWidget* ownerRenderer() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
+    virtual bool hasEverSetVisibilityAdjustment() const = 0;
+#if ENABLE(FULLSCREEN_API)
+    virtual Document* outermostFullscreenDocument() const = 0;
+    virtual Element* fullscreenElement(Document&) const = 0;
+#endif
+    virtual Document* document() const = 0;
+    virtual bool shouldUpdate() const = 0;
+    virtual FloatBoxExtent layoutViewportObscuredInsets() const = 0;
+    virtual const Settings& settings() const = 0;
+    virtual AtomString overrideMediaType() const = 0;
+    virtual void updateCanBlitOnScrollRecursively() = 0;
+    virtual void didAddOrRemoveViewportConstrainedObjects() = 0;
+    virtual void setNeedsOneShotDrawingSynchronization() = 0;
+    virtual bool hasParentFrame() const = 0;
+    virtual std::optional<bool> ownerElementDarkAppearance() const = 0;
+    virtual bool shouldUsePrintingLayout() const = 0;
+    virtual std::optional<ScrollbarOverlayStyle> preferredScrollbarOverlayStyle() const = 0;
+    virtual void updateBackgroundRecursively(const std::optional<Color>& color) = 0;
+    virtual BoxSideSet calculateExtendedBackgroundMode() const = 0;
+    virtual void updateTilesForExtendedBackgroundMode(BoxSideSet mode) = 0;
+    virtual void checkAndDispatchDidReachVisuallyNonEmptyState() = 0;
+    virtual void detachCustomScrollbars() = 0;
+    virtual bool hasFrameView() const = 0;
+    virtual void updateValidationBubbleStateIfNeeded() = 0;
+    virtual void applyRecursivelyWithVisibleRect(NOESCAPE const Function<void(LocalFrameViewBase&, const IntRect&)>& callback) = 0;
+    virtual void resumeVisibleImageAnimations(const IntRect& rect) = 0;
+    virtual void didChangeScrollOffset() = 0;
+    virtual ScrollbarMode scrollingMode() const = 0;
+    virtual void forEachRenderedDescendantFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const = 0;
+    virtual void forEachFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& callback) const = 0;
+    virtual void triggerRenderingUpdateForTesting() = 0;
+    virtual bool hasRemoteFrame(const RenderWidget& widget) const = 0;
+    virtual OptionSet<LayoutMilestone> milestonesPendingPaint() const = 0;
+    virtual void firePaintRelatedMilestonesIfNeeded() = 0;
+    virtual const Settings* pageSettings() const = 0;
+    virtual float frameScaleFactor() const = 0;
+    virtual float pageZoomFactor() const = 0;
+    virtual TiledBacking* tiledBacking() const = 0;
+    virtual void broadcastLayoutViewportRect(const LayoutRect& rect) = 0;
+    virtual bool isAutoSizeEnabled() const = 0;
+    virtual bool hasEnoughContentForVisualMilestones() const = 0;
+    virtual void autoSizeIfEnabled() = 0;
+    virtual void adjustViewSize() = 0;
+    virtual void willDoLayout(SingleThreadWeakPtr<RenderElement> root) = 0;
+    virtual void didLayout(SingleThreadWeakPtr<RenderElement> root, bool defer) = 0;
+    virtual void performPostLayoutTasks() = 0;
+    virtual void applyPaginationToViewport() = 0;
+    virtual void didLayoutRenderTree() = 0;
     // page metrics and state
     virtual float deviceScaleFactor() const = 0;
     virtual float pageScaleFactor() const = 0;
     virtual float zoomedOutPageScaleFactor() const = 0;
     virtual bool delegatesScaling() const = 0;
+    virtual bool overlayScrollbarsLockedHidden() const = 0;
     virtual bool isPageVisible() const = 0;
     virtual bool isInWindow() const = 0;
     virtual bool isPageActive() const = 0;                          // focusController().isActive()
@@ -123,6 +185,15 @@ public:
     virtual GraphicsLayer* layerWithDocumentOverlays() = 0;
     virtual ScrollingNodeRegistry* scrollingNodeRegistry() const = 0;
     virtual PerformanceLoggingClient* performanceLoggingClient() const = 0;
+    struct DebugOverlayVisibility {
+        bool touchActionRegion;
+        bool wheelEventHandlerRegion;
+        bool touchEventRegion;
+        bool editableElementRegion;
+        bool interactionRegion;
+    };
+    virtual DebugOverlayVisibility debugOverlayVisibility() const = 0;
+    virtual void logFilledVisibleFreshTile(unsigned blankPixelCount) = 0;
     // scrolling (ChromeClient, EventHandler, WheelEventTestMonitor)
     virtual void ensureScrollbarsController(ScrollableArea&, bool update) const = 0;
     virtual void didStartOverflowScroll() = 0;
@@ -131,7 +202,10 @@ public:
     virtual bool isHandlingWheelEvent() const = 0;
     virtual DoublePoint lastKnownMousePosition() const = 0;
     virtual void scheduleCursorUpdate() = 0;
+    virtual void showPopupMenu(PopupMenu&, const IntRect&, int selectedIndex) = 0;
     virtual RefPtr<SearchPopupMenu> createSearchPopupMenu(PopupMenuClient&) const = 0;
+    virtual std::optional<LayerHostingContextIdentifier> remoteLayerHostingContext(const RenderWidget&) const = 0;
+    virtual std::optional<String> remoteLayerTreeAsText(const RenderWidget&, size_t indent, OptionSet<LayerTreeAsTextOptions>) const = 0;
     // hit testing helpers that need the frame
     virtual VisiblePosition visiblePositionForPoint(const IntPoint&) const = 0;
     virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;

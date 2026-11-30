@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "PasteboardContext.h"
 #include "DocumentServicesProvider.h"
 #include "Document.h"
 #include "DocumentEditing.h"
@@ -31,6 +32,9 @@ class NullDocumentEditing final : public DocumentEditing, public CanMakeCheckedP
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(NullDocumentEditing);
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullDocumentEditing>);
+    bool hasTextManipulationController() const final { return false; }
+    void removeTextManipulationNode(Node&) final { }
+    void didUpdateTextManipulationContent(Text&) final { }
     void nodeWillBeRemoved(Node& arg0) final {  }
     void nodeWillBeMoved(Node&) final { }
     void textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3) final {  }
@@ -102,6 +106,8 @@ public:
     ResourceErrorOr<Ref<CachedResource>> requestLinkResource(CachedResourceType arg0, CachedResourceRequest&& arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
     ResourceErrorOr<Ref<CachedResource>> preload(CachedResourceType type, CachedResourceRequest&& request) final { return requestLinkResource(type, WTF::move(request)); }
     RefPtr<CachedImage> createManuallyLoadedImage(CachedResourceRequest&&, Document&) final { return nullptr; }
+    void printAccessDeniedMessage(const URL&) const final { }
+    bool loadXMLExternalEntity(const URL&, ResourceResponse&, RefPtr<SharedBuffer>&) final { return false; }
     CachedResource* cachedResource(const URL& arg0) const final { return { }; }
     bool imagesEnabled() const final { return { }; }
     bool autoLoadImages() const final { return { }; }
@@ -159,8 +165,16 @@ public:
     Seconds preferredRenderingUpdateInterval() const final { return 1_s / 60; }
     bool imageAnimationEnabled() const final { return { }; }
 };
+class NullPasteboardContext final : public PasteboardContext { };
+
 class NullDocumentServicesProvider final : public DocumentServicesProvider {
 public:
+    DocumentHost* hostForFrame(LocalFrame*) const final { return nullptr; }
+    WindowServices& servicesForWindow(LocalDOMWindow&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    void allowHighPrecisionTime() final { }
+    void logUserInteraction(Document&) final { }
+    String decodeDocumentBytes(DocumentWriter&, std::span<const uint8_t>) final { return { }; }
+    String flushDocumentBytes(DocumentWriter&) final { return { }; }
     std::unique_ptr<DocumentEditing> createEditing(Document&) final { return makeUnique<NullDocumentEditing>(); }
     std::unique_ptr<AXNotificationSink> createAXSink(Document&) final { return nullptr; }
     Ref<ResourceRequester> createResourceRequester(Document& document, DocumentHost*) final
@@ -169,6 +183,7 @@ public:
         requester->setDocument(&document);
         return requester;
     }
+    std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) final { return makeUnique<NullPasteboardContext>(); }
     RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
     String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) final { return { }; }
 };
@@ -182,8 +197,18 @@ DocumentServicesProvider& DocumentServicesProvider::current()
     static NeverDestroyed<NullDocumentServicesProvider> provider;
     return provider.get();
 }
+static bool highPrecisionTimeRequested;
+
+void DocumentServicesProvider::requestHighPrecisionTime()
+{
+    highPrecisionTimeRequested = true;
+    current().allowHighPrecisionTime();
+}
+
 void DocumentServicesProvider::registerProvider(DocumentServicesProvider& provider)
 {
+    if (highPrecisionTimeRequested)
+        provider.allowHighPrecisionTime();
     RELEASE_ASSERT(!registeredProvider || registeredProvider == &provider);
     registeredProvider = &provider;
 }

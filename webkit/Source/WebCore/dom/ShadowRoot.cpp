@@ -28,7 +28,7 @@
 #include "config.h"
 #include "ShadowRoot.h"
 
-#include "AXObjectCache.h"
+#include "DocumentAXSink.h"
 #include "CSSStyleSheet.h"
 #include "ChildListMutationScope.h"
 #include "ContainerNodeInlines.h"
@@ -36,13 +36,12 @@
 #include "ElementInlines.h"
 #include "ElementTraversal.h"
 #include "ExceptionCode.h"
-#include "FrameDestructionObserverInlines.h"
 #include "GetHTMLOptions.h"
 #include "HTMLSlotElement.h"
 #if ENABLE(PICTURE_IN_PICTURE_API)
 #include "NotImplemented.h"
 #endif
-#include "LocalDOMWindow.h"
+#include "WindowServices.h"
 #include "RenderElement.h"
 #include "SerializedNode.h"
 #include "Settings.h"
@@ -140,7 +139,7 @@ Node::NeedsPostConnectionSteps ShadowRoot::insertionSteps(InsertionType insertio
     if (insertionType.connectedToDocument) {
         protect(document())->didInsertInDocumentShadowRoot(*this);
     }
-    if (!adoptedStyleSheets().empty() && document().frame())
+    if (!adoptedStyleSheets().empty() && document().hasHost())
         protect(styleScope())->didChangeActiveStyleSheetCandidates();
     return NeedsPostConnectionSteps::No;
 }
@@ -212,7 +211,7 @@ CustomElementRegistry* ShadowRoot::registryForBindings() const
     if (usesNullCustomElementRegistry())
         return nullptr;
     SUPPRESS_UNCOUNTED_LOCAL auto* registry = customElementRegistry();
-    if (RefPtr window = document().window(); window && !registry)
+    if (RefPtr window = document().windowServices(); window && !registry)
         registry = &window->ensureCustomElementRegistry();
     return registry;
 }
@@ -469,7 +468,7 @@ void ShadowRoot::setReferenceTarget(const AtomString& referenceTarget)
 
     m_referenceTarget = referenceTarget;
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->handleReferenceTargetChanged();
 }
 

@@ -28,11 +28,7 @@
 #include "CachedXSLStyleSheet.h"
 #include "CommonAtomStrings.h"
 #include "DocumentInlines.h"
-#include "DocumentResourceLoader.h"
-#include "DocumentView.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
-#include "LocalFrame.h"
+#include "DocumentResourceRequester.h"
 #include "MediaQueryParser.h"
 #include "MediaQueryParserContext.h"
 #include "NodeDocument.h"
@@ -44,7 +40,6 @@
 #include "XMLDocumentParser.h"
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
-#include "CachedResourceLoader.h"
 #include "HTMLParserIdioms.h"
 
 namespace WebCore {
@@ -94,11 +89,11 @@ SerializedNode ProcessingInstruction::serializeNode(CloningOperation) const
 void ProcessingInstruction::checkStyleSheet()
 {
     Ref document = this->document();
-    if (m_target == "xml-stylesheet"_s && document->frame() && parentNode() == document.ptr()) {
+    if (m_target == "xml-stylesheet"_s && document->hasHost() && parentNode() == document.ptr()) {
         // see http://www.w3.org/TR/xml-stylesheet/
         // ### support stylesheet included in a fragment of this (or another) document
         // ### make sure this gets called when adding from javascript
-        auto attributes = parseAttributes(protect(document->cachedResourceLoader()), data());
+        auto attributes = parseAttributes(protect(document->resourceRequester()), data());
         if (!attributes)
             return;
         String type = attributes->get<HashTranslatorASCIILiteral>("type"_s);
@@ -147,9 +142,9 @@ void ProcessingInstruction::checkStyleSheet()
 
 #if ENABLE(XSLT)
             if (m_isXSL) {
-                auto options = CachedResourceLoader::defaultCachedResourceOptions();
+                auto options = ResourceRequester::defaultOptions();
                 options.mode = FetchOptions::Mode::SameOrigin;
-                if (auto result = protect(document->cachedResourceLoader())->requestXSLStyleSheet({ ResourceRequest(document->encodingParseURL(href)), options }))
+                if (auto result = protect(document->resourceRequester())->requestXSLStyleSheet({ ResourceRequest(document->encodingParseURL(href)), options }))
                     m_cachedSheet = WTF::move(result.value());
                 else
                     m_cachedSheet = nullptr;
@@ -157,9 +152,9 @@ void ProcessingInstruction::checkStyleSheet()
 #endif
             {
                 String charset = attributes->get<HashTranslatorASCIILiteral>("charset"_s);
-                CachedResourceRequest request(document->encodingParseURL(href), CachedResourceLoader::defaultCachedResourceOptions(), std::nullopt, charset.isEmpty() ? String::fromLatin1(document->charset()) : WTF::move(charset));
+                CachedResourceRequest request(document->encodingParseURL(href), ResourceRequester::defaultOptions(), std::nullopt, charset.isEmpty() ? String::fromLatin1(document->charset()) : WTF::move(charset));
 
-                if (auto result = protect(document->cachedResourceLoader())->requestCSSStyleSheet(WTF::move(request)))
+                if (auto result = protect(document->resourceRequester())->requestCSSStyleSheet(WTF::move(request)))
                     m_cachedSheet = WTF::move(result.value());
                 else
                     m_cachedSheet = nullptr;

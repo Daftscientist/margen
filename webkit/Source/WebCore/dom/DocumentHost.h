@@ -13,6 +13,11 @@
 #include <wtf/MonotonicTime.h>
 #include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/Seconds.h>
+#include <WebCore/BoxExtents.h>
+#include <WebCore/FloatSize.h>
+#include <WebCore/DragImage.h>
+#include <WebCore/SharedStringHash.h>
+#include <WebCore/ScriptExecutionContextIdentifier.h>
 #include <WebCore/FrameIdentifier.h>
 #include <WebCore/IntDegrees.h>
 #include <WebCore/PageIdentifier.h>
@@ -40,8 +45,12 @@ enum class UserInterfaceLayoutDirection : bool;
 enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
-class ResourceRequest; class ResourceError; class Page;
+class ResourceRequest; class ResourceError;
 enum class StoredCredentialsPolicy : uint8_t;
+enum class DocumentKind : uint8_t { HTML, XHTML, Text, Image, PDFJS, Media, Model, SVG, XML };
+class ImageBuffer; class RenderLayerModelObject; class LayoutSize; class LayoutRect;
+class Page; class IntersectionObserver; class Settings; class Pasteboard; enum class WebContentReadingPolicy : bool;
+struct ScrollToOptions; enum class ScrollClamping : bool; enum class ScrollSnapPointSelectionMethod : uint8_t; enum class SelectionRevealMode : uint8_t;
 class DeviceOrientationUpdateProvider;
 enum class HighlightVisibility : bool;
 enum class ScreenProperty : uint8_t { Height, Width, ColorDepth, AvailLeft, AvailTop, AvailHeight, AvailWidth };
@@ -54,8 +63,18 @@ class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGIma
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
+    virtual bool useImageDocumentForSubframePDF() const = 0;
     virtual ~DocumentHost() = default;
 
+    virtual Ref<Document> createDocumentForMIMEType(DocumentKind, const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) = 0;
+
+    virtual void cancelScheduledScrolls() = 0;
+    virtual void scheduleScrollToFocusedElement(SelectionRevealMode) = 0;
+    virtual String filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const = 0;
+    virtual String readPasteboardMarkup(Pasteboard& pasteboard, WebContentReadingPolicy policy) = 0;
+    virtual DragImageRef createDragImageForElement(Ref<Element>&& element) = 0;
+    virtual bool isAssociatedWithPage(const Page*) const = 0;
+    virtual RefPtr<ImageBuffer> snapshotElementForViewTransition(RenderLayerModelObject&, const LayoutRect&, const LayoutSize&) = 0;
     // --- sibling services (same lifetime as the host; do not store) ---
     virtual const StyleEnvironment& styleEnvironment() const = 0;
     virtual DocumentUIClient& uiClient() = 0;
@@ -109,6 +128,7 @@ public:
     virtual URL responseURL() const = 0;
     virtual CachePolicy subresourceCachePolicy(const URL&) const = 0;
     virtual bool shouldTreatURLAsSrcdocDocument(const URL&) const = 0;
+    virtual bool mainFrameShouldSuppressTextInputFromEditing() const = 0;
     virtual bool shouldSuppressTextInputFromEditing() const = 0;
     virtual void setOutgoingReferrer(const URL&) = 0;
     virtual void setTitle(const StringWithDirection&) = 0;          // DocumentLoader::setTitle via loader client
@@ -124,6 +144,20 @@ public:
     virtual void scheduleRefreshIfNeeded(Document&, const String& content, IsMetaRefresh) = 0;
     virtual void prefetch(const URL&, const Vector<String>& tags, std::optional<ReferrerPolicy>, bool lowPriority) = 0;
     virtual URL applyLinkDecorationFiltering(const URL&, LinkDecorationFilteringTrigger) const = 0;
+
+    virtual bool updateIntersectionObservations(IntersectionObserver&) = 0;
+
+    // DOM consumers of page data and frame-tree traversal.
+    virtual FloatBoxExtent unobscuredSafeAreaInsets() const = 0;
+    virtual FloatBoxExtent fullscreenInsets() const = 0;
+    virtual Seconds fullscreenAutoHideDuration() const = 0;
+    virtual String userStyleSheet() const = 0;
+    virtual bool isLinkVisited(SharedStringHash, const URL& baseURL, const AtomString& attribute) const = 0;
+    virtual void forEachAncestorDocument(NOESCAPE const Function<void(Document&)>&) const = 0;
+    virtual void forEachDocumentInPage(NOESCAPE const Function<void(Document&)>&) const = 0;
+    virtual void recordUserInteractionInAncestors(MonotonicTime) = 0;
+    virtual void setUserDidInteractWithPageExcludingForcedUserGestures(bool) = 0;
+    virtual void didSetVisibilityAdjustment() = 0;
 
     // --- page facts ---
     virtual PAL::SessionID sessionID() const = 0;
@@ -159,7 +193,6 @@ public:
     virtual void logScreenPropertyAccess(Document&, ScreenProperty) const = 0;
     virtual bool shouldApplyScreenFingerprintingProtections(Document&) const = 0;
     virtual bool isWithinResizeDebounceWindow() const = 0;
-    virtual bool belongsToPage(const Page*) const = 0;
     virtual bool hasDocumentLoader() const = 0;
     virtual bool pageIsBeingDismissed() const = 0;
     virtual void prefetchDNSIfNeeded(const URL&) = 0;

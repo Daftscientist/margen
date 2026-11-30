@@ -25,17 +25,23 @@
 
 #include "config.h"
 #include "CustomElementRegistry.h"
+#include "DocumentServicesProvider.h"
 
 #include "Document.h"
 #include "ElementRareData.h"
-#include "LocalDOMWindow.h"
+#include "WindowServices.h"
 #include "QualifiedName.h"
 #include "ShadowRoot.h"
 #include <wtf/text/AtomString.h>
 
 namespace WebCore {
 
-Ref<CustomElementRegistry> CustomElementRegistry::create(ScriptExecutionContext& scriptExecutionContext, LocalDOMWindow& window)
+Ref<CustomElementRegistry> CustomElementRegistry::create(ScriptExecutionContext& context, LocalDOMWindow& window)
+{
+    return create(context, DocumentServicesProvider::current().servicesForWindow(window));
+}
+
+Ref<CustomElementRegistry> CustomElementRegistry::create(ScriptExecutionContext& scriptExecutionContext, WindowServices& window)
 {
     return adoptRef(*new CustomElementRegistry(scriptExecutionContext, window));
 }
@@ -45,9 +51,9 @@ Ref<CustomElementRegistry> CustomElementRegistry::create(ScriptExecutionContext&
     return adoptRef(*new CustomElementRegistry(scriptExecutionContext));
 }
 
-CustomElementRegistry::CustomElementRegistry(ScriptExecutionContext& scriptExecutionContext, LocalDOMWindow& window)
+CustomElementRegistry::CustomElementRegistry(ScriptExecutionContext& scriptExecutionContext, WindowServices& window)
     : ContextDestructionObserver(&scriptExecutionContext)
-    , m_window(window)
+    , m_window(window.eventTarget())
 {
 }
 
@@ -60,7 +66,7 @@ CustomElementRegistry::~CustomElementRegistry() = default;
 
 Document* CustomElementRegistry::document() const
 {
-    return m_window ? m_window->document() : nullptr;
+    return m_window ? dynamicDowncast<Document>(m_window->scriptExecutionContext()) : nullptr;
 }
 
 void CustomElementRegistry::addToScopedCustomElementRegistryMap(Element& element, CustomElementRegistry& registry)

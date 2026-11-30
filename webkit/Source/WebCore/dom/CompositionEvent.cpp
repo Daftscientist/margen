@@ -38,7 +38,7 @@ CompositionEvent::CompositionEvent()
 {
 }
 
-CompositionEvent::CompositionEvent(const AtomString& type, RefPtr<DOMWindow>&& view, const String& data)
+CompositionEvent::CompositionEvent(const AtomString& type, RefPtr<EventView>&& view, const String& data)
     : UIEvent(EventInterfaceType::CompositionEvent, type, CanBubble::Yes, IsCancelable::Yes, IsComposed::Yes, WTF::move(view), 0)
     , m_data(data)
 {
@@ -52,7 +52,7 @@ CompositionEvent::CompositionEvent(const AtomString& type, Init&& initializer)
 
 CompositionEvent::~CompositionEvent() = default;
 
-void CompositionEvent::initCompositionEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<DOMWindow>&& view, const String& data)
+void CompositionEvent::initCompositionEvent(const AtomString& type, bool canBubble, bool cancelable, RefPtr<EventView>&& view, const String& data)
 {
     if (isBeingDispatched())
         return;

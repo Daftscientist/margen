@@ -21,7 +21,7 @@
 #include "config.h"
 #include "RadioButtonGroups.h"
 
-#include "AXObjectCache.h"
+#include "DocumentAXSink.h"
 #include "HTMLInputElement.h"
 #include "NodeDocument.h"
 #include "Range.h"
@@ -219,7 +219,7 @@ void RadioButtonGroups::addButton(HTMLInputElement& element)
         group = makeUnique<RadioButtonGroup>();
     group->add(element);
 
-    if (CheckedPtr cache = protect(element.document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(element.document())->axSink())
         cache->onRadioGroupMembershipChanged(element);
 }
 
@@ -296,7 +296,7 @@ void RadioButtonGroups::removeButton(HTMLInputElement& element)
     if (it->value->isEmpty())
         m_nameToGroupMap.remove(it);
 
-    if (CheckedPtr cache = protect(element.document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(element.document())->axSink())
         cache->onRadioGroupMembershipChanged(element);
 }
 

@@ -26,6 +26,8 @@
 #include "config.h"
 #include "DOMWindow.h"
 
+#include "Performance.h"
+
 #include "BackForwardController.h"
 #include "ConsoleTypes.h"
 #include "Document.h"
@@ -35,6 +37,8 @@
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
+#include "LocalFrameView.h"
+#include "DocumentView.h"
 #include "Logging.h"
 #include "Page.h"
 #include "ResourceLoadObserver.h"
@@ -51,6 +55,25 @@ DOMWindow::DOMWindow(GlobalWindowIdentifier&& identifier, DOMWindowType type)
 }
 
 DOMWindow::~DOMWindow() = default;
+
+double LocalDOMWindow::eventTimestamp(MonotonicTime time) const
+{
+    Ref performance = this->performance();
+    return performance->relativeTimeFromTimeOriginInReducedResolution(time);
+}
+
+Document* DOMWindow::eventDocument() const
+{
+    auto* window = dynamicDowncast<LocalDOMWindow>(*this);
+    return window ? window->document() : nullptr;
+}
+
+LocalFrameViewBase* DOMWindow::eventFrameView() const
+{
+    auto* window = dynamicDowncast<LocalDOMWindow>(*this);
+    auto* frame = window ? window->frame() : nullptr;
+    return frame ? frame->view() : nullptr;
+}
 
 bool DOMWindow::closed() const
 {

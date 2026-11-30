@@ -22,6 +22,7 @@ namespace WebCore {
 
 
 template<typename> class CachedResourceHandle;
+class ResourceResponse; class SharedBuffer;
 class CachedCSSStyleSheet; class CachedFont; class CachedImage; class CachedResource;
 class CachedResourceRequest; class CachedSVGDocument; class CachedXSLStyleSheet; class Document;
 struct ResourceLoaderOptions;
@@ -44,6 +45,8 @@ public:
     virtual ResourceErrorOr<Ref<CachedResource>> preload(CachedResourceType, CachedResourceRequest&&) = 0;
     virtual RefPtr<CachedImage> createManuallyLoadedImage(CachedResourceRequest&&, Document&) = 0;
 
+    virtual void printAccessDeniedMessage(const URL&) const = 0;
+    virtual bool loadXMLExternalEntity(const URL&, ResourceResponse&, RefPtr<SharedBuffer>&) = 0;
     virtual CachedResource* cachedResource(const URL&) const = 0;
     virtual bool imagesEnabled() const = 0;
     virtual bool autoLoadImages() const = 0;
