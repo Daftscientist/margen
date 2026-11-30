@@ -363,8 +363,14 @@ float FrameViewServices::deviceScaleFactor() const
 }
 float FrameViewServices::pageScaleFactor() const
 {
+    return protectedPage()->pageScaleFactor();
+}
+std::optional<float> FrameViewServices::pageScaleFactorIfPresent() const
+{
     RefPtr page = m_view.frame().page();
-    return page ? page->pageScaleFactor() : 1;
+    if (!page)
+        return std::nullopt;
+    return page->pageScaleFactor();
 }
 float FrameViewServices::zoomedOutPageScaleFactor() const
 {

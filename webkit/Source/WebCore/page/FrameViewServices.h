@@ -82,6 +82,7 @@ public:
     void didLayoutRenderTree() final;
     float deviceScaleFactor() const final;
     float pageScaleFactor() const final;
+    std::optional<float> pageScaleFactorIfPresent() const final;
     float zoomedOutPageScaleFactor() const final;
     bool delegatesScaling() const final;
     bool overlayScrollbarsLockedHidden() const final;

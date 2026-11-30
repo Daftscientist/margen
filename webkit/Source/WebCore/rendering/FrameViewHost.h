@@ -131,6 +131,7 @@ public:
     // page metrics and state
     virtual float deviceScaleFactor() const = 0;
     virtual float pageScaleFactor() const = 0;
+    virtual std::optional<float> pageScaleFactorIfPresent() const = 0;
     virtual float zoomedOutPageScaleFactor() const = 0;
     virtual bool delegatesScaling() const = 0;
     virtual bool overlayScrollbarsLockedHidden() const = 0;
