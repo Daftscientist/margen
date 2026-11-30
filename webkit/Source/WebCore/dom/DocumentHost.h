@@ -193,6 +193,7 @@ public:
     virtual void updateIsPlayingMedia() = 0;
     virtual MediaProducerMutedStateFlags mutedState() const = 0;
 
+    virtual bool webAPIStatisticsEnabled() const = 0;
     virtual void logScreenPropertyAccess(Document&, ScreenProperty) const = 0;
     virtual bool shouldApplyScreenFingerprintingProtections(Document&) const = 0;
     virtual bool isWithinResizeDebounceWindow() const = 0;

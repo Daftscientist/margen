@@ -15,6 +15,7 @@ class LocalFrameServices final : public DocumentHost, public StyleEnvironment, p
 public:
     bool useImageDocumentForSubframePDF() const final;
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }
+    bool webAPIStatisticsEnabled() const final;
     void logScreenPropertyAccess(Document&, ScreenProperty) const final;
     bool shouldApplyScreenFingerprintingProtections(Document&) const final;
     bool isWithinResizeDebounceWindow() const final;

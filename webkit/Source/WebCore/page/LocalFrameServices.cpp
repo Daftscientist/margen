@@ -1588,6 +1588,11 @@ double LocalFrameServices::visualViewportScale() const
     return page ? page->pageScaleFactor() / page->chrome().client().baseViewportLayoutSizeScaleFactor() : 1;
 }
 
+bool LocalFrameServices::webAPIStatisticsEnabled() const
+{
+    return m_frame.settings().webAPIStatisticsEnabled();
+}
+
 void LocalFrameServices::logScreenPropertyAccess(Document& document, ScreenProperty property) const
 {
     ScreenAPIsAccessed api;
