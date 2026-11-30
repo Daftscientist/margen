@@ -124,7 +124,7 @@ public:
     virtual String referrer() const = 0;
     virtual String userAgent(const URL&) const = 0;
     virtual const ResourceResponse* currentDocumentResponse() const = 0; // documentLoader(), never the provisional loader
-    virtual bool isMainFrameLocal() const = 0;
+    virtual BrowsingContext& mainFrameContext() const = 0;
     virtual bool usesPerDocumentAutoplayBehavior() const = 0;
     virtual const ResourceResponse* mainResourceResponse() const = 0; // activeDocumentLoader()->response()
     virtual String responseMIMEType() const = 0;

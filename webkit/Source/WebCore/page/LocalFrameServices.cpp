@@ -526,9 +526,9 @@ const ResourceResponse* LocalFrameServices::currentDocumentResponse() const
     return loader ? &loader->response() : nullptr;
 }
 
-bool LocalFrameServices::isMainFrameLocal() const
+BrowsingContext& LocalFrameServices::mainFrameContext() const
 {
-    return is<LocalFrame>(m_frame.mainFrame());
+    return m_frame.mainFrame();
 }
 
 bool LocalFrameServices::usesPerDocumentAutoplayBehavior() const
