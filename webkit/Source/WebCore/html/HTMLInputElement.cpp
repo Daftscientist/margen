@@ -30,6 +30,8 @@
 #include "WindowServices.h"
 #include "HTMLInputElement.h"
 
+#include "DocumentServicesProvider.h"
+
 #include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
 #include "CSSGradientValue.h"
@@ -1503,8 +1505,10 @@ ExceptionOr<void> HTMLInputElement::setSize(unsigned size)
 
 void HTMLInputElement::logUserInteraction()
 {
-    if (RefPtr host = document().boundHost())
-        host->logUserInteractionWithReducedTimeResolution();
+    if (RefPtr host = document().boundHost()) {
+        if (RefPtr mainFrameDocument = host->mainFrameDocument())
+            DocumentServicesProvider::current().logUserInteraction(*mainFrameDocument);
+    }
 }
 
 void HTMLInputElement::setAutofilled(bool autoFilled)
