@@ -30,6 +30,7 @@
 
 namespace WebCore {
 
+class Document;
 class LocalFrame;
 class Node;
 

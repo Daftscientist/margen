@@ -28,8 +28,6 @@
 #include "EventPath.h"
 #include "EventTarget.h"
 #include "EventTargetInlines.h"
-#include "LocalDOMWindow.h"
-#include "Performance.h"
 #include "UserGestureIndicator.h"
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -171,14 +169,9 @@ void Event::setUnderlyingEvent(Event* underlyingEvent)
 
 DOMHighResTimeStamp Event::timeStampForBindings(ScriptExecutionContext& context) const
 {
-    RefPtr<Performance> performance;
-    if (RefPtr window = downcast<Document>(context).window())
-        performance = window->performance();
-
-    if (!performance)
-        return 0;
-
-    return std::max(performance->relativeTimeFromTimeOriginInReducedResolution(m_createTime), 0.);
+    if (RefPtr window = downcast<Document>(context).windowServices())
+        return std::max(window->eventTimestamp(m_createTime), 0.);
+    return 0.;
 }
 
 void Event::resetBeforeDispatch()

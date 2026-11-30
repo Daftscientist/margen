@@ -25,14 +25,17 @@
 #include "config.h"
 #include "Node.h"
 
-#include "AXObjectCache.h"
+#if PLATFORM(IOS_FAMILY)
+#include "LocalDOMWindow.h"
+#endif
+
+#include "DocumentAXSink.h"
 #include "Attr.h"
 #include "ChildListMutationScope.h"
 #include "CommonAtomStrings.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ContainerNodeAlgorithms.h"
 #include "ContainerNodeInlines.h"
-#include "ContextMenuController.h"
 #include "CustomElementRegistry.h"
 #include "DataTransfer.h"
 #include "DocumentInlines.h"
@@ -42,10 +45,12 @@
 #include "ElementRareData.h"
 #include "ElementTraversal.h"
 #include "EventDispatcher.h"
-#include "EventHandler.h"
+#include "DocumentInteraction.h"
 #include "EventNames.h"
-#include "FrameInlines.h"
+#include "DocumentHost.h"
+#include "FrameLimits.h"
 #include "HTMLAreaElement.h"
+#include "HTMLFrameOwnerElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLElement.h"
 #include "HTMLImageElement.h"
@@ -54,8 +59,7 @@
 #include "InputEvent.h"
 #include "KeyboardEvent.h"
 #include "LiveNodeListInlines.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrameView.h"
+#include "WindowServices.h"
 #include "Logging.h"
 #include "MouseEventTypes.h"
 #include "MutationEvent.h"
@@ -81,7 +85,7 @@
 #include "SubmitEvent.h"
 #include "TemplateContentDocumentFragment.h"
 #include "TextEvent.h"
-#include "TextManipulationController.h"
+#include "DocumentEditing.h"
 #include "TouchEvent.h"
 #include "TreeScopeInlines.h"
 #include "WheelEvent.h"
@@ -459,7 +463,7 @@ void Node::willBeDeletedFrom(Document& document)
     document.removeTouchEventHandler(*this, EventHandlerRemoval::All);
 #endif
 
-    if (CheckedPtr cache = document.existingAXObjectCache())
+    if (CheckedPtr cache = document.axSink())
         cache->remove(*this);
 }
 
@@ -865,7 +869,7 @@ Node::Editability Node::computeEditabilityWithStyle(const Style::ComputedStyle* 
         return Editability::ReadOnly;
 
     Ref document = this->document();
-    auto pageIsEditable = document->page() && document->page()->isEditable() ? PageIsEditable::Yes : PageIsEditable::No;
+    auto pageIsEditable = document->host() && document->host()->isEditablePage() ? PageIsEditable::Yes : PageIsEditable::No;
 
     if (isInShadowTree())
         return HTMLElement::editabilityFromContentEditableAttr(*this, pageIsEditable);
@@ -1503,7 +1507,7 @@ void Node::removingSteps(RemovalType removalType, ContainerNode& oldParentOfRemo
     updateShadowIncludingRoot();
 
     if (removalType.disconnectedFromDocument) {
-        if (CheckedPtr cache = oldParentOfRemovedTree.document().existingAXObjectCache())
+        if (CheckedPtr cache = oldParentOfRemovedTree.document().axSink())
             cache->remove(*this);
     }
 }
@@ -2052,8 +2056,8 @@ void Node::showTreeAndMark(const Node* markedNode1, ASCIILiteral markedLabel1, c
 static ContainerNode* parentOrShadowHostOrFrameOwner(const Node* node)
 {
     ContainerNode* parent = node->parentOrShadowHostNode();
-    if (!parent && node->document().frame())
-        parent = node->document().frame()->ownerElement();
+    if (!parent && node->document().host())
+        parent = node->document().host()->ownerElement();
     return parent;
 }
 
@@ -2162,10 +2166,10 @@ static ALWAYS_INLINE bool isDocumentEligibleForFastAdoption(Document& oldDocumen
         && !oldDocument.hasRanges()
         && !oldDocument.hasNodeWithEventListeners()
         && !oldDocument.hasMutationObservers()
-        && !oldDocument.textManipulationControllerIfExists()
+        && !oldDocument.editing().hasTextManipulationController()
         && !oldDocument.shouldInvalidateNodeListAndCollectionCaches()
         && !oldDocument.numberOfIntersectionObservers()
-        && (!AXObjectCache::accessibilityEnabled() || !oldDocument.existingAXObjectCache())
+        && (!AXNotificationSink::accessibilityEnabled() || !oldDocument.axSink())
         && oldDocument.inQuirksMode() == newDocument.inQuirksMode();
 }
 
@@ -2290,8 +2294,8 @@ void Node::moveNodeToNewDocumentFastCase(Document& oldDocument, Document& newDoc
     ASSERT(!oldDocument.shouldInvalidateNodeListAndCollectionCaches());
     ASSERT(!oldDocument.hasNodeIterators());
     ASSERT(!oldDocument.hasRanges());
-    ASSERT(!AXObjectCache::accessibilityEnabled() || !oldDocument.existingAXObjectCache());
-    ASSERT(!oldDocument.textManipulationControllerIfExists());
+    ASSERT(!AXNotificationSink::accessibilityEnabled() || !oldDocument.axSink());
+    ASSERT(!oldDocument.editing().hasTextManipulationController());
     ASSERT(!oldDocument.hasNodeWithEventListeners());
     ASSERT(!hasEventListeners());
     ASSERT(!mutationObserverRegistry());
@@ -2344,14 +2348,12 @@ void Node::moveNodeToNewDocumentSlowCase(Document& oldDocument, Document& newDoc
     if (!parentNode())
         oldDocument.parentlessNodeMovedToNewDocument(*this);
 
-    if (AXObjectCache::accessibilityEnabled()) {
-        if (CheckedPtr cache = oldDocument.existingAXObjectCache())
+    if (AXNotificationSink::accessibilityEnabled()) {
+        if (CheckedPtr cache = oldDocument.axSink())
             cache->remove(*this);
     }
 
-    CheckedPtr textManipulationController = oldDocument.textManipulationControllerIfExists();
-    if (textManipulationController) [[unlikely]]
-        textManipulationController->removeNode(*this);
+    oldDocument.editing().removeTextManipulationNode(*this);
 
     if (hasEventTargetData()) {
         unsigned numWheelEventHandlers = 0;
@@ -2488,7 +2490,7 @@ static inline bool tryAddEventListener(Node* targetNode, const AtomString& event
     }
 #endif
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->onEventListenerAdded(*targetNode, eventType);
 
     return true;
@@ -2545,7 +2547,7 @@ static void didRemoveEventListenersOfType(Node& targetNode, const AtomString& ev
         document->removeTouchEventHandler(targetNode);
 #endif
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->onEventListenerRemoved(targetNode, eventType);
 }
 
@@ -2710,7 +2712,7 @@ void Node::dispatchDOMActivateEvent(Event& underlyingClickEvent)
     ASSERT_WITH_SECURITY_IMPLICATION(ScriptDisallowedScope::InMainThread::isScriptAllowed());
     auto* uiEvent = dynamicDowncast<UIEvent>(underlyingClickEvent);
     int detail = uiEvent ? uiEvent->detail() : 0;
-    Ref event = UIEvent::create(eventNames().DOMActivateEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes, document().window(), detail);
+    Ref event = UIEvent::create(eventNames().DOMActivateEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes, Event::IsComposed::Yes, eventView(document().windowServices()), detail);
     event->setUnderlyingEvent(&underlyingClickEvent);
     dispatchScopedEvent(event);
     if (event->defaultHandled())
@@ -2750,8 +2752,8 @@ void Node::defaultEventHandler(Event& event)
     case EventType::keypress:
     case EventType::keyup:
         if (RefPtr keyboardEvent = dynamicDowncast<KeyboardEvent>(event)) {
-            if (RefPtr frame = document().frame())
-                frame->eventHandler().defaultKeyboardEventHandler(*keyboardEvent);
+            if (RefPtr host = document().host())
+                host->interaction().defaultKeyboardEventHandler(*keyboardEvent);
         }
         break;
     case EventType::click:
@@ -2759,10 +2761,8 @@ void Node::defaultEventHandler(Event& event)
         break;
 #if ENABLE(CONTEXT_MENUS)
     case EventType::contextmenu:
-        if (RefPtr frame = document().frame()) {
-            if (RefPtr page = frame->page())
-                page->contextMenuController().handleContextMenuEvent(event);
-        }
+        if (RefPtr host = document().host())
+            host->interaction().handleContextMenuEvent(event);
         break;
 #endif
     case EventType::submit:
@@ -2770,8 +2770,8 @@ void Node::defaultEventHandler(Event& event)
         break;
     case EventType::textInput:
         if (RefPtr textEvent = dynamicDowncast<TextEvent>(event)) {
-            if (RefPtr frame = document().frame())
-                frame->eventHandler().defaultTextInputEventHandler(*textEvent);
+            if (RefPtr host = document().host())
+                host->interaction().defaultTextInputEventHandler(*textEvent);
         }
         break;
 #if ENABLE(PAN_SCROLLING)
@@ -2783,8 +2783,8 @@ void Node::defaultEventHandler(Event& event)
             for (auto* renderer = this->renderer(); renderer; renderer = renderer->parent()) {
                 CheckedPtr renderBox = dynamicDowncast<RenderBox>(*renderer);
                 if (renderBox && renderBox->canBeScrolledAndHasScrollableArea()) {
-                    if (RefPtr frame = document().frame())
-                        frame->eventHandler().startPanScrolling(*renderBox);
+                    if (RefPtr host = document().host())
+                        host->interaction().startPanScrolling(*renderBox);
                     break;
                 }
             }
@@ -2802,8 +2802,8 @@ void Node::defaultEventHandler(Event& event)
                 startNode = startNode->parentOrShadowHostNode();
         
             if (startNode && startNode->renderer()) {
-                if (RefPtr frame = document().frame())
-                    frame->eventHandler().defaultWheelEventHandler(RefPtr { startNode }.get(), *wheelEvent);
+                if (RefPtr host = document().host())
+                    host->interaction().defaultWheelEventHandler(RefPtr { startNode }.get(), *wheelEvent);
             }
         }
         break;
@@ -2939,7 +2939,7 @@ void Node::removedLastRef()
 
 void Node::incrementConnectedSubframeCount(unsigned amount)
 {
-    static_assert(RareDataBitFields { Page::maxNumberOfFrames, 0, 0, 0, 0 }.connectedSubframeCount == Page::maxNumberOfFrames, "connectedSubframeCount must fit Page::maxNumberOfFrames");
+    static_assert(RareDataBitFields { maxNumberOfFrames, 0, 0, 0, 0 }.connectedSubframeCount == maxNumberOfFrames, "connectedSubframeCount must fit maxNumberOfFrames");
 
     ASSERT(isContainerNode());
     auto bitfields = rareDataBitfields();

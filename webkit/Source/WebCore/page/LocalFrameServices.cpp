@@ -1,6 +1,24 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "HostWindow.h"
+#include "PlatformScreen.h"
+#include "ImageBuffer.h"
+#include "RenderLayerInlines.h"
+#include "RenderLayer.h"
+#include "RenderView.h"
+#include "RenderLayerModelObject.h"
+#include "WebContentReader.h"
+#include "Pasteboard.h"
+#include "FrameSnapshotting.h"
+#include "ContextMenuController.h"
+#include "LocalDOMWindow.h"
+#include "DeprecatedGlobalSettings.h"
+#include "MIMETypeRegistry.h"
+#include "SVGDocument.h"
+#include "ImageDocument.h"
+#include "TextDocument.h"
+#include "HTMLDocument.h"
 #include "LocalFrameServices.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
@@ -27,6 +45,10 @@
 #include "FocusControllerTypes.h"
 #include "EventHandler.h"
 #include "PointerCaptureController.h"
+#include "PointerEvent.h"
+#include "MouseEvent.h"
+#include "PlatformMouseEvent.h"
+#include "EventNames.h"
 #include "ColorChooser.h"
 #include "DateTimeChooser.h"
 #include "DataListSuggestionPicker.h"
@@ -50,6 +72,8 @@
 #include "StyleColorOptions.h"
 #include "CommonAtomStrings.h"
 #include "Screen.h"
+#include "IntersectionObserver.h"
+#include "VisitedLinkStore.h"
 
 #if ENABLE(MEDIA_STREAM)
 #include "UserMediaController.h"
@@ -91,6 +115,128 @@ LocalFrame* LocalFrameServices::localFrame() const
     return &m_frame;
 }
 
+bool LocalFrameServices::useImageDocumentForSubframePDF() const
+{
+    return m_frame.settings().useImageDocumentForSubframePDF();
+}
+
+Ref<Document> LocalFrameServices::createDocumentForMIMEType(DocumentKind kind, const String& contentType, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier)
+{
+    auto* frame = &m_frame;
+    switch (kind) {
+    case DocumentKind::HTML:
+        return HTMLDocument::create(frame, settings, url, documentIdentifier);
+    case DocumentKind::XHTML:
+        return XMLDocument::createXHTML(frame, settings, url);
+    case DocumentKind::Text:
+        return TextDocument::create(frame, settings, url, documentIdentifier);
+    case DocumentKind::Image:
+        return ImageDocument::create(*frame, url);
+#if ENABLE(PDFJS)
+    case DocumentKind::PDFJS:
+        return PDFJSDocument::create(*frame, url);
+#endif
+#if ENABLE(VIDEO)
+    case DocumentKind::Media:
+        return MediaDocument::create(frame, settings, url);
+#endif
+#if ENABLE(MODEL_ELEMENT)
+    case DocumentKind::Model:
+        return ModelDocument::create(frame, settings, url);
+#endif
+    case DocumentKind::SVG:
+        return SVGDocument::create(frame, settings, url);
+    case DocumentKind::XML: {
+        auto document = XMLDocument::create(frame, settings, url);
+        document->overrideMIMEType(contentType);
+        return document;
+    }
+    default:
+        RELEASE_ASSERT_NOT_REACHED();
+    }
+}
+
+void LocalFrameServices::cancelScheduledScrolls()
+{
+    if (RefPtr view = m_frame.view())
+        view->cancelScheduledScrolls();
+}
+
+void LocalFrameServices::scheduleScrollToFocusedElement(SelectionRevealMode mode)
+{
+    if (RefPtr view = m_frame.view())
+        view->scheduleScrollToFocusedElement(mode);
+}
+
+
+String LocalFrameServices::filterLinkDecoration(const String& value, LinkDecorationFilteringTrigger trigger) const
+{
+    RefPtr page = m_frame.page();
+    return page ? page->applyLinkDecorationFiltering(value, trigger) : value;
+}
+
+String LocalFrameServices::readPasteboardMarkup(Pasteboard& pasteboard, WebContentReadingPolicy policy)
+{
+    WebContentMarkupReader reader { m_frame };
+    pasteboard.read(reader, policy);
+    return reader.takeMarkup();
+}
+
+DragImageRef LocalFrameServices::createDragImageForElement(Ref<Element>&& element)
+{
+    return createDragImageForNode(m_frame, WTF::move(element));
+}
+RefPtr<ImageBuffer> LocalFrameServices::snapshotElementForViewTransition(RenderLayerModelObject& renderer, const LayoutRect& snapshotRect, const LayoutSize& subpixelOffset)
+{
+    Ref protectedFrame = m_frame;
+    auto& frame = m_frame;
+    ASSERT(renderer.hasLayer());
+    CheckedRef layerRenderer = renderer;
+
+    IntRect paintRect = enclosingIntRect(snapshotRect);
+
+    if (layerRenderer->isDocumentElementRenderer()) {
+        CheckedRef view = layerRenderer->view();
+        layerRenderer = view.get();
+
+        auto scrollPosition = protect(view->frameView())->scrollPosition();
+        paintRect.moveBy(scrollPosition);
+    }
+
+    ASSERT(frame.page());
+    float scaleFactor = frame.page()->deviceScaleFactor();
+
+    ASSERT(frame.document());
+    RefPtr frameView = frame.document()->view();
+    if (!frameView)
+        return nullptr;
+
+    auto hostWindow = frameView->root() ? protect(frameView->root())->hostWindow() : nullptr;
+    auto colorSpace = screenColorSpace(frameView);
+#if PLATFORM(IOS_FAMILY)
+    colorSpace = DestinationColorSpace::SRGB(); // FIXME: We should use the screen colorspace on iOS too, but that has blending issues: webkit.org/b/318764.
+#endif
+
+    auto buffer = ImageBuffer::create(paintRect.size(), RenderingMode::Accelerated, RenderingPurpose::Snapshot, scaleFactor, colorSpace, PixelFormat::BGRA8, hostWindow);
+    if (!buffer)
+        return nullptr;
+
+    buffer->context().translate(-paintRect.location());
+
+    auto oldPaintBehavior = frameView->paintBehavior();
+    frameView->setPaintBehavior(oldPaintBehavior | PaintBehavior::FlattenCompositingLayers | PaintBehavior::Snapshotting);
+
+    auto paintFlags = RenderLayer::paintLayerPaintingCompositingAllPhasesFlags();
+    paintFlags.add(RenderLayer::PaintLayerFlag::TemporaryClipRects);
+    paintFlags.add(RenderLayer::PaintLayerFlag::AppliedTransform);
+    paintFlags.add(RenderLayer::PaintLayerFlag::PaintingSkipDescendantViewTransition);
+    layerRenderer->layer()->paint(buffer->context(), paintRect, subpixelOffset, frameView->paintBehavior(), nullptr, paintFlags);
+
+    frameView->setPaintBehavior(oldPaintBehavior);
+    return buffer;
+}
+
+
 LocalFrameServices::~LocalFrameServices() = default;
 
 void LocalFrameServices::bindDocument(Document& document)
@@ -106,6 +252,11 @@ void LocalFrameServices::unbindDocument(Document& document)
 Vector<Ref<Document>> LocalFrameServices::boundDocuments() const
 {
     return copyToVectorOf<Ref<Document>>(m_boundDocuments);
+}
+
+bool LocalFrameServices::isAssociatedWithPage(const Page* page) const
+{
+    return m_frame.page() == page;
 }
 
 bool LocalFrameServices::isDescendantOfFrameOwnerContent(const HTMLFrameOwnerElement& owner) const
@@ -391,6 +542,13 @@ bool LocalFrameServices::shouldTreatURLAsSrcdocDocument(const URL& arg0) const
     return m_frame.loader().shouldTreatURLAsSrcdocDocument(arg0);
 }
 
+bool LocalFrameServices::mainFrameShouldSuppressTextInputFromEditing() const
+{
+    RefPtr page = m_frame.page();
+    RefPtr mainFrame = page ? page->localMainFrame() : nullptr;
+    return mainFrame && mainFrame->loader().shouldSuppressTextInputFromEditing();
+}
+
 bool LocalFrameServices::shouldSuppressTextInputFromEditing() const
 {
     return m_frame.loader().shouldSuppressTextInputFromEditing();
@@ -455,6 +613,146 @@ URL LocalFrameServices::applyLinkDecorationFiltering(const URL& arg0, LinkDecora
 {
     RefPtr page = m_frame.page();
     return page->applyLinkDecorationFiltering(arg0, arg1);
+}
+
+
+FloatBoxExtent LocalFrameServices::unobscuredSafeAreaInsets() const
+{
+    auto* page = m_frame.page();
+    return page ? page->unobscuredSafeAreaInsets() : FloatBoxExtent { };
+}
+
+FloatBoxExtent LocalFrameServices::fullscreenInsets() const
+{
+    auto* page = m_frame.page();
+    return page ? page->fullscreenInsets() : FloatBoxExtent { };
+}
+
+Seconds LocalFrameServices::fullscreenAutoHideDuration() const
+{
+    auto* page = m_frame.page();
+    return page ? page->fullscreenAutoHideDuration() : 0_s;
+}
+
+String LocalFrameServices::userStyleSheet() const
+{
+    auto* page = m_frame.page();
+    return page ? page->userStyleSheet() : String { };
+}
+
+bool LocalFrameServices::isLinkVisited(SharedStringHash hash, const URL& baseURL, const AtomString& attribute) const
+{
+    RefPtr page = m_frame.page();
+    return page && protect(page->visitedLinkStore())->isLinkVisited(*page, hash, baseURL, attribute);
+}
+
+void LocalFrameServices::forEachAncestorDocument(NOESCAPE const Function<void(Document&)>& function) const
+{
+    Ref protectedFrame = m_frame;
+    for (RefPtr ancestor = m_frame.tree().parent(); ancestor; ancestor = ancestor->tree().parent()) {
+        if (RefPtr localAncestor = dynamicDowncast<LocalFrame>(ancestor)) {
+            if (RefPtr document = localAncestor->document())
+                function(*document);
+        }
+    }
+}
+
+void LocalFrameServices::forEachDocumentInPage(NOESCAPE const Function<void(Document&)>& function) const
+{
+    Ref protectedFrame = m_frame;
+    for (RefPtr frame = m_frame.tree().top(); frame; frame = frame->tree().traverseNext()) {
+        if (RefPtr localFrame = dynamicDowncast<LocalFrame>(frame)) {
+            if (RefPtr document = localFrame->document())
+                function(*document);
+        }
+    }
+}
+
+void LocalFrameServices::recordUserInteractionInAncestors(MonotonicTime time)
+{
+    if (m_frame.hasHadUserInteraction())
+        return;
+    for (RefPtr<Frame> ancestor = &m_frame; ancestor; ancestor = ancestor->tree().parent()) {
+        if (RefPtr localAncestor = dynamicDowncast<LocalFrame>(ancestor)) {
+            localAncestor->setHasHadUserInteraction();
+            if (RefPtr document = localAncestor->document())
+                document->updateLastHandledUserGestureTimestamp(time);
+        }
+    }
+}
+
+void LocalFrameServices::setUserDidInteractWithPageExcludingForcedUserGestures(bool didInteract)
+{
+    if (auto* page = m_frame.page())
+        page->setUserDidInteractWithPageExcludingForcedUserGestures(didInteract);
+}
+
+void LocalFrameServices::didSetVisibilityAdjustment()
+{
+    if (auto* page = m_frame.page())
+        page->didSetVisibilityAdjustment();
+}
+
+
+bool LocalFrameServices::updateIntersectionObservations(IntersectionObserver& observer)
+{
+    return observer.updateObservations(m_frame) == IntersectionObserver::NeedNotify::Yes;
+}
+
+
+static bool isCompatibilityMouseEvent(const MouseEvent& mouseEvent)
+{
+    // https://www.w3.org/TR/pointerevents/#compatibility-mapping-with-mouse-events
+    const auto& type = mouseEvent.type();
+    auto& eventNames = WebCore::eventNames();
+    return !isAnyClick(mouseEvent) && type != eventNames.mouseoverEvent && type != eventNames.mouseoutEvent && type != eventNames.mouseenterEvent && type != eventNames.mouseleaveEvent;
+}
+
+bool LocalFrameServices::dispatchPointerEventIfNeeded(Element& element, const MouseEvent& mouseEvent, const PlatformMouseEvent& platformEvent, bool& didNotSwallowEvent)
+{
+    if (RefPtr page = m_frame.page()) {
+        auto& pointerCaptureController = page->pointerCaptureController();
+#if ENABLE(TOUCH_EVENTS)
+        if (platformEvent.pointerId() != mousePointerID && !isAnyClick(mouseEvent) && pointerCaptureController.preventsCompatibilityMouseEventsForIdentifier(platformEvent.pointerId()))
+            return true;
+#else
+        UNUSED_PARAM(platformEvent);
+#endif
+
+        // FIXME: <https://webkit.org/b/314881> This early-return is using synthetic click type
+        // and input source to approximate "pointer events for this interaction have already been
+        // dispatched upstream by other compat paths."
+        // That state should live in PointerCaptureController, not be inferred from event tags.
+        // Migrating there would make this short circuit unnecessary.
+        if (platformEvent.syntheticClickType() != SyntheticClickType::NoTap && !isAnyClick(mouseEvent) && mouseEvent.type() != eventNames().contextmenuEvent && platformEvent.inputSource() != MouseEventInputSource::Automation)
+            return false;
+
+        if (RefPtr pointerEvent = pointerCaptureController.pointerEventForMouseEvent(mouseEvent, platformEvent.pointerId(), platformEvent.pointerType())) {
+            pointerCaptureController.dispatchEvent(*pointerEvent, &element);
+            if (isCompatibilityMouseEvent(mouseEvent) && pointerCaptureController.preventsCompatibilityMouseEventsForIdentifier(pointerEvent->pointerId()))
+                return true;
+
+            if (pointerEvent->defaultPrevented() || pointerEvent->defaultHandled()) {
+                didNotSwallowEvent = false;
+                if (pointerEvent->type() == eventNames().pointerdownEvent)
+                    return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+Element* LocalFrameServices::focusedFrameOwnerElement() const
+{
+    auto* page = m_frame.page();
+    if (!page)
+        return nullptr;
+    for (RefPtr frame = page->focusController().focusedFrame(); frame; frame = frame->tree().parent()) {
+        if (frame->tree().parent() == &m_frame)
+            return frame->ownerElement();
+    }
+    return nullptr;
 }
 
 PAL::SessionID LocalFrameServices::sessionID() const
@@ -1015,6 +1313,14 @@ void LocalFrameServices::imageOrMediaDocumentSizeChanged(const IntSize& arg0)
     page->chrome().client().imageOrMediaDocumentSizeChanged(arg0);
 }
 
+#if ENABLE(CONTEXT_MENUS)
+void LocalFrameServices::handleContextMenuEvent(Event& event)
+{
+    if (RefPtr page = m_frame.page())
+        page->contextMenuController().handleContextMenuEvent(event);
+}
+#endif
+
 bool LocalFrameServices::isPageActive() const
 {
     RefPtr page = m_frame.page();
@@ -1196,6 +1502,10 @@ void LocalFrameServices::elementWasRemoved(Element& arg0)
 {
     RefPtr page = m_frame.page();
     page->pointerCaptureController().elementWasRemoved(arg0);
+#if ENABLE(WHEEL_EVENT_LATCHING)
+    if (auto* controller = page->scrollLatchingControllerIfExists())
+        controller->removeLatchingStateForTarget(arg0);
+#endif
 }
 
 bool LocalFrameServices::scrollRectToVisible(const LayoutRect& arg0, const RenderObject& arg1, bool arg2, const ScrollRectToVisibleOptions& arg3)
@@ -1247,11 +1557,6 @@ void LocalFrameServices::checkDocumentForVoiceActivity(Document& document)
 }
 #endif
 
-
-bool LocalFrameServices::isAssociatedWithPage(const Page* page) const
-{
-    return m_frame.page() == page;
-}
 
 RenderWidget* LocalFrameServices::ownerRenderer() const
 {

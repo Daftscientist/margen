@@ -35,23 +35,23 @@
 
 namespace WebCore {
 
-class CachedResourceLoader;
+class ResourceRequester;
 
 class XMLDocumentParserScope {
     WTF_MAKE_NONCOPYABLE(XMLDocumentParserScope);
 public:
     XMLDocumentParserScope() = delete;
-    explicit XMLDocumentParserScope(CachedResourceLoader*);
+    explicit XMLDocumentParserScope(ResourceRequester*);
     ~XMLDocumentParserScope();
 
-    static WeakPtr<CachedResourceLoader>& NODELETE currentCachedResourceLoader();
+    static WeakPtr<ResourceRequester>& NODELETE currentResourceRequester();
 
 #if ENABLE(XSLT)
-    XMLDocumentParserScope(CachedResourceLoader*, xmlGenericErrorFunc, xmlStructuredErrorFunc = nullptr, void* genericErrorContext = nullptr, void* structuredErrorContext = nullptr);
+    XMLDocumentParserScope(ResourceRequester*, xmlGenericErrorFunc, xmlStructuredErrorFunc = nullptr, void* genericErrorContext = nullptr, void* structuredErrorContext = nullptr);
 #endif
 
 private:
-    WeakPtr<CachedResourceLoader> m_oldCachedResourceLoader;
+    WeakPtr<ResourceRequester> m_oldResourceRequester;
     xmlExternalEntityLoader m_oldEntityLoader { nullptr };
 
 #if ENABLE(XSLT)

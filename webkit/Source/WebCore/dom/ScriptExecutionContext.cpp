@@ -35,7 +35,7 @@
 #include "CrossOriginMode.h"
 #include "Document.h"
 #include "FontLoadRequest.h"
-#include "Performance.h"
+#include "DocumentServicesProvider.h"
 #include "PublicURLManager.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptExecutionContextInlines.h"
@@ -311,7 +311,7 @@ void ScriptExecutionContext::setCrossOriginMode(CrossOriginMode crossOriginMode)
 {
     globalCrossOriginMode = crossOriginMode;
     if (crossOriginMode == CrossOriginMode::Isolated)
-        Performance::allowHighPrecisionTime();
+        DocumentServicesProvider::requestHighPrecisionTime();
 }
 
 CrossOriginMode ScriptExecutionContext::crossOriginMode()

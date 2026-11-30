@@ -23,7 +23,7 @@
 #include "config.h"
 #include "ContainerNode.h"
 
-#include "AXObjectCache.h"
+#include "DocumentAXSink.h"
 #include "AllDescendantsCollection.h"
 #include "ChildChangeInvalidation.h"
 #include "ChildListMutationScope.h"
@@ -33,7 +33,7 @@
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
 #include "DocumentQuirks.h"
-#include "Editor.h"
+#include "DocumentEditing.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
 #include "ElementTraversal.h"
@@ -46,7 +46,6 @@
 #include "HTMLTableRowsCollection.h"
 #include "HTMLTemplateElement.h"
 #include "LabelsNodeList.h"
-#include "LocalFrameView.h"
 #include "MutationEvent.h"
 #include "Node.h"
 #include "NodeRareData.h"
@@ -181,7 +180,7 @@ ALWAYS_INLINE auto ContainerNode::removeAllChildrenWithScriptAssertion(ChildChan
         childChange.affectsElements = hadElementChild ? ContainerNode::ChildChange::AffectsElements::Yes : ContainerNode::ChildChange::AffectsElements::No;
     }
 
-    ASSERT_WITH_SECURITY_IMPLICATION(!document().selection().selection().isOrphan());
+    ASSERT_WITH_SECURITY_IMPLICATION(!document().editing().selection().isOrphan());
 
     if (deferChildrenChanged == DeferChildrenChanged::No) {
 #if ASSERT_ENABLED || ENABLE(SECURITY_ASSERTIONS)
@@ -266,7 +265,7 @@ ALWAYS_INLINE bool ContainerNode::removeNodeWithScriptAssertion(Node& childToRem
         notifyChildNodeRemoved(*this, childToRemove);
     }
 
-    ASSERT_WITH_SECURITY_IMPLICATION(!document().selection().selection().isOrphan());
+    ASSERT_WITH_SECURITY_IMPLICATION(!document().editing().selection().isOrphan());
 
     // FIXME: Move childrenChanged into ScriptDisallowedScope block.
     childrenChanged(childChange);
@@ -1115,7 +1114,7 @@ void ContainerNode::childrenChanged(const ChildChange& change)
         }
     }
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->childrenChanged(*this);
 }
 
