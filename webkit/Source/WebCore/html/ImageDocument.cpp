@@ -152,7 +152,7 @@ void ImageDocument::updateDuringParsing()
     if (!boundHost())
         return;
 
-    if (RefPtr buffer = protect(boundHost())->mainResourceData()) {
+    if (RefPtr buffer = protect(boundHost())->mainResourceData(*this)) {
         if (RefPtr cachedImage = m_imageElement->cachedImage())
             cachedImage->updateBuffer(*buffer);
     }
@@ -170,11 +170,11 @@ void ImageDocument::finishedParsing()
     if (RefPtr imageElement = m_imageElement; imageElement && imageElement->cachedImage()) {
         RefPtr cachedImage = *imageElement->cachedImage();
         Ref host = *boundHost();
-        RefPtr data = host->mainResourceData();
+        RefPtr data = host->mainResourceData(*this);
 
         // If this is a multipart image, make a copy of the current part, since the resource data
         // will be overwritten by the next part.
-        if (data && host->isLoadingMultipartContent())
+        if (data && host->isLoadingMultipartContent(*this))
             data = data->copy();
 
         cachedImage->finishLoading(data.get(), { });

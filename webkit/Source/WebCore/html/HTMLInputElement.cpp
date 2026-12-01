@@ -1506,7 +1506,7 @@ ExceptionOr<void> HTMLInputElement::setSize(unsigned size)
 void HTMLInputElement::logUserInteraction()
 {
     if (RefPtr host = document().boundHost()) {
-        if (RefPtr mainFrameDocument = host->mainFrameDocument())
+        if (RefPtr mainFrameDocument = host->frameLocalMainFrameDocument())
             DocumentServicesProvider::current().logUserInteraction(*mainFrameDocument);
     }
 }
