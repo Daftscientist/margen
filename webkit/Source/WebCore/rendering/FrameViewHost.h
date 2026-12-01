@@ -219,30 +219,8 @@ public:
     virtual std::optional<SimpleRange> rangeForPoint(const IntPoint&) = 0;
 
     // Local document view operations; P6 owns their implementation extraction.
-    virtual LocalFrameViewLayoutContext& layoutContext() = 0;
-    virtual bool isPainting() const = 0;
-    virtual bool needsLayout() const = 0;
-    virtual void willRecalcStyle() = 0;
-    virtual void styleAndRenderTreeDidChange() = 0;
-    virtual void viewportContentsChanged() = 0;
-    virtual void updateBaseBackgroundColorIfNecessary() = 0;
-    virtual void flushAnyPendingPostLayoutTasks() = 0;
-    virtual void willDestroyRenderTree() = 0;
-    virtual void didDestroyRenderTree() = 0;
     virtual void fireLayoutRelatedMilestonesIfNeeded() = 0;
-    virtual bool isVisuallyNonEmpty() const = 0;
-    virtual bool hasEverPainted() const = 0;
-    virtual const WeakHashSet<ScrollableArea>* scrollableAreas() const = 0;
-    virtual const WeakHashSet<ScrollableArea>* scrollableAreasForAnimatedScroll() const = 0;
-    virtual void adjustScrollAnchoringPositionForScrollableAreas() = 0;
-    virtual ScrollableArea* scrollableAreaForNode(ContainerNode& node) = 0;
-    virtual void invalidateScrollbarsForAllScrollableAreas() = 0;
     virtual void setIsInWindow(bool value) = 0;
-    virtual float absoluteToDocumentScaleFactor(std::optional<float> zoom) const = 0;
-    virtual FloatSize documentToClientOffset() const = 0;
-    virtual FloatRect absoluteToDocumentRect(FloatRect rect, std::optional<float> zoom) const = 0;
-    virtual FloatRect documentToClientRect(FloatRect rect) const = 0;
-    virtual bool isTransparent() const = 0;
     virtual void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> = { }) = 0;
 };
 
