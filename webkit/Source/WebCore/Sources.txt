@@ -1113,6 +1113,14 @@ dom/UserStyleSheet.cpp
 dom/VisualViewport.cpp
 dom/WebCorePasteboardFileReader.cpp
 dom/WindowFeatures.cpp
+dom/csp/ContentSecurityPolicy.cpp
+dom/csp/ContentSecurityPolicyDirective.cpp
+dom/csp/ContentSecurityPolicyDirectiveList.cpp
+dom/csp/ContentSecurityPolicyDirectiveNames.cpp
+dom/csp/ContentSecurityPolicyMediaListDirective.cpp
+dom/csp/ContentSecurityPolicySource.cpp
+dom/csp/ContentSecurityPolicySourceList.cpp
+dom/csp/ContentSecurityPolicySourceListDirective.cpp
 dom/editing/CharacterRange.cpp
 dom/editing/Editing.cpp @header:RenderStyleGetters
 dom/editing/EditingStyle.cpp @header:RenderStyleGetters
@@ -1134,15 +1142,6 @@ page/VisitedLinkStore.cpp
 page/WheelEventDeltaFilter.cpp
 page/WheelEventTestMonitor.cpp
 page/WindowFocusAllowedIndicator.cpp
-page/csp/ContentSecurityPolicy.cpp
-page/csp/ContentSecurityPolicyDirective.cpp
-page/csp/ContentSecurityPolicyDirectiveList.cpp
-page/csp/ContentSecurityPolicyDirectiveNames.cpp
-page/csp/ContentSecurityPolicyMediaListDirective.cpp
-page/csp/ContentSecurityPolicyResponseHeaders.cpp
-page/csp/ContentSecurityPolicySource.cpp
-page/csp/ContentSecurityPolicySourceList.cpp
-page/csp/ContentSecurityPolicySourceListDirective.cpp
 page/scrolling/AsyncScrollingCoordinator.cpp @header:RenderStyleGetters @cost:6
 rendering/ScrollAnchoringController.cpp @header:RenderStyleGetters @cost:6
 page/scrolling/ScrollLatchingController.cpp
@@ -1521,6 +1520,7 @@ platform/network/BlobRegistryImpl.cpp
 platform/network/BlobResourceHandle.cpp
 platform/network/BlobResourceHandleBase.cpp
 platform/network/CacheValidation.cpp
+platform/network/ContentSecurityPolicyResponseHeaders.cpp
 platform/network/Cookie.cpp
 platform/network/CredentialBase.cpp
 platform/network/CredentialStorage.cpp

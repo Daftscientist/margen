@@ -1067,6 +1067,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/UserStyleSheetTypes.h
     dom/ValidationMessageClient.h
     dom/WindowFeatures.h
+    dom/csp/ContentSecurityPolicy.h
+    dom/csp/ContentSecurityPolicyClient.h
+    dom/csp/ContentSecurityPolicyHash.h
     dom/editing/CharacterRange.h
     dom/editing/CompositionHighlight.h
     dom/editing/CompositionUnderline.h
@@ -1114,10 +1117,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/WebCoreKeyboardUIMode.h
     page/WheelEventDeltaFilter.h
 
-    page/csp/ContentSecurityPolicy.h
-    page/csp/ContentSecurityPolicyClient.h
-    page/csp/ContentSecurityPolicyHash.h
-    page/csp/ContentSecurityPolicyResponseHeaders.h
 
     page/scrolling/AsyncScrollingCoordinator.h
     page/scrolling/ScrollSnapOffsetsInfo.h
@@ -1717,6 +1716,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/BlobResourceHandleBase.h
     platform/network/CacheValidation.h
     platform/network/CertificateSummary.h
+    platform/network/ContentSecurityPolicyResponseHeaders.h
     platform/network/CookieRequestHeaderFieldProxy.h
     platform/network/CookieRequestHeaderProvider.h
     platform/network/CookieStorage.h
