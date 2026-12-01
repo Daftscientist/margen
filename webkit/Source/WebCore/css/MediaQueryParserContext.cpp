@@ -38,9 +38,4 @@ MediaQueryParserContext::MediaQueryParserContext(const CSSParserContext& context
 {
 }
 
-MediaQueryParserContext::MediaQueryParserContext(const Document& document)
-    : context(CSSParserContext(document))
-{
-}
-
 } // namespace WebCore

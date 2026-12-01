@@ -25,789 +25,427 @@
 #include "config.h"
 #include "MediaQueryFeatures.h"
 
-#include "CSSPrimitiveNumericCategory.h"
-#include "ComputedStyleDependencies.h"
-#include "DocumentQuirks.h"
-#include "MediaQueryEvaluator.h"
-#include "Pagination.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderLayerCompositor.h"
-#include "RenderView.h"
-#include "ScreenProperties.h"
-#include "Settings.h"
-#include "StyleEnvironment.h"
-#include "StyleZoomPrimitivesInlines.h"
-#include "Theme.h"
-#include "Widget.h"
-#include <wtf/Function.h>
+#include <wtf/NeverDestroyed.h>
 
 namespace WebCore::MQ {
 namespace Features {
 
-struct BooleanSchema : public FeatureSchema {
-    using ValueFunction = Function<bool(const FeatureEvaluationContext&)>;
-
-    BooleanSchema(const AtomString& name, OptionSet<MediaQueryDynamicDependency> dependencies, ValueFunction&& valueFunction)
-        : FeatureSchema(name, FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Integer, dependencies)
-        , valueFunction(WTF::move(valueFunction))
-    {
-    }
-
-    // FeatureSchema conformance
-
-    EvaluationResult evaluate(const Feature& feature, const FeatureEvaluationContext& context) const override
-    {
-        return evaluateBooleanFeature(feature, valueFunction(context), context.conversionData);
-    }
-
-private:
-    ValueFunction valueFunction;
-};
-
-struct IntegerSchema : public FeatureSchema {
-    using ValueFunction = Function<int(const FeatureEvaluationContext&)>;
-
-    IntegerSchema(const AtomString& name, OptionSet<MediaQueryDynamicDependency> dependencies, ValueFunction&& valueFunction)
-        : FeatureSchema(name, FeatureSchema::Type::Range, FeatureSchema::ValueType::Integer, dependencies)
-        , valueFunction(WTF::move(valueFunction))
-    {
-    }
-
-    // FeatureSchema conformance
-
-    EvaluationResult evaluate(const Feature& feature, const FeatureEvaluationContext& context) const override
-    {
-        return evaluateIntegerFeature(feature, valueFunction(context), context.conversionData);
-    }
-
-private:
-    ValueFunction valueFunction;
-};
-
-struct NumberSchema : public FeatureSchema {
-    using ValueFunction = Function<double(const FeatureEvaluationContext&)>;
-
-    NumberSchema(const AtomString& name, OptionSet<MediaQueryDynamicDependency> dependencies, ValueFunction&& valueFunction)
-        : FeatureSchema(name, FeatureSchema::Type::Range, FeatureSchema::ValueType::Number, dependencies)
-        , valueFunction(WTF::move(valueFunction))
-    {
-    }
-
-    // FeatureSchema conformance
-
-    EvaluationResult evaluate(const Feature& feature, const FeatureEvaluationContext& context) const override
-    {
-        return evaluateNumberFeature(feature, valueFunction(context), context.conversionData);
-    }
-
-private:
-    ValueFunction valueFunction;
-};
-
-struct LengthSchema : public FeatureSchema {
-    using ValueFunction = Function<LayoutUnit(const FeatureEvaluationContext&)>;
-
-    LengthSchema(const AtomString& name, OptionSet<MediaQueryDynamicDependency> dependencies, ValueFunction&& valueFunction)
-        : FeatureSchema(name, FeatureSchema::Type::Range, FeatureSchema::ValueType::Length, dependencies)
-        , valueFunction(WTF::move(valueFunction))
-    {
-    }
-
-    // FeatureSchema conformance
-
-    EvaluationResult evaluate(const Feature& feature, const FeatureEvaluationContext& context) const override
-    {
-        return evaluateLengthFeature(feature, valueFunction(context), context.conversionData);
-    }
-
-private:
-    ValueFunction valueFunction;
-};
-
-struct RatioSchema : public FeatureSchema {
-    using ValueFunction = Function<FloatSize(const FeatureEvaluationContext&)>;
-
-    RatioSchema(const AtomString& name, OptionSet<MediaQueryDynamicDependency> dependencies, ValueFunction&& valueFunction)
-        : FeatureSchema(name, FeatureSchema::Type::Range, FeatureSchema::ValueType::Ratio, dependencies)
-        , valueFunction(WTF::move(valueFunction))
-    {
-    }
-
-    // FeatureSchema conformance
-
-    EvaluationResult evaluate(const Feature& feature, const FeatureEvaluationContext& context) const override
-    {
-        return evaluateRatioFeature(feature, valueFunction(context), context.conversionData);
-    }
-
-private:
-    ValueFunction valueFunction;
-};
-
-struct ResolutionSchema : public FeatureSchema {
-    using ValueFunction = Function<float(const FeatureEvaluationContext&)>;
-
-    ResolutionSchema(const AtomString& name, OptionSet<MediaQueryDynamicDependency> dependencies, ValueFunction&& valueFunction)
-        : FeatureSchema(name, FeatureSchema::Type::Range, FeatureSchema::ValueType::Resolution, dependencies)
-        , valueFunction(WTF::move(valueFunction))
-    {
-    }
-
-    // FeatureSchema conformance
-
-    EvaluationResult evaluate(const Feature& feature, const FeatureEvaluationContext& context) const override
-    {
-        return evaluateResolutionFeature(feature, valueFunction(context), context.conversionData);
-    }
-
-private:
-    ValueFunction valueFunction;
-};
-
-using MatchingIdentifiers = Vector<CSSValueID, 1>;
-
-struct IdentifierSchema : public FeatureSchema {
-    using ValueFunction = Function<MatchingIdentifiers(const FeatureEvaluationContext&)>;
-
-    IdentifierSchema(const AtomString& name, FixedVector<CSSValueID>&& valueIdentifiers, OptionSet<MediaQueryDynamicDependency> dependencies, ValueFunction&& valueFunction)
-        : FeatureSchema(name, FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier, dependencies, WTF::move(valueIdentifiers))
-        , valueFunction(WTF::move(valueFunction))
-    {
-    }
-
-    EvaluationResult evaluate(const Feature& feature, const FeatureEvaluationContext& context) const override
-    {
-        auto valueIDs = valueFunction(context);
-        for (auto valueID : valueIDs) {
-            ASSERT(valueIdentifiers.contains(valueID));
-            if (evaluateIdentifierFeature(feature, valueID, context.conversionData) == EvaluationResult::True)
-                return EvaluationResult::True;
-        }
-        return EvaluationResult::False;
-    }
-
-private:
-    ValueFunction valueFunction;
-};
-
-static float deviceScaleFactor(const FeatureEvaluationContext& context)
-{
-    auto* environment = context.document->styleEnvironment();
-    if (!environment)
-        return 0;
-
-    auto mediaType = environment->mediaType();
-    if (mediaType == screenAtom())
-        return environment->deviceScaleFactor();
-
-    if (mediaType == printAtom()) {
-        // The resolution of images while printing should not depend on the dpi
-        // of the screen. Until we support proper ways of querying this info
-        // we use 300px which is considered minimum for current printers.
-        return 3.125; // 300dpi / 96dpi;
-    }
-    return 0;
-}
-
 // MARK: - Singleton readonly instances of FeatureSchemas
 
-static const BooleanSchema& animationFeatureSchema()
+static const FeatureSchema& animationFeatureSchema()
 {
-    static MainThreadNeverDestroyed<BooleanSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Animation,
         "-webkit-animation"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) { return true; }
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Integer,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const IdentifierSchema& anyHoverFeatureSchema()
+static const FeatureSchema& anyHoverFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::AnyHover,
         "any-hover"_s,
-        FixedVector { CSSValueNone, CSSValueHover },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            if (context.document->quirks().shouldSupportHoverMediaQueries())
-                return MatchingIdentifiers { CSSValueHover };
-            auto* environment = context.document->styleEnvironment();
-            bool isSupported = environment && environment->hoverSupportedByAnyAvailablePointingDevice();
-            return MatchingIdentifiers { isSupported ? CSSValueHover : CSSValueNone };
-        }
+        FixedVector { CSSValueNone, CSSValueHover }
     };
     return schema;
 }
 
-static const IdentifierSchema& anyPointerFeatureSchema()
+static const FeatureSchema& anyPointerFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::AnyPointer,
         "any-pointer"_s,
-        FixedVector { CSSValueNone, CSSValueFine, CSSValueCoarse },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            auto* environment = context.document->styleEnvironment();
-            auto pointerCharacteristics = environment ? environment->allPointingDevices() : OptionSet<PointerCharacteristics>();
-
-            MatchingIdentifiers identifiers;
-            if (pointerCharacteristics.contains(PointerCharacteristics::Fine))
-                identifiers.append(CSSValueFine);
-            if (pointerCharacteristics.contains(PointerCharacteristics::Coarse))
-                identifiers.append(CSSValueCoarse);
-            if (identifiers.isEmpty())
-                identifiers.append(CSSValueNone);
-            return identifiers;
-        }
-
+        FixedVector { CSSValueNone, CSSValueFine, CSSValueCoarse }
     };
     return schema;
 }
 
-static const RatioSchema& aspectRatioFeatureSchema()
+static const FeatureSchema& aspectRatioFeatureSchema()
 {
-    static MainThreadNeverDestroyed<RatioSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::AspectRatio,
         "aspect-ratio"_s,
-        MediaQueryDynamicDependency::Viewport,
-        [](auto& context) {
-            return context.document->styleEnvironment()->layoutSizeForMediaQueries();
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Ratio,
+        MediaQueryDynamicDependency::Viewport
     };
     return schema;
 }
 
-static const IntegerSchema& colorFeatureSchema()
+static const FeatureSchema& colorFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IntegerSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Color,
         "color"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            return screenDepthPerComponent(protect(context.document->styleEnvironment()->screenQueryWidget()).get());
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Integer,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const IdentifierSchema& colorGamutFeatureSchema()
+static const FeatureSchema& colorGamutFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::ColorGamut,
         "color-gamut"_s,
-        FixedVector { CSSValueSRGB, CSSValueP3, CSSValueRec2020 },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            // FIXME: At some point we should start detecting displays that support more colors.
-            MatchingIdentifiers identifiers { CSSValueSRGB };
-            if (screenSupportsExtendedColor(protect(context.document->styleEnvironment()->screenQueryWidget()).get()))
-                identifiers.append(CSSValueP3);
-            return identifiers;
-        }
+        FixedVector { CSSValueSRGB, CSSValueP3, CSSValueRec2020 }
     };
     return schema;
 }
 
-static const IntegerSchema& colorIndexFeatureSchema()
+static const FeatureSchema& colorIndexFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IntegerSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::ColorIndex,
         "color-index"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) { return 0; }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Integer,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const RatioSchema& deviceAspectRatioFeatureSchema()
+static const FeatureSchema& deviceAspectRatioFeatureSchema()
 {
-    static MainThreadNeverDestroyed<RatioSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::DeviceAspectRatio,
         "device-aspect-ratio"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            if (auto* environment = context.document->styleEnvironment())
-                return environment->screenSize();
-            return FloatSize { 0.0f, 0.0f };
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Ratio,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const LengthSchema& deviceHeightFeatureSchema()
+static const FeatureSchema& deviceHeightFeatureSchema()
 {
-    static MainThreadNeverDestroyed<LengthSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::DeviceHeight,
         "device-height"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            if (auto* environment = context.document->styleEnvironment())
-                return LayoutUnit { environment->screenSize().height() };
-            return LayoutUnit { 0.0f };
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Length,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const NumberSchema& devicePixelRatioFeatureSchema()
+static const FeatureSchema& devicePixelRatioFeatureSchema()
 {
-    static MainThreadNeverDestroyed<NumberSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::DevicePixelRatio,
         "-webkit-device-pixel-ratio"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            return deviceScaleFactor(context);
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Number,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const LengthSchema& deviceWidthFeatureSchema()
+static const FeatureSchema& deviceWidthFeatureSchema()
 {
-    static MainThreadNeverDestroyed<LengthSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::DeviceWidth,
         "device-width"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            if (auto* environment = context.document->styleEnvironment())
-                return LayoutUnit { environment->screenSize().width() };
-            return LayoutUnit { 0.0f };
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Length,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const IdentifierSchema& dynamicRangeFeatureSchema()
+static const FeatureSchema& dynamicRangeFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::DynamicRange,
         "dynamic-range"_s,
-        FixedVector { CSSValueStandard, CSSValueHigh },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            bool supportsHighDynamicRange = [&] {
-                if (context.document->settings().forcedSupportsHighDynamicRangeValue() == ForcedAccessibilityValue::On)
-                    return true;
-                if (context.document->settings().forcedSupportsHighDynamicRangeValue() == ForcedAccessibilityValue::Off)
-                    return false;
-                return screenSupportsHighDynamicRange(protect(context.document->styleEnvironment()->screenQueryWidget()).get());
-            }();
-
-            MatchingIdentifiers identifiers { CSSValueStandard };
-            if (supportsHighDynamicRange)
-                identifiers.append(CSSValueHigh);
-            return identifiers;
-        }
+        FixedVector { CSSValueStandard, CSSValueHigh }
     };
     return schema;
 }
 
-static const IdentifierSchema& forcedColorsFeatureSchema()
+static const FeatureSchema& forcedColorsFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::ForcedColors,
         "forced-colors"_s,
-        FixedVector { CSSValueNone, CSSValueActive },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) {
-            return MatchingIdentifiers { CSSValueNone };
-        }
+        FixedVector { CSSValueNone, CSSValueActive }
     };
     return schema;
 }
 
-static const BooleanSchema& gridFeatureSchema()
+static const FeatureSchema& gridFeatureSchema()
 {
-    static MainThreadNeverDestroyed<BooleanSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Grid,
         "grid"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) { return false; }
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Integer,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const LengthSchema& heightFeatureSchema()
+static const FeatureSchema& heightFeatureSchema()
 {
-    static MainThreadNeverDestroyed<LengthSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Height,
         "height"_s,
-        MediaQueryDynamicDependency::Viewport,
-        [](auto& context) {
-            auto height = context.document->styleEnvironment()->layoutSizeForMediaQueries().height();
-            if (CheckedPtr renderView = context.document->renderView())
-                height = Style::adjustForAbsoluteZoom(height, *renderView);
-            return height;
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Length,
+        MediaQueryDynamicDependency::Viewport
     };
     return schema;
 }
 
-static const IdentifierSchema& hoverFeatureSchema()
+static const FeatureSchema& hoverFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Hover,
         "hover"_s,
-        FixedVector { CSSValueNone, CSSValueHover },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            if (context.document->quirks().shouldSupportHoverMediaQueries())
-                return MatchingIdentifiers { CSSValueHover };
-            auto* environment = context.document->styleEnvironment();
-            bool isSupported = environment && environment->hoverSupportedByPrimaryPointingDevice();
-            return MatchingIdentifiers { isSupported ? CSSValueHover : CSSValueNone };
-        }
+        FixedVector { CSSValueNone, CSSValueHover }
     };
     return schema;
 }
 
-static const IdentifierSchema& invertedColorsFeatureSchema()
+static const FeatureSchema& invertedColorsFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::InvertedColors,
         "inverted-colors"_s,
-        FixedVector { CSSValueNone, CSSValueInverted },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         MediaQueryDynamicDependency::Accessibility,
-        [](auto& context) {
-            bool isInverted = [&] {
-                if (context.document->settings().forcedColorsAreInvertedAccessibilityValue() == ForcedAccessibilityValue::On)
-                    return true;
-                if (context.document->settings().forcedColorsAreInvertedAccessibilityValue() == ForcedAccessibilityValue::Off)
-                    return false;
-                return screenHasInvertedColors();
-            }();
-
-            return MatchingIdentifiers { isInverted ? CSSValueInverted : CSSValueNone };
-        }
+        FixedVector { CSSValueNone, CSSValueInverted }
     };
     return schema;
 }
 
-static const IntegerSchema& monochromeFeatureSchema()
+static const FeatureSchema& monochromeFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IntegerSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Monochrome,
         "monochrome"_s,
-        MediaQueryDynamicDependency::Accessibility,
-        [](auto& context) {
-            auto localMainFrameWidget = context.document->styleEnvironment()->localMainFrameScreenQueryWidget();
-            RefPtr screenWidget = localMainFrameWidget.value_or(nullptr);
-            bool isMonochrome = [&] {
-                if (context.document->settings().forcedDisplayIsMonochromeAccessibilityValue() == ForcedAccessibilityValue::On)
-                    return true;
-                if (context.document->settings().forcedDisplayIsMonochromeAccessibilityValue() == ForcedAccessibilityValue::Off)
-                    return false;
-                if (localMainFrameWidget)
-                    return screenIsMonochrome(screenWidget.get());
-                return false;
-            }();
-
-            return isMonochrome && localMainFrameWidget ? screenDepthPerComponent(screenWidget.get()) : 0;
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Integer,
+        MediaQueryDynamicDependency::Accessibility
     };
     return schema;
 }
 
-static const IdentifierSchema& orientationFeatureSchema()
+static const FeatureSchema& orientationFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Orientation,
         "orientation"_s,
-        FixedVector { CSSValueLandscape, CSSValuePortrait },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         MediaQueryDynamicDependency::Viewport,
-        [](auto& context) {
-            if (context.document->quirks().shouldPreventOrientationMediaQueryFromEvaluatingToLandscape())
-                return MatchingIdentifiers { CSSValuePortrait };
-
-            // Square viewport is portrait.
-            auto layoutSize = context.document->styleEnvironment()->layoutSizeForMediaQueries();
-            bool isPortrait = layoutSize.height() >= layoutSize.width();
-            return MatchingIdentifiers { isPortrait ? CSSValuePortrait : CSSValueLandscape };
-        }
+        FixedVector { CSSValueLandscape, CSSValuePortrait }
     };
     return schema;
 }
 
-static const IdentifierSchema& pointerFeatureSchema()
+static const FeatureSchema& pointerFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Pointer,
         "pointer"_s,
-        FixedVector { CSSValueNone, CSSValueFine, CSSValueCoarse },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            auto* environment = context.document->styleEnvironment();
-            OptionSet<PointerCharacteristics> pointerCharacteristics;
-            if (environment) {
-                if (auto primaryPointer = environment->primaryPointingDevice())
-                    pointerCharacteristics.add(*primaryPointer);
-            }
-            MatchingIdentifiers identifiers;
-            if (pointerCharacteristics.contains(PointerCharacteristics::Fine))
-                identifiers.append(CSSValueFine);
-            if (pointerCharacteristics.contains(PointerCharacteristics::Coarse) && !context.document->quirks().shouldHideCoarsePointerCharacteristics())
-                identifiers.append(CSSValueCoarse);
-            if (identifiers.isEmpty())
-                identifiers.append(CSSValueNone);
-            return identifiers;
-        }
-
+        FixedVector { CSSValueNone, CSSValueFine, CSSValueCoarse }
     };
     return schema;
 }
 
-static const IdentifierSchema& prefersContrastFeatureSchema()
+static const FeatureSchema& prefersContrastFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::PrefersContrast,
         "prefers-contrast"_s,
-        FixedVector { CSSValueNoPreference, CSSValueMore, CSSValueLess, CSSValueCustom },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         MediaQueryDynamicDependency::Accessibility,
-        [](auto& context) {
-            InterfaceContrastPreference userPreferredContrast = [&] {
-                switch (context.document->settings().forcedPrefersContrastAccessibilityValue()) {
-                case ForcedAccessibilityValue::On:
-                    return InterfaceContrastPreference::MoreContrast;
-                case ForcedAccessibilityValue::Off:
-                    return InterfaceContrastPreference::NoPreference;
-                case ForcedAccessibilityValue::System:
-                    return Theme::singleton().userPreferredContrast();
-                }
-                return InterfaceContrastPreference::NoPreference;
-            }();
-
-            switch (userPreferredContrast) {
-            case InterfaceContrastPreference::NoPreference:
-                return MatchingIdentifiers { CSSValueNoPreference };
-            case InterfaceContrastPreference::MoreContrast:
-                return MatchingIdentifiers { CSSValueMore };
-            case InterfaceContrastPreference::LessContrast:
-                return MatchingIdentifiers { CSSValueLess };
-            }
-            RELEASE_ASSERT_NOT_REACHED();
-        }
+        FixedVector { CSSValueNoPreference, CSSValueMore, CSSValueLess, CSSValueCustom }
     };
     return schema;
 }
 
-static const IdentifierSchema& prefersDarkInterfaceFeatureSchema()
+static const FeatureSchema& prefersDarkInterfaceFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::PrefersDarkInterface,
         "prefers-dark-interface"_s,
-        FixedVector { CSSValueNoPreference, CSSValuePrefers },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         MediaQueryDynamicDependency::Appearance,
-        [](auto& context) {
-            bool prefersDarkInterface = context.document->settings().useSystemAppearance() && context.document->styleEnvironment()->useDarkAppearance();
-
-            return MatchingIdentifiers { prefersDarkInterface ? CSSValuePrefers : CSSValueNoPreference };
-        }
+        FixedVector { CSSValueNoPreference, CSSValuePrefers }
     };
     return schema;
 }
 
-static const IdentifierSchema& prefersReducedMotionFeatureSchema()
+static const FeatureSchema& prefersReducedMotionFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::PrefersReducedMotion,
         "prefers-reduced-motion"_s,
-        FixedVector { CSSValueNoPreference, CSSValueReduce },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         MediaQueryDynamicDependency::Accessibility,
-        [](auto& context) {
-            bool userPrefersReducedMotion = [&] {
-                switch (context.document->settings().forcedPrefersReducedMotionAccessibilityValue()) {
-                case ForcedAccessibilityValue::On:
-                    return true;
-                case ForcedAccessibilityValue::Off:
-                    return false;
-                case ForcedAccessibilityValue::System:
-                    return Theme::singleton().userPrefersReducedMotion();
-                }
-                return false;
-            }();
-
-            return MatchingIdentifiers { userPrefersReducedMotion ? CSSValueReduce : CSSValueNoPreference };
-        }
+        FixedVector { CSSValueNoPreference, CSSValueReduce }
     };
     return schema;
 }
 
-static const ResolutionSchema& resolutionFeatureSchema()
+static const FeatureSchema& resolutionFeatureSchema()
 {
-    static MainThreadNeverDestroyed<ResolutionSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Resolution,
         "resolution"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            return deviceScaleFactor(context);
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Resolution,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const IdentifierSchema& scanFeatureSchema()
+static const FeatureSchema& scanFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Scan,
         "scan"_s,
-        FixedVector { CSSValueInterlace, CSSValueProgressive },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) {
-            return MatchingIdentifiers { };
-        }
+        FixedVector { CSSValueInterlace, CSSValueProgressive }
     };
     return schema;
 }
 
-static const IdentifierSchema& scriptingFeatureSchema()
+static const FeatureSchema& scriptingFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Scripting,
         "scripting"_s,
-        FixedVector { CSSValueNone, CSSValueInitialOnly, CSSValueEnabled },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) {
-            // Scripting does not exist in this engine.
-            return MatchingIdentifiers { CSSValueNone };
-        }
+        FixedVector { CSSValueNone, CSSValueInitialOnly, CSSValueEnabled }
     };
     return schema;
 }
 
-static const BooleanSchema& transform2dFeatureSchema()
+static const FeatureSchema& transform2dFeatureSchema()
 {
-    static MainThreadNeverDestroyed<BooleanSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Transform2d,
         "-webkit-transform-2d"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) { return true; }
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Integer,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const BooleanSchema& transform3dFeatureSchema()
+static const FeatureSchema& transform3dFeatureSchema()
 {
-    static MainThreadNeverDestroyed<BooleanSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Transform3d,
         "-webkit-transform-3d"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            CheckedPtr view = context.document->renderView();
-            return view && view->compositor().canRender3DTransforms();
-        }
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Integer,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const BooleanSchema& transitionFeatureSchema()
+static const FeatureSchema& transitionFeatureSchema()
 {
-    static MainThreadNeverDestroyed<BooleanSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Transition,
         "-webkit-transition"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) { return true; }
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Integer,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const IdentifierSchema& updateFeatureSchema()
+static const FeatureSchema& updateFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Update,
         "update"_s,
-        FixedVector { CSSValueNone, CSSValueSlow, CSSValueFast },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            auto* environment = context.document->styleEnvironment();
-            if (environment && environment->mediaType() == printAtom())
-                return MatchingIdentifiers { CSSValueNone };
-
-            // FIXME: Potentially add a hook for ports to change this value.
-            return MatchingIdentifiers { CSSValueFast };
-        }
+        FixedVector { CSSValueNone, CSSValueSlow, CSSValueFast }
     };
     return schema;
 }
 
-static const BooleanSchema& videoPlayableInlineFeatureSchema()
+static const FeatureSchema& videoPlayableInlineFeatureSchema()
 {
-    static MainThreadNeverDestroyed<BooleanSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::VideoPlayableInline,
         "-webkit-video-playable-inline"_s,
-        OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            return context.document->settings().allowsInlineMediaPlayback();
-        }
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Integer,
+        OptionSet<MediaQueryDynamicDependency>()
     };
     return schema;
 }
 
-static const LengthSchema& widthFeatureSchema()
+static const FeatureSchema& widthFeatureSchema()
 {
-    static MainThreadNeverDestroyed<LengthSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::Width,
         "width"_s,
-        MediaQueryDynamicDependency::Viewport,
-        [](auto& context) {
-            auto width = context.document->styleEnvironment()->layoutSizeForMediaQueries().width();
-            if (CheckedPtr renderView = context.document->renderView())
-                width = Style::adjustForAbsoluteZoom(width, *renderView);
-            return width;
-        }
+        FeatureSchema::Type::Range, FeatureSchema::ValueType::Length,
+        MediaQueryDynamicDependency::Viewport
     };
     return schema;
 }
 
 #if ENABLE(APPLICATION_MANIFEST)
-static const IdentifierSchema& displayModeFeatureSchema()
+static const FeatureSchema& displayModeFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::DisplayMode,
         "display-mode"_s,
-        FixedVector { CSSValueFullscreen, CSSValueStandalone, CSSValueMinimalUi, CSSValueBrowser },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            auto identifier = [&] {
-                Ref frame = *context.document->frame();
-                auto manifest = frame->page() ? frame->page()->applicationManifest() : std::nullopt;
-                if (!manifest)
-                    return CSSValueBrowser;
-
-                switch (manifest->display) {
-                case ApplicationManifest::Display::Fullscreen:
-                    return CSSValueFullscreen;
-                case ApplicationManifest::Display::Standalone:
-                    return CSSValueStandalone;
-                case ApplicationManifest::Display::MinimalUI:
-                    return CSSValueMinimalUi;
-                case ApplicationManifest::Display::Browser:
-                    return CSSValueBrowser;
-                }
-                ASSERT_NOT_REACHED();
-                return CSSValueBrowser;
-            }();
-
-            return MatchingIdentifiers { identifier };
-        }
+        FixedVector { CSSValueFullscreen, CSSValueStandalone, CSSValueMinimalUi, CSSValueBrowser }
     };
     return schema;
 }
 #endif
 
-static const IdentifierSchema& overflowBlockFeatureSchema()
+static const FeatureSchema& overflowBlockFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::OverflowBlock,
         "overflow-block"_s,
-        FixedVector { CSSValueNone, CSSValueScroll, CSSValuePaged },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto& context) {
-            // FIXME: Match none when scrollEnabled is set to false by UIKit.
-            bool matchesPaged = [&] {
-                auto* environment = context.document->styleEnvironment();
-                if (!environment)
-                    return false;
-                return environment->mediaType() == printAtom() || environment->viewPagination().mode != PaginationMode::Unpaginated;
-            }();
-            return MatchingIdentifiers { matchesPaged ? CSSValuePaged : CSSValueScroll };
-        }
+        FixedVector { CSSValueNone, CSSValueScroll, CSSValuePaged }
     };
     return schema;
 }
 
-static const IdentifierSchema& overflowInlineFeatureSchema()
+static const FeatureSchema& overflowInlineFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::OverflowInline,
         "overflow-inline"_s,
-        FixedVector { CSSValueNone, CSSValueScroll },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         OptionSet<MediaQueryDynamicDependency>(),
-        [](auto&) {
-            // FIXME: Match none when scrollEnabled is set to false by UIKit.
-            return MatchingIdentifiers { CSSValueScroll };
-        }
+        FixedVector { CSSValueNone, CSSValueScroll }
     };
     return schema;
 }
 
 #if ENABLE(DARK_MODE_CSS)
-static const IdentifierSchema& prefersColorSchemeFeatureSchema()
+static const FeatureSchema& prefersColorSchemeFeatureSchema()
 {
-    static MainThreadNeverDestroyed<IdentifierSchema> schema {
+    static MainThreadNeverDestroyed<FeatureSchema> schema {
+        FeatureID::PrefersColorScheme,
         "prefers-color-scheme"_s,
-        FixedVector { CSSValueLight, CSSValueDark },
+        FeatureSchema::Type::Discrete, FeatureSchema::ValueType::Identifier,
         MediaQueryDynamicDependency::Appearance,
-        [](auto& context) {
-            bool useDarkAppearance = context.document->styleEnvironment()->ownerElementAncestorsUseDarkAppearance();
-
-            return MatchingIdentifiers { useDarkAppearance ? CSSValueDark : CSSValueLight };
-        }
+        FixedVector { CSSValueLight, CSSValueDark }
     };
     return schema;
 }

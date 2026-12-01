@@ -28,18 +28,6 @@
 
 namespace WebCore {
 
-class CSSToLengthConversionData;
-class RenderBox;
-class RenderView;
-
-namespace CSS {
-enum class Category : uint8_t;
-}
-
-namespace Style {
-class ComputedStyle;
-}
-
 namespace CQ {
 namespace Features {
 
