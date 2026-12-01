@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CORE = ROOT / 'webkit/Source/WebCore'
 LOWER = {'dom', 'xml', 'html', 'css', 'style', 'animation', 'rendering', 'layout', 'svg'}
 MODEL = {'Position', 'PositionIterator', 'PositionInlines', 'VisiblePosition', 'VisibleSelection',
-         'VisibleUnits', 'TextIterator', 'TextIteratorBehaviors', 'Editing', 'markup',
+         'VisibleUnits', 'TextIterator', 'TextIteratorBehavior', 'Editing', 'markup',
+         'EditingBoundary', 'EditingInlines',
          'EditingBehavior', 'EditingBehaviorType', 'TextAffinity', 'TextGranularity',
          'Affinity', 'SelectionDirection', 'SelectionRestorationMode', 'CompositionHighlight',
          'CompositionUnderline', 'WritingSuggestionData', 'CharacterRange'}
@@ -59,6 +60,12 @@ def forbidden(name, allow):
     return True
 
 
+def load_allow(path):
+    """Allowlist patterns (fnmatch, relative to Source/WebCore); # starts a comment."""
+    lines = [line.split('#', 1)[0].strip() for line in Path(path).read_text().splitlines()]
+    return [line for line in lines if line]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--build', default='build/cut')
@@ -66,8 +73,7 @@ def main():
     ap.add_argument('--report-only', action='store_true')
     args = ap.parse_args()
     build = (ROOT / args.build).resolve()
-    allow = [line.split('#', 1)[0].strip() for line in Path(args.allow).read_text().splitlines()]
-    allow = [line for line in allow if line]
+    allow = load_allow(args.allow)
     run = subprocess.run(['ninja', '-C', str(build), '-t', 'deps'], capture_output=True, text=True, check=True)
     # Ninja retains obsolete dependency records after source moves/rebundling.
     # Only objects still in the configured build graph count toward this gate.
