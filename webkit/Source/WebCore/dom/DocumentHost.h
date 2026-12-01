@@ -185,6 +185,8 @@ public:
     virtual bool isEditablePage() const = 0;
     virtual bool autofocusProcessed() const = 0;
     virtual void setAutofocusProcessed() = 0;
+    // Captures the current Page strongly so script cannot change the completion target.
+    virtual Function<void()> autofocusProcessedCallback() = 0;
     virtual void setUserDidInteractWithPage(bool) = 0;
     virtual bool hasHadUserInteraction() const = 0;
     virtual void setHasHadUserInteraction() = 0;

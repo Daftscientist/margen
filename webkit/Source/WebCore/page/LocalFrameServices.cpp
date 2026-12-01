@@ -947,7 +947,19 @@ bool LocalFrameServices::autofocusProcessed() const
 void LocalFrameServices::setAutofocusProcessed()
 {
     RefPtr page = m_frame.page();
-    page->setAutofocusProcessed();
+    if (page)
+        page->setAutofocusProcessed();
+}
+
+Function<void()> LocalFrameServices::autofocusProcessedCallback()
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return { };
+    return [page = WTF::move(page)] {
+        if (page)
+            page->setAutofocusProcessed();
+    };
 }
 
 void LocalFrameServices::setUserDidInteractWithPage(bool arg0)
@@ -1296,7 +1308,19 @@ bool LocalFrameServices::canShowDataListSuggestionLabels() const
 void LocalFrameServices::handleAutoFillButtonClick(HTMLInputElement& arg0)
 {
     RefPtr page = m_frame.page();
-    page->chrome().client().handleAutoFillButtonClick(arg0);
+    if (page)
+        page->chrome().client().handleAutoFillButtonClick(arg0);
+}
+
+Function<void(HTMLInputElement&)> LocalFrameServices::autoFillButtonClickCallback()
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return { };
+    return [page = WTF::move(page)] (HTMLInputElement& element) {
+        if (page)
+            page->chrome().client().handleAutoFillButtonClick(element);
+    };
 }
 
 void LocalFrameServices::didProgrammaticallyClearTextFormControl(const HTMLTextFormControlElement& arg0)

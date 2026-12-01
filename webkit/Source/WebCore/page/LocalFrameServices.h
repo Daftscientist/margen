@@ -123,6 +123,7 @@ public:
     bool isEditablePage() const final;
     bool autofocusProcessed() const final;
     void setAutofocusProcessed() final;
+    Function<void()> autofocusProcessedCallback() final;
     void setUserDidInteractWithPage(bool arg0) final;
     bool hasHadUserInteraction() const final;
     void setHasHadUserInteraction() final;
@@ -197,6 +198,7 @@ public:
     void unregisterPopupOpeningObserver(PopupOpeningObserver& arg0) final;
     bool canShowDataListSuggestionLabels() const final;
     void handleAutoFillButtonClick(HTMLInputElement& arg0) final;
+    Function<void(HTMLInputElement&)> autoFillButtonClickCallback() final;
     void didProgrammaticallyClearTextFormControl(const HTMLTextFormControlElement& arg0) final;
     void inputElementDidResignStrongPasswordAppearance(HTMLInputElement& arg0) final;
     void performSwitchHapticFeedback() final;

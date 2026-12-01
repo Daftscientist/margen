@@ -41,6 +41,8 @@ public:
     virtual void unregisterPopupOpeningObserver(PopupOpeningObserver&) = 0;
     virtual bool canShowDataListSuggestionLabels() const = 0;
     virtual void handleAutoFillButtonClick(HTMLInputElement&) = 0;
+    // Captures the current Page strongly across the autofill request event.
+    virtual Function<void(HTMLInputElement&)> autoFillButtonClickCallback() = 0;
     virtual void didProgrammaticallyClearTextFormControl(const HTMLTextFormControlElement&) = 0;
     virtual void inputElementDidResignStrongPasswordAppearance(HTMLInputElement&) = 0;
     virtual void performSwitchHapticFeedback() = 0;
