@@ -1067,7 +1067,7 @@ page/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
 page/EditorClient.cpp
 page/ElementTargetingTypes.cpp
-page/EngineDOMLayers.cpp
+page/EngineDOMLayers.cpp @no-unify
 page/EventHandler.cpp @header:RenderStyleGetters @cost:11
 page/FocusController.cpp
 page/Frame.cpp
