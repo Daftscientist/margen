@@ -334,10 +334,6 @@ CSSToLengthConversionData conversionDataForWordSpacing(BuilderState& state)
 
 } // namespace Style
 // Transitional P2 construction/accessors. All style knowledge stays in this TU.
-CSSToLengthConversionData::CSSToLengthConversionData(const Style::ComputedStyle&, Style::BuilderState& builderState)
-    : CSSToLengthConversionData(builderState.resolutionContext())
-{
-}
 
 CSSToLengthConversionData::CSSToLengthConversionData(const Style::ComputedStyle& style, const Style::ComputedStyle* rootStyle, const Style::ComputedStyle* parentStyle, const RenderView* renderView, const Element* elementForContainerUnitResolution, CSS::RangeZoomOptions rangeZoomOptions)
     : CSSToLengthConversionData(Style::conversionDataForStyle(style, rootStyle, parentStyle, renderView, elementForContainerUnitResolution, rangeZoomOptions))
