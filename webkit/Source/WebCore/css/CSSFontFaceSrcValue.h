@@ -25,19 +25,20 @@
 
 #pragma once
 
+#include "CSSResourceSlot.h"
 #include "CSSURL.h"
 #include "CSSValue.h"
-#include "CachedResourceHandle.h"
-#include "ResourceLoaderOptions.h"
+#include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
 #include <wtf/Vector.h>
+#include <wtf/WeakPtr.h>
 
 namespace WebCore {
 
-class CachedFont;
-class FontLoadRequest;
-class SVGFontFaceElement;
-class ScriptExecutionContext;
-class WeakPtrImplWithEventTargetData;
+// The element that a local() source value was synthesized for: an SVG <font-face> that describes its
+// parent <font> element. SVGFontFaceElement is the only implementer; the font runtime (CSSFontFace)
+// downcasts to it. The model only holds a weak reference, so no DOM type is reached from the value.
+class CSSFontFaceElementReference : public AbstractRefCountedAndCanMakeWeakPtr<CSSFontFaceElementReference> {
+};
 
 class CSSFontFaceSrcLocalValue final : public CSSValue {
 public:
@@ -47,8 +48,8 @@ public:
     bool isEmpty() const { return m_fontFaceName.isEmpty(); }
     const AtomString& fontFaceName() const LIFETIME_BOUND { return m_fontFaceName; }
 
-    SVGFontFaceElement* NODELETE svgFontFaceElement() const;
-    void setSVGFontFaceElement(SVGFontFaceElement&);
+    CSSFontFaceElementReference* NODELETE fontFaceElement() const;
+    void setFontFaceElement(CSSFontFaceElementReference&);
 
     String customCSSText(const CSS::SerializationContext&) const;
     bool NODELETE equals(const CSSFontFaceSrcLocalValue&) const;
@@ -57,7 +58,7 @@ private:
     explicit CSSFontFaceSrcLocalValue(AtomString&&);
 
     AtomString m_fontFaceName;
-    WeakPtr<SVGFontFaceElement, WeakPtrImplWithEventTargetData> m_element;
+    WeakPtr<CSSFontFaceElementReference> m_element;
 };
 
 enum class FontTechnology : uint8_t {
@@ -111,7 +112,15 @@ public:
     static Ref<CSSFontFaceSrcResourceValue> create(CSS::URL, String format, Vector<FontTechnology>&&);
 
     bool isEmpty() const { return m_location.specified.isEmpty(); }
-    RefPtr<FontLoadRequest> fontLoadRequest(ScriptExecutionContext&, bool isInitiatingElementInUserAgentShadowTree);
+
+    const CSS::URL& location() const LIFETIME_BOUND { return m_location; }
+    const String& format() const LIFETIME_BOUND { return m_format; }
+    const Vector<FontTechnology>& technologies() const LIFETIME_BOUND { return m_technologies; }
+
+    // The loaded font, set by the font runtime (CSSFontFace) once a request produced a cached font.
+    // Null until then; a failed or non-cached request leaves it null, so the next request retries.
+    CSSResourceSlot* resourceSlot() const { return m_resourceSlot.get(); }
+    void setResourceSlot(Ref<CSSResourceSlot>&& slot) { m_resourceSlot = WTF::move(slot); }
 
     String customCSSText(const CSS::SerializationContext&) const;
     bool customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>&) const;
@@ -124,7 +133,7 @@ private:
     CSS::URL m_location;
     String m_format;
     Vector<FontTechnology> m_technologies;
-    CachedResourceHandle<CachedFont> m_cachedFont;
+    RefPtr<CSSResourceSlot> m_resourceSlot;
 };
 
 } // namespace WebCore

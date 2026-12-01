@@ -27,14 +27,7 @@
 #include "CSSImageSetValue.h"
 
 #include "CSSImageSetOptionValue.h"
-#include "CSSImageValue.h"
-#include "CSSPrimitiveValue.h"
 #include "DeprecatedCSSOMValueList.h"
-#include "StyleBuilderState.h"
-#include "StyleImageSet.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
-#include "StyleString.h"
-#include <numeric>
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -66,31 +59,6 @@ String CSSImageSetValue::customCSSText(const CSS::SerializationContext& context)
 Ref<DeprecatedCSSOMValue> CSSImageSetValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
 {
     return DeprecatedCSSOMValueList::create(*this, owner);
-}
-
-RefPtr<Style::Image> CSSImageSetValue::createStyleImage(const Style::BuilderState& state) const
-{
-    size_t length = this->length();
-
-    Vector<Style::ImageWithScale> images(length, [&](size_t i) {
-        RefPtr<const CSSImageSetOptionValue> option = downcast<CSSImageSetOptionValue>(item(i));
-        return Style::ImageWithScale {
-            .image = state.createStyleImage(option->image()),
-            .scaleFactor = Style::toStyle(option->resolution(), state),
-            .mimeType = Style::toStyle(option->type(), state),
-        };
-    });
-
-    // Sort the images so that they are stored in order from lowest resolution to highest.
-    // We want to maintain the authored order for serialization so we create a sorted indexing vector.
-    Vector<size_t> sortedIndices(length);
-    std::iota(sortedIndices.begin(), sortedIndices.end(), 0);
-
-    std::stable_sort(sortedIndices.begin(), sortedIndices.end(), [&images](size_t lhs, size_t rhs) {
-        return images[lhs].scaleFactor.value < images[rhs].scaleFactor.value;
-    });
-
-    return Style::ImageSet::create(WTF::move(images), WTF::move(sortedIndices));
 }
 
 } // namespace WebCore

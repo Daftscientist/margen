@@ -33,11 +33,6 @@ namespace WebCore {
 
 class CSSVariableData;
 
-namespace Style {
-class BuilderState;
-class Image;
-}
-
 class CSSPaintImageValue final : public CSSValue {
 public:
     static Ref<CSSPaintImageValue> create(CSS::CustomIdent&& name, Ref<CSSVariableData> arguments)
@@ -47,11 +42,10 @@ public:
     ~CSSPaintImageValue();
 
     const CSS::CustomIdent& name() const LIFETIME_BOUND { return m_name; }
+    CSSVariableData& arguments() const LIFETIME_BOUND { return m_arguments; }
 
     bool equals(const CSSPaintImageValue& other) const { return m_name == other.m_name; }
     String customCSSText(const CSS::SerializationContext&) const;
-
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
 
 private:
     explicit CSSPaintImageValue(CSS::CustomIdent&&, Ref<CSSVariableData>&&);

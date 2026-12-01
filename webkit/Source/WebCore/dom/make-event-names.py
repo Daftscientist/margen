@@ -132,7 +132,7 @@ private:
     uint16_t m_hasDefaultEventHandler : 1 { false };
 };
 
-struct EventNames {
+struct EventNames final : ThreadGlobalSlot {
     WTF_MAKE_NONCOPYABLE(EventNames); WTF_DEPRECATED_MAKE_FAST_ALLOCATED(EventNames);
 public:''')
 
@@ -154,6 +154,9 @@ public:''')
         return std::unique_ptr<EventNames>(new EventNames(std::forward<Args>(args)...));
     }
 ''')
+        writeln('    static constexpr ThreadGlobalSlotKind threadGlobalSlotKind = ThreadGlobalSlotKind::EventNames;')
+        writeln('    static std::unique_ptr<ThreadGlobalSlot> createThreadGlobalSlot();')
+        writeln('')
         writeln(f'    std::array<const AtomString, {len(event_names_input)}> allEventNames() const;')
         writeln(f'')
         writeln(f'    static constexpr std::array timedEvents {{')
@@ -180,7 +183,7 @@ bool isEventHandlerAttributeName(StringView);
 
 inline const EventNames& eventNames()
 {
-    return threadGlobalDataSingleton().eventNames();
+    return threadGlobalSlot<EventNames>(threadGlobalDataSingleton());
 }
 
 inline EventTypeInfo EventNames::typeInfoForEvent(const AtomString& eventType) const
@@ -308,6 +311,11 @@ namespace WebCore {
             writeln(f'#endif') if conditional else None
         writeln('};')
         writeln('''
+std::unique_ptr<ThreadGlobalSlot> EventNames::createThreadGlobalSlot()
+{
+    return create();
+}
+
 const AtomString& EventNames::eventNameFromEventType(EventType type) const {
     auto typeAsIndex = static_cast<size_t>(type) - 1;
     return this->*(eventStringInEventNames[typeAsIndex]);

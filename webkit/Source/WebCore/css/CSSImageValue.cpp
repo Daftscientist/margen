@@ -25,15 +25,7 @@
 #include "CSSValueKeywords.h"
 #include "CSSValuePool.h"
 #include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
-#include "CachedImage.h"
-#include "ResourceRequester.h"
-#include "CachedResourceRequest.h"
-#include "CachedResourceRequestInitiatorTypes.h"
 #include "DeprecatedCSSOMPrimitiveValue.h"
-#include "Document.h"
-#include "Element.h"
-#include "StyleBuilderState.h"
-#include "StyleCachedImage.h"
 
 namespace WebCore {
 
@@ -50,11 +42,12 @@ CSSImageValue::CSSImageValue(CSS::URL&& location, AtomString&& initiatorType)
 {
 }
 
-CSSImageValue::CSSImageValue(CachedImage& cachedImage)
+CSSImageValue::CSSImageValue(CSS::URL&& location, AtomString&& initiatorType, Ref<CSSResourceSlot>&& loadedResource)
     : CSSValue(ClassType::Image)
-    , m_location(CSS::URL { .specified = cachedImage.url().string(), .resolved = cachedImage.url(), .modifiers = { } })
-    , m_initiatorType(cachedImage.initiatorType())
-    , m_cachedImage(cachedImage)
+    , m_location(WTF::move(location))
+    , m_initiatorType(WTF::move(initiatorType))
+    , m_resourceSlot(WTF::move(loadedResource))
+    , m_loadRequested(true)
 {
 }
 
@@ -73,11 +66,6 @@ Ref<CSSImageValue> CSSImageValue::create(WTF::URL imageURL, AtomString initiator
     return create(CSS::URL { .specified = imageURL.string(), .resolved = WTF::move(imageURL), .modifiers = { } }, WTF::move(initiatorType));
 }
 
-Ref<CSSImageValue> CSSImageValue::create(CachedImage& cachedImage)
-{
-    return adoptRef(*new CSSImageValue(cachedImage));
-}
-
 CSSImageValue::~CSSImageValue() = default;
 
 Ref<CSSImageValue> CSSImageValue::copyForComputedStyle(const CSS::URL& resolvedURL) const
@@ -86,7 +74,20 @@ Ref<CSSImageValue> CSSImageValue::copyForComputedStyle(const CSS::URL& resolvedU
         return const_cast<CSSImageValue&>(*this);
 
     auto result = create(resolvedURL);
-    result->m_cachedImage = m_cachedImage;
+    result->m_loadRequested = m_loadRequested;
+    result->m_resourceSlot = m_resourceSlot;
+    result->m_initiatorType = m_initiatorType;
+    result->m_unresolvedValue = const_cast<CSSImageValue*>(this);
+    return result;
+}
+
+Ref<CSSImageValue> CSSImageValue::copyWithResolvedURL(const WTF::URL& resolvedURL) const
+{
+    auto newLocation = m_location;
+    newLocation.resolved = resolvedURL;
+    auto result = create(WTF::move(newLocation));
+    result->m_loadRequested = m_loadRequested;
+    result->m_resourceSlot = m_resourceSlot;
     result->m_initiatorType = m_initiatorType;
     result->m_unresolvedValue = const_cast<CSSImageValue*>(this);
     return result;
@@ -99,54 +100,25 @@ bool CSSImageValue::isLoadedFromOpaqueSource() const
 
 bool CSSImageValue::isPending() const
 {
-    return !m_cachedImage;
+    return !m_loadRequested;
 }
 
-RefPtr<Style::Image> CSSImageValue::createStyleImage(const Style::BuilderState& state) const
+void CSSImageValue::setLoadedResource(RefPtr<CSSResourceSlot>&& loadedResource)
 {
-    auto styleLocation = Style::toStyle(m_location, state);
-    if (styleLocation.resolved == m_location.resolved)
-        return Style::CachedImage::create(WTF::move(styleLocation), const_cast<CSSImageValue&>(*this));
-
-    // FIXME: This case can only happen when a element from a document with no baseURL has an inline style with a relative image URL in it and has been moved to a document with a non-null baseURL. Instead of re-resolving in this case, moved elements with this kind of inline style should have their inline style re-parsed.
-
-    auto newLocation = m_location;
-    newLocation.resolved = styleLocation.resolved;
-    auto result = create(WTF::move(newLocation));
-    result->m_cachedImage = m_cachedImage;
-    result->m_initiatorType = m_initiatorType;
-    result->m_unresolvedValue = const_cast<CSSImageValue*>(this);
-    return Style::CachedImage::create(WTF::move(styleLocation), WTF::move(result));
-}
-
-CachedImage* CSSImageValue::loadImage(ResourceRequester& loader, const ResourceLoaderOptions& options)
-{
-    if (!m_cachedImage) {
-        ASSERT(loader.document());
-
-        ResourceLoaderOptions loadOptions = options;
-        CSS::applyModifiersToLoaderOptions(m_location.modifiers, loadOptions);
-
-        CachedResourceRequest request(ResourceRequest(URL { m_location.resolved }), loadOptions);
-        if (m_initiatorType.isEmpty())
-            request.setInitiatorType(cachedResourceRequestInitiatorTypes().css);
-        else
-            request.setInitiatorType(m_initiatorType);
-        if (options.mode == FetchOptions::Mode::Cors)
-            request.updateForAccessControl(*protect(loader.document()));
-        m_cachedImage = loader.requestImage(WTF::move(request)).value_or(nullptr);
-        for (RefPtr<CSSImageValue> imageValue = this; (imageValue = imageValue->m_unresolvedValue.get()); )
-            imageValue->m_cachedImage = m_cachedImage;
+    m_loadRequested = true;
+    m_resourceSlot = WTF::move(loadedResource);
+    for (RefPtr<CSSImageValue> imageValue = this; (imageValue = imageValue->m_unresolvedValue.get()); ) {
+        imageValue->m_loadRequested = true;
+        imageValue->m_resourceSlot = m_resourceSlot;
     }
-    return m_cachedImage.value().get();
 }
 
 bool CSSImageValue::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
 {
-    if (!m_cachedImage)
+    if (!m_loadRequested)
         return false;
-    RefPtr cachedImage = m_cachedImage->get();
-    return cachedImage && handler(*cachedImage);
+    RefPtr resourceSlot = m_resourceSlot;
+    return resourceSlot && resourceSlot->traverseSubresources(handler);
 }
 
 bool CSSImageValue::customMayDependOnBaseURL() const
@@ -171,14 +143,6 @@ Ref<DeprecatedCSSOMValue> CSSImageValue::customCreateDeprecatedCSSOMWrapper(CSSS
 {
     // We expose CSSImageValues as URI primitive values in the deprecated CSSOM to maintain old behavior.
     return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_location);
-}
-
-bool CSSImageValue::knownToBeOpaque(const RenderElement& renderer) const
-{
-    if (!m_cachedImage)
-        return false;
-    RefPtr cacheImage = m_cachedImage->get();
-    return cacheImage && cacheImage->currentFrameKnownToBeOpaque(&renderer);
 }
 
 } // namespace WebCore

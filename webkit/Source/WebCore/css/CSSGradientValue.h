@@ -26,13 +26,10 @@
 #pragma once
 
 #include "CSSGradient.h"
-#include "StyleImage.h"
+#include "CSSValue.h"
+#include <wtf/AbstractRefCounted.h>
 
 namespace WebCore {
-
-namespace Style {
-class BuilderState;
-}
 
 class CSSGradientValue final : public CSSValue {
 public:
@@ -43,7 +40,14 @@ public:
 
     String customCSSText(const CSS::SerializationContext&) const;
     bool equals(const CSSGradientValue&) const;
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
+
+    const CSS::Gradient& gradient() const LIFETIME_BOUND { return m_gradient; }
+    // False when the style image depends on the element (currentcolor, color-scheme dependent colors, conversion data).
+    bool styleImageIsCacheable() const;
+
+    // The style image created from this value, kept for reuse by the style layer, which alone knows its type.
+    AbstractRefCounted* cachedStyleImage() const { return m_cachedStyleImage.get(); }
+    void setCachedStyleImage(Ref<AbstractRefCounted>&& image) const { m_cachedStyleImage = WTF::move(image); }
 
     IterationStatus customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>&) const;
 
@@ -62,7 +66,7 @@ private:
     }
 
     CSS::Gradient m_gradient;
-    mutable RefPtr<Style::Image> m_cachedStyleImage;
+    mutable RefPtr<AbstractRefCounted> m_cachedStyleImage;
 };
 
 } // namespace WebCore

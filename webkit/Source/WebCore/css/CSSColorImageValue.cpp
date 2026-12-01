@@ -26,9 +26,7 @@
 #include "config.h"
 #include "CSSColorImageValue.h"
 
-#include "StyleBuilderState.h"
-#include "StyleColor.h"
-#include "StyleColorImage.h"
+#include <wtf/text/MakeString.h>
 
 namespace WebCore {
 
@@ -53,11 +51,6 @@ String CSSColorImageValue::customCSSText(const CSS::SerializationContext& contex
 bool CSSColorImageValue::equals(const CSSColorImageValue& other) const
 {
     return m_color == other.m_color;
-}
-
-RefPtr<Style::Image> CSSColorImageValue::createStyleImage(const Style::BuilderState& state) const
-{
-    return Style::ColorImage::create(Style::toStyle(m_color, state));
 }
 
 IterationStatus CSSColorImageValue::customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>& func) const

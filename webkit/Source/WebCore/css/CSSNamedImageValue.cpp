@@ -26,7 +26,6 @@
 #include "config.h"
 #include "CSSNamedImageValue.h"
 
-#include "StyleNamedImage.h"
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -51,15 +50,6 @@ String CSSNamedImageValue::customCSSText(const CSS::SerializationContext& contex
 bool CSSNamedImageValue::equals(const CSSNamedImageValue& other) const
 {
     return m_name == other.m_name;
-}
-
-RefPtr<Style::Image> CSSNamedImageValue::createStyleImage(const Style::BuilderState& state) const
-{
-    if (m_cachedStyleImage)
-        return m_cachedStyleImage;
-
-    m_cachedStyleImage = Style::NamedImage::create(Style::toStyle(m_name, state));
-    return m_cachedStyleImage;
 }
 
 } // namespace WebCore
