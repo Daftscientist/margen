@@ -82,6 +82,9 @@ public:
     WEBCORE_EXPORT Vector<uint64_t> pathToFrame() const;
     void ref() const final { RefCounted<Frame>::ref(); }
     void deref() const final { RefCounted<Frame>::deref(); }
+    BrowsingContext* parentContext() const final;
+    SecurityOrigin* contextSecurityOrigin() const final;
+    RenderWidget* contextOwnerRenderer() const final;
     bool isLocal() const final;
     FrameIdentifier browsingContextID() const final { return frameID(); }
     Document* contentDocument() const final;

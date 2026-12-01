@@ -48,6 +48,8 @@ public:
     virtual void revealSelection(const RevealSelectionOptions&) = 0;
     virtual void setNeedsSelectionUpdate(RevealSelectionAfterUpdate) = 0;
     virtual void setCaretRectNeedsUpdate() = 0;
+    virtual void setSelection(const VisibleSelection&) = 0; // FrameSelection defaults, without page-owned intent data
+    virtual void clearSelection() = 0;
     virtual bool isFocusedAndActive() const = 0;
     virtual bool selectionContains(const LayoutPoint&) const = 0;
     // caret painting (rendering)
@@ -60,6 +62,7 @@ public:
     virtual void paintDragCaret(GraphicsContext&, const LayoutPoint&) const = 0;
     virtual bool dragCaretIsContentEditable() const = 0;
     // editor state read by rendering (Editor)
+    virtual bool defaultParagraphSeparatorIsDiv() const = 0;
     virtual EditingBehavior behavior() const = 0;
     virtual bool markedTextMatchesAreHighlighted() const = 0;
     virtual Text* compositionNode() const = 0;

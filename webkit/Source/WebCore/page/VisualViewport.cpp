@@ -26,29 +26,35 @@
 #include "config.h"
 #include "VisualViewport.h"
 
-#include "Chrome.h"
-#include "ChromeClient.h"
-#include "ContextDestructionObserver.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
+#include "Document.h"
+#include "DocumentHost.h"
+#include "StyleEnvironment.h"
+#include "WindowServices.h"
 #include "Event.h"
 #include "EventNames.h"
 #include "EventTargetInterfaces.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(VisualViewport);
 
-VisualViewport::VisualViewport(LocalDOMWindow& window)
-    : LocalDOMWindowProperty(&window)
+VisualViewport::VisualViewport(WindowServices& window)
+    : m_window(window.eventTarget())
 {
 }
 
 VisualViewport::~VisualViewport() = default;
+
+Document* VisualViewport::document() const
+{
+    return m_window ? m_window->windowServicesForProperty()->documentForWindowProperty() : nullptr;
+}
+
+DocumentHost* VisualViewport::host() const
+{
+    return m_window ? m_window->windowServicesForProperty()->hostForWindowProperty() : nullptr;
+}
 
 enum EventTargetInterfaceType VisualViewport::eventTargetInterface() const
 {
@@ -57,8 +63,7 @@ enum EventTargetInterfaceType VisualViewport::eventTargetInterface() const
 
 ScriptExecutionContext* VisualViewport::scriptExecutionContext() const
 {
-    auto* window = this->window();
-    return window ? window->document() : nullptr;
+    return document();
 }
 
 bool VisualViewport::addEventListener(const AtomString& eventType, Ref<EventListener>&& listener, const AddEventListenerOptions& options)
@@ -66,20 +71,22 @@ bool VisualViewport::addEventListener(const AtomString& eventType, Ref<EventList
     if (!EventTarget::addEventListener(eventType, WTF::move(listener), options))
         return false;
 
-    if (RefPtr frame = this->frame())
-        protect(frame->document())->addListenerTypeIfNeeded(eventType);
+    if (RefPtr host = this->host())
+        protect(host->document())->addListenerTypeIfNeeded(eventType);
     return true;
 }
 
 void VisualViewport::updateFrameLayout() const
 {
-    ASSERT(frame());
-    protect(frame()->document())->updateLayout({ LayoutOptions::IgnorePendingStylesheets, LayoutOptions::RunPostLayoutTasksSynchronously });
+    RefPtr host = this->host();
+    ASSERT(host);
+    RefPtr document = host->document();
+    document->updateLayout({ LayoutOptions::IgnorePendingStylesheets, LayoutOptions::RunPostLayoutTasksSynchronously });
 }
 
 double VisualViewport::offsetLeft() const
 {
-    if (!frame())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -88,7 +95,7 @@ double VisualViewport::offsetLeft() const
 
 double VisualViewport::offsetTop() const
 {
-    if (!frame())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -97,7 +104,7 @@ double VisualViewport::offsetTop() const
 
 double VisualViewport::pageLeft() const
 {
-    if (!frame())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -106,7 +113,7 @@ double VisualViewport::pageLeft() const
 
 double VisualViewport::pageTop() const
 {
-    if (!frame())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -115,7 +122,7 @@ double VisualViewport::pageTop() const
 
 double VisualViewport::width() const
 {
-    if (!frame())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -124,7 +131,7 @@ double VisualViewport::width() const
 
 double VisualViewport::height() const
 {
-    if (!frame())
+    if (!host())
         return 0;
 
     updateFrameLayout();
@@ -134,8 +141,9 @@ double VisualViewport::height() const
 double VisualViewport::scale() const
 {
     // Subframes always have scale 1 since they aren't scaled relative to their parent frame.
-    RefPtr frame = this->frame();
-    if (!frame || !frame->isMainFrame())
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
+    if (!host || !host->isMainFrame())
         return 1;
 
     updateFrameLayout();
@@ -152,12 +160,14 @@ void VisualViewport::update()
     double height = 0;
     double scale = 1;
 
-    RefPtr frame = this->frame();
-    if (frame) {
-        if (RefPtr view = frame->view()) {
-            auto visualViewportRect = view->visualViewportRect();
-            auto layoutViewportRect = view->layoutViewportRect();
-            auto pageZoomFactor = frame->pageZoomFactor();
+    RefPtr host = this->host();
+    RefPtr document = host ? host->document() : nullptr;
+    if (host) {
+        auto& environment = host->styleEnvironment();
+        if (host->frameView()) {
+            auto visualViewportRect = environment.visualViewportRect();
+            auto layoutViewportRect = environment.layoutViewportRect();
+            auto pageZoomFactor = environment.pageZoomFactor();
             ASSERT(pageZoomFactor);
             offsetLeft = (visualViewportRect.x() - layoutViewportRect.x()) / pageZoomFactor;
             offsetTop = (visualViewportRect.y() - layoutViewportRect.y()) / pageZoomFactor;
@@ -166,11 +176,11 @@ void VisualViewport::update()
             width = visualViewportRect.width() / pageZoomFactor;
             height = visualViewportRect.height() / pageZoomFactor;
         }
-        if (RefPtr page = frame->page())
-            scale = page->pageScaleFactor() / page->chrome().client().baseViewportLayoutSizeScaleFactor();
+        scale = environment.visualViewportScale();
     }
 
-    RefPtr<Document> document = frame ? frame->document() : nullptr;
+    if (!host)
+        document = nullptr;
     if (m_offsetLeft != offsetLeft || m_offsetTop != offsetTop) {
         if (document)
             document->setNeedsVisualViewportScrollEvent();

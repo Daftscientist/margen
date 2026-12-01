@@ -53,6 +53,8 @@ public:
     // style changes
     virtual void onStyleChange(Element&, OptionSet<Style::Change>, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle) = 0;
     virtual void onStyleChange(RenderText&, Style::Difference, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle) = 0;
+    virtual const Element* rootAXEditableElement(const Node*) = 0;
+
     // attributes, relations, state
     virtual void deferAttributeChangeIfNeeded(Element&, const QualifiedName&, const AtomString& oldValue, const AtomString& newValue) = 0;
     virtual void updateRelations(Element&, const QualifiedName&) = 0;

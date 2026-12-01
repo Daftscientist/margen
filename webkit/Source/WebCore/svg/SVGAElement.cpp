@@ -26,13 +26,11 @@
 
 #include "DOMTokenList.h"
 #include "Document.h"
-#include "EventHandler.h"
-#include "FrameLoader.h"
-#include "FrameLoaderTypes.h"
+#include "DocumentHost.h"
+#include "DocumentInteraction.h"
 #include "HTMLAnchorElement.h"
 #include "KeyboardEvent.h"
 #include "LegacyRenderSVGTransformableContainer.h"
-#include "LocalFrame.h"
 #include "MouseEvent.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGInline.h"
@@ -163,8 +161,8 @@ void SVGAElement::defaultEventHandler(Event& event)
             if (hasRel(Relation::NoOpener) || hasRel(Relation::NoReferrer) || (!hasRel(Relation::Opener) && isBlankTargetFrameName(target) && !completedURL.protocolIsJavaScript()))
                 newFrameOpenerPolicy = NewFrameOpenerPolicy::Suppress;
 
-            if (RefPtr frame = document->frame())
-                frame->loader().changeLocation(completedURL, target, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy);
+            if (RefPtr host = document->boundHost())
+                host->changeLocation(completedURL, target, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy, { });
             return;
         }
     }
@@ -205,11 +203,11 @@ bool SVGAElement::isKeyboardFocusable(const FocusEventData& focusEventData) cons
     if (isFocusable() && Element::supportsFocus())
         return SVGElement::isKeyboardFocusable(focusEventData);
 
-    RefPtr frame = document().frame();
-    if (!frame)
+    RefPtr host = document().boundHost();
+    if (!host)
         return false;
 
-    if (isLink() && !frame->eventHandler().tabsToLinks(focusEventData))
+    if (isLink() && !host->interaction().tabsToLinks(focusEventData))
         return false;
 
     return SVGElement::isKeyboardFocusable(focusEventData);

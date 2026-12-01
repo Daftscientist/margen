@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "ResourceLoadObserver.h"
 #include "HostWindow.h"
 #include "PlatformScreen.h"
 #include "ImageBuffer.h"
@@ -72,6 +73,8 @@
 #include "StyleColorOptions.h"
 #include "CommonAtomStrings.h"
 #include "Screen.h"
+#include "PlatformStrategies.h"
+#include "LoaderStrategy.h"
 #include "IntersectionObserver.h"
 #include "VisitedLinkStore.h"
 
@@ -517,6 +520,27 @@ String LocalFrameServices::userAgent(const URL& arg0) const
     return m_frame.loader().userAgent(arg0);
 }
 
+const ResourceResponse* LocalFrameServices::currentDocumentResponse() const
+{
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader ? &loader->response() : nullptr;
+}
+
+BrowsingContext& LocalFrameServices::mainFrameContext() const
+{
+    return m_frame.mainFrame();
+}
+
+bool LocalFrameServices::usesPerDocumentAutoplayBehavior() const
+{
+#if PLATFORM(MAC)
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader && loader->allowedAutoplayQuirks().contains(AutoplayQuirk::PerDocumentAutoplayBehavior);
+#else
+    return false;
+#endif
+}
+
 const ResourceResponse* LocalFrameServices::mainResourceResponse() const
 {
     auto* loader = m_frame.loader().activeDocumentLoader(); return loader ? &loader->response() : nullptr;
@@ -777,6 +801,16 @@ CookieJar* LocalFrameServices::cookieJar() const
 {
     RefPtr page = m_frame.page();
     return page ? &page->cookieJar() : nullptr;
+}
+
+void LocalFrameServices::deleteCookie(const Document& document, const URL& url, const String& name, CompletionHandler<void()>&& completion) const
+{
+    RefPtr page = m_frame.page();
+    if (!page) {
+        completion();
+        return;
+    }
+    page->cookieJar().deleteCookie(document, url, name, WTF::move(completion));
 }
 
 const URL& LocalFrameServices::mainFrameURL() const
@@ -1513,6 +1547,114 @@ bool LocalFrameServices::scrollRectToVisible(const LayoutRect& arg0, const Rende
     return LocalFrameView::scrollRectToVisible(arg0, arg1, arg2, arg3);
 }
 
+
+bool LocalFrameServices::synthesizesAutoplayPauseEvents() const
+{
+    auto* loader = m_frame.loader().documentLoader();
+    return loader && loader->allowedAutoplayQuirks().contains(AutoplayQuirk::SynthesizedPauseEvents);
+}
+
+bool LocalFrameServices::requiresConsistentPrivacyQuirkForDomain(const URL& url) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->requiresConsistentPrivacyQuirkForDomain(url);
+}
+
+FloatRect LocalFrameServices::screenAvailableRect() const
+{
+    return WebCore::screenAvailableRect(m_frame.view());
+}
+
+unsigned LocalFrameServices::screenColorDepth() const
+{
+    return static_cast<unsigned>(screenDepth(m_frame.view()));
+}
+
+FloatRect LocalFrameServices::visualViewportRect() const
+{
+    RefPtr view = m_frame.view();
+    return view ? FloatRect { view->visualViewportRect() } : FloatRect { };
+}
+
+FloatRect LocalFrameServices::layoutViewportRect() const
+{
+    RefPtr view = m_frame.view();
+    return view ? FloatRect { view->layoutViewportRect() } : FloatRect { };
+}
+
+double LocalFrameServices::visualViewportScale() const
+{
+    RefPtr page = m_frame.page();
+    return page ? page->pageScaleFactor() / page->chrome().client().baseViewportLayoutSizeScaleFactor() : 1;
+}
+
+bool LocalFrameServices::webAPIStatisticsEnabled() const
+{
+    return m_frame.settings().webAPIStatisticsEnabled();
+}
+
+void LocalFrameServices::logScreenPropertyAccess(Document& document, ScreenProperty property) const
+{
+    ScreenAPIsAccessed api;
+    switch (property) {
+    case ScreenProperty::Height:
+        api = ScreenAPIsAccessed::Height;
+        break;
+    case ScreenProperty::Width:
+        api = ScreenAPIsAccessed::Width;
+        break;
+    case ScreenProperty::ColorDepth:
+        api = ScreenAPIsAccessed::ColorDepth;
+        break;
+    case ScreenProperty::AvailLeft:
+        api = ScreenAPIsAccessed::AvailLeft;
+        break;
+    case ScreenProperty::AvailTop:
+        api = ScreenAPIsAccessed::AvailTop;
+        break;
+    case ScreenProperty::AvailHeight:
+        api = ScreenAPIsAccessed::AvailHeight;
+        break;
+    case ScreenProperty::AvailWidth:
+        api = ScreenAPIsAccessed::AvailWidth;
+        break;
+    }
+    ResourceLoadObserver::singleton().logScreenAPIAccessed(document, api);
+}
+
+bool LocalFrameServices::shouldApplyScreenFingerprintingProtections(Document& document) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->shouldApplyScreenFingerprintingProtections(document);
+}
+
+bool LocalFrameServices::isWithinResizeDebounceWindow() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->isWithinResizeDebounceWindow();
+}
+
+bool LocalFrameServices::hasDocumentLoader() const
+{
+    return m_frame.loader().documentLoader();
+}
+
+bool LocalFrameServices::pageIsBeingDismissed() const
+{
+    return m_frame.loader().pageDismissalEventBeingDispatched() != FrameLoader::PageDismissalType::None;
+}
+
+void LocalFrameServices::prefetchDNSIfNeeded(const URL& url)
+{
+    m_frame.loader().prefetchDNSIfNeeded(url);
+}
+
+void LocalFrameServices::preconnect(ResourceRequest&& request, StoredCredentialsPolicy credentials, Function<void(const ResourceError&)>&& completion)
+{
+    ASSERT(m_frame.loader().networkingContext());
+    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), WTF::move(request), credentials, LoaderStrategy::ShouldPreconnectAsFirstParty::No, WTF::move(completion));
+}
+
 #if ENABLE(ORIENTATION_EVENTS)
 IntDegrees LocalFrameServices::orientation() const
 {
@@ -1557,5 +1699,33 @@ void LocalFrameServices::checkDocumentForVoiceActivity(Document& document)
 }
 #endif
 
+
+RenderWidget* LocalFrameServices::ownerRenderer() const
+{
+    return m_frame.ownerRenderer();
+}
+
+void LocalFrameServices::setPageZoomFactor(float scale)
+{
+    m_frame.setPageZoomFactor(scale);
+}
+
+bool LocalFrameServices::topDocumentHasDocumentClass(DocumentClass documentClass) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->topDocumentHasDocumentClass(documentClass);
+}
+
+bool LocalFrameServices::isSVGImageDocument() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->chrome().client().isSVGImageChromeClient();
+}
+
+bool LocalFrameServices::shouldThrottleSVGAnimations() const
+{
+    RefPtr page = m_frame.page();
+    return page && (page->isLowPowerModeEnabled() || page->isAggressiveThermalMitigationEnabled());
+}
 
 }

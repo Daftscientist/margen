@@ -32,6 +32,8 @@ public:
     void revealSelection(const RevealSelectionOptions& arg0) final;
     void setNeedsSelectionUpdate(RevealSelectionAfterUpdate arg0) final;
     void setCaretRectNeedsUpdate() final;
+    void setSelection(const VisibleSelection&) final;
+    void clearSelection() final;
     bool isFocusedAndActive() const final;
     bool selectionContains(const LayoutPoint& arg0) const final;
     RenderBlock* caretRendererWithoutUpdatingLayout() const final;
@@ -42,6 +44,7 @@ public:
     RenderBlock* dragCaretRenderer() const final;
     void paintDragCaret(GraphicsContext& arg0, const LayoutPoint& arg1) const final;
     bool dragCaretIsContentEditable() const final;
+    bool defaultParagraphSeparatorIsDiv() const final;
     EditingBehavior behavior() const final;
     bool markedTextMatchesAreHighlighted() const final;
     Text* compositionNode() const final;
