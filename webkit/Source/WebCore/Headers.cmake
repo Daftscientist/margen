@@ -49,6 +49,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/RenderingUpdateStep.h
     dom/PreferredRenderingUpdateOption.h
     rendering/CompositingPolicy.h
+    rendering/DebugOverlayRegions.h
     dom/LinkDecorationFilteringTrigger.h
     rendering/LayoutType.h
     rendering/CompositingTriggerFlags.h
@@ -998,7 +999,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/CueMatch.h
     page/DOMSelection.h
     page/DOMWindow.h
-    page/DebugOverlayRegions.h
     page/DebugPageOverlays.h
     page/DeprecatedGlobalSettings.h
     page/DeviceClient.h

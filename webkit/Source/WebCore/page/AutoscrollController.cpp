@@ -29,7 +29,9 @@
 #include "config.h"
 #include "AutoscrollController.h"
 
+#include "DocumentPage.h"
 #include "EventHandler.h"
+#include "FrameDestructionObserverInlines.h"
 #include "HitTestResult.h"
 #include "LocalFrame.h"
 #include "LocalFrameView.h"
@@ -38,7 +40,6 @@
 #include "RenderBox.h"
 #include "RenderListBox.h"
 #include "RenderObjectInlines.h"
-#include "RenderObjectPage.h"
 #include "RenderView.h"
 #include "ScrollView.h"
 #include "Settings.h"
@@ -96,7 +97,7 @@ bool AutoscrollController::startAutoscrollForSelection(RenderObject* renderer)
         return isInFixed;
     };
 
-    if (is<RenderView>(*scrollable) && scrollable->frame().isMainFrame() && rendererIsInsideFixedPosition())
+    if (is<RenderView>(*scrollable) && scrollable->document().frame()->isMainFrame() && rendererIsInsideFixedPosition())
         return false;
 
     m_autoscrollType = AutoscrollType::Selection;
@@ -151,7 +152,7 @@ void AutoscrollController::updateAutoscrollRenderer()
 
 #if ENABLE(PAN_SCROLLING)
     constexpr OptionSet<HitTestRequest::Type> hitType { HitTestRequest::Type::ReadOnly, HitTestRequest::Type::Active, HitTestRequest::Type::AllowChildFrameContent };
-    HitTestResult hitTest = protect(m_autoscrollRenderer->frame())->eventHandler().hitTestResultAtPoint(m_panScrollStartPos, hitType);
+    HitTestResult hitTest = protect(*m_autoscrollRenderer->document().frame())->eventHandler().hitTestResultAtPoint(m_panScrollStartPos, hitType);
 
     if (auto* nodeAtPoint = hitTest.innerNode())
         renderer = nodeAtPoint->renderer();
@@ -179,7 +180,7 @@ void AutoscrollController::updateDragAndDrop(Node* dropTargetNode, const IntPoin
         if (!scrollable)
             return nullptr;
 
-        RefPtr page = scrollable->frame().page();
+        RefPtr page = scrollable->document().frame()->page();
         if (!page || !page->settings().autoscrollForDragAndDropEnabled())
             return nullptr;
 
@@ -250,10 +251,10 @@ void AutoscrollController::startPanScrolling(RenderBox& scrollable, const IntPoi
     m_autoscrollRenderer = WeakPtr { scrollable };
     m_panScrollStartPos = lastKnownMousePosition;
 
-    if (RefPtr view = scrollable.frame().view())
+    if (RefPtr view = scrollable.document().frame()->view())
         view->addPanScrollIcon(lastKnownMousePosition);
 
-    protect(scrollable.frame())->eventHandler().didPanScrollStart();
+    protect(*scrollable.document().frame())->eventHandler().didPanScrollStart();
     startAutoscrollTimer();
 }
 #else
@@ -270,7 +271,7 @@ void AutoscrollController::autoscrollTimerFired()
         return;
     }
 
-    Ref frame = m_autoscrollRenderer->frame();
+    Ref frame = *m_autoscrollRenderer->document().frame();
     switch (m_autoscrollType) {
     case AutoscrollType::DragAndDrop:
         if (MonotonicTime::now() - m_dragAndDropAutoscrollStartTime > autoscrollDelay)

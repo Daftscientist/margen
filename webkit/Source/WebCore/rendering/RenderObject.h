@@ -751,13 +751,11 @@ public:
 
     inline Document& NODELETE document() const; // Defined in RenderObjectDocument.h
     inline TreeScope& treeScopeForSVGReferences() const; // Defined in RenderObjectInlines.h
-    inline LocalFrame& frame() const; // Defined in page/RenderObjectPage.h
     inline FrameViewHost& viewHost() const;
     inline DocumentEditing& editing() const;
     inline const StyleEnvironment& styleEnvironment() const;
     inline DocumentInteraction& interaction() const;
     inline AXNotificationSink* axSink() const;
-    inline Page& page() const; // Defined in page/RenderObjectPage.h
     inline const Settings& settings() const; // Defined in RenderObjectDocument.h
 
     // Returns the object containing this one. Can be different from parent for positioned elements.

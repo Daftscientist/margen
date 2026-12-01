@@ -21,16 +21,15 @@
 
 #pragma once
 
-#include <WebCore/CachedCSSStyleSheet.h>
-#include <WebCore/CachedResourceHandle.h>
-#include <WebCore/CachedStyleSheetClient.h>
 #include <WebCore/MediaQuery.h>
 #include <WebCore/StyleRule.h>
+#include <WebCore/StyleSheetContentsClient.h>
+#include <memory>
+#include <wtf/CheckedPtr.h>
 #include <wtf/TypeCasts.h>
 
 namespace WebCore {
 
-class CachedCSSStyleSheet;
 class StyleSheetContents;
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleRuleImport);
@@ -61,27 +60,31 @@ public:
     void setMediaQueries(MQ::MediaQueryList&& queries) { m_mediaQueries = WTF::move(queries); }
 
     void requestStyleSheet();
-    const CachedCSSStyleSheet* cachedCSSStyleSheet() const { return m_cachedSheet.get(); }
+    const CSSImportFetch* importFetch() const { return m_fetch.get(); }
 
     const std::optional<CascadeLayerName>& cascadeLayerName() const LIFETIME_BOUND { return m_cascadeLayerName; }
     const String& supportsText() const LIFETIME_BOUND { return m_supportsCondition.text; }
     bool supportsMatches() const { return m_supportsCondition.conditionMatches; }
 
 private:
-    // NOTE: We put the CachedStyleSheetClient in a member instead of inheriting from it
-    // to avoid adding a vptr to StyleRuleImport.
-    class ImportedStyleSheetClient final : public CachedStyleSheetClient {
+    // NOTE: The CSSImportFetchClient is a separately allocated member instead of a base class, to avoid adding a
+    // vptr to StyleRuleImport and because a checked-pointer target must be fast-malloc allocated with its own delete.
+    // StyleRuleBase frees its subclasses without calling their delete operators.
+    class ImportedStyleSheetClient final : public CSSImportFetchClient, public CanMakeCheckedPtr<ImportedStyleSheetClient> {
+        WTF_DEPRECATED_MAKE_FAST_ALLOCATED(ImportedStyleSheetClient);
+        WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(ImportedStyleSheetClient);
     public:
+        OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<ImportedStyleSheetClient>);
         explicit ImportedStyleSheetClient(StyleRuleImport& ownerRule)
             : m_ownerRule(ownerRule)
         { }
         virtual ~ImportedStyleSheetClient() = default;
-        void setCSSStyleSheet(const String& href, const URL& baseURL, ASCIILiteral charset, const CachedCSSStyleSheet* sheet) final
+        void importedSheetAvailable(const String& href, const URL& baseURL, ASCIILiteral charset, const CSSImportFetch& fetch) final
         {
-            m_ownerRule->setCSSStyleSheet(href, baseURL, charset, sheet);
+            m_ownerRule->importedSheetAvailable(href, baseURL, charset, fetch);
         }
 
-        // CachedResourceClient.
+        // AbstractRefCounted.
         void ref() const final { m_ownerRule->ref(); }
         void deref() const final { m_ownerRule->deref(); }
 
@@ -89,19 +92,19 @@ private:
         WeakRef<StyleRuleImport> m_ownerRule;
     };
 
-    void setCSSStyleSheet(const String& href, const URL& baseURL, ASCIILiteral charset, const CachedCSSStyleSheet*);
+    void importedSheetAvailable(const String& href, const URL& baseURL, ASCIILiteral charset, const CSSImportFetch&);
     friend class ImportedStyleSheetClient;
 
     StyleRuleImport(const String& href, MQ::MediaQueryList&&, std::optional<CascadeLayerName>&&, SupportsCondition&&);
 
     StyleSheetContents* m_parentStyleSheet { nullptr };
 
-    ImportedStyleSheetClient m_styleSheetClient;
+    const std::unique_ptr<ImportedStyleSheetClient> m_styleSheetClient;
     String m_strHref;
     MQ::MediaQueryList m_mediaQueries;
     RefPtr<StyleSheetContents> m_styleSheet;
     std::optional<CascadeLayerName> m_cascadeLayerName;
-    CachedResourceHandle<CachedCSSStyleSheet> m_cachedSheet;
+    RefPtr<CSSImportFetch> m_fetch;
     bool m_loading { false };
     SupportsCondition m_supportsCondition;
 };
