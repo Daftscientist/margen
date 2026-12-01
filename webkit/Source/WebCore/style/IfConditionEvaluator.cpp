@@ -120,7 +120,7 @@ MQ::EvaluationResult IfConditionEvaluator::evaluateFeature(const MQ::Feature& fe
             m_referencedAttrTaintedValue = true;
     }
 
-    return feature.schema->evaluate(feature, context);
+    return MQ::evaluateFeatureWithStyle(feature, context);
 }
 
 } // namespace Style

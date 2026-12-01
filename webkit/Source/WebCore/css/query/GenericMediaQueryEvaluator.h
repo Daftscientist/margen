@@ -28,12 +28,25 @@
 #include "CSSValueKeywords.h"
 #include "GenericMediaQueryTypes.h"
 #include "LayoutUnit.h"
+#include <wtf/CheckedPtr.h>
+#include <wtf/WeakRef.h>
 
 namespace WebCore {
 
+class Document;
 class RenderElement;
+class WeakPtrImplWithEventTargetData;
 
 namespace MQ {
+
+struct FeatureEvaluationContext {
+    WeakRef<const Document, WeakPtrImplWithEventTargetData> document;
+    CSSToLengthConversionData conversionData { };
+    CheckedPtr<const RenderElement> renderer { };
+};
+
+// These style entry points also retain both registration TUs in static-library links.
+EvaluationResult evaluateFeatureWithStyle(const Feature&, const FeatureEvaluationContext&);
 
 EvaluationResult evaluateLengthFeature(const Feature&, LayoutUnit, const CSSToLengthConversionData&);
 EvaluationResult evaluateRatioFeature(const Feature&, FloatSize, const CSSToLengthConversionData&);
@@ -110,7 +123,7 @@ EvaluationResult GenericMediaQueryEvaluator<ConcreteEvaluator>::evaluateFeature(
     if (!feature.schema)
         return MQ::EvaluationResult::Unknown;
 
-    return feature.schema->evaluate(feature, context);
+    return evaluateFeatureWithStyle(feature, context);
 }
 
 inline EvaluationResult operator&(EvaluationResult left, EvaluationResult right)
