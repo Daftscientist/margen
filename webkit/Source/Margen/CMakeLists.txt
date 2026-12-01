@@ -25,8 +25,10 @@ set(margen_PRIVATE_INCLUDE_DIRECTORIES
 # Sources shared by the tools. The interaction runtime (editing key bindings, clipboard) is `full` only.
 set(margen_COMMON_SOURCES
     Engine.cpp
+    EngineInteraction.cpp
     FileProvider.cpp
     MargenClients.cpp
+    MargenComposition.cpp
     MargenLoaderStrategy.cpp
     MargenPlatformStrategies.cpp
     RenderPage.cpp
