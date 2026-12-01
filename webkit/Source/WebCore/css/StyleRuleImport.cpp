@@ -22,15 +22,8 @@
 #include "config.h"
 #include "StyleRuleImport.h"
 
-#include "CSSStyleSheet.h"
-#include "Document.h"
-#include "CachedCSSStyleSheet.h"
-#include "CachedResourceRequest.h"
-#include "CachedResourceRequestInitiatorTypes.h"
-#include "ResourceRequester.h"
 #include "MediaList.h"
 #include "MediaQueryParserContext.h"
-#include "SecurityOrigin.h"
 #include "StyleSheetContents.h"
 #include <wtf/StdLibExtras.h>
 
@@ -44,7 +37,7 @@ Ref<StyleRuleImport> StyleRuleImport::create(const String& href, MQ::MediaQueryL
 
 StyleRuleImport::StyleRuleImport(const String& href, MQ::MediaQueryList&& mediaQueries, std::optional<CascadeLayerName>&& cascadeLayerName, SupportsCondition&& supportsCondition)
     : StyleRuleBase(StyleRuleType::Import)
-    , m_styleSheetClient(*this)
+    , m_styleSheetClient(new ImportedStyleSheetClient(*this)) // makeUnique rejects types with ref()/deref()
     , m_strHref(href)
     , m_mediaQueries(WTF::move(mediaQueries))
     , m_cascadeLayerName(WTF::move(cascadeLayerName))
@@ -66,11 +59,14 @@ StyleRuleImport::~StyleRuleImport()
 {
     if (m_styleSheet)
         m_styleSheet->clearOwnerRule();
-    if (m_cachedSheet)
-        protect(m_cachedSheet)->removeClient(protect(m_styleSheetClient));
+    if (m_fetch) {
+        // Stop before the client member dies: the fetch's callback adapter holds a checked reference to it.
+        m_fetch->stop();
+        m_fetch = nullptr;
+    }
 }
 
-void StyleRuleImport::setCSSStyleSheet(const String& href, const URL& baseURL, ASCIILiteral charset, const CachedCSSStyleSheet* cachedStyleSheet)
+void StyleRuleImport::importedSheetAvailable(const String& href, const URL& baseURL, ASCIILiteral charset, const CSSImportFetch& fetch)
 {
     if (m_styleSheet)
         m_styleSheet->clearOwnerRule();
@@ -80,19 +76,19 @@ void StyleRuleImport::setCSSStyleSheet(const String& href, const URL& baseURL, A
     if (!baseURL.isNull())
         context.baseURL = baseURL;
 
-    CheckedPtr<Document> document = m_parentStyleSheet ? m_parentStyleSheet->singleOwnerDocument() : nullptr;
+    CheckedPtr client = m_parentStyleSheet ? m_parentStyleSheet->rootClient() : nullptr;
     m_styleSheet = StyleSheetContents::create(this, href, context);
-    if ((m_parentStyleSheet && m_parentStyleSheet->loadedFromOpaqueSource() == LoadedFromOpaqueSource::Yes) || !cachedStyleSheet->isCORSSameOrigin())
+    if ((m_parentStyleSheet && m_parentStyleSheet->loadedFromOpaqueSource() == LoadedFromOpaqueSource::Yes) || !fetch.isCORSSameOrigin())
         m_styleSheet->setAsLoadedFromOpaqueSource();
 
-    RefPtr securityOrigin = document ? &document->securityOrigin() : nullptr;
-    bool parseSucceeded = protect(m_styleSheet)->parseAuthorStyleSheet(cachedStyleSheet, securityOrigin.get());
+    bool sameOrigin = client && client->isSameOriginRequest(m_styleSheet->baseURL());
+    bool parseSucceeded = protect(m_styleSheet)->parseAuthorStyleSheet(fetch, sameOrigin);
 
     m_loading = false;
 
     if (m_parentStyleSheet) {
         if (parseSucceeded)
-            protect(m_parentStyleSheet)->notifyLoadedSheet(cachedStyleSheet);
+            protect(m_parentStyleSheet)->notifyLoadedSheet(fetch);
         else
             m_parentStyleSheet->setLoadErrorOccured();
         protect(m_parentStyleSheet)->checkLoaded();
@@ -108,11 +104,11 @@ void StyleRuleImport::requestStyleSheet()
 {
     if (!m_parentStyleSheet)
         return;
-    CheckedPtr document = m_parentStyleSheet->singleOwnerDocument();
-    if (!document)
+    CheckedPtr client = m_parentStyleSheet->rootClient();
+    if (!client)
         return;
-    RefPtr host = document->host();
-    if (!host)
+    // Silent when the owner or its document host is gone, before URL resolution and the cycle check.
+    if (!client->canRequestImports())
         return;
 
     URL absURL;
@@ -120,61 +116,30 @@ void StyleRuleImport::requestStyleSheet()
         // use parent styleheet's URL as the base URL
         absURL = URL(m_parentStyleSheet->baseURL(), m_strHref);
     else
-        absURL = document->encodingParseURL(m_strHref);
+        absURL = client->completeURLForImport(m_strHref);
 
     // Check for a cycle in our import chain.  If we encounter a stylesheet
     // in our parent chain with the same URL, then just bail.
     RefPtr rootSheet = m_parentStyleSheet;
     for (RefPtr sheet = m_parentStyleSheet; sheet; sheet = sheet->parentStyleSheet()) {
         if (equalIgnoringFragmentIdentifier(absURL, sheet->baseURL())
-            || equalIgnoringFragmentIdentifier(absURL, document->encodingParseURL(sheet->originalURL())))
+            || equalIgnoringFragmentIdentifier(absURL, client->completeURLForImport(sheet->originalURL())))
             return;
         rootSheet = sheet;
     }
 
-    // FIXME: Skip Content Security Policy check when stylesheet is in a user agent shadow tree.
-    // See <https://bugs.webkit.org/show_bug.cgi?id=146663>.
-    CachedResourceRequest request(WTF::move(absURL), ResourceRequester::defaultOptions(), std::nullopt, String(m_parentStyleSheet->charset()));
-    request.setInitiatorType(cachedResourceRequestInitiatorTypes().css);
-    if (m_cachedSheet)
-        protect(m_cachedSheet)->removeClient(protect(m_styleSheetClient));
-    if (m_parentStyleSheet->isUserStyleSheet()) {
-        ResourceLoaderOptions options {
-            SendCallbackPolicy::DoNotSendCallbacks,
-            ContentSniffingPolicy::SniffContent,
-            DataBufferingPolicy::BufferData,
-            StoredCredentialsPolicy::Use,
-            ClientCredentialPolicy::MayAskClientForCredentials,
-            FetchOptions::Credentials::Include,
-            SecurityCheckPolicy::SkipSecurityCheck,
-            FetchOptions::Mode::NoCors,
-            CertificateInfoPolicy::DoNotIncludeCertificateInfo,
-            ContentSecurityPolicyImposition::SkipPolicyCheck,
-            DefersLoadingPolicy::AllowDefersLoading,
-            CachingPolicy::AllowCaching
-        };
-        options.loadedFromOpaqueSource = m_parentStyleSheet->loadedFromOpaqueSource();
-
-        request.setOptions(WTF::move(options));
-
-        m_cachedSheet = protect(document->resourceRequester())->requestUserCSSStyleSheet(WTF::move(request));
-    } else {
-        auto options = request.options();
-        options.loadedFromOpaqueSource = m_parentStyleSheet->loadedFromOpaqueSource();
-        request.setOptions(WTF::move(options));
-        if (auto result = protect(document->resourceRequester())->requestCSSStyleSheet(WTF::move(request)))
-            m_cachedSheet = WTF::move(result.value());
-        else
-            m_cachedSheet = nullptr;
-    }
-    if (m_cachedSheet) {
+    // The previous fetch is stopped by the request, after it is constructed, where the old code removed its client.
+    CSSImportRequest request { String(m_parentStyleSheet->charset()), m_parentStyleSheet->isUserStyleSheet(), m_parentStyleSheet->loadedFromOpaqueSource() };
+    m_fetch = client->requestImport(WTF::move(absURL), request, *m_styleSheetClient, m_fetch.get());
+    if (m_fetch) {
         // if the import rule is issued dynamically, the sheet may be
         // removed from the pending sheet count, so let the doc know
         // the sheet being imported is pending.
         if (m_parentStyleSheet && m_parentStyleSheet->loadCompleted() && rootSheet == m_parentStyleSheet)
             protect(m_parentStyleSheet)->startLoadingDynamicSheet();
         m_loading = true;
-        protect(m_cachedSheet)->addClient(protect(m_styleSheetClient));
+        // Registers the client; a cache hit calls importedSheetAvailable() right away.
+        protect(m_fetch)->start();
     } else if (m_parentStyleSheet) {
         m_parentStyleSheet->setLoadErrorOccured();
         protect(m_parentStyleSheet)->checkLoaded();
