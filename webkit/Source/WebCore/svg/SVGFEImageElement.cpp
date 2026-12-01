@@ -26,7 +26,7 @@
 #include "CachedImage.h"
 #include "CachedResourceRequest.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentResourceLoader.h"
+#include "DocumentResourceRequester.h"
 #include "FEImage.h"
 #include "Image.h"
 #include "LegacyRenderSVGResource.h"
@@ -84,12 +84,12 @@ void SVGFEImageElement::clearResourceReferences()
 
 void SVGFEImageElement::requestImageResource()
 {
-    ResourceLoaderOptions options = CachedResourceLoader::defaultCachedResourceOptions();
+    ResourceLoaderOptions options = ResourceRequester::defaultOptions();
     options.contentSecurityPolicyImposition = isInUserAgentShadowTree() ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
 
     CachedResourceRequest request(ResourceRequest(protect(document())->encodingParseURL(href())), options);
     request.setInitiator(*this);
-    m_cachedImage = protect(protect(document())->cachedResourceLoader())->requestImage(WTF::move(request)).value_or(nullptr);
+    m_cachedImage = protect(protect(document())->resourceRequester())->requestImage(WTF::move(request)).value_or(nullptr);
 
     if (RefPtr cachedImage = m_cachedImage)
         cachedImage->addClient(*this);

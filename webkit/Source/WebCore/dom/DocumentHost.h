@@ -25,6 +25,7 @@
 #include <WebCore/RenderingUpdateStep.h>
 #include <WebCore/InvalidateContentEventRegionsReason.h>
 #include <WebCore/LinkDecorationFilteringTrigger.h>
+#include <WebCore/NewFrameOpenerPolicy.h>
 #include <WebCore/ReferrerPolicy.h>
 #include <WebCore/SandboxFlags.h>
 #include <pal/SessionID.h>
@@ -38,7 +39,6 @@ enum class AdvancedPrivacyProtections : uint16_t;
 enum class AutoplayPolicy : uint8_t;
 enum class CachePolicy : uint8_t;
 enum class ShouldOpenExternalURLsPolicy : uint8_t;
-enum class NewFrameOpenerPolicy : uint8_t;
 enum class IsMetaRefresh : bool;
 enum class VisibilityState : bool;
 enum class UserInterfaceLayoutDirection : bool;
@@ -56,6 +56,9 @@ enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
 class Element; class Event; class FormSubmission; class HTMLFrameOwnerElement; class HTMLImageElement;
 class AnimationTimelinesController;
+class RenderWidget;
+class Page;
+enum class DocumentClass : uint16_t;
 class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
@@ -185,6 +188,13 @@ public:
     virtual void didFinishLoadingImageForSVGImage(SVGImageElement&) = 0;
     virtual void updateIsPlayingMedia() = 0;
     virtual MediaProducerMutedStateFlags mutedState() const = 0;
+
+    // --- SVG frame and page facts ---
+    virtual RenderWidget* ownerRenderer() const = 0;
+    virtual void setPageZoomFactor(float scale) = 0;
+    virtual bool topDocumentHasDocumentClass(DocumentClass documentClass) const = 0;
+    virtual bool isSVGImageDocument() const = 0;
+    virtual bool shouldThrottleSVGAnimations() const = 0;
 
     // --- console ---
     virtual void addConsoleMessage(MessageSource, MessageLevel, const String&) = 0;
