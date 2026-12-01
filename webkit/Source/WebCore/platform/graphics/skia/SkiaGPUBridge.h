@@ -5,7 +5,11 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <WebCore/PlatformExportMacros.h>
+#include <wtf/Compiler.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkRefCnt.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 #include <wtf/Forward.h>
 class GrDirectContext;
 class GrContextThreadSafeProxy;

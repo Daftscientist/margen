@@ -3,6 +3,7 @@
 
 #pragma once
 #include <WebCore/GlyphBufferMembers.h>
+#include <WebCore/PlatformExportMacros.h>
 #include <cstdint>
 #include <memory>
 #include <span>

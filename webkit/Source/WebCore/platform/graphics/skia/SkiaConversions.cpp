@@ -14,10 +14,12 @@
 #include "NativeImage.h"
 #include "SharedBuffer.h"
 #include "TransformationMatrix.h"
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkColorSpace.h>
 #include <skia/core/SkData.h>
 #include <skia/core/SkImage.h>
 #include <skia/core/SkShader.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 namespace WebCore {
 SkRect skRect(const FloatRect& value) { return value; }
 FloatRect floatRect(const SkRect& value) { return value; }

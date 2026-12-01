@@ -2,11 +2,15 @@
 // Copyright (c) 2026 Margen contributors
 
 #pragma once
+#include <WebCore/PlatformExportMacros.h>
+#include <wtf/Compiler.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_BEGIN
 #include <skia/core/SkColor.h>
 #include <skia/core/SkM44.h>
 #include <skia/core/SkMatrix.h>
 #include <skia/core/SkRRect.h>
 #include <skia/core/SkRefCnt.h>
+WTF_IGNORE_WARNINGS_IN_THIRD_PARTY_CODE_END
 class SkColorSpace;
 class SkData;
 class SkImage;
