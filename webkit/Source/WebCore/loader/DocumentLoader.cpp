@@ -909,8 +909,12 @@ void DocumentLoader::responseReceived(ResourceResponse&& response, CompletionHan
         Vector<Ref<SecurityOrigin>> ancestorOrigins;
         if (frame) {
             for (RefPtr current = frame->tree().parent(); current; current = current->tree().parent()) {
-                if (RefPtr localFrame = dynamicDowncast<LocalFrame>(*current))
-                    ancestorOrigins.append(Ref { protect(localFrame->document())->securityOrigin() });
+                if (RefPtr localFrame = dynamicDowncast<LocalFrame>(*current)) {
+                    // An ancestor being set up or torn down may have no document; the old walk only ran
+                    // with a CSP present, so never dereference a null document here.
+                    if (RefPtr ancestorDocument = localFrame->document())
+                        ancestorOrigins.append(Ref { ancestorDocument->securityOrigin() });
+                }
             }
         }
         if (frame && !contentSecurityPolicy.allowFrameAncestors(ancestorOrigins, url)) {

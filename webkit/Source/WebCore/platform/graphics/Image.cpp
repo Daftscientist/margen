@@ -39,6 +39,7 @@
 #include "SharedBuffer.h"
 #include "Timer.h"
 #include <math.h>
+#include <atomic>
 #include <wtf/CompletionHandler.h>
 #include <wtf/MainThread.h>
 #include <wtf/StdLibExtras.h>
@@ -97,11 +98,11 @@ static bool isPDFResource(const String& mimeType, const URL& url)
     return MIMETypeRegistry::isPDFMIMEType(mimeType);
 }
 
-static Image::SVGImageCreator svgImageCreator;
+static std::atomic<Image::SVGImageCreator> svgImageCreator { nullptr };
 
 void Image::setSVGImageCreator(SVGImageCreator creator)
 {
-    svgImageCreator = creator;
+    svgImageCreator.store(creator, std::memory_order_release);
 }
 
 RefPtr<Image> Image::create(ImageObserver& observer)
@@ -111,8 +112,10 @@ RefPtr<Image> Image::create(ImageObserver& observer)
     ASSERT(isMainThread());
 
     auto mimeType = observer.mimeType();
-    if (mimeType == "image/svg+xml"_s)
-        return svgImageCreator ? svgImageCreator(&observer) : nullptr;
+    if (mimeType == "image/svg+xml"_s) {
+        auto creator = svgImageCreator.load(std::memory_order_acquire);
+        return creator ? creator(&observer) : nullptr;
+    }
 
     auto url = observer.sourceUrl();
     if (isPDFResource(mimeType, url)) {

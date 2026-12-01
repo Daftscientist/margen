@@ -1029,12 +1029,12 @@ void RenderView::updatePlayStateForAllAnimations(const IntRect& visibleRect)
 
             bool hasPausedAnimation = renderElement.hasPausedImageAnimations();
             RefPtr image = cachedImage->image();
-            if (RefPtr svgImage = image; svgImage && svgImage->isSVGImage()) {
+            if (image && image->isSVGImage()) {
                 if (shouldAnimate && hasPausedAnimation) {
-                    svgImage->resumeAnimation();
+                    image->resumeAnimation();
                     removeRendererWithPausedImageAnimations(renderElement, *cachedImage);
                 } else if (!hasPausedAnimation) {
-                    svgImage->stopAnimation();
+                    image->stopAnimation();
                     addRendererWithPausedImageAnimations(renderElement, *cachedImage);
                 }
             } else if (image && image->isAnimated()) {

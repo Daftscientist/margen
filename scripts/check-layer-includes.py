@@ -27,6 +27,8 @@ RECLASSIFIED = {'VisualViewport', 'Screen', 'UserStyleSheet'}
 # Shared model definition for the include gate and decision-record validation.
 MODEL_DIRECTORIES = {'editing': MODEL}
 # Z-C: page-free DOM policy models; Z-D relocates this directory.
+# page/csp/ is classified as a DOM model as a whole directory (Z-C, PR #20). Every file in it was checked
+# page-free; Z-D moves it to dom/csp and drops this prefix. New page/csp headers need a decision row.
 MODEL_PREFIXES = ('page/csp/',)
 
 
