@@ -27,6 +27,8 @@
 #include "config.h"
 #include "ReplaceSelectionCommand.h"
 
+#include "PageRuntimeServicesProvider.h"
+
 #include "AXObjectCache.h"
 #include "ApplyStyleCommand.h"
 #include "BeforeTextInsertedEvent.h"

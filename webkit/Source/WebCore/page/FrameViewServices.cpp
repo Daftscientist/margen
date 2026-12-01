@@ -403,6 +403,13 @@ float FrameViewServices::pageScaleFactor() const
 {
     return protectedPage()->pageScaleFactor();
 }
+std::optional<float> FrameViewServices::pageScaleFactorIfPresent() const
+{
+    RefPtr page = m_view.frame().page();
+    if (!page)
+        return std::nullopt;
+    return page->pageScaleFactor();
+}
 float FrameViewServices::zoomedOutPageScaleFactor() const
 {
     return protectedPage()->zoomedOutPageScaleFactor();
@@ -757,6 +764,45 @@ void FrameViewServices::logFilledVisibleFreshTile(unsigned blankPixelCount)
 RemoteFrame* NODELETE RenderWidget::remoteFrame() const
 {
     return dynamicDowncast<RemoteFrame>(frameOwnerElement().contentFrame());
+}
+BrowsingContext& FrameViewServices::browsingContext() const { return m_view.frame(); }
+FrameView* FrameViewServices::parentFrameViewIncludingRemote() const
+{
+    RefPtr parent = m_view.frame().parent();
+    return parent ? parent->virtualView() : nullptr;
+}
+RenderView* FrameViewServices::renderView() const
+{
+    auto* view = localView();
+    return view ? view->renderView() : nullptr;
+}
+LayoutRect FrameViewServices::layoutViewportRectIncludingObscuredInsets() const
+{
+    auto* view = localView();
+    ASSERT(view);
+    return view->layoutViewportRectIncludingObscuredInsets();
+}
+FloatRect FrameViewServices::absoluteToClientRect(FloatRect rect, std::optional<float> zoom) const
+{
+    auto* view = localView();
+    ASSERT(view);
+    return view->absoluteToClientRect(rect, zoom);
+}
+std::optional<LayoutRect> FrameViewServices::visibleRectOfChild(const BrowsingContext& context) const
+{
+    return m_view.visibleRectOfChild(static_cast<const Frame&>(context));
+}
+LayoutPoint FrameViewServices::childFrameOwnerContentBoxLocation(const BrowsingContext& context) const
+{
+    return m_view.childFrameOwnerContentBoxLocation(static_cast<const Frame&>(context));
+}
+TransformationMatrix FrameViewServices::childFrameOwnerToRootContentTransform(const BrowsingContext& context) const
+{
+    return m_view.childFrameOwnerToRootContentTransform(static_cast<const Frame&>(context));
+}
+TransformationMatrix FrameViewServices::absoluteToChildFrameOwnerLocalTransform(const BrowsingContext& context) const
+{
+    return m_view.absoluteToChildFrameOwnerLocalTransform(static_cast<const Frame&>(context));
 }
 
 LocalFrameViewLayoutContext& FrameViewServices::layoutContext()

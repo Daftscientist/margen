@@ -29,6 +29,8 @@
 
 namespace WebCore {
 
+class DocumentHost;
+
 struct DOMMatrix2DInit;
 class SMILTimeContainer;
 class SVGAngle;
@@ -146,7 +148,7 @@ private:
     void didMoveToNewDocument(Document& oldDocument, Document& newDocument) override;
 
     AffineTransform localCoordinateSpaceTransform(CTMScope) const override;
-    RefPtr<LocalFrame> frameForCurrentScale() const;
+    RefPtr<DocumentHost> hostForCurrentScale() const;
     Ref<NodeList> collectIntersectionOrEnclosureList(SVGRect&, SVGElement*, bool (*checkFunction)(SVGElement&, SVGRect&));
 
     FloatSize computeCurrentViewportSizeExcludingZoom() const;

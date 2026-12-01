@@ -87,6 +87,16 @@ void DocumentEditingController::setCaretRectNeedsUpdate()
 {
     m_selection->setCaretRectNeedsUpdate();
 }
+void DocumentEditingController::setSelection(const VisibleSelection& selection)
+{
+    m_selection->setSelection(selection);
+}
+
+void DocumentEditingController::clearSelection()
+{
+    m_selection->clear();
+}
+
 bool DocumentEditingController::isFocusedAndActive() const
 {
     return m_selection->isFocusedAndActive();
@@ -250,6 +260,11 @@ const FrameSelection& Document::selection() const { return DocumentEditingContro
 Editor& Document::editor() { return DocumentEditingController::from(*this).editor(); }
 const Editor& Document::editor() const { return DocumentEditingController::from(*this).editor(); }
 Editor& Document::ensureEditor() { return editor(); }
+
+bool DocumentEditingController::defaultParagraphSeparatorIsDiv() const
+{
+    return editor().defaultParagraphSeparator() == EditorParagraphSeparator::div;
+}
 bool DocumentEditingController::hasTextManipulationController() const
 {
     return m_document.textManipulationControllerIfExists();

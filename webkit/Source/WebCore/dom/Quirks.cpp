@@ -26,25 +26,18 @@
 #include "config.h"
 #include "Quirks.h"
 
-#include "AccessibilityObject.h"
-#include "AccessibilityRole.h"
 #include "Attr.h"
 #include "ContainerNodeInlines.h"
-#include "Cookie.h"
-#include "CookieJar.h"
 #include "DNS.h"
 #include "DatasetDOMStringMap.h"
 #include "DeprecatedGlobalSettings.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
+#include "DocumentHost.h"
+#include "ResourceResponse.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementInlines.h"
 #include "ElementTargetingTypes.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLArticleElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLCollection.h"
@@ -55,14 +48,10 @@
 #include "HTMLTextAreaElement.h"
 #include "KeyframeEffect.h"
 #include "LayoutUnit.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MouseEvent.h"
 #include "NodeRenderStyle.h"
 #include "OrganizationStorageAccessPromptQuirk.h"
-#include "Page.h"
 #include "QuirksData.h"
 #include "RegistrableDomain.h"
 #include "RenderView.h"
@@ -78,11 +67,26 @@
 #include "UserAgent.h"
 #include "UserContentTypes.h"
 #include "UserScriptTypes.h"
+#include <wtf/CompletionHandler.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
 #if PLATFORM(IOS_FAMILY)
 #include <pal/system/ios/UserInterfaceIdiom.h>
+#endif
+
+#if PLATFORM(IOS_FAMILY) || ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
+#include "AccessibilityObject.h"
+#include "AccessibilityRole.h"
+#include "DocumentLoader.h"
+#include "DocumentPage.h"
+#include "DocumentView.h"
+#include "FrameDestructionObserverInlines.h"
+#include "FrameLoader.h"
+#include "LocalDOMWindow.h"
+#include "LocalFrameInlines.h"
+#include "LocalFrameView.h"
+#include "Page.h"
 #endif
 
 #if PLATFORM(COCOA)
@@ -149,22 +153,6 @@ static constexpr auto ceacBeforeUnloadFixScript = R"js((function() {
         return origAEL.apply(this, arguments);
     };
 })();)js"_s;
-
-static inline OptionSet<AutoplayQuirk> NODELETE allowedAutoplayQuirks(Document& document)
-{
-    auto* loader = document.loader();
-    if (!loader)
-        return { };
-
-    return loader->allowedAutoplayQuirks();
-}
-
-static inline OptionSet<AutoplayQuirk> NODELETE allowedAutoplayQuirks(Document* document)
-{
-    if (!document)
-        return { };
-    return allowedAutoplayQuirks(*document);
-}
 
 static HashMap<RegistrableDomain, String>& NODELETE updatableStorageAccessUserAgentStringQuirks()
 {
@@ -266,10 +254,12 @@ bool Quirks::needsAutoplayPlayPauseEvents() const
         return true;
 
     Ref document = *m_document;
-    if (allowedAutoplayQuirks(document).contains(AutoplayQuirk::SynthesizedPauseEvents))
+    if (auto* host = document->boundHost(); host && host->document() == document.ptr() && host->synthesizesAutoplayPauseEvents())
         return true;
 
-    return allowedAutoplayQuirks(document->mainFrameDocument()).contains(AutoplayQuirk::SynthesizedPauseEvents);
+    RefPtr mainDocument = document->mainFrameDocument();
+    auto* mainHost = mainDocument ? mainDocument->boundHost() : nullptr;
+    return mainHost && mainHost->document() == mainDocument.get() && mainHost->synthesizesAutoplayPauseEvents();
 }
 
 // netflix.com https://bugs.webkit.org/show_bug.cgi?id=173030
@@ -292,7 +282,8 @@ bool Quirks::needsPerDocumentAutoplayBehavior() const
 #if PLATFORM(MAC)
     Ref document = *m_document;
     ASSERT(document->isTopDocument());
-    return allowedAutoplayQuirks(document).contains(AutoplayQuirk::PerDocumentAutoplayBehavior);
+    auto* host = document->boundHost();
+    return host && host->document() == document.ptr() && host->usesPerDocumentAutoplayBehavior();
 #else
     return m_quirksData.isNetflix || m_quirksData.isNBA;
 #endif
@@ -1159,8 +1150,10 @@ bool Quirks::shouldBypassBackForwardCache() const
     // because it changes the opacity of its body to 0 when navigating away and fails to restore the original opacity
     // when coming back from the back/forward cache (e.g. in 'pageshow' event handler). See <rdar://problem/56996057>.
     if (m_quirksData.isVimeo && topDocumentURL().protocolIs("https"_s)) {
-        if (RefPtr documentLoader = document->frame() ? document->frame()->loader().documentLoader() : nullptr)
-            return documentLoader->response().cacheControlContainsNoStore();
+        if (auto* host = document->boundHost()) {
+            if (auto* response = host->currentDocumentResponse())
+                return response->cacheControlContainsNoStore();
+        }
     }
 
     // Spinner issue from image search for bing.com.
@@ -1172,7 +1165,7 @@ bool Quirks::shouldBypassBackForwardCache() const
 
     // Login issue on bankofamerica.com (rdar://104938789).
     if (m_quirksData.isBankOfAmerica) {
-        if (RefPtr window = document->window()) {
+        if (RefPtr window = document->windowEventTarget()) {
             if (window->hasEventListeners(eventNames().unloadEvent)) {
                 static MainThreadNeverDestroyed<const AtomString> signInId("signIn"_s);
                 static MainThreadNeverDestroyed<const AtomString> loadingClass("loading"_s);
@@ -1212,7 +1205,7 @@ bool Quirks::shouldBypassAsyncScriptDeferring() const
 bool Quirks::shouldMakeEventListenerPassive(const EventTarget& eventTarget, const EventTypeInfo& eventType)
 {
     auto eventTargetIsRoot = [](const EventTarget& eventTarget) {
-        if (is<LocalDOMWindow>(eventTarget))
+        if (eventTarget.isLocalWindowEventTarget())
             return true;
 
         if (auto* node = dynamicDowncast<Node>(eventTarget)) {
@@ -1860,8 +1853,8 @@ bool Quirks::needsConsistentQueryParameterFilteringQuirk(const URL& url) const
     bool enableQuirk = m_document->settings().consistentQueryParameterFilteringInternalQuirkEnabled()
         && needsConsistentQueryParameterFilteringInternal(lowercaseURL);
 
-    if (RefPtr page = m_document->page())
-        enableQuirk |= page->requiresConsistentPrivacyQuirkForDomain(url);
+    if (auto* host = m_document->pageHost())
+        enableQuirk |= host->requiresConsistentPrivacyQuirkForDomain(url);
 
     if (enableQuirk && !wasLoggedOnce) {
         RELEASE_LOG(Loading, "Quirks::needsConsistentQueryParameterFilteringQuirk: Enabling consistent privacy protections");
@@ -2410,14 +2403,14 @@ void Quirks::clearLogoutSurvivingIdentityCookiesIfNeeded(const URL& fetchURL, in
     if (!document)
         return;
 
-    RefPtr page = document->page();
-    if (!page)
+    RefPtr host = document->pageHost();
+    if (!host)
         return;
 
     auto& documentURL = document->url();
     static constexpr std::array cookiesToDelete = { "__ssid"_s, "__cf_bm"_s, "anthropic-device-id"_s, "lastActiveOrg"_s, "activitySessionId"_s };
     for (auto& cookieName : cookiesToDelete)
-        page->cookieJar().deleteCookie(*document, documentURL, cookieName, [] { });
+        host->deleteCookie(*document, documentURL, cookieName, [] { });
 }
 
 bool Quirks::needsCustomUserAgentData() const

@@ -585,7 +585,7 @@ public:
     static bool shouldServeInitialCachedFrame();
 #endif
 
-    const Element* rootAXEditableElement(const Node*);
+    const Element* rootAXEditableElement(const Node*) final;
     bool elementIsTextControl(const Element&);
 
     AccessibilityObject* objectForID(const AXID id) const { return m_objects.get(id); }

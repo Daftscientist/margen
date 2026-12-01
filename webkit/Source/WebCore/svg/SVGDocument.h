@@ -32,6 +32,7 @@ class SVGDocument final : public XMLDocument {
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGDocument);
 public:
     static Ref<SVGDocument> create(LocalFrame*, const Settings&, const URL&);
+    static Ref<SVGDocument> create(HostConstruction, DocumentHost*, const Settings&, const URL&);
 
     ~SVGDocument();
 
@@ -40,14 +41,19 @@ public:
     void updatePan(const FloatPoint& position) const;
 
 private:
-    SVGDocument(LocalFrame*, const Settings&, const URL&);
+    SVGDocument(HostConstruction, DocumentHost*, const Settings&, const URL&);
 
     FloatSize m_panningOffset;
 };
 
 inline Ref<SVGDocument> SVGDocument::create(LocalFrame* frame, const Settings& settings, const URL& url)
 {
-    Ref document = adoptRef(*new SVGDocument(frame, settings, url));
+    return create(HostConstruction { }, DocumentServicesProvider::current().hostForFrame(frame), settings, url);
+}
+
+inline Ref<SVGDocument> SVGDocument::create(HostConstruction tag, DocumentHost* host, const Settings& settings, const URL& url)
+{
+    Ref document = adoptRef(*new SVGDocument(tag, host, settings, url));
     document->addToContextsMap();
     return document;
 }

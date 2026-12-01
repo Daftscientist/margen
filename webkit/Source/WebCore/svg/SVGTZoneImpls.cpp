@@ -30,7 +30,6 @@
 #include "SVGAnimatedPropertyPairAnimatorImpl.h"
 #include "SVGDecoratedProperty.h"
 #include "SVGElementRareData.h"
-#include "SVGImageClients.h"
 #include "SVGPathByteStream.h"
 #include "SVGPathConsumer.h"
 #include "SVGPathSource.h"
@@ -61,7 +60,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGAnimatedStringAnimator);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGAnimatedTransformListAnimator);
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGElementRareData);
-WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGImageChromeClient);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGLengthAnimator);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGPathByteStream);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGPathConsumer);

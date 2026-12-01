@@ -55,6 +55,7 @@
 #include "SVGForeignObjectElement.h"
 #include "SVGImageClients.h"
 #include "SVGImageElement.h"
+#include "SVGImageForContainer.h"
 #include "SVGSVGElement.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
@@ -67,6 +68,8 @@
 #endif
 
 namespace WebCore {
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGImageChromeClient);
 
 SVGImage::SVGImage(ImageObserver* observer)
     : Image(observer)
@@ -620,6 +623,20 @@ bool SVGImage::isDataDecodable(const Settings& settings, std::span<const uint8_t
     Ref document = SVGDocument::create(nullptr, settings, URL { });
     document->setMarkupUnsafe(String::fromUTF8(data), { });
     return document->hasSVGRootNode();
+}
+
+SVGDocument* SVGImage::svgDocument() const
+{
+    RefPtr page = m_page;
+    if (!page)
+        return nullptr;
+    RefPtr frame = page->localMainFrame();
+    return frame ? dynamicDowncast<SVGDocument>(frame->document()) : nullptr;
+}
+
+RefPtr<Image> SVGImage::createForContainer(const FloatSize& size, float zoom, const URL& url)
+{
+    return SVGImageForContainer::create(this, size, zoom, url);
 }
 
 }

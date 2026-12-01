@@ -29,14 +29,14 @@
 
 #include "ContainerNodeInlines.h"
 #include "DOMMatrix2DInit.h"
-#include "DocumentPage.h"
+#include "DocumentEditing.h"
+#include "DocumentHost.h"
 #include "ElementIterator.h"
 #include "EventNames.h"
-#include "FrameSelection.h"
 #include "LegacyRenderSVGResource.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LegacyRenderSVGViewportContainer.h"
-#include "LocalFrame.h"
+#include "LocalFrameViewBase.h"
 #include "NodeName.h"
 #include "RenderBoxInlines.h"
 #include "RenderObjectInlines.h"
@@ -44,11 +44,11 @@
 #include "RenderSVGRoot.h"
 #include "RenderSVGViewportContainer.h"
 #include "RenderView.h"
+#include "RenderWidget.h"
 #include "SMILTimeContainer.h"
 #include "SVGAngle.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGLength.h"
 #include "SVGMatrix.h"
 #include "SVGNumber.h"
@@ -60,6 +60,7 @@
 #include "SVGViewSpec.h"
 #include "Settings.h"
 #include "StaticNodeList.h"
+#include "StyleEnvironment.h"
 #include "TransformState.h"
 #include "TreeScopeInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
@@ -120,29 +121,29 @@ SVGViewSpec& SVGSVGElement::currentView()
     return *m_viewSpec;
 }
 
-RefPtr<LocalFrame> SVGSVGElement::frameForCurrentScale() const
+RefPtr<DocumentHost> SVGSVGElement::hostForCurrentScale() const
 {
     // The behavior of currentScale() is undefined when we're dealing with non-standalone SVG documents.
     // If the document is embedded, the scaling is handled by the host renderer.
     if (!isConnected() || !isOutermostSVGSVGElement() || document().documentElement() != this)
         return nullptr;
-    RefPtr frame = document().frame();
-    return frame && frame->isMainFrame() ? frame : nullptr;
+    RefPtr host = document().boundHost();
+    return host && host->isMainFrame() ? host : nullptr;
 }
 
 float SVGSVGElement::currentScale() const
 {
     // When asking from inside an embedded SVG document, a scale value of 1 seems reasonable, as it doesn't
     // know anything about the parent scale.
-    auto frame = frameForCurrentScale();
-    return frame ? frame->pageZoomFactor() : 1;
+    auto host = hostForCurrentScale();
+    return host ? host->styleEnvironment().pageZoomFactor() : 1;
 }
 
 void SVGSVGElement::setCurrentScale(float scale)
 {
     ASSERT(std::isfinite(scale));
-    if (auto frame = frameForCurrentScale())
-        frame->setPageZoomFactor(scale);
+    if (auto host = hostForCurrentScale())
+        host->setPageZoomFactor(scale);
 }
 
 void SVGSVGElement::setCurrentTranslate(const FloatPoint& translation)
@@ -221,8 +222,8 @@ void SVGSVGElement::svgAttributeChanged(const QualifiedName& attrName)
             if (CheckedPtr renderer = this->renderer()) {
                 if (isEmbeddedThroughFrameContainingSVGDocument(*renderer)) {
                     protect(renderer->view())->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
-                    if (RefPtr frame = document().frame()) {
-                        if (CheckedPtr ownerRenderer = frame->ownerRenderer())
+                    if (RefPtr host = document().boundHost()) {
+                        if (CheckedPtr ownerRenderer = host->ownerRenderer())
                             ownerRenderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
                     }
                 }
@@ -258,8 +259,8 @@ void SVGSVGElement::svgAttributeChanged(const QualifiedName& attrName)
         // FIXME: try to get rid of this custom handling of embedded SVG invalidation, maybe through abstraction.
         if (CheckedPtr renderer = this->renderer()) {
             if (isEmbeddedThroughFrameContainingSVGDocument(*renderer)) {
-                if (RefPtr frame = document().frame()) {
-                    if (CheckedPtr ownerRenderer = frame->ownerRenderer())
+                if (RefPtr host = document().boundHost()) {
+                    if (CheckedPtr ownerRenderer = host->ownerRenderer())
                         ownerRenderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
                 }
             }
@@ -320,8 +321,9 @@ bool SVGSVGElement::checkEnclosure(Ref<SVGElement>&& element, SVGRect& rect)
 
 void SVGSVGElement::deselectAll()
 {
-    if (RefPtr frame = document().frame())
-        protect(frame->selection())->clear();
+    // Protect the bound frame across selection callbacks, including during page detachment.
+    if (RefPtr host = document().boundHost())
+        document().editing().clearSelection();
 }
 
 Ref<SVGNumber> SVGSVGElement::createSVGNumber()
@@ -450,7 +452,7 @@ AffineTransform SVGSVGElement::localCoordinateSpaceTransform(CTMScope mode) cons
             }
 
             // Subtract scroll offset in screen space (adjust e/f directly).
-            if (RefPtr view = document().view()) {
+            if (RefPtr view = document().frameView()) {
                 LayoutPoint scrollPosition = view->scrollPosition();
                 scrollPosition.scale(1 / pageZoomFactor);
                 transform.setE(transform.e() - scrollPosition.x().toDouble());
@@ -539,7 +541,8 @@ void SVGSVGElement::unpauseAnimations()
 
 bool SVGSVGElement::resumePausedAnimationsIfNeeded(const IntRect& visibleRect)
 {
-    bool animationEnabled = document().page() ? document().page()->imageAnimationEnabled() : true;
+    auto* pageHost = document().pageHost();
+    bool animationEnabled = pageHost ? pageHost->styleEnvironment().imageAnimationEnabled() : true;
     if (!animationEnabled || !renderer() || !renderer()->isVisibleInDocumentRect(visibleRect))
         return false;
 
@@ -588,7 +591,8 @@ bool SVGSVGElement::hasTransformRelatedAttributes() const
 
 static bool isEmbeddedThroughSVGImage(const SVGSVGElement& element)
 {
-    return element.document().documentElement() == &element && isInSVGImage(&element);
+    auto* pageHost = element.document().pageHost();
+    return element.document().documentElement() == &element && pageHost && pageHost->isSVGImageDocument();
 }
 
 FloatRect SVGSVGElement::currentViewBoxRect() const
