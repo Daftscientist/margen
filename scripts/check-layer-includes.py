@@ -26,7 +26,8 @@ MODEL = {'Position', 'PositionIterator', 'PositionInlines', 'VisiblePosition', '
 RECLASSIFIED = {'VisualViewport', 'Screen', 'UserStyleSheet'}
 # Shared model definition for the include gate and decision-record validation.
 MODEL_DIRECTORIES = {'editing': MODEL}
-MODEL_PREFIXES = ()
+# Z-C: page-free DOM policy models; Z-D relocates this directory.
+MODEL_PREFIXES = ('page/csp/',)
 
 
 def is_model(name):
