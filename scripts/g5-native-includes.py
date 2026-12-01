@@ -104,6 +104,32 @@ def reserved_owner(path, patterns=None):
     return None
 
 
+def declared_outputs(owners, doc=DOC, core=CORE):
+    """Packages add only their own namespaced outputs; base rows stay exclusive."""
+    result = {}
+    packages = {owner.lower() for owner in owners.values()}
+    for manifest in sorted((doc / 'g5/owned').glob('*.txt')):
+        package = manifest.stem
+        if package not in packages or package != package.lower():
+            raise ValueError('unknown output package: ' + package)
+        entries = [line.split('#', 1)[0].strip() for line in manifest.read_text().splitlines()]
+        entries = [line for line in entries if line]
+        if not entries:
+            raise ValueError('empty package output manifest: ' + str(manifest))
+        prefixes = (f'rendering/stage/{package}/', f'layout/algorithms/g5/{package}/',
+                    f'paint/g5/{package}/')
+        for entry in entries:
+            path = Path(entry)
+            if (path.is_absolute() or '..' in path.parts or path.as_posix() != entry
+                    or not entry.startswith(prefixes) or not (core / path).is_file()
+                    or not (core / path).resolve().is_relative_to(core.resolve())):
+                raise ValueError(f'invalid/foreign package output: {package}: {entry}')
+            if entry in owners or entry in result:
+                raise ValueError('duplicate output ownership: ' + entry)
+            result[entry] = package
+    return result
+
+
 def ownership():
     rows = list(csv.DictReader((DOC / 'G5-ownership.tsv').open(), delimiter='\t'))
     owners = {}
@@ -111,30 +137,50 @@ def ownership():
         if row['path'] in owners:
             raise ValueError('duplicate ownership: ' + row['path'])
         owners[row['path']] = row['owner']
+    outputs = declared_outputs(owners, DOC, CORE)
+    owners.update(outputs)
     stages = {}
     for path in sorted((DOC / 'g5').glob('*-stages.tsv')):
+        fragment = path.name.removesuffix('-stages.tsv')
+        seen = set()
         for row in csv.DictReader(path.open(), delimiter='\t'):
             p = row['path']
-            owner = row['package']
-            if p not in owners or owners[p].lower() != owner.lower():
+            owner = row['package'].lower()
+            if p not in owners or owners[p].lower() != owner:
                 raise ValueError(f'unowned/foreign stage row: {p}: {owner}')
+            if fragment != 'p0' and fragment != owner or p in outputs and fragment != owner:
+                raise ValueError(f'foreign stage fragment: {path.name}: {p}')
+            if p in seen:
+                raise ValueError('duplicate stage claim: ' + p)
+            seen.add(p)
             if row['stage'] not in {'rendertree', 'boxlayout', 'paint', 'compose', 'support', 'mixed'}:
                 raise ValueError(f'invalid stage: {row}')
             re.compile(row['symbol_regex'])
-            if p in stages and path.name != 'p0-stages.tsv':
-                # Explicit family output replaces P0's unsplit inventory.
+            if p not in stages or fragment != 'p0':
+                # Only the exclusive owner's fragment can replace the baseline.
                 stages[p] = row
-            elif p not in stages:
-                stages[p] = row
-    current = {p.relative_to(CORE).as_posix() for top in ('rendering', 'layout') for p in (CORE / top).rglob('*') if p.is_file() and p.suffix in CPP | {'.h'}}
-    # A new file another gate creates in a reserved path is foreign-owned until
-    # G5 R classifies it; it never silently becomes a G5 native input.
+    current = {p.relative_to(CORE).as_posix()
+               for top in ('rendering', 'layout', 'paint/g5')
+               for p in (CORE / top).rglob('*') if p.is_file() and p.suffix in CPP | {'.h'}}
     missing = {p for p in current - owners.keys() if not reserved_owner(p)}
     if missing:
         raise ValueError('unclassified rendering/layout files: ' + ', '.join(sorted(missing)))
     if set(owners) - stages.keys():
         raise ValueError('ownership without stage: ' + ', '.join(sorted(set(owners) - stages.keys())))
     return owners, stages
+
+
+def include_inputs(manifests, owners, stages, package=None):
+    files = {(stage, path) for stage, paths in manifests.items() for path in paths}
+    declared = {path for _, path in files}
+    for path, row in stages.items():
+        if path not in declared and row['stage'] in {'rendertree', 'boxlayout'}:
+            files.add((row['stage'], path))
+    files = sorted((stage, path) for stage, path in files
+                   if not package or owners[path].lower() == package.lower())
+    if not files:
+        raise ValueError('empty package/source selection: ' + str(package))
+    return files
 
 
 def ninja_records(build):
@@ -169,7 +215,7 @@ def compiled_ownership(build, owners, stages, records):
     seen = set()
     for obj, deps in records.items():
         inputs = sorted({n for d in deps if (n := source_name(d)) and Path(n).suffix in CPP})
-        relevant = [n for n in inputs if n.startswith(('rendering/', 'layout/'))]
+        relevant = [n for n in inputs if n.startswith(('rendering/', 'layout/', 'paint/g5/'))]
         if not relevant:
             continue
         foreign = [n for n in relevant if n not in owners and reserved_owner(n)]
@@ -240,9 +286,7 @@ def includes(args, mf=None, own=None, records=None):
     mapper = header_mapper(build)
     g1 = load_module(ROOT / 'scripts/check-layer-includes.py', 'g5_g1_data_policy')
     data_policy = g1.load_allow(ROOT / 'scripts/layer-includes-allow.txt')
-    files = [(s,p) for s,paths in mf.items() for p in paths if not args.package or owners[p].lower() == args.package.lower()]
-    if not files:
-        raise ValueError('empty package/source selection: ' + str(args.package))
+    files = include_inputs(mf, owners, stages, args.package)
     def classify(path, stage):
         categories = []
         if g1.forbidden(path, data_policy): categories.append('P')
@@ -473,6 +517,7 @@ def link_gate(args):
 
 
 def self_test():
+    global DOC, CORE
     # Critical fail-closed paths use tiny graphs and real compiler-owned shapes.
     g={'node_obj':[0,1,1], 'node_size':[4,8,16], 'edges':{0:[1]}, 'defs':{}, 'obj_init':{1:[2]}}
     assert traverse(g,[0])['bytes']==12
@@ -526,10 +571,52 @@ def self_test():
                 expect_error(manifests, 'bad manifest ' + repr(rt))
         finally:
             SOURCES = saved
+
+    # Real package-owned declarations work without changing the central table.
+    with tempfile.TemporaryDirectory(prefix='g5-owned-test-') as tmp:
+        tmp = Path(tmp)
+        saved_doc, saved_core = DOC, CORE
+        try:
+            DOC, CORE = tmp / 'docs', tmp / 'WebCore'
+            (DOC / 'g5/owned').mkdir(parents=True)
+            (CORE / 'rendering').mkdir(parents=True)
+            (CORE / 'rendering/A.cpp').write_text('int a;')
+            new = 'layout/algorithms/g5/b1/RenderBoxLayout.cpp'
+            (CORE / new).parent.mkdir(parents=True)
+            (CORE / new).write_text('int b;')
+            (DOC / 'G5-ownership.tsv').write_text('owner\tpath\nb1\trendering/A.cpp\n')
+            (DOC / 'g5/p0-reservations.json').write_text('{"G3": ["dom/"]}')
+            header = 'package\tpath\tstage\tsymbol_regex\tevidence\n'
+            (DOC / 'g5/p0-stages.tsv').write_text(header + 'b1\trendering/A.cpp\tmixed\t.*\tbaseline\n')
+            manifest = DOC / 'g5/owned/b1.txt'
+            fragment = DOC / 'g5/b1-stages.tsv'
+            manifest.write_text(new + '\n')
+            fragment.write_text(header + f'b1\t{new}\tboxlayout\t.*\tpackage output\n')
+            owners, stages = ownership()
+            assert owners[new] == 'b1' and stages[new]['stage'] == 'boxlayout'
+            assert include_inputs({'rendertree': ['rendering/A.cpp']}, owners, stages, 'b1') == [
+                ('boxlayout', new), ('rendertree', 'rendering/A.cpp')]
+            assert compiled_ownership(tmp, owners, stages, {'new.o': [CORE / new]})['compiled_sources'] == 1
+            fragment.unlink()
+            expect_error(ownership, 'declared output without family stage')
+            fragment.write_text(header + f'b1\t{new}\tboxlayout\t.*\toutput\n' * 2)
+            expect_error(ownership, 'duplicate stage claim')
+            fragment.write_text(header + f'b1\t{new}\tboxlayout\t.*\toutput\n')
+            manifest.write_text(new + '\n' + new + '\n')
+            expect_error(ownership, 'duplicate output claim')
+            manifest.write_text('layout/algorithms/g5/f/Foreign.cpp\n')
+            expect_error(ownership, 'foreign output namespace')
+            manifest.write_text('../escape.cpp\n')
+            expect_error(ownership, 'escaping output')
+            manifest.write_text('rendering/A.cpp\n')
+            expect_error(ownership, 'central ownership override')
+        finally:
+            DOC, CORE = saved_doc, saved_core
     assert reserved_owner('rendering/updating/ElementRendererFactory+Element.cpp') == 'G3'
     assert reserved_owner('rendering/RenderObject.cpp') is None
     print('G5 tooling unit checks GREEN: empty/missing/forbidden roots, init-only upper edge, cap exhaustion, '
-          'stale graph, mixed unified inputs, foreign file in a stage bundle, empty/upper/duplicate/escaping manifests')
+          'stale graph, mixed unified inputs, foreign file in a stage bundle, empty/upper/duplicate/escaping manifests, '
+          'package output declarations, include/compiled coverage, foreign/duplicate/missing-stage claims')
 
 
 def main():
