@@ -58,6 +58,7 @@
 #include "StyleCachedImage.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StyleImageCreation.h"
 #include "StyleCrossfadeImage.h"
 #include "StyleCursorImage.h"
 #include "StyleCustomPropertyRegistry.h"
@@ -126,25 +127,25 @@ bool BuilderState::useSVGZoomRulesForLength() const
 RefPtr<Image> BuilderState::createStyleImage(const CSSValue& value) const
 {
     if (auto* imageValue = dynamicDowncast<CSSImageValue>(value))
-        return imageValue->createStyleImage(*this);
+        return Style::createStyleImage(*imageValue, *this);
     if (auto* imageSetValue = dynamicDowncast<CSSImageSetValue>(value))
-        return imageSetValue->createStyleImage(*this);
+        return Style::createStyleImage(*imageSetValue, *this);
     if (auto* imageValue = dynamicDowncast<CSSCursorImageValue>(value))
-        return imageValue->createStyleImage(*this);
+        return Style::createStyleImage(*imageValue, *this);
     if (auto* imageValue = dynamicDowncast<CSSNamedImageValue>(value))
-        return imageValue->createStyleImage(*this);
+        return Style::createStyleImage(*imageValue, *this);
     if (auto* crossfadeValue = dynamicDowncast<CSSCrossfadeValue>(value))
-        return crossfadeValue->createStyleImage(*this);
+        return Style::createStyleImage(*crossfadeValue, *this);
     if (auto* filterImageValue = dynamicDowncast<CSSFilterImageValue>(value))
-        return filterImageValue->createStyleImage(*this);
+        return Style::createStyleImage(*filterImageValue, *this);
     if (auto* gradientValue = dynamicDowncast<CSSGradientValue>(value))
-        return gradientValue->createStyleImage(*this);
+        return Style::createStyleImage(*gradientValue, *this);
     if (auto* colorImageValue = dynamicDowncast<CSSColorImageValue>(value))
-        return colorImageValue->createStyleImage(*this);
+        return Style::createStyleImage(*colorImageValue, *this);
     if (auto* lightDarkImageValue = dynamicDowncast<CSSLightDarkImageValue>(value))
-        return lightDarkImageValue->createStyleImage(*this);
+        return Style::createStyleImage(*lightDarkImageValue, *this);
     if (auto* paintImageValue = dynamicDowncast<CSSPaintImageValue>(value))
-        return paintImageValue->createStyleImage(*this);
+        return Style::createStyleImage(*paintImageValue, *this);
     return nullptr;
 }
 

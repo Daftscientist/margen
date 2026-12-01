@@ -28,7 +28,6 @@
 #include "CSSPaintImageValue.h"
 
 #include "CSSVariableData.h"
-#include "StylePaintImage.h"
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -51,11 +50,6 @@ String CSSPaintImageValue::customCSSText(const CSS::SerializationContext& contex
     CSS::serializationForCSS(builder, context, m_name);
     builder.append(')');
     return builder.toString();
-}
-
-RefPtr<Style::Image> CSSPaintImageValue::createStyleImage(const Style::BuilderState& state) const
-{
-    return Style::PaintImage::create(Style::toStyle(m_name, state), m_arguments);
 }
 
 } // namespace WebCore

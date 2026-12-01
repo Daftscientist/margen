@@ -25,9 +25,6 @@
 
 #include "CSSImageValue.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
-#include "StyleBuilderState.h"
-#include "StyleCursorImage.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 #include <wtf/text/MakeString.h>
 #include <wtf/text/WTFString.h>
 
@@ -67,19 +64,6 @@ bool CSSCursorImageValue::equals(const CSSCursorImageValue& other) const
 {
     return compareCSSValue(m_imageValue, other.m_imageValue)
         && m_hotSpot == other.m_hotSpot;
-}
-
-RefPtr<Style::CursorImage> CSSCursorImageValue::createStyleImage(const Style::BuilderState& state) const
-{
-    auto styleImage = state.createStyleImage(m_imageValue.get());
-    if (!styleImage)
-        return nullptr;
-
-    return Style::CursorImage::create(
-        styleImage.releaseNonNull(),
-        Style::toStyle(m_hotSpot, state),
-        Style::toStyle(m_originalURL, state)
-    );
 }
 
 } // namespace WebCore

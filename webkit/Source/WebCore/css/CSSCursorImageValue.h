@@ -27,12 +27,6 @@
 
 namespace WebCore {
 
-namespace Style {
-class BuilderState;
-class CursorImage;
-class Image;
-}
-
 class CSSCursorImageValue final : public CSSValue {
 public:
     using HotSpot = SpaceSeparatedPoint<CSS::Number<>>;
@@ -41,6 +35,8 @@ public:
     static Ref<CSSCursorImageValue> NODELETE create(Ref<CSSValue>&& imageValue, std::optional<HotSpot>&&, CSS::URL&&);
     ~CSSCursorImageValue();
 
+    const CSSValue& imageValue() const LIFETIME_BOUND { return m_imageValue; }
+    const std::optional<HotSpot>& hotSpot() const LIFETIME_BOUND { return m_hotSpot; }
     const CSS::URL& originalURL() const LIFETIME_BOUND { return m_originalURL; }
 
     String customCSSText(const CSS::SerializationContext&) const;
@@ -50,8 +46,6 @@ public:
     {
         return func(m_imageValue.get());
     }
-
-    RefPtr<Style::CursorImage> createStyleImage(const Style::BuilderState&) const;
 
 private:
     CSSCursorImageValue(Ref<CSSValue>&& imageValue, std::optional<HotSpot>&&, CSS::URL&&);

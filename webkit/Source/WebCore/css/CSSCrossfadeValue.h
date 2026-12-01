@@ -31,11 +31,6 @@
 
 namespace WebCore {
 
-namespace Style {
-class BuilderState;
-class Image;
-}
-
 class CSSCrossfadeValue final : public CSSValue {
 public:
     using Progress = CSS::NumberOrPercentageResolvedToNumber<CSS::ClosedUnitRangeClampBoth, CSS::ClosedPercentageRangeClampBoth>;
@@ -50,7 +45,9 @@ public:
     String customCSSText(const CSS::SerializationContext&) const;
     bool isPrefixed() const { return m_isPrefixed; }
 
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
+    const CSSValue& fromValueOrNone() const LIFETIME_BOUND { return m_fromValueOrNone; }
+    const CSSValue& toValueOrNone() const LIFETIME_BOUND { return m_toValueOrNone; }
+    const Progress& progress() const LIFETIME_BOUND { return m_progress; }
 
     IterationStatus customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>& func) const
     {

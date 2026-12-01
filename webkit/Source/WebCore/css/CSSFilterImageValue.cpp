@@ -30,8 +30,6 @@
 
 #include "CSSPrimitiveNumericTypes+CSSValueVisitation.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
-#include "StyleBuilderState.h"
-#include "StyleFilterImage.h"
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {
@@ -67,14 +65,6 @@ IterationStatus CSSFilterImageValue::customVisitChildren(NOESCAPE const Function
     if (CSS::visitCSSValueChildren(func, m_filter) == IterationStatus::Done)
         return IterationStatus::Done;
     return IterationStatus::Continue;
-}
-
-RefPtr<Style::Image> CSSFilterImageValue::createStyleImage(const Style::BuilderState& state) const
-{
-    return Style::FilterImage::create(
-        state.createStyleImage(m_imageValueOrNone),
-        Style::toStyle(m_filter, state)
-    );
 }
 
 } // namespace WebCore

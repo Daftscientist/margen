@@ -125,19 +125,42 @@ struct FontCache::FontDataCaches {
 
 WTF_MAKE_STRUCT_TZONE_ALLOCATED_IMPL(FontCache::FontDataCaches);
 
+// The per-thread slot of the font cache. It invalidates the cache before the thread's data is destroyed.
+class FontCacheThreadGlobalSlot final : public ThreadGlobalSlot {
+    WTF_MAKE_TZONE_ALLOCATED(FontCacheThreadGlobalSlot);
+public:
+    static constexpr ThreadGlobalSlotKind threadGlobalSlotKind = ThreadGlobalSlotKind::FontCache;
+    static std::unique_ptr<ThreadGlobalSlot> createThreadGlobalSlot() { return makeUnique<FontCacheThreadGlobalSlot>(); }
+
+    FontCache& fontCache() LIFETIME_BOUND { return *m_fontCache; }
+
+private:
+    void threadWillExit() final
+    {
+        if (CheckedPtr fontCache = m_fontCache.get())
+            fontCache->invalidate();
+    }
+
+    std::unique_ptr<FontCache> m_fontCache { makeUnique<FontCache>() };
+};
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(FontCacheThreadGlobalSlot);
+
 FontCache& FontCache::forCurrentThread()
 {
-    return threadGlobalDataSingleton().fontCache();
+    return threadGlobalSlot<FontCacheThreadGlobalSlot>(threadGlobalDataSingleton()).fontCache();
 }
 
 FontCache* FontCache::forCurrentThreadIfExists()
 {
-    return threadGlobalDataSingleton().fontCacheIfExists();
+    auto* slot = threadGlobalDataSingleton().slotIfExists(ThreadGlobalSlotKind::FontCache);
+    return slot ? &static_cast<FontCacheThreadGlobalSlot&>(*slot).fontCache() : nullptr;
 }
 
 FontCache* FontCache::forCurrentThreadIfNotDestroyed()
 {
-    return threadGlobalDataSingleton().fontCacheIfNotDestroyed();
+    auto& threadData = threadGlobalDataSingleton();
+    return threadData.isDestroyed() ? nullptr : &forCurrentThread();
 }
 
 FontCache::FontCache()
