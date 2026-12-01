@@ -175,4 +175,10 @@ private:
 
 WEBCORE_EXPORT bool isDraggableLink(const Element&);
 
+// Frame-dependent drag image factories (page layer; defined in page/DragController.cpp).
+WEBCORE_EXPORT DragImageRef createDragImageForNode(LocalFrame&, Node&);
+WEBCORE_EXPORT DragImageData createDragImageForSelection(LocalFrame&, bool forceBlackText = false);
+WEBCORE_EXPORT DragImageRef createDragImageForRange(LocalFrame&, const SimpleRange&, bool forceBlackText = false);
+DragImageRef createDragImageForImage(LocalFrame&, Node&, IntRect& imageRect, IntRect& elementRect);
+
 } // namespace WebCore

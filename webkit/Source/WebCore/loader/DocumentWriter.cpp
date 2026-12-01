@@ -105,9 +105,9 @@ Ref<Document> DocumentWriter::createDocument(const URL& url, std::optional<Scrip
         return SinkDocument::create(frame, url);
 
     if (!frameLoader->client().hasHTMLView())
-        return Document::createNonRenderedPlaceholder(frame, url);
+        return Document::createNonRenderedPlaceholder(frame->services(), frame->settings(), url);
 
-    return DOMImplementation::createDocument(m_mimeType, frame.ptr(), frame->settings(), url, documentIdentifier);
+    return DOMImplementation::createDocument(XMLDocument::HostConstruction { }, m_mimeType, &frame->services(), frame->settings(), url, documentIdentifier);
 }
 
 bool DocumentWriter::begin(const URL& urlReference, std::optional<ScriptExecutionContextIdentifier> documentIdentifier, const NavigationAction* triggeringAction)

@@ -34,10 +34,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/ResourceRequester.h
     css/StyleEnvironment.h
     dom/DocumentHost.h
+    dom/DocumentLoadFacts.h
     dom/DocumentUIClient.h
     dom/DocumentInteraction.h
     dom/DocumentEditing.h
     dom/AXNotificationSink.h
+    dom/EditableRootWalk.h
     dom/WindowServices.h
     dom/BrowsingContext.h
     dom/DocumentServicesProvider.h
@@ -1095,6 +1097,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/SystemPreviewInfo.h
     page/TextAnimationTypes.h
     page/TextDirectionSubmenuInclusionBehavior.h
+    page/TextIndicatorCreation.h
     page/TranslationContextMenuInfo.h
     page/UserContentTypes.h
     page/UserContentURLPattern.h

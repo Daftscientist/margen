@@ -43,6 +43,7 @@
 #include "SimpleRange.h"
 #include "StaticRange.h"
 #include "TextIndicator.h"
+#include "TextIndicatorCreation.h"
 #include "TextIterator.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/UUID.h>
@@ -281,7 +282,7 @@ bool AppHighlightStorage::attemptToRestoreHighlightAndScroll(AppHighlightRangeDa
     protect(document->appHighlightRegistry())->addAnnotationHighlightWithRange(StaticRange::create(*range));
 
     if (scroll == ScrollToHighlight::Yes) {
-        auto textIndicator = TextIndicator::createWithRange(range.value(), { TextIndicatorOption::DoNotClipToVisibleRect }, WebCore::TextIndicatorPresentationTransition::Bounce);
+        auto textIndicator = createTextIndicatorWithRange(range.value(), { TextIndicatorOption::DoNotClipToVisibleRect }, WebCore::TextIndicatorPresentationTransition::Bounce);
         if (textIndicator)
             m_document->page()->chrome().client().setTextIndicator(WTF::move(textIndicator));
 

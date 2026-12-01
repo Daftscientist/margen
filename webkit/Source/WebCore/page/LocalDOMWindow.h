@@ -287,7 +287,7 @@ public:
     bool hasTouchOrGestureEventListeners() const { return m_touchAndGestureEventListenerCount > 0; }
 #endif
 
-    void willDetachDocumentFromFrame() final;
+    void willDetachDocumentFromFrame();
     void willDestroyCachedFrame();
 
     void enableSuddenTermination();

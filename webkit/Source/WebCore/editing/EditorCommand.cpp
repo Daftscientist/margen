@@ -273,7 +273,7 @@ static bool executeCut(LocalFrame& frame, Event*, EditorCommandSource source, co
     Ref editor = frame.editor();
     bool couldCut = editor->canCut();
     if (source == EditorCommandSource::MenuOrKeyBinding) {
-        UserTypingGestureIndicator typingGestureIndicator(frame);
+        UserTypingGestureIndicator typingGestureIndicator(frame.document());
         editor->cut(Editor::FromMenuOrKeyBinding::Yes);
     } else
         editor->cut();
@@ -301,7 +301,7 @@ static bool executeDelete(LocalFrame& frame, Event*, EditorCommandSource source,
     switch (source) {
     case EditorCommandSource::MenuOrKeyBinding: {
         // Doesn't modify the text if the current selection isn't a range.
-        UserTypingGestureIndicator typingGestureIndicator(frame);
+        UserTypingGestureIndicator typingGestureIndicator(frame.document());
         protect(frame.editor())->performDelete();
         return true;
     }
@@ -914,7 +914,7 @@ static bool executeToggleOverwrite(LocalFrame& frame, Event*, EditorCommandSourc
 static bool executePaste(LocalFrame& frame, Event*, EditorCommandSource source, const String&)
 {
     if (source == EditorCommandSource::MenuOrKeyBinding) {
-        UserTypingGestureIndicator typingGestureIndicator(frame);
+        UserTypingGestureIndicator typingGestureIndicator(frame.document());
         protect(frame.editor())->paste(Editor::FromMenuOrKeyBinding::Yes);
         return true;
     }
@@ -929,7 +929,7 @@ static bool executePaste(LocalFrame& frame, Event*, EditorCommandSource source, 
 static bool executePasteFont(LocalFrame& frame, Event*, EditorCommandSource source, const String&)
 {
     if (source == EditorCommandSource::MenuOrKeyBinding) {
-        UserTypingGestureIndicator typingGestureIndicator(frame);
+        UserTypingGestureIndicator typingGestureIndicator(frame.document());
         protect(frame.editor())->pasteFont(Editor::FromMenuOrKeyBinding::Yes);
         return true;
     }
@@ -950,7 +950,7 @@ static bool executePasteGlobalSelection(LocalFrame& frame, Event*, EditorCommand
         return false;
 
     ASSERT_UNUSED(source, source == EditorCommandSource::MenuOrKeyBinding);
-    UserTypingGestureIndicator typingGestureIndicator(frame);
+    UserTypingGestureIndicator typingGestureIndicator(frame.document());
     frame.editor().paste(*Pasteboard::createForGlobalSelection(PagePasteboardContext::create(frame.pageID())));
     return true;
 }
@@ -960,7 +960,7 @@ static bool executePasteGlobalSelection(LocalFrame& frame, Event*, EditorCommand
 static bool executePasteAndMatchStyle(LocalFrame& frame, Event*, EditorCommandSource source, const String&)
 {
     if (source == EditorCommandSource::MenuOrKeyBinding) {
-        UserTypingGestureIndicator typingGestureIndicator(frame);
+        UserTypingGestureIndicator typingGestureIndicator(frame.document());
         protect(frame.editor())->pasteAsPlainText(Editor::FromMenuOrKeyBinding::Yes);
         return true;
     }
@@ -975,7 +975,7 @@ static bool executePasteAndMatchStyle(LocalFrame& frame, Event*, EditorCommandSo
 static bool executePasteAsPlainText(LocalFrame& frame, Event*, EditorCommandSource source, const String&)
 {
     if (source == EditorCommandSource::MenuOrKeyBinding) {
-        UserTypingGestureIndicator typingGestureIndicator(frame);
+        UserTypingGestureIndicator typingGestureIndicator(frame.document());
         protect(frame.editor())->pasteAsPlainText(Editor::FromMenuOrKeyBinding::Yes);
         return true;
     }
@@ -990,7 +990,7 @@ static bool executePasteAsPlainText(LocalFrame& frame, Event*, EditorCommandSour
 static bool executePasteAsQuotation(LocalFrame& frame, Event*, EditorCommandSource source, const String&)
 {
     if (source == EditorCommandSource::MenuOrKeyBinding) {
-        UserTypingGestureIndicator typingGestureIndicator(frame);
+        UserTypingGestureIndicator typingGestureIndicator(frame.document());
         protect(frame.editor())->pasteAsQuotation(Editor::FromMenuOrKeyBinding::Yes);
         return true;
     }

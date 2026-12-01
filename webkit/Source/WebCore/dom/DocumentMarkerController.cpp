@@ -199,7 +199,7 @@ void DocumentMarkerController::filterMarkers(const SimpleRange& range, NOESCAPE 
 
 static void updateRenderedRectsForMarker(RenderedDocumentMarker& marker, Node& node)
 {
-    ASSERT(!node.document().frameView() || !node.document().frameView()->host().needsLayout());
+    ASSERT(!node.document().frameView() || !node.document().frameView()->needsLayout());
     marker.setUnclippedAbsoluteRects(boundingBoxes(RenderObject::absoluteTextQuads(makeSimpleRange(node, marker), RenderObject::BoundingRectBehavior::UseSelectionHeight)));
 }
 

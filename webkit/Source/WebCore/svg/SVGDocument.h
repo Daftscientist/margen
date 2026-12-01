@@ -31,7 +31,6 @@ class SVGDocument final : public XMLDocument {
     WTF_MAKE_TZONE_ALLOCATED(SVGDocument);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGDocument);
 public:
-    static Ref<SVGDocument> create(LocalFrame*, const Settings&, const URL&);
     static Ref<SVGDocument> create(HostConstruction, DocumentHost*, const Settings&, const URL&);
 
     ~SVGDocument();
@@ -45,11 +44,6 @@ private:
 
     FloatSize m_panningOffset;
 };
-
-inline Ref<SVGDocument> SVGDocument::create(LocalFrame* frame, const Settings& settings, const URL& url)
-{
-    return create(HostConstruction { }, DocumentServicesProvider::current().hostForFrame(frame), settings, url);
-}
 
 inline Ref<SVGDocument> SVGDocument::create(HostConstruction tag, DocumentHost* host, const Settings& settings, const URL& url)
 {

@@ -45,7 +45,6 @@ public:
     WEBCORE_EXPORT static Ref<CSSStyleSheet> createCSSStyleSheet(const String& title, const String& media);
 
     static Ref<Document> createDocument(XMLDocument::HostConstruction, const String& contentType, DocumentHost*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier> = std::nullopt);
-    static Ref<Document> createDocument(const String& contentType, LocalFrame*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier> = std::nullopt);
 
 private:
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;

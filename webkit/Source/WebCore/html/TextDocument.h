@@ -33,15 +33,14 @@ class TextDocument final : public HTMLDocument {
     WTF_MAKE_TZONE_ALLOCATED(TextDocument);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(TextDocument);
 public:
-    static Ref<TextDocument> create(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
+    static Ref<TextDocument> create(HostConstruction tag, DocumentHost* host, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
     {
-        auto document = adoptRef(*new TextDocument(frame, settings, url, identifier));
+        auto document = adoptRef(*new TextDocument(tag, host, settings, url, identifier));
         document->addToContextsMap();
         return document;
     }
 
 private:
-    TextDocument(LocalFrame*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>);
     TextDocument(HostConstruction, DocumentHost*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>);
     
     Ref<DocumentParser> createParser() override;

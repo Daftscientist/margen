@@ -32,12 +32,9 @@ public:
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
-    LocalFrameViewBase* rootFrameView() const final;
     LocalFrameViewBase* parentFrameView() const final;
-    LocalFrameViewBase* localMainFrameView() const final;
     RenderWidget* ownerRenderer() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
-    void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const final;
 #if ENABLE(FULLSCREEN_API)
     Document* outermostFullscreenDocument() const final;
     Element* fullscreenElement(Document&) const final;
@@ -139,7 +136,6 @@ public:
     bool hasDocumentOverlays() const final;
     GraphicsLayer* layerWithDocumentOverlays() final;
     ScrollingNodeRegistry* scrollingNodeRegistry() const final;
-    PerformanceLoggingClient* performanceLoggingClient() const final;
     DebugOverlayVisibility debugOverlayVisibility() const final;
     void logFilledVisibleFreshTile(unsigned blankPixelCount) final;
     void ensureScrollbarsController(ScrollableArea& arg0, bool arg1) const final;
@@ -158,30 +154,8 @@ public:
     std::optional<SimpleRange> rangeForPoint(const IntPoint& arg0) final;
 
     // Local document view operations; P6 owns their implementation extraction.
-    LocalFrameViewLayoutContext& layoutContext() final;
-    bool isPainting() const final;
-    bool needsLayout() const final;
-    void willRecalcStyle() final;
-    void styleAndRenderTreeDidChange() final;
-    void viewportContentsChanged() final;
-    void updateBaseBackgroundColorIfNecessary() final;
-    void flushAnyPendingPostLayoutTasks() final;
-    void willDestroyRenderTree() final;
-    void didDestroyRenderTree() final;
     void fireLayoutRelatedMilestonesIfNeeded() final;
-    bool isVisuallyNonEmpty() const final;
-    bool hasEverPainted() const final;
-    const WeakHashSet<ScrollableArea>* scrollableAreas() const final;
-    const WeakHashSet<ScrollableArea>* scrollableAreasForAnimatedScroll() const final;
-    void adjustScrollAnchoringPositionForScrollableAreas() final;
-    ScrollableArea* scrollableAreaForNode(ContainerNode& node) final;
-    void invalidateScrollbarsForAllScrollableAreas() final;
     void setIsInWindow(bool value) final;
-    float absoluteToDocumentScaleFactor(std::optional<float> zoom) const final;
-    FloatSize documentToClientOffset() const final;
-    FloatRect absoluteToDocumentRect(FloatRect rect, std::optional<float> zoom) const final;
-    FloatRect documentToClientRect(FloatRect rect) const final;
-    bool isTransparent() const final;
     void updateLayoutAndStyleIfNeededRecursive(OptionSet<LayoutOptions> = { }) final;
 private:
     Ref<Page> protectedPage() const;

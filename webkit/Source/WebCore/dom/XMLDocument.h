@@ -36,11 +36,6 @@ class XMLDocument : public Document {
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(XMLDocument);
 public:
     using Document::HostConstruction;
-    static Ref<XMLDocument> create(LocalFrame* frame, const Settings& settings, const URL& url)
-    {
-        return create(HostConstruction { }, DocumentServicesProvider::current().hostForFrame(frame), settings, url);
-    }
-
     static Ref<XMLDocument> create(HostConstruction tag, DocumentHost* host, const Settings& settings, const URL& url)
     {
         auto document = adoptRef(*new XMLDocument(tag, host, settings, url, { DocumentClass::XML }));
@@ -52,16 +47,9 @@ public:
 
     ~XMLDocument();
 
-    WEBCORE_EXPORT static Ref<XMLDocument> createXHTML(LocalFrame*, const Settings&, const URL&);
-
 protected:
     XMLDocument(HostConstruction tag, DocumentHost* host, const Settings& settings, const URL& url, DocumentClasses documentClasses = { })
         : Document(tag, host, settings, url, documentClasses | DocumentClasses(DocumentClass::XML))
-    {
-    }
-
-    XMLDocument(LocalFrame* frame, const Settings& settings, const URL& url, DocumentClasses documentClasses = { })
-        : Document(frame, settings, url, documentClasses | DocumentClasses(DocumentClass::XML))
     {
     }
 };

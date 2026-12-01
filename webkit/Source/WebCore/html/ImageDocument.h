@@ -38,9 +38,9 @@ class ImageDocument final : public HTMLDocument {
     WTF_MAKE_TZONE_ALLOCATED(ImageDocument);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(ImageDocument);
 public:
-    static Ref<ImageDocument> create(LocalFrame& frame, const URL& url)
+    static Ref<ImageDocument> create(DocumentHost& host, const Settings& settings, const URL& url)
     {
-        Ref document = adoptRef(*new ImageDocument(frame, url));
+        Ref document = adoptRef(*new ImageDocument(host, settings, url));
         document->addToContextsMap();
         return document;
     }
@@ -57,7 +57,6 @@ public:
 #endif
 
 private:
-    ImageDocument(LocalFrame&, const URL&);
     ImageDocument(DocumentHost&, const Settings&, const URL&);
 
     Ref<DocumentParser> createParser() override;
