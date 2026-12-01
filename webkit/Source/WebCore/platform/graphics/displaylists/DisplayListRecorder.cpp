@@ -85,8 +85,9 @@ void Recorder::didUpdateSingleState(GraphicsContextState& state, GraphicsContext
     state.didApplyChanges();
 }
 
-bool Recorder::decomposeDrawGlyphsIfNeeded(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& localAnchor, FontSmoothingMode smoothingMode)
+bool Recorder::decomposeDrawGlyphsIfNeeded(const PaintFont& paintFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& localAnchor, FontSmoothingMode smoothingMode)
 {
+    const auto& font = downcast<Font>(paintFont);
 #if USE(CORE_TEXT)
     if (m_drawGlyphsMode == DrawGlyphsMode::Deconstruct) {
         if (!m_drawGlyphsRecorder)

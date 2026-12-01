@@ -126,6 +126,8 @@ public:
     SkPaint createFillPaint() const;
     SkPaint createStrokePaint() const;
 
+    void drawGlyphs(const PaintFont&, std::span<const GlyphBufferGlyph>, std::span<const GlyphBufferAdvance>, const FloatPoint&, FontSmoothingMode) final;
+    void drawPreparedGlyphRun(const PreparedGlyphRun&, const FloatPoint&) final;
     void drawSkiaText(const sk_sp<SkTextBlob>&, SkScalar, SkScalar, bool, bool);
 
 private:

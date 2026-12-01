@@ -1,0 +1,134 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+
+#include "config.h"
+#include "SkiaPaintBackend.h"
+#include "SkiaGPUBridge.h"
+#include "ControlFactory.h"
+#include "FilterEffect.h"
+#include "FilterRenderingMode.h"
+#include "Font.h"
+#include "Gradient.h"
+#include "GraphicsContextSkia.h"
+#include "GraphicsLayer.h"
+#include "ImageBuffer.h"
+#include "ImageBufferDisplayListBackend.h"
+#include "ImageBufferSkiaUnacceleratedBackend.h"
+#include "PathSkia.h"
+#include "PathStream.h"
+#include "PreparedGlyphRun.h"
+#if USE(MARGEN_GPU)
+#include "ImageBufferSkiaAcceleratedBackend.h"
+#include "SkiaSerializedImageBuffer.h"
+#endif
+#include <wtf/NeverDestroyed.h>
+#include <wtf/ThreadSafeRefCounted.h>
+#include <wtf/TZoneMallocInlines.h>
+#include <wtf/text/TextStream.h>
+namespace WebCore {
+namespace {
+class SkiaPreparedGlyphRun final : public PreparedGlyphRun, public ThreadSafeRefCounted<SkiaPreparedGlyphRun> {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(SkiaPreparedGlyphRun);
+public:
+    SkiaPreparedGlyphRun(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothing)
+        : m_blob(font.buildTextBlob(glyphs, advances, smoothing))
+        , m_smoothing(smoothing)
+        , m_length(glyphs.size())
+        , m_antialias(font.enableAntialiasing(smoothing))
+        , m_vertical(font.platformData().orientation() == FontOrientation::Vertical)
+    { }
+    void ref() const final { ThreadSafeRefCounted::ref(); }
+    void deref() const final { ThreadSafeRefCounted::deref(); }
+    void replay(GraphicsContext& context, const FloatPoint& anchor) const final
+    {
+        if (m_blob)
+            static_cast<GraphicsContextSkia&>(context).drawSkiaText(m_blob, SkFloatToScalar(anchor.x()), SkFloatToScalar(anchor.y()), m_antialias, m_vertical);
+    }
+    void dump(TextStream& stream) const final
+    {
+        stream.dumpProperty("font-smoothing-mode"_s, m_smoothing);
+        stream.dumpProperty("length"_s, m_length);
+    }
+private:
+    sk_sp<SkTextBlob> m_blob;
+    FontSmoothingMode m_smoothing;
+    size_t m_length;
+    bool m_antialias;
+    bool m_vertical;
+};
+}
+RefPtr<ImageBuffer> SkiaPaintBackend::createImageBuffer(const FloatSize& size, RenderingMode mode, RenderingPurpose purpose, float scale, const DestinationColorSpace& colorSpace, ImageBufferFormat format, const ImageBufferCreationContext& creationContext)
+{
+    switch (mode) {
+    case RenderingMode::Accelerated:
+#if USE(MARGEN_GPU)
+        if (auto buffer = ImageBuffer::create<ImageBufferSkiaAcceleratedBackend>(size, scale, colorSpace, format, purpose, creationContext))
+            return buffer;
+#endif
+        [[fallthrough]];
+    case RenderingMode::Unaccelerated:
+        return ImageBuffer::create<ImageBufferSkiaUnacceleratedBackend>(size, scale, colorSpace, format, purpose, creationContext);
+    case RenderingMode::PDFDocument:
+        return nullptr;
+    case RenderingMode::DisplayList:
+        return ImageBuffer::create<ImageBufferDisplayListBackend>(size, scale, colorSpace, format, purpose, creationContext);
+    }
+    ASSERT_NOT_REACHED();
+    return nullptr;
+}
+std::unique_ptr<SerializedImageBuffer> SkiaPaintBackend::serialize(ImageBuffer& buffer)
+{
+#if USE(MARGEN_GPU)
+    return makeUnique<SkiaSerializedImageBuffer>(buffer);
+#else
+    return nullptr;
+#endif
+}
+Ref<PathImpl> SkiaPaintBackend::createPlatformPathImpl() { return PathSkia::create(); }
+Ref<PathImpl> SkiaPaintBackend::createPlatformPathImpl(const PathStream& stream) { return PathSkia::create(stream.segments()); }
+void SkiaPaintBackend::fillGradient(Gradient& gradient, GraphicsContext& context, const FloatRect& rect) { gradient.fill(context, rect); }
+std::unique_ptr<FilterEffectApplier> SkiaPaintBackend::createFilterEffectApplier(const FilterEffect& effect, FilterRenderingMode mode)
+{
+    if (mode == FilterRenderingMode::Accelerated)
+        return effect.createAcceleratedApplier();
+    ASSERT(mode == FilterRenderingMode::Software);
+    return effect.createSoftwareApplier();
+}
+Ref<PreparedGlyphRun> SkiaPaintBackend::prepareGlyphRun(const PaintFont& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothing)
+{
+    return adoptRef(*new SkiaPreparedGlyphRun(downcast<Font>(font), glyphs, advances, smoothing));
+}
+Ref<GraphicsLayer> SkiaPaintBackend::createGraphicsLayer(GraphicsLayerType type, GraphicsLayerClient& client) { return GraphicsLayer::create(nullptr, client, type); }
+Ref<ControlFactory> SkiaPaintBackend::createControlFactory() { return ControlFactory::create(); }
+static std::unique_ptr<SkiaGPUBridge>& installedGPUBridge()
+{
+    static NeverDestroyed<std::unique_ptr<SkiaGPUBridge>> bridge;
+    return bridge.get();
+}
+void installSkiaGPUBridge(std::unique_ptr<SkiaGPUBridge>&& bridge)
+{
+    RELEASE_ASSERT(bridge);
+    auto& installed = installedGPUBridge();
+    if (installed) {
+        RELEASE_ASSERT(installed.get() == bridge.get());
+        bridge.release();
+        return;
+    }
+    installed = WTF::move(bridge);
+}
+SkiaGPUBridge* skiaGPUBridge() { return installedGPUBridge().get(); }
+void installSkiaPaintBackend()
+{
+    // Function-local initialization is shared by the static and explicit startup paths.
+    static PaintBackend* installed = [] {
+        std::unique_ptr<PaintBackend> backend(new SkiaPaintBackend);
+        auto* pointer = backend.get();
+        installPaintBackend(WTF::move(backend));
+        return pointer;
+    }();
+    RELEASE_ASSERT(&paintBackend() == installed);
+}
+namespace {
+const bool didInstallSkiaPaintBackend = [] { installSkiaPaintBackend(); return true; }();
+}
+}

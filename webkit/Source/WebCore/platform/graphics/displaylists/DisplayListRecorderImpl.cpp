@@ -194,8 +194,9 @@ void RecorderImpl::drawFilteredImageBuffer(ImageBuffer* sourceImage, const Float
     m_items.append(DrawFilteredImageBuffer(sourceImage, sourceImageRect, filter));
 }
 
-void RecorderImpl::drawGlyphs(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& localAnchor, FontSmoothingMode smoothingMode)
+void RecorderImpl::drawGlyphs(const PaintFont& paintFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& localAnchor, FontSmoothingMode smoothingMode)
 {
+    const auto& font = downcast<Font>(paintFont);
     if (decomposeDrawGlyphsIfNeeded(font, glyphs, advances, localAnchor, smoothingMode))
         return;
 
@@ -209,8 +210,9 @@ void RecorderImpl::drawGlyphs(const Font& font, std::span<const GlyphBufferGlyph
     drawGlyphsImmediate(font, glyphs, advances, localAnchor, smoothingMode);
 }
 
-void RecorderImpl::drawGlyphsImmediate(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& localAnchor, FontSmoothingMode smoothingMode)
+void RecorderImpl::drawGlyphsImmediate(const PaintFont& paintFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& localAnchor, FontSmoothingMode smoothingMode)
 {
+    const auto& font = downcast<Font>(paintFont);
     appendStateChangeItemIfNecessary();
     m_items.append(DrawGlyphs(Ref { font }, Vector(glyphs), Vector(advances), localAnchor, smoothingMode));
 }
