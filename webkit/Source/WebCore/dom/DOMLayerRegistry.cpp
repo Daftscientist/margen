@@ -203,10 +203,11 @@ public:
     Ref<DOMRect> boundingClientRect(const Range&) final { return DOMRect::create(); }
 };
 
-// RenderTheme's base-class answers, which are what a page without a platform theme gets.
+// RenderTheme's base-class answers, which are what a page without a platform theme gets: the constants of
+// RenderTheme.h, and the shared base bodies of FormControlThemeBase for the three that compute something.
 class NullFormControlTheme final : public FormControlTheme {
 public:
-    bool shouldHaveSpinButton(const HTMLInputElement&) const final { return false; }
+    bool shouldHaveSpinButton(const HTMLInputElement& input) const final { return FormControlThemeBase::shouldHaveSpinButton(input); }
     bool shouldHaveCapsLockIndicator(const HTMLInputElement&) const final { return false; }
     bool supportsMeter(StyleAppearance) const final { return false; }
     bool popsMenuByArrowKeys() const final { return false; }
@@ -220,9 +221,9 @@ public:
     Seconds switchAnimationHeldDuration() const final { return 0_s; }
     Seconds switchAnimationVisuallyOnDuration() const final { return 0_s; }
     float switchPointerTrackingMagnitudeProportion() const final { return 0.4f; }
-    Color datePlaceholderTextColor(const Color& textColor, const Color&) const final { return textColor; }
+    Color datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor) const final { return FormControlThemeBase::datePlaceholderTextColor(textColor, backgroundColor); }
     void createColorWellSwatchSubtree(HTMLElement&) final { }
-    void setColorWellSwatchBackground(HTMLElement&, Color) final { }
+    void setColorWellSwatchBackground(HTMLElement& swatch, Color color) final { FormControlThemeBase::setColorWellSwatchBackground(swatch, WTF::move(color)); }
 };
 
 class NullDOMRenderLayer final : public DOMRenderLayer {
