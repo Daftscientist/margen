@@ -905,7 +905,15 @@ void DocumentLoader::responseReceived(ResourceResponse&& response, CompletionHan
         RefPtr frame = m_frame.get();
         ContentSecurityPolicy contentSecurityPolicy(URL { url }, this);
         contentSecurityPolicy.didReceiveHeaders(ContentSecurityPolicyResponseHeaders { response }, m_request.httpReferrer());
-        if (frame && !contentSecurityPolicy.allowFrameAncestors(*frame, url)) {
+        // Preserve the parent-to-top order and skip remote frames, as CSP's old walk did.
+        Vector<Ref<SecurityOrigin>> ancestorOrigins;
+        if (frame) {
+            for (RefPtr current = frame->tree().parent(); current; current = current->tree().parent()) {
+                if (RefPtr localFrame = dynamicDowncast<LocalFrame>(*current))
+                    ancestorOrigins.append(Ref { protect(localFrame->document())->securityOrigin() });
+            }
+        }
+        if (frame && !contentSecurityPolicy.allowFrameAncestors(ancestorOrigins, url)) {
             stopLoadingAfterXFrameOptionsOrContentSecurityPolicyDenied(identifier, response);
             return;
         }
