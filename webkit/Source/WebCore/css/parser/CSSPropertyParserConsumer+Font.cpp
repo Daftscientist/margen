@@ -58,8 +58,6 @@
 #include "CSSUnicodeRangeValue.h"
 #include "CSSValuePair.h"
 #include "FontCustomPlatformData.h"
-#include "FontFace.h"
-#include "StyleKeyword+Mappings.h"
 #include "WebKitFontFamilyNames.h"
 #include <wtf/Function.h>
 #include <wtf/text/ParsingUtilities.h>
@@ -448,7 +446,7 @@ static std::optional<UnresolvedFont> consumeUnresolvedFont(CSSParserTokenRange& 
     };
 }
 
-std::optional<UnresolvedFont> parseUnresolvedFont(const String& string, CSSValuePool& pool, CSSParserMode mode)
+std::optional<UnresolvedFont> parseUnresolvedFont(const String& string, NOESCAPE const Function<CSSValuePool&()>& pool, CSSParserMode mode)
 {
     auto parserContext = CSSParserContext(mode);
     auto tokenizer = CSSTokenizer(string);
@@ -456,7 +454,7 @@ std::optional<UnresolvedFont> parseUnresolvedFont(const String& string, CSSValue
 
     range.consumeWhitespace();
 
-    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool };
+    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool() };
     return consumeUnresolvedFont(range, state);
 }
 
@@ -484,6 +482,37 @@ RefPtr<CSSValue> consumeFontSizeAdjust(CSSParserTokenRange& range, CSS::Property
 
 // MARK: @font-face 'src'
 
+static constexpr FontTechnology fontTechnologyFromCSSValueID(CSSValueID valueID)
+{
+    switch (valueID) {
+    case CSSValueColorColrv0:
+        return FontTechnology::ColorColrv0;
+    case CSSValueColorColrv1:
+        return FontTechnology::ColorColrv1;
+    case CSSValueColorCbdt:
+        return FontTechnology::ColorCbdt;
+    case CSSValueColorSbix:
+        return FontTechnology::ColorSbix;
+    case CSSValueColorSvg:
+        return FontTechnology::ColorSvg;
+    case CSSValueFeaturesAat:
+        return FontTechnology::FeaturesAat;
+    case CSSValueFeaturesGraphite:
+        return FontTechnology::FeaturesGraphite;
+    case CSSValueFeaturesOpentype:
+        return FontTechnology::FeaturesOpentype;
+    case CSSValueIncremental:
+        return FontTechnology::Incremental;
+    case CSSValuePalettes:
+        return FontTechnology::Palettes;
+    case CSSValueVariations:
+        return FontTechnology::Variations;
+    default:
+        break;
+    }
+    return FontTechnology::Invalid;
+}
+
 Vector<FontTechnology> consumeFontTech(CSSParserTokenRange& range, CSS::PropertyParserState&, bool singleValue)
 {
     Vector<FontTechnology> technologies;
@@ -492,7 +521,7 @@ Vector<FontTechnology> consumeFontTech(CSSParserTokenRange& range, CSS::Property
         auto& arg = args.consumeIncludingWhitespace();
         if (arg.type() != IdentToken)
             return { };
-        auto technology = fromCSSValueID<FontTechnology>(arg.id());
+        auto technology = fontTechnologyFromCSSValueID(arg.id());
         if (technology == FontTechnology::Invalid)
             return { };
         technologies.append(technology);
@@ -626,7 +655,7 @@ RefPtr<CSSValueList> consumeFontFaceSrc(CSSParserTokenRange& range, CSS::Propert
     return CSSValueList::createCommaSeparated(WTF::move(values));
 }
 
-RefPtr<CSSValueList> parseFontFaceSrc(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValueList> parseFontFaceSrc(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     CSSParser parser(parserContext, string);
     CSSParserTokenRange range = parser.tokenizer()->tokenRange();
@@ -636,7 +665,7 @@ RefPtr<CSSValueList> parseFontFaceSrc(const String& string, const CSSParserConte
     if (range.atEnd())
         return nullptr;
 
-    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool };
+    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool() };
     auto parsedValue = consumeFontFaceSrc(range, state);
     if (!parsedValue || !range.atEnd())
         return nullptr;
@@ -646,7 +675,7 @@ RefPtr<CSSValueList> parseFontFaceSrc(const String& string, const CSSParserConte
 
 // MARK: @font-face 'size-adjust'
 
-RefPtr<CSSValue> parseFontFaceSizeAdjust(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceSizeAdjust(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     // <'size-adjust'> = <percentage [0,∞]>
     // https://www.w3.org/TR/css-fonts-5/#descdef-font-face-size-adjust
@@ -659,7 +688,7 @@ RefPtr<CSSValue> parseFontFaceSizeAdjust(const String& string, const CSSParserCo
     if (range.atEnd())
         return nullptr;
 
-    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool };
+    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool() };
     auto parsedValue = CSSPropertyParsing::consumeFontFaceSizeAdjust(range, state);
     if (!parsedValue || !range.atEnd())
         return nullptr;
@@ -667,7 +696,7 @@ RefPtr<CSSValue> parseFontFaceSizeAdjust(const String& string, const CSSParserCo
     return parsedValue;
 }
 
-static RefPtr<CSSValue> parseFontFaceMetricOverride(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool,
+static RefPtr<CSSValue> parseFontFaceMetricOverride(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool,
     NOESCAPE const Function<RefPtr<CSSValue>(CSSParserTokenRange&, CSS::PropertyParserState&)>& consumeMetricOverride)
 {
     // <font-metrics-override> = normal | <percentage [0,∞]>
@@ -681,7 +710,7 @@ static RefPtr<CSSValue> parseFontFaceMetricOverride(const String& string, const 
     if (range.atEnd())
         return nullptr;
 
-    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool };
+    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool() };
     auto parsedValue = consumeMetricOverride(range, state);
     if (!parsedValue || !range.atEnd())
         return nullptr;
@@ -689,24 +718,24 @@ static RefPtr<CSSValue> parseFontFaceMetricOverride(const String& string, const 
     return parsedValue;
 }
 
-RefPtr<CSSValue> parseFontFaceAscentOverride(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceAscentOverride(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     return parseFontFaceMetricOverride(string, parserContext, pool, CSSPropertyParsing::consumeFontFaceAscentOverride);
 }
 
-RefPtr<CSSValue> parseFontFaceDescentOverride(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceDescentOverride(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     return parseFontFaceMetricOverride(string, parserContext, pool, CSSPropertyParsing::consumeFontFaceDescentOverride);
 }
 
-RefPtr<CSSValue> parseFontFaceLineGapOverride(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceLineGapOverride(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     return parseFontFaceMetricOverride(string, parserContext, pool, CSSPropertyParsing::consumeFontFaceLineGapOverride);
 }
 
 // MARK: @font-face 'unicode-range'
 
-RefPtr<CSSValueList> parseFontFaceUnicodeRange(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValueList> parseFontFaceUnicodeRange(const String& string, const CSSParserContext& parserContext)
 {
     // <'unicode-range'> = <unicode-range-token>#
     // https://drafts.csswg.org/css-fonts/#descdef-font-face-unicode-range
@@ -728,7 +757,7 @@ RefPtr<CSSValueList> parseFontFaceUnicodeRange(const String& string, const CSSPa
 
 // MARK: @font-face 'font-display'
 
-RefPtr<CSSValue> parseFontFaceDisplay(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceDisplay(const String& string, const CSSParserContext& parserContext)
 {
     // <'font-display'> = auto | block | swap | fallback | optional
     // https://drafts.csswg.org/css-fonts/#descdef-font-face-font-display
@@ -750,7 +779,7 @@ RefPtr<CSSValue> parseFontFaceDisplay(const String& string, const CSSParserConte
 
 // MARK: @font-face 'font-style'
 
-RefPtr<CSSValue> parseFontFaceFontStyle(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceFontStyle(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     // <'font-style'> = auto | normal | italic | oblique [ <angle [-90deg,90deg]>{1,2} ]?
     // https://drafts.csswg.org/css-fonts/#descdef-font-face-font-style
@@ -765,7 +794,7 @@ RefPtr<CSSValue> parseFontFaceFontStyle(const String& string, const CSSParserCon
     if (range.atEnd())
         return nullptr;
 
-    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool };
+    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool() };
     auto parsedValue = consumeFontFaceFontStyle(range, state);
     if (!parsedValue || !range.atEnd())
         return nullptr;
@@ -901,7 +930,7 @@ RefPtr<CSSValue> consumeFeatureTagValue(CSSParserTokenRange& range, CSS::Propert
     return CSSFontFeatureValue::create(WTF::move(*tag), WTF::move(*tagValue));
 }
 
-RefPtr<CSSValue> parseFontFaceFeatureSettings(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceFeatureSettings(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     // <'font-feature-settings'> = normal | <feature-tag-value>#
     // https://drafts.csswg.org/css-fonts/#descdef-font-face-font-feature-settings
@@ -914,7 +943,7 @@ RefPtr<CSSValue> parseFontFaceFeatureSettings(const String& string, const CSSPar
     if (range.atEnd())
         return nullptr;
 
-    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool };
+    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool() };
     auto parsedValue = CSSPropertyParsing::consumeFontFeatureSettings(range, state);
     if (!parsedValue || !range.atEnd())
         return nullptr;
@@ -946,7 +975,7 @@ RefPtr<CSSValue> consumeVariationTagValue(CSSParserTokenRange& range, CSS::Prope
 
 // MARK: @font-face 'font-width'
 
-RefPtr<CSSValue> parseFontFaceFontWidth(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceFontWidth(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     // <font-width> = auto | <'font-width'>{1,2}
     // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-width
@@ -959,7 +988,7 @@ RefPtr<CSSValue> parseFontFaceFontWidth(const String& string, const CSSParserCon
     if (range.atEnd())
         return nullptr;
 
-    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool };
+    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool() };
     auto parsedValue = CSSPropertyParsing::consumeFontFaceFontWidth(range, state);
     if (!parsedValue || !range.atEnd())
         return nullptr;
@@ -969,7 +998,7 @@ RefPtr<CSSValue> parseFontFaceFontWidth(const String& string, const CSSParserCon
 
 // MARK: @font-face 'font-weight'
 
-RefPtr<CSSValue> parseFontFaceFontWeight(const String& string, const CSSParserContext& parserContext, CSSValuePool& pool)
+RefPtr<CSSValue> parseFontFaceFontWeight(const String& string, const CSSParserContext& parserContext, NOESCAPE const Function<CSSValuePool&()>& pool)
 {
     // <'font-weight'> = auto | <font-weight-absolute>{1,2}
     // https://drafts.csswg.org/css-fonts-4/#descdef-font-face-font-weight
@@ -982,7 +1011,7 @@ RefPtr<CSSValue> parseFontFaceFontWeight(const String& string, const CSSParserCo
     if (range.atEnd())
         return nullptr;
 
-    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool };
+    auto state = CSS::PropertyParserState { .context = parserContext, .pool = pool() };
     auto parsedValue = CSSPropertyParsing::consumeFontFaceFontWeight(range, state);
     if (!parsedValue || !range.atEnd())
         return nullptr;

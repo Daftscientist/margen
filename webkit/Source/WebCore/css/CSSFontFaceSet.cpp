@@ -412,7 +412,7 @@ ExceptionOr<Vector<Ref<CSSFontFace>>> CSSFontFaceSet::matchingFacesExcludingPrei
 {
     auto* document = dynamicDowncast<Document>(context);
     auto mode = document && document->inQuirksMode() ? HTMLQuirksMode : HTMLStandardMode;
-    auto font = CSSPropertyParserHelpers::parseUnresolvedFont(fontShorthand, context.cssValuePool(), mode);
+    auto font = CSSPropertyParserHelpers::parseUnresolvedFont(fontShorthand, [&]() -> CSSValuePool& { return context.cssValuePool(); }, mode);
     if (!font)
         return Exception { ExceptionCode::SyntaxError };
 
