@@ -245,7 +245,7 @@ G1's Z3 (`DocumentHost` load facts), Z4 (`ContentSecurityPolicy`, `PingLoader`, 
 7. **`css/` is four components, and unified bundles mix them**, so Ninja's per-object include records cannot measure the model. **Refactor:** the manifest (D1), a per-TU scan (5.2), and relocation into layer directories (R).
 8. **CSS `path()` depends on SVG.** **Refactor:** S10.
 9. **The model uses `rendering/style` and loader data headers.** **Refactor:** S11, after G1 P5.
-10. **`resload` is not a gated component in CUT-PLAN.** Z1 nevertheless made G2 its relocation owner, and G2's interfaces make resload the implementer of cssmodel interfaces. The layer order becomes `cssmodel < resload < dom`. resload itself still reaches the loading runtime (50 seams: FrameLoader, ResourceLoader, CachedResourceLoader, SubresourceLoader, PlatformStrategies, LocalFrame) and SVG-as-image (`SVGImageCache`, Z6). **Refactor:** a loader-strategy interface owned by the runtime (CachedResource asks a `ResourceLoadDriver` to load; `CachedResourceLoader` implements it), and Z6's SVG image factory. Decision O2: add a G2 bound for resload, or a separate gate.
+10. **`resload` was not originally a gated component in CUT-PLAN.** Z1 nevertheless made G2 its relocation owner, and G2's interfaces make resload the implementer of cssmodel interfaces. The layer order becomes `cssmodel < resload < dom`. resload itself still reaches the loading runtime (50 seams: FrameLoader, ResourceLoader, CachedResourceLoader, SubresourceLoader, PlatformStrategies, LocalFrame) and SVG-as-image (`SVGImageCache`, Z6). **Refactor:** a loader-strategy interface owned by the runtime (CachedResource asks a `ResourceLoadDriver` to load; `CachedResourceLoader` implements it), and Z6's SVG image factory. Binding decision O2 adopts the G2 resload bound; P0 records it in CUT-PLAN and enforces it in g2-gate.sh. All 50 starting seams are solved within G2.
 11. **`ResourceRequester` (G1 P0) sits in `css/` but is loader-typed.** After S2 and S4 no model code uses it. **Refactor:** it moves to resload in R, after Z8 reconciles its operations.
 12. **`ShorthandSerializer` is shared by specified and computed serialization.** **Refactor:** S12.
 13. **The pre-push hook allows only `g1-*`, `pkg-*` and `agent/*` branches.** G2 branches named `g2-*` cannot be pushed until the lead extends the hook (O5).
@@ -283,11 +283,62 @@ python3 g2classify.py <WebCore> direct-now.tsv cssmodel-manifest-draft.txt
 ## P0 deviations
 
 - The existing `Style::ResolutionContext` in `StyleResolver.h` is a resolver input aggregate used by animation and style resolution. Naming the new abstract base that way breaks those callers. Its name is **`Style::LengthResolutionContext`**; all three implementers derive from it. P1 must use that name for style-side access.
-- `RefCountedCSSResolutionContext` is the pure abstract ownership interface, separate from the checked `CSSResolutionContext` view, avoiding a diamond when `ElementResolutionContext` derives from `StyleResolutionContext`. Conversion data keeps the two views of the same object; release remains virtual and model-only. The element context retains `RefPtr<const Element>` and the same three borrowed style pointers; builder root/parent pointers are captured at construction, while used zoom and font metrics remain lazy.
+- `RefCountedCSSResolutionContext` is the pure abstract ownership interface, separate from the checked `CSSResolutionContext` view, avoiding a diamond when `ElementResolutionContext` derives from `StyleResolutionContext`. Conversion data keeps the two views of the same object; release remains virtual and model-only. P1 must declare the owning ref before the checked view so destruction clears the checked pointer before releasing the last owning ref. The element context retains `RefPtr<const Element>` and the same three borrowed style pointers; builder root/parent pointers are captured at construction, while used zoom and font metrics remain lazy.
 - `hasBuilderState()` preserves calc's early guards *before* evaluating random/calc-mix operands or anchor fallbacks. Anchor operations evaluate only the anchor; callers retain the original fallback and invalid-at-computed-value-time order. An additive `evaluateDouble(const CSSCalc::Child&, ...)` wrapper exposes the existing recursive evaluator for anchor percentage sides; the original function bodies/call sites remain unchanged in P0.
 - `CSSImportFetch` also exposes `errorOccurred()`, `start()` and `stop()`. A request does not register its client: P4 must notify a dynamic-sheet owner, set loading, then start, preserving synchronous cache-hit callbacks. `CSSImportFetchClient` also derives from `AbstractRefCounted`: the loader adapter forwards temporary callback protection to both the fetch and original import-rule client. P4 must implement its ref/deref overrides and stop the fetch before destroying the client. Stop unregisters even if other slot references survive.
 - The optional `previousFetch` argument to `requestImport` is stopped **after request construction and initiator assignment, before the user-sheet options/fetch**, exactly where the old `StyleRuleImport` removes its client. P4 must pass its previous fetch rather than stopping it before requesting. Cycle checks remain with P4 and precede this operation; the document-host guard and request options are copied into resload.
 - The manifest keeps all 593 classified draft CSS files and the three new interface headers. Review corrected the previous agent's directory-wide Style additions: conversion-only implementations/helpers, length-resolution helpers, calc conversion and runtime image wrappers stay in style (the excluded files and reasons are recorded as manifest comments). Pure Style value/calc operations remain included; mixed TUs keep their pure portions and P1/P3/P5 plus R split the style-only operations before closing. No include allowlist is used. The initial overbroad scan (1,184 files / 474 TUs) was 347 violating TUs / 31,295 file-header pairs / 461 distinct forbidden headers; final P0 establishes the corrected-manifest baseline below.
 - P0 rewrites **zero existing call sites**: old data/import/value entry points stay intact for P1–P6. The new adapters duplicate or delegate to the original operations until those packages move the bodies. Two new TUs are registered inside their existing loader/cache and style Sources.txt blocks; the end block is untouched.
 
-Verification baselines and final results are recorded below after the merged-tree checks.
+The merged-tree evidence and the G1 STOP no-growth discrepancy are recorded below.
+
+### P0 verification (merged tree, 2026-12-01)
+
+Merged `origin/rust-workspace` `639abaa7` with merge commit `31306ce4` (no rebase or force push). Verification driver `build/p0-final-verify.sh` completed with exit 0. No pending build/test runs remain. New implementation: seven files (five headers/two TUs), eight existing C++/registration files extended; zero old call sites rewritten; no P0b commits. Entire PR: 23 files.
+
+- Five new headers checked separately, with the normal `config.h` prefix; all five changed/new `.cpp` files also syntax-check: **10/10 OK**.
+- Six targets: `margen_render margen_reftest margen_features margen_snapshot margen_drive margen_smoke`, **PASS**, build finished in 1151s. Exact tail:
+
+```text
+[286/292] Linking CXX static library lib/libWebCore.a
+[287/292] Linking CXX executable bin/margen_render
+[288/292] Linking CXX executable bin/margen_smoke
+[289/292] Linking CXX executable bin/margen_reftest
+[290/292] Linking CXX executable bin/margen_features
+[291/292] Linking CXX executable bin/margen_snapshot
+[292/292] Linking CXX executable bin/margen_drive
+build finished in 1151s
+```
+
+- Deleted `build/reftests/manifest.jsonl` before **each** tier. Quick and full ratchets GREEN, 0 lost; all F01–F29 pass in both tiers. Golden lists, tolerances, harness and check scripts unchanged. Exact summaries:
+
+```text
+Quick:
+golden: 480   current: 484   lost: 0   newly passing: 4
+GREEN
+--- full: 29 passing, 0 failing
+golden: 29   current: 29   lost: 0   newly passing: 0
+GREEN
+QUICK TIER OK
+Full:
+golden: 14876   current: 14982   lost: 0   newly passing: 106
+GREEN
+--- full: 29 passing, 0 failing
+golden: 29   current: 29   lost: 0   newly passing: 0
+GREEN
+FULL TIER OK
+```
+
+| Measurement | Reference / before | Final P0 baseline |
+|---|---|---|
+| G2 CSS, ten roots | 162 seams; 22.51 MB plain; 4.43 MB after cuts | 162 seams; 22.52 MB plain; 4.42 MB after cuts |
+| G2 resload | 50 seams; 22.51 MB plain; 2.72 MB after cuts | 50 seams; 22.52 MB plain; 2.71 MB after cuts |
+| P0-owned model-source seams | 2 | 2: `AnchorPositionEvaluator` 1, `BuilderState` 1 (existing evaluator; P1 owns the rewrite) |
+| Model include scan | Overbroad carried-over manifest: 347/474 TUs, 31,295 file/header pairs, 461 distinct headers | Corrected 1,106-file / 408-TU manifest: 282/408 TUs, 23,059 file/header pairs, 461 distinct headers |
+| P0-owned manifest inputs (three interface headers plus calc evaluation TU) | 2/4 files, 102 pairs, 101 distinct headers | 2/4 files, 101 pairs, 100 distinct headers |
+| G1 CSS PAGE | 141 on the merged base | 141 (unchanged) |
+| G1 CSS STOP | 354 on the merged base | 374 (**+20; discrepancy below**) |
+
+P0's new `CSSResolutionContext.h` and `CSSResourceSlot.h` each have **zero** upward includes; `StyleSheetContentsClient.h` has one (`LoadedFromOpaqueSource.h`, R's data-header relocation); the existing calc evaluator has 100. G2 remains RED as expected for its initial interface package: P1–P6, R/Z and the resload load-driver work own the remaining cuts. Manifest reclassification is not claimed as removal of coupling; mixed-file upward dependencies remain measured.
+
+**Verification discrepancy requiring lead review:** the brief's literal requirement that *all* G1 CSS counts remain unchanged is not met. The design's section 5.1 PAGE ratchet is met (141 → 141). STOP rises 354 → 374: `CachedResourceHandleBase` 218 → 232, `CachedResource` 59 → 63, `CachedCSSStyleSheet` 5 → 7; other STOP classes are unchanged. Comparing seam lists shows 21 added edges, all from the new `CachedCSSImportFetch`/`requestCSSImport` implementations in resload, and one old `Style::filterBlend` handle-constructor edge absent in the rebuilt graph (net +20). These adapters coexist with the old callers by the P0-only-additions rule. No G1 regex/output, old call site or golden is changed to conceal this diagnostic. The new implementation adds no G2 model seams (162 → 162). This STOP no-growth discrepancy is explicitly handed to the lead; it is not represented as a passing criterion.

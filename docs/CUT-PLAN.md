@@ -2,7 +2,7 @@
 
 Requirement (project owner, 2026-11-20): every stage is its own crate with its own native closure and nothing unneeded; style and render are fully separated and modular; sizes as small as possible. A Rust view over a shared 15 to 20 MB core is not acceptable.
 
-Rule of direction (downward only): `support` (WTF, ICU glue) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `dom` < `style` < `render` (render tree + layout) < `paint` < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events, accessibility). A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows.
+Rule of direction (downward only): `support` (WTF, ICU glue) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `resload` (cached resources, through runtime-supplied loading interfaces) < `dom` < `style` < `render` (render tree + layout) < `paint` < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events, accessibility). A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows.
 
 ## Method (the M7 method, aimed at edges instead of directories)
 
