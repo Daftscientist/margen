@@ -26,6 +26,7 @@
 
 #include "config.h"
 #include "CSSFontFaceSet.h"
+#include "Document.h"
 
 #include "CSSFontFaceSource.h"
 #include "CSSFontFamilyNameValue.h"
@@ -409,7 +410,9 @@ static CodePointsMap codePointsFromString(StringView stringView)
 
 ExceptionOr<Vector<Ref<CSSFontFace>>> CSSFontFaceSet::matchingFacesExcludingPreinstalledFonts(ScriptExecutionContext& context, const String& fontShorthand, const String& string)
 {
-    auto font = CSSPropertyParserHelpers::parseUnresolvedFont(fontShorthand, context);
+    auto* document = dynamicDowncast<Document>(context);
+    auto mode = document && document->inQuirksMode() ? HTMLQuirksMode : HTMLStandardMode;
+    auto font = CSSPropertyParserHelpers::parseUnresolvedFont(fontShorthand, context.cssValuePool(), mode);
     if (!font)
         return Exception { ExceptionCode::SyntaxError };
 
