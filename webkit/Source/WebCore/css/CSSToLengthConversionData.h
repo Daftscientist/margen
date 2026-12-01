@@ -34,6 +34,7 @@
 #include <WebCore/CSSPrimitiveNumericRange.h>
 #include <WebCore/CSSPropertyNames.h>
 #include <WebCore/Element.h>
+#include <WebCore/CSSResolutionContext.h>
 #include <optional>
 #include <wtf/Assertions.h>
 
@@ -54,6 +55,9 @@ public:
     CSSToLengthConversionData();
     CSSToLengthConversionData(const CSSToLengthConversionData&);
     CSSToLengthConversionData(CSSToLengthConversionData&&);
+
+    explicit CSSToLengthConversionData(const CSSResolutionContext&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
+    CSSToLengthConversionData(const CSSResolutionContext&, Ref<const RefCountedCSSResolutionContext>&&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
 
     // This is used during style building. The 'zoom' property is taken into account.
     CSSToLengthConversionData(const Style::ComputedStyle&, Style::BuilderState&);
@@ -115,6 +119,9 @@ public:
     Style::BuilderState* styleBuilderState() const { return m_styleBuilderState.get(); }
 
 private:
+    // Clear the checked view before the last owning reference is released.
+    RefPtr<const RefCountedCSSResolutionContext> m_owner;
+    CheckedPtr<const CSSResolutionContext> m_context;
     const Style::ComputedStyle* m_style { nullptr };
     const Style::ComputedStyle* m_rootStyle { nullptr };
     const Style::ComputedStyle* m_parentStyle { nullptr };

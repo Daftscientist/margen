@@ -44,6 +44,21 @@ CSSToLengthConversionData::CSSToLengthConversionData() = default;
 CSSToLengthConversionData::CSSToLengthConversionData(const CSSToLengthConversionData&) = default;
 CSSToLengthConversionData::CSSToLengthConversionData(CSSToLengthConversionData&&) = default;
 
+CSSToLengthConversionData::CSSToLengthConversionData(const CSSResolutionContext& context, std::optional<float> zoom, CSS::RangeZoomOptions rangeZoomOption)
+    : m_context(&context)
+    , m_zoom(zoom)
+    , m_rangeZoomOption(rangeZoomOption)
+{
+}
+
+CSSToLengthConversionData::CSSToLengthConversionData(const CSSResolutionContext& context, Ref<const RefCountedCSSResolutionContext>&& owner, std::optional<float> zoom, CSS::RangeZoomOptions rangeZoomOption)
+    : m_owner(WTF::move(owner))
+    , m_context(&context)
+    , m_zoom(zoom)
+    , m_rangeZoomOption(rangeZoomOption)
+{
+}
+
 // FIXME: Only rely on the RenderView for style resolution if we have an active LocalFrameView.
 static RenderView* NODELETE renderViewForDocument(const Document& document)
 {
