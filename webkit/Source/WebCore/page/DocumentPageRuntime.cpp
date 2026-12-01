@@ -51,6 +51,7 @@
 #include "ContentVisibilityDocumentState.h"
 #include "ContentfulPaintChecker.h"
 #include "CookieJar.h"
+#include "DocumentLoadFacts.h"
 #include "CryptoClient.h"
 #include "ContainerNodeInlines.h"
 #include "CustomElementRegistry.h"
@@ -1073,10 +1074,9 @@ void Document::processMetaHttpEquiv(const String& equiv, const AtomString& conte
         return;
     }
 
-    RefPtr frame = this->frame();
-    RefPtr documentLoader = frame ? frame->loader().documentLoader() : nullptr;
-    auto httpStatusCode = documentLoader ? documentLoader->response().httpStatusCode() : 0;
-    auto responseURL = documentLoader ? documentLoader->response().url() : URL();
+    RefPtr host = boundHost();
+    auto loadFacts = host ? host->committedLoadFacts(*this) : DocumentLoadFacts { };
+    auto httpStatusCode = loadFacts.httpStatusCode;
 
     HTTPHeaderName headerName;
     if (!findHTTPHeaderName(equiv, headerName))
@@ -1094,8 +1094,8 @@ void Document::processMetaHttpEquiv(const String& equiv, const AtomString& conte
         break;
 
     case HTTPHeaderName::Refresh:
-        if (frame)
-            frame->loader().scheduleRefreshIfNeeded(*this, content, IsMetaRefresh::Yes);
+        if (host)
+            host->scheduleRefreshIfNeeded(*this, content, IsMetaRefresh::Yes);
         break;
 
     case HTTPHeaderName::SetCookie:
@@ -1108,14 +1108,9 @@ void Document::processMetaHttpEquiv(const String& equiv, const AtomString& conte
         break;
 
     case HTTPHeaderName::XFrameOptions:
-        if (frame) {
-            Ref frameLoader = frame->loader();
-            std::optional<ResourceLoaderIdentifier> requestIdentifier;
-            if (frameLoader->activeDocumentLoader() && frameLoader->activeDocumentLoader()->mainResourceLoader())
-                requestIdentifier = frameLoader->activeDocumentLoader()->mainResourceLoader()->identifier();
-
+        if (host) {
             auto message = makeString("The X-Frame-Option '"_s, content, "' supplied in a <meta> element was ignored. X-Frame-Options may only be provided by an HTTP header sent with the document."_s);
-            addConsoleMessage(MessageSource::Security, MessageLevel::Error, message, requestIdentifier ? requestIdentifier->toUInt64() : 0);
+            addConsoleMessage(MessageSource::Security, MessageLevel::Error, message, loadFacts.activeMainResourceLoaderIdentifier);
         }
         break;
 
@@ -1258,8 +1253,8 @@ String Document::referrer()
 {
     if (!m_referrerOverride.isEmpty())
         return m_referrerOverride;
-    if (DeprecatedGlobalSettings::trackingPreventionEnabled() && frame()) {
-        auto referrerStr = frame()->loader().referrer();
+    if (DeprecatedGlobalSettings::trackingPreventionEnabled() && boundHost()) {
+        auto referrerStr = boundHost()->referrer();
         if (!referrerStr.isEmpty()) {
             URL referrerURL { referrerStr };
             RegistrableDomain referrerRegistrableDomain { referrerURL };
@@ -1269,8 +1264,8 @@ String Document::referrer()
             }
         }
     }
-    if (frame())
-        return frame()->loader().referrer();
+    if (boundHost())
+        return boundHost()->referrer();
     return String();
 }
 
@@ -1350,13 +1345,13 @@ String Document::lastModified() const
 
 void Document::updateCachedCookiesEnabled()
 {
-    RefPtr page = this->page();
-    if (!page || !page->settings().cookieEnabled() || canAccessResource(ScriptExecutionContext::ResourceType::Cookies) == ScriptExecutionContext::HasResourceAccess::No) {
+    RefPtr host = pageHost();
+    if (!host || !host->cookieEnabledSetting() || canAccessResource(ScriptExecutionContext::ResourceType::Cookies) == ScriptExecutionContext::HasResourceAccess::No) {
         setCachedCookiesEnabled(false);
         return;
     }
 
-    page->cookieJar().remoteCookiesEnabled(*this, [weakDocument = WeakPtr { *this }](bool enabled) mutable {
+    host->remoteCookiesEnabled(*this, [weakDocument = WeakPtr { *this }](bool enabled) mutable {
         if (auto* document = weakDocument.get())
             document->setCachedCookiesEnabled(enabled);
     });
@@ -1368,15 +1363,11 @@ bool Document::shouldMaskURLForBindingsInternal(const URL& urlToMask) const
     if (urlToMask.protocolIs(url().protocol()))
         return false;
 
-    RefPtr page = this->page();
-    if (!page) [[unlikely]]
+    RefPtr host = pageHost();
+    if (!host) [[unlikely]]
         return false;
 
-    auto& maskedURLSchemes = page->maskedURLSchemes();
-    if (maskedURLSchemes.isEmpty())
-        return false;
-
-    return maskedURLSchemes.contains<StringViewHashTranslator>(urlToMask.protocol());
+    return host->isMaskedURLScheme(urlToMask.protocol());
 }
 
 void Document::setBackForwardCacheState(BackForwardCacheState state)
@@ -1641,25 +1632,27 @@ void Document::initSecurityContext()
     // loading URL with a fresh content security policy.
     setCookieURL(m_url);
 
-    // Flags from CSP will be added when the response is received, but should not be carried over to the frame's next document.
-    enforceSandboxFlags(frame()->sandboxFlagsFromSandboxAttributeNotCSP());
+    RefPtr host = boundHost();
 
-    setReferrerPolicy(frame()->effectiveReferrerPolicy());
+    // Flags from CSP will be added when the response is received, but should not be carried over to the frame's next document.
+    enforceSandboxFlags(host->sandboxFlagsFromSandboxAttributeNotCSP());
+
+    setReferrerPolicy(host->effectiveReferrerPolicy());
 
     if (shouldEnforceContentDispositionAttachmentSandbox())
         applyContentDispositionAttachmentSandbox();
 
-    RefPtr documentLoader = frame()->loader().documentLoader();
+    auto loadFacts = host->committedLoadFacts(*this);
     bool isSecurityOriginUnique = isSandboxed(SandboxFlag::Origin);
     if (!isSecurityOriginUnique)
-        isSecurityOriginUnique = documentLoader && documentLoader->response().tainting() == ResourceResponse::Tainting::Opaque;
+        isSecurityOriginUnique = loadFacts.hasDocumentLoader && loadFacts.tainting == ResourceResponse::Tainting::Opaque;
 
     setSecurityOriginPolicy(SecurityOriginPolicy::create(isSecurityOriginUnique ? SecurityOrigin::createOpaque() : SecurityOrigin::create(m_url)));
     setContentSecurityPolicy(makeUnique<ContentSecurityPolicy>(URL { m_url }, *this));
 
-    String overrideContentSecurityPolicy = frame()->loader().client().overrideContentSecurityPolicy();
+    String overrideContentSecurityPolicy = host->overrideContentSecurityPolicy();
     if (!overrideContentSecurityPolicy.isNull())
-        protect(contentSecurityPolicy())->didReceiveHeader(overrideContentSecurityPolicy, ContentSecurityPolicyHeaderType::Enforce, ContentSecurityPolicy::PolicyFrom::API, referrer(), documentLoader ? documentLoader->response().httpStatusCode() : 0);
+        protect(contentSecurityPolicy())->didReceiveHeader(overrideContentSecurityPolicy, ContentSecurityPolicyHeaderType::Enforce, ContentSecurityPolicy::PolicyFrom::API, referrer(), loadFacts.httpStatusCode);
 
 #if USE(QUICK_LOOK)
     if (shouldEnforceQuickLookSandbox())
@@ -1679,7 +1672,7 @@ void Document::initSecurityContext()
         // harnesses for web sites.
         securityOrigin().grantUniversalAccess();
     } else if (securityOrigin().isLocal()) {
-        if (settings().allowUniversalAccessFromFileURLs() || frame()->loader().client().shouldForceUniversalAccessFromLocalURL(m_url)) {
+        if (settings().allowUniversalAccessFromFileURLs() || host->shouldForceUniversalAccessFromLocalURL(m_url)) {
             // Some clients want local URLs to have universal access, but that setting is dangerous for other clients.
             securityOrigin().grantUniversalAccess();
         } else if (!settings().allowFileAccessFromFileURLs()) {
@@ -1691,7 +1684,7 @@ void Document::initSecurityContext()
     }
 
     RefPtr parentDocument = ownerElement() ? &ownerElement()->document() : nullptr;
-    if (parentDocument && frame()->loader().shouldTreatURLAsSrcdocDocument(url())) {
+    if (parentDocument && host->shouldTreatURLAsSrcdocDocument(url())) {
         m_isSrcdocDocument = true;
         setBaseURLOverride(parentDocument->baseURL());
     }
@@ -1701,35 +1694,36 @@ void Document::initSecurityContext()
 
     // If we do not obtain a meaningful origin from the URL, then we try to
     // find one via the frame hierarchy.
-    RefPtr parentFrame = frame()->tree().parent();
-    RefPtr openerFrame = dynamicDowncast<LocalFrame>(frame()->opener());
+    // The owner is the local parent frame, else the local opener (DocumentHost::parentDocument() and
+    // openerDocument() are null for remote frames).
+    RefPtr openerDocument = host->openerDocument();
 
-    RefPtr ownerFrame = dynamicDowncast<LocalFrame>(parentFrame.get());
-    if (!ownerFrame)
-        ownerFrame = openerFrame;
+    RefPtr ownerDocument = host->parentDocument();
+    if (!ownerDocument)
+        ownerDocument = openerDocument;
 
-    if (!ownerFrame) {
+    if (!ownerDocument) {
         didFailToInitializeSecurityOrigin();
         return;
     }
 
     CheckedPtr contentSecurityPolicy = this->contentSecurityPolicy();
-    contentSecurityPolicy->copyStateFrom(protect(protect(ownerFrame->document())->contentSecurityPolicy()).get());
-    contentSecurityPolicy->updateSourceSelf(protect(ownerFrame->document()->securityOrigin()));
+    contentSecurityPolicy->copyStateFrom(protect(ownerDocument->contentSecurityPolicy()).get());
+    contentSecurityPolicy->updateSourceSelf(protect(ownerDocument->securityOrigin()));
 
-    setCrossOriginEmbedderPolicy(ownerFrame->document()->crossOriginEmbedderPolicy());
-    setIsOriginKeyed(ownerFrame->document()->isOriginKeyed());
+    setCrossOriginEmbedderPolicy(ownerDocument->crossOriginEmbedderPolicy());
+    setIsOriginKeyed(ownerDocument->isOriginKeyed());
 
     // https://html.spec.whatwg.org/multipage/browsers.html#creating-a-new-browsing-context (Step 12)
     // If creator is non-null and creator's origin is same origin with creator's relevant settings object's top-level origin, then set coop
     // to creator's browsing context's top-level browsing context's active document's cross-origin opener policy.
-    if (frame()->isMainFrame() && openerFrame && openerFrame->document() && openerFrame->document()->isSameOriginAsTopDocument())
-        setCrossOriginOpenerPolicy(openerFrame->document()->crossOriginOpenerPolicy());
+    if (host->isMainFrame() && openerDocument && openerDocument->isSameOriginAsTopDocument())
+        setCrossOriginOpenerPolicy(openerDocument->crossOriginOpenerPolicy());
 
     // Per <http://www.w3.org/TR/upgrade-insecure-requests/>, new browsing contexts must inherit from an
     // ongoing set of upgraded requests. When opening a new browsing context, we need to capture its
     // existing upgrade request. Nested browsing contexts are handled during DocumentWriter::begin.
-    if (RefPtr openerDocument = openerFrame ? openerFrame->document() : nullptr)
+    if (openerDocument)
         contentSecurityPolicy->inheritInsecureNavigationRequestsToUpgradeFromOpener(*protect(openerDocument->contentSecurityPolicy()));
 
     if (isSandboxed(SandboxFlag::Origin)) {
@@ -1737,15 +1731,15 @@ void Document::initSecurityContext()
         // but we're also sandboxed, the only thing we inherit is the ability
         // to load local resources. This lets about:blank iframes in file://
         // URL documents load images and other resources from the file system.
-        if (ownerFrame->document()->securityOrigin().canLoadLocalResources())
+        if (ownerDocument->securityOrigin().canLoadLocalResources())
             securityOrigin().grantLoadLocalResources();
         return;
     }
 
-    setCookieURL(ownerFrame->document()->cookieURL());
+    setCookieURL(ownerDocument->cookieURL());
     // We alias the SecurityOrigins to match Firefox, see Bug 15313
     // https://bugs.webkit.org/show_bug.cgi?id=15313
-    setSecurityOriginPolicy(ownerFrame->document()->securityOriginPolicy());
+    setSecurityOriginPolicy(ownerDocument->securityOriginPolicy());
 }
 
 void Document::initContentSecurityPolicy()
@@ -1893,8 +1887,8 @@ void Document::didLoadResourceSynchronously(const URL& url)
     // in this case, to be safe.
     invalidateDOMCookieCache();
 
-    if (RefPtr page = this->page())
-        page->cookieJar().clearCacheForHost(url.host().toString());
+    if (RefPtr host = pageHost())
+        host->clearCookieCacheForHost(url.host().toString());
 }
 
 bool Document::hasFocus() const
@@ -1911,18 +1905,18 @@ bool Document::hasFocus() const
 
 ShouldOpenExternalURLsPolicy Document::shouldOpenExternalURLsPolicyToPropagate() const
 {
-    if (RefPtr documentLoader = loader())
-        return documentLoader->shouldOpenExternalURLsPolicyToPropagate();
+    // Document::loader(): the bound frame's committed loader while this is its current document.
+    if (RefPtr host = boundHost())
+        return host->committedLoadFacts(*this).shouldOpenExternalURLsPolicy;
 
     return ShouldOpenExternalURLsPolicy::ShouldNotAllow;
 }
 
 bool Document::shouldEnforceHTTP09Sandbox() const
 {
-    if (m_isSynthesized || !frame())
+    if (m_isSynthesized || !boundHost())
         return false;
-    RefPtr documentLoader = frame()->loader().activeDocumentLoader();
-    return documentLoader && documentLoader->response().isHTTP09();
+    return boundHost()->committedLoadFacts(*this).activeResponseIsHTTP09;
 }
 
 bool Document::shouldEnforceContentDispositionAttachmentSandbox() const
@@ -1933,8 +1927,8 @@ bool Document::shouldEnforceContentDispositionAttachmentSandbox() const
     if (m_isSynthesized)
         return false;
 
-    if (RefPtr documentLoader = frame() ? frame()->loader().activeDocumentLoader() : nullptr)
-        return documentLoader->response().isAttachment();
+    if (RefPtr host = boundHost())
+        return host->committedLoadFacts(*this).activeResponseIsAttachment;
     return false;
 }
 
@@ -2029,9 +2023,9 @@ CrossOriginOpenerPolicy Document::crossOriginOpenerPolicy() const
     if (isTopDocument())
         return SecurityContext::crossOriginOpenerPolicy();
 
-    if (RefPtr page = this->page()) {
-        if (auto policy = protect(page->mainFrame())->frameDocumentSecurityPolicy())
-            return policy->crossOriginOpenerPolicy;
+    if (RefPtr host = pageHost()) {
+        if (auto policy = host->mainFrameCrossOriginOpenerPolicy())
+            return *policy;
     }
 
     return SecurityContext::crossOriginOpenerPolicy();
@@ -2058,9 +2052,9 @@ OptionSet<AdvancedPrivacyProtections> Document::advancedPrivacyProtections() con
 
 std::optional<uint64_t> Document::noiseInjectionHashSalt() const
 {
-    if (!page() || !noiseInjectionPolicies())
+    if (!pageHost() || !noiseInjectionPolicies())
         return std::nullopt;
-    return protect(page())->noiseInjectionHashSaltForDomain(RegistrableDomain { m_url });
+    return protect(pageHost())->noiseInjectionHashSalt(RegistrableDomain { m_url });
 }
 
 FrameMemoryMonitor& Document::frameMemoryMonitor()
@@ -2084,8 +2078,8 @@ SecurityOrigin& Document::topOrigin() const
     if (isTopDocument())
         return securityOrigin();
 
-    if (RefPtr frame = this->frame())
-        return frame->topOrigin();
+    if (RefPtr host = boundHost())
+        return host->topOrigin();
 
     return SecurityOrigin::opaqueOrigin();
 }
