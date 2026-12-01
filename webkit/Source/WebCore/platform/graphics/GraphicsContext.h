@@ -46,16 +46,15 @@
 
 namespace WebCore {
 
-class PaintFont;
-class PreparedGlyphRun;
-
 class AffineTransform;
 class Filter;
 class FilterResults;
 class FloatRoundedRect;
 class Gradient;
 class ImageBuffer;
+class PaintFont;
 class Path;
+class PreparedGlyphRun;
 class SystemImage;
 class TextRun;
 class VideoFrame;

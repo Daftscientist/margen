@@ -25,13 +25,12 @@
 
 #include "config.h"
 #include "GraphicsContextSkia.h"
-#include "Font.h"
-#include "PreparedGlyphRun.h"
 
 #if USE(SKIA)
 #include "AffineTransform.h"
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
+#include "Font.h"
 #include "FontRenderOptions.h"
 #include "ImageBuffer.h"
 #include "IntRect.h"
@@ -39,6 +38,7 @@
 #include "NotImplemented.h"
 #include "PathSegment.h"
 #include "Pattern.h"
+#include "PreparedGlyphRun.h"
 #include "ProcessCapabilities.h"
 #include "SkiaUtilities.h"
 #if USE(MARGEN_GPU)

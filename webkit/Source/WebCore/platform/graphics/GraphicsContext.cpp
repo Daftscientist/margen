@@ -25,7 +25,6 @@
 
 #include "config.h"
 #include "GraphicsContext.h"
-#include "PreparedGlyphRun.h"
 
 #include "BidiResolver.h"
 #include "DisplayList.h"
@@ -37,6 +36,7 @@
 #include "ImageOrientation.h"
 #include "IntRect.h"
 #include "LayoutRoundedRect.h"
+#include "PreparedGlyphRun.h"
 #include "SystemImage.h"
 #include "TextRunIterator.h"
 #include <wtf/MathExtras.h>

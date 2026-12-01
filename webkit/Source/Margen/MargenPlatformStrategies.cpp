@@ -49,6 +49,7 @@
 #include <WebCore/PlatformStrategies.h>
 #include <WebCore/ResourceError.h>
 #include <WebCore/SharedBuffer.h>
+#include <WebCore/SkiaPaintBackend.h>
 #include <mutex>
 #include <wtf/URL.h>
 #include <wtf/text/WTFString.h>
@@ -95,6 +96,9 @@ void ensurePlatformStrategiesInstalled()
     static std::once_flag onceFlag;
     std::call_once(onceFlag, [] {
         setPlatformStrategies(new MargenPlatformStrategies);
+        // G6 O5: process-wide paint backend, before the first ImageBuffer, Path or Gradient. The static
+        // initializer in SkiaPaintBackend.cpp installs the same backend; G7's composition root takes this call over.
+        installSkiaPaintBackend();
     });
 }
 
