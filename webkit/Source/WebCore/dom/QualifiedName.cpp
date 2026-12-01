@@ -24,7 +24,6 @@
 #include "Namespace.h"
 #include "NodeName.h"
 #include "QualifiedNameCache.h"
-#include "ThreadGlobalData.h"
 #include <wtf/Assertions.h>
 
 namespace WebCore {
@@ -48,18 +47,18 @@ static QualifiedNameComponents NODELETE makeComponents(const AtomString& prefix,
 }
 
 QualifiedName::QualifiedName(const AtomString& prefix, const AtomString& localName, const AtomString& namespaceURI)
-    : m_impl(threadGlobalDataSingleton().qualifiedNameCache().getOrCreate(makeComponents(prefix, localName, namespaceURI)))
+    : m_impl(qualifiedNameCache().getOrCreate(makeComponents(prefix, localName, namespaceURI)))
 {
 }
 
 QualifiedName::QualifiedName(const AtomString& prefix, const AtomString& localName, const AtomString& namespaceURI, Namespace nodeNamespace, NodeName nodeName)
-    : m_impl(threadGlobalDataSingleton().qualifiedNameCache().getOrCreate(makeComponents(prefix, localName, namespaceURI), nodeNamespace, nodeName))
+    : m_impl(qualifiedNameCache().getOrCreate(makeComponents(prefix, localName, namespaceURI), nodeNamespace, nodeName))
 {
 }
 
 QualifiedName::QualifiedNameImpl::~QualifiedNameImpl()
 {
-    threadGlobalDataSingleton().qualifiedNameCache().remove(*this);
+    qualifiedNameCache().remove(*this);
 }
 
 // Global init routines

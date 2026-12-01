@@ -31,8 +31,11 @@
 
 namespace WebCore {
 
-struct CachedResourceRequestInitiatorTypes {
+struct CachedResourceRequestInitiatorTypes final : ThreadGlobalSlot {
     CachedResourceRequestInitiatorTypes();
+
+    static constexpr ThreadGlobalSlotKind threadGlobalSlotKind = ThreadGlobalSlotKind::CachedResourceRequestInitiatorTypes;
+    static std::unique_ptr<ThreadGlobalSlot> createThreadGlobalSlot();
 
     const AtomString css;
     const AtomString eventsource;
@@ -42,13 +45,11 @@ struct CachedResourceRequestInitiatorTypes {
     const AtomString xmlhttprequest;
     WTF_MAKE_NONCOPYABLE(CachedResourceRequestInitiatorTypes);
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(CachedResourceRequestInitiatorTypes, Loader);
-private:
-    friend class ThreadGlobalData;
 };
 
 inline const CachedResourceRequestInitiatorTypes& cachedResourceRequestInitiatorTypes()
 {
-    return threadGlobalDataSingleton().cachedResourceRequestInitiatorTypes();
+    return threadGlobalSlot<CachedResourceRequestInitiatorTypes>(threadGlobalDataSingleton());
 }
 
 } // namespace WebCore

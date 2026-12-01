@@ -461,6 +461,11 @@ bool MIMETypeRegistry::isSupportedImageVideoOrSVGMIMEType(const String& mimeType
     return false;
 }
 
+std::unique_ptr<ThreadGlobalSlot> MIMETypeRegistryThreadGlobalData::createThreadGlobalSlot()
+{
+    return MIMETypeRegistry::createMIMETypeRegistryThreadGlobalData();
+}
+
 std::unique_ptr<MIMETypeRegistryThreadGlobalData> MIMETypeRegistry::createMIMETypeRegistryThreadGlobalData()
 {
 #if PLATFORM(COCOA)
@@ -500,7 +505,7 @@ bool MIMETypeRegistry::isSupportedImageMIMETypeForEncoding(const String& mimeTyp
 {
     if (mimeType.isEmpty())
         return false;
-    return threadGlobalDataSingleton().mimeTypeRegistryThreadGlobalData().supportedImageMIMETypesForEncoding().contains(mimeType);
+    return threadGlobalSlot<MIMETypeRegistryThreadGlobalData>(threadGlobalDataSingleton()).supportedImageMIMETypesForEncoding().contains(mimeType);
 }
 
 bool MIMETypeRegistry::isSupportedJavaScriptMIMEType(StringView mimeType)

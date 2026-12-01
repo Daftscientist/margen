@@ -26,6 +26,8 @@
 
 #pragma once
 
+#include <array>
+#include <memory>
 #include <pal/ThreadGlobalData.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/ThreadSafeRefCounted.h>
@@ -33,13 +35,29 @@
 
 namespace WebCore {
 
-class FontCache;
-class QualifiedNameCache;
 class ThreadTimers;
 
-struct CachedResourceRequestInitiatorTypes;
-struct EventNames;
-struct MIMETypeRegistryThreadGlobalData;
+// A per-thread cache owned by one subsystem. The subsystem defines the slot type in its own layer,
+// names its slot in ThreadGlobalSlotKind, and defines the accessor that creates it lazily
+// (through threadGlobalSlot<>()); ThreadGlobalData only stores and destroys the slots.
+class ThreadGlobalSlot {
+public:
+    virtual ~ThreadGlobalSlot() = default;
+
+    // Called by ThreadGlobalData::destroy() on the slot of a worker thread before it is released.
+    virtual void threadWillExit() { }
+};
+
+// The declaration order is the creation-independent order of the original ThreadGlobalData members;
+// ~ThreadGlobalData() destroys the slots in the reverse of it.
+enum class ThreadGlobalSlotKind : uint8_t {
+    CachedResourceRequestInitiatorTypes,
+    EventNames,
+    QualifiedNameCache,
+    MIMETypeRegistry,
+    FontCache,
+};
+constexpr size_t threadGlobalSlotCount = static_cast<size_t>(ThreadGlobalSlotKind::FontCache) + 1;
 
 class ThreadGlobalData : public PAL::ThreadGlobalData {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(ThreadGlobalData, WEBCORE_EXPORT);
@@ -49,34 +67,16 @@ public:
     WEBCORE_EXPORT ~ThreadGlobalData();
     void destroy(); // called on workers to clean up the ThreadGlobalData before the thread exits.
 
-    const CachedResourceRequestInitiatorTypes& cachedResourceRequestInitiatorTypes()
+    // The slot of a kind, or null when it has not been created yet. Not valid after destroy().
+    ThreadGlobalSlot* slot(ThreadGlobalSlotKind kind)
     {
         ASSERT(!m_destroyed);
-        if (!m_cachedResourceRequestInitiatorTypes) [[unlikely]]
-            initializeCachedResourceRequestInitiatorTypes();
-        return *m_cachedResourceRequestInitiatorTypes;
+        return slotIfExists(kind);
     }
-    EventNames& eventNames()
-    {
-        ASSERT(!m_destroyed);
-        if (!m_eventNames) [[unlikely]]
-            initializeEventNames();
-        return *m_eventNames;
-    }
-    QualifiedNameCache& qualifiedNameCache()
-    {
-        ASSERT(!m_destroyed);
-        if (!m_qualifiedNameCache) [[unlikely]]
-            initializeQualifiedNameCache();
-        return *m_qualifiedNameCache;
-    }
-    const MIMETypeRegistryThreadGlobalData& mimeTypeRegistryThreadGlobalData()
-    {
-        ASSERT(!m_destroyed);
-        if (!m_MIMETypeRegistryThreadGlobalData) [[unlikely]]
-            initializeMimeTypeRegistryThreadGlobalData();
-        return *m_MIMETypeRegistryThreadGlobalData;
-    }
+    ThreadGlobalSlot* slotIfExists(ThreadGlobalSlotKind kind) { return m_slots[static_cast<size_t>(kind)].get(); }
+    WEBCORE_EXPORT ThreadGlobalSlot& installSlot(ThreadGlobalSlotKind, std::unique_ptr<ThreadGlobalSlot>&&);
+
+    bool isDestroyed() const { return m_destroyed; }
 
     ThreadTimers& threadTimers() LIFETIME_BOUND { return m_threadTimers; }
 
@@ -87,32 +87,13 @@ public:
     bool isInRemoveAllEventListeners() const { return m_isInRemoveAllEventListeners; }
     void setIsInRemoveAllEventListeners(bool value) { m_isInRemoveAllEventListeners = value; }
 
-    FontCache& fontCache()
-    {
-        ASSERT(!m_destroyed);
-        if (!m_fontCache) [[unlikely]]
-            initializeFontCache();
-        return *m_fontCache;
-    }
-
-    FontCache* fontCacheIfExists() { return m_fontCache.get(); }
-    FontCache* fontCacheIfNotDestroyed() { return m_destroyed ? nullptr : &fontCache(); }
-
 private:
     bool m_destroyed { false };
 
-    WEBCORE_EXPORT void initializeCachedResourceRequestInitiatorTypes();
-    WEBCORE_EXPORT void initializeEventNames();
-    WEBCORE_EXPORT void initializeQualifiedNameCache();
-    WEBCORE_EXPORT void initializeMimeTypeRegistryThreadGlobalData();
-    WEBCORE_EXPORT void initializeFontCache();
-
-    std::unique_ptr<CachedResourceRequestInitiatorTypes> m_cachedResourceRequestInitiatorTypes;
-    std::unique_ptr<EventNames> m_eventNames;
+    // Declared before m_threadTimers so that, as before, the event names and the initiator types
+    // outlive the timers; ~ThreadGlobalData() releases the other slots first.
+    std::array<std::unique_ptr<ThreadGlobalSlot>, threadGlobalSlotCount> m_slots;
     const UniqueRef<ThreadTimers> m_threadTimers;
-    std::unique_ptr<QualifiedNameCache> m_qualifiedNameCache;
-    std::unique_ptr<MIMETypeRegistryThreadGlobalData> m_MIMETypeRegistryThreadGlobalData;
-    std::unique_ptr<FontCache> m_fontCache;
 
 #ifndef NDEBUG
     bool m_isMainThread;
@@ -156,6 +137,17 @@ inline PURE_FUNCTION ThreadGlobalData& threadGlobalDataSingleton()
         return downcast<ThreadGlobalData>(*clientData);
 #endif
     return threadGlobalDataSlow();
+}
+
+// The lazy accessor of a subsystem's slot. SlotType derives from ThreadGlobalSlot and provides
+//   static constexpr ThreadGlobalSlotKind threadGlobalSlotKind
+//   static std::unique_ptr<ThreadGlobalSlot> createThreadGlobalSlot()   (defined out of line, in the subsystem)
+template<typename SlotType>
+inline SlotType& threadGlobalSlot(ThreadGlobalData& data)
+{
+    if (auto* slot = data.slot(SlotType::threadGlobalSlotKind)) [[likely]]
+        return static_cast<SlotType&>(*slot);
+    return static_cast<SlotType&>(data.installSlot(SlotType::threadGlobalSlotKind, SlotType::createThreadGlobalSlot()));
 }
 
 } // namespace WebCore

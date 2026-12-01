@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "ThreadGlobalData.h"
 #include <wtf/HashSet.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/text/StringHash.h>
@@ -38,10 +39,13 @@ struct TypeExtensionPair {
 
 WEBCORE_EXPORT const std::initializer_list<TypeExtensionPair>& commonMediaTypes();
 
-struct MIMETypeRegistryThreadGlobalData {
+struct MIMETypeRegistryThreadGlobalData final : ThreadGlobalSlot {
     WTF_MAKE_TZONE_ALLOCATED(MIMETypeRegistryThreadGlobalData);
     WTF_MAKE_NONCOPYABLE(MIMETypeRegistryThreadGlobalData);
 public:
+    static constexpr ThreadGlobalSlotKind threadGlobalSlotKind = ThreadGlobalSlotKind::MIMETypeRegistry;
+    static std::unique_ptr<ThreadGlobalSlot> createThreadGlobalSlot();
+
     MIMETypeRegistryThreadGlobalData(HashSet<String, ASCIICaseInsensitiveHash>&& supportedImageMIMETypesForEncoding)
         : m_supportedImageMIMETypesForEncoding(WTF::move(supportedImageMIMETypesForEncoding))
     { }
