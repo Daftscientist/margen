@@ -372,13 +372,8 @@ std::optional<CSSToLengthConversionData> SVGLengthContext::cssConversionData() c
     if (auto* renderer = element->renderer())
         parentStyle = renderer->parentStyle();
 
-    return Style::conversionDataForStyle(
-        *currentStyle,
-        rootStyle,
-        parentStyle,
-        element->document().renderView(),
-        element.get()
-    );
+    auto* renderView = element->document().renderView();
+    return Style::conversionDataForStyle(*currentStyle, rootStyle, parentStyle, renderView, element.get());
 }
 
 ExceptionOr<float> SVGLengthContext::convertValueFromUserUnitsToEXS(float value) const

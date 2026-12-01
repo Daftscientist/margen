@@ -254,7 +254,11 @@ std::optional<CSSToLengthConversionData> SizesAttributeParser::conversionData() 
     // MediaQueries are defined to use the initial style, so that is passed
     // in as the "style", "parent style" and "root style". The `RenderView`
     // is passed in to resolve viewport relative units.
-    return Style::conversionDataForStyle( document->initialStyle(), &document->initialStyle(), &document->initialStyle(), renderView.get());
+    // Preserve the left-to-right reads of the original braced construction.
+    const auto& style = document->initialStyle();
+    const auto* rootStyle = &document->initialStyle();
+    const auto* parentStyle = &document->initialStyle();
+    return Style::conversionDataForStyle(style, rootStyle, parentStyle, renderView.get());
 }
 
 } // namespace WebCore

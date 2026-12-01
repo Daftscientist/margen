@@ -279,7 +279,7 @@ double Value::computeLengthPx(const CSSToLengthConversionData& conversionData, c
     auto value = evaluateDouble(m_tree, options).value_or(0);
     return clampToPermittedRange(conversionData.context()
         ? conversionData.context()->resolveNonCalcLength(value, CSS::LengthUnit::Px, conversionData)
-        : value * conversionData.zoom());
+        : (conversionData.computingFontSize() ? value : value * conversionData.zoom()));
 }
 
 
