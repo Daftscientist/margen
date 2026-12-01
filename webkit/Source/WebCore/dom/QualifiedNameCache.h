@@ -29,6 +29,7 @@
 #include "HTMLNames.h"
 #include "QualifiedName.h"
 #include "SVGNames.h"
+#include "ThreadGlobalData.h"
 #include "XLinkNames.h"
 #include "XMLNSNames.h"
 #include "XMLNames.h"
@@ -45,10 +46,13 @@ enum class NodeName : uint16_t;
 
 namespace WebCore {
 
-class QualifiedNameCache {
+class QualifiedNameCache final : public ThreadGlobalSlot {
     WTF_MAKE_TZONE_ALLOCATED(QualifiedNameCache);
 public:
     QualifiedNameCache() = default;
+
+    static constexpr ThreadGlobalSlotKind threadGlobalSlotKind = ThreadGlobalSlotKind::QualifiedNameCache;
+    static std::unique_ptr<ThreadGlobalSlot> createThreadGlobalSlot();
 
     Ref<QualifiedName::QualifiedNameImpl> getOrCreate(const QualifiedNameComponents&);
     Ref<QualifiedName::QualifiedNameImpl> getOrCreate(const QualifiedNameComponents&, Namespace, NodeName);
@@ -71,5 +75,10 @@ private:
     using QNameSet = HashSet<QualifiedName::QualifiedNameImpl*, QualifiedNameHash, QualifiedNameHashTraits>;
     QNameSet m_cache;
 };
+
+inline QualifiedNameCache& qualifiedNameCache()
+{
+    return threadGlobalSlot<QualifiedNameCache>(threadGlobalDataSingleton());
+}
 
 }
