@@ -4,6 +4,8 @@ Requirement (project owner, 2026-11-20): every stage is its own crate with its o
 
 Rule of direction (downward only): `support` (WTF, ICU glue) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `resload` (cached resources, through runtime-supplied loading interfaces) < `dom` < `style` < `render` (render tree + layout) < `paint` < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events, accessibility). A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows.
 
+The lead explicitly confirmed the direction `cssmodel < resload < dom` on 2026-12-01 (PR #11 review decision 5).
+
 ## Method (the M7 method, aimed at edges instead of directories)
 
 1. `scripts/seams.sh` lists, for a component, every call edge that leaves it in the wrong direction (symbol to foreign symbol). `scripts/dir-deps.py` with `docs/layers.txt` lists upward directory edges.
