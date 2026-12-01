@@ -666,7 +666,7 @@ void RenderBox::resetLogicalHeightBeforeLayoutIfNeeded()
 
 static void setupWheelEventMonitor(RenderLayerScrollableArea& scrollableArea)
 {
-    RefPtr host = scrollableArea.layer().renderer().document().host();
+    // The view host keeps the page alive across the check, as the original Ref<Page> did.
     scrollableArea.layer().renderer().viewHost().attachWheelEventTestMonitorIfNeeded(scrollableArea);
 }
 

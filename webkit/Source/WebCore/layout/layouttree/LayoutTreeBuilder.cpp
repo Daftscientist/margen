@@ -554,7 +554,7 @@ void printLayoutTreeForLiveDocuments()
     for (auto& document : Document::allDocuments()) {
         if (!document->renderView())
             continue;
-        if (document->host() && document->host()->isMainFrame())
+        if (document->boundHost() && document->boundHost()->isMainFrame())
             fprintf(stderr, "----------------------main frame--------------------------\n");
         SAFE_FPRINTF(stderr, "%s\n", document->url().string().utf8());
         // FIXME: Need to find a way to output geometry without layout context.

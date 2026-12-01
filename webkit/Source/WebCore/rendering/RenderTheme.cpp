@@ -21,7 +21,6 @@
 
 #include "config.h"
 #include "RenderTheme.h"
-#include "DocumentServicesProvider.h"
 
 #include "BorderShape.h"
 #include "ButtonPart.h"
@@ -36,6 +35,7 @@
 #include "DataListButtonElement.h"
 #include "DeprecatedGlobalSettings.h"
 #include "Document.h"
+#include "DocumentServicesProvider.h"
 #include "FileList.h"
 #include "FloatConversion.h"
 #include "FloatRoundedRect.h"
@@ -1238,7 +1238,8 @@ bool RenderTheme::isFocused(const RenderElement& renderer) const
         delegate = sliderThumb->hostInput();
 
     Ref document = delegate->document();
-    RefPtr host = document->host();
+    // Frame-binding guard: null in exactly the cases the original document->frame() test was.
+    RefPtr host = document->boundHost();
     return delegate == document->focusedElement() && host && document->editing().isFocusedAndActive();
 }
 

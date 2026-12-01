@@ -358,7 +358,7 @@ void RenderTreeUpdater::GeneratedContent::updateWritingSuggestionsRenderer(Rende
         if (!renderer.element())
             return;
 
-        RefPtr protectedHost = renderer.element()->document().host();
+        // The editing state is document-owned (the original protected Document::editor()).
         Ref protectedDocument = renderer.element()->document();
         CheckedRef editor = protectedDocument->editing();
 
@@ -372,7 +372,7 @@ void RenderTreeUpdater::GeneratedContent::updateWritingSuggestionsRenderer(Rende
     if (!renderer.element())
         return;
 
-    RefPtr protectedHost = renderer.element()->document().host();
+    // The editing state is document-owned (the original protected Document::editor()).
     Ref protectedDocument = renderer.element()->document();
     CheckedRef editor = protectedDocument->editing();
     RefPtr nodeBeforeWritingSuggestions = editor->nodeBeforeWritingSuggestions();

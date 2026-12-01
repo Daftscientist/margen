@@ -21,9 +21,9 @@
 #include "LegacyRenderSVGResourceContainer.h"
 
 #include "ContainerNodeInlines.h"
-#include "LocalFrameViewBase.h"
 #include "LegacyRenderSVGModelObjectInlines.h"
 #include "LegacyRenderSVGRoot.h"
+#include "LocalFrameViewBase.h"
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"

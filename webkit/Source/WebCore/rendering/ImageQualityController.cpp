@@ -153,7 +153,7 @@ InterpolationQuality ImageQualityController::chooseInterpolationQuality(Graphics
     }
 
     // If the containing FrameView is being resized, paint at low quality until resizing is finished.
-    if (RefPtr host = object->document().host()) {
+    if (RefPtr host = object->document().boundHost()) {
         auto* frameView = object->document().frameView();
         bool frameViewIsCurrentlyInLiveResize = frameView && frameView->inLiveResize();
         if (frameViewIsCurrentlyInLiveResize) {

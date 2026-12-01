@@ -310,7 +310,8 @@ void TextBoxPainter::paintCompositionForeground(const StyledMarkedText& markedTe
         if (!m_containsComposition)
             return false;
 
-        RefPtr protectedHost = m_document->host();
+        // Keeps the frame alive across the editing calls, as the original protect(frame()) did.
+        RefPtr protectedHost = m_document->boundHost();
         Ref protectedDocument = m_renderer->document();
         CheckedRef editor = protectedDocument->editing();
         return !editor->customCompositionHighlights().isEmpty();
@@ -324,7 +325,8 @@ void TextBoxPainter::paintCompositionForeground(const StyledMarkedText& markedTe
     // The highlight ranges must be "packed" so that there is no non-empty interval between
     // any two adjacent highlight ranges. This is needed since otherwise, `paintForeground`
     // will not be called in those would-be non-empty intervals.
-    RefPtr protectedHost = m_document->host();
+    // Keeps the frame alive across the editing calls, as the original protect(frame()) did.
+    RefPtr protectedHost = m_document->boundHost();
     Ref protectedDocument = m_renderer->document();
     CheckedRef editor = protectedDocument->editing();
     auto highlights = editor->customCompositionHighlights();
@@ -526,7 +528,8 @@ void TextBoxPainter::paintForegroundAndDecorations()
 void TextBoxPainter::paintBackgroundFill()
 {
     if (m_containsComposition && !m_compositionWithCustomUnderlines) {
-        RefPtr protectedHost = m_document->host();
+        // Keeps the frame alive across the editing calls, as the original protect(frame()) did.
+        RefPtr protectedHost = m_document->boundHost();
         Ref protectedDocument = m_renderer->document();
         CheckedRef editor = protectedDocument->editing();
 
@@ -1303,7 +1306,8 @@ void TextBoxPainter::fillCompositionUnderline(float start, float width, const Co
 
 void TextBoxPainter::paintCompositionUnderlines()
 {        
-    RefPtr protectedHost = m_document->host();
+    // Keeps the frame alive across the editing calls, as the original protect(frame()) did.
+    RefPtr protectedHost = m_document->boundHost();
     Ref protectedDocument = m_renderer->document();
     auto& underlines = protectedDocument->editing().customCompositionUnderlines();
     auto underlineCount = underlines.size();

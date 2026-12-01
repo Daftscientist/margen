@@ -26,7 +26,6 @@
  */
 
 #include "config.h"
-#include "VisibleSelection.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P1) lands
 #include "Document.h"
 
 #include "AXNotificationSink.h"
@@ -38,6 +37,7 @@
 #include "LocalFrameViewBase.h"
 #include "ResourceRequester.h"
 #include "StyleEnvironment.h"
+#include "VisibleSelection.h"
 #include "WindowServices.h"
 #include "AdvancedPrivacyProtections.h"
 #include "DisabledAdaptations.h"

@@ -524,7 +524,8 @@ void RenderTreeUpdater::createRenderer(Element& element, Style::ComputedStyle&& 
 
     m_builder.attach(insertionPosition.parent(), WTF::move(newRenderer), insertionPosition.nextSibling());
 
-    m_document->editing().didAddOrCreateRendererForNode(element);
+    if (m_document->editing().hasTextManipulationController()) [[unlikely]]
+        m_document->editing().didAddOrCreateRendererForNode(element);
 
     if (auto* cache = m_document->ensureAXSink())
         cache->onRendererCreated(element);
@@ -620,7 +621,8 @@ void RenderTreeUpdater::createTextRenderer(Text& textNode, const Style::TextUpda
 
     m_builder.attach(renderTreePosition.parent(), WTF::move(textRenderer), renderTreePosition.nextSibling());
 
-    m_document->editing().didAddOrCreateRendererForNode(textNode);
+    if (m_document->editing().hasTextManipulationController()) [[unlikely]]
+        m_document->editing().didAddOrCreateRendererForNode(textNode);
 
     if (CheckedPtr cache = m_document->ensureAXSink())
         cache->onRendererCreated(textNode);

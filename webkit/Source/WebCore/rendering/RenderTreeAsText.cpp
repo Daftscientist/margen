@@ -785,7 +785,8 @@ static void writeSelection(TextStream& ts, const RenderBox& renderer)
     if (!renderer.isRenderView())
         return;
 
-    RefPtr host = renderer.document().host();
+    // Frame-binding guard, as the original document().frame() test.
+    RefPtr host = renderer.document().boundHost();
     if (!host)
         return;
 

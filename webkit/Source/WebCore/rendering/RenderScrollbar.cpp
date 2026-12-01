@@ -76,12 +76,12 @@ RenderScrollbar::~RenderScrollbar() = default;
 RenderBox* RenderScrollbar::owningRenderer() const
 {
     if (RefPtr view = m_owningView.get()) {
+        // Keeps the frame alive across the owner lookup, as the original RefPtr<LocalFrame> did.
         RefPtr protectedHost = view->host().documentHost();
         return view->host().ownerRenderer();
     }
 
-    if (!m_ownerElement)
-        return nullptr;
+    ASSERT(m_ownerElement);
     if (auto* renderer = m_ownerElement->renderer())
         return &renderer->enclosingBox();
     return nullptr;

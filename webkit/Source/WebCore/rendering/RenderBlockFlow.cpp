@@ -27,9 +27,9 @@
 
 #include "AXNotificationSink.h"
 #include "BlockStepSizing.h"
+#include "DocumentEditing.h"
 #include "ElementInlines.h"
 #include "FloatingObjects.h"
-#include "DocumentEditing.h"
 #include "HTMLInputElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HitTestLocation.h"
