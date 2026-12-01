@@ -28,12 +28,6 @@
 
 namespace WebCore {
 
-namespace CSS {
-enum class Category : uint8_t;
-}
-
-struct ComputedStyleDependencies;
-
 namespace MQ {
 namespace Features {
 

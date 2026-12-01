@@ -29,15 +29,12 @@
 
 namespace WebCore {
     
-class Document;
-
 // FIXME: Change all call sites to use CSSParserContext directly and then remove this.
 
 struct MediaQueryParserContext {
 public:
     MediaQueryParserContext();
     MediaQueryParserContext(const CSSParserContext&);
-    WEBCORE_EXPORT MediaQueryParserContext(const Document&);
 
     CSSParserContext context;
 };

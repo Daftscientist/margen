@@ -28,16 +28,14 @@
 #include <WebCore/CSSKeyword.h>
 #include <WebCore/CSSPrimitiveNumeric.h>
 #include <WebCore/CSSRatio.h>
-#include <WebCore/CSSToLengthConversionData.h>
 #include <WebCore/CSSValueKeywords.h>
-#include <wtf/CheckedPtr.h>
+#include <array>
+#include <wtf/FixedVector.h>
 #include <wtf/OptionSet.h>
 #include <wtf/Variant.h>
 #include <wtf/text/AtomString.h>
 
 namespace WebCore {
-
-class RenderElement;
 
 namespace MQ {
 
@@ -131,11 +129,62 @@ enum class MediaQueryDynamicDependency : uint8_t  {
     Accessibility = 1 << 2,
 };
 
-struct FeatureEvaluationContext {
-    WeakRef<const Document, WeakPtrImplWithEventTargetData> document;
-    CSSToLengthConversionData conversionData { };
-    CheckedPtr<const RenderElement> renderer { };
+// IDs are independent of ENABLE flags, so syntax and evaluation use the same indices.
+enum class FeatureID : uint8_t {
+    Unknown,
+    Animation,
+    AnyHover,
+    AnyPointer,
+    AspectRatio,
+    Color,
+    ColorGamut,
+    ColorIndex,
+    DeviceAspectRatio,
+    DeviceHeight,
+    DevicePixelRatio,
+    DeviceWidth,
+    DynamicRange,
+    ForcedColors,
+    Grid,
+    Height,
+    Hover,
+    InvertedColors,
+    Monochrome,
+    Orientation,
+    Pointer,
+    PrefersContrast,
+    PrefersDarkInterface,
+    PrefersReducedMotion,
+    Resolution,
+    Scan,
+    Scripting,
+    Transform2d,
+    Transform3d,
+    Transition,
+    Update,
+    VideoPlayableInline,
+    Width,
+    DisplayMode,
+    OverflowBlock,
+    OverflowInline,
+    PrefersColorScheme,
+    ContainerWidth,
+    ContainerHeight,
+    ContainerInlineSize,
+    ContainerBlockSize,
+    ContainerAspectRatio,
+    ContainerOrientation,
+    ContainerStyle,
+    ContainerScrollable,
+    ContainerScrolled,
+    ContainerStuck,
+    ContainerSnapped,
+    Count
 };
+
+constexpr size_t featureIndex(FeatureID id) { return static_cast<size_t>(id); }
+
+struct FeatureEvaluationContext;
 
 struct FeatureSchema {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(FeatureSchema);
@@ -143,23 +192,35 @@ struct FeatureSchema {
     enum class Type : uint8_t { Discrete, Range };
     enum class ValueType : uint8_t { Integer, Number, Length, Ratio, Resolution, Identifier, CustomProperty };
 
+    FeatureID id;
     AtomString name;
     Type type;
     ValueType valueType;
     OptionSet<MediaQueryDynamicDependency> dependencies;
     FixedVector<CSSValueID> valueIdentifiers;
 
-    virtual EvaluationResult evaluate(const Feature&, const FeatureEvaluationContext&) const { return EvaluationResult::Unknown; }
-
-    FeatureSchema(const AtomString& name, Type type, ValueType valueType, OptionSet<MediaQueryDynamicDependency> dependencies, FixedVector<CSSValueID>&& valueIdentifiers = { })
-        : name(name)
+    FeatureSchema(FeatureID id, const AtomString& name, Type type, ValueType valueType, OptionSet<MediaQueryDynamicDependency> dependencies, FixedVector<CSSValueID>&& valueIdentifiers = { })
+        : id(id)
+        , name(name)
         , type(type)
         , valueType(valueType)
         , dependencies(dependencies)
         , valueIdentifiers(WTF::move(valueIdentifiers))
     { }
-    virtual ~FeatureSchema() = default;
 };
+
+// A model-only client has no installed evaluators and gets the base-schema result.
+// The integrated style TUs install their entries during static initialization.
+using FeatureEvaluator = EvaluationResult (*)(const Feature&, const FeatureEvaluationContext&);
+inline std::array<FeatureEvaluator, featureIndex(FeatureID::Count)> featureEvaluators { };
+
+inline EvaluationResult evaluateFeature(const Feature& feature, const FeatureEvaluationContext& context)
+{
+    if (!feature.schema)
+        return EvaluationResult::Unknown;
+    auto evaluator = featureEvaluators[featureIndex(feature.schema->id)];
+    return evaluator ? evaluator(feature, context) : EvaluationResult::Unknown;
+}
 
 template<typename TraverseFunction> void traverseFeatures(const Condition&, TraverseFunction&&);
 
