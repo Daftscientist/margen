@@ -82,12 +82,9 @@ double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUn
 
 double LengthResolutionContext::resolveUnzoomedNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
 {
-    const FontCascade* font = nullptr;
-    if (CSS::isRootFontRelativeLength(unit))
-        font = rootStyle() ? &rootStyle()->fontCascade() : &fontCascadeForFontUnits(conversionData);
-    else if (CSS::isFontRelativeLength(unit))
-        font = &fontCascadeForFontUnits(conversionData);
-    return computeUnzoomedNonCalcLengthDouble(value, unit, conversionData.propertyToCompute(), font, conversionData.rangeZoomOption(), renderView());
+    // Canonicalization uses the complete length resolver, including line-height and
+    // container units, then applies its existing font-size and evaluation-time zoom rules.
+    return computeCanonicalNonCalcLengthDouble(value, unit, conversionData);
 }
 
 FloatSize LengthResolutionContext::viewportFactor(CSSViewportUnitKind kind) const
