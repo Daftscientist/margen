@@ -72,6 +72,7 @@
 #include <WebCore/RenderView.h>
 #include <WebCore/SandboxFlags.h>
 #include <WebCore/Settings.h>
+#include <WebCore/SkiaPaintBackend.h>
 #include <WebCore/SharedBuffer.h>
 #include <cstdlib>
 #include <functional>
@@ -1023,6 +1024,8 @@ std::unique_ptr<Engine> Engine::create()
         WTF::initialize();
         WTF::initializeMainThread();
         ensurePlatformStrategiesInstalled();
+        // Before the first ImageBuffer, Path or Gradient; the static initializer in SkiaPaintBackend.cpp installs the same backend.
+        WebCore::installSkiaPaintBackend();
 #if MARGEN_INTERACTION
         setEmptyEditorKeyboardEventHandler(&Margen::handleKeyboardEvent);
 #endif
