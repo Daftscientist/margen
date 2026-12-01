@@ -479,6 +479,7 @@ dom/CommandEvent.cpp
 dom/Comment.cpp
 dom/ComposedTreeIterator.cpp
 dom/CompositionEvent.cpp
+dom/ComputedStyleHandle.cpp
 dom/ConstantPropertyMap.cpp
 dom/ContainerNode.cpp @header:RenderStyleGetters
 dom/ContainerNodeAlgorithms.cpp
@@ -491,6 +492,7 @@ dom/CustomEvent.cpp
 dom/CustomStateSet.cpp
 dom/DOMException.cpp
 dom/DOMImplementation.cpp
+dom/DOMLayerRegistry.cpp
 dom/DOMPointReadOnly.cpp
 dom/DOMQuad.cpp
 dom/DOMRectList.cpp
@@ -511,6 +513,7 @@ dom/DeviceOrientationController.cpp
 dom/DeviceOrientationData.cpp
 dom/DeviceOrientationEvent.cpp
 dom/Document.cpp @header:RenderStyleGetters @cost:22
+dom/DocumentExtension.cpp
 dom/DocumentFontLoader.cpp
 dom/DocumentFragment.cpp
 dom/DocumentFullscreen.cpp
@@ -602,6 +605,7 @@ dom/SpaceSplitString.cpp
 dom/StaticNodeList.cpp
 dom/StaticRange.cpp
 dom/StringCallback.cpp
+dom/StyleChangeInvalidation.cpp
 dom/StyledElement.cpp
 dom/TagCollection.cpp
 dom/TemplateContentDocumentFragment.cpp
@@ -1063,6 +1067,7 @@ page/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
 page/EditorClient.cpp
 page/ElementTargetingTypes.cpp
+page/EngineDOMLayers.cpp
 page/EventHandler.cpp @header:RenderStyleGetters @cost:11
 page/FocusController.cpp
 page/Frame.cpp
@@ -1791,6 +1796,7 @@ rendering/svg/legacy/LegacyRenderSVGViewportContainer.cpp
 rendering/svg/legacy/SVGResources.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCache.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCycleSolver.cpp
+rendering/updating/ElementRendererFactory.cpp
 rendering/updating/RenderTreeBuilder.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlock.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlockFlow.cpp
