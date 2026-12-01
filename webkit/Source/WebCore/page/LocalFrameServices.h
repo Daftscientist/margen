@@ -35,7 +35,7 @@ public:
     bool hasDocumentLoader() const final;
     bool pageIsBeingDismissed() const final;
     void prefetchDNSIfNeeded(const URL&) final;
-    void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&) final;
+    void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&, bool shouldPreconnectAsFirstParty = false) final;
     bool synthesizesAutoplayPauseEvents() const final;
     bool requiresConsistentPrivacyQuirkForDomain(const URL&) const final;
     ~LocalFrameServices();
@@ -94,6 +94,7 @@ public:
     bool isInitialAboutBlank() const final;
     String referrer() const final;
     String userAgent(const URL& arg0) const final;
+    const ResourceResponse* currentDocumentResponse(const Document&) const final;
     const ResourceResponse* currentDocumentResponse() const final;
     BrowsingContext& mainFrameContext() const final;
     bool usesPerDocumentAutoplayBehavior() const final;

@@ -143,6 +143,7 @@ public:
     // --- loader facts ---
     virtual String referrer() const = 0;
     virtual String userAgent(const URL&) const = 0;
+    virtual const ResourceResponse* currentDocumentResponse(const Document&) const = 0;
     virtual const ResourceResponse* currentDocumentResponse() const = 0; // documentLoader(), never the provisional loader
     virtual BrowsingContext& mainFrameContext() const = 0;
     virtual bool usesPerDocumentAutoplayBehavior() const = 0;
@@ -222,7 +223,7 @@ public:
     virtual bool hasDocumentLoader() const = 0;
     virtual bool pageIsBeingDismissed() const = 0;
     virtual void prefetchDNSIfNeeded(const URL&) = 0;
-    virtual void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&) = 0;
+    virtual void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&, bool shouldPreconnectAsFirstParty = false) = 0;
     virtual bool synthesizesAutoplayPauseEvents() const = 0;
     virtual bool requiresConsistentPrivacyQuirkForDomain(const URL&) const = 0;
 

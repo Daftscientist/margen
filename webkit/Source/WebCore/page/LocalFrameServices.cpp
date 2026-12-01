@@ -647,6 +647,12 @@ String LocalFrameServices::userAgent(const URL& arg0) const
     return m_frame.loader().userAgent(arg0);
 }
 
+const ResourceResponse* LocalFrameServices::currentDocumentResponse(const Document& document) const
+{
+    auto* loader = m_frame.document() == &document ? m_frame.loader().documentLoader() : nullptr;
+    return loader ? &loader->response() : nullptr;
+}
+
 const ResourceResponse* LocalFrameServices::currentDocumentResponse() const
 {
     RefPtr loader = m_frame.loader().documentLoader();
@@ -1801,10 +1807,10 @@ void LocalFrameServices::prefetchDNSIfNeeded(const URL& url)
     m_frame.loader().prefetchDNSIfNeeded(url);
 }
 
-void LocalFrameServices::preconnect(ResourceRequest&& request, StoredCredentialsPolicy credentials, Function<void(const ResourceError&)>&& completion)
+void LocalFrameServices::preconnect(ResourceRequest&& request, StoredCredentialsPolicy credentials, Function<void(const ResourceError&)>&& completion, bool shouldPreconnectAsFirstParty)
 {
     ASSERT(m_frame.loader().networkingContext());
-    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), WTF::move(request), credentials, LoaderStrategy::ShouldPreconnectAsFirstParty::No, WTF::move(completion));
+    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), WTF::move(request), credentials, shouldPreconnectAsFirstParty ? LoaderStrategy::ShouldPreconnectAsFirstParty::Yes : LoaderStrategy::ShouldPreconnectAsFirstParty::No, WTF::move(completion));
 }
 
 #if ENABLE(ORIENTATION_EVENTS)
