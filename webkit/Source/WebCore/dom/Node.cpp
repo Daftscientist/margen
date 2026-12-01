@@ -59,7 +59,6 @@
 #include "InputEvent.h"
 #include "KeyboardEvent.h"
 #include "LiveNodeListInlines.h"
-#include "Page.h" // G1 temporary (P5 moved the page accessors to the page layer): PageIsEditable; drop when the enum moves to a data header (lead/Z)
 #include "WindowServices.h"
 #include "Logging.h"
 #include "MouseEventTypes.h"

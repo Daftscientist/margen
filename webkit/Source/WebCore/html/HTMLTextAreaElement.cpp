@@ -38,7 +38,6 @@
 #include "HTMLParserIdioms.h"
 #include "LocalizedStrings.h"
 #include "NodeName.h"
-#include "Page.h" // G1 temporary (P5 moved the page accessors to the page layer): drop when the owning package (P3) lands
 #include "RenderObjectInlines.h"
 #include "RenderTextControlMultiLine.h"
 #include "ScriptDisallowedScope.h"

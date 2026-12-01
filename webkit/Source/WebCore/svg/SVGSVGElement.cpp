@@ -22,9 +22,6 @@
  */
 
 #include "config.h"
-#include "LocalFrameInlines.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P7) lands
-#include "DocumentView.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P7) lands
-#include "LocalFrameView.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P7) lands
 #include "SVGSVGElement.h"
 
 #include "ContainerNodeInlines.h"
