@@ -41,10 +41,6 @@
 #include "Widget.h"
 #include <wtf/Function.h>
 
-namespace WebCore::CQ {
-MQ::EvaluationResult evaluateFeatureWithStyle(const MQ::Feature&, const MQ::FeatureEvaluationContext&);
-}
-
 namespace WebCore::MQ {
 namespace {
 
@@ -668,6 +664,7 @@ static const bool mediaFeatureEvaluatorsInstalled = [] {
 
 EvaluationResult evaluateFeatureWithStyle(const Feature& feature, const FeatureEvaluationContext& context)
 {
+    ASSERT(!feature.schema || featureEvaluators[featureIndex(feature.schema->id)]);
     if (feature.schema && feature.schema->id >= FeatureID::ContainerWidth)
         return CQ::evaluateFeatureWithStyle(feature, context);
     return evaluateFeature(feature, context);

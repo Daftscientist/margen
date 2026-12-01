@@ -154,4 +154,11 @@ inline EvaluationResult toEvaluationResult(bool boolean)
 }
 
 }
+
+namespace CQ {
+
+// Container-query feature entry point, reached through MQ::evaluateFeatureWithStyle().
+MQ::EvaluationResult evaluateFeatureWithStyle(const MQ::Feature&, const MQ::FeatureEvaluationContext&);
+
+}
 }

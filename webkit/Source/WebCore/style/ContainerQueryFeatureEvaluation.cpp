@@ -333,6 +333,13 @@ static EvaluationResult evaluateStyleRange(const MQ::Feature& feature, const Fea
     return EvaluationResult::True;
 }
 
+static EvaluationResult evaluateScrollState(const MQ::Feature&, const FeatureEvaluationContext&)
+{
+    // FIXME: Evaluate the actual scroll state. For now the feature is recognized and
+    // evaluates to false (no active scroll state); real evaluation is a follow-up.
+    return EvaluationResult::False;
+}
+
 static const bool containerFeatureEvaluatorsInstalled = [] {
     featureEvaluators[featureIndex(FeatureID::ContainerWidth)] = [](const Feature& feature, const FeatureEvaluationContext& context) {
         return evaluateSizeFeature(feature, context, evaluateWidth);
@@ -353,22 +360,10 @@ static const bool containerFeatureEvaluatorsInstalled = [] {
         return evaluateSizeFeature(feature, context, evaluateOrientation);
     };
     featureEvaluators[featureIndex(FeatureID::ContainerStyle)] = evaluateStyle;
-    featureEvaluators[featureIndex(FeatureID::ContainerScrollable)] = [](const Feature&, const FeatureEvaluationContext&) {
-        // Preserve the existing recognized-but-inactive scroll-state result.
-        return EvaluationResult::False;
-    };
-    featureEvaluators[featureIndex(FeatureID::ContainerScrolled)] = [](const Feature&, const FeatureEvaluationContext&) {
-        // Preserve the existing recognized-but-inactive scroll-state result.
-        return EvaluationResult::False;
-    };
-    featureEvaluators[featureIndex(FeatureID::ContainerStuck)] = [](const Feature&, const FeatureEvaluationContext&) {
-        // Preserve the existing recognized-but-inactive scroll-state result.
-        return EvaluationResult::False;
-    };
-    featureEvaluators[featureIndex(FeatureID::ContainerSnapped)] = [](const Feature&, const FeatureEvaluationContext&) {
-        // Preserve the existing recognized-but-inactive scroll-state result.
-        return EvaluationResult::False;
-    };
+    featureEvaluators[featureIndex(FeatureID::ContainerScrollable)] = evaluateScrollState;
+    featureEvaluators[featureIndex(FeatureID::ContainerScrolled)] = evaluateScrollState;
+    featureEvaluators[featureIndex(FeatureID::ContainerStuck)] = evaluateScrollState;
+    featureEvaluators[featureIndex(FeatureID::ContainerSnapped)] = evaluateScrollState;
     return true;
 }();
 
