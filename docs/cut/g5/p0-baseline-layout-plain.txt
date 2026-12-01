@@ -1,0 +1,51 @@
+graph: 776 objects, 108807 sections, 76940 global symbols, 31.3 MB alloc
+roots: 5 symbols; reachable: 65506 sections, 22.58 MB (72.1% of 31.3 MB)
+by source directory:
+  WebCore/rendering                              2397.0 KB    5577 sections
+  (unnamed data)                                 2003.9 KB    2929 sections
+  WebCore/platform/graphics                      1790.8 KB    4671 sections
+  WebCore/svg                                    1732.6 KB    7565 sections
+  WTF/wtf                                        1667.8 KB    4207 sections
+  WebCore/?                                      1375.8 KB    4251 sections
+  WebCore/dom                                    1370.3 KB    4024 sections
+  WebCore/css                                    1370.2 KB    4216 sections
+  WebCore/style                                  1299.8 KB    5180 sections
+  WebCore/css/parser                              918.5 KB    1259 sections
+  WebCore/html                                    816.2 KB    4184 sections
+  WebCore/editing                                 663.2 KB    1159 sections
+  WebCore/accessibility                           617.6 KB    1717 sections
+  WebCore/layout                                  547.5 KB    1003 sections
+  WebCore/page                                    542.5 KB    2614 sections
+  WebCore/loader                                  451.6 KB    1485 sections
+  WebCore/rendering/svg                           403.0 KB    1317 sections
+  WebCore/platform                                335.3 KB    1517 sections
+  WebCore/animation                               241.3 KB     911 sections
+  WebCore/html/parser                             161.6 KB     285 sections
+  ?:simdutf::full_result                          123.1 KB      72 sections
+  WebCore/css/scripts                             120.8 KB     113 sections
+  WebCore/css/typedom                              96.1 KB     362 sections
+  WebCore/rendering/updating                       87.5 KB     158 sections
+  WTF                                              84.2 KB     423 sections
+  WebCore/platform/network                         83.7 KB     272 sections
+  WebCore/PAL                                      54.6 KB     198 sections
+  WebCore/platform/image-decoders                  46.0 KB     168 sections
+  ?:void                                           42.0 KB      75 sections
+  WebCore/html/shadow                              41.0 KB     168 sections
+  ?:simdutf                                        37.4 KB      28 sections
+  ?:_ZN7WebCore24CSSPropertyParserHelpersL21callWithColorFunctionIZNS0_L17consumeColorSpaceIZNS0_L20consumeColorFunctionERNS_19CSSParserTokenRangeERNS0_16ColorParserStateEE3     35.4 KB       4 sections
+  WebCore/platform/text                            27.1 KB      93 sections
+  WebCore/xml                                      23.3 KB      46 sections
+  WebCore/history                                  19.0 KB      97 sections
+  ?:_ZN5mpark6detail10visitation3alt9visit_altINS1_7variant13value_visitorIN3WTF7VisitorIZN7WebCore7CSSCalc15copyAndSimplifyERKNS9_5ChildERKNS9_21SimplificationOptionsEE3     17.3 KB       2 sections
+  WebCore/rendering/line                           16.4 KB      37 sections
+  WebCore/platform/animation                       14.9 KB      22 sections
+  WebCore/fileapi                                  14.9 KB      84 sections
+  std                                              14.8 KB      44 sections
+external (unresolved) symbols: 905
+  libc/libstdc++/other   617
+  glib/gio               79
+  icu                    72
+  png/jpeg/webp          59
+  hb                     38
+  fontconfig             20
+  xml                    20
