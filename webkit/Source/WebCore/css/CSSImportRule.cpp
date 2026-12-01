@@ -30,8 +30,8 @@
 #include "MediaList.h"
 #include "MediaQueryParser.h"
 #include "StyleRuleImport.h"
-#include "StyleSheetContentsClient.h"
 #include "StyleSheetContents.h"
+#include "StyleSheetContentsClient.h"
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {

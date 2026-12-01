@@ -76,12 +76,14 @@ void StyleRuleImport::importedSheetAvailable(const String& href, const URL& base
     if (!baseURL.isNull())
         context.baseURL = baseURL;
 
-    CheckedPtr client = m_parentStyleSheet ? m_parentStyleSheet->rootClient() : nullptr;
     m_styleSheet = StyleSheetContents::create(this, href, context);
     if ((m_parentStyleSheet && m_parentStyleSheet->loadedFromOpaqueSource() == LoadedFromOpaqueSource::Yes) || !fetch.isCORSSameOrigin())
         m_styleSheet->setAsLoadedFromOpaqueSource();
 
-    bool sameOrigin = client && client->isSameOriginRequest(m_styleSheet->baseURL());
+    bool sameOrigin = [&] {
+        CheckedPtr client = m_parentStyleSheet ? m_parentStyleSheet->rootClient() : nullptr;
+        return client && client->isSameOriginRequest(m_styleSheet->baseURL());
+    }();
     bool parseSucceeded = protect(m_styleSheet)->parseAuthorStyleSheet(fetch, sameOrigin);
 
     m_loading = false;

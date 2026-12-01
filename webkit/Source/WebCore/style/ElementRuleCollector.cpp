@@ -862,9 +862,8 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
             };
 
             // Each client might act as a scoping root.
-            // CSSStyleSheet is the only StyleSheetContentsClient.
             for (auto* client : styleSheetContents->clients())
-                appendImplicitScopingRoot(static_cast<const CSSStyleSheet*>(client));
+                appendImplicitScopingRoot(&downcast<CSSStyleSheet>(*client));
         }
 
         const auto& scopeEnd = rule->scopeEnd();
