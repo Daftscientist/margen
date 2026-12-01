@@ -1054,7 +1054,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/PageInlines.h
     page/PageOverlay.h
     page/PageOverlayController.h
-    page/PagePasteboardContext.h
     page/PartitionedSecurityOrigin.h
     page/PerformanceLogging.h
     page/PerformanceLoggingClient.h
@@ -1225,6 +1224,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/PODIntervalTree.h
     platform/PODRedBlackTree.h
     platform/PageIdentifier.h
+    platform/PagePasteboardContext.h
     platform/Pasteboard.h
     platform/PasteboardContext.h
     platform/PasteboardCustomData.h
