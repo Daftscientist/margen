@@ -26,6 +26,7 @@
 #include <WebCore/MediaList.h>
 #include <WebCore/MediaQuery.h>
 #include <WebCore/StyleSheet.h>
+#include <WebCore/StyleSheetContentsClient.h>
 #include <memory>
 #include <wtf/CheckedPtr.h>
 #include <wtf/Noncopyable.h>
@@ -56,8 +57,21 @@ namespace Style {
 class Scope;
 }
 
-class CSSStyleSheet final : public StyleSheet, public CanMakeSingleThreadWeakPtr<CSSStyleSheet> {
+class CSSStyleSheet final : public StyleSheet, public CanMakeSingleThreadWeakPtr<CSSStyleSheet>, public StyleSheetContentsClient, public CanMakeCheckedPtr<CSSStyleSheet> {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(CSSStyleSheet);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(CSSStyleSheet);
 public:
+    OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<CSSStyleSheet>);
+    bool hasOwner() const final;
+    bool canRequestImports() const final;
+    URL completeURLForImport(const String&) const final;
+    bool isSameOriginRequest(const URL&) const final;
+    void reportStyleSheetNotParsed(StyleSheetRejection, const URL&) final;
+    bool ownerSheetLoaded() final;
+    void notifyLoadedSheetAndAllCriticalSubresources(bool) final;
+    void startLoadingDynamicSheet() final;
+    RefPtr<CSSImportFetch> requestImport(URL&&, const CSSImportRequest&, CSSImportFetchClient&, CSSImportFetch* previousFetch = nullptr) final;
+
     struct Init {
         String baseURL;
         Variant<Ref<MediaList>, String> media { emptyString() };

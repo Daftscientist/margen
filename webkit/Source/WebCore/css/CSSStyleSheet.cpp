@@ -25,6 +25,7 @@
 #include "CSSKeyframesRule.h"
 #include "CSSParser.h"
 #include "CSSRuleList.h"
+#include "CachedResourceSlot.h"
 #include "DocumentSecurityOrigin.h"
 #include "HTMLLinkElement.h"
 #include "HTMLStyleElement.h"
@@ -647,6 +648,74 @@ CSSStyleSheet::RuleMutationScope::~RuleMutationScope()
         styleSheet->didMutateRules(m_mutationType, m_contentsClonedForMutation, m_insertedKeyframesRule.get(), m_modifiedKeyframesRuleName);
         styleSheet->contents().clearHasNestingRulesCache();
     }
+}
+
+bool CSSStyleSheet::hasOwner() const
+{
+    return ownerNode();
+}
+
+URL CSSStyleSheet::completeURLForImport(const String& value) const
+{
+    RefPtr owner = ownerNode();
+    return owner ? owner->document().encodingParseURL(value) : URL { };
+}
+
+bool CSSStyleSheet::canRequestImports() const
+{
+    RefPtr owner = ownerNode();
+    return owner && owner->document().host();
+}
+
+bool CSSStyleSheet::isSameOriginRequest(const URL& url) const
+{
+    RefPtr owner = ownerNode();
+    return owner && owner->document().securityOrigin().canRequest(url, OriginAccessPatternsForWebProcess::singleton());
+}
+
+void CSSStyleSheet::reportStyleSheetNotParsed(StyleSheetRejection reason, const URL& url)
+{
+    RefPtr owner = ownerNode();
+    if (!owner)
+        return;
+    auto& document = owner->document();
+    switch (reason) {
+    case StyleSheetRejection::StrictMIMEType:
+        document.addConsoleMessage(MessageSource::Security, MessageLevel::Error, makeString("Did not parse stylesheet at '"_s, url.stringCenterEllipsizedToLength(), "' because non CSS MIME types are not allowed in strict mode."_s));
+        break;
+    case StyleSheetRejection::Nosniff:
+        document.addConsoleMessage(MessageSource::Security, MessageLevel::Error, makeString("Did not parse stylesheet at '"_s, url.stringCenterEllipsizedToLength(), "' because non CSS MIME types are not allowed when 'X-Content-Type-Options: nosniff' is given."_s));
+        break;
+    case StyleSheetRejection::CrossOriginMIMEType:
+        document.addConsoleMessage(MessageSource::Security, MessageLevel::Error, makeString("Did not parse stylesheet at '"_s, url.stringCenterEllipsizedToLength(), "' because non CSS MIME types are not allowed for cross-origin stylesheets."_s));
+        break;
+    }
+}
+
+bool CSSStyleSheet::ownerSheetLoaded()
+{
+    RefPtr owner = ownerNode();
+    return !owner || owner->sheetLoaded();
+}
+
+void CSSStyleSheet::notifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred)
+{
+    if (RefPtr owner = ownerNode())
+        owner->notifyLoadedSheetAndAllCriticalSubresources(errorOccurred);
+}
+
+void CSSStyleSheet::startLoadingDynamicSheet()
+{
+    if (RefPtr owner = ownerNode())
+        owner->startLoadingDynamicSheet();
+}
+
+RefPtr<CSSImportFetch> CSSStyleSheet::requestImport(URL&& url, const CSSImportRequest& request, CSSImportFetchClient& client, CSSImportFetch* previousFetch)
+{
+    RefPtr owner = ownerNode();
+    if (!owner)
+        return nullptr;
+    return requestCSSImport(owner->document(), WTF::move(url), request, client, previousFetch);
 }
 
 }
