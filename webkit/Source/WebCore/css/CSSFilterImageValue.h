@@ -33,11 +33,6 @@
 
 namespace WebCore {
 
-namespace Style {
-class BuilderState;
-class Image;
-}
-
 class CSSFilterImageValue final : public CSSValue {
 public:
     static Ref<CSSFilterImageValue> create(Ref<CSSValue>&& imageValueOrNone, CSS::Filter&& filter)
@@ -52,7 +47,8 @@ public:
     String customCSSText(const CSS::SerializationContext&) const;
     IterationStatus customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>&) const;
 
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
+    const CSSValue& imageValueOrNone() const LIFETIME_BOUND { return m_imageValueOrNone; }
+    const CSS::Filter& filter() const LIFETIME_BOUND { return m_filter; }
 
 private:
     explicit CSSFilterImageValue(Ref<CSSValue>&& imageValueOrNone, CSS::Filter&&);
