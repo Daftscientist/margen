@@ -10,6 +10,8 @@ import argparse
 import collections
 import concurrent.futures
 import csv
+import fnmatch
+import functools
 import hashlib
 import importlib.util
 import json
@@ -80,6 +82,28 @@ def manifests():
     return result
 
 
+def reservation_patterns():
+    data = json.loads((DOC / 'g5/p0-reservations.json').read_text())
+    result = []
+    for gate, patterns in data.items():
+        if gate.startswith('_'):
+            continue
+        for pattern in patterns:
+            m = re.search(r'\{([^}]*)\}', pattern)
+            expanded = [pattern[:m.start()] + alt + pattern[m.end():] for alt in m[1].split(',')] if m else [pattern]
+            result += [(gate, x) for x in expanded]
+    if not result:
+        raise ValueError('empty cross-gate reservation list')
+    return result
+
+
+def reserved_owner(path, patterns=None):
+    for gate, pattern in patterns or reservation_patterns():
+        if pattern.endswith('/') and path.startswith(pattern) or fnmatch.fnmatchcase(path, pattern):
+            return gate
+    return None
+
+
 def ownership():
     rows = list(csv.DictReader((DOC / 'G5-ownership.tsv').open(), delimiter='\t'))
     owners = {}
@@ -103,7 +127,9 @@ def ownership():
             elif p not in stages:
                 stages[p] = row
     current = {p.relative_to(CORE).as_posix() for top in ('rendering', 'layout') for p in (CORE / top).rglob('*') if p.is_file() and p.suffix in CPP | {'.h'}}
-    missing = current - owners.keys()
+    # A new file another gate creates in a reserved path is foreign-owned until
+    # G5 R classifies it; it never silently becomes a G5 native input.
+    missing = {p for p in current - owners.keys() if not reserved_owner(p)}
     if missing:
         raise ValueError('unclassified rendering/layout files: ' + ', '.join(sorted(missing)))
     if set(owners) - stages.keys():
@@ -146,11 +172,13 @@ def compiled_ownership(build, owners, stages, records):
         relevant = [n for n in inputs if n.startswith(('rendering/', 'layout/'))]
         if not relevant:
             continue
+        foreign = [n for n in relevant if n not in owners and reserved_owner(n)]
+        relevant = [n for n in relevant if n not in foreign]
         for name in relevant:
             if name not in owners or name not in stages:
                 raise ValueError(f'compiled source lacks exclusive package/stage: {name}')
             seen.add(name)
-        assigned = {stages[n]['stage'] for n in relevant}
+        assigned = {stages[n]['stage'] for n in relevant} | ({'foreign'} if foreign else set())
         # The actual bundle is inspected, not attributed to every neighbor.
         if len(assigned) > 1 or 'mixed' in assigned:
             problems.append({'object': obj, 'inputs': inputs, 'stages': sorted(assigned)})
@@ -383,7 +411,8 @@ def link_gate(args):
         if len(assigned)==1 and all(p in stages for p in candidates):
             stage=next(iter(assigned))
             if stage in {'paint','compose'} or core and stage=='boxlayout':cats.append({'paint':'B','compose':'compose','boxlayout':'L'}[stage])
-        return sorted(set(cats))
+        return tuple(sorted(set(cats)))
+    category=functools.lru_cache(maxsize=None)(category)
     results={};failed=False
     for stage,legacy in [('rendertree','core'),('boxlayout','layout')]:
         expr=roots[legacy].split('|^');expr=[expr[0]]+['^'+s for s in expr[1:]]
@@ -458,7 +487,48 @@ def self_test():
     try:root_nodes(g,['unrelated'],['missing'],lambda n:False)
     except ValueError:pass
     else:raise AssertionError('missing root accepted')
-    print('G5 tooling unit checks GREEN: empty/missing/forbidden roots, init-only upper edge, cap exhaustion')
+    import tempfile
+    def expect_error(fn, what):
+        try: fn()
+        except ValueError: return
+        raise AssertionError(what + ' accepted')
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        # Stale graph: an object older than one of its recorded dependencies.
+        obj, dep = tmp / 'a.o', tmp / 'a.cpp'
+        obj.write_text('o'); dep.write_text('c')
+        os.utime(obj, ns=(1_000_000_000, 1_000_000_000))
+        expect_error(lambda: validate_fresh(tmp, [obj.resolve()], {'a.o': [dep.resolve()]}), 'stale object')
+        expect_error(lambda: validate_fresh(tmp, [obj.resolve()], {}), 'archive member without deps')
+        os.utime(obj, ns=(time.time_ns(), time.time_ns()))
+        validate_fresh(tmp, [obj.resolve()], {'a.o': [dep.resolve()]})
+        # Mixed unified inputs: one bundle with two stages, or an unsplit file.
+        owners = {'rendering/A.cpp': 'a1', 'rendering/B.cpp': 'b1', 'rendering/C.cpp': 'b1'}
+        stages = {'rendering/A.cpp': {'stage': 'rendertree'}, 'rendering/B.cpp': {'stage': 'boxlayout'}, 'rendering/C.cpp': {'stage': 'mixed'}}
+        rec = lambda *names: [CORE / n for n in names]
+        cov = compiled_ownership(tmp, owners, stages, {'u1.o': rec('rendering/A.cpp', 'rendering/B.cpp'), 'u2.o': rec('rendering/C.cpp'), 'u3.o': rec('rendering/A.cpp')})
+        assert [p['object'] for p in cov['mixed_unified_inputs']] == ['u1.o', 'u2.o'], cov['mixed_unified_inputs']
+        expect_error(lambda: compiled_ownership(tmp, owners, stages, {'u.o': rec('rendering/Unowned.cpp')}), 'unowned compiled source')
+        expect_error(lambda: compiled_ownership(tmp, owners, stages, {'u.o': rec('dom/Node.cpp')}), 'no rendering/layout input')
+        cov = compiled_ownership(tmp, owners, stages, {'u.o': rec('rendering/A.cpp', 'rendering/updating/ElementRendererFactory+Element.cpp')})
+        assert cov['mixed_unified_inputs'], 'foreign reserved file hidden in a stage bundle'
+        # Manifests: empty, upper implementation, duplicate native owner.
+        global SOURCES
+        saved = SOURCES
+        try:
+            for rt, bl in [('# empty\n', 'rendering/stage/RenderStageServices.cpp\n'),
+                           ('paint/g5/p0/G5IntegratedStageRegistration.cpp\nrendering/stage/RenderStageServices.cpp\n', 'rendering/RenderView.cpp\n'),
+                           ('rendering/stage/RenderStageServices.cpp\n', 'rendering/stage/RenderStageServices.cpp\n'),
+                           ('../escape.cpp\n', 'rendering/RenderView.cpp\n')]:
+                (tmp / 'rt').write_text(rt); (tmp / 'bl').write_text(bl)
+                SOURCES = {'rendertree': tmp / 'rt', 'boxlayout': tmp / 'bl'}
+                expect_error(manifests, 'bad manifest ' + repr(rt))
+        finally:
+            SOURCES = saved
+    assert reserved_owner('rendering/updating/ElementRendererFactory+Element.cpp') == 'G3'
+    assert reserved_owner('rendering/RenderObject.cpp') is None
+    print('G5 tooling unit checks GREEN: empty/missing/forbidden roots, init-only upper edge, cap exhaustion, '
+          'stale graph, mixed unified inputs, foreign file in a stage bundle, empty/upper/duplicate/escaping manifests')
 
 
 def main():

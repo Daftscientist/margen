@@ -1,28 +1,4 @@
 {
-  "G3": [
-    "dom/",
-    "html/",
-    "svg/",
-    "animation/",
-    "rendering/updating/ElementRendererFactory.*",
-    "rendering/NodeRendererInlines.h",
-    "rendering/DocumentRenderState.*"
-  ],
-  "G4": [
-    "rendering/updating/RenderTreeUpdater*",
-    "rendering/anchors/G4*",
-    "rendering/style-inputs/",
-    "rendering/style-images/G4StyleImageClient*",
-    "rendering/line/G4InlineTextBoxStyle*",
-    "rendering/grid/G4GridPositionsResolver*",
-    "compose/"
-  ],
-  "G6": [
-    "platform/graphics/",
-    "platform/image-decoders/",
-    "layout/integration/inline/InlineContentPainter.*",
-    "rendering/svg/SVGTextBoxPainter.*"
-  ],
   "G1-Z-D": [
     "rendering/InteractionRegion.h",
     "rendering/InlineRunAndOffset.h",
@@ -31,9 +7,39 @@
   "G2-R": [
     "rendering/style/"
   ],
+  "G3": [
+    "dom/",
+    "html/",
+    "svg/",
+    "animation/",
+    "rendering/NodeRendererInlines.h",
+    "rendering/DocumentRenderState.*",
+    "rendering/updating/ElementRendererFactory*",
+    "rendering/updating/DocumentUpdateDriver.*",
+    "rendering/RenderDOMServices.*",
+    "rendering/RenderDocumentExtension.*",
+    "rendering/*DOMUpdates.cpp",
+    "rendering/svg/RenderSVGDOMUpdates.cpp"
+  ],
+  "G4": [
+    "compose/",
+    "rendering/anchors/G4*",
+    "rendering/grid/G4GridPositionsResolver*",
+    "rendering/line/G4InlineTextBoxStyle*",
+    "rendering/style-images/G4StyleImageClient*",
+    "rendering/style-inputs/",
+    "rendering/updating/RenderTreeUpdater*"
+  ],
   "G4-P7 -> G6": [
     "rendering/RenderTheme.{h,cpp}",
-    "rendering/RenderThemeAdwaita.{h,cpp}",
+    "rendering/adwaita/RenderThemeAdwaita.{h,cpp}",
     "rendering/PlatformRenderTheme.h"
-  ]
+  ],
+  "G6": [
+    "platform/graphics/",
+    "platform/image-decoders/",
+    "layout/integration/inline/InlineContentPainter.*",
+    "rendering/svg/SVGTextBoxPainter.*"
+  ],
+  "_note": "New paths other gates create under rendering/ or layout/. g5-native-includes.py accepts a file matching these patterns as foreign-reserved (no G5 stage row) until G5 R classifies its bodies. Existing files keep their exact G5-ownership.tsv row. Patterns: trailing / = directory prefix, fnmatch otherwise, {a,b} expands."
 }
