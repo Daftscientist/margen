@@ -127,3 +127,60 @@ the first is superseded by `mainFrameContext()` in `e643dc01`, which also
 preserves the original lookup when no Page is attached. Each interface addition
 includes its adapter, with independent translation-unit syntax evidence in
 `build/pr6-*.log`. No published history was rewritten.
+
+## Review-fix verification (2026-12-01)
+
+Final verification on merge `8829c313` (integration base `a09efc2f`), with `. ~/g1env.sh`:
+
+- All six required targets plus `margen_g1_plumbing` build, exit 0. The review-fix rebuild completed 303/303 steps (`build/pr6-build.log`); after the integration merge, the same seven-target command reports no work to do (`build/pr6-final-build.log`).
+- Runtime parity executable exits 0 (`build/pr6-parity.log`): sanitizer before any Page, both sanitizer callbacks and identical subsequent output; committed-loader and main-context accessors; legacy window-property parity during host clearing, cache suspend/resume and detach; local-window type after context destruction.
+- Deleted `build/reftests/manifest.jsonl` separately before each tier; both exit 0:
+
+`build/pr6-quick.log`:
+```text
+run 1/1: 585 tests in 5s: FAIL=101, PASS=484
+golden: 480   current: 484   lost: 0   newly passing: 4
+GREEN
+--- full: 29 passing, 0 failing
+golden: 29   current: 29   lost: 0   newly passing: 0
+GREEN
+QUICK TIER OK
+```
+
+`build/pr6-full.log`:
+```text
+run 1/1: 18120 tests in 120s: FAIL=3138, PASS=14982
+golden: 14876   current: 14982   lost: 0   newly passing: 106
+GREEN
+--- full: 29 passing, 0 failing
+golden: 29   current: 29   lost: 0   newly passing: 0
+GREEN
+FULL TIER OK
+```
+
+- Include command: `python3 scripts/check-layer-includes.py --build build/g1 --report-only`: `G1 includes: 207 lower-layer objects, 3374 violations`. This remains RED for integration/Z.
+- Pre-review integrated report: 207 objects / 8,160 violations (`build/pr6-includes-before.log`); the merged Z1 policy changes global coverage/classification, so the global reduction is not attributed to the review fixes.
+- Controlled audit of the same 19 owned sources under the merged Z1 policy: 180 before / 180 after source/header violations. Before uses `f3c7fb48` source files through a verified compiler VFS overlay; after uses the reviewed tree. Logs: `build/pr6-final-audit-{before,after}.log`; JSON: `build/pr6-audit-{before,after}.json`.
+- `git diff --check origin/rust-workspace..HEAD` passes. Golden lists, tolerances, tests/harnesses, build manifests and scripts are unchanged relative to the integration base. No required build or test remains running. No rebase, force-push or PR merge.
+
+| Owned source | Before | After |
+| --- | ---: | ---: |
+| `dom/IntersectionObserver.cpp` | 23 | 23 |
+| `dom/IntersectionObserverEntry.cpp` | 1 | 1 |
+| `dom/Quirks.cpp` | 11 | 11 |
+| `dom/ResizeObservation.cpp` | 13 | 13 |
+| `dom/ResizeObserver.cpp` | 2 | 2 |
+| `editing/CharacterRange.cpp` | 0 | 0 |
+| `editing/Editing.cpp` | 24 | 24 |
+| `editing/TextIterator.cpp` | 25 | 25 |
+| `editing/VisiblePosition.cpp` | 22 | 22 |
+| `editing/VisibleSelection.cpp` | 5 | 5 |
+| `editing/VisibleUnits.cpp` | 13 | 13 |
+| `editing/markup.cpp` | 16 | 16 |
+| `loader/ImageLoader.cpp` | 9 | 9 |
+| `loader/LinkLoader.cpp` | 10 | 10 |
+| `page/Screen.cpp` | 2 | 2 |
+| `page/SecurityOrigin.cpp` | 0 | 0 |
+| `page/SecurityOriginData.cpp` | 2 | 2 |
+| `page/UserStyleSheet.cpp` | 0 | 0 |
+| `page/VisualViewport.cpp` | 2 | 2 |
