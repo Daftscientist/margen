@@ -35,22 +35,24 @@
 #include "CSSPropertyParserConsumer+MetaConsumer.h"
 #include "CSSTokenizer.h"
 #include "DocumentQuirks.h"
+#include "DocumentHost.h"
+#include "BrowsingContext.h"
+#include "FrameViewHost.h"
+#include "LocalFrameViewBase.h"
+#include "WindowServices.h"
+#include "RenderWidget.h"
 #include "DocumentSecurityOrigin.h"
-#include "DocumentView.h"
 #include "Element.h"
-#include "FrameDestructionObserverInlines.h"
 #include "FrameView.h"
 #include "IntersectionObserverCallback.h"
 #include "IntersectionObserverEntry.h"
 #include "LegacyRenderSVGModelObject.h"
 #include "LegacyRenderSVGRoot.h"
-#include "LocalDOMWindow.h"
 #include "Logging.h"
-#include "Performance.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBlock.h"
-#include "RenderBoxInlines.h"
 #include "RenderInline.h"
+#include "RenderBoxInlines.h"
 #include "RenderLineBreak.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGModelObject.h"
@@ -185,10 +187,11 @@ IntersectionObserver::IntersectionObserver(Document& document, Ref<IntersectionO
     } else if (root) {
         auto& observerData = downcast<Element>(*root).ensureIntersectionObserverData();
         observerData.observers.append(*this);
-    } else if (RefPtr frame = document.frame()) {
-        if (RefPtr localFrame = dynamicDowncast<LocalFrame>(frame->mainFrame())) {
-            // implicitRootDocument is in same process
-            m_implicitRootDocument = localFrame->document();
+    } else if (RefPtr host = document.boundHost()) {
+        Ref mainFrame = host->mainFrameContext();
+        if (mainFrame->isLocal()) {
+            // A local main frame may not yet have a document.
+            m_implicitRootDocument = mainFrame->contentDocument();
         } else {
             // Main frame's document is in different process, so the current document tracks it.
             m_type = Type::Remote;
@@ -390,17 +393,17 @@ static void expandRootBoundsWithRootMargin(FloatRect& rootBounds, const Intersec
 //
 // targetSecurityOrigin is the security origin of the target (the element that
 // originates the very first rect)
-static std::optional<LayoutRect> computeClippedRectInRootContentsSpace(const LayoutRect& rect, const SecurityOrigin& targetSecurityOrigin, Variant<const RenderElement*, const Frame*> rendererOrFrame, std::optional<IntersectionObserverMarginBox> scrollMargin)
+static std::optional<LayoutRect> computeClippedRectInRootContentsSpace(const LayoutRect& rect, const SecurityOrigin& targetSecurityOrigin, Variant<const RenderElement*, const BrowsingContext*> rendererOrFrame, std::optional<IntersectionObserverMarginBox> scrollMargin)
 {
-    RefPtr<const Frame> enclosingFrame = WTF::visit(WTF::makeVisitor(
-        [&] (const RenderElement* renderer) { return static_cast<const Frame*>(&renderer->frame()); },
-        [&] (const Frame* frame) { return static_cast<const Frame*>(frame->tree().parent()); }
+    RefPtr<const BrowsingContext> enclosingFrame = WTF::visit(WTF::makeVisitor(
+        [&] (const RenderElement* renderer) { return static_cast<const BrowsingContext*>(&renderer->viewHost().browsingContext()); },
+        [&] (const BrowsingContext* frame) { return static_cast<const BrowsingContext*>(frame->parentContext()); }
     ), rendererOrFrame);
 
     if (!enclosingFrame)
         return std::nullopt;
 
-    RefPtr<const FrameView> enclosingFrameView = enclosingFrame->virtualView();
+    RefPtr<const FrameView> enclosingFrameView = dynamicDowncast<FrameView>(enclosingFrame->contentWidget());
     ASSERT(enclosingFrameView);
     if (!enclosingFrameView)
         return std::nullopt;
@@ -410,7 +413,7 @@ static std::optional<LayoutRect> computeClippedRectInRootContentsSpace(const Lay
     // then scroll margin is applied to same-origin frame 1/2 but not to cross-origin and main frames.
     // Hence, clear out the scroll margin when we see a cross-origin frame.
     bool isSameOriginDomain = [&] () {
-        if (RefPtr enclosingFrameSecurityOrigin = enclosingFrame->frameDocumentSecurityOrigin())
+        if (RefPtr enclosingFrameSecurityOrigin = enclosingFrame->contextSecurityOrigin())
             return enclosingFrameSecurityOrigin->isSameOriginDomain(targetSecurityOrigin);
 
         return false;
@@ -438,18 +441,18 @@ static std::optional<LayoutRect> computeClippedRectInRootContentsSpace(const Lay
 
             return visibleRects.transform([] (auto&& repaintRects) { return repaintRects.clippedOverflowRect; } );
         },
-        [&] (const Frame* frame) -> std::optional<LayoutRect> {
+        [&] (const BrowsingContext* frame) -> std::optional<LayoutRect> {
             // This rect is in coordinate space of parent frame. It doesn't account for
             // scroll margin, which is fine as this codepath is only reached when Site
             // Isolation is enabled, and the frame is cross-origin. Scroll margin doesn't
             // get applied to cross-origin frames.
-            auto visibleRectInParentFrame = enclosingFrameView->visibleRectOfChild(*frame);
+            auto visibleRectInParentFrame = enclosingFrameView->host().visibleRectOfChild(*frame);
             if (!visibleRectInParentFrame)
                 return std::nullopt;
 
             // rect is in coordinate space of the frame's owner renderer,
             // it needs to be converted to parent frame's coordinate space first before intersecting.
-            auto absoluteRect = LayoutRect { enclosingFrameView->childFrameOwnerToRootContentTransform(*frame).mapRect(rect) };
+            auto absoluteRect = LayoutRect { enclosingFrameView->host().childFrameOwnerToRootContentTransform(*frame).mapRect(rect) };
             if (!absoluteRect.edgeInclusiveIntersect(*visibleRectInParentFrame))
                 return std::nullopt;
 
@@ -460,11 +463,11 @@ static std::optional<LayoutRect> computeClippedRectInRootContentsSpace(const Lay
         return std::nullopt;
 
     // Stop here if there are no more parent frames to traverse to.
-    RefPtr enclosingFrameParent = enclosingFrame->parent();
+    RefPtr enclosingFrameParent = enclosingFrame->parentContext();
     if (!enclosingFrameParent)
         return absoluteClippedRect;
 
-    RefPtr enclosingFrameParentView = enclosingFrameParent->virtualView();
+    RefPtr enclosingFrameParentView = dynamicDowncast<FrameView>(enclosingFrameParent->contentWidget());
     if (!enclosingFrameParentView)
         return absoluteClippedRect;
 
@@ -490,29 +493,29 @@ static std::optional<LayoutRect> computeClippedRectInRootContentsSpace(const Lay
     // This is now the visible portion in enclosingFrame's owner renderer's content box.
     absoluteClippedRect = LayoutRect { enclosingFrameView->contentsToView(*absoluteClippedRect) };
 
-    if (RefPtr ownerRenderer = enclosingFrame->ownerRenderer()) {
+    if (RefPtr ownerRenderer = enclosingFrame->contextOwnerRenderer()) {
         // Adjust for borders and/or padding of the owner renderer box.
         absoluteClippedRect->moveBy(ownerRenderer->contentBoxLocation());
         return computeClippedRectInRootContentsSpace(*absoluteClippedRect, targetSecurityOrigin, ownerRenderer.get(), scrollMargin);
     }
 
-    absoluteClippedRect->moveBy(enclosingFrameParentView->childFrameOwnerContentBoxLocation(*enclosingFrame));
+    absoluteClippedRect->moveBy(enclosingFrameParentView->host().childFrameOwnerContentBoxLocation(*enclosingFrame));
     return computeClippedRectInRootContentsSpace(*absoluteClippedRect, targetSecurityOrigin, enclosingFrame.get(), WTF::move(scrollMargin));
 }
 
 // Equivalent to FrameView::convertFromContainingView.
 static FloatRect convertFromContainingView(const FrameView& frameView, const FrameView& parentView, FloatRect rect)
 {
-    if (is<LocalFrameView>(parentView)) {
+    if (parentView.viewType() == FrameView::Type::Local) {
         // If we can compute it the old way, do so.
         return frameView.convertFromContainingView(rect);
     }
 
     rect = parentView.viewToContents(rect);
 
-    auto transform = parentView.absoluteToChildFrameOwnerLocalTransform(frameView.frame());
+    auto transform = parentView.host().absoluteToChildFrameOwnerLocalTransform(frameView.host().browsingContext());
     FloatRect transformed = transform.projectQuad(rect).boundingBox();
-    transformed.moveBy(-parentView.childFrameOwnerContentBoxLocation(frameView.frame()));
+    transformed.moveBy(-parentView.host().childFrameOwnerContentBoxLocation(frameView.host().browsingContext()));
 
     return transformed;
 }
@@ -527,10 +530,7 @@ static FloatRect convertFromRootView(const FrameView& frameView, FloatRect rect)
         // When Site Isolation is enabled, Widget::m_parent is not populated if
         // frameView is RemoteFrameView. Workaround this by using the frame tree parent.
         // FIXME: fix the underlying issue instead.
-        if (RefPtr parent = frameView.frame().tree().parent())
-            return parent->virtualView();
-
-        return nullptr;
+        return frameView.host().parentFrameViewIncludingRemote();
     }();
 
     if (parentView) {
@@ -565,7 +565,7 @@ auto IntersectionObserver::computeIntersectionState(const IntersectionObserverRe
             // tracks the visibility of an element wrt. its document.
             // Therefore the intersection observer is guaranteed to be a local and explicit root
             // observer, so frameView must be local too.
-            return downcast<LocalFrameView>(hostFrameView).layoutViewportRectIncludingObscuredInsets();
+            return hostFrameView.host().layoutViewportRectIncludingObscuredInsets();
         }
 
         return hostFrameView.layoutViewportRect();
@@ -613,8 +613,7 @@ auto IntersectionObserver::computeIntersectionState(const IntersectionObserverRe
             return;
         }
 
-        if (RefPtr hostLocalFrameView = dynamicDowncast<LocalFrameView>(hostFrameView))
-            rootRenderer = hostLocalFrameView->renderView();
+        rootRenderer = hostFrameView.host().renderView();
 
         intersectionState.canComputeIntersection = true;
         intersectionState.rootBounds = layoutViewportRectForIntersection();
@@ -708,8 +707,8 @@ auto IntersectionObserver::computeIntersectionState(const IntersectionObserverRe
         // Not applicable on iOS family as they apply page scale differently.
         // FIXME: replace the platform ifdef with something else.
 #if !PLATFORM(IOS_FAMILY)
-        if (RefPtr hostPage = hostFrameView.frame().page())
-            rect.scale(hostPage->pageScaleFactor());
+        if (auto pageScaleFactor = hostFrameView.host().pageScaleFactorIfPresent())
+            rect.scale(*pageScaleFactor);
 #endif
 
         return rect;
@@ -718,7 +717,7 @@ auto IntersectionObserver::computeIntersectionState(const IntersectionObserverRe
     if (intersectionState.isIntersecting) {
         auto rootAbsoluteIntersectionRect = rootLocalToAbsoluteRect(rootLocalIntersectionRect);
 
-        if (root() && &targetRenderer->frame() == &rootRenderer->frame())
+        if (root() && &targetRenderer->document() == &rootRenderer->document())
             intersectionState.absoluteIntersectionRect = rootAbsoluteIntersectionRect;
         else {
             auto rootViewIntersectionRect = hostFrameView.contentsToView(rootAbsoluteIntersectionRect);
@@ -756,9 +755,9 @@ auto IntersectionObserver::computeIntersectionState(const IntersectionObserverRe
     return intersectionState;
 }
 
-auto IntersectionObserver::updateObservations(const Frame& hostFrame) -> NeedNotify
+auto IntersectionObserver::updateObservations(const BrowsingContext& hostFrame) -> NeedNotify
 {
-    RefPtr hostFrameView = hostFrame.virtualView();
+    RefPtr hostFrameView = dynamicDowncast<FrameView>(hostFrame.contentWidget());
     if (!hostFrameView)
         return NeedNotify::No;
 
@@ -785,7 +784,7 @@ auto IntersectionObserver::updateObservations(const Frame& hostFrame) -> NeedNot
         auto& registration = targetRegistrations[index];
 
         bool isSameOriginObservation = [&] () {
-            if (RefPtr hostFrameSecurityOrigin = hostFrame.frameDocumentSecurityOrigin())
+            if (RefPtr hostFrameSecurityOrigin = hostFrame.contextSecurityOrigin())
                 return protect(target->document().securityOrigin())->isSameOriginDomain(*hostFrameSecurityOrigin);
 
             return false;
@@ -796,8 +795,8 @@ auto IntersectionObserver::updateObservations(const Frame& hostFrame) -> NeedNot
         if (intersectionState.observationChanged) {
             if (intersectionState.isIntersecting) {
                 if (RefPtr document = dynamicDowncast<Document>(m_callback->scriptExecutionContext())) {
-                    if (RefPtr page = document->page()) {
-                        if (document->quirks().shouldDeferIntersectionObserversDuringResize() && page->isWithinResizeDebounceWindow()) {
+                    if (RefPtr host = document->pageHost()) {
+                        if (document->quirks().shouldDeferIntersectionObserversDuringResize() && host->isWithinResizeDebounceWindow()) {
                             registration.previousThresholdIndex = intersectionState.thresholdIndex;
                             continue;
                         }
@@ -811,7 +810,10 @@ auto IntersectionObserver::updateObservations(const Frame& hostFrame) -> NeedNot
                 ASSERT(intersectionState.absoluteTargetRect);
                 ASSERT(intersectionState.absoluteRootBounds);
 
-                RefPtr targetFrameView = target->document().view();
+                RefPtr targetHost = target->document().boundHost();
+                RefPtr<LocalFrameViewBase> targetFrameView = targetHost ? targetHost->frameView() : nullptr;
+                if (!targetFrameView)
+                    continue;
                 auto targetZoomForClient = target->document().zoomForClient(target->renderer()->style());
                 targetBoundingClientRect = targetFrameView->absoluteToClientRect(*intersectionState.absoluteTargetRect, targetZoomForClient);
                 clientRootBounds = hostFrameView->absoluteToLayoutViewportRect(*intersectionState.absoluteRootBounds);
@@ -852,13 +854,13 @@ auto IntersectionObserver::updateObservations(const Frame& hostFrame) -> NeedNot
 
 std::optional<ReducedResolutionSeconds> IntersectionObserver::nowTimestamp() const
 {
-    RefPtr<LocalDOMWindow> window;
+    RefPtr<WindowServices> window;
     {
         auto* context = m_callback->scriptExecutionContext();
         if (!context)
             return std::nullopt;
         Ref document = downcast<Document>(*context);
-        window = document->window();
+        window = document->windowServices();
         if (!window)
             return std::nullopt;
     }
@@ -883,8 +885,8 @@ void IntersectionObserver::notify()
 
     if (RefPtr context = m_callback->scriptExecutionContext()) {
         if (RefPtr document = dynamicDowncast<Document>(context.get())) {
-            if (RefPtr page = document->page()) {
-                if (document->quirks().shouldDeferIntersectionObserversDuringResize() && page->isWithinResizeDebounceWindow())
+            if (RefPtr host = document->pageHost()) {
+                if (document->quirks().shouldDeferIntersectionObserversDuringResize() && host->isWithinResizeDebounceWindow())
                     return;
             }
         }

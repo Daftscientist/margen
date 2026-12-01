@@ -45,12 +45,15 @@ enum class UserInterfaceLayoutDirection : bool;
 enum class MediaProducerMutedState : uint8_t;
 using MediaProducerMutedStateFlags = OptionSet<MediaProducerMutedState>;
 class FragmentedSharedBuffer;
+class ResourceRequest; class ResourceError;
+enum class StoredCredentialsPolicy : uint8_t;
 enum class DocumentKind : uint8_t { HTML, XHTML, Text, Image, PDFJS, Media, Model, SVG, XML };
 class ImageBuffer; class RenderLayerModelObject; class LayoutSize; class LayoutRect;
 class Page; class IntersectionObserver; class Settings; class Pasteboard; enum class WebContentReadingPolicy : bool;
 struct ScrollToOptions; enum class ScrollClamping : bool; enum class ScrollSnapPointSelectionMethod : uint8_t; enum class SelectionRevealMode : uint8_t;
 class DeviceOrientationUpdateProvider;
 enum class HighlightVisibility : bool;
+enum class ScreenProperty : uint8_t { Height, Width, ColorDepth, AvailLeft, AvailTop, AvailHeight, AvailWidth };
 
 enum class MessageSource : uint8_t; enum class MessageLevel : uint8_t;
 class BrowsingContext; class CookieJar; class Document; class DocumentInteraction; class DocumentUIClient;
@@ -123,6 +126,9 @@ public:
     // --- loader facts ---
     virtual String referrer() const = 0;
     virtual String userAgent(const URL&) const = 0;
+    virtual const ResourceResponse* currentDocumentResponse() const = 0; // documentLoader(), never the provisional loader
+    virtual BrowsingContext& mainFrameContext() const = 0;
+    virtual bool usesPerDocumentAutoplayBehavior() const = 0;
     virtual const ResourceResponse* mainResourceResponse() const = 0; // activeDocumentLoader()->response()
     virtual String responseMIMEType() const = 0;
     virtual URL responseURL() const = 0;
@@ -164,6 +170,7 @@ public:
     virtual bool usesEphemeralSession() const = 0;
     virtual bool canUseCredentialStorage() const = 0;
     virtual CookieJar* cookieJar() const = 0;
+    virtual void deleteCookie(const Document&, const URL&, const String&, CompletionHandler<void()>&&) const = 0;
     virtual const URL& mainFrameURL() const = 0;
     virtual bool isVisible() const = 0;
     virtual VisibilityState visibilityState() const = 0;
@@ -188,6 +195,17 @@ public:
     virtual void didFinishLoadingImageForSVGImage(SVGImageElement&) = 0;
     virtual void updateIsPlayingMedia() = 0;
     virtual MediaProducerMutedStateFlags mutedState() const = 0;
+
+    virtual bool webAPIStatisticsEnabled() const = 0;
+    virtual void logScreenPropertyAccess(Document&, ScreenProperty) const = 0;
+    virtual bool shouldApplyScreenFingerprintingProtections(Document&) const = 0;
+    virtual bool isWithinResizeDebounceWindow() const = 0;
+    virtual bool hasDocumentLoader() const = 0;
+    virtual bool pageIsBeingDismissed() const = 0;
+    virtual void prefetchDNSIfNeeded(const URL&) = 0;
+    virtual void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&) = 0;
+    virtual bool synthesizesAutoplayPauseEvents() const = 0;
+    virtual bool requiresConsistentPrivacyQuirkForDomain(const URL&) const = 0;
 
     // --- SVG frame and page facts ---
     virtual RenderWidget* ownerRenderer() const = 0;

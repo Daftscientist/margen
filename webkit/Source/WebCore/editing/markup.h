@@ -30,7 +30,6 @@
 #include <WebCore/FloatSize.h>
 #include <WebCore/HTMLInterchange.h>
 #include <WebCore/MarkupExclusionRule.h>
-#include <WebCore/PageConfiguration.h>
 #include <WebCore/ParserContentPolicy.h>
 #include <WebCore/ShadowRoot.h>
 #include <wtf/Forward.h>
@@ -48,7 +47,6 @@ class Element;
 class HTMLElement;
 class LocalFrame;
 class Node;
-class Page;
 class QualifiedName;
 class VisibleSelection;
 
@@ -60,7 +58,6 @@ template<typename> class ExceptionOr;
 void replaceSubresourceURLs(Ref<DocumentFragment>&&, HashMap<AtomString, AtomString>&&);
 void removeSubresourceURLAttributes(Ref<DocumentFragment>&&, Function<bool(const URL&)> shouldRemoveURL);
 
-Ref<Page> createPageForSanitizingWebContent(Document* destinationDocument, std::optional<PageConfiguration>&& = { });
 enum class MSOListQuirks : bool { CheckIfNeeded, Disabled };
 String sanitizeMarkup(const String&, Document* destinationDocument, MSOListQuirks = MSOListQuirks::Disabled, NOESCAPE const Function<void(DocumentFragment&)>& fragmentSanitizer = nullptr, NOESCAPE const Function<void(Element& stagingBody)>& postLayoutSanitizer = nullptr);
 WEBCORE_EXPORT String sanitizeSVG(const String& svg, Document* destinationDocument);

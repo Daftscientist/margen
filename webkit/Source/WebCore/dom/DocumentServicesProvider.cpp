@@ -27,6 +27,7 @@
 #include <wtf/NeverDestroyed.h>
 namespace WebCore {
 namespace {
+void (*markupProviderInitializer)();
 class NullDocumentEditing final : public DocumentEditing, public CanMakeCheckedPtr<NullDocumentEditing> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullDocumentEditing);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(NullDocumentEditing);
@@ -60,6 +61,7 @@ public:
     RenderBlock* dragCaretRenderer() const final { return { }; }
     void paintDragCaret(GraphicsContext& arg0, const LayoutPoint& arg1) const final {  }
     bool dragCaretIsContentEditable() const final { return false; }
+    bool defaultParagraphSeparatorIsDiv() const final { return true; }
     EditingBehavior behavior() const final { return EditingBehavior { EditingBehaviorType::Unix }; }
     bool markedTextMatchesAreHighlighted() const final { return false; }
     Text* compositionNode() const final { return { }; }
@@ -105,6 +107,8 @@ public:
     ResourceErrorOr<Ref<CachedXSLStyleSheet>> requestXSLStyleSheet(CachedResourceRequest&& arg0) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
 #endif
     ResourceErrorOr<Ref<CachedResource>> requestLinkResource(CachedResourceType arg0, CachedResourceRequest&& arg1) final { return makeUnexpected(ResourceError { "Margen"_s, 1, { }, "No resource requester registered"_s }); }
+    ResourceErrorOr<Ref<CachedResource>> preload(CachedResourceType type, CachedResourceRequest&& request) final { return requestLinkResource(type, WTF::move(request)); }
+    RefPtr<CachedImage> createManuallyLoadedImage(CachedResourceRequest&&, Document&) final { return nullptr; }
     void printAccessDeniedMessage(const URL&) const final { }
     bool loadXMLExternalEntity(const URL&, ResourceResponse&, RefPtr<SharedBuffer>&) final { return false; }
     CachedResource* cachedResource(const URL& arg0) const final { return { }; }
@@ -139,6 +143,11 @@ public:
     AtomString mediaType() const final { return screenAtom(); }
     IntSize layoutSizeForMediaQueries() const final { return { }; }
     Widget* screenQueryWidget() const final { return { }; }
+    FloatRect screenAvailableRect() const final { return { }; }
+    unsigned screenColorDepth() const final { return 24; }
+    FloatRect visualViewportRect() const final { return { }; }
+    FloatRect layoutViewportRect() const final { return { }; }
+    double visualViewportScale() const final { return 1; }
     std::optional<Widget*> localMainFrameScreenQueryWidget() const final { return std::nullopt; }
     FloatSize screenSize() const final { return { }; }
     std::optional<PointerCharacteristics> primaryPointingDevice() const final { return { }; }
@@ -179,6 +188,14 @@ public:
     }
     std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) final { return makeUnique<NullPasteboardContext>(); }
     RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
+    String sanitizeMarkup(const String& markup, Document* document, MSOListQuirks quirks, NOESCAPE const Function<void(DocumentFragment&)>& fragmentSanitizer, NOESCAPE const Function<void(Element&)>& postLayoutSanitizer) final
+    {
+        // A DOM-only build cannot create the staging Page. Never silently
+        // discard markup when the runtime's sanitizer is unavailable.
+        RELEASE_ASSERT(markupProviderInitializer);
+        markupProviderInitializer();
+        return DocumentServicesProvider::current().sanitizeMarkup(markup, document, quirks, fragmentSanitizer, postLayoutSanitizer);
+    }
 };
 DocumentServicesProvider* registeredProvider;
 unsigned pageCount;
@@ -190,6 +207,12 @@ DocumentServicesProvider& DocumentServicesProvider::current()
     static NeverDestroyed<NullDocumentServicesProvider> provider;
     return provider.get();
 }
+void DocumentServicesProvider::registerMarkupProviderInitializer(void (*initializer)())
+{
+    RELEASE_ASSERT(!markupProviderInitializer || markupProviderInitializer == initializer);
+    markupProviderInitializer = initializer;
+}
+
 static bool highPrecisionTimeRequested;
 
 void DocumentServicesProvider::requestHighPrecisionTime()
