@@ -30,7 +30,6 @@
 #include "WheelEventTestMonitor.h"
 
 #include "Logging.h"
-#include "Page.h"
 #include <wtf/OptionSet.h>
 #include <wtf/RunLoop.h>
 #include <wtf/text/TextStream.h>
@@ -42,8 +41,8 @@
 
 namespace WebCore {
 
-WheelEventTestMonitor::WheelEventTestMonitor(Page& page)
-    : m_page(page)
+WheelEventTestMonitor::WheelEventTestMonitor(Function<void()>&& scheduleRenderingUpdate)
+    : m_scheduleRenderingUpdate(WTF::move(scheduleRenderingUpdate))
 {
 }
 
@@ -74,7 +73,7 @@ void WheelEventTestMonitor::setTestCallbackAndStartMonitoring(bool expectWheelEn
     UNUSED_PARAM(expectMomentumEnd);
 #endif
 
-    protect(m_page)->scheduleRenderingUpdate(RenderingUpdateStep::WheelEventMonitorCallbacks);
+    m_scheduleRenderingUpdate();
 
     LOG_WITH_STREAM(WheelEventTestMonitor, stream << "  WheelEventTestMonitor::setTestCallbackAndStartMonitoring - expect end/cancel " << expectWheelEndOrCancel << ", expect momentum end " << expectMomentumEnd);
 }
@@ -135,7 +134,7 @@ void WheelEventTestMonitor::scheduleCallbackCheck()
         RefPtr protectedThis = weakThis.get();
         if (!protectedThis)
             return;
-        protect(protectedThis->m_page)->scheduleRenderingUpdate(RenderingUpdateStep::WheelEventMonitorCallbacks);
+        protectedThis->m_scheduleRenderingUpdate();
     });
 }
 

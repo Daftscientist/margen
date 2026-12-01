@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include <WebCore/CookieJar.h>
+#include <WebCore/CookieRequestHeaderProvider.h>
 #include <WebCore/FrameIdentifier.h>
 #include <WebCore/PageIdentifier.h>
 #include <WebCore/SameSiteInfo.h>

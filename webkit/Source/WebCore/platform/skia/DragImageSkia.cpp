@@ -19,7 +19,6 @@
 #include "config.h"
 #include "DragImage.h"
 
-#include "Element.h"
 #include "Image.h"
 #include "NativeImage.h"
 #include "SkiaUtilities.h"

@@ -39,7 +39,6 @@ class GraphicsContext;
 class LayoutPoint;
 class LayoutRect;
 class Node;
-class Page;
 class VisibleSelection;
 
 enum class CaretAnimatorType : uint8_t {
@@ -71,6 +70,13 @@ public:
     virtual Document* document() = 0;
 
     virtual Node* caretNode() = 0;
+
+#if ENABLE(ACCESSIBILITY_NON_BLINKING_CURSOR)
+    // Whether the page hosting the caret prefers a non-blinking cursor; false without a page.
+    virtual bool caretAnimationPrefersNonBlinkingCursor() = 0;
+#endif
+    // Schedules a CaretAnimation rendering update on the page hosting the caret; no-op without a page.
+    virtual void scheduleCaretAnimationRenderingUpdate() = 0;
 };
 
 class CaretAnimator : public CanMakeCheckedPtr<CaretAnimator> {
@@ -139,9 +145,6 @@ protected:
         m_isActive = false;
         m_blinkTimer.stop();
     }
-
-    // FIXME: This is layering violation. WebCore/platform should not rely on the rest of WebCore.
-    Page* page() const;
 
     CaretAnimationClient& m_client;
     MonotonicTime m_startTime;

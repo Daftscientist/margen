@@ -1001,7 +1001,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DiagnosticLoggingKeys.h
     page/DiagnosticLoggingResultType.h
     page/DisabledAdaptations.h
-    page/DragActions.h
     page/DragClient.h
     page/DragController.h
     page/DummySpeechRecognitionProvider.h
@@ -1056,7 +1055,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/PageInlines.h
     page/PageOverlay.h
     page/PageOverlayController.h
-    page/PagePasteboardContext.h
     page/PartitionedSecurityOrigin.h
     page/PerformanceLogging.h
     page/PerformanceLoggingClient.h
@@ -1092,7 +1090,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/SystemPreviewInfo.h
     page/TextAnimationTypes.h
     page/TextDirectionSubmenuInclusionBehavior.h
-    page/TextIndicator.h
     page/TranslationContextMenuInfo.h
     page/UserContentTypes.h
     page/UserContentURLPattern.h
@@ -1107,7 +1104,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/VisitedLinkStore.h
     page/WebCoreKeyboardUIMode.h
     page/WheelEventDeltaFilter.h
-    page/WheelEventTestMonitor.h
     page/WindowFeatures.h
 
     page/csp/ContentSecurityPolicy.h
@@ -1183,6 +1179,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/DateTimeChooserParameters.h
     platform/Decimal.h
     platform/DeferrableTask.h
+    platform/DragActions.h
     platform/DragData.h
     platform/DragEventTargetData.h
     platform/DragImage.h
@@ -1228,6 +1225,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/PODIntervalTree.h
     platform/PODRedBlackTree.h
     platform/PageIdentifier.h
+    platform/PagePasteboardContext.h
     platform/Pasteboard.h
     platform/PasteboardContext.h
     platform/PasteboardCustomData.h
@@ -1321,6 +1319,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/VideoFrameTimeMetadata.h
     platform/VideoReceiverEndpoint.h
     platform/WebCorePersistentCoders.h
+    platform/WheelEventTestMonitor.h
     platform/Widget.h
     platform/WindowsKeyboardCodes.h
     platform/animation/AcceleratedEffect.h
@@ -1574,6 +1573,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/SystemFontDatabase.h
     platform/graphics/SystemImage.h
     platform/graphics/TabSize.h
+    platform/graphics/TextIndicator.h
     platform/graphics/TextMeasurementCache.h
     platform/graphics/TextRun.h
     platform/graphics/TileGridIdentifier.h
@@ -1710,6 +1710,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/CacheValidation.h
     platform/network/CertificateSummary.h
     platform/network/CookieRequestHeaderFieldProxy.h
+    platform/network/CookieRequestHeaderProvider.h
     platform/network/CookieStorage.h
     platform/network/Credential.h
     platform/network/CredentialBase.h
