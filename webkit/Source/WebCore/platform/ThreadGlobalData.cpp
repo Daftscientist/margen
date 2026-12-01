@@ -27,11 +27,6 @@
 #include "config.h"
 #include "ThreadGlobalData.h"
 
-#include "CachedResourceRequestInitiatorTypes.h"
-#include "EventNames.h"
-#include "FontCache.h"
-#include "MIMETypeRegistry.h"
-#include "QualifiedNameCache.h"
 #include "SharedTimer.h"
 #include "ThreadTimers.h"
 #include <wtf/MainThread.h>
@@ -52,14 +47,32 @@ ThreadGlobalData::ThreadGlobalData()
 {
 }
 
-ThreadGlobalData::~ThreadGlobalData() = default;
+ThreadGlobalData::~ThreadGlobalData()
+{
+    // The members used to be destroyed in this order: the font cache, the MIME registry data, the
+    // qualified name cache, the timers, the event names, the initiator types. The first three go here;
+    // the timers and then the remaining slots (event names, initiator types) follow as members.
+    m_slots[static_cast<size_t>(ThreadGlobalSlotKind::FontCache)] = nullptr;
+    m_slots[static_cast<size_t>(ThreadGlobalSlotKind::MIMETypeRegistry)] = nullptr;
+    m_slots[static_cast<size_t>(ThreadGlobalSlotKind::QualifiedNameCache)] = nullptr;
+}
 
 void ThreadGlobalData::destroy()
 {
-    if (CheckedPtr fontCache = m_fontCache.get())
-        fontCache->invalidate();
-    m_fontCache = nullptr;
+    auto& fontCacheSlot = m_slots[static_cast<size_t>(ThreadGlobalSlotKind::FontCache)];
+    if (fontCacheSlot)
+        fontCacheSlot->threadWillExit();
+    fontCacheSlot = nullptr;
     m_destroyed = true;
+}
+
+ThreadGlobalSlot& ThreadGlobalData::installSlot(ThreadGlobalSlotKind kind, std::unique_ptr<ThreadGlobalSlot>&& slot)
+{
+    auto& location = m_slots[static_cast<size_t>(kind)];
+    ASSERT(!location);
+    ASSERT(slot);
+    location = WTF::move(slot);
+    return *location;
 }
 
 #if USE(WEB_THREAD)
@@ -114,36 +127,6 @@ ThreadGlobalData& threadGlobalDataSlow()
 }
 
 #endif
-
-void ThreadGlobalData::initializeCachedResourceRequestInitiatorTypes()
-{
-    ASSERT(!m_cachedResourceRequestInitiatorTypes);
-    m_cachedResourceRequestInitiatorTypes = makeUnique<CachedResourceRequestInitiatorTypes>();
-}
-
-void ThreadGlobalData::initializeEventNames()
-{
-    ASSERT(!m_eventNames);
-    m_eventNames = EventNames::create();
-}
-
-void ThreadGlobalData::initializeQualifiedNameCache()
-{
-    ASSERT(!m_qualifiedNameCache);
-    m_qualifiedNameCache = makeUnique<QualifiedNameCache>();
-}
-
-void ThreadGlobalData::initializeMimeTypeRegistryThreadGlobalData()
-{
-    ASSERT(!m_MIMETypeRegistryThreadGlobalData);
-    m_MIMETypeRegistryThreadGlobalData = MIMETypeRegistry::createMIMETypeRegistryThreadGlobalData();
-}
-
-void ThreadGlobalData::initializeFontCache()
-{
-    ASSERT(!m_fontCache);
-    m_fontCache = makeUnique<FontCache>();
-}
 
 } // namespace WebCore
 
