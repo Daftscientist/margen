@@ -37,21 +37,11 @@
 #include <optional>
 #include <wtf/Assertions.h>
 #include <wtf/CheckedPtr.h>
-// Transitional: P2 query parsers relied on the former Element.h include.
-#include <wtf/NeverDestroyed.h>
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
 
-class Element;
 class FloatSize;
-class RenderView;
-// Transitional: query evaluation headers currently rely on this declaration.
-class WeakPtrImplWithEventTargetData;
-
-namespace Style {
-class ComputedStyle;
-}
 
 class CSSToLengthConversionData {
 public:
@@ -62,22 +52,14 @@ public:
     explicit CSSToLengthConversionData(const CSSResolutionContext&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
     CSSToLengthConversionData(const CSSResolutionContext&, Ref<const RefCountedCSSResolutionContext>&&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
 
-    // Transitional style-side path, removed after P2 adopts the factory.
-    // This constructor ignores the `zoom` property.
-    CSSToLengthConversionData(const Style::ComputedStyle&, const Style::ComputedStyle* rootStyle, const Style::ComputedStyle* parentStyle, const RenderView*, const Element* elementForContainerUnitResolution = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
-
     WEBCORE_EXPORT ~CSSToLengthConversionData();
 
-    const Style::ComputedStyle* style() const;
-    const Style::ComputedStyle* rootStyle() const;
-    const Style::ComputedStyle* parentStyle() const;
     float NODELETE zoom() const;
     CSS::RangeZoomOptions rangeZoomOption() const { return m_rangeZoomOption; }
     bool computingFontSize() const { return m_propertyToCompute == CSSPropertyFontSize; }
     bool computingLineHeight() const { return m_propertyToCompute == CSSPropertyLineHeight; }
     CSSPropertyID propertyToCompute() const { return m_propertyToCompute.value_or(CSSPropertyInvalid); }
     bool NODELETE evaluationTimeZoomEnabled() const;
-    const Element* elementForContainerUnitResolution() const;
 
     FloatSize defaultViewportFactor() const;
     FloatSize smallViewportFactor() const;
