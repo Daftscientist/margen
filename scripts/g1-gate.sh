@@ -16,7 +16,11 @@ CLASSES='Page|LocalFrame|RemoteFrame|Frame|LocalFrameView|RemoteFrameView|Chrome
 # Include class metadata itself, which has no trailing :: in demangled names.
 PAGE="WebCore::($CLASSES)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCore::($CLASSES)(?:$|[ <])|WebCore::SettingsBase::[A-Za-z0-9_]*Changed\("
 
-STOP='WebCore::(CachedResource|CachedImage|CachedCSSStyleSheet|CachedFont|CachedSVGDocument|CachedXSLStyleSheet|CachedRawResource|CachedResourceHandleBase|MemoryCache|SubresourceLoader|ResourceLoader|LoaderStrategy|PlatformStrategies)::'
+# STOP = the G2 resource-loader boundary (resload, loader/cache). G2 P0 added resload adapters
+# (CachedResourceSlot, CachedCSSImportFetch, requestCSSImport, cachedImage/cachedFont); they are
+# boundary code, so their internal calls are not counted as separate cuts (PR #11 review, re-baselined
+# g1-css STOP at 355 on 8762bca9).
+STOP='WebCore::(CachedResource|CachedImage|CachedCSSStyleSheet|CachedFont|CachedSVGDocument|CachedXSLStyleSheet|CachedRawResource|CachedResourceHandleBase|MemoryCache|SubresourceLoader|ResourceLoader|LoaderStrategy|PlatformStrategies|CachedCSSImportFetch|CachedResourceSlot<[^>]*>)::|WebCore::(requestCSSImport|cachedImage|cachedFont)\(WebCore::'
 export G1_PAGE_REGEX="$PAGE" G1_STOP_REGEX="$STOP"
 # The generic seam helper shares this cache across builds. Rebuild once from the
 # selected parity tree; never measure another worktree or yesterday's objects.

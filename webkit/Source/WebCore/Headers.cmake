@@ -213,6 +213,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
 
+    css/CSSResolutionContext.h
+    css/CSSResourceSlot.h
+    css/StyleSheetContentsClient.h
+    style/StyleResolutionContexts.h
+    loader/cache/CachedResourceSlot.h
     css/CSSColorValue.h
     css/CSSComputedStyleDeclaration.h
     css/CSSConditionRule.h

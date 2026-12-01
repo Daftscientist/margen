@@ -1,0 +1,1467 @@
+# G2 cssmodel source manifest (paths relative to webkit/Source/WebCore).
+# Classification reviewed by P0: CSSOM, font runtime, matching and evaluation stay excluded.
+# Mixed files (query features, CSSToLengthConversionData, image values) stay listed; their packages split them.
+css/CSSAppleColorFilterValue.cpp
+css/CSSAppleColorFilterValue.h
+css/CSSAttrValue.cpp
+css/CSSAttrValue.h
+css/CSSBackgroundRepeatValue.cpp
+css/CSSBackgroundRepeatValue.h
+css/CSSBasicShapeValue.cpp
+css/CSSBasicShapeValue.h
+css/CSSBorderImageOutsetValue.cpp
+css/CSSBorderImageOutsetValue.h
+css/CSSBorderImageRepeatValue.cpp
+css/CSSBorderImageRepeatValue.h
+css/CSSBorderImageSliceValue.cpp
+css/CSSBorderImageSliceValue.h
+css/CSSBorderImageSourceValue.cpp
+css/CSSBorderImageSourceValue.h
+css/CSSBorderImageWidthValue.cpp
+css/CSSBorderImageWidthValue.h
+css/CSSBoxShadowPropertyValue.cpp
+css/CSSBoxShadowPropertyValue.h
+css/CSSClipValue.cpp
+css/CSSClipValue.h
+css/CSSColorImageValue.cpp	# upward: style: StyleBuilderState
+css/CSSColorImageValue.h
+css/CSSColorSchemeValue.cpp
+css/CSSColorSchemeValue.h
+css/CSSColorValue.cpp
+css/CSSColorValue.h
+css/CSSContentValue.cpp
+css/CSSContentValue.h
+css/CSSCrossfadeValue.cpp	# upward: style: StyleBuilderState
+css/CSSCrossfadeValue.h
+css/CSSCursorImageValue.cpp	# upward: style: StyleBuilderState
+css/CSSCursorImageValue.h
+css/CSSCustomIdentValue.cpp
+css/CSSCustomIdentValue.h
+css/CSSCustomPropertyValue.cpp
+css/CSSCustomPropertyValue.h
+css/CSSDynamicRangeLimitValue.cpp
+css/CSSDynamicRangeLimitValue.h
+css/CSSEasingFunctionValue.cpp
+css/CSSEasingFunctionValue.h
+css/CSSFilterImageValue.cpp	# upward: style: StyleBuilderState
+css/CSSFilterImageValue.h
+css/CSSFilterValue.cpp
+css/CSSFilterValue.h
+css/CSSFontFaceSrcValue.cpp	# upward: dom: ScriptExecutionContext; loader: CachedFont,CachedFontLoadRequest,CachedResourceRequest,CachedResourceRequestInitiatorTypes; svg: SVGFontFaceElement
+css/CSSFontFaceSrcValue.h	# upward: loader: CachedResourceHandle,ResourceLoaderOptions
+css/CSSFontFamilyNameValue.cpp
+css/CSSFontFamilyNameValue.h
+css/CSSFontFeatureValue.cpp
+css/CSSFontFeatureValue.h
+css/CSSFontStyleRangeValue.cpp
+css/CSSFontStyleRangeValue.h
+css/CSSFontStyleWithAngleValue.cpp
+css/CSSFontStyleWithAngleValue.h
+css/CSSFontValue.cpp
+css/CSSFontValue.h
+css/CSSFontVariationValue.cpp
+css/CSSFontVariationValue.h
+css/CSSFunctionValue.cpp
+css/CSSFunctionValue.h
+css/CSSGradientValue.cpp	# upward: style: StyleBuilderState
+css/CSSGradientValue.h
+css/CSSGridAutoFlowValue.cpp
+css/CSSGridAutoFlowValue.h
+css/CSSGridLineValue.cpp
+css/CSSGridLineValue.h
+css/CSSGridTemplateAreasValue.cpp
+css/CSSGridTemplateAreasValue.h
+css/CSSGridTemplateListValue.cpp
+css/CSSGridTemplateListValue.h
+css/CSSGridTrackSizesValue.cpp
+css/CSSGridTrackSizesValue.h
+css/CSSImageSetOptionValue.cpp
+css/CSSImageSetOptionValue.h
+css/CSSImageSetValue.cpp	# upward: style: StyleBuilderState
+css/CSSImageSetValue.h
+css/CSSImageValue.cpp	# upward: dom: Document,Element; loader: CachedImage,CachedResourceRequest,CachedResourceRequestInitiatorTypes; style: StyleBuilderState
+css/CSSImageValue.h	# upward: loader: CachedImage,CachedResourceHandle,ResourceLoaderOptions
+css/CSSKeywordValue.cpp
+css/CSSKeywordValue.h
+css/CSSKeywordValueInlines.h
+css/CSSLightDarkImageValue.cpp	# upward: dom: Document; style: StyleBuilderState
+css/CSSLightDarkImageValue.h
+css/CSSMaskBorderOutsetValue.cpp
+css/CSSMaskBorderOutsetValue.h
+css/CSSMaskBorderRepeatValue.cpp
+css/CSSMaskBorderRepeatValue.h
+css/CSSMaskBorderSliceValue.cpp
+css/CSSMaskBorderSliceValue.h
+css/CSSMaskBorderSourceValue.cpp
+css/CSSMaskBorderSourceValue.h
+css/CSSMaskBorderWidthValue.cpp
+css/CSSMaskBorderWidthValue.h
+css/CSSNamedImageValue.cpp
+css/CSSNamedImageValue.h
+css/CSSNamespacePrefixMap.h
+css/CSSOffsetRotateValue.cpp
+css/CSSOffsetRotateValue.h
+css/CSSPaintImageValue.cpp
+css/CSSPaintImageValue.h
+css/CSSPaintSize.h
+css/CSSPathValue.cpp
+css/CSSPathValue.h
+css/CSSPositionValue.cpp
+css/CSSPositionValue.h
+css/CSSPrimitiveValue.cpp	# upward: dom: NodeRenderStyle; rendering: RenderBoxInlines; style: ContainerQueryEvaluator,StyleComputedStyle
+css/CSSPrimitiveValue.h
+css/CSSProperty.cpp
+css/CSSProperty.h
+css/CSSPropertyInitialValues.cpp
+css/CSSPropertyInitialValues.h
+css/CSSQuotesValue.cpp
+css/CSSQuotesValue.h
+css/CSSRandomKeyParser.cpp
+css/CSSRandomKeyParser.h
+css/CSSRatioValue.cpp
+css/CSSRatioValue.h
+css/CSSRayValue.cpp
+css/CSSRayValue.h	# upward: rendering: RenderStyleConstants
+css/CSSRegisteredCounterStyle.cpp
+css/CSSRegisteredCounterStyle.h
+css/CSSRegisteredCustomProperty.cpp
+css/CSSRegisteredCustomProperty.h	# upward: style: StyleCustomProperty
+css/CSSScrollValue.cpp
+css/CSSScrollValue.h	# upward: rendering: RenderStyleConstants
+css/CSSSelector.cpp
+css/CSSSelector.h	# upward: dom: QualifiedName; rendering: RenderStyleConstants
+css/CSSSelectorList.cpp
+css/CSSSelectorList.h
+css/CSSShorthandSubstitutionValue.cpp
+css/CSSShorthandSubstitutionValue.h
+css/CSSStringValue.cpp
+css/CSSStringValue.h
+css/CSSSubstitutionValue.cpp
+css/CSSSubstitutionValue.h
+css/CSSTextShadowPropertyValue.cpp
+css/CSSTextShadowPropertyValue.h
+css/CSSToLengthConversionData.cpp	# upward: dom: ContainerNodeInlines; rendering: RenderView; style: StyleBuilderState,StyleComputedStyle+GettersInlines
+css/CSSToLengthConversionData.h	# upward: dom: Element
+css/CSSTransformListValue.cpp
+css/CSSTransformListValue.h
+css/CSSURLValue.cpp
+css/CSSURLValue.h
+css/CSSUnicodeRangeValue.cpp
+css/CSSUnicodeRangeValue.h
+css/CSSUnits.cpp
+css/CSSUnits.h
+css/CSSValue.cpp	# upward: dom: EventTarget
+css/CSSValue.h
+css/CSSValueList.cpp
+css/CSSValueList.h
+css/CSSValuePair.cpp
+css/CSSValuePair.h
+css/CSSValuePool.cpp
+css/CSSValuePool.h
+css/CSSVariableData.cpp	# upward: style: StyleComputedStyle,StyleCustomProperty
+css/CSSVariableData.h
+css/CSSViewValue.cpp
+css/CSSViewValue.h	# upward: rendering: RenderStyleConstants
+css/CSSWebkitBoxReflectValue.cpp
+css/CSSWebkitBoxReflectValue.h
+css/CSSWideKeyword.h
+css/CachedResourceType.h
+css/ClearPreloadsMode.h
+css/ComputedStyleDependencies.cpp
+css/ComputedStyleDependencies.h
+css/FontSelectionValueInlines.h
+css/ImageLoadingTypes.h
+css/ImmutableStyleProperties.cpp
+css/ImmutableStyleProperties.h
+css/IsImportant.h
+css/MediaQueryParserContext.cpp
+css/MediaQueryParserContext.h
+css/MutableStyleProperties.cpp
+css/MutableStyleProperties.h
+css/ResourceErrorOr.h
+css/SelectorPseudoTypeMap.h
+css/ShorthandSerializer.cpp	# upward: style: StyleExtractor
+css/ShorthandSerializer.h
+css/StyleProperties.cpp
+css/StyleProperties.h
+css/StylePropertiesInlines.h
+css/StylePropertyShorthand.cpp
+css/StylePropertyShorthand.h
+css/StyleRule.cpp
+css/StyleRule.h
+css/StyleRuleFunction.cpp
+css/StyleRuleFunction.h
+css/StyleRuleImport.cpp	# upward: dom: Document; loader: CachedCSSStyleSheet,CachedResourceRequest,CachedResourceRequestInitiatorTypes; page: SecurityOrigin
+css/StyleRuleImport.h	# upward: loader: CachedCSSStyleSheet,CachedResourceHandle,CachedStyleSheetClient
+css/StyleRuleType.h
+css/StyleSheetContents.cpp	# upward: dom: NodeDocument; loader: CachePolicy,CachedCSSStyleSheet,ResourceLoadInfo; page: OriginAccessPatterns,SecurityOrigin; style: RuleSet
+css/StyleSheetContents.h
+css/calc/CSSCalcExecutor.h
+css/calc/CSSCalcOperator.cpp
+css/calc/CSSCalcOperator.h
+css/calc/CSSCalcRandomCachingKey.h
+css/calc/CSSCalcRandomCachingKeyMap.h
+css/calc/CSSCalcRandomSharingOptions.h
+css/calc/CSSCalcSymbolTable.cpp
+css/calc/CSSCalcSymbolTable.h
+css/calc/CSSCalcSymbolsAllowed.cpp
+css/calc/CSSCalcSymbolsAllowed.h
+css/calc/CSSCalcTree+ComputedStyleDependencies.cpp
+css/calc/CSSCalcTree+ComputedStyleDependencies.h
+css/calc/CSSCalcTree+Copy.cpp
+css/calc/CSSCalcTree+Copy.h
+css/calc/CSSCalcTree+Evaluation.cpp	# upward: style: AnchorPositionEvaluator,StyleBuilderState,StyleComputedStyle
+css/calc/CSSCalcTree+Evaluation.h
+css/calc/CSSCalcTree+Mappings.h
+css/calc/CSSCalcTree+NumericIdentity.h
+css/calc/CSSCalcTree+Parser.cpp	# upward: style: AnchorPositionEvaluator
+css/calc/CSSCalcTree+Parser.h
+css/calc/CSSCalcTree+Serialization.cpp	# upward: style: AnchorPositionEvaluator
+css/calc/CSSCalcTree+Serialization.h
+css/calc/CSSCalcTree+Simplification.cpp	# upward: style: AnchorPositionEvaluator,StyleBuilderState,StyleComputedStyle+GettersInlines
+css/calc/CSSCalcTree+Simplification.h
+css/calc/CSSCalcTree+Traversal.h
+css/calc/CSSCalcTree.cpp
+css/calc/CSSCalcTree.h
+css/calc/CSSCalcType.cpp
+css/calc/CSSCalcType.h
+css/calc/CSSCalcValue.cpp
+css/calc/CSSCalcValue.h
+css/parser/CSSAtRuleID.cpp
+css/parser/CSSAtRuleID.h
+css/parser/CSSCustomPropertySyntax.cpp
+css/parser/CSSCustomPropertySyntax.h
+css/parser/CSSFontVariantLigaturesParser.h
+css/parser/CSSFontVariantNumericParser.h
+css/parser/CSSParser.cpp	# upward: dom: Document,Element,NodeDocument; html: NestingLevelIncrementer
+css/parser/CSSParser.h
+css/parser/CSSParserContext.cpp	# upward: dom: DocumentQuirks,DocumentSecurityOrigin; page: OriginAccessPatterns
+css/parser/CSSParserContext.h	# upward: loader: LoadedFromOpaqueSource
+css/parser/CSSParserEnum.h
+css/parser/CSSParserFastPaths.cpp
+css/parser/CSSParserFastPaths.h
+css/parser/CSSParserIdioms.h
+css/parser/CSSParserMode.h
+css/parser/CSSParserObserver.h
+css/parser/CSSParserObserverWrapper.cpp
+css/parser/CSSParserObserverWrapper.h
+css/parser/CSSParserToken.cpp
+css/parser/CSSParserToken.h
+css/parser/CSSParserTokenRange.cpp
+css/parser/CSSParserTokenRange.h
+css/parser/CSSParserTokenRangeGuard.h
+css/parser/CSSPropertyParser.cpp	# upward: style: StyleBuilder,StyleCustomProperty
+css/parser/CSSPropertyParser.h
+css/parser/CSSPropertyParserConsumer+Align.cpp
+css/parser/CSSPropertyParserConsumer+Align.h
+css/parser/CSSPropertyParserConsumer+Anchor.cpp	# upward: rendering: RenderStyleConstants
+css/parser/CSSPropertyParserConsumer+Anchor.h
+css/parser/CSSPropertyParserConsumer+AngleDefinitions.h
+css/parser/CSSPropertyParserConsumer+AnglePercentageDefinitions.h
+css/parser/CSSPropertyParserConsumer+Animations.cpp
+css/parser/CSSPropertyParserConsumer+Animations.h
+css/parser/CSSPropertyParserConsumer+Background.cpp
+css/parser/CSSPropertyParserConsumer+Background.h
+css/parser/CSSPropertyParserConsumer+Box.cpp
+css/parser/CSSPropertyParserConsumer+Box.h
+css/parser/CSSPropertyParserConsumer+CSSPrimitiveValueResolver.h
+css/parser/CSSPropertyParserConsumer+Color.cpp
+css/parser/CSSPropertyParserConsumer+Color.h
+css/parser/CSSPropertyParserConsumer+ColorAdjust.cpp
+css/parser/CSSPropertyParserConsumer+ColorAdjust.h
+css/parser/CSSPropertyParserConsumer+ColorInlines.h
+css/parser/CSSPropertyParserConsumer+ColorInterpolationMethod.cpp
+css/parser/CSSPropertyParserConsumer+ColorInterpolationMethod.h
+css/parser/CSSPropertyParserConsumer+Content.cpp
+css/parser/CSSPropertyParserConsumer+Content.h
+css/parser/CSSPropertyParserConsumer+CounterStyles.cpp
+css/parser/CSSPropertyParserConsumer+CounterStyles.h
+css/parser/CSSPropertyParserConsumer+Display.cpp
+css/parser/CSSPropertyParserConsumer+Display.h
+css/parser/CSSPropertyParserConsumer+Easing.cpp
+css/parser/CSSPropertyParserConsumer+Easing.h
+css/parser/CSSPropertyParserConsumer+Filter.cpp	# upward: style: StyleBuilderState
+css/parser/CSSPropertyParserConsumer+Filter.h
+css/parser/CSSPropertyParserConsumer+FlexDefinitions.h
+css/parser/CSSPropertyParserConsumer+Font.cpp	# upward: dom: Document
+css/parser/CSSPropertyParserConsumer+Font.h
+css/parser/CSSPropertyParserConsumer+FrequencyDefinitions.h
+css/parser/CSSPropertyParserConsumer+Grid.cpp
+css/parser/CSSPropertyParserConsumer+Grid.h
+css/parser/CSSPropertyParserConsumer+Ident.cpp
+css/parser/CSSPropertyParserConsumer+Ident.h
+css/parser/CSSPropertyParserConsumer+Image.cpp
+css/parser/CSSPropertyParserConsumer+Image.h
+css/parser/CSSPropertyParserConsumer+Inline.cpp
+css/parser/CSSPropertyParserConsumer+Inline.h
+css/parser/CSSPropertyParserConsumer+IntegerDefinitions.h
+css/parser/CSSPropertyParserConsumer+KeywordDefinitions.h
+css/parser/CSSPropertyParserConsumer+LengthDefinitions.h
+css/parser/CSSPropertyParserConsumer+LengthPercentageDefinitions.h
+css/parser/CSSPropertyParserConsumer+List.h
+css/parser/CSSPropertyParserConsumer+Lists.cpp
+css/parser/CSSPropertyParserConsumer+Lists.h
+css/parser/CSSPropertyParserConsumer+Masking.cpp
+css/parser/CSSPropertyParserConsumer+Masking.h
+css/parser/CSSPropertyParserConsumer+MetaConsumer.h
+css/parser/CSSPropertyParserConsumer+MetaConsumerDefinitions.h
+css/parser/CSSPropertyParserConsumer+MetaResolver.h
+css/parser/CSSPropertyParserConsumer+Motion.cpp
+css/parser/CSSPropertyParserConsumer+Motion.h
+css/parser/CSSPropertyParserConsumer+NumberDefinitions.h
+css/parser/CSSPropertyParserConsumer+ObjectViewBox.cpp
+css/parser/CSSPropertyParserConsumer+ObjectViewBox.h
+css/parser/CSSPropertyParserConsumer+Overflow.cpp
+css/parser/CSSPropertyParserConsumer+Overflow.h
+css/parser/CSSPropertyParserConsumer+Percentage.cpp
+css/parser/CSSPropertyParserConsumer+Percentage.h
+css/parser/CSSPropertyParserConsumer+PercentageDefinitions.h
+css/parser/CSSPropertyParserConsumer+Position.cpp	# upward: rendering: RenderStyleConstants
+css/parser/CSSPropertyParserConsumer+Position.h
+css/parser/CSSPropertyParserConsumer+PositionTry.cpp
+css/parser/CSSPropertyParserConsumer+PositionTry.h
+css/parser/CSSPropertyParserConsumer+Primitives.cpp
+css/parser/CSSPropertyParserConsumer+Primitives.h
+css/parser/CSSPropertyParserConsumer+Ratio.cpp
+css/parser/CSSPropertyParserConsumer+Ratio.h
+css/parser/CSSPropertyParserConsumer+ResolutionDefinitions.h
+css/parser/CSSPropertyParserConsumer+SVG.cpp
+css/parser/CSSPropertyParserConsumer+SVG.h
+css/parser/CSSPropertyParserConsumer+ScrollSnap.cpp
+css/parser/CSSPropertyParserConsumer+ScrollSnap.h
+css/parser/CSSPropertyParserConsumer+Scrollbars.cpp
+css/parser/CSSPropertyParserConsumer+Scrollbars.h
+css/parser/CSSPropertyParserConsumer+Shapes.cpp
+css/parser/CSSPropertyParserConsumer+Shapes.h
+css/parser/CSSPropertyParserConsumer+String.cpp
+css/parser/CSSPropertyParserConsumer+String.h
+css/parser/CSSPropertyParserConsumer+Symbol.cpp
+css/parser/CSSPropertyParserConsumer+SymbolDefinitions.h
+css/parser/CSSPropertyParserConsumer+Syntax.cpp
+css/parser/CSSPropertyParserConsumer+Syntax.h
+css/parser/CSSPropertyParserConsumer+TextDecoration.cpp
+css/parser/CSSPropertyParserConsumer+TextDecoration.h
+css/parser/CSSPropertyParserConsumer+TimeDefinitions.h
+css/parser/CSSPropertyParserConsumer+Timeline.cpp
+css/parser/CSSPropertyParserConsumer+Timeline.h
+css/parser/CSSPropertyParserConsumer+Transform.cpp	# upward: style: StyleBuilderState,StyleComputedStyle
+css/parser/CSSPropertyParserConsumer+Transform.h
+css/parser/CSSPropertyParserConsumer+UI.cpp
+css/parser/CSSPropertyParserConsumer+UI.h
+css/parser/CSSPropertyParserConsumer+URL.cpp
+css/parser/CSSPropertyParserConsumer+URL.h
+css/parser/CSSPropertyParserConsumer+UnicodeRange.cpp
+css/parser/CSSPropertyParserConsumer+UnicodeRange.h
+css/parser/CSSPropertyParserConsumer+ViewTransition.cpp
+css/parser/CSSPropertyParserConsumer+ViewTransition.h
+css/parser/CSSPropertyParserCustom.h
+css/parser/CSSPropertyParserOptions.h
+css/parser/CSSPropertyParserResult.cpp
+css/parser/CSSPropertyParserResult.h
+css/parser/CSSPropertyParserState.h
+css/parser/CSSSelectorParser.cpp	# upward: dom: Document; style: PseudoElementIdentifier
+css/parser/CSSSelectorParser.h	# upward: style: PseudoElementIdentifier
+css/parser/CSSSelectorParserContext.cpp	# upward: dom: DocumentQuirks
+css/parser/CSSSelectorParserContext.h
+css/parser/CSSSubstitutionParser.cpp	# upward: style: StyleCustomProperty
+css/parser/CSSSubstitutionParser.h
+css/parser/CSSSupportsParser.cpp
+css/parser/CSSSupportsParser.h
+css/parser/CSSTokenizer.cpp
+css/parser/CSSTokenizer.h
+css/parser/CSSTokenizerInputStream.cpp
+css/parser/CSSTokenizerInputStream.h
+css/parser/MediaQueryBlockWatcher.cpp
+css/parser/MediaQueryBlockWatcher.h
+css/parser/MutableCSSSelector.cpp
+css/parser/MutableCSSSelector.h
+css/query/ContainerQuery.cpp
+css/query/ContainerQuery.h
+css/query/ContainerQueryFeatures.cpp	# upward: rendering: RenderBoxInlines,RenderElementInlines,RenderObjectInlines; style: ContainerQueryEvaluator,StyleBuilder,StyleCustomProperty,StyleCustomPropertyRegistry
+css/query/ContainerQueryFeatures.h
+css/query/ContainerQueryParser.cpp
+css/query/ContainerQueryParser.h
+css/query/GenericMediaQueryParser.cpp
+css/query/GenericMediaQueryParser.h
+css/query/GenericMediaQuerySerialization.cpp
+css/query/GenericMediaQuerySerialization.h
+css/query/GenericMediaQueryTypes.h
+css/query/MediaQuery.h
+css/query/MediaQueryFeatures.cpp	# upward: dom: DocumentQuirks; rendering: Pagination,RenderElementStyleInlines,RenderLayerCompositor,RenderView
+css/query/MediaQueryFeatures.h
+css/query/MediaQueryParser.cpp
+css/query/MediaQueryParser.h
+css/values/CSSNoConversionDataRequiredToken.h
+css/values/CSSSerializationContext.cpp
+css/values/CSSSerializationContext.h
+css/values/CSSValueAggregates.h
+css/values/CSSValueConcepts.h
+css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp
+css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.h
+css/values/CSSValueTypes.cpp
+css/values/CSSValueTypes.h
+css/values/backgrounds/CSSBorderImage.cpp
+css/values/backgrounds/CSSBorderImage.h
+css/values/backgrounds/CSSBorderImageOutset.cpp
+css/values/backgrounds/CSSBorderImageOutset.h
+css/values/backgrounds/CSSBorderImageRepeat.cpp
+css/values/backgrounds/CSSBorderImageRepeat.h
+css/values/backgrounds/CSSBorderImageSlice.cpp
+css/values/backgrounds/CSSBorderImageSlice.h
+css/values/backgrounds/CSSBorderImageSource.cpp
+css/values/backgrounds/CSSBorderImageSource.h
+css/values/backgrounds/CSSBorderImageWidth.cpp
+css/values/backgrounds/CSSBorderImageWidth.h
+css/values/borders/CSSBorderRadius.cpp
+css/values/borders/CSSBorderRadius.h
+css/values/borders/CSSBoxShadow.h
+css/values/borders/CSSBoxShadowProperty.h
+css/values/color/CSSAbsoluteColor.h
+css/values/color/CSSAbsoluteColorResolver.h
+css/values/color/CSSColor.cpp
+css/values/color/CSSColor.h
+css/values/color/CSSColorConversion+Normalize.h
+css/values/color/CSSColorConversion+ToColor.h
+css/values/color/CSSColorConversion+ToTypedColor.h
+css/values/color/CSSColorDescriptors.h
+css/values/color/CSSColorInlines.h
+css/values/color/CSSColorLayers.cpp
+css/values/color/CSSColorLayers.h
+css/values/color/CSSColorLayersResolver.cpp
+css/values/color/CSSColorLayersResolver.h
+css/values/color/CSSColorMix.cpp
+css/values/color/CSSColorMix.h
+css/values/color/CSSColorMixResolver.cpp
+css/values/color/CSSColorMixResolver.h
+css/values/color/CSSColorType.h
+css/values/color/CSSContrastColor.cpp
+css/values/color/CSSContrastColor.h
+css/values/color/CSSContrastColorResolver.cpp
+css/values/color/CSSContrastColorResolver.h
+css/values/color/CSSDynamicRangeLimit.cpp
+css/values/color/CSSDynamicRangeLimit.h
+css/values/color/CSSDynamicRangeLimitMix.h
+css/values/color/CSSHexColor.cpp
+css/values/color/CSSHexColor.h
+css/values/color/CSSKeywordColor.cpp	# upward: rendering: PlatformRenderTheme,RenderTheme
+css/values/color/CSSKeywordColor.h
+css/values/color/CSSLightDarkColor.cpp	# upward: dom: Document; style: StyleBuilderState
+css/values/color/CSSLightDarkColor.h
+css/values/color/CSSPlatformColorResolutionState.cpp
+css/values/color/CSSPlatformColorResolutionState.h	# upward: style: StyleForVisitedLink
+css/values/color/CSSRelativeAlphaColor.cpp
+css/values/color/CSSRelativeAlphaColor.h
+css/values/color/CSSRelativeAlphaColorResolver.cpp
+css/values/color/CSSRelativeAlphaColorResolver.h
+css/values/color/CSSRelativeColor.h
+css/values/color/CSSRelativeColorResolver.h
+css/values/color/CSSResolvedColor.cpp
+css/values/color/CSSResolvedColor.h
+css/values/color-adjust/CSSColorScheme.cpp
+css/values/color-adjust/CSSColorScheme.h
+css/values/content/CSSContent.cpp
+css/values/content/CSSContent.h
+css/values/content/CSSQuotes.cpp
+css/values/content/CSSQuotes.h
+css/values/counter-styles/CSSCounterStyle.h
+css/values/easing/CSSCubicBezierEasingFunction.h
+css/values/easing/CSSEasingFunction.h
+css/values/easing/CSSLinearEasingFunction.h
+css/values/easing/CSSSpringEasingFunction.h
+css/values/easing/CSSStepsEasingFunction.h
+css/values/filter-effects/CSSAppleColorFilter.h
+css/values/filter-effects/CSSAppleInvertLightnessFunction.h
+css/values/filter-effects/CSSBlurFunction.h
+css/values/filter-effects/CSSBrightnessFunction.h
+css/values/filter-effects/CSSContrastFunction.h
+css/values/filter-effects/CSSDropShadowFunction.h
+css/values/filter-effects/CSSFilter.h
+css/values/filter-effects/CSSFilterFunction.h
+css/values/filter-effects/CSSFilterFunctionDescriptor.h
+css/values/filter-effects/CSSFilterReference.h
+css/values/filter-effects/CSSGrayscaleFunction.h
+css/values/filter-effects/CSSHueRotateFunction.h
+css/values/filter-effects/CSSInvertFunction.h
+css/values/filter-effects/CSSOpacityFunction.h
+css/values/filter-effects/CSSSaturateFunction.h
+css/values/filter-effects/CSSSepiaFunction.h
+css/values/fonts/CSSFontFamilyName.cpp
+css/values/fonts/CSSFontFamilyName.h
+css/values/fonts/CSSFontStyleRange.cpp
+css/values/fonts/CSSFontStyleRange.h
+css/values/grid/CSSGridAutoFlow.cpp
+css/values/grid/CSSGridAutoFlow.h
+css/values/grid/CSSGridLine.cpp
+css/values/grid/CSSGridLine.h
+css/values/grid/CSSGridLineNames.cpp
+css/values/grid/CSSGridLineNames.h
+css/values/grid/CSSGridNamedAreaMap.cpp
+css/values/grid/CSSGridNamedAreaMap.h	# upward: rendering: GridArea
+css/values/grid/CSSGridSubgrid.cpp
+css/values/grid/CSSGridSubgrid.h
+css/values/grid/CSSGridTemplateAreas.h
+css/values/grid/CSSGridTemplateList.cpp
+css/values/grid/CSSGridTemplateList.h
+css/values/grid/CSSGridTrackBreadth.h
+css/values/grid/CSSGridTrackList.h
+css/values/grid/CSSGridTrackSize.h
+css/values/grid/CSSGridTrackSizes.cpp
+css/values/grid/CSSGridTrackSizes.h
+css/values/images/CSSGradient.cpp
+css/values/images/CSSGradient.h
+css/values/images/CSSGradientInlines.h
+css/values/images/CSSImageWrapper.cpp
+css/values/images/CSSImageWrapper.h
+css/values/masking/CSSClip.cpp
+css/values/masking/CSSClip.h
+css/values/masking/CSSMaskBorder.cpp
+css/values/masking/CSSMaskBorder.h
+css/values/masking/CSSMaskBorderOutset.cpp
+css/values/masking/CSSMaskBorderOutset.h
+css/values/masking/CSSMaskBorderRepeat.cpp
+css/values/masking/CSSMaskBorderRepeat.h
+css/values/masking/CSSMaskBorderSlice.cpp
+css/values/masking/CSSMaskBorderSlice.h
+css/values/masking/CSSMaskBorderSource.cpp
+css/values/masking/CSSMaskBorderSource.h
+css/values/masking/CSSMaskBorderWidth.cpp
+css/values/masking/CSSMaskBorderWidth.h
+css/values/motion/CSSRayFunction.cpp
+css/values/motion/CSSRayFunction.h
+css/values/non-standard/CSSWebkitBoxReflect.cpp
+css/values/non-standard/CSSWebkitBoxReflect.h
+css/values/primitives/CSSCustomIdent.cpp
+css/values/primitives/CSSCustomIdent.h
+css/values/primitives/CSSKeyword.cpp
+css/values/primitives/CSSKeyword.h
+css/values/primitives/CSSKeywordList.h
+css/values/primitives/CSSPosition.cpp
+css/values/primitives/CSSPosition.h
+css/values/primitives/CSSPrimitiveData.h
+css/values/primitives/CSSPrimitiveNumeric+Forward.h
+css/values/primitives/CSSPrimitiveNumeric.h
+css/values/primitives/CSSPrimitiveNumericCategory.cpp
+css/values/primitives/CSSPrimitiveNumericCategory.h
+css/values/primitives/CSSPrimitiveNumericConcepts.h
+css/values/primitives/CSSPrimitiveNumericOrKeyword.h
+css/values/primitives/CSSPrimitiveNumericRange.h
+css/values/primitives/CSSPrimitiveNumericRaw.h
+css/values/primitives/CSSPrimitiveNumericTypes+CSSValueCreation.h
+css/values/primitives/CSSPrimitiveNumericTypes+CSSValueVisitation.h
+css/values/primitives/CSSPrimitiveNumericTypes+Canonicalization.cpp
+css/values/primitives/CSSPrimitiveNumericTypes+Canonicalization.h
+css/values/primitives/CSSPrimitiveNumericTypes+ComputedStyleDependencies.cpp
+css/values/primitives/CSSPrimitiveNumericTypes+ComputedStyleDependencies.h
+css/values/primitives/CSSPrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h
+css/values/primitives/CSSPrimitiveNumericTypes+EvaluateCalc.h
+css/values/primitives/CSSPrimitiveNumericTypes+Logging.h
+css/values/primitives/CSSPrimitiveNumericTypes+Serialization.cpp
+css/values/primitives/CSSPrimitiveNumericTypes+Serialization.h
+css/values/primitives/CSSPrimitiveNumericTypes+SymbolReplacement.cpp
+css/values/primitives/CSSPrimitiveNumericTypes+SymbolReplacement.h
+css/values/primitives/CSSPrimitiveNumericTypes.h
+css/values/primitives/CSSPrimitiveNumericUnits.cpp
+css/values/primitives/CSSPrimitiveNumericUnits.h
+css/values/primitives/CSSRatio.cpp
+css/values/primitives/CSSRatio.h
+css/values/primitives/CSSString.cpp
+css/values/primitives/CSSString.h
+css/values/primitives/CSSSymbol.cpp
+css/values/primitives/CSSSymbol.h
+css/values/primitives/CSSURL.cpp	# upward: dom: Document
+css/values/primitives/CSSURL.h
+css/values/primitives/CSSURLModifiers.cpp	# upward: loader: ResourceLoaderOptions
+css/values/primitives/CSSURLModifiers.h	# upward: loader: LoadedFromOpaqueSource
+css/values/primitives/CSSUnevaluatedCalc.cpp	# upward: style: StyleBuilderState
+css/values/primitives/CSSUnevaluatedCalc.h
+css/values/shapes/CSSBasicShape.h
+css/values/shapes/CSSCircleFunction.cpp
+css/values/shapes/CSSCircleFunction.h
+css/values/shapes/CSSEllipseFunction.cpp
+css/values/shapes/CSSEllipseFunction.h
+css/values/shapes/CSSFillRule.h
+css/values/shapes/CSSInsetFunction.cpp
+css/values/shapes/CSSInsetFunction.h
+css/values/shapes/CSSPathFunction.cpp
+css/values/shapes/CSSPathFunction.h	# upward: svg: SVGPathByteStream
+css/values/shapes/CSSPolygonFunction.cpp
+css/values/shapes/CSSPolygonFunction.h
+css/values/shapes/CSSRectFunction.cpp
+css/values/shapes/CSSRectFunction.h
+css/values/shapes/CSSShapeFunction.cpp
+css/values/shapes/CSSShapeFunction.h
+css/values/shapes/CSSXywhFunction.cpp
+css/values/shapes/CSSXywhFunction.h
+css/values/text-decoration/CSSTextShadow.h
+css/values/text-decoration/CSSTextShadowProperty.h
+
+# Style value/calc types (D2) and mixed TUs; conversion-only implementations stay in style.
+style/calc/StyleCalculationTree+Copy.cpp
+style/calc/StyleCalculationTree+Copy.h
+style/calc/StyleCalculationTree+Evaluation.cpp
+style/calc/StyleCalculationTree+Evaluation.h
+style/calc/StyleCalculationTree+Traversal.h
+style/calc/StyleCalculationTree.cpp
+style/calc/StyleCalculationTree.h
+style/calc/StyleCalculationValue.cpp
+style/calc/StyleCalculationValue.h
+style/calc/StyleCalculationValueMap.cpp
+style/calc/StyleCalculationValueMap.h
+style/values/StyleValueTypes.h
+style/values/align/StyleAlignContent.cpp
+style/values/align/StyleAlignContent.h
+style/values/align/StyleAlignItems.cpp
+style/values/align/StyleAlignItems.h
+style/values/align/StyleAlignSelf.h
+style/values/align/StyleBaselineAlignmentPreference.h
+style/values/align/StyleGapGutter.h
+style/values/align/StyleJustifyContent.cpp
+style/values/align/StyleJustifyContent.h
+style/values/align/StyleJustifyItems.cpp
+style/values/align/StyleJustifyItems.h
+style/values/align/StyleJustifySelf.h
+style/values/align/StyleLegacyPosition.h
+style/values/align/StyleOverflowPosition.h
+style/values/anchor-position/StyleAnchorName.h
+style/values/anchor-position/StylePositionAnchor.h
+style/values/anchor-position/StylePositionArea.cpp
+style/values/anchor-position/StylePositionArea.h
+style/values/anchor-position/StylePositionAreaAxis.cpp
+style/values/anchor-position/StylePositionAreaAxis.h
+style/values/anchor-position/StylePositionAreaSelf.cpp
+style/values/anchor-position/StylePositionAreaSelf.h
+style/values/anchor-position/StylePositionAreaSpan.cpp
+style/values/anchor-position/StylePositionAreaSpan.h
+style/values/anchor-position/StylePositionAreaTrack.cpp
+style/values/anchor-position/StylePositionAreaTrack.h
+style/values/anchor-position/StylePositionTryFallback.cpp
+style/values/anchor-position/StylePositionTryFallback.h
+style/values/anchor-position/StylePositionTryFallbackTactic.h
+style/values/anchor-position/StylePositionTryFallbacks.h
+style/values/anchor-position/StylePositionVisibility.h
+style/values/animation-triggers/StyleTimelineTrigger.cpp
+style/values/animation-triggers/StyleTimelineTrigger.h
+style/values/animation-triggers/StyleTimelineTriggerName.h
+style/values/animation-triggers/StyleTimelineTriggers.h
+style/values/animations/StyleAnimation.cpp
+style/values/animations/StyleAnimation.h
+style/values/animations/StyleAnimations.h
+style/values/animations/StyleSingleAnimationDelay.h
+style/values/animations/StyleSingleAnimationDuration.h
+style/values/animations/StyleSingleAnimationIterationCount.h
+style/values/animations/StyleSingleAnimationName.h
+style/values/animations/StyleSingleAnimationRange.cpp
+style/values/animations/StyleSingleAnimationRange.h
+style/values/animations/StyleSingleAnimationRangeName.cpp
+style/values/animations/StyleSingleAnimationRangeName.h
+style/values/animations/StyleSingleAnimationTimeline.h
+style/values/animations/StyleSingleAnimationTrigger.h
+style/values/backgrounds/StyleBackgroundLayer.cpp
+style/values/backgrounds/StyleBackgroundLayer.h
+style/values/backgrounds/StyleBackgroundLayers.h
+style/values/backgrounds/StyleBackgroundSize.cpp
+style/values/backgrounds/StyleBackgroundSize.h
+style/values/backgrounds/StyleBorderImage.cpp
+style/values/backgrounds/StyleBorderImage.h
+style/values/backgrounds/StyleBorderImageOutset.cpp
+style/values/backgrounds/StyleBorderImageOutset.h
+style/values/backgrounds/StyleBorderImageRepeat.h
+style/values/backgrounds/StyleBorderImageSlice.cpp
+style/values/backgrounds/StyleBorderImageSlice.h
+style/values/backgrounds/StyleBorderImageSource.cpp
+style/values/backgrounds/StyleBorderImageSource.h
+style/values/backgrounds/StyleBorderImageWidth.cpp
+style/values/backgrounds/StyleBorderImageWidth.h
+style/values/backgrounds/StyleFillLayers.h
+style/values/backgrounds/StyleLineWidth.cpp
+style/values/backgrounds/StyleLineWidth.h
+style/values/backgrounds/StyleRepeatStyle.h
+style/values/borders/StyleBorderRadius.cpp
+style/values/borders/StyleBorderRadius.h
+style/values/borders/StyleBoxShadow.cpp
+style/values/borders/StyleBoxShadow.h
+style/values/borders/StyleCornerShapeValue.cpp
+style/values/borders/StyleCornerShapeValue.h
+style/values/borders/StyleShadow.h
+style/values/borders/StyleShadowInterpolation.h
+style/values/box/StyleMargin.h
+style/values/box/StyleMarginTrim.h
+style/values/box/StylePadding.h
+style/values/box/StyleVisualBox.h
+style/values/break/StyleOrphans.cpp
+style/values/break/StyleOrphans.h
+style/values/break/StyleWidows.cpp
+style/values/break/StyleWidows.h
+style/values/color-adjust/StyleColorScheme.cpp
+style/values/color-adjust/StyleColorScheme.h
+style/values/color/StyleAbsoluteColor.h
+style/values/color/StyleColor.cpp
+style/values/color/StyleColor.h
+style/values/color/StyleColorLayers.cpp
+style/values/color/StyleColorLayers.h
+style/values/color/StyleColorMix.cpp
+style/values/color/StyleColorMix.h
+style/values/color/StyleColorOptions.cpp
+style/values/color/StyleColorOptions.h
+style/values/color/StyleColorResolutionState.h
+style/values/color/StyleContrastColor.cpp
+style/values/color/StyleContrastColor.h
+style/values/color/StyleCurrentColor.cpp
+style/values/color/StyleCurrentColor.h
+style/values/color/StyleDynamicRangeLimit.cpp
+style/values/color/StyleDynamicRangeLimit.h
+style/values/color/StyleDynamicRangeLimitMix.cpp
+style/values/color/StyleDynamicRangeLimitMix.h
+style/values/color/StyleHexColor.cpp
+style/values/color/StyleHexColor.h
+style/values/color/StyleKeywordColor.cpp
+style/values/color/StyleKeywordColor.h
+style/values/color/StyleLightDarkColor.cpp
+style/values/color/StyleLightDarkColor.h
+style/values/color/StyleOpacity.cpp
+style/values/color/StyleOpacity.h
+style/values/color/StyleRelativeAlphaColor.cpp
+style/values/color/StyleRelativeAlphaColor.h
+style/values/color/StyleRelativeColor.h
+style/values/color/StyleResolvedColor.cpp
+style/values/color/StyleResolvedColor.h
+style/values/contain/StyleContain.h
+style/values/contain/StyleContainerName.h
+style/values/contain/StyleContainerType.h
+style/values/content/StyleContent.cpp
+style/values/content/StyleContent.h
+style/values/content/StyleQuotes.cpp
+style/values/content/StyleQuotes.h
+style/values/counter-styles/StyleCounterStyle.h
+style/values/css2/StyleZIndex.cpp
+style/values/css2/StyleZIndex.h
+style/values/display/StyleDisplay.cpp
+style/values/display/StyleDisplay.h
+style/values/display/StyleOrder.h
+style/values/easing/StyleCubicBezierEasingFunction.cpp
+style/values/easing/StyleCubicBezierEasingFunction.h
+style/values/easing/StyleEasingFunction.cpp
+style/values/easing/StyleEasingFunction.h
+style/values/easing/StyleLinearEasingFunction.cpp
+style/values/easing/StyleLinearEasingFunction.h
+style/values/easing/StyleSpringEasingFunction.cpp
+style/values/easing/StyleSpringEasingFunction.h
+style/values/easing/StyleStepsEasingFunction.cpp
+style/values/easing/StyleStepsEasingFunction.h
+style/values/fill-stroke/StyleStrokeMiterlimit.h
+style/values/fill-stroke/StyleStrokeWidth.h
+style/values/filter-effects/StyleAppleColorFilter.cpp
+style/values/filter-effects/StyleAppleColorFilter.h
+style/values/filter-effects/StyleAppleInvertLightnessFunction.cpp
+style/values/filter-effects/StyleAppleInvertLightnessFunction.h
+style/values/filter-effects/StyleBlurFunction.cpp
+style/values/filter-effects/StyleBlurFunction.h
+style/values/filter-effects/StyleBrightnessFunction.cpp
+style/values/filter-effects/StyleBrightnessFunction.h
+style/values/filter-effects/StyleContrastFunction.cpp
+style/values/filter-effects/StyleContrastFunction.h
+style/values/filter-effects/StyleDropShadowFunction.cpp
+style/values/filter-effects/StyleDropShadowFunction.h
+style/values/filter-effects/StyleFilter.cpp
+style/values/filter-effects/StyleFilter.h
+style/values/filter-effects/StyleFilterInterpolation.h
+style/values/filter-effects/StyleFilterReference.cpp
+style/values/filter-effects/StyleFilterReference.h
+style/values/filter-effects/StyleGrayscaleFunction.cpp
+style/values/filter-effects/StyleGrayscaleFunction.h
+style/values/filter-effects/StyleHueRotateFunction.cpp
+style/values/filter-effects/StyleHueRotateFunction.h
+style/values/filter-effects/StyleInvertFunction.cpp
+style/values/filter-effects/StyleInvertFunction.h
+style/values/filter-effects/StyleOpacityFunction.cpp
+style/values/filter-effects/StyleOpacityFunction.h
+style/values/filter-effects/StyleSaturateFunction.cpp
+style/values/filter-effects/StyleSaturateFunction.h
+style/values/filter-effects/StyleSepiaFunction.cpp
+style/values/filter-effects/StyleSepiaFunction.h
+style/values/flexbox/StyleFlexBasis.cpp
+style/values/flexbox/StyleFlexBasis.h
+style/values/flexbox/StyleFlexGrow.h
+style/values/flexbox/StyleFlexShrink.h
+style/values/flexbox/StyleWebKitBoxFlex.h
+style/values/flexbox/StyleWebKitBoxFlexGroup.h
+style/values/flexbox/StyleWebKitBoxOrdinalGroup.h
+style/values/fonts/StyleFontFamily.cpp
+style/values/fonts/StyleFontFamily.h
+style/values/fonts/StyleFontFamilyName.cpp
+style/values/fonts/StyleFontFamilyName.h
+style/values/fonts/StyleFontFeatureSettings.cpp
+style/values/fonts/StyleFontFeatureSettings.h
+style/values/fonts/StyleFontOpentypeTag.h
+style/values/fonts/StyleFontPalette.h
+style/values/fonts/StyleFontSizeAdjust.cpp
+style/values/fonts/StyleFontSizeAdjust.h
+style/values/fonts/StyleFontStyle.cpp
+style/values/fonts/StyleFontStyle.h
+style/values/fonts/StyleFontVariantAlternates.cpp
+style/values/fonts/StyleFontVariantAlternates.h
+style/values/fonts/StyleFontVariantEastAsian.h
+style/values/fonts/StyleFontVariantLigatures.h
+style/values/fonts/StyleFontVariantNumeric.h
+style/values/fonts/StyleFontVariationSettings.cpp
+style/values/fonts/StyleFontVariationSettings.h
+style/values/fonts/StyleFontWeight.cpp
+style/values/fonts/StyleFontWeight.h
+style/values/fonts/StyleFontWidth.cpp
+style/values/fonts/StyleFontWidth.h
+style/values/grid/StyleFlowTolerance.h
+style/values/grid/StyleGridAutoFlow.h
+style/values/grid/StyleGridLineNames.cpp
+style/values/grid/StyleGridLineNames.h
+style/values/grid/StyleGridNamedAreaMap.h
+style/values/grid/StyleGridNamedLinesMap.cpp
+style/values/grid/StyleGridNamedLinesMap.h
+style/values/grid/StyleGridOrderedNamedLinesMap.h
+style/values/grid/StyleGridPosition.cpp
+style/values/grid/StyleGridPosition.h
+style/values/grid/StyleGridPositionSide.h
+style/values/grid/StyleGridPositionsResolver.cpp
+style/values/grid/StyleGridPositionsResolver.h
+style/values/grid/StyleGridTemplateAreas.h
+style/values/grid/StyleGridTemplateList.cpp
+style/values/grid/StyleGridTemplateList.h
+style/values/grid/StyleGridTrackBreadth.cpp
+style/values/grid/StyleGridTrackBreadth.h
+style/values/grid/StyleGridTrackSize.cpp
+style/values/grid/StyleGridTrackSize.h
+style/values/grid/StyleGridTrackSizes.cpp
+style/values/grid/StyleGridTrackSizes.h
+style/values/grid/StyleGridTrackSizingDirection.h
+style/values/images/StyleGradient.cpp
+style/values/images/StyleGradient.h
+style/values/images/StyleImageOrientation.cpp
+style/values/images/StyleImageOrientation.h
+style/values/images/StyleObjectPosition.h
+style/values/images/StyleObjectViewBox.cpp
+style/values/images/StyleObjectViewBox.h
+style/values/inline/StyleLineFitEdge.h
+style/values/inline/StyleLineHeight.cpp
+style/values/inline/StyleLineHeight.h
+style/values/inline/StyleTextBoxEdge.h
+style/values/inline/StyleTextEdge.h
+style/values/inline/StyleVerticalAlign.cpp
+style/values/inline/StyleVerticalAlign.h
+style/values/inline/StyleWebKitInitialLetter.h
+style/values/line-grid/StyleWebKitLineGrid.h
+style/values/lists/StyleCounterIncrement.h
+style/values/lists/StyleCounterReset.h
+style/values/lists/StyleCounterSet.h
+style/values/lists/StyleListStyleType.cpp
+style/values/lists/StyleListStyleType.h
+style/values/masking/StyleClip.cpp
+style/values/masking/StyleClip.h
+style/values/masking/StyleClipPath.cpp
+style/values/masking/StyleClipPath.h
+style/values/masking/StyleMaskBorder.cpp
+style/values/masking/StyleMaskBorder.h
+style/values/masking/StyleMaskBorderOutset.cpp
+style/values/masking/StyleMaskBorderOutset.h
+style/values/masking/StyleMaskBorderRepeat.h
+style/values/masking/StyleMaskBorderSlice.cpp
+style/values/masking/StyleMaskBorderSlice.h
+style/values/masking/StyleMaskBorderSource.cpp
+style/values/masking/StyleMaskBorderSource.h
+style/values/masking/StyleMaskBorderWidth.cpp
+style/values/masking/StyleMaskBorderWidth.h
+style/values/masking/StyleMaskLayer.cpp
+style/values/masking/StyleMaskLayer.h
+style/values/masking/StyleMaskLayers.h
+style/values/masking/StyleMaskMode.h
+style/values/math/StyleMathDepth.h
+style/values/motion/StyleOffsetAnchor.cpp
+style/values/motion/StyleOffsetAnchor.h
+style/values/motion/StyleOffsetDistance.cpp
+style/values/motion/StyleOffsetDistance.h
+style/values/motion/StyleOffsetPath.cpp
+style/values/motion/StyleOffsetPath.h
+style/values/motion/StyleOffsetPosition.cpp
+style/values/motion/StyleOffsetPosition.h
+style/values/motion/StyleOffsetRotate.cpp
+style/values/motion/StyleOffsetRotate.h
+style/values/motion/StyleRayFunction.cpp
+style/values/motion/StyleRayFunction.h
+style/values/multicol/StyleColumnCount.h
+style/values/multicol/StyleColumnWidth.h
+style/values/non-standard/StyleWebKitBorderSpacing.h
+style/values/non-standard/StyleWebKitBoxReflect.h
+style/values/non-standard/StyleWebKitLineBoxContain.h
+style/values/non-standard/StyleWebKitLineClamp.h
+style/values/non-standard/StyleWebKitLocale.h
+style/values/non-standard/StyleWebKitMarqueeIncrement.h
+style/values/non-standard/StyleWebKitMarqueeRepetition.h
+style/values/non-standard/StyleWebKitMarqueeSpeed.h
+style/values/non-standard/StyleWebKitOverflowScrolling.cpp
+style/values/non-standard/StyleWebKitOverflowScrolling.h
+style/values/non-standard/StyleWebKitTextStrokeWidth.h
+style/values/non-standard/StyleWebKitTouchCallout.cpp
+style/values/non-standard/StyleWebKitTouchCallout.h
+style/values/outline/StyleOutlineOffset.h
+style/values/overflow/StyleBlockEllipsis.h
+style/values/overflow/StyleMaximumLines.h
+style/values/overflow/StyleOverflowClipMargin.h
+style/values/overflow/StyleScrollBehavior.h
+style/values/overflow/StyleScrollbarGutter.h
+style/values/page/StylePageSize.h
+style/values/pointerevents/StyleTouchAction.cpp
+style/values/pointerevents/StyleTouchAction.h
+style/values/position/StyleInset.h
+style/values/primitives/StyleCoordinatedValueList.h
+style/values/primitives/StyleCoordinatedValueListValue.h
+style/values/primitives/StyleCustomIdent.cpp
+style/values/primitives/StyleCustomIdent.h
+style/values/primitives/StyleKeyword+CSSValueCreation.h
+style/values/primitives/StyleKeyword+Logging.h
+style/values/primitives/StyleKeyword+Mappings.h
+style/values/primitives/StyleKeyword+Serialization.h
+style/values/primitives/StyleKeyword+ValueRepresentationNeeded.h
+style/values/primitives/StylePosition.cpp
+style/values/primitives/StylePosition.h
+style/values/primitives/StylePrimitiveData.cpp
+style/values/primitives/StylePrimitiveData.h
+style/values/primitives/StylePrimitiveNumeric+Forward.h
+style/values/primitives/StylePrimitiveNumeric.h
+style/values/primitives/StylePrimitiveNumericConcepts.h
+style/values/primitives/StylePrimitiveNumericOrKeyword+Blending.h
+style/values/primitives/StylePrimitiveNumericOrKeyword+DeprecatedCSSValueConversion.h
+style/values/primitives/StylePrimitiveNumericOrKeyword.h
+style/values/primitives/StylePrimitiveNumericTypes+Blending.h
+style/values/primitives/StylePrimitiveNumericTypes+CSSValueCreation.h
+style/values/primitives/StylePrimitiveNumericTypes+Calculation.h
+style/values/primitives/StylePrimitiveNumericTypes+Conversions.cpp
+style/values/primitives/StylePrimitiveNumericTypes+Conversions.h
+style/values/primitives/StylePrimitiveNumericTypes+DeprecatedCSSValueConversion.h
+style/values/primitives/StylePrimitiveNumericTypes+DeprecatedConversions.h
+style/values/primitives/StylePrimitiveNumericTypes+Evaluation.h
+style/values/primitives/StylePrimitiveNumericTypes+EvaluationMinimum.h
+style/values/primitives/StylePrimitiveNumericTypes+Logging.h
+style/values/primitives/StylePrimitiveNumericTypes+Rounding.h
+style/values/primitives/StylePrimitiveNumericTypes+Serialization.h
+style/values/primitives/StylePrimitiveNumericTypes.h
+style/values/primitives/StyleRatio.h
+style/values/primitives/StyleString.cpp
+style/values/primitives/StyleString.h
+style/values/primitives/StyleURL.cpp
+style/values/primitives/StyleURL.h
+style/values/primitives/StyleUnevaluatedCalculation.cpp
+style/values/primitives/StyleUnevaluatedCalculation.h
+style/values/rhythm/StyleBlockStepSize.cpp
+style/values/rhythm/StyleBlockStepSize.h
+style/values/scroll-animations/StyleProgressTimelineAxis.h
+style/values/scroll-animations/StyleProgressTimelineName.h
+style/values/scroll-animations/StyleScrollFunction.cpp
+style/values/scroll-animations/StyleScrollFunction.h
+style/values/scroll-animations/StyleScrollTimeline.cpp
+style/values/scroll-animations/StyleScrollTimeline.h
+style/values/scroll-animations/StyleScrollTimelines.h
+style/values/scroll-animations/StyleViewFunction.cpp
+style/values/scroll-animations/StyleViewFunction.h
+style/values/scroll-animations/StyleViewTimeline.cpp
+style/values/scroll-animations/StyleViewTimeline.h
+style/values/scroll-animations/StyleViewTimelineInsetItem.h
+style/values/scroll-animations/StyleViewTimelines.h
+style/values/scroll-snap/StyleScrollMargin.cpp
+style/values/scroll-snap/StyleScrollMargin.h
+style/values/scroll-snap/StyleScrollPadding.cpp
+style/values/scroll-snap/StyleScrollPadding.h
+style/values/scroll-snap/StyleScrollSnapAlign.h
+style/values/scroll-snap/StyleScrollSnapType.h
+style/values/scrollbars/StyleScrollbarColor.cpp
+style/values/scrollbars/StyleScrollbarColor.h
+style/values/scrollbars/StyleScrollbarWidth.h
+style/values/shapes/StyleBasicShape.cpp
+style/values/shapes/StyleBasicShape.h
+style/values/shapes/StyleCircleFunction.cpp
+style/values/shapes/StyleCircleFunction.h
+style/values/shapes/StyleEllipseFunction.cpp
+style/values/shapes/StyleEllipseFunction.h
+style/values/shapes/StyleFillRule.h
+style/values/shapes/StyleInsetFunction.cpp
+style/values/shapes/StyleInsetFunction.h
+style/values/shapes/StylePathComputation.h
+style/values/shapes/StylePathFunction.cpp
+style/values/shapes/StylePathFunction.h
+style/values/shapes/StylePathOperationWrappers.cpp
+style/values/shapes/StylePathOperationWrappers.h
+style/values/shapes/StylePolygonFunction.cpp
+style/values/shapes/StylePolygonFunction.h
+style/values/shapes/StyleRectFunction.h
+style/values/shapes/StyleShapeForward.h
+style/values/shapes/StyleShapeFunction.cpp
+style/values/shapes/StyleShapeFunction.h
+style/values/shapes/StyleShapeImageThreshold.h
+style/values/shapes/StyleShapeMargin.h
+style/values/shapes/StyleShapeOutside.cpp
+style/values/shapes/StyleShapeOutside.h
+style/values/shapes/StyleWindRuleComputation.h
+style/values/shapes/StyleXywhFunction.h
+style/values/size-adjust/StyleTextSizeAdjust.h
+style/values/sizing/StyleAspectRatio.cpp
+style/values/sizing/StyleAspectRatio.h
+style/values/sizing/StyleContainIntrinsicSize.cpp
+style/values/sizing/StyleContainIntrinsicSize.h
+style/values/sizing/StyleMaximumSize.h
+style/values/sizing/StyleMinimumSize.h
+style/values/sizing/StylePreferredSize.cpp
+style/values/sizing/StylePreferredSize.h
+style/values/sizing/StyleSizing.h
+style/values/speech/StyleSpeakAs.h
+style/values/svg/StyleSVGBaselineShift.cpp
+style/values/svg/StyleSVGBaselineShift.h
+style/values/svg/StyleSVGCenterCoordinateComponent.h
+style/values/svg/StyleSVGCoordinateComponent.h
+style/values/svg/StyleSVGGlyphOrientationVertical.h
+style/values/svg/StyleSVGMarkerResource.h
+style/values/svg/StyleSVGPaint.cpp
+style/values/svg/StyleSVGPaint.h
+style/values/svg/StyleSVGPaintOrder.cpp
+style/values/svg/StyleSVGPaintOrder.h
+style/values/svg/StyleSVGPathData.cpp
+style/values/svg/StyleSVGPathData.h
+style/values/svg/StyleSVGRadius.h
+style/values/svg/StyleSVGRadiusComponent.h
+style/values/svg/StyleSVGStrokeDasharray.cpp
+style/values/svg/StyleSVGStrokeDasharray.h
+style/values/svg/StyleSVGStrokeDashoffset.h
+style/values/text-decoration/StyleTextDecorationInset.h
+style/values/text-decoration/StyleTextDecorationLine.cpp
+style/values/text-decoration/StyleTextDecorationLine.h
+style/values/text-decoration/StyleTextDecorationThickness.h
+style/values/text-decoration/StyleTextEmphasisPosition.h
+style/values/text-decoration/StyleTextEmphasisStyle.cpp
+style/values/text-decoration/StyleTextEmphasisStyle.h
+style/values/text-decoration/StyleTextShadow.cpp
+style/values/text-decoration/StyleTextShadow.h
+style/values/text-decoration/StyleTextUnderlineOffset.h
+style/values/text-decoration/StyleTextUnderlinePosition.h
+style/values/text/StyleHangingPunctuation.h
+style/values/text/StyleHyphenateCharacter.h
+style/values/text/StyleHyphenateLimitEdge.h
+style/values/text/StyleHyphenateLimitLines.h
+style/values/text/StyleLetterSpacing.h
+style/values/text/StyleTabSize.cpp
+style/values/text/StyleTabSize.h
+style/values/text/StyleTextAlign.h
+style/values/text/StyleTextAlignLast.h
+style/values/text/StyleTextAutospace.h
+style/values/text/StyleTextIndent.cpp
+style/values/text/StyleTextIndent.h
+style/values/text/StyleTextSpacingTrim.h
+style/values/text/StyleTextTransform.h
+style/values/text/StyleWhiteSpaceTrim.h
+style/values/text/StyleWordSpacing.h
+style/values/transforms/StylePerspective.h
+style/values/transforms/StylePerspectiveOrigin.h
+style/values/transforms/StyleRotate.cpp
+style/values/transforms/StyleRotate.h
+style/values/transforms/StyleScale.cpp
+style/values/transforms/StyleScale.h
+style/values/transforms/StyleTransform.cpp
+style/values/transforms/StyleTransform.h
+style/values/transforms/StyleTransformFunction.cpp
+style/values/transforms/StyleTransformFunction.h
+style/values/transforms/StyleTransformList.cpp
+style/values/transforms/StyleTransformList.h
+style/values/transforms/StyleTransformOrigin.h
+style/values/transforms/StyleTranslate.cpp
+style/values/transforms/StyleTranslate.h
+style/values/transforms/functions/StyleMatrix3DTransformFunction.cpp
+style/values/transforms/functions/StyleMatrix3DTransformFunction.h
+style/values/transforms/functions/StyleMatrixTransformFunction.cpp
+style/values/transforms/functions/StyleMatrixTransformFunction.h
+style/values/transforms/functions/StylePerspectiveTransformFunction.cpp
+style/values/transforms/functions/StylePerspectiveTransformFunction.h
+style/values/transforms/functions/StyleRotateTransformFunction.cpp
+style/values/transforms/functions/StyleRotateTransformFunction.h
+style/values/transforms/functions/StyleScaleTransformFunction.cpp
+style/values/transforms/functions/StyleScaleTransformFunction.h
+style/values/transforms/functions/StyleSkewTransformFunction.cpp
+style/values/transforms/functions/StyleSkewTransformFunction.h
+style/values/transforms/functions/StyleTransformFunctionBase.cpp
+style/values/transforms/functions/StyleTransformFunctionBase.h
+style/values/transforms/functions/StyleTransformFunctionWrapper.h
+style/values/transforms/functions/StyleTranslateTransformFunction.cpp
+style/values/transforms/functions/StyleTranslateTransformFunction.h
+style/values/transitions/StyleSingleTransitionDelay.h
+style/values/transitions/StyleSingleTransitionDuration.h
+style/values/transitions/StyleSingleTransitionProperty.h
+style/values/transitions/StyleTransition.cpp
+style/values/transitions/StyleTransition.h
+style/values/transitions/StyleTransitions.h
+style/values/ui/StyleAccentColor.cpp
+style/values/ui/StyleAccentColor.h
+style/values/ui/StyleCaretColor.cpp
+style/values/ui/StyleCaretColor.h
+style/values/ui/StyleCursor.cpp
+style/values/ui/StyleCursor.h
+style/values/ui/StyleResize.h
+style/values/view-transitions/StyleViewTransitionClass.h
+style/values/view-transitions/StyleViewTransitionName.h
+style/values/viewport/StyleZoom.h
+style/values/viewport/StyleZoomPrimitives.h
+style/values/viewport/StyleZoomPrimitivesInlines.h
+style/values/will-change/StyleWillChange.cpp
+style/values/will-change/StyleWillChange.h
+
+# ---- not cssmodel: cssom (dom level)
+# css/CSSComputedStyleDeclaration.cpp
+# css/CSSComputedStyleDeclaration.h
+# css/CSSConditionRule.cpp
+# css/CSSConditionRule.h
+# css/CSSContainerRule.cpp
+# css/CSSContainerRule.h
+# css/CSSCounterStyleDescriptors.cpp
+# css/CSSCounterStyleDescriptors.h
+# css/CSSCounterStyleRule.cpp
+# css/CSSCounterStyleRule.h
+# css/CSSFontFaceDescriptors.cpp
+# css/CSSFontFaceDescriptors.h
+# css/CSSFontFaceRule.cpp
+# css/CSSFontFaceRule.h
+# css/CSSFontFeatureValuesRule.cpp
+# css/CSSFontFeatureValuesRule.h
+# css/CSSFontPaletteValuesRule.cpp
+# css/CSSFontPaletteValuesRule.h
+# css/CSSFunctionDeclarations.cpp
+# css/CSSFunctionDeclarations.h
+# css/CSSFunctionDescriptors.cpp
+# css/CSSFunctionDescriptors.h
+# css/CSSFunctionRule.cpp
+# css/CSSFunctionRule.h
+# css/CSSGroupingRule.cpp
+# css/CSSGroupingRule.h
+# css/CSSImportRule.cpp
+# css/CSSImportRule.h
+# css/CSSKeyframeRule.cpp
+# css/CSSKeyframeRule.h
+# css/CSSKeyframesRule.cpp
+# css/CSSKeyframesRule.h
+# css/CSSLayerBlockRule.cpp
+# css/CSSLayerBlockRule.h
+# css/CSSLayerStatementRule.cpp
+# css/CSSLayerStatementRule.h
+# css/CSSMarkup.cpp
+# css/CSSMarkup.h
+# css/CSSMediaRule.cpp
+# css/CSSMediaRule.h
+# css/CSSNamespaceRule.cpp
+# css/CSSNamespaceRule.h
+# css/CSSNestedDeclarations.cpp
+# css/CSSNestedDeclarations.h
+# css/CSSPageDescriptors.cpp
+# css/CSSPageDescriptors.h
+# css/CSSPageRule.cpp
+# css/CSSPageRule.h
+# css/CSSPositionTryDescriptors.cpp
+# css/CSSPositionTryDescriptors.h
+# css/CSSPositionTryRule.cpp
+# css/CSSPositionTryRule.h
+# css/CSSPropertyRule.cpp
+# css/CSSPropertyRule.h
+# css/CSSPropertySourceData.cpp
+# css/CSSPropertySourceData.h
+# css/CSSRule.cpp
+# css/CSSRule.h
+# css/CSSRuleList.cpp
+# css/CSSRuleList.h
+# css/CSSScopeRule.cpp
+# css/CSSScopeRule.h
+# css/CSSStartingStyleRule.cpp
+# css/CSSStartingStyleRule.h
+# css/CSSStyleDeclaration.cpp
+# css/CSSStyleDeclaration.h
+# css/CSSStyleProperties.cpp
+# css/CSSStyleProperties.h
+# css/CSSStyleRule.cpp
+# css/CSSStyleRule.h
+# css/CSSStyleSheet.cpp
+# css/CSSStyleSheet.h
+# css/CSSStyleSheetObservableArray.cpp
+# css/CSSStyleSheetObservableArray.h
+# css/CSSSupportsRule.cpp
+# css/CSSSupportsRule.h
+# css/CSSViewTransitionRule.cpp
+# css/CSSViewTransitionRule.h
+# css/DOMCSSCustomPropertyDescriptor.h
+# css/DOMCSSNamespace.cpp
+# css/DOMCSSNamespace.h
+# css/DOMCSSRegisterCustomProperty.cpp
+# css/DOMCSSRegisterCustomProperty.h
+# css/DOMMatrix.cpp
+# css/DOMMatrix.h
+# css/DOMMatrix2DInit.h
+# css/DOMMatrixInit.h
+# css/DOMMatrixReadOnly.cpp
+# css/DOMMatrixReadOnly.h
+# css/MediaList.cpp
+# css/MediaList.h
+# css/MediaQueryList.cpp
+# css/MediaQueryList.h
+# css/MediaQueryListEvent.cpp
+# css/MediaQueryListEvent.h
+# css/PropertySetCSSDescriptors.cpp
+# css/PropertySetCSSDescriptors.h
+# css/StyleAttributeMutationScope.cpp
+# css/StyleAttributeMutationScope.h
+# css/StyleMedia.cpp
+# css/StyleMedia.h
+# css/StyleSheet.cpp
+# css/StyleSheet.h
+# css/StyleSheetList.cpp
+# css/StyleSheetList.h
+# css/deprecated-cssom/DeprecatedCSSOMCounter.h
+# css/deprecated-cssom/DeprecatedCSSOMCustomValue.cpp
+# css/deprecated-cssom/DeprecatedCSSOMCustomValue.h
+# css/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.cpp
+# css/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.h
+# css/deprecated-cssom/DeprecatedCSSOMPrimitiveValueData.cpp
+# css/deprecated-cssom/DeprecatedCSSOMPrimitiveValueData.h
+# css/deprecated-cssom/DeprecatedCSSOMRGBColor.cpp
+# css/deprecated-cssom/DeprecatedCSSOMRGBColor.h
+# css/deprecated-cssom/DeprecatedCSSOMRect.cpp
+# css/deprecated-cssom/DeprecatedCSSOMRect.h
+# css/deprecated-cssom/DeprecatedCSSOMValue.cpp
+# css/deprecated-cssom/DeprecatedCSSOMValue.h
+# css/deprecated-cssom/DeprecatedCSSOMValueList.cpp
+# css/deprecated-cssom/DeprecatedCSSOMValueList.h
+# css/typedom/CSSNumericFactory.cpp
+# css/typedom/CSSNumericFactory.h
+# css/typedom/CSSNumericValue.cpp
+# css/typedom/CSSNumericValue.h
+# css/typedom/CSSOMKeywordValue.cpp
+# css/typedom/CSSOMKeywordValue.h
+# css/typedom/CSSOMVariableReferenceValue.cpp
+# css/typedom/CSSOMVariableReferenceValue.h
+# css/typedom/CSSStyleImageValue.cpp
+# css/typedom/CSSStyleImageValue.h
+# css/typedom/CSSStyleValue.cpp
+# css/typedom/CSSStyleValue.h
+# css/typedom/CSSStyleValueFactory.cpp
+# css/typedom/CSSStyleValueFactory.h
+# css/typedom/CSSUnitValue.cpp
+# css/typedom/CSSUnitValue.h
+# css/typedom/CSSUnparsedValue.cpp
+# css/typedom/CSSUnparsedValue.h
+# css/typedom/ComputedStylePropertyMapReadOnly.cpp
+# css/typedom/ComputedStylePropertyMapReadOnly.h
+# css/typedom/DeclaredStylePropertyMap.cpp
+# css/typedom/DeclaredStylePropertyMap.h
+# css/typedom/HashMapStylePropertyMapReadOnly.cpp
+# css/typedom/HashMapStylePropertyMapReadOnly.h
+# css/typedom/InlineStylePropertyMap.cpp
+# css/typedom/InlineStylePropertyMap.h
+# css/typedom/MainThreadStylePropertyMapReadOnly.cpp
+# css/typedom/MainThreadStylePropertyMapReadOnly.h
+# css/typedom/StylePropertyMap.cpp
+# css/typedom/StylePropertyMap.h
+# css/typedom/StylePropertyMapReadOnly.cpp
+# css/typedom/StylePropertyMapReadOnly.h
+# css/typedom/color/CSSHSL.cpp
+# css/typedom/color/CSSHSL.h
+# css/typedom/color/CSSHWB.cpp
+# css/typedom/color/CSSHWB.h
+# css/typedom/color/CSSLCH.cpp
+# css/typedom/color/CSSLCH.h
+# css/typedom/color/CSSLab.cpp
+# css/typedom/color/CSSLab.h
+# css/typedom/color/CSSOKLCH.cpp
+# css/typedom/color/CSSOKLCH.h
+# css/typedom/color/CSSOKLab.cpp
+# css/typedom/color/CSSOKLab.h
+# css/typedom/color/CSSOMColor.cpp
+# css/typedom/color/CSSOMColor.h
+# css/typedom/color/CSSOMColorValue.cpp
+# css/typedom/color/CSSOMColorValue.h
+# css/typedom/color/CSSRGB.cpp
+# css/typedom/color/CSSRGB.h
+# css/typedom/numeric/CSSMathClamp.cpp
+# css/typedom/numeric/CSSMathClamp.h
+# css/typedom/numeric/CSSMathInvert.cpp
+# css/typedom/numeric/CSSMathInvert.h
+# css/typedom/numeric/CSSMathMax.cpp
+# css/typedom/numeric/CSSMathMax.h
+# css/typedom/numeric/CSSMathMin.cpp
+# css/typedom/numeric/CSSMathMin.h
+# css/typedom/numeric/CSSMathNegate.cpp
+# css/typedom/numeric/CSSMathNegate.h
+# css/typedom/numeric/CSSMathOperator.h
+# css/typedom/numeric/CSSMathProduct.cpp
+# css/typedom/numeric/CSSMathProduct.h
+# css/typedom/numeric/CSSMathSum.cpp
+# css/typedom/numeric/CSSMathSum.h
+# css/typedom/numeric/CSSMathValue.cpp
+# css/typedom/numeric/CSSMathValue.h
+# css/typedom/numeric/CSSNumericArray.cpp
+# css/typedom/numeric/CSSNumericArray.h
+# css/typedom/numeric/CSSNumericBaseType.h
+# css/typedom/numeric/CSSNumericType.cpp
+# css/typedom/numeric/CSSNumericType.h
+# css/typedom/transform/CSSMatrixComponent.cpp
+# css/typedom/transform/CSSMatrixComponent.h
+# css/typedom/transform/CSSMatrixComponentOptions.h
+# css/typedom/transform/CSSPerspective.cpp
+# css/typedom/transform/CSSPerspective.h
+# css/typedom/transform/CSSRotate.cpp
+# css/typedom/transform/CSSRotate.h
+# css/typedom/transform/CSSScale.cpp
+# css/typedom/transform/CSSScale.h
+# css/typedom/transform/CSSSkew.cpp
+# css/typedom/transform/CSSSkew.h
+# css/typedom/transform/CSSSkewX.cpp
+# css/typedom/transform/CSSSkewX.h
+# css/typedom/transform/CSSSkewY.cpp
+# css/typedom/transform/CSSSkewY.h
+# css/typedom/transform/CSSTransformComponent.cpp
+# css/typedom/transform/CSSTransformComponent.h
+# css/typedom/transform/CSSTransformValue.cpp
+# css/typedom/transform/CSSTransformValue.h
+# css/typedom/transform/CSSTranslate.cpp
+# css/typedom/transform/CSSTranslate.h
+
+# ---- not cssmodel: font runtime (style)
+# css/CSSCounterStyleRegistry.cpp
+# css/CSSCounterStyleRegistry.h
+# css/CSSFontFace.cpp
+# css/CSSFontFace.h
+# css/CSSFontFaceSet.cpp
+# css/CSSFontFaceSet.h
+# css/CSSFontFaceSource.cpp
+# css/CSSFontFaceSource.h
+# css/CSSFontSelector.cpp
+# css/CSSFontSelector.h
+# css/CSSSegmentedFontFace.cpp
+# css/CSSSegmentedFontFace.h
+# css/FontFace.cpp
+# css/FontFace.h
+# css/FontFaceSet.cpp
+# css/FontFaceSet.h
+# css/FontLoadTimingOverride.h
+
+# ---- not cssmodel: selector matching (style)
+# css/SelectorChecker.cpp
+# css/SelectorChecker.h
+# css/SelectorCheckerTestFunctions.h
+# css/SelectorFilter.cpp
+# css/SelectorFilter.h
+
+# ---- not cssmodel: evaluation (style)
+# css/MediaQueryMatcher.cpp
+# css/MediaQueryMatcher.h
+# css/ResourceRequester.cpp
+# css/ResourceRequester.h
+# css/StyleEnvironment.h
+# css/parser/SizesAttributeParser.cpp
+# css/parser/SizesAttributeParser.h
+# css/query/GenericMediaQueryEvaluator.cpp
+# css/query/GenericMediaQueryEvaluator.h
+# css/query/MediaQueryEvaluator.cpp
+# css/query/MediaQueryEvaluator.h
+
+# ---- not cssmodel: generator fixtures
+# css/scripts/test/TestCSSPropertiesResults/CSSPropertyInitialValuesGeneratedInlines.h
+# css/scripts/test/TestCSSPropertiesResults/CSSPropertyNames.h
+# css/scripts/test/TestCSSPropertiesResults/CSSPropertyParsing.cpp
+# css/scripts/test/TestCSSPropertiesResults/CSSPropertyParsing.h
+# css/scripts/test/TestCSSPropertiesResults/StyleBuilderGenerated.cpp
+# css/scripts/test/TestCSSPropertiesResults/StyleChangedAnimatablePropertiesGenerated.cpp
+# css/scripts/test/TestCSSPropertiesResults/StyleComputedStyleProperties+ConstructionInlines.h
+# css/scripts/test/TestCSSPropertiesResults/StyleComputedStyleProperties+GettersInlines.h
+# css/scripts/test/TestCSSPropertiesResults/StyleComputedStyleProperties+InitialInlines.h
+# css/scripts/test/TestCSSPropertiesResults/StyleComputedStyleProperties+SettersInlines.h
+# css/scripts/test/TestCSSPropertiesResults/StyleComputedStyleProperties.cpp
+# css/scripts/test/TestCSSPropertiesResults/StyleComputedStyleProperties.h
+# css/scripts/test/TestCSSPropertiesResults/StyleExtractorGenerated.cpp
+# css/scripts/test/TestCSSPropertiesResults/StyleInterpolationWrapperMap.cpp
+# css/scripts/test/TestCSSPropertiesResults/StyleInterpolationWrapperMap.h
+# css/scripts/test/TestCSSPropertiesResults/StylePropertyShorthandFunctions.cpp
+# css/scripts/test/TestCSSPropertiesResults/StylePropertyShorthandFunctions.h
+
+# P0 model interfaces
+css/CSSResolutionContext.h
+css/CSSResourceSlot.h
+css/StyleSheetContentsClient.h
+
+# P0 classification: conversion-only TUs/helpers and runtime image wrappers are excluded.
+# Mixed TUs retain their pure operations; P1/P3/P5 and R split their style-only parts.
+# style-only: style/calc/StyleCalculationTree+Conversion.cpp (style resolution or runtime image operation)
+# style-only: style/calc/StyleCalculationTree+Conversion.h (style resolution or runtime image operation)
+# style-only: style/values/StyleValueTypes+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/StyleValueTypes+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: style/values/align/StyleAlignSelf.cpp (computed-style conversion only)
+# style-only: style/values/align/StyleJustifySelf.cpp (computed-style conversion only)
+# style-only: style/values/anchor-position/StylePositionAnchor.cpp (computed-style conversion only)
+# style-only: style/values/animations/StyleSingleAnimationName.cpp (computed-style conversion only)
+# style-only: style/values/animations/StyleSingleAnimationTimeline.cpp (computed-style conversion only)
+# style-only: style/values/animations/StyleSingleAnimationTrigger.cpp (computed-style conversion only)
+# style-only: style/values/backgrounds/StyleBorderImageRepeat.cpp (computed-style conversion only)
+# style-only: style/values/backgrounds/StyleRepeatStyle.cpp (computed-style conversion only)
+# style-only: style/values/box/StyleMarginTrim.cpp (computed-style conversion only)
+# style-only: style/values/contain/StyleContain.cpp (computed-style conversion only)
+# style-only: style/values/contain/StyleContainerType.cpp (computed-style conversion only)
+# style-only: style/values/counter-styles/StyleCounterStyle.cpp (computed-style conversion only)
+# style-only: style/values/fill-stroke/StyleStrokeWidth.cpp (computed-style conversion only)
+# style-only: style/values/fonts/StyleFontPalette.cpp (computed-style conversion only)
+# style-only: style/values/fonts/StyleFontVariantEastAsian.cpp (computed-style conversion only)
+# style-only: style/values/fonts/StyleFontVariantLigatures.cpp (computed-style conversion only)
+# style-only: style/values/fonts/StyleFontVariantNumeric.cpp (computed-style conversion only)
+# style-only: style/values/grid/StyleGridAutoFlow.cpp (computed-style conversion only)
+# style-only: style/values/grid/StyleGridTemplateAreas.cpp (computed-style conversion only)
+# style-only: style/values/images/StyleImageOrNone.cpp (style resolution or runtime image operation)
+# style-only: style/values/images/StyleImageOrNone.h (style resolution or runtime image operation)
+# style-only: style/values/images/StyleImageWrapper.cpp (style resolution or runtime image operation)
+# style-only: style/values/images/StyleImageWrapper.h (style resolution or runtime image operation)
+# style-only: style/values/inline/StyleTextEdge+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/inline/StyleWebKitInitialLetter.cpp (computed-style conversion only)
+# style-only: style/values/lists/StyleCounterIncrement.cpp (computed-style conversion only)
+# style-only: style/values/lists/StyleCounterReset.cpp (computed-style conversion only)
+# style-only: style/values/lists/StyleCounterSet.cpp (computed-style conversion only)
+# style-only: style/values/masking/StyleMaskBorderRepeat.cpp (computed-style conversion only)
+# style-only: style/values/masking/StyleMaskMode.cpp (computed-style conversion only)
+# style-only: style/values/math/StyleMathDepth.cpp (computed-style conversion only)
+# style-only: style/values/non-standard/StyleWebKitBoxReflect.cpp (computed-style conversion only)
+# style-only: style/values/non-standard/StyleWebKitLineClamp.cpp (computed-style conversion only)
+# style-only: style/values/non-standard/StyleWebKitLocale.cpp (computed-style conversion only)
+# style-only: style/values/non-standard/StyleWebKitTextStrokeWidth.cpp (computed-style conversion only)
+# style-only: style/values/overflow/StyleBlockEllipsis.cpp (computed-style conversion only)
+# style-only: style/values/overflow/StyleOverflowClipMargin.cpp (computed-style conversion only)
+# style-only: style/values/overflow/StyleScrollbarGutter.cpp (computed-style conversion only)
+# style-only: style/values/page/StylePageSize.cpp (computed-style conversion only)
+# style-only: style/values/primitives/StyleKeyword+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/primitives/StyleLengthResolution.cpp (style resolution or runtime image operation)
+# style-only: style/values/primitives/StyleLengthResolution.h (style resolution or runtime image operation)
+# style-only: style/values/primitives/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: style/values/primitives/StylePrimitiveNumericOrKeyword+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/primitives/StylePrimitiveNumericTypes+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/primitives/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: style/values/primitives/StyleRatio.cpp (computed-style conversion only)
+# style-only: style/values/scroll-animations/StyleViewTimelineInsetItem.cpp (computed-style conversion only)
+# style-only: style/values/scroll-snap/StyleScrollSnapAlign.cpp (computed-style conversion only)
+# style-only: style/values/scroll-snap/StyleScrollSnapType.cpp (computed-style conversion only)
+# style-only: style/values/scrollbars/StyleScrollbarWidth.cpp (computed-style conversion only)
+# style-only: style/values/shapes/StyleRectFunction.cpp (computed-style conversion only)
+# style-only: style/values/shapes/StyleXywhFunction.cpp (computed-style conversion only)
+# style-only: style/values/size-adjust/StyleTextSizeAdjust.cpp (computed-style conversion only)
+# style-only: style/values/speech/StyleSpeakAs.cpp (computed-style conversion only)
+# style-only: style/values/svg/StyleSVGGlyphOrientationVertical.cpp (computed-style conversion only)
+# style-only: style/values/svg/StyleSVGStrokeDashoffset.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextDecorationInset.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextDecorationThickness.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextEmphasisPosition.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextUnderlineOffset.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextUnderlinePosition.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleHangingPunctuation.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleLetterSpacing.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleTextAlign.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleTextAlignLast.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleTextAutospace.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleTextTransform.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleWhiteSpaceTrim.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleWordSpacing.cpp (computed-style conversion only)
+# style-only: style/values/transforms/StylePerspective.cpp (computed-style conversion only)
+# style-only: style/values/transitions/StyleSingleTransitionProperty.cpp (computed-style conversion only)
+# style-only: style/values/ui/StyleResize.cpp (computed-style conversion only)
+# style-only: style/values/view-transitions/StyleViewTransitionName.cpp (computed-style conversion only)

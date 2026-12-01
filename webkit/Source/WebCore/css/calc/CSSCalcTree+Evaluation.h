@@ -44,6 +44,7 @@ class CSSCalcSymbolTable;
 namespace CSSCalc {
 
 struct Anchor;
+struct Child;
 struct Tree;
 
 struct EvaluationOptions {
@@ -61,6 +62,7 @@ struct EvaluationOptions {
 };
 
 std::optional<double> evaluateDouble(const Tree&, const EvaluationOptions&);
+std::optional<double> evaluateDouble(const Child&, const EvaluationOptions&);
 std::optional<double> evaluateWithoutFallback(const Anchor&, const EvaluationOptions&);
 
 // Resolves a random() <random-value-sharing> to its base value in [0, 1] against the builder state.

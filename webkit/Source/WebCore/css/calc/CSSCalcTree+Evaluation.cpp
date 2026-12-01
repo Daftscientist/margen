@@ -377,6 +377,11 @@ std::optional<double> evaluateDouble(const Tree& tree, const EvaluationOptions& 
     return evaluate(tree.root, options);
 }
 
+std::optional<double> evaluateDouble(const Child& child, const EvaluationOptions& options)
+{
+    return evaluate(child, options);
+}
+
 std::optional<double> evaluateWithoutFallback(const Anchor& anchor, const EvaluationOptions& options)
 {
     CheckedPtr builderState = options.conversionData->styleBuilderState();

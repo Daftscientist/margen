@@ -29,6 +29,7 @@
 #include "CSSToLengthConversionData.h"
 #include "Document.h"
 #include "FontTaggedSettings.h"
+#include "StyleResolutionContexts.h"
 #include "PropertyCascade.h"
 #include "RuleSet.h"
 #include "SelectorChecker.h"
@@ -164,6 +165,8 @@ public:
     const Vector<RegisteredSubstitutionAttribute>& registeredSubstitutionAttributes() const LIFETIME_BOUND { return m_registeredSubstitutionAttributes; }
     void registerSubstitutionAttribute(const AtomString& attributeLocalName, const Scope* targetScope = nullptr);
 
+    const BuilderResolutionContext& resolutionContext() const LIFETIME_BOUND { return m_resolutionContext; }
+
     const CSSToLengthConversionData& cssToLengthConversionData() const LIFETIME_BOUND { return m_cssToLengthConversionData; }
 
     GuardedSubstitutionContexts::Guard guardSubstitutionContext(SubstitutionContext&& context) { return m_guardedSubstitutionContexts.guard(WTF::move(context)); }
@@ -265,6 +268,7 @@ private:
     Style::ComputedStyle& m_style;
     BuilderContext m_context;
 
+    BuilderResolutionContext m_resolutionContext;
     const CSSToLengthConversionData m_cssToLengthConversionData;
 
     HashSet<AtomString> m_appliedCustomProperties;
