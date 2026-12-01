@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include "CSSFontFaceSrcValue.h"
 #include "SVGElement.h"
 
 namespace WebCore {
@@ -28,11 +29,21 @@ namespace WebCore {
 class SVGFontElement;
 class StyleRuleFontFace;
 
-class SVGFontFaceElement final : public SVGElement {
+class SVGFontFaceElement final : public SVGElement, public CSSFontFaceElementReference {
     WTF_MAKE_TZONE_ALLOCATED(SVGFontFaceElement);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGFontFaceElement);
 public:
     static Ref<SVGFontFaceElement> create(const QualifiedName&, Document&);
+
+    // WeakPtr<SVGFontFaceElement, WeakPtrImplWithEventTargetData> keeps using the node weak pointer factory.
+    using WeakValueType = SVGElement::WeakValueType;
+    using WeakPtrImplType = SVGElement::WeakPtrImplType;
+    using SVGElement::weakImpl;
+    using SVGElement::weakCount;
+
+    // CSSFontFaceElementReference.
+    void ref() const final { SVGElement::ref(); }
+    void deref() const final { SVGElement::deref(); }
 
     unsigned unitsPerEm() const;
     int xHeight() const;

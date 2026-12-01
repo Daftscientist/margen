@@ -70,16 +70,22 @@ static void iterateClients(WeakHashSet<CSSFontFaceClient>& clients, NOESCAPE con
     }
 }
 
+// SVGFontFaceElement is the only implementer of CSSFontFaceElementReference.
+static SVGFontFaceElement& svgFontFaceElement(CSSFontFaceElementReference& reference)
+{
+    return static_cast<SVGFontFaceElement&>(reference);
+}
+
 void CSSFontFace::appendSources(CSSFontFace& fontFace, CSSValueList& srcList, ScriptExecutionContext* context, bool isInitiatingElementInUserAgentShadowTree)
 {
     bool allowDownloading = context && (context->settingsValues().downloadableBinaryFontTrustedTypes != DownloadableBinaryFontTrustedTypes::None);
     for (Ref src : srcList) {
         // An item in the list either specifies a string (local font name) or a URL (remote font to download).
         if (RefPtr local = dynamicDowncast<CSSFontFaceSrcLocalValue>(src)) {
-            if (!local->svgFontFaceElement())
+            if (!local->fontFaceElement())
                 fontFace.adoptSource(makeUniqueWithoutRefCountedCheck<CSSFontFaceSource>(fontFace, local->fontFaceName()));
             else if (allowDownloading)
-                fontFace.adoptSource(makeUniqueWithoutRefCountedCheck<CSSFontFaceSource>(fontFace, local->fontFaceName(),  CheckedRef { *local->svgFontFaceElement() }));
+                fontFace.adoptSource(makeUniqueWithoutRefCountedCheck<CSSFontFaceSource>(fontFace, local->fontFaceName(),  CheckedRef { svgFontFaceElement(*local->fontFaceElement()) }));
         } else {
             if (allowDownloading) {
                 if (auto request = downcast<CSSFontFaceSrcResourceValue>(const_cast<CSSValue&>(src.get())).fontLoadRequest(*context, isInitiatingElementInUserAgentShadowTree))

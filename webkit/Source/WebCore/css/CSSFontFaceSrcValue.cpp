@@ -33,7 +33,6 @@
 #include "CachedResourceRequest.h"
 #include "CachedResourceRequestInitiatorTypes.h"
 #include "FontCustomPlatformData.h"
-#include "SVGFontFaceElement.h"
 #include "ScriptExecutionContext.h"
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
@@ -53,12 +52,12 @@ Ref<CSSFontFaceSrcLocalValue> CSSFontFaceSrcLocalValue::create(AtomString fontFa
 
 CSSFontFaceSrcLocalValue::~CSSFontFaceSrcLocalValue() = default;
 
-SVGFontFaceElement* CSSFontFaceSrcLocalValue::svgFontFaceElement() const
+CSSFontFaceElementReference* CSSFontFaceSrcLocalValue::fontFaceElement() const
 {
     return m_element.get();
 }
 
-void CSSFontFaceSrcLocalValue::setSVGFontFaceElement(SVGFontFaceElement& element)
+void CSSFontFaceSrcLocalValue::setFontFaceElement(CSSFontFaceElementReference& element)
 {
     m_element = element;
 }
