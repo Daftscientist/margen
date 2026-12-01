@@ -26,11 +26,12 @@
 #include "RenderSVGRoot.h"
 
 #include "BorderShape.h"
+#include "DocumentHost.h"
+#include "FrameViewHost.h"
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
-#include "LocalFrame.h"
-#include "Page.h"
+#include "LocalFrameViewBase.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementStyleInlines.h"
@@ -46,7 +47,6 @@
 #include "RenderView.h"
 #include "SVGContainerLayout.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGLayerTransformUpdater.h"
 #include "SVGSVGElement.h"
 #include "SVGViewSpec.h"
@@ -145,16 +145,19 @@ FloatSize RenderSVGRoot::preferredAspectRatioAsSize() const
 
 bool RenderSVGRoot::isEmbeddedThroughSVGImage() const
 {
-    return isInSVGImage(protect(svgSVGElement()).ptr());
+    // Original rule (isInSVGImage): no page means not in an SVG image; otherwise ask the page's chrome client.
+    auto* host = document().pageHost();
+    return host && host->isSVGImageDocument();
 }
 
 bool RenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const
 {
     // If our frame has an owner renderer, we're embedded through eg. object/embed/iframe,
     // but we only negotiate if we're in an SVG document inside object/embed, not iframe.
-    if (!frame().ownerRenderer() || !frame().ownerRenderer()->isRenderEmbeddedObject() || !isDocumentElementRenderer())
+    if (!viewHost().ownerRenderer() || !viewHost().ownerRenderer()->isRenderEmbeddedObject() || !isDocumentElementRenderer())
         return false;
-    return frame().document()->isSVGDocument();
+    // The bound frame lives as long as the original frame() reference did.
+    return protect(document().boundHost()->document())->isSVGDocument();
 }
 
 LayoutUnit RenderSVGRoot::computeReplacedLogicalWidth(IsComputingIntrinsicSize isComputingIntrinsicSize) const
@@ -414,7 +417,7 @@ void RenderSVGRoot::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOf
     if (!firstChild()) {
         // FIXME: We should only call addRelevantUnpaintedObject() if there is no filter. Revisit this if we add filter support to LBSE.
         if (paintInfo.phase == PaintPhase::Foreground)
-            protect(page())->addRelevantUnpaintedObject(*this, visualOverflowRect());
+            viewHost().addRelevantUnpaintedObject(*this, visualOverflowRect());
         return;
     }
 
@@ -642,7 +645,7 @@ void RenderSVGRoot::mapLocalToContainer(const RenderLayerModelObject* repaintCon
     }
 
     // Respect scroll offset, after mapping to container coordinates.
-    if (RefPtr view = document().view()) {
+    if (RefPtr view = document().frameView()) {
         LayoutPoint scrollPosition = view->scrollPosition();
         scrollPosition.scale(scale);
         transformState.move(-toLayoutSize(scrollPosition));

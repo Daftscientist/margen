@@ -14,6 +14,7 @@
 #include "CaretAnimator.h"
 #include "RenderInline.h"
 #include "Text.h"
+#include "TextManipulationController.h"
 #include <wtf/TZoneMallocInlines.h>
 namespace WebCore {
 WTF_MAKE_TZONE_ALLOCATED_IMPL(DocumentEditingController);
@@ -28,6 +29,11 @@ Editor& DocumentEditingController::editor() const
     if (!m_editor)
         lazyInitialize(m_editor, makeUniqueWithoutRefCountedCheck<Editor>(m_document));
     return *m_editor;
+}
+void DocumentEditingController::didAddOrCreateRendererForNode(Node& node)
+{
+    if (auto* controller = m_document.textManipulationControllerIfExists()) [[unlikely]]
+        controller->didAddOrCreateRendererForNode(node);
 }
 void DocumentEditingController::nodeWillBeRemoved(Node& arg0)
 {

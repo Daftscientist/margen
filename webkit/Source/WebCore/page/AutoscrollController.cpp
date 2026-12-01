@@ -38,6 +38,7 @@
 #include "RenderBox.h"
 #include "RenderListBox.h"
 #include "RenderObjectInlines.h"
+#include "RenderObjectPage.h"
 #include "RenderView.h"
 #include "ScrollView.h"
 #include "Settings.h"

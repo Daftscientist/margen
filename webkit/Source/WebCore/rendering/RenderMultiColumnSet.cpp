@@ -30,7 +30,7 @@
 
 #include "BorderPainter.h"
 #include "HitTestResult.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "PaintInfo.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxFragmentInfo.h"

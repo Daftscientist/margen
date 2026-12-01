@@ -28,14 +28,12 @@
 #include "config.h"
 #include "RenderImage.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BitmapImage.h"
 #include "CachedImage.h"
-#include "DocumentView.h"
-#include "FocusController.h"
 #include "FontCache.h"
 #include "FontCascadeInlines.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
 #include "GeometryUtilities.h"
 #include "GraphicsContext.h"
 #include "HTMLAreaElement.h"
@@ -49,9 +47,7 @@
 #include "InlineIteratorInlineBox.h"
 #include "InlineIteratorLineBox.h"
 #include "LineSelection.h"
-#include "LocalFrame.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
-#include "Page.h"
 #include "PaintInfo.h"
 #include "PlatformRenderTheme.h"
 #include "RenderBoxInlines.h"
@@ -65,7 +61,6 @@
 #include "RenderTheme.h"
 #include "RenderView.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGSVGElement.h"
 #include "SelectionGeometry.h"
 #include "Settings.h"
@@ -338,7 +333,7 @@ void RenderImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
         imageSizeChange = setImageSizeForAltText(protect(cachedImage()));
     }
     repaintOrMarkForLayout(imageSizeChange, rect);
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->deferRecomputeIsIgnoredIfNeeded(protect(element()));
 }
 
@@ -425,7 +420,7 @@ void RenderImage::notifyFinished(CachedResource& newImage, const NetworkLoadMetr
     }
 
     if (RefPtr image = dynamicDowncast<HTMLImageElement>(element()))
-        protect(page())->didFinishLoadingImageForElement(*image);
+        protect(document().host())->didFinishLoadingImageForElement(*image);
 
     RenderReplaced::notifyFinished(newImage, metrics, loadWillContinueInAnotherProcess);
 }
@@ -454,13 +449,8 @@ bool RenderImage::isDimensionlessSVG() const
     RefPtr cachedImage = this->cachedImage();
     if (!cachedImage)
         return false;
-    RefPtr svgImage = dynamicDowncast<SVGImage>(cachedImage->image());
-    if (!svgImage)
-        return false;
-    RefPtr rootElement = svgImage->rootElement();
-    if (!rootElement)
-        return false;
-    return !rootElement->hasIntrinsicDimensions();
+    RefPtr image = cachedImage->image();
+    return image && image->isDimensionless();
 }
 
 bool RenderImage::shouldDisplayBrokenImageIcon() const
@@ -475,10 +465,8 @@ bool RenderImage::shouldRespectZeroIntrinsicWidth() const
     RefPtr cachedImage = this->cachedImage();
     if (!cachedImage)
         return false;
-    if (RefPtr svgImage = dynamicDowncast<SVGImage>(cachedImage->image())) {
-        if (auto rootElement = svgImage->rootElement())
-            return rootElement->hasIntrinsicWidth();
-    }
+    if (RefPtr image = cachedImage->image(); image && image->isSVGImage())
+        return image->hasIntrinsicWidth();
     return false;
 }
 
@@ -522,7 +510,7 @@ void RenderImage::paintMissingImageState(PaintInfo& paintInfo, const LayoutPoint
         return;
 
     if (paintInfo.phase == PaintPhase::Foreground)
-        protect(page())->addRelevantUnpaintedObject(*this, visualOverflowRect());
+        viewHost().addRelevantUnpaintedObject(*this, visualOverflowRect());
 
     float deviceScaleFactor = protect(document())->deviceScaleFactor();
     LayoutUnit missingImageBorderWidth(1 / deviceScaleFactor);
@@ -663,7 +651,7 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo, const LayoutPoint& paintOf
             paintIncompleteImageOutline(paintInfo, paintOffset, missingImageBorderWidth);
 
         if (paintInfo.phase == PaintPhase::Foreground)
-            protect(page())->addRelevantUnpaintedObject(*this, visualOverflowRect());
+            viewHost().addRelevantUnpaintedObject(*this, visualOverflowRect());
         return;
     }
 
@@ -699,9 +687,9 @@ void RenderImage::paintReplaced(PaintInfo& paintInfo, const LayoutPoint& paintOf
         // to refine this in the future to account for the portion of the image that has painted.
         LayoutRect visibleRect = intersection(replacedContentRect, contentBoxRect);
         if (cachedImage()->isLoading() || result == ImageDrawResult::DidRequestDecoding)
-            protect(page())->addRelevantUnpaintedObject(*this, visibleRect);
+            viewHost().addRelevantUnpaintedObject(*this, visibleRect);
         else
-            protect(page())->addRelevantRepaintedObject(*this, visibleRect);
+            viewHost().addRelevantRepaintedObject(*this, visibleRect);
     }
 }
 
@@ -715,7 +703,7 @@ void RenderImage::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 
 void RenderImage::paintAreaElementFocusRing(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    if (protect(document())->printing() || !frame().selection().isFocusedAndActive())
+    if (protect(document())->printing() || !editing().isFocusedAndActive())
         return;
     
     if (paintInfo.context().paintingDisabled() && !paintInfo.context().performingPaintInvalidation())
@@ -981,7 +969,7 @@ bool RenderImage::shouldInvalidateContentWidths() const
 RenderReplaced* RenderImage::embeddedSVGRoot() const
 {
     if (RefPtr cachedImage = this->cachedImage()) {
-        if (RefPtr image = dynamicDowncast<SVGImage>(cachedImage->image()))
+        if (RefPtr image = cachedImage->image())
             return image->embeddedSVGRoot();
     }
     return nullptr;

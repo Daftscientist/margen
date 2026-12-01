@@ -27,7 +27,7 @@
 #include "RenderTreeUpdaterGeneratedContent.h"
 
 #include "ContainerNodeInlines.h"
-#include "Editor.h"
+#include "DocumentEditing.h"
 #include "ElementInlines.h"
 #include "KeyframeEffectStack.h"
 #include "PseudoElement.h"
@@ -358,7 +358,9 @@ void RenderTreeUpdater::GeneratedContent::updateWritingSuggestionsRenderer(Rende
         if (!renderer.element())
             return;
 
-        Ref editor = renderer.element()->document().editor();
+        // The editing state is document-owned (the original protected Document::editor()).
+        Ref protectedDocument = renderer.element()->document();
+        CheckedRef editor = protectedDocument->editing();
 
         if (WeakPtr writingSuggestionsRenderer = editor->writingSuggestionRenderer())
             m_updater.m_builder.destroy(*writingSuggestionsRenderer);
@@ -370,7 +372,9 @@ void RenderTreeUpdater::GeneratedContent::updateWritingSuggestionsRenderer(Rende
     if (!renderer.element())
         return;
 
-    Ref editor = renderer.element()->document().editor();
+    // The editing state is document-owned (the original protected Document::editor()).
+    Ref protectedDocument = renderer.element()->document();
+    CheckedRef editor = protectedDocument->editing();
     RefPtr nodeBeforeWritingSuggestions = editor->nodeBeforeWritingSuggestions();
     if (!nodeBeforeWritingSuggestions)
         return;

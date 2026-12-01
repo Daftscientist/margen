@@ -25,6 +25,7 @@
 
 #include "config.h"
 #include "RenderScrollbarPart.h"
+#include "LocalFrameViewBase.h"
 
 #include "PaintInfo.h"
 #include "RenderBoxInlines.h"

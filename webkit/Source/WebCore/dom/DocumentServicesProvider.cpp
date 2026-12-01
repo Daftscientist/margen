@@ -33,6 +33,7 @@ class NullDocumentEditing final : public DocumentEditing, public CanMakeCheckedP
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(NullDocumentEditing);
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullDocumentEditing>);
+    void didAddOrCreateRendererForNode(Node&) final { }
     bool hasTextManipulationController() const final { return false; }
     void removeTextManipulationNode(Node&) final { }
     void didUpdateTextManipulationContent(Text&) final { }
@@ -117,6 +118,7 @@ public:
     bool shouldDeferImageLoad(const URL& arg0) const final { return { }; }
     void incrementRequestCount(const CachedResource& arg0) final {  }
     void decrementRequestCount(const CachedResource& arg0) final {  }
+    void notifyFinished(const CachedResource&) final { }
     void clearPreloads(ClearPreloadsMode arg0) final {  }
     void stopUnusedPreloadsTimer() final {  }
     void documentDidFinishLoadEvent() final { }
@@ -188,6 +190,7 @@ public:
     }
     std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) final { return makeUnique<NullPasteboardContext>(); }
     RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
+    void updateStyleForAllPagesAfterGlobalChangeInEnvironment() final { }
     // The standalone DOM provider has no resource cache.
     void removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest&) final { }
     String sanitizeMarkup(const String& markup, Document* document, MSOListQuirks quirks, NOESCAPE const Function<void(DocumentFragment&)>& fragmentSanitizer, NOESCAPE const Function<void(Element&)>& postLayoutSanitizer) final

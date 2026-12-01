@@ -25,13 +25,9 @@
 
 #include "config.h"
 #include "ImageQualityController.h"
+#include "LocalFrameViewBase.h"
 
-#include "DocumentView.h"
-#include "FrameDestructionObserverInlines.h"
 #include "GraphicsContext.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
-#include "Page.h"
 #include "RenderBoxModelObject.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
@@ -157,8 +153,9 @@ InterpolationQuality ImageQualityController::chooseInterpolationQuality(Graphics
     }
 
     // If the containing FrameView is being resized, paint at low quality until resizing is finished.
-    if (RefPtr frame = object->document().frame()) {
-        bool frameViewIsCurrentlyInLiveResize = frame->view() && frame->view()->inLiveResize();
+    if (RefPtr host = object->document().boundHost()) {
+        auto* frameView = object->document().frameView();
+        bool frameViewIsCurrentlyInLiveResize = frameView && frameView->inLiveResize();
         if (frameViewIsCurrentlyInLiveResize) {
             set(object, innerMap, layer, size);
             restartTimer();
@@ -180,7 +177,7 @@ InterpolationQuality ImageQualityController::chooseInterpolationQuality(Graphics
     }
 
     // There is no need to hash scaled images that always use low quality mode when the page demands it. This is the iChat case.
-    if (m_renderView->page().inLowQualityImageInterpolationMode()) {
+    if (m_renderView->viewHost().inLowQualityImageInterpolationMode()) {
         double totalPixels = static_cast<double>(image.width()) * static_cast<double>(image.height());
         if (totalPixels > cInterpolationCutoff)
             return InterpolationQuality::Low;

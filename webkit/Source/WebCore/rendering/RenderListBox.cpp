@@ -31,25 +31,20 @@
 #include "config.h"
 #include "RenderListBox.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include <wtf/Borrow.h>
 #include "CSSFontSelector.h"
 #include "DocumentInlines.h"
-#include "DocumentView.h"
-#include "EventHandler.h"
-#include "FocusController.h"
+#include "DocumentInteraction.h"
 #include "FontCascadeInlines.h"
-#include "FrameSelection.h"
 #include "GraphicsContext.h"
 #include "HTMLNames.h"
 #include "HTMLOptionElement.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLSelectElement.h"
 #include "HitTestResult.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "NodeRenderStyle.h"
-#include "Page.h"
 #include "PaintInfo.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
@@ -67,12 +62,10 @@
 #include "Scrollbar.h"
 #include "ScrollbarTheme.h"
 #include "Settings.h"
-#include "SpatialNavigation.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleResolver.h"
 #include "StyleTreeResolver.h"
 #include "UnicodeBidi.h"
-#include "WheelEventTestMonitor.h"
 #include <math.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -170,7 +163,7 @@ void RenderListBox::selectionChanged()
             scrollToRevealSelection();
     }
     
-    if (AXObjectCache* cache = protect(document())->existingAXObjectCache())
+    if (AXNotificationSink* cache = protect(document())->axSink())
         cache->deferSelectedChildrenChangedIfNeeded(protect(selectElement()));
 }
 
@@ -499,7 +492,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo, const LayoutPoint&
 
     Color textColor = itemStyle->visitedDependentColorApplyingColorFilter();
     if (optionElement && optionElement->selected()) {
-        if (frame().selection().isFocusedAndActive() && document().focusedElement() == &selectElement())
+        if (editing().isFocusedAndActive() && document().focusedElement() == &selectElement())
             textColor = theme().activeListBoxSelectionForegroundColor(styleColorOptions());
         // Honor the foreground color for disabled items
         else if (!listItemElement->isDisabledFormControl() && !selectElement().isDisabledFormControl())
@@ -548,7 +541,7 @@ void RenderListBox::paintItemBackground(PaintInfo& paintInfo, const LayoutPoint&
 
     Color backColor;
     if (RefPtr option = dynamicDowncast<HTMLOptionElement>(*listItemElement); option && option->selected()) {
-        if (frame().selection().isFocusedAndActive() && document().focusedElement() == &selectElement())
+        if (editing().isFocusedAndActive() && document().focusedElement() == &selectElement())
             backColor = theme().activeListBoxSelectionBackgroundColor(styleColorOptions());
         else
             backColor = theme().inactiveListBoxSelectionBackgroundColor(styleColorOptions());
@@ -626,7 +619,7 @@ void RenderListBox::panScroll(const IntPoint& panStartMousePosition)
     // FIXME: This doesn't work correctly with transforms.
     FloatPoint absOffset = localToAbsolute();
 
-    IntPoint lastKnownMousePosition = flooredIntPoint(frame().eventHandler().lastKnownMousePosition());
+    IntPoint lastKnownMousePosition = flooredIntPoint(interaction().lastKnownMousePosition());
     // We need to check if the last known mouse position is out of the window. When the mouse is out of the window, the position is incoherent
     static IntPoint previousMousePosition;
     if (lastKnownMousePosition.y() < 0)
@@ -690,7 +683,11 @@ int RenderListBox::scrollToward(const IntPoint& destination)
 
 void RenderListBox::autoscroll(const IntPoint&)
 {
-    IntPoint pos = flooredIntPoint(protect(frame().view())->windowToContents(frame().eventHandler().lastKnownMousePosition()));
+    // The original dereferenced frame().view() unchecked; with no bound view there is nothing to autoscroll.
+    auto* frameView = document().frameView();
+    if (!frameView)
+        return;
+    IntPoint pos = flooredIntPoint(protect(frameView)->windowToContents(interaction().lastKnownMousePosition()));
 
     int endIndex = scrollToward(pos);
     if (selectElement().isDisabledFormControl())
@@ -922,10 +919,7 @@ int RenderListBox::scrollTop() const
 
 static void setupWheelEventTestMonitor(RenderListBox& renderer)
 {
-    if (!renderer.page().isMonitoringWheelEvents())
-        return;
-
-    renderer.scrollAnimator().setWheelEventTestMonitor(renderer.page().wheelEventTestMonitor());
+    renderer.viewHost().attachWheelEventTestMonitorIfNeeded(renderer);
 }
 
 void RenderListBox::setScrollTop(int newTop, const ScrollPositionChangeOptions&)
@@ -1018,7 +1012,7 @@ LayoutRect RenderListBox::controlClipRect(const LayoutPoint& additionalOffset) c
 
 bool RenderListBox::isActive() const
 {
-    return page().focusController().isActive();
+    return viewHost().isPageActive();
 }
 
 LayoutRect RenderListBox::rectForScrollbar(const Scrollbar& scrollbar) const
@@ -1142,7 +1136,7 @@ String RenderListBox::debugDescription() const
 
 void RenderListBox::didStartScrollAnimation()
 {
-    page().scheduleRenderingUpdate({ RenderingUpdateStep::Scroll });
+    viewHost().scheduleRenderingUpdate({ RenderingUpdateStep::Scroll });
 }
 
 Ref<Scrollbar> RenderListBox::createScrollbar(ScrollbarOrientation orientation)
@@ -1154,8 +1148,7 @@ Ref<Scrollbar> RenderListBox::createScrollbar(ScrollbarOrientation orientation)
     else {
         widget = Scrollbar::createNativeScrollbar(*this, orientation, theme().scrollbarWidthStyleForPart(StyleAppearance::Listbox));
         didAddScrollbar(widget.get(), orientation);
-        if (page().isMonitoringWheelEvents())
-            scrollAnimator().setWheelEventTestMonitor(page().wheelEventTestMonitor());
+        viewHost().attachWheelEventTestMonitorIfNeeded(*this);
     }
     protect(view().frameView())->addChild(*widget);
     return widget.releaseNonNull();
@@ -1187,7 +1180,7 @@ void RenderListBox::setHasScrollbar(ScrollbarOrientation orientation)
 
 float RenderListBox::deviceScaleFactor() const
 {
-    return page().deviceScaleFactor();
+    return viewHost().deviceScaleFactor();
 }
     
 bool RenderListBox::isVisibleToHitTesting() const

@@ -34,8 +34,8 @@
 #include "CSSFilter.h"
 #include "CSSFontSelector.h"
 #include "Document.h"
+#include "DocumentInteraction.h"
 #include "EditingInlines.h"
-#include "EventHandler.h"
 #include "FloatQuad.h"
 #include "FloatRoundedRect.h"
 #include "FloatingObjects.h"
@@ -59,9 +59,7 @@
 #include "InlineRunAndOffset.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LegacyRenderSVGResourceClipper.h"
-#include "LocalFrame.h"
-#include "LocalFrameViewInlines.h"
-#include "Page.h"
+#include "LocalFrameViewBase.h"
 #include "PaintInfo.h"
 #include "PositionedLayoutConstraints.h"
 #include "RenderBlockFlowInlines.h"
@@ -178,8 +176,8 @@ RenderBox::~RenderBox() = default;
 
 void RenderBox::willBeDestroyed()
 {
-    if (frame().eventHandler().autoscrollRenderer() == this)
-        frame().eventHandler().stopAutoscrollTimer(true);
+    if (interaction().autoscrollRenderer() == this)
+        interaction().stopAutoscrollTimer(true);
 
     if (hasInitializedStyle()) {
         if (!style().scrollSnapAlign().isNone())
@@ -668,10 +666,8 @@ void RenderBox::resetLogicalHeightBeforeLayoutIfNeeded()
 
 static void setupWheelEventMonitor(RenderLayerScrollableArea& scrollableArea)
 {
-    Ref page = scrollableArea.layer().renderer().page();
-    if (!page->isMonitoringWheelEvents())
-        return;
-    scrollableArea.scrollAnimator().setWheelEventTestMonitor(page->wheelEventTestMonitor());
+    // The view host keeps the page alive across the check, as the original Ref<Page> did.
+    scrollableArea.layer().renderer().viewHost().attachWheelEventTestMonitorIfNeeded(scrollableArea);
 }
 
 void RenderBox::setScrollLeft(int newLeft, const ScrollPositionChangeOptions& options)
@@ -1067,7 +1063,7 @@ LayoutRect RenderBox::reflectedRect(const LayoutRect& r) const
     return result;
 }
 
-bool RenderBox::fixedElementLaysOutRelativeToFrame(const LocalFrameView& frameView) const
+bool RenderBox::fixedElementLaysOutRelativeToFrame(const LocalFrameViewBase& frameView) const
 {
     return isFixedPositioned() && container()->isRenderView() && frameView.fixedElementsLayoutRelativeToFrame();
 }

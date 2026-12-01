@@ -32,7 +32,6 @@
 #include "RenderHighlight.h"
 
 #include "Document.h"
-#include "FrameSelection.h"
 #include <WebCore/Highlight.h>
 #include "Logging.h"
 #include "Position.h"

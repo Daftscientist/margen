@@ -31,6 +31,7 @@
 #include "SpatialNavigation.h"
 
 #include "ContainerNodeInlines.h"
+#include "DocumentPage.h"
 #include "DocumentView.h"
 #include "FrameInlines.h"
 #include "FrameTree.h"

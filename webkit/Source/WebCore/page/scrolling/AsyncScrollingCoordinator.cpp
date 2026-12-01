@@ -45,6 +45,7 @@
 #include "RemoteFrame.h"
 #include "RenderLayerCompositor.h"
 #include "RenderObjectInlines.h"
+#include "RenderObjectPage.h"
 #include "RenderView.h"
 #include "ScrollAnimator.h"
 #include "ScrollbarInlines.h"

@@ -2,6 +2,10 @@
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
 #include "FrameViewServices.h"
+#include "DocumentSecurityOrigin.h"
+#include "HTMLFrameOwnerElement.h"
+#include "LocalFrameServices.h"
+#include "SecurityOrigin.h"
 #include "DebugOverlayRegions.h"
 #include "PerformanceLoggingClient.h"
 #include "FrameView.h"
@@ -33,6 +37,7 @@
 #include "SearchPopupMenu.h"
 #include "PopupMenu.h"
 #include "RenderWidget.h"
+#include "RenderWidgetInlines.h"
 #include "RenderView.h"
 #include "VisiblePosition.h"
 #include "SimpleRange.h"
@@ -46,6 +51,34 @@
 namespace WebCore {
 Ref<Page> FrameViewServices::protectedPage() const { return *m_view.frame().page(); }
 LocalFrameView* FrameViewServices::localView() const { return dynamicDowncast<LocalFrameView>(m_view); }
+DocumentHost* FrameViewServices::documentHost() const
+{
+    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame());
+    return frame ? &frame->services() : nullptr;
+}
+void FrameViewServices::deviceOrPageScaleFactorChanged()
+{
+    if (RefPtr frame = dynamicDowncast<LocalFrame>(m_view.frame()))
+        frame->deviceOrPageScaleFactorChanged();
+}
+void FrameViewServices::scheduleResizeEventIfNeeded()
+{
+    if (auto* view = localView())
+        view->scheduleResizeEventIfNeeded();
+}
+bool FrameViewServices::useSlowRepaintsIfNotOverlapped() const
+{
+    auto* view = localView();
+    return view && view->useSlowRepaintsIfNotOverlapped();
+}
+bool FrameViewServices::frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement& owner, const Document& document) const
+{
+    RefPtr contentFrame = owner.contentFrame();
+    if (!contentFrame)
+        return false;
+    RefPtr origin = contentFrame->frameDocumentSecurityOrigin();
+    return origin && protect(protect(document)->securityOrigin())->isSameOriginDomain(*origin);
+}
 
 float FrameViewServices::documentToAbsoluteScaleFactor() const
 {
@@ -650,6 +683,13 @@ void FrameViewServices::didEndOverflowScroll()
     protectedPage()->chrome().client().didEndOverflowScroll();
 #endif
 }
+void FrameViewServices::attachWheelEventTestMonitorIfNeeded(ScrollableArea& area) const
+{
+    Ref page = protectedPage();
+    if (!page->isMonitoringWheelEvents())
+        return;
+    area.scrollAnimator().setWheelEventTestMonitor(page->wheelEventTestMonitor());
+}
 void FrameViewServices::attachWheelEventTestMonitorIfNeeded(ScrollAnimator& arg0) const
 {
     if (RefPtr monitor = protectedPage()->wheelEventTestMonitor()) arg0.setWheelEventTestMonitor(WTF::move(monitor));
@@ -715,6 +755,11 @@ void FrameViewServices::logFilledVisibleFreshTile(unsigned blankPixelCount)
 }
 
 
+// RenderWidget::remoteFrame() needs the RemoteFrame type, so its body lives in this page-layer TU.
+RemoteFrame* NODELETE RenderWidget::remoteFrame() const
+{
+    return dynamicDowncast<RemoteFrame>(frameOwnerElement().contentFrame());
+}
 BrowsingContext& FrameViewServices::browsingContext() const { return m_view.frame(); }
 FrameView* FrameViewServices::parentFrameViewIncludingRemote() const
 {
