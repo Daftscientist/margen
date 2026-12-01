@@ -99,6 +99,8 @@ public:
     virtual Document* document() const = 0;                         // the frame's current document
     virtual LocalFrame* localFrame() const = 0;                     // opaque back pointer for Document::frame(); never dereferenced below page
 
+    // Frame-dependent hit-test link check.
+    virtual bool canDisplayURL(const Document&, const URL&) const = 0;
     // --- document binding (replaces Document's FrameDestructionObserver registration) ---
     // A bound document receives Document::hostWillDetachPage()/hostDestroyed() from the frame.
     virtual void bindDocument(Document&) = 0;

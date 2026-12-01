@@ -25,10 +25,9 @@
 #include "config.h"
 #include "RenderInline.h"
 
-#include "Chrome.h"
 #include "FloatQuad.h"
 #include "FontCascadeInlines.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "InlineIteratorBoxInlines.h"
@@ -87,7 +86,7 @@ void RenderInline::willBeDestroyed()
             // We can't wait for RenderBoxModelObject::destroy to clear the selection,
             // because by then we will have nuked the line boxes.
             if (isSelectionBorder())
-                frame().selection().setNeedsSelectionUpdate();
+                editing().setNeedsSelectionUpdate(RevealSelectionAfterUpdate::NotForced);
 
             // If line boxes are contained inside a root, that means we're an inline.
             // In that case, we need to remove all the line boxes so that the parent

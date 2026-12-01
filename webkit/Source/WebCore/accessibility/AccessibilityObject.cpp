@@ -106,6 +106,7 @@
 #include "RenderListItem.h"
 #include "RenderListMarker.h"
 #include "RenderObjectInlines.h"
+#include "RenderObjectPage.h"
 #include "RenderText.h"
 #include "RenderTextControl.h"
 #include "RenderTheme.h"

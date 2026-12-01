@@ -37,6 +37,7 @@
 #include "LocalFrameViewBase.h"
 #include "ResourceRequester.h"
 #include "StyleEnvironment.h"
+#include "VisibleSelection.h"
 #include "WindowServices.h"
 #include "AdvancedPrivacyProtections.h"
 #include "DisabledAdaptations.h"

@@ -27,7 +27,7 @@
 #include "config.h"
 #include "RenderSVGImage.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BitmapImage.h"
 #include "GeometryUtilities.h"
 #include "GraphicsContext.h"
@@ -208,13 +208,13 @@ void RenderSVGImage::paintForeground(PaintInfo& paintInfo, const LayoutPoint& pa
     }
 
     if (!imageResource().cachedImage()) {
-        protect(page())->addRelevantUnpaintedObject(*this, visualOverflowRectEquivalent());
+        viewHost().addRelevantUnpaintedObject(*this, visualOverflowRectEquivalent());
         return;
     }
 
     RefPtr<Image> image = imageResource().image();
     if (!image || image->isNull()) {
-        protect(page())->addRelevantUnpaintedObject(*this, visualOverflowRectEquivalent());
+        viewHost().addRelevantUnpaintedObject(*this, visualOverflowRectEquivalent());
         return;
     }
 
@@ -232,9 +232,9 @@ void RenderSVGImage::paintForeground(PaintInfo& paintInfo, const LayoutPoint& pa
         replacedContentRect.moveBy(paintOffset);
         auto visibleRect = intersection(replacedContentRect, contentBoxRect);
         if (cachedImage()->isLoading() || result == ImageDrawResult::DidRequestDecoding)
-            protect(page())->addRelevantUnpaintedObject(*this, enclosingLayoutRect(visibleRect));
+            viewHost().addRelevantUnpaintedObject(*this, enclosingLayoutRect(visibleRect));
         else
-            protect(page())->addRelevantRepaintedObject(*this, enclosingLayoutRect(visibleRect));
+            viewHost().addRelevantRepaintedObject(*this, enclosingLayoutRect(visibleRect));
     }
 }
 
@@ -367,7 +367,7 @@ void RenderSVGImage::imageChanged(WrappedImagePtr newImage, const IntRect* rect)
 
     repaintOrMarkForLayout(rect);
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->deferRecomputeIsIgnoredIfNeeded(protect(imageElement()).ptr());
 }
 

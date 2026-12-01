@@ -31,7 +31,7 @@
 #include "RenderSelection.h"
 
 #include "Document.h"
-#include "FrameSelection.h"
+#include "DocumentEditing.h"
 #include <WebCore/Highlight.h>
 #include "Logging.h"
 #include "Position.h"
@@ -129,7 +129,7 @@ void RenderSelection::set(const RenderRange& selection, RepaintMode blockRepaint
     if ((selection.start() && !selection.end()) || (selection.end() && !selection.start()))
         return;
     // Just return if the selection hasn't changed.
-    auto isCaret = m_renderView->frame().selection().isCaret();
+    auto isCaret = m_renderView->editing().selection().isCaret();
     if (selection == m_renderRange && m_selectionWasCaret == isCaret)
         return;
 #if ENABLE(SERVICE_CONTROLS)

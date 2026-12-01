@@ -36,6 +36,9 @@ namespace WebCore {
 
 class Element;
 class LocalFrame;
+class LayoutRect;
+class RenderBox;
+class RenderLayer;
 class RenderObject;
 class RenderView;
 
@@ -58,6 +61,9 @@ WEBCORE_EXPORT TextStream createTextStream(const RenderView&);
 WEBCORE_EXPORT String externalRepresentation(LocalFrame*, OptionSet<RenderAsTextFlag> = { });
 WEBCORE_EXPORT String externalRepresentation(Element*, OptionSet<RenderAsTextFlag> = { });
 WEBCORE_EXPORT void externalRepresentationForLocalFrame(TextStream&, LocalFrame&, OptionSet<RenderAsTextFlag> = { });
+// Render-only helpers shared with the page-runtime entry points.
+String externalRepresentation(RenderBox&, OptionSet<RenderAsTextFlag>);
+void writeLayers(TextStream&, const RenderLayer& rootLayer, RenderLayer&, const LayoutRect& paintDirtyRect, OptionSet<RenderAsTextFlag>);
 void write(WTF::TextStream&, const RenderObject&, OptionSet<RenderAsTextFlag> = { });
 void writeDebugInfo(WTF::TextStream&, const RenderObject&, OptionSet<RenderAsTextFlag> = { });
 

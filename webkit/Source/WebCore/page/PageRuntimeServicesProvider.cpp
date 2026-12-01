@@ -59,6 +59,7 @@
 #include "CachedResourceLoader.h"
 #include "MemoryCache.h"
 #include "LocalDOMWindow.h"
+#include "Page.h"
 #include <mutex>
 #include <wtf/NeverDestroyed.h>
 namespace WebCore {
@@ -221,4 +222,8 @@ WindowServices& PageRuntimeServicesProvider::servicesForWindow(LocalDOMWindow& w
     return window;
 }
 
+void PageRuntimeServicesProvider::updateStyleForAllPagesAfterGlobalChangeInEnvironment()
+{
+    Page::updateStyleForAllPagesAfterGlobalChangeInEnvironment();
+}
 }

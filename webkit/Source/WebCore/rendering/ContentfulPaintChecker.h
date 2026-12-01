@@ -22,11 +22,11 @@
 
 namespace WebCore {
 
-class LocalFrameView;
+class LocalFrameViewBase;
 
 class ContentfulPaintChecker {
 public:
-    static bool qualifiesForContentfulPaint(LocalFrameView&);
+    static bool qualifiesForContentfulPaint(LocalFrameViewBase&);
 };
 
 }

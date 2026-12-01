@@ -30,9 +30,10 @@
 #include "ColorSerialization.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
-#include "DocumentView.h"
+#include "DocumentEditing.h"
+#include "LocalFrameViewBase.h"
+#include "VisibleSelection.h"
 #include "ElementInlines.h"
-#include "FrameSelection.h"
 #include "GraphicsLayer.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
@@ -44,13 +45,8 @@
 #include "LegacyRenderSVGResourceContainer.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LegacyRenderSVGShape.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
-#include "PrintContext.h"
 #include "PseudoElement.h"
-#include "RemoteFrame.h"
-#include "RemoteFrameView.h"
 #include "RenderBlockFlow.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
@@ -96,7 +92,7 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static void writeLayers(TextStream&, const RenderLayer& rootLayer, RenderLayer&, const LayoutRect& paintDirtyRect, OptionSet<RenderAsTextFlag>);
+void writeLayers(TextStream&, const RenderLayer& rootLayer, RenderLayer&, const LayoutRect& paintDirtyRect, OptionSet<RenderAsTextFlag>);
 
 static void printBorderStyle(TextStream& ts, const BorderStyle borderStyle)
 {
@@ -658,7 +654,7 @@ static LayoutSize maxLayoutOverflow(const RenderBox* box)
     return LayoutSize(overflowRect.maxX(), overflowRect.maxY());
 }
 
-static void writeLayers(TextStream& ts, const RenderLayer& rootLayer, RenderLayer& layer, const LayoutRect& paintRect, OptionSet<RenderAsTextFlag> behavior)
+void writeLayers(TextStream& ts, const RenderLayer& rootLayer, RenderLayer& layer, const LayoutRect& paintRect, OptionSet<RenderAsTextFlag> behavior)
 {
     // FIXME: Apply overflow to the root layer to not break every test. Complete hack. Sigh.
     LayoutRect paintDirtyRect(paintRect);
@@ -789,11 +785,12 @@ static void writeSelection(TextStream& ts, const RenderBox& renderer)
     if (!renderer.isRenderView())
         return;
 
-    RefPtr frame = renderer.document().frame();
-    if (!frame)
+    // Frame-binding guard, as the original document().frame() test.
+    RefPtr host = renderer.document().boundHost();
+    if (!host)
         return;
 
-    VisibleSelection selection = frame->selection().selection();
+    VisibleSelection selection = renderer.editing().selection();
     if (selection.isCaret()) {
         ts << "caret: position "_s << selection.start().deprecatedEditingOffset() << " of "_s << nodePosition(protect(selection.start().deprecatedNode()));
         if (selection.affinity() == Affinity::Upstream)
@@ -821,7 +818,7 @@ TextStream createTextStream(const RenderView& view)
     return createTextStream(protect(view.document()));
 }
 
-static String externalRepresentation(RenderBox& renderer, OptionSet<RenderAsTextFlag> behavior)
+String externalRepresentation(RenderBox& renderer, OptionSet<RenderAsTextFlag> behavior)
 {
     auto ts = createTextStream(protect(renderer.document()));
     if (!renderer.hasLayer())
@@ -836,35 +833,6 @@ static String externalRepresentation(RenderBox& renderer, OptionSet<RenderAsText
     return ts.release();
 }
 
-String externalRepresentation(LocalFrame* frame, OptionSet<RenderAsTextFlag> behavior)
-{
-    ASSERT(frame);
-    ASSERT(frame->document());
-
-    if (!(behavior.contains(RenderAsTextFlag::DontUpdateLayout)) && frame->view())
-        protect(frame)->view()->updateLayoutAndStyleIfNeededRecursive({ LayoutOptions::IgnorePendingStylesheets, LayoutOptions::UpdateCompositingLayers });
-
-    auto* renderer = frame->contentRenderer();
-    if (!renderer)
-        return String();
-
-    Ref printContext = PrintContext::create(frame);
-    if (behavior.contains(RenderAsTextFlag::PrintingMode))
-        printContext->begin(renderer->borderBoxWidth());
-
-    return externalRepresentation(*renderer, behavior);
-}
-
-void externalRepresentationForLocalFrame(TextStream &ts, LocalFrame& frame, OptionSet<RenderAsTextFlag> behavior)
-{
-    ASSERT(frame.document());
-
-    if (RenderView* root = frame.contentRenderer()) {
-        if (RenderLayer* layer = root->layer())
-            writeLayers(ts, *layer, *layer, layer->rect(), behavior);
-    }
-}
-
 String externalRepresentation(Element* element, OptionSet<RenderAsTextFlag> behavior)
 {
     ASSERT(element);
@@ -872,8 +840,8 @@ String externalRepresentation(Element* element, OptionSet<RenderAsTextFlag> beha
     // This function doesn't support printing mode.
     ASSERT(!(behavior.contains(RenderAsTextFlag::PrintingMode)));
 
-    if (!(behavior.contains(RenderAsTextFlag::DontUpdateLayout)) && element->document().view())
-        protect(element)->document().view()->updateLayoutAndStyleIfNeededRecursive({ LayoutOptions::IgnorePendingStylesheets, LayoutOptions::UpdateCompositingLayers });
+    if (!(behavior.contains(RenderAsTextFlag::DontUpdateLayout)) && element->document().frameView())
+        protect(element)->document().frameView()->host().updateLayoutAndStyleIfNeededRecursive({ LayoutOptions::IgnorePendingStylesheets, LayoutOptions::UpdateCompositingLayers });
 
     auto* renderer = element->renderer();
     if (!is<RenderBox>(renderer))

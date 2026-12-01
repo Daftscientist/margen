@@ -48,7 +48,7 @@
 #include "LayoutIntegrationPagination.h"
 #include "LayoutIntegrationUtils.h"
 #include "LayoutTreeBuilder.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "PaintInfo.h"
 #include "PlacedFloats.h"

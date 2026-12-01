@@ -21,9 +21,9 @@
 #include "LegacyRenderSVGResourceContainer.h"
 
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
 #include "LegacyRenderSVGModelObjectInlines.h"
 #include "LegacyRenderSVGRoot.h"
+#include "LocalFrameViewBase.h"
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
@@ -153,10 +153,10 @@ void LegacyRenderSVGResourceContainer::markAllClientLayersForInvalidation()
         return;
 
     Ref document = (*m_clientLayers.begin())->renderer().document();
-    if (!document->view() || document->renderTreeBeingDestroyed())
+    if (!document->frameView() || document->renderTreeBeingDestroyed())
         return;
 
-    auto inLayout = document->view()->layoutContext().isInLayout();
+    auto inLayout = document->frameView()->layoutContext().isInLayout();
     for (CheckedRef clientLayer : m_clientLayers | dereferenceView) {
         // FIXME: We should not get here while in layout. See webkit.org/b/208903.
         // Repaint should also be triggered through some other means.

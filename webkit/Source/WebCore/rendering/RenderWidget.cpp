@@ -23,16 +23,13 @@
 #include "config.h"
 #include "RenderWidget.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BackgroundPainter.h"
 #include "DocumentSecurityOrigin.h"
-#include "DocumentView.h"
 #include "FloatRoundedRect.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HitTestResult.h"
-#include "LocalFrame.h"
-#include "RemoteFrame.h"
-#include "RemoteFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "RenderBox.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -108,7 +105,7 @@ RenderWidget::RenderWidget(Type type, HTMLFrameOwnerElement& element, Style::Com
 
 void RenderWidget::willBeDestroyed()
 {
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache()) {
+    if (CheckedPtr cache = protect(document())->axSink()) {
         if (CheckedPtr parent = this->parent())
             cache->childrenChanged(*parent);
         cache->remove(*this);
@@ -181,7 +178,7 @@ void RenderWidget::setWidget(RefPtr<Widget>&& widget)
     if (widget == m_widget)
         return;
 
-    if (is<RemoteFrameView>(m_widget) != is<RemoteFrameView>(widget))
+    if ((m_widget && m_widget->isRemoteFrameView()) != (widget && widget->isRemoteFrameView()))
         protect(frameOwnerElement())->scheduleInvalidateStyleAndLayerComposition();
 
     if (RefPtr oldWidget = m_widget) {
@@ -210,13 +207,13 @@ void RenderWidget::setWidget(RefPtr<Widget>&& widget)
                 widget->show();
                 repaint();
             }
-            if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+            if (CheckedPtr cache = protect(document())->axSink())
                 cache->onWidgetVisibilityChanged(*this);
         }
         moveWidgetToParentSoon(*widget, &view().frameView());
     }
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->childrenChanged(*this);
 }
 
@@ -237,16 +234,16 @@ void RenderWidget::styleDidChange(Style::Difference diff, const Style::ComputedS
         else
             protect(m_widget)->show();
 
-        if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+        if (CheckedPtr cache = protect(document())->axSink())
             cache->onWidgetVisibilityChanged(*this);
     }
 
     // If this is an iframe and the zoom property changed, notify the iframe's content frame
     // to trigger a resize event since devicePixelRatio will have changed.
     if (oldStyle && oldStyle->zoom() != style().zoom()) {
-        if (RefPtr frameView = dynamicDowncast<LocalFrameView>(m_widget.get())) {
-            protect(frameView->frame())->deviceOrPageScaleFactorChanged();
-            frameView->scheduleResizeEventIfNeeded();
+        if (RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(m_widget.get())) {
+            frameView->host().deviceOrPageScaleFactorChanged();
+            frameView->host().scheduleResizeEventIfNeeded();
         }
     }
 }
@@ -256,17 +253,7 @@ void RenderWidget::paintContents(PaintInfo& paintInfo, const LayoutPoint& paintO
     ASSERT(!isSkippedContentRoot(*this));
 
     if (paintInfo.requireSecurityOriginAccessForWidgets) {
-        bool shouldAllow = [&] () {
-            RefPtr contentFrame = protect(frameOwnerElement())->contentFrame();
-            if (!contentFrame)
-                return false;
-
-            RefPtr frameSecurityOrigin = contentFrame->frameDocumentSecurityOrigin();
-            if (!frameSecurityOrigin)
-                return false;
-
-            return protect(protect(document())->securityOrigin())->isSameOriginDomain(*frameSecurityOrigin);
-        }();
+        bool shouldAllow = viewHost().frameOwnerContentIsSameOriginDomain(protect(frameOwnerElement()), document());
 
         if (!shouldAllow)
             return;
@@ -281,7 +268,7 @@ void RenderWidget::paintContents(PaintInfo& paintInfo, const LayoutPoint& paintO
 
     OptionSet<PaintBehavior> oldBehavior = PaintBehavior::Normal;
     if (paintInfo.paintBehavior & PaintBehavior::DefaultAsynchronousImageDecode) {
-        if (RefPtr frameView = dynamicDowncast<LocalFrameView>(m_widget)) {
+        if (RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(m_widget)) {
             oldBehavior = frameView->paintBehavior();
             frameView->setPaintBehavior(oldBehavior | PaintBehavior::DefaultAsynchronousImageDecode);
         }
@@ -311,8 +298,8 @@ void RenderWidget::paintContents(PaintInfo& paintInfo, const LayoutPoint& paintO
     if (!widgetPaintOffset.isZero())
         paintInfo.context().translate(-widgetPaintOffset);
 
-    if (RefPtr frameView = dynamicDowncast<LocalFrameView>(m_widget)) {
-        bool runOverlapTests = !frameView->useSlowRepaintsIfNotOverlapped();
+    if (RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(m_widget)) {
+        bool runOverlapTests = !frameView->host().useSlowRepaintsIfNotOverlapped();
         if (paintInfo.overlapTestRequests && runOverlapTests) {
             ASSERT(!paintInfo.overlapTestRequests->contains(this) || (paintInfo.overlapTestRequests->get(this) == protect(m_widget)->frameRect()));
             paintInfo.overlapTestRequests->set(this, protect(m_widget)->frameRect());
@@ -346,7 +333,7 @@ void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
     // FIXME: Shouldn't check if the frame view needs layout during event region painting. This is a workaround
     // for the fact that non-composited frames depend on their enclosing compositing layer to perform an event
     // region update on their behalf. See <https://webkit.org/b/210311> for more details.
-    RefPtr frameView = dynamicDowncast<LocalFrameView>(m_widget.get());
+    RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(m_widget.get());
     bool needsEventRegionContentPaint = paintInfo.phase == PaintPhase::EventRegion && frameView && !frameView->needsLayout();
     if (paintInfo.phase != PaintPhase::Foreground && !needsEventRegionContentPaint)
         return;
@@ -388,7 +375,7 @@ void RenderWidget::paint(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 void RenderWidget::setOverlapTestResult(bool isOverlapped)
 {
     ASSERT(m_widget);
-    downcast<LocalFrameView>(*protect(m_widget)).setIsOverlapped(isOverlapped);
+    downcast<LocalFrameViewBase>(*protect(m_widget)).setIsOverlapped(isOverlapped);
 }
 
 RenderWidget::ChildWidgetState RenderWidget::updateWidgetPosition()
@@ -403,12 +390,12 @@ RenderWidget::ChildWidgetState RenderWidget::updateWidgetPosition()
 
     // if the frame size got changed, or if view needs layout (possibly indicating
     // content size is wrong) we have to do a layout to set the right widget size.
-    if (RefPtr frameView = dynamicDowncast<LocalFrameView>(*m_widget)) {
+    if (RefPtr frameView = dynamicDowncast<LocalFrameViewBase>(*m_widget)) {
         // Check the frame's page to make sure that the frame isn't in the process of being destroyed.
-        Ref localFrame = frameView->frame();
+        RefPtr protectedHost = frameView->host().documentHost();
         if ((widgetSizeChanged || frameView->needsLayout())
-            && localFrame->page()
-            && localFrame->document())
+            && frameView->host().pageSettings()
+            && frameView->document())
             frameView->layoutContext().layout();
     }
     return ChildWidgetState::Valid;
@@ -437,7 +424,7 @@ RenderWidget* RenderWidget::find(const Widget& widget)
 bool RenderWidget::nodeAtPoint(const HitTestRequest& request, HitTestResult& result, const HitTestLocation& locationInContainer, const LayoutPoint& accumulatedOffset, HitTestAction action)
 {
     auto shouldHitTestChildFrameContent = request.allowsChildFrameContent() || (request.allowsVisibleChildFrameContent() && visibleToHitTesting(request));
-    RefPtr childFrameView = dynamicDowncast<LocalFrameView>(widget());
+    RefPtr childFrameView = dynamicDowncast<LocalFrameViewBase>(widget());
     if (shouldHitTestChildFrameContent && childFrameView && childFrameView->renderView()) {
         LayoutPoint adjustedLocation = accumulatedOffset + location();
         LayoutPoint contentOffset = LayoutPoint(borderLeft() + paddingLeft(), borderTop() + paddingTop()) - toIntSize(childFrameView->scrollPosition());
@@ -445,7 +432,7 @@ bool RenderWidget::nodeAtPoint(const HitTestRequest& request, HitTestResult& res
         HitTestRequest newHitTestRequest(request.type() | HitTestRequest::Type::ChildFrameHitTest);
         HitTestResult childFrameResult(newHitTestLocation);
 
-        RefPtr document = childFrameView->frame().document();
+        RefPtr document = childFrameView->document();
         if (!document)
             return false;
         bool isInsideChildFrame = document->hitTest(newHitTestRequest, newHitTestLocation, childFrameResult);
@@ -481,15 +468,10 @@ bool RenderWidget::requiresAcceleratedCompositing() const
             return view->usesCompositing();
     }
 
-    if (is<RemoteFrameView>(widget()))
+    if (widget() && widget()->isRemoteFrameView())
         return true;
 
     return false;
-}
-
-RemoteFrame* NODELETE RenderWidget::remoteFrame() const
-{
-    return dynamicDowncast<RemoteFrame>(frameOwnerElement().contentFrame());
 }
 
 bool RenderWidget::shouldInvalidateContentWidths() const
