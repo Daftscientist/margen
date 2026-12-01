@@ -54,4 +54,13 @@ protected:
     ~FormControlTheme() = default;
 };
 
+// RenderTheme's base-class bodies that read only DOM and color data, moved here so that RenderTheme's base
+// class and the null theme (DOMLayerRegistry.cpp) run the same code: "no render layer" means the base theme's
+// answers. Every other FormControlTheme operation's base answer is a constant, which the null theme repeats.
+namespace FormControlThemeBase {
+WEBCORE_EXPORT bool shouldHaveSpinButton(const HTMLInputElement&);
+WEBCORE_EXPORT Color datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor);
+WEBCORE_EXPORT void setColorWellSwatchBackground(HTMLElement&, Color);
+}
+
 } // namespace WebCore
