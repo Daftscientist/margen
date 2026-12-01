@@ -523,25 +523,13 @@ Document* LocalFrameServices::mainFrameDocument() const
     return main ? main->document() : nullptr;
 }
 
-BrowsingContext* LocalFrameServices::findFrameForNavigation(const AtomString& arg0, Document* arg1)
-{
-    return m_frame.loader().findFrameForNavigation(arg0, arg1);
-}
 
 unsigned LocalFrameServices::connectedSubframeCount() const
 {
     return m_frame.document() ? m_frame.document()->connectedSubframeCount() : 0;
 }
 
-SandboxFlags LocalFrameServices::effectiveSandboxFlags() const
-{
-    return m_frame.effectiveSandboxFlags();
-}
 
-bool LocalFrameServices::documentIsBeingReplaced() const
-{
-    return m_frame.documentIsBeingReplaced();
-}
 
 void LocalFrameServices::didFinishParsing()
 {
@@ -558,15 +546,7 @@ void LocalFrameServices::checkLoadComplete()
     m_frame.loader().checkLoadComplete();
 }
 
-void LocalFrameServices::checkCallImplicitClose()
-{
-    m_frame.loader().checkCallImplicitClose();
-}
 
-void LocalFrameServices::dispatchOnloadEvents()
-{
-    m_frame.loader().dispatchOnloadEvents();
-}
 
 void LocalFrameServices::completePageTransitionIfNeeded()
 {
@@ -589,15 +569,7 @@ void LocalFrameServices::setDocumentVisualUpdatesAllowed(bool arg0)
     m_frame.loader().setDocumentVisualUpdatesAllowed(arg0);
 }
 
-void LocalFrameServices::stopAllLoaders()
-{
-    m_frame.loader().stopAllLoaders();
-}
 
-FrameLoadState LocalFrameServices::loadState() const
-{
-    return m_frame.loader().state();
-}
 
 bool LocalFrameServices::isLoadingMultipartContent(const Document& document) const
 {
@@ -613,15 +585,7 @@ RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData(const Docume
 
 
 
-void LocalFrameServices::didExplicitOpen()
-{
-    m_frame.loader().didExplicitOpen();
-}
 
-void LocalFrameServices::advanceStatePastInitialEmptyDocument()
-{
-    m_frame.loader().stateMachine().advanceTo(FrameLoaderStateMachine::DisplayingInitialEmptyDocumentPostCommit);
-}
 
 bool LocalFrameServices::isInitialAboutBlank() const
 {
@@ -666,20 +630,13 @@ bool LocalFrameServices::usesPerDocumentAutoplayBehavior() const
 #endif
 }
 
-const ResourceResponse* LocalFrameServices::mainResourceResponse() const
-{
-    auto* loader = m_frame.loader().activeDocumentLoader(); return loader ? &loader->response() : nullptr;
-}
 
 String LocalFrameServices::responseMIMEType() const
 {
-    auto* response = mainResourceResponse(); return response ? response->mimeType() : String { };
+    auto* loader = m_frame.loader().activeDocumentLoader();
+    return loader ? loader->response().mimeType() : String { };
 }
 
-URL LocalFrameServices::responseURL() const
-{
-    auto* response = mainResourceResponse(); return response ? response->url() : URL { };
-}
 
 CachePolicy LocalFrameServices::subresourceCachePolicy(const URL& arg0) const
 {
@@ -698,15 +655,7 @@ bool LocalFrameServices::mainFrameShouldSuppressTextInputFromEditing() const
     return mainFrame && mainFrame->loader().shouldSuppressTextInputFromEditing();
 }
 
-bool LocalFrameServices::shouldSuppressTextInputFromEditing() const
-{
-    return m_frame.loader().shouldSuppressTextInputFromEditing();
-}
 
-void LocalFrameServices::setOutgoingReferrer(const URL& arg0)
-{
-    m_frame.loader().setOutgoingReferrer(arg0);
-}
 
 void LocalFrameServices::setTitle(const StringWithDirection& arg0)
 {
@@ -714,11 +663,6 @@ void LocalFrameServices::setTitle(const StringWithDirection& arg0)
         loader->setTitle(arg0);
 }
 
-void LocalFrameServices::startIconLoading()
-{
-    if (RefPtr loader = m_frame.loader().documentLoader())
-        loader->startIconLoading();
-}
 
 void LocalFrameServices::loadApplicationManifest()
 {
@@ -733,20 +677,12 @@ OptionSet<AdvancedPrivacyProtections> LocalFrameServices::advancedPrivacyProtect
     auto* loader = m_frame.loader().documentLoader(); return loader ? loader->advancedPrivacyProtections() : OptionSet<AdvancedPrivacyProtections> { };
 }
 
-AutoplayPolicy LocalFrameServices::autoplayPolicy() const
-{
-    return m_frame.autoplayPolicy();
-}
 
 void LocalFrameServices::changeLocation(const URL& arg0, const AtomString& arg1, Event* arg2, const ReferrerPolicy& arg3, ShouldOpenExternalURLsPolicy arg4, std::optional<NewFrameOpenerPolicy> arg5, const AtomString& arg6)
 {
     m_frame.loader().changeLocation(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
-void LocalFrameServices::submitForm(Ref<FormSubmission>&& arg0)
-{
-    m_frame.loader().submitForm(WTF::move(arg0));
-}
 
 void LocalFrameServices::scheduleRefreshIfNeeded(Document& arg0, const String& arg1, IsMetaRefresh arg2)
 {
@@ -997,10 +933,6 @@ bool LocalFrameServices::hasHadUserInteraction() const
     return m_frame.hasHadUserInteraction();
 }
 
-void LocalFrameServices::setHasHadUserInteraction()
-{
-    m_frame.setHasHadUserInteraction();
-}
 
 const ViewportArguments* LocalFrameServices::overrideViewportArguments() const
 {
@@ -1075,11 +1007,6 @@ void LocalFrameServices::updateIsPlayingMedia()
     page->updateIsPlayingMedia();
 }
 
-MediaProducerMutedStateFlags LocalFrameServices::mutedState() const
-{
-    RefPtr page = m_frame.page();
-    return page->mutedState();
-}
 
 void LocalFrameServices::addConsoleMessage(MessageSource arg0, MessageLevel arg1, const String& arg2)
 {
@@ -1511,11 +1438,6 @@ bool LocalFrameServices::isPageFocused() const
     return page->focusController().isFocused();
 }
 
-bool LocalFrameServices::isFocusedDocument(const Document& arg0) const
-{
-    RefPtr page = m_frame.page();
-    return page->focusController().focusedFrame() == &m_frame && m_frame.document() == &arg0;
-}
 
 bool LocalFrameServices::setFocusedElement(Element* arg0, const FocusOptions& arg1, BroadcastFocusedElement arg2)
 {

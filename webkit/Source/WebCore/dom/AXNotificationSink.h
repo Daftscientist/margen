@@ -41,9 +41,6 @@ public:
     virtual void remove(Node&) = 0;
     virtual void remove(RenderObject&) = 0;
     virtual void onRendererCreated(Node&) = 0;
-    virtual void prepareForDocumentDestruction(const Document&) = 0;
-    virtual void onTopDocumentLoaded(RenderObject&) = 0;
-    virtual void onNonTopDocumentLoaded(RenderObject&) = 0;
     virtual void onLaidOutInlineContent(const RenderBlockFlow&) = 0;
     virtual void onWidgetVisibilityChanged(RenderWidget&) = 0;
     virtual void onInertOrVisibilityChange(RenderElement&) = 0;

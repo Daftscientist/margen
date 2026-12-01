@@ -80,12 +80,9 @@ public:
     virtual bool isMainFrame() const = 0;
     virtual bool isRootFrame() const = 0;
     virtual std::optional<FrameIdentifier> frameID() const = 0;
-    virtual LocalFrameViewBase* rootFrameView() const = 0;          // frame().rootFrame().view()
     virtual LocalFrameViewBase* parentFrameView() const = 0;
-    virtual LocalFrameViewBase* localMainFrameView() const = 0;
     virtual RenderWidget* ownerRenderer() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
-    virtual void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>&) const = 0; // frame().tree() walks
     virtual bool hasEverSetVisibilityAdjustment() const = 0;
 #if ENABLE(FULLSCREEN_API)
     virtual Document* outermostFullscreenDocument() const = 0;
@@ -191,7 +188,6 @@ public:
     virtual bool hasDocumentOverlays() const = 0;
     virtual GraphicsLayer* layerWithDocumentOverlays() = 0;
     virtual ScrollingNodeRegistry* scrollingNodeRegistry() const = 0;
-    virtual PerformanceLoggingClient* performanceLoggingClient() const = 0;
     struct DebugOverlayVisibility {
         bool touchActionRegion;
         bool wheelEventHandlerRegion;

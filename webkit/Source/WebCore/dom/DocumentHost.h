@@ -115,27 +115,18 @@ public:
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual Document* parentDocument() const = 0;                   // frame().tree().parent()->document()
     virtual Document* mainFrameDocument() const = 0;                // null when the main frame is remote
-    virtual BrowsingContext* findFrameForNavigation(const AtomString& name, Document* activeDocument) = 0;
     virtual unsigned connectedSubframeCount() const = 0;
-    virtual SandboxFlags effectiveSandboxFlags() const = 0;
-    virtual bool documentIsBeingReplaced() const = 0;
 
     // --- load lifecycle (FrameLoader) ---
     virtual void didFinishParsing() = 0;                            // loader().finishedParsing()
     virtual void checkCompleted() = 0;
     virtual void checkLoadComplete() = 0;
-    virtual void checkCallImplicitClose() = 0;
-    virtual void dispatchOnloadEvents() = 0;
     virtual void completePageTransitionIfNeeded() = 0;
     virtual void didReachLayoutMilestone(OptionSet<LayoutMilestone>) = 0;
     virtual OptionSet<LayoutMilestone> requestedLayoutMilestones() const = 0;
     virtual void setDocumentVisualUpdatesAllowed(bool) = 0;
-    virtual void stopAllLoaders() = 0;
-    virtual FrameLoadState loadState() const = 0;                   // P0: FrameState enum moved to FrameLoadState.h
     virtual bool isLoadingMultipartContent(const Document&) const = 0;
     virtual RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const = 0;
-    virtual void didExplicitOpen() = 0;
-    virtual void advanceStatePastInitialEmptyDocument() = 0;
     virtual bool isInitialAboutBlank() const = 0;
 
     // --- loader facts ---
@@ -147,24 +138,17 @@ public:
     virtual const ResourceResponse* frameDocumentLoaderResponse() const = 0;
     virtual BrowsingContext& mainFrameContext() const = 0;
     virtual bool usesPerDocumentAutoplayBehavior() const = 0;
-    virtual const ResourceResponse* mainResourceResponse() const = 0; // activeDocumentLoader()->response()
     virtual String responseMIMEType() const = 0;
-    virtual URL responseURL() const = 0;
     virtual CachePolicy subresourceCachePolicy(const URL&) const = 0;
     virtual bool shouldTreatURLAsSrcdocDocument(const URL&) const = 0;
     virtual bool mainFrameShouldSuppressTextInputFromEditing() const = 0;
-    virtual bool shouldSuppressTextInputFromEditing() const = 0;
-    virtual void setOutgoingReferrer(const URL&) = 0;
     virtual void setTitle(const StringWithDirection&) = 0;          // DocumentLoader::setTitle via loader client
-    virtual void startIconLoading() = 0;
     virtual void loadApplicationManifest() = 0;
     virtual OptionSet<AdvancedPrivacyProtections> advancedPrivacyProtections() const = 0;
-    virtual AutoplayPolicy autoplayPolicy() const = 0;
 
     // --- navigation requests (anchors, forms, meta refresh, link prefetch) ---
     virtual void changeLocation(const URL&, const AtomString& target, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy,
         std::optional<NewFrameOpenerPolicy>, const AtomString& downloadAttribute) = 0;
-    virtual void submitForm(Ref<FormSubmission>&&) = 0;
     virtual void scheduleRefreshIfNeeded(Document&, const String& content, IsMetaRefresh) = 0;
     virtual void prefetch(const URL&, const Vector<String>& tags, std::optional<ReferrerPolicy>, bool lowPriority) = 0;
     virtual URL applyLinkDecorationFiltering(const URL&, LinkDecorationFilteringTrigger) const = 0;
@@ -199,7 +183,6 @@ public:
     virtual Function<void()> autofocusProcessedCallback() = 0;
     virtual void setUserDidInteractWithPage(bool) = 0;
     virtual bool hasHadUserInteraction() const = 0;
-    virtual void setHasHadUserInteraction() = 0;
     virtual const ViewportArguments* overrideViewportArguments() const = 0;
     virtual UserInterfaceLayoutDirection userInterfaceLayoutDirection() const = 0;
     virtual std::optional<Seconds> customHTMLTokenizerTimeDelay() const = 0; // HTMLParserScheduler
@@ -214,7 +197,6 @@ public:
     virtual void didFinishLoadingImageForElement(HTMLImageElement&) = 0;
     virtual void didFinishLoadingImageForSVGImage(SVGImageElement&) = 0;
     virtual void updateIsPlayingMedia() = 0;
-    virtual MediaProducerMutedStateFlags mutedState() const = 0;
 
     virtual bool webAPIStatisticsEnabled() const = 0;
     virtual void logScreenPropertyAccess(Document&, ScreenProperty) const = 0;

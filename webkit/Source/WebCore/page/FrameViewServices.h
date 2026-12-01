@@ -32,12 +32,9 @@ public:
     bool isMainFrame() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
-    LocalFrameViewBase* rootFrameView() const final;
     LocalFrameViewBase* parentFrameView() const final;
-    LocalFrameViewBase* localMainFrameView() const final;
     RenderWidget* ownerRenderer() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
-    void forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const final;
 #if ENABLE(FULLSCREEN_API)
     Document* outermostFullscreenDocument() const final;
     Element* fullscreenElement(Document&) const final;
@@ -139,7 +136,6 @@ public:
     bool hasDocumentOverlays() const final;
     GraphicsLayer* layerWithDocumentOverlays() final;
     ScrollingNodeRegistry* scrollingNodeRegistry() const final;
-    PerformanceLoggingClient* performanceLoggingClient() const final;
     DebugOverlayVisibility debugOverlayVisibility() const final;
     void logFilledVisibleFreshTile(unsigned blankPixelCount) final;
     void ensureScrollbarsController(ScrollableArea& arg0, bool arg1) const final;

@@ -476,8 +476,8 @@ public:
     void loadingFinished() { updateLoadingProgress(1); }
     double loadingProgress() const { return m_loadingProgress; }
 
-    void onTopDocumentLoaded(RenderObject&) final;
-    void onNonTopDocumentLoaded(RenderObject&) final;
+    void onTopDocumentLoaded(RenderObject&);
+    void onNonTopDocumentLoaded(RenderObject&);
     void handlePageEditibilityChanged(Document&) final;
     void onAutocorrectionOccured(Element&);
     void onEditableTextValueChanged(Node&) final;
@@ -689,7 +689,7 @@ public:
 
     void frameLoadingEventNotification(LocalFrame*, AXLoadingEvent);
 
-    void prepareForDocumentDestruction(const Document&) final;
+    void prepareForDocumentDestruction(const Document&);
 
     void startCachingComputedObjectAttributesUntilTreeMutates();
     void stopCachingComputedObjectAttributes();

@@ -42,7 +42,6 @@ public:
     void textWasReplaced(CharacterData& arg0, unsigned arg1, unsigned arg2, unsigned arg3) final {  }
     void updateFromAssociatedLiveRange() final {  }
     void willBeRemovedFromFrame() final {  }
-    void documentWillBeDestroyed() final {  }
     const VisibleSelection& selection() const final { return m_selection; }
     void setSelection(const VisibleSelection& arg0, OptionSet<SetSelectionOption> arg1, AXTextStateChangeIntent arg2, CursorAlignOnScroll arg3, TextGranularity arg4) final { m_selection = arg0; }
     void moveWithoutValidationTo(const Position& arg0, const Position& arg1, bool arg2, OptionSet<SetSelectionOption> arg3, const AXTextStateChangeIntent& arg4) final { m_selection = VisibleSelection { arg0, arg1 }; }
@@ -57,7 +56,6 @@ public:
     RenderBlock* caretRendererWithoutUpdatingLayout() const final { return { }; }
     void paintCaret(GraphicsContext& arg0, const LayoutPoint& arg1) final {  }
     bool shouldShowBlockCursor() const final { return false; }
-    CaretAnimator& caretAnimator() final { RELEASE_ASSERT_NOT_REACHED(); }
     void serviceCaretAnimation() final {  }
     RenderBlock* dragCaretRenderer() const final { return { }; }
     void paintDragCaret(GraphicsContext& arg0, const LayoutPoint& arg1) const final {  }
@@ -87,9 +85,6 @@ public:
     void markMisspellingsAndBadGrammar(const VisibleSelection& arg0) final {  }
     void clearMisspellingsAndBadGrammar(const VisibleSelection& arg0) final {  }
     String selectedText() const final { return { }; }
-    bool executeCommand(const String& arg0, bool arg1, const String& arg2) final { return false; }
-    bool isCommandEnabled(const String& arg0) final { return false; }
-    void removeTextEffects() final {  }
     bool isDocumentEditingController() const final { return false; }
 private:
     VisibleSelection m_selection;
@@ -112,15 +107,11 @@ public:
     RefPtr<CachedImage> createManuallyLoadedImage(CachedResourceRequest&&, Document&) final { return nullptr; }
     void printAccessDeniedMessage(const URL&) const final { }
     bool loadXMLExternalEntity(const URL&, ResourceResponse&, RefPtr<SharedBuffer>&) final { return false; }
-    CachedResource* cachedResource(const URL& arg0) const final { return { }; }
     bool imagesEnabled() const final { return { }; }
-    bool autoLoadImages() const final { return { }; }
-    bool shouldDeferImageLoad(const URL& arg0) const final { return { }; }
     void incrementRequestCount(const CachedResource& arg0) final {  }
     void decrementRequestCount(const CachedResource& arg0) final {  }
     void notifyFinished(const CachedResource&) final { }
     void clearPreloads(ClearPreloadsMode arg0) final {  }
-    void stopUnusedPreloadsTimer() final {  }
     void documentDidFinishLoadEvent() final { }
     void beginLoadFont(CachedFont&) final { }
     void fontLoadDone() final { }

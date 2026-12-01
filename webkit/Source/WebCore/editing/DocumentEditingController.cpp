@@ -55,10 +55,6 @@ void DocumentEditingController::willBeRemovedFromFrame()
 {
     m_selection->willBeRemovedFromFrame(); if (m_editor) m_editor->clear();
 }
-void DocumentEditingController::documentWillBeDestroyed()
-{
-    if (m_editor) m_editor->clear();
-}
 const VisibleSelection& DocumentEditingController::selection() const
 {
     return m_selection->selection();
@@ -116,10 +112,6 @@ void DocumentEditingController::paintCaret(GraphicsContext& arg0, const LayoutPo
 bool DocumentEditingController::shouldShowBlockCursor() const
 {
     return m_selection->shouldShowBlockCursor();
-}
-CaretAnimator& DocumentEditingController::caretAnimator()
-{
-    return m_selection->caretAnimator();
 }
 void DocumentEditingController::serviceCaretAnimation()
 {
@@ -232,20 +224,6 @@ void DocumentEditingController::clearMisspellingsAndBadGrammar(const VisibleSele
 String DocumentEditingController::selectedText() const
 {
     return editor().selectedText();
-}
-bool DocumentEditingController::executeCommand(const String& arg0, bool arg1, const String& arg2)
-{
-    return editor().command(arg0, arg1 ? EditorCommandSource::DOMWithUserInterface : EditorCommandSource::DOM).execute(arg2);
-}
-bool DocumentEditingController::isCommandEnabled(const String& arg0)
-{
-    return editor().command(arg0).isEnabled();
-}
-void DocumentEditingController::removeTextEffects()
-{
-#if ENABLE(WRITING_TOOLS)
-    m_document.textEffectController().removeAllTextEffects();
-#endif
 }
 
 DocumentEditingController& DocumentEditingController::from(const Document& document)

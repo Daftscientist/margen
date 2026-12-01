@@ -141,17 +141,9 @@ std::optional<FrameIdentifier> FrameViewServices::frameID() const
 {
     return m_view.frame().frameID();
 }
-LocalFrameViewBase* FrameViewServices::rootFrameView() const
-{
-    auto* frame = dynamicDowncast<LocalFrame>(m_view.frame()); return frame ? frame->rootFrame().view() : nullptr;
-}
 LocalFrameViewBase* FrameViewServices::parentFrameView() const
 {
     auto* frame = dynamicDowncast<LocalFrame>(m_view.frame().tree().parent()); return frame ? frame->view() : nullptr;
-}
-LocalFrameViewBase* FrameViewServices::localMainFrameView() const
-{
-    auto* frame = dynamicDowncast<LocalFrame>(protectedPage()->mainFrame()); return frame ? frame->view() : nullptr;
 }
 RenderWidget* FrameViewServices::ownerRenderer() const
 {
@@ -160,10 +152,6 @@ RenderWidget* FrameViewServices::ownerRenderer() const
 HTMLFrameOwnerElement* FrameViewServices::ownerElement() const
 {
     return m_view.frame().ownerElement();
-}
-void FrameViewServices::forEachChildFrameView(NOESCAPE const Function<void(LocalFrameViewBase&)>& arg0) const
-{
-    for (auto* child = m_view.frame().tree().firstChild(); child; child = child->tree().nextSibling()) { if (auto* frame = dynamicDowncast<LocalFrame>(child); frame && frame->view()) arg0(*frame->view()); }
 }
 #if ENABLE(FULLSCREEN_API)
 Element* FrameViewServices::fullscreenElement(Document& document) const
@@ -661,10 +649,6 @@ ScrollingNodeRegistry* FrameViewServices::scrollingNodeRegistry() const
 {
     return protectedPage()->scrollingCoordinator();
 }
-PerformanceLoggingClient* FrameViewServices::performanceLoggingClient() const
-{
-    return protectedPage()->performanceLoggingClient();
-}
 void FrameViewServices::ensureScrollbarsController(ScrollableArea& arg0, bool arg1) const
 {
     Ref page = protectedPage();
@@ -749,7 +733,7 @@ FrameViewHost::DebugOverlayVisibility FrameViewServices::debugOverlayVisibility(
 
 void FrameViewServices::logFilledVisibleFreshTile(unsigned blankPixelCount)
 {
-    if (auto* client = performanceLoggingClient())
+    if (auto* client = protectedPage()->performanceLoggingClient())
         client->logScrollingEvent(PerformanceLoggingClient::ScrollingEvent::FilledTile, MonotonicTime::now(), blankPixelCount);
 }
 

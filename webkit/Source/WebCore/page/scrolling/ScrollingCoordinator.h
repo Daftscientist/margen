@@ -148,7 +148,7 @@ public:
     // Node will be unparented, and it and its children destroyed.
     virtual void detachAndDestroySubtree(ScrollingNodeID) { }
     // Destroy the tree, including both parented and unparented nodes.
-    virtual void clearAllNodes(FrameIdentifier) override { }
+    virtual void clearAllNodes(FrameIdentifier) { }
 
     virtual std::optional<ScrollingNodeID> parentOfNode(ScrollingNodeID) const { return std::nullopt; }
     virtual Vector<ScrollingNodeID> childrenOfNode(ScrollingNodeID) const override { return { }; }
