@@ -415,24 +415,6 @@ using namespace HTMLNames;
 
 static const Seconds maxIntervalForUserGestureForwardingAfterMediaFinishesPlaying { 1_s };
 
-// https://w3c.github.io/webappsec-secure-contexts/#is-url-trustworthy
-static bool isURLPotentiallyTrustworthy(const URL& url)
-{
-    if (url.protocolIsAbout())
-        return url.isAboutBlank() || url.isAboutSrcDoc();
-    if (url.protocolIsData())
-        return true;
-    return SecurityOrigin::create(url)->isPotentiallyTrustworthy();
-}
-
-// https://w3c.github.io/webappsec-secure-contexts/#is-settings-object-contextually-secure step 5.3 and 5.4
-static inline bool isDocumentSecure(const Document& document)
-{
-    if (document.isSandboxed(SandboxFlag::Origin))
-        return isURLPotentiallyTrustworthy(document.url());
-    return document.securityOrigin().isPotentiallyTrustworthy();
-}
-
 static void updateAndNotifyIntersectionObservers(const Vector<WeakPtr<IntersectionObserver>>& intersectionObservers, const Frame& hostFrame)
 {
     Vector<WeakPtr<IntersectionObserver>> intersectionObserversWithPendingNotifications;
@@ -1034,45 +1016,6 @@ String Document::suggestedMIMEType() const
     return String();
 }
 
-String Document::contentType() const
-{
-    if (!m_overriddenMIMEType.isNull())
-        return m_overriddenMIMEType;
-
-    if (auto* documentLoader = loader())
-        return documentLoader->currentContentType();
-
-    String mimeType = suggestedMIMEType();
-    if (!mimeType.isNull())
-        return mimeType;
-
-    return "application/xml"_s;
-}
-
-// https://html.spec.whatwg.org/#fully-active
-bool Document::isFullyActive() const
-{
-    RefPtr frame = this->frame();
-    if (!frame || frame->document() != this)
-        return false;
-
-    // Walk the ancestor chain: the document is fully active only if it reaches the main
-    // frame. A RemoteFrame ancestor lives in another process, but if it became parentless
-    // without being the main frame, its iframe was removed in the parent process and the
-    // chain was severed. (The local chain may briefly lag that removal until this process
-    // receives the IPC; we treat it as up to date.)
-    for (RefPtr ancestor = frame->tree().parent(); ancestor; ancestor = ancestor->tree().parent()) {
-        if (RefPtr localAncestor = dynamicDowncast<LocalFrame>(ancestor.get())) {
-            if (!localAncestor->document() || localAncestor->document()->frame() != localAncestor)
-                return false;
-        }
-
-        if (!ancestor->tree().parent())
-            return ancestor->isMainFrame();
-    }
-    return frame->isMainFrame();
-}
-
 MouseEventWithHitTestResults Document::prepareMouseEvent(const HitTestRequest& request, const DoublePoint& documentPoint, const PlatformMouseEvent& event)
 {
     if (!hasLivingRenderTree())
@@ -1464,26 +1407,6 @@ ExceptionOr<String> Document::queryCommandValue(const String& commandName)
     return command(this, commandName).value();
 }
 
-RefPtr<Document> Document::sameOriginTopLevelTraversable() const
-{
-    if (!hasFrame())
-        return nullptr;
-
-    RefPtr<Frame> topLevelAncestorFrame = frame();
-    for (RefPtr<Frame> parent = topLevelAncestorFrame->tree().parent(); parent; parent = parent->tree().parent())
-        topLevelAncestorFrame = parent;
-
-    RefPtr localTopAncestor = dynamicDowncast<LocalFrame>(topLevelAncestorFrame);
-    if (!localTopAncestor)
-        return nullptr;
-
-    RefPtr document = localTopAncestor->document();
-    if (!document)
-        return nullptr;
-
-    return protect(document->securityOrigin())->isSameOriginDomain(protect(securityOrigin())) ? document : nullptr;
-}
-
 RefPtr<LocalFrame> Document::localMainFrame() const
 {
     if (auto* page = this->page())
@@ -1515,57 +1438,7 @@ void Document::initContentSecurityPolicy()
         protect(contentSecurityPolicy())->copyStateFrom(protect(protect(parentFrame->document())->contentSecurityPolicy()).get());
 }
 
-void Document::enforceSandboxFlags(SandboxFlags flags, SandboxFlagsSource source)
-{
-    bool wasSandboxedOrigin = isSandboxed(SandboxFlag::Origin);
-    SecurityContext::enforceSandboxFlags(flags, source);
-
-    if (frame() && settings().siteIsolationEnabled()) {
-        bool sandboxedStateDidChange = wasSandboxedOrigin != isSandboxed(SandboxFlag::Origin);
-        if (!sandboxedStateDidChange)
-            return;
-
-        frame()->loader().client().broadcastFrameDocumentIsSandboxedOriginToOtherProcesses(isSandboxed(SandboxFlag::Origin));
-    }
-}
-
 // https://w3c.github.io/webappsec-secure-contexts/#is-settings-object-contextually-secure
-bool Document::isSecureContext() const
-{
-    if (!hasFrame())
-        return true;
-    if (!settings().secureContextChecksEnabled())
-        return true;
-    for (RefPtr frame = this->frame()->tree().parent(); frame; frame = frame->tree().parent()) {
-        if (RefPtr localFrame = dynamicDowncast<LocalFrame>(frame)) {
-            Ref<Document> ancestorDocument = *localFrame->document();
-            if (!isDocumentSecure(ancestorDocument))
-                return false;
-        } else if (RefPtr securityOrigin = frame->frameDocumentSecurityOrigin()) {
-            if (!securityOrigin->isPotentiallyTrustworthy())
-                return false;
-        }
-    }
-
-    return isDocumentSecure(*this);
-}
-
-String Document::agentClusterID() const
-{
-    Ref origin = securityOrigin();
-    auto& data = origin->data();
-    auto browsingContextGroupIdentifier = page() && page()->browsingContextGroupIdentifier() ? page()->browsingContextGroupIdentifier()->toUInt64() : 0;
-    if (origin->isOpaque()) {
-        auto opaqueID = data.opaqueOriginIdentifier();
-        return makeString(browsingContextGroupIdentifier, "-opaque-"_s, opaqueID ? opaqueID->toString() : String { });
-    }
-    if (crossOriginIsolated())
-        return makeString(browsingContextGroupIdentifier, "-coi-"_s, data.toString());
-    if (m_isOriginKeyed == OriginKeyed::Yes)
-        return makeString(browsingContextGroupIdentifier, "-oac-"_s, data.toString());
-    return makeString(browsingContextGroupIdentifier, '-', Site(data).toString());
-}
-
 void Document::updateURLForPushOrReplaceState(const URL& url)
 {
     RefPtr frame = this->frame();
@@ -1613,21 +1486,6 @@ DocumentLoader* Document::loader() const
         return nullptr;
 
     return loader;
-}
-
-bool Document::allowsContentJavaScript() const
-{
-    // FIXME: Get all SPI clients off of this potentially dangerous Setting.
-    if (!settings().scriptMarkupEnabled())
-        return false;
-
-    if (!frame() || frame()->document() != this) {
-        // If this Document is frameless or in the wrong frame, its context document
-        // must allow for it to run content JavaScript.
-        return !m_contextDocument || m_contextDocument->allowsContentJavaScript();
-    }
-
-    return frame()->loader().client().allowsContentJavaScriptFromMostRecentNavigation() == AllowsContentJavaScript::Yes;
 }
 
 bool Document::hasFocus() const
@@ -1726,25 +1584,6 @@ void Document::updateResizeObservations(Page& page)
         // Starting a new schedule the next round of notify.
         scheduleRenderingUpdate(RenderingUpdateStep::ResizeObservations);
     }
-}
-
-GraphicsClient* Document::graphicsClient()
-{
-    if (auto* page = this->page())
-        return &page->chrome();
-    return nullptr;
-}
-
-OptionSet<AdvancedPrivacyProtections> Document::advancedPrivacyProtections() const
-{
-    RefPtr mainFrameDocument = this->mainFrameDocument();
-    if (!mainFrameDocument)
-        return { };
-
-    if (auto* loader = mainFrameDocument->loader())
-        return loader->advancedPrivacyProtections();
-
-    return { };
 }
 
 FrameMemoryMonitor& Document::frameMemoryMonitor()

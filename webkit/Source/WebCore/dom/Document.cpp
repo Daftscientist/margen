@@ -8975,6 +8975,146 @@ bool Document::shouldUseTouchEventRegions() const
 #endif
 }
 
+// ScriptExecutionContext/SecurityContext members that lower roots reach (G1 Z3, second batch); their
+// frame, loader and page facts come from DocumentHost.
+
+// https://w3c.github.io/webappsec-secure-contexts/#is-url-trustworthy
+static bool isURLPotentiallyTrustworthy(const URL& url)
+{
+    if (url.protocolIsAbout())
+        return url.isAboutBlank() || url.isAboutSrcDoc();
+    if (url.protocolIsData())
+        return true;
+    return SecurityOrigin::create(url)->isPotentiallyTrustworthy();
+}
+
+// https://w3c.github.io/webappsec-secure-contexts/#is-settings-object-contextually-secure step 5.3 and 5.4
+static inline bool isDocumentSecure(const Document& document)
+{
+    if (document.isSandboxed(SandboxFlag::Origin))
+        return isURLPotentiallyTrustworthy(document.url());
+    return document.securityOrigin().isPotentiallyTrustworthy();
+}
+
+String Document::agentClusterID() const
+{
+    Ref origin = securityOrigin();
+    auto& data = origin->data();
+    auto browsingContextGroupIdentifier = pageHost() ? pageHost()->browsingContextGroupID() : 0;
+    if (origin->isOpaque()) {
+        auto opaqueID = data.opaqueOriginIdentifier();
+        return makeString(browsingContextGroupIdentifier, "-opaque-"_s, opaqueID ? opaqueID->toString() : String { });
+    }
+    if (crossOriginIsolated())
+        return makeString(browsingContextGroupIdentifier, "-coi-"_s, data.toString());
+    if (m_isOriginKeyed == OriginKeyed::Yes)
+        return makeString(browsingContextGroupIdentifier, "-oac-"_s, data.toString());
+    return makeString(browsingContextGroupIdentifier, '-', Site(data).toString());
+}
+
+bool Document::allowsContentJavaScript() const
+{
+    // FIXME: Get all SPI clients off of this potentially dangerous Setting.
+    if (!settings().scriptMarkupEnabled())
+        return false;
+
+    RefPtr host = boundHostIfCurrentDocument();
+    if (!host) {
+        // If this Document is frameless or in the wrong frame, its context document
+        // must allow for it to run content JavaScript.
+        return !m_contextDocument || m_contextDocument->allowsContentJavaScript();
+    }
+
+    return host->allowsContentJavaScriptFromMostRecentNavigation();
+}
+
+String Document::contentType() const
+{
+    if (!m_overriddenMIMEType.isNull())
+        return m_overriddenMIMEType;
+
+    // Document::loader(): the bound frame's committed loader while this is its current document.
+    if (RefPtr host = boundHost()) {
+        auto loadFacts = host->committedLoadFacts(*this);
+        if (loadFacts.hasCurrentDocumentLoader)
+            return loadFacts.currentContentType;
+    }
+
+    String mimeType = suggestedMIMEType();
+    if (!mimeType.isNull())
+        return mimeType;
+
+    return "application/xml"_s;
+}
+
+void Document::enforceSandboxFlags(SandboxFlags flags, SandboxFlagsSource source)
+{
+    bool wasSandboxedOrigin = isSandboxed(SandboxFlag::Origin);
+    SecurityContext::enforceSandboxFlags(flags, source);
+
+    if (boundHost() && settings().siteIsolationEnabled()) {
+        bool sandboxedStateDidChange = wasSandboxedOrigin != isSandboxed(SandboxFlag::Origin);
+        if (!sandboxedStateDidChange)
+            return;
+
+        boundHost()->broadcastFrameDocumentIsSandboxedOrigin(isSandboxed(SandboxFlag::Origin));
+    }
+}
+
+GraphicsClient* Document::graphicsClient()
+{
+    if (auto* host = pageHost())
+        return host->graphicsClient();
+    return nullptr;
+}
+
+// https://html.spec.whatwg.org/#fully-active
+bool Document::isFullyActive() const
+{
+    RefPtr host = boundHost();
+    return host && host->isFullyActive(*this);
+}
+
+bool Document::isSecureContext() const
+{
+    if (!hasFrame())
+        return true;
+    if (!settings().secureContextChecksEnabled())
+        return true;
+    if (!boundHost()->ancestorsAreSecureContexts([](const Document& ancestorDocument) { return isDocumentSecure(ancestorDocument); }))
+        return false;
+
+    return isDocumentSecure(*this);
+}
+
+RefPtr<Document> Document::sameOriginTopLevelTraversable() const
+{
+    if (!hasFrame())
+        return nullptr;
+
+    RefPtr document = boundHost()->topLevelAncestorDocument();
+    if (!document)
+        return nullptr;
+
+    return protect(document->securityOrigin())->isSameOriginDomain(protect(securityOrigin())) ? document : nullptr;
+}
+
+OptionSet<AdvancedPrivacyProtections> Document::advancedPrivacyProtections() const
+{
+    RefPtr mainFrameDocument = this->mainFrameDocument();
+    if (!mainFrameDocument)
+        return { };
+
+    // mainFrameDocument->loader(): its bound frame's committed loader while it is that frame's current document.
+    if (RefPtr host = mainFrameDocument->boundHost()) {
+        auto loadFacts = host->committedLoadFacts(*mainFrameDocument);
+        if (loadFacts.hasCurrentDocumentLoader)
+            return loadFacts.advancedPrivacyProtections;
+    }
+
+    return { };
+}
+
 // Security context, meta http-equiv, referrer and cookie-cache members. G1 Z3 moved them back from
 // page/DocumentPageRuntime.cpp; their frame and page facts come from DocumentHost.
 
