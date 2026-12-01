@@ -31,10 +31,11 @@ struct DocumentLoadFacts {
 
     // Document::loader(): only while the document is the frame's current document, the same
     // guard as DocumentHost::currentDocumentResponse(const Document&)
-    // (shouldOpenExternalURLsPolicyToPropagate, contentType, advancedPrivacyProtections).
+    // (shouldOpenExternalURLsPolicyToPropagate, contentType, suggestedMIMEType, advancedPrivacyProtections).
     bool hasCurrentDocumentLoader { false };
     ShouldOpenExternalURLsPolicy shouldOpenExternalURLsPolicy { ShouldOpenExternalURLsPolicy::ShouldNotAllow };
     String currentContentType;
+    String currentResponseMIMEType;
     OptionSet<AdvancedPrivacyProtections> advancedPrivacyProtections;
 };
 

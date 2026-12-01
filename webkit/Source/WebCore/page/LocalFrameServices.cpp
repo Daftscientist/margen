@@ -1803,6 +1803,7 @@ DocumentLoadFacts LocalFrameServices::committedLoadFacts(const Document& documen
             facts.hasCurrentDocumentLoader = true;
             facts.shouldOpenExternalURLsPolicy = documentLoader->shouldOpenExternalURLsPolicyToPropagate();
             facts.currentContentType = documentLoader->currentContentType();
+            facts.currentResponseMIMEType = documentLoader->responseMIMEType();
             facts.advancedPrivacyProtections = documentLoader->advancedPrivacyProtections();
         }
     }
