@@ -158,9 +158,15 @@ def build_dir_index(src):
 SKIP_TOKENS = {'WebCore', 'WTF', 'Style', 'Layout', 'LayoutIntegration', 'anonymous', 'namespace', 'void', 'auto', 'decltype', 'bool', 'int', 'unsigned', 'double', 'float', 'char', 'long', 'const', 'unsigned', 'short', 'operator', 'lambda', 'std', 'bmalloc', 'PAL', 'Internal', 'Detail', 'internal', 'detail'}
 
 
+GROUP_OVERRIDES = []
+
+
 def group_of(demangled, idx):
     """Attribute a symbol to a source directory. Template instantiations belong to the engine type they are
     instantiated over (WTF::Vector<WebCore::Foo>::append is Foo's), otherwise to the owning class."""
+    for pattern, directory in GROUP_OVERRIDES:
+        if pattern.search(demangled):
+            return directory
     s = demangled
     s = re.sub(r'^(non-virtual thunk to |virtual thunk to |vtable for |typeinfo for |typeinfo name for |guard variable for |construction vtable for |VTT for )', '', s)
     s = re.sub(r'^(?:[a-z_ ]+\)?[^(]*? )?(?=[A-Za-z_]+::)', '', s) if False else s
@@ -207,9 +213,19 @@ def main():
     ap.add_argument('--why', help='print the shortest dependency chain from the roots to the first symbol matching this regex')
     ap.add_argument('--seams', help='regex of symbols the component must NOT reach: repeatedly cut the last edge of the shortest path to one and list the cuts')
     ap.add_argument('--forbid-dirs', default='', help='additional forbidden group_of() directories, comma separated; also enables seam mode')
+    ap.add_argument('--group-override', action='append', default=[], metavar='REGEX=DIR', help='attribute matching symbols before directory inference (repeatable, first match wins)')
     ap.add_argument('--find', action='store_true', help='only list global symbols matching the roots')
     ap.add_argument('roots', nargs='+')
     a = ap.parse_args()
+
+    for override in a.group_override:
+        regex, separator, directory = override.rpartition('=')
+        if not separator or not regex or not directory:
+            ap.error('--group-override requires REGEX=DIR')
+        try:
+            GROUP_OVERRIDES.append((re.compile(regex), directory))
+        except re.error as error:
+            ap.error(f'invalid --group-override regex: {error}')
 
     idx_global = build_dir_index(a.src)
     if a.cache and os.path.exists(a.cache):
