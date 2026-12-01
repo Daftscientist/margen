@@ -1,0 +1,481 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Copyright (c) 2026 Margen contributors
+"""G5 per-TU compiler dependency/ownership audit and private link-graph driver.
+
+Mixed P0 candidates are measured as unfinished, never accepted as native stages.
+Report mode tolerates measured wrong edges; malformed, stale or empty input fails.
+"""
+import argparse
+import collections
+import concurrent.futures
+import csv
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import pickle
+import re
+import shlex
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+CORE = ROOT / 'webkit/Source/WebCore'
+DOC = ROOT / 'docs/cut'
+OUT = ROOT / 'build/closure/g5'
+SOURCES = {s: DOC / f'G5-native-{s}.sources' for s in ('rendertree', 'boxlayout')}
+CPP = {'.cpp', '.mm', '.c'}
+PAINT_HEADER = re.compile(r'^(?:PaintInfo|.*Painter|.*PaintScope|GraphicsContext.*|ImageBuffer.*|GraphicsLayer.*|NativeImage.*|PlatformDisplay.*|RenderLayerBacking|RenderLayerCompositor|GlyphDisplayListCache|AccessibilityRegionContext|TextShapingResultAndDisplayList)\.h$')
+COMPOSE = re.compile(r'WebCore::(?:Style::(?:TreeResolver|Resolver|Builder|BuilderState)|RenderTreeUpdater|StyleImageRenderer)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCore::(?:Style::(?:TreeResolver|Resolver|Builder|BuilderState)|RenderTreeUpdater|StyleImageRenderer)(?:$|[ <])')
+LAYOUT = re.compile(r'WebCore::(?:Layout|LayoutIntegration|InlineDisplay)::')
+
+
+def run(cmd, **kwargs):
+    p = subprocess.run([str(x) for x in cmd], text=True, capture_output=True, **kwargs)
+    if p.returncode:
+        raise ValueError(f'command failed ({p.returncode}): {shlex.join([str(x) for x in cmd])}: {p.stderr[-1800:]}')
+    return p.stdout
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + '.tmp')
+    tmp.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+    tmp.replace(path)
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_module(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def manifests():
+    result = {}
+    for stage, path in SOURCES.items():
+        lines = [l.split('#', 1)[0].strip() for l in path.read_text().splitlines()]
+        entries = [l for l in lines if l]
+        if not entries or not any(Path(p).suffix in CPP for p in entries):
+            raise ValueError(f'empty native source manifest: {path}')
+        if len(set(entries)) != len(entries):
+            raise ValueError(f'duplicate entries: {path}')
+        for entry in entries:
+            p = Path(entry)
+            if p.is_absolute() or '..' in p.parts or not (CORE / p).is_file():
+                raise ValueError(f'invalid/missing native input: {entry}')
+            if entry.startswith(('paint/', 'compose/')) or p.name == 'G5IntegratedStageRegistration.cpp':
+                raise ValueError(f'upper implementation in native manifest: {entry}')
+        result[stage] = entries
+    overlap = set(result['rendertree']) & set(result['boxlayout'])
+    if any(Path(p).suffix in CPP for p in overlap):
+        raise ValueError(f'duplicate native implementation owner: {sorted(overlap)}')
+    return result
+
+
+def ownership():
+    rows = list(csv.DictReader((DOC / 'G5-ownership.tsv').open(), delimiter='\t'))
+    owners = {}
+    for row in rows:
+        if row['path'] in owners:
+            raise ValueError('duplicate ownership: ' + row['path'])
+        owners[row['path']] = row['owner']
+    stages = {}
+    for path in sorted((DOC / 'g5').glob('*-stages.tsv')):
+        for row in csv.DictReader(path.open(), delimiter='\t'):
+            p = row['path']
+            owner = row['package']
+            if p not in owners or owners[p].lower() != owner.lower():
+                raise ValueError(f'unowned/foreign stage row: {p}: {owner}')
+            if row['stage'] not in {'rendertree', 'boxlayout', 'paint', 'compose', 'support', 'mixed'}:
+                raise ValueError(f'invalid stage: {row}')
+            re.compile(row['symbol_regex'])
+            if p in stages and path.name != 'p0-stages.tsv':
+                # Explicit family output replaces P0's unsplit inventory.
+                stages[p] = row
+            elif p not in stages:
+                stages[p] = row
+    current = {p.relative_to(CORE).as_posix() for top in ('rendering', 'layout') for p in (CORE / top).rglob('*') if p.is_file() and p.suffix in CPP | {'.h'}}
+    missing = current - owners.keys()
+    if missing:
+        raise ValueError('unclassified rendering/layout files: ' + ', '.join(sorted(missing)))
+    if set(owners) - stages.keys():
+        raise ValueError('ownership without stage: ' + ', '.join(sorted(set(owners) - stages.keys())))
+    return owners, stages
+
+
+def ninja_records(build):
+    if not (build / 'build.ninja').is_file():
+        raise ValueError('missing configured build graph: ' + str(build))
+    targets = {line.rsplit(': ', 1)[0] for line in run(['ninja', '-C', build, '-t', 'targets', 'all']).splitlines()}
+    records = {}
+    obj = None
+    for line in run(['ninja', '-C', build, '-t', 'deps']).splitlines():
+        if line and not line[0].isspace():
+            obj = line.split(': #deps', 1)[0]
+            if obj in targets:
+                records[obj] = []
+        elif line.startswith('    ') and obj in records:
+            p = Path(line.strip())
+            records[obj].append((p if p.is_absolute() else build / p).resolve())
+    if not records:
+        raise ValueError('empty active Ninja dependency records')
+    return records
+
+
+def source_name(path):
+    try:
+        return path.resolve().relative_to(CORE).as_posix()
+    except ValueError:
+        return None
+
+
+def compiled_ownership(build, owners, stages, records):
+    problems = []
+    bundles = []
+    seen = set()
+    for obj, deps in records.items():
+        inputs = sorted({n for d in deps if (n := source_name(d)) and Path(n).suffix in CPP})
+        relevant = [n for n in inputs if n.startswith(('rendering/', 'layout/'))]
+        if not relevant:
+            continue
+        for name in relevant:
+            if name not in owners or name not in stages:
+                raise ValueError(f'compiled source lacks exclusive package/stage: {name}')
+            seen.add(name)
+        assigned = {stages[n]['stage'] for n in relevant}
+        # The actual bundle is inspected, not attributed to every neighbor.
+        if len(assigned) > 1 or 'mixed' in assigned:
+            problems.append({'object': obj, 'inputs': inputs, 'stages': sorted(assigned)})
+        bundles.append({'object': obj, 'inputs': inputs})
+    if not seen:
+        raise ValueError('no active compiled rendering/layout source inputs')
+    return {'compiled_sources': len(seen), 'bundles': bundles, 'mixed_unified_inputs': problems}
+
+
+def compiler_flags(build):
+    # Use the configured tree's actual command, with no PCH/bundle inheritance.
+    data = json.loads(run(['ninja', '-C', build, '-t', 'compdb']))
+    candidates = [x for x in data if 'WebCore.dir/' in x.get('output', '') and str(x.get('file', '')).endswith('.cpp')]
+    if not candidates:
+        raise ValueError('no actual WebCore C++ compile command')
+    cmd = shlex.split(candidates[0]['command'])
+    if Path(cmd[0]).name == 'ccache': cmd.pop(0)
+    result = [cmd[0]]
+    i = 1
+    while i < len(cmd):
+        token = cmd[i]
+        if token in {'-o', '-c', '-MF', '-MT', '-MQ', '-include-pch'}:
+            i += 2; continue
+        if token in {'-MD', '-MMD', '-MP'}:
+            i += 1; continue
+        if token == '-Xclang' and i + 1 < len(cmd) and cmd[i+1] == '-include-pch':
+            i += 4; continue
+        result.append(token); i += 1
+    return result
+
+
+def header_mapper(build):
+    by_base = collections.defaultdict(list)
+    for p in CORE.rglob('*.h'): by_base[p.name].append(p)
+    cache = {}
+    def mapped(path):
+        path = (path if path.is_absolute() else build / path).resolve()
+        if not path.is_file():
+            raise ValueError('unresolved compiler dependency: ' + str(path))
+        direct = source_name(path)
+        if direct: return [direct]
+        if path.is_relative_to(build / 'WebCore/PrivateHeaders'):
+            if path not in cache:
+                matches = [p.relative_to(CORE).as_posix() for p in by_base[path.name] if digest(p) == digest(path)]
+                if not matches: raise ValueError('unmapped copied forwarding header: ' + str(path))
+                cache[path] = matches
+            return cache[path]
+        return []
+    return mapped
+
+
+def includes(args, mf=None, own=None, records=None):
+    mf = mf or manifests()
+    owners, stages = own or ownership()
+    build = (ROOT / args.build).resolve()
+    records = records or ninja_records(build)
+    coverage = compiled_ownership(build, owners, stages, records)
+    flags = compiler_flags(build)
+    mapper = header_mapper(build)
+    g1 = load_module(ROOT / 'scripts/check-layer-includes.py', 'g5_g1_data_policy')
+    data_policy = g1.load_allow(ROOT / 'scripts/layer-includes-allow.txt')
+    files = [(s,p) for s,paths in mf.items() for p in paths if not args.package or owners[p].lower() == args.package.lower()]
+    if not files:
+        raise ValueError('empty package/source selection: ' + str(args.package))
+    def classify(path, stage):
+        categories = []
+        if g1.forbidden(path, data_policy): categories.append('P')
+        p = Path(path)
+        if PAINT_HEADER.match(p.name) or any(t in p.parts for t in ('skia','displaylists','texmap','coordinated')) or stages.get(path,{}).get('stage')=='paint': categories.append('B')
+        if path.startswith('compose/') or 'RenderTreeUpdater' in p.name or p.name in {'StyleTreeResolver.h','StyleResolver.h','StyleBuilder.h','StyleBuilderState.h','StyleImageRenderer.h'}: categories.append('compose')
+        if stage == 'rendertree' and (path.startswith('layout/') or stages.get(path,{}).get('stage')=='boxlayout'): categories.append('L')
+        return categories
+    def scan(item):
+        stage, file = item
+        extra = ['-include','config.h'] if Path(file).suffix not in CPP else []
+        output = run(flags + extra + ['-MM','-MG','-w','-x','c++',CORE/file], cwd=build)
+        if ':' not in output: raise ValueError('incomplete dependency scan: '+file)
+        deps = shlex.split(output.replace('\\\n',' ').split(':',1)[1])
+        if not deps: raise ValueError('empty dependency scan: '+file)
+        names = {name for dep in deps for name in mapper(Path(dep))}
+        hidden_cpp = sorted(n for n in names if Path(n).suffix in CPP and n != file)
+        violations = {n:classify(n,stage) for n in sorted(names) if n != file and classify(n,stage)}
+        # Account for the entire vendored header closure, not just owned files.
+        return {'path':file, 'stage':stage, 'package':owners[file], 'mixed':stages[file]['stage']=='mixed', 'violations':violations, 'hidden_cpp_inputs':hidden_cpp, 'dependencies':sorted(names)}
+    result = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=int(os.environ.get('JOBS','3'))) as pool:
+        for row in pool.map(scan, files):
+            result.append(row)
+    counts = collections.Counter(cat for row in result for cats in row['violations'].values() for cat in cats)
+    package_counts = {}
+    for package in sorted({row['package'] for row in result}):
+        subset = [row for row in result if row['package']==package]
+        package_counts[package] = {'files':len(subset),'mixed':sum(row['mixed'] for row in subset),'pairs':sum(len(row['violations']) for row in subset)}
+    summary = {'files':result, 'scanned':len(result), 'violating_files':sum(bool(row['violations']) for row in result), 'pairs':sum(len(row['violations']) for row in result), 'categories':dict(counts), 'mixed_sources':sum(row['mixed'] for row in result), 'hidden_cpp_inputs':sum(len(row['hidden_cpp_inputs']) for row in result), 'packages':package_counts, 'coverage':coverage, 'compiler_flags_sha256':hashlib.sha256(shlex.join(flags).encode()).hexdigest()}
+    write_json(OUT / ('includes-'+(args.package or 'all')+'.json'), summary)
+    print(f"G5 per-TU includes: {summary['scanned']} files; {summary['pairs']} forbidden file/header pairs; {dict(counts)}; {summary['mixed_sources']} mixed inventory inputs",flush=True)
+    print('G5 package inventory: ' + json.dumps(package_counts, sort_keys=True),flush=True)
+    failed = bool(summary['pairs'] or summary['mixed_sources'] or summary['hidden_cpp_inputs'] or coverage['mixed_unified_inputs'])
+    return summary, failed
+
+
+def symbol_helpers():
+    # Existing tool has an unconditional main(). Load its helper definitions
+    # without invoking that CLI; no G1/G2 file/cache is changed.
+    source = (ROOT / 'scripts/symbol-closure.py').read_text()
+    head, sep, tail = source.rpartition('\nmain()')
+    if not sep or tail.strip(): raise ValueError('unsupported symbol-closure helper version')
+    module = {'__name__':'g5_symbol_helpers'}
+    exec(compile(head, str(ROOT/'scripts/symbol-closure.py'), 'exec'), module)
+    return module
+
+
+def graph_fingerprint(build, archives, paths):
+    return {'build':str(build), 'source':str(CORE.resolve()), 'scripts':{p.name:digest(p) for p in [Path(__file__), ROOT/'scripts/symbol-closure.py']}, 'archives':[[str(p),p.stat().st_size,p.stat().st_mtime_ns] for p in archives], 'objects':[[str(p),p.stat().st_size,p.stat().st_mtime_ns] for p in paths]}
+
+
+def validate_fresh(build, paths, records):
+    by_path = {(build / obj).resolve():deps for obj,deps in records.items()}
+    for path in paths:
+        if path not in by_path: raise ValueError('archive member missing active deps: '+str(path))
+        for dep in by_path[path]:
+            if not dep.is_file(): raise ValueError('missing object dependency: '+str(dep))
+            if dep.stat().st_mtime_ns > path.stat().st_mtime_ns:
+                raise ValueError(f'stale object {path}: newer dependency {dep}; rebuild first')
+
+
+def graph(build, records, helpers):
+    archives = [build/'lib'/name for name in ('libWebCore.a','libWTFGTK.a','libPAL.a','libbmalloc.a')]
+    paths = []
+    for archive in archives:
+        if not archive.is_file() or archive.stat().st_size == 0: raise ValueError('missing/empty archive: '+str(archive))
+        members = run(['ar','t',archive]).splitlines()
+        if not members: raise ValueError('empty archive members: '+str(archive))
+        for member in members:
+            options = [Path(member), archive.parent/member, build/member]
+            found = next((p.resolve() for p in options if p.is_file()),None)
+            if not found: raise ValueError(f'missing archive member {archive}: {member}')
+            paths.append(found)
+    validate_fresh(build, paths, records)
+    fingerprint = graph_fingerprint(build,archives,paths)
+    OUT.mkdir(parents=True,exist_ok=True)
+    provenance = OUT/'graph-provenance.json'; cache = OUT/'graph.pkl'
+    if not cache.is_file() or not provenance.is_file() or json.loads(provenance.read_text()) != fingerprint:
+        print(f'G5 graph: parsing {len(paths)} current objects',flush=True)
+        g = helpers['parse_objects']([str(p) for p in paths])
+        with cache.open('wb') as f: pickle.dump(g,f)
+        write_json(provenance,fingerprint)
+    else:
+        with cache.open('rb') as f: g=pickle.load(f)
+    if [str(p) for p in paths] != g['paths'] or not len(g['node_size']): raise ValueError('stale/empty graph cache')
+    return g, fingerprint
+
+
+def node_names(g, helpers):
+    names = {}
+    sections = []
+    ids = []
+    for n,name in enumerate(g['node_name']):
+        m = re.match(r'\.(?:text|rodata|data\.rel\.ro|data|bss|tbss|tdata)\.(?:unlikely\.|hot\.|startup\.)?(.+)',name)
+        if m:
+            sections.append(m[1]);ids.append(n)
+    names.update(zip(ids,helpers['demangle'](sections)))
+    all_globals = helpers['demangle'](g['name_list'])
+    for i,n in g['defs'].items(): names.setdefault(n,all_globals[i])
+    return names,all_globals
+
+
+def traverse(g, roots, init=False, forbidden=None, cap=6000):
+    forbidden = forbidden or (lambda n:False)
+    if not roots: raise ValueError('empty root selection')
+    if any(forbidden(n) for n in roots): raise ValueError('forbidden root (never silently discarded)')
+    seen=set(); pulled=set(); seams=set(); unresolved=set(); stack=list(roots)
+    while stack:
+        n=stack.pop()
+        if n in seen: continue
+        seen.add(n); obj=int(g['node_obj'][n])
+        if init and obj not in pulled:
+            pulled.add(obj)
+            for target in g['obj_init'].get(obj,[]):
+                if forbidden(target): seams.add((n,int(target)))
+                else: stack.append(int(target))
+        for ref in g['edges'].get(n,[]):
+            ref=int(ref); target=ref if ref>=0 else g['defs'].get(~ref)
+            if target is None: unresolved.add(~ref);continue
+            if forbidden(target): seams.add((n,target))
+            elif target not in seen: stack.append(target)
+        if len(seams)>=cap: raise ValueError('6000 seam cap reached; incomplete report')
+    return {'seen':seen,'seams':seams,'unresolved':unresolved,'bytes':sum(int(g['node_size'][n]) for n in seen)}
+
+
+def root_nodes(g, names, expressions, forbidden):
+    counts={}; roots=set()
+    for expression in expressions:
+        matches=[n for i,n in g['defs'].items() if re.search(expression,names[i])]
+        counts[expression]=len(matches)
+        if not matches: raise ValueError('required root has no matches: '+expression)
+        bad=[n for n in matches if forbidden(n)]
+        if bad: raise ValueError('forbidden root: '+expression)
+        roots.update(matches)
+    return sorted(roots),counts
+
+
+def link_gate(args):
+    build=(ROOT/args.build).resolve();mf=manifests();own=ownership();owners,stages=own
+    records=ninja_records(build); coverage=compiled_ownership(build,owners,stages,records)
+    h=symbol_helpers();g,provenance=graph(build,records,h);names,globals_=node_names(g,h)
+    p_rx=re.compile((DOC/'g5/p0-baseline-page-rx.txt').read_text().strip())
+    b_rx=re.compile((DOC/'g5/p0-baseline-paint-rx.txt').read_text().strip())
+    roots=json.loads((DOC/'g5/p0-baseline-roots.json').read_text())
+    # Exact per-object .cpp membership; never use basename group_of as an
+    # ownership proof. For unified objects, retain all candidate source owners.
+    inputs={}
+    for obj,deps in records.items():
+        inputs[str((build/obj).resolve())]=[n for p in deps if (n:=source_name(p)) and Path(n).suffix in CPP]
+    patterns=[(path,re.compile(row['symbol_regex']),row['stage']) for path,row in stages.items() if row['symbol_regex']!='.*']
+    def category(n, core=False):
+        name=names.get(n,g['node_name'][n]);cats=[]
+        if p_rx.search(name):cats.append('P')
+        if b_rx.search(name):cats.append('B')
+        if COMPOSE.search(name):cats.append('compose')
+        if core and LAYOUT.search(name):cats.append('L')
+        candidates=inputs.get(str(Path(g['paths'][int(g['node_obj'][n])]).resolve()),[])
+        for path,rx,stage in patterns:
+            if path in candidates and rx.search(name) and (stage in {'paint','compose'} or core and stage=='boxlayout'):
+                cats.append({'paint':'B','compose':'compose','boxlayout':'L'}[stage])
+        # A non-unified object has exact body ownership. A unified object is
+        # accepted only if every input has the same declared stage; mixed
+        # bundles remain explicit failures in coverage and include inventory.
+        assigned={stages[p]['stage'] for p in candidates if p in stages}
+        if len(assigned)==1 and all(p in stages for p in candidates):
+            stage=next(iter(assigned))
+            if stage in {'paint','compose'} or core and stage=='boxlayout':cats.append({'paint':'B','compose':'compose','boxlayout':'L'}[stage])
+        return sorted(set(cats))
+    results={};failed=False
+    for stage,legacy in [('rendertree','core'),('boxlayout','layout')]:
+        expr=roots[legacy].split('|^');expr=[expr[0]]+['^'+s for s in expr[1:]]
+        # Old roots remain for baseline comparison. Add all required actual
+        # native exports when that crate exists, and all its defined exports.
+        native=ROOT/'crates'/stage
+        if native.exists():
+            prefix='margen_render_tree_' if stage=='rendertree' else 'margen_box_layout_'
+            required=['create','update_style','inspect','release'] if stage=='rendertree' else ['attach','run','read_result','detach']
+            expr += ['^'+prefix+x+'$' for x in required]
+        roots_n,matches=root_nodes(g,globals_,expr,lambda n:bool(category(n,stage=='rendertree')))
+        plain=traverse(g,roots_n);initialized=traverse(g,roots_n,True)
+        cut=traverse(g,roots_n,True,lambda n:bool(category(n,stage=='rendertree')))
+        counts=collections.Counter(cat for _,n in cut['seams'] for cat in category(n,stage=='rendertree'))
+        undefined=sorted(globals_[i] for i in initialized['unresolved'] if p_rx.search(globals_[i]) or b_rx.search(globals_[i]) or COMPOSE.search(globals_[i]) or stage=='rendertree' and LAYOUT.search(globals_[i]))
+        results[stage]={'root_matches':matches,'plain_bytes':plain['bytes'],'init_plain_bytes':initialized['bytes'],'initializer_delta_bytes':initialized['bytes']-plain['bytes'],'after_cut_bytes':cut['bytes'],'seams':len(cut['seams']),'categories':dict(counts),'unresolved_upper':undefined,'native_present':native.exists(),'edges':[[names.get(s,g['node_name'][s]),names.get(t,g['node_name'][t]),category(t,stage=='rendertree')] for s,t in sorted(cut['seams'])]}
+        print(f"G5 {stage}: {plain['bytes']} plain bytes; {initialized['bytes']} init-aware bytes; {len(cut['seams'])} init-aware seams {dict(counts)}; native {'present' if native.exists() else 'not extracted'}",flush=True)
+        failed |= bool(cut['seams'] or undefined or not native.exists())
+    # Reproduce original numerical diagnostics alongside the stronger ownership
+    # audit. These are measurements, never a proof that simulated cuts exist.
+    legacy={}
+    for stage in ('core','layout'):
+        for label,forbidden,dirs in [('plain',None,None),('page',p_rx.pattern,None),('backend','('+p_rx.pattern+')|('+b_rx.pattern+')',None)]+([('layoutcut','('+p_rx.pattern+')|('+b_rx.pattern+')|WebCore::(Layout|LayoutIntegration|InlineDisplay)::','WebCore/layout')] if stage=='core' else []):
+            cmd=[sys.executable,ROOT/'scripts/symbol-closure.py','--build',build,'--src',ROOT/'webkit','--cache',OUT/'graph.pkl']
+            if forbidden:cmd+=['--seams',forbidden]
+            if dirs:cmd+=['--forbid-dirs',dirs]
+            output=run(cmd+[roots[stage]])
+            (OUT/f'{stage}-{label}.txt').write_text(output)
+            if re.search(r'6000 seams cut',output):raise ValueError('legacy seams exhausted cap')
+            if forbidden:
+                match=re.search(r'(\d+) seams cut;.*? ([0-9.]+) MB',output)
+                if not match:raise ValueError('incomplete legacy seam report')
+                legacy[stage+'-'+label]={'seams':int(match[1]),'after_cut_mb':float(match[2])}
+            else:
+                match=re.search(r'roots: (\d+) symbols; reachable:.*? ([0-9.]+) MB',output)
+                if not match or int(match[1])==0:raise ValueError('incomplete legacy plain report')
+                legacy[stage+'-'+label]={'root_matches':int(match[1]),'plain_mb':float(match[2])}
+    print('G5 original diagnostics: '+json.dumps(legacy,sort_keys=True),flush=True)
+    inc,inc_failed=includes(args,mf,own,records);failed |= inc_failed
+    # Native isolation must be supplied by an actual current-artifact audit.
+    isolation={}
+    for crate in ('rendertree','boxlayout'):
+        path=OUT/f'isolation-{crate}.json'
+        if (ROOT/'crates'/crate).exists():
+            if not path.exists():raise ValueError('native crate exists without current isolation audit: '+crate)
+            isolation[crate]=json.loads(path.read_text())
+            if isolation[crate].get('head')!=run(['git','-C',ROOT,'rev-parse','HEAD']).strip() or not isolation[crate].get('passed'):raise ValueError('stale/failed isolation audit: '+crate)
+            for artifact,sha in isolation[crate]['artifact_sha256'].items():
+                if not Path(artifact).is_file() or digest(Path(artifact))!=sha:raise ValueError('stale isolation artifact: '+artifact)
+        else:isolation[crate]={'status':'pending N1/N2; strict RED'}
+    # Prove no input changed while reports were produced.
+    if provenance != graph_fingerprint(build,[Path(x[0]) for x in provenance['archives']],[Path(x[0]) for x in provenance['objects']]):raise ValueError('graph changed during gate')
+    counts={'head':run(['git','-C',ROOT,'rev-parse','HEAD']).strip(),'provenance':provenance,'stages':results,'legacy':legacy,'includes':{k:v for k,v in inc.items() if k not in {'files','coverage'}},'coverage':coverage,'isolation':isolation,'passed':not failed}
+    write_json(OUT/'counts.json',counts)
+    print('G5 gate: '+('RED (measured unfinished cuts)' if failed else 'GREEN'),flush=True)
+    return 1 if failed and not args.report_only else 0
+
+
+def self_test():
+    # Critical fail-closed paths use tiny graphs and real compiler-owned shapes.
+    g={'node_obj':[0,1,1], 'node_size':[4,8,16], 'edges':{0:[1]}, 'defs':{}, 'obj_init':{1:[2]}}
+    assert traverse(g,[0])['bytes']==12
+    assert traverse(g,[0],True)['bytes']==28
+    assert traverse(g,[0],True,lambda n:n==2)['seams']=={(1,2)}
+    for roots,forbidden in [([],lambda n:False),([0],lambda n:n==0)]:
+        try:traverse(g,roots,True,forbidden)
+        except ValueError:pass
+        else:raise AssertionError('empty/forbidden roots accepted')
+    try:traverse(g,[0],True,lambda n:n==1,cap=1)
+    except ValueError:pass
+    else:raise AssertionError('incomplete seam cap accepted')
+    try:root_nodes(g,['unrelated'],['missing'],lambda n:False)
+    except ValueError:pass
+    else:raise AssertionError('missing root accepted')
+    print('G5 tooling unit checks GREEN: empty/missing/forbidden roots, init-only upper edge, cap exhaustion')
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--build',default=os.environ.get('BUILD_DIR','build/g1'))
+    ap.add_argument('--package')
+    ap.add_argument('--report-only',action='store_true')
+    ap.add_argument('--link-gate',action='store_true',help=argparse.SUPPRESS)
+    ap.add_argument('--self-test',action='store_true')
+    args=ap.parse_args()
+    try:
+        if args.self_test:self_test();return 0
+        if args.link_gate:return link_gate(args)
+        _,failed=includes(args)
+        return 1 if failed and not args.report_only else 0
+    except (ValueError,OSError,KeyError,json.JSONDecodeError,pickle.UnpicklingError) as error:
+        print('ERROR: '+str(error),file=sys.stderr);return 2
+
+
+if __name__=='__main__':sys.exit(main())

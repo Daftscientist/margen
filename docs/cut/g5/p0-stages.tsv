@@ -1,0 +1,832 @@
+package	path	stage	symbol_regex	evidence
+l1	layout/FormattingState.cpp	boxlayout	.*	exclusive owner
+l1	layout/FormattingState.h	boxlayout	.*	exclusive owner
+l1	layout/LayoutContext.cpp	boxlayout	.*	exclusive owner
+l1	layout/LayoutContext.h	boxlayout	.*	exclusive owner
+l1	layout/LayoutPhase.cpp	boxlayout	.*	exclusive owner
+l1	layout/LayoutPhase.h	boxlayout	.*	exclusive owner
+l1	layout/LayoutState.cpp	boxlayout	.*	exclusive owner
+l1	layout/LayoutState.h	boxlayout	.*	exclusive owner
+l1	layout/LayoutUnits.cpp	boxlayout	.*	exclusive owner
+l1	layout/LayoutUnits.h	boxlayout	.*	exclusive owner
+l1	layout/MarginTypes.h	boxlayout	.*	exclusive owner
+l1	layout/Verification.cpp	boxlayout	.*	exclusive owner
+l1	layout/floats/FloatAvoider.cpp	boxlayout	.*	exclusive owner
+l1	layout/floats/FloatAvoider.h	boxlayout	.*	exclusive owner
+l1	layout/floats/FloatingContext.cpp	boxlayout	.*	exclusive owner
+l1	layout/floats/FloatingContext.h	boxlayout	.*	exclusive owner
+l1	layout/floats/PlacedFloats.cpp	boxlayout	.*	exclusive owner
+l1	layout/floats/PlacedFloats.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/FormattingConstraints.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/FormattingContext.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/FormattingContext.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/FormattingGeometry.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/FormattingGeometry.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/FormattingQuirks.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/FormattingQuirks.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockFormattingContext.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockFormattingContext.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockFormattingGeometry.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockFormattingGeometry.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockFormattingQuirks.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockFormattingQuirks.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockFormattingState.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockFormattingState.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockLayoutState.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockMarginCollapse.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/BlockMarginCollapse.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/PrecomputedBlockMarginCollapse.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/tablewrapper/TableWrapperBlockFormattingContext.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/tablewrapper/TableWrapperBlockFormattingContext.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/tablewrapper/TableWrapperBlockFormattingQuirks.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/block/tablewrapper/TableWrapperBlockFormattingQuirks.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/flex/FlexFormattingContext.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/flex/FlexFormattingContext.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/flex/FlexFormattingUtils.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/flex/FlexFormattingUtils.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/AxisConstraint.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridAreaLines.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridFormattingContext.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridFormattingContext.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridItemRect.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridItemSizingFunctions.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridItemSizingFunctions.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridLayout.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridLayout.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridLayoutConstraints.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridLayoutState.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridLayoutUtils.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridLayoutUtils.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridSizeTypes.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/GridTypeAliases.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/ImplicitGrid.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/ImplicitGrid.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/PlacedGridItem.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/PlacedGridItem.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/TrackSizingAlgorithm.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/TrackSizingAlgorithm.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/TrackSizingFunctions.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/UnplacedGridItem.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/UnplacedGridItem.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/grid/UsedTrackSizes.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/AbstractLineBuilder.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/AbstractLineBuilder.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/AvailableLineWidthOverride.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineContentAligner.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineContentAligner.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineContentBreaker.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineContentBreaker.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineContentCache.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineContentConstrainer.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineContentConstrainer.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineFormattingConstraints.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineFormattingContext.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineFormattingContext.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineFormattingUtils.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineFormattingUtils.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineItem.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineItem.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineItemsBuilder.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineItemsBuilder.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLayoutState.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLevelBox.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLevelBoxInlines.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLine.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLine.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineBox.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineBox.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineBoxBuilder.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineBoxBuilder.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineBoxVerticalAligner.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineBoxVerticalAligner.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineBuilder.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineBuilder.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineLineTypes.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineQuirks.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineQuirks.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineRect.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineSoftLineBreakItem.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineTextItem.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/InlineTextItem.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/IntrinsicWidthHandler.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/IntrinsicWidthHandler.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/LineLayoutResult.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/RangeBasedLineBuilder.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/RangeBasedLineBuilder.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/TextOnlySimpleLineBuilder.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/TextOnlySimpleLineBuilder.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayBox.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayBoxInlines.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayContent.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayContent.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayContentBuilder.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayContentBuilder.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayLine.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayLineBuilder.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/display/InlineDisplayLineBuilder.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/invalidation/InlineDamage.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/invalidation/InlineInvalidation.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/invalidation/InlineInvalidation.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/ruby/RubyFormattingContext.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/ruby/RubyFormattingContext.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/text/TextBreakingPositionCache.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/text/TextBreakingPositionCache.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/text/TextBreakingPositionContext.h	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/text/TextUtil.cpp	boxlayout	.*	exclusive owner
+l2	layout/formattingContexts/inline/text/TextUtil.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingConstraints.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingContext.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingContext.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingGeometry.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingGeometry.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingQuirks.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingQuirks.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingState.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableFormattingState.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableGrid.cpp	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableGrid.h	boxlayout	.*	exclusive owner
+l1	layout/formattingContexts/table/TableLayout.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationBoxGeometryUpdater.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationBoxGeometryUpdater.h	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationBoxTreeUpdater.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationBoxTreeUpdater.h	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationCoverage.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationCoverage.h	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationFormattingContextLayout.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationFormattingContextLayout.h	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationUtils.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/LayoutIntegrationUtils.h	boxlayout	.*	exclusive owner
+l3	layout/integration/flex/LayoutIntegrationFlexLayout.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/flex/LayoutIntegrationFlexLayout.h	boxlayout	.*	exclusive owner
+l3	layout/integration/grid/LayoutIntegrationGridCoverage.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/grid/LayoutIntegrationGridCoverage.h	boxlayout	.*	exclusive owner
+l3	layout/integration/grid/LayoutIntegrationGridLayout.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/grid/LayoutIntegrationGridLayout.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorBox.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorBox.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorBoxInlines.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorBoxLegacyPath.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorBoxModernPath.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorBoxModernPathInlines.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorInlineBox.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorInlineBox.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorLineBox.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorLineBox.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorLineBoxInlines.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorLineBoxLegacyPath.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorLineBoxLegacyPathInlines.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorLineBoxModernPath.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorLogicalOrderTraversal.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorLogicalOrderTraversal.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorSVGTextBox.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorSVGTextBox.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorTextBox.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorTextBox.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/InlineIteratorTextBoxInlines.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/LayoutIntegrationInlineContent.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/LayoutIntegrationInlineContent.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/LayoutIntegrationInlineContentBuilder.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/LayoutIntegrationInlineContentBuilder.h	boxlayout	.*	exclusive owner
+G6	layout/integration/inline/LayoutIntegrationInlineContentPainter.cpp	paint	.*	exclusive owner
+G6	layout/integration/inline/LayoutIntegrationInlineContentPainter.h	paint	.*	exclusive owner
+l3	layout/integration/inline/LayoutIntegrationLineLayout.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/LayoutIntegrationLineLayout.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/LayoutIntegrationPagination.cpp	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/LayoutIntegrationPagination.h	boxlayout	.*	exclusive owner
+l3	layout/integration/inline/LineSelection.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/FormattingContextBoxIterator.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutBox.cpp	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutBox.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutBoxGeometry.cpp	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutBoxGeometry.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutBoxInlines.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutChildIterator.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutContainingBlockChainIterator.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutDescendantIterator.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutElementBox.cpp	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutElementBox.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutGeometryRect.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutInitialContainingBlock.cpp	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutInitialContainingBlock.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutInlineTextBox.cpp	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutInlineTextBox.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutIterator.h	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutTreeBuilder.cpp	boxlayout	.*	exclusive owner
+l1	layout/layouttree/LayoutTreeBuilder.h	boxlayout	.*	exclusive owner
+p0	paint/g5/p0/G5IntegratedStageRegistration.cpp	paint	.*	exclusive owner
+G6	rendering/AccessibilityRegionContext.cpp	paint	.*	exclusive owner
+G6	rendering/AccessibilityRegionContext.h	paint	.*	exclusive owner
+g	rendering/AncestorSubgridIterator.cpp	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/AncestorSubgridIterator.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/AutoTableLayout.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/AutoTableLayout.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/BackgroundPainter.cpp	paint	.*	exclusive owner
+G6	rendering/BackgroundPainter.h	paint	.*	exclusive owner
+b4	rendering/BaselineAlignment.cpp	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/BaselineAlignment.h	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/BaselineAlignmentInlines.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/BidiRun.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/BidiRun.h	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/BlockStepSizing.cpp	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/BlockStepSizing.h	mixed	.*	P0 inventory; not a completed source cut
+b2	rendering/BorderEdge.cpp	mixed	.*	P0 inventory; not a completed source cut
+b2	rendering/BorderEdge.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/BorderPainter.cpp	paint	.*	exclusive owner
+G6	rendering/BorderPainter.h	paint	.*	exclusive owner
+b2	rendering/BorderShape.cpp	mixed	.*	P0 inventory; not a completed source cut
+b2	rendering/BorderShape.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/BreakablePositions.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/BreakablePositions.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/CSSFilterRenderer.cpp	paint	.*	exclusive owner
+G6	rendering/CSSFilterRenderer.h	paint	.*	exclusive owner
+d	rendering/CSSValueKey.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/CaretRectComputation.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/CaretRectComputation.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/ClipRect.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/ClipRect.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/CompositingPolicy.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/CompositingTriggerFlags.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/ContentfulPaintChecker.cpp	paint	.*	exclusive owner
+G6	rendering/ContentfulPaintChecker.h	paint	.*	exclusive owner
+i1	rendering/CounterNode.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/CounterNode.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/DebugOverlayRegions.h	paint	.*	exclusive owner
+G6	rendering/EllipsisBoxPainter.cpp	paint	.*	exclusive owner
+G6	rendering/EllipsisBoxPainter.h	paint	.*	exclusive owner
+d	rendering/EventRegion.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/EventRegion.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/FixedTableLayout.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/FixedTableLayout.h	mixed	.*	P0 inventory; not a completed source cut
+b3	rendering/FloatingObjects.cpp	mixed	.*	P0 inventory; not a completed source cut
+b3	rendering/FloatingObjects.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/FrameView.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/FrameView.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/FrameViewHost.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/GapRects.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/GlyphDisplayListCache.cpp	paint	.*	exclusive owner
+G6	rendering/GlyphDisplayListCache.h	paint	.*	exclusive owner
+G6	rendering/GlyphDisplayListCacheRemoval.cpp	paint	.*	exclusive owner
+G6	rendering/GlyphDisplayListCacheRemoval.h	paint	.*	exclusive owner
+g	rendering/Grid.cpp	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/Grid.h	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/GridBaselineAlignment.cpp	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/GridBaselineAlignment.h	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/GridLayoutFunctions.cpp	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/GridLayoutFunctions.h	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/GridMasonryLayout.cpp	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/GridMasonryLayout.h	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/GridTrackSizingAlgorithm.cpp	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/GridTrackSizingAlgorithm.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestLocation.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestLocation.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestRequest.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestRequest.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestResult.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestResult.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestSource.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestingTransformState.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/HitTestingTransformState.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/ImageQualityController.cpp	paint	.*	exclusive owner
+G6	rendering/ImageQualityController.h	paint	.*	exclusive owner
+G6	rendering/InlineBoxPainter.cpp	paint	.*	exclusive owner
+G6	rendering/InlineBoxPainter.h	paint	.*	exclusive owner
+i2	rendering/InlineWalker.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/LayerAncestorClippingStack.cpp	paint	.*	exclusive owner
+G6	rendering/LayerAncestorClippingStack.h	paint	.*	exclusive owner
+d	rendering/LayerFragment.h	mixed	.*	P0 inventory; not a completed source cut
+h	rendering/LayerOverlapMap.cpp	mixed	.*	P0 inventory; not a completed source cut
+h	rendering/LayerOverlapMap.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LayoutDisallowedScope.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LayoutDisallowedScope.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LayoutRepainter.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LayoutRepainter.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LayoutScope.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LayoutScope.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/LayoutType.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineBox.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineBoxInlines.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineFlowBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineFlowBox.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineIterator.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineIterator.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineIteratorInlines.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineTextBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyInlineTextBox.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyLineLayout.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyLineLayout.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyRootInlineBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LegacyRootInlineBox.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LineClampUpdater.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LocalFrameViewBase.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LocalFrameViewBase.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LocalFrameViewLayoutContext.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/LocalFrameViewLayoutContext.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LogicalSelectionOffsetCaches.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/LogicalSelectionOffsetCachesInlines.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/MarkedText.cpp	paint	.*	exclusive owner
+G6	rendering/MarkedText.h	paint	.*	exclusive owner
+e	rendering/MotionPath.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/MotionPath.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/NinePieceImagePainter.cpp	paint	.*	exclusive owner
+G6	rendering/NinePieceImagePainter.h	paint	.*	exclusive owner
+f	rendering/OrderIterator.cpp	mixed	.*	P0 inventory; not a completed source cut
+f	rendering/OrderIterator.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/OutlinePainter.cpp	paint	.*	exclusive owner
+G6	rendering/OutlinePainter.h	paint	.*	exclusive owner
+h	rendering/OverlapTestRequestClient.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/Pagination.h	mixed	.*	P0 inventory; not a completed source cut
+h	rendering/PaintFrequencyTracker.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/PaintInfo.h	paint	.*	exclusive owner
+G6	rendering/PaintInfoInlines.h	paint	.*	exclusive owner
+G6	rendering/PaintPhase.h	paint	.*	exclusive owner
+e	rendering/PathOperation.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/PathOperation.h	mixed	.*	P0 inventory; not a completed source cut
+G4-P7	rendering/PlatformRenderTheme.h	compose	.*	exclusive owner
+d	rendering/PointerEventsHitRules.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/PointerEventsHitRules.h	mixed	.*	P0 inventory; not a completed source cut
+b3	rendering/PositionedLayoutConstraints.cpp	mixed	.*	P0 inventory; not a completed source cut
+b3	rendering/PositionedLayoutConstraints.h	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/ReferencedSVGResources.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/ReferencedSVGResources.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/RegionContext.cpp	paint	.*	exclusive owner
+G6	rendering/RegionContext.h	paint	.*	exclusive owner
+v	rendering/RelayoutScopeForScrollbarChange.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/RelayoutScopeForScrollbarChange.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderAncestorIterator.h	mixed	.*	P0 inventory; not a completed source cut
+b3	rendering/RenderBlock.cpp	mixed	.*	P0 inventory; not a completed source cut
+b3	rendering/RenderBlock.h	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/RenderBlockFlow.cpp	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/RenderBlockFlow.h	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/RenderBlockFlowInlines.h	mixed	.*	P0 inventory; not a completed source cut
+b3	rendering/RenderBlockInlines.h	mixed	.*	P0 inventory; not a completed source cut
+b1	rendering/RenderBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+b1	rendering/RenderBox.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/RenderBoxFragmentInfo.h	mixed	.*	P0 inventory; not a completed source cut
+b1	rendering/RenderBoxInlines.h	mixed	.*	P0 inventory; not a completed source cut
+b2	rendering/RenderBoxModelObject.cpp	mixed	.*	P0 inventory; not a completed source cut
+b2	rendering/RenderBoxModelObject.h	mixed	.*	P0 inventory; not a completed source cut
+b2	rendering/RenderBoxModelObjectInlines.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderButton.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderButton.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderChildIterator.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderCombineText.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderCombineText.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderCounter.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderCounter.h	mixed	.*	P0 inventory; not a completed source cut
+f	rendering/RenderDeprecatedFlexibleBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+f	rendering/RenderDeprecatedFlexibleBox.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderDescendantIterator.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderElement.cpp	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderElement.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderElementInlines.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderElementStyleInlines.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderFileUploadControl.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderFileUploadControl.h	mixed	.*	P0 inventory; not a completed source cut
+f	rendering/RenderFlexibleBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+f	rendering/RenderFlexibleBox.h	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderFragmentContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderFragmentContainer.h	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderFragmentContainerSet.cpp	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderFragmentContainerSet.h	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderFragmentedFlow.cpp	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderFragmentedFlow.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderGeometryMap.cpp	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderGeometryMap.h	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/RenderGrid.cpp	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/RenderGrid.h	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/RenderGridLayoutState.cpp	mixed	.*	P0 inventory; not a completed source cut
+g	rendering/RenderGridLayoutState.h	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderHighlight.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderHighlight.h	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderImage.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderImage.h	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderImageResource.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderImageResource.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderInline.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderInline.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderIterator.h	mixed	.*	P0 inventory; not a completed source cut
+h	rendering/RenderLayer.cpp	mixed	.*	P0 inventory; not a completed source cut
+h	rendering/RenderLayer.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/RenderLayerBacking.cpp	paint	.*	exclusive owner
+G6	rendering/RenderLayerBacking.h	paint	.*	exclusive owner
+G6	rendering/RenderLayerBackingSVGAdditions.cpp	paint	.*	exclusive owner
+G6	rendering/RenderLayerCompositor.cpp	paint	.*	exclusive owner
+G6	rendering/RenderLayerCompositor.h	paint	.*	exclusive owner
+G6	rendering/RenderLayerFilters.cpp	paint	.*	exclusive owner
+G6	rendering/RenderLayerFilters.h	paint	.*	exclusive owner
+h	rendering/RenderLayerInlines.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderLayerModelObject.cpp	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderLayerModelObject.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderLayerModelObjectInlines.h	mixed	.*	P0 inventory; not a completed source cut
+h	rendering/RenderLayerSVGAdditions.cpp	mixed	.*	P0 inventory; not a completed source cut
+h	rendering/RenderLayerSVGAdditions.h	mixed	.*	P0 inventory; not a completed source cut
+h	rendering/RenderLayerSVGAdditionsInlines.h	mixed	.*	P0 inventory; not a completed source cut
+q	rendering/RenderLayerScrollableArea.cpp	mixed	.*	P0 inventory; not a completed source cut
+q	rendering/RenderLayerScrollableArea.h	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/RenderLayoutState.cpp	mixed	.*	P0 inventory; not a completed source cut
+b4	rendering/RenderLayoutState.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderLineBoxList.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderLineBoxList.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderLineBreak.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderLineBreak.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderListBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderListBox.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderListItem.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderListItem.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderListMarker.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderListMarker.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderMenuList.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderMenuList.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderMeter.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderMeter.h	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderMultiColumnFlow.cpp	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderMultiColumnFlow.h	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderMultiColumnSet.cpp	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderMultiColumnSet.h	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderMultiColumnSpannerPlaceholder.cpp	mixed	.*	P0 inventory; not a completed source cut
+m	rendering/RenderMultiColumnSpannerPlaceholder.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderObject.cpp	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderObject.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderObjectDocument.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderObjectEnums.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderObjectInlines.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderObjectNode.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderObjectStyle.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/RenderOverflow.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderProgress.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderProgress.h	mixed	.*	P0 inventory; not a completed source cut
+a2	rendering/RenderPtr.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderQuote.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderQuote.h	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderReplaced.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderReplaced.h	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderReplica.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderReplica.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderScrollbar.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderScrollbar.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderScrollbarPart.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderScrollbarPart.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/RenderScrollbarTheme.cpp	paint	.*	exclusive owner
+G6	rendering/RenderScrollbarTheme.h	paint	.*	exclusive owner
+c2	rendering/RenderSearchField.cpp	mixed	.*	P0 inventory; not a completed source cut
+c2	rendering/RenderSearchField.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/RenderSelection.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/RenderSelection.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/RenderSelectionGeometry.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/RenderSelectionGeometry.h	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderSlider.cpp	mixed	.*	P0 inventory; not a completed source cut
+c1	rendering/RenderSlider.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTable.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTable.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableCaption.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableCaption.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableCell.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableCell.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableCellInlines.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableCol.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableCol.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableInlines.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableRow.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableRow.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableRowInlines.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableSection.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableSection.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/RenderTableSectionInlines.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderText.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderText.h	mixed	.*	P0 inventory; not a completed source cut
+c2	rendering/RenderTextControl.cpp	mixed	.*	P0 inventory; not a completed source cut
+c2	rendering/RenderTextControl.h	mixed	.*	P0 inventory; not a completed source cut
+c2	rendering/RenderTextControlMultiLine.cpp	mixed	.*	P0 inventory; not a completed source cut
+c2	rendering/RenderTextControlMultiLine.h	mixed	.*	P0 inventory; not a completed source cut
+c2	rendering/RenderTextControlSingleLine.cpp	mixed	.*	P0 inventory; not a completed source cut
+c2	rendering/RenderTextControlSingleLine.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderTextFragment.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderTextFragment.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderTextInlines.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderTextLineBoxes.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/RenderTextLineBoxes.h	mixed	.*	P0 inventory; not a completed source cut
+G4-P7	rendering/RenderTheme.cpp	compose	.*	exclusive owner
+G4-P7	rendering/RenderTheme.h	compose	.*	exclusive owner
+d	rendering/RenderTreeAsText.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/RenderTreeAsText.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderTreeMutationDisallowedScope.cpp	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderTreeMutationDisallowedScope.h	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderTreeOrder.cpp	mixed	.*	P0 inventory; not a completed source cut
+a1	rendering/RenderTreeOrder.h	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderVTTCue.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderVTTCue.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/RenderView.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/RenderView.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/RenderViewTransitionCapture.cpp	paint	.*	exclusive owner
+G6	rendering/RenderViewTransitionCapture.h	paint	.*	exclusive owner
+e	rendering/RenderWidget.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderWidget.h	mixed	.*	P0 inventory; not a completed source cut
+e	rendering/RenderWidgetInlines.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/RepaintRectCalculation.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/ScrollAnchoringController.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/ScrollAnchoringController.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/ScrollRectToVisibleOptions.h	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/ScrollbarUpdateScope.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/ScrollbarUpdateScope.h	mixed	.*	P0 inventory; not a completed source cut
+q	rendering/ScrollingNodeLayers.h	mixed	.*	P0 inventory; not a completed source cut
+q	rendering/ScrollingNodeRegistry.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/StyledMarkedText.cpp	paint	.*	exclusive owner
+G6	rendering/StyledMarkedText.h	paint	.*	exclusive owner
+v	rendering/SubtreeScrollbarChangesState.cpp	mixed	.*	P0 inventory; not a completed source cut
+v	rendering/SubtreeScrollbarChangesState.h	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/TableLayout.cpp	mixed	.*	P0 inventory; not a completed source cut
+t	rendering/TableLayout.h	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/TextAutoSizing.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/TextAutoSizing.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/TextBoxPainter.cpp	paint	.*	exclusive owner
+G6	rendering/TextBoxPainter.h	paint	.*	exclusive owner
+d	rendering/TextBoxSelectableRange.h	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/TextBoxTrimmer.cpp	mixed	.*	P0 inventory; not a completed source cut
+i1	rendering/TextBoxTrimmer.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/TextDecorationPainter.cpp	paint	.*	exclusive owner
+G6	rendering/TextDecorationPainter.h	paint	.*	exclusive owner
+G6	rendering/TextPaintStyle.cpp	paint	.*	exclusive owner
+G6	rendering/TextPaintStyle.h	paint	.*	exclusive owner
+G6	rendering/TextPainter.cpp	paint	.*	exclusive owner
+G6	rendering/TextPainter.h	paint	.*	exclusive owner
+d	rendering/TransformOperationData.cpp	mixed	.*	P0 inventory; not a completed source cut
+d	rendering/TransformOperationData.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/TransformPaintScope.h	paint	.*	exclusive owner
+d	rendering/VisibleRectContext.h	mixed	.*	P0 inventory; not a completed source cut
+G4-P7	rendering/adwaita/RenderThemeAdwaita.cpp	compose	.*	exclusive owner
+G4-P7	rendering/adwaita/RenderThemeAdwaita.h	compose	.*	exclusive owner
+i2	rendering/line/BreakingContext.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/LineBreaker.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/LineBreaker.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/LineInfo.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/LineInfo.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/LineInlineHeaders.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/LineWidth.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/LineWidth.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/TrailingObjects.cpp	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/TrailingObjects.h	mixed	.*	P0 inventory; not a completed source cut
+i2	rendering/line/WordTrailingSpace.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/playstation/RenderThemePlayStation.cpp	paint	.*	exclusive owner
+G6	rendering/playstation/RenderThemePlayStation.h	paint	.*	exclusive owner
+l1	rendering/shapes/BoxLayoutShape.cpp	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/BoxLayoutShape.h	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/LayoutShape.cpp	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/LayoutShape.h	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/PolygonLayoutShape.cpp	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/PolygonLayoutShape.h	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/RasterLayoutShape.cpp	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/RasterLayoutShape.h	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/RectangleLayoutShape.cpp	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/RectangleLayoutShape.h	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/ShapeInterval.h	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/ShapeOutsideInfo.cpp	mixed	.*	P0 inventory; not a completed source cut
+l1	rendering/shapes/ShapeOutsideInfo.h	mixed	.*	P0 inventory; not a completed source cut
+p0	rendering/stage/BoxLayoutNativeAPI.h	boxlayout	.*	exclusive owner
+p0	rendering/stage/LayoutAttachment.h	rendertree	.*	exclusive owner
+p0	rendering/stage/RenderCompositingClient.h	rendertree	.*	exclusive owner
+p0	rendering/stage/RenderControlMetrics.h	rendertree	.*	exclusive owner
+p0	rendering/stage/RenderInvalidationClient.h	rendertree	.*	exclusive owner
+p0	rendering/stage/RenderLayoutClient.h	rendertree	.*	exclusive owner
+p0	rendering/stage/RenderPaintClient.h	rendertree	.*	exclusive owner
+p0	rendering/stage/RenderStageServices.cpp	rendertree	.*	exclusive owner
+p0	rendering/stage/RenderStageServices.h	rendertree	.*	exclusive owner
+p0	rendering/stage/RenderTreeNativeAPI.h	rendertree	.*	exclusive owner
+G2-R	rendering/style/AutosizeStatus.cpp	support	.*	exclusive owner
+G2-R	rendering/style/AutosizeStatus.h	support	.*	exclusive owner
+G2-R	rendering/style/BorderData.cpp	support	.*	exclusive owner
+G2-R	rendering/style/BorderData.h	support	.*	exclusive owner
+G2-R	rendering/style/BorderValue.cpp	support	.*	exclusive owner
+G2-R	rendering/style/BorderValue.h	support	.*	exclusive owner
+G2-R	rendering/style/CollapsedBorderValue.h	support	.*	exclusive owner
+G2-R	rendering/style/CounterDirectives.h	support	.*	exclusive owner
+G2-R	rendering/style/GridArea.cpp	support	.*	exclusive owner
+G2-R	rendering/style/GridArea.h	support	.*	exclusive owner
+G2-R	rendering/style/GridSpan.cpp	support	.*	exclusive owner
+G2-R	rendering/style/GridSpan.h	support	.*	exclusive owner
+G2-R	rendering/style/OutlineValue.cpp	support	.*	exclusive owner
+G2-R	rendering/style/OutlineValue.h	support	.*	exclusive owner
+G2-R	rendering/style/PositionTryOrder.cpp	support	.*	exclusive owner
+G2-R	rendering/style/PositionTryOrder.h	support	.*	exclusive owner
+G2-R	rendering/style/RenderStyleConstants.cpp	support	.*	exclusive owner
+G2-R	rendering/style/RenderStyleConstants.h	support	.*	exclusive owner
+G2-R	rendering/style/StyleContentAlignmentData.cpp	support	.*	exclusive owner
+G2-R	rendering/style/StyleContentAlignmentData.h	support	.*	exclusive owner
+G2-R	rendering/style/StyleSelfAlignmentData.cpp	support	.*	exclusive owner
+G2-R	rendering/style/StyleSelfAlignmentData.h	support	.*	exclusive owner
+s1a	rendering/svg/RenderSVGBlock.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGBlock.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGBlockInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGEllipse.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGEllipse.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGForeignObject.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGForeignObject.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGGradientStop.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGGradientStop.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGGradientStopInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGHiddenContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGHiddenContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGImage.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGImage.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGInline.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGInline.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGInlineInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGInlineText.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGInlineText.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGModelObject.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGModelObject.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGModelObjectInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGPath.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGPath.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGRect.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGRect.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceClipper.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceClipper.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceClipperInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceFilter.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceFilter.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceFilterInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceFilterPrimitive.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceFilterPrimitive.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceGradient.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceGradient.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceGradientInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceLinearGradient.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceLinearGradient.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceLinearGradientInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceMarker.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceMarker.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceMarkerInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceMasker.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceMasker.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceMaskerInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourcePaintServer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourcePaintServer.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourcePattern.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourcePattern.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourcePatternInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceRadialGradient.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceRadialGradient.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/RenderSVGResourceRadialGradientInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGRoot.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGRoot.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGShape.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGShape.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGShapeInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGTSpan.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGTSpan.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGText.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGText.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGTextPath.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/RenderSVGTextPath.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGTransformableContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGTransformableContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGViewportContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/RenderSVGViewportContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGBoundingBoxComputation.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGBoundingBoxComputation.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGContainerLayout.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGContainerLayout.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGInlineFlowBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGInlineFlowBox.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGInlineTextBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGInlineTextBox.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGInlineTextBoxInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGLayerTransformUpdater.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGMarkerData.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/SVGPaintServerHandling.h	mixed	.*	P0 inventory; not a completed source cut
+s1b	rendering/svg/SVGPaintServerHandlingInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGPathFromElement.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGPathFromElement.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGRenderSupport.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGRenderSupport.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGRenderTreeAsText.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGRenderTreeAsText.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGRenderingContext.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGRenderingContext.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGRootInlineBox.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGRootInlineBox.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGSubpathData.h	mixed	.*	P0 inventory; not a completed source cut
+G6	rendering/svg/SVGTextBoxPainter.cpp	paint	.*	exclusive owner
+G6	rendering/svg/SVGTextBoxPainter.h	paint	.*	exclusive owner
+s1c	rendering/svg/SVGTextChunk.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextChunk.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextChunkBuilder.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextChunkBuilder.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextFragment.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutAttributes.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutAttributes.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutAttributesBuilder.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutAttributesBuilder.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutEngine.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutEngine.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutEngineBaseline.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutEngineBaseline.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutEngineSpacing.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextLayoutEngineSpacing.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextMetrics.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextMetrics.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextMetricsBuilder.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextMetricsBuilder.h	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextQuery.cpp	mixed	.*	P0 inventory; not a completed source cut
+s1c	rendering/svg/SVGTextQuery.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGTransformComputation.h	mixed	.*	P0 inventory; not a completed source cut
+s1a	rendering/svg/SVGVisitedRendererTracking.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGEllipse.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGEllipse.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGForeignObject.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGForeignObject.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGHiddenContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGHiddenContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGImage.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGImage.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGModelObject.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGModelObject.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGModelObjectInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGPath.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGPath.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGRect.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGRect.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResource.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResource.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceClipper.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceClipper.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceClipperInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceContainerInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceFilter.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceFilter.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceFilterInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceFilterPrimitive.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceFilterPrimitive.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceGradient.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceGradient.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceGradientInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceLinearGradientInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceMarker.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceMarker.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceMarkerInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceMasker.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceMasker.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceMaskerInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourcePattern.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourcePattern.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceRadialGradientInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceSolidColor.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/LegacyRenderSVGResourceSolidColor.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGRoot.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGRoot.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGShape.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGShape.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGShapeInlines.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGTransformableContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGViewportContainer.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2a	rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/SVGResources.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/SVGResources.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/SVGResourcesCache.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/SVGResourcesCache.h	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/SVGResourcesCycleSolver.cpp	mixed	.*	P0 inventory; not a completed source cut
+s2b	rendering/svg/legacy/SVGResourcesCycleSolver.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilder.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilder.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderBlock.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderBlock.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderBlockFlow.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderBlockFlow.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderFirstLetter.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderFirstLetter.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderFormControls.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderFormControls.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderInline.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderInline.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderList.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderList.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderMultiColumn.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderMultiColumn.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderRuby.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderRuby.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderSVG.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderSVG.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderTable.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreeBuilderTable.h	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreePosition.cpp	mixed	.*	P0 inventory; not a completed source cut
+u	rendering/updating/RenderTreePosition.h	mixed	.*	P0 inventory; not a completed source cut
+G4	rendering/updating/RenderTreeUpdater.cpp	compose	.*	exclusive owner
+G4	rendering/updating/RenderTreeUpdater.h	compose	.*	exclusive owner
+G4	rendering/updating/RenderTreeUpdaterGeneratedContent.cpp	compose	.*	exclusive owner
+G4	rendering/updating/RenderTreeUpdaterGeneratedContent.h	compose	.*	exclusive owner
+G4	rendering/updating/RenderTreeUpdaterViewTransition.cpp	compose	.*	exclusive owner
+G4	rendering/updating/RenderTreeUpdaterViewTransition.h	compose	.*	exclusive owner

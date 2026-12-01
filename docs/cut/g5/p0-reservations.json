@@ -1,0 +1,39 @@
+{
+  "G3": [
+    "dom/",
+    "html/",
+    "svg/",
+    "animation/",
+    "rendering/updating/ElementRendererFactory.*",
+    "rendering/NodeRendererInlines.h",
+    "rendering/DocumentRenderState.*"
+  ],
+  "G4": [
+    "rendering/updating/RenderTreeUpdater*",
+    "rendering/anchors/G4*",
+    "rendering/style-inputs/",
+    "rendering/style-images/G4StyleImageClient*",
+    "rendering/line/G4InlineTextBoxStyle*",
+    "rendering/grid/G4GridPositionsResolver*",
+    "compose/"
+  ],
+  "G6": [
+    "platform/graphics/",
+    "platform/image-decoders/",
+    "layout/integration/inline/InlineContentPainter.*",
+    "rendering/svg/SVGTextBoxPainter.*"
+  ],
+  "G1-Z-D": [
+    "rendering/InteractionRegion.h",
+    "rendering/InlineRunAndOffset.h",
+    "rendering/RenderedPosition.*"
+  ],
+  "G2-R": [
+    "rendering/style/"
+  ],
+  "G4-P7 -> G6": [
+    "rendering/RenderTheme.{h,cpp}",
+    "rendering/RenderThemeAdwaita.{h,cpp}",
+    "rendering/PlatformRenderTheme.h"
+  ]
+}
