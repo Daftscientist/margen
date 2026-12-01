@@ -62,12 +62,16 @@ class StyleSheetContentsClient : public AbstractCanMakeCheckedPtr {
 public:
     virtual ~StyleSheetContentsClient() = default;
     virtual bool hasOwner() const = 0;
+    // Owner and document host must exist. Callers return silently when false,
+    // before URL resolution and the cycle check, at the old document/host guard.
+    virtual bool canRequestImports() const = 0;
     virtual URL completeURLForImport(const String&) const = 0;
     virtual bool isSameOriginRequest(const URL&) const = 0;
     virtual void reportStyleSheetNotParsed(StyleSheetRejection, const URL&) = 0;
     virtual bool ownerSheetLoaded() = 0;
     virtual void notifyLoadedSheetAndAllCriticalSubresources(bool errorOccurred) = 0;
     virtual void startLoadingDynamicSheet() = 0;
+    // Call only after canRequestImports() succeeds; null means the request failed.
     // Remove the previous client after constructing the request, at the original call position.
     virtual RefPtr<CSSImportFetch> requestImport(URL&&, const CSSImportRequest&, CSSImportFetchClient&, CSSImportFetch* previousFetch = nullptr) = 0;
 };

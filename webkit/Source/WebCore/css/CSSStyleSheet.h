@@ -63,6 +63,7 @@ class CSSStyleSheet final : public StyleSheet, public CanMakeSingleThreadWeakPtr
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<CSSStyleSheet>);
     bool hasOwner() const final;
+    bool canRequestImports() const final;
     URL completeURLForImport(const String&) const final;
     bool isSameOriginRequest(const URL&) const final;
     void reportStyleSheetNotParsed(StyleSheetRejection, const URL&) final;

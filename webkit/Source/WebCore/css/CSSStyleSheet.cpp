@@ -661,6 +661,12 @@ URL CSSStyleSheet::completeURLForImport(const String& value) const
     return owner ? owner->document().encodingParseURL(value) : URL { };
 }
 
+bool CSSStyleSheet::canRequestImports() const
+{
+    RefPtr owner = ownerNode();
+    return owner && owner->document().host();
+}
+
 bool CSSStyleSheet::isSameOriginRequest(const URL& url) const
 {
     RefPtr owner = ownerNode();
