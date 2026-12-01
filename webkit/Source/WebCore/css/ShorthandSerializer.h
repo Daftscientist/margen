@@ -75,7 +75,7 @@ private:
 
     unsigned NODELETE length() const { return m_shorthand.length(); }
     Longhand NODELETE longhand(unsigned index) const { return { longhandProperty(index), longhandValue(index) }; }
-    CSSPropertyID longhandProperty(unsigned index) const;
+    CSSPropertyID NODELETE longhandProperty(unsigned index) const { return m_shorthand.properties()[index]; }
     CSSValue& longhandValue(unsigned index) const;
 
     unsigned longhandIndex(unsigned index, CSSPropertyID) const;

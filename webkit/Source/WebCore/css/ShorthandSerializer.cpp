@@ -59,11 +59,6 @@
 
 namespace WebCore {
 
-inline CSSPropertyID NODELETE ShorthandSerializerBase::longhandProperty(unsigned index) const
-{
-    return m_shorthand.properties()[index];
-}
-
 inline CSSValue& NODELETE ShorthandSerializerBase::longhandValue(unsigned index) const
 {
     return *m_longhandValues[index];
