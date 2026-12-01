@@ -25,6 +25,7 @@
 
 #pragma once
 #include <WebCore/AXNotificationSink.h>
+#include <WebCore/EditableRootWalk.h>
 
 #include <WebCore/AXAnnouncementTypes.h>
 #include <WebCore/AXObjectTypes.h>
@@ -284,7 +285,7 @@ struct DeferredNotificationData {
 };
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(AXObjectCache);
-class AXObjectCache final : public AXNotificationSink, public CanMakeCheckedPtr<AXObjectCache>
+class AXObjectCache final : public AXNotificationSink, public TextControlClassifier, public CanMakeCheckedPtr<AXObjectCache>
     , public AXTreeStore<AXObjectCache> {
     WTF_MAKE_NONCOPYABLE(AXObjectCache);
     WTF_MAKE_TZONE_ALLOCATED(AXObjectCache);
@@ -585,7 +586,9 @@ public:
     static bool shouldServeInitialCachedFrame();
 #endif
 
-    const Element* rootAXEditableElement(const Node*) final;
+    const Element* rootAXEditableElement(const Node*);
+    TextControlClassifier& editableRootTextControlClassifier() final { return *this; }
+    bool isEditableRootTextControl(const Element& element) final { return elementIsTextControl(element); }
     bool elementIsTextControl(const Element&);
 
     AccessibilityObject* objectForID(const AXID id) const { return m_objects.get(id); }

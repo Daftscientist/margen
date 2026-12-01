@@ -24,6 +24,7 @@ class IntRect;
 class Document; class Element; class HTMLDetailsElement; class HTMLElement; class HTMLInputElement; class HTMLSelectElement;
 class HTMLSlotElement; class HTMLTextFormControlElement; class Node; class QualifiedName; class RenderBlockFlow;
 class RenderElement; class RenderObject; class RenderText; class RenderWidget; class Widget; struct AriaNotifyOptions;
+class TextControlClassifier;
 namespace Style { class ComputedStyle; enum class Change : uint8_t; struct Difference; }
 
 enum class PostTarget { Element, ObservableParent };
@@ -51,7 +52,9 @@ public:
     // style changes
     virtual void onStyleChange(Element&, OptionSet<Style::Change>, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle) = 0;
     virtual void onStyleChange(RenderText&, Style::Difference, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle) = 0;
-    virtual const Element* rootAXEditableElement(const Node*) = 0;
+    // HasEditableAXRole editing policy (U4): the DOM walks ancestors (EditableRootWalk.h); the cache
+    // supplies only the text-control classifier.
+    virtual TextControlClassifier& editableRootTextControlClassifier() = 0;
 
     // attributes, relations, state
     virtual void deferAttributeChangeIfNeeded(Element&, const QualifiedName&, const AtomString& oldValue, const AtomString& newValue) = 0;
