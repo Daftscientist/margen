@@ -42,11 +42,13 @@ template class CachedResourceSlot<CachedCSSStyleSheet>;
 
 CachedImage* cachedImage(const CSSResourceSlot& slot)
 {
+    RELEASE_ASSERT(slot.kind() == CSSResourceSlot::ResourceKind::Image);
     return static_cast<const CachedResourceSlot<CachedImage>&>(slot).resource();
 }
 
 CachedFont* cachedFont(const CSSResourceSlot& slot)
 {
+    RELEASE_ASSERT(slot.kind() == CSSResourceSlot::ResourceKind::Font);
     return static_cast<const CachedResourceSlot<CachedFont>&>(slot).resource();
 }
 
@@ -57,6 +59,7 @@ public:
         return adoptRef(*new CachedCSSImportFetch(resource, client));
     }
     ~CachedCSSImportFetch() { unregisterClient(); }
+    ResourceKind kind() const final { return ResourceKind::ImportFetch; }
     void ref() const final { RefCounted<CachedCSSImportFetch>::ref(); }
     void deref() const final { RefCounted<CachedCSSImportFetch>::deref(); }
     URL url() const final { return m_resource->url(); }

@@ -24,9 +24,11 @@
 #include <WebCore/CSSResourceSlot.h>
 #include <WebCore/CachedResourceHandle.h>
 #include <wtf/RefCounted.h>
+#include <type_traits>
 
 namespace WebCore {
 class CachedImage;
+class CachedCSSStyleSheet;
 class CachedFont;
 class Document;
 class CSSImportFetch;
@@ -45,13 +47,24 @@ public:
     {
         return m_resource && handler(*m_resource);
     }
+    ResourceKind kind() const final
+    {
+        if constexpr (std::is_same_v<T, CachedImage>)
+            return ResourceKind::Image;
+        else if constexpr (std::is_same_v<T, CachedFont>)
+            return ResourceKind::Font;
+        else {
+            static_assert(std::is_same_v<T, CachedCSSStyleSheet>);
+            return ResourceKind::StyleSheet;
+        }
+    }
     T* resource() const { return m_resource.get(); }
 private:
     explicit CachedResourceSlot(const CachedResourceHandle<T>& resource) : m_resource(resource) { }
     CachedResourceHandle<T> m_resource;
 };
 
-// Slots passed to these helpers must be CachedResourceSlot<CachedImage/Font> respectively.
+// A slot of the wrong kind is a release assertion failure.
 CachedImage* cachedImage(const CSSResourceSlot&);
 CachedFont* cachedFont(const CSSResourceSlot&);
 RefPtr<CSSImportFetch> requestCSSImport(Document&, URL&&, const CSSImportRequest&, CSSImportFetchClient&, CSSImportFetch* previousFetch = nullptr);

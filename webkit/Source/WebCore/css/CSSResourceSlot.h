@@ -29,7 +29,10 @@ class CachedResource;
 
 class CSSResourceSlot : public AbstractRefCounted {
 public:
+    enum class ResourceKind : uint8_t { Image, Font, StyleSheet, ImportFetch };
+
     virtual ~CSSResourceSlot() = default;
+    virtual ResourceKind kind() const = 0;
     virtual bool traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>&) const = 0;
 };
 
