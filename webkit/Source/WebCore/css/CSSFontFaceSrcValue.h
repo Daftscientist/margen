@@ -25,19 +25,14 @@
 
 #pragma once
 
+#include "CSSResourceSlot.h"
 #include "CSSURL.h"
 #include "CSSValue.h"
-#include "CachedResourceHandle.h"
-#include "ResourceLoaderOptions.h"
 #include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
 #include <wtf/Vector.h>
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
-
-class CachedFont;
-class FontLoadRequest;
-class ScriptExecutionContext;
 
 // The element that a local() source value was synthesized for: an SVG <font-face> that describes its
 // parent <font> element. SVGFontFaceElement is the only implementer; the font runtime (CSSFontFace)
@@ -117,7 +112,15 @@ public:
     static Ref<CSSFontFaceSrcResourceValue> create(CSS::URL, String format, Vector<FontTechnology>&&);
 
     bool isEmpty() const { return m_location.specified.isEmpty(); }
-    RefPtr<FontLoadRequest> fontLoadRequest(ScriptExecutionContext&, bool isInitiatingElementInUserAgentShadowTree);
+
+    const CSS::URL& location() const LIFETIME_BOUND { return m_location; }
+    const String& format() const LIFETIME_BOUND { return m_format; }
+    const Vector<FontTechnology>& technologies() const LIFETIME_BOUND { return m_technologies; }
+
+    // The loaded font, set by the font runtime (CSSFontFace) once a request produced a cached font.
+    // Null until then; a failed or non-cached request leaves it null, so the next request retries.
+    CSSResourceSlot* resourceSlot() const { return m_resourceSlot.get(); }
+    void setResourceSlot(Ref<CSSResourceSlot>&& slot) { m_resourceSlot = WTF::move(slot); }
 
     String customCSSText(const CSS::SerializationContext&) const;
     bool customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>&) const;
@@ -130,7 +133,7 @@ private:
     CSS::URL m_location;
     String m_format;
     Vector<FontTechnology> m_technologies;
-    CachedResourceHandle<CachedFont> m_cachedFont;
+    RefPtr<CSSResourceSlot> m_resourceSlot;
 };
 
 } // namespace WebCore
