@@ -26,6 +26,7 @@
 #pragma once
 
 #include "CompositeEditCommand.h"
+#include "EditingStyle.h"
 #include "HTMLElement.h"
 #include "WritingDirection.h"
 
@@ -128,10 +129,6 @@ private:
     IsInlineElementToRemoveFunction m_isInlineElementToRemoveFunction { nullptr };
 };
 
-enum ShouldStyleAttributeBeEmpty { AllowNonEmptyStyleAttribute, StyleAttributeShouldBeEmpty };
-bool isEmptyFontTag(const Element*, ShouldStyleAttributeBeEmpty = StyleAttributeShouldBeEmpty);
-bool isLegacyAppleStyleSpan(const Node*);
-bool isStyleSpanOrSpanWithOnlyStyleAttribute(const Element&);
 Ref<HTMLElement> createStyleSpanElement(Document&);
 
 } // namespace WebCore

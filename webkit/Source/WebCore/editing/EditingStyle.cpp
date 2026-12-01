@@ -27,7 +27,6 @@
 #include "config.h"
 #include "EditingStyle.h"
 
-#include "ApplyStyleCommand.h"
 #include "ContainerNodeInlines.h"
 #include "CSSColorValue.h"
 #include "CSSComputedStyleDeclaration.h"
@@ -43,17 +42,14 @@
 #include "CSSValuePool.h"
 #include "ColorSerialization.h"
 #include "EditingInlines.h"
-#include "Editor.h"
 #include "ElementInlines.h"
 #include "FilterOperations.h"
-#include "FrameDestructionObserverInlines.h"
 #include "FontCache.h"
 #include "FontCascade.h"
 #include "HTMLFontElement.h"
 #include "HTMLInterchange.h"
 #include "HTMLNames.h"
 #include "HTMLSpanElement.h"
-#include "LocalFrameInlines.h"
 #include "MutableStyleProperties.h"
 #include "Node.h"
 #include "NodeTraversal.h"
@@ -1250,15 +1246,6 @@ void EditingStyle::prepareToApplyAt(const Position& position, ShouldPreserveWrit
     }
 }
 
-void EditingStyle::mergeTypingStyle(Document& document)
-{
-    RefPtr<EditingStyle> typingStyle = document.frame()->selection().typingStyle();
-    if (!typingStyle || typingStyle == this)
-        return;
-
-    mergeStyle(protect(typingStyle->style()).get(), CSSPropertyOverrideMode::OverrideValues);
-}
-
 void EditingStyle::mergeInlineStyleOfElement(StyledElement& element, CSSPropertyOverrideMode mode, PropertiesToInclude propertiesToInclude)
 {
     RefPtr inlineStyle = element.inlineStyle();
@@ -1901,7 +1888,7 @@ static void reconcileTextDecorationProperties(MutableStyleProperties& style)
         style.removeProperty(CSSPropertyTextDecoration);
 }
 
-StyleChange::StyleChange(EditingStyle* style, const Position& position)
+StyleChange::StyleChange(EditingStyle* style, const Position& position, std::optional<bool> shouldStyleWithCSSValue)
     : m_applyBold(false)
     , m_applyItalic(false)
     , m_applyUnderline(false)
@@ -1910,7 +1897,7 @@ StyleChange::StyleChange(EditingStyle* style, const Position& position)
     , m_applySuperscript(false)
 {
     RefPtr document = position.deprecatedNode() ? &position.deprecatedNode()->document() : 0;
-    if (!style || style->isEmpty() || !document || !document->frame())
+    if (!style || style->isEmpty() || !document || !shouldStyleWithCSSValue)
         return;
 
     RefPtr node = position.containerNode();
@@ -1923,7 +1910,7 @@ StyleChange::StyleChange(EditingStyle* style, const Position& position)
     Ref mutableStyle = style->style() ? getPropertiesNotIn(*protect(style->style()), computedStyle) : MutableStyleProperties::create();
 
     reconcileTextDecorationProperties(mutableStyle.get());
-    bool shouldStyleWithCSS = document->editor().shouldStyleWithCSS();
+    bool shouldStyleWithCSS = *shouldStyleWithCSSValue;
     if (!shouldStyleWithCSS)
         extractTextStyles(*document, mutableStyle.get(), computedStyle.useFixedFontDefaultSize());
 
@@ -2160,6 +2147,52 @@ RefPtr<CSSValue> backgroundColorInEffect(Node* node)
             return value;
     }
     return nullptr;
+}
+
+static String& styleSpanClassString()
+{
+    static NeverDestroyed<String> styleSpanClassString = String::fromLatin1(AppleStyleSpanClass);
+    return styleSpanClassString;
+}
+
+bool isLegacyAppleStyleSpan(const Node* node)
+{
+    RefPtr spanElement = dynamicDowncast<HTMLSpanElement>(node);
+    return spanElement && spanElement->attributeWithoutSynchronization(HTMLNames::classAttr) == styleSpanClassString();
+}
+
+bool hasNoAttributeOrOnlyStyleAttribute(const StyledElement& element, ShouldStyleAttributeBeEmpty shouldStyleAttributeBeEmpty)
+{
+    if (!element.hasAttributes())
+        return true;
+
+    unsigned matchedAttributes = 0;
+    if (element.attributeWithoutSynchronization(HTMLNames::classAttr) == styleSpanClassString())
+        matchedAttributes++;
+    if (element.hasAttribute(HTMLNames::styleAttr) && (shouldStyleAttributeBeEmpty == AllowNonEmptyStyleAttribute
+        || !element.inlineStyle() || element.inlineStyle()->isEmpty()))
+        matchedAttributes++;
+
+    ASSERT(matchedAttributes <= element.attributeCount());
+    return matchedAttributes == element.attributeCount();
+}
+
+bool isStyleSpanOrSpanWithOnlyStyleAttribute(const Element& element)
+{
+    RefPtr spanElement = dynamicDowncast<HTMLSpanElement>(element);
+    return spanElement && hasNoAttributeOrOnlyStyleAttribute(*spanElement, AllowNonEmptyStyleAttribute);
+}
+
+bool isSpanWithoutAttributesOrUnstyledStyleSpan(const Element& element)
+{
+    RefPtr spanElement = dynamicDowncast<HTMLSpanElement>(element);
+    return spanElement && hasNoAttributeOrOnlyStyleAttribute(*spanElement, StyleAttributeShouldBeEmpty);
+}
+
+bool isEmptyFontTag(const Element* element, ShouldStyleAttributeBeEmpty shouldStyleAttributeBeEmpty)
+{
+    RefPtr fontElement = dynamicDowncast<HTMLFontElement>(element);
+    return fontElement && hasNoAttributeOrOnlyStyleAttribute(*fontElement, shouldStyleAttributeBeEmpty);
 }
 
 }
