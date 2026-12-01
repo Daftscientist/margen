@@ -138,6 +138,11 @@ std::optional<unsigned> LengthResolutionContext::siblingIndex() const
     return protect(styleBuilderState())->siblingIndex();
 }
 
+double LengthResolutionContext::resolveCalcMixWeight(const CSSCalc::CalcMix::Item::Weight& weight) const
+{
+    return Style::toStyle(weight, *protect(styleBuilderState())).value;
+}
+
 std::optional<double> LengthResolutionContext::randomBaseValue(const CSSCalc::Random::Sharing& sharing) const
 {
     if (!styleBuilderState())

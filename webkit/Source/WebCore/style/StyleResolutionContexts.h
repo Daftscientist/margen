@@ -57,6 +57,10 @@ public:
     virtual BuilderState* styleBuilderState() const { return nullptr; }
     const FontCascade& fontCascadeForFontUnits(const CSSToLengthConversionData&) const;
 
+    bool hasStyle() const final { return style(); }
+    bool hasRootStyle() const final { return rootStyle(); }
+    bool hasRenderView() const final { return renderView(); }
+    bool hasContainerUnitElement() const final { return elementForContainerUnitResolution(); }
     float usedZoom() const final;
     bool evaluationTimeZoomEnabled() const final;
     double resolveNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const final;
@@ -66,6 +70,7 @@ public:
     bool hasBuilderState() const final;
     std::optional<unsigned> siblingCount() const final;
     std::optional<unsigned> siblingIndex() const final;
+    double resolveCalcMixWeight(const CSSCalc::CalcMix::Item::Weight&) const final;
     std::optional<double> randomBaseValue(const CSSCalc::Random::Sharing&) const final;
     std::optional<double> evaluateAnchor(const CSSCalc::Anchor&, const CSSCalc::EvaluationOptions&) const final;
     std::optional<double> evaluateAnchorSize(const CSSCalc::AnchorSize&, const CSSCalc::EvaluationOptions&) const final;
