@@ -1,0 +1,43 @@
+# G3 markdom source manifest (paths relative to webkit/Source/WebCore), drafted by G3 P0.
+# html/parser/** without the htmlparse tokenizer files (HTMLTokenizer, HTMLEntityParser, HTMLEntitySearch,
+# HTMLParserIdioms: crates/htmlparse), xml/parser/**, xml/XMLErrors.*. There is no DOMParser in this tree.
+html/parser/AtomHTMLToken.h
+html/parser/HTMLConstructionSite.cpp
+html/parser/HTMLConstructionSite.h
+html/parser/HTMLDocumentParser.cpp
+html/parser/HTMLDocumentParser.h
+html/parser/HTMLDocumentParserFastPath.cpp
+html/parser/HTMLDocumentParserFastPath.h
+html/parser/HTMLElementStack.cpp
+html/parser/HTMLElementStack.h
+html/parser/HTMLEntityTable.h
+html/parser/HTMLFormattingElementList.cpp
+html/parser/HTMLFormattingElementList.h
+html/parser/HTMLInputStream.h
+html/parser/HTMLMetaCharsetParser.cpp
+html/parser/HTMLMetaCharsetParser.h
+html/parser/HTMLNameCache.cpp
+html/parser/HTMLNameCache.h
+html/parser/HTMLParserOptions.cpp
+html/parser/HTMLParserOptions.h
+html/parser/HTMLParserScheduler.cpp
+html/parser/HTMLParserScheduler.h
+html/parser/HTMLParserScriptingFlagPolicy.h
+html/parser/HTMLSrcsetParser.cpp
+html/parser/HTMLSrcsetParser.h
+html/parser/HTMLStackItem.h
+html/parser/HTMLToken.h
+html/parser/HTMLTreeBuilder.cpp
+html/parser/HTMLTreeBuilder.h
+html/parser/InputStreamPreprocessor.h
+html/parser/MarkupTokenizerInlines.h
+html/parser/NestingLevelIncrementer.h
+html/parser/TextDocumentParser.cpp
+html/parser/TextDocumentParser.h
+xml/parser/XMLDocumentParser.cpp
+xml/parser/XMLDocumentParser.h
+xml/parser/XMLDocumentParserLibxml2.cpp
+xml/parser/XMLDocumentParserScope.cpp
+xml/parser/XMLDocumentParserScope.h
+xml/XMLErrors.cpp
+xml/XMLErrors.h
