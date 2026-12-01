@@ -48,7 +48,6 @@ class RenderView;
 class WeakPtrImplWithEventTargetData;
 
 namespace Style {
-class BuilderState;
 class ComputedStyle;
 }
 
@@ -61,9 +60,7 @@ public:
     explicit CSSToLengthConversionData(const CSSResolutionContext&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
     CSSToLengthConversionData(const CSSResolutionContext&, Ref<const RefCountedCSSResolutionContext>&&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
 
-    // Transitional style-side paths, removed after P2 adopts the factories.
-    // This is used during style building. The 'zoom' property is taken into account.
-    CSSToLengthConversionData(const Style::ComputedStyle&, Style::BuilderState&);
+    // Transitional style-side path, removed after P2 adopts the factory.
     // This constructor ignores the `zoom` property.
     CSSToLengthConversionData(const Style::ComputedStyle&, const Style::ComputedStyle* rootStyle, const Style::ComputedStyle* parentStyle, const RenderView*, const Element* elementForContainerUnitResolution = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
 
