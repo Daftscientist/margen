@@ -74,6 +74,9 @@ public:
 
     void scheduleStartAnimation();
 
+    SVGDocument* svgDocument() const final;
+    RefPtr<Image> createForContainer(const FloatSize&, float, const URL&) final;
+
     Page* internalPage() { return m_page.get(); }
     WEBCORE_EXPORT RefPtr<SVGSVGElement> rootElement() const;
 

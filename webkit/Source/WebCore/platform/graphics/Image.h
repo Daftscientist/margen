@@ -42,6 +42,7 @@ namespace WebCore {
 
 class AffineTransform;
 class Document;
+class SVGDocument;
 class FloatPoint;
 class FloatSize;
 class FragmentedSharedBuffer;
@@ -93,6 +94,10 @@ public:
 
     WEBCORE_EXPORT static Image& nullImage();
     bool isNull() const { return size().isEmpty(); }
+
+    // SVG page details stay behind the image interface. Other image types have no isolated document.
+    virtual SVGDocument* svgDocument() const { return nullptr; }
+    virtual RefPtr<Image> createForContainer(const FloatSize&, float, const URL&) { return nullptr; }
 
     virtual void setContainerSize(const FloatSize&) { }
     virtual bool usesContainerSize() const { return false; }

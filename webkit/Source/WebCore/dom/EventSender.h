@@ -135,7 +135,8 @@ template<typename T, typename WeakPtrImpl> void EventSender<T, WeakPtrImpl>::dis
         if (!weakSender)
             continue;
         auto sender = std::exchange(weakSender, nullptr);
-        if (!page || (sender->document().host() && sender->document().host()->isAssociatedWithPage(page)))
+        auto* pageHost = sender->document().pageHost();
+        if (!page || (pageHost && pageHost->isAssociatedWithPage(page)))
             sender->dispatchPendingEvent(this, eventType);
         else
             dispatchEventSoon(*sender, eventType);

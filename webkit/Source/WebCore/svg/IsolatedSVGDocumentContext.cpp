@@ -28,11 +28,8 @@
 
 #include "CachedImage.h"
 #include "Document.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
-#include "Page.h"
+#include "Image.h"
 #include "SVGDocument.h"
-#include "SVGImage.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -61,16 +58,8 @@ IsolatedSVGDocumentContext::~IsolatedSVGDocumentContext()
 
 SVGDocument* IsolatedSVGDocumentContext::document() const
 {
-    RefPtr svgImage = dynamicDowncast<SVGImage>(protect(*m_cachedImage)->image());
-    if (!svgImage)
-        return nullptr;
-
-    RefPtr page = svgImage->internalPage();
-    if (!page)
-        return nullptr;
-
-    RefPtr localMainFrame = page->localMainFrame();
-    return localMainFrame ? dynamicDowncast<SVGDocument>(localMainFrame->document()) : nullptr;
+    RefPtr image = protect(*m_cachedImage)->image();
+    return image ? image->svgDocument() : nullptr;
 }
 
 void IsolatedSVGDocumentContext::imageChanged(CachedImage*, const IntRect*)
