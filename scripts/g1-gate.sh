@@ -21,7 +21,16 @@ PAGE="WebCore::($CLASSES)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCor
 # boundary code, so their internal calls are not counted as separate cuts (PR #11 review, re-baselined
 # g1-css STOP at 355 on 8762bca9).
 STOP='WebCore::(CachedResource|CachedImage|CachedCSSStyleSheet|CachedFont|CachedSVGDocument|CachedXSLStyleSheet|CachedRawResource|CachedResourceHandleBase|MemoryCache|SubresourceLoader|ResourceLoader|LoaderStrategy|PlatformStrategies|CachedCSSImportFetch|CachedResourceSlot<[^>]*>)::|WebCore::(requestCSSImport|cachedImage|cachedFont)\(WebCore::'
-export G1_PAGE_REGEX="$PAGE" G1_STOP_REGEX="$STOP"
+# Explicit exception (lead decision 2026-12-01, decision row in docs/cut/G1-data-headers.md, "G1 gate exceptions"):
+# rendering/AccessibilityRegionContext.{h,cpp} is a paint-time render class. It reaches the accessibility tree only through
+# AXNotificationSink (virtual calls) and no page runtime, but its name matches Accessibility[A-Za-z]*. The CLASSES pattern is not
+# narrowed; edges INTO this one class are reported as "exempt" instead of PAGE. The exemption is conditional: the extra seams run
+# g1-axregion below roots the closure at the class with the exempt name removed from the forbidden set, and the check fails if any
+# page cut has a source inside the class. Z-D keeps this block during the gate sync.
+EXEMPT='^(?:(?:vtable for|typeinfo (?:name )?for|VTT for) )?WebCore::AccessibilityRegionContext(?:::|$|[ <])'
+CLASSES_NOAX="${CLASSES/Accessibility\[A-Za-z\]\*/Accessibility(?!RegionContext\\b)[A-Za-z]*}"
+PAGE_NOAX="WebCore::($CLASSES_NOAX)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCore::($CLASSES_NOAX)(?:$|[ <])|WebCore::SettingsBase::[A-Za-z0-9_]*Changed\("
+export G1_PAGE_REGEX="$PAGE" G1_STOP_REGEX="$STOP" G1_EXEMPT_REGEX="$EXEMPT" G1_PAGE_NOAX_REGEX="$PAGE_NOAX"
 # The generic seam helper shares this cache across builds. Rebuild once from the
 # selected parity tree; never measure another worktree or yesterday's objects.
 rm -f build/closure/graph.pkl
@@ -29,6 +38,8 @@ scripts/seams.sh g1-dom '^WebCore::Document::create|^WebCore::HTMLDocumentParser
 scripts/seams.sh g1-style '^WebCore::Document::updateStyleIfNeeded|^WebCore::Style::Resolver::styleForElement|^WebCore::Style::TreeResolver::resolve|^WebCore::MediaQueryEvaluator::evaluate' "($PAGE)|($STOP)"
 scripts/seams.sh g1-render '^WebCore::LocalFrameViewLayoutContext::layout\(|^WebCore::RenderView::layout\(|^WebCore::RenderLayer::paint\(|^WebCore::RenderLayerCompositor::updateCompositingLayers|^WebCore::RenderTreeUpdater::commit' "($PAGE)|($STOP)"
 scripts/seams.sh g1-css '^WebCore::CSSParser::parseStyleSheet\(|^WebCore::CSSParser::parseValue\(' "($PAGE)|($STOP)"
+# Evidence for the AccessibilityRegionContext exception: its own closure, with the class itself no longer a stop node.
+scripts/seams.sh g1-axregion '^WebCore::AccessibilityRegionContext::|^vtable for WebCore::AccessibilityRegionContext' "($PAGE_NOAX)"
 status=0
 python3 - "$REPORT" <<'PY' || status=$?
 import collections
@@ -39,12 +50,27 @@ import re
 import sys
 page = re.compile(os.environ['G1_PAGE_REGEX'])
 stop = re.compile(os.environ['G1_STOP_REGEX'])
+exempt = re.compile(os.environ['G1_EXEMPT_REGEX'])
+page_noax = re.compile(os.environ['G1_PAGE_NOAX_REGEX'])
 assert not page.search('WebCore::AXNotificationSink::accessibilityEnabled()')
 assert not page.search('WebCore::LocalFrameViewBase::~LocalFrameViewBase()')
 assert page.search('vtable for WebCore::LocalFrameServices')
 assert not page.search('vtable for WebCore::AXNotificationSink')
 assert page.search('WebCore::SettingsBase::fooChanged()')
 assert page.search('WebCore::LocalFrameServices::ref()')
+# The Accessibility* class pattern stays as it is; the one exempt class is a separate, explicit rule.
+assert page.search('WebCore::AccessibilityRegionContext::takeBounds(WebCore::RenderBox const&, WebCore::LayoutPoint)')
+assert exempt.search('WebCore::AccessibilityRegionContext::takeBounds(WebCore::RenderBox const&, WebCore::LayoutPoint)')
+assert exempt.search('vtable for WebCore::AccessibilityRegionContext')
+assert page.search('WebCore::AccessibilityObject::foo()')
+assert not exempt.search('WebCore::AccessibilityObject::foo()')
+assert not exempt.search('WebCore::AccessibilityRegionContextOther::foo()')
+assert not exempt.search('WebCore::Page::paint(WebCore::AccessibilityRegionContext&)')
+assert not exempt.search('WebCore::Page::paint(WebCore::AccessibilityRegionContext const&)')
+# The proof run's regex differs from PAGE only for the exempt class.
+assert not page_noax.search('WebCore::AccessibilityRegionContext::takeBounds(WebCore::RenderBox const&, WebCore::LayoutPoint)')
+assert page_noax.search('WebCore::AccessibilityObject::foo()')
+assert page_noax.search('WebCore::Page::~Page()')
 result = {}
 failed = False
 for component in ['dom', 'style', 'render', 'css']:
@@ -53,12 +79,24 @@ for component in ['dom', 'style', 'render', 'css']:
     if 'seams (component symbol -> foreign symbol):' not in text:
         raise SystemExit(f'ERROR: incomplete seam report: {source}')
     targets = [line.split('  ->  ', 1)[1] for line in text.splitlines() if '  ->  ' in line]
-    forbidden = [target for target in targets if page.search(target)]
+    exempted = [target for target in targets if page.search(target) and exempt.search(target)]
+    forbidden = [target for target in targets if page.search(target) and not exempt.search(target)]
     stops = collections.Counter(match[1] for target in targets if (match := stop.search(target)))
-    result[component] = {'page': len(forbidden), 'stop': dict(stops)}
-    print(f'G1 {component}: {len(forbidden)} PAGE cuts; {sum(stops.values())} STOP cuts {dict(stops)}')
+    result[component] = {'page': len(forbidden), 'exempt': len(exempted), 'stop': dict(stops)}
+    print(f'G1 {component}: {len(forbidden)} PAGE cuts ({len(exempted)} exempt AccessibilityRegionContext edges not counted); {sum(stops.values())} STOP cuts {dict(stops)}')
     if component != 'css' and forbidden:
         failed = True
+# The exception holds only while the class is page-free: no page cut may start inside it.
+axregion = Path('build/closure/seams-g1-axregion.txt')
+axtext = axregion.read_text()
+if 'seams (component symbol -> foreign symbol):' not in axtext:
+    raise SystemExit(f'ERROR: incomplete seam report: {axregion}')
+inside = [line.strip() for line in axtext.splitlines() if '  ->  ' in line and exempt.search(line.split('  ->  ', 1)[0].strip())]
+print(f'G1 axregion: {len(inside)} PAGE cuts start inside AccessibilityRegionContext' + (' (exception INVALID)' if inside else ' (exception holds)'))
+for line in inside:
+    print('  ' + line)
+if inside:
+    failed = True
 Path('build/closure/g1-counts.json').write_text(json.dumps(result, indent=2) + '\n')
 print('G1 link gate: ' + ('RED' if failed else 'GREEN'))
 if failed and sys.argv[1] != '1':

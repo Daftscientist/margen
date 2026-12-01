@@ -365,6 +365,14 @@ Unused page includes in the `.cpp` of allowed headers. They compile Page, LocalF
 - `platform/CaptionPreferencesDelegate.h:30` includes `page/CaptionUserPreferences.h` (guard: `HAVE(MEDIA_ACCESSIBILITY_FRAMEWORK)`)
 - `platform/CaretAnimator.cpp:31` includes `page/PageInlines.h`
 
+## G1 gate exceptions
+
+One class is exempt from the link gate's PAGE count. The `Accessibility[A-Za-z]*` class pattern in `scripts/g1-gate.sh` is not narrowed (lead decision, 2026-12-01); the exception is a separate, explicit rule (`EXEMPT` in the gate), and it is conditional (see the evidence column).
+
+| Class | File | Decision | Reason | Evidence | Owner |
+|---|---|---|---|---|---|
+| `WebCore::AccessibilityRegionContext` (`::takeBounds`, `::onPaint`, `::~AccessibilityRegionContext`, vtable and typeinfo) | `rendering/AccessibilityRegionContext.{h,cpp}` | exempt from PAGE (reclassified as a render-layer paint class) | It is a `RegionContext` subclass that the painters (`InlineBoxPainter`, `InlineContentPainter`, `RenderBlock`, `RenderListMarker`, `RenderReplaced`, `RenderTable`, `RenderTableRow`, `RenderTableSection`, `TextBoxPainter`) fill during paint. It gathers paint geometry and hands it to the accessibility cache only through `AXNotificationSink::onPaint` (virtual) via `Document::ensureAXSink()`. The `.cpp` includes only `AXNotificationSink.h`, `LocalFrameViewBase.h` and render headers. It matches the gate's name pattern only by its prefix. | Closure rooted at every member and the vtable (`symbol-closure.py --seams` with the gate's PAGE regex minus this class, 2026-12-01 on `6859cff2`): 24 PAGE cuts, none with a source inside the class; the sources are `Document::*` (18, Z3), `Style::CachedImage`/`Style::CrossfadeImage`/`CachedImage` (5) and `createPotentialAccessControlRequest` (2), all owned elsewhere. `symbol-closure.py --why` from the members reaches a page class only through `RenderView::documentRect` → … → `Style::CrossfadeImage::image` → `SVGImageForContainer` (Z-C), never through a body of the class. The gate re-checks this on every run (`g1-axregion` seams run, "exception INVALID" and a red link gate if any page cut starts inside the class). The 9 edges into `takeBounds` (one per painter listed above) drop out of the PAGE count of every component. | Z-A introduced it; Z-D keeps it during the gate sync |
+
 ## Other findings
 
 - `dom/Quirks.cpp` (P8) includes `ElementTargetingTypes.h`, which needs `PositionType` from `RenderStyleConstants.h`. At the crate split, `Quirks` must not depend on the targeting types, or the type moves to `cssstyle`.
