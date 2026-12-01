@@ -103,7 +103,9 @@ struct CSSParserContext {
     // Settings, those affecting properties.
     CSSPropertySettings propertySettings;
 
+    CSSParserContext() = default;
     CSSParserContext(CSSParserMode, const URL& baseURL = URL());
+    // Transitional DOM-side wrappers. G2 Z removes these after protected callers migrate.
     WEBCORE_EXPORT CSSParserContext(const Document&);
     CSSParserContext(const Document&, const URL& baseURL, ASCIILiteral charset = ""_s);
     CSSParserContext(const Settings&);

@@ -23,6 +23,11 @@
 
 #include "config.h"
 #include "StyledElement.h"
+#include "Settings.h"
+#include "OriginAccessPatterns.h"
+#include "DocumentSecurityOrigin.h"
+#include "DocumentQuirks.h"
+#include "CSSParserContextForDocument.h"
 
 #include "AttributeChangeInvalidation.h"
 #include "CSSComputedStyleDeclaration.h"
@@ -54,6 +59,104 @@
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
+
+CSSParserContext makeCSSParserContext(const Settings& settings)
+{
+    CSSParserContext result;
+    result.mode = HTMLStandardMode;
+    result.useSystemAppearance = settings.useSystemAppearance();
+    result.counterStyleAtRuleImageSymbolsEnabled = settings.cssCounterStyleAtRuleImageSymbolsEnabled();
+    result.springTimingFunctionEnabled = settings.springTimingFunctionEnabled();
+#if HAVE(CORE_ANIMATION_SEPARATED_LAYERS)
+    result.cssTransformStyleSeparatedEnabled = settings.cssTransformStyleSeparatedEnabled();
+#endif
+    result.gridLanesEnabled = settings.gridLanesEnabled();
+    result.cssAppearanceBaseEnabled = settings.cssAppearanceBaseEnabled();
+    result.cssPaintingAPIEnabled = settings.cssPaintingAPIEnabled();
+    result.cssTextDecorationLineErrorValues = settings.cssTextDecorationLineErrorValues();
+    result.cssWordBreakAutoPhraseEnabled = settings.cssWordBreakAutoPhraseEnabled();
+    result.popoverAttributeEnabled = settings.popoverAttributeEnabled();
+    result.cssTextWrapPrettyEnabled = settings.cssTextWrapPrettyEnabled();
+#if ENABLE(SERVICE_CONTROLS)
+    result.imageControlsEnabled = settings.imageControlsEnabled();
+#endif
+    result.colorLayersEnabled = settings.cssColorLayersEnabled();
+    result.cssPickerPseudoElementEnabled = settings.cssPickerPseudoElementEnabled();
+    result.targetTextPseudoElementEnabled = settings.targetTextPseudoElementEnabled();
+    result.htmlEnhancedSelectEnabled = settings.htmlEnhancedSelectEnabled();
+    result.cssRandomFunctionEnabled = settings.cssRandomFunctionEnabled();
+    result.cssRandomItemFunctionEnabled = settings.cssRandomItemFunctionEnabled();
+    result.cssRubyDisplayTypesEnabled = settings.cssRubyDisplayTypesInAuthorStylesEnabled();
+    result.cssTreeCountingFunctionsEnabled = settings.cssTreeCountingFunctionsEnabled();
+    result.cssURLModifiersEnabled = settings.cssURLModifiersEnabled();
+    result.cssURLIntegrityModifierEnabled = settings.cssURLIntegrityModifierEnabled();
+    result.cssAxisRelativePositionKeywordsEnabled = settings.cssAxisRelativePositionKeywordsEnabled();
+    result.cssDynamicRangeLimitMixEnabled = settings.cssDynamicRangeLimitMixEnabled();
+    result.cssConstrainedDynamicRangeLimitEnabled = settings.cssConstrainedDynamicRangeLimitEnabled();
+    result.cssTextTransformMathAutoEnabled = settings.cssTextTransformMathAutoEnabled();
+    result.cssFontSynthesisStyleObliqueOnlyEnabled = settings.cssFontSynthesisStyleObliqueOnlyEnabled();
+    result.cssInternalAutoBaseParsingEnabled = settings.cssInternalAutoBaseParsingEnabled();
+    result.cssMathDepthEnabled = settings.cssMathDepthEnabled();
+    result.openPseudoClassEnabled = settings.openPseudoClassEnabled();
+    result.cssAttrSubstitutionFunctionEnabled = settings.cssAttrSubstitutionFunctionEnabled();
+    result.cssScrollStateContainerQueriesEnabled = settings.cssScrollStateContainerQueriesEnabled();
+    result.cssCalcMixEnabled = settings.cssCalcMixEnabled();
+    result.cssIdentFunctionEnabled = settings.cssIdentFunctionEnabled();
+    result.cssIfFunctionEnabled = settings.cssIfFunctionEnabled();
+    result.propertySettings = CSSPropertySettings { settings };
+    return result;
+}
+
+CSSParserContext makeCSSParserContext(const Document& document, const URL& sheetBaseURL, ASCIILiteral charset)
+{
+    auto result = makeCSSParserContext(document.settings());
+    result.baseURL = sheetBaseURL.isNull() ? document.baseURL() : sheetBaseURL;
+    result.charset = charset;
+    result.mode = document.inQuirksMode() ? HTMLQuirksMode : HTMLStandardMode;
+    result.isHTMLDocument = document.isHTMLDocument();
+    result.hasDocumentSecurityOrigin = sheetBaseURL.isNull() || protect(document.securityOrigin())->canRequest(result.baseURL, OriginAccessPatternsForWebProcess::singleton());
+    result.webkitMediaTextTrackDisplayQuirkEnabled = document.quirks().needsWebKitMediaTextTrackDisplayQuirk();
+    return result;
+}
+
+CSSParserContext::CSSParserContext(const Document& document)
+{
+    *this = document.cssParserContext();
+}
+
+CSSParserContext::CSSParserContext(const Document& document, const URL& sheetBaseURL, ASCIILiteral charset)
+    : CSSParserContext(makeCSSParserContext(document, sheetBaseURL, charset))
+{
+}
+
+CSSParserContext::CSSParserContext(const Settings& settings)
+    : CSSParserContext(makeCSSParserContext(settings))
+{
+}
+
+CSSSelectorParserContext makeSelectorParserContext(const Document& document)
+{
+    CSSSelectorParserContext result;
+    result.mode = document.inQuirksMode() ? HTMLQuirksMode : HTMLStandardMode;
+#if ENABLE(SERVICE_CONTROLS)
+    result.imageControlsEnabled = document.settings().imageControlsEnabled();
+#endif
+    result.popoverAttributeEnabled = document.settings().popoverAttributeEnabled();
+    result.cssPickerPseudoElementEnabled = document.settings().cssPickerPseudoElementEnabled();
+    result.htmlEnhancedSelectEnabled = document.settings().htmlEnhancedSelectEnabled();
+    result.targetTextPseudoElementEnabled = document.settings().targetTextPseudoElementEnabled();
+    result.cssAppearanceBaseEnabled = document.settings().cssAppearanceBaseEnabled();
+    result.webkitMediaTextTrackDisplayQuirkEnabled = document.quirks().needsWebKitMediaTextTrackDisplayQuirk();
+    result.openPseudoClassEnabled = document.settings().openPseudoClassEnabled();
+    return result;
+}
+
+CSSSelectorParserContext::CSSSelectorParserContext(const Document& document)
+    : CSSSelectorParserContext(makeSelectorParserContext(document))
+{
+}
+
+
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StyledElement);
 
@@ -143,8 +246,11 @@ void StyledElement::setInlineStyleFromString(const AtomString& newStyleString)
     // This makes wrapperless property sets immutable and so cacheable.
     if (RefPtr mutableStyleProperties = dynamicDowncast<MutableStyleProperties>(inlineStyle))
         mutableStyleProperties->parseDeclaration(newStyleString, protect(document()).get());
-    else
-        inlineStyle = CSSParser::parseInlineStyleDeclaration(newStyleString, *this);
+    else {
+        auto context = document().cssParserContext();
+        context.mode = strictToCSSParserMode(isHTMLElement() && !document().inQuirksMode());
+        inlineStyle = CSSParser::parseInlineStyleDeclaration(newStyleString, context);
+    }
 
     if (usesStyleBasedEditability(*inlineStyle))
         document().setHasElementUsingStyleBasedEditability();

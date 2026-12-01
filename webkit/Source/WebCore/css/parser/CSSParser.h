@@ -68,7 +68,6 @@ class StyleRuleViewport;
 class StyleRuleViewTransition;
 class StyleSheetContents;
 class ImmutableStyleProperties;
-class Element;
 class MutableStyleProperties;
 
 namespace Style {
@@ -108,7 +107,7 @@ public:
 
     static ParseResult parseValue(MutableStyleProperties&, CSSPropertyID, const String&, IsImportant, const CSSParserContext&);
     static ParseResult parseCustomPropertyValue(MutableStyleProperties&, const AtomString& propertyName, const String&, IsImportant, const CSSParserContext&);
-    static Ref<ImmutableStyleProperties> parseInlineStyleDeclaration(const String&, const Element&);
+    static Ref<ImmutableStyleProperties> parseInlineStyleDeclaration(const String&, const CSSParserContext&);
     WEBCORE_EXPORT static bool parseDeclarationList(MutableStyleProperties&, const String&, const CSSParserContext&);
     static RefPtr<StyleRuleBase> parseRule(const String&, const CSSParserContext&, StyleSheetContents*, AllowedRules, CSSParserEnum::NestedContext = { });
     static RefPtr<StyleRuleKeyframe> parseKeyframeRule(const String&, const CSSParserContext&);
