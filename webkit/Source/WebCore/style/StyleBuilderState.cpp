@@ -85,7 +85,7 @@ BuilderState::BuilderState(ComputedStyle& style, BuilderContext&& context)
     : m_style(style)
     , m_context(WTF::move(context))
     , m_resolutionContext(*this)
-    , m_cssToLengthConversionData(style, *this)
+    , m_cssToLengthConversionData(m_resolutionContext)
 {
 }
 

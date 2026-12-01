@@ -42,19 +42,26 @@
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLineHeight.h"
+#include "StyleResolutionContexts.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
 namespace WebCore {
 namespace Style {
 
+static const LengthResolutionContext* lengthResolutionContext(const CSSToLengthConversionData& conversionData)
+{
+    return static_cast<const LengthResolutionContext*>(conversionData.context());
+}
+
 static double NODELETE adjustValueForPageZoom(double dimension, const CSSToLengthConversionData& conversionData)
 {
+    auto* resolutionContext = lengthResolutionContext(conversionData);
     if (conversionData.rangeZoomOption() != CSS::RangeZoomOptions::Unzoomed)
         return dimension;
 
-    auto* style = conversionData.style();
-    auto* renderView = conversionData.renderView();
+    auto* style = (resolutionContext ? resolutionContext->style() : nullptr);
+    auto* renderView = (resolutionContext ? resolutionContext->renderView() : nullptr);
     if (!renderView || !style || !evaluationTimeZoomEnabled(*style))
         return dimension;
 
@@ -232,6 +239,7 @@ double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit lengthUn
 
 static double adjustZoomStateForFontRelativeUnitsIfNeeded(double value, const CSSToLengthConversionData& conversionData)
 {
+    auto* resolutionContext = lengthResolutionContext(conversionData);
     // Apply text zoom for font-relative units when evaluationTimeZoomEnabled with unzoomed range option.
     // computedSizeForRangeZoomOption returns unzoomed font size when rangeZoomOption is Unzoomed,
     // so we need to multiply by text zoom to get the correct final value.
@@ -240,7 +248,7 @@ static double adjustZoomStateForFontRelativeUnitsIfNeeded(double value, const CS
     // when evaluationTimeZoomEnabled is true. This ensures font-relative units scale correctly with text zoom
     // while remaining independent of other zoom mechanisms.
     if (conversionData.evaluationTimeZoomEnabled() && conversionData.rangeZoomOption() == CSS::RangeZoomOptions::Unzoomed) {
-        if (CheckedPtr builderState = conversionData.styleBuilderState()) {
+        if (CheckedPtr builderState = (resolutionContext ? resolutionContext->styleBuilderState() : nullptr)) {
             auto textZoom = builderState->zoomWithTextZoomFactor();
             return value * textZoom;
         }
@@ -250,16 +258,86 @@ static double adjustZoomStateForFontRelativeUnitsIfNeeded(double value, const CS
 
 double computeCanonicalNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, const CSSToLengthConversionData& conversionData)
 {
+    auto* resolutionContext = lengthResolutionContext(conversionData);
     // We are only interested in canonicalizing to `px`, not adjusting for zoom, which will be handled later. When computing font-size, zoom is not applied in the same way, so must be special cased here.
     auto computedValue = computeNonCalcLengthDouble(value, lengthUnit, conversionData);
     if (conversionData.computingFontSize() || (conversionData.evaluationTimeZoomEnabled() && conversionData.rangeZoomOption() == CSS::RangeZoomOptions::Unzoomed))
         return computedValue;
 
-    return computedValue / conversionData.style()->usedZoom();
+    return computedValue / (resolutionContext ? resolutionContext->style() : nullptr)->usedZoom();
 }
 
 double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, const CSSToLengthConversionData& conversionData)
 {
+    if (auto* context = conversionData.context())
+        return context->resolveNonCalcLength(value, lengthUnit, conversionData);
+
+    // Preserve resolution with default conversion data without reaching style or render code.
+    using enum CSS::LengthUnit;
+    switch (lengthUnit) {
+    case Px:
+        break;
+    case Cm:
+        value = CSS::pixelsPerCm * value;
+        break;
+    case Mm:
+        value = CSS::pixelsPerMm * value;
+        break;
+    case Q:
+        value = CSS::pixelsPerQ * value;
+        break;
+    case In:
+        value = CSS::pixelsPerInch * value;
+        break;
+    case Pt:
+        value = CSS::pixelsPerPt * value;
+        break;
+    case Pc:
+        value = CSS::pixelsPerPc * value;
+        break;
+    case Vh:
+    case Vw:
+    case Vmax:
+    case Vmin:
+    case Vb:
+    case Vi:
+    case Svh:
+    case Svw:
+    case Svmax:
+    case Svmin:
+    case Svb:
+    case Svi:
+    case Lvh:
+    case Lvw:
+    case Lvmax:
+    case Lvmin:
+    case Lvb:
+    case Lvi:
+    case Dvh:
+    case Dvw:
+    case Dvmax:
+    case Dvmin:
+    case Dvb:
+    case Dvi:
+    case Cqw:
+    case Cqh:
+        return value * 0.0;
+    case Rlh:
+        // Without a root style the original resolver left rlh unchanged and, as a
+        // root-font-relative unit, did not apply zoom.
+        return value;
+    default:
+        // Font, line-height and logical container units dereferenced the style in the
+        // original resolver, so they still require a context.
+        ASSERT_NOT_REACHED();
+        return 0;
+    }
+    return conversionData.computingFontSize() ? value : value * conversionData.zoom();
+}
+
+double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUnit lengthUnit, const CSSToLengthConversionData& conversionData) const
+{
+    auto* resolutionContext = lengthResolutionContext(conversionData);
     using enum CSS::LengthUnit;
 
     auto resolveContainerUnit = [&](CQ::Axis physicalAxis) -> std::optional<double> {
@@ -267,11 +345,11 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
 
         conversionData.setUsesContainerUnits();
 
-        RefPtr element = conversionData.elementForContainerUnitResolution();
+        RefPtr element = (resolutionContext ? resolutionContext->elementForContainerUnitResolution() : nullptr);
         if (!element)
             return { };
 
-        auto mode = !conversionData.style()->pseudoElementType()
+        auto mode = !(resolutionContext ? resolutionContext->style() : nullptr)->pseudoElementType()
             ? Style::ContainerQueryEvaluator::SelectionMode::Element
             : Style::ContainerQueryEvaluator::SelectionMode::PseudoElement;
 
@@ -323,16 +401,16 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
     case Cap:
     case Ch:
     case Ic:
-        value = computeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.propertyToCompute(), &conversionData.fontCascadeForFontUnits(), conversionData.rangeZoomOption());
+        value = computeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.propertyToCompute(), &resolutionContext->fontCascadeForFontUnits(conversionData), conversionData.rangeZoomOption());
         value = adjustZoomStateForFontRelativeUnitsIfNeeded(value, conversionData);
         break;
 
     case Lh:
         if (conversionData.computingLineHeight() || conversionData.computingFontSize()) {
             // Try to get the parent's computed line-height, or fall back to the initial line-height of this element's font spacing.
-            value *= conversionData.parentStyle() ? conversionData.parentStyle()->computedLineHeight() : conversionData.fontCascadeForFontUnits().metricsOfPrimaryFont().intLineSpacing();
+            value *= (resolutionContext ? resolutionContext->parentStyle() : nullptr) ? (resolutionContext ? resolutionContext->parentStyle() : nullptr)->computedLineHeight() : resolutionContext->fontCascadeForFontUnits(conversionData).metricsOfPrimaryFont().intLineSpacing();
         } else {
-            auto* style = conversionData.style();
+            auto* style = (resolutionContext ? resolutionContext->style() : nullptr);
             auto computedFontSize = style->fontDescription().computedSizeForRangeZoomOption(conversionData.rangeZoomOption());
             Style::LineHeightEvaluationContext context { computedFontSize, style->metricsOfPrimaryFont().lineSpacing() };
             value *= Style::evaluate<float>(style->lineHeight(), context, Style::ZoomFactor { conversionData.zoom() });
@@ -346,12 +424,12 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
     case Rem:
     case Rex:
     case Ric:
-        value = computeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.propertyToCompute(), conversionData.rootStyle() ? &conversionData.rootStyle()->fontCascade() : &conversionData.fontCascadeForFontUnits(), conversionData.rangeZoomOption());
+        value = computeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.propertyToCompute(), (resolutionContext ? resolutionContext->rootStyle() : nullptr) ? &(resolutionContext ? resolutionContext->rootStyle() : nullptr)->fontCascade() : &resolutionContext->fontCascadeForFontUnits(conversionData), conversionData.rangeZoomOption());
         value = adjustZoomStateForFontRelativeUnitsIfNeeded(value, conversionData);
         break;
 
     case Rlh:
-        if (auto* rootStyle = conversionData.rootStyle()) {
+        if (auto* rootStyle = (resolutionContext ? resolutionContext->rootStyle() : nullptr)) {
             if (conversionData.computingLineHeight() || conversionData.computingFontSize())
                 value *= Style::evaluate<float>(rootStyle->specifiedLineHeight(), Style::LineHeightEvaluationContext { rootStyle->computedFontSize(), rootStyle->metricsOfPrimaryFont().lineSpacing() }, rootStyle->usedZoomForLength());
             else {
@@ -377,10 +455,10 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
         return value * adjustValueForPageZoom(conversionData.defaultViewportFactor().minDimension(), conversionData);
 
     case Vb:
-        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, conversionData.defaultViewportFactor(), conversionData.style()), conversionData);
+        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, conversionData.defaultViewportFactor(), (resolutionContext ? resolutionContext->style() : nullptr)), conversionData);
 
     case Vi:
-        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, conversionData.defaultViewportFactor(), conversionData.style()), conversionData);
+        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, conversionData.defaultViewportFactor(), (resolutionContext ? resolutionContext->style() : nullptr)), conversionData);
 
     case Svh:
         return value * adjustValueForPageZoom(conversionData.smallViewportFactor().height(), conversionData);
@@ -395,10 +473,10 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
         return value * adjustValueForPageZoom(conversionData.smallViewportFactor().minDimension(), conversionData);
 
     case Svb:
-        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, conversionData.smallViewportFactor(), conversionData.style()), conversionData);
+        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, conversionData.smallViewportFactor(), (resolutionContext ? resolutionContext->style() : nullptr)), conversionData);
 
     case Svi:
-        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, conversionData.smallViewportFactor(), conversionData.style()), conversionData);
+        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, conversionData.smallViewportFactor(), (resolutionContext ? resolutionContext->style() : nullptr)), conversionData);
 
     case Lvh:
         return value * adjustValueForPageZoom(conversionData.largeViewportFactor().height(), conversionData);
@@ -413,10 +491,10 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
         return value * adjustValueForPageZoom(conversionData.largeViewportFactor().minDimension(), conversionData);
 
     case Lvb:
-        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, conversionData.largeViewportFactor(), conversionData.style()), conversionData);
+        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, conversionData.largeViewportFactor(), (resolutionContext ? resolutionContext->style() : nullptr)), conversionData);
 
     case Lvi:
-        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, conversionData.largeViewportFactor(), conversionData.style()), conversionData);
+        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, conversionData.largeViewportFactor(), (resolutionContext ? resolutionContext->style() : nullptr)), conversionData);
 
     case Dvh:
         return value * adjustValueForPageZoom(conversionData.dynamicViewportFactor().height(), conversionData);
@@ -431,10 +509,10 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
         return value * adjustValueForPageZoom(conversionData.dynamicViewportFactor().minDimension(), conversionData);
 
     case Dvb:
-        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, conversionData.dynamicViewportFactor(), conversionData.style()), conversionData);
+        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, conversionData.dynamicViewportFactor(), (resolutionContext ? resolutionContext->style() : nullptr)), conversionData);
 
     case Dvi:
-        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, conversionData.dynamicViewportFactor(), conversionData.style()), conversionData);
+        return value * adjustValueForPageZoom(lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, conversionData.dynamicViewportFactor(), (resolutionContext ? resolutionContext->style() : nullptr)), conversionData);
 
     // MARK: "container-percentage" resolution
 
@@ -451,13 +529,13 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
     }
 
     case Cqi: {
-        if (auto resolvedValue = resolveContainerUnit(conversionData.style()->writingMode().isHorizontal() ? CQ::Axis::Width : CQ::Axis::Height))
+        if (auto resolvedValue = resolveContainerUnit((resolutionContext ? resolutionContext->style() : nullptr)->writingMode().isHorizontal() ? CQ::Axis::Width : CQ::Axis::Height))
             return *resolvedValue;
         return computeNonCalcLengthDouble(value, Svi, conversionData);
     }
 
     case Cqb: {
-        if (auto resolvedValue = resolveContainerUnit(conversionData.style()->writingMode().isHorizontal() ? CQ::Axis::Height : CQ::Axis::Width))
+        if (auto resolvedValue = resolveContainerUnit((resolutionContext ? resolutionContext->style() : nullptr)->writingMode().isHorizontal() ? CQ::Axis::Height : CQ::Axis::Width))
             return *resolvedValue;
         return computeNonCalcLengthDouble(value, Svb, conversionData);
     }
@@ -509,7 +587,7 @@ double emToPxDouble(double value, const CSSToLengthConversionData& conversionDat
 
 double emToPxDouble(double value, const Style::ComputedStyle& style)
 {
-    return computeNonCalcLengthDouble(value, CSS::LengthUnit::Em, CSSToLengthConversionData(style, nullptr, nullptr, nullptr));
+    return computeNonCalcLengthDouble(value, CSS::LengthUnit::Em, conversionDataForStyle(style, nullptr, nullptr, nullptr));
 }
 
 } // namespace Style
