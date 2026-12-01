@@ -259,6 +259,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSVariableData.h
     css/CSSWideKeyword.h
     css/ComputedStyleDependencies.h
+    css/FontLoadRequest.h
     css/FontLoadTimingOverride.h
     css/ImmutableStyleProperties.h
     css/IsImportant.h
@@ -608,7 +609,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     editing/FontAttributes.h
     editing/FontShadow.h
     editing/FrameSelection.h
-    editing/InlineRunAndOffset.h
     editing/SelectionGeometryGatherer.h
     editing/SerializedAttachmentData.h
     editing/SmartReplace.h
@@ -747,6 +747,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/parser/HTMLDocumentParserFastPath.h
     html/parser/HTMLParserIdioms.h
     html/parser/HTMLParserScriptingFlagPolicy.h
+    html/parser/TextResourceDecoder.h
 
     html/shadow/TextControlInnerElements.h
     html/shadow/TextPlaceholderElement.h
@@ -886,7 +887,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/FetchOptionsDestination.h
     loader/FetchOptionsMode.h
     loader/FetchOptionsRedirect.h
-    loader/FontLoadRequest.h
     loader/FormState.h
     loader/FormSubmission.h
     loader/FrameLoadRequest.h
@@ -932,7 +932,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/SubresourceLoader.h
     loader/SubstituteData.h
     loader/SubstituteResource.h
-    loader/TextResourceDecoder.h
     loader/archive/Archive.h
     loader/archive/ArchiveError.h
     loader/archive/ArchiveResource.h
@@ -1005,7 +1004,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/HandleUserInputEventResult.h
     page/ImageAnalysisQueue.h
     page/ImmediateActionStage.h
-    page/InteractionRegion.h
     dom/IntersectionObserverMarginBox.h
     dom/LinkHeader.h
     dom/LinkLoader.h
@@ -1794,6 +1792,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/HitTestRequest.h
     rendering/HitTestResult.h
     rendering/HitTestSource.h
+    rendering/InlineRunAndOffset.h
+    rendering/InteractionRegion.h
     rendering/LayerAncestorClippingStack.h
     rendering/LayerFragment.h
     rendering/LayoutRepainter.h

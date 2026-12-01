@@ -670,7 +670,6 @@ editing/MoveSelectionCommand.cpp
 editing/RemoveFormatCommand.cpp @cost:5
 editing/RemoveNodeCommand.cpp
 editing/RemoveNodePreservingChildrenCommand.cpp
-editing/RenderedPosition.cpp @header:RenderStyleGetters
 editing/ReplaceNodeWithSpanCommand.cpp
 editing/ReplaceRangeWithTextCommand.cpp
 editing/ReplaceSelectionCommand.cpp @header:RenderStyleGetters
@@ -858,6 +857,7 @@ html/parser/HTMLSrcsetParser.cpp
 html/parser/HTMLTokenizer.cpp
 html/parser/HTMLTreeBuilder.cpp
 html/parser/TextDocumentParser.cpp
+html/parser/TextResourceDecoder.cpp
 html/shadow/AutoFillButtonElement.cpp
 html/shadow/DataListButtonElement.cpp @header:RenderStyleGetters @cost:5
 html/shadow/DateTimeEditElement.cpp
@@ -1004,7 +1004,6 @@ loader/ResourceLoader.cpp
 loader/SinkDocument.cpp
 loader/SubresourceIntegrity.cpp
 loader/SubresourceLoader.cpp
-loader/TextResourceDecoder.cpp
 loader/archive/Archive.cpp
 loader/archive/ArchiveFactory.cpp
 loader/archive/ArchiveResource.cpp
@@ -1688,6 +1687,7 @@ rendering/RenderVTTCue.cpp @header:RenderStyleGetters
 rendering/RenderView.cpp @header:RenderStyleGetters
 rendering/RenderViewTransitionCapture.cpp @header:RenderStyleGetters
 rendering/RenderWidget.cpp @header:RenderStyleGetters
+rendering/RenderedPosition.cpp @header:RenderStyleGetters
 rendering/SubtreeScrollbarChangesState.cpp
 rendering/StyledMarkedText.cpp @header:RenderStyleGetters
 rendering/TableLayout.cpp @header:RenderStyleGetters
