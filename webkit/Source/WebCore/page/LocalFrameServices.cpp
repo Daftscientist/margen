@@ -534,6 +534,12 @@ Document* LocalFrameServices::parentDocument() const
     if (auto* parent = dynamicDowncast<LocalFrame>(m_frame.tree().parent())) return parent->document(); return nullptr;
 }
 
+Document* LocalFrameServices::frameLocalMainFrameDocument() const
+{
+    RefPtr main = m_frame.localMainFrame();
+    return main ? main->document() : nullptr;
+}
+
 Document* LocalFrameServices::mainFrameDocument() const
 {
     RefPtr page = m_frame.page();
@@ -615,6 +621,18 @@ void LocalFrameServices::stopAllLoaders()
 FrameLoadState LocalFrameServices::loadState() const
 {
     return m_frame.loader().state();
+}
+
+bool LocalFrameServices::isLoadingMultipartContent(const Document& document) const
+{
+    auto* loader = m_frame.document() == &document ? m_frame.loader().documentLoader() : nullptr;
+    return loader && loader->isLoadingMultipartContent();
+}
+
+RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData(const Document& document) const
+{
+    auto* loader = m_frame.document() == &document ? m_frame.loader().documentLoader() : nullptr;
+    return loader ? loader->mainResourceData() : nullptr;
 }
 
 bool LocalFrameServices::isLoadingMultipartContent() const

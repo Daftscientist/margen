@@ -60,6 +60,7 @@ public:
     std::optional<PageIdentifier> pageID() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
     Document* parentDocument() const final;
+    Document* frameLocalMainFrameDocument() const final;
     Document* mainFrameDocument() const final;
     BrowsingContext* findFrameForNavigation(const AtomString& arg0, Document* arg1) final;
     unsigned connectedSubframeCount() const final;
@@ -76,7 +77,9 @@ public:
     void setDocumentVisualUpdatesAllowed(bool arg0) final;
     void stopAllLoaders() final;
     FrameLoadState loadState() const final;
+    bool isLoadingMultipartContent(const Document&) const final;
     bool isLoadingMultipartContent() const final;
+    RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const final;
     RefPtr<FragmentedSharedBuffer> mainResourceData() const final;
     void didExplicitOpen() final;
     void advanceStatePastInitialEmptyDocument() final;

@@ -111,6 +111,8 @@ public:
     virtual std::optional<PageIdentifier> pageID() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual Document* parentDocument() const = 0;                   // frame().tree().parent()->document()
+    // Uses the frame-owned main frame even after its Page has detached.
+    virtual Document* frameLocalMainFrameDocument() const = 0;
     virtual Document* mainFrameDocument() const = 0;                // null when the main frame is remote
     virtual BrowsingContext* findFrameForNavigation(const AtomString& name, Document* activeDocument) = 0;
     virtual unsigned connectedSubframeCount() const = 0;
@@ -129,7 +131,9 @@ public:
     virtual void setDocumentVisualUpdatesAllowed(bool) = 0;
     virtual void stopAllLoaders() = 0;
     virtual FrameLoadState loadState() const = 0;                   // P0: FrameState enum moved to FrameLoadState.h
+    virtual bool isLoadingMultipartContent(const Document&) const = 0;
     virtual bool isLoadingMultipartContent() const = 0;             // ImageDocument
+    virtual RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const = 0;
     virtual RefPtr<FragmentedSharedBuffer> mainResourceData() const = 0; // ImageDocument
     virtual void didExplicitOpen() = 0;
     virtual void advanceStatePastInitialEmptyDocument() = 0;
