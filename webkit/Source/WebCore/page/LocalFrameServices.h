@@ -25,7 +25,6 @@ public:
     bool prepareAndSubmitForm(HTMLFormElement&, HTMLFormControlElement*, const FormSubmissionAttributes&, Event*, bool processingUserGesture, FormSubmissionTrigger, WeakPtr<FormSubmission>&) final;
     RefPtr<StyleSheetContents> restoreParsedStyleSheet(CachedCSSStyleSheet&, const CSSParserContext&, CachePolicy) final;
     bool hasValidationMessageClient() const final;
-    bool isSVGImageChromeClient() const final;
     bool tabsToAllFormControls(const FocusEventData&) const final;
     bool useImageDocumentForSubframePDF() const final;
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }

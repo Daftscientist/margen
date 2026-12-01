@@ -214,11 +214,6 @@ RefPtr<StyleSheetContents> LocalFrameServices::restoreParsedStyleSheet(CachedCSS
 {
     return sheet.restoreParsedStyleSheet(context, policy, m_frame.loader());
 }
-bool LocalFrameServices::isSVGImageChromeClient() const
-{
-    RefPtr page = m_frame.page();
-    return page && page->chrome().client().isSVGImageChromeClient();
-}
 
 bool LocalFrameServices::hasValidationMessageClient() const { return m_frame.page() && m_frame.page()->validationMessageClient(); }
 bool LocalFrameServices::tabsToAllFormControls(const FocusEventData& data) const { return m_frame.eventHandler().tabsToAllFormControls(data); }

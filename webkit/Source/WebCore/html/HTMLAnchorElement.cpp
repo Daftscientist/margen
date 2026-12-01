@@ -661,7 +661,7 @@ bool shouldProhibitLinks(Element* element)
 {
     ASSERT(element);
     auto* host = element->document().pageHost();
-    return host && host->uiClient().isSVGImageChromeClient();
+    return host && host->isSVGImageDocument();
 }
 
 bool HTMLAnchorElement::willRespondToMouseClickEventsWithEditability(Editability editability) const
