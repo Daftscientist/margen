@@ -132,9 +132,7 @@ public:
     virtual void stopAllLoaders() = 0;
     virtual FrameLoadState loadState() const = 0;                   // P0: FrameState enum moved to FrameLoadState.h
     virtual bool isLoadingMultipartContent(const Document&) const = 0;
-    virtual bool isLoadingMultipartContent() const = 0;             // ImageDocument
     virtual RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const = 0;
-    virtual RefPtr<FragmentedSharedBuffer> mainResourceData() const = 0; // ImageDocument
     virtual void didExplicitOpen() = 0;
     virtual void advanceStatePastInitialEmptyDocument() = 0;
     virtual bool isInitialAboutBlank() const = 0;

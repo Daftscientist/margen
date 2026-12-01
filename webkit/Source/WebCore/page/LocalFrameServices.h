@@ -78,9 +78,7 @@ public:
     void stopAllLoaders() final;
     FrameLoadState loadState() const final;
     bool isLoadingMultipartContent(const Document&) const final;
-    bool isLoadingMultipartContent() const final;
     RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const final;
-    RefPtr<FragmentedSharedBuffer> mainResourceData() const final;
     void didExplicitOpen() final;
     void advanceStatePastInitialEmptyDocument() final;
     bool isInitialAboutBlank() const final;

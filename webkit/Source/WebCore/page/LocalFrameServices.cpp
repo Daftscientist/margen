@@ -635,15 +635,7 @@ RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData(const Docume
     return loader ? loader->mainResourceData() : nullptr;
 }
 
-bool LocalFrameServices::isLoadingMultipartContent() const
-{
-    auto* loader = m_frame.loader().documentLoader(); return loader && loader->isLoadingMultipartContent();
-}
 
-RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData() const
-{
-    auto* loader = m_frame.loader().documentLoader(); return loader ? loader->mainResourceData() : nullptr;
-}
 
 void LocalFrameServices::didExplicitOpen()
 {
