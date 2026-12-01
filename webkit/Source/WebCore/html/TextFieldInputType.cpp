@@ -787,7 +787,7 @@ void TextFieldInputType::autoFillButtonElementWasClicked()
 {
     RefPtr element = this->element();
     ASSERT(element);
-    RefPtr pageHost = element->document().pageHost();
+    auto* pageHost = element->document().pageHost();
     if (!pageHost)
         return;
 

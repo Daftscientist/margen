@@ -1054,7 +1054,7 @@ static void runPopoverFocusingSteps(HTMLElement& popover)
         return;
 
     Ref controlDocument = control->document();
-    RefPtr host = controlDocument->pageHost();
+    auto* host = controlDocument->pageHost();
     if (!host)
         return;
 
