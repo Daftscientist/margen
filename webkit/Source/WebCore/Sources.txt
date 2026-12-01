@@ -502,6 +502,7 @@ dom/DataTransferItem.cpp
 dom/DataTransferItemList.cpp
 dom/DatasetDOMStringMap.cpp
 dom/DecodedDataDocumentParser.cpp
+dom/DeviceController.cpp
 dom/DeviceMotionController.cpp
 dom/DeviceMotionData.cpp
 dom/DeviceMotionEvent.cpp
@@ -1056,7 +1057,6 @@ page/DOMSelection.cpp
 page/DOMWindow.cpp
 page/DebugPageOverlays.cpp @header:RenderStyleGetters @cost:6
 page/DeprecatedGlobalSettings.cpp
-page/DeviceController.cpp
 page/DiagnosticLoggingKeys.cpp
 page/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
