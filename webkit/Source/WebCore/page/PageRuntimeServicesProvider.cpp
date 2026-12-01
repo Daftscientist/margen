@@ -47,6 +47,7 @@
 #include "Performance.h"
 #include "PagePasteboardContext.h"
 #include "PageRuntimeServicesProvider.h"
+#include "SVGImage.h"
 #include "DocumentEditingController.h"
 #include "AXObjectCache.h"
 #include "Document.h"
@@ -75,6 +76,9 @@ void PageRuntimeServicesProvider::registerOnce()
     static std::once_flag once;
     std::call_once(once, [] {
         static NeverDestroyed<PageRuntimeServicesProvider> provider;
+        Image::setSVGImageCreator([](ImageObserver* observer) -> RefPtr<Image> {
+            return SVGImage::create(observer);
+        });
         DocumentServicesProvider::registerProvider(provider.get());
     });
 }

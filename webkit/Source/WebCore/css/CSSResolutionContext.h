@@ -47,6 +47,10 @@ enum class CSSViewportUnitKind : uint8_t { Default, Small, Large, Dynamic };
 class CSSResolutionContext : public AbstractCanMakeCheckedPtr {
 public:
     virtual ~CSSResolutionContext() = default;
+    virtual bool hasStyle() const = 0;
+    virtual bool hasRootStyle() const = 0;
+    virtual bool hasRenderView() const = 0;
+    virtual bool hasContainerUnitElement() const = 0;
     virtual float usedZoom() const = 0;
     virtual bool evaluationTimeZoomEnabled() const = 0;
     virtual double resolveNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const = 0;
@@ -57,6 +61,7 @@ public:
     virtual bool hasBuilderState() const = 0;
     virtual std::optional<unsigned> siblingCount() const = 0;
     virtual std::optional<unsigned> siblingIndex() const = 0;
+    virtual double resolveCalcMixWeight(const CSSCalc::CalcMix::Item::Weight&) const = 0;
     virtual std::optional<double> randomBaseValue(const CSSCalc::Random::Sharing&) const = 0;
     // These evaluate only the anchor, leaving fallback evaluation to the caller.
     virtual std::optional<double> evaluateAnchor(const CSSCalc::Anchor&, const CSSCalc::EvaluationOptions&) const = 0;

@@ -24,6 +24,18 @@ MODEL = {'Position', 'PositionIterator', 'PositionInlines', 'VisiblePosition', '
          'Affinity', 'SelectionDirection', 'SelectionRestorationMode', 'CompositionHighlight',
          'CompositionUnderline', 'WritingSuggestionData', 'CharacterRange'}
 RECLASSIFIED = {'VisualViewport', 'Screen', 'UserStyleSheet'}
+# Shared model definition for the include gate and decision-record validation.
+MODEL_DIRECTORIES = {'editing': MODEL}
+# Z-C: page-free DOM policy models; Z-D relocates this directory.
+# page/csp/ is classified as a DOM model as a whole directory (Z-C, PR #20). Every file in it was checked
+# page-free; Z-D moves it to dom/csp and drops this prefix. New page/csp headers need a decision row.
+MODEL_PREFIXES = ('page/csp/',)
+
+
+def is_model(name):
+    p = Path(name)
+    return (p.stem in MODEL_DIRECTORIES.get(p.parts[0], ()) or
+            name.startswith(MODEL_PREFIXES))
 
 
 @lru_cache(maxsize=None)
@@ -43,8 +55,7 @@ def lower_source(name):
     if p.suffix not in {'.cpp', '.mm', '.c'}:
         return False
     parts = p.parts
-    return (parts[0] in LOWER or
-            (parts[0] == 'editing' and p.stem in MODEL) or
+    return (parts[0] in LOWER or is_model(name) or
             (parts[0] == 'loader' and p.stem in {'ImageLoader', 'LinkLoader'}) or
             (parts[0] == 'page' and (p.stem in RECLASSIFIED or p.stem.startswith('SecurityOrigin'))))
 
@@ -55,7 +66,7 @@ def forbidden(name, allow):
         return False
     if any(fnmatch.fnmatchcase(name, pattern) for pattern in allow):
         return False
-    if p.parts[0] == 'editing' and p.stem in MODEL:
+    if is_model(name):
         return False
     return True
 

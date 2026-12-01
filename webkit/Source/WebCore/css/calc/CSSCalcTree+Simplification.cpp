@@ -25,9 +25,7 @@
 #include "config.h"
 #include "CSSCalcTree+Simplification.h"
 
-#include "AnchorPositionEvaluator.h"
 #include "CSSCalcExecutor.h"
-#include "CSSCalcRandomCachingKey.h"
 #include "CSSCalcSymbolTable.h"
 #include "CSSCalcTree+Copy.h"
 #include "CSSCalcTree+Evaluation.h"
@@ -35,12 +33,10 @@
 #include "CSSCalcTree+NumericIdentity.h"
 #include "CSSCalcTree+Traversal.h"
 #include "CSSCalcTree.h"
+#include "CSSToLengthConversionData.h"
 #include "CSSPrimitiveNumericCategory.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSUnevaluatedCalc.h"
-#include "StyleBuilderState.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleLengthResolution.h"
 #include <wtf/StdLibExtras.h>
 
 namespace WebCore {
@@ -173,8 +169,8 @@ std::optional<CanonicalDimension> canonicalize(NonCanonicalDimension root, const
     };
 
     auto tryMakeCanonical = [&](double value, CSS::LengthUnit lengthUnit) -> std::optional<CanonicalDimension> {
-        if (conversionData)
-            return CanonicalDimension { .value = Style::computeCanonicalNonCalcLengthDouble(value, lengthUnit, *conversionData), .dimension = CanonicalDimension::Dimension::Length };
+        if (conversionData && conversionData->context())
+            return CanonicalDimension { .value = conversionData->context()->resolveUnzoomedNonCalcLength(value, lengthUnit, *conversionData), .dimension = CanonicalDimension::Dimension::Length };
         return { };
     };
 
@@ -520,22 +516,22 @@ std::optional<Child> simplify(Symbol& root, const SimplificationOptions& options
 
 std::optional<Child> simplify(SiblingCount&, const SimplificationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context())
         return { };
-    if (!options.conversionData->styleBuilderState()->element())
+    auto value = options.conversionData->context()->siblingCount();
+    if (!value)
         return { };
-
-    return makeChild(Number { .value = static_cast<double>(protect(options.conversionData->styleBuilderState())->siblingCount()) });
+    return makeChild(Number { .value = static_cast<double>(*value) });
 }
 
 std::optional<Child> simplify(SiblingIndex&, const SimplificationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context())
         return { };
-    if (!options.conversionData->styleBuilderState()->element())
+    auto value = options.conversionData->context()->siblingIndex();
+    if (!value)
         return { };
-
-    return makeChild(Number { .value = static_cast<double>(protect(options.conversionData->styleBuilderState())->siblingIndex()) });
+    return makeChild(Number { .value = static_cast<double>(*value) });
 }
 
 std::optional<Child> simplify(Sum& root, const SimplificationOptions& options)
@@ -1319,7 +1315,7 @@ std::optional<Child> simplify(Sign& root, const SimplificationOptions& options)
 
 std::optional<Child> simplify(Random& root, const SimplificationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
     if (root.min.index() != root.max.index() || (root.step && root.step->index() != root.min.index()))
         return { };
@@ -1342,26 +1338,8 @@ std::optional<Child> simplify(Random& root, const SimplificationOptions& options
             }
 
             auto randomBaseValue = WTF::switchOn(root.sharing,
-                [&](const Random::SharingOptions& sharingOptions) -> std::optional<double> {
-                    CheckedPtr builderState = options.conversionData->styleBuilderState();
-
-                    if (sharingOptions.elementScoped.has_value() && !builderState->element())
-                        return { };
-
-                    return WTF::switchOn(sharingOptions.identifier,
-                        [&](const Random::SharingOptions::Auto& autoValue) {
-                            return builderState->lookupCSSRandomBaseValue(
-                                autoValue,
-                                sharingOptions.elementScoped
-                            );
-                        },
-                        [&](const CSS::CustomIdent& customIdent) {
-                            return builderState->lookupCSSRandomBaseValue(
-                                Style::toStyle(customIdent, *builderState),
-                                sharingOptions.elementScoped
-                            );
-                        }
-                    );
+                [&](const Random::SharingOptions&) -> std::optional<double> {
+                    return options.conversionData->context()->randomBaseValue(root.sharing);
                 },
                 [&](const Random::SharingFixed& sharingFixed) -> std::optional<double> {
                     return WTF::switchOn(sharingFixed.value,
@@ -1678,7 +1656,7 @@ std::optional<Child> simplify(CalcMix& root, const SimplificationOptions& option
 
 std::optional<Child> simplify(Anchor& anchor, const SimplificationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
 
     auto evaluationOptions = EvaluationOptions {
@@ -1695,7 +1673,7 @@ std::optional<Child> simplify(Anchor& anchor, const SimplificationOptions& optio
         // If no fallback value is specified, it makes the declaration referencing it invalid at computed-value time."
 
         if (!anchor.fallback)
-            options.conversionData->styleBuilderState()->setCurrentPropertyInvalidAtComputedValueTime();
+            options.conversionData->context()->setCurrentPropertyInvalidAtComputedValueTime();
 
         // Replace the anchor node with the fallback node.
         return std::exchange(anchor.fallback, { });
@@ -1705,24 +1683,20 @@ std::optional<Child> simplify(Anchor& anchor, const SimplificationOptions& optio
 
 std::optional<Child> simplify(AnchorSize& anchorSize, const SimplificationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
 
-    CheckedPtr builderState = options.conversionData->styleBuilderState();
-
-    std::optional<Style::ScopedName> anchorSizeScopedName;
-    if (anchorSize.elementName) {
-        anchorSizeScopedName = Style::ScopedName {
-            .name = Style::toStyle(*anchorSize.elementName, *builderState).value,
-            .scopeOrdinal = builderState->styleScopeOrdinal()
-        };
-    }
-
-    auto result = Style::AnchorPositionEvaluator::evaluateSize(*builderState, anchorSizeScopedName, anchorSize.dimension);
+    auto evaluationOptions = EvaluationOptions {
+        .category = options.category,
+        .range = CSS::All,
+        .conversionData = options.conversionData,
+        .symbolTable = options.symbolTable
+    };
+    auto result = options.conversionData->context()->evaluateAnchorSize(anchorSize, evaluationOptions);
 
     if (!result) {
         if (!anchorSize.fallback)
-            options.conversionData->styleBuilderState()->setCurrentPropertyInvalidAtComputedValueTime();
+            options.conversionData->context()->setCurrentPropertyInvalidAtComputedValueTime();
 
         return std::exchange(anchorSize.fallback, { });
     }

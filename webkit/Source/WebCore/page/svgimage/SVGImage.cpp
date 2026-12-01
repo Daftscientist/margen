@@ -581,17 +581,6 @@ String SVGImage::filenameExtension() const
     return "svg"_s;
 }
 
-bool isInSVGImage(const Element* element)
-{
-    ASSERT(element);
-
-    RefPtr page = element->document().page();
-    if (!page)
-        return false;
-
-    return page->chrome().client().isSVGImageChromeClient();
-}
-
 void SVGImage::subresourcesAreFinished(Document* embedderDocument, CompletionHandler<void()>&& completionHandler)
 {
     ASSERT(rootElement());

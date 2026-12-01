@@ -28,6 +28,9 @@
 #include "MediaQuery.h"
 
 namespace WebCore {
+
+class WeakPtrImplWithEventTargetData;
+
 namespace MQ {
 
 class MediaQueryEvaluator : public GenericMediaQueryEvaluator<MediaQueryEvaluator> {

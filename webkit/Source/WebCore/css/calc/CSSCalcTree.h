@@ -39,7 +39,14 @@
 namespace WebCore {
 
 namespace Style {
-enum class AnchorSizeDimension : uint8_t;
+enum class AnchorSizeDimension : uint8_t {
+    Width,
+    Height,
+    Block,
+    Inline,
+    SelfBlock,
+    SelfInline
+};
 }
 
 enum class CSSUnitType : uint8_t;

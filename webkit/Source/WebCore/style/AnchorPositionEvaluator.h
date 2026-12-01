@@ -25,6 +25,7 @@
 #pragma once
 
 #include <WebCore/CSSValueKeywords.h>
+#include <WebCore/CSSCalcTree.h>
 #include <WebCore/EventTarget.h>
 #include <WebCore/LayoutPoint.h>
 #include <WebCore/LayoutSize.h>
@@ -166,14 +167,7 @@ using AnchorPositionedStates = HashMap<WeakStyleable, UniqueRef<AnchorPositioned
 using AnchorsForAnchorName = HashMap<ResolvedScopedName, Vector<SingleThreadWeakRef<const RenderBoxModelObject>>>;
 
 // https://drafts.csswg.org/css-anchor-position-1/#typedef-anchor-size
-enum class AnchorSizeDimension : uint8_t {
-    Width,
-    Height,
-    Block,
-    Inline,
-    SelfBlock,
-    SelfInline
-};
+
 
 struct ResolvedAnchor {
     SingleThreadWeakPtr<RenderBoxModelObject> renderer;

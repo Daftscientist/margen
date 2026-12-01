@@ -32,6 +32,7 @@
 #pragma once
 
 #include <WebCore/CSSResolutionContext.h>
+#include <WebCore/CSSToLengthConversionData.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
@@ -57,6 +58,10 @@ public:
     virtual BuilderState* styleBuilderState() const { return nullptr; }
     const FontCascade& fontCascadeForFontUnits(const CSSToLengthConversionData&) const;
 
+    bool hasStyle() const final { return style(); }
+    bool hasRootStyle() const final { return rootStyle(); }
+    bool hasRenderView() const final { return renderView(); }
+    bool hasContainerUnitElement() const final { return elementForContainerUnitResolution(); }
     float usedZoom() const final;
     bool evaluationTimeZoomEnabled() const final;
     double resolveNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const final;
@@ -66,6 +71,7 @@ public:
     bool hasBuilderState() const final;
     std::optional<unsigned> siblingCount() const final;
     std::optional<unsigned> siblingIndex() const final;
+    double resolveCalcMixWeight(const CSSCalc::CalcMix::Item::Weight&) const final;
     std::optional<double> randomBaseValue(const CSSCalc::Random::Sharing&) const final;
     std::optional<double> evaluateAnchor(const CSSCalc::Anchor&, const CSSCalc::EvaluationOptions&) const final;
     std::optional<double> evaluateAnchorSize(const CSSCalc::AnchorSize&, const CSSCalc::EvaluationOptions&) const final;
@@ -121,6 +127,14 @@ private:
     // The element is retained for every conversion-data copy; it is not used for container units here.
     RefPtr<const Element> m_elementOwner;
 };
+
+// These factories retain the context for every conversion-data copy. The styles and renderer
+// remain borrowed, as in the original construction path; their facts are read lazily.
+CSSToLengthConversionData conversionDataForStyle(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*, const Element* = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
+std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element&);
+std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element*);
+CSSToLengthConversionData conversionDataForLetterSpacing(BuilderState&);
+CSSToLengthConversionData conversionDataForWordSpacing(BuilderState&);
 
 } // namespace Style
 } // namespace WebCore

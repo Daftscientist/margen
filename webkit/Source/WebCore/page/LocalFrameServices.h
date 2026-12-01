@@ -16,6 +16,11 @@ public:
     bool locationChangePending() const final;
     Document* topDocument() const final;
     bool isProhibitedSelfReference(const URL&) const final;
+    ContentSecurityPolicyModeForExtension contentSecurityPolicyModeForExtension() const final;
+    std::optional<std::pair<uint16_t, uint16_t>> portsForUpgradingInsecureSchemeForTesting() const final;
+    void didChangeCSPOriginsThatUpgradeInsecureNavigations(const HashSet<SecurityOriginData>&) final;
+    bool shouldDisableCorsForRequestTo(const URL&) const final;
+    std::optional<bool> lastNavigationWasAppInitiated(const Document&) const final;
     void sendPing(URL&&, const URL&) final;
     void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) final;
     void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) final;

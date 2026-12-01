@@ -63,6 +63,9 @@ class Image : public RefCountedAndCanMakeWeakPtr<Image> {
 public:
     virtual ~Image();
     
+    // Registered by the page runtime. Without a provider, SVG-as-image is unsupported.
+    using SVGImageCreator = RefPtr<Image> (*)(ImageObserver*);
+    WEBCORE_EXPORT static void setSVGImageCreator(SVGImageCreator);
     WEBCORE_EXPORT static RefPtr<Image> create(ImageObserver&);
     WEBCORE_EXPORT static std::optional<Ref<Image>> create(RefPtr<ShareableBitmap>&&);
     WEBCORE_EXPORT static bool supportsType(const String&);
@@ -145,6 +148,7 @@ public:
     virtual void startAnimation() { }
     virtual void scheduleStartAnimation() { startAnimation(); }
     void startAnimationAsynchronously();
+    virtual void resumeAnimation() { }
     virtual void stopAnimation() {}
     virtual void resetAnimation() {}
     virtual bool isAnimating() const { return false; }
