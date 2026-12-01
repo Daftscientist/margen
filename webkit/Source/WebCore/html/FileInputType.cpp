@@ -22,7 +22,6 @@
 #include "config.h"
 #include "FileInputType.h"
 
-#include "Chrome.h"
 #include "ContainerNodeInlines.h"
 #include "DOMFormData.h"
 #include "DirectoryFileListCreator.h"
@@ -30,7 +29,6 @@
 #include "ElementInlines.h"
 #include "ElementRareData.h"
 #include "Event.h"
-#include "FrameDestructionObserverInlines.h"
 #include "File.h"
 #include "FileChooser.h"
 #include "FileList.h"
@@ -39,7 +37,6 @@
 #include "HTMLNames.h"
 #include "Icon.h"
 #include "InputTypeNames.h"
-#include "LocalFrame.h"
 #include "LocalizedStrings.h"
 #include "MIMETypeRegistry.h"
 #include "RenderFileUploadControl.h"
@@ -59,6 +56,8 @@
 #include "ImageUtilities.h"
 #include "UTIUtilities.h"
 #endif
+
+#include "DocumentUIClient.h"
 
 namespace WebCore {
 
@@ -172,9 +171,9 @@ void FileInputType::handleDOMActivateEvent(Event& event)
 void FileInputType::showPicker()
 {
     ASSERT(element());
-    if (auto* chrome = this->chrome()) {
+    if (auto* chrome = this->uiClient()) {
         applyFileChooserSettings();
-        chrome->runOpenPanel(*protect(element()->document().frame()), *protect(m_fileChooser));
+        chrome->runOpenPanel(*protect(m_fileChooser));
     }
 }
 
@@ -276,7 +275,7 @@ void FileInputType::requestIcon(const Vector<String>& paths)
         return;
     }
 
-    auto* chrome = this->chrome();
+    auto* chrome = this->uiClient();
     if (!chrome) {
         iconLoaded(nullptr);
         return;
@@ -481,7 +480,7 @@ bool FileInputType::receiveDroppedFilesWithImageTranscoding(const Vector<String>
     auto transcodingUTI = WebCore::UTIFromMIMEType(transcodingMIMEType);
     auto transcodingExtension = WebCore::MIMETypeRegistry::preferredExtensionForMIMEType(transcodingMIMEType);
 
-    auto* chrome = this->chrome();
+    auto* chrome = this->uiClient();
     if (!chrome)
         return false;
 

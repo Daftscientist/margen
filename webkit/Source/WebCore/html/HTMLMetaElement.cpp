@@ -29,14 +29,12 @@
 #include "Color.h"
 #include "Document.h"
 #include "DocumentQuirks.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
-#include "FrameDestructionObserverInlines.h"
+#include "FrameViewHost.h"
 #include "HTMLHeadElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
 #include "MediaQueryParserContext.h"
@@ -44,6 +42,7 @@
 #include "Quirks.h"
 #include "Settings.h"
 #include "StyleComputedStyle.h"
+#include "StyleEnvironment.h"
 #include "StyleResolveForDocument.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -86,10 +85,8 @@ bool HTMLMetaElement::mediaAttributeMatches()
     }
 
     AtomString mediaType;
-    if (RefPtr frame = document->frame()) {
-        if (RefPtr frameView = frame->view())
-            mediaType = frameView->mediaType();
-    }
+    if (document->boundHost() && document->frameView())
+        mediaType = document->boundHost()->styleEnvironment().mediaType();
 
     auto evaluator = MQ::MediaQueryEvaluator { mediaType, document };
     return evaluator.evaluate(*m_mediaQueryList);

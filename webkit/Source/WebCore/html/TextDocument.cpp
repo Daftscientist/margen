@@ -33,8 +33,8 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(TextDocument);
 
-TextDocument::TextDocument(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
-    : HTMLDocument(frame, settings, url, identifier, { DocumentClass::Text })
+TextDocument::TextDocument(HostConstruction tag, DocumentHost* host, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
+    : HTMLDocument(tag, host, settings, url, identifier, { DocumentClass::Text })
 {
     setCompatibilityMode(DocumentCompatibilityMode::NoQuirksMode);
     lockCompatibilityMode();

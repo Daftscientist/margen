@@ -29,12 +29,13 @@
 
 #include "ContextDestructionObserverInlines.h"
 #include "CloseWatcherManager.h"
-#include "DocumentWindow.h"
+#include "Document.h"
+
 #include "Event.h"
 #include "EventNames.h"
 #include "EventTargetInlines.h"
 #include "KeyboardEvent.h"
-#include "LocalDOMWindow.h"
+#include "WindowServices.h"
 #include "ScriptExecutionContext.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -57,7 +58,7 @@ Ref<CloseWatcher> CloseWatcher::establish(Document& document)
     Ref watcher = adoptRef(*new CloseWatcher(document));
     watcher->suspendIfNeeded();
 
-    Ref manager = protect(document.window())->closeWatcherManager();
+    Ref manager = protect(document.windowServices())->closeWatcherManager();
 
     manager->add(watcher);
     return watcher;
@@ -81,14 +82,14 @@ bool CloseWatcher::requestToClose(RequireHistoryActionActivation requireHistoryA
     if (!isActive() || !enabled() || m_isRunningCancelAction || !document || !document->isFullyActive())
         return true;
 
-    Ref manager = protect(document->window())->closeWatcherManager();
-    bool canPreventClose = requireHistoryActionActivation == RequireHistoryActionActivation::No || (manager->canPreventClose() && document->window()->hasHistoryActionActivation());
+    Ref manager = protect(document->windowServices())->closeWatcherManager();
+    bool canPreventClose = requireHistoryActionActivation == RequireHistoryActionActivation::No || (manager->canPreventClose() && document->windowServices()->hasHistoryActionActivation());
     Ref cancelEvent = Event::create(eventNames().cancelEvent, Event::CanBubble::No, canPreventClose ? Event::IsCancelable::Yes : Event::IsCancelable::No);
     m_isRunningCancelAction = true;
     dispatchEvent(cancelEvent);
     m_isRunningCancelAction = false;
     if (cancelEvent->defaultPrevented()) {
-        protect(document->window())->consumeHistoryActionUserActivation();
+        protect(document->windowServices())->consumeHistoryActionUserActivation();
         return false;
     }
 
@@ -115,8 +116,8 @@ void CloseWatcher::destroy()
         return;
 
     RefPtr document = downcast<Document>(scriptExecutionContext());
-    if (document && document->window()) {
-        Ref manager = protect(document->window())->closeWatcherManager();
+    if (document && document->windowServices()) {
+        Ref manager = protect(document->windowServices())->closeWatcherManager();
         manager->remove(*this);
     }
 

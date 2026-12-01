@@ -35,7 +35,6 @@
 #include "EventNames.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
-#include "LocalFrame.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"

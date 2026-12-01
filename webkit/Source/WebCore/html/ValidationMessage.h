@@ -45,7 +45,7 @@ namespace WebCore {
 class WeakPtrImplWithEventTargetData;
 class HTMLElement;
 class Node;
-class ValidationMessageClient;
+class DocumentUIClient;
 
 // FIXME: We should remove the code for !validationMessageClient() when all
 // ports supporting interactive validation switch to ValidationMessageClient.
@@ -65,7 +65,7 @@ public:
 private:
     explicit ValidationMessage(HTMLElement&);
 
-    ValidationMessageClient* NODELETE validationMessageClient() const;
+    DocumentUIClient* NODELETE validationMessageClient() const;
     void setMessage(String&&);
     void setMessageDOMAndStartTimer();
     void buildBubbleTree();

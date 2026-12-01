@@ -20,6 +20,7 @@
 #pragma once
 
 #include <WebCore/FrameIdentifier.h>
+#include <WebCore/BrowsingContext.h>
 #include <wtf/Forward.h>
 #include <wtf/WeakPtr.h>
 #include <wtf/text/AtomString.h>
@@ -114,14 +115,6 @@ private:
     WeakPtr<Frame> m_lastChild;
     mutable unsigned m_scopedChildCount { invalidCount };
 };
-
-ASCIILiteral blankTargetFrameName();
-ASCIILiteral selfTargetFrameName();
-
-bool isBlankTargetFrameName(StringView);
-bool isParentTargetFrameName(StringView);
-bool isSelfTargetFrameName(StringView);
-bool isTopTargetFrameName(StringView);
 
 } // namespace WebCore
 

@@ -24,7 +24,7 @@
 #include "HTMLHeadingElement.h"
 
 #include "AXNotifications.h"
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "CSSSelector.h"
 #include "Document.h"
 #include "ElementChildIteratorInlines.h"
@@ -115,7 +115,7 @@ static void setEffectiveHeadingOffsetIfDifferent(HTMLHeadingElement& heading, un
         return;
     Style::PseudoClassChangeInvalidation styleInvalidation(heading, CSSSelector::PseudoClass::Heading, Style::PseudoClassChangeInvalidation::AnyValue);
     heading.setEffectiveHeadingOffset(offset);
-    if (CheckedPtr cache = protect(heading.document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(heading.document())->axSink())
         cache->postNotification(&heading, AXNotification::HeadingLevelChanged);
 }
 

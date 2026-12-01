@@ -1,82 +1,94 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
-#include "ResourceLoadObserver.h"
-#include "HostWindow.h"
-#include "PlatformScreen.h"
-#include "ImageBuffer.h"
-#include "RenderLayerInlines.h"
-#include "RenderLayer.h"
-#include "RenderView.h"
-#include "RenderLayerModelObject.h"
-#include "WebContentReader.h"
-#include "Pasteboard.h"
-#include "FrameSnapshotting.h"
-#include "ContextMenuController.h"
-#include "LocalDOMWindow.h"
-#include "DeprecatedGlobalSettings.h"
-#include "MIMETypeRegistry.h"
-#include "SVGDocument.h"
-#include "ImageDocument.h"
-#include "TextDocument.h"
-#include "HTMLDocument.h"
 #include "LocalFrameServices.h"
+
+#include "CSSParserContext.h"
+#include "CachedCSSStyleSheet.h"
+#include "Chrome.h"
+#include "ChromeClient.h"
+#include "ColorChooser.h"
+#include "CommonAtomStrings.h"
+#include "ContextMenuController.h"
+#include "CookieJar.h"
+#include "DataListSuggestionPicker.h"
+#include "DateTimeChooser.h"
+#include "DebugPageOverlays.h"
+#include "DeprecatedGlobalSettings.h"
+#include "Document.h"
+#include "DocumentLoader.h"
+#include "DocumentPage.h"
+#include "DocumentSecurityOrigin.h"
+#include "DocumentView.h"
+#include "EventHandler.h"
+#include "EventNames.h"
+#include "FileChooser.h"
+#include "FileIconLoader.h"
+#include "FocusController.h"
+#include "FocusControllerTypes.h"
+#include "FormState.h"
+#include "FormSubmission.h"
+#include "FrameInlines.h"
+#include "FrameLoader.h"
+#include "FrameLoaderStateMachine.h"
+#include "FrameSnapshotting.h"
+#include "FrameTree.h"
+#include "HTMLAnchorElement.h"
+#include "HTMLDocument.h"
+#include "HTMLFormElement.h"
+#include "HTMLFrameOwnerElement.h"
+#include "HTMLImageElement.h"
+#include "HTMLNames.h"
+#include "HostWindow.h"
+#include "ImageBuffer.h"
+#include "ImageDocument.h"
+#include "IntersectionObserver.h"
+#include "LoaderStrategy.h"
+#include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
+#include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
 #include "LocalFrameViewBase.h"
 #include "LocalFrameViewInlines.h"
-#include "FrameTree.h"
-#include "FrameInlines.h"
-#include "Page.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
-#include "Document.h"
-#include "DocumentView.h"
-#include "DocumentPage.h"
-#include "DocumentLoader.h"
-#include "DebugPageOverlays.h"
-#include "ScrollingCoordinator.h"
-#include "FrameLoader.h"
-#include "FrameLoaderStateMachine.h"
-#include "LocalFrameLoaderClient.h"
-#include "PolicyChecker.h"
+#include "Logging.h"
+#include "MIMETypeRegistry.h"
+#include "MouseEvent.h"
 #include "NavigationScheduler.h"
-#include "FocusController.h"
-#include "FocusControllerTypes.h"
-#include "EventHandler.h"
+#include "Page.h"
+#include "Pasteboard.h"
+#include "PingLoader.h"
+#include "PlatformMouseEvent.h"
+#include "PlatformScreen.h"
+#include "PlatformStrategies.h"
 #include "PointerCaptureController.h"
 #include "PointerEvent.h"
-#include "MouseEvent.h"
-#include "PlatformMouseEvent.h"
-#include "EventNames.h"
-#include "ColorChooser.h"
-#include "DateTimeChooser.h"
-#include "DataListSuggestionPicker.h"
-#include "FileChooser.h"
-#include "FileIconLoader.h"
+#include "PolicyChecker.h"
 #include "PopupMenu.h"
-#include "SearchPopupMenu.h"
-#include "ValidationMessageClient.h"
-#include "ValidatedFormListedElement.h"
-#include "HTMLFormElement.h"
-#include "FormSubmission.h"
-#include "HTMLFrameOwnerElement.h"
-#include "HTMLImageElement.h"
-#include "SVGImageElement.h"
-#include "CookieJar.h"
+#include "PrivateClickMeasurement.h"
+#include "RenderLayer.h"
+#include "RenderLayerInlines.h"
+#include "RenderLayerModelObject.h"
+#include "RenderView.h"
+#include "ResourceError.h"
+#include "ResourceLoadObserver.h"
 #include "ResourceResponse.h"
-#include "ViewportArguments.h"
-#include "Settings.h"
-#include "ScrollRectToVisibleOptions.h"
-#include "Logging.h"
-#include "StyleColorOptions.h"
-#include "CommonAtomStrings.h"
+#include "SVGDocument.h"
+#include "SVGImageElement.h"
 #include "Screen.h"
-#include "PlatformStrategies.h"
-#include "LoaderStrategy.h"
-#include "IntersectionObserver.h"
+#include "ScrollRectToVisibleOptions.h"
+#include "ScrollingCoordinator.h"
+#include "SearchPopupMenu.h"
+#include "Settings.h"
+#include "SpaceSplitString.h"
+#include "StyleColorOptions.h"
+#include "StyleSheetContents.h"
+#include "TextDocument.h"
+#include "ValidatedFormListedElement.h"
+#include "ValidationMessageClient.h"
+#include "ViewportArguments.h"
 #include "VisitedLinkStore.h"
+#include "WebContentReader.h"
 
 #if ENABLE(MEDIA_STREAM)
 #include "UserMediaController.h"
@@ -86,6 +98,101 @@
 #endif
 
 namespace WebCore {
+Ref<HTMLDocument> HTMLDocument::createSynthesizedDocument(LocalFrame& frame, const URL& url)
+{
+    auto document = adoptRef(*new HTMLDocument(&frame, frame.settings(), url, { }, { DocumentClass::HTML }, { ConstructionFlag::Synthesized }));
+    document->addToContextsMap();
+    return document;
+}
+
+
+HTMLDocument::HTMLDocument(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier, DocumentClasses classes, OptionSet<ConstructionFlag> flags)
+    : HTMLDocument(HostConstruction { }, frame ? &frame->services() : nullptr, settings, url, identifier, classes, flags)
+{
+}
+
+TextDocument::TextDocument(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
+    : TextDocument(HostConstruction { }, frame ? &frame->services() : nullptr, settings, url, identifier)
+{
+}
+
+ImageDocument::ImageDocument(LocalFrame& frame, const URL& url)
+    : ImageDocument(frame.services(), frame.settings(), url)
+{
+}
+
+Frame* HTMLFrameOwnerElement::contentFrame() const { return static_cast<Frame*>(m_contentFrame.get()); }
+HTMLFrameOwnerElement* Frame::ownerElementForContext() const { return ownerElement(); }
+
+
+
+bool LocalFrameServices::locationChangePending() const { return m_frame.navigationScheduler().locationChangePending(); }
+Document* LocalFrameServices::topDocument() const { return m_frame.tree().top().contentDocument(); }
+bool LocalFrameServices::isProhibitedSelfReference(const URL& url) const
+{
+    bool found = false;
+    for (RefPtr<Frame> frame = &m_frame; frame; frame = frame->tree().parent()) {
+        RefPtr local = dynamicDowncast<LocalFrame>(frame);
+        if (!local)
+            continue;
+        if (equalIgnoringFragmentIdentifier(local->document()->creationURL(), url)) {
+            if (found)
+                return true;
+            found = true;
+        }
+    }
+    return false;
+}
+void LocalFrameServices::sendPing(URL&& ping, const URL& destination) { PingLoader::sendPing(m_frame, WTF::move(ping), destination); }
+void LocalFrameServices::changeLocationForAnchor(const URL& url, const AtomString& target, Event* event, const ReferrerPolicy& policy, ShouldOpenExternalURLsPolicy external, NewFrameOpenerPolicy opener, const AtomString& download, std::optional<PrivateClickMeasurement>&& pcm, Element& source)
+{
+    m_frame.loader().changeLocation(url, target, event, policy, external, opener, download, WTF::move(pcm), NavigationHistoryBehavior::Auto, &source);
+}
+void LocalFrameServices::dispatchWillSendSubmitEvent(HTMLFormElement& form, const AtomString& target, Vector<std::pair<String, String>>&& values)
+{
+    RefPtr targetFrame = m_frame.loader().findFrameForNavigation(target, &form.document());
+    if (!targetFrame)
+        targetFrame = &m_frame;
+    auto state = FormState::create(form, WTF::move(values), form.document(), NotSubmittedByJavaScript);
+    if (RefPtr local = dynamicDowncast<LocalFrame>(targetFrame))
+        local->loader().client().dispatchWillSendSubmitEvent(WTF::move(state));
+}
+void LocalFrameServices::cancelFormSubmission(WeakPtr<FormSubmission>& submission)
+{
+    if (auto planned = std::exchange(submission, nullptr))
+        planned->cancel();
+}
+bool LocalFrameServices::prepareAndSubmitForm(HTMLFormElement& form, HTMLFormControlElement* submitter, const FormSubmissionAttributes& attributes, Event* event, bool processingUserGesture, FormSubmissionTrigger trigger, WeakPtr<FormSubmission>& planned)
+{
+    auto submission = FormSubmission::create(form, submitter, attributes, event, processingUserGesture ? LockHistory::No : LockHistory::Yes, trigger);
+    if (!submission || !form.isConnected())
+        return false;
+    bool noopener = false, noreferrer = false, opener = false;
+    for (auto token : StringView(form.getAttribute(HTMLNames::relAttr)).split(' ')) {
+        if (equalLettersIgnoringASCIICase(token, "noopener"_s))
+            noopener = true;
+        else if (equalLettersIgnoringASCIICase(token, "noreferrer"_s))
+            noreferrer = true;
+        else if (equalLettersIgnoringASCIICase(token, "opener"_s))
+            opener = true;
+    }
+    if (noopener || noreferrer || (!opener && isBlankTargetFrameName(submission->target()) && !submission->requestURL().protocolIsJavaScript()))
+        submission->setNewFrameOpenerPolicy(NewFrameOpenerPolicy::Suppress);
+    if (noreferrer)
+        submission->setReferrerPolicy(ReferrerPolicy::NoReferrer);
+    planned = submission;
+    if (submission->method() != FormSubmission::Method::Dialog)
+        m_frame.loader().submitForm(submission.releaseNonNull());
+    return true;
+}
+RefPtr<StyleSheetContents> LocalFrameServices::restoreParsedStyleSheet(CachedCSSStyleSheet& sheet, const CSSParserContext& context, CachePolicy policy)
+{
+    return sheet.restoreParsedStyleSheet(context, policy, m_frame.loader());
+}
+
+bool LocalFrameServices::hasValidationMessageClient() const { return m_frame.page() && m_frame.page()->validationMessageClient(); }
+bool LocalFrameServices::tabsToAllFormControls(const FocusEventData& data) const { return m_frame.eventHandler().tabsToAllFormControls(data); }
+
 void LocalFrameServices::ref() const { m_frame.ref(); }
 void LocalFrameServices::deref() const { m_frame.deref(); }
 const StyleEnvironment& LocalFrameServices::styleEnvironment() const
@@ -402,6 +509,7 @@ Document* LocalFrameServices::parentDocument() const
     if (auto* parent = dynamicDowncast<LocalFrame>(m_frame.tree().parent())) return parent->document(); return nullptr;
 }
 
+
 Document* LocalFrameServices::mainFrameDocument() const
 {
     RefPtr page = m_frame.page();
@@ -485,15 +593,19 @@ FrameLoadState LocalFrameServices::loadState() const
     return m_frame.loader().state();
 }
 
-bool LocalFrameServices::isLoadingMultipartContent() const
+bool LocalFrameServices::isLoadingMultipartContent(const Document& document) const
 {
-    auto* loader = m_frame.loader().activeDocumentLoader(); return loader && loader->isLoadingMultipartContent();
+    auto* loader = m_frame.document() == &document ? m_frame.loader().documentLoader() : nullptr;
+    return loader && loader->isLoadingMultipartContent();
 }
 
-RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData() const
+RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData(const Document& document) const
 {
-    auto* loader = m_frame.loader().activeDocumentLoader(); return loader ? loader->mainResourceData() : nullptr;
+    auto* loader = m_frame.document() == &document ? m_frame.loader().documentLoader() : nullptr;
+    return loader ? loader->mainResourceData() : nullptr;
 }
+
+
 
 void LocalFrameServices::didExplicitOpen()
 {
@@ -520,11 +632,18 @@ String LocalFrameServices::userAgent(const URL& arg0) const
     return m_frame.loader().userAgent(arg0);
 }
 
-const ResourceResponse* LocalFrameServices::currentDocumentResponse() const
+const ResourceResponse* LocalFrameServices::currentDocumentResponse(const Document& document) const
+{
+    auto* loader = m_frame.document() == &document ? m_frame.loader().documentLoader() : nullptr;
+    return loader ? &loader->response() : nullptr;
+}
+
+const ResourceResponse* LocalFrameServices::frameDocumentLoaderResponse() const
 {
     RefPtr loader = m_frame.loader().documentLoader();
     return loader ? &loader->response() : nullptr;
 }
+
 
 BrowsingContext& LocalFrameServices::mainFrameContext() const
 {
@@ -846,7 +965,19 @@ bool LocalFrameServices::autofocusProcessed() const
 void LocalFrameServices::setAutofocusProcessed()
 {
     RefPtr page = m_frame.page();
-    page->setAutofocusProcessed();
+    if (page)
+        page->setAutofocusProcessed();
+}
+
+Function<void()> LocalFrameServices::autofocusProcessedCallback()
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return { };
+    return [page = WTF::move(page)] {
+        if (page)
+            page->setAutofocusProcessed();
+    };
 }
 
 void LocalFrameServices::setUserDidInteractWithPage(bool arg0)
@@ -1163,8 +1294,9 @@ RefPtr<DateTimeChooser> LocalFrameServices::createDateTimeChooser(DateTimeChoose
 
 void LocalFrameServices::runOpenPanel(FileChooser& arg0)
 {
-    RefPtr page = m_frame.page();
-    page->chrome().runOpenPanel(m_frame, arg0);
+    Ref frame { m_frame };
+    RefPtr page = frame->page();
+    page->chrome().runOpenPanel(frame.get(), arg0);
 }
 
 void LocalFrameServices::loadIconForFiles(const Vector<String>& arg0, FileIconLoader& arg1)
@@ -1191,10 +1323,16 @@ bool LocalFrameServices::canShowDataListSuggestionLabels() const
     return page->chrome().client().canShowDataListSuggestionLabels();
 }
 
-void LocalFrameServices::handleAutoFillButtonClick(HTMLInputElement& arg0)
+
+Function<void(HTMLInputElement&)> LocalFrameServices::autoFillButtonClickCallback()
 {
     RefPtr page = m_frame.page();
-    page->chrome().client().handleAutoFillButtonClick(arg0);
+    if (!page)
+        return { };
+    return [page = WTF::move(page)] (HTMLInputElement& element) {
+        if (page)
+            page->chrome().client().handleAutoFillButtonClick(element);
+    };
 }
 
 void LocalFrameServices::didProgrammaticallyClearTextFormControl(const HTMLTextFormControlElement& arg0)
@@ -1649,10 +1787,10 @@ void LocalFrameServices::prefetchDNSIfNeeded(const URL& url)
     m_frame.loader().prefetchDNSIfNeeded(url);
 }
 
-void LocalFrameServices::preconnect(ResourceRequest&& request, StoredCredentialsPolicy credentials, Function<void(const ResourceError&)>&& completion)
+void LocalFrameServices::preconnect(ResourceRequest&& request, StoredCredentialsPolicy credentials, Function<void(const ResourceError&)>&& completion, bool shouldPreconnectAsFirstParty)
 {
     ASSERT(m_frame.loader().networkingContext());
-    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), WTF::move(request), credentials, LoaderStrategy::ShouldPreconnectAsFirstParty::No, WTF::move(completion));
+    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), WTF::move(request), credentials, shouldPreconnectAsFirstParty ? LoaderStrategy::ShouldPreconnectAsFirstParty::Yes : LoaderStrategy::ShouldPreconnectAsFirstParty::No, WTF::move(completion));
 }
 
 #if ENABLE(ORIENTATION_EVENTS)

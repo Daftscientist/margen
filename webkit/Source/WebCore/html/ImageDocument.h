@@ -58,6 +58,7 @@ public:
 
 private:
     ImageDocument(LocalFrame&, const URL&);
+    ImageDocument(DocumentHost&, const Settings&, const URL&);
 
     Ref<DocumentParser> createParser() override;
 

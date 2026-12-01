@@ -26,7 +26,7 @@
 #include "config.h"
 #include "HTMLElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "AddEventListenerOptions.h"
 #include "CSSMarkup.h"
 #include "CSSParserFastPaths.h"
@@ -35,27 +35,21 @@
 #include "CSSValueKeywords.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "CloseWatcher.h"
 #include "CommonAtomStrings.h"
 #include "DOMTokenList.h"
 #include "DocumentFragment.h"
 #include "DocumentInlines.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "Editor.h"
+#include "DocumentUIClient.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
-
 #include "ElementRareData.h"
 #include "EnterKeyHint.h"
 #include "Event.h"
-#include "EventHandler.h"
 #include "EventListener.h"
 #include "EventLoop.h"
 #include "EventNames.h"
-#include "FrameLoader.h"
 #include "HTMLBRElement.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDocument.h"
@@ -64,7 +58,6 @@
 #include "HTMLFormElement.h"
 #include "HTMLHeadingElement.h"
 #include "HTMLInputElement.h"
-
 #include "HTMLNames.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
@@ -74,8 +67,6 @@
 #include "HTMLTextFormControlElement.h"
 #include "ImageOverlay.h"
 #include "LabelsNodeList.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MutableStyleProperties.h"
 #include "NodeName.h"
@@ -83,17 +74,20 @@
 #include "PopoverData.h"
 #include "Position.h"
 #include "PseudoClassChangeInvalidation.h"
+#include "RenderBlock.h"
 #include "RenderElement.h"
 #include "ScriptDisallowedScope.h"
 #include "SelectionGeometry.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
+#include "SimpleRange.h"
 #include "SimulatedClick.h"
 #include "StyleProperties.h"
 #include "Text.h"
 #include "ToggleEvent.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgentStyleSheets.h"
+#include "VisibleSelection.h"
 #include "XMLNames.h"
 #include "markup.h"
 #include <wtf/NeverDestroyed.h>
@@ -346,8 +340,8 @@ void HTMLElement::attributeChanged(const QualifiedName& name, const AtomString& 
         return;
     case AttributeNames::inputmodeAttr:
         if (Ref document = this->document(); this == document->focusedElement()) {
-            if (RefPtr page = document->page())
-                page->chrome().client().focusedElementDidChangeInputMode(*this, canonicalInputMode());
+            if (RefPtr host = document->pageHost())
+                host->uiClient().focusedElementDidChangeInputMode(*this, canonicalInputMode());
         }
         return;
     case AttributeNames::popoverAttr:
@@ -1060,8 +1054,13 @@ static void runPopoverFocusingSteps(HTMLElement& popover)
         return;
 
     Ref controlDocument = control->document();
-    RefPtr page = controlDocument->page();
-    if (!page)
+    auto* host = controlDocument->pageHost();
+    if (!host)
+        return;
+
+    // Keep the original Page alive across focus events, as the legacy Page protector did.
+    auto markAutofocusProcessed = host->autofocusProcessedCallback();
+    if (!markAutofocusProcessed)
         return;
 
     control->runFocusingStepsForAutofocus();
@@ -1071,7 +1070,7 @@ static void runPopoverFocusingSteps(HTMLElement& popover)
         return;
 
     topDocument->clearAutofocusCandidates();
-    page->setAutofocusProcessed();
+    markAutofocusProcessed();
 }
 
 void HTMLElement::queuePopoverToggleEventTask(ToggleState oldState, ToggleState newState, Element* source)
@@ -1204,7 +1203,7 @@ ExceptionOr<void> HTMLElement::showPopoverInternal(HTMLElement* source)
 
     queuePopoverToggleEventTask(ToggleState::Closed, ToggleState::Open, source);
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->onPopoverToggle(*this);
 
     return { };
@@ -1310,7 +1309,7 @@ ExceptionOr<void> HTMLElement::hidePopoverInternal(FocusPreviousElement focusPre
         popoverData()->setPreviouslyFocusedElement(nullptr);
     }
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->onPopoverToggle(*this);
 
     if (RefPtr closeWatcher = popoverData()->closeWatcher()) {

@@ -43,7 +43,6 @@
 #include "KeyboardEvent.h"
 #include "LocalizedStrings.h"
 #include "NodeRenderStyle.h"
-#include "Page.h"
 #include "RenderObjectInlines.h"
 #include "RenderSearchField.h"
 #include "ScriptDisallowedScope.h"
@@ -229,7 +228,7 @@ void SearchInputType::addSearchResult()
         return;
 
     CheckedPtr renderer = dynamicDowncast<RenderSearchField>(inputElement->renderer());
-    if (renderer && renderer->page().usesEphemeralSession())
+    if (renderer && renderer->document().pageHost()->usesEphemeralSession())
         return;
 
     m_recentSearches.removeAllMatching([value] (const RecentSearch& recentSearch) {
