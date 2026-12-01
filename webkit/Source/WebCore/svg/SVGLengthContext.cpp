@@ -48,6 +48,8 @@
 #include <numbers>
 #include <wtf/MathExtras.h>
 
+#include "StyleResolutionContexts.h"
+
 namespace WebCore {
 
 // Per SVG2 spec, when an SVGLength has no associated element, font-relative units
@@ -370,13 +372,13 @@ std::optional<CSSToLengthConversionData> SVGLengthContext::cssConversionData() c
     if (auto* renderer = element->renderer())
         parentStyle = renderer->parentStyle();
 
-    return CSSToLengthConversionData {
+    return Style::conversionDataForStyle(
         *currentStyle,
         rootStyle,
         parentStyle,
         element->document().renderView(),
-        element.get(),
-    };
+        element.get()
+    );
 }
 
 ExceptionOr<float> SVGLengthContext::convertValueFromUserUnitsToEXS(float value) const

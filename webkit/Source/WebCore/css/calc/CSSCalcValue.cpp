@@ -46,9 +46,7 @@
 #include "CSSPropertyParserOptions.h"
 #include "CSSSerializationContext.h"
 #include "Logging.h"
-#include "StyleCalculationTree+Conversion.h"
 #include "StyleCalculationValue.h"
-#include "StyleLengthResolution.h"
 #include "StylePrimitiveNumericTypes.h"
 #include <wtf/MathExtras.h>
 #include <wtf/text/StringBuilder.h>
@@ -82,15 +80,6 @@ RefPtr<Value> Value::parse(CSSParserTokenRange& tokens, CSS::PropertyParserState
     return result;
 }
 
-Ref<Value> Value::create(CSS::Category category, CSS::Range range, const Style::Calculation::Value& value, const Style::ComputedStyle& style)
-{
-    auto toCSSOptions = Style::Calculation::ToCSSOptions {
-        .category = category,
-        .range = range,
-        .style = style,
-    };
-    return Value::create(category, range, Style::Calculation::toCSS(value.tree(), toCSSOptions));
-}
 
 Ref<Value> Value::create(CSS::Category category, CSS::Range range, CSSCalc::Tree&& tree)
 {
@@ -287,43 +276,15 @@ double Value::computeLengthPx(const CSSToLengthConversionData& conversionData, c
         .conversionData = conversionData,
         .symbolTable = symbolTable
     };
-    return clampToPermittedRange(Style::computeNonCalcLengthDouble(evaluateDouble(m_tree, options).value_or(0), CSS::LengthUnit::Px, conversionData));
+    auto value = evaluateDouble(m_tree, options).value_or(0);
+    return clampToPermittedRange(conversionData.context()
+        ? conversionData.context()->resolveNonCalcLength(value, CSS::LengthUnit::Px, conversionData)
+        : value * conversionData.zoom());
 }
 
-Ref<Style::Calculation::Value> Value::createCalculationValue(const CSSToLengthConversionData& conversionData) const
-{
-    return createCalculationValue(conversionData, { });
-}
 
-Ref<Style::Calculation::Value> Value::createCalculationValue(const CSSToLengthConversionData& conversionData, const CSSCalcSymbolTable& symbolTable) const
-{
-    auto toStyleOptions = Style::Calculation::ToStyleOptions {
-        .category = m_category,
-        .range = m_range,
-        .conversionData = conversionData,
-        .symbolTable = symbolTable
-    };
 
-    return Style::Calculation::Value::create(Style::Calculation::toStyle(m_tree, toStyleOptions));
-}
 
-Ref<Style::Calculation::Value> Value::createCalculationValue(NoConversionDataRequiredToken token) const
-{
-    return createCalculationValue(token, { });
-}
-
-Ref<Style::Calculation::Value> Value::createCalculationValue(NoConversionDataRequiredToken, const CSSCalcSymbolTable& symbolTable) const
-{
-    ASSERT(!m_tree.requiresConversionData);
-
-    auto toStyleOptions = Style::Calculation::ToStyleOptions {
-        .category = m_category,
-        .range = m_range,
-        .conversionData = std::nullopt,
-        .symbolTable = symbolTable
-    };
-    return Style::Calculation::Value::create(Style::Calculation::toStyle(m_tree, toStyleOptions));
-}
 
 void Value::dump(TextStream& ts) const
 {

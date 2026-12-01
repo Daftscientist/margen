@@ -31,7 +31,6 @@
 #include "CSSCalcValue.h"
 #include "CSSNoConversionDataRequiredToken.h"
 #include "CSSPropertyParserOptions.h"
-#include "StyleBuilderState.h"
 #include "StyleCalculationValue.h"
 #include "StyleUnevaluatedCalculation.h"
 #include <wtf/text/StringBuilder.h>
@@ -59,10 +58,6 @@ UnevaluatedCalcBase::UnevaluatedCalcBase(Ref<CSSCalc::Value>&& value)
 {
 }
 
-UnevaluatedCalcBase::UnevaluatedCalcBase(Category category, Range range, const Style::UnevaluatedCalculationBase& value, const Style::ComputedStyle& style)
-    : m_calc { CSSCalc::Value::create(category, range, protect(value.calculation()), style) }
-{
-}
 
 UnevaluatedCalcBase::UnevaluatedCalcBase(const UnevaluatedCalcBase&) = default;
 UnevaluatedCalcBase::UnevaluatedCalcBase(UnevaluatedCalcBase&&) = default;
@@ -173,15 +168,7 @@ UnevaluatedCalcBase UnevaluatedCalcBase::simplifyBase(NoConversionDataRequiredTo
     return UnevaluatedCalcBase { protect(calcValue())->copySimplified(token, symbolTable) };
 }
 
-double UnevaluatedCalcBase::evaluate(const Style::BuilderState& state) const
-{
-    return evaluate(state.cssToLengthConversionData(), { });
-}
 
-double UnevaluatedCalcBase::evaluate(const Style::BuilderState& state, const CSSCalcSymbolTable& symbolTable) const
-{
-    return evaluate(state.cssToLengthConversionData(), symbolTable);
-}
 
 double UnevaluatedCalcBase::evaluate(const CSSToLengthConversionData& conversionData) const
 {
