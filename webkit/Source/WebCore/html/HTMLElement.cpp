@@ -1060,6 +1060,11 @@ static void runPopoverFocusingSteps(HTMLElement& popover)
     if (!host)
         return;
 
+    // Keep the original Page alive across focus events, as the legacy Page protector did.
+    auto markAutofocusProcessed = host->autofocusProcessedCallback();
+    if (!markAutofocusProcessed)
+        return;
+
     control->runFocusingStepsForAutofocus();
 
     RefPtr topDocument = controlDocument->sameOriginTopLevelTraversable();
@@ -1067,7 +1072,7 @@ static void runPopoverFocusingSteps(HTMLElement& popover)
         return;
 
     topDocument->clearAutofocusCandidates();
-    host->setAutofocusProcessed();
+    markAutofocusProcessed();
 }
 
 void HTMLElement::queuePopoverToggleEventTask(ToggleState oldState, ToggleState newState, Element* source)

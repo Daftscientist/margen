@@ -793,11 +793,16 @@ void TextFieldInputType::autoFillButtonElementWasClicked()
     if (!pageHost)
         return;
 
+    // Retain the original Page across dispatch, including iframe removal by a listener.
+    auto notifyAutoFillButtonClick = pageHost->uiClient().autoFillButtonClickCallback();
+    if (!notifyAutoFillButtonClick)
+        return;
+
     auto event = Event::create(eventNames().webkitautofillrequestEvent, Event::CanBubble::No, Event::IsCancelable::No, Event::IsComposed::Yes);
     event->setIsAutofillEvent();
     element->dispatchEvent(WTF::move(event));
 
-    pageHost->uiClient().handleAutoFillButtonClick(*element);
+    notifyAutoFillButtonClick(*element);
 }
 
 void TextFieldInputType::createContainer(PreserveSelectionRange preserveSelection)
