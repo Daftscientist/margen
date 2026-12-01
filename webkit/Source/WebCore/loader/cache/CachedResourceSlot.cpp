@@ -32,6 +32,7 @@
 #include "ResourceRequester.h"
 #include "StyleSheetContentsClient.h"
 #include <wtf/CheckedPtr.h>
+#include <wtf/CheckedRef.h>
 
 namespace WebCore {
 
@@ -100,8 +101,8 @@ private:
         Client(CachedCSSImportFetch& owner, CSSImportFetchClient& client) : m_owner(owner), m_client(client) { }
         // CachedCSSStyleSheet protects its adapter while notifying. Keep the rule alive
         // for exactly that protection, as StyleRuleImport::CachedStyleSheetClient does.
-        void ref() const final { m_owner.ref(); m_client.ref(); }
-        void deref() const final { m_client.deref(); m_owner.deref(); }
+        void ref() const final { m_owner.ref(); m_client->ref(); }
+        void deref() const final { m_client->deref(); m_owner.deref(); }
         void setCSSStyleSheet(const String& href, const URL& baseURL, ASCIILiteral charset, const CachedCSSStyleSheet*) final
         {
             if (m_owner.m_client)
@@ -109,7 +110,7 @@ private:
         }
     private:
         CachedCSSImportFetch& m_owner;
-        CSSImportFetchClient& m_client;
+        CheckedRef<CSSImportFetchClient> m_client;
     };
     CachedCSSImportFetch(const CachedResourceHandle<CachedCSSStyleSheet>& resource, CSSImportFetchClient& client)
         : m_resource(resource)
