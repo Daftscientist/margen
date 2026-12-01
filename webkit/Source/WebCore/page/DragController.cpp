@@ -90,7 +90,6 @@
 #include "MoveSelectionCommand.h"
 #include "MutableStyleProperties.h"
 #include "OriginAccessPatterns.h"
-#include "PagePasteboardContext.h"
 #include "Pasteboard.h"
 #include "PlatformKeyboardEvent.h"
 #include "PlatformMouseEvent.h"
@@ -1624,12 +1623,6 @@ bool DragController::shouldUseCachedImageForDragImage(const Image& image) const
 #else
     return image.size().height() * image.size().width() <= MaxOriginalImageArea;
 #endif
-}
-
-// Declared in platform/DragData.h; defined here so that platform/ does not include PagePasteboardContext.h.
-std::unique_ptr<PasteboardContext> DragData::createPasteboardContext() const
-{
-    return PagePasteboardContext::create(std::optional<PageIdentifier> { m_pageID });
 }
 
 #endif // ENABLE(DRAG_SUPPORT)

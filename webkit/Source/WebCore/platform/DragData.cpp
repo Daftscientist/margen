@@ -25,6 +25,7 @@
 
 #include "config.h"
 #include "DragData.h"
+#include "PagePasteboardContext.h"
 #include "PlatformEvent.h"
 #include "PlatformKeyboardEvent.h"
 
@@ -55,7 +56,10 @@ DragData::DragData(const IntPoint& clientPosition, const IntPoint& globalPositio
 }
 #endif
 
-// DragData::createPasteboardContext() is defined in page/DragController.cpp (it creates a PagePasteboardContext).
+std::unique_ptr<PasteboardContext> DragData::createPasteboardContext() const
+{
+    return PagePasteboardContext::create(std::optional<PageIdentifier> { m_pageID });
+}
 
 void DragData::disallowFileAccess()
 {
