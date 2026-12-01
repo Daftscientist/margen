@@ -31,6 +31,7 @@
 
 #include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
+#include "BrowsingContext.h"
 #include "CSSGradientValue.h"
 #include "CSSPropertyNames.h"
 #include "CSSValuePool.h"
@@ -1504,7 +1505,7 @@ ExceptionOr<void> HTMLInputElement::setSize(unsigned size)
 void HTMLInputElement::logUserInteraction()
 {
     if (RefPtr host = document().boundHost()) {
-        if (RefPtr mainFrameDocument = host->frameLocalMainFrameDocument())
+        if (RefPtr mainFrameDocument = host->mainFrameContext().contentDocument())
             DocumentServicesProvider::current().logUserInteraction(*mainFrameDocument);
     }
 }

@@ -247,7 +247,7 @@ void ImageDocument::createDocumentStructure()
     RefPtr documentHost = boundHost();
     Ref body = HTMLBodyElement::create(*this);
     body->setAttribute(styleAttr, "margin: 0px; height: 100%"_s);
-    if (auto* response = documentHost ? documentHost->documentResponse(*this) : nullptr; response && MIMETypeRegistry::isPDFMIMEType(response->mimeType()))
+    if (auto* response = documentHost ? documentHost->currentDocumentResponse(*this) : nullptr; response && MIMETypeRegistry::isPDFMIMEType(response->mimeType()))
         body->setInlineStyleProperty(CSSPropertyBackgroundColor, "white"_s);
     rootElement->appendChild(body);
     
@@ -259,7 +259,7 @@ void ImageDocument::createDocumentStructure()
     imageElement->setLoadManually(true);
     imageElement->setAttributeWithoutSynchronization(srcAttr, AtomString { url().string() });
     if (RefPtr cachedImage = imageElement->cachedImage(); documentHost && cachedImage) {
-        if (auto* response = documentHost->documentResponse(*this))
+        if (auto* response = documentHost->currentDocumentResponse(*this))
             cachedImage->setResponse(ResourceResponse { *response });
     }
     body->appendChild(imageElement);

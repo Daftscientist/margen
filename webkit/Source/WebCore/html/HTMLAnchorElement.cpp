@@ -48,6 +48,7 @@
 #include "ResourceRequest.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
+#include "StoredCredentialsPolicy.h"
 #include "SystemPreviewInfo.h"
 #include "URLKeepingBlobAlive.h"
 #include "UserGestureIndicator.h"
@@ -602,7 +603,8 @@ void HTMLAnchorElement::handleClick(Event& event)
 
     // Preconnect to the link's target for improved page load time.
     if (completedURL.protocolIsInHTTPFamily() && document->settings().linkPreconnectEnabled() && ((host->isMainFrame() && isSelfTargetFrameName(effectiveTarget)) || isBlankTargetFrameName(effectiveTarget))) {
-        host->preconnectAsFirstParty(completedURL);
+        auto credentials = host->hasPage() && host->canUseCredentialStorage() ? StoredCredentialsPolicy::Use : StoredCredentialsPolicy::DoNotUse;
+        host->preconnect(ResourceRequest { WTF::move(completedURL) }, credentials, [] (const ResourceError&) { }, true);
     }
 }
 

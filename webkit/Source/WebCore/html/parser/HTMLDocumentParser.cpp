@@ -269,7 +269,7 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode)
     RefPtr document = this->document();
     // The viewport definition is known here, so we can load link preloads with media attributes.
     if (auto* host = document->boundHost()) {
-        if (auto* response = host->documentResponse(*document))
+        if (auto* response = host->currentDocumentResponse(*document))
             LinkLoader::loadLinksFromHeader(response->httpHeaderField(HTTPHeaderName::Link), document->url(), *document, LinkLoader::MediaAttributeCheck::MediaAttributeNotEmpty);
     }
 }
