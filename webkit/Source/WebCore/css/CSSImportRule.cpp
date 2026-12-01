@@ -27,11 +27,11 @@
 #include "CSSStyleSheet.h"
 #include "CSSURL.h"
 #include "CSSValueTypes.h"
-#include "CachedCSSStyleSheet.h"
 #include "MediaList.h"
 #include "MediaQueryParser.h"
 #include "StyleRuleImport.h"
 #include "StyleSheetContents.h"
+#include "StyleSheetContentsClient.h"
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -128,8 +128,8 @@ CSSStyleSheet* CSSImportRule::styleSheet() const
         return nullptr;
 
     std::optional<bool> isOriginClean;
-    if (auto* cachedSheet = m_importRule->cachedCSSStyleSheet())
-        isOriginClean = cachedSheet->isCORSSameOrigin();
+    if (auto* fetch = m_importRule->importFetch())
+        isOriginClean = fetch->isCORSSameOrigin();
 
     if (!m_styleSheetCSSOMWrapper)
         m_styleSheetCSSOMWrapper = CSSStyleSheet::create(*m_importRule.get().styleSheet(), const_cast<CSSImportRule*>(this), isOriginClean);

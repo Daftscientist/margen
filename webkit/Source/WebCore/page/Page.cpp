@@ -84,6 +84,7 @@
 #include "FocusController.h"
 #include "FontCache.h"
 #include "FragmentDirectiveGenerator.h"
+#include "FrameDestructionObserverInlines.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
 #include "FrameSelection.h"
@@ -103,6 +104,7 @@
 #include "LayoutDisallowedScope.h"
 #include "LegacySchemeRegistry.h"
 #include "LoaderStrategy.h"
+#include "LocalFrameInlines.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameViewInlines.h"
 #include "LogInitialization.h"
@@ -133,7 +135,6 @@
 #include "RenderImage.h"
 #include "RenderLayerCompositor.h"
 #include "RenderObjectInlines.h"
-#include "RenderObjectPage.h"
 #include "RenderTheme.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
@@ -3425,7 +3426,7 @@ void Page::addRelevantRepaintedObject(const RenderObject& object, const LayoutRe
         return;
 
     // Objects inside sub-frames are not considered to be relevant.
-    if (&object.frame() != &mainFrame())
+    if (object.document().frame() != &mainFrame())
         return;
 
     LayoutRect relevantRect = relevantViewRect(protect(object.view()).ptr());

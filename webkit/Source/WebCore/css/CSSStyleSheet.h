@@ -213,4 +213,5 @@ private:
 
 SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::CSSStyleSheet)
     static bool isType(const WebCore::StyleSheet& styleSheet) { return styleSheet.isCSSStyleSheet(); }
+    static bool isType(const WebCore::StyleSheetContentsClient& client) { return client.isCSSStyleSheet(); }
 SPECIALIZE_TYPE_TRAITS_END()

@@ -25,6 +25,8 @@
 
 #include "config.h"
 #include "AsyncScrollingCoordinator.h"
+#include "DocumentPage.h"
+#include "FrameDestructionObserverInlines.h"
 #include "LocalFrameViewBase.h"
 
 #if ENABLE(ASYNC_SCROLLING)
@@ -45,7 +47,6 @@
 #include "RemoteFrame.h"
 #include "RenderLayerCompositor.h"
 #include "RenderObjectInlines.h"
-#include "RenderObjectPage.h"
 #include "RenderView.h"
 #include "ScrollAnimator.h"
 #include "ScrollbarInlines.h"
@@ -1321,7 +1322,7 @@ std::optional<ScrollingNodeID> AsyncScrollingCoordinator::scrollableContainerNod
         return overflowScrollingNodeID;
 
     // If we're in a scrollable frame, return that.
-    RefPtr frameView = renderer.frame().view();
+    RefPtr frameView = renderer.document().frame()->view();
     if (!frameView)
         return std::nullopt;
 
