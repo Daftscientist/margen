@@ -42,6 +42,8 @@
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLengthResolution.h"
+#include "StyleLetterSpacing.h"
+#include "StyleWordSpacing.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "ScopedName.h"
@@ -279,6 +281,58 @@ RefPtr<ElementResolutionContext> ElementResolutionContext::tryCreate(Element* el
     if (!element)
         return nullptr;
     return tryCreate(*element);
+}
+
+class OwnedStyleResolutionContext final : public StyleResolutionContext, public RefCountedCSSResolutionContext, public RefCounted<OwnedStyleResolutionContext> {
+    WTF_MAKE_TZONE_ALLOCATED(OwnedStyleResolutionContext);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(OwnedStyleResolutionContext);
+public:
+    using StyleResolutionContext::StyleResolutionContext;
+    void ref() const final { RefCounted<OwnedStyleResolutionContext>::ref(); }
+    void deref() const final { RefCounted<OwnedStyleResolutionContext>::deref(); }
+};
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(OwnedStyleResolutionContext);
+
+CSSToLengthConversionData conversionDataForStyle(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView, const Element* element, CSS::RangeZoomOptions rangeZoomOption)
+{
+    auto context = adoptRef(*new OwnedStyleResolutionContext(style, rootStyle, parentStyle, renderView, element));
+    return CSSToLengthConversionData { context.get(), Ref<const RefCountedCSSResolutionContext> { context.get() }, 1.f, rangeZoomOption };
+}
+
+std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element& element)
+{
+    auto context = ElementResolutionContext::tryCreate(element);
+    if (!context)
+        return std::nullopt;
+    return CSSToLengthConversionData { *context, Ref<const RefCountedCSSResolutionContext> { *context }, 1.f };
+}
+
+std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element* element)
+{
+    if (!element)
+        return std::nullopt;
+    return tryCreateConversionDataForNonStyleBuildingResolution(*element);
+}
+
+CSSToLengthConversionData conversionDataForLetterSpacing(BuilderState& state)
+{
+    if (state.useSVGZoomRulesForLength())
+        return state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f);
+    auto zoom = state.zoomWithTextZoomFactor();
+    if (zoom == state.cssToLengthConversionData().zoom())
+        return state.cssToLengthConversionData();
+    return state.cssToLengthConversionData().copyWithAdjustedZoom(zoom, LetterSpacing::range.zoomOptions);
+}
+
+CSSToLengthConversionData conversionDataForWordSpacing(BuilderState& state)
+{
+    if (state.useSVGZoomRulesForLength())
+        return state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f);
+    auto zoom = state.zoomWithTextZoomFactor();
+    if (zoom == state.cssToLengthConversionData().zoom())
+        return state.cssToLengthConversionData();
+    return state.cssToLengthConversionData().copyWithAdjustedZoom(zoom, WordSpacing::range.zoomOptions);
 }
 
 } // namespace Style
