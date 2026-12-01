@@ -26,6 +26,7 @@
 #pragma once
 
 #include "Timer.h"
+#include <WebCore/DocumentHost.h>
 #include <WebCore/NodeDocument.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/Vector.h>
@@ -134,7 +135,8 @@ template<typename T, typename WeakPtrImpl> void EventSender<T, WeakPtrImpl>::dis
         if (!weakSender)
             continue;
         auto sender = std::exchange(weakSender, nullptr);
-        if (!page || (sender->document().pageHost() && sender->document().pageHost()->isAssociatedWithPage(page)))
+        auto* pageHost = sender->document().pageHost();
+        if (!page || (pageHost && pageHost->isAssociatedWithPage(page)))
             sender->dispatchPendingEvent(this, eventType);
         else
             dispatchEventSoon(*sender, eventType);

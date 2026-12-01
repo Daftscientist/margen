@@ -27,9 +27,9 @@
 #include "config.h"
 #include "SMILTimeContainer.h"
 
-#include "DocumentPage.h"
+#include "DocumentHost.h"
+#include "DocumentServicesProvider.h"
 #include "ElementIterator.h"
-#include "Page.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSMILElement.h"
 #include "SVGSVGElement.h"
@@ -85,10 +85,10 @@ void SMILTimeContainer::notifyIntervalsChanged()
 
 Seconds SMILTimeContainer::animationFrameDelay() const
 {
-    auto* page = m_ownerSVGElement->document().page();
-    if (!page)
+    auto* host = m_ownerSVGElement->document().pageHost();
+    if (!host)
         return SMILAnimationFrameDelay;
-    return (page->isLowPowerModeEnabled() || page->isAggressiveThermalMitigationEnabled()) ? SMILAnimationFrameThrottledDelay : SMILAnimationFrameDelay;
+    return host->shouldThrottleSVGAnimations() ? SMILAnimationFrameThrottledDelay : SMILAnimationFrameDelay;
 }
 
 SMILTime SMILTimeContainer::elapsed() const
@@ -120,8 +120,8 @@ void SMILTimeContainer::begin()
     if (isStarted())
         return;
 
-    ASSERT(Page::nonUtilityPageCount());
-    if (!Page::nonUtilityPageCount())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     MonotonicTime now = MonotonicTime::now();
@@ -152,8 +152,8 @@ void SMILTimeContainer::pause()
 void SMILTimeContainer::resume()
 {
     ASSERT(isPaused());
-    ASSERT(Page::nonUtilityPageCount());
-    if (!Page::nonUtilityPageCount())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     m_resumeTime = MonotonicTime::now();
@@ -163,8 +163,8 @@ void SMILTimeContainer::resume()
 
 void SMILTimeContainer::setElapsed(SMILTime time)
 {
-    ASSERT(Page::nonUtilityPageCount());
-    if (!Page::nonUtilityPageCount())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     // If the document didn't begin yet, record a new start time, we'll seek to once its possible.
@@ -201,8 +201,8 @@ void SMILTimeContainer::startTimer(SMILTime elapsed, SMILTime fireTime, SMILTime
     if (!fireTime.isFinite())
         return;
 
-    ASSERT(Page::nonUtilityPageCount());
-    if (!Page::nonUtilityPageCount())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     SMILTime delay = std::max(fireTime - elapsed, minimumDelay);
@@ -260,8 +260,8 @@ void SMILTimeContainer::processScheduledAnimations(NOESCAPE const Function<void(
 
 void SMILTimeContainer::updateAnimations(SMILTime elapsed, bool seekToTime)
 {
-    ASSERT(Page::nonUtilityPageCount());
-    if (!Page::nonUtilityPageCount())
+    ASSERT(DocumentServicesProvider::nonUtilityPageCount());
+    if (!DocumentServicesProvider::nonUtilityPageCount())
         return;
 
     // Don't mutate the DOM while updating the animations.

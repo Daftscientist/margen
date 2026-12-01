@@ -25,7 +25,7 @@
 #include "CSSURL.h"
 #include "CachedFont.h"
 #include "CachedResourceRequest.h"
-#include "DocumentResourceLoader.h"
+#include "DocumentResourceRequester.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFontFaceElement.h"
@@ -102,20 +102,20 @@ void SVGFontFaceUriElement::loadFont()
 
     const AtomString& href = getAttribute(SVGNames::hrefAttr, XLinkNames::hrefAttr);
     if (!href.isNull()) {
-        ResourceLoaderOptions options = CachedResourceLoader::defaultCachedResourceOptions();
+        ResourceLoaderOptions options = ResourceRequester::defaultOptions();
         options.contentSecurityPolicyImposition = isInUserAgentShadowTree() ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
 
         Ref document = this->document();
-        Ref cachedResourceLoader = document->cachedResourceLoader();
+        Ref resourceRequester = document->resourceRequester();
         CachedResourceRequest request(ResourceRequest(document->encodingParseURL(href)), options);
         request.setInitiator(*this);
-        if (auto result = cachedResourceLoader->requestFont(WTF::move(request), isSVGFontTarget(*this)))
+        if (auto result = resourceRequester->requestFont(WTF::move(request), isSVGFontTarget(*this)))
             m_cachedFont = WTF::move(result.value());
         else
             m_cachedFont = nullptr;
         if (RefPtr cachedFont = m_cachedFont) {
             cachedFont->addClient(*this);
-            cachedFont->beginLoadIfNeeded(cachedResourceLoader);
+            resourceRequester->beginLoadFont(*cachedFont);
         }
     } else
         m_cachedFont = nullptr;

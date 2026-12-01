@@ -29,6 +29,7 @@
 #pragma once
 
 #include <WebCore/FrameLoadState.h>
+#include <WebCore/NewFrameOpenerPolicy.h>
 
 #include <WebCore/ProcessIdentifier.h>
 
@@ -87,11 +88,6 @@ enum class ShouldContinuePolicyCheck : bool { No, Yes };
 
 enum class ShouldRestoreFromBackForwardCache : uint8_t { Yes, No, Unspecified };
 enum class RestoredFromBackForwardCache : bool { No, Yes };
-
-enum class NewFrameOpenerPolicy : uint8_t {
-    Suppress,
-    Allow
-};
 
 enum class NavigationType : uint8_t {
     LinkClicked,

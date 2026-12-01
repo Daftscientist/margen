@@ -48,6 +48,8 @@ public:
     virtual void revealSelection(const RevealSelectionOptions&) = 0;
     virtual void setNeedsSelectionUpdate(RevealSelectionAfterUpdate) = 0;
     virtual void setCaretRectNeedsUpdate() = 0;
+    virtual void setSelection(const VisibleSelection&) = 0; // FrameSelection defaults, without page-owned intent data
+    virtual void clearSelection() = 0;
     virtual bool isFocusedAndActive() const = 0;
     virtual bool selectionContains(const LayoutPoint&) const = 0;
     // caret painting (rendering)

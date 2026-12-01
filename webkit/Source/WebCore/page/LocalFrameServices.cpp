@@ -1699,4 +1699,32 @@ void LocalFrameServices::checkDocumentForVoiceActivity(Document& document)
 #endif
 
 
+RenderWidget* LocalFrameServices::ownerRenderer() const
+{
+    return m_frame.ownerRenderer();
+}
+
+void LocalFrameServices::setPageZoomFactor(float scale)
+{
+    m_frame.setPageZoomFactor(scale);
+}
+
+bool LocalFrameServices::topDocumentHasDocumentClass(DocumentClass documentClass) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->topDocumentHasDocumentClass(documentClass);
+}
+
+bool LocalFrameServices::isSVGImageDocument() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->chrome().client().isSVGImageChromeClient();
+}
+
+bool LocalFrameServices::shouldThrottleSVGAnimations() const
+{
+    RefPtr page = m_frame.page();
+    return page && (page->isLowPowerModeEnabled() || page->isAggressiveThermalMitigationEnabled());
+}
+
 }
