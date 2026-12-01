@@ -202,7 +202,7 @@ auto CustomPropertyRegistry::parseInitialValue(const Document& document, const A
     auto placeholderStyle = Style::ComputedStyle::create();
     auto dummyState = Style::BuilderState::create(placeholderStyle, { document });
 
-    auto initialValue = Style::parseTypedCustomPropertyInitialValue(propertyName, syntax, tokenRange, dummyState, { document });
+    auto initialValue = Style::parseTypedCustomPropertyInitialValue(propertyName, syntax, tokenRange, dummyState, CSSParserContext { document.cssParserContext() });
     if (!initialValue)
         return makeUnexpected(ParseInitialValueError::DidNotParse);
 

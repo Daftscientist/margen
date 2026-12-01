@@ -44,15 +44,21 @@ namespace CSS {
 // to style; model callers instead use PlatformColorResolutionState's resolver.
 WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
 {
-    if (isAbsoluteColorKeyword(keyword))
-        return colorFromAbsoluteKeyword(keyword);
-
-    return RenderTheme::singleton().systemColor(keyword, options);
+    return Style::colorFromKeyword(keyword, options);
 }
 
 } // namespace CSS
 
 namespace Style {
+
+WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
+{
+    if (CSS::isAbsoluteColorKeyword(keyword))
+        return CSS::colorFromAbsoluteKeyword(keyword);
+
+    return RenderTheme::singleton().systemColor(keyword, options);
+}
+
 
 Color toStyleColor(const CSS::KeywordColor& unresolved, ColorResolutionState& state)
 {
@@ -70,7 +76,7 @@ Color toStyleColor(const CSS::KeywordColor& unresolved, ColorResolutionState& st
     case CSSValueCurrentcolor:
         return { CurrentColor() };
     default:
-        return { CSS::colorFromKeyword(unresolved.valueID, protectedDocument->styleColorOptions(state.style.ptr())) };
+        return { Style::colorFromKeyword(unresolved.valueID, protectedDocument->styleColorOptions(state.style.ptr())) };
     }
 }
 

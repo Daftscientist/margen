@@ -28,7 +28,7 @@
 #include "ScriptExecutionContext.h"
 #include "CSSPropertyParserConsumer+Color.h"
 #include "CSSPlatformColorResolutionState.h"
-#include "CSSKeywordColor.h"
+#include "StyleKeywordColor.h"
 
 #include "StyleComputedStyle+GettersInlines.h"
 
@@ -41,7 +41,7 @@ Color parseColorRawGeneral(const String& string, const CSSParserContext& context
     // Preserve the model's resolution state and its lazy delegate caches. Only
     // install the renderer's resolver when the caller supplied none.
     if (!state.systemColorResolver)
-        state.systemColorResolver = static_cast<Color (*)(CSSValueID, OptionSet<StyleColorOptions>)>(CSS::colorFromKeyword);
+        state.systemColorResolver = Style::colorFromKeyword;
     return parseColorRawGeneral(string, context, [&]() -> CSSValuePool& { return scriptExecutionContext.cssValuePool(); }, options, state);
 }
 

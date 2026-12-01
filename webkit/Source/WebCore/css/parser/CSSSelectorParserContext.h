@@ -51,6 +51,7 @@ struct CSSSelectorParserContext {
 
     CSSSelectorParserContext() = default;
     CSSSelectorParserContext(const CSSParserContext&);
+    // Transitional DOM-side wrapper; use makeSelectorParserContext for new callers.
     explicit CSSSelectorParserContext(const Document&);
 
     friend bool operator==(const CSSSelectorParserContext&, const CSSSelectorParserContext&) = default;
