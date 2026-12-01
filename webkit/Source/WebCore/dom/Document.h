@@ -419,7 +419,7 @@ public:
     }
 
     inline static Ref<Document> create(const Settings&, const URL&);
-    static Ref<Document> createNonRenderedPlaceholder(LocalFrame&, const URL&);
+    static Ref<Document> createNonRenderedPlaceholder(DocumentHost&, const Settings&, const URL&);
     static Ref<Document> create(Document&);
     static Ref<Document> createCloned(ClonedDocumentType, const Settings&, const URL&, const URL& baseURL, const URL& baseURLOverride, const Variant<String, URL>& documentURI, DocumentCompatibilityMode, Document& contextDocument, SecurityOriginPolicy*, const String& contentType, TextResourceDecoder*);
 
@@ -1974,8 +1974,6 @@ protected:
         Synthesized = 1 << 0,
         NonRenderedPlaceholder = 1 << 1
     };
-    // Page-layer entry point kept for the subclasses; defined in page/DocumentPageRuntime.cpp, delegates to the host constructor.
-    WEBCORE_EXPORT Document(LocalFrame*, const Settings&, const URL&, DocumentClasses = { }, OptionSet<ConstructionFlag> = { }, std::optional<ScriptExecutionContextIdentifier> = std::nullopt);
     struct HostConstruction { };
     WEBCORE_EXPORT Document(HostConstruction, DocumentHost*, const Settings&, const URL&, DocumentClasses = { }, OptionSet<ConstructionFlag> = { }, std::optional<ScriptExecutionContextIdentifier> = std::nullopt);
 

@@ -55,7 +55,6 @@ class Element;
 class GraphicsClient;
 class Image;
 class IntRect;
-class LocalFrame;
 class Node;
 
 #if PLATFORM(IOS_FAMILY)
@@ -95,13 +94,7 @@ struct DragImageData {
     DragImageRef dragImageRef;
     RefPtr<TextIndicator> textIndicator;
 };
-// FIXME: These platform helpers should be refactored to avoid using `LocalFrame` and `Node`.
-// The LocalFrame-taking factories are defined in page/DragController.cpp (Z2); Z8 moves their declarations to a page header.
-WEBCORE_EXPORT DragImageRef createDragImageForNode(LocalFrame&, Node&);
-WEBCORE_EXPORT DragImageData createDragImageForSelection(LocalFrame&, bool forceBlackText = false);
-WEBCORE_EXPORT DragImageRef createDragImageForRange(LocalFrame&, const SimpleRange&, bool forceBlackText = false);
 DragImageRef createDragImageForColor(const Color&, const FloatRect&, float, Path&);
-DragImageRef createDragImageForImage(LocalFrame&, Node&, IntRect& imageRect, IntRect& elementRect);
 
 DragImageData createDragImageForLink(Element&, URL&, const String& label, float deviceScaleFactor);
 void deleteDragImage(DragImageRef);

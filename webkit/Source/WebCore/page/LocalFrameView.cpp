@@ -124,6 +124,7 @@
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"
 #include "TextIndicator.h"
+#include "TextIndicatorCreation.h"
 #include "TextIterator.h"
 #include "TextResourceDecoder.h"
 #include "TiledBacking.h"
@@ -3540,7 +3541,7 @@ void LocalFrameView::scrollToPendingTextFragmentRange()
     if (!m_frame->settings().scrollToTextFragmentIndicatorEnabled() || m_frame->page()->isControlledByAutomation())
         return;
 
-    RefPtr textIndicator = TextIndicator::createWithRange(range, { TextIndicatorOption::DoNotClipToVisibleRect }, WebCore::TextIndicatorPresentationTransition::Bounce);
+    RefPtr textIndicator = createTextIndicatorWithRange(range, { TextIndicatorOption::DoNotClipToVisibleRect }, WebCore::TextIndicatorPresentationTransition::Bounce);
 
     RefPtr page = m_frame->page();
 

@@ -38,7 +38,6 @@ public:
     // focus (FocusController)
     virtual bool isPageActive() const = 0;                          // focusController().isActive()
     virtual bool isPageFocused() const = 0;                         // focusController().isFocused()
-    virtual bool isFocusedDocument(const Document&) const = 0;      // focusedFrame() == this frame
     virtual bool setFocusedElement(Element*, const FocusOptions&, BroadcastFocusedElement) = 0;
     virtual bool advanceFocus(FocusDirection, KeyboardEvent*, bool initialFocus) = 0;
     virtual bool tabsToLinks(KeyboardEvent*) const = 0;

@@ -158,7 +158,7 @@ void MouseRelatedEvent::initCoordinates(const DoublePoint& clientLocation)
 
     auto documentToClientOffset = [&] -> DoubleSize {
         if (RefPtr frameView = frameViewFromWindow(protect(eventView())))
-            return frameView->host().documentToClientOffset();
+            return frameView->documentToClientOffset();
         return { };
     };
 

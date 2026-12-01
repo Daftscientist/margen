@@ -137,7 +137,7 @@ public:
     bool loadXMLExternalEntity(const URL&, ResourceResponse&, RefPtr<SharedBuffer>&) final;
 
     WEBCORE_EXPORT CachedResource* cachedResource(const String& url) const;
-    CachedResource* cachedResource(const URL& url) const final;
+    CachedResource* cachedResource(const URL& url) const;
 
     typedef HashMap<String, CachedResourceHandle<CachedResource>> DocumentResourceMap;
     const DocumentResourceMap& allCachedResources() const LIFETIME_BOUND { return m_documentResources; }
@@ -145,13 +145,13 @@ public:
     void notifyFinished(const CachedResource&) final;
     Vector<Ref<SVGImage>> allCachedSVGImages() const;
 
-    bool autoLoadImages() const final { return m_autoLoadImages; }
+    bool autoLoadImages() const { return m_autoLoadImages; }
     void setAutoLoadImages(bool);
 
     bool imagesEnabled() const final { return m_imagesEnabled; }
     void setImagesEnabled(bool);
 
-    bool shouldDeferImageLoad(const URL&) const final;
+    bool shouldDeferImageLoad(const URL&) const;
     bool shouldPerformImageLoad(const URL&) const;
     
     CachePolicy cachePolicy(CachedResource::Type, const URL&) const;
@@ -177,7 +177,7 @@ public:
     RefPtr<CachedImage> createManuallyLoadedImage(CachedResourceRequest&&, Document&) final;
     void printPreloadStats();
     void warnUnusedPreloads();
-    void stopUnusedPreloadsTimer() final;
+    void stopUnusedPreloadsTimer();
     void suspendPendingRequests() final;
     void resumePendingRequests() final;
 

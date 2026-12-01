@@ -40,7 +40,6 @@ public:
     virtual void textWasReplaced(CharacterData&, unsigned offset, unsigned oldLength, unsigned newLength) = 0;
     virtual void updateFromAssociatedLiveRange() = 0;
     virtual void willBeRemovedFromFrame() = 0;                      // selection + editor clear
-    virtual void documentWillBeDestroyed() = 0;
     // selection state (FrameSelection)
     virtual const VisibleSelection& selection() const = 0;
     virtual void setSelection(const VisibleSelection&, OptionSet<SetSelectionOption>, AXTextStateChangeIntent, CursorAlignOnScroll, TextGranularity) = 0;
@@ -57,7 +56,6 @@ public:
     virtual RenderBlock* caretRendererWithoutUpdatingLayout() const = 0;
     virtual void paintCaret(GraphicsContext&, const LayoutPoint&) = 0;
     virtual bool shouldShowBlockCursor() const = 0;
-    virtual CaretAnimator& caretAnimator() = 0;
     virtual void serviceCaretAnimation() = 0;
     virtual RenderBlock* dragCaretRenderer() const = 0;
     virtual void paintDragCaret(GraphicsContext&, const LayoutPoint&) const = 0;
@@ -89,10 +87,6 @@ public:
     virtual void markMisspellingsAndBadGrammar(const VisibleSelection&) = 0;
     virtual void clearMisspellingsAndBadGrammar(const VisibleSelection&) = 0;
     virtual String selectedText() const = 0;
-    virtual bool executeCommand(const String& name, bool userInterface, const String& value) = 0; // Document::execCommand
-    virtual bool isCommandEnabled(const String& name) = 0;          // queryCommand*
-    // text effects (TextEffectController); dead on GTK but compiled
-    virtual void removeTextEffects() = 0;
     // Transitional (removed in Z): true for editing/DocumentEditingController, which backs the
     // page-layer accessors Document::selection()/editor(). The null editing returns false.
     virtual bool isDocumentEditingController() const = 0;

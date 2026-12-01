@@ -31,7 +31,6 @@
 namespace WebCore {
 
 class Document;
-class LocalFrame;
 class Node;
 
 class UserTypingGestureIndicator {
@@ -40,7 +39,7 @@ public:
     WEBCORE_EXPORT static bool NODELETE processingUserTypingGesture();
     WEBCORE_EXPORT static Node* NODELETE focusedElementAtGestureStart();
 
-    WEBCORE_EXPORT explicit UserTypingGestureIndicator(LocalFrame&);
+    WEBCORE_EXPORT explicit UserTypingGestureIndicator(Document* frameDocument);
     WEBCORE_EXPORT ~UserTypingGestureIndicator();
 
 private:

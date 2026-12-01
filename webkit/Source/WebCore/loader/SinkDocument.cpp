@@ -55,7 +55,7 @@ private:
 };
 
 SinkDocument::SinkDocument(LocalFrame& frame, const URL& url)
-    : HTMLDocument(&frame, frame.settings(), url, { })
+    : HTMLDocument(HostConstruction { }, &frame.services(), frame.settings(), url, { })
 {
     setCompatibilityMode(DocumentCompatibilityMode::NoQuirksMode);
     lockCompatibilityMode();

@@ -620,7 +620,7 @@ void SVGImage::tryCreateFromData(std::span<const uint8_t> data, CompletionHandle
 
 bool SVGImage::isDataDecodable(const Settings& settings, std::span<const uint8_t> data)
 {
-    Ref document = SVGDocument::create(nullptr, settings, URL { });
+    Ref document = SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, URL { });
     document->setMarkupUnsafe(String::fromUTF8(data), { });
     return document->hasSVGRootNode();
 }

@@ -46,7 +46,6 @@ public:
     virtual EventTarget& eventTarget() = 0;                         // the window as an event target (dispatch, listeners)
     virtual void dispatchLoadEvent() = 0;
     virtual void dispatchEvent(Event&, EventTarget* target) = 0; // Document::dispatchWindowEvent
-    virtual void willDetachDocumentFromFrame() = 0;
     virtual void frameDestroyed() = 0;
     virtual void resetUnlessSuspendedForDocumentSuspension() = 0;
     virtual void didSecureTransitionTo(Document&) = 0;

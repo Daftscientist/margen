@@ -5286,17 +5286,7 @@ CharacterOffset AXObjectCache::characterOffsetForIndex(int index, const AXCoreOb
 
 const Element* AXObjectCache::rootAXEditableElement(const Node* node)
 {
-    CheckedPtr<const Element> result = node->rootEditableElement();
-    CheckedPtr element = dynamicDowncast<Element>(*node);
-    if (!element)
-        element = node->parentElement();
-
-    for (; element; element = element->parentElement()) {
-        if (elementIsTextControl(*element))
-            result = element;
-    }
-
-    return result.unsafeGet();
+    return rootEditableElementIncludingTextControls(*node, *this);
 }
 
 static void conditionallyAddNodeToFilterList(Node* node, const Document& document, HashSet<Ref<Node>>& nodesToRemove)

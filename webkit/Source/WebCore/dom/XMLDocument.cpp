@@ -33,11 +33,6 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(XMLDocument);
 
-Ref<XMLDocument> XMLDocument::createXHTML(LocalFrame* frame, const Settings& settings, const URL& url)
-{
-    return createXHTML(HostConstruction { }, DocumentServicesProvider::current().hostForFrame(frame), settings, url);
-}
-
 Ref<XMLDocument> XMLDocument::createXHTML(HostConstruction tag, DocumentHost* host, const Settings& settings, const URL& url)
 {
     auto document = adoptRef(*new XMLDocument(tag, host, settings, url, { DocumentClass::XML, DocumentClass::XHTML }));

@@ -29,6 +29,7 @@
 
 #include "AXNotificationSink.h"
 #include "DocumentEditing.h"
+#include "EditableRootWalk.h"
 #include "CachedImage.h"
 #include "ContainerNodeInlines.h"
 #include "EditingInlines.h"
@@ -130,7 +131,7 @@ static bool isEditableToAccessibility(const Node& node)
     ASSERT(node.document().axSink());
 
     if (CheckedPtr cache = protect(node.document())->axSink())
-        return cache->rootAXEditableElement(&node);
+        return rootEditableElementIncludingTextControls(node, cache->editableRootTextControlClassifier());
 
     return false;
 }
@@ -187,7 +188,7 @@ Element* editableRootForPosition(const Position& position, EditableType editable
     switch (editableType) {
     case HasEditableAXRole:
         if (CheckedPtr cache = protect(node->document())->axSink())
-            return const_cast<Element*>(cache->rootAXEditableElement(node.get()));
+            return const_cast<Element*>(rootEditableElementIncludingTextControls(*node, cache->editableRootTextControlClassifier()));
         [[fallthrough]];
     case ContentIsEditable:
         return node->rootEditableElement();

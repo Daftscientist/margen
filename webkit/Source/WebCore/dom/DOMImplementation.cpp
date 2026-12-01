@@ -83,7 +83,7 @@ static inline Ref<XMLDocument> createXMLDocument(const String& namespaceURI, con
 {
     RefPtr<XMLDocument> document;
     if (namespaceURI == SVGNames::svgNamespaceURI)
-        document = SVGDocument::create(nullptr, settings, URL());
+        document = SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, URL());
     else if (namespaceURI == HTMLNames::xhtmlNamespaceURI)
         document = XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings, URL());
     else
@@ -129,7 +129,7 @@ Ref<CSSStyleSheet> DOMImplementation::createCSSStyleSheet(const String&, const S
 Ref<HTMLDocument> DOMImplementation::createHTMLDocument(String&& title)
 {
     Ref thisDocument = m_document.get();
-    Ref document = HTMLDocument::create(nullptr, thisDocument->settings(), URL(), { });
+    Ref document = HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, thisDocument->settings(), URL(), { });
     document->setParserContentPolicy({ ParserContentPolicy::AllowScriptingContent });
 
     Ref htmlElement = HTMLHtmlElement::create(document);
@@ -150,11 +150,6 @@ Ref<HTMLDocument> DOMImplementation::createHTMLDocument(String&& title)
     document->setContextDocument(thisDocument->contextDocument());
     document->setSecurityOriginPolicy(thisDocument->securityOriginPolicy());
     return document;
-}
-
-Ref<Document> DOMImplementation::createDocument(const String& contentType, LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
-{
-    return createDocument(XMLDocument::HostConstruction { }, contentType, DocumentServicesProvider::current().hostForFrame(frame), settings, url, identifier);
 }
 
 static DocumentKind documentKindForMIMEType(const String& contentType, DocumentHost* host, const Settings& settings)
@@ -201,11 +196,11 @@ Ref<Document> DOMImplementation::createDocument(XMLDocument::HostConstruction ta
 
     switch (kind) {
     case DocumentKind::HTML:
-        return HTMLDocument::create(nullptr, settings, url, documentIdentifier);
+        return HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, settings, url, documentIdentifier);
     case DocumentKind::XHTML:
         return XMLDocument::createXHTML(tag, nullptr, settings, url);
     case DocumentKind::Text:
-        return TextDocument::create(nullptr, settings, url, documentIdentifier);
+        return TextDocument::create(TextDocument::HostConstruction { }, nullptr, settings, url, documentIdentifier);
 #if ENABLE(VIDEO)
     case DocumentKind::Media:
         return MediaDocument::create(nullptr, settings, url);
@@ -215,7 +210,7 @@ Ref<Document> DOMImplementation::createDocument(XMLDocument::HostConstruction ta
         return ModelDocument::create(nullptr, settings, url);
 #endif
     case DocumentKind::SVG:
-        return SVGDocument::create(nullptr, settings, url);
+        return SVGDocument::create(tag, nullptr, settings, url);
     case DocumentKind::XML: {
         auto document = XMLDocument::create(tag, nullptr, settings, url);
         document->overrideMIMEType(contentType);

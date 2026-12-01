@@ -88,6 +88,10 @@
 #include "DocumentFragment.h"
 #include "DocumentFullscreen.h"
 #include "DocumentInlines.h"
+#include "CrossOriginOpenerPolicy.h"
+#include "DocumentLoadFacts.h"
+#include "RegistrableDomain.h"
+#include "ResourceResponse.h"
 #include "DocumentMarkerController.h"
 #include "DocumentQuirks.h"
 #include "DocumentSecurityOrigin.h"
@@ -2471,7 +2475,7 @@ void Document::resolveStyle(ResolveStyleType type)
 {
     ScriptDisallowedScope::InMainThread scriptDisallowedScope;
 
-    ASSERT(!frameView() || !frameView()->host().isPainting());
+    ASSERT(!frameView() || !frameView()->isPainting());
 
     // NOTE: XSL code seems to be the only client stumbling in here without a RenderView.
     if (!m_renderView)
@@ -2480,10 +2484,10 @@ void Document::resolveStyle(ResolveStyleType type)
     Ref frameView = *this->frameView();
 
     if (isInWebProcess()) {
-        RELEASE_ASSERT(!frameView->host().isPainting());
+        RELEASE_ASSERT(!frameView->isPainting());
         RELEASE_ASSERT(!m_inStyleRecalc);
     } else {
-        if (frameView->host().isPainting())
+        if (frameView->isPainting())
             return;
         if (m_inStyleRecalc)
             return;
@@ -2501,7 +2505,7 @@ void Document::resolveStyle(ResolveStyleType type)
         element->updateUserAgentShadowTree();
 
     styleScope().flushPendingUpdate();
-    frameView->host().willRecalcStyle();
+    frameView->willRecalcStyle();
 
     bool updatedCompositingLayers = false;
     {
@@ -2543,8 +2547,8 @@ void Document::resolveStyle(ResolveStyleType type)
 
                     updateRenderTree(WTF::move(styleUpdate));
 
-                    if (frameView->host().layoutContext().needsLayout())
-                        frameView->host().layoutContext().interleavedLayout();
+                    if (frameView->layoutContext().needsLayout())
+                        frameView->layoutContext().interleavedLayout();
                 }
 
                 styleUpdate = resolver.resolve();
@@ -2563,14 +2567,14 @@ void Document::resolveStyle(ResolveStyleType type)
 
             if (styleUpdate) {
                 updateRenderTree(WTF::move(styleUpdate));
-                frameView->host().styleAndRenderTreeDidChange();
+                frameView->styleAndRenderTreeDidChange();
             }
         }
 
-        updatedCompositingLayers = frameView->host().layoutContext().updateCompositingLayersAfterStyleChange();
+        updatedCompositingLayers = frameView->layoutContext().updateCompositingLayersAfterStyleChange();
 
         if (m_renderView->needsLayout())
-            frameView->host().layoutContext().scheduleLayout();
+            frameView->layoutContext().scheduleLayout();
 
         ++m_styleRecalcCount;
         // FIXME: Assert ASSERT(!needsStyleRecalc()) here. fast/events/media-element-focus-tab.html hits this assertion.
@@ -2579,11 +2583,11 @@ void Document::resolveStyle(ResolveStyleType type)
     // Some animated images may now be inside the viewport due to style recalc,
     // resume them if necessary if there is no layout pending. Otherwise, we'll
     // check if they need to be resumed after layout.
-    if (updatedCompositingLayers && !frameView->host().needsLayout())
-        frameView->host().viewportContentsChanged();
+    if (updatedCompositingLayers && !frameView->needsLayout())
+        frameView->viewportContentsChanged();
 
 #if ENABLE(DARK_MODE_CSS)
-    frameView->host().updateBaseBackgroundColorIfNecessary();
+    frameView->updateBaseBackgroundColorIfNecessary();
 #endif
 
     if (CheckedPtr styleOriginatedTimelinesController = this->styleOriginatedTimelinesController())
@@ -2615,7 +2619,7 @@ void Document::updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateTy
                 return;
             }
             if (RefPtr frameView = this->frameView())
-                frameView->host().layoutContext().addPendingSVGTransformAttributeUpdate(*layerRenderer);
+                frameView->layoutContext().addPendingSVGTransformAttributeUpdate(*layerRenderer);
         }
         return;
     }
@@ -2665,9 +2669,9 @@ bool Document::updateStyleIfNeeded()
     RefPtr frameView = this->frameView();
     {
         ASSERT(isMainThread());
-        ASSERT(!frameView || !frameView->host().isPainting());
+        ASSERT(!frameView || !frameView->isPainting());
 
-        if (!frameView || frameView->host().layoutContext().isInRenderTreeLayout())
+        if (!frameView || frameView->layoutContext().isInRenderTreeLayout())
             return false;
 
         styleScope().flushPendingUpdate();
@@ -2741,7 +2745,7 @@ auto Document::updateLayout(OptionSet<LayoutOptions> layoutOptions, const Elemen
     ASSERT(isMainThread());
 
     RefPtr frameView = this->frameView();
-    if (frameView && frameView->host().layoutContext().isInRenderTreeLayout()) {
+    if (frameView && frameView->layoutContext().isInRenderTreeLayout()) {
         // View layout should not be re-entrant.
         ASSERT_NOT_REACHED();
         return UpdateLayoutResult::NoChange;
@@ -2764,13 +2768,13 @@ auto Document::updateLayout(OptionSet<LayoutOptions> layoutOptions, const Elemen
         // LBSE: drain queued transform-attribute updates after style recalc so updateLayerTransform
         // sees post-style geometry and re-enqueues from style callbacks land in this pass.
         if (frameView)
-            frameView->host().layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
+            frameView->layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
 
         StackStats::LayoutCheckPoint layoutCheckPoint;
 
         if (frameView && renderView()) {
 
-            CheckedRef layoutContext = frameView->host().layoutContext();
+            CheckedRef layoutContext = frameView->layoutContext();
             auto runForcedLayoutOnSkippedContentIfNeeded = [&] {
                 if (!layoutOptions.containsAny({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::TreatRevealedWhenFoundAsVisible }))
                     return false;
@@ -2840,7 +2844,7 @@ auto Document::updateLayout(OptionSet<LayoutOptions> layoutOptions, const Elemen
     }
 
     if (layoutOptions.contains(LayoutOptions::RunPostLayoutTasksSynchronously) && this->frameView())
-        protect(this->frameView())->host().flushAnyPendingPostLayoutTasks();
+        protect(this->frameView())->flushAnyPendingPostLayoutTasks();
 
     m_ignorePendingStylesheets = oldIgnore;
     return result;
@@ -2899,9 +2903,9 @@ bool Document::updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<Dim
     // LBSE: drain before the re-entrancy early-return so re-entrant geometry queries see
     // the fresh layer transform.
     if (frameView)
-        frameView->host().layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
+        frameView->layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
 
-    if (frameView && frameView->host().layoutContext().isInRenderTreeLayout()) {
+    if (frameView && frameView->layoutContext().isInRenderTreeLayout()) {
         // View layout should not be re-entrant.
         ASSERT_NOT_REACHED();
         return true;
@@ -2924,7 +2928,7 @@ bool Document::updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<Dim
     // LBSE: drain queued transform-attribute updates after style recalc so updateLayerTransform
     // sees post-style geometry, and re-enqueues from style callbacks land here.
     if (frameView)
-        frameView->host().layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
+        frameView->layoutContext().flushPendingSVGTransformAttributeUpdatesIfNeeded();
 
     if (layoutOptions.containsAll({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible })) {
         if (CheckedPtr renderer = element.renderer(); renderer &&  renderer->style().isSkippedRootOrSkippedContent()) {
@@ -2935,7 +2939,7 @@ bool Document::updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<Dim
         }
     }
 
-    if (!element.renderer() || !frameView->host().layoutContext().needsLayout()) {
+    if (!element.renderer() || !frameView->layoutContext().needsLayout()) {
         // Tree is clean, we don't need to walk the ancestor chain to figure out whether we have a sufficiently clean subtree.
         return false;
     }
@@ -3030,7 +3034,7 @@ bool Document::updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<Dim
                 }
             }
 
-            if (currentRenderer == frameView->host().layoutContext().subtreeLayoutRoot())
+            if (currentRenderer == frameView->layoutContext().subtreeLayoutRoot())
                 break;
         }
     }
@@ -3199,7 +3203,7 @@ void Document::destroyRenderTree()
     documentWillBecomeInactive();
 
     if (RefPtr view = this->frameView())
-        view->host().willDestroyRenderTree();
+        view->willDestroyRenderTree();
 
     m_pendingRenderTreeUpdate = { };
     m_initialContainingBlockStyle = { };
@@ -3219,8 +3223,8 @@ void Document::destroyRenderTree()
             builder.destroy(*m_renderView->firstChild());
 
         if (RefPtr view = this->frameView()) {
-            view->host().layoutContext().deleteDetachedRenderersNow();
-            view->host().layoutContext().deleteDetachedInlineContentNow();
+            view->layoutContext().deleteDetachedRenderersNow();
+            view->layoutContext().deleteDetachedInlineContentNow();
         }
 
         m_renderView->destroy();
@@ -3234,7 +3238,7 @@ void Document::destroyRenderTree()
 #endif
 
     if (RefPtr view = this->frameView())
-        view->host().didDestroyRenderTree();
+        view->didDestroyRenderTree();
 }
 
 void Document::removeAllEventListeners()
@@ -3706,7 +3710,7 @@ void Document::setParsing(bool b)
     if (m_bParsing && !m_sharedObjectPool)
         m_sharedObjectPool = makeUnique<DocumentSharedObjectPool>(securityOrigin());
 
-    if (!m_bParsing && frameView() && !frameView()->host().needsLayout())
+    if (!m_bParsing && frameView() && !frameView()->needsLayout())
         protect(frameView())->host().fireLayoutRelatedMilestonesIfNeeded();
 }
 
@@ -3720,14 +3724,14 @@ bool Document::shouldScheduleLayout() const
         return false;
     if (styleScope().hasPendingSheetsBeforeBody())
         return false;
-    if (frameView() && !frameView()->host().isVisuallyNonEmpty())
+    if (frameView() && !frameView()->isVisuallyNonEmpty())
         return false;
     return true;
 }
 
 bool Document::isLayoutPending() const
 {
-    return frameView() && frameView()->host().layoutContext().isLayoutPending();
+    return frameView() && frameView()->layoutContext().isLayoutPending();
 }
 
 ExceptionOr<void> Document::write(Document* entryDocument, SegmentedString&& text)
@@ -3983,7 +3987,7 @@ bool Document::usesStyleBasedEditability() const
     if (m_hasElementUsingStyleBasedEditability)
         return true;
 
-    ASSERT(!m_renderView || !frameView()->host().isPainting());
+    ASSERT(!m_renderView || !frameView()->isPainting());
     ASSERT(!m_inStyleRecalc);
 
     auto& styleScope = const_cast<Style::DocumentScope&>(this->styleScope());
@@ -4398,13 +4402,13 @@ Ref<Document> Document::createCloned(ClonedDocumentType clonedDocumentType, cons
     Ref clone = [&] -> Ref<Document> {
         switch (clonedDocumentType) {
         case ClonedDocumentType::XMLDocument:
-            return XMLDocument::create(nullptr, settings, url);
+            return XMLDocument::create(XMLDocument::HostConstruction { }, nullptr, settings, url);
         case ClonedDocumentType::XHTMLDocument:
-            return XMLDocument::createXHTML(nullptr, settings, url);
+            return XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings, url);
         case ClonedDocumentType::HTMLDocument:
-            return HTMLDocument::create(nullptr, settings, url);
+            return HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, settings, url);
         case ClonedDocumentType::SVGDocument:
-            return SVGDocument::create(nullptr, settings, url);
+            return SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, url);
         case ClonedDocumentType::Document:
             return create(settings, url);
         }
@@ -4554,12 +4558,12 @@ void Document::runScrollSteps()
         MonotonicTime now = MonotonicTime::now();
         bool scrollAnimationsInProgress = serviceScrollAnimationForScrollableArea(frameView.get(), now);
         HashSet<CheckedPtr<ScrollableArea>> scrollableAreasToUpdate;
-        if (auto userScrollableAreas = frameView->host().scrollableAreas()) {
+        if (auto userScrollableAreas = frameView->scrollableAreas()) {
             for (CheckedRef area : *userScrollableAreas)
                 scrollableAreasToUpdate.add(CheckedPtr<ScrollableArea>(area));
         }
 
-        if (auto nonUserScrollableAreas = frameView->host().scrollableAreasForAnimatedScroll()) {
+        if (auto nonUserScrollableAreas = frameView->scrollableAreasForAnimatedScroll()) {
             for (CheckedRef area : *nonUserScrollableAreas)
                 scrollableAreasToUpdate.add(CheckedPtr<ScrollableArea>(area));
         }
@@ -4570,7 +4574,7 @@ void Document::runScrollSteps()
         if (scrollAnimationsInProgress)
             protect(pageHost())->scheduleRenderingUpdate({ RenderingUpdateStep::Scroll });
 
-        frameView->host().adjustScrollAnchoringPositionForScrollableAreas();
+        frameView->adjustScrollAnchoringPositionForScrollableAreas();
     }
 
     // FIXME: The order of dispatching is not specified: https://github.com/WICG/visual-viewport/issues/66.
@@ -4596,7 +4600,7 @@ void Document::runScrollSteps()
                 if (!frameView)
                     return nullptr;
 
-                return frameView->host().scrollableAreaForNode(target.get());
+                return frameView->scrollableAreaForNode(target.get());
             }();
 
             if (targetScrollableArea)
@@ -4629,7 +4633,7 @@ void Document::flushDeferredIntersectionObservations()
 void Document::invalidateScrollbars()
 {
     if (RefPtr frameView = this->frameView())
-        frameView->host().invalidateScrollbarsForAllScrollableAreas();
+        frameView->invalidateScrollbarsForAllScrollableAreas();
 }
 
 void Document::scheduleToAdjustValidationMessagePosition(ValidationMessage& validationMessage)
@@ -5707,6 +5711,13 @@ void Document::overrideLastModified(const std::optional<WallTime>& lastModified)
     m_overrideLastModified = lastModified;
 }
 
+Ref<Document> Document::createNonRenderedPlaceholder(DocumentHost& host, const Settings& settings, const URL& url)
+{
+    auto document = adoptRef(*new Document(HostConstruction { }, &host, settings, url, { }, { ConstructionFlag::NonRenderedPlaceholder }));
+    document->addToContextsMap();
+    return document;
+}
+
 void Document::setCookieURL(const URL& url)
 {
     if (m_cookieURL == url)
@@ -5882,7 +5893,7 @@ bool Document::shouldDeferAsynchronousScriptsUntilParsingFinishes() const
     if (quirks().shouldBypassAsyncScriptDeferring())
         return false;
 
-    return parsing() && !(frameView() && frameView()->host().hasEverPainted());
+    return parsing() && !(frameView() && frameView()->hasEverPainted());
 }
 
 #if ENABLE(XSLT)
@@ -6995,8 +7006,8 @@ void Document::convertAbsoluteToClientQuads(Vector<FloatQuad>& quads, const Styl
     if (!frameView)
         return;
 
-    float inverseFrameScale = frameView->host().absoluteToDocumentScaleFactor(zoomForClient(style));
-    auto documentToClientOffset = frameView->host().documentToClientOffset();
+    float inverseFrameScale = frameView->absoluteToDocumentScaleFactor(zoomForClient(style));
+    auto documentToClientOffset = frameView->documentToClientOffset();
 
     for (auto& quad : quads) {
         if (inverseFrameScale != 1)
@@ -7012,8 +7023,8 @@ void Document::convertAbsoluteToClientRects(Vector<FloatRect>& rects, const Styl
     if (!frameView)
         return;
 
-    float inverseFrameScale = frameView->host().absoluteToDocumentScaleFactor(zoomForClient(style));
-    auto documentToClientOffset = frameView->host().documentToClientOffset();
+    float inverseFrameScale = frameView->absoluteToDocumentScaleFactor(zoomForClient(style));
+    auto documentToClientOffset = frameView->documentToClientOffset();
 
     for (auto& rect : rects) {
         if (inverseFrameScale != 1)
@@ -7029,8 +7040,8 @@ void Document::convertAbsoluteToClientRect(FloatRect& rect, const Style::Compute
     if (!frameView)
         return;
 
-    rect = frameView->host().absoluteToDocumentRect(rect, zoomForClient(style));
-    rect = frameView->host().documentToClientRect(rect);
+    rect = frameView->absoluteToDocumentRect(rect, zoomForClient(style));
+    rect = frameView->documentToClientRect(rect);
 }
 
 bool Document::hasActiveParser()
@@ -7259,7 +7270,7 @@ Document& Document::ensureTemplateDocument()
 
     Ref templateDocument = [&]() -> Ref<Document> {
         if (isHTMLDocument())
-            return HTMLDocument::create(nullptr, m_settings, aboutBlankURL(), { });
+            return HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, m_settings, aboutBlankURL(), { });
         return create(m_settings, aboutBlankURL());
     }();
     lazyInitialize(m_templateDocument, templateDocument.copyRef());
@@ -7367,7 +7378,7 @@ CompositeOperator Document::compositeOperatorForBackgroundColor(const Color& col
 
     // Mail on macOS uses a transparent view, and on iOS it is an opaque view. We need to
     // use different composite modes to get the right results in this case.
-    return frameView->host().isTransparent() ? CompositeOperator::DestinationOut : CompositeOperator::DestinationIn;
+    return frameView->isTransparent() ? CompositeOperator::DestinationOut : CompositeOperator::DestinationIn;
 }
 
 void Document::didAssociateFormControl(Element& element)
@@ -8962,6 +8973,494 @@ bool Document::shouldUseTouchEventRegions() const
 #else
     return false;
 #endif
+}
+
+// ScriptExecutionContext/SecurityContext members that lower roots reach (G1 Z3, second batch); their
+// frame, loader and page facts come from DocumentHost.
+
+// https://w3c.github.io/webappsec-secure-contexts/#is-url-trustworthy
+static bool isURLPotentiallyTrustworthy(const URL& url)
+{
+    if (url.protocolIsAbout())
+        return url.isAboutBlank() || url.isAboutSrcDoc();
+    if (url.protocolIsData())
+        return true;
+    return SecurityOrigin::create(url)->isPotentiallyTrustworthy();
+}
+
+// https://w3c.github.io/webappsec-secure-contexts/#is-settings-object-contextually-secure step 5.3 and 5.4
+static inline bool isDocumentSecure(const Document& document)
+{
+    if (document.isSandboxed(SandboxFlag::Origin))
+        return isURLPotentiallyTrustworthy(document.url());
+    return document.securityOrigin().isPotentiallyTrustworthy();
+}
+
+String Document::agentClusterID() const
+{
+    Ref origin = securityOrigin();
+    auto& data = origin->data();
+    auto browsingContextGroupIdentifier = pageHost() ? pageHost()->browsingContextGroupID() : 0;
+    if (origin->isOpaque()) {
+        auto opaqueID = data.opaqueOriginIdentifier();
+        return makeString(browsingContextGroupIdentifier, "-opaque-"_s, opaqueID ? opaqueID->toString() : String { });
+    }
+    if (crossOriginIsolated())
+        return makeString(browsingContextGroupIdentifier, "-coi-"_s, data.toString());
+    if (m_isOriginKeyed == OriginKeyed::Yes)
+        return makeString(browsingContextGroupIdentifier, "-oac-"_s, data.toString());
+    return makeString(browsingContextGroupIdentifier, '-', Site(data).toString());
+}
+
+bool Document::allowsContentJavaScript() const
+{
+    // FIXME: Get all SPI clients off of this potentially dangerous Setting.
+    if (!settings().scriptMarkupEnabled())
+        return false;
+
+    RefPtr host = boundHostIfCurrentDocument();
+    if (!host) {
+        // If this Document is frameless or in the wrong frame, its context document
+        // must allow for it to run content JavaScript.
+        return !m_contextDocument || m_contextDocument->allowsContentJavaScript();
+    }
+
+    return host->allowsContentJavaScriptFromMostRecentNavigation();
+}
+
+String Document::suggestedMIMEType() const
+{
+    if (isXHTMLDocument())
+        return applicationXHTMLContentTypeAtom();
+    if (isSVGDocument())
+        return imageSVGContentTypeAtom();
+    if (xmlStandalone())
+        return textXMLContentTypeAtom();
+    if (isHTMLDocument())
+        return textHTMLContentTypeAtom();
+    // Document::loader(): the bound frame's committed loader while this is its current document.
+    if (RefPtr host = boundHost()) {
+        auto loadFacts = host->committedLoadFacts(*this);
+        if (loadFacts.hasCurrentDocumentLoader)
+            return loadFacts.currentResponseMIMEType;
+    }
+    return String();
+}
+
+String Document::contentType() const
+{
+    if (!m_overriddenMIMEType.isNull())
+        return m_overriddenMIMEType;
+
+    // Document::loader(): the bound frame's committed loader while this is its current document.
+    if (RefPtr host = boundHost()) {
+        auto loadFacts = host->committedLoadFacts(*this);
+        if (loadFacts.hasCurrentDocumentLoader)
+            return loadFacts.currentContentType;
+    }
+
+    String mimeType = suggestedMIMEType();
+    if (!mimeType.isNull())
+        return mimeType;
+
+    return "application/xml"_s;
+}
+
+void Document::enforceSandboxFlags(SandboxFlags flags, SandboxFlagsSource source)
+{
+    bool wasSandboxedOrigin = isSandboxed(SandboxFlag::Origin);
+    SecurityContext::enforceSandboxFlags(flags, source);
+
+    if (boundHost() && settings().siteIsolationEnabled()) {
+        bool sandboxedStateDidChange = wasSandboxedOrigin != isSandboxed(SandboxFlag::Origin);
+        if (!sandboxedStateDidChange)
+            return;
+
+        boundHost()->broadcastFrameDocumentIsSandboxedOrigin(isSandboxed(SandboxFlag::Origin));
+    }
+}
+
+GraphicsClient* Document::graphicsClient()
+{
+    if (auto* host = pageHost())
+        return host->graphicsClient();
+    return nullptr;
+}
+
+// https://html.spec.whatwg.org/#fully-active
+bool Document::isFullyActive() const
+{
+    RefPtr host = boundHost();
+    return host && host->isFullyActive(*this);
+}
+
+bool Document::isSecureContext() const
+{
+    if (!hasFrame())
+        return true;
+    if (!settings().secureContextChecksEnabled())
+        return true;
+    if (!boundHost()->ancestorsAreSecureContexts([](const Document& ancestorDocument) { return isDocumentSecure(ancestorDocument); }))
+        return false;
+
+    return isDocumentSecure(*this);
+}
+
+RefPtr<Document> Document::sameOriginTopLevelTraversable() const
+{
+    if (!hasFrame())
+        return nullptr;
+
+    RefPtr document = boundHost()->topLevelAncestorDocument();
+    if (!document)
+        return nullptr;
+
+    return protect(document->securityOrigin())->isSameOriginDomain(protect(securityOrigin())) ? document : nullptr;
+}
+
+OptionSet<AdvancedPrivacyProtections> Document::advancedPrivacyProtections() const
+{
+    RefPtr mainFrameDocument = this->mainFrameDocument();
+    if (!mainFrameDocument)
+        return { };
+
+    // mainFrameDocument->loader(): its bound frame's committed loader while it is that frame's current document.
+    if (RefPtr host = mainFrameDocument->boundHost()) {
+        auto loadFacts = host->committedLoadFacts(*mainFrameDocument);
+        if (loadFacts.hasCurrentDocumentLoader)
+            return loadFacts.advancedPrivacyProtections;
+    }
+
+    return { };
+}
+
+// Security context, meta http-equiv, referrer and cookie-cache members. G1 Z3 moved them back from
+// page/DocumentPageRuntime.cpp; their frame and page facts come from DocumentHost.
+
+void Document::initSecurityContext()
+{
+    if (haveInitializedSecurityOrigin()) {
+        ASSERT(SecurityContext::securityOrigin());
+        return;
+    }
+
+    if (!hasFrame()) {
+        // No source for a security context.
+        // This can occur via document.implementation.createDocument().
+        ASSERT(m_cookieURL.isNull());
+        setEmptySecurityOriginPolicyAndContentSecurityPolicy();
+        return;
+    }
+
+    // In the common case, create the security context from the currently
+    // loading URL with a fresh content security policy.
+    setCookieURL(m_url);
+
+    RefPtr host = boundHost();
+
+    // Flags from CSP will be added when the response is received, but should not be carried over to the frame's next document.
+    enforceSandboxFlags(host->sandboxFlagsFromSandboxAttributeNotCSP());
+
+    setReferrerPolicy(host->effectiveReferrerPolicy());
+
+    if (shouldEnforceContentDispositionAttachmentSandbox())
+        applyContentDispositionAttachmentSandbox();
+
+    auto loadFacts = host->committedLoadFacts(*this);
+    bool isSecurityOriginUnique = isSandboxed(SandboxFlag::Origin);
+    if (!isSecurityOriginUnique)
+        isSecurityOriginUnique = loadFacts.hasDocumentLoader && loadFacts.tainting == ResourceResponse::Tainting::Opaque;
+
+    setSecurityOriginPolicy(SecurityOriginPolicy::create(isSecurityOriginUnique ? SecurityOrigin::createOpaque() : SecurityOrigin::create(m_url)));
+    setContentSecurityPolicy(makeUnique<ContentSecurityPolicy>(URL { m_url }, *this));
+
+    auto overrideContentSecurityPolicy = host->overrideContentSecurityPolicy();
+    if (!overrideContentSecurityPolicy.policy.isNull())
+        protect(contentSecurityPolicy())->didReceiveHeader(overrideContentSecurityPolicy.policy, ContentSecurityPolicyHeaderType::Enforce, ContentSecurityPolicy::PolicyFrom::API, referrer(), overrideContentSecurityPolicy.committedHTTPStatusCode);
+
+#if USE(QUICK_LOOK)
+    if (shouldEnforceQuickLookSandbox())
+        applyQuickLookSandbox();
+#endif
+
+    if (shouldEnforceHTTP09Sandbox()) {
+        auto message = makeString("Sandboxing '"_s, m_url.url().stringCenterEllipsizedToLength(), "' because it is using HTTP/0.9."_s);
+        addConsoleMessage(MessageSource::Security, MessageLevel::Error, message);
+        enforceSandboxFlags({ SandboxFlag::Scripts, SandboxFlag::Plugins });
+    }
+
+    if (settings().needsStorageAccessFromFileURLsQuirk())
+        securityOrigin().grantStorageAccessFromFileURLsQuirk();
+    if (!settings().webSecurityEnabled()) {
+        // Web security is turned off. We should let this document access every other document. This is used primary by testing
+        // harnesses for web sites.
+        securityOrigin().grantUniversalAccess();
+    } else if (securityOrigin().isLocal()) {
+        if (settings().allowUniversalAccessFromFileURLs() || host->shouldForceUniversalAccessFromLocalURL(m_url)) {
+            // Some clients want local URLs to have universal access, but that setting is dangerous for other clients.
+            securityOrigin().grantUniversalAccess();
+        } else if (!settings().allowFileAccessFromFileURLs()) {
+            // Some clients want local URLs to have even tighter restrictions by default, and not be able to access other local files.
+            // FIXME 81578: The naming of this is confusing. Files with restricted access to other local files
+            // still can have other privileges that can be remembered, thereby not making them opaque origins.
+            securityOrigin().setEnforcesFilePathSeparation();
+        }
+    }
+
+    RefPtr parentDocument = ownerElement() ? &ownerElement()->document() : nullptr;
+    if (parentDocument && host->shouldTreatURLAsSrcdocDocument(url())) {
+        m_isSrcdocDocument = true;
+        setBaseURLOverride(parentDocument->baseURL());
+    }
+
+    if (!SecurityPolicy::shouldInheritSecurityOriginFromOwner(m_url))
+        return;
+
+    // If we do not obtain a meaningful origin from the URL, then we try to
+    // find one via the frame hierarchy.
+    // The owner is the local parent frame, else the local opener (DocumentHost::parentDocument() and
+    // openerDocument() are null for remote frames).
+    RefPtr openerDocument = host->openerDocument();
+
+    RefPtr ownerDocument = host->parentDocument();
+    if (!ownerDocument)
+        ownerDocument = openerDocument;
+
+    if (!ownerDocument) {
+        didFailToInitializeSecurityOrigin();
+        return;
+    }
+
+    CheckedPtr contentSecurityPolicy = this->contentSecurityPolicy();
+    contentSecurityPolicy->copyStateFrom(protect(ownerDocument->contentSecurityPolicy()).get());
+    contentSecurityPolicy->updateSourceSelf(protect(ownerDocument->securityOrigin()));
+
+    setCrossOriginEmbedderPolicy(ownerDocument->crossOriginEmbedderPolicy());
+    setIsOriginKeyed(ownerDocument->isOriginKeyed());
+
+    // https://html.spec.whatwg.org/multipage/browsers.html#creating-a-new-browsing-context (Step 12)
+    // If creator is non-null and creator's origin is same origin with creator's relevant settings object's top-level origin, then set coop
+    // to creator's browsing context's top-level browsing context's active document's cross-origin opener policy.
+    if (host->isMainFrame() && openerDocument && openerDocument->isSameOriginAsTopDocument())
+        setCrossOriginOpenerPolicy(openerDocument->crossOriginOpenerPolicy());
+
+    // Per <http://www.w3.org/TR/upgrade-insecure-requests/>, new browsing contexts must inherit from an
+    // ongoing set of upgraded requests. When opening a new browsing context, we need to capture its
+    // existing upgrade request. Nested browsing contexts are handled during DocumentWriter::begin.
+    if (openerDocument)
+        contentSecurityPolicy->inheritInsecureNavigationRequestsToUpgradeFromOpener(*protect(openerDocument->contentSecurityPolicy()));
+
+    if (isSandboxed(SandboxFlag::Origin)) {
+        // If we're supposed to inherit our security origin from our owner,
+        // but we're also sandboxed, the only thing we inherit is the ability
+        // to load local resources. This lets about:blank iframes in file://
+        // URL documents load images and other resources from the file system.
+        if (ownerDocument->securityOrigin().canLoadLocalResources())
+            securityOrigin().grantLoadLocalResources();
+        return;
+    }
+
+    setCookieURL(ownerDocument->cookieURL());
+    // We alias the SecurityOrigins to match Firefox, see Bug 15313
+    // https://bugs.webkit.org/show_bug.cgi?id=15313
+    setSecurityOriginPolicy(ownerDocument->securityOriginPolicy());
+}
+
+void Document::processMetaHttpEquiv(const String& equiv, const AtomString& content, bool isInDocumentHead)
+{
+    ASSERT(!equiv.isNull());
+    ASSERT(!content.isNull());
+
+    HttpEquivPolicy policy = httpEquivPolicy();
+    if (policy != HttpEquivPolicy::Enabled) {
+        ASCIILiteral reason = ""_s;
+        switch (policy) {
+        case HttpEquivPolicy::Enabled:
+            ASSERT_NOT_REACHED();
+            break;
+        case HttpEquivPolicy::DisabledBySettings:
+            reason = "by the embedder."_s;
+            break;
+        case HttpEquivPolicy::DisabledByContentDispositionAttachmentSandbox:
+            reason = "for documents with Content-Disposition: attachment."_s;
+            break;
+        }
+        String message = makeString("http-equiv '"_s, equiv, "' is disabled "_s, reason);
+        addConsoleMessage(MessageSource::Security, MessageLevel::Error, message);
+        return;
+    }
+
+    RefPtr host = boundHost();
+    auto loadFacts = host ? host->committedLoadFacts(*this) : DocumentLoadFacts { };
+    auto httpStatusCode = loadFacts.httpStatusCode;
+
+    HTTPHeaderName headerName;
+    if (!findHTTPHeaderName(equiv, headerName))
+        return;
+
+    switch (headerName) {
+    case HTTPHeaderName::DefaultStyle:
+        // The preferred style set has been overridden as per section
+        // 14.3.2 of the HTML4.0 specification.  We need to update the
+        // sheet used variable and then update our style selector.
+        // For more info, see the test at:
+        // http://www.hixie.ch/tests/evil/css/import/main/preferred.html
+        // -dwh
+        styleScope().setPreferredStylesheetSetName(content);
+        break;
+
+    case HTTPHeaderName::Refresh:
+        if (host)
+            host->scheduleRefreshIfNeeded(*this, content, IsMetaRefresh::Yes);
+        break;
+
+    case HTTPHeaderName::SetCookie:
+        if (isHTMLDocument())
+            addConsoleMessage(MessageSource::Security, MessageLevel::Error, "The Set-Cookie meta tag is obsolete and was ignored. Use the HTTP header Set-Cookie or document.cookie instead."_s);
+        break;
+
+    case HTTPHeaderName::ContentLanguage:
+        setContentLanguage(content);
+        break;
+
+    case HTTPHeaderName::XFrameOptions:
+        if (host) {
+            auto message = makeString("The X-Frame-Option '"_s, content, "' supplied in a <meta> element was ignored. X-Frame-Options may only be provided by an HTTP header sent with the document."_s);
+            addConsoleMessage(MessageSource::Security, MessageLevel::Error, message, loadFacts.activeMainResourceLoaderIdentifier);
+        }
+        break;
+
+    case HTTPHeaderName::ContentSecurityPolicy:
+        if (isInDocumentHead)
+            protect(contentSecurityPolicy())->didReceiveHeader(content, ContentSecurityPolicyHeaderType::Enforce, ContentSecurityPolicy::PolicyFrom::HTTPEquivMeta, referrer(), httpStatusCode);
+        break;
+
+    default:
+        break;
+    }
+}
+
+String Document::referrer()
+{
+    if (!m_referrerOverride.isEmpty())
+        return m_referrerOverride;
+    if (DeprecatedGlobalSettings::trackingPreventionEnabled() && boundHost()) {
+        auto referrerStr = boundHost()->referrer();
+        if (!referrerStr.isEmpty()) {
+            URL referrerURL { referrerStr };
+            RegistrableDomain referrerRegistrableDomain { referrerURL };
+            if (!referrerRegistrableDomain.matches(securityOrigin().data())) {
+                m_referrerOverride = URL { referrerURL.protocolHostAndPort() }.string();
+                return m_referrerOverride;
+            }
+        }
+    }
+    if (boundHost())
+        return boundHost()->referrer();
+    return String();
+}
+
+void Document::updateCachedCookiesEnabled()
+{
+    RefPtr host = pageHost();
+    if (!host || !host->cookieEnabledSetting() || canAccessResource(ScriptExecutionContext::ResourceType::Cookies) == ScriptExecutionContext::HasResourceAccess::No) {
+        setCachedCookiesEnabled(false);
+        return;
+    }
+
+    host->remoteCookiesEnabled(*this, [weakDocument = WeakPtr { *this }](bool enabled) mutable {
+        if (auto* document = weakDocument.get())
+            document->setCachedCookiesEnabled(enabled);
+    });
+}
+
+bool Document::shouldMaskURLForBindingsInternal(const URL& urlToMask) const
+{
+    // Don't mask the URL if it has the same protocol as the document.
+    if (urlToMask.protocolIs(url().protocol()))
+        return false;
+
+    RefPtr host = pageHost();
+    if (!host) [[unlikely]]
+        return false;
+
+    return host->isMaskedURLScheme(urlToMask.protocol());
+}
+
+void Document::didLoadResourceSynchronously(const URL& url)
+{
+    // Synchronous resources loading can set cookies so we invalidate the cookies cache
+    // in this case, to be safe.
+    invalidateDOMCookieCache();
+
+    if (RefPtr host = pageHost())
+        host->clearCookieCacheForHost(url.host().toString());
+}
+
+ShouldOpenExternalURLsPolicy Document::shouldOpenExternalURLsPolicyToPropagate() const
+{
+    // Document::loader(): the bound frame's committed loader while this is its current document.
+    if (RefPtr host = boundHost())
+        return host->committedLoadFacts(*this).shouldOpenExternalURLsPolicy;
+
+    return ShouldOpenExternalURLsPolicy::ShouldNotAllow;
+}
+
+bool Document::shouldEnforceHTTP09Sandbox() const
+{
+    if (m_isSynthesized || !boundHost())
+        return false;
+    return boundHost()->committedLoadFacts(*this).activeResponseIsHTTP09;
+}
+
+bool Document::shouldEnforceContentDispositionAttachmentSandbox() const
+{
+    if (!settings().contentDispositionAttachmentSandboxEnabled())
+        return false;
+
+    if (m_isSynthesized)
+        return false;
+
+    if (RefPtr host = boundHost())
+        return host->committedLoadFacts(*this).activeResponseIsAttachment;
+    return false;
+}
+
+CrossOriginOpenerPolicy Document::crossOriginOpenerPolicy() const
+{
+    if (isTopDocument())
+        return SecurityContext::crossOriginOpenerPolicy();
+
+    if (RefPtr host = pageHost()) {
+        if (auto policy = host->mainFrameCrossOriginOpenerPolicy())
+            return *policy;
+    }
+
+    return SecurityContext::crossOriginOpenerPolicy();
+}
+
+std::optional<uint64_t> Document::noiseInjectionHashSalt() const
+{
+    if (!pageHost() || !noiseInjectionPolicies())
+        return std::nullopt;
+    return protect(pageHost())->noiseInjectionHashSalt(RegistrableDomain { m_url });
+}
+
+SecurityOrigin& Document::topOrigin() const
+{
+    // Keep exact pre-site-isolation behavior to avoid risking changing behavior when site isolation is not enabled.
+    if (!settings().siteIsolationEnabled()) {
+        ASSERT(mainFrameDocument());
+        return mainFrameDocument()->securityOrigin();
+    }
+
+    if (isTopDocument())
+        return securityOrigin();
+
+    if (RefPtr host = boundHost())
+        return host->topOrigin();
+
+    return SecurityOrigin::opaqueOrigin();
 }
 
 } // namespace WebCore

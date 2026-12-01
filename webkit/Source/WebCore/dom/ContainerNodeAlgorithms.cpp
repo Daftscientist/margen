@@ -172,7 +172,7 @@ static unsigned assertConnectedSubrameCountIsConsistent(ContainerNode& node)
 
     if (auto* element = dynamicDowncast<Element>(node)) {
         auto* frameOwnerElement = dynamicDowncast<HTMLFrameOwnerElement>(*element);
-        if (frameOwnerElement && frameOwnerElement->contentFrame())
+        if (frameOwnerElement && frameOwnerElement->contentBrowsingContext())
             ++count;
 
         if (RefPtr root = element->shadowRoot())
