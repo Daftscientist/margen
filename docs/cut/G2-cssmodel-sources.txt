@@ -595,9 +595,7 @@ css/values/shapes/CSSXywhFunction.h
 css/values/text-decoration/CSSTextShadow.h
 css/values/text-decoration/CSSTextShadowProperty.h
 
-# Style value and calc types (D2); conversion operations are split by P3/P5.
-style/calc/StyleCalculationTree+Conversion.cpp
-style/calc/StyleCalculationTree+Conversion.h
+# Style value/calc types (D2) and mixed TUs; conversion-only implementations stay in style.
 style/calc/StyleCalculationTree+Copy.cpp
 style/calc/StyleCalculationTree+Copy.h
 style/calc/StyleCalculationTree+Evaluation.cpp
@@ -609,14 +607,11 @@ style/calc/StyleCalculationValue.cpp
 style/calc/StyleCalculationValue.h
 style/calc/StyleCalculationValueMap.cpp
 style/calc/StyleCalculationValueMap.h
-style/values/StyleValueTypes+CSSValueConversion.h
-style/values/StyleValueTypes+DeprecatedCSSOMValueCreation.h
 style/values/StyleValueTypes.h
 style/values/align/StyleAlignContent.cpp
 style/values/align/StyleAlignContent.h
 style/values/align/StyleAlignItems.cpp
 style/values/align/StyleAlignItems.h
-style/values/align/StyleAlignSelf.cpp
 style/values/align/StyleAlignSelf.h
 style/values/align/StyleBaselineAlignmentPreference.h
 style/values/align/StyleGapGutter.h
@@ -624,12 +619,10 @@ style/values/align/StyleJustifyContent.cpp
 style/values/align/StyleJustifyContent.h
 style/values/align/StyleJustifyItems.cpp
 style/values/align/StyleJustifyItems.h
-style/values/align/StyleJustifySelf.cpp
 style/values/align/StyleJustifySelf.h
 style/values/align/StyleLegacyPosition.h
 style/values/align/StyleOverflowPosition.h
 style/values/anchor-position/StyleAnchorName.h
-style/values/anchor-position/StylePositionAnchor.cpp
 style/values/anchor-position/StylePositionAnchor.h
 style/values/anchor-position/StylePositionArea.cpp
 style/values/anchor-position/StylePositionArea.h
@@ -656,15 +649,12 @@ style/values/animations/StyleAnimations.h
 style/values/animations/StyleSingleAnimationDelay.h
 style/values/animations/StyleSingleAnimationDuration.h
 style/values/animations/StyleSingleAnimationIterationCount.h
-style/values/animations/StyleSingleAnimationName.cpp
 style/values/animations/StyleSingleAnimationName.h
 style/values/animations/StyleSingleAnimationRange.cpp
 style/values/animations/StyleSingleAnimationRange.h
 style/values/animations/StyleSingleAnimationRangeName.cpp
 style/values/animations/StyleSingleAnimationRangeName.h
-style/values/animations/StyleSingleAnimationTimeline.cpp
 style/values/animations/StyleSingleAnimationTimeline.h
-style/values/animations/StyleSingleAnimationTrigger.cpp
 style/values/animations/StyleSingleAnimationTrigger.h
 style/values/backgrounds/StyleBackgroundLayer.cpp
 style/values/backgrounds/StyleBackgroundLayer.h
@@ -675,7 +665,6 @@ style/values/backgrounds/StyleBorderImage.cpp
 style/values/backgrounds/StyleBorderImage.h
 style/values/backgrounds/StyleBorderImageOutset.cpp
 style/values/backgrounds/StyleBorderImageOutset.h
-style/values/backgrounds/StyleBorderImageRepeat.cpp
 style/values/backgrounds/StyleBorderImageRepeat.h
 style/values/backgrounds/StyleBorderImageSlice.cpp
 style/values/backgrounds/StyleBorderImageSlice.h
@@ -686,7 +675,6 @@ style/values/backgrounds/StyleBorderImageWidth.h
 style/values/backgrounds/StyleFillLayers.h
 style/values/backgrounds/StyleLineWidth.cpp
 style/values/backgrounds/StyleLineWidth.h
-style/values/backgrounds/StyleRepeatStyle.cpp
 style/values/backgrounds/StyleRepeatStyle.h
 style/values/borders/StyleBorderRadius.cpp
 style/values/borders/StyleBorderRadius.h
@@ -697,7 +685,6 @@ style/values/borders/StyleCornerShapeValue.h
 style/values/borders/StyleShadow.h
 style/values/borders/StyleShadowInterpolation.h
 style/values/box/StyleMargin.h
-style/values/box/StyleMarginTrim.cpp
 style/values/box/StyleMarginTrim.h
 style/values/box/StylePadding.h
 style/values/box/StyleVisualBox.h
@@ -738,16 +725,13 @@ style/values/color/StyleRelativeAlphaColor.h
 style/values/color/StyleRelativeColor.h
 style/values/color/StyleResolvedColor.cpp
 style/values/color/StyleResolvedColor.h
-style/values/contain/StyleContain.cpp
 style/values/contain/StyleContain.h
 style/values/contain/StyleContainerName.h
-style/values/contain/StyleContainerType.cpp
 style/values/contain/StyleContainerType.h
 style/values/content/StyleContent.cpp
 style/values/content/StyleContent.h
 style/values/content/StyleQuotes.cpp
 style/values/content/StyleQuotes.h
-style/values/counter-styles/StyleCounterStyle.cpp
 style/values/counter-styles/StyleCounterStyle.h
 style/values/css2/StyleZIndex.cpp
 style/values/css2/StyleZIndex.h
@@ -765,7 +749,6 @@ style/values/easing/StyleSpringEasingFunction.h
 style/values/easing/StyleStepsEasingFunction.cpp
 style/values/easing/StyleStepsEasingFunction.h
 style/values/fill-stroke/StyleStrokeMiterlimit.h
-style/values/fill-stroke/StyleStrokeWidth.cpp
 style/values/fill-stroke/StyleStrokeWidth.h
 style/values/filter-effects/StyleAppleColorFilter.cpp
 style/values/filter-effects/StyleAppleColorFilter.h
@@ -810,7 +793,6 @@ style/values/fonts/StyleFontFamilyName.h
 style/values/fonts/StyleFontFeatureSettings.cpp
 style/values/fonts/StyleFontFeatureSettings.h
 style/values/fonts/StyleFontOpentypeTag.h
-style/values/fonts/StyleFontPalette.cpp
 style/values/fonts/StyleFontPalette.h
 style/values/fonts/StyleFontSizeAdjust.cpp
 style/values/fonts/StyleFontSizeAdjust.h
@@ -818,11 +800,8 @@ style/values/fonts/StyleFontStyle.cpp
 style/values/fonts/StyleFontStyle.h
 style/values/fonts/StyleFontVariantAlternates.cpp
 style/values/fonts/StyleFontVariantAlternates.h
-style/values/fonts/StyleFontVariantEastAsian.cpp
 style/values/fonts/StyleFontVariantEastAsian.h
-style/values/fonts/StyleFontVariantLigatures.cpp
 style/values/fonts/StyleFontVariantLigatures.h
-style/values/fonts/StyleFontVariantNumeric.cpp
 style/values/fonts/StyleFontVariantNumeric.h
 style/values/fonts/StyleFontVariationSettings.cpp
 style/values/fonts/StyleFontVariationSettings.h
@@ -831,7 +810,6 @@ style/values/fonts/StyleFontWeight.h
 style/values/fonts/StyleFontWidth.cpp
 style/values/fonts/StyleFontWidth.h
 style/values/grid/StyleFlowTolerance.h
-style/values/grid/StyleGridAutoFlow.cpp
 style/values/grid/StyleGridAutoFlow.h
 style/values/grid/StyleGridLineNames.cpp
 style/values/grid/StyleGridLineNames.h
@@ -844,7 +822,6 @@ style/values/grid/StyleGridPosition.h
 style/values/grid/StyleGridPositionSide.h
 style/values/grid/StyleGridPositionsResolver.cpp
 style/values/grid/StyleGridPositionsResolver.h
-style/values/grid/StyleGridTemplateAreas.cpp
 style/values/grid/StyleGridTemplateAreas.h
 style/values/grid/StyleGridTemplateList.cpp
 style/values/grid/StyleGridTemplateList.h
@@ -857,12 +834,8 @@ style/values/grid/StyleGridTrackSizes.h
 style/values/grid/StyleGridTrackSizingDirection.h
 style/values/images/StyleGradient.cpp
 style/values/images/StyleGradient.h
-style/values/images/StyleImageOrNone.cpp
-style/values/images/StyleImageOrNone.h
 style/values/images/StyleImageOrientation.cpp
 style/values/images/StyleImageOrientation.h
-style/values/images/StyleImageWrapper.cpp
-style/values/images/StyleImageWrapper.h
 style/values/images/StyleObjectPosition.h
 style/values/images/StyleObjectViewBox.cpp
 style/values/images/StyleObjectViewBox.h
@@ -870,18 +843,13 @@ style/values/inline/StyleLineFitEdge.h
 style/values/inline/StyleLineHeight.cpp
 style/values/inline/StyleLineHeight.h
 style/values/inline/StyleTextBoxEdge.h
-style/values/inline/StyleTextEdge+CSSValueConversion.h
 style/values/inline/StyleTextEdge.h
 style/values/inline/StyleVerticalAlign.cpp
 style/values/inline/StyleVerticalAlign.h
-style/values/inline/StyleWebKitInitialLetter.cpp
 style/values/inline/StyleWebKitInitialLetter.h
 style/values/line-grid/StyleWebKitLineGrid.h
-style/values/lists/StyleCounterIncrement.cpp
 style/values/lists/StyleCounterIncrement.h
-style/values/lists/StyleCounterReset.cpp
 style/values/lists/StyleCounterReset.h
-style/values/lists/StyleCounterSet.cpp
 style/values/lists/StyleCounterSet.h
 style/values/lists/StyleListStyleType.cpp
 style/values/lists/StyleListStyleType.h
@@ -893,7 +861,6 @@ style/values/masking/StyleMaskBorder.cpp
 style/values/masking/StyleMaskBorder.h
 style/values/masking/StyleMaskBorderOutset.cpp
 style/values/masking/StyleMaskBorderOutset.h
-style/values/masking/StyleMaskBorderRepeat.cpp
 style/values/masking/StyleMaskBorderRepeat.h
 style/values/masking/StyleMaskBorderSlice.cpp
 style/values/masking/StyleMaskBorderSlice.h
@@ -904,9 +871,7 @@ style/values/masking/StyleMaskBorderWidth.h
 style/values/masking/StyleMaskLayer.cpp
 style/values/masking/StyleMaskLayer.h
 style/values/masking/StyleMaskLayers.h
-style/values/masking/StyleMaskMode.cpp
 style/values/masking/StyleMaskMode.h
-style/values/math/StyleMathDepth.cpp
 style/values/math/StyleMathDepth.h
 style/values/motion/StyleOffsetAnchor.cpp
 style/values/motion/StyleOffsetAnchor.h
@@ -923,32 +888,24 @@ style/values/motion/StyleRayFunction.h
 style/values/multicol/StyleColumnCount.h
 style/values/multicol/StyleColumnWidth.h
 style/values/non-standard/StyleWebKitBorderSpacing.h
-style/values/non-standard/StyleWebKitBoxReflect.cpp
 style/values/non-standard/StyleWebKitBoxReflect.h
 style/values/non-standard/StyleWebKitLineBoxContain.h
-style/values/non-standard/StyleWebKitLineClamp.cpp
 style/values/non-standard/StyleWebKitLineClamp.h
-style/values/non-standard/StyleWebKitLocale.cpp
 style/values/non-standard/StyleWebKitLocale.h
 style/values/non-standard/StyleWebKitMarqueeIncrement.h
 style/values/non-standard/StyleWebKitMarqueeRepetition.h
 style/values/non-standard/StyleWebKitMarqueeSpeed.h
 style/values/non-standard/StyleWebKitOverflowScrolling.cpp
 style/values/non-standard/StyleWebKitOverflowScrolling.h
-style/values/non-standard/StyleWebKitTextStrokeWidth.cpp
 style/values/non-standard/StyleWebKitTextStrokeWidth.h
 style/values/non-standard/StyleWebKitTouchCallout.cpp
 style/values/non-standard/StyleWebKitTouchCallout.h
 style/values/outline/StyleOutlineOffset.h
-style/values/overflow/StyleBlockEllipsis.cpp
 style/values/overflow/StyleBlockEllipsis.h
 style/values/overflow/StyleMaximumLines.h
-style/values/overflow/StyleOverflowClipMargin.cpp
 style/values/overflow/StyleOverflowClipMargin.h
 style/values/overflow/StyleScrollBehavior.h
-style/values/overflow/StyleScrollbarGutter.cpp
 style/values/overflow/StyleScrollbarGutter.h
-style/values/page/StylePageSize.cpp
 style/values/page/StylePageSize.h
 style/values/pointerevents/StyleTouchAction.cpp
 style/values/pointerevents/StyleTouchAction.h
@@ -957,15 +914,11 @@ style/values/primitives/StyleCoordinatedValueList.h
 style/values/primitives/StyleCoordinatedValueListValue.h
 style/values/primitives/StyleCustomIdent.cpp
 style/values/primitives/StyleCustomIdent.h
-style/values/primitives/StyleKeyword+CSSValueConversion.h
 style/values/primitives/StyleKeyword+CSSValueCreation.h
 style/values/primitives/StyleKeyword+Logging.h
 style/values/primitives/StyleKeyword+Mappings.h
 style/values/primitives/StyleKeyword+Serialization.h
 style/values/primitives/StyleKeyword+ValueRepresentationNeeded.h
-style/values/primitives/StyleLengthResolution.cpp
-style/values/primitives/StyleLengthResolution.h
-style/values/primitives/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h
 style/values/primitives/StylePosition.cpp
 style/values/primitives/StylePosition.h
 style/values/primitives/StylePrimitiveData.cpp
@@ -974,16 +927,13 @@ style/values/primitives/StylePrimitiveNumeric+Forward.h
 style/values/primitives/StylePrimitiveNumeric.h
 style/values/primitives/StylePrimitiveNumericConcepts.h
 style/values/primitives/StylePrimitiveNumericOrKeyword+Blending.h
-style/values/primitives/StylePrimitiveNumericOrKeyword+CSSValueConversion.h
 style/values/primitives/StylePrimitiveNumericOrKeyword+DeprecatedCSSValueConversion.h
 style/values/primitives/StylePrimitiveNumericOrKeyword.h
 style/values/primitives/StylePrimitiveNumericTypes+Blending.h
-style/values/primitives/StylePrimitiveNumericTypes+CSSValueConversion.h
 style/values/primitives/StylePrimitiveNumericTypes+CSSValueCreation.h
 style/values/primitives/StylePrimitiveNumericTypes+Calculation.h
 style/values/primitives/StylePrimitiveNumericTypes+Conversions.cpp
 style/values/primitives/StylePrimitiveNumericTypes+Conversions.h
-style/values/primitives/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h
 style/values/primitives/StylePrimitiveNumericTypes+DeprecatedCSSValueConversion.h
 style/values/primitives/StylePrimitiveNumericTypes+DeprecatedConversions.h
 style/values/primitives/StylePrimitiveNumericTypes+Evaluation.h
@@ -992,7 +942,6 @@ style/values/primitives/StylePrimitiveNumericTypes+Logging.h
 style/values/primitives/StylePrimitiveNumericTypes+Rounding.h
 style/values/primitives/StylePrimitiveNumericTypes+Serialization.h
 style/values/primitives/StylePrimitiveNumericTypes.h
-style/values/primitives/StyleRatio.cpp
 style/values/primitives/StyleRatio.h
 style/values/primitives/StyleString.cpp
 style/values/primitives/StyleString.h
@@ -1013,20 +962,16 @@ style/values/scroll-animations/StyleViewFunction.cpp
 style/values/scroll-animations/StyleViewFunction.h
 style/values/scroll-animations/StyleViewTimeline.cpp
 style/values/scroll-animations/StyleViewTimeline.h
-style/values/scroll-animations/StyleViewTimelineInsetItem.cpp
 style/values/scroll-animations/StyleViewTimelineInsetItem.h
 style/values/scroll-animations/StyleViewTimelines.h
 style/values/scroll-snap/StyleScrollMargin.cpp
 style/values/scroll-snap/StyleScrollMargin.h
 style/values/scroll-snap/StyleScrollPadding.cpp
 style/values/scroll-snap/StyleScrollPadding.h
-style/values/scroll-snap/StyleScrollSnapAlign.cpp
 style/values/scroll-snap/StyleScrollSnapAlign.h
-style/values/scroll-snap/StyleScrollSnapType.cpp
 style/values/scroll-snap/StyleScrollSnapType.h
 style/values/scrollbars/StyleScrollbarColor.cpp
 style/values/scrollbars/StyleScrollbarColor.h
-style/values/scrollbars/StyleScrollbarWidth.cpp
 style/values/scrollbars/StyleScrollbarWidth.h
 style/values/shapes/StyleBasicShape.cpp
 style/values/shapes/StyleBasicShape.h
@@ -1044,7 +989,6 @@ style/values/shapes/StylePathOperationWrappers.cpp
 style/values/shapes/StylePathOperationWrappers.h
 style/values/shapes/StylePolygonFunction.cpp
 style/values/shapes/StylePolygonFunction.h
-style/values/shapes/StyleRectFunction.cpp
 style/values/shapes/StyleRectFunction.h
 style/values/shapes/StyleShapeForward.h
 style/values/shapes/StyleShapeFunction.cpp
@@ -1054,9 +998,7 @@ style/values/shapes/StyleShapeMargin.h
 style/values/shapes/StyleShapeOutside.cpp
 style/values/shapes/StyleShapeOutside.h
 style/values/shapes/StyleWindRuleComputation.h
-style/values/shapes/StyleXywhFunction.cpp
 style/values/shapes/StyleXywhFunction.h
-style/values/size-adjust/StyleTextSizeAdjust.cpp
 style/values/size-adjust/StyleTextSizeAdjust.h
 style/values/sizing/StyleAspectRatio.cpp
 style/values/sizing/StyleAspectRatio.h
@@ -1067,13 +1009,11 @@ style/values/sizing/StyleMinimumSize.h
 style/values/sizing/StylePreferredSize.cpp
 style/values/sizing/StylePreferredSize.h
 style/values/sizing/StyleSizing.h
-style/values/speech/StyleSpeakAs.cpp
 style/values/speech/StyleSpeakAs.h
 style/values/svg/StyleSVGBaselineShift.cpp
 style/values/svg/StyleSVGBaselineShift.h
 style/values/svg/StyleSVGCenterCoordinateComponent.h
 style/values/svg/StyleSVGCoordinateComponent.h
-style/values/svg/StyleSVGGlyphOrientationVertical.cpp
 style/values/svg/StyleSVGGlyphOrientationVertical.h
 style/values/svg/StyleSVGMarkerResource.h
 style/values/svg/StyleSVGPaint.cpp
@@ -1086,49 +1026,34 @@ style/values/svg/StyleSVGRadius.h
 style/values/svg/StyleSVGRadiusComponent.h
 style/values/svg/StyleSVGStrokeDasharray.cpp
 style/values/svg/StyleSVGStrokeDasharray.h
-style/values/svg/StyleSVGStrokeDashoffset.cpp
 style/values/svg/StyleSVGStrokeDashoffset.h
-style/values/text-decoration/StyleTextDecorationInset.cpp
 style/values/text-decoration/StyleTextDecorationInset.h
 style/values/text-decoration/StyleTextDecorationLine.cpp
 style/values/text-decoration/StyleTextDecorationLine.h
-style/values/text-decoration/StyleTextDecorationThickness.cpp
 style/values/text-decoration/StyleTextDecorationThickness.h
-style/values/text-decoration/StyleTextEmphasisPosition.cpp
 style/values/text-decoration/StyleTextEmphasisPosition.h
 style/values/text-decoration/StyleTextEmphasisStyle.cpp
 style/values/text-decoration/StyleTextEmphasisStyle.h
 style/values/text-decoration/StyleTextShadow.cpp
 style/values/text-decoration/StyleTextShadow.h
-style/values/text-decoration/StyleTextUnderlineOffset.cpp
 style/values/text-decoration/StyleTextUnderlineOffset.h
-style/values/text-decoration/StyleTextUnderlinePosition.cpp
 style/values/text-decoration/StyleTextUnderlinePosition.h
-style/values/text/StyleHangingPunctuation.cpp
 style/values/text/StyleHangingPunctuation.h
 style/values/text/StyleHyphenateCharacter.h
 style/values/text/StyleHyphenateLimitEdge.h
 style/values/text/StyleHyphenateLimitLines.h
-style/values/text/StyleLetterSpacing.cpp
 style/values/text/StyleLetterSpacing.h
 style/values/text/StyleTabSize.cpp
 style/values/text/StyleTabSize.h
-style/values/text/StyleTextAlign.cpp
 style/values/text/StyleTextAlign.h
-style/values/text/StyleTextAlignLast.cpp
 style/values/text/StyleTextAlignLast.h
-style/values/text/StyleTextAutospace.cpp
 style/values/text/StyleTextAutospace.h
 style/values/text/StyleTextIndent.cpp
 style/values/text/StyleTextIndent.h
 style/values/text/StyleTextSpacingTrim.h
-style/values/text/StyleTextTransform.cpp
 style/values/text/StyleTextTransform.h
-style/values/text/StyleWhiteSpaceTrim.cpp
 style/values/text/StyleWhiteSpaceTrim.h
-style/values/text/StyleWordSpacing.cpp
 style/values/text/StyleWordSpacing.h
-style/values/transforms/StylePerspective.cpp
 style/values/transforms/StylePerspective.h
 style/values/transforms/StylePerspectiveOrigin.h
 style/values/transforms/StyleRotate.cpp
@@ -1163,7 +1088,6 @@ style/values/transforms/functions/StyleTranslateTransformFunction.cpp
 style/values/transforms/functions/StyleTranslateTransformFunction.h
 style/values/transitions/StyleSingleTransitionDelay.h
 style/values/transitions/StyleSingleTransitionDuration.h
-style/values/transitions/StyleSingleTransitionProperty.cpp
 style/values/transitions/StyleSingleTransitionProperty.h
 style/values/transitions/StyleTransition.cpp
 style/values/transitions/StyleTransition.h
@@ -1174,10 +1098,8 @@ style/values/ui/StyleCaretColor.cpp
 style/values/ui/StyleCaretColor.h
 style/values/ui/StyleCursor.cpp
 style/values/ui/StyleCursor.h
-style/values/ui/StyleResize.cpp
 style/values/ui/StyleResize.h
 style/values/view-transitions/StyleViewTransitionClass.h
-style/values/view-transitions/StyleViewTransitionName.cpp
 style/values/view-transitions/StyleViewTransitionName.h
 style/values/viewport/StyleZoom.h
 style/values/viewport/StyleZoomPrimitives.h
@@ -1462,3 +1384,84 @@ style/values/will-change/StyleWillChange.h
 css/CSSResolutionContext.h
 css/CSSResourceSlot.h
 css/StyleSheetContentsClient.h
+
+# P0 classification: conversion-only TUs/helpers and runtime image wrappers are excluded.
+# Mixed TUs retain their pure operations; P1/P3/P5 and R split their style-only parts.
+# style-only: style/calc/StyleCalculationTree+Conversion.cpp (style resolution or runtime image operation)
+# style-only: style/calc/StyleCalculationTree+Conversion.h (style resolution or runtime image operation)
+# style-only: style/values/StyleValueTypes+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/StyleValueTypes+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: style/values/align/StyleAlignSelf.cpp (computed-style conversion only)
+# style-only: style/values/align/StyleJustifySelf.cpp (computed-style conversion only)
+# style-only: style/values/anchor-position/StylePositionAnchor.cpp (computed-style conversion only)
+# style-only: style/values/animations/StyleSingleAnimationName.cpp (computed-style conversion only)
+# style-only: style/values/animations/StyleSingleAnimationTimeline.cpp (computed-style conversion only)
+# style-only: style/values/animations/StyleSingleAnimationTrigger.cpp (computed-style conversion only)
+# style-only: style/values/backgrounds/StyleBorderImageRepeat.cpp (computed-style conversion only)
+# style-only: style/values/backgrounds/StyleRepeatStyle.cpp (computed-style conversion only)
+# style-only: style/values/box/StyleMarginTrim.cpp (computed-style conversion only)
+# style-only: style/values/contain/StyleContain.cpp (computed-style conversion only)
+# style-only: style/values/contain/StyleContainerType.cpp (computed-style conversion only)
+# style-only: style/values/counter-styles/StyleCounterStyle.cpp (computed-style conversion only)
+# style-only: style/values/fill-stroke/StyleStrokeWidth.cpp (computed-style conversion only)
+# style-only: style/values/fonts/StyleFontPalette.cpp (computed-style conversion only)
+# style-only: style/values/fonts/StyleFontVariantEastAsian.cpp (computed-style conversion only)
+# style-only: style/values/fonts/StyleFontVariantLigatures.cpp (computed-style conversion only)
+# style-only: style/values/fonts/StyleFontVariantNumeric.cpp (computed-style conversion only)
+# style-only: style/values/grid/StyleGridAutoFlow.cpp (computed-style conversion only)
+# style-only: style/values/grid/StyleGridTemplateAreas.cpp (computed-style conversion only)
+# style-only: style/values/images/StyleImageOrNone.cpp (style resolution or runtime image operation)
+# style-only: style/values/images/StyleImageOrNone.h (style resolution or runtime image operation)
+# style-only: style/values/images/StyleImageWrapper.cpp (style resolution or runtime image operation)
+# style-only: style/values/images/StyleImageWrapper.h (style resolution or runtime image operation)
+# style-only: style/values/inline/StyleTextEdge+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/inline/StyleWebKitInitialLetter.cpp (computed-style conversion only)
+# style-only: style/values/lists/StyleCounterIncrement.cpp (computed-style conversion only)
+# style-only: style/values/lists/StyleCounterReset.cpp (computed-style conversion only)
+# style-only: style/values/lists/StyleCounterSet.cpp (computed-style conversion only)
+# style-only: style/values/masking/StyleMaskBorderRepeat.cpp (computed-style conversion only)
+# style-only: style/values/masking/StyleMaskMode.cpp (computed-style conversion only)
+# style-only: style/values/math/StyleMathDepth.cpp (computed-style conversion only)
+# style-only: style/values/non-standard/StyleWebKitBoxReflect.cpp (computed-style conversion only)
+# style-only: style/values/non-standard/StyleWebKitLineClamp.cpp (computed-style conversion only)
+# style-only: style/values/non-standard/StyleWebKitLocale.cpp (computed-style conversion only)
+# style-only: style/values/non-standard/StyleWebKitTextStrokeWidth.cpp (computed-style conversion only)
+# style-only: style/values/overflow/StyleBlockEllipsis.cpp (computed-style conversion only)
+# style-only: style/values/overflow/StyleOverflowClipMargin.cpp (computed-style conversion only)
+# style-only: style/values/overflow/StyleScrollbarGutter.cpp (computed-style conversion only)
+# style-only: style/values/page/StylePageSize.cpp (computed-style conversion only)
+# style-only: style/values/primitives/StyleKeyword+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/primitives/StyleLengthResolution.cpp (style resolution or runtime image operation)
+# style-only: style/values/primitives/StyleLengthResolution.h (style resolution or runtime image operation)
+# style-only: style/values/primitives/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: style/values/primitives/StylePrimitiveNumericOrKeyword+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/primitives/StylePrimitiveNumericTypes+CSSValueConversion.h (computed-style conversion helper)
+# style-only: style/values/primitives/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: style/values/primitives/StyleRatio.cpp (computed-style conversion only)
+# style-only: style/values/scroll-animations/StyleViewTimelineInsetItem.cpp (computed-style conversion only)
+# style-only: style/values/scroll-snap/StyleScrollSnapAlign.cpp (computed-style conversion only)
+# style-only: style/values/scroll-snap/StyleScrollSnapType.cpp (computed-style conversion only)
+# style-only: style/values/scrollbars/StyleScrollbarWidth.cpp (computed-style conversion only)
+# style-only: style/values/shapes/StyleRectFunction.cpp (computed-style conversion only)
+# style-only: style/values/shapes/StyleXywhFunction.cpp (computed-style conversion only)
+# style-only: style/values/size-adjust/StyleTextSizeAdjust.cpp (computed-style conversion only)
+# style-only: style/values/speech/StyleSpeakAs.cpp (computed-style conversion only)
+# style-only: style/values/svg/StyleSVGGlyphOrientationVertical.cpp (computed-style conversion only)
+# style-only: style/values/svg/StyleSVGStrokeDashoffset.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextDecorationInset.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextDecorationThickness.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextEmphasisPosition.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextUnderlineOffset.cpp (computed-style conversion only)
+# style-only: style/values/text-decoration/StyleTextUnderlinePosition.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleHangingPunctuation.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleLetterSpacing.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleTextAlign.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleTextAlignLast.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleTextAutospace.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleTextTransform.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleWhiteSpaceTrim.cpp (computed-style conversion only)
+# style-only: style/values/text/StyleWordSpacing.cpp (computed-style conversion only)
+# style-only: style/values/transforms/StylePerspective.cpp (computed-style conversion only)
+# style-only: style/values/transitions/StyleSingleTransitionProperty.cpp (computed-style conversion only)
+# style-only: style/values/ui/StyleResize.cpp (computed-style conversion only)
+# style-only: style/values/view-transitions/StyleViewTransitionName.cpp (computed-style conversion only)
