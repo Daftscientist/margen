@@ -207,7 +207,7 @@ void SVGTextBoxPainter<TextBoxPath>::paint()
             selectionStyle = &style;
     }
 
-    if (renderer().document().frameView()->paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask)) {
+    if (renderer().view().frameView().paintBehavior().contains(PaintBehavior::RenderingSVGClipOrMask)) {
         hasFill = true;
         hasVisibleStroke = false;
     }

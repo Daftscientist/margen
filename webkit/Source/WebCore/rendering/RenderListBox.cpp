@@ -86,7 +86,7 @@ const int defaultSize = 4;
 RenderListBox::RenderListBox(HTMLSelectElement& element, Style::ComputedStyle&& style)
     : RenderBlockFlow(Type::ListBox, element, WTF::move(style))
 {
-    protect(document().frameView())->addScrollableArea(this);
+    protect(view().frameView())->addScrollableArea(this);
 }
 
 // Do not add any code in below destructor. Add it to willBeDestroyed() instead.
@@ -95,7 +95,7 @@ RenderListBox::~RenderListBox() = default;
 void RenderListBox::willBeDestroyed()
 {
     destroyScrollbar();
-    protect(document().frameView())->removeScrollableArea(this);
+    protect(view().frameView())->removeScrollableArea(this);
     RenderBlockFlow::willBeDestroyed();
 }
 
@@ -192,7 +192,7 @@ void RenderListBox::layout()
     }
 
     if (m_scrollToRevealSelectionAfterLayout) {
-        LayoutStateDisabler layoutStateDisabler(document().frameView()->layoutContext());
+        LayoutStateDisabler layoutStateDisabler(view().frameView().layoutContext());
         scrollToRevealSelection();
     }
 }
@@ -1042,12 +1042,12 @@ IntRect RenderListBox::convertFromScrollbarToContainingView(const Scrollbar& scr
     auto rect = scrollbarRect;
     auto scrollbarLocation = rectForScrollbar(scrollbar).location();
     rect.move(scrollbarLocation.x(), scrollbarLocation.y());
-    return protect(document().frameView())->convertFromRendererToContainingView(this, rect);
+    return protect(view().frameView())->convertFromRendererToContainingView(this, rect);
 }
 
 IntRect RenderListBox::convertFromContainingViewToScrollbar(const Scrollbar& scrollbar, const IntRect& parentRect) const
 {
-    IntRect rect = protect(document().frameView())->convertFromContainingViewToRenderer(this, parentRect);
+    IntRect rect = protect(view().frameView())->convertFromContainingViewToRenderer(this, parentRect);
     auto scrollbarLocation = rectForScrollbar(scrollbar).location();
     rect.move(-scrollbarLocation.x(), -scrollbarLocation.y());
     return rect;
@@ -1058,12 +1058,12 @@ IntPoint RenderListBox::convertFromScrollbarToContainingView(const Scrollbar& sc
     auto point = scrollbarPoint;
     auto scrollbarLocation = rectForScrollbar(scrollbar).location();
     point.move(scrollbarLocation.x(), scrollbarLocation.y());
-    return protect(document().frameView())->convertFromRendererToContainingView(this, point);
+    return protect(view().frameView())->convertFromRendererToContainingView(this, point);
 }
 
 IntPoint RenderListBox::convertFromContainingViewToScrollbar(const Scrollbar& scrollbar, const IntPoint& parentPoint) const
 {
-    IntPoint point = protect(document().frameView())->convertFromContainingViewToRenderer(this, parentPoint);
+    IntPoint point = protect(view().frameView())->convertFromContainingViewToRenderer(this, parentPoint);
     auto scrollbarLocation = rectForScrollbar(scrollbar).location();
     point.move(-scrollbarLocation.x(), -scrollbarLocation.y());
     return point;
@@ -1076,17 +1076,17 @@ IntSize RenderListBox::contentsSize() const
 
 IntPoint RenderListBox::lastKnownMousePositionInView() const
 {
-    return protect(document().frameView())->lastKnownMousePositionInView();
+    return protect(view().frameView())->lastKnownMousePositionInView();
 }
 
 bool RenderListBox::isHandlingWheelEvent() const
 {
-    return document().frameView()->isHandlingWheelEvent();
+    return view().frameView().isHandlingWheelEvent();
 }
 
 bool RenderListBox::shouldSuspendScrollAnimations() const
 {
-    return document().frameView()->shouldSuspendScrollAnimations();
+    return view().frameView().shouldSuspendScrollAnimations();
 }
 
 bool RenderListBox::forceUpdateScrollbarsOnMainThreadForPerformanceTesting() const
@@ -1145,7 +1145,7 @@ Ref<Scrollbar> RenderListBox::createScrollbar(ScrollbarOrientation orientation)
         didAddScrollbar(widget.get(), orientation);
         viewHost().attachWheelEventTestMonitorIfNeeded(*this);
     }
-    protect(document().frameView())->addChild(*widget);
+    protect(view().frameView())->addChild(*widget);
     return widget.releaseNonNull();
 }
 

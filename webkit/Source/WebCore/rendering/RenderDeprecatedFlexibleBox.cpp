@@ -375,7 +375,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(RelayoutChildren relayoutChildren,
         m_stretchingChildren = false;
 
 #if ASSERT_ENABLED
-        LayoutSize oldLayoutDelta = layoutContext().layoutDelta();
+        LayoutSize oldLayoutDelta = view().frameView().layoutContext().layoutDelta();
 #endif
 
         // Fieldsets need to find their legend and position it inside the border of the object.
@@ -392,7 +392,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(RelayoutChildren relayoutChildren,
             layoutVerticalBox(relayoutChildren);
 
         repaintChildrenDuringLayoutIfMoved(this, oldChildRects);
-        ASSERT(layoutContext().layoutDeltaMatches(oldLayoutDelta));
+        ASSERT(view().frameView().layoutContext().layoutDeltaMatches(oldLayoutDelta));
 
         auto contentArea = flippedContentBoxRect();
         updateLogicalHeight();
@@ -409,7 +409,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(RelayoutChildren relayoutChildren,
 
     updateLayerTransform();
 
-    auto* layoutState = layoutContext().layoutState();
+    auto* layoutState = view().frameView().layoutContext().layoutState();
     if (layoutState && layoutState->pageLogicalHeight())
         setPageLogicalOffset(layoutState->pageLogicalOffset(this, logicalTop()));
 
@@ -455,9 +455,9 @@ static void layoutChildIfNeededApplyingDelta(RenderBox* child, const LayoutSize&
         return;
     
     auto everHadLayout = child->everHadLayout();
-    child->layoutContext().addLayoutDelta(layoutDelta);
+    child->view().frameView().layoutContext().addLayoutDelta(layoutDelta);
     child->layoutIfNeeded();
-    child->layoutContext().addLayoutDelta(-layoutDelta);
+    child->view().frameView().layoutContext().addLayoutDelta(-layoutDelta);
     issueFullRepaintOnFirstLayout(*child, everHadLayout);
 }
 
@@ -1097,7 +1097,7 @@ RenderDeprecatedFlexibleBox::ClampedContent RenderDeprecatedFlexibleBox::applyLi
     };
     initialize();
 
-    auto& layoutState = *layoutContext().layoutState();
+    auto& layoutState = *view().frameView().layoutContext().layoutState();
     auto ancestorLineClamp = layoutState.legacyLineClamp();
     auto restoreAncestorLineClamp = makeScopeExit([&] {
         layoutState.setLegacyLineClamp(ancestorLineClamp);

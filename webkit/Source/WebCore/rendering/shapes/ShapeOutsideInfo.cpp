@@ -351,7 +351,7 @@ bool ShapeOutsideInfo::isEnabledFor(const RenderBox& box)
 ShapeOutsideDeltas ShapeOutsideInfo::computeDeltasForContainingBlockLine(const RenderBlockFlow& containingBlock, const FloatingObject& floatingObject, LayoutUnit lineTop, LayoutUnit lineHeight)
 {
     // If we never constructed this shape during layout, we propably don't need to know about it outside of layout in the context of "containing block line".
-    if (!m_shape && !containingBlock.layoutContext().isInLayout())
+    if (!m_shape && !containingBlock.view().frameView().layoutContext().isInLayout())
         return { };
 
     ASSERT(lineHeight >= 0);

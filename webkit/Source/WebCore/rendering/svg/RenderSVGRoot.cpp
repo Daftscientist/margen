@@ -252,7 +252,7 @@ void RenderSVGRoot::layout()
     svgSVGElement().invalidateCachedViewportSizeExcludingZoom();
 
     // Arbitrary affine transforms are incompatible with RenderLayoutState.
-    LayoutStateDisabler layoutStateDisabler(document().frameView()->layoutContext());
+    LayoutStateDisabler layoutStateDisabler(view().frameView().layoutContext());
 
     LayoutRepainter repainter(*this);
 
@@ -562,7 +562,7 @@ FloatSize RenderSVGRoot::computeViewportSize() const
 
 void RenderSVGRoot::mapLocalToContainer(const RenderLayerModelObject* repaintContainer, TransformState& transformState, OptionSet<MapCoordinatesMode> mode, bool* wasFixed) const
 {
-    ASSERT(!isInLayout() || !document().frameView()->layoutContext().isPaintOffsetCacheEnabled());
+    ASSERT(!isInLayout() || !view().frameView().layoutContext().isPaintOffsetCacheEnabled());
 
     if (repaintContainer == this)
         return;

@@ -191,7 +191,7 @@ void RenderBoxModelObject::updateFromStyle()
     setHorizontalWritingMode(styleToUse.writingMode().isHorizontal());
     setPaintContainmentApplies(shouldApplyPaintContainment());
     if (writingMode().isBlockFlipped())
-        document().frameView()->setHasFlippedBlockRenderers(true);
+        view().frameView().setHasFlippedBlockRenderers(true);
 }
 
 static inline bool NODELETE isOutOfFlowPositionedWithImplicitHeight(const RenderBoxModelObject& child)
@@ -657,7 +657,7 @@ FloatRect RenderBoxModelObject::constrainingRectForStickyPosition() const
         return constrainingRect;
     }
     
-    return protect(document().frameView())->rectForFixedPositionLayout();
+    return protect(view().frameView())->rectForFixedPositionLayout();
 }
 
 LayoutSize RenderBoxModelObject::stickyPositionOffset() const
@@ -814,7 +814,7 @@ bool RenderBoxModelObject::fixedBackgroundPaintsInLocalCoordinates() const
     if (!isDocumentElementRenderer())
         return false;
 
-    if (document().frameView()->paintBehavior().contains(PaintBehavior::FlattenCompositingLayers))
+    if (view().frameView().paintBehavior().contains(PaintBehavior::FlattenCompositingLayers))
         return false;
 
     auto* rootLayer = view().layer();

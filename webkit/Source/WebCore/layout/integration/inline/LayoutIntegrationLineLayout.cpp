@@ -226,7 +226,7 @@ LineLayout::~LineLayout()
             box.detachLayoutBox();
         m_inlineContent->releaseCaches();
         m_inlineContent->clearFormattingContextRoot();
-        rootRenderer->layoutContext().detachInlineContent(WTF::move(m_inlineContent));
+        rootRenderer->view().frameView().layoutContext().detachInlineContent(WTF::move(m_inlineContent));
     };
     prepareAndDetachInlineContent();
     rootRenderer->resetInlineContentCache();
@@ -410,7 +410,7 @@ std::pair<LayoutUnit, LayoutUnit> LineLayout::computeIntrinsicWidthConstraints()
 
 static inline std::optional<Layout::BlockLayoutState::LineClamp> lineClamp(const RenderBlockFlow& rootRenderer)
 {
-    auto& layoutState = *rootRenderer.layoutContext().layoutState();
+    auto& layoutState = *rootRenderer.view().frameView().layoutContext().layoutState();
     if (auto legacyLineClamp = layoutState.legacyLineClamp())
         return Layout::BlockLayoutState::LineClamp { std::max(legacyLineClamp->maximumLineCount - legacyLineClamp->currentLineCount, static_cast<size_t>(0)), false, true };
     if (auto lineClamp = layoutState.lineClamp())
@@ -420,7 +420,7 @@ static inline std::optional<Layout::BlockLayoutState::LineClamp> lineClamp(const
 
 static inline Layout::BlockLayoutState::TextBoxTrim NODELETE textBoxTrim(const RenderBlockFlow& rootRenderer)
 {
-    auto textBoxTrim = rootRenderer.layoutContext().textBoxTrim();
+    auto textBoxTrim = rootRenderer.view().frameView().layoutContext().textBoxTrim();
     if (!textBoxTrim)
         return { };
 
@@ -436,7 +436,7 @@ static inline Layout::BlockLayoutState::TextBoxTrim NODELETE textBoxTrim(const R
 
 static inline std::optional<Layout::BlockLayoutState::LineGrid> lineGrid(const RenderBlockFlow& rootRenderer)
 {
-    auto& layoutState = *rootRenderer.layoutContext().layoutState();
+    auto& layoutState = *rootRenderer.view().frameView().layoutContext().layoutState();
     if (CheckedPtr lineGrid = layoutState.lineGrid()) {
         if (lineGrid->writingMode().computedWritingMode() != rootRenderer.writingMode().computedWritingMode())
             return { };
@@ -1006,7 +1006,7 @@ Vector<LineAdjustment> LineLayout::adjustContentForPagination(const Layout::Bloc
     if (!m_inlineContent)
         return { };
 
-    auto& layoutState = *flow().layoutContext().layoutState();
+    auto& layoutState = *flow().view().frameView().layoutContext().layoutState();
     if (!layoutState.isPaginated())
         return { };
 

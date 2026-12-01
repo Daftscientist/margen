@@ -160,7 +160,7 @@ void TextBoxTrimmer::adjustTextBoxTrimStatusBeforeLayout(const RenderBlockFlow* 
     if (textBoxTrimValue == TextBoxTrim::None)
         return handleTextBoxTrimNoneBeforeLayout();
 
-    auto& layoutContext = m_blockContainer->layoutContext();
+    auto& layoutContext = m_blockContainer->view().frameView().layoutContext();
     // This block container starts setting up trimming for its subtree.
     // 1. Let's save the current trimming status, merge (and restore after layout).
     // 2. Figure out which side(s) of the content is going to get trimmed.
@@ -189,7 +189,7 @@ void TextBoxTrimmer::adjustTextBoxTrimStatusBeforeLayout(const RenderBlockFlow* 
 
 void TextBoxTrimmer::adjustTextBoxTrimStatusAfterLayout()
 {
-    auto& layoutContext = m_blockContainer->layoutContext();
+    auto& layoutContext = m_blockContainer->view().frameView().layoutContext();
     if (m_shouldRestoreTextBoxTrimStatus)
         return layoutContext.setTextBoxTrim(m_previousTextBoxTrimStatus);
 
@@ -202,7 +202,7 @@ void TextBoxTrimmer::adjustTextBoxTrimStatusAfterLayout()
 
 void TextBoxTrimmer::handleTextBoxTrimNoneBeforeLayout()
 {
-    auto& layoutContext = m_blockContainer->layoutContext();
+    auto& layoutContext = m_blockContainer->view().frameView().layoutContext();
     // This is when the block container does not have text-box-trim set.
     // 1. trimming from ancestors does not get propagated into formatting contexts e.g inside inline-block.
     // 2. border and padding (start) prevent trim start.
@@ -224,7 +224,7 @@ void TextBoxTrimmer::handleTextBoxTrimNoneBeforeLayout()
 TextBoxTrimStartDisabler::TextBoxTrimStartDisabler(const RenderBox& renderBox)
     : m_renderBox(renderBox)
 {
-    auto& layoutContext = m_renderBox->layoutContext();
+    auto& layoutContext = m_renderBox->view().frameView().layoutContext();
     m_previousTextBoxTrimStatus = layoutContext.textBoxTrim();
     if (m_previousTextBoxTrimStatus)
         layoutContext.setTextBoxTrim(LocalFrameViewLayoutContext::TextBoxTrim { false, m_previousTextBoxTrimStatus->lastFormattedLineRoot });
@@ -236,7 +236,7 @@ TextBoxTrimStartDisabler::~TextBoxTrimStartDisabler()
         ASSERT_NOT_REACHED();
         return;
     }
-    m_renderBox->layoutContext().setTextBoxTrim(m_previousTextBoxTrimStatus);
+    m_renderBox->view().frameView().layoutContext().setTextBoxTrim(m_previousTextBoxTrimStatus);
 }
 
 } // namespace WebCore

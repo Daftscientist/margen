@@ -427,7 +427,7 @@ void RenderTreeBuilder::attachToRenderElement(RenderElement& parent, RenderPtr<R
 
 void RenderTreeBuilder::attachToRenderElementInternal(RenderElement& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild)
 {
-    RELEASE_ASSERT_WITH_MESSAGE(!parent.layoutContext().layoutState(), "Layout must not mutate render tree");
+    RELEASE_ASSERT_WITH_MESSAGE(!parent.view().frameView().layoutContext().layoutState(), "Layout must not mutate render tree");
     ASSERT(parent.canHaveChildren() || parent.canHaveGeneratedChildren());
     ASSERT(!child->parent());
     ASSERT(!parent.isRenderBlockFlow() || (!child->isRenderTableSection() && !child->isRenderTableRow() && !child->isRenderTableCell()));
@@ -999,7 +999,7 @@ static void resetRendererStateOnDetach(RenderElement& parent, RenderObject& chil
 
 RenderPtr<RenderObject> RenderTreeBuilder::detachFromRenderElement(RenderElement& parent, RenderObject& child, WillBeDestroyed willBeDestroyed)
 {
-    RELEASE_ASSERT_WITH_MESSAGE(!parent.layoutContext().layoutState(), "Layout must not mutate render tree");
+    RELEASE_ASSERT_WITH_MESSAGE(!parent.view().frameView().layoutContext().layoutState(), "Layout must not mutate render tree");
     ASSERT(parent.canHaveChildren() || parent.canHaveGeneratedChildren());
     ASSERT(child.parent() == &parent);
 
@@ -1050,14 +1050,14 @@ void RenderTreeBuilder::attachToRenderGrid(RenderGrid& parent, RenderPtr<RenderO
 
 void RenderTreeBuilder::reportVisuallyNonEmptyContent(const RenderElement& parent, const RenderObject& child)
 {
-    if (m_view.document().frameView()->hasEnoughContentForVisualMilestones())
+    if (m_view.frameView().hasEnoughContentForVisualMilestones())
         return;
 
     if (auto* textRenderer = dynamicDowncast<RenderText>(child)) {
         auto& style = parent.style();
         // FIXME: Find out how to increment the visually non empty character count when the font becomes available.
         if (style.usedVisibility() == Visibility::Visible && !style.fontCascade().isLoadingCustomFonts())
-            m_view.document().frameView()->incrementVisuallyNonEmptyCharacterCount(textRenderer->text());
+            m_view.frameView().incrementVisuallyNonEmptyCharacterCount(textRenderer->text());
         return;
     }
     if (child.isRenderOrLegacyRenderSVGRoot()) {
@@ -1077,7 +1077,7 @@ void RenderTreeBuilder::reportVisuallyNonEmptyContent(const RenderElement& paren
             candidateSize = *size;
 
         if (!candidateSize.isEmpty())
-            protect(m_view.document().frameView())->incrementVisuallyNonEmptyPixelCount(candidateSize);
+            protect(m_view.frameView())->incrementVisuallyNonEmptyPixelCount(candidateSize);
         return;
     }
 }

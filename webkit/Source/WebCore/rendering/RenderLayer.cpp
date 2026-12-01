@@ -1327,7 +1327,7 @@ void RenderLayer::recursiveUpdateLayerPositions(OptionSet<UpdateLayerPositionsFl
         // FIXME: Paint offset cache does not work with RenderLayers as there is not a 1-to-1
         // mapping between them and the RenderObjects. It would be neat to enable
         // LayoutState outside the layout() phase and use it here.
-        ASSERT(!renderer().document().frameView()->layoutContext().isPaintOffsetCacheEnabled());
+        ASSERT(!renderer().view().frameView().layoutContext().isPaintOffsetCacheEnabled());
 
         WeakPtr repaintContainer = renderer().containerForRepaint().renderer.get();
 
@@ -2965,7 +2965,7 @@ bool RenderLayer::shouldTryToScrollForScrollIntoView(const ScrollRectToVisibleOp
 
 void RenderLayer::autoscroll(const IntPoint& positionInWindow)
 {
-    IntPoint currentDocumentPosition = renderer().document().frameView()->windowToContents(positionInWindow);
+    IntPoint currentDocumentPosition = renderer().view().frameView().windowToContents(positionInWindow);
     renderer().interaction().scrollRectToVisible(LayoutRect(currentDocumentPosition, LayoutSize(1, 1)), renderer(), false, { SelectionRevealMode::Reveal, ScrollAlignment::alignToEdgeIfNeeded, ScrollAlignment::alignToEdgeIfNeeded, ShouldAllowCrossOriginScrolling::Yes });
 }
 
@@ -3464,7 +3464,7 @@ bool RenderLayer::setupFontSubpixelQuantization(GraphicsContext& context, bool& 
         return false;
 
     bool documentScrollsOnMainThread = [&]() {
-        CheckedRef frameView = *renderer().document().frameView();
+        CheckedRef frameView = renderer().view().frameView();
 #if ENABLE(ASYNC_SCROLLING)
         if (auto* scrollingCoordinator = viewHost().scrollingNodeRegistry())
             return scrollingCoordinator->shouldUpdateScrollLayerPositionSynchronously(frameView);
@@ -4475,7 +4475,7 @@ bool RenderLayer::hitTest(const HitTestRequest& request, const HitTestLocation& 
     LayoutRect hitTestArea = renderer().view().documentRect();
     if (!request.ignoreClipping()) {
         const auto& settings = renderer().settings();
-        CheckedRef frameView = *renderer().document().frameView();
+        CheckedRef frameView = renderer().view().frameView();
         if (settings.visualViewportEnabled() && settings.clientCoordinatesRelativeToLayoutViewport()) {
             LayoutRect absoluteLayoutViewportRect = frameView->layoutViewportRect();
             auto scaleFactor = frameView->frameScaleFactor();
@@ -5223,7 +5223,7 @@ void RenderLayer::calculateClipRects(const ClipRectsContext& clipRectsContext, C
             offset = toLayoutPoint(offsetFromAncestor(clipRectsContext.rootLayer, AdjustForColumns));
 
         if (clipRects.fixed() && &clipRectsContext.rootLayer->renderer() == &renderer().view())
-            offset -= toLayoutSize(renderer().document().frameView()->scrollPositionForFixedPosition());
+            offset -= toLayoutSize(renderer().view().frameView().scrollPositionForFixedPosition());
 
         if (renderer().hasNonVisibleOverflow()) {
             ClipRect newOverflowClip = rendererOverflowClipRectForChildLayers({ }, clipRectsContext.overlayScrollbarSizeRelevancy());
@@ -5305,7 +5305,7 @@ ClipRect RenderLayer::backgroundClipRect(const ClipRectsContext& clipRectsContex
     RenderView& view = renderer().view();
     // Note: infinite clipRects should not be scrolled here, otherwise they will accidentally no longer be considered infinite.
     if (parentRects->fixed() && &clipRectsContext.rootLayer->renderer() == &view && !backgroundClipRect.isInfinite())
-        backgroundClipRect.moveBy(view.document().frameView()->scrollPositionForFixedPosition());
+        backgroundClipRect.moveBy(view.frameView().scrollPositionForFixedPosition());
 
     LOG_WITH_STREAM(ClipRects, stream << "RenderLayer " << this << " backgroundClipRect with context " << clipRectsContext << " returning " << backgroundClipRect);
     return backgroundClipRect;
@@ -5527,7 +5527,7 @@ LayoutRect RenderLayer::localBoundingBox(OptionSet<CalculateLayerBoundsFlag> fla
             // If the root layer becomes composited (e.g. because some descendant with negative z-index is composited),
             // then it has to be big enough to cover the viewport in order to display the background. This is akin
             // to the code in RenderBox::paintRootBoxFillLayers().
-            CheckedRef frameView = *renderer().document().frameView();
+            CheckedRef frameView = renderer().view().frameView();
             result.setWidth(std::max(result.width(), frameView->contentsWidth() - result.x()));
             result.setHeight(std::max(result.height(), frameView->contentsHeight() - result.y()));
         }
@@ -5538,7 +5538,7 @@ LayoutRect RenderLayer::localBoundingBox(OptionSet<CalculateLayerBoundsFlag> fla
 LayoutRect RenderLayer::boundingBox(const RenderLayer* ancestorLayer, const LayoutSize& offsetFromRoot, OptionSet<CalculateLayerBoundsFlag> flags) const
 {
     LayoutRect result = localBoundingBox(flags);
-    if (renderer().document().frameView()->hasFlippedBlockRenderers()) {
+    if (renderer().view().frameView().hasFlippedBlockRenderers()) {
         if (renderer().isRenderBox())
             renderBox()->flipForWritingMode(result);
         else
@@ -5639,7 +5639,7 @@ LayoutRect RenderLayer::calculateLayerBounds(const RenderLayer* ancestorLayer, c
         localBoundingBoxFlags.add(ExcludeFilterOutsetsFromSelfBounds);
 
     LayoutRect boundingBoxRect = localBoundingBox(localBoundingBoxFlags);
-    if (renderer().document().frameView()->hasFlippedBlockRenderers()) {
+    if (renderer().view().frameView().hasFlippedBlockRenderers()) {
         if (CheckedPtr box = dynamicDowncast<RenderBox>(renderer()))
             box->flipForWritingMode(boundingBoxRect);
         else

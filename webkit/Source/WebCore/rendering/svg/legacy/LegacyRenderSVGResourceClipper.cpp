@@ -259,8 +259,8 @@ bool LegacyRenderSVGResourceClipper::drawContentIntoMaskImage(ImageBuffer& maskI
     // - masker/filter not applied when rendering the children
     // - fill is set to the initial fill paint server (solid, black)
     // - stroke is set to the initial stroke paint server (none)
-    auto oldBehavior = document().frameView()->paintBehavior();
-    document().frameView()->setPaintBehavior(oldBehavior | PaintBehavior::RenderingSVGClipOrMask);
+    auto oldBehavior = view().frameView().paintBehavior();
+    view().frameView().setPaintBehavior(oldBehavior | PaintBehavior::RenderingSVGClipOrMask);
 
     // Draw all clipPath children into a global mask.
     for (Ref child : childrenOfType<SVGElement>(clipPathElement())) {
@@ -268,7 +268,7 @@ bool LegacyRenderSVGResourceClipper::drawContentIntoMaskImage(ImageBuffer& maskI
         if (!renderer)
             continue;
         if (renderer->needsLayout()) {
-            document().frameView()->setPaintBehavior(oldBehavior);
+            view().frameView().setPaintBehavior(oldBehavior);
             return false;
         }
         const Style::ComputedStyle& style = renderer->style();
@@ -297,7 +297,7 @@ bool LegacyRenderSVGResourceClipper::drawContentIntoMaskImage(ImageBuffer& maskI
         SVGRenderingContext::renderSubtreeToContext(maskContext, useElement ? *child->renderer() : *renderer, maskContentTransformation);
     }
 
-    document().frameView()->setPaintBehavior(oldBehavior);
+    view().frameView().setPaintBehavior(oldBehavior);
     return true;
 }
 

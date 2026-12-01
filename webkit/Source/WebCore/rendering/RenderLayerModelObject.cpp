@@ -93,7 +93,7 @@ void RenderLayerModelObject::willBeDestroyed()
 {
     if (isPositioned()) {
         if (style().hasViewportConstrainedPosition())
-            document().frameView()->removeViewportConstrainedObject(*this);
+            view().frameView().removeViewportConstrainedObject(*this);
     }
 
     destroyLayer();
@@ -236,14 +236,14 @@ void RenderLayerModelObject::styleDidChange(Style::Difference diff, const Style:
     bool oldStyleIsViewportConstrained = oldStyle && oldStyle->hasViewportConstrainedPosition();
     if (newStyleIsViewportConstrained != oldStyleIsViewportConstrained) {
         if (newStyleIsViewportConstrained && layer())
-            document().frameView()->addViewportConstrainedObject(*this);
+            view().frameView().addViewportConstrainedObject(*this);
         else
-            document().frameView()->removeViewportConstrainedObject(*this);
+            view().frameView().removeViewportConstrainedObject(*this);
     }
 
     if (oldStyle && !oldStyle->scrollPaddingEqual(style())) {
         if (isDocumentElementRenderer()) {
-            CheckedRef frameView = *document().frameView();
+            CheckedRef frameView = view().frameView();
             frameView->updateScrollbarSteps();
         } else if (CheckedPtr renderLayer = layer())
             renderLayer->updateScrollbarSteps();
@@ -328,7 +328,7 @@ void RenderLayerModelObject::updateLayerTransform()
 {
     if (auto* box = dynamicDowncast<RenderBox>(this); box && MotionPath::needsUpdateAfterContainingBlockLayout(style().offsetPath())) {
         if (auto* containingBlock = this->containingBlock()) {
-            document().frameView()->layoutContext().setBoxNeedsTransformUpdateAfterContainerLayout(*box, *containingBlock);
+            view().frameView().layoutContext().setBoxNeedsTransformUpdateAfterContainerLayout(*box, *containingBlock);
             return;
         }
     }
@@ -358,7 +358,7 @@ auto RenderLayerModelObject::computeVisibleRectsInSVGContainer(const RepaintRect
 {
     ASSERT(is<RenderSVGModelObject>(this) || is<RenderSVGBlock>(this));
     ASSERT(!style().hasInFlowPosition());
-    ASSERT(!document().frameView()->layoutContext().isPaintOffsetCacheEnabled());
+    ASSERT(!view().frameView().layoutContext().isPaintOffsetCacheEnabled());
 
     if (container == this)
         return rects;
@@ -419,7 +419,7 @@ void RenderLayerModelObject::mapLocalToSVGContainer(const RenderLayerModelObject
     if (ancestorContainer == this)
         return;
 
-    ASSERT(!document().frameView()->layoutContext().isPaintOffsetCacheEnabled());
+    ASSERT(!view().frameView().layoutContext().isPaintOffsetCacheEnabled());
 
     bool ancestorSkipped;
     auto* container = this->container(ancestorContainer, ancestorSkipped);
@@ -944,7 +944,7 @@ bool RenderLayerModelObject::hasAcceleratedCompositing() const
 #if ASSERT_ENABLED
 bool RenderLayerModelObject::layerAccessPreventedSlow() const
 {
-    return document().frameView()->layerAccessPrevented();
+    return view().frameView().layerAccessPrevented();
 }
 #endif
 

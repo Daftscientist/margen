@@ -85,7 +85,7 @@ void ImageQualityController::highQualityRepaintTimerFired()
     m_animatedResizeIsActive = false;
 
     // If the FrameView is in live resize, punt the timer and hold back for now.
-    if (m_renderView->document().frameView()->inLiveResize()) {
+    if (m_renderView->frameView().inLiveResize()) {
         restartTimer();
         return;
     }

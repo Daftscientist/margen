@@ -77,7 +77,7 @@ void LegacyRenderSVGContainer::layout()
     ASSERT(needsLayout());
 
     // LegacyRenderSVGRoot disables paint offset cache for the SVG rendering tree.
-    ASSERT(!document().frameView()->layoutContext().isPaintOffsetCacheEnabled());
+    ASSERT(!view().frameView().layoutContext().isPaintOffsetCacheEnabled());
     auto repaintIsSuspendedForChildrenDuringLayoutScope = SetForScope { m_repaintIsSuspendedForChildrenDuringLayout, shouldSuspendRepaintForChildren(*this) };
 
     auto checkForRepaintOverride = m_repaintIsSuspendedForChildrenDuringLayout || selfWillPaint() ? LayoutRepainter::CheckForRepaint::Yes : SVGRenderSupport::checkForSVGRepaintDuringLayout(*this);

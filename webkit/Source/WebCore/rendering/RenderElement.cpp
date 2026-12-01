@@ -1049,14 +1049,14 @@ void RenderElement::styleWillChange(Style::Difference diff, const Style::Compute
             newStyleSlowScroll = false;
     }
 
-    if (document().frameView()->hasSlowRepaintObject(*this)) {
+    if (view().frameView().hasSlowRepaintObject(*this)) {
         if (!newStyleSlowScroll)
-            protect(document().frameView())->removeSlowRepaintObject(*this);
+            protect(view())->frameView().removeSlowRepaintObject(*this);
     } else if (newStyleSlowScroll)
-        protect(document().frameView())->addSlowRepaintObject(*this);
+        protect(view())->frameView().addSlowRepaintObject(*this);
 
     if (isDocumentElementRenderer() || isBody())
-        protect(document().frameView())->updateExtendBackgroundIfNecessary();
+        protect(view())->frameView().updateExtendBackgroundIfNecessary();
 }
 
 inline void RenderCounter::rendererStyleChanged(RenderElement& renderer, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle)
@@ -1178,7 +1178,7 @@ void RenderElement::styleDidChange(Style::Difference diff, const Style::Computed
                     }
                 }
             }
-            return protect(renderer.document().frameView())->scrollAnchoringController();
+            return protect(renderer.view().frameView())->scrollAnchoringController();
         };
 
         // https://drafts.csswg.org/css-scroll-anchoring/#suppression-triggers
@@ -1265,7 +1265,7 @@ inline void RenderElement::clearSubtreeLayoutRootIfNeeded() const
     if (renderTreeBeingDestroyed())
         return;
 
-    if (document().frameView()->layoutContext().subtreeLayoutRoot() != this)
+    if (view().frameView().layoutContext().subtreeLayoutRoot() != this)
         return;
 
     // Normally when a renderer is detached from the tree, the appropriate dirty bits get set
@@ -1275,7 +1275,7 @@ inline void RenderElement::clearSubtreeLayoutRootIfNeeded() const
     // This indicates a failure to layout the child, which is why
     // the layout root is still set to |this|. Make sure to clear it
     // since we are getting destroyed.
-    document().frameView()->layoutContext().clearSubtreeLayoutRoot();
+    view().frameView().layoutContext().clearSubtreeLayoutRoot();
 }
 
 void RenderElement::willBeDestroyed()
@@ -1285,7 +1285,7 @@ void RenderElement::willBeDestroyed()
         protect(document())->contentChangeObserver().rendererWillBeDestroyed(protect(*element()));
 #endif
     if (Style::hasImageWithAttachment(m_style.backgroundLayers(), FillAttachment::FixedBackground) && !settings().fixedBackgroundsPaintRelativeToDocument())
-        protect(document().frameView())->removeSlowRepaintObject(*this);
+        protect(view())->frameView().removeSlowRepaintObject(*this);
 
     unregisterForVisibleInViewportCallback();
 
@@ -1715,7 +1715,7 @@ bool RenderElement::borderImageIsLoadedAndCanBeRendered() const
 
 bool RenderElement::mayCauseRepaintInsideViewport(const IntRect* optionalViewportRect) const
 {
-    Ref frameView = *document().frameView();
+    Ref frameView = view().frameView();
     if (frameView->isOffscreen())
         return false;
 
@@ -1738,7 +1738,7 @@ bool RenderElement::isVisibleIgnoringGeometry() const
         return false;
     if (style().usedVisibility() != Visibility::Visible)
         return false;
-    if (protect(document().frameView())->isOffscreen())
+    if (protect(view())->frameView().isOffscreen())
         return false;
 
     return true;
@@ -1801,7 +1801,7 @@ void RenderElement::visibleInViewportStateChanged()
 
 bool RenderElement::isVisibleInViewport() const
 {
-    Ref frameView = *document().frameView();
+    Ref frameView = view().frameView();
     auto visibleRect = frameView->windowToContents(frameView->windowClipRect());
     return isVisibleInDocumentRect(visibleRect);
 }
@@ -1993,7 +1993,7 @@ Color RenderElement::selectionColor() const
     // If the element is unselectable, or we are only painting the selection,
     // don't override the foreground color with the selection foreground color.
     if (style().usedUserSelect() == UserSelect::None
-        || (document().frameView()->paintBehavior().containsAny({ PaintBehavior::SelectionOnly, PaintBehavior::SelectionAndBackgroundsOnly })))
+        || (view().frameView().paintBehavior().containsAny({ PaintBehavior::SelectionOnly, PaintBehavior::SelectionAndBackgroundsOnly })))
         return Color();
 
     if (auto pseudoStyle = selectionPseudoStyle()) {
@@ -2269,7 +2269,7 @@ void RenderElement::updateOutlineAutoAncestor(bool hasOutlineAuto)
 
 bool RenderElement::hasOutlineAnnotation() const
 {
-    return element() && element()->isLink() && (protect(document())->printing() || (document().frameView()->paintBehavior() & PaintBehavior::AnnotateLinks));
+    return element() && element()->isLink() && (protect(document())->printing() || (view().frameView().paintBehavior() & PaintBehavior::AnnotateLinks));
 }
 
 bool RenderElement::hasSelfPaintingLayer() const

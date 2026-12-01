@@ -175,7 +175,7 @@ void RenderMultiColumnSet::setAndConstrainColumnHeight(LayoutUnit newHeight)
     // here.
     m_availableColumnHeight = m_computedColumnHeight;
     if (multiColumnFlow() && !multiColumnFlow()->progressionIsInline() && parent()->isRenderView()) {
-        int pageLength = document().frameView()->pagination().pageLength;
+        int pageLength = view().frameView().pagination().pageLength;
         if (pageLength)
             m_computedColumnHeight = pageLength;
     }

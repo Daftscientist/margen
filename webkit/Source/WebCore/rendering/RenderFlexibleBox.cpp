@@ -507,7 +507,7 @@ bool RenderFlexibleBox::canUseFlexItemForPercentageResolution(const RenderBox& f
             return true;
         }
 
-        if (&flexItem == layoutContext().subtreeLayoutRoot())
+        if (&flexItem == view().frameView().layoutContext().subtreeLayoutRoot())
             return !FlexFormattingUtils::mainAxisIsFlexItemInlineAxis(*this, flexItem);
 
         // Outside of layout (i.e. when using relative percentage positioning), base the decision on style.
@@ -585,7 +585,7 @@ LayoutUnit RenderFlexibleBox::computeBlockAxisContentSizeForFlexItem(RenderBox& 
     // Don't resolve percentages in children. This is especially important for the min-height calculation,
     // where we want percentages to be treated as auto. For flex-basis itself, this is not a problem because
     // by definition we have an indefinite flex basis here and thus percentages should not resolve.
-    auto percentResolveDisableScope = FlexPercentResolveDisabler { layoutContext(), flexItem };
+    auto percentResolveDisableScope = FlexPercentResolveDisabler { view().frameView().layoutContext(), flexItem };
     flexItem.setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
     flexItem.layoutIfNeeded();
 
@@ -857,7 +857,7 @@ template<typename SizeType> bool RenderFlexibleBox::canComputePercentageFlexBasi
     if (m_hasDefiniteHeight == SizeDefiniteness::Indefinite)
         return false;
 
-    auto isPercentResolveSuspended = layoutContext().isPercentHeightResolveDisabledFor(flexItem);
+    auto isPercentResolveSuspended = view().frameView().layoutContext().isPercentHeightResolveDisabledFor(flexItem);
     ASSERT(!isPercentResolveSuspended || is<RenderBlock>(flexItem));
 
     bool definite = !isPercentResolveSuspended && flexItem.computePercentageLogicalHeight(flexBasis, updateDescendants).has_value();

@@ -156,7 +156,7 @@ void RenderTableRow::layout()
 
     LayoutStateMaintainer statePusher(*this, locationOffset(), isTransformed() || hasReflection() || writingMode().isBlockFlipped());
 
-    auto* layoutState = layoutContext().layoutState();
+    auto* layoutState = view().frameView().layoutContext().layoutState();
     bool paginated = layoutState->isPaginated();
 
     for (RenderTableCell* cell = firstCell(); cell; cell = cell->nextCell()) {

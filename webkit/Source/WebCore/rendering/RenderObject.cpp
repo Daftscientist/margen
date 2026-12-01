@@ -588,7 +588,7 @@ void RenderObject::scheduleLayout(RenderElement* layoutRoot)
         return protect(renderView->layoutContext())->scheduleLayout();
 
     if (layoutRoot && layoutRoot->isRooted())
-        protect(layoutRoot->document().frameView()->layoutContext())->scheduleSubtreeLayout(*layoutRoot);
+        protect(layoutRoot->view().frameView().layoutContext())->scheduleSubtreeLayout(*layoutRoot);
 }
 
 RenderElement* RenderObject::markContainingBlocksForLayout(RenderElement* layoutRoot)
@@ -1049,7 +1049,7 @@ void RenderObject::issueRepaint(std::optional<LayoutRect> partialRepaintRect, Cl
 
 void RenderObject::repaint(ForceRepaint forceRepaint) const
 {
-    if (document().frameView()->layoutContext().repaintsBlocked())
+    if (view().frameView().layoutContext().repaintsBlocked())
         return;
 
     ASSERT(isDescendantOf(&view()) || is<RenderScrollbarPart>(this) || is<RenderReplica>(this));
@@ -1074,7 +1074,7 @@ void RenderObject::repaintRectangle(const LayoutRect& repaintRect, ClipRepaintTo
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
     auto dirtyRect = repaintRect;
-    dirtyRect.move(document().frameView()->layoutContext().layoutDelta());
+    dirtyRect.move(view().frameView().layoutContext().layoutDelta());
     issueRepaint(dirtyRect, shouldClipToLayer, forceRepaint, additionalRepaintOutsets);
 }
 
@@ -1093,7 +1093,7 @@ void RenderObject::repaintSlowRepaintObject() const
     // If this is the root background, we need to check if there is an extended background rect. If
     // there is, then we should not allow painting to clip to the layer size.
     if (isDocumentElementRenderer() || isBody()) {
-        clipRepaintToLayer = protect(view->document().frameView())->hasExtendedBackgroundRectForPainting() ? ClipRepaintToLayer::No : ClipRepaintToLayer::Yes;
+        clipRepaintToLayer = protect(view->frameView())->hasExtendedBackgroundRectForPainting() ? ClipRepaintToLayer::No : ClipRepaintToLayer::Yes;
         repaintRect = snappedIntRect(view->backgroundRect());
     } else
         repaintRect = snappedIntRect(clippedOverflowRectForRepaint(repaintContainer.get()));
@@ -1653,7 +1653,7 @@ bool RenderObject::participatesInPreserve3D() const
 
 HostWindow* RenderObject::hostWindow() const
 {
-    return document().frameView()->root() ? protect(document().frameView()->root())->hostWindow() : nullptr;
+    return view().frameView().root() ? protect(view().frameView().root())->hostWindow() : nullptr;
 }
 
 bool RenderObject::isRooted() const
@@ -1788,7 +1788,7 @@ bool RenderObject::setCapturedInViewTransition(bool captured)
 void RenderObject::willBeDestroyed()
 {
     ASSERT(!m_parent);
-    ASSERT(renderTreeBeingDestroyed() || !is<RenderElement>(*this) || !document().frameView()->hasSlowRepaintObject(downcast<RenderElement>(*this)));
+    ASSERT(renderTreeBeingDestroyed() || !is<RenderElement>(*this) || !view().frameView().hasSlowRepaintObject(downcast<RenderElement>(*this)));
 
     if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = document().axSink())
         cache->remove(*this);
@@ -2388,7 +2388,7 @@ ScrollAnchoringController* RenderObject::searchParentChainForScrollAnchoringCont
                 return controller;
         }
     }
-    return protect(renderer.document().frameView())->scrollAnchoringController();
+    return protect(renderer.view().frameView())->scrollAnchoringController();
 }
 
 void RenderObject::RepaintRects::transform(const TransformationMatrix& matrix)

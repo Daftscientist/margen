@@ -1071,7 +1071,7 @@ auto RenderReplaced::localRectsForRepaint(RepaintOutlineBounds repaintOutlineBou
 
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
-    overflowRect.move(layoutContext().layoutDelta());
+    overflowRect.move(view().frameView().layoutContext().layoutDelta());
 
     auto rects = RepaintRects { overflowRect };
     if (repaintOutlineBounds == RepaintOutlineBounds::Yes)
@@ -1085,7 +1085,7 @@ bool RenderReplaced::isContentLikelyVisibleInViewport()
     if (!isVisibleIgnoringGeometry())
         return false;
 
-    CheckedRef frameView = *document().frameView();
+    CheckedRef frameView = view().frameView();
     auto visibleRect = LayoutRect(frameView->windowToContents(frameView->windowClipRect()));
     auto contentRect = computeRectForRepaint(replacedContentRect(), nullptr);
 
@@ -1104,7 +1104,7 @@ bool RenderReplaced::shouldInvalidateContentWidths() const
 
 LayoutSize RenderReplaced::intrinsicSize() const
 {
-    if (!layoutContext().isInRenderTreeLayout()) {
+    if (!view().frameView().layoutContext().isInRenderTreeLayout()) {
         // 'contain' removes the natural aspect ratio / width / height only for the purposes of sizing and layout of the box.
         return m_intrinsicSize;
     }

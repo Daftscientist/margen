@@ -183,14 +183,14 @@ void RenderWidget::setWidget(RefPtr<Widget>&& widget)
 
     if (RefPtr oldWidget = m_widget) {
         moveWidgetToParentSoon(*oldWidget, nullptr);
-        document().frameView()->willRemoveWidgetFromRenderTree(*oldWidget);
+        view().frameView().willRemoveWidgetFromRenderTree(*oldWidget);
         widgetRendererMap().remove(*oldWidget);
         m_widget = nullptr;
     }
     m_widget = widget;
     if (widget) {
         widgetRendererMap().add(*widget, *this);
-        document().frameView()->didAddWidgetToRenderTree(*m_widget);
+        view().frameView().didAddWidgetToRenderTree(*m_widget);
         // If we've already received a layout, apply the calculated space to the
         // widget immediately, but we have to have really been fully constructed.
         if (hasInitializedStyle()) {
@@ -210,7 +210,7 @@ void RenderWidget::setWidget(RefPtr<Widget>&& widget)
             if (CheckedPtr cache = protect(document())->axSink())
                 cache->onWidgetVisibilityChanged(*this);
         }
-        moveWidgetToParentSoon(*widget, document().frameView());
+        moveWidgetToParentSoon(*widget, &view().frameView());
     }
 
     if (CheckedPtr cache = protect(document())->axSink())
@@ -403,7 +403,7 @@ RenderWidget::ChildWidgetState RenderWidget::updateWidgetPosition()
 
 IntRect RenderWidget::windowClipRect() const
 {
-    Ref frameView = *document().frameView();
+    Ref frameView = view().frameView();
     return intersection(frameView->contentsToWindow(m_clipRect), frameView->windowClipRect());
 }
 

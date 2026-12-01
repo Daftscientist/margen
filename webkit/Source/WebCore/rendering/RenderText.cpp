@@ -2034,7 +2034,7 @@ auto RenderText::localRectsForRepaint(RepaintOutlineBounds) const -> RepaintRect
     LayoutRect overflowRect = linesBoundingBox();
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
-    overflowRect.move(layoutContext().layoutDelta());
+    overflowRect.move(view().frameView().layoutContext().layoutDelta());
 
     return RepaintRects { overflowRect };
 }

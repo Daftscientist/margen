@@ -48,7 +48,7 @@ private:
 inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
     : m_blockContainer(blockContainer)
 {
-    auto* layoutState = m_blockContainer->layoutContext().layoutState();
+    auto* layoutState = m_blockContainer->view().frameView().layoutContext().layoutState();
     if (!layoutState)
         return;
 
@@ -83,7 +83,7 @@ inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer)
 
 inline LineClampUpdater::~LineClampUpdater()
 {
-    auto* layoutState = m_blockContainer->layoutContext().layoutState();
+    auto* layoutState = m_blockContainer->view().frameView().layoutContext().layoutState();
     if (!layoutState)
         return;
 

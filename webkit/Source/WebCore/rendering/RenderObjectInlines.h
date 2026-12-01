@@ -53,7 +53,7 @@ inline bool RenderObject::isTransformed() const
 
 inline LocalFrameViewLayoutContext& RenderObject::layoutContext() const
 {
-    return document().frameView()->layoutContext();
+    return view().frameView().layoutContext();
 }
 
 inline TreeScope& RenderObject::treeScopeForSVGReferences() const
@@ -174,6 +174,6 @@ inline LayoutRect RenderObject::computeRectForRepaint(const LayoutRect& rect, co
     return computeRects({ rect }, repaintContainer, visibleRectContextForRepaint()).clippedOverflowRect;
 }
 
-inline FrameViewHost& RenderObject::viewHost() const { return document().frameView()->host(); }
+inline FrameViewHost& RenderObject::viewHost() const { return view().frameView().host(); }
 
 } // namespace WebCore

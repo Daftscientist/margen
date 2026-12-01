@@ -209,7 +209,7 @@ void RenderFragmentedFlow::repaintRectangleInFragments(const LayoutRect& repaint
     if (!shouldRepaint(repaintRect) || !hasValidFragmentInfo())
         return;
 
-    LayoutStateDisabler layoutStateDisabler(layoutContext()); // We can't use layout state to repaint, since the fragments are somewhere else.
+    LayoutStateDisabler layoutStateDisabler(view().frameView().layoutContext()); // We can't use layout state to repaint, since the fragments are somewhere else.
 
     for (auto& fragment : m_fragmentList)
         fragment.repaintFragmentedFlowContent(repaintRect);

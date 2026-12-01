@@ -570,7 +570,7 @@ auto RenderTableCell::localRectsForRepaint(RepaintOutlineBounds repaintOutlineBo
 
     // FIXME: layoutDelta needs to be applied in parts before/after transforms and
     // repaint containers. https://bugs.webkit.org/show_bug.cgi?id=23308
-    overflowRect.move(layoutContext().layoutDelta());
+    overflowRect.move(view().frameView().layoutContext().layoutDelta());
 
     auto rects = RepaintRects { overflowRect };
     if (repaintOutlineBounds == RepaintOutlineBounds::Yes)
