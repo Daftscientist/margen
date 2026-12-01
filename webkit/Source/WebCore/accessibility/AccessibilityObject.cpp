@@ -64,6 +64,7 @@
 #include "EventNames.h"
 #include "FloatRect.h"
 #include "FocusController.h"
+#include "FrameDestructionObserverInlines.h"
 #include "FrameLoader.h"
 #include "FrameSelection.h"
 #include "GeometryUtilities.h"
@@ -85,6 +86,7 @@
 #include "Image.h"
 #include "ImageBuffer.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h"
 #include "LocalizedStrings.h"
 #include "Logging.h"
 #include "MathMLNames.h"
@@ -106,7 +108,6 @@
 #include "RenderListItem.h"
 #include "RenderListMarker.h"
 #include "RenderObjectInlines.h"
-#include "RenderObjectPage.h"
 #include "RenderText.h"
 #include "RenderTextControl.h"
 #include "RenderTheme.h"
@@ -2891,7 +2892,7 @@ bool AccessibilityObject::replaceTextInRange(const String& replacementString, co
 
     // We should use the editor's insertText to mimic typing into the field.
     // Also only do this when the field is in editing mode.
-    Ref frame = renderer()->frame();
+    Ref frame = *renderer()->document().frame();
     if (element->shouldUseInputMethod()) {
         frame->selection().setSelectedRange(rangeForCharacterRange(range), Affinity::Downstream, FrameSelection::ShouldCloseTyping::Yes);
         protect(frame->editor())->replaceSelectionWithText(replacementString, Editor::SelectReplacement::No, Editor::SmartReplace::No);
@@ -2926,7 +2927,7 @@ bool AccessibilityObject::insertText(const String& text)
         return false;
 
     // Use Editor::insertText to mimic typing into the field.
-    Ref editor = protect(renderer())->frame().editor();
+    Ref editor = protect(renderer())->document().frame()->editor();
     return editor->insertText(text, nullptr);
 }
 
