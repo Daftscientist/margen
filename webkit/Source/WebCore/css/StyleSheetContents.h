@@ -36,7 +36,6 @@ class CSSStyleSheet;
 class CachedCSSStyleSheet;
 class CachedResource;
 class Document;
-class FrameLoader;
 class Node;
 class SecurityOrigin;
 class StyleRuleBase;
@@ -76,7 +75,7 @@ public:
     bool isCacheableWithNoBaseURLDependency() const;
 
     bool NODELETE isLoading() const;
-    bool subresourcesAllowReuse(CachePolicy, FrameLoader&) const;
+    bool subresourcesAllowReuse(CachePolicy) const;
     WEBCORE_EXPORT bool isLoadingSubresources() const;
 
     void checkLoaded();

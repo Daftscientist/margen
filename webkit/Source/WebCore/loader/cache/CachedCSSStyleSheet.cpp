@@ -200,12 +200,12 @@ void CachedCSSStyleSheet::destroyDecodedData()
     setDecodedSize(0);
 }
 
-RefPtr<StyleSheetContents> CachedCSSStyleSheet::restoreParsedStyleSheet(const CSSParserContext& context, CachePolicy cachePolicy, FrameLoader& loader)
+RefPtr<StyleSheetContents> CachedCSSStyleSheet::restoreParsedStyleSheet(const CSSParserContext& context, CachePolicy cachePolicy, FrameLoader&)
 {
     RefPtr parsedStyleSheetCache = m_parsedStyleSheetCache;
     if (!parsedStyleSheetCache)
         return nullptr;
-    if (!parsedStyleSheetCache->subresourcesAllowReuse(cachePolicy, loader)) {
+    if (!parsedStyleSheetCache->subresourcesAllowReuse(cachePolicy)) {
         parsedStyleSheetCache->removedFromMemoryCache();
         m_parsedStyleSheetCache = nullptr;
         return nullptr;

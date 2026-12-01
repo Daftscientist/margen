@@ -585,7 +585,7 @@ bool StyleSheetContents::traverseSubresources(NOESCAPE const Function<bool(const
     });
 }
 
-bool StyleSheetContents::subresourcesAllowReuse(CachePolicy cachePolicy, FrameLoader&) const
+bool StyleSheetContents::subresourcesAllowReuse(CachePolicy cachePolicy) const
 {
     bool hasFailedOrExpiredResources = traverseSubresources([cachePolicy](const CachedResource& resource) {
         if (resource.loadFailedOrCanceled())
