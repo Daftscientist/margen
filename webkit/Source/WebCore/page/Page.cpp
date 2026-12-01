@@ -74,6 +74,7 @@
 #include "Editor.h"
 #include "EditorClient.h"
 #include "EmptyClients.h"
+#include "EngineDOMLayers.h"
 #include "Event.h"
 #include "EventHandler.h"
 #include "EventLoop.h"
@@ -411,6 +412,7 @@ Page::Page(PageConfiguration&& pageConfiguration)
 #endif
 {
     PageRuntimeServicesProvider::registerOnce();
+    registerEngineDOMLayers();
     protect(m_visitedLinkStore)->addPage(*this);
 
     static bool firstTimeInitializationRan = false;
