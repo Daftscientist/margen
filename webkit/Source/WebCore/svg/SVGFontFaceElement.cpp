@@ -282,7 +282,7 @@ void SVGFontFaceElement::rebuildFontFace()
         // Traverse parsed CSS values and associate CSSFontFaceSrcLocalValue elements with ourselves.
         if (RefPtr srcList = downcast<CSSValueList>(m_fontFaceRule->properties().getPropertyCSSValue(CSSPropertySrc).get())) {
             for (Ref item : *srcList)
-                downcast<CSSFontFaceSrcLocalValue>(const_cast<CSSValue&>(item.get())).setSVGFontFaceElement(*this);
+                downcast<CSSFontFaceSrcLocalValue>(const_cast<CSSValue&>(item.get())).setFontFaceElement(*this);
         }
     }
 

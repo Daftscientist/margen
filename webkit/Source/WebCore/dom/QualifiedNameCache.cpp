@@ -60,6 +60,11 @@ static void updateImplWithNamespaceAndElementName(QualifiedName::QualifiedNameIm
     impl.m_localNameLower = needsLowercasing ? impl.m_localName.convertToASCIILowercase() : impl.m_localName;
 }
 
+std::unique_ptr<ThreadGlobalSlot> QualifiedNameCache::createThreadGlobalSlot()
+{
+    return makeUnique<QualifiedNameCache>();
+}
+
 Ref<QualifiedName::QualifiedNameImpl> QualifiedNameCache::getOrCreate(const QualifiedNameComponents& components)
 {
     auto addResult = m_cache.add<QNameComponentsTranslator>(components);

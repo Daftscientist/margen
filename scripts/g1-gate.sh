@@ -19,8 +19,9 @@ PAGE="WebCore::($CLASSES)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCor
 # STOP = the G2 resource-loader boundary (resload, loader/cache). G2 P0 added resload adapters
 # (CachedResourceSlot, CachedCSSImportFetch, requestCSSImport, cachedImage/cachedFont); they are
 # boundary code, so their internal calls are not counted as separate cuts (PR #11 review, re-baselined
-# g1-css STOP at 355 on 8762bca9).
-STOP='WebCore::(CachedResource|CachedImage|CachedCSSStyleSheet|CachedFont|CachedSVGDocument|CachedXSLStyleSheet|CachedRawResource|CachedResourceHandleBase|MemoryCache|SubresourceLoader|ResourceLoader|LoaderStrategy|PlatformStrategies|CachedCSSImportFetch|CachedResourceSlot<[^>]*>)::|WebCore::(requestCSSImport|cachedImage|cachedFont)\(WebCore::'
+# g1-css STOP at 355 on 8762bca9). Their vtable/typeinfo/VTT metadata is STOP too (PR #12 review):
+# otherwise each slot vtable's internal method relocations count as separate cuts.
+STOP='WebCore::(CachedResource|CachedImage|CachedCSSStyleSheet|CachedFont|CachedSVGDocument|CachedXSLStyleSheet|CachedRawResource|CachedResourceHandleBase|MemoryCache|SubresourceLoader|ResourceLoader|LoaderStrategy|PlatformStrategies|CachedCSSImportFetch|CachedResourceSlot<[^>]*>)::|WebCore::(requestCSSImport|cachedImage|cachedFont)\(WebCore::|(vtable for|typeinfo (name )?for|VTT for) WebCore::(CachedResourceSlot<[^>]*>|CachedCSSImportFetch)($|[ <])'
 # Explicit exception (lead decision 2026-12-01, decision row in docs/cut/G1-data-headers.md, "G1 gate exceptions"):
 # rendering/AccessibilityRegionContext.{h,cpp} is a paint-time render class. It reaches the accessibility tree only through
 # AXNotificationSink (virtual calls) and no page runtime, but its name matches Accessibility[A-Za-z]*. The CLASSES pattern is not
