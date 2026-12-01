@@ -30,7 +30,6 @@
 #include "CSSSerializationContext.h"
 #include "CSSURLValue.h"
 #include "DeprecatedCSSOMPrimitiveValue.h"
-#include "Document.h"
 
 namespace WebCore {
 namespace CSS {
@@ -83,7 +82,7 @@ Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<URL>::operator()(CSSValue
 
 // MARK: Operations
 
-static URL completeURL(const WTF::String& string, const WTF::URL& baseURL)
+static URL completeURLUnchecked(const WTF::String& string, const WTF::URL& baseURL)
 {
     if (string.isEmpty() || string.startsWith('#'))
         return URL { .specified = string, .resolved = WTF::URL { string }, .modifiers = { } };
@@ -97,7 +96,7 @@ std::optional<URL> completeURL(const WTF::String& string, const CSSParserContext
     if (string.isNull())
         return { };
 
-    auto result = completeURL(string, context.baseURL);
+    auto result = completeURLUnchecked(string, context.baseURL);
     if (context.mode == WebVTTMode && !result.resolved.protocolIsData())
         return { };
 
@@ -106,11 +105,11 @@ std::optional<URL> completeURL(const WTF::String& string, const CSSParserContext
     return result;
 }
 
-std::optional<URL> completeURL(const WTF::String& string, const Document& document)
+std::optional<URL> completeURL(const WTF::String& string, const WTF::URL& baseURL)
 {
     if (string.isNull())
         return { };
-    return completeURL(string, document.baseURL());
+    return completeURLUnchecked(string, baseURL);
 }
 
 URL resolve(URL&& url)

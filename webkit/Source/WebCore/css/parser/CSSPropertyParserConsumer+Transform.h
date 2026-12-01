@@ -25,7 +25,6 @@
 
 #pragma once
 
-#include <optional>
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -33,15 +32,10 @@ namespace WebCore {
 class CSSParserTokenRange;
 class CSSToLengthConversionData;
 class CSSValue;
-class Document;
 struct CSSParserContext;
 
 namespace CSS {
 struct PropertyParserState;
-}
-
-namespace Style {
-struct Transform;
 }
 
 namespace CSSPropertyParserHelpers {
@@ -59,9 +53,6 @@ RefPtr<CSSValue> consumeTranslate(CSSParserTokenRange&, CSS::PropertyParserState
 RefPtr<CSSValue> consumeScale(CSSParserTokenRange&, CSS::PropertyParserState&);
 // MARK: <'rotate'> consuming (CSSValue)
 RefPtr<CSSValue> consumeRotate(CSSParserTokenRange&, CSS::PropertyParserState&);
-
-// MARK: <'transform'> parsing (raw)
-std::optional<Style::Transform> parseTransformRaw(const String&, const CSSParserContext&, const Document&);
 
 } // namespace CSSPropertyParserHelpers
 } // namespace WebCore

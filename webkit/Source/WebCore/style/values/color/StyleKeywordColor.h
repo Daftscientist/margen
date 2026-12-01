@@ -25,6 +25,11 @@
 
 #pragma once
 
+#include "CSSValueKeywords.h"
+#include "Color.h"
+#include "StyleColorOptions.h"
+#include <wtf/OptionSet.h>
+
 namespace WebCore {
 
 namespace CSS {
@@ -37,6 +42,8 @@ struct Color;
 struct ColorResolutionState;
 
 // NOTE: There is no Style::KeywordColor type. Style conversion of CSS::KeywordColor yields a Style::CurrentColor or a Style::ResolvedColor.
+
+WebCore::Color colorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>);
 
 Color toStyleColor(const CSS::KeywordColor&, ColorResolutionState&);
 

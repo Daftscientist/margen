@@ -26,6 +26,7 @@
 #include "config.h"
 #include "PseudoElementUtilities.h"
 
+#include "CSSParserContextForDocument.h"
 #include "CSSSelectorParser.h"
 #include "Document.h"
 #include "Element.h"
@@ -48,7 +49,7 @@ static RefPtr<Element> findElementForUserAgentPart(Element& host, const AtomStri
 
 ResolvedComputedPseudoElement resolveComputedPseudoElement(Element& element, const WTF::String& pseudoElement)
 {
-    auto identifier = CSSSelectorParser::parsePseudoElement(pseudoElement, CSSSelectorParserContext { protect(element.document()) });
+    auto identifier = CSSSelectorParser::parsePseudoElement(pseudoElement, makeSelectorParserContext(protect(element.document())));
     if (!identifier)
         return { nullptr, { } };
     if (identifier->type == PseudoElementType::UserAgentPartFallback) {

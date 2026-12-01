@@ -29,7 +29,6 @@
 
 namespace WebCore {
 
-class Document;
 struct CSSParserContext;
 
 namespace CSS {
@@ -64,7 +63,7 @@ template<> struct CSSValueCreation<URL> { Ref<CSSValue> operator()(CSSValuePool&
 template<> struct DeprecatedCSSOMValueCreation<URL> { Ref<DeprecatedCSSOMValue> operator()(CSSValuePool&, CSSStyleDeclaration&, const URL&); };
 
 std::optional<URL> completeURL(const WTF::String&, const CSSParserContext&);
-std::optional<URL> completeURL(const WTF::String&, const Document&);
+std::optional<URL> completeURL(const WTF::String&, const WTF::URL&);
 
 URL resolve(URL&&);
 

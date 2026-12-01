@@ -35,7 +35,7 @@ namespace WebCore {
 class Color;
 class CSSParserTokenRange;
 class CSSValue;
-class ScriptExecutionContext;
+class CSSValuePool;
 struct CSSParserContext;
 enum CSSValueID : uint16_t;
 
@@ -67,20 +67,16 @@ WebCore::Color consumeColorRaw(CSSParserTokenRange&, CSS::PropertyParserState&, 
 
 // MARK: <color> parsing (raw)
 
-// Parse with default options.
-// NOTE: Callers must include CSSPropertyParserConsumer+ColorInlines.h to use this.
-WebCore::Color parseColorRaw(const String&, const CSSParserContext&, ScriptExecutionContext&);
-
-// Fast variant to be used when ScriptExecutionContext is expensive to obtain or when need to pass parsing options.
+// Fast variant for callers that can skip the general parser.
 // If the result is invalid, callers should call parseColorRawGeneral().
 // NOTE: Callers must include CSSPropertyParserConsumer+ColorInlines.h to use this.
 WebCore::Color parseColorRawSimple(const String&, const CSSParserContext&);
 
 // Parse with specific options.
-WEBCORE_EXPORT WebCore::Color parseColorRawGeneral(const String&, const CSSParserContext&, ScriptExecutionContext&, const CSSColorParsingOptions&, CSS::PlatformColorResolutionState&);
+WebCore::Color parseColorRawGeneral(const String&, const CSSParserContext&, NOESCAPE const Function<CSSValuePool&()>&, const CSSColorParsingOptions&, CSS::PlatformColorResolutionState&);
 
 // FIXME: All callers are not getting the right Settings, keyword resolution and calc resolution
-// when using this function and should switch to parseColorRaw().
+// when using this function and should switch to parseColorRawGeneral().
 WEBCORE_EXPORT WebCore::Color deprecatedParseColorRawWithoutContext(const String&, const CSSColorParsingOptions& = { });
 
 // MARK: <dynamic-range-limit> (unresolved)

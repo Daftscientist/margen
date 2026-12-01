@@ -28,7 +28,6 @@
 
 #include "CSSParserContext.h"
 #include "CSSParserMode.h"
-#include "CSSPropertyParserConsumer+Transform.h"
 #include "CSSToLengthConversionData.h"
 #include "DOMMatrix.h"
 #include "DOMPoint.h"
@@ -36,6 +35,7 @@
 #include "MutableStyleProperties.h"
 #include "StyleProperties.h"
 #include "StyleTransform.h"
+#include "StyleTransformResolver.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
@@ -193,7 +193,7 @@ ExceptionOr<DOMMatrixReadOnly::AbstractMatrix> DOMMatrixReadOnly::parseStringInt
     if (string.isEmpty())
         return AbstractMatrix { };
 
-    auto transform = CSSPropertyParserHelpers::parseTransformRaw(string, CSSParserContext(HTMLStandardMode), document);
+    auto transform = Style::parseTransformRaw(string, CSSParserContext(HTMLStandardMode), document);
     if (!transform)
         return Exception { ExceptionCode::SyntaxError };
 

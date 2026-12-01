@@ -38,14 +38,5 @@ inline WebCore::Color parseColorRawSimple(const String& string, const CSSParserC
     return CSSParserFastPaths::parseSimpleColor(string, context);
 }
 
-inline WebCore::Color parseColorRaw(const String& string, const CSSParserContext& context, ScriptExecutionContext& scriptExecutionContext)
-{
-    auto color = parseColorRawSimple(string, context);
-    if (color.isValid())
-        return color;
-    CSS::PlatformColorResolutionState state;
-    return parseColorRawGeneral(string, context, scriptExecutionContext, { }, state);
-}
-
 } // namespace CSSPropertyParserHelpers
 } // namespace WebCore
