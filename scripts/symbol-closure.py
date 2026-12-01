@@ -327,6 +327,8 @@ def main():
                     if t is None or t in parent or (n, t) in banned:
                         continue
                     if t in forbidden:
+                        if t in stopset:
+                            continue  # the boundary is never traversed and is not a seam
                         hit = (n, t)
                         break
                     parent[t] = n
@@ -350,8 +352,17 @@ def main():
                 seen2.add(t)
                 stack.append(t)
         remaining = int(sum(int(node_size[n]) for n in seen2))
-        boundary_cuts = [(s, t) for s, t in seams if t in stopset]
-        seams = [(s, t) for s, t in seams if t not in stopset]
+        # Boundary cuts: every edge from the component (all seams cut) into the boundary.
+        boundary_cuts = set()
+        for n in seen2:
+            e = edges.get(n)
+            if e is None:
+                continue
+            for r in e.tolist():
+                t = r if r >= 0 else defs.get(~r)
+                if t is not None and t in stopset:
+                    boundary_cuts.add((n, t))
+        boundary_cuts = sorted(boundary_cuts, key=lambda edge: (allnames.get(edge[0], node_name[edge[0]]), allnames.get(edge[1], node_name[edge[1]])))
         print('%d seams cut; component closure with all seams cut: %d sections, %.2f MB (whole engine %.1f MB)' % (
             len(seams), len(seen2), remaining / 1e6, node_size.sum() / 1e6))
         if boundary_mode:

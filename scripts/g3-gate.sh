@@ -24,7 +24,8 @@ rm -f "$OUT/g3-graph.pkl"
 # Symbol prefixes that belong to a class: metadata, thunks and templates instantiated over it.
 P='^(?:non-virtual thunk to |virtual thunk to |vtable for |typeinfo (?:name )?for |guard variable for |VTT for |construction vtable for )?(?:WTF::[A-Za-z]+<)?'
 names() { paste -sd'|' -; }
-class_names() { grep -rhoE '^(class|struct) [A-Z][A-Za-z0-9_]*' "$@" --include='*.h' | awk '{print $2}' | sort -u; }
+# Classes and structs defined (not just forward-declared) in the given directories.
+class_names() { grep -rhE '^(class|struct) ([A-Z_]+_EXPORT )?[A-Z][A-Za-z0-9_]*( final)?( *[:{].*)?$' "$@" --include='*.h' | sed -E 's/^(class|struct) ([A-Z_]+_EXPORT )?([A-Za-z0-9_]+).*/\3/' | sort -u; }
 
 # --- G3-F, the forbidden set (design section 0) ---
 CLASSES=$(grep -m1 "^CLASSES=" scripts/g1-gate.sh | sed "s/^CLASSES='//; s/'$//")
@@ -32,10 +33,12 @@ PAGE="WebCore::($CLASSES)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCor
 LOADRT='FrameLoader|DocumentLoader|CachedResourceLoader|ResourceLoader|SubresourceLoader|LoaderStrategy|PlatformStrategies|LocalFrame'
 LOAD_RUNTIME="WebCore::($LOADRT)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCore::($LOADRT)(?:\$|[ <])"
 # Style: all of WebCore::Style:: (its value and calc types are boundary, below) plus the style-level parts of css/.
-STYLE_RX='WebCore::Style::|WebCore::(CSSFontSelector|CSSFontFace|CSSFontFaceSet|CSSFontFaceSource|CSSSegmentedFontFace|CSSSegmentedFontFaceCache|FontFaceSet|FontFace|CSSCounterStyleRegistry|SelectorChecker|SelectorFilter|MediaQueryMatcher|MediaQueryEvaluator)\b'
+# Style and paint are matched on the symbol's owner (anchored), not on argument types: Element's virtuals that take a
+# Style::ComputedStyle or a GraphicsContext are dom symbols.
+STYLE_RX="(${P}WebCore::Style::)|(${P}WebCore::(?:CSSFontSelector|CSSFontFace|CSSFontFaceSet|CSSFontFaceSource|CSSSegmentedFontFace|CSSSegmentedFontFaceCache|FontFaceSet|FontFace|CSSCounterStyleRegistry|SelectorChecker|SelectorFilter|MediaQueryMatcher|MediaQueryEvaluator)(?:::|\$|[ <>,(]))"
 # Accessibility by class list (not by the AX name prefix: LocalizedStrings' AX* functions are not accessibility).
 AX_RX="${P}WebCore::($(class_names $CORE/accessibility | names))(?:::|\$|[ <>,])"
-PAINT_RX='WebCore::(GraphicsContext[A-Za-z]*|GraphicsLayer[A-Za-z]*|DisplayList::|ImageBuffer[A-Za-z]*|TextureMapper[A-Za-z]*|BitmapTexture[A-Za-z]*)\b'
+PAINT_RX="${P}WebCore::(?:GraphicsContext[A-Za-z]*|GraphicsLayer[A-Za-z]*|DisplayList::|ImageBuffer[A-Za-z]*|TextureMapper[A-Za-z]*|BitmapTexture[A-Za-z]*)(?:::|\$|[ <>,(])"
 PARSERS_RX="${P}WebCore::(?:HTMLDocumentParser[A-Za-z]*|HTMLTreeBuilder|HTMLConstructionSite[A-Za-z]*|HTMLParserScheduler|HTMLPreloadScanner|HTMLElementStack|XMLDocumentParser|XMLErrors|TextDocumentParser|ImageDocumentParser|createFragmentForInnerOuterHTML|createFragmentForMarkup|createContextualFragment)(?:::|\$|[ <>,(])"
 RENDER_DIRS=$(find $CORE/rendering -type d | sed "s#^webkit/Source/##" | awk -F/ 'NF<=3' | paste -sd, -)
 RENDER_DIRS="$RENDER_DIRS,WebCore/layout,WebCore/page/scrolling"
@@ -82,16 +85,21 @@ SVGDOM_ROOTS=(
 # svgdom (O2) is measured above domtree: the dom/html/xml classes are its boundary too, so its seams are SVG's own.
 DOMTREE_DIRS=$(find $CORE/dom $CORE/html $CORE/xml -type d | sed "s#^webkit/Source/##" | awk -F/ 'NF<=3' | grep -v -E 'html/parser|xml/parser' | paste -sd, -)
 
-run() { # name, forbid regex, forbid dirs, stop dirs, roots...
-  local name=$1 forbid=$2 dirs=$3 stopdirs=$4; shift 4
+run() { # name, forbid regex, forbid dirs, stop dirs, allow regex, roots...
+  local name=$1 forbid=$2 dirs=$3 stopdirs=$4 allow=$5; shift 5
   python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache "$OUT/g3-graph.pkl" --seams "$forbid" --forbid-dirs "$dirs" \
-    --stop "$STOP" --stop-dirs "$stopdirs" "$@" > "$OUT/seams-g3-$name.txt" 2>&1
+    --stop "$STOP" --stop-dirs "$stopdirs" ${allow:+--allow "$allow"} "$@" > "$OUT/seams-g3-$name.txt" 2>&1
   python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache "$OUT/g3-graph.pkl" "$@" > "$OUT/closure-g3-$name.txt" 2>&1
   python3 scripts/g3-classify.py "$OUT/seams-g3-$name.txt" --json "$OUT/g3-classify-$name.json" > "$OUT/classify-g3-$name.txt"
 }
-run domtree "($FORBID_COMMON)|($PARSERS_RX)" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" '' "${DOMTREE_ROOTS[@]}"
-run markdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" '' "${MARKDOM_ROOTS[@]}"
-run svgdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS" "$DOMTREE_DIRS" "${SVGDOM_ROOTS[@]}"
+# The generated SVG factory and its static per-tag constructor functions have no source file, so group_of() files
+# them under their Document&/QualifiedName& arguments (dom); in the svgdom run, where dom is boundary, they are
+# explicitly svgdom's own. (The HTML and MathML factories' constructor functions have the same signature; they are
+# reachable only through their factories, which stay boundary.)
+SVG_GENERATED="(${P}WebCore::SVGElementFactory::)|(^WebCore::[a-z][A-Za-z0-9]*Constructor\\(WebCore::QualifiedName const&, WebCore::Document&, bool\\)\$)"
+run domtree "($FORBID_COMMON)|($PARSERS_RX)" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" '' '' "${DOMTREE_ROOTS[@]}"
+run markdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" '' '' "${MARKDOM_ROOTS[@]}"
+run svgdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS" "$DOMTREE_DIRS" "$SVG_GENERATED" "${SVGDOM_ROOTS[@]}"
 
 status=0
 python3 - "$REPORT" <<'CHECK' || status=$?
