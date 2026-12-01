@@ -30,7 +30,6 @@
 #include "ContentSecurityPolicyDirectiveNames.h"
 #include "DocumentSecurityOrigin.h"
 #include "HTTPParsers.h"
-#include "LocalFrameInlines.h"
 #include "SecurityContext.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -91,22 +90,6 @@ static inline bool checkNonce(ContentSecurityPolicySourceListDirective* directiv
 static inline URL urlFromOrigin(const SecurityOrigin& origin)
 {
     return { URL { }, origin.toString() };
-}
-
-static inline bool checkFrameAncestors(ContentSecurityPolicySourceListDirective* directive, const LocalFrame& frame)
-{
-    if (!directive)
-        return true;
-    bool didReceiveRedirectResponse = false;
-    for (RefPtr current = frame.tree().parent(); current; current = current->tree().parent()) {
-        RefPtr localFrame = dynamicDowncast<LocalFrame>(*current);
-        if (!localFrame)
-            continue;
-        URL origin = urlFromOrigin(protect(protect(localFrame->document())->securityOrigin()));
-        if (!origin.isValid() || !directive->allows(origin, didReceiveRedirectResponse))
-            return false;
-    }
-    return true;
 }
 
 static inline bool checkFrameAncestors(ContentSecurityPolicySourceListDirective* directive, const Vector<Ref<SecurityOrigin>>& ancestorOrigins)
@@ -323,13 +306,6 @@ const ContentSecurityPolicyDirective* ContentSecurityPolicyDirectiveList::violat
     if (checkSource(operativeDirective, url, didReceiveRedirectResponse))
         return nullptr;
     return operativeDirective;
-}
-
-const ContentSecurityPolicyDirective* ContentSecurityPolicyDirectiveList::violatedDirectiveForFrameAncestor(const LocalFrame& frame) const
-{
-    if (checkFrameAncestors(m_frameAncestors.get(), frame))
-        return nullptr;
-    return m_frameAncestors.get();
 }
 
 const ContentSecurityPolicyDirective* ContentSecurityPolicyDirectiveList::violatedDirectiveForFrameAncestorOrigins(const Vector<Ref<SecurityOrigin>>& ancestorOrigins) const

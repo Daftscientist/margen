@@ -36,7 +36,6 @@
 #include "CrossfadeGeneratedImage.h"
 #include "DeprecatedCSSOMValue.h"
 #include "RenderElement.h"
-#include "SVGImageForContainer.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include <wtf/PointerComparison.h>
@@ -176,13 +175,15 @@ RefPtr<WebCore::Image> CrossfadeImage::image(const RenderElement* renderer, cons
     RefPtr protectedFromImage = fromImage;
     RefPtr protectedToImage = toImage;
 
-    if (RefPtr fromSVGImage = dynamicDowncast<SVGImage>(protectedFromImage)) {
+    if (RefPtr fromSVGImage = protectedFromImage; fromSVGImage->isSVGImage()) {
         auto fromURL = m_cachedFromImage ? protect(m_cachedFromImage)->url() : WTF::URL();
-        protectedFromImage = SVGImageForContainer::create(fromSVGImage.get(), size, 1, fromURL);
+        if (RefPtr containerImage = fromSVGImage->createForContainer(size, 1, fromURL))
+            protectedFromImage = WTF::move(containerImage);
     }
-    if (RefPtr toSVGImage = dynamicDowncast<SVGImage>(protectedToImage)) {
+    if (RefPtr toSVGImage = protectedToImage; toSVGImage->isSVGImage()) {
         auto toURL = m_cachedToImage ? protect(m_cachedToImage)->url() : WTF::URL();
-        protectedToImage = SVGImageForContainer::create(toSVGImage.get(), size, 1, toURL);
+        if (RefPtr containerImage = toSVGImage->createForContainer(size, 1, toURL))
+            protectedToImage = WTF::move(containerImage);
     }
 
     return CrossfadeGeneratedImage::create(*protectedFromImage, *protectedToImage, m_progress.value.value, fixedSize(*renderer), size);

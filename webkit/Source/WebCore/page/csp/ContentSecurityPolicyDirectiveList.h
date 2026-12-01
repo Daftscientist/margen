@@ -35,7 +35,6 @@
 
 namespace WebCore {
 
-class LocalFrame;
 
 class ContentSecurityPolicyDirectiveList {
     WTF_MAKE_TZONE_ALLOCATED(ContentSecurityPolicyDirectiveList);
@@ -62,7 +61,6 @@ public:
     const ContentSecurityPolicyDirective* violatedDirectiveForFont(const URL&, bool didReceiveRedirectResponse) const LIFETIME_BOUND;
     const ContentSecurityPolicyDirective* violatedDirectiveForFormAction(const URL&, bool didReceiveRedirectResponse) const LIFETIME_BOUND;
     const ContentSecurityPolicyDirective* violatedDirectiveForFrame(const URL&, bool didReceiveRedirectResponse) const LIFETIME_BOUND;
-    const ContentSecurityPolicyDirective* violatedDirectiveForFrameAncestor(const LocalFrame&) const LIFETIME_BOUND;
     const ContentSecurityPolicyDirective* violatedDirectiveForFrameAncestorOrigins(const Vector<Ref<SecurityOrigin>>&) const LIFETIME_BOUND;
     const ContentSecurityPolicyDirective* violatedDirectiveForImage(const URL&, bool didReceiveRedirectResponse) const LIFETIME_BOUND;
     const ContentSecurityPolicyDirective* violatedDirectiveForPrefetch(const URL&, bool didReceiveRedirectResponse) const LIFETIME_BOUND;
