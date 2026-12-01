@@ -46,8 +46,6 @@ class CSSValuePool;
 
 namespace Style {
 
-enum class IsAttrTainted : bool { No, Yes };
-
 class CustomProperty final : public RefCounted<CustomProperty> {
     WTF_MAKE_TZONE_ALLOCATED(CustomProperty);
 public:

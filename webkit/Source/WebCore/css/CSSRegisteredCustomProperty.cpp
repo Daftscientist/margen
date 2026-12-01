@@ -26,10 +26,8 @@
 #include "config.h"
 #include "CSSRegisteredCustomProperty.h"
 
-#include "CSSCustomPropertyValue.h"
 
 namespace WebCore {
 
-CSSRegisteredCustomProperty::~CSSRegisteredCustomProperty() = default;
 
 } // namespace WebCore

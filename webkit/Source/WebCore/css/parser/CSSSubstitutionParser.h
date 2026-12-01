@@ -39,16 +39,14 @@ namespace WebCore {
 class CSSCustomPropertyValue;
 struct CSSParserContext;
 
-namespace Style {
-class CustomProperty;
-}
+class CSSVariableData;
 
 class CSSSubstitutionParser {
 public:
     static bool containsSubstitutionFunctions(CSSParserTokenRange, const CSSParserContext&);
 
     static RefPtr<CSSCustomPropertyValue> parseDeclarationValue(const AtomString&, CSSParserTokenRange, const CSSParserContext&, const CSSNamespacePrefixMap& = { });
-    static RefPtr<const Style::CustomProperty> parseInitialValueForUniversalSyntax(const AtomString&, CSSParserTokenRange);
+    static RefPtr<CSSVariableData> parseInitialValueForUniversalSyntax(CSSParserTokenRange);
 
     static bool NODELETE isValidCustomPropertyName(const CSSParserToken&);
 };
