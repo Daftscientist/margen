@@ -68,7 +68,7 @@ public:
     // Start the animation from the beginning.
     void startAnimation() final;
     // Resume the animation from where it was last stopped.
-    void resumeAnimation();
+    void resumeAnimation() final;
     void stopAnimation() final;
     void resetAnimation() final;
     bool isAnimating() const final;

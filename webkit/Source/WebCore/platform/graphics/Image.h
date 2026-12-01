@@ -148,6 +148,7 @@ public:
     virtual void startAnimation() { }
     virtual void scheduleStartAnimation() { startAnimation(); }
     void startAnimationAsynchronously();
+    virtual void resumeAnimation() { }
     virtual void stopAnimation() {}
     virtual void resetAnimation() {}
     virtual bool isAnimating() const { return false; }

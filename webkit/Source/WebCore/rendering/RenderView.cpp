@@ -62,9 +62,6 @@
 #include "RenderTreeBuilder.h"
 #include "RenderWidget.h"
 #include "SVGElementTypeHelpers.h"
-#if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
-#include "SVGImage.h"
-#endif
 #include "SVGSVGElement.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -1032,7 +1029,7 @@ void RenderView::updatePlayStateForAllAnimations(const IntRect& visibleRect)
 
             bool hasPausedAnimation = renderElement.hasPausedImageAnimations();
             RefPtr image = cachedImage->image();
-            if (RefPtr svgImage = dynamicDowncast<SVGImage>(image.get())) {
+            if (RefPtr svgImage = image; svgImage && svgImage->isSVGImage()) {
                 if (shouldAnimate && hasPausedAnimation) {
                     svgImage->resumeAnimation();
                     removeRendererWithPausedImageAnimations(renderElement, *cachedImage);
