@@ -31,19 +31,19 @@ namespace WebCore {
 
 bool ComputedStyleDependencies::canResolveDependenciesWithConversionData(const CSSToLengthConversionData& conversionData) const
 {
-    if (!rootProperties.isEmpty() && !conversionData.rootStyle())
+    if (!rootProperties.isEmpty() && !(conversionData.context() && conversionData.context()->hasRootStyle()))
         return false;
 
-    if (!properties.isEmpty() && !conversionData.style())
+    if (!properties.isEmpty() && !(conversionData.context() && conversionData.context()->hasStyle()))
         return false;
 
     // Container dimensions are resolved against a specific element or the small viewport size if no element is available:
     //   "If no eligible query container is available, then use the small viewport size for that axis."
     //   https://drafts.csswg.org/css-conditional-5/#container-lengths
-    if (containerDimensions && !(conversionData.elementForContainerUnitResolution() || conversionData.renderView()))
+    if (containerDimensions && !((conversionData.context() && conversionData.context()->hasContainerUnitElement()) || (conversionData.context() && conversionData.context()->hasRenderView())))
         return false;
 
-    if (viewportDimensions && !conversionData.renderView())
+    if (viewportDimensions && !(conversionData.context() && conversionData.context()->hasRenderView()))
         return false;
 
     return true;

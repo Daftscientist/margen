@@ -53,6 +53,8 @@
 #include "StyleSingleAnimationRange.h"
 #include "WebAnimation.h"
 
+#include "StyleResolutionContexts.h"
+
 namespace WebCore {
 
 static bool isValidInset(const RefPtr<CSSValue>& inset)
@@ -357,7 +359,7 @@ void ViewTimeline::cacheCurrentTime()
         auto subjectSize = scrollDirection.isVertical ? subjectBounds.height() : subjectBounds.width();
 
         if (m_specifiedInsets) {
-            auto conversionData = CSSToLengthConversionData::tryCreateForNonStyleBuildingResolution(subject->element);
+            auto conversionData = Style::tryCreateConversionDataForNonStyleBuildingResolution(subject->element);
 
             auto computedInset = [&](const CSSValue& specifiedInset) {
                 if (!conversionData)

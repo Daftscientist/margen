@@ -33,12 +33,15 @@
 #include "CSSCalcTree+Simplification.h"
 #include "CSSCalcTree+Traversal.h"
 #include "CSSCalcTree.h"
+#include "CSSCalcValue.h"
 #include "CSSPrimitiveNumericCategory.h"
 #include "CSSUnevaluatedCalc.h"
 #include "StyleBuilderState.h"
 #include "StyleCalculationTree.h"
+#include "StyleCalculationValue.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLengthResolution.h"
+#include "StyleResolutionContexts.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StyleZoomPrimitivesInlines.h"
 #include <wtf/MathExtras.h>
@@ -115,6 +118,12 @@ static CSSCalc::CanonicalDimension::Dimension NODELETE determineCanonicalDimensi
 
     ASSERT_NOT_REACHED();
     return CSSCalc::CanonicalDimension::Dimension::Length;
+}
+
+static BuilderState* builderStateForConversionData(const CSSToLengthConversionData& conversionData)
+{
+    auto* context = static_cast<const LengthResolutionContext*>(conversionData.context());
+    return context ? context->styleBuilderState() : nullptr;
 }
 
 // MARK: - From
@@ -235,11 +244,11 @@ template<typename CalculationOp> CSSCalc::Child toCSS(const IndirectNode<Calcula
 auto toStyle(const CSSCalc::Random::Sharing& randomSharing, const ToStyleConversionOptions& options) -> Random::Fixed
 {
     ASSERT(options.evaluation.conversionData);
-    ASSERT(options.evaluation.conversionData->styleBuilderState());
+    ASSERT(builderStateForConversionData(*options.evaluation.conversionData));
 
     return WTF::switchOn(randomSharing,
         [&](const CSSCalc::Random::SharingOptions& sharingOptions) -> Random::Fixed {
-            CheckedPtr builderState = options.evaluation.conversionData->styleBuilderState();
+            CheckedPtr builderState = builderStateForConversionData(*options.evaluation.conversionData);
 
             if (!sharingOptions.elementScoped.has_value()) {
                 ASSERT(builderState->element());
@@ -270,7 +279,7 @@ auto toStyle(const CSSCalc::Random::Sharing& randomSharing, const ToStyleConvers
                     return Random::Fixed { raw.value };
                 },
                 [&](const CSS::Number<CSS::ClosedUnitRange>::Calc& calc) -> Random::Fixed {
-                    return Random::Fixed { calc.evaluate(*protect(options.evaluation.conversionData->styleBuilderState())) };
+                    return Random::Fixed { calc.evaluate(*protect(builderStateForConversionData(*options.evaluation.conversionData))) };
                 }
             );
         }
@@ -293,9 +302,9 @@ CalcMix::Item toStyle(const CSSCalc::CalcMix::Item& item, const ToStyleConversio
 {
     ASSERT(item.weight);
     ASSERT(options.evaluation.conversionData);
-    ASSERT(options.evaluation.conversionData->styleBuilderState());
+    ASSERT(builderStateForConversionData(*options.evaluation.conversionData));
 
-    auto resolvedWeight = Style::toStyle(*item.weight, *protect(options.evaluation.conversionData->styleBuilderState()));
+    auto resolvedWeight = Style::toStyle(*item.weight, *protect(builderStateForConversionData(*options.evaluation.conversionData)));
     return { .value = toStyle(item.value, options), .weight = resolvedWeight.value };
 }
 
@@ -451,3 +460,98 @@ Tree toStyle(const CSSCalc::Tree& tree, const ToStyleOptions& toStyleOptions)
 } // namespace Calculation
 } // namespace Style
 } // namespace WebCore
+
+namespace WebCore::CSSCalc {
+
+std::optional<double> resolveRandomBaseValue(const Random::Sharing& sharing, Style::BuilderState& builderState)
+{
+    return WTF::switchOn(sharing,
+        [&](const Random::SharingOptions& sharingOptions) -> std::optional<double> {
+            if (sharingOptions.elementScoped.has_value() && !builderState.element())
+                return { };
+
+            return WTF::switchOn(sharingOptions.identifier,
+                [&](const Random::SharingOptions::Auto& autoValue) {
+                    return builderState.lookupCSSRandomBaseValue(autoValue, sharingOptions.elementScoped);
+                },
+                [&](const CSS::CustomIdent& customIdent) {
+                    return builderState.lookupCSSRandomBaseValue(Style::toStyle(customIdent, builderState), sharingOptions.elementScoped);
+                }
+            );
+        },
+        [&](const Random::SharingFixed& sharingFixed) -> std::optional<double> {
+            return Style::toStyle(sharingFixed.value, builderState).value;
+        }
+    );
+}
+
+
+} // namespace WebCore::CSSCalc
+
+namespace WebCore::CSSCalc {
+
+Ref<Value> Value::create(CSS::Category category, CSS::Range range, const Style::Calculation::Value& value, const Style::ComputedStyle& style)
+{
+    auto toCSSOptions = Style::Calculation::ToCSSOptions {
+        .category = category,
+        .range = range,
+        .style = style,
+    };
+    return Value::create(category, range, Style::Calculation::toCSS(value.tree(), toCSSOptions));
+}
+
+Ref<Style::Calculation::Value> Value::createCalculationValue(const CSSToLengthConversionData& conversionData) const
+{
+    return createCalculationValue(conversionData, { });
+}
+
+Ref<Style::Calculation::Value> Value::createCalculationValue(const CSSToLengthConversionData& conversionData, const CSSCalcSymbolTable& symbolTable) const
+{
+    auto toStyleOptions = Style::Calculation::ToStyleOptions {
+        .category = m_category,
+        .range = m_range,
+        .conversionData = conversionData,
+        .symbolTable = symbolTable
+    };
+
+    return Style::Calculation::Value::create(Style::Calculation::toStyle(m_tree, toStyleOptions));
+}
+
+Ref<Style::Calculation::Value> Value::createCalculationValue(NoConversionDataRequiredToken token) const
+{
+    return createCalculationValue(token, { });
+}
+
+Ref<Style::Calculation::Value> Value::createCalculationValue(NoConversionDataRequiredToken, const CSSCalcSymbolTable& symbolTable) const
+{
+    ASSERT(!m_tree.requiresConversionData);
+
+    auto toStyleOptions = Style::Calculation::ToStyleOptions {
+        .category = m_category,
+        .range = m_range,
+        .conversionData = std::nullopt,
+        .symbolTable = symbolTable
+    };
+    return Style::Calculation::Value::create(Style::Calculation::toStyle(m_tree, toStyleOptions));
+}
+
+} // namespace WebCore::CSSCalc
+
+namespace WebCore::CSS {
+
+UnevaluatedCalcBase::UnevaluatedCalcBase(Category category, Range range, const Style::UnevaluatedCalculationBase& value, const Style::ComputedStyle& style)
+    : m_calc { CSSCalc::Value::create(category, range, protect(value.calculation()), style) }
+{
+}
+
+double UnevaluatedCalcBase::evaluate(const Style::BuilderState& state) const
+{
+    return evaluate(state.cssToLengthConversionData(), { });
+}
+
+double UnevaluatedCalcBase::evaluate(const Style::BuilderState& state, const CSSCalcSymbolTable& symbolTable) const
+{
+    return evaluate(state.cssToLengthConversionData(), symbolTable);
+}
+
+} // namespace WebCore::CSS

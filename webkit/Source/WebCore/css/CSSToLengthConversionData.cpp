@@ -32,11 +32,7 @@
 #include "config.h"
 #include "CSSToLengthConversionData.h"
 
-#include "ContainerNodeInlines.h"
 #include "FloatSize.h"
-#include "RenderView.h"
-#include "StyleBuilderState.h"
-#include "StyleComputedStyle+GettersInlines.h"
 
 namespace WebCore {
 
@@ -59,134 +55,43 @@ CSSToLengthConversionData::CSSToLengthConversionData(const CSSResolutionContext&
 {
 }
 
-// FIXME: Only rely on the RenderView for style resolution if we have an active LocalFrameView.
-static RenderView* NODELETE renderViewForDocument(const Document& document)
-{
-    if (document.frameView()) [[likely]]
-        return document.renderView();
-    return nullptr;
-}
-
-CSSToLengthConversionData::CSSToLengthConversionData(const Style::ComputedStyle& style, Style::BuilderState& builderState)
-    : m_style(&style)
-    , m_rootStyle(builderState.rootElementRenderStyle())
-    , m_parentStyle(&builderState.parentRenderStyle())
-    , m_renderView(renderViewForDocument(builderState.document()))
-    , m_elementForContainerUnitResolution(builderState.element())
-    , m_styleBuilderState(&builderState)
-{
-}
-
-CSSToLengthConversionData::CSSToLengthConversionData(const Style::ComputedStyle& style, const Style::ComputedStyle* rootStyle, const Style::ComputedStyle* parentStyle, const RenderView* renderView, const Element* elementForContainerUnitResolution, CSS::RangeZoomOptions rangeZoomOptions)
-    : m_style(&style)
-    , m_rootStyle(rootStyle)
-    , m_parentStyle(parentStyle)
-    , m_renderView(renderView)
-    , m_elementForContainerUnitResolution(elementForContainerUnitResolution)
-    , m_zoom(1.f)
-    , m_rangeZoomOption(rangeZoomOptions)
-{
-}
-
-std::optional<CSSToLengthConversionData> CSSToLengthConversionData::tryCreateForNonStyleBuildingResolution(Element& element)
-{
-    CheckedPtr elementRenderer = element.renderer();
-    if (!elementRenderer)
-        return std::nullopt;
-    CheckedPtr elementParentRenderer = elementRenderer->parent();
-    Ref document = element.document();
-    CheckedPtr documentElement = document->documentElement();
-    if (!documentElement)
-        return std::nullopt;
-
-    // FIXME: Investigate container query units
-    return CSSToLengthConversionData {
-        elementRenderer->style(),
-        documentElement->renderer() ? &documentElement->renderer()->style() : nullptr,
-        elementParentRenderer ? &elementParentRenderer->style() : nullptr,
-        document->renderView()
-    };
-}
-
-std::optional<CSSToLengthConversionData> CSSToLengthConversionData::tryCreateForNonStyleBuildingResolution(Element* element)
-{
-    if (!element)
-        return std::nullopt;
-    return tryCreateForNonStyleBuildingResolution(*element);
-}
-
 CSSToLengthConversionData::~CSSToLengthConversionData() = default;
-
-const FontCascade& CSSToLengthConversionData::fontCascadeForFontUnits() const
-{
-    if (computingFontSize()) {
-        ASSERT(parentStyle());
-        return parentStyle()->fontCascade();
-    }
-    ASSERT(style());
-    return style()->fontCascade();
-}
-
 
 float CSSToLengthConversionData::zoom() const
 {
-    return m_zoom.value_or(m_style ? m_style->usedZoom() : 1.f);
+    return m_zoom.value_or(m_context ? m_context->usedZoom() : 1.f);
 }
 
 FloatSize CSSToLengthConversionData::defaultViewportFactor() const
 {
-    if (m_styleBuilderState)
-        m_styleBuilderState->setUsesViewportUnits();
-
-    if (!m_renderView)
-        return { };
-
-    return m_renderView->sizeForCSSDefaultViewportUnits() / 100.0;
+    return m_context ? m_context->viewportFactor(CSSViewportUnitKind::Default) : FloatSize { };
 }
 
 FloatSize CSSToLengthConversionData::smallViewportFactor() const
 {
-    if (m_styleBuilderState)
-        m_styleBuilderState->setUsesViewportUnits();
-
-    if (!m_renderView)
-        return { };
-
-    return m_renderView->sizeForCSSSmallViewportUnits() / 100.0;
+    return m_context ? m_context->viewportFactor(CSSViewportUnitKind::Small) : FloatSize { };
 }
 
 FloatSize CSSToLengthConversionData::largeViewportFactor() const
 {
-    if (m_styleBuilderState)
-        m_styleBuilderState->setUsesViewportUnits();
-
-    if (!m_renderView)
-        return { };
-
-    return m_renderView->sizeForCSSLargeViewportUnits() / 100.0;
+    return m_context ? m_context->viewportFactor(CSSViewportUnitKind::Large) : FloatSize { };
 }
 
 FloatSize CSSToLengthConversionData::dynamicViewportFactor() const
 {
-    if (m_styleBuilderState)
-        m_styleBuilderState->setUsesViewportUnits();
-
-    if (!m_renderView)
-        return { };
-
-    return m_renderView->sizeForCSSDynamicViewportUnits() / 100.0;
+    return m_context ? m_context->viewportFactor(CSSViewportUnitKind::Dynamic) : FloatSize { };
 }
 
 void CSSToLengthConversionData::setUsesContainerUnits() const
 {
-    if (m_styleBuilderState)
-        m_styleBuilderState->setIsContainerDependent();
+    if (m_context)
+        m_context->setUsesContainerUnits();
 }
 
 bool CSSToLengthConversionData::evaluationTimeZoomEnabled() const
 {
-    ASSERT(m_style);
-    return m_style->evaluationTimeZoomEnabled();
+    ASSERT(m_context);
+    return m_context->evaluationTimeZoomEnabled();
 }
 
 } // namespace WebCore
