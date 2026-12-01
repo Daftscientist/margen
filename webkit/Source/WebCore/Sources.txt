@@ -485,6 +485,8 @@ dom/ContainerNodeAlgorithms.cpp
 dom/ContentVisibilityAutoStateChangeEvent.cpp
 dom/ContentVisibilityDocumentState.cpp @header:RenderStyleGetters
 dom/ContextDestructionObserver.cpp
+dom/CrossOriginAccessControl.cpp
+dom/CrossOriginPreflightResultCache.cpp
 dom/CustomElementDefaultARIA.cpp
 dom/CustomElementRegistry.cpp
 dom/CustomEvent.cpp
@@ -526,6 +528,7 @@ dom/EditableRootWalk.cpp
 dom/Element.cpp @header:RenderStyleGetters
 dom/ElementData.cpp
 dom/ElementRareData.cpp
+dom/ElementTargetingTypes.cpp
 dom/ElementTextDirection.cpp
 dom/Event.cpp
 dom/EventContext.cpp
@@ -546,9 +549,11 @@ dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
 dom/HashChangeEvent.cpp
 dom/IdTargetObserver.cpp
 dom/IdTargetObserverRegistry.cpp
+dom/ImageLoader.cpp
 dom/ImageOverlay.cpp @header:RenderStyleGetters
 dom/InlineStyleSheetOwner.cpp
 dom/InputEvent.cpp
+dom/IntegrityPolicy.cpp
 dom/KeyboardEvent.cpp
 dom/LiveNodeList.cpp
 dom/Microtasks.cpp
@@ -684,7 +689,6 @@ editing/TextManipulationController.cpp @header:RenderStyleGetters
 editing/TypingCommand.cpp @cost:3
 editing/UnlinkCommand.cpp
 editing/WebContentReader.cpp
-editing/WebCorePasteboardFileReader.cpp
 editing/WrapContentsInDummySpanCommand.cpp
 editing/WritingToolsCompositionCommand.cpp
 fileapi/AsyncFileStream.cpp
@@ -958,10 +962,8 @@ loader/AttributionTriggerData.cpp
 loader/CanvasActivityRecord.cpp
 loader/ContentFilter.cpp
 loader/CookieJar.cpp
-loader/CrossOriginAccessControl.cpp
 loader/CrossOriginEmbedderPolicy.cpp
 loader/CrossOriginOpenerPolicy.cpp
-loader/CrossOriginPreflightResultCache.cpp
 loader/CustomHeaderFields.cpp @no-unify-when(bundle<=8)
 loader/DefaultResourceLoadPriority.cpp
 loader/DocumentLoader.cpp
@@ -979,10 +981,6 @@ loader/HTTPHeaderField.cpp
 loader/HeaderFieldTokenizer.cpp
 loader/HistoryController.cpp
 loader/IPAddressSpace.cpp
-loader/ImageLoader.cpp
-loader/IntegrityPolicy.cpp
-loader/LinkHeader.cpp
-loader/LinkLoader.cpp
 loader/LinkPreloadResourceClients.cpp
 loader/LoaderMalloc.cpp
 loader/LoaderStrategy.cpp
@@ -1001,7 +999,6 @@ loader/ProgressTracker.cpp
 loader/ResourceCryptographicDigest.cpp
 loader/ResourceLoadInfo.cpp
 loader/ResourceLoadNotifier.cpp
-loader/ResourceLoadObserver.cpp
 loader/ResourceLoadStatistics.cpp
 loader/ResourceLoader.cpp
 loader/SinkDocument.cpp
@@ -1052,7 +1049,6 @@ page/DiagnosticLoggingKeys.cpp
 page/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
 page/EditorClient.cpp
-page/ElementTargetingTypes.cpp
 page/EventHandler.cpp @header:RenderStyleGetters @cost:11
 page/FocusController.cpp
 page/Frame.cpp
@@ -1067,6 +1063,10 @@ page/IntelligenceTextEffectsSupport.cpp
 page/InteractionRegion.cpp @header:RenderStyleGetters @cost:9
 dom/IntersectionObserver.cpp @header:RenderStyleGetters @cost:9
 dom/IntersectionObserverEntry.cpp
+dom/LinkHeader.cpp
+dom/LinkLoader.cpp
+dom/OriginAccessEntry.cpp
+dom/OriginAccessPatterns.cpp
 page/LocalDOMWindow.cpp
 page/LocalDOMWindowProperty.cpp
 page/LocalFrame.cpp @header:RenderStyleGetters @cost:11
@@ -1077,8 +1077,6 @@ page/MemoryRelease.cpp @header:RenderStyleGetters @cost:9
 page/MouseEventWithHitTestResults.cpp
 page/Navigator.cpp
 page/NavigatorBase.cpp
-page/OriginAccessEntry.cpp
-page/OriginAccessPatterns.cpp
 page/Page.cpp @header:RenderStyleGetters @cost:16
 page/PageColorSampler.cpp @header:RenderStyleGetters @cost:6
 page/PageConfiguration.cpp
@@ -1104,6 +1102,17 @@ page/RemoteFrameView.cpp
 page/RenderingUpdateScheduler.cpp
 dom/ResizeObservation.cpp @header:RenderStyleGetters @cost:5
 dom/ResizeObserver.cpp
+dom/ResourceLoadObserver.cpp
+dom/Screen.cpp
+dom/ScriptTrackingPrivacyCategory.cpp
+dom/SecurityOrigin.cpp
+dom/SecurityOriginData.cpp
+dom/SecurityPolicy.cpp
+dom/UserContentURLPattern.cpp
+dom/UserStyleSheet.cpp
+dom/VisualViewport.cpp
+dom/WebCorePasteboardFileReader.cpp
+dom/WindowFeatures.cpp
 dom/editing/CharacterRange.cpp
 dom/editing/Editing.cpp @header:RenderStyleGetters
 dom/editing/EditingStyle.cpp @header:RenderStyleGetters
@@ -1115,24 +1124,15 @@ dom/editing/VisiblePosition.cpp @header:RenderStyleGetters
 dom/editing/VisibleSelection.cpp
 dom/editing/VisibleUnits.cpp @header:RenderStyleGetters
 dom/editing/markup.cpp @header:RenderStyleGetters
-page/Screen.cpp
-page/ScriptTrackingPrivacyCategory.cpp
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
-page/SecurityOrigin.cpp
-page/SecurityOriginData.cpp
-page/SecurityPolicy.cpp
 page/SettingsBase.cpp @header:RenderStyleGetters @cost:6
 page/SpatialNavigation.cpp @header:RenderStyleGetters @cost:6
 page/TextIndicator.cpp @header:RenderStyleGetters @cost:6
 page/TextIndicatorCreation.cpp @header:RenderStyleGetters
-page/UserContentURLPattern.cpp
 page/UserAgentStringParser.cpp
-page/UserStyleSheet.cpp
 page/VisitedLinkStore.cpp
-page/VisualViewport.cpp
 page/WheelEventDeltaFilter.cpp
 page/WheelEventTestMonitor.cpp
-page/WindowFeatures.cpp
 page/WindowFocusAllowedIndicator.cpp
 page/csp/ContentSecurityPolicy.cpp
 page/csp/ContentSecurityPolicyDirective.cpp

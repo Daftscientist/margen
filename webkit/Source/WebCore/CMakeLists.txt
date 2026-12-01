@@ -636,13 +636,13 @@ set(WebCore_NON_SVG_IDL_FILES
     page/ResizeObserverEntry.idl
     page/ResizeObserverOptions.idl
     page/ResizeObserverSize.idl
-    page/Screen.idl
+    dom/Screen.idl
     page/ScrollBehavior.idl
     page/ScrollIntoViewOptions.idl
     page/ScrollLogicalPosition.idl
     page/ScrollOptions.idl
     page/ScrollToOptions.idl
-    page/VisualViewport.idl
+    dom/VisualViewport.idl
 
 
 
