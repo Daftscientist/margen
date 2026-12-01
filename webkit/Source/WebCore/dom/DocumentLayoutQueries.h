@@ -47,6 +47,9 @@ public:
     virtual FloatRect boundingClientRect(Element&) = 0;
     virtual Ref<DOMRectList> clientRects(Element&) = 0;
     virtual IntRect boundingBoxInRootViewCoordinates(const Element&) const = 0;
+    // Element::absoluteEventBounds's body. Output contract: every implementation first sets both flags to
+    // false, as that body does, so callers may pass uninitialized bools; the null one then returns an empty rect
+    // (today's no-renderer path).
     virtual LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) = 0;
 
     // TreeScope / Document hit testing.

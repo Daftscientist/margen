@@ -188,7 +188,13 @@ public:
     FloatRect boundingClientRect(Element&) final { return { }; }
     Ref<DOMRectList> clientRects(Element&) final { return DOMRectList::create(); }
     IntRect boundingBoxInRootViewCoordinates(const Element&) const final { return { }; }
-    LayoutRect absoluteEventBounds(Element&, bool&, bool&) final { return { }; }
+    // Element::absoluteEventBounds's no-renderer path: both flags are cleared before the empty rect is returned.
+    LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) final
+    {
+        boundsIncludeAllDescendantElements = false;
+        includesFixedPositionElements = false;
+        return { };
+    }
     RefPtr<Node> nodeFromPoint(TreeScope&, const LayoutPoint&, LayoutPoint*, HitTestSource) final { return nullptr; }
     Vector<Ref<Element>> elementsFromPoint(TreeScope&, double, double, HitTestSource) final { return { }; }
     std::optional<BoundaryPoint> caretPositionFromPoint(Document&, const LayoutPoint&, HitTestSource) final { return std::nullopt; }
