@@ -637,7 +637,6 @@ editing/ApplyStyleCommand.cpp @header:RenderStyleGetters
 editing/BreakBlockquoteCommand.cpp
 editing/CachedMatchFinder.cpp
 editing/ChangeListTypeCommand.cpp
-editing/CharacterRange.cpp
 editing/CompositeEditCommand.cpp @header:RenderStyleGetters
 editing/CreateLinkCommand.cpp
 editing/DeleteFromTextNodeCommand.cpp
@@ -645,8 +644,6 @@ editing/DeleteSelectionCommand.cpp @header:RenderStyleGetters
 editing/DictationCommand.cpp
 editing/EditAction.cpp
 editing/EditCommand.cpp
-editing/Editing.cpp @header:RenderStyleGetters
-editing/EditingStyle.cpp @header:RenderStyleGetters
 editing/EditingStylePageRuntime.cpp
 editing/Editor.cpp @header:RenderStyleGetters
 editing/EditorCommand.cpp @header:RenderStyleGetters
@@ -654,8 +651,6 @@ editing/FontAttributeChanges.cpp
 editing/FontShadow.cpp
 editing/FormatBlockCommand.cpp
 editing/FrameSelection.cpp @header:RenderStyleGetters
-editing/HTMLInterchange.cpp @header:RenderStyleGetters
-editing/ICUSearcher.cpp
 editing/IndentOutdentCommand.cpp
 editing/InsertIntoTextNodeCommand.cpp
 editing/InsertLineBreakCommand.cpp @header:RenderStyleGetters
@@ -664,7 +659,6 @@ editing/InsertNestedListCommand.cpp @cost:5
 editing/InsertNodeBeforeCommand.cpp
 editing/InsertParagraphSeparatorCommand.cpp @header:RenderStyleGetters
 editing/InsertTextCommand.cpp
-editing/MarkupAccumulator.cpp @cost:5
 editing/MergeIdenticalElementsCommand.cpp
 editing/ModifySelectionListLevel.cpp @cost:5
 editing/MoveSelectionCommand.cpp
@@ -686,18 +680,13 @@ editing/SplitTextNodeCommand.cpp
 editing/SplitTextNodeContainingElementCommand.cpp
 editing/TextCheckingHelper.cpp
 editing/TextInsertionBaseCommand.cpp
-editing/TextIterator.cpp @header:RenderStyleGetters
 editing/TextManipulationController.cpp @header:RenderStyleGetters
 editing/TypingCommand.cpp @cost:3
 editing/UnlinkCommand.cpp
-editing/VisiblePosition.cpp @header:RenderStyleGetters
-editing/VisibleSelection.cpp
-editing/VisibleUnits.cpp @header:RenderStyleGetters
 editing/WebContentReader.cpp
 editing/WebCorePasteboardFileReader.cpp
 editing/WrapContentsInDummySpanCommand.cpp
 editing/WritingToolsCompositionCommand.cpp
-editing/markup.cpp @header:RenderStyleGetters
 fileapi/AsyncFileStream.cpp
 fileapi/Blob.cpp
 fileapi/BlobBuilder.cpp
@@ -1115,6 +1104,17 @@ page/RemoteFrameView.cpp
 page/RenderingUpdateScheduler.cpp
 dom/ResizeObservation.cpp @header:RenderStyleGetters @cost:5
 dom/ResizeObserver.cpp
+dom/editing/CharacterRange.cpp
+dom/editing/Editing.cpp @header:RenderStyleGetters
+dom/editing/EditingStyle.cpp @header:RenderStyleGetters
+dom/editing/HTMLInterchange.cpp @header:RenderStyleGetters
+dom/editing/ICUSearcher.cpp
+dom/editing/MarkupAccumulator.cpp @cost:5
+dom/editing/TextIterator.cpp @header:RenderStyleGetters
+dom/editing/VisiblePosition.cpp @header:RenderStyleGetters
+dom/editing/VisibleSelection.cpp
+dom/editing/VisibleUnits.cpp @header:RenderStyleGetters
+dom/editing/markup.cpp @header:RenderStyleGetters
 page/Screen.cpp
 page/ScriptTrackingPrivacyCategory.cpp
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4

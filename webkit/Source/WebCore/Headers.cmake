@@ -586,42 +586,23 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     editing/CachedMatchFinder.h
-    editing/CharacterRange.h
     editing/ClipboardAccessPolicy.h
-    editing/CompositionHighlight.h
-    editing/CompositionUnderline.h
-    editing/DictationAlternative.h
-    editing/DictationContext.h
     editing/DictionaryPopupInfo.h
     editing/EditAction.h
     editing/EditCommand.h
     editing/EditableLinkBehavior.h
-    editing/Editing.h
-    editing/EditingBehavior.h
-    editing/EditingBehaviorType.h
-    editing/EditingBoundary.h
-    editing/EditingInlines.h
-    editing/EditingStyle.h
     editing/Editor.h
     editing/EditorDeleteAction.h
     editing/EditorInsertAction.h
-    editing/FindOptions.h
     editing/FontAttributeChanges.h
     editing/FontAttributes.h
     editing/FontShadow.h
     editing/FrameSelection.h
-    editing/HTMLInterchange.h
-    editing/ICUSearcher.h
     editing/InlineRunAndOffset.h
-    editing/MarkupExclusionRule.h
     editing/SelectionGeometryGatherer.h
     editing/SerializedAttachmentData.h
     editing/SmartReplace.h
     editing/SpellChecker.h
-    editing/TextAffinity.h
-    editing/TextGranularity.h
-    editing/TextIterator.h
-    editing/TextIteratorBehavior.h
     editing/TextManipulationController.h
     editing/TextManipulationControllerExclusionRule.h
     editing/TextManipulationControllerManipulationFailure.h
@@ -629,12 +610,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     editing/TextManipulationItemIdentifier.h
     editing/TextManipulationToken.h
     editing/UndoStep.h
-    editing/VisiblePosition.h
-    editing/VisibleSelection.h
-    editing/VisibleUnits.h
     editing/WebContentReader.h
-    editing/WritingDirection.h
-    editing/markup.h
 
     fileapi/AsyncFileStream.h
     fileapi/Blob.h
@@ -1073,6 +1049,30 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/ProcessWarming.h
     dom/Quirks.h
     dom/QuirksData.h
+    dom/editing/CharacterRange.h
+    dom/editing/CompositionHighlight.h
+    dom/editing/CompositionUnderline.h
+    dom/editing/DictationAlternative.h
+    dom/editing/DictationContext.h
+    dom/editing/Editing.h
+    dom/editing/EditingBehavior.h
+    dom/editing/EditingBehaviorType.h
+    dom/editing/EditingBoundary.h
+    dom/editing/EditingInlines.h
+    dom/editing/EditingStyle.h
+    dom/editing/FindOptions.h
+    dom/editing/HTMLInterchange.h
+    dom/editing/ICUSearcher.h
+    dom/editing/MarkupExclusionRule.h
+    dom/editing/TextAffinity.h
+    dom/editing/TextGranularity.h
+    dom/editing/TextIterator.h
+    dom/editing/TextIteratorBehavior.h
+    dom/editing/VisiblePosition.h
+    dom/editing/VisibleSelection.h
+    dom/editing/VisibleUnits.h
+    dom/editing/WritingDirection.h
+    dom/editing/markup.h
     page/RemoteDOMWindow.h
     page/RemoteFrame.h
     page/RemoteFrameClient.h
