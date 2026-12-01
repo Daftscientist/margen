@@ -34,6 +34,8 @@
 namespace WebCore {
 class Page; class PrivateClickMeasurement; class HTMLFormElement; class HTMLFormControlElement; class FormSubmissionAttributes; class CachedCSSStyleSheet; class StyleSheetContents; struct CSSParserContext;
 enum FormSubmissionTrigger : unsigned;
+enum class ContentSecurityPolicyModeForExtension : uint8_t;
+class SecurityOriginData;
 enum class PageIsEditable : bool { No, Yes };
 
 
@@ -76,6 +78,12 @@ public:
     virtual bool locationChangePending() const = 0;
     virtual Document* topDocument() const = 0;
     virtual bool isProhibitedSelfReference(const URL&) const = 0;
+    virtual ContentSecurityPolicyModeForExtension contentSecurityPolicyModeForExtension() const = 0;
+    virtual std::optional<std::pair<uint16_t, uint16_t>> portsForUpgradingInsecureSchemeForTesting() const = 0;
+    virtual void didChangeCSPOriginsThatUpgradeInsecureNavigations(const HashSet<SecurityOriginData>&) = 0;
+    virtual bool shouldDisableCorsForRequestTo(const URL&) const = 0;
+    // nullopt preserves Document::loader()'s missing/current-document guard.
+    virtual std::optional<bool> lastNavigationWasAppInitiated(const Document&) const = 0;
     virtual void sendPing(URL&&, const URL&) = 0;
     virtual void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) = 0;
     virtual void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) = 0;

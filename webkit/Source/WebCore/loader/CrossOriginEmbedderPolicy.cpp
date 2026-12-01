@@ -26,9 +26,7 @@
 #include "config.h"
 #include "CrossOriginEmbedderPolicy.h"
 
-#include "FrameLoader.h"
 #include "HTTPHeaderNames.h"
-#include "LocalFrame.h"
 #include "RFC8941.h"
 #include "ResourceResponse.h"
 #include "ScriptExecutionContext.h"
