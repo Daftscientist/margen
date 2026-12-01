@@ -206,6 +206,7 @@ def main():
     ap.add_argument('--archives', default='lib/libWebCore.a,lib/libWTFGTK.a,lib/libPAL.a,lib/libbmalloc.a')
     ap.add_argument('--why', help='print the shortest dependency chain from the roots to the first symbol matching this regex')
     ap.add_argument('--seams', help='regex of symbols the component must NOT reach: repeatedly cut the last edge of the shortest path to one and list the cuts')
+    ap.add_argument('--forbid-dirs', default='', help='additional forbidden group_of() directories, comma separated; also enables seam mode')
     ap.add_argument('--find', action='store_true', help='only list global symbols matching the roots')
     ap.add_argument('roots', nargs='+')
     a = ap.parse_args()
@@ -275,8 +276,9 @@ def main():
         for n, d in zip(chain, demangle(mang)):
             print('  ->', d[:160])
         return
-    if a.seams:
-        fr = re.compile(a.seams)
+    if a.seams or a.forbid_dirs:
+        fr = re.compile(a.seams) if a.seams else None
+        forbidden_dirs = {d for d in a.forbid_dirs.split(',') if d}
         # demangled name of every named section (static functions included)
         mang_all, node_ids = [], []
         for n, nm in enumerate(node_name):
@@ -285,7 +287,7 @@ def main():
                 mang_all.append(m3.group(1))
                 node_ids.append(n)
         allnames = dict(zip(node_ids, demangle(mang_all)))
-        forbidden = {n for n, d in allnames.items() if fr.search(d)}
+        forbidden = {n for n, d in allnames.items() if (fr and fr.search(d)) or group_of(d, idx_global) in forbidden_dirs}
         banned = set()
         seams = []
         while len(seams) < 6000:
