@@ -23,6 +23,7 @@
 #include "NodeDocument.h"
 #include "IntRect.h"
 #include "RawDataDocumentParser.h"
+#include "SegmentedString.h"
 #include "StyleInvalidationClient.h"
 #include "TreeScopeStyleSheets.h"
 #include "WritingMode.h"
@@ -251,7 +252,10 @@ public:
     void documentDidResolveStyle(Document&) final { }
 };
 
-// A parser that ignores its input; finishing it finishes the document (as RawDataDocumentParser does).
+// A parser that ignores its input, bytes and strings alike; finishing it finishes the document (as
+// RawDataDocumentParser does). The string entry points (Document::write's insert, the decoder's append and
+// appendSynchronously, which forwards to append) are no-ops instead of RawDataDocumentParser's
+// ASSERT_NOT_REACHED, so document.write on a document without a markup layer drops its text.
 class NullDocumentParser final : public RawDataDocumentParser {
 public:
     static Ref<NullDocumentParser> create(Document& document) { return adoptRef(*new NullDocumentParser(document)); }
@@ -263,6 +267,8 @@ private:
     }
 
     void appendBytes(DocumentWriter&, std::span<const uint8_t>) final { }
+    void insert(SegmentedString&&) final { }
+    void append(RefPtr<StringImpl>&&) final { }
 };
 
 class NullDOMMarkupLayer final : public DOMMarkupLayer {
