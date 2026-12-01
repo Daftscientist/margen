@@ -188,7 +188,6 @@ public:
 
     String name() const;
 
-    inline Page& page() const; // Defined in page/RenderObjectPage.h
     // G1 accessors (defined in RenderLayerInlines.h); they replace page() below the page layer.
     inline FrameViewHost& viewHost() const;
     inline DocumentEditing& editing() const;

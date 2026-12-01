@@ -61,6 +61,8 @@ public:
 class StyleSheetContentsClient : public AbstractCanMakeCheckedPtr {
 public:
     virtual ~StyleSheetContentsClient() = default;
+    // Discriminator for checked downcasts; CSSStyleSheet overrides it (one override serves StyleSheet too).
+    virtual bool isCSSStyleSheet() const { return false; }
     virtual bool hasOwner() const = 0;
     // Owner and document host must exist. Callers return silently when false,
     // before URL resolution and the cycle check, at the old document/host guard.
