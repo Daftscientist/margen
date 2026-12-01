@@ -24,7 +24,6 @@ public:
     virtual std::optional<ScrollingNodeID> insertNode(FrameIdentifier, ScrollingNodeType, ScrollingNodeID newNodeID, std::optional<ScrollingNodeID> , size_t  = notFound) = 0;
     virtual void unparentNode(ScrollingNodeID) = 0;
     virtual void unparentChildrenAndDestroyNode(std::optional<ScrollingNodeID>) = 0;
-    virtual void clearAllNodes(FrameIdentifier) = 0;
     virtual Vector<ScrollingNodeID> childrenOfNode(ScrollingNodeID) const = 0;
     virtual ScrollingNodeID uniqueScrollingNodeID() = 0;
     virtual void setNodeLayers(ScrollingNodeID, const NodeLayers&) = 0;

@@ -3,6 +3,11 @@
 #include "config.h"
 #include "LocalFrameServices.h"
 
+#include "CookieJar.h"
+#include "CrossOriginOpenerPolicy.h"
+#include "DocumentLoadFacts.h"
+#include "SubresourceLoader.h"
+
 #include "CSSParserContext.h"
 #include "CachedCSSStyleSheet.h"
 #include "Chrome.h"
@@ -17,6 +22,7 @@
 #include "DeprecatedGlobalSettings.h"
 #include "Document.h"
 #include "DocumentLoader.h"
+#include "DragController.h"
 #include "DocumentPage.h"
 #include "DocumentSecurityOrigin.h"
 #include "DocumentView.h"
@@ -100,28 +106,7 @@
 #endif
 
 namespace WebCore {
-Ref<HTMLDocument> HTMLDocument::createSynthesizedDocument(LocalFrame& frame, const URL& url)
-{
-    auto document = adoptRef(*new HTMLDocument(&frame, frame.settings(), url, { }, { DocumentClass::HTML }, { ConstructionFlag::Synthesized }));
-    document->addToContextsMap();
-    return document;
-}
 
-
-HTMLDocument::HTMLDocument(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier, DocumentClasses classes, OptionSet<ConstructionFlag> flags)
-    : HTMLDocument(HostConstruction { }, frame ? &frame->services() : nullptr, settings, url, identifier, classes, flags)
-{
-}
-
-TextDocument::TextDocument(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
-    : TextDocument(HostConstruction { }, frame ? &frame->services() : nullptr, settings, url, identifier)
-{
-}
-
-ImageDocument::ImageDocument(LocalFrame& frame, const URL& url)
-    : ImageDocument(frame.services(), frame.settings(), url)
-{
-}
 
 Frame* HTMLFrameOwnerElement::contentFrame() const { return static_cast<Frame*>(m_contentFrame.get()); }
 HTMLFrameOwnerElement* Frame::ownerElementForContext() const { return ownerElement(); }
@@ -241,13 +226,13 @@ Ref<Document> LocalFrameServices::createDocumentForMIMEType(DocumentKind kind, c
     auto* frame = &m_frame;
     switch (kind) {
     case DocumentKind::HTML:
-        return HTMLDocument::create(frame, settings, url, documentIdentifier);
+        return HTMLDocument::create(HTMLDocument::HostConstruction { }, &frame->services(), settings, url, documentIdentifier);
     case DocumentKind::XHTML:
-        return XMLDocument::createXHTML(frame, settings, url);
+        return XMLDocument::createXHTML(XMLDocument::HostConstruction { }, &frame->services(), settings, url);
     case DocumentKind::Text:
-        return TextDocument::create(frame, settings, url, documentIdentifier);
+        return TextDocument::create(TextDocument::HostConstruction { }, &frame->services(), settings, url, documentIdentifier);
     case DocumentKind::Image:
-        return ImageDocument::create(*frame, url);
+        return ImageDocument::create(frame->services(), frame->settings(), url);
 #if ENABLE(PDFJS)
     case DocumentKind::PDFJS:
         return PDFJSDocument::create(*frame, url);
@@ -261,9 +246,9 @@ Ref<Document> LocalFrameServices::createDocumentForMIMEType(DocumentKind kind, c
         return ModelDocument::create(frame, settings, url);
 #endif
     case DocumentKind::SVG:
-        return SVGDocument::create(frame, settings, url);
+        return SVGDocument::create(SVGDocument::HostConstruction { }, &frame->services(), settings, url);
     case DocumentKind::XML: {
-        auto document = XMLDocument::create(frame, settings, url);
+        auto document = XMLDocument::create(XMLDocument::HostConstruction { }, &frame->services(), settings, url);
         document->overrideMIMEType(contentType);
         return document;
     }
@@ -523,25 +508,13 @@ Document* LocalFrameServices::mainFrameDocument() const
     return main ? main->document() : nullptr;
 }
 
-BrowsingContext* LocalFrameServices::findFrameForNavigation(const AtomString& arg0, Document* arg1)
-{
-    return m_frame.loader().findFrameForNavigation(arg0, arg1);
-}
 
 unsigned LocalFrameServices::connectedSubframeCount() const
 {
     return m_frame.document() ? m_frame.document()->connectedSubframeCount() : 0;
 }
 
-SandboxFlags LocalFrameServices::effectiveSandboxFlags() const
-{
-    return m_frame.effectiveSandboxFlags();
-}
 
-bool LocalFrameServices::documentIsBeingReplaced() const
-{
-    return m_frame.documentIsBeingReplaced();
-}
 
 void LocalFrameServices::didFinishParsing()
 {
@@ -558,15 +531,7 @@ void LocalFrameServices::checkLoadComplete()
     m_frame.loader().checkLoadComplete();
 }
 
-void LocalFrameServices::checkCallImplicitClose()
-{
-    m_frame.loader().checkCallImplicitClose();
-}
 
-void LocalFrameServices::dispatchOnloadEvents()
-{
-    m_frame.loader().dispatchOnloadEvents();
-}
 
 void LocalFrameServices::completePageTransitionIfNeeded()
 {
@@ -589,15 +554,7 @@ void LocalFrameServices::setDocumentVisualUpdatesAllowed(bool arg0)
     m_frame.loader().setDocumentVisualUpdatesAllowed(arg0);
 }
 
-void LocalFrameServices::stopAllLoaders()
-{
-    m_frame.loader().stopAllLoaders();
-}
 
-FrameLoadState LocalFrameServices::loadState() const
-{
-    return m_frame.loader().state();
-}
 
 bool LocalFrameServices::isLoadingMultipartContent(const Document& document) const
 {
@@ -613,15 +570,7 @@ RefPtr<FragmentedSharedBuffer> LocalFrameServices::mainResourceData(const Docume
 
 
 
-void LocalFrameServices::didExplicitOpen()
-{
-    m_frame.loader().didExplicitOpen();
-}
 
-void LocalFrameServices::advanceStatePastInitialEmptyDocument()
-{
-    m_frame.loader().stateMachine().advanceTo(FrameLoaderStateMachine::DisplayingInitialEmptyDocumentPostCommit);
-}
 
 bool LocalFrameServices::isInitialAboutBlank() const
 {
@@ -666,20 +615,13 @@ bool LocalFrameServices::usesPerDocumentAutoplayBehavior() const
 #endif
 }
 
-const ResourceResponse* LocalFrameServices::mainResourceResponse() const
-{
-    auto* loader = m_frame.loader().activeDocumentLoader(); return loader ? &loader->response() : nullptr;
-}
 
 String LocalFrameServices::responseMIMEType() const
 {
-    auto* response = mainResourceResponse(); return response ? response->mimeType() : String { };
+    auto* loader = m_frame.loader().activeDocumentLoader();
+    return loader ? loader->response().mimeType() : String { };
 }
 
-URL LocalFrameServices::responseURL() const
-{
-    auto* response = mainResourceResponse(); return response ? response->url() : URL { };
-}
 
 CachePolicy LocalFrameServices::subresourceCachePolicy(const URL& arg0) const
 {
@@ -698,15 +640,7 @@ bool LocalFrameServices::mainFrameShouldSuppressTextInputFromEditing() const
     return mainFrame && mainFrame->loader().shouldSuppressTextInputFromEditing();
 }
 
-bool LocalFrameServices::shouldSuppressTextInputFromEditing() const
-{
-    return m_frame.loader().shouldSuppressTextInputFromEditing();
-}
 
-void LocalFrameServices::setOutgoingReferrer(const URL& arg0)
-{
-    m_frame.loader().setOutgoingReferrer(arg0);
-}
 
 void LocalFrameServices::setTitle(const StringWithDirection& arg0)
 {
@@ -714,11 +648,6 @@ void LocalFrameServices::setTitle(const StringWithDirection& arg0)
         loader->setTitle(arg0);
 }
 
-void LocalFrameServices::startIconLoading()
-{
-    if (RefPtr loader = m_frame.loader().documentLoader())
-        loader->startIconLoading();
-}
 
 void LocalFrameServices::loadApplicationManifest()
 {
@@ -733,20 +662,12 @@ OptionSet<AdvancedPrivacyProtections> LocalFrameServices::advancedPrivacyProtect
     auto* loader = m_frame.loader().documentLoader(); return loader ? loader->advancedPrivacyProtections() : OptionSet<AdvancedPrivacyProtections> { };
 }
 
-AutoplayPolicy LocalFrameServices::autoplayPolicy() const
-{
-    return m_frame.autoplayPolicy();
-}
 
 void LocalFrameServices::changeLocation(const URL& arg0, const AtomString& arg1, Event* arg2, const ReferrerPolicy& arg3, ShouldOpenExternalURLsPolicy arg4, std::optional<NewFrameOpenerPolicy> arg5, const AtomString& arg6)
 {
     m_frame.loader().changeLocation(arg0, arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
-void LocalFrameServices::submitForm(Ref<FormSubmission>&& arg0)
-{
-    m_frame.loader().submitForm(WTF::move(arg0));
-}
 
 void LocalFrameServices::scheduleRefreshIfNeeded(Document& arg0, const String& arg1, IsMetaRefresh arg2)
 {
@@ -997,10 +918,6 @@ bool LocalFrameServices::hasHadUserInteraction() const
     return m_frame.hasHadUserInteraction();
 }
 
-void LocalFrameServices::setHasHadUserInteraction()
-{
-    m_frame.setHasHadUserInteraction();
-}
 
 const ViewportArguments* LocalFrameServices::overrideViewportArguments() const
 {
@@ -1075,11 +992,6 @@ void LocalFrameServices::updateIsPlayingMedia()
     page->updateIsPlayingMedia();
 }
 
-MediaProducerMutedStateFlags LocalFrameServices::mutedState() const
-{
-    RefPtr page = m_frame.page();
-    return page->mutedState();
-}
 
 void LocalFrameServices::addConsoleMessage(MessageSource arg0, MessageLevel arg1, const String& arg2)
 {
@@ -1511,11 +1423,6 @@ bool LocalFrameServices::isPageFocused() const
     return page->focusController().isFocused();
 }
 
-bool LocalFrameServices::isFocusedDocument(const Document& arg0) const
-{
-    RefPtr page = m_frame.page();
-    return page->focusController().focusedFrame() == &m_frame && m_frame.document() == &arg0;
-}
 
 bool LocalFrameServices::setFocusedElement(Element* arg0, const FocusOptions& arg1, BroadcastFocusedElement arg2)
 {
@@ -1870,6 +1777,192 @@ bool LocalFrameServices::shouldThrottleSVGAnimations() const
 {
     RefPtr page = m_frame.page();
     return page && (page->isLowPowerModeEnabled() || page->isAggressiveThermalMitigationEnabled());
+}
+
+// Z3: committed load facts and document security. Each body is the original Document member's
+// frame/page access, moved behind the host; the Document member keeps the guard.
+DocumentLoadFacts LocalFrameServices::committedLoadFacts(const Document& document) const
+{
+    DocumentLoadFacts facts;
+    if (RefPtr documentLoader = m_frame.loader().documentLoader()) {
+        facts.hasDocumentLoader = true;
+        facts.tainting = documentLoader->response().tainting();
+        facts.httpStatusCode = documentLoader->response().httpStatusCode();
+    }
+    if (RefPtr activeDocumentLoader = m_frame.loader().activeDocumentLoader()) {
+        facts.activeResponseIsHTTP09 = activeDocumentLoader->response().isHTTP09();
+        facts.activeResponseIsAttachment = activeDocumentLoader->response().isAttachment();
+        if (auto* mainResourceLoader = activeDocumentLoader->mainResourceLoader()) {
+            std::optional<ResourceLoaderIdentifier> requestIdentifier = mainResourceLoader->identifier();
+            facts.activeMainResourceLoaderIdentifier = requestIdentifier ? requestIdentifier->toUInt64() : 0;
+        }
+    }
+    // Document::loader(): the committed loader, only for the frame's current document.
+    if (m_frame.document() == &document) {
+        if (RefPtr documentLoader = m_frame.loader().documentLoader()) {
+            facts.hasCurrentDocumentLoader = true;
+            facts.shouldOpenExternalURLsPolicy = documentLoader->shouldOpenExternalURLsPolicyToPropagate();
+            facts.currentContentType = documentLoader->currentContentType();
+            facts.currentResponseMIMEType = documentLoader->responseMIMEType();
+            facts.advancedPrivacyProtections = documentLoader->advancedPrivacyProtections();
+        }
+    }
+    return facts;
+}
+
+SandboxFlags LocalFrameServices::sandboxFlagsFromSandboxAttributeNotCSP() const
+{
+    return m_frame.sandboxFlagsFromSandboxAttributeNotCSP();
+}
+
+ReferrerPolicy LocalFrameServices::effectiveReferrerPolicy() const
+{
+    return m_frame.effectiveReferrerPolicy();
+}
+
+ContentSecurityPolicyOverride LocalFrameServices::overrideContentSecurityPolicy() const
+{
+    // The original initSecurityContext retained the committed loader, called the client, and read
+    // that loader's status afterwards. Nothing between initSecurityContext's committedLoadFacts()
+    // and this call touches the frame loader, so this is the same loader.
+    RefPtr documentLoader = m_frame.loader().documentLoader();
+    ContentSecurityPolicyOverride result;
+    result.policy = m_frame.loader().client().overrideContentSecurityPolicy();
+    if (!result.policy.isNull())
+        result.committedHTTPStatusCode = documentLoader ? documentLoader->response().httpStatusCode() : 0;
+    return result;
+}
+
+bool LocalFrameServices::shouldForceUniversalAccessFromLocalURL(const URL& url) const
+{
+    return m_frame.loader().client().shouldForceUniversalAccessFromLocalURL(url);
+}
+
+SecurityOrigin& LocalFrameServices::topOrigin() const
+{
+    return m_frame.topOrigin();
+}
+
+bool LocalFrameServices::cookieEnabledSetting() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->settings().cookieEnabled();
+}
+
+void LocalFrameServices::remoteCookiesEnabled(const Document& document, CompletionHandler<void(bool)>&& completion) const
+{
+    RefPtr page = m_frame.page();
+    if (!page) {
+        completion(false);
+        return;
+    }
+    page->cookieJar().remoteCookiesEnabled(document, WTF::move(completion));
+}
+
+void LocalFrameServices::clearCookieCacheForHost(const String& host)
+{
+    if (RefPtr page = m_frame.page())
+        page->cookieJar().clearCacheForHost(host);
+}
+
+std::optional<uint64_t> LocalFrameServices::noiseInjectionHashSalt(const RegistrableDomain& domain) const
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return std::nullopt;
+    return page->noiseInjectionHashSaltForDomain(domain);
+}
+
+std::optional<CrossOriginOpenerPolicy> LocalFrameServices::mainFrameCrossOriginOpenerPolicy() const
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return std::nullopt;
+    if (auto policy = protect(page->mainFrame())->frameDocumentSecurityPolicy())
+        return policy->crossOriginOpenerPolicy;
+    return std::nullopt;
+}
+
+bool LocalFrameServices::isMaskedURLScheme(StringView protocol) const
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return false;
+    auto& maskedURLSchemes = page->maskedURLSchemes();
+    if (maskedURLSchemes.isEmpty())
+        return false;
+    return maskedURLSchemes.contains<StringViewHashTranslator>(protocol);
+}
+
+uint64_t LocalFrameServices::browsingContextGroupID() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->browsingContextGroupIdentifier() ? page->browsingContextGroupIdentifier()->toUInt64() : 0;
+}
+
+GraphicsClient* LocalFrameServices::graphicsClient() const
+{
+    if (auto* page = m_frame.page())
+        return &page->chrome();
+    return nullptr;
+}
+
+bool LocalFrameServices::allowsContentJavaScriptFromMostRecentNavigation() const
+{
+    return m_frame.loader().client().allowsContentJavaScriptFromMostRecentNavigation() == AllowsContentJavaScript::Yes;
+}
+
+void LocalFrameServices::broadcastFrameDocumentIsSandboxedOrigin(bool isSandboxedOrigin)
+{
+    m_frame.loader().client().broadcastFrameDocumentIsSandboxedOriginToOtherProcesses(isSandboxedOrigin);
+}
+
+bool LocalFrameServices::isFullyActive(const Document& document) const
+{
+    Ref frame = m_frame;
+    if (frame->document() != &document)
+        return false;
+
+    // Walk the ancestor chain: the document is fully active only if it reaches the main
+    // frame. A RemoteFrame ancestor lives in another process, but if it became parentless
+    // without being the main frame, its iframe was removed in the parent process and the
+    // chain was severed. (The local chain may briefly lag that removal until this process
+    // receives the IPC; we treat it as up to date.)
+    for (RefPtr ancestor = frame->tree().parent(); ancestor; ancestor = ancestor->tree().parent()) {
+        if (RefPtr localAncestor = dynamicDowncast<LocalFrame>(ancestor.get())) {
+            if (!localAncestor->document() || localAncestor->document()->frame() != localAncestor)
+                return false;
+        }
+
+        if (!ancestor->tree().parent())
+            return ancestor->isMainFrame();
+    }
+    return frame->isMainFrame();
+}
+
+bool LocalFrameServices::ancestorsAreSecureContexts(NOESCAPE const Function<bool(const Document&)>& isDocumentSecure) const
+{
+    for (RefPtr frame = m_frame.tree().parent(); frame; frame = frame->tree().parent()) {
+        if (RefPtr localFrame = dynamicDowncast<LocalFrame>(frame)) {
+            Ref<Document> ancestorDocument = *localFrame->document();
+            if (!isDocumentSecure(ancestorDocument))
+                return false;
+        } else if (RefPtr securityOrigin = frame->frameDocumentSecurityOrigin()) {
+            if (!securityOrigin->isPotentiallyTrustworthy())
+                return false;
+        }
+    }
+    return true;
+}
+
+Document* LocalFrameServices::topLevelAncestorDocument() const
+{
+    RefPtr<Frame> topLevelAncestorFrame = &m_frame;
+    for (RefPtr<Frame> parent = topLevelAncestorFrame->tree().parent(); parent; parent = parent->tree().parent())
+        topLevelAncestorFrame = parent;
+
+    RefPtr localTopAncestor = dynamicDowncast<LocalFrame>(topLevelAncestorFrame);
+    return localTopAncestor ? localTopAncestor->document() : nullptr;
 }
 
 }

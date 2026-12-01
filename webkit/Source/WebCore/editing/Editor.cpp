@@ -2421,7 +2421,7 @@ class SetCompositionScope {
 public:
     SetCompositionScope(Ref<Document>&& document)
         : m_document(WTF::move(document))
-        , m_typingGestureIndicator(*m_document->frame())
+        , m_typingGestureIndicator(m_document->frame()->document())
     {
         protect(m_document->editor())->setIgnoreSelectionChanges(true);
     }

@@ -213,14 +213,6 @@ String PageRuntimeServicesProvider::flushDocumentBytes(DocumentWriter& writer)
     return decoded;
 }
 
-DocumentHost* PageRuntimeServicesProvider::hostForFrame(LocalFrame* frame) const
-{
-    return frame ? &frame->services() : nullptr;
-}
-WindowServices& PageRuntimeServicesProvider::servicesForWindow(LocalDOMWindow& window) const
-{
-    return window;
-}
 
 void PageRuntimeServicesProvider::updateStyleForAllPagesAfterGlobalChangeInEnvironment()
 {

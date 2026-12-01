@@ -35,6 +35,7 @@
 #include "RenderedDocumentMarker.h"
 #include "SimpleRange.h"
 #include "TextIndicator.h"
+#include "TextIndicatorCreation.h"
 #include "TextIterator.h"
 #include <wtf/UUID.h>
 
@@ -92,7 +93,7 @@ RefPtr<TextIndicator> textPreviewDataForRange(Document&, const SimpleRange& scop
 #endif
     };
 
-    return WebCore::TextIndicator::createWithRange(resolvedRange, textIndicatorOptions, WebCore::TextIndicatorPresentationTransition::None, { });
+    return WebCore::createTextIndicatorWithRange(resolvedRange, textIndicatorOptions, WebCore::TextIndicatorPresentationTransition::None, { });
 }
 
 #if ENABLE(WRITING_TOOLS)

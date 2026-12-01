@@ -36,11 +36,6 @@
 
 namespace WebCore {
 
-Ref<CustomElementRegistry> CustomElementRegistry::create(ScriptExecutionContext& context, LocalDOMWindow& window)
-{
-    return create(context, DocumentServicesProvider::current().servicesForWindow(window));
-}
-
 Ref<CustomElementRegistry> CustomElementRegistry::create(ScriptExecutionContext& scriptExecutionContext, WindowServices& window)
 {
     return adoptRef(*new CustomElementRegistry(scriptExecutionContext, window));

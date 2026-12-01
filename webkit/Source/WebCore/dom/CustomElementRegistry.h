@@ -48,7 +48,6 @@ class QualifiedName;
 // reaction runs; the registry only records which registry (global or scoped) an element or tree scope uses.
 class CustomElementRegistry : public RefCounted<CustomElementRegistry>, public ContextDestructionObserver {
 public:
-    static Ref<CustomElementRegistry> create(ScriptExecutionContext&, LocalDOMWindow&);
     static Ref<CustomElementRegistry> create(ScriptExecutionContext&, WindowServices&);
     static Ref<CustomElementRegistry> create(ScriptExecutionContext&);
     ~CustomElementRegistry();

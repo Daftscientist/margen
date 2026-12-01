@@ -47,15 +47,11 @@ public:
 
     virtual void printAccessDeniedMessage(const URL&) const = 0;
     virtual bool loadXMLExternalEntity(const URL&, ResourceResponse&, RefPtr<SharedBuffer>&) = 0;
-    virtual CachedResource* cachedResource(const URL&) const = 0;
     virtual bool imagesEnabled() const = 0;
-    virtual bool autoLoadImages() const = 0;
-    virtual bool shouldDeferImageLoad(const URL&) const = 0;
     virtual void incrementRequestCount(const CachedResource&) = 0;
     virtual void decrementRequestCount(const CachedResource&) = 0;
     virtual void notifyFinished(const CachedResource&) = 0;
     virtual void clearPreloads(ClearPreloadsMode) = 0;
-    virtual void stopUnusedPreloadsTimer() = 0;
     virtual void documentDidFinishLoadEvent() = 0;
     virtual void beginLoadFont(CachedFont&) = 0;
     virtual void fontLoadDone() = 0;
