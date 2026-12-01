@@ -27,6 +27,8 @@
 #include "config.h"
 #include "LocalDOMWindow.h"
 
+#include "LocalFrameServices.h"
+
 #include "BackForwardController.h"
 #include "CSSComputedStyleDeclaration.h"
 #include "CSSRuleList.h"
@@ -1720,6 +1722,17 @@ void LocalDOMWindow::disableSuddenTermination()
 {
     if (RefPtr page = this->page())
         page->chrome().disableSuddenTermination();
+}
+
+Document* LocalDOMWindow::documentForWindowProperty() const
+{
+    return document();
+}
+
+DocumentHost* LocalDOMWindow::hostForWindowProperty() const
+{
+    auto* frame = this->frame();
+    return frame ? &frame->services() : nullptr;
 }
 
 LocalFrame* LocalDOMWindow::frame() const

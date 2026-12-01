@@ -3,6 +3,8 @@
 #include "config.h"
 #include "LocalFrameServices.h"
 
+#include "CSSParserContext.h"
+#include "CachedCSSStyleSheet.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "ColorChooser.h"
@@ -16,6 +18,7 @@
 #include "Document.h"
 #include "DocumentLoader.h"
 #include "DocumentPage.h"
+#include "DocumentSecurityOrigin.h"
 #include "DocumentView.h"
 #include "EventHandler.h"
 #include "EventNames.h"
@@ -23,20 +26,24 @@
 #include "FileIconLoader.h"
 #include "FocusController.h"
 #include "FocusControllerTypes.h"
+#include "FormState.h"
 #include "FormSubmission.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
 #include "FrameLoaderStateMachine.h"
 #include "FrameSnapshotting.h"
 #include "FrameTree.h"
+#include "HTMLAnchorElement.h"
 #include "HTMLDocument.h"
 #include "HTMLFormElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLImageElement.h"
+#include "HTMLNames.h"
 #include "HostWindow.h"
 #include "ImageBuffer.h"
 #include "ImageDocument.h"
 #include "IntersectionObserver.h"
+#include "LoaderStrategy.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
@@ -50,16 +57,21 @@
 #include "NavigationScheduler.h"
 #include "Page.h"
 #include "Pasteboard.h"
+#include "PingLoader.h"
 #include "PlatformMouseEvent.h"
 #include "PlatformScreen.h"
+#include "PlatformStrategies.h"
 #include "PointerCaptureController.h"
 #include "PointerEvent.h"
 #include "PolicyChecker.h"
 #include "PopupMenu.h"
+#include "PrivateClickMeasurement.h"
 #include "RenderLayer.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerModelObject.h"
 #include "RenderView.h"
+#include "ResourceError.h"
+#include "ResourceLoadObserver.h"
 #include "ResourceResponse.h"
 #include "SVGDocument.h"
 #include "SVGImageElement.h"
@@ -68,7 +80,9 @@
 #include "ScrollingCoordinator.h"
 #include "SearchPopupMenu.h"
 #include "Settings.h"
+#include "SpaceSplitString.h"
 #include "StyleColorOptions.h"
+#include "StyleSheetContents.h"
 #include "TextDocument.h"
 #include "ValidatedFormListedElement.h"
 #include "ValidationMessageClient.h"
@@ -82,20 +96,6 @@
 #if ENABLE(MEDIA_STREAM) && PLATFORM(IOS_FAMILY)
 #include "MediaSessionManagerInterface.h"
 #endif
-
-#include "CSSParserContext.h"
-#include "CachedCSSStyleSheet.h"
-#include "DocumentSecurityOrigin.h"
-#include "FormState.h"
-#include "HTMLAnchorElement.h"
-#include "HTMLNames.h"
-#include "LoaderStrategy.h"
-#include "PingLoader.h"
-#include "PlatformStrategies.h"
-#include "PrivateClickMeasurement.h"
-#include "ResourceError.h"
-#include "SpaceSplitString.h"
-#include "StyleSheetContents.h"
 
 namespace WebCore {
 Ref<HTMLDocument> HTMLDocument::createSynthesizedDocument(LocalFrame& frame, const URL& url)
@@ -647,6 +647,27 @@ String LocalFrameServices::userAgent(const URL& arg0) const
     return m_frame.loader().userAgent(arg0);
 }
 
+const ResourceResponse* LocalFrameServices::currentDocumentResponse() const
+{
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader ? &loader->response() : nullptr;
+}
+
+BrowsingContext& LocalFrameServices::mainFrameContext() const
+{
+    return m_frame.mainFrame();
+}
+
+bool LocalFrameServices::usesPerDocumentAutoplayBehavior() const
+{
+#if PLATFORM(MAC)
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader && loader->allowedAutoplayQuirks().contains(AutoplayQuirk::PerDocumentAutoplayBehavior);
+#else
+    return false;
+#endif
+}
+
 const ResourceResponse* LocalFrameServices::mainResourceResponse() const
 {
     auto* loader = m_frame.loader().activeDocumentLoader(); return loader ? &loader->response() : nullptr;
@@ -907,6 +928,16 @@ CookieJar* LocalFrameServices::cookieJar() const
 {
     RefPtr page = m_frame.page();
     return page ? &page->cookieJar() : nullptr;
+}
+
+void LocalFrameServices::deleteCookie(const Document& document, const URL& url, const String& name, CompletionHandler<void()>&& completion) const
+{
+    RefPtr page = m_frame.page();
+    if (!page) {
+        completion();
+        return;
+    }
+    page->cookieJar().deleteCookie(document, url, name, WTF::move(completion));
 }
 
 const URL& LocalFrameServices::mainFrameURL() const
@@ -1666,6 +1697,114 @@ void LocalFrameServices::elementWasRemoved(Element& arg0)
 bool LocalFrameServices::scrollRectToVisible(const LayoutRect& arg0, const RenderObject& arg1, bool arg2, const ScrollRectToVisibleOptions& arg3)
 {
     return LocalFrameView::scrollRectToVisible(arg0, arg1, arg2, arg3);
+}
+
+
+bool LocalFrameServices::synthesizesAutoplayPauseEvents() const
+{
+    auto* loader = m_frame.loader().documentLoader();
+    return loader && loader->allowedAutoplayQuirks().contains(AutoplayQuirk::SynthesizedPauseEvents);
+}
+
+bool LocalFrameServices::requiresConsistentPrivacyQuirkForDomain(const URL& url) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->requiresConsistentPrivacyQuirkForDomain(url);
+}
+
+FloatRect LocalFrameServices::screenAvailableRect() const
+{
+    return WebCore::screenAvailableRect(m_frame.view());
+}
+
+unsigned LocalFrameServices::screenColorDepth() const
+{
+    return static_cast<unsigned>(screenDepth(m_frame.view()));
+}
+
+FloatRect LocalFrameServices::visualViewportRect() const
+{
+    RefPtr view = m_frame.view();
+    return view ? FloatRect { view->visualViewportRect() } : FloatRect { };
+}
+
+FloatRect LocalFrameServices::layoutViewportRect() const
+{
+    RefPtr view = m_frame.view();
+    return view ? FloatRect { view->layoutViewportRect() } : FloatRect { };
+}
+
+double LocalFrameServices::visualViewportScale() const
+{
+    RefPtr page = m_frame.page();
+    return page ? page->pageScaleFactor() / page->chrome().client().baseViewportLayoutSizeScaleFactor() : 1;
+}
+
+bool LocalFrameServices::webAPIStatisticsEnabled() const
+{
+    return m_frame.settings().webAPIStatisticsEnabled();
+}
+
+void LocalFrameServices::logScreenPropertyAccess(Document& document, ScreenProperty property) const
+{
+    ScreenAPIsAccessed api;
+    switch (property) {
+    case ScreenProperty::Height:
+        api = ScreenAPIsAccessed::Height;
+        break;
+    case ScreenProperty::Width:
+        api = ScreenAPIsAccessed::Width;
+        break;
+    case ScreenProperty::ColorDepth:
+        api = ScreenAPIsAccessed::ColorDepth;
+        break;
+    case ScreenProperty::AvailLeft:
+        api = ScreenAPIsAccessed::AvailLeft;
+        break;
+    case ScreenProperty::AvailTop:
+        api = ScreenAPIsAccessed::AvailTop;
+        break;
+    case ScreenProperty::AvailHeight:
+        api = ScreenAPIsAccessed::AvailHeight;
+        break;
+    case ScreenProperty::AvailWidth:
+        api = ScreenAPIsAccessed::AvailWidth;
+        break;
+    }
+    ResourceLoadObserver::singleton().logScreenAPIAccessed(document, api);
+}
+
+bool LocalFrameServices::shouldApplyScreenFingerprintingProtections(Document& document) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->shouldApplyScreenFingerprintingProtections(document);
+}
+
+bool LocalFrameServices::isWithinResizeDebounceWindow() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->isWithinResizeDebounceWindow();
+}
+
+bool LocalFrameServices::hasDocumentLoader() const
+{
+    return m_frame.loader().documentLoader();
+}
+
+bool LocalFrameServices::pageIsBeingDismissed() const
+{
+    return m_frame.loader().pageDismissalEventBeingDispatched() != FrameLoader::PageDismissalType::None;
+}
+
+void LocalFrameServices::prefetchDNSIfNeeded(const URL& url)
+{
+    m_frame.loader().prefetchDNSIfNeeded(url);
+}
+
+void LocalFrameServices::preconnect(ResourceRequest&& request, StoredCredentialsPolicy credentials, Function<void(const ResourceError&)>&& completion)
+{
+    ASSERT(m_frame.loader().networkingContext());
+    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), WTF::move(request), credentials, LoaderStrategy::ShouldPreconnectAsFirstParty::No, WTF::move(completion));
 }
 
 #if ENABLE(ORIENTATION_EVENTS)

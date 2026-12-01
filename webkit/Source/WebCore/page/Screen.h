@@ -30,16 +30,21 @@
 
 #pragma once
 
-#include "LocalDOMWindowProperty.h"
+#include "EventTarget.h"
+#include <wtf/WeakPtr.h>
 #include <wtf/RefCounted.h>
 #include <wtf/Ref.h>
 
 namespace WebCore {
 
-class Screen final : public RefCounted<Screen>, public LocalDOMWindowProperty {
+class Document;
+class DocumentHost;
+class WindowServices;
+
+class Screen final : public RefCounted<Screen> {
     WTF_MAKE_TZONE_ALLOCATED(Screen);
 public:
-    static Ref<Screen> create(LocalDOMWindow& window) { return adoptRef(*new Screen(window)); }
+    static Ref<Screen> create(WindowServices& window) { return adoptRef(*new Screen(window)); }
     ~Screen();
 
     int height() const;
@@ -51,7 +56,9 @@ public:
     int availWidth() const;
 
 private:
-    explicit Screen(LocalDOMWindow&);
+    explicit Screen(WindowServices&);
+    DocumentHost* host() const;
+    WeakPtr<EventTarget, WeakPtrImplWithEventTargetData> m_window;
 };
 
 } // namespace WebCore

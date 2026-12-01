@@ -22,36 +22,26 @@
 #include "config.h"
 #include "ImageLoader.h"
 
-#include "ArchiveResource.h"
 #include "BitmapImage.h"
 #include "CachedImage.h"
 #include "CachedResourceRequest.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ContainerNodeInlines.h"
-#include "CookieJar.h"
 #include "CrossOriginAccessControl.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
-#include "DocumentResourceLoader.h"
 #include "DocumentSecurityOrigin.h"
-#include "DocumentView.h"
+#include "DocumentHost.h"
+#include "ResourceRequester.h"
 #include "ElementInlines.h"
 #include "Event.h"
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "EventSender.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "HTMLImageElement.h"
 #include "HTMLNames.h"
 #include "HTMLSrcsetParser.h"
 #include "LazyLoadImageObserver.h"
 #include "LegacyRenderSVGImage.h"
-#include "LocalFrame.h"
 #include "Logging.h"
 #include "MemoryCache.h"
-#include "Page.h"
 #include "RenderImage.h"
 #include "RenderSVGImage.h"
 #include "Settings.h"
@@ -61,6 +51,15 @@
 #include <wtf/text/TextStream.h>
 
 #if ENABLE(VIDEO)
+#endif
+
+#if ENABLE(WEB_ARCHIVE) || ENABLE(MHTML) || ENABLE(QUICKLOOK_FULLSCREEN)
+#include "ArchiveResource.h"
+#include "Chrome.h"
+#include "ChromeClient.h"
+#include "DocumentLoader.h"
+#include "DocumentPage.h"
+#include "Page.h"
 #endif
 
 #if ENABLE(SPATIAL_IMAGE_CONTROLS)
@@ -118,14 +117,14 @@ static ImageEventSender& loadEventSender()
 
 static inline bool NODELETE pageIsBeingDismissed(Document& document)
 {
-    auto* frame = document.frame();
-    return frame && frame->loader().pageDismissalEventBeingDispatched() != FrameLoader::PageDismissalType::None;
+    auto* host = document.boundHost();
+    return host && host->pageIsBeingDismissed();
 }
 
 // https://html.spec.whatwg.org/multipage/images.html#updating-the-image-data:list-of-available-images
 static bool canReuseFromListOfAvailableImages(const CachedResourceRequest& request, Document& document)
 {
-    RefPtr resource = MemoryCache::singleton().resourceForRequest(request.resourceRequest(), document.page()->sessionID());
+    RefPtr resource = MemoryCache::singleton().resourceForRequest(request.resourceRequest(), document.host()->sessionID());
     if (!resource || resource->stillNeedsLoad() || resource->isPreloaded())
         return false;
 
@@ -235,7 +234,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
     }
 
     // Set up resource loading options.
-    ResourceLoaderOptions options = CachedResourceLoader::defaultCachedResourceOptions();
+    ResourceLoaderOptions options = ResourceRequester::defaultOptions();
     auto loadingForElementInShadowTree = element->isInUserAgentShadowTree() || m_elementIsUserAgentShadowRootResource;
     options.contentSecurityPolicyImposition = loadingForElementInShadowTree ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
     options.shouldEnableContentExtensionsCheck = loadingForElementInShadowTree ? ShouldEnableContentExtensionsCheck::No : ShouldEnableContentExtensionsCheck::Yes;
@@ -275,16 +274,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
     request.setInitiator(element);
 
     if (m_loadManually) {
-        Ref cachedResourceLoader = document->cachedResourceLoader();
-        bool autoLoadOtherImages = cachedResourceLoader->autoLoadImages();
-        cachedResourceLoader->setAutoLoadImages(false);
-        RefPtr page = m_element->document().page();
-        // FIXME: We shouldn't do an explicit `new` here.
-        newImage = adoptRef(*new CachedImage(WTF::move(request), page->sessionID(), &page->cookieJar()));
-        newImage->setStatus(CachedResource::Pending);
-        newImage->setLoading(true);
-        cachedResourceLoader->m_documentResources.set(newImage->url().string(), *newImage);
-        cachedResourceLoader->setAutoLoadImages(autoLoadOtherImages);
+        newImage = protect(document->resourceRequester())->createManuallyLoadedImage(WTF::move(request), document);
     } else {
 #if !LOG_DISABLED
         auto oldState = m_lazyImageLoadState;
@@ -296,7 +286,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
             }
         }
         auto imageLoading = (m_lazyImageLoadState == LazyImageLoadState::Deferred) ? ImageLoading::DeferredUntilVisible : ImageLoading::Immediate;
-        newImage = protect(document->cachedResourceLoader())->requestImage(WTF::move(request), imageLoading).value_or(nullptr);
+        newImage = protect(document->resourceRequester())->requestImage(WTF::move(request), imageLoading).value_or(nullptr);
         LOG_WITH_STREAM(LazyLoading, stream << "ImageLoader " << this << " updateFromElement " << element.get() << " - state changed from " << oldState << " to " << m_lazyImageLoadState << ", loading is " << imageLoading << " new image " << newImage.get());
     }
 
@@ -306,7 +296,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
     if (imageElement && imageElement->isMultiRepresentationHEIC()) {
         auto fallbackURL = imageElement->getURLAttribute(HTMLNames::srcAttr);
         if (!fallbackURL.isNull()) {
-            ResourceLoaderOptions fallbackOptions = CachedResourceLoader::defaultCachedResourceOptions();
+            ResourceLoaderOptions fallbackOptions = ResourceRequester::defaultOptions();
             fallbackOptions.contentSecurityPolicyImposition = loadingForElementInShadowTree ? ContentSecurityPolicyImposition::SkipPolicyCheck : ContentSecurityPolicyImposition::DoPolicyCheck;
             fallbackOptions.sameOriginDataURLFlag = SameOriginDataURLFlag::Set;
 
@@ -315,7 +305,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
             auto fallbackRequest = createPotentialAccessControlRequest(WTF::move(fallbackResourceRequest), WTF::move(fallbackOptions), document, crossOriginAttribute);
             fallbackRequest.setInitiator(*imageElement);
 
-            protect(document->cachedResourceLoader())->requestImage(WTF::move(fallbackRequest));
+            protect(document->resourceRequester())->requestImage(WTF::move(fallbackRequest));
         }
     }
 #endif

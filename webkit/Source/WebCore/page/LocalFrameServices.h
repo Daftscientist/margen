@@ -28,6 +28,16 @@ public:
     bool tabsToAllFormControls(const FocusEventData&) const final;
     bool useImageDocumentForSubframePDF() const final;
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }
+    bool webAPIStatisticsEnabled() const final;
+    void logScreenPropertyAccess(Document&, ScreenProperty) const final;
+    bool shouldApplyScreenFingerprintingProtections(Document&) const final;
+    bool isWithinResizeDebounceWindow() const final;
+    bool hasDocumentLoader() const final;
+    bool pageIsBeingDismissed() const final;
+    void prefetchDNSIfNeeded(const URL&) final;
+    void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&) final;
+    bool synthesizesAutoplayPauseEvents() const final;
+    bool requiresConsistentPrivacyQuirkForDomain(const URL&) const final;
     ~LocalFrameServices();
     void ref() const final;
     void deref() const final;
@@ -84,6 +94,9 @@ public:
     bool isInitialAboutBlank() const final;
     String referrer() const final;
     String userAgent(const URL& arg0) const final;
+    const ResourceResponse* currentDocumentResponse() const final;
+    BrowsingContext& mainFrameContext() const final;
+    bool usesPerDocumentAutoplayBehavior() const final;
     const ResourceResponse* mainResourceResponse() const final;
     String responseMIMEType() const final;
     URL responseURL() const final;
@@ -118,6 +131,7 @@ public:
     bool usesEphemeralSession() const final;
     bool canUseCredentialStorage() const final;
     CookieJar* cookieJar() const final;
+    void deleteCookie(const Document&, const URL&, const String&, CompletionHandler<void()>&&) const final;
     const URL& mainFrameURL() const final;
     bool isVisible() const final;
     VisibilityState visibilityState() const final;
@@ -171,6 +185,11 @@ public:
     Widget* screenQueryWidget() const final;
     std::optional<Widget*> localMainFrameScreenQueryWidget() const final;
     FloatSize screenSize() const final;
+    FloatRect screenAvailableRect() const final;
+    unsigned screenColorDepth() const final;
+    FloatRect visualViewportRect() const final;
+    FloatRect layoutViewportRect() const final;
+    double visualViewportScale() const final;
     std::optional<PointerCharacteristics> primaryPointingDevice() const final;
     OptionSet<PointerCharacteristics> allPointingDevices() const final;
     bool hoverSupportedByPrimaryPointingDevice() const final;

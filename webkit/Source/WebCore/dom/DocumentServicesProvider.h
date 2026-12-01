@@ -20,6 +20,8 @@ namespace WebCore {
 
 
 class ScriptExecutionContext; class ResourceRequest;
+enum class MSOListQuirks : bool;
+class DocumentFragment; class Element;
 class PasteboardContext; class DocumentWriter; class LocalFrame; class LocalDOMWindow;
 class StyleEnvironment; class AXNotificationSink; class Document; class DocumentEditing; class DocumentHost; class ResourceRequester; class WindowServices;
 class DocumentServicesProvider {
@@ -32,6 +34,8 @@ public:
     virtual void removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest&) = 0;
     virtual std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) = 0;
 
+    virtual String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) = 0;
+
     virtual DocumentHost* hostForFrame(LocalFrame*) const = 0;
     virtual WindowServices& servicesForWindow(LocalDOMWindow&) const = 0;
     virtual void allowHighPrecisionTime() = 0;
@@ -39,6 +43,9 @@ public:
     virtual String decodeDocumentBytes(DocumentWriter&, std::span<const uint8_t>) = 0;
     virtual String flushDocumentBytes(DocumentWriter&) = 0;
 
+    // The integrated runtime installs its lazy bootstrap without constructing a
+    // Page. Sanitization can therefore be the first operation to need a Page.
+    static void registerMarkupProviderInitializer(void (*)());
     static void requestHighPrecisionTime();
     static DocumentServicesProvider& current();          // registered provider, or the null provider
     static void registerProvider(DocumentServicesProvider&); // Page::Page calls this once (std::once_flag)

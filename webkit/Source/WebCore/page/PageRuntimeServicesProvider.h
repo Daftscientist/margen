@@ -3,6 +3,11 @@
 #pragma once
 #include <WebCore/DocumentServicesProvider.h>
 namespace WebCore {
+class Page;
+class PageConfiguration;
+Ref<Page> createPageForSanitizingWebContent(Document* destinationDocument);
+Ref<Page> createPageForSanitizingWebContent(Document* destinationDocument, std::optional<PageConfiguration>&&);
+
 class PageRuntimeServicesProvider final : public DocumentServicesProvider {
 public:
     DocumentHost* hostForFrame(LocalFrame*) const final;
@@ -18,6 +23,7 @@ public:
     Ref<ResourceRequester> createResourceRequester(Document&, DocumentHost*) final;
     RefPtr<WindowServices> createWindow(Document&) final;
     void removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest&) final;
+    String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) final;
     std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) final;
 };
 }

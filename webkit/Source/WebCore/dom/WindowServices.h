@@ -16,6 +16,7 @@
 
 namespace WebCore {
 
+class DocumentHost;
 class Document; class Event; class FloatSize; struct ScrollToOptions;
 enum class ScrollClamping : bool;
 enum class ScrollSnapPointSelectionMethod : uint8_t;
@@ -37,6 +38,10 @@ class WindowServices : public WTF::AbstractRefCounted {
 public:
     virtual ~WindowServices() = default;
     virtual EventView& eventView() = 0;
+    // Match LocalDOMWindowProperty::window()->document()/frame() directly,
+    // including cached windows and the frame/page detach interval.
+    virtual Document* documentForWindowProperty() const = 0;
+    virtual DocumentHost* hostForWindowProperty() const = 0;
     virtual LocalDOMWindow* localDOMWindow() = 0; // Opaque compatibility projection.
     virtual EventTarget& eventTarget() = 0;                         // the window as an event target (dispatch, listeners)
     virtual void dispatchLoadEvent() = 0;

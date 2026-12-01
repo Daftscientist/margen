@@ -43,6 +43,7 @@ class ContainerNode;
 class Document;
 class Element;
 class FrameView;
+class BrowsingContext;
 class IntersectionObserverEntry;
 
 struct IntersectionObserverRegistration {
@@ -113,7 +114,7 @@ public:
     void rootDestroyed();
 
     enum class NeedNotify : bool { No, Yes };
-    NeedNotify updateObservations(const Frame&);
+    NeedNotify updateObservations(const BrowsingContext&);
 
     std::optional<ReducedResolutionSeconds> nowTimestamp() const;
 

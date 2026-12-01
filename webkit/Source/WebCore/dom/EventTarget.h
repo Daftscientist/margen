@@ -42,6 +42,8 @@
 
 namespace WebCore {
 
+class WindowServices;
+
 enum class EventTargetInterfaceType : uint8_t;
 class EventTarget;
 template<typename> class ExceptionOr;
@@ -82,6 +84,8 @@ public:
 
     virtual enum EventTargetInterfaceType NODELETE eventTargetInterface() const = 0;
     virtual ScriptExecutionContext* scriptExecutionContext() const = 0;
+    virtual bool isLocalWindowEventTarget() const { return false; }
+    virtual WindowServices* windowServicesForProperty() { return nullptr; }
 
     virtual bool NODELETE isPaymentRequest() const;
 
