@@ -522,6 +522,7 @@ dom/DocumentSharedObjectPool.cpp
 dom/DocumentTouch.cpp @no-unify-when(bundle<=8)
 dom/DocumentType.cpp
 dom/DragEvent.cpp
+dom/EditableRootWalk.cpp
 dom/Element.cpp @header:RenderStyleGetters
 dom/ElementData.cpp
 dom/ElementRareData.cpp

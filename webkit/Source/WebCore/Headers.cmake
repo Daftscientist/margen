@@ -39,6 +39,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DocumentInteraction.h
     dom/DocumentEditing.h
     dom/AXNotificationSink.h
+    dom/EditableRootWalk.h
     dom/WindowServices.h
     dom/BrowsingContext.h
     dom/DocumentServicesProvider.h
