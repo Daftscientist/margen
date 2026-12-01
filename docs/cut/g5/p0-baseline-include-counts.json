@@ -1,0 +1,22 @@
+{
+  "rendering": {
+    "objects": 32,
+    "sources": 253,
+    "objects_with_runtime": 0,
+    "runtime_pairs": 0,
+    "runtime_headers": 0,
+    "objects_with_backend": 32,
+    "backend_pairs": 510,
+    "backend_headers": 44
+  },
+  "layout": {
+    "objects": 11,
+    "sources": 86,
+    "objects_with_runtime": 0,
+    "runtime_pairs": 0,
+    "runtime_headers": 0,
+    "objects_with_backend": 11,
+    "backend_pairs": 77,
+    "backend_headers": 26
+  }
+}

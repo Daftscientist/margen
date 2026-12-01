@@ -1,0 +1,66 @@
+
+## R — final paths and stage/source manifests (late; about half a day)
+
+Start/dependencies: all G5 source packages merged, G1 Z-C/Z-D merged, G2 R merged. G2 Z can still be closing while R reconciles; native extraction verification waits for G2 Z.
+
+Own: final reconciliation of docs/cut/G5-ownership.tsv, G5-native-rendertree.sources and G5-native-boxlayout.sources (ownership transfers from P0 after source packages finish), new docs/cut/g5/r-results.md and r-wiring.txt. Rename-only fixes in G5-owned sources are permitted only after the prior package has merged. No concurrent ownership with a still-running source package; do not move G2/G4/G6 files.
+
+Steps: collect each package's stages.tsv; check every compiled TU/body has exactly one stage and no duplicate native owner. Reconcile G1/G2 relocation names. Confirm every legacy algorithm moved under layout/algorithms and every extracted paint body under paint/g5; any remaining mixed body returns to its source owner. Preserve include basenames/ABI; lead applies Sources.txt/Headers/CMake/layers entries in one window and reconfigures. This is classification/relocation, not a new round of shared behavioral edits.
+
+Verification: six targets, quick and full, G1/G2 gates, G5 report plus per-TU scans; seam sets unchanged by pure moves and zero unclassified files. No crate isolation claim yet.
+
+## N1 — rendertree native crate (late; about half a day)
+
+Start/dependencies: R, G1 complete, G2 complete, G3/G4 native APIs/lower crates ready, G6 font/image bridge sources, G4 P7 style/theme metrics and G6 rendering-metrics adapter and uniquely owned support crates ready. Can prepare its directory alongside N2 after these source prerequisites; it does not wait for G6 paintlist.
+
+Own: crates/rendertree/**, scripts/native/rendertree.{sources,flags}, new docs/cut/g5/n1-{results.md,wiring.txt}. Lead owns workspace Cargo and vendor-script edits. No engine source edits: escaped lower/upper edges go to the corresponding owner.
+
+Steps: implement P0's opaque C ABI, meaningful Rust tree/types/error/lifetime API and examples; vendor only R's native manifest through extract-native.py, excluding support implementation already built once by legal Cargo dependencies. Consume dependency links metadata; no repo/engine-build include path. Cover creation, renderer families, applied-style update, traversal/geometry-state inspection and destruction without Page/layout/paint; missing layout is an explicit capability state. Contract checks exercise registration and teardown; do not substitute a neutral Rust-only model for the native renderer tree.
+
+Verification: cargo test --release -p rendertree; full native/header gate for core (P=B=L=0, including defined/unresolved/init references); scripts/check-isolation.sh rendertree <exact P+B+L+compose regex> <all legal transitive workspace deps>; g5-audit-isolation.py validates the actual current test binaries and archive/library list. Record native/total bytes and sizes. Six integrated targets, quick/full/F01-F28 still green. N1 must merge before N2's final linked verification.
+
+## N2 — boxlayout native crate (late; about half a day)
+
+Start/dependencies: same source/lower/bridge prerequisites as N1. Its C ABI is already fixed by P0, so implementation can proceed in a separate directory alongside N1; final build/link/test and merge require N1 on origin/rust-workspace.
+
+Own: crates/boxlayout/**, scripts/native/boxlayout.{sources,flags}, new docs/cut/g5/n2-{results.md,wiring.txt}. Lead owns workspace/build metadata. No N1 or renderer-family edits.
+
+Steps: implement explicit attach/run/read-results/detach using rendertree handles, viewport/style/resource facts and boxlayout-owned state. Vendor only R's boxlayout manifest and consume rendertree/support link metadata, with no duplicated renderer implementation. Expose meaningful typed geometry/results in Rust. Exercise block/inline/flex/grid/table, fragmented and SVG geometry, mutations/relayout and teardown without any painting or Page. Preserve fixed-point layout values; do not round through a different algorithm in the wrapper.
+
+Verification: cargo test --release -p boxlayout; core remains P=B=L=0, boxlayout P=B=0; dependency graph has only boxlayout -> rendertree. Run check-isolation.sh boxlayout <exact P+B+compose regex> <all legal deps> and current-artifact audit, with no engine tree/build. Record owned and total bytes, sources, external libraries and baseline-vs-native geometry evidence. Six targets and quick/full/F01-F28 green after merging N1.
+
+## Z — closing proof and integrated handoff (last; about half a day)
+
+Dependencies: P0, all 28 source packages, R, N1, N2; G1/G2 complete, G3/G4 lower boundaries complete; G6 required bridge/leaf changes merged; G7 animation ownership agreed. No dependency on G6's completed paintlist/pixpaint crate builds. G6 can consume these G5 crate outputs.
+
+Own: docs/cut/G5-design.md and G5-packages.md final evidence appendices (after P0), docs/cut/g5/z-results.md/z-wiring.txt, G5 gate tooling final fixes only. Lead applies CUT-PLAN/ARCHITECTURE/layers/check-quick/workspace changes. Behavioral defects go to their exclusive source owner; do not silently acquire other gates' directories.
+
+Steps: remove every temporary direct upper fallback, concrete attachment accessor or compatibility path left in native-stage files; classify every new surviving cut and close it with its owner. Run strict g5-gate.sh and both isolation checks, independent native stage examples, six integrated targets, quick/full/viewer/phase1, G1 plumbing and F01-F28. Golden unchanged or grown, 0 lost. Record the measured table before/after, per-stage owned/total bytes, gate counts, crate source manifests and check-isolation output in CUT-PLAN through the lead. Lead wires strict G5 into check-quick in its serialized integration window.
+
+Give G6 the exact paint/g5 source manifest and adapter contracts, and G7 the typed stage pipeline/attachment/error/lifetime API and geometry comparison cases. G7 must still prove full end-to-end crate-pipeline parity using the same golden pass lists. No wrong edge is called integral or solved by merging crates.
+
+## Cross-gate collision risks
+
+| Files / area | Exclusive owner and required scheduling |
+|---|---|
+| dom/{Document,Node,Element,RendererHandle,computed-style handle} and html/ element factories; SVG DOM/extension code | G3. A1/A2/renderer families change only their rendering-side implementations. Any lower-handle change is a G3/P0 contract request. Do not invent a second renderer handle. |
+| style/{StyleResolver,StyleAdjuster,StyleTreeResolver,StyleBuilderState,StyleAnchorPositionEvaluator,StyleComputedStyle*}, style/values/images/** and css query evaluators | G4, with open G2 P1/P5 files still reserved to G2 until it closes. G5 consumes computed styles/facts and sends exact caller/API requests to these owners. The 49 G4-attributed measured cuts are not G5 permission to edit style/. |
+| rendering/updating/RenderTreeUpdater* vs RenderTreeBuilder*/RenderTreePosition* | G4 P11 owns the six updater files and compose traversal; G5 U owns the 24 builder/position files and renderer construction/normalization. This matches the newly available G4 design. No directory-wide ownership grant. |
+| rendering/style/** (22 current files) | G2 R owns lower value relocation. G5 excludes it from editing and waits for final paths at R. |
+| rendering/{RenderObject,RenderElement,RenderBox*,RenderBlock*,RenderInline,RenderText*,RenderView,LocalFrameViewBase,FrameViewHost} | Named G5 packages. G3/G4 should consume their interfaces and request changes; no concurrent edits to those headers. P0's new contracts avoid needing another agent's unmerged member additions. |
+| rendering/{RenderLayer*,RenderTheme*,*Painter*,PaintInfo*,GlyphDisplayListCache*,AccessibilityRegionContext,RenderViewTransitionCapture}; layout/integration/inline/InlineContentPainter; SVGTextBoxPainter | Exact split in ownership.tsv: H/Q/V own mixed layer/model files; G6 owns pure painter/backing/compositor files; G4 P7 first owns active RenderTheme/Adwaita/PlatformRenderTheme style extraction, then hands those exact files to G6 for any later paint split. G5 owns its new paint/g5/<pkg> extraction files until merge; G6 consumes them read-only while building its own backend split. |
+| layout/** | L1/L2/L3 own algorithms/integration; G6 alone owns InlineContentPainter. G4 moves renderer facts out of style, not layout algorithms into style. Any G4 layout-source ownership proposal must be reconciled before implementation. |
+| platform/graphics/{FontCascade,FontCascadeCache,FontCascadeFonts,TextShapingResultAndDisplayList,Image,BitmapImage*,ImageFrame*,NativeImage*,ImageBuffer*,GraphicsContext*}; platform/image-decoders/** | G6 bridge/leaf owner, including draw/cache splits and unique native support. G5 source packages consume the contracts. G6's shared platform work cannot wait for the G5 final gate. |
+| loader/cache/CachedImage*, resource handles and related Style::Image adapters | G2 owns until its closing gate; subsequent metadata/drawable bridge needs an explicit G6 exclusive window, with G4 handling style-owned files. No G5 edit here. |
+| page/{LocalFrameView,LocalFrameServices,FrameViewServices,PageRuntimeServicesProvider}, page SVG image/CORS/security files | G1 Z-C/Z-D first, then G7/runtime owner. G5 uses existing G1 interfaces and new upper adapters; no page/ edits in parallel source packages. |
+| animation/KeyframeEffect.cpp and accelerated animation adapters | Proposed G7 runtime extension ownership; agree with G3/G4. Keep two measured GraphicsLayerAnimation constructions out of the lower closures. |
+| Sources.txt, Headers.cmake, all shared CMake/Cargo/vendor/layers/gate wiring | Lead alone. Package-owned wiring.txt files are applied in short serialized windows; no simultaneous per-hunk editing. |
+| G1 Z-D's newly relocated rendering/InteractionRegion.h, InlineRunAndOffset.h, RenderedPosition.* | G1 Z-D until merged; then P0 assigns them as lower geometry vs layout implementation based on their actual closure. They are not silently included in a G5 wildcard. |
+
+G4 handoff details (reviewed against its 2026-12-01 design): G4 P2/P4/P6/P8/P10 creates new render facts/anchor/inline/image/grid adapter TUs. Reserve those exact new paths to G4 while it extracts them; G5 R classifies their output bodies, and the G5 consumer owners apply the API changes. Intrinsic/used image sizing needed without painting must be available as lower metadata or boxlayout algorithms. Do not have a G5 renderer/layout TU call compose/StyleImageRenderer directly: that would add a new upward dependency. Drawing/SVG-mask/filter realization goes behind the paint client; natural/used size facts retain a backend-free path. This contract split must be agreed in P0 with G4 P8.
+
+## Lead decision checklist
+
+Recommendations and rationale are in G5-design section 7. Resolve early: typed dispatcher/native ABI contract, the exact G3/G4/G6 file matrix, mandatory G6 font/image/control-metrics cuts and leaf/shared native ownership, animation/runtime ownership, and numerical budgets based on the legal lower closures. Source work can proceed after P0 while late dependencies merge; final G5 cannot waive any of them.
+
+Ready briefs: ~/briefs/g5-p0.md and ~/briefs/g5-<source-package>.md. Each is generated with its exact owned-file list and the COMMON SETUP copied from ~/briefs/p3.md, branch/worktree names changed to g5-<pkg>, plus G5-specific overrides. Worktrees are created by the lead from origin/rust-workspace; this design task creates none.

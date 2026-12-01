@@ -1,0 +1,145 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#pragma once
+
+#include <cstdint>
+#include <memory>
+#include <type_traits>
+#include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
+#include <wtf/CanMakeWeakPtr.h>
+#include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
+#include <wtf/WeakPtr.h>
+
+namespace WebCore {
+class Document;
+class RenderObject;
+class LayoutAttachment;
+class RenderLayoutClient;
+class RenderPaintClient;
+class RenderCompositingClient;
+class RenderInvalidationClient;
+class RenderControlMetrics;
+
+enum class RenderStageStatus : uint8_t {
+    Ok, MissingLayout, MissingPaint, MissingCompositing, MissingInvalidation,
+    MissingControlMetrics, NeedsLayout, Busy, Detached, InvalidArgument
+};
+enum class RenderStageKind : uint8_t { Layout, Paint, Compositing, Invalidation, ControlMetrics };
+
+// Family interfaces derive from this and add exact, typed operations in their
+// package header. RefPtr destruction must dispatch virtually into the owner.
+class RenderStageClient : public AbstractRefCountedAndCanMakeWeakPtr<RenderStageClient> {
+public:
+    virtual ~RenderStageClient() = default;
+};
+
+template<typename Family> inline constexpr uint8_t renderStageFamilyKey = 0;
+class RenderStageServices;
+template<typename Family> class RenderStageFamilyHandle {
+public:
+    RenderStageFamilyHandle(RenderStageServices&, Family*);
+    Family* get() const;
+    Family* operator->() const { auto* client = get(); RELEASE_ASSERT(client); return client; }
+    explicit operator bool() const { return get(); }
+private:
+    WeakPtr<RenderStageServices> m_services;
+    RefPtr<Family> m_family;
+};
+
+class RenderStageServices final : public RefCounted<RenderStageServices>, public CanMakeWeakPtr<RenderStageServices> {
+public:
+    static Ref<RenderStageServices> create();
+    ~RenderStageServices();
+    RenderStageStatus installLayout(Ref<RenderLayoutClient>&&);
+    RenderStageStatus installPaint(Ref<RenderPaintClient>&&);
+    RenderStageStatus installCompositing(Ref<RenderCompositingClient>&&);
+    RenderStageStatus installInvalidation(Ref<RenderInvalidationClient>&&);
+    RenderStageStatus installControlMetrics(Ref<RenderControlMetrics>&&);
+    RenderLayoutClient* layout() const;
+    RenderPaintClient* paint() const;
+    RenderCompositingClient* compositing() const;
+    RenderInvalidationClient* invalidation() const;
+    RenderControlMetrics* controlMetrics() const;
+    RenderStageStatus require(RenderStageKind) const;
+
+    template<typename Family> RenderStageStatus installFamily(Ref<Family>&& family)
+    {
+        static_assert(std::is_base_of_v<RenderStageClient, Family>);
+        return installFamilyImpl(&renderStageFamilyKey<Family>, std::move(family));
+    }
+    // Bind once at renderer creation. Cache the typed handle and a weak context;
+    // execution checks isActive(), then calls the family directly (no lookup).
+    template<typename Family> RenderStageFamilyHandle<Family> family()
+    {
+        static_assert(std::is_base_of_v<RenderStageClient, Family>);
+        return { *this, static_cast<Family*>(familyImpl(&renderStageFamilyKey<Family>)) };
+    }
+    bool isActive() const;
+    bool isExecuting() const;
+    RenderStageStatus beginExecution(RenderStageKind);
+    void endExecution();
+    RenderStageStatus attachRenderer(RenderObject&);
+    void detachRenderer(RenderObject&);
+    RenderStageStatus attachLayout(RenderObject&, Ref<LayoutAttachment>&&);
+    LayoutAttachment* layoutAttachment(const RenderObject&) const;
+    void detachLayout(RenderObject&);
+    // Owner calls shutdown before its Document/tree dies. Idempotent. Removes
+    // lookups first, then callbacks/attachments, then clients and family tables.
+    void shutdown();
+private:
+    RenderStageServices();
+    RenderStageStatus installFamilyImpl(const void* typeKey, Ref<RenderStageClient>&&);
+    RenderStageClient* familyImpl(const void* typeKey) const;
+    class State;
+    std::unique_ptr<State> m_state;
+};
+
+template<typename Family> RenderStageFamilyHandle<Family>::RenderStageFamilyHandle(RenderStageServices& services, Family* family)
+    : m_services(services), m_family(family) { }
+template<typename Family> Family* RenderStageFamilyHandle<Family>::get() const
+{ return m_services && m_services->isActive() ? m_family.get() : nullptr; }
+
+// These RAII bindings own no renderer or Document reference. Their lifetimes
+// must end before those identities die. No A1/A2/V member is needed to use them.
+class RenderTreeStageScope final {
+public:
+    RenderTreeStageScope(Document&, Ref<RenderStageServices>&&);
+    ~RenderTreeStageScope();
+    RenderTreeStageScope(const RenderTreeStageScope&) = delete;
+    RenderTreeStageScope& operator=(const RenderTreeStageScope&) = delete;
+    RenderStageServices& services() const { return m_services.get(); }
+private:
+    Document* m_document;
+    Ref<RenderStageServices> m_services;
+};
+class RenderStageRendererBinding final {
+public:
+    RenderStageRendererBinding(RenderStageServices&, RenderObject&);
+    ~RenderStageRendererBinding();
+    RenderStageRendererBinding(const RenderStageRendererBinding&) = delete;
+    RenderStageRendererBinding& operator=(const RenderStageRendererBinding&) = delete;
+private:
+    WeakPtr<RenderStageServices> m_services;
+    RenderObject* m_renderer;
+};
+class RenderStageExecutionScope final {
+public:
+    RenderStageExecutionScope(RenderStageServices&, RenderStageKind);
+    ~RenderStageExecutionScope();
+    RenderStageExecutionScope(const RenderStageExecutionScope&) = delete;
+    RenderStageExecutionScope& operator=(const RenderStageExecutionScope&) = delete;
+    RenderStageStatus status() const { return m_status; }
+private:
+    Ref<RenderStageServices> m_services;
+    RenderStageStatus m_status;
+};
+RenderStageServices* renderStageServices(const Document&);
+RenderStageServices* renderStageServices(const RenderObject&);
+
+// Only the upper registrar registers installers. Native callers create a bare
+// context and explicitly attach services. Each installer creates per-tree state.
+using IntegratedRenderStageInstaller = void (*)(RenderStageServices&, Document&);
+void registerIntegratedRenderStageInstaller(IntegratedRenderStageInstaller);
+Ref<RenderStageServices> createIntegratedRenderStageServices(Document&);
+} // namespace WebCore
