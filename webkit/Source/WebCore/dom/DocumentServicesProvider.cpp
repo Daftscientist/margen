@@ -188,6 +188,8 @@ public:
     }
     std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) final { return makeUnique<NullPasteboardContext>(); }
     RefPtr<WindowServices> createWindow(Document&) final { return nullptr; }
+    // The standalone DOM provider has no resource cache.
+    void removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest&) final { }
     String sanitizeMarkup(const String& markup, Document* document, MSOListQuirks quirks, NOESCAPE const Function<void(DocumentFragment&)>& fragmentSanitizer, NOESCAPE const Function<void(Element&)>& postLayoutSanitizer) final
     {
         // A DOM-only build cannot create the staging Page. Never silently

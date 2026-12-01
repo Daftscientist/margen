@@ -54,22 +54,14 @@
 #include "HTMLDocument.h"
 
 #include "CSSPropertyNames.h"
-#include "CookieJar.h"
-#include "DocumentLoader.h"
 #include "DocumentQuirks.h"
 #include "DocumentSettingsValues.h"
 #include "DocumentType.h"
-#include "FocusController.h"
-#include "FrameLoader.h"
-#include "FrameTree.h"
 #include "HTMLBodyElement.h"
 #include "HTMLDocumentParser.h"
 #include "HTMLElementFactory.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "StyleResolver.h"
 #include <wtf/RobinHoodHashSet.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -81,15 +73,8 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLDocument);
 
 using namespace HTMLNames;
 
-Ref<HTMLDocument> HTMLDocument::createSynthesizedDocument(LocalFrame& frame, const URL& url)
-{
-    auto document = adoptRef(*new HTMLDocument(&frame, frame.settings(), url, { }, { DocumentClass::HTML }, { ConstructionFlag::Synthesized }));
-    document->addToContextsMap();
-    return document;
-}
-
-HTMLDocument::HTMLDocument(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier, DocumentClasses documentClasses, OptionSet<ConstructionFlag> constructionFlags)
-    : Document(frame, settings, url, documentClasses | DocumentClasses(DocumentClass::HTML), constructionFlags, documentIdentifier)
+HTMLDocument::HTMLDocument(HostConstruction tag, DocumentHost* host, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> documentIdentifier, DocumentClasses documentClasses, OptionSet<ConstructionFlag> constructionFlags)
+    : Document(tag, host, settings, url, documentClasses | DocumentClasses(DocumentClass::HTML), constructionFlags, documentIdentifier)
 {
     clearXMLVersion();
 }

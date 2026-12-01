@@ -27,7 +27,7 @@
 #include "config.h"
 #include "HTMLOptionElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "ElementAncestorIteratorInlines.h"
@@ -495,7 +495,7 @@ void HTMLOptionElement::setSelectedState(bool selected, AllowStyleInvalidation a
 
     m_isSelected = selected;
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->onSelectedOptionChanged(*this);
 }
 

@@ -29,7 +29,6 @@
 #include "HTMLMapElement.h"
 #include "HTMLParserIdioms.h"
 #include "HitTestResult.h"
-#include "LocalFrame.h"
 #include "NodeName.h"
 #include "Path.h"
 #include "RenderImage.h"

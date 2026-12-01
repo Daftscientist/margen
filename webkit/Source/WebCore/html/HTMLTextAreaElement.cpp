@@ -26,22 +26,16 @@
 #include "config.h"
 #include "HTMLTextAreaElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
 #include "CSSValueKeywords.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "DOMFormData.h"
-#include "DocumentView.h"
-#include "Editor.h"
 #include "ElementInlines.h"
 #include "Event.h"
 #include "EventNames.h"
 #include "FormController.h"
-#include "FrameSelection.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
-#include "LocalFrame.h"
 #include "LocalizedStrings.h"
 #include "NodeName.h"
 #include "RenderObjectInlines.h"
@@ -56,6 +50,10 @@
 #include <wtf/Ref.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
+
+#include "DocumentEditing.h"
+
+#include "DocumentUIClient.h"
 
 namespace WebCore {
 
@@ -264,8 +262,8 @@ void HTMLTextAreaElement::subtreeHasChanged()
 
     setChangedSinceLastFormControlChangeEvent(true);
 
-    if (RefPtr frame = document().frame())
-        protect(frame->editor())->textDidChangeInTextArea(*this);
+    if (RefPtr host = document().boundHost())
+        document().editing().textDidChangeInTextArea(*this);
     // When typing in a textarea, childrenChanged is not called, so we need to force the directionality check.
     if (selfOrPrecedingNodesAffectDirAuto())
         updateEffectiveTextDirection();
@@ -289,7 +287,7 @@ void HTMLTextAreaElement::handleBeforeTextInsertedEvent(BeforeTextInsertedEvent&
     // If the text field has no focus, we don't need to take account of the
     // selection length. The selection is the source of text drag-and-drop in
     // that case, and nothing in the text field will be removed.
-    auto selectionRange = focused() ? document().frame()->selection().selection().toNormalizedRange() : std::nullopt;
+    auto selectionRange = focused() ? document().editing().selection().toNormalizedRange() : std::nullopt;
     unsigned selectionLength = selectionRange ? computeLengthForAPIValue(plainText(*selectionRange)) : 0;
     ASSERT(currentLength >= selectionLength);
     unsigned baseLength = currentLength - selectionLength;
@@ -405,12 +403,12 @@ void HTMLTextAreaElement::setValueCommon(const String& newValue, TextFieldEventB
 
     setTextAsOfLastFormControlChangeEvent(String(normalizedValue));
 
-    if (CheckedPtr cache = document->existingAXObjectCache())
+    if (CheckedPtr cache = document->axSink())
         cache->valueChanged(*this);
 
     if (eventBehavior == DispatchNoEvent && !valueWasEmpty && normalizedValue.isEmpty()) {
-        if (RefPtr page = document->page())
-            page->chrome().client().didProgrammaticallyClearTextFormControl(*this);
+        if (RefPtr pageHost = document->pageHost())
+            pageHost->uiClient().didProgrammaticallyClearTextFormControl(*this);
     }
 }
 

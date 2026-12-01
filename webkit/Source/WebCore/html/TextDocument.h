@@ -42,6 +42,7 @@ public:
 
 private:
     TextDocument(LocalFrame*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>);
+    TextDocument(HostConstruction, DocumentHost*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>);
     
     Ref<DocumentParser> createParser() override;
 };

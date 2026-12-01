@@ -30,14 +30,12 @@
 #include "config.h"
 #include "ValidatedFormListedElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentPage.h"
+#include "DocumentUIClient.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "Event.h"
-#include "EventHandler.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
 #include "FormAssociatedElement.h"
 #include "FormController.h"
 #include "HTMLDataListElement.h"
@@ -45,8 +43,6 @@
 #include "HTMLFormElement.h"
 #include "HTMLLegendElement.h"
 #include "HTMLParserIdioms.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "NodeDocument.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderElement.h"
@@ -103,7 +99,7 @@ bool ValidatedFormListedElement::computeWillValidate() const
 void ValidatedFormListedElement::updateVisibleValidationMessage(Ref<HTMLElement> validationAnchor)
 {
     Ref element = asHTMLElement();
-    if (!element->document().page() || !element->isConnected())
+    if (!element->document().pageHost() || !element->isConnected())
         return;
     String message;
     if (element->renderer() && willValidate())
@@ -176,14 +172,14 @@ void ValidatedFormListedElement::focusAndShowValidationMessage(Ref<HTMLElement> 
     // focus() will scroll the element into view and this scroll may happen asynchronously.
     // Because scrolling the view hides the validation message, we need to show the validation
     // message asynchronously as well.
-    if (RefPtr page = validationAnchor->document().page())
-        page->scheduleValidationMessageUpdate(*this, validationAnchor);
+    if (RefPtr host = validationAnchor->document().pageHost())
+        host->uiClient().scheduleValidationMessageUpdate(*this, validationAnchor);
 }
 
 void ValidatedFormListedElement::reportNonFocusableControlError()
 {
     Ref document = asHTMLElement().document();
-    if (document->frame()) {
+    if (document->boundHost()) {
         auto message = makeString("An invalid form control with name='"_s, name(), "' is not focusable."_s);
         document->addConsoleMessage(MessageSource::Rendering, MessageLevel::Error, message);
     }
@@ -283,7 +279,7 @@ void ValidatedFormListedElement::updateValidity()
             }
         }
 
-        if (CheckedPtr cache = protect(element)->document().existingAXObjectCache())
+        if (CheckedPtr cache = protect(element)->document().axSink())
             cache->onValidityChange(element);
     }
 

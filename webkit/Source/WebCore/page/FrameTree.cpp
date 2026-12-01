@@ -600,38 +600,6 @@ AtomString FrameTree::uniqueName() const
     return nullAtom();
 }
 
-ASCIILiteral blankTargetFrameName()
-{
-    return "_blank"_s;
-}
-
-// FIXME: Is it important to have this? Can't we just use the empty string everywhere this is used, instead?
-ASCIILiteral selfTargetFrameName()
-{
-    return "_self"_s;
-}
-
-bool isBlankTargetFrameName(StringView name)
-{
-    return equalIgnoringASCIICase(name, "_blank"_s);
-}
-
-bool isParentTargetFrameName(StringView name)
-{
-    return equalIgnoringASCIICase(name, "_parent"_s);
-}
-
-bool isSelfTargetFrameName(StringView name)
-{
-    // FIXME: Some day we should remove _current, which is not part of the HTML specification.
-    return name.isEmpty() || equalIgnoringASCIICase(name, "_self"_s) || name == "_current"_s;
-}
-
-bool isTopTargetFrameName(StringView name)
-{
-    return equalIgnoringASCIICase(name, "_top"_s);
-}
-
 } // namespace WebCore
 
 #ifndef NDEBUG

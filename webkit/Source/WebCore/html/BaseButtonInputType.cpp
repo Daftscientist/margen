@@ -32,7 +32,7 @@
 #include "config.h"
 #include "BaseButtonInputType.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "NodeDocument.h"
@@ -74,7 +74,7 @@ void BaseButtonInputType::setValue(const String& sanitizedValue, bool, TextField
     ASSERT(element);
     element->setAttributeWithoutSynchronization(valueAttr, AtomString { sanitizedValue });
 
-    if (CheckedPtr cache = protect(element->document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(element->document())->axSink())
         cache->valueChanged(*element);
 }
 

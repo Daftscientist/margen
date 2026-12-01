@@ -27,11 +27,8 @@
 #include "CSSSerializationContext.h"
 #include "CSSValueKeywords.h"
 #include "CachedImage.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
-#include "Editor.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementInlinesLight.h"
 #include "ElementRareData.h"
@@ -47,14 +44,12 @@
 #include "HTMLSourceElement.h"
 #include "HTMLSrcsetParser.h"
 #include "LazyLoadImageObserver.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MIMETypeRegistry.h"
 #include "MediaQueryEvaluator.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
 #include "NodeTraversal.h"
-#include "Page.h"
 #include "PlatformMouseEvent.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -63,10 +58,9 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SizesAttributeParser.h"
+#include "StyleEnvironment.h"
 #include "StyleZoomPrimitivesInlines.h"
 #include <wtf/TZoneMallocInlines.h>
-#include "DocumentPage.h"
-#include "FrameDestructionObserverInlines.h"
 #include <wtf/text/StringBuilder.h>
 
 #if ENABLE(SERVICE_CONTROLS)
@@ -75,6 +69,11 @@
 
 #if ENABLE(SPATIAL_IMAGE_CONTROLS)
 #include "SpatialImageControls.h"
+#endif
+
+#if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
+#include "DocumentPage.h"
+#include "Page.h"
 #endif
 
 namespace WebCore {
@@ -893,7 +892,7 @@ Image* HTMLImageElement::image() const
 bool HTMLImageElement::allowsAnimation() const
 {
     if (RefPtr image = this->image())
-        return image->allowsAnimation().value_or(document().page() ? document().page()->imageAnimationEnabled() : false);
+        return image->allowsAnimation().value_or(document().pageHost() ? document().pageHost()->styleEnvironment().imageAnimationEnabled() : false);
     return false;
 }
 

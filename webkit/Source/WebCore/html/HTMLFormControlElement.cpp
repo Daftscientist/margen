@@ -25,26 +25,22 @@
 #include "config.h"
 #include "HTMLFormControlElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "Autofill.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentInteraction.h"
 #include "DocumentQuirks.h"
 #include "ElementInlines.h"
 #include "Event.h"
-#include "EventHandler.h"
 #include "EventNames.h"
 #include "FormAssociatedElement.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLButtonElement.h"
 #include "HTMLFormElement.h"
 #include "HTMLInputElement.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include "PopoverData.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderBox.h"
 #include "RenderTheme.h"
-#include "ScriptTrackingPrivacyCategory.h"
 #include "SelectionRestorationMode.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -80,7 +76,7 @@ String HTMLFormControlElement::formEnctype() const
     const AtomString& formEnctypeAttr = attributeWithoutSynchronization(formenctypeAttr);
     if (formEnctypeAttr.isNull())
         return emptyString();
-    return FormSubmission::Attributes::parseEncodingType(formEnctypeAttr);
+    return FormSubmissionAttributes::parseEncodingType(formEnctypeAttr);
 }
 
 String HTMLFormControlElement::formMethod() const
@@ -88,7 +84,7 @@ String HTMLFormControlElement::formMethod() const
     auto& formMethodAttr = attributeWithoutSynchronization(formmethodAttr);
     if (formMethodAttr.isNull())
         return emptyString();
-    return FormSubmission::Attributes::methodString(FormSubmission::Attributes::parseMethodType(formMethodAttr));
+    return FormSubmissionAttributes::methodString(FormSubmissionAttributes::parseMethodType(formMethodAttr));
 }
 
 bool HTMLFormControlElement::formNoValidate() const
@@ -222,8 +218,8 @@ bool HTMLFormControlElement::isKeyboardFocusable(const FocusEventData& focusEven
     if (!!tabIndexSetExplicitly())
         return Element::isKeyboardFocusable(focusEventData);
     return isFocusable()
-        && document().frame()
-        && document().frame()->eventHandler().tabsToAllFormControls(focusEventData);
+        && document().boundHost()
+        && document().boundHost()->interaction().tabsToAllFormControls(focusEventData);
 }
 
 bool HTMLFormControlElement::isMouseFocusable() const

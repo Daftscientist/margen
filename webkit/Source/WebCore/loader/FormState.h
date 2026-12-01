@@ -29,6 +29,7 @@
 #pragma once
 
 #include <WebCore/FrameDestructionObserver.h>
+#include "FormSubmissionAttributes.h"
 #include <wtf/WeakPtr.h>
 #include <wtf/text/WTFString.h>
 
@@ -39,9 +40,7 @@ class HTMLElement;
 class HTMLFormControlElement;
 class HTMLFormElement;
 
-enum FormSubmissionTrigger { SubmittedByJavaScript, NotSubmittedByJavaScript };
 
-using StringPairVector = Vector<std::pair<String, String>>;
 
 class FormState : public RefCounted<FormState>, public FrameDestructionObserver {
 public:

@@ -33,28 +33,22 @@
 #include "TextFieldInputType.h"
 
 #include "BeforeTextInsertedEvent.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
-#include "ContainerNodeInlines.h"
 #include "CSSSelector.h"
+#include "ContainerNodeInlines.h"
 #include "DOMFormData.h"
+#include "DocumentEditing.h"
 #include "DocumentEventLoop.h"
-#include "DocumentPage.h"
-#include "DocumentView.h"
-#include "Editor.h"
+#include "DocumentUIClient.h"
 #include "ElementRareData.h"
 #include "EventLoop.h"
 #include "EventNames.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameSelection.h"
 #include "HTMLDataListElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HTMLOptionElement.h"
 #include "HTMLParserIdioms.h"
 #include "KeyboardEvent.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h"
+#include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
 #include "NodeRenderStyle.h"
 #include "PlatformKeyboardEvent.h"
@@ -75,6 +69,7 @@
 #include "UserAgentParts.h"
 #include "UserGestureIndicator.h"
 #include "UserTypingGestureIndicator.h"
+#include "VisibleSelection.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -217,8 +212,8 @@ auto TextFieldInputType::handleKeydownEvent(KeyboardEvent& event) -> ShouldCallB
         suggestionPicker->handleKeydownWithIdentifier(key);
         event.setDefaultHandled();
     }
-    RefPtr frame = element->document().frame();
-    if (frame && protect(frame->editor())->doTextFieldCommandFromEvent(element.get(), &event))
+    RefPtr host = element->document().boundHost();
+    if (host && element->document().editing().doTextFieldCommandFromEvent(element.get(), &event))
         event.setDefaultHandled();
     return ShouldCallBaseEventHandler::Yes;
 }
@@ -289,8 +284,8 @@ void TextFieldInputType::handleFocusEvent(Node* oldFocusedNode, FocusDirection)
     ASSERT(element());
     ASSERT_UNUSED(oldFocusedNode, oldFocusedNode != element());
     Ref element = *this->element();
-    if (RefPtr frame = element->document().frame())
-        protect(frame->editor())->textFieldDidBeginEditing(element.get());
+    if (RefPtr host = element->document().boundHost())
+        element->document().editing().textFieldDidBeginEditing(element.get());
 }
 
 void TextFieldInputType::handleBlurEvent()
@@ -598,7 +593,7 @@ void TextFieldInputType::handleBeforeTextInsertedEvent(BeforeTextInsertedEvent& 
     // that case, and nothing in the text field will be removed.
     unsigned selectionLength = 0;
     if (element->focused()) {
-        ASSERT(enclosingTextFormControl(element->document().frame()->selection().selection().start()) == element.ptr());
+        ASSERT(enclosingTextFormControl(element->document().editing().selection().start()) == element.ptr());
         unsigned selectionStart = element->selectionStart();
         ASSERT(selectionStart <= element->selectionEnd());
         selectionLength = element->selectionEnd() - selectionStart;
@@ -706,8 +701,8 @@ void TextFieldInputType::didSetValueByUserEdit()
     Ref element = *this->element();
     if (!element->focused())
         return;
-    if (RefPtr frame = element->document().frame())
-        protect(frame->editor())->textDidChangeInTextField(element.get());
+    if (RefPtr host = element->document().boundHost())
+        element->document().editing().textDidChangeInTextField(element.get());
     if (element->hasDataList())
         displaySuggestions(DataListSuggestionActivationType::TextChanged);
 }
@@ -761,11 +756,11 @@ bool TextFieldInputType::shouldDrawCapsLockIndicator() const
     if (element->hasAutofillStrongPasswordButton())
         return false;
 
-    RefPtr frame = element->document().frame();
-    if (!frame)
+    RefPtr host = element->document().boundHost();
+    if (!host)
         return false;
 
-    if (!frame->selection().isFocusedAndActive())
+    if (!element->document().editing().isFocusedAndActive())
         return false;
 
     return PlatformKeyboardEvent::currentCapsLockState();
@@ -792,15 +787,20 @@ void TextFieldInputType::autoFillButtonElementWasClicked()
 {
     RefPtr element = this->element();
     ASSERT(element);
-    RefPtr page = element->document().page();
-    if (!page)
+    auto* pageHost = element->document().pageHost();
+    if (!pageHost)
+        return;
+
+    // Retain the original Page across dispatch, including iframe removal by a listener.
+    auto notifyAutoFillButtonClick = pageHost->uiClient().autoFillButtonClickCallback();
+    if (!notifyAutoFillButtonClick)
         return;
 
     auto event = Event::create(eventNames().webkitautofillrequestEvent, Event::CanBubble::No, Event::IsCancelable::No, Event::IsComposed::Yes);
     event->setIsAutofillEvent();
     element->dispatchEvent(WTF::move(event));
 
-    page->chrome().client().handleAutoFillButtonClick(*element);
+    notifyAutoFillButtonClick(*element);
 }
 
 void TextFieldInputType::createContainer(PreserveSelectionRange preserveSelection)
@@ -815,7 +815,7 @@ void TextFieldInputType::createContainer(PreserveSelectionRange preserveSelectio
     Ref document = element->document();
     // FIXME: <https://webkit.org/b/245977> Suppress selectionchange events during subtree modification.
     std::optional<std::tuple<unsigned, unsigned, TextFieldSelectionDirection>> selectionState;
-    if (preserveSelection == PreserveSelectionRange::Yes && enclosingTextFormControl(document->selection().selection().start()) == element.ptr())
+    if (preserveSelection == PreserveSelectionRange::Yes && enclosingTextFormControl(document->editing().selection().start()) == element.ptr())
         selectionState = { element->selectionStart(), element->selectionEnd(), element->computeSelectionDirection() };
 
     Ref container = TextControlInnerContainer::create(document);
@@ -833,7 +833,7 @@ void TextFieldInputType::createContainer(PreserveSelectionRange preserveSelectio
             if (!element || !element->focused())
                 return;
 
-            auto selection = element->document().selection().selection();
+            auto selection = element->document().editing().selection();
             if (selection.start().deprecatedNode() != element->userAgentShadowRoot())
                 return;
 
@@ -934,7 +934,7 @@ IntRect TextFieldInputType::elementRectInRootViewCoordinates() const
     if (!element()->renderer())
         return IntRect();
     Ref element = *this->element();
-    return protect(element->document().view())->contentsToRootView(protect(element->renderer())->absoluteBoundingBoxRect());
+    return protect(element->document().frameView())->contentsToRootView(protect(element->renderer())->absoluteBoundingBoxRect());
 }
 
 std::optional<FrameIdentifier> TextFieldInputType::rootFrameID() const
@@ -942,7 +942,7 @@ std::optional<FrameIdentifier> TextFieldInputType::rootFrameID() const
     RefPtr element = this->element();
     if (!element)
         return std::nullopt;
-    RefPtr view = element->document().view();
+    RefPtr view = element->document().frameView();
     if (!view)
         return std::nullopt;
     return view->rootFrameID();
@@ -961,8 +961,8 @@ Vector<DataListSuggestion> TextFieldInputType::suggestions()
     if (!m_cachedSuggestions.first.isNull() && equalIgnoringASCIICase(m_cachedSuggestions.first, elementValue))
         return m_cachedSuggestions.second;
 
-    RefPtr page = element->document().page();
-    bool canShowLabels = page && page->chrome().client().canShowDataListSuggestionLabels();
+    RefPtr pageHost = element->document().pageHost();
+    bool canShowLabels = pageHost && pageHost->uiClient().canShowDataListSuggestionLabels();
     if (RefPtr dataList = element->dataList()) {
         for (Ref option : dataList->suggestions()) {
             DataListSuggestion suggestion;
@@ -1013,7 +1013,7 @@ void TextFieldInputType::displaySuggestions(DataListSuggestionActivationType typ
 
     if (!m_suggestionPicker && suggestions().size() > 0) {
         setPopupIsVisible(true);
-        m_suggestionPicker = chrome()->createDataListSuggestionPicker(*this);
+        m_suggestionPicker = uiClient()->createDataListSuggestionPicker(*this);
     }
 
     if (RefPtr suggestionPicker = m_suggestionPicker) {

@@ -32,15 +32,14 @@
 #include "config.h"
 #include "ColorInputType.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "CSSPropertyParserConsumer+ColorInlines.h"
 #include "CSSSelector.h"
-#include "Chrome.h"
 #include "Color.h"
 #include "ColorSerialization.h"
 #include "ColorTypes.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
+#include "DocumentUIClient.h"
 #include "ElementRareData.h"
 #include "Event.h"
 #include "HTMLDataListElement.h"
@@ -48,6 +47,7 @@
 #include "HTMLInputElement.h"
 #include "HTMLOptionElement.h"
 #include "InputTypeNames.h"
+#include "LocalFrameViewBase.h"
 #include "PlatformRenderTheme.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderTheme.h"
@@ -240,7 +240,7 @@ void ColorInputType::attributeChanged(const QualifiedName& name)
         updateColorSwatch();
 
         Ref input = *element();
-        if (CheckedPtr cache = protect(input->document())->existingAXObjectCache())
+        if (CheckedPtr cache = protect(input->document())->axSink())
             cache->valueChanged(input);
     }
 
@@ -262,7 +262,7 @@ void ColorInputType::handleDOMActivateEvent(Event& event)
 
 void ColorInputType::showPicker()
 {
-    auto* chrome = this->chrome();
+    auto* chrome = this->uiClient();
     if (!chrome)
         return;
 
@@ -302,7 +302,7 @@ void ColorInputType::didChooseColor(const Color& color)
     updateColorSwatch();
     input->dispatchFormControlChangeEvent();
 
-    if (CheckedPtr cache = protect(input->document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(input->document())->axSink())
         cache->valueChanged(input);
 }
 
@@ -348,12 +348,12 @@ IntRect ColorInputType::elementRectRelativeToRootView() const
     CheckedPtr renderer = element->renderer();
     if (!renderer)
         return IntRect();
-    return protect(element->document().view())->contentsToRootView(renderer->absoluteBoundingBoxRect());
+    return protect(element->document().frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
 }
 
 std::optional<FrameIdentifier> ColorInputType::rootFrameID() const
 {
-    return element()->document().view()->rootFrameID();
+    return element()->document().frameView()->rootFrameID();
 }
 
 bool ColorInputType::supportsAlpha() const

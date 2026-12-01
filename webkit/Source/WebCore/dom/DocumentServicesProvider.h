@@ -19,6 +19,7 @@
 namespace WebCore {
 
 
+class ScriptExecutionContext; class ResourceRequest;
 enum class MSOListQuirks : bool;
 class DocumentFragment; class Element;
 class PasteboardContext; class DocumentWriter; class LocalFrame; class LocalDOMWindow;
@@ -30,6 +31,7 @@ public:
     virtual std::unique_ptr<AXNotificationSink> createAXSink(Document& topDocument) = 0;  // returns null when AX is off
     virtual Ref<ResourceRequester> createResourceRequester(Document&, DocumentHost*) = 0;
     virtual RefPtr<WindowServices> createWindow(Document&) = 0;
+    virtual void removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest&) = 0;
     virtual std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) = 0;
 
     virtual String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) = 0;

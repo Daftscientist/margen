@@ -51,6 +51,7 @@ public:
 
 protected:
     WEBCORE_EXPORT HTMLDocument(LocalFrame*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>, DocumentClasses = { }, OptionSet<ConstructionFlag> = { });
+    WEBCORE_EXPORT HTMLDocument(HostConstruction, DocumentHost*, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>, DocumentClasses = { }, OptionSet<ConstructionFlag> = { });
 
 private:
     Ref<DocumentParser> createParser() override;
