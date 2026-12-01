@@ -25,10 +25,9 @@
 #include "config.h"
 #include "LegacyLineLayout.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BidiResolver.h"
 #include "BreakingContext.h"
-#include "DocumentView.h"
 #include "FloatingObjects.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorTextBox.h"
@@ -160,8 +159,8 @@ std::unique_ptr<LegacyRootInlineBox> LegacyLineLayout::createRootInlineBox()
 LegacyRootInlineBox* LegacyLineLayout::createAndAppendRootInlineBox()
 {
     m_legacyRootInlineBox = createRootInlineBox();
-    if (AXObjectCache::accessibilityEnabled()) [[unlikely]] {
-        if (AXObjectCache* cache = protect(m_flow)->document().existingAXObjectCache())
+    if (AXNotificationSink::accessibilityEnabled()) [[unlikely]] {
+        if (AXNotificationSink* cache = protect(m_flow)->document().axSink())
             cache->deferRecomputeIsIgnored(m_flow.element());
     }
 

@@ -55,6 +55,7 @@
 #include "MIMETypeRegistry.h"
 #include "MouseEvent.h"
 #include "NavigationScheduler.h"
+#include "OriginAccessPatterns.h"
 #include "Page.h"
 #include "Pasteboard.h"
 #include "PingLoader.h"
@@ -79,6 +80,7 @@
 #include "ScrollRectToVisibleOptions.h"
 #include "ScrollingCoordinator.h"
 #include "SearchPopupMenu.h"
+#include "SecurityOrigin.h"
 #include "Settings.h"
 #include "SpaceSplitString.h"
 #include "StyleColorOptions.h"
@@ -225,6 +227,10 @@ LocalFrame* LocalFrameServices::localFrame() const
     return &m_frame;
 }
 
+bool LocalFrameServices::canDisplayURL(const Document& document, const URL& url) const
+{
+    return protect(document.securityOrigin())->canDisplay(url, OriginAccessPatternsForWebProcess::singleton());
+}
 bool LocalFrameServices::useImageDocumentForSubframePDF() const
 {
     return m_frame.settings().useImageDocumentForSubframePDF();

@@ -38,7 +38,6 @@ inline bool RenderLayer::isTransparent() const { return renderer().isTransparent
 inline bool RenderLayer::overlapBoundsIncludeChildren() const { return hasFilter() && renderer().style().filter().hasFilterThatMovesPixels(); }
 inline bool RenderLayer::preserves3D() const { return renderer().style().usedTransformStyle3D() == TransformStyle3D::Preserve3D; }
 inline int RenderLayer::zIndex() const { return renderer().style().usedZIndex().tryValue().value_or(0).value; }
-inline Page& RenderLayer::page() const { return renderer().page(); }
 
 #if HAVE(CORE_MATERIAL)
 inline bool RenderLayer::hasAppleVisualEffect() const { return renderer().hasAppleVisualEffect(); }

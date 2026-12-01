@@ -25,13 +25,14 @@
 #include "config.h"
 #include "LegacyRenderSVGRoot.h"
 
+#include "DocumentHost.h"
+#include "FrameViewHost.h"
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LayoutRepainter.h"
 #include "LegacyRenderSVGResource.h"
 #include "LegacyRenderSVGResourceContainer.h"
-#include "LocalFrame.h"
-#include "Page.h"
+#include "LocalFrameViewBase.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
 #include "RenderElementStyleInlines.h"
@@ -42,7 +43,6 @@
 #include "RenderTreeBuilder.h"
 #include "RenderView.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGRenderingContext.h"
 #include "SVGResources.h"
 #include "SVGResourcesCache.h"
@@ -133,16 +133,19 @@ FloatSize LegacyRenderSVGRoot::preferredAspectRatioAsSize() const
 
 bool LegacyRenderSVGRoot::isEmbeddedThroughSVGImage() const
 {
-    return isInSVGImage(protect(svgSVGElement()).ptr());
+    // Original rule (isInSVGImage): no page means not in an SVG image; otherwise ask the page's chrome client.
+    auto* host = document().pageHost();
+    return host && host->isSVGImageDocument();
 }
 
 bool LegacyRenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const
 {
     // If our frame has an owner renderer, we're embedded through eg. object/embed/iframe,
     // but we only negotiate if we're in an SVG document inside object/embed, not iframe.
-    if (!frame().ownerRenderer() || !frame().ownerRenderer()->isRenderEmbeddedObject() || !isDocumentElementRenderer())
+    if (!viewHost().ownerRenderer() || !viewHost().ownerRenderer()->isRenderEmbeddedObject() || !isDocumentElementRenderer())
         return false;
-    return frame().document()->isSVGDocument();
+    // The bound frame lives as long as the original frame() reference did.
+    return protect(document().boundHost()->document())->isSVGDocument();
 }
 
 LayoutUnit LegacyRenderSVGRoot::computeReplacedLogicalWidth(IsComputingIntrinsicSize isComputingIntrinsicSize) const
@@ -314,13 +317,13 @@ void LegacyRenderSVGRoot::paintReplaced(PaintInfo& paintInfo, const LayoutPoint&
         auto* resources = SVGResourcesCache::cachedResourcesForRenderer(*this);
         if (!resources || !resources->filter()) {
             if (paintInfo.phase == PaintPhase::Foreground)
-                protect(page())->addRelevantUnpaintedObject(*this, visualOverflowRect());
+                viewHost().addRelevantUnpaintedObject(*this, visualOverflowRect());
             return;
         }
     }
 
     if (paintInfo.phase == PaintPhase::Foreground)
-        protect(page())->addRelevantRepaintedObject(*this, visualOverflowRect());
+        viewHost().addRelevantRepaintedObject(*this, visualOverflowRect());
 
     // Make a copy of the PaintInfo because applyTransform will modify the damage rect.
     PaintInfo childPaintInfo(paintInfo);

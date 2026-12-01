@@ -25,6 +25,7 @@
 
 #include "config.h"
 #include "TextBoxTrimmer.h"
+#include "RenderObjectInlines.h"
 
 #include "InlineIteratorBox.h"
 #include "InlineIteratorLineBox.h"

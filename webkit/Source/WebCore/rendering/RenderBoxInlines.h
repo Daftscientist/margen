@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <WebCore/DocumentView.h>
+#include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/RenderBlock.h>
 #include <WebCore/RenderBox.h>
 #include <WebCore/RenderBoxModelObjectInlines.h>
@@ -106,7 +106,7 @@ inline bool RenderBox::isScrollContainerY() const
 inline LayoutPoint RenderBox::topLeftLocation() const
 {
     // This is inlined for speed, since it is used by updateLayerPosition() during scrolling.
-    if (!document().view() || !document().view()->hasFlippedBlockRenderers())
+    if (!document().frameView() || !document().frameView()->hasFlippedBlockRenderers())
         return location();
     return topLeftLocationWithFlipping();
 }
@@ -114,7 +114,7 @@ inline LayoutPoint RenderBox::topLeftLocation() const
 inline LayoutSize RenderBox::topLeftLocationOffset() const
 {
     // This is inlined for speed, since it is used by updateLayerPosition() during scrolling.
-    if (!document().view() || !document().view()->hasFlippedBlockRenderers())
+    if (!document().frameView() || !document().frameView()->hasFlippedBlockRenderers())
         return locationOffset();
     return toLayoutSize(topLeftLocationWithFlipping());
 }

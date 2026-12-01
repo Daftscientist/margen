@@ -21,8 +21,8 @@
 
 #pragma once
 
+#include "LocalFrameViewBase.h"
 #include "RenderSVGResourceGradient.h"
-#include "LocalFrameView.h"
 #include "RenderView.h"
 #include "SVGPaintServerHandling.h"
 #include "SVGRenderSupport.h"

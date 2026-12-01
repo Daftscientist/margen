@@ -27,16 +27,18 @@
 #include "config.h"
 #include "RenderObject.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
+#if ENABLE(TREE_DEBUGGING)
 #include "AXUtilities.h"
+#endif
 #include "BoundaryPointInlines.h"
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
 #include "EditingInlines.h"
+#if PLATFORM(IOS_FAMILY)
 #include "Editor.h"
+#endif
 #include "ElementAncestorIteratorInlines.h"
 #include "FloatQuad.h"
-#include "FrameSelection.h"
 #include "GeometryUtilities.h"
 #include "GraphicsContext.h"
 #include "GraphicsLayer.h"
@@ -47,11 +49,9 @@
 #include "LayoutIntegrationCoverage.h"
 #include "LegacyRenderSVGModelObject.h"
 #include "LegacyRenderSVGRoot.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Editing.h"
 #include "OutlinePainter.h"
-#include "Page.h"
 #include "PlatformRenderTheme.h"
 #include "PseudoElement.h"
 #include "ReferencedSVGResources.h"
@@ -86,6 +86,7 @@
 #include "RenderViewTransitionCapture.h"
 #include "RenderWidget.h"
 #include "RenderedPosition.h"
+#include "VisibleUnits.h"
 #include "SVGRenderSupport.h"
 #include "ScrollAnchoringController.h"
 #include "SelectionGeometry.h"
@@ -584,7 +585,7 @@ void RenderObject::clearNeedsLayout(HadSkippedLayout hadSkippedLayout)
 void RenderObject::scheduleLayout(RenderElement* layoutRoot)
 {
     if (auto* renderView = dynamicDowncast<RenderView>(layoutRoot))
-        return protect(renderView->frameView().layoutContext())->scheduleLayout();
+        return protect(renderView->layoutContext())->scheduleLayout();
 
     if (layoutRoot && layoutRoot->isRooted())
         protect(layoutRoot->view().frameView().layoutContext())->scheduleSubtreeLayout(*layoutRoot);
@@ -1789,7 +1790,7 @@ void RenderObject::willBeDestroyed()
     ASSERT(!m_parent);
     ASSERT(renderTreeBeingDestroyed() || !is<RenderElement>(*this) || !view().frameView().hasSlowRepaintObject(downcast<RenderElement>(*this)));
 
-    if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = document().existingAXObjectCache())
+    if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = document().axSink())
         cache->remove(*this);
 
     setCapturedInViewTransition(false);

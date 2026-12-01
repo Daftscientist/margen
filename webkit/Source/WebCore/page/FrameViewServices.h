@@ -7,6 +7,11 @@ class FrameView; class Page; class LocalFrameView;
 class FrameViewServices final : public FrameViewHost {
 public:
     explicit FrameViewServices(FrameView& view) : m_view(view) { }
+    DocumentHost* documentHost() const final;
+    void deviceOrPageScaleFactorChanged() final;
+    void scheduleResizeEventIfNeeded() final;
+    bool useSlowRepaintsIfNotOverlapped() const final;
+    bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const final;
     BrowsingContext& browsingContext() const final;
     FrameView* parentFrameViewIncludingRemote() const final;
     RenderView* renderView() const final;
@@ -141,6 +146,7 @@ public:
     void didStartOverflowScroll() final;
     void didEndOverflowScroll() final;
     void attachWheelEventTestMonitorIfNeeded(ScrollAnimator& arg0) const final;
+    void attachWheelEventTestMonitorIfNeeded(ScrollableArea&) const final;
     bool isHandlingWheelEvent() const final;
     DoublePoint lastKnownMousePosition() const final;
     void scheduleCursorUpdate() final;

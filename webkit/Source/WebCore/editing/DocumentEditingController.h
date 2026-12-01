@@ -16,6 +16,7 @@ public:
     Editor& editor() const;
     Editor* existingEditor() const { return m_editor.get(); }
     FrameSelection& frameSelection() const { return m_selection; }
+    void didAddOrCreateRendererForNode(Node&) final;
     bool hasTextManipulationController() const final;
     void removeTextManipulationNode(Node&) final;
     void didUpdateTextManipulationContent(Text&) final;

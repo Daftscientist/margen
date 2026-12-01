@@ -37,6 +37,7 @@ namespace WebCore {
 class BrowsingContext; class FrameView; class RenderView;
 
 class TiledBacking; class RenderElement; class Settings; class Document; class Element;
+class DocumentHost;
 class GraphicsContext; class HostWindow; class Color; class PerformanceLoggingClient; class VisiblePosition;
 struct Pagination; struct FixedContainerEdges;
 enum class LayoutOptions : uint8_t;
@@ -69,6 +70,11 @@ public:
     virtual FloatPoint clientToLayoutViewportPoint(FloatPoint point) const = 0;
     virtual FloatPoint layoutViewportToAbsolutePoint(FloatPoint point) const = 0;
     // frame tree
+    virtual DocumentHost* documentHost() const = 0;
+    virtual void deviceOrPageScaleFactorChanged() = 0;
+    virtual void scheduleResizeEventIfNeeded() = 0;
+    virtual bool useSlowRepaintsIfNotOverlapped() const = 0;
+    virtual bool frameOwnerContentIsSameOriginDomain(const HTMLFrameOwnerElement&, const Document&) const = 0;
     virtual void forceLayout() = 0;
     virtual LayoutPoint scrollPositionRespectingCustomFixedPosition() const = 0;
     virtual bool isMainFrame() const = 0;
@@ -200,6 +206,7 @@ public:
     virtual void didStartOverflowScroll() = 0;
     virtual void didEndOverflowScroll() = 0;
     virtual void attachWheelEventTestMonitorIfNeeded(ScrollAnimator&) const = 0;
+    virtual void attachWheelEventTestMonitorIfNeeded(ScrollableArea&) const = 0;
     virtual bool isHandlingWheelEvent() const = 0;
     virtual DoublePoint lastKnownMousePosition() const = 0;
     virtual void scheduleCursorUpdate() = 0;
