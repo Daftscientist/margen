@@ -29,21 +29,19 @@
 #include "config.h"
 #include "HTMLInputElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
+#include "BrowsingContext.h"
 #include "CSSGradientValue.h"
 #include "CSSPropertyNames.h"
 #include "CSSValuePool.h"
 #include "CheckboxInputType.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "ColorInputType.h"
 #include "ContainerNodeInlines.h"
 #include "DateComponents.h"
 #include "DateTimeChooser.h"
 #include "DocumentSecurityOrigin.h"
-#include "DocumentView.h"
-#include "Editor.h"
+#include "DocumentServicesProvider.h"
 #include "ElementInlines.h"
 #include "EventLoop.h"
 #include "EventNames.h"
@@ -51,7 +49,6 @@
 #include "FileInputType.h"
 #include "FileList.h"
 #include "FormController.h"
-#include "FrameSelection.h"
 #include "HTMLDataListElement.h"
 #include "HTMLFormElement.h"
 #include "HTMLImageLoader.h"
@@ -60,21 +57,15 @@
 #include "HTMLParserIdioms.h"
 #include "IdTargetObserver.h"
 #include "KeyboardEvent.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrame.h"
-#include "LocalFrameInlines.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P1/P2/P3) lands
-#include "LocalFrameView.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
 #include "NodeRenderStyle.h"
-#include "Page.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RadioInputType.h"
 #include "RenderObjectInlines.h"
 #include "RenderTextControlSingleLine.h"
 #include "RenderTheme.h"
-#include "ResourceLoadObserver.h"
 #include "ScopedEventQueue.h"
 #include "SearchInputType.h"
 #include "Settings.h"
@@ -86,6 +77,7 @@
 #include "TextInputType.h"
 #include "TreeScopeInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
+#include "WindowServices.h"
 #include <wtf/Language.h>
 #include <wtf/MathExtras.h>
 #include <wtf/Ref.h>
@@ -95,6 +87,9 @@
 #if ENABLE(TOUCH_EVENTS)
 #include "TouchEvent.h"
 #endif
+
+#include "DocumentEditing.h"
+#include "DocumentUIClient.h"
 
 namespace WebCore {
 
@@ -466,8 +461,8 @@ void HTMLInputElement::setDefaultSelectionAfterFocus(SelectionRestorationMode re
     ASSERT(isTextField());
     unsigned start = 0;
     auto direction = SelectionHasNoDirection;
-    RefPtr frame = document().frame();
-    if (frame && frame->editor().behavior().shouldMoveSelectionToEndWhenFocusingTextInput()) {
+    RefPtr host = document().boundHost();
+    if (host && document().editing().behavior().shouldMoveSelectionToEndWhenFocusingTextInput()) {
         start = std::numeric_limits<unsigned>::max();
         direction = SelectionHasForwardDirection;
     }
@@ -480,8 +475,8 @@ void HTMLInputElement::endEditing()
     if (!isTextField())
         return;
 
-    if (RefPtr frame = document().frame())
-        frame->editor().textFieldDidEndEditing(*this);
+    if (RefPtr host = document().boundHost())
+        document().editing().textFieldDidEndEditing(*this);
 }
 
 bool HTMLInputElement::shouldUseInputMethod()
@@ -510,8 +505,8 @@ void HTMLInputElement::resignStrongPasswordAppearance()
     setAutofilled(false);
     setAutofilledAndViewable(false);
     setAutofillButtonType(AutoFillButtonType::None);
-    if (RefPtr page = document().page())
-        page->chrome().client().inputElementDidResignStrongPasswordAppearance(*this);
+    if (RefPtr pageHost = document().pageHost())
+        pageHost->uiClient().inputElementDidResignStrongPasswordAppearance(*this);
 }
 
 void HTMLInputElement::updateType(const AtomString& typeAttributeValue)
@@ -796,7 +791,7 @@ void HTMLInputElement::attributeChanged(const QualifiedName& name, const AtomStr
             updateEffectiveTextDirection();
         m_valueAttributeWasUpdatedAfterParsing = !m_parsingInProgress;
 
-        if (CheckedPtr cache = document().existingAXObjectCache())
+        if (CheckedPtr cache = document().axSink())
             cache->valueChanged(*this);
 
         break;
@@ -1088,7 +1083,7 @@ void HTMLInputElement::setChecked(bool isChecked, WasSetByJavaScript wasCheckedB
     // RenderTextView), but it's not possible to do it at the moment
     // because of the way the code is structured.
     if (CheckedPtr renderer = this->renderer()) {
-        if (CheckedPtr cache = renderer->document().existingAXObjectCache())
+        if (CheckedPtr cache = renderer->document().axSink())
             cache->checkedStateChanged(*this);
     }
 }
@@ -1104,7 +1099,7 @@ void HTMLInputElement::setIndeterminate(bool newValue)
     if (CheckedPtr renderer = this->renderer(); renderer && renderer->style().hasUsedAppearance())
         renderer->repaint();
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->valueChanged(*this);
 }
 
@@ -1190,8 +1185,8 @@ ExceptionOr<void> HTMLInputElement::setValue(const String& value, TextFieldEvent
             setAutofilledAndObscured(false);
 
         if (valueChanged && value.isEmpty()) {
-            if (RefPtr page = document().page())
-                page->chrome().client().didProgrammaticallyClearTextFormControl(*this);
+            if (RefPtr pageHost = document().pageHost())
+                pageHost->uiClient().didProgrammaticallyClearTextFormControl(*this);
         }
     }
 
@@ -1413,8 +1408,8 @@ bool HTMLInputElement::isURLAttribute(const Attribute& attribute) const
 
 ExceptionOr<void> HTMLInputElement::showPicker()
 {
-    RefPtr frame = document().frame();
-    if (!frame)
+    RefPtr host = document().boundHost();
+    if (!host)
         return { };
 
     if (!isMutable())
@@ -1423,12 +1418,12 @@ ExceptionOr<void> HTMLInputElement::showPicker()
     // In cross-origin iframes it should throw a "SecurityError" DOMException except on file and color. In same-origin iframes it should work fine.
     // https://github.com/whatwg/html/issues/6909#issuecomment-917138991
     if (!m_inputType->allowsShowPickerAcrossFrames()) {
-        RefPtr localTopFrame = dynamicDowncast<LocalFrame>(frame->tree().top());
-        if (!localTopFrame || !protect(protect(frame->document())->securityOrigin())->isSameOriginAs(protect(protect(localTopFrame->document())->securityOrigin())))
+        RefPtr topDocument = host->topDocument();
+        if (!topDocument || !protect(host->document()->securityOrigin())->isSameOriginAs(protect(topDocument->securityOrigin())))
             return Exception { ExceptionCode::SecurityError, "Input showPicker() called from cross-origin iframe."_s };
     }
 
-    RefPtr window = frame->window();
+    RefPtr window = host->document() ? host->document()->windowServices() : nullptr;
     if (!window || !window->consumeTransientActivation())
         return Exception { ExceptionCode::NotAllowedError, "Input showPicker() requires a user gesture."_s };
 
@@ -1509,10 +1504,10 @@ ExceptionOr<void> HTMLInputElement::setSize(unsigned size)
 
 void HTMLInputElement::logUserInteraction()
 {
-    if (!document().frame() || !document().frame()->localMainFrame())
-        return;
-    if (RefPtr mainFrameDocument = document().frame()->localMainFrame()->document())
-        ResourceLoadObserver::singleton().logUserInteractionWithReducedTimeResolution(*mainFrameDocument);
+    if (RefPtr host = document().boundHost()) {
+        if (RefPtr mainFrameDocument = host->mainFrameContext().contentDocument())
+            DocumentServicesProvider::current().logUserInteraction(*mainFrameDocument);
+    }
 }
 
 void HTMLInputElement::setAutofilled(bool autoFilled)
@@ -1550,7 +1545,7 @@ void HTMLInputElement::setAutofilledAndObscured(bool autoFilledAndObscured)
     Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillAndObscured, autoFilledAndObscured);
     m_isAutoFilledAndObscured = autoFilledAndObscured;
 
-    if (CheckedPtr cache = document().existingAXObjectCache())
+    if (CheckedPtr cache = document().axSink())
         cache->onTextSecurityChanged(*this);
 }
 
@@ -1565,7 +1560,7 @@ void HTMLInputElement::setAutofillButtonType(AutoFillButtonType autoFillButtonTy
     updateInnerTextElementEditability();
     invalidateStyleForSubtree();
 
-    if (CheckedPtr cache = document().existingAXObjectCache())
+    if (CheckedPtr cache = document().axSink())
         cache->autofillTypeChanged(*this);
 }
 

@@ -29,7 +29,7 @@
 #include "ActiveDOMObject.h"
 #include "Blob.h"
 #include "BlobURL.h"
-#include "MemoryCache.h"
+#include "DocumentServicesProvider.h"
 #include "PublicURLManager.h"
 #include "ResourceRequest.h"
 #include "ScriptExecutionContext.h"
@@ -126,7 +126,7 @@ void DOMURL::revokeObjectURL(ScriptExecutionContext& scriptExecutionContext, con
     ResourceRequest request(WTF::move(url));
     request.setShouldBlockThirdPartyStorage(scriptExecutionContext.shouldBlockThirdPartyStorage());
 
-    MemoryCache::removeRequestFromSessionCaches(scriptExecutionContext, request);
+    DocumentServicesProvider::current().removeRequestFromSessionCaches(scriptExecutionContext, request);
 
     protect(scriptExecutionContext.publicURLManager())->revoke(request.url());
 }

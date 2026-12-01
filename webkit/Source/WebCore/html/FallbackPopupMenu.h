@@ -33,7 +33,7 @@ class EventListener;
 class HTMLElement;
 class HTMLSelectElement;
 class IntRect;
-class LocalFrameView;
+class LocalFrameViewBase;
 class Node;
 class WeakPtrImplWithEventTargetData;
 
@@ -44,7 +44,7 @@ public:
     static Ref<FallbackPopupMenu> create(HTMLSelectElement& element) { return adoptRef(*new FallbackPopupMenu(element)); }
     ~FallbackPopupMenu();
 
-    void show(const IntRect&, LocalFrameView&, int selectedIndex) override;
+    void show(const IntRect&, LocalFrameViewBase&, int selectedIndex) override;
     void hide() override;
     void updateFromElement() override;
     void disconnectClient() override;
@@ -55,7 +55,7 @@ public:
 private:
     explicit FallbackPopupMenu(HTMLSelectElement&);
 
-    void buildPopupTree(const IntRect& elementBounds, LocalFrameView&);
+    void buildPopupTree(const IntRect& elementBounds, LocalFrameViewBase&);
     void deletePopupTree();
 
     void updateFromElementTimerFired();

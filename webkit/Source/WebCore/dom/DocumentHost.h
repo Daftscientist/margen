@@ -32,6 +32,10 @@
 
 
 namespace WebCore {
+class Page; class PrivateClickMeasurement; class HTMLFormElement; class HTMLFormControlElement; class FormSubmissionAttributes; class CachedCSSStyleSheet; class StyleSheetContents; struct CSSParserContext;
+enum FormSubmissionTrigger : unsigned;
+enum class PageIsEditable : bool { No, Yes };
+
 
 struct StringWithDirection; struct ViewportArguments;
 enum class LayoutMilestone : uint16_t;
@@ -68,6 +72,15 @@ class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
     virtual bool useImageDocumentForSubframePDF() const = 0;
     virtual ~DocumentHost() = default;
+    virtual bool locationChangePending() const = 0;
+    virtual Document* topDocument() const = 0;
+    virtual bool isProhibitedSelfReference(const URL&) const = 0;
+    virtual void sendPing(URL&&, const URL&) = 0;
+    virtual void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) = 0;
+    virtual void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) = 0;
+    virtual void cancelFormSubmission(WeakPtr<FormSubmission>&) = 0;
+    virtual bool prepareAndSubmitForm(HTMLFormElement&, HTMLFormControlElement*, const FormSubmissionAttributes&, Event*, bool processingUserGesture, FormSubmissionTrigger, WeakPtr<FormSubmission>&) = 0;
+    virtual RefPtr<StyleSheetContents> restoreParsedStyleSheet(CachedCSSStyleSheet&, const CSSParserContext&, CachePolicy) = 0;
 
     virtual Ref<Document> createDocumentForMIMEType(DocumentKind, const String&, const Settings&, const URL&, std::optional<ScriptExecutionContextIdentifier>) = 0;
 
@@ -119,8 +132,8 @@ public:
     virtual void setDocumentVisualUpdatesAllowed(bool) = 0;
     virtual void stopAllLoaders() = 0;
     virtual FrameLoadState loadState() const = 0;                   // P0: FrameState enum moved to FrameLoadState.h
-    virtual bool isLoadingMultipartContent() const = 0;             // ImageDocument
-    virtual RefPtr<FragmentedSharedBuffer> mainResourceData() const = 0; // ImageDocument
+    virtual bool isLoadingMultipartContent(const Document&) const = 0;
+    virtual RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const = 0;
     virtual void didExplicitOpen() = 0;
     virtual void advanceStatePastInitialEmptyDocument() = 0;
     virtual bool isInitialAboutBlank() const = 0;
@@ -128,7 +141,10 @@ public:
     // --- loader facts ---
     virtual String referrer() const = 0;
     virtual String userAgent(const URL&) const = 0;
-    virtual const ResourceResponse* currentDocumentResponse() const = 0; // documentLoader(), never the provisional loader
+    // Document::loader(): current document only, never the provisional loader.
+    virtual const ResourceResponse* currentDocumentResponse(const Document&) const = 0;
+    // frame->loader().documentLoader(): the frame's committed loader, without Document::loader()'s current-document check.
+    virtual const ResourceResponse* frameDocumentLoaderResponse() const = 0;
     virtual BrowsingContext& mainFrameContext() const = 0;
     virtual bool usesPerDocumentAutoplayBehavior() const = 0;
     virtual const ResourceResponse* mainResourceResponse() const = 0; // activeDocumentLoader()->response()
@@ -179,6 +195,8 @@ public:
     virtual bool isEditablePage() const = 0;
     virtual bool autofocusProcessed() const = 0;
     virtual void setAutofocusProcessed() = 0;
+    // Captures the current Page strongly so script cannot change the completion target.
+    virtual Function<void()> autofocusProcessedCallback() = 0;
     virtual void setUserDidInteractWithPage(bool) = 0;
     virtual bool hasHadUserInteraction() const = 0;
     virtual void setHasHadUserInteraction() = 0;
@@ -205,7 +223,8 @@ public:
     virtual bool hasDocumentLoader() const = 0;
     virtual bool pageIsBeingDismissed() const = 0;
     virtual void prefetchDNSIfNeeded(const URL&) = 0;
-    virtual void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&) = 0;
+    // Link-loader callers keep the default; anchors opt in to first-party preconnect.
+    virtual void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&, bool shouldPreconnectAsFirstParty = false) = 0;
     virtual bool synthesizesAutoplayPauseEvents() const = 0;
     virtual bool requiresConsistentPrivacyQuirkForDomain(const URL&) const = 0;
 

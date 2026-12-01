@@ -20,6 +20,7 @@
 
 namespace WebCore {
 
+
 class PlatformMouseEvent; class Event; class MouseEvent; class PointerEvent;
 class Document; class FloatQuad; enum class BroadcastFocusedElement : bool; enum class FocusDirection : uint8_t; enum class PlatformEventModifier : uint8_t;
 class Element; class KeyboardEvent; class Node; class RenderBox; class RenderElement; class RenderObject;
@@ -28,6 +29,7 @@ class TextEvent; class WheelEvent; struct FocusEventData; struct FocusOptions; s
 class DocumentInteraction {
 public:
     virtual ~DocumentInteraction() = default;
+    virtual bool tabsToAllFormControls(const FocusEventData&) const = 0;
     virtual bool dispatchPointerEventIfNeeded(Element&, const MouseEvent&, const PlatformMouseEvent&, bool& didNotSwallowEvent) = 0;
     virtual Element* focusedFrameOwnerElement() const = 0;
 #if ENABLE(CONTEXT_MENUS)

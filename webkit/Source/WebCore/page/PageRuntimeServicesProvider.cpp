@@ -57,6 +57,7 @@
 #include "FrameLoader.h"
 #include "DocumentLoader.h"
 #include "CachedResourceLoader.h"
+#include "MemoryCache.h"
 #include "LocalDOMWindow.h"
 #include "Page.h"
 #include <mutex>
@@ -95,6 +96,11 @@ Ref<ResourceRequester> PageRuntimeServicesProvider::createResourceRequester(Docu
     }
     return CachedResourceLoader::create(nullptr);
 }
+void PageRuntimeServicesProvider::removeRequestFromSessionCaches(ScriptExecutionContext& context, const ResourceRequest& request)
+{
+    MemoryCache::removeRequestFromSessionCaches(context, request);
+}
+
 RefPtr<WindowServices> PageRuntimeServicesProvider::createWindow(Document& document)
 {
     return LocalDOMWindow::create(document);

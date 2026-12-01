@@ -28,25 +28,22 @@
 #include "config.h"
 #include "HTMLSelectElement.h"
 
-#include "AXObjectCache.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
+#include "AXNotificationSink.h"
+#include "CSSFontSelector.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
-#include "CSSFontSelector.h"
 #include "DOMFormData.h"
 #include "DocumentInlines.h"
-#include "DocumentPage.h"
+#include "DocumentInteraction.h"
 #include "DocumentSecurityOrigin.h"
-#include "DocumentView.h"
+#include "DocumentUIClient.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementTraversal.h"
-#include "EventHandler.h"
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "FallbackPopupMenu.h"
-#include "FrameDestructionObserverInlines.h"
 #include "FormController.h"
+#include "FrameViewHost.h"
 #include "GenericCachedHTMLCollection.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDataListElement.h"
@@ -60,9 +57,7 @@
 #include "HTMLSelectedContentElement.h"
 #include "HTMLSlotElement.h"
 #include "KeyboardEvent.h"
-#include "LocalDOMWindow.h"
-#include "LocalFrameInlines.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
@@ -71,6 +66,7 @@
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderListBox.h"
 #include "RenderMenuList.h"
+#include "RenderText.h"
 #include "RenderTheme.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollIntoViewOptions.h"
@@ -82,6 +78,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDisplay.h"
 #include "UnicodeBidi.h"
+#include "WindowServices.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
@@ -1256,8 +1253,8 @@ void HTMLSelectElement::setRecalcListItems()
 
     Ref document = this->document();
     if (this == document->focusedElement()) {
-        if (RefPtr page = document->page())
-            page->chrome().client().focusedSelectElementDidChangeOptions(*this);
+        if (RefPtr pageHost = document->pageHost())
+            pageHost->uiClient().focusedSelectElementDidChangeOptions(*this);
     }
 }
 
@@ -1882,7 +1879,7 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
 
     auto& eventNames = WebCore::eventNames();
     RefPtr mouseEvent = dynamicDowncast<MouseEvent>(event);
-    RefPtr frame = document().frame();
+    RefPtr host = document().boundHost();
     if (event.type() == eventNames.mousedownEvent && mouseEvent && mouseEvent->button() == MouseButton::Left) {
         focus();
         protect(document())->updateStyleIfNeeded();
@@ -1903,8 +1900,8 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
                 updateSelectedState(listIndex, mouseEvent->ctrlKey(), mouseEvent->shiftKey());
 #endif
             }
-            if (frame)
-                frame->eventHandler().setMouseDownMayStartAutoscroll();
+            if (host)
+                host->interaction().setMouseDownMayStartAutoscroll();
 
             mouseEvent->setDefaultHandled();
         }
@@ -1935,22 +1932,22 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
                     updateListBoxSelection(true);
                 }
             }
-            if (frame) {
-                frame->eventHandler().setCapturingMouseEventsElement(this);
+            if (host) {
+                host->interaction().setCapturingMouseEventsElement(this);
                 m_isCapturingMouseEvents = true;
             }
 
             mouseEvent->setDefaultHandled();
         }
-    } else if (event.type() == eventNames.mouseupEvent && mouseEvent && mouseEvent->button() == MouseButton::Left && frame) {
+    } else if (event.type() == eventNames.mouseupEvent && mouseEvent && mouseEvent->button() == MouseButton::Left && host) {
         if (m_isCapturingMouseEvents) {
-            frame->eventHandler().setCapturingMouseEventsElement(nullptr);
+            host->interaction().setCapturingMouseEventsElement(nullptr);
             m_isCapturingMouseEvents = false;
         }
         // If this select is autoscrolling, stopAutoscroll() will call
         // listBoxOnChange() when the autoscroll timer stops,
         // so avoid calling it here.
-        if (frame->eventHandler().autoscrollRenderer() == renderer())
+        if (host->interaction().autoscrollRenderer() == renderer())
             return;
         if (m_lastOnChangeSelection.isEmpty())
             return;
@@ -2205,16 +2202,16 @@ void HTMLSelectElement::showPopup()
     if (!renderer || !usesMenuList())
         return;
 
-    RefPtr frame = document().frame();
-    if (!frame)
+    RefPtr host = document().boundHost();
+    if (!host)
         return;
 
-    RefPtr frameView = frame->view();
+    RefPtr frameView = document().frameView();
     if (!frameView)
         return;
 
     if (!m_popup)
-        m_popup = document().page()->chrome().createPopupMenu(*this);
+        m_popup = host->uiClient().createPopupMenu(*this);
     setPopupIsVisible(true);
 
     // Ensure layout is up-to-date before computing the element location.
@@ -2323,19 +2320,19 @@ void HTMLSelectElement::focusOptionAtIndex(int listIndex, std::optional<bool> fo
 
 ExceptionOr<void> HTMLSelectElement::showPicker()
 {
-    RefPtr frame = document().frame();
-    if (!frame)
+    RefPtr host = document().boundHost();
+    if (!host)
         return { };
 
     if (!isMutable())
         return Exception { ExceptionCode::InvalidStateError, "Select showPicker() cannot be used on immutable controls."_s };
 
     // In cross-origin iframes it should throw a "SecurityError" DOMException. In same-origin iframes it should work fine.
-    RefPtr localTopFrame = dynamicDowncast<LocalFrame>(frame->tree().top());
-    if (!localTopFrame || !protect(protect(frame->document())->securityOrigin())->isSameOriginAs(protect(protect(localTopFrame->document())->securityOrigin())))
+    RefPtr topDocument = host->topDocument();
+    if (!topDocument || !protect(host->document()->securityOrigin())->isSameOriginAs(protect(topDocument->securityOrigin())))
         return Exception { ExceptionCode::SecurityError, "Select showPicker() called from cross-origin iframe."_s };
 
-    RefPtr window = frame->window();
+    RefPtr window = host->document() ? host->document()->windowServices() : nullptr;
     if (!window || !window->consumeTransientActivation())
         return Exception { ExceptionCode::NotAllowedError, "Select showPicker() requires a user gesture."_s };
 
@@ -2405,8 +2402,8 @@ void HTMLSelectElement::valueChanged(unsigned listIndex, bool fireOnChange)
 {
     // Check to ensure a page navigation has not occurred while
     // the popup was up.
-    RefPtr frame = document().frame();
-    if (!frame || &document() != frame->document())
+    RefPtr host = document().boundHost();
+    if (!host || &document() != host->document())
         return;
 
     optionSelectedByUser(listToOptionIndex(listIndex), fireOnChange);
@@ -2558,11 +2555,11 @@ void HTMLSelectElement::showFallbackPopupMenu()
     if (!renderer)
         return;
 
-    RefPtr frame = document().frame();
-    if (!frame)
+    RefPtr host = document().boundHost();
+    if (!host)
         return;
 
-    RefPtr frameView = frame->view();
+    RefPtr frameView = document().frameView();
     if (!frameView)
         return;
 
@@ -2641,10 +2638,10 @@ HostWindow* HTMLSelectElement::hostWindow() const
 
 void HTMLSelectElement::didUpdateActiveOption(int optionIndex)
 {
-    if (!AXObjectCache::accessibilityEnabled())
+    if (!AXNotificationSink::accessibilityEnabled())
         return;
 
-    CheckedPtr axCache = protect(document())->existingAXObjectCache();
+    CheckedPtr axCache = protect(document())->axSink();
     if (!axCache)
         return;
 

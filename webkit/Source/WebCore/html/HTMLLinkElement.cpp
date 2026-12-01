@@ -34,37 +34,28 @@
 #include "DOMTokenList.h"
 #include "DefaultResourceLoadPriority.h"
 #include "DocumentInlines.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
 #include "DocumentQuirks.h"
-#include "DocumentResourceLoader.h"
-#include "DocumentView.h"
+#include "DocumentResourceRequester.h"
 #include "ElementInlines.h"
 #include "Event.h"
 #include "EventNames.h"
 #include "EventSender.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
-#include "FrameTree.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLDocumentParser.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "IdTargetObserver.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
 #include "MediaQueryParserContext.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
-#include "Page.h"
 #include "ParsedContentType.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include "StyleComputedStyle.h"
+#include "StyleEnvironment.h"
 #include "StyleResolveForDocument.h"
 #include "StyleScope.h"
 #include "StyleSheetContents.h"
@@ -325,7 +316,7 @@ void HTMLLinkElement::process()
 
     LOG_WITH_STREAM(StyleSheets, stream << "HTMLLinkElement " << this << " process() - treatAsStyleSheet " << treatAsStyleSheet);
 
-    if (m_disabledState != Disabled && treatAsStyleSheet && document->frame() && m_url.isValid()) {
+    if (m_disabledState != Disabled && treatAsStyleSheet && document->boundHost() && m_url.isValid()) {
         String charset = attributeWithoutSynchronization(charsetAttr);
         if (!PAL::TextEncoding { charset }.isValid())
             charset = document->charset();
@@ -362,7 +353,7 @@ void HTMLLinkElement::process()
 
         m_integrityMetadataForPendingSheetRequest = attributeWithoutSynchronization(HTMLNames::integrityAttr);
 
-        ResourceLoaderOptions options = CachedResourceLoader::defaultCachedResourceOptions();
+        ResourceLoaderOptions options = ResourceRequester::defaultOptions();
         options.nonce = nonce();
         options.sameOriginDataURLFlag = SameOriginDataURLFlag::Set;
         if (protect(document->contentSecurityPolicy())->allowStyleWithNonce(options.nonce))
@@ -377,7 +368,7 @@ void HTMLLinkElement::process()
         request.setInitiator(*this);
 
         ASSERT_WITH_SECURITY_IMPLICATION(!m_cachedSheet);
-        if (auto result = protect(document->cachedResourceLoader())->requestCSSStyleSheet(WTF::move(request)))
+        if (auto result = protect(document->resourceRequester())->requestCSSStyleSheet(WTF::move(request)))
             m_cachedSheet = WTF::move(result.value());
         else
             m_cachedSheet = nullptr;
@@ -575,8 +566,8 @@ void HTMLLinkElement::setCSSStyleSheet(const String& href, const URL& baseURL, A
         return;
     }
     Ref document = this->document();
-    RefPtr frame = document->frame();
-    if (!frame)
+    RefPtr host = document->boundHost();
+    if (!host)
         return;
 
     // Completing the sheet load may cause scripts to execute.
@@ -592,9 +583,9 @@ void HTMLLinkElement::setCSSStyleSheet(const String& href, const URL& baseURL, A
     }
 
     CSSParserContext parserContext(document.get(), baseURL, charset);
-    auto cachePolicy = frame->loader().subresourceCachePolicy(baseURL);
+    auto cachePolicy = host->subresourceCachePolicy(baseURL);
 
-    if (auto restoredSheet = const_cast<CachedCSSStyleSheet*>(cachedStyleSheet)->restoreParsedStyleSheet(parserContext, cachePolicy, frame->loader())) {
+    if (auto restoredSheet = host->restoreParsedStyleSheet(*const_cast<CachedCSSStyleSheet*>(cachedStyleSheet), parserContext, cachePolicy)) {
         ASSERT(restoredSheet->isCacheable());
         ASSERT(!restoredSheet->isLoading());
         initializeStyleSheet(restoredSheet.releaseNonNull(), *cachedStyleSheet, MediaQueryParserContext(parserContext));
@@ -650,7 +641,7 @@ bool HTMLLinkElement::mediaAttributeMatches() const
     auto mediaQueryList = MQ::MediaQueryParser::parse(m_media, document->cssParserContext());
     LOG(MediaQueries, "HTMLLinkElement::mediaAttributeMatches");
 
-    MQ::MediaQueryEvaluator evaluator(protect(document->frame())->view()->mediaType(), document.get());
+    MQ::MediaQueryEvaluator evaluator(document->boundHost()->styleEnvironment().mediaType(), document.get());
     return evaluator.evaluate(mediaQueryList);
 }
 

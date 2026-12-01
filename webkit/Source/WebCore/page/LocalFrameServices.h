@@ -13,6 +13,17 @@ class WeakPtrImplWithEventTargetData;
 class LocalFrameServices final : public DocumentHost, public StyleEnvironment, public DocumentUIClient, public DocumentInteraction {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(LocalFrameServices);
 public:
+    bool locationChangePending() const final;
+    Document* topDocument() const final;
+    bool isProhibitedSelfReference(const URL&) const final;
+    void sendPing(URL&&, const URL&) final;
+    void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) final;
+    void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) final;
+    void cancelFormSubmission(WeakPtr<FormSubmission>&) final;
+    bool prepareAndSubmitForm(HTMLFormElement&, HTMLFormControlElement*, const FormSubmissionAttributes&, Event*, bool processingUserGesture, FormSubmissionTrigger, WeakPtr<FormSubmission>&) final;
+    RefPtr<StyleSheetContents> restoreParsedStyleSheet(CachedCSSStyleSheet&, const CSSParserContext&, CachePolicy) final;
+    bool hasValidationMessageClient() const final;
+    bool tabsToAllFormControls(const FocusEventData&) const final;
     bool useImageDocumentForSubframePDF() const final;
     explicit LocalFrameServices(LocalFrame& frame) : m_frame(frame) { }
     bool webAPIStatisticsEnabled() const final;
@@ -22,7 +33,7 @@ public:
     bool hasDocumentLoader() const final;
     bool pageIsBeingDismissed() const final;
     void prefetchDNSIfNeeded(const URL&) final;
-    void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&) final;
+    void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&, bool shouldPreconnectAsFirstParty = false) final;
     bool synthesizesAutoplayPauseEvents() const final;
     bool requiresConsistentPrivacyQuirkForDomain(const URL&) const final;
     ~LocalFrameServices();
@@ -74,14 +85,15 @@ public:
     void setDocumentVisualUpdatesAllowed(bool arg0) final;
     void stopAllLoaders() final;
     FrameLoadState loadState() const final;
-    bool isLoadingMultipartContent() const final;
-    RefPtr<FragmentedSharedBuffer> mainResourceData() const final;
+    bool isLoadingMultipartContent(const Document&) const final;
+    RefPtr<FragmentedSharedBuffer> mainResourceData(const Document&) const final;
     void didExplicitOpen() final;
     void advanceStatePastInitialEmptyDocument() final;
     bool isInitialAboutBlank() const final;
     String referrer() const final;
     String userAgent(const URL& arg0) const final;
-    const ResourceResponse* currentDocumentResponse() const final;
+    const ResourceResponse* currentDocumentResponse(const Document&) const final;
+    const ResourceResponse* frameDocumentLoaderResponse() const final;
     BrowsingContext& mainFrameContext() const final;
     bool usesPerDocumentAutoplayBehavior() const final;
     const ResourceResponse* mainResourceResponse() const final;
@@ -125,6 +137,7 @@ public:
     bool isEditablePage() const final;
     bool autofocusProcessed() const final;
     void setAutofocusProcessed() final;
+    Function<void()> autofocusProcessedCallback() final;
     void setUserDidInteractWithPage(bool arg0) final;
     bool hasHadUserInteraction() const final;
     void setHasHadUserInteraction() final;
@@ -203,7 +216,7 @@ public:
     void registerPopupOpeningObserver(PopupOpeningObserver& arg0) final;
     void unregisterPopupOpeningObserver(PopupOpeningObserver& arg0) final;
     bool canShowDataListSuggestionLabels() const final;
-    void handleAutoFillButtonClick(HTMLInputElement& arg0) final;
+    Function<void(HTMLInputElement&)> autoFillButtonClickCallback() final;
     void didProgrammaticallyClearTextFormControl(const HTMLTextFormControlElement& arg0) final;
     void inputElementDidResignStrongPasswordAppearance(HTMLInputElement& arg0) final;
     void performSwitchHapticFeedback() final;

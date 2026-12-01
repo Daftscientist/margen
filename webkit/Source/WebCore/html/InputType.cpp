@@ -28,7 +28,7 @@
 #include "config.h"
 #include "InputType.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
 #include "ButtonInputType.h"
 #include "CheckboxInputType.h"
@@ -38,7 +38,6 @@
 #include "DateInputType.h"
 #include "DateTimeLocalInputType.h"
 #include "Decimal.h"
-#include "DocumentPage.h"
 #include "ElementInlines.h"
 #include "ElementTextDirection.h"
 #include "EmailInputType.h"
@@ -84,6 +83,8 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringHash.h>
 #include <wtf/text/TextBreakIterator.h>
+
+#include "DocumentUIClient.h"
 
 namespace WebCore {
 
@@ -687,12 +688,11 @@ void InputType::dispatchSimulatedClickIfActive(KeyboardEvent& event) const
     event.setDefaultHandled();
 }
 
-Chrome* InputType::chrome() const
+DocumentUIClient* InputType::uiClient() const
 {
     ASSERT(element());
-    if (Page* page = element()->document().page())
-        return &page->chrome();
-    return nullptr;
+    auto* host = element()->document().pageHost();
+    return host ? &host->uiClient() : nullptr;
 }
 
 bool InputType::canSetStringValue() const
@@ -825,7 +825,7 @@ void InputType::setValue(const String& sanitizedValue, bool valueChanged, TextFi
         break;
     }
 
-    if (CheckedPtr cache = protect(element->document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(element->document())->axSink())
         cache->valueChanged(*element);
 }
 
@@ -1047,7 +1047,7 @@ ExceptionOr<void> InputType::applyStep(int count, AnyStepHandling anyStepHandlin
     if (result.hasException() || !this->element())
         return result;
 
-    if (CheckedPtr cache = protect(element->document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(element->document())->axSink())
         cache->valueChanged(element);
 
     return result;

@@ -170,7 +170,7 @@ public:
 
     ~MargenPopupMenu() final { close(); }
 
-    void show(const IntRect& rect, LocalFrameView&, int selectedIndex) final
+    void show(const IntRect& rect, LocalFrameViewBase&, int selectedIndex) final
     {
         if (!m_client)
             return;

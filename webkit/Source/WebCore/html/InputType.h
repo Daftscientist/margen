@@ -45,7 +45,7 @@
 namespace WebCore {
 
 class BeforeTextInsertedEvent;
-class Chrome;
+class DocumentUIClient;
 class DOMFormData;
 class DateComponents;
 class Decimal;
@@ -414,7 +414,7 @@ protected:
     }
 
     HTMLInputElement* element() const { return m_element; }
-    Chrome* NODELETE chrome() const;
+    DocumentUIClient* NODELETE uiClient() const;
     Decimal parseToNumberOrNaN(StringView) const;
     Decimal extractStepRangeBound(const QualifiedName& attributeName, const Decimal& defaultValue, RangeLimitations&) const;
 

@@ -27,27 +27,25 @@
 #include "config.h"
 #include "HTMLParserScheduler.h"
 
-#include "DocumentPage.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
+#include "DocumentHost.h"
 #include "HTMLDocumentParser.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
 #include <wtf/TZoneMallocInlines.h>
-#include "FrameDestructionObserverInlines.h"
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLParserScheduler);
 
-static Seconds NODELETE parserTimeLimit(Page* page)
+static Seconds NODELETE parserTimeLimit(DocumentHost* host)
 {
     // Always yield after exceeding this.
     constexpr auto defaultParserTimeLimit = 500_ms;
 
     // We're using the poorly named customHTMLTokenizerTimeDelay setting.
-    if (page && page->hasCustomHTMLTokenizerTimeDelay())
-        return Seconds(page->customHTMLTokenizerTimeDelay());
+    if (host) {
+        if (auto delay = host->customHTMLTokenizerTimeDelay())
+            return *delay;
+    }
     return defaultParserTimeLimit;
 }
 
@@ -81,7 +79,7 @@ Ref<HTMLParserScheduler> HTMLParserScheduler::create(HTMLDocumentParser& parser)
 
 HTMLParserScheduler::HTMLParserScheduler(HTMLDocumentParser& parser)
     : m_parser(&parser)
-    , m_parserTimeLimit(parserTimeLimit(parser.document()->page()))
+    , m_parserTimeLimit(parserTimeLimit(parser.document()->pageHost()))
     , m_continueNextChunkTimer(*this, &HTMLParserScheduler::continueNextChunkTimerFired)
     , m_isSuspendedWithActiveTimer(false)
 #if ASSERT_ENABLED

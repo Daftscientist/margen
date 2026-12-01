@@ -31,6 +31,7 @@
 #pragma once
 
 #include <WebCore/FormState.h>
+#include "FormSubmissionAttributes.h"
 #include <WebCore/FrameLoaderTypes.h>
 #include <WebCore/ReferrerPolicy.h>
 #include <wtf/RefCountedAndCanMakeWeakPtr.h>
@@ -46,37 +47,8 @@ class HTMLFormControlElement;
 
 class FormSubmission : public RefCountedAndCanMakeWeakPtr<FormSubmission> {
 public:
-    enum class Method : uint8_t { Get, Post, Dialog };
-
-    class Attributes {
-    public:
-        Method method() const { return m_method; }
-        static Method parseMethodType(const String&);
-        void updateMethodType(const String&);
-        static ASCIILiteral methodString(Method);
-
-        const String& action() const LIFETIME_BOUND { return m_action; }
-        void parseAction(const String&);
-
-        const AtomString& target() const LIFETIME_BOUND { return m_target; }
-        void setTarget(const AtomString& target) { m_target = target; }
-
-        const String& encodingType() const LIFETIME_BOUND { return m_encodingType; }
-        static String parseEncodingType(const String&);
-        void updateEncodingType(const String&);
-        bool isMultiPartForm() const { return m_isMultiPartForm; }
-
-        const String& acceptCharset() const LIFETIME_BOUND { return m_acceptCharset; }
-        void setAcceptCharset(const String& value) { m_acceptCharset = value; }
-
-    private:
-        Method m_method { Method::Get };
-        bool m_isMultiPartForm { false };
-        String m_action;
-        AtomString m_target;
-        String m_encodingType { "application/x-www-form-urlencoded"_s };
-        String m_acceptCharset;
-    };
+    using Method = FormSubmissionMethod;
+    using Attributes = FormSubmissionAttributes;
 
     static RefPtr<FormSubmission> create(HTMLFormElement&, HTMLFormControlElement* overrideSubmitter, const Attributes&, Event*, LockHistory, FormSubmissionTrigger);
 

@@ -17,6 +17,7 @@
 
 namespace WebCore {
 
+
 class Color; class Event; class HTMLElement; class ValidatedFormListedElement; class IntSize; struct ViewportArguments; enum class DisabledAdaptations : uint8_t; enum class BroadcastFocusedElement : bool;
 class ColorChooser; class ColorChooserClient; class DataListSuggestionPicker; class DataListSuggestionsClient;
 class DateTimeChooser; class DateTimeChooserClient; class Element; class FileChooser; class FileIconLoader;
@@ -26,6 +27,7 @@ class PopupOpeningObserver; class SearchPopupMenu; struct FocusOptions;
 class DocumentUIClient {
 public:
     virtual ~DocumentUIClient() = default;
+    virtual bool hasValidationMessageClient() const = 0;
     virtual void animationDidFinishForElement(Element&) = 0;
     // form-control UI
     virtual RefPtr<PopupMenu> createPopupMenu(PopupMenuClient&) const = 0;
@@ -38,7 +40,8 @@ public:
     virtual void registerPopupOpeningObserver(PopupOpeningObserver&) = 0;
     virtual void unregisterPopupOpeningObserver(PopupOpeningObserver&) = 0;
     virtual bool canShowDataListSuggestionLabels() const = 0;
-    virtual void handleAutoFillButtonClick(HTMLInputElement&) = 0;
+    // Captures the current Page strongly across the autofill request event.
+    virtual Function<void(HTMLInputElement&)> autoFillButtonClickCallback() = 0;
     virtual void didProgrammaticallyClearTextFormControl(const HTMLTextFormControlElement&) = 0;
     virtual void inputElementDidResignStrongPasswordAppearance(HTMLInputElement&) = 0;
     virtual void performSwitchHapticFeedback() = 0;

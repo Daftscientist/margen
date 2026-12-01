@@ -25,7 +25,7 @@
 #pragma once
 
 #include <WebCore/ScrollRectToVisibleOptions.h>
-#include <WebCore/AXTextStateChangeIntent.h>
+#include <WebCore/SetSelectionOptions.h>
 #include <WebCore/ContainerNode.h>
 #include <WebCore/EventOptions.h>
 #include <WebCore/FocusOptions.h>

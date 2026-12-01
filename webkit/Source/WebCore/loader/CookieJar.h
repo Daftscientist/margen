@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <WebCore/CookieRequestHeaderProvider.h>
 #include <WebCore/FrameIdentifier.h>
 #include <WebCore/PageIdentifier.h>
 #include <WebCore/SameSiteInfo.h>
@@ -34,10 +35,6 @@
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
-
-enum class IncludeSecureCookies : bool { No, Yes };
-enum class IncludeHttpOnlyCookies : bool { No, Yes };
-enum class SecureCookiesAccessed : bool { No, Yes };
 
 class Document;
 struct Cookie;
@@ -49,7 +46,7 @@ class StorageSessionProvider;
 struct SameSiteInfo;
 enum class ShouldPartitionCookie : bool;
 
-class WEBCORE_EXPORT CookieJar : public RefCountedAndCanMakeWeakPtr<CookieJar> {
+class WEBCORE_EXPORT CookieJar : public RefCountedAndCanMakeWeakPtr<CookieJar>, public CookieRequestHeaderProvider {
 public:
     static Ref<CookieJar> create(Ref<StorageSessionProvider>&&);
     
@@ -57,14 +54,13 @@ public:
 
     String cookieRequestHeaderFieldValue(Document&, const URL&) const;
 
-    static IncludeSecureCookies shouldIncludeSecureCookies(const URL&);
-
     // These two functions implement document.cookie API, with special rules for HttpOnly cookies.
     virtual String cookies(Document&, const URL&) const;
     virtual void setCookies(Document&, const URL&, const String& cookieString);
 
     virtual bool cookiesEnabled(Document&);
     virtual void remoteCookiesEnabled(const Document&, CompletionHandler<void(bool)>&&) const;
+    // CookieRequestHeaderProvider. shouldIncludeSecureCookies(const URL&) is inherited from it.
     virtual std::pair<String, SecureCookiesAccessed> cookieRequestHeaderFieldValue(const URL& firstParty, const SameSiteInfo&, const URL&, std::optional<FrameIdentifier>, std::optional<PageIdentifier>, IncludeSecureCookies) const;
     virtual bool getRawCookies(Document&, const URL&, Vector<Cookie>&) const;
     virtual void setRawCookie(const Document&, const Cookie&, ShouldPartitionCookie);

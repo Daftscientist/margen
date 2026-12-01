@@ -33,8 +33,8 @@
 
 #include "DestinationColorSpace.h"
 #include "FloatRect.h"
+#include "FrameView.h"
 #include "HostWindow.h"
-#include "LocalFrameView.h"
 #include "ScreenProperties.h"
 #include "SystemSettings.h"
 #include "Widget.h"

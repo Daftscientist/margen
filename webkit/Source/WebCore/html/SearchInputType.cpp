@@ -43,7 +43,6 @@
 #include "KeyboardEvent.h"
 #include "LocalizedStrings.h"
 #include "NodeRenderStyle.h"
-#include "Page.h"
 #include "RenderObjectInlines.h"
 #include "RenderObjectPage.h" // G1 temporary (P5 moved the page accessors to the page layer): drop when the owning package (P3) lands
 #include "RenderSearchField.h"
@@ -230,7 +229,7 @@ void SearchInputType::addSearchResult()
         return;
 
     CheckedPtr renderer = dynamicDowncast<RenderSearchField>(inputElement->renderer());
-    if (renderer && renderer->page().usesEphemeralSession())
+    if (renderer && renderer->document().pageHost()->usesEphemeralSession())
         return;
 
     m_recentSearches.removeAllMatching([value] (const RecentSearch& recentSearch) {

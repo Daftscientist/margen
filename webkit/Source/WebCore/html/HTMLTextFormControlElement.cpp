@@ -26,20 +26,16 @@
 #include "config.h"
 #include "HTMLTextFormControlElement.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "CaretRectComputation.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
 #include "EditingInlines.h"
-#include "Editor.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementInlines.h"
 #include "ElementTextDirection.h"
 #include "Event.h"
 #include "EventNames.h"
-#include "FrameSelection.h"
 #include "HTMLBRElement.h"
 #include "HTMLFormElement.h"
 #include "HTMLInputElement.h"
@@ -49,10 +45,8 @@
 #include "InlineIteratorBox.h"
 #include "InlineIteratorLineBox.h"
 #include "LayoutDisallowedScope.h"
-#include "LocalFrame.h"
 #include "Logging.h"
 #include "NodeTraversal.h"
-#include "Page.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderLineBreak.h"
 #include "RenderObjectInlines.h"
@@ -64,6 +58,7 @@
 #include "StyleKeyword+Mappings.h"
 #include "Text.h"
 #include "TextControlInnerElements.h"
+#include "VisibleSelection.h"
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -72,6 +67,10 @@
 #if PLATFORM(COCOA)
 #include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
 #endif
+
+#include "DocumentEditing.h"
+
+#include "DocumentUIClient.h"
 
 namespace WebCore {
 
@@ -127,7 +126,7 @@ static unsigned innerTextLengthFrom(TextControlInnerTextElement& innerText)
 
 HTMLTextFormControlElement::HTMLTextFormControlElement(const QualifiedName& tagName, Document& document)
     : HTMLFormControlElement(tagName, document)
-    , m_cachedSelectionDirection(document.frame() && document.frame()->editor().behavior().shouldConsiderSelectionAsDirectional() ? SelectionHasForwardDirection : SelectionHasNoDirection)
+    , m_cachedSelectionDirection(document.boundHost() && document.editing().behavior().shouldConsiderSelectionAsDirectional() ? SelectionHasForwardDirection : SelectionHasNoDirection)
 {
 }
 
@@ -371,8 +370,8 @@ bool HTMLTextFormControlElement::setSelectionRange(unsigned start, unsigned end,
 
     bool hasFocus = document().focusedElement() == this;
 
-    RefPtr frame = document().frame();
-    if (direction == SelectionHasNoDirection && frame && frame->editor().behavior().shouldConsiderSelectionAsDirectional())
+    RefPtr host = document().boundHost();
+    if (direction == SelectionHasNoDirection && host && document().editing().behavior().shouldConsiderSelectionAsDirectional())
         direction = SelectionHasForwardDirection;
 
     if (!hasFocus && innerText) {
@@ -385,7 +384,7 @@ bool HTMLTextFormControlElement::setSelectionRange(unsigned start, unsigned end,
         bool cacheSelectionIfNotFocusedOrSelected = true;
 #endif
         // Cache selection if neither selection or focus is on the input.
-        if (cacheSelectionIfNotFocusedOrSelected && frame && enclosingTextFormControl(frame->selection().selection().start()) != this)
+        if (cacheSelectionIfNotFocusedOrSelected && host && enclosingTextFormControl(document().editing().selection().start()) != this)
             return cacheSelection(start, end, direction);
 
         // FIXME: Removing this synchronous layout requires fixing setSelectionWithoutUpdatingAppearance not needing up-to-date style.
@@ -415,27 +414,27 @@ bool HTMLTextFormControlElement::setSelectionRange(unsigned start, unsigned end,
             endPosition = positionForIndex(innerText.get(), end);
     }
 
-    if (RefPtr frame = document().frame()) {
-        auto options = FrameSelection::defaultSetSelectionOptions();
+    if (RefPtr host = document().boundHost()) {
+        auto options = OptionSet<SetSelectionOption> { SetSelectionOption::CloseTyping, SetSelectionOption::ClearTypingStyle };
         if (forBindings == ForBindings::Yes)
-            options.add(FrameSelection::SetSelectionOption::ForBindings);
+            options.add(SetSelectionOption::ForBindings);
         if (hasFocus)
-            options.add(FrameSelection::SetSelectionOption::DoNotSetFocus);
+            options.add(SetSelectionOption::DoNotSetFocus);
         switch (revealMode) {
         case SelectionRevealMode::DoNotReveal:
             break;
         case SelectionRevealMode::Reveal:
-            options.add(FrameSelection::SetSelectionOption::RevealSelection);
+            options.add(SetSelectionOption::RevealSelection);
             break;
         case SelectionRevealMode::RevealUpToMainFrame:
-            options.add(FrameSelection::SetSelectionOption::RevealSelectionUpToMainFrame);
+            options.add(SetSelectionOption::RevealSelectionUpToMainFrame);
             break;
         case SelectionRevealMode::DelegateMainFrameScroll:
-            options.add(FrameSelection::SetSelectionOption::DelegateMainFrameScroll);
+            options.add(SetSelectionOption::DelegateMainFrameScroll);
             break;
         }
         SetForScope isInsideSetSelectionRange(m_isInsideSetSelectionRange, true);
-        frame->selection().moveWithoutValidationTo(startPosition, endPosition, direction != SelectionHasNoDirection, options, intent);
+        document().editing().moveWithoutValidationTo(startPosition, endPosition, direction != SelectionHasNoDirection, options, intent);
     }
 
     return m_cachedSelectionStart != previousSelectionStart || m_cachedSelectionEnd != previousSelectionEnd || m_cachedSelectionDirection != previousSelectionDirection;
@@ -482,11 +481,11 @@ unsigned HTMLTextFormControlElement::selectionStart() const
 unsigned HTMLTextFormControlElement::computeSelectionStart() const
 {
     ASSERT(isTextField());
-    RefPtr frame { document().frame() };
-    if (!frame)
+    RefPtr host { document().boundHost() };
+    if (!host)
         return 0;
 
-    return indexForPosition(frame->selection().selection().start());
+    return indexForPosition(document().editing().selection().start());
 }
 
 unsigned HTMLTextFormControlElement::selectionEnd() const
@@ -501,11 +500,11 @@ unsigned HTMLTextFormControlElement::selectionEnd() const
 unsigned HTMLTextFormControlElement::computeSelectionEnd() const
 {
     ASSERT(isTextField());
-    RefPtr frame { document().frame() };
-    if (!frame)
+    RefPtr host { document().boundHost() };
+    if (!host)
         return 0;
 
-    return indexForPosition(frame->selection().selection().end());
+    return indexForPosition(document().editing().selection().end());
 }
 
 static const AtomString& directionString(TextFieldSelectionDirection direction)
@@ -539,11 +538,11 @@ const AtomString& HTMLTextFormControlElement::selectionDirection() const
 TextFieldSelectionDirection HTMLTextFormControlElement::computeSelectionDirection() const
 {
     ASSERT(isTextField());
-    auto* frame = document().frame();
-    if (!frame)
+    auto* host = document().boundHost();
+    if (!host)
         return SelectionHasNoDirection;
 
-    const VisibleSelection& selection = frame->selection().selection();
+    const VisibleSelection& selection = document().editing().selection();
     return selection.directionality() == Directionality::Strong ? (selection.isBaseFirst() ? SelectionHasForwardDirection : SelectionHasBackwardDirection) : SelectionHasNoDirection;
 }
 
@@ -551,8 +550,8 @@ TextFieldSelectionDirection HTMLTextFormControlElement::normalizeSelectionDirect
 {
     if (direction != SelectionHasNoDirection)
         return direction;
-    RefPtr frame = document().frame();
-    if (frame && frame->editor().behavior().shouldConsiderSelectionAsDirectional())
+    RefPtr host = document().boundHost();
+    if (host && document().editing().behavior().shouldConsiderSelectionAsDirectional())
         return SelectionHasForwardDirection;
     return SelectionHasNoDirection;
 }
@@ -675,9 +674,9 @@ void HTMLTextFormControlElement::effectiveSpellcheckAttributeChanged(bool isSpel
 
     auto selection = VisibleSelection::selectionFromContentsOfNode(innerTextElement.get());
     if (isSpellcheckEnabled)
-        protect(document())->editor().markMisspellingsAndBadGrammar(selection);
+        protect(document())->editing().markMisspellingsAndBadGrammar(selection);
     else
-        protect(document())->editor().clearMisspellingsAndBadGrammar(selection);
+        protect(document())->editing().clearMisspellingsAndBadGrammar(selection);
 }
 
 void HTMLTextFormControlElement::disabledStateChanged()
@@ -693,8 +692,8 @@ void HTMLTextFormControlElement::readOnlyStateChanged()
 
 #if PLATFORM(GTK) || PLATFORM(WPE)
     if (Ref document = this->document(); this == document->focusedElement()) {
-        if (RefPtr page = document->page())
-            page->chrome().client().focusedElementDidChangeReadOnly(*this);
+        if (RefPtr pageHost = document->pageHost())
+            pageHost->uiClient().focusedElementDidChangeReadOnly(*this);
     }
 #endif
 }
@@ -747,7 +746,7 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
                     previousValue = renderText->textWithoutConvertingBackslashToYenSymbol();
             }
 #endif
-            if (CheckedPtr cache = document().existingAXObjectCache())
+            if (CheckedPtr cache = document().axSink())
                 cache->onEditableTextValueChanged(*this);
         }
 #endif
@@ -765,7 +764,7 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
 
 #if PLATFORM(COCOA) || USE(ATSPI)
         if (textIsChanged && renderer()) {
-            if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+            if (CheckedPtr cache = protect(document())->axSink())
                 cache->deferTextReplacementNotificationForTextControl(*this, previousValue);
         }
 #endif
