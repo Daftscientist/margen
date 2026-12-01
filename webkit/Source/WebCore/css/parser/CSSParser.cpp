@@ -67,15 +67,12 @@
 #include "CSSViewTransitionRule.h"
 #include "ComputedStyleDependencies.h"
 #include "ContainerQueryParser.h"
-#include "Document.h"
-#include "Element.h"
 #include "FontPaletteValues.h"
 #include "MediaList.h"
 #include "MediaQueryParser.h"
 #include "MediaQueryParserContext.h"
 #include "MutableCSSSelector.h"
 #include "NestingLevelIncrementer.h"
-#include "NodeDocument.h"
 #include "StyleColor.h"
 #include "StylePrimitiveNumericTypes+DeprecatedCSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+DeprecatedConversions.h"
@@ -187,11 +184,8 @@ static Ref<ImmutableStyleProperties> createStyleProperties(ParsedPropertyVector&
     return result;
 }
 
-Ref<ImmutableStyleProperties> CSSParser::parseInlineStyleDeclaration(const String& string, const Element& element)
+Ref<ImmutableStyleProperties> CSSParser::parseInlineStyleDeclaration(const String& string, const CSSParserContext& context)
 {
-    CSSParserContext context(element.document());
-    context.mode = strictToCSSParserMode(element.isHTMLElement() && !element.document().inQuirksMode());
-
     CSSParser parser(context, string);
     parser.consumeDeclarationList(parser.tokenizer()->tokenRange(), StyleRuleType::Style);
     return createStyleProperties(parser.topContext().m_parsedProperties, context.mode);

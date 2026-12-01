@@ -22,6 +22,7 @@
 #include "config.h"
 #include "ProcessingInstruction.h"
 
+#include "CSSParserContextForDocument.h"
 #include "CSSStyleSheet.h"
 #include "CachedCSSStyleSheet.h"
 #include "CachedResourceRequest.h"
@@ -207,7 +208,7 @@ void ProcessingInstruction::setCSSStyleSheet(const String& href, const URL& base
 
     Ref document = this->document();
     ASSERT(m_isCSS);
-    CSSParserContext parserContext(document, baseURL, charset);
+    auto parserContext = makeCSSParserContext(document, baseURL, charset);
 
     Ref cssSheet = CSSStyleSheet::create(StyleSheetContents::create(href, parserContext), *this, sheet->isCORSSameOrigin());
     cssSheet->setDisabled(m_alternate);

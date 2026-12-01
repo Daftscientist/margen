@@ -35,6 +35,7 @@
 #include "SVGElement.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleColor.h"
+#include "StyleKeywordColor.h"
 #include <wtf/text/StringToIntegerConversion.h>
 
 namespace WebCore {
@@ -78,9 +79,10 @@ Color SVGPropertyTraits<Color>::fromString(SVGElement& targetElement, const Stri
     SVGStyleColorResolutionDelegate delegate(targetElement);
     CSSColorParsingOptions options;
     CSS::PlatformColorResolutionState state {
-        .delegate = &delegate
+        .delegate = &delegate,
+        .systemColorResolver = Style::colorFromKeyword
     };
-    return parseColorRawGeneral(trimmedString, cssParserContext, document, options, state);
+    return parseColorRawGeneral(trimmedString, cssParserContext, [&]() -> CSSValuePool& { return document->cssValuePool(); }, options, state);
 }
 
 int SVGPropertyTraits<int>::fromString(SVGElement&, const String& string)

@@ -36,14 +36,8 @@ struct Filter;
 struct PropertyParserState;
 }
 
-namespace Style {
-class ComputedStyle;
-struct Filter;
-}
-
 class CSSParserTokenRange;
 class CSSValue;
-class Document;
 class FilterOperations;
 struct CSSParserContext;
 
@@ -62,9 +56,6 @@ std::optional<CSS::Filter> consumeUnresolvedFilter(CSSParserTokenRange&, CSS::Pr
 
 // MARK: <'apple-color-filter'> consuming (unresolved)
 std::optional<CSS::AppleColorFilter> consumeUnresolvedAppleColorFilter(CSSParserTokenRange&, CSS::PropertyParserState&);
-
-// MARK: <'filter'> parsing (raw)
-std::optional<Style::Filter> parseFilterValueListOrNoneRaw(const String&, const CSSParserContext&, const Document&, Style::ComputedStyle&);
 
 } // namespace CSSPropertyParserHelpers
 } // namespace WebCore

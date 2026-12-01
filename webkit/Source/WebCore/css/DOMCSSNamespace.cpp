@@ -48,7 +48,7 @@ namespace WebCore {
 
 bool DOMCSSNamespace::supports(Document& document, const String& property, const String& value)
 {
-    CSSParserContext parserContext(document);
+    CSSParserContext parserContext(document.cssParserContext());
     parserContext.mode = HTMLStandardMode;
 
     auto propertyNameWithoutWhitespace = property;
@@ -76,7 +76,7 @@ bool DOMCSSNamespace::supports(Document& document, const String& property, const
 
 bool DOMCSSNamespace::supports(Document& document, const String& conditionText)
 {
-    CSSParserContext context(document);
+    CSSParserContext context(document.cssParserContext());
     context.mode = HTMLStandardMode;
 
     return CSSSupportsParser::supportsCondition(conditionText, context, CSSSupportsParser::ParsingMode::AllowBareDeclarationAndGeneralEnclosed) == CSSSupportsParser::Supported;
