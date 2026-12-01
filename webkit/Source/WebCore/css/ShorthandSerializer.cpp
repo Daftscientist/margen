@@ -50,7 +50,6 @@
 #include "CSSValueList.h"
 #include "CSSValuePair.h"
 #include "FontSelectionValueInlines.h"
-#include "StyleExtractor.h"
 #include "StylePropertiesInlines.h"
 #include "StylePropertyShorthand.h"
 #include "StyleSingleAnimationRange.h"
@@ -60,149 +59,38 @@
 
 namespace WebCore {
 
-constexpr unsigned maxShorthandLength = 18; // FIXME: Generate this from CSSProperties.json.
-
-class ShorthandSerializer {
-public:
-    template<typename PropertiesType> explicit ShorthandSerializer(const CSS::SerializationContext&, const PropertiesType&, CSSPropertyID shorthandID);
-    String serialize();
-
-private:
-    struct Longhand {
-        CSSPropertyID property;
-        CSSValue& value;
-    };
-    struct LonghandIteratorBase {
-        void NODELETE operator++() { ++index; }
-        bool NODELETE operator==(std::nullptr_t) const { return index >= serializer.length(); }
-        const ShorthandSerializer& serializer;
-        unsigned index { 0 };
-    };
-    struct LonghandIterator : LonghandIteratorBase {
-        Longhand NODELETE operator*() const { return { serializer.longhand(index) }; }
-    };
-    struct LonghandValueIterator : LonghandIteratorBase {
-        CSSValue& NODELETE operator*() const { return { serializer.longhandValue(index) }; }
-    };
-    template<typename IteratorType> struct LonghandRange {
-        IteratorType NODELETE begin() const { return { { serializer } }; }
-        static constexpr std::nullptr_t NODELETE end() { return nullptr; }
-        unsigned NODELETE size() const { return serializer.length(); }
-        const ShorthandSerializer& serializer;
-    };
-
-    static bool isInitialValue(Longhand);
-    String serializeValue(Longhand) const;
-
-    unsigned NODELETE length() const { return m_shorthand.length(); }
-    Longhand NODELETE longhand(unsigned index) const { return { longhandProperty(index), longhandValue(index) }; }
-    CSSPropertyID longhandProperty(unsigned index) const;
-    CSSValue& longhandValue(unsigned index) const;
-
-    unsigned longhandIndex(unsigned index, CSSPropertyID) const;
-
-    LonghandRange<LonghandIterator> NODELETE longhands() const { return { *this }; }
-    LonghandRange<LonghandValueIterator> NODELETE longhandValues() const { return { *this }; }
-
-    CSSValueID longhandValueID(unsigned index) const;
-    bool isLonghandValueID(unsigned index, CSSValueID valueID) const { return longhandValueID(index) == valueID; }
-    bool isLonghandValueNone(unsigned index) const { return isLonghandValueID(index, CSSValueNone); }
-    bool isLonghandInitialValue(unsigned index) const { return isInitialValue(longhand(index)); }
-    String serializeLonghandValue(unsigned index) const;
-
-    bool subsequentLonghandsHaveInitialValues(unsigned index) const;
-
-    bool commonSerializationChecks(const Style::Extractor&);
-    bool commonSerializationChecks(const StyleProperties&);
-
-    String serializeLonghands() const;
-    String serializeLonghands(unsigned lengthLimit, ASCIILiteral separator = " "_s) const;
-    String serializeLonghandsOmittingInitialValues() const;
-    String serializeLonghandsOmittingTrailingInitialValue(ASCIILiteral separator = " "_s) const;
-
-    String serializeCommonValue() const;
-    String serializeCommonValue(unsigned startIndex, unsigned count) const;
-    String serializePair() const;
-    String serializeQuad() const;
-
-    String serializeLayered() const;
-    String serializeCoordinatingListPropertyGroup() const;
-
-    String serializeBorder(unsigned sectionLength) const;
-    String serializeBorderImage() const;
-    String serializeMaskBorder() const;
-    String serializeBorderRadius() const;
-    String serializeBreakInside() const;
-    String serializeColumnBreak() const;
-    String serializeFont() const;
-    String serializeFontSynthesis() const;
-    String serializeFontVariant() const;
-    String serializeGrid() const;
-    String serializeGridArea() const;
-    String serializeGridRowColumn() const;
-    String serializeGridTemplate() const;
-    String serializeOffset() const;
-    String serializePageBreak() const;
-    String serializePositionTry() const;
-    String serializeLineClamp() const;
-    String serializeTextBox() const;
-    String serializeTextWrap() const;
-    String serializeWhiteSpace() const;
-    String serializeAnimationRange() const;
-    String serializeSingleAnimationRange(const CSSValue&, Style::SingleAnimationRangeType, CSSValueID = CSSValueInvalid) const;
-
-    StylePropertyShorthand m_shorthand;
-    std::array<RefPtr<CSSValue>, maxShorthandLength> m_longhandValues;
-    String m_result;
-    bool m_commonSerializationChecksSuppliedResult { false };
-    const CSS::SerializationContext& m_serializationContext;
-};
-
-template<typename PropertiesType>
-inline ShorthandSerializer::ShorthandSerializer(const CSS::SerializationContext& serializationContext, const PropertiesType& properties, CSSPropertyID shorthandID)
-    : m_shorthand(shorthandForProperty(shorthandID))
-    , m_commonSerializationChecksSuppliedResult(commonSerializationChecks(properties))
-    , m_serializationContext(serializationContext)
-{
-}
-
-inline CSSPropertyID NODELETE ShorthandSerializer::longhandProperty(unsigned index) const
-{
-    return m_shorthand.properties()[index];
-}
-
-inline CSSValue& NODELETE ShorthandSerializer::longhandValue(unsigned index) const
+inline CSSValue& NODELETE ShorthandSerializerBase::longhandValue(unsigned index) const
 {
     return *m_longhandValues[index];
 }
 
-inline String ShorthandSerializer::serializeValue(Longhand longhand) const
+inline String ShorthandSerializerBase::serializeValue(Longhand longhand) const
 {
     return WebCore::serializeLonghandValue(m_serializationContext, longhand.property, protect(longhand.value));
 }
 
-inline bool ShorthandSerializer::isInitialValue(Longhand longhand)
+inline bool ShorthandSerializerBase::isInitialValue(Longhand longhand)
 {
     return isInitialValueForLonghand(longhand.property, protect(longhand.value));
 }
 
-inline unsigned NODELETE ShorthandSerializer::longhandIndex(unsigned index, CSSPropertyID longhand) const
+inline unsigned NODELETE ShorthandSerializerBase::longhandIndex(unsigned index, CSSPropertyID longhand) const
 {
     ASSERT_UNUSED(longhand, longhandProperty(index) == longhand);
     return index;
 }
 
-inline CSSValueID ShorthandSerializer::longhandValueID(unsigned index) const
+inline CSSValueID ShorthandSerializerBase::longhandValueID(unsigned index) const
 {
     return WebCore::longhandValueID(longhandProperty(index), protect(longhandValue(index)));
 }
 
-inline String ShorthandSerializer::serializeLonghandValue(unsigned index) const
+inline String ShorthandSerializerBase::serializeLonghandValue(unsigned index) const
 {
     return serializeValue(longhand(index));
 }
 
-bool ShorthandSerializer::subsequentLonghandsHaveInitialValues(unsigned startIndex) const
+bool ShorthandSerializerBase::subsequentLonghandsHaveInitialValues(unsigned startIndex) const
 {
     for (unsigned i = startIndex; i < length(); ++i) {
         if (!isLonghandInitialValue(i))
@@ -211,25 +99,7 @@ bool ShorthandSerializer::subsequentLonghandsHaveInitialValues(unsigned startInd
     return true;
 }
 
-bool ShorthandSerializer::commonSerializationChecks(const Style::Extractor& properties)
-{
-    ASSERT(length() && length() <= maxShorthandLength);
-
-    ASSERT(m_shorthand.id() != CSSPropertyAll);
-
-    for (unsigned i = 0; i < length(); ++i) {
-        auto longhandValue = properties.propertyValue(longhandProperty(i));
-        if (!longhandValue) {
-            m_result = emptyString();
-            return true;
-        }
-        m_longhandValues[i] = longhandValue;
-    }
-
-    return false;
-}
-
-bool ShorthandSerializer::commonSerializationChecks(const StyleProperties& properties)
+bool ShorthandSerializerBase::commonSerializationChecks(const StyleProperties& properties)
 {
     ASSERT(length());
     ASSERT(length() <= maxShorthandLength || m_shorthand.id() == CSSPropertyAll);
@@ -303,7 +173,7 @@ bool ShorthandSerializer::commonSerializationChecks(const StyleProperties& prope
     return false;
 }
 
-String ShorthandSerializer::serialize()
+String ShorthandSerializerBase::serialize()
 {
     if (m_commonSerializationChecksSuppliedResult)
         return WTF::move(m_result);
@@ -459,12 +329,12 @@ String ShorthandSerializer::serialize()
     }
 }
 
-String ShorthandSerializer::serializeLonghands() const
+String ShorthandSerializerBase::serializeLonghands() const
 {
     return serializeLonghands(length());
 }
 
-String ShorthandSerializer::serializeLonghands(unsigned lengthLimit, ASCIILiteral separator) const
+String ShorthandSerializerBase::serializeLonghands(unsigned lengthLimit, ASCIILiteral separator) const
 {
     ASSERT(lengthLimit <= length());
     switch (lengthLimit) {
@@ -485,7 +355,7 @@ String ShorthandSerializer::serializeLonghands(unsigned lengthLimit, ASCIILitera
     }
 }
 
-String ShorthandSerializer::serializeLonghandsOmittingInitialValues() const
+String ShorthandSerializerBase::serializeLonghandsOmittingInitialValues() const
 {
     StringBuilder result;
     auto prefix = ""_s;
@@ -496,18 +366,18 @@ String ShorthandSerializer::serializeLonghandsOmittingInitialValues() const
     return result.isEmpty() ? serializeLonghandValue(0) : result.toString();
 }
 
-String ShorthandSerializer::serializeLonghandsOmittingTrailingInitialValue(ASCIILiteral separator) const
+String ShorthandSerializerBase::serializeLonghandsOmittingTrailingInitialValue(ASCIILiteral separator) const
 {
     ASSERT(length() >= 2);
     return serializeLonghands(length() - isLonghandInitialValue(length() - 1), separator);
 }
 
-inline String ShorthandSerializer::serializeCommonValue() const
+inline String ShorthandSerializerBase::serializeCommonValue() const
 {
     return serializeCommonValue(0, length());
 }
 
-String ShorthandSerializer::serializeCommonValue(unsigned startIndex, unsigned count) const
+String ShorthandSerializerBase::serializeCommonValue(unsigned startIndex, unsigned count) const
 {
     String result;
     for (unsigned i = 0; i < count; ++i) {
@@ -520,7 +390,7 @@ String ShorthandSerializer::serializeCommonValue(unsigned startIndex, unsigned c
     return result;
 }
 
-String ShorthandSerializer::serializePair() const
+String ShorthandSerializerBase::serializePair() const
 {
     ASSERT(length() == 2);
     auto first = serializeLonghandValue(0);
@@ -530,7 +400,7 @@ String ShorthandSerializer::serializePair() const
     return first;
 }
 
-String ShorthandSerializer::serializeQuad() const
+String ShorthandSerializerBase::serializeQuad() const
 {
     ASSERT(length() == 4);
     auto top = serializeLonghandValue(0);
@@ -631,7 +501,7 @@ private:
     std::array<RefPtr<const CSSValue>, maxShorthandLength> m_values;
 };
 
-String ShorthandSerializer::serializeCoordinatingListPropertyGroup() const
+String ShorthandSerializerBase::serializeCoordinatingListPropertyGroup() const
 {
     ASSERT(length() > 1);
 
@@ -670,7 +540,7 @@ String ShorthandSerializer::serializeCoordinatingListPropertyGroup() const
     return result.toString();
 }
 
-String ShorthandSerializer::serializeLayered() const
+String ShorthandSerializerBase::serializeLayered() const
 {
     unsigned numLayers = 1;
     for (Ref value : longhandValues()) {
@@ -828,7 +698,7 @@ String ShorthandSerializer::serializeLayered() const
     return result.toString();
 }
 
-String ShorthandSerializer::serializeBorder(unsigned sectionLength) const
+String ShorthandSerializerBase::serializeBorder(unsigned sectionLength) const
 {
     ASSERT(3 * sectionLength <= length());
 
@@ -863,7 +733,7 @@ String ShorthandSerializer::serializeBorder(unsigned sectionLength) const
     return String();
 }
 
-String ShorthandSerializer::serializeBorderImage() const
+String ShorthandSerializerBase::serializeBorderImage() const
 {
     auto isLength = [](const CSS::BorderImageWidth::Value& value) {
         return value.isLength();
@@ -910,7 +780,7 @@ String ShorthandSerializer::serializeBorderImage() const
     return result.toString();
 }
 
-String ShorthandSerializer::serializeMaskBorder() const
+String ShorthandSerializerBase::serializeMaskBorder() const
 {
     ASSERT(length() == 5);
     StringBuilder result;
@@ -943,7 +813,7 @@ String ShorthandSerializer::serializeMaskBorder() const
     return result.toString();
 }
 
-String ShorthandSerializer::serializeBorderRadius() const
+String ShorthandSerializerBase::serializeBorderRadius() const
 {
     ASSERT(length() == 4);
     std::array<RefPtr<const CSSValue>, 4> horizontalRadii;
@@ -985,7 +855,7 @@ String ShorthandSerializer::serializeBorderRadius() const
     return result.toString();
 }
 
-String ShorthandSerializer::serializeBreakInside() const
+String ShorthandSerializerBase::serializeBreakInside() const
 {
     auto keyword = longhandValueID(0);
     switch (keyword) {
@@ -997,7 +867,7 @@ String ShorthandSerializer::serializeBreakInside() const
     }
 }
 
-String ShorthandSerializer::serializeColumnBreak() const
+String ShorthandSerializerBase::serializeColumnBreak() const
 {
     switch (longhandValueID(0)) {
     case CSSValueColumn:
@@ -1022,7 +892,7 @@ static std::optional<CSSValueID> NODELETE fontWidthKeyword(double value)
     return fontWidthKeyword(valueAsFontSelectionValue);
 }
 
-String ShorthandSerializer::serializeFont() const
+String ShorthandSerializerBase::serializeFont() const
 {
     // If all properties are set to the same system font shorthand, serialize as that.
     // If some but not all properties are, the font shorthand can't represent that, serialize as empty string.
@@ -1106,7 +976,7 @@ String ShorthandSerializer::serializeFont() const
         ' ', serializeLonghandValue(familyIndex));
 }
 
-String ShorthandSerializer::serializeFontSynthesis() const
+String ShorthandSerializerBase::serializeFontSynthesis() const
 {
     // font-synthesis: none | [ weight || style || small-caps ]
     ASSERT(length() == 3);
@@ -1130,7 +1000,7 @@ String ShorthandSerializer::serializeFontSynthesis() const
     return String();
 }
 
-String ShorthandSerializer::serializeFontVariant() const
+String ShorthandSerializerBase::serializeFontVariant() const
 {
     auto wasSetBySystemFontShorthand = [&](const Longhand& longhand) {
         return CSSPropertyParserHelpers::isSystemFontShorthand(valueID(longhand.value));
@@ -1227,7 +1097,7 @@ static bool NODELETE gridAutoFlowContains(CSSValue& value, CSSValueID id)
     return isValueID(value, id);
 }
 
-String ShorthandSerializer::serializeGrid() const
+String ShorthandSerializerBase::serializeGrid() const
 {
     ASSERT(length() == 6);
 
@@ -1288,7 +1158,7 @@ static bool canOmitTrailingGridAreaValue(CSSValue& value, CSSValue& trailing)
     return isValueID(trailing, CSSValueAuto);
 }
 
-String ShorthandSerializer::serializeGridArea() const
+String ShorthandSerializerBase::serializeGridArea() const
 {
     ASSERT(length() == 4);
     unsigned longhandsToSerialize = 4;
@@ -1303,13 +1173,13 @@ String ShorthandSerializer::serializeGridArea() const
     return serializeLonghands(longhandsToSerialize, " / "_s);
 }
 
-String ShorthandSerializer::serializeGridRowColumn() const
+String ShorthandSerializerBase::serializeGridRowColumn() const
 {
     ASSERT(length() == 2);
     return serializeLonghands(canOmitTrailingGridAreaValue(longhandValue(0), longhandValue(1)) ? 1 : 2, " / "_s);
 }
 
-String ShorthandSerializer::serializeGridTemplate() const
+String ShorthandSerializerBase::serializeGridTemplate() const
 {
     ASSERT(length() >= 3);
 
@@ -1422,7 +1292,7 @@ String ShorthandSerializer::serializeGridTemplate() const
     return result.toString();
 }
 
-String ShorthandSerializer::serializeOffset() const
+String ShorthandSerializerBase::serializeOffset() const
 {
     auto positionIndex = longhandIndex(0, CSSPropertyOffsetPosition);
     auto pathIndex = longhandIndex(1, CSSPropertyOffsetPath);
@@ -1462,7 +1332,7 @@ String ShorthandSerializer::serializeOffset() const
         anchorSeparator, anchor);
 }
 
-String ShorthandSerializer::serializePageBreak() const
+String ShorthandSerializerBase::serializePageBreak() const
 {
     auto keyword = longhandValueID(0);
     switch (keyword) {
@@ -1478,7 +1348,7 @@ String ShorthandSerializer::serializePageBreak() const
     }
 }
 
-String ShorthandSerializer::serializePositionTry() const
+String ShorthandSerializerBase::serializePositionTry() const
 {
     auto positionTryOrderIndex = longhandIndex(0, CSSPropertyPositionTryOrder);
     auto positionTryFallbacksIndex = longhandIndex(1, CSSPropertyPositionTryFallbacks);
@@ -1490,7 +1360,7 @@ String ShorthandSerializer::serializePositionTry() const
     return makeString(serializeLonghandValue(positionTryOrderIndex), " "_s, positionTryFallbacksSerialization);
 }
 
-String ShorthandSerializer::serializeLineClamp() const
+String ShorthandSerializerBase::serializeLineClamp() const
 {
     auto isMaxLinesInitial = isLonghandInitialValue(0);
     auto isBlockEllipsisInitial = isLonghandInitialValue(1);
@@ -1508,7 +1378,7 @@ String ShorthandSerializer::serializeLineClamp() const
     return serializeLonghands(2);
 }
 
-String ShorthandSerializer::serializeTextBox() const
+String ShorthandSerializerBase::serializeTextBox() const
 {
     auto textBoxTrim = longhandValueID(0);
     Ref textBoxEdge = longhandValue(longhandIndex(1, CSSPropertyTextBoxEdge));
@@ -1526,7 +1396,7 @@ String ShorthandSerializer::serializeTextBox() const
     return makeString(nameLiteral(textBoxTrim), ' ', textBoxEdge->cssText(m_serializationContext));
 }
 
-String ShorthandSerializer::serializeTextWrap() const
+String ShorthandSerializerBase::serializeTextWrap() const
 {
     auto mode = longhandValueID(0);
     auto style = longhandValueID(1);
@@ -1539,7 +1409,7 @@ String ShorthandSerializer::serializeTextWrap() const
     return makeString(nameLiteral(mode), ' ', nameLiteral(style));
 }
 
-String ShorthandSerializer::serializeSingleAnimationRange(const CSSValue& value, Style::SingleAnimationRangeType type, CSSValueID startValueID) const
+String ShorthandSerializerBase::serializeSingleAnimationRange(const CSSValue& value, Style::SingleAnimationRangeType type, CSSValueID startValueID) const
 {
     auto isDefault = [](const auto& primitiveValue, auto type) {
         if (!primitiveValue)
@@ -1583,7 +1453,7 @@ String ShorthandSerializer::serializeSingleAnimationRange(const CSSValue& value,
     return emptyString();
 }
 
-String ShorthandSerializer::serializeAnimationRange() const
+String ShorthandSerializerBase::serializeAnimationRange() const
 {
     StringBuilder builder;
     Ref startValue = longhandValue(0);
@@ -1619,7 +1489,7 @@ String ShorthandSerializer::serializeAnimationRange() const
     return makeString(serializedStart, ' ', serializedEnd);
 }
 
-String ShorthandSerializer::serializeWhiteSpace() const
+String ShorthandSerializerBase::serializeWhiteSpace() const
 {
     auto whiteSpaceCollapse = longhandValueID(0);
     auto textWrapMode = longhandValueID(1);
@@ -1648,9 +1518,5 @@ String serializeShorthandValue(const CSS::SerializationContext& context, const S
     return ShorthandSerializer(context, properties, shorthand).serialize();
 }
 
-String serializeShorthandValue(const CSS::SerializationContext& context, const Style::Extractor& extractor, CSSPropertyID shorthand)
-{
-    return ShorthandSerializer(context, extractor, shorthand).serialize();
-}
 
 }

@@ -26,17 +26,52 @@
 #include "config.h"
 #include "StyleTransformResolver.h"
 
+#include "CSSParserContext.h"
+#include "CSSParserTokenRange.h"
+#include "CSSPropertyParserState.h"
+#include "CSSPropertyParsing.h"
+#include "CSSTokenizer.h"
 #include "FloatPoint.h"
 #include "FloatPoint3D.h"
 #include "FloatRect.h"
 #include "MotionPath.h"
+#include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "StyleTransform.h"
+#include "StyleValueTypes+CSSValueConversion.h"
 #include "TransformOperationData.h"
 #include "TransformationMatrix.h"
 
 namespace WebCore {
 namespace Style {
+
+std::optional<Transform> parseTransformRaw(const WTF::String& string, const CSSParserContext& context, const Document& document)
+{
+    auto tokenizer = CSSTokenizer(string);
+    auto range = tokenizer.tokenRange();
+
+    // Handle leading whitespace.
+    range.consumeWhitespace();
+
+    auto state = CSS::PropertyParserState { .context = context, .absoluteLengthUnitsOnly = true };
+    auto parsedValue = CSSPropertyParsing::consumeTransform(range, state);
+    if (!parsedValue)
+        return { };
+
+    // Handle trailing whitespace.
+    range.consumeWhitespace();
+
+    if (!range.atEnd())
+        return { };
+
+    auto dummyStyle = ComputedStyle::create();
+    auto dummyState = BuilderState::create(dummyStyle, BuilderContext { document });
+
+    ASSERT(parsedValue->canResolveDependenciesWithConversionData(dummyState->cssToLengthConversionData()));
+
+    return toStyleFromCSSValue<Transform>(*CheckedPtr { dummyState.ptr() }, *parsedValue);
+}
 
 TransformResolver::TransformResolver(TransformationMatrix& transform, const ComputedStyle& style)
     : m_transform { transform }

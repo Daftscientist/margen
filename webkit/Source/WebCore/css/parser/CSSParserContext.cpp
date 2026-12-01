@@ -29,10 +29,6 @@
 
 #include "CSSPropertyNames.h"
 #include "CSSValuePool.h"
-#include "DocumentQuirks.h"
-#include "DocumentSecurityOrigin.h"
-#include "OriginAccessPatterns.h"
-#include "Settings.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
@@ -71,67 +67,6 @@ CSSParserContext::CSSParserContext(CSSParserMode mode, const URL& baseURL)
         applyUASheetBehaviorsToContext(*this);
 
     StaticCSSValuePool::init();
-}
-
-CSSParserContext::CSSParserContext(const Document& document)
-{
-    *this = document.cssParserContext();
-}
-
-CSSParserContext::CSSParserContext(const Document& document, const URL& sheetBaseURL, ASCIILiteral charset)
-    : CSSParserContext(document.settings())
-{
-    baseURL = sheetBaseURL.isNull() ? document.baseURL() : sheetBaseURL;
-    this->charset = charset;
-    mode = document.inQuirksMode() ? HTMLQuirksMode : HTMLStandardMode;
-    isHTMLDocument = document.isHTMLDocument();
-    hasDocumentSecurityOrigin = sheetBaseURL.isNull() || protect(document.securityOrigin())->canRequest(baseURL, OriginAccessPatternsForWebProcess::singleton());
-    webkitMediaTextTrackDisplayQuirkEnabled = document.quirks().needsWebKitMediaTextTrackDisplayQuirk();
-}
-
-CSSParserContext::CSSParserContext(const Settings& settings)
-    : mode { HTMLStandardMode }
-    , useSystemAppearance { settings.useSystemAppearance() }
-    , counterStyleAtRuleImageSymbolsEnabled { settings.cssCounterStyleAtRuleImageSymbolsEnabled() }
-    , springTimingFunctionEnabled { settings.springTimingFunctionEnabled() }
-#if HAVE(CORE_ANIMATION_SEPARATED_LAYERS)
-    , cssTransformStyleSeparatedEnabled { settings.cssTransformStyleSeparatedEnabled() }
-#endif
-    , gridLanesEnabled { settings.gridLanesEnabled() }
-    , cssAppearanceBaseEnabled { settings.cssAppearanceBaseEnabled() }
-    , cssPaintingAPIEnabled { settings.cssPaintingAPIEnabled() }
-    , cssTextDecorationLineErrorValues { settings.cssTextDecorationLineErrorValues() }
-    , cssWordBreakAutoPhraseEnabled { settings.cssWordBreakAutoPhraseEnabled() }
-    , popoverAttributeEnabled { settings.popoverAttributeEnabled() }
-    , cssTextWrapPrettyEnabled { settings.cssTextWrapPrettyEnabled() }
-#if ENABLE(SERVICE_CONTROLS)
-    , imageControlsEnabled { settings.imageControlsEnabled() }
-#endif
-    , colorLayersEnabled { settings.cssColorLayersEnabled() }
-    , cssPickerPseudoElementEnabled { settings.cssPickerPseudoElementEnabled() }
-    , targetTextPseudoElementEnabled { settings.targetTextPseudoElementEnabled() }
-    , htmlEnhancedSelectEnabled { settings.htmlEnhancedSelectEnabled() }
-    , cssRandomFunctionEnabled { settings.cssRandomFunctionEnabled() }
-    , cssRandomItemFunctionEnabled { settings.cssRandomItemFunctionEnabled() }
-    , cssRubyDisplayTypesEnabled { settings.cssRubyDisplayTypesInAuthorStylesEnabled() }
-    , cssTreeCountingFunctionsEnabled { settings.cssTreeCountingFunctionsEnabled() }
-    , cssURLModifiersEnabled { settings.cssURLModifiersEnabled() }
-    , cssURLIntegrityModifierEnabled { settings.cssURLIntegrityModifierEnabled() }
-    , cssAxisRelativePositionKeywordsEnabled { settings.cssAxisRelativePositionKeywordsEnabled() }
-    , cssDynamicRangeLimitMixEnabled { settings.cssDynamicRangeLimitMixEnabled() }
-    , cssConstrainedDynamicRangeLimitEnabled { settings.cssConstrainedDynamicRangeLimitEnabled() }
-    , cssTextTransformMathAutoEnabled { settings.cssTextTransformMathAutoEnabled() }
-    , cssFontSynthesisStyleObliqueOnlyEnabled { settings.cssFontSynthesisStyleObliqueOnlyEnabled() }
-    , cssInternalAutoBaseParsingEnabled { settings.cssInternalAutoBaseParsingEnabled() }
-    , cssMathDepthEnabled { settings.cssMathDepthEnabled() }
-    , openPseudoClassEnabled { settings.openPseudoClassEnabled() }
-    , cssAttrSubstitutionFunctionEnabled { settings.cssAttrSubstitutionFunctionEnabled() }
-    , cssScrollStateContainerQueriesEnabled { settings.cssScrollStateContainerQueriesEnabled() }
-    , cssCalcMixEnabled { settings.cssCalcMixEnabled() }
-    , cssIdentFunctionEnabled { settings.cssIdentFunctionEnabled() }
-    , cssIfFunctionEnabled { settings.cssIfFunctionEnabled() }
-    , propertySettings { CSSPropertySettings { settings } }
-{
 }
 
 void add(Hasher& hasher, const CSSParserContext& context)

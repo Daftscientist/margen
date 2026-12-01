@@ -36,9 +36,6 @@
 
 namespace WebCore {
 
-class Document;
-class Settings;
-
 struct CSSParserContext {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(CSSParserContext);
 
@@ -103,10 +100,8 @@ struct CSSParserContext {
     // Settings, those affecting properties.
     CSSPropertySettings propertySettings;
 
+    CSSParserContext() = default;
     CSSParserContext(CSSParserMode, const URL& baseURL = URL());
-    WEBCORE_EXPORT CSSParserContext(const Document&);
-    CSSParserContext(const Document&, const URL& baseURL, ASCIILiteral charset = ""_s);
-    CSSParserContext(const Settings&);
 
     void NODELETE setUASheetMode();
 

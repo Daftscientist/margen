@@ -31,6 +31,7 @@
 #include "CSSAnimation.h"
 #include "CSSAnimationEvent.h"
 #include "CSSParserContext.h"
+#include "CSSParserContextForDocument.h"
 #include "CSSPropertyNames.h"
 #include "CSSSelectorParser.h"
 #include "CSSTransition.h"
@@ -386,7 +387,7 @@ std::pair<bool, std::optional<Style::PseudoElementIdentifier>> pseudoElementIden
         return { true, { } };
 
     // FIXME: We should always have a document for accurate settings.
-    auto parserContext = document ? CSSSelectorParserContext { *document } : CSSSelectorParserContext { CSSParserContext { HTMLStandardMode } };
+    auto parserContext = document ? makeSelectorParserContext(*document) : CSSSelectorParserContext { CSSParserContext { HTMLStandardMode } };
     auto identifier = CSSSelectorParser::parsePseudoElement(pseudoElement, parserContext);
     // FIXME: Add API support for UserAgentPartFallback pseudo-elements like ::picker(select).
     if (identifier && identifier->type == PseudoElementType::UserAgentPartFallback)
