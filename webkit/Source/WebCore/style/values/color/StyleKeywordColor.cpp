@@ -37,6 +37,21 @@
 #include "StyleCurrentColor.h"
 
 namespace WebCore {
+
+namespace CSS {
+
+// Transitional entry point for Document.cpp. System-color resolution belongs
+// to style; model callers instead use PlatformColorResolutionState's resolver.
+WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
+{
+    if (isAbsoluteColorKeyword(keyword))
+        return colorFromAbsoluteKeyword(keyword);
+
+    return RenderTheme::singleton().systemColor(keyword, options);
+}
+
+} // namespace CSS
+
 namespace Style {
 
 Color toStyleColor(const CSS::KeywordColor& unresolved, ColorResolutionState& state)

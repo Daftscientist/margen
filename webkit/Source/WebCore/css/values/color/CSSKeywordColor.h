@@ -58,6 +58,8 @@ bool NODELETE isColorKeyword(CSSValueID);
 bool NODELETE isColorKeyword(CSSValueID, OptionSet<ColorType>);
 
 WebCore::Color colorFromAbsoluteKeyword(CSSValueID);
+WebCore::Color colorFromKeyword(CSSValueID, const PlatformColorResolutionState&);
+// Transitional style-side entry point, retained for protected Document.cpp callers.
 WebCore::Color colorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>);
 
 WebCore::Color createColor(const KeywordColor&, PlatformColorResolutionState&);

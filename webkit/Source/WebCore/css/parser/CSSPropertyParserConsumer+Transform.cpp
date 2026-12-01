@@ -44,10 +44,6 @@
 #include "CSSPropertyParsing.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
-#include "StyleBuilderState.h"
-#include "StyleComputedStyle.h"
-#include "StyleTransform.h"
-#include "StyleValueTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace CSSPropertyParserHelpers {
@@ -410,32 +406,6 @@ RefPtr<CSSValue> consumeScale(CSSParserTokenRange& range, CSS::PropertyParserSta
     return CSSValueList::createSpaceSeparated(x.releaseNonNull());
 }
 
-std::optional<Style::Transform> parseTransformRaw(const String& string, const CSSParserContext& context, const Document& document)
-{
-    auto tokenizer = CSSTokenizer(string);
-    auto range = tokenizer.tokenRange();
-
-    // Handle leading whitespace.
-    range.consumeWhitespace();
-
-    auto state = CSS::PropertyParserState { .context = context, .absoluteLengthUnitsOnly = true };
-    auto parsedValue = CSSPropertyParsing::consumeTransform(range, state);
-    if (!parsedValue)
-        return { };
-
-    // Handle trailing whitespace.
-    range.consumeWhitespace();
-
-    if (!range.atEnd())
-        return { };
-
-    auto dummyStyle = Style::ComputedStyle::create();
-    auto dummyState = Style::BuilderState::create(dummyStyle, Style::BuilderContext { document });
-
-    ASSERT(parsedValue->canResolveDependenciesWithConversionData(dummyState->cssToLengthConversionData()));
-
-    return Style::toStyleFromCSSValue<Style::Transform>(*CheckedPtr { dummyState.ptr() }, *parsedValue);
-}
 
 } // namespace CSSPropertyParserHelpers
 } // namespace WebCore

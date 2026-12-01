@@ -47,8 +47,6 @@
 #include "CSSTokenizer.h"
 #include "CSSValueKeywords.h"
 #include "FilterOperations.h"
-#include "StyleBuilderState.h"
-#include "StyleFilter.h"
 #include <wtf/text/StringView.h>
 
 namespace WebCore {
@@ -455,28 +453,6 @@ RefPtr<CSSValue> consumeAppleColorFilter(CSSParserTokenRange& range, CSS::Proper
     return nullptr;
 }
 
-std::optional<Style::Filter> parseFilterValueListOrNoneRaw(const String& string, const CSSParserContext& context, const Document& document, Style::ComputedStyle& style)
-{
-    auto tokenizer = CSSTokenizer(string);
-    auto range = tokenizer.tokenRange();
-
-    // Handle leading whitespace.
-    range.consumeWhitespace();
-
-    auto state = CSS::PropertyParserState { .context = context };
-    auto filter = consumeUnresolvedFilter(range, state);
-    if (!filter)
-        return { };
-
-    // Handle trailing whitespace.
-    range.consumeWhitespace();
-
-    if (!range.atEnd())
-        return { };
-
-    auto builderState = Style::BuilderState::create(style, Style::BuilderContext { document });
-    return Style::toStyle(*filter, *CheckedPtr { builderState.ptr() });
-}
 
 } // namespace CSSPropertyParserHelpers
 } // namespace WebCore

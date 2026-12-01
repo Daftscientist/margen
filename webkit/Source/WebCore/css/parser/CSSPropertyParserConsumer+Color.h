@@ -36,6 +36,7 @@ class Color;
 class CSSParserTokenRange;
 class CSSValue;
 class ScriptExecutionContext;
+class CSSValuePool;
 struct CSSParserContext;
 enum CSSValueID : uint16_t;
 
@@ -78,6 +79,7 @@ WebCore::Color parseColorRawSimple(const String&, const CSSParserContext&);
 
 // Parse with specific options.
 WEBCORE_EXPORT WebCore::Color parseColorRawGeneral(const String&, const CSSParserContext&, ScriptExecutionContext&, const CSSColorParsingOptions&, CSS::PlatformColorResolutionState&);
+WebCore::Color parseColorRawGeneral(const String&, const CSSParserContext&, NOESCAPE const Function<CSSValuePool&()>&, const CSSColorParsingOptions&, CSS::PlatformColorResolutionState&);
 
 // FIXME: All callers are not getting the right Settings, keyword resolution and calc resolution
 // when using this function and should switch to parseColorRaw().
