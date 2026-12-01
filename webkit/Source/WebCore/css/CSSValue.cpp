@@ -103,7 +103,6 @@
 #include "CSSWebkitBoxReflectValue.h"
 #include "ComputedStyleDependencies.h"
 #include "DeprecatedCSSOMCustomValue.h"
-#include "EventTarget.h"
 #include <wtf/Hasher.h>
 
 namespace WebCore {

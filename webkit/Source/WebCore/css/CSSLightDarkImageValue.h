@@ -29,11 +29,6 @@
 
 namespace WebCore {
 
-namespace Style {
-class BuilderState;
-class Image;
-}
-
 class CSSLightDarkImageValue final : public CSSValue {
 public:
     static Ref<CSSLightDarkImageValue> create(Ref<CSSValue>&& lightValue, Ref<CSSValue>&& darkValue);
@@ -42,7 +37,8 @@ public:
     String customCSSText(const CSS::SerializationContext&) const;
     bool equals(const CSSLightDarkImageValue&) const;
 
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
+    const CSSValue& lightValue() const LIFETIME_BOUND { return m_lightValue; }
+    const CSSValue& darkValue() const LIFETIME_BOUND { return m_darkValue; }
 
     IterationStatus customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>&) const;
 

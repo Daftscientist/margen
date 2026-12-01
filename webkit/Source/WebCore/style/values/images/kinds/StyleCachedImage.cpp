@@ -27,6 +27,7 @@
 
 #include "CSSImageValue.h"
 #include "CachedImage.h"
+#include "CachedResourceSlot.h"
 #include "ContainerNodeInlines.h"
 #include "DeprecatedCSSOMPrimitiveValue.h"
 #include "ReferencedSVGResources.h"
@@ -40,6 +41,7 @@
 #include "SVGResourceImage.h"
 #include "SVGSVGElement.h"
 #include "SVGURIReference.h"
+#include "StyleImageCreation.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -75,7 +77,8 @@ CachedImage::CachedImage(URL&& url, Ref<CSSImageValue>&& cssValue, float scaleFa
     , m_cssValue { WTF::move(cssValue) }
     , m_scaleFactor { scaleFactor }
 {
-    m_cachedImage = m_cssValue->cachedImage();
+    if (RefPtr resourceSlot = m_cssValue->resourceSlot())
+        m_cachedImage = WebCore::cachedImage(*resourceSlot);
     if (m_cachedImage)
         m_isPending = false;
 }
@@ -189,7 +192,7 @@ void CachedImage::load(ResourceRequester& loader, const ResourceLoaderOptions& o
 {
     ASSERT(m_isPending);
     m_isPending = false;
-    m_cachedImage = m_cssValue->loadImage(loader, options);
+    m_cachedImage = Style::loadImage(m_cssValue.get(), loader, options);
 }
 
 WebCore::CachedImage* CachedImage::cachedImage() const

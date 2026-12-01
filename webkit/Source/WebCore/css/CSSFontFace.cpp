@@ -38,10 +38,13 @@
 #include "CSSValueList.h"
 #include "CSSValuePair.h"
 #include "CachedFont.h"
+#include "CachedFontLoadRequest.h"
+#include "CachedResourceSlot.h"
 #include "ContextDestructionObserverInlines.h"
 #include "Document.h"
 #include "Font.h"
 #include "FontCache.h"
+#include "FontCustomPlatformData.h"
 #include "FontDescription.h"
 #include "FontFace.h"
 #include "FontPaletteValues.h"
@@ -70,19 +73,63 @@ static void iterateClients(WeakHashSet<CSSFontFaceClient>& clients, NOESCAPE con
     }
 }
 
+// SVGFontFaceElement is the only implementer of CSSFontFaceElementReference.
+static SVGFontFaceElement& svgFontFaceElement(CSSFontFaceElementReference& reference)
+{
+    return static_cast<SVGFontFaceElement&>(reference);
+}
+
+// The request for a url() source. The value keeps the cached font in its resource slot, so later
+// font faces built from the same value reuse it instead of issuing a new request.
+static RefPtr<FontLoadRequest> fontLoadRequest(CSSFontFaceSrcResourceValue& source, ScriptExecutionContext& context, bool isInitiatingElementInUserAgentShadowTree)
+{
+    if (RefPtr resourceSlot = source.resourceSlot()) {
+        if (RefPtr cachedFont = WebCore::cachedFont(*resourceSlot))
+            return CachedFontLoadRequest::create(*cachedFont, context);
+    }
+
+    auto& location = source.location();
+    auto& format = source.format();
+    bool isFormatSVG;
+    if (format.isEmpty()) {
+        // In order to avoid conflicts with the old WinIE style of font-face, if there is no format specified,
+        // we check to see if the URL ends with .eot. We will not try to load those.
+        if (location.resolved.lastPathComponent().endsWithIgnoringASCIICase(".eot"_s) && !location.resolved.protocolIsData())
+            return nullptr;
+        isFormatSVG = false;
+    } else {
+        isFormatSVG = equalLettersIgnoringASCIICase(format, "svg"_s);
+        if (!FontCustomPlatformData::supportsFormat(format))
+            return nullptr;
+    }
+
+    if (!source.technologies().isEmpty()) {
+        for (auto technology : source.technologies()) {
+            if (!FontCustomPlatformData::supportsTechnology(technology))
+                return nullptr;
+        }
+    }
+
+    RefPtr request = context.fontLoadRequest(location.resolved.string(), isFormatSVG, isInitiatingElementInUserAgentShadowTree, location.modifiers.loadedFromOpaqueSource);
+    if (RefPtr cachedRequest = dynamicDowncast<CachedFontLoadRequest>(request.get()))
+        source.setResourceSlot(CachedResourceSlot<CachedFont>::create(CachedResourceHandle<CachedFont> { &cachedRequest->cachedFont() }));
+
+    return request;
+}
+
 void CSSFontFace::appendSources(CSSFontFace& fontFace, CSSValueList& srcList, ScriptExecutionContext* context, bool isInitiatingElementInUserAgentShadowTree)
 {
     bool allowDownloading = context && (context->settingsValues().downloadableBinaryFontTrustedTypes != DownloadableBinaryFontTrustedTypes::None);
     for (Ref src : srcList) {
         // An item in the list either specifies a string (local font name) or a URL (remote font to download).
         if (RefPtr local = dynamicDowncast<CSSFontFaceSrcLocalValue>(src)) {
-            if (!local->svgFontFaceElement())
+            if (!local->fontFaceElement())
                 fontFace.adoptSource(makeUniqueWithoutRefCountedCheck<CSSFontFaceSource>(fontFace, local->fontFaceName()));
             else if (allowDownloading)
-                fontFace.adoptSource(makeUniqueWithoutRefCountedCheck<CSSFontFaceSource>(fontFace, local->fontFaceName(),  CheckedRef { *local->svgFontFaceElement() }));
+                fontFace.adoptSource(makeUniqueWithoutRefCountedCheck<CSSFontFaceSource>(fontFace, local->fontFaceName(),  CheckedRef { svgFontFaceElement(*local->fontFaceElement()) }));
         } else {
             if (allowDownloading) {
-                if (auto request = downcast<CSSFontFaceSrcResourceValue>(const_cast<CSSValue&>(src.get())).fontLoadRequest(*context, isInitiatingElementInUserAgentShadowTree))
+                if (auto request = fontLoadRequest(downcast<CSSFontFaceSrcResourceValue>(const_cast<CSSValue&>(src.get())), *context, isInitiatingElementInUserAgentShadowTree))
                     fontFace.adoptSource(makeUniqueWithoutRefCountedCheck<CSSFontFaceSource>(fontFace, protect(*context->cssFontSelector()), request.releaseNonNull()));
             }
         }

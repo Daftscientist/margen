@@ -29,11 +29,6 @@
 
 namespace WebCore {
 
-namespace Style {
-class BuilderState;
-class Image;
-}
-
 class CSSImageSetValue final : public CSSValueContainingVector {
 public:
     static Ref<CSSImageSetValue> create(CSSValueListBuilder);
@@ -42,8 +37,6 @@ public:
     bool equals(const CSSImageSetValue& other) const { return itemsEqual(other); }
 
     Ref<DeprecatedCSSOMValue> customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration&) const;
-
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
 
 private:
     explicit CSSImageSetValue(CSSValueListBuilder);

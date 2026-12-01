@@ -26,10 +26,9 @@
 #include "config.h"
 #include "CSSLightDarkImageValue.h"
 
-#include "CSSKeywordValue.h"
-#include "Document.h"
-#include "StyleBuilderState.h"
-#include "StyleColorImage.h"
+#include <wtf/Function.h>
+#include <wtf/text/MakeString.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
@@ -56,21 +55,6 @@ bool CSSLightDarkImageValue::equals(const CSSLightDarkImageValue& other) const
 {
     return compareCSSValue(m_lightValue, other.m_lightValue)
         && compareCSSValue(m_darkValue, other.m_darkValue);
-}
-
-static RefPtr<Style::Image> resolveImageOrNone(const CSSValue& value, const Style::BuilderState& state)
-{
-    if (auto* keyword = dynamicDowncast<CSSKeywordValue>(value); keyword && keyword->valueID() == CSSValueNone)
-        return Style::ColorImage::create(Style::Color { WebCore::Color::transparentBlack });
-    return state.createStyleImage(value);
-}
-
-RefPtr<Style::Image> CSSLightDarkImageValue::createStyleImage(const Style::BuilderState& state) const
-{
-    CheckedRef style = state.style();
-    bool isDark = state.document().useDarkAppearance(style.ptr());
-    Ref activeValue = isDark ? m_darkValue.get() : m_lightValue.get();
-    return resolveImageOrNone(activeValue, state);
 }
 
 IterationStatus CSSLightDarkImageValue::customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>& func) const

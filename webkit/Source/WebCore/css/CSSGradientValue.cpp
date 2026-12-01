@@ -32,9 +32,6 @@
 #include "CSSPrimitiveNumericTypes+CSSValueVisitation.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 #include "ColorInterpolation.h"
-#include "StyleBuilderState.h"
-#include "StyleGradientImage.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -93,18 +90,9 @@ template<VariantLike CSSType> struct StyleImageIsUncacheable<CSSType> {
 
 // MARK: -
 
-RefPtr<Style::Image> CSSGradientValue::createStyleImage(const Style::BuilderState& state) const
+bool CSSGradientValue::styleImageIsCacheable() const
 {
-    if (m_cachedStyleImage)
-        return m_cachedStyleImage;
-
-    auto styleImage = Style::GradientImage::create(
-        Style::toStyle(m_gradient, state)
-    );
-    if (!CSS::styleImageIsUncacheable(m_gradient))
-        m_cachedStyleImage = styleImage.ptr();
-
-    return styleImage;
+    return !CSS::styleImageIsUncacheable(m_gradient);
 }
 
 String CSSGradientValue::customCSSText(const CSS::SerializationContext& context) const

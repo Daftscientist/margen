@@ -30,11 +30,6 @@
 
 namespace WebCore {
 
-namespace Style {
-class BuilderState;
-class Image;
-}
-
 class CSSColorImageValue final : public CSSValue {
 public:
     static Ref<CSSColorImageValue> create(CSS::Color&&);
@@ -44,9 +39,6 @@ public:
 
     String customCSSText(const CSS::SerializationContext&) const;
     bool equals(const CSSColorImageValue&) const;
-
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
-
     IterationStatus customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>&) const;
 
 private:
