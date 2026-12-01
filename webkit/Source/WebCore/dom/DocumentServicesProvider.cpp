@@ -5,7 +5,7 @@
 #include "DocumentServicesProvider.h"
 #include "Document.h"
 #include "DocumentEditing.h"
-#include "AXTextStateChangeIntent.h"
+#include "SetSelectionOptions.h"
 #include "CachedResourceHandle.h"
 #include "AXNotificationSink.h"
 #include "ResourceRequester.h"

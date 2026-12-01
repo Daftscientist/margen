@@ -38,7 +38,6 @@
 #include "DocumentEventLoop.h"
 #include "DocumentTimeline.h"
 #include "ElementInlines.h"
-#include "FrameSnapshotting.h"
 #include "HostWindow.h"
 #include "LayoutRect.h"
 #include "Logging.h"
