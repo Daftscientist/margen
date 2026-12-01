@@ -51,6 +51,7 @@
 #include "StyleCustomPropertyRegistry.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "StyleResolutionContexts.h"
 #include "StyleZoomPrimitivesInlines.h"
 #include <wtf/NeverDestroyed.h>
 
@@ -211,10 +212,41 @@ static EvaluationResult evaluateStyleRange(const MQ::Feature&, const FeatureEval
 
 // FeatureSchema conformance
 
+// Container evaluation builds its conversion data with Style::conversionDataForStyle, so the
+// context, when present, is a Style::LengthResolutionContext.
+static const Style::LengthResolutionContext* lengthResolutionContext(const FeatureEvaluationContext& context)
+{
+    return static_cast<const Style::LengthResolutionContext*>(context.conversionData.context());
+}
+
+static const Style::ComputedStyle* containerStyle(const FeatureEvaluationContext& context)
+{
+    auto* resolutionContext = lengthResolutionContext(context);
+    return resolutionContext ? resolutionContext->style() : nullptr;
+}
+
+static const Style::ComputedStyle* containerParentStyle(const FeatureEvaluationContext& context)
+{
+    auto* resolutionContext = lengthResolutionContext(context);
+    return resolutionContext ? resolutionContext->parentStyle() : nullptr;
+}
+
+static const Style::ComputedStyle* containerRootStyle(const FeatureEvaluationContext& context)
+{
+    auto* resolutionContext = lengthResolutionContext(context);
+    return resolutionContext ? resolutionContext->rootStyle() : nullptr;
+}
+
+static const Element* containerElement(const FeatureEvaluationContext& context)
+{
+    auto* resolutionContext = lengthResolutionContext(context);
+    return resolutionContext ? resolutionContext->elementForContainerUnitResolution() : nullptr;
+}
+
 static EvaluationResult evaluateStyle(const MQ::Feature& feature, const FeatureEvaluationContext& context)
 {
-    CheckedPtr style = context.conversionData.style();
-    if (!style || !context.conversionData.parentStyle())
+    CheckedPtr style = containerStyle(context);
+    if (!style || !containerParentStyle(context))
         return EvaluationResult::False;
 
     if (feature.syntax == Syntax::Range)
@@ -231,9 +263,9 @@ static EvaluationResult evaluateStyle(const MQ::Feature& feature, const FeatureE
         // Resolve the queried custom property value for var() references, css-wide keywords and registered properties.
         auto builderContext = Style::BuilderContext {
             context.document.get(),
-            context.conversionData.parentStyle(),
-            context.conversionData.rootStyle(),
-            context.conversionData.elementForContainerUnitResolution()
+            containerParentStyle(context),
+            containerRootStyle(context),
+            containerElement(context)
         };
 
         auto dummyStyle = Style::ComputedStyle::clone(*style);
@@ -266,9 +298,9 @@ static EvaluationResult evaluateStyleRange(const MQ::Feature& feature, const Fea
         if (!styleBuilder) {
             auto builderContext = Style::BuilderContext {
                 context.document.get(),
-                context.conversionData.parentStyle(),
-                context.conversionData.rootStyle(),
-                context.conversionData.elementForContainerUnitResolution()
+                containerParentStyle(context),
+                containerRootStyle(context),
+                containerElement(context)
             };
             dummyStyle = Style::ComputedStyle::clonePtr(style);
             dummyMatchResult = Style::MatchResult::create();

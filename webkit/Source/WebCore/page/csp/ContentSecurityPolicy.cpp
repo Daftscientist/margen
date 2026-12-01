@@ -35,18 +35,13 @@
 #include "ContentSecurityPolicySource.h"
 #include "ContentSecurityPolicySourceList.h"
 #include "DOMStringList.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
+#include "Document.h"
+#include "DocumentHost.h"
 #include "EventNames.h"
 #include "FormData.h"
-#include "FrameDestructionObserverInlines.h"
-#include "FrameLoader.h"
 #include "LegacySchemeRegistry.h"
-#include "LocalFrame.h"
-#include "LocalFrameLoaderClient.h"
 #include "NodeInlines.h"
 #include "OriginAccessPatterns.h"
-#include "PingLoader.h"
 #include "ResourceRequest.h"
 #include "SecurityOrigin.h"
 #include "SecurityPolicyViolationEvent.h"
@@ -105,8 +100,8 @@ ContentSecurityPolicy::ContentSecurityPolicy(URL&& protectedURL, ScriptExecution
         updateSourceSelf(*protect(scriptExecutionContext.securityOrigin()));
     // FIXME: handle the non-document case.
     if (auto* document = dynamicDowncast<Document>(scriptExecutionContext)) {
-        if (auto* page = document->page())
-            m_contentSecurityPolicyModeForExtension = page->contentSecurityPolicyModeForExtension();
+        if (auto* host = document->pageHost())
+            m_contentSecurityPolicyModeForExtension = host->contentSecurityPolicyModeForExtension();
     }
 }
 
@@ -459,21 +454,6 @@ bool ContentSecurityPolicy::allowInlineStyle(const String& contextURL, const Ord
     return allPoliciesAllow(handleViolatedDirective, &ContentSecurityPolicyDirectiveList::violatedDirectiveForUnsafeInlineStyleElement, trimmedNonce, contentHashes);
 }
 
-bool ContentSecurityPolicy::allowFrameAncestors(const LocalFrame& frame, const URL& url, bool overrideContentSecurityPolicy) const
-{
-    if (m_policies.isEmpty() || overrideContentSecurityPolicy)
-        return true;
-    if (&frame == &frame.tree().top())
-        return true;
-    String sourceURL;
-    TextPosition sourcePosition(OrdinalNumber::beforeFirst(), OrdinalNumber());
-    auto handleViolatedDirective = [checkedThis = CheckedRef { *this }, &sourceURL, &sourcePosition, &url] (const ContentSecurityPolicyDirective& violatedDirective) {
-        String consoleMessage = consoleMessageForViolation(violatedDirective, url, "Refused to load"_s);
-        checkedThis->reportViolation(violatedDirective, url.string(), consoleMessage, sourceURL, StringView(), sourcePosition);
-    };
-    return allPoliciesAllow(handleViolatedDirective, &ContentSecurityPolicyDirectiveList::violatedDirectiveForFrameAncestor, frame);
-}
-
 bool ContentSecurityPolicy::overridesXFrameOptions() const
 {
     // If a resource is delivered with an policy that includes a directive named frame-ancestors and whose disposition
@@ -720,7 +700,7 @@ void ContentSecurityPolicy::reportViolation(const String& effectiveViolatedDirec
 
     if (!m_client) {
         RefPtr<Document> document = dynamicDowncast<Document>(m_scriptExecutionContext.get());
-        if (!document || !document->frame())
+        if (!document || !document->boundHost())
             return;
 
         info.documentURI = shouldReportProtocolOnly(document->url()) ? document->url().protocol().toString() : document->url().strippedForUseAsReferrer().string;
@@ -886,8 +866,8 @@ void ContentSecurityPolicy::upgradeInsecureRequestIfNeeded(URL& url, InsecureReq
 
     ShouldUpgradeLocalhostAndIPAddress shouldUpgradeLocalhostAndIPAddress = (upgradeRequest || shouldUpgradeLocalhostAndIPAddressInMixedContext) ? ShouldUpgradeLocalhostAndIPAddress::Yes : ShouldUpgradeLocalhostAndIPAddress::No;
     std::optional<uint16_t> upgradePort;
-    if (RefPtr document = dynamicDowncast<Document>(scriptExecutionContext.get()); document && document->page()) {
-        auto portsForUpgradingInsecureScheme = document->page()->portsForUpgradingInsecureSchemeForTesting();
+    if (RefPtr document = dynamicDowncast<Document>(scriptExecutionContext.get()); document && document->pageHost()) {
+        auto portsForUpgradingInsecureScheme = document->pageHost()->portsForUpgradingInsecureSchemeForTesting();
         if (portsForUpgradingInsecureScheme) {
             if (url.port() == portsForUpgradingInsecureScheme->first)
                 upgradePort = portsForUpgradingInsecureScheme->second;
@@ -942,10 +922,10 @@ void ContentSecurityPolicy::notifyInsecureNavigationRequestsToUpgradeChanged() c
         return;
     if (!document->settings().siteIsolationEnabled())
         return;
-    RefPtr frame = document->frame();
-    if (!frame)
+    RefPtr host = document->boundHost();
+    if (!host)
         return;
-    frame->loader().client().dispatchDidChangeCSPOriginsThatUpgradeInsecureNavigations(m_insecureNavigationRequestsToUpgrade);
+    host->didChangeCSPOriginsThatUpgradeInsecureNavigations(m_insecureNavigationRequestsToUpgrade);
 }
 
 const HashAlgorithmSetCollection& ContentSecurityPolicy::hashesToReport()

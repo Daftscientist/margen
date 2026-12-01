@@ -42,6 +42,8 @@
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLengthResolution.h"
+#include "StyleLetterSpacing.h"
+#include "StyleWordSpacing.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "ScopedName.h"
@@ -73,19 +75,11 @@ const FontCascade& LengthResolutionContext::fontCascadeForFontUnits(const CSSToL
     return style()->fontCascade();
 }
 
-double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
-{
-    return computeNonCalcLengthDouble(value, unit, conversionData);
-}
-
 double LengthResolutionContext::resolveUnzoomedNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
 {
-    const FontCascade* font = nullptr;
-    if (CSS::isRootFontRelativeLength(unit))
-        font = rootStyle() ? &rootStyle()->fontCascade() : &fontCascadeForFontUnits(conversionData);
-    else if (CSS::isFontRelativeLength(unit))
-        font = &fontCascadeForFontUnits(conversionData);
-    return computeUnzoomedNonCalcLengthDouble(value, unit, conversionData.propertyToCompute(), font, conversionData.rangeZoomOption(), renderView());
+    // Canonicalization uses the complete length resolver, including line-height and
+    // container units, then applies its existing font-size and evaluation-time zoom rules.
+    return computeCanonicalNonCalcLengthDouble(value, unit, conversionData);
 }
 
 FloatSize LengthResolutionContext::viewportFactor(CSSViewportUnitKind kind) const
@@ -136,6 +130,11 @@ std::optional<unsigned> LengthResolutionContext::siblingIndex() const
     if (!styleBuilderState()->element())
         return { };
     return protect(styleBuilderState())->siblingIndex();
+}
+
+double LengthResolutionContext::resolveCalcMixWeight(const CSSCalc::CalcMix::Item::Weight& weight) const
+{
+    return Style::toStyle(weight, *protect(styleBuilderState())).value;
 }
 
 std::optional<double> LengthResolutionContext::randomBaseValue(const CSSCalc::Random::Sharing& sharing) const
@@ -276,5 +275,58 @@ RefPtr<ElementResolutionContext> ElementResolutionContext::tryCreate(Element* el
     return tryCreate(*element);
 }
 
+class OwnedStyleResolutionContext final : public StyleResolutionContext, public RefCountedCSSResolutionContext, public RefCounted<OwnedStyleResolutionContext> {
+    WTF_MAKE_TZONE_ALLOCATED(OwnedStyleResolutionContext);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(OwnedStyleResolutionContext);
+public:
+    using StyleResolutionContext::StyleResolutionContext;
+    void ref() const final { RefCounted<OwnedStyleResolutionContext>::ref(); }
+    void deref() const final { RefCounted<OwnedStyleResolutionContext>::deref(); }
+};
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(OwnedStyleResolutionContext);
+
+CSSToLengthConversionData conversionDataForStyle(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView, const Element* element, CSS::RangeZoomOptions rangeZoomOption)
+{
+    auto context = adoptRef(*new OwnedStyleResolutionContext(style, rootStyle, parentStyle, renderView, element));
+    return CSSToLengthConversionData { context.get(), Ref<const RefCountedCSSResolutionContext> { context.get() }, 1.f, rangeZoomOption };
+}
+
+std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element& element)
+{
+    auto context = ElementResolutionContext::tryCreate(element);
+    if (!context)
+        return std::nullopt;
+    return CSSToLengthConversionData { *context, Ref<const RefCountedCSSResolutionContext> { *context }, 1.f };
+}
+
+std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element* element)
+{
+    if (!element)
+        return std::nullopt;
+    return tryCreateConversionDataForNonStyleBuildingResolution(*element);
+}
+
+CSSToLengthConversionData conversionDataForLetterSpacing(BuilderState& state)
+{
+    if (state.useSVGZoomRulesForLength())
+        return state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f);
+    auto zoom = state.zoomWithTextZoomFactor();
+    if (zoom == state.cssToLengthConversionData().zoom())
+        return state.cssToLengthConversionData();
+    return state.cssToLengthConversionData().copyWithAdjustedZoom(zoom, LetterSpacing::range.zoomOptions);
+}
+
+CSSToLengthConversionData conversionDataForWordSpacing(BuilderState& state)
+{
+    if (state.useSVGZoomRulesForLength())
+        return state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f);
+    auto zoom = state.zoomWithTextZoomFactor();
+    if (zoom == state.cssToLengthConversionData().zoom())
+        return state.cssToLengthConversionData();
+    return state.cssToLengthConversionData().copyWithAdjustedZoom(zoom, WordSpacing::range.zoomOptions);
+}
+
 } // namespace Style
+
 } // namespace WebCore

@@ -37,6 +37,7 @@
 #include "NodeRenderStyle.h"
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleResolutionContexts.h"
 #include "StyleRule.h"
 #include "StyleScope.h"
 #include <ranges>
@@ -103,7 +104,7 @@ auto ContainerQueryEvaluator::featureEvaluationContextForQuery(const CQ::Contain
 
     return MQ::FeatureEvaluationContext {
         document.get(),
-        CSSToLengthConversionData { *containerStyle, rootStyle.get(), containerParentStyle.get(), document->renderView(), container.get() },
+        conversionDataForStyle(*containerStyle, rootStyle.get(), containerParentStyle.get(), document->renderView(), container.get()),
         container->renderer()
     };
 }

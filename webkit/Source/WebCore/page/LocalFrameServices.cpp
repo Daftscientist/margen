@@ -65,6 +65,7 @@
 #include "Page.h"
 #include "Pasteboard.h"
 #include "PingLoader.h"
+#include "ContentSecurityPolicy.h"
 #include "PlatformMouseEvent.h"
 #include "PlatformScreen.h"
 #include "PlatformStrategies.h"
@@ -130,6 +131,36 @@ bool LocalFrameServices::isProhibitedSelfReference(const URL& url) const
     }
     return false;
 }
+ContentSecurityPolicyModeForExtension LocalFrameServices::contentSecurityPolicyModeForExtension() const
+{
+    auto* page = m_frame.page();
+    return page ? page->contentSecurityPolicyModeForExtension() : ContentSecurityPolicyModeForExtension::None;
+}
+
+std::optional<std::pair<uint16_t, uint16_t>> LocalFrameServices::portsForUpgradingInsecureSchemeForTesting() const
+{
+    auto* page = m_frame.page();
+    return page ? page->portsForUpgradingInsecureSchemeForTesting() : std::nullopt;
+}
+
+void LocalFrameServices::didChangeCSPOriginsThatUpgradeInsecureNavigations(const HashSet<SecurityOriginData>& origins)
+{
+    m_frame.loader().client().dispatchDidChangeCSPOriginsThatUpgradeInsecureNavigations(origins);
+}
+
+bool LocalFrameServices::shouldDisableCorsForRequestTo(const URL& url) const
+{
+    RefPtr page = m_frame.page();
+    return page && page->shouldDisableCorsForRequestTo(url);
+}
+
+std::optional<bool> LocalFrameServices::lastNavigationWasAppInitiated(const Document& document) const
+{
+    if (RefPtr loader = document.loader())
+        return loader->lastNavigationWasAppInitiated();
+    return std::nullopt;
+}
+
 void LocalFrameServices::sendPing(URL&& ping, const URL& destination) { PingLoader::sendPing(m_frame, WTF::move(ping), destination); }
 void LocalFrameServices::changeLocationForAnchor(const URL& url, const AtomString& target, Event* event, const ReferrerPolicy& policy, ShouldOpenExternalURLsPolicy external, NewFrameOpenerPolicy opener, const AtomString& download, std::optional<PrivateClickMeasurement>&& pcm, Element& source)
 {
