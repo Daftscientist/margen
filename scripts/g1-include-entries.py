@@ -151,8 +151,7 @@ def check_decisions(allow_path, doc_path):
             problems.append(f'{path}: decision is not-data but the gate allows it')
         if decision != 'not-data' and not allowed:
             problems.append(f'{path}: decision is {decision} but the gate still forbids it')
-        if decision != 'not-data' and path not in z1 and not (
-                Path(path).parts[0] == 'editing' and Path(path).stem in gate.MODEL):
+        if decision != 'not-data' and path not in z1 and not gate.is_model(path):
             problems.append(f'{path}: allow row is not in the Z1 allowlist section or the MODEL set')
     return problems, len(rows), len(z1)
 

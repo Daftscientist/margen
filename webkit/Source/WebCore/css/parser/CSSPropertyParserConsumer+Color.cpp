@@ -64,7 +64,6 @@
 #include "CSSValuePool.h"
 #include "Color.h"
 #include "ColorLuminance.h"
-#include "StyleKeyword+Mappings.h"
 #include <wtf/SortedArrayMap.h>
 #include <wtf/text/MakeString.h>
 
@@ -918,7 +917,7 @@ Color consumeColorRaw(CSSParserTokenRange& range, CSS::PropertyParserState& prop
 
 // MARK: - Raw parsing entry points
 
-Color parseColorRawGeneral(const String& string, const CSSParserContext& context, ScriptExecutionContext& scriptExecutionContext, const CSSColorParsingOptions& options, CSS::PlatformColorResolutionState& eagerResolutionState)
+Color parseColorRawGeneral(const String& string, const CSSParserContext& context, NOESCAPE const Function<CSSValuePool&()>& pool, const CSSColorParsingOptions& options, CSS::PlatformColorResolutionState& eagerResolutionState)
 {
     CSSTokenizer tokenizer(string);
     CSSParserTokenRange range(tokenizer.tokenRange());
@@ -926,7 +925,7 @@ Color parseColorRawGeneral(const String& string, const CSSParserContext& context
     // Handle leading whitespace.
     range.consumeWhitespace();
 
-    auto state = CSS::PropertyParserState { .context = context, .pool = scriptExecutionContext.cssValuePool() };
+    auto state = CSS::PropertyParserState { .context = context, .pool = pool() };
     auto result = consumeUnresolvedColor(range, state, options);
 
     // Handle trailing whitespace.

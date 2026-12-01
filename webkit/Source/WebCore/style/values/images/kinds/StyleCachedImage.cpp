@@ -36,7 +36,8 @@
 #include "RenderObjectInlines.h"
 #include "RenderSVGResourceMasker.h"
 #include "RenderView.h"
-#include "SVGImage.h"
+#include "SVGDocument.h"
+#include "DocumentSVG.h"
 #include "SVGMaskElement.h"
 #include "SVGResourceImage.h"
 #include "SVGSVGElement.h"
@@ -131,11 +132,12 @@ LegacyRenderSVGResourceContainer* CachedImage::uncheckedRenderSVGResource(const 
         return uncheckedRenderSVGResource(protect(renderer->treeScopeForSVGReferences()), fragmentIdentifier);
     }
 
-    RefPtr image = dynamicDowncast<SVGImage>(protect(m_cachedImage)->image());
+    RefPtr image = protect(m_cachedImage)->image();
     if (!image)
         return nullptr;
 
-    auto rootElement = image->rootElement();
+    RefPtr svgDocument = image->svgDocument();
+    auto rootElement = svgDocument ? DocumentSVG::rootElement(*svgDocument) : nullptr;
     if (!rootElement)
         return nullptr;
 
@@ -168,11 +170,12 @@ RenderSVGResourceContainer* CachedImage::renderSVGResource(const RenderElement* 
         return nullptr;
     }
 
-    RefPtr image = dynamicDowncast<SVGImage>(protect(m_cachedImage)->image());
+    RefPtr image = protect(m_cachedImage)->image();
     if (!image)
         return nullptr;
 
-    auto rootElement = image->rootElement();
+    RefPtr svgDocument = image->svgDocument();
+    auto rootElement = svgDocument ? DocumentSVG::rootElement(*svgDocument) : nullptr;
     if (!rootElement)
         return nullptr;
 

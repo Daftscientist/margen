@@ -35,6 +35,7 @@
 #include "CSSFontSelector.h"
 #include "CSSPaintImageValue.h"
 #include "CSSPropertyParser.h"
+#include "StyleCustomPropertyParsing.h"
 #include "CSSPropertyParserConsumer+Ident.h"
 #include "CSSRegisteredCustomProperty.h"
 #include "CSSShorthandSubstitutionValue.h"
@@ -774,7 +775,7 @@ std::optional<Builder::CustomPropertyOrKeyword> Builder::resolveCustomPropertyVa
         }
     }
 
-    return CSSPropertyParser::parseTypedCustomPropertyValue(name, registered->syntax, resolvedData->tokens(), m_state, resolvedData->context(), isAttrTainted);
+    return Style::parseTypedCustomPropertyValue(name, registered->syntax, resolvedData->tokens(), m_state, resolvedData->context(), isAttrTainted);
 }
 
 void Builder::applyPageSizeDescriptor(CSSValue& value)

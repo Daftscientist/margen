@@ -28,6 +28,7 @@
 #include "config.h"
 #include "ExtensionStyleSheets.h"
 
+#include "CSSParserContextForDocument.h"
 #include "CSSStyleSheet.h"
 #include "Document.h"
 #include "Element.h"
@@ -62,7 +63,7 @@ ExtensionStyleSheets::~ExtensionStyleSheets() = default;
 
 static Ref<CSSStyleSheet> createExtensionsStyleSheet(Document& document, URL url, const String& text, UserStyleLevel level)
 {
-    auto contents = StyleSheetContents::create(url.string(), CSSParserContext(document, url));
+    auto contents = StyleSheetContents::create(url.string(), makeCSSParserContext(document, url));
     auto styleSheet = CSSStyleSheet::create(contents.get(), document, true);
 
     contents->setIsUserStyleSheet(level == UserStyleLevel::User);

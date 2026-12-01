@@ -32,7 +32,6 @@
 namespace WebCore {
 
 struct CSSParserContext;
-class Document;
 
 struct CSSSelectorParserContext {
     CSSParserMode mode { CSSParserMode::HTMLStandardMode };
@@ -51,7 +50,6 @@ struct CSSSelectorParserContext {
 
     CSSSelectorParserContext() = default;
     CSSSelectorParserContext(const CSSParserContext&);
-    explicit CSSSelectorParserContext(const Document&);
 
     friend bool operator==(const CSSSelectorParserContext&, const CSSSelectorParserContext&) = default;
 };

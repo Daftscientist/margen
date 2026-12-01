@@ -30,15 +30,13 @@
 #include "CachedResourceRequest.h"
 #include "CrossOriginEmbedderPolicy.h"
 #include "CrossOriginPreflightResultCache.h"
-#include "DocumentLoader.h"
-#include "DocumentPage.h"
 #include "DocumentSecurityOrigin.h"
+#include "DocumentHost.h"
 #include "HTTPHeaderNames.h"
 #include "HTTPParsers.h"
 #include "HTTPStatusCodes.h"
 #include "LegacySchemeRegistry.h"
 #include "OriginAccessPatterns.h"
-#include "Page.h"
 #include "ResourceRequest.h"
 #include "SecurityOrigin.h"
 #include "SecurityPolicy.h"
@@ -155,14 +153,16 @@ CachedResourceRequest createPotentialAccessControlRequest(ResourceRequest&& requ
         options.mode = FetchOptions::Mode::SameOrigin;
 
     if (options.mode != FetchOptions::Mode::NoCors) {
-        if (RefPtr page = document.page()) {
-            if (page->shouldDisableCorsForRequestTo(request.url()))
+        if (RefPtr host = document.pageHost()) {
+            if (host->shouldDisableCorsForRequestTo(request.url()))
                 options.mode = FetchOptions::Mode::NoCors;
         }
     }
 
-    if (RefPtr documentLoader = document.loader())
-        request.setIsAppInitiated(documentLoader->lastNavigationWasAppInitiated());
+    if (auto* host = document.boundHost()) {
+        if (auto isAppInitiated = host->lastNavigationWasAppInitiated(document))
+            request.setIsAppInitiated(*isAppInitiated);
+    }
 
     if (crossOriginAttribute.isNull()) {
         CachedResourceRequest cachedRequest { WTF::move(request), WTF::move(options) };

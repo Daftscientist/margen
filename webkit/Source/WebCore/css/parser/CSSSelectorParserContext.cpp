@@ -27,8 +27,6 @@
 #include "CSSSelectorParserContext.h"
 
 #include "CSSParserContext.h"
-#include "DocumentQuirks.h"
-#include "Settings.h"
 #include <wtf/Hasher.h>
 
 namespace WebCore {
@@ -45,21 +43,6 @@ CSSSelectorParserContext::CSSSelectorParserContext(const CSSParserContext& conte
     , cssAppearanceBaseEnabled(context.cssAppearanceBaseEnabled)
     , webkitMediaTextTrackDisplayQuirkEnabled(context.webkitMediaTextTrackDisplayQuirkEnabled)
     , openPseudoClassEnabled(context.openPseudoClassEnabled)
-{
-}
-
-CSSSelectorParserContext::CSSSelectorParserContext(const Document& document)
-    : mode(document.inQuirksMode() ? HTMLQuirksMode : HTMLStandardMode)
-#if ENABLE(SERVICE_CONTROLS)
-    , imageControlsEnabled(document.settings().imageControlsEnabled())
-#endif
-    , popoverAttributeEnabled(document.settings().popoverAttributeEnabled())
-    , cssPickerPseudoElementEnabled(document.settings().cssPickerPseudoElementEnabled())
-    , htmlEnhancedSelectEnabled(document.settings().htmlEnhancedSelectEnabled())
-    , targetTextPseudoElementEnabled(document.settings().targetTextPseudoElementEnabled())
-    , cssAppearanceBaseEnabled(document.settings().cssAppearanceBaseEnabled())
-    , webkitMediaTextTrackDisplayQuirkEnabled(document.quirks().needsWebKitMediaTextTrackDisplayQuirk())
-    , openPseudoClassEnabled(document.settings().openPseudoClassEnabled())
 {
 }
 
