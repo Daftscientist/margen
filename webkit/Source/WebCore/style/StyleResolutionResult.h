@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+
+#pragma once
+
+// G4 S11: lower, render-free result of a style resolution pass. Field types and
+// defaults are copied exactly from Style::ElementUpdate/TextUpdate in StyleUpdate.h;
+// P11 makes those names aliases of these records. Traversal roots, rebuild roots
+// and renderer application are compose (stylecompose) state, never recorded here.
+
+#include <WebCore/StyleChange.h>
+#include "StyleRenderInputs.h"
+#include <limits>
+#include <memory>
+#include <wtf/OptionSet.h>
+#include <wtf/Ref.h>
+#include <wtf/Vector.h>
+
+namespace WebCore {
+class SVGElement;
+class Text;
+namespace Style {
+namespace Resolution {
+
+struct ElementUpdate {
+    std::unique_ptr<ComputedStyle> style;
+    OptionSet<Change> changes { };
+    bool recompositeLayer { false };
+    bool mayNeedRebuildRoot { false };
+};
+
+struct TextUpdate {
+    unsigned offset { 0 };
+    unsigned length { std::numeric_limits<unsigned>::max() };
+    std::optional<std::unique_ptr<ComputedStyle>> inheritedDisplayContentsStyle;
+};
+
+// Update::addElement(Element&, Element* parent, ElementUpdate&&) as a record.
+struct ElementUpdateRecord {
+    StyleElementIdentity identity;
+    WebCore::Element* parent { nullptr };
+    ElementUpdate update;
+};
+
+// Update::addText(Text&, Element* parent, TextUpdate&&) as a record.
+struct TextUpdateRecord {
+    Ref<WebCore::Text> text;
+    WebCore::Element* parent { nullptr };
+    TextUpdate update;
+};
+
+} // namespace Resolution
+
+// Root/document-level outcome. initialContainingBlockUpdate is exactly
+// Update::addInitialContainingBlockUpdate's payload; applying it (including RenderView
+// column progression) is a compose action.
+struct StyleRootStyleChanges {
+    std::unique_ptr<ComputedStyle> initialContainingBlockUpdate;
+};
+
+struct StyleResolutionResult {
+    Vector<Resolution::ElementUpdateRecord> elements;
+    Vector<Resolution::TextUpdateRecord> texts;
+    Vector<Ref<WebCore::SVGElement>> svgRendererUpdates; // Update::addSVGRendererUpdate
+    StyleRootStyleChanges root;
+};
+
+} // namespace Style
+} // namespace WebCore
