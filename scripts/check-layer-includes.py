@@ -24,6 +24,15 @@ MODEL = {'Position', 'PositionIterator', 'PositionInlines', 'VisiblePosition', '
          'Affinity', 'SelectionDirection', 'SelectionRestorationMode', 'CompositionHighlight',
          'CompositionUnderline', 'WritingSuggestionData', 'CharacterRange'}
 RECLASSIFIED = {'VisualViewport', 'Screen', 'UserStyleSheet'}
+# Shared model definition for the include gate and decision-record validation.
+MODEL_DIRECTORIES = {'editing': MODEL}
+MODEL_PREFIXES = ()
+
+
+def is_model(name):
+    p = Path(name)
+    return (p.stem in MODEL_DIRECTORIES.get(p.parts[0], ()) or
+            name.startswith(MODEL_PREFIXES))
 
 
 @lru_cache(maxsize=None)
@@ -43,8 +52,7 @@ def lower_source(name):
     if p.suffix not in {'.cpp', '.mm', '.c'}:
         return False
     parts = p.parts
-    return (parts[0] in LOWER or
-            (parts[0] == 'editing' and p.stem in MODEL) or
+    return (parts[0] in LOWER or is_model(name) or
             (parts[0] == 'loader' and p.stem in {'ImageLoader', 'LinkLoader'}) or
             (parts[0] == 'page' and (p.stem in RECLASSIFIED or p.stem.startswith('SecurityOrigin'))))
 
@@ -55,7 +63,7 @@ def forbidden(name, allow):
         return False
     if any(fnmatch.fnmatchcase(name, pattern) for pattern in allow):
         return False
-    if p.parts[0] == 'editing' and p.stem in MODEL:
+    if is_model(name):
         return False
     return True
 
