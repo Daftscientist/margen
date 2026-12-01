@@ -26,7 +26,6 @@
 
 #include "config.h"
 #include "CSSFontFaceSet.h"
-#include "Document.h"
 
 #include "CSSFontFaceSource.h"
 #include "CSSFontFamilyNameValue.h"
@@ -38,6 +37,7 @@
 #include "CSSSegmentedFontFace.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
+#include "Document.h"
 #include "FontCache.h"
 #include "FontSelectionValueInlines.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"

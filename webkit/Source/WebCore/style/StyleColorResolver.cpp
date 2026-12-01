@@ -25,28 +25,10 @@
 
 #include "config.h"
 #include "StyleColorResolver.h"
-#include "ScriptExecutionContext.h"
-#include "CSSPropertyParserConsumer+Color.h"
-#include "CSSPlatformColorResolutionState.h"
-#include "StyleKeywordColor.h"
 
 #include "StyleComputedStyle+GettersInlines.h"
 
 namespace WebCore {
-
-namespace CSSPropertyParserHelpers {
-
-Color parseColorRawGeneral(const String& string, const CSSParserContext& context, ScriptExecutionContext& scriptExecutionContext, const CSSColorParsingOptions& options, CSS::PlatformColorResolutionState& state)
-{
-    // Preserve the model's resolution state and its lazy delegate caches. Only
-    // install the renderer's resolver when the caller supplied none.
-    if (!state.systemColorResolver)
-        state.systemColorResolver = Style::colorFromKeyword;
-    return parseColorRawGeneral(string, context, [&]() -> CSSValuePool& { return scriptExecutionContext.cssValuePool(); }, options, state);
-}
-
-} // namespace CSSPropertyParserHelpers
-
 namespace Style {
 
 WebCore::Color ColorResolver::colorApplyingColorFilter(const WebCore::Color& color) const

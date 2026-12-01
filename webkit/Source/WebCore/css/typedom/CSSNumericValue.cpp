@@ -52,6 +52,7 @@
 #include "CSSPropertyParserState.h"
 #include "CSSTokenizer.h"
 #include "CSSUnitValue.h"
+#include "Document.h"
 #include "ExceptionOr.h"
 #include <algorithm>
 #include <ranges>
@@ -510,7 +511,7 @@ ExceptionOr<Ref<CSSNumericValue>> CSSNumericValue::parse(Document& document, Str
             // FIXME: The spec is unclear on what context to use when parsing in CSSNumericValue so for the time-being, we use `Category::LengthPercentage`, as it is the most permissive.
             // See https://github.com/w3c/csswg-drafts/issues/10753
 
-            auto parserContext = CSSParserContext { document };
+            auto parserContext = CSSParserContext { document.cssParserContext() };
             auto parserState = CSS::PropertyParserState {
                 .context = parserContext,
             };

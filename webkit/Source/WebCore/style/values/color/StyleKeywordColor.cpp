@@ -38,17 +38,6 @@
 
 namespace WebCore {
 
-namespace CSS {
-
-// Transitional entry point for Document.cpp. System-color resolution belongs
-// to style; model callers instead use PlatformColorResolutionState's resolver.
-WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
-{
-    return Style::colorFromKeyword(keyword, options);
-}
-
-} // namespace CSS
-
 namespace Style {
 
 WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)

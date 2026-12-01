@@ -31,6 +31,7 @@
 #include "StyleSingleAnimationRange.h"
 #include "StylePropertyShorthand.h"
 #include <array>
+#include <type_traits>
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
 
@@ -91,7 +92,9 @@ private:
 
     bool subsequentLonghandsHaveInitialValues(unsigned index) const;
 
-    template<typename PropertiesType> bool commonSerializationChecks(const PropertiesType&);
+    // The StyleProperties overload is the specified-value path. The template is the computed-value
+    // path (Style::Extractor); it must never win for a StyleProperties subclass such as MutableStyleProperties.
+    template<typename PropertiesType> requires (!std::is_base_of_v<StyleProperties, PropertiesType>) bool commonSerializationChecks(const PropertiesType&);
     bool commonSerializationChecks(const StyleProperties&);
 
     String serializeLonghands() const;
@@ -145,7 +148,7 @@ inline ShorthandSerializerBase::ShorthandSerializerBase(const CSS::Serialization
 {
 }
 
-template<typename PropertiesType>
+template<typename PropertiesType> requires (!std::is_base_of_v<StyleProperties, PropertiesType>)
 inline bool ShorthandSerializerBase::commonSerializationChecks(const PropertiesType& properties)
 {
     ASSERT(length() && length() <= maxShorthandLength);

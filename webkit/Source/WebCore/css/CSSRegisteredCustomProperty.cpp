@@ -26,8 +26,7 @@
 #include "config.h"
 #include "CSSRegisteredCustomProperty.h"
 
+// Intentionally empty: the destructor is defined in style/StyleCustomPropertyParsing.cpp, because the
+// struct holds a RefPtr to Style::CustomProperty, which this layer only forward declares. The TU stays
+// listed in Sources.txt (shared file) and keeps the header self-contained.
 
-namespace WebCore {
-
-
-} // namespace WebCore

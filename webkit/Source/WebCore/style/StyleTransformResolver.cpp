@@ -25,57 +25,28 @@
 
 #include "config.h"
 #include "StyleTransformResolver.h"
-#include "StyleValueTypes+CSSValueConversion.h"
-#include "StyleTransform.h"
-#include "StyleFilter.h"
-#include "StyleBuilderState.h"
-#include "CSSTokenizer.h"
-#include "CSSPropertyParsing.h"
-#include "CSSPropertyParserState.h"
-#include "CSSPropertyParserConsumer+Transform.h"
-#include "CSSPropertyParserConsumer+Filter.h"
-#include "CSSParserTokenRange.h"
-#include "CSSParserContext.h"
-#include "CSSFilter.h"
-#include "CSSPrimitiveValue.h"
 
+#include "CSSParserContext.h"
+#include "CSSParserTokenRange.h"
+#include "CSSPropertyParserState.h"
+#include "CSSPropertyParsing.h"
+#include "CSSTokenizer.h"
 #include "FloatPoint.h"
 #include "FloatPoint3D.h"
 #include "FloatRect.h"
 #include "MotionPath.h"
+#include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "StyleTransform.h"
+#include "StyleValueTypes+CSSValueConversion.h"
 #include "TransformOperationData.h"
 #include "TransformationMatrix.h"
 
 namespace WebCore {
+namespace Style {
 
-namespace CSSPropertyParserHelpers {
-
-std::optional<Style::Filter> parseFilterValueListOrNoneRaw(const String& string, const CSSParserContext& context, const Document& document, Style::ComputedStyle& style)
-{
-    auto tokenizer = CSSTokenizer(string);
-    auto range = tokenizer.tokenRange();
-
-    // Handle leading whitespace.
-    range.consumeWhitespace();
-
-    auto state = CSS::PropertyParserState { .context = context };
-    auto filter = consumeUnresolvedFilter(range, state);
-    if (!filter)
-        return { };
-
-    // Handle trailing whitespace.
-    range.consumeWhitespace();
-
-    if (!range.atEnd())
-        return { };
-
-    auto builderState = Style::BuilderState::create(style, Style::BuilderContext { document });
-    return Style::toStyle(*filter, *CheckedPtr { builderState.ptr() });
-}
-
-std::optional<Style::Transform> parseTransformRaw(const String& string, const CSSParserContext& context, const Document& document)
+std::optional<Transform> parseTransformRaw(const WTF::String& string, const CSSParserContext& context, const Document& document)
 {
     auto tokenizer = CSSTokenizer(string);
     auto range = tokenizer.tokenRange();
@@ -94,17 +65,13 @@ std::optional<Style::Transform> parseTransformRaw(const String& string, const CS
     if (!range.atEnd())
         return { };
 
-    auto dummyStyle = Style::ComputedStyle::create();
-    auto dummyState = Style::BuilderState::create(dummyStyle, Style::BuilderContext { document });
+    auto dummyStyle = ComputedStyle::create();
+    auto dummyState = BuilderState::create(dummyStyle, BuilderContext { document });
 
     ASSERT(parsedValue->canResolveDependenciesWithConversionData(dummyState->cssToLengthConversionData()));
 
-    return Style::toStyleFromCSSValue<Style::Transform>(*CheckedPtr { dummyState.ptr() }, *parsedValue);
+    return toStyleFromCSSValue<Transform>(*CheckedPtr { dummyState.ptr() }, *parsedValue);
 }
-
-} // namespace CSSPropertyParserHelpers
-
-namespace Style {
 
 TransformResolver::TransformResolver(TransformationMatrix& transform, const ComputedStyle& style)
     : m_transform { transform }

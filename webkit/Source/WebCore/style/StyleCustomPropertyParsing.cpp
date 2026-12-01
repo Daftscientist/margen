@@ -30,17 +30,15 @@
 
 #include "config.h"
 #include "StyleCustomPropertyParsing.h"
-#include "CSSRegisteredCustomProperty.h"
-#include "CSSParserContextForDocument.h"
-#include "Document.h"
 #include "CSSCustomIdentValue.h"
 #include "CSSParserContext.h"
 #include "CSSParserIdioms.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSPropertyParser.h"
-#include "CSSPropertyParserConsumer+Primitives.h"
 #include "CSSPropertyParserConsumer+Ident.h"
+#include "CSSPropertyParserConsumer+Primitives.h"
 #include "CSSPropertyParserState.h"
+#include "CSSRegisteredCustomProperty.h"
 #include "CSSStringValue.h"
 #include "CSSSubstitutionParser.h"
 #include "CSSTransformListValue.h"
@@ -55,27 +53,8 @@
 
 namespace WebCore {
 
-// Transitional entry points for callers migrated by the closing packages.
-CSSParserContext::CSSParserContext(const Document& document)
-{
-    *this = document.cssParserContext();
-}
-
-CSSParserContext::CSSParserContext(const Document& document, const URL& sheetBaseURL, ASCIILiteral charset)
-    : CSSParserContext(makeCSSParserContext(document, sheetBaseURL, charset))
-{
-}
-
-CSSParserContext::CSSParserContext(const Settings& settings)
-    : CSSParserContext(makeCSSParserContext(settings))
-{
-}
-
-CSSSelectorParserContext::CSSSelectorParserContext(const Document& document)
-    : CSSSelectorParserContext(makeSelectorParserContext(document))
-{
-}
-
+// The destructor lives in style because the struct holds a RefPtr to Style::CustomProperty,
+// which css/ only forward declares. It stays here permanently.
 CSSRegisteredCustomProperty::~CSSRegisteredCustomProperty() = default;
 
 namespace Style {

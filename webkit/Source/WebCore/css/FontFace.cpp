@@ -25,14 +25,14 @@
 
 #include "config.h"
 #include "FontFace.h"
-#include "CSSParserContext.h"
-#include "Document.h"
 
 #include "CSSFontFaceSource.h"
 #include "CSSFontSelector.h"
+#include "CSSParserContext.h"
 #include "CSSPropertyParserConsumer+Font.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
+#include "Document.h"
 #include "StyleKeyword+Mappings.h"
 #include "TrustedFonts.h"
 

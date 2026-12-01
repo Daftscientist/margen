@@ -58,6 +58,7 @@
 #include "CSSUnicodeRangeValue.h"
 #include "CSSValuePair.h"
 #include "FontCustomPlatformData.h"
+#include "StyleKeyword+Mappings.h"
 #include "WebKitFontFamilyNames.h"
 #include <wtf/Function.h>
 #include <wtf/text/ParsingUtilities.h>
@@ -482,37 +483,6 @@ RefPtr<CSSValue> consumeFontSizeAdjust(CSSParserTokenRange& range, CSS::Property
 
 // MARK: @font-face 'src'
 
-static constexpr FontTechnology fontTechnologyFromCSSValueID(CSSValueID valueID)
-{
-    switch (valueID) {
-    case CSSValueColorColrv0:
-        return FontTechnology::ColorColrv0;
-    case CSSValueColorColrv1:
-        return FontTechnology::ColorColrv1;
-    case CSSValueColorCbdt:
-        return FontTechnology::ColorCbdt;
-    case CSSValueColorSbix:
-        return FontTechnology::ColorSbix;
-    case CSSValueColorSvg:
-        return FontTechnology::ColorSvg;
-    case CSSValueFeaturesAat:
-        return FontTechnology::FeaturesAat;
-    case CSSValueFeaturesGraphite:
-        return FontTechnology::FeaturesGraphite;
-    case CSSValueFeaturesOpentype:
-        return FontTechnology::FeaturesOpentype;
-    case CSSValueIncremental:
-        return FontTechnology::Incremental;
-    case CSSValuePalettes:
-        return FontTechnology::Palettes;
-    case CSSValueVariations:
-        return FontTechnology::Variations;
-    default:
-        break;
-    }
-    return FontTechnology::Invalid;
-}
-
 Vector<FontTechnology> consumeFontTech(CSSParserTokenRange& range, CSS::PropertyParserState&, bool singleValue)
 {
     Vector<FontTechnology> technologies;
@@ -521,7 +491,7 @@ Vector<FontTechnology> consumeFontTech(CSSParserTokenRange& range, CSS::Property
         auto& arg = args.consumeIncludingWhitespace();
         if (arg.type() != IdentToken)
             return { };
-        auto technology = fontTechnologyFromCSSValueID(arg.id());
+        auto technology = fromCSSValueID<FontTechnology>(arg.id());
         if (technology == FontTechnology::Invalid)
             return { };
         technologies.append(technology);

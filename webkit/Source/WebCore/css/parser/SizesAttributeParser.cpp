@@ -58,7 +58,7 @@ SizesAttributeParser::SizesAttributeParser(const String& attribute, const Docume
     : m_document(document)
 {
     if (!attribute.isEmpty())
-        m_result = parse(CSSTokenizer(attribute).tokenRange(), CSSParserContext(document));
+        m_result = parse(CSSTokenizer(attribute).tokenRange(), CSSParserContext { document.cssParserContext() });
 }
 
 std::optional<float> SizesAttributeParser::effectiveSize()

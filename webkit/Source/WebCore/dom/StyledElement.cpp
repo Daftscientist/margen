@@ -26,10 +26,10 @@
 
 #include "AttributeChangeInvalidation.h"
 #include "CSSComputedStyleDeclaration.h"
-#include "CSSParserContextForDocument.h"
 #include "CSSImageValue.h"
 #include "CSSMarkup.h"
 #include "CSSParser.h"
+#include "CSSParserContextForDocument.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSPropertyParser.h"
 #include "CSSSerializationContext.h"
@@ -223,7 +223,7 @@ void StyledElement::setInlineStyleFromString(const AtomString& newStyleString)
     // We reconstruct the property set instead of mutating if there is no CSSOM wrapper.
     // This makes wrapperless property sets immutable and so cacheable.
     if (RefPtr mutableStyleProperties = dynamicDowncast<MutableStyleProperties>(inlineStyle))
-        mutableStyleProperties->parseDeclaration(newStyleString, protect(document()).get());
+        mutableStyleProperties->parseDeclaration(newStyleString, protect(document())->cssParserContext());
     else {
         auto context = document().cssParserContext();
         context.mode = strictToCSSParserMode(isHTMLElement() && !document().inQuirksMode());
