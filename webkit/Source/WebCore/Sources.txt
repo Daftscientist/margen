@@ -958,8 +958,6 @@ layout/layouttree/LayoutInitialContainingBlock.cpp
 layout/layouttree/LayoutInlineTextBox.cpp
 layout/layouttree/LayoutTreeBuilder.cpp @header:RenderStyleGetters
 loader/ApplicationManifestLoader.cpp
-loader/AttributionTriggerData.cpp
-loader/CanvasActivityRecord.cpp
 loader/ContentFilter.cpp
 loader/CookieJar.cpp
 loader/CrossOriginEmbedderPolicy.cpp
@@ -977,10 +975,8 @@ loader/FrameLoadRequest.cpp
 loader/FrameLoader.cpp
 loader/FrameLoaderStateMachine.cpp
 loader/FrameMemoryMonitor.cpp
-loader/HTTPHeaderField.cpp
 loader/HeaderFieldTokenizer.cpp
 loader/HistoryController.cpp
-loader/IPAddressSpace.cpp
 loader/LinkPreloadResourceClients.cpp
 loader/LoaderMalloc.cpp
 loader/LoaderStrategy.cpp
@@ -993,13 +989,9 @@ loader/NetscapePlugInStreamLoader.cpp
 loader/OriginAgentClusterPolicy.cpp
 loader/PingLoader.cpp
 loader/PolicyChecker.cpp
-loader/PolicyContainer.cpp
-loader/PrivateClickMeasurement.cpp
 loader/ProgressTracker.cpp
-loader/ResourceCryptographicDigest.cpp
 loader/ResourceLoadInfo.cpp
 loader/ResourceLoadNotifier.cpp
-loader/ResourceLoadStatistics.cpp
 loader/ResourceLoader.cpp
 loader/SinkDocument.cpp
 loader/SubresourceIntegrity.cpp
@@ -1511,6 +1503,7 @@ platform/graphics/transforms/TransformOperations.cpp
 platform/graphics/transforms/TransformState.cpp
 platform/graphics/transforms/TransformationMatrix.cpp
 platform/graphics/transforms/TranslateTransformOperation.cpp
+platform/network/AttributionTriggerData.cpp
 platform/network/AuthenticationChallengeBase.cpp
 platform/network/BlobData.cpp
 platform/network/BlobDataFileReference.cpp
@@ -1519,6 +1512,7 @@ platform/network/BlobRegistryImpl.cpp
 platform/network/BlobResourceHandle.cpp
 platform/network/BlobResourceHandleBase.cpp
 platform/network/CacheValidation.cpp
+platform/network/CanvasActivityRecord.cpp
 platform/network/ContentSecurityPolicyResponseHeaders.cpp
 platform/network/Cookie.cpp
 platform/network/CredentialBase.cpp
@@ -1528,21 +1522,27 @@ platform/network/DNSResolveQueue.cpp
 platform/network/DataURLDecoder.cpp
 platform/network/FormData.cpp
 platform/network/FormDataBuilder.cpp
+platform/network/HTTPHeaderField.cpp
 platform/network/HTTPHeaderMap.cpp
 platform/network/HTTPHeaderValues.cpp
 platform/network/HTTPParsers.cpp
+platform/network/IPAddressSpace.cpp
 platform/network/MIMEHeader.cpp
 platform/network/NetworkLoadMetrics.cpp
 platform/network/NetworkStateNotifier.cpp
 platform/network/NetworkStorageSession.cpp
 platform/network/ParsedContentRange.cpp
 platform/network/ParsedContentType.cpp
+platform/network/PolicyContainer.cpp
+platform/network/PrivateClickMeasurement.cpp
 platform/network/ProtectionSpaceBase.cpp
 platform/network/RFC7230.cpp
 platform/network/RFC8941.cpp
+platform/network/ResourceCryptographicDigest.cpp
 platform/network/ResourceErrorBase.cpp
 platform/network/ResourceHandle.cpp
 platform/network/ResourceHandleClient.cpp
+platform/network/ResourceLoadStatistics.cpp
 platform/network/ResourceRequestBase.cpp
 platform/network/ResourceResponseBase.cpp
 platform/network/SameSiteInfo.cpp

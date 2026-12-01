@@ -858,29 +858,18 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     layout/layouttree/LayoutInlineTextBox.h
     layout/layouttree/LayoutIterator.h
 
-    loader/FetchIdentifier.h
     loader/FetchRequestDestination.h
-    loader/IPAddressSpace.h
-    loader/RequestPriority.h
     page/ConsoleTypes.h
-    loader/AttributionSecondsUntilSendData.h
-    loader/AttributionTimeToSendData.h
-    loader/AttributionTriggerData.h
-    loader/CanvasActivityRecord.h
     loader/ContentFilter.h
     loader/ContentFilterClient.h
     loader/CookieChangeListener.h
     loader/CookieJar.h
-    loader/CrossOriginEmbedderPolicy.h
-    loader/CrossOriginEmbedderPolicyValue.h
-    loader/CrossOriginOpenerPolicy.h
     loader/CustomHeaderFields.h
     loader/DocumentLoadTiming.h
     loader/DocumentLoader.h
     loader/DocumentWriter.h
     loader/EmptyClients.h
     loader/EmptyFrameLoaderClient.h
-    loader/EphemeralNonce.h
     loader/FetchOptions.h
     loader/FetchOptionsCache.h
     loader/FetchOptionsCredentials.h
@@ -893,15 +882,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/FrameLoader.h
     loader/FrameLoaderClient.h
     loader/FrameLoaderStateMachine.h
-    loader/FrameLoaderTypes.h
     loader/FrameMemoryMonitor.h
     loader/FrameNetworkingContext.h
-    loader/HTTPHeaderField.h
     loader/HistoryController.h
     loader/LinkPreloadResourceClients.h
     loader/LoadSchedulingMode.h
-    loader/LoadedFromOpaqueSource.h
-    loader/LoaderMalloc.h
     loader/LoaderStrategy.h
     loader/LocalFrameLoaderClient.h
     loader/MixedContentChecker.h
@@ -911,21 +896,14 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/NavigationScheduler.h
     loader/NetscapePlugInStreamLoader.h
     loader/OriginAgentClusterPolicy.h
-    loader/PCMSites.h
-    loader/PCMTokens.h
     loader/PingLoader.h
     loader/PolicyChecker.h
-    loader/PolicyContainer.h
-    loader/PrivateClickMeasurement.h
     loader/ProgressTracker.h
     loader/ProgressTrackerClient.h
-    loader/ResourceCryptographicDigest.h
     loader/ResourceLoadInfo.h
     loader/ResourceLoadNotifier.h
-    loader/ResourceLoadStatistics.h
     loader/ResourceLoadTiming.h
     loader/ResourceLoader.h
-    loader/ResourceLoaderIdentifier.h
     loader/ResourceLoaderOptions.h
     loader/ResourceLoaderTypes.h
     loader/ShouldTreatAsContinuingLoad.h
@@ -1703,6 +1681,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     platform/network/AdvancedPrivacyProtections.h
+    platform/network/AttributionSecondsUntilSendData.h
+    platform/network/AttributionTimeToSendData.h
+    platform/network/AttributionTriggerData.h
     platform/network/AuthenticationChallengeBase.h
     platform/network/AuthenticationClient.h
     platform/network/BlobData.h
@@ -1713,6 +1694,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/BlobResourceHandle.h
     platform/network/BlobResourceHandleBase.h
     platform/network/CacheValidation.h
+    platform/network/CanvasActivityRecord.h
     platform/network/CertificateSummary.h
     platform/network/ContentSecurityPolicyResponseHeaders.h
     platform/network/CookieRequestHeaderFieldProxy.h
@@ -1721,32 +1703,50 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/Credential.h
     platform/network/CredentialBase.h
     platform/network/CredentialStorage.h
+    platform/network/CrossOriginEmbedderPolicy.h
+    platform/network/CrossOriginEmbedderPolicyValue.h
+    platform/network/CrossOriginOpenerPolicy.h
     platform/network/DNS.h
     platform/network/DNSResolveQueue.h
     platform/network/DataURLDecoder.h
+    platform/network/EphemeralNonce.h
+    platform/network/FetchIdentifier.h
     platform/network/FormData.h
+    platform/network/FrameLoaderTypes.h
     platform/network/HTTPCookieAcceptPolicy.h
+    platform/network/HTTPHeaderField.h
     platform/network/HTTPHeaderMap.h
     platform/network/HTTPHeaderValues.h
     platform/network/HTTPParsers.h
     platform/network/HTTPSByDefaultMode.h
     platform/network/HTTPStatusCodes.h
+    platform/network/IPAddressSpace.h
+    platform/network/LoadedFromOpaqueSource.h
+    platform/network/LoaderMalloc.h
     platform/network/NetworkLoadInformation.h
     platform/network/NetworkLoadMetrics.h
     platform/network/NetworkStateNotifier.h
     platform/network/NetworkStorageSession.h
     platform/network/NetworkingContext.h
     platform/network/OrganizationStorageAccessPromptQuirk.h
+    platform/network/PCMSites.h
+    platform/network/PCMTokens.h
     platform/network/ParsedContentRange.h
     platform/network/ParsedContentType.h
+    platform/network/PolicyContainer.h
+    platform/network/PrivateClickMeasurement.h
     platform/network/ProtectionSpace.h
     platform/network/ProtectionSpaceBase.h
     platform/network/ProtectionSpaceHash.h
     platform/network/RFC8941.h
+    platform/network/RequestPriority.h
+    platform/network/ResourceCryptographicDigest.h
     platform/network/ResourceErrorBase.h
     platform/network/ResourceHandle.h
     platform/network/ResourceHandleClient.h
     platform/network/ResourceLoadPriority.h
+    platform/network/ResourceLoadStatistics.h
+    platform/network/ResourceLoaderIdentifier.h
     platform/network/ResourceRequestBase.h
     platform/network/ResourceResponseBase.h
     platform/network/SameSiteInfo.h
