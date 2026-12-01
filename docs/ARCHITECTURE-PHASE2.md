@@ -72,6 +72,7 @@ Reading:
 |---|---|---|---|
 | `margen-wtf` | WTF on the system allocator | libc, glib, ICU | **done**, builds isolated |
 | `margen-build` | build-script helper | none | **done** |
+| `webnames` | `QualifiedName`, its cache and generated HTML/SVG name tables | WTF; below tokenizers and cssmodel | G2 P6 decouples; G2 R relocates (O3, 2026-12-01) |
 | `cssparse` | CSS Syntax tokenizer (later: selector parsing, rule structure) | tokenizer + WTF | **tokenizer done**, isolation test passes |
 | `htmlparse` | HTML tokenizer (tree builder joins when `domtree` exists) | tokenizer + entity table + WTF | **tokenizer done**, isolation test passes (1.9 MB test binary, 19 WebCore classes) |
 | `imgcodec` | image decoding to pixels | decoders + WTF | next |
@@ -84,6 +85,8 @@ Reading:
 | `margen` | facade composing the above | | planned |
 
 `domtree` owns `Document`, as proposed: documents are created and populated by parsers and builders, so the parser crate depends on the DOM crate and not the reverse. Alternative HTML parsers populate a `domtree::Document` through the same builder API.
+
+G2 grows native selector, value and stylesheet parsing inside `cssparse`; `cssmodel` stays the neutral Rust interchange model (lead decision O6, 2026-12-01). `webnames` is shared by CSS selectors and HTML parsing and has no DOM dependency (O3).
 
 Replaceability uses small neutral model crates only where it pays for itself: `cssmodel` (parsed stylesheet, rules, selectors, values) so an alternative CSS parser can produce input for the native style system, converted to the engine's native stylesheet object (or serialised CSS text) at the boundary; further models (`stylemodel`, `laymodel`, `paintmodel`) only if a second implementation is actually written. Native handles stay where converting would cost fidelity.
 

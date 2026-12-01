@@ -1,6 +1,6 @@
 # G2 design: the css model as its own crate
 
-Status: design, 2026-12-01; no package started. This document covers gate G2 of `docs/CUT-PLAN.md`: stylesheet, rule, selector and value parsing work without `Document`/`Node`/loader/`Page`, and the `cssparse` crate grows from the tokenizer to stylesheets. The package briefs are in `docs/cut/G2-packages.md`. The layering rule is the one in CUT-PLAN: `support < tokenizers < cssmodel < dom < style < render < paint < pagerun`. The Scope rule (2026-11-25) applies: every coupling found here has an owner and a structural fix. None is allowlisted and no component is merged into another.
+Status: G2 P0 implementation, 2026-12-01; P1–P6 consume the interfaces added here. This document covers gate G2 of `docs/CUT-PLAN.md`: stylesheet, rule, selector and value parsing work without `Document`/`Node`/loader/`Page`, and the `cssparse` crate grows from the tokenizer to stylesheets. The package briefs are in `docs/cut/G2-packages.md`. The layering rule is the one in CUT-PLAN: `support < tokenizers < cssmodel < dom < style < render < paint < pagerun`. The Scope rule (2026-11-25) applies: every coupling found here has an owner and a structural fix. None is allowlisted and no component is merged into another.
 
 Measurements were taken on 2026-12-01 from the build `g1-z2/build/g1`. It was built from `8cd95bdb`, whose tree is identical to `rust-workspace` `f65b19c8` (`git diff 8cd95bdb f65b19c8` is empty): P0, P1, P2, P4, P6, P7, P8, Z1 and Z2 are merged. P3 (`g1-p3`, PR #10) and P5 (`g1-p5`, PR #5) are open. The measuring scripts and their raw output are on the container in `~/briefs/g2-files/` (appendix).
 
@@ -248,7 +248,7 @@ G1's Z3 (`DocumentHost` load facts), Z4 (`ContentSecurityPolicy`, `PingLoader`, 
 12. **`ShorthandSerializer` is shared by specified and computed serialization.** **Refactor:** S12.
 13. **The pre-push hook allows only `g1-*`, `pkg-*` and `agent/*` branches.** G2 branches named `g2-*` cannot be pushed until the lead extends the hook (O5).
 
-## 8. Open decisions for the lead
+## 8. Lead decisions (resolved 2026-12-01)
 
 - **O1.** Record G2-F (section 0) as the G2 forbidden set in CUT-PLAN, including style resolution, render and animation, with Style value types allowed per ARCHITECTURE-PHASE2. Recommended.
 - **O2.** resload: (a) gate it in G2 (bound: no PAGE/DOM/render/style symbols, closure reported), adding a package for the load-driver interface after Z6; or (b) define a separate gate before G3. Recommended: (a), because G2 already relocates the family and implements its slots.
@@ -257,6 +257,8 @@ G1's Z3 (`DocumentHost` load facts), Z4 (`ContentSecurityPolicy`, `PingLoader`, 
 - **O5.** Extend the pre-push hook to allow `g2-*` branches (or name the branches `pkg-g2-*`). The briefs assume `g2-*`.
 - **O6.** Crate naming: CUT-PLAN says "grows the `cssparse` crate", while ARCHITECTURE-PHASE2 lists `cssmodel` as a separate replaceability crate. Recommended: the native model grows inside `cssparse`, and `cssmodel` stays the neutral Rust model crate that ARCHITECTURE describes.
 - **O7.** The `Sources.txt` additions in P0 (new TUs in the css, style and loader/cache blocks) are lead-owned edits under G1's shared-file rule. P5 only appends to the end block, so they merge without conflict.
+
+Binding outcomes (supersede the recommendations above): O1 adopts G2-F and records its starting measurement in CUT-PLAN; O2 gates all 50 resload seams within G2; O3 selects the new `webnames` crate (recorded in ARCHITECTURE-PHASE2); O4 gives G2 P3 `StyleCachedImage.cpp` and `StyleCrossfadeImage.cpp`, with G1 Z6 rebasing onto it; O5 permits g2-* through g7-* pushes; O6 keeps `cssmodel` neutral and grows native `cssparse`; O7 approves P0's additions inside the existing Sources.txt blocks. G1 P3 has since merged at `639abaa7`; final P0 verification merges current rust-workspace first.
 
 ## Appendix: how it was measured
 
@@ -278,4 +280,12 @@ python3 g2classify.py <WebCore> direct-now.tsv cssmodel-manifest-draft.txt
 
 ## P0 deviations
 
-(Filled in by P0.)
+- The existing `Style::ResolutionContext` in `StyleResolver.h` is a resolver input aggregate used by animation and style resolution. Naming the new abstract base that way breaks those callers. Its name is **`Style::LengthResolutionContext`**; all three implementers derive from it. P1 must use that name for style-side access.
+- `RefCountedCSSResolutionContext` is the pure abstract ownership interface, separate from the checked `CSSResolutionContext` view, avoiding a diamond when `ElementResolutionContext` derives from `StyleResolutionContext`. Conversion data keeps the two views of the same object; release remains virtual and model-only. The element context retains `RefPtr<const Element>` and the same three borrowed style pointers; builder root/parent pointers are captured at construction, while used zoom and font metrics remain lazy.
+- `hasBuilderState()` preserves calc's early guards *before* evaluating random/calc-mix operands or anchor fallbacks. Anchor operations evaluate only the anchor; callers retain the original fallback and invalid-at-computed-value-time order. An additive `evaluateDouble(const CSSCalc::Child&, ...)` wrapper exposes the existing recursive evaluator for anchor percentage sides; the original function bodies/call sites remain unchanged in P0.
+- `CSSImportFetch` also exposes `errorOccurred()`, `start()` and `stop()`. A request does not register its client: P4 must notify a dynamic-sheet owner, set loading, then start, preserving synchronous cache-hit callbacks. `CSSImportFetchClient` also derives from `AbstractRefCounted`: the loader adapter forwards temporary callback protection to both the fetch and original import-rule client. P4 must implement its ref/deref overrides and stop the fetch before destroying the client. Stop unregisters even if other slot references survive.
+- The optional `previousFetch` argument to `requestImport` is stopped **after request construction and initiator assignment, before the user-sheet options/fetch**, exactly where the old `StyleRuleImport` removes its client. P4 must pass its previous fetch rather than stopping it before requesting. Cycle checks remain with P4 and precede this operation; the document-host guard and request options are copied into resload.
+- The manifest keeps every classified draft CSS file and adds model-only Style value/calc files, excluding runtime image kinds. Mixed conversion TUs stay included for their owning packages to split; there is no include allowlist. The three new cssmodel interface headers are also listed.
+- P0 rewrites **zero existing call sites**: old data/import/value entry points stay intact for P1–P6. The new adapters duplicate or delegate to the original operations until those packages move the bodies. Two new TUs are registered inside their existing loader/cache and style Sources.txt blocks; the end block is untouched.
+
+Verification baselines and final results are recorded below after the merged-tree checks.
