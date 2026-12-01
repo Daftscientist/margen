@@ -30,7 +30,6 @@ public:
     LayoutPoint scrollPositionRespectingCustomFixedPosition() const final;
     bool hasEverSetVisibilityAdjustment() const final;
     bool isMainFrame() const final;
-    bool isSVGImage() const final;
     bool isRootFrame() const final;
     std::optional<FrameIdentifier> frameID() const final;
     LocalFrameViewBase* rootFrameView() const final;

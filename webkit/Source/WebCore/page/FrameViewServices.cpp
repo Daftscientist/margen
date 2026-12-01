@@ -79,11 +79,6 @@ bool FrameViewServices::frameOwnerContentIsSameOriginDomain(const HTMLFrameOwner
     RefPtr origin = contentFrame->frameDocumentSecurityOrigin();
     return origin && protect(protect(document)->securityOrigin())->isSameOriginDomain(*origin);
 }
-bool FrameViewServices::isSVGImage() const
-{
-    RefPtr page = m_view.frame().page();
-    return page && page->chrome().client().isSVGImageChromeClient();
-}
 
 float FrameViewServices::documentToAbsoluteScaleFactor() const
 {

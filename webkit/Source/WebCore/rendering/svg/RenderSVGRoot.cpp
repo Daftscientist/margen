@@ -26,6 +26,7 @@
 #include "RenderSVGRoot.h"
 
 #include "BorderShape.h"
+#include "DocumentHost.h"
 #include "FrameViewHost.h"
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
@@ -144,11 +145,9 @@ FloatSize RenderSVGRoot::preferredAspectRatioAsSize() const
 
 bool RenderSVGRoot::isEmbeddedThroughSVGImage() const
 {
-    // Original rule (isInSVGImage): no page means not in an SVG image; load the page binding once.
-    if (!document().pageHost())
-        return false;
-    RefPtr view = document().frameView();
-    return view && view->host().isSVGImage();
+    // Original rule (isInSVGImage): no page means not in an SVG image; otherwise ask the page's chrome client.
+    auto* host = document().pageHost();
+    return host && host->isSVGImageDocument();
 }
 
 bool RenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const

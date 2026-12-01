@@ -78,7 +78,6 @@ public:
     virtual void forceLayout() = 0;
     virtual LayoutPoint scrollPositionRespectingCustomFixedPosition() const = 0;
     virtual bool isMainFrame() const = 0;
-    virtual bool isSVGImage() const = 0;
     virtual bool isRootFrame() const = 0;
     virtual std::optional<FrameIdentifier> frameID() const = 0;
     virtual LocalFrameViewBase* rootFrameView() const = 0;          // frame().rootFrame().view()
