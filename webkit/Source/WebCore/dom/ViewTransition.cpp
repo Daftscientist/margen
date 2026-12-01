@@ -52,6 +52,7 @@
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "RenderViewTransitionCapture.h"
+#include "SecurityOrigin.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
 #include "StyleExtractor.h"

@@ -6,6 +6,7 @@
 #include "CookieJar.h"
 #include "CrossOriginOpenerPolicy.h"
 #include "DocumentLoadFacts.h"
+#include "SubresourceLoader.h"
 
 #include "CSSParserContext.h"
 #include "CachedCSSStyleSheet.h"
