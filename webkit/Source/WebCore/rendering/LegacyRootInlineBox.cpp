@@ -21,13 +21,10 @@
 #include "LegacyRootInlineBox.h"
 
 #include "BidiResolver.h"
-#include "Chrome.h"
-#include "ChromeClient.h"
 #include "Document.h"
 #include "GraphicsContext.h"
 #include "HitTestResult.h"
 #include "LegacyInlineTextBox.h"
-#include "LocalFrame.h"
 #include "LogicalSelectionOffsetCaches.h"
 #include "PaintInfo.h"
 #include "RenderBlockInlines.h"

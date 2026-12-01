@@ -19,11 +19,8 @@
 
 #pragma once
 
-#include <WebCore/DocumentPage.h>
 #include <WebCore/FloatQuad.h>
-#include <WebCore/FrameDestructionObserverInlines.h>
-#include <WebCore/LocalFrameInlines.h>
-#include <WebCore/LocalFrameView.h>
+#include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/RenderElement.h>
 #include <WebCore/RenderObject.h>
 #include <WebCore/RenderObjectDocument.h>
@@ -68,14 +65,6 @@ inline CheckedRef<const Style::ComputedStyle> RenderObject::firstLineStyle() con
     if (isRenderText())
         return protect(parent())->firstLineStyle();
     return downcast<RenderElement>(*this).firstLineStyle();
-}
-
-inline Page& RenderObject::page() const
-{
-    // The render tree will always be torn down before Frame is disconnected from Page,
-    // so it's safe to assume Frame::page() is non-null as long as there are live RenderObjects.
-    ASSERT(frame().page());
-    return *frame().page();
 }
 
 inline FloatQuad RenderObject::localToAbsoluteQuad(const FloatQuad& quad, OptionSet<MapCoordinatesMode> mode, bool* wasFixed) const

@@ -27,19 +27,14 @@
 #include "ContainerNodeInlines.h"
 #include "CSSFontSelector.h"
 #include "CSSValueKeywords.h"
-#include "Chrome.h"
 #include "DocumentInlines.h"
-#include "DocumentView.h"
 #include "ElementInlines.h"
 #include "Font.h"
-#include "FrameSelection.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
-#include "Page.h"
 #include "PopupMenu.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
@@ -96,7 +91,7 @@ void RenderSearchField::showPopup()
         return;
 
     if (!m_searchPopup)
-        m_searchPopup = page().chrome().createSearchPopupMenu(downcast<SearchInputType>(*inputElement().inputType()));
+        m_searchPopup = viewHost().createSearchPopupMenu(downcast<SearchInputType>(*inputElement().inputType()));
 
     Ref popup = *m_searchPopup;
     if (!popup->enabled())
@@ -151,7 +146,7 @@ LayoutUnit RenderSearchField::computeControlLogicalHeight(LayoutUnit lineHeight,
 std::span<const RecentSearch> RenderSearchField::recentSearches()
 {
     if (!m_searchPopup)
-        m_searchPopup = page().chrome().createSearchPopupMenu(downcast<SearchInputType>(*inputElement().inputType()));
+        m_searchPopup = viewHost().createSearchPopupMenu(downcast<SearchInputType>(*inputElement().inputType()));
 
     auto& recentSearches = downcast<SearchInputType>(*inputElement().inputType().unsafeGet()).recentSearches();
 
@@ -201,7 +196,7 @@ const AtomString& RenderSearchField::autosaveName() const
 void RenderSearchField::updatePopup(const AtomString& name, const Vector<RecentSearch>& searchItems)
 {
     if (!m_searchPopup)
-        m_searchPopup = page().chrome().createSearchPopupMenu(downcast<SearchInputType>(*inputElement().inputType()));
+        m_searchPopup = viewHost().createSearchPopupMenu(downcast<SearchInputType>(*inputElement().inputType()));
     protect(m_searchPopup)->saveRecentSearches(name, searchItems);
 }
 

@@ -28,7 +28,6 @@
 
 #include "Document.h"
 #include "DocumentMarkerController.h"
-#include "Editor.h"
 #include "ElementRuleCollector.h"
 #include <WebCore/HighlightRegistry.h>
 #include "RenderBoxModelObject.h"
@@ -250,7 +249,7 @@ Vector<MarkedText> MarkedText::collectForDocumentMarkers(const RenderText& rende
                 continue;
             break;
         case DocumentMarkerType::TextMatch:
-            if (!renderer.frame().editor().markedTextMatchesAreHighlighted())
+            if (!renderer.editing().markedTextMatchesAreHighlighted())
                 continue;
             if (phase == MarkedText::PaintPhase::Decoration)
                 continue;
@@ -261,7 +260,7 @@ Vector<MarkedText> MarkedText::collectForDocumentMarkers(const RenderText& rende
             break;
 #if ENABLE(TELEPHONE_NUMBER_DETECTION)
         case DocumentMarkerType::TelephoneNumber:
-            if (!renderer.frame().editor().markedTextMatchesAreHighlighted())
+            if (!renderer.editing().markedTextMatchesAreHighlighted())
                 continue;
             if (phase != MarkedText::PaintPhase::Background)
                 continue;

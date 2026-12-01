@@ -37,7 +37,7 @@
 namespace WebCore {
 
 class LayoutRoundedRectRadii;
-class LocalFrameView;
+class LocalFrameViewBase;
 class RenderBlockFlow;
 class RenderBoxFragmentInfo;
 class RenderFragmentContainer;
@@ -681,7 +681,7 @@ private:
 
     bool scrollLayer(ScrollDirection, ScrollGranularity, unsigned stepCount, Element** stopElement);
 
-    bool fixedElementLaysOutRelativeToFrame(const LocalFrameView&) const;
+    bool fixedElementLaysOutRelativeToFrame(const LocalFrameViewBase&) const;
 
     template<typename Function> LayoutUnit computeOrTrimInlineMargin(const RenderBlock& containingBlock, Style::MarginTrimSide marginSide, NOESCAPE const Function& computeInlineMargin) const;
 

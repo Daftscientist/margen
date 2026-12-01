@@ -28,9 +28,9 @@
 #include "ReferencedSVGResources.h"
 
 #include "ContainerNodeInlines.h"
-#include "DocumentView.h"
 #include "LegacyRenderSVGResourceClipper.h"
 #include "LegacyRenderSVGResourceContainerInlines.h"
+#include "LocalFrameViewBase.h"
 #include "PathOperation.h"
 #include "RenderLayer.h"
 #include "RenderLayerModelObject.h"
@@ -102,7 +102,7 @@ void CSSSVGResourceElementClient::resourceChanged(SVGElement& element)
     if (m_clientRenderer->needsLayout())
         return;
 
-    RefPtr frameView = m_clientRenderer->document().view();
+    RefPtr frameView = m_clientRenderer->document().frameView();
 
     // Invalidate cached visual overflow rect since resource bounds may have changed.
     if (CheckedPtr layerModelObject = dynamicDowncast<RenderLayerModelObject>(m_clientRenderer.get())) {

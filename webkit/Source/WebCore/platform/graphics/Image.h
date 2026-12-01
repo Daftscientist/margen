@@ -48,6 +48,7 @@ class FloatSize;
 class FragmentedSharedBuffer;
 class GraphicsContext;
 class NativeImage;
+class RenderReplaced;
 class ShareableBitmap;
 class Timer;
 
@@ -103,6 +104,8 @@ public:
     virtual bool usesContainerSize() const { return false; }
     virtual bool hasIntrinsicWidth() const { return true; }
     virtual bool hasIntrinsicHeight() const { return true; }
+    virtual bool isDimensionless() const { return false; }
+    virtual RenderReplaced* embeddedSVGRoot() const { return nullptr; }
     // FIXME: hasRelativeWidth/Height should be deduplicated with hasIntrinsicWidth/Height.
     virtual bool hasRelativeWidth() const { return false; }
     virtual bool hasRelativeHeight() const { return false; }
@@ -140,6 +143,7 @@ public:
     // Animation begins whenever someone draws the image, so startAnimation() is not normally called.
     // It will automatically pause once all observers no longer want to render the image anywhere.
     virtual void startAnimation() { }
+    virtual void scheduleStartAnimation() { startAnimation(); }
     void startAnimationAsynchronously();
     virtual void stopAnimation() {}
     virtual void resetAnimation() {}

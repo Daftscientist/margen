@@ -21,8 +21,7 @@
 #include "LegacyRenderSVGResourceSolidColor.h"
 
 #include "GraphicsContext.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "RenderElement.h"
 #include "RenderObjectDocument.h"
 #include "RenderView.h"

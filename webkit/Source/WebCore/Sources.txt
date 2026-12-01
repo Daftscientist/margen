@@ -2330,3 +2330,5 @@ page/scrolling/ScrollingNodeRegistryAdapter.cpp
 page/FrameViewServices.cpp
 
 page/DocumentPageRuntime.cpp
+page/HitTestResultPageRuntime.cpp
+page/RenderTreeAsTextPageRuntime.cpp

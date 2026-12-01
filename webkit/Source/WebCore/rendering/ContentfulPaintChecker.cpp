@@ -22,13 +22,13 @@
 #include "ContentfulPaintChecker.h"
 
 #include "GraphicsContext.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "NullGraphicsContext.h"
 #include "RenderView.h"
 
 namespace WebCore {
 
-bool ContentfulPaintChecker::qualifiesForContentfulPaint(LocalFrameView& frameView)
+bool ContentfulPaintChecker::qualifiesForContentfulPaint(LocalFrameViewBase& frameView)
 {
     ASSERT(!frameView.needsLayout());
     ASSERT(frameView.renderView());

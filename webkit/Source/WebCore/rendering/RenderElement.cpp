@@ -26,19 +26,14 @@
 #include "RenderElement.h"
 #include <wtf/ZippedRange.h>
 
-#include "AXObjectCache.h"
 #include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
 #include "ContentVisibilityDocumentState.h"
-#include "DocumentPage.h"
-#include "DocumentResourceLoader.h"
-#include "DocumentView.h"
+#include "DocumentInteraction.h"
+#include "LocalFrameViewBase.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
-#include "EventHandler.h"
-#include "FocusController.h"
-#include "FrameSelection.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
@@ -51,11 +46,9 @@
 #include "InlineWalker.h"
 #include "LayoutElementBox.h"
 #include "LayoutIntegrationLineLayout.h"
-#include "LocalFrame.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "Logging.h"
 #include "OutlinePainter.h"
-#include "Page.h"
 #include "PathUtilities.h"
 #include "ReferencedSVGResources.h"
 #include "RenderBlock.h"
@@ -96,8 +89,8 @@
 #include "RenderTreeBuilderRuby.h"
 #include "RenderView.h"
 #include "ResolvedStyle.h"
+#include "StyleEnvironment.h"
 #include "SVGElementTypeHelpers.h"
-#include "SVGImage.h"
 #include "SVGLengthContext.h"
 #include "SVGRenderSupport.h"
 #include "SVGSVGElement.h"
@@ -112,8 +105,8 @@
 #include "StyleScope.h"
 #include "Styleable.h"
 #include "TextAutoSizing.h"
-#include "TextManipulationController.h"
 #include "ViewTransition.h"
+#include "VisibleSelection.h"
 #include <wtf/MathExtras.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -953,8 +946,8 @@ void RenderElement::styleWillChange(Style::Difference diff, const Style::Compute
 
         if (visibilityChanged || inertChanged) {
             Ref document = this->document();
-            if (CheckedPtr cache = document->existingAXObjectCache())
-                cache->onInertOrVisibilityChange(*this);
+            if (CheckedPtr sink = document->axSink())
+                sink->onInertOrVisibilityChange(*this);
         }
 
         // Keep layer hierarchy visibility bits up to date if visibility or skipped content state changes.
@@ -981,7 +974,7 @@ void RenderElement::styleWillChange(Style::Difference diff, const Style::Compute
             bool wasEditable = m_style.usedUserModify() != UserModify::ReadOnly;
             bool isEditable = newStyle.usedUserModify() != UserModify::ReadOnly;
             if (wasEditable != isEditable)
-                return protect(page())->shouldBuildEditableRegion();
+                return viewHost().shouldBuildEditableRegion();
 #endif
             return false;
         };
@@ -1081,8 +1074,7 @@ void RenderElement::styleDidChange(Style::Difference diff, const Style::Computed
     RefPtr protectedElement = element();
     if (protectedElement && protectedElement->shouldNotifyTextManipulationControllerIfDisplayed() && !isSkippedContent()) {
         protectedElement->clearShouldNotifyTextManipulationControllerIfDisplayed();
-        if (auto* textManipulationController = document().textManipulationControllerIfExists())
-            textManipulationController->didAddOrCreateRendererForNode(*protectedElement);
+        editing().didAddOrCreateRendererForNode(*protectedElement);
     }
 
     auto registerImages = [this](auto* style, auto* oldStyle) {
@@ -1144,7 +1136,7 @@ void RenderElement::styleDidChange(Style::Difference diff, const Style::Computed
 
 #if !PLATFORM(IOS_FAMILY)
     if (oldStyle && oldStyle->cursor() != style().cursor())
-        frame().eventHandler().scheduleCursorUpdate();
+        interaction().scheduleCursorUpdate();
 #endif
 
     bool hadOutlineAuto = oldStyle && oldStyle->outlineStyle() == OutlineStyle::Auto;
@@ -1818,8 +1810,8 @@ bool RenderElement::isVisibleInViewport() const
 
 bool RenderElement::useSystemDarkAppearance() const
 {
-    if (RefPtr page = document().page())
-        return page->useDarkAppearance();
+    if (const auto* environment = document().styleEnvironment())
+        return environment->useDarkAppearance();
     return false;
 }
 
@@ -1854,14 +1846,14 @@ void RenderElement::notifyFinished(CachedResource& resource, const NetworkLoadMe
     if (auto* cachedImage = dynamicDowncast<CachedImage>(resource))
         imageContentChanged(*cachedImage);
 
-    protect(protect(document())->cachedResourceLoader())->notifyFinished(resource);
+    protect(protect(document())->resourceRequester())->notifyFinished(resource);
 }
 
 bool RenderElement::allowsAnimation() const
 {
     if (RefPtr imageElement = dynamicDowncast<HTMLImageElement>(element()))
         return imageElement->allowsAnimation();
-    return page().imageAnimationEnabled();
+    return viewHost().imageAnimationEnabled();
 }
 
 void RenderElement::didRemoveCachedImageClient(CachedImage& cachedImage)
@@ -1897,8 +1889,8 @@ void RenderElement::imageContentChanged(CachedImage& cachedImage)
 
 void RenderElement::scheduleRenderingUpdateForImage(CachedImage&)
 {
-    if (RefPtr page = document().page())
-        page->scheduleRenderingUpdate(RenderingUpdateStep::Images);
+    if (RefPtr host = document().host())
+        host->scheduleRenderingUpdate(RenderingUpdateStep::Images);
 }
 
 bool RenderElement::repaintForPausedImageAnimationsIfNeeded(const IntRect& visibleRect, CachedImage& cachedImage)
@@ -1909,12 +1901,8 @@ bool RenderElement::repaintForPausedImageAnimationsIfNeeded(const IntRect& visib
 
     repaint();
 
-    if (RefPtr image = cachedImage.image()) {
-        if (auto* svgImage = dynamicDowncast<SVGImage>(*image))
-            svgImage->scheduleStartAnimation();
-        else
-            image->startAnimation();
-    }
+    if (RefPtr image = cachedImage.image())
+        image->scheduleStartAnimation();
 
     // For directly-composited animated GIFs it does not suffice to call repaint() to resume animation. We need to mark the image as changed.
     if (CheckedPtr modelObject = dynamicDowncast<RenderBoxModelObject>(*this))
@@ -2018,7 +2006,7 @@ Color RenderElement::selectionColor() const
         return color;
     }
 
-    if (frame().selection().isFocusedAndActive())
+    if (editing().isFocusedAndActive())
         return theme().activeSelectionForegroundColor(styleColorOptions());
     return theme().inactiveSelectionForegroundColor(styleColorOptions());
 }
@@ -2056,7 +2044,7 @@ Color RenderElement::selectionBackgroundColor() const
     if (style().usedUserSelect() == UserSelect::None)
         return Color();
 
-    if (frame().selection().shouldShowBlockCursor() && frame().selection().isCaret())
+    if (editing().shouldShowBlockCursor() && editing().selection().isCaret())
         return theme().transformSelectionBackgroundColor(style().visitedDependentColorApplyingColorFilter(), styleColorOptions());
 
     auto pseudoStyleCandidate = this;
@@ -2069,7 +2057,7 @@ Color RenderElement::selectionBackgroundColor() const
             return theme().transformSelectionBackgroundColor(pseudoStyle->visitedDependentBackgroundColorApplyingColorFilter(), styleColorOptions());
     }
 
-    if (frame().selection().isFocusedAndActive())
+    if (editing().isFocusedAndActive())
         return theme().activeSelectionBackgroundColor(styleColorOptions());
     return theme().inactiveSelectionBackgroundColor(styleColorOptions());
 }
@@ -2143,8 +2131,8 @@ bool RenderElement::getLeadingCorner(FloatPoint& point, bool& insideFixed) const
 
     // If the target doesn't have any children or siblings that could be used to calculate the scroll position, we must be
     // at the end of the document. Scroll to the bottom. FIXME: who said anything about scrolling?
-    if (!o && document().view()) {
-        point = FloatPoint(0, protect(document())->view()->contentsHeight());
+    if (!o && document().frameView()) {
+        point = FloatPoint(0, protect(document())->frameView()->contentsHeight());
         return true;
     }
     return false;
@@ -2411,7 +2399,11 @@ bool RenderElement::isViewTransitionRoot() const
 
 bool RenderElement::checkForRepaintDuringLayout() const
 {
-    if (!everHadLayout() || hasSelfPaintingLayer() || document().view()->layoutContext().needsFullRepaint())
+    if (!everHadLayout() || hasSelfPaintingLayer())
+        return false;
+    // The original dereferenced document().view() unchecked; with no bound view there is no layout to repaint during.
+    auto* frameView = document().frameView();
+    if (!frameView || frameView->layoutContext().needsFullRepaint())
         return false;
 
     // Descendants of SVG hidden/resource containers (<defs>, <clipPath>, <mask>, <pattern>)
@@ -2593,7 +2585,9 @@ void RenderElement::repaintOldAndNewPositionsForSVGRenderer() const
             return std::nullopt;
 
         // Don't attempt to update anything during layout - the post-layout phase will invoke RenderLayer::updateLayerPosition(), if necessary.
-        if (document().view()->layoutContext().isInLayout())
+        // With no bound view (unchecked in the original), fall back to the renderer based repaint() logic.
+        auto* frameView = document().frameView();
+        if (!frameView || frameView->layoutContext().isInLayout())
             return std::nullopt;
 
         // If no layers are available, always use the renderer based repaint() logic.

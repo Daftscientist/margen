@@ -39,7 +39,7 @@
 #include "HTMLTableElement.h"
 #include "InlineIteratorInlineBox.h"
 #include "LayoutRepainter.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "PaintInfoInlines.h"
 #include "RenderBlockFlow.h"
 #include "RenderBlockInlines.h"

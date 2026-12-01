@@ -45,6 +45,7 @@ public:
     LocalFrameViewBase* frameView() const final;
     Document* document() const final;
     LocalFrame* localFrame() const final;
+    bool canDisplayURL(const Document&, const URL&) const final;
     void bindDocument(Document&) final;
     void unbindDocument(Document&) final;
     Vector<Ref<Document>> boundDocuments() const; // LocalFrame delivers the document lifecycle callbacks to these

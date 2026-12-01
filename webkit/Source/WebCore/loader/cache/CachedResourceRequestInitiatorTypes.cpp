@@ -26,6 +26,8 @@
 #include "config.h"
 #include "CachedResourceRequestInitiatorTypes.h"
 
+#include <wtf/StdLibExtras.h>
+
 namespace WebCore {
 
 CachedResourceRequestInitiatorTypes::CachedResourceRequestInitiatorTypes()
@@ -36,6 +38,11 @@ CachedResourceRequestInitiatorTypes::CachedResourceRequestInitiatorTypes()
     , navigation("navigation"_s)
     , xmlhttprequest("xmlhttprequest"_s)
 {
+}
+
+std::unique_ptr<ThreadGlobalSlot> CachedResourceRequestInitiatorTypes::createThreadGlobalSlot()
+{
+    return makeUnique<CachedResourceRequestInitiatorTypes>();
 }
 
 } // namespace WebCore

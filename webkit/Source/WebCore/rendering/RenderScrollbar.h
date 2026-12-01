@@ -33,7 +33,7 @@
 namespace WebCore {
 
 class Element;
-class LocalFrame;
+class LocalFrameViewBase;
 class RenderBox;
 class RenderScrollbarPart;
 
@@ -44,7 +44,7 @@ class ComputedStyle;
 class RenderScrollbar final : public Scrollbar {
 public:
     friend class Scrollbar;
-    static Ref<Scrollbar> createCustomScrollbar(ScrollableArea&, ScrollbarOrientation, Element*, LocalFrame* owningFrame = nullptr);
+    static Ref<Scrollbar> createCustomScrollbar(ScrollableArea&, ScrollbarOrientation, Element*, LocalFrameViewBase* owningView = nullptr);
     virtual ~RenderScrollbar();
 
     RenderBox* owningRenderer() const;
@@ -64,7 +64,7 @@ public:
     std::unique_ptr<Style::ComputedStyle> getScrollbarPseudoStyle(ScrollbarPart, PseudoElementType) const;
 
 private:
-    RenderScrollbar(ScrollableArea&, ScrollbarOrientation, Element*, LocalFrame*);
+    RenderScrollbar(ScrollableArea&, ScrollbarOrientation, Element*, LocalFrameViewBase*);
 
     bool isOverlayScrollbar() const override { return false; }
 
@@ -88,7 +88,7 @@ private:
     // FrameView which this Element pointer can in no way keep alive. See webkit bug 80610.
     RefPtr<Element> m_ownerElement;
 
-    WeakPtr<LocalFrame> m_owningFrame;
+    SingleThreadWeakPtr<LocalFrameViewBase> m_owningView;
     HashMap<unsigned, RenderPtr<RenderScrollbarPart>> m_parts;
 };
 

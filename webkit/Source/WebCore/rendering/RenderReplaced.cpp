@@ -41,7 +41,6 @@
 #include "LayoutRepainter.h"
 #include "LegacyRenderSVGRoot.h"
 #include "LineSelection.h"
-#include "LocalFrame.h"
 #include "PositionedLayoutConstraints.h"
 #include "PaintInfoInlines.h"
 #include "RenderBlock.h"

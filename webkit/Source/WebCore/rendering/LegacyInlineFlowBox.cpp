@@ -19,6 +19,7 @@
 
 #include "config.h"
 #include "LegacyInlineFlowBox.h"
+#include "LocalFrameViewBase.h"
 
 #include "CSSPropertyNames.h"
 #include "Document.h"
@@ -211,7 +212,8 @@ inline void LegacyInlineFlowBox::addTextBoxVisualOverflow(LegacyInlineTextBox& t
     auto leftGlyphEdge = glyphOverflow ? glyphOverflow->left : 0_lu;
     auto rightGlyphEdge = glyphOverflow ? glyphOverflow->right : 0_lu;
 
-    auto viewportSize = textBox.renderer().frame().view() ? protect(textBox.renderer().frame())->view()->size() : IntSize();
+    RefPtr frameView = textBox.renderer().document().frameView();
+    auto viewportSize = frameView ? frameView->size() : IntSize();
     LayoutUnit strokeOverflow(std::ceil(lineStyle.usedStrokeWidth(viewportSize) / 2.0f));
     auto topGlyphOverflow = -strokeOverflow - topGlyphEdge;
     auto bottomGlyphOverflow = strokeOverflow + bottomGlyphEdge;
