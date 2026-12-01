@@ -67,6 +67,7 @@ class RenderWidget;
 class Page;
 enum class DocumentClass : uint16_t;
 class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
+class RegistrableDomain; class SecurityOrigin; struct CrossOriginOpenerPolicy; struct DocumentLoadFacts;
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
@@ -145,6 +146,21 @@ public:
     virtual void setTitle(const StringWithDirection&) = 0;          // DocumentLoader::setTitle via loader client
     virtual void loadApplicationManifest() = 0;
     virtual OptionSet<AdvancedPrivacyProtections> advancedPrivacyProtections() const = 0;
+
+    // --- committed load facts and document security (Z3; Document::initSecurityContext and friends) ---
+    virtual DocumentLoadFacts committedLoadFacts(const Document&) const = 0; // each field keeps its loader; see DocumentLoadFacts.h
+    virtual SandboxFlags sandboxFlagsFromSandboxAttributeNotCSP() const = 0;
+    virtual ReferrerPolicy effectiveReferrerPolicy() const = 0;
+    virtual String overrideContentSecurityPolicy() const = 0;          // loader client
+    virtual bool shouldForceUniversalAccessFromLocalURL(const URL&) const = 0; // loader client
+    virtual SecurityOrigin& topOrigin() const = 0;
+    // Page facts; callers keep the old page guard through Document::pageHost().
+    virtual bool cookieEnabledSetting() const = 0;                     // page->settings().cookieEnabled()
+    virtual void remoteCookiesEnabled(const Document&, CompletionHandler<void(bool)>&&) const = 0;
+    virtual void clearCookieCacheForHost(const String&) = 0;
+    virtual std::optional<uint64_t> noiseInjectionHashSalt(const RegistrableDomain&) const = 0;
+    virtual std::optional<CrossOriginOpenerPolicy> mainFrameCrossOriginOpenerPolicy() const = 0;
+    virtual bool isMaskedURLScheme(StringView) const = 0;              // page->maskedURLSchemes()
 
     // --- navigation requests (anchors, forms, meta refresh, link prefetch) ---
     virtual void changeLocation(const URL&, const AtomString& target, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy,

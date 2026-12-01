@@ -3,6 +3,10 @@
 #include "config.h"
 #include "LocalFrameServices.h"
 
+#include "CookieJar.h"
+#include "CrossOriginOpenerPolicy.h"
+#include "DocumentLoadFacts.h"
+
 #include "CSSParserContext.h"
 #include "CachedCSSStyleSheet.h"
 #include "Chrome.h"
@@ -1772,6 +1776,108 @@ bool LocalFrameServices::shouldThrottleSVGAnimations() const
 {
     RefPtr page = m_frame.page();
     return page && (page->isLowPowerModeEnabled() || page->isAggressiveThermalMitigationEnabled());
+}
+
+// Z3: committed load facts and document security. Each body is the original Document member's
+// frame/page access, moved behind the host; the Document member keeps the guard.
+DocumentLoadFacts LocalFrameServices::committedLoadFacts(const Document& document) const
+{
+    DocumentLoadFacts facts;
+    if (RefPtr documentLoader = m_frame.loader().documentLoader()) {
+        facts.hasDocumentLoader = true;
+        facts.tainting = documentLoader->response().tainting();
+        facts.httpStatusCode = documentLoader->response().httpStatusCode();
+    }
+    if (RefPtr activeDocumentLoader = m_frame.loader().activeDocumentLoader()) {
+        facts.activeResponseIsHTTP09 = activeDocumentLoader->response().isHTTP09();
+        facts.activeResponseIsAttachment = activeDocumentLoader->response().isAttachment();
+        if (auto* mainResourceLoader = activeDocumentLoader->mainResourceLoader()) {
+            std::optional<ResourceLoaderIdentifier> requestIdentifier = mainResourceLoader->identifier();
+            facts.activeMainResourceLoaderIdentifier = requestIdentifier ? requestIdentifier->toUInt64() : 0;
+        }
+    }
+    // Document::loader(): the committed loader, only for the frame's current document.
+    if (m_frame.document() == &document) {
+        if (RefPtr documentLoader = m_frame.loader().documentLoader())
+            facts.shouldOpenExternalURLsPolicy = documentLoader->shouldOpenExternalURLsPolicyToPropagate();
+    }
+    return facts;
+}
+
+SandboxFlags LocalFrameServices::sandboxFlagsFromSandboxAttributeNotCSP() const
+{
+    return m_frame.sandboxFlagsFromSandboxAttributeNotCSP();
+}
+
+ReferrerPolicy LocalFrameServices::effectiveReferrerPolicy() const
+{
+    return m_frame.effectiveReferrerPolicy();
+}
+
+String LocalFrameServices::overrideContentSecurityPolicy() const
+{
+    return m_frame.loader().client().overrideContentSecurityPolicy();
+}
+
+bool LocalFrameServices::shouldForceUniversalAccessFromLocalURL(const URL& url) const
+{
+    return m_frame.loader().client().shouldForceUniversalAccessFromLocalURL(url);
+}
+
+SecurityOrigin& LocalFrameServices::topOrigin() const
+{
+    return m_frame.topOrigin();
+}
+
+bool LocalFrameServices::cookieEnabledSetting() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->settings().cookieEnabled();
+}
+
+void LocalFrameServices::remoteCookiesEnabled(const Document& document, CompletionHandler<void(bool)>&& completion) const
+{
+    RefPtr page = m_frame.page();
+    if (!page) {
+        completion(false);
+        return;
+    }
+    page->cookieJar().remoteCookiesEnabled(document, WTF::move(completion));
+}
+
+void LocalFrameServices::clearCookieCacheForHost(const String& host)
+{
+    if (RefPtr page = m_frame.page())
+        page->cookieJar().clearCacheForHost(host);
+}
+
+std::optional<uint64_t> LocalFrameServices::noiseInjectionHashSalt(const RegistrableDomain& domain) const
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return std::nullopt;
+    return page->noiseInjectionHashSaltForDomain(domain);
+}
+
+std::optional<CrossOriginOpenerPolicy> LocalFrameServices::mainFrameCrossOriginOpenerPolicy() const
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return std::nullopt;
+    if (auto policy = protect(page->mainFrame())->frameDocumentSecurityPolicy())
+        return policy->crossOriginOpenerPolicy;
+    return std::nullopt;
+}
+
+bool LocalFrameServices::isMaskedURLScheme(StringView protocol) const
+{
+    RefPtr page = m_frame.page();
+    if (!page)
+        return false;
+    auto& maskedURLSchemes = page->maskedURLSchemes();
+    if (maskedURLSchemes.isEmpty())
+        return false;
+    return maskedURLSchemes.contains<StringViewHashTranslator>(protocol);
 }
 
 }

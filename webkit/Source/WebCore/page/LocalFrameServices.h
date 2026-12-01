@@ -94,6 +94,18 @@ public:
     void setTitle(const StringWithDirection& arg0) final;
     void loadApplicationManifest() final;
     OptionSet<AdvancedPrivacyProtections> advancedPrivacyProtections() const final;
+    DocumentLoadFacts committedLoadFacts(const Document&) const final;
+    SandboxFlags sandboxFlagsFromSandboxAttributeNotCSP() const final;
+    ReferrerPolicy effectiveReferrerPolicy() const final;
+    String overrideContentSecurityPolicy() const final;
+    bool shouldForceUniversalAccessFromLocalURL(const URL&) const final;
+    SecurityOrigin& topOrigin() const final;
+    bool cookieEnabledSetting() const final;
+    void remoteCookiesEnabled(const Document&, CompletionHandler<void(bool)>&&) const final;
+    void clearCookieCacheForHost(const String&) final;
+    std::optional<uint64_t> noiseInjectionHashSalt(const RegistrableDomain&) const final;
+    std::optional<CrossOriginOpenerPolicy> mainFrameCrossOriginOpenerPolicy() const final;
+    bool isMaskedURLScheme(StringView) const final;
     void changeLocation(const URL& arg0, const AtomString& arg1, Event* arg2, const ReferrerPolicy& arg3, ShouldOpenExternalURLsPolicy arg4, std::optional<NewFrameOpenerPolicy> arg5, const AtomString& arg6) final;
     void scheduleRefreshIfNeeded(Document& arg0, const String& arg1, IsMetaRefresh arg2) final;
     void prefetch(const URL& arg0, const Vector<String>& arg1, std::optional<ReferrerPolicy> arg2, bool arg3) final;
