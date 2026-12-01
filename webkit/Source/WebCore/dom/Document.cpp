@@ -9174,9 +9174,9 @@ void Document::initSecurityContext()
     setSecurityOriginPolicy(SecurityOriginPolicy::create(isSecurityOriginUnique ? SecurityOrigin::createOpaque() : SecurityOrigin::create(m_url)));
     setContentSecurityPolicy(makeUnique<ContentSecurityPolicy>(URL { m_url }, *this));
 
-    String overrideContentSecurityPolicy = host->overrideContentSecurityPolicy();
-    if (!overrideContentSecurityPolicy.isNull())
-        protect(contentSecurityPolicy())->didReceiveHeader(overrideContentSecurityPolicy, ContentSecurityPolicyHeaderType::Enforce, ContentSecurityPolicy::PolicyFrom::API, referrer(), loadFacts.httpStatusCode);
+    auto overrideContentSecurityPolicy = host->overrideContentSecurityPolicy();
+    if (!overrideContentSecurityPolicy.policy.isNull())
+        protect(contentSecurityPolicy())->didReceiveHeader(overrideContentSecurityPolicy.policy, ContentSecurityPolicyHeaderType::Enforce, ContentSecurityPolicy::PolicyFrom::API, referrer(), overrideContentSecurityPolicy.committedHTTPStatusCode);
 
 #if USE(QUICK_LOOK)
     if (shouldEnforceQuickLookSandbox())

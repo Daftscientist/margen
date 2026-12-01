@@ -67,7 +67,7 @@ class RenderWidget;
 class Page;
 enum class DocumentClass : uint16_t;
 class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
-class RegistrableDomain; class SecurityOrigin; struct CrossOriginOpenerPolicy; struct DocumentLoadFacts; class GraphicsClient;
+class RegistrableDomain; class SecurityOrigin; struct CrossOriginOpenerPolicy; struct DocumentLoadFacts; struct ContentSecurityPolicyOverride; class GraphicsClient;
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
@@ -151,7 +151,7 @@ public:
     virtual DocumentLoadFacts committedLoadFacts(const Document&) const = 0; // each field keeps its loader; see DocumentLoadFacts.h
     virtual SandboxFlags sandboxFlagsFromSandboxAttributeNotCSP() const = 0;
     virtual ReferrerPolicy effectiveReferrerPolicy() const = 0;
-    virtual String overrideContentSecurityPolicy() const = 0;          // loader client
+    virtual ContentSecurityPolicyOverride overrideContentSecurityPolicy() const = 0; // loader client, then committed status
     virtual bool shouldForceUniversalAccessFromLocalURL(const URL&) const = 0; // loader client
     virtual SecurityOrigin& topOrigin() const = 0;
     // Page facts; callers keep the old page guard through Document::pageHost().

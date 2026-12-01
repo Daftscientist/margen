@@ -97,7 +97,7 @@ public:
     DocumentLoadFacts committedLoadFacts(const Document&) const final;
     SandboxFlags sandboxFlagsFromSandboxAttributeNotCSP() const final;
     ReferrerPolicy effectiveReferrerPolicy() const final;
-    String overrideContentSecurityPolicy() const final;
+    ContentSecurityPolicyOverride overrideContentSecurityPolicy() const final;
     bool shouldForceUniversalAccessFromLocalURL(const URL&) const final;
     SecurityOrigin& topOrigin() const final;
     bool cookieEnabledSetting() const final;

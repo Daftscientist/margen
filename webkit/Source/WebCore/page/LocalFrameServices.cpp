@@ -1820,9 +1820,17 @@ ReferrerPolicy LocalFrameServices::effectiveReferrerPolicy() const
     return m_frame.effectiveReferrerPolicy();
 }
 
-String LocalFrameServices::overrideContentSecurityPolicy() const
+ContentSecurityPolicyOverride LocalFrameServices::overrideContentSecurityPolicy() const
 {
-    return m_frame.loader().client().overrideContentSecurityPolicy();
+    // The original initSecurityContext retained the committed loader, called the client, and read
+    // that loader's status afterwards. Nothing between initSecurityContext's committedLoadFacts()
+    // and this call touches the frame loader, so this is the same loader.
+    RefPtr documentLoader = m_frame.loader().documentLoader();
+    ContentSecurityPolicyOverride result;
+    result.policy = m_frame.loader().client().overrideContentSecurityPolicy();
+    if (!result.policy.isNull())
+        result.committedHTTPStatusCode = documentLoader ? documentLoader->response().httpStatusCode() : 0;
+    return result;
 }
 
 bool LocalFrameServices::shouldForceUniversalAccessFromLocalURL(const URL& url) const

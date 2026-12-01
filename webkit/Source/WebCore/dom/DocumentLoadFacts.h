@@ -21,7 +21,8 @@ struct DocumentLoadFacts {
     // (initSecurityContext, processMetaHttpEquiv).
     bool hasDocumentLoader { false };
     ResourceResponseBaseTainting tainting { };
-    int httpStatusCode { 0 }; // 0 without a committed loader
+    int httpStatusCode { 0 }; // 0 without a committed loader (processMetaHttpEquiv; initSecurityContext reads
+                              // the status through ContentSecurityPolicyOverride, after the loader-client callback)
 
     // frame->loader().activeDocumentLoader(): the provisional loader while one exists
     // (HTTP/0.9 and Content-Disposition sandboxing, the X-Frame-Options console message).
@@ -37,6 +38,15 @@ struct DocumentLoadFacts {
     String currentContentType;
     String currentResponseMIMEType;
     OptionSet<AdvancedPrivacyProtections> advancedPrivacyProtections;
+};
+
+// DocumentHost::overrideContentSecurityPolicy(): the loader client's API policy and, when it is
+// non-null, the HTTP status of the frame's committed loader read after the client callback.
+// initSecurityContext() retained that loader and read its response status only after the
+// callback; the host keeps the loader across the callback so the status is read at that point.
+struct ContentSecurityPolicyOverride {
+    String policy; // null: no API policy
+    int committedHTTPStatusCode { 0 }; // 0 without a committed loader or without a policy
 };
 
 } // namespace WebCore
