@@ -33,9 +33,11 @@ PAGE="WebCore::($CLASSES)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCor
 LOADRT='FrameLoader|DocumentLoader|CachedResourceLoader|ResourceLoader|SubresourceLoader|LoaderStrategy|PlatformStrategies|LocalFrame'
 LOAD_RUNTIME="WebCore::($LOADRT)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCore::($LOADRT)(?:\$|[ <])"
 # Style: all of WebCore::Style:: (its value and calc types are boundary, below) plus the style-level parts of css/.
+# Selector matching (SelectorChecker, SelectorFilter) is dom by decision O4 (dom/selectors/), so it is not banned by
+# name; the closure still traverses it, so its own style, render and paint reads are counted as seams where they occur.
 # Style and paint are matched on the symbol's owner (anchored), not on argument types: Element's virtuals that take a
 # Style::ComputedStyle or a GraphicsContext are dom symbols.
-STYLE_RX="(${P}WebCore::Style::)|(${P}WebCore::(?:CSSFontSelector|CSSFontFace|CSSFontFaceSet|CSSFontFaceSource|CSSSegmentedFontFace|CSSSegmentedFontFaceCache|FontFaceSet|FontFace|CSSCounterStyleRegistry|SelectorChecker|SelectorFilter|MediaQueryMatcher|MediaQueryEvaluator)(?:::|\$|[ <>,(]))"
+STYLE_RX="(${P}WebCore::Style::)|(${P}WebCore::(?:CSSFontSelector|CSSFontFace|CSSFontFaceSet|CSSFontFaceSource|CSSSegmentedFontFace|CSSSegmentedFontFaceCache|FontFaceSet|FontFace|CSSCounterStyleRegistry|MediaQueryMatcher|MediaQueryEvaluator)(?:::|\$|[ <>,(]))"
 # Accessibility by class list (not by the AX name prefix: LocalizedStrings' AX* functions are not accessibility).
 AX_RX="${P}WebCore::($(class_names $CORE/accessibility | names))(?:::|\$|[ <>,])"
 # Paint: the G3-F paint classes plus the paint namespaces of the G6 design (docs/cut/G6-design.md, skia-rx and gpu-rx):
