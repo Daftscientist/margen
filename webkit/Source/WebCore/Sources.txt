@@ -647,6 +647,7 @@ editing/EditAction.cpp
 editing/EditCommand.cpp
 editing/Editing.cpp @header:RenderStyleGetters
 editing/EditingStyle.cpp @header:RenderStyleGetters
+editing/EditingStylePageRuntime.cpp
 editing/Editor.cpp @header:RenderStyleGetters
 editing/EditorCommand.cpp @header:RenderStyleGetters
 editing/FontAttributeChanges.cpp
@@ -1123,6 +1124,7 @@ page/SecurityPolicy.cpp
 page/SettingsBase.cpp @header:RenderStyleGetters @cost:6
 page/SpatialNavigation.cpp @header:RenderStyleGetters @cost:6
 page/TextIndicator.cpp @header:RenderStyleGetters @cost:6
+page/TextIndicatorCreation.cpp @header:RenderStyleGetters
 page/UserContentURLPattern.cpp
 page/UserAgentStringParser.cpp
 page/UserStyleSheet.cpp
