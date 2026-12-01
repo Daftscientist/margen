@@ -123,7 +123,6 @@ private:
     Timer m_startAnimationTimer;
 };
 
-bool isInSVGImage(const Element*);
 
 } // namespace WebCore
 
