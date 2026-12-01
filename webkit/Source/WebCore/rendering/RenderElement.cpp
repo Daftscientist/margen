@@ -2399,7 +2399,11 @@ bool RenderElement::isViewTransitionRoot() const
 
 bool RenderElement::checkForRepaintDuringLayout() const
 {
-    if (!everHadLayout() || hasSelfPaintingLayer() || document().frameView()->layoutContext().needsFullRepaint())
+    if (!everHadLayout() || hasSelfPaintingLayer())
+        return false;
+    // The original dereferenced document().view() unchecked; with no bound view there is no layout to repaint during.
+    auto* frameView = document().frameView();
+    if (!frameView || frameView->layoutContext().needsFullRepaint())
         return false;
 
     // Descendants of SVG hidden/resource containers (<defs>, <clipPath>, <mask>, <pattern>)
@@ -2581,7 +2585,9 @@ void RenderElement::repaintOldAndNewPositionsForSVGRenderer() const
             return std::nullopt;
 
         // Don't attempt to update anything during layout - the post-layout phase will invoke RenderLayer::updateLayerPosition(), if necessary.
-        if (document().frameView()->layoutContext().isInLayout())
+        // With no bound view (unchecked in the original), fall back to the renderer based repaint() logic.
+        auto* frameView = document().frameView();
+        if (!frameView || frameView->layoutContext().isInLayout())
             return std::nullopt;
 
         // If no layers are available, always use the renderer based repaint() logic.

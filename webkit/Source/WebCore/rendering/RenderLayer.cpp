@@ -3011,7 +3011,11 @@ void RenderLayer::resize(const PlatformMouseEvent& evt, const LayoutSize& oldOff
 
     float zoomFactor = renderer->style().usedZoom();
 
-    auto absolutePoint = document->frameView()->windowToContents(evt.position());
+    // The original dereferenced document->view() unchecked; with no bound view there is nothing to resize against.
+    auto* frameView = document->frameView();
+    if (!frameView)
+        return;
+    auto absolutePoint = frameView->windowToContents(evt.position());
     auto localPoint = roundedIntPoint(absoluteToContents(LayoutPoint(absolutePoint)));
 
     LayoutSize newOffset = offsetFromResizeCorner(localPoint);

@@ -683,7 +683,11 @@ int RenderListBox::scrollToward(const IntPoint& destination)
 
 void RenderListBox::autoscroll(const IntPoint&)
 {
-    IntPoint pos = flooredIntPoint(protect(document().frameView())->windowToContents(interaction().lastKnownMousePosition()));
+    // The original dereferenced frame().view() unchecked; with no bound view there is nothing to autoscroll.
+    auto* frameView = document().frameView();
+    if (!frameView)
+        return;
+    IntPoint pos = flooredIntPoint(protect(frameView)->windowToContents(interaction().lastKnownMousePosition()));
 
     int endIndex = scrollToward(pos);
     if (selectElement().isDisabledFormControl())
