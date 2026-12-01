@@ -786,7 +786,7 @@ void Document::willBeRemovedFromFrame()
 
     if (!isTopDocument()) {
         // Let the ax cache know that this subframe goes out of scope.
-        if (CheckedPtr cache = axSink())
+        if (CheckedPtr cache = existingAXObjectCache())
             cache->prepareForDocumentDestruction(*this);
     }
 
@@ -799,7 +799,7 @@ void Document::willBeRemovedFromFrame()
     ScriptDisallowedScope::InMainThread scriptDisallowedScope;
 
     if (m_window && hasFrame())
-        Ref { *m_window }->willDetachDocumentFromFrame();
+        Ref { *window() }->willDetachDocumentFromFrame();
 
     styleScope().clearResolver();
 
@@ -1020,9 +1020,9 @@ void Document::implicitClose()
         // catch new AND page history loads, and that uses AXLoadComplete
 
         if (isTopDocument())
-            ensureAXSink()->onTopDocumentLoaded(*renderView());
+            axObjectCache()->onTopDocumentLoaded(*renderView());
         else {
-            ensureAXSink()->onNonTopDocumentLoaded(*renderView());
+            axObjectCache()->onNonTopDocumentLoaded(*renderView());
         }
     }
 #endif
