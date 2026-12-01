@@ -10,8 +10,6 @@ Ref<Page> createPageForSanitizingWebContent(Document* destinationDocument, std::
 
 class PageRuntimeServicesProvider final : public DocumentServicesProvider {
 public:
-    DocumentHost* hostForFrame(LocalFrame*) const final;
-    WindowServices& servicesForWindow(LocalDOMWindow&) const final;
     void allowHighPrecisionTime() final;
     void logUserInteraction(Document&) final;
     String decodeDocumentBytes(DocumentWriter&, std::span<const uint8_t>) final;

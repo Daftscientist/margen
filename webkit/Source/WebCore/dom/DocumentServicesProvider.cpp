@@ -165,8 +165,6 @@ class NullPasteboardContext final : public PasteboardContext { };
 
 class NullDocumentServicesProvider final : public DocumentServicesProvider {
 public:
-    DocumentHost* hostForFrame(LocalFrame*) const final { return nullptr; }
-    WindowServices& servicesForWindow(LocalDOMWindow&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     void allowHighPrecisionTime() final { }
     void logUserInteraction(Document&) final { }
     String decodeDocumentBytes(DocumentWriter&, std::span<const uint8_t>) final { return { }; }

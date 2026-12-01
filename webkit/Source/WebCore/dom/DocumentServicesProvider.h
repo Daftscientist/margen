@@ -22,7 +22,7 @@ namespace WebCore {
 class ScriptExecutionContext; class ResourceRequest;
 enum class MSOListQuirks : bool;
 class DocumentFragment; class Element;
-class PasteboardContext; class DocumentWriter; class LocalFrame; class LocalDOMWindow;
+class PasteboardContext; class DocumentWriter;
 class StyleEnvironment; class AXNotificationSink; class Document; class DocumentEditing; class DocumentHost; class ResourceRequester; class WindowServices;
 class DocumentServicesProvider {
 public:
@@ -36,8 +36,6 @@ public:
 
     virtual String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) = 0;
 
-    virtual DocumentHost* hostForFrame(LocalFrame*) const = 0;
-    virtual WindowServices& servicesForWindow(LocalDOMWindow&) const = 0;
     virtual void allowHighPrecisionTime() = 0;
     virtual void logUserInteraction(Document&) = 0;
     virtual String decodeDocumentBytes(DocumentWriter&, std::span<const uint8_t>) = 0;
