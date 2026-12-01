@@ -388,6 +388,7 @@ def link_gate(args):
     p_rx=re.compile((DOC/'g5/p0-baseline-page-rx.txt').read_text().strip())
     b_rx=re.compile((DOC/'g5/p0-baseline-paint-rx.txt').read_text().strip())
     roots=json.loads((DOC/'g5/p0-baseline-roots.json').read_text())
+    stage_roots=json.loads((DOC/'g5/p0-roots.json').read_text())
     # Exact per-object .cpp membership; never use basename group_of as an
     # ownership proof. For unified objects, retain all candidate source owners.
     inputs={}
@@ -415,7 +416,7 @@ def link_gate(args):
     category=functools.lru_cache(maxsize=None)(category)
     results={};failed=False
     for stage,legacy in [('rendertree','core'),('boxlayout','layout')]:
-        expr=roots[legacy].split('|^');expr=[expr[0]]+['^'+s for s in expr[1:]]
+        expr=list(stage_roots[stage])
         # Old roots remain for baseline comparison. Add all required actual
         # native exports when that crate exists, and all its defined exports.
         native=ROOT/'crates'/stage
