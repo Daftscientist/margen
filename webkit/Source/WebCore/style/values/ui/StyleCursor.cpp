@@ -30,6 +30,7 @@
 #include "CSSValueList.h"
 #include "StyleBuilderChecking.h"
 #include "StyleCursorImage.h"
+#include "StyleImageCreation.h"
 #include "StyleInvalidImage.h"
 #include "StyleKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
@@ -54,7 +55,7 @@ auto CSSValueConversion<Cursor>::operator()(BuilderState& state, const CSSValue&
         if (!image)
             return CursorImageAndHotSpot { InvalidImage::create(), std::nullopt };
 
-        auto styleImage = image->createStyleImage(state);
+        auto styleImage = createStyleImage(*image, state);
         if (!styleImage) {
             state.setCurrentPropertyInvalidAtComputedValueTime();
             return CursorImageAndHotSpot { InvalidImage::create(), std::nullopt };

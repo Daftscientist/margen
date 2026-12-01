@@ -27,13 +27,9 @@
 
 #include "CSSCustomIdent.h"
 #include "CSSValue.h"
+#include <wtf/AbstractRefCounted.h>
 
 namespace WebCore {
-
-namespace Style {
-class BuilderState;
-class Image;
-}
 
 class CSSNamedImageValue final : public CSSValue {
 public:
@@ -46,13 +42,17 @@ public:
     String customCSSText(const CSS::SerializationContext&) const;
     bool NODELETE equals(const CSSNamedImageValue&) const;
 
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
+    const CSS::CustomIdent& name() const LIFETIME_BOUND { return m_name; }
+
+    // The style image created from this value, kept for reuse by the style layer, which alone knows its type.
+    AbstractRefCounted* cachedStyleImage() const { return m_cachedStyleImage.get(); }
+    void setCachedStyleImage(Ref<AbstractRefCounted>&& image) const { m_cachedStyleImage = WTF::move(image); }
 
 private:
     explicit CSSNamedImageValue(CSS::CustomIdent&&);
 
     CSS::CustomIdent m_name;
-    mutable RefPtr<Style::Image> m_cachedStyleImage;
+    mutable RefPtr<AbstractRefCounted> m_cachedStyleImage;
 };
 
 } // namespace WebCore

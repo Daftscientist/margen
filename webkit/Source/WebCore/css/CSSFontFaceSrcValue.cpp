@@ -28,13 +28,6 @@
 
 #include "CSSMarkup.h"
 #include "CSSSerializationContext.h"
-#include "CachedFont.h"
-#include "CachedFontLoadRequest.h"
-#include "CachedResourceRequest.h"
-#include "CachedResourceRequestInitiatorTypes.h"
-#include "FontCustomPlatformData.h"
-#include "SVGFontFaceElement.h"
-#include "ScriptExecutionContext.h"
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
@@ -53,12 +46,12 @@ Ref<CSSFontFaceSrcLocalValue> CSSFontFaceSrcLocalValue::create(AtomString fontFa
 
 CSSFontFaceSrcLocalValue::~CSSFontFaceSrcLocalValue() = default;
 
-SVGFontFaceElement* CSSFontFaceSrcLocalValue::svgFontFaceElement() const
+CSSFontFaceElementReference* CSSFontFaceSrcLocalValue::fontFaceElement() const
 {
     return m_element.get();
 }
 
-void CSSFontFaceSrcLocalValue::setSVGFontFaceElement(SVGFontFaceElement& element)
+void CSSFontFaceSrcLocalValue::setFontFaceElement(CSSFontFaceElementReference& element)
 {
     m_element = element;
 }
@@ -86,42 +79,10 @@ Ref<CSSFontFaceSrcResourceValue> CSSFontFaceSrcResourceValue::create(CSS::URL lo
     return adoptRef(*new CSSFontFaceSrcResourceValue { WTF::move(location), WTF::move(format), WTF::move(technologies) });
 }
 
-RefPtr<FontLoadRequest> CSSFontFaceSrcResourceValue::fontLoadRequest(ScriptExecutionContext& context, bool isInitiatingElementInUserAgentShadowTree)
-{
-    if (RefPtr cachedFont = m_cachedFont)
-        return CachedFontLoadRequest::create(*cachedFont, context);
-
-    bool isFormatSVG;
-    if (m_format.isEmpty()) {
-        // In order to avoid conflicts with the old WinIE style of font-face, if there is no format specified,
-        // we check to see if the URL ends with .eot. We will not try to load those.
-        if (m_location.resolved.lastPathComponent().endsWithIgnoringASCIICase(".eot"_s) && !m_location.resolved.protocolIsData())
-            return nullptr;
-        isFormatSVG = false;
-    } else {
-        isFormatSVG = equalLettersIgnoringASCIICase(m_format, "svg"_s);
-        if (!FontCustomPlatformData::supportsFormat(m_format))
-            return nullptr;
-    }
-
-    if (!m_technologies.isEmpty()) {
-        for (auto technology : m_technologies) {
-            if (!FontCustomPlatformData::supportsTechnology(technology))
-                return nullptr;
-        }
-    }
-
-    RefPtr request = context.fontLoadRequest(m_location.resolved.string(), isFormatSVG, isInitiatingElementInUserAgentShadowTree, m_location.modifiers.loadedFromOpaqueSource);
-    if (RefPtr cachedRequest = dynamicDowncast<CachedFontLoadRequest>(request.get()))
-        m_cachedFont = &cachedRequest->cachedFont();
-
-    return request;
-}
-
 bool CSSFontFaceSrcResourceValue::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
 {
-    RefPtr cachedFont = m_cachedFont;
-    return cachedFont && handler(*cachedFont);
+    RefPtr resourceSlot = m_resourceSlot;
+    return resourceSlot && resourceSlot->traverseSubresources(handler);
 }
 
 bool CSSFontFaceSrcResourceValue::customMayDependOnBaseURL() const

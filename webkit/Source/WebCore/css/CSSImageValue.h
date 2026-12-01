@@ -20,40 +20,44 @@
 
 #pragma once
 
+#include "CSSResourceSlot.h"
 #include "CSSURL.h"
 #include "CSSValue.h"
-#include "CachedImage.h"
-#include "CachedResourceHandle.h"
-#include "ResourceLoaderOptions.h"
 #include <wtf/Function.h>
 #include <wtf/Ref.h>
 
 namespace WebCore {
 
 class CachedImage;
-class ResourceRequester;
 class DeprecatedCSSOMValue;
 class CSSStyleDeclaration;
-class RenderElement;
-
-namespace Style {
-class BuilderState;
-class Image;
-}
 
 class CSSImageValue final : public CSSValue {
 public:
     static Ref<CSSImageValue> NODELETE create();
     static Ref<CSSImageValue> create(CSS::URL, AtomString initiatorType = { });
     static Ref<CSSImageValue> create(WTF::URL, AtomString initiatorType = { });
+    // A value for an image that is already loaded. Defined by the style layer (StyleImageCreation.cpp).
     static Ref<CSSImageValue> create(CachedImage&);
     ~CSSImageValue();
 
     Ref<CSSImageValue> copyForComputedStyle(const CSS::URL& resolvedURL) const;
+    // A copy whose resolved URL is replaced. It shares this value's load state, and loading it also
+    // completes the load of this value.
+    Ref<CSSImageValue> copyWithResolvedURL(const WTF::URL&) const;
 
     bool NODELETE isPending() const;
-    CachedImage* loadImage(ResourceRequester&, const ResourceLoaderOptions&);
-    CachedImage* cachedImage() const { return m_cachedImage ? m_cachedImage.value().get() : nullptr; }
+
+    // The load state. A value is loaded at most once (Style::loadImage); the slot is null when the
+    // request failed. The slot is shared with the values this one was copied from.
+    bool loadRequested() const { return m_loadRequested; }
+    CSSResourceSlot* resourceSlot() const { return m_resourceSlot.get(); }
+    void setLoadedResource(RefPtr<CSSResourceSlot>&&);
+
+    // Transitional accessor for the CSSOM and page callers; defined by the style layer (StyleImageCreation.cpp).
+    CachedImage* cachedImage() const;
+
+    const AtomString& initiatorType() const LIFETIME_BOUND { return m_initiatorType; }
 
     // Take care when using this, and read https://drafts.csswg.org/css-values/#relative-urls
     const CSS::URL& url() const LIFETIME_BOUND { return m_location; }
@@ -66,10 +70,6 @@ public:
     bool customMayDependOnBaseURL() const;
 
     bool equals(const CSSImageValue&) const;
-
-    bool knownToBeOpaque(const RenderElement&) const;
-
-    RefPtr<Style::Image> createStyleImage(const Style::BuilderState&) const;
 
     bool NODELETE isLoadedFromOpaqueSource() const;
 
@@ -85,12 +85,13 @@ public:
 private:
     CSSImageValue();
     CSSImageValue(CSS::URL&&, AtomString&&);
-    explicit CSSImageValue(CachedImage&);
+    CSSImageValue(CSS::URL&&, AtomString&&, Ref<CSSResourceSlot>&&);
 
     CSS::URL m_location;
     AtomString m_initiatorType;
-    std::optional<CachedResourceHandle<CachedImage>> m_cachedImage;
+    RefPtr<CSSResourceSlot> m_resourceSlot;
     RefPtr<CSSImageValue> m_unresolvedValue;
+    bool m_loadRequested { false };
     bool m_isInvalid { false };
 };
 
