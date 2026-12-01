@@ -30,15 +30,15 @@
  */
 
 #include "config.h"
-#include "LocalFrameViewBase.h"
-#include "VisibleSelection.h"
 #include "TextFieldInputType.h"
 
 #include "BeforeTextInsertedEvent.h"
-#include "ContainerNodeInlines.h"
 #include "CSSSelector.h"
+#include "ContainerNodeInlines.h"
 #include "DOMFormData.h"
+#include "DocumentEditing.h"
 #include "DocumentEventLoop.h"
+#include "DocumentUIClient.h"
 #include "ElementRareData.h"
 #include "EventLoop.h"
 #include "EventNames.h"
@@ -48,6 +48,7 @@
 #include "HTMLOptionElement.h"
 #include "HTMLParserIdioms.h"
 #include "KeyboardEvent.h"
+#include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
 #include "NodeRenderStyle.h"
 #include "PlatformKeyboardEvent.h"
@@ -68,11 +69,8 @@
 #include "UserAgentParts.h"
 #include "UserGestureIndicator.h"
 #include "UserTypingGestureIndicator.h"
+#include "VisibleSelection.h"
 #include <wtf/TZoneMallocInlines.h>
-
-#include "DocumentUIClient.h"
-
-#include "DocumentEditing.h"
 
 namespace WebCore {
 

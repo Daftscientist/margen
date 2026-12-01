@@ -21,7 +21,6 @@
  */
 
 #include "config.h"
-#include "StyleEnvironment.h"
 #include "HTMLImageElement.h"
 
 #include "CSSPropertyNames.h"
@@ -59,6 +58,7 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SizesAttributeParser.h"
+#include "StyleEnvironment.h"
 #include "StyleZoomPrimitivesInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringBuilder.h>

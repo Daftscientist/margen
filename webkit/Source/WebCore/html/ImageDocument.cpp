@@ -23,15 +23,14 @@
  */
 
 #include "config.h"
-#include "ResourceResponse.h"
-#include "DocumentUIClient.h"
-#include "StyleEnvironment.h"
 #include "ImageDocument.h"
 
 #include "CachedImage.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentUIClient.h"
 #include "EventListener.h"
 #include "EventNames.h"
+#include "FrameViewHost.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHeadElement.h"
 #include "HTMLHtmlElement.h"
@@ -39,13 +38,14 @@
 #include "HTMLNames.h"
 #include "LayoutSize.h"
 #include "LocalFrameViewBase.h"
-#include "FrameViewHost.h"
 #include "LocalizedStrings.h"
 #include "MIMETypeRegistry.h"
 #include "MouseEvent.h"
 #include "RawDataDocumentParser.h"
 #include "RenderElement.h"
+#include "ResourceResponse.h"
 #include "Settings.h"
+#include "StyleEnvironment.h"
 #include <pal/text/TextEncoding.h>
 #include <wtf/MathExtras.h>
 #include <wtf/TZoneMallocInlines.h>

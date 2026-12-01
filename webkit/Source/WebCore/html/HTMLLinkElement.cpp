@@ -23,7 +23,6 @@
  */
 
 #include "config.h"
-#include "StyleEnvironment.h"
 #include "HTMLLinkElement.h"
 
 #include "Attribute.h"
@@ -56,6 +55,7 @@
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include "StyleComputedStyle.h"
+#include "StyleEnvironment.h"
 #include "StyleResolveForDocument.h"
 #include "StyleScope.h"
 #include "StyleSheetContents.h"

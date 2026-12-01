@@ -23,16 +23,16 @@
  */
 
 #include "config.h"
-#include "VisibleSelection.h"
-#include "BrowsingContext.h"
-#include "DocumentEditing.h"
-#include "DocumentInteraction.h"
 #include "HTMLAnchorElement.h"
 
+#include "BrowsingContext.h"
 #include "ContainerNodeInlines.h"
 #include "DOMTokenList.h"
+#include "DocumentEditing.h"
+#include "DocumentInteraction.h"
 #include "DocumentQuirks.h"
 #include "DocumentSecurityOrigin.h"
+#include "DocumentUIClient.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "EventNames.h"
 #include "FrameLoaderTypes.h"
@@ -46,13 +46,12 @@
 #include "RegistrableDomain.h"
 #include "RenderImage.h"
 #include "ResourceRequest.h"
-#include "DocumentUIClient.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
-
 #include "SystemPreviewInfo.h"
 #include "URLKeepingBlobAlive.h"
 #include "UserGestureIndicator.h"
+#include "VisibleSelection.h"
 #include <wtf/RuntimeApplicationChecks.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/WeakHashMap.h>
@@ -345,7 +344,7 @@ void HTMLAnchorElement::sendPings(const URL& destinationURL)
     Ref document = this->document();
     SpaceSplitString pingURLs(pingValue, SpaceSplitString::ShouldFoldCase::No);
     for (auto& pingURL : pingURLs)
-        protect(document->boundHost())->sendPing( document->encodingParseURL(pingURL), destinationURL);
+        protect(document->boundHost())->sendPing(document->encodingParseURL(pingURL), destinationURL);
 }
 
 #if USE(SYSTEM_PREVIEW)

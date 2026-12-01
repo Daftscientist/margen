@@ -23,12 +23,12 @@
  */
 
 #include "config.h"
-#include "DocumentInteraction.h"
 #include "HTMLFormControlElement.h"
 
 #include "AXNotificationSink.h"
 #include "Autofill.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentInteraction.h"
 #include "DocumentQuirks.h"
 #include "ElementInlines.h"
 #include "Event.h"

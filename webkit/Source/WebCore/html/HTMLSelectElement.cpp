@@ -26,25 +26,24 @@
  */
 
 #include "config.h"
-#include "WindowServices.h"
-#include "DocumentUIClient.h"
-#include "DocumentInteraction.h"
 #include "HTMLSelectElement.h"
 
 #include "AXNotificationSink.h"
-#include "RenderText.h"
+#include "CSSFontSelector.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
-#include "CSSFontSelector.h"
 #include "DOMFormData.h"
 #include "DocumentInlines.h"
+#include "DocumentInteraction.h"
 #include "DocumentSecurityOrigin.h"
+#include "DocumentUIClient.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementTraversal.h"
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "FallbackPopupMenu.h"
 #include "FormController.h"
+#include "FrameViewHost.h"
 #include "GenericCachedHTMLCollection.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDataListElement.h"
@@ -59,7 +58,6 @@
 #include "HTMLSlotElement.h"
 #include "KeyboardEvent.h"
 #include "LocalFrameViewBase.h"
-#include "FrameViewHost.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
@@ -68,6 +66,7 @@
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderListBox.h"
 #include "RenderMenuList.h"
+#include "RenderText.h"
 #include "RenderTheme.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollIntoViewOptions.h"
@@ -79,6 +78,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDisplay.h"
 #include "UnicodeBidi.h"
+#include "WindowServices.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>

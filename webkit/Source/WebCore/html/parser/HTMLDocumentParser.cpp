@@ -25,7 +25,6 @@
  */
 
 #include "config.h"
-#include "ResourceResponse.h"
 #include "HTMLDocumentParser.h"
 
 #include "DocumentFragment.h"
@@ -35,6 +34,7 @@
 #include "HTMLUnknownElement.h"
 #include "LinkLoader.h"
 #include "NodeDocument.h"
+#include "ResourceResponse.h"
 #include <wtf/SystemTracing.h>
 
 namespace WebCore {

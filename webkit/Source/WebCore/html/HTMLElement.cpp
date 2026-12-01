@@ -24,13 +24,9 @@
  */
 
 #include "config.h"
-#include "VisibleSelection.h"
-#include "SimpleRange.h"
-#include "DocumentUIClient.h"
 #include "HTMLElement.h"
 
 #include "AXNotificationSink.h"
-#include "RenderBlock.h"
 #include "AddEventListenerOptions.h"
 #include "CSSMarkup.h"
 #include "CSSParserFastPaths.h"
@@ -45,9 +41,9 @@
 #include "DocumentFragment.h"
 #include "DocumentInlines.h"
 #include "DocumentQuirks.h"
+#include "DocumentUIClient.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
-
 #include "ElementRareData.h"
 #include "EnterKeyHint.h"
 #include "Event.h"
@@ -62,7 +58,6 @@
 #include "HTMLFormElement.h"
 #include "HTMLHeadingElement.h"
 #include "HTMLInputElement.h"
-
 #include "HTMLNames.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
@@ -79,17 +74,20 @@
 #include "PopoverData.h"
 #include "Position.h"
 #include "PseudoClassChangeInvalidation.h"
+#include "RenderBlock.h"
 #include "RenderElement.h"
 #include "ScriptDisallowedScope.h"
 #include "SelectionGeometry.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
+#include "SimpleRange.h"
 #include "SimulatedClick.h"
 #include "StyleProperties.h"
 #include "Text.h"
 #include "ToggleEvent.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgentStyleSheets.h"
+#include "VisibleSelection.h"
 #include "XMLNames.h"
 #include "markup.h"
 #include <wtf/NeverDestroyed.h>

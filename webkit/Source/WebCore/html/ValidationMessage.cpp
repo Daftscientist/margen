@@ -30,12 +30,12 @@
  */
 
 #include "config.h"
-#include "DocumentUIClient.h"
 #include "ValidationMessage.h"
 
-#include "ContainerNodeInlines.h"
 #include "CSSPropertyNames.h"
 #include "CSSValueKeywords.h"
+#include "ContainerNodeInlines.h"
+#include "DocumentUIClient.h"
 #include "ElementInlines.h"
 #include "HTMLBRElement.h"
 #include "HTMLDivElement.h"

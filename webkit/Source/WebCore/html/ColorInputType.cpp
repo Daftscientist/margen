@@ -30,7 +30,6 @@
  */
 
 #include "config.h"
-#include "LocalFrameViewBase.h"
 #include "ColorInputType.h"
 
 #include "AXNotificationSink.h"
@@ -40,6 +39,7 @@
 #include "ColorSerialization.h"
 #include "ColorTypes.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentUIClient.h"
 #include "ElementRareData.h"
 #include "Event.h"
 #include "HTMLDataListElement.h"
@@ -47,6 +47,7 @@
 #include "HTMLInputElement.h"
 #include "HTMLOptionElement.h"
 #include "InputTypeNames.h"
+#include "LocalFrameViewBase.h"
 #include "PlatformRenderTheme.h"
 #include "PseudoClassChangeInvalidation.h"
 #include "RenderTheme.h"
@@ -58,8 +59,6 @@
 #include "UserAgentParts.h"
 #include "UserGestureIndicator.h"
 #include <wtf/TZoneMallocInlines.h>
-
-#include "DocumentUIClient.h"
 
 namespace WebCore {
 

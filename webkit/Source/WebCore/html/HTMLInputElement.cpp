@@ -27,10 +27,7 @@
  */
 
 #include "config.h"
-#include "WindowServices.h"
 #include "HTMLInputElement.h"
-
-#include "DocumentServicesProvider.h"
 
 #include "AXNotificationSink.h"
 #include "BeforeTextInsertedEvent.h"
@@ -43,6 +40,7 @@
 #include "DateComponents.h"
 #include "DateTimeChooser.h"
 #include "DocumentSecurityOrigin.h"
+#include "DocumentServicesProvider.h"
 #include "ElementInlines.h"
 #include "EventLoop.h"
 #include "EventNames.h"
@@ -78,6 +76,7 @@
 #include "TextInputType.h"
 #include "TreeScopeInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
+#include "WindowServices.h"
 #include <wtf/Language.h>
 #include <wtf/MathExtras.h>
 #include <wtf/Ref.h>
@@ -89,7 +88,6 @@
 #endif
 
 #include "DocumentEditing.h"
-
 #include "DocumentUIClient.h"
 
 namespace WebCore {
