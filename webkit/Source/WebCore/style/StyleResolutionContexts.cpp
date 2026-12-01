@@ -1,0 +1,280 @@
+/*
+ * Copyright (C) 2013 Google Inc. All rights reserved.
+ * Copyright (C) 2026 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ *
+ *     * Redistributions of source code must retain the above copyright
+ * notice, this list of conditions and the following disclaimer.
+ *     * Redistributions in binary form must reproduce the above
+ * copyright notice, this list of conditions and the following disclaimer
+ * in the documentation and/or other materials provided with the
+ * distribution.
+ *     * Neither the name of Google Inc. nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#include "config.h"
+#include "StyleResolutionContexts.h"
+
+#include "CSSCalcTree+Evaluation.h"
+#include "CSSCalcRandomCachingKey.h"
+#include "CSSToLengthConversionData.h"
+#include "ContainerNodeInlines.h"
+#include "FloatSize.h"
+#include "RenderView.h"
+#include "AnchorPositionEvaluator.h"
+#include "StyleBuilderState.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleLengthResolution.h"
+#include "StylePrimitiveNumericTypes+Conversions.h"
+#include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "ScopedName.h"
+
+namespace WebCore {
+namespace Style {
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(LengthResolutionContext);
+WTF_MAKE_TZONE_ALLOCATED_IMPL(ElementResolutionContext);
+
+float LengthResolutionContext::usedZoom() const
+{
+    return style() ? style()->usedZoom() : 1.f;
+}
+
+bool LengthResolutionContext::evaluationTimeZoomEnabled() const
+{
+    ASSERT(style());
+    return style()->evaluationTimeZoomEnabled();
+}
+
+const FontCascade& LengthResolutionContext::fontCascadeForFontUnits(const CSSToLengthConversionData& conversionData) const
+{
+    if (conversionData.computingFontSize()) {
+        ASSERT(parentStyle());
+        return parentStyle()->fontCascade();
+    }
+    ASSERT(style());
+    return style()->fontCascade();
+}
+
+double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
+{
+    return computeNonCalcLengthDouble(value, unit, conversionData);
+}
+
+double LengthResolutionContext::resolveUnzoomedNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
+{
+    const FontCascade* font = nullptr;
+    if (CSS::isRootFontRelativeLength(unit))
+        font = rootStyle() ? &rootStyle()->fontCascade() : &fontCascadeForFontUnits(conversionData);
+    else if (CSS::isFontRelativeLength(unit))
+        font = &fontCascadeForFontUnits(conversionData);
+    return computeUnzoomedNonCalcLengthDouble(value, unit, conversionData.propertyToCompute(), font, conversionData.rangeZoomOption(), renderView());
+}
+
+FloatSize LengthResolutionContext::viewportFactor(CSSViewportUnitKind kind) const
+{
+    if (auto* builderState = styleBuilderState())
+        builderState->setUsesViewportUnits();
+
+    if (!renderView())
+        return { };
+
+    switch (kind) {
+    case CSSViewportUnitKind::Default:
+        return renderView()->sizeForCSSDefaultViewportUnits() / 100.0;
+    case CSSViewportUnitKind::Small:
+        return renderView()->sizeForCSSSmallViewportUnits() / 100.0;
+    case CSSViewportUnitKind::Large:
+        return renderView()->sizeForCSSLargeViewportUnits() / 100.0;
+    case CSSViewportUnitKind::Dynamic:
+        return renderView()->sizeForCSSDynamicViewportUnits() / 100.0;
+    }
+    RELEASE_ASSERT_NOT_REACHED();
+}
+
+void LengthResolutionContext::setUsesContainerUnits() const
+{
+    if (auto* builderState = styleBuilderState())
+        builderState->setIsContainerDependent();
+}
+
+bool LengthResolutionContext::hasBuilderState() const
+{
+    return styleBuilderState();
+}
+
+std::optional<unsigned> LengthResolutionContext::siblingCount() const
+{
+    if (!styleBuilderState())
+        return { };
+    if (!styleBuilderState()->element())
+        return { };
+    return protect(styleBuilderState())->siblingCount();
+}
+
+std::optional<unsigned> LengthResolutionContext::siblingIndex() const
+{
+    if (!styleBuilderState())
+        return { };
+    if (!styleBuilderState()->element())
+        return { };
+    return protect(styleBuilderState())->siblingIndex();
+}
+
+std::optional<double> LengthResolutionContext::randomBaseValue(const CSSCalc::Random::Sharing& sharing) const
+{
+    if (!styleBuilderState())
+        return { };
+    CheckedPtr builderState = styleBuilderState();
+    using CSSCalc::Random;
+    return WTF::switchOn(sharing,
+        [&](const Random::SharingOptions& sharingOptions) -> std::optional<double> {
+            if (sharingOptions.elementScoped.has_value() && !builderState->element())
+                return { };
+
+            return WTF::switchOn(sharingOptions.identifier,
+                [&](const Random::SharingOptions::Auto& autoValue) {
+                    return builderState->lookupCSSRandomBaseValue(autoValue, sharingOptions.elementScoped);
+                },
+                [&](const CSS::CustomIdent& customIdent) {
+                    return builderState->lookupCSSRandomBaseValue(Style::toStyle(customIdent, *builderState), sharingOptions.elementScoped);
+                }
+            );
+        },
+        [&](const Random::SharingFixed& sharingFixed) -> std::optional<double> {
+            return Style::toStyle(sharingFixed.value, *builderState).value;
+        }
+    );
+}
+
+std::optional<double> LengthResolutionContext::evaluateAnchor(const CSSCalc::Anchor& anchor, const CSSCalc::EvaluationOptions& options) const
+{
+    if (!styleBuilderState())
+        return { };
+    CheckedPtr builderState = styleBuilderState();
+    using CSSCalc::Child;
+    auto side = WTF::switchOn(anchor.side,
+        [&](const Child& percentage) -> Style::AnchorPositionEvaluator::Side {
+            return CSSCalc::evaluateDouble(percentage, options).value_or(0) / 100;
+        },
+        [&](CSSValueID sideID) -> Style::AnchorPositionEvaluator::Side {
+            return sideID;
+        }
+    );
+
+    std::optional<Style::ScopedName> anchorScopedName;
+    if (anchor.elementName) {
+        anchorScopedName = Style::ScopedName {
+            .name = Style::toStyle(*anchor.elementName, *builderState).value,
+            .scopeOrdinal = builderState->styleScopeOrdinal()
+        };
+    }
+
+    return Style::AnchorPositionEvaluator::evaluate(*builderState, anchorScopedName, side);
+}
+
+std::optional<double> LengthResolutionContext::evaluateAnchorSize(const CSSCalc::AnchorSize& anchorSize, const CSSCalc::EvaluationOptions&) const
+{
+    if (!styleBuilderState())
+        return { };
+    CheckedPtr builderState = styleBuilderState();
+    std::optional<Style::ScopedName> anchorSizeScopedName;
+    if (anchorSize.elementName) {
+        anchorSizeScopedName = Style::ScopedName {
+            .name = Style::toStyle(*anchorSize.elementName, *builderState).value,
+            .scopeOrdinal = builderState->styleScopeOrdinal()
+        };
+    }
+    return Style::AnchorPositionEvaluator::evaluateSize(*builderState, anchorSizeScopedName, anchorSize.dimension);
+}
+
+void LengthResolutionContext::setCurrentPropertyInvalidAtComputedValueTime() const
+{
+    if (auto* builderState = styleBuilderState())
+        builderState->setCurrentPropertyInvalidAtComputedValueTime();
+}
+
+StyleResolutionContext::StyleResolutionContext(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView, const Element* element)
+    : m_style(&style)
+    , m_rootStyle(rootStyle)
+    , m_parentStyle(parentStyle)
+    , m_renderView(renderView)
+    , m_element(element)
+{
+}
+
+StyleResolutionContext::~StyleResolutionContext() = default;
+
+// FIXME: Only rely on the RenderView for style resolution if we have an active LocalFrameView.
+static RenderView* renderViewForDocument(const Document& document)
+{
+    if (document.frameView()) [[likely]]
+        return document.renderView();
+    return nullptr;
+}
+
+BuilderResolutionContext::BuilderResolutionContext(BuilderState& builderState)
+    : m_builderState(builderState)
+    , m_rootStyle(builderState.rootElementRenderStyle())
+    , m_parentStyle(&builderState.parentRenderStyle())
+    , m_renderView(renderViewForDocument(builderState.document()))
+    , m_element(builderState.element())
+{
+}
+
+BuilderResolutionContext::~BuilderResolutionContext() = default;
+const ComputedStyle* BuilderResolutionContext::style() const { return &m_builderState.style(); }
+
+ElementResolutionContext::ElementResolutionContext(Element& element, const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView)
+    : StyleResolutionContext(style, rootStyle, parentStyle, renderView)
+    , m_elementOwner(element)
+{
+}
+
+ElementResolutionContext::~ElementResolutionContext() = default;
+
+RefPtr<ElementResolutionContext> ElementResolutionContext::tryCreate(Element& element)
+{
+    CheckedPtr elementRenderer = element.renderer();
+    if (!elementRenderer)
+        return nullptr;
+    CheckedPtr elementParentRenderer = elementRenderer->parent();
+    Ref document = element.document();
+    CheckedPtr documentElement = document->documentElement();
+    if (!documentElement)
+        return nullptr;
+
+    // FIXME: Investigate container query units
+    return adoptRef(*new ElementResolutionContext(element,
+        elementRenderer->style(),
+        documentElement->renderer() ? &documentElement->renderer()->style() : nullptr,
+        elementParentRenderer ? &elementParentRenderer->style() : nullptr,
+        document->renderView()));
+}
+
+RefPtr<ElementResolutionContext> ElementResolutionContext::tryCreate(Element* element)
+{
+    if (!element)
+        return nullptr;
+    return tryCreate(*element);
+}
+
+} // namespace Style
+} // namespace WebCore

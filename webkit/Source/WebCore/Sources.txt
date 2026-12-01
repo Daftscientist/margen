@@ -1031,6 +1031,7 @@ loader/cache/CachedRawResource.cpp
 loader/cache/CachedResource.cpp
 loader/cache/CachedResourceClient.cpp
 loader/cache/CachedResourceHandle.cpp
+loader/cache/CachedResourceSlot.cpp
 loader/cache/CachedResourceLoader.cpp
 loader/cache/CachedResourceRequest.cpp
 loader/cache/CachedResourceRequestInitiatorTypes.cpp
@@ -1848,6 +1849,7 @@ style/StylePendingResources.cpp @header:RenderStyleGetters @cost:5
 style/StyleRelations.cpp @header:RenderStyleGetters @cost:5
 style/StyleResolveForDocument.cpp @header:RenderStyleGetters @cost:7
 style/StyleResolveForFont.cpp
+style/StyleResolutionContexts.cpp
 style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
