@@ -125,11 +125,6 @@ Frame* HTMLFrameOwnerElement::contentFrame() const { return static_cast<Frame*>(
 HTMLFrameOwnerElement* Frame::ownerElementForContext() const { return ownerElement(); }
 
 
-const ResourceResponse* LocalFrameServices::documentResponse(const Document& document) const
-{
-    auto* loader = m_frame.loader().documentLoader();
-    return loader && m_frame.document() == &document ? &loader->response() : nullptr;
-}
 
 bool LocalFrameServices::locationChangePending() const { return m_frame.navigationScheduler().locationChangePending(); }
 Document* LocalFrameServices::topDocument() const { return m_frame.tree().top().contentDocument(); }
@@ -149,11 +144,6 @@ bool LocalFrameServices::isProhibitedSelfReference(const URL& url) const
     return false;
 }
 void LocalFrameServices::sendPing(URL&& ping, const URL& destination) { PingLoader::sendPing(m_frame, WTF::move(ping), destination); }
-void LocalFrameServices::preconnectAsFirstParty(const URL& url)
-{
-    auto policy = m_frame.page() && m_frame.page()->canUseCredentialStorage() ? StoredCredentialsPolicy::Use : StoredCredentialsPolicy::DoNotUse;
-    platformStrategies()->loaderStrategy()->preconnectTo(m_frame.loader(), ResourceRequest { URL { url } }, policy, LoaderStrategy::ShouldPreconnectAsFirstParty::Yes, [] (ResourceError) { });
-}
 void LocalFrameServices::changeLocationForAnchor(const URL& url, const AtomString& target, Event* event, const ReferrerPolicy& policy, ShouldOpenExternalURLsPolicy external, NewFrameOpenerPolicy opener, const AtomString& download, std::optional<PrivateClickMeasurement>&& pcm, Element& source)
 {
     m_frame.loader().changeLocation(url, target, event, policy, external, opener, download, WTF::move(pcm), NavigationHistoryBehavior::Auto, &source);
@@ -519,11 +509,6 @@ Document* LocalFrameServices::parentDocument() const
     if (auto* parent = dynamicDowncast<LocalFrame>(m_frame.tree().parent())) return parent->document(); return nullptr;
 }
 
-Document* LocalFrameServices::frameLocalMainFrameDocument() const
-{
-    RefPtr main = m_frame.localMainFrame();
-    return main ? main->document() : nullptr;
-}
 
 Document* LocalFrameServices::mainFrameDocument() const
 {
@@ -653,11 +638,6 @@ const ResourceResponse* LocalFrameServices::currentDocumentResponse(const Docume
     return loader ? &loader->response() : nullptr;
 }
 
-const ResourceResponse* LocalFrameServices::currentDocumentResponse() const
-{
-    RefPtr loader = m_frame.loader().documentLoader();
-    return loader ? &loader->response() : nullptr;
-}
 
 BrowsingContext& LocalFrameServices::mainFrameContext() const
 {
@@ -1337,12 +1317,6 @@ bool LocalFrameServices::canShowDataListSuggestionLabels() const
     return page->chrome().client().canShowDataListSuggestionLabels();
 }
 
-void LocalFrameServices::handleAutoFillButtonClick(HTMLInputElement& arg0)
-{
-    RefPtr page = m_frame.page();
-    if (page)
-        page->chrome().client().handleAutoFillButtonClick(arg0);
-}
 
 Function<void(HTMLInputElement&)> LocalFrameServices::autoFillButtonClickCallback()
 {

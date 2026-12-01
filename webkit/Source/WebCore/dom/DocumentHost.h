@@ -72,12 +72,10 @@ class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
     virtual bool useImageDocumentForSubframePDF() const = 0;
     virtual ~DocumentHost() = default;
-    virtual const ResourceResponse* documentResponse(const Document&) const = 0;
     virtual bool locationChangePending() const = 0;
     virtual Document* topDocument() const = 0;
     virtual bool isProhibitedSelfReference(const URL&) const = 0;
     virtual void sendPing(URL&&, const URL&) = 0;
-    virtual void preconnectAsFirstParty(const URL&) = 0;
     virtual void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) = 0;
     virtual void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) = 0;
     virtual void cancelFormSubmission(WeakPtr<FormSubmission>&) = 0;
@@ -114,8 +112,6 @@ public:
     virtual std::optional<PageIdentifier> pageID() const = 0;
     virtual HTMLFrameOwnerElement* ownerElement() const = 0;
     virtual Document* parentDocument() const = 0;                   // frame().tree().parent()->document()
-    // Uses the frame-owned main frame even after its Page has detached.
-    virtual Document* frameLocalMainFrameDocument() const = 0;
     virtual Document* mainFrameDocument() const = 0;                // null when the main frame is remote
     virtual BrowsingContext* findFrameForNavigation(const AtomString& name, Document* activeDocument) = 0;
     virtual unsigned connectedSubframeCount() const = 0;
@@ -143,8 +139,8 @@ public:
     // --- loader facts ---
     virtual String referrer() const = 0;
     virtual String userAgent(const URL&) const = 0;
+    // Document::loader(): current document only, never the provisional loader.
     virtual const ResourceResponse* currentDocumentResponse(const Document&) const = 0;
-    virtual const ResourceResponse* currentDocumentResponse() const = 0; // documentLoader(), never the provisional loader
     virtual BrowsingContext& mainFrameContext() const = 0;
     virtual bool usesPerDocumentAutoplayBehavior() const = 0;
     virtual const ResourceResponse* mainResourceResponse() const = 0; // activeDocumentLoader()->response()
@@ -223,6 +219,7 @@ public:
     virtual bool hasDocumentLoader() const = 0;
     virtual bool pageIsBeingDismissed() const = 0;
     virtual void prefetchDNSIfNeeded(const URL&) = 0;
+    // Link-loader callers keep the default; anchors opt in to first-party preconnect.
     virtual void preconnect(ResourceRequest&&, StoredCredentialsPolicy, Function<void(const ResourceError&)>&&, bool shouldPreconnectAsFirstParty = false) = 0;
     virtual bool synthesizesAutoplayPauseEvents() const = 0;
     virtual bool requiresConsistentPrivacyQuirkForDomain(const URL&) const = 0;

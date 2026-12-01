@@ -13,12 +13,10 @@ class WeakPtrImplWithEventTargetData;
 class LocalFrameServices final : public DocumentHost, public StyleEnvironment, public DocumentUIClient, public DocumentInteraction {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(LocalFrameServices);
 public:
-    const ResourceResponse* documentResponse(const Document&) const final;
     bool locationChangePending() const final;
     Document* topDocument() const final;
     bool isProhibitedSelfReference(const URL&) const final;
     void sendPing(URL&&, const URL&) final;
-    void preconnectAsFirstParty(const URL&) final;
     void changeLocationForAnchor(const URL&, const AtomString&, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy, NewFrameOpenerPolicy, const AtomString&, std::optional<PrivateClickMeasurement>&&, Element&) final;
     void dispatchWillSendSubmitEvent(HTMLFormElement&, const AtomString&, Vector<std::pair<String, String>>&&) final;
     void cancelFormSubmission(WeakPtr<FormSubmission>&) final;
@@ -70,7 +68,6 @@ public:
     std::optional<PageIdentifier> pageID() const final;
     HTMLFrameOwnerElement* ownerElement() const final;
     Document* parentDocument() const final;
-    Document* frameLocalMainFrameDocument() const final;
     Document* mainFrameDocument() const final;
     BrowsingContext* findFrameForNavigation(const AtomString& arg0, Document* arg1) final;
     unsigned connectedSubframeCount() const final;
@@ -95,7 +92,6 @@ public:
     String referrer() const final;
     String userAgent(const URL& arg0) const final;
     const ResourceResponse* currentDocumentResponse(const Document&) const final;
-    const ResourceResponse* currentDocumentResponse() const final;
     BrowsingContext& mainFrameContext() const final;
     bool usesPerDocumentAutoplayBehavior() const final;
     const ResourceResponse* mainResourceResponse() const final;
@@ -218,7 +214,6 @@ public:
     void registerPopupOpeningObserver(PopupOpeningObserver& arg0) final;
     void unregisterPopupOpeningObserver(PopupOpeningObserver& arg0) final;
     bool canShowDataListSuggestionLabels() const final;
-    void handleAutoFillButtonClick(HTMLInputElement& arg0) final;
     Function<void(HTMLInputElement&)> autoFillButtonClickCallback() final;
     void didProgrammaticallyClearTextFormControl(const HTMLTextFormControlElement& arg0) final;
     void inputElementDidResignStrongPasswordAppearance(HTMLInputElement& arg0) final;
