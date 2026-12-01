@@ -247,22 +247,24 @@ Plain closure 22,513,253 bytes, 235 matching roots (twelve families). The one-pa
 
 Why corrected/core are larger than stock: the stock bare-name classifier marks misattributed hub nodes (page/, html/shadow, editing code reached through argument types and basenames) as render-owned, so its search stops early at them. With attribution repaired the search continues through the page runtime (G1, not yet closed) and reaches the real render/layout targets behind it. Core therefore exceeds the shared tool's 6,000-seam cap; the exact one-pass report is complete and records `exceeds_shared_tool_cap`. Wider stops at the runtime boundary itself, hence its smaller count. The two remaining unknown owners are a demangling failure (Style::applyValueCoordinatedValueListProperty<…ensureMaskLayers…>) and the free template WebCore::fromCSSValueID<ImageRendering> emitted only in a root bundle; both are reported, not excused.
 
-### Own-build baseline (refreshed; base origin/rust-workspace 224faa97 versus g4-p0)
+### Own-build baseline (refreshed; base origin/rust-workspace 4054e9a0 versus g4-p0 merged on it)
 
 Both trees were built with the six Margen targets, and each was measured fresh with `scripts/g4-gate.sh --report-only --build build/g1`. The base run used the same scripts and a manifest without the ten new contract headers. Artifacts are in build/closure/g4-before-base/ and build/closure/g4-after/.
 
-| Measurement | base 224faa97 | g4-p0 | Change |
+| Measurement | base 4054e9a0 | g4-p0 | Change |
 |---|---:|---:|---|
 | stock seams | 498 | **493** | −5: exactly the RenderingResourceIdentifierType metadata edges (ImageBuffer ×3, FontCustomPlatformData::create, NativeImage), removed by the marker rename |
-| corrected seams | 2,054 | 2,049 | −5, the same edges |
-| core seams (G4-F) | 11,346 | 11,346 | none (core already matches owners by declaration provenance) |
-| wider seams | 986 | 986 | none |
+| corrected seams | 435 | 430 | −5, the same edges |
+| core seams (G4-F) | 1,253 (389 targets) | 1,253 | none (core already matches owners by declaration provenance) |
+| wider seams | 983 | 983 | none |
 | unknown-owner edges (core/wider) | 2 / 2 | 2 / 2 | none |
-| plain closure | 22,513,478 B | 22,513,466 B | −12 B |
-| g4-style-includes | 419/696 files, 16,078 pairs, 248 headers | 428/706 files, 16,087 pairs, 248 headers | +10 contract headers; 9 of them carry 1 pair each, StyleTheme.h has 0 |
-| G1 link (dom/style/render/css PAGE; STOP) | 5/5/5/0; 344/341/341/0 | same | none |
-| G1 includes | 209 objects, 404 violations | same | none |
-| G2 css / resload seams | 37 / 49 | 37 / **44** | resload −5 (the same marker edges) |
+| plain closure | 22,514,444 B | 22,514,432 B | −12 B |
+| g4-style-includes | 419/696 files, 16,075 pairs, 246 headers | 428/706 files, 16,084 pairs, 246 headers | +10 contract headers; 9 of them carry 1 pair each, StyleTheme.h has 0 |
+| G1 link | GREEN (0 PAGE) | GREEN | none |
+| G1 includes | 211 objects, 378 violations | same | none |
+| G2 css / resload seams | 37 / 48 | 37 / **43** | resload −5 (the same marker edges) |
 | G2 includes | 271/408 files, 18,863 | same | none |
+
+G1 Z-C (merged in 4054e9a0) cut the page-runtime reentry from style. With it, corrected falls from 2,054 to 435 and core from 11,346 to 1,253 (both measured on 224faa97 before it). This confirms the census explanation: the large corrected and core counts were transitive paths through page/.
 
 The single forbidden header in the new contracts is `rendering/style/RenderStyleConstants.h`. It arrives only through the existing lower `style/PseudoElementIdentifier.h` (needed for StyleElementIdentity), and it is pure data that G2 R relocates (G4 P10 handles anything left after that). No contract includes a Render, Layout or runtime header directly.
