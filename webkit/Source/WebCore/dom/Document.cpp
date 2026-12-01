@@ -9028,6 +9028,25 @@ bool Document::allowsContentJavaScript() const
     return host->allowsContentJavaScriptFromMostRecentNavigation();
 }
 
+String Document::suggestedMIMEType() const
+{
+    if (isXHTMLDocument())
+        return applicationXHTMLContentTypeAtom();
+    if (isSVGDocument())
+        return imageSVGContentTypeAtom();
+    if (xmlStandalone())
+        return textXMLContentTypeAtom();
+    if (isHTMLDocument())
+        return textHTMLContentTypeAtom();
+    // Document::loader(): the bound frame's committed loader while this is its current document.
+    if (RefPtr host = boundHost()) {
+        auto loadFacts = host->committedLoadFacts(*this);
+        if (loadFacts.hasCurrentDocumentLoader)
+            return loadFacts.currentResponseMIMEType;
+    }
+    return String();
+}
+
 String Document::contentType() const
 {
     if (!m_overriddenMIMEType.isNull())

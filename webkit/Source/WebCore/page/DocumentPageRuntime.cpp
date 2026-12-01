@@ -1001,21 +1001,6 @@ void Document::implicitClose()
         svgExtensions->startAnimations();
 }
 
-String Document::suggestedMIMEType() const
-{
-    if (isXHTMLDocument())
-        return applicationXHTMLContentTypeAtom();
-    if (isSVGDocument())
-        return imageSVGContentTypeAtom();
-    if (xmlStandalone())
-        return textXMLContentTypeAtom();
-    if (isHTMLDocument())
-        return textHTMLContentTypeAtom();
-    if (RefPtr loader = this->loader())
-        return loader->responseMIMEType();
-    return String();
-}
-
 MouseEventWithHitTestResults Document::prepareMouseEvent(const HitTestRequest& request, const DoublePoint& documentPoint, const PlatformMouseEvent& event)
 {
     if (!hasLivingRenderTree())
