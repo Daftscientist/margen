@@ -72,7 +72,8 @@ def main():
         return None
 
     def scan(file):
-        res = subprocess.run(flags + ['-MM', '-MG', '-w', '-x', 'c++', str(CORE / file)],
+        prefix = ['-include', 'config.h'] if not file.endswith('.cpp') else []
+        res = subprocess.run(flags + prefix + ['-MM', '-MG', '-w', '-x', 'c++', str(CORE / file)],
                              capture_output=True, text=True, cwd=build)
         if res.returncode or ':' not in res.stdout:
             raise ValueError(f'scan failed: {file}: {res.stderr[-1000:]}')
