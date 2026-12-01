@@ -54,6 +54,7 @@
 #include "RenderInline.h"
 #include "RenderLineBreak.h"
 #include "RenderObjectInlines.h"
+#include "RenderObjectPage.h" // G1 temporary (P5 moved the page accessors to the page layer): drop when the owning package (P8) lands
 #include "RenderSVGModelObject.h"
 #include "RenderSVGRoot.h"
 #include "RenderView.h"

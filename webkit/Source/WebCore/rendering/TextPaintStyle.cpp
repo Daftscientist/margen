@@ -27,6 +27,7 @@
 #include "TextPaintStyle.h"
 
 #include "ColorLuminance.h"
+#include "DocumentInteraction.h"
 #include "GraphicsContext.h"
 #include "LocalFrameViewBase.h"
 #include "PaintInfo.h"

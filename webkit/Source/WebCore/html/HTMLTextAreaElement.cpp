@@ -31,6 +31,7 @@
 #include "CSSValueKeywords.h"
 #include "Chrome.h"
 #include "ChromeClient.h"
+#include "DocumentPage.h" // G1 temporary (P5 moved the page accessors to the page layer): drop when the owning package (P3) lands
 #include "DOMFormData.h"
 #include "DocumentView.h"
 #include "Editor.h"
@@ -45,6 +46,7 @@
 #include "LocalFrameInlines.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P1/P2/P3) lands
 #include "LocalizedStrings.h"
 #include "NodeName.h"
+#include "Page.h" // G1 temporary (P5 moved the page accessors to the page layer): drop when the owning package (P3) lands
 #include "RenderObjectInlines.h"
 #include "RenderTextControlMultiLine.h"
 #include "ScriptDisallowedScope.h"

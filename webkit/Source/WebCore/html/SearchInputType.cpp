@@ -45,6 +45,7 @@
 #include "NodeRenderStyle.h"
 #include "Page.h"
 #include "RenderObjectInlines.h"
+#include "RenderObjectPage.h" // G1 temporary (P5 moved the page accessors to the page layer): drop when the owning package (P3) lands
 #include "RenderSearchField.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"

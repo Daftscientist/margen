@@ -133,6 +133,7 @@
 #include "RenderImage.h"
 #include "RenderLayerCompositor.h"
 #include "RenderObjectInlines.h"
+#include "RenderObjectPage.h"
 #include "RenderTheme.h"
 #include "RenderView.h"
 #include "RenderWidget.h"

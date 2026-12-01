@@ -34,6 +34,7 @@
 #include "CSSFilter.h"
 #include "CSSFontSelector.h"
 #include "Document.h"
+#include "DocumentInteraction.h"
 #include "EditingInlines.h"
 #include "FloatQuad.h"
 #include "FloatRoundedRect.h"

@@ -41,6 +41,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StyleEnvironment.h"
 #include "StylePadding.h"
 #include "ThemeAdwaita.h"
 #include "UserAgentStyleSheets.h"

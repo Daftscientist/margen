@@ -27,6 +27,7 @@
 #include "DOMTokenList.h"
 #include "Document.h"
 #include "EventHandler.h"
+#include "FrameDestructionObserverInlines.h" // G1 temporary (P5 moved the page accessors to the page layer): drop when the owning package (P7) lands
 #include "FrameLoader.h"
 #include "FrameLoaderTypes.h"
 #include "HTMLAnchorElement.h"

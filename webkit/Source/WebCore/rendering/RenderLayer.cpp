@@ -56,6 +56,7 @@
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "DebugOverlayRegions.h"
+#include "DocumentInteraction.h"
 #include "DocumentMarkerController.h"
 #include "Element.h"
 #include "ElementInlines.h"

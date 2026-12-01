@@ -25,6 +25,7 @@
 
 #include "config.h"
 #include "ScrollingCoordinator.h"
+#include "DocumentPage.h"
 #include "LocalFrameViewBase.h"
 
 

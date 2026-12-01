@@ -35,6 +35,7 @@
 #include <wtf/Borrow.h>
 #include "CSSFontSelector.h"
 #include "DocumentInlines.h"
+#include "DocumentInteraction.h"
 #include "FontCascadeInlines.h"
 #include "GraphicsContext.h"
 #include "HTMLNames.h"

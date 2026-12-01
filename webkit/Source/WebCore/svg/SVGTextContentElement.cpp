@@ -21,16 +21,17 @@
  */
 
 #include "config.h"
-#include "LocalFrameInlines.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P7) lands
 #include "SVGTextContentElement.h"
 
 #include "CSSPropertyNames.h"
 #include "CSSValueKeywords.h"
 #include "ContainerNodeInlines.h"
 #include "DOMPoint.h"
+#include "FrameDestructionObserverInlines.h" // G1 temporary (P5 moved the page accessors to the page layer): drop when the owning package (P7) lands
 #include "FrameSelection.h"
 #include "LegacyRenderSVGResource.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h" // G1 temporary (P5 removed a transitive include): drop when the owning package (P7) lands
 #include "PositionInlines.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGText.h"
