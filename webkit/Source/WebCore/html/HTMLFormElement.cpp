@@ -192,7 +192,7 @@ bool HTMLFormElement::validateInteractively()
 
     // Make sure layout is up-to-date in case we call isFocusable() (which
     // has !renderer()->needsLayout() assertion).
-    ASSERT(!document().frameView() || !document().frameView()->host().needsLayout());
+    ASSERT(!document().frameView() || !document().frameView()->needsLayout());
 
     Ref<HTMLFormElement> protectedThis(*this);
 
