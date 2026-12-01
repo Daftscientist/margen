@@ -23,14 +23,10 @@
 
 #include "config.h"
 #include "StyledElement.h"
-#include "Settings.h"
-#include "OriginAccessPatterns.h"
-#include "DocumentSecurityOrigin.h"
-#include "DocumentQuirks.h"
-#include "CSSParserContextForDocument.h"
 
 #include "AttributeChangeInvalidation.h"
 #include "CSSComputedStyleDeclaration.h"
+#include "CSSParserContextForDocument.h"
 #include "CSSImageValue.h"
 #include "CSSMarkup.h"
 #include "CSSParser.h"
@@ -44,14 +40,18 @@
 #include "CachedResource.h"
 #include "ContentSecurityPolicy.h"
 #include "DOMTokenList.h"
+#include "DocumentQuirks.h"
+#include "DocumentSecurityOrigin.h"
 #include "ElementInlines.h"
 #include "ElementRareData.h"
 #include "HTMLElement.h"
 #include "HTMLParserIdioms.h"
 #include "InlineStylePropertyMap.h"
 #include "MutableStyleProperties.h"
+#include "OriginAccessPatterns.h"
 #include "SVGElement.h"
 #include "ScriptableDocumentParser.h"
+#include "Settings.h"
 #include "StylePropertyMap.h"
 #include "StylePropertyShorthand.h"
 #include "StyleResolver.h"
@@ -119,21 +119,6 @@ CSSParserContext makeCSSParserContext(const Document& document, const URL& sheet
     return result;
 }
 
-CSSParserContext::CSSParserContext(const Document& document)
-{
-    *this = document.cssParserContext();
-}
-
-CSSParserContext::CSSParserContext(const Document& document, const URL& sheetBaseURL, ASCIILiteral charset)
-    : CSSParserContext(makeCSSParserContext(document, sheetBaseURL, charset))
-{
-}
-
-CSSParserContext::CSSParserContext(const Settings& settings)
-    : CSSParserContext(makeCSSParserContext(settings))
-{
-}
-
 CSSSelectorParserContext makeSelectorParserContext(const Document& document)
 {
     CSSSelectorParserContext result;
@@ -150,13 +135,6 @@ CSSSelectorParserContext makeSelectorParserContext(const Document& document)
     result.openPseudoClassEnabled = document.settings().openPseudoClassEnabled();
     return result;
 }
-
-CSSSelectorParserContext::CSSSelectorParserContext(const Document& document)
-    : CSSSelectorParserContext(makeSelectorParserContext(document))
-{
-}
-
-
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StyledElement);
 

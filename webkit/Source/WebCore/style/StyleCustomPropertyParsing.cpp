@@ -31,6 +31,8 @@
 #include "config.h"
 #include "StyleCustomPropertyParsing.h"
 #include "CSSRegisteredCustomProperty.h"
+#include "CSSParserContextForDocument.h"
+#include "Document.h"
 #include "CSSCustomIdentValue.h"
 #include "CSSParserContext.h"
 #include "CSSParserIdioms.h"
@@ -53,13 +55,34 @@
 
 namespace WebCore {
 
+// Transitional entry points for callers migrated by the closing packages.
+CSSParserContext::CSSParserContext(const Document& document)
+{
+    *this = document.cssParserContext();
+}
+
+CSSParserContext::CSSParserContext(const Document& document, const URL& sheetBaseURL, ASCIILiteral charset)
+    : CSSParserContext(makeCSSParserContext(document, sheetBaseURL, charset))
+{
+}
+
+CSSParserContext::CSSParserContext(const Settings& settings)
+    : CSSParserContext(makeCSSParserContext(settings))
+{
+}
+
+CSSSelectorParserContext::CSSSelectorParserContext(const Document& document)
+    : CSSSelectorParserContext(makeSelectorParserContext(document))
+{
+}
+
 CSSRegisteredCustomProperty::~CSSRegisteredCustomProperty() = default;
 
 namespace Style {
 
 using namespace CSSPropertyParserHelpers;
 
-std::optional<Variant<Ref<const Style::CustomProperty>, CSSWideKeyword>> consumeTypedCustomPropertyValue(CSSParserTokenRange& range, CSS::PropertyParserState& state, const AtomString& name, const CSSCustomPropertySyntax& syntax, Style::BuilderState& builderState, Style::IsAttrTainted isAttrTainted = Style::IsAttrTainted::No)
+static std::optional<Variant<Ref<const Style::CustomProperty>, CSSWideKeyword>> consumeTypedCustomPropertyValue(CSSParserTokenRange& range, CSS::PropertyParserState& state, const AtomString& name, const CSSCustomPropertySyntax& syntax, Style::BuilderState& builderState, Style::IsAttrTainted isAttrTainted = Style::IsAttrTainted::No)
 {
     if (syntax.isUniversal()) {
         auto data = CSSVariableData::create(range.consumeAll(), isAttrTainted);
