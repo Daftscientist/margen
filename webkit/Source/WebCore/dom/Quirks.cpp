@@ -1151,7 +1151,7 @@ bool Quirks::shouldBypassBackForwardCache() const
     // when coming back from the back/forward cache (e.g. in 'pageshow' event handler). See <rdar://problem/56996057>.
     if (m_quirksData.isVimeo && topDocumentURL().protocolIs("https"_s)) {
         if (auto* host = document->boundHost()) {
-            if (auto* response = host->currentDocumentResponse(*document))
+            if (auto* response = host->frameDocumentLoaderResponse())
                 return response->cacheControlContainsNoStore();
         }
     }

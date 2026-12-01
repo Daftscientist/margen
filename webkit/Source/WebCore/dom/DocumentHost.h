@@ -141,6 +141,8 @@ public:
     virtual String userAgent(const URL&) const = 0;
     // Document::loader(): current document only, never the provisional loader.
     virtual const ResourceResponse* currentDocumentResponse(const Document&) const = 0;
+    // frame->loader().documentLoader(): the frame's committed loader, without Document::loader()'s current-document check.
+    virtual const ResourceResponse* frameDocumentLoaderResponse() const = 0;
     virtual BrowsingContext& mainFrameContext() const = 0;
     virtual bool usesPerDocumentAutoplayBehavior() const = 0;
     virtual const ResourceResponse* mainResourceResponse() const = 0; // activeDocumentLoader()->response()

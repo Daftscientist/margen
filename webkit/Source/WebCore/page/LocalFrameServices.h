@@ -92,6 +92,7 @@ public:
     String referrer() const final;
     String userAgent(const URL& arg0) const final;
     const ResourceResponse* currentDocumentResponse(const Document&) const final;
+    const ResourceResponse* frameDocumentLoaderResponse() const final;
     BrowsingContext& mainFrameContext() const final;
     bool usesPerDocumentAutoplayBehavior() const final;
     const ResourceResponse* mainResourceResponse() const final;

@@ -638,6 +638,12 @@ const ResourceResponse* LocalFrameServices::currentDocumentResponse(const Docume
     return loader ? &loader->response() : nullptr;
 }
 
+const ResourceResponse* LocalFrameServices::frameDocumentLoaderResponse() const
+{
+    RefPtr loader = m_frame.loader().documentLoader();
+    return loader ? &loader->response() : nullptr;
+}
+
 
 BrowsingContext& LocalFrameServices::mainFrameContext() const
 {
