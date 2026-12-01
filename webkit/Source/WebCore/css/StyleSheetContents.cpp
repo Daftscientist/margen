@@ -23,19 +23,16 @@
 
 #include "CSSImportRule.h"
 #include "CSSParser.h"
-#include "CSSStyleSheet.h"
 #include "CachePolicy.h"
-#include "CachedCSSStyleSheet.h"
+#include "CachedResource.h"
 #include "CommonAtomStrings.h"
 #include "MediaList.h"
-#include "NodeDocument.h"
-#include "OriginAccessPatterns.h"
 #include "ResourceLoadInfo.h"
-#include "RuleSet.h"
-#include "SecurityOrigin.h"
+#include "RuleData.h"
 #include "StyleProperties.h"
 #include "StyleRule.h"
 #include "StyleRuleImport.h"
+#include "StyleSheetContentsClient.h"
 #include <wtf/Deque.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Ref.h>
@@ -389,13 +386,12 @@ const AtomString& StyleSheetContents::namespaceURIFromPrefix(const AtomString& p
     return it->value;
 }
 
-bool StyleSheetContents::parseAuthorStyleSheet(const CachedCSSStyleSheet* cachedStyleSheet, const SecurityOrigin* securityOrigin)
+bool StyleSheetContents::parseAuthorStyleSheet(const CSSImportFetch& fetch, bool sameOrigin)
 {
-    bool isSameOriginRequest = securityOrigin && securityOrigin->canRequest(baseURL(), OriginAccessPatternsForWebProcess::singleton());
-    CachedCSSStyleSheet::MIMETypeCheckHint mimeTypeCheckHint = isStrictParserMode(m_parserContext.mode) || !isSameOriginRequest ? CachedCSSStyleSheet::MIMETypeCheckHint::Strict : CachedCSSStyleSheet::MIMETypeCheckHint::Lax;
+    bool strictMIMETypeCheck = isStrictParserMode(m_parserContext.mode) || !sameOrigin;
     bool hasValidMIMEType = true;
     bool hasHTTPStatusOK = true;
-    String sheetText = cachedStyleSheet->sheetText(mimeTypeCheckHint, &hasValidMIMEType, &hasHTTPStatusOK);
+    String sheetText = fetch.sheetText(strictMIMETypeCheck, &hasValidMIMEType, &hasHTTPStatusOK);
 
     if (!hasHTTPStatusOK) {
         ASSERT(sheetText.isNull());
@@ -403,13 +399,13 @@ bool StyleSheetContents::parseAuthorStyleSheet(const CachedCSSStyleSheet* cached
     }
     if (!hasValidMIMEType) {
         ASSERT(sheetText.isNull());
-        if (RefPtr document = singleOwnerDocument()) {
+        if (CheckedPtr client = rootClient()) {
             if (isStrictParserMode(m_parserContext.mode))
-                document->addConsoleMessage(MessageSource::Security, MessageLevel::Error, makeString("Did not parse stylesheet at '"_s, cachedStyleSheet->url().stringCenterEllipsizedToLength(), "' because non CSS MIME types are not allowed in strict mode."_s));
-            else if (!cachedStyleSheet->mimeTypeAllowedByNosniff())
-                document->addConsoleMessage(MessageSource::Security, MessageLevel::Error, makeString("Did not parse stylesheet at '"_s, cachedStyleSheet->url().stringCenterEllipsizedToLength(), "' because non CSS MIME types are not allowed when 'X-Content-Type-Options: nosniff' is given."_s));
+                client->reportStyleSheetNotParsed(StyleSheetRejection::StrictMIMEType, fetch.url());
+            else if (!fetch.mimeTypeAllowedByNosniff())
+                client->reportStyleSheetNotParsed(StyleSheetRejection::Nosniff, fetch.url());
             else
-                document->addConsoleMessage(MessageSource::Security, MessageLevel::Error, makeString("Did not parse stylesheet at '"_s, cachedStyleSheet->url().stringCenterEllipsizedToLength(), "' because non CSS MIME types are not allowed for cross-origin stylesheets."_s));
+                client->reportStyleSheetNotParsed(StyleSheetRejection::CrossOriginMIMEType, fetch.url());
         }
         return false;
     }
@@ -445,27 +441,26 @@ void StyleSheetContents::checkLoaded()
         m_loadCompleted = true;
         return;
     }
-    RefPtr<Node> ownerNode = singleOwnerNode();
-    if (!ownerNode) {
+    CheckedPtr client = rootClient();
+    if (!client || !client->hasOwner()) {
         m_loadCompleted = true;
         return;
     }
-    m_loadCompleted = ownerNode->sheetLoaded();
+    m_loadCompleted = client->ownerSheetLoaded();
     if (m_loadCompleted)
-        ownerNode->notifyLoadedSheetAndAllCriticalSubresources(m_didLoadErrorOccur);
+        client->notifyLoadedSheetAndAllCriticalSubresources(m_didLoadErrorOccur);
 }
 
-void StyleSheetContents::notifyLoadedSheet(const CachedCSSStyleSheet* sheet)
+void StyleSheetContents::notifyLoadedSheet(const CSSImportFetch& fetch)
 {
-    ASSERT(sheet);
-    m_didLoadErrorOccur |= sheet->errorOccurred();
-    m_didLoadErrorOccur |= !sheet->mimeTypeAllowedByNosniff();
+    m_didLoadErrorOccur |= fetch.errorOccurred();
+    m_didLoadErrorOccur |= !fetch.mimeTypeAllowedByNosniff();
 }
 
 void StyleSheetContents::startLoadingDynamicSheet()
 {
-    if (RefPtr owner = singleOwnerNode())
-        owner->startLoadingDynamicSheet();
+    if (CheckedPtr client = rootClient())
+        client->startLoadingDynamicSheet();
 }
 
 StyleSheetContents* StyleSheetContents::rootStyleSheet() const
@@ -476,7 +471,7 @@ StyleSheetContents* StyleSheetContents::rootStyleSheet() const
     return const_cast<StyleSheetContents*>(root);
 }
 
-Node* StyleSheetContents::singleOwnerNode() const
+StyleSheetContentsClient* StyleSheetContents::rootClient() const
 {
     auto* root = rootStyleSheet();
     if (!root)
@@ -484,13 +479,7 @@ Node* StyleSheetContents::singleOwnerNode() const
     if (root->m_clients.isEmpty())
         return nullptr;
     ASSERT(root->m_clients.size() == 1);
-    return root->m_clients[0]->ownerNode();
-}
-
-Document* StyleSheetContents::singleOwnerDocument() const
-{
-    auto* ownerNode = singleOwnerNode();
-    return ownerNode ? &ownerNode->document() : nullptr;
+    return root->m_clients[0];
 }
 
 static bool traverseRulesInVector(const Vector<Ref<StyleRuleBase>>& rules, NOESCAPE const Function<bool(const StyleRuleBase&)>& handler)
@@ -552,8 +541,8 @@ bool StyleSheetContents::traverseSubresources(NOESCAPE const Function<bool(const
         case StyleRuleType::FontFace:
             return protect(uncheckedDowncast<StyleRuleFontFace>(rule))->properties().traverseSubresources(handler);
         case StyleRuleType::Import:
-            if (RefPtr cachedResource = uncheckedDowncast<StyleRuleImport>(rule).cachedCSSStyleSheet())
-                return handler(*cachedResource);
+            if (RefPtr fetch = uncheckedDowncast<StyleRuleImport>(rule).importFetch())
+                return fetch->traverseSubresources(handler);
             return false;
         case StyleRuleType::CounterStyle:
             return m_parserContext.counterStyleAtRuleImageSymbolsEnabled;
@@ -585,7 +574,7 @@ bool StyleSheetContents::traverseSubresources(NOESCAPE const Function<bool(const
     });
 }
 
-bool StyleSheetContents::subresourcesAllowReuse(CachePolicy cachePolicy, FrameLoader&) const
+bool StyleSheetContents::subresourcesAllowReuse(CachePolicy cachePolicy) const
 {
     bool hasFailedOrExpiredResources = traverseSubresources([cachePolicy](const CachedResource& resource) {
         if (resource.loadFailedOrCanceled())
@@ -650,15 +639,15 @@ StyleSheetContents* StyleSheetContents::parentStyleSheet() const
     return m_ownerRule ? m_ownerRule->parentStyleSheet() : nullptr;
 }
 
-void StyleSheetContents::registerClient(CSSStyleSheet* sheet)
+void StyleSheetContents::registerClient(StyleSheetContentsClient* client)
 {
-    ASSERT(!m_clients.contains(sheet));
-    m_clients.append(sheet);
+    ASSERT(!m_clients.contains(client));
+    m_clients.append(client);
 }
 
-void StyleSheetContents::unregisterClient(CSSStyleSheet* sheet)
+void StyleSheetContents::unregisterClient(StyleSheetContentsClient* client)
 {
-    bool removed = m_clients.removeFirst(sheet);
+    bool removed = m_clients.removeFirst(client);
     ASSERT_UNUSED(removed, removed);
 }
 
