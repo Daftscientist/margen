@@ -67,7 +67,7 @@ class RenderWidget;
 class Page;
 enum class DocumentClass : uint16_t;
 class LocalFrame; class LocalFrameViewBase; class ResourceResponse; class SVGImageElement; class StyleEnvironment;
-class RegistrableDomain; class SecurityOrigin; struct CrossOriginOpenerPolicy; struct DocumentLoadFacts;
+class RegistrableDomain; class SecurityOrigin; struct CrossOriginOpenerPolicy; struct DocumentLoadFacts; class GraphicsClient;
 
 class DocumentHost : public AbstractRefCountedAndCanMakeWeakPtr<DocumentHost> {
 public:
@@ -161,6 +161,16 @@ public:
     virtual std::optional<uint64_t> noiseInjectionHashSalt(const RegistrableDomain&) const = 0;
     virtual std::optional<CrossOriginOpenerPolicy> mainFrameCrossOriginOpenerPolicy() const = 0;
     virtual bool isMaskedURLScheme(StringView) const = 0;              // page->maskedURLSchemes()
+    virtual uint64_t browsingContextGroupID() const = 0;               // page->browsingContextGroupIdentifier(), 0 when absent
+    virtual GraphicsClient* graphicsClient() const = 0;                // page->chrome()
+    // Frame facts behind Document's ScriptExecutionContext/SecurityContext overrides.
+    virtual bool allowsContentJavaScriptFromMostRecentNavigation() const = 0; // loader client
+    virtual void broadcastFrameDocumentIsSandboxedOrigin(bool) = 0;     // loader client (site isolation)
+    virtual bool isFullyActive(const Document&) const = 0;             // HTML "fully active" over the frame tree
+    // Walks the ancestor frames: local ones through the predicate on their document, remote ones
+    // through their document security origin. False at the first insecure ancestor.
+    virtual bool ancestorsAreSecureContexts(NOESCAPE const Function<bool(const Document&)>&) const = 0;
+    virtual Document* topLevelAncestorDocument() const = 0;            // null when the top ancestor is remote
 
     // --- navigation requests (anchors, forms, meta refresh, link prefetch) ---
     virtual void changeLocation(const URL&, const AtomString& target, Event*, const ReferrerPolicy&, ShouldOpenExternalURLsPolicy,

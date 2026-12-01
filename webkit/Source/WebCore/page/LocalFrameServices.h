@@ -106,6 +106,13 @@ public:
     std::optional<uint64_t> noiseInjectionHashSalt(const RegistrableDomain&) const final;
     std::optional<CrossOriginOpenerPolicy> mainFrameCrossOriginOpenerPolicy() const final;
     bool isMaskedURLScheme(StringView) const final;
+    uint64_t browsingContextGroupID() const final;
+    GraphicsClient* graphicsClient() const final;
+    bool allowsContentJavaScriptFromMostRecentNavigation() const final;
+    void broadcastFrameDocumentIsSandboxedOrigin(bool) final;
+    bool isFullyActive(const Document&) const final;
+    bool ancestorsAreSecureContexts(NOESCAPE const Function<bool(const Document&)>&) const final;
+    Document* topLevelAncestorDocument() const final;
     void changeLocation(const URL& arg0, const AtomString& arg1, Event* arg2, const ReferrerPolicy& arg3, ShouldOpenExternalURLsPolicy arg4, std::optional<NewFrameOpenerPolicy> arg5, const AtomString& arg6) final;
     void scheduleRefreshIfNeeded(Document& arg0, const String& arg1, IsMetaRefresh arg2) final;
     void prefetch(const URL& arg0, const Vector<String>& arg1, std::optional<ReferrerPolicy> arg2, bool arg3) final;

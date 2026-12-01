@@ -4,9 +4,12 @@
 #pragma once
 
 #include <WebCore/FrameLoaderTypes.h>
+#include <wtf/OptionSet.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
+enum class AdvancedPrivacyProtections : uint16_t;
 enum class ResourceResponseBaseTainting : uint8_t;
 
 // Loader facts that Document members read while committing, parsing or answering security
@@ -27,8 +30,12 @@ struct DocumentLoadFacts {
     uint64_t activeMainResourceLoaderIdentifier { 0 }; // 0 without a main resource loader
 
     // Document::loader(): only while the document is the frame's current document, the same
-    // guard as DocumentHost::currentDocumentResponse(const Document&).
+    // guard as DocumentHost::currentDocumentResponse(const Document&)
+    // (shouldOpenExternalURLsPolicyToPropagate, contentType, advancedPrivacyProtections).
+    bool hasCurrentDocumentLoader { false };
     ShouldOpenExternalURLsPolicy shouldOpenExternalURLsPolicy { ShouldOpenExternalURLsPolicy::ShouldNotAllow };
+    String currentContentType;
+    OptionSet<AdvancedPrivacyProtections> advancedPrivacyProtections;
 };
 
 } // namespace WebCore

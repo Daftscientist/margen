@@ -1799,8 +1799,12 @@ DocumentLoadFacts LocalFrameServices::committedLoadFacts(const Document& documen
     }
     // Document::loader(): the committed loader, only for the frame's current document.
     if (m_frame.document() == &document) {
-        if (RefPtr documentLoader = m_frame.loader().documentLoader())
+        if (RefPtr documentLoader = m_frame.loader().documentLoader()) {
+            facts.hasCurrentDocumentLoader = true;
             facts.shouldOpenExternalURLsPolicy = documentLoader->shouldOpenExternalURLsPolicyToPropagate();
+            facts.currentContentType = documentLoader->currentContentType();
+            facts.advancedPrivacyProtections = documentLoader->advancedPrivacyProtections();
+        }
     }
     return facts;
 }
@@ -1879,6 +1883,77 @@ bool LocalFrameServices::isMaskedURLScheme(StringView protocol) const
     if (maskedURLSchemes.isEmpty())
         return false;
     return maskedURLSchemes.contains<StringViewHashTranslator>(protocol);
+}
+
+uint64_t LocalFrameServices::browsingContextGroupID() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->browsingContextGroupIdentifier() ? page->browsingContextGroupIdentifier()->toUInt64() : 0;
+}
+
+GraphicsClient* LocalFrameServices::graphicsClient() const
+{
+    if (auto* page = m_frame.page())
+        return &page->chrome();
+    return nullptr;
+}
+
+bool LocalFrameServices::allowsContentJavaScriptFromMostRecentNavigation() const
+{
+    return m_frame.loader().client().allowsContentJavaScriptFromMostRecentNavigation() == AllowsContentJavaScript::Yes;
+}
+
+void LocalFrameServices::broadcastFrameDocumentIsSandboxedOrigin(bool isSandboxedOrigin)
+{
+    m_frame.loader().client().broadcastFrameDocumentIsSandboxedOriginToOtherProcesses(isSandboxedOrigin);
+}
+
+bool LocalFrameServices::isFullyActive(const Document& document) const
+{
+    Ref frame = m_frame;
+    if (frame->document() != &document)
+        return false;
+
+    // Walk the ancestor chain: the document is fully active only if it reaches the main
+    // frame. A RemoteFrame ancestor lives in another process, but if it became parentless
+    // without being the main frame, its iframe was removed in the parent process and the
+    // chain was severed. (The local chain may briefly lag that removal until this process
+    // receives the IPC; we treat it as up to date.)
+    for (RefPtr ancestor = frame->tree().parent(); ancestor; ancestor = ancestor->tree().parent()) {
+        if (RefPtr localAncestor = dynamicDowncast<LocalFrame>(ancestor.get())) {
+            if (!localAncestor->document() || localAncestor->document()->frame() != localAncestor)
+                return false;
+        }
+
+        if (!ancestor->tree().parent())
+            return ancestor->isMainFrame();
+    }
+    return frame->isMainFrame();
+}
+
+bool LocalFrameServices::ancestorsAreSecureContexts(NOESCAPE const Function<bool(const Document&)>& isDocumentSecure) const
+{
+    for (RefPtr frame = m_frame.tree().parent(); frame; frame = frame->tree().parent()) {
+        if (RefPtr localFrame = dynamicDowncast<LocalFrame>(frame)) {
+            Ref<Document> ancestorDocument = *localFrame->document();
+            if (!isDocumentSecure(ancestorDocument))
+                return false;
+        } else if (RefPtr securityOrigin = frame->frameDocumentSecurityOrigin()) {
+            if (!securityOrigin->isPotentiallyTrustworthy())
+                return false;
+        }
+    }
+    return true;
+}
+
+Document* LocalFrameServices::topLevelAncestorDocument() const
+{
+    RefPtr<Frame> topLevelAncestorFrame = &m_frame;
+    for (RefPtr<Frame> parent = topLevelAncestorFrame->tree().parent(); parent; parent = parent->tree().parent())
+        topLevelAncestorFrame = parent;
+
+    RefPtr localTopAncestor = dynamicDowncast<LocalFrame>(topLevelAncestorFrame);
+    return localTopAncestor ? localTopAncestor->document() : nullptr;
 }
 
 }
