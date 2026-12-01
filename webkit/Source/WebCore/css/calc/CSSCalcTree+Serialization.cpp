@@ -25,7 +25,6 @@
 #include "config.h"
 #include "CSSCalcTree+Serialization.h"
 
-#include "AnchorPositionEvaluator.h"
 #include "CSSCalcSymbolTable.h"
 #include "CSSCalcTree+Traversal.h"
 #include "CSSCalcTree.h"

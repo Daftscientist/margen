@@ -64,6 +64,8 @@
 
 #include "DocumentUIClient.h"
 
+#include "StyleResolutionContexts.h"
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(WebAnimation);
@@ -1984,7 +1986,7 @@ const ResolvableTimelineRange& WebAnimation::range()
 {
     if (m_specifiedRangeStart || m_specifiedRangeEnd) {
         if (RefPtr keyframeEffect = this->keyframeEffect()) {
-            auto conversionData = CSSToLengthConversionData::tryCreateForNonStyleBuildingResolution(keyframeEffect->target());
+            auto conversionData = Style::tryCreateConversionDataForNonStyleBuildingResolution(keyframeEffect->target());
 
             auto computedEdge = [&]<typename To>(const CSSValue& specifiedEdge, To&& defaultValue) {
                 if (!conversionData)

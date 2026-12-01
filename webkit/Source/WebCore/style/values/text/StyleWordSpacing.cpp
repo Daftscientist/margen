@@ -27,6 +27,8 @@
 
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 
+#include "StyleResolutionContexts.h"
+
 namespace WebCore {
 namespace Style {
 
@@ -46,16 +48,7 @@ auto CSSValueConversion<WordSpacing>::operator()(BuilderState& state, const CSSV
     if (!primitiveValue)
         return CSS::Keyword::Normal { };
 
-    auto conversionData = [](BuilderState& state) -> CSSToLengthConversionData {
-        if (state.useSVGZoomRulesForLength())
-            return state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f);
-        auto zoom = state.zoomWithTextZoomFactor();
-        if (zoom == state.cssToLengthConversionData().zoom())
-            return state.cssToLengthConversionData();
-        return state.cssToLengthConversionData().copyWithAdjustedZoom(zoom, WordSpacing::range.zoomOptions);
-    };
-
-    return toStyleFromCSSValue<WordSpacing::Wrapped>(conversionData(state), *primitiveValue);
+    return toStyleFromCSSValue<WordSpacing::Wrapped>(conversionDataForWordSpacing(state), *primitiveValue);
 }
 
 } // namespace Style

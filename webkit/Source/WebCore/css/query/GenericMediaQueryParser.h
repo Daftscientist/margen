@@ -28,6 +28,7 @@
 #include "CSSParserTokenRange.h"
 #include "GenericMediaQueryTypes.h"
 #include "MediaQueryParserContext.h"
+#include <wtf/NeverDestroyed.h>
 #include <wtf/RobinHoodHashMap.h>
 #include <wtf/SetForScope.h>
 #include <wtf/text/AtomStringHash.h>
