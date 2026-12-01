@@ -1705,6 +1705,7 @@ rendering/shapes/PolygonLayoutShape.cpp
 rendering/shapes/RasterLayoutShape.cpp
 rendering/shapes/RectangleLayoutShape.cpp
 rendering/shapes/ShapeOutsideInfo.cpp @header:RenderStyleGetters
+rendering/stage/RenderStageServices.cpp @no-unify
 rendering/style/AutosizeStatus.cpp @header:RenderStyleGetters
 rendering/style/BorderData.cpp
 rendering/style/BorderValue.cpp
