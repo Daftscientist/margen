@@ -35,9 +35,9 @@
 #include "ImageObserver.h"
 #include "MIMETypeRegistry.h"
 #include "NativeImage.h"
-#include "SVGImage.h"
 #include "ShareableBitmap.h"
 #include "SharedBuffer.h"
+#include "Timer.h"
 #include <math.h>
 #include <wtf/CompletionHandler.h>
 #include <wtf/MainThread.h>
@@ -97,6 +97,13 @@ static bool isPDFResource(const String& mimeType, const URL& url)
     return MIMETypeRegistry::isPDFMIMEType(mimeType);
 }
 
+static Image::SVGImageCreator svgImageCreator;
+
+void Image::setSVGImageCreator(SVGImageCreator creator)
+{
+    svgImageCreator = creator;
+}
+
 RefPtr<Image> Image::create(ImageObserver& observer)
 {
     // SVGImage and PDFDocumentImage are not safe to use off the main thread.
@@ -105,7 +112,7 @@ RefPtr<Image> Image::create(ImageObserver& observer)
 
     auto mimeType = observer.mimeType();
     if (mimeType == "image/svg+xml"_s)
-        return SVGImage::create(&observer);
+        return svgImageCreator ? svgImageCreator(&observer) : nullptr;
 
     auto url = observer.sourceUrl();
     if (isPDFResource(mimeType, url)) {
