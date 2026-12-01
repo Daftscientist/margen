@@ -1811,6 +1811,7 @@ style/AttributeChangeInvalidation.cpp @cost:4
 style/ChildChangeInvalidation.cpp @header:RenderStyleGetters @cost:5
 style/ClassChangeInvalidation.cpp @cost:4
 style/ContainerQueryEvaluator.cpp @header:RenderStyleGetters @cost:5
+style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
 style/ElementRuleCollector.cpp @cost:6
 style/HasSelectorFilter.cpp
@@ -1820,6 +1821,7 @@ style/InlineTextBoxStyle.cpp @header:RenderStyleGetters @cost:6
 style/InspectorCSSOMWrappers.cpp
 style/MatchResultCache.cpp @header:RenderStyleGetters @cost:5
 style/MatchedDeclarationsCache.cpp @header:RenderStyleGetters @cost:6
+style/MediaQueryFeatureEvaluation.cpp
 style/PageRuleCollector.cpp
 style/PropertyAllowlist.cpp
 style/PropertyCascade.cpp @cost:3
