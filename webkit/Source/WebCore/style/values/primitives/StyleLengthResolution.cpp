@@ -269,6 +269,74 @@ double computeCanonicalNonCalcLengthDouble(double value, CSS::LengthUnit lengthU
 
 double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, const CSSToLengthConversionData& conversionData)
 {
+    if (auto* context = conversionData.context())
+        return context->resolveNonCalcLength(value, lengthUnit, conversionData);
+
+    // Preserve resolution with default conversion data without reaching style or render code.
+    using enum CSS::LengthUnit;
+    switch (lengthUnit) {
+    case Px:
+        break;
+    case Cm:
+        value = CSS::pixelsPerCm * value;
+        break;
+    case Mm:
+        value = CSS::pixelsPerMm * value;
+        break;
+    case Q:
+        value = CSS::pixelsPerQ * value;
+        break;
+    case In:
+        value = CSS::pixelsPerInch * value;
+        break;
+    case Pt:
+        value = CSS::pixelsPerPt * value;
+        break;
+    case Pc:
+        value = CSS::pixelsPerPc * value;
+        break;
+    case Vh:
+    case Vw:
+    case Vmax:
+    case Vmin:
+    case Vb:
+    case Vi:
+    case Svh:
+    case Svw:
+    case Svmax:
+    case Svmin:
+    case Svb:
+    case Svi:
+    case Lvh:
+    case Lvw:
+    case Lvmax:
+    case Lvmin:
+    case Lvb:
+    case Lvi:
+    case Dvh:
+    case Dvw:
+    case Dvmax:
+    case Dvmin:
+    case Dvb:
+    case Dvi:
+    case Cqw:
+    case Cqh:
+        return value * 0.0;
+    case Rlh:
+        // Without a root style the original resolver left rlh unchanged and, as a
+        // root-font-relative unit, did not apply zoom.
+        return value;
+    default:
+        // Font, line-height and logical container units dereferenced the style in the
+        // original resolver, so they still require a context.
+        ASSERT_NOT_REACHED();
+        return 0;
+    }
+    return conversionData.computingFontSize() ? value : value * conversionData.zoom();
+}
+
+double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUnit lengthUnit, const CSSToLengthConversionData& conversionData) const
+{
     auto* resolutionContext = lengthResolutionContext(conversionData);
     using enum CSS::LengthUnit;
 

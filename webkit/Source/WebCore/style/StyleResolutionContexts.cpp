@@ -75,11 +75,6 @@ const FontCascade& LengthResolutionContext::fontCascadeForFontUnits(const CSSToL
     return style()->fontCascade();
 }
 
-double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
-{
-    return computeNonCalcLengthDouble(value, unit, conversionData);
-}
-
 double LengthResolutionContext::resolveUnzoomedNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
 {
     // Canonicalization uses the complete length resolver, including line-height and
