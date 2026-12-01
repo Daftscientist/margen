@@ -488,11 +488,6 @@ TextManipulationController& Document::textManipulationController()
     return *data.textManipulationController;
 }
 
-Document::Document(LocalFrame* frame, const Settings& settings, const URL& url, DocumentClasses documentClasses, OptionSet<ConstructionFlag> constructionFlags, std::optional<ScriptExecutionContextIdentifier> identifier)
-    : Document(HostConstruction { }, frame ? &frame->services() : nullptr, settings, url, documentClasses, constructionFlags, identifier)
-{
-}
-
 LocalDOMWindow* Document::window() const
 {
     return static_cast<LocalDOMWindow*>(m_window.get());
@@ -518,13 +513,6 @@ void Document::attachToCachedFrame(CachedFrameBase& cachedFrame)
         bindToHost(&frame->services());
         attachToHost(frame->services());
     }
-}
-
-Ref<Document> Document::createNonRenderedPlaceholder(LocalFrame& frame, const URL& url)
-{
-    auto document = adoptRef(*new Document(&frame, frame.settings(), url, { }, { ConstructionFlag::NonRenderedPlaceholder }));
-    document->addToContextsMap();
-    return document;
 }
 
 void Document::detachFromCachedFrame(CachedFrameBase& cachedFrame)
@@ -2554,27 +2542,3 @@ bool DeviceOrientationController::isActiveAt(Page* page)
 
 } // namespace WebCore
 
-namespace WebCore {
-
-// Transitional page-facing overloads; the listener model retains only services.
-void DeviceController::addDeviceEventListener(LocalDOMWindow& window)
-{
-    addDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
-}
-
-void DeviceController::removeDeviceEventListener(LocalDOMWindow& window)
-{
-    removeDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
-}
-
-void DeviceController::removeAllDeviceEventListeners(LocalDOMWindow& window)
-{
-    removeAllDeviceEventListeners(DocumentServicesProvider::current().servicesForWindow(window));
-}
-
-bool DeviceController::hasDeviceEventListener(LocalDOMWindow& window) const
-{
-    return hasDeviceEventListener(DocumentServicesProvider::current().servicesForWindow(window));
-}
-
-} // namespace WebCore

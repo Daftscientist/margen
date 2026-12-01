@@ -4398,13 +4398,13 @@ Ref<Document> Document::createCloned(ClonedDocumentType clonedDocumentType, cons
     Ref clone = [&] -> Ref<Document> {
         switch (clonedDocumentType) {
         case ClonedDocumentType::XMLDocument:
-            return XMLDocument::create(nullptr, settings, url);
+            return XMLDocument::create(XMLDocument::HostConstruction { }, nullptr, settings, url);
         case ClonedDocumentType::XHTMLDocument:
-            return XMLDocument::createXHTML(nullptr, settings, url);
+            return XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings, url);
         case ClonedDocumentType::HTMLDocument:
-            return HTMLDocument::create(nullptr, settings, url);
+            return HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, settings, url);
         case ClonedDocumentType::SVGDocument:
-            return SVGDocument::create(nullptr, settings, url);
+            return SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, url);
         case ClonedDocumentType::Document:
             return create(settings, url);
         }
@@ -5705,6 +5705,13 @@ String Document::domain() const
 void Document::overrideLastModified(const std::optional<WallTime>& lastModified)
 {
     m_overrideLastModified = lastModified;
+}
+
+Ref<Document> Document::createNonRenderedPlaceholder(DocumentHost& host, const Settings& settings, const URL& url)
+{
+    auto document = adoptRef(*new Document(HostConstruction { }, &host, settings, url, { }, { ConstructionFlag::NonRenderedPlaceholder }));
+    document->addToContextsMap();
+    return document;
 }
 
 void Document::setCookieURL(const URL& url)
@@ -7259,7 +7266,7 @@ Document& Document::ensureTemplateDocument()
 
     Ref templateDocument = [&]() -> Ref<Document> {
         if (isHTMLDocument())
-            return HTMLDocument::create(nullptr, m_settings, aboutBlankURL(), { });
+            return HTMLDocument::create(HTMLDocument::HostConstruction { }, nullptr, m_settings, aboutBlankURL(), { });
         return create(m_settings, aboutBlankURL());
     }();
     lazyInitialize(m_templateDocument, templateDocument.copyRef());

@@ -100,28 +100,7 @@
 #endif
 
 namespace WebCore {
-Ref<HTMLDocument> HTMLDocument::createSynthesizedDocument(LocalFrame& frame, const URL& url)
-{
-    auto document = adoptRef(*new HTMLDocument(&frame, frame.settings(), url, { }, { DocumentClass::HTML }, { ConstructionFlag::Synthesized }));
-    document->addToContextsMap();
-    return document;
-}
 
-
-HTMLDocument::HTMLDocument(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier, DocumentClasses classes, OptionSet<ConstructionFlag> flags)
-    : HTMLDocument(HostConstruction { }, frame ? &frame->services() : nullptr, settings, url, identifier, classes, flags)
-{
-}
-
-TextDocument::TextDocument(LocalFrame* frame, const Settings& settings, const URL& url, std::optional<ScriptExecutionContextIdentifier> identifier)
-    : TextDocument(HostConstruction { }, frame ? &frame->services() : nullptr, settings, url, identifier)
-{
-}
-
-ImageDocument::ImageDocument(LocalFrame& frame, const URL& url)
-    : ImageDocument(frame.services(), frame.settings(), url)
-{
-}
 
 Frame* HTMLFrameOwnerElement::contentFrame() const { return static_cast<Frame*>(m_contentFrame.get()); }
 HTMLFrameOwnerElement* Frame::ownerElementForContext() const { return ownerElement(); }
@@ -241,13 +220,13 @@ Ref<Document> LocalFrameServices::createDocumentForMIMEType(DocumentKind kind, c
     auto* frame = &m_frame;
     switch (kind) {
     case DocumentKind::HTML:
-        return HTMLDocument::create(frame, settings, url, documentIdentifier);
+        return HTMLDocument::create(HTMLDocument::HostConstruction { }, &frame->services(), settings, url, documentIdentifier);
     case DocumentKind::XHTML:
-        return XMLDocument::createXHTML(frame, settings, url);
+        return XMLDocument::createXHTML(XMLDocument::HostConstruction { }, &frame->services(), settings, url);
     case DocumentKind::Text:
-        return TextDocument::create(frame, settings, url, documentIdentifier);
+        return TextDocument::create(TextDocument::HostConstruction { }, &frame->services(), settings, url, documentIdentifier);
     case DocumentKind::Image:
-        return ImageDocument::create(*frame, url);
+        return ImageDocument::create(frame->services(), frame->settings(), url);
 #if ENABLE(PDFJS)
     case DocumentKind::PDFJS:
         return PDFJSDocument::create(*frame, url);
@@ -261,9 +240,9 @@ Ref<Document> LocalFrameServices::createDocumentForMIMEType(DocumentKind kind, c
         return ModelDocument::create(frame, settings, url);
 #endif
     case DocumentKind::SVG:
-        return SVGDocument::create(frame, settings, url);
+        return SVGDocument::create(SVGDocument::HostConstruction { }, &frame->services(), settings, url);
     case DocumentKind::XML: {
-        auto document = XMLDocument::create(frame, settings, url);
+        auto document = XMLDocument::create(XMLDocument::HostConstruction { }, &frame->services(), settings, url);
         document->overrideMIMEType(contentType);
         return document;
     }

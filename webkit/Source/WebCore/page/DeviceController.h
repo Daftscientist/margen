@@ -37,7 +37,6 @@
 namespace WebCore {
 
 class DeviceClient;
-class LocalDOMWindow;
 class Page;
 
 class DeviceController : public Supplement<Page>, public CanMakeCheckedPtr<DeviceController> {
@@ -48,10 +47,10 @@ public:
     virtual ~DeviceController();
 
     bool hasListeners() { return !m_listeners.isEmpty(); }
-    void addDeviceEventListener(LocalDOMWindow&);
-    void removeDeviceEventListener(LocalDOMWindow&);
-    void removeAllDeviceEventListeners(LocalDOMWindow&);
-    bool NODELETE hasDeviceEventListener(LocalDOMWindow&) const;
+    void addDeviceEventListener(WindowServices&);
+    void removeDeviceEventListener(WindowServices&);
+    void removeAllDeviceEventListeners(WindowServices&);
+    bool hasDeviceEventListener(WindowServices&) const;
 
     void dispatchDeviceEvent(Event&);
     bool isActive() { return !m_listeners.isEmpty(); }
@@ -61,10 +60,6 @@ public:
     virtual RefPtr<Event> getLastEvent() { return nullptr; }
 
 private:
-    void addDeviceEventListener(WindowServices&);
-    void removeDeviceEventListener(WindowServices&);
-    void removeAllDeviceEventListeners(WindowServices&);
-    bool hasDeviceEventListener(WindowServices&) const;
     void fireDeviceEvent();
 
     HashCountedSet<RefPtr<WindowServices>> m_listeners;
