@@ -27,7 +27,6 @@
 #include "Scrollbar.h"
 
 #include "GraphicsContext.h"
-#include "LocalFrameView.h"
 #include "PlatformMouseEvent.h"
 #include "RegionContext.h"
 #include "ScrollAnimator.h"

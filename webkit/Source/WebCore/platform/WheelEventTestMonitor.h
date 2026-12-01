@@ -39,8 +39,6 @@
 
 namespace WebCore {
 
-class Page;
-
 enum class WheelEventTestMonitorDeferReason : uint16_t {
     None                                = 1 << 0,
     HandlingWheelEvent                  = 1 << 1,
@@ -57,7 +55,9 @@ enum class WheelEventTestMonitorDeferReason : uint16_t {
 
 class WheelEventTestMonitor : public ThreadSafeRefCountedAndCanMakeThreadSafeWeakPtr<WheelEventTestMonitor> {
 public:
-    WheelEventTestMonitor(Page&);
+    // scheduleRenderingUpdate asks the owner (Page) for a WheelEventMonitorCallbacks rendering update.
+    // It is only invoked on the main thread.
+    explicit WheelEventTestMonitor(Function<void()>&& scheduleRenderingUpdate);
 
     WEBCORE_EXPORT void setTestCallbackAndStartMonitoring(bool expectWheelEndOrCancel, bool expectMomentumEnd, Function<void()>&&);
     WEBCORE_EXPORT void clearAllTestDeferrals();
@@ -76,7 +76,7 @@ private:
     void scheduleCallbackCheck();
 
     Function<void()> m_completionCallback;
-    WeakRef<Page> m_page;
+    const Function<void()> m_scheduleRenderingUpdate;
 
     Lock m_lock;
     ScrollableAreaReasonMap m_deferCompletionReasons WTF_GUARDED_BY_LOCK(m_lock);

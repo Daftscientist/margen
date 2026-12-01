@@ -62,15 +62,6 @@ Ref<CookieJar> CookieJar::create(Ref<StorageSessionProvider>&& storageSessionPro
     return adoptRef(*new CookieJar(WTF::move(storageSessionProvider)));
 }
 
-IncludeSecureCookies CookieJar::shouldIncludeSecureCookies(const URL& url)
-{
-#if HAVE(LOCALHOST_TIED_TO_LOOPBACK)
-    return shouldTreatAsPotentiallyTrustworthy(url) ? IncludeSecureCookies::Yes : IncludeSecureCookies::No;
-#else
-    return url.protocolIs("https"_s) ? IncludeSecureCookies::Yes : IncludeSecureCookies::No;
-#endif
-}
-
 SameSiteInfo CookieJar::sameSiteInfo(const Document& document, IsForDOMCookieAccess isAccessForDOM)
 {
     RefPtr frame = document.frame();

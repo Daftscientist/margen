@@ -50,6 +50,7 @@ class EditingStyle;
 class HTMLFormElement;
 class LocalFrame;
 class MutableStyleProperties;
+class Page;
 class Range;
 class RenderBlock;
 class RenderObject;
@@ -333,6 +334,12 @@ private:
     Document* NODELETE document() final;
 
     Node* caretNode() final;
+
+#if ENABLE(ACCESSIBILITY_NON_BLINKING_CURSOR)
+    bool caretAnimationPrefersNonBlinkingCursor() final;
+#endif
+    void scheduleCaretAnimationRenderingUpdate() final;
+    Page* caretAnimationPage();
 
     bool dispatchSelectStart();
 

@@ -26,9 +26,7 @@
 #include "config.h"
 #include "CaretAnimator.h"
 
-#include "DocumentPage.h"
 #include "GraphicsContext.h"
-#include "PageInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -47,17 +45,9 @@ bool CaretAnimator::isBlinkingSuspended() const
 #if ENABLE(ACCESSIBILITY_NON_BLINKING_CURSOR)
 bool CaretAnimator::determinePrefersNonBlinkingCursor() const
 {
-    return page() && page()->prefersNonBlinkingCursor();
+    return m_client.caretAnimationPrefersNonBlinkingCursor();
 }
 #endif
-
-Page* CaretAnimator::page() const
-{
-    if (RefPtr document = m_client.document())
-        return document->page();
-    
-    return nullptr;
-}
 
 void CaretAnimator::stop(CaretAnimatorStopReason)
 {
@@ -77,8 +67,7 @@ void CaretAnimator::serviceCaretAnimation()
 
 void CaretAnimator::scheduleAnimation()
 {
-    if (RefPtr page = this->page())
-        page->scheduleRenderingUpdate(RenderingUpdateStep::CaretAnimation);
+    m_client.scheduleCaretAnimationRenderingUpdate();
 }
 
 void CaretAnimator::paint(GraphicsContext& context, const FloatRect& caret, const Color& color, const LayoutPoint&) const
