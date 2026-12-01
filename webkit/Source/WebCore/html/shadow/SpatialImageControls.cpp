@@ -29,12 +29,10 @@
 #include "ContainerNodeInlines.h"
 #include "DiagnosticLoggingClient.h"
 #include "DocumentEventLoop.h"
-#include "DocumentPage.h"
 #include "ElementInlines.h"
 #include "ElementRareData.h"
 #include "Event.h"
 #include "EventLoop.h"
-#include "FrameDestructionObserverInlines.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDivElement.h"
 #include "HTMLImageElement.h"
@@ -50,6 +48,12 @@
 #include "TreeScopeInlines.h"
 #include "UserAgentStyleSheets.h"
 #include <wtf/text/AtomString.h>
+
+#if ENABLE(SPATIAL_IMAGE_CONTROLS)
+// The page runtime is only used by the spatial and panorama image controls (disabled in Margen, D12).
+#include "DocumentPage.h"
+#include "FrameDestructionObserverInlines.h"
+#endif
 
 namespace WebCore {
 namespace SpatialImageControls {
