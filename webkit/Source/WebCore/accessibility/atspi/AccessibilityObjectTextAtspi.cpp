@@ -19,6 +19,7 @@
  */
 
 #include "config.h"
+#include "LocalFrameView.h"
 #include "AccessibilityObjectAtspi.h"
 
 #if USE(ATSPI)

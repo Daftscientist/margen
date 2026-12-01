@@ -142,7 +142,7 @@ public:
     typedef HashMap<String, CachedResourceHandle<CachedResource>> DocumentResourceMap;
     const DocumentResourceMap& allCachedResources() const LIFETIME_BOUND { return m_documentResources; }
 
-    void notifyFinished(const CachedResource&);
+    void notifyFinished(const CachedResource&) final;
     Vector<Ref<SVGImage>> allCachedSVGImages() const;
 
     bool autoLoadImages() const final { return m_autoLoadImages; }

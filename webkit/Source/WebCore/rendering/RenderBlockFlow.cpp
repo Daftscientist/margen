@@ -25,13 +25,11 @@
 #include "config.h"
 #include "RenderBlockFlow.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BlockStepSizing.h"
-#include "DocumentView.h"
-#include "Editor.h"
+#include "DocumentEditing.h"
 #include "ElementInlines.h"
 #include "FloatingObjects.h"
-#include "FrameSelection.h"
 #include "HTMLInputElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HitTestLocation.h"
@@ -49,7 +47,6 @@
 #include "LegacyRootInlineBox.h"
 #include "LineClampUpdater.h"
 #include "LineSelection.h"
-#include "LocalFrame.h"
 #include "Logging.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBlockInlines.h"
@@ -204,7 +201,7 @@ void RenderBlockFlow::willBeDestroyed()
             // We can't wait for RenderBox::destroy to clear the selection,
             // because by then we will have nuked the line boxes.
             if (isSelectionBorder())
-                frame().selection().setNeedsSelectionUpdate();
+                editing().setNeedsSelectionUpdate(RevealSelectionAfterUpdate::NotForced);
 
             // If we are an anonymous block, then our line boxes might have children
             // that will outlast this block. In the non-anonymous block case those
@@ -923,7 +920,7 @@ void RenderBlockFlow::layoutBlockChildren(RelayoutChildren relayoutChildren, Lay
     ASSERT(firstChild());
 
     setLogicalHeight(borderAndPaddingBefore());
-    auto* layoutState = view().frameView().layoutContext().layoutState(); 
+    auto* layoutState = view().frameView().layoutContext().layoutState();
 
     // The margin struct caches all our current margin collapsing state.
     auto marginInfo = MarginInfo { *this, MarginInfo::IgnoreScrollbarForAfterMargin::No };
@@ -1262,7 +1259,7 @@ void RenderBlockFlow::layoutBlockChild(RenderBox& child, MarginInfo& marginInfo,
     if (marginInfo.atBeforeSideOfBlock() && !child.isSelfCollapsingBlock()) {
         marginInfo.setAtBeforeSideOfBlock(false);
 
-        if (auto* layoutState = frame().view()->layoutContext().layoutState(); layoutState && layoutState->marginTrimBlockStart())
+        if (auto* layoutState = layoutContext().layoutState(); layoutState && layoutState->marginTrimBlockStart())
             layoutState->setMarginTrimBlockStart(false);
     }
     // Now place the child in the correct left position
@@ -1610,7 +1607,7 @@ LayoutUnit RenderBlockFlow::collapseMarginsWithChildInfo(RenderBox* child, Margi
             setTrimmedMarginForChild(*child, Style::MarginTrimSide::BlockEnd);
         }
     };
-    if (frame().view()->layoutContext().layoutState()->marginTrimBlockStart()) {
+    if (layoutContext().layoutState()->marginTrimBlockStart()) {
         ASSERT(marginInfo.atBeforeSideOfBlock());
         trimChildBlockMargins();
     }
@@ -3907,7 +3904,7 @@ PositionWithAffinity RenderBlockFlow::positionForPointWithInlineChildren(const L
         }
     }
 
-    bool moveCaretToBoundary = protect(protect(frame())->editor())->behavior().shouldMoveCaretToHorizontalBoundaryWhenPastTopOrBottom();
+    bool moveCaretToBoundary = editing().behavior().shouldMoveCaretToHorizontalBoundaryWhenPastTopOrBottom();
 
     if (!moveCaretToBoundary && !closestBox && lastLineBoxWithChildren) {
         // y coordinate is below last root line box, pretend we hit it
@@ -4076,7 +4073,7 @@ void RenderBlockFlow::invalidateLineLayout(InvalidationReason invalidationReason
 
     switch (invalidationReason) {
     case InvalidationReason::InternalMove:
-        if (AXObjectCache* cache = protect(document())->existingAXObjectCache())
+        if (AXNotificationSink* cache = protect(document())->axSink())
             cache->deferRecomputeIsIgnored(protect(element()).get());
         break;
     case InvalidationReason::ContentChange: {
@@ -4292,7 +4289,7 @@ RenderBlockFlow::InlineContentStatus RenderBlockFlow::markInlineContentDirtyForL
             renderer.clearNeedsLayout();
 
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-        if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+        if (CheckedPtr cache = protect(document())->axSink())
             cache->onTextRunsChanged(renderer);
 #endif
 
@@ -4423,7 +4420,7 @@ void RenderBlockFlow::layoutInlineContent(RelayoutChildren relayoutChildren, Lay
     setLogicalHeight(borderBoxLogicalHeight);
     updateRepaintTopAndBottomAfterLayout(relayoutChildren, partialRepaintRect, oldContentTopAndBottomIncludingInkOverflow, repaintLogicalTop, repaintLogicalBottom);
 
-    if (CheckedPtr cache = protect(document())->existingAXObjectCache())
+    if (CheckedPtr cache = protect(document())->axSink())
         cache->onLaidOutInlineContent(*this);
 }
 

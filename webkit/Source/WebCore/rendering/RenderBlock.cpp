@@ -25,16 +25,15 @@
 #include "config.h"
 #include "RenderBlock.h"
 
-#include "AXObjectCache.h"
+#include "AXNotificationSink.h"
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
-#include "Editor.h"
+#include "DocumentEditing.h"
 #include "Element.h"
 #include "ElementInlines.h"
 #include "EventRegion.h"
 #include "FloatQuad.h"
 #include "FontCascadeInlines.h"
-#include "FrameSelection.h"
 #include "GraphicsContext.h"
 #include "HTMLNames.h"
 #include "HTMLTextFormControlElement.h"
@@ -44,12 +43,10 @@
 #include "InlineIteratorInlineBox.h"
 #include "LayoutRepainter.h"
 #include "LayoutScope.h"
-#include "LocalFrame.h"
-#include "LocalFrameView.h"
+#include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
 #include "OutlinePainter.h"
-#include "Page.h"
 #include "PaintInfo.h"
 #include "PaintInfoInlines.h"
 #include "PositionedLayoutConstraints.h"
@@ -89,6 +86,7 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "TransformState.h"
+#include "VisibleSelection.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
@@ -1163,24 +1161,24 @@ void RenderBlock::paintCaret(PaintInfo& paintInfo, const LayoutPoint& paintOffse
 
     switch (type) {
     case CaretType::CursorCaret: {
-        auto caretPainter = frame().selection().caretRendererWithoutUpdatingLayout();
+        auto caretPainter = editing().caretRendererWithoutUpdatingLayout();
         if (!caretPainter)
             return;
 
-        bool isContentEditable = frame().selection().selection().hasEditableStyle();
+        bool isContentEditable = editing().selection().hasEditableStyle();
 
         if (shouldPaintCaret(caretPainter, isContentEditable))
-            frame().selection().paintCaret(paintInfo.context(), paintOffset);
+            editing().paintCaret(paintInfo.context(), paintOffset);
         break;
     }
     case CaretType::DragCaret: {
-        auto caretPainter = page().dragCaretController().caretRenderer();
+        auto caretPainter = editing().dragCaretRenderer();
         if (!caretPainter)
             return;
 
-        bool isContentEditable = page().dragCaretController().isContentEditable();
+        bool isContentEditable = editing().dragCaretIsContentEditable();
         if (shouldPaintCaret(caretPainter, isContentEditable))
-            page().dragCaretController().paintDragCaret(protect(frame()).ptr(), paintInfo.context(), paintOffset);
+            editing().paintDragCaret(paintInfo.context(), paintOffset);
 
         break;
     }
@@ -1279,13 +1277,13 @@ void RenderBlock::paintObject(PaintInfo& paintInfo, const LayoutPoint& paintOffs
         // though it's actually the inner text element of the control that is editable.
         // So, no need to traverse to find the inner text element in this case.
         if (!isRenderTextControl()) {
-            needsTraverseDescendants |= document->mayHaveEditableElements() && protect(page())->shouldBuildEditableRegion();
-            LOG_WITH_STREAM(EventRegions, stream << "  needs editable event region: " << (document->mayHaveEditableElements() && page().shouldBuildEditableRegion()));
+            needsTraverseDescendants |= document->mayHaveEditableElements() && viewHost().shouldBuildEditableRegion();
+            LOG_WITH_STREAM(EventRegions, stream << "  needs editable event region: " << (document->mayHaveEditableElements() && viewHost().shouldBuildEditableRegion()));
         }
 #endif
 
 #if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
-        needsTraverseDescendants |= page().shouldBuildInteractionRegions();
+        needsTraverseDescendants |= viewHost().shouldBuildInteractionRegions();
 #endif
 
         if (!needsTraverseDescendants)

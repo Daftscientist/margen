@@ -28,7 +28,6 @@
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
-#include "LocalFrame.h"
 #include "MouseEvent.h"
 #include "Node.h"
 #include "RenderBoxInlines.h"

@@ -141,7 +141,7 @@ static std::optional<FloatRect> guardRectForRegionBounds(const InteractionRegion
 
 void EventRegionContext::uniteInteractionRegions(const RenderObject& renderer, const FloatRect& layerBounds, const FloatSize& clipOffset, const std::optional<AffineTransform>& transform)
 {
-    if (!renderer.page().shouldBuildInteractionRegions())
+    if (!renderer.viewHost().shouldBuildInteractionRegions())
         return;
 
     if (auto interactionRegion = interactionRegionForRenderedRegion(renderer, layerBounds, clipOffset, transform)) {

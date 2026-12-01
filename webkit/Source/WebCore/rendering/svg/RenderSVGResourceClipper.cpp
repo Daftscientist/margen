@@ -26,7 +26,6 @@
 
 #include "ContainerNodeInlines.h"
 #include "ElementIterator.h"
-#include "Frame.h"
 #include "FrameView.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"

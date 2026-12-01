@@ -25,5 +25,6 @@ public:
     void removeRequestFromSessionCaches(ScriptExecutionContext&, const ResourceRequest&) final;
     String sanitizeMarkup(const String&, Document*, MSOListQuirks, NOESCAPE const Function<void(DocumentFragment&)>&, NOESCAPE const Function<void(Element&)>&) final;
     std::unique_ptr<PasteboardContext> createPasteboardContext(std::optional<PageIdentifier>) final;
+    void updateStyleForAllPagesAfterGlobalChangeInEnvironment() final;
 };
 }

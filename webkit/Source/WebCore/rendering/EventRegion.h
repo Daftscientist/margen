@@ -30,7 +30,9 @@
 #include <WebCore/FloatRoundedRect.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/IntRectHash.h>
+#if ENABLE(INTERACTION_REGIONS_IN_EVENT_REGION)
 #include <WebCore/InteractionRegion.h>
+#endif
 #include <WebCore/NodeIdentifier.h>
 #include <WebCore/Region.h>
 #include <WebCore/RegionContext.h>

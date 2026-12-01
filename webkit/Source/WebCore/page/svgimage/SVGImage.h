@@ -48,7 +48,7 @@ public:
     WEBCORE_EXPORT static void tryCreateFromData(std::span<const uint8_t>, CompletionHandler<void(RefPtr<SVGImage>&&)>&&);
     WEBCORE_EXPORT static bool isDataDecodable(const Settings&, std::span<const uint8_t>);
 
-    RenderReplaced* embeddedSVGRoot() const;
+    RenderReplaced* embeddedSVGRoot() const final;
     LocalFrameView* NODELETE frameView() const;
 
     bool NODELETE isSVGImage() const final { return true; }
@@ -61,6 +61,7 @@ public:
 
     bool hasIntrinsicWidth() const final;
     bool hasIntrinsicHeight() const final;
+    bool isDimensionless() const final;
     bool hasRelativeWidth() const final;
     bool hasRelativeHeight() const final;
 
@@ -72,7 +73,7 @@ public:
     void resetAnimation() final;
     bool isAnimating() const final;
 
-    void scheduleStartAnimation();
+    void scheduleStartAnimation() final;
 
     SVGDocument* svgDocument() const final;
     RefPtr<Image> createForContainer(const FloatSize&, float, const URL&) final;

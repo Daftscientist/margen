@@ -27,15 +27,13 @@
 #include "config.h"
 #include "RenderTreeBuilder.h"
 
-#include "AXObjectCache.h"
-#include "DocumentView.h"
-#include "FrameSelection.h"
+#include "AXNotificationSink.h"
+#include "DocumentEditing.h"
 #include "LayoutIntegrationLineLayout.h"
 #include "LegacyRenderSVGContainer.h"
 #include "LegacyRenderSVGRoot.h"
-#include "LocalFrame.h"
 #include "NodeInlines.h"
-#include "LocalFrameViewInlines.h"
+#include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBlockInlines.h"
@@ -497,7 +495,7 @@ void RenderTreeBuilder::attachToRenderElementInternal(RenderElement& parent, Ren
             parent.setChildNeedsLayout();
     }
 
-    if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = parent.document().axObjectCache())
+    if (SUPPRESS_UNCOUNTED_ARG CheckedPtr cache = parent.document().ensureAXSink())
         cache->childrenChanged(parent, newChild);
 
     if (parent.hasOutlineAutoAncestor() || parent.outlineStyleForRepaint().outlineStyle() == OutlineStyle::Auto)
@@ -1031,7 +1029,7 @@ RenderPtr<RenderObject> RenderTreeBuilder::detachFromRenderElement(RenderElement
     // and the code running here would force an untimely rebuilding, leaving |child| dangling.
     auto childToTake = parent.detachRendererInternal(child);
 
-    if (AXObjectCache* cache = protect(parent.document())->existingAXObjectCache())
+    if (AXNotificationSink* cache = protect(parent.document())->axSink())
         cache->childrenChanged(parent);
 
     return childToTake;
