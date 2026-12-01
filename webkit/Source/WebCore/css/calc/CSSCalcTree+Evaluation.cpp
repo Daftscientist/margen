@@ -25,19 +25,13 @@
 #include "config.h"
 #include "CSSCalcTree+Evaluation.h"
 
-#include "AnchorPositionEvaluator.h"
 #include "CSSCalcExecutor.h"
-#include "CSSCalcRandomCachingKey.h"
 #include "CSSCalcSymbolTable.h"
 #include "CSSCalcTree+Mappings.h"
 #include "CSSCalcTree+Simplification.h"
 #include "CSSCalcTree.h"
 #include "CSSCalcType.h"
-#include "CSSUnevaluatedCalc.h"
-#include "StyleBuilderState.h"
-#include "StyleComputedStyle.h"
-#include "StyleCustomIdent.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
+#include "CSSToLengthConversionData.h"
 
 namespace WebCore {
 namespace CSSCalc {
@@ -157,22 +151,16 @@ std::optional<double> evaluate(const Symbol& root, const EvaluationOptions& opti
 
 std::optional<double> evaluate(const SiblingCount&, const EvaluationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
-    if (!options.conversionData->styleBuilderState()->element())
-        return { };
-
-    return protect(options.conversionData->styleBuilderState())->siblingCount();
+    return options.conversionData->context()->siblingCount();
 }
 
 std::optional<double> evaluate(const SiblingIndex&, const EvaluationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
-    if (!options.conversionData->styleBuilderState()->element())
-        return { };
-
-    return protect(options.conversionData->styleBuilderState())->siblingIndex();
+    return options.conversionData->context()->siblingIndex();
 }
 
 std::optional<double> evaluate(const IndirectNode<Sum>& root, const EvaluationOptions& options)
@@ -235,31 +223,9 @@ std::optional<double> evaluate(const IndirectNode<Tan>& root, const EvaluationOp
     return evaluateTrig(root, options);
 }
 
-std::optional<double> resolveRandomBaseValue(const Random::Sharing& sharing, Style::BuilderState& builderState)
-{
-    return WTF::switchOn(sharing,
-        [&](const Random::SharingOptions& sharingOptions) -> std::optional<double> {
-            if (sharingOptions.elementScoped.has_value() && !builderState.element())
-                return { };
-
-            return WTF::switchOn(sharingOptions.identifier,
-                [&](const Random::SharingOptions::Auto& autoValue) {
-                    return builderState.lookupCSSRandomBaseValue(autoValue, sharingOptions.elementScoped);
-                },
-                [&](const CSS::CustomIdent& customIdent) {
-                    return builderState.lookupCSSRandomBaseValue(Style::toStyle(customIdent, builderState), sharingOptions.elementScoped);
-                }
-            );
-        },
-        [&](const Random::SharingFixed& sharingFixed) -> std::optional<double> {
-            return Style::toStyle(sharingFixed.value, builderState).value;
-        }
-    );
-}
-
 std::optional<double> evaluate(const IndirectNode<Random>& root, const EvaluationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
 
     auto min = evaluate(root->min, options);
@@ -274,9 +240,7 @@ std::optional<double> evaluate(const IndirectNode<Random>& root, const Evaluatio
     if (!step)
         return { };
 
-    CheckedPtr builderState = options.conversionData->styleBuilderState();
-
-    auto randomBaseValue = resolveRandomBaseValue(root->sharing, *builderState);
+    auto randomBaseValue = options.conversionData->context()->randomBaseValue(root->sharing);
     if (!randomBaseValue)
         return { };
 
@@ -285,10 +249,8 @@ std::optional<double> evaluate(const IndirectNode<Random>& root, const Evaluatio
 
 std::optional<double> evaluate(const IndirectNode<CalcMix>& root, const EvaluationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
-
-    CheckedPtr builderState = options.conversionData->styleBuilderState();
 
     unsigned numberOfOmittedWeights = 0;
     double total = 0.0;
@@ -306,7 +268,7 @@ std::optional<double> evaluate(const IndirectNode<CalcMix>& root, const Evaluati
 
         std::optional<double> weight;
         if (item.weight) {
-            weight = Style::toStyle(*item.weight, *builderState).value;
+            weight = options.conversionData->context()->resolveCalcMixWeight(*item.weight);
             total += *weight;
         } else
             ++numberOfOmittedWeights;
@@ -324,7 +286,7 @@ std::optional<double> evaluate(const IndirectNode<CalcMix>& root, const Evaluati
 
 std::optional<double> evaluate(const IndirectNode<Anchor>& anchor, const EvaluationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
 
     auto result = evaluateWithoutFallback(*anchor, options);
@@ -336,33 +298,23 @@ std::optional<double> evaluate(const IndirectNode<Anchor>& anchor, const Evaluat
         result = evaluate(*anchor->fallback, options);
 
     if (!result)
-        options.conversionData->styleBuilderState()->setCurrentPropertyInvalidAtComputedValueTime();
+        options.conversionData->context()->setCurrentPropertyInvalidAtComputedValueTime();
 
     return result;
 }
 
 std::optional<double> evaluate(const IndirectNode<AnchorSize>& anchorSize, const EvaluationOptions& options)
 {
-    if (!options.conversionData || !options.conversionData->styleBuilderState())
+    if (!options.conversionData || !options.conversionData->context() || !options.conversionData->context()->hasBuilderState())
         return { };
 
-    CheckedPtr builderState = options.conversionData->styleBuilderState();
-
-    std::optional<Style::ScopedName> anchorSizeScopedName;
-    if (anchorSize->elementName) {
-        anchorSizeScopedName = Style::ScopedName {
-            .name = Style::toStyle(*anchorSize->elementName, *builderState).value,
-            .scopeOrdinal = builderState->styleScopeOrdinal()
-        };
-    }
-
-    auto result = Style::AnchorPositionEvaluator::evaluateSize(*builderState, anchorSizeScopedName, anchorSize->dimension);
+    auto result = options.conversionData->context()->evaluateAnchorSize(*anchorSize, options);
 
     if (!result && anchorSize->fallback)
         result = evaluate(*anchorSize->fallback, options);
 
     if (!result)
-        options.conversionData->styleBuilderState()->setCurrentPropertyInvalidAtComputedValueTime();
+        options.conversionData->context()->setCurrentPropertyInvalidAtComputedValueTime();
 
     return result;
 }
@@ -384,26 +336,7 @@ std::optional<double> evaluateDouble(const Child& child, const EvaluationOptions
 
 std::optional<double> evaluateWithoutFallback(const Anchor& anchor, const EvaluationOptions& options)
 {
-    CheckedPtr builderState = options.conversionData->styleBuilderState();
-
-    auto side = WTF::switchOn(anchor.side,
-        [&](const Child& percentage) -> Style::AnchorPositionEvaluator::Side {
-            return evaluate(percentage, options).value_or(0) / 100;
-        },
-        [&](CSSValueID sideID) -> Style::AnchorPositionEvaluator::Side {
-            return sideID;
-        }
-    );
-
-    std::optional<Style::ScopedName> anchorScopedName;
-    if (anchor.elementName) {
-        anchorScopedName = Style::ScopedName {
-            .name = Style::toStyle(*anchor.elementName, *builderState).value,
-            .scopeOrdinal = builderState->styleScopeOrdinal()
-        };
-    }
-
-    return Style::AnchorPositionEvaluator::evaluate(*builderState, anchorScopedName, side);
+    return options.conversionData->context()->evaluateAnchor(anchor, options);
 }
 
 } // namespace CSSCalc

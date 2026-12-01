@@ -31,6 +31,7 @@
 #include "MediaQuery.h"
 #include "MediaQueryFeatures.h"
 #include "RenderView.h"
+#include "StyleResolutionContexts.h"
 #include "StyleFontSizeFunctions.h"
 
 namespace WebCore {
@@ -80,7 +81,12 @@ bool MediaQueryEvaluator::evaluate(const MediaQuery& query) const
         if (!document->frameView() || !document->documentElement())
             return EvaluationResult::Unknown;
 
-        FeatureEvaluationContext context { *document, { document->initialStyle(), &document->initialStyle(), &document->initialStyle(), document->renderView(), nullptr, CSS::RangeZoomOptions::Unzoomed }, nullptr };
+        // Preserve the left-to-right reads of the original braced construction.
+        const auto& style = document->initialStyle();
+        const auto* rootStyle = &document->initialStyle();
+        const auto* parentStyle = &document->initialStyle();
+        const auto* renderView = document->renderView();
+        FeatureEvaluationContext context { *document, Style::conversionDataForStyle(style, rootStyle, parentStyle, renderView, nullptr, CSS::RangeZoomOptions::Unzoomed), nullptr };
         return evaluateCondition(*query.condition, context);
     }();
 

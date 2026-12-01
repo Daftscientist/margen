@@ -33,21 +33,15 @@
 
 #include <WebCore/CSSPrimitiveNumericRange.h>
 #include <WebCore/CSSPropertyNames.h>
-#include <WebCore/Element.h>
+#include <WebCore/CSSResolutionContext.h>
 #include <optional>
 #include <wtf/Assertions.h>
+#include <wtf/CheckedPtr.h>
+#include <wtf/RefPtr.h>
 
 namespace WebCore {
 
-class Element;
 class FloatSize;
-class FontCascade;
-class RenderView;
-
-namespace Style {
-class BuilderState;
-class ComputedStyle;
-}
 
 class CSSToLengthConversionData {
 public:
@@ -55,30 +49,17 @@ public:
     CSSToLengthConversionData(const CSSToLengthConversionData&);
     CSSToLengthConversionData(CSSToLengthConversionData&&);
 
-    // This is used during style building. The 'zoom' property is taken into account.
-    CSSToLengthConversionData(const Style::ComputedStyle&, Style::BuilderState&);
-    // This constructor ignores the `zoom` property.
-    CSSToLengthConversionData(const Style::ComputedStyle&, const Style::ComputedStyle* rootStyle, const Style::ComputedStyle* parentStyle, const RenderView*, const Element* elementForContainerUnitResolution = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
-
-    // Used for resolutions that don't take place during normal style resolution.
-    static std::optional<CSSToLengthConversionData> tryCreateForNonStyleBuildingResolution(Element&);
-    static std::optional<CSSToLengthConversionData> tryCreateForNonStyleBuildingResolution(Element*);
+    explicit CSSToLengthConversionData(const CSSResolutionContext&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
+    CSSToLengthConversionData(const CSSResolutionContext&, Ref<const RefCountedCSSResolutionContext>&&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
 
     WEBCORE_EXPORT ~CSSToLengthConversionData();
 
-    const Style::ComputedStyle* style() const { return m_style; }
-    const Style::ComputedStyle* rootStyle() const { return m_rootStyle; }
-    const Style::ComputedStyle* parentStyle() const { return m_parentStyle; }
     float NODELETE zoom() const;
     CSS::RangeZoomOptions rangeZoomOption() const { return m_rangeZoomOption; }
     bool computingFontSize() const { return m_propertyToCompute == CSSPropertyFontSize; }
     bool computingLineHeight() const { return m_propertyToCompute == CSSPropertyLineHeight; }
     CSSPropertyID propertyToCompute() const { return m_propertyToCompute.value_or(CSSPropertyInvalid); }
     bool NODELETE evaluationTimeZoomEnabled() const;
-    const RenderView* renderView() const { return m_renderView; }
-    const Element* elementForContainerUnitResolution() const { return m_elementForContainerUnitResolution.get(); }
-
-    const FontCascade& NODELETE fontCascadeForFontUnits() const;
 
     FloatSize defaultViewportFactor() const;
     FloatSize smallViewportFactor() const;
@@ -112,17 +93,14 @@ public:
 
     void NODELETE setUsesContainerUnits() const;
 
-    Style::BuilderState* styleBuilderState() const { return m_styleBuilderState.get(); }
+    const CSSResolutionContext* context() const { return m_context.get(); }
 
 private:
-    const Style::ComputedStyle* m_style { nullptr };
-    const Style::ComputedStyle* m_rootStyle { nullptr };
-    const Style::ComputedStyle* m_parentStyle { nullptr };
-    const RenderView* m_renderView { nullptr };
-    RefPtr<const Element> m_elementForContainerUnitResolution;
+    // Clear the checked view before the last owning reference is released.
+    RefPtr<const RefCountedCSSResolutionContext> m_owner;
+    CheckedPtr<const CSSResolutionContext> m_context;
     std::optional<float> m_zoom;
     std::optional<CSSPropertyID> m_propertyToCompute;
-    CheckedPtr<Style::BuilderState> m_styleBuilderState;
     CSS::RangeZoomOptions m_rangeZoomOption { CSS::RangeZoomOptions::Default };
 };
 
