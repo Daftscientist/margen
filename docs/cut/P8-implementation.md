@@ -71,3 +71,59 @@ Verification on the merged code, with `~/g1env.sh`:
 - Include reports before/after this update: 207 objects / 8,160 violations in both (`build/p8-update-includes-{before,after}.log`). This is still the integrated G1 include gate, RED pending remaining packages/Z.
 - All merged operations retained across the nine checked interface/adapter headers; no source reference to `belongsToPage` remains. Whitespace checks pass; golden lists, test scripts/harnesses and build manifests unchanged relative to the merged base.
 - No required build or test remains running. No rebase, force-push or PR merge.
+
+## PR #6 review corrections (2026-11-30)
+
+All sites were compared with `a91b5934`; the lead's decisions in
+`~/briefs/pr6-decisions.md` govern these corrections.
+
+- Vimeo reads `documentLoader()->response()` through
+  `currentDocumentResponse()`; `mainResourceResponse()` remains provisional-aware.
+- Autoplay calls `Document::mainFrameDocument()` and retains the original
+  `Document::loader()` current-document check. The Mac helper still had a live
+  per-document-autoplay caller, contrary to the review's dead-code premise.
+  That caller now uses an inverted fact; both concrete loader helpers and the
+  Mac-only runtime-include condition are removed.
+- Frame/loader guards use `boundHost()`; page guards use `pageHost()`.
+  Link preloading also retains the loader's current-document rejection.
+  The living-render-tree image-cache lookup keeps its valid host guard.
+- Root event-target detection uses a pure local-window type predicate, including
+  windows without a document or execution context.
+- Observer roots inspect the main browsing context's locality separately from
+  its nullable content document, including after page detach. Target views are
+  retained in a `RefPtr<LocalFrameViewBase>`, null-checked, and called directly.
+- Shared `FrameViewServices::pageScaleFactor()` again has its original non-null
+  Page precondition. A separate optional scale fact preserves the observer's
+  old page-presence guard.
+- Screen and VisualViewport retain their original weak window identity and use
+  WindowServices projections of the original window/document/frame lookups.
+  Screen still handles a frame with no current document. In `a91b5934`,
+  LocalDOMWindowProperty is **not** a LocalDOMWindowObserver: its constructor
+  only stores a weak window, `window()` returns it, and `frame()` calls that
+  window's `frame()`. It has no suspension/reset hooks. Adding new nulling
+  hooks would change that original behavior. The projections preserve those
+  exact lookups across suspension, resume, destruction and detach, instead of
+  inferring property validity from `Document::host()`.
+- Frame.cpp is own-header-first; EventSender uses the neighboring
+  `<WebCore/DocumentHost.h>` spelling. P7 should retain its complete EventSender
+  version when merging; P8 adds no second association operation.
+- Staging Page factory declarations live in the page provider header, and the
+  sole external caller includes that header. The null provider bootstraps the
+  runtime sanitizer lazily before the first Page, so first-use sanitization
+  keeps staging-page construction, callbacks and output. A DOM-only build
+  without a runtime sanitizer fails explicitly instead of silently erasing input.
+
+Published history is retained, per the lead: `1933528d` and `51baf825`
+are a non-bisectable pair; the former alone has a duplicate sanitizer factory
+definition and ambiguous overload. No rebase or force-push repairs that history.
+The SecurityOriginData factory relocation in `60971b27` preserves the old
+null-frame/null-origin results and origin-data lookup; the shared scale fallback
+introduced there is corrected above. The old EventSender P0b ownership residue
+is recorded in history; the final include and P2 association are correct.
+
+Review-fix P0b commits: `01fb99cb`, `882fedcd`, `e643dc01`,
+`afe30283`, `3932aa98`, `5a00bc4a`. The locality-only operation in
+the first is superseded by `mainFrameContext()` in `e643dc01`, which also
+preserves the original lookup when no Page is attached. Each interface addition
+includes its adapter, with independent translation-unit syntax evidence in
+`build/pr6-*.log`. No published history was rewritten.
