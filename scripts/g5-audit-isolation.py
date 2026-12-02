@@ -3,10 +3,10 @@
 # Copyright (c) 2026 Margen contributors
 """G5 native-crate isolation audit (rendertree, boxlayout).
 
-Wraps scripts/check-isolation.sh, which uses fixed /tmp paths and scans a
-bounded set of cached binaries. This audit serializes it with a machine-wide
-lock, accepts only test binaries produced by this run for the requested crate,
-requires a nonzero passing test count, and records the artifacts' hashes so
+Builds/tests a copied workspace with no engine tree, under the isolation lock.
+Cargo JSON identifies every current test executable, including fresh cached
+artifacts. Direct scans cover defined and unresolved symbols in every binary,
+require nonzero passing tests, and record input, binary and archive hashes so
 g5-gate.sh rejects a stale or unrelated binary. It also checks the one-way
 boxlayout -> rendertree dependency and that no build script reaches the
 webkit tree, an engine build directory, libWebCore or a raster backend.
@@ -17,6 +17,8 @@ Writes build/closure/g5/isolation-<crate>.json. Exit 0 pass, 1 fail, 2 error.
 import fcntl
 import hashlib
 import json
+import os
+import shutil
 import re
 import subprocess
 import sys
@@ -27,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / 'docs/cut/g5'
 OUT = ROOT / 'build/closure/g5'
 TARGET = Path('/tmp/margen-isolation-target')
+SOURCE = Path('/tmp/margen-isolation-src')
 LOCK = Path('/tmp/margen-isolation.lock')
 CRATES = {'rendertree', 'boxlayout'}
 COMPOSE = r'WebCore::(Style::(TreeResolver|Resolver|Builder|BuilderState)|RenderTreeUpdater|StyleImageRenderer)'
@@ -97,11 +100,110 @@ def inspect_artifacts(binaries, forbidden):
     return artifacts, reports
 
 
+def input_fingerprint(deps, root=ROOT):
+    files = [root / p for p in ('Cargo.toml', 'Cargo.lock', '.cargo/config.toml')]
+    for crate in deps:
+        files += sorted(p for p in (root / 'crates' / crate).rglob('*')
+                        if p.is_file() and not {'target', '.git'} & set(p.parts))
+    return {str(p.relative_to(root)): sha(p) for p in files if p.is_file()}
+
+
+def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolchain_root=None):
+    """Cargo identifies the exact current binaries, including fresh cache hits."""
+    toolchain_root = toolchain_root or root
+    cargo_home = toolchain_root / 'third_party/rust/cargo'
+    cargo = cargo_home / 'bin/cargo'
+    env = dict(os.environ, CARGO_HOME=str(cargo_home),
+               PATH=str(cargo_home / 'bin') + os.pathsep + os.environ.get('PATH', ''),
+               RUSTUP_HOME=str(toolchain_root / 'third_party/rust/rustup'),
+               CARGO_TARGET_DIR=str(target))
+    shutil.rmtree(source, ignore_errors=True)
+    (source / 'crates').mkdir(parents=True)
+    (source / '.cargo').mkdir()
+    try:
+        for dep in deps:
+            shutil.copytree(root / 'crates' / dep, source / 'crates' / dep,
+                            ignore=shutil.ignore_patterns('target', '.git'))
+        for name in ('Cargo.lock', '.cargo/config.toml'):
+            if (root / name).is_file():
+                shutil.copy2(root / name, source / name)
+        workspace = (root / 'Cargo.toml').read_text()
+        package = re.search(r'(?ms)^\[workspace.package\]\n.*?(?=^\[|\Z)', workspace)
+        (source / 'Cargo.toml').write_text('[workspace]\nresolver = "2"\nmembers = '
+            + json.dumps(['crates/' + dep for dep in deps]) + '\n'
+            + (package[0] if package else '') + '\n[profile.release]\ndebug = false\nlto = false\n')
+        metadata = subprocess.run([cargo, 'metadata', '--format-version=1', '--no-deps'],
+                                  cwd=source, env=env, text=True, capture_output=True, check=True)
+        packages = json.loads(metadata.stdout)['packages']
+        expected = (source / 'crates' / crate / 'Cargo.toml').resolve()
+        package_id = next(p['id'] for p in packages if Path(p['manifest_path']).resolve() == expected)
+        package_names = {p['id']: Path(p['manifest_path']).parent.name for p in packages}
+        result = subprocess.run([cargo, 'test', '--release', '-p', crate,
+                                 '-j', os.environ.get('JOBS', '3'), '--message-format=json'],
+                                cwd=source, env=env, text=True, capture_output=True)
+        messages, text_lines = [], []
+        for line in result.stdout.splitlines():
+            try:
+                message = json.loads(line)
+            except json.JSONDecodeError:
+                text_lines.append(line)
+            else:
+                if isinstance(message, dict) and 'reason' in message:
+                    messages.append(message)
+                else:
+                    text_lines.append(line)
+        output = '\n'.join(text_lines) + '\n' + result.stderr
+        if result.returncode or not any(m.get('reason') == 'build-finished' and m.get('success') for m in messages):
+            raise ValueError('isolated Cargo build/tests failed: ' + output[-5000:])
+        artifacts = [m for m in messages if m.get('reason') == 'compiler-artifact'
+                     and m.get('package_id') == package_id and m.get('profile', {}).get('test')
+                     and m.get('executable')]
+        if not artifacts:
+            raise ValueError('Cargo reported no current test executable for ' + crate)
+        binaries = sorted({Path(m['executable']).resolve() for m in artifacts})
+        for binary in binaries:
+            if not binary.is_relative_to(target.resolve()) or not binary.is_file():
+                raise ValueError('invalid current Cargo executable: ' + str(binary))
+        archives = {}
+        for message in messages:
+            owner = package_names.get(message.get('package_id'))
+            if not owner:
+                continue
+            if message.get('reason') == 'compiler-artifact' and not message.get('profile', {}).get('test'):
+                for name in message.get('filenames', []):
+                    path = Path(name)
+                    if path.suffix in {'.a', '.rlib'}:
+                        archives[str(path.resolve())] = owner
+            if message.get('reason') == 'build-script-executed':
+                lines = json.dumps({k: message.get(k) for k in ('linked_libs', 'linked_paths')})
+                if UPPER_BUILD.search(lines):
+                    raise ValueError('forbidden emitted native link directive: ' + lines)
+                paths = [Path(p.removeprefix('native=')) for p in message.get('linked_paths', [])
+                         if not re.match(r'^(dependency|framework|crate)=', p)]
+                for lib in message.get('linked_libs', []):
+                    if lib.startswith(('dylib=', 'framework=')):
+                        continue
+                    name = lib.split('=', 1)[-1]
+                    matches = {str((path / ('lib' + name + '.a')).resolve()) for path in paths
+                               if (path / ('lib' + name + '.a')).is_file()}
+                    if lib.startswith('static') and not matches:
+                        raise ValueError('missing current native archive for ' + lib)
+                    archives.update({path: owner for path in matches})
+        if any(not Path(p).is_relative_to(target.resolve()) for p in archives):
+            raise ValueError('native archive is outside the isolated target directory')
+        return binaries, archives, artifacts, output
+    finally:
+        shutil.rmtree(source, ignore_errors=True)
+
+
 def audit(crate):
     if crate not in CRATES:
         raise ValueError('not a G5 crate: ' + crate)
     deps = closure(crate)
     problems = []
+    upper_deps = {'paintlist', 'pixpaint', 'pagerun', 'docshot', 'pageview', 'hostbridge', 'margen'} & set(deps)
+    if upper_deps:
+        problems.append('upper-stage Cargo dependencies: ' + ', '.join(sorted(upper_deps)))
     if 'boxlayout' in deps[1:] and crate == 'rendertree':
         problems.append('rendertree depends on boxlayout (must be one-way boxlayout -> rendertree)')
     if crate == 'boxlayout' and 'rendertree' not in deps:
@@ -118,19 +220,12 @@ def audit(crate):
     LOCK.touch(exist_ok=True)
     with LOCK.open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        start = time.time()
-        p = subprocess.run(['bash', ROOT / 'scripts/check-isolation.sh', crate, rx] + deps[1:],
-                           cwd=ROOT, text=True, capture_output=True)
-        output = p.stdout + p.stderr
-        prefix = crate.replace('-', '_') + '-'
-        bins = sorted(b for b in TARGET.glob('release/deps/*') if b.name.startswith(prefix)
-                      and b.is_file() and b.stat().st_mode & 0o100 and b.stat().st_mtime >= start - 1
-                      and not b.suffix)
-        try:
-            artifacts, inspections = inspect_artifacts(bins, rx)
-        except ValueError as error:
-            artifacts, inspections = {}, {}
-            problems.append(str(error))
+        inputs = input_fingerprint(deps)
+        bins, archive_owners, cargo_artifacts, output = isolated_build(crate, deps)
+        artifacts, inspections = inspect_artifacts(bins, rx)
+        archive_sha256 = {p: sha(Path(p)) for p in archive_owners}
+        if inputs != input_fingerprint(deps):
+            raise ValueError('crate inputs changed during isolated build/audit')
         deps_report = ''
         if artifacts:
             d = subprocess.run(['bash', ROOT / 'scripts/g5-list-deps.sh', '--crate', crate] + list(artifacts),
@@ -141,18 +236,17 @@ def audit(crate):
             if re.search(r'libWebCore|libskia|libSkia', deps_report):
                 problems.append('engine/raster library linked')
     passed_tests = sum(int(n) for n in re.findall(r'test result: ok\. (\d+) passed', output))
-    if p.returncode or f'ISOLATION OK ({crate})' not in output:
-        problems.append('check-isolation.sh did not report ISOLATION OK')
     if re.search(r'test result: FAILED|^error', output, re.M):
         problems.append('isolated build or tests failed')
     if not passed_tests:
         problems.append('zero passing tests (an empty wrapper is not evidence)')
     if not artifacts:
-        problems.append('no current test binary for this crate was produced by this run')
+        problems.append('no current Cargo test binary was inspected')
     head = subprocess.run(['git', '-C', ROOT, 'rev-parse', 'HEAD'], text=True, capture_output=True).stdout.strip()
     result = {'crate': crate, 'head': head, 'dependencies': deps[1:], 'passed': not problems,
               'problems': problems, 'tests_passed': passed_tests, 'artifact_sha256': artifacts,
-              'inspections': inspections, 'check_isolation_output': output[-6000:], 'deps_report': deps_report[-6000:]}
+              'inputs': inputs, 'archive_sha256': archive_sha256, 'archive_owners': archive_owners,
+              'cargo_artifacts': cargo_artifacts, 'inspections': inspections, 'check_isolation_output': output[-6000:], 'deps_report': deps_report[-6000:]}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f'isolation-{crate}.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
     print(f"G5 isolation {crate}: {'OK' if not problems else 'FAILED: ' + '; '.join(problems)}; "
@@ -204,7 +298,27 @@ int main() { return WebCore::pageProbe ? WebCore::pageProbe() : 0; }
             pass
         else:
             raise AssertionError('uninspectable binary passed')
-    print('G5 isolation self-test GREEN: all artifacts, forbidden binary beyond 20, unresolved symbols, inspection errors')
+
+    # Real Cargo metadata and execution prove cache hits are current evidence.
+    with tempfile.TemporaryDirectory(prefix='g5-cargo-cache-test-') as tmp:
+        tmp = Path(tmp)
+        root, source, target = tmp / 'root', tmp / 'isolated', tmp / 'target'
+        crate = root / 'crates/rendertree'
+        (crate / 'src').mkdir(parents=True)
+        (root / 'Cargo.toml').write_text('[workspace]\nresolver = "2"\nmembers = ["crates/rendertree"]\n')
+        (crate / 'Cargo.toml').write_text('[package]\nname = "rendertree"\nversion = "0.0.1"\nedition = "2021"\n')
+        (crate / 'src/lib.rs').write_text('#[test] fn cache_fixture() { assert_eq!(2 + 2, 4); }\n')
+        bins, archives, metadata, output = isolated_build('rendertree', ['rendertree'], root, source, target, ROOT)
+        first, _ = inspect_artifacts(bins, r'WebCore::Page')
+        assert 'test result: ok. 1 passed' in output
+        times = {str(p): p.stat().st_mtime_ns for p in bins}
+        bins, archives, metadata, output = isolated_build('rendertree', ['rendertree'], root, source, target, ROOT)
+        second, _ = inspect_artifacts(bins, r'WebCore::Page')
+        assert first == second and times == {str(p): p.stat().st_mtime_ns for p in bins}
+        assert all(m.get('fresh') for m in metadata), metadata
+        assert 'test result: ok. 1 passed' in output
+        assert not source.exists(), 'isolated source cleanup failed'
+    print('G5 isolation self-test GREEN: all artifacts, forbidden binary beyond 20, unresolved symbols, inspection errors, two consecutive Cargo audits accept unchanged cached artifacts')
 
 
 def main():
@@ -216,7 +330,7 @@ def main():
         return 2
     try:
         return audit(sys.argv[1])
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, subprocess.SubprocessError, StopIteration) as error:
         print('ERROR: ' + str(error), file=sys.stderr)
         return 2
 

@@ -27,6 +27,7 @@ flock 9
 # Fail-closed tooling checks first: empty/forbidden roots, initializer edges,
 # seam cap, stale graph, mixed unified inputs, upper files in manifests.
 python3 scripts/g5-native-includes.py --self-test
+python3 scripts/g5-audit-isolation.py --self-test
 
 # Native crates (N1/N2) are audited from their current artifacts before the
 # link gate reads those audits. Absent crates leave strict mode RED.
