@@ -26,7 +26,9 @@
 #include "TextDocument.h"
 
 #include "CSSTokenizerInputStream.h"
-#include "TextDocumentParser.h"
+#include "DOMLayerRegistry.h"
+#include "DOMMarkupLayer.h"
+#include "DocumentParser.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -42,7 +44,7 @@ TextDocument::TextDocument(HostConstruction tag, DocumentHost* host, const Setti
 
 Ref<DocumentParser> TextDocument::createParser()
 {
-    return TextDocumentParser::create(*this);
+    return DOMLayerRegistry::markup().createTextParser(*this);
 }
 
 }
