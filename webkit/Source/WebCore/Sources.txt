@@ -868,6 +868,7 @@ html/parser/HTMLParserScheduler.cpp
 html/parser/HTMLSrcsetParser.cpp
 html/parser/HTMLTokenizer.cpp
 html/parser/HTMLTreeBuilder.cpp
+html/parser/MarkupLayer.cpp
 html/parser/TextDocumentParser.cpp
 html/shadow/AutoFillButtonElement.cpp
 html/shadow/DataListButtonElement.cpp @header:RenderStyleGetters @cost:5
