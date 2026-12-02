@@ -25,6 +25,8 @@
  */
 
 #include "config.h"
+
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "LocalFrameView.h"
 
 #include "AXObjectCache.h"
@@ -3644,7 +3646,7 @@ void LocalFrameView::performPostLayoutTasks()
 void LocalFrameView::updateAnchorPositionedAfterScroll()
 {
     if (CheckedPtr view = renderView())
-        Style::AnchorPositionEvaluator::updateScrollAdjustments(*view);
+        G4AnchorScrollSnapshots::updateScrollAdjustments(*view);
 }
 
 IntSize LocalFrameView::sizeForResizeEvent() const

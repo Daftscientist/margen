@@ -53,7 +53,7 @@
 #include "FrameViewHost.h"
 #include "ScrollingNodeRegistry.h"
 
-#include "AnchorPositionEvaluator.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
 #include "ElementInlines.h"
@@ -1988,7 +1988,7 @@ float RenderLayerScrollableArea::deviceScaleFactor() const
 
 void RenderLayerScrollableArea::updateAnchorPositionedAfterScroll()
 {
-    Style::AnchorPositionEvaluator::updateScrollAdjustments(m_layer.renderer().view());
+    G4AnchorScrollSnapshots::updateScrollAdjustments(m_layer.renderer().view());
 }
 
 std::optional<FrameIdentifier> RenderLayerScrollableArea::rootFrameID() const
