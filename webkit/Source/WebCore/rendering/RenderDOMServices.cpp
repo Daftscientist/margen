@@ -2,3 +2,815 @@
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
 #include "RenderDOMServices.h"
+
+#include "CaretPosition.h"
+#include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRect.h"
+#include "DOMRectList.h"
+#include "Document.h"
+#include "DocumentInlines.h"
+#include "Element.h"
+#include "ElementInlines.h"
+#include "HTMLBodyElement.h"
+#include "HTMLOptGroupElement.h"
+#include "HTMLOptionElement.h"
+#include "HTMLSelectElement.h"
+#include "HitTestRequest.h"
+#include "HitTestResult.h"
+#include "LocalFrameViewBase.h"
+#include "NodeInlines.h"
+#include "GeometryUtilities.h"
+#include "PlatformRenderTheme.h"
+#include "PseudoElement.h"
+#include "Range.h"
+#include "RenderBoxInlines.h"
+#include "RenderBoxModelObjectInlines.h"
+#include "RenderElementInlines.h"
+#include "RenderElementStyleInlines.h"
+#include "RenderFragmentedFlow.h"
+#include "RenderLayer.h"
+#include "RenderLayerScrollableArea.h"
+#include "RenderListBox.h"
+#include "RenderObjectInlines.h"
+#include "RenderSVGInline.h"
+#include "RenderSVGModelObject.h"
+#include "RenderTheme.h"
+#include "RenderTreeUpdater.h"
+#include "RenderView.h"
+#include "SVGElement.h"
+#include "ScrollBehavior.h"
+#include "ShadowRoot.h"
+#include "SimpleRange.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleEnvironment.h"
+#include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "StyleZoomPrimitivesInlines.h"
+#include "TreeScope.h"
+#include <wtf/NeverDestroyed.h>
+
+namespace WebCore {
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderDocumentExtension);
+
+// MARK: RenderObjectHandle (G3 D3). Each operation is the RenderObject member it stands for, called with the
+// arguments the dom/html callers pass today.
+
+void RenderObjectHandle::repaint() const
+{
+    static_cast<const RenderObject&>(*this).repaint(RenderObject::ForceRepaint::No);
+}
+
+void RenderObjectHandle::setNeedsLayout()
+{
+    static_cast<RenderObject&>(*this).setNeedsLayout(MarkingBehavior::MarkContainingBlockChain);
+}
+
+void RenderObjectHandle::setNeedsLayoutAndInvalidateLogicalWidths()
+{
+    static_cast<RenderObject&>(*this).setNeedsLayoutAndInvalidateContentLogicalWidths();
+}
+
+bool RenderObjectHandle::isContentSkipped() const
+{
+    return static_cast<const RenderObject&>(*this).isSkippedContent();
+}
+
+const Style::ComputedStyle& RenderObjectHandle::computedStyle() const
+{
+    return static_cast<const RenderObject&>(*this).style();
+}
+
+// MARK: Layout query helpers. Copies of the file-local helpers of dom/Element.cpp and dom/TreeScope.cpp that
+// the moved bodies use; the originals go with the DOM members (N1, N2) when their callers switch.
+
+static int adjustContentsScrollPositionOrSizeForZoom(int value, const StyleEnvironment& environment)
+{
+    double zoomFactor = environment.pageZoomFactor() * environment.frameScaleFactor();
+    if (zoomFactor == 1)
+        return value;
+    // FIXME (webkit.org/b/189397): Why can't we just ceil/floor?
+    // Needed because of truncation (rather than rounding) when scaling up.
+    if (zoomFactor > 1)
+        value++;
+    return static_cast<int>(value / zoomFactor);
+}
+
+enum LegacyCSSOMElementMetricsRoundingStrategy { Round, Floor };
+
+static int convertToNonSubpixelValue(double value, const LegacyCSSOMElementMetricsRoundingStrategy roundStrategy = Round)
+{
+    return roundStrategy == Round ? std::round(value) : std::floor(value);
+}
+
+static double NODELETE localZoomForRenderer(const RenderElement& renderer)
+{
+    // FIXME: This does the wrong thing if two opposing zooms are in effect and canceled each
+    // other out, but the alternative is that we'd have to crawl up the whole render tree every
+    // time (or store an additional bit in the Style::ComputedStyle to indicate that a zoom was specified).
+    double zoomFactor = 1;
+    if (renderer.style().usedZoom() != 1) {
+        // Need to find the nearest enclosing RenderElement that set up
+        // a differing zoom, and then we divide our result by it to eliminate the zoom.
+        auto* prev = &renderer;
+        for (auto* curr = prev->parent(); curr; curr = curr->parent()) {
+            if (curr->style().usedZoom() != prev->style().usedZoom()) {
+                zoomFactor = Style::evaluate<double>(prev->style().zoom());
+                break;
+            }
+            prev = curr;
+        }
+        if (prev->isRenderView())
+            zoomFactor = Style::evaluate<double>(prev->style().zoom());
+    }
+    return zoomFactor;
+}
+
+static int adjustOffsetForZoomAndSubpixelLayout(RenderBoxModelObject& renderer, const LayoutUnit& offset)
+{
+    auto offsetLeft = LayoutUnit { roundToInt(offset) };
+    double zoomFactor = localZoomForRenderer(renderer);
+    if (zoomFactor == 1)
+        return convertToNonSubpixelValue(offsetLeft, Floor);
+    return convertToNonSubpixelValue(offsetLeft / zoomFactor, Round);
+}
+
+static HTMLSelectElement* owningSelectElement(const Element& element)
+{
+    if (auto* optionElement = dynamicDowncast<HTMLOptionElement>(element))
+        return optionElement->ownerSelectElement();
+
+    if (auto* optGroupElement = dynamicDowncast<HTMLOptGroupElement>(element))
+        return optGroupElement->ownerSelectElement();
+
+    return nullptr;
+}
+
+static std::optional<std::pair<CheckedRef<RenderListBox>, LayoutRect>> listBoxElementBoundingBox(const Element& element)
+{
+    RefPtr selectElement = owningSelectElement(element);
+    if (!selectElement)
+        return std::nullopt;
+
+    CheckedPtr listBoxRenderer = dynamicDowncast<RenderListBox>(selectElement->renderer());
+    if (!listBoxRenderer)
+        return std::nullopt;
+
+    std::optional<LayoutRect> boundingBox;
+    if (RefPtr optionElement = dynamicDowncast<HTMLOptionElement>(element))
+        boundingBox = listBoxRenderer->localBoundsOfOption(*optionElement);
+    else if (RefPtr optGroupElement = dynamicDowncast<HTMLOptGroupElement>(element))
+        boundingBox = listBoxRenderer->localBoundsOfOptGroup(*optGroupElement);
+
+    if (!boundingBox)
+        return { };
+
+    return std::pair<CheckedRef<RenderListBox>, LayoutRect> { listBoxRenderer.releaseNonNull(), boundingBox.value() };
+}
+
+static RefPtr<const SVGElement> elementWithSVGLayoutBox(const Element& element)
+{
+    RefPtr svg = dynamicDowncast<SVGElement>(element);
+    if (!svg || !svg->hasAssociatedSVGLayoutBox())
+        return nullptr;
+
+    if (is<RenderSVGInline>(svg->renderer()))
+        return { };
+
+    return svg;
+}
+
+static bool NODELETE shouldObtainBoundsFromBoxModel(const Element* element)
+{
+    ASSERT(element);
+    if (!element->renderer())
+        return false;
+
+    if (is<RenderBoxModelObject>(element->renderer()))
+        return true;
+
+    if (is<RenderSVGModelObject>(element->renderer()))
+        return true;
+
+    return false;
+}
+
+static bool layoutOverflowRectContainsAllDescendants(const RenderBox& renderBox)
+{
+    if (renderBox.isRenderView())
+        return true;
+
+    if (!renderBox.element())
+        return false;
+
+    // If there are any position:fixed inside of us, game over.
+    if (auto* viewPositionedOutOfFlowBoxes = renderBox.view().outOfFlowBoxes()) {
+        for (auto& viewPositionedOutOfFlowBox : *viewPositionedOutOfFlowBoxes) {
+            if (&viewPositionedOutOfFlowBox == &renderBox)
+                continue;
+            if (viewPositionedOutOfFlowBox.isFixedPositioned() && renderBox.element()->contains(viewPositionedOutOfFlowBox.element()))
+                return false;
+        }
+    }
+
+    if (renderBox.canContainAbsolutelyPositionedObjects()) {
+        // Our layout overflow will include all descendant positioned elements.
+        return true;
+    }
+
+    // This renderer may have positioned descendants whose containing block is some ancestor.
+    if (auto* containingBlock = RenderObject::containingBlockForPositionType(PositionType::Absolute, renderBox)) {
+        if (auto* outOfFlowBoxes = containingBlock->outOfFlowBoxes()) {
+            for (auto& outOfFlowBox : *outOfFlowBoxes) {
+                if (&outOfFlowBox == &renderBox)
+                    continue;
+                if (renderBox.element()->contains(outOfFlowBox.element()))
+                    return false;
+            }
+        }
+    }
+    return false;
+}
+
+static std::optional<LayoutPoint> absolutePointIfNotClipped(Document& document, const LayoutPoint& clientPoint)
+{
+    if (!document.host() || !document.frameView())
+        return std::nullopt;
+
+    const auto& settings = document.settings();
+    if (settings.visualViewportEnabled() && settings.clientCoordinatesRelativeToLayoutViewport()) {
+        document.updateLayout();
+        if (!document.frameView() || !document.hasLivingRenderTree())
+            return std::nullopt;
+        RefPtr view = document.frameView();
+        FloatPoint layoutViewportPoint = view->host().clientToLayoutViewportPoint(clientPoint);
+        FloatRect layoutViewportBounds({ }, view->layoutViewportRect().size());
+        if (!layoutViewportBounds.contains(layoutViewportPoint))
+            return std::nullopt;
+        return LayoutPoint(view->host().layoutViewportToAbsolutePoint(layoutViewportPoint));
+    }
+
+    RefPtr host = document.host();
+    CheckedPtr view = document.frameView();
+    float scaleFactor = host->styleEnvironment().pageZoomFactor() * host->styleEnvironment().frameScaleFactor();
+
+    LayoutPoint absolutePoint = clientPoint;
+    absolutePoint.scale(scaleFactor);
+    absolutePoint.moveBy(view->contentsScrollPosition());
+
+    LayoutRect visibleRect;
+#if PLATFORM(IOS_FAMILY)
+    visibleRect = view->unobscuredContentRect();
+#else
+    visibleRect = view->visibleContentRect();
+#endif
+    if (visibleRect.contains(absolutePoint))
+        return absolutePoint;
+    return std::nullopt;
+}
+
+// MARK: RenderDOMServices.
+
+RenderDOMServices& RenderDOMServices::singleton()
+{
+    static NeverDestroyed<RenderDOMServices> services;
+    return services.get();
+}
+
+std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document&)
+{
+    return makeUnique<RenderDocumentExtension>();
+}
+
+DocumentLayoutQueries& RenderDOMServices::layoutQueries(Document&)
+{
+    return *this;
+}
+
+FormControlTheme& RenderDOMServices::formControlTheme()
+{
+    return RenderTheme::singleton();
+}
+
+void RenderDOMServices::tearDownRenderers(Element& element)
+{
+    RenderTreeUpdater::tearDownRenderers(element);
+}
+
+void RenderDOMServices::tearDownRenderersForShadowRootInsertion(Element& element)
+{
+    RenderTreeUpdater::tearDownRenderersForShadowRootInsertion(element);
+}
+
+void RenderDOMServices::tearDownRenderersAfterSlotChange(Element& host)
+{
+    RenderTreeUpdater::tearDownRenderersAfterSlotChange(host);
+}
+
+void RenderDOMServices::tearDownRenderer(Text& text)
+{
+    RenderTreeUpdater::tearDownRenderer(text);
+}
+
+// MARK: Element (CSSOM View): the bodies of Element::offsetLeft() ... Element::scrollHeight() after their layout updates.
+
+int RenderDOMServices::offsetLeft(Element& element)
+{
+    if (CheckedPtr renderer = element.renderBoxModelObject())
+        return adjustOffsetForZoomAndSubpixelLayout(*renderer, renderer->offsetLeft());
+    return 0;
+}
+
+int RenderDOMServices::offsetTop(Element& element)
+{
+    if (CheckedPtr renderer = element.renderBoxModelObject())
+        return adjustOffsetForZoomAndSubpixelLayout(*renderer, renderer->offsetTop());
+    return 0;
+}
+
+int RenderDOMServices::offsetWidth(Element& element)
+{
+    if (CheckedPtr renderer = element.renderBoxModelObject()) {
+        auto offsetWidth = LayoutUnit { roundToInt(renderer->offsetWidth()) };
+        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(offsetWidth, *renderer).toDouble());
+    }
+    return 0;
+}
+
+int RenderDOMServices::offsetHeight(Element& element)
+{
+    if (CheckedPtr renderer = element.renderBoxModelObject()) {
+        auto offsetHeight = LayoutUnit { roundToInt(renderer->offsetHeight()) };
+        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(offsetHeight, *renderer).toDouble());
+    }
+    return 0;
+}
+
+Element* RenderDOMServices::offsetParent(Element& element)
+{
+    CheckedPtr renderer = element.renderer();
+    if (!renderer)
+        return nullptr;
+    CheckedPtr offsetParent = renderer->offsetParent();
+    return offsetParent ? offsetParent->element() : nullptr;
+}
+
+int RenderDOMServices::clientLeft(Element& element)
+{
+    if (CheckedPtr renderer = element.renderBox()) {
+        auto clientLeft = LayoutUnit { roundToInt(renderer->borderLeft()) };
+        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(clientLeft, *renderer).toDouble());
+    }
+    return 0;
+}
+
+int RenderDOMServices::clientTop(Element& element)
+{
+    if (CheckedPtr renderer = element.renderBox()) {
+        auto clientTop = LayoutUnit { roundToInt(renderer->borderTop()) };
+        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(clientTop, *renderer).toDouble());
+    }
+    return 0;
+}
+
+int RenderDOMServices::clientWidth(Element& element)
+{
+    Ref document = element.document();
+
+    if (!document->hasLivingRenderTree())
+        return 0;
+
+    CheckedRef renderView = *document->renderView();
+
+    // When in strict mode, clientWidth for the document element should return the width of the containing frame.
+    // When in quirks mode, clientWidth for the body element should return the width of the containing frame.
+    bool inQuirksMode = document->inQuirksMode();
+    if ((!inQuirksMode && document->documentElement() == &element) || (inQuirksMode && element.isHTMLElement() && document->bodyOrFrameset() == &element))
+        return Style::adjustForAbsoluteZoom(protect(renderView->frameView())->layoutWidth(), renderView);
+
+    if (CheckedPtr renderer = element.renderBox()) {
+        auto clientWidth = LayoutUnit { roundToInt(renderer->paddingBoxWidth()) };
+        // clientWidth/Height is the visual portion of the box content, not including
+        // borders or scroll bars, but includes padding. And per
+        // https://www.w3.org/TR/CSS2/tables.html#model,
+        // table wrapper box is a principal block box that contains the table box
+        // itself and any caption boxes, and table grid box is a block-level box that
+        // contains the table's internal table boxes. When table's border is specified
+        // in CSS, the border is added to table grid box, not table wrapper box.
+        // Currently, WebKit doesn't have table wrapper box, and we are supposed to
+        // retrieve clientWidth/Height from table wrapper box, not table grid box. So
+        // when we retrieve clientWidth/Height, it includes table's border size.
+        if (renderer->isRenderTable()) {
+            if (renderer->style().boxSizing() == BoxSizing::ContentBox)
+                clientWidth += renderer->paddingLeft() + renderer->paddingRight();
+            clientWidth += renderer->borderLeft() + renderer->borderRight();
+        }
+        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(clientWidth, *renderer).toDouble());
+    }
+    return 0;
+}
+
+int RenderDOMServices::clientHeight(Element& element)
+{
+    Ref document = element.document();
+    if (!document->hasLivingRenderTree())
+        return 0;
+
+    CheckedRef renderView = *document->renderView();
+
+    // When in strict mode, clientHeight for the document element should return the height of the containing frame.
+    // When in quirks mode, clientHeight for the body element should return the height of the containing frame.
+    bool inQuirksMode = document->inQuirksMode();
+    if ((!inQuirksMode && document->documentElement() == &element) || (inQuirksMode && element.isHTMLElement() && document->bodyOrFrameset() == &element))
+        return Style::adjustForAbsoluteZoom(protect(renderView->frameView())->layoutHeight(), renderView);
+
+    if (CheckedPtr renderer = element.renderBox()) {
+        auto clientHeight = LayoutUnit { roundToInt(renderer->paddingBoxHeight()) };
+        // clientWidth/Height is the visual portion of the box content, not including
+        // borders or scroll bars, but includes padding. And per
+        // https://www.w3.org/TR/CSS2/tables.html#model,
+        // table wrapper box is a principal block box that contains the table box
+        // itself and any caption boxes, and table grid box is a block-level box that
+        // contains the table's internal table boxes. When table's border is specified
+        // in CSS, the border is added to table grid box, not table wrapper box.
+        // Currently, WebKit doesn't have table wrapper box, and we are supposed to
+        // retrieve clientWidth/Height from table wrapper box, not table grid box. So
+        // when we retrieve clientWidth/Height, it includes table's border size.
+        if (renderer->isRenderTable()) {
+            if (renderer->style().boxSizing() == BoxSizing::ContentBox)
+                clientHeight += renderer->paddingTop() + renderer->paddingBottom();
+            clientHeight += renderer->borderTop() + renderer->borderBottom();
+        }
+        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(clientHeight, *renderer).toDouble());
+    }
+    return 0;
+}
+
+// Element::currentCSSZoom() runs document->updateStyleIfNeeded() before this body (it reads the style, not the layout).
+double RenderDOMServices::currentCSSZoom(Element& element)
+{
+    Ref document = element.document();
+
+    float initialZoom = 1.0f;
+    if (const auto* environment = document->styleEnvironment()) {
+        if (!document->printing())
+            initialZoom = environment->pageZoomFactor();
+    }
+
+    if (auto* renderer = element.renderer())
+        return renderer->style().usedZoom() / initialZoom;
+    return 1.0;
+}
+
+int RenderDOMServices::scrollLeft(Element& element)
+{
+    Ref document = element.document();
+
+    if (document->scrollingElement() == &element) {
+        if (RefPtr view = document->frameView())
+            return adjustContentsScrollPositionOrSizeForZoom(view->contentsScrollPosition().x(), *document->styleEnvironment());
+        return 0;
+    }
+
+    if (CheckedPtr renderer = element.renderBox())
+        return Style::adjustForAbsoluteZoom(renderer->scrollLeft(), *renderer);
+    return 0;
+}
+
+int RenderDOMServices::scrollTop(Element& element)
+{
+    Ref document = element.document();
+
+    if (document->scrollingElement() == &element) {
+        if (RefPtr view = document->frameView())
+            return adjustContentsScrollPositionOrSizeForZoom(view->contentsScrollPosition().y(), *document->styleEnvironment());
+        return 0;
+    }
+
+    if (CheckedPtr renderer = element.renderBox())
+        return Style::adjustForAbsoluteZoom(renderer->scrollTop(), *renderer);
+    return 0;
+}
+
+// Element::setScrollLeft() logs and updates the layout before this body.
+void RenderDOMServices::setScrollLeft(Element& element, int newLeft)
+{
+    Ref document = element.document();
+
+    auto options = ScrollPositionChangeOptions::createProgrammatic();
+    options.animated = useSmoothScrolling(ScrollBehavior::Auto, &element) ? ScrollIsAnimated::Yes : ScrollIsAnimated::No;
+    if (options.animated == ScrollIsAnimated::Yes)
+        element.setHasEverHadSmoothScroll(true);
+
+    if (document->scrollingElement() == &element) {
+        if (RefPtr view = document->frameView()) {
+            IntPoint position(clampTo<int>(newLeft * document->styleEnvironment()->pageZoomFactor() * document->styleEnvironment()->frameScaleFactor()), view->scrollY());
+            view->setScrollPosition(position, options);
+        }
+        return;
+    }
+
+    if (CheckedPtr renderer = element.renderBox()) {
+        int clampedLeft = clampTo<int>(newLeft * renderer->style().usedZoom());
+        renderer->setScrollLeft(clampedLeft, options);
+        if (auto* scrollableArea = renderer && renderer->layer() ? renderer->layer()->scrollableArea() : nullptr)
+            scrollableArea->setScrollShouldClearLatchedState(true);
+    }
+}
+
+// Element::setScrollTop() logs and updates the layout before this body.
+void RenderDOMServices::setScrollTop(Element& element, int newTop)
+{
+    Ref document = element.document();
+
+    auto options = ScrollPositionChangeOptions::createProgrammatic();
+    options.animated = useSmoothScrolling(ScrollBehavior::Auto, &element) ? ScrollIsAnimated::Yes : ScrollIsAnimated::No;
+    if (options.animated == ScrollIsAnimated::Yes)
+        element.setHasEverHadSmoothScroll(true);
+
+    if (document->scrollingElement() == &element) {
+        if (RefPtr view = document->frameView()) {
+            IntPoint position(view->scrollX(), clampTo<int>(newTop * document->styleEnvironment()->pageZoomFactor() * document->styleEnvironment()->frameScaleFactor()));
+            view->setScrollPosition(position, options);
+        }
+        return;
+    }
+
+    if (CheckedPtr renderer = element.renderBox()) {
+        int clampedTop = clampTo<int>(newTop * renderer->style().usedZoom());
+        renderer->setScrollTop(clampedTop, options);
+        if (auto* scrollableArea = renderer && renderer->layer() ? renderer->layer()->scrollableArea() : nullptr)
+            scrollableArea->setScrollShouldClearLatchedState(true);
+    }
+}
+
+int RenderDOMServices::scrollWidth(Element& element)
+{
+    Ref document = element.document();
+
+    if (document->scrollingElement() == &element) {
+        // FIXME (webkit.org/b/182289): updateLayoutIfDimensionsOutOfDate seems to ignore zoom level change.
+        document->updateLayoutIgnorePendingStylesheets();
+        if (RefPtr view = document->frameView())
+            return adjustContentsScrollPositionOrSizeForZoom(view->contentsWidth(), *document->styleEnvironment());
+        return 0;
+    }
+
+    if (CheckedPtr renderer = element.renderBox())
+        return Style::adjustForAbsoluteZoom(renderer->scrollWidth(), *renderer);
+    return 0;
+}
+
+int RenderDOMServices::scrollHeight(Element& element)
+{
+    Ref document = element.document();
+
+    if (document->scrollingElement() == &element) {
+        // FIXME (webkit.org/b/182289): updateLayoutIfDimensionsOutOfDate seems to ignore zoom level change.
+        document->updateLayoutIgnorePendingStylesheets();
+        if (RefPtr view = document->frameView())
+            return adjustContentsScrollPositionOrSizeForZoom(view->contentsHeight(), *document->styleEnvironment());
+        return 0;
+    }
+
+    if (CheckedPtr renderer = element.renderBox())
+        return Style::adjustForAbsoluteZoom(renderer->scrollHeight(), *renderer);
+    return 0;
+}
+
+// MARK: Element geometry.
+
+// Element::boundingClientRect() after its layout update.
+FloatRect RenderDOMServices::boundingClientRect(Element& element)
+{
+    Ref document = element.document();
+    LocalFrameViewBase::AutoPreventLayerAccess preventLayerAccess(document->frameView());
+    auto pair = element.boundingAbsoluteRectWithoutLayout();
+    if (!pair)
+        return { };
+    CheckedPtr renderer = WTF::move(pair->first);
+    FloatRect result = pair->second;
+    document->convertAbsoluteToClientRect(result, renderer->style());
+    return result;
+}
+
+// Element::getClientRects() after its layout update.
+Ref<DOMRectList> RenderDOMServices::clientRects(Element& element)
+{
+    CheckedPtr renderer = element.renderer();
+
+    Vector<FloatQuad> quads;
+
+    if (RefPtr svgElement = elementWithSVGLayoutBox(element)) {
+        if (auto localRect = svgElement->getBoundingBox())
+            quads.append(renderer->localToAbsoluteQuad(*localRect));
+    } else if (auto pair = listBoxElementBoundingBox(element)) {
+        renderer = WTF::move(pair.value().first);
+        quads.append(renderer->localToAbsoluteQuad(FloatQuad { pair.value().second }));
+    } else if (shouldObtainBoundsFromBoxModel(&element))
+        renderer->absoluteQuads(quads);
+
+    // FIXME: Handle table/inline-table with a caption.
+
+    if (quads.isEmpty())
+        return DOMRectList::create();
+
+    protect(element.document())->convertAbsoluteToClientQuads(quads, renderer->style());
+    return DOMRectList::create(quads);
+}
+
+IntRect RenderDOMServices::boundingBoxInRootViewCoordinates(const Element& element) const
+{
+    if (CheckedPtr renderer = element.renderer())
+        return protect(element.document().frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
+    return IntRect();
+}
+
+LayoutRect RenderDOMServices::absoluteEventBounds(Element& element, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements)
+{
+    boundsIncludeAllDescendantElements = false;
+    includesFixedPositionElements = false;
+
+    if (!element.renderer())
+        return LayoutRect();
+
+    LayoutRect result;
+    if (RefPtr svgElement = elementWithSVGLayoutBox(element)) {
+        if (auto localRect = svgElement->getBoundingBox())
+            result = LayoutRect(protect(element.renderer())->localToAbsoluteQuad(*localRect, MapCoordinatesMode::UseTransforms, &includesFixedPositionElements).boundingBox());
+    } else {
+        CheckedPtr renderer = element.renderer();
+        if (CheckedPtr box = dynamicDowncast<RenderBox>(renderer.get())) {
+            bool computedBounds = false;
+
+            if (CheckedPtr fragmentedFlow = box->enclosingFragmentedFlow()) {
+                bool wasFixed = false;
+                Vector<FloatQuad> quads;
+                if (fragmentedFlow->absoluteQuadsForBox(quads, &wasFixed, *box)) {
+                    result = LayoutRect(unitedBoundingBoxes(quads));
+                    computedBounds = true;
+                } else {
+                    // Probably columns. Just return the bounds of the multicol block for now.
+                    // FIXME: this doesn't handle nested columns.
+                    if (CheckedPtr multicolContainer = dynamicDowncast<RenderBox>(fragmentedFlow->parent())) {
+                        auto overflowRect = multicolContainer->layoutOverflowRect();
+                        result = LayoutRect(multicolContainer->localToAbsoluteQuad(FloatRect(overflowRect), MapCoordinatesMode::UseTransforms, &includesFixedPositionElements).boundingBox());
+                        computedBounds = true;
+                    }
+                }
+            }
+
+            if (!computedBounds) {
+                LayoutRect overflowRect = box->layoutOverflowRect();
+                result = LayoutRect(box->localToAbsoluteQuad(FloatRect(overflowRect), MapCoordinatesMode::UseTransforms, &includesFixedPositionElements).boundingBox());
+                boundsIncludeAllDescendantElements = layoutOverflowRectContainsAllDescendants(*box);
+            }
+        } else
+            result = LayoutRect(renderer->absoluteBoundingBoxRect(true /* useTransforms */, &includesFixedPositionElements));
+    }
+
+    return result;
+}
+
+// MARK: Hit testing (TreeScope::nodeFromPoint(), TreeScope::elementsFromPoint(), Document::caretPositionFromPoint()).
+
+RefPtr<Node> RenderDOMServices::nodeFromPoint(TreeScope& treeScope, const LayoutPoint& clientPoint, LayoutPoint* localPoint, HitTestSource source)
+{
+    Ref document = treeScope.documentScope();
+    auto absolutePoint = absolutePointIfNotClipped(document, clientPoint);
+    if (!absolutePoint)
+        return nullptr;
+
+    HitTestResult result(absolutePoint.value());
+    document->hitTest({ source, HitTestRequest::defaultTypes }, result);
+    if (localPoint)
+        *localPoint = result.localPoint();
+    return result.innerNode();
+}
+
+Vector<Ref<Element>> RenderDOMServices::elementsFromPoint(TreeScope& treeScope, double clientX, double clientY, HitTestSource source)
+{
+    Vector<Ref<Element>> elements;
+
+    Ref document = treeScope.documentScope();
+    if (!document->hasLivingRenderTree())
+        return elements;
+
+    auto absolutePoint = absolutePointIfNotClipped(document, LayoutPoint(clientX, clientY));
+    if (!absolutePoint)
+        return elements;
+
+    static constexpr OptionSet hitTypes {
+        HitTestRequest::Type::ReadOnly,
+        HitTestRequest::Type::Active,
+        HitTestRequest::Type::DisallowUserAgentShadowContent,
+        HitTestRequest::Type::CollectMultipleElements,
+        HitTestRequest::Type::IncludeAllElementsUnderPoint
+    };
+
+    HitTestResult result { absolutePoint.value() };
+    document->hitTest({ source, hitTypes }, result);
+
+    RefPtr<Node> lastNode;
+    auto& nodeSet = result.listBasedTestResult();
+    elements.reserveInitialCapacity(nodeSet.size());
+    for (auto& listBasedNode : nodeSet) {
+        RefPtr<Node> node = treeScope.retargetToScope(listBasedNode);
+        while (!is<Element>(node)) {
+            node = node->parentInComposedTree();
+            if (!node)
+                break;
+            node = treeScope.retargetToScope(*node);
+        }
+
+        if (!node)
+            continue;
+
+        if (RefPtr pseudoElement = dynamicDowncast<PseudoElement>(*node))
+            node = pseudoElement->hostElement();
+
+        // Prune duplicate entries. A pseudo ::before content above its parent
+        // node should only result in one entry.
+        if (node == lastNode)
+            continue;
+
+        elements.append(uncheckedDowncast<Element>(*node));
+        lastNode = node;
+    }
+
+    if (auto* rootDocument = dynamicDowncast<Document>(treeScope.rootNode())) {
+        if (RefPtr rootElement = rootDocument->documentElement()) {
+            if (elements.isEmpty() || elements.last().ptr() != rootElement)
+                elements.append(*rootElement);
+        }
+    }
+
+    return elements;
+}
+
+std::optional<BoundaryPoint> RenderDOMServices::caretPositionFromPoint(Document& document, const LayoutPoint& clientPoint, HitTestSource source)
+{
+    if (!document.hasLivingRenderTree())
+        return std::nullopt;
+
+    LayoutPoint localPoint;
+    RefPtr node = nodeFromPoint(document, clientPoint, &localPoint, source);
+    if (!node)
+        return std::nullopt;
+
+    document.updateLayoutIgnorePendingStylesheets();
+
+    CheckedPtr renderer = node->renderer();
+    if (!renderer)
+        return std::nullopt;
+
+    if (CheckedPtr renderBox = dynamicDowncast<RenderBox>(*renderer); renderBox && isSkippedContentRoot(*renderBox))
+        return { { *node, 0 } };
+
+    auto rangeCompliantPosition = renderer->positionForPoint(localPoint, source).parentAnchoredEquivalent();
+    if (rangeCompliantPosition.isNull())
+        return std::nullopt;
+
+    unsigned offset = rangeCompliantPosition.offsetInContainerNode();
+    node = document.retargetToScope(*rangeCompliantPosition.containerNode());
+    if (node != rangeCompliantPosition.containerNode())
+        offset = 0;
+
+    return { { node.releaseNonNull(), offset } };
+}
+
+// MARK: Range (Range::getClientRects() and Range::boundingClientRect() after their layout update).
+
+Ref<DOMRectList> RenderDOMServices::clientRects(const Range& range)
+{
+    return DOMRectList::create(RenderObject::clientBorderAndTextRects(makeSimpleRange(range)));
+}
+
+Ref<DOMRect> RenderDOMServices::boundingClientRect(const Range& range)
+{
+    return DOMRect::create(unionRectIgnoringZeroRects(RenderObject::clientBorderAndTextRects(makeSimpleRange(range))));
+}
+
+// MARK: Coordinate mapping through the node's own renderer (Node::convertToPage/convertFromPage and the form-control callers).
+
+FloatPoint RenderDOMServices::absoluteToLocal(const Node& node, const DoublePoint& absolutePoint, CoordinateTransforms transforms)
+{
+    CheckedPtr renderer = node.renderer();
+    if (!renderer)
+        return FloatPoint { absolutePoint };
+    if (transforms == CoordinateTransforms::Use)
+        return renderer->absoluteToLocal(absolutePoint, MapCoordinatesMode::UseTransforms);
+    return renderer->absoluteToLocal(absolutePoint);
+}
+
+FloatPoint RenderDOMServices::localToAbsolute(const Node& node, const FloatPoint& localPoint, CoordinateTransforms transforms)
+{
+    CheckedPtr renderer = node.renderer();
+    if (!renderer)
+        return localPoint;
+    if (transforms == CoordinateTransforms::Use)
+        return renderer->localToAbsolute(localPoint, MapCoordinatesMode::UseTransforms);
+    return renderer->localToAbsolute(localPoint);
+}
+
+} // namespace WebCore

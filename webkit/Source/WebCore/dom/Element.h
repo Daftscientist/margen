@@ -54,6 +54,7 @@ class Document;
 class ElementAnimationRareData;
 class ElementData;
 class ElementRareData;
+class RenderDOMServices;
 
 class FormListedElement;
 class HTMLButtonElement;
@@ -921,6 +922,7 @@ protected:
     template<typename Attribute> Vector<Attribute> serializeAttributes() const;
 
 private:
+    friend class RenderDOMServices; // G3 IR: the layout queries run the bodies of the private geometry members (absoluteEventBounds, setHasEverHadSmoothScroll)
     Element(ClangVTableWorkaroundTag, const QualifiedName&, Document&);
 
     void hideNonceSlow();
