@@ -13,6 +13,7 @@ Every source package additionally owns only its own new paths:
 - layout/algorithms/g5/<pkg>/**: moved legacy algorithm bodies and layout attachments.
 - paint/g5/<pkg>/**: moved paint bodies and upper adapters.
 - docs/cut/g5/<pkg>-{stages.tsv,wiring.txt,results.md}: exact stage/body map, requested shared-file insertions and results.
+- docs/cut/g5/owned/<pkg>.txt: new WebCore-relative output paths in this package\'s three namespaces, with a matching row in its own stages.tsv. The gate derives their exclusive ownership; packages do not edit P0\'s shared base table. See docs/cut/g5/p0-owned-outputs.md.
 
 These paths are relative to webkit/Source/WebCore except docs/. P0's base contracts are separate from package operation-family fragments. A package never edits another family's header or implementation. P0 establishes free context/attachment lookup APIs and a lazy integration default factory in new TUs; packages can use them before A1/A2/V merge, so no hidden dependency on their new members is allowed. Cache typed family handles at renderer creation/binding; no dynamic string lookup on layout/paint hot paths. P0 and every package review the lifetime of those handles.
 
