@@ -54,11 +54,11 @@ bindings/js/ScheduledAction.cpp
 bindings/js/ScriptController.cpp
 bindings/js/ScriptModuleLoader.cpp
 contentextensions/ContentExtensionsBackend.cpp
-css/CSSStyleProperties.cpp
-css/CSSStyleSheet.cpp
+dom/cssom/CSSStyleProperties.cpp
+dom/cssom/CSSStyleSheet.cpp
 css/CSSToLengthConversionData.cpp
-css/SelectorCheckerTestFunctions.h
-css/StyleAttributeMutationScope.h
+style/selectors/SelectorCheckerTestFunctions.h
+dom/cssom/StyleAttributeMutationScope.h
 dom/Attr.cpp
 dom/CollectionIndexCacheInlines.h
 dom/ComposedTreeIterator.h
@@ -247,7 +247,7 @@ page/Performance.cpp
 page/PerformanceMonitor.cpp
 [ iOS ] page/Quirks.cpp
 page/ResizeObserver.cpp
-page/SettingsBase.cpp
+dom/SettingsBase.cpp
 page/SpatialNavigation.cpp
 [ iOS ] page/cocoa/ContentChangeObserver.cpp
 page/cocoa/PageCocoa.mm

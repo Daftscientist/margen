@@ -40,7 +40,7 @@ LOWER = {'dom', 'xml', 'html', 'css', 'style', 'animation', 'rendering', 'layout
 # green only when every remaining pair is in this explicit list. Each entry has a row in docs/cut/G1-data-headers.md
 # ("G2 boundary"). Never add a page/ or editing/ runtime header here.
 G2_BOUNDARY = (
-    'loader/LinkPreloadResourceClients.h',  # CachedRawResource/CachedScript/CachedTextTrack clients; G2 R step 5
+    'loader/cache/LinkPreloadResourceClients.h',  # CachedRawResource/CachedScript/CachedTextTrack clients; G2 R step 5
     'loader/LoaderStrategy.h',              # STOP LoaderStrategy:: (entry platform/PlatformStrategies.cpp:30)
     'loader/cache/CachedRawResource.h',     # STOP CachedRawResource::
     'loader/cache/CachedRawResourceClient.h',

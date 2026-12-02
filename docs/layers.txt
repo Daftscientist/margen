@@ -3,10 +3,17 @@
 support:    WTF bmalloc std PAL WebCore/PAL ThirdParty
 text:       WebCore/platform/text WebCore/platform/graphics/harfbuzz
 codecs:     WebCore/platform/image-decoders
+# webnames: QualifiedName and its cache (G2 O3, relocated by G2 R); WTF only, below the tokenizers and the css model.
+webnames:   WebCore/platform/names
 tokenize:   WebCore/css/parser WebCore/html/parser
+# cssmodel (G2): parser, values, rules, selectors, stylesheet contents, calc trees and query syntax. The Style:: value and calc
+# types stay inside it. The CSSOM wrappers moved to dom/cssom, the font runtime to style/fonts, selector matching to
+# style/selectors and query evaluation to style/query (G2 R step 4). path-data/ is the SVG path syntax that path() needs.
+cssmodel:   WebCore/css WebCore/style/values WebCore/style/calc
+# resload (G2 O2): the CachedResource family and its clients, gated through runtime-supplied loading interfaces.
+resload:    WebCore/loader/cache
 # DOM models live in dom/ (dom/editing/, dom/csp/) since Z-D (Z9); no file-stem overrides.
 dom:        WebCore/dom WebCore/xml WebCore/html WebCore/fileapi WebCore/history WebCore/Modules
-css:        WebCore/css
 style:      WebCore/style WebCore/animation
 render:     WebCore/rendering WebCore/layout WebCore/svg
 paint:      WebCore/platform/graphics

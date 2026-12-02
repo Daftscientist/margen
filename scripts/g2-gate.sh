@@ -27,8 +27,11 @@ ROOTS=(
   '^WebCore::CSSValue::cssText\('
 )
 STYLE_RX='^(non-virtual thunk to |vtable for |typeinfo (name )?for |guard variable for )?(WTF::[A-Za-z]+<)?WebCore::(Style::(LengthResolutionContext|BuilderResolutionContext|ElementResolutionContext|StyleResolutionContext|OwnedStyleResolutionContext|ResolutionContext|AnchorPositionEvaluator|ContainerQueryEvaluator|CustomFunctionRegistry|IfConditionEvaluator|MatchResult|MatchResultCache|MatchedDeclarationsCache|Builder|BuilderState|BuilderContext|ComputedStyle|ComputedStyleBase|ComputedStyleProperties|Resolver|Scope|DocumentScope|TreeResolver|Update|Invalidator|InvalidationRuleSet|RuleSet|RuleSetBuilder|RuleData|ElementRuleCollector|PageRuleCollector|PropertyCascade|SubstitutionResolver|SubstitutionContext|CustomPropertyRegistry|LocalPropertyRegistry|Extractor|ExtractorState|Adjuster|PendingResources|Interpolation[A-Za-z]*|Image|CachedImage|CrossfadeImage|FilterImage|GeneratedImage|GradientImage|ImageSet|MultiImage|CursorImage|NamedImage|PaintImage|ColorImage|InvalidImage|CanvasImage|FilterReference|[A-Za-z]*Data|computedFontSizeFromSpecifiedSize|fontSizeForKeyword|hostForScopeOrdinal|assignedSlotForScopeOrdinal|boxBoundingBoxInContainer|isInsetPropertyContainerStartSide|adjustValueForPageZoom|CSSValueConversion|ResolvedScopedName|ScopeRuleSets|UserAgentStyle)\b|(Weak)?Styleable\b|StyleSheetContentsCache\b|MediaQueryEvaluator|CQ::ContainerQueryEvaluator)'
+# G2 R step 3 (decision O3): the generated name tables are the webnames crate, below cssmodel and resload; the generator
+# attributes them to the html/ and svg/ directories of their inputs, which would count them as foreign.
+WEBNAMES_RX='^WebCore::(HTMLNames|SVGNames|XLinkNames|XMLNames|XMLNSNames|MathMLNames)::'
 FORBIDDEN_DIRS='WebCore/dom,WebCore/html,WebCore/html/parser,WebCore/html/shadow,WebCore/svg,WebCore/xml,WebCore/page,WebCore/loader,WebCore/editing,WebCore/accessibility,WebCore/history,WebCore/rendering,WebCore/rendering/svg,WebCore/rendering/updating,WebCore/rendering/line,WebCore/rendering/style,WebCore/rendering/shapes,WebCore/layout,WebCore/animation'
-python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache build/closure/g2-graph.pkl --seams "$STYLE_RX" --forbid-dirs "$FORBIDDEN_DIRS" "${ROOTS[@]}" > build/closure/seams-g2-css.txt 2>&1
+python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache build/closure/g2-graph.pkl --seams "$STYLE_RX" --allow "$WEBNAMES_RX" --forbid-dirs "$FORBIDDEN_DIRS" "${ROOTS[@]}" > build/closure/seams-g2-css.txt 2>&1
 python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache build/closure/g2-graph.pkl "${ROOTS[@]}" > build/closure/closure-g2-css.txt 2>&1
 # O2: resload is a second G2 component, above cssmodel but below DOM/runtime.
 # Its own CachedResource classes are allowed; the loading driver remains forbidden.
@@ -40,7 +43,7 @@ RESLOAD_ROOTS=(
 )
 RESLOAD_DIRS="${FORBIDDEN_DIRS/,WebCore\/loader/}"
 LOAD_RUNTIME='WebCore::(FrameLoader|DocumentLoader|CachedResourceLoader|ResourceLoader|SubresourceLoader|LoaderStrategy|PlatformStrategies|LocalFrame)::|(?:vtable for|typeinfo (?:name )?for|VTT for) WebCore::(FrameLoader|DocumentLoader|CachedResourceLoader|ResourceLoader|SubresourceLoader|LoaderStrategy|PlatformStrategies|LocalFrame)(?:$|[ <])'
-python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache build/closure/g2-graph.pkl --seams "($STYLE_RX)|($LOAD_RUNTIME)" --forbid-dirs "$RESLOAD_DIRS" "${RESLOAD_ROOTS[@]}" > build/closure/seams-g2-resload.txt 2>&1
+python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache build/closure/g2-graph.pkl --seams "($STYLE_RX)|($LOAD_RUNTIME)" --allow "$WEBNAMES_RX" --forbid-dirs "$RESLOAD_DIRS" "${RESLOAD_ROOTS[@]}" > build/closure/seams-g2-resload.txt 2>&1
 python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache build/closure/g2-graph.pkl "${RESLOAD_ROOTS[@]}" > build/closure/closure-g2-resload.txt 2>&1
 python3 - "$REPORT" <<'CHECK'
 import json, re, sys
