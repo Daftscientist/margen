@@ -535,25 +535,6 @@ Lead decision (2026-12-02, PR #30 review finding 2): the 19 P0 `page/` value ent
 
 | Entry | Decision | Target layer | Owner | Reason |
 |---|---|---|---|---|
-| `page/SettingsBase.h` | allow-model | `dom/` (next to the generated `Settings.h`) | G2 Z | Settings storage and its value enums (G1-design D4: support-level data). `SettingsBase.cpp` still calls the page runtime from its `*Changed` handlers (`Page`, `FrameView` updates), so G2 Z splits those handlers into a page TU first and then moves header and model body. |
-| `page/DeprecatedGlobalSettings.h` | allow-data | `dom/` | G2 Z | Process-wide static flags with no page access. The `.cpp` holds the setters and one `MediaSessionManagerCocoa` include (platform); G2 Z moves it with the header after re-checking that no setter reaches `Page`. |
-| `page/LayoutMilestone.h` | allow-data | `dom/` | G2 Z | `enum class LayoutMilestone` (an `OptionSet` flag enum); no body. |
-| `page/FocusDirection.h` | allow-data | `dom/` | G2 Z | `enum class FocusDirection`; no body. |
-| `page/FocusControllerTypes.h` | allow-data | `dom/` | G2 Z | Six `bool` enums and `FocusableElementSearchResult` (an `Element` reference); a DOM-level result, not the `FocusController`. |
-| `page/PointerCharacteristics.h` | allow-data | `dom/` | G2 Z | `enum class PointerCharacteristics`; media-query value, no body. |
-| `page/ScrollBehavior.h` | allow-data | `dom/` | G2 Z | `ScrollBehavior` and `OnlyAllowForwardScrolling` enums; `ScrollBehavior.cpp` holds `useSmoothScrolling`, which reads `Element`, `RenderElement` and `Settings` only (dom and rendering level, no `Page`). |
-| `page/ScrollIntoViewOptions.h` | allow-data | `dom/` | G2 Z | CSSOM-View dictionary over `ScrollOptions`/`ScrollLogicalPosition` (already in `dom/`); no body. |
-| `page/ScrollToOptions.h` | allow-data | `dom/` | G2 Z | CSSOM-View dictionary over `ScrollOptions` (already in `dom/`); no body. |
-| `page/FrameIdentifier.h` | allow-data | `platform/network/` (webdata, with `FetchIdentifier.h` and `ResourceLoaderIdentifier.h`) | G2 Z | `ObjectIdentifier` alias; `FrameIdentifier.cpp` holds `generateFrameIdentifier()` and the `TextStream` printer; neither reaches the page runtime. |
-| `page/GlobalFrameIdentifier.h` | allow-data | `platform/network/` (webdata) | G2 Z | Pair of `FrameIdentifier` and `PageIdentifier`; header-only struct. |
-| `page/ActivityState.h` | allow-data | `dom/` | G2 Z | `ActivityState` flag enums; `ActivityState.cpp` holds only the `TextStream` printers. |
-| `page/AutoplayPolicy.h` | allow-data | `dom/` | G2 Z | `enum class AutoplayPolicy`; no body. |
-| `page/DisabledAdaptations.h` | allow-data | `dom/` | G2 Z | `enum class DisabledAdaptations`; `DisabledAdaptations.cpp` holds only the string conversion. |
-| `page/ConsoleTypes.h` | allow-data | `dom/` | G2 Z | `MessageSource`, `MessageType` and `MessageLevel` enums; no body. |
-| `page/scrolling/ScrollingNodeID.h` | allow-data | `platform/` (next to `ScrollTypes.h`) | G2 Z | `ProcessQualified<ObjectIdentifier>` alias; no body. |
-| `page/scrolling/ScrollingConstraints.h` | allow-data | `platform/` | G2 Z | Viewport and positioned-element constraint values over `FloatRect`/`ScrollTypes`; `.cpp` holds the constraint arithmetic and `TextStream` printers; includes only graphics headers. |
-| `page/scrolling/ScrollSnapOffsetsInfo.h` | allow-data | `rendering/` (it names `RenderBox`, `ScrollableArea` and `RenderStyleConstants.h`) | G2 Z | Scroll-snap offset values and their computation; `ScrollSnapOffsetsInfo.cpp` includes `RenderBox`, `RenderView`, `ScrollableArea` and `Element` iteration but no `Page`/`LocalFrame` header (checked 2026-12-02); G2 Z moves it as a rendering model. |
-| `page/scrolling/ScrollingCoordinatorTypes.h` | allow-data | `platform/` | G2 Z | Scrolling-tree enums and parameter structs; `.cpp` holds the scroll-request arithmetic (`RequestedScrollData`, `ScrollUpdate::merge`) and `TextStream` printers; includes only graphics headers. |
 | `loader/cache/CachedResourceRequest*.h` | allow-data | crate `resload` | G2 R | Resource-request values of the CachedResource family; G2 R step 5. |
 | `loader/cache/CachedResourceHandle.h` | allow-data | crate `resload` | G2 R | Handle template of the CachedResource family; G2 R step 5. |
 | `loader/cache/CachedResource.h` | allow-data | crate `resload` | G2 R | Base class of the family; G2 R step 5. |

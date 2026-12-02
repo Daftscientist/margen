@@ -879,7 +879,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     layout/layouttree/LayoutIterator.h
 
     loader/FetchRequestDestination.h
-    page/ConsoleTypes.h
+    dom/ConsoleTypes.h
     loader/ContentFilter.h
     loader/ContentFilterClient.h
     loader/CookieChangeListener.h
@@ -954,13 +954,13 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/cache/MemoryCache.h
     platform/TrustedFonts.h
 
-    page/ActivityState.h
+    dom/ActivityState.h
     page/ActivityStateChangeObserver.h
     page/AdjustViewSize.h
     page/AlternativeTextClient.h
     page/AttachmentElementClient.h
     page/AutoplayEvent.h
-    page/AutoplayPolicy.h
+    dom/AutoplayPolicy.h
     page/AutoscrollController.h
     page/CaptionUserPreferences.h
     page/CaptionUserPreferencesMediaAF.h
@@ -976,28 +976,28 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DOMSelection.h
     page/DOMWindow.h
     page/DebugPageOverlays.h
-    page/DeprecatedGlobalSettings.h
+    dom/DeprecatedGlobalSettings.h
     page/DiagnosticLoggingKeys.h
     page/DiagnosticLoggingResultType.h
-    page/DisabledAdaptations.h
+    dom/DisabledAdaptations.h
     page/DragClient.h
     page/DragController.h
     page/DummySpeechRecognitionProvider.h
     page/EditorClient.h
     page/EventHandler.h
     page/FocusController.h
-    page/FocusControllerTypes.h
-    page/FocusDirection.h
+    dom/FocusControllerTypes.h
+    dom/FocusDirection.h
     page/Frame.h
     page/FrameDestructionObserver.h
     page/FrameDestructionObserverInlines.h
-    page/FrameIdentifier.h
+    platform/network/FrameIdentifier.h
     page/FrameInlines.h
     page/FrameSnapshotting.h
     page/FrameTree.h
     rendering/FrameView.h
     page/GetComposedRangesOptions.h
-    page/GlobalFrameIdentifier.h
+    platform/network/GlobalFrameIdentifier.h
     page/GlobalWindowIdentifier.h
     page/HandleUserInputEventResult.h
     page/ImageAnalysisQueue.h
@@ -1010,7 +1010,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/MediaProducer.h
     dom/OriginAccessPatterns.h
     page/IsLoggedIn.h
-    page/LayoutMilestone.h
+    dom/LayoutMilestone.h
     page/LinkDecorationFilteringData.h
     page/LocalDOMWindow.h
     page/LocalDOMWindowProperty.h
@@ -1037,7 +1037,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/PerformanceLogging.h
     page/PerformanceLoggingClient.h
     page/PointerCaptureController.h
-    page/PointerCharacteristics.h
+    dom/PointerCharacteristics.h
     page/PointerLockController.h
     page/PrewarmInformation.h
     page/PrintContext.h
@@ -1099,9 +1099,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/RemoteUserInputEventData.h
     page/ScreenOrientationLockType.h
     page/ScreenOrientationType.h
-    page/ScrollBehavior.h
-    page/ScrollIntoViewOptions.h
-    page/SettingsBase.h
+    dom/ScrollBehavior.h
+    dom/ScrollIntoViewOptions.h
+    dom/SettingsBase.h
     page/StageModeOperations.h
     page/TextAnimationTypes.h
     page/TextIndicatorCreation.h
@@ -1117,11 +1117,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/embedding/EmbeddingHost.h
 
     page/scrolling/AsyncScrollingCoordinator.h
-    page/scrolling/ScrollSnapOffsetsInfo.h
-    page/scrolling/ScrollingConstraints.h
+    rendering/ScrollSnapOffsetsInfo.h
+    platform/ScrollingConstraints.h
     page/scrolling/ScrollingCoordinator.h
-    page/scrolling/ScrollingCoordinatorTypes.h
-    page/scrolling/ScrollingNodeID.h
+    platform/ScrollingCoordinatorTypes.h
+    platform/ScrollingNodeID.h
     page/scrolling/ScrollingPlatformLayer.h
     page/scrolling/ScrollingStateFixedNode.h
     page/scrolling/ScrollingStateFrameHostingNode.h

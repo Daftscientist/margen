@@ -1032,7 +1032,7 @@ loader/cache/KeepaliveRequestTracker.cpp
 loader/cache/MemoryCache.cpp
 platform/TrustedFonts.cpp
 loader/icon/IconLoader.cpp
-page/ActivityState.cpp
+dom/ActivityState.cpp
 page/AutoscrollController.cpp @header:RenderStyleGetters @cost:6
 page/CaptionUserPreferences.cpp
 page/Chrome.cpp
@@ -1042,9 +1042,9 @@ page/ContextMenuController.cpp
 page/DOMSelection.cpp
 page/DOMWindow.cpp
 page/DebugPageOverlays.cpp @header:RenderStyleGetters @cost:6
-page/DeprecatedGlobalSettings.cpp
+dom/DeprecatedGlobalSettings.cpp
 page/DiagnosticLoggingKeys.cpp
-page/DisabledAdaptations.cpp
+dom/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
 page/EditorClient.cpp
 page/EngineDOMLayers.cpp @no-unify
@@ -1052,7 +1052,7 @@ page/EventHandler.cpp @header:RenderStyleGetters @cost:11
 page/FocusController.cpp
 page/Frame.cpp
 page/FrameDestructionObserver.cpp
-page/FrameIdentifier.cpp
+platform/network/FrameIdentifier.cpp
 page/FrameSnapshotting.cpp @header:RenderStyleGetters @cost:6
 page/FrameTree.cpp
 rendering/FrameView.cpp @header:RenderStyleGetters @cost:6
@@ -1132,7 +1132,8 @@ dom/editing/VisibleSelection.cpp
 dom/editing/VisibleUnits.cpp @header:RenderStyleGetters
 dom/editing/markup.cpp @header:RenderStyleGetters
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
-page/SettingsBase.cpp @header:RenderStyleGetters @cost:6
+dom/SettingsBase.cpp @header:RenderStyleGetters @cost:6
+page/SettingsBasePageRuntime.cpp @header:RenderStyleGetters @cost:6
 page/SpatialNavigation.cpp @header:RenderStyleGetters @cost:6
 page/TextIndicatorCreation.cpp @header:RenderStyleGetters
 page/UserAgentStringParser.cpp
@@ -1142,10 +1143,10 @@ page/WindowFocusAllowedIndicator.cpp
 page/scrolling/AsyncScrollingCoordinator.cpp @header:RenderStyleGetters @cost:6
 rendering/ScrollAnchoringController.cpp @header:RenderStyleGetters @cost:6
 page/scrolling/ScrollLatchingController.cpp
-page/scrolling/ScrollSnapOffsetsInfo.cpp @header:RenderStyleGetters @cost:6
-page/scrolling/ScrollingConstraints.cpp
+rendering/ScrollSnapOffsetsInfo.cpp @header:RenderStyleGetters @cost:6
+platform/ScrollingConstraints.cpp
 page/scrolling/ScrollingCoordinator.cpp @header:RenderStyleGetters @cost:6
-page/scrolling/ScrollingCoordinatorTypes.cpp
+platform/ScrollingCoordinatorTypes.cpp
 page/scrolling/ScrollingStateFixedNode.cpp
 page/scrolling/ScrollingStateFrameHostingNode.cpp
 page/scrolling/ScrollingStateFrameScrollingNode.cpp

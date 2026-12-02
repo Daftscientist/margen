@@ -5,25 +5,6 @@
 # relocates (resload family, ResourceLoaderOptions and fetch options; G2 R steps 1 and 5). The 19 P0 entries in
 # page/ are assigned to G2 Z by the lead (2026-12-02); `--check-decisions` fails for an entry without a row.
 # CachedResourceLoader is deliberately absent: it is a G1 forbidden runtime class.
-page/SettingsBase.h
-page/DeprecatedGlobalSettings.h
-page/LayoutMilestone.h
-page/FocusDirection.h
-page/FocusControllerTypes.h
-page/PointerCharacteristics.h
-page/ScrollBehavior.h
-page/ScrollIntoViewOptions.h
-page/ScrollToOptions.h
-page/FrameIdentifier.h
-page/GlobalFrameIdentifier.h
-page/ActivityState.h
-page/AutoplayPolicy.h
-page/DisabledAdaptations.h
-page/ConsoleTypes.h
-page/scrolling/ScrollingNodeID.h
-page/scrolling/ScrollingConstraints.h
-page/scrolling/ScrollSnapOffsetsInfo.h
-page/scrolling/ScrollingCoordinatorTypes.h
 loader/cache/CachedResourceRequest*.h
 loader/cache/CachedResourceHandle.h
 loader/cache/CachedResource.h
