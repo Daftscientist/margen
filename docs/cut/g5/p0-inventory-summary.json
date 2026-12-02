@@ -1,0 +1,179 @@
+{
+  "files": 831,
+  "stages": {
+    "boxlayout": 212,
+    "paint": 63,
+    "mixed": 513,
+    "compose": 11,
+    "rendertree": 10,
+    "support": 22
+  },
+  "packages": {
+    "G2-R": {
+      "files": 22,
+      "brace_sites": 605,
+      "virtual_sites": 0
+    },
+    "G4": {
+      "files": 6,
+      "brace_sites": 246,
+      "virtual_sites": 0
+    },
+    "G4-P7": {
+      "files": 5,
+      "brace_sites": 446,
+      "virtual_sites": 201
+    },
+    "G6": {
+      "files": 62,
+      "brace_sites": 3162,
+      "virtual_sites": 102
+    },
+    "a1": {
+      "files": 14,
+      "brace_sites": 1075,
+      "virtual_sites": 88
+    },
+    "a2": {
+      "files": 11,
+      "brace_sites": 692,
+      "virtual_sites": 55
+    },
+    "b1": {
+      "files": 3,
+      "brace_sites": 952,
+      "virtual_sites": 101
+    },
+    "b2": {
+      "files": 7,
+      "brace_sites": 329,
+      "virtual_sites": 43
+    },
+    "b3": {
+      "files": 7,
+      "brace_sites": 816,
+      "virtual_sites": 74
+    },
+    "b4": {
+      "files": 10,
+      "brace_sites": 962,
+      "virtual_sites": 37
+    },
+    "c1": {
+      "files": 22,
+      "brace_sites": 584,
+      "virtual_sites": 162
+    },
+    "c2": {
+      "files": 8,
+      "brace_sites": 168,
+      "virtual_sites": 51
+    },
+    "d": {
+      "files": 40,
+      "brace_sites": 786,
+      "virtual_sites": 4
+    },
+    "e": {
+      "files": 21,
+      "brace_sites": 692,
+      "virtual_sites": 109
+    },
+    "f": {
+      "files": 6,
+      "brace_sites": 360,
+      "virtual_sites": 22
+    },
+    "g": {
+      "files": 16,
+      "brace_sites": 956,
+      "virtual_sites": 51
+    },
+    "h": {
+      "files": 10,
+      "brace_sites": 1360,
+      "virtual_sites": 3
+    },
+    "i1": {
+      "files": 25,
+      "brace_sites": 1396,
+      "virtual_sites": 120
+    },
+    "i2": {
+      "files": 31,
+      "brace_sites": 683,
+      "virtual_sites": 55
+    },
+    "l1": {
+      "files": 114,
+      "brace_sites": 3294,
+      "virtual_sites": 56
+    },
+    "l2": {
+      "files": 65,
+      "brace_sites": 4003,
+      "virtual_sites": 9
+    },
+    "l3": {
+      "files": 46,
+      "brace_sites": 1670,
+      "virtual_sites": 1
+    },
+    "m": {
+      "files": 12,
+      "brace_sites": 473,
+      "virtual_sites": 100
+    },
+    "p0": {
+      "files": 11,
+      "brace_sites": 100,
+      "virtual_sites": 39
+    },
+    "q": {
+      "files": 4,
+      "brace_sites": 308,
+      "virtual_sites": 117
+    },
+    "s1a": {
+      "files": 46,
+      "brace_sites": 873,
+      "virtual_sites": 205
+    },
+    "s1b": {
+      "files": 35,
+      "brace_sites": 270,
+      "virtual_sites": 82
+    },
+    "s1c": {
+      "files": 39,
+      "brace_sites": 724,
+      "virtual_sites": 68
+    },
+    "s2a": {
+      "files": 26,
+      "brace_sites": 491,
+      "virtual_sites": 180
+    },
+    "s2b": {
+      "files": 38,
+      "brace_sites": 564,
+      "virtual_sites": 113
+    },
+    "t": {
+      "files": 22,
+      "brace_sites": 1153,
+      "virtual_sites": 146
+    },
+    "u": {
+      "files": 24,
+      "brace_sites": 495,
+      "virtual_sites": 0
+    },
+    "v": {
+      "files": 23,
+      "brace_sites": 1040,
+      "virtual_sites": 217
+    }
+  },
+  "body_inventory_method": "All brace-bearing lines and virtual/override/final declarations; conservative review census, not semantic extraction proof."
+}

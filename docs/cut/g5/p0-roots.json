@@ -1,0 +1,15 @@
+{
+  "_note": "G5 gate roots. Every expression must match at least one defined global symbol (fail closed). p0-baseline-roots.json stays the design's union regexes for the legacy reproduction; its FlexFormattingContext::layout alternative never matched (the method is not a global symbol; the baseline's 5 layout roots were LayoutState x2, BFC, IFC, TFC). The flex entry here is the integration driver that calls it. N1/N2 add their C ABI exports automatically.",
+  "rendertree": [
+    "^WebCore::RenderElement::createFor\\(",
+    "^WebCore::RenderObject::destroy\\(",
+    "^WebCore::RenderView::RenderView\\("
+  ],
+  "boxlayout": [
+    "^WebCore::Layout::LayoutState::LayoutState\\(",
+    "^WebCore::Layout::BlockFormattingContext::layoutInFlowContent\\(",
+    "^WebCore::Layout::InlineFormattingContext::layout\\(",
+    "^WebCore::LayoutIntegration::FlexLayout::layout\\(",
+    "^WebCore::Layout::TableFormattingContext::layoutInFlowContent\\("
+  ]
+}

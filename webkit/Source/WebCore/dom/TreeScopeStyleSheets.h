@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#pragma once
+
+#include <wtf/AbstractCanMakeCheckedPtr.h>
+#include <wtf/Forward.h>
+
+namespace WebCore {
+
+class CSSStyleSheet;
+class Element;
+class Node;
+class ProcessingInstruction;
+class StyleRuleKeyframes;
+
+// G3 D7: the stylesheet-collection operations that dom, html, xml and svg call today on a Style::Scope
+// (the document's or a shadow root's). Style::Scope derives from it (IS) and keeps its bodies; signatures are
+// Style::Scope's. Style::Scope::forNode(node) becomes node.treeScope().styleSheets() (N2).
+class TreeScopeStyleSheets : public AbstractCanMakeCheckedPtr {
+public:
+    virtual ~TreeScopeStyleSheets() = default;
+
+    virtual void addStyleSheetCandidateNode(Node&, bool createdByParser) = 0;
+    virtual void removeStyleSheetCandidateNode(Node&) = 0;
+
+    virtual void establishPreferredStylesheetSetName(const Element&, const CSSStyleSheet&) = 0;
+
+    virtual void addPendingSheet(const Element&) = 0;
+    virtual void removePendingSheet(const Element&) = 0;
+    virtual void addPendingSheet(const ProcessingInstruction&) = 0;
+    virtual void removePendingSheet(const ProcessingInstruction&) = 0;
+    virtual bool hasPendingSheets() const = 0;
+    virtual bool hasPendingSheetsBeforeBody() const = 0;
+    virtual bool hasPendingSheet(const Element&) const = 0;
+    virtual bool hasPendingSheet(const ProcessingInstruction&) const = 0;
+
+    virtual bool usesStyleBasedEditability() const = 0;
+    virtual bool usesHasPseudoClass() const = 0;
+
+    virtual void didChangeActiveStyleSheetCandidates() = 0;
+    virtual void didChangeStyleSheetContents() = 0;
+    virtual void didChangeViewportSize() = 0;
+    virtual void invalidateMatchedDeclarationsCache() = 0;
+
+    virtual bool hasPendingUpdate() const = 0;
+    virtual void flushPendingUpdate() = 0;
+    virtual void clearResolver() = 0;
+};
+
+// The operations that only the document's scope (Style::DocumentScope) has, as Document calls them today.
+// Style::DocumentScope implements both interfaces.
+class DocumentStyleSheets {
+public:
+    virtual void setPreferredStylesheetSetName(const String&) = 0;
+    virtual void evaluateMediaQueriesForViewportChange() = 0;
+    virtual void evaluateMediaQueriesForAppearanceChange() = 0;
+    virtual void didChangeStyleSheetEnvironment() = 0;
+    virtual void didChangeExtensionStyleSheets() = 0;
+    virtual void clearViewTransitionStyles() = 0;
+    virtual void addViewTransitionKeyframes(Ref<StyleRuleKeyframes>&&) = 0;
+
+protected:
+    ~DocumentStyleSheets() = default;
+};
+
+} // namespace WebCore

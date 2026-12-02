@@ -208,6 +208,11 @@ def main():
     ap.add_argument('--seams', help='regex of symbols the component must NOT reach: repeatedly cut the last edge of the shortest path to one and list the cuts')
     ap.add_argument('--forbid-dirs', default='', help='additional forbidden group_of() directories, comma separated; also enables seam mode')
     ap.add_argument('--find', action='store_true', help='only list global symbols matching the roots')
+    ap.add_argument('--stop', help='seam mode: regex of boundary symbols (a lower crate). They are not traversed; edges into them are '
+                    'reported as boundary cuts and not counted as seams')
+    ap.add_argument('--stop-dirs', default='', help='seam mode: group_of() directories that are boundary, comma separated')
+    ap.add_argument('--allow', help='seam mode: regex of symbols that are never forbidden or boundary, whatever --seams, --stop or the '
+                    'directory rules say')
     ap.add_argument('roots', nargs='+')
     a = ap.parse_args()
 
@@ -276,7 +281,7 @@ def main():
         for n, d in zip(chain, demangle(mang)):
             print('  ->', d[:160])
         return
-    if a.seams or a.forbid_dirs:
+    if a.seams or a.forbid_dirs or a.stop or a.stop_dirs:
         fr = re.compile(a.seams) if a.seams else None
         forbidden_dirs = {d for d in a.forbid_dirs.split(',') if d}
         # demangled name of every named section (static functions included)
@@ -287,7 +292,25 @@ def main():
                 mang_all.append(m3.group(1))
                 node_ids.append(n)
         allnames = dict(zip(node_ids, demangle(mang_all)))
-        forbidden = {n for n, d in allnames.items() if (fr and fr.search(d)) or group_of(d, idx_global) in forbidden_dirs}
+        stop_rx = re.compile(a.stop) if a.stop else None
+        stop_dirs = {d for d in a.stop_dirs.split(',') if d}
+        allow_rx = re.compile(a.allow) if a.allow else None
+        boundary_mode = bool(stop_rx or stop_dirs)
+        if not (allow_rx or boundary_mode):
+            forbidden = {n for n, d in allnames.items() if (fr and fr.search(d)) or group_of(d, idx_global) in forbidden_dirs}
+            stopset = set()
+        else:
+            # --allow wins over everything; the boundary wins over the forbidden set (a lower crate is never a defect).
+            forbidden, stopset = set(), set()
+            for n, d in allnames.items():
+                if allow_rx and allow_rx.search(d):
+                    continue
+                grp = group_of(d, idx_global)
+                if (stop_rx and stop_rx.search(d)) or grp in stop_dirs:
+                    forbidden.add(n)
+                    stopset.add(n)
+                elif (fr and fr.search(d)) or grp in forbidden_dirs:
+                    forbidden.add(n)
         banned = set()
         seams = []
         while len(seams) < 6000:
@@ -304,6 +327,8 @@ def main():
                     if t is None or t in parent or (n, t) in banned:
                         continue
                     if t in forbidden:
+                        if t in stopset:
+                            continue  # the boundary is never traversed and is not a seam
                         hit = (n, t)
                         break
                     parent[t] = n
@@ -327,8 +352,36 @@ def main():
                 seen2.add(t)
                 stack.append(t)
         remaining = int(sum(int(node_size[n]) for n in seen2))
+        # Boundary cuts: every edge from the component (all seams cut) into the boundary.
+        boundary_cuts = set()
+        for n in seen2:
+            e = edges.get(n)
+            if e is None:
+                continue
+            for r in e.tolist():
+                t = r if r >= 0 else defs.get(~r)
+                if t is not None and t in stopset:
+                    boundary_cuts.add((n, t))
+        boundary_cuts = sorted(boundary_cuts, key=lambda edge: (allnames.get(edge[0], node_name[edge[0]]), allnames.get(edge[1], node_name[edge[1]])))
         print('%d seams cut; component closure with all seams cut: %d sections, %.2f MB (whole engine %.1f MB)' % (
             len(seams), len(seen2), remaining / 1e6, node_size.sum() / 1e6))
+        if boundary_mode:
+            # The bound is checked with nothing cut: everything reachable without crossing the boundary.
+            seen3 = {r for r in roots if r not in stopset}
+            stack = list(seen3)
+            while stack:
+                n = stack.pop()
+                e = edges.get(n)
+                if e is None:
+                    continue
+                for r in e.tolist():
+                    t = r if r >= 0 else defs.get(~r)
+                    if t is None or t in seen3 or t in stopset:
+                        continue
+                    seen3.add(t)
+                    stack.append(t)
+            above = int(sum(int(node_size[n]) for n in seen3))
+            print('%d boundary cuts; closure above the boundary with no seam cut: %d sections, %.2f MB' % (len(boundary_cuts), len(seen3), above / 1e6))
         by_target = collections.Counter()
         for src, dst in seams:
             by_target[group_of(allnames.get(dst, '?'), build_dir_index.cache if False else idx_global)] += 1
@@ -345,6 +398,13 @@ def main():
         print('seams (component symbol -> foreign symbol):')
         for src, dst in seams:
             print('  %s  ->  %s' % (allnames.get(src, node_name[src]), allnames.get(dst, node_name[dst])))
+        if boundary_mode:
+            print('boundary cuts by target directory:')
+            for k, v in collections.Counter(group_of(allnames.get(dst, '?'), idx_global) for src, dst in boundary_cuts).most_common():
+                print('  %-34s %d' % (k, v))
+            print('boundary cuts (component symbol -> boundary symbol):')
+            for src, dst in boundary_cuts:
+                print('  %s  =>  %s' % (allnames.get(src, node_name[src]), allnames.get(dst, node_name[dst])))
         return
     seen = np.zeros(len(node_size), dtype=bool)
     stack = list(roots)
