@@ -1,0 +1,315 @@
+# G4 design: style separated from render
+
+> Approved design, copied by G4 P0. Binding lead decisions are at the end of section 4; the compose directory is `stylecompose/` (see "P0 freeze" at the end, which also records the frozen contracts, root correspondence, gate tooling and baselines).
+
+Design only, 2026-12-01. No implementation or repository commit was made. Apply the Scope rule in docs/CUT-PLAN.md: solve every upward coupling; neither a whitelist nor merging style into render is a solution. Package ownership and sequencing are in ~/briefs/g4-packages.md. Paths below are relative to webkit/Source/WebCore unless stated otherwise.
+
+## 0. Evidence and the boundary
+
+Integration was fast-forwarded first to 9a94194598b973b491e89ff1ce10e5ef36817fcb. Measurements use the existing, read-only g1-zb/build/g1 at checkout HEAD 53ebcfaccc6ed73387ed7d8b26823c400eb62839, not the integration checkout's older build/cut. The source checkout was clean at inspection. This is a starting census, not a claim that the latest G2 work is already in that binary. P0 must rebaseline its own successfully built merge of origin/rust-workspace.
+
+Raw evidence and reproducible measurement drivers are in ~/briefs/g4-files/:
+- measurement.json: source/build identity, exact twelve root expressions and forbidden expression/directory set.
+- measure.py, plain.txt, plain.json, seams.txt, roots.txt: the unmodified integration scripts/symbol-closure.py reading g1-zb objects and g1-zb sources. graph.pkl is a private census cache, outside both source/build trees.
+- include-measure.py, includes.txt: scripts/check-layer-includes.py's actual Ninja dependency algorithm, with its source predicate restricted to style/ and its forbidden predicate changed to rendering/ or layout/. Its ROOT/CORE were rebound to g1-zb; inactive Ninja objects were excluded.
+- seam-attribution.json and edge-owners.tsv: every starting seam, with attribution/required owner.
+- per-tu-measure.py, engine.flags, per-tu-includes.txt/json: separate, fresh compiler dependency scans of individual style TUs, using the real configured Ninja compiler command. This distinguishes unified-source contamination from real header exposure. The first attempt with cssparse.flags failed because those saved flags lacked page/svgimage; it is not acceptance evidence.
+
+### 0.1 Measured starting numbers
+
+| Measurement | Result |
+|---|---:|
+| Native graph | 776 objects; 108,807 sections; 31.3 MB allocated |
+| Matching global root symbols | 235 |
+| Plain closure | 65,354 sections; **22.49 MB** |
+| Render/layout seams | **498** |
+| Hypothetical closure with all 498 seams cut | 26,283 sections; **10.50 MB** |
+| Ninja style-containing objects checked | **43** |
+| Render/layout object-header pairs | **1,467** |
+| Distinct forbidden headers in those objects | **142** (116 rendering; 26 layout) |
+| Of those pairs, rendering/style data/header pairs | **403** |
+| Fresh individual-TU compiler dependency scan | **299/339** style TUs violate; **4,561** file/header pairs; **142** distinct headers |
+| Existing G1 include gate on the same build | 209 objects; 404 violations (unfinished G1, not G4 failures) |
+
+The after-cuts number is a graph experiment; no code has been cut. There is no agreed MB ceiling for G4 in CUT-PLAN, so 10.50 MB is not a proposed size limit. Publish plain bytes and isolated linked sizes; the binding G4 limit is zero forbidden dependencies.
+
+The root families are Resolver::styleForElement/styleForPage/styleForKeyframe, Adjuster::adjust*, Scope::*, DocumentScope::*, Extractor::*, ComputedStyle::*, ContainerQueryEvaluator::*, AnchorPositionEvaluator::*, Image::*, and MQ::MediaQueryEvaluator::evaluate*. The exact regexes are in measurement.json. The final root audit matches all twelve families; MQ:: is required on the media evaluator owner. These deliberately cover computed values, CSSOM serialization, queries, invalidation and image dispatch, beyond one selector-resolution happy path. Some currently mixed classes also contain upper-layer functions; split their responsibilities explicitly (S4/S5/S11), then retain and exercise the lower operation under its new public name. Never silently delete a root to improve the count.
+
+Both include censuses are read-only and use the same source/build. The per-TU total is larger because each unified object's headers are counted once in Ninja but individually for every real source in the compiler scan. The 299 figure is the per-file compiler result, not a count inferred from unified neighbors.
+
+By target subsystem: rendering 378, rendering/style 35, rendering/line 28, rendering/adwaita 6, rendering/svg 4, rendering/updating 3; 39 unknown-group symbols, 4 editing and 1 dom symbol also match the render/layout owner expression. Target classes include Style 106, RenderObject 60, RenderBox 48, InlineIterator 44, RenderBoxModelObject 35, RenderView 25, RenderElement 16, GridArea 14, RenderTheme 12, LocalFrameViewLayoutContext 11, GridSpan 10, PositionedLayoutConstraints 9 and RenderText 9. A class count is not a count of independent refactors.
+
+Source attribution is heuristic: style 237, dom 63, WTF/templates 54, editing 45, css 38, platform/graphics 19, animation 17, loader 9, svg 7, unknown 8, Modules 1 = 498. The stock directory classifier has a verified bare-name collision: Style::LineWidth conversion is attributed to rendering/line/LineWidth.h; NullDocumentEditing methods are attributed from their Render* arguments. The 498 number is the reproducible stock-tool baseline, not a claim that each row is a real renderer call. P0 fixes owner attribution generically and records a second corrected baseline, while retaining this one. This is classification repair, not a special-case exemption. The NullDocumentEditing render signatures still require the G3 neutral renderer contract. Template functions named Style::* may be attributed to CSS, WTF or a resource argument. edge-owners.tsv assigns these by actual owner/operation, not by accepting that heuristic as an architectural boundary.
+
+### 0.2 What belongs in cssstyle
+
+cssstyle owns selector matching, cascade, computed-style storage and comparison, style building/adjustment, rule sets, invalidation, media/container/conditional query evaluation, style font selection, and renderer-free image descriptions. It uses cssparse's native model, resload, domtree, webnames and native support/font/image metadata as needed. Its Rust API accepts a document/model handle, explicit environment/facts and optional neutral providers; it returns opaque computed-style handles and changes. No WebKit C++ object crosses the C ABI.
+
+The compose component owns traversal that interleaves style and layout, renderer construction/application, renderer-aware CSSOM used values, animation scheduling/timeline geometry, and installation of concrete adapters. rendertree/boxlayout own render traversal, anchor layout geometry, grid placement, inline-run decoration and render-side image clients. Paint/image realization stays at or above its backend, with G6 owning backend files. These are downward users of cssstyle.
+
+G4 produces the independently buildable **cssstyle** crate and native compose sources for G7's composition component. Recommend crate name **stylecompose** for those sources, depending downward on cssstyle, rendertree and boxlayout; this does not merge them. P12 can prepare its contract/build inventory; binding it into pagerun/margen is G7. G4 does not duplicate G3's domtree or G5's render crates.
+
+## 1. Interface decisions (P0 freezes these contracts)
+
+D1. Resolver and Adjuster receive renderer facts as values. Introduce style/StyleRenderInputs.h: StyleViewportInputs (default/small/large/dynamic viewport sizes, existence of an active render view, zoom/scale, printing and pagination), StyleElementRenderFacts (renderer presence/kind, current and parent-box computed-style handles, static-position/replaced/containment facts), ContainerQueryFacts (presence, parent presence, eligible containment, physical/logical content sizes and writing mode), and TransformReferenceInputs (reference-box size and zoom). Copy dimensions using existing LayoutUnit/FloatSize/WritingMode value types; Layout:: and LayoutIntegration:: classes are forbidden, but platform LayoutUnit/LayoutSize geometry is lower-layer data.
+
+Use optional fields to preserve absent-renderer/absent-layout distinctions. Zero size, no renderer and unresolved geometry are different states. Style inputs are coherent for a resolution pass, with a generation id. Compose refreshes them after each interleaved layout. A provider may compute a keyed fact lazily where the old algorithm was lazy; return copied facts, not Render* pointers.
+
+D2. style/StyleRenderFactsProvider.h is a pure abstract, non-owning per-session provider for keyed container/anchor queries and current-style snapshots. It uses Element/Styleable identity, style handles and plain values. ref/deref and destroy operations of any owning provider/handle dispatch virtually/out of line. No static function in cssstyle constructs a concrete render implementation. The concrete providers live in new rendering/style-inputs/ and compose/ TUs. No casts back to RenderObject and no DocumentHost::localFrame escape hatch.
+
+D3. style/StyleInvalidationClient.h carries actions out: invalidate a neutral list of element/styleable identities, request a style/layout pass, and notify changed root/viewport/anchor facts. It has no renderer return type. Scope computes which elements/dependencies changed; the compose adapter performs renderer mutations. G3's document/style extension provides document integration. The integrated engine installs a real adapter before use; detached cssstyle sessions may supply a renderer-free provider. A null adapter must reproduce the existing detached-document branch, never suppress work for a living render tree.
+
+D4. Anchor style evaluation consumes style/StyleAnchorInputs.h: resolved anchor identity and scoped name, resolution stage, copied containing-block/anchor rectangles, writing modes, zoom, scroll compensation and available position-option facts. Keep name selection, property legality and fallback mapping in style. Move RenderBox/RenderLayer traversal, scroll/sticky snapshots and layout invalidation to rendering/anchors/. Preserve FindAnchors -> WaitingForAnchorToBePositioned -> Resolved -> Positioned and refresh boundaries. Missing/invalid/cyclic anchors retain existing nullopt/invalid-at-computed-value-time behavior.
+
+D5. style/StyleTheme.h separates system colors, metrics, UA CSS and control style adjustment from renderer painting. Extract the active platform's existing style algorithms and color caches into a renderer-free style theme implementation. RenderTheme forwards its style operations downward; renderer painting stays in RenderTheme/G6. A style-only instance must produce the same Adwaita colors and metrics as the integrated engine. A callback that defaults to generic colors or a registration that works only with a Page is not completion.
+
+D6. style/StyleImageInputs.h defines image identity/client notifications, intrinsic/resource dimensions, container size, scale, color/style and SVG-context facts without Render*. style retains descriptions/loading/selection; upper StyleImageRenderer realizes images, filters and draws using those inputs. The client identity is stable across resource callbacks, but is neither a castable renderer pointer nor an inline Render refcount. Cached resource ownership remains in resload and uses G2's CSSResourceSlot. Per-image render caches may be held through a neutral, virtually destroyed attachment; their concrete creators live above style. P8 owns the entire image family to make the virtual signature change atomic.
+
+D7. style/StyleUsedValueInputs.h separates pure computed serialization from used-value CSSOM. Extractor's update-style/layout decision, renderer lookup, grid track geometry, transform reference boxes, SVG geometry and accelerated-style reads move to compose/StyleUsedValueExtractor*. A lower ComputedStyleSerializer serializes style values without forcing layout. CSSOM continues to dispatch to the upper path for properties that require used values.
+
+D8. Interpolation receives reference-box dimensions, zoom, current computed style and feature flags, not Interpolation::Client::renderer(). Keep arithmetic, discrete fallback and accumulation in style. Styleable's stable element/pseudo identity remains lower; renderer mapping, view-transition capture and animation/timeline execution move to compose. G3 owns the DOM animation extension; G4 consumes it rather than editing Element animation storage concurrently.
+
+D9. Existing entry points can coexist during parallel work as upper-layer forwarding definitions. Headers in cssstyle's final manifest expose only lower types. Every compatibility overload has an entry in P0's transitional-entry ledger, its sole package owner and removal package R. A lower out-of-line wrapper that calls the old upper implementation is still an upward edge and must disappear.
+
+### 1.1 Mandatory P0 operation inventory
+
+P0 freezes exact C++ names/signatures before P1–P11 start. The operation set is required, not a suggestion for packages to independently invent methods. Reuse existing enums/value types rather than adding duplicate layout models.
+
+| Contract | Required operations/fields | Consumer / implementation owner |
+|---|---|---|
+| StyleResolutionResult | owned computed style plus change flags; lower ElementUpdate/TextUpdate/root-style action records with neutral identity; no traversal/rebuild-root registry | P0 type definitions; P1/P3 produce; P11 consumes |
+| StyleResolutionSession | generation, borrowed fact/provider/action interfaces, semantic anchor/CQ dependency state; lower state needed by BuilderState | P0 header; P1/P2/P4 use; P11 owns traversal/retry/renderer state above |
+| StyleResolutionInputs | generation; StyleViewportInputs; StyleElementRenderFacts; borrowed root/parent/parent-box ComputedStyle snapshots valid for that generation | P1/P2 consume; P1 adapter constructs |
+| StyleViewportInputs | hasActiveRenderView; four viewport sizes; layout/media size; page/text/frame/device zoom; printing; pagination; root writing mode and root/body style facts | P1/P2/P3 consume; compose builds from existing environment and render view |
+| StyleRenderFactsProvider | elementFacts(Styleable, generation); containerFacts(Element, generation); anchorFacts(Styleable, optional ScopedName, generation); copyExistingStyle(Styleable, generation); container/anchor/position-try dependency identity lists | P1/P2/P3/P4/P9 consume; each package owns its new upper adapter, P11 assembles the session |
+| StyleInvalidationClient | applyInvalidations(batch), where each record carries stable Element/pseudo identity and reason bits; requestStylePass(reasons); publishRootStyleChanges(result) | P3 computes; P11/compose applies render changes |
+| StyleAnchorInputs | optional resolved anchor identity; scoped name; stage; anchor and containing-block rects; containing/anchored writing modes; zoom; scroll compensation; visibility/overflow flags; position-option available size and previous-success index | P4 semantics; P4 geometry adapter produces; P11 refreshes after layout |
+| StyleTheme | systemColor(id, options); focus/outline/tap-highlight metrics; selection/accent colors; extraDefaultStyleSheet; hasAppearanceForElementTypeFromUAStyle; adjustStyle(style,parent,element); every style-only virtual reached from those operations | P1/P6/P7 consumers; P7 real lower backend; P0 temporary integrated forwarding adapter |
+| StyleImageInputs / ImageClient | stable client identity; current/first-line style and color; intrinsic vs used-size request; container size, scale and URL; imageChanged/change-rectangle callback; SVG context facts; neutral render-cache attachment destruction | P8 owns all style descriptors and new upper realizers; G5/G6 own their callers |
+| StyleUsedValueInputs | property id; optional existing/animated style; layout-dependency flags; optional physical/logical box and margin/padding dimensions; track lists; transform reference box; SVG non-box geometry and zoom | P5 computed/used serializer split; P5 upper extractor obtains real geometry |
+| StyleAnimationInputs | optional reference-box size (missing uses the existing empty-size branch), current style, transform prefix, zoom/device scale, sampled property set and animation impact flags | P9 consumes; G3 extension/runtime and P11 supply samples |
+
+P0 copies each field's existing precision and enum type from the reader (for example layout sizes use fixed-point geometry where today required). Borrowed snapshots never survive a generation refresh. An owning snapshot uses lower-layer COW style data and an out-of-line/virtual release; it cannot retain a renderer. Provider requests must not force layout. Compose decides when layout is required, completes it, increments the generation and refreshes facts before invoking style again.
+
+Per-package legacy entry points live in that package's upper adapter and preserve the old integrated call order while consumers migrate. They may construct facts by reading real render objects there. They are listed in the transitional ledger and cannot remain in cssstyle's final export/root set. That makes independently compiling packages possible without mock behavior or simultaneous foreign-file edits.
+
+## 2. Coupling ledger: no exceptions
+
+| ID | Coupling and concrete evidence | Structural solution | Sole G4 owner / other-gate prerequisite | Preserved behavior |
+|---|---|---|---|---|
+| S1 | Resolver reads document.renderView; Adjuster checks ancestor renderers, dynamic viewport heights and root writing mode; resolveForDocument changes RenderView column progression | D1 facts; root/column application is a compose action, not part of computing document style | P1; P2 supplies viewport conversion; P11 applies updates | Cascade/quirks/parent-box handling, viewport guards, root/body propagation, print/zoom/pagination and listener-region order |
+| S2 | LengthResolutionContext holds RenderView; viewportFactor calls four view size methods; container units read RenderBox and NodeRenderStyle | D1/D2 viewport/container values, CSSResolutionContext remains G2's neutral interface; replace style-side concrete context internals | P2 after G2 P1 merges; G2 R later carries paths | setUsesViewportUnits before the missing-view test, lazy font metrics, root/parent styles, owning element lifetime, logical axes and zoom |
+| S3 | ContainerQueryEvaluator/FeatureEvaluation and MQ features read RenderBox eligibility, geometry, RenderView/compositor; IfConditionEvaluator includes RenderElement | ContainerQueryFacts and environment copies with tri-state evaluation; remove renderer from feature context | P2 after G2 P1; G2 P2 already merged | Unknown vs false, missing parent/containment, scroll/media flags, sizes, writing modes and dynamic dependency registration |
+| S4 | AnchorPositionEvaluator is 1,816 lines mixing style calculations with AnchorScrollAdjuster, RenderLayer, PositionedLayoutConstraints and layout-context registries | D4; render geometry/snapshots extracted to rendering/anchors; keep semantic/name/fallback algorithms in style | P4; P11 supplies interleaving; G5 reserves target directory | Anchor resolution stages, cycles, tree order, scoped/pseudo names, visibility/clipping, RTL/vertical transforms, scroll/sticky compensation and position-try ordering |
+| S5 | Scope/DocumentScope scan containerQueryBoxes/anchors/positionTryBoxes and call renderer->setNeedsLayout; ChildChangeInvalidation/Relations use renderer styles | D2 copied dependency sets and D3 outbound actions; neutral computed-style retrieval through G3 extension | P3; G3 owns DOM registration/storage | Same invalidation set and timing, subtree/pseudo handling, viewport animations, root sizes; no unconditional whole-tree invalidation substitute |
+| S6 | Extractor/ExtractorCustom/State reach RenderGrid, RenderBox, transforms, SVG renderers, animatedStyle and layout updates | D7; renderer-aware extraction moves above both layers; computed serialization stays lower | P5 after G2 P5 (serializer changes) merges; G3 owns CSSOM callers, P11 applies compose integration | CSSOM computed-vs-used distinctions; margin-trim, percent widths/margins, grid tracks, SVG non-box geometry, transforms, accelerated animation and existing serialization |
+| S7 | ComputedStyle::usedClear/usedFloat take RenderElement; outline/accent/image outsets and inline decoration reach theme/InlineIterator | Replace enum/writing-mode/metric inputs; extract InlineTextBoxStyle to rendering/line; remove dead StyleDifference include | P6; P7 theme | Float/clear in each writing mode, equality/difference flags, decoration bounds, outline width/offset/focus behavior and repaint decisions |
+| S8 | Adjuster/BuilderState/UserAgentStyle/computed defaults/StyleColor/KeywordColor call RenderTheme and platform subclass vtables | D5, renderer-free theme and caches; render theme delegates downward | P7 supplies implementation; P1/P6 rewrite their own consumers | Existing platform defaults/control styles, system/visited/dark colors, font metrics and UA stylesheet text; no headless approximation |
+| S9 | Style::Image.h includes RenderObject; all image vtables expose renderer clients/sizing/drawing; CachedImage SVG mask/resource lookup, GeneratedImage client callbacks and FilterImage use CSSFilterRenderer | D6: descriptor/client/resource facts below, realization/render client/SVG-mask lookup above; retain G1 image virtuals and G2 slots | P8 after G1 Z-C (including its two style files); G2 P3 already merged; G6 owns backend internals | One load/URL cache, resource handle revalidation, natural vs used size, image-set scale, crossfade clients, gradient/filter/color output, invalidations and SVG context/masks |
+| S10 | Interpolation::Client::renderer and TransformList blending read RenderBox; Styleable maps renderers/pseudos and drives KeyframeEffect/scroll/view timelines | D8; pure interpolation lower, animation/render orchestration upper through G3's extension | P9; G3 owns animation/** and DOM animation clients | Deterministic host clock, before/after-change styles, transition lists/events, pseudo identity, compositor decisions, box-dependent discrete blending and view-transition capture |
+| S11 | TreeResolver constructs style and layout-interleaving state; Update roots renderer reconstruction; RenderTreeUpdater applies changes and generated/view-transition content | Move TreeResolver, Update and updater family to compose; split lower ElementUpdate/TextUpdate/root actions into StyleResolutionResult and BuilderState-required semantic state into StyleResolutionSession. TreeResolutionState traversal/retry state stays above | P11 after P0; G5 keeps RenderTreeBuilder family | Display:none/contents, anonymous/first-letter/before/after/backdrop/marker renderers, SVG update kinds, rebuild roots, callback suspension and exact interleave/resume order |
+| S12 | GridPositionsResolver consumes RenderGrid/subgrid ancestry; rendering/style data leaks GridArea/GridSpan/CounterDirectives/Border/Outline into templates; zoom/transform helpers take renderers | Renderer algorithms to rendering/grid; values below style, renderer overloads above; G2 R first relocates common model data | P10 after G2 closes; P6 owns computed consumers; P9 owns transform interpolation | Subgrid named-line resolution, spans/implicit lines, data identity/equality, counters, zoom rounding and transform matrices |
+| S13 | Lower/foreign paths reenter rendering: DOM 63, editing 45, animation 17, loader 9, SVG 7, Modules 1; WTF/CSS attribution also contains actual style templates | Gate all transitive reachability. G3 cuts DOM/editing/SVG/animation extension paths; G2 cuts resload callbacks; G1 cuts runtime reentry; actual style templates remain assigned to P1/P5/P6/P8/P9/P10 | P0 tracks every edge; P12/Z verify G1+G2+G3 closure, and P8 fixes style-side image callbacks | Detached documents, live lifecycle/destruction, resource and animation notifications remain real virtual services; no stopping traversal at a forbidden subsystem |
+| S15 | Five template metadata edges use platform/graphics/RenderingResourceIdentifierType, a graphics identity marker; MemoryCache and CachedImage read render-view currentPaintTimeStamp; clip/motion-path wrappers reach SVG reference realization | Rename the lower marker to GraphicsResourceIdentifierType with the same public alias/one atomic generator; cache paint activity becomes lower resource-cache activity input, updated by render/paint; SVG lookup uses G3 neutral extension, realization remains upper | P0 one-header marker rename; G2 resload owner fixes MemoryCache/CachedImage; G5/G6 publish paint activity; P10 fixes path wrappers | Identical id uniqueness, pruning time/paint-throttle behavior, SVG URL/fragment scoping, missing targets and invalidations |
+| S14 | Native extraction, generators, forwarding headers and public inline declarations can retain Render*/Layout even after link cuts | Exact TU/header manifests, per-TU compiler dependency scan, public-header syntax checks, standalone linked API tests, relocation | P0 tooling, P12 extraction, R path/generator cleanup, Z enforcement | No vendored engine/upper headers, duplicate native symbols, omitted registrations or unexercised API |
+
+The 498 exact edges are retained in edge-owners.tsv, including non-style rows. The MemoryCache/CachedImage paint timestamp seam must be closed by G2 resload, with any G5/G6 producer hook merged; it is not deferred to an optional later paint gate. Path/transform adapters from P10 must not reconstruct concrete SVG renderers below style. P0 re-runs --why for any survivor, names the actual source/header/TU, and expands the appropriate package contract. A foreign attribution is a prerequisite to solve, not a STOP node.
+
+## 3. Gate tooling specification (P0 implements; this design does not)
+
+scripts/g4-gate.sh [--report-only] selects BUILD_DIR (default build/cut). It fails on missing/empty archives, missing required root families, incomplete graph reports, unresolved native extraction inputs, stale/inactive dependency-only results or exhausted 6,000-seam cap. Store all artifacts under build/closure/g4/, include git HEAD, configured source/build paths, archive/object timestamps, exact roots and manifests, and rebuild a private graph cache for that built tree. Build the tree successfully before measurements; a hash alone is not proof of object freshness.
+
+1. Run symbol-closure.py without seams, with JSON byte output. Run it again against G4-F. The starting exact configuration is measurement.json; use it to reproduce the 498 baseline.
+2. Keep the 498-seam stock-classifier baseline and an additional owner-corrected baseline. A general qualified-owner/provenance repair must distinguish Style::LineWidth from rendering/line/LineWidth, and NullDocumentEditing's owner from its argument types; never use per-class allowlists. G4-F includes all rendering and layout directory groups (all subgroups, including adwaita and future subdirectories), Render*-owned class symbols/metadata, Layout::/LayoutIntegration::/InlineDisplay::/InlineIterator::, LocalFrameViewBase, FrameView, LocalFrameViewLayoutContext and compose implementation symbols/directories. Class-owner matching includes vtables/typeinfo/VTT/thunks/guards and templates instantiated on forbidden classes; a lower function merely taking a neutral geometric value must not be misclassified because of an argument. Add a directory-prefix option or enumerate the current full group set without weakening G1/G2. Also enforce G1 page-runtime classes with no STOP exceptions and animation runtime implementations above style. Runtime or compose access via an exported C thunk remains forbidden.
+3. Maintain required callable operations (resolve element/pseudo/page/keyframe, adjust, compute/store/drop style, invalidate, query, serialize computed values, image descriptor construction/selection, interpolation). At cutover map mixed initial roots to their lower successors, document both names and prove a nonempty match. Add the actual cssstyle C ABI roots and all cssstyle-defined exports/vtables as audit roots. TreeResolver/RenderTreeUpdater are positive roots of a separate compose audit, never cssstyle roots.
+4. scripts/g4-style-includes.py [--report-only] [FILE...] scans every TU and public header in docs/cut/G4-cssstyle-sources.txt with extract-native's compiler -MM dependency method and the selected build's real flags. Ninja check-layer-includes gives a useful broad census too; unified neighbors cannot be excused in the isolated native manifest. Resolve forwarding headers by source path/content, as G2 does. Missing dependencies are errors, never excluded by -MG. Ban rendering/, layout/, compose/, runtime page/loading/animation headers transitively. Pure data currently in rendering/style must really move to a lower directory through G2 R/P10; no behavior-header allowlist.
+5. Produce g4-counts.json with raw bytes, matched roots, seam totals/by package/by source and target, include counts, unresolved/unclassified edges, and isolation/parity status. --report-only still prints RED and records failures; it changes only the exit policy for expected unfinished cuts, never missing-input errors. Report-only output must not say GREEN because seam edges were hypothetically cut.
+6. R/P12 run scripts/check-isolation.sh cssstyle FORBIDDEN DEPS... with actual Cargo dependency closure, including all native support dependencies and excluding any upper crate. Add a fail-closed wrapper: require at least one cssstyle test binary with the linked shim entry points, not just some executable in the helper's shared /tmp target. Serialize isolation runs across gates because the existing helper uses fixed /tmp/margen-isolation-* directories. Inspect declared deps, linked symbols and dynamic libraries, plus native/ and generated public include provenance. Ban Render*, Layout::, compose, Page/Frame/loading/editing/AX implementations, animation runtime and paint backend symbols. Font/image metadata and scalar geometry stay permitted only in their declared lower crates.
+7. Test a real isolated pipeline: parse stylesheet + construct/populate a domtree document + resolve selector/cascade/custom properties/pseudo style with explicit viewport/theme/container/anchor facts + serialize computed values + drop every handle. No Page, render tree or Skia paint context is created. Separately test an integrated compose fixture exercising interleaved container/anchor layout and renderer reconstruction.
+
+Pass criteria: **zero G4-F seams; zero transitive forbidden include violations; zero unknown-owner survivors; zero forbidden symbols and upper Cargo dependencies in an actual cssstyle isolation test; integrated build and quick/full tiers GREEN with 0 lost golden tests; F01-F28 green**. Record before/after numbers and isolation output in CUT-PLAN, G4-design and PHASE1-PROGRESS. Plain MB is measured and minimized, without inventing a missing bound. Wire enforcement into check-quick only after the final gate passes.
+
+## 4. Lead decisions requested (recommendations)
+
+L1. Confirm stylecompose as the separate native/Rust compose component name and G7 owner. Reserve compose/ for upper orchestration. Recommend accepting; cssstyle stays usable with no render dependency.
+L2. Give G4 exclusive ownership of the exact style/theme/updater files in g4-packages; G3 owns all dom/html/svg/animation files, G5 owns remaining rendering/layout, G6 owns paint backends. Owners apply boundary call-site patches supplied by other gates. Recommend this schedule over concurrent edits/P0b commits to the same header.
+L3. Final G4 enforcement depends on G3's renderer/style/animation extension cut as well as G1/G2. Recommend explicitly recording G3 as a closing prerequisite, while starting source-local packages now.
+L4. G2 R relocates common rendering/style data before G4 P10; G1 Z-D owns its earlier moves. Recommend preserving those owners and avoiding redundant relocation in G4.
+L6. Reserve P0's one-header neutral graphics-marker rename and require G2's resource-cache paint-activity cut/producer hook in the shared schedule. Recommend accepting; neither is waived because of misleading symbol spelling or a resource STOP set.
+L5. No MB limit is specified for G4. Recommend enforce zero upper closure/includes plus measured real isolated size; decide a numeric ceiling only after the legitimate lower closure is isolated. This is not a request to weaken the zero-edge requirement.
+
+LEAD DECISIONS ON THE G4 DESIGN (2026-12-01; binding; no reply needed): all recommendations in g4-design.md are approved.
+- The compose directory and crate are named stylecompose. This also answers G3's O5.
+- The file reservations are approved as listed.
+- G4's final closure depends on G3 closing.
+- G2's relocation (G2 R) goes first; G4 relocates after it.
+- Pass criterion: zero forbidden edges, with the measured size recorded against the bound.
+- The graphics-marker and cache-activity ownership handoffs go as recommended.
+
+SHARED BUILD FILES (lead standing rule, 2026-12-01): make the Sources.txt, Headers.cmake and CMake insertions your package needs yourself. Additions only, in alphabetical position inside the right blocks, never the Sources.txt end block, no edits to others' lines. Use one separate "P0b: <pkg> wiring" commit and list it in the PR. Never wait for the lead to apply them.
+
+## P0 reproducible census configuration
+
+```json
+{
+  "repo": "/home/leo/projects/g1-zb",
+  "head": "53ebcfaccc6ed73387ed7d8b26823c400eb62839",
+  "roots": [
+    "^WebCore::Style::Resolver::styleForElement",
+    "^WebCore::Style::Resolver::styleForPage",
+    "^WebCore::Style::Resolver::styleForKeyframe",
+    "^WebCore::Style::Adjuster::adjust",
+    "^WebCore::Style::Scope::",
+    "^WebCore::Style::DocumentScope::",
+    "^WebCore::Style::Extractor::",
+    "^WebCore::Style::ComputedStyle::",
+    "^WebCore::Style::ContainerQueryEvaluator::",
+    "^WebCore::Style::AnchorPositionEvaluator::",
+    "^WebCore::Style::Image::",
+    "^WebCore::MQ::MediaQueryEvaluator::evaluate"
+  ],
+  "forbidden_regex": "^(?:(?:non-virtual thunk to |virtual thunk to |vtable for |typeinfo (?:name )?for |guard variable for |construction vtable for |VTT for ))?(?:WebCore::(?:Render[A-Za-z0-9_]*::|Layout::|LayoutIntegration::|InlineDisplay::|InlineIterator::|LocalFrameViewBase::|FrameView::|LocalFrameViewLayoutContext::|RenderTreeUpdater::)|WTF::[^ ]*<WebCore::(?:Render[A-Za-z0-9_]*|Layout::|LayoutIntegration::))",
+  "forbidden_dirs": "WebCore/rendering,WebCore/rendering/svg,WebCore/rendering/updating,WebCore/rendering/line,WebCore/rendering/style,WebCore/rendering/shapes,WebCore/layout",
+  "measurement_tool": "/home/leo/projects/webcore-htmlcss-cut/scripts/symbol-closure.py"
+}
+```
+
+## P0 freeze (implemented 2026-12-01)
+
+Path decision: the lead named the compose directory and crate **stylecompose**. Every `compose/...` reservation in this design and in G4-packages.md is `webkit/Source/WebCore/stylecompose/...`, C++ namespace `WebCore::StyleCompose`. The frozen per-file ownership is G4-ownership.tsv (one owner per file, no duplicates); manifests are G4-cssstyle-sources.txt and G4-compose-sources.txt; temporary upper entries are in G4-transitional-entries.tsv.
+
+### Frozen contracts (style/, lower; no Render*/Layout::/runtime header)
+
+| Header | Contents |
+|---|---|
+| StyleRenderInputs.h | StyleResolutionGeneration; StyleElementIdentity (Element* + optional PseudoElementIdentifier); StyleViewportInputs (active render view, default/small/large/dynamic/layout/media viewport FloatSize, page/text/frame/device zoom, printing, pagination, page size, root writing mode, root/body style); StyleBoxKind; StyleElementRenderFacts; ContainerQueryFacts (renderer/parent/eligibility, physical LayoutSize, logical LayoutUnit sizes, writing mode, zoom); TransformReferenceInputs; StyleResolutionInputs |
+| StyleRenderFactsProvider.h | elementFacts, containerFacts, anchorFacts, copyExistingStyle (unique_ptr<ComputedStyle>), containerDependencies (StyleContainerDependencySnapshot: element/pseudo identity + logical border-box size + the box style's container-type, which selects width-only or both-axes comparison), anchorDependencies (StyleAnchorDependencySnapshot: stable box-registration id + element/pseudo identity + absolute bounds + ordered containing-block content sizes + dependent identities), positionTryDependencies (identities); **DetachedStyleRenderFactsProvider** |
+| StyleInvalidationClient.h | Style::StyleInvalidationReason bits; StyleInvalidation records; applyInvalidations(span), requestStylePass(reasons), publishRootStyleChanges; **DetachedStyleInvalidationClient** |
+| StyleAnchorInputs.h | opaque AnchorPositionResolutionStage (uint8_t; definition moves here with P4); StyleAnchorInputs (resolved identity, scoped name, stage, anchor/containing-block LayoutRect, writing modes, zoom, scroll compensation, visibility/overflow, position-option size and previous success) |
+| StyleTheme.h | systemColor, focusRingColor, selection/list-box/search/annotation/default-button colors, tapHighlightColor (CSS_TAP_HIGHLIGHT_COLOR), platformFocusRingWidth, minimumMenuListSize, extraDefaultStyleSheet, attachmentStyleSheet (ATTACHMENT_ELEMENT), adjustStyle, hasAppearanceForElementTypeFromUAStyle, adjustSliderThumbSize, adjustTextControlInner{Container,Placeholder,Text}Style, isControlStyled, supportsBoxShadow, supportsHover, supportsMeter, mayNeedBleedAvoidance, platformColorsDidChange, purgeCaches. Signatures and constness are RenderTheme's |
+| StyleImageInputs.h | StyleWrappedImagePtr (= WrappedImagePtr); StyleImageClientIdentifier (AtomicObjectIdentifier); size request; SVG context; StyleImageInputs; StyleImageClient::imageChanged(StyleWrappedImagePtr, const IntRect* = nullptr); StyleImageAttachment (virtual destruction) |
+| StyleUsedValueInputs.h | property, existing/animated style, update/layout flags, physical/logical boxes, margin/padding RectEdges<LayoutUnit>, column/row tracks, transform reference, SVG non-box geometry, zoom |
+| StyleAnimationInputs.h | reference-box size (nullopt = existing empty-size branch), current style, transform prefix, zoom, device scale, sampled properties, OptionSet<AnimationImpact>, accelerated flag |
+| StyleResolutionResult.h | ResolutionRecords::ElementUpdate / TextUpdate (exact copies of StyleUpdate.h's records), ElementUpdateRecord / TextUpdateRecord (owning target + retained nullable parent, as Update::addElement/addText), svgRendererUpdates, StyleRootStyleChanges::initialContainingBlockUpdate |
+| StyleResolutionSession.h | StyleAnchorElements / StyleAnchorPositionedState / StyleAnchorPositionedStates (exact copies of AnchorPositionEvaluator.h's AnchorElements/AnchorPositionedState/AnchorPositionedStates: the lower part of TreeResolutionState); the session borrows inputs, provider, invalidation client, theme and the anchor state map |
+
+All WebCore types are written `WebCore::`-qualified inside `namespace Style`, because Style declares homonyms (Style::Color, Style::URL) whose visibility would otherwise depend on include order (the uncommitted draft had exactly that ODR hazard). Each header syntax-checks standalone (`-include config.h`).
+
+Absence semantics: DetachedStyleRenderFactsProvider/DetachedStyleInvalidationClient answer exactly what today's code computes when `document.renderView()`/`element.renderer()` is null (no box, unknown container, unresolved anchors, no existing box style, no registered boxes, renderer-side actions skipped by their null checks). They are real implementations for detached documents and renderer-free cssstyle sessions, never installed for a living render tree.
+
+### Integrated adapters and bootstrap
+
+stylecompose/G4StyleServices.{h,cpp}: `StyleCompose::initializeG4StyleServices()`, `g4StyleServicesInitialized()`, `integratedStyleTheme()`. The integrated theme (LegacyStyleTheme, ledger T-P0-theme) forwards each operation to `RenderTheme::singleton()` / the static RenderTheme function that cssstyle calls today, so behavior is unchanged until P7. There is no static initializer and no lazy fallback; `integratedStyleTheme()` RELEASE_ASSERTs initialization. P1–P11 adapters register through their own reserved TUs (G4-ownership.tsv) and are reached from compose; a lower session always receives its theme/provider/client explicitly.
+
+Composition bootstrap hook (G7/lead applies; P0 does not edit Source/Margen): install `WebCore::StyleCompose::initializeG4StyleServices();` in the G7 composition root `webkit/Source/Margen/MargenComposition.cpp`, under the binding G7 L4 decision. The hook remains an explicit, referenced call. No consumer exists before P1/P6/P7 adopt the theme, so P0 parity does not depend on the hook.
+
+G3 extension contracts consumed (not redefined here): `WebCore::StyleInvalidationClient`/DOMStyleLayer (dom RAII invalidation, G3 D6; distinct from `Style::StyleInvalidationClient` above), `DocumentUpdateDriver` (G3 D8; its implementation moves into stylecompose), `ComputedStyleFacts`, `DOMRenderLayer` and `DOMAnimationLayer`. G3 P0 is now merged at 8b42fd14's integration ancestry. Consumers (P3, P5, P9, P11) bind to those merged declarations; P0 does not duplicate or alter them.
+
+### API-root correspondence (final cssstyle roots)
+
+| Census root family | Lower successor root (cssstyle) | Upper remainder (compose audit) | Package |
+|---|---|---|---|
+| Resolver::styleForElement/styleForPage/styleForKeyframe | same names, consuming StyleResolutionSession/Inputs | StyleResolverInputsAdapter | P1 |
+| Adjuster::adjust* | same names, consuming StyleResolutionInputs + StyleTheme | StyleResolverInputsAdapter | P1 |
+| Scope::*, DocumentScope::* | same names; dependency lists + StyleInvalidationClient | StyleScopeInvalidationAdapter | P3 |
+| Extractor::* | Style::ComputedStyleSerializer::* | StyleUsedValueExtractor::* | P5 |
+| ComputedStyle::* | same names (render overloads removed) | StyleComputedValueAdapter | P6 |
+| ContainerQueryEvaluator::*, MQ::MediaQueryEvaluator::evaluate* | same names over ContainerQueryFacts/StyleViewportInputs | StyleQueryFactsAdapter | P2 |
+| AnchorPositionEvaluator::* | same names over StyleAnchorInputs | G4AnchorGeometry, G4AnchorScrollSnapshots, StyleAnchorSessionAdapter | P4 |
+| Image::* | same names over StyleImageInputs/StyleImageClient | StyleImageRenderer, StyleImageEffects, G4StyleImageClient | P8 |
+| (added) Interpolation::*, Styleable identity | same names over StyleAnimationInputs | StyleableRenderAdapter, StyleAnimationCoordinator | P9 |
+| compose audit roots | none (never cssstyle roots) | Style::TreeResolver::*, RenderTreeUpdater::*, StyleCompose::* | P11 |
+
+A root family may only be renamed together with its successor in this table and a nonempty match in g4-counts.json.
+
+### Gate tooling
+
+scripts/g4-gate.sh [--report-only] [--census] [--build DIR] [--source DIR] measures four forbidden definitions on one freshly parsed graph of the selected build (fresh dry-run check, nonempty archives, all twelve root families matched, 6,000-seam cap, no graph STOP set, private cache under build/closure/g4/):
+
+- **stock** — the approved census classifier unchanged (forbidden_regex + group_of in the seven census directories). Reproduces 498 seams on the census tree.
+- **corrected** — the same forbidden definition with owner attribution repaired: the owner is the qualified prefix before the last top-level parameter list (so `decltype(auto)` return types, `operator()` and lambdas no longer become owners), a Style:: class resolves to its Style-prefixed header before any bare basename (Style::LineWidth is style, not rendering/line/LineWidth), other WebCore classes resolve by declaration provenance (NullDocumentEditing is dom, never its RenderBox argument), and only-forward-declared marker types by unanimous forward declaration.
+- **core** — the final render/layout set G4-F: every rendering*/layout* directory group (enumerated from the classifier index and matched by prefix, so new subdirectories are included), Render/Layout owners by declaration provenance including template arguments and metadata (vtables, typeinfo, VTT, thunks, guards), the Layout/LayoutIntegration/InlineDisplay/InlineIterator namespaces and LocalFrameViewBase/FrameView/LocalFrameViewLayoutContext. Graphics `Rendering*` classes declared in platform/graphics are not render owners.
+- **wider** — core plus G1 page-runtime owners, page/editing/accessibility/history/animation and loading-driver groups and compose/stylecompose.
+
+core and wider classify every allocated section of the graph, not only Itanium-mangled ones (stock and corrected keep the mangled-only census set). A C-linkage function or named C constant has no C++ owner, so its defining object's directory group decides: an exported C thunk or scalar adapter in rendering/ or stylecompose/ is forbidden even when nothing after it is. An unnamed non-executable data section (a merged literal pool `.rodata.str1.1`/`.rodata.cst8`, a `.L` local constant, an unsuffixed data section) is part of whatever code in its object references it: it is forbidden only while every same-object referrer is forbidden (greatest fixed point), and by object provenance when it has no referrer (initializer arrays). Without that rule a WTF COMDAT template whose definition the graph takes from an accessibility or editing object would turn its string pool into an upper seam. Executable sections never inherit: ELF SHF_EXECINSTR flags preserve the classification of local upper implementations in `.text`, `.text.*` and misleading data-like section names, whoever calls them. Named data sections also never inherit, so local vtables and templates instantiated on forbidden classes keep their own classification. A compiled C/C++ graph fixture asserts all of this on every run (c-linkage-cases.json).
+
+Classifier, owner-prefix and forbidden-owner cases are asserted on every run (classifier-cases.json, forbidden-cases.json). scripts/g4-style-includes.py scans every manifest TU and public header with the build's real compiler flags and `-MM` (missing headers are errors), resolving forwarding headers by content.
+
+### Census reproduction (preserved g1-zb tree, 53ebcfac, read-only; artifacts build/closure/g4-census-p0/)
+
+| Measurement | stock | corrected | core (G4-F render/layout) | wider (+runtime/compose) |
+|---|---:|---:|---:|---:|
+| Seams (frontier edges) | **498** | 2,058 | 11,342 | 986 |
+| Distinct forbidden targets | 264 | 974 | 1,291 | 392 |
+| Unknown-owner edges | 0 | 0 | 2 | 2 |
+| Object-provenance attributed edges | 47 | 212 | 857 | 89 |
+| Forbidden reachable sections | 8,360 | 8,754 | 9,632 | 18,023 |
+
+Plain closure 22,513,253 bytes, 235 matching roots (twelve families). The one-pass frontier equals the shared iterative algorithm on stock (asserted). Stock reproduces 498 exactly; its 28 Style::LineWidth targets and the 2 NullDocumentEditing sources disappear under corrected attribution; the 5 RenderingResourceIdentifierType targets remain on the census tree only because it predates the marker rename (core, which matches owners by declaration provenance, already has 0).
+
+Why corrected/core are larger than stock: the stock bare-name classifier marks misattributed hub nodes (page/, html/shadow, editing code reached through argument types and basenames) as render-owned, so its search stops early at them. With attribution repaired the search continues through the page runtime (G1, not yet closed) and reaches the real render/layout targets behind it. Core therefore exceeds the shared tool's 6,000-seam cap; the exact one-pass report is complete and records `exceeds_shared_tool_cap`. Wider stops at the runtime boundary itself, hence its smaller count. The two remaining unknown owners are a demangling failure (Style::applyValueCoordinatedValueListProperty<…ensureMaskLayers…>) and the free template WebCore::fromCSSValueID<ImageRendering> emitted only in a root bundle; both are reported, not excused.
+
+### Own-build baseline (refreshed; base origin/rust-workspace 4054e9a0 versus g4-p0 merged on it)
+
+Both trees were built with the six Margen targets, and each was measured fresh with `scripts/g4-gate.sh --report-only --build build/g1`. The base run used the same scripts and a manifest without the ten new contract headers. Artifacts are in build/closure/g4-before-base/ and build/closure/g4-after/.
+
+| Measurement | base 4054e9a0 | g4-p0 | Change |
+|---|---:|---:|---|
+| stock seams | 498 | **493** | −5: exactly the RenderingResourceIdentifierType metadata edges (ImageBuffer ×3, FontCustomPlatformData::create, NativeImage), removed by the marker rename |
+| corrected seams | 435 | 430 | −5, the same edges |
+| core seams (G4-F) | 1,253 (389 targets) | 1,253 | none (core already matches owners by declaration provenance) |
+| wider seams | 983 | 983 | none |
+| unknown-owner edges (core/wider) | 2 / 2 | 2 / 2 | none |
+| plain closure | 22,514,444 B | 22,514,432 B | −12 B |
+| g4-style-includes | 419/696 files, 16,075 pairs, 246 headers | 428/706 files, 16,084 pairs, 246 headers | +10 contract headers; 9 of them carry 1 pair each, StyleTheme.h has 0 |
+| G1 link | GREEN (0 PAGE) | GREEN | none |
+| G1 includes | 211 objects, 378 violations | same | none |
+| G2 css / resload seams | 37 / 48 | 37 / **43** | resload −5 (the same marker edges) |
+| G2 includes | 271/408 files, 18,863 | same | none |
+
+G1 Z-C (merged in 4054e9a0) cut the page-runtime reentry from style. With it, corrected falls from 2,054 to 435 and core from 11,346 to 1,253 (both measured on 224faa97 before it). This confirms the census explanation: the large corrected and core counts were transitive paths through page/.
+
+The single forbidden header in the new contracts is `rendering/style/RenderStyleConstants.h`. It arrives only through the existing lower `style/PseudoElementIdentifier.h` (needed for StyleElementIdentity), and it is pure data that G2 R relocates (G4 P10 handles anything left after that). No contract includes a Render, Layout or runtime header directly.
+
+PR #23 result lifetime clarification: ElementUpdateRecord owns its actual element/pseudo target with Ref<Element>; element and text records retain optional resolution-time parents with RefPtr<Element> until application or destruction. Null parent means no supplied parent. Borrowed fact identities require producer retention through pass consumption; a Document alone cannot retain unlinked elements.
+
+### PR #23 review re-baseline (g4-p0 cea27352 build; artifacts build/closure/r3-before/ with the pre-review gate, build/closure/r5-after/ with the fixed gate)
+
+| Measurement | pre-review gate | C-linkage/ownerless gate |
+|---|---:|---:|
+| stock / corrected seams | 494 / 430 | 494 / 430 (identical edge sets) |
+| core seams | 1,226 (380 targets) | 1,226 (identical edge set) |
+| wider seams | 954 (380 targets) | 954 (identical edge set) |
+| core forbidden reachable sections | 9,667 | 9,787 |
+| wider forbidden reachable sections | 18,067 | 18,232 |
+| census tree stock | 498 | 498 |
+
+The newly classified C-linkage and ownerless upper sections (+120 core, +165 wider) are all reachable only behind existing seams, so on the current tree no lower root escapes through a C thunk; the gate now proves that instead of assuming it. stock 494 versus the earlier 493 comes from the G1 Z-C/G2 P5 merge, not from the gate.
+
+### PR #23 executable-section re-check (bbb34e9c build)
+
+The ownerless-data exception excludes every SHF_EXECINSTR section. The shared ELF
+reader now records flags without changing its existing graph fields. Unnamed
+upper executable sections retain object provenance regardless of their referrers;
+only non-executable data may inherit. The compiled fixture includes a lower style
+root calling an allowed WTF function in a rendering object, which calls local
+helpers in `.text`, `.text.anonymous`, `.rodata.exec` and `.Lexec`. With the old
+classifier its assertions fail (core 4 seams, wider 5); with the fix they pass
+(core 6, wider 7). The WTF string pools remain allowed.
+
+Both report-only runs use the same fresh build/g1 archives (780 objects, 109,413
+sections); artifacts are build/closure/pr23-executable-before/ and
+build/closure/pr23-executable-after/. Comparing every seam row, including groups
+and shortest chains, finds identical lists in all four modes: zero additions or
+removals.
+
+| Mode | Seams before → after | Forbidden reachable sections before → after |
+|---|---:|---:|
+| stock | 494 → 494 | 8,378 → 8,378 |
+| corrected | 430 → 430 | 8,768 → 8,768 |
+| core | 1,226 → 1,226 | 9,787 → 9,787 |
+| wider | 954 → 954 | 18,232 → 18,232 |
+
+The gate remains RED for the existing closure/include/isolation/parity blockers.
+check-quick passes: build has no work; 585 reftests, 484 passing, zero golden
+losses; all 29 feature tests pass. No engine C++ changes.

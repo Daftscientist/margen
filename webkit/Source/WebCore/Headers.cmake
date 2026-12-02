@@ -160,7 +160,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AccessibilityRole.h
     accessibility/AccessibilityScrollView.h
     accessibility/AccessibilitySearchCriteriaIPC.h
-    accessibility/ForcedAccessibilityValue.h
     accessibility/isolatedtree/AXIsolatedObject.h
     accessibility/isolatedtree/AXIsolatedTree.h
 
@@ -181,6 +180,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/CompositeOperationOrAuto.h
     animation/ComputedEffectTiming.h
     animation/CustomAnimationOptions.h
+    animation/DocumentAnimationExtension.h
     animation/DocumentTimelineOptions.h
     animation/EffectTiming.h
     animation/FillMode.h
@@ -260,6 +260,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSVariableData.h
     css/CSSWideKeyword.h
     css/ComputedStyleDependencies.h
+    css/FontLoadRequest.h
     css/FontLoadTimingOverride.h
     css/ImmutableStyleProperties.h
     css/IsImportant.h
@@ -403,6 +404,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/CaretPosition.h
     dom/CharacterData.h
     dom/CheckVisibilityOptions.h
+    dom/ClientOrigin.h
+    dom/ClipboardAccessPolicy.h
     dom/CollectionIndexCache.h
     dom/CollectionIndexCacheInlines.h
     dom/CommandEvent.h
@@ -413,9 +416,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ContainerNodeInlines.h
     dom/ContextDestructionObserver.h
     dom/ContextDestructionObserverInlines.h
+    dom/CrossOriginAccessControl.h
     dom/CrossOriginMode.h
+    dom/CrossOriginPreflightResultCache.h
     dom/CustomElementDefaultARIA.h
     dom/CustomElementRegistry.h
+    dom/CustomStyleKind.h
     dom/DOMAnimationLayer.h
     dom/DOMException.h
     dom/DOMHighResTimeStamp.h
@@ -430,9 +436,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DOMRenderLayer.h
     dom/DOMStyleLayer.h
     dom/DataTransfer.h
+    dom/DeviceClient.h
     dom/DeviceOrientationClient.h
     dom/DeviceOrientationData.h
     dom/DeviceOrientationOrMotionPermissionState.h
+    dom/DiagnosticLoggingClient.h
+    dom/DiagnosticLoggingDomain.h
     dom/Document.h
     dom/DocumentSecurityPolicy.h
     dom/DocumentClasses.h
@@ -456,6 +465,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DocumentSettingsValues.h
     dom/DocumentType.h
     dom/DocumentUpdateDriver.h
+    dom/EditableLinkBehavior.h
     page/DocumentView.h
     page/DocumentWindow.h
     dom/Element.h
@@ -474,6 +484,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ElementNamespaceProvider.h
     dom/ElementRendererKind.h
     dom/ElementRendererUpdate.h
+    dom/ElementTargetingTypes.h
     dom/ElementTraversal.h
     dom/EpochTimeStamp.h
     dom/Event.h
@@ -487,18 +498,22 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/EventTarget.h
     dom/EventTargetConcrete.h
     dom/EventTargetInlines.h
+    dom/EventTimingInteractionID.h
     dom/Exception.h
     dom/ExceptionCode.h
     dom/ExceptionData.h
     dom/ExceptionOr.h
     dom/ExtensionStyleSheets.h
     dom/FindRevealAlgorithms.h
+    dom/FocusEventData.h
     dom/FocusOptions.h
+    dom/ForcedAccessibilityValue.h
     dom/FragmentDirectiveParser.h
     dom/FragmentDirectiveRangeFinder.h
     dom/FragmentDirectiveUtilities.h
     dom/FullscreenOptions.h
     dom/GCReachableRef.h
+    dom/ImageLoader.h
     dom/ImageOverlay.h
     dom/ImportNodeOptions.h
     dom/InlineStyleSheetOwner.h
@@ -603,42 +618,20 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     editing/CachedMatchFinder.h
-    editing/CharacterRange.h
-    editing/ClipboardAccessPolicy.h
-    editing/CompositionHighlight.h
-    editing/CompositionUnderline.h
-    editing/DictationAlternative.h
-    editing/DictationContext.h
     editing/DictionaryPopupInfo.h
     editing/EditAction.h
     editing/EditCommand.h
-    editing/EditableLinkBehavior.h
-    editing/Editing.h
-    editing/EditingBehavior.h
-    editing/EditingBehaviorType.h
-    editing/EditingBoundary.h
-    editing/EditingInlines.h
-    editing/EditingStyle.h
     editing/Editor.h
     editing/EditorDeleteAction.h
     editing/EditorInsertAction.h
-    editing/FindOptions.h
     editing/FontAttributeChanges.h
     editing/FontAttributes.h
     editing/FontShadow.h
     editing/FrameSelection.h
-    editing/HTMLInterchange.h
-    editing/ICUSearcher.h
-    editing/InlineRunAndOffset.h
-    editing/MarkupExclusionRule.h
     editing/SelectionGeometryGatherer.h
     editing/SerializedAttachmentData.h
     editing/SmartReplace.h
     editing/SpellChecker.h
-    editing/TextAffinity.h
-    editing/TextGranularity.h
-    editing/TextIterator.h
-    editing/TextIteratorBehavior.h
     editing/TextManipulationController.h
     editing/TextManipulationControllerExclusionRule.h
     editing/TextManipulationControllerManipulationFailure.h
@@ -646,12 +639,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     editing/TextManipulationItemIdentifier.h
     editing/TextManipulationToken.h
     editing/UndoStep.h
-    editing/VisiblePosition.h
-    editing/VisibleSelection.h
-    editing/VisibleUnits.h
     editing/WebContentReader.h
-    editing/WritingDirection.h
-    editing/markup.h
 
     fileapi/AsyncFileStream.h
     fileapi/Blob.h
@@ -779,6 +767,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/parser/HTMLDocumentParserFastPath.h
     html/parser/HTMLParserIdioms.h
     html/parser/HTMLParserScriptingFlagPolicy.h
+    html/parser/TextResourceDecoder.h
 
     html/shadow/TextControlInnerElements.h
     html/shadow/TextPlaceholderElement.h
@@ -889,57 +878,35 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     layout/layouttree/LayoutInlineTextBox.h
     layout/layouttree/LayoutIterator.h
 
-    loader/FetchIdentifier.h
     loader/FetchRequestDestination.h
-    loader/IPAddressSpace.h
-    loader/RequestPriority.h
     page/ConsoleTypes.h
-    loader/AttributionSecondsUntilSendData.h
-    loader/AttributionTimeToSendData.h
-    loader/AttributionTriggerData.h
-    loader/CanvasActivityRecord.h
     loader/ContentFilter.h
     loader/ContentFilterClient.h
     loader/CookieChangeListener.h
     loader/CookieJar.h
-    loader/CrossOriginAccessControl.h
-    loader/CrossOriginEmbedderPolicy.h
-    loader/CrossOriginEmbedderPolicyValue.h
-    loader/CrossOriginOpenerPolicy.h
-    loader/CrossOriginPreflightResultCache.h
     loader/CustomHeaderFields.h
     loader/DocumentLoadTiming.h
     loader/DocumentLoader.h
     loader/DocumentWriter.h
     loader/EmptyClients.h
     loader/EmptyFrameLoaderClient.h
-    loader/EphemeralNonce.h
     loader/FetchOptions.h
     loader/FetchOptionsCache.h
     loader/FetchOptionsCredentials.h
     loader/FetchOptionsDestination.h
     loader/FetchOptionsMode.h
     loader/FetchOptionsRedirect.h
-    loader/FontLoadRequest.h
     loader/FormState.h
     loader/FormSubmission.h
     loader/FrameLoadRequest.h
     loader/FrameLoader.h
     loader/FrameLoaderClient.h
     loader/FrameLoaderStateMachine.h
-    loader/FrameLoaderTypes.h
     loader/FrameMemoryMonitor.h
     loader/FrameNetworkingContext.h
-    loader/HTTPHeaderField.h
     loader/HistoryController.h
-    loader/ImageLoader.h
-    loader/LinkHeader.h
-    loader/LinkLoader.h
-    loader/LinkLoaderClient.h
     loader/LinkPreloadResourceClients.h
     loader/LoadSchedulingMode.h
-    loader/LoadedFromOpaqueSource.h
-    loader/LoaderMalloc.h
     loader/LoaderStrategy.h
     loader/LocalFrameLoaderClient.h
     loader/MixedContentChecker.h
@@ -949,29 +916,20 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/NavigationScheduler.h
     loader/NetscapePlugInStreamLoader.h
     loader/OriginAgentClusterPolicy.h
-    loader/PCMSites.h
-    loader/PCMTokens.h
     loader/PingLoader.h
     loader/PolicyChecker.h
-    loader/PolicyContainer.h
-    loader/PrivateClickMeasurement.h
     loader/ProgressTracker.h
     loader/ProgressTrackerClient.h
-    loader/ResourceCryptographicDigest.h
     loader/ResourceLoadInfo.h
     loader/ResourceLoadNotifier.h
-    loader/ResourceLoadObserver.h
-    loader/ResourceLoadStatistics.h
     loader/ResourceLoadTiming.h
     loader/ResourceLoader.h
-    loader/ResourceLoaderIdentifier.h
     loader/ResourceLoaderOptions.h
     loader/ResourceLoaderTypes.h
     loader/ShouldTreatAsContinuingLoad.h
     loader/SubresourceLoader.h
     loader/SubstituteData.h
     loader/SubstituteResource.h
-    loader/TextResourceDecoder.h
     loader/archive/Archive.h
     loader/archive/ArchiveError.h
     loader/archive/ArchiveResource.h
@@ -1008,7 +966,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/CaptionUserPreferencesMediaAF.h
     page/Chrome.h
     page/ChromeClient.h
-    page/ClientOrigin.h
     page/ContextMenuClient.h
     page/ContextMenuContext.h
     page/ContextMenuController.h
@@ -1020,9 +977,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DOMWindow.h
     page/DebugPageOverlays.h
     page/DeprecatedGlobalSettings.h
-    page/DeviceClient.h
-    page/DiagnosticLoggingClient.h
-    page/DiagnosticLoggingDomain.h
     page/DiagnosticLoggingKeys.h
     page/DiagnosticLoggingResultType.h
     page/DisabledAdaptations.h
@@ -1030,13 +984,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DragController.h
     page/DummySpeechRecognitionProvider.h
     page/EditorClient.h
-    page/ElementTargetingTypes.h
     page/EventHandler.h
-    page/EventTimingInteractionID.h
     page/FocusController.h
     page/FocusControllerTypes.h
     page/FocusDirection.h
-    page/FocusEventData.h
     page/Frame.h
     page/FrameDestructionObserver.h
     page/FrameDestructionObserverInlines.h
@@ -1051,8 +1002,13 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/HandleUserInputEventResult.h
     page/ImageAnalysisQueue.h
     page/ImmediateActionStage.h
-    page/InteractionRegion.h
     dom/IntersectionObserverMarginBox.h
+    dom/LinkHeader.h
+    dom/LinkLoader.h
+    dom/LinkLoaderClient.h
+    dom/MediaCanStartListener.h
+    dom/MediaProducer.h
+    dom/OriginAccessPatterns.h
     page/IsLoggedIn.h
     page/LayoutMilestone.h
     page/LinkDecorationFilteringData.h
@@ -1064,15 +1020,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/LocalFrameViewInlines.h
     rendering/LocalFrameViewLayoutContext.h
     page/LoginStatus.h
-    page/MediaCanStartListener.h
     page/MediaControlsContextMenuItem.h
-    page/MediaProducer.h
     page/MemoryRelease.h
     page/ModalContainerTypes.h
     page/NavigationNavigationType.h
     page/Navigator.h
     page/NavigatorBase.h
-    page/OriginAccessPatterns.h
     page/Page.h
     page/PageColorSampler.h
     page/PageConfiguration.h
@@ -1091,6 +1044,52 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/ProcessWarming.h
     dom/Quirks.h
     dom/QuirksData.h
+    dom/ResourceLoadObserver.h
+    dom/ScriptTrackingPrivacyCategory.h
+    dom/ScrollLogicalPosition.h
+    dom/ScrollOptions.h
+    dom/SecurityOrigin.h
+    dom/SecurityOriginData.h
+    dom/SecurityOriginHash.h
+    dom/SecurityPolicy.h
+    dom/StorageBlockingPolicy.h
+    dom/SystemPreviewInfo.h
+    dom/TextDirectionSubmenuInclusionBehavior.h
+    dom/UserContentTypes.h
+    dom/UserContentURLPattern.h
+    dom/UserInterfaceDirectionPolicy.h
+    dom/UserScriptTypes.h
+    dom/UserStyleSheet.h
+    dom/UserStyleSheetTypes.h
+    dom/ValidationMessageClient.h
+    dom/WindowFeatures.h
+    dom/csp/ContentSecurityPolicy.h
+    dom/csp/ContentSecurityPolicyClient.h
+    dom/csp/ContentSecurityPolicyHash.h
+    dom/editing/CharacterRange.h
+    dom/editing/CompositionHighlight.h
+    dom/editing/CompositionUnderline.h
+    dom/editing/DictationAlternative.h
+    dom/editing/DictationContext.h
+    dom/editing/Editing.h
+    dom/editing/EditingBehavior.h
+    dom/editing/EditingBehaviorType.h
+    dom/editing/EditingBoundary.h
+    dom/editing/EditingInlines.h
+    dom/editing/EditingStyle.h
+    dom/editing/FindOptions.h
+    dom/editing/HTMLInterchange.h
+    dom/editing/ICUSearcher.h
+    dom/editing/MarkupExclusionRule.h
+    dom/editing/TextAffinity.h
+    dom/editing/TextGranularity.h
+    dom/editing/TextIterator.h
+    dom/editing/TextIteratorBehavior.h
+    dom/editing/VisiblePosition.h
+    dom/editing/VisibleSelection.h
+    dom/editing/VisibleUnits.h
+    dom/editing/WritingDirection.h
+    dom/editing/markup.h
     page/RemoteDOMWindow.h
     page/RemoteFrame.h
     page/RemoteFrameClient.h
@@ -1100,42 +1099,20 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/RemoteUserInputEventData.h
     page/ScreenOrientationLockType.h
     page/ScreenOrientationType.h
-    page/ScriptTrackingPrivacyCategory.h
     page/ScrollBehavior.h
     page/ScrollIntoViewOptions.h
-    page/ScrollLogicalPosition.h
-    page/ScrollOptions.h
-    page/SecurityOrigin.h
-    page/SecurityOriginData.h
-    page/SecurityOriginHash.h
-    page/SecurityPolicy.h
     page/SettingsBase.h
     page/StageModeOperations.h
-    page/StorageBlockingPolicy.h
-    page/SystemPreviewInfo.h
     page/TextAnimationTypes.h
-    page/TextDirectionSubmenuInclusionBehavior.h
     page/TextIndicatorCreation.h
     page/TranslationContextMenuInfo.h
-    page/UserContentTypes.h
-    page/UserContentURLPattern.h
     page/UserGestureTokenIdentifier.h
-    page/UserInterfaceDirectionPolicy.h
     page/UserMediaRequestIdentifier.h
-    page/UserScriptTypes.h
-    page/UserStyleSheet.h
-    page/UserStyleSheetTypes.h
-    page/ValidationMessageClient.h
     page/ViewportConfiguration.h
     page/VisitedLinkStore.h
     page/WebCoreKeyboardUIMode.h
     page/WheelEventDeltaFilter.h
-    page/WindowFeatures.h
 
-    page/csp/ContentSecurityPolicy.h
-    page/csp/ContentSecurityPolicyClient.h
-    page/csp/ContentSecurityPolicyHash.h
-    page/csp/ContentSecurityPolicyResponseHeaders.h
 
     page/embedding/EmbeddingHost.h
 
@@ -1733,6 +1710,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     platform/network/AdvancedPrivacyProtections.h
+    platform/network/AttributionSecondsUntilSendData.h
+    platform/network/AttributionTimeToSendData.h
+    platform/network/AttributionTriggerData.h
     platform/network/AuthenticationChallengeBase.h
     platform/network/AuthenticationClient.h
     platform/network/BlobData.h
@@ -1743,39 +1723,59 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/BlobResourceHandle.h
     platform/network/BlobResourceHandleBase.h
     platform/network/CacheValidation.h
+    platform/network/CanvasActivityRecord.h
     platform/network/CertificateSummary.h
+    platform/network/ContentSecurityPolicyResponseHeaders.h
     platform/network/CookieRequestHeaderFieldProxy.h
     platform/network/CookieRequestHeaderProvider.h
     platform/network/CookieStorage.h
     platform/network/Credential.h
     platform/network/CredentialBase.h
     platform/network/CredentialStorage.h
+    platform/network/CrossOriginEmbedderPolicy.h
+    platform/network/CrossOriginEmbedderPolicyValue.h
+    platform/network/CrossOriginOpenerPolicy.h
     platform/network/DNS.h
     platform/network/DNSResolveQueue.h
     platform/network/DataURLDecoder.h
+    platform/network/EphemeralNonce.h
+    platform/network/FetchIdentifier.h
     platform/network/FormData.h
+    platform/network/FrameLoaderTypes.h
     platform/network/HTTPCookieAcceptPolicy.h
+    platform/network/HTTPHeaderField.h
     platform/network/HTTPHeaderMap.h
     platform/network/HTTPHeaderValues.h
     platform/network/HTTPParsers.h
     platform/network/HTTPSByDefaultMode.h
     platform/network/HTTPStatusCodes.h
+    platform/network/IPAddressSpace.h
+    platform/network/LoadedFromOpaqueSource.h
+    platform/network/LoaderMalloc.h
     platform/network/NetworkLoadInformation.h
     platform/network/NetworkLoadMetrics.h
     platform/network/NetworkStateNotifier.h
     platform/network/NetworkStorageSession.h
     platform/network/NetworkingContext.h
     platform/network/OrganizationStorageAccessPromptQuirk.h
+    platform/network/PCMSites.h
+    platform/network/PCMTokens.h
     platform/network/ParsedContentRange.h
     platform/network/ParsedContentType.h
+    platform/network/PolicyContainer.h
+    platform/network/PrivateClickMeasurement.h
     platform/network/ProtectionSpace.h
     platform/network/ProtectionSpaceBase.h
     platform/network/ProtectionSpaceHash.h
     platform/network/RFC8941.h
+    platform/network/RequestPriority.h
+    platform/network/ResourceCryptographicDigest.h
     platform/network/ResourceErrorBase.h
     platform/network/ResourceHandle.h
     platform/network/ResourceHandleClient.h
     platform/network/ResourceLoadPriority.h
+    platform/network/ResourceLoadStatistics.h
+    platform/network/ResourceLoaderIdentifier.h
     platform/network/ResourceRequestBase.h
     platform/network/ResourceResponseBase.h
     platform/network/SameSiteInfo.h
@@ -1821,6 +1821,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/HitTestRequest.h
     rendering/HitTestResult.h
     rendering/HitTestSource.h
+    rendering/InlineRunAndOffset.h
+    rendering/InteractionRegion.h
     rendering/LayerAncestorClippingStack.h
     rendering/LayerFragment.h
     rendering/LayoutRepainter.h
@@ -1943,19 +1945,32 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
     style/ScopedName.h
+    style/StyleAnchorInputs.h
+    style/StyleAnimationInputs.h
     style/StyleChange.h
     style/StyleColorResolver.h
     style/StyleContainmentChecker.h
     style/StyleContainmentCheckerInlines.h
     style/StyleCustomProperty.h
+    style/StyleCustomStyleResolvers.h
+    style/StyleDOMInvalidationClient.h
+    style/StyleDOMServices.h
     style/StyleDifference.h
     style/StyleDocumentScope.h
+    style/StyleImageInputs.h
     style/StyleInterpolationClient.h
+    style/StyleInvalidationClient.h
     style/StyleNameScope.h
+    style/StyleRenderFactsProvider.h
+    style/StyleRenderInputs.h
+    style/StyleResolutionResult.h
+    style/StyleResolutionSession.h
     style/StyleScope.h
     style/StyleScopeIdentifier.h
     style/StyleScopeOrdinal.h
+    style/StyleTheme.h
     style/StyleTreeResolver.h
+    style/StyleUsedValueInputs.h
     style/StyleValidity.h
     style/Styleable.h
 
@@ -2359,6 +2374,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/viewport/StyleZoomPrimitives.h
 
     style/values/will-change/StyleWillChange.h
+
+    stylecompose/G4StyleServices.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h

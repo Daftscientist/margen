@@ -32,6 +32,7 @@
 #include "CSSTransition.h"
 #include "CustomAnimationOptions.h"
 #include "Document.h"
+#include "DocumentAnimationExtension.h"
 #include "EventNames.h"
 #include "KeyframeEffect.h"
 #include "KeyframeEffectStack.h"
@@ -70,7 +71,7 @@ DocumentTimeline::DocumentTimeline(Document& document, Seconds originTime)
     , m_document(document)
     , m_originTime(originTime)
 {
-    protect(document.ensureTimelinesController())->addTimeline(*this);
+    protect(DocumentAnimationExtension::ensureTimelinesController(document))->addTimeline(*this);
 }
 
 DocumentTimeline::~DocumentTimeline() = default;
@@ -80,7 +81,7 @@ Document* DocumentTimeline::document() const { return m_document.get(); }
 AnimationTimelinesController* DocumentTimeline::controller() const
 {
     if (RefPtr document = m_document.get())
-        return &document->ensureTimelinesController();
+        return &DocumentAnimationExtension::ensureTimelinesController(*document);
     return nullptr;
 }
 

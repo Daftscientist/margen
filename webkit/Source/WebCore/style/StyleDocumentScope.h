@@ -30,7 +30,8 @@ namespace Style {
 
 // Style scope for the document tree. Owns the document-level state that is shared
 // by all the tree scopes (the document scope and its descendant shadow tree scopes).
-class DocumentScope final : public Scope {
+// G3 D7: the document's scope also implements the document-only interface DocumentStyleSheets.
+class DocumentScope final : public Scope, public DocumentStyleSheets {
     WTF_MAKE_TZONE_ALLOCATED(DocumentScope);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(DocumentScope);
     friend class Scope;
@@ -38,23 +39,23 @@ public:
     explicit DocumentScope(Document&);
     ~DocumentScope();
 
-    void setPreferredStylesheetSetName(const WTF::String&);
+    void setPreferredStylesheetSetName(const WTF::String&) final;
 
     void releaseMemory();
 
-    void evaluateMediaQueriesForViewportChange();
+    void evaluateMediaQueriesForViewportChange() final;
     void evaluateMediaQueriesForAccessibilitySettingsChange();
-    void evaluateMediaQueriesForAppearanceChange();
+    void evaluateMediaQueriesForAppearanceChange() final;
 
     // This is called when the environment where we intrepret the stylesheets changes (for example switching to printing).
     // The change is assumed to potentially affect all author and user stylesheets including shadow roots.
-    WEBCORE_EXPORT void didChangeStyleSheetEnvironment();
+    WEBCORE_EXPORT void didChangeStyleSheetEnvironment() final;
 
     // This is called when extension stylesheets change.
-    void didChangeExtensionStyleSheets();
+    void didChangeExtensionStyleSheets() final;
 
-    void clearViewTransitionStyles();
-    void addViewTransitionKeyframes(Ref<StyleRuleKeyframes>&&);
+    void clearViewTransitionStyles() final;
+    void addViewTransitionKeyframes(Ref<StyleRuleKeyframes>&&) final;
 
     MatchResultCache& matchResultCache() LIFETIME_BOUND;
 

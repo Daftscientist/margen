@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+// Loader-layer half of CrossOriginEmbedderPolicy: the functions that need the DOM security model or navigation
+// state. The value type (CrossOriginEmbedderPolicy.h and its members) is webdata (platform/network/).
+
+// The functions below were moved from loader/CrossOriginEmbedderPolicy.cpp (now platform/network/);
+// its copyright notice and license follow.
 /*
  * Copyright (C) 2021 Apple Inc. All rights reserved.
  *
@@ -32,8 +39,6 @@
 #include "ScriptExecutionContext.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
-#include <wtf/persistence/PersistentCoders.h>
-#include <wtf/text/MakeString.h>
 
 namespace WebCore {
 
@@ -62,79 +67,6 @@ CrossOriginEmbedderPolicy obtainCrossOriginEmbedderPolicy(const ResourceResponse
     parseCOEPHeader(HTTPHeaderName::CrossOriginEmbedderPolicy, policy.value, policy.reportingEndpoint);
     parseCOEPHeader(HTTPHeaderName::CrossOriginEmbedderPolicyReportOnly, policy.reportOnlyValue, policy.reportOnlyReportingEndpoint);
     return policy;
-}
-
-CrossOriginEmbedderPolicy CrossOriginEmbedderPolicy::isolatedCopy() const &
-{
-    return {
-        value,
-        reportOnlyValue,
-        reportingEndpoint.isolatedCopy(),
-        reportOnlyReportingEndpoint.isolatedCopy()
-    };
-}
-
-CrossOriginEmbedderPolicy CrossOriginEmbedderPolicy::isolatedCopy() &&
-{
-    return {
-        value,
-        reportOnlyValue,
-        WTF::move(reportingEndpoint).isolatedCopy(),
-        WTF::move(reportOnlyReportingEndpoint).isolatedCopy()
-    };
-}
-
-void CrossOriginEmbedderPolicy::addPolicyHeadersTo(ResourceResponse& response) const
-{
-    if (value != CrossOriginEmbedderPolicyValue::UnsafeNone) {
-        ASSERT(value == CrossOriginEmbedderPolicyValue::RequireCORP);
-        if (reportingEndpoint.isEmpty())
-            response.setHTTPHeaderField(HTTPHeaderName::CrossOriginEmbedderPolicy, "require-corp"_s);
-        else
-            response.setHTTPHeaderField(HTTPHeaderName::CrossOriginEmbedderPolicy, makeString("require-corp; report-to=\""_s, reportingEndpoint, '\"'));
-    }
-    if (reportOnlyValue != CrossOriginEmbedderPolicyValue::UnsafeNone) {
-        ASSERT(reportOnlyValue == CrossOriginEmbedderPolicyValue::RequireCORP);
-        if (reportOnlyReportingEndpoint.isEmpty())
-            response.setHTTPHeaderField(HTTPHeaderName::CrossOriginEmbedderPolicyReportOnly, "require-corp"_s);
-        else
-            response.setHTTPHeaderField(HTTPHeaderName::CrossOriginEmbedderPolicyReportOnly, makeString("require-corp; report-to=\""_s, reportOnlyReportingEndpoint, '\"'));
-    }
-}
-
-void CrossOriginEmbedderPolicy::encode(WTF::Persistence::Encoder& encoder) const
-{
-    encoder << value << reportingEndpoint << reportOnlyValue << reportOnlyReportingEndpoint;
-}
-
-std::optional<CrossOriginEmbedderPolicy> CrossOriginEmbedderPolicy::decode(WTF::Persistence::Decoder& decoder)
-{
-    std::optional<CrossOriginEmbedderPolicyValue> value;
-    decoder >> value;
-    if (!value)
-        return std::nullopt;
-
-    std::optional<String> reportingEndpoint;
-    decoder >> reportingEndpoint;
-    if (!reportingEndpoint)
-        return std::nullopt;
-
-    std::optional<CrossOriginEmbedderPolicyValue> reportOnlyValue;
-    decoder >> reportOnlyValue;
-    if (!reportOnlyValue)
-        return std::nullopt;
-
-    std::optional<String> reportOnlyReportingEndpoint;
-    decoder >> reportOnlyReportingEndpoint;
-    if (!reportOnlyReportingEndpoint)
-        return std::nullopt;
-
-    return { {
-        *value,
-        *reportOnlyValue,
-        WTF::move(*reportingEndpoint),
-        WTF::move(*reportOnlyReportingEndpoint)
-    } };
 }
 
 } // namespace WebCore

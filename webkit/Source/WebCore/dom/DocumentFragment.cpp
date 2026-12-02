@@ -25,14 +25,12 @@
 
 #include "CSSTokenizerInputStream.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMMarkupLayer.h"
 #include "Document.h"
 #include "ElementIterator.h"
-#include "HTMLDocumentParser.h"
-#include "HTMLDocumentParserFastPath.h"
 #include "SerializedNode.h"
 #include "TypedElementDescendantIteratorInlines.h"
-#include "XMLDocumentParser.h"
-#include "markup.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -93,27 +91,12 @@ Ref<Node> DocumentFragment::cloneNodeInternal(Document& document, CloningOperati
 
 void DocumentFragment::parseHTML(const String& source, Element& contextElement, OptionSet<ParserContentPolicy> parserContentPolicy, CustomElementRegistry* registry)
 {
-    Ref document = this->document();
-    if (!registry && !usesNullCustomElementRegistry() && tryFastParsingHTMLFragment(source, document, *this, contextElement, parserContentPolicy)) {
-        setWasParsedWithFastPath();
-#if ASSERT_ENABLED
-        // As a sanity check for the fast-path, create another fragment using the full parser and compare the results.
-        auto referenceFragment = DocumentFragment::create(document);
-        HTMLDocumentParser::parseDocumentFragment(source, referenceFragment, contextElement, parserContentPolicy);
-        ASSERT(serializeFragment(*this, SerializedNodes::SubtreesOfChildren) == serializeFragment(referenceFragment, SerializedNodes::SubtreesOfChildren));
-#endif
-        return;
-    }
-    clearWasParsedWithFastPath();
-    if (hasChildNodes())
-        removeChildren();
-
-    HTMLDocumentParser::parseDocumentFragment(source, *this, contextElement, parserContentPolicy, registry);
+    DOMLayerRegistry::markup().parseHTMLFragment(source, *this, contextElement, parserContentPolicy, registry);
 }
 
 bool DocumentFragment::parseXML(const String& source, Element* contextElement, OptionSet<ParserContentPolicy> parserContentPolicy)
 {
-    return XMLDocumentParser::parseDocumentFragment(source, *this, contextElement, parserContentPolicy);
+    return DOMLayerRegistry::markup().parseXMLFragment(source, *this, contextElement, parserContentPolicy);
 }
 
 RefPtr<Element> DocumentFragment::getElementById(const AtomString& id) const

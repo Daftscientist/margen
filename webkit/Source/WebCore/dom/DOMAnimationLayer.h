@@ -13,6 +13,7 @@ class DocumentExtension;
 class DocumentTimeline;
 class Element;
 class ElementExtension;
+class ShadowRoot;
 class WebAnimation;
 struct GetAnimationsOptions;
 
@@ -46,6 +47,21 @@ public:
     // elementWasRemoved (cancels) and documentDidResolveStyle (whole document, after resolution). Null: no
     // animations, nothing to do. AN implements it.
     virtual void contentVisibilityDidRevealSubtree(const Element& root) = 0;
+
+    // P0b (AN): Document::matchingAnimations and Element::getAnimations reach the animation list through the
+    // three getAnimations operations above and below; these are the other operations dom code still performs on
+    // animation types today.
+    // ShadowRoot::getAnimations(): the document's animations whose target is contained in `shadowRoot` (the same
+    // pending style and layout update as getAnimations(Document&)).
+    virtual Vector<Ref<WebAnimation>> getAnimations(ShadowRoot&) = 0;
+    // Document::keyframesRuleDidChange(name): every relevant CSS animation named `name` whose owning element is
+    // connected to `document` is told its keyframes rule changed.
+    virtual void keyframesRuleDidChange(Document&, const String& name) = 0;
+    // Element::removeFromTopLayer(): the declarative (style-originated) animations of the ::backdrop of `element`,
+    // if it has a backdrop renderer, are cancelled and the named timelines of that pseudo-element unregistered
+    // (Styleable::fromRenderer(backdrop)->cancelStyleOriginatedAnimations()). Called while `element` is still in
+    // the document's top layer list, which Styleable::fromRenderer relies on.
+    virtual void cancelBackdropAnimations(Element&) = 0;
 };
 
 } // namespace WebCore

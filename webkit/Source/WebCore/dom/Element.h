@@ -169,6 +169,16 @@ struct ResolvedStyle;
 struct UnadjustedStyle;
 }
 
+// G3 D11: which existing guard an SVG layout box query reproduces (see Element::svgLayoutBoundingBox).
+enum class SVGLayoutBoxQuery : uint8_t {
+    // The guard of Element.cpp's elementWithSVGLayoutBox (getBoundingClientRect, getClientRects, ...):
+    // SVGElement::hasAssociatedSVGLayoutBox() and the renderer is not a RenderSVGInline.
+    ElementGeometry,
+    // The guard of ResizeObservation::computeObservedSizes: SVGElement::hasAssociatedSVGLayoutBox() alone.
+    // Unlike ElementGeometry it also covers RenderSVGInline (<tspan>, <textPath>), whose bounding box is observed.
+    ResizeObservation
+};
+
 class Element : public ContainerNode {
     WTF_MAKE_TZONE_ALLOCATED(Element);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(Element);
@@ -585,6 +595,20 @@ public:
 
     virtual String title() const;
 
+    // G3 D11 (P0b: SVG hooks): operations that dom used to reach through `dynamicDowncast<SVGElement>`. The
+    // defaults are what dom does for an element that is not SVG; SVGElement overrides them with the bodies of
+    // SVGElement::synchronizeAttribute, synchronizeAllAttributes, correspondingUseElement, getBoundingBox and
+    // detachAllProperties.
+    virtual void synchronizeLazyAttribute(const QualifiedName&) { }
+    virtual void synchronizeAllLazyAttributes() { }
+    virtual Element* eventRetargetingHost() const { return nullptr; }
+    // Outer nullopt means that, for this query, the element is not an SVG layout box and the caller continues
+    // with the box model path. Otherwise the inner optional is getBoundingBox(): an empty inner value still
+    // selects the SVG geometry path (empty quads / zero size) rather than the box model. The query selects
+    // which existing guard the outer value reproduces exactly; the two guards differ for RenderSVGInline.
+    virtual std::optional<std::optional<FloatRect>> svgLayoutBoundingBox(SVGLayoutBoxQuery) const { return std::nullopt; }
+    virtual void detachAllLazyProperties() { }
+
     WEBCORE_EXPORT const AtomString& NODELETE userAgentPart() const;
     WEBCORE_EXPORT void setUserAgentPart(const AtomString&);
 
@@ -922,7 +946,7 @@ protected:
     template<typename Attribute> Vector<Attribute> serializeAttributes() const;
 
 private:
-    friend class RenderDOMServices; // G3 IR: the layout queries run the bodies of the private geometry members (absoluteEventBounds, setHasEverHadSmoothScroll)
+    friend class RenderDOMServices; // G3 IR: the moved scroll bodies call the private setHasEverHadSmoothScroll
     Element(ClangVTableWorkaroundTag, const QualifiedName&, Document&);
 
     void hideNonceSlow();

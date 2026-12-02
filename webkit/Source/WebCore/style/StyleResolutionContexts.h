@@ -34,6 +34,8 @@
 #include <WebCore/CSSResolutionContext.h>
 #include <WebCore/CSSToLengthConversionData.h>
 #include <wtf/CheckedPtr.h>
+#include <wtf/Noncopyable.h>
+#include <wtf/Nonmovable.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
 
@@ -45,11 +47,11 @@ namespace Style {
 class BuilderState;
 class ComputedStyle;
 
-class LengthResolutionContext : public CSSResolutionContext, public CanMakeCheckedPtr<LengthResolutionContext> {
-    WTF_MAKE_TZONE_ALLOCATED(LengthResolutionContext);
-    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(LengthResolutionContext);
+// The CheckedPtr count lives in each concrete subclass: heap-allocated contexts carry their own
+// (StyleResolutionContext), and the builder context, which is embedded in its BuilderState,
+// shares the count of that heap-allocated BuilderState.
+class LengthResolutionContext : public CSSResolutionContext {
 public:
-    OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<LengthResolutionContext>);
     virtual const ComputedStyle* style() const = 0;
     virtual const ComputedStyle* rootStyle() const = 0;
     virtual const ComputedStyle* parentStyle() const = 0;
@@ -78,8 +80,11 @@ public:
     void setCurrentPropertyInvalidAtComputedValueTime() const final;
 };
 
-class StyleResolutionContext : public LengthResolutionContext {
+class StyleResolutionContext : public LengthResolutionContext, public CanMakeCheckedPtr<StyleResolutionContext> {
+    WTF_MAKE_TZONE_ALLOCATED(StyleResolutionContext);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleResolutionContext);
 public:
+    OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<StyleResolutionContext>);
     StyleResolutionContext(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*, const Element* = nullptr);
     ~StyleResolutionContext();
     const ComputedStyle* style() const final { return m_style; }
@@ -95,10 +100,21 @@ private:
     RefPtr<const Element> m_element;
 };
 
+// Exists only as the BuilderState::m_resolutionContext member. A by-value member cannot carry its
+// own CanMakeCheckedPtr (its destructor accepts only objects freed through the checked delete), so
+// CheckedPtrs to this context count against the owning BuilderState, which Builder heap-allocates
+// with WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR. A pointer outliving the builder therefore keeps the
+// whole BuilderState, this context included, as a zeroed zombie, as CheckedPtr<BuilderState> did.
 class BuilderResolutionContext final : public LengthResolutionContext {
+    WTF_MAKE_NONCOPYABLE(BuilderResolutionContext);
+    WTF_MAKE_NONMOVABLE(BuilderResolutionContext);
 public:
-    explicit BuilderResolutionContext(BuilderState&);
     ~BuilderResolutionContext();
+    uint32_t checkedPtrCount() const final;
+    uint32_t checkedPtrCountWithoutThreadCheck() const final;
+    void incrementCheckedPtrCount() const final;
+    void decrementCheckedPtrCount() const final;
+    void setDidBeginCheckedPtrDeletion() final;
     const ComputedStyle* style() const final;
     const ComputedStyle* rootStyle() const final { return m_rootStyle; }
     const ComputedStyle* parentStyle() const final { return m_parentStyle; }
@@ -106,6 +122,9 @@ public:
     const Element* elementForContainerUnitResolution() const final { return m_element.get(); }
     BuilderState* styleBuilderState() const final { return &m_builderState; }
 private:
+    friend class BuilderState;
+    explicit BuilderResolutionContext(BuilderState&);
+
     BuilderState& m_builderState;
     const ComputedStyle* m_rootStyle;
     const ComputedStyle* m_parentStyle;

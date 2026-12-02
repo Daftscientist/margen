@@ -51,6 +51,7 @@
 #include "LegacyRenderSVGRoot.h"
 #include "LocalFrameViewBase.h"
 #include "Editing.h"
+#include "NodeRendererInlines.h"
 #include "OutlinePainter.h"
 #include "PlatformRenderTheme.h"
 #include "PseudoElement.h"
@@ -3221,6 +3222,34 @@ void printGraphicsLayerTreeForLiveDocuments()
 }
 
 #endif // ENABLE(TREE_DEBUGGING)
+
+// MARK: RenderObjectHandle (G3 D3). Defined beside RenderObject so its vtable does not pull in RenderDOMServices.cpp.o. Each operation is the RenderObject member it stands for, called with the
+// arguments the dom/html callers pass today.
+
+void RenderObjectHandle::repaint() const
+{
+    toRenderer(*this).repaint(RenderObject::ForceRepaint::No);
+}
+
+void RenderObjectHandle::setNeedsLayout()
+{
+    toRenderer(*this).setNeedsLayout(MarkingBehavior::MarkContainingBlockChain);
+}
+
+void RenderObjectHandle::setNeedsLayoutAndInvalidateLogicalWidths()
+{
+    toRenderer(*this).setNeedsLayoutAndInvalidateContentLogicalWidths();
+}
+
+bool RenderObjectHandle::isContentSkipped() const
+{
+    return toRenderer(*this).isSkippedContent();
+}
+
+const Style::ComputedStyle& RenderObjectHandle::computedStyle() const
+{
+    return toRenderer(*this).style();
+}
 
 } // namespace WebCore
 

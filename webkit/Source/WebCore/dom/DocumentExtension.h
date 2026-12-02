@@ -8,12 +8,25 @@ namespace WebCore {
 
 // G3 D2: per-layer state owned by a Document, a TreeScope or an element's rare data, created lazily by the
 // provider of its layer. The lower object only knows this base and destroys it through the vtable.
+// A layer that bridges legacy storage with slot resolvers must select legacy storage only while no resolver
+// is installed. Existing resolvers return null for an absent slot; ensure resolvers create the slot through
+// the layer's createDocumentExtension/createElementExtension and must return a non-null extension. Ensuring
+// operations use the ensure resolver; queries must not create slots or fall back when a slot is absent.
 class DocumentExtension {
 public:
     virtual ~DocumentExtension();
 };
 
 enum class DocumentExtensionSlot : uint8_t { Style, Render, Animation, SVG, Count };
+
+// G3 SV (P0b): the operations dom calls on the extension of slot SVG, so that dom needs no SVG header:
+// Document::commonTeardown pauses SMIL animations, and ContainerNode's mutation hooks rebuild the elements that
+// wait for a <use> target. The SVG namespace provider's extension implements them (SVGDocumentExtensions).
+class SVGDocumentExtensionHooks : public DocumentExtension {
+public:
+    virtual void pauseAnimations() = 0;
+    virtual void rebuildElements() = 0;
+};
 
 class TreeScopeExtension {
 public:

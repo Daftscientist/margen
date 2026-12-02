@@ -6,11 +6,12 @@
 #   hostbridge   the hostbridge contract header, listed in the margen manifest
 # Used by scripts/g7-includes.py (component of a TU and of a header) and scripts/g7-partition.py.
 # Classification: docs/cut/G7-design.md section 0 and "P0 deviations".
-# Rules: page/** without the DOM models G1 classifies (page/csp/**, VisualViewport, Screen, UserStyleSheet,
-# SecurityOrigin*); loader/** without loader/cache/** and the lower ImageLoader/LinkLoader; editing/** without
-# the G1 editing MODEL stems; history/**; page/embedding/** (S8/S9); and the embedding layer of Source/Margen
-# (the WebCore clients and strategies, D3). Data headers still in page/ or loader/ count here until G1 Z-D and
-# G7 AXD relocate them.
+# Rules: page/**; loader/** without loader/cache/**; editing/**; history/**; page/embedding/** (S8/S9); and the
+# embedding layer of Source/Margen (the WebCore clients and strategies, D3). Rebaselined after G1 Z-D (PR #30,
+# 2026-12-02): the 103 pagerun entries that Z-D relocated to dom/, dom/editing/, rendering/, css/, html/parser/,
+# platform/ and platform/network/ are no longer pagerun and are gone from this list (classification by
+# directory), and the four page-runtime TUs that the relocation split off are listed. The 19 P0 value headers in
+# page/ (G2 Z) count as pagerun until G2 Z moves them; G7 AXD relocates the AX data headers.
 
 # ---- page, loader, editing runtime, history
 page/ActivityState.cpp
@@ -31,7 +32,6 @@ page/Chrome.cpp
 page/Chrome.h
 page/ChromeClient.cpp
 page/ChromeClient.h
-page/ClientOrigin.h
 page/ConsoleTypes.h
 page/ContextMenuClient.h
 page/ContextMenuContext.cpp
@@ -50,9 +50,6 @@ page/DebugPageOverlays.cpp
 page/DebugPageOverlays.h
 page/DeprecatedGlobalSettings.cpp
 page/DeprecatedGlobalSettings.h
-page/DeviceClient.h
-page/DiagnosticLoggingClient.h
-page/DiagnosticLoggingDomain.h
 page/DiagnosticLoggingKeys.cpp
 page/DiagnosticLoggingKeys.h
 page/DiagnosticLoggingResultType.h
@@ -69,18 +66,13 @@ page/DragState.h
 page/DummySpeechRecognitionProvider.h
 page/EditorClient.cpp
 page/EditorClient.h
-page/ElementTargetingTypes.cpp
-page/ElementTargetingTypes.h
 page/EmptyAttachmentElementClient.h
 page/EventHandler.cpp
 page/EventHandler.h
-page/EventTimingInteractionID.h
 page/FocusController.cpp
 page/FocusController.h
 page/FocusControllerTypes.h
 page/FocusDirection.h
-page/FocusEventData.h
-page/FragmentDirective.h
 page/Frame.cpp
 page/Frame.h
 page/FrameDestructionObserver.cpp
@@ -108,7 +100,6 @@ page/ImmediateActionStage.h
 page/IntelligenceTextEffectsSupport.cpp
 page/IntelligenceTextEffectsSupport.h
 page/InteractionRegion.cpp
-page/InteractionRegion.h
 page/IsLoggedIn.h
 page/LayoutMilestone.h
 page/LinkDecorationFilteringData.h
@@ -126,9 +117,7 @@ page/LocalFrameView.h
 page/LocalFrameViewInlines.h
 page/LoginStatus.cpp
 page/LoginStatus.h
-page/MediaCanStartListener.h
 page/MediaControlsContextMenuItem.h
-page/MediaProducer.h
 page/MemoryRelease.cpp
 page/MemoryRelease.h
 page/ModalContainerTypes.h
@@ -139,10 +128,6 @@ page/Navigator.cpp
 page/Navigator.h
 page/NavigatorBase.cpp
 page/NavigatorBase.h
-page/OriginAccessEntry.cpp
-page/OriginAccessEntry.h
-page/OriginAccessPatterns.cpp
-page/OriginAccessPatterns.h
 page/Page.cpp
 page/Page.h
 page/PageColorSampler.cpp
@@ -176,7 +161,6 @@ page/PointerCaptureController.h
 page/PointerCharacteristics.h
 page/PointerLockController.cpp
 page/PointerLockController.h
-page/PopupOpeningObserver.h
 page/PrewarmInformation.h
 page/PrintContext.cpp
 page/PrintContext.h
@@ -199,40 +183,24 @@ page/RenderingUpdateScheduler.cpp
 page/RenderingUpdateScheduler.h
 page/ScreenOrientationLockType.h
 page/ScreenOrientationType.h
-page/ScriptTrackingPrivacyCategory.cpp
-page/ScriptTrackingPrivacyCategory.h
 page/ScrollBehavior.cpp
 page/ScrollBehavior.h
 page/ScrollIntoViewOptions.h
-page/ScrollLogicalPosition.h
-page/ScrollOptions.h
 page/ScrollToOptions.h
-page/SecurityPolicy.cpp
-page/SecurityPolicy.h
 page/SettingsBase.cpp
 page/SettingsBase.h
 page/SpatialNavigation.cpp
 page/SpatialNavigation.h
 page/StageModeOperations.h
-page/StorageBlockingPolicy.h
-page/SystemPreviewInfo.h
 page/TextAnimationTypes.h
-page/TextDirectionSubmenuInclusionBehavior.h
-page/TextIndicator.cpp
+page/TextIndicatorCreation.cpp
 page/TextIndicatorCreation.h
 page/TranslationContextMenuInfo.h
 page/UserAgentStringData.h
 page/UserAgentStringParser.cpp
 page/UserAgentStringParser.h
-page/UserContentTypes.h
-page/UserContentURLPattern.cpp
-page/UserContentURLPattern.h
 page/UserGestureTokenIdentifier.h
-page/UserInterfaceDirectionPolicy.h
 page/UserMediaRequestIdentifier.h
-page/UserScriptTypes.h
-page/UserStyleSheetTypes.h
-page/ValidationMessageClient.h
 page/ViewportConfiguration.cpp
 page/ViewportConfiguration.h
 page/VisitedLinkStore.cpp
@@ -240,9 +208,6 @@ page/VisitedLinkStore.h
 page/WebCoreKeyboardUIMode.h
 page/WheelEventDeltaFilter.cpp
 page/WheelEventDeltaFilter.h
-page/WheelEventTestMonitor.cpp
-page/WindowFeatures.cpp
-page/WindowFeatures.h
 page/WindowFocusAllowedIndicator.cpp
 page/WindowFocusAllowedIndicator.h
 page/embedding/EmbeddingHost.h
@@ -361,27 +326,14 @@ page/writing-tools/WritingToolsController.h
 page/writing-tools/WritingToolsTypes.h
 loader/ApplicationManifestLoader.cpp
 loader/ApplicationManifestLoader.h
-loader/AttributionSecondsUntilSendData.h
-loader/AttributionTimeToSendData.h
-loader/AttributionTriggerData.cpp
-loader/AttributionTriggerData.h
-loader/CanvasActivityRecord.cpp
-loader/CanvasActivityRecord.h
 loader/ContentFilter.cpp
 loader/ContentFilter.h
 loader/ContentFilterClient.h
 loader/CookieChangeListener.h
 loader/CookieJar.cpp
 loader/CookieJar.h
-loader/CrossOriginAccessControl.cpp
-loader/CrossOriginAccessControl.h
-loader/CrossOriginEmbedderPolicy.cpp
-loader/CrossOriginEmbedderPolicy.h
-loader/CrossOriginEmbedderPolicyValue.h
-loader/CrossOriginOpenerPolicy.cpp
-loader/CrossOriginOpenerPolicy.h
-loader/CrossOriginPreflightResultCache.cpp
-loader/CrossOriginPreflightResultCache.h
+loader/CrossOriginEmbedderPolicyLoading.cpp
+loader/CrossOriginOpenerPolicyLoading.cpp
 loader/CustomHeaderFields.cpp
 loader/CustomHeaderFields.h
 loader/DefaultResourceLoadPriority.cpp
@@ -397,8 +349,6 @@ loader/DocumentWriter.h
 loader/EmptyClients.cpp
 loader/EmptyClients.h
 loader/EmptyFrameLoaderClient.h
-loader/EphemeralNonce.h
-loader/FetchIdentifier.h
 loader/FetchIdioms.cpp
 loader/FetchIdioms.h
 loader/FetchOptions.h
@@ -408,7 +358,6 @@ loader/FetchOptionsDestination.h
 loader/FetchOptionsMode.h
 loader/FetchOptionsRedirect.h
 loader/FetchRequestDestination.h
-loader/FontLoadRequest.h
 loader/FormState.cpp
 loader/FormState.h
 loader/FormSubmission.cpp
@@ -420,29 +369,17 @@ loader/FrameLoader.h
 loader/FrameLoaderClient.h
 loader/FrameLoaderStateMachine.cpp
 loader/FrameLoaderStateMachine.h
-loader/FrameLoaderTypes.h
 loader/FrameMemoryMonitor.cpp
 loader/FrameMemoryMonitor.h
 loader/FrameNetworkingContext.h
-loader/HTTPHeaderField.cpp
-loader/HTTPHeaderField.h
 loader/HeaderFieldTokenizer.cpp
 loader/HeaderFieldTokenizer.h
 loader/HistoryController.cpp
 loader/HistoryController.h
-loader/IPAddressSpace.cpp
-loader/IPAddressSpace.h
-loader/IntegrityPolicy.cpp
-loader/IntegrityPolicy.h
-loader/LinkHeader.cpp
-loader/LinkHeader.h
-loader/LinkLoaderClient.h
 loader/LinkPreloadResourceClients.cpp
 loader/LinkPreloadResourceClients.h
 loader/LoadSchedulingMode.h
-loader/LoadedFromOpaqueSource.h
 loader/LoaderMalloc.cpp
-loader/LoaderMalloc.h
 loader/LoaderStrategy.cpp
 loader/LoaderStrategy.h
 loader/LocalFrameLoaderClient.cpp
@@ -461,34 +398,20 @@ loader/NetscapePlugInStreamLoader.cpp
 loader/NetscapePlugInStreamLoader.h
 loader/OriginAgentClusterPolicy.cpp
 loader/OriginAgentClusterPolicy.h
-loader/PCMSites.h
-loader/PCMTokens.h
 loader/PingLoader.cpp
 loader/PingLoader.h
 loader/PolicyChecker.cpp
 loader/PolicyChecker.h
-loader/PolicyContainer.cpp
-loader/PolicyContainer.h
-loader/PrivateClickMeasurement.cpp
-loader/PrivateClickMeasurement.h
 loader/ProgressTracker.cpp
 loader/ProgressTracker.h
 loader/ProgressTrackerClient.h
-loader/RequestPriority.h
-loader/ResourceCryptographicDigest.cpp
-loader/ResourceCryptographicDigest.h
 loader/ResourceLoadInfo.cpp
 loader/ResourceLoadInfo.h
 loader/ResourceLoadNotifier.cpp
 loader/ResourceLoadNotifier.h
-loader/ResourceLoadObserver.cpp
-loader/ResourceLoadObserver.h
-loader/ResourceLoadStatistics.cpp
-loader/ResourceLoadStatistics.h
 loader/ResourceLoadTiming.h
 loader/ResourceLoader.cpp
 loader/ResourceLoader.h
-loader/ResourceLoaderIdentifier.h
 loader/ResourceLoaderOptions.h
 loader/ResourceLoaderTypes.h
 loader/ShouldTreatAsContinuingLoad.h
@@ -500,8 +423,6 @@ loader/SubresourceLoader.cpp
 loader/SubresourceLoader.h
 loader/SubstituteData.h
 loader/SubstituteResource.h
-loader/TextResourceDecoder.cpp
-loader/TextResourceDecoder.h
 loader/archive/Archive.cpp
 loader/archive/Archive.h
 loader/archive/ArchiveError.h
@@ -532,7 +453,6 @@ editing/CachedMatchFinder.cpp
 editing/CachedMatchFinder.h
 editing/ChangeListTypeCommand.cpp
 editing/ChangeListTypeCommand.h
-editing/ClipboardAccessPolicy.h
 editing/CompositeEditCommand.cpp
 editing/CompositeEditCommand.h
 editing/CreateLinkCommand.cpp
@@ -541,10 +461,8 @@ editing/DeleteFromTextNodeCommand.cpp
 editing/DeleteFromTextNodeCommand.h
 editing/DeleteSelectionCommand.cpp
 editing/DeleteSelectionCommand.h
-editing/DictationAlternative.h
 editing/DictationCommand.cpp
 editing/DictationCommand.h
-editing/DictationContext.h
 editing/DictionaryPopupInfo.h
 editing/DocumentEditingController.cpp
 editing/DocumentEditingController.h
@@ -552,15 +470,12 @@ editing/EditAction.cpp
 editing/EditAction.h
 editing/EditCommand.cpp
 editing/EditCommand.h
-editing/EditableLinkBehavior.h
-editing/EditingStyle.cpp
-editing/EditingStyle.h
+editing/EditingStylePageRuntime.cpp
 editing/Editor.cpp
 editing/Editor.h
 editing/EditorCommand.cpp
 editing/EditorDeleteAction.h
 editing/EditorInsertAction.h
-editing/FindOptions.h
 editing/FontAttributeChanges.cpp
 editing/FontAttributeChanges.h
 editing/FontAttributes.h
@@ -570,13 +485,8 @@ editing/FormatBlockCommand.cpp
 editing/FormatBlockCommand.h
 editing/FrameSelection.cpp
 editing/FrameSelection.h
-editing/HTMLInterchange.cpp
-editing/HTMLInterchange.h
-editing/ICUSearcher.cpp
-editing/ICUSearcher.h
 editing/IndentOutdentCommand.cpp
 editing/IndentOutdentCommand.h
-editing/InlineRunAndOffset.h
 editing/InsertIntoTextNodeCommand.cpp
 editing/InsertIntoTextNodeCommand.h
 editing/InsertLineBreakCommand.cpp
@@ -591,9 +501,6 @@ editing/InsertParagraphSeparatorCommand.cpp
 editing/InsertParagraphSeparatorCommand.h
 editing/InsertTextCommand.cpp
 editing/InsertTextCommand.h
-editing/MarkupAccumulator.cpp
-editing/MarkupAccumulator.h
-editing/MarkupExclusionRule.h
 editing/MergeIdenticalElementsCommand.cpp
 editing/MergeIdenticalElementsCommand.h
 editing/ModifySelectionListLevel.cpp
@@ -606,8 +513,6 @@ editing/RemoveNodeCommand.cpp
 editing/RemoveNodeCommand.h
 editing/RemoveNodePreservingChildrenCommand.cpp
 editing/RemoveNodePreservingChildrenCommand.h
-editing/RenderedPosition.cpp
-editing/RenderedPosition.h
 editing/ReplaceNodeWithSpanCommand.cpp
 editing/ReplaceNodeWithSpanCommand.h
 editing/ReplaceRangeWithTextCommand.cpp
@@ -656,11 +561,8 @@ editing/UnlinkCommand.cpp
 editing/UnlinkCommand.h
 editing/WebContentReader.cpp
 editing/WebContentReader.h
-editing/WebCorePasteboardFileReader.cpp
-editing/WebCorePasteboardFileReader.h
 editing/WrapContentsInDummySpanCommand.cpp
 editing/WrapContentsInDummySpanCommand.h
-editing/WritingDirection.h
 editing/WritingToolsCompositionCommand.cpp
 editing/WritingToolsCompositionCommand.h
 editing/atspi/FrameSelectionAtspi.cpp

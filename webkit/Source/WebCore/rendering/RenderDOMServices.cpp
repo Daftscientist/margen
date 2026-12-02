@@ -54,34 +54,6 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderDocumentExtension);
 
-// MARK: RenderObjectHandle (G3 D3). Each operation is the RenderObject member it stands for, called with the
-// arguments the dom/html callers pass today.
-
-void RenderObjectHandle::repaint() const
-{
-    toRenderer(*this).repaint(RenderObject::ForceRepaint::No);
-}
-
-void RenderObjectHandle::setNeedsLayout()
-{
-    toRenderer(*this).setNeedsLayout(MarkingBehavior::MarkContainingBlockChain);
-}
-
-void RenderObjectHandle::setNeedsLayoutAndInvalidateLogicalWidths()
-{
-    toRenderer(*this).setNeedsLayoutAndInvalidateContentLogicalWidths();
-}
-
-bool RenderObjectHandle::isContentSkipped() const
-{
-    return toRenderer(*this).isSkippedContent();
-}
-
-const Style::ComputedStyle& RenderObjectHandle::computedStyle() const
-{
-    return toRenderer(*this).style();
-}
-
 // MARK: Layout query helpers. Copies of the file-local helpers of dom/Element.cpp and dom/TreeScope.cpp that
 // the moved bodies use; the originals go with the DOM members (N1, N2) when their callers switch.
 

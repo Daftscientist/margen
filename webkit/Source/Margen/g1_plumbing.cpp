@@ -10,6 +10,7 @@
 #include <WebCore/CachedResourceLoader.h>
 #include <WebCore/Chrome.h>
 #include <WebCore/ChromeClient.h>
+#include <WebCore/ContainerNodeInlines.h>
 #include <WebCore/FocusController.h>
 #include <WebCore/Document.h>
 #include <WebCore/DocumentPage.h>
@@ -22,6 +23,7 @@
 #include <WebCore/FrameSelection.h>
 #include <WebCore/FrameDestructionObserverInlines.h>
 #include <WebCore/FrameViewHost.h>
+#include <WebCore/HTMLBodyElement.h>
 #include <WebCore/LocalDOMWindow.h>
 #include <WebCore/LocalFrame.h>
 #include <WebCore/LocalFrameInlines.h>
@@ -29,13 +31,597 @@
 #include <WebCore/Page.h>
 #include <WebCore/ScrollingCoordinator.h>
 #include <WebCore/StyleEnvironment.h>
+#include "AttributeChangeInvalidation.h"
+#include "CSSFontSelector.h"
+#include "ComputedStyleFacts.h"
+#include "ComputedStyleHandle.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DocumentInlines.h"
+#include "ElementData.h"
+#include "ElementInlines.h"
+#include "ElementTraversal.h"
+#include "HTMLNames.h"
+#include "NodeRenderStyle.h"
+#include "PseudoClassChangeInvalidation.h"
+#include "ShadowRoot.h"
+#include "ShadowRootInit.h"
+#include "StyleChangeInvalidation.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleDOMServices.h"
+#include "StyleDocumentScope.h"
+#include "TreeScopeStyleSheets.h"
+#include "UserActionElementSet.h"
+#include <array>
+#include <WebCore/RenderObject.h>
+#include <WebCore/SVGElement.h>
+#include <WebCore/Settings.h>
 #include <cstdio>
+#include <optional>
+#include <string>
+#include <tuple>
 #include <cstdlib>
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
+
+// G3 IS: the style layer is registered with the DOM, and the dom RAII invalidation scopes
+// (dom/StyleChangeInvalidation.h) invalidate exactly the elements the Style:: classes invalidate.
+using StyleInvalidationSnapshot = Vector<std::tuple<WebCore::Element*, uint8_t, bool>>;
+
+static void appendStyleInvalidationState(WebCore::ContainerNode& root, StyleInvalidationSnapshot& snapshot)
+{
+    for (RefPtr element = WebCore::ElementTraversal::firstWithin(root); element; element = WebCore::ElementTraversal::next(*element, &root)) {
+        snapshot.append({ element.get(), static_cast<uint8_t>(element->styleValidity()), element->childNeedsStyleRecalc() });
+        if (RefPtr shadowRoot = element->shadowRoot())
+            appendStyleInvalidationState(*shadowRoot, snapshot);
+    }
+}
+
+static StyleInvalidationSnapshot styleInvalidationSnapshot(WebCore::Document& document)
+{
+    StyleInvalidationSnapshot snapshot;
+    appendStyleInvalidationState(document, snapshot);
+    return snapshot;
+}
+
+static bool isInvalidated(const StyleInvalidationSnapshot& snapshot, const WebCore::Element& element)
+{
+    for (auto& [snapshotElement, validity, childNeedsStyleRecalc] : snapshot) {
+        if (snapshotElement == &element)
+            return validity != static_cast<uint8_t>(WebCore::Style::Validity::Valid);
+    }
+    return false;
+}
+
+// Runs a change from a clean style state and returns which elements it left invalidated.
+template<typename Change>
+static StyleInvalidationSnapshot invalidationAfter(WebCore::Document& document, Change&& change)
+{
+    document.updateStyleIfNeeded();
+    for (auto& [element, validity, childNeedsStyleRecalc] : styleInvalidationSnapshot(document))
+        CHECK(validity == static_cast<uint8_t>(WebCore::Style::Validity::Valid) && !childNeedsStyleRecalc);
+    change();
+    return styleInvalidationSnapshot(document);
+}
+
+static void expectCleanStyle(WebCore::Document& document)
+{
+    document.updateStyleIfNeeded();
+    for (auto& [element, validity, childNeedsStyleRecalc] : styleInvalidationSnapshot(document))
+        CHECK(validity == static_cast<uint8_t>(WebCore::Style::Validity::Valid) && !childNeedsStyleRecalc);
+}
+
+// Real user-action state of an element, flipped through the user-action set: that set does not invalidate, so only the
+// scope under test does (Element::setHovered/setActive would invalidate by themselves).
+struct UserActionState {
+    bool hovered { false };
+    bool active { false };
+};
+
+static void setUserActionState(WebCore::Document& document, WebCore::Element& element, UserActionState state)
+{
+    document.userActionElements().setHovered(element, state.hovered);
+    document.userActionElements().setActive(element, state.active);
+}
+
+// Runs one pseudo-class scope (Scope is the Style:: class or the dom class) over a state change from `initial` to `final`
+// and snapshots the invalidation at the three moments that tell the halves of the scope apart:
+//   [0] right after the scope began (the "before the change" half has run),
+//   [1] after the state changed, scope still live (nothing may have happened),
+//   [2] right after the scope ended (the "after the change" half has run, in the destructor).
+template<typename Scope, typename Begin>
+static Vector<StyleInvalidationSnapshot> pseudoClassPhases(WebCore::Document& document, WebCore::Element& element, UserActionState initial, UserActionState final, Begin&& begin)
+{
+    setUserActionState(document, element, initial);
+    expectCleanStyle(document);
+    Vector<StyleInvalidationSnapshot> phases;
+    {
+        std::optional<Scope> scope;
+        begin(scope);
+        phases.append(styleInvalidationSnapshot(document));
+        setUserActionState(document, element, final);
+        phases.append(styleInvalidationSnapshot(document));
+        scope.reset();
+        phases.append(styleInvalidationSnapshot(document));
+    }
+    setUserActionState(document, element, { });
+    return phases;
+}
+
+static void setPoolKey(WebCore::Element& key, const WebCore::QualifiedName& name)
+{
+    key.ensureUniqueElementData().addAttribute(name, AtomString("1"_s));
+}
+
+static void clearPoolKey(WebCore::Element& key, const WebCore::QualifiedName& name)
+{
+    auto& data = key.ensureUniqueElementData();
+    auto index = data.findAttributeIndexByName(name);
+    if (index != WebCore::ElementData::attributeNotFound)
+        data.removeAttributeAt(index);
+}
+
+static constexpr size_t poolKeyCount = 8;
+
+// Scopes over pool keys (k<i> gaining data-k invalidates m<i> when its scope ends, and only then: the attribute goes from
+// absent to present, so the rule is in the "after" half only) mixed with a pseudo-class scope on `hover`, begun and ended
+// in the orders that tell a token-directed pool from a stack:
+//   [0..2]  LIFO nesting (two scopes, inner ends first),
+//   [3..12] out-of-order ends, with slots freed while other scopes stay live reused by a later attribute scope and by a
+//           pseudo-class scope (the pooled variant changes kind),
+//   [13..21] all eight keys live at once (the slot vector grows), ended in a scrambled order.
+template<typename Attribute, typename Pseudo>
+static Vector<StyleInvalidationSnapshot> slotPoolPhases(WebCore::Document& document, WebCore::Element& hover, const std::array<RefPtr<WebCore::Element>, poolKeyCount>& keys, const WebCore::QualifiedName& dataK)
+{
+    using PseudoClass = WebCore::CSSSelector::PseudoClass;
+    Vector<StyleInvalidationSnapshot> phases;
+    auto snapshot = [&] { phases.append(styleInvalidationSnapshot(document)); };
+    auto begin = [&](std::optional<Attribute>& scope, size_t index) {
+        scope.emplace(*keys[index], dataK, nullAtom(), AtomString("1"_s));
+        setPoolKey(*keys[index], dataK);
+    };
+    auto clearAll = [&] {
+        for (auto& key : keys)
+            clearPoolKey(*key, dataK);
+        setUserActionState(document, hover, { });
+    };
+
+    // LIFO.
+    {
+        expectCleanStyle(document);
+        std::optional<Attribute> outer, inner;
+        begin(outer, 0);
+        begin(inner, 1);
+        snapshot();
+        inner.reset();
+        snapshot();
+        outer.reset();
+        snapshot();
+    }
+    clearAll();
+
+    // Out of order, with reuse of a freed slot while other scopes stay live.
+    {
+        expectCleanStyle(document);
+        std::optional<Attribute> s0, s1, s2, s3, s4;
+        std::optional<Pseudo> hoverScope;
+        begin(s0, 0);
+        begin(s1, 1);
+        begin(s2, 2);
+        snapshot();
+        s1.reset();                                 // the middle one, with s0 and s2 live
+        snapshot();
+        begin(s3, 3);                               // reuses s1's slot while s0 and s2 are live
+        snapshot();
+        s0.reset();                                 // the oldest, with s2 and s3 live
+        snapshot();
+        hoverScope.emplace(hover, PseudoClass::Hover, true); // reuses s0's slot (attribute -> pseudo-class) with s2, s3 live
+        setUserActionState(document, hover, { true, false });
+        snapshot();
+        s2.reset();                                 // with s3 and the pseudo-class scope live
+        snapshot();
+        begin(s4, 4);                               // reuses s2's slot while s3 and the pseudo-class scope are live
+        snapshot();
+        hoverScope.reset();                         // the pseudo-class scope, with s3 and s4 live
+        snapshot();
+        s3.reset();
+        snapshot();
+        s4.reset();
+        snapshot();
+    }
+    clearAll();
+
+    // Every key live at once, ended in a scrambled order.
+    {
+        expectCleanStyle(document);
+        std::array<std::optional<Attribute>, poolKeyCount> scopes;
+        for (size_t i = 0; i < poolKeyCount; ++i)
+            begin(scopes[i], i);
+        snapshot();
+        for (size_t index : { 5, 0, 7, 2, 6, 1, 4, 3 }) {
+            scopes[index].reset();
+            snapshot();
+        }
+    }
+    clearAll();
+    return phases;
+}
+
+static void checkStyleLayer(Margen::Engine& engine)
+{
+    auto page = engine.createPage("g3-style-layer", 320, 240);
+    CHECK(page);
+    // Fixture. [data-on] + p / [data-on] ~ div span: attribute rules (a -> p, s). :hover i / :hover + b / :active ~ u: pseudo-class
+    // rules with the universal key, so that h's hover/active changes reach its descendant hi, its next sibling hb and the later
+    // sibling hu (relations Ancestor, DirectSibling, IndirectSibling). [data-k] + em: one attribute rule that makes each pool key
+    // k<i> invalidate exactly its own sibling m<i>, so that eight scopes are independently observable.
+    std::string html = "<!doctype html><style>[data-on] + p { color: red } [data-on] ~ div span { color: blue }"
+        " :hover i { color: red } :hover + b { color: red } :active ~ u { color: red } [data-k] + em { color: red }</style>"
+        "<div id='a'></div><p id='p'>p</p><div><span id='s'>s</span></div>"
+        "<div id='h'><i id='hi'>i</i></div><b id='hb'>b</b><u id='hu'>u</u><div id='pool'>";
+    for (int i = 0; i < 8; ++i)
+        html += "<div id='k" + std::to_string(i) + "'></div><em id='m" + std::to_string(i) + "'>m</em>";
+    html += "</div><div id='host'></div>";
+    CHECK(page->loadHTML(html, "http://app.test/g3-style"));
+    page->layout();
+    RefPtr<WebCore::Document> document;
+    WebCore::Page::forEachPage([&](WebCore::Page& corePage) {
+        auto* frame = corePage.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == WTF::String::fromUTF8("http://app.test/g3-style")) {
+            CHECK(!document);
+            document = frame->document();
+        }
+    });
+    CHECK(document);
+
+    auto& styleLayer = WebCore::DOMLayerRegistry::style();
+    CHECK(&styleLayer == static_cast<WebCore::DOMStyleLayer*>(&WebCore::StyleDOMServices::singleton()));
+    CHECK(&styleLayer.documentStyleSheets(*document) == static_cast<WebCore::TreeScopeStyleSheets*>(&document->styleScope()));
+    CHECK(&styleLayer.documentStyleSheetSet(*document) == static_cast<WebCore::DocumentStyleSheets*>(&document->styleScope()));
+    CHECK(styleLayer.createDocumentExtension(*document));
+
+    RefPtr a = document->getElementById(AtomString("a"_s));
+    RefPtr p = document->getElementById(AtomString("p"_s));
+    RefPtr s = document->getElementById(AtomString("s"_s));
+    RefPtr host = document->getElementById(AtomString("host"_s));
+    CHECK(a && p && s && host);
+
+    // A shadow tree whose style depends on the host's :hover: a :hover change on the host invalidates the host's
+    // subtree whatever the host's state (PseudoClassChangeInvalidation::computeInvalidation).
+    WebCore::ShadowRootInit shadowRootInit { };
+    shadowRootInit.mode = WebCore::ShadowRootMode::Open;
+    auto shadowRoot = host->attachShadow(shadowRootInit);
+    CHECK(!shadowRoot.hasException());
+    Ref<WebCore::ShadowRoot> root = shadowRoot.releaseReturnValue();
+    Ref shadowStyle = document->createElement(WebCore::HTMLNames::styleTag, false);
+    shadowStyle->setTextContent(":host(:hover) span { color: green }"_s);
+    CHECK(!root->appendChild(shadowStyle.get()).hasException());
+    CHECK(!root->appendChild(document->createElement(WebCore::HTMLNames::spanTag, false).get()).hasException());
+
+    using PseudoClass = WebCore::CSSSelector::PseudoClass;
+    using InvalidationScope = WebCore::Style::InvalidationScope;
+    auto expectSame = [&](const StyleInvalidationSnapshot& oldClass, const StyleInvalidationSnapshot& domClass, const WebCore::Element& mustBeInvalidated) {
+        CHECK(isInvalidated(oldClass, mustBeInvalidated));
+        CHECK(oldClass == domClass);
+    };
+
+    RefPtr h = document->getElementById(AtomString("h"_s));
+    RefPtr hi = document->getElementById(AtomString("hi"_s));
+    RefPtr hb = document->getElementById(AtomString("hb"_s));
+    RefPtr hu = document->getElementById(AtomString("hu"_s));
+    CHECK(h && hi && hb && hu);
+    std::array<RefPtr<WebCore::Element>, poolKeyCount> keys;
+    std::array<RefPtr<WebCore::Element>, poolKeyCount> marked;
+    for (size_t i = 0; i < poolKeyCount; ++i) {
+        keys[i] = document->getElementById(AtomString(WTF::String::fromUTF8(("k" + std::to_string(i)).c_str())));
+        marked[i] = document->getElementById(AtomString(WTF::String::fromUTF8(("m" + std::to_string(i)).c_str())));
+        CHECK(keys[i] && marked[i]);
+    }
+
+    // The elements an invalidation snapshot left invalidated, by fixture name (fixed order), as "m0,m3,hi".
+    auto marks = [&](const StyleInvalidationSnapshot& snapshot) {
+        std::string result;
+        auto add = [&](const char* name, const RefPtr<WebCore::Element>& element) {
+            if (!isInvalidated(snapshot, *element))
+                return;
+            result += result.empty() ? "" : ",";
+            result += name;
+        };
+        for (size_t i = 0; i < poolKeyCount; ++i)
+            add(("m" + std::to_string(i)).c_str(), marked[i]);
+        add("p", p);
+        add("s", s);
+        add("hi", hi);
+        add("hb", hb);
+        add("hu", hu);
+        add("host", host);
+        return result;
+    };
+#define CHECK_MARKS(label, snapshot, expected) do { \
+        auto actualMarks = marks(snapshot); \
+        if (actualMarks != (expected)) { std::fprintf(stderr, "FAIL line %d: %s: invalidated {%s}, expected {%s}\n", __LINE__, label, actualMarks.c_str(), expected); std::exit(1); } \
+    } while (false)
+
+    // Shadow-host rule (:host(:hover) span, see above): a change of any of the four forms invalidates the host's
+    // subtree in the constructor, whatever the values, and the destructor adds nothing.
+    {
+        auto checkHost = [&](const char* label, auto&& begin) {
+            auto oldPhases = pseudoClassPhases<WebCore::Style::PseudoClassChangeInvalidation>(*document, *host, { }, { true, true }, begin);
+            auto domPhases = pseudoClassPhases<WebCore::PseudoClassChangeInvalidation>(*document, *host, { }, { true, true }, begin);
+            expectSame(oldPhases[2], domPhases[2], *host);
+            CHECK(oldPhases == domPhases);
+            CHECK_MARKS(label, domPhases[0], "host");
+            CHECK_MARKS(label, domPhases[1], "host");
+            CHECK_MARKS(label, domPhases[2], "host");
+        };
+        checkHost("host value form", [&](auto& scope) { scope.emplace(*host, PseudoClass::Hover, true); });
+        checkHost("host any-value form", [&](auto& scope) {
+            using T = typename std::decay_t<decltype(scope)>::value_type;
+            scope.emplace(*host, PseudoClass::Hover, T::AnyValue);
+        });
+        checkHost("host value-list form", [&](auto& scope) {
+            scope.emplace(*host, std::initializer_list<std::pair<PseudoClass, bool>> { { PseudoClass::Hover, true }, { PseudoClass::Active, true } });
+        });
+        checkHost("host any-value-list form", [&](auto& scope) {
+            using T = typename std::decay_t<decltype(scope)>::value_type;
+            scope.emplace(*host, std::initializer_list<PseudoClass> { PseudoClass::Hover, PseudoClass::Active }, T::AnyValue);
+        });
+    }
+
+    // Ordinary pseudo-class rules (:hover i, :hover + b, :active ~ u) on h, with the pseudo-class really changing inside
+    // the scope. The value decides which half of the scope invalidates: a value that is true for a non-negated rule
+    // invalidates in the destructor (the rule matches after the change), false in the constructor (it matches before it),
+    // any value in both. Each case checks, for the Style:: class and the dom class, the three phases of pseudoClassPhases
+    // against each other and against the elements that must be invalidated at each phase.
+    {
+        auto checkPseudo = [&](const char* label, UserActionState initial, UserActionState final, auto&& begin, const char* atBegin, const char* afterChange, const char* atEnd) {
+            auto oldPhases = pseudoClassPhases<WebCore::Style::PseudoClassChangeInvalidation>(*document, *h, initial, final, begin);
+            auto domPhases = pseudoClassPhases<WebCore::PseudoClassChangeInvalidation>(*document, *h, initial, final, begin);
+            CHECK(oldPhases == domPhases);
+            CHECK_MARKS(label, domPhases[0], atBegin);
+            CHECK_MARKS(label, domPhases[1], afterChange);
+            CHECK_MARKS(label, domPhases[2], atEnd);
+        };
+        // Value true: the destructor invalidates; a false value, any value and a lying value differ in phase [0].
+        checkPseudo("hover true, 0->1", { }, { true, false }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, true); }, "", "", "hi,hb");
+        checkPseudo("hover false, 1->0", { true, false }, { }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, false); }, "hi,hb", "hi,hb", "hi,hb");
+        checkPseudo("hover true, 1->0 (value contradicts the change)", { true, false }, { }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, true); }, "", "", "");
+        checkPseudo("hover false, 0->1 (value contradicts the change)", { }, { true, false }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, false); }, "", "", "");
+        checkPseudo("hover any, 1->0", { true, false }, { }, [&](auto& scope) {
+            using T = typename std::decay_t<decltype(scope)>::value_type;
+            scope.emplace(*h, PseudoClass::Hover, T::AnyValue);
+        }, "hi,hb", "hi,hb", "hi,hb");
+        checkPseudo("hover any, 0->1", { }, { true, false }, [&](auto& scope) {
+            using T = typename std::decay_t<decltype(scope)>::value_type;
+            scope.emplace(*h, PseudoClass::Hover, T::AnyValue);
+        }, "", "", "hi,hb");
+        // Non-default invalidation scopes: All reaches descendants (:hover i) and siblings (:hover + b); SelfChildrenAndSiblings
+        // leaves out the universal ancestor rule; Descendants keeps only it.
+        checkPseudo("hover true, All", { }, { true, false }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, true, InvalidationScope::All); }, "", "", "hi,hb");
+        checkPseudo("hover true, SelfChildrenAndSiblings", { }, { true, false }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, true, InvalidationScope::SelfChildrenAndSiblings); }, "", "", "hb");
+        checkPseudo("hover true, Descendants", { }, { true, false }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, true, InvalidationScope::Descendants); }, "", "", "hi");
+        checkPseudo("hover false, SelfChildrenAndSiblings", { true, false }, { }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, false, InvalidationScope::SelfChildrenAndSiblings); }, "hb", "hb", "hb");
+        checkPseudo("hover false, Descendants", { true, false }, { }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, false, InvalidationScope::Descendants); }, "hi", "hi", "hi");
+        // The lists: every entry counts with its own value. Active reaches hu (:active ~ u); Hover alone never does.
+        checkPseudo("hover true only, active changes too", { }, { true, true }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Hover, true); }, "", "", "hi,hb");
+        checkPseudo("active true only, hover changes too", { }, { true, true }, [&](auto& scope) { scope.emplace(*h, PseudoClass::Active, true); }, "", "", "hu");
+        checkPseudo("{hover true, active true}", { }, { true, true }, [&](auto& scope) {
+            scope.emplace(*h, std::initializer_list<std::pair<PseudoClass, bool>> { { PseudoClass::Hover, true }, { PseudoClass::Active, true } });
+        }, "", "", "hi,hb,hu");
+        checkPseudo("{hover true, active false}", { false, true }, { true, false }, [&](auto& scope) {
+            scope.emplace(*h, std::initializer_list<std::pair<PseudoClass, bool>> { { PseudoClass::Hover, true }, { PseudoClass::Active, false } });
+        }, "hu", "hu", "hi,hb,hu");
+        checkPseudo("{hover false, active true}", { true, false }, { false, true }, [&](auto& scope) {
+            scope.emplace(*h, std::initializer_list<std::pair<PseudoClass, bool>> { { PseudoClass::Hover, false }, { PseudoClass::Active, true } });
+        }, "hi,hb", "hi,hb", "hi,hb,hu");
+        checkPseudo("{hover, active} any, 1->0", { true, true }, { }, [&](auto& scope) {
+            using T = typename std::decay_t<decltype(scope)>::value_type;
+            scope.emplace(*h, std::initializer_list<PseudoClass> { PseudoClass::Hover, PseudoClass::Active }, T::AnyValue);
+        }, "hi,hb,hu", "hi,hb,hu", "hi,hb,hu");
+        checkPseudo("{active, hover} any, 0->1", { }, { true, true }, [&](auto& scope) {
+            using T = typename std::decay_t<decltype(scope)>::value_type;
+            scope.emplace(*h, std::initializer_list<PseudoClass> { PseudoClass::Active, PseudoClass::Hover }, T::AnyValue);
+        }, "", "", "hi,hb,hu");
+    }
+
+    // An attribute change with the attribute really changing inside the scope (written to the element data
+    // directly, so that nothing but the scope under test invalidates), then removed again the same way.
+    WebCore::QualifiedName dataOn { nullAtom(), AtomString("data-on"_s), nullAtom() };
+    auto setDataOn = [&] { a->ensureUniqueElementData().addAttribute(dataOn, AtomString("1"_s)); };
+    auto clearDataOn = [&] {
+        auto& data = a->ensureUniqueElementData();
+        data.removeAttributeAt(data.findAttributeIndexByName(dataOn));
+    };
+    auto oldAttribute = invalidationAfter(*document, [&] {
+        WebCore::Style::AttributeChangeInvalidation invalidation(*a, dataOn, nullAtom(), AtomString("1"_s));
+        setDataOn();
+    });
+    clearDataOn();
+    auto domAttribute = invalidationAfter(*document, [&] {
+        WebCore::AttributeChangeInvalidation invalidation(*a, dataOn, nullAtom(), AtomString("1"_s));
+        setDataOn();
+    });
+    clearDataOn();
+    expectSame(oldAttribute, domAttribute, *p);
+    CHECK(isInvalidated(domAttribute, *s));
+
+    // The pool is not a stack: scopes that end out of order, slots freed while other scopes stay live and then reused
+    // (by the same and by another kind of scope), and more live scopes than the pool has slots. Every scope's effect is
+    // independently observable (its own m<i>, or hi/hb for the pseudo-class scope), and snapshots between the begins and
+    // ends show that exactly the ended scope ran its destructor each time: a stack-ordered pool would end another scope's
+    // half at the first out-of-order end, and a wrong free-list entry would end a live scope when its slot is reused.
+    WebCore::QualifiedName dataK { nullAtom(), AtomString("data-k"_s), nullAtom() };
+    auto oldPool = slotPoolPhases<WebCore::Style::AttributeChangeInvalidation, WebCore::Style::PseudoClassChangeInvalidation>(*document, *h, keys, dataK);
+    auto domPool = slotPoolPhases<WebCore::AttributeChangeInvalidation, WebCore::PseudoClassChangeInvalidation>(*document, *h, keys, dataK);
+    CHECK(oldPool.size() == 22 && domPool.size() == oldPool.size());
+    for (size_t i = 0; i < oldPool.size(); ++i)
+        CHECK(oldPool[i] == domPool[i]);
+    const char* expectedPool[] = {
+        // LIFO: the inner scope ends first, then the outer one.
+        "", "m1", "m0,m1",
+        // Out of order: s0 s1 s2 begin; s1 ends; s3 begins (s1's slot); s0 ends; the pseudo-class scope begins (s0's slot);
+        // s2 ends; s4 begins (s2's slot); the pseudo-class scope ends; s3 ends; s4 ends.
+        "", "m1", "m1", "m0,m1", "m0,m1", "m0,m1,m2", "m0,m1,m2", "m0,m1,m2,hi,hb", "m0,m1,m2,m3,hi,hb", "m0,m1,m2,m3,m4,hi,hb",
+    };
+    for (size_t i = 0; i < std::size(expectedPool); ++i)
+        CHECK_MARKS("slot pool", domPool[i], expectedPool[i]);
+    // All eight live, ended as 5 0 7 2 6 1 4 3: after each end exactly the ended keys' m<i> are invalidated.
+    CHECK_MARKS("slot pool, all live", domPool[13], "");
+    {
+        std::array<bool, poolKeyCount> ended { };
+        size_t phase = 14;
+        for (size_t index : { 5, 0, 7, 2, 6, 1, 4, 3 }) {
+            ended[index] = true;
+            std::string expected;
+            for (size_t i = 0; i < poolKeyCount; ++i) {
+                if (ended[i])
+                    expected += (expected.empty() ? "m" : ",m") + std::to_string(i);
+            }
+            CHECK_MARKS("slot pool, all live", domPool[phase++], expected.c_str());
+        }
+        CHECK(phase == domPool.size());
+    }
+
+    // Computed-style facts read the same getters; handles give their style back to the style layer.
+    document->updateStyleIfNeeded();
+    auto* pStyle = p->renderStyle();
+    CHECK(pStyle);
+    auto& facts = styleLayer.facts();
+    CHECK(facts.display(*pStyle) == pStyle->display());
+    CHECK(facts.isVisibilityVisible(*pStyle) == (pStyle->visibility() == WebCore::Visibility::Visible));
+    CHECK(facts.writingMode(*pStyle) == pStyle->writingMode());
+    CHECK(facts.unicodeBidi(*pStyle) == pStyle->unicodeBidi());
+    CHECK(&facts.fontCascade(*pStyle) == &pStyle->fontCascade());
+    CHECK(facts.visitedDependentColorApplyingColorFilter(*pStyle) == pStyle->visitedDependentColorApplyingColorFilter());
+    {
+        WebCore::ComputedStyleHandle handle(WebCore::Style::ComputedStyle::clonePtr(*pStyle).release());
+        CHECK(handle);
+    }
+    RefPtr<WebCore::FontSelector> fontSelector = styleLayer.createFontSelector(*document);
+    CHECK(fontSelector && fontSelector.get() != static_cast<WebCore::FontSelector*>(&document->fontSelector()));
+    fontSelector = nullptr;
+
+    document = nullptr;
+    page.reset();
+    std::puts("G3 style layer PASS: registry, stylesheet collections, invalidation parity, facts, handles");
+}
+// Compare both queries of the Element virtual with the guards they replace: ElementGeometry with
+// elementWithSVGLayoutBox (Element.cpp), ResizeObservation with ResizeObservation::computeObservedSizes.
+// The two guards differ for RenderSVGInline (<tspan>); the check keeps that distinction visible. With
+// `lbse` the layer-based SVG engine setting is on (a runtime setting, set before the content is loaded):
+// hasAssociatedSVGLayoutBox() is then false for every element, so both queries must be empty.
+static RefPtr<WebCore::Document> findDocumentByURL(const char* url)
+{
+    RefPtr<WebCore::Document> document;
+    WebCore::Page::forEachPage([&](WebCore::Page& corePage) {
+        auto* frame = corePage.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == WTF::String::fromUTF8(url))
+            document = frame->document();
+    });
+    return document;
+}
+
+static void checkSVGLayoutBoundingBoxes(Margen::Engine& engine, bool lbse)
+{
+    using WebCore::SVGLayoutBoxQuery;
+    const char* url = lbse ? "http://app.test/svg-layout-boxes-lbse" : "http://app.test/svg-layout-boxes";
+    auto page = engine.createPage(lbse ? "svg-layout-boxes-lbse" : "svg-layout-boxes", 320, 240);
+    CHECK(page);
+    static constexpr const char* markup = R"HTML(<p id="html">HTML</p>
+        <svg id="outer" width="200" height="150" style="border:3px solid; padding:4px">
+          <linearGradient id="gradient"><stop id="stop" offset="0" stop-color="red"/></linearGradient>
+          <rect id="rect" x="10" y="20" width="30" height="40"/>
+          <circle id="circle" cx="50" cy="50" r="10"/>
+          <text x="10" y="90"><tspan id="span">SVG</tspan></text>
+          <rect id="hidden" width="10" height="10" style="display:none"/>
+        </svg>)HTML";
+    CHECK(page->loadHTML(std::string("<!doctype html>") + (lbse ? "<body></body>" : markup), url));
+    page->layout();
+    RefPtr<WebCore::Document> document = findDocumentByURL(url);
+    CHECK(document);
+    if (lbse) {
+        // loadHTML builds a new WebCore page with the defaults each time, so LBSE (a runtime setting) is turned on
+        // afterwards and the SVG is created with innerHTML: those elements get the layer-based renderers.
+        bool found = false;
+        WebCore::Page::forEachPage([&](WebCore::Page& corePage) {
+            auto* frame = corePage.localMainFrame();
+            if (frame && frame->document() == document.get()) {
+                corePage.settings().setLayerBasedSVGEngineEnabled(true);
+                found = true;
+            }
+        });
+        CHECK(found);
+        CHECK(document->body());
+        CHECK(!document->body()->setInnerHTML(WTF::String::fromUTF8(markup)).hasException());
+        document->updateLayout();
+    }
+    CHECK(document->settings().layerBasedSVGEngineEnabled() == lbse);
+    auto element = [&](const char* id) -> WebCore::Element& {
+        auto result = document->getElementById(WTF::AtomString(WTF::String::fromUTF8(id)));
+        CHECK(result);
+        // The document owns the element for the rest of the check; return it without the local RefPtr.
+        WebCore::Element* raw = result.get();
+        return *raw;
+    };
+    for (const char* id : { "outer", "span", "gradient", "stop", "rect", "circle", "hidden", "html" }) {
+        auto& current = element(id);
+        auto* svg = dynamicDowncast<WebCore::SVGElement>(current);
+        // The guards as they are written today at their call sites.
+        bool elementGeometryGuard = svg && svg->hasAssociatedSVGLayoutBox() && !svg->renderer()->isRenderSVGInline();
+        bool resizeObservationGuard = svg && svg->hasAssociatedSVGLayoutBox();
+        auto geometry = current.svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry);
+        auto observation = current.svgLayoutBoundingBox(SVGLayoutBoxQuery::ResizeObservation);
+        CHECK(geometry.has_value() == elementGeometryGuard);
+        CHECK(observation.has_value() == resizeObservationGuard);
+        if (elementGeometryGuard)
+            CHECK(*geometry == svg->getBoundingBox());
+        if (resizeObservationGuard)
+            CHECK(*observation == svg->getBoundingBox());
+        if (lbse) {
+            CHECK(!geometry);
+            CHECK(!observation);
+        }
+    }
+    if (lbse) {
+        // The SVG really has layer-based renderers (not the legacy root), and the rect has one.
+        CHECK(element("outer").renderer() && !element("outer").renderer()->isLegacyRenderSVGRoot());
+        CHECK(element("rect").renderer());
+        std::puts("SV plumbing PASS: LBSE on: both svgLayoutBoundingBox queries are empty for every element, like the guards");
+        return;
+    }
+    // Legacy engine: outer <svg> is a LegacyRenderSVGRoot, <tspan> a RenderSVGInline.
+    CHECK(element("outer").renderer()->isLegacyRenderSVGRoot());
+    CHECK(!element("outer").svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry));
+    CHECK(!element("outer").svgLayoutBoundingBox(SVGLayoutBoxQuery::ResizeObservation));
+    CHECK(element("span").renderer() && element("span").renderer()->isRenderSVGInline());
+    CHECK(!element("span").svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry));
+    CHECK(element("span").svgLayoutBoundingBox(SVGLayoutBoxQuery::ResizeObservation));
+    for (const char* id : { "gradient", "stop" }) {
+        for (auto query : { SVGLayoutBoxQuery::ElementGeometry, SVGLayoutBoxQuery::ResizeObservation }) {
+            auto bounds = element(id).svgLayoutBoundingBox(query);
+            CHECK(bounds && !*bounds);
+        }
+    }
+    for (auto query : { SVGLayoutBoxQuery::ElementGeometry, SVGLayoutBoxQuery::ResizeObservation }) {
+        auto rect = element("rect").svgLayoutBoundingBox(query);
+        CHECK(rect && *rect);
+        CHECK(**rect == WebCore::FloatRect(10, 20, 30, 40));
+        auto circle = element("circle").svgLayoutBoundingBox(query);
+        CHECK(circle && *circle);
+        CHECK(**circle == WebCore::FloatRect(40, 40, 20, 20));
+        CHECK(!element("hidden").svgLayoutBoundingBox(query));
+        CHECK(!element("html").svgLayoutBoundingBox(query));
+    }
+    CHECK(!element("hidden").renderer());
+    std::puts("SV plumbing PASS: both svgLayoutBoundingBox queries match their guards (legacy engine); the <tspan> difference is explicit");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
     CHECK(engine);
+    checkStyleLayer(*engine);
+    checkSVGLayoutBoundingBoxes(*engine, false);
+    checkSVGLayoutBoundingBoxes(*engine, true);
     auto page = engine->createPage("g1-plumbing", 320, 240);
     CHECK(page);
     CHECK(page->loadHTML("<!doctype html><p>Hello <b>interfaces</b></p><input id='field' value='abc'>", "http://app.test/g1"));

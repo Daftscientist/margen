@@ -41,6 +41,7 @@
 #include "LegacyRenderSVGResourceContainer.h"
 #include "NodeName.h"
 #include "RenderAncestorIterator.h"
+#include "RenderSVGInline.h"
 #include "RenderSVGResourceContainer.h"
 #include "ResolvedStyle.h"
 #include "SVGCircleElement.h"
@@ -65,12 +66,10 @@
 #include "SVGUseElement.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
-#include "StyleAdjuster.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleExtractor.h"
 #include "StyleKeyword+Mappings.h"
 #include "StyleResolver.h"
-#include "StyleUpdate.h"
 #include "XMLNames.h"
 #include <wtf/HashMap.h>
 #include <wtf/NeverDestroyed.h>
@@ -270,6 +269,17 @@ std::optional<FloatRect> SVGElement::getBoundingBox() const
     return std::nullopt;
 }
 
+std::optional<std::optional<FloatRect>> SVGElement::svgLayoutBoundingBox(SVGLayoutBoxQuery query) const
+{
+    // ResizeObservation: ResizeObservation::computeObservedSizes' guard, hasAssociatedSVGLayoutBox() alone.
+    if (!hasAssociatedSVGLayoutBox())
+        return std::nullopt;
+    // ElementGeometry: elementWithSVGLayoutBox's guard, which additionally excludes RenderSVGInline.
+    if (query == SVGLayoutBoxQuery::ElementGeometry && is<RenderSVGInline>(renderer()))
+        return std::nullopt;
+    return std::optional<std::optional<FloatRect>>(std::in_place, getBoundingBox());
+}
+
 Vector<Ref<SVGElement>> SVGElement::referencingElements() const
 {
     if (!m_svgRareData)
@@ -335,6 +345,11 @@ SVGUseElement* SVGElement::correspondingUseElement() const
     if (root->mode() != ShadowRootMode::UserAgent)
         return nullptr;
     return dynamicDowncast<SVGUseElement>(root->host());
+}
+
+Element* SVGElement::eventRetargetingHost() const
+{
+    return correspondingUseElement();
 }
 
 void SVGElement::setCorrespondingElement(SVGElement* correspondingElement)
@@ -536,7 +551,7 @@ void SVGElement::attributeChanged(const QualifiedName& name, const AtomString& o
         svgAttributeChanged(name);
 }
 
-void SVGElement::synchronizeAttribute(const QualifiedName& name)
+void SVGElement::synchronizeLazyAttribute(const QualifiedName& name)
 {
     // If the value of the property has changed, serialize the new value to the attribute.
     if (auto value = propertyRegistry().synchronize(name)) {
@@ -550,7 +565,12 @@ void SVGElement::synchronizeAttribute(const QualifiedName& name)
     }
 }
 
-void SVGElement::synchronizeAllAttributes()
+void SVGElement::detachAllLazyProperties()
+{
+    detachAllProperties();
+}
+
+void SVGElement::synchronizeAllLazyAttributes()
 {
     // SVGPropertyRegistry::synchronizeAllAttributes() returns the new values of
     // the properties which have changed but not committed yet.
@@ -619,20 +639,6 @@ RefPtr<SVGAttributeAnimator> SVGElement::createAnimator(const QualifiedName& att
 void SVGElement::animatorWillBeDeleted(const QualifiedName& attributeName)
 {
     propertyAnimatorFactory().animatorWillBeDeleted(attributeName);
-}
-
-std::optional<Style::UnadjustedStyle> SVGElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle*)
-{
-    // If the element is in a <use> tree we get the style from the definition tree.
-    if (RefPtr styleElement = this->correspondingElement()) {
-        auto styleElementResolutionContext = resolutionContext;
-        // Can't use the state since we are going to another part of the tree.
-        styleElementResolutionContext.selectorMatchingState = nullptr;
-        styleElementResolutionContext.isSVGUseTreeRoot = true;
-        return styleElement->resolveStyle(styleElementResolutionContext);
-    }
-
-    return resolveStyle(resolutionContext);
 }
 
 MutableStyleProperties* SVGElement::animatedSMILStyleProperties() const

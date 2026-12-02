@@ -51,7 +51,7 @@
 namespace WebCore {
 namespace Style {
 
-WTF_MAKE_TZONE_ALLOCATED_IMPL(LengthResolutionContext);
+WTF_MAKE_TZONE_ALLOCATED_IMPL(StyleResolutionContext);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ElementResolutionContext);
 
 float LengthResolutionContext::usedZoom() const
@@ -239,6 +239,18 @@ BuilderResolutionContext::BuilderResolutionContext(BuilderState& builderState)
 }
 
 BuilderResolutionContext::~BuilderResolutionContext() = default;
+
+uint32_t BuilderResolutionContext::checkedPtrCount() const { return m_builderState.checkedPtrCount(); }
+uint32_t BuilderResolutionContext::checkedPtrCountWithoutThreadCheck() const { return m_builderState.checkedPtrCountWithoutThreadCheck(); }
+void BuilderResolutionContext::incrementCheckedPtrCount() const { m_builderState.incrementCheckedPtrCount(); }
+void BuilderResolutionContext::decrementCheckedPtrCount() const { m_builderState.decrementCheckedPtrCount(); }
+
+void BuilderResolutionContext::setDidBeginCheckedPtrDeletion()
+{
+    // Only reachable through a checked delete of this object, and it is never deleted on its own:
+    // BuilderState's checked delete covers it.
+    RELEASE_ASSERT_NOT_REACHED();
+}
 const ComputedStyle* BuilderResolutionContext::style() const { return &m_builderState.style(); }
 
 ElementResolutionContext::ElementResolutionContext(Element& element, const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView)

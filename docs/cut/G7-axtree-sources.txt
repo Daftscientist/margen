@@ -104,7 +104,6 @@ accessibility/AccessibilityTableHeaderContainer.cpp
 accessibility/AccessibilityTableHeaderContainer.h
 accessibility/AccessibleSetValueEvent.cpp
 accessibility/AccessibleSetValueEvent.h
-accessibility/ForcedAccessibilityValue.h
 accessibility/atspi/AXObjectCacheAtspi.cpp
 accessibility/atspi/AccessibilityAtspi.cpp
 accessibility/atspi/AccessibilityAtspi.h
