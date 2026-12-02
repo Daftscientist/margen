@@ -341,4 +341,10 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
     }
 }
 
+// G3 D1/O6: called by registerEngineDOMLayers() (Page::Page). Replaces P0's no-op of the same name.
+void registerAnimationLayer()
+{
+    DOMLayerRegistry::registerAnimationLayer(DocumentAnimationLayer::singleton());
+}
+
 } // namespace WebCore

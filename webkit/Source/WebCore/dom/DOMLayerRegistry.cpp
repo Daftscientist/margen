@@ -387,7 +387,6 @@ void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI,
 // registerAnimationLayer, MD registerMarkupLayer, SV registerSVGNamespace.
 void registerStyleLayer() { }
 void registerRenderLayer() { }
-void registerAnimationLayer() { }
 void registerMarkupLayer() { }
 void registerSVGNamespace() { }
 
