@@ -74,5 +74,11 @@ public:
     virtual void purgeCaches() = 0;
 };
 
+// Process-wide theme, installed once before the first style resolution.
+// Reinstalling the same theme is idempotent; a different theme is an error.
+// Access before installation fails closed, without a generic fallback.
+WEBCORE_EXPORT StyleTheme& defaultStyleTheme();
+WEBCORE_EXPORT void setDefaultStyleTheme(StyleTheme&);
+
 } // namespace Style
 } // namespace WebCore
