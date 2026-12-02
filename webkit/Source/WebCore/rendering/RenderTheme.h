@@ -22,6 +22,7 @@
 #pragma once
 
 #include <WebCore/ColorHash.h>
+#include <WebCore/FormControlTheme.h>
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/PaintInfo.h>
 #include <WebCore/PopupMenuStyle.h>
@@ -74,7 +75,8 @@ using LineWidthBox = MinimallySerializingSpaceSeparatedRectEdges<LineWidth>;
 using PaddingBox = MinimallySerializingSpaceSeparatedRectEdges<PaddingEdge>;
 }
 
-class RenderTheme {
+// G3 D10: the form-control operations that html calls (html/FormControlTheme.h) are RenderTheme's own members.
+class RenderTheme : public FormControlTheme {
 protected:
     RenderTheme();
     virtual ~RenderTheme();
@@ -197,7 +199,7 @@ public:
 
     Color defaultButtonTextColor(OptionSet<StyleColorOptions>) const;
 
-    Color datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor) const;
+    Color datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor) const override;
 
     Color documentMarkerLineColor(const RenderText&, DocumentMarkerLineStyleMode) const;
 
@@ -222,8 +224,8 @@ public:
 
     virtual void adjustSliderThumbSize(Style::ComputedStyle&, const Element*) const { }
 
-    Style::PaddingBox popupInternalPaddingBox(const Style::ComputedStyle&) const;
-    virtual PopupMenuStyle::Size popupMenuSize(const Style::ComputedStyle&, IntRect&) const { return PopupMenuStyle::Size::Normal; }
+    Style::PaddingBox popupInternalPaddingBox(const Style::ComputedStyle&) const override;
+    PopupMenuStyle::Size popupMenuSize(const Style::ComputedStyle&, IntRect&) const override { return PopupMenuStyle::Size::Normal; }
 
     virtual ScrollbarWidth scrollbarWidthStyleForPart(StyleAppearance) { return ScrollbarWidth::Auto; }
 
@@ -232,26 +234,26 @@ public:
     virtual IntRect progressBarRectForBounds(const RenderProgress&, const IntRect& bounds) const { return bounds; }
 
     virtual FloatSize meterSizeForBounds(const RenderMeter&, const FloatRect&) const;
-    virtual bool supportsMeter(StyleAppearance) const { return false; }
+    bool supportsMeter(StyleAppearance) const override { return false; }
 
     // Returns the threshold distance for snapping to a slider tick mark.
-    virtual LayoutUnit sliderTickSnappingThreshold() const { return 0; }
+    LayoutUnit sliderTickSnappingThreshold() const override { return 0; }
     // Returns size of one slider tick mark for a horizontal track.
     // For vertical tracks we rotate it and use it. i.e. Width is always length along the track.
-    virtual IntSize sliderTickSize() const { return IntSize(); };
+    IntSize sliderTickSize() const override { return IntSize(); };
     // Returns the distance of slider tick origin from the slider track center.
-    virtual int sliderTickOffsetFromTrackCenter() const { return 0; };
+    int sliderTickOffsetFromTrackCenter() const override { return 0; };
     virtual void paintSliderTicks(const RenderElement&, const PaintInfo&, const FloatRect&);
 
-    virtual bool shouldHaveSpinButton(const HTMLInputElement&) const;
-    virtual bool shouldHaveCapsLockIndicator(const HTMLInputElement&) const { return false; }
+    bool shouldHaveSpinButton(const HTMLInputElement&) const override;
+    bool shouldHaveCapsLockIndicator(const HTMLInputElement&) const override { return false; }
 
-    virtual void createColorWellSwatchSubtree(HTMLElement&) { }
-    virtual void setColorWellSwatchBackground(HTMLElement&, Color);
+    void createColorWellSwatchSubtree(HTMLElement&) override { }
+    void setColorWellSwatchBackground(HTMLElement&, Color) override;
 
     // Functions for <select> elements.
-    virtual bool popsMenuByArrowKeys() const { return false; }
-    virtual bool popsMenuBySpaceOrReturn() const { return false; }
+    bool popsMenuByArrowKeys() const override { return false; }
+    bool popsMenuBySpaceOrReturn() const override { return false; }
 
     virtual String fileListDefaultLabel(bool multipleFilesAllowed) const;
     virtual String fileListNameForWidth(const FileList*, const FontCascade&, int width, bool multipleFilesAllowed) const;
@@ -276,10 +278,10 @@ public:
     virtual void paintSystemPreviewBadge(Image&, const PaintInfo&, const FloatRect&);
     virtual void paintSystemPreviewBadge(const PaintInfo&, const FloatRect&);
 #endif
-    virtual Seconds switchAnimationVisuallyOnDuration() const { return 0_s; }
-    virtual Seconds switchAnimationHeldDuration() const { return 0_s; }
-    float switchPointerTrackingMagnitudeProportion() const { return 0.4f; }
-    virtual bool hasSwitchHapticFeedback(SwitchTrigger) const { return false; }
+    Seconds switchAnimationVisuallyOnDuration() const override { return 0_s; }
+    Seconds switchAnimationHeldDuration() const override { return 0_s; }
+    float switchPointerTrackingMagnitudeProportion() const override { return 0.4f; }
+    bool hasSwitchHapticFeedback(SwitchTrigger) const override { return false; }
     OptionSet<ControlStyle::State> extractControlStyleStatesForRenderer(const RenderObject&) const;
 
     virtual void paintPlatformResizer(const RenderLayerModelObject&, GraphicsContext&, const LayoutRect&);

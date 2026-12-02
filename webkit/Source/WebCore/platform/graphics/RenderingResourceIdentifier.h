@@ -29,7 +29,11 @@
 
 namespace WebCore {
 
-struct RenderingResourceIdentifierType;
-using RenderingResourceIdentifier = AtomicObjectIdentifier<RenderingResourceIdentifierType>;
+// Opaque generator marker of platform graphics resource identity (images, gradients,
+// filters, fonts, display lists); it is not a render-tree class. The public
+// RenderingResourceIdentifier alias, its atomic semantics and its single shared
+// generator are unchanged.
+struct GraphicsResourceIdentifierType;
+using RenderingResourceIdentifier = AtomicObjectIdentifier<GraphicsResourceIdentifierType>;
 
 } // namespace WebCore

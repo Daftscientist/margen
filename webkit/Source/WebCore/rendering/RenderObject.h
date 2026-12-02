@@ -29,6 +29,7 @@
 #include <WebCore/LayoutRect.h>
 #include <WebCore/PlatformLayerIdentifier.h>
 #include <WebCore/Position.h>
+#include <WebCore/RendererHandle.h>
 #include <WebCore/RenderObjectEnums.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/RepaintRectCalculation.h>
@@ -116,8 +117,25 @@ enum class StyleColorOptions : uint8_t;
 
 typedef const void* WrappedImagePtr;
 
+// G3 D3: the DOM-facing operations of a renderer (dom/RendererHandle.h), implemented over RenderObject's own
+// members in RenderDOMServices.cpp. It is a separate base because RenderObject::repaint() and setNeedsLayout()
+// have default arguments: redeclaring them as overrides in RenderObject would make renderer->repaint()
+// ambiguous. The handle operations whose P0 names collided with non-virtual RenderObject members carry
+// other names (see the P0b commit), so no RenderObject member becomes virtual.
+class RenderObjectHandle : public RendererHandle {
+public:
+    void repaint() const final; // RenderObject::repaint(ForceRepaint::No)
+    void setNeedsLayout() final; // RenderObject::setNeedsLayout(MarkingBehavior::MarkContainingBlockChain)
+    void setNeedsLayoutAndInvalidateLogicalWidths() final; // RenderObject::setNeedsLayoutAndInvalidateContentLogicalWidths()
+    bool isContentSkipped() const final; // RenderObject::isSkippedContent()
+    const Style::ComputedStyle& computedStyle() const final; // RenderObject::style()
+
+protected:
+    ~RenderObjectHandle() = default;
+};
+
 // Base class for all rendering tree objects.
-class RenderObject : public CanMakeSingleThreadWeakPtr<RenderObject>, public CanMakeCheckedPtr<RenderObject> {
+class RenderObject : public RenderObjectHandle, public CanMakeSingleThreadWeakPtr<RenderObject>, public CanMakeCheckedPtr<RenderObject> {
     WTF_MAKE_PREFERABLY_COMPACT_TZONE_ALLOCATED(RenderObject);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderObject);
     friend class RenderBlock;
@@ -126,6 +144,7 @@ class RenderObject : public CanMakeSingleThreadWeakPtr<RenderObject>, public Can
     friend class RenderElement;
     friend class RenderLayer;
     friend class RenderLayerScrollableArea;
+    friend class RenderObjectHandle;
     friend class RenderTreeBuilder;
 public:
     enum class Type : uint8_t {
@@ -766,7 +785,10 @@ public:
     bool isAncestorContainerOfRenderer(const RenderObject&) const;
 
     RenderElement* markContainingBlocksForLayout(RenderElement* layoutRoot = nullptr);
+    // These members hide the no-argument forms of RenderObjectHandle (same names, default arguments); that is intended.
+    IGNORE_CLANG_WARNINGS_BEGIN("overloaded-virtual")
     inline void setNeedsLayout(MarkingBehavior = MarkingBehavior::MarkContainingBlockChain);
+    IGNORE_CLANG_WARNINGS_END
     enum class HadSkippedLayout { No, Yes };
     void clearNeedsLayout(HadSkippedLayout = HadSkippedLayout::No);
     void invalidateContentLogicalWidths(MarkingBehavior = MarkingBehavior::MarkContainingBlockChain, const RenderBlock* ancestorUpdateBoundary = nullptr);
@@ -798,6 +820,10 @@ public:
     // used for element state updates that cannot be fixed with a
     // repaint and do not need a relayout
     virtual void updateFromElement() { }
+
+    // G3 C4b: element -> renderer notifications without arguments (dom/ElementRendererUpdate.h). Renderer classes
+    // that react override it with the body of the member the notification stands for; the default does nothing.
+    void elementStateDidChange(ElementRendererUpdate) override { }
 
     bool NODELETE isComposited() const;
 
@@ -898,7 +924,9 @@ public:
     // Repaint the entire object.  Called when, e.g., the color of a border changes, or when a border
     // style changes.
     enum class ForceRepaint : bool { No, Yes };
+    IGNORE_CLANG_WARNINGS_BEGIN("overloaded-virtual")
     void repaint(ForceRepaint = ForceRepaint::No) const;
+    IGNORE_CLANG_WARNINGS_END
 
     // Repaint a specific subrectangle within a given object.  The rect |r| is in the object's coordinate space.
     WEBCORE_EXPORT void repaintRectangle(const LayoutRect&, bool shouldClipToLayer = true) const;

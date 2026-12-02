@@ -30,7 +30,7 @@ SEC_DT = np.dtype([('name', '<u4'), ('type', '<u4'), ('flags', '<u8'), ('addr', 
 SYM_DT = np.dtype([('name', '<u4'), ('info', 'u1'), ('other', 'u1'), ('shndx', '<u2'), ('value', '<u8'), ('size', '<u8')])
 RELA_DT = np.dtype([('off', '<u8'), ('info', '<u8'), ('addend', '<i8')])
 SHT_SYMTAB, SHT_RELA, SHT_NOBITS = 2, 4, 8
-SHF_ALLOC = 2
+SHF_ALLOC, SHF_EXECINSTR = 2, 4
 
 
 def cstr(buf, off):
@@ -44,6 +44,7 @@ def parse_objects(paths):
     defs = {}             # name id -> node
     node_obj = []         # node -> object index
     node_size = []
+    node_flags = []      # ELF flags distinguish executable sections from data pools
     node_name = []        # section name
     edges = {}            # node -> np.int64 array (>=0 node, <0 ~nameid)
     obj_init = collections.defaultdict(list)
@@ -75,6 +76,7 @@ def parse_objects(paths):
                 secnode[i] = n
                 node_obj.append(oi)
                 node_size.append(int(secs['size'][i]))
+                node_flags.append(int(secs['flags'][i]))
                 node_name.append(nm)
                 if nm.startswith(('.init_array', '.ctors', '.fini_array')):
                     obj_init[oi].append(n)
@@ -116,7 +118,8 @@ def parse_objects(paths):
             refs = np.unique(refs)
             edges[int(secnode[target])] = refs[refs != 0] if len(refs) else refs
     return dict(name_list=name_list, defs=defs, node_obj=np.array(node_obj, dtype=np.int32),
-                node_size=np.array(node_size, dtype=np.int64), node_name=node_name, edges=edges,
+                node_size=np.array(node_size, dtype=np.int64), node_flags=np.array(node_flags, dtype=np.uint64),
+                node_name=node_name, edges=edges,
                 obj_init=dict(obj_init), paths=paths)
 
 

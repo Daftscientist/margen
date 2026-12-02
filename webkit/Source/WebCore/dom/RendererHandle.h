@@ -16,14 +16,18 @@ class ComputedStyle;
 // today (RenderObject::repaint(ForceRepaint::No), setNeedsLayout(MarkingBehavior::MarkContainingBlockChain)).
 // Because those RenderObject members have default arguments, IR implements this interface in a
 // rendering-side adapter base rather than by redeclaring the members in RenderObject.
+// P0b (IR): isSkippedContent(), style() and setNeedsLayoutAndInvalidateContentLogicalWidths() are named
+// isContentSkipped(), computedStyle() and setNeedsLayoutAndInvalidateLogicalWidths() here: RenderObject has
+// non-virtual members with exactly the P0 names and signatures, which would silently become virtual (and
+// style() is the hottest accessor of the render tree) once RenderObject derives from this interface.
 class RendererHandle {
 public:
     virtual void repaint() const = 0;
     virtual void setNeedsLayout() = 0;
-    virtual void setNeedsLayoutAndInvalidateContentLogicalWidths() = 0;
+    virtual void setNeedsLayoutAndInvalidateLogicalWidths() = 0; // RenderObject::setNeedsLayoutAndInvalidateContentLogicalWidths()
     virtual void elementStateDidChange(ElementRendererUpdate) = 0; // RenderObject's default: nothing
-    virtual bool isSkippedContent() const = 0;
-    virtual const Style::ComputedStyle& style() const = 0;
+    virtual bool isContentSkipped() const = 0; // RenderObject::isSkippedContent()
+    virtual const Style::ComputedStyle& computedStyle() const = 0; // RenderObject::style()
 
 protected:
     ~RendererHandle() = default; // renderers are destroyed by the render layer only

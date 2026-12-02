@@ -1,0 +1,45 @@
+# G4 stylecompose (upper composition) manifest (P0 freeze). Paths relative to webkit/Source/WebCore.
+# Positive roots of the separate compose audit; never cssstyle inputs. Existing files move to
+# stylecompose/ in R. StyleExtractor* is mixed: P5 extracts its renderer-free half to the lower
+# style/ComputedStyleSerializer and the remainder becomes stylecompose/StyleUsedValueExtractor*.
+# Reserved (created by their packages):
+#   stylecompose/StyleAnchorSessionAdapter.cpp
+#   stylecompose/StyleAnchorSessionAdapter.h
+#   stylecompose/StyleAnimationCoordinator.cpp
+#   stylecompose/StyleAnimationCoordinator.h
+#   stylecompose/StyleImageEffects.cpp
+#   stylecompose/StyleImageEffects.h
+#   stylecompose/StyleImageRenderer.cpp
+#   stylecompose/StyleImageRenderer.h
+#   stylecompose/StylePipeline.cpp
+#   stylecompose/StylePipeline.h
+#   stylecompose/StylePipelineUpdate.cpp
+#   stylecompose/StylePipelineUpdate.h
+#   stylecompose/StyleResolverInputsAdapter.cpp
+#   stylecompose/StyleResolverInputsAdapter.h
+#   stylecompose/StyleScopeInvalidationAdapter.cpp
+#   stylecompose/StyleScopeInvalidationAdapter.h
+#   stylecompose/StyleUsedValueExtractor.cpp
+#   stylecompose/StyleUsedValueExtractor.h
+#   stylecompose/StyleUsedValueExtractorCustom.h
+#   stylecompose/StyleableRenderAdapter.cpp
+#   stylecompose/StyleableRenderAdapter.h
+rendering/updating/RenderTreeUpdater.cpp
+rendering/updating/RenderTreeUpdater.h
+rendering/updating/RenderTreeUpdaterGeneratedContent.cpp
+rendering/updating/RenderTreeUpdaterGeneratedContent.h
+rendering/updating/RenderTreeUpdaterViewTransition.cpp
+rendering/updating/RenderTreeUpdaterViewTransition.h
+style/StyleExtractor.cpp
+style/StyleExtractor.h
+style/StyleExtractorCustom.h
+style/StyleExtractorGenerated.h
+style/StyleExtractorState.h
+style/StyleTreeResolver.cpp
+style/StyleTreeResolver.h
+style/StyleTreeResolverInlines.h
+style/StyleUpdate.cpp
+style/StyleUpdate.h
+style/TreeResolutionState.h
+stylecompose/G4StyleServices.cpp
+stylecompose/G4StyleServices.h
