@@ -1,0 +1,7 @@
+[package]
+name = "paintcompose"
+description = "Paint stage above render: the document paint driver, renderer paint bodies, painters and the compositing attachments"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
