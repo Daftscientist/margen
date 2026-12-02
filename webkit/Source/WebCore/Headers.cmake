@@ -2381,11 +2381,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     svg/SVGLengthList.h
     svg/SVGLengthValue.h
     svg/SVGNumberList.h
-    svg/SVGParserUtilities.h
+    css/values/shapes/path-data/SVGParserUtilities.h
     svg/SVGParsingError.h
-    svg/SVGPathByteStream.h
-    svg/SVGPathConsumer.h
-    svg/SVGPathUtilities.h
+    css/values/shapes/path-data/SVGPathByteStream.h
+    css/values/shapes/path-data/SVGPathConsumer.h
+    css/values/shapes/path-data/SVGPathUtilities.h
     svg/SVGPreserveAspectRatio.h
     svg/SVGPreserveAspectRatioValue.h
     svg/SVGTests.h

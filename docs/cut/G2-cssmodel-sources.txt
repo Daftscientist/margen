@@ -1404,6 +1404,25 @@ style/values/will-change/StyleWillChange.h
 css/CSSResolutionContext.h
 css/CSSResourceSlot.h
 css/StyleSheetContentsClient.h
+css/values/shapes/path-data/SVGParserUtilities.cpp
+css/values/shapes/path-data/SVGParserUtilities.h
+css/values/shapes/path-data/SVGPathBuilder.cpp
+css/values/shapes/path-data/SVGPathBuilder.h
+css/values/shapes/path-data/SVGPathByteStream.h
+css/values/shapes/path-data/SVGPathByteStreamBuilder.cpp
+css/values/shapes/path-data/SVGPathByteStreamBuilder.h
+css/values/shapes/path-data/SVGPathByteStreamSource.cpp
+css/values/shapes/path-data/SVGPathByteStreamSource.h
+css/values/shapes/path-data/SVGPathConsumer.h
+css/values/shapes/path-data/SVGPathParser.cpp
+css/values/shapes/path-data/SVGPathParser.h
+css/values/shapes/path-data/SVGPathSource.h
+css/values/shapes/path-data/SVGPathStringBuilder.cpp
+css/values/shapes/path-data/SVGPathStringBuilder.h
+css/values/shapes/path-data/SVGPathStringViewSource.cpp
+css/values/shapes/path-data/SVGPathStringViewSource.h
+css/values/shapes/path-data/SVGPathUtilities.cpp
+css/values/shapes/path-data/SVGPathUtilities.h
 
 # P0 classification: conversion-only TUs/helpers and runtime image wrappers are excluded.
 # Mixed TUs retain their pure operations; P1/P3/P5 and R split their style-only parts.

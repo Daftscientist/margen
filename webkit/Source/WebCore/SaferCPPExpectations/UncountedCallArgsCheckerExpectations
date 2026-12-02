@@ -396,7 +396,7 @@ svg/SVGFontFaceElement.cpp
 svg/SVGGradientElement.cpp
 svg/SVGGraphicsElement.cpp
 svg/SVGMarkerElement.cpp
-svg/SVGPathByteStream.h
+css/values/shapes/path-data/SVGPathByteStream.h
 svg/SVGPathElement.cpp
 svg/SVGPatternElement.cpp
 svg/SVGPolyElement.cpp
