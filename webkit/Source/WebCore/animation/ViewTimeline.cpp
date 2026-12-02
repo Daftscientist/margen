@@ -24,7 +24,6 @@
  */
 
 #include "config.h"
-#include "DocumentAnimationExtension.h"
 #include "ViewTimeline.h"
 
 #include "AnimationTimelinesController.h"
@@ -33,6 +32,7 @@
 #include "CSSPropertyParserConsumer+Timeline.h"
 #include "CSSValuePair.h"
 #include "Document.h"
+#include "DocumentAnimationExtension.h"
 #include "Element.h"
 #include "FloatQuad.h"
 #include "LegacyRenderSVGModelObject.h"

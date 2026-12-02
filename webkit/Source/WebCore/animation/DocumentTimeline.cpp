@@ -24,7 +24,6 @@
  */
 
 #include "config.h"
-#include "DocumentAnimationExtension.h"
 #include "DocumentTimeline.h"
 
 #include "AnimationEventBase.h"
@@ -33,6 +32,7 @@
 #include "CSSTransition.h"
 #include "CustomAnimationOptions.h"
 #include "Document.h"
+#include "DocumentAnimationExtension.h"
 #include "EventNames.h"
 #include "KeyframeEffect.h"
 #include "KeyframeEffectStack.h"

@@ -24,7 +24,6 @@
  */
 
 #include "config.h"
-#include "DocumentAnimationExtension.h"
 #include "KeyframeEffect.h"
 
 #include "AnimationTimelinesController.h"
@@ -44,6 +43,7 @@
 #include "CSSValue.h"
 #include "CSSValueKeywords.h"
 #include "CSSValuePool.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentQuirks.h"
 #include "Element.h"
 #include "ElementRareData.h"

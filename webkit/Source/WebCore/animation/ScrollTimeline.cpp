@@ -24,12 +24,12 @@
  */
 
 #include "config.h"
-#include "DocumentAnimationExtension.h"
 #include "ScrollTimeline.h"
 
 #include "AnimationTimelinesController.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
+#include "DocumentAnimationExtension.h"
 #include "Element.h"
 #include "KeyframeEffect.h"
 #include "RenderElementInlines.h"

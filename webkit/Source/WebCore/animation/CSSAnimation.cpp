@@ -24,11 +24,11 @@
  */
 
 #include "config.h"
-#include "DocumentAnimationExtension.h"
 #include "CSSAnimation.h"
 
 #include "AnimationEffect.h"
 #include "CSSAnimationEvent.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentTimeline.h"
 #include "KeyframeEffect.h"
 #include "StyleComputedStyle.h"

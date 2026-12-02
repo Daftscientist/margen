@@ -24,13 +24,13 @@
  */
 
 #include "config.h"
-#include "DocumentAnimationExtension.h"
 #include "AnimationTimelinesController.h"
 
 #include "AnimationEventBase.h"
 #include "CSSAnimation.h"
 #include "CSSTransition.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentEventLoop.h"
 #include "DocumentTimeline.h"
 #include "ElementInlines.h"

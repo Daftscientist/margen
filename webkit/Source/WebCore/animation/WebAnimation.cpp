@@ -24,7 +24,6 @@
  */
 
 #include "config.h"
-#include "DocumentAnimationExtension.h"
 #include "WebAnimation.h"
 
 #include "AnimationEffect.h"
@@ -39,6 +38,7 @@
 #include "CSSValuePool.h"
 #include "ContainerNodeInlines.h"
 #include "ContextDestructionObserverInlines.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentTimeline.h"
 #include "Element.h"
 #include "EventLoop.h"
