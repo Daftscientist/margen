@@ -19,6 +19,23 @@
 #include <wtf/text/TextStream.h>
 namespace WebCore {
 namespace {
+// Equivalent to ImageBuffer.cpp's DefaultSerializedImageBuffer, available to
+// both adapters even when the integrated engine is built with GPU support.
+class NeutralSerializedImageBuffer final : public SerializedImageBuffer {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(NeutralSerializedImageBuffer);
+public:
+    explicit NeutralSerializedImageBuffer(ImageBuffer& buffer)
+        : m_buffer(&buffer)
+    { }
+    RefPtr<ImageBuffer> sinkIntoImageBuffer() final { return m_buffer; }
+    size_t memoryCost() const final { return m_buffer->memoryCost(); }
+    std::unique_ptr<SerializedImageBuffer> clone() const final
+    {
+        return makeUnique<NeutralSerializedImageBuffer>(*m_buffer);
+    }
+private:
+    RefPtr<ImageBuffer> m_buffer;
+};
 class RecordedGlyphRun final : public PreparedGlyphRun, public ThreadSafeRefCounted<RecordedGlyphRun> {
     WTF_MAKE_TZONE_ALLOCATED_INLINE(RecordedGlyphRun);
 public:
@@ -48,6 +65,10 @@ private:
     void setNeedsDisplay() final { }
     void setNeedsDisplayInRect(const FloatRect&, ShouldClipToLayer) final { }
 };
+}
+std::unique_ptr<SerializedImageBuffer> serializeImageBufferWithoutCopy(ImageBuffer& buffer)
+{
+    return makeUnique<NeutralSerializedImageBuffer>(buffer);
 }
 RefPtr<ImageBuffer> NullPaintBackend::createImageBuffer(const FloatSize& size, RenderingMode, RenderingPurpose purpose, float scale, const DestinationColorSpace& colorSpace, ImageBufferFormat format, const ImageBufferCreationContext& creationContext)
 {
