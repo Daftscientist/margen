@@ -1371,9 +1371,9 @@ style/values/will-change/StyleWillChange.h
 # ---- not cssmodel: evaluation (style)
 # style/query/MediaQueryMatcher.cpp
 # style/query/MediaQueryMatcher.h
-# css/ResourceRequester.cpp
-# css/ResourceRequester.h
-# css/StyleEnvironment.h
+# loader/cache/ResourceRequester.cpp
+# loader/cache/ResourceRequester.h
+# style/StyleEnvironment.h
 # style/query/SizesAttributeParser.cpp
 # style/query/SizesAttributeParser.h
 # style/query/GenericMediaQueryEvaluator.cpp

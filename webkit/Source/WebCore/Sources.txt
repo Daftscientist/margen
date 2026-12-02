@@ -1001,7 +1001,7 @@ loader/ResourceLoadInfo.cpp
 loader/ResourceLoadNotifier.cpp
 loader/ResourceLoader.cpp
 loader/SinkDocument.cpp
-loader/SubresourceIntegrity.cpp
+loader/cache/SubresourceIntegrity.cpp
 loader/SubresourceLoader.cpp
 loader/archive/Archive.cpp
 loader/archive/ArchiveFactory.cpp
@@ -1030,7 +1030,7 @@ loader/cache/CachedTextTrack.cpp
 loader/cache/CachedXSLStyleSheet.cpp
 loader/cache/KeepaliveRequestTracker.cpp
 loader/cache/MemoryCache.cpp
-loader/cache/TrustedFonts.cpp
+platform/TrustedFonts.cpp
 loader/icon/IconLoader.cpp
 page/ActivityState.cpp
 page/AutoscrollController.cpp @header:RenderStyleGetters @cost:6
@@ -2342,7 +2342,7 @@ UserAgentStyleSheetsData.cpp
 // FIXME: We should probably move these into ${DerivedSources}/bindings/js/ so they get bundled with the custom bindings.
 
 
-css/ResourceRequester.cpp
+loader/cache/ResourceRequester.cpp
 
 page/LocalFrameServices.cpp
 

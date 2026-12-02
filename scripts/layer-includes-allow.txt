@@ -32,13 +32,16 @@ loader/cache/CachedResourceClientWalker.h
 loader/cache/CachedResourceRequestInitiatorTypes.h
 loader/cache/CachedImage*.h
 loader/cache/CachedFont*.h
+loader/cache/DefaultResourceLoadPriority.h
+loader/cache/ResourceLoadInfo.h
+loader/cache/SubresourceIntegrity.h
+loader/cache/ResourceRequester.h
 loader/cache/FontLoadRequest.h
 loader/cache/CachedCSSStyleSheet*.h
 loader/cache/CachedSVGDocument*.h
 loader/cache/CachedXSLStyleSheet*.h
 
 # Font parsing policy values used by platform/graphics/Font.h (G2 resource boundary).
-loader/cache/TrustedFonts.h
 
 # ---- Z1 data and model headers. Every entry below has a decision row in docs/cut/G1-data-headers.md.
 # ---- An entry means: the header holds only values, a DOM-level model or an abstract interface.
@@ -46,8 +49,5 @@ loader/cache/TrustedFonts.h
 # ---- After Z-D only headers that G2 relocates remain here; the others moved to a directory of their layer.
 
 # Z1: G2 resource boundary (CachedResource family, target crate resload). See docs/cut/G1-data-headers.md
-loader/DefaultResourceLoadPriority.h
-loader/ResourceLoadInfo.h
-loader/SubresourceIntegrity.h
 loader/cache/CachedSVGFont.h
 loader/cache/CachedStyleSheetClient.h

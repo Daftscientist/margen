@@ -31,8 +31,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     page/LocalFrameServices.h
 
-    css/ResourceRequester.h
-    css/StyleEnvironment.h
+    loader/cache/ResourceRequester.h
+    style/StyleEnvironment.h
     dom/DocumentHost.h
     dom/DocumentLoadFacts.h
     dom/DocumentUIClient.h
@@ -905,7 +905,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/FrameMemoryMonitor.h
     loader/FrameNetworkingContext.h
     loader/HistoryController.h
-    loader/LinkPreloadResourceClients.h
+    loader/cache/LinkPreloadResourceClients.h
     loader/LoadSchedulingMode.h
     loader/LoaderStrategy.h
     loader/LocalFrameLoaderClient.h
@@ -920,7 +920,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/PolicyChecker.h
     loader/ProgressTracker.h
     loader/ProgressTrackerClient.h
-    loader/ResourceLoadInfo.h
+    loader/cache/ResourceLoadInfo.h
     loader/ResourceLoadNotifier.h
     loader/ResourceLoadTiming.h
     loader/ResourceLoader.h
@@ -952,7 +952,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/cache/CachedStyleSheetClient.h
     loader/cache/KeepaliveRequestTracker.h
     loader/cache/MemoryCache.h
-    loader/cache/TrustedFonts.h
+    platform/TrustedFonts.h
 
     page/ActivityState.h
     page/ActivityStateChangeObserver.h

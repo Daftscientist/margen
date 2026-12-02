@@ -337,7 +337,7 @@ loader/CrossOriginOpenerPolicyLoading.cpp
 loader/CustomHeaderFields.cpp
 loader/CustomHeaderFields.h
 loader/DefaultResourceLoadPriority.cpp
-loader/DefaultResourceLoadPriority.h
+loader/cache/DefaultResourceLoadPriority.h
 loader/DocumentLoadTiming.h
 loader/DocumentLoader.cpp
 loader/DocumentLoader.h
@@ -377,7 +377,7 @@ loader/HeaderFieldTokenizer.h
 loader/HistoryController.cpp
 loader/HistoryController.h
 loader/LinkPreloadResourceClients.cpp
-loader/LinkPreloadResourceClients.h
+loader/cache/LinkPreloadResourceClients.h
 loader/LoadSchedulingMode.h
 loader/LoaderMalloc.cpp
 loader/LoaderStrategy.cpp
@@ -406,7 +406,7 @@ loader/ProgressTracker.cpp
 loader/ProgressTracker.h
 loader/ProgressTrackerClient.h
 loader/ResourceLoadInfo.cpp
-loader/ResourceLoadInfo.h
+loader/cache/ResourceLoadInfo.h
 loader/ResourceLoadNotifier.cpp
 loader/ResourceLoadNotifier.h
 loader/ResourceLoadTiming.h
@@ -417,8 +417,8 @@ loader/ResourceLoaderTypes.h
 loader/ShouldTreatAsContinuingLoad.h
 loader/SinkDocument.cpp
 loader/SinkDocument.h
-loader/SubresourceIntegrity.cpp
-loader/SubresourceIntegrity.h
+loader/cache/SubresourceIntegrity.cpp
+loader/cache/SubresourceIntegrity.h
 loader/SubresourceLoader.cpp
 loader/SubresourceLoader.h
 loader/SubstituteData.h
