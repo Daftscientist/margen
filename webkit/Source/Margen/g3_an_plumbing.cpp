@@ -216,14 +216,19 @@ int main()
     b->cssAnimationsDidUpdate({ });
 
     RefPtr named = document->getElementById(AtomString("named"_s));
-    CHECK(named && named->animations({ }) && !named->animations({ })->isEmpty());
-    Ref namedAnimation = downcast<CSSAnimation>(named->animations({ })->begin()->get());
+    CHECK(named);
+    // An unresolved animation-timeline has no relevant animation yet, but markup retains its CSSAnimation.
+    auto& namedAnimations = named->animationsCreatedByMarkup({ });
+    CHECK(namedAnimations.size() == 1);
+    Ref namedAnimation = namedAnimations.begin()->get();
     checkStyleResolution(layer, *document, document->ensureStyleOriginatedTimelinesController(), namedAnimation);
 
     // Compare the layer with the real hidden-to-visible content-visibility entry point on the same fixtures.
     // Separate timelines make an accidental notification outside the subtree observable too.
     auto boxAnimations = layer.getAnimations(*box, GetAnimationsOptions { true });
     auto outsideAnimations = layer.getAnimations(*b, std::nullopt);
+    auto nestedAnimations = layer.getAnimations(*nested, std::nullopt);
+    CHECK(nestedAnimations.size() == 1);
     Ref probe = TimingProbeTimeline::create();
     Ref outsideProbe = TimingProbeTimeline::create();
     for (auto& animation : boxAnimations)
@@ -238,7 +243,9 @@ int main()
     CHECK(probe->notifications.isEmpty());
     box->setAttribute(HTMLNames::styleAttr, AtomString("content-visibility:visible"_s));
     ContentVisibilityDocumentState::updateAnimations(*box, IsSkippedContent::Yes, IsSkippedContent::No);
-    CHECK(probe->notifications.size() == boxAnimations.size());
+    // The content-visibility root itself is not skipped: only strict shadow-including descendants are notified.
+    CHECK(probe->notifications.size() == 1);
+    CHECK(probe->notifications[0] == nestedAnimations[0].ptr());
     CHECK(outsideProbe->notifications.isEmpty());
     auto originalNotifications = probe->notifications;
     probe->notifications.clear();
