@@ -381,11 +381,10 @@ void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI,
 
 // Transitional no-op registrations (G3 P0). Each implementer package deletes its line in the P0b commit that
 // defines the function in its own layer: IS registerStyleLayer, IR registerRenderLayer, AN
-// registerAnimationLayer, MD registerMarkupLayer, SV registerSVGNamespace.
+// registerAnimationLayer, MD registerMarkupLayer (SV's registerSVGNamespace is defined in svg/SVGDOMNamespace.cpp).
 void registerStyleLayer() { }
 void registerRenderLayer() { }
 void registerAnimationLayer() { }
 void registerMarkupLayer() { }
-void registerSVGNamespace() { }
 
 } // namespace WebCore

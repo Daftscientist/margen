@@ -1850,6 +1850,7 @@ style/StyleColorResolver.cpp @header:RenderStyleGetters @cost:4
 style/StyleCustomProperty.cpp
 style/StyleCustomPropertyParsing.cpp
 style/StyleCustomPropertyRegistry.cpp @header:RenderStyleGetters @cost:6
+style/StyleCustomStyleResolvers+SVG.cpp
 style/StyleDifference.cpp @header:RenderStyleGetters @cost:5
 style/StyleExtractor.cpp @header:RenderStyleGetters @cost:6
 style/StyleFontSizeFunctions.cpp @header:RenderStyleGetters @cost:5
@@ -2170,6 +2171,7 @@ svg/SVGAnimationElement.cpp
 svg/SVGCircleElement.cpp
 svg/SVGClipPathElement.cpp @header:RenderStyleGetters
 svg/SVGComponentTransferFunctionElement.cpp
+svg/SVGDOMNamespace.cpp
 svg/SVGDefsElement.cpp
 svg/SVGDescElement.cpp
 svg/SVGDocument.cpp
