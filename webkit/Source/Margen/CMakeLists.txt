@@ -24,6 +24,7 @@ set(margen_PRIVATE_INCLUDE_DIRECTORIES
 
 # Sources shared by the tools. The interaction runtime (editing key bindings, clipboard) is `full` only.
 set(margen_COMMON_SOURCES
+    ../WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp
     Engine.cpp
     EngineInteraction.cpp
     FileProvider.cpp
@@ -92,6 +93,15 @@ WEBKIT_EXECUTABLE_DECLARE(margen_g1_plumbing)
 WEBKIT_EXECUTABLE(margen_g1_plumbing)
 set_target_properties(margen_g1_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g1_plumbing PRIVATE -Wall -Wextra -Werror)
+
+# G5 internal stage contract/lifetime check; optional, separate from features.
+set(margen_g5_plumbing_SOURCES g5_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g5_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g5_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g5_plumbing)
+WEBKIT_EXECUTABLE(margen_g5_plumbing)
+set_target_properties(margen_g5_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g5_plumbing PRIVATE -Wall -Wextra -Werror)
 
 if (NOT MARGEN_PROFILE_CORE)
     # Scriptable driver for poking at a page (development tool).

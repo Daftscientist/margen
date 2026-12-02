@@ -1,0 +1,52 @@
+# G5 implementation packages
+
+Design only, 2026-12-01. Read ~/briefs/g5-design.md first. Proposed source snapshot: rust-workspace 9a941945 (tree identical to measured g1-zb 53ebcfac). No code was implemented or committed by the designer.
+
+## Schedule and exclusive ownership
+
+**P0 starts now. The 28 source packages below start after P0's contract/tooling merge, without waiting for G1 Z-C/Z-D or G2 to close.** They also do not wait for each other. None owns dom/, html/, css/, style/, svg/ DOM files, loader/cache/, platform graphics, page/, or G4's rendering/updating/RenderTreeUpdater* files. These are cross-gate dependencies, not directories available for opportunistic fixes.
+
+The exact existing-file allocation is ~/briefs/g5-files/ownership.tsv (P0 imports it as docs/cut/G5-ownership.tsv). It has one owner for every current file in rendering/ and layout/. Rows marked G2-R, G4 or G6 are reservations, never G5 permissions. Per-package file lists below are authoritative for the snapshot; after unrelated merges P0 reconciles new files and records the one owner before edits. In particular reserve G1 Z-D's newly relocated InteractionRegion, InlineRunAndOffset and RenderedPosition files to that gate until it merges.
+
+Every source package additionally owns only its own new paths:
+- rendering/stage/<pkg>/**: typed operation-family declarations and lower forwarding support, if needed.
+- layout/algorithms/g5/<pkg>/**: moved legacy algorithm bodies and layout attachments.
+- paint/g5/<pkg>/**: moved paint bodies and upper adapters.
+- docs/cut/g5/<pkg>-{stages.tsv,wiring.txt,results.md}: exact stage/body map, requested shared-file insertions and results.
+
+These paths are relative to webkit/Source/WebCore except docs/. P0's base contracts are separate from package operation-family fragments. A package never edits another family's header or implementation. P0 establishes free context/attachment lookup APIs and a lazy integration default factory in new TUs; packages can use them before A1/A2/V merge, so no hidden dependency on their new members is allowed. Cache typed family handles at renderer creation/binding; no dynamic string lookup on layout/paint hot paths. P0 and every package review the lifetime of those handles.
+
+**Shared metadata has one owner: the lead integrator.** Sources.txt, Headers.cmake, CMake files, Cargo.toml/Cargo.lock, vendor-crates.sh, docs/layers.txt, global check-quick wiring and existing G1/G2 tooling are not package-owned. Packages supply exact source/header/build entries in their own wiring.txt; the lead applies and commits those additions in short serialized windows before package build verification. Other gates can keep coding. Do not have several agents stage/commit different hunks in the same file. Interface extensions outside a package's family are separate minimal P0b changes coordinated through P0/the actual owning gate.
+
+## Dependency and verification rules
+
+“Now” here describes source work, not permission to declare the global gate green:
+- **Before G1 closes:** P0 and all 28 source packages can start. G1 Z-C owns the six measured runtime seams. G1 Z-D owns data relocation and include classification. Packages keep those files untouched.
+- **After G1 Z-C:** remeasure the plain runtime closure; expected P count becomes 0. No new G5 source package becomes available solely at this point.
+- **After G1 Z-D and G2 R:** R starts once G5 source splits are merged; final classification follows the relocated paths.
+- **After G2 closes:** native package verification additionally needs G3/G4 lower native APIs/crates and the G6 bridge/leaf work in design section 7. N1/N2 can prepare their separate crate directories in parallel after R; N2's final linked test/merge needs N1. They need G6's lower bridge cuts, not the finished G6 paintlist crate or gate.
+- **Z:** after R, N1, N2 and all named upstream source fixes. G7's facade parity is a separate required gate, not a prerequisite for source work.
+
+For each package, record these before and after:
+1. Own changed TUs build (syntax-check only supplements an actual build). Build margen_render margen_reftest margen_features margen_snapshot margen_drive margen_smoke.
+2. Run scripts/check-quick.sh AND scripts/check-full.sh detached, wait for both: ratchet GREEN, 0 lost, F01-F28 pass. Golden lists/tolerances/harness stay untouched.
+3. BUILD_DIR=build/g1 scripts/g5-gate.sh --report-only and python3 scripts/g5-native-includes.py --build build/g1 --package <pkg> --report-only. Report core/layout P/B/L cuts and plain bytes plus the package's source/header ownership and forbidden-include counts.
+4. Every targeted owned body/RAII/header edge is removed or transferred to its correct upper TU; zero unclassified output, zero new wrong-direction dependencies in the package's final native-stage files. Before the gate closes global counts can stay positive due to other packages; report the responsible owners. Do not require a fixed numerical subtraction of shortest-path seams: they are non-additive and paths can change. Explain any increase and show the actual new/removed edges.
+5. Existing G1/G2 report gates must not regress on the same merged base. Never weaken either gate to accept G5 changes.
+6. Merge origin/rust-workspace before final verification, preserve both sides of interface additions, rebuild and retest. Wait for your own builds by polling; do not end your turn while a build or test you need is running.
+
+Estimates are **about half an agent day (3-5 hours)** each with P0 contracts available and shared compiler-cache hits. B1/B3/B4/H/V and SVG text are the largest/riskier slices; report immediately if one cannot fit, and split its remaining exclusive method-family work through the lead rather than dropping behavior. All packages still need completed verification; the build lock can dominate elapsed time. Start source changes in parallel, queue builds once per coherent slice and avoid redundant full builds while no source changed.
+
+## P0 — contracts, source ownership, gate tooling (first; now; about half a day)
+
+Own only new files: rendering/stage/{RenderStageServices.h,RenderStageServices.cpp,RenderLayoutClient.h,RenderPaintClient.h,RenderCompositingClient.h,RenderInvalidationClient.h,RenderControlMetrics.h,LayoutAttachment.h,RenderTreeNativeAPI.h,BoxLayoutNativeAPI.h}; paint/g5/p0/** including G5IntegratedStageRegistration.cpp; new Margen/g5_plumbing.cpp; scripts/{g5-gate.sh,g5-native-includes.py,g5-audit-isolation.py,g5-list-deps.sh}; docs/cut/{G5-design.md,G5-packages.md,G5-ownership.tsv,G5-couplings.tsv,G5-native-rendertree.sources,G5-native-boxlayout.sources}; docs/cut/g5/p0-*. Do not edit the existing renderer-family files in later packages. Lead applies shared build insertions from p0-wiring.txt.
+
+Steps:
+1. Import design, package/file inventories and baseline evidence; reconcile G3/G4/G6 reservations and list any lead contract decisions before declaring the interfaces frozen. Do not edit another gate's files to make them fit.
+2. Define typed operation families, opaque state destruction, per-tree context ownership, no-service capability behavior, and attachment/teardown ordering. Fix the native C ABI inputs/results and context lifetime so N1/N2 can prepare independently. Establish a free lookup/attachment API usable before A1/A2/V merge; family headers live in package directories and require no parallel central-header edits.
+3. Add integration-only upper registrar/factories and plumbing tests. It may refer to upper implementations; both native source manifests must exclude it. Get lead-owned direct CMake source inclusion, not an unreferenced archive initializer.
+4. Implement gate tooling exactly as G5-design section 4, including stale/empty/root/initializer checks, per-TU scans, package filter and dependency-closure-aware source ownership. Existing G1/G2 tools stay unchanged. Record the full 430-pair edge inventory and algorithm/virtual inventory for every family; classify all current rendering/layout files.
+5. Demonstrate unchanged integrated behavior before cut packages start. Baseline strict G5 is expected RED; report mode must give the measured positive counts, never declare a cut implemented.
+
+Verification: six targets, plumbing, quick and full as above. Reproduce (or explain merged-base changes to) core 22.47 MB / P6 / P+B216, layout 22.58 MB / P6 / P+B213, core P+B+L421; G5 runtime include pairs 0, paint-header inventory 587. Test tooling against empty roots, forbidden roots, stale graph and mixed unified inputs. No fake baseline zero.
+
