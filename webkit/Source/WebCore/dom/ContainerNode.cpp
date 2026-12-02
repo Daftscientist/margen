@@ -65,6 +65,7 @@
 #include "SlotAssignment.h"
 #include "StaticNodeList.h"
 #include "TemplateContentDocumentFragment.h"
+#include "VisibleSelection.h"
 #include <algorithm>
 #include <wtf/TZoneMallocInlines.h>
 #include "AsyncNodeDeletionQueueInlines.h"
