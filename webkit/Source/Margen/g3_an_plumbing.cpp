@@ -370,11 +370,14 @@ int main()
     auto& controller = DocumentAnimationExtension::ensureTimelinesController(*document);
     CHECK(extension->timelinesController() == &controller);
     CHECK(static_cast<AnimationTimeline&>(timeline).controller() == &controller);
+    boxAnimations[0]->setTimeline(&timeline);
+    CHECK(!boxAnimations[0]->isSuspended());
+    CHECK(!outsideAnimations[0]->isSuspended());
     controller.suspendAnimations();
-    CHECK(timeline.animationsAreSuspended());
-    CHECK(!document->existingTimeline()->animationsAreSuspended());
+    CHECK(boxAnimations[0]->isSuspended()); // Traversal proves timeline registration, not just controller lookup.
+    CHECK(!outsideAnimations[0]->isSuspended()); // The legacy oracle's timeline is in a different controller.
     controller.resumeAnimations();
-    CHECK(!timeline.animationsAreSuspended());
+    CHECK(!boxAnimations[0]->isSuspended());
     auto& styleController = DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(*document);
     CHECK(extension->styleOriginatedTimelinesController() == &styleController);
     CHECK(DocumentAnimationExtension::resolve(*document) == extension);
@@ -407,6 +410,8 @@ int main()
     CHECK(!weakTimeline);
     CHECK(!extension->existingTimeline());
     CHECK(extension->timelinesController() == &controller);
+    // Detach the legacy oracle while the resolver fixture is still alive. D1 removes this second storage.
+    document->timelinesController()->detachFromDocument();
     resolvedDocument = nullptr;
     resolvedDocumentExtension = nullptr;
 
