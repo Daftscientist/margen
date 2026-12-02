@@ -33,6 +33,7 @@
 #include "CSSTransition.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentQuirks.h"
 #include "DocumentTimeline.h"
 #include "Element.h"
@@ -311,7 +312,7 @@ void Styleable::animationWasRemoved(WebAnimation& animation) const
 void Styleable::elementWasRemoved() const
 {
     cancelStyleOriginatedAnimations();
-    if (CheckedPtr styleOriginatedTimelinesController = element.document().styleOriginatedTimelinesController())
+    if (CheckedPtr styleOriginatedTimelinesController = DocumentAnimationExtension::styleOriginatedTimelinesController(element.document()))
         styleOriginatedTimelinesController->styleableWasRemoved(*this);
 }
 
@@ -337,7 +338,7 @@ void Styleable::cancelStyleOriginatedAnimations() const
         return;
 
     cancelStyleOriginatedAnimations({ });
-    if (CheckedPtr styleOriginatedTimelinesController = element.document().styleOriginatedTimelinesController())
+    if (CheckedPtr styleOriginatedTimelinesController = DocumentAnimationExtension::styleOriginatedTimelinesController(element.document()))
         styleOriginatedTimelinesController->unregisterNamedTimelinesAssociatedWithElement(*this);
 }
 
