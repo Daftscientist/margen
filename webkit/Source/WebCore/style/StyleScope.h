@@ -35,6 +35,7 @@
 #include <WebCore/StyleScopeOrdinal.h>
 #include <WebCore/Styleable.h>
 #include <WebCore/Timer.h>
+#include <WebCore/TreeScopeStyleSheets.h>
 #include <memory>
 #include <wtf/CheckedPtr.h>
 #include <wtf/HashMap.h>
@@ -74,10 +75,13 @@ class MatchResultCache;
 class Resolver;
 class RuleSet;
 
-class Scope : public CanMakeWeakPtr<Scope>, public CanMakeCheckedPtr<Scope>, public Identified<ScopeIdentifier> {
+// G3 D7: Style::Scope is the style layer's implementation of the dom interface TreeScopeStyleSheets.
+class Scope : public CanMakeWeakPtr<Scope>, public CanMakeCheckedPtr<Scope>, public Identified<ScopeIdentifier>, public TreeScopeStyleSheets {
     WTF_MAKE_TZONE_ALLOCATED(Scope);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(Scope);
 public:
+    OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<Scope>);
+
     explicit Scope(ShadowRoot&);
 
     ~Scope();
@@ -87,38 +91,38 @@ public:
     const Vector<Ref<StyleSheet>>& styleSheetsForStyleSheetList() LIFETIME_BOUND;
     const Vector<Ref<CSSStyleSheet>> activeStyleSheetsForInspector();
 
-    void addStyleSheetCandidateNode(Node&, bool createdByParser);
-    void removeStyleSheetCandidateNode(Node&);
+    void addStyleSheetCandidateNode(Node&, bool createdByParser) override;
+    void removeStyleSheetCandidateNode(Node&) override;
 
-    void establishPreferredStylesheetSetName(const Element&, const CSSStyleSheet&);
+    void establishPreferredStylesheetSetName(const Element&, const CSSStyleSheet&) override;
 
-    void addPendingSheet(const Element&);
-    void removePendingSheet(const Element&);
-    void addPendingSheet(const ProcessingInstruction&);
-    void removePendingSheet(const ProcessingInstruction&);
-    bool NODELETE hasPendingSheets() const;
-    bool NODELETE hasPendingSheetsBeforeBody() const;
+    void addPendingSheet(const Element&) override;
+    void removePendingSheet(const Element&) override;
+    void addPendingSheet(const ProcessingInstruction&) override;
+    void removePendingSheet(const ProcessingInstruction&) override;
+    bool NODELETE hasPendingSheets() const override;
+    bool NODELETE hasPendingSheetsBeforeBody() const override;
     bool NODELETE hasPendingSheetsInBody() const;
-    bool NODELETE hasPendingSheet(const Element&) const;
+    bool NODELETE hasPendingSheet(const Element&) const override;
     bool NODELETE hasPendingSheetInBody(const Element&) const;
-    bool NODELETE hasPendingSheet(const ProcessingInstruction&) const;
+    bool NODELETE hasPendingSheet(const ProcessingInstruction&) const override;
 
-    bool usesStyleBasedEditability() const { return m_usesStyleBasedEditability; }
-    bool usesHasPseudoClass() const { return m_usesHasPseudoClass; }
+    bool usesStyleBasedEditability() const override { return m_usesStyleBasedEditability; }
+    bool usesHasPseudoClass() const override { return m_usesHasPseudoClass; }
 
     bool activeStyleSheetsContains(const CSSStyleSheet&) const;
 
     // This is called when some stylesheet becomes newly enabled or disabled.
-    void didChangeActiveStyleSheetCandidates();
+    void didChangeActiveStyleSheetCandidates() override;
     // This is called when contents of a stylesheet is mutated.
-    void didChangeStyleSheetContents();
+    void didChangeStyleSheetContents() override;
 
-    void didChangeViewportSize();
+    void didChangeViewportSize() override;
 
-    void invalidateMatchedDeclarationsCache();
+    void invalidateMatchedDeclarationsCache() override;
 
-    bool hasPendingUpdate() const { return m_pendingUpdate || m_hasDescendantWithPendingUpdate; }
-    void flushPendingUpdate();
+    bool hasPendingUpdate() const override { return m_pendingUpdate || m_hasDescendantWithPendingUpdate; }
+    void flushPendingUpdate() override;
 
 #if ENABLE(XSLT)
     Vector<Ref<ProcessingInstruction>> collectXSLTransforms();
@@ -127,7 +131,7 @@ public:
     WEBCORE_EXPORT Resolver& resolver();
     Resolver* resolverIfExists() { return m_resolver.get(); }
     const Resolver* resolverIfExists() const { return m_resolver.get(); }
-    void clearResolver();
+    void clearResolver() override;
     void releaseMemory();
 
     const Document& document() const { return m_document; }
