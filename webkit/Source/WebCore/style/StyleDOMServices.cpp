@@ -12,6 +12,7 @@
 #include "StyleDOMInvalidationClient.h"
 #include "StyleDocumentScope.h"
 #include "StyleScope.h"
+#include "StyleScopeInvalidationServices.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -30,6 +31,20 @@ void StyleDOMServices::setUpdateDriverProvider(UpdateDriverProvider provider)
     ASSERT(provider);
     ASSERT(!m_updateDriverProvider || m_updateDriverProvider == provider);
     m_updateDriverProvider = provider;
+}
+
+void StyleDOMServices::setScopeInvalidationServicesFactory(ScopeInvalidationServicesFactory factory)
+{
+    RELEASE_ASSERT(factory);
+    RELEASE_ASSERT(!m_scopeInvalidationServicesFactory || m_scopeInvalidationServicesFactory == factory);
+    m_scopeInvalidationServicesFactory = factory;
+}
+
+std::unique_ptr<Style::StyleScopeInvalidationServices> StyleDOMServices::createScopeInvalidationServices(Document& document) const
+{
+    // Never silently substitute detached facts for an integrated document.
+    RELEASE_ASSERT(m_scopeInvalidationServicesFactory);
+    return m_scopeInvalidationServicesFactory(document);
 }
 
 std::unique_ptr<DocumentExtension> StyleDOMServices::createDocumentExtension(Document&)

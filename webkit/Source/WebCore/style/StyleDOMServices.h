@@ -10,6 +10,10 @@
 
 namespace WebCore {
 
+namespace Style {
+class StyleScopeInvalidationServices;
+}
+
 // G3 D2: the style extension of a document. D1 moves the members that belong to the style layer
 // (Style::DocumentScope, the font selector, the constant property map...) into it; until then it has no state.
 class StyleDocumentExtension final : public DocumentExtension {
@@ -28,6 +32,11 @@ public:
     // moves Document's style and layout driving into it. No DOM caller uses the driver before then.
     using UpdateDriverProvider = DocumentUpdateDriver& (*)(Document&);
     void setUpdateDriverProvider(UpdateDriverProvider);
+
+    // G4 P3: compose supplies real render facts/actions through the style extension.
+    using ScopeInvalidationServicesFactory = std::unique_ptr<Style::StyleScopeInvalidationServices> (*)(Document&);
+    void setScopeInvalidationServicesFactory(ScopeInvalidationServicesFactory);
+    std::unique_ptr<Style::StyleScopeInvalidationServices> createScopeInvalidationServices(Document&) const;
 
     // DOMStyleLayer.
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final;
@@ -78,6 +87,7 @@ public:
     StyleDOMServices() = default; // public for NeverDestroyed; use singleton()
 
 private:
+    ScopeInvalidationServicesFactory m_scopeInvalidationServicesFactory { nullptr };
     UpdateDriverProvider m_updateDriverProvider { nullptr };
 };
 
