@@ -270,6 +270,11 @@ std::optional<FloatRect> SVGElement::getBoundingBox() const
     return std::nullopt;
 }
 
+std::optional<FloatRect> SVGElement::boundingBoxForBindings() const
+{
+    return getBoundingBox();
+}
+
 Vector<Ref<SVGElement>> SVGElement::referencingElements() const
 {
     if (!m_svgRareData)
@@ -335,6 +340,11 @@ SVGUseElement* SVGElement::correspondingUseElement() const
     if (root->mode() != ShadowRootMode::UserAgent)
         return nullptr;
     return dynamicDowncast<SVGUseElement>(root->host());
+}
+
+Element* SVGElement::eventRetargetingHost() const
+{
+    return correspondingUseElement();
 }
 
 void SVGElement::setCorrespondingElement(SVGElement* correspondingElement)
@@ -536,7 +546,7 @@ void SVGElement::attributeChanged(const QualifiedName& name, const AtomString& o
         svgAttributeChanged(name);
 }
 
-void SVGElement::synchronizeAttribute(const QualifiedName& name)
+void SVGElement::synchronizeLazyAttribute(const QualifiedName& name)
 {
     // If the value of the property has changed, serialize the new value to the attribute.
     if (auto value = propertyRegistry().synchronize(name)) {
@@ -550,7 +560,12 @@ void SVGElement::synchronizeAttribute(const QualifiedName& name)
     }
 }
 
-void SVGElement::synchronizeAllAttributes()
+void SVGElement::detachAllLazyProperties()
+{
+    detachAllProperties();
+}
+
+void SVGElement::synchronizeAllLazyAttributes()
 {
     // SVGPropertyRegistry::synchronizeAllAttributes() returns the new values of
     // the properties which have changed but not committed yet.
