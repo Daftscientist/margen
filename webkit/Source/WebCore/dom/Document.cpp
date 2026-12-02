@@ -37,6 +37,7 @@
 #include "LocalFrameViewBase.h"
 #include "ResourceRequester.h"
 #include "StyleEnvironment.h"
+#include "StyleKeywordColor.h"
 #include "VisibleSelection.h"
 #include "WindowServices.h"
 #include "AdvancedPrivacyProtections.h"
@@ -59,6 +60,7 @@
 #include "CSSCalcRandomCachingKeyMap.h"
 #include "CSSFontSelector.h"
 #include "CSSKeywordColor.h"
+#include "CSSParserContextForDocument.h"
 #include "CSSPropertyNames.h"
 #include "CSSPropertyParserConsumer+ColorAdjust.h"
 #include "CSSSerializationContext.h"
@@ -1164,21 +1166,21 @@ Color Document::linkColor(const Style::ComputedStyle& style) const
 {
     if (m_linkColor.isValid())
         return m_linkColor;
-    return CSS::colorFromKeyword(CSSValueWebkitLink, styleColorOptions(&style));
+    return Style::colorFromKeyword(CSSValueWebkitLink, styleColorOptions(&style));
 }
 
 Color Document::visitedLinkColor(const Style::ComputedStyle& style) const
 {
     if (m_visitedLinkColor.isValid())
         return m_visitedLinkColor;
-    return CSS::colorFromKeyword(CSSValueWebkitLink, styleColorOptions(&style) | StyleColorOptions::ForVisitedLink);
+    return Style::colorFromKeyword(CSSValueWebkitLink, styleColorOptions(&style) | StyleColorOptions::ForVisitedLink);
 }
 
 Color Document::activeLinkColor(const Style::ComputedStyle& style) const
 {
     if (m_activeLinkColor.isValid())
         return m_activeLinkColor;
-    return CSS::colorFromKeyword(CSSValueWebkitActivelink, styleColorOptions(&style));
+    return Style::colorFromKeyword(CSSValueWebkitActivelink, styleColorOptions(&style));
 }
 
 void Document::resetLinkColor()
@@ -8415,7 +8417,7 @@ void Document::invalidateCachedInitialStyle()
 const CSSParserContext& Document::cssParserContext() const
 {
     if (!m_cachedCSSParserContext)
-        m_cachedCSSParserContext = makeUnique<CSSParserContext>(*this, URL { }, ""_s);
+        m_cachedCSSParserContext = makeUnique<CSSParserContext>(makeCSSParserContext(*this, URL { }, ""_s));
     return *m_cachedCSSParserContext;
 }
 

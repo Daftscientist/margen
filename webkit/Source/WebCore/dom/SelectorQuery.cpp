@@ -27,6 +27,7 @@
 #include "config.h"
 #include "SelectorQuery.h"
 
+#include "CSSParserContextForDocument.h"
 #include "CSSSelectorParser.h"
 #include "CSSTokenizer.h"
 #include "CommonAtomStrings.h"
@@ -699,7 +700,7 @@ SelectorQuery* SelectorQueryCache::add(const String& selectors, const Document& 
 {
     ASSERT(!selectors.isEmpty());
 
-    auto context = CSSSelectorParserContext { document };
+    auto context = makeSelectorParserContext(document);
     auto key = Key { selectors, context, document.securityOrigin().data() };
 
     auto result = m_entries.ensure(key, [&] -> std::unique_ptr<SelectorQuery> {

@@ -68,14 +68,9 @@
 #include "CSSURLValue.h"
 #include "CSSWideKeyword.h"
 #include "ComputedStyleDependencies.h"
-#include "StyleBuilder.h"
-#include "StyleCustomIdent.h"
-#include "StyleCustomProperty.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePropertyShorthand.h"
 #include "StylePropertyShorthandFunctions.h"
 #include "StyleRuleType.h"
-#include "StyleURL.h"
 #include <memory>
 #include <wtf/StdLibExtras.h>
 #include <wtf/text/ParsingUtilities.h>
@@ -85,8 +80,6 @@ namespace WebCore {
 
 // MARK: - Custom properties
 
-static std::pair<RefPtr<CSSValue>, CSSCustomPropertySyntax::Type> consumeCustomPropertyValueWithSyntax(CSSParserTokenRange&, CSS::PropertyParserState&, const CSSCustomPropertySyntax&);
-static std::optional<Variant<Ref<const Style::CustomProperty>, CSSWideKeyword>> consumeTypedCustomPropertyValue(CSSParserTokenRange&, CSS::PropertyParserState&, const AtomString& name, const CSSCustomPropertySyntax&, Style::BuilderState&, Style::IsAttrTainted = Style::IsAttrTainted::No);
 
 // MARK: - Root consumers
 
@@ -350,47 +343,6 @@ RefPtr<CSSValue> CSSPropertyParser::parseCounterStyleDescriptor(CSSPropertyID pr
 
 // MARK: - Custom properties
 
-std::optional<Variant<Ref<const Style::CustomProperty>, CSSWideKeyword>> CSSPropertyParser::parseTypedCustomPropertyValue(const AtomString& name, const CSSCustomPropertySyntax& syntax, CSSParserTokenRange range, Style::BuilderState& builderState, const CSSParserContext& context, Style::IsAttrTainted isAttrTainted)
-{
-    auto state = CSS::PropertyParserState {
-        .context = context,
-        .currentRule = StyleRuleType::Style,
-        .currentProperty = CSSPropertyCustom,
-        .important = IsImportant::No,
-    };
-
-    auto value = consumeTypedCustomPropertyValue(range, state, name, syntax, builderState, isAttrTainted);
-    if (!value || !range.atEnd())
-        return { };
-    return value;
-}
-
-RefPtr<const Style::CustomProperty> CSSPropertyParser::parseTypedCustomPropertyInitialValue(const AtomString& name, const CSSCustomPropertySyntax& syntax, CSSParserTokenRange range, Style::BuilderState& builderState, const CSSParserContext& context)
-{
-    if (syntax.isUniversal())
-        return CSSSubstitutionParser::parseInitialValueForUniversalSyntax(name, range);
-
-    auto state = CSS::PropertyParserState {
-        .context = context,
-        .currentRule = StyleRuleType::Style,
-        .currentProperty = CSSPropertyCustom,
-        .important = IsImportant::No,
-    };
-
-    auto value = consumeTypedCustomPropertyValue(range, state, name, syntax, builderState);
-    if (!value || !range.atEnd())
-        return { };
-
-    return WTF::switchOn(*value,
-        [](const Ref<const Style::CustomProperty>& resolved) -> RefPtr<const Style::CustomProperty> {
-            return resolved.copyRef();
-        },
-        [](const CSSWideKeyword&) -> RefPtr<const Style::CustomProperty> {
-            return nullptr;
-        }
-    );
-}
-
 ComputedStyleDependencies CSSPropertyParser::collectParsedCustomPropertyValueDependencies(const CSSCustomPropertySyntax& syntax, CSSParserTokenRange range, const CSSParserContext& context)
 {
     if (syntax.isUniversal())
@@ -449,7 +401,7 @@ RefPtr<CSSValue> CSSPropertyParser::parseWithSyntax(const CSSCustomPropertySynta
     return value;
 }
 
-std::pair<RefPtr<CSSValue>, CSSCustomPropertySyntax::Type> consumeCustomPropertyValueWithSyntax(CSSParserTokenRange& range, CSS::PropertyParserState& state, const CSSCustomPropertySyntax& syntax)
+std::pair<RefPtr<CSSValue>, CSSCustomPropertySyntax::Type> CSSPropertyParser::consumeCustomPropertyValueWithSyntax(CSSParserTokenRange& range, CSS::PropertyParserState& state, const CSSCustomPropertySyntax& syntax)
 {
     ASSERT(!syntax.isUniversal());
 
@@ -523,81 +475,6 @@ std::pair<RefPtr<CSSValue>, CSSCustomPropertySyntax::Type> consumeCustomProperty
         range = rangeCopy;
     }
     return { nullptr, CSSCustomPropertySyntax::Type::Unknown };
-}
-
-std::optional<Variant<Ref<const Style::CustomProperty>, CSSWideKeyword>> consumeTypedCustomPropertyValue(CSSParserTokenRange& range, CSS::PropertyParserState& state, const AtomString& name, const CSSCustomPropertySyntax& syntax, Style::BuilderState& builderState, Style::IsAttrTainted isAttrTainted)
-{
-    if (syntax.isUniversal()) {
-        auto data = CSSVariableData::create(range.consumeAll(), isAttrTainted);
-        return { { Style::CustomProperty::createForVariableData(name, WTF::move(data)) } };
-    }
-
-    range.consumeWhitespace();
-
-    if (auto keyword = consumeCSSWideKeyword(range))
-        return { { *keyword } };
-
-    auto [value, syntaxType] = consumeCustomPropertyValueWithSyntax(range, state, syntax);
-    if (!value)
-        return { };
-
-    auto resolveSyntaxValue = [&, syntaxType = syntaxType](const CSSValue& value) -> std::optional<Style::CustomProperty::Value> {
-        switch (syntaxType) {
-        case CSSCustomPropertySyntax::Type::LengthPercentage:
-            return Style::toStyleFromCSSValue<Style::LengthPercentage<CSS::AllUnzoomed>>(builderState, downcast<CSSPrimitiveValue>(value));
-        case CSSCustomPropertySyntax::Type::Length:
-            return Style::toStyleFromCSSValue<Style::Length<CSS::AllUnzoomed>>(builderState, downcast<CSSPrimitiveValue>(value));
-        case CSSCustomPropertySyntax::Type::Integer:
-        case CSSCustomPropertySyntax::Type::Number:
-            return Style::toStyleFromCSSValue<Style::Number<>>(builderState, downcast<CSSPrimitiveValue>(value));
-        case CSSCustomPropertySyntax::Type::Percentage:
-            return Style::toStyleFromCSSValue<Style::Percentage<>>(builderState, downcast<CSSPrimitiveValue>(value));
-        case CSSCustomPropertySyntax::Type::Angle:
-            return Style::toStyleFromCSSValue<Style::Angle<>>(builderState, downcast<CSSPrimitiveValue>(value));
-        case CSSCustomPropertySyntax::Type::Time:
-            return Style::toStyleFromCSSValue<Style::Time<>>(builderState, downcast<CSSPrimitiveValue>(value));
-        case CSSCustomPropertySyntax::Type::Resolution:
-            return Style::toStyleFromCSSValue<Style::Resolution<>>(builderState, downcast<CSSPrimitiveValue>(value));
-        case CSSCustomPropertySyntax::Type::Color:
-            return Style::toStyleFromCSSValue<Style::Color>(builderState, value, Style::ForVisitedLink::No);
-        case CSSCustomPropertySyntax::Type::Image:
-            if (RefPtr styleImage = builderState.createStyleImage(value))
-                return Style::ImageWrapper { styleImage.releaseNonNull() };
-            return { };
-        case CSSCustomPropertySyntax::Type::URL:
-            return Style::toStyleFromCSSValue<Style::URL>(builderState, downcast<CSSURLValue>(value));
-        case CSSCustomPropertySyntax::Type::Ident:
-        case CSSCustomPropertySyntax::Type::CustomIdent:
-            return Style::toStyleFromCSSValue<Style::CustomIdent>(builderState, downcast<CSSCustomIdentValue>(value));
-        case CSSCustomPropertySyntax::Type::String:
-            return Style::toStyleFromCSSValue<Style::String>(builderState, downcast<CSSStringValue>(value));
-        case CSSCustomPropertySyntax::Type::TransformFunction:
-        case CSSCustomPropertySyntax::Type::TransformList:
-            return Style::toStyleFromCSSValue<Style::TransformFunction>(builderState, value);
-        case CSSCustomPropertySyntax::Type::Unknown:
-            return { };
-        }
-        ASSERT_NOT_REACHED();
-        return { };
-    };
-
-    if (is<CSSValueList>(value.get()) || is<CSSTransformListValue>(value.get())) {
-        Ref valueList = downcast<CSSValueContainingVector>(value.releaseNonNull());
-        auto syntaxValueList = Style::CustomProperty::ValueList { { }, valueList->separator() };
-        for (Ref listValue : valueList.get()) {
-            auto syntaxValue = resolveSyntaxValue(listValue);
-            if (!syntaxValue)
-                return { };
-            syntaxValueList.values.append(WTF::move(*syntaxValue));
-        }
-        return { { Style::CustomProperty::createForValueList(name, WTF::move(syntaxValueList), isAttrTainted) } };
-    };
-
-    auto syntaxValue = resolveSyntaxValue(*value);
-    if (!syntaxValue)
-        return { };
-
-    return { { Style::CustomProperty::createForValue(name, WTF::move(*syntaxValue), isAttrTainted) } };
 }
 
 // MARK: - Root consumers

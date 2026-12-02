@@ -55,6 +55,7 @@
 #include "ScopedEventQueue.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
+#include "StyleKeywordColor.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgentParts.h"
 #include "UserGestureIndicator.h"
@@ -103,9 +104,10 @@ static std::optional<Color> parseColorValue(StringView string, HTMLInputElement&
 
     CSSColorParsingOptions options;
     CSS::PlatformColorResolutionState state {
+        .systemColorResolver = Style::colorFromKeyword,
         .resolvedCurrentColor = Color::black
     };
-    color = parseColorRawGeneral(colorString, parserContext, document, options, state);
+    color = parseColorRawGeneral(colorString, parserContext, [&]() -> CSSValuePool& { return document->cssValuePool(); }, options, state);
     if (color.isValid())
         return color;
 

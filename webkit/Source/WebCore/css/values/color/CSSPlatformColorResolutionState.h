@@ -27,12 +27,14 @@
 
 #include "CSSToLengthConversionData.h"
 #include "Color.h"
-#include "StyleColor.h"
-#include "StyleForVisitedLink.h"
+#include "StyleColorOptions.h"
 #include <wtf/Forward.h>
 #include <wtf/OptionSet.h>
 
 namespace WebCore {
+
+enum CSSValueID : uint16_t;
+
 namespace CSS {
 
 enum class LightDarkColorAppearance : bool;
@@ -64,7 +66,11 @@ struct PlatformColorResolutionState {
     std::optional<CSSToLengthConversionData> conversionData = std::nullopt;
 
     // Whether links should be resolved to the visited style.
-    Style::ForVisitedLink forVisitedLink = Style::ForVisitedLink::No;
+    bool forVisitedLink = false;
+
+    // Supplied by style or the embedding application. A parse-only model has
+    // no platform theme and returns an invalid color for unresolved system colors.
+    WebCore::Color (*systemColorResolver)(CSSValueID, OptionSet<StyleColorOptions>) = nullptr;
 
     // Options to pass when resolving any other keyword with CSS::colorFromKeyword()
     OptionSet<StyleColorOptions> keywordOptions = { };

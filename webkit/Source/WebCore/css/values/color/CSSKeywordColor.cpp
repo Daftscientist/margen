@@ -30,8 +30,6 @@
 #include "CSSPlatformColorResolutionState.h"
 #include "CSSValueKeywords.h"
 #include "HashTools.h"
-#include "PlatformRenderTheme.h"
-#include "RenderTheme.h"
 #include "StyleColorOptions.h"
 #include <wtf/OptionSet.h>
 
@@ -111,12 +109,14 @@ WebCore::Color colorFromAbsoluteKeyword(CSSValueID keyword)
     return { };
 }
 
-WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
+WebCore::Color colorFromKeyword(CSSValueID keyword, const PlatformColorResolutionState& state)
 {
     if (isAbsoluteColorKeyword(keyword))
         return colorFromAbsoluteKeyword(keyword);
 
-    return RenderTheme::singleton().systemColor(keyword, options);
+    if (state.systemColorResolver)
+        return state.systemColorResolver(keyword, state.keywordOptions);
+    return { };
 }
 
 WebCore::Color createColor(const KeywordColor& unresolved, PlatformColorResolutionState& state)
@@ -125,7 +125,7 @@ WebCore::Color createColor(const KeywordColor& unresolved, PlatformColorResoluti
     case CSSValueInternalDocumentTextColor:
         return state.internalDocumentTextColor();
     case CSSValueWebkitLink:
-        return state.forVisitedLink == Style::ForVisitedLink::Yes ? state.webkitLinkVisited() : state.webkitLink();
+        return state.forVisitedLink ? state.webkitLinkVisited() : state.webkitLink();
     case CSSValueWebkitActivelink:
         return state.webkitActiveLink();
     case CSSValueWebkitFocusRingColor:
@@ -133,7 +133,7 @@ WebCore::Color createColor(const KeywordColor& unresolved, PlatformColorResoluti
     case CSSValueCurrentcolor:
         return state.currentColor();
     default:
-        return colorFromKeyword(unresolved.valueID, state.keywordOptions);
+        return colorFromKeyword(unresolved.valueID, state);
     }
 }
 
