@@ -158,6 +158,7 @@ Columns: header; decision; reason; transitive `page/`, `loader/`, `editing/`, `a
 | `rendering/HitTestSource.h` | allow-data | One enum. Moved by G3 N1 (PR #35). | none | none (header only) | - | domtree: `dom/` | 7 | `dom/HitTestSource.h` |
 | `rendering/RenderPtr.h` | allow-data | Owning-pointer template alias; includes only WTF. Moved by G3 N1 (PR #35). | none | none (header only) | - | domtree: `dom/` | 11 | `dom/RenderPtr.h` |
 | `rendering/ScrollRectToVisibleOptions.h` | allow-data | Plain struct of scroll alignment and behaviour options over platform value types. Moved by G3 N1 (PR #35). | ScrollAlignment, ScrollBehavior | none (header only) | - | domtree: `dom/` | 6 | `dom/ScrollRectToVisibleOptions.h` |
+| `style/StyleValidity.h` | allow-data | Three enums (`Validity`, `InvalidationMode`, `InvalidationScope`); no includes. Moved by G3 N2 (`Node.h` names `Style::Validity` in declarations). | none | none (header only) | - | domtree: `dom/` | 30 | `dom/StyleValidity.h` |
 | `accessibility/AXObjectCache.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 | - | 26 | - |
 | `page/DragActions.h` | not-data | Pure enums, but Z2 moves it to platform/ with git mv, so no allowlist entry. | n/a | n/a | Z2 | - | 21 | `platform/DragActions.h` (not by Z-D) |
 | `page/Chrome.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 + Z2 + Z3/Z8 | - | 18 | - |
