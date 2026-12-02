@@ -26,8 +26,10 @@ set(margen_PRIVATE_INCLUDE_DIRECTORIES
 set(margen_COMMON_SOURCES
     ../WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp
     Engine.cpp
+    EngineInteraction.cpp
     FileProvider.cpp
     MargenClients.cpp
+    MargenComposition.cpp
     MargenLoaderStrategy.cpp
     MargenPlatformStrategies.cpp
     RenderPage.cpp

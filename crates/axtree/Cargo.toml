@@ -1,0 +1,7 @@
+[package]
+name = "axtree"
+description = "Accessibility tree: AXObjectCache, accessibility objects, AT-SPI bridge, isolated tree and text markers, on a document without the page runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
