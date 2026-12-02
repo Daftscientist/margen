@@ -3,12 +3,14 @@
 
 #include "config.h"
 
+#include "EngineImpl.h"
 #include "Internal.h"
 #if MARGEN_INTERACTION
 #include "MargenClipboard.h"
 #include "MargenEditing.h"
 #endif
 #include "MargenClients.h"
+#include "MargenComposition.h"
 #include "MargenLoaderStrategy.h"
 #include "MargenPlatformStrategies.h"
 #include "MargenResources.h"
@@ -33,17 +35,12 @@
 #include <WebCore/FocusOptions.h>
 #include <WebCore/ForcedAccessibilityValue.h>
 #include <WebCore/FrameSelection.h>
-#include <WebCore/HTMLInputElement.h>
-#include <WebCore/HTMLSelectElement.h>
-#include <WebCore/PlatformKeyboardEvent.h>
-#include <WebCore/PlatformWheelEvent.h>
 #include <WebCore/ScrollingCoordinatorTypes.h>
 #include <WebCore/StyleScope.h>
 #include "StyleDocumentScope.h"
 #include <WebCore/DocumentInlines.h>
 #include <WebCore/ElementInlines.h>
 #include <WebCore/NodeInlines.h>
-#include <WebCore/UserGestureIndicator.h>
 #include <WebCore/VisitedLinkStore.h>
 #include <WebCore/WebAnimation.h>
 #include <WebCore/WebAnimationTime.h>
@@ -63,7 +60,6 @@
 #include <WebCore/PageConfiguration.h>
 #include <WebCore/PixelBuffer.h>
 #include <WebCore/PixelBufferFormat.h>
-#include <WebCore/PlatformMouseEvent.h>
 #include <WebCore/RenderTreeAsText.h>
 #include <WebCore/CachedImage.h>
 #include <WebCore/Image.h>
@@ -97,120 +93,6 @@ Engine::Impl* liveEngine = nullptr;
 
 // ---------------------------------------------------------------------------------------------------
 // Page
-
-struct Page::Impl final : public ClientHost {
-    Impl(Engine::Impl& engine, PageId id, std::string name, int width, int height, float dpr)
-        : engine(engine)
-        , id(id)
-        , name(std::move(name))
-        , width(width)
-        , height(height)
-        , dpr(dpr)
-    {
-    }
-
-    ~Impl() { page = nullptr; }
-
-    // ClientHost
-    PageId pageId() const final { return id; }
-    const HostClient& hostClient() const final { return engine.client; }
-    void viewportSize(int& w, int& h) const final
-    {
-        w = width;
-        h = height;
-    }
-#if MARGEN_INTERACTION
-    uint32_t openPicker(PickerSpec&&, PendingPicker&&) final;
-    void closePicker(uint32_t pickerId) final { pickers.erase(pickerId); }
-#endif
-    void deferHostCall(std::function<void()>&& work) final { deferred.push_back(std::move(work)); }
-    // Host callbacks that were queued while WebCore was in the middle of an operation run once it is back
-    // in our code (see openPicker).
-    void flushHostCallbacks();
-    void applyMediaFeatures();
-    RefPtr<Element> elementById(const std::string& elementId) const;
-
-    LocalFrame* frame() const { return page ? page->localMainFrame() : nullptr; }
-
-    // Creates a fresh WebCore page, frame and view; every loadHTML starts from one.
-    bool createWebCorePage(std::string& error);
-    // Waits for subresources the document refers to, then brings style and layout up to date.
-    void settleAndLayout();
-
-    Engine::Impl& engine;
-    PageId id;
-    std::string name;
-    int width;
-    int height;
-    float dpr;
-    MediaFeatures media;
-    bool forceStandards { true };
-    bool overlayScrollbarsHidden { false };
-#if MARGEN_INTERACTION
-    std::map<uint32_t, PendingPicker> pickers;
-    uint32_t nextPickerId { 1 };
-#endif
-    std::vector<std::function<void()>> deferred;
-    RefPtr<WebCore::Page> page;
-};
-
-namespace {
-// Runs the host callbacks queued by an engine call when that call ends.
-struct HostCallbackScope {
-    explicit HostCallbackScope(Page::Impl& impl)
-        : impl(impl)
-    {
-    }
-    ~HostCallbackScope() { impl.flushHostCallbacks(); }
-    Page::Impl& impl;
-};
-} // namespace
-
-#if MARGEN_INTERACTION
-uint32_t Page::Impl::openPicker(PickerSpec&& spec, PendingPicker&& pending)
-{
-    uint32_t pickerId = nextPickerId++;
-    pickers[pickerId] = std::move(pending);
-    deferred.push_back([this, pickerId, spec = std::move(spec)] {
-        if (!pickers.count(pickerId))
-            return; // the element went away before the host heard of it
-        const HostClient& client = engine.client;
-        if (!client.onPicker) {
-            auto entry = std::move(pickers[pickerId]);
-            pickers.erase(pickerId);
-            if (entry.cancel)
-                entry.cancel();
-            return;
-        }
-        std::vector<const char*> labels;
-        for (auto& label : spec.labels)
-            labels.push_back(label.c_str());
-        PickerRequest request;
-        request.page = id;
-        request.id = pickerId;
-        request.kind = spec.kind;
-        request.x = spec.x;
-        request.y = spec.y;
-        request.width = spec.width;
-        request.height = spec.height;
-        request.multiple = spec.multiple;
-        request.accept = spec.accept.c_str();
-        request.color = spec.color.c_str();
-        request.supportsAlpha = spec.supportsAlpha;
-        request.inputType = spec.inputType.c_str();
-        request.value = spec.value.c_str();
-        request.minimum = spec.minimum;
-        request.maximum = spec.maximum;
-        request.step = spec.step;
-        request.optionCount = static_cast<int>(labels.size());
-        request.optionLabels = labels.empty() ? nullptr : labels.data();
-        request.optionFlags = spec.flags.empty() ? nullptr : spec.flags.data();
-        request.selectedIndex = spec.selectedIndex;
-        client.onPicker(client.userData, &request);
-    });
-    return pickerId;
-}
-#endif // MARGEN_INTERACTION
 
 void Page::Impl::flushHostCallbacks()
 {
@@ -571,304 +453,6 @@ std::string snapshotToJSON(const uint8_t* data, size_t size)
     return Snapshot::toJSON(model);
 }
 
-#if MARGEN_INTERACTION
-bool Page::mouseEvent(MouseAction action, double x, double y, MouseButton button, unsigned modifiers, int clickCount)
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr frame = m_impl->frame();
-    if (!frame)
-        return false;
-    m_impl->settleAndLayout();
-
-    OptionSet<PlatformEvent::Modifier> platformModifiers;
-    if (modifiers & ModShift)
-        platformModifiers.add(PlatformEvent::Modifier::ShiftKey);
-    if (modifiers & ModCtrl)
-        platformModifiers.add(PlatformEvent::Modifier::ControlKey);
-    if (modifiers & ModAlt)
-        platformModifiers.add(PlatformEvent::Modifier::AltKey);
-    if (modifiers & ModMeta)
-        platformModifiers.add(PlatformEvent::Modifier::MetaKey);
-
-    WebCore::MouseButton platformButton = WebCore::MouseButton::None;
-    switch (button) {
-    case MouseButton::Left:
-        platformButton = WebCore::MouseButton::Left;
-        break;
-    case MouseButton::Middle:
-        platformButton = WebCore::MouseButton::Middle;
-        break;
-    case MouseButton::Right:
-        platformButton = WebCore::MouseButton::Right;
-        break;
-    case MouseButton::None:
-        break;
-    }
-
-    PlatformEvent::Type type = action == MouseAction::Down ? PlatformEvent::Type::MousePressed
-        : action == MouseAction::Up ? PlatformEvent::Type::MouseReleased
-        : PlatformEvent::Type::MouseMoved;
-    if (action == MouseAction::Move)
-        clickCount = 0;
-    PlatformMouseEvent event(DoublePoint(x, y), DoublePoint(x, y), platformButton, type, clickCount, platformModifiers,
-        MonotonicTime::now(), 0, SyntheticClickType::NoTap, MouseEventInputSource::UserDriven);
-
-    switch (action) {
-    case MouseAction::Down:
-        return frame->eventHandler().handleMousePressEvent(event).wasHandled();
-    case MouseAction::Up:
-        return frame->eventHandler().handleMouseReleaseEvent(event).wasHandled();
-    case MouseAction::Move:
-        return frame->eventHandler().mouseMoved(event).wasHandled();
-    }
-    return false;
-}
-
-namespace {
-
-OptionSet<PlatformEvent::Modifier> toPlatformModifiers(unsigned modifiers)
-{
-    OptionSet<PlatformEvent::Modifier> result;
-    if (modifiers & ModShift)
-        result.add(PlatformEvent::Modifier::ShiftKey);
-    if (modifiers & ModCtrl)
-        result.add(PlatformEvent::Modifier::ControlKey);
-    if (modifiers & ModAlt)
-        result.add(PlatformEvent::Modifier::AltKey);
-    if (modifiers & ModMeta)
-        result.add(PlatformEvent::Modifier::MetaKey);
-    return result;
-}
-
-struct KeyInfo {
-    int virtualKeyCode { 0 };
-    String keyIdentifier;
-    String code;
-    String defaultText;
-};
-
-// Maps a DOM key value to what WebCore's keyboard events carry (Windows virtual key codes, legacy key
-// identifiers, DOM codes). Keys that are not listed still type their text; they just have no key code.
-KeyInfo keyInfoFor(const std::string& key)
-{
-    struct Entry {
-        const char* key;
-        int vk;
-        const char* identifier;
-        const char* code;
-        const char* text;
-    };
-    static const Entry named[] = {
-        { "Enter", 13, "Enter", "Enter", "\r" },
-        { "Backspace", 8, "U+0008", "Backspace", "\b" },
-        { "Tab", 9, "U+0009", "Tab", "\t" },
-        { "Escape", 27, "U+001B", "Escape", "\x1B" },
-        { "Delete", 46, "U+007F", "Delete", "\x7F" },
-        { "ArrowLeft", 37, "Left", "ArrowLeft", "" },
-        { "ArrowUp", 38, "Up", "ArrowUp", "" },
-        { "ArrowRight", 39, "Right", "ArrowRight", "" },
-        { "ArrowDown", 40, "Down", "ArrowDown", "" },
-        { "Home", 36, "Home", "Home", "" },
-        { "End", 35, "End", "End", "" },
-        { "PageUp", 33, "PageUp", "PageUp", "" },
-        { "PageDown", 34, "PageDown", "PageDown", "" },
-        { " ", 32, "U+0020", "Space", " " },
-    };
-    for (auto& entry : named) {
-        if (key == entry.key)
-            return { entry.vk, String::fromLatin1(entry.identifier), String::fromLatin1(entry.code), String::fromLatin1(entry.text) };
-    }
-    if (key.size() == 1) {
-        char c = key[0];
-        char buffer[16];
-        if (c >= 'a' && c <= 'z') {
-            char upper = static_cast<char>(c - 'a' + 'A');
-            snprintf(buffer, sizeof buffer, "U+%04X", upper);
-            return { upper, String::fromLatin1(buffer), String::fromLatin1((std::string("Key") + upper).c_str()), String::fromLatin1(std::string(1, c).c_str()) };
-        }
-        if (c >= 'A' && c <= 'Z') {
-            snprintf(buffer, sizeof buffer, "U+%04X", c);
-            return { c, String::fromLatin1(buffer), String::fromLatin1((std::string("Key") + c).c_str()), String::fromLatin1(std::string(1, c).c_str()) };
-        }
-        if (c >= '0' && c <= '9') {
-            snprintf(buffer, sizeof buffer, "U+%04X", c);
-            return { c, String::fromLatin1(buffer), String::fromLatin1((std::string("Digit") + c).c_str()), String::fromLatin1(std::string(1, c).c_str()) };
-        }
-    }
-    return { };
-}
-
-} // namespace
-
-bool Page::wheelEvent(double x, double y, double deltaX, double deltaY, unsigned modifiers)
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr frame = m_impl->frame();
-    if (!frame)
-        return false;
-    m_impl->settleAndLayout();
-    auto platformModifiers = toPlatformModifiers(modifiers);
-    // WebCore's wheel deltas point the way the content moves; the DOM's point the way the user scrolls.
-    constexpr float pixelsPerTick = 40;
-    PlatformWheelEvent event(IntPoint(static_cast<int>(x), static_cast<int>(y)), IntPoint(static_cast<int>(x), static_cast<int>(y)),
-        static_cast<float>(-deltaX), static_cast<float>(-deltaY), static_cast<float>(-deltaX) / pixelsPerTick, static_cast<float>(-deltaY) / pixelsPerTick,
-        PlatformWheelEventGranularity::ScrollByPixelWheelEvent,
-        platformModifiers.contains(PlatformEvent::Modifier::ShiftKey), platformModifiers.contains(PlatformEvent::Modifier::ControlKey),
-        platformModifiers.contains(PlatformEvent::Modifier::AltKey), platformModifiers.contains(PlatformEvent::Modifier::MetaKey));
-    auto result = frame->eventHandler().handleWheelEvent(event, { WheelEventProcessingSteps::SynchronousScrolling, WheelEventProcessingSteps::BlockingDOMEventDispatch });
-    m_impl->settleAndLayout();
-    return result.first.wasHandled();
-}
-
-bool Page::keyEvent(KeyAction action, const std::string& key, const std::string& text, unsigned modifiers)
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr frame = m_impl->frame();
-    if (!frame)
-        return false;
-    m_impl->settleAndLayout();
-    KeyInfo info = keyInfoFor(key);
-    String typed = text.empty() ? info.defaultText : String::fromUTF8(text.c_str());
-    if (key == "Enter" && !text.empty())
-        typed = "\r"_s; // WebCore expects a carriage return for Enter
-    // A key that is itself a single character types that character (punctuation, symbols).
-    if (typed.isEmpty() && !info.virtualKeyCode && text.empty()) {
-        String keyAsText = String::fromUTF8(key.c_str());
-        if (keyAsText.length() == 1 && keyAsText[0] >= 0x20)
-            typed = keyAsText;
-    }
-    auto platformModifiers = toPlatformModifiers(modifiers);
-    // Shortcuts (Ctrl or Meta held) produce no text.
-    if (platformModifiers.contains(PlatformEvent::Modifier::ControlKey) || platformModifiers.contains(PlatformEvent::Modifier::MetaKey))
-        typed = emptyString();
-    String keyName = String::fromUTF8(key.c_str());
-    PlatformKeyboardEvent event(action == KeyAction::Down ? PlatformEvent::Type::KeyDown : PlatformEvent::Type::KeyUp,
-        action == KeyAction::Down ? typed : emptyString(), action == KeyAction::Down ? typed : emptyString(), keyName, info.code, info.keyIdentifier,
-        info.virtualKeyCode, false, false, false, platformModifiers, MonotonicTime::now());
-    bool handled = frame->eventHandler().keyEvent(event);
-    m_impl->settleAndLayout();
-    return handled;
-}
-
-bool Page::insertText(const std::string& text)
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr frame = m_impl->frame();
-    if (!frame)
-        return false;
-    bool handled = frame->editor().insertText(String::fromUTF8(text.c_str()), nullptr);
-    m_impl->settleAndLayout();
-    return handled;
-}
-
-bool Page::setComposition(const std::string& text, unsigned cursor)
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr frame = m_impl->frame();
-    if (!frame)
-        return false;
-    String composition = String::fromUTF8(text.c_str());
-    Vector<CompositionUnderline> underlines;
-    underlines.append(CompositionUnderline(0, composition.length(), CompositionUnderlineColor::TextColor, Color::black, false));
-    frame->editor().setComposition(composition, underlines, { }, { }, cursor, cursor);
-    m_impl->settleAndLayout();
-    return true;
-}
-
-bool Page::commitComposition(const std::string& text)
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr frame = m_impl->frame();
-    if (!frame)
-        return false;
-    frame->editor().confirmComposition(String::fromUTF8(text.c_str()));
-    m_impl->settleAndLayout();
-    return true;
-}
-
-bool Page::cancelComposition()
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr frame = m_impl->frame();
-    if (!frame)
-        return false;
-    // WebCore's own cancelComposition only abandons the composition state and leaves the text in place (the
-    // platform is expected to have removed it). The host's cancel means "discard what I was composing", so
-    // replace the uncommitted text with nothing.
-    if (!frame->editor().hasComposition())
-        return false;
-    frame->editor().confirmComposition(emptyString());
-    m_impl->settleAndLayout();
-    return true;
-}
-
-void Page::setFocused(bool focused)
-{
-    HostCallbackScope scope(*m_impl);
-    if (!m_impl->page)
-        return;
-    m_impl->page->focusController().setActive(focused);
-    m_impl->page->focusController().setFocused(focused);
-    // WebCore matches :focus lazily against the page's focus state and does not restyle when only that
-    // state changes, so restyle the focused element and its ancestors ourselves.
-    if (RefPtr frame = m_impl->frame(); frame && frame->document()) {
-        for (RefPtr element = frame->document()->focusedElement(); element; element = element->parentElementInComposedTree())
-            element->invalidateStyle();
-    }
-    m_impl->settleAndLayout();
-}
-
-bool Page::focusElement(const std::string& elementId)
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr element = m_impl->elementById(elementId);
-    if (!element)
-        return false;
-    element->focus();
-    m_impl->settleAndLayout();
-    return true;
-}
-
-std::string Page::focusedElementId()
-{
-    RefPtr frame = m_impl->frame();
-    if (!frame || !frame->document())
-        return { };
-    RefPtr focused = frame->document()->focusedElement();
-    if (!focused)
-        return { };
-    CString utf8 = focused->getIdAttribute().string().utf8();
-    return std::string(utf8.data(), utf8.length());
-}
-
-std::string Page::selectedText()
-{
-    RefPtr frame = m_impl->frame();
-    if (!frame)
-        return { };
-    CString utf8 = frame->editor().selectedText().utf8();
-    return std::string(utf8.data(), utf8.length());
-}
-
-namespace {
-bool runEditorCommand(Page::Impl& impl, const char* name)
-{
-    HostCallbackScope scope(impl);
-    RefPtr frame = impl.frame();
-    if (!frame)
-        return false;
-    bool done = frame->editor().command(String::fromLatin1(name)).execute();
-    impl.settleAndLayout();
-    return done;
-}
-} // namespace
-
-bool Page::selectAll() { return runEditorCommand(*m_impl, "SelectAll"); }
-bool Page::copy() { return runEditorCommand(*m_impl, "Copy"); }
-bool Page::cut() { return runEditorCommand(*m_impl, "Cut"); }
-bool Page::paste() { return runEditorCommand(*m_impl, "Paste"); }
-#endif // MARGEN_INTERACTION
-
 void Page::scrollTo(double x, double y)
 {
     RefPtr frame = m_impl->frame();
@@ -927,52 +511,6 @@ bool Page::scrollToFragment(const std::string& fragment)
     return found;
 }
 
-#if MARGEN_INTERACTION
-bool Page::completePicker(uint32_t id, const PickerResult& result)
-{
-    HostCallbackScope scope(*m_impl);
-    auto it = m_impl->pickers.find(id);
-    if (it == m_impl->pickers.end())
-        return false;
-    auto pending = std::move(it->second);
-    m_impl->pickers.erase(it);
-    if (pending.complete)
-        pending.complete(result);
-    m_impl->settleAndLayout();
-    return true;
-}
-
-bool Page::cancelPicker(uint32_t id)
-{
-    HostCallbackScope scope(*m_impl);
-    auto it = m_impl->pickers.find(id);
-    if (it == m_impl->pickers.end())
-        return false;
-    auto pending = std::move(it->second);
-    m_impl->pickers.erase(it);
-    if (pending.cancel)
-        pending.cancel();
-    m_impl->settleAndLayout();
-    return true;
-}
-
-bool Page::showPicker(const std::string& elementId)
-{
-    HostCallbackScope scope(*m_impl);
-    RefPtr element = m_impl->elementById(elementId);
-    if (!element)
-        return false;
-    m_impl->settleAndLayout();
-    // The host's trigger counts as the user's activation.
-    UserGestureIndicator gesture(IsProcessingUserGesture::Yes, &element->document());
-    if (RefPtr input = dynamicDowncast<HTMLInputElement>(*element))
-        return !input->showPicker().hasException();
-    if (RefPtr select = dynamicDowncast<HTMLSelectElement>(*element))
-        return !select->showPicker().hasException();
-    return false;
-}
-#endif // MARGEN_INTERACTION
-
 void Page::visitedLinksChanged()
 {
     if (m_impl->page)
@@ -1023,6 +561,7 @@ std::unique_ptr<Engine> Engine::create()
         WTF::initialize();
         WTF::initializeMainThread();
         ensurePlatformStrategiesInstalled();
+        composeEngine();
 #if MARGEN_INTERACTION
         setEmptyEditorKeyboardEventHandler(&Margen::handleKeyboardEvent);
 #endif

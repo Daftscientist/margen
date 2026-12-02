@@ -5,6 +5,15 @@ members = [
     "crates/margen-wtf",
     "crates/cssparse",
     "crates/htmlparse",
+    "crates/hostbridge",
+    "crates/docshot",
+    "crates/axtree",
+    "crates/pagerun",
+    "crates/stylecompose",
+    "crates/paintcompose",
+    "crates/margen",
+    "crates/margen-tools",
+    "crates/pageview",
 ]
 # The engine fork and build products are not Rust.
 exclude = ["webkit", "upstream", "third_party", "build"]
