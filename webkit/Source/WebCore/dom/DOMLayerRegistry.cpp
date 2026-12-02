@@ -261,6 +261,9 @@ public:
     void detachFromDocument(Document&) final { }
     void documentDidResolveStyle(Document&) final { }
     void contentVisibilityDidRevealSubtree(const Element&) final { }
+    Vector<Ref<WebAnimation>> getAnimations(ShadowRoot&) final { return { }; }
+    void keyframesRuleDidChange(Document&, const String&) final { }
+    void cancelBackdropAnimations(Element&) final { }
 };
 
 // A parser that ignores its input, bytes and strings alike; finishing it finishes the document (as
