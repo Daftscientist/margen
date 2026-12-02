@@ -4,7 +4,7 @@
 """G7 link closure (docs/cut/G7-design.md 1.1 and 5.1) over the engine archives and the Margen tool objects.
 
 The graph is symbol-closure.py's (imported, never edited) over lib/libWebCore.a, libWTFGTK.a, libPAL.a,
-libbmalloc.a plus Source/Margen/CMakeFiles/margen_drive.dir/**/*.o of the selected build (G7's roots live
+libbmalloc.a plus the selected build tool objects (margen_snapshot in core; margen_drive in full) (G7's roots live
 in Source/Margen). It is cached privately in build/closure/g7-graph.pkl and rebuilt whenever an input
 object changed.
 
@@ -20,7 +20,6 @@ Writes OUT/<component>-<mode>.{txt,json} and OUT/g7-link.json; prints a summary.
 """
 import argparse
 import collections
-import glob
 import hashlib
 import json
 import multiprocessing
@@ -33,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ARCHIVES = ['lib/libWebCore.a', 'lib/libWTFGTK.a', 'lib/libPAL.a', 'lib/libbmalloc.a']
-MARGEN_OBJECTS = 'Source/Margen/CMakeFiles/margen_drive.dir/**/*.o'
+from g7_build import core_profile, tool_target, tool_objects
 GRAPH_VERSION = 1
 
 
@@ -81,7 +80,8 @@ AXTREE_ROOTS = [r'^WebCore::AXObjectCache::getOrCreate\(', r'^WebCore::AXObjectC
                 r'^WebCore::AccessibilityRenderObject::', r'^WebCore::AccessibilityNodeObject::', r'^WebCore::AXCoreObject::']
 DOCSHOT_ROOTS = [r'^Margen::Snapshot::capture\(', r'^Margen::Snapshot::toFlatBuffer\(', r'^Margen::snapshotToJSON']
 # The paint driver until LFV lands; LFV replaces these with the paint/compose entry points (paintDocument).
-PAINTCOMPOSE_ROOTS = [r'^Margen::Page::paint\(', r'^WebCore::LocalFrameView::paint\(']
+PAINTCOMPOSE_ROOTS = [r'^Margen::Page::paint\(']
+# LocalFrameView::paint is inlined/not globally defined; Margen::Page::paint covers its entry.
 FACADE_ROOTS = [r'^Margen::Engine::', r'^Margen::Page::']
 
 # name: (roots, forbid regex, allow regex, modes); facade has its own two measurements.
@@ -95,13 +95,58 @@ COMPONENTS = {
 }
 
 
+# G6 D3: these are textshape's font implementation classes, not the raster backend.
+# Ownership snapshot below comes from G6's draft manifest; no broad Skia exemption.
+TEXTSHAPE_CLASSES = {
+    Path(line).stem for line in (ROOT / 'docs/cut/G7-textshape-backend-sources.txt').read_text().splitlines()
+    if line and not line.startswith('#')
+}
+# Private implementation symbols in FontCache.cpp and SkiaHarfBuzzFont.cpp (G6 D3/S19).
+TEXTSHAPE_CLASSES.update({'FontCacheThreadGlobalSlot', 'harfBuzzFontFunctions'})
+SKIA_RX, GPU_RX = re.compile(SKIA), re.compile(GPU)
+FONT_SKIA = re.compile(r'(?:^|<)(?:SkTypeface|SkFont(?:Mgr|StyleSet|Style|Arguments)?|SkData|SkString|SkStream[A-Za-z]*|SkMemoryStream)(?:::|[ <>,])')
+FONT_BACKEND = re.compile(r'WebCore::(?:SkiaHarfBuzzFont(?:Cache)?|SkiaSystemFallbackFontCache)(?:::|[ <])')
+
+
+def textshape_symbol(symbol):
+    owner = re.search(r'WebCore::([A-Za-z0-9_]+)', symbol.split('(', 1)[0])
+    return bool(owner and owner.group(1) in TEXTSHAPE_CLASSES)
+
+
+def permitted_backend_edge(source, target):
+    """Permit font internals and Skia-internal CPU edges, never an upper entry or GPU edge.
+
+    Skia's font subsystem reaches its CPU glyph rasterizer (G6 D3). We keep traversing it,
+    so GPU and other forbidden dependencies reached inside that subsystem still count.
+    """
+    if GPU_RX.search(target):
+        return False
+    source_skia = SKIA_RX.search(source) and not source.startswith('WebCore::')
+    target_skia = SKIA_RX.search(target) and not target.startswith('WebCore::')
+    return bool((textshape_symbol(source) and (FONT_BACKEND.search(target) or (target_skia and FONT_SKIA.search(target))))
+                or (source_skia and target_skia))
+
+
+OPTIONAL_ROOTS = {
+    'pagerun': {r'^WebCore::LocalFrameView::layout\(': 'inherited/inline since G1; updateLayoutAndStyleIfNeededRecursive remains required'},
+    'paintcompose': {r'^WebCore::LocalFrameView::paint\(': 'inline/not a global definition; Margen::Page::paint remains required'},
+}
+
+def required_roots(component, roots, core):
+    roots = [r for r in roots if r not in OPTIONAL_ROOTS.get(component, {})]
+    # Interaction entry points are disabled in core; all remaining expressions are required.
+    if component == 'pagerun' and core:
+        return [r for r in roots if not any(c in r for c in ('EventHandler::', 'Editor::', 'FocusController::'))]
+    return roots
+
+
 def inputs(build):
     missing = [a for a in ARCHIVES if not (build / a).is_file()]
     if missing:
         sys.exit(f'g7-closure: ERROR: missing archives in {build}: {", ".join(missing)} (build the Margen targets first)')
-    margen = sorted(glob.glob(str(build / MARGEN_OBJECTS), recursive=True))
+    margen = tool_objects(build)
     if not margen:
-        sys.exit(f'g7-closure: ERROR: no Margen tool objects under {build}/{MARGEN_OBJECTS} (build margen_drive first)')
+        sys.exit(f'g7-closure: ERROR: no Margen tool objects under {build} (build {tool_target(build)} first)')
     members = SC['thin_members'](str(build), ARCHIVES)
     if not members:
         sys.exit('g7-closure: ERROR: the archives have no members')
@@ -177,9 +222,10 @@ def measure(job):
     graph, allnames, dgroup = G['graph'], G['allnames'], G['dgroup']
     node_size, node_name, defs = graph['node_size'], graph['node_name'], graph['defs']
     rx = [re.compile(r) for r in roots_rx]
+    missing = [r.pattern for r in rx if not any(r.search(d) for _, d in G['def_names'])]
+    if not rx or missing:
+        return name, mode, {'error': 'missing required roots: ' + ' '.join(missing)}, ''
     roots = [defs[i] for i, d in G['def_names'] if any(r.search(d) for r in rx)]
-    if not roots:
-        return name, mode, {'error': 'no roots match: ' + ' '.join(roots_rx)}, ''
     frx = re.compile(forbid_rx)
     arx = re.compile(allow_rx) if allow_rx else None
     sd = set(stop_dirs)
@@ -191,6 +237,9 @@ def measure(job):
             forb.add(n)
         elif dgroup[n] in sd:
             stop.add(n)
+    forbidden_roots = [allnames.get(r, node_name[r]) for r in roots if r in forb]
+    if forbidden_roots:
+        return name, mode, {'error': 'forbidden roots: ' + '; '.join(forbidden_roots)}, ''
     seen = set(roots)
     st = list(roots)
     while st:
@@ -213,7 +262,7 @@ def measure(job):
             for t in succ(n):
                 if t in parent or (n, t) in banned:
                     continue
-                if t in forb:
+                if t in forb and not permitted_backend_edge(allnames.get(n, ''), allnames.get(t, '')):
                     hit = (n, t)
                     break
                 parent[t] = n
@@ -231,7 +280,7 @@ def measure(job):
             boundary[dgroup.get(n, '?')] += 1
             continue
         for t in succ(n):
-            if t in seen2 or t in forb or (n, t) in banned:
+            if t in seen2 or (t in forb and not permitted_backend_edge(allnames.get(n, ''), allnames.get(t, ''))) or (n, t) in banned:
                 continue
             seen2.add(t)
             st.append(t)
@@ -275,6 +324,7 @@ def main():
     wanted = a.components.split(',')
     jobs = []
     for name, (roots, forbid, allow) in COMPONENTS.items():
+        roots = required_roots(name, roots, core_profile(build))
         if name in wanted:
             jobs.append((name, 'own', roots, forbid, allow, LOWER, 6000))
             jobs.append((name, 'transitive', roots, forbid, allow, [], 8000))

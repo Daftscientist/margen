@@ -28,7 +28,7 @@ python3 scripts/g7-closure.py --build "$BUILD" --out "$OUT" | tee "$OUT/link.txt
 # measurement still shows the other two.
 python3 scripts/g7-includes.py --report-only > "$OUT/includes.txt"
 grep '^G7 includes' "$OUT/includes.txt"
-python3 scripts/g7-partition.py --report-only | tee "$OUT/partition.txt"
+python3 scripts/g7-partition.py --report-only --discover-archives | tee "$OUT/partition.txt"
 
 python3 - "$REPORT" "$BUILD" <<'CHECK'
 import json, subprocess, sys
@@ -45,7 +45,9 @@ counts = {
                     for mode, r in modes.items()} for name, modes in components.items()},
     'includes': {c: {k: s[k] for k in ('files', 'violating_files', 'violations')} for c, s in inc['components'].items()},
     'partition': {'crate_duplicates': len(part['a']['duplicates']),
-                  'duplicate_symbols': part['b']['duplicate_symbols'] if part['b'] else None,
+                  'duplicate_symbols': part['b']['duplicate_symbols'],
+                  'archive_evidence_complete': part['b']['complete'],
+                  'missing_native_owners': part['b']['missing_native_owners'],
                   'linked_tus': part['c']['linked_tus'], 'unmapped': part['c']['unmapped'],
                   'multiple_owners': len(part['c']['multiple_owners'])},
 }
@@ -65,6 +67,8 @@ if core and components['facade']['gpu']['seams']:
 if inc['violations']:
     red.append(f'include violations {inc["violations"]} in {inc["violating_files"]} files')
 p = counts['partition']
+if not p['archive_evidence_complete']:
+    red.append('partition: native archive evidence unavailable for ' + ', '.join(p['missing_native_owners']))
 if p['crate_duplicates'] or p['duplicate_symbols'] or p['unmapped'] or p['multiple_owners']:
     red.append(f'partition: {p["crate_duplicates"]} duplicate crate TUs, {p["duplicate_symbols"]} duplicate symbols, '
                f'{p["unmapped"]} unmapped and {p["multiple_owners"]} multiply owned linked TUs')

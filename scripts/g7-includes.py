@@ -4,8 +4,8 @@
 """G7 per-TU include scan (docs/cut/G7-design.md 5.2), modelled on g2-model-includes.py.
 
 Every .cpp of the G7 manifests (docs/cut/G7-{pagerun,axtree,docshot,paintcompose,stylecompose,margen,
-pageview}-sources.txt) is scanned on its own with the compiler's -MM -MG and the engine's real flags (the
-compile command of a WebCore unified TU, or of Engine.cpp in margen_drive for Source/Margen), as
+pageview}-sources.txt) is scanned on its own with the compiler's -MM and the engine's real flags (the
+compile command of a WebCore unified TU, or of Engine.cpp in the profile-selected tool for Source/Margen), as
 extract-native.py does. Each header it reaches is classified by manifest (or as pixpaint/gpu by directory);
 a TU fails on the headers its component must not include:
   pagerun       accessibility, docshot, the facade (margen, margen-tools), pageview, pixpaint, GPU
@@ -39,7 +39,10 @@ CORE = SOURCE / 'WebCore'
 MARGEN = SOURCE / 'Margen'
 COMPONENTS = ['pagerun', 'axtree', 'docshot', 'paintcompose', 'stylecompose', 'margen', 'pageview']
 WEBCORE_TU = 'Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-1.cpp.o'
-MARGEN_TU = 'Source/Margen/CMakeFiles/margen_drive.dir/Engine.cpp.o'
+from g7_build import tool_target, configured_webcore_sources
+
+def margen_tu(build):
+    return f'Source/Margen/CMakeFiles/{tool_target(build)}.dir/Engine.cpp.o'
 NEUTRAL = {'Source/Margen/config.h', 'platform/PlatformExportMacros.h'}
 GPU_DIRS = ('platform/graphics/texmap/', 'platform/graphics/egl/', 'platform/graphics/gbm/',
             'platform/graphics/opengl/', 'platform/graphics/dmabuf/', 'platform/graphics/gstreamer/')
@@ -81,16 +84,28 @@ class Classifier:
                 if any(c in pattern for c in '*?['):
                     self.patterns.append((pattern, sub, api, compositing))
                 else:
-                    self.exact[pattern] = (sub, api, compositing)
+                    value = (sub, api, compositing)
+                    if pattern in self.exact and self.exact[pattern] != value:
+                        raise ValueError(f'conflicting manifest classifications: {pattern}')
+                    self.exact[pattern] = value
 
     def manifest(self, name):
         hit = self.exact.get(name)
+        matches = [(pattern, (sub, api, compositing)) for pattern, sub, api, compositing in self.patterns
+                   if fnmatch.fnmatchcase(name, pattern)]
         if hit:
-            return hit
-        for pattern, sub, api, compositing in self.patterns:
-            if fnmatch.fnmatchcase(name, pattern):
-                return sub, api, compositing
-        return None
+            matches.append((name, hit))
+        if not matches:
+            return None
+        if len({value[0] for _, value in matches}) > 1:
+            raise ValueError(f'conflicting manifest owners: {name}: {matches}')
+        # Longer literal prefix wins; ties must agree. Independent of file ordering.
+        specificity = lambda pattern: len(pattern.split('*', 1)[0].split('?', 1)[0].split('[', 1)[0])
+        best = max(specificity(pattern) for pattern, _ in matches)
+        values = {value for pattern, value in matches if specificity(pattern) == best}
+        if len(values) != 1:
+            raise ValueError(f'conflicting manifest tags: {name}: {matches}')
+        return values.pop()
 
     def layer(self, name):
         """(component or pixpaint/gpu/webcore/None, is_api) of a header name in manifest notation."""
@@ -153,6 +168,13 @@ def compile_template(build, target):
     return out
 
 
+def dependency_path(build, dep):
+    path = Path(os.path.normpath(build / dep))
+    if not path.is_file():
+        raise ValueError(f'missing include dependency: {dep} (resolved as {path})')
+    return path
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--report-only', action='store_true')
@@ -182,7 +204,36 @@ def main():
             ap.error(f'not an existing manifest .cpp: {name}')
 
     webcore_flags = compile_template(build, WEBCORE_TU)
-    margen_flags = compile_template(build, MARGEN_TU)
+    margen_flags = compile_template(build, margen_tu(build))
+    # Viewer TUs need SDL flags; never substitute Engine.cpp's flags for those.
+    # The configured object inventory also identifies full-only tools absent in core.
+    targets = subprocess.run(['ninja', '-C', str(build), '-t', 'targets', 'all'], capture_output=True, text=True)
+    if targets.returncode:
+        raise SystemExit(f'g7-includes: ERROR: cannot enumerate configured objects: {targets.stderr}')
+    margen_objects = collections.defaultdict(list)
+    prefix = 'Source/Margen/CMakeFiles/'
+    for line in targets.stdout.splitlines():
+        target = line.split(': ', 1)[0]
+        if target.startswith(prefix) and '.dir/' in target and target.endswith('.cpp.o'):
+            name = 'Source/Margen/' + target.split('.dir/', 1)[1][:-2]
+            margen_objects[name].append(target)
+    selected = tool_target(build)
+    webcore_sources = configured_webcore_sources(build, CORE, targets.stdout.splitlines())
+    source_flags, skipped = {}, []
+    for name in files:
+        if not name.startswith('Source/Margen/'):
+            if name not in webcore_sources:
+                skipped.append(name)
+            continue
+        choices = margen_objects.get(name, [])
+        if not choices:
+            skipped.append(name)
+            continue
+        chosen = next((t for t in choices if f'/{selected}.dir/' in t), choices[0])
+        source_flags[name] = (margen_flags if f'/{selected}.dir/' in chosen else compile_template(build, chosen))
+    files = [name for name in files if name not in skipped]
+    for name in skipped:
+        print(f'{name}: profile/port-disabled (no object in configured build)')
 
     by_base = collections.defaultdict(list)
     for path in CORE.rglob('*.h'):
@@ -198,7 +249,7 @@ def main():
 
     def names(dep):
         """Manifest-notation names of a dependency (several for an ambiguous forwarding copy), [] if outside."""
-        path = Path(os.path.normpath(build / dep))
+        path = dependency_path(build, dep)
         real = path.resolve()
         for base, prefix in ((CORE, ''), (MARGEN, 'Source/Margen/')):
             if real.is_relative_to(base):
@@ -212,8 +263,8 @@ def main():
 
     def scan(name):
         component, compositing = tu_component(name)
-        flags = margen_flags if name.startswith('Source/Margen/') else webcore_flags
-        res = subprocess.run(flags + ['-MM', '-MG', '-w', '-x', 'c++', str(disk(name))],
+        flags = source_flags[name] if name.startswith('Source/Margen/') else webcore_flags
+        res = subprocess.run(flags + ['-MM', '-w', '-x', 'c++', str(disk(name))],
                              capture_output=True, text=True, cwd=build)
         if res.returncode or ':' not in res.stdout:
             raise ValueError(f'scan failed: {name}: {res.stderr[-1000:]}')
@@ -260,7 +311,7 @@ def main():
     print(f'G7 includes: {bad_files}/{len(files)} files; {total} file/header violations')
     dest = ROOT / 'build/closure/g7'
     dest.mkdir(parents=True, exist_ok=True)
-    out = {'files': results, 'violating_files': bad_files, 'violations': total,
+    out = {'files': results, 'profile_disabled': skipped, 'violating_files': bad_files, 'violations': total,
            'components': {c: {k: (dict(v) if isinstance(v, collections.Counter) else v) for k, v in s.items()}
                           for c, s in summary.items()}}
     (dest / ('g7-includes.json' if not args.files else 'g7-includes-selection.json')).write_text(json.dumps(out, indent=1) + '\n')
