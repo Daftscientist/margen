@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+
+#pragma once
+
+#include "DOMAnimationLayer.h"
+#include "DocumentExtension.h"
+#include "ElementAnimationRareData.h"
+#include "PseudoElementIdentifier.h"
+#include <memory>
+#include <optional>
+#include <wtf/HashMap.h>
+#include <wtf/RefPtr.h>
+#include <wtf/TZoneMalloc.h>
+#include <wtf/WeakRef.h>
+
+namespace WebCore {
+
+class AnimationTimelinesController;
+class Document;
+class DocumentTimeline;
+class Element;
+class StyleOriginatedTimelinesController;
+class WeakPtrImplWithEventTargetData;
+
+// G3 D12: the animation state of a document. It owns what Document owns today (DocumentTimeline,
+// AnimationTimelinesController, StyleOriginatedTimelinesController), created lazily in the same way and destroyed
+// in the same relative order. D1 stores it in the document's Animation slot (DocumentExtensionSlot::Animation)
+// and registers the resolver below; until then Document still holds the three members itself and the statics
+// below fall back to them.
+class DocumentAnimationExtension final : public DocumentExtension {
+    WTF_MAKE_TZONE_ALLOCATED(DocumentAnimationExtension);
+public:
+    explicit DocumentAnimationExtension(Document&);
+    ~DocumentAnimationExtension() override;
+
+    // Document::timeline(): created on first use.
+    DocumentTimeline& timeline();
+    DocumentTimeline* existingTimeline() const { return m_timeline.get(); }
+
+    AnimationTimelinesController* timelinesController() const { return m_timelinesController.get(); }
+    AnimationTimelinesController& ensureTimelinesController();
+    bool hasProgressBasedScrollDrivenAnimation() const;
+
+    StyleOriginatedTimelinesController* styleOriginatedTimelinesController() const { return m_styleOriginatedTimelinesController.get(); }
+    StyleOriginatedTimelinesController& ensureStyleOriginatedTimelinesController();
+
+    // The document is being torn down: the controller detaches its timelines and cancels its pending task, then
+    // the document timeline is released (the two statements Document runs in that order).
+    void detachFromDocument();
+    // StyleOriginatedTimelinesController::documentDidResolveStyle(), if the controller exists.
+    void documentDidResolveStyle();
+
+    // Where a document's extension is found. D1 installs the resolver that reads the Animation slot; without
+    // one (today) `resolve` returns null and every operation below falls back to Document's own members.
+    using Resolver = DocumentAnimationExtension* (*)(Document&);
+    static void setResolver(Resolver);
+    static DocumentAnimationExtension* resolve(Document&);
+
+    // A document's animation state wherever it lives now: the extension when one is resolved, else the Document
+    // members. Callers in animation/ and style/ that dom code reaches use these instead of Document's accessors.
+    static DocumentTimeline* existingTimeline(Document&);
+    static AnimationTimelinesController* timelinesController(Document&);
+    static StyleOriginatedTimelinesController* styleOriginatedTimelinesController(Document&);
+
+private:
+    WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
+    RefPtr<DocumentTimeline> m_timeline;
+    const std::unique_ptr<AnimationTimelinesController> m_timelinesController;
+    const std::unique_ptr<StyleOriginatedTimelinesController> m_styleOriginatedTimelinesController;
+};
+
+// G3 D12: the animation data of an element, hung off ElementRareData's extension slot
+// (ElementExtensionSlot::Animation). One ElementAnimationRareData per pseudo-element identifier, as
+// ElementRareData::m_animationRareData holds them today; destroyed with the element's rare data.
+class ElementAnimationExtension final : public ElementExtension {
+    WTF_MAKE_TZONE_ALLOCATED(ElementAnimationExtension);
+public:
+    ElementAnimationExtension();
+    ~ElementAnimationExtension() override;
+
+    bool hasAnimationRareData() const { return !m_animationRareData.isEmpty(); }
+    ElementAnimationRareData* animationRareData(const std::optional<Style::PseudoElementIdentifier>&) const LIFETIME_BOUND;
+    ElementAnimationRareData& ensureAnimationRareData(const std::optional<Style::PseudoElementIdentifier>&) LIFETIME_BOUND;
+
+    // Where an element's extension is found; installed by N1 together with the slot. Without one (today)
+    // `resolve` returns null and the layer reads the element's own animation accessors.
+    using Resolver = ElementAnimationExtension* (*)(const Element&);
+    static void setResolver(Resolver);
+    static ElementAnimationExtension* resolve(const Element&);
+
+private:
+    HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> m_animationRareData;
+};
+
+// G3 D12: the animation layer as dom sees it (DOMLayerRegistry::animation()). Every operation is the code
+// Document, Element, ShadowRoot, PseudoElement and ContentVisibilityDocumentState run on animation types today,
+// in the same order. Registered by registerAnimationLayer().
+class DocumentAnimationLayer final : public DOMAnimationLayer {
+public:
+    static DocumentAnimationLayer& singleton();
+
+    std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final;
+    std::unique_ptr<ElementExtension> createElementExtension(Element&) final;
+    DocumentTimeline* timeline(Document&) final;
+    Vector<Ref<WebAnimation>> getAnimations(Document&) final;
+    Vector<Ref<WebAnimation>> getAnimations(Element&, const std::optional<GetAnimationsOptions>&) final;
+    void elementWasRemoved(Element&) final;
+    void detachFromDocument(Document&) final;
+    void documentDidResolveStyle(Document&) final;
+    void contentVisibilityDidRevealSubtree(const Element& root) final;
+    Vector<Ref<WebAnimation>> getAnimations(ShadowRoot&) final;
+    void keyframesRuleDidChange(Document&, const String& name) final;
+    void cancelBackdropAnimations(Element&) final;
+};
+
+} // namespace WebCore
