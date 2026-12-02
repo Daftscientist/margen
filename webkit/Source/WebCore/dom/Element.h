@@ -606,8 +606,6 @@ public:
     // selects the SVG geometry path (empty quads / zero size) rather than the box model. The query selects
     // which existing guard the outer value reproduces exactly; the two guards differ for RenderSVGInline.
     virtual std::optional<std::optional<FloatRect>> svgLayoutBoundingBox(SVGLayoutBoxQuery) const { return std::nullopt; }
-    // Superseded by the overload above; removed by the next P0b commit.
-    virtual std::optional<std::optional<FloatRect>> svgLayoutBoundingBox() const { return std::nullopt; }
     virtual void detachAllLazyProperties() { }
 
     WEBCORE_EXPORT const AtomString& NODELETE userAgentPart() const;
