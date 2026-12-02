@@ -14,6 +14,7 @@
 #include "StyleRenderFactsProvider.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
+#include <wtf/TZoneMalloc.h>
 #include <wtf/UniqueRef.h>
 #include <wtf/WeakPtr.h>
 
@@ -32,6 +33,8 @@ struct StyleAnchorPositionedState {
     StyleAnchorElements anchorElements;
     HashSet<ResolvedScopedName> anchorNames;
     AnchorPositionResolutionStage stage;
+
+    WTF_MAKE_STRUCT_TZONE_ALLOCATED(StyleAnchorPositionedState);
 };
 
 using StyleAnchorPositionedStates = HashMap<WebCore::WeakStyleable, UniqueRef<StyleAnchorPositionedState>>;

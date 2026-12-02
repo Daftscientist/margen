@@ -13,10 +13,25 @@
 
 namespace WebCore::Style {
 
-// Opaque redeclaration of the enum defined in AnchorPositionEvaluator.h today
-// (FindAnchors, WaitingForAnchorToBePositioned, Resolved, Positioned). P4 moves
-// the definition here atomically with its consumers; the underlying type matches.
-enum class AnchorPositionResolutionStage : uint8_t;
+enum class AnchorPositionResolutionStage : uint8_t {
+    // Initial state, we've found which anchors the element uses, but we haven't
+    // resolved anchor names to the concrete elements.
+    FindAnchors,
+
+    // State when an anchor-positioned element has resolved its anchors,
+    // but its anchor(s) is/are also anchor-positioned. The element waits
+    // here until the its anchor(s) is/are Positioned, in which case it'll
+    // transition to Resolved.
+    WaitingForAnchorToBePositioned,
+
+    // The anchor-positioned element has resolved the anchors it refers to, and
+    // the anchors are also at Positioned stage, if they themselves are anchor-positioned.
+    Resolved,
+
+    // The anchor-positioned element has been laid out and its position determined.
+    // This occurs after a Resolved element went through the layout process.
+    Positioned,
+};
 
 struct StyleAnchorInputs {
     std::optional<StyleElementIdentity> resolvedAnchor; // nullopt: missing/invalid anchor
