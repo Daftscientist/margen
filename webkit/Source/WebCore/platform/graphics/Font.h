@@ -21,6 +21,8 @@
 
 #pragma once
 
+#include "PaintFont.h"
+
 #include <WebCore/FloatRect.h>
 #include <WebCore/FontMetrics.h>
 #include <WebCore/FontPlatformData.h>
@@ -95,9 +97,12 @@ struct FontInternalAttributes {
 };
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(Font);
-class Font : public RefCounted<Font>, public CanMakeSingleThreadWeakPtr<Font> {
+class Font : public PaintFont, public RefCounted<Font>, public CanMakeSingleThreadWeakPtr<Font> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(Font, Font);
 public:
+    void ref() const final { RefCounted<Font>::ref(); }
+    void deref() const final { RefCounted<Font>::deref(); }
+    bool isFont() const final { return true; }
     using Origin = FontOrigin;
     using IsInterstitial = FontIsInterstitial;
     using Visibility = FontVisibility;
@@ -427,3 +432,7 @@ TextStream& operator<<(TextStream&, const GlyphBuffer&);
 #endif
 
 } // namespace WebCore
+
+SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::Font)
+    static bool isType(const WebCore::PaintFont& font) { return font.isFont(); }
+SPECIALIZE_TYPE_TRAITS_END()
