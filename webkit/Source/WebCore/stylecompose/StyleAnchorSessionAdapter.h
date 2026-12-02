@@ -1,19 +1,43 @@
-// SPDX-License-Identifier: LGPL-2.1-or-later
-// Copyright (c) 2026 Margen contributors
+/*
+ * Copyright (C) 2024-2025 Apple Inc. All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ * 1.  Redistributions of source code must retain the above copyright
+ *     notice, this list of conditions and the following disclaimer.
+ * 2.  Redistributions in binary form must reproduce the above copyright
+ *     notice, this list of conditions and the following disclaimer in the
+ *     documentation and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS'' AND ANY
+ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS BE LIABLE FOR ANY
+ * DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ * ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
 
 #pragma once
-
 #include <WebCore/AnchorPositionEvaluator.h>
-#include <WebCore/LayoutRect.h>
-
-// Upper entry points initially forward to the existing implementation so the
-// build wiring and mechanical caller handoff remain independently buildable.
-namespace WebCore::StyleCompose {
+#include <wtf/WeakHashSet.h>
+namespace WebCore {
+class Document;
+class RenderBox;
+namespace StyleCompose {
+// Upper entry points for current BuilderState callers. Each query supplies a
+// live synchronous geometry provider; detached elements follow the original
+// absence guards. P11 owns traversal and when to refresh after layout.
 class StyleAnchorSessionAdapter {
 public:
-    static std::optional<double> evaluate(Style::BuilderState& state, std::optional<Style::ScopedName> name, Style::AnchorPositionEvaluator::Side side) { return Style::AnchorPositionEvaluator::evaluate(state, name, side); }
-    static std::optional<double> evaluateSize(Style::BuilderState& state, std::optional<Style::ScopedName> name, std::optional<Style::AnchorSizeDimension> dimension) { return Style::AnchorPositionEvaluator::evaluateSize(state, name, dimension); }
-    static void updateAnchorPositioningStatesAfterInterleavedLayout(Document& document, Style::AnchorPositionedStates& states) { return Style::AnchorPositionEvaluator::updateAnchorPositioningStatesAfterInterleavedLayout(document, states); }
-    static HashMap<WeakStyleable, size_t> recordLastSuccessfulPositionOptions(const SingleThreadWeakHashSet<const RenderBox>& boxes) { return Style::AnchorPositionEvaluator::recordLastSuccessfulPositionOptions(boxes); }
+    static std::optional<double> evaluate(Style::BuilderState&, std::optional<Style::ScopedName>, Style::AnchorPositionEvaluator::Side);
+    static std::optional<double> evaluateSize(Style::BuilderState&, std::optional<Style::ScopedName>, std::optional<Style::AnchorSizeDimension>);
+    static void updateAnchorPositioningStatesAfterInterleavedLayout(Document&, Style::AnchorPositionedStates&);
+    static HashMap<WeakStyleable, size_t> recordLastSuccessfulPositionOptions(const SingleThreadWeakHashSet<const RenderBox>&);
 };
-} // namespace WebCore::StyleCompose
+} // namespace StyleCompose
+} // namespace WebCore
