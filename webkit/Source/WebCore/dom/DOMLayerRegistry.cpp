@@ -214,8 +214,15 @@ public:
     bool supportsMeter(StyleAppearance) const final { return false; }
     bool popsMenuByArrowKeys() const final { return false; }
     bool popsMenuBySpaceOrReturn() const final { return false; }
-    PopupMenuStyle::Size popupMenuSize(const Style::ComputedStyle&, IntRect&) const final { RELEASE_ASSERT_NOT_REACHED(); }
-    Style::PaddingBox popupInternalPaddingBox(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    // A style layer can be registered without a render layer, so these two do receive computed styles: they
+    // answer as RenderTheme's base class does (Size::Normal; platformPopupInternalPaddingBox is all zero, so the
+    // writing-mode mapping of popupInternalPaddingBox yields zero padding on every side).
+    PopupMenuStyle::Size popupMenuSize(const Style::ComputedStyle&, IntRect&) const final { return PopupMenuStyle::Size::Normal; }
+    Style::PaddingBox popupInternalPaddingBox(const Style::ComputedStyle&) const final
+    {
+        using namespace CSS::Literals;
+        return Style::PaddingBox { 0_css_px };
+    }
     int sliderTickOffsetFromTrackCenter() const final { return 0; }
     IntSize sliderTickSize() const final { return { }; }
     LayoutUnit sliderTickSnappingThreshold() const final { return 0; }
