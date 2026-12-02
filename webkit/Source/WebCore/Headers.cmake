@@ -181,6 +181,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/CompositeOperationOrAuto.h
     animation/ComputedEffectTiming.h
     animation/CustomAnimationOptions.h
+    animation/DocumentAnimationExtension.h
     animation/DocumentTimelineOptions.h
     animation/EffectTiming.h
     animation/FillMode.h
