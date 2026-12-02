@@ -108,9 +108,10 @@ def input_fingerprint(deps, root=ROOT):
     return {str(p.relative_to(root)): sha(p) for p in files if p.is_file()}
 
 
-def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolchain_root=None):
+def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolchain_root=None, archive_kinds=None):
     """Cargo identifies the exact current binaries, including fresh cache hits."""
     toolchain_root = toolchain_root or root
+    archive_kinds = archive_kinds if archive_kinds is not None else {}
     cargo_home = toolchain_root / 'third_party/rust/cargo'
     cargo = cargo_home / 'bin/cargo'
     env = dict(os.environ, CARGO_HOME=str(cargo_home),
@@ -173,6 +174,7 @@ def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolcha
                     path = Path(name)
                     if path.suffix in {'.a', '.rlib'}:
                         archives[str(path.resolve())] = owner
+                        archive_kinds[str(path.resolve())] = 'rlib' if path.suffix == '.rlib' else 'staticlib'
             if message.get('reason') == 'build-script-executed':
                 lines = json.dumps({k: message.get(k) for k in ('linked_libs', 'linked_paths')})
                 if UPPER_BUILD.search(lines):
@@ -188,6 +190,7 @@ def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolcha
                     if lib.startswith('static') and not matches:
                         raise ValueError('missing current native archive for ' + lib)
                     archives.update({path: owner for path in matches})
+                    archive_kinds.update({path: 'native' for path in matches})
         if any(not Path(p).is_relative_to(target.resolve()) for p in archives):
             raise ValueError('native archive is outside the isolated target directory')
         return binaries, archives, artifacts, output
@@ -220,7 +223,8 @@ def audit(crate):
     with LOCK.open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         inputs = input_fingerprint(deps)
-        bins, archive_owners, cargo_artifacts, output = isolated_build(crate, deps)
+        archive_kinds = {}
+        bins, archive_owners, cargo_artifacts, output = isolated_build(crate, deps, archive_kinds=archive_kinds)
         artifacts, inspections = inspect_artifacts(bins, rx)
         archive_sha256 = {p: sha(Path(p)) for p in archive_owners}
         if inputs != input_fingerprint(deps):
@@ -245,6 +249,7 @@ def audit(crate):
     result = {'crate': crate, 'head': head, 'dependencies': deps[1:], 'passed': not problems,
               'problems': problems, 'tests_passed': passed_tests, 'artifact_sha256': artifacts,
               'inputs': inputs, 'archive_sha256': archive_sha256, 'archive_owners': archive_owners,
+              'archive_kinds': archive_kinds,
               'cargo_artifacts': cargo_artifacts, 'inspections': inspections, 'check_isolation_output': output[-6000:], 'deps_report': deps_report[-6000:]}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f'isolation-{crate}.json').write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')

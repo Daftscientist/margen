@@ -188,6 +188,7 @@ def ninja_records(build):
         raise ValueError('missing configured build graph: ' + str(build))
     targets = {line.rsplit(': ', 1)[0] for line in run(['ninja', '-C', build, '-t', 'targets', 'all']).splitlines()}
     records = {}
+    resolved = {}  # One canonical mapping per dependency in this Ninja snapshot.
     obj = None
     for line in run(['ninja', '-C', build, '-t', 'deps']).splitlines():
         if line and not line[0].isspace():
@@ -195,16 +196,24 @@ def ninja_records(build):
             if obj in targets:
                 records[obj] = []
         elif line.startswith('    ') and obj in records:
-            p = Path(line.strip())
-            records[obj].append((p if p.is_absolute() else build / p).resolve())
+            raw = line.strip()
+            if raw not in resolved:
+                p = Path(raw)
+                resolved[raw] = (p if p.is_absolute() else build / p).resolve()
+            records[obj].append(resolved[raw])
     if not records:
         raise ValueError('empty active Ninja dependency records')
     return records
 
 
 def source_name(path):
+    return resolved_source_name(path, CORE)
+
+
+@functools.lru_cache(maxsize=None)
+def resolved_source_name(path, core):
     try:
-        return path.resolve().relative_to(CORE).as_posix()
+        return path.resolve().relative_to(core).as_posix()
     except ValueError:
         return None
 
@@ -340,12 +349,18 @@ def graph_fingerprint(build, archives, paths):
 
 
 def validate_fresh(build, paths, records):
-    by_path = {(build / obj).resolve():deps for obj,deps in records.items()}
+    by_path = {(build / obj).resolve(): deps for obj, deps in records.items()}
+    dependencies = {}
     for path in paths:
-        if path not in by_path: raise ValueError('archive member missing active deps: '+str(path))
+        if path not in by_path:
+            raise ValueError('archive member missing active deps: ' + str(path))
+        object_time = path.stat().st_mtime_ns
         for dep in by_path[path]:
-            if not dep.is_file(): raise ValueError('missing object dependency: '+str(dep))
-            if dep.stat().st_mtime_ns > path.stat().st_mtime_ns:
+            if dep not in dependencies:
+                if not dep.is_file():
+                    raise ValueError('missing object dependency: ' + str(dep))
+                dependencies[dep] = dep.stat().st_mtime_ns
+            if dependencies[dep] > object_time:
                 raise ValueError(f'stale object {path}: newer dependency {dep}; rebuild first')
 
 
@@ -394,10 +409,44 @@ def isolation_evidence(crate):
     return audit
 
 
+def rust_runtime_members(members):
+    """Prove shared support objects by exact membership in this Rust sysroot."""
+    toolchain = ROOT / 'third_party/rust'
+    cargo_home = toolchain / 'cargo'
+    env = dict(os.environ, CARGO_HOME=str(cargo_home), RUSTUP_HOME=str(toolchain / 'rustup'),
+               PATH=str(cargo_home / 'bin') + os.pathsep + os.environ.get('PATH', ''))
+    directory = Path(run([cargo_home / 'bin/rustc', '--print', 'target-libdir'], env=env).strip())
+    result = {}
+    for archive in sorted(directory.glob('*.rlib')):
+        names = set(run(['ar', 't', archive]).splitlines()) & members
+        if not names:
+            continue
+        before = digest(archive)
+        for member in sorted(names):
+            data = subprocess.run(['ar', 'p', str(archive), member], capture_output=True, check=True).stdout
+            sha = hashlib.sha256(data).hexdigest()
+            result.setdefault(sha, []).append({'archive': str(archive), 'archive_sha256': before,
+                                              'member': member, 'object_sha256': sha})
+        if digest(archive) != before:
+            raise ValueError('Rust runtime archive changed during inspection: ' + str(archive))
+    return result
+
+
+def validate_runtime_provenance(provenance):
+    archives = {record['archive']: record['archive_sha256']
+                for records in provenance['runtime_objects'].values() for record in records}
+    for path, expected in archives.items():
+        if digest(Path(path)) != expected:
+            raise ValueError('stale Rust runtime ownership evidence: ' + path)
+
+
 def native_graph(crate, helpers, audit):
     """Use only the current Cargo archives, never the parity-build libraries."""
     archives = audit['archive_sha256']
     owners = audit['archive_owners']
+    kinds = audit['archive_kinds']
+    if set(kinds) != set(archives) or set(kinds.values()) - {'native', 'staticlib', 'rlib'}:
+        raise ValueError('missing/invalid Cargo archive kinds: ' + crate)
     if not archives or set(archives) != set(owners) or crate not in owners.values():
         raise ValueError('missing/extraneous native archive ownership: ' + crate)
     directory = OUT / ('native-' + crate)
@@ -422,23 +471,35 @@ def native_graph(crate, helpers, audit):
             path = directory / (sha + '.o')
             if not path.is_file() or digest(path) != sha:
                 path.write_bytes(data)
-            record = {'archive': str(archive), 'member': member, 'package': owners[str(archive)]}
+            record = {'archive': str(archive), 'member': member, 'package': owners[str(archive)], 'kind': kinds[str(archive)]}
             objects.setdefault(str(path), []).append(record)
     if not objects:
         raise ValueError('empty native object graph: ' + crate)
-    object_owners = {}
+    object_owners, runtime_objects = {}, {}
+    runtime = None
     for path, records in objects.items():
         # A staticlib/rlib can embed a dependency's objects. Its exact build-script
         # archive takes precedence over that aggregate; all origins are retained.
-        precise = [r for r in records if '/build/' in r['archive'] and '/out/' in r['archive']]
-        candidates = precise or [r for r in records if r['archive'].endswith('.rlib')] or records
+        precise = [r for r in records if r['kind'] == 'native']
+        candidates = precise or [r for r in records if r['kind'] == 'rlib'] or records
         claims = {r['package'] for r in candidates}
-        if len(claims) != 1:
-            raise ValueError('ambiguous native body ownership: ' + path + ': ' + str(claims))
-        object_owners[path] = claims.pop()
+        if len(claims) == 1:
+            object_owners[path] = claims.pop()
+        elif not precise and all(r['kind'] == 'staticlib' for r in records):
+            if runtime is None:
+                runtime = rust_runtime_members({r['member'] for origins in objects.values()
+                                                for r in origins if r['kind'] == 'staticlib'})
+            sha = Path(path).stem
+            if sha not in runtime:
+                raise ValueError('shared aggregate object is not in the Rust sysroot: ' + str(records))
+            # Every body remains in the graph and is still symbol/edge audited.
+            object_owners[path] = 'cargo-runtime'
+            runtime_objects[path] = runtime[sha]
+        else:
+            raise ValueError('ambiguous native body ownership: ' + path + ': ' + str(claims) + ': ' + str(records))
     paths = sorted(objects)
-    provenance = {'crate': crate, 'archives': archives, 'archive_owners': owners,
-                  'objects': objects, 'object_owners': object_owners,
+    provenance = {'crate': crate, 'archives': archives, 'archive_owners': owners, 'archive_kinds': kinds,
+                  'objects': objects, 'object_owners': object_owners, 'runtime_objects': runtime_objects,
                   'driver_sha256': digest(Path(__file__)),
                   'parser_sha256': digest(ROOT / 'scripts/symbol-closure.py')}
     cache, proof = directory / 'graph.pkl', directory / 'provenance.json'
@@ -455,6 +516,7 @@ def native_graph(crate, helpers, audit):
     for archive, expected in archives.items():
         if digest(Path(archive)) != expected:
             raise ValueError('Cargo archive changed during graph extraction: ' + archive)
+    validate_runtime_provenance(provenance)
     return graph, provenance
 
 
@@ -618,6 +680,12 @@ def link_gate(args):
     inc,inc_failed=includes(args,mf,own,records);failed |= inc_failed
     # Prove no input changed while reports were produced.
     if provenance != graph_fingerprint(build,[Path(x[0]) for x in provenance['archives']],[Path(x[0]) for x in provenance['objects']]):raise ValueError('graph changed during gate')
+    # Revalidate dependencies with a fresh stat snapshot after all reports.
+    validate_fresh(build, [Path(x[0]) for x in provenance['objects']], records)
+    for crate in native_results:
+        validate_runtime_provenance(native_results[crate]['provenance'])
+        if isolation_evidence(crate) != isolation[crate]:
+            raise ValueError('native isolation inputs changed during gate: ' + crate)
     counts={'head':run(['git','-C',ROOT,'rev-parse','HEAD']).strip(),'provenance':provenance,'stages':results,'native_stages':native_results,'legacy':legacy,'includes':{k:v for k,v in inc.items() if k not in {'files','coverage'}},'coverage':coverage,'isolation':isolation,'passed':not failed}
     write_json(OUT/'counts.json',counts)
     print('G5 gate: '+('RED (measured unfinished cuts)' if failed else 'GREEN'),flush=True)
@@ -737,7 +805,8 @@ def self_test():
             run(['clang++-20', '-ffunction-sections', '-fdata-sections', '-c', source, '-o', obj])
             run(['ar', 'rcs', archive, obj])
             audit = {'archive_sha256': {str(archive): digest(archive)},
-                     'archive_owners': {str(archive): 'rendertree'}}
+                     'archive_owners': {str(archive): 'rendertree'},
+                     'archive_kinds': {str(archive): 'native'}}
             helpers = symbol_helpers()
             native, provenance = native_graph('rendertree', helpers, audit)
             names, globals_ = node_names(native, helpers)
@@ -763,18 +832,58 @@ def self_test():
                 for name in ('create', 'update_style', 'inspect', 'release', 'extra'))
                 + '\n#[test] fn exports_work() { assert_eq!(margen_render_tree_create(), 7); }\n')
             isolation = load_module(ROOT / 'scripts/g5-audit-isolation.py', 'g5_native_export_fixture')
+            cargo_kinds = {}
             bins, archive_owners, metadata, output = isolation.isolated_build(
-                'rendertree', ['rendertree'], fixture, tmp / 'isolated', tmp / 'cargo-target', ROOT)
+                'rendertree', ['rendertree'], fixture, tmp / 'isolated', tmp / 'cargo-target', ROOT,
+                archive_kinds=cargo_kinds)
             assert any(p.endswith('.a') for p in archive_owners), archive_owners
             cargo_audit = {'archive_sha256': {p: digest(Path(p)) for p in archive_owners},
-                           'archive_owners': archive_owners}
+                           'archive_owners': archive_owners, 'archive_kinds': cargo_kinds}
             cg, cp = native_graph('rendertree', helpers, cargo_audit)
             _, globals_ = node_names(cg, helpers)
             cr, cm = root_nodes(cg, globals_, native_exports('rendertree'), lambda n: False)
             assert cm['^margen_render_tree_'] == 5 and traverse(cg, cr, True)['bytes'] > 0
             assert 'test result: ok. 1 passed' in output
+
+            # Both dependency and consumer emit aggregate staticlibs in Cargo's
+            # newer per-package .../build/<crate>/<hash>/out layout.
+            box = fixture / 'crates/boxlayout'
+            (box / 'src').mkdir(parents=True)
+            (fixture / 'Cargo.toml').write_text('[workspace]\nresolver = "2"\nmembers = ["crates/rendertree", "crates/boxlayout"]\n')
+            (box / 'Cargo.toml').write_text('[package]\nname="boxlayout"\nversion="0.0.1"\nedition="2021"\n'
+                                           '[lib]\ncrate-type=["staticlib","rlib"]\n'
+                                           '[dependencies]\nrendertree={path="../rendertree"}\n')
+            (box / 'src/lib.rs').write_text('\n'.join(
+                '#[no_mangle] pub extern "C" fn margen_box_layout_' + name
+                + '() -> u32 { rendertree::margen_render_tree_create() }'
+                for name in ('attach', 'run', 'read_result', 'detach'))
+                + '\n#[test] fn dep_exports_work() { assert_eq!(margen_box_layout_attach(),7); }\n')
+            dependency_kinds = {}
+            _, dependency_owners, _, _ = isolation.isolated_build('boxlayout', ['boxlayout','rendertree'],
+                fixture, tmp / 'isolated', tmp / 'cargo-target', ROOT, archive_kinds=dependency_kinds)
+            dependency_audit = {'archive_sha256': {p: digest(Path(p)) for p in dependency_owners},
+                                'archive_owners': dependency_owners, 'archive_kinds': dependency_kinds}
+            dg, dp = native_graph('boxlayout', helpers, dependency_audit)
+            _, dep_globals = node_names(dg, helpers)
+            dr, dm = root_nodes(dg, dep_globals, native_exports('boxlayout'), lambda n: False)
+            assert all(dm.values()) and traverse(dg, dr, True)['bytes'] > 0
+            assert 'cargo-runtime' in set(dp['object_owners'].values())
+            assert set(dp['archive_kinds'].values()) == {'staticlib','rlib'}
+
+            # Identical custom objects in two aggregate archives are NOT
+            # treated as runtime unless their bytes occur in the Rust sysroot.
+            other = tmp / 'not-runtime.a'
+            run(['ar', 'rcs', other, obj])
+            forged = {'archive_sha256': {str(p): digest(p) for p in (archive, other)},
+                      'archive_owners': {str(archive): 'rendertree', str(other): 'boxlayout'},
+                      'archive_kinds': {str(archive): 'staticlib', str(other): 'staticlib'}}
+            expect_error(lambda: native_graph('boxlayout', helpers, forged), 'unproven shared native object')
+            runtime_proof = {'runtime_objects': {'object': [{'archive': str(archive),
+                                                            'archive_sha256': digest(archive)}]}}
+            validate_runtime_provenance(runtime_proof)
             archive.write_bytes(archive.read_bytes() + b'changed')
             expect_error(lambda: native_graph('rendertree', helpers, audit), 'stale Cargo archive')
+            expect_error(lambda: validate_runtime_provenance(runtime_proof), 'stale runtime ownership proof')
         finally:
             OUT = saved_out
     assert reserved_owner('rendering/updating/ElementRendererFactory+Element.cpp') == 'G3'
@@ -782,7 +891,7 @@ def self_test():
     print('G5 tooling unit checks GREEN: empty/missing/forbidden roots, init-only upper edge, cap exhaustion, '
           'stale graph, mixed unified inputs, foreign file in a stage bundle, empty/upper/duplicate/escaping manifests, '
           'package output declarations, include/compiled coverage, foreign/duplicate/missing-stage claims, '
-          'native Cargo-archive exports outside libWebCore, native ownership/cache/stale evidence')
+          'native Cargo-archive exports outside libWebCore, native ownership/cache/stale evidence, dependent Cargo staticlibs in per-package output layout')
 
 
 def main():
