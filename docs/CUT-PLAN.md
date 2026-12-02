@@ -2,7 +2,7 @@
 
 Requirement (project owner, 2026-11-20): every stage is its own crate with its own native closure and nothing unneeded; style and render are fully separated and modular; sizes as small as possible. A Rust view over a shared 15 to 20 MB core is not acceptable.
 
-Rule of direction (downward only): `support` (WTF, ICU glue) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `resload` (cached resources, through runtime-supplied loading interfaces) < `dom` < `style` < `render` (render tree + layout) < `paint` < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events, accessibility). A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows.
+Rule of direction (downward only): `support` (WTF, ICU glue) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `resload` (cached resources, through runtime-supplied loading interfaces) < `dom` < `style` < `render` (render tree + layout) < `paint` < {`stylecompose`, `paintcompose`} < {`axtree`, `docshot`} < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events) < `margen` < `pageview`, with `hostbridge` a contract leaf. A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows. Accessibility (`axtree`) and the page runtime are siblings (G7 lead decision L2, 2026-12-01): pagerun reaches accessibility only through `AXNotificationSink`, axtree reaches the runtime only through `AccessibilityRuntimeHost`, and the facade registers accessibility (`docs/cut/G7-design.md`).
 
 The lead explicitly confirmed the direction `cssmodel < resload < dom` on 2026-12-01 (PR #11 review decision 5).
 
