@@ -66,8 +66,11 @@ Base fcb5bed1 against the merged final tree (g2-r merged with the G7 P0A merge 8
 | css seams (plain closure / after cuts) | 37 (4.20 MB / 4.01 MB) | **0** (4.19 MB / 4.19 MB) |
 | resload seams (plain / after cuts) | 45 (22.54 MB / 2.71 MB) | 43 (22.56 MB / 2.67 MB) |
 | model include scan, violating files / file-header pairs / distinct headers | 213 of 408 / 16,871 / 336 | 206 of 426 / 17,259 / 355 |
-| the same, excluding includes of the relocated css components | 213 / 16,871 / 336 | **204 / 16,017 / 307** |
+| the same, excluding the four relocated component directories | 213 / 16,871 / 336 | **204 / 16,017 / 307** |
+| fully normalized to headers forbidden at base (expanded TU population) | 213 / 16,871 / 336 | **204 / 15,844 / 305** |
 | violations into the relocated components (dom/cssom, style/fonts, style/selectors, style/query) | not counted (they were css/ files) | 1,242 pairs, 48 distinct headers |
+
+The 16,017 figure excludes the four relocated component directories (`dom/cssom`, `style/fonts`, `style/selectors`, `style/query`); it is not the base forbidden set. Fully normalizing header classification to the base also removes 148 pairs into `loader/cache/ResourceRequester.h` and 25 into `dom/FontLoadTimingOverride.h`, both formerly permitted under `css/`, yielding **204 files / 15,844 pairs / 305 headers** over the expanded 426-TU population. On shared TUs, mapping both source and header paths back gives zero new pairs into headers forbidden at base; the 169 apparent additions are ResourceRequester (144) and FontLoadTimingOverride (25).
 
 The 37 starting css seams were exactly the S9 to S11 couplings (14 QualifiedName, 13 SVG path data, 10 `rendering/style` values); all are gone. The model manifest grew by 18 TUs (8 relocated value files, 8 path-data files, CSSMarkup, CSSCounterStyleDescriptors), so 426 TUs are scanned against 408. The last row is what the relocation made visible, not new coupling: model files that include CSSOM wrappers, selector matching or query evaluation headers were invisible while those files sat in `css/`. The largest groups are for G2 Z: the typedom value headers (151 files, reached through `deprecated-cssom/`, the model's `createDeprecatedCSSOMWrapper` family), `SelectorChecker.h` and `SelectorFilter.h` (146 each) and `GenericMediaQueryEvaluator.h` (146), and the 33 `CSS*Rule.h` wrappers that `StyleRule.cpp` includes for `createCSSOMWrapper`. `scripts/g1-gate.sh` exits 0: PAGE cuts 0/0/0/0, include gate 217 objects and 0 violations, G2 boundary 10 pairs into 7 headers (unchanged). The STOP counts of dom, style and render rise by one (`CachedResourceHandleBase` 203 to 204, 201 to 202): `CachedSVGDocumentReference::~CachedSVGDocumentReference` reaches the handle destructor directly instead of through `CachedResource::removeClient`, which is a bundle-composition inlining difference at the resload boundary, not a new reference.
 
@@ -75,6 +78,39 @@ The 37 starting css seams were exactly the S9 to S11 couplings (14 QualifiedName
 
 - **G5** (`docs/cut/G5-ownership.tsv`, `docs/cut/g5/*`): not edited. Their rows still name `rendering/style/**` (22 files, owner G2-R); G5 R applies `G2-R-moves.tsv`. `rendering/ScrollSnapOffsetsInfo.{h,cpp}` are new files in `rendering/` that need an owner row.
 - **G4**: the `style/values/**` destinations of the 22 value files, `style/fonts`, `style/selectors`, `style/query` and `style/StyleEnvironment.h` are new locations; `AutosizeStatus.cpp` and `BorderData.cpp` are the residual style-only bodies of P10.
-- **G3**: `QualifiedName*` and the path-data files left `G3-domtree-sources.txt` and `G3-svgdom-sources.txt`. `scripts/g3-gate.sh` lists the name tables as webnames but not `QualifiedName`/`QualifiedNameCache`; its WEBNAMES regex should name them.
-- `docs/CUT-PLAN.md` on `rust-workspace` has unresolved merge-conflict markers (lines 5 to 9, the layer order sentence); the lead resolves that sentence, G2 R leaves it.
+- **G3**: `QualifiedName*` and the path-data files left `G3-domtree-sources.txt` and `G3-svgdom-sources.txt`. The review corrections add all 328 incoming DOM-owned files (including all 310 CSSOM files, 101 CSSOM TUs), `dom/SettingsBase.*` and the other page-to-DOM moves to domtree, restore `svg/SVGPathByteStreamOperations.cpp` to svgdom, and remove `platform/NestingLevelIncrementer.h` from markdom. `scripts/g3-gate.sh` lists the name tables as webnames but not `QualifiedName`/`QualifiedNameCache`; its WEBNAMES regex should name them.
+- The review correction resolves the inherited layer-order conflict in `docs/CUT-PLAN.md`, preserving the G6 lower layers and G7 compose/facade ordering and sibling accessibility rule.
 - Builds: `ccache` can serve a `.d` record with the old header paths for a bundle whose content did not change, which the fail-closed include gate reports as a stale record (17 objects after the moves). Rebuilding those objects with `CCACHE_DISABLE=1` fixes it; the final tree has none.
+
+## PR #36 review corrections
+
+The allowlist diff is not removal-only: it rewrites `loader/DefaultResourceLoadPriority.h`, `loader/ResourceLoadInfo.h` and `loader/SubresourceIntegrity.h` to `loader/cache/`, and adds `loader/cache/ResourceRequester.h` and `loader/cache/FontLoadRequest.h`. The latter two previously lived outside the loader/page include boundary under `css/`; their abstract-interface/resload decision rows preserve permitted dependencies after relocation. No page-runtime header or wildcard expansion is added.
+
+
+Ownership reconciliation removes 39 relocated lower-layer entries from pagerun and adds `page/SettingsBasePageRuntime.cpp`; no R-moved entries remain in axtree. The 35 incoming style-owned files go to the existing G4 cssstyle manifest. Platform, render and resload destinations have no corresponding extraction manifest yet and remain unlisted; cssmodel and webnames destinations retain their G2 manifests. An audit of all 434 TSV mappings finds existing destinations and no duplicate moved-file owners; every explicit G7 manifest path exists. No engine code, tests, golden lists or gate/check logic changes in these corrections.
+
+Measured with `source ~/g1env.sh` on the existing full `build/g1` tree. Before/after G7 driver logs and its embedded `g7-includes.py --report-only` scan are preserved under `build/pr36-review-before/` and `build/pr36-review-after/`. Both `scripts/g7-gate.sh --report-only` runs exit 0 with no missing-file errors. The pre-edit standalone `scripts/g3-dom-includes.py --report-only` and post-edit `scripts/g3-gate.sh --report-only` (including the full G3 include scan) also exit 0 with no missing-file errors. Report-only success does **not** make either strict gate GREEN.
+
+| Include inventory | Before: violating / scanned TUs; pairs; distinct headers | After: violating / scanned TUs; pairs; distinct headers |
+|---|---|---|
+| G3 domtree | 273 / 337; 11,187; 432 | 315 / 442; 11,711; 435 |
+| G3 markdom | 15 / 17; 295; 33 | 15 / 17; 295; 33 |
+
+The DOM surface is intentionally larger: domtree now covers 442 TUs instead of 337, including 101 CSSOM TUs and four incoming page-to-DOM TUs. The larger include count exposes existing dependencies that the incomplete manifest omitted; it is not evidence of new runtime coupling. IDL inputs are inventoried too; the per-TU scanner selects only `.cpp` files. Markdom stays at 17 TUs. The SVG runtime split is inventoried in svgdom (the G3 include scanner measures domtree and markdom only).
+
+| G7 component | Before: violating / scanned TUs; pairs | After: violating / scanned TUs; pairs |
+|---|---|---|
+| margen | 4 / 6; 1,096 | 4 / 6; 1,096 |
+| pagerun | 170 / 243; 804 | 169 / 235; 805 |
+| margen-tools | 5 / 6; 6 | 5 / 6; 6 |
+| pageview | 1 / 6; 1 | 1 / 6; 1 |
+| docshot | 1 / 2; 36 | 1 / 2; 19 |
+| axtree | 53 / 59; 1,451 | 52 / 59; 648 |
+| paintcompose | 15 / 15; 239 | 12 / 15; 15 |
+| stylecompose | 7 / 7; 92 | 5 / 7; 5 |
+
+G7 before total: 256 / 344 configured TUs; 3,725 file/header pairs.
+
+G7 after total: 249 / 336 configured TUs; 2,595 file/header pairs.
+
+G7 link counts are unchanged: pagerun own/transitive 92/217, axtree 71/171, docshot 0/109, paintcompose 10/217; facade inventory 7 and GPU 305. G3 link measurements are domtree 835 seams / 15.55 MB above boundary, markdom 853 / 15.80 MB, svgdom 163 / 10.08 MB (after cuts 4.79 / 5.54 / 4.09 MB). Both gates remain RED for existing couplings and bounds; G7 also reports unavailable native archive evidence for cssparse/htmlparse/margen-wtf and unmapped lower-layer TUs, with zero duplicate crate TUs, duplicate symbols or multiply owned linked TUs.
