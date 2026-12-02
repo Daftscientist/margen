@@ -27,10 +27,11 @@
 
 #include "CSSCustomPropertySyntax.h"
 #include "CSSVariableData.h"
-#include "StyleCustomProperty.h"
 #include <wtf/text/AtomString.h>
 
 namespace WebCore {
+
+namespace Style { class CustomProperty; }
 
 struct CSSRegisteredCustomProperty {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(CSSRegisteredCustomProperty);

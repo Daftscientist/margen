@@ -37,6 +37,7 @@
 #include "CSSSegmentedFontFace.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
+#include "Document.h"
 #include "FontCache.h"
 #include "FontSelectionValueInlines.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -409,7 +410,9 @@ static CodePointsMap codePointsFromString(StringView stringView)
 
 ExceptionOr<Vector<Ref<CSSFontFace>>> CSSFontFaceSet::matchingFacesExcludingPreinstalledFonts(ScriptExecutionContext& context, const String& fontShorthand, const String& string)
 {
-    auto font = CSSPropertyParserHelpers::parseUnresolvedFont(fontShorthand, context);
+    auto* document = dynamicDowncast<Document>(context);
+    auto mode = document && document->inQuirksMode() ? HTMLQuirksMode : HTMLStandardMode;
+    auto font = CSSPropertyParserHelpers::parseUnresolvedFont(fontShorthand, [&]() -> CSSValuePool& { return context.cssValuePool(); }, mode);
     if (!font)
         return Exception { ExceptionCode::SyntaxError };
 

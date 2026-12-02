@@ -30,11 +30,8 @@
 #include "config.h"
 #include "CSSVariableData.h"
 
-#include "CSSCustomPropertyValue.h"
 #include "CSSParserTokenRange.h"
 #include "CSSValuePool.h"
-#include "StyleComputedStyle.h"
-#include "StyleCustomProperty.h"
 #include <wtf/text/AtomStringHash.h>
 #include <wtf/text/ParsingUtilities.h>
 #include <wtf/text/StringBuilder.h>

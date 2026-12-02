@@ -42,7 +42,7 @@
 #include "CSSTokenizer.h"
 #include "CSSUnits.h"
 #include "CSSValueKeywords.h"
-#include "StyleCustomProperty.h"
+#include "CSSVariableData.h"
 #include "StyleSheetContents.h"
 #include <stack>
 
@@ -414,14 +414,14 @@ RefPtr<CSSCustomPropertyValue> CSSSubstitutionParser::parseDeclarationValue(cons
     return CSSCustomPropertyValue::createSyntaxAll(variableName, CSSVariableData::create(range, parserContext));
 }
 
-RefPtr<const Style::CustomProperty> CSSSubstitutionParser::parseInitialValueForUniversalSyntax(const AtomString& variableName, CSSParserTokenRange range)
+RefPtr<CSSVariableData> CSSSubstitutionParser::parseInitialValueForUniversalSyntax(CSSParserTokenRange range)
 {
     auto type = classifyVariableRange(range, strictCSSParserContext());
 
     if (!type || type->cssWideKeyword || type->classifyBlockResult.hasSubstitutionFunctions)
         return nullptr;
 
-    return Style::CustomProperty::createForVariableData(variableName, CSSVariableData::create(range));
+    return CSSVariableData::create(range);
 }
 
 } // namespace WebCore

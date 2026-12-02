@@ -26,17 +26,26 @@
 #pragma once
 
 #include "StyleComputedStyle.h"
+#include <optional>
 #include <wtf/OptionSet.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
+class Document;
 class FloatPoint;
 class FloatPoint3D;
 class FloatRect;
 class TransformationMatrix;
+struct CSSParserContext;
 struct TransformOperationData;
 
 namespace Style {
+
+struct Transform;
+
+// Parses a <transform> with absolute lengths only and converts it against a default style for the document.
+std::optional<Transform> parseTransformRaw(const WTF::String&, const CSSParserContext&, const Document&);
 
 enum class TransformResolverOption : uint8_t {
     TransformOrigin = 1 << 0,

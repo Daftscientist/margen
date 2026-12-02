@@ -24,6 +24,7 @@
 #include "CSSImportRule.h"
 #include "CSSKeyframesRule.h"
 #include "CSSParser.h"
+#include "CSSParserContextForDocument.h"
 #include "CSSRuleList.h"
 #include "CachedResourceSlot.h"
 #include "DocumentSecurityOrigin.h"
@@ -113,7 +114,7 @@ ExceptionOr<Ref<CSSStyleSheet>> CSSStyleSheet::create(Document& document, Init&&
             return Exception { ExceptionCode::NotAllowedError, "Base URL is invalid"_s };
     }
 
-    CSSParserContext parserContext(document, baseURL);
+    auto parserContext = makeCSSParserContext(document, baseURL);
     parserContext.shouldIgnoreImportRules = true;
     return adoptRef(*new CSSStyleSheet(StyleSheetContents::create(parserContext), document, WTF::move(init)));
 }

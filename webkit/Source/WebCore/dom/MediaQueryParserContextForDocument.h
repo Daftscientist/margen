@@ -31,7 +31,7 @@ namespace WebCore {
 
 inline MediaQueryParserContext makeMediaQueryParserContext(const Document& document)
 {
-    return CSSParserContext(document);
+    return document.cssParserContext();
 }
 
 } // namespace WebCore

@@ -58,7 +58,7 @@ bool NODELETE isColorKeyword(CSSValueID);
 bool NODELETE isColorKeyword(CSSValueID, OptionSet<ColorType>);
 
 WebCore::Color colorFromAbsoluteKeyword(CSSValueID);
-WebCore::Color colorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>);
+WebCore::Color colorFromKeyword(CSSValueID, const PlatformColorResolutionState&);
 
 WebCore::Color createColor(const KeywordColor&, PlatformColorResolutionState&);
 bool NODELETE containsCurrentColor(const KeywordColor&);
