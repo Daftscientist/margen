@@ -1832,6 +1832,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/LineClampUpdater.h
     rendering/MarkedText.h
     rendering/MotionPath.h
+    rendering/NodeRendererInlines.h
     rendering/OrderIterator.h
     rendering/OverlapTestRequestClient.h
     rendering/Pagination.h
@@ -1848,6 +1849,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderBoxInlines.h
     rendering/RenderBoxModelObject.h
     rendering/RenderBoxModelObjectInlines.h
+    rendering/RenderDOMServices.h
     rendering/RenderElement.h
     rendering/RenderElementInlines.h
     rendering/RenderElementStyleInlines.h

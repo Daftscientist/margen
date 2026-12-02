@@ -383,7 +383,6 @@ void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI,
 // defines the function in its own layer: IS registerStyleLayer, IR registerRenderLayer, AN
 // registerAnimationLayer, MD registerMarkupLayer, SV registerSVGNamespace.
 void registerStyleLayer() { }
-void registerRenderLayer() { }
 void registerAnimationLayer() { }
 void registerSVGNamespace() { }
 
