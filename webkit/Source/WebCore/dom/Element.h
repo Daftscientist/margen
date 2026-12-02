@@ -584,6 +584,16 @@ public:
 
     virtual String title() const;
 
+    // G3 D11 (P0b: SVG hooks): operations that dom used to reach through `dynamicDowncast<SVGElement>`. The
+    // defaults are what dom does for an element that is not SVG; SVGElement overrides them with the bodies of
+    // SVGElement::synchronizeAttribute, synchronizeAllAttributes, correspondingUseElement, getBoundingBox and
+    // detachAllProperties.
+    virtual void synchronizeLazyAttribute(const QualifiedName&) { }
+    virtual void synchronizeAllLazyAttributes() { }
+    virtual Element* eventRetargetingHost() const { return nullptr; }
+    virtual std::optional<FloatRect> boundingBoxForBindings() const { return std::nullopt; }
+    virtual void detachAllLazyProperties() { }
+
     WEBCORE_EXPORT const AtomString& NODELETE userAgentPart() const;
     WEBCORE_EXPORT void setUserAgentPart(const AtomString&);
 
