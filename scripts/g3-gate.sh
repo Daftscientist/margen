@@ -40,11 +40,12 @@ LOAD_RUNTIME="WebCore::($LOADRT)::|(?:vtable for|typeinfo (?:name )?for|VTT for)
 STYLE_RX="(${P}WebCore::Style::)|(${P}WebCore::(?:CSSFontSelector|CSSFontFace|CSSFontFaceSet|CSSFontFaceSource|CSSSegmentedFontFace|CSSSegmentedFontFaceCache|FontFaceSet|FontFace|CSSCounterStyleRegistry|MediaQueryMatcher|MediaQueryEvaluator)(?:::|\$|[ <>,(]))"
 # Accessibility by class list (not by the AX name prefix: LocalizedStrings' AX* functions are not accessibility).
 AX_RX="${P}WebCore::($(class_names $CORE/accessibility | names))(?:::|\$|[ <>,])"
-# Paint: the G3-F paint classes plus the paint namespaces of the G6 design (docs/cut/G6-design.md, skia-rx and gpu-rx):
-# Skia and its GPU backend, the WebCore Skia/GL/compositing classes, and every DisplayList:: symbol. DisplayList is a
+# Paint: the G3-F paint classes plus the paint namespaces of the G6 design (its skia-rx and gpu-rx regexes):
+# Skia and its GPU backend (every skia* namespace, as G6's skia-rx), the WebCore Skia/GL/compositing classes,
+# FontCascade::drawGlyphs (G6 skia-rx), and every DisplayList:: symbol. DisplayList is a
 # namespace, so it is matched as an owner prefix with no class-name delimiter (DisplayList::RecorderImpl::...).
-PAINT_CLASSES='GraphicsContext[A-Za-z]*|GraphicsLayer[A-Za-z]*|ImageBuffer[A-Za-z]*|TextureMapper[A-Za-z]*|BitmapTexture[A-Za-z]*|PathSkia|Skia[A-Za-z]*|PlatformDisplay[A-Za-z]*|GLContext[A-Za-z]*|GLFence|GLDisplay|Coordinated[A-Za-z]*|DMABuf[A-Za-z]*'
-PAINT_RX="(${P}WebCore::(?:$PAINT_CLASSES)(?:::|\$|[ <>,(]))|(${P}WebCore::DisplayList::)|(${P}(?:sk_sp<|Sk[A-Z]|SkSL::|skia::|skgpu::|sktext::|skcms|skif::|Gr[A-Z]))"
+PAINT_CLASSES='FontCascade::drawGlyphs|GraphicsContext[A-Za-z]*|GraphicsLayer[A-Za-z]*|ImageBuffer[A-Za-z]*|TextureMapper[A-Za-z]*|BitmapTexture[A-Za-z]*|PathSkia|Skia[A-Za-z]*|PlatformDisplay[A-Za-z]*|GLContext[A-Za-z]*|GLFence|GLDisplay|Coordinated[A-Za-z]*|DMABuf[A-Za-z]*'
+PAINT_RX="(${P}WebCore::(?:$PAINT_CLASSES)(?:::|\$|[ <>,(]))|(${P}WebCore::DisplayList::)|(${P}(?:sk_sp<|Sk[A-Z]|SkSL::|skia|skgpu::|sktext::|skcms|skif::|Gr[A-Z]))"
 PARSERS_RX="${P}WebCore::(?:HTMLDocumentParser[A-Za-z]*|HTMLTreeBuilder|HTMLConstructionSite[A-Za-z]*|HTMLParserScheduler|HTMLPreloadScanner|HTMLElementStack|XMLDocumentParser|XMLErrors|TextDocumentParser|ImageDocumentParser|createFragmentForInnerOuterHTML|createFragmentForMarkup|createContextualFragment)(?:::|\$|[ <>,(])"
 RENDER_DIRS=$(find $CORE/rendering -type d | sed "s#^webkit/Source/##" | awk -F/ 'NF<=3' | paste -sd, -)
 RENDER_DIRS="$RENDER_DIRS,WebCore/layout,WebCore/page/scrolling"
