@@ -411,6 +411,7 @@ dom/ResizeObserverCallback.h
 dom/ResizeObserverEntry.h
 dom/ResizeObserverOptions.h
 dom/ResizeObserverSize.h
+dom/ResolveComputedStyleMode.h
 dom/SandboxFlags.h
 dom/ScopedEventQueue.cpp
 dom/ScopedEventQueue.h
@@ -423,6 +424,7 @@ dom/ScriptExecutionContextInlines.h
 dom/ScriptType.h
 dom/ScriptableDocumentParser.cpp
 dom/ScriptableDocumentParser.h
+dom/ScrollRectToVisibleOptions.h
 dom/SecurityContext.cpp
 dom/SecurityContext.h
 dom/SecurityOriginPolicy.cpp
