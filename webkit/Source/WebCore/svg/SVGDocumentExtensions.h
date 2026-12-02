@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include "DocumentExtension.h"
 #include <wtf/CheckedPtr.h>
 #include <wtf/Forward.h>
 #include <wtf/HashMap.h>
@@ -42,7 +43,8 @@ class SVGSVGElement;
 class SVGUseElement;
 class WeakPtrImplWithEventTargetData;
 
-class SVGDocumentExtensions final : public CanMakeCheckedPtr<SVGDocumentExtensions> {
+// G3 D11: the SVG DocumentExtension (slot SVG), created by the SVG namespace provider (SVGDOMNamespace.cpp).
+class SVGDocumentExtensions final : public SVGDocumentExtensionHooks, public CanMakeCheckedPtr<SVGDocumentExtensions> {
     WTF_MAKE_TZONE_ALLOCATED(SVGDocumentExtensions);
     WTF_MAKE_NONCOPYABLE(SVGDocumentExtensions);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGDocumentExtensions);
@@ -55,7 +57,7 @@ public:
     WEBCORE_EXPORT Vector<Ref<SVGSVGElement>> allSVGSVGElements() const;
 
     void startAnimations();
-    void pauseAnimations();
+    void pauseAnimations() override;
     void unpauseAnimations();
     void dispatchLoadEventToOutermostSVGElements();
     bool areAnimationsPaused() const { return m_areAnimationsPaused; }
@@ -67,7 +69,7 @@ public:
 
     void addElementToRebuild(SVGElement&);
     void removeElementToRebuild(SVGElement&);
-    void rebuildElements();
+    void rebuildElements() override;
     void clearTargetDependencies(SVGElement&);
     void rebuildAllElementReferencesForTarget(SVGElement&);
 
