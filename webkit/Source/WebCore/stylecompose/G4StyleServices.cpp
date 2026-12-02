@@ -66,6 +66,7 @@ void initializeG4StyleServices()
     static NeverDestroyed<LegacyStyleTheme> theme;
     RELEASE_ASSERT(!installedTheme || installedTheme == &theme.get());
     installedTheme = &theme.get();
+    Style::setDefaultStyleTheme(theme.get());
 }
 
 bool g4StyleServicesInitialized()

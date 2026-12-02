@@ -38,7 +38,7 @@
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorTextBox.h"
 #include "InlineIteratorTextBoxInlines.h"
-#include "InlineTextBoxStyle.h"
+#include "G4InlineTextBoxStyle.h"
 #include "RenderBlock.h"
 #include "RenderCombineText.h"
 #include "RenderElementInlines.h"

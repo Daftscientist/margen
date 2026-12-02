@@ -23,6 +23,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#include "StyleComputedValueAdapter.h"
 #include "config.h"
 #include "LayoutIntegrationLineLayout.h"
 
@@ -751,7 +752,7 @@ void LineLayout::preparePlacedFloats()
 
         auto& visualRect = floatingObject->frameRect();
 
-        auto usedPosition = Style::ComputedStyle::usedFloat(*floatingObject->renderer());
+        auto usedPosition = StyleComputedValueAdapter::usedFloat(*floatingObject->renderer());
         auto logicalPosition = (usedPosition == UsedFloat::Left) == placedFloatsIsLeftToRight ? Layout::PlacedFloats::Item::Position::Start : Layout::PlacedFloats::Item::Position::End;
 
         auto boxGeometry = Layout::BoxGeometry { };
