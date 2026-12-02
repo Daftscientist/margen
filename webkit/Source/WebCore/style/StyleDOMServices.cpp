@@ -49,7 +49,10 @@ std::unique_ptr<DocumentExtension> StyleDOMServices::createDocumentExtension(Doc
 // As ShadowRoot creates its scope today.
 std::unique_ptr<TreeScopeStyleSheets> StyleDOMServices::createShadowRootStyleSheets(ShadowRoot& shadowRoot)
 {
-    return makeUnique<Style::Scope>(shadowRoot);
+    auto scope = makeUnique<Style::Scope>(shadowRoot);
+    // Style scopes are document specific (moved from ShadowRoot::moveShadowRootToNewDocument, PR #37 review).
+    RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(&scope->document() == &shadowRoot.document());
+    return scope;
 }
 
 TreeScopeStyleSheets& StyleDOMServices::documentStyleSheets(Document& document)
