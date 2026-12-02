@@ -26,6 +26,9 @@
 #include "config.h"
 #include "XMLDocument.h"
 
+#include "DOMLayerRegistry.h"
+#include "DOMMarkupLayer.h"
+#include "DocumentParser.h"
 #include "NodeInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -41,6 +44,12 @@ Ref<XMLDocument> XMLDocument::createXHTML(HostConstruction tag, DocumentHost* ho
 }
 
 XMLDocument::~XMLDocument() = default;
+
+// Document::createParser (Document.cpp, D1) is the same call.
+Ref<DocumentParser> XMLDocument::createParser()
+{
+    return DOMLayerRegistry::markup().createXMLParser(*this, parserContentPolicy());
+}
 
 } // namespace WebCore
 
