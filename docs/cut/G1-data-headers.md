@@ -153,7 +153,7 @@ Columns: header; decision; reason; transitive `page/`, `loader/`, `editing/`, `a
 | `page/csp/ContentSecurityPolicyHash.h` | allow-model | CSP digest/hash values and algorithms; classified with the page-free CSP model prefix. | ResourceCryptographicDigest | none | Z-C; Z-D relocates | domtree: `dom/csp/` | 32 | `dom/csp/ContentSecurityPolicyHash.h` |
 | `loader/LocalFrameLoaderClient.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 + Z3/Z8 | - | 31 | - |
 | `accessibility/AccessibilityObject.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 27 | - |
-| `accessibility/AccessibilityRole.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 27 | - |
+| `accessibility/AccessibilityRole.h` | allow-data | One enum (`AccessibilityRole`); includes only `<cstdint>`. Moved by the lead at the G7 P0A merge (PR #28) so `dom/ARIARoles.cpp` adds no G1 violation. | none | none (header only) | - | domtree: `dom/` | 27 | `dom/AccessibilityRole.h` |
 | `accessibility/AXObjectCache.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 | - | 26 | - |
 | `page/DragActions.h` | not-data | Pure enums, but Z2 moves it to platform/ with git mv, so no allowlist entry. | n/a | n/a | Z2 | - | 21 | `platform/DragActions.h` (not by Z-D) |
 | `page/Chrome.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 + Z2 + Z3/Z8 | - | 18 | - |
