@@ -384,10 +384,6 @@ dom/ProgressEvent.cpp
 dom/ProgressEvent.h
 dom/PseudoElement.cpp
 dom/PseudoElement.h
-dom/QualifiedName.cpp
-dom/QualifiedName.h
-dom/QualifiedNameCache.cpp
-dom/QualifiedNameCache.h
 dom/Quirks.cpp
 dom/Quirks.h
 dom/QuirksData.h

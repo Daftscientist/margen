@@ -589,8 +589,8 @@ dom/PositionIterator.cpp @header:RenderStyleGetters
 dom/ProcessingInstruction.cpp
 dom/ProgressEvent.cpp
 dom/PseudoElement.cpp @header:RenderStyleGetters
-dom/QualifiedName.cpp
-dom/QualifiedNameCache.cpp
+platform/names/QualifiedName.cpp
+platform/names/QualifiedNameCache.cpp
 dom/RadioButtonGroups.cpp
 dom/Range.cpp
 dom/ScopedEventQueue.cpp

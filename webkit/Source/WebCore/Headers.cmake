@@ -555,7 +555,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ProcessingInstruction.h
     dom/ProgressEvent.h
     dom/PseudoElement.h
-    dom/QualifiedName.h
+    platform/names/QualifiedName.h
     dom/RadioButtonGroups.h
     dom/Range.h
     dom/RangeBoundaryPoint.h
