@@ -112,6 +112,7 @@ print('G1 link gate: ' + ('RED' if failed else 'GREEN'))
 if failed and sys.argv[1] != '1':
     sys.exit(1)
 PY
+scripts/check-layer-includes.py --self-test
 if [ "$REPORT" = 1 ]; then
   scripts/check-layer-includes.py --build "$BUILD_DIR" --report-only
 else

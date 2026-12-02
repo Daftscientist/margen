@@ -12,7 +12,8 @@ JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest mar
 
 # G1 closing step Z (Z-D): the layer include gate is a required step. It reads Ninja's dependency records of the
 # tree just built; any G1 violation fails the tier. G2-boundary pairs are listed but not counted (lead decision).
-echo "== G1 include gate"
+echo "== G1 include gate (fail-closed self-test, then the tree)"
+python3 -I scripts/check-layer-includes.py --self-test
 python3 -I scripts/check-layer-includes.py --build "${BUILD_DIR:-build/htmlcss}" | tail -1
 
 echo "== quick reftests"
