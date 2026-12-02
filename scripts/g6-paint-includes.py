@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 """Per-TU G6 paint dependency scan, using extract-native.py's -MM -MG scan and engine flags.
 
-FILE arguments must be manifest entries; with no arguments scan every manifest .cpp.
+FILE arguments must be manifest entries; with no arguments scan every gated manifest file.
 BUILD_DIR selects the configured parity build (default build/g1).
 """
 import argparse
@@ -65,9 +65,30 @@ def main():
     for path in files:
         if path not in manifest or not (CORE / path).is_file():
             ap.error(f'not an existing manifest file: {path}')
-    flag_text = (ROOT / 'scripts/native/cssparse.flags').read_text()
-    flag_text = flag_text.replace('@REPO@/build/htmlcss', str(build)).replace('@REPO@', str(ROOT))
-    flags = shlex.split(flag_text)
+    # Use the configured engine's compiler command, including the selected profile's
+    # cmakeconfig.h and defines. The native cssparse flags intentionally use a fixed
+    # configuration and cannot represent full/core engine conditional includes.
+    target = 'Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-1.cpp.o'
+    try:
+        if not (build / 'cmakeconfig.h').is_file():
+            raise ValueError(f'not a configured engine build: {build}')
+        commands = subprocess.run(['ninja', '-C', str(build), '-t', 'commands', target],
+                                  capture_output=True, text=True, check=True).stdout.splitlines()
+        flags = shlex.split(commands[-1])
+        if Path(flags[0]).name == 'ccache':
+            flags.pop(0)
+        # Keep the compiler, defines, include paths and language options; remove
+        # only the original source/object and dependency-file output arguments.
+        cleaned = []
+        tokens = iter(flags)
+        for token in tokens:
+            if token in {'-o', '-c', '-MT', '-MF', '-MQ'}:
+                next(tokens)
+            elif token not in {'-MD', '-MMD', '-MP'}:
+                cleaned.append(token)
+        flags = cleaned
+    except (OSError, ValueError, IndexError, StopIteration, subprocess.CalledProcessError) as error:
+        ap.error(f'cannot read configured engine flags: {error}')
     # Forwarding headers are copies in this build. Resolve ambiguous basenames by content,
     # as extract-native.py does, rather than confusing Style::Image with platform Image.
     by_base = collections.defaultdict(list)
