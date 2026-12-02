@@ -325,3 +325,6 @@ svg/properties/SVGValuePropertyAnimatorImpl.h
 svg/properties/SVGValuePropertyList.h
 svg/properties/SVGValuePropertyListAnimator.h
 svg/properties/SVGValuePropertyListAnimatorImpl.h
+
+# G2 R: retained SVG DOM/runtime half of SVGPathUtilities.cpp.
+svg/SVGPathByteStreamOperations.cpp
