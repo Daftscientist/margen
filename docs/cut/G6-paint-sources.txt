@@ -408,7 +408,7 @@ pixpaint	platform/graphics/adwaita/ToggleButtonAdwaita.h
 paintlist	platform/graphics/controls/ApplePayButtonPart.cpp
 paintlist	platform/graphics/controls/ApplePayButtonPart.h
 paintlist	platform/graphics/controls/ButtonPart.h
-gfxtypes	platform/graphics/controls/ColorWellPart.h
+paintlist	platform/graphics/controls/ColorWellPart.h
 paintlist	platform/graphics/controls/ControlFactory.cpp
 paintlist	platform/graphics/controls/ControlFactory.h
 paintlist	platform/graphics/controls/ControlPart.cpp
