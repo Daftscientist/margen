@@ -24,7 +24,6 @@
 #include "config.h"
 #include "Attr.h"
 
-#include "AttributeChangeInvalidation.h"
 #include "CSSStyleProperties.h"
 #include "CommonAtomStrings.h"
 #include "Document.h"

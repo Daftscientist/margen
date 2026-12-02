@@ -38,11 +38,9 @@
 
 #include "AriaNotifyOptions.h"
 #include "Attr.h"
-#include "AttributeChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include "CheckVisibilityOptions.h"
-#include "ChildChangeInvalidation.h"
 #include "ChildListMutationScope.h"
-#include "ClassChangeInvalidation.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
 #include "ComputedStylePropertyMapReadOnly.h"
@@ -87,7 +85,6 @@
 #include "HTMLSelectElement.h"
 #include "HTMLTemplateElement.h"
 #include "HTMLTextAreaElement.h"
-#include "IdChangeInvalidation.h"
 #include "IdTargetObserverRegistry.h"
 #include "InputType.h"
 #include "KeyboardEvent.h"
@@ -107,7 +104,6 @@
 #endif
 #include "PointerLockOptions.h"
 #include "PopoverData.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -942,7 +938,7 @@ void Element::setActive(bool value, Style::InvalidationScope invalidationScope)
     if (value == active())
         return;
     {
-        Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Active, value, invalidationScope);
+        PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Active, value, invalidationScope);
         document().userActionElements().setActive(*this, value);
     }
 
@@ -964,7 +960,7 @@ void Element::setFocus(bool value, FocusVisibility visibility)
     if (value == focused())
         return;
     
-    Style::PseudoClassChangeInvalidation focusStyleInvalidation(*this, { { CSSSelector::PseudoClass::Focus, value }, { CSSSelector::PseudoClass::FocusVisible, value } });
+    PseudoClassChangeInvalidation focusStyleInvalidation(*this, { { CSSSelector::PseudoClass::Focus, value }, { CSSSelector::PseudoClass::FocusVisible, value } });
     document().userActionElements().setFocused(*this, value);
 
     // Shadow host with a slot that contain focused element is not considered focused.
@@ -1001,7 +997,7 @@ void Element::setHasFocusWithin(bool value)
     if (hasFocusWithin() == value)
         return;
     {
-        Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::FocusWithin, value);
+        PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::FocusWithin, value);
         document().userActionElements().setHasFocusWithin(*this, value);
     }
 }
@@ -1024,7 +1020,7 @@ void Element::setHovered(bool value, Style::InvalidationScope invalidationScope,
     if (value == hovered())
         return;
     {
-        Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Hover, value, invalidationScope);
+        PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Hover, value, invalidationScope);
         document().userActionElements().setHovered(*this, value);
     }
 
@@ -1039,7 +1035,7 @@ void Element::setBeingDragged(bool value)
     if (value == isBeingDragged())
         return;
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitDrag, value);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitDrag, value);
     document().userActionElements().setBeingDragged(*this, value);
 }
 
@@ -2174,7 +2170,7 @@ inline void Element::setAttributeInternal(unsigned index, const QualifiedName& n
     willModifyAttribute(attributeName, oldValue, newValue);
 
     if (newValue != oldValue) {
-        Style::AttributeChangeInvalidation styleInvalidation(*this, name, oldValue, newValue);
+        AttributeChangeInvalidation styleInvalidation(*this, name, oldValue, newValue);
         ensureUniqueElementData().attributeAt(index).setValue(newValue);
     }
 
@@ -2257,7 +2253,7 @@ void Element::attributeChanged(const QualifiedName& name, const AtomString& oldV
         AtomString oldId = elementData()->idForStyleResolution();
         AtomString newId = makeIdForStyleResolution(newValue, document().inQuirksMode());
         if (newId != oldId) {
-            Style::IdChangeInvalidation styleInvalidation(*this, oldId, newId);
+            IdChangeInvalidation styleInvalidation(*this, oldId, newId);
             protect(m_elementData)->setIdForStyleResolution(newId);
         }
 
@@ -2337,7 +2333,7 @@ void Element::attributeChanged(const QualifiedName& name, const AtomString& oldV
 
 void Element::updateEffectiveLangStateAndPropagateToDescendants()
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Lang, Style::PseudoClassChangeInvalidation::AnyValue);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Lang, PseudoClassChangeInvalidation::AnyValue);
     updateEffectiveLangState();
 
     for (auto it = descendantsOfType<Element>(*this).begin(); it;) {
@@ -2346,7 +2342,7 @@ void Element::updateEffectiveLangStateAndPropagateToDescendants()
             it.traverseNextSkippingChildren();
             continue;
         }
-        Style::PseudoClassChangeInvalidation styleInvalidation(element, CSSSelector::PseudoClass::Lang, Style::PseudoClassChangeInvalidation::AnyValue);
+        PseudoClassChangeInvalidation styleInvalidation(element, CSSSelector::PseudoClass::Lang, PseudoClassChangeInvalidation::AnyValue);
         element->updateEffectiveLangStateFromParent();
         it.traverseNext();
     }
@@ -2549,7 +2545,7 @@ void Element::classAttributeChanged(const AtomString& newClassString, AttributeM
 
     auto shouldFoldCase = document().inQuirksMode() ? SpaceSplitString::ShouldFoldCase::Yes : SpaceSplitString::ShouldFoldCase::No;
     SpaceSplitString newClassNames(newClassString, shouldFoldCase);
-    Style::ClassChangeInvalidation styleInvalidation(*this, elementData()->classNames(), newClassNames);
+    ClassChangeInvalidation styleInvalidation(*this, elementData()->classNames(), newClassNames);
     document().invalidateQuerySelectorAllResultsForClassAttributeChange(*this, elementData()->classNames(), newClassNames);
     elementData()->setClassNames(WTF::move(newClassNames));
 }
@@ -2590,7 +2586,7 @@ void Element::setIsLink(bool flag)
 {
     if (isLink() == flag)
         return;
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, {
+    PseudoClassChangeInvalidation styleInvalidation(*this, {
         { CSSSelector::PseudoClass::AnyLink, flag },
         { CSSSelector::PseudoClass::Link, flag }
     });
@@ -3436,7 +3432,7 @@ ShadowRoot& Element::createUserAgentShadowRoot()
 
 inline void Node::setCustomElementState(CustomElementState state)
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(downcast<Element>(*this),
+    PseudoClassChangeInvalidation styleInvalidation(downcast<Element>(*this),
         CSSSelector::PseudoClass::Defined,
         state == CustomElementState::Custom || state == CustomElementState::Uncustomized
     );
@@ -3557,7 +3553,7 @@ void Element::finishParsingChildren()
 
     setIsParsingChildrenFinished();
 
-    Style::ChildChangeInvalidation::invalidateAfterFinishedParsingChildren(*this);
+    ChildChangeInvalidation::invalidateAfterFinishedParsingChildren(*this);
     protect(document())->processInternalResourceLinks(this);
 }
 
@@ -3774,7 +3770,7 @@ void Element::removeAttributeInternal(unsigned index, InSynchronizationOfLazyAtt
     ASSERT(!valueBeingRemoved.isNull());
     willModifyAttribute(name, valueBeingRemoved, nullAtom());
     {
-        Style::AttributeChangeInvalidation styleInvalidation(*this, name, valueBeingRemoved, nullAtom());
+        AttributeChangeInvalidation styleInvalidation(*this, name, valueBeingRemoved, nullAtom());
         elementData->removeAttributeAt(index);
     }
 
@@ -3790,7 +3786,7 @@ void Element::addAttributeInternal(const QualifiedName& name, const AtomString& 
 
     willModifyAttribute(name, nullAtom(), value);
     {
-        Style::AttributeChangeInvalidation styleInvalidation(*this, name, nullAtom(), value);
+        AttributeChangeInvalidation styleInvalidation(*this, name, nullAtom(), value);
         ensureUniqueElementData().addAttribute(name, value);
     }
     didAddAttribute(name, value);
@@ -4975,7 +4971,7 @@ void Element::requestFullscreen(FullscreenOptions&& options, RefPtr<DeferredProm
 
 void Element::setFullscreenFlag(bool flag)
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, { { CSSSelector::PseudoClass::Fullscreen, flag }, { CSSSelector::PseudoClass::Modal, flag } });
+    PseudoClassChangeInvalidation styleInvalidation(*this, { { CSSSelector::PseudoClass::Fullscreen, flag }, { CSSSelector::PseudoClass::Modal, flag } });
     if (flag)
         setStateFlag(StateFlag::IsFullscreen);
     else
