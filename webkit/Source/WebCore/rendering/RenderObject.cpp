@@ -3251,6 +3251,13 @@ const Style::ComputedStyle& RenderObjectHandle::computedStyle() const
     return toRenderer(*this).style();
 }
 
+bool RenderObjectHandle::mayRepaintInsideViewport(const IntRect* visibleRect) const
+{
+    // Only elements ask: Element::renderer() is a RenderElement.
+    auto* element = dynamicDowncast<RenderElement>(toRenderer(*this));
+    return element && element->mayCauseRepaintInsideViewport(visibleRect);
+}
+
 } // namespace WebCore
 
 #if ENABLE(TREE_DEBUGGING)

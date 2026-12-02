@@ -51,97 +51,9 @@
 
 namespace WebCore {
 
-// Transitional (D15): Element::rendererKind() does not exist yet (N1 adds it, with one override per class).
-// Until then the kind is derived from the element's type, most derived class first, which is the override the
-// virtual createElementRenderer() dispatches to. N1 replaces this function with element.rendererKind().
-static ElementRendererKind transitionalRendererKind(Element& element)
-{
-    if (is<HTMLBRElement>(element))
-        return ElementRendererKind::HTMLBRElement;
-    if (is<HTMLButtonElement>(element))
-        return ElementRendererKind::HTMLButtonElement;
-    if (is<HTMLFieldSetElement>(element))
-        return ElementRendererKind::HTMLFieldSetElement;
-    if (is<HTMLImageElement>(element))
-        return ElementRendererKind::HTMLImageElement;
-    if (is<HTMLInputElement>(element))
-        return ElementRendererKind::HTMLInputElement;
-    if (is<HTMLMeterElement>(element))
-        return ElementRendererKind::HTMLMeterElement;
-    if (is<HTMLProgressElement>(element))
-        return ElementRendererKind::HTMLProgressElement;
-    if (is<HTMLSelectElement>(element))
-        return ElementRendererKind::HTMLSelectElement;
-    if (is<HTMLTextAreaElement>(element))
-        return ElementRendererKind::HTMLTextAreaElement;
-    if (is<HTMLWBRElement>(element))
-        return ElementRendererKind::HTMLWBRElement;
-    if (is<SliderContainerElement>(element))
-        return ElementRendererKind::SliderContainerElement;
-    if (is<TextControlInnerTextElement>(element))
-        return ElementRendererKind::TextControlInnerTextElement;
-    if (is<SVGAElement>(element))
-        return ElementRendererKind::SVGAElement;
-    if (is<SVGAltGlyphElement>(element))
-        return ElementRendererKind::SVGAltGlyphElement;
-    if (is<SVGCircleElement>(element))
-        return ElementRendererKind::SVGCircleElement;
-    if (is<SVGClipPathElement>(element))
-        return ElementRendererKind::SVGClipPathElement;
-    if (is<SVGDefsElement>(element))
-        return ElementRendererKind::SVGDefsElement;
-    if (is<SVGEllipseElement>(element))
-        return ElementRendererKind::SVGEllipseElement;
-    if (is<SVGFilterElement>(element))
-        return ElementRendererKind::SVGFilterElement;
-    if (is<SVGForeignObjectElement>(element))
-        return ElementRendererKind::SVGForeignObjectElement;
-    if (is<SVGGElement>(element))
-        return ElementRendererKind::SVGGElement;
-    if (is<SVGImageElement>(element))
-        return ElementRendererKind::SVGImageElement;
-    if (is<SVGLinearGradientElement>(element))
-        return ElementRendererKind::SVGLinearGradientElement;
-    if (is<SVGMarkerElement>(element))
-        return ElementRendererKind::SVGMarkerElement;
-    if (is<SVGMaskElement>(element))
-        return ElementRendererKind::SVGMaskElement;
-    if (is<SVGPathElement>(element))
-        return ElementRendererKind::SVGPathElement;
-    if (is<SVGPatternElement>(element))
-        return ElementRendererKind::SVGPatternElement;
-    if (is<SVGRadialGradientElement>(element))
-        return ElementRendererKind::SVGRadialGradientElement;
-    if (is<SVGRectElement>(element))
-        return ElementRendererKind::SVGRectElement;
-    if (is<SVGSVGElement>(element))
-        return ElementRendererKind::SVGSVGElement;
-    if (is<SVGStopElement>(element))
-        return ElementRendererKind::SVGStopElement;
-    if (is<SVGSwitchElement>(element))
-        return ElementRendererKind::SVGSwitchElement;
-    if (is<SVGSymbolElement>(element))
-        return ElementRendererKind::SVGSymbolElement;
-    if (is<SVGTRefElement>(element))
-        return ElementRendererKind::SVGTRefElement;
-    if (is<SVGTSpanElement>(element))
-        return ElementRendererKind::SVGTSpanElement;
-    if (is<SVGTextElement>(element))
-        return ElementRendererKind::SVGTextElement;
-    if (is<SVGTextPathElement>(element))
-        return ElementRendererKind::SVGTextPathElement;
-    if (is<SVGUseElement>(element))
-        return ElementRendererKind::SVGUseElement;
-    if (is<SVGFilterPrimitiveStandardAttributes>(element))
-        return ElementRendererKind::SVGFilterPrimitiveStandardAttributes;
-    if (is<SVGGraphicsElement>(element))
-        return ElementRendererKind::SVGGraphicsElement;
-    return ElementRendererKind::Generic;
-}
-
 RenderPtr<RenderElement> createRendererForElement(Element& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
-    switch (transitionalRendererKind(element)) {
+    switch (element.rendererKind()) {
     case ElementRendererKind::Generic:
         return createRendererForGenericElement(element, WTF::move(style), position);
     case ElementRendererKind::HTMLBRElement:

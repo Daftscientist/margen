@@ -35,7 +35,7 @@
 #include "HTMLSlotElement.h"
 #include "HTMLTextFormControlElement.h"
 #include "NodeTraversal.h"
-#include "PseudoClassChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include "TypedElementDescendantIteratorInlines.h"
 
 namespace WebCore {
@@ -255,7 +255,7 @@ static void updateEffectiveTextDirectionOfElementAndShadowTree(Element& element,
     bool usesEffectiveTextDirection = !!direction;
     auto effectiveDirection = direction.value_or(TextDirection::LTR);
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(element, CSSSelector::PseudoClass::Dir, Style::PseudoClassChangeInvalidation::AnyValue);
+    PseudoClassChangeInvalidation styleInvalidation(element, CSSSelector::PseudoClass::Dir, PseudoClassChangeInvalidation::AnyValue);
     element.setUsesEffectiveTextDirection(usesEffectiveTextDirection);
     element.setEffectiveTextDirection(effectiveDirection);
 

@@ -154,6 +154,10 @@ Columns: header; decision; reason; transitive `page/`, `loader/`, `editing/`, `a
 | `loader/LocalFrameLoaderClient.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 + Z3/Z8 | - | 31 | - |
 | `accessibility/AccessibilityObject.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P8 | - | 27 | - |
 | `accessibility/AccessibilityRole.h` | allow-data | One enum (`AccessibilityRole`); includes only `<cstdint>`. Moved by the lead at the G7 P0A merge (PR #28) so `dom/ARIARoles.cpp` adds no G1 violation. | none | none (header only) | - | domtree: `dom/` | 27 | `dom/AccessibilityRole.h` |
+| `rendering/HitTestRequest.h` | allow-data | Hit-test request flags and value class; includes only HitTestSource.h and WTF. Moved by G3 N1 (PR #35). | HitTestSource | none (header only) | - | domtree: `dom/` | 27 | `dom/HitTestRequest.h` |
+| `rendering/HitTestSource.h` | allow-data | One enum. Moved by G3 N1 (PR #35). | none | none (header only) | - | domtree: `dom/` | 7 | `dom/HitTestSource.h` |
+| `rendering/RenderPtr.h` | allow-data | Owning-pointer template alias; includes only WTF. Moved by G3 N1 (PR #35). | none | none (header only) | - | domtree: `dom/` | 11 | `dom/RenderPtr.h` |
+| `rendering/ScrollRectToVisibleOptions.h` | allow-data | Plain struct of scroll alignment and behaviour options over platform value types. Moved by G3 N1 (PR #35). | ScrollAlignment, ScrollBehavior | none (header only) | - | domtree: `dom/` | 6 | `dom/ScrollRectToVisibleOptions.h` |
 | `accessibility/AXObjectCache.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 | - | 26 | - |
 | `page/DragActions.h` | not-data | Pure enums, but Z2 moves it to platform/ with git mv, so no allowlist entry. | n/a | n/a | Z2 | - | 21 | `platform/DragActions.h` (not by Z-D) |
 | `page/Chrome.h` | not-data | Runtime class: page, frame, loader, editor or accessibility state or behaviour. | n/a | n/a | P3 + P5 + P8 + Z2 + Z3/Z8 | - | 18 | - |

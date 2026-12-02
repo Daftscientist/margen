@@ -34,6 +34,7 @@ public:
     Token beginIdChange(Ref<Element>&&, const AtomString& oldId, const AtomString& newId) final;
     Token beginChildChange(ContainerNode&, const ContainerNode::ChildChange&) final;
     void invalidateAfterFinishedParsingChildren(Element&) final;
+    void invalidateShadowParts(ShadowRoot&) final;
     void end(Token) final;
 
     StyleDOMInvalidationClient(); // public for NeverDestroyed; use singleton()

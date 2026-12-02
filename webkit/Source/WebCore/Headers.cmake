@@ -44,7 +44,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/BrowsingContext.h
     dom/DocumentServicesProvider.h
     rendering/FrameViewHost.h
-    rendering/ScrollRectToVisibleOptions.h
+    dom/ScrollRectToVisibleOptions.h
 
     dom/FrameLimits.h
     dom/RenderingUpdateStep.h
@@ -517,6 +517,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/FragmentDirectiveUtilities.h
     dom/FullscreenOptions.h
     dom/GCReachableRef.h
+    dom/HitTestRequest.h
+    dom/HitTestSource.h
     dom/ImageLoader.h
     dom/ImageOverlay.h
     dom/ImportNodeOptions.h
@@ -565,6 +567,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/RangeBoundaryPoint.h
     dom/RangeBoundaryPointInlines.h
     dom/RegisteredEventListener.h
+    dom/RenderPtr.h
     dom/RenderedDocumentMarker.h
     dom/RendererHandle.h
     dom/SandboxFlags.h
@@ -616,6 +619,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/VisibilityChangeClient.h
     dom/VisibilityState.h
     dom/WheelEvent.h
+    dom/WidgetHierarchyUpdatesScope.h
     dom/WindowEventLoop.h
     dom/WritingSuggestionData.h
     dom/XMLDocument.h
@@ -1823,9 +1827,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/GapRects.h
     rendering/GlyphDisplayListCacheRemoval.h
     rendering/HitTestLocation.h
-    rendering/HitTestRequest.h
     rendering/HitTestResult.h
-    rendering/HitTestSource.h
     rendering/InlineRunAndOffset.h
     rendering/InteractionRegion.h
     rendering/LayerAncestorClippingStack.h
@@ -1885,7 +1887,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderObjectNode.h
     rendering/RenderObjectStyle.h
     rendering/RenderOverflow.h
-    rendering/RenderPtr.h
     rendering/RenderReplaced.h
     rendering/RenderSelection.h
     rendering/RenderSelectionGeometry.h

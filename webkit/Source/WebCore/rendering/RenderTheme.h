@@ -167,7 +167,7 @@ public:
     virtual bool NODELETE supportsFocusRing(const RenderElement&, const Style::ComputedStyle&) const;
 
     // A method asking if the theme's controls actually care about redrawing when hovered.
-    virtual bool supportsHover() const { return false; }
+    bool supportsHover() const override { return false; }
 
     virtual bool supportsBoxShadow(const Style::ComputedStyle&) const { return false; }
 

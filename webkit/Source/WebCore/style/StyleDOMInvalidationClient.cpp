@@ -9,6 +9,7 @@
 #include "ClassChangeInvalidation.h"
 #include "IdChangeInvalidation.h"
 #include "PseudoClassChangeInvalidation.h"
+#include "StyleInvalidator.h"
 #include <variant>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -113,6 +114,11 @@ auto StyleDOMInvalidationClient::beginChildChange(ContainerNode& container, cons
 void StyleDOMInvalidationClient::invalidateAfterFinishedParsingChildren(Element& element)
 {
     Style::ChildChangeInvalidation::invalidateAfterFinishedParsingChildren(element);
+}
+
+void StyleDOMInvalidationClient::invalidateShadowParts(ShadowRoot& shadowRoot)
+{
+    Style::Invalidator::invalidateShadowParts(shadowRoot);
 }
 
 void StyleDOMInvalidationClient::end(Token token)

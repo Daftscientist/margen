@@ -132,4 +132,7 @@ private:
     static Token begin(ContainerNode&, const ContainerNode::ChildChange&);
 };
 
+// P0b (N1): Style::Invalidator::invalidateShadowParts(ShadowRoot&).
+void invalidateShadowParts(ShadowRoot&);
+
 } // namespace WebCore

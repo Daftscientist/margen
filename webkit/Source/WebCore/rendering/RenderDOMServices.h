@@ -26,6 +26,9 @@ public:
 
     // DOMRenderLayer.
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final;
+    RendererHandle* rendererHandle(const Node&) final;
+    void suspendWidgetHierarchyUpdates() final;
+    void resumeWidgetHierarchyUpdates() final;
     DocumentLayoutQueries& layoutQueries(Document&) final;
     FormControlTheme& formControlTheme() final;
     void tearDownRenderers(Element&) final;
@@ -54,6 +57,14 @@ public:
     Ref<DOMRectList> clientRects(Element&) final;
     IntRect boundingBoxInRootViewCoordinates(const Element&) const final;
     LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) final;
+    void scrollIntoViewWithOptions(Element&, Variant<bool, ScrollIntoViewOptions>&&) final;
+    void scrollIntoViewAligned(Element&, bool alignToTop) final;
+    void scrollIntoViewIfNeeded(Element&, bool centerIfNeeded) final;
+    void scrollIntoViewIfNotVisible(Element&, bool centerIfNotVisible, AllowScrollingOverflowHidden) final;
+    void scrollBoxTo(Element&, const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize> originalScrollDelta) final;
+    String innerTextOfContents(Element&) final;
+    IntRect boundsInRootViewSpace(Element&) final;
+    IntRect screenRect(const Element&) const final;
     RefPtr<Node> nodeFromPoint(TreeScope&, const LayoutPoint& clientPoint, LayoutPoint* localPoint, HitTestSource) final;
     Vector<Ref<Element>> elementsFromPoint(TreeScope&, double clientX, double clientY, HitTestSource) final;
     std::optional<BoundaryPoint> caretPositionFromPoint(Document&, const LayoutPoint& clientPoint, HitTestSource) final;
