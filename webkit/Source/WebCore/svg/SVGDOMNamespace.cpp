@@ -5,6 +5,7 @@
 
 #include "DOMLayerRegistry.h"
 #include "ElementNamespaceProvider.h"
+#include "LegacyRenderSVGResourceContainer.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElement.h"
 #include "SVGElementFactory.h"

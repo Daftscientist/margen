@@ -3,15 +3,16 @@
 #pragma once
 
 #include "DocumentExtension.h"
-#include "LegacyRenderSVGResourceContainer.h"
 #include <wtf/RobinHoodHashMap.h>
 #include <wtf/WeakPtr.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/WeakHashSet.h>
 #include <wtf/text/AtomString.h>
+#include <wtf/text/AtomStringHash.h>
 
 namespace WebCore {
 
+class LegacyRenderSVGResourceContainer;
 class SVGElement;
 class WeakPtrImplWithEventTargetData;
 
