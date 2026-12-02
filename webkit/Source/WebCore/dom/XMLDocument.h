@@ -52,6 +52,9 @@ protected:
         : Document(tag, host, settings, url, documentClasses | DocumentClasses(DocumentClass::XML))
     {
     }
+
+private:
+    Ref<DocumentParser> createParser() override;
 };
 
 } // namespace WebCore

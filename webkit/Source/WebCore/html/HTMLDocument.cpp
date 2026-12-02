@@ -54,11 +54,13 @@
 #include "HTMLDocument.h"
 
 #include "CSSPropertyNames.h"
+#include "DOMLayerRegistry.h"
+#include "DOMMarkupLayer.h"
+#include "DocumentParser.h"
 #include "DocumentQuirks.h"
 #include "DocumentSettingsValues.h"
 #include "DocumentType.h"
 #include "HTMLBodyElement.h"
-#include "HTMLDocumentParser.h"
 #include "HTMLElementFactory.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
@@ -83,7 +85,7 @@ HTMLDocument::~HTMLDocument() = default;
 
 Ref<DocumentParser> HTMLDocument::createParser()
 {
-    return HTMLDocumentParser::create(*this, parserContentPolicy());
+    return DOMLayerRegistry::markup().createHTMLParser(*this, parserContentPolicy());
 }
 
 void HTMLDocument::addDocumentNamedItem(const AtomString& name, Element& item)
