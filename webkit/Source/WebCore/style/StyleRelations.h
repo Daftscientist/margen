@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <memory>
 #include <wtf/Forward.h>
 
 namespace WebCore {
