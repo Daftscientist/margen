@@ -10,6 +10,7 @@
 #include <WebCore/CachedResourceLoader.h>
 #include <WebCore/Chrome.h>
 #include <WebCore/ChromeClient.h>
+#include <WebCore/ContainerNodeInlines.h>
 #include <WebCore/FocusController.h>
 #include <WebCore/Document.h>
 #include <WebCore/DocumentPage.h>
@@ -29,7 +30,7 @@
 #include <WebCore/Page.h>
 #include <WebCore/ScrollingCoordinator.h>
 #include <WebCore/StyleEnvironment.h>
-#include <WebCore/RenderSVGInline.h>
+#include <WebCore/RenderObject.h>
 #include <WebCore/SVGElement.h>
 #include <WebCore/Settings.h>
 #include <cstdio>
@@ -59,7 +60,7 @@ static void checkSVGLayoutBoundingBoxes(Margen::Engine& engine)
     CHECK(document);
     CHECK(!document->settings().layerBasedSVGEngineEnabled());
     auto element = [&](const char* id) -> WebCore::Element& {
-        auto* result = document->getElementById(WTF::AtomString(WTF::String::fromUTF8(id)));
+        auto result = document->getElementById(WTF::AtomString(WTF::String::fromUTF8(id)));
         CHECK(result);
         return *result;
     };
@@ -67,19 +68,19 @@ static void checkSVGLayoutBoundingBoxes(Margen::Engine& engine)
         auto& current = element(id);
         auto actual = current.svgLayoutBoundingBox();
         auto* svg = dynamicDowncast<WebCore::SVGElement>(current);
-        bool oldElementGuard = svg && svg->hasAssociatedSVGLayoutBox() && !is<WebCore::RenderSVGInline>(svg->renderer());
+        bool oldElementGuard = svg && svg->hasAssociatedSVGLayoutBox() && !svg->renderer()->isRenderSVGInline();
         CHECK(actual.has_value() == oldElementGuard);
         if (oldElementGuard)
             CHECK(*actual == svg->getBoundingBox());
         // The ResizeObserver guard agrees except for SVG inline renderers.
         bool oldResizeGuard = svg && svg->hasAssociatedSVGLayoutBox();
-        CHECK(oldResizeGuard == (actual.has_value() || (svg && is<WebCore::RenderSVGInline>(svg->renderer()))));
+        CHECK(oldResizeGuard == (actual.has_value() || (svg && svg->renderer() && svg->renderer()->isRenderSVGInline())));
         if (actual)
             CHECK(*actual == svg->getBoundingBox());
     }
     CHECK(element("outer").renderer()->isLegacyRenderSVGRoot());
     CHECK(!element("outer").svgLayoutBoundingBox());
-    CHECK(is<WebCore::RenderSVGInline>(element("span").renderer()));
+    CHECK(element("span").renderer() && element("span").renderer()->isRenderSVGInline());
     CHECK(!element("span").svgLayoutBoundingBox());
     for (const char* id : { "gradient", "stop" }) {
         auto bounds = element(id).svgLayoutBoundingBox();
