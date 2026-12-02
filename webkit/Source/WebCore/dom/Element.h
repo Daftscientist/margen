@@ -32,6 +32,7 @@
 #include <WebCore/HitTestRequest.h>
 #include <WebCore/QualifiedName.h>
 #include <WebCore/RenderPtr.h>
+#include <WebCore/ResolveComputedStyleMode.h>
 #include <WebCore/ScrollTypes.h>
 #include <WebCore/SimulatedClickOptions.h>
 
@@ -55,6 +56,7 @@ class ElementAnimationRareData;
 class ElementData;
 class ElementRareData;
 class RenderDOMServices;
+class StyleDOMServices;
 
 class FormListedElement;
 class HTMLButtonElement;
@@ -947,6 +949,7 @@ protected:
 
 private:
     friend class RenderDOMServices; // G3 IR: the moved scroll bodies call the private setHasEverHadSmoothScroll
+    friend class StyleDOMServices; // G3 N1 (P0b): the style resolution bodies moved from resolveComputedStyle()
     Element(ClangVTableWorkaroundTag, const QualifiedName&, Document&);
 
     void hideNonceSlow();
@@ -1018,7 +1021,7 @@ private:
     inline void removeShadowRoot();
     void removeShadowRootSlow(ShadowRoot&);
 
-    enum class ResolveComputedStyleMode : uint8_t { Normal, RenderedOnly, Editability };
+    using ResolveComputedStyleMode = WebCore::ResolveComputedStyleMode;
     const Style::ComputedStyle* resolveComputedStyle(ResolveComputedStyleMode = ResolveComputedStyleMode::Normal);
     const Style::ComputedStyle& resolvePseudoElementStyle(const Style::PseudoElementIdentifier&);
 

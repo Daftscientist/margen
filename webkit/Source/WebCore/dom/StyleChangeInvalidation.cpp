@@ -63,4 +63,9 @@ void ChildChangeInvalidation::invalidateAfterFinishedParsingChildren(Element& el
     client().invalidateAfterFinishedParsingChildren(element);
 }
 
+void invalidateShadowParts(ShadowRoot& shadowRoot)
+{
+    DOMLayerRegistry::style().invalidation().invalidateShadowParts(shadowRoot);
+}
+
 } // namespace WebCore

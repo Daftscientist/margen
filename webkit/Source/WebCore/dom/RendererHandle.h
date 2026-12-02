@@ -6,6 +6,8 @@
 
 namespace WebCore {
 
+class IntRect;
+
 namespace Style {
 class ComputedStyle;
 }
@@ -28,6 +30,9 @@ public:
     virtual void elementStateDidChange(ElementRendererUpdate) = 0; // RenderObject's default: nothing
     virtual bool isContentSkipped() const = 0; // RenderObject::isSkippedContent()
     virtual const Style::ComputedStyle& computedStyle() const = 0; // RenderObject::style()
+    // P0b (N1): RenderElement::mayCauseRepaintInsideViewport(const IntRect* visibleRect) for Element::mayCauseRepaintInsideViewport
+    // (named differently because RenderElement's member would otherwise override this operation).
+    virtual bool mayRepaintInsideViewport(const IntRect* visibleRect = nullptr) const = 0;
 
 protected:
     ~RendererHandle() = default; // renderers are destroyed by the render layer only

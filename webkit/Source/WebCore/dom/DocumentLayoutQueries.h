@@ -5,9 +5,13 @@
 #include <WebCore/BoundaryPoint.h>
 #include <WebCore/DoublePoint.h>
 #include <WebCore/FloatPoint.h>
+#include <WebCore/FloatSize.h>
 #include <WebCore/LayoutRect.h>
+#include <WebCore/ScrollRectToVisibleOptions.h>
+#include <WebCore/ScrollTypes.h>
 #include <optional>
 #include <wtf/Forward.h>
+#include <wtf/Variant.h>
 
 namespace WebCore {
 
@@ -19,6 +23,9 @@ class IntRect;
 class Node;
 class Range;
 class TreeScope;
+
+struct ScrollIntoViewOptions;
+struct ScrollToOptions;
 
 enum class HitTestSource : bool;
 
@@ -57,6 +64,17 @@ public:
     // false, as that body does, so callers may pass uninitialized bools; the null one then returns an empty rect
     // (today's no-renderer path).
     virtual LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) = 0;
+
+    // P0b (N1): the bodies of Element::scrollIntoView (both forms), scrollIntoViewIfNeeded, scrollIntoViewIfNotVisible
+    // and the box part of Element::scrollTo, after the layout updates (and, for scrollTo, the window and short-circuit
+    // paths) that the DOM members keep running first; Element::boundsInRootViewSpace and Element::screenRect.
+    virtual void scrollIntoViewWithOptions(Element&, Variant<bool, ScrollIntoViewOptions>&&) = 0;
+    virtual void scrollIntoViewAligned(Element&, bool alignToTop) = 0;
+    virtual void scrollIntoViewIfNeeded(Element&, bool centerIfNeeded) = 0;
+    virtual void scrollIntoViewIfNotVisible(Element&, bool centerIfNotVisible, AllowScrollingOverflowHidden) = 0;
+    virtual void scrollBoxTo(Element&, const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize> originalScrollDelta) = 0;
+    virtual IntRect boundsInRootViewSpace(Element&) = 0;
+    virtual IntRect screenRect(const Element&) const = 0;
 
     // TreeScope / Document hit testing.
     virtual RefPtr<Node> nodeFromPoint(TreeScope&, const LayoutPoint& clientPoint, LayoutPoint* localPoint, HitTestSource) = 0;

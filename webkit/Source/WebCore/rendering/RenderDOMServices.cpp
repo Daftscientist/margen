@@ -18,6 +18,12 @@
 #include "HTMLSelectElement.h"
 #include "HitTestRequest.h"
 #include "HitTestResult.h"
+#include "DocumentInteraction.h"
+#include "RenderTextControlSingleLine.h"
+#include "ScrollIntoViewOptions.h"
+#include "ScrollRectToVisibleOptions.h"
+#include "ScrollSnapOffsetsInfo.h"
+#include "ScrollToOptions.h"
 #include "LocalFrameViewBase.h"
 #include "NodeInlines.h"
 #include "NodeRendererInlines.h"
@@ -141,18 +147,6 @@ static std::optional<std::pair<CheckedRef<RenderListBox>, LayoutRect>> listBoxEl
     return std::pair<CheckedRef<RenderListBox>, LayoutRect> { listBoxRenderer.releaseNonNull(), boundingBox.value() };
 }
 
-static RefPtr<const SVGElement> elementWithSVGLayoutBox(const Element& element)
-{
-    RefPtr svg = dynamicDowncast<SVGElement>(element);
-    if (!svg || !svg->hasAssociatedSVGLayoutBox())
-        return nullptr;
-
-    if (is<RenderSVGInline>(svg->renderer()))
-        return { };
-
-    return svg;
-}
-
 static bool NODELETE shouldObtainBoundsFromBoxModel(const Element* element)
 {
     ASSERT(element);
@@ -253,6 +247,11 @@ RenderDOMServices& RenderDOMServices::singleton()
 std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document&)
 {
     return makeUnique<RenderDocumentExtension>();
+}
+
+RendererHandle* RenderDOMServices::rendererHandle(const Node& node)
+{
+    return toHandle(node.renderer());
 }
 
 DocumentLayoutQueries& RenderDOMServices::layoutQueries(Document&)
@@ -553,12 +552,32 @@ int RenderDOMServices::scrollHeight(Element& element)
 
 // MARK: Element geometry.
 
+// Element::boundingAbsoluteRectWithoutLayout(), moved here with N1 (nothing in dom calls it).
+static std::optional<std::pair<CheckedPtr<RenderElement>, FloatRect>> boundingAbsoluteRectWithoutLayout(const Element& element)
+{
+    CheckedPtr renderer = element.renderer();
+    Vector<FloatQuad> quads;
+    if (auto svgBox = element.svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry)) {
+        if (auto localRect = *svgBox)
+            quads.append(renderer->localToAbsoluteQuad(*localRect));
+    } else if (auto pair = listBoxElementBoundingBox(element)) {
+        renderer = WTF::move(pair.value().first);
+        quads.append(renderer->localToAbsoluteQuad(FloatQuad { pair.value().second }));
+    } else if (shouldObtainBoundsFromBoxModel(&element))
+        renderer->absoluteQuads(quads);
+
+    if (quads.isEmpty())
+        return std::nullopt;
+
+    return std::make_pair(WTF::move(renderer), unitedBoundingBoxes(quads));
+}
+
 // Element::boundingClientRect() after its layout update.
 FloatRect RenderDOMServices::boundingClientRect(Element& element)
 {
     Ref document = element.document();
     LocalFrameViewBase::AutoPreventLayerAccess preventLayerAccess(document->frameView());
-    auto pair = element.boundingAbsoluteRectWithoutLayout();
+    auto pair = boundingAbsoluteRectWithoutLayout(element);
     if (!pair)
         return { };
     CheckedPtr renderer = WTF::move(pair->first);
@@ -574,8 +593,8 @@ Ref<DOMRectList> RenderDOMServices::clientRects(Element& element)
 
     Vector<FloatQuad> quads;
 
-    if (RefPtr svgElement = elementWithSVGLayoutBox(element)) {
-        if (auto localRect = svgElement->getBoundingBox())
+    if (auto svgBox = element.svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry)) {
+        if (auto localRect = *svgBox)
             quads.append(renderer->localToAbsoluteQuad(*localRect));
     } else if (auto pair = listBoxElementBoundingBox(element)) {
         renderer = WTF::move(pair.value().first);
@@ -608,8 +627,8 @@ LayoutRect RenderDOMServices::absoluteEventBounds(Element& element, bool& bounds
         return LayoutRect();
 
     LayoutRect result;
-    if (RefPtr svgElement = elementWithSVGLayoutBox(element)) {
-        if (auto localRect = svgElement->getBoundingBox())
+    if (auto svgBox = element.svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry)) {
+        if (auto localRect = *svgBox)
             result = LayoutRect(protect(element.renderer())->localToAbsoluteQuad(*localRect, MapCoordinatesMode::UseTransforms, &includesFixedPositionElements).boundingBox());
     } else {
         CheckedPtr renderer = element.renderer();
@@ -643,6 +662,306 @@ LayoutRect RenderDOMServices::absoluteEventBounds(Element& element, bool& bounds
     }
 
     return result;
+}
+
+// MARK: Scrolling and root-view geometry (N1): the bodies of Element::scrollIntoView (both forms), scrollIntoViewIfNeeded,
+// scrollIntoViewIfNotVisible, the box part of Element::scrollTo, Element::boundsInRootViewSpace and Element::screenRect
+// after the layout updates the DOM members keep running first.
+
+static ScrollAlignment NODELETE toScrollAlignmentForInlineDirection(std::optional<ScrollLogicalPosition> position, WritingMode writingMode)
+{
+    switch (position.value_or(ScrollLogicalPosition::Nearest)) {
+    case ScrollLogicalPosition::Start: {
+        switch (writingMode.blockDirection()) {
+        case FlowDirection::TopToBottom:
+        case FlowDirection::BottomToTop: {
+            return writingMode.isInlineLeftToRight() ? ScrollAlignment::alignLeftAlways : ScrollAlignment::alignRightAlways;
+        }
+        case FlowDirection::LeftToRight:
+        case FlowDirection::RightToLeft: {
+            return writingMode.isInlineTopToBottom() ? ScrollAlignment::alignTopAlways : ScrollAlignment::alignBottomAlways;
+        }
+        default:
+            ASSERT_NOT_REACHED();
+            return ScrollAlignment::alignLeftAlways;
+        }
+    }
+    case ScrollLogicalPosition::Center:
+        return ScrollAlignment::alignCenterAlways;
+    case ScrollLogicalPosition::End: {
+        switch (writingMode.blockDirection()) {
+        case FlowDirection::TopToBottom:
+        case FlowDirection::BottomToTop: {
+            return writingMode.isInlineLeftToRight() ? ScrollAlignment::alignRightAlways : ScrollAlignment::alignLeftAlways;
+        }
+        case FlowDirection::LeftToRight:
+        case FlowDirection::RightToLeft: {
+            return writingMode.isInlineTopToBottom() ? ScrollAlignment::alignBottomAlways : ScrollAlignment::alignTopAlways;
+        }
+        default:
+            ASSERT_NOT_REACHED();
+            return ScrollAlignment::alignRightAlways;
+        }
+    }
+    case ScrollLogicalPosition::Nearest:
+        return ScrollAlignment::alignToEdgeIfNeeded;
+    default:
+        ASSERT_NOT_REACHED();
+        return ScrollAlignment::alignToEdgeIfNeeded;
+    }
+}
+
+static ScrollAlignment NODELETE toScrollAlignmentForBlockDirection(std::optional<ScrollLogicalPosition> position, WritingMode writingMode)
+{
+    switch (position.value_or(ScrollLogicalPosition::Start)) {
+    case ScrollLogicalPosition::Start: {
+        switch (writingMode.blockDirection()) {
+        case FlowDirection::TopToBottom:
+            return ScrollAlignment::alignTopAlways;
+        case FlowDirection::BottomToTop:
+            return ScrollAlignment::alignBottomAlways;
+        case FlowDirection::LeftToRight:
+            return ScrollAlignment::alignLeftAlways;
+        case FlowDirection::RightToLeft:
+            return ScrollAlignment::alignRightAlways;
+        default:
+            ASSERT_NOT_REACHED();
+            return ScrollAlignment::alignTopAlways;
+        }
+    }
+    case ScrollLogicalPosition::Center:
+        return ScrollAlignment::alignCenterAlways;
+    case ScrollLogicalPosition::End: {
+        switch (writingMode.blockDirection()) {
+        case FlowDirection::TopToBottom:
+            return ScrollAlignment::alignBottomAlways;
+        case FlowDirection::BottomToTop:
+            return ScrollAlignment::alignTopAlways;
+        case FlowDirection::LeftToRight:
+            return ScrollAlignment::alignRightAlways;
+        case FlowDirection::RightToLeft:
+            return ScrollAlignment::alignLeftAlways;
+        default:
+            ASSERT_NOT_REACHED();
+            return ScrollAlignment::alignBottomAlways;
+        }
+    }
+    case ScrollLogicalPosition::Nearest:
+        return ScrollAlignment::alignToEdgeIfNeeded;
+    default:
+        ASSERT_NOT_REACHED();
+        return ScrollAlignment::alignToEdgeIfNeeded;
+    }
+}
+
+static std::optional<std::pair<SingleThreadWeakPtr<RenderElement>, LayoutRect>> listBoxElementScrollIntoView(const Element& element)
+{
+    RefPtr selectElement = owningSelectElement(element);
+    if (!selectElement)
+        return std::nullopt;
+
+    CheckedPtr renderListBox = dynamicDowncast<RenderListBox>(selectElement->renderer());
+    if (!renderListBox)
+        return std::nullopt;
+    
+    auto itemIndex = selectElement->listItems().find(&element);
+    if (itemIndex != notFound)
+        renderListBox->scrollToRevealElementAtListIndex(itemIndex);
+    else
+        itemIndex = 0;
+
+    auto itemLocalRect = renderListBox->itemBoundingBoxRect({ }, itemIndex);
+    return std::pair<SingleThreadWeakPtr<RenderElement>, LayoutRect> { renderListBox.get(), itemLocalRect };
+}
+
+void RenderDOMServices::scrollIntoViewWithOptions(Element& element, Variant<bool, ScrollIntoViewOptions>&& arg)
+{
+    SingleThreadWeakPtr<RenderElement> renderer;
+    bool insideFixed = false;
+    LayoutRect absoluteBounds;
+
+    if (auto listBoxScrollResult = listBoxElementScrollIntoView(element)) {
+        renderer = WTF::move(listBoxScrollResult->first);
+        absoluteBounds = listBoxScrollResult->second;
+
+        auto listBoxAbsoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
+        absoluteBounds.moveBy(listBoxAbsoluteBounds.location());
+    } else {
+        renderer = element.renderer();
+        if (!renderer)
+            return;
+
+        absoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
+    }
+
+    auto options = WTF::switchOn(arg,
+        [&](bool boolArg) -> ScrollIntoViewOptions {
+            ScrollIntoViewOptions options;
+            // The legacy boolean argument explicitly requests top (true) or bottom (false) alignment,
+            // so treat the block axis as author-specified (not eligible for scroll-snap adjustment).
+            options.blockPosition = boolArg ? ScrollLogicalPosition::Start : ScrollLogicalPosition::End;
+            return options;
+        },
+        [](ScrollIntoViewOptions options) -> ScrollIntoViewOptions {
+            return options;
+        }
+    );
+
+    auto writingMode = renderer->writingMode();
+    auto alignX = toScrollAlignmentForInlineDirection(options.inlinePosition, writingMode);
+    auto alignY = toScrollAlignmentForBlockDirection(options.blockPosition, writingMode);
+    alignX.disableLegacyHorizontalVisibilityThreshold();
+
+    bool isHorizontal = writingMode.isHorizontal();
+    auto physicalAlignX = isHorizontal ? alignX : alignY;
+    auto physicalAlignY = isHorizontal ? alignY : alignX;
+
+    // Honor the target's scroll-snap-align even when the scroll container has scroll-snap-type: none, but only
+    // for an axis whose alignment the author did not explicitly specify. https://drafts.csswg.org/cssom-view/#determine-the-scroll-into-view-position
+    bool blockSpecified = options.blockPosition.has_value();
+    bool inlineSpecified = options.inlinePosition.has_value();
+    bool adjustX = isHorizontal ? !inlineSpecified : !blockSpecified;
+    bool adjustY = isHorizontal ? !blockSpecified : !inlineSpecified;
+    adjustScrollAlignmentForScrollSnapAlign(*renderer, adjustX ? &physicalAlignX : nullptr, adjustY ? &physicalAlignY : nullptr);
+
+    auto visibleOptions = ScrollRectToVisibleOptions {
+        .revealMode = SelectionRevealMode::Reveal,
+        .alignX = physicalAlignX,
+        .alignY = physicalAlignY,
+        .behavior = options.behavior,
+        .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
+    };
+    if (auto* interaction = element.document().interaction())
+        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, visibleOptions);
+}
+
+void RenderDOMServices::scrollIntoViewAligned(Element& element, bool alignToTop)
+{
+    CheckedPtr renderer = element.renderer();
+    if (!renderer)
+        return;
+
+    bool insideFixed;
+    LayoutRect absoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
+
+    // Align to the top / bottom and to the closest edge.
+    auto alignX = ScrollAlignment::alignToEdgeIfNeeded;
+    alignX.disableLegacyHorizontalVisibilityThreshold();
+
+    auto options = ScrollRectToVisibleOptions {
+        .revealMode = SelectionRevealMode::Reveal,
+        .alignX = alignX,
+        .alignY = alignToTop ? ScrollAlignment::alignTopAlways : ScrollAlignment::alignBottomAlways,
+        .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
+    };
+
+    if (auto* interaction = element.document().interaction())
+        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+}
+
+void RenderDOMServices::scrollIntoViewIfNeeded(Element& element, bool centerIfNeeded)
+{
+    CheckedPtr renderer = element.renderer();
+    if (!renderer)
+        return;
+
+    bool insideFixed;
+    LayoutRect absoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
+
+    auto alignX = centerIfNeeded ? ScrollAlignment::alignCenterIfNeeded : ScrollAlignment::alignToEdgeIfNeeded;
+    alignX.disableLegacyHorizontalVisibilityThreshold();
+
+    auto options = ScrollRectToVisibleOptions {
+        .revealMode = SelectionRevealMode::Reveal,
+        .alignX = alignX,
+        .alignY = centerIfNeeded ? ScrollAlignment::alignCenterIfNeeded : ScrollAlignment::alignToEdgeIfNeeded,
+        .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
+    };
+    if (auto* interaction = element.document().interaction())
+        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+}
+
+void RenderDOMServices::scrollIntoViewIfNotVisible(Element& element, bool centerIfNotVisible, AllowScrollingOverflowHidden allowScrollingOverflowHidden)
+{
+    CheckedPtr renderer = element.renderer();
+    if (!renderer)
+        return;
+
+    bool insideFixed;
+    LayoutRect absoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
+    auto align = centerIfNotVisible ? ScrollAlignment::alignCenterIfNotVisible : ScrollAlignment::alignToEdgeIfNotVisible;
+    auto options = ScrollRectToVisibleOptions {
+        .revealMode = SelectionRevealMode::Reveal,
+        .alignX = align,
+        .alignY = align,
+        .allowScrollingOverflowHidden = allowScrollingOverflowHidden,
+        .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
+    };
+
+    if (auto* interaction = element.document().interaction())
+        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+}
+
+// The part of Element::scrollTo after its scrolling-element check.
+void RenderDOMServices::scrollBoxTo(Element& element, const ScrollToOptions& options, ScrollClamping clamping, ScrollSnapPointSelectionMethod snapPointSelectionMethod, std::optional<FloatSize> originalScrollDelta)
+{
+    // If the element does not have any associated CSS layout box, the element has no associated scrolling box,
+    // or the element has no overflow, terminate these steps.
+    CheckedPtr renderer = element.renderBox();
+    if (!renderer)
+        return;
+
+    auto rendererCanScroll = [&] {
+        if (CheckedPtr renderTextControlSingleLine = dynamicDowncast<RenderTextControlSingleLine>(*renderer))
+            return renderTextControlSingleLine->innerTextElementHasNonVisibleOverflow();
+        return renderer->hasNonVisibleOverflow();
+    };
+    if (!rendererCanScroll())
+        return;
+
+    auto scrollToOptions = normalizeNonFiniteCoordinatesOrFallBackTo(options,
+        Style::adjustForAbsoluteZoom(renderer->scrollLeft(), *renderer),
+        Style::adjustForAbsoluteZoom(renderer->scrollTop(), *renderer)
+    );
+    IntPoint scrollPosition(
+        clampTo<int>(scrollToOptions.left.value() * renderer->style().usedZoom()),
+        clampTo<int>(scrollToOptions.top.value() * renderer->style().usedZoom())
+    );
+
+    auto animated = useSmoothScrolling(scrollToOptions.behavior, &element) ? ScrollIsAnimated::Yes : ScrollIsAnimated::No;
+    if (animated == ScrollIsAnimated::Yes)
+        element.setHasEverHadSmoothScroll(true);
+
+    auto scrollPositionChangeOptions = ScrollPositionChangeOptions::createProgrammaticWithOptions(clamping, animated, snapPointSelectionMethod, originalScrollDelta);
+    renderer->setScrollPosition(scrollPosition, scrollPositionChangeOptions);
+}
+
+// The part of Element::boundsInRootViewSpace after its layout update.
+IntRect RenderDOMServices::boundsInRootViewSpace(Element& element)
+{
+    Ref document = element.document();
+    RefPtr view = document->frameView();
+    if (!view)
+        return IntRect();
+
+    Vector<FloatQuad> quads;
+
+    if (auto svgBox = element.svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry)) {
+        if (auto localRect = *svgBox)
+            quads.append(protect(element.renderer())->localToAbsoluteQuad(*localRect));
+    } else if (shouldObtainBoundsFromBoxModel(&element)) {
+        // Get the bounding rectangle from the box model.
+        protect(element.renderer())->absoluteQuads(quads);
+    }
+
+    return view->contentsToRootView(enclosingIntRect(unitedBoundingBoxes(quads)));
+}
+
+IntRect RenderDOMServices::screenRect(const Element& element) const
+{
+    if (CheckedPtr renderer = element.renderer())
+        return protect(element.document().frameView())->contentsToScreen(renderer->absoluteBoundingBoxRect());
+    return IntRect();
 }
 
 // MARK: Hit testing (TreeScope::nodeFromPoint(), TreeScope::elementsFromPoint(), Document::caretPositionFromPoint()).

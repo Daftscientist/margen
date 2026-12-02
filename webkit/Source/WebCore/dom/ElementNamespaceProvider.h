@@ -26,6 +26,10 @@ public:
     virtual std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) = 0;
     virtual std::unique_ptr<TreeScopeExtension> createTreeScopeExtension(TreeScope&) = 0;
 
+    // P0b (N1): the SVG clause of Element::childShouldCreateRenderer. `child` is an element of this namespace whose
+    // parent is not: only a valid <svg> root gets a renderer there (SVGSVGElement && isValid()).
+    virtual bool childShouldCreateRendererUnderForeignParent(const Element& child) = 0;
+
 protected:
     ~ElementNamespaceProvider() = default;
 };

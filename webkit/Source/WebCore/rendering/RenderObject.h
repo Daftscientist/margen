@@ -129,6 +129,7 @@ public:
     void setNeedsLayoutAndInvalidateLogicalWidths() final; // RenderObject::setNeedsLayoutAndInvalidateContentLogicalWidths()
     bool isContentSkipped() const final; // RenderObject::isSkippedContent()
     const Style::ComputedStyle& computedStyle() const final; // RenderObject::style()
+    bool mayRepaintInsideViewport(const IntRect* visibleRect) const final; // RenderElement::mayCauseRepaintInsideViewport (P0b, N1)
 
 protected:
     ~RenderObjectHandle() = default;

@@ -31,6 +31,7 @@ public:
     virtual bool shouldHaveSpinButton(const HTMLInputElement&) const = 0;
     virtual bool shouldHaveCapsLockIndicator(const HTMLInputElement&) const = 0;
     virtual bool supportsMeter(StyleAppearance) const = 0;
+    virtual bool supportsHover() const = 0; // P0b (N1): Element::setHovered repaints a themed control only if the theme draws hover
 
     virtual bool popsMenuByArrowKeys() const = 0;
     virtual bool popsMenuBySpaceOrReturn() const = 0;

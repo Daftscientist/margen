@@ -2,7 +2,9 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include <WebCore/ResolveComputedStyleMode.h>
 #include <memory>
+#include <optional>
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -12,13 +14,16 @@ class Document;
 class DocumentExtension;
 class DocumentStyleSheets;
 class DocumentUpdateDriver;
+class Element;
 class FontSelector;
+class Node;
 class ShadowRoot;
 class StyleInvalidationClient;
 class TreeScopeStyleSheets;
 
 namespace Style {
 class ComputedStyle;
+struct PseudoElementIdentifier;
 }
 
 // G3 D1: the style layer as the DOM sees it (IS implements it in style/StyleDOMServices.cpp).
@@ -34,6 +39,16 @@ public:
     virtual std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) = 0;
     virtual TreeScopeStyleSheets& documentStyleSheets(Document&) = 0;
     virtual DocumentStyleSheets& documentStyleSheetSet(Document&) = 0;
+
+    // P0b (N1): Style::Scope::forNode(node), the stylesheet collection that owns `node` (its shadow root's, or the
+    // document's). N2 replaces the call sites with node.treeScope().styleSheets() when TreeScope holds the interface.
+    virtual const TreeScopeStyleSheets& styleSheetsForNode(const Node&) = 0;
+
+    // P0b (N1): the bodies of Element::resolveComputedStyle and Element::resolvePseudoElementStyle (the style
+    // resolution that fills ElementRareData's computed style and a style's pseudo-element styles). With no style
+    // layer there is no style: the first returns null and the second is unreachable (it needs a parent style).
+    virtual const Style::ComputedStyle* resolveComputedStyle(Element&, ResolveComputedStyleMode) = 0;
+    virtual const Style::ComputedStyle& resolvePseudoElementStyle(Element&, const Style::PseudoElementIdentifier&) = 0;
 
     // D6: style invalidation behind the dom RAII scopes.
     virtual StyleInvalidationClient& invalidation() = 0;

@@ -88,6 +88,7 @@ public:
     Token beginIdChange(Ref<Element>&&, const AtomString&, const AtomString&) final { return 0; }
     Token beginChildChange(ContainerNode&, const ContainerNode::ChildChange&) final { return 0; }
     void invalidateAfterFinishedParsingChildren(Element&) final { }
+    void invalidateShadowParts(ShadowRoot&) final { }
     void end(Token) final { }
 };
 
@@ -115,6 +116,7 @@ public:
     bool isUsedUserSelectNone(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUserDragElement(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isTouchActionAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isTextCombineNone(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isTextOverflowEllipsis(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isCursorTypePointer(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
@@ -154,6 +156,9 @@ public:
     std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) final { return makeUnique<NullTreeScopeStyleSheets>(); }
     TreeScopeStyleSheets& documentStyleSheets(Document&) final { return m_documentStyleSheets; }
     DocumentStyleSheets& documentStyleSheetSet(Document&) final { return m_documentStyleSheetSet; }
+    const TreeScopeStyleSheets& styleSheetsForNode(const Node&) final { return m_documentStyleSheets; }
+    const Style::ComputedStyle* resolveComputedStyle(Element&, ResolveComputedStyleMode) final { return nullptr; }
+    const Style::ComputedStyle& resolvePseudoElementStyle(Element&, const Style::PseudoElementIdentifier&) final { RELEASE_ASSERT_NOT_REACHED(); }
     StyleInvalidationClient& invalidation() final { return m_invalidation; }
     const ComputedStyleFacts& facts() const final { return m_facts; }
     void destroyComputedStyle(Style::ComputedStyle* style) final { RELEASE_ASSERT(!style); }
@@ -203,6 +208,13 @@ public:
     Ref<DOMRect> boundingClientRect(const Range&) final { return DOMRect::create(); }
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
+    void scrollIntoViewWithOptions(Element&, Variant<bool, ScrollIntoViewOptions>&&) final { }
+    void scrollIntoViewAligned(Element&, bool) final { }
+    void scrollIntoViewIfNeeded(Element&, bool) final { }
+    void scrollIntoViewIfNotVisible(Element&, bool, AllowScrollingOverflowHidden) final { }
+    void scrollBoxTo(Element&, const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize>) final { }
+    IntRect boundsInRootViewSpace(Element&) final { return { }; }
+    IntRect screenRect(const Element&) const final { return { }; }
 };
 
 // RenderTheme's base-class answers, which are what a page without a platform theme gets: the constants of
@@ -212,6 +224,7 @@ public:
     bool shouldHaveSpinButton(const HTMLInputElement& input) const final { return FormControlThemeBase::shouldHaveSpinButton(input); }
     bool shouldHaveCapsLockIndicator(const HTMLInputElement&) const final { return false; }
     bool supportsMeter(StyleAppearance) const final { return false; }
+    bool supportsHover() const final { return false; }
     bool popsMenuByArrowKeys() const final { return false; }
     bool popsMenuBySpaceOrReturn() const final { return false; }
     // A style layer can be registered without a render layer, so these two do receive computed styles: they
@@ -238,6 +251,7 @@ public:
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
+    RendererHandle* rendererHandle(const Node&) final { return nullptr; }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
     FormControlTheme& formControlTheme() final { return m_formControlTheme; }
     void tearDownRenderers(Element&) final { }
