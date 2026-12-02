@@ -23,17 +23,9 @@
 #include "Text.h"
 
 #include "Event.h"
-#include "RenderCombineText.h"
-#include "RenderSVGInlineText.h"
-#include "RenderText.h"
-#include "SVGElementInlines.h"
-#include "SVGNames.h"
 #include "ScopedEventQueue.h"
 #include "SerializedNode.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleResolver.h"
-#include "StyleUpdate.h"
 #include "DocumentEditing.h"
 #include "TextNodeTraversal.h"
 #include <wtf/CheckedArithmetic.h>
@@ -160,31 +152,6 @@ Ref<Node> Text::cloneNodeInternal(Document& document, CloningOperation, CustomEl
 SerializedNode Text::serializeNode(CloningOperation) const
 {
     return { SerializedNode::Text { data() } };
-}
-
-static bool NODELETE isSVGShadowText(const Text& text)
-{
-    ASSERT(text.parentNode());
-    auto* parentShadowRoot = dynamicDowncast<ShadowRoot>(*text.parentNode());
-    return parentShadowRoot && parentShadowRoot->host()->hasTagName(SVGNames::trefTag);
-}
-
-static bool NODELETE isSVGText(const Text& text)
-{
-    ASSERT(text.parentNode());
-    auto* parentElement = dynamicDowncast<SVGElement>(*text.parentNode());
-    return parentElement && !parentElement->hasTagName(SVGNames::foreignObjectTag);
-}
-
-RenderPtr<RenderText> Text::createTextRenderer(const Style::ComputedStyle& style)
-{
-    if (isSVGText(*this) || isSVGShadowText(*this))
-        return createRenderer<RenderSVGInlineText>(*this, data());
-
-    if (style.textCombine() != TextCombine::None)
-        return createRenderer<RenderCombineText>(*this, data());
-
-    return createRenderer<RenderText>(RenderObject::Type::Text, *this, data());
 }
 
 Ref<Text> Text::virtualCreate(String&& data)

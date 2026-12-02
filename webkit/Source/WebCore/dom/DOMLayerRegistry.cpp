@@ -206,6 +206,13 @@ public:
     std::optional<BoundaryPoint> caretPositionFromPoint(Document&, const LayoutPoint&, HitTestSource) final { return std::nullopt; }
     Ref<DOMRectList> clientRects(const Range&) final { return DOMRectList::create(); }
     Ref<DOMRect> boundingClientRect(const Range&) final { return DOMRect::create(); }
+    Ref<DOMRect> boundingClientRect(const SimpleRange&) final { return DOMRect::create(); }
+    LayoutRect absoluteBoundingRect(Node&, bool* isReplaced) final
+    {
+        *isReplaced = false;
+        return { };
+    }
+    MouseEventRelativeLocation mouseEventRelativeLocation(Node&, const DoublePoint&, float, const MouseEventRelativeLocation& defaults) final { return defaults; }
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
     void scrollIntoViewWithOptions(Element&, Variant<bool, ScrollIntoViewOptions>&&) final { }

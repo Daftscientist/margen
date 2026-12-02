@@ -591,6 +591,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/StaticRange.h
     dom/StyleChangeInvalidation.h
     dom/StyleInvalidationClient.h
+    dom/StyleValidity.h
     dom/StyledElement.h
     dom/TaskSource.h
     dom/Text.h
@@ -1975,7 +1976,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleTheme.h
     style/StyleTreeResolver.h
     style/StyleUsedValueInputs.h
-    style/StyleValidity.h
     style/Styleable.h
 
     style/calc/StyleCalculationTree.h

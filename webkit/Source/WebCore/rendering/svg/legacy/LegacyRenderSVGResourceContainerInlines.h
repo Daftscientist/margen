@@ -26,6 +26,7 @@
 #pragma once
 
 #include "LegacyRenderSVGResourceContainer.h"
+#include "SVGDOMNamespace.h"
 #include "TreeScope.h"
 
 namespace WebCore {
@@ -35,7 +36,7 @@ inline LegacyRenderSVGResourceContainer* getRenderSVGResourceContainerById(TreeS
     if (id.isEmpty())
         return nullptr;
 
-    if (LegacyRenderSVGResourceContainer* renderResource = treeScope.lookupLegacySVGResoureById(id))
+    if (LegacyRenderSVGResourceContainer* renderResource = svgTreeScopeExtension(treeScope).lookupLegacySVGResoureById(id))
         return renderResource;
 
     return nullptr;

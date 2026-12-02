@@ -33,6 +33,7 @@
 #include "Document.h"
 #include "DocumentPage.h"
 #include "Frame.h"
+#include "FrameViewHost.h"
 #include "FrameLoader.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
@@ -68,11 +69,43 @@ Document* DOMWindow::eventDocument() const
     return window ? window->document() : nullptr;
 }
 
-LocalFrameViewBase* DOMWindow::eventFrameView() const
+static LocalFrameViewBase* eventFrameViewOf(const DOMWindow& domWindow)
 {
-    auto* window = dynamicDowncast<LocalDOMWindow>(*this);
+    auto* window = dynamicDowncast<LocalDOMWindow>(domWindow);
     auto* frame = window ? window->frame() : nullptr;
     return frame ? frame->view() : nullptr;
+}
+
+bool DOMWindow::hasEventFrameView() const
+{
+    return !!eventFrameViewOf(*this);
+}
+
+DoublePoint DOMWindow::windowToDocumentPoint(const DoublePoint& windowLocation) const
+{
+    RefPtr frameView = eventFrameViewOf(*this);
+    DoublePoint absolutePoint = frameView->windowToContents(windowLocation);
+    return frameView->host().absoluteToDocumentPoint(absolutePoint);
+}
+
+DoublePoint DOMWindow::documentToClientPoint(const DoublePoint& pagePoint) const
+{
+    return eventFrameViewOf(*this)->host().documentToClientPoint(pagePoint);
+}
+
+DoubleSize DOMWindow::documentToClientOffset() const
+{
+    return eventFrameViewOf(*this)->documentToClientOffset();
+}
+
+float DOMWindow::documentToAbsoluteScaleFactor() const
+{
+    return eventFrameViewOf(*this)->host().documentToAbsoluteScaleFactor();
+}
+
+DoublePoint DOMWindow::contentsToRootView(const DoublePoint& contentsPoint) const
+{
+    return eventFrameViewOf(*this)->contentsToRootView(contentsPoint);
 }
 
 bool DOMWindow::closed() const

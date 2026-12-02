@@ -36,7 +36,24 @@
 #include "ComputedStyleFacts.h"
 #include "ComputedStyleHandle.h"
 #include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "DOMStyleLayer.h"
+#include "DOMRect.h"
+#include "DOMRectList.h"
+#include "DocumentLayoutQueries.h"
+#include "EventNames.h"
+#include "MouseEvent.h"
+#include "MouseEventInit.h"
+#include "RenderBoxModelObjectInlines.h"
+#include "RenderCombineText.h"
+#include "RenderLayer.h"
+#include "RenderSVGInlineText.h"
+#include "RendererHandle.h"
+#include "SVGDOMNamespace.h"
+#include "SimpleRange.h"
+#include "WindowServices.h"
+#include <WebCore/LocalFrameViewBase.h>
+#include <WebCore/Range.h>
 #include "DocumentInlines.h"
 #include "ElementData.h"
 #include "ElementInlines.h"
@@ -615,11 +632,198 @@ static void checkSVGLayoutBoundingBoxes(Margen::Engine& engine, bool lbse)
     std::puts("SV plumbing PASS: both svgLayoutBoundingBox queries match their guards (legacy engine); the <tspan> difference is explicit");
 }
 
+
+// G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events reach the render and style layers through the dom
+// interfaces (RendererHandle, DOMRenderLayer, DocumentLayoutQueries, EventView, TreeScope extensions). Every expectation is computed
+// from the render tree and the frame view directly, which stay the parity oracle.
+static void checkNodeLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-node-layer";
+    auto page = engine.createPage("g3-node-layer", 400, 300);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0">
+        <div id="box" style="width:100px;height:50px;margin:10px;border:2px solid;padding:3px">text<span id="inner">in</span></div>
+        <div id="edit" contenteditable="true">ed</div>
+        <div id="nosel" style="-webkit-user-select:none;-webkit-user-drag:element">n</div>
+        <div id="none" style="display:none"><i id="ni">x</i></div>
+        <span id="combine" style="-webkit-text-combine:horizontal">12</span>
+        <div id="host"><b id="slotted" slot="s1">slotted</b></div>
+        <svg width="100" height="100"><text id="svgtext" x="5" y="20">svg</text><defs><rect id="r" width="10" height="10"/></defs><use id="u" href="#r"/></svg>)HTML", url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        // The document owns the element for the rest of the check; return it without the local RefPtr.
+        Element* raw = result.get();
+        return *raw;
+    };
+
+    // Node::m_renderer is a RendererHandle*: renderer() converts it back without the complete type, which is the same address
+    // because RenderObject derives from RendererHandle first (rendering/RenderObject.h, RenderObjectHandle).
+    auto& box = element("box");
+    auto& inner = element("inner");
+    RefPtr boxText = box.firstChild();
+    CHECK(box.renderer() && inner.renderer() && boxText && boxText->renderer() && document->renderView());
+    for (Node* node : { static_cast<Node*>(&box), static_cast<Node*>(&inner), boxText.get(), static_cast<Node*>(document.get()) }) {
+        CHECK(node->rendererHandle() == static_cast<RendererHandle*>(node->renderer()));
+        CHECK(static_cast<void*>(node->rendererHandle()) == static_cast<void*>(node->renderer()));
+    }
+    CHECK(box.renderStyle() == &box.renderer()->style());
+    CHECK(&box.rendererHandle()->computedStyle() == &box.renderer()->style());
+    CHECK(!element("none").renderer() && !element("none").rendererHandle() && !element("none").renderStyle());
+
+    // Editability and selection start read the style facts.
+    CHECK(element("edit").isContentEditable() && element("edit").isContentRichlyEditable());
+    CHECK(!box.isContentEditable());
+    CHECK(element("edit").computeEditability(Node::UserSelectAllTreatment::NotEditable, Node::ShouldUpdateStyle::DoNotUpdate) == Node::Editability::CanEditRichly);
+    CHECK(box.computeEditability(Node::UserSelectAllTreatment::NotEditable, Node::ShouldUpdateStyle::DoNotUpdate) == Node::Editability::ReadOnly);
+    CHECK(box.canStartSelection() && element("edit").canStartSelection());
+    {
+        auto& nosel = element("nosel");
+        CHECK(nosel.renderer());
+        const auto& style = nosel.renderer()->style();
+        bool expected = !(style.userDrag() == UserDrag::Element && style.usedUserSelect() == UserSelect::None);
+        CHECK(nosel.canStartSelection() == expected);
+        CHECK(!expected);
+    }
+
+    // Node::absoluteBoundingRect, convertToPage and convertFromPage.
+    {
+        bool isReplaced = true;
+        auto rect = box.absoluteBoundingRect(&isReplaced);
+        CHECK(!isReplaced);
+        CHECK(rect == LayoutRect(box.renderer()->absoluteBoundingBoxRect()));
+        CHECK(rect.width() > 0 && rect.height() > 0);
+        isReplaced = true;
+        CHECK(inner.absoluteBoundingRect(&isReplaced) == rect);
+        CHECK(!isReplaced);
+        isReplaced = true;
+        CHECK(element("none").absoluteBoundingRect(&isReplaced) == LayoutRect { });
+        CHECK(!isReplaced);
+        FloatPoint p(3, 4);
+        CHECK(inner.convertToPage(p) == inner.renderer()->localToAbsolute(p, MapCoordinatesMode::UseTransforms));
+        CHECK(inner.convertFromPage(p) == inner.renderer()->absoluteToLocal(p, MapCoordinatesMode::UseTransforms));
+        CHECK(element("ni").convertToPage(p) == element("none").convertToPage(p));
+        CHECK(element("ni").convertFromPage(p) == element("none").convertFromPage(p));
+    }
+
+    // Text renderers are created by the render layer's factory for the text kinds.
+    {
+        auto textRenderer = [&](const char* id) { RefPtr text = element(id).firstChild(); CHECK(text && text->renderer()); return text->renderer(); };
+        CHECK(!is<RenderSVGInlineText>(boxText->renderer()) && !is<RenderCombineText>(boxText->renderer()));
+        CHECK(is<RenderSVGInlineText>(*textRenderer("svgtext")));
+        CHECK(is<RenderCombineText>(*textRenderer("combine")));
+    }
+
+    // Style scopes: Style::Scope::forNode(node) is node.treeScope().styleSheets().
+    CHECK(&document->treeScope().styleSheets() == static_cast<TreeScopeStyleSheets*>(&document->styleScope()));
+    CHECK(&box.treeScope().styleSheets() == &document->treeScope().styleSheets());
+    CHECK(&Style::Scope::forNode(box) == &document->styleScope());
+
+    // The SVG resources of a tree scope are its SVG extension, created by the SVG namespace provider on first use.
+    {
+        auto& use = downcast<SVGElement>(element("u"));
+        auto& extension = svgTreeScopeExtension(document->treeScope());
+        CHECK(&svgTreeScopeExtension(*document) == &extension);
+        CHECK(document->extension(TreeScopeExtensionSlot::SVG) == &extension);
+        auto id = AtomString("g3-n2-pending"_s);
+        CHECK(!extension.isIdOfPendingSVGResource(id));
+        extension.addPendingSVGResource(id, use);
+        CHECK(extension.isIdOfPendingSVGResource(id) && extension.isPendingSVGResource(use, id) && use.hasPendingResources());
+        auto pending = extension.removePendingSVGResource(id);
+        CHECK(pending.contains(use));
+        extension.clearHasPendingSVGResourcesIfPossible(use);
+        CHECK(!use.hasPendingResources() && !extension.isIdOfPendingSVGResource(id));
+    }
+
+    // Hit testing and ranges go through DocumentLayoutQueries.
+    {
+        auto rect = box.boundingClientRect();
+        auto point = FloatPoint(rect.x() + 1, rect.y() + 1);
+        CHECK(document->elementFromPoint(point.x(), point.y()) == &box);
+        auto elements = document->elementsFromPoint(point.x(), point.y());
+        CHECK(!elements.isEmpty() && elements.first().ptr() == &box && elements.last().ptr() == document->documentElement());
+        CHECK(!document->elementFromPoint(-5000, -5000));
+        auto range = WebCore::Range::create(*document);
+        CHECK(!range->selectNodeContents(box).hasException());
+        auto rects = range->getClientRects();
+        CHECK(rects->length() > 0);
+        auto bounding = range->getBoundingClientRect();
+        CHECK(bounding->width() > 0 && bounding->height() > 0);
+        CHECK(WebCore::Range::boundingClientRect(makeSimpleRange(range)).get().toFloatRect() == bounding->toFloatRect());
+    }
+
+    // Mouse events: the event's frame-view conversions are the window's (EventView), the target-relative part is the render layer's.
+    {
+        auto& eventView = document->windowServices()->eventView();
+        auto* view = document->frameView();
+        CHECK(view && eventView.hasEventFrameView());
+        DoublePoint p(12.5, 7.25);
+        CHECK(eventView.windowToDocumentPoint(p) == view->host().absoluteToDocumentPoint(view->windowToContents(p)));
+        CHECK(eventView.documentToClientPoint(p) == view->host().documentToClientPoint(p));
+        CHECK(eventView.documentToClientOffset() == DoubleSize(view->documentToClientOffset()));
+        CHECK(eventView.documentToAbsoluteScaleFactor() == view->host().documentToAbsoluteScaleFactor());
+        CHECK(eventView.contentsToRootView(p) == view->contentsToRootView(p));
+
+        auto rect = box.boundingClientRect();
+        MouseEventInit init;
+        init.clientX = rect.x() + 12;
+        init.clientY = rect.y() + 9;
+        Ref event = MouseEvent::create(eventNames().clickEvent, init);
+        event->setTarget(RefPtr<EventTarget> { &box });
+        auto absolute = event->absoluteLocation();
+        auto local = box.renderer()->absoluteToLocal(absolute, MapCoordinatesMode::UseTransforms);
+        auto* boxModel = box.renderBoxModelObject();
+        CHECK(boxModel);
+        CHECK(event->offsetX() == std::round(local.x() - boxModel->borderLeft()));
+        CHECK(event->offsetY() == std::round(local.y() - boxModel->borderTop()));
+        auto* layer = box.renderer()->enclosingLayer();
+        while (layer && !layer->isSelfPaintingLayer())
+            layer = layer->parent();
+        CHECK(layer);
+        auto layerPosition = layer->renderer().localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms);
+        auto layerInAbsoluteCoords = absolute;
+        layerInAbsoluteCoords.moveBy(-layerPosition);
+        auto layerLocation = LayoutPoint(layerInAbsoluteCoords.scaled(1 / view->host().documentToAbsoluteScaleFactor()));
+        CHECK(event->layerX() == layerLocation.x().toInt() && event->layerY() == layerLocation.y().toInt());
+    }
+
+    // Mutation tears the renderers down through DOMRenderLayer: a removed text node, a removed subtree, a slot change.
+    {
+        auto& host = element("host");
+        auto& slotted = element("slotted");
+        ShadowRootInit shadowRootInit { };
+        shadowRootInit.mode = ShadowRootMode::Open;
+        auto shadowRoot = host.attachShadow(shadowRootInit);
+        CHECK(!shadowRoot.hasException());
+        Ref<ShadowRoot> root = shadowRoot.releaseReturnValue();
+        CHECK(!root->setInnerHTML(String::fromUTF8("<slot name='s1'></slot><slot name='s2'></slot>")).hasException());
+        page->layout();
+        CHECK(slotted.renderer());
+        slotted.setAttribute(HTMLNames::slotAttr, "s2"_s);
+        CHECK(!slotted.renderer());
+        page->layout();
+        CHECK(slotted.renderer());
+
+        CHECK(!box.removeChild(*boxText).hasException());
+        CHECK(!boxText->renderer());
+        CHECK(box.renderer() && inner.renderer());
+        RefPtr body = document->body();
+        CHECK(body && !body->removeChild(box).hasException());
+        CHECK(!box.renderer() && !inner.renderer());
+    }
+    std::puts("N2 plumbing PASS: renderer handle layout, facts, layout queries, tree-scope extension, event coordinates, teardown");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
     CHECK(engine);
     checkStyleLayer(*engine);
+    checkNodeLayer(*engine);
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
     auto page = engine->createPage("g1-plumbing", 320, 240);

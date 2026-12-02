@@ -462,6 +462,7 @@ dom/StringCallback.h
 dom/StyleChangeInvalidation.cpp
 dom/StyleChangeInvalidation.h
 dom/StyleInvalidationClient.h
+dom/StyleValidity.h
 dom/StyledElement.cpp
 dom/StyledElement.h
 dom/SubscribeOptions.h

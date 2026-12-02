@@ -83,6 +83,8 @@ inline NamedNodeMap* Node::attributesMap() const
 inline void Node::setRenderer(RenderObject* renderer)
 {
     m_renderer = renderer;
+    // renderer() converts back without the complete type (see Node.h).
+    ASSERT(!renderer || reinterpret_cast<RenderObject*>(m_renderer) == renderer);
 }
 
 inline Element* Node::parentElement() const

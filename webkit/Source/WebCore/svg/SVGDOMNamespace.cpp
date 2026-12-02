@@ -202,6 +202,13 @@ public:
         auto& childElement = downcast<SVGElement>(child);
         return is<SVGSVGElement>(childElement) && childElement.isValid();
     }
+
+    // ContainerNode::rebuildSVGExtensionsElementsIfNecessary's body after its guards.
+    void rebuildElements(Document& document) final
+    {
+        if (auto* extensions = document.svgExtensionsIfExists())
+            extensions->rebuildElements();
+    }
 };
 
 } // namespace
