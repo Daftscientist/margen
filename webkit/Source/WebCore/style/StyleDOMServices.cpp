@@ -5,6 +5,7 @@
 #include "StyleDOMServices.h"
 
 #include "CSSFontSelector.h"
+#include "DOMLayerRegistry.h"
 #include "Document.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -246,6 +247,12 @@ Color StyleDOMServices::visitedDependentColorApplyingColorFilter(const Style::Co
 Color StyleDOMServices::visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle& style) const
 {
     return style.visitedDependentBackgroundColorApplyingColorFilter();
+}
+
+// G3 D1/O6: the style layer registers itself with the DOM (registerEngineDOMLayers(), crate shims).
+void registerStyleLayer()
+{
+    DOMLayerRegistry::registerStyleLayer(StyleDOMServices::singleton());
 }
 
 } // namespace WebCore
