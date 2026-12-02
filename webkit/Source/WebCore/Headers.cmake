@@ -416,6 +416,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/CrossOriginMode.h
     dom/CustomElementDefaultARIA.h
     dom/CustomElementRegistry.h
+    dom/CustomStyleKind.h
     dom/DOMAnimationLayer.h
     dom/DOMException.h
     dom/DOMHighResTimeStamp.h
@@ -1948,6 +1949,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleContainmentChecker.h
     style/StyleContainmentCheckerInlines.h
     style/StyleCustomProperty.h
+    style/StyleCustomStyleResolvers.h
+    style/StyleDOMInvalidationClient.h
+    style/StyleDOMServices.h
     style/StyleDifference.h
     style/StyleDocumentScope.h
     style/StyleImageInputs.h
