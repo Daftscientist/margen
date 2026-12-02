@@ -21,6 +21,7 @@ import pickle
 import re
 import subprocess
 import sys
+import tempfile
 import types
 
 root = Path.cwd()
@@ -99,6 +100,20 @@ for n, section in enumerate(g['node_name']):
     if m:
         node_names[n] = m[1]
 node_names = dict(zip(node_names, closure.demangle(list(node_names.values()))))
+# Preserve the historical mangled-only census independently of the strict gate.
+legacy_nodes = set(node_names)
+def section_names(graph, defined_names):
+    labels = {}
+    for n, section in enumerate(graph['node_name']):
+        suffix = re.match(r'\.(?:text|rodata|data\.rel\.ro|data|bss|tbss|tdata)\.(?:unlikely\.|hot\.|startup\.)?(.+)$', section)
+        labels[n] = suffix[1] if suffix else section
+    for symbol_id, node in graph['defs'].items():
+        labels[node] = defined_names[symbol_id]
+    return labels
+# Every graph node is an allocated ELF section, including C functions, local
+# constants, unsuffixed sections and initializer arrays. None may escape auditing
+# just because its name is not an Itanium C++ mangling.
+node_names = {**section_names(g, names), **node_names}
 idx = closure.build_dir_index(str(source / 'webkit'))
 core = source / 'webkit/Source/WebCore'
 
@@ -176,6 +191,10 @@ def object_group(node):
     return subgroup('WebCore/' + m[1]) if m and '__' not in m[1] else None
 
 def corrected(symbol, index=idx, node=None):
+    # Unqualified symbols/sections have no C++ owner. The defining object is
+    # authoritative, even if a C function happens to share a header basename.
+    if '::' not in owner_prefix(symbol) and object_group(node):
+        return object_group(node)
     group = corrected_owner(symbol, index)
     if '?' in group:
         # No class owner (a free function, or an undeclared template owner):
@@ -388,7 +407,8 @@ def iterative_seams(bad):
     error(f'stock exhausted the {SEAM_CAP}-seam cap')
 
 def seams(mode):
-    bad = {n for n in node_names if forbidden(n, mode)}
+    candidates = legacy_nodes if mode in {'stock', 'corrected'} else range(len(g['node_name']))
+    bad = {n for n in candidates if forbidden(n, mode)}
     bad_roots = sorted(set(root_nodes) & bad)
     parent = {r: None for r in root_nodes if r not in bad}
     queue = collections.deque(parent)
@@ -433,6 +453,57 @@ def seams(mode):
     print(f'G4 {mode}: {len(cuts)} seams ({data["distinct_targets"]} distinct targets); {len(unknown)} unknown-owner edges; {data["object_attributed_edges"]} object-attributed; {len(reachable_bad)} forbidden reachable sections', flush=True)
     return data
 
+# Real C ELF graph regression: a lower root reaches a scalar-returning upper
+# thunk with no subsequent C++ call. Also exercise an unsuffixed local constant
+# reached from that thunk, for which there is no exported symbol name.
+def check_c_linkage_graph():
+    global g, names, node_names, root_nodes, seen, out, legacy_nodes
+    saved = g, names, node_names, root_nodes, seen, out, legacy_nodes
+    reports = {}
+    try:
+        with tempfile.TemporaryDirectory(prefix='g4-c-linkage-') as tmp:
+            base = Path(tmp)
+            objects = []
+            fixtures = {
+                'style': 'extern int margen_render_metric(void); extern int margen_compose_metric(void); int lower_root(void) { return margen_render_metric() + margen_compose_metric(); }',
+                'rendering': 'int margen_render_metric(void) { return 7; }',
+                'stylecompose': 'static volatile const int metric = 3; int margen_compose_metric(void) { return metric; }',
+            }
+            for directory, code in fixtures.items():
+                target = base / 'WebCore.dir' / directory / 'adapter.c.o'
+                target.parent.mkdir(parents=True)
+                source_file = target.with_suffix('.c')
+                source_file.write_text(code)
+                run(['cc', '-O0', '-ffunction-sections', '-c', str(source_file), '-o', str(target)])
+                objects.append(str(target))
+            g = closure.parse_objects(objects)
+            names = {i:g['name_list'][i] for i in g['defs']}
+            node_names = section_names(g, names)
+            legacy_nodes = set()
+            root_nodes = [n for i,n in g['defs'].items() if names[i] == 'lower_root']
+            seen = set(root_nodes)
+            stack = list(root_nodes)
+            while stack:
+                for target in target_nodes(stack.pop()):
+                    if target not in seen:
+                        seen.add(target)
+                        stack.append(target)
+            out = base
+            reports = {mode:seams(mode) for mode in ['stock','core','wider']}
+            assert reports['stock']['seams'] == 0
+            assert reports['core']['seams'] == 1
+            assert reports['wider']['seams'] == 2
+            assert reports['wider']['reachable_forbidden_sections'] >= 3
+            assert {row['target'] for row in reports['wider']['edges']} == {'margen_render_metric', 'margen_compose_metric'}
+            # The volatile local data lives in an allocated data section; its
+            # section is classified through the upper object even without a def.
+            anonymous_upper = [n for n in seen if n not in g['defs'].values() and object_group(n) == 'WebCore/stylecompose']
+            assert anonymous_upper and all(forbidden(n, 'wider') for n in anonymous_upper)
+    finally:
+        g, names, node_names, root_nodes, seen, out, legacy_nodes = saved
+    dump('c-linkage-cases.json', reports)
+
+check_c_linkage_graph()
 results = {mode:seams(mode) for mode in ['stock','corrected','core','wider']}
 if a.census and results['stock']['seams'] != 498:
     error('stock classifier census did not reproduce 498 seams')
