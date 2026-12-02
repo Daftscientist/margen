@@ -6,7 +6,7 @@
 // registers it (`registerAccessibilityLayer(axtreeLayer())`); the page runtime then creates the AX sink
 // of a top document through the registry instead of constructing AXObjectCache itself.
 
-#include "AccessibilityLayer.h"
+#include <WebCore/AccessibilityLayer.h>
 
 namespace WebCore {
 

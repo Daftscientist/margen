@@ -25,7 +25,7 @@
 
 #pragma once
 #include <WebCore/AXNotificationSink.h>
-#include "AccessibilityLayer.h"
+#include <WebCore/AccessibilityLayer.h>
 #include <WebCore/EditableRootWalk.h>
 
 #include <WebCore/AXAnnouncementTypes.h>
@@ -492,7 +492,17 @@ public:
     void scheduleObjectRegionsUpdate(bool = false) final { }
 #endif
     // The interaction runtime this cache reaches (G7 S3). Set by AXAccessibilityLayer::createSink; null for a cache built directly.
-    AccessibilityRuntimeHost* runtimeHost() const { return m_runtimeHost.get(); }
+    // The host is process-lifetime (installed once by AXN1, never torn down). The two page-free operations
+    // (selectionExtendedToLineBoundary, scrollRectToVisible) are NOT reached through here: use accessibilityPageFreeOperations().
+    // TODO(G7 AXN1): until AXN1 switches PageRuntimeServicesProvider::createAXSink to accessibilityLayer(), every cache is built
+    // directly and has no host, so the assertion cannot be enabled. AXN1 flips runtimeHostIsAlwaysSet to true in the same commit
+    // (AXN1 merges before AXR1/AXR2), after which a null host is a bug in every AXR-facing use.
+    static constexpr bool runtimeHostIsAlwaysSet { false };
+    AccessibilityRuntimeHost* runtimeHost() const
+    {
+        ASSERT(!runtimeHostIsAlwaysSet || m_runtimeHost);
+        return m_runtimeHost.get();
+    }
     void setRuntimeHost(AccessibilityRuntimeHost& host) { m_runtimeHost = &host; }
     // The construction PageRuntimeServicesProvider::createAXSink performed, plus the runtime host (G7 S1). Null when accessibility is off or the document has no frame.
     static std::unique_ptr<AXObjectCache> create(Document&, AccessibilityRuntimeHost&);
