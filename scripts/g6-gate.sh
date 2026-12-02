@@ -5,7 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 case "${1:-}" in --report-only|"") ;; *) echo "usage: $0 [--report-only]" >&2; exit 2 ;; esac
-python3 - "${1:-}" <<'GATE'
+link_status=0
+python3 - "${1:-}" <<'GATE' || link_status=$?
 import collections, json, os, re, subprocess, sys
 from pathlib import Path
 SKIA = '^(non-virtual thunk to |virtual thunk to |vtable for |typeinfo (name )?for |guard variable for |construction vtable for )?((WTF::[A-Za-z]+<)?(sk_sp<|Sk[A-Z]|SkSL::|skia|skgpu::|sktext::|skcms|skif::|SkSL|Gr[A-Z]|GrGL|SkJpeg|SkPng|SkWebp)|WebCore::(GraphicsContextSkia|ImageBufferSkia[A-Za-z]*|PathSkia|SkiaHarfBuzzFont[A-Za-z]*|Skia[A-Za-z]*|FontCascade::drawGlyphs|PlatformDisplay))'
@@ -75,3 +76,11 @@ print('G6 link gate: ' + ('RED' if failed else 'GREEN'))
 if failed and sys.argv[1] != '--report-only':
     sys.exit(1)
 GATE
+# Include isolation is independent of link reachability. Always report it, even
+# when the link criteria are red, and preserve either failure in enforcement mode.
+include_status=0
+python3 scripts/g6-paint-includes.py "$@" || include_status=$?
+if (( link_status )); then
+    exit "$link_status"
+fi
+exit "$include_status"
