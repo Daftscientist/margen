@@ -39,7 +39,6 @@
 #include "StyleComputedStyle+GettersInlines.h"
 
 namespace WebCore {
-using namespace Style;
 
 AnchorScrollSnapshot::AnchorScrollSnapshot(const RenderBox& scroller, LayoutPoint snapshot)
     : m_scroller(scroller)
@@ -327,7 +326,7 @@ void G4AnchorScrollSnapshots::captureScrollSnapshots(RenderBox& anchored, bool i
         return clearAnchorScrollSnapshots(anchored, clearAdjustmentIfEmpty);
 
     if (!anchored.style().positionTryFallbacks().isNone()
-        || anchored.style().positionVisibility().contains(PositionVisibilityValue::NoOverflow))
+        || anchored.style().positionVisibility().contains(Style::PositionVisibilityValue::NoOverflow))
         adjuster.setFallbackLimits(anchored);
 
     auto captureDiff = anchored.layoutContext().registerAnchorScrollAdjuster(WTF::move(adjuster));
@@ -364,10 +363,10 @@ void G4AnchorScrollSnapshots::updateScrollAdjustments(RenderView& renderView)
                     anchored->setNeedsLayout();
                     needsInvalidation = true;
                 } else
-                    shouldBeHidden = anchored->style().positionVisibility().contains(PositionVisibilityValue::NoOverflow);
+                    shouldBeHidden = anchored->style().positionVisibility().contains(Style::PositionVisibilityValue::NoOverflow);
             }
         }
-        if (!shouldBeHidden && (anchored->style().positionVisibility().contains(PositionVisibilityValue::AnchorsVisible) || anchored->style().positionVisibility().contains(PositionVisibilityValue::AnchorVisible)))
+        if (!shouldBeHidden && (anchored->style().positionVisibility().contains(Style::PositionVisibilityValue::AnchorsVisible) || anchored->style().positionVisibility().contains(Style::PositionVisibilityValue::AnchorVisible)))
             shouldBeHidden = G4AnchorGeometry::isDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored);
 
         if (needsInvalidation || shouldBeHidden != adjuster.isHidden()) {

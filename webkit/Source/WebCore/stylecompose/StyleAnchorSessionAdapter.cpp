@@ -44,15 +44,14 @@
 #include <ranges>
 
 namespace WebCore {
-using namespace Style;
 
 
 namespace {
-class LiveAnchorEvaluationContext final : public AnchorEvaluationContext {
+class LiveAnchorEvaluationContext final : public Style::AnchorEvaluationContext {
 public:
-    AnchorEvaluationInputs anchorInputs(const Styleable& styleable, const Element& anchorElement, std::optional<LogicalBoxAxis> axis) const final
+    Style::AnchorEvaluationInputs anchorInputs(const Styleable& styleable, const Element& anchorElement, std::optional<LogicalBoxAxis> axis) const final
     {
-        AnchorEvaluationInputs inputs;
+        Style::AnchorEvaluationInputs inputs;
         CheckedPtr anchored = dynamicDowncast<RenderBox>(styleable.renderer());
         CheckedPtr anchor = dynamicDowncast<RenderBoxModelObject>(anchorElement.renderer());
         if (!anchored || !anchor)
@@ -61,8 +60,8 @@ public:
         if (!container)
             return inputs;
         auto identity = Styleable::fromElement(*const_cast<Element*>(&anchorElement));
-        inputs.resolvedAnchor = StyleElementIdentity { &identity.element, identity.pseudoElementIdentifier };
-        inputs.stage = AnchorPositionResolutionStage::Resolved;
+        inputs.resolvedAnchor = Style::StyleElementIdentity { &identity.element, identity.pseudoElementIdentifier };
+        inputs.stage = Style::AnchorPositionResolutionStage::Resolved;
         inputs.anchoredWritingMode = anchored->writingMode();
         inputs.containingBlockWritingMode = container->writingMode();
         if (axis) {
@@ -81,16 +80,16 @@ public:
 };
 }
 
-std::optional<double> StyleCompose::StyleAnchorSessionAdapter::evaluate(BuilderState& state, std::optional<ScopedName> name, AnchorPositionEvaluator::Side side)
+std::optional<double> StyleCompose::StyleAnchorSessionAdapter::evaluate(Style::BuilderState& state, std::optional<Style::ScopedName> name, Style::AnchorPositionEvaluator::Side side)
 {
     LiveAnchorEvaluationContext context;
-    return AnchorPositionEvaluator::evaluate(state, name, side, context);
+    return Style::AnchorPositionEvaluator::evaluate(state, name, side, context);
 }
 
-std::optional<double> StyleCompose::StyleAnchorSessionAdapter::evaluateSize(BuilderState& state, std::optional<ScopedName> name, std::optional<AnchorSizeDimension> dimension)
+std::optional<double> StyleCompose::StyleAnchorSessionAdapter::evaluateSize(Style::BuilderState& state, std::optional<Style::ScopedName> name, std::optional<Style::AnchorSizeDimension> dimension)
 {
     LiveAnchorEvaluationContext context;
-    return AnchorPositionEvaluator::evaluateSize(state, name, dimension, context);
+    return Style::AnchorPositionEvaluator::evaluateSize(state, name, dimension, context);
 }
 static const RenderElement* penultimateContainingBlockChainElement(const RenderElement& descendant, const RenderElement& ancestor)
 {
@@ -109,7 +108,7 @@ static const RenderElement* penultimateContainingBlockChainElement(const RenderE
 // returns nullptr.
 // (*): an anchor element can also establish an anchor scope containing itself. In this
 // case, the return value is itself.
-static CheckedPtr<const Element> anchorScopeForAnchorName(const RenderElement& renderer, const ResolvedScopedName anchorName)
+static CheckedPtr<const Element> anchorScopeForAnchorName(const RenderElement& renderer, const Style::ResolvedScopedName anchorName)
 {
     // Traverse up the composed tree through itself and each ancestor.
     CheckedPtr<const Element> anchorElement = renderer.element();
@@ -123,13 +122,13 @@ static CheckedPtr<const Element> anchorScopeForAnchorName(const RenderElement& r
         if (Style::NameScope::Type::None == currentAncestorAnchorScope.type)
             continue;
 
-        auto styleScope = Scope::forOrdinal(*currentAncestor, currentAncestorAnchorScope.scopeOrdinal);
+        auto styleScope = Style::Scope::forOrdinal(*currentAncestor, currentAncestorAnchorScope.scopeOrdinal);
         ASSERT(styleScope);
         if (anchorName.scopeIdentifier() != styleScope->identifier())
             continue;
 
         if (Style::NameScope::Type::All == currentAncestorAnchorScope.type
-            || currentAncestorAnchorScope.names.contains(CustomIdent { anchorName.name() }))
+            || currentAncestorAnchorScope.names.contains(Style::CustomIdent { anchorName.name() }))
             return currentAncestor;
     }
 
@@ -175,7 +174,7 @@ static TopLayerStatus computeTopLayerStatus(const RenderElement& anchored, const
 }
 
 // See: https://drafts.csswg.org/css-anchor-position-1/#acceptable-anchor-element
-static bool isAcceptableAnchorElement(const RenderBoxModelObject& anchorRenderer, const Styleable& anchorPositioned, const std::optional<ResolvedScopedName> anchorName = { })
+static bool isAcceptableAnchorElement(const RenderBoxModelObject& anchorRenderer, const Styleable& anchorPositioned, const std::optional<Style::ResolvedScopedName> anchorName = { })
 {
     // "Possible anchor is either an element or a fully styleable tree-abiding pseudo-element."
     // This always have an associated Element (for ::before/::after it is PseudoElement).
@@ -252,9 +251,9 @@ static RefPtr<Element> findImplicitAnchor(const Styleable& anchorPositioned)
     return nullptr;
 }
 
-static RefPtr<Element> findLastAcceptableAnchorWithName(ResolvedScopedName anchorName, const Styleable& anchorPositioned, const AnchorsForAnchorName& anchorsForAnchorName)
+static RefPtr<Element> findLastAcceptableAnchorWithName(Style::ResolvedScopedName anchorName, const Styleable& anchorPositioned, const Style::AnchorsForAnchorName& anchorsForAnchorName)
 {
-    if (anchorName.name() == AnchorPositionEvaluator::implicitAnchorElementName().name)
+    if (anchorName.name() == Style::AnchorPositionEvaluator::implicitAnchorElementName().name)
         return findImplicitAnchor(anchorPositioned);
 
     const auto& anchors = anchorsForAnchorName.get(anchorName);
@@ -267,12 +266,12 @@ static RefPtr<Element> findLastAcceptableAnchorWithName(ResolvedScopedName ancho
     return { };
 }
 
-static AnchorsForAnchorName collectAnchorsForAnchorName(const Document& document)
+static Style::AnchorsForAnchorName collectAnchorsForAnchorName(const Document& document)
 {
     if (!document.renderView())
         return { };
 
-    AnchorsForAnchorName anchorsForAnchorName;
+    Style::AnchorsForAnchorName anchorsForAnchorName;
 
     auto& anchors = document.renderView()->anchors();
     for (auto& anchorRenderer : anchors) {
@@ -280,10 +279,10 @@ static AnchorsForAnchorName collectAnchorsForAnchorName(const Document& document
         ASSERT(anchorElement);
 
         for (auto& scopedName : anchorRenderer.style().anchorNames()) {
-            auto resolvedScopedName = ResolvedScopedName::createFromScopedName(*anchorElement, scopedName);
+            auto resolvedScopedName = Style::ResolvedScopedName::createFromScopedName(*anchorElement, scopedName);
 
             anchorsForAnchorName.ensure(resolvedScopedName, [&] {
-                return AnchorsForAnchorName::MappedType { };
+                return Style::AnchorsForAnchorName::MappedType { };
             }).iterator->value.append(anchorRenderer);
         }
     }
@@ -304,12 +303,12 @@ static AnchorsForAnchorName collectAnchorsForAnchorName(const Document& document
     return anchorsForAnchorName;
 }
 
-static AnchorElements findAnchorsForAnchorPositionedElement(const Styleable& anchorPositioned, const Style::ComputedStyle& anchorPositionedStyle, const HashSet<ResolvedScopedName>& anchorNames, const AnchorsForAnchorName& anchorsForAnchorName)
+static Style::AnchorElements findAnchorsForAnchorPositionedElement(const Styleable& anchorPositioned, const Style::ComputedStyle& anchorPositionedStyle, const HashSet<Style::ResolvedScopedName>& anchorNames, const Style::AnchorsForAnchorName& anchorsForAnchorName)
 {
-    AnchorElements anchorElements;
+    Style::AnchorElements anchorElements;
 
     for (auto& anchorName : anchorNames) {
-        if (!AnchorPositionEvaluator::shouldResolveAnchorName(anchorPositionedStyle, anchorName))
+        if (!Style::AnchorPositionEvaluator::shouldResolveAnchorName(anchorPositionedStyle, anchorName))
             continue;
 
         auto anchor = findLastAcceptableAnchorWithName(anchorName, anchorPositioned, anchorsForAnchorName);
@@ -319,7 +318,7 @@ static AnchorElements findAnchorsForAnchorPositionedElement(const Styleable& anc
     return anchorElements;
 }
 
-void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfterInterleavedLayout(Document& document, AnchorPositionedStates& anchorPositionedStates)
+void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfterInterleavedLayout(Document& document, Style::AnchorPositionedStates& anchorPositionedStates)
 {
     if (anchorPositionedStates.isEmpty())
         return;
@@ -337,43 +336,43 @@ void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfter
         CheckedPtr renderer = anchorPositioned->renderer();
 
         switch (state->stage) {
-        case AnchorPositionResolutionStage::FindAnchors: {
+        case Style::AnchorPositionResolutionStage::FindAnchors: {
             if (renderer) {
                 // FIXME: Remove the redundant anchorElements member. The mappings are available in anchorPositionedToAnchorMap.
                 state->anchorElements = findAnchorsForAnchorPositionedElement(*anchorPositioned, renderer->style(), state->anchorNames, anchorsForAnchorName);
-                if (AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(renderer->style()))
+                if (Style::AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(renderer->style()))
                     renderer->setNeedsLayout();
 
-                Vector<ResolvedAnchor> anchors;
+                Vector<Style::ResolvedAnchor> anchors;
                 for (auto& anchorNameAndElement : state->anchorElements) {
                     CheckedPtr anchorElement = anchorNameAndElement.value.get();
-                    anchors.append(ResolvedAnchor {
+                    anchors.append(Style::ResolvedAnchor {
                         .renderer = anchorElement ? dynamicDowncast<RenderBoxModelObject>(anchorElement->renderer()) : nullptr,
                         .name = anchorNameAndElement.key
                     });
                 }
 
-                anchorPositionedToAnchorMap.set(*anchorPositioned, AnchorPositionedToAnchorEntry {
+                anchorPositionedToAnchorMap.set(*anchorPositioned, Style::AnchorPositionedToAnchorEntry {
                     .anchors = WTF::move(anchors)
                 });
             }
 
             // Temporary stage, the loop below could adjust it to WaitingForAnchorToBePositioned.
-            state->stage = AnchorPositionResolutionStage::Resolved;
+            state->stage = Style::AnchorPositionResolutionStage::Resolved;
             break;
         }
 
-        case AnchorPositionResolutionStage::WaitingForAnchorToBePositioned:
+        case Style::AnchorPositionResolutionStage::WaitingForAnchorToBePositioned:
             break;
 
-        case AnchorPositionResolutionStage::Resolved:
+        case Style::AnchorPositionResolutionStage::Resolved:
             if (auto anchoredBox = dynamicDowncast<RenderBox>(renderer))
                 G4AnchorScrollSnapshots::captureScrollSnapshots(*anchoredBox, false);
 
-            state->stage = AnchorPositionResolutionStage::Positioned;
+            state->stage = Style::AnchorPositionResolutionStage::Positioned;
             break;
 
-        case AnchorPositionResolutionStage::Positioned:
+        case Style::AnchorPositionResolutionStage::Positioned:
             break;
         }
     }
@@ -413,7 +412,7 @@ void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfter
                     continue;
 
                 if (auto anchorState = anchorPositionedStates.get(*anchorElement)) {
-                    if (anchorState->stage < AnchorPositionResolutionStage::Positioned)
+                    if (anchorState->stage < Style::AnchorPositionResolutionStage::Positioned)
                         return false;
                 }
             }
@@ -422,11 +421,11 @@ void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfter
         }();
 
         if (allAnchorsPositioned) {
-            state->stage = std::max(state->stage, AnchorPositionResolutionStage::Resolved);
-            if (AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(anchorPositionedRenderer->style()))
+            state->stage = std::max(state->stage, Style::AnchorPositionResolutionStage::Resolved);
+            if (Style::AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(anchorPositionedRenderer->style()))
                 anchorPositionedRenderer->setNeedsLayout();
         } else
-            state->stage = AnchorPositionResolutionStage::WaitingForAnchorToBePositioned;
+            state->stage = Style::AnchorPositionResolutionStage::WaitingForAnchorToBePositioned;
 
         anchorPositionedToAnchorEntry.allAnchorsPositioned = allAnchorsPositioned;
     }

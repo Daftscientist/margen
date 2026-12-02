@@ -41,7 +41,6 @@
 #include "StyleDocumentScope.h"
 
 namespace WebCore {
-using namespace Style;
 
 static bool isFixed(const RenderBoxModelObject& box)
 {
@@ -155,9 +154,9 @@ LayoutRect G4AnchorGeometry::computeAnchorRectRelativeToContainingBlock(CheckedR
     return anchorBox;
 }
 
-auto G4AnchorGeometry::makeAnchorPositionedForAnchorMap(AnchorPositionedToAnchorMap& toAnchorMap) -> AnchorToAnchorPositionedMap
+auto G4AnchorGeometry::makeAnchorPositionedForAnchorMap(Style::AnchorPositionedToAnchorMap& toAnchorMap) -> Style::AnchorToAnchorPositionedMap
 {
-    AnchorToAnchorPositionedMap map;
+    Style::AnchorToAnchorPositionedMap map;
 
     for (auto& [weakStyleable, anchors] : toAnchorMap) {
         auto styleable = weakStyleable.styleable();
@@ -168,7 +167,7 @@ auto G4AnchorGeometry::makeAnchorPositionedForAnchorMap(AnchorPositionedToAnchor
             if (!anchor.renderer)
                 continue;
 
-            // FIXME: change AnchorToAnchorPositionedMap to use Styleable instead.
+            // FIXME: change Style::AnchorToAnchorPositionedMap to use Styleable instead.
             RefPtr element = &styleable->element;
             if (styleable->pseudoElementIdentifier)
                 element = element->pseudoElementIfExists(*styleable->pseudoElementIdentifier);
@@ -265,7 +264,7 @@ CheckedPtr<RenderBoxModelObject> G4AnchorGeometry::defaultAnchorForBox(const Ren
     if (!anchors.allAnchorsPositioned)
         return nullptr;
 
-    auto anchorName = ResolvedScopedName::createFromScopedName(protect(styleable->element), AnchorPositionEvaluator::defaultAnchorName(box.style()));
+    auto anchorName = Style::ResolvedScopedName::createFromScopedName(protect(styleable->element), Style::AnchorPositionEvaluator::defaultAnchorName(box.style()));
 
     for (auto& anchor : anchors.anchors) {
         if (anchorName == anchor.name)
