@@ -206,7 +206,7 @@ public:
     // ContainerNode::rebuildSVGExtensionsElementsIfNecessary's body after its guards.
     void rebuildElements(Document& document) final
     {
-        if (auto* extensions = document.svgExtensionsIfExists())
+        if (CheckedPtr extensions = document.svgExtensionsIfExists())
             extensions->rebuildElements();
     }
 };

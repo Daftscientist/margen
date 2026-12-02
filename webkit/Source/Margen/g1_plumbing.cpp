@@ -811,6 +811,8 @@ static void checkNodeLayer(Margen::Engine& engine)
         CHECK(!box.removeChild(*boxText).hasException());
         CHECK(!boxText->renderer());
         CHECK(box.renderer() && inner.renderer());
+        Ref protectedBox { box };
+        Ref protectedInner { inner };
         RefPtr body = document->body();
         CHECK(body && !body->removeChild(box).hasException());
         CHECK(!box.renderer() && !inner.renderer());

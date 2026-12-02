@@ -84,28 +84,37 @@ bool DOMWindow::hasEventFrameView() const
 DoublePoint DOMWindow::windowToDocumentPoint(const DoublePoint& windowLocation) const
 {
     RefPtr frameView = eventFrameViewOf(*this);
+    RELEASE_ASSERT(frameView); // Callers check hasEventFrameView() first.
     DoublePoint absolutePoint = frameView->windowToContents(windowLocation);
     return frameView->host().absoluteToDocumentPoint(absolutePoint);
 }
 
 DoublePoint DOMWindow::documentToClientPoint(const DoublePoint& pagePoint) const
 {
-    return eventFrameViewOf(*this)->host().documentToClientPoint(pagePoint);
+    RefPtr frameView = eventFrameViewOf(*this);
+    RELEASE_ASSERT(frameView); // Callers check hasEventFrameView() first.
+    return frameView->host().documentToClientPoint(pagePoint);
 }
 
 DoubleSize DOMWindow::documentToClientOffset() const
 {
-    return eventFrameViewOf(*this)->documentToClientOffset();
+    RefPtr frameView = eventFrameViewOf(*this);
+    RELEASE_ASSERT(frameView); // Callers check hasEventFrameView() first.
+    return frameView->documentToClientOffset();
 }
 
 float DOMWindow::documentToAbsoluteScaleFactor() const
 {
-    return eventFrameViewOf(*this)->host().documentToAbsoluteScaleFactor();
+    RefPtr frameView = eventFrameViewOf(*this);
+    RELEASE_ASSERT(frameView); // Callers check hasEventFrameView() first.
+    return frameView->host().documentToAbsoluteScaleFactor();
 }
 
 DoublePoint DOMWindow::contentsToRootView(const DoublePoint& contentsPoint) const
 {
-    return eventFrameViewOf(*this)->contentsToRootView(contentsPoint);
+    RefPtr frameView = eventFrameViewOf(*this);
+    RELEASE_ASSERT(frameView); // Callers check hasEventFrameView() first.
+    return frameView->contentsToRootView(contentsPoint);
 }
 
 bool DOMWindow::closed() const

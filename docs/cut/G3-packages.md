@@ -95,6 +95,8 @@ if (auto* renderer = rendererHandle()) renderer->repaint();
 
 ## N2 — Node, ContainerNode, text, shadow trees, tree scopes, events
 
+**Z test follow-up (lead, PR #37 review finding 3):** before G3 closes, margen_g1_plumbing must exercise the N2 switches the N2 check does not reach: ChildChangeInvalidation on ContainerNode/CharacterData, `<use>` event retargeting through `eventRetargetingHost()`, `rebuildElements`, the shadow-root side of `TreeScope::styleSheets()`, and the widget scope. Each check must fail on a broken switch.
+
 **Ordering (lead, from the PR #26 review):** moving the renderer accessor definitions (`renderBox()`, `renderBoxModelObject()`) out of dom into `NodeRendererInlines.h` (N2, and D1 for Document) happens only after N1, D2 and H1–H3 have switched their dom/html callers to `rendererHandle()`/`DocumentLayoutQueries`; otherwise `-Werror=undefined-inline` fails. If those land after N2, the move becomes a Z step; the upper TUs that still call the accessors add the `NodeRendererInlines.h` include at that point.
 
 **Own:** `dom/Node.{h,cpp}`, `dom/NodeInlines.h`, `dom/NodeRenderStyle.h`, `dom/NodeRareData.{h,cpp}`, `dom/ContainerNode.{h,cpp}`, `dom/ContainerNodeInlines.h`, `dom/CharacterData.cpp`, `dom/Text.{h,cpp}`, `dom/ShadowRoot.{h,cpp}`, `dom/TreeScope.{h,cpp}`, `dom/SlotAssignment.cpp`, `dom/EventDispatcher.cpp`, `dom/EventPath.{h,cpp}`, `dom/MouseRelatedEvent.cpp`, `dom/Range.cpp`.
