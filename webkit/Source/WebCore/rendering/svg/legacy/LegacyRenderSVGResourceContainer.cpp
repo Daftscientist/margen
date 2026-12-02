@@ -27,6 +27,7 @@
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
+#include "SVGDOMNamespace.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGGraphicsElement.h"
 #include "SVGRenderingContext.h"
@@ -63,7 +64,7 @@ void LegacyRenderSVGResourceContainer::willBeDestroyed()
     SVGResourcesCache::resourceDestroyed(*this);
 
     if (m_registered) {
-        protect(treeScopeForSVGReferences())->removeSVGResource(m_id, *this);
+        svgTreeScopeExtension(protect(treeScopeForSVGReferences())).removeSVGResource(m_id, *this);
         m_registered = false;
     }
 
@@ -86,7 +87,7 @@ void LegacyRenderSVGResourceContainer::idChanged()
     removeAllClientsFromCacheAndMarkForInvalidation();
 
     // Remove old id, that is guaranteed to be present in cache.
-    protect(treeScopeForSVGReferences())->removeSVGResource(m_id, *this);
+    svgTreeScopeExtension(protect(treeScopeForSVGReferences())).removeSVGResource(m_id, *this);
     m_id = element().getIdAttribute();
 
     registerResource();
@@ -212,19 +213,19 @@ void LegacyRenderSVGResourceContainer::removeClientRenderLayer(RenderLayer& clie
 void LegacyRenderSVGResourceContainer::registerResource()
 {
     Ref treeScope = this->treeScopeForSVGReferences();
-    if (!treeScope->isIdOfPendingSVGResource(m_id)) {
-        treeScope->addSVGResource(m_id, *this);
+    if (!svgTreeScopeExtension(treeScope).isIdOfPendingSVGResource(m_id)) {
+        svgTreeScopeExtension(treeScope).addSVGResource(m_id, *this);
         return;
     }
 
-    auto elements = copyToVectorOf<Ref<SVGElement>>(treeScope->removePendingSVGResource(m_id));
+    auto elements = copyToVectorOf<Ref<SVGElement>>(svgTreeScopeExtension(treeScope).removePendingSVGResource(m_id));
 
-    treeScope->addSVGResource(m_id, *this);
+    svgTreeScopeExtension(treeScope).addSVGResource(m_id, *this);
 
     // Update cached resources of pending clients.
     for (auto& client : elements) {
         ASSERT(client->hasPendingResources());
-        treeScope->clearHasPendingSVGResourcesIfPossible(client);
+        svgTreeScopeExtension(treeScope).clearHasPendingSVGResourcesIfPossible(client);
         auto* renderer = client->renderer();
         if (!renderer)
             continue;

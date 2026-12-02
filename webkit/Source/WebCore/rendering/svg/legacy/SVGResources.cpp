@@ -18,6 +18,7 @@
  */
 
 #include "config.h"
+#include "SVGDOMNamespace.h"
 #include "SVGResources.h"
 
 #include "Document.h"
@@ -283,7 +284,7 @@ std::unique_ptr<SVGResources> SVGResources::buildCachedResources(const RenderEle
                 if (auto* clipper = getRenderSVGResourceById<LegacyRenderSVGResourceClipper>(treeScope, clipPath.fragment()))
                     ensureResources(foundResources).setClipper(clipper);
                 else
-                    treeScope->addPendingSVGResource(clipPath.fragment(), element);
+                    svgTreeScopeExtension(treeScope).addPendingSVGResource(clipPath.fragment(), element);
             },
             [&](const auto&) { }
         );
@@ -302,7 +303,7 @@ std::unique_ptr<SVGResources> SVGResources::buildCachedResources(const RenderEle
                     if (auto* filter = getRenderSVGResourceById<LegacyRenderSVGResourceFilter>(treeScope, id))
                         ensureResources(foundResources).setFilter(filter);
                     else
-                        treeScope->addPendingSVGResource(id, element);
+                        svgTreeScopeExtension(treeScope).addPendingSVGResource(id, element);
                 },
                 []<CSSValueID C, typename T>(const FunctionNotation<C, T>&) { }
             );
@@ -315,7 +316,7 @@ std::unique_ptr<SVGResources> SVGResources::buildCachedResources(const RenderEle
                 if (auto* masker = getRenderSVGResourceById<LegacyRenderSVGResourceMasker>(treeScope, resourceID))
                     ensureResources(foundResources).setMasker(masker);
                 else
-                    treeScope->addPendingSVGResource(resourceID, element);
+                    svgTreeScopeExtension(treeScope).addPendingSVGResource(resourceID, element);
             }
         }
     }
@@ -336,7 +337,7 @@ std::unique_ptr<SVGResources> SVGResources::buildCachedResources(const RenderEle
             if (auto* marker = getRenderSVGResourceById<LegacyRenderSVGResourceMarker>(treeScope, markerId))
                 (ensureResources(foundResources).*setMarker)(marker);
             else
-                treeScope->addPendingSVGResource(markerId, element);
+                svgTreeScopeExtension(treeScope).addPendingSVGResource(markerId, element);
         };
         buildCachedMarkerResource(style.markerStart(), &SVGResources::setMarkerStart);
         buildCachedMarkerResource(style.markerMid(), &SVGResources::setMarkerMid);
@@ -350,7 +351,7 @@ std::unique_ptr<SVGResources> SVGResources::buildCachedResources(const RenderEle
             if (CheckedPtr fill = paintingResourceFromSVGPaint(treeScope, style.fill(), id, hasPendingResource))
                 ensureResources(foundResources).setFill(fill.get());
             else if (hasPendingResource)
-                treeScope->addPendingSVGResource(id, element);
+                svgTreeScopeExtension(treeScope).addPendingSVGResource(id, element);
         }
 
         if (!style.stroke().isNone()) {
@@ -359,7 +360,7 @@ std::unique_ptr<SVGResources> SVGResources::buildCachedResources(const RenderEle
             if (CheckedPtr stroke = paintingResourceFromSVGPaint(treeScope, style.stroke(), id, hasPendingResource))
                 ensureResources(foundResources).setStroke(stroke.get());
             else if (hasPendingResource)
-                treeScope->addPendingSVGResource(id, element);
+                svgTreeScopeExtension(treeScope).addPendingSVGResource(id, element);
         }
     }
 
@@ -367,7 +368,7 @@ std::unique_ptr<SVGResources> SVGResources::buildCachedResources(const RenderEle
         AtomString id(targetReferenceFromResource(element));
         auto* linkedResource = getRenderSVGResourceContainerById(document, id);
         if (!linkedResource)
-            treeScope->addPendingSVGResource(id, element);
+            svgTreeScopeExtension(treeScope).addPendingSVGResource(id, element);
         else if (isChainableResource(element, linkedResource->element()))
             ensureResources(foundResources).setLinkedResource(linkedResource);
     }

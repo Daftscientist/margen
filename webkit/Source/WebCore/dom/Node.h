@@ -71,6 +71,7 @@ enum class PseudoElementType : uint8_t;
 class RenderBox;
 class RenderBoxModelObject;
 class RenderObject;
+class RendererHandle;
 class SVGQualifiedName;
 class ShadowRoot;
 class TouchEvent;
@@ -467,7 +468,13 @@ public:
     // -----------------------------------------------------------------------------
     // Integration with rendering tree
 
-    RenderObject* renderer() const { return m_renderer; }
+    // G3 D3: the node's renderer as the DOM-facing handle; dom code reads the renderer through it (RendererHandle.h).
+    RendererHandle* rendererHandle() const { return m_renderer; }
+    // The render layer's own type. Transitional (D15): rendering/NodeRendererInlines.h will hold the definition (toRenderer) once
+    // every dom and html caller of renderer(), renderBox() and renderBoxModelObject() includes it or uses the handle (Z). Until
+    // then the definition stays here: RenderObject derives from RendererHandle as its first, primary base (RenderObjectHandle, in
+    // rendering/RenderObject.h), so both pointers have the same value; margen_g1_plumbing checks it on live renderers.
+    RenderObject* renderer() const { return reinterpret_cast<RenderObject*>(m_renderer); }
     void setRenderer(RenderObject*); // Defined in NodeInlines.h
 
     // Use these two methods with caution.
@@ -816,7 +823,7 @@ private:
     Node* m_shadowIncludingRoot { nullptr };
     Node* m_previousSibling { nullptr };
     CheckedPtr<Node> m_next;
-    RenderObject* m_renderer { nullptr };
+    RendererHandle* m_renderer { nullptr };
     CompactUniquePtrTuple<NodeRareData, uint16_t> m_rareDataWithBitfields;
 };
 

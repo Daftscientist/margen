@@ -30,35 +30,35 @@
 #include "TreeScope.h"
 #include "Document.h"
 #include "DocumentInteraction.h"
-#include "LocalFrameViewBase.h"
-#include "FrameViewHost.h"
-#include "StyleEnvironment.h"
 
 #include "Attr.h"
 #include "CSSStyleSheet.h"
 #include "CSSStyleSheetObservableArray.h"
 #include "ContainerNodeInlines.h"
 #include "CustomElementRegistry.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
+#include "DocumentLayoutQueries.h"
+#include "ElementNamespaceProvider.h"
 #include "HTMLAnchorElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLLabelElement.h"
 #include "HTMLMapElement.h"
-#include "HitTestResult.h"
 #include "IdTargetObserverRegistry.h"
-#include "LegacyRenderSVGResourceContainer.h"
 #include "NodeRareData.h"
 #if ENABLE(POINTER_LOCK)
 #include "PointerLockController.h"
 #endif
 #include "PseudoElement.h"
 #include "RadioButtonGroups.h"
-#include "RenderView.h"
-#include "SVGElement.h"
+#include "SVGNames.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "TreeScopeInlines.h"
 #include "TreeScopeOrderedMap.h"
+#include "TreeScopeStyleSheets.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include <algorithm>
 #include <wtf/RobinHoodHashMap.h>
@@ -74,17 +74,6 @@ struct SameSizeAsTreeScope {
 static_assert(sizeof(TreeScope) == sizeof(SameSizeAsTreeScope), "treescope should stay small");
 
 using namespace HTMLNames;
-
-using WeakSVGElementSet = WeakHashSet<SVGElement, WeakPtrImplWithEventTargetData>;
-struct SVGResourcesMap {
-    WTF_MAKE_NONCOPYABLE(SVGResourcesMap);
-    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(SVGResourcesMap);
-    SVGResourcesMap() = default;
-
-    MemoryCompactRobinHoodHashMap<AtomString, WeakSVGElementSet> pendingResources;
-    MemoryCompactRobinHoodHashMap<AtomString, WeakSVGElementSet> pendingResourcesForRemoval;
-    MemoryCompactRobinHoodHashMap<AtomString, SingleThreadWeakPtr<LegacyRenderSVGResourceContainer>> legacyResources;
-};
 
 struct NodesInCommonTreeScope {
     SUPPRESS_UNCOUNTED_MEMBER TreeScope* treeScope { nullptr };
@@ -357,55 +346,9 @@ const Vector<WeakRef<Element, WeakPtrImplWithEventTargetData>>* TreeScope::label
     return m_labelsByForAttribute->getElementsByLabelForAttribute(forAttributeValue, *this);
 }
 
-static std::optional<LayoutPoint> absolutePointIfNotClipped(Document& document, const LayoutPoint& clientPoint)
-{
-    if (!document.host() || !document.frameView())
-        return std::nullopt;
-
-    const auto& settings = document.settings();
-    if (settings.visualViewportEnabled() && settings.clientCoordinatesRelativeToLayoutViewport()) {
-        document.updateLayout();
-        if (!document.frameView() || !document.hasLivingRenderTree())
-            return std::nullopt;
-        RefPtr view = document.frameView();
-        FloatPoint layoutViewportPoint = view->host().clientToLayoutViewportPoint(clientPoint);
-        FloatRect layoutViewportBounds({ }, view->layoutViewportRect().size());
-        if (!layoutViewportBounds.contains(layoutViewportPoint))
-            return std::nullopt;
-        return LayoutPoint(view->host().layoutViewportToAbsolutePoint(layoutViewportPoint));
-    }
-
-    RefPtr host = document.host();
-    CheckedPtr view = document.frameView();
-    float scaleFactor = host->styleEnvironment().pageZoomFactor() * host->styleEnvironment().frameScaleFactor();
-
-    LayoutPoint absolutePoint = clientPoint;
-    absolutePoint.scale(scaleFactor);
-    absolutePoint.moveBy(view->contentsScrollPosition());
-
-    LayoutRect visibleRect;
-#if PLATFORM(IOS_FAMILY)
-    visibleRect = view->unobscuredContentRect();
-#else
-    visibleRect = view->visibleContentRect();
-#endif
-    if (visibleRect.contains(absolutePoint))
-        return absolutePoint;
-    return std::nullopt;
-}
-
 RefPtr<Node> TreeScope::nodeFromPoint(const LayoutPoint& clientPoint, LayoutPoint* localPoint, HitTestSource source)
 {
-    Ref document = documentScope();
-    auto absolutePoint = absolutePointIfNotClipped(document, clientPoint);
-    if (!absolutePoint)
-        return nullptr;
-
-    HitTestResult result(absolutePoint.value());
-    document->hitTest({ source, HitTestRequest::defaultTypes }, result);
-    if (localPoint)
-        *localPoint = result.localPoint();
-    return result.innerNode();
+    return DOMLayerRegistry::render().layoutQueries(documentScope()).nodeFromPoint(*this, clientPoint, localPoint, source);
 }
 
 RefPtr<Element> TreeScope::elementFromPoint(double clientX, double clientY, HitTestSource source)
@@ -430,62 +373,7 @@ RefPtr<Element> TreeScope::elementFromPoint(double clientX, double clientY, HitT
 
 Vector<Ref<Element>> TreeScope::elementsFromPoint(double clientX, double clientY, HitTestSource source)
 {
-    Vector<Ref<Element>> elements;
-
-    Ref document = documentScope();
-    if (!document->hasLivingRenderTree())
-        return elements;
-
-    auto absolutePoint = absolutePointIfNotClipped(document, LayoutPoint(clientX, clientY));
-    if (!absolutePoint)
-        return elements;
-
-    static constexpr OptionSet hitTypes {
-        HitTestRequest::Type::ReadOnly,
-        HitTestRequest::Type::Active,
-        HitTestRequest::Type::DisallowUserAgentShadowContent,
-        HitTestRequest::Type::CollectMultipleElements,
-        HitTestRequest::Type::IncludeAllElementsUnderPoint
-    };
-
-    HitTestResult result { absolutePoint.value() };
-    document->hitTest({ source, hitTypes }, result);
-
-    RefPtr<Node> lastNode;
-    auto& nodeSet = result.listBasedTestResult();
-    elements.reserveInitialCapacity(nodeSet.size());
-    for (auto& listBasedNode : nodeSet) {
-        RefPtr<Node> node = retargetToScope(listBasedNode);
-        while (!is<Element>(node)) {
-            node = node->parentInComposedTree();
-            if (!node)
-                break;
-            node = retargetToScope(*node);
-        }
-
-        if (!node)
-            continue;
-
-        if (RefPtr pseudoElement = dynamicDowncast<PseudoElement>(*node))
-            node = pseudoElement->hostElement();
-
-        // Prune duplicate entries. A pseudo ::before content above its parent
-        // node should only result in one entry.
-        if (node == lastNode)
-            continue;
-
-        elements.append(uncheckedDowncast<Element>(*node));
-        lastNode = node;
-    }
-
-    if (auto* rootDocument = dynamicDowncast<Document>(m_rootNode.get())) {
-        if (RefPtr rootElement = rootDocument->documentElement()) {
-            if (elements.isEmpty() || elements.last().ptr() != rootElement)
-                elements.append(*rootElement);
-        }
-    }
-
-    return elements;
+    return DOMLayerRegistry::render().layoutQueries(documentScope()).elementsFromPoint(*this, clientX, clientY, source);
 }
 
 // FIXME: Would be nice to change this to take a StringView, since that's what callers have
@@ -642,161 +530,24 @@ ExceptionOr<void> TreeScope::setAdoptedStyleSheets(Vector<Ref<CSSStyleSheet>>&& 
     return protect(ensureAdoptedStyleSheets())->setSheets(WTF::move(sheets));
 }
 
-SVGResourcesMap& TreeScope::svgResourcesMap() const
+TreeScopeStyleSheets& TreeScope::styleSheets()
 {
-    if (!m_svgResourcesMap)
-        const_cast<TreeScope&>(*this).m_svgResourcesMap = makeUnique<SVGResourcesMap>();
-    return *m_svgResourcesMap;
+    if (auto* shadowRoot = dynamicDowncast<ShadowRoot>(m_rootNode.get()))
+        return shadowRoot->styleSheetCollection();
+    return DOMLayerRegistry::style().documentStyleSheets(documentScope());
 }
 
-void TreeScope::addSVGResource(const AtomString& id, LegacyRenderSVGResourceContainer& resource)
+TreeScopeExtension& TreeScope::ensureExtension(TreeScopeExtensionSlot slot) const
 {
-    if (id.isEmpty())
-        return;
-
-    // Replaces resource if already present, to handle potential id changes
-    svgResourcesMap().legacyResources.set(id, &resource);
-}
-
-void TreeScope::removeSVGResource(const AtomString& id, LegacyRenderSVGResourceContainer& resource)
-{
-    if (id.isEmpty())
-        return;
-
-    auto& resources = svgResourcesMap().legacyResources;
-    auto it = resources.find(id);
-    if (it != resources.end() && it->value == &resource)
-        resources.remove(it);
-}
-
-LegacyRenderSVGResourceContainer* TreeScope::lookupLegacySVGResoureById(const AtomString& id) const
-{
-    if (id.isEmpty())
-        return nullptr;
-
-    if (auto resource = svgResourcesMap().legacyResources.get(id))
-        return resource;
-
-    return nullptr;
-}
-
-void TreeScope::addPendingSVGResource(const AtomString& id, SVGElement& element)
-{
-    if (id.isEmpty())
-        return;
-
-    auto result = svgResourcesMap().pendingResources.add(id, WeakHashSet<SVGElement, WeakPtrImplWithEventTargetData> { });
-    result.iterator->value.add(element);
-
-    element.setHasPendingResources();
-}
-
-bool TreeScope::isIdOfPendingSVGResource(const AtomString& id) const
-{
-    if (id.isEmpty())
-        return false;
-
-    return svgResourcesMap().pendingResources.contains(id);
-}
-
-bool TreeScope::isElementWithPendingSVGResources(SVGElement& element) const
-{
-    // This algorithm takes time proportional to the number of pending resources and need not.
-    // If performance becomes an issue we can keep a counted set of elements and answer the question efficiently.
-    return std::ranges::any_of(svgResourcesMap().pendingResources.values(), [&] (const WeakSVGElementSet& set) {
-        return set.contains(element);
-    });
-}
-
-bool TreeScope::isPendingSVGResource(SVGElement& element, const AtomString& id) const
-{
-    if (id.isEmpty())
-        return false;
-
-    auto& pendingResources = svgResourcesMap().pendingResources;
-    auto it = pendingResources.find(id);
-    if (it == pendingResources.end())
-        return false;
-
-    return it->value.contains(element);
-}
-
-void TreeScope::clearHasPendingSVGResourcesIfPossible(SVGElement& element)
-{
-    if (!isElementWithPendingSVGResources(element))
-        element.clearHasPendingResources();
-}
-
-void TreeScope::removeElementFromPendingSVGResources(SVGElement& element)
-{
-    if (!svgResourcesMap().pendingResources.isEmpty() && element.hasPendingResources()) {
-        Vector<AtomString> toBeRemoved;
-        for (auto& resource : svgResourcesMap().pendingResources) {
-            auto& elements = resource.value;
-            elements.remove(element);
-            if (elements.isEmptyIgnoringNullReferences())
-                toBeRemoved.append(resource.key);
-        }
-
-        clearHasPendingSVGResourcesIfPossible(element);
-
-        // We use the removePendingResource function here because it deals with set lifetime correctly.
-        for (auto& resource : toBeRemoved)
-            removePendingSVGResource(resource);
+    auto& entry = const_cast<TreeScope&>(*this).m_extensions[std::to_underlying(slot)];
+    if (!entry) {
+        // The only slot is the SVG one (TreeScopeExtensionSlot::SVG); its provider is the SVG namespace's.
+        ASSERT(slot == TreeScopeExtensionSlot::SVG);
+        auto* provider = DOMLayerRegistry::namespaceProvider(SVGNames::svgNamespaceURI);
+        RELEASE_ASSERT(provider);
+        entry = provider->createTreeScopeExtension(const_cast<TreeScope&>(*this));
     }
-
-    if (!svgResourcesMap().pendingResourcesForRemoval.isEmpty()) {
-        Vector<AtomString> toBeRemoved;
-        for (auto& resource : svgResourcesMap().pendingResourcesForRemoval) {
-            auto& elements = resource.value;
-            elements.remove(element);
-            if (elements.isEmptyIgnoringNullReferences())
-                toBeRemoved.append(resource.key);
-        }
-
-        // We use m_pendingResourcesForRemoval here because it deals with set lifetime correctly.
-        for (auto& resource : toBeRemoved)
-            svgResourcesMap().pendingResourcesForRemoval.remove(resource);
-    }
-}
-
-WeakHashSet<SVGElement, WeakPtrImplWithEventTargetData> TreeScope::removePendingSVGResource(const AtomString& id)
-{
-    return svgResourcesMap().pendingResources.take(id);
-}
-
-void TreeScope::markPendingSVGResourcesForRemoval(const AtomString& id)
-{
-    if (id.isEmpty())
-        return;
-
-    ASSERT(!svgResourcesMap().pendingResourcesForRemoval.contains(id));
-
-    auto existing = svgResourcesMap().pendingResources.take(id);
-    if (!existing.isEmptyIgnoringNullReferences())
-        svgResourcesMap().pendingResourcesForRemoval.add(id, WTF::move(existing));
-}
-
-RefPtr<SVGElement> TreeScope::takeElementFromPendingSVGResourcesForRemovalMap(const AtomString& id)
-{
-    if (id.isEmpty())
-        return nullptr;
-
-    auto it = svgResourcesMap().pendingResourcesForRemoval.find(id);
-    if (it == svgResourcesMap().pendingResourcesForRemoval.end())
-        return nullptr;
-
-    auto& resourceSet = it->value;
-    RefPtr firstElement = resourceSet.begin().get();
-    if (!firstElement)
-        return nullptr;
-
-    resourceSet.remove(*firstElement);
-
-    if (resourceSet.isEmptyIgnoringNullReferences())
-        svgResourcesMap().pendingResourcesForRemoval.remove(id);
-
-    return firstElement;
+    return *entry;
 }
 
 } // namespace WebCore

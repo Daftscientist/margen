@@ -69,16 +69,11 @@ Document* DOMWindow::eventDocument() const
     return window ? window->document() : nullptr;
 }
 
-LocalFrameViewBase* DOMWindow::eventFrameView() const
-{
-    auto* window = dynamicDowncast<LocalDOMWindow>(*this);
-    auto* frame = window ? window->frame() : nullptr;
-    return frame ? frame->view() : nullptr;
-}
-
 static LocalFrameViewBase* eventFrameViewOf(const DOMWindow& domWindow)
 {
-    return domWindow.eventFrameView();
+    auto* window = dynamicDowncast<LocalDOMWindow>(domWindow);
+    auto* frame = window ? window->frame() : nullptr;
+    return frame ? frame->view() : nullptr;
 }
 
 bool DOMWindow::hasEventFrameView() const

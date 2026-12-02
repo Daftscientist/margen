@@ -25,12 +25,14 @@
 
 #include "DocumentAXSink.h"
 #include "AllDescendantsCollection.h"
-#include "ChildChangeInvalidation.h"
 #include "ChildListMutationScope.h"
 #include "ClassCollection.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeAlgorithms.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "ElementNamespaceProvider.h"
 #include "DocumentInlines.h"
 #include "DocumentQuirks.h"
 #include "DocumentEditing.h"
@@ -49,23 +51,17 @@
 #include "MutationEvent.h"
 #include "Node.h"
 #include "NodeRareData.h"
-#include "NodeRenderStyle.h"
 #include "RadioNodeList.h"
-#include "RenderBox.h"
-#include "RenderTheme.h"
-#include "RenderTreeUpdater.h"
-#include "RenderWidget.h"
-#include "SVGDocumentExtensions.h"
-#include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
-#include "SVGUseElement.h"
 #include "ScriptDisallowedScope.h"
 #include "SelectorQuery.h"
 #include "SerializedNode.h"
 #include "SlotAssignment.h"
 #include "StaticNodeList.h"
+#include "StyleChangeInvalidation.h"
 #include "TemplateContentDocumentFragment.h"
 #include "VisibleSelection.h"
+#include "WidgetHierarchyUpdatesScope.h"
 #include <algorithm>
 #include <wtf/TZoneMallocInlines.h>
 #include "AsyncNodeDeletionQueueInlines.h"
@@ -155,12 +151,12 @@ ALWAYS_INLINE auto ContainerNode::removeAllChildrenWithScriptAssertion(ChildChan
 
     bool hadElementChild = false;
 
-    WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
+    WidgetHierarchyUpdatesScope suspendWidgetHierarchyUpdates;
     ScriptDisallowedScope::InMainThread scriptDisallowedScope;
     auto canDelayNodeDeletion = CanDelayNodeDeletion::Yes;
     unsigned treeSize = 0;
     {
-        Style::ChildChangeInvalidation styleInvalidation(*this, childChange);
+        ChildChangeInvalidation styleInvalidation(*this, childChange);
 
         if (isShadowRoot() || isInShadowTree()) [[unlikely]]
             containingShadowRoot()->willRemoveAllChildren(*this);
@@ -247,9 +243,9 @@ ALWAYS_INLINE bool ContainerNode::removeNodeWithScriptAssertion(Node& childToRem
     auto childChange = makeChildChangeForRemoval(childToRemove, source);
 
     {
-        WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
+        WidgetHierarchyUpdatesScope suspendWidgetHierarchyUpdates;
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
-        Style::ChildChangeInvalidation styleInvalidation(*this, childChange);
+        ChildChangeInvalidation styleInvalidation(*this, childChange);
 
         if (isShadowRoot() || isInShadowTree()) [[unlikely]]
             containingShadowRoot()->resolveSlotsBeforeNodeInsertionOrRemoval();
@@ -355,9 +351,9 @@ static ALWAYS_INLINE void executeNodeInsertionWithScriptAssertion(ContainerNode&
 
     NodeVector postInsertionNotificationTargets;
     {
-        WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
+        WidgetHierarchyUpdatesScope suspendWidgetHierarchyUpdates;
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
-        Style::ChildChangeInvalidation styleInvalidation(containerNode, childChange);
+        ChildChangeInvalidation styleInvalidation(containerNode, childChange);
 
         if (containerNode.isShadowRoot() || containerNode.isInShadowTree()) [[unlikely]]
             containerNode.containingShadowRoot()->resolveSlotsBeforeNodeInsertionOrRemoval();
@@ -393,9 +389,9 @@ static ALWAYS_INLINE void executeNodeInsertionWithScriptAssertion(ContainerNode&
     {
         ChildListMutationScope mutation(containerNode);
         {
-            WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
+            WidgetHierarchyUpdatesScope suspendWidgetHierarchyUpdates;
             ScriptDisallowedScope::InMainThread scriptDisallowedScope;
-            Style::ChildChangeInvalidation styleInvalidation(containerNode, childChange);
+            ChildChangeInvalidation styleInvalidation(containerNode, childChange);
 
             if (containerNode.isShadowRoot() || containerNode.isInShadowTree()) [[unlikely]]
                 containerNode.containingShadowRoot()->resolveSlotsBeforeNodeInsertionOrRemoval();
@@ -426,7 +422,7 @@ template<typename DOMInsertionWork>
 static ALWAYS_INLINE void executeParserNodeInsertionIntoIsolatedTreeWithoutNotifyingParent(ContainerNode& containerNode, Node& child, NOESCAPE const DOMInsertionWork& doNodeInsertion)
 {
     {
-        WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
+        WidgetHierarchyUpdatesScope suspendWidgetHierarchyUpdates;
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
         ASSERT(!containerNode.inRenderedDocument());
 
@@ -486,9 +482,9 @@ static inline void destroyRenderTreeIfNeeded(Node& child)
     if (!child.renderer() && !hasDisplayContents(childAsElement))
         return;
     if (childAsElement)
-        RenderTreeUpdater::tearDownRenderers(*childAsElement);
+        DOMLayerRegistry::render().tearDownRenderers(*childAsElement);
     else if (auto text = dynamicDowncast<Text>(child))
-        RenderTreeUpdater::tearDownRenderer(*text);
+        DOMLayerRegistry::render().tearDownRenderer(*text);
 }
 
 void ContainerNode::takeAllChildrenFrom(ContainerNode* oldParent)
@@ -929,8 +925,13 @@ void ContainerNode::stringReplaceAll(String&& string)
 inline void ContainerNode::rebuildSVGExtensionsElementsIfNecessary()
 {
     Ref<Document> document = this->document();
-    if (document->svgExtensionsIfExists() && !is<SVGUseElement>(shadowHost()))
-        protect(document->svgExtensions())->rebuildElements();
+    if (!document->svgExtensionsIfExists())
+        return;
+    // The shadow tree of a <use> element is rebuilt by the <use> itself.
+    if (auto* host = shadowHost(); host && host->elementName() == ElementNames::SVG::use)
+        return;
+    if (auto* provider = DOMLayerRegistry::namespaceProvider(SVGNames::svgNamespaceURI))
+        provider->rebuildElements(document);
 }
 
 // this differs from other remove functions because it forcibly removes all the children,
@@ -1150,7 +1151,7 @@ void ContainerNode::cloneChildNodes(Document& document, CustomElementRegistry* f
     for (RefPtr child = firstChild(); child; child = child->nextSibling()) {
         Ref clonedChild = child->cloneNodeInternal(document, CloningOperation::SelfWithTemplateContent, fallbackRegistry);
         {
-            WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
+            WidgetHierarchyUpdatesScope suspendWidgetHierarchyUpdates;
             ScriptDisallowedScope::InMainThread scriptDisallowedScope;
 
             clonedChild->setTreeScopeRecursively(clone.treeScope());
@@ -1446,7 +1447,7 @@ ExceptionOr<void> ContainerNode::moveBefore(Node& node, RefPtr<Node>&& refChild)
 
     {
         Ref nodeDocument = node.document();
-        WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
+        WidgetHierarchyUpdatesScope suspendWidgetHierarchyUpdates;
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
         ChildListMutationScope(*oldParent).willRemoveChild(node);
         nodeDocument->nodeWillBeMoved(node);

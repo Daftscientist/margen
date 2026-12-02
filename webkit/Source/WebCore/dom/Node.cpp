@@ -35,8 +35,13 @@
 #include "CommonAtomStrings.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ContainerNodeAlgorithms.h"
+#include "ComputedStyleFacts.h"
 #include "ContainerNodeInlines.h"
 #include "CustomElementRegistry.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "DataTransfer.h"
 #include "DocumentInlines.h"
 #include "DocumentQuirks.h"
@@ -70,18 +75,9 @@
 #include "ProcessingInstruction.h"
 #include "ProgressEvent.h"
 #include "Quirks.h"
-#include "RenderBlock.h"
-#include "RenderBox.h"
-#include "RenderObjectInlines.h"
-#include "RenderTextControl.h"
-#include "RenderTreeUpdater.h"
-#include "RenderView.h"
-#include "SVGElementInlines.h"
 #include "ScopedEventQueue.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
-#include "StyleResolver.h"
-#include "StyleSheetContents.h"
 #include "SubmitEvent.h"
 #include "TemplateContentDocumentFragment.h"
 #include "TextEvent.h"
@@ -845,20 +841,20 @@ static Node::Editability NODELETE computeEditabilityFromComputedStyle(const Styl
 
     // Elements with user-select: all style are considered atomic
     // therefore non editable.
-    if (treatment == Node::UserSelectAllTreatment::NotEditable && style.usedUserSelect() == UserSelect::All)
+    auto& facts = DOMLayerRegistry::style().facts();
+    if (treatment == Node::UserSelectAllTreatment::NotEditable && facts.isUsedUserSelectAll(style))
         return Node::Editability::ReadOnly;
 
     if (pageIsEditable == PageIsEditable::Yes)
         return Node::Editability::CanEditRichly;
 
-    switch (style.usedUserModify()) {
-    case UserModify::ReadOnly:
+    // The facts are the three values of usedUserModify().
+    if (facts.isUsedUserModifyReadOnly(style))
         return Node::Editability::ReadOnly;
-    case UserModify::ReadWrite:
+    if (facts.isUsedUserModifyReadWrite(style))
         return Node::Editability::CanEditRichly;
-    case UserModify::ReadWritePlaintextOnly:
+    if (facts.isUsedUserModifyReadWritePlaintextOnly(style))
         return Node::Editability::CanEditPlainText;
-    }
     ASSERT_NOT_REACHED();
     return Node::Editability::ReadOnly;
 }
@@ -904,24 +900,7 @@ Node::Editability Node::computeEditability(UserSelectAllTreatment treatment, Sho
 
 LayoutRect Node::absoluteBoundingRect(bool* isReplaced)
 {
-    CheckedPtr hitRenderer = this->renderer();
-    if (!hitRenderer) {
-        if (auto* area = dynamicDowncast<HTMLAreaElement>(*this)) {
-            if (RefPtr imageElement = area->imageElement())
-                hitRenderer = imageElement->renderer();
-        }
-    }
-    CheckedPtr renderer = hitRenderer.get();
-    while (renderer && !renderer->isBody() && !renderer->isDocumentElementRenderer()) {
-        if (renderer->isRenderBlock() || renderer->isNonReplacedAtomicInlineLevelBox() || renderer->isBlockLevelReplacedOrAtomicInline()) {
-            // FIXME: Is this really what callers want for the "isReplaced" flag?
-            *isReplaced = renderer->isBlockLevelReplacedOrAtomicInline();
-            return renderer->absoluteBoundingBoxRect();
-        }
-        renderer = renderer->parent();
-    }
-    *isReplaced = false;
-    return { };
+    return DOMLayerRegistry::render().layoutQueries(document()).absoluteBoundingRect(*this, isReplaced);
 }
 
 void Node::refEventTarget()
@@ -1249,12 +1228,13 @@ bool Node::canStartSelection() const
     if (hasEditableStyle())
         return true;
 
-    if (renderer()) {
-        const auto& style = renderer()->style();
+    if (auto* renderer = rendererHandle()) {
+        const auto& style = renderer->computedStyle();
+        auto& facts = DOMLayerRegistry::style().facts();
 
         // We allow selections to begin within an element that has -webkit-user-select: none set,
         // but if the element is draggable then dragging should take priority over selection.
-        if (style.userDrag() == UserDrag::Element && style.usedUserSelect() == UserSelect::None)
+        if (facts.isUserDragElement(style) && facts.isUsedUserSelectNone(style))
             return false;
     }
     return parentOrShadowHostNode() ? protect(parentOrShadowHostNode())->canStartSelection() : true;
@@ -1339,9 +1319,9 @@ HTMLSlotElement* Node::manuallyAssignedSlot() const
 void Node::setManuallyAssignedSlot(HTMLSlotElement* slotElement)
 {
     if (RefPtr element = dynamicDowncast<Element>(*this))
-        RenderTreeUpdater::tearDownRenderers(*element);
+        DOMLayerRegistry::render().tearDownRenderers(*element);
     else if (RefPtr text = dynamicDowncast<Text>(*this))
-        RenderTreeUpdater::tearDownRenderer(*text);
+        DOMLayerRegistry::render().tearDownRenderer(*text);
 
     ensureRareData().setManuallyAssignedSlot(slotElement);
 }
@@ -1895,8 +1875,8 @@ unsigned short Node::compareDocumentPosition(Node& otherNode)
 FloatPoint Node::convertToPage(const FloatPoint& p) const
 {
     // If there is a renderer, just ask it to do the conversion
-    if (renderer())
-        return renderer()->localToAbsolute(p, MapCoordinatesMode::UseTransforms);
+    if (rendererHandle())
+        return DOMLayerRegistry::render().layoutQueries(document()).localToAbsolute(*this, p, CoordinateTransforms::Use);
 
     // Otherwise go up the tree looking for a renderer
     if (RefPtr parent = parentElement())
@@ -1909,8 +1889,8 @@ FloatPoint Node::convertToPage(const FloatPoint& p) const
 FloatPoint Node::convertFromPage(const FloatPoint& p) const
 {
     // If there is a renderer, just ask it to do the conversion
-    if (renderer())
-        return renderer()->absoluteToLocal(p, MapCoordinatesMode::UseTransforms);
+    if (rendererHandle())
+        return DOMLayerRegistry::render().layoutQueries(document()).absoluteToLocal(*this, p, CoordinateTransforms::Use);
 
     // Otherwise go up the tree looking for a renderer
     if (RefPtr parent = parentElement())
@@ -2798,10 +2778,10 @@ void Node::defaultEventHandler(Event& event)
             // If we don't have a renderer, send the wheel event to the first node we find with a renderer.
             // This is needed for <option> and <optgroup> elements so that <select>s get a wheel scroll.
             Node* startNode = this;
-            while (startNode && !startNode->renderer())
+            while (startNode && !startNode->rendererHandle())
                 startNode = startNode->parentOrShadowHostNode();
         
-            if (startNode && startNode->renderer()) {
+            if (startNode && startNode->rendererHandle()) {
                 if (RefPtr host = document().host())
                     host->interaction().defaultWheelEventHandler(RefPtr { startNode }.get(), *wheelEvent);
             }
@@ -2928,8 +2908,10 @@ void Node::removedLastRef()
 
     // FIXME: Make the registry automatically weak, or manually clear it in
     // subclass destructors, so we can remove this workaround.
-    if (auto* svgElement = dynamicDowncast<SVGElement>(*this))
-        svgElement->detachAllProperties();
+    if (isSVGElement()) {
+        // Element::detachAllLazyProperties() is SVGElement::detachAllProperties().
+        downcast<Element>(*this).detachAllLazyProperties();
+    }
 
 #if ASSERT_ENABLED
     m_deletionHasBegun = true;

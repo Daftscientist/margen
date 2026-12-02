@@ -21,6 +21,7 @@
  */
 
 #include "config.h"
+#include "SVGDOMNamespace.h"
 #include "SVGFEImageElement.h"
 
 #include "CachedImage.h"
@@ -106,7 +107,7 @@ void SVGFEImageElement::buildPendingResource()
         if (target.identifier.isEmpty())
             requestImageResource();
         else {
-            treeScopeForSVGReferences().addPendingSVGResource(target.identifier, *this);
+            svgTreeScopeExtension(treeScopeForSVGReferences()).addPendingSVGResource(target.identifier, *this);
             ASSERT(hasPendingResources());
         }
     } else if (RefPtr element = dynamicDowncast<SVGElement>(*target.element))

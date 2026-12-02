@@ -23,7 +23,6 @@ class Document; class Event; class FloatSize; struct ScrollToOptions;
 enum class ScrollClamping : bool;
 enum class ScrollSnapPointSelectionMethod : uint8_t;
 class DOMWindow; class LocalDOMWindow;
-class LocalFrameViewBase;
 
 // An event's view may be a local or remote window. Retain it through this
 // interface while keeping the legacy DOMWindow projection opaque to DOM code.
@@ -32,7 +31,6 @@ public:
     virtual ~EventView() = default;
     virtual DOMWindow* domWindow() = 0;
     virtual Document* eventDocument() const = 0;
-    virtual LocalFrameViewBase* eventFrameView() const = 0; // N2 removes it with MouseRelatedEvent's last use
     // P0b (N2): MouseRelatedEvent's conversions through the event window's frame view (which dom cannot name; it replaces
     // eventFrameView()). Only the first is valid without a frame view; the others are called after it answered true.
     virtual bool hasEventFrameView() const = 0;

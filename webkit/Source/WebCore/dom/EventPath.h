@@ -22,8 +22,7 @@
 
 #include "EventContext.h"
 #include "PseudoElement.h"
-#include "SVGElement.h"
-#include "SVGUseElement.h"
+#include "Element.h"
 #include <wtf/Forward.h>
 #include <wtf/Vector.h>
 #include <wtf/WeakPtr.h>
@@ -78,10 +77,11 @@ inline Node* EventPath::eventTargetRespectingTargetRules(Node& referenceNode)
     if (auto* pseudoElement = dynamicDowncast<PseudoElement>(referenceNode))
         return pseudoElement->hostElement();
 
-    // Events sent to elements inside an SVG use element's shadow tree go to the use element.
-    if (auto* svgElement = dynamicDowncast<SVGElement>(referenceNode)) {
-        if (auto* useElement = svgElement->correspondingUseElement())
-            return useElement;
+    // Events sent to elements inside an SVG use element's shadow tree go to the use element (SVGElement overrides
+    // Element::eventRetargetingHost; the node flag keeps the other elements off the virtual call).
+    if (referenceNode.isSVGElement()) {
+        if (auto* host = downcast<Element>(referenceNode).eventRetargetingHost())
+            return host;
     }
 
     return &referenceNode;

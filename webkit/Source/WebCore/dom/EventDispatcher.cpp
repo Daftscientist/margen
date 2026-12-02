@@ -25,7 +25,7 @@
 
 #include "config.h"
 #include "EventDispatcher.h"
-#include "LocalFrameViewBase.h"
+#include "LocalFrameViewBase.h" // RefPtr<LocalFrameViewBase> keeps the view alive across dispatch; D1 owns Document::frameView()
 
 #include "CompositionEvent.h"
 #include "EventContext.h"
