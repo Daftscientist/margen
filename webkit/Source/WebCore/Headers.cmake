@@ -159,7 +159,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AccessibilityObjectInlines.h
     accessibility/AccessibilityRemoteToken.h
     accessibility/AccessibilityRenderObject.h
-    accessibility/AccessibilityRole.h
+    dom/AccessibilityRole.h
     accessibility/AccessibilityScrollView.h
     accessibility/AccessibilitySearchCriteriaIPC.h
     accessibility/isolatedtree/AXIsolatedObject.h

@@ -433,7 +433,7 @@ Re-verification at `c59a8e62` (2026-12-02): the eight regressions fail on the pr
 
   | File | Include | Removed by |
   |---|---|---|
-  | `dom/ARIARoles.cpp` | `accessibility/AccessibilityRole.h` (the role enum; includes only `<cstdint>`) | AXD (moves the data part of `AccessibilityRole.h` to `dom/`) |
+  | `dom/ARIARoles.cpp` | `accessibility/AccessibilityRole.h` (the role enum; includes only `<cstdint>`) | done: the lead moved the whole header (pure enum) to `dom/AccessibilityRole.h` at the P0A merge; no violation remains |
 
   `dom/AXTextChange.h` now also defines `VisiblePositionIndex` and `VisiblePositionIndexRange`, moved unchanged from `accessibility/AXObjectTypes.h`, which includes it; this is a lower-layer definition and adds no accessibility include to a lower file.
 - **Sink additions after review.** `onTopDocumentLoaded`/`onNonTopDocumentLoaded` operations; static dom-level reads `accessibilityEnhancedUserInterfaceEnabled()`, `isIsolatedTreeEnabled()` and `shouldSpellCheck()` beside `accessibilityEnabled()`; `AXTextReplacement::replacedRange`.
