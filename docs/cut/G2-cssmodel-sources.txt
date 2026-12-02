@@ -1416,6 +1416,7 @@ css/values/shapes/path-data/SVGPathByteStreamSource.h
 css/values/shapes/path-data/SVGPathConsumer.h
 css/values/shapes/path-data/SVGPathParser.cpp
 css/values/shapes/path-data/SVGPathParser.h
+css/values/shapes/path-data/SVGPathSegType.h
 css/values/shapes/path-data/SVGPathSource.h
 css/values/shapes/path-data/SVGPathStringBuilder.cpp
 css/values/shapes/path-data/SVGPathStringBuilder.h

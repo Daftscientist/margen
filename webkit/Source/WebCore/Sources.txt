@@ -2260,6 +2260,7 @@ svg/SVGPathSegListBuilder.cpp
 svg/SVGPathSegListSource.cpp
 css/values/shapes/path-data/SVGPathStringBuilder.cpp
 css/values/shapes/path-data/SVGPathStringViewSource.cpp
+svg/SVGPathByteStreamOperations.cpp
 svg/SVGPathTraversalStateBuilder.cpp
 css/values/shapes/path-data/SVGPathUtilities.cpp
 svg/SVGPatternElement.cpp
