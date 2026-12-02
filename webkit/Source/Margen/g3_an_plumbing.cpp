@@ -20,6 +20,7 @@
 #include "GetAnimationsOptions.h"
 #include "HTMLElement.h"
 #include "HTMLNames.h"
+#include "KeyframeEffect.h"
 #include "KeyframeEffectStack.h"
 #include "LocalFrame.h"
 #include "LocalFrameInlines.h"
@@ -405,6 +406,14 @@ int main()
     // its own extension slot (there is no second, legacy copy), and Element::getAnimations is the layer operation, so a resolver
     // that reports no slot hides the animation from both while the element itself still holds it.
     CHECK(nested->mayHaveKeyframeEffects());
+    // Independent oracle (PR #35 review): the element's own slot still holds exactly the relevant animation
+    // that the layer and public queries hide, so the empty results below cannot pass vacuously.
+    auto* nestedStack = nested->keyframeEffectStack(std::nullopt);
+    CHECK(nestedStack);
+    auto& nestedEffects = nestedStack->sortedEffects();
+    CHECK(nestedEffects.size() == 1);
+    CHECK(nestedEffects[0] && nestedEffects[0]->animation() == nestedAnimations[0].ptr());
+    CHECK(nestedEffects[0]->animation()->isRelevant());
     CHECK(nested->getAnimations(std::nullopt).isEmpty());
     CHECK(layer.getAnimations(*nested, std::nullopt).isEmpty());
     delete resolvedElementExtension;
