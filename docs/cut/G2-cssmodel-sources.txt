@@ -1,5 +1,9 @@
 # G2 cssmodel source manifest (paths relative to webkit/Source/WebCore).
 # Classification reviewed by P0: CSSOM, font runtime, matching and evaluation stay excluded.
+# G2 R (2026-12-02): the CSSOM wrappers (dom/cssom/), the font runtime (style/fonts/), selector matching (style/selectors/) and query evaluation
+# (style/query/) left css/, so the model is exactly css/ (without css/scripts), style/values/ and style/calc/, minus style/values/images/kinds/ and
+# the "# style-only:" files below. scripts/g2-model-includes.py derives that set from the directories and fails if this list differs from it.
+# Reclassified by R: CSSMarkup and CSSCounterStyleDescriptors are model (the draft regex had taken them for CSSOM).
 # Mixed files (query features, CSSToLengthConversionData, image values) stay listed; their packages split them.
 css/CSSAppleColorFilterValue.cpp
 css/CSSAppleColorFilterValue.h
