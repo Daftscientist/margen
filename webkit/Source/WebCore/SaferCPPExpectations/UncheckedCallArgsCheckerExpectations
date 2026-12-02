@@ -57,7 +57,7 @@ contentextensions/ContentExtensionsBackend.cpp
 css/CSSStyleProperties.cpp
 css/CSSStyleSheet.cpp
 css/CSSToLengthConversionData.cpp
-css/SelectorCheckerTestFunctions.h
+style/selectors/SelectorCheckerTestFunctions.h
 css/StyleAttributeMutationScope.h
 dom/Attr.cpp
 dom/CollectionIndexCacheInlines.h

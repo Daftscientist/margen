@@ -240,8 +240,8 @@ css/MediaQueryMatcher.cpp @cost:3
 css/MediaQueryParserContext.cpp
 css/MutableStyleProperties.cpp
 css/PropertySetCSSDescriptors.cpp
-css/SelectorChecker.cpp @cost:6
-css/SelectorFilter.cpp
+style/selectors/SelectorChecker.cpp @cost:6
+style/selectors/SelectorFilter.cpp
 css/ShorthandSerializer.cpp
 css/StyleAttributeMutationScope.cpp
 css/StyleMedia.cpp

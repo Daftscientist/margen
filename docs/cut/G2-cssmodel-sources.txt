@@ -1362,11 +1362,11 @@ style/values/will-change/StyleWillChange.h
 # dom/FontLoadTimingOverride.h
 
 # ---- not cssmodel: selector matching (style)
-# css/SelectorChecker.cpp
-# css/SelectorChecker.h
-# css/SelectorCheckerTestFunctions.h
-# css/SelectorFilter.cpp
-# css/SelectorFilter.h
+# style/selectors/SelectorChecker.cpp
+# style/selectors/SelectorChecker.h
+# style/selectors/SelectorCheckerTestFunctions.h
+# style/selectors/SelectorFilter.cpp
+# style/selectors/SelectorFilter.h
 
 # ---- not cssmodel: evaluation (style)
 # css/MediaQueryMatcher.cpp

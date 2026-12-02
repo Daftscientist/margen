@@ -7,8 +7,8 @@ css/CSSRuleList.h
 css/CSSSelector.h
 css/CSSStyleProperties.h
 css/CSSValueList.h
-css/SelectorChecker.h
-css/SelectorFilter.h
+style/selectors/SelectorChecker.h
+style/selectors/SelectorFilter.h
 css/ShorthandSerializer.cpp
 css/StyleProperties.h
 css/StyleRuleImport.h

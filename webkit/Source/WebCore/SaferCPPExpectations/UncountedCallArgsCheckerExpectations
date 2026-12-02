@@ -114,7 +114,7 @@ css/CSSStyleRule.cpp
 css/CSSStyleSheet.cpp
 css/CSSStyleSheetObservableArray.cpp
 style/fonts/FontFaceSet.cpp
-css/SelectorCheckerTestFunctions.h
+style/selectors/SelectorCheckerTestFunctions.h
 css/ShorthandSerializer.cpp
 css/StyleAttributeMutationScope.h
 css/StyleProperties.h
