@@ -785,7 +785,10 @@ public:
     bool isAncestorContainerOfRenderer(const RenderObject&) const;
 
     RenderElement* markContainingBlocksForLayout(RenderElement* layoutRoot = nullptr);
+    // These members hide the no-argument forms of RenderObjectHandle (same names, default arguments); that is intended.
+    IGNORE_CLANG_WARNINGS_BEGIN("overloaded-virtual")
     inline void setNeedsLayout(MarkingBehavior = MarkingBehavior::MarkContainingBlockChain);
+    IGNORE_CLANG_WARNINGS_END
     enum class HadSkippedLayout { No, Yes };
     void clearNeedsLayout(HadSkippedLayout = HadSkippedLayout::No);
     void invalidateContentLogicalWidths(MarkingBehavior = MarkingBehavior::MarkContainingBlockChain, const RenderBlock* ancestorUpdateBoundary = nullptr);
@@ -921,7 +924,9 @@ public:
     // Repaint the entire object.  Called when, e.g., the color of a border changes, or when a border
     // style changes.
     enum class ForceRepaint : bool { No, Yes };
+    IGNORE_CLANG_WARNINGS_BEGIN("overloaded-virtual")
     void repaint(ForceRepaint = ForceRepaint::No) const;
+    IGNORE_CLANG_WARNINGS_END
 
     // Repaint a specific subrectangle within a given object.  The rect |r| is in the object's coordinate space.
     WEBCORE_EXPORT void repaintRectangle(const LayoutRect&, bool shouldClipToLayer = true) const;
