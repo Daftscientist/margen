@@ -213,6 +213,7 @@ public:
     void scrollIntoViewIfNeeded(Element&, bool) final { }
     void scrollIntoViewIfNotVisible(Element&, bool, AllowScrollingOverflowHidden) final { }
     void scrollBoxTo(Element&, const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize>) final { }
+    String innerTextOfContents(Element& element) final { return element.textContent(true); }
     IntRect boundsInRootViewSpace(Element&) final { return { }; }
     IntRect screenRect(const Element&) const final { return { }; }
 };

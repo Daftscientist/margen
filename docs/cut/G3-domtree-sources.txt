@@ -414,7 +414,6 @@ dom/ResizeObserverCallback.h
 dom/ResizeObserverEntry.h
 dom/ResizeObserverOptions.h
 dom/ResizeObserverSize.h
-dom/ResolveComputedStyleMode.h
 dom/SandboxFlags.h
 dom/ScopedEventQueue.cpp
 dom/ScopedEventQueue.h

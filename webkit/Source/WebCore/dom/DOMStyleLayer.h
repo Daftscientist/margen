@@ -2,7 +2,6 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
-#include <WebCore/ResolveComputedStyleMode.h>
 #include <memory>
 #include <optional>
 #include <wtf/Forward.h>
@@ -20,6 +19,8 @@ class Node;
 class ShadowRoot;
 class StyleInvalidationClient;
 class TreeScopeStyleSheets;
+
+enum class ResolveComputedStyleMode : uint8_t; // dom/Element.h
 
 namespace Style {
 class ComputedStyle;

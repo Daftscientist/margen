@@ -62,6 +62,7 @@ public:
     void scrollIntoViewIfNeeded(Element&, bool centerIfNeeded) final;
     void scrollIntoViewIfNotVisible(Element&, bool centerIfNotVisible, AllowScrollingOverflowHidden) final;
     void scrollBoxTo(Element&, const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize> originalScrollDelta) final;
+    String innerTextOfContents(Element&) final;
     IntRect boundsInRootViewSpace(Element&) final;
     IntRect screenRect(const Element&) const final;
     RefPtr<Node> nodeFromPoint(TreeScope&, const LayoutPoint& clientPoint, LayoutPoint* localPoint, HitTestSource) final;

@@ -566,7 +566,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/RenderPtr.h
     dom/RenderedDocumentMarker.h
     dom/RendererHandle.h
-    dom/ResolveComputedStyleMode.h
     dom/SandboxFlags.h
     dom/ScriptDisallowedScope.h
     dom/ScriptElement.h

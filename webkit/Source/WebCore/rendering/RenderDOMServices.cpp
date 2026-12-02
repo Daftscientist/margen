@@ -50,6 +50,7 @@
 #include "ScrollBehavior.h"
 #include "ShadowRoot.h"
 #include "SimpleRange.h"
+#include "TextIterator.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleEnvironment.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -945,6 +946,12 @@ void RenderDOMServices::scrollBoxTo(Element& element, const ScrollToOptions& opt
 
     auto scrollPositionChangeOptions = ScrollPositionChangeOptions::createProgrammaticWithOptions(clamping, animated, snapPointSelectionMethod, originalScrollDelta);
     renderer->setScrollPosition(scrollPosition, scrollPositionChangeOptions);
+}
+
+// The text extraction of Element::innerText after its layout update and the renderer checks.
+String RenderDOMServices::innerTextOfContents(Element& element)
+{
+    return plainText(makeRangeSelectingNodeContents(element), { TextIteratorBehavior::EmitsNewlinesPerInnerTextSpec });
 }
 
 // The part of Element::boundsInRootViewSpace after its layout update.

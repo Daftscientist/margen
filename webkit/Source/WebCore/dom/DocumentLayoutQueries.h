@@ -73,6 +73,9 @@ public:
     virtual void scrollIntoViewIfNeeded(Element&, bool centerIfNeeded) = 0;
     virtual void scrollIntoViewIfNotVisible(Element&, bool centerIfNotVisible, AllowScrollingOverflowHidden) = 0;
     virtual void scrollBoxTo(Element&, const ScrollToOptions&, ScrollClamping, ScrollSnapPointSelectionMethod, std::optional<FloatSize> originalScrollDelta) = 0;
+    // The text extraction of Element::innerText for an element with a box or display:contents: plainText of the contents with
+    // EmitsNewlinesPerInnerTextSpec (it reads the line boxes). With no render layer there is no layout text: textContent.
+    virtual String innerTextOfContents(Element&) = 0;
     virtual IntRect boundsInRootViewSpace(Element&) = 0;
     virtual IntRect screenRect(const Element&) const = 0;
 
