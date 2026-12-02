@@ -58,7 +58,7 @@ RefPtr<ImageBuffer> NullPaintBackend::createImageBuffer(const FloatSize& size, R
         return nullptr;
     return ImageBuffer::create<ImageBufferDisplayListBackend>(size, creationContext, WTF::move(backend));
 }
-std::unique_ptr<SerializedImageBuffer> NullPaintBackend::serialize(ImageBuffer&) { return nullptr; }
+std::unique_ptr<SerializedImageBuffer> NullPaintBackend::serialize(ImageBuffer& buffer) { return serializeImageBufferWithoutCopy(buffer); }
 Ref<PathImpl> NullPaintBackend::createPlatformPathImpl() { return PathStream::create(); }
 Ref<PathImpl> NullPaintBackend::createPlatformPathImpl(const PathStream& stream) { return stream.copy(); }
 void NullPaintBackend::fillGradient(Gradient& gradient, GraphicsContext& context, const FloatRect& rect)

@@ -94,7 +94,7 @@ std::unique_ptr<SerializedImageBuffer> SkiaPaintBackend::serialize(ImageBuffer& 
 #if USE(MARGEN_GPU)
     return makeUnique<SkiaSerializedImageBuffer>(buffer);
 #else
-    return nullptr;
+    return serializeImageBufferWithoutCopy(buffer);
 #endif
 }
 Ref<PathImpl> SkiaPaintBackend::createPlatformPathImpl() { return PathSkia::create(); }

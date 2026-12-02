@@ -37,6 +37,7 @@ public:
     virtual ~PaintBackend() = default;
 
     virtual RefPtr<ImageBuffer> createImageBuffer(const FloatSize&, RenderingMode, RenderingPurpose, float, const DestinationColorSpace&, ImageBufferFormat, const ImageBufferCreationContext&) = 0;
+    // Always non-null: core/no-GPU paths retain the buffer in a neutral wrapper.
     virtual std::unique_ptr<SerializedImageBuffer> serialize(ImageBuffer&) = 0;
     virtual Ref<PathImpl> createPlatformPathImpl() = 0;
     virtual Ref<PathImpl> createPlatformPathImpl(const PathStream&) = 0;
@@ -46,6 +47,8 @@ public:
     virtual Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) = 0;
     virtual Ref<ControlFactory> createControlFactory() = 0;
 };
+// Neutral, no-copy serialization with the legacy clone/memoryCost/restore semantics.
+WEBCORE_EXPORT std::unique_ptr<SerializedImageBuffer> serializeImageBufferWithoutCopy(ImageBuffer&);
 // Process-lifetime ownership. Reinstallation is permitted only for the same object.
 WEBCORE_EXPORT void installPaintBackend(std::unique_ptr<PaintBackend>&&);
 WEBCORE_EXPORT PaintBackend& paintBackend();
