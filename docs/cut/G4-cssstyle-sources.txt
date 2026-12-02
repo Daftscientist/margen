@@ -50,6 +50,7 @@ style/StyleContainmentChecker.h
 style/StyleContainmentCheckerInlines.h
 style/StyleCustomProperty.cpp
 style/StyleCustomProperty.h
+style/StyleCustomPropertyParsing.cpp
 style/StyleCustomPropertyRegistry.cpp
 style/StyleDifference.cpp
 style/StyleDifference.h
@@ -82,6 +83,7 @@ style/StyleScopeIdentifier.h
 style/StyleScopeOrdinal.h
 style/StyleScopeRuleSets.cpp
 style/StyleSheetContentsCache.cpp
+style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp
 style/StyleTheme.h
 style/StyleTransformResolver.cpp

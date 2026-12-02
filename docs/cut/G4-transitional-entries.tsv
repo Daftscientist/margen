@@ -17,4 +17,4 @@ T-P9-styleable	P9	Styleable renderer mapping, Interpolation::Client::renderer, a
 T-P10-values	P10	GridPositionsResolver RenderGrid overloads, zoom/transform renderer overloads, path wrappers	rendering/grid/G4GridPositionsResolver.cpp, rendering/style-inputs/StyleRenderValueOverloads.cpp	lower grid/zoom/transform values; G3 neutral SVG reference extension	G5 grid/layout consumers	R
 T-P11-tree	P11	Style::TreeResolver, Style::Update, TreeResolutionState	stylecompose/StylePipeline.cpp	StyleResolutionResult + StyleResolutionSession	G3 Document hook (DocumentUpdateDriver)	R
 T-P11-updater	P11	RenderTreeUpdater family (GeneratedContent, ViewTransition)	stylecompose/StylePipelineUpdate.cpp	compose audit only (no lower successor)	G5 RenderTreeBuilder callers	R
-T-G7-bootstrap	G7/lead	Engine calls StyleCompose::initializeG4StyleServices()	webkit/Source/Margen/Engine.cpp	explicit cssstyle session inputs (no global)	all stylecompose adapters	Z
+T-G7-bootstrap	G7/lead	MargenComposition calls StyleCompose::initializeG4StyleServices()	webkit/Source/Margen/MargenComposition.cpp	explicit cssstyle session inputs (no global)	all stylecompose adapters	Z
