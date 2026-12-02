@@ -1,0 +1,391 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#include "config.h"
+#include "DOMLayerRegistry.h"
+
+#include "Color.h"
+#include "ComputedStyleFacts.h"
+#include "DOMAnimationLayer.h"
+#include "DOMMarkupLayer.h"
+#include "DOMRect.h"
+#include "DOMRectList.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
+#include "DocumentExtension.h"
+#include "DocumentFragment.h"
+#include "DocumentLayoutQueries.h"
+#include "DocumentUpdateDriver.h"
+#include "ElementNamespaceProvider.h"
+#include "FloatRect.h"
+#include "FontSelector.h"
+#include "FormControlTheme.h"
+#include "HTMLDocument.h"
+#include "NodeDocument.h"
+#include "IntRect.h"
+#include "RawDataDocumentParser.h"
+#include "SegmentedString.h"
+#include "StyleInvalidationClient.h"
+#include "TreeScopeStyleSheets.h"
+#include "WritingMode.h"
+#include <wtf/HashMap.h>
+#include <wtf/NeverDestroyed.h>
+#include <wtf/text/AtomStringHash.h>
+
+namespace WebCore {
+
+// Null implementations (G3 D1): what the DOM gets with no upper layer registered. Each returns today's
+// "no style / no renderer / no layout / no parser" result. Operations that take a Style::ComputedStyle are
+// unreachable here: without a style layer no computed style exists.
+namespace {
+
+class NullTreeScopeStyleSheets final : public TreeScopeStyleSheets, public CanMakeCheckedPtr<NullTreeScopeStyleSheets> {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullTreeScopeStyleSheets);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(NullTreeScopeStyleSheets);
+public:
+    OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullTreeScopeStyleSheets>);
+
+    void addStyleSheetCandidateNode(Node&, bool) final { }
+    void removeStyleSheetCandidateNode(Node&) final { }
+    void establishPreferredStylesheetSetName(const Element&, const CSSStyleSheet&) final { }
+    void addPendingSheet(const Element&) final { }
+    void removePendingSheet(const Element&) final { }
+    void addPendingSheet(const ProcessingInstruction&) final { }
+    void removePendingSheet(const ProcessingInstruction&) final { }
+    bool hasPendingSheets() const final { return false; }
+    bool hasPendingSheetsBeforeBody() const final { return false; }
+    bool hasPendingSheet(const Element&) const final { return false; }
+    bool hasPendingSheet(const ProcessingInstruction&) const final { return false; }
+    bool usesStyleBasedEditability() const final { return false; }
+    bool usesHasPseudoClass() const final { return false; }
+    void didChangeActiveStyleSheetCandidates() final { }
+    void didChangeStyleSheetContents() final { }
+    void didChangeViewportSize() final { }
+    void invalidateMatchedDeclarationsCache() final { }
+    bool hasPendingUpdate() const final { return false; }
+    void flushPendingUpdate() final { }
+    void clearResolver() final { }
+};
+
+class NullDocumentStyleSheets final : public DocumentStyleSheets {
+public:
+    void setPreferredStylesheetSetName(const String&) final { }
+    void evaluateMediaQueriesForViewportChange() final { }
+    void evaluateMediaQueriesForAppearanceChange() final { }
+    void didChangeStyleSheetEnvironment() final { }
+    void didChangeExtensionStyleSheets() final { }
+    void clearViewTransitionStyles() final { }
+    void addViewTransitionKeyframes(Ref<StyleRuleKeyframes>&&) final { }
+};
+
+class NullStyleInvalidationClient final : public StyleInvalidationClient {
+public:
+    Token beginPseudoClassChange(Element&, CSSSelector::PseudoClass, bool, Style::InvalidationScope) final { return 0; }
+    Token beginPseudoClassChangeAnyValue(Element&, CSSSelector::PseudoClass) final { return 0; }
+    Token beginPseudoClassChanges(Element&, std::initializer_list<std::pair<CSSSelector::PseudoClass, bool>>) final { return 0; }
+    Token beginPseudoClassChangesAnyValue(Element&, std::initializer_list<CSSSelector::PseudoClass>) final { return 0; }
+    Token beginAttributeChange(Ref<Element>&&, const QualifiedName&, const AtomString&, const AtomString&) final { return 0; }
+    Token beginClassChange(Ref<Element>&&, const SpaceSplitString&, const SpaceSplitString&) final { return 0; }
+    Token beginIdChange(Ref<Element>&&, const AtomString&, const AtomString&) final { return 0; }
+    Token beginChildChange(ContainerNode&, const ContainerNode::ChildChange&) final { return 0; }
+    void invalidateAfterFinishedParsingChildren(Element&) final { }
+    void end(Token) final { }
+};
+
+class NullComputedStyleFacts final : public ComputedStyleFacts {
+public:
+    Style::Display display(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isVisibilityVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUsedVisibilityVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool effectiveInert(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isOpacityTransparent(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isContentVisibilityVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isContentVisibilityAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUsedContentVisibilityHidden(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUsedContentVisibilityAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool autoRevealsWhenFound(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool hasSizeContainment(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool hasUsedAppearance(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    StyleAppearance usedAppearance(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    WritingMode writingMode(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    UnicodeBidi unicodeBidi(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUsedUserModifyReadOnly(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUsedUserModifyReadWrite(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUsedUserModifyReadWritePlaintextOnly(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUsedUserSelectAll(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUsedUserSelectNone(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isUserDragElement(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isTouchActionAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isTextCombineNone(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isTextOverflowEllipsis(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isCursorTypePointer(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isPositionFixed(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool usesViewportUnits(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isOverflowVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isWidthAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isWidthPercent(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    const FontCascade& fontCascade(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+};
+
+class NullDocumentUpdateDriver final : public DocumentUpdateDriver {
+public:
+    void resolveStyle(Document::ResolveStyleType) final { }
+    bool updateStyleIfNeeded() final { return false; }
+    bool updateStyleIfNeededIgnoringPendingStylesheets() final { return false; }
+    void scheduleFullStyleRebuild() final { }
+    Document::UpdateLayoutResult updateLayout(OptionSet<LayoutOptions>, const Element*) final { return Document::UpdateLayoutResult::NoChange; }
+    Document::UpdateLayoutResult updateLayoutIgnorePendingStylesheets(OptionSet<LayoutOptions>, const Element*) final { return Document::UpdateLayoutResult::NoChange; }
+    bool updateLayoutIfDimensionsOutOfDate(Element&, OptionSet<DimensionsCheck>, OptionSet<LayoutOptions>) final { return false; }
+    ComputedStyleHandle styleForElementIgnoringPendingStylesheets(Element&, const Style::ComputedStyle*, const std::optional<Style::PseudoElementIdentifier>&) final { return { }; }
+    void createRenderTree() final { }
+    void destroyRenderTree() final { }
+    bool hasPendingRenderTreeUpdate() const final { return false; }
+    bool postResolutionCallbacksAreSuspended() const final { return false; }
+    PostResolutionToken suspendPostResolutionCallbacks(bool) final { return 0; }
+    void resumePostResolutionCallbacks(PostResolutionToken) final { }
+    // No style resolution ever happens, so there is no "after resolution" to run the callback in.
+    void deprecatedQueuePostResolutionCallback(Function<void()>&&) final { }
+};
+
+class NullDOMStyleLayer final : public DOMStyleLayer {
+public:
+    std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
+    std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) final { return makeUnique<NullTreeScopeStyleSheets>(); }
+    TreeScopeStyleSheets& documentStyleSheets(Document&) final { return m_documentStyleSheets; }
+    DocumentStyleSheets& documentStyleSheetSet(Document&) final { return m_documentStyleSheetSet; }
+    StyleInvalidationClient& invalidation() final { return m_invalidation; }
+    const ComputedStyleFacts& facts() const final { return m_facts; }
+    void destroyComputedStyle(Style::ComputedStyle* style) final { RELEASE_ASSERT(!style); }
+    RefPtr<FontSelector> createFontSelector(Document&) final { return nullptr; }
+    DocumentUpdateDriver& updateDriver(Document&) final { return m_updateDriver; }
+
+private:
+    NullTreeScopeStyleSheets m_documentStyleSheets;
+    NullDocumentStyleSheets m_documentStyleSheetSet;
+    NullStyleInvalidationClient m_invalidation;
+    NullComputedStyleFacts m_facts;
+    NullDocumentUpdateDriver m_updateDriver;
+};
+
+class NullDocumentLayoutQueries final : public DocumentLayoutQueries {
+public:
+    int offsetLeft(Element&) final { return 0; }
+    int offsetTop(Element&) final { return 0; }
+    int offsetWidth(Element&) final { return 0; }
+    int offsetHeight(Element&) final { return 0; }
+    Element* offsetParent(Element&) final { return nullptr; }
+    int clientLeft(Element&) final { return 0; }
+    int clientTop(Element&) final { return 0; }
+    int clientWidth(Element&) final { return 0; }
+    int clientHeight(Element&) final { return 0; }
+    int scrollLeft(Element&) final { return 0; }
+    int scrollTop(Element&) final { return 0; }
+    void setScrollLeft(Element&, int) final { }
+    void setScrollTop(Element&, int) final { }
+    int scrollWidth(Element&) final { return 0; }
+    int scrollHeight(Element&) final { return 0; }
+    double currentCSSZoom(Element&) final { return 1.0; }
+    FloatRect boundingClientRect(Element&) final { return { }; }
+    Ref<DOMRectList> clientRects(Element&) final { return DOMRectList::create(); }
+    IntRect boundingBoxInRootViewCoordinates(const Element&) const final { return { }; }
+    // Element::absoluteEventBounds's no-renderer path: both flags are cleared before the empty rect is returned.
+    LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) final
+    {
+        boundsIncludeAllDescendantElements = false;
+        includesFixedPositionElements = false;
+        return { };
+    }
+    RefPtr<Node> nodeFromPoint(TreeScope&, const LayoutPoint&, LayoutPoint*, HitTestSource) final { return nullptr; }
+    Vector<Ref<Element>> elementsFromPoint(TreeScope&, double, double, HitTestSource) final { return { }; }
+    std::optional<BoundaryPoint> caretPositionFromPoint(Document&, const LayoutPoint&, HitTestSource) final { return std::nullopt; }
+    Ref<DOMRectList> clientRects(const Range&) final { return DOMRectList::create(); }
+    Ref<DOMRect> boundingClientRect(const Range&) final { return DOMRect::create(); }
+    FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
+    FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
+};
+
+// RenderTheme's base-class answers, which are what a page without a platform theme gets: the constants of
+// RenderTheme.h, and the shared base bodies of FormControlThemeBase for the three that compute something.
+class NullFormControlTheme final : public FormControlTheme {
+public:
+    bool shouldHaveSpinButton(const HTMLInputElement& input) const final { return FormControlThemeBase::shouldHaveSpinButton(input); }
+    bool shouldHaveCapsLockIndicator(const HTMLInputElement&) const final { return false; }
+    bool supportsMeter(StyleAppearance) const final { return false; }
+    bool popsMenuByArrowKeys() const final { return false; }
+    bool popsMenuBySpaceOrReturn() const final { return false; }
+    // A style layer can be registered without a render layer, so these two do receive computed styles: they
+    // answer as RenderTheme's base class does (Size::Normal; platformPopupInternalPaddingBox is all zero, so the
+    // writing-mode mapping of popupInternalPaddingBox yields zero padding on every side).
+    PopupMenuStyle::Size popupMenuSize(const Style::ComputedStyle&, IntRect&) const final { return PopupMenuStyle::Size::Normal; }
+    Style::PaddingBox popupInternalPaddingBox(const Style::ComputedStyle&) const final
+    {
+        using namespace CSS::Literals;
+        return Style::PaddingBox { 0_css_px };
+    }
+    int sliderTickOffsetFromTrackCenter() const final { return 0; }
+    IntSize sliderTickSize() const final { return { }; }
+    LayoutUnit sliderTickSnappingThreshold() const final { return 0; }
+    bool hasSwitchHapticFeedback(SwitchTrigger) const final { return false; }
+    Seconds switchAnimationHeldDuration() const final { return 0_s; }
+    Seconds switchAnimationVisuallyOnDuration() const final { return 0_s; }
+    float switchPointerTrackingMagnitudeProportion() const final { return 0.4f; }
+    Color datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor) const final { return FormControlThemeBase::datePlaceholderTextColor(textColor, backgroundColor); }
+    void createColorWellSwatchSubtree(HTMLElement&) final { }
+    void setColorWellSwatchBackground(HTMLElement& swatch, Color color) final { FormControlThemeBase::setColorWellSwatchBackground(swatch, WTF::move(color)); }
+};
+
+class NullDOMRenderLayer final : public DOMRenderLayer {
+public:
+    std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
+    DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
+    FormControlTheme& formControlTheme() final { return m_formControlTheme; }
+    void tearDownRenderers(Element&) final { }
+    void tearDownRenderersForShadowRootInsertion(Element&) final { }
+    void tearDownRenderersAfterSlotChange(Element&) final { }
+    void tearDownRenderer(Text&) final { }
+
+private:
+    NullDocumentLayoutQueries m_layoutQueries;
+    NullFormControlTheme m_formControlTheme;
+};
+
+class NullDOMAnimationLayer final : public DOMAnimationLayer {
+public:
+    std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
+    std::unique_ptr<ElementExtension> createElementExtension(Element&) final { return nullptr; }
+    DocumentTimeline* timeline(Document&) final { return nullptr; }
+    Vector<Ref<WebAnimation>> getAnimations(Document&) final { return { }; }
+    Vector<Ref<WebAnimation>> getAnimations(Element&, const std::optional<GetAnimationsOptions>&) final { return { }; }
+    void elementWasRemoved(Element&) final { }
+    void detachFromDocument(Document&) final { }
+    void documentDidResolveStyle(Document&) final { }
+    void contentVisibilityDidRevealSubtree(const Element&) final { }
+};
+
+// A parser that ignores its input, bytes and strings alike; finishing it finishes the document (as
+// RawDataDocumentParser does). The string entry points (Document::write's insert, the decoder's append and
+// appendSynchronously, which forwards to append) are no-ops instead of RawDataDocumentParser's
+// ASSERT_NOT_REACHED, so document.write on a document without a markup layer drops its text.
+class NullDocumentParser final : public RawDataDocumentParser {
+public:
+    static Ref<NullDocumentParser> create(Document& document) { return adoptRef(*new NullDocumentParser(document)); }
+
+private:
+    explicit NullDocumentParser(Document& document)
+        : RawDataDocumentParser(document)
+    {
+    }
+
+    void appendBytes(DocumentWriter&, std::span<const uint8_t>) final { }
+    void insert(SegmentedString&&) final { }
+    void append(RefPtr<StringImpl>&&) final { }
+};
+
+class NullDOMMarkupLayer final : public DOMMarkupLayer {
+public:
+    Ref<DocumentParser> createXMLParser(Document& document, OptionSet<ParserContentPolicy>) final { return NullDocumentParser::create(document); }
+    Ref<DocumentParser> createHTMLParser(HTMLDocument& document, OptionSet<ParserContentPolicy>) final { return NullDocumentParser::create(document); }
+    Ref<DocumentParser> createTextParser(HTMLDocument& document) final { return NullDocumentParser::create(document); }
+    // XMLDocumentParser::supportsXMLVersion's rule.
+    bool supportsXMLVersion(const String& version) final { return version == "1.0"_s; }
+    void parseHTMLFragment(const String&, DocumentFragment&, Element&, OptionSet<ParserContentPolicy>, CustomElementRegistry*) final { }
+    bool parseXMLFragment(const String&, DocumentFragment&, Element*, OptionSet<ParserContentPolicy>) final { return false; }
+    ExceptionOr<Ref<DocumentFragment>> createFragmentForInnerOuterHTML(Element& element, const String&, OptionSet<ParserContentPolicy>, CustomElementRegistry*, Element::CustomElementRegistryKind) final { return DocumentFragment::create(protect(element.document())); }
+    ExceptionOr<Ref<DocumentFragment>> createContextualFragment(Element& element, const String&, OptionSet<ParserContentPolicy>) final { return DocumentFragment::create(protect(element.document())); }
+    bool isOnStackOfOpenElements(const Document&, Element&) final { return false; }
+};
+
+DOMStyleLayer* registeredStyleLayer;
+DOMRenderLayer* registeredRenderLayer;
+DOMAnimationLayer* registeredAnimationLayer;
+DOMMarkupLayer* registeredMarkupLayer;
+
+HashMap<AtomString, ElementNamespaceProvider*>& namespaceProviders()
+{
+    static NeverDestroyed<HashMap<AtomString, ElementNamespaceProvider*>> providers;
+    return providers;
+}
+
+} // namespace
+
+DOMStyleLayer& DOMLayerRegistry::style()
+{
+    if (registeredStyleLayer)
+        return *registeredStyleLayer;
+    static NeverDestroyed<NullDOMStyleLayer> nullLayer;
+    return nullLayer.get();
+}
+
+DOMRenderLayer& DOMLayerRegistry::render()
+{
+    if (registeredRenderLayer)
+        return *registeredRenderLayer;
+    static NeverDestroyed<NullDOMRenderLayer> nullLayer;
+    return nullLayer.get();
+}
+
+DOMAnimationLayer& DOMLayerRegistry::animation()
+{
+    if (registeredAnimationLayer)
+        return *registeredAnimationLayer;
+    static NeverDestroyed<NullDOMAnimationLayer> nullLayer;
+    return nullLayer.get();
+}
+
+DOMMarkupLayer& DOMLayerRegistry::markup()
+{
+    if (registeredMarkupLayer)
+        return *registeredMarkupLayer;
+    static NeverDestroyed<NullDOMMarkupLayer> nullLayer;
+    return nullLayer.get();
+}
+
+ElementNamespaceProvider* DOMLayerRegistry::namespaceProvider(const AtomString& namespaceURI)
+{
+    if (namespaceURI.isNull())
+        return nullptr;
+    return namespaceProviders().get(namespaceURI);
+}
+
+void DOMLayerRegistry::registerStyleLayer(DOMStyleLayer& layer)
+{
+    ASSERT(!registeredStyleLayer || registeredStyleLayer == &layer);
+    registeredStyleLayer = &layer;
+}
+
+void DOMLayerRegistry::registerRenderLayer(DOMRenderLayer& layer)
+{
+    ASSERT(!registeredRenderLayer || registeredRenderLayer == &layer);
+    registeredRenderLayer = &layer;
+}
+
+void DOMLayerRegistry::registerAnimationLayer(DOMAnimationLayer& layer)
+{
+    ASSERT(!registeredAnimationLayer || registeredAnimationLayer == &layer);
+    registeredAnimationLayer = &layer;
+}
+
+void DOMLayerRegistry::registerMarkupLayer(DOMMarkupLayer& layer)
+{
+    ASSERT(!registeredMarkupLayer || registeredMarkupLayer == &layer);
+    registeredMarkupLayer = &layer;
+}
+
+void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI, ElementNamespaceProvider& provider)
+{
+    ASSERT(!namespaceURI.isNull());
+    auto result = namespaceProviders().add(namespaceURI, &provider);
+    ASSERT_UNUSED(result, result.isNewEntry || result.iterator->value == &provider);
+}
+
+// Transitional no-op registrations (G3 P0). Each implementer package deletes its line in the P0b commit that
+// defines the function in its own layer: IS registerStyleLayer, IR registerRenderLayer, AN
+// registerAnimationLayer, MD registerMarkupLayer, SV registerSVGNamespace.
+void registerStyleLayer() { }
+void registerRenderLayer() { }
+void registerAnimationLayer() { }
+void registerMarkupLayer() { }
+void registerSVGNamespace() { }
+
+} // namespace WebCore
