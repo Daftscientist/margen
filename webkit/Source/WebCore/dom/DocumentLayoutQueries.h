@@ -3,6 +3,8 @@
 #pragma once
 
 #include <WebCore/BoundaryPoint.h>
+#include <WebCore/DoublePoint.h>
+#include <WebCore/FloatPoint.h>
 #include <WebCore/LayoutRect.h>
 #include <optional>
 #include <wtf/Forward.h>
@@ -19,6 +21,10 @@ class Range;
 class TreeScope;
 
 enum class HitTestSource : bool;
+
+// MapCoordinatesMode::UseTransforms or no mode, the two forms dom/html pass to RenderObject's coordinate mapping
+// (the render-layer option set stays in rendering/RenderObjectEnums.h).
+enum class CoordinateTransforms : bool { Ignore, Use };
 
 // G3 D9: geometry, hit testing and scrolling that dom/html read from the render tree today. Each operation
 // is the body the DOM member runs after its updateLayout*() call (which stays in the DOM member), moved, not
@@ -60,6 +66,17 @@ public:
     // Range.
     virtual Ref<DOMRectList> clientRects(const Range&) = 0;
     virtual Ref<DOMRect> boundingClientRect(const Range&) = 0;
+
+    // Coordinate mapping through the node's own renderer: RenderObject::absoluteToLocal and
+    // RenderObject::localToAbsolute (wasFixed not requested), with MapCoordinatesMode::UseTransforms for
+    // CoordinateTransforms::Use and no mode for Ignore. The caller keeps its renderer check (and its layout
+    // update) and calls these only for a node that has a renderer; with no render layer there is no renderer and
+    // the mapping is the identity (the point is returned unchanged, as Node::convertFromPage does with no
+    // renderer on the ancestor chain). Callers: N2 (Node::convertToPage/convertFromPage, MouseRelatedEvent),
+    // H1 (SliderThumbElement, SpinButtonElement, CheckboxInputType), H2 (HTMLSelectElement), H3
+    // (HTMLAnchorElement, HTMLAreaElement, HTMLImageElement, ValidationMessage). IR implements both.
+    virtual FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) = 0;
+    virtual FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) = 0;
 
 protected:
     ~DocumentLayoutQueries() = default;

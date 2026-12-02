@@ -39,6 +39,13 @@ public:
     virtual void detachFromDocument(Document&) = 0;
     // StyleOriginatedTimelinesController::documentDidResolveStyle().
     virtual void documentDidResolveStyle(Document&) = 0;
+    // The animation half of ContentVisibilityDocumentState::updateAnimations: `root` stopped being skipped
+    // content, so for every style-originated animation whose owning element is a shadow-including descendant of
+    // `root` (WebAnimation::instances() order), its timeline's animationTimingDidChange(animation) runs. The
+    // skipped-state guard (was skipped and no longer is) stays in the caller (D2). Different from
+    // elementWasRemoved (cancels) and documentDidResolveStyle (whole document, after resolution). Null: no
+    // animations, nothing to do. AN implements it.
+    virtual void contentVisibilityDidRevealSubtree(const Element& root) = 0;
 };
 
 } // namespace WebCore

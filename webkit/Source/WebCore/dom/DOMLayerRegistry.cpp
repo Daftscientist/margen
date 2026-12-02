@@ -201,6 +201,8 @@ public:
     std::optional<BoundaryPoint> caretPositionFromPoint(Document&, const LayoutPoint&, HitTestSource) final { return std::nullopt; }
     Ref<DOMRectList> clientRects(const Range&) final { return DOMRectList::create(); }
     Ref<DOMRect> boundingClientRect(const Range&) final { return DOMRect::create(); }
+    FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
+    FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
 };
 
 // RenderTheme's base-class answers, which are what a page without a platform theme gets: the constants of
@@ -251,6 +253,7 @@ public:
     void elementWasRemoved(Element&) final { }
     void detachFromDocument(Document&) final { }
     void documentDidResolveStyle(Document&) final { }
+    void contentVisibilityDidRevealSubtree(const Element&) final { }
 };
 
 // A parser that ignores its input, bytes and strings alike; finishing it finishes the document (as
