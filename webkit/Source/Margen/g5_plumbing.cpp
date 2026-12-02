@@ -8,6 +8,7 @@
 #include <WebCore/LocalFrameInlines.h>
 #include <WebCore/Page.h>
 #include <WebCore/RenderLayoutClient.h>
+#include <WebCore/RenderPaintClient.h>
 #include <WebCore/RenderStageServices.h>
 #include <WebCore/RenderView.h>
 #include <wtf/RefCounted.h>
@@ -30,15 +31,35 @@ private:
 };
 class ProbeAttachment final : public LayoutAttachment, public RefCounted<ProbeAttachment> {
 public:
-    explicit ProbeAttachment(std::vector<unsigned>& events) : m_events(events) { }
+    explicit ProbeAttachment(std::vector<unsigned>& events, bool rendererDetached = true) : m_events(events), m_rendererDetached(rendererDetached) { }
     ~ProbeAttachment() { m_events.push_back(2); }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
-    void willDetach(RenderObject& renderer) final { CHECK(!renderStageServices(renderer)); m_events.push_back(1); }
+    void willDetach(RenderObject& renderer) final { CHECK(!renderStageServices(renderer) == m_rendererDetached); m_events.push_back(1); }
     uint64_t publishedGeometryVersion() const final { return 7; }
     bool needsLayout() const final { return false; }
 private:
     std::vector<unsigned>& m_events;
+    bool m_rendererDetached;
+};
+class ProbeLayout final : public RenderLayoutClient, public RefCounted<ProbeLayout> {
+public:
+    explicit ProbeLayout(unsigned& runs) : m_runs(runs) { }
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+    void layout(RenderElement&) final { ++m_runs; }
+    std::pair<LayoutUnit, LayoutUnit> computeIntrinsicLogicalWidths(const RenderBox&) const final { return { }; }
+    RefPtr<LayoutAttachment> createAttachment(RenderObject&) final { return nullptr; }
+    void willDetachRenderer(RenderObject&) final { }
+private:
+    unsigned& m_runs;
+};
+class ProbePaint final : public RenderPaintClient, public RefCounted<ProbePaint> {
+public:
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+    void paint(RenderElement&, PaintInfo&, const LayoutPoint&) final { }
+    void willDetachRenderer(RenderObject&) final { }
 };
 static void installProbe(RenderStageServices& services, Document&)
 {
@@ -85,6 +106,43 @@ int main()
     CHECK(other->visit(*renderer) == 1);
     // Temporarily lend this live renderer to the explicit scope, then restore it.
     automatic->detachRenderer(*renderer);
+    {
+        auto late = RenderStageServices::create();
+        auto handle = late->family<ProbeFamily>(); CHECK(!handle);
+        RenderStageRendererBinding binding(late, *renderer);
+        CHECK(renderStageServices(*renderer) == late.ptr());
+        CHECK(late->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout);
+        CHECK(late->installFamily<ProbeFamily>(adoptRef(*new Probe), RenderStageKind::Layout) == RenderStageStatus::Ok);
+        CHECK(!handle); // An installed table alone is not a layout capability.
+        unsigned runs = 0;
+        CHECK(late->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
+        CHECK(handle); CHECK(handle->visit(*renderer) == 1); // Formerly absent cached slot now works.
+        std::vector<unsigned> detachEvents;
+        auto attachment = adoptRef(*new ProbeAttachment(detachEvents, false));
+        WeakPtr<LayoutAttachment> weakLayout = attachment.get();
+        CHECK(late->attachLayout(*renderer, std::move(attachment)) == RenderStageStatus::Ok);
+        {
+            RenderStageExecutionScope execution(late, RenderStageKind::Layout);
+            CHECK(execution.status() == RenderStageStatus::Ok);
+            late->layout()->layout(*renderer);
+            CHECK(late->detachService(RenderStageKind::Layout) == RenderStageStatus::Busy);
+        }
+        CHECK(runs == 1);
+        // First use of layout does not seal a different capability.
+        CHECK(late->installPaint(adoptRef(*new ProbePaint)) == RenderStageStatus::Ok);
+        CHECK(late->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
+        CHECK(!handle); CHECK(!weakLayout);
+        CHECK(detachEvents == std::vector<unsigned>({1, 2}));
+        CHECK(late->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout);
+        CHECK(renderStageServices(*renderer) == late.ptr()); // Tree remains inspectable.
+        CHECK(late->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Busy);
+        CHECK(late->installFamily<ProbeFamily>(adoptRef(*new Probe), RenderStageKind::Layout) == RenderStageStatus::Busy);
+        auto unused = RenderStageServices::create();
+        CHECK(unused->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
+        CHECK(unused->require(RenderStageKind::Layout) == RenderStageStatus::Ok); // Inspection is not use.
+        CHECK(unused->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
+        CHECK(unused->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
+    }
     std::vector<unsigned> events;
     WeakPtr<LayoutAttachment> weakAttachment;
     {

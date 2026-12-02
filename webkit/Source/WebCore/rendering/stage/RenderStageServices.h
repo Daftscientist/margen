@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <type_traits>
 #include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
 #include <wtf/CanMakeWeakPtr.h>
@@ -34,23 +35,43 @@ public:
     virtual ~RenderStageClient() = default;
 };
 
+// Handles cache a stable typed slot, including when a family is not yet
+// installed. Installing a late capability fills the slot; immutable dispatch
+// tables are never replaced. Optional capability gates revoke cached handles
+// on detach without a per-call family-registry lookup.
+class RenderStageFamilySlot final : public RefCounted<RenderStageFamilySlot> {
+public:
+    RenderStageClient* client() const { return m_client.get(); }
+    std::optional<RenderStageKind> kind() const { return m_kind; }
+private:
+    friend class RenderStageServices;
+    RefPtr<RenderStageClient> m_client;
+    std::optional<RenderStageKind> m_kind;
+};
+
 template<typename Family> inline constexpr uint8_t renderStageFamilyKey = 0;
 class RenderStageServices;
 template<typename Family> class RenderStageFamilyHandle {
 public:
-    RenderStageFamilyHandle(RenderStageServices&, Family*);
+    RenderStageFamilyHandle(RenderStageServices&, Ref<RenderStageFamilySlot>&&);
     Family* get() const;
     Family* operator->() const { auto* client = get(); RELEASE_ASSERT(client); return client; }
     explicit operator bool() const { return get(); }
 private:
     WeakPtr<RenderStageServices> m_services;
-    RefPtr<Family> m_family;
+    Ref<RenderStageFamilySlot> m_slot;
 };
 
 class RenderStageServices final : public RefCounted<RenderStageServices>, public CanMakeWeakPtr<RenderStageServices> {
 public:
     static Ref<RenderStageServices> create();
     ~RenderStageServices();
+    // A renderer binding seals nothing. Each service can attach later, even
+    // after other services execute. Getting a client or executing its stage
+    // marks that service used; after detach, used services cannot be replaced.
+    // Detach revokes capability-gated family handles and destroys attachments,
+    // but leaves the tree and its renderer identities available for inspection.
+    RenderStageStatus detachService(RenderStageKind);
     RenderStageStatus installLayout(Ref<RenderLayoutClient>&&);
     RenderStageStatus installPaint(Ref<RenderPaintClient>&&);
     RenderStageStatus installCompositing(Ref<RenderCompositingClient>&&);
@@ -63,17 +84,17 @@ public:
     RenderControlMetrics* controlMetrics() const;
     RenderStageStatus require(RenderStageKind) const;
 
-    template<typename Family> RenderStageStatus installFamily(Ref<Family>&& family)
+    template<typename Family> RenderStageStatus installFamily(Ref<Family>&& family, std::optional<RenderStageKind> kind = std::nullopt)
     {
         static_assert(std::is_base_of_v<RenderStageClient, Family>);
-        return installFamilyImpl(&renderStageFamilyKey<Family>, std::move(family));
+        return installFamilyImpl(&renderStageFamilyKey<Family>, std::move(family), kind);
     }
     // Bind once at renderer creation. Cache the typed handle and a weak context;
-    // execution checks isActive(), then calls the family directly (no lookup).
+    // execution checks context/capability, then calls the stable slot directly.
     template<typename Family> RenderStageFamilyHandle<Family> family()
     {
         static_assert(std::is_base_of_v<RenderStageClient, Family>);
-        return { *this, static_cast<Family*>(familyImpl(&renderStageFamilyKey<Family>)) };
+        return { *this, familySlot(&renderStageFamilyKey<Family>) };
     }
     bool isActive() const;
     bool isExecuting() const;
@@ -88,17 +109,23 @@ public:
     // lookups first, then callbacks/attachments, then clients and family tables.
     void shutdown();
 private:
+    template<typename> friend class RenderStageFamilyHandle;
+    RenderStageStatus use(RenderStageKind);
     RenderStageServices();
-    RenderStageStatus installFamilyImpl(const void* typeKey, Ref<RenderStageClient>&&);
-    RenderStageClient* familyImpl(const void* typeKey) const;
+    RenderStageStatus installFamilyImpl(const void* typeKey, Ref<RenderStageClient>&&, std::optional<RenderStageKind>);
+    Ref<RenderStageFamilySlot> familySlot(const void* typeKey);
     class State;
     std::unique_ptr<State> m_state;
 };
 
-template<typename Family> RenderStageFamilyHandle<Family>::RenderStageFamilyHandle(RenderStageServices& services, Family* family)
-    : m_services(services), m_family(family) { }
+template<typename Family> RenderStageFamilyHandle<Family>::RenderStageFamilyHandle(RenderStageServices& services, Ref<RenderStageFamilySlot>&& slot)
+    : m_services(services), m_slot(std::move(slot)) { }
 template<typename Family> Family* RenderStageFamilyHandle<Family>::get() const
-{ return m_services && m_services->isActive() ? m_family.get() : nullptr; }
+{
+    if (!m_services || !m_services->isActive()) return nullptr;
+    if (auto kind = m_slot->kind(); kind && m_services->use(*kind) != RenderStageStatus::Ok) return nullptr;
+    return static_cast<Family*>(m_slot->client());
+}
 
 // These RAII bindings own no renderer or Document reference. Their lifetimes
 // must end before those identities die. No A1/A2/V member is needed to use them.

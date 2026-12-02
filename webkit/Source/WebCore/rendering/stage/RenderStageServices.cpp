@@ -9,9 +9,11 @@
 #include "RenderLayoutClient.h"
 #include "RenderPaintClient.h"
 #include <algorithm>
+#include <array>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include <utility>
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
@@ -66,13 +68,13 @@ class RenderStageServices::State {
 public:
     bool active { true };
     bool executing { false };
-    bool sealed { false };
+    std::array<bool, 5> used { };
     RefPtr<RenderLayoutClient> layout;
     RefPtr<RenderPaintClient> paint;
     RefPtr<RenderCompositingClient> compositing;
     RefPtr<RenderInvalidationClient> invalidation;
     RefPtr<RenderControlMetrics> metrics;
-    std::unordered_map<const void*, RefPtr<RenderStageClient>> families;
+    std::unordered_map<const void*, Ref<RenderStageFamilySlot>> families;
     std::unordered_set<RenderObject*> renderers;
     std::unordered_map<const RenderObject*, RefPtr<LayoutAttachment>> attachments;
 };
@@ -84,7 +86,7 @@ RenderStageServices::~RenderStageServices() { shutdown(); }
 RenderStageStatus RenderStageServices::install##Name(Ref<Type>&& client) \
 { \
     if (!isActive()) return RenderStageStatus::Detached; \
-    if (m_state->sealed || m_state->field) return RenderStageStatus::Busy; \
+    if (m_state->executing || m_state->used[static_cast<size_t>(RenderStageKind::Name)] || m_state->field) return RenderStageStatus::Busy; \
     m_state->field = std::move(client); \
     return RenderStageStatus::Ok; \
 }
@@ -94,44 +96,91 @@ INSTALL(Compositing, compositing, RenderCompositingClient)
 INSTALL(Invalidation, invalidation, RenderInvalidationClient)
 INSTALL(ControlMetrics, metrics, RenderControlMetrics)
 #undef INSTALL
-RenderLayoutClient* RenderStageServices::layout() const { return m_state->layout.get(); }
-RenderPaintClient* RenderStageServices::paint() const { return m_state->paint.get(); }
-RenderCompositingClient* RenderStageServices::compositing() const { return m_state->compositing.get(); }
-RenderInvalidationClient* RenderStageServices::invalidation() const { return m_state->invalidation.get(); }
-RenderControlMetrics* RenderStageServices::controlMetrics() const { return m_state->metrics.get(); }
+
+#define CLIENT(Name, field, Type, method) \
+Type* RenderStageServices::method() const \
+{ \
+    if (!isActive()) return nullptr; \
+    if (m_state->field) m_state->used[static_cast<size_t>(RenderStageKind::Name)] = true; \
+    return m_state->field.get(); \
+}
+CLIENT(Layout, layout, RenderLayoutClient, layout)
+CLIENT(Paint, paint, RenderPaintClient, paint)
+CLIENT(Compositing, compositing, RenderCompositingClient, compositing)
+CLIENT(Invalidation, invalidation, RenderInvalidationClient, invalidation)
+CLIENT(ControlMetrics, metrics, RenderControlMetrics, controlMetrics)
+#undef CLIENT
 bool RenderStageServices::isActive() const { return m_state->active; }
 bool RenderStageServices::isExecuting() const { return m_state->executing; }
 RenderStageStatus RenderStageServices::require(RenderStageKind kind) const
 {
     if (!isActive()) return RenderStageStatus::Detached;
     switch (kind) {
-    case RenderStageKind::Layout: return layout() ? RenderStageStatus::Ok : RenderStageStatus::MissingLayout;
-    case RenderStageKind::Paint: return paint() ? RenderStageStatus::Ok : RenderStageStatus::MissingPaint;
-    case RenderStageKind::Compositing: return compositing() ? RenderStageStatus::Ok : RenderStageStatus::MissingCompositing;
-    case RenderStageKind::Invalidation: return invalidation() ? RenderStageStatus::Ok : RenderStageStatus::MissingInvalidation;
-    case RenderStageKind::ControlMetrics: return controlMetrics() ? RenderStageStatus::Ok : RenderStageStatus::MissingControlMetrics;
+    case RenderStageKind::Layout: return m_state->layout ? RenderStageStatus::Ok : RenderStageStatus::MissingLayout;
+    case RenderStageKind::Paint: return m_state->paint ? RenderStageStatus::Ok : RenderStageStatus::MissingPaint;
+    case RenderStageKind::Compositing: return m_state->compositing ? RenderStageStatus::Ok : RenderStageStatus::MissingCompositing;
+    case RenderStageKind::Invalidation: return m_state->invalidation ? RenderStageStatus::Ok : RenderStageStatus::MissingInvalidation;
+    case RenderStageKind::ControlMetrics: return m_state->metrics ? RenderStageStatus::Ok : RenderStageStatus::MissingControlMetrics;
     }
     RELEASE_ASSERT_NOT_REACHED();
 }
-RenderStageStatus RenderStageServices::installFamilyImpl(const void* key, Ref<RenderStageClient>&& client)
+
+Ref<RenderStageFamilySlot> RenderStageServices::familySlot(const void* key)
+{
+    auto found = m_state->families.find(key);
+    if (found != m_state->families.end()) return found->second.copyRef();
+    auto slot = adoptRef(*new RenderStageFamilySlot);
+    m_state->families.emplace(key, slot.copyRef());
+    return slot;
+}
+RenderStageStatus RenderStageServices::installFamilyImpl(const void* key, Ref<RenderStageClient>&& client, std::optional<RenderStageKind> kind)
 {
     if (!isActive()) return RenderStageStatus::Detached;
-    if (m_state->sealed || m_state->families.contains(key)) return RenderStageStatus::Busy;
-    m_state->families.emplace(key, std::move(client));
+    if (m_state->executing) return RenderStageStatus::Busy;
+    auto slot = familySlot(key);
+    if (slot->m_client) return RenderStageStatus::Busy;
+    slot->m_kind = kind;
+    slot->m_client = std::move(client);
     return RenderStageStatus::Ok;
 }
-RenderStageClient* RenderStageServices::familyImpl(const void* key) const
+RenderStageStatus RenderStageServices::detachService(RenderStageKind kind)
 {
-    if (!isActive()) return nullptr;
-    auto found = m_state->families.find(key);
-    return found == m_state->families.end() ? nullptr : found->second.get();
+    if (!isActive()) return RenderStageStatus::Detached;
+    if (m_state->executing) return RenderStageStatus::Busy;
+    // Clear the capability first, so callbacks cannot use stale family handles.
+    switch (kind) {
+#define DETACH(Name, field) \
+    case RenderStageKind::Name: { \
+        auto client = std::exchange(m_state->field, nullptr); \
+        if (client) { \
+            for (auto* renderer : m_state->renderers) { \
+                client->willDetachRenderer(*renderer); \
+                if (kind == RenderStageKind::Layout) detachLayout(*renderer); \
+            } \
+        } \
+        break; \
+    }
+    DETACH(Layout, layout)
+    DETACH(Paint, paint)
+    DETACH(Compositing, compositing)
+    DETACH(Invalidation, invalidation)
+#undef DETACH
+    case RenderStageKind::ControlMetrics: m_state->metrics = nullptr; break;
+    }
+    return RenderStageStatus::Ok;
+}
+RenderStageStatus RenderStageServices::use(RenderStageKind kind)
+{
+    auto status = require(kind);
+    if (status == RenderStageStatus::Ok) m_state->used[static_cast<size_t>(kind)] = true;
+    return status;
 }
 RenderStageStatus RenderStageServices::beginExecution(RenderStageKind kind)
 {
     auto status = require(kind);
     if (status != RenderStageStatus::Ok) return status;
     if (m_state->executing) return RenderStageStatus::Busy;
-    m_state->sealed = true;
+    m_state->used[static_cast<size_t>(kind)] = true;
     m_state->executing = true;
     return RenderStageStatus::Ok;
 }
@@ -140,7 +189,6 @@ RenderStageStatus RenderStageServices::attachRenderer(RenderObject& renderer)
 {
     if (!isActive()) return RenderStageStatus::Detached;
     if (renderers().contains(&renderer)) return RenderStageStatus::Busy;
-    m_state->sealed = true;
     m_state->renderers.insert(&renderer);
     renderers().emplace(&renderer, *this);
     return RenderStageStatus::Ok;
@@ -172,10 +220,10 @@ void RenderStageServices::detachRenderer(RenderObject& renderer)
     RELEASE_ASSERT(!m_state->executing);
     if (!m_state->renderers.erase(&renderer)) return;
     renderers().erase(&renderer); // Invalidate lookup before calling upper code.
-    if (invalidation()) invalidation()->willDetachRenderer(renderer);
-    if (compositing()) compositing()->willDetachRenderer(renderer);
-    if (paint()) paint()->willDetachRenderer(renderer);
-    if (layout()) layout()->willDetachRenderer(renderer);
+    if (m_state->invalidation) m_state->invalidation->willDetachRenderer(renderer);
+    if (m_state->compositing) m_state->compositing->willDetachRenderer(renderer);
+    if (m_state->paint) m_state->paint->willDetachRenderer(renderer);
+    if (m_state->layout) m_state->layout->willDetachRenderer(renderer);
     detachLayout(renderer);
 }
 void RenderStageServices::shutdown()
