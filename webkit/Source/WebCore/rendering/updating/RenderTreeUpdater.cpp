@@ -32,6 +32,7 @@
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "Element.h"
+#include "ElementRendererFactory.h"
 #include "DocumentEditing.h"
 #include "HTMLSlotElement.h"
 #include "LayoutState.h"
@@ -511,7 +512,7 @@ void RenderTreeUpdater::createRenderer(Element& element, Style::ComputedStyle&& 
         return;
 
     RenderTreePosition insertionPosition = computeInsertionPosition();
-    auto newRenderer = element.createElementRenderer(WTF::move(style), insertionPosition);
+    auto newRenderer = createRendererForElement(element, WTF::move(style), insertionPosition);
     if (!newRenderer)
         return;
 
