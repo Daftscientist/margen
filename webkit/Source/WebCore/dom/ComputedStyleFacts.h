@@ -14,6 +14,7 @@ class WritingMode;
 
 namespace Style {
 class ComputedStyle;
+struct PseudoElementIdentifier;
 }
 
 // G3 D5/C5: the computed-style facts that DOM semantics read today (focusability, editability, visibility
@@ -56,6 +57,9 @@ public:
     virtual bool isTextCombineNone(const Style::ComputedStyle&) const = 0;           // textCombine() == TextCombine::None
     virtual bool isTextOverflowEllipsis(const Style::ComputedStyle&) const = 0;      // textOverflow() == TextOverflow::Ellipsis
     virtual bool isCursorTypePointer(const Style::ComputedStyle&) const = 0;         // cursorType() == CursorType::Pointer
+
+    // P0b (N1): ComputedStyleBase::pseudoElementStyle(), the cached style of a pseudo-element of this style (null if none).
+    virtual const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const = 0;
 
     // Quirks (dom/Quirks.cpp).
     virtual bool isPositionFixed(const Style::ComputedStyle&) const = 0;             // position() == PositionType::Fixed

@@ -28,7 +28,7 @@
 
 #include "CSSSelector.h"
 #include "Element.h"
-#include "PseudoClassChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -37,27 +37,27 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(CustomStateSet);
 
 bool CustomStateSet::addToSetLike(const AtomString& state)
 {
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (RefPtr element = m_element.get())
-        styleInvalidation.emplace(*element, CSSSelector::PseudoClass::State, Style::PseudoClassChangeInvalidation::AnyValue);
+        styleInvalidation.emplace(*element, CSSSelector::PseudoClass::State, PseudoClassChangeInvalidation::AnyValue);
 
     return m_states.add(AtomString(state)).isNewEntry;
 }
 
 bool CustomStateSet::removeFromSetLike(const AtomString& state)
 {
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (RefPtr element = m_element.get())
-        styleInvalidation.emplace(*element, CSSSelector::PseudoClass::State, Style::PseudoClassChangeInvalidation::AnyValue);
+        styleInvalidation.emplace(*element, CSSSelector::PseudoClass::State, PseudoClassChangeInvalidation::AnyValue);
 
     return m_states.remove(AtomString(state));
 }
 
 void CustomStateSet::clearFromSetLike()
 {
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (RefPtr element = m_element.get())
-        styleInvalidation.emplace(*element, CSSSelector::PseudoClass::State, Style::PseudoClassChangeInvalidation::AnyValue);
+        styleInvalidation.emplace(*element, CSSSelector::PseudoClass::State, PseudoClassChangeInvalidation::AnyValue);
 
     m_states.clear();
 }

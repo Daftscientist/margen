@@ -86,6 +86,7 @@ animation/CompositeOperation.cpp
 animation/DocumentAnimationExtension.cpp
 animation/DocumentTimeline.cpp @header:RenderStyleGetters
 animation/EffectTiming.cpp
+animation/ElementAnimationAccessors.cpp @no-unify
 animation/ElementAnimationRareData.cpp
 animation/FrameRateAligner.cpp
 animation/KeyframeEffect.cpp @header:RenderStyleGetters
@@ -1813,6 +1814,7 @@ rendering/svg/legacy/LegacyRenderSVGViewportContainer.cpp
 rendering/svg/legacy/SVGResources.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCache.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCycleSolver.cpp
+rendering/updating/ElementRendererFactory+Element.cpp @no-unify
 rendering/updating/ElementRendererFactory.cpp
 rendering/updating/RenderTreeBuilder.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlock.cpp @header:RenderStyleGetters
@@ -1837,6 +1839,7 @@ style/ContainerQueryEvaluator.cpp @header:RenderStyleGetters @cost:5
 style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
 style/ElementRuleCollector.cpp @cost:6
+style/ElementStyleMembers.cpp @no-unify
 style/HasSelectorFilter.cpp
 style/IdChangeInvalidation.cpp @cost:3
 style/IfConditionEvaluator.cpp

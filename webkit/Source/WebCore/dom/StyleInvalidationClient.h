@@ -12,6 +12,7 @@ namespace WebCore {
 
 class Element;
 class QualifiedName;
+class ShadowRoot;
 class SpaceSplitString;
 
 namespace Style {
@@ -41,6 +42,9 @@ public:
 
     // Style::ChildChangeInvalidation::invalidateAfterFinishedParsingChildren().
     virtual void invalidateAfterFinishedParsingChildren(Element&) = 0;
+
+    // P0b (N1): Style::Invalidator::invalidateShadowParts(), run when an element's exportparts attribute changes.
+    virtual void invalidateShadowParts(ShadowRoot&) = 0;
 
     virtual void end(Token) = 0;
 

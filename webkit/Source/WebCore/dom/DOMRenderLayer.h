@@ -11,6 +11,8 @@ class DocumentExtension;
 class DocumentLayoutQueries;
 class Element;
 class FormControlTheme;
+class Node;
+class RendererHandle;
 class Text;
 
 // G3 D1: the render layer as the DOM sees it (IR implements it in rendering/RenderDOMServices.cpp).
@@ -21,9 +23,20 @@ public:
     // D2/C6: the render extension of a document (owns RenderView, the pending render tree update).
     virtual std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) = 0;
 
+    // P0b (N1): the renderer of a node as the DOM-facing handle (null: the node has no renderer). Node::renderer()
+    // returns the render layer's own type, which dom cannot name; N2 turns Node::m_renderer into a RendererHandle*
+    // and this operation into an inline read of it.
+    virtual RendererHandle* rendererHandle(const Node&) = 0;
+
     // D9 and D10.
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;
     virtual FormControlTheme& formControlTheme() = 0;
+
+    // P0b (N1): WidgetHierarchyUpdatesSuspensionScope's constructor and destructor (a counted scope; the widgets that
+    // moved while it was open are re-parented when the outermost one closes). Use the RAII class of
+    // dom/WidgetHierarchyUpdatesScope.h. With no render layer there are no widgets: nothing to do.
+    virtual void suspendWidgetHierarchyUpdates() = 0;
+    virtual void resumeWidgetHierarchyUpdates() = 0;
 
     // RenderTreeUpdater's static teardown entry points that ContainerNode, Element, ShadowRoot and slot
     // assignment call today.

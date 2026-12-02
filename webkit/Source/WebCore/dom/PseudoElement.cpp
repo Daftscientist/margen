@@ -28,15 +28,10 @@
 #include "config.h"
 #include "PseudoElement.h"
 
+#include "DOMAnimationLayer.h"
+#include "DOMLayerRegistry.h"
 #include "Document.h"
-#include "KeyframeEffectStack.h"
-#include "PseudoElementUtilitiesInlines.h"
-#include "RenderElement.h"
-#include "RenderImage.h"
-#include "RenderQuote.h"
-#include "StyleableInlines.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleResolver.h"
+#include "NodeDocument.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -70,21 +65,9 @@ Ref<PseudoElement> PseudoElement::create(Element& host, PseudoElementType pseudo
 
 void PseudoElement::clearHostElement()
 {
-    Styleable::fromElement(*this).elementWasRemoved();
+    DOMLayerRegistry::animation().elementWasRemoved(*this);
 
     m_hostElement = nullptr;
-}
-
-bool PseudoElement::rendererIsNeeded(const Style::ComputedStyle& style)
-{
-    if (Style::pseudoElementRendererIsNeeded(style))
-        return true;
-
-    if (RefPtr element = m_hostElement.get()) {
-        if (auto* stack = element->keyframeEffectStack(Style::PseudoElementIdentifier { pseudoElementType() }))
-            return stack->requiresPseudoElement();
-    }
-    return false;
 }
 
 } // namespace
