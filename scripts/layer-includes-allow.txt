@@ -24,8 +24,6 @@ page/scrolling/ScrollingNodeID.h
 page/scrolling/ScrollingConstraints.h
 page/scrolling/ScrollSnapOffsetsInfo.h
 page/scrolling/ScrollingCoordinatorTypes.h
-loader/ResourceLoaderOptions.h
-loader/FetchOptions*.h
 loader/cache/CachedResourceRequest*.h
 loader/cache/CachedResourceHandle.h
 loader/cache/CachedResource.h

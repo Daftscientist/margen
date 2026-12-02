@@ -33,7 +33,7 @@ html/parser/InputStreamPreprocessor.h
 html/parser/MarkupLayer.cpp
 html/parser/MarkupLayer.h
 html/parser/MarkupTokenizerInlines.h
-html/parser/NestingLevelIncrementer.h
+platform/NestingLevelIncrementer.h
 html/parser/TextDocumentParser.cpp
 html/parser/TextDocumentParser.h
 xml/parser/XMLDocumentParser.cpp

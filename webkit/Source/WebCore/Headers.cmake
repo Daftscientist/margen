@@ -890,12 +890,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/DocumentWriter.h
     loader/EmptyClients.h
     loader/EmptyFrameLoaderClient.h
-    loader/FetchOptions.h
-    loader/FetchOptionsCache.h
-    loader/FetchOptionsCredentials.h
-    loader/FetchOptionsDestination.h
-    loader/FetchOptionsMode.h
-    loader/FetchOptionsRedirect.h
+    platform/network/FetchOptions.h
+    platform/network/FetchOptionsCache.h
+    platform/network/FetchOptionsCredentials.h
+    platform/network/FetchOptionsDestination.h
+    platform/network/FetchOptionsMode.h
+    platform/network/FetchOptionsRedirect.h
     loader/FormState.h
     loader/FormSubmission.h
     loader/FrameLoadRequest.h
@@ -924,7 +924,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/ResourceLoadNotifier.h
     loader/ResourceLoadTiming.h
     loader/ResourceLoader.h
-    loader/ResourceLoaderOptions.h
+    platform/network/ResourceLoaderOptions.h
     loader/ResourceLoaderTypes.h
     loader/ShouldTreatAsContinuingLoad.h
     loader/SubresourceLoader.h

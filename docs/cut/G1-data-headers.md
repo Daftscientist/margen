@@ -554,8 +554,6 @@ Lead decision (2026-12-02, PR #30 review finding 2): the 19 P0 `page/` value ent
 | `page/scrolling/ScrollingConstraints.h` | allow-data | `platform/` | G2 Z | Viewport and positioned-element constraint values over `FloatRect`/`ScrollTypes`; `.cpp` holds the constraint arithmetic and `TextStream` printers; includes only graphics headers. |
 | `page/scrolling/ScrollSnapOffsetsInfo.h` | allow-data | `rendering/` (it names `RenderBox`, `ScrollableArea` and `RenderStyleConstants.h`) | G2 Z | Scroll-snap offset values and their computation; `ScrollSnapOffsetsInfo.cpp` includes `RenderBox`, `RenderView`, `ScrollableArea` and `Element` iteration but no `Page`/`LocalFrame` header (checked 2026-12-02); G2 Z moves it as a rendering model. |
 | `page/scrolling/ScrollingCoordinatorTypes.h` | allow-data | `platform/` | G2 Z | Scrolling-tree enums and parameter structs; `.cpp` holds the scroll-request arithmetic (`RequestedScrollData`, `ScrollUpdate::merge`) and `TextStream` printers; includes only graphics headers. |
-| `loader/ResourceLoaderOptions.h` | allow-data | `platform/network/` (webdata) | G2 R | G2 R step 1 (decision O2). |
-| `loader/FetchOptions*.h` | allow-data | `platform/network/` (webdata) | G2 R | Fetch-option data headers; G2 R step 1. |
 | `loader/cache/CachedResourceRequest*.h` | allow-data | crate `resload` | G2 R | Resource-request values of the CachedResource family; G2 R step 5. |
 | `loader/cache/CachedResourceHandle.h` | allow-data | crate `resload` | G2 R | Handle template of the CachedResource family; G2 R step 5. |
 | `loader/cache/CachedResource.h` | allow-data | crate `resload` | G2 R | Base class of the family; G2 R step 5. |
