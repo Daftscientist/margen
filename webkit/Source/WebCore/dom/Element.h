@@ -27,6 +27,8 @@
 #include <WebCore/ScrollRectToVisibleOptions.h>
 #include <WebCore/SetSelectionOptions.h>
 #include <WebCore/ContainerNode.h>
+#include <WebCore/CustomStyleKind.h>
+#include <WebCore/ElementRendererKind.h>
 #include <WebCore/EventOptions.h>
 #include <WebCore/FocusOptions.h>
 #include <WebCore/HitTestRequest.h>
@@ -54,6 +56,7 @@ class DOMTokenList;
 class Document;
 class ElementAnimationRareData;
 class ElementData;
+class ElementExtension;
 class ElementRareData;
 class RenderDOMServices;
 class StyleDOMServices;
@@ -92,6 +95,7 @@ class AttachmentAssociatedElement;
 enum CSSPropertyID : uint16_t;
 
 enum class AnimationImpact : uint8_t;
+enum class ElementExtensionSlot : uint8_t;
 enum class EventHandling : uint8_t;
 enum class EventProcessing : uint8_t;
 enum class FullscreenNavigationUI : uint8_t;
@@ -341,8 +345,6 @@ public:
     // This does not update layout, and uses absoluteBoundingBoxRect().
     WEBCORE_EXPORT IntRect boundingBoxInRootViewCoordinates() const;
 
-    WEBCORE_EXPORT std::optional<std::pair<CheckedPtr<RenderElement>, FloatRect>> boundingAbsoluteRectWithoutLayout() const;
-
     WEBCORE_EXPORT FloatRect boundingClientRect();
 
     WEBCORE_EXPORT Ref<DOMRectList> getClientRects();
@@ -442,6 +444,13 @@ public:
     virtual RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&);
     virtual bool rendererIsNeeded(const Style::ComputedStyle&);
     virtual bool isReplaced(const Style::ComputedStyle* = nullptr) const { return false; }
+
+    // G3 D4: which case of the render layer's factory (rendering/updating/ElementRendererFactory.cpp) builds this
+    // element's renderer; Generic is RenderElement::createFor. Overridden by every class that overrides createElementRenderer.
+    virtual ElementRendererKind rendererKind() const { return ElementRendererKind::Generic; }
+    // G3 C3: which body of the style layer's custom-style table resolves this element's style; None is no custom style.
+    // Overridden by every class that overrides resolveCustomStyle.
+    virtual CustomStyleKind customStyleKind() const { return CustomStyleKind::None; }
 
     inline ShadowRoot* shadowRoot() const;
     RefPtr<ShadowRoot> NODELETE openOrClosedShadowRoot() const;
@@ -690,6 +699,9 @@ public:
     KeyframeEffectStack& ensureKeyframeEffectStack(const std::optional<Style::PseudoElementIdentifier>&) LIFETIME_BOUND;
     bool NODELETE hasKeyframeEffects(const std::optional<Style::PseudoElementIdentifier>&) const;
     bool NODELETE mayHaveKeyframeEffects() const;
+    // G3 D2: the element's extension of a layer (null if none was created); the animation layer's ElementAnimationExtension is in
+    // ElementExtensionSlot::Animation.
+    ElementExtension* elementExtension(ElementExtensionSlot) const;
 
     const AnimationCollection* NODELETE animations(const std::optional<Style::PseudoElementIdentifier>&) const LIFETIME_BOUND;
     bool hasCompletedTransitionForProperty(const std::optional<Style::PseudoElementIdentifier>&, const AnimatableCSSProperty&) const;
@@ -872,7 +884,7 @@ public:
 
     RefPtr<Element> findAnchorElementForLink(String& outAnchorName);
 
-    Vector<Ref<WebAnimation>> getAnimations(std::optional<GetAnimationsOptions>);
+    Vector<Ref<WebAnimation>> getAnimations(const std::optional<GetAnimationsOptions>&);
 
     String description() const override;
     String debugDescription() const override;
@@ -1031,6 +1043,7 @@ private:
 
     inline ElementRareData* elementRareData() const LIFETIME_BOUND;
     ElementRareData& ensureElementRareData() LIFETIME_BOUND;
+    ElementExtension& ensureElementExtension(ElementExtensionSlot);
 
     ElementAnimationRareData* NODELETE animationRareData(const std::optional<Style::PseudoElementIdentifier>&) const LIFETIME_BOUND;
     ElementAnimationRareData& ensureAnimationRareData(const std::optional<Style::PseudoElementIdentifier>&) LIFETIME_BOUND;

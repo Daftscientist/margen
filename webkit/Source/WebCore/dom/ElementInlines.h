@@ -32,8 +32,6 @@
 #include <WebCore/HTMLNames.h>
 #include <WebCore/NodeDocument.h>
 #include <WebCore/NodeInlines.h>
-#include <WebCore/StyleChange.h>
-#include <WebCore/StyleComputedStyle.h>
 
 namespace WebCore {
 
@@ -233,11 +231,6 @@ inline const AtomString& Element::getAttribute(const QualifiedName& name, const 
     if (!value.isNull())
         return value;
     return getAttribute(names...);
-}
-
-inline bool isInTopLayerOrBackdrop(const Style::ComputedStyle& style, const Element* element)
-{
-    return (element && element->isInTopLayer()) || pseudoElementType(style) == PseudoElementType::Backdrop;
 }
 
 inline void Element::hideNonce()

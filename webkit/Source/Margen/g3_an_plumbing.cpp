@@ -401,8 +401,11 @@ int main()
     // The resolved extension has no animation data, so the element's own list is empty through the layer even
     // though the element still has the animation in its Element members.
     CHECK(layer.getAnimations(*box, std::nullopt).isEmpty());
-    // An absent slot must not fall back to the legacy data still present on this element.
-    CHECK(nested->getAnimations(std::nullopt).size() == 1);
+    // An absent slot must not fall back to the data still present on this element. N1: the element keeps its animation data in
+    // its own extension slot (there is no second, legacy copy), and Element::getAnimations is the layer operation, so a resolver
+    // that reports no slot hides the animation from both while the element itself still holds it.
+    CHECK(nested->mayHaveKeyframeEffects());
+    CHECK(nested->getAnimations(std::nullopt).isEmpty());
     CHECK(layer.getAnimations(*nested, std::nullopt).isEmpty());
     delete resolvedElementExtension;
     resolvedElementExtension = nullptr;
