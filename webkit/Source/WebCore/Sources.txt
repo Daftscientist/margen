@@ -861,6 +861,7 @@ html/parser/HTMLParserScheduler.cpp
 html/parser/HTMLSrcsetParser.cpp
 html/parser/HTMLTokenizer.cpp
 html/parser/HTMLTreeBuilder.cpp
+html/parser/MarkupLayer.cpp
 html/parser/TextDocumentParser.cpp
 html/parser/TextResourceDecoder.cpp
 html/shadow/AutoFillButtonElement.cpp
@@ -1393,6 +1394,8 @@ platform/graphics/NamedImageGeneratedImage.cpp
 platform/graphics/NativeImage.cpp
 platform/graphics/NativeImageSource.cpp
 platform/graphics/NullImageBufferBackend.cpp
+platform/graphics/NullPaintBackend.cpp
+platform/graphics/PaintBackend.cpp
 platform/graphics/Path.cpp
 platform/graphics/PathImpl.cpp
 platform/graphics/PathSegment.cpp

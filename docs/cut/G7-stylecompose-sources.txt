@@ -1,0 +1,30 @@
+# G7 stylecompose manifest (draft, G7 P0). One entry per line: a path relative to webkit/Source/WebCore/, or
+# Source/Margen/... for webkit/Source/Margen/, or an fnmatch pattern; an optional second field is a tag:
+#   api          a public crate API header that the facade (and tools) may include
+#   compositing  built only with the crate's `compositing` feature
+#   margen-tools the margen-tools crate (tool sources), listed in the margen manifest
+#   hostbridge   the hostbridge contract header, listed in the margen manifest
+# Used by scripts/g7-includes.py (component of a TU and of a header) and scripts/g7-partition.py.
+# Classification: docs/cut/G7-design.md section 0 and "P0 deviations".
+# Rules: G4 L1 / G7 design section 0: G4 P11's compose sources (directory stylecompose/, lead decision on
+# PR #23), the files G4-compose-sources.txt lists as existing compose inputs (copied from g4-p0, PR #23; G4 owns
+# the list and moves them in G4 R), and G3 D8's DocumentUpdateDriver implementation (file not created yet).
+
+stylecompose/*
+rendering/updating/RenderTreeUpdater.cpp
+rendering/updating/RenderTreeUpdater.h
+rendering/updating/RenderTreeUpdaterGeneratedContent.cpp
+rendering/updating/RenderTreeUpdaterGeneratedContent.h
+rendering/updating/RenderTreeUpdaterViewTransition.cpp
+rendering/updating/RenderTreeUpdaterViewTransition.h
+style/StyleExtractor.cpp
+style/StyleExtractor.h
+style/StyleExtractorCustom.h
+style/StyleExtractorGenerated.h
+style/StyleExtractorState.h
+style/StyleTreeResolver.cpp
+style/StyleTreeResolver.h
+style/StyleTreeResolverInlines.h
+style/StyleUpdate.cpp
+style/StyleUpdate.h
+style/TreeResolutionState.h

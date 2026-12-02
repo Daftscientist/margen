@@ -36,6 +36,7 @@
 #include "ImageOrientation.h"
 #include "IntRect.h"
 #include "LayoutRoundedRect.h"
+#include "PreparedGlyphRun.h"
 #include "SystemImage.h"
 #include "TextRunIterator.h"
 #include <wtf/MathExtras.h>
@@ -172,12 +173,18 @@ FloatSize GraphicsContext::drawText(const FontCascade& font, const TextRun& run,
     return font.drawText(*this, run, point, from, to);
 }
 
-void GraphicsContext::drawGlyphs(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& point, FontSmoothingMode fontSmoothingMode)
+void GraphicsContext::drawPreparedGlyphRun(const PreparedGlyphRun& run, const FloatPoint& anchor)
 {
+    run.replay(*this, anchor);
+}
+
+void GraphicsContext::drawGlyphs(const PaintFont& paintFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& point, FontSmoothingMode fontSmoothingMode)
+{
+    const auto& font = downcast<Font>(paintFont);
     FontCascade::drawGlyphs(*this, font, glyphs, advances, point, fontSmoothingMode);
 }
 
-void GraphicsContext::drawGlyphsImmediate(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& point, FontSmoothingMode fontSmoothingMode)
+void GraphicsContext::drawGlyphsImmediate(const PaintFont& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& point, FontSmoothingMode fontSmoothingMode)
 {
     // Called by implementations that transform drawGlyphs into drawGlyphsImmediate, drawImageBuffer, etc calls.
     drawGlyphs(font, glyphs, advances, point, fontSmoothingMode);

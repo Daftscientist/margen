@@ -528,7 +528,13 @@ FloatSize BifurcatedGraphicsContext::drawText(const FontCascade& cascade, const 
     return size;
 }
 
-void BifurcatedGraphicsContext::drawGlyphs(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& point, FontSmoothingMode fontSmoothingMode)
+void BifurcatedGraphicsContext::drawPreparedGlyphRun(const PreparedGlyphRun& run, const FloatPoint& anchor)
+{
+    m_primaryContext.drawPreparedGlyphRun(run, anchor);
+    m_secondaryContext.drawPreparedGlyphRun(run, anchor);
+}
+
+void BifurcatedGraphicsContext::drawGlyphs(const PaintFont& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& point, FontSmoothingMode fontSmoothingMode)
 {
     m_primaryContext.drawGlyphs(font, glyphs, advances, point, fontSmoothingMode);
     m_secondaryContext.drawGlyphs(font, glyphs, advances, point, fontSmoothingMode);

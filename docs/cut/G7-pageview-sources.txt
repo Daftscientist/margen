@@ -1,0 +1,18 @@
+# G7 pageview manifest (draft, G7 P0). One entry per line: a path relative to webkit/Source/WebCore/, or
+# Source/Margen/... for webkit/Source/Margen/, or an fnmatch pattern; an optional second field is a tag:
+#   api          a public crate API header that the facade (and tools) may include
+#   compositing  built only with the crate's `compositing` feature
+#   margen-tools the margen-tools crate (tool sources), listed in the margen manifest
+#   hostbridge   the hostbridge contract header, listed in the margen manifest
+# Used by scripts/g7-includes.py (component of a TU and of a header) and scripts/g7-partition.py.
+# Classification: docs/cut/G7-design.md section 0 and "P0 deviations".
+# Rules: design section 0: the SDL viewer and its popups.
+
+Source/Margen/popup_color.cpp
+Source/Margen/popup_datetime.cpp
+Source/Margen/popup_file.cpp
+Source/Margen/popups.cpp
+Source/Margen/popups.h
+Source/Margen/view.cpp
+Source/Margen/view_support.cpp
+Source/Margen/view_support.h

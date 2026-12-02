@@ -1,0 +1,36 @@
+# G7 margen manifest (draft, G7 P0). One entry per line: a path relative to webkit/Source/WebCore/, or
+# Source/Margen/... for webkit/Source/Margen/, or an fnmatch pattern; an optional second field is a tag:
+#   api          a public crate API header that the facade (and tools) may include
+#   compositing  built only with the crate's `compositing` feature
+#   margen-tools the margen-tools crate (tool sources), listed in the margen manifest
+#   hostbridge   the hostbridge contract header, listed in the margen manifest
+# Used by scripts/g7-includes.py (component of a TU and of a header) and scripts/g7-partition.py.
+# Classification: docs/cut/G7-design.md section 0 and "P0 deviations".
+# Rules: design section 0: the facade (Engine, the composition root, the C++ API margen.h) and the tool support
+# (RenderPage, FileProvider, PngWriter); the Phase 1 tool sources (margen-tools); the host contract margen/host.h
+# (hostbridge mirrors it). Source/Margen/config.h is the shared build prelude of every Margen TU.
+
+Source/Margen/Engine.cpp
+Source/Margen/EngineImpl.h
+Source/Margen/EngineInteraction.cpp
+Source/Margen/Internal.h
+Source/Margen/MargenComposition.cpp
+Source/Margen/MargenComposition.h
+Source/Margen/config.h
+Source/Margen/include/margen/margen.h api
+Source/Margen/RenderPage.cpp
+Source/Margen/RenderPage.h api
+Source/Margen/FileProvider.cpp
+Source/Margen/FileProvider.h api
+Source/Margen/PngWriter.cpp
+Source/Margen/PngWriter.h api
+Source/Margen/include/margen/host.h hostbridge
+
+# ---- margen-tools
+Source/Margen/drive.cpp margen-tools
+Source/Margen/feature_images.h margen-tools
+Source/Margen/features.cpp margen-tools
+Source/Margen/reftest.cpp margen-tools
+Source/Margen/render.cpp margen-tools
+Source/Margen/smoke.cpp margen-tools
+Source/Margen/snapshot_tool.cpp margen-tools
