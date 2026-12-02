@@ -4,6 +4,9 @@
 #include "config.h"
 #include "MargenComposition.h"
 
+#include <WebCore/AXAccessibilityLayer.h>
+#include <WebCore/AccessibilityRuntimeHostImpl.h>
+
 // G4 P0 (PR #23) adds this header. Until that merges the G4 bootstrap does not exist and there is nothing to
 // call; the guard keeps this file building in either merge order. Drop it once G4 P0 is on rust-workspace.
 #if __has_include(<WebCore/G4StyleServices.h>)
@@ -26,7 +29,9 @@ void composeEngine()
     // G6   paint backend: WebCore::installSkiaPaintBackend(); the GPU module when USE(MARGEN_GPU)
     // G3   DOM layers: WebCore::registerEngineDOMLayers() (Page::Page keeps its call; idempotent)
     // G5   stage attach: the integrated render-stage installer (G5IntegratedStageRegistration)
-    // P0A  accessibility: WebCore::registerAccessibilityLayer(axtreeLayer())
+    // P0A  accessibility: the layer, and pagerun's page-free operations (never null: AXR must not need a page for them)
+    WebCore::registerAccessibilityLayer(WebCore::axtreeLayer());
+    WebCore::registerAccessibilityPageFreeOperations(WebCore::pagerunAccessibilityPageFreeOperations());
     // OVL  paintcompose: page-overlay layer factory
     // AN   paintcompose: accelerated-animation factory
 }
