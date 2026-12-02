@@ -198,3 +198,14 @@ void initializeScopeInvalidationServices()
 }
 
 } // namespace WebCore::StyleCompose
+
+namespace WebCore::Style {
+
+// Transitional P11/R entry: Update owns traversal/application, so only this
+// upper overload knows its type. Relation selection and flags remain lower.
+void commitRelations(std::unique_ptr<Relations> relations, Update& update)
+{
+    commitRelations(WTF::move(relations), [&update](Element& element) { return update.elementStyle(element); });
+}
+
+} // namespace WebCore::Style

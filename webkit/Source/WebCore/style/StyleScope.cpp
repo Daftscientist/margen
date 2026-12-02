@@ -45,11 +45,6 @@
 #include "Logging.h"
 #include "MatchResultCache.h"
 #include "ProcessingInstruction.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderLayer.h"
-#include "RenderObjectInlines.h"
-#include "RenderView.h"
 #include "RuleSet.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGStyleElement.h"
@@ -57,11 +52,13 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "StyleDocumentScope.h"
-#include "StyleableInlines.h"
 #include "StyleBuilder.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StyleInvalidator.h"
+#include "StyleDOMServices.h"
 #include "StyleResolver.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StyleSheetContents.h"
 #include "StyleSheetList.h"
 #include "UserContentURLPattern.h"
@@ -782,11 +779,13 @@ void Scope::didChangeViewportSize()
         return;
     }
 
+    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(m_document);
+
     // FIXME: Ideally, we should save the list of elements that have viewport units and only iterate over those.
     for (RefPtr element = ElementTraversal::firstWithin(rootNode); element; element = ElementTraversal::nextIncludingPseudo(*element)) {
-        bool styleableHasViewportUnitAnimation = Styleable::fromElement(*element).viewportSizeDidChange();
-        auto* renderer = element->renderer();
-        if (styleableHasViewportUnitAnimation || (renderer && renderer->style().usesViewportUnits()))
+        bool styleableHasViewportUnitAnimation = services->viewportSizeDidChange(*element);
+        auto* style = services->existingStyle(*element);
+        if (styleableHasViewportUnitAnimation || (style && style->usesViewportUnits()))
             element->invalidateStyle();
     }
 }

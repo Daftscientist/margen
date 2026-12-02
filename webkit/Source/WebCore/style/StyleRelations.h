@@ -71,7 +71,9 @@ using Relations = Vector<Relation, 8>;
 
 std::unique_ptr<Relations> commitRelationsToRenderStyle(Style::ComputedStyle&, const Element&, const Relations&);
 void NODELETE copyRelations(Style::ComputedStyle&, const Style::ComputedStyle&);
+// Upper compatibility overload lives in StyleScopeInvalidationAdapter.cpp (P11/R handoff).
 void commitRelations(std::unique_ptr<Relations>, Update&);
+void commitRelations(std::unique_ptr<Relations>, const Function<ComputedStyle*(Element&)>&);
 
 }
 }
