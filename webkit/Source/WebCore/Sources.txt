@@ -961,7 +961,9 @@ loader/ApplicationManifestLoader.cpp
 loader/ContentFilter.cpp
 loader/CookieJar.cpp
 loader/CrossOriginEmbedderPolicy.cpp
+loader/CrossOriginEmbedderPolicyLoading.cpp
 loader/CrossOriginOpenerPolicy.cpp
+loader/CrossOriginOpenerPolicyLoading.cpp
 loader/CustomHeaderFields.cpp @no-unify-when(bundle<=8)
 loader/DefaultResourceLoadPriority.cpp
 loader/DocumentLoader.cpp
