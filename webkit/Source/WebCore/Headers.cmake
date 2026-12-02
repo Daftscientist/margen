@@ -1916,17 +1916,17 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/RenderPaintClient.h
     rendering/stage/RenderStageServices.h
     rendering/stage/RenderTreeNativeAPI.h
-    rendering/style/AutosizeStatus.h
-    rendering/style/BorderData.h
-    rendering/style/BorderValue.h
-    rendering/style/CounterDirectives.h
-    rendering/style/GridArea.h
-    rendering/style/GridSpan.h
-    rendering/style/OutlineValue.h
-    rendering/style/PositionTryOrder.h
-    rendering/style/RenderStyleConstants.h
-    rendering/style/StyleContentAlignmentData.h
-    rendering/style/StyleSelfAlignmentData.h
+    style/values/size-adjust/AutosizeStatus.h
+    style/values/borders/BorderData.h
+    style/values/borders/BorderValue.h
+    style/values/lists/CounterDirectives.h
+    style/values/grid/GridArea.h
+    style/values/grid/GridSpan.h
+    style/values/outline/OutlineValue.h
+    style/values/anchor-position/PositionTryOrder.h
+    style/values/RenderStyleConstants.h
+    style/values/align/StyleContentAlignmentData.h
+    style/values/align/StyleSelfAlignmentData.h
 
     rendering/svg/RenderSVGInlineText.h
     rendering/svg/RenderSVGModelObject.h

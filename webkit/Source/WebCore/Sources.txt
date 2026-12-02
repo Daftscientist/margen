@@ -1721,15 +1721,15 @@ rendering/shapes/RasterLayoutShape.cpp
 rendering/shapes/RectangleLayoutShape.cpp
 rendering/shapes/ShapeOutsideInfo.cpp @header:RenderStyleGetters
 rendering/stage/RenderStageServices.cpp @no-unify
-rendering/style/AutosizeStatus.cpp @header:RenderStyleGetters
-rendering/style/BorderData.cpp
-rendering/style/BorderValue.cpp
-rendering/style/GridSpan.cpp
-rendering/style/OutlineValue.cpp
-rendering/style/PositionTryOrder.cpp
-rendering/style/RenderStyleConstants.cpp
-rendering/style/StyleContentAlignmentData.cpp
-rendering/style/StyleSelfAlignmentData.cpp
+style/values/size-adjust/AutosizeStatus.cpp @header:RenderStyleGetters
+style/values/borders/BorderData.cpp
+style/values/borders/BorderValue.cpp
+style/values/grid/GridSpan.cpp
+style/values/outline/OutlineValue.cpp
+style/values/anchor-position/PositionTryOrder.cpp
+style/values/RenderStyleConstants.cpp
+style/values/align/StyleContentAlignmentData.cpp
+style/values/align/StyleSelfAlignmentData.cpp
 rendering/svg/RenderSVGBlock.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGContainer.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGEllipse.cpp @header:RenderStyleGetters

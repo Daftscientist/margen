@@ -342,7 +342,7 @@ rendering/RenderWidget.cpp
 rendering/mathml/MathOperator.cpp
 rendering/mathml/RenderMathMLMenclose.h
 rendering/shapes/ShapeOutsideInfo.h
-rendering/style/BorderData.cpp
+style/values/borders/BorderData.cpp
 rendering/svg/RenderSVGImage.cpp
 rendering/svg/RenderSVGModelObject.cpp
 rendering/svg/RenderSVGResourceClipper.cpp

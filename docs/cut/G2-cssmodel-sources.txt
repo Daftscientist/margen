@@ -607,6 +607,8 @@ style/calc/StyleCalculationValue.cpp
 style/calc/StyleCalculationValue.h
 style/calc/StyleCalculationValueMap.cpp
 style/calc/StyleCalculationValueMap.h
+style/values/RenderStyleConstants.cpp
+style/values/RenderStyleConstants.h
 style/values/StyleValueTypes.h
 style/values/align/StyleAlignContent.cpp
 style/values/align/StyleAlignContent.h
@@ -614,6 +616,8 @@ style/values/align/StyleAlignItems.cpp
 style/values/align/StyleAlignItems.h
 style/values/align/StyleAlignSelf.h
 style/values/align/StyleBaselineAlignmentPreference.h
+style/values/align/StyleContentAlignmentData.cpp
+style/values/align/StyleContentAlignmentData.h
 style/values/align/StyleGapGutter.h
 style/values/align/StyleJustifyContent.cpp
 style/values/align/StyleJustifyContent.h
@@ -622,6 +626,10 @@ style/values/align/StyleJustifyItems.h
 style/values/align/StyleJustifySelf.h
 style/values/align/StyleLegacyPosition.h
 style/values/align/StyleOverflowPosition.h
+style/values/align/StyleSelfAlignmentData.cpp
+style/values/align/StyleSelfAlignmentData.h
+style/values/anchor-position/PositionTryOrder.cpp
+style/values/anchor-position/PositionTryOrder.h
 style/values/anchor-position/StyleAnchorName.h
 style/values/anchor-position/StylePositionAnchor.h
 style/values/anchor-position/StylePositionArea.cpp
@@ -676,6 +684,10 @@ style/values/backgrounds/StyleFillLayers.h
 style/values/backgrounds/StyleLineWidth.cpp
 style/values/backgrounds/StyleLineWidth.h
 style/values/backgrounds/StyleRepeatStyle.h
+style/values/borders/BorderData.h
+style/values/borders/BorderValue.cpp
+style/values/borders/BorderValue.h
+style/values/borders/CollapsedBorderValue.h
 style/values/borders/StyleBorderRadius.cpp
 style/values/borders/StyleBorderRadius.h
 style/values/borders/StyleBoxShadow.cpp
@@ -809,6 +821,10 @@ style/values/fonts/StyleFontWeight.cpp
 style/values/fonts/StyleFontWeight.h
 style/values/fonts/StyleFontWidth.cpp
 style/values/fonts/StyleFontWidth.h
+style/values/grid/GridArea.cpp
+style/values/grid/GridArea.h
+style/values/grid/GridSpan.cpp
+style/values/grid/GridSpan.h
 style/values/grid/StyleFlowTolerance.h
 style/values/grid/StyleGridAutoFlow.h
 style/values/grid/StyleGridLineNames.cpp
@@ -848,6 +864,7 @@ style/values/inline/StyleVerticalAlign.cpp
 style/values/inline/StyleVerticalAlign.h
 style/values/inline/StyleWebKitInitialLetter.h
 style/values/line-grid/StyleWebKitLineGrid.h
+style/values/lists/CounterDirectives.h
 style/values/lists/StyleCounterIncrement.h
 style/values/lists/StyleCounterReset.h
 style/values/lists/StyleCounterSet.h
@@ -900,6 +917,8 @@ style/values/non-standard/StyleWebKitOverflowScrolling.h
 style/values/non-standard/StyleWebKitTextStrokeWidth.h
 style/values/non-standard/StyleWebKitTouchCallout.cpp
 style/values/non-standard/StyleWebKitTouchCallout.h
+style/values/outline/OutlineValue.cpp
+style/values/outline/OutlineValue.h
 style/values/outline/StyleOutlineOffset.h
 style/values/overflow/StyleBlockEllipsis.h
 style/values/overflow/StyleMaximumLines.h
@@ -999,6 +1018,7 @@ style/values/shapes/StyleShapeOutside.cpp
 style/values/shapes/StyleShapeOutside.h
 style/values/shapes/StyleWindRuleComputation.h
 style/values/shapes/StyleXywhFunction.h
+style/values/size-adjust/AutosizeStatus.h
 style/values/size-adjust/StyleTextSizeAdjust.h
 style/values/sizing/StyleAspectRatio.cpp
 style/values/sizing/StyleAspectRatio.h
