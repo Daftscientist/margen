@@ -1894,6 +1894,15 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/shapes/ShapeInterval.h
     rendering/shapes/ShapeOutsideInfo.h
 
+    rendering/stage/BoxLayoutNativeAPI.h
+    rendering/stage/LayoutAttachment.h
+    rendering/stage/RenderCompositingClient.h
+    rendering/stage/RenderControlMetrics.h
+    rendering/stage/RenderInvalidationClient.h
+    rendering/stage/RenderLayoutClient.h
+    rendering/stage/RenderPaintClient.h
+    rendering/stage/RenderStageServices.h
+    rendering/stage/RenderTreeNativeAPI.h
     rendering/style/AutosizeStatus.h
     rendering/style/BorderData.h
     rendering/style/BorderValue.h

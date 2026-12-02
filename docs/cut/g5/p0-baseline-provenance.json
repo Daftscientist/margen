@@ -1,0 +1,16 @@
+{
+  "measured_at_utc": "2026-12-01T17:26:43Z",
+  "build": "/home/leo/projects/g1-zb/build/g1",
+  "build_checkout_head": "53ebcfaccc6ed73387ed7d8b26823c400eb62839",
+  "build_checkout_tree": "3e38faaa821a18a8dd413fad4ae132d3b7c9f6ff",
+  "integration_head": "9a94194598b973b491e89ff1ce10e5ef36817fcb",
+  "integration_tree": "3e38faaa821a18a8dd413fad4ae132d3b7c9f6ff",
+  "build_checkout_status": "",
+  "method": "Fresh graph from archives; no existing cache trusted; no builds or mutations in the measured checkout.",
+  "graph_objects": 776,
+  "objects_newer_than_graph": 0,
+  "tool_sha256": {
+    "scripts/symbol-closure.py": "7c13caee89c5a94d9f1752aab74252cd8e5ddf00b236a86fe0b9761dc1dec5d2",
+    "scripts/check-layer-includes.py": "6b7ce3cda6e84526530742cd7fadfefd81b51e5fdf23dbff1f34b0906a9b5d4e"
+  }
+}
