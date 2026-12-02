@@ -10,6 +10,13 @@ cd "$ROOT"
 echo "== build"
 JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features margen_snapshot 2>&1 | tail -2
 
+# Plumbing checks of the cut interfaces (lead, 2026-12-02): G1 services and the G3 IS/IR/SV layers in
+# margen_g1_plumbing, the G3 animation layer in margen_g3_an_plumbing. D1, N1 and Z switch paths these cover.
+echo "== plumbing"
+JOBS="${JOBS:-3}" scripts/build.sh margen_g1_plumbing margen_g3_an_plumbing 2>&1 | tail -1
+"${BUILD_DIR:-build/htmlcss}/bin/margen_g1_plumbing" | tail -3
+"${BUILD_DIR:-build/htmlcss}/bin/margen_g3_an_plumbing" | tail -1
+
 # G1 closing step Z (Z-D): the layer include gate is a required step. It reads Ninja's dependency records of the
 # tree just built; any G1 violation fails the tier. G2-boundary pairs are listed but not counted (lead decision).
 echo "== G1 include gate (fail-closed self-test, then the tree)"
