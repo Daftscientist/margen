@@ -1710,6 +1710,7 @@ rendering/TextDecorationPainter.cpp @header:RenderStyleGetters
 rendering/TextPaintStyle.cpp @header:RenderStyleGetters
 rendering/TextPainter.cpp @header:RenderStyleGetters
 rendering/TransformOperationData.cpp
+rendering/line/G4InlineTextBoxStyle.cpp @no-unify
 rendering/line/LineBreaker.cpp @header:RenderStyleGetters
 rendering/line/LineInfo.cpp @header:RenderStyleGetters
 rendering/line/LineWidth.cpp @header:RenderStyleGetters
@@ -1721,6 +1722,7 @@ rendering/shapes/RasterLayoutShape.cpp
 rendering/shapes/RectangleLayoutShape.cpp
 rendering/shapes/ShapeOutsideInfo.cpp @header:RenderStyleGetters
 rendering/stage/RenderStageServices.cpp @no-unify
+rendering/style-inputs/StyleComputedValueAdapter.cpp @no-unify
 rendering/style/AutosizeStatus.cpp @header:RenderStyleGetters
 rendering/style/BorderData.cpp
 rendering/style/BorderValue.cpp
@@ -1884,6 +1886,7 @@ style/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp @header:RenderStyleGetters @cost:6
 style/StyleTransformResolver.cpp @cost:4
+style/StyleTheme.cpp @no-unify
 style/StyleTreeResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleUpdate.cpp
 style/Styleable.cpp @header:RenderStyleGetters @cost:7

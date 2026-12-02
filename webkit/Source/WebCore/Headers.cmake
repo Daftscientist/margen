@@ -1899,6 +1899,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/TransformOperationData.h
     rendering/VisibleRectContext.h
 
+    rendering/line/G4InlineTextBoxStyle.h
     rendering/line/LineWidth.h
     rendering/line/TrailingObjects.h
 
@@ -1916,6 +1917,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/RenderPaintClient.h
     rendering/stage/RenderStageServices.h
     rendering/stage/RenderTreeNativeAPI.h
+    rendering/style-inputs/StyleComputedValueAdapter.h
     rendering/style/AutosizeStatus.h
     rendering/style/BorderData.h
     rendering/style/BorderValue.h
@@ -1940,6 +1942,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     style/AnchorPositionEvaluator.h
+    style/InlineTextBoxStyle.h
     style/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
     style/ScopedName.h
