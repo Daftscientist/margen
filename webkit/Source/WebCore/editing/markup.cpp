@@ -40,7 +40,8 @@
 #include "CommonAtomStrings.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
-#include "CustomElementRegistry.h"
+#include "DOMLayerRegistry.h"
+#include "DOMMarkupLayer.h"
 #include "DeprecatedGlobalSettings.h"
 #include "Document.h"
 #include "DocumentFragment.h"
@@ -57,8 +58,6 @@
 #include "HTMLBaseElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLDivElement.h"
-#include "HTMLHeadElement.h"
-#include "HTMLHtmlElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLLinkElement.h"
 #include "HTMLMetaElement.h"
@@ -67,7 +66,6 @@
 #include "HTMLSourceElement.h"
 #include "HTMLStyleElement.h"
 #include "HTMLTableElement.h"
-#include "HTMLTemplateElement.h"
 #include "HTMLTextAreaElement.h"
 #include "HTMLTextFormControlElement.h"
 #include "HTMLTitleElement.h"
@@ -1535,35 +1533,9 @@ String urlToMarkup(const URL& url, const String& title)
     return markup.toString();
 }
 
-enum class DocumentFragmentMode : bool { New, ReuseForInnerOuterHTML };
-static ALWAYS_INLINE ExceptionOr<Ref<DocumentFragment>> createFragmentForMarkup(Element& contextElement, const String& markup, DocumentFragmentMode mode, OptionSet<ParserContentPolicy> parserContentPolicy, CustomElementRegistry* registry = nullptr, Element::CustomElementRegistryKind registryKind = Element::CustomElementRegistryKind::Window)
-{
-    Ref document = contextElement.hasTagName(templateTag) ? protect(contextElement.document())->ensureTemplateDocument() : contextElement.document();
-    bool parseAsHTML = document->isHTMLDocument() || parserContentPolicy.contains(ParserContentPolicy::AlwaysParseAsHTML);
-    auto fragment = mode == DocumentFragmentMode::New
-        || !parseAsHTML
-        ? DocumentFragment::create(document.get()) : document->documentFragmentForInnerOuterHTML();
-    ASSERT(!fragment->hasChildNodes());
-
-    if (registryKind == Element::CustomElementRegistryKind::Null)
-        fragment->setUsesNullCustomElementRegistry();
-    else
-        fragment->clearUsesNullCustomElementRegistry();
-
-    if (parseAsHTML) {
-        fragment->parseHTML(markup, contextElement, parserContentPolicy, registry);
-        return fragment;
-    }
-
-    bool wasValid = fragment->parseXML(markup, &contextElement, parserContentPolicy);
-    if (!wasValid)
-        return Exception { ExceptionCode::SyntaxError };
-    return fragment;
-}
-
 ExceptionOr<Ref<DocumentFragment>> createFragmentForInnerOuterHTML(Element& contextElement, const String& markup, OptionSet<ParserContentPolicy> parserContentPolicy, CustomElementRegistry* registry, Element::CustomElementRegistryKind registryKind)
 {
-    return createFragmentForMarkup(contextElement, markup, DocumentFragmentMode::ReuseForInnerOuterHTML, parserContentPolicy, registry, registryKind);
+    return DOMLayerRegistry::markup().createFragmentForInnerOuterHTML(contextElement, markup, parserContentPolicy, registry, registryKind);
 }
 
 RefPtr<DocumentFragment> createFragmentForTransformToFragment(Document& outputDoc, String&& sourceString, const String& sourceMIMEType)
@@ -1604,54 +1576,9 @@ Ref<DocumentFragment> createFragmentForImageAndURL(Document& document, const Str
     return fragment;
 }
 
-static Vector<Ref<HTMLElement>> collectElementsToRemoveFromFragment(ContainerNode& container)
-{
-    Vector<Ref<HTMLElement>> toRemove;
-    for (Ref element : childrenOfType<HTMLElement>(container)) {
-        if (is<HTMLHtmlElement>(element)) {
-            toRemove.append(element);
-            collectElementsToRemoveFromFragment(WTF::move(element));
-            continue;
-        }
-        if (isAnyOf<HTMLHeadElement, HTMLBodyElement>(element))
-            toRemove.append(WTF::move(element));
-    }
-    return toRemove;
-}
-
-static void removeElementFromFragmentPreservingChildren(DocumentFragment& fragment, HTMLElement& element)
-{
-    RefPtr<Node> nextChild;
-    for (RefPtr child = element.firstChild(); child; child = nextChild) {
-        nextChild = child->nextSibling();
-        element.removeChild(*child);
-        fragment.insertBefore(*child, &element);
-    }
-    fragment.removeChild(element);
-}
-
 ExceptionOr<Ref<DocumentFragment>> createContextualFragment(Element& element, const String& markup, OptionSet<ParserContentPolicy> parserContentPolicy)
 {
-    Ref registryContainer = [&] -> Ref<Node> {
-        if (RefPtr templateElement = dynamicDowncast<HTMLTemplateElement>(element))
-            return templateElement->content();
-        return element;
-    }();
-    auto registryKind = registryContainer->usesNullCustomElementRegistry() ? Element::CustomElementRegistryKind::Null : Element::CustomElementRegistryKind::Window;
-    auto result = createFragmentForMarkup(element, markup, DocumentFragmentMode::New, parserContentPolicy, protect(CustomElementRegistry::registryForNodeOrTreeScope(registryContainer, protect(registryContainer->treeScope()))), registryKind);
-    if (result.hasException())
-        return result.releaseException();
-
-    auto fragment = result.releaseReturnValue();
-
-    // We need to pop <html> and <body> elements and remove <head> to
-    // accommodate folks passing complete HTML documents to make the
-    // child of an element.
-    auto toRemove = collectElementsToRemoveFromFragment(fragment);
-    for (auto& element : toRemove)
-        removeElementFromFragmentPreservingChildren(fragment, element);
-
-    return fragment;
+    return DOMLayerRegistry::markup().createContextualFragment(element, markup, parserContentPolicy);
 }
 
 static inline RefPtr<Text> NODELETE singleTextChild(ContainerNode& node)
