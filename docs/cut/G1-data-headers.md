@@ -529,10 +529,51 @@ Lead decision 2 (2026-12-01): resource-loader runtime that the G2 design assigns
 
 ## Remaining allowlist entries
 
-After Z-D, `scripts/layer-includes-allow.txt` holds:
+After Z-D, `scripts/layer-includes-allow.txt` holds 38 entries. Each has one row in the table below (entry, decision, target layer, owner, reason), and `scripts/g1-include-entries.py --check-decisions` fails for an allowlist entry without a row, without a target layer or without a G2 owner, and for a row without an entry. Every other G1 model and data header has moved to a directory of its layer.
 
-- The Z1 section: the five resload headers above (`DefaultResourceLoadPriority`, `ResourceLoadInfo`, `SubresourceIntegrity`, `CachedSVGFont`, `CachedStyleSheetClient`). G2 R step 5 moves them with the CachedResource family.
-- The P0 section's `loader/` entries: `ResourceLoaderOptions.h`, `FetchOptions*.h` (G2 R step 1, `webdata`) and the `loader/cache/` CachedResource family plus `TrustedFonts.h` (resload, G2).
-- The P0 section's 19 `page/` entries (`SettingsBase`, `DeprecatedGlobalSettings`, `LayoutMilestone`, `FocusDirection`, `FocusControllerTypes`, `PointerCharacteristics`, `ScrollBehavior`, `ScrollIntoViewOptions`, `ScrollToOptions`, `FrameIdentifier`, `GlobalFrameIdentifier`, `ActivityState`, `AutoplayPolicy`, `DisabledAdaptations`, `ConsoleTypes`, `scrolling/ScrollingNodeID`, `scrolling/ScrollingConstraints`, `scrolling/ScrollSnapOffsetsInfo`, `scrolling/ScrollingCoordinatorTypes`). They predate Z1 (G1-design D4: Settings and these value types are support-level data), have no decision row and no relocation in the Z9 list or in G2 R, and `SettingsBase.cpp` still calls the page runtime from its `*Changed` handlers. **Open, reported to the lead:** they are G1 code that is neither moved nor G2's, so they need a decision row and a target (most are `domtree` or `webdata` values; `SettingsBase` needs its runtime handlers split first).
+Lead decision (2026-12-02, PR #30 review finding 2): the 19 P0 `page/` value entries are assigned to **G2 Z**, which is already in G2 Z's scope list. They are value headers, not runtime: G1-design D4 classed Settings and these value types as support-level data, the gate has allowed them since P0, and none of them reaches a G1 PAGE cut. G1 is complete except these 19 recorded allow entries (owner G2 Z) and the loader entries owned by G2 R. `SettingsBase.h` needs its `*Changed` runtime handlers split into a page TU before it can move.
+
+| Entry | Decision | Target layer | Owner | Reason |
+|---|---|---|---|---|
+| `page/SettingsBase.h` | allow-model | `dom/` (next to the generated `Settings.h`) | G2 Z | Settings storage and its value enums (G1-design D4: support-level data). `SettingsBase.cpp` still calls the page runtime from its `*Changed` handlers (`Page`, `FrameView` updates), so G2 Z splits those handlers into a page TU first and then moves header and model body. |
+| `page/DeprecatedGlobalSettings.h` | allow-data | `dom/` | G2 Z | Process-wide static flags with no page access. The `.cpp` holds the setters and one `MediaSessionManagerCocoa` include (platform); G2 Z moves it with the header after re-checking that no setter reaches `Page`. |
+| `page/LayoutMilestone.h` | allow-data | `dom/` | G2 Z | `enum class LayoutMilestone` (an `OptionSet` flag enum); no body. |
+| `page/FocusDirection.h` | allow-data | `dom/` | G2 Z | `enum class FocusDirection`; no body. |
+| `page/FocusControllerTypes.h` | allow-data | `dom/` | G2 Z | Six `bool` enums and `FocusableElementSearchResult` (an `Element` reference); a DOM-level result, not the `FocusController`. |
+| `page/PointerCharacteristics.h` | allow-data | `dom/` | G2 Z | `enum class PointerCharacteristics`; media-query value, no body. |
+| `page/ScrollBehavior.h` | allow-data | `dom/` | G2 Z | `ScrollBehavior` and `OnlyAllowForwardScrolling` enums; `ScrollBehavior.cpp` holds `useSmoothScrolling`, which reads `Element`, `RenderElement` and `Settings` only (dom and rendering level, no `Page`). |
+| `page/ScrollIntoViewOptions.h` | allow-data | `dom/` | G2 Z | CSSOM-View dictionary over `ScrollOptions`/`ScrollLogicalPosition` (already in `dom/`); no body. |
+| `page/ScrollToOptions.h` | allow-data | `dom/` | G2 Z | CSSOM-View dictionary over `ScrollOptions` (already in `dom/`); no body. |
+| `page/FrameIdentifier.h` | allow-data | `platform/network/` (webdata, with `FetchIdentifier.h` and `ResourceLoaderIdentifier.h`) | G2 Z | `ObjectIdentifier` alias; `FrameIdentifier.cpp` holds `generateFrameIdentifier()` and the `TextStream` printer; neither reaches the page runtime. |
+| `page/GlobalFrameIdentifier.h` | allow-data | `platform/network/` (webdata) | G2 Z | Pair of `FrameIdentifier` and `PageIdentifier`; header-only struct. |
+| `page/ActivityState.h` | allow-data | `dom/` | G2 Z | `ActivityState` flag enums; `ActivityState.cpp` holds only the `TextStream` printers. |
+| `page/AutoplayPolicy.h` | allow-data | `dom/` | G2 Z | `enum class AutoplayPolicy`; no body. |
+| `page/DisabledAdaptations.h` | allow-data | `dom/` | G2 Z | `enum class DisabledAdaptations`; `DisabledAdaptations.cpp` holds only the string conversion. |
+| `page/ConsoleTypes.h` | allow-data | `dom/` | G2 Z | `MessageSource`, `MessageType` and `MessageLevel` enums; no body. |
+| `page/scrolling/ScrollingNodeID.h` | allow-data | `platform/` (next to `ScrollTypes.h`) | G2 Z | `ProcessQualified<ObjectIdentifier>` alias; no body. |
+| `page/scrolling/ScrollingConstraints.h` | allow-data | `platform/` | G2 Z | Viewport and positioned-element constraint values over `FloatRect`/`ScrollTypes`; `.cpp` holds the constraint arithmetic and `TextStream` printers; includes only graphics headers. |
+| `page/scrolling/ScrollSnapOffsetsInfo.h` | allow-data | `rendering/` (it names `RenderBox`, `ScrollableArea` and `RenderStyleConstants.h`) | G2 Z | Scroll-snap offset values and their computation; `ScrollSnapOffsetsInfo.cpp` includes `RenderBox`, `RenderView`, `ScrollableArea` and `Element` iteration but no `Page`/`LocalFrame` header (checked 2026-12-02); G2 Z moves it as a rendering model. |
+| `page/scrolling/ScrollingCoordinatorTypes.h` | allow-data | `platform/` | G2 Z | Scrolling-tree enums and parameter structs; `.cpp` holds the scroll-request arithmetic (`RequestedScrollData`, `ScrollUpdate::merge`) and `TextStream` printers; includes only graphics headers. |
+| `loader/ResourceLoaderOptions.h` | allow-data | `platform/network/` (webdata) | G2 R | G2 R step 1 (decision O2). |
+| `loader/FetchOptions*.h` | allow-data | `platform/network/` (webdata) | G2 R | Fetch-option data headers; G2 R step 1. |
+| `loader/cache/CachedResourceRequest*.h` | allow-data | crate `resload` | G2 R | Resource-request values of the CachedResource family; G2 R step 5. |
+| `loader/cache/CachedResourceHandle.h` | allow-data | crate `resload` | G2 R | Handle template of the CachedResource family; G2 R step 5. |
+| `loader/cache/CachedResource.h` | allow-data | crate `resload` | G2 R | Base class of the family; G2 R step 5. |
+| `loader/cache/CachedResourceClient.h` | allow-data | crate `resload` | G2 R | Abstract client interface; G2 R step 5. |
+| `loader/cache/CachedResourceClientWalker.h` | allow-data | crate `resload` | G2 R | Client iteration helper; G2 R step 5. |
+| `loader/cache/CachedResourceRequestInitiatorTypes.h` | allow-data | crate `resload` | G2 R | Initiator-type names; G2 R step 5. |
+| `loader/cache/CachedImage*.h` | allow-data | crate `resload` | G2 R | Image resource and client; G2 R step 5. |
+| `loader/cache/CachedFont*.h` | allow-data | crate `resload` | G2 R | Font resource and client; G2 R step 5. |
+| `loader/cache/CachedCSSStyleSheet*.h` | allow-data | crate `resload` | G2 R | Style-sheet resource and client; G2 R step 5. |
+| `loader/cache/CachedSVGDocument*.h` | allow-data | crate `resload` | G2 R | SVG-document resource and client; G2 R step 5. |
+| `loader/cache/CachedXSLStyleSheet*.h` | allow-data | crate `resload` | G2 R | XSL resource and client; G2 R step 5. |
+| `loader/cache/TrustedFonts.h` | allow-data | css (font parsing policy values; G2 P3 owns font values) | G2 R | Used by `platform/graphics/Font.h`; G2 resource boundary. |
+| `loader/DefaultResourceLoadPriority.h` | allow-data | crate `resload` | G2 R | Z1 row; moves with the CachedResource family, G2 R step 5. |
+| `loader/ResourceLoadInfo.h` | allow-data | crate `resload` | G2 R | Z1 row; G2 R step 5. |
+| `loader/SubresourceIntegrity.h` | allow-data | crate `resload` | G2 R | Z1 row; G2 R step 5. |
+| `loader/cache/CachedSVGFont.h` | allow-data | crate `resload` | G2 R | Z1 row; G2 R step 5. |
+| `loader/cache/CachedStyleSheetClient.h` | allow-data | crate `resload` | G2 R | Z1 row; G2 R step 5. |
+
+Rows of the loader section: G2 R moves the `loader/` entries (steps 1 and 5, decision O2), so they carry owner "G2 R". The Z1 section's five resload headers (the last five rows) also have their Z1 decision rows in the Decisions tables above.
 
 Removed as dead (no file matches): `page/Settings.h` (the file is generated into `DerivedSources/`, which the gate never classifies) and `loader/cache/CachedResourceClientCountedSet.h` (no longer in the tree).

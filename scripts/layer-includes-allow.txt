@@ -1,8 +1,9 @@
 # G1 data and DOM-model headers. Paths relative to Source/WebCore.
 # Z-D (Z9) moved every G1 model and data header into a directory of its layer; classification follows directories.
-# Every Z1 entry left below is a header that G2 relocates (resload family, ResourceLoaderOptions and fetch options;
-# G2 R steps 1 and 5). The P0 entries in page/ predate Z1, have no relocation assigned yet (see the "Remaining
-# allowlist entries" section of docs/cut/G1-data-headers.md) and are reported to the lead.
+# Every entry left below is owned by G2 and has a row in the "Remaining allowlist entries" table of
+# docs/cut/G1-data-headers.md (target layer, owner). Z1 entries and the P0 loader/ entries are headers that G2
+# relocates (resload family, ResourceLoaderOptions and fetch options; G2 R steps 1 and 5). The 19 P0 entries in
+# page/ are assigned to G2 Z by the lead (2026-12-02); `--check-decisions` fails for an entry without a row.
 # CachedResourceLoader is deliberately absent: it is a G1 forbidden runtime class.
 page/SettingsBase.h
 page/DeprecatedGlobalSettings.h
