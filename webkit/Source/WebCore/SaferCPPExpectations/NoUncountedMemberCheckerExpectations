@@ -2,10 +2,10 @@ Modules/mediastream/libwebrtc/LibWebRTCObservers.h
 bindings/js/JSEventTargetCustom.h
 bindings/js/JSLazyEventListener.cpp
 css/CSSPrimitiveValue.h
-css/CSSRule.h
-css/CSSRuleList.h
+dom/cssom/CSSRule.h
+dom/cssom/CSSRuleList.h
 css/CSSSelector.h
-css/CSSStyleProperties.h
+dom/cssom/CSSStyleProperties.h
 css/CSSValueList.h
 style/selectors/SelectorChecker.h
 style/selectors/SelectorFilter.h

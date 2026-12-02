@@ -114,13 +114,13 @@ css/CSSClipValue.cpp
 css/CSSColorImageValue.cpp
 css/CSSColorSchemeValue.cpp
 css/CSSColorValue.cpp
-css/CSSComputedStyleDeclaration.cpp @header:RenderStyleGetters
-css/CSSConditionRule.cpp
-css/CSSContainerRule.cpp
+dom/cssom/CSSComputedStyleDeclaration.cpp @header:RenderStyleGetters
+dom/cssom/CSSConditionRule.cpp
+dom/cssom/CSSContainerRule.cpp
 css/CSSContentValue.cpp
 css/CSSCounterStyleDescriptors.cpp
 style/fonts/CSSCounterStyleRegistry.cpp
-css/CSSCounterStyleRule.cpp
+dom/cssom/CSSCounterStyleRule.cpp
 css/CSSCrossfadeValue.cpp
 css/CSSCursorImageValue.cpp
 css/CSSCustomIdentValue.cpp
@@ -130,23 +130,23 @@ css/CSSEasingFunctionValue.cpp
 css/CSSFilterImageValue.cpp
 css/CSSFilterValue.cpp
 style/fonts/CSSFontFace.cpp
-css/CSSFontFaceDescriptors.cpp
-css/CSSFontFaceRule.cpp
+dom/cssom/CSSFontFaceDescriptors.cpp
+dom/cssom/CSSFontFaceRule.cpp
 style/fonts/CSSFontFaceSet.cpp
 style/fonts/CSSFontFaceSource.cpp
 css/CSSFontFaceSrcValue.cpp
 css/CSSFontFamilyNameValue.cpp
 css/CSSFontFeatureValue.cpp
-css/CSSFontFeatureValuesRule.cpp
-css/CSSFontPaletteValuesRule.cpp
+dom/cssom/CSSFontFeatureValuesRule.cpp
+dom/cssom/CSSFontPaletteValuesRule.cpp
 style/fonts/CSSFontSelector.cpp
 css/CSSFontStyleRangeValue.cpp
 css/CSSFontStyleWithAngleValue.cpp
 css/CSSFontValue.cpp
 css/CSSFontVariationValue.cpp
-css/CSSFunctionDeclarations.cpp
-css/CSSFunctionDescriptors.cpp
-css/CSSFunctionRule.cpp
+dom/cssom/CSSFunctionDeclarations.cpp
+dom/cssom/CSSFunctionDescriptors.cpp
+dom/cssom/CSSFunctionRule.cpp
 css/CSSFunctionValue.cpp
 css/CSSGradientValue.cpp
 css/CSSGridAutoFlowValue.cpp
@@ -154,16 +154,16 @@ css/CSSGridLineValue.cpp
 css/CSSGridTemplateAreasValue.cpp
 css/CSSGridTemplateListValue.cpp
 css/CSSGridTrackSizesValue.cpp
-css/CSSGroupingRule.cpp
+dom/cssom/CSSGroupingRule.cpp
 css/CSSKeywordValue.cpp
 css/CSSImageSetOptionValue.cpp
 css/CSSImageSetValue.cpp
 css/CSSImageValue.cpp
-css/CSSImportRule.cpp
-css/CSSKeyframeRule.cpp
-css/CSSKeyframesRule.cpp
-css/CSSLayerBlockRule.cpp
-css/CSSLayerStatementRule.cpp
+dom/cssom/CSSImportRule.cpp
+dom/cssom/CSSKeyframeRule.cpp
+dom/cssom/CSSKeyframesRule.cpp
+dom/cssom/CSSLayerBlockRule.cpp
+dom/cssom/CSSLayerStatementRule.cpp
 css/CSSLightDarkImageValue.cpp
 css/CSSMarkup.cpp
 css/CSSMaskBorderOutsetValue.cpp
@@ -171,45 +171,45 @@ css/CSSMaskBorderRepeatValue.cpp
 css/CSSMaskBorderSliceValue.cpp
 css/CSSMaskBorderSourceValue.cpp
 css/CSSMaskBorderWidthValue.cpp
-css/CSSMediaRule.cpp
+dom/cssom/CSSMediaRule.cpp
 css/CSSNamedImageValue.cpp
-css/CSSNamespaceRule.cpp
-css/CSSNestedDeclarations.cpp
+dom/cssom/CSSNamespaceRule.cpp
+dom/cssom/CSSNestedDeclarations.cpp
 css/CSSOffsetRotateValue.cpp
-css/CSSPageDescriptors.cpp
-css/CSSPageRule.cpp
+dom/cssom/CSSPageDescriptors.cpp
+dom/cssom/CSSPageRule.cpp
 css/CSSPaintImageValue.cpp
 css/CSSPathValue.cpp
 css/CSSShorthandSubstitutionValue.cpp
-css/CSSPositionTryDescriptors.cpp
-css/CSSPositionTryRule.cpp
+dom/cssom/CSSPositionTryDescriptors.cpp
+dom/cssom/CSSPositionTryRule.cpp
 css/CSSPositionValue.cpp
 css/CSSPrimitiveValue.cpp @header:RenderStyleGetters
 css/CSSProperty.cpp
 css/CSSPropertyInitialValues.cpp
-css/CSSPropertyRule.cpp
-css/CSSPropertySourceData.cpp
+dom/cssom/CSSPropertyRule.cpp
+dom/cssom/CSSPropertySourceData.cpp
 css/CSSQuotesValue.cpp
 css/CSSRandomKeyParser.cpp
 css/CSSRatioValue.cpp
 css/CSSRayValue.cpp
 css/CSSRegisteredCounterStyle.cpp
 css/CSSRegisteredCustomProperty.cpp
-css/CSSRule.cpp
-css/CSSRuleList.cpp
-css/CSSScopeRule.cpp
+dom/cssom/CSSRule.cpp
+dom/cssom/CSSRuleList.cpp
+dom/cssom/CSSScopeRule.cpp
 css/CSSScrollValue.cpp
 style/fonts/CSSSegmentedFontFace.cpp
 css/CSSSelector.cpp
 css/CSSSelectorList.cpp
-css/CSSStartingStyleRule.cpp
+dom/cssom/CSSStartingStyleRule.cpp
 css/CSSStringValue.cpp
-css/CSSStyleDeclaration.cpp
-css/CSSStyleProperties.cpp @cost:3
-css/CSSStyleRule.cpp
-css/CSSStyleSheet.cpp @cost:3
-css/CSSStyleSheetObservableArray.cpp @cost:4
-css/CSSSupportsRule.cpp
+dom/cssom/CSSStyleDeclaration.cpp
+dom/cssom/CSSStyleProperties.cpp @cost:3
+dom/cssom/CSSStyleRule.cpp
+dom/cssom/CSSStyleSheet.cpp @cost:3
+dom/cssom/CSSStyleSheetObservableArray.cpp @cost:4
+dom/cssom/CSSSupportsRule.cpp
 css/CSSTextShadowPropertyValue.cpp
 css/CSSToLengthConversionData.cpp @header:RenderStyleGetters
 css/CSSTransformListValue.cpp
@@ -222,37 +222,37 @@ css/CSSValuePair.cpp
 css/CSSValuePool.cpp
 css/CSSVariableData.cpp
 css/CSSSubstitutionValue.cpp
-css/CSSViewTransitionRule.cpp
+dom/cssom/CSSViewTransitionRule.cpp
 css/CSSViewValue.cpp
 css/CSSWebkitBoxReflectValue.cpp
 css/ComputedStyleDependencies.cpp
-css/DOMCSSNamespace.cpp
-css/DOMCSSRegisterCustomProperty.cpp @cost:3
-css/DOMMatrix.cpp
-css/DOMMatrixReadOnly.cpp @cost:4
+dom/cssom/DOMCSSNamespace.cpp
+dom/cssom/DOMCSSRegisterCustomProperty.cpp @cost:3
+dom/cssom/DOMMatrix.cpp
+dom/cssom/DOMMatrixReadOnly.cpp @cost:4
 style/fonts/FontFace.cpp @cost:5
 style/fonts/FontFaceSet.cpp @cost:3
 css/ImmutableStyleProperties.cpp
-css/MediaList.cpp
-css/MediaQueryList.cpp
-css/MediaQueryListEvent.cpp
+dom/cssom/MediaList.cpp
+dom/cssom/MediaQueryList.cpp
+dom/cssom/MediaQueryListEvent.cpp
 style/query/MediaQueryMatcher.cpp @cost:3
 css/MediaQueryParserContext.cpp
 css/MutableStyleProperties.cpp
-css/PropertySetCSSDescriptors.cpp
+dom/cssom/PropertySetCSSDescriptors.cpp
 style/selectors/SelectorChecker.cpp @cost:6
 style/selectors/SelectorFilter.cpp
 css/ShorthandSerializer.cpp
-css/StyleAttributeMutationScope.cpp
-css/StyleMedia.cpp
+dom/cssom/StyleAttributeMutationScope.cpp
+dom/cssom/StyleMedia.cpp
 css/StyleProperties.cpp
 css/StylePropertyShorthand.cpp
 css/StyleRule.cpp
 css/StyleRuleFunction.cpp
 css/StyleRuleImport.cpp
-css/StyleSheet.cpp
+dom/cssom/StyleSheet.cpp
 css/StyleSheetContents.cpp @cost:3
-css/StyleSheetList.cpp
+dom/cssom/StyleSheetList.cpp
 css/calc/CSSCalcOperator.cpp
 css/calc/CSSCalcSymbolTable.cpp
 css/calc/CSSCalcSymbolsAllowed.cpp
@@ -265,13 +265,13 @@ css/calc/CSSCalcTree+Simplification.cpp @header:RenderStyleGetters
 css/calc/CSSCalcTree.cpp
 css/calc/CSSCalcType.cpp
 css/calc/CSSCalcValue.cpp
-css/deprecated-cssom/DeprecatedCSSOMCustomValue.cpp
-css/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.cpp
-css/deprecated-cssom/DeprecatedCSSOMPrimitiveValueData.cpp
-css/deprecated-cssom/DeprecatedCSSOMRGBColor.cpp
-css/deprecated-cssom/DeprecatedCSSOMRect.cpp
-css/deprecated-cssom/DeprecatedCSSOMValue.cpp
-css/deprecated-cssom/DeprecatedCSSOMValueList.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMCustomValue.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMPrimitiveValueData.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMRGBColor.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMRect.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMValue.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMValueList.cpp
 css/parser/CSSAtRuleID.cpp
 css/parser/CSSCustomPropertySyntax.cpp
 css/parser/CSSParser.cpp @cost:3
@@ -342,51 +342,51 @@ css/query/GenericMediaQuerySerialization.cpp
 style/query/MediaQueryEvaluator.cpp
 css/query/MediaQueryFeatures.cpp @header:RenderStyleGetters
 css/query/MediaQueryParser.cpp
-css/typedom/CSSOMKeywordValue.cpp
-css/typedom/CSSNumericFactory.cpp
-css/typedom/CSSNumericValue.cpp
-css/typedom/CSSOMVariableReferenceValue.cpp
-css/typedom/CSSStyleImageValue.cpp
-css/typedom/CSSStyleValue.cpp
-css/typedom/CSSStyleValueFactory.cpp
-css/typedom/CSSUnitValue.cpp
-css/typedom/CSSUnparsedValue.cpp
-css/typedom/ComputedStylePropertyMapReadOnly.cpp @header:RenderStyleGetters
-css/typedom/DeclaredStylePropertyMap.cpp
-css/typedom/HashMapStylePropertyMapReadOnly.cpp
-css/typedom/InlineStylePropertyMap.cpp
-css/typedom/MainThreadStylePropertyMapReadOnly.cpp
-css/typedom/StylePropertyMap.cpp
-css/typedom/StylePropertyMapReadOnly.cpp
-css/typedom/color/CSSHSL.cpp
-css/typedom/color/CSSHWB.cpp
-css/typedom/color/CSSLCH.cpp
-css/typedom/color/CSSLab.cpp
-css/typedom/color/CSSOKLCH.cpp
-css/typedom/color/CSSOKLab.cpp
-css/typedom/color/CSSOMColor.cpp
-css/typedom/color/CSSOMColorValue.cpp
-css/typedom/color/CSSRGB.cpp
-css/typedom/numeric/CSSMathClamp.cpp
-css/typedom/numeric/CSSMathInvert.cpp
-css/typedom/numeric/CSSMathMax.cpp
-css/typedom/numeric/CSSMathMin.cpp
-css/typedom/numeric/CSSMathNegate.cpp
-css/typedom/numeric/CSSMathProduct.cpp
-css/typedom/numeric/CSSMathSum.cpp
-css/typedom/numeric/CSSMathValue.cpp
-css/typedom/numeric/CSSNumericArray.cpp
-css/typedom/numeric/CSSNumericType.cpp
-css/typedom/transform/CSSMatrixComponent.cpp
-css/typedom/transform/CSSPerspective.cpp
-css/typedom/transform/CSSRotate.cpp
-css/typedom/transform/CSSScale.cpp
-css/typedom/transform/CSSSkew.cpp
-css/typedom/transform/CSSSkewX.cpp
-css/typedom/transform/CSSSkewY.cpp
-css/typedom/transform/CSSTransformComponent.cpp
-css/typedom/transform/CSSTransformValue.cpp
-css/typedom/transform/CSSTranslate.cpp
+dom/cssom/typedom/CSSOMKeywordValue.cpp
+dom/cssom/typedom/CSSNumericFactory.cpp
+dom/cssom/typedom/CSSNumericValue.cpp
+dom/cssom/typedom/CSSOMVariableReferenceValue.cpp
+dom/cssom/typedom/CSSStyleImageValue.cpp
+dom/cssom/typedom/CSSStyleValue.cpp
+dom/cssom/typedom/CSSStyleValueFactory.cpp
+dom/cssom/typedom/CSSUnitValue.cpp
+dom/cssom/typedom/CSSUnparsedValue.cpp
+dom/cssom/typedom/ComputedStylePropertyMapReadOnly.cpp @header:RenderStyleGetters
+dom/cssom/typedom/DeclaredStylePropertyMap.cpp
+dom/cssom/typedom/HashMapStylePropertyMapReadOnly.cpp
+dom/cssom/typedom/InlineStylePropertyMap.cpp
+dom/cssom/typedom/MainThreadStylePropertyMapReadOnly.cpp
+dom/cssom/typedom/StylePropertyMap.cpp
+dom/cssom/typedom/StylePropertyMapReadOnly.cpp
+dom/cssom/typedom/color/CSSHSL.cpp
+dom/cssom/typedom/color/CSSHWB.cpp
+dom/cssom/typedom/color/CSSLCH.cpp
+dom/cssom/typedom/color/CSSLab.cpp
+dom/cssom/typedom/color/CSSOKLCH.cpp
+dom/cssom/typedom/color/CSSOKLab.cpp
+dom/cssom/typedom/color/CSSOMColor.cpp
+dom/cssom/typedom/color/CSSOMColorValue.cpp
+dom/cssom/typedom/color/CSSRGB.cpp
+dom/cssom/typedom/numeric/CSSMathClamp.cpp
+dom/cssom/typedom/numeric/CSSMathInvert.cpp
+dom/cssom/typedom/numeric/CSSMathMax.cpp
+dom/cssom/typedom/numeric/CSSMathMin.cpp
+dom/cssom/typedom/numeric/CSSMathNegate.cpp
+dom/cssom/typedom/numeric/CSSMathProduct.cpp
+dom/cssom/typedom/numeric/CSSMathSum.cpp
+dom/cssom/typedom/numeric/CSSMathValue.cpp
+dom/cssom/typedom/numeric/CSSNumericArray.cpp
+dom/cssom/typedom/numeric/CSSNumericType.cpp
+dom/cssom/typedom/transform/CSSMatrixComponent.cpp
+dom/cssom/typedom/transform/CSSPerspective.cpp
+dom/cssom/typedom/transform/CSSRotate.cpp
+dom/cssom/typedom/transform/CSSScale.cpp
+dom/cssom/typedom/transform/CSSSkew.cpp
+dom/cssom/typedom/transform/CSSSkewX.cpp
+dom/cssom/typedom/transform/CSSSkewY.cpp
+dom/cssom/typedom/transform/CSSTransformComponent.cpp
+dom/cssom/typedom/transform/CSSTransformValue.cpp
+dom/cssom/typedom/transform/CSSTranslate.cpp
 css/values/CSSSerializationContext.cpp
 css/values/CSSValueTypes.cpp
 css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp

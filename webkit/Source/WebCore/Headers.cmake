@@ -222,34 +222,34 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleResolutionContexts.h
     loader/cache/CachedResourceSlot.h
     css/CSSColorValue.h
-    css/CSSComputedStyleDeclaration.h
-    css/CSSConditionRule.h
+    dom/cssom/CSSComputedStyleDeclaration.h
+    dom/cssom/CSSConditionRule.h
     css/CSSCounterStyleDescriptors.h
     css/CSSCustomPropertyValue.h
-    css/CSSFontFaceDescriptors.h
-    css/CSSFontFaceRule.h
-    css/CSSFontPaletteValuesRule.h
+    dom/cssom/CSSFontFaceDescriptors.h
+    dom/cssom/CSSFontFaceRule.h
+    dom/cssom/CSSFontPaletteValuesRule.h
     css/CSSGridTemplateListValue.h
-    css/CSSGroupingRule.h
-    css/CSSImportRule.h
+    dom/cssom/CSSGroupingRule.h
+    dom/cssom/CSSImportRule.h
     css/CSSKeywordValue.h
     css/CSSKeywordValueInlines.h
-    css/CSSMediaRule.h
+    dom/cssom/CSSMediaRule.h
     css/CSSNamespacePrefixMap.h
-    css/CSSPageDescriptors.h
-    css/CSSPageRule.h
+    dom/cssom/CSSPageDescriptors.h
+    dom/cssom/CSSPageRule.h
     css/CSSPrimitiveValue.h
     css/CSSProperty.h
     css/CSSPropertyInitialValues.h
     css/CSSRegisteredCustomProperty.h
-    css/CSSRule.h
-    css/CSSRuleList.h
+    dom/cssom/CSSRule.h
+    dom/cssom/CSSRuleList.h
     css/CSSSelector.h
     css/CSSSelectorList.h
-    css/CSSStyleDeclaration.h
-    css/CSSStyleProperties.h
-    css/CSSStyleRule.h
-    css/CSSStyleSheet.h
+    dom/cssom/CSSStyleDeclaration.h
+    dom/cssom/CSSStyleProperties.h
+    dom/cssom/CSSStyleRule.h
+    dom/cssom/CSSStyleSheet.h
     css/CSSSubstitutionValue.h
     css/CSSToLengthConversionData.h
     css/CSSUnits.h
@@ -264,19 +264,19 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/FontLoadTimingOverride.h
     css/ImmutableStyleProperties.h
     css/IsImportant.h
-    css/MediaList.h
+    dom/cssom/MediaList.h
     css/MediaQueryParserContext.h
     css/MutableStyleProperties.h
-    css/PropertySetCSSDescriptors.h
+    dom/cssom/PropertySetCSSDescriptors.h
     css/ShorthandSerializer.h
     css/StyleProperties.h
     css/StylePropertiesInlines.h
     css/StyleRule.h
     css/StyleRuleImport.h
     css/StyleRuleType.h
-    css/StyleSheet.h
+    dom/cssom/StyleSheet.h
     css/StyleSheetContents.h
-    css/StyleSheetList.h
+    dom/cssom/StyleSheetList.h
 
     css/calc/CSSCalcOperator.h
     css/calc/CSSCalcRandomCachingKey.h
@@ -286,12 +286,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/calc/CSSCalcType.h
     css/calc/CSSCalcValue.h
 
-    css/deprecated-cssom/DeprecatedCSSOMCounter.h
-    css/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.h
-    css/deprecated-cssom/DeprecatedCSSOMRGBColor.h
-    css/deprecated-cssom/DeprecatedCSSOMRect.h
-    css/deprecated-cssom/DeprecatedCSSOMValue.h
-    css/deprecated-cssom/DeprecatedCSSOMValueList.h
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMCounter.h
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.h
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMRGBColor.h
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMRect.h
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMValue.h
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMValueList.h
 
     css/parser/CSSParser.h
     css/parser/CSSParserContext.h
@@ -312,11 +312,11 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/query/GenericMediaQueryTypes.h
     css/query/MediaQuery.h
 
-    css/typedom/CSSNumericValue.h
-    css/typedom/CSSOMKeywordValue.h
-    css/typedom/CSSStyleValue.h
-    css/typedom/numeric/CSSNumericBaseType.h
-    css/typedom/numeric/CSSNumericType.h
+    dom/cssom/typedom/CSSNumericValue.h
+    dom/cssom/typedom/CSSOMKeywordValue.h
+    dom/cssom/typedom/CSSStyleValue.h
+    dom/cssom/typedom/numeric/CSSNumericBaseType.h
+    dom/cssom/typedom/numeric/CSSNumericType.h
 
     css/values/CSSNoConversionDataRequiredToken.h
     css/values/CSSSerializationContext.h

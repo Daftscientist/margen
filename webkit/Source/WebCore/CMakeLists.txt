@@ -25,13 +25,8 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/crypto"
     "${WEBCORE_DIR}/css"
     "${WEBCORE_DIR}/css/calc"
-    "${WEBCORE_DIR}/css/deprecated-cssom"
     "${WEBCORE_DIR}/css/parser"
     "${WEBCORE_DIR}/css/query"
-    "${WEBCORE_DIR}/css/typedom"
-    "${WEBCORE_DIR}/css/typedom/color"
-    "${WEBCORE_DIR}/css/typedom/numeric"
-    "${WEBCORE_DIR}/css/typedom/transform"
     "${WEBCORE_DIR}/css/values"
     "${WEBCORE_DIR}/css/values/backgrounds"
     "${WEBCORE_DIR}/css/values/borders"
@@ -54,6 +49,12 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/cssjit"
     "${WEBCORE_DIR}/dom"
     "${WEBCORE_DIR}/dom/csp"
+    "${WEBCORE_DIR}/dom/cssom"
+    "${WEBCORE_DIR}/dom/cssom/deprecated-cssom"
+    "${WEBCORE_DIR}/dom/cssom/typedom"
+    "${WEBCORE_DIR}/dom/cssom/typedom/color"
+    "${WEBCORE_DIR}/dom/cssom/typedom/numeric"
+    "${WEBCORE_DIR}/dom/cssom/typedom/transform"
     "${WEBCORE_DIR}/dom/editing"
     "${WEBCORE_DIR}/dom/messageports"
     "${WEBCORE_DIR}/domjit"
@@ -227,11 +228,11 @@ set(WebCore_IDL_INCLUDES
 
     bindings/js
 
-    css/typedom
+    dom/cssom/typedom
 
-    css/typedom/color
-    css/typedom/numeric
-    css/typedom/transform
+    dom/cssom/typedom/color
+    dom/cssom/typedom/numeric
+    dom/cssom/typedom/transform
 
     html/canvas
     html/closewatcher
@@ -325,107 +326,107 @@ set(WebCore_NON_SVG_IDL_FILES
 
 
 
-    css/CSSConditionRule.idl
-    css/CSSContainerRule.idl
-    css/CSSCounterStyleRule.idl
-    css/CSSFontFaceDescriptors.idl
-    css/CSSFontFaceRule.idl
-    css/CSSFontFeatureValuesRule.idl
-    css/CSSFontPaletteValuesRule.idl
-    css/CSSFunctionDeclarations.idl
-    css/CSSFunctionDescriptors.idl
-    css/CSSFunctionRule.idl
-    css/CSSGroupingRule.idl
-    css/CSSImportRule.idl
-    css/CSSKeyframeRule.idl
-    css/CSSKeyframesRule.idl
-    css/CSSLayerBlockRule.idl
-    css/CSSLayerStatementRule.idl
-    css/CSSMediaRule.idl
-    css/CSSNamespaceRule.idl
-    css/CSSNestedDeclarations.idl
-    css/CSSPageDescriptors.idl
-    css/CSSPageRule.idl
-    css/CSSPaintSize.idl
-    css/CSSPositionTryDescriptors.idl
-    css/CSSPositionTryRule.idl
-    css/CSSPropertyRule.idl
-    css/CSSRule.idl
-    css/CSSRuleList.idl
-    css/CSSScopeRule.idl
-    css/CSSStartingStyleRule.idl
-    css/CSSStyleDeclaration.idl
-    css/CSSStyleProperties.idl
-    css/CSSStyleRule.idl
-    css/CSSStyleSheet.idl
-    css/CSSSupportsRule.idl
-    css/CSSViewTransitionRule.idl
-    css/DOMCSSCustomPropertyDescriptor.idl
-    css/DOMCSSNamespace.idl
-    css/DOMMatrix.idl
-    css/DOMMatrix2DInit.idl
-    css/DOMMatrixInit.idl
-    css/DOMMatrixReadOnly.idl
+    dom/cssom/CSSConditionRule.idl
+    dom/cssom/CSSContainerRule.idl
+    dom/cssom/CSSCounterStyleRule.idl
+    dom/cssom/CSSFontFaceDescriptors.idl
+    dom/cssom/CSSFontFaceRule.idl
+    dom/cssom/CSSFontFeatureValuesRule.idl
+    dom/cssom/CSSFontPaletteValuesRule.idl
+    dom/cssom/CSSFunctionDeclarations.idl
+    dom/cssom/CSSFunctionDescriptors.idl
+    dom/cssom/CSSFunctionRule.idl
+    dom/cssom/CSSGroupingRule.idl
+    dom/cssom/CSSImportRule.idl
+    dom/cssom/CSSKeyframeRule.idl
+    dom/cssom/CSSKeyframesRule.idl
+    dom/cssom/CSSLayerBlockRule.idl
+    dom/cssom/CSSLayerStatementRule.idl
+    dom/cssom/CSSMediaRule.idl
+    dom/cssom/CSSNamespaceRule.idl
+    dom/cssom/CSSNestedDeclarations.idl
+    dom/cssom/CSSPageDescriptors.idl
+    dom/cssom/CSSPageRule.idl
+    dom/cssom/CSSPaintSize.idl
+    dom/cssom/CSSPositionTryDescriptors.idl
+    dom/cssom/CSSPositionTryRule.idl
+    dom/cssom/CSSPropertyRule.idl
+    dom/cssom/CSSRule.idl
+    dom/cssom/CSSRuleList.idl
+    dom/cssom/CSSScopeRule.idl
+    dom/cssom/CSSStartingStyleRule.idl
+    dom/cssom/CSSStyleDeclaration.idl
+    dom/cssom/CSSStyleProperties.idl
+    dom/cssom/CSSStyleRule.idl
+    dom/cssom/CSSStyleSheet.idl
+    dom/cssom/CSSSupportsRule.idl
+    dom/cssom/CSSViewTransitionRule.idl
+    dom/cssom/DOMCSSCustomPropertyDescriptor.idl
+    dom/cssom/DOMCSSNamespace.idl
+    dom/cssom/DOMMatrix.idl
+    dom/cssom/DOMMatrix2DInit.idl
+    dom/cssom/DOMMatrixInit.idl
+    dom/cssom/DOMMatrixReadOnly.idl
     style/fonts/FontFace.idl
     style/fonts/FontFaceSet.idl
-    css/MediaList.idl
-    css/MediaQueryList.idl
-    css/MediaQueryListEvent.idl
-    css/StyleMedia.idl
-    css/StyleSheet.idl
-    css/StyleSheetList.idl
+    dom/cssom/MediaList.idl
+    dom/cssom/MediaQueryList.idl
+    dom/cssom/MediaQueryListEvent.idl
+    dom/cssom/StyleMedia.idl
+    dom/cssom/StyleSheet.idl
+    dom/cssom/StyleSheetList.idl
 
-    css/deprecated-cssom/DeprecatedCSSOMCounter.idl
-    css/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.idl
-    css/deprecated-cssom/DeprecatedCSSOMRGBColor.idl
-    css/deprecated-cssom/DeprecatedCSSOMRect.idl
-    css/deprecated-cssom/DeprecatedCSSOMValue.idl
-    css/deprecated-cssom/DeprecatedCSSOMValueList.idl
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMCounter.idl
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.idl
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMRGBColor.idl
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMRect.idl
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMValue.idl
+    dom/cssom/deprecated-cssom/DeprecatedCSSOMValueList.idl
 
-    css/typedom/CSSNumericValue.idl
-    css/typedom/CSSOMKeywordValue.idl
-    css/typedom/CSSOMVariableReferenceValue.idl
-    css/typedom/CSSStyleImageValue.idl
-    css/typedom/CSSStyleValue.idl
-    css/typedom/CSSUnitValue.idl
-    css/typedom/CSSUnparsedValue.idl
-    css/typedom/StylePropertyMap.idl
-    css/typedom/StylePropertyMapReadOnly.idl
+    dom/cssom/typedom/CSSNumericValue.idl
+    dom/cssom/typedom/CSSOMKeywordValue.idl
+    dom/cssom/typedom/CSSOMVariableReferenceValue.idl
+    dom/cssom/typedom/CSSStyleImageValue.idl
+    dom/cssom/typedom/CSSStyleValue.idl
+    dom/cssom/typedom/CSSUnitValue.idl
+    dom/cssom/typedom/CSSUnparsedValue.idl
+    dom/cssom/typedom/StylePropertyMap.idl
+    dom/cssom/typedom/StylePropertyMapReadOnly.idl
 
-    css/typedom/color/CSSHSL.idl
-    css/typedom/color/CSSHWB.idl
-    css/typedom/color/CSSLCH.idl
-    css/typedom/color/CSSLab.idl
-    css/typedom/color/CSSOKLCH.idl
-    css/typedom/color/CSSOKLab.idl
-    css/typedom/color/CSSOMColor.idl
-    css/typedom/color/CSSOMColorValue.idl
-    css/typedom/color/CSSRGB.idl
+    dom/cssom/typedom/color/CSSHSL.idl
+    dom/cssom/typedom/color/CSSHWB.idl
+    dom/cssom/typedom/color/CSSLCH.idl
+    dom/cssom/typedom/color/CSSLab.idl
+    dom/cssom/typedom/color/CSSOKLCH.idl
+    dom/cssom/typedom/color/CSSOKLab.idl
+    dom/cssom/typedom/color/CSSOMColor.idl
+    dom/cssom/typedom/color/CSSOMColorValue.idl
+    dom/cssom/typedom/color/CSSRGB.idl
 
-    css/typedom/numeric/CSSMathClamp.idl
-    css/typedom/numeric/CSSMathInvert.idl
-    css/typedom/numeric/CSSMathMax.idl
-    css/typedom/numeric/CSSMathMin.idl
-    css/typedom/numeric/CSSMathNegate.idl
-    css/typedom/numeric/CSSMathOperator.idl
-    css/typedom/numeric/CSSMathProduct.idl
-    css/typedom/numeric/CSSMathSum.idl
-    css/typedom/numeric/CSSMathValue.idl
-    css/typedom/numeric/CSSNumericArray.idl
-    css/typedom/numeric/CSSNumericBaseType.idl
-    css/typedom/numeric/CSSNumericType.idl
+    dom/cssom/typedom/numeric/CSSMathClamp.idl
+    dom/cssom/typedom/numeric/CSSMathInvert.idl
+    dom/cssom/typedom/numeric/CSSMathMax.idl
+    dom/cssom/typedom/numeric/CSSMathMin.idl
+    dom/cssom/typedom/numeric/CSSMathNegate.idl
+    dom/cssom/typedom/numeric/CSSMathOperator.idl
+    dom/cssom/typedom/numeric/CSSMathProduct.idl
+    dom/cssom/typedom/numeric/CSSMathSum.idl
+    dom/cssom/typedom/numeric/CSSMathValue.idl
+    dom/cssom/typedom/numeric/CSSNumericArray.idl
+    dom/cssom/typedom/numeric/CSSNumericBaseType.idl
+    dom/cssom/typedom/numeric/CSSNumericType.idl
 
-    css/typedom/transform/CSSMatrixComponent.idl
-    css/typedom/transform/CSSMatrixComponentOptions.idl
-    css/typedom/transform/CSSPerspective.idl
-    css/typedom/transform/CSSRotate.idl
-    css/typedom/transform/CSSScale.idl
-    css/typedom/transform/CSSSkew.idl
-    css/typedom/transform/CSSSkewX.idl
-    css/typedom/transform/CSSSkewY.idl
-    css/typedom/transform/CSSTransformComponent.idl
-    css/typedom/transform/CSSTransformValue.idl
-    css/typedom/transform/CSSTranslate.idl
+    dom/cssom/typedom/transform/CSSMatrixComponent.idl
+    dom/cssom/typedom/transform/CSSMatrixComponentOptions.idl
+    dom/cssom/typedom/transform/CSSPerspective.idl
+    dom/cssom/typedom/transform/CSSRotate.idl
+    dom/cssom/typedom/transform/CSSScale.idl
+    dom/cssom/typedom/transform/CSSSkew.idl
+    dom/cssom/typedom/transform/CSSSkewX.idl
+    dom/cssom/typedom/transform/CSSSkewY.idl
+    dom/cssom/typedom/transform/CSSTransformComponent.idl
+    dom/cssom/typedom/transform/CSSTransformValue.idl
+    dom/cssom/typedom/transform/CSSTranslate.idl
 
     dom/AbortController.idl
     dom/AbortSignal.idl
@@ -845,14 +846,14 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     animation/GlobalEventHandlers+CSSAnimations.idl
     animation/GlobalEventHandlers+CSSTransitions.idl
 
-    css/CSSStyleRule+Typedom.idl
-    css/DOMCSSNamespace+CSSNumericFactory.idl
-    css/DOMCSSNamespace+CSSPainting.idl
-    css/DOMCSSNamespace+CSSPropertiesandValues.idl
-    css/ElementCSSInlineStyle+Typedom.idl
-    css/ElementCSSInlineStyle.idl
+    dom/cssom/CSSStyleRule+Typedom.idl
+    dom/cssom/DOMCSSNamespace+CSSNumericFactory.idl
+    dom/cssom/DOMCSSNamespace+CSSPainting.idl
+    dom/cssom/DOMCSSNamespace+CSSPropertiesandValues.idl
+    dom/cssom/ElementCSSInlineStyle+Typedom.idl
+    dom/cssom/ElementCSSInlineStyle.idl
     style/fonts/FontFaceSource.idl
-    css/LinkStyle.idl
+    dom/cssom/LinkStyle.idl
 
     dom/ChildNode.idl
     dom/Document+CSSOMView.idl

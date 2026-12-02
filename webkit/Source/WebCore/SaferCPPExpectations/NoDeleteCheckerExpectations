@@ -1,6 +1,6 @@
 Modules/indexeddb/server/IndexValueStore.cpp
 Modules/websockets/WebSocketChannelInspector.cpp
-css/DOMMatrixReadOnly.cpp
+dom/cssom/DOMMatrixReadOnly.cpp
 style/selectors/SelectorChecker.cpp
 dom/ContainerNode.cpp
 dom/Document.cpp

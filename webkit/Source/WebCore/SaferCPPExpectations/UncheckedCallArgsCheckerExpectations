@@ -54,11 +54,11 @@ bindings/js/ScheduledAction.cpp
 bindings/js/ScriptController.cpp
 bindings/js/ScriptModuleLoader.cpp
 contentextensions/ContentExtensionsBackend.cpp
-css/CSSStyleProperties.cpp
-css/CSSStyleSheet.cpp
+dom/cssom/CSSStyleProperties.cpp
+dom/cssom/CSSStyleSheet.cpp
 css/CSSToLengthConversionData.cpp
 style/selectors/SelectorCheckerTestFunctions.h
-css/StyleAttributeMutationScope.h
+dom/cssom/StyleAttributeMutationScope.h
 dom/Attr.cpp
 dom/CollectionIndexCacheInlines.h
 dom/ComposedTreeIterator.h
