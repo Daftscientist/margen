@@ -20,6 +20,7 @@
 #include "HitTestResult.h"
 #include "LocalFrameViewBase.h"
 #include "NodeInlines.h"
+#include "NodeRendererInlines.h"
 #include "GeometryUtilities.h"
 #include "PlatformRenderTheme.h"
 #include "PseudoElement.h"
@@ -58,27 +59,27 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderDocumentExtension);
 
 void RenderObjectHandle::repaint() const
 {
-    static_cast<const RenderObject&>(*this).repaint(RenderObject::ForceRepaint::No);
+    toRenderer(*this).repaint(RenderObject::ForceRepaint::No);
 }
 
 void RenderObjectHandle::setNeedsLayout()
 {
-    static_cast<RenderObject&>(*this).setNeedsLayout(MarkingBehavior::MarkContainingBlockChain);
+    toRenderer(*this).setNeedsLayout(MarkingBehavior::MarkContainingBlockChain);
 }
 
 void RenderObjectHandle::setNeedsLayoutAndInvalidateLogicalWidths()
 {
-    static_cast<RenderObject&>(*this).setNeedsLayoutAndInvalidateContentLogicalWidths();
+    toRenderer(*this).setNeedsLayoutAndInvalidateContentLogicalWidths();
 }
 
 bool RenderObjectHandle::isContentSkipped() const
 {
-    return static_cast<const RenderObject&>(*this).isSkippedContent();
+    return toRenderer(*this).isSkippedContent();
 }
 
 const Style::ComputedStyle& RenderObjectHandle::computedStyle() const
 {
-    return static_cast<const RenderObject&>(*this).style();
+    return toRenderer(*this).style();
 }
 
 // MARK: Layout query helpers. Copies of the file-local helpers of dom/Element.cpp and dom/TreeScope.cpp that
