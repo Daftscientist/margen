@@ -169,4 +169,11 @@ bool MarkupLayer::isOnStackOfOpenElements(const Document& document, Element& ele
     return parser && parser->isOnStackOfOpenElements(element);
 }
 
+// Called by registerEngineDOMLayers() (page/EngineDOMLayers.cpp); replaces the no-op of DOMLayerRegistry.cpp.
+void registerMarkupLayer()
+{
+    static NeverDestroyed<MarkupLayer> layer;
+    DOMLayerRegistry::registerMarkupLayer(layer.get());
+}
+
 } // namespace WebCore
