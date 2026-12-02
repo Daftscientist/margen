@@ -133,15 +133,28 @@ Ref<RenderStageFamilySlot> RenderStageServices::familySlot(const void* key)
     m_state->families.emplace(key, slot.copyRef());
     return slot;
 }
-RenderStageStatus RenderStageServices::installFamilyImpl(const void* key, Ref<RenderStageClient>&& client, std::optional<RenderStageKind> kind)
+RenderStageStatus RenderStageServices::installFamilyImpl(const void* key, Ref<RenderStageClient>&& client, std::optional<RenderStageKind> kind, RenderStageFamilyLifecycle* lifecycle)
 {
     if (!isActive()) return RenderStageStatus::Detached;
     if (m_state->executing) return RenderStageStatus::Busy;
     auto slot = familySlot(key);
     if (slot->m_client) return RenderStageStatus::Busy;
     slot->m_kind = kind;
+    slot->m_lifecycle = lifecycle;
     slot->m_client = std::move(client);
     return RenderStageStatus::Ok;
+}
+void RenderStageServices::notifyFamilyDetach(RenderObject& renderer, std::optional<RenderStageKind> kind)
+{
+    // Snapshot slots: a callback can install a different family without
+    // invalidating iteration, and cannot destroy another callback's client.
+    std::vector<Ref<RenderStageFamilySlot>> callbacks;
+    for (auto& [key, slot] : m_state->families) {
+        if (slot->m_kind == kind && slot->m_lifecycle)
+            callbacks.push_back(slot.copyRef());
+    }
+    for (auto& slot : callbacks)
+        slot->m_lifecycle->willDetachRenderer(renderer);
 }
 RenderStageStatus RenderStageServices::detachService(RenderStageKind kind)
 {
@@ -155,6 +168,7 @@ RenderStageStatus RenderStageServices::detachService(RenderStageKind kind)
         if (client) { \
             for (auto* renderer : m_state->renderers) { \
                 client->willDetachRenderer(*renderer); \
+                notifyFamilyDetach(*renderer, kind); \
                 if (kind == RenderStageKind::Layout) detachLayout(*renderer); \
             } \
         } \
@@ -165,7 +179,14 @@ RenderStageStatus RenderStageServices::detachService(RenderStageKind kind)
     DETACH(Compositing, compositing)
     DETACH(Invalidation, invalidation)
 #undef DETACH
-    case RenderStageKind::ControlMetrics: m_state->metrics = nullptr; break;
+    case RenderStageKind::ControlMetrics: {
+        auto client = std::exchange(m_state->metrics, nullptr);
+        if (client) {
+            for (auto* renderer : m_state->renderers)
+                notifyFamilyDetach(*renderer, kind);
+        }
+        break;
+    }
     }
     return RenderStageStatus::Ok;
 }
@@ -220,10 +241,25 @@ void RenderStageServices::detachRenderer(RenderObject& renderer)
     RELEASE_ASSERT(!m_state->executing);
     if (!m_state->renderers.erase(&renderer)) return;
     renderers().erase(&renderer); // Invalidate lookup before calling upper code.
-    if (m_state->invalidation) m_state->invalidation->willDetachRenderer(renderer);
-    if (m_state->compositing) m_state->compositing->willDetachRenderer(renderer);
-    if (m_state->paint) m_state->paint->willDetachRenderer(renderer);
-    if (m_state->layout) m_state->layout->willDetachRenderer(renderer);
+    if (m_state->invalidation) {
+        m_state->invalidation->willDetachRenderer(renderer);
+        notifyFamilyDetach(renderer, RenderStageKind::Invalidation);
+    }
+    if (m_state->compositing) {
+        m_state->compositing->willDetachRenderer(renderer);
+        notifyFamilyDetach(renderer, RenderStageKind::Compositing);
+    }
+    if (m_state->paint) {
+        m_state->paint->willDetachRenderer(renderer);
+        notifyFamilyDetach(renderer, RenderStageKind::Paint);
+    }
+    if (m_state->layout) {
+        m_state->layout->willDetachRenderer(renderer);
+        notifyFamilyDetach(renderer, RenderStageKind::Layout);
+    }
+    if (m_state->metrics)
+        notifyFamilyDetach(renderer, RenderStageKind::ControlMetrics);
+    notifyFamilyDetach(renderer, std::nullopt);
     detachLayout(renderer);
 }
 void RenderStageServices::shutdown()
