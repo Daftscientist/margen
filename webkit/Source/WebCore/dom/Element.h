@@ -922,7 +922,7 @@ protected:
     template<typename Attribute> Vector<Attribute> serializeAttributes() const;
 
 private:
-    friend class RenderDOMServices; // G3 IR: the layout queries run the bodies of the private geometry members (absoluteEventBounds, setHasEverHadSmoothScroll)
+    friend class RenderDOMServices; // G3 IR: the moved scroll bodies call the private setHasEverHadSmoothScroll
     Element(ClangVTableWorkaroundTag, const QualifiedName&, Document&);
 
     void hideNonceSlow();
