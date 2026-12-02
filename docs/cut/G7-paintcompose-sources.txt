@@ -1,0 +1,31 @@
+# G7 paintcompose manifest (draft, G7 P0). One entry per line: a path relative to webkit/Source/WebCore/, or
+# Source/Margen/... for webkit/Source/Margen/, or an fnmatch pattern; an optional second field is a tag:
+#   api          a public crate API header that the facade (and tools) may include
+#   compositing  built only with the crate's `compositing` feature
+#   margen-tools the margen-tools crate (tool sources), listed in the margen manifest
+#   hostbridge   the hostbridge contract header, listed in the margen manifest
+# Used by scripts/g7-includes.py (component of a TU and of a header) and scripts/g7-partition.py.
+# Classification: docs/cut/G7-design.md section 0 and "P0 deviations".
+# Rules: G7 L1 / design section 0 and D4. Patterns: the directories G5 and G6 fill; the painters and PaintInfo
+# that G6 owns as files (file ownership unchanged); the compositing attachments of G5 D3 (feature `compositing`).
+# G5/G6 confirm the painter list when their manifests close; LFV creates paint/compose/.
+
+paint/compose/*
+paint/g5/*
+rendering/BackgroundPainter.*
+rendering/BorderPainter.*
+rendering/EllipsisBoxPainter.*
+rendering/InlineBoxPainter.*
+rendering/NinePieceImagePainter.*
+rendering/OutlinePainter.*
+rendering/PaintInfo.h
+rendering/PaintInfoInlines.h
+rendering/TextBoxPainter.*
+rendering/TextDecorationPainter.*
+rendering/TextPaintStyle.*
+rendering/TextPainter.*
+rendering/svg/SVGTextBoxPainter.*
+layout/integration/inline/LayoutIntegrationInlineContentPainter.*
+rendering/RenderLayerBacking.* compositing
+rendering/RenderLayerCompositor.* compositing
+paint/compose/PageOverlayCompositing.* compositing

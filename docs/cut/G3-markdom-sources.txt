@@ -30,6 +30,8 @@ html/parser/HTMLToken.h
 html/parser/HTMLTreeBuilder.cpp
 html/parser/HTMLTreeBuilder.h
 html/parser/InputStreamPreprocessor.h
+html/parser/MarkupLayer.cpp
+html/parser/MarkupLayer.h
 html/parser/MarkupTokenizerInlines.h
 html/parser/NestingLevelIncrementer.h
 html/parser/TextDocumentParser.cpp

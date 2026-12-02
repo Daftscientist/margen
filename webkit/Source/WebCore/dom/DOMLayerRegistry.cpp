@@ -385,7 +385,6 @@ void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI,
 void registerStyleLayer() { }
 void registerRenderLayer() { }
 void registerAnimationLayer() { }
-void registerMarkupLayer() { }
 void registerSVGNamespace() { }
 
 } // namespace WebCore
