@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <WebCore/AXTextChange.h>
 #include <WebCore/Node.h>
 #include <optional>
 #include <wtf/ProcessID.h>
@@ -72,16 +73,7 @@ struct CharacterOffset {
     inline String debugDescription();
 };
 
-struct VisiblePositionIndex {
-    int value = -1;
-    RefPtr<ContainerNode> scope;
-};
-
-struct VisiblePositionIndexRange {
-    VisiblePositionIndex startIndex;
-    VisiblePositionIndex endIndex;
-    bool isNull() const { return startIndex.value == -1 || endIndex.value == -1; }
-};
+// VisiblePositionIndex and VisiblePositionIndexRange moved to dom/AXTextChange.h (G7 P0b: the replaced range travels with AXTextReplacement).
 
 struct InheritedFrameState {
     bool isAXHidden { false };

@@ -10,8 +10,8 @@ Read `CLAUDE.md`, `docs/CUT-PLAN.md` (including its Scope rule), `docs/cut/G7-de
 |---|---|---|---|---|
 | P0 | gate tooling, manifests, composition root, `Engine.cpp` split, `host.h`/`EmbeddingHost.h` split, workspace stubs | **immediately** | — | ½ day |
 | P0A | accessibility interfaces (`AccessibilityLayer`, `AccessibilityRuntimeHost` + pagerun implementation, new `AXNotificationSink` operations + `AXObjectCache` overrides, `ARIARoles`, `AXTextChange.h`) | **immediately** (parallel to P0) | — | ½ day |
-| AXR1 | axtree → runtime: `AccessibilityObject.cpp` | now | P0, P0A | ½ day |
-| AXR2 | axtree → runtime: the other AX files, `AXObjectCache.cpp`, SVG image root | now | P0, P0A | ½ day |
+| AXR1 | axtree → runtime: `AccessibilityObject.cpp` | now (after AXN1) | P0, P0A, AXN1 | ½ day |
+| AXR2 | axtree → runtime: the other AX files, `AXObjectCache.cpp`, SVG image root | now (after AXN1) | P0, P0A, AXN1 | ½ day |
 | AXN1 | pagerun → axtree notifications: page/ and loader/ callers, sink factory | now | P0, P0A | ½ day |
 | AXN2 | pagerun → axtree notifications: the editing runtime, text-change data | now | P0, P0A | ½ day |
 | LFV | `LocalFrameView`: AX notifications and the paint driver split into `paint/compose/` | now | P0, P0A | ½ day |
@@ -33,6 +33,18 @@ Read `CLAUDE.md`, `docs/CUT-PLAN.md` (including its Scope rule), `docs/cut/G7-de
 | X-PR | `pagerun` crate extraction | after G2 Z and every X above | EMB*, OVL, LFV, R7 | ½ day |
 | X-M | composition: `margen` on crates, partition, isolation, examples | after X-PR, G6 Z | MF, PH, PV | ½ day |
 | Z | strict gate and full parity | after G1–G6 close and all G7 packages | everything | ½ day + run time |
+
+**Merge order (PR #28 decision F1).** AXN1 merges before AXR1 and AXR2. Until AXN1 switches `PageRuntimeServicesProvider::createAXSink` to `accessibilityLayer()`, every `AXObjectCache` is built directly and `runtimeHost()` is null, so an AXR package that merged first would turn live-page answers (`insertText`, `setFocused`, `loadingProgress`, focus and selection queries, `press`'s form-protection reset, `document()`) into detached-document answers without any test noticing. The host is process-lifetime: AXN1 creates one `NeverDestroyed<AccessibilityRuntimeHostImpl>` and passes it to every `createSink`. When AXN1 lands it also sets `AXObjectCache::runtimeHostIsAlwaysSet` to `true`, which enables the debug ASSERT in `runtimeHost()`. Two operations are never reached through the host: `selectionExtendedToLineBoundary` and `scrollRectToVisible` need no page and work on detached documents today, so AXR1/AXR2 call `accessibilityPageFreeOperations()` (never null after `composeEngine()`) for them and never return empty or false because a host is null.
+
+**P0A operations that no caller uses yet (PR #28 finding 3, owners).** Declared by P0A in `P0b:` commits; the owner switches the callers and removes the `AXObjectCache.h` include.
+
+| Operation | Caller today | Owner |
+|---|---|---|
+| `AXNotificationSink::onTopDocumentLoaded(RenderView&)`, `onNonTopDocumentLoaded(RenderView&)` | `page/DocumentPageRuntime.cpp` (`Document::implicitClose`, `PLATFORM(COCOA/WIN/GTK)`, active in this build); no package lists this file, so AXN1 takes its AX lines (as for `prepareForDocumentDestruction`) | AXN1 |
+| `AXNotificationSink::accessibilityEnhancedUserInterfaceEnabled()` | `page/EventHandler.cpp` (two reads) | AXN1 |
+| `AXNotificationSink::isIsolatedTreeEnabled()` | `page/Page.cpp` (`doAfterUpdateRendering`), `page/LocalFrameView.cpp` | AXN1 (Page.cpp), LFV (LocalFrameView.cpp) |
+| `AXNotificationSink::shouldSpellCheck()` | `editing/TextCheckingHelper.cpp` | AXN2 |
+| `AXTextReplacement::replacedRange` (a `VisiblePositionIndexRange`, moved to `dom/AXTextChange.h`) | `Editor.cpp`, `TypingCommand.cpp` (`setRangeDeletedByUnapply`) | AXN2 |
 
 P0 and P0A start immediately and in parallel. Then the twelve packages AXR1, AXR2, AXN1, AXN2, LFV (after P0 and P0A), DS, HB, EMB1, EMB2, SK, PH (after P0) and MF (after HB) run in parallel, each on disjoint files (lists below, checked for duplicates). They depend on each other only through P0's and P0A's interfaces.
 
