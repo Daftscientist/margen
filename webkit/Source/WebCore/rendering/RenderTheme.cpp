@@ -40,6 +40,7 @@
 #include "FloatConversion.h"
 #include "FloatRoundedRect.h"
 #include "FontSelector.h"
+#include "FormControlTheme.h"
 #include "GraphicsContext.h"
 #include "GraphicsTypes.h"
 #include "HTMLButtonElement.h"
@@ -1682,14 +1683,12 @@ void RenderTheme::paintPlatformResizerFrame(const RenderLayerModelObject&, Graph
 
 bool RenderTheme::shouldHaveSpinButton(const HTMLInputElement& inputElement) const
 {
-    return inputElement.isSteppable() && !inputElement.isRangeControl();
+    return FormControlThemeBase::shouldHaveSpinButton(inputElement);
 }
 
 void RenderTheme::setColorWellSwatchBackground(HTMLElement& swatch, Color color)
 {
-    if (!color.isOpaque())
-        color = blendSourceOver(Color::white, color);
-    swatch.setInlineStyleProperty(CSSPropertyBackgroundColor, serializationForHTML(color));
+    FormControlThemeBase::setColorWellSwatchBackground(swatch, WTF::move(color));
 }
 
 void RenderTheme::adjustSliderThumbStyle(Style::ComputedStyle& style, const Element* element) const
@@ -2065,20 +2064,9 @@ Color RenderTheme::tapHighlightColor()
 
 #endif
 
-// Value chosen to return dark gray for both white on black and black on white.
-constexpr float datePlaceholderColorLightnessAdjustmentFactor = 0.66f;
-
 Color RenderTheme::datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor) const
 {
-    // FIXME: Consider using LCHA<float> rather than HSLA<float> for better perceptual results and to avoid clamping to sRGB gamut, which is what HSLA does.
-    auto hsla = textColor.toColorTypeLossy<HSLA<float>>().resolved();
-    if (textColor.luminance() < backgroundColor.luminance())
-        hsla.lightness += datePlaceholderColorLightnessAdjustmentFactor * (100.0f - hsla.lightness);
-    else
-        hsla.lightness *= datePlaceholderColorLightnessAdjustmentFactor;
-
-    // FIXME: Consider keeping color in LCHA (if that change is made) or converting back to the initial underlying color type to avoid unnecessarily clamping colors outside of sRGB.
-    return convertColor<SRGBA<float>>(hsla);
+    return FormControlThemeBase::datePlaceholderTextColor(textColor, backgroundColor);
 }
 
 Color RenderTheme::spellingMarkerColor(OptionSet<StyleColorOptions> options) const

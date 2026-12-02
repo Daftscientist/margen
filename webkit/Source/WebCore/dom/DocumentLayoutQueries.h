@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#pragma once
+
+#include <WebCore/BoundaryPoint.h>
+#include <WebCore/DoublePoint.h>
+#include <WebCore/FloatPoint.h>
+#include <WebCore/LayoutRect.h>
+#include <optional>
+#include <wtf/Forward.h>
+
+namespace WebCore {
+
+class DOMRect;
+class DOMRectList;
+class Element;
+class FloatRect;
+class IntRect;
+class Node;
+class Range;
+class TreeScope;
+
+enum class HitTestSource : bool;
+
+// MapCoordinatesMode::UseTransforms or no mode, the two forms dom/html pass to RenderObject's coordinate mapping
+// (the render-layer option set stays in rendering/RenderObjectEnums.h).
+enum class CoordinateTransforms : bool { Ignore, Use };
+
+// G3 D9: geometry, hit testing and scrolling that dom/html read from the render tree today. Each operation
+// is the body the DOM member runs after its updateLayout*() call (which stays in the DOM member), moved, not
+// rewritten (IR implements it over the render tree; N1, N2, D2, H1-H3 switch the callers). Signatures are
+// the DOM members' with the receiver as first argument. With no render layer there is no geometry: zero
+// sizes, empty rects, no hit.
+class DocumentLayoutQueries {
+public:
+    // Element (CSSOM View).
+    virtual int offsetLeft(Element&) = 0;
+    virtual int offsetTop(Element&) = 0;
+    virtual int offsetWidth(Element&) = 0;
+    virtual int offsetHeight(Element&) = 0;
+    virtual Element* offsetParent(Element&) = 0;
+    virtual int clientLeft(Element&) = 0;
+    virtual int clientTop(Element&) = 0;
+    virtual int clientWidth(Element&) = 0;
+    virtual int clientHeight(Element&) = 0;
+    virtual int scrollLeft(Element&) = 0;
+    virtual int scrollTop(Element&) = 0;
+    virtual void setScrollLeft(Element&, int) = 0;
+    virtual void setScrollTop(Element&, int) = 0;
+    virtual int scrollWidth(Element&) = 0;
+    virtual int scrollHeight(Element&) = 0;
+    virtual double currentCSSZoom(Element&) = 0;
+    virtual FloatRect boundingClientRect(Element&) = 0;
+    virtual Ref<DOMRectList> clientRects(Element&) = 0;
+    virtual IntRect boundingBoxInRootViewCoordinates(const Element&) const = 0;
+    // Element::absoluteEventBounds's body. Output contract: every implementation first sets both flags to
+    // false, as that body does, so callers may pass uninitialized bools; the null one then returns an empty rect
+    // (today's no-renderer path).
+    virtual LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) = 0;
+
+    // TreeScope / Document hit testing.
+    virtual RefPtr<Node> nodeFromPoint(TreeScope&, const LayoutPoint& clientPoint, LayoutPoint* localPoint, HitTestSource) = 0;
+    virtual Vector<Ref<Element>> elementsFromPoint(TreeScope&, double clientX, double clientY, HitTestSource) = 0;
+    virtual std::optional<BoundaryPoint> caretPositionFromPoint(Document&, const LayoutPoint& clientPoint, HitTestSource) = 0;
+
+    // Range.
+    virtual Ref<DOMRectList> clientRects(const Range&) = 0;
+    virtual Ref<DOMRect> boundingClientRect(const Range&) = 0;
+
+    // Coordinate mapping through the node's own renderer: RenderObject::absoluteToLocal and
+    // RenderObject::localToAbsolute (wasFixed not requested), with MapCoordinatesMode::UseTransforms for
+    // CoordinateTransforms::Use and no mode for Ignore. The caller keeps its renderer check (and its layout
+    // update) and calls these only for a node that has a renderer; with no render layer there is no renderer and
+    // the mapping is the identity (the point is returned unchanged, as Node::convertFromPage does with no
+    // renderer on the ancestor chain). Callers: N2 (Node::convertToPage/convertFromPage, MouseRelatedEvent),
+    // H1 (SliderThumbElement, SpinButtonElement, CheckboxInputType), H2 (HTMLSelectElement), H3
+    // (HTMLAnchorElement, HTMLAreaElement, HTMLImageElement, ValidationMessage). IR implements both.
+    virtual FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) = 0;
+    virtual FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) = 0;
+
+protected:
+    ~DocumentLayoutQueries() = default;
+};
+
+} // namespace WebCore
