@@ -1056,7 +1056,7 @@ loader/cache/KeepaliveRequestTracker.cpp
 loader/cache/MemoryCache.cpp
 loader/cache/TrustedFonts.cpp
 loader/icon/IconLoader.cpp
-page/AccessibilityRuntimeHostImpl.cpp
+page/AccessibilityRuntimeHostImpl.cpp @no-unify
 page/ActivityState.cpp
 page/AutoscrollController.cpp @header:RenderStyleGetters @cost:6
 page/CaptionUserPreferences.cpp
