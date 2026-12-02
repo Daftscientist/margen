@@ -30,6 +30,7 @@
 #include "AffineTransform.h"
 #include "FloatRect.h"
 #include "FloatRoundedRect.h"
+#include "Font.h"
 #include "FontRenderOptions.h"
 #include "ImageBuffer.h"
 #include "IntRect.h"
@@ -37,6 +38,7 @@
 #include "NotImplemented.h"
 #include "PathSegment.h"
 #include "Pattern.h"
+#include "PreparedGlyphRun.h"
 #include "ProcessCapabilities.h"
 #include "SkiaUtilities.h"
 #if USE(MARGEN_GPU)
@@ -1301,6 +1303,17 @@ void GraphicsContextSkia::trackAcceleratedRenderingFenceIfNeeded(Pattern& patter
     trackAcceleratedRenderingFenceIfNeeded(nativeImage->platformImage(), nativeImage->grContext());
 }
 #endif // !USE(MARGEN_GPU)
+
+void GraphicsContextSkia::drawGlyphs(const PaintFont& paintFont, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, const FloatPoint& anchor, FontSmoothingMode smoothing)
+{
+    const auto& font = downcast<Font>(paintFont);
+    GraphicsContext::drawGlyphs(font, glyphs, advances, anchor, smoothing);
+}
+
+void GraphicsContextSkia::drawPreparedGlyphRun(const PreparedGlyphRun& run, const FloatPoint& anchor)
+{
+    run.replay(*this, anchor);
+}
 
 void GraphicsContextSkia::drawSkiaText(const sk_sp<SkTextBlob>& blob, SkScalar x, SkScalar y, bool enableAntialias, bool isVertical)
 {
