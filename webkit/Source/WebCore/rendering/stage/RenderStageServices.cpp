@@ -21,6 +21,47 @@ static DocumentRegistry& documents() { static NeverDestroyed<DocumentRegistry> m
 static RendererRegistry& renderers() { static NeverDestroyed<RendererRegistry> map; return map; }
 static auto& installers() { static NeverDestroyed<std::vector<IntegratedRenderStageInstaller>> list; return list.get(); }
 
+struct IntegratedTree {
+    Ref<RenderStageServices> services;
+    size_t rendererCount { 0 };
+};
+static auto& integratedTrees() { static NeverDestroyed<std::unordered_map<const Document*, IntegratedTree>> map; return map.get(); }
+static auto& integratedBindings() { static NeverDestroyed<std::unordered_map<const RenderObject*, const Document*>> map; return map.get(); }
+
+void attachIntegratedRenderStageServices(Document& document, RenderObject& renderer)
+{
+    if (installers().empty()) return; // A native caller explicitly supplies a bare context.
+    auto found = integratedTrees().find(&document);
+    if (found == integratedTrees().end() && !renderStageServices(document)) {
+        auto services = createIntegratedRenderStageServices(document);
+        documents().emplace(&document, services.get());
+        found = integratedTrees().emplace(&document, IntegratedTree { std::move(services) }).first;
+    }
+    auto* services = renderStageServices(document);
+    RELEASE_ASSERT(services);
+    RELEASE_ASSERT(services->attachRenderer(renderer) == RenderStageStatus::Ok);
+    RELEASE_ASSERT(integratedBindings().emplace(&renderer, &document).second);
+    if (found != integratedTrees().end()) ++found->second.rendererCount;
+}
+void detachIntegratedRenderStageServices(RenderObject& renderer)
+{
+    auto binding = integratedBindings().find(&renderer);
+    if (binding == integratedBindings().end()) return;
+    auto* document = binding->second;
+    integratedBindings().erase(binding);
+    // Keep the context alive across callbacks and registry removal.
+    RefPtr services = renderStageServices(renderer);
+    if (services) services->detachRenderer(renderer);
+    auto tree = integratedTrees().find(document);
+    if (tree == integratedTrees().end()) return; // Explicit scope owns this tree.
+    RELEASE_ASSERT(tree->second.rendererCount);
+    if (--tree->second.rendererCount) return;
+    Ref context = tree->second.services.copyRef();
+    documents().erase(document); // No lookup can expose a shutting-down tree.
+    integratedTrees().erase(tree);
+    context->shutdown();
+}
+
 class RenderStageServices::State {
 public:
     bool active { true };
