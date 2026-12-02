@@ -10,6 +10,7 @@
 
 #include "StyleAnchorInputs.h"
 #include "StyleRenderInputs.h"
+#include "StyleContainerType.h"
 #include <memory>
 #include <wtf/Vector.h>
 
@@ -21,9 +22,14 @@ namespace Style {
 // content-box dimensions, while dependency invalidation compares logical border
 // boxes. container is the box's element/pseudo identity; use its host element
 // (container.element) as the invalidation/deduplication key, including for pseudos.
+// containerType is the box's own style's container-type (renderer->style() today,
+// which for a ::before/::after box is the pseudo's style, not the host's). It selects
+// the comparison exactly as before: inline-size compares width only, size compares
+// both dimensions. Providers list only boxes registered as size containers.
 struct StyleContainerDependencySnapshot {
     StyleElementIdentity container;
     WebCore::LayoutSize logicalBorderBoxSize;
+    ContainerType containerType;
 };
 
 // Neutral key for one registered anchor box. The provider assigns a nonzero,
