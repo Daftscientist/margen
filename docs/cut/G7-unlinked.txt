@@ -1,0 +1,4 @@
+# G7 TUs that no crate takes, with the reason (design 5.4 (c)). One per line: path <TAB> reason.
+# Only TUs that the pipeline provably does not reach belong here.
+Source/Margen/fuzz_html.cpp	libFuzzer harness: built only in a sanitizer tree with -DMARGEN_FUZZ=ON, never by the pipeline tools
+Source/Margen/g1_plumbing.cpp	G1 internal contract test (margen_g1_plumbing, EXCLUDE_FROM_ALL); not a Phase 1 suite tool
