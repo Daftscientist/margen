@@ -10,18 +10,16 @@
 # embedding layer of Source/Margen (the WebCore clients and strategies, D3). Rebaselined after G1 Z-D (PR #30,
 # 2026-12-02): the 103 pagerun entries that Z-D relocated to dom/, dom/editing/, rendering/, css/, html/parser/,
 # platform/ and platform/network/ are no longer pagerun and are gone from this list (classification by
-# directory), and the four page-runtime TUs that the relocation split off are listed. The 19 P0 value headers in
-# page/ (G2 Z) count as pagerun until G2 Z moves them; G7 AXD relocates the AX data headers.
+# directory), and the four page-runtime TUs that the relocation split off are listed.
+# G2 R also removes the relocated P0 page/loading values and resload files from pagerun ownership;
+# SettingsBasePageRuntime.cpp retains the page-runtime half. G7 AXD relocates the AX data headers.
 
 # ---- page, loader, editing runtime, history
-dom/ActivityState.cpp
-dom/ActivityState.h
 page/ActivityStateChangeObserver.h
 page/AdjustViewSize.h
 page/AlternativeTextClient.h
 page/AttachmentElementClient.h
 page/AutoplayEvent.h
-dom/AutoplayPolicy.h
 page/AutoscrollController.cpp
 page/AutoscrollController.h
 page/CaptionUserPreferences.cpp
@@ -32,7 +30,6 @@ page/Chrome.cpp
 page/Chrome.h
 page/ChromeClient.cpp
 page/ChromeClient.h
-dom/ConsoleTypes.h
 page/ContextMenuClient.h
 page/ContextMenuContext.cpp
 page/ContextMenuContext.h
@@ -48,13 +45,9 @@ page/DOMWindow.cpp
 page/DOMWindow.h
 page/DebugPageOverlays.cpp
 page/DebugPageOverlays.h
-dom/DeprecatedGlobalSettings.cpp
-dom/DeprecatedGlobalSettings.h
 page/DiagnosticLoggingKeys.cpp
 page/DiagnosticLoggingKeys.h
 page/DiagnosticLoggingResultType.h
-dom/DisabledAdaptations.cpp
-dom/DisabledAdaptations.h
 page/DocumentPage.h
 page/DocumentPageRuntime.cpp
 page/DocumentView.h
@@ -71,15 +64,11 @@ page/EventHandler.cpp
 page/EventHandler.h
 page/FocusController.cpp
 page/FocusController.h
-dom/FocusControllerTypes.h
-dom/FocusDirection.h
 page/Frame.cpp
 page/Frame.h
 page/FrameDestructionObserver.cpp
 page/FrameDestructionObserver.h
 page/FrameDestructionObserverInlines.h
-platform/network/FrameIdentifier.cpp
-platform/network/FrameIdentifier.h
 page/FrameInlines.h
 page/FrameSnapshotting.cpp
 page/FrameSnapshotting.h
@@ -88,7 +77,6 @@ page/FrameTree.h
 page/FrameViewServices.cpp
 page/FrameViewServices.h
 page/GetComposedRangesOptions.h
-platform/network/GlobalFrameIdentifier.h
 page/GlobalWindowIdentifier.h
 page/HandleUserInputEventResult.h
 page/HitTestResultPageRuntime.cpp
@@ -101,7 +89,6 @@ page/IntelligenceTextEffectsSupport.cpp
 page/IntelligenceTextEffectsSupport.h
 page/InteractionRegion.cpp
 page/IsLoggedIn.h
-dom/LayoutMilestone.h
 page/LinkDecorationFilteringData.h
 page/LocalDOMWindow.cpp
 page/LocalDOMWindow.h
@@ -158,7 +145,6 @@ page/PerformanceMonitor.cpp
 page/PerformanceMonitor.h
 page/PointerCaptureController.cpp
 page/PointerCaptureController.h
-dom/PointerCharacteristics.h
 page/PointerLockController.cpp
 page/PointerLockController.h
 page/PrewarmInformation.h
@@ -184,11 +170,6 @@ page/RenderingUpdateScheduler.h
 page/ScreenOrientationLockType.h
 page/ScreenOrientationType.h
 page/ScrollBehavior.cpp
-dom/ScrollBehavior.h
-dom/ScrollIntoViewOptions.h
-dom/ScrollToOptions.h
-dom/SettingsBase.cpp
-dom/SettingsBase.h
 page/SpatialNavigation.cpp
 page/SpatialNavigation.h
 page/StageModeOperations.h
@@ -218,15 +199,8 @@ page/scrolling/AsyncScrollingCoordinator.cpp
 page/scrolling/AsyncScrollingCoordinator.h
 page/scrolling/ScrollLatchingController.cpp
 page/scrolling/ScrollLatchingController.h
-rendering/ScrollSnapOffsetsInfo.cpp
-rendering/ScrollSnapOffsetsInfo.h
-platform/ScrollingConstraints.cpp
-platform/ScrollingConstraints.h
 page/scrolling/ScrollingCoordinator.cpp
 page/scrolling/ScrollingCoordinator.h
-platform/ScrollingCoordinatorTypes.cpp
-platform/ScrollingCoordinatorTypes.h
-platform/ScrollingNodeID.h
 page/scrolling/ScrollingNodeRegistryAdapter.cpp
 page/scrolling/ScrollingPlatformLayer.h
 page/scrolling/ScrollingStateFixedNode.cpp
@@ -337,7 +311,6 @@ loader/CrossOriginOpenerPolicyLoading.cpp
 loader/CustomHeaderFields.cpp
 loader/CustomHeaderFields.h
 loader/DefaultResourceLoadPriority.cpp
-loader/cache/DefaultResourceLoadPriority.h
 loader/DocumentLoadTiming.h
 loader/DocumentLoader.cpp
 loader/DocumentLoader.h
@@ -351,12 +324,6 @@ loader/EmptyClients.h
 loader/EmptyFrameLoaderClient.h
 loader/FetchIdioms.cpp
 loader/FetchIdioms.h
-platform/network/FetchOptions.h
-platform/network/FetchOptionsCache.h
-platform/network/FetchOptionsCredentials.h
-platform/network/FetchOptionsDestination.h
-platform/network/FetchOptionsMode.h
-platform/network/FetchOptionsRedirect.h
 loader/FetchRequestDestination.h
 loader/FormState.cpp
 loader/FormState.h
@@ -377,7 +344,6 @@ loader/HeaderFieldTokenizer.h
 loader/HistoryController.cpp
 loader/HistoryController.h
 loader/LinkPreloadResourceClients.cpp
-loader/cache/LinkPreloadResourceClients.h
 loader/LoadSchedulingMode.h
 loader/LoaderMalloc.cpp
 loader/LoaderStrategy.cpp
@@ -406,19 +372,15 @@ loader/ProgressTracker.cpp
 loader/ProgressTracker.h
 loader/ProgressTrackerClient.h
 loader/ResourceLoadInfo.cpp
-loader/cache/ResourceLoadInfo.h
 loader/ResourceLoadNotifier.cpp
 loader/ResourceLoadNotifier.h
 loader/ResourceLoadTiming.h
 loader/ResourceLoader.cpp
 loader/ResourceLoader.h
-platform/network/ResourceLoaderOptions.h
 loader/ResourceLoaderTypes.h
 loader/ShouldTreatAsContinuingLoad.h
 loader/SinkDocument.cpp
 loader/SinkDocument.h
-loader/cache/SubresourceIntegrity.cpp
-loader/cache/SubresourceIntegrity.h
 loader/SubresourceLoader.cpp
 loader/SubresourceLoader.h
 loader/SubstituteData.h
@@ -599,3 +561,6 @@ Source/Margen/MargenPlatformStrategies.h
 Source/Margen/WebKitDefaults.cpp
 Source/Margen/WebKitDefaults.h
 Source/Margen/MargenResources.h api
+
+# G2 R: retained page runtime half; relocated lower-layer files belong to their destination layer.
+page/SettingsBasePageRuntime.cpp
