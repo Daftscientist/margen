@@ -268,3 +268,5 @@ Both trees were built with the six Margen targets, and each was measured fresh w
 G1 Z-C (merged in 4054e9a0) cut the page-runtime reentry from style. With it, corrected falls from 2,054 to 435 and core from 11,346 to 1,253 (both measured on 224faa97 before it). This confirms the census explanation: the large corrected and core counts were transitive paths through page/.
 
 The single forbidden header in the new contracts is `rendering/style/RenderStyleConstants.h`. It arrives only through the existing lower `style/PseudoElementIdentifier.h` (needed for StyleElementIdentity), and it is pure data that G2 R relocates (G4 P10 handles anything left after that). No contract includes a Render, Layout or runtime header directly.
+
+PR #23 result lifetime clarification: ElementUpdateRecord owns its actual element/pseudo target with Ref<Element>; element and text records retain optional resolution-time parents with RefPtr<Element> until application or destruction. Null parent means no supplied parent. Borrowed fact identities require producer retention through pass consumption; a Document alone cannot retain unlinked elements.

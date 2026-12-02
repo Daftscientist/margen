@@ -14,13 +14,14 @@
 #include <memory>
 #include <wtf/OptionSet.h>
 #include <wtf/Ref.h>
+#include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
 class SVGElement;
 class Text;
 namespace Style {
-namespace Resolution {
+namespace ResolutionRecords {
 
 struct ElementUpdate {
     std::unique_ptr<ComputedStyle> style;
@@ -35,21 +36,26 @@ struct TextUpdate {
     std::optional<std::unique_ptr<ComputedStyle>> inheritedDisplayContentsStyle;
 };
 
+// Results retain targets and their application-time parents until application or
+// destruction, even after unlinking. A null parent means no parent was supplied;
+// a retained parent records resolution-time ancestry, not current DOM ancestry.
+// The target is the real element or pseudo element being updated. Pseudo identity
+// resolution happens before creating this owning record.
 // Update::addElement(Element&, Element* parent, ElementUpdate&&) as a record.
 struct ElementUpdateRecord {
-    StyleElementIdentity identity;
-    WebCore::Element* parent { nullptr };
+    Ref<WebCore::Element> element;
+    RefPtr<WebCore::Element> parent;
     ElementUpdate update;
 };
 
 // Update::addText(Text&, Element* parent, TextUpdate&&) as a record.
 struct TextUpdateRecord {
     Ref<WebCore::Text> text;
-    WebCore::Element* parent { nullptr };
+    RefPtr<WebCore::Element> parent;
     TextUpdate update;
 };
 
-} // namespace Resolution
+} // namespace ResolutionRecords
 
 // Root/document-level outcome. initialContainingBlockUpdate is exactly
 // Update::addInitialContainingBlockUpdate's payload; applying it (including RenderView
@@ -59,8 +65,8 @@ struct StyleRootStyleChanges {
 };
 
 struct StyleResolutionResult {
-    Vector<Resolution::ElementUpdateRecord> elements;
-    Vector<Resolution::TextUpdateRecord> texts;
+    Vector<ResolutionRecords::ElementUpdateRecord> elements;
+    Vector<ResolutionRecords::TextUpdateRecord> texts;
     Vector<Ref<WebCore::SVGElement>> svgRendererUpdates; // Update::addSVGRendererUpdate
     StyleRootStyleChanges root;
 };

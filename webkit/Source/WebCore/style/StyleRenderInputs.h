@@ -26,7 +26,9 @@ class ComputedStyle;
 using StyleResolutionGeneration = uint64_t;
 
 // Stable, neutral identity of an element or one of its pseudo-elements. The element
-// is borrowed: the session's document retains it for the generation. Never a renderer.
+// is borrowed: its producer must keep the actual element/host alive until the
+// consumer finishes the pass. Retaining a Document alone does not retain unlinked
+// elements. Result records retain their own targets separately. Never a renderer.
 struct StyleElementIdentity {
     WebCore::Element* element { nullptr };
     std::optional<PseudoElementIdentifier> pseudoElementIdentifier;
