@@ -32,6 +32,12 @@ public:
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;
     virtual FormControlTheme& formControlTheme() = 0;
 
+    // P0b (N1): WidgetHierarchyUpdatesSuspensionScope's constructor and destructor (a counted scope; the widgets that
+    // moved while it was open are re-parented when the outermost one closes). Use the RAII class of
+    // dom/WidgetHierarchyUpdatesScope.h. With no render layer there are no widgets: nothing to do.
+    virtual void suspendWidgetHierarchyUpdates() = 0;
+    virtual void resumeWidgetHierarchyUpdates() = 0;
+
     // RenderTreeUpdater's static teardown entry points that ContainerNode, Element, ShadowRoot and slot
     // assignment call today.
     virtual void tearDownRenderers(Element&) = 0;

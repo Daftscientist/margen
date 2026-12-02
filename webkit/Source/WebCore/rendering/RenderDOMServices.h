@@ -27,6 +27,8 @@ public:
     // DOMRenderLayer.
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final;
     RendererHandle* rendererHandle(const Node&) final;
+    void suspendWidgetHierarchyUpdates() final;
+    void resumeWidgetHierarchyUpdates() final;
     DocumentLayoutQueries& layoutQueries(Document&) final;
     FormControlTheme& formControlTheme() final;
     void tearDownRenderers(Element&) final;

@@ -45,6 +45,7 @@
 #include "RenderTheme.h"
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
+#include "RenderWidget.h"
 #include "SVGElement.h"
 #include "ScrollBehavior.h"
 #include "ShadowRoot.h"
@@ -252,6 +253,16 @@ std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Do
 RendererHandle* RenderDOMServices::rendererHandle(const Node& node)
 {
     return toHandle(node.renderer());
+}
+
+void RenderDOMServices::suspendWidgetHierarchyUpdates()
+{
+    WidgetHierarchyUpdatesSuspensionScope::suspend();
+}
+
+void RenderDOMServices::resumeWidgetHierarchyUpdates()
+{
+    WidgetHierarchyUpdatesSuspensionScope::resume();
 }
 
 DocumentLayoutQueries& RenderDOMServices::layoutQueries(Document&)

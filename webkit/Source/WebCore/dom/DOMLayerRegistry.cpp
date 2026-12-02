@@ -252,6 +252,8 @@ class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
     RendererHandle* rendererHandle(const Node&) final { return nullptr; }
+    void suspendWidgetHierarchyUpdates() final { }
+    void resumeWidgetHierarchyUpdates() final { }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
     FormControlTheme& formControlTheme() final { return m_formControlTheme; }
     void tearDownRenderers(Element&) final { }
