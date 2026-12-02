@@ -269,9 +269,13 @@ std::optional<FloatRect> SVGElement::getBoundingBox() const
     return std::nullopt;
 }
 
-std::optional<std::optional<FloatRect>> SVGElement::svgLayoutBoundingBox() const
+std::optional<std::optional<FloatRect>> SVGElement::svgLayoutBoundingBox(SVGLayoutBoxQuery query) const
 {
-    if (!hasAssociatedSVGLayoutBox() || is<RenderSVGInline>(renderer()))
+    // ResizeObservation: ResizeObservation::computeObservedSizes' guard, hasAssociatedSVGLayoutBox() alone.
+    if (!hasAssociatedSVGLayoutBox())
+        return std::nullopt;
+    // ElementGeometry: elementWithSVGLayoutBox's guard, which additionally excludes RenderSVGInline.
+    if (query == SVGLayoutBoxQuery::ElementGeometry && is<RenderSVGInline>(renderer()))
         return std::nullopt;
     return std::optional<std::optional<FloatRect>>(std::in_place, getBoundingBox());
 }
