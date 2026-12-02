@@ -15,6 +15,15 @@ public:
 
 enum class DocumentExtensionSlot : uint8_t { Style, Render, Animation, SVG, Count };
 
+// G3 SV (P0b): the operations dom calls on the extension of slot SVG, so that dom needs no SVG header:
+// Document::commonTeardown pauses SMIL animations, and ContainerNode's mutation hooks rebuild the elements that
+// wait for a <use> target. The SVG namespace provider's extension implements them (SVGDocumentExtensions).
+class SVGDocumentExtensionHooks : public DocumentExtension {
+public:
+    virtual void pauseAnimations() = 0;
+    virtual void rebuildElements() = 0;
+};
+
 class TreeScopeExtension {
 public:
     virtual ~TreeScopeExtension();
