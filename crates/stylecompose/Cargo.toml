@@ -1,0 +1,7 @@
+[package]
+name = "stylecompose"
+description = "Style composition above style and render: tree resolution, render-tree update and the document update driver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true

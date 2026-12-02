@@ -2,7 +2,11 @@
 
 Requirement (project owner, 2026-11-20): every stage is its own crate with its own native closure and nothing unneeded; style and render are fully separated and modular; sizes as small as possible. A Rust view over a shared 15 to 20 MB core is not acceptable.
 
-Rule of direction (downward only): `support` (WTF, ICU glue) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `resload` (cached resources, through runtime-supplied loading interfaces) < `dom` < `style` < `render` (render tree + layout) < `paint` < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events, accessibility). A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows.
+<<<<<<< HEAD
+Rule of direction (downward only): `support` (WTF, ICU glue) < `gfxtypes` (geometry, color, transforms) < `paintlist` (painting vocabulary) < `textshape`, `imgcodec` < `pixpaint` (Skia CPU raster; a leaf that only compose and the facade use) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `resload` (cached resources, through runtime-supplied loading interfaces) < `dom` < `style` < `render` (render tree + layout) < `compose` (including the paint driver, G7) < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events, accessibility). A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows.
+=======
+Rule of direction (downward only): `support` (WTF, ICU glue) < `tokenizers` (css, html) < `cssmodel` (rules, selectors, values) < `resload` (cached resources, through runtime-supplied loading interfaces) < `dom` < `style` < `render` (render tree + layout) < `paint` < {`stylecompose`, `paintcompose`} < {`axtree`, `docshot`} < `pagerun` (page runtime: Page, Frame, Chrome, loader, editing, events) < `margen` < `pageview`, with `hostbridge` a contract leaf. A component may use anything below it and nothing above it. Today almost every arrow also points upward; the work is to remove those arrows. Accessibility (`axtree`) and the page runtime are siblings (G7 lead decision L2, 2026-12-01): pagerun reaches accessibility only through `AXNotificationSink`, axtree reaches the runtime only through `AccessibilityRuntimeHost`, and the facade registers accessibility (`docs/cut/G7-design.md`).
+>>>>>>> origin/rust-workspace
 
 The lead explicitly confirmed the direction `cssmodel < resload < dom` on 2026-12-01 (PR #11 review decision 5).
 
@@ -38,7 +42,7 @@ Resource handles stay unchanged inside opaque `CSSResourceSlot` implementations;
 
 **G5 render/layout separated from the page runtime and from paint backends.** Render objects use only dom, style and paint interfaces. Bound: render closure contains no page-runtime class; crates `rendertree` and `boxlayout`.
 
-**G6 paint split.** Display list generation and Skia raster separate; crates `paintlist`, `pixpaint`.
+**G6 paint split.** Backend-neutral painting vocabulary and display lists (`paintlist`) sit below the css model, sharing graphics values (`gfxtypes`) with cssparse. Skia CPU raster (`pixpaint`) depends on paintlist and textshape; GPU is a registered optional module. G6 also extracts `textshape`, `imgcodec` and CPU-default `margen-skia` (optional `gpu` feature). The paint driver above render is compose code in G7. Bound: paintlist and gfxtypes reach no Skia, GPU, font/image implementation or upper layer; pixpaint reaches no GPU or upper layer. See `docs/cut/G6-design.md`; P0 records the baseline before later packages remove the couplings.
 
 **G7 compose and parity.** `pagerun` (page runtime on top), `docshot`, `axtree`, `hostbridge`, `pageview`, `margen` facade; the Phase 1 suites pass through the crate pipeline with the same pass lists.
 

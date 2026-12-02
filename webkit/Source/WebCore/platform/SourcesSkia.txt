@@ -64,11 +64,13 @@ platform/graphics/skia/SkiaCompositingLayer3DRenderingContext.cpp
 platform/graphics/skia/SkiaCompositingLayerFilters.cpp
 platform/graphics/skia/SkiaCompositingLayerImageSetBatch.cpp
 platform/graphics/skia/SkiaCompositingLayerOverlapRegions.cpp
+platform/graphics/skia/SkiaConversions.cpp
 platform/graphics/skia/SkiaGPUAtlas.cpp
 platform/graphics/skia/SkiaHarfBuzzFont.cpp
 platform/graphics/skia/SkiaHarfBuzzFontCache.cpp
 platform/graphics/skia/SkiaImageAtlasLayout.cpp
 platform/graphics/skia/SkiaImageAtlasLayoutBuilder.cpp
+platform/graphics/skia/SkiaPaintBackend.cpp
 platform/graphics/skia/SkiaPaintingEngine.cpp
 platform/graphics/skia/SkiaRecordingResult.cpp
 platform/graphics/skia/SkiaReplayAtlas.cpp
