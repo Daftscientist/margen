@@ -25,6 +25,7 @@ class Range;
 class TreeScope;
 
 struct ScrollIntoViewOptions;
+struct SimpleRange;
 struct ScrollToOptions;
 
 enum class HitTestSource : bool;
@@ -93,6 +94,8 @@ public:
     // Range.
     virtual Ref<DOMRectList> clientRects(const Range&) = 0;
     virtual Ref<DOMRect> boundingClientRect(const Range&) = 0;
+    // P0b (N2): the static Range::boundingClientRect(const SimpleRange&) (CaretPosition passes a range no Range object backs).
+    virtual Ref<DOMRect> boundingClientRect(const SimpleRange&) = 0;
 
     // Coordinate mapping through the node's own renderer: RenderObject::absoluteToLocal and
     // RenderObject::localToAbsolute (wasFixed not requested), with MapCoordinatesMode::UseTransforms for

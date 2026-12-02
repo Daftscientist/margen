@@ -1103,6 +1103,11 @@ Ref<DOMRect> RenderDOMServices::boundingClientRect(const Range& range)
     return DOMRect::create(unionRectIgnoringZeroRects(RenderObject::clientBorderAndTextRects(makeSimpleRange(range))));
 }
 
+Ref<DOMRect> RenderDOMServices::boundingClientRect(const SimpleRange& range)
+{
+    return DOMRect::create(unionRectIgnoringZeroRects(RenderObject::clientBorderAndTextRects(range)));
+}
+
 // MARK: Node::absoluteBoundingRect and MouseRelatedEvent::computeRelativePosition (G3 N2; the dom members keep their layout updates).
 
 LayoutRect RenderDOMServices::absoluteBoundingRect(Node& node, bool* isReplaced)
