@@ -21,4 +21,19 @@ AccessibilityLayer* accessibilityLayer()
     return registeredLayer;
 }
 
+static AccessibilityPageFreeOperations* registeredPageFreeOperations;
+
+void registerAccessibilityPageFreeOperations(AccessibilityPageFreeOperations& operations)
+{
+    ASSERT(!registeredPageFreeOperations || registeredPageFreeOperations == &operations);
+    registeredPageFreeOperations = &operations;
+}
+
+AccessibilityPageFreeOperations& accessibilityPageFreeOperations()
+{
+    // Margen::composeEngine registers pagerun's implementation before the first Page exists.
+    ASSERT(registeredPageFreeOperations);
+    return *registeredPageFreeOperations;
+}
+
 } // namespace WebCore

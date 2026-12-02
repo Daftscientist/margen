@@ -31,6 +31,7 @@
 #include "SVGImage.h"
 #include "TextCheckingHelper.h"
 #include "VisibleSelection.h"
+#include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
 
@@ -247,17 +248,6 @@ void AccessibilityRuntimeHostImpl::moveSelectionTo(Document& document, const Vis
         frame->selection().moveTo(position, UserTriggered::Yes);
 }
 
-VisibleSelection AccessibilityRuntimeHostImpl::selectionExtendedToLineBoundary(const VisiblePosition& position) const
-{
-    // make a caret selection for the marker position, then extend it to the line
-    // NOTE: Ignores results of sel.modify because it returns false when starting at an empty line.
-    // The resulting selection in that case will be a caret at position.
-    auto selection = makeUniqueRef<FrameSelection>();
-    selection->setSelection(position);
-    selection->modify(FrameSelection::Alteration::Extend, SelectionDirection::Right, TextGranularity::LineBoundary);
-    return selection->selection();
-}
-
 // ---- editing ----
 
 bool AccessibilityRuntimeHostImpl::insertText(Document& document, const String& text)
@@ -352,11 +342,6 @@ void AccessibilityRuntimeHostImpl::resetMultipleFormSubmissionProtection(Documen
 
 // ---- views, scrolling and SVG images ----
 
-bool AccessibilityRuntimeHostImpl::scrollRectToVisible(const LayoutRect& absoluteRect, const RenderObject& renderer, bool insideFixed, const ScrollRectToVisibleOptions& options)
-{
-    return LocalFrameView::scrollRectToVisible(absoluteRect, renderer, insideFixed, options);
-}
-
 RefPtr<Document> AccessibilityRuntimeHostImpl::frameViewDocument(const Widget& widget) const
 {
     RefPtr frameView = dynamicDowncast<LocalFrameView>(widget);
@@ -398,6 +383,30 @@ RefPtr<Document> AccessibilityRuntimeHostImpl::svgImageDocument(Image& image) co
         return nullptr;
 
     return frameView->frame().document();
+}
+
+// ---- page-free operations (AccessibilityPageFreeOperations) ----
+
+VisibleSelection AccessibilityPageFreeOperationsImpl::selectionExtendedToLineBoundary(const VisiblePosition& position) const
+{
+    // make a caret selection for the marker position, then extend it to the line
+    // NOTE: Ignores results of sel.modify because it returns false when starting at an empty line.
+    // The resulting selection in that case will be a caret at position.
+    auto selection = makeUniqueRef<FrameSelection>();
+    selection->setSelection(position);
+    selection->modify(FrameSelection::Alteration::Extend, SelectionDirection::Right, TextGranularity::LineBoundary);
+    return selection->selection();
+}
+
+bool AccessibilityPageFreeOperationsImpl::scrollRectToVisible(const LayoutRect& absoluteRect, const RenderObject& renderer, bool insideFixed, const ScrollRectToVisibleOptions& options)
+{
+    return LocalFrameView::scrollRectToVisible(absoluteRect, renderer, insideFixed, options);
+}
+
+AccessibilityPageFreeOperations& pagerunAccessibilityPageFreeOperations()
+{
+    static NeverDestroyed<AccessibilityPageFreeOperationsImpl> operations;
+    return operations.get();
 }
 
 } // namespace WebCore

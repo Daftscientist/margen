@@ -5,8 +5,9 @@
 // G7 S3 (docs/cut/G7-design.md): pagerun's implementation of the interface through which accessibility
 // reaches the interaction runtime. Every operation holds the body that the AX call site ran before the
 // cut (see the inventory in dom/AccessibilityLayer.h). The host is stateless: each operation resolves
-// its Page and Frame from the Document it is given, exactly as the call site did, so one instance (owned
-// by the page runtime's services provider, passed to AccessibilityLayer::createSink) serves every Page.
+// its Page and Frame from the Document it is given, exactly as the call site did, so ONE process-lifetime
+// instance serves every Page: AXN1 creates it as a NeverDestroyed and passes it to every
+// AccessibilityLayer::createSink. A cache holds it by CheckedPtr, so it must never be destroyed or per-Page.
 
 #include "AccessibilityLayer.h"
 #include <wtf/CheckedPtr.h>
@@ -44,7 +45,6 @@ public:
     bool setSelectedRange(Document&, const std::optional<SimpleRange>&, UserTriggered) final;
     void setSelection(Document&, const VisibleSelection&) final;
     void moveSelectionTo(Document&, const VisiblePosition&) final;
-    VisibleSelection selectionExtendedToLineBoundary(const VisiblePosition&) const final;
 
     bool insertText(Document&, const String&) final;
     bool replaceTextControlValue(Document&, const String&) final;
@@ -58,12 +58,21 @@ public:
     EditorClient* editorClient(Document&) const final;
     void resetMultipleFormSubmissionProtection(Document&) final;
 
-    bool scrollRectToVisible(const LayoutRect&, const RenderObject&, bool insideFixed, const ScrollRectToVisibleOptions&) final;
     RefPtr<Document> frameViewDocument(const Widget&) const final;
     RefPtr<Element> frameViewOwnerElement(const ScrollView&) const final;
     std::optional<bool> frameViewIsMainFrame(const ScrollView&) const final;
     RenderElement* frameOwnerRenderer(const RenderView&) const final;
     RefPtr<Document> svgImageDocument(Image&) const final;
 };
+
+// pagerun's implementation of the page-free operations (dom/AccessibilityLayer.h). Stateless; the composition
+// root registers it with registerAccessibilityPageFreeOperations.
+class AccessibilityPageFreeOperationsImpl final : public AccessibilityPageFreeOperations {
+public:
+    VisibleSelection selectionExtendedToLineBoundary(const VisiblePosition&) const final;
+    bool scrollRectToVisible(const LayoutRect&, const RenderObject&, bool insideFixed, const ScrollRectToVisibleOptions&) final;
+};
+
+WEBCORE_EXPORT AccessibilityPageFreeOperations& pagerunAccessibilityPageFreeOperations();
 
 } // namespace WebCore

@@ -46,7 +46,10 @@ enum class RenderingUpdateStep : uint32_t;
 enum class UserInterfaceLayoutDirection : bool;
 enum class UserTriggered : bool;
 
-// What accessibility needs from the interaction runtime. Implemented by pagerun
+// What accessibility needs from the interaction runtime. LIFETIME (PR #28 finding 1): the host is process-lifetime.
+// It is installed once (AXN1: one NeverDestroyed<AccessibilityRuntimeHostImpl> that PageRuntimeServicesProvider
+// passes to every createSink) and never torn down, so the CheckedPtr that a cache holds cannot outlive it.
+// Per-Page state, if an operation ever needs it, is reached through the Document each operation receives. Implemented by pagerun
 // (page/AccessibilityRuntimeHostImpl.cpp) with the bodies the AX call sites ran before the cut.
 //
 // Every operation is keyed by the Document the AX call site already holds, and resolves its Page and
@@ -113,9 +116,7 @@ public:
     virtual void setSelection(Document&, const VisibleSelection&) = 0;
     // AccessibilityRenderObject.cpp: setSelectedVisiblePositionRange (frame->selection().moveTo(position, UserTriggered::Yes)).
     virtual void moveSelectionTo(Document&, const VisiblePosition&) = 0;
-    // AccessibilityNodeObject.cpp: visiblePositionRangeForLine (a standalone FrameSelection: setSelection(position),
-    // modify(Extend, Right, LineBoundary), selection()).
-    virtual VisibleSelection selectionExtendedToLineBoundary(const VisiblePosition&) const = 0;
+    // (selectionExtendedToLineBoundary needs no page: it is in AccessibilityPageFreeOperations below.)
 
     // ---- editing ----
     // AccessibilityObject.cpp: insertText, performTextOperation (frame->editor().insertText(text, nullptr); false without a frame).
@@ -143,9 +144,7 @@ public:
     virtual void resetMultipleFormSubmissionProtection(Document&) = 0;
 
     // ---- views, scrolling and SVG images ----
-    // AccessibilityObject.cpp: scrollToMakeVisible; AccessibilityObjectAtspi.cpp: scrollToMakeVisible;
-    // AccessibilityObjectTextAtspi.cpp: scrollRectToVisible (LocalFrameView::scrollRectToVisible).
-    virtual bool scrollRectToVisible(const LayoutRect&, const RenderObject&, bool insideFixed, const ScrollRectToVisibleOptions&) = 0;
+    // (scrollRectToVisible is the static, page-free LocalFrameView operation: it is in AccessibilityPageFreeOperations below.)
     // AccessibilityObject.cpp: document, visiblePositionForPoint; AccessibilityScrollView.cpp: document;
     // AXSearchManager.cpp (dynamicDowncast<LocalFrameView>(widget)->frame().document(); null for any other widget).
     virtual RefPtr<Document> frameViewDocument(const Widget&) const = 0;
@@ -159,6 +158,23 @@ public:
     virtual RefPtr<Document> svgImageDocument(Image&) const = 0;
 };
 
+// The two operations that need no Page, Frame or runtime host: today one builds a standalone FrameSelection
+// and the other calls the static LocalFrameView::scrollRectToVisible, and both work on a detached document.
+// They are therefore NEVER reached through AXObjectCache::runtimeHost() (null for a cache built directly),
+// and AXR1/AXR2 must not answer "empty" or "false" for them when the host is null. They live in this
+// process-wide object, which is never null once the composition root has run (Margen::composeEngine
+// registers pagerun's implementation before the first Page exists).
+class AccessibilityPageFreeOperations {
+public:
+    virtual ~AccessibilityPageFreeOperations() = default;
+    // AccessibilityNodeObject.cpp: visiblePositionRangeForLine (a standalone FrameSelection: setSelection(position),
+    // modify(Extend, Right, LineBoundary), selection()).
+    virtual VisibleSelection selectionExtendedToLineBoundary(const VisiblePosition&) const = 0;
+    // AccessibilityObject.cpp: scrollToMakeVisible; AccessibilityObjectAtspi.cpp: scrollToMakeVisible;
+    // AccessibilityObjectTextAtspi.cpp: scrollRectToVisible (LocalFrameView::scrollRectToVisible).
+    virtual bool scrollRectToVisible(const LayoutRect&, const RenderObject&, bool insideFixed, const ScrollRectToVisibleOptions&) = 0;
+};
+
 class AccessibilityLayer {
 public:
     virtual ~AccessibilityLayer() = default;
@@ -169,5 +185,8 @@ public:
 
 WEBCORE_EXPORT void registerAccessibilityLayer(AccessibilityLayer&);   // idempotent for the same layer
 WEBCORE_EXPORT AccessibilityLayer* accessibilityLayer();               // null: accessibility not composed
+
+WEBCORE_EXPORT void registerAccessibilityPageFreeOperations(AccessibilityPageFreeOperations&); // idempotent for the same object
+WEBCORE_EXPORT AccessibilityPageFreeOperations& accessibilityPageFreeOperations();             // never null after composition (ASSERTs)
 
 } // namespace WebCore
