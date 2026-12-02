@@ -36,7 +36,7 @@ public:
         , m_glyphs(glyphs)
         , m_advances(advances)
         , m_smoothing(smoothing)
-        , m_length(glyphs.size())
+        , m_length(m_blob ? glyphs.size() : 0)
         , m_antialias(font.enableAntialiasing(smoothing))
         , m_vertical(font.platformData().orientation() == FontOrientation::Vertical)
     { }
