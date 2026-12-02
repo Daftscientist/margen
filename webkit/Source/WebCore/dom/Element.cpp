@@ -35,12 +35,14 @@
 
 #include "AriaNotifyOptions.h"
 #include "ComputedStyleFacts.h"
+#include "CustomStyleKind.h"
 #include "DOMAnimationLayer.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMStyleLayer.h"
 #include "DocumentLayoutQueries.h"
 #include "ElementNamespaceProvider.h"
+#include "ElementRendererKind.h"
 #include "ElementRendererUpdate.h"
 #include "FormControlTheme.h"
 #include "RendererHandle.h"
@@ -120,7 +122,6 @@
 #include "SimulatedClick.h"
 #include "SlotAssignment.h"
 #include "StyleProperties.h"
-#include "TextIterator.h"
 #include "TouchAction.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "VisibilityAdjustment.h"
@@ -3603,7 +3604,7 @@ String Element::innerText()
 
     if (!renderer()) {
         if (hasDisplayContents())
-            return plainText(makeRangeSelectingNodeContents(*this), { TextIteratorBehavior::EmitsNewlinesPerInnerTextSpec });
+            return layoutQueries(*this).innerTextOfContents(*this);
         return textContent(true);
     }
 
@@ -3617,7 +3618,7 @@ String Element::innerText()
     if (auto* selectElement = dynamicDowncast<HTMLSelectElement>(this))
         return selectElement->collectOptionInnerText();
 
-    return plainText(makeRangeSelectingNodeContents(*this), { TextIteratorBehavior::EmitsNewlinesPerInnerTextSpec });
+    return layoutQueries(*this).innerTextOfContents(*this);
 }
 
 String Element::outerText()
@@ -4635,6 +4636,16 @@ void Element::detachAllAttrNodesFromElement()
     }
 
     removeAttrNodeListForElement(*this);
+}
+
+ElementRendererKind Element::rendererKind() const
+{
+    return ElementRendererKind::Generic;
+}
+
+CustomStyleKind Element::customStyleKind() const
+{
+    return CustomStyleKind::None;
 }
 
 void Element::resetComputedStyle()

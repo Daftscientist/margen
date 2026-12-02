@@ -27,14 +27,11 @@
 #include <WebCore/ScrollRectToVisibleOptions.h>
 #include <WebCore/SetSelectionOptions.h>
 #include <WebCore/ContainerNode.h>
-#include <WebCore/CustomStyleKind.h>
-#include <WebCore/ElementRendererKind.h>
 #include <WebCore/EventOptions.h>
 #include <WebCore/FocusOptions.h>
 #include <WebCore/HitTestRequest.h>
 #include <WebCore/QualifiedName.h>
 #include <WebCore/RenderPtr.h>
-#include <WebCore/ResolveComputedStyleMode.h>
 #include <WebCore/ScrollTypes.h>
 #include <WebCore/SimulatedClickOptions.h>
 
@@ -112,6 +109,10 @@ enum class ShadowRootSerializable : bool { No, Yes };
 enum class SlotAssignmentMode : bool;
 enum class VisibilityAdjustment : uint8_t;
 
+// G3 N1: opaque here so that Element.h includes no new header (each overrider includes the enum it returns).
+enum class CustomStyleKind : uint8_t;
+enum class ElementRendererKind : uint8_t;
+
 // https://github.com/whatwg/html/pull/9841
 enum class CommandType: uint8_t {
     Invalid,
@@ -174,6 +175,11 @@ struct ResolutionContext;
 struct ResolvedStyle;
 struct UnadjustedStyle;
 }
+
+// Element::resolveComputedStyle(): Normal resolves the style of the element and its ancestors if it is missing or invalid;
+// RenderedOnly returns null for an element in a display:none tree; Editability is Normal, but a query container does not
+// force a full style update. Namespace scope so that DOMStyleLayer::resolveComputedStyle() can take it (G3 N1, P0b).
+enum class ResolveComputedStyleMode : uint8_t { Normal, RenderedOnly, Editability };
 
 // G3 D11: which existing guard an SVG layout box query reproduces (see Element::svgLayoutBoundingBox).
 enum class SVGLayoutBoxQuery : uint8_t {
@@ -447,10 +453,10 @@ public:
 
     // G3 D4: which case of the render layer's factory (rendering/updating/ElementRendererFactory.cpp) builds this
     // element's renderer; Generic is RenderElement::createFor. Overridden by every class that overrides createElementRenderer.
-    virtual ElementRendererKind rendererKind() const { return ElementRendererKind::Generic; }
+    virtual ElementRendererKind rendererKind() const;
     // G3 C3: which body of the style layer's custom-style table resolves this element's style; None is no custom style.
     // Overridden by every class that overrides resolveCustomStyle.
-    virtual CustomStyleKind customStyleKind() const { return CustomStyleKind::None; }
+    virtual CustomStyleKind customStyleKind() const;
 
     inline ShadowRoot* shadowRoot() const;
     RefPtr<ShadowRoot> NODELETE openOrClosedShadowRoot() const;
