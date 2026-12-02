@@ -46,7 +46,7 @@ Each gate ends with: closure numbers before and after in this file, `check-isola
 
 ## G1 status (2026-12-02)
 
-**G1 is met on branch g1-zd (Z-D, last G1 package), pending the lead's merge and the build/cut record run.** `scripts/g1-gate.sh` without `--report-only` exits 0. Link gate: 0 PAGE cuts in each of dom, style, render and css. The 9 `AccessibilityRegionContext` edges fall under the explicit exception (decision row in `docs/cut/G1-data-headers.md`). STOP cuts are listed for G2: 343 / 340 / 340 / 0. Include gate: 206 lower-layer objects, 0 violations. A separate "G2 boundary" section lists 10 pairs into 7 resource-loader headers (resload, G2 decision O2), and they are not counted. `scripts/check-quick.sh` runs the include gate as a required step.
+**G1 is met on branch g1-zd (Z-D, last G1 package), pending the lead's merge and the build/cut record run.** `scripts/g1-gate.sh` without `--report-only` exits 0. Link gate: 0 PAGE cuts in each of dom, style, render and css. The 9 `AccessibilityRegionContext` edges fall under the explicit exception (decision row in `docs/cut/G1-data-headers.md`). STOP cuts are listed for G2: 343 / 340 / 340 / 0. Include gate: 209 lower-layer objects, 0 violations. A separate "G2 boundary" section lists 10 pairs into 7 resource-loader headers (resload, G2 decision O2), and they are not counted. `scripts/check-quick.sh` runs the include gate as a required step.
 
 | | PAGE cuts (dom / style / render / css) | Include violations |
 |---|---|---|
