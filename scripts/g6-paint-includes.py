@@ -4,7 +4,10 @@
 """Per-TU G6 paint dependency scan, using extract-native.py's -MM -MG scan and engine flags.
 
 FILE arguments must be manifest entries; with no arguments scan every gated manifest file.
-BUILD_DIR selects the configured parity build (default build/g1).
+BUILD_DIR selects the configured parity build (default build/g1, the full profile).
+G6_CORE_BUILD_DIR names the configured core-profile build (default build/profile-core);
+when it is configured, each file is also scanned with its defines and the violations of
+both profiles are united, so USE(MARGEN_GPU) and !USE(MARGEN_GPU) branches are covered.
 """
 import argparse
 import collections
@@ -65,30 +68,44 @@ def main():
     for path in files:
         if path not in manifest or not (CORE / path).is_file():
             ap.error(f'not an existing manifest file: {path}')
-    # Use the configured engine's compiler command, including the selected profile's
+    # Use each configured engine's compiler command, including the selected profile's
     # cmakeconfig.h and defines. The native cssparse flags intentionally use a fixed
     # configuration and cannot represent full/core engine conditional includes.
-    target = 'Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-1.cpp.o'
-    try:
-        if not (build / 'cmakeconfig.h').is_file():
-            raise ValueError(f'not a configured engine build: {build}')
-        commands = subprocess.run(['ninja', '-C', str(build), '-t', 'commands', target],
-                                  capture_output=True, text=True, check=True).stdout.splitlines()
-        flags = shlex.split(commands[-1])
-        if Path(flags[0]).name == 'ccache':
-            flags.pop(0)
-        # Keep the compiler, defines, include paths and language options; remove
-        # only the original source/object and dependency-file output arguments.
-        cleaned = []
-        tokens = iter(flags)
-        for token in tokens:
-            if token in {'-o', '-c', '-MT', '-MF', '-MQ'}:
-                next(tokens)
-            elif token not in {'-MD', '-MMD', '-MP'}:
-                cleaned.append(token)
-        flags = cleaned
-    except (OSError, ValueError, IndexError, StopIteration, subprocess.CalledProcessError) as error:
-        ap.error(f'cannot read configured engine flags: {error}')
+    def engine_flags(build):
+        target = 'Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-1.cpp.o'
+        try:
+            if not (build / 'cmakeconfig.h').is_file():
+                raise ValueError(f'not a configured engine build: {build}')
+            commands = subprocess.run(['ninja', '-C', str(build), '-t', 'commands', target],
+                                      capture_output=True, text=True, check=True).stdout.splitlines()
+            flags = shlex.split(commands[-1])
+            if Path(flags[0]).name == 'ccache':
+                flags.pop(0)
+            # Keep the compiler, defines, include paths and language options; remove
+            # only the original source/object and dependency-file output arguments.
+            cleaned = []
+            tokens = iter(flags)
+            for token in tokens:
+                if token in {'-o', '-c', '-MT', '-MF', '-MQ'}:
+                    next(tokens)
+                elif token not in {'-MD', '-MMD', '-MP'}:
+                    cleaned.append(token)
+            return cleaned
+        except (OSError, ValueError, IndexError, StopIteration, subprocess.CalledProcessError) as error:
+            ap.error(f'cannot read configured engine flags: {error}')
+
+    def profile(build):
+        text = (build / 'cmakeconfig.h').read_text()
+        return 'full' if '#define USE_MARGEN_GPU 1' in text else 'core'
+
+    builds = {build: engine_flags(build)}
+    core_build = (ROOT / os.environ.get('G6_CORE_BUILD_DIR', 'build/profile-core')).resolve()
+    if core_build != build and (core_build / 'cmakeconfig.h').is_file():
+        builds[core_build] = engine_flags(core_build)
+    profiles = [f'{profile(b)} ({b.relative_to(ROOT) if b.is_relative_to(ROOT) else b})' for b in builds]
+    print('G6 include profiles: ' + ', '.join(profiles))
+    if {profile(b) for b in builds} != {'full', 'core'}:
+        print('  note: only one engine profile is configured; configure the other (scripts/configure.sh --profile core) to scan both')
     # Forwarding headers are copies in this build. Resolve ambiguous basenames by content,
     # as extract-native.py does, rather than confusing Style::Image with platform Image.
     by_base = collections.defaultdict(list)
@@ -101,7 +118,7 @@ def main():
             digest_cache[path] = hashlib.sha256(path.read_bytes()).digest()
         return digest_cache[path]
 
-    def source_path(path):
+    def source_path(path, build):
         if not path.is_absolute() and len(path.parts) == 1 and not (build / path).exists():
             # -MG names a header the engine flags cannot resolve by its bare name; attribute it to
             # every source header with that basename (conservative, like the forwarding case).
@@ -129,18 +146,24 @@ def main():
 
     def scan(file):
         prefix = ['-include', 'config.h'] if not file.endswith('.cpp') else []
-        res = subprocess.run(flags + prefix + ['-MM', '-MG', '-w', '-x', 'c++', str(CORE / file)],
+        violations = set()
+        for build, flags in builds.items():
+            violations |= scan_profile(file, build, flags + prefix)
+        return file, sorted(violations)
+
+    def scan_profile(file, build, flags):
+        res = subprocess.run(flags + ['-MM', '-MG', '-w', '-x', 'c++', str(CORE / file)],
                              capture_output=True, text=True, cwd=build)
         if res.returncode or ':' not in res.stdout:
-            raise ValueError(f'scan failed: {file}: {res.stderr[-1000:]}')
+            raise ValueError(f'scan failed: {file} ({build}): {res.stderr[-1000:]}')
         deps = shlex.split(res.stdout.replace('\\\n', ' ').split(':', 1)[1])
         violations = set()
         for dep in deps:
-            mapped = source_path(Path(dep))
+            mapped = source_path(Path(dep), build)
             for path in mapped if isinstance(mapped, list) else ([mapped] if mapped else []):
                 if path != file and forbidden(path, manifest[file], manifest):
                     violations.add(path)
-        return file, sorted(violations)
+        return violations
 
     results = {}
     try:
