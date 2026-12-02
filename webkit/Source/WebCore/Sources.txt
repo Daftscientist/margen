@@ -960,9 +960,7 @@ layout/layouttree/LayoutTreeBuilder.cpp @header:RenderStyleGetters
 loader/ApplicationManifestLoader.cpp
 loader/ContentFilter.cpp
 loader/CookieJar.cpp
-loader/CrossOriginEmbedderPolicy.cpp
 loader/CrossOriginEmbedderPolicyLoading.cpp
-loader/CrossOriginOpenerPolicy.cpp
 loader/CrossOriginOpenerPolicyLoading.cpp
 loader/CustomHeaderFields.cpp @no-unify-when(bundle<=8)
 loader/DefaultResourceLoadPriority.cpp
@@ -1519,6 +1517,8 @@ platform/network/ContentSecurityPolicyResponseHeaders.cpp
 platform/network/Cookie.cpp
 platform/network/CredentialBase.cpp
 platform/network/CredentialStorage.cpp
+platform/network/CrossOriginEmbedderPolicy.cpp
+platform/network/CrossOriginOpenerPolicy.cpp
 platform/network/DNS.cpp
 platform/network/DNSResolveQueue.cpp
 platform/network/DataURLDecoder.cpp
