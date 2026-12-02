@@ -156,9 +156,8 @@ def isolated_build(crate, deps, root=ROOT, source=SOURCE, target=TARGET, toolcha
         if result.returncode or not any(m.get('reason') == 'build-finished' and m.get('success') for m in messages):
             raise ValueError('isolated Cargo build/tests failed: ' + output[-5000:])
         artifacts = [m for m in messages if m.get('reason') == 'compiler-artifact'
-                     and m.get('package_id') == package_id and m.get('profile', {}).get('test')
-                     and m.get('executable')]
-        if not artifacts:
+                     and m.get('package_id') == package_id and m.get('executable')]
+        if not any(m.get('profile', {}).get('test') for m in artifacts):
             raise ValueError('Cargo reported no current test executable for ' + crate)
         binaries = sorted({Path(m['executable']).resolve() for m in artifacts})
         for binary in binaries:
@@ -308,6 +307,8 @@ int main() { return WebCore::pageProbe ? WebCore::pageProbe() : 0; }
         (root / 'Cargo.toml').write_text('[workspace]\nresolver = "2"\nmembers = ["crates/rendertree"]\n')
         (crate / 'Cargo.toml').write_text('[package]\nname = "rendertree"\nversion = "0.0.1"\nedition = "2021"\n')
         (crate / 'src/lib.rs').write_text('#[test] fn cache_fixture() { assert_eq!(2 + 2, 4); }\n')
+        (crate / 'examples').mkdir()
+        (crate / 'examples/current.rs').write_text('fn main() {}\n')
         bins, archives, metadata, output = isolated_build('rendertree', ['rendertree'], root, source, target, ROOT)
         first, _ = inspect_artifacts(bins, r'WebCore::Page')
         assert 'test result: ok. 1 passed' in output
@@ -317,8 +318,20 @@ int main() { return WebCore::pageProbe ? WebCore::pageProbe() : 0; }
         assert first == second and times == {str(p): p.stat().st_mtime_ns for p in bins}
         assert all(m.get('fresh') for m in metadata), metadata
         assert 'test result: ok. 1 passed' in output
+        assert len(bins) == 2, 'current example executable was not selected'
+        (crate / 'examples/current.rs').write_text(
+            '#[export_name = "_ZN7WebCore4Page5probeEv"]\n'
+            '#[inline(never)] pub extern "C" fn forbidden_page() -> i32 { std::hint::black_box(1) }\n'
+            'fn main() { std::process::exit(forbidden_page()); }\n')
+        bins, _, metadata, _ = isolated_build('rendertree', ['rendertree'], root, source, target, ROOT)
+        try:
+            inspect_artifacts(bins, r'WebCore::Page')
+        except ValueError as error:
+            assert 'forbidden symbols' in str(error)
+        else:
+            raise AssertionError('current non-test example executable escaped inspection')
         assert not source.exists(), 'isolated source cleanup failed'
-    print('G5 isolation self-test GREEN: all artifacts, forbidden binary beyond 20, unresolved symbols, inspection errors, two consecutive Cargo audits accept unchanged cached artifacts')
+    print('G5 isolation self-test GREEN: all artifacts, forbidden binary beyond 20, unresolved symbols, inspection errors, two consecutive Cargo audits accept unchanged cached artifacts, current non-test executables')
 
 
 def main():
