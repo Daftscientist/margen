@@ -30,7 +30,8 @@ CATS = [
     ('C9 animation', r'WebCore::(ElementAnimationRareData|StyleOriginatedTimelinesController|AnimationTimelinesController|DocumentTimeline|KeyframeEffect[A-Za-z]*|WebAnimation|StyleOriginatedAnimation|CSSTransition|CSSAnimation|AnimationEffect|ViewTimeline|ScrollTimeline|ElementAnimation)'),
     ('C10 accessibility', r'WebCore::AX[A-Z][A-Za-z]*|Accessibility'),
     ('C11 page', r'WebCore::(Page|LocalFrame|Frame|Chrome|FrameLoader|CachedResourceLoader|DocumentLoader)\b'),
-    ('C12 paint', r'WebCore::(GraphicsContext|ImageBuffer|GraphicsLayer|DisplayList)'),
+    # The paint names of g3-gate.sh's PAINT_RX (G3-F paint plus the G6 Skia/GPU namespaces).
+    ('C12 paint', r'WebCore::(GraphicsContext|ImageBuffer|GraphicsLayer|DisplayList|TextureMapper|BitmapTexture|PathSkia|Skia|PlatformDisplay|GLContext|GLFence|GLDisplay|Coordinated|DMABuf)|^(?:(?:non-virtual thunk to |virtual thunk to |vtable for |typeinfo (?:name )?for |guard variable for |construction vtable for )?(?:WTF::[A-Za-z]+<)?)(?:sk_sp<|Sk[A-Z]|SkSL::|skia::|skgpu::|sktext::|skcms|skif::|Gr[A-Z])'),
     ('C15 fonts', r'CSSFontSelector|CSSFontFace|FontFaceSet|CSSSegmentedFontFace|DocumentFontLoader'),
     ('C16 selector matching', r'SelectorChecker|SelectorFilter'),
     ('C18 parsers', r'HTMLDocumentParser|XMLDocumentParser|HTMLTreeBuilder|HTMLConstructionSite|TextDocumentParser|ImageDocumentParser|createFragmentFor|createContextualFragment'),
