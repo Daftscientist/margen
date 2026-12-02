@@ -6,13 +6,22 @@
 
 #include "CSSFontSelector.h"
 #include "DOMLayerRegistry.h"
+#include "ComposedTreeAncestorIterator.h"
+#include "ComposedTreeIterator.h"
 #include "Document.h"
+#include "DocumentInlines.h"
+#include "Element.h"
+#include "ElementInlines.h"
+#include "ElementRareData.h"
 #include "ShadowRoot.h"
+#include "StyleChange.h"
+#include "StyleTreeResolver.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDOMInvalidationClient.h"
 #include "StyleDocumentScope.h"
 #include "StyleScope.h"
 #include "StyleScopeInvalidationServices.h"
+#include <ranges>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -67,6 +76,130 @@ DocumentStyleSheets& StyleDOMServices::documentStyleSheetSet(Document& document)
 {
     return document.styleScope();
 }
+
+// P0b (N1): Style::Scope::forNode().
+const TreeScopeStyleSheets& StyleDOMServices::styleSheetsForNode(const Node& node)
+{
+    return Style::Scope::forNode(node);
+}
+
+// P0b (N1): the bodies of Element::resolveComputedStyle() and Element::resolvePseudoElementStyle(), moved unchanged
+// (the element is `target`; Element declares this class a friend for its private members).
+const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& target, ResolveComputedStyleMode mode)
+{
+    ASSERT(target.isConnected());
+
+    Ref document = target.document();
+    document->styleScope().flushPendingUpdate();
+
+    bool isInDisplayNoneTree = false;
+
+    // Traverse the ancestor chain to find the rootmost element that has invalid computed style.
+    RefPtr rootmostInvalidElement = [&]() -> RefPtr<const Element> {
+        // In ResolveComputedStyleMode::RenderedOnly case we check for display:none ancestors.
+        if (mode != ResolveComputedStyleMode::RenderedOnly && !document->hasPendingStyleRecalc() && target.existingComputedStyle())
+            return nullptr;
+
+        if (document->hasPendingFullStyleRebuild())
+            return document->documentElement();
+
+        if (!document->documentElement() || document->documentElement()->hasStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag))
+            return document->documentElement();
+
+        RefPtr<const Element> rootmost;
+
+        for (Ref element : composedTreeLineage(target)) {
+            if (element->hasStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag)) {
+                rootmost = element.ptr();
+                continue;
+            }
+            CheckedPtr existing = element->existingComputedStyle();
+            if (!existing) {
+                rootmost = element.ptr();
+                continue;
+            }
+            if (mode == ResolveComputedStyleMode::RenderedOnly && existing->display() == Style::DisplayType::None) {
+                isInDisplayNoneTree = true;
+                // Invalid ancestor style may still affect this display:none style.
+                rootmost = nullptr;
+            }
+        }
+        return rootmost;
+    }();
+
+    if (!rootmostInvalidElement) {
+        if (isInDisplayNoneTree)
+            return nullptr;
+        return target.existingComputedStyle();
+    }
+
+    RefPtr ancestorWithValidStyle = rootmostInvalidElement->parentElementInComposedTree();
+
+    Vector<RefPtr<Element>, 32> elementsRequiringComputedStyle;
+    for (RefPtr toResolve = &target; toResolve != ancestorWithValidStyle; toResolve = toResolve->parentElementInComposedTree())
+        elementsRequiringComputedStyle.append(toResolve);
+
+    // document->updateStyleIfNeeded() may delete computedStyle, but if it does we return early.
+    SUPPRESS_UNCHECKED_LOCAL auto* computedStyle = ancestorWithValidStyle ? ancestorWithValidStyle->existingComputedStyle() : nullptr;
+
+    // On iOS request delegates called during styleForElement may result in re-entering WebKit and killing the style resolver.
+    Style::PostResolutionCallbackDisabler disabler(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+
+    // Resolve and cache styles starting from the most distant ancestor.
+    // FIXME: This is not as efficient as it could be. For example if an ancestor has a non-inherited style change but
+    // the styles are otherwise clean we would not need to re-resolve descendants.
+    for (auto& element : elementsRequiringComputedStyle | std::views::reverse) {
+        if (computedStyle && computedStyle->containerType().hasSizeContainment() && mode != ResolveComputedStyleMode::Editability) {
+            // If we find a query container we need to bail out and do full style update to resolve it.
+            if (document->updateStyleIfNeeded())
+                return target.computedStyle();
+        };
+        auto style = document->styleForElementIgnoringPendingStylesheets(*element, computedStyle);
+        computedStyle = style.get();
+        ElementRareData& rareData = element->ensureElementRareData();
+        if (CheckedPtr existing = rareData.computedStyle()) {
+            auto changes = Style::determineChanges(*existing, *style);
+            if (changes - Style::Change::NonInherited) {
+                for (Ref child : composedTreeChildren(*element)) {
+                    if (RefPtr childElement = dynamicDowncast<Element>(WTF::move(child)))
+                        childElement->setStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag);
+                }
+            }
+        }
+        rareData.setComputedStyle(WTF::move(style));
+        element->clearStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag);
+
+        if (mode == ResolveComputedStyleMode::RenderedOnly && computedStyle->display() == Style::DisplayType::None)
+            return nullptr;
+    }
+
+    return computedStyle;
+}
+
+const Style::ComputedStyle& StyleDOMServices::resolvePseudoElementStyle(Element& target, const Style::PseudoElementIdentifier& pseudoElementIdentifier)
+{
+    ASSERT(!target.isPseudoElement());
+
+    CheckedPtr parentStyle = target.existingComputedStyle();
+    ASSERT(parentStyle);
+    ASSERT(!parentStyle->pseudoElementStyle(pseudoElementIdentifier));
+
+    Ref document = target.document();
+    Style::PostResolutionCallbackDisabler disabler(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+
+    auto style = document->styleForElementIgnoringPendingStylesheets(target, parentStyle.get(), pseudoElementIdentifier);
+    if (!style) {
+        style = Style::ComputedStyle::createPtr();
+        style->inheritFrom(*parentStyle);
+        style->setPseudoElementIdentifier(pseudoElementIdentifier);
+    }
+
+    CheckedPtr computedStyle = style.get();
+    const_cast<Style::ComputedStyle*>(parentStyle.get())->addPseudoElementStyle(WTF::move(style));
+    ASSERT(parentStyle->pseudoElementStyle(pseudoElementIdentifier));
+    return *computedStyle.unsafeGet();
+}
+
 
 StyleInvalidationClient& StyleDOMServices::invalidation()
 {
@@ -202,6 +335,11 @@ bool StyleDOMServices::isUsedUserSelectNone(const Style::ComputedStyle& style) c
 bool StyleDOMServices::isUserDragElement(const Style::ComputedStyle& style) const
 {
     return style.userDrag() == UserDrag::Element;
+}
+
+const Style::ComputedStyle* StyleDOMServices::pseudoElementStyle(const Style::ComputedStyle& style, const Style::PseudoElementIdentifier& identifier) const
+{
+    return style.pseudoElementStyle(identifier);
 }
 
 bool StyleDOMServices::isTouchActionAuto(const Style::ComputedStyle& style) const

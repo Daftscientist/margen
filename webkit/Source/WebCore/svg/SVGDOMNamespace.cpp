@@ -9,7 +9,9 @@
 #include "SVGDocumentExtensions.h"
 #include "SVGElement.h"
 #include "SVGElementFactory.h"
+#include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
+#include "SVGSVGElement.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -192,6 +194,13 @@ public:
     std::unique_ptr<TreeScopeExtension> createTreeScopeExtension(TreeScope&) final
     {
         return makeUnique<SVGTreeScopeExtension>();
+    }
+
+    // Element::childShouldCreateRenderer's clause for an SVG child under a parent of another namespace.
+    bool childShouldCreateRendererUnderForeignParent(const Element& child) final
+    {
+        auto& childElement = downcast<SVGElement>(child);
+        return is<SVGSVGElement>(childElement) && childElement.isValid();
     }
 };
 

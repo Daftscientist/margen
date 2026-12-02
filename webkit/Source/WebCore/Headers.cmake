@@ -44,7 +44,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/BrowsingContext.h
     dom/DocumentServicesProvider.h
     rendering/FrameViewHost.h
-    rendering/ScrollRectToVisibleOptions.h
+    dom/ScrollRectToVisibleOptions.h
 
     dom/FrameLimits.h
     dom/RenderingUpdateStep.h
@@ -126,6 +126,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     Scripts/generate-log-declarations.py
 
+    accessibility/AXAccessibilityLayer.h
     accessibility/AXAnnouncementTypes.h
     accessibility/AXAttributeCacheScope.h
     accessibility/AXComputedObjectAttributeCache.h
@@ -144,6 +145,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AXRemoteFrame.h
     accessibility/AXSearchManager.h
     accessibility/AXStitchGroup.h
+    dom/AXTextChange.h
     accessibility/AXTextMarker.h
     accessibility/AXTextRun.h
     accessibility/AXTextStateChangeIntent.h
@@ -157,7 +159,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AccessibilityObjectInlines.h
     accessibility/AccessibilityRemoteToken.h
     accessibility/AccessibilityRenderObject.h
-    accessibility/AccessibilityRole.h
+    dom/AccessibilityRole.h
     accessibility/AccessibilityScrollView.h
     accessibility/AccessibilitySearchCriteriaIPC.h
     accessibility/isolatedtree/AXIsolatedObject.h
@@ -387,8 +389,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/values/text-decoration/CSSTextShadow.h
 
 
+    dom/ARIARoles.h
     dom/AbortSignal.h
     dom/AbstractRange.h
+    dom/AccessibilityLayer.h
     dom/ActiveDOMCallback.h
     dom/ActiveDOMObject.h
     dom/AddEventListenerOptions.h
@@ -513,6 +517,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/FragmentDirectiveUtilities.h
     dom/FullscreenOptions.h
     dom/GCReachableRef.h
+    dom/HitTestRequest.h
+    dom/HitTestSource.h
     dom/ImageLoader.h
     dom/ImageOverlay.h
     dom/ImportNodeOptions.h
@@ -561,6 +567,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/RangeBoundaryPoint.h
     dom/RangeBoundaryPointInlines.h
     dom/RegisteredEventListener.h
+    dom/RenderPtr.h
     dom/RenderedDocumentMarker.h
     dom/RendererHandle.h
     dom/SandboxFlags.h
@@ -612,6 +619,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/VisibilityChangeClient.h
     dom/VisibilityState.h
     dom/WheelEvent.h
+    dom/WidgetHierarchyUpdatesScope.h
     dom/WindowEventLoop.h
     dom/WritingSuggestionData.h
     dom/XMLDocument.h
@@ -954,6 +962,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/cache/MemoryCache.h
     loader/cache/TrustedFonts.h
 
+    page/AccessibilityRuntimeHostImpl.h
     page/ActivityState.h
     page/ActivityStateChangeObserver.h
     page/AdjustViewSize.h
@@ -1818,9 +1827,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/GapRects.h
     rendering/GlyphDisplayListCacheRemoval.h
     rendering/HitTestLocation.h
-    rendering/HitTestRequest.h
     rendering/HitTestResult.h
-    rendering/HitTestSource.h
     rendering/InlineRunAndOffset.h
     rendering/InteractionRegion.h
     rendering/LayerAncestorClippingStack.h
@@ -1880,7 +1887,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderObjectNode.h
     rendering/RenderObjectStyle.h
     rendering/RenderOverflow.h
-    rendering/RenderPtr.h
     rendering/RenderReplaced.h
     rendering/RenderSelection.h
     rendering/RenderSelectionGeometry.h

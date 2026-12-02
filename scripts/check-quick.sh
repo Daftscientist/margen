@@ -7,6 +7,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+echo "== merge-conflict markers"
+if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- docs scripts webkit/Source/WebCore webkit/Source/Margen; then echo "ERROR: conflict markers committed"; exit 1; fi
+
 echo "== build"
 JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest margen_features margen_snapshot 2>&1 | tail -2
 

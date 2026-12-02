@@ -200,6 +200,8 @@ public:
     virtual void recordUserInteractionInAncestors(MonotonicTime) = 0;
     virtual void setUserDidInteractWithPageExcludingForcedUserGestures(bool) = 0;
     virtual void didSetVisibilityAdjustment() = 0;
+    // P0b (N1): Page::hasEverSetVisibilityAdjustment(), which Element::isInVisibilityAdjustmentSubtree read through the frame view's host.
+    virtual bool hasEverSetVisibilityAdjustment() const = 0;
 
     // --- page facts ---
     virtual PAL::SessionID sessionID() const = 0;

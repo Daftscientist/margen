@@ -794,6 +794,13 @@ void LocalFrameServices::didSetVisibilityAdjustment()
         page->didSetVisibilityAdjustment();
 }
 
+// As FrameViewServices::hasEverSetVisibilityAdjustment() answers for the frame view.
+bool LocalFrameServices::hasEverSetVisibilityAdjustment() const
+{
+    RefPtr page = m_frame.page();
+    return page && page->hasEverSetVisibilityAdjustment();
+}
+
 
 bool LocalFrameServices::updateIntersectionObservations(IntersectionObserver& observer)
 {

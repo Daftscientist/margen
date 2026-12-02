@@ -278,6 +278,8 @@ dom/GCReachableRef.h
 dom/GetHTMLOptions.h
 dom/HashChangeEvent.cpp
 dom/HashChangeEvent.h
+dom/HitTestRequest.h
+dom/HitTestSource.h
 dom/IdTargetObserver.cpp
 dom/IdTargetObserver.h
 dom/IdTargetObserverRegistry.cpp
@@ -399,6 +401,7 @@ dom/RangeBoundaryPoint.h
 dom/RangeBoundaryPointInlines.h
 dom/RawDataDocumentParser.h
 dom/RegisteredEventListener.h
+dom/RenderPtr.h
 dom/RenderedDocumentMarker.h
 dom/RendererHandle.h
 dom/RenderingUpdateStep.h
@@ -423,6 +426,7 @@ dom/ScriptExecutionContextInlines.h
 dom/ScriptType.h
 dom/ScriptableDocumentParser.cpp
 dom/ScriptableDocumentParser.h
+dom/ScrollRectToVisibleOptions.h
 dom/SecurityContext.cpp
 dom/SecurityContext.h
 dom/SecurityOriginPolicy.cpp
@@ -528,6 +532,7 @@ dom/VisitedLinkState.cpp
 dom/VisitedLinkState.h
 dom/WheelEvent.cpp
 dom/WheelEvent.h
+dom/WidgetHierarchyUpdatesScope.h
 dom/WindowEventLoop.cpp
 dom/WindowEventLoop.h
 dom/WindowServices.h

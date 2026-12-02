@@ -43,6 +43,9 @@ public:
     std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) final;
     TreeScopeStyleSheets& documentStyleSheets(Document&) final;
     DocumentStyleSheets& documentStyleSheetSet(Document&) final;
+    const TreeScopeStyleSheets& styleSheetsForNode(const Node&) final;
+    const Style::ComputedStyle* resolveComputedStyle(Element&, ResolveComputedStyleMode) final;
+    const Style::ComputedStyle& resolvePseudoElementStyle(Element&, const Style::PseudoElementIdentifier&) final;
     StyleInvalidationClient& invalidation() final;
     const ComputedStyleFacts& facts() const final;
     void destroyComputedStyle(Style::ComputedStyle*) final;
@@ -72,6 +75,7 @@ public:
     bool isUsedUserSelectNone(const Style::ComputedStyle&) const final;
     bool isUserDragElement(const Style::ComputedStyle&) const final;
     bool isTouchActionAuto(const Style::ComputedStyle&) const final;
+    const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final;
     bool isTextCombineNone(const Style::ComputedStyle&) const final;
     bool isTextOverflowEllipsis(const Style::ComputedStyle&) const final;
     bool isCursorTypePointer(const Style::ComputedStyle&) const final;
