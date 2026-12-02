@@ -591,7 +591,10 @@ public:
     virtual void synchronizeLazyAttribute(const QualifiedName&) { }
     virtual void synchronizeAllLazyAttributes() { }
     virtual Element* eventRetargetingHost() const { return nullptr; }
-    virtual std::optional<FloatRect> boundingBoxForBindings() const { return std::nullopt; }
+    // Outer nullopt means this element does not have an SVG layout box (including legacy SVG roots,
+    // LBSE and RenderSVGInline). Otherwise the inner optional is getBoundingBox(): an empty inner value
+    // still selects the SVG geometry path, with empty quads / zero size, rather than the box model.
+    virtual std::optional<std::optional<FloatRect>> svgLayoutBoundingBox() const { return std::nullopt; }
     virtual void detachAllLazyProperties() { }
 
     WEBCORE_EXPORT const AtomString& NODELETE userAgentPart() const;
