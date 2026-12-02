@@ -813,4 +813,10 @@ FloatPoint RenderDOMServices::localToAbsolute(const Node& node, const FloatPoint
     return renderer->localToAbsolute(localPoint);
 }
 
+// G3 D1/O6: explicit registration (no static initialiser), called from registerEngineDOMLayers().
+void registerRenderLayer()
+{
+    DOMLayerRegistry::registerRenderLayer(RenderDOMServices::singleton());
+}
+
 } // namespace WebCore
