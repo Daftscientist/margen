@@ -231,6 +231,8 @@ scripts/g4-gate.sh [--report-only] [--census] [--build DIR] [--source DIR] measu
 - **core** — the final render/layout set G4-F: every rendering*/layout* directory group (enumerated from the classifier index and matched by prefix, so new subdirectories are included), Render/Layout owners by declaration provenance including template arguments and metadata (vtables, typeinfo, VTT, thunks, guards), the Layout/LayoutIntegration/InlineDisplay/InlineIterator namespaces and LocalFrameViewBase/FrameView/LocalFrameViewLayoutContext. Graphics `Rendering*` classes declared in platform/graphics are not render owners.
 - **wider** — core plus G1 page-runtime owners, page/editing/accessibility/history/animation and loading-driver groups and compose/stylecompose.
 
+core and wider classify every allocated section of the graph, not only Itanium-mangled ones (stock and corrected keep the mangled-only census set). A C-linkage function or named C constant has no C++ owner, so its defining object's directory group decides: an exported C thunk or scalar adapter in rendering/ or stylecompose/ is forbidden even when nothing after it is. A section with no symbol name at all (a merged literal pool `.rodata.str1.1`/`.rodata.cst8`, a `.L` local, an unsuffixed section) is part of whatever code in its object references it: it is forbidden only while every same-object referrer is forbidden (greatest fixed point), and by object provenance when it has no referrer (initializer arrays). Without that rule a WTF COMDAT template whose definition the graph takes from an accessibility or editing object would turn its string pool into an upper seam. Named sections never inherit, so local vtables, lambda helpers and templates instantiated on forbidden classes keep their own classification. A compiled C/C++ graph fixture asserts all of this on every run (c-linkage-cases.json).
+
 Classifier, owner-prefix and forbidden-owner cases are asserted on every run (classifier-cases.json, forbidden-cases.json). scripts/g4-style-includes.py scans every manifest TU and public header with the build's real compiler flags and `-MM` (missing headers are errors), resolving forwarding headers by content.
 
 ### Census reproduction (preserved g1-zb tree, 53ebcfac, read-only; artifacts build/closure/g4-census-p0/)
@@ -270,3 +272,16 @@ G1 Z-C (merged in 4054e9a0) cut the page-runtime reentry from style. With it, co
 The single forbidden header in the new contracts is `rendering/style/RenderStyleConstants.h`. It arrives only through the existing lower `style/PseudoElementIdentifier.h` (needed for StyleElementIdentity), and it is pure data that G2 R relocates (G4 P10 handles anything left after that). No contract includes a Render, Layout or runtime header directly.
 
 PR #23 result lifetime clarification: ElementUpdateRecord owns its actual element/pseudo target with Ref<Element>; element and text records retain optional resolution-time parents with RefPtr<Element> until application or destruction. Null parent means no supplied parent. Borrowed fact identities require producer retention through pass consumption; a Document alone cannot retain unlinked elements.
+
+### PR #23 review re-baseline (g4-p0 cea27352 build; artifacts build/closure/r3-before/ with the pre-review gate, build/closure/r5-after/ with the fixed gate)
+
+| Measurement | pre-review gate | C-linkage/ownerless gate |
+|---|---:|---:|
+| stock / corrected seams | 494 / 430 | 494 / 430 (identical edge sets) |
+| core seams | 1,226 (380 targets) | 1,226 (identical edge set) |
+| wider seams | 954 (380 targets) | 954 (identical edge set) |
+| core forbidden reachable sections | 9,667 | 9,787 |
+| wider forbidden reachable sections | 18,067 | 18,232 |
+| census tree stock | 498 | 498 |
+
+The newly classified C-linkage and ownerless upper sections (+120 core, +165 wider) are all reachable only behind existing seams, so on the current tree no lower root escapes through a C thunk; the gate now proves that instead of assuming it. stock 494 versus the earlier 493 comes from the G1 Z-C/G2 P5 merge, not from the gate.

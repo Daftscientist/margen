@@ -406,9 +406,40 @@ def iterative_seams(bad):
         banned.add(hit)
     error(f'stock exhausted the {SEAM_CAP}-seam cap')
 
+# A section that carries no symbol name at all (a merged literal pool such as
+# .rodata.str1.1 or .rodata.cst8, a .L local constant, an unsuffixed section) has
+# no owner of its own: it is part of the code in its object that references it. A
+# COMDAT WTF template instantiated in an accessibility object must not make its
+# string pool "accessibility". Such a section is forbidden only while EVERY
+# same-object section referencing it is forbidden (greatest fixed point, so chains
+# of ownerless data resolve). With no same-object referrer at all (an initializer
+# array, say), the defining object decides, as for C-linkage functions. Named
+# sections never inherit: a local vtable, a lambda's helper or a template
+# instantiated on a forbidden class keeps its own classification, and a named C
+# function or constant keeps its object provenance.
+OWNERLESS_SECTION = re.compile(r'(?:str\d+\.\d+|cst\d+|\.L.*|\.(?:text|rodata|data\.rel\.ro|data|bss|tbss|tdata)(?:\.(?:unlikely|hot|startup))?\.?)')
+def bad_set(mode):
+    if mode in {'stock', 'corrected'}:
+        return {n for n in legacy_nodes if forbidden(n, mode)}
+    defined = set(g['defs'].values())
+    referrers = collections.defaultdict(set)
+    for n, raws in g['edges'].items():
+        for raw in raws:
+            raw = int(raw)
+            if raw >= 0 and raw not in defined and int(g['node_obj'][raw]) == int(g['node_obj'][n]):
+                referrers[raw].add(n)
+    bad = {n for n in range(len(g['node_name'])) if forbidden(n, mode)}
+    changed = True
+    while changed:
+        changed = False
+        for n in [n for n in bad if n not in defined and referrers.get(n) and OWNERLESS_SECTION.fullmatch(node_names.get(n, ''))]:
+            if not referrers[n] <= bad:
+                bad.discard(n)
+                changed = True
+    return bad
+
 def seams(mode):
-    candidates = legacy_nodes if mode in {'stock', 'corrected'} else range(len(g['node_name']))
-    bad = {n for n in candidates if forbidden(n, mode)}
+    bad = bad_set(mode)
     bad_roots = sorted(set(root_nodes) & bad)
     parent = {r: None for r in root_nodes if r not in bad}
     queue = collections.deque(parent)
@@ -464,20 +495,26 @@ def check_c_linkage_graph():
         with tempfile.TemporaryDirectory(prefix='g4-c-linkage-', dir=out) as tmp:
             base = Path(tmp)
             objects = []
+            # wtf.cpp: a WTF-owned C++ function whose definition the graph takes
+            # from a rendering object (as with a COMDAT template), with a merged
+            # string pool. Neither the function nor its pool is upper implementation.
             fixtures = {
-                'style': 'extern int margen_render_metric(void); extern int margen_compose_metric(void); int lower_root(void) { return margen_render_metric() + margen_compose_metric(); }',
-                'rendering': 'int margen_render_metric(void) { return 7; }',
-                'stylecompose': 'static volatile const int metric = 3; int margen_compose_metric(void) { return metric; }',
+                ('style', 'adapter.c'): 'extern int margen_render_metric(void); extern int margen_compose_metric(void); extern const char* margen_wtf_name(int); int lower_root(void) { return margen_render_metric() + margen_compose_metric() + (margen_wtf_name(1) != 0); }',
+                ('rendering', 'adapter.c'): 'int margen_render_metric(void) { return 7; }',
+                ('rendering', 'wtf.cpp'): 'namespace WTF { const char* name(int i) { return i ? "alpha-pool" : "beta-pool"; } } extern "C" const char* margen_wtf_name(int i); const char* margen_wtf_name(int i) { return WTF::name(i); }',
+                ('stylecompose', 'adapter.c'): 'static volatile const int metric = 3; int margen_compose_metric(void) { return metric; }',
             }
-            for directory, code in fixtures.items():
-                target = base / 'WebCore.dir' / directory / 'adapter.c.o'
-                target.parent.mkdir(parents=True)
-                source_file = target.with_suffix('.c')
+            # The configured tree's own C++ compiler (the host cc may lack C++).
+            cxx = re.search(r'^CMAKE_CXX_COMPILER:[A-Z]+=(.+)$', cache_text, re.M)[1]
+            for (directory, filename), code in fixtures.items():
+                target = base / 'WebCore.dir' / directory / (filename + '.o')
+                target.parent.mkdir(parents=True, exist_ok=True)
+                source_file = target.with_suffix('')
                 source_file.write_text(code)
-                run(['cc', '-O0', '-ffunction-sections', '-c', str(source_file), '-o', str(target)])
+                run([cxx if filename.endswith('.cpp') else 'cc', '-O0', '-ffunction-sections', '-fdata-sections', '-c', str(source_file), '-o', str(target)])
                 objects.append(str(target))
             g = closure.parse_objects(objects)
-            names = {i:g['name_list'][i] for i in g['defs']}
+            names = dict(zip(g['defs'], closure.demangle([g['name_list'][i] for i in g['defs']])))
             node_names = section_names(g, names)
             legacy_nodes = set()
             root_nodes = [n for i,n in g['defs'].items() if names[i] == 'lower_root']
@@ -491,14 +528,21 @@ def check_c_linkage_graph():
             out = base
             reports = {mode:seams(mode) for mode in ['stock','core','wider']}
             assert reports['stock']['seams'] == 0
-            assert reports['core']['seams'] == 1
-            assert reports['wider']['seams'] == 2
-            assert reports['wider']['reachable_forbidden_sections'] >= 3
-            assert {row['target'] for row in reports['wider']['edges']} == {'margen_render_metric', 'margen_compose_metric'}
-            # The volatile local data lives in an allocated data section; its
-            # section is classified through the upper object even without a def.
-            anonymous_upper = [n for n in seen if n not in g['defs'].values() and object_group(n) == 'WebCore/stylecompose']
-            assert anonymous_upper and all(forbidden(n, 'wider') for n in anonymous_upper)
+            # margen_wtf_name is C linkage in a rendering object: forbidden.
+            assert {row['target'] for row in reports['core']['edges']} == {'margen_render_metric', 'margen_wtf_name'}
+            assert {row['target'] for row in reports['wider']['edges']} == {'margen_render_metric', 'margen_compose_metric', 'margen_wtf_name'}
+            wider_bad = bad_set('wider')
+            defined = set(g['defs'].values())
+            # The volatile local data lives in an allocated data section without a
+            # def; its only referrer is the upper C thunk, so it stays forbidden.
+            anonymous_upper = [n for n in seen if n not in defined and object_group(n) == 'WebCore/stylecompose']
+            assert anonymous_upper and all(n in wider_bad for n in anonymous_upper)
+            # WTF::name and its string pool are not upper implementation, although
+            # they live in a rendering object.
+            wtf = [n for i, n in g['defs'].items() if names[i] == 'WTF::name(int)']
+            assert len(wtf) == 1 and wtf[0] not in wider_bad
+            pools = [n for n in target_nodes(wtf[0]) if n not in defined]
+            assert pools and not any(n in wider_bad for n in pools)
     finally:
         g, names, node_names, root_nodes, seen, out, legacy_nodes = saved
     dump('c-linkage-cases.json', reports)
