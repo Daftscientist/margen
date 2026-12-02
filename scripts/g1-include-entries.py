@@ -18,8 +18,11 @@ REPORT is the output of `check-layer-includes.py --build B --report-only`.
 With --delta, the per-header violation counts of both reports are compared
 instead of listing entry edges.
 With --check-decisions, the decision record is checked against the gate:
-every allowlist entry of the Z1 section has an allow-* row, every allow-* row is
-allowed by the allowlist or the MODEL set, and no not-data row is allowed.
+every allowlist entry of the Z1 section has an allow-* row; every allow-* row
+either names its Z-D destination in the "Moved to" column (the file exists there
+and the gate allows that directory) or stays allowlisted in the Z1 section; no
+not-data row is allowed; and the "G2 boundary" section lists exactly the
+G2_BOUNDARY headers of check-layer-includes.py.
 """
 import argparse
 import collections
@@ -57,6 +60,8 @@ def read_report(path):
         if line.startswith('G1 includes:'):
             summary = line
             continue
+        # G2-boundary pairs keep their per-header counts (reported for G2, not counted as G1 violations).
+        line = line.removeprefix('G2 boundary: ')
         m = re.match(r'^(.*): (\S+\.h) \(sources: ', line)
         if m:
             per_header[m.group(2)].add(m.group(1))
@@ -123,16 +128,26 @@ def scan(allow, counts):
 
 Z1_MARKER = '# ---- Z1 data and model headers'
 ROW = re.compile(r'^\|\s*`([^`]+)`\s*\|\s*(allow-data|allow-model|not-data)\s*\|')
+MOVED = re.compile(r'\|\s*`([^`]+)`\s*\|\s*$')
+G2_SECTION = '## G2 boundary'
+G2_ROW = re.compile(r'^\|\s*`([^`]+\.h)`\s*\|')
 
 
 def check_decisions(allow_path, doc_path):
     """Return a list of problems between the allowlist and the decision record."""
     allow = gate.load_allow(allow_path)
-    rows = {}
+    rows, moved, g2_rows, section = {}, {}, set(), ''
     for line in Path(doc_path).read_text().splitlines():
+        if line.startswith('## '):
+            section = line
         m = ROW.match(line)
         if m:
             rows[m.group(1)] = m.group(2)
+            # Last cell: the Z-D destination as a backticked path, or a plain-text reason it stays.
+            if (d := MOVED.search(line)) and d.group(1) != m.group(1):
+                moved[m.group(1)] = d.group(1)
+        elif section.startswith(G2_SECTION) and (g := G2_ROW.match(line)):
+            g2_rows.add(g.group(1))
     z1, in_z1 = [], False
     for line in Path(allow_path).read_text().splitlines():
         if line.startswith(Z1_MARKER):
@@ -146,13 +161,25 @@ def check_decisions(allow_path, doc_path):
         if rows.get(pattern) not in ('allow-data', 'allow-model'):
             problems.append(f'allowlist entry {pattern} has no allow-* decision row')
     for path, decision in sorted(rows.items()):
-        allowed = not gate.forbidden(path, allow)
-        if decision == 'not-data' and allowed:
-            problems.append(f'{path}: decision is not-data but the gate allows it')
-        if decision != 'not-data' and not allowed:
+        if decision == 'not-data':
+            if not gate.forbidden(path, allow):
+                problems.append(f'{path}: decision is not-data but the gate allows it')
+            continue
+        target = moved.get(path)
+        if target:
+            if (gate.CORE / path).exists() or not (gate.CORE / target).exists():
+                problems.append(f'{path}: moved to {target} in the record, but the tree disagrees')
+            if gate.forbidden(target, allow):
+                problems.append(f'{path}: moved to {target}, which the gate still forbids')
+            if path in z1:
+                problems.append(f'{path}: moved to {target} but still in the Z1 allowlist section')
+            continue
+        if gate.forbidden(path, allow):
             problems.append(f'{path}: decision is {decision} but the gate still forbids it')
-        if decision != 'not-data' and path not in z1 and not gate.is_model(path):
-            problems.append(f'{path}: allow row is not in the Z1 allowlist section or the MODEL set')
+        if path not in z1:
+            problems.append(f'{path}: allow row has no destination and is not in the Z1 allowlist section')
+    for header in sorted(set(gate.G2_BOUNDARY) ^ g2_rows):
+        problems.append(f'{header}: G2_BOUNDARY and the "{G2_SECTION}" section of the record disagree')
     return problems, len(rows), len(z1)
 
 

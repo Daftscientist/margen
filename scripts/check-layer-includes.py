@@ -17,25 +17,25 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 CORE = ROOT / 'webkit/Source/WebCore'
 LOWER = {'dom', 'xml', 'html', 'css', 'style', 'animation', 'rendering', 'layout', 'svg'}
-MODEL = {'Position', 'PositionIterator', 'PositionInlines', 'VisiblePosition', 'VisibleSelection',
-         'VisibleUnits', 'TextIterator', 'TextIteratorBehavior', 'Editing', 'markup',
-         'EditingBoundary', 'EditingInlines',
-         'EditingBehavior', 'EditingBehaviorType', 'TextAffinity', 'TextGranularity',
-         'Affinity', 'SelectionDirection', 'SelectionRestorationMode', 'CompositionHighlight',
-         'CompositionUnderline', 'WritingSuggestionData', 'CharacterRange'}
-RECLASSIFIED = {'VisualViewport', 'Screen', 'UserStyleSheet'}
-# Shared model definition for the include gate and decision-record validation.
-MODEL_DIRECTORIES = {'editing': MODEL}
-# Z-C: page-free DOM policy models; Z-D relocates this directory.
-# page/csp/ is classified as a DOM model as a whole directory (Z-C, PR #20). Every file in it was checked
-# page-free; Z-D moves it to dom/csp and drops this prefix. New page/csp headers need a decision row.
-MODEL_PREFIXES = ('page/csp/',)
+# Classification follows directories: Z-D (Z9) moved every G1 model and data header into a directory of its
+# layer (dom/, dom/editing/, dom/csp/, rendering/, css/, html/parser/, platform/), so there is no stem or prefix
+# list. Headers that G2 relocates later stay in scripts/layer-includes-allow.txt with a decision row.
 
-
-def is_model(name):
-    p = Path(name)
-    return (p.stem in MODEL_DIRECTORIES.get(p.parts[0], ()) or
-            name.startswith(MODEL_PREFIXES))
+# G2 boundary (lead decision 2026-12-01): resource-loader runtime that the G2 design assigns to the resload gate
+# (decision O2). The same classes are the STOP set of scripts/g1-gate.sh. A lower-layer object that reaches one of
+# these headers is reported in a separate "G2 boundary" section and is not a G1 violation; G2 solves them. G1 is
+# green only when every remaining pair is in this explicit list. Each entry has a row in docs/cut/G1-data-headers.md
+# ("G2 boundary"). Never add a page/ or editing/ runtime header here.
+G2_BOUNDARY = (
+    'loader/LinkPreloadResourceClients.h',  # CachedRawResource/CachedScript/CachedTextTrack clients; G2 R step 5
+    'loader/LoaderStrategy.h',              # STOP LoaderStrategy:: (entry platform/PlatformStrategies.cpp:30)
+    'loader/cache/CachedRawResource.h',     # STOP CachedRawResource::
+    'loader/cache/CachedRawResourceClient.h',
+    'loader/cache/CachedResourceSlot.h',    # STOP CachedResourceSlot<>:: (G2 P0 resload adapter)
+    'loader/cache/CachedScript.h',
+    'loader/cache/CachedTextTrack.h',
+    'loader/cache/MemoryCache.h',           # STOP MemoryCache::
+)
 
 
 @lru_cache(maxsize=None)
@@ -54,21 +54,14 @@ def lower_source(name):
     p = Path(name)
     if p.suffix not in {'.cpp', '.mm', '.c'}:
         return False
-    parts = p.parts
-    return (parts[0] in LOWER or is_model(name) or
-            (parts[0] == 'loader' and p.stem in {'ImageLoader', 'LinkLoader'}) or
-            (parts[0] == 'page' and (p.stem in RECLASSIFIED or p.stem.startswith('SecurityOrigin'))))
+    return p.parts[0] in LOWER
 
 
 def forbidden(name, allow):
     p = Path(name)
     if p.suffix != '.h' or p.parts[0] not in {'page', 'loader', 'editing', 'accessibility'}:
         return False
-    if any(fnmatch.fnmatchcase(name, pattern) for pattern in allow):
-        return False
-    if is_model(name):
-        return False
-    return True
+    return not any(fnmatch.fnmatchcase(name, pattern) for pattern in allow)
 
 
 def load_allow(path):
@@ -101,7 +94,7 @@ def main():
             deps.append(line.strip())
     if obj is not None:
         records.append((obj, deps))
-    checked, violations = 0, set()
+    checked, violations, boundary = 0, set(), set()
     for obj, deps in records:
         if obj not in active:
             continue
@@ -114,13 +107,16 @@ def main():
         checked += 1
         for name in names:
             if forbidden(name, allow):
-                violations.add((obj, name, ', '.join(sources)))
+                (boundary if name in G2_BOUNDARY else violations).add((obj, name, ', '.join(sources)))
     if not checked:
         print('ERROR: no lower-layer object dependencies found; build WebCore first', file=sys.stderr)
         return 2
     for obj, header, sources in sorted(violations):
         print(f'{obj}: {header} (sources: {sources})')
-    print(f'G1 includes: {checked} lower-layer objects, {len(violations)} violations')
+    for obj, header, sources in sorted(boundary):
+        print(f'G2 boundary: {obj}: {header} (sources: {sources})')
+    print(f'G1 includes: {checked} lower-layer objects, {len(violations)} violations; '
+          f'G2 boundary: {len(boundary)} pairs into {len({h for _, h, _ in boundary})} headers (reported for G2, not counted)')
     return 0 if args.report_only or not violations else 1
 
 
