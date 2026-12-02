@@ -1850,6 +1850,9 @@ style/StyleColorResolver.cpp @header:RenderStyleGetters @cost:4
 style/StyleCustomProperty.cpp
 style/StyleCustomPropertyParsing.cpp
 style/StyleCustomPropertyRegistry.cpp @header:RenderStyleGetters @cost:6
+style/StyleCustomStyleResolvers.cpp @no-unify
+style/StyleDOMInvalidationClient.cpp @no-unify
+style/StyleDOMServices.cpp @no-unify
 style/StyleDifference.cpp @header:RenderStyleGetters @cost:5
 style/StyleExtractor.cpp @header:RenderStyleGetters @cost:6
 style/StyleFontSizeFunctions.cpp @header:RenderStyleGetters @cost:5
