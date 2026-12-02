@@ -376,6 +376,94 @@ def graph(build, records, helpers):
     return g, fingerprint
 
 
+def isolation_evidence(crate):
+    path = OUT / f'isolation-{crate}.json'
+    if not path.is_file():
+        raise ValueError('native crate exists without current isolation audit: ' + crate)
+    audit = json.loads(path.read_text())
+    if audit.get('head') != run(['git', '-C', ROOT, 'rev-parse', 'HEAD']).strip() or not audit.get('passed'):
+        raise ValueError('stale/failed isolation audit: ' + crate)
+    if not audit.get('artifact_sha256') or not audit.get('archive_sha256'):
+        raise ValueError('missing inspected binary/native archive evidence: ' + crate)
+    for artifact, expected in (audit['artifact_sha256'] | audit['archive_sha256']).items():
+        if not Path(artifact).is_file() or digest(Path(artifact)) != expected:
+            raise ValueError('stale isolation artifact: ' + artifact)
+    module = load_module(ROOT / 'scripts/g5-audit-isolation.py', 'g5_current_isolation')
+    if audit.get('inputs') != module.input_fingerprint([crate] + audit['dependencies']):
+        raise ValueError('stale isolation input provenance: ' + crate)
+    return audit
+
+
+def native_graph(crate, helpers, audit):
+    """Use only the current Cargo archives, never the parity-build libraries."""
+    archives = audit['archive_sha256']
+    owners = audit['archive_owners']
+    if not archives or set(archives) != set(owners) or crate not in owners.values():
+        raise ValueError('missing/extraneous native archive ownership: ' + crate)
+    directory = OUT / ('native-' + crate)
+    directory.mkdir(parents=True, exist_ok=True)
+    objects = {}
+    for archive, expected in sorted(archives.items()):
+        archive = Path(archive)
+        if digest(archive) != expected:
+            raise ValueError('stale Cargo archive: ' + str(archive))
+        members = run(['ar', 't', archive]).splitlines()
+        if not members or len(members) != len(set(members)):
+            raise ValueError('empty/ambiguous native archive: ' + str(archive))
+        for member in members:
+            data = subprocess.run(['ar', 'p', str(archive), member], capture_output=True, check=True).stdout
+            if not data.startswith(b'\x7fELF'):
+                if member.endswith('.rmeta'):
+                    continue  # Rust metadata is not linked machine code.
+                raise ValueError(f'non-ELF Cargo archive input: {archive}: {member}')
+            if data[4:6] != b'\x02\x01' or int.from_bytes(data[16:18], 'little') != 1:
+                raise ValueError(f'unsupported native object format: {archive}: {member}')
+            sha = hashlib.sha256(data).hexdigest()
+            path = directory / (sha + '.o')
+            if not path.is_file() or digest(path) != sha:
+                path.write_bytes(data)
+            record = {'archive': str(archive), 'member': member, 'package': owners[str(archive)]}
+            objects.setdefault(str(path), []).append(record)
+    if not objects:
+        raise ValueError('empty native object graph: ' + crate)
+    object_owners = {}
+    for path, records in objects.items():
+        # A staticlib/rlib can embed a dependency's objects. Its exact build-script
+        # archive takes precedence over that aggregate; all origins are retained.
+        precise = [r for r in records if '/build/' in r['archive'] and '/out/' in r['archive']]
+        candidates = precise or [r for r in records if r['archive'].endswith('.rlib')] or records
+        claims = {r['package'] for r in candidates}
+        if len(claims) != 1:
+            raise ValueError('ambiguous native body ownership: ' + path + ': ' + str(claims))
+        object_owners[path] = claims.pop()
+    paths = sorted(objects)
+    provenance = {'crate': crate, 'archives': archives, 'archive_owners': owners,
+                  'objects': objects, 'object_owners': object_owners,
+                  'driver_sha256': digest(Path(__file__)),
+                  'parser_sha256': digest(ROOT / 'scripts/symbol-closure.py')}
+    cache, proof = directory / 'graph.pkl', directory / 'provenance.json'
+    if cache.is_file() and proof.is_file() and json.loads(proof.read_text()) == provenance:
+        with cache.open('rb') as stream:
+            graph = pickle.load(stream)
+    else:
+        graph = helpers['parse_objects'](paths)
+        with cache.open('wb') as stream:
+            pickle.dump(graph, stream)
+        write_json(proof, provenance)
+    if graph['paths'] != paths or not len(graph['node_size']):
+        raise ValueError('stale/empty native graph: ' + crate)
+    for archive, expected in archives.items():
+        if digest(Path(archive)) != expected:
+            raise ValueError('Cargo archive changed during graph extraction: ' + archive)
+    return graph, provenance
+
+
+def native_exports(crate):
+    prefix = 'margen_render_tree_' if crate == 'rendertree' else 'margen_box_layout_'
+    required = ['create', 'update_style', 'inspect', 'release'] if crate == 'rendertree' else ['attach', 'run', 'read_result', 'detach']
+    return ['^' + prefix + name + '$' for name in required] + ['^' + prefix]
+
+
 def node_names(g, helpers):
     names = {}
     sections = []
@@ -461,13 +549,7 @@ def link_gate(args):
     results={};failed=False
     for stage,legacy in [('rendertree','core'),('boxlayout','layout')]:
         expr=list(stage_roots[stage])
-        # Old roots remain for baseline comparison. Add all required actual
-        # native exports when that crate exists, and all its defined exports.
         native=ROOT/'crates'/stage
-        if native.exists():
-            prefix='margen_render_tree_' if stage=='rendertree' else 'margen_box_layout_'
-            required=['create','update_style','inspect','release'] if stage=='rendertree' else ['attach','run','read_result','detach']
-            expr += ['^'+prefix+x+'$' for x in required]
         roots_n,matches=root_nodes(g,globals_,expr,lambda n:bool(category(n,stage=='rendertree')))
         plain=traverse(g,roots_n);initialized=traverse(g,roots_n,True)
         cut=traverse(g,roots_n,True,lambda n:bool(category(n,stage=='rendertree')))
@@ -476,6 +558,43 @@ def link_gate(args):
         results[stage]={'root_matches':matches,'plain_bytes':plain['bytes'],'init_plain_bytes':initialized['bytes'],'initializer_delta_bytes':initialized['bytes']-plain['bytes'],'after_cut_bytes':cut['bytes'],'seams':len(cut['seams']),'categories':dict(counts),'unresolved_upper':undefined,'native_present':native.exists(),'edges':[[names.get(s,g['node_name'][s]),names.get(t,g['node_name'][t]),category(t,stage=='rendertree')] for s,t in sorted(cut['seams'])]}
         print(f"G5 {stage}: {plain['bytes']} plain bytes; {initialized['bytes']} init-aware bytes; {len(cut['seams'])} init-aware seams {dict(counts)}; native {'present' if native.exists() else 'not extracted'}",flush=True)
         failed |= bool(cut['seams'] or undefined or not native.exists())
+
+    native_results, isolation = {}, {}
+    for crate in ('rendertree', 'boxlayout'):
+        if not (ROOT / 'crates' / crate).exists():
+            isolation[crate] = {'status': 'pending N1/N2; strict RED'}
+            continue
+        audit = isolation_evidence(crate)
+        isolation[crate] = audit
+        ng, native_provenance = native_graph(crate, h, audit)
+        native_names, native_globals = node_names(ng, h)
+        def native_category(n):
+            name = native_names.get(n, ng['node_name'][n])
+            categories = []
+            if p_rx.search(name): categories.append('P')
+            if b_rx.search(name): categories.append('B')
+            if COMPOSE.search(name): categories.append('compose')
+            if crate == 'rendertree' and LAYOUT.search(name): categories.append('L')
+            path = ng['paths'][int(ng['node_obj'][n])]
+            if crate == 'rendertree' and native_provenance['object_owners'][path] == 'boxlayout':
+                categories.append('L')
+            return tuple(sorted(set(categories)))
+        native_roots, matches = root_nodes(ng, native_globals, native_exports(crate), native_category)
+        plain = traverse(ng, native_roots)
+        initialized = traverse(ng, native_roots, True)
+        cut = traverse(ng, native_roots, True, native_category)
+        undefined = sorted(native_globals[i] for i in initialized['unresolved']
+                           if p_rx.search(native_globals[i]) or b_rx.search(native_globals[i])
+                           or COMPOSE.search(native_globals[i])
+                           or crate == 'rendertree' and LAYOUT.search(native_globals[i]))
+        native_results[crate] = {'root_matches': matches, 'plain_bytes': plain['bytes'],
+            'init_plain_bytes': initialized['bytes'], 'after_cut_bytes': cut['bytes'],
+            'seams': len(cut['seams']), 'unresolved_upper': undefined, 'provenance': native_provenance,
+            'edges': [[native_names.get(s, ng['node_name'][s]), native_names.get(t, ng['node_name'][t]), native_category(t)]
+                      for s, t in sorted(cut['seams'])]}
+        failed |= bool(cut['seams'] or undefined)
+        print(f"G5 native {crate}: {plain['bytes']} plain bytes; {len(cut['seams'])} init-aware seams; "
+              f"{len(matches)} export expressions; {len(native_provenance['archives'])} current Cargo archives", flush=True)
     # Reproduce original numerical diagnostics alongside the stronger ownership
     # audit. These are measurements, never a proof that simulated cuts exist.
     legacy={}
@@ -497,27 +616,16 @@ def link_gate(args):
                 legacy[stage+'-'+label]={'root_matches':int(match[1]),'plain_mb':float(match[2])}
     print('G5 original diagnostics: '+json.dumps(legacy,sort_keys=True),flush=True)
     inc,inc_failed=includes(args,mf,own,records);failed |= inc_failed
-    # Native isolation must be supplied by an actual current-artifact audit.
-    isolation={}
-    for crate in ('rendertree','boxlayout'):
-        path=OUT/f'isolation-{crate}.json'
-        if (ROOT/'crates'/crate).exists():
-            if not path.exists():raise ValueError('native crate exists without current isolation audit: '+crate)
-            isolation[crate]=json.loads(path.read_text())
-            if isolation[crate].get('head')!=run(['git','-C',ROOT,'rev-parse','HEAD']).strip() or not isolation[crate].get('passed'):raise ValueError('stale/failed isolation audit: '+crate)
-            for artifact,sha in isolation[crate]['artifact_sha256'].items():
-                if not Path(artifact).is_file() or digest(Path(artifact))!=sha:raise ValueError('stale isolation artifact: '+artifact)
-        else:isolation[crate]={'status':'pending N1/N2; strict RED'}
     # Prove no input changed while reports were produced.
     if provenance != graph_fingerprint(build,[Path(x[0]) for x in provenance['archives']],[Path(x[0]) for x in provenance['objects']]):raise ValueError('graph changed during gate')
-    counts={'head':run(['git','-C',ROOT,'rev-parse','HEAD']).strip(),'provenance':provenance,'stages':results,'legacy':legacy,'includes':{k:v for k,v in inc.items() if k not in {'files','coverage'}},'coverage':coverage,'isolation':isolation,'passed':not failed}
+    counts={'head':run(['git','-C',ROOT,'rev-parse','HEAD']).strip(),'provenance':provenance,'stages':results,'native_stages':native_results,'legacy':legacy,'includes':{k:v for k,v in inc.items() if k not in {'files','coverage'}},'coverage':coverage,'isolation':isolation,'passed':not failed}
     write_json(OUT/'counts.json',counts)
     print('G5 gate: '+('RED (measured unfinished cuts)' if failed else 'GREEN'),flush=True)
     return 1 if failed and not args.report_only else 0
 
 
 def self_test():
-    global DOC, CORE
+    global DOC, CORE, OUT
     # Critical fail-closed paths use tiny graphs and real compiler-owned shapes.
     g={'node_obj':[0,1,1], 'node_size':[4,8,16], 'edges':{0:[1]}, 'defs':{}, 'obj_init':{1:[2]}}
     assert traverse(g,[0])['bytes']==12
@@ -612,11 +720,69 @@ def self_test():
             expect_error(ownership, 'central ownership override')
         finally:
             DOC, CORE = saved_doc, saved_core
+
+    # Native-present path: these C ABI exports exist only in a Cargo-style
+    # native archive, never in the integrated libWebCore graph.
+    with tempfile.TemporaryDirectory(prefix='g5-native-export-test-') as tmp:
+        tmp = Path(tmp)
+        saved_out = OUT
+        try:
+            OUT = tmp / 'reports'
+            archive = tmp / 'target/release/build/rendertree-fixture/out/libmargen_rendertree.a'
+            archive.parent.mkdir(parents=True)
+            source, obj = tmp / 'abi.cpp', tmp / 'abi.o'
+            source.write_text('\n'.join('extern "C" int margen_render_tree_' + name
+                                         + '() { return 7; }'
+                                         for name in ('create', 'update_style', 'inspect', 'release', 'extra')))
+            run(['clang++-20', '-ffunction-sections', '-fdata-sections', '-c', source, '-o', obj])
+            run(['ar', 'rcs', archive, obj])
+            audit = {'archive_sha256': {str(archive): digest(archive)},
+                     'archive_owners': {str(archive): 'rendertree'}}
+            helpers = symbol_helpers()
+            native, provenance = native_graph('rendertree', helpers, audit)
+            names, globals_ = node_names(native, helpers)
+            roots, matches = root_nodes(native, globals_, native_exports('rendertree'), lambda n: False)
+            assert all(matches.values()) and matches['^margen_render_tree_'] == 5, matches
+            assert traverse(native, roots, True)['bytes'] > 0
+            assert set(provenance['object_owners'].values()) == {'rendertree'}
+            assert all(record['archive'] == str(archive)
+                       for records in provenance['objects'].values() for record in records)
+            cached, _ = native_graph('rendertree', helpers, audit)
+            assert cached['paths'] == native['paths']
+
+            # Also exercise a real Cargo staticlib, not a parity archive or an
+            # assumed filename under target/release.
+            fixture = tmp / 'fixture'
+            crate = fixture / 'crates/rendertree'
+            (crate / 'src').mkdir(parents=True)
+            (fixture / 'Cargo.toml').write_text('[workspace]\nresolver = "2"\nmembers = ["crates/rendertree"]\n')
+            (crate / 'Cargo.toml').write_text('[package]\nname = "rendertree"\nversion = "0.0.1"\nedition = "2021"\n'
+                                             '[lib]\ncrate-type = ["staticlib", "rlib"]\n')
+            (crate / 'src/lib.rs').write_text('\n'.join(
+                '#[no_mangle] pub extern "C" fn margen_render_tree_' + name + '() -> u32 { 7 }'
+                for name in ('create', 'update_style', 'inspect', 'release', 'extra'))
+                + '\n#[test] fn exports_work() { assert_eq!(margen_render_tree_create(), 7); }\n')
+            isolation = load_module(ROOT / 'scripts/g5-audit-isolation.py', 'g5_native_export_fixture')
+            bins, archive_owners, metadata, output = isolation.isolated_build(
+                'rendertree', ['rendertree'], fixture, tmp / 'isolated', tmp / 'cargo-target', ROOT)
+            assert any(p.endswith('.a') for p in archive_owners), archive_owners
+            cargo_audit = {'archive_sha256': {p: digest(Path(p)) for p in archive_owners},
+                           'archive_owners': archive_owners}
+            cg, cp = native_graph('rendertree', helpers, cargo_audit)
+            _, globals_ = node_names(cg, helpers)
+            cr, cm = root_nodes(cg, globals_, native_exports('rendertree'), lambda n: False)
+            assert cm['^margen_render_tree_'] == 5 and traverse(cg, cr, True)['bytes'] > 0
+            assert 'test result: ok. 1 passed' in output
+            archive.write_bytes(archive.read_bytes() + b'changed')
+            expect_error(lambda: native_graph('rendertree', helpers, audit), 'stale Cargo archive')
+        finally:
+            OUT = saved_out
     assert reserved_owner('rendering/updating/ElementRendererFactory+Element.cpp') == 'G3'
     assert reserved_owner('rendering/RenderObject.cpp') is None
     print('G5 tooling unit checks GREEN: empty/missing/forbidden roots, init-only upper edge, cap exhaustion, '
           'stale graph, mixed unified inputs, foreign file in a stage bundle, empty/upper/duplicate/escaping manifests, '
-          'package output declarations, include/compiled coverage, foreign/duplicate/missing-stage claims')
+          'package output declarations, include/compiled coverage, foreign/duplicate/missing-stage claims, '
+          'native Cargo-archive exports outside libWebCore, native ownership/cache/stale evidence')
 
 
 def main():
