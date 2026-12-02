@@ -30,6 +30,7 @@
 #include "CSSAnimation.h"
 #include "CSSTransition.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentEventLoop.h"
 #include "DocumentTimeline.h"
 #include "ElementInlines.h"
@@ -217,7 +218,7 @@ void AnimationTimelinesController::updateAnimationsAndSendEvents(ReducedResoluti
     Ref document = this->document();
     protect(document->eventLoop())->performMicrotaskCheckpoint();
 
-    if (RefPtr documentTimeline = m_document->existingTimeline()) {
+    if (RefPtr documentTimeline = DocumentAnimationExtension::existingTimeline(m_document.get())) {
         // FIXME: pending animation events should be owned by this controller rather
         // than the document timeline.
 
@@ -404,7 +405,7 @@ void AnimationTimelinesController::processPendingAnimations()
 
 bool AnimationTimelinesController::isPendingTimelineAttachment(const WebAnimation& animation) const
 {
-    CheckedPtr styleOriginatedTimelinesController = document().styleOriginatedTimelinesController();
+    CheckedPtr styleOriginatedTimelinesController = DocumentAnimationExtension::styleOriginatedTimelinesController(document());
     return styleOriginatedTimelinesController && styleOriginatedTimelinesController->isPendingTimelineAttachment(animation);
 }
 
@@ -415,7 +416,7 @@ void AnimationTimelinesController::scheduleAcceleratedEffectStackUpdateForTarget
         m_acceleratedEffectStackUpdater = makeUnique<AcceleratedEffectStackUpdater>();
     m_acceleratedEffectStackUpdater->scheduleUpdateForTarget(target);
 
-    if (RefPtr documentTimeline = m_document->existingTimeline())
+    if (RefPtr documentTimeline = DocumentAnimationExtension::existingTimeline(m_document.get()))
         documentTimeline->scheduleAcceleratedEffectStackUpdate();
 }
 #endif

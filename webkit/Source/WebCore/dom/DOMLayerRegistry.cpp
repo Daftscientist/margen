@@ -261,6 +261,9 @@ public:
     void detachFromDocument(Document&) final { }
     void documentDidResolveStyle(Document&) final { }
     void contentVisibilityDidRevealSubtree(const Element&) final { }
+    Vector<Ref<WebAnimation>> getAnimations(ShadowRoot&) final { return { }; }
+    void keyframesRuleDidChange(Document&, const String&) final { }
+    void cancelBackdropAnimations(Element&) final { }
 };
 
 // A parser that ignores its input, bytes and strings alike; finishing it finishes the document (as
@@ -382,7 +385,6 @@ void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI,
 // Transitional no-op registrations (G3 P0). Each implementer package deletes its line in the P0b commit that
 // defines the function in its own layer: IS registerStyleLayer, IR registerRenderLayer, AN
 // registerAnimationLayer, MD registerMarkupLayer, SV registerSVGNamespace.
-void registerAnimationLayer() { }
 void registerSVGNamespace() { }
 
 } // namespace WebCore

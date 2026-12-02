@@ -43,6 +43,7 @@
 #include "CSSValue.h"
 #include "CSSValueKeywords.h"
 #include "CSSValuePool.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentQuirks.h"
 #include "Element.h"
 #include "ElementRareData.h"
@@ -2618,7 +2619,7 @@ void KeyframeEffect::scheduleAssociatedAcceleratedEffectStackUpdate(const std::o
     if (!document()->hasHost())
         return;
 
-    CheckedPtr timelinesController = document()->timelinesController();
+    CheckedPtr timelinesController = DocumentAnimationExtension::timelinesController(*document());
     // The timelines controller may not exist if the effect's document never had a
     // DocumentTimeline created, which can happen when elements move between documents.
     if (!timelinesController)

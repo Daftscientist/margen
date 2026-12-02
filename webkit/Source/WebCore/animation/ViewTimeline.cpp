@@ -32,6 +32,7 @@
 #include "CSSPropertyParserConsumer+Timeline.h"
 #include "CSSValuePair.h"
 #include "Document.h"
+#include "DocumentAnimationExtension.h"
 #include "Element.h"
 #include "FloatQuad.h"
 #include "LegacyRenderSVGModelObject.h"
@@ -203,13 +204,13 @@ void ViewTimeline::setSubject(const Styleable& styleable)
 
     removeTimelineFromDocument(protect(previousSubject.get()));
 
-    protect(styleable.element.document())->ensureTimelinesController().addTimeline(*this);
+    DocumentAnimationExtension::ensureTimelinesController(protect(styleable.element.document())).addTimeline(*this);
 }
 
 AnimationTimelinesController* ViewTimeline::controller() const
 {
     if (auto subject = m_subject.styleable())
-        return &protect(subject->element.document())->ensureTimelinesController();
+        return &DocumentAnimationExtension::ensureTimelinesController(protect(subject->element.document()));
     return nullptr;
 }
 

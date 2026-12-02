@@ -28,6 +28,7 @@
 
 #include "CSSAnimation.h"
 #include "CSSTransition.h"
+#include "DocumentAnimationExtension.h"
 #include "DocumentTimeline.h"
 #include "Element.h"
 #include "EventNames.h"
@@ -110,7 +111,7 @@ void StyleOriginatedAnimation::initialize(const Style::ComputedStyle* oldStyle, 
 
     Ref effect = KeyframeEffect::create(Ref { *m_owningElement }, m_owningPseudoElementIdentifier);
     setEffect(effect.copyRef());
-    setTimeline(&protect(m_owningElement)->document().timeline());
+    setTimeline(&DocumentAnimationExtension::timeline(protect(m_owningElement)->document()));
     effect->computeStyleOriginatedAnimationBlendingKeyframes(oldStyle, newStyle, resolutionContext);
     syncPropertiesWithBackingAnimation();
     if (backingAnimationPlayState() == AnimationPlayState::Running)
