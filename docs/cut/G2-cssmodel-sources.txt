@@ -1369,17 +1369,17 @@ style/values/will-change/StyleWillChange.h
 # style/selectors/SelectorFilter.h
 
 # ---- not cssmodel: evaluation (style)
-# css/MediaQueryMatcher.cpp
-# css/MediaQueryMatcher.h
+# style/query/MediaQueryMatcher.cpp
+# style/query/MediaQueryMatcher.h
 # css/ResourceRequester.cpp
 # css/ResourceRequester.h
 # css/StyleEnvironment.h
-# css/parser/SizesAttributeParser.cpp
-# css/parser/SizesAttributeParser.h
-# css/query/GenericMediaQueryEvaluator.cpp
-# css/query/GenericMediaQueryEvaluator.h
-# css/query/MediaQueryEvaluator.cpp
-# css/query/MediaQueryEvaluator.h
+# style/query/SizesAttributeParser.cpp
+# style/query/SizesAttributeParser.h
+# style/query/GenericMediaQueryEvaluator.cpp
+# style/query/GenericMediaQueryEvaluator.h
+# style/query/MediaQueryEvaluator.cpp
+# style/query/MediaQueryEvaluator.h
 
 # ---- not cssmodel: generator fixtures
 # css/scripts/test/TestCSSPropertiesResults/CSSPropertyInitialValuesGeneratedInlines.h

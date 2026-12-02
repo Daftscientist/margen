@@ -236,7 +236,7 @@ css/ImmutableStyleProperties.cpp
 css/MediaList.cpp
 css/MediaQueryList.cpp
 css/MediaQueryListEvent.cpp
-css/MediaQueryMatcher.cpp @cost:3
+style/query/MediaQueryMatcher.cpp @cost:3
 css/MediaQueryParserContext.cpp
 css/MutableStyleProperties.cpp
 css/PropertySetCSSDescriptors.cpp
@@ -332,14 +332,14 @@ css/parser/CSSTokenizerInputStream.cpp
 css/parser/CSSSubstitutionParser.cpp
 css/parser/MediaQueryBlockWatcher.cpp
 css/parser/MutableCSSSelector.cpp
-css/parser/SizesAttributeParser.cpp @header:RenderStyleGetters
+style/query/SizesAttributeParser.cpp @header:RenderStyleGetters
 css/query/ContainerQuery.cpp
 css/query/ContainerQueryFeatures.cpp @header:RenderStyleGetters
 css/query/ContainerQueryParser.cpp
-css/query/GenericMediaQueryEvaluator.cpp
+style/query/GenericMediaQueryEvaluator.cpp
 css/query/GenericMediaQueryParser.cpp
 css/query/GenericMediaQuerySerialization.cpp
-css/query/MediaQueryEvaluator.cpp
+style/query/MediaQueryEvaluator.cpp
 css/query/MediaQueryFeatures.cpp @header:RenderStyleGetters
 css/query/MediaQueryParser.cpp
 css/typedom/CSSOMKeywordValue.cpp
