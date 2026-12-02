@@ -3,7 +3,9 @@
 #include "config.h"
 #include "AccessibilityRuntimeHostImpl.h"
 
+#if USE(ATSPI)
 #include "AccessibilityRootAtspi.h"
+#endif
 #include "Chrome.h"
 #include "ChromeClient.h"
 #include "Document.h"

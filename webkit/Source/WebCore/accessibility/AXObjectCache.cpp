@@ -102,7 +102,6 @@
 #include "InlineIteratorLogicalOrderTraversal.h"
 #include "InlineRunAndOffset.h"
 #include "LocalFrame.h"
-#include "LocalFrameInlines.h"
 #include "Logging.h"
 #include "Page.h"
 #include "ProgressTracker.h"
