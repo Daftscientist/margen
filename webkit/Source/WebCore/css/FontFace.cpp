@@ -28,13 +28,22 @@
 
 #include "CSSFontFaceSource.h"
 #include "CSSFontSelector.h"
+#include "CSSParserContext.h"
 #include "CSSPropertyParserConsumer+Font.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
+#include "Document.h"
 #include "StyleKeyword+Mappings.h"
 #include "TrustedFonts.h"
 
 namespace WebCore {
+
+static CSSParserContext fontDescriptorParserContext(ScriptExecutionContext& context)
+{
+    auto* document = dynamicDowncast<Document>(context);
+    return CSSParserContext { document && document->inQuirksMode() ? HTMLQuirksMode : HTMLStandardMode };
+}
+
 
 void FontFace::setErrorState()
 {
@@ -53,7 +62,11 @@ Ref<FontFace> FontFace::create(ScriptExecutionContext& context, const AtomString
         return result;
     }
 
-    auto sourceValue = CSSPropertyParserHelpers::parseFontFaceSrc(source, context);
+    auto sourceValue = [&] {
+        RefPtr document = dynamicDowncast<Document>(context);
+        auto parserContext = document ? document->cssParserContext() : CSSParserContext { HTMLStandardMode };
+        return CSSPropertyParserHelpers::parseFontFaceSrc(source, parserContext, [&]() -> CSSValuePool& { return context.cssValuePool(); });
+    }();
     if (!sourceValue) {
         result->setErrorState();
         return result;
@@ -151,7 +164,7 @@ ExceptionOr<void> FontFace::setFamily(ScriptExecutionContext& context, const Ato
 
 ExceptionOr<void> FontFace::setStyle(ScriptExecutionContext& context, const String& style)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceFontStyle(style, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceFontStyle(style, fontDescriptorParserContext(context), [&]() -> CSSValuePool& { return context.cssValuePool(); })) {
         protect(m_backing)->setStyle(*value);
         return { };
     }
@@ -160,7 +173,7 @@ ExceptionOr<void> FontFace::setStyle(ScriptExecutionContext& context, const Stri
 
 ExceptionOr<void> FontFace::setWeight(ScriptExecutionContext& context, const String& weight)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceFontWeight(weight, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceFontWeight(weight, fontDescriptorParserContext(context), [&]() -> CSSValuePool& { return context.cssValuePool(); })) {
         protect(m_backing)->setWeight(*value);
         return { };
     }
@@ -169,7 +182,7 @@ ExceptionOr<void> FontFace::setWeight(ScriptExecutionContext& context, const Str
 
 ExceptionOr<void> FontFace::setWidth(ScriptExecutionContext& context, const String& width)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceFontWidth(width, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceFontWidth(width, fontDescriptorParserContext(context), [&]() -> CSSValuePool& { return context.cssValuePool(); })) {
         protect(m_backing)->setWidth(*value);
         return { };
     }
@@ -178,7 +191,7 @@ ExceptionOr<void> FontFace::setWidth(ScriptExecutionContext& context, const Stri
 
 ExceptionOr<void> FontFace::setUnicodeRange(ScriptExecutionContext& context, const String& unicodeRange)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceUnicodeRange(unicodeRange, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceUnicodeRange(unicodeRange, fontDescriptorParserContext(context))) {
         protect(m_backing)->setUnicodeRange(*value);
         return { };
     }
@@ -187,7 +200,7 @@ ExceptionOr<void> FontFace::setUnicodeRange(ScriptExecutionContext& context, con
 
 ExceptionOr<void> FontFace::setFeatureSettings(ScriptExecutionContext& context, const String& featureSettings)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceFeatureSettings(featureSettings, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceFeatureSettings(featureSettings, fontDescriptorParserContext(context), [&]() -> CSSValuePool& { return context.cssValuePool(); })) {
         protect(m_backing)->setFeatureSettings(*value);
         return { };
     }
@@ -196,7 +209,7 @@ ExceptionOr<void> FontFace::setFeatureSettings(ScriptExecutionContext& context, 
 
 ExceptionOr<void> FontFace::setDisplay(ScriptExecutionContext& context, const String& display)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceDisplay(display, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceDisplay(display, fontDescriptorParserContext(context))) {
         protect(m_backing)->setDisplay(*value);
         return { };
     }
@@ -205,7 +218,7 @@ ExceptionOr<void> FontFace::setDisplay(ScriptExecutionContext& context, const St
 
 ExceptionOr<void> FontFace::setSizeAdjust(ScriptExecutionContext& context, const String& sizeAdjust)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceSizeAdjust(sizeAdjust, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceSizeAdjust(sizeAdjust, fontDescriptorParserContext(context), [&]() -> CSSValuePool& { return context.cssValuePool(); })) {
         protect(m_backing)->setSizeAdjust(*value);
         return { };
     }
@@ -214,7 +227,7 @@ ExceptionOr<void> FontFace::setSizeAdjust(ScriptExecutionContext& context, const
 
 ExceptionOr<void> FontFace::setAscentOverride(ScriptExecutionContext& context, const String& ascentOverride)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceAscentOverride(ascentOverride, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceAscentOverride(ascentOverride, fontDescriptorParserContext(context), [&]() -> CSSValuePool& { return context.cssValuePool(); })) {
         protect(m_backing)->setAscentOverride(*value);
         return { };
     }
@@ -223,7 +236,7 @@ ExceptionOr<void> FontFace::setAscentOverride(ScriptExecutionContext& context, c
 
 ExceptionOr<void> FontFace::setDescentOverride(ScriptExecutionContext& context, const String& descentOverride)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceDescentOverride(descentOverride, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceDescentOverride(descentOverride, fontDescriptorParserContext(context), [&]() -> CSSValuePool& { return context.cssValuePool(); })) {
         protect(m_backing)->setDescentOverride(*value);
         return { };
     }
@@ -232,7 +245,7 @@ ExceptionOr<void> FontFace::setDescentOverride(ScriptExecutionContext& context, 
 
 ExceptionOr<void> FontFace::setLineGapOverride(ScriptExecutionContext& context, const String& lineGapOverride)
 {
-    if (auto value = CSSPropertyParserHelpers::parseFontFaceLineGapOverride(lineGapOverride, context)) {
+    if (auto value = CSSPropertyParserHelpers::parseFontFaceLineGapOverride(lineGapOverride, fontDescriptorParserContext(context), [&]() -> CSSValuePool& { return context.cssValuePool(); })) {
         protect(m_backing)->setLineGapOverride(*value);
         return { };
     }

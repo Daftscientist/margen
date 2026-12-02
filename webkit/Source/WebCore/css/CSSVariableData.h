@@ -36,7 +36,8 @@
 namespace WebCore {
 
 namespace Style {
-enum class IsAttrTainted : bool;
+// Attr-taint is parser metadata, shared with computed custom properties.
+enum class IsAttrTainted : bool { No, Yes };
 }
 
 DECLARE_ALLOCATOR_WITH_HEAP_IDENTIFIER(CSSVariableData);

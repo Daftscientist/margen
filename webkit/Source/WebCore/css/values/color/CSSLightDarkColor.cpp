@@ -31,8 +31,6 @@
 #include "CSSPrimitiveNumericTypes+CSSValueVisitation.h"
 #include "CSSPrimitiveNumericTypes+ComputedStyleDependencies.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
-#include "Document.h"
-#include "StyleBuilderState.h"
 
 namespace WebCore {
 namespace CSS {

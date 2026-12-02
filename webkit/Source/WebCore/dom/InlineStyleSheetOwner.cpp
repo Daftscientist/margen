@@ -21,6 +21,7 @@
 #include "config.h"
 #include "InlineStyleSheetOwner.h"
 
+#include "CSSParserContextForDocument.h"
 #include "CommonAtomStrings.h"
 #include "ContentSecurityPolicy.h"
 #include "ElementInlines.h"
@@ -45,7 +46,7 @@ static CSSParserContext parserContextForElement(const Element& element)
     // User agent shadow trees can't contain document-relative URLs. Use blank URL as base allowing cross-document sharing.
     auto& baseURL = shadowRoot && shadowRoot->mode() == ShadowRootMode::UserAgent ? aboutBlankURL() : element.document().baseURL();
 
-    CSSParserContext result = CSSParserContext { element.document(), baseURL, protect(element.document())->characterSetWithUTF8Fallback() };
+    CSSParserContext result = makeCSSParserContext(element.document(), baseURL, protect(element.document())->characterSetWithUTF8Fallback());
     if (shadowRoot && shadowRoot->mode() == ShadowRootMode::UserAgent)
         result.setUASheetMode();
     return result;

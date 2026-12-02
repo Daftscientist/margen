@@ -26,6 +26,7 @@
 #include "HTMLLinkElement.h"
 
 #include "Attribute.h"
+#include "CSSParserContextForDocument.h"
 #include "CachedCSSStyleSheet.h"
 #include "CachedResource.h"
 #include "CachedResourceRequest.h"
@@ -582,7 +583,7 @@ void HTMLLinkElement::setCSSStyleSheet(const String& href, const URL& baseURL, A
         return;
     }
 
-    CSSParserContext parserContext(document.get(), baseURL, charset);
+    auto parserContext = makeCSSParserContext(document.get(), baseURL, charset);
     auto cachePolicy = host->subresourceCachePolicy(baseURL);
 
     if (auto restoredSheet = host->restoreParsedStyleSheet(*const_cast<CachedCSSStyleSheet*>(cachedStyleSheet), parserContext, cachePolicy)) {

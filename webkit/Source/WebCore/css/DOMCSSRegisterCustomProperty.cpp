@@ -35,6 +35,7 @@
 #include "Document.h"
 #include "ExceptionOr.h"
 #include "StyleBuilder.h"
+#include "StyleCustomProperty.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"

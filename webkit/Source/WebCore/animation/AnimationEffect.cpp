@@ -32,6 +32,7 @@
 #include "CSSParserContext.h"
 #include "CSSPropertyParserConsumer+Easing.h"
 #include "CommonAtomStrings.h"
+#include "Document.h"
 #include "FillMode.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptExecutionContext.h"
@@ -204,7 +205,7 @@ ExceptionOr<void> AnimationEffect::updateTiming(Document& document, const Option
 
     // 4. If the easing member of input is present but cannot be parsed using the <timing-function> production [CSS-EASING-1], throw a TypeError and abort this procedure.
     if (!timing.easing.isNull()) {
-        CSSParserContext parsingContext(document);
+        CSSParserContext parsingContext(document.cssParserContext());
         // FIXME: Determine the how calc() and relative units should be resolved and switch to the non-deprecated parsing function.
         auto timingFunctionResult = CSSPropertyParserHelpers::parseEasingFunctionDeprecated(timing.easing, parsingContext);
         if (!timingFunctionResult)
