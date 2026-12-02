@@ -25,6 +25,7 @@
 
 #pragma once
 #include <WebCore/AXNotificationSink.h>
+#include "AccessibilityLayer.h"
 #include <WebCore/EditableRootWalk.h>
 
 #include <WebCore/AXAnnouncementTypes.h>
@@ -375,7 +376,7 @@ public:
 
     void remove(RenderObject&) final;
     void remove(Node&) final;
-    void remove(Widget&);
+    void remove(Widget&) final;
     void remove(std::optional<AXID> axID)
     {
         if (axID)
@@ -400,7 +401,7 @@ private:
 #endif
 
 public:
-    void onPageActivityStateChange(OptionSet<ActivityState>);
+    void onPageActivityStateChange(OptionSet<ActivityState>) final;
     void setPageActivityState(OptionSet<ActivityState> state) { m_pageActivityState = state; }
     OptionSet<ActivityState> pageActivityState() const { return m_pageActivityState; }
 
@@ -416,7 +417,7 @@ public:
     void childrenChanged(RenderObject&, RenderObject* newChild = nullptr) final;
     void childrenChanged(AccessibilityObject*);
     void onDetailsSummarySlotChange(const HTMLDetailsElement&) final;
-    void onDragElementChanged(Element* oldElement, Element* newElement);
+    void onDragElementChanged(Element* oldElement, Element* newElement) final;
     void onDraggingStarted(Element&);
     void onDraggingEnded(Element&);
     void onDraggingEnteredDropZone(Element&);
@@ -425,12 +426,12 @@ public:
     void onEventListenerAdded(Node&, const AtomString& eventType) final;
     void onEventListenerRemoved(Node&, const AtomString& eventType) final;
     void onFocusChange(Element* oldElement, Element* newElement) final;
-    void onFrameSelectionFocusedOrActiveStateChanged(Document&);
+    void onFrameSelectionFocusedOrActiveStateChanged(Document&) final;
     void onInertOrVisibilityChange(RenderElement&) final;
     void onPopoverToggle(const HTMLElement&) final;
     void onRadioGroupMembershipChanged(HTMLElement&) final;
-    void onRemoteFrameGainedFocus(RemoteFrame&);
-    void onScrollbarFrameRectChange(const Scrollbar&);
+    void onRemoteFrameGainedFocus(RemoteFrame&) final;
+    void onScrollbarFrameRectChange(const Scrollbar&) final;
     void onSelectedOptionChanged(Element&) final;
     void onSelectedOptionChanged(HTMLSelectElement&, int optionIndex) final;
     void onSelectedTextChanged(const VisiblePositionRange&, AccessibilityObject* = nullptr);
@@ -438,8 +439,8 @@ public:
     void onStyleChange(Element&, OptionSet<Style::Change>, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle* newStyle) final;
     void onStyleChange(RenderText&, Style::Difference, const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle) final;
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    void onAccessibilityPaintStarted();
-    void onAccessibilityPaintFinished();
+    void onAccessibilityPaintStarted() final;
+    void onAccessibilityPaintFinished() final;
     // Returns true if the font changes, requiring all descendants to update the Font property.
     bool onFontChange(Element&, const Style::ComputedStyle*, const Style::ComputedStyle*);
     // Returns true if the text color changes, requiring all descendants to update the TextColor property.
@@ -448,9 +449,9 @@ public:
     void onTextSecurityChanged(HTMLInputElement&) final;
     void onTitleChange(Document&) final;
     void onValidityChange(Element&) final;
-    void onTextCompositionChange(Node&, CompositionState, bool, const String&, size_t, bool);
+    void onTextCompositionChange(Node&, CompositionState, bool, const String&, size_t, bool) final;
     void onWidgetVisibilityChanged(RenderWidget&) final;
-    void onPostRenderingUpdate();
+    void onPostRenderingUpdate() final;
     void valueChanged(Element&) final;
     void checkedStateChanged(Element&) final;
     void autofillTypeChanged(HTMLInputElement&) final;
@@ -477,13 +478,32 @@ public:
     void loadingFinished() { updateLoadingProgress(1); }
     double loadingProgress() const { return m_loadingProgress; }
 
+    // G7 P0A: AXNotificationSink operations that forward to the methods above and below (design S2, S4).
+    void onPageLoadProgress(double estimatedProgress) final { updateLoadingProgress(estimatedProgress); }
+    void onPageLoadComplete() final { loadingFinished(); }
+    void onDragEvent(Element&, const AtomString& eventType) final;
+    void postTextStateChange(const Position&, const AXTextStateChangeIntent&, const VisibleSelection&) final;
+    void postTextStateChange(Node*, AXTextEditType, const String&, const VisiblePosition&) final;
+    void postTextReplacement(Node*, AXTextEditType deletionType, const String& deletedText, AXTextEditType insertionType, const String& insertedText, const VisiblePosition&) final;
+    void postTextReplacement(const AXTextReplacement&, const String& insertedText) final;
+#if !ENABLE(ACCESSIBILITY_ISOLATED_TREE)
+    void onAccessibilityPaintStarted() final { }
+    void onAccessibilityPaintFinished() final { }
+    void scheduleObjectRegionsUpdate(bool = false) final { }
+#endif
+    // The interaction runtime this cache reaches (G7 S3). Set by AXAccessibilityLayer::createSink; null for a cache built directly.
+    AccessibilityRuntimeHost* runtimeHost() const { return m_runtimeHost.get(); }
+    void setRuntimeHost(AccessibilityRuntimeHost& host) { m_runtimeHost = &host; }
+    // The construction PageRuntimeServicesProvider::createAXSink performed, plus the runtime host (G7 S1). Null when accessibility is off or the document has no frame.
+    static std::unique_ptr<AXObjectCache> create(Document&, AccessibilityRuntimeHost&);
+
     void onTopDocumentLoaded(RenderObject&);
     void onNonTopDocumentLoaded(RenderObject&);
     void handlePageEditibilityChanged(Document&) final;
-    void onAutocorrectionOccured(Element&);
+    void onAutocorrectionOccured(Element&) final;
     void onEditableTextValueChanged(Node&) final;
-    void onDocumentInitialFocus(Node&);
-    void onLayoutComplete(RenderObject&);
+    void onDocumentInitialFocus(Node&) final;
+    void onLayoutComplete(RenderObject&) final;
 
     struct AttributeChange {
         WeakPtr<Element, WeakPtrImplWithEventTargetData> element { nullptr };
@@ -513,8 +533,8 @@ public:
     void deferModalChange(Element&);
     void deferMenuListValueChange(Element*);
     void deferElementAddedOrRemoved(Element*);
-    void NODELETE handleScrolledToAnchor(const Node& anchorNode);
-    void onScrollbarUpdate(ScrollView&);
+    void NODELETE handleScrolledToAnchor(const Node& anchorNode) final;
+    void onScrollbarUpdate(ScrollView&) final;
     void onRemoteFrameInitialized(AXRemoteFrame&);
 
     bool isRetrievingCurrentModalNode() { return m_isRetrievingCurrentModalNode; }
@@ -671,7 +691,7 @@ public:
     // Requests clients to announce to the user the given message in the way they deem appropriate.
     WEBCORE_EXPORT void announce(const String&);
 
-    void NODELETE setTextSelectionIntent(const AXTextStateChangeIntent&);
+    void NODELETE setTextSelectionIntent(const AXTextStateChangeIntent&) final;
     void NODELETE setIsSynchronizingSelection(bool);
 
     // While non-std::nullopt, a focus change onto the given element will not be surfaced to assistive
@@ -690,9 +710,9 @@ public:
     WEBCORE_EXPORT unsigned liveRegionSnapshotBuildCount() const;
     WEBCORE_EXPORT void resetLiveRegionSnapshotBuildCount();
 
-    void frameLoadingEventNotification(LocalFrame*, AXLoadingEvent);
+    void frameLoadingEventNotification(LocalFrame*, AXLoadingEvent) final;
 
-    void prepareForDocumentDestruction(const Document&);
+    void prepareForDocumentDestruction(const Document&) final;
 
     void startCachingComputedObjectAttributesUntilTreeMutates();
     void stopCachingComputedObjectAttributes();
@@ -758,7 +778,7 @@ public:
 
     static ASCIILiteral notificationPlatformName(AXNotification);
 
-    WEBCORE_EXPORT AXTreeData treeData(std::optional<OptionSet<AXStreamOptions>> = std::nullopt);
+    WEBCORE_EXPORT AXTreeData treeData(std::optional<OptionSet<AXStreamOptions>> = std::nullopt) final;
 
     enum class UpdateRelations : bool { No, Yes };
     // Returns the IDs of the objects that relate to the given object with the specified relationship.
@@ -788,7 +808,7 @@ public:
 #endif
 
 #if ENABLE(ACCESSIBILITY_ISOLATED_TREE)
-    inline void scheduleObjectRegionsUpdate(bool scheduleImmediately = false);
+    inline void scheduleObjectRegionsUpdate(bool scheduleImmediately = false) final;
     inline void willUpdateObjectRegions() final;
     static bool isIsolatedTreeEnabled() { return accessibilityMode() == AccessibilityMode::AXThread; }
     WEBCORE_EXPORT static void initializeAXThreadIfNeeded();
@@ -1001,6 +1021,7 @@ private:
     Ref<AccessibilityNodeObject> createFromNode(Node&);
 
     const WeakPtr<Document, WeakPtrImplWithEventTargetData> m_document;
+    CheckedPtr<AccessibilityRuntimeHost> m_runtimeHost;
     const FrameIdentifier m_frameID; // constant for object's lifetime.
 #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     std::optional<AXFrameGeometry> m_frameGeometry;

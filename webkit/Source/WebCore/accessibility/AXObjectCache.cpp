@@ -41,6 +41,7 @@
 #include "AXNotifications.h"
 #include "AXObjectCacheInlines.h"
 #include "AXRemoteFrame.h"
+#include "AXTextChange.h"
 #include "AXTextMarker.h"
 #include "AXTreeStoreInlines.h"
 #include "AXUtilities.h"
@@ -101,6 +102,7 @@
 #include "InlineIteratorLogicalOrderTraversal.h"
 #include "InlineRunAndOffset.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h"
 #include "Logging.h"
 #include "Page.h"
 #include "ProgressTracker.h"
@@ -7003,6 +7005,62 @@ void AXObjectCache::objectBecameUnignored(const AccessibilityObject& object)
 #if !ENABLE(ACCESSIBILITY_ISOLATED_TREE) && !ENABLE(ACCESSIBILITY_LOCAL_FRAME)
     UNUSED_PARAM(object);
 #endif
+}
+
+std::unique_ptr<AXObjectCache> AXObjectCache::create(Document& document, AccessibilityRuntimeHost& host)
+{
+    if (!AXObjectCache::accessibilityEnabled() || !document.frame())
+        return nullptr;
+    auto cache = makeUnique<AXObjectCache>(*document.frame(), &document);
+    cache->setRuntimeHost(host);
+    return cache;
+}
+
+// G7 P0A: AXNotificationSink operations (design S2, S4). Each forwards to the method that the page runtime called directly before.
+
+void AXObjectCache::onDragEvent(Element& dragTarget, const AtomString& eventType)
+{
+    // The chain of EventHandler::dispatchDragEvent, in the same order.
+    auto& eventNames = WebCore::eventNames();
+    if (eventType == eventNames.dragstartEvent)
+        onDraggingStarted(dragTarget);
+    else if (eventType == eventNames.dragendEvent)
+        onDraggingEnded(dragTarget);
+    else if (eventType == eventNames.dragenterEvent)
+        onDraggingEnteredDropZone(dragTarget);
+    else if (eventType == eventNames.dragleaveEvent)
+        onDraggingExitedDropZone(dragTarget);
+    else if (eventType == eventNames.dropEvent)
+        onDraggingDropped(dragTarget);
+}
+
+void AXObjectCache::postTextStateChange(const Position& position, const AXTextStateChangeIntent& intent, const VisibleSelection& selection)
+{
+    postTextStateChangeNotification(position, intent, selection);
+}
+
+void AXObjectCache::postTextStateChange(Node* node, AXTextEditType type, const String& text, const VisiblePosition& position)
+{
+    postTextStateChangeNotification(node, type, text, position);
+}
+
+void AXObjectCache::postTextReplacement(Node* node, AXTextEditType deletionType, const String& deletedText, AXTextEditType insertionType, const String& insertedText, const VisiblePosition& position)
+{
+    postTextReplacementNotification(node, deletionType, deletedText, insertionType, insertedText, position);
+}
+
+void AXObjectCache::postTextReplacement(const AXTextReplacement& replacement, const String& insertedText)
+{
+    // The body of AccessibilityReplacedText::postTextStateChangeNotification, with the data captured by the editing model.
+    if (!AXObjectCache::accessibilityEnabled())
+        return;
+
+    VisiblePosition position = replacement.selection.start();
+    auto node = highestEditableRoot(position.deepEquivalent(), HasEditableAXRole);
+    if (replacement.replacedText.length())
+        postTextReplacementNotification(node.get(), AXTextEditType::Delete, replacement.replacedText, replacement.type, insertedText, position);
+    else
+        postTextStateChangeNotification(node.get(), replacement.type, insertedText, position);
 }
 
 } // namespace WebCore
