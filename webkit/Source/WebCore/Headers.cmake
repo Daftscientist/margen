@@ -1965,6 +1965,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleResolutionSession.h
     style/StyleScope.h
     style/StyleScopeIdentifier.h
+    style/StyleScopeInvalidationServices.h
     style/StyleScopeOrdinal.h
     style/StyleTheme.h
     style/StyleTreeResolver.h
@@ -2374,6 +2375,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/will-change/StyleWillChange.h
 
     stylecompose/G4StyleServices.h
+    stylecompose/StyleScopeInvalidationAdapter.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h
