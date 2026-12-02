@@ -23,7 +23,7 @@ namespace WebCore {
 class IntRect;
 class Document; class Element; class HTMLDetailsElement; class HTMLElement; class HTMLInputElement; class HTMLSelectElement;
 class HTMLSlotElement; class HTMLTextFormControlElement; class Node; class QualifiedName; class RenderBlockFlow;
-class RenderElement; class RenderObject; class RenderText; class RenderWidget; class Widget; struct AriaNotifyOptions;
+class RenderElement; class RenderObject; class RenderText; class RenderView; class RenderWidget; class Widget; struct AriaNotifyOptions;
 class TextControlClassifier;
 // G7 P0A: forward declarations for the pagerun-to-axtree operations below.
 class LocalFrame; class Position; class RemoteFrame; class Scrollbar; class ScrollView; class VisiblePosition; class VisibleSelection;
@@ -42,6 +42,15 @@ public:
     virtual ~AXNotificationSink() = default;
     static bool accessibilityEnabled();            // dom-level flag; AXObjectCache::enableAccessibility() sets it
     static void setAccessibilityEnabled(bool);
+    // G7 P0A (PR #28 finding 3): dom-level reads of the AX mode flags that pagerun consults today through AXObjectCache
+    // statics (EventHandler.cpp:4454/4462, Page.cpp and LocalFrameView.cpp isolated tree, TextCheckingHelper.cpp:619).
+    // AXObjectCache sets them where it sets its own state; callers switch to these in AXN1, AXN2 and LFV.
+    static bool accessibilityEnhancedUserInterfaceEnabled();   // AXObjectCache::setEnhancedUserInterfaceAccessibility sets it
+    static void setAccessibilityEnhancedUserInterfaceEnabled(bool);
+    static bool isIsolatedTreeEnabled();                       // true in AccessibilityMode::AXThread; attemptModeTransition sets it
+    static void setIsolatedTreeEnabled(bool);
+    static bool shouldSpellCheck();                            // true unless the platform AX layer clears it (the Mac override of AXObjectCache::shouldSpellCheck)
+    static void setShouldSpellCheck(bool);
     static bool isRelationAttribute(const QualifiedName&); // moved from AXObjectCache (pure attribute table)
 
     // tree and renderer lifecycle
@@ -125,6 +134,8 @@ public:
     virtual void onScrollbarFrameRectChange(const Scrollbar&) = 0;                              // LocalFrameView::scrollbarFrameRectChanged
     // page/DocumentPageRuntime.cpp
     virtual void prepareForDocumentDestruction(const Document&) = 0;                            // Document::willBeRemovedFromFrame
+    virtual void onTopDocumentLoaded(RenderView&) = 0;                                          // Document::implicitClose (DocumentPageRuntime.cpp, PLATFORM(COCOA/WIN/GTK))
+    virtual void onNonTopDocumentLoaded(RenderView&) = 0;                                       // same, for a document that is not the top document
     // loader/FrameLoader.cpp
     virtual void frameLoadingEventNotification(LocalFrame*, AXLoadingEvent) = 0;                // FrameLoader::prepareForLoadStart, checkLoadCompleteForThisFrame
     // editing/FrameSelection.cpp

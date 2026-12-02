@@ -276,6 +276,7 @@ static std::optional<AccessibilityMode> attemptModeTransition(AccessibilityMode 
 
     AXObjectCache::gAccessibilityMode.store(*resolvedMode, std::memory_order_relaxed);
     AXNotificationSink::setAccessibilityEnabled(!isAccessibilityModeOff(*resolvedMode));
+    AXNotificationSink::setIsolatedTreeEnabled(*resolvedMode == AccessibilityMode::AXThread);
 
     if (shouldSyncToOtherProcesses == ShouldSyncToOtherProcesses::Yes) {
         if (auto& callback = syncModeToOtherProcessesCallback())
@@ -351,6 +352,7 @@ std::optional<AccessibilityMode> AXObjectCache::transitionToAXThreadModeIfNeeded
         // because the test runner uses its own fake AX thread.
         gAccessibilityMode.store(previousMode, std::memory_order_relaxed);
         AXNotificationSink::setAccessibilityEnabled(!isAccessibilityModeOff(previousMode));
+        AXNotificationSink::setIsolatedTreeEnabled(previousMode == AccessibilityMode::AXThread);
         return std::nullopt;
     }
 
@@ -377,6 +379,7 @@ void AXObjectCache::setEnhancedUserInterfaceAccessibility(bool flag)
 {
     AX_ASSERT(isMainThread());
     gAccessibilityEnhancedUserInterfaceEnabled = flag;
+    AXNotificationSink::setAccessibilityEnhancedUserInterfaceEnabled(flag);
 #if PLATFORM(MAC)
     if (flag)
         enableAccessibility();
@@ -1650,6 +1653,16 @@ void AXObjectCache::onNonTopDocumentLoaded(RenderObject& renderer)
     // AXLoadComplete can only be posted on the top document, so if it's a document
     // in an iframe that just finished loading, post AXLayoutComplete instead.
     postDeferredNotification(renderer, AXNotification::LayoutComplete);
+}
+
+void AXObjectCache::onTopDocumentLoaded(RenderView& renderView)
+{
+    onTopDocumentLoaded(static_cast<RenderObject&>(renderView));
+}
+
+void AXObjectCache::onNonTopDocumentLoaded(RenderView& renderView)
+{
+    onNonTopDocumentLoaded(static_cast<RenderObject&>(renderView));
 }
 
 void AXObjectCache::onAutocorrectionOccured(Element& element)

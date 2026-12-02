@@ -499,6 +499,8 @@ public:
 
     void onTopDocumentLoaded(RenderObject&);
     void onNonTopDocumentLoaded(RenderObject&);
+    void onTopDocumentLoaded(RenderView&) final;
+    void onNonTopDocumentLoaded(RenderView&) final;
     void handlePageEditibilityChanged(Document&) final;
     void onAutocorrectionOccured(Element&) final;
     void onEditableTextValueChanged(Node&) final;
