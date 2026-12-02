@@ -27,6 +27,7 @@
 #include <WebCore/CSSCalcTree.h>
 #include <WebCore/CSSValueKeywords.h>
 #include <WebCore/LayoutRange.h>
+#include <WebCore/PositionTryOrder.h>
 #include <WebCore/StyleResolutionSession.h>
 #include <WebCore/Styleable.h>
 
