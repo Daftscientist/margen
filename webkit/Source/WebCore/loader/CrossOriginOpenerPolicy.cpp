@@ -26,15 +26,8 @@
 #include "config.h"
 #include "CrossOriginOpenerPolicy.h"
 
-#include "ContentSecurityPolicy.h"
-#include "CrossOriginEmbedderPolicy.h"
-#include "FormData.h"
 #include "HTTPHeaderNames.h"
-#include "NavigationRequester.h"
-#include "RFC8941.h"
 #include "ResourceResponse.h"
-#include "ScriptExecutionContext.h"
-#include "SecurityPolicy.h"
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {
@@ -53,140 +46,6 @@ static ASCIILiteral crossOriginOpenerPolicyToString(const CrossOriginOpenerPolic
         break;
     }
     return "unsafe-none"_s;
-}
-
-// https://html.spec.whatwg.org/multipage/origin.html#matching-coop
-static bool matchingCOOP(CrossOriginOpenerPolicyValue activeDocumentCOOPValue, const SecurityOrigin& activeDocumentNavigationOrigin, CrossOriginOpenerPolicyValue responseCOOPValue, const SecurityOrigin& responseOrigin)
-{
-    if (activeDocumentCOOPValue == CrossOriginOpenerPolicyValue::UnsafeNone && responseCOOPValue == CrossOriginOpenerPolicyValue::UnsafeNone)
-        return true;
-    if (activeDocumentCOOPValue == CrossOriginOpenerPolicyValue::UnsafeNone || responseCOOPValue == CrossOriginOpenerPolicyValue::UnsafeNone)
-        return false;
-    if (responseCOOPValue == CrossOriginOpenerPolicyValue::NoopenerAllowPopups)
-        return false;
-    if (activeDocumentCOOPValue == responseCOOPValue && activeDocumentNavigationOrigin.isSameOriginAs(responseOrigin))
-        return true;
-    return false;
-}
-
-// https://html.spec.whatwg.org/multipage/origin.html#check-browsing-context-group-switch-coop-value-popup
-static bool coopValuesRequireBrowsingContextGroupSwitchForPopup(CrossOriginOpenerPolicyValue activeDocumentCOOPValue, const SecurityOrigin& activeDocumentNavigationOrigin, CrossOriginOpenerPolicyValue responseCOOPValue, const SecurityOrigin& responseOrigin)
-{
-    if (responseCOOPValue == CrossOriginOpenerPolicyValue::NoopenerAllowPopups)
-        return true;
-
-    if ((activeDocumentCOOPValue == CrossOriginOpenerPolicyValue::SameOriginAllowPopups || activeDocumentCOOPValue == CrossOriginOpenerPolicyValue::NoopenerAllowPopups) && responseCOOPValue == CrossOriginOpenerPolicyValue::UnsafeNone)
-        return false;
-
-    if (matchingCOOP(activeDocumentCOOPValue, activeDocumentNavigationOrigin, responseCOOPValue, responseOrigin))
-        return false;
-
-    return true;
-}
-
-// https://html.spec.whatwg.org/multipage/origin.html#check-browsing-context-group-switch-coop-value
-bool coopValuesRequireBrowsingContextGroupSwitch(IsInitialAboutBlank isInitialAboutBlank, CrossOriginOpenerPolicyValue activeDocumentCOOPValue, const SecurityOrigin& activeDocumentNavigationOrigin, CrossOriginOpenerPolicyValue responseCOOPValue, const SecurityOrigin& responseOrigin)
-{
-    if (isInitialAboutBlank == IsInitialAboutBlank::Yes)
-        return coopValuesRequireBrowsingContextGroupSwitchForPopup(activeDocumentCOOPValue, activeDocumentNavigationOrigin, responseCOOPValue, responseOrigin);
-
-    if (matchingCOOP(activeDocumentCOOPValue, activeDocumentNavigationOrigin, responseCOOPValue, responseOrigin))
-        return false;
-
-    return true;
-}
-
-// https://html.spec.whatwg.org/multipage/origin.html#check-bcg-switch-navigation-report-only
-static bool checkIfEnforcingReportOnlyCOOPWouldRequireBrowsingContextGroupSwitch(IsInitialAboutBlank isInitialAboutBlank, const CrossOriginOpenerPolicy& activeDocumentCOOP, const SecurityOrigin& activeDocumentNavigationOrigin, const CrossOriginOpenerPolicy& responseCOOP, const SecurityOrigin& responseOrigin)
-{
-    if (!coopValuesRequireBrowsingContextGroupSwitch(isInitialAboutBlank, activeDocumentCOOP.reportOnlyValue, activeDocumentNavigationOrigin, responseCOOP.reportOnlyValue, responseOrigin))
-        return false;
-
-    if (coopValuesRequireBrowsingContextGroupSwitch(isInitialAboutBlank, activeDocumentCOOP.reportOnlyValue, activeDocumentNavigationOrigin, responseCOOP.value, responseOrigin))
-        return true;
-
-    if (coopValuesRequireBrowsingContextGroupSwitch(isInitialAboutBlank, activeDocumentCOOP.value, activeDocumentNavigationOrigin, responseCOOP.reportOnlyValue, responseOrigin))
-        return true;
-
-    return false;
-}
-
-static std::pair<Ref<SecurityOrigin>, CrossOriginOpenerPolicy> computeResponseOriginAndCOOP(const ResourceResponse& response, const std::optional<NavigationRequester>& requester, ContentSecurityPolicy* responseCSP)
-{
-    // Non-initial empty documents (about:blank) should inherit their cross-origin-opener-policy from the navigation's initiator top level document,
-    // if the initiator and its top level document are same-origin, or default (unsafe-none) otherwise.
-    // https://github.com/whatwg/html/issues/6913
-    if (SecurityPolicy::shouldInheritSecurityOriginFromOwner(response.url()) && requester)
-        return { requester->securityOrigin, Ref { requester->securityOrigin }->isSameOriginAs(requester->topOrigin) ? requester->policyContainer.crossOriginOpenerPolicy : CrossOriginOpenerPolicy { } };
-
-    // If the HTTP response contains a CSP header, it may set sandbox flags, which would cause the origin to become opaque.
-    auto responseOrigin = responseCSP && !responseCSP->sandboxFlags().isEmpty() ? SecurityOrigin::createOpaque() : SecurityOrigin::create(response.url());
-    return { WTF::move(responseOrigin), obtainCrossOriginOpenerPolicy(response) };
-}
-
-// https://html.spec.whatwg.org/multipage/origin.html#coop-enforce
-static CrossOriginOpenerPolicyEnforcementResult enforceResponseCrossOriginOpenerPolicy(const CrossOriginOpenerPolicyEnforcementResult& currentCoopEnforcementResult, const URL& responseURL, SecurityOrigin& responseOrigin, const CrossOriginOpenerPolicy& responseCOOP, bool isDisplayingInitialEmptyDocument)
-{
-    CrossOriginOpenerPolicyEnforcementResult newCOOPEnforcementResult = {
-        responseURL,
-        responseOrigin,
-        responseCOOP,
-        true /* isCurrentContextNavigationSource */,
-        currentCoopEnforcementResult.needsBrowsingContextGroupSwitch,
-        currentCoopEnforcementResult.needsBrowsingContextGroupSwitchDueToReportOnly
-    };
-
-    if (coopValuesRequireBrowsingContextGroupSwitch(isDisplayingInitialEmptyDocument ? IsInitialAboutBlank::Yes : IsInitialAboutBlank::No, currentCoopEnforcementResult.crossOriginOpenerPolicy.value, currentCoopEnforcementResult.currentOrigin, responseCOOP.value, responseOrigin)) {
-        newCOOPEnforcementResult.needsBrowsingContextGroupSwitch = true;
-    }
-
-    if (checkIfEnforcingReportOnlyCOOPWouldRequireBrowsingContextGroupSwitch(isDisplayingInitialEmptyDocument ? IsInitialAboutBlank::Yes : IsInitialAboutBlank::No, currentCoopEnforcementResult.crossOriginOpenerPolicy, currentCoopEnforcementResult.currentOrigin, responseCOOP, responseOrigin)) {
-        newCOOPEnforcementResult.needsBrowsingContextGroupSwitchDueToReportOnly = true;
-    }
-
-    return newCOOPEnforcementResult;
-}
-
-// https://html.spec.whatwg.org/multipage/origin.html#obtain-coop
-CrossOriginOpenerPolicy obtainCrossOriginOpenerPolicy(const ResourceResponse& response)
-{
-    std::optional<CrossOriginEmbedderPolicy> coep;
-    auto ensureCOEP = [&coep, &response]() -> CrossOriginEmbedderPolicy& {
-        if (!coep)
-            coep = obtainCrossOriginEmbedderPolicy(response, nullptr);
-        return *coep;
-    };
-    auto parseCOOP = [&response, &ensureCOEP](HTTPHeaderName headerName, auto& value, auto& reportingEndpoint) {
-        auto coopParsingResult = RFC8941::parseItemStructuredFieldValue(response.httpHeaderField(headerName));
-        if (!coopParsingResult)
-            return;
-
-        auto* policyString = std::get_if<RFC8941::Token>(&coopParsingResult->first);
-        if (!policyString)
-            return;
-
-        if (policyString->string() == "same-origin"_s) {
-            auto& coep = ensureCOEP();
-            if (coep.value == CrossOriginEmbedderPolicyValue::RequireCORP || (headerName == HTTPHeaderName::CrossOriginOpenerPolicyReportOnly && coep.reportOnlyValue == CrossOriginEmbedderPolicyValue::RequireCORP))
-                value = CrossOriginOpenerPolicyValue::SameOriginPlusCOEP;
-            else
-                value = CrossOriginOpenerPolicyValue::SameOrigin;
-        } else if (policyString->string() == "same-origin-allow-popups"_s)
-            value = CrossOriginOpenerPolicyValue::SameOriginAllowPopups;
-        else if (policyString->string() == "noopener-allow-popups"_s)
-            value = CrossOriginOpenerPolicyValue::NoopenerAllowPopups;
-
-        if (auto* reportToString = coopParsingResult->second.getIf<String>("report-to"_s))
-            reportingEndpoint = *reportToString;
-    };
-
-    CrossOriginOpenerPolicy policy;
-    if (!SecurityOrigin::create(response.url())->isPotentiallyTrustworthy())
-        return policy;
-
-    parseCOOP(HTTPHeaderName::CrossOriginOpenerPolicy, policy.value, policy.reportingEndpoint);
-    parseCOOP(HTTPHeaderName::CrossOriginOpenerPolicyReportOnly, policy.reportOnlyValue, policy.reportOnlyReportingEndpoint);
-    return policy;
 }
 
 CrossOriginOpenerPolicy CrossOriginOpenerPolicy::isolatedCopy() const &
@@ -213,28 +72,6 @@ void CrossOriginOpenerPolicy::addPolicyHeadersTo(ResourceResponse& response) con
         else
             response.setHTTPHeaderField(HTTPHeaderName::CrossOriginOpenerPolicyReportOnly, makeString(crossOriginOpenerPolicyToString(reportOnlyValue), "; report-to=\""_s, reportOnlyReportingEndpoint, '\"'));
     }
-}
-
-// https://html.spec.whatwg.org/multipage/browsing-the-web.html#process-a-navigate-fetch (Step 13.5.6)
-std::optional<CrossOriginOpenerPolicyEnforcementResult> doCrossOriginOpenerHandlingOfResponse(const ResourceResponse& response, const std::optional<NavigationRequester>& requester, ContentSecurityPolicy* responseCSP, SandboxFlags effectiveSandboxFlags, bool isDisplayingInitialEmptyDocument, const CrossOriginOpenerPolicyEnforcementResult& currentCoopEnforcementResult)
-{
-    auto [responseOrigin, responseCOOP] = computeResponseOriginAndCOOP(response, requester, responseCSP);
-
-    // https://html.spec.whatwg.org/multipage/browsing-the-web.html#process-a-navigate-fetch (Step 13.5.6.2)
-    // If sandboxFlags is not empty and responseCOOP's value is not "unsafe-none", then set response to an appropriate network error and break.
-    if (responseCOOP.value != CrossOriginOpenerPolicyValue::UnsafeNone && !effectiveSandboxFlags.isEmpty())
-        return std::nullopt;
-
-    return enforceResponseCrossOriginOpenerPolicy(currentCoopEnforcementResult, response.url(), responseOrigin, responseCOOP, isDisplayingInitialEmptyDocument);
-}
-
-CrossOriginOpenerPolicyEnforcementResult CrossOriginOpenerPolicyEnforcementResult::from(const URL& currentURL, Ref<SecurityOrigin>&& currentOrigin, const CrossOriginOpenerPolicy& crossOriginOpenerPolicy, std::optional<NavigationRequester> requester, const URL& openerURL)
-{
-    CrossOriginOpenerPolicyEnforcementResult result { currentURL, WTF::move(currentOrigin), crossOriginOpenerPolicy };
-    result.isCurrentContextNavigationSource = requester && Ref { result.currentOrigin }->isSameOriginAs(requester->securityOrigin);
-    if (SecurityPolicy::shouldInheritSecurityOriginFromOwner(currentURL) && openerURL.isValid())
-        result.url = openerURL;
-    return result;
 }
 
 } // namespace WebCore

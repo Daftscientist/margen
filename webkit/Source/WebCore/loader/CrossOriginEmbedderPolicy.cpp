@@ -27,42 +27,11 @@
 #include "CrossOriginEmbedderPolicy.h"
 
 #include "HTTPHeaderNames.h"
-#include "RFC8941.h"
 #include "ResourceResponse.h"
-#include "ScriptExecutionContext.h"
-#include "SecurityOrigin.h"
-#include "Settings.h"
 #include <wtf/persistence/PersistentCoders.h>
 #include <wtf/text/MakeString.h>
 
 namespace WebCore {
-
-// https://html.spec.whatwg.org/multipage/origin.html#obtain-an-embedder-policy
-CrossOriginEmbedderPolicy obtainCrossOriginEmbedderPolicy(const ResourceResponse& response, const ScriptExecutionContext* context)
-{
-    auto parseCOEPHeader = [&response](HTTPHeaderName headerName, auto& value, auto& reportingEndpoint) {
-        auto coepParsingResult = RFC8941::parseItemStructuredFieldValue(response.httpHeaderField(headerName));
-        if (!coepParsingResult)
-            return;
-        auto* policyString = std::get_if<RFC8941::Token>(&coepParsingResult->first);
-        if (!policyString || policyString->string() != "require-corp"_s)
-            return;
-
-        value = CrossOriginEmbedderPolicyValue::RequireCORP;
-        if (auto* reportToString = coepParsingResult->second.getIf<String>("report-to"_s))
-            reportingEndpoint = *reportToString;
-    };
-
-    CrossOriginEmbedderPolicy policy;
-    if (context && !context->settingsValues().crossOriginEmbedderPolicyEnabled)
-        return policy;
-    if (!SecurityOrigin::create(response.url())->isPotentiallyTrustworthy())
-        return policy;
-
-    parseCOEPHeader(HTTPHeaderName::CrossOriginEmbedderPolicy, policy.value, policy.reportingEndpoint);
-    parseCOEPHeader(HTTPHeaderName::CrossOriginEmbedderPolicyReportOnly, policy.reportOnlyValue, policy.reportOnlyReportingEndpoint);
-    return policy;
-}
 
 CrossOriginEmbedderPolicy CrossOriginEmbedderPolicy::isolatedCopy() const &
 {
