@@ -123,7 +123,7 @@ public:
     const WeakHashSet<SVGElement, WeakPtrImplWithEventTargetData>& NODELETE instances() const;
 
     std::optional<FloatRect> getBoundingBox() const;
-    std::optional<FloatRect> boundingBoxForBindings() const override;
+    std::optional<std::optional<FloatRect>> svgLayoutBoundingBox() const override;
 
     Vector<Ref<SVGElement>> referencingElements() const;
     void addReferencingElement(SVGElement&);

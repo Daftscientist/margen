@@ -29,13 +29,76 @@
 #include <WebCore/Page.h>
 #include <WebCore/ScrollingCoordinator.h>
 #include <WebCore/StyleEnvironment.h>
+#include <WebCore/RenderSVGInline.h>
+#include <WebCore/SVGElement.h>
+#include <WebCore/Settings.h>
 #include <cstdio>
 #include <cstdlib>
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
+// Compare the new virtual through Element with the existing guarded Element geometry path.
+// ResizeObservation currently lacks Element's RenderSVGInline exclusion: keep that distinction
+// visible here so its consumer migration cannot silently assume the old guards were identical.
+static void checkSVGLayoutBoundingBoxes(Margen::Engine& engine)
+{
+    auto page = engine.createPage("svg-layout-boxes", 320, 240);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><p id="html">HTML</p>
+        <svg id="outer" width="200" height="150" style="border:3px solid; padding:4px">
+          <linearGradient id="gradient"><stop id="stop" offset="0" stop-color="red"/></linearGradient>
+          <rect id="rect" x="10" y="20" width="30" height="40"/>
+          <text x="10" y="90"><tspan id="span">SVG</tspan></text>
+          <g id="hidden" style="display:none"><rect width="10" height="10"/></g>
+        </svg>)HTML", "http://app.test/svg-layout-boxes"));
+    page->layout();
+    RefPtr<WebCore::Document> document;
+    WebCore::Page::forEachPage([&](WebCore::Page& corePage) {
+        auto* frame = corePage.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == WTF::String::fromUTF8("http://app.test/svg-layout-boxes"))
+            document = frame->document();
+    });
+    CHECK(document);
+    CHECK(!document->settings().layerBasedSVGEngineEnabled());
+    auto element = [&](const char* id) -> WebCore::Element& {
+        auto* result = document->getElementById(WTF::AtomString(WTF::String::fromUTF8(id)));
+        CHECK(result);
+        return *result;
+    };
+    for (const char* id : { "outer", "span", "gradient", "stop", "rect", "hidden", "html" }) {
+        auto& current = element(id);
+        auto actual = current.svgLayoutBoundingBox();
+        auto* svg = dynamicDowncast<WebCore::SVGElement>(current);
+        bool oldElementGuard = svg && svg->hasAssociatedSVGLayoutBox() && !is<WebCore::RenderSVGInline>(svg->renderer());
+        CHECK(actual.has_value() == oldElementGuard);
+        if (oldElementGuard)
+            CHECK(*actual == svg->getBoundingBox());
+        // The ResizeObserver guard agrees except for SVG inline renderers.
+        bool oldResizeGuard = svg && svg->hasAssociatedSVGLayoutBox();
+        CHECK(oldResizeGuard == (actual.has_value() || (svg && is<WebCore::RenderSVGInline>(svg->renderer()))));
+        if (actual)
+            CHECK(*actual == svg->getBoundingBox());
+    }
+    CHECK(element("outer").renderer()->isLegacyRenderSVGRoot());
+    CHECK(!element("outer").svgLayoutBoundingBox());
+    CHECK(is<WebCore::RenderSVGInline>(element("span").renderer()));
+    CHECK(!element("span").svgLayoutBoundingBox());
+    for (const char* id : { "gradient", "stop" }) {
+        auto bounds = element(id).svgLayoutBoundingBox();
+        CHECK(bounds && !*bounds);
+    }
+    auto bounds = element("rect").svgLayoutBoundingBox();
+    CHECK(bounds && *bounds);
+    CHECK(**bounds == WebCore::FloatRect(10, 20, 30, 40));
+    CHECK(!element("hidden").renderer());
+    CHECK(!element("hidden").svgLayoutBoundingBox());
+    CHECK(!element("html").svgLayoutBoundingBox());
+    std::puts("SV plumbing PASS: three-state SVG layout bounds match guarded geometry; ResizeObserver inline guard difference explicit");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
     CHECK(engine);
+    checkSVGLayoutBoundingBoxes(*engine);
     auto page = engine->createPage("g1-plumbing", 320, 240);
     CHECK(page);
     CHECK(page->loadHTML("<!doctype html><p>Hello <b>interfaces</b></p><input id='field' value='abc'>", "http://app.test/g1"));

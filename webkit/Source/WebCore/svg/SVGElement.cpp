@@ -41,6 +41,7 @@
 #include "LegacyRenderSVGResourceContainer.h"
 #include "NodeName.h"
 #include "RenderAncestorIterator.h"
+#include "RenderSVGInline.h"
 #include "RenderSVGResourceContainer.h"
 #include "ResolvedStyle.h"
 #include "SVGCircleElement.h"
@@ -268,9 +269,11 @@ std::optional<FloatRect> SVGElement::getBoundingBox() const
     return std::nullopt;
 }
 
-std::optional<FloatRect> SVGElement::boundingBoxForBindings() const
+std::optional<std::optional<FloatRect>> SVGElement::svgLayoutBoundingBox() const
 {
-    return getBoundingBox();
+    if (!hasAssociatedSVGLayoutBox() || is<RenderSVGInline>(renderer()))
+        return std::nullopt;
+    return std::optional<std::optional<FloatRect>>(std::in_place, getBoundingBox());
 }
 
 Vector<Ref<SVGElement>> SVGElement::referencingElements() const
