@@ -1,0 +1,41 @@
+Lead standing rule 2026-12-01 (SHARED BUILD FILES): applied by this package in its
+separate "P0b: G5 wiring" commit.
+Additions only. No other gate/package line changed.
+
+webkit/Source/WebCore/CMakeLists.txt, WebCore_PRIVATE_INCLUDE_DIRECTORIES, after rendering/shapes
+(the upper registrar is compiled in Margen targets, which reuse these directories):
+    "${WEBCORE_DIR}/rendering/stage"
+
+webkit/Source/WebCore/Sources.txt, before rendering/style/AutosizeStatus.cpp:
+    rendering/stage/RenderStageServices.cpp @no-unify
+(@no-unify: an exclusive rendertree object; leaves every existing unified
+bundle, and so every package before/after attribution, unchanged)
+
+webkit/Source/WebCore/Headers.cmake, before rendering/style/AutosizeStatus.h:
+    rendering/stage/BoxLayoutNativeAPI.h
+    rendering/stage/LayoutAttachment.h
+    rendering/stage/RenderCompositingClient.h
+    rendering/stage/RenderControlMetrics.h
+    rendering/stage/RenderInvalidationClient.h
+    rendering/stage/RenderLayoutClient.h
+    rendering/stage/RenderPaintClient.h
+    rendering/stage/RenderStageServices.h
+    rendering/stage/RenderTreeNativeAPI.h
+
+webkit/Source/Margen/CMakeLists.txt, first alphabetic common-source entry:
+    ../WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp
+
+Before margen_drive block:
+# G5 internal stage contract/lifetime check; optional, separate from features.
+set(margen_g5_plumbing_SOURCES g5_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g5_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g5_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g5_plumbing)
+WEBKIT_EXECUTABLE(margen_g5_plumbing)
+set_target_properties(margen_g5_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g5_plumbing PRIVATE -Wall -Wextra -Werror)
+
+
+No registrar in either native manifest. No thin-archive-only static registration.
+The optional test receives exactly the same direct upper registrar as other
+engine tools. margen_smoke has no engine common sources and needs no services.

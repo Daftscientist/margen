@@ -1,0 +1,5 @@
+{
+  "render": "^WebCore::LocalFrameViewLayoutContext::layout\\(|^WebCore::RenderView::layout\\(|^WebCore::RenderLayer::paint\\(|^WebCore::RenderLayerCompositor::updateCompositingLayers|^WebCore::RenderTreeUpdater::commit",
+  "core": "^WebCore::RenderElement::createFor\\(|^WebCore::RenderObject::destroy\\(|^WebCore::RenderView::RenderView\\(",
+  "layout": "^WebCore::Layout::LayoutState::LayoutState\\(|^WebCore::Layout::BlockFormattingContext::layoutInFlowContent\\(|^WebCore::Layout::InlineFormattingContext::layout\\(|^WebCore::Layout::FlexFormattingContext::layout\\(|^WebCore::Layout::TableFormattingContext::layoutInFlowContent\\("
+}

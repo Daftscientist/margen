@@ -409,6 +409,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/CollectionIndexCacheInlines.h
     dom/CommandEvent.h
     dom/Comment.h
+    dom/ComputedStyleFacts.h
+    dom/ComputedStyleHandle.h
     dom/ContainerNode.h
     dom/ContainerNodeInlines.h
     dom/ContextDestructionObserver.h
@@ -418,14 +420,19 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/CrossOriginPreflightResultCache.h
     dom/CustomElementDefaultARIA.h
     dom/CustomElementRegistry.h
+    dom/DOMAnimationLayer.h
     dom/DOMException.h
     dom/DOMHighResTimeStamp.h
     dom/DOMImplementation.h
+    dom/DOMLayerRegistry.h
+    dom/DOMMarkupLayer.h
     dom/DOMPasteAccess.h
     dom/DOMRect.h
     dom/DOMRectInit.h
     dom/DOMRectList.h
     dom/DOMRectReadOnly.h
+    dom/DOMRenderLayer.h
+    dom/DOMStyleLayer.h
     dom/DataTransfer.h
     dom/DeviceClient.h
     dom/DeviceOrientationClient.h
@@ -439,10 +446,12 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DocumentEnums.h
     dom/DocumentEventLoop.h
     dom/DocumentEventTiming.h
+    dom/DocumentExtension.h
     dom/DocumentFragment.h
     dom/DocumentFullscreen.h
     dom/DocumentImmersive.h
     dom/DocumentInlines.h
+    dom/DocumentLayoutQueries.h
     dom/DocumentMarker.h
     dom/DocumentMarkerController.h
     dom/DocumentMarkers.h
@@ -453,6 +462,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DocumentSecurityOrigin.h
     dom/DocumentSettingsValues.h
     dom/DocumentType.h
+    dom/DocumentUpdateDriver.h
     dom/EditableLinkBehavior.h
     page/DocumentView.h
     page/DocumentWindow.h
@@ -469,6 +479,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ElementIterator.h
     dom/ElementIteratorAssertions.h
     dom/ElementIteratorInlines.h
+    dom/ElementNamespaceProvider.h
+    dom/ElementRendererKind.h
+    dom/ElementRendererUpdate.h
     dom/ElementTargetingTypes.h
     dom/ElementTraversal.h
     dom/EpochTimeStamp.h
@@ -547,6 +560,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/RangeBoundaryPointInlines.h
     dom/RegisteredEventListener.h
     dom/RenderedDocumentMarker.h
+    dom/RendererHandle.h
     dom/SandboxFlags.h
     dom/ScriptDisallowedScope.h
     dom/ScriptElement.h
@@ -566,6 +580,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/SlotAssignmentMode.h
     dom/SpaceSplitString.h
     dom/StaticRange.h
+    dom/StyleChangeInvalidation.h
+    dom/StyleInvalidationClient.h
     dom/StyledElement.h
     dom/TaskSource.h
     dom/Text.h
@@ -577,6 +593,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/TreeScope.h
     dom/TreeScopeInlines.h
     dom/TreeScopeOrderedMap.h
+    dom/TreeScopeStyleSheets.h
     dom/TreeWalker.h
     dom/TypedElementDescendantIterator.h
     dom/TypedElementDescendantIteratorInlines.h
@@ -658,6 +675,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/DataListSuggestionInformation.h
     html/EnterKeyHint.h
     html/FormAssociatedElement.h
+    html/FormControlTheme.h
     html/FormController.h
     html/FormListedElement.h
     html/HTMLAnchorElement.h
@@ -1876,6 +1894,15 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/shapes/ShapeInterval.h
     rendering/shapes/ShapeOutsideInfo.h
 
+    rendering/stage/BoxLayoutNativeAPI.h
+    rendering/stage/LayoutAttachment.h
+    rendering/stage/RenderCompositingClient.h
+    rendering/stage/RenderControlMetrics.h
+    rendering/stage/RenderInvalidationClient.h
+    rendering/stage/RenderLayoutClient.h
+    rendering/stage/RenderPaintClient.h
+    rendering/stage/RenderStageServices.h
+    rendering/stage/RenderTreeNativeAPI.h
     rendering/style/AutosizeStatus.h
     rendering/style/BorderData.h
     rendering/style/BorderValue.h
