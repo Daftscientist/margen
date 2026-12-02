@@ -61,6 +61,9 @@ def main():
     flag_text = (ROOT / 'scripts/native/cssparse.flags').read_text()
     flag_text = flag_text.replace('@REPO@/build/htmlcss', str(build)).replace('@REPO@', str(ROOT))
     flags = shlex.split(flag_text)
+    # G1 Z-D relocated editing models and CSP policy headers into dom/editing and dom/csp; the shared
+    # cssparse flag file predates that move and is G2-owned, so add the two directories here.
+    flags += [f'-I{CORE}/dom/editing', f'-I{CORE}/dom/csp']
     # Forwarding headers are copies in this build. Resolve ambiguous basenames by content,
     # as extract-native.py does, rather than confusing Style::Image with platform Image.
     by_base = collections.defaultdict(list)
