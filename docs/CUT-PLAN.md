@@ -48,6 +48,19 @@ Resource handles stay unchanged inside opaque `CSSResourceSlot` implementations;
 
 Each gate ends with: closure numbers before and after in this file, `check-isolation.sh` output for the new crates, quick reftest tier green, golden unchanged or grown, feature tests F01 to F28 green.
 
+## G1 status (2026-12-02)
+
+**G1 is complete except the 19 recorded `page/` allow entries owned by G2 Z (Z-D, last G1 package, branch g1-zd), pending the lead's merge and the build/cut record run.** `scripts/g1-gate.sh` without `--report-only` exits 0. Link gate: 0 PAGE cuts in each of dom, style, render and css. The 9 `AccessibilityRegionContext` edges fall under the explicit exception (decision row in `docs/cut/G1-data-headers.md`). STOP cuts are listed for G2: 343 / 340 / 340 / 0. Include gate: 209 lower-layer objects, 0 violations. A separate "G2 boundary" section lists 10 pairs into 7 resource-loader headers (resload, G2 decision O2), and they are not counted. `scripts/check-quick.sh` runs the include gate as a required step.
+
+| | PAGE cuts (dom / style / render / css) | Include violations |
+|---|---|---|
+| P0 baseline | 850 / 826 / 828 / 826 | 9,154 |
+| Z plan time | 289 each | 8,368 |
+| Z brief time (639abaa7) | 141 each | 2,220 |
+| End of G1 (Z-D) | **0 / 0 / 0 / 0** | **0** (+10 G2 boundary) |
+
+Per-package deltas: `docs/cut/G1-design.md`, "Z results". Left for G2: the G2-boundary headers, the STOP cuts and the allowlisted resload, ResourceLoaderOptions and fetch-option headers that G2 R relocates. Left for G2 Z (lead decision 2026-12-02): the 19 P0 `page/` value entries of the allowlist, each with a decision row (target layer, owner) in `docs/cut/G1-data-headers.md`, "Remaining allowlist entries".
+
 ## Where the work happens
 
 Branch `rust-workspace`, worktree `../webcore-htmlcss-cut` (build tree `build/cut` there), so Phase 1 on `main` and its long sanitizer and fuzz runs are not disturbed. `main` is merged into the branch regularly.

@@ -11,7 +11,7 @@ class LocalFrame;
 struct SimpleRange;
 
 // Page-layer TextIndicator factories: they snapshot the frame and use its selection. The data class
-// itself is platform/graphics/TextIndicator.h. Defined in page/TextIndicator.cpp.
+// itself is platform/graphics/TextIndicator.h. Defined in page/TextIndicatorCreation.cpp.
 WEBCORE_EXPORT RefPtr<TextIndicator> createTextIndicatorWithSelectionInFrame(LocalFrame&, OptionSet<TextIndicatorOption>, TextIndicatorPresentationTransition, FloatSize margin = FloatSize(TextIndicator::defaultHorizontalMargin, TextIndicator::defaultVerticalMargin));
 WEBCORE_EXPORT RefPtr<TextIndicator> createTextIndicatorWithRange(const SimpleRange&, OptionSet<TextIndicatorOption>, TextIndicatorPresentationTransition, FloatSize margin = FloatSize(TextIndicator::defaultHorizontalMargin, TextIndicator::defaultVerticalMargin));
 

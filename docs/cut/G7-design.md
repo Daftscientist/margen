@@ -59,7 +59,7 @@ Ninja dependency records of the same build (`g7inc.py`; `inc-now.txt`): per obje
 | facade (`Engine.cpp`, clients, strategies, `RenderPage`, `WebKitDefaults`) | 8 | n/a today | header dirs: platform 678, dom 270, loader 148, page 110, rendering 84, css 77, editing 48, style 46, html 26, layout 23, accessibility 21, animation 12 | | target: 0 `WebCore/` headers outside the composed crates' public APIs |
 | `pageview` | `view.cpp`, `view_support.cpp`, `popups*.cpp` | 0 | 0 | 0 | already only `margen/margen.h` and SDL |
 
-About 60 % of the axtree and docshot rows are loading/security value headers that G1 Z-D moves to `platform/network/` (Z-D step 2e) and settings enums it moves to `dom/`. P0 re-baselines after Z-D merges. What survives is real: `LocalFrameView.h`, `FrameViewServices.h`, the focus and console types, and the AX data headers used by pagerun.
+About 60 % of the axtree and docshot rows are loading/security value headers that G1 Z-D moves to `platform/network/` (Z-D step 2e) and settings enums it moves to `dom/`. P0 re-baselines after Z-D merges (done on branch g1-zd, PR #30, 2026-12-02: the pagerun and axtree manifests lose the 103 and 1 relocated entries and list the four split-off page-runtime TUs; the include scan then reports pagerun 830, axtree 1,451, docshot 36, paintcompose 239, stylecompose 90 file/header violations on the merged tree). What survives is real: `LocalFrameView.h`, `FrameViewServices.h`, the focus and console types, and the AX data headers used by pagerun.
 
 The include gate for G7 is the per-TU compiler scan (5.2), as in G2/G4/G6. Ninja's per-object records mix unified neighbours.
 

@@ -487,6 +487,8 @@ dom/ContainerNodeAlgorithms.cpp
 dom/ContentVisibilityAutoStateChangeEvent.cpp
 dom/ContentVisibilityDocumentState.cpp @header:RenderStyleGetters
 dom/ContextDestructionObserver.cpp
+dom/CrossOriginAccessControl.cpp
+dom/CrossOriginPreflightResultCache.cpp
 dom/CustomElementDefaultARIA.cpp
 dom/CustomElementRegistry.cpp
 dom/CustomEvent.cpp
@@ -530,6 +532,7 @@ dom/EditableRootWalk.cpp
 dom/Element.cpp @header:RenderStyleGetters
 dom/ElementData.cpp
 dom/ElementRareData.cpp
+dom/ElementTargetingTypes.cpp
 dom/ElementTextDirection.cpp
 dom/Event.cpp
 dom/EventContext.cpp
@@ -550,9 +553,11 @@ dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
 dom/HashChangeEvent.cpp
 dom/IdTargetObserver.cpp
 dom/IdTargetObserverRegistry.cpp
+dom/ImageLoader.cpp
 dom/ImageOverlay.cpp @header:RenderStyleGetters
 dom/InlineStyleSheetOwner.cpp
 dom/InputEvent.cpp
+dom/IntegrityPolicy.cpp
 dom/KeyboardEvent.cpp
 dom/LiveNodeList.cpp
 dom/Microtasks.cpp
@@ -642,7 +647,6 @@ editing/ApplyStyleCommand.cpp @header:RenderStyleGetters
 editing/BreakBlockquoteCommand.cpp
 editing/CachedMatchFinder.cpp
 editing/ChangeListTypeCommand.cpp
-editing/CharacterRange.cpp
 editing/CompositeEditCommand.cpp @header:RenderStyleGetters
 editing/CreateLinkCommand.cpp
 editing/DeleteFromTextNodeCommand.cpp
@@ -650,16 +654,13 @@ editing/DeleteSelectionCommand.cpp @header:RenderStyleGetters
 editing/DictationCommand.cpp
 editing/EditAction.cpp
 editing/EditCommand.cpp
-editing/Editing.cpp @header:RenderStyleGetters
-editing/EditingStyle.cpp @header:RenderStyleGetters
+editing/EditingStylePageRuntime.cpp
 editing/Editor.cpp @header:RenderStyleGetters
 editing/EditorCommand.cpp @header:RenderStyleGetters
 editing/FontAttributeChanges.cpp
 editing/FontShadow.cpp
 editing/FormatBlockCommand.cpp
 editing/FrameSelection.cpp @header:RenderStyleGetters
-editing/HTMLInterchange.cpp @header:RenderStyleGetters
-editing/ICUSearcher.cpp
 editing/IndentOutdentCommand.cpp
 editing/InsertIntoTextNodeCommand.cpp
 editing/InsertLineBreakCommand.cpp @header:RenderStyleGetters
@@ -668,14 +669,12 @@ editing/InsertNestedListCommand.cpp @cost:5
 editing/InsertNodeBeforeCommand.cpp
 editing/InsertParagraphSeparatorCommand.cpp @header:RenderStyleGetters
 editing/InsertTextCommand.cpp
-editing/MarkupAccumulator.cpp @cost:5
 editing/MergeIdenticalElementsCommand.cpp
 editing/ModifySelectionListLevel.cpp @cost:5
 editing/MoveSelectionCommand.cpp
 editing/RemoveFormatCommand.cpp @cost:5
 editing/RemoveNodeCommand.cpp
 editing/RemoveNodePreservingChildrenCommand.cpp
-editing/RenderedPosition.cpp @header:RenderStyleGetters
 editing/ReplaceNodeWithSpanCommand.cpp
 editing/ReplaceRangeWithTextCommand.cpp
 editing/ReplaceSelectionCommand.cpp @header:RenderStyleGetters
@@ -690,18 +689,12 @@ editing/SplitTextNodeCommand.cpp
 editing/SplitTextNodeContainingElementCommand.cpp
 editing/TextCheckingHelper.cpp
 editing/TextInsertionBaseCommand.cpp
-editing/TextIterator.cpp @header:RenderStyleGetters
 editing/TextManipulationController.cpp @header:RenderStyleGetters
 editing/TypingCommand.cpp @cost:3
 editing/UnlinkCommand.cpp
-editing/VisiblePosition.cpp @header:RenderStyleGetters
-editing/VisibleSelection.cpp
-editing/VisibleUnits.cpp @header:RenderStyleGetters
 editing/WebContentReader.cpp
-editing/WebCorePasteboardFileReader.cpp
 editing/WrapContentsInDummySpanCommand.cpp
 editing/WritingToolsCompositionCommand.cpp
-editing/markup.cpp @header:RenderStyleGetters
 fileapi/AsyncFileStream.cpp
 fileapi/Blob.cpp
 fileapi/BlobBuilder.cpp
@@ -871,6 +864,7 @@ html/parser/HTMLTokenizer.cpp
 html/parser/HTMLTreeBuilder.cpp
 html/parser/MarkupLayer.cpp
 html/parser/TextDocumentParser.cpp
+html/parser/TextResourceDecoder.cpp
 html/shadow/AutoFillButtonElement.cpp
 html/shadow/DataListButtonElement.cpp @header:RenderStyleGetters @cost:5
 html/shadow/DateTimeEditElement.cpp
@@ -971,14 +965,10 @@ layout/layouttree/LayoutInitialContainingBlock.cpp
 layout/layouttree/LayoutInlineTextBox.cpp
 layout/layouttree/LayoutTreeBuilder.cpp @header:RenderStyleGetters
 loader/ApplicationManifestLoader.cpp
-loader/AttributionTriggerData.cpp
-loader/CanvasActivityRecord.cpp
 loader/ContentFilter.cpp
 loader/CookieJar.cpp
-loader/CrossOriginAccessControl.cpp
-loader/CrossOriginEmbedderPolicy.cpp
-loader/CrossOriginOpenerPolicy.cpp
-loader/CrossOriginPreflightResultCache.cpp
+loader/CrossOriginEmbedderPolicyLoading.cpp
+loader/CrossOriginOpenerPolicyLoading.cpp
 loader/CustomHeaderFields.cpp @no-unify-when(bundle<=8)
 loader/DefaultResourceLoadPriority.cpp
 loader/DocumentLoader.cpp
@@ -992,14 +982,8 @@ loader/FrameLoadRequest.cpp
 loader/FrameLoader.cpp
 loader/FrameLoaderStateMachine.cpp
 loader/FrameMemoryMonitor.cpp
-loader/HTTPHeaderField.cpp
 loader/HeaderFieldTokenizer.cpp
 loader/HistoryController.cpp
-loader/IPAddressSpace.cpp
-loader/ImageLoader.cpp
-loader/IntegrityPolicy.cpp
-loader/LinkHeader.cpp
-loader/LinkLoader.cpp
 loader/LinkPreloadResourceClients.cpp
 loader/LoaderMalloc.cpp
 loader/LoaderStrategy.cpp
@@ -1012,19 +996,13 @@ loader/NetscapePlugInStreamLoader.cpp
 loader/OriginAgentClusterPolicy.cpp
 loader/PingLoader.cpp
 loader/PolicyChecker.cpp
-loader/PolicyContainer.cpp
-loader/PrivateClickMeasurement.cpp
 loader/ProgressTracker.cpp
-loader/ResourceCryptographicDigest.cpp
 loader/ResourceLoadInfo.cpp
 loader/ResourceLoadNotifier.cpp
-loader/ResourceLoadObserver.cpp
-loader/ResourceLoadStatistics.cpp
 loader/ResourceLoader.cpp
 loader/SinkDocument.cpp
 loader/SubresourceIntegrity.cpp
 loader/SubresourceLoader.cpp
-loader/TextResourceDecoder.cpp
 loader/archive/Archive.cpp
 loader/archive/ArchiveFactory.cpp
 loader/archive/ArchiveResource.cpp
@@ -1069,7 +1047,6 @@ page/DiagnosticLoggingKeys.cpp
 page/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
 page/EditorClient.cpp
-page/ElementTargetingTypes.cpp
 page/EngineDOMLayers.cpp @no-unify
 page/EventHandler.cpp @header:RenderStyleGetters @cost:11
 page/FocusController.cpp
@@ -1085,6 +1062,10 @@ page/IntelligenceTextEffectsSupport.cpp
 page/InteractionRegion.cpp @header:RenderStyleGetters @cost:9
 dom/IntersectionObserver.cpp @header:RenderStyleGetters @cost:9
 dom/IntersectionObserverEntry.cpp
+dom/LinkHeader.cpp
+dom/LinkLoader.cpp
+dom/OriginAccessEntry.cpp
+dom/OriginAccessPatterns.cpp
 page/LocalDOMWindow.cpp
 page/LocalDOMWindowProperty.cpp
 page/LocalFrame.cpp @header:RenderStyleGetters @cost:11
@@ -1095,8 +1076,6 @@ page/MemoryRelease.cpp @header:RenderStyleGetters @cost:9
 page/MouseEventWithHitTestResults.cpp
 page/Navigator.cpp
 page/NavigatorBase.cpp
-page/OriginAccessEntry.cpp
-page/OriginAccessPatterns.cpp
 page/Page.cpp @header:RenderStyleGetters @cost:16
 page/PageColorSampler.cpp @header:RenderStyleGetters @cost:6
 page/PageConfiguration.cpp
@@ -1122,33 +1101,44 @@ page/RemoteFrameView.cpp
 page/RenderingUpdateScheduler.cpp
 dom/ResizeObservation.cpp @header:RenderStyleGetters @cost:5
 dom/ResizeObserver.cpp
-page/Screen.cpp
-page/ScriptTrackingPrivacyCategory.cpp
+dom/ResourceLoadObserver.cpp
+dom/Screen.cpp
+dom/ScriptTrackingPrivacyCategory.cpp
+dom/SecurityOrigin.cpp
+dom/SecurityOriginData.cpp
+dom/SecurityPolicy.cpp
+dom/UserContentURLPattern.cpp
+dom/UserStyleSheet.cpp
+dom/VisualViewport.cpp
+dom/WebCorePasteboardFileReader.cpp
+dom/WindowFeatures.cpp
+dom/csp/ContentSecurityPolicy.cpp
+dom/csp/ContentSecurityPolicyDirective.cpp
+dom/csp/ContentSecurityPolicyDirectiveList.cpp
+dom/csp/ContentSecurityPolicyDirectiveNames.cpp
+dom/csp/ContentSecurityPolicyMediaListDirective.cpp
+dom/csp/ContentSecurityPolicySource.cpp
+dom/csp/ContentSecurityPolicySourceList.cpp
+dom/csp/ContentSecurityPolicySourceListDirective.cpp
+dom/editing/CharacterRange.cpp
+dom/editing/Editing.cpp @header:RenderStyleGetters
+dom/editing/EditingStyle.cpp @header:RenderStyleGetters
+dom/editing/HTMLInterchange.cpp @header:RenderStyleGetters
+dom/editing/ICUSearcher.cpp
+dom/editing/MarkupAccumulator.cpp @cost:5
+dom/editing/TextIterator.cpp @header:RenderStyleGetters
+dom/editing/VisiblePosition.cpp @header:RenderStyleGetters
+dom/editing/VisibleSelection.cpp
+dom/editing/VisibleUnits.cpp @header:RenderStyleGetters
+dom/editing/markup.cpp @header:RenderStyleGetters
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
-page/SecurityOrigin.cpp
-page/SecurityOriginData.cpp
-page/SecurityPolicy.cpp
 page/SettingsBase.cpp @header:RenderStyleGetters @cost:6
 page/SpatialNavigation.cpp @header:RenderStyleGetters @cost:6
-page/TextIndicator.cpp @header:RenderStyleGetters @cost:6
-page/UserContentURLPattern.cpp
+page/TextIndicatorCreation.cpp @header:RenderStyleGetters
 page/UserAgentStringParser.cpp
-page/UserStyleSheet.cpp
 page/VisitedLinkStore.cpp
-page/VisualViewport.cpp
 page/WheelEventDeltaFilter.cpp
-page/WheelEventTestMonitor.cpp
-page/WindowFeatures.cpp
 page/WindowFocusAllowedIndicator.cpp
-page/csp/ContentSecurityPolicy.cpp
-page/csp/ContentSecurityPolicyDirective.cpp
-page/csp/ContentSecurityPolicyDirectiveList.cpp
-page/csp/ContentSecurityPolicyDirectiveNames.cpp
-page/csp/ContentSecurityPolicyMediaListDirective.cpp
-page/csp/ContentSecurityPolicyResponseHeaders.cpp
-page/csp/ContentSecurityPolicySource.cpp
-page/csp/ContentSecurityPolicySourceList.cpp
-page/csp/ContentSecurityPolicySourceListDirective.cpp
 page/scrolling/AsyncScrollingCoordinator.cpp @header:RenderStyleGetters @cost:6
 rendering/ScrollAnchoringController.cpp @header:RenderStyleGetters @cost:6
 page/scrolling/ScrollLatchingController.cpp
@@ -1272,6 +1262,7 @@ platform/Timer.cpp
 platform/UserActivity.cpp
 platform/WebCoreMainThread.cpp
 platform/WebCorePersistentCoders.cpp
+platform/WheelEventTestMonitor.cpp
 platform/Widget.cpp
 platform/animation/AcceleratedEffect.cpp @cost:3
 platform/animation/AcceleratedEffectStack.cpp @no-unify-when(bundle<=8)
@@ -1432,6 +1423,7 @@ platform/graphics/SourceImage.cpp
 platform/graphics/StringTruncator.cpp
 platform/graphics/SystemFallbackFontCache.cpp
 platform/graphics/SystemFontDatabase.cpp
+platform/graphics/TextIndicator.cpp @header:RenderStyleGetters @cost:6
 platform/graphics/TextRun.cpp
 platform/graphics/TextTransform.cpp
 platform/graphics/TransparencyLayerContextSwitcher.cpp
@@ -1521,6 +1513,7 @@ platform/graphics/transforms/TransformOperations.cpp
 platform/graphics/transforms/TransformState.cpp
 platform/graphics/transforms/TransformationMatrix.cpp
 platform/graphics/transforms/TranslateTransformOperation.cpp
+platform/network/AttributionTriggerData.cpp
 platform/network/AuthenticationChallengeBase.cpp
 platform/network/BlobData.cpp
 platform/network/BlobDataFileReference.cpp
@@ -1529,29 +1522,39 @@ platform/network/BlobRegistryImpl.cpp
 platform/network/BlobResourceHandle.cpp
 platform/network/BlobResourceHandleBase.cpp
 platform/network/CacheValidation.cpp
+platform/network/CanvasActivityRecord.cpp
+platform/network/ContentSecurityPolicyResponseHeaders.cpp
 platform/network/Cookie.cpp
 platform/network/CredentialBase.cpp
 platform/network/CredentialStorage.cpp
+platform/network/CrossOriginEmbedderPolicy.cpp
+platform/network/CrossOriginOpenerPolicy.cpp
 platform/network/DNS.cpp
 platform/network/DNSResolveQueue.cpp
 platform/network/DataURLDecoder.cpp
 platform/network/FormData.cpp
 platform/network/FormDataBuilder.cpp
+platform/network/HTTPHeaderField.cpp
 platform/network/HTTPHeaderMap.cpp
 platform/network/HTTPHeaderValues.cpp
 platform/network/HTTPParsers.cpp
+platform/network/IPAddressSpace.cpp
 platform/network/MIMEHeader.cpp
 platform/network/NetworkLoadMetrics.cpp
 platform/network/NetworkStateNotifier.cpp
 platform/network/NetworkStorageSession.cpp
 platform/network/ParsedContentRange.cpp
 platform/network/ParsedContentType.cpp
+platform/network/PolicyContainer.cpp
+platform/network/PrivateClickMeasurement.cpp
 platform/network/ProtectionSpaceBase.cpp
 platform/network/RFC7230.cpp
 platform/network/RFC8941.cpp
+platform/network/ResourceCryptographicDigest.cpp
 platform/network/ResourceErrorBase.cpp
 platform/network/ResourceHandle.cpp
 platform/network/ResourceHandleClient.cpp
+platform/network/ResourceLoadStatistics.cpp
 platform/network/ResourceRequestBase.cpp
 platform/network/ResourceResponseBase.cpp
 platform/network/SameSiteInfo.cpp
@@ -1697,6 +1700,7 @@ rendering/RenderVTTCue.cpp @header:RenderStyleGetters
 rendering/RenderView.cpp @header:RenderStyleGetters
 rendering/RenderViewTransitionCapture.cpp @header:RenderStyleGetters
 rendering/RenderWidget.cpp @header:RenderStyleGetters
+rendering/RenderedPosition.cpp @header:RenderStyleGetters
 rendering/SubtreeScrollbarChangesState.cpp
 rendering/StyledMarkedText.cpp @header:RenderStyleGetters
 rendering/TableLayout.cpp @header:RenderStyleGetters

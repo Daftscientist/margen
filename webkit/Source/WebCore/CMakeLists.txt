@@ -52,6 +52,8 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/css/values/text-decoration"
     "${WEBCORE_DIR}/cssjit"
     "${WEBCORE_DIR}/dom"
+    "${WEBCORE_DIR}/dom/csp"
+    "${WEBCORE_DIR}/dom/editing"
     "${WEBCORE_DIR}/dom/messageports"
     "${WEBCORE_DIR}/domjit"
     "${WEBCORE_DIR}/editing"
@@ -91,7 +93,6 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/mathml"
     "${WEBCORE_DIR}/page"
     "${WEBCORE_DIR}/page/svgimage"
-    "${WEBCORE_DIR}/page/csp"
     "${WEBCORE_DIR}/page/scrolling"
     "${WEBCORE_DIR}/platform"
     "${WEBCORE_DIR}/platform/animation"
@@ -636,13 +637,13 @@ set(WebCore_NON_SVG_IDL_FILES
     page/ResizeObserverEntry.idl
     page/ResizeObserverOptions.idl
     page/ResizeObserverSize.idl
-    page/Screen.idl
+    dom/Screen.idl
     page/ScrollBehavior.idl
     page/ScrollIntoViewOptions.idl
     page/ScrollLogicalPosition.idl
     page/ScrollOptions.idl
     page/ScrollToOptions.idl
-    page/VisualViewport.idl
+    dom/VisualViewport.idl
 
 
 

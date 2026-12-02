@@ -62,52 +62,6 @@ namespace WebCore {
 
 using namespace HTMLNames;
 
-static String& styleSpanClassString()
-{
-    static NeverDestroyed<String> styleSpanClassString = String::fromLatin1(AppleStyleSpanClass);
-    return styleSpanClassString;
-}
-
-bool isLegacyAppleStyleSpan(const Node* node)
-{
-    RefPtr spanElement = dynamicDowncast<HTMLSpanElement>(node);
-    return spanElement && spanElement->attributeWithoutSynchronization(classAttr) == styleSpanClassString();
-}
-
-static bool hasNoAttributeOrOnlyStyleAttribute(const StyledElement& element, ShouldStyleAttributeBeEmpty shouldStyleAttributeBeEmpty)
-{
-    if (!element.hasAttributes())
-        return true;
-
-    unsigned matchedAttributes = 0;
-    if (element.attributeWithoutSynchronization(classAttr) == styleSpanClassString())
-        matchedAttributes++;
-    if (element.hasAttribute(styleAttr) && (shouldStyleAttributeBeEmpty == AllowNonEmptyStyleAttribute
-        || !element.inlineStyle() || element.inlineStyle()->isEmpty()))
-        matchedAttributes++;
-
-    ASSERT(matchedAttributes <= element.attributeCount());
-    return matchedAttributes == element.attributeCount();
-}
-
-bool isStyleSpanOrSpanWithOnlyStyleAttribute(const Element& element)
-{
-    RefPtr spanElement = dynamicDowncast<HTMLSpanElement>(element);
-    return spanElement && hasNoAttributeOrOnlyStyleAttribute(*spanElement, AllowNonEmptyStyleAttribute);
-}
-
-static inline bool isSpanWithoutAttributesOrUnstyledStyleSpan(const Element& element)
-{
-    RefPtr spanElement = dynamicDowncast<HTMLSpanElement>(element);
-    return spanElement && hasNoAttributeOrOnlyStyleAttribute(*spanElement, StyleAttributeShouldBeEmpty);
-}
-
-bool isEmptyFontTag(const Element* element, ShouldStyleAttributeBeEmpty shouldStyleAttributeBeEmpty)
-{
-    RefPtr fontElement = dynamicDowncast<HTMLFontElement>(element);
-    return fontElement && hasNoAttributeOrOnlyStyleAttribute(*fontElement, shouldStyleAttributeBeEmpty);
-}
-
 static Ref<HTMLElement> createFontElement(Document& document)
 {
     return createHTMLElement(document, fontTag);

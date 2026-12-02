@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+// Loader-layer half of CrossOriginOpenerPolicy: the functions that need the DOM security model or navigation
+// state. The value type (CrossOriginOpenerPolicy.h and its members) is webdata (platform/network/).
+
+// The functions below were moved from loader/CrossOriginOpenerPolicy.cpp (now platform/network/);
+// its copyright notice and license follow.
 /*
  * Copyright (C) 2021 Apple Inc. All rights reserved.
  *
@@ -35,25 +42,8 @@
 #include "ResourceResponse.h"
 #include "ScriptExecutionContext.h"
 #include "SecurityPolicy.h"
-#include <wtf/text/MakeString.h>
 
 namespace WebCore {
-
-static ASCIILiteral crossOriginOpenerPolicyToString(const CrossOriginOpenerPolicyValue& coop)
-{
-    switch (coop) {
-    case CrossOriginOpenerPolicyValue::SameOrigin:
-    case CrossOriginOpenerPolicyValue::SameOriginPlusCOEP:
-        return "same-origin"_s;
-    case CrossOriginOpenerPolicyValue::SameOriginAllowPopups:
-        return "same-origin-allow-popups"_s;
-    case CrossOriginOpenerPolicyValue::NoopenerAllowPopups:
-        return "noopener-allow-popups"_s;
-    case CrossOriginOpenerPolicyValue::UnsafeNone:
-        break;
-    }
-    return "unsafe-none"_s;
-}
 
 // https://html.spec.whatwg.org/multipage/origin.html#matching-coop
 static bool matchingCOOP(CrossOriginOpenerPolicyValue activeDocumentCOOPValue, const SecurityOrigin& activeDocumentNavigationOrigin, CrossOriginOpenerPolicyValue responseCOOPValue, const SecurityOrigin& responseOrigin)
@@ -187,32 +177,6 @@ CrossOriginOpenerPolicy obtainCrossOriginOpenerPolicy(const ResourceResponse& re
     parseCOOP(HTTPHeaderName::CrossOriginOpenerPolicy, policy.value, policy.reportingEndpoint);
     parseCOOP(HTTPHeaderName::CrossOriginOpenerPolicyReportOnly, policy.reportOnlyValue, policy.reportOnlyReportingEndpoint);
     return policy;
-}
-
-CrossOriginOpenerPolicy CrossOriginOpenerPolicy::isolatedCopy() const &
-{
-    return { value, reportOnlyValue, reportingEndpoint.isolatedCopy(), reportOnlyReportingEndpoint.isolatedCopy() };
-}
-
-CrossOriginOpenerPolicy CrossOriginOpenerPolicy::isolatedCopy() &&
-{
-    return { value, reportOnlyValue, WTF::move(reportingEndpoint).isolatedCopy(), WTF::move(reportOnlyReportingEndpoint).isolatedCopy() };
-}
-
-void CrossOriginOpenerPolicy::addPolicyHeadersTo(ResourceResponse& response) const
-{
-    if (value != CrossOriginOpenerPolicyValue::UnsafeNone) {
-        if (reportingEndpoint.isEmpty())
-            response.setHTTPHeaderField(HTTPHeaderName::CrossOriginOpenerPolicy, crossOriginOpenerPolicyToString(value));
-        else
-            response.setHTTPHeaderField(HTTPHeaderName::CrossOriginOpenerPolicy, makeString(crossOriginOpenerPolicyToString(value), "; report-to=\""_s, reportingEndpoint, '\"'));
-    }
-    if (reportOnlyValue != CrossOriginOpenerPolicyValue::UnsafeNone) {
-        if (reportOnlyReportingEndpoint.isEmpty())
-            response.setHTTPHeaderField(HTTPHeaderName::CrossOriginOpenerPolicyReportOnly, crossOriginOpenerPolicyToString(reportOnlyValue));
-        else
-            response.setHTTPHeaderField(HTTPHeaderName::CrossOriginOpenerPolicyReportOnly, makeString(crossOriginOpenerPolicyToString(reportOnlyValue), "; report-to=\""_s, reportOnlyReportingEndpoint, '\"'));
-    }
 }
 
 // https://html.spec.whatwg.org/multipage/browsing-the-web.html#process-a-navigate-fetch (Step 13.5.6)

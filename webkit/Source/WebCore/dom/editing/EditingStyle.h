@@ -35,6 +35,7 @@
 #include <WebCore/CSSPropertyNames.h>
 #include <WebCore/CSSValueKeywords.h>
 #include <WebCore/WritingDirection.h>
+#include <optional>
 #include <wtf/RefCounted.h>
 #include <wtf/TriState.h>
 #include <wtf/text/WTFString.h>
@@ -143,7 +144,7 @@ public:
     static bool elementIsStyledSpanOrHTMLEquivalent(const HTMLElement&);
 
     void prepareToApplyAt(const Position&, ShouldPreserveWritingDirection = ShouldPreserveWritingDirection::No);
-    void mergeTypingStyle(Document&);
+    void mergeTypingStyle(Document&); // Page layer: reads the frame selection (editing/EditingStylePageRuntime.cpp).
     enum class CSSPropertyOverrideMode : bool { DoNotOverrideValues, OverrideValues };
     void mergeInlineStyleOfElement(StyledElement&, CSSPropertyOverrideMode, PropertiesToInclude = PropertiesToInclude::AllProperties);
     static Ref<EditingStyle> wrappingStyleForSerialization(Node& context, bool shouldAnnotate, StandardFontFamilySerializationMode);
@@ -211,7 +212,10 @@ private:
 class StyleChange {
 public:
     StyleChange() = default;
+    // Page layer (editing/EditingStylePageRuntime.cpp): reads whether the frame's editor styles with CSS.
     StyleChange(EditingStyle*, const Position&);
+    // shouldStyleWithCSS is std::nullopt when the position's document has no frame; the change is then empty.
+    StyleChange(EditingStyle*, const Position&, std::optional<bool> shouldStyleWithCSS);
     ~StyleChange();
 
     const MutableStyleProperties* cssStyle() const { return m_cssStyle.get(); }
@@ -245,5 +249,13 @@ private:
     AtomString m_applyFontFace;
     AtomString m_applyFontSize;
 };
+
+// Style-span predicates of the editing model, shared by serialization and the edit commands.
+enum ShouldStyleAttributeBeEmpty { AllowNonEmptyStyleAttribute, StyleAttributeShouldBeEmpty };
+bool isEmptyFontTag(const Element*, ShouldStyleAttributeBeEmpty = StyleAttributeShouldBeEmpty);
+bool hasNoAttributeOrOnlyStyleAttribute(const StyledElement&, ShouldStyleAttributeBeEmpty);
+bool isLegacyAppleStyleSpan(const Node*);
+bool isStyleSpanOrSpanWithOnlyStyleAttribute(const Element&);
+bool isSpanWithoutAttributesOrUnstyledStyleSpan(const Element&);
 
 } // namespace WebCore

@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+// Page-layer TextIndicator factories (declared in TextIndicatorCreation.h). They snapshot the frame and
+// read its selection; the data class TextIndicator is platform/graphics.
+
+// The bodies below were moved from page/TextIndicator.cpp; its copyright notice and license follow.
 /*
  * Copyright (C) 2010, 2015-2016 Apple Inc. All rights reserved.
  *
@@ -24,7 +30,6 @@
  */
 
 #include "config.h"
-#include "TextIndicator.h"
 #include "TextIndicatorCreation.h"
 
 #include "BitmapImage.h"
@@ -63,60 +68,6 @@
 #endif
 
 namespace WebCore {
-
-TextIndicator::TextIndicator() = default;
-
-TextIndicator::TextIndicator(const TextIndicatorData& data)
-    : m_data(data)
-{
-}
-
-TextIndicator::~TextIndicator() = default;
-
-Ref<TextIndicator> TextIndicator::create()
-{
-    return adoptRef(*new TextIndicator());
-}
-
-Ref<TextIndicator> TextIndicator::create(const TextIndicatorData& data)
-{
-    return adoptRef(*new TextIndicator(data));
-}
-
-bool TextIndicator::wantsBounce() const
-{
-    switch (m_data.presentationTransition) {
-    case WebCore::TextIndicatorPresentationTransition::BounceAndCrossfade:
-    case WebCore::TextIndicatorPresentationTransition::Bounce:
-        return true;
-
-    case WebCore::TextIndicatorPresentationTransition::FadeIn:
-    case WebCore::TextIndicatorPresentationTransition::None:
-        return false;
-    }
-
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
-bool TextIndicator::wantsManualAnimation() const
-{
-    switch (m_data.presentationTransition) {
-    case WebCore::TextIndicatorPresentationTransition::FadeIn:
-        return true;
-
-    case WebCore::TextIndicatorPresentationTransition::Bounce:
-    case WebCore::TextIndicatorPresentationTransition::BounceAndCrossfade:
-    case WebCore::TextIndicatorPresentationTransition::None:
-        return false;
-    }
-
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
-// Page-layer factories (page/TextIndicatorCreation.h). Everything below this line uses the frame,
-// its selection and snapshots; everything above it is the platform data class.
 
 static bool initializeIndicator(TextIndicatorData&, LocalFrame&, const SimpleRange&, FloatSize margin, bool indicatesCurrentSelection);
 

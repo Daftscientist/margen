@@ -144,3 +144,8 @@ Resume here. Update after every milestone (status, evidence, next action). `PHAS
 - All ten findings addressed; published-history constraints and the source clarification for LocalDOMWindowProperty are in `docs/cut/P8-implementation.md`. Merged current integration base `a09efc2f` in `8829c313`.
 - All six targets plus plumbing build. Runtime parity passes. Fresh-manifest quick/full ratchets GREEN, 0 lost; 484 / 14,982 current passes, features 29/29 in both.
 - With merged Z1 policy: 207 integrated objects / 3,374 include violations; controlled 19-source review audit 180 before / 180 after. Remaining integration dependencies retain their owners. No merge performed; lead review next.
+
+### 2026-12-02: G1 closing package Z-D submitted (last G1 package)
+
+- Z9: 165 files relocated with `git mv` (editing models to `dom/editing/`, DOM models and security policy to `dom/`, `page/csp` to `dom/csp/`, render values to `rendering/`, 24 loading and security-policy value headers to `platform/network/`, Z2's platform TUs to `platform/`). The include gate classifies by directory again: the `MODEL`, `RECLASSIFIED` and `MODEL_PREFIXES` lists are deleted. G2's resource-loader headers are reported in a separate "G2 boundary" section.
+- Z10: `scripts/g1-gate.sh` exits 0: 0 PAGE cuts in dom, style, render and css, and 0 include violations, with 10 G2-boundary pairs listed. The include gate is now a required step of `check-quick.sh`. Quick and full ratchets are GREEN with 0 lost, features 29/29, viewer and isolation checks OK. Numbers: `docs/CUT-PLAN.md` "G1 status", `docs/cut/G1-design.md` "Z results". Next: lead review and merge, then the record run in build/cut.

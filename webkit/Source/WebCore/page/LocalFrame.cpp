@@ -62,6 +62,7 @@
 #include "EventNames.h"
 #include "FloatQuad.h"
 #include "FocusController.h"
+#include "FormSubmission.h"
 #include "FrameDestructionObserver.h"
 #include "FrameInlines.h"
 #include "FrameLoader.h"
