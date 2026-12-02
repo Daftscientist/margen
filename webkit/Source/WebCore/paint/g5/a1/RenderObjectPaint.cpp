@@ -105,7 +105,7 @@
 #include <wtf/WeakRandomNumber.h>
 #include <wtf/text/TextStream.h>
 
-#include <WebCore/RenderObjectStageClients.h>
+#include <WebCore/RenderObjectStageState.h>
 
 namespace WebCore {
 using namespace HTMLNames;
@@ -856,6 +856,7 @@ public:
     void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections d, const SimpleRange& r, Vector<SelectionGeometry>& g) final { WebCore::makeBidiSelectionVisuallyContiguousIfNeeded(d, r, g); }
     void willDetachRenderer(RenderObject& r) final
     {
+        r.m_stageState->paint.reset();
         if (r.hasRareData())
             r.ensureRareData().controlPart.clear();
     }

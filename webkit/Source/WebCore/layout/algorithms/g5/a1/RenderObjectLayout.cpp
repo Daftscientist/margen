@@ -120,7 +120,11 @@ public:
         }
     }
 #endif
-    void willDetachRenderer(RenderObject& r) final { r.clearLayoutBox(); }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        renderer.clearLayoutBox();
+        renderer.m_stageState->layout.reset();
+    }
     void scheduleLayout(RenderObject& r, RenderElement* root) final { r.scheduleLayoutImplementation(root); }
 };
 void installRenderObjectLayoutFamily(RenderStageServices& services)
