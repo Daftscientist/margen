@@ -1,0 +1,14 @@
+Sources.txt (alphabetical layout and paint blocks, never tail):
+layout/algorithms/g5/a1/RenderObjectLayout.cpp @no-unify
+paint/g5/a1/RenderObjectPaint.cpp @no-unify
+
+Headers.cmake (rendering/stage, after RenderTreeNativeAPI.h):
+    rendering/stage/a1/RenderObjectStageClients.h
+    rendering/stage/a1/RenderObjectStageState.h
+
+Source/Margen/CMakeLists.txt (margen_COMMON_SOURCES, before P0 registrar):
+    ../WebCore/paint/g5/a1/RenderObjectStageRegistration.cpp
+
+No Engine.cpp registration. Direct upper registrar source inclusion preserves
+registration under static archive dead stripping. Stage implementations compile
+separately, avoiding cross-stage unified bundles. No new include search paths.
