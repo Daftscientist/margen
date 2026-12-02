@@ -303,7 +303,7 @@ Binding; recorded here as received.
 
 ## P0 deviations
 
-Measured by G7 P0 on its own build tree (`build/g1` of the `g7-p0` worktree, `rust-workspace` at `4054e9a0`, G1 Z-C merged). Where this section and the text above differ, this section is current.
+Measured by G7 P0 on its own build tree (`build/g1` of the `g7-p0` worktree, after merging `rust-workspace` at `ddc2c673`: G1 Z-C and G2 P5 merged). Where this section and the text above differ, this section is current.
 
 ### Composition root
 
@@ -344,9 +344,9 @@ Link (seams; plain closure / code after cuts):
 
 | Component | Roots | Own | Transitive | Plain | Own after cuts | Transitive after cuts |
 |---|---|---|---|---|---|---|
-| pagerun | 16 | **94** | 231 | 22.52 MB | 3.41 MB | 21.42 MB |
-| axtree | 451 | **71** | 186 | 22.50 MB | 1.76 MB | 19.57 MB |
-| docshot | 3 | **0** | 123 | 19.06 MB | 0.60 MB | 18.76 MB |
+| pagerun | 16 | **94** | 231 | 22.51 MB | 3.41 MB | 21.41 MB |
+| axtree | 451 | **71** | 186 | 22.49 MB | 1.76 MB | 19.57 MB |
+| docshot | 3 | **0** | 123 | 19.05 MB | 0.60 MB | 18.75 MB |
 | paint driver (paintcompose roots) | 1 | **10** | 231 | 22.47 MB | 1.38 MB | 21.37 MB |
 | facade | 64 | inventory 7 (docshot calls) | GPU set 184 | 22.83 MB | 0.78 MB | 22.60 MB |
 
@@ -368,4 +368,8 @@ Include (per TU, file/header violations; `g7-includes.py --report-only`):
 
 The facade rows are `Engine.cpp` 652, `EngineInteraction.cpp` 430, `RenderPage.cpp` 1 (`platform/graphics/FontRenderOptions.h`), and 0 for each of `FileProvider.cpp`, `PngWriter.cpp` and `MargenComposition.cpp`. The margen-tools rows are `MargenResources.h` through `FileProvider.h` (drive, reftest, render, snapshot_tool) and `smoke.cpp`'s two WebCore headers (`MIMETypeRegistry.h`, `ThreadGlobalData.h`). In the pagerun rows, `margen` 3 is the embedding including `margen/margen.h` where `margen/host.h` is enough. The design's 1.2 table counts Ninja per-object records of unified objects, so its numbers are not comparable with these per-TU ones. These are the gate's baseline.
 
-Partition: (a) 188 native TUs in 3 crates (margen-wtf 178, htmlparse 6, cssparse 4), 0 duplicates. (b) not run. (c) The seven tools link 1,716 objects, which hold 3,783 TUs. 961 of them are mapped (cssparse 408, pagerun 270, margen-wtf 178, axtree 59, paintcompose 14, margen 6, margen-tools 6, pageview 6, htmlparse 6, stylecompose 6, docshot 2), 2,822 are unmapped and 0 have more than one owner. Most of the unmapped TUs belong to lower-gate manifests that do not exist yet: skia 840, platform/graphics 346, dom 181, style 169, libpas 157, svg 138, html 135, rendering 129, … (full list in `build/closure/g7/g7-partition.txt`).
+Partition: (a) 188 native TUs in 3 crates (margen-wtf 178, htmlparse 6, cssparse 4), 0 duplicates. (b) not run. (c) The seven tools link 1,716 objects, which hold 3,785 TUs. 961 of them are mapped (cssparse 408, pagerun 270, margen-wtf 178, axtree 59, paintcompose 14, margen 6, margen-tools 6, pageview 6, htmlparse 6, stylecompose 6, docshot 2), 2,824 are unmapped and 0 have more than one owner. Most of the unmapped TUs belong to lower-gate manifests that do not exist yet: skia 840, platform/graphics 346, dom 181, style 171, libpas 157, svg 138, html 135, rendering 129, … (full list in `build/closure/g7/g7-partition.txt`).
+
+### Running the profile check from a shared-env worktree
+
+`scripts/check-profiles.sh` runs `scripts/configure.sh --profile core`, and that honours an exported `BUILD_DIR`. With `~/g1env.sh` sourced (`BUILD_DIR=$PWD/build/g1`), the core configure therefore rewrites the package's full tree as core. Run the check with `BUILD_DIR` unset and `build/htmlcss` pointing at the package tree (`ln -s g1 build/htmlcss`). `check-viewer.sh` also reads `build/htmlcss`. P0 did this. Nothing in the scripts was changed.
