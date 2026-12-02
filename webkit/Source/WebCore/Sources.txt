@@ -82,7 +82,7 @@ animation/CSSAnimationEvent.cpp
 animation/CSSTransition.cpp
 animation/CSSTransitionEvent.cpp
 animation/CompositeOperation.cpp
-animation/DocumentAnimationExtension.cpp @no-unify
+animation/DocumentAnimationExtension.cpp
 animation/DocumentTimeline.cpp @header:RenderStyleGetters
 animation/EffectTiming.cpp
 animation/ElementAnimationRareData.cpp
