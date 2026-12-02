@@ -221,11 +221,10 @@ python3 incscan.py <WebCore> inc-graphics.tsv; python3 classify.py <build> <WebC
 python3 entries.py <WebCore> manifest-draft.tsv      # paintlist-entries.txt
 ```
 
-## P0 deviations
+## Lead decisions (2026-12-01)
 
-(Filled in by P0.)
+Binding; they settle the open decisions of section 8.
 
-LEAD DECISIONS ON THE G6 DESIGN (2026-12-01; binding; no reply needed):
 - O1: paintlist sits below the css model, as a leaf crate. The "paint" step above render becomes compose code in G7.
 - O2: add the gfxtypes crate (geometry, colour, transforms), shared by cssparse and paintlist.
 - O3: G6 also extracts textshape and imgcodec. Nothing is deferred.
@@ -233,3 +232,32 @@ LEAD DECISIONS ON THE G6 DESIGN (2026-12-01; binding; no reply needed):
 - O5: install the Skia backend at process init AND from a static initializer, and make the install idempotent (a second install is a no-op; assert that it is the same backend).
 - O6: P0's Sources.txt and Headers.cmake lines and P2's git mv of animation/CompositeOperation.h are approved.
 - P9: G6 P9 owns svg/SVGPreserveAspectRatioValue.*. G3 must not touch it.
+
+## P0 deviations
+
+Recorded by G6 P0 (2026-12-02). Later packages measure against these numbers.
+
+**Interfaces (against the sketch in 3.1).**
+- `createImageBuffer` takes `ImageBufferFormat` (the type `ImageBuffer::create` takes today), not `ImageBufferPixelFormat`.
+- `installPaintBackend` is idempotent (lead decision O5): a second install of the same object is a no-op, a different object is a release assertion. `installSkiaPaintBackend()` creates the backend once (function-local static), so the static initializer in `SkiaPaintBackend.cpp` and the explicit process-initialization call share it. `installSkiaGPUBridge` follows the same rule.
+- `PaintFont` has `isFont()` so that `downcast<Font>(const PaintFont&)` works (type traits in `Font.h`). `Font` derives from `PaintFont` first, and its `ref`/`deref` forward to `RefCounted<Font>`.
+- `PreparedGlyphRun` derives from `AbstractRefCounted` (WTF has no `AbstractThreadSafeRefCounted`); the concrete runs use `ThreadSafeRefCounted`. It has `replay(GraphicsContext&, const FloatPoint&)` besides `dump`. `GraphicsContext::drawPreparedGlyphRun` calls `replay`. The Skia run's `replay` casts the context to `GraphicsContextSkia`, as `DisplayList::DrawTextBlob::apply` and `FontCascade::drawGlyphs` (Skia) do today. No caller exists yet; P7 must not hand a Skia run to a recorder (or must give `RecorderImpl` an override).
+- `SkiaPaintBackend::serialize` returns `SkiaSerializedImageBuffer` with GPU and null without it, as 3.1 says. Today's core path wraps the buffer in the file-local `DefaultSerializedImageBuffer` in `ImageBuffer.cpp`; P5, which routes `sinkIntoSerializedImageBuffer` through the backend, must keep that wrapper for the core profile.
+- `SkiaPaintBackend::createFilterEffectApplier` calls the effect's private `createSoftwareApplier`/`createAcceleratedApplier`. That needs `friend class SkiaPaintBackend` in `FilterEffect.h` (commit "P0b: expose legacy filter factories to the Skia paint adapter"); P9 removes it when the bodies move.
+- `NullPaintBackend::fillGradient` records `fillRect(rect, gradient)`; its graphics layer is a no-op `GraphicsLayer`.
+
+**Installation site.** `installSkiaPaintBackend()` is called from `Margen::ensurePlatformStrategiesInstalled()` (`Source/Margen/MargenPlatformStrategies.cpp`), which `Engine::create` runs once before the first `Page`. WebCore has no eager process-initialization function in `platform/` (`FontCache` and `PlatformDisplay` are created lazily), and the composition-root rule (G7 L4) keeps bootstrap code out of `Engine.cpp`. G7 P0 moves the call to `Margen::composeEngine()`.
+
+**Gate baseline** (`scripts/g6-gate.sh --report-only`; "before" is the gate run on the base tree, `--group-override` active):
+
+| measurement | design estimate | before P0 | after P0 |
+|---|---|---|---|
+| paintlist seams (WebCore-sourced) | 82 | 78 (76) | 73 (71) |
+| paintlist plain / after cuts | 6.10 / 1.39 MB | 6.10 / 1.39 MB | 6.11 / 1.39 MB |
+| gfxtypes seams | — | 6 | 6 |
+| pixpaint seams (WebCore-sourced) | 232 (85) | 228 (82) | 230 (84) |
+| render boundary seams; G6 rows | 113 G6 rows | 182; 98 | 179; 96 |
+
+The estimates predate `--group-override`, which removes the 4 false `RenderingResourceIdentifier` seams (82 → 78), and G1 Z-C. paintlist loses 4 textshape seams and 1 vocabulary seam because `drawGlyphs` now names `PaintFont`. pixpaint gains 2 WebCore-sourced seams from its new root `SkiaPaintBackend::`: `createGraphicsLayer` reaches `GraphicsLayer::create` (GPU/compositing, P11) and one pixpaint-internal edge; both go when P11 and P8 move the bodies.
+
+**Include baseline** (`python3 scripts/g6-paint-includes.py --report-only`, every manifest file): before P0 281/504 files, 9913 file/header violations, 229 distinct forbidden headers (gfxtypes 58/168 files, 462; paintlist 165/218, 8702; pixpaint 58/118, 749). After P0 (merged with `rust-workspace` at G2 P5): 281/504 files, 9912 file/header violations, 228 distinct forbidden headers (gfxtypes 58/168, 462; paintlist 165/218, 8701; pixpaint 58/118, 749). The one difference is not P0's: G1 Z-C removed `Image.cpp`'s include of `page/svgimage/SVGImage.h`. P0's own files add no forbidden include.
