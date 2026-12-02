@@ -123,6 +123,7 @@ public:
     const WeakHashSet<SVGElement, WeakPtrImplWithEventTargetData>& NODELETE instances() const;
 
     std::optional<FloatRect> getBoundingBox() const;
+    std::optional<std::optional<FloatRect>> svgLayoutBoundingBox(SVGLayoutBoxQuery) const override;
 
     Vector<Ref<SVGElement>> referencingElements() const;
     void addReferencingElement(SVGElement&);
@@ -136,6 +137,7 @@ public:
 
     SVGElement* NODELETE correspondingElement() const;
     SVGUseElement* NODELETE correspondingUseElement() const;
+    Element* eventRetargetingHost() const override;
 
     void setCorrespondingElement(SVGElement*);
 
@@ -170,8 +172,13 @@ public:
     bool isAnimatedAttribute(const QualifiedName&) const;
     bool isAnimatedStyleAttribute(const QualifiedName&) const;
 
-    void synchronizeAttribute(const QualifiedName&);
-    void synchronizeAllAttributes();
+    // G3 D11: dom reaches these through the Element virtuals. synchronizeAttribute() and
+    // synchronizeAllAttributes() stay as forwarders for the callers that have not switched yet (D15).
+    void synchronizeLazyAttribute(const QualifiedName&) override;
+    void synchronizeAllLazyAttributes() override;
+    void detachAllLazyProperties() override;
+    void synchronizeAttribute(const QualifiedName& name) { synchronizeLazyAttribute(name); }
+    void synchronizeAllAttributes() { synchronizeAllLazyAttributes(); }
 
     void commitPropertyChange(SVGProperty*) override;
     void commitPropertyChange(SVGAnimatedPropertyBase&);
