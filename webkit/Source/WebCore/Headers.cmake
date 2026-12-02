@@ -1939,6 +1939,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
     style/ScopedName.h
+    style/StyleAnchorInputs.h
+    style/StyleAnimationInputs.h
     style/StyleChange.h
     style/StyleColorResolver.h
     style/StyleContainmentChecker.h
@@ -1946,12 +1948,20 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleCustomProperty.h
     style/StyleDifference.h
     style/StyleDocumentScope.h
+    style/StyleImageInputs.h
     style/StyleInterpolationClient.h
+    style/StyleInvalidationClient.h
     style/StyleNameScope.h
+    style/StyleRenderFactsProvider.h
+    style/StyleRenderInputs.h
+    style/StyleResolutionResult.h
+    style/StyleResolutionSession.h
     style/StyleScope.h
     style/StyleScopeIdentifier.h
     style/StyleScopeOrdinal.h
+    style/StyleTheme.h
     style/StyleTreeResolver.h
+    style/StyleUsedValueInputs.h
     style/StyleValidity.h
     style/Styleable.h
 
@@ -2355,6 +2365,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/viewport/StyleZoomPrimitives.h
 
     style/values/will-change/StyleWillChange.h
+
+    stylecompose/G4StyleServices.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h
