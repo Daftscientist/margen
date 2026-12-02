@@ -461,7 +461,7 @@ def check_c_linkage_graph():
     saved = g, names, node_names, root_nodes, seen, out, legacy_nodes
     reports = {}
     try:
-        with tempfile.TemporaryDirectory(prefix='g4-c-linkage-') as tmp:
+        with tempfile.TemporaryDirectory(prefix='g4-c-linkage-', dir=out) as tmp:
             base = Path(tmp)
             objects = []
             fixtures = {
