@@ -10,6 +10,7 @@
 #include "MargenEditing.h"
 #endif
 #include "MargenClients.h"
+#include "MargenComposition.h"
 #include "MargenLoaderStrategy.h"
 #include "MargenPlatformStrategies.h"
 #include "MargenResources.h"
@@ -560,6 +561,7 @@ std::unique_ptr<Engine> Engine::create()
         WTF::initialize();
         WTF::initializeMainThread();
         ensurePlatformStrategiesInstalled();
+        composeEngine();
 #if MARGEN_INTERACTION
         setEmptyEditorKeyboardEventHandler(&Margen::handleKeyboardEvent);
 #endif
