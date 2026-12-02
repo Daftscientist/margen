@@ -39,6 +39,7 @@ class FilterEffectGeometry;
 class FilterResults;
 
 class FilterEffect : public FilterFunction, public CanMakeThreadSafeCheckedPtr<FilterEffect> {
+    friend class SkiaPaintBackend; // Transitional delegation; P9 moves factory bodies into the backend.
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(FilterEffect);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(FilterEffect);
     using FilterFunction::apply;
