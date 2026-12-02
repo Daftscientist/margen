@@ -126,6 +126,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     Scripts/generate-log-declarations.py
 
+    accessibility/AXAccessibilityLayer.h
     accessibility/AXAnnouncementTypes.h
     accessibility/AXAttributeCacheScope.h
     accessibility/AXComputedObjectAttributeCache.h
@@ -144,6 +145,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     accessibility/AXRemoteFrame.h
     accessibility/AXSearchManager.h
     accessibility/AXStitchGroup.h
+    dom/AXTextChange.h
     accessibility/AXTextMarker.h
     accessibility/AXTextRun.h
     accessibility/AXTextStateChangeIntent.h
@@ -387,8 +389,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/values/text-decoration/CSSTextShadow.h
 
 
+    dom/ARIARoles.h
     dom/AbortSignal.h
     dom/AbstractRange.h
+    dom/AccessibilityLayer.h
     dom/ActiveDOMCallback.h
     dom/ActiveDOMObject.h
     dom/AddEventListenerOptions.h
@@ -954,6 +958,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/cache/MemoryCache.h
     loader/cache/TrustedFonts.h
 
+    page/AccessibilityRuntimeHostImpl.h
     page/ActivityState.h
     page/ActivityStateChangeObserver.h
     page/AdjustViewSize.h

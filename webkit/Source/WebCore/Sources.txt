@@ -25,6 +25,7 @@ Modules/highlight/AppHighlightRangeData.cpp
 Modules/highlight/AppHighlightStorage.cpp @cost:4
 Modules/highlight/Highlight.cpp @cost:4
 Modules/highlight/HighlightRegistry.cpp @cost:3
+accessibility/AXAccessibilityLayer.cpp
 accessibility/AXAttributeCacheScope.cpp
 accessibility/AXComputedObjectAttributeCache.cpp
 accessibility/AXCoreObject.cpp @header:RenderStyleGetters
@@ -458,9 +459,11 @@ css/values/shapes/CSSPolygonFunction.cpp
 css/values/shapes/CSSRectFunction.cpp
 css/values/shapes/CSSShapeFunction.cpp
 css/values/shapes/CSSXywhFunction.cpp
+dom/ARIARoles.cpp
 dom/AbortController.cpp
 dom/AbortSignal.cpp
 dom/AbstractRange.cpp
+dom/AccessibilityLayer.cpp
 dom/ActiveDOMCallback.cpp
 dom/ActiveDOMObject.cpp
 dom/AddEventListenerOptions.cpp
@@ -1032,6 +1035,7 @@ loader/cache/KeepaliveRequestTracker.cpp
 loader/cache/MemoryCache.cpp
 loader/cache/TrustedFonts.cpp
 loader/icon/IconLoader.cpp
+page/AccessibilityRuntimeHostImpl.cpp @no-unify
 page/ActivityState.cpp
 page/AutoscrollController.cpp @header:RenderStyleGetters @cost:6
 page/CaptionUserPreferences.cpp

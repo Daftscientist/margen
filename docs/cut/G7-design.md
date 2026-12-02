@@ -425,3 +425,16 @@ Verification on the merged tree:
 - No C++ was changed by the review fixes; the binding conditional full-tier rerun therefore does not apply. Golden lists, tolerances, harnesses and check scripts are unchanged. No new P0b wiring commit or cross-package patch was needed.
 
 Re-verification at `c59a8e62` (2026-12-02): the eight regressions fail on the pre-fix scripts (`95616e5e`: 2 failures, 5 errors; only the helper case for configured unified members passes there) and pass on the fixed scripts. `g7-gate.sh --report-only` on the full tree reproduces the table above. The complete driver on the core tree (`BUILD_DIR=build/profile-core`, no `margen_drive` configured) exits 0 with link counts 94/210, 71/165, 0/102, 10/210 and facade GPU 111, includes 4866 violations in 246/346 configured TUs, and partition 3451 linked TUs (2513 unmapped), 0 duplicate symbols, native evidence unavailable. Quick tier on a freshly deleted manifest: `golden: 480 current: 484 lost: 0`, F01–F29 29 passing, `QUICK TIER OK`. Artifacts: `build/closure/v2-full/`, `build/closure/v2-core/`.
+
+### P0A review corrections (PR #28, 2026-12-02)
+
+- **Host lifetime.** The `AccessibilityRuntimeHost` is process-lifetime: one stateless instance, installed once by AXN1, never torn down. `AXObjectCache::runtimeHost()` carries a debug ASSERT behind `runtimeHostIsAlwaysSet`, which AXN1 enables. The two page-free operations are a separate interface, `AccessibilityPageFreeOperations`, registered by `composeEngine()` and never null afterwards. AXN1 merges before AXR1/AXR2 (see `G7-packages.md`).
+- **Transitional violations (a lower file includes an accessibility header; each is removed by the named package, none is allowlisted).**
+
+  | File | Include | Removed by |
+  |---|---|---|
+  | `dom/ARIARoles.cpp` | `accessibility/AccessibilityRole.h` (the role enum; includes only `<cstdint>`) | AXD (moves the data part of `AccessibilityRole.h` to `dom/`) |
+
+  `dom/AXTextChange.h` now also defines `VisiblePositionIndex` and `VisiblePositionIndexRange`, moved unchanged from `accessibility/AXObjectTypes.h`, which includes it; this is a lower-layer definition and adds no accessibility include to a lower file.
+- **Sink additions after review.** `onTopDocumentLoaded`/`onNonTopDocumentLoaded` operations; static dom-level reads `accessibilityEnhancedUserInterfaceEnabled()`, `isIsolatedTreeEnabled()` and `shouldSpellCheck()` beside `accessibilityEnabled()`; `AXTextReplacement::replacedRange`.
+- **ATSPI.** This build has `USE_ATSPI 1`, so `AccessibilityRuntimeHost::accessibilityRootObject` is compiled and linked.
