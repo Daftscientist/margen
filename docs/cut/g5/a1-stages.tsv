@@ -2,5 +2,19 @@ package	path	stage	symbol_regex	evidence
 a1	layout/algorithms/g5/a1/RenderObjectLayout.cpp	boxlayout	.*	typed A1 output
 a1	paint/g5/a1/RenderObjectPaint.cpp	paint	.*	typed A1 output
 a1	paint/g5/a1/RenderObjectStageRegistration.cpp	paint	.*	typed A1 output
+a1	rendering/RenderAncestorIterator.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderChildIterator.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderDescendantIterator.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderGeometryMap.cpp	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderGeometryMap.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderIterator.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderObject.cpp	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderObject.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderObjectEnums.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderObjectNode.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderTreeMutationDisallowedScope.cpp	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderTreeMutationDisallowedScope.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderTreeOrder.cpp	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
+a1	rendering/RenderTreeOrder.h	rendertree	.*	complete topology/style/published-geometry ownership; layout/paint execution extracted
 a1	rendering/stage/a1/RenderObjectStageClients.h	rendertree	.*	typed A1 output
 a1	rendering/stage/a1/RenderObjectStageState.h	rendertree	.*	typed A1 output
