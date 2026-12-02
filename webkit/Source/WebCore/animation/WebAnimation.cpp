@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "DocumentAnimationExtension.h"
 #include "WebAnimation.h"
 
 #include "AnimationEffect.h"
@@ -81,7 +82,7 @@ Ref<WebAnimation> WebAnimation::create(Document& document, AnimationEffect* effe
     auto result = adoptRef(*new WebAnimation(document));
     result->initialize();
     result->setEffect(effect);
-    result->setTimeline(&document.timeline());
+    result->setTimeline(&DocumentAnimationExtension::timeline(document));
 
     return result;
 }
@@ -890,11 +891,11 @@ void WebAnimation::enqueueAnimationEvent(Ref<AnimationEventBase>&& event)
             return timeline;
         if (RefPtr scrollTimeline = dynamicDowncast<ScrollTimeline>(m_timeline)) {
             if (RefPtr source = scrollTimeline->source())
-                return source->document().existingTimeline();
+                return DocumentAnimationExtension::existingTimeline(source->document());
         }
         if (auto* keyframeEffect = this->keyframeEffect()) {
             if (auto* target = keyframeEffect->target())
-                return target->document().existingTimeline();
+                return DocumentAnimationExtension::existingTimeline(target->document());
         }
         return nullptr;
     };

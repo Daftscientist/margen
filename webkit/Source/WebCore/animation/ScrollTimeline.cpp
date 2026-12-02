@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "DocumentAnimationExtension.h"
 #include "ScrollTimeline.h"
 
 #include "AnimationTimelinesController.h"
@@ -191,13 +192,13 @@ void ScrollTimeline::setSource(const Styleable& styleable)
 
     removeTimelineFromDocument(protect(previousSource.get()));
 
-    protect(styleable.element.document())->ensureTimelinesController().addTimeline(*this);
+    DocumentAnimationExtension::ensureTimelinesController(protect(styleable.element.document())).addTimeline(*this);
 }
 
 void ScrollTimeline::removeTimelineFromDocument(Element* element)
 {
     if (element) {
-        if (CheckedPtr timelinesController = element->document().timelinesController())
+        if (CheckedPtr timelinesController = DocumentAnimationExtension::timelinesController(element->document()))
             timelinesController->removeTimeline(*this);
     }
 }
@@ -205,7 +206,7 @@ void ScrollTimeline::removeTimelineFromDocument(Element* element)
 AnimationTimelinesController* ScrollTimeline::controller() const
 {
     if (auto stylable = m_source.styleable())
-        return &protect(stylable->element.document())->ensureTimelinesController();
+        return &DocumentAnimationExtension::ensureTimelinesController(protect(stylable->element.document()));
     return nullptr;
 }
 

@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "DocumentAnimationExtension.h"
 #include "CSSAnimation.h"
 
 #include "AnimationEffect.h"
@@ -211,13 +212,13 @@ void CSSAnimation::syncStyleOriginatedTimeline()
 
     WTF::switchOn(m_backingStyleAnimation.timeline(),
         [&](const CSS::Keyword::Auto&) {
-            setTimeline(RefPtr { document->existingTimeline() });
+            setTimeline(RefPtr { DocumentAnimationExtension::existingTimeline(*document) });
         },
         [&](const CSS::Keyword::None&) {
             setTimeline(nullptr);
         },
         [&](const Style::CustomIdent&) {
-            CheckedRef styleOriginatedTimelinesController = document->ensureStyleOriginatedTimelinesController();
+            CheckedRef styleOriginatedTimelinesController = DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(*document);
             styleOriginatedTimelinesController->attachAnimation(*this);
         },
         [&](const Style::ScrollFunction& scrollFunction) {
@@ -243,7 +244,7 @@ void CSSAnimation::syncStyleOriginatedTimeline()
     // If we're not dealing with a named timeline, we should make sure we have no
     // pending attachment operation for this timeline name.
     if (!m_backingStyleAnimation.timeline().isCustomIdent()) {
-        CheckedRef styleOriginatedTimelinesController = document->ensureStyleOriginatedTimelinesController();
+        CheckedRef styleOriginatedTimelinesController = DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(*document);
         styleOriginatedTimelinesController->removePendingOperationsForCSSAnimation(*this);
     }
 

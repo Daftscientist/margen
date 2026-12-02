@@ -51,19 +51,23 @@ public:
     // StyleOriginatedTimelinesController::documentDidResolveStyle(), if the controller exists.
     void documentDidResolveStyle();
 
-    // Where a document's extension is found. D1 installs the resolver that reads the Animation slot; without
-    // one (today) `resolve` returns null and every operation below falls back to Document's own members.
+    // D1 installs both slot resolvers together. Existing returns null for an absent slot; ensure creates it
+    // through createDocumentExtension and returns non-null (DocumentExtension's contract). Legacy storage is
+    // used ONLY before installation. Queries never create a slot.
     using Resolver = DocumentAnimationExtension* (*)(Document&);
-    static void setResolver(Resolver);
+    static void setResolvers(Resolver existing, Resolver ensure);
     static DocumentAnimationExtension* resolve(Document&);
 
-    // A document's animation state wherever it lives now: the extension when one is resolved, else the Document
-    // members. Callers in animation/ and style/ that dom code reaches use these instead of Document's accessors.
+    // Animation callers use these while D1 migrates Document's storage. G4 owns the style caller switch.
+    static DocumentTimeline& timeline(Document&);
+    static AnimationTimelinesController& ensureTimelinesController(Document&);
+    static StyleOriginatedTimelinesController& ensureStyleOriginatedTimelinesController(Document&);
     static DocumentTimeline* existingTimeline(Document&);
     static AnimationTimelinesController* timelinesController(Document&);
     static StyleOriginatedTimelinesController* styleOriginatedTimelinesController(Document&);
 
 private:
+    static DocumentAnimationExtension& ensure(Document&);
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
     RefPtr<DocumentTimeline> m_timeline;
     const std::unique_ptr<AnimationTimelinesController> m_timelinesController;
@@ -83,11 +87,12 @@ public:
     ElementAnimationRareData* animationRareData(const std::optional<Style::PseudoElementIdentifier>&) const LIFETIME_BOUND;
     ElementAnimationRareData& ensureAnimationRareData(const std::optional<Style::PseudoElementIdentifier>&) LIFETIME_BOUND;
 
-    // Where an element's extension is found; installed by N1 together with the slot. Without one (today)
-    // `resolve` returns null and the layer reads the element's own animation accessors.
+    // N1 installs an existing-slot resolver. A missing slot means no animation data; legacy accessors are
+    // used only while no resolver is installed.
     using Resolver = ElementAnimationExtension* (*)(const Element&);
     static void setResolver(Resolver);
     static ElementAnimationExtension* resolve(const Element&);
+    static bool hasResolver();
 
 private:
     HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> m_animationRareData;

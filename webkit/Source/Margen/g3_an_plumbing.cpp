@@ -7,6 +7,9 @@
 #include "config.h"
 #include "margen/margen.h"
 #include "DOMAnimationLayer.h"
+#include "AnimationTimeline.h"
+#include "CSSAnimation.h"
+#include "ContentVisibilityDocumentState.h"
 #include "DOMLayerRegistry.h"
 #include "Document.h"
 #include "DocumentAnimationExtension.h"
@@ -74,6 +77,54 @@ static DocumentAnimationExtension* resolvedDocumentExtension;
 static Document* resolvedDocument;
 static ElementAnimationExtension* resolvedElementExtension;
 static const Element* resolvedElement;
+static std::unique_ptr<DocumentExtension> lazyDocumentExtension;
+static unsigned documentEnsures;
+
+// Observe the actual virtual timing notifications without adding test hooks to production code.
+class TimingProbeTimeline final : public AnimationTimeline {
+public:
+    static Ref<TimingProbeTimeline> create() { return adoptRef(*new TimingProbeTimeline); }
+    void animationTimingDidChange(WebAnimation& animation) final
+    {
+        notifications.append(&animation);
+        AnimationTimeline::animationTimingDidChange(animation);
+    }
+    Vector<WebAnimation*> notifications;
+};
+
+// A controller-registered timeline observes the state DURING detach, before the owning reference is released.
+class DetachProbeTimeline final : public AnimationTimeline {
+public:
+    static Ref<DetachProbeTimeline> create(DocumentAnimationExtension& extension)
+    {
+        return adoptRef(*new DetachProbeTimeline(extension));
+    }
+    void detachFromDocument() final
+    {
+        CHECK(extension.existingTimeline());
+        didDetachBeforeRelease = true;
+        AnimationTimeline::detachFromDocument();
+    }
+    bool didDetachBeforeRelease { false };
+private:
+    explicit DetachProbeTimeline(DocumentAnimationExtension& extension) : extension(extension) { }
+    DocumentAnimationExtension& extension;
+};
+
+static void checkStyleResolution(DOMAnimationLayer& layer, Document& document, StyleOriginatedTimelinesController& controller, CSSAnimation& animation)
+{
+    // The animation names an unavailable timeline. Attachment is deferred until style resolution, which must
+    // replace this sentinel document timeline with null. Compare the layer operation with the controller body.
+    controller.attachAnimation(animation);
+    CHECK(controller.isPendingTimelineAttachment(animation));
+    animation.setTimeline(&DocumentAnimationExtension::timeline(document));
+    CHECK(animation.timeline());
+    layer.documentDidResolveStyle(document);
+    CHECK(!animation.timeline());
+    animation.setTimeline(&DocumentAnimationExtension::timeline(document));
+    controller.documentDidResolveStyle();
+    CHECK(!animation.timeline());
+}
 
 int main()
 {
@@ -84,11 +135,12 @@ int main()
     CHECK(page->loadHTML("<!doctype html><style>"
         "@keyframes pulse { from { opacity: .2 } to { opacity: .8 } }"
         "#a, #b, #nested { animation: pulse 1s infinite }"
+        "#named { animation: pulse 1s infinite; animation-timeline: --missing }"
         "#box { animation: pulse 3s infinite }"
         "#pop { animation: pulse 2s infinite }"
         "#pop::backdrop { background: red; animation: pulse 2s infinite }"
         "</style><div id='a'></div><div id='b'></div><div id='box'><div id='nested'></div></div><div id='host'></div>"
-        "<div id='pop' popover>popover</div>", "http://app.test/g3-an"));
+        "<div id='named'></div><div id='pop' popover>popover</div>", "http://app.test/g3-an"));
     page->layout();
     RefPtr document = documentForURL("http://app.test/g3-an");
     CHECK(document);
@@ -163,25 +215,72 @@ int main()
     a->cssAnimationsDidUpdate({ });
     b->cssAnimationsDidUpdate({ });
 
-    // Content visibility: revealing a subtree only re-evaluates the timing of its animations; nothing is cancelled.
+    RefPtr named = document->getElementById(AtomString("named"_s));
+    CHECK(named && named->animations({ }) && !named->animations({ })->isEmpty());
+    Ref namedAnimation = downcast<CSSAnimation>(named->animations({ })->begin()->get());
+    checkStyleResolution(layer, *document, document->ensureStyleOriginatedTimelinesController(), namedAnimation);
+
+    // Compare the layer with the real hidden-to-visible content-visibility entry point on the same fixtures.
+    // Separate timelines make an accidental notification outside the subtree observable too.
+    auto boxAnimations = layer.getAnimations(*box, GetAnimationsOptions { true });
+    auto outsideAnimations = layer.getAnimations(*b, std::nullopt);
+    Ref probe = TimingProbeTimeline::create();
+    Ref outsideProbe = TimingProbeTimeline::create();
+    for (auto& animation : boxAnimations)
+        animation->setTimeline(probe.ptr());
+    outsideAnimations[0]->setTimeline(outsideProbe.ptr());
+    box->setAttribute(HTMLNames::styleAttr, AtomString("content-visibility:hidden"_s));
+    probe->notifications.clear();
+    outsideProbe->notifications.clear();
+    ContentVisibilityDocumentState::updateAnimations(*box, IsSkippedContent::No, IsSkippedContent::Yes);
+    CHECK(probe->notifications.isEmpty());
+    ContentVisibilityDocumentState::updateAnimations(*box, IsSkippedContent::Yes, IsSkippedContent::Yes);
+    CHECK(probe->notifications.isEmpty());
+    box->setAttribute(HTMLNames::styleAttr, AtomString("content-visibility:visible"_s));
+    ContentVisibilityDocumentState::updateAnimations(*box, IsSkippedContent::Yes, IsSkippedContent::No);
+    CHECK(probe->notifications.size() == boxAnimations.size());
+    CHECK(outsideProbe->notifications.isEmpty());
+    auto originalNotifications = probe->notifications;
+    probe->notifications.clear();
     layer.contentVisibilityDidRevealSubtree(*box);
-    layer.contentVisibilityDidRevealSubtree(*document->documentElement());
+    CHECK(probe->notifications == originalNotifications);
+    CHECK(outsideProbe->notifications.isEmpty());
+    for (auto& animation : boxAnimations)
+        animation->setTimeline(&document->timeline());
+    outsideAnimations[0]->setTimeline(&document->timeline());
     CHECK(sameAnimations(layer.getAnimations(*document), documentAnimations));
 
-    // Element removal: the style-originated animations of the element are cancelled (idle, no longer relevant),
-    // exactly as when the element leaves the tree through Element::removedFromAncestor.
+    // Compare both removal routes on the SAME element, resetting it with removal/reinsertion and layout.
     CHECK(relevantAnimationCount(*a) == 1 && relevantAnimationCount(*b) == 1 && relevantAnimationCount(*box) == 1);
-    auto bAnimations = layer.getAnimations(*b, std::nullopt);
-    CHECK(bAnimations.size() == 1);
+    RefPtr parent = a->parentNode();
+    auto aAnimations = layer.getAnimations(*a, std::nullopt);
     layer.elementWasRemoved(*a);
     CHECK(relevantAnimationCount(*a) == 0);
+    CHECK(!aAnimations[0]->isRelevant());
+    auto layerPlayState = aAnimations[0]->playState();
+    CHECK(!a->remove().hasException());
+    CHECK(!parent->appendChild(*a).hasException());
+    page->layout();
+    CHECK(relevantAnimationCount(*a) == 1);
+    aAnimations = layer.getAnimations(*a, std::nullopt);
+    CHECK(!a->remove().hasException());
+    CHECK(relevantAnimationCount(*a) == 0);
+    CHECK(!aAnimations[0]->isRelevant());
+    CHECK(aAnimations[0]->playState() == layerPlayState);
     CHECK(relevantAnimationCount(*b) == 1 && relevantAnimationCount(*box) == 1);
-    CHECK(!b->remove().hasException());
-    CHECK(relevantAnimationCount(*b) == 0);
-    CHECK(relevantAnimationCount(*box) == 1);
-    CHECK(!bAnimations[0]->isRelevant());
-    for (auto& animation : layer.getAnimations(*document))
-        CHECK(animation.ptr() != bAnimations[0].ptr());
+
+    // Exercise the no-resolver teardown on a throwaway document and its real controller.
+    auto throwaway = engine->createPage("g3-an-detach", 100, 100);
+    CHECK(throwaway && throwaway->loadHTML("<div>detach</div>", "http://app.test/g3-an-detach"));
+    RefPtr throwawayDocument = documentForURL("http://app.test/g3-an-detach");
+    CHECK(throwawayDocument);
+    Ref throwawayTimeline = throwawayDocument->timeline();
+    CHECK(throwawayTimeline->document() == throwawayDocument.get());
+    CHECK(throwawayDocument->timelinesController());
+    layer.detachFromDocument(*throwawayDocument);
+    CHECK(!throwawayTimeline->document());
+    CHECK(throwawayDocument->existingTimeline() == throwawayTimeline.ptr()); // Document still owns release.
+    throwaway = nullptr;
 
     // Top layer: the backdrops animations are cancelled by cancelBackdropAnimations, the elements own are not.
     const std::optional<Style::PseudoElementIdentifier> backdrop { Style::PseudoElementIdentifier { PseudoElementType::Backdrop } };
@@ -204,18 +303,6 @@ int main()
     CHECK(!extension->timelinesController());
     CHECK(!extension->styleOriginatedTimelinesController());
     CHECK(!extension->hasProgressBasedScrollDrivenAnimation());
-    auto& timeline = extension->timeline();
-    CHECK(extension->existingTimeline() == &timeline);
-    CHECK(&timeline != document->existingTimeline());
-    CHECK(&extension->timeline() == &timeline);
-    auto& controller = extension->ensureTimelinesController();
-    CHECK(extension->timelinesController() == &controller);
-    CHECK(&extension->ensureTimelinesController() == &controller);
-    auto& styleController = extension->ensureStyleOriginatedTimelinesController();
-    CHECK(extension->styleOriginatedTimelinesController() == &styleController);
-    CHECK(&extension->ensureStyleOriginatedTimelinesController() == &styleController);
-    extension->documentDidResolveStyle();
-
     // The element extension: one ElementAnimationRareData per pseudo-element identifier.
     auto elementExtensionBase = layer.createElementExtension(*a);
     CHECK(elementExtensionBase);
@@ -236,20 +323,66 @@ int main()
 
     // With resolvers installed (D1, N1) the operations use the extensions instead of the Document and Element
     // members. The document and the element resolve to extensions of this check; everything else is unchanged.
-    DocumentAnimationExtension::setResolver([](Document& resolving) -> DocumentAnimationExtension* {
+    DocumentAnimationExtension::setResolvers([](Document& resolving) -> DocumentAnimationExtension* {
         return &resolving == resolvedDocument ? resolvedDocumentExtension : nullptr;
+    }, [](Document& resolving) -> DocumentAnimationExtension* {
+        CHECK(&resolving == resolvedDocument);
+        ++documentEnsures;
+        if (!resolvedDocumentExtension) {
+            lazyDocumentExtension = DocumentAnimationLayer::singleton().createDocumentExtension(resolving);
+            resolvedDocumentExtension = static_cast<DocumentAnimationExtension*>(lazyDocumentExtension.get());
+        }
+        return resolvedDocumentExtension;
     });
     ElementAnimationExtension::setResolver([](const Element& resolving) -> ElementAnimationExtension* {
         return &resolving == resolvedElement ? resolvedElementExtension : nullptr;
     });
     resolvedDocument = document.get();
+    // Installed resolvers, no slot: queries see null even though Document has legacy state.
+    CHECK(document->existingTimeline() && document->timelinesController() && document->styleOriginatedTimelinesController());
+    CHECK(!DocumentAnimationExtension::existingTimeline(*document));
+    CHECK(!DocumentAnimationExtension::timelinesController(*document));
+    CHECK(!DocumentAnimationExtension::styleOriginatedTimelinesController(*document));
+    layer.documentDidResolveStyle(*document);
+    layer.detachFromDocument(*document);
+    CHECK(document->existingTimeline()->document() == document.get());
+    CHECK(!documentEnsures);
+    // The ensuring operation creates a missing slot and the constructor registers with THAT slot's controller.
+    RefPtr lazyTimeline = layer.timeline(*document);
+    CHECK(lazyDocumentExtension && documentEnsures);
+    auto* lazyExtension = resolvedDocumentExtension;
+    auto* lazyController = lazyExtension->timelinesController();
+    CHECK(lazyController);
+    CHECK(static_cast<AnimationTimeline&>(*lazyTimeline).controller() == lazyController);
+    lazyController->suspendAnimations();
+    CHECK(lazyTimeline->animationsAreSuspended());
+    lazyController->resumeAnimations();
+    CHECK(!lazyTimeline->animationsAreSuspended());
+    layer.detachFromDocument(*document);
+    CHECK(!lazyTimeline->document());
+    lazyDocumentExtension = nullptr;
+    lazyTimeline = nullptr;
     resolvedDocumentExtension = extension;
+    auto& timeline = DocumentAnimationExtension::timeline(*document);
+    CHECK(extension->existingTimeline() == &timeline);
+    CHECK(&timeline != document->existingTimeline());
+    CHECK(&extension->timeline() == &timeline);
+    auto& controller = DocumentAnimationExtension::ensureTimelinesController(*document);
+    CHECK(extension->timelinesController() == &controller);
+    CHECK(static_cast<AnimationTimeline&>(timeline).controller() == &controller);
+    controller.suspendAnimations();
+    CHECK(timeline.animationsAreSuspended());
+    CHECK(!document->existingTimeline()->animationsAreSuspended());
+    controller.resumeAnimations();
+    CHECK(!timeline.animationsAreSuspended());
+    auto& styleController = DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(*document);
+    CHECK(extension->styleOriginatedTimelinesController() == &styleController);
     CHECK(DocumentAnimationExtension::resolve(*document) == extension);
     CHECK(layer.timeline(*document) == &timeline);
     CHECK(DocumentAnimationExtension::existingTimeline(*document) == &timeline);
     CHECK(DocumentAnimationExtension::timelinesController(*document) == &controller);
     CHECK(DocumentAnimationExtension::styleOriginatedTimelinesController(*document) == &styleController);
-    layer.documentDidResolveStyle(*document);
+    checkStyleResolution(layer, *document, styleController, namedAnimation);
     // Document::timeline() is still Document's own timeline; the extension's is a separate object until D1 moves it.
     CHECK(&document->timeline() != &timeline);
 
@@ -258,14 +391,20 @@ int main()
     // The resolved extension has no animation data, so the element's own list is empty through the layer even
     // though the element still has the animation in its Element members.
     CHECK(layer.getAnimations(*box, std::nullopt).isEmpty());
-    // An element that does not resolve keeps using its own Element accessors.
-    CHECK(layer.getAnimations(*nested, std::nullopt).size() == 1);
+    // An absent slot must not fall back to the legacy data still present on this element.
+    CHECK(nested->getAnimations(std::nullopt).size() == 1);
+    CHECK(layer.getAnimations(*nested, std::nullopt).isEmpty());
     delete resolvedElementExtension;
     resolvedElementExtension = nullptr;
     resolvedElement = nullptr;
 
     // Teardown order: the controller detaches, then the timeline is released.
+    Ref detachProbe = DetachProbeTimeline::create(*extension);
+    controller.addTimeline(detachProbe);
+    WeakPtr weakTimeline { timeline };
     layer.detachFromDocument(*document);
+    CHECK(detachProbe->didDetachBeforeRelease);
+    CHECK(!weakTimeline);
     CHECK(!extension->existingTimeline());
     CHECK(extension->timelinesController() == &controller);
     resolvedDocument = nullptr;

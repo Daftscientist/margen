@@ -35,8 +35,9 @@ namespace WebCore {
 WTF_MAKE_TZONE_ALLOCATED_IMPL(DocumentAnimationExtension);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ElementAnimationExtension);
 
-static DocumentAnimationExtension::Resolver documentResolver;
-static ElementAnimationExtension::Resolver elementResolver;
+static DocumentAnimationExtension::Resolver animationDocumentExistingResolver;
+static DocumentAnimationExtension::Resolver animationDocumentEnsureResolver;
+static ElementAnimationExtension::Resolver animationElementExistingResolver;
 
 // DocumentAnimationExtension: the three members of Document, created as Document creates them.
 
@@ -88,39 +89,71 @@ void DocumentAnimationExtension::documentDidResolveStyle()
         styleOriginatedTimelinesController->documentDidResolveStyle();
 }
 
-void DocumentAnimationExtension::setResolver(Resolver resolver)
+void DocumentAnimationExtension::setResolvers(Resolver existing, Resolver ensure)
 {
-    ASSERT(resolver);
-    ASSERT(!documentResolver || documentResolver == resolver);
-    documentResolver = resolver;
+    RELEASE_ASSERT(existing && ensure);
+    ASSERT(!animationDocumentExistingResolver || animationDocumentExistingResolver == existing);
+    ASSERT(!animationDocumentEnsureResolver || animationDocumentEnsureResolver == ensure);
+    animationDocumentExistingResolver = existing;
+    animationDocumentEnsureResolver = ensure;
 }
 
 DocumentAnimationExtension* DocumentAnimationExtension::resolve(Document& document)
 {
-    return documentResolver ? documentResolver(document) : nullptr;
+    return animationDocumentExistingResolver ? animationDocumentExistingResolver(document) : nullptr;
 }
 
-// Transitional (G3 D15): Document's own members until D1 moves them into the extension and installs the resolver.
+DocumentAnimationExtension& DocumentAnimationExtension::ensure(Document& document)
+{
+    auto* extension = animationDocumentEnsureResolver(document);
+    RELEASE_ASSERT(extension);
+    return *extension;
+}
+
+// Transitional (G3 D15): legacy storage is available only before D1 installs the resolvers.
+DocumentTimeline& DocumentAnimationExtension::timeline(Document& document)
+{
+    if (!animationDocumentEnsureResolver)
+        return document.timeline();
+    return ensure(document).timeline();
+}
+
+AnimationTimelinesController& DocumentAnimationExtension::ensureTimelinesController(Document& document)
+{
+    if (!animationDocumentEnsureResolver)
+        return document.ensureTimelinesController();
+    return ensure(document).ensureTimelinesController();
+}
+
+StyleOriginatedTimelinesController& DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(Document& document)
+{
+    if (!animationDocumentEnsureResolver)
+        return document.ensureStyleOriginatedTimelinesController();
+    return ensure(document).ensureStyleOriginatedTimelinesController();
+}
 
 DocumentTimeline* DocumentAnimationExtension::existingTimeline(Document& document)
 {
-    if (auto* extension = resolve(document))
-        return extension->existingTimeline();
-    return document.existingTimeline();
+    if (!animationDocumentExistingResolver)
+        return document.existingTimeline();
+    auto* extension = resolve(document);
+    return extension ? extension->existingTimeline() : nullptr;
 }
 
 AnimationTimelinesController* DocumentAnimationExtension::timelinesController(Document& document)
 {
-    if (auto* extension = resolve(document))
-        return extension->timelinesController();
-    return document.timelinesController();
+    if (!animationDocumentExistingResolver)
+        return document.timelinesController();
+    auto* extension = resolve(document);
+    return extension ? extension->timelinesController() : nullptr;
 }
 
 StyleOriginatedTimelinesController* DocumentAnimationExtension::styleOriginatedTimelinesController(Document& document)
 {
-    if (auto* extension = resolve(document))
-        return extension->styleOriginatedTimelinesController();
-    return document.styleOriginatedTimelinesController();
+    if (!animationDocumentExistingResolver)
+        return document.styleOriginatedTimelinesController();
+    auto* extension = resolve(document);
+    return extension ? extension->styleOriginatedTimelinesController() : nullptr;
 }
 
 // ElementAnimationExtension: ElementRareData's animation map.
@@ -147,13 +180,18 @@ ElementAnimationRareData& ElementAnimationExtension::ensureAnimationRareData(con
 void ElementAnimationExtension::setResolver(Resolver resolver)
 {
     ASSERT(resolver);
-    ASSERT(!elementResolver || elementResolver == resolver);
-    elementResolver = resolver;
+    ASSERT(!animationElementExistingResolver || animationElementExistingResolver == resolver);
+    animationElementExistingResolver = resolver;
 }
 
 ElementAnimationExtension* ElementAnimationExtension::resolve(const Element& element)
 {
-    return elementResolver ? elementResolver(element) : nullptr;
+    return animationElementExistingResolver ? animationElementExistingResolver(element) : nullptr;
+}
+
+bool ElementAnimationExtension::hasResolver()
+{
+    return animationElementExistingResolver;
 }
 
 // DocumentAnimationLayer.
@@ -176,15 +214,11 @@ std::unique_ptr<ElementExtension> DocumentAnimationLayer::createElementExtension
 
 DocumentTimeline* DocumentAnimationLayer::timeline(Document& document)
 {
-    if (auto* extension = DocumentAnimationExtension::resolve(document))
-        return &extension->timeline();
-    // Transitional (D15): Document still owns its timeline. D1 makes Document::timeline() call this operation and
-    // must install the resolver in the same change, or this fallback would call back into the operation.
-    return &document.timeline();
+    return &DocumentAnimationExtension::timeline(document);
 }
 
 // Document::matchingAnimations as it is today.
-static Vector<Ref<WebAnimation>> matchingAnimations(Document& document, NOESCAPE const Function<bool(Element&)>& function)
+static Vector<Ref<WebAnimation>> animationLayerMatchingAnimations(Document& document, NOESCAPE const Function<bool(Element&)>& function)
 {
     // For the list of animations to be current, we need to account for any pending CSS changes,
     // such as updates to CSS Animations and CSS Transitions. This requires updating layout as
@@ -218,28 +252,27 @@ static Vector<Ref<WebAnimation>> matchingAnimations(Document& document, NOESCAPE
 
 Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Document& document)
 {
-    return matchingAnimations(document, [](Element& target) {
+    return animationLayerMatchingAnimations(document, [](Element& target) {
         return !target.containingShadowRoot();
     });
 }
 
 Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(ShadowRoot& shadowRoot)
 {
-    return matchingAnimations(protect(shadowRoot.document()), [&](Element& target) {
+    return animationLayerMatchingAnimations(protect(shadowRoot.document()), [&](Element& target) {
         return target.containingShadowRoot() == &shadowRoot;
     });
 }
 
-// The keyframe effect stack of `element` itself (no pseudo-element), from the extension when N1 has installed
-// the element slot, else Element's accessor.
-static KeyframeEffectStack* keyframeEffectStack(Element& element)
+// Queries never create a slot and never consult legacy data once N1 installs the resolver.
+static KeyframeEffectStack* animationLayerKeyframeEffectStack(Element& element)
 {
     if (auto* extension = ElementAnimationExtension::resolve(element)) {
         if (auto* animationData = extension->animationRareData({ }))
             return animationData->keyframeEffectStack();
         return nullptr;
     }
-    return element.keyframeEffectStack({ });
+    return ElementAnimationExtension::hasResolver() ? nullptr : element.keyframeEffectStack({ });
 }
 
 // Element::getAnimations as it is today.
@@ -250,7 +283,7 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
     // pseudo element.
     Ref document = element.document();
     if (options && options->subtree) {
-        return matchingAnimations(document, [&](Element& target) {
+        return animationLayerMatchingAnimations(document, [&](Element& target) {
             return element.contains(&target);
         });
     }
@@ -264,7 +297,7 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
     document->updateStyleIfNeeded();
 
     Vector<Ref<WebAnimation>> animations;
-    if (auto* effectStack = keyframeEffectStack(element)) {
+    if (auto* effectStack = animationLayerKeyframeEffectStack(element)) {
         for (auto& effect : effectStack->sortedEffects()) {
             if (effect->animation()->isRelevant())
                 animations.append(protect(*effect->animation()));
@@ -280,8 +313,9 @@ void DocumentAnimationLayer::elementWasRemoved(Element& element)
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
 {
-    if (auto* extension = DocumentAnimationExtension::resolve(document)) {
-        extension->detachFromDocument();
+    if (animationDocumentExistingResolver) {
+        if (auto* extension = DocumentAnimationExtension::resolve(document))
+            extension->detachFromDocument();
         return;
     }
     // Transitional (D15): Document releases its own m_timeline after this.
