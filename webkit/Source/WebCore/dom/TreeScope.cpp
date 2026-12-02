@@ -39,6 +39,7 @@
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMStyleLayer.h"
+#include "DocumentExtension.h"
 #include "DocumentLayoutQueries.h"
 #include "ElementNamespaceProvider.h"
 #include "HTMLAnchorElement.h"
@@ -72,6 +73,7 @@ struct SameSizeAsTreeScope {
 };
 
 static_assert(sizeof(TreeScope) == sizeof(SameSizeAsTreeScope), "treescope should stay small");
+static_assert(std::to_underlying(TreeScopeExtensionSlot::Count) == 1, "TreeScope::m_extensions has one entry per slot");
 
 using namespace HTMLNames;
 

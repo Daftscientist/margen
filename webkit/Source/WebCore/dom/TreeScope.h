@@ -26,7 +26,6 @@
 
 #pragma once
 
-#include <WebCore/DocumentExtension.h>
 #include <WebCore/HitTestSource.h>
 #include <wtf/CheckedRef.h>
 #include <wtf/Forward.h>
@@ -55,8 +54,10 @@ class Node;
 class QualifiedName;
 class RadioButtonGroups;
 class ShadowRoot;
+class TreeScopeExtension;
 class TreeScopeOrderedMap;
 class TreeScopeStyleSheets;
+enum class TreeScopeExtensionSlot : uint8_t; // dom/DocumentExtension.h; not included here: every header of TreeScope.h reaches the css model files
 class WeakPtrImplWithEventTargetData;
 template<typename> class ExceptionOr;
 
@@ -181,7 +182,7 @@ private:
     std::unique_ptr<RadioButtonGroups> m_radioButtonGroups;
     RefPtr<CSSStyleSheetObservableArray> m_adoptedStyleSheets;
 
-    std::array<std::unique_ptr<TreeScopeExtension>, std::to_underlying(TreeScopeExtensionSlot::Count)> m_extensions;
+    std::array<std::unique_ptr<TreeScopeExtension>, 1> m_extensions; // one slot per TreeScopeExtensionSlot (checked in TreeScope.cpp)
 };
 
 TreeScope* NODELETE commonTreeScope(Node*, Node*);
