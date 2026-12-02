@@ -138,6 +138,7 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/style/calc"
     "${WEBCORE_DIR}/style/computed"
     "${WEBCORE_DIR}/style/computed/data"
+    "${WEBCORE_DIR}/style/fonts"
     "${WEBCORE_DIR}/style/values"
     "${WEBCORE_DIR}/style/values/align"
     "${WEBCORE_DIR}/style/values/anchor-position"
@@ -363,8 +364,8 @@ set(WebCore_NON_SVG_IDL_FILES
     css/DOMMatrix2DInit.idl
     css/DOMMatrixInit.idl
     css/DOMMatrixReadOnly.idl
-    css/FontFace.idl
-    css/FontFaceSet.idl
+    style/fonts/FontFace.idl
+    style/fonts/FontFaceSet.idl
     css/MediaList.idl
     css/MediaQueryList.idl
     css/MediaQueryListEvent.idl
@@ -848,7 +849,7 @@ set(WebCore_SUPPLEMENTAL_IDL_FILES
     css/DOMCSSNamespace+CSSPropertiesandValues.idl
     css/ElementCSSInlineStyle+Typedom.idl
     css/ElementCSSInlineStyle.idl
-    css/FontFaceSource.idl
+    style/fonts/FontFaceSource.idl
     css/LinkStyle.idl
 
     dom/ChildNode.idl

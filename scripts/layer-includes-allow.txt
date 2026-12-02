@@ -32,6 +32,7 @@ loader/cache/CachedResourceClientWalker.h
 loader/cache/CachedResourceRequestInitiatorTypes.h
 loader/cache/CachedImage*.h
 loader/cache/CachedFont*.h
+loader/cache/FontLoadRequest.h
 loader/cache/CachedCSSStyleSheet*.h
 loader/cache/CachedSVGDocument*.h
 loader/cache/CachedXSLStyleSheet*.h

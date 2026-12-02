@@ -1343,23 +1343,23 @@ style/values/will-change/StyleWillChange.h
 # css/typedom/transform/CSSTranslate.h
 
 # ---- not cssmodel: font runtime (style)
-# css/CSSCounterStyleRegistry.cpp
-# css/CSSCounterStyleRegistry.h
-# css/CSSFontFace.cpp
-# css/CSSFontFace.h
-# css/CSSFontFaceSet.cpp
-# css/CSSFontFaceSet.h
-# css/CSSFontFaceSource.cpp
-# css/CSSFontFaceSource.h
-# css/CSSFontSelector.cpp
-# css/CSSFontSelector.h
-# css/CSSSegmentedFontFace.cpp
-# css/CSSSegmentedFontFace.h
-# css/FontFace.cpp
-# css/FontFace.h
-# css/FontFaceSet.cpp
-# css/FontFaceSet.h
-# css/FontLoadTimingOverride.h
+# style/fonts/CSSCounterStyleRegistry.cpp
+# style/fonts/CSSCounterStyleRegistry.h
+# style/fonts/CSSFontFace.cpp
+# style/fonts/CSSFontFace.h
+# style/fonts/CSSFontFaceSet.cpp
+# style/fonts/CSSFontFaceSet.h
+# style/fonts/CSSFontFaceSource.cpp
+# style/fonts/CSSFontFaceSource.h
+# style/fonts/CSSFontSelector.cpp
+# style/fonts/CSSFontSelector.h
+# style/fonts/CSSSegmentedFontFace.cpp
+# style/fonts/CSSSegmentedFontFace.h
+# style/fonts/FontFace.cpp
+# style/fonts/FontFace.h
+# style/fonts/FontFaceSet.cpp
+# style/fonts/FontFaceSet.h
+# dom/FontLoadTimingOverride.h
 
 # ---- not cssmodel: selector matching (style)
 # css/SelectorChecker.cpp

@@ -119,7 +119,7 @@ css/CSSConditionRule.cpp
 css/CSSContainerRule.cpp
 css/CSSContentValue.cpp
 css/CSSCounterStyleDescriptors.cpp
-css/CSSCounterStyleRegistry.cpp
+style/fonts/CSSCounterStyleRegistry.cpp
 css/CSSCounterStyleRule.cpp
 css/CSSCrossfadeValue.cpp
 css/CSSCursorImageValue.cpp
@@ -129,17 +129,17 @@ css/CSSDynamicRangeLimitValue.cpp
 css/CSSEasingFunctionValue.cpp
 css/CSSFilterImageValue.cpp
 css/CSSFilterValue.cpp
-css/CSSFontFace.cpp
+style/fonts/CSSFontFace.cpp
 css/CSSFontFaceDescriptors.cpp
 css/CSSFontFaceRule.cpp
-css/CSSFontFaceSet.cpp
-css/CSSFontFaceSource.cpp
+style/fonts/CSSFontFaceSet.cpp
+style/fonts/CSSFontFaceSource.cpp
 css/CSSFontFaceSrcValue.cpp
 css/CSSFontFamilyNameValue.cpp
 css/CSSFontFeatureValue.cpp
 css/CSSFontFeatureValuesRule.cpp
 css/CSSFontPaletteValuesRule.cpp
-css/CSSFontSelector.cpp
+style/fonts/CSSFontSelector.cpp
 css/CSSFontStyleRangeValue.cpp
 css/CSSFontStyleWithAngleValue.cpp
 css/CSSFontValue.cpp
@@ -199,7 +199,7 @@ css/CSSRule.cpp
 css/CSSRuleList.cpp
 css/CSSScopeRule.cpp
 css/CSSScrollValue.cpp
-css/CSSSegmentedFontFace.cpp
+style/fonts/CSSSegmentedFontFace.cpp
 css/CSSSelector.cpp
 css/CSSSelectorList.cpp
 css/CSSStartingStyleRule.cpp
@@ -230,8 +230,8 @@ css/DOMCSSNamespace.cpp
 css/DOMCSSRegisterCustomProperty.cpp @cost:3
 css/DOMMatrix.cpp
 css/DOMMatrixReadOnly.cpp @cost:4
-css/FontFace.cpp @cost:5
-css/FontFaceSet.cpp @cost:3
+style/fonts/FontFace.cpp @cost:5
+style/fonts/FontFaceSet.cpp @cost:3
 css/ImmutableStyleProperties.cpp
 css/MediaList.cpp
 css/MediaQueryList.cpp

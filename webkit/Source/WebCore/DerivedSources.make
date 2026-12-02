@@ -1050,9 +1050,9 @@ JS_BINDING_IDLS := \
     $(WebCore)/css/DOMMatrixReadOnly.idl \
     $(WebCore)/css/ElementCSSInlineStyle.idl \
     $(WebCore)/css/ElementCSSInlineStyle+Typedom.idl \
-    $(WebCore)/css/FontFace.idl \
-    $(WebCore)/css/FontFaceSet.idl \
-    $(WebCore)/css/FontFaceSource.idl \
+    $(WebCore)/style/fonts/FontFace.idl \
+    $(WebCore)/style/fonts/FontFaceSet.idl \
+    $(WebCore)/style/fonts/FontFaceSource.idl \
     $(WebCore)/css/LinkStyle.idl \
     $(WebCore)/css/MediaList.idl \
     $(WebCore)/css/MediaQueryList.idl \

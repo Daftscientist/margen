@@ -260,8 +260,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSVariableData.h
     css/CSSWideKeyword.h
     css/ComputedStyleDependencies.h
-    css/FontLoadRequest.h
-    css/FontLoadTimingOverride.h
+    loader/cache/FontLoadRequest.h
+    dom/FontLoadTimingOverride.h
     css/ImmutableStyleProperties.h
     css/IsImportant.h
     css/MediaList.h
