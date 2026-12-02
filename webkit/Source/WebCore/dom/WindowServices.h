@@ -2,6 +2,8 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include <WebCore/DoublePoint.h>
+#include <WebCore/DoubleSize.h>
 #include <memory>
 #include <optional>
 #include <wtf/Forward.h>
@@ -30,7 +32,15 @@ public:
     virtual ~EventView() = default;
     virtual DOMWindow* domWindow() = 0;
     virtual Document* eventDocument() const = 0;
-    virtual LocalFrameViewBase* eventFrameView() const = 0;
+    virtual LocalFrameViewBase* eventFrameView() const = 0; // N2 removes it with MouseRelatedEvent's last use
+    // P0b (N2): MouseRelatedEvent's conversions through the event window's frame view (which dom cannot name; it replaces
+    // eventFrameView()). Only the first is valid without a frame view; the others are called after it answered true.
+    virtual bool hasEventFrameView() const = 0;
+    virtual DoublePoint windowToDocumentPoint(const DoublePoint& windowLocation) const = 0;   // host().absoluteToDocumentPoint(windowToContents(p))
+    virtual DoublePoint documentToClientPoint(const DoublePoint& pagePoint) const = 0;        // host().documentToClientPoint(p)
+    virtual DoubleSize documentToClientOffset() const = 0;
+    virtual float documentToAbsoluteScaleFactor() const = 0;                                  // host().documentToAbsoluteScaleFactor()
+    virtual DoublePoint contentsToRootView(const DoublePoint& contentsPoint) const = 0;
 };
 
 class CloseWatcherManager; class CustomElementRegistry; class DOMSelection; class EventTarget; class Performance; class VisualViewport;

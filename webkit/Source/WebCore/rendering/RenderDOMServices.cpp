@@ -12,7 +12,9 @@
 #include "DocumentInlines.h"
 #include "Element.h"
 #include "ElementInlines.h"
+#include "HTMLAreaElement.h"
 #include "HTMLBodyElement.h"
+#include "HTMLImageElement.h"
 #include "HTMLOptGroupElement.h"
 #include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
@@ -1099,6 +1101,99 @@ Ref<DOMRectList> RenderDOMServices::clientRects(const Range& range)
 Ref<DOMRect> RenderDOMServices::boundingClientRect(const Range& range)
 {
     return DOMRect::create(unionRectIgnoringZeroRects(RenderObject::clientBorderAndTextRects(makeSimpleRange(range))));
+}
+
+// MARK: Node::absoluteBoundingRect and MouseRelatedEvent::computeRelativePosition (G3 N2; the dom members keep their layout updates).
+
+LayoutRect RenderDOMServices::absoluteBoundingRect(Node& node, bool* isReplaced)
+{
+    CheckedPtr hitRenderer = node.renderer();
+    if (!hitRenderer) {
+        if (auto* area = dynamicDowncast<HTMLAreaElement>(node)) {
+            if (RefPtr imageElement = area->imageElement())
+                hitRenderer = imageElement->renderer();
+        }
+    }
+    CheckedPtr renderer = hitRenderer.get();
+    while (renderer && !renderer->isBody() && !renderer->isDocumentElementRenderer()) {
+        if (renderer->isRenderBlock() || renderer->isNonReplacedAtomicInlineLevelBox() || renderer->isBlockLevelReplacedOrAtomicInline()) {
+            // FIXME: Is this really what callers want for the "isReplaced" flag?
+            *isReplaced = renderer->isBlockLevelReplacedOrAtomicInline();
+            return renderer->absoluteBoundingBoxRect();
+        }
+        renderer = renderer->parent();
+    }
+    *isReplaced = false;
+    return { };
+}
+
+MouseEventRelativeLocation RenderDOMServices::mouseEventRelativeLocation(Node& target, const DoublePoint& absoluteLocation, float documentToAbsoluteScaleFactor, const MouseEventRelativeLocation& defaults)
+{
+    auto result = defaults;
+    RefPtr targetNode = &target;
+
+    // Find the target renderer, adjusting for SVG elements.
+    auto findTargetRendererAndAdjustedNode = [](const RefPtr<Node>& node) {
+        CheckedPtr renderer = node->renderer();
+        if (!renderer || !renderer->isSVGRenderer())
+            return std::pair { renderer, node };
+
+        // If this is an SVG node, compute the offset to the padding box of the
+        // outermost SVG root (== the closest ancestor that has a CSS layout box.).
+        while (!renderer->isRenderOrLegacyRenderSVGRoot())
+            renderer = renderer->parent();
+
+        // Update the target node to point to the SVG root.
+        return std::pair { renderer, protect(renderer->node()) };
+    };
+
+    // Adjust offsetLocation to be relative to the target's padding box.
+    auto [renderer, adjustedNode] = findTargetRendererAndAdjustedNode(targetNode);
+    if (targetNode != adjustedNode)
+        targetNode = WTF::move(adjustedNode);
+
+    if (renderer) {
+        result.offset = renderer->absoluteToLocal(absoluteLocation, MapCoordinatesMode::UseTransforms);
+
+        if (CheckedPtr boxModel = dynamicDowncast<RenderBoxModelObject>(renderer.get()))
+            result.offset.move(-boxModel->borderLeft(), -boxModel->borderTop());
+
+        float scaleFactor = 1 / documentToAbsoluteScaleFactor;
+        if (scaleFactor != 1.0f)
+            result.offset.scale(scaleFactor);
+    }
+
+    // Adjust layerLocation to be relative to the layer.
+    // FIXME: event.layerX and event.layerY are poorly defined,
+    // and probably don't always correspond to RenderLayer offsets.
+    // https://bugs.webkit.org/show_bug.cgi?id=21868
+    RefPtr node = WTF::move(targetNode);
+    while (node && !node->renderer())
+        node = node->parentNode();
+
+    if (node) {
+        CheckedPtr layer = node->renderer()->enclosingLayer();
+        while (layer && !layer->isSelfPaintingLayer())
+            layer = layer->parent();
+
+        if (layer) {
+            // Start with absoluteLocation which is already in absolute coordinates
+            // (has zoom factor applied via documentToAbsoluteScaleFactor).
+            auto layerLocationInAbsoluteCoords = absoluteLocation;
+
+            // Convert layer position to absolute coordinates accounting for transforms.
+            auto layerAbsolutePosition = layer->renderer().localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms);
+
+            // Subtract the layer's absolute position from the mouse absolute position.
+            layerLocationInAbsoluteCoords.moveBy(-layerAbsolutePosition);
+
+            // Scale back to page coordinates (remove zoom factor).
+            auto inverseScaleFactor = 1 / documentToAbsoluteScaleFactor;
+            result.layer = LayoutPoint(layerLocationInAbsoluteCoords.scaled(inverseScaleFactor));
+        }
+    }
+
+    return result;
 }
 
 // MARK: Coordinate mapping through the node's own renderer (Node::convertToPage/convertFromPage and the form-control callers).

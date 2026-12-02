@@ -33,6 +33,12 @@ enum class HitTestSource : bool;
 // (the render-layer option set stays in rendering/RenderObjectEnums.h).
 enum class CoordinateTransforms : bool { Ignore, Use };
 
+// P0b (N2): the two target-relative coordinates of a mouse event (MouseRelatedEvent::m_offsetLocation and m_layerLocation).
+struct MouseEventRelativeLocation {
+    DoublePoint offset;
+    LayoutPoint layer;
+};
+
 // G3 D9: geometry, hit testing and scrolling that dom/html read from the render tree today. Each operation
 // is the body the DOM member runs after its updateLayout*() call (which stays in the DOM member), moved, not
 // rewritten (IR implements it over the render tree; N1, N2, D2, H1-H3 switch the callers). Signatures are
@@ -96,6 +102,14 @@ public:
     // renderer on the ancestor chain). Callers: N2 (Node::convertToPage/convertFromPage, MouseRelatedEvent),
     // H1 (SliderThumbElement, SpinButtonElement, CheckboxInputType), H2 (HTMLSelectElement), H3
     // (HTMLAnchorElement, HTMLAreaElement, HTMLImageElement, ValidationMessage). IR implements both.
+    // P0b (N2): the body of Node::absoluteBoundingRect (the box that hit-testing callers report for a node: the nearest
+    // block, atomic inline or replaced renderer up the chain, or the image of an <area>); `*isReplaced` is always set.
+    virtual LayoutRect absoluteBoundingRect(Node&, bool* isReplaced) = 0;
+    // P0b (N2): the layout-dependent half of MouseRelatedEvent::computeRelativePosition after its updateLayout call: the
+    // offset relative to the target's padding box (the outermost SVG root for an SVG renderer) and the position relative
+    // to the nearest self-painting layer. `defaults` are the values the event holds when the node has no renderer or no
+    // layer; the operation returns them unchanged for the part that does not apply (and with no render layer).
+    virtual MouseEventRelativeLocation mouseEventRelativeLocation(Node& target, const DoublePoint& absoluteLocation, float documentToAbsoluteScaleFactor, const MouseEventRelativeLocation& defaults) = 0;
     virtual FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) = 0;
     virtual FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) = 0;
 

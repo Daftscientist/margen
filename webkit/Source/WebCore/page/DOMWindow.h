@@ -56,6 +56,12 @@ public:
     DOMWindow* domWindow() final { return this; }
     Document* eventDocument() const final;
     LocalFrameViewBase* eventFrameView() const final;
+    bool hasEventFrameView() const final;
+    DoublePoint windowToDocumentPoint(const DoublePoint& windowLocation) const final;
+    DoublePoint documentToClientPoint(const DoublePoint& pagePoint) const final;
+    DoubleSize documentToClientOffset() const final;
+    float documentToAbsoluteScaleFactor() const final;
+    DoublePoint contentsToRootView(const DoublePoint& contentsPoint) const final;
 
     bool NODELETE closed() const;
     WEBCORE_EXPORT void close();
