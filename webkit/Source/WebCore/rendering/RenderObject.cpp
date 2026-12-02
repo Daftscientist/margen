@@ -1789,6 +1789,9 @@ bool RenderObject::setCapturedInViewTransition(bool captured)
 
 void RenderObject::willBeDestroyed()
 {
+    // Deferred destruction calls this directly and later deletes the object
+    // without going through destroy(). Revoke bindings while it is still live.
+    detachIntegratedRenderStageServices(*this);
     ASSERT(!m_parent);
     ASSERT(renderTreeBeingDestroyed() || !is<RenderElement>(*this) || !view().frameView().hasSlowRepaintObject(downcast<RenderElement>(*this)));
 

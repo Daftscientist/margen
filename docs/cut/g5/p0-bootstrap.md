@@ -10,7 +10,7 @@ available and no integrated context is created.
 
 P0's registry retains the context while any automatically bound renderer lives.
 It retains neither document nor renderers. RenderObject::destroy calls the
-paired detach hook before willBeDestroyed and derived destruction, so upper
+paired detach hook before willBeDestroyed and derived destruction. The common\nRenderObject::willBeDestroyed entry also detaches idempotently: deferred\nRenderTreeBuilder destruction bypasses destroy() and eventually deletes the\nalready torn-down renderer directly. This removes stale identities before\nallocation reuse, while the renderer is still alive, so upper
 callbacks see a live renderer. The last renderer removes document lookup before
 shutting down and releasing its context. Navigation or document/tree teardown
 therefore invalidates cached handles; a replacement tree gets a fresh context.

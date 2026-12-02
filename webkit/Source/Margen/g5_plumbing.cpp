@@ -3,6 +3,7 @@
 #include "config.h"
 #include "margen/margen.h"
 #include <WebCore/Document.h>
+#include "../WebCore/rendering/updating/RenderTreeBuilder.h"
 #include <WebCore/LayoutAttachment.h>
 #include <WebCore/LocalFrame.h>
 #include <WebCore/LocalFrameInlines.h>
@@ -85,6 +86,15 @@ int main()
     CHECK(automaticFamily->visit(*renderer) == 1);
     // Ordinary descendants share the context, without a manually supplied scope.
     CHECK(renderer->firstChild()); CHECK(renderStageServices(*renderer->firstChild()) == automatic.get());
+    {
+        auto* child = renderer->firstChild(); CHECK(child); CHECK(child->parent());
+        RenderTreeBuilder builder(*renderer);
+        builder.destroy(*child);
+        CHECK(!renderStageServices(*child)); // Alive in the deferred list, already detached.
+        CHECK(renderStageServices(*renderer) == automatic.get());
+    }
+    page->layout();
+
     auto bare = RenderStageServices::create();
     CHECK(bare->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout);
     CHECK(bare->require(RenderStageKind::Paint) == RenderStageStatus::MissingPaint);
