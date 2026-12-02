@@ -373,3 +373,53 @@ Partition: (a) 188 native TUs in 3 crates (margen-wtf 178, htmlparse 6, cssparse
 ### Running the profile check from a shared-env worktree
 
 `scripts/check-profiles.sh` runs `scripts/configure.sh --profile core`, and that honours an exported `BUILD_DIR`. With `~/g1env.sh` sourced (`BUILD_DIR=$PWD/build/g1`), the core configure therefore rewrites the package's full tree as core. Run the check with `BUILD_DIR` unset and `build/htmlcss` pointing at the package tree (`ln -s g1 build/htmlcss`). `check-viewer.sh` also reads `build/htmlcss`. P0 did this. Nothing in the scripts was changed.
+
+### PR #24 gate review corrections (2026-12-02)
+
+The six binding review findings are fixed in the gate tooling. The engine sources and golden lists are unchanged by these fixes. The branch first merged `origin/rust-workspace` (G3 P0 and G5 P0) in `95616e5e`.
+
+1. The driver requests native/static archive discovery. Partition checks all static archives in the configured tools' link inputs and all discovered workspace Cargo native outputs, recording each archive's owner and provenance. Native owners are required by `native/sources.txt` or Cargo's `links` declaration. Missing native owners are explicitly unavailable evidence and cannot pass strict mode. Missing selected static inputs fail even in report mode. Discovery searches `CARGO_TARGET_DIR` (default `target`) and `build/cargo`; ambiguous Cargo variants fail. `G7_ARCHIVE_INVENTORY` can select an authoritative JSON mapping of native crate names to archive-path lists; it must cover every required native owner. The regressions build two real archives defining the same strong symbol, and run the actual gate driver with otherwise-clean duplicate/unavailable-evidence fixtures.
+2. Textshape owns the font implementations classified in `G7-textshape-backend-sources.txt` (the approved G6 draft ownership snapshot), including the private FontCache slot and HarfBuzz callbacks. Its internal font-backend edges and Skia-internal CPU edges are permitted per G6 D3. Traversal continues through them: GPU edges, direct upper-component Skia access, and non-font WebCore raster backend access remain forbidden. This snapshot is classification metadata, not an extraction manifest; G6's final textshape manifest supersedes it when extraction lands.
+3. Link objects and common Margen compile flags use the configured `margen_snapshot` target in core and `margen_drive` in full. Objects come from Ninja link inputs, so stale disabled-tool objects cannot supply evidence. Include scanning expands configured unified-source members and includes WebCore TUs compiled directly into tools (G5's registrar). Other ports and disabled tools are listed explicitly as unconfigured. Viewer sources use their tool's actual SDL flags.
+4. More specific manifest patterns take precedence independently of file order. Conflicting owners and equally specific conflicting tags fail. `PageOverlayCompositing.cpp` receives `compositing` and may include GPU headers under that feature.
+5. Every required root expression must match; a forbidden root is an error. The inherited/inline `LocalFrameView::layout` and non-global `LocalFrameView::paint` entries are explicitly optional. Recursive layout and `Margen::Page::paint` remain required. Core disables the interaction roots (`EventHandler`, `Editor::Command`, `FocusController`).
+6. Include scans no longer use `-MG`. Missing headers fail with their names, including report mode. Every emitted dependency must exist before classification; existing generated headers may remain neutral.
+
+Run the regressions with `python3 scripts/g7-selftest.py` (eight cases, covering all six findings).
+
+Corrected link baselines, measured on the merged tree with identical build inputs before/after the rule correction:
+
+| Component | Full own (unchanged) | Full transitive before | Full transitive corrected | Core own | Core transitive |
+|---|---:|---:|---:|---:|---:|
+| pagerun | 94 | 231 | 217 | 94 | 210 |
+| axtree | 71 | 186 | 172 | 71 | 165 |
+| docshot | 0 | 123 | 109 | 0 | 102 |
+| paintcompose | 10 | 231 | 217 | 10 | 210 |
+
+Facade inventory remains 7 seams. The GPU measurements are 184 (full) and 111 (core); the core check now runs on its actual built target, rather than requiring drive objects. These are existing P0 couplings, not a strict pass.
+
+| Component | Configured TUs scanned | Violating TUs | File/header violations |
+|---|---:|---:|---:|
+| pagerun | 270 | 179 | 906 |
+| axtree | 59 | 53 | 2346 |
+| docshot | 2 | 1 | 59 |
+| paintcompose | 15 | 15 | 564 |
+| stylecompose | 6 | 6 | 201 |
+| margen | 6 | 3 | 1083 |
+| margen-tools | 6 | 5 | 6 |
+| pageview | 6 | 1 | 1 |
+| **Total** | **370** | **263** | **5166** |
+
+The scan lists 11 unconfigured port/profile TUs explicitly. The earlier include baseline scanned unbuilt ports with `-MG`, so its total is not an equivalent configured-TU measurement. G5's tool-owned registrar is included (3 pagerun header violations).
+
+Partition: 6 selected static archives checked with `nm`; 0 duplicate strong symbols; native archive evidence explicitly unavailable for cssparse, htmlparse, margen-wtf. There are 0 duplicate native TUs and 0 multiply owned linked TUs; 3794 linked TUs, 2832 unmapped pending lower-gate extraction manifests.
+
+Verification on the merged tree:
+
+- All eight regressions pass; Python compilation, shell syntax and `git diff --check` pass.
+- Full-profile build: `margen_render margen_reftest margen_features margen_snapshot margen_drive margen_smoke margen_g1_plumbing`; final log lines: `[541/541] Linking CXX executable bin/margen_drive`, `build finished in 132s`.
+- Quick tier on a freshly deleted reftest manifest: `golden: 480 current: 484 lost: 0 newly passing: 4`, ratchet GREEN; F01–F29 pass (`29 passing, 0 failing`); `QUICK TIER OK`.
+- Core build: `margen_snapshot margen_features margen_smoke`, 411 steps, `build finished in 902s`. All core closure components run successfully (730 objects, 9 required pagerun roots). Core Engine/EngineInteraction/snapshot-capture/serialization include scans run successfully: 4 TUs, 912 existing violations in 3 TUs. No drive target/objects are required.
+- `g7-gate.sh --report-only` completes with exit 0. Its report remains RED for P0 couplings, unmapped lower TUs and unavailable native archives; the strict-driver regressions prove those missing archives cannot silently pass. Full artifacts are preserved in `build/closure/pr24-full/`; core link/include evidence is in `build/closure/pr24-core/`.
+- G1 link remains GREEN (0 PAGE cuts; STOP cuts 343/340/340/0); include violations remain 378. G2 link counts remain 37 css / 48 resload seams; includes remain 17,970 violations in 266/408 TUs.
+- No C++ was changed by the review fixes; the binding conditional full-tier rerun therefore does not apply. Golden lists, tolerances, harnesses and check scripts are unchanged. No new P0b wiring commit or cross-package patch was needed.
