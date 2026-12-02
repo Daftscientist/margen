@@ -11,12 +11,16 @@ namespace WebCore::StyleComputedValueAdapter {
 
 UsedClear usedClear(const RenderElement& renderer)
 {
-    return Style::ComputedStyle::usedClear(renderer.style().clear(), renderer.containingBlock()->writingMode());
+    auto computedClear = renderer.style().clear();
+    auto writingMode = renderer.containingBlock()->writingMode();
+    return Style::ComputedStyle::usedClear(computedClear, writingMode);
 }
 
 UsedFloat usedFloat(const RenderElement& renderer)
 {
-    return Style::ComputedStyle::usedFloat(renderer.style().floating(), renderer.containingBlock()->writingMode());
+    auto computedFloat = renderer.style().floating();
+    auto writingMode = renderer.containingBlock()->writingMode();
+    return Style::ComputedStyle::usedFloat(computedFloat, writingMode);
 }
 
 } // namespace WebCore::StyleComputedValueAdapter
