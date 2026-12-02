@@ -231,7 +231,7 @@ scripts/g4-gate.sh [--report-only] [--census] [--build DIR] [--source DIR] measu
 - **core** — the final render/layout set G4-F: every rendering*/layout* directory group (enumerated from the classifier index and matched by prefix, so new subdirectories are included), Render/Layout owners by declaration provenance including template arguments and metadata (vtables, typeinfo, VTT, thunks, guards), the Layout/LayoutIntegration/InlineDisplay/InlineIterator namespaces and LocalFrameViewBase/FrameView/LocalFrameViewLayoutContext. Graphics `Rendering*` classes declared in platform/graphics are not render owners.
 - **wider** — core plus G1 page-runtime owners, page/editing/accessibility/history/animation and loading-driver groups and compose/stylecompose.
 
-core and wider classify every allocated section of the graph, not only Itanium-mangled ones (stock and corrected keep the mangled-only census set). A C-linkage function or named C constant has no C++ owner, so its defining object's directory group decides: an exported C thunk or scalar adapter in rendering/ or stylecompose/ is forbidden even when nothing after it is. A section with no symbol name at all (a merged literal pool `.rodata.str1.1`/`.rodata.cst8`, a `.L` local, an unsuffixed section) is part of whatever code in its object references it: it is forbidden only while every same-object referrer is forbidden (greatest fixed point), and by object provenance when it has no referrer (initializer arrays). Without that rule a WTF COMDAT template whose definition the graph takes from an accessibility or editing object would turn its string pool into an upper seam. Named sections never inherit, so local vtables, lambda helpers and templates instantiated on forbidden classes keep their own classification. A compiled C/C++ graph fixture asserts all of this on every run (c-linkage-cases.json).
+core and wider classify every allocated section of the graph, not only Itanium-mangled ones (stock and corrected keep the mangled-only census set). A C-linkage function or named C constant has no C++ owner, so its defining object's directory group decides: an exported C thunk or scalar adapter in rendering/ or stylecompose/ is forbidden even when nothing after it is. An unnamed non-executable data section (a merged literal pool `.rodata.str1.1`/`.rodata.cst8`, a `.L` local constant, an unsuffixed data section) is part of whatever code in its object references it: it is forbidden only while every same-object referrer is forbidden (greatest fixed point), and by object provenance when it has no referrer (initializer arrays). Without that rule a WTF COMDAT template whose definition the graph takes from an accessibility or editing object would turn its string pool into an upper seam. Executable sections never inherit: ELF SHF_EXECINSTR flags preserve the classification of local upper implementations in `.text`, `.text.*` and misleading data-like section names, whoever calls them. Named data sections also never inherit, so local vtables and templates instantiated on forbidden classes keep their own classification. A compiled C/C++ graph fixture asserts all of this on every run (c-linkage-cases.json).
 
 Classifier, owner-prefix and forbidden-owner cases are asserted on every run (classifier-cases.json, forbidden-cases.json). scripts/g4-style-includes.py scans every manifest TU and public header with the build's real compiler flags and `-MM` (missing headers are errors), resolving forwarding headers by content.
 
@@ -285,3 +285,31 @@ PR #23 result lifetime clarification: ElementUpdateRecord owns its actual elemen
 | census tree stock | 498 | 498 |
 
 The newly classified C-linkage and ownerless upper sections (+120 core, +165 wider) are all reachable only behind existing seams, so on the current tree no lower root escapes through a C thunk; the gate now proves that instead of assuming it. stock 494 versus the earlier 493 comes from the G1 Z-C/G2 P5 merge, not from the gate.
+
+### PR #23 executable-section re-check (bbb34e9c build)
+
+The ownerless-data exception excludes every SHF_EXECINSTR section. The shared ELF
+reader now records flags without changing its existing graph fields. Unnamed
+upper executable sections retain object provenance regardless of their referrers;
+only non-executable data may inherit. The compiled fixture includes a lower style
+root calling an allowed WTF function in a rendering object, which calls local
+helpers in `.text`, `.text.anonymous`, `.rodata.exec` and `.Lexec`. With the old
+classifier its assertions fail (core 4 seams, wider 5); with the fix they pass
+(core 6, wider 7). The WTF string pools remain allowed.
+
+Both report-only runs use the same fresh build/g1 archives (780 objects, 109,413
+sections); artifacts are build/closure/pr23-executable-before/ and
+build/closure/pr23-executable-after/. Comparing every seam row, including groups
+and shortest chains, finds identical lists in all four modes: zero additions or
+removals.
+
+| Mode | Seams before → after | Forbidden reachable sections before → after |
+|---|---:|---:|
+| stock | 494 → 494 | 8,378 → 8,378 |
+| corrected | 430 → 430 | 8,768 → 8,768 |
+| core | 1,226 → 1,226 | 9,787 → 9,787 |
+| wider | 954 → 954 | 18,232 → 18,232 |
+
+The gate remains RED for the existing closure/include/isolation/parity blockers.
+check-quick passes: build has no work; 585 reftests, 484 passing, zero golden
+losses; all 29 feature tests pass. No engine C++ changes.

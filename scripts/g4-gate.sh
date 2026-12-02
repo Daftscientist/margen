@@ -46,8 +46,8 @@ def error(message):
 def run(cmd, **kwargs):
     return subprocess.run(cmd, check=True, capture_output=True, text=True, **kwargs).stdout
 
-# The shared implementation remains byte-for-byte unchanged. Load its graph
-# reader without executing its CLI; G4's classifier is intentionally local until
+# Load the shared graph reader (including ELF section flags) without executing
+# its CLI; G4's classifier is intentionally local until
 # the lead applies the generic repair to all gates with nonregression evidence.
 closure = types.ModuleType('g4_symbol_closure')
 text = (root / 'scripts/symbol-closure.py').read_text()
@@ -406,18 +406,20 @@ def iterative_seams(bad):
         banned.add(hit)
     error(f'stock exhausted the {SEAM_CAP}-seam cap')
 
-# A section that carries no symbol name at all (a merged literal pool such as
-# .rodata.str1.1 or .rodata.cst8, a .L local constant, an unsuffixed section) has
-# no owner of its own: it is part of the code in its object that references it. A
-# COMDAT WTF template instantiated in an accessibility object must not make its
-# string pool "accessibility". Such a section is forbidden only while EVERY
-# same-object section referencing it is forbidden (greatest fixed point, so chains
-# of ownerless data resolve). With no same-object referrer at all (an initializer
-# array, say), the defining object decides, as for C-linkage functions. Named
-# sections never inherit: a local vtable, a lambda's helper or a template
-# instantiated on a forbidden class keeps its own classification, and a named C
-# function or constant keeps its object provenance.
-OWNERLESS_SECTION = re.compile(r'(?:str\d+\.\d+|cst\d+|\.L.*|\.(?:text|rodata|data\.rel\.ro|data|bss|tbss|tdata)(?:\.(?:unlikely|hot|startup))?\.?)')
+# Only unnamed, non-executable data may inherit its same-object referrers'
+# classification. This keeps COMDAT WTF literal pools from being blamed on the
+# upper object that happens to instantiate them. Every referrer must be forbidden
+# (greatest fixed point); without a referrer, object provenance decides.
+# Executable sections ALWAYS keep their own classification, including local
+# implementations in unsuffixed .text, .text.* or misleading data-like names.
+# Named data (vtables, constants, etc.) also keeps its own classification.
+OWNERLESS_DATA_SECTION = re.compile(r'(?:str\d+\.\d+|cst\d+|\.L.*|\.(?:rodata|data\.rel\.ro|data|bss|tbss|tdata)(?:\.(?:unlikely|hot|startup))?\.?)')
+
+def ownerless_data(n, defined):
+    return (n not in defined
+            and not int(g['node_flags'][n]) & closure.SHF_EXECINSTR
+            and OWNERLESS_DATA_SECTION.fullmatch(node_names.get(n, '')))
+
 def bad_set(mode):
     if mode in {'stock', 'corrected'}:
         return {n for n in legacy_nodes if forbidden(n, mode)}
@@ -432,7 +434,7 @@ def bad_set(mode):
     changed = True
     while changed:
         changed = False
-        for n in [n for n in bad if n not in defined and referrers.get(n) and OWNERLESS_SECTION.fullmatch(node_names.get(n, ''))]:
+        for n in [n for n in bad if referrers.get(n) and ownerless_data(n, defined)]:
             if not referrers[n] <= bad:
                 bad.discard(n)
                 changed = True
@@ -486,7 +488,8 @@ def seams(mode):
 
 # Real C ELF graph regression: a lower root reaches a scalar-returning upper
 # thunk with no subsequent C++ call. Also exercise an unsuffixed local constant
-# reached from that thunk, for which there is no exported symbol name.
+# reached from that thunk, for which there is no exported symbol name. Local
+# executable sections must stay forbidden even when a WTF-owned caller is allowed.
 def check_c_linkage_graph():
     global g, names, node_names, root_nodes, seen, out, legacy_nodes
     saved = g, names, node_names, root_nodes, seen, out, legacy_nodes
@@ -501,6 +504,14 @@ def check_c_linkage_graph():
             fixtures = {
                 ('style', 'adapter.c'): 'extern int margen_render_metric(void); extern int margen_compose_metric(void); extern const char* margen_wtf_name(int); int lower_root(void) { return margen_render_metric() + margen_compose_metric() + (margen_wtf_name(1) != 0); }',
                 ('rendering', 'adapter.c'): 'int margen_render_metric(void) { return 7; }',
+                ('style', 'executable.cpp'): 'namespace WTF { int lower_entry(); } int lower_exec_root() { return WTF::lower_entry(); }',
+                ('rendering', 'executable.cpp'): '''
+                    static __attribute__((noinline,section(".text"))) int upper_helper() { return 7; }
+                    static __attribute__((noinline,section(".text.anonymous"))) int suffixed_helper() { return 11; }
+                    static __attribute__((noinline,section(".rodata.exec"))) int misleading_helper() { return 13; }
+                    static __attribute__((noinline,section(".Lexec"))) int local_named_helper() { return 17; }
+                    namespace WTF { int lower_entry() { return upper_helper() + suffixed_helper() + misleading_helper() + local_named_helper(); } }
+                ''',
                 ('rendering', 'wtf.cpp'): 'namespace WTF { const char* name(int i) { return i ? "alpha-pool" : "beta-pool"; } } extern "C" const char* margen_wtf_name(int i); const char* margen_wtf_name(int i) { return WTF::name(i); }',
                 ('stylecompose', 'adapter.c'): 'static volatile const int metric = 3; int margen_compose_metric(void) { return metric; }',
             }
@@ -517,7 +528,7 @@ def check_c_linkage_graph():
             names = dict(zip(g['defs'], closure.demangle([g['name_list'][i] for i in g['defs']])))
             node_names = section_names(g, names)
             legacy_nodes = set()
-            root_nodes = [n for i,n in g['defs'].items() if names[i] == 'lower_root']
+            root_nodes = [n for i,n in g['defs'].items() if names[i] in {'lower_root', 'lower_exec_root()'}]
             seen = set(root_nodes)
             stack = list(root_nodes)
             while stack:
@@ -529,10 +540,19 @@ def check_c_linkage_graph():
             reports = {mode:seams(mode) for mode in ['stock','core','wider']}
             assert reports['stock']['seams'] == 0
             # margen_wtf_name is C linkage in a rendering object: forbidden.
-            assert {row['target'] for row in reports['core']['edges']} == {'margen_render_metric', 'margen_wtf_name'}
-            assert {row['target'] for row in reports['wider']['edges']} == {'margen_render_metric', 'margen_compose_metric', 'margen_wtf_name'}
+            executable_sections = {'.text', '.text.anonymous', '.rodata.exec', '.Lexec'}
+            assert {row['target'] for row in reports['core']['edges']} == {'margen_render_metric', 'margen_wtf_name', '.text', 'anonymous', 'exec', '.Lexec'}
+            assert {row['target'] for row in reports['wider']['edges']} == {'margen_render_metric', 'margen_compose_metric', 'margen_wtf_name', '.text', 'anonymous', 'exec', '.Lexec'}
             wider_bad = bad_set('wider')
             defined = set(g['defs'].values())
+            executable = [n for n in seen if g['node_name'][n] in executable_sections]
+            assert len(executable) == 4
+            assert all(int(g['node_flags'][n]) & closure.SHF_EXECINSTR for n in executable)
+            assert all(n not in defined and object_group(n) == 'WebCore/rendering' for n in executable)
+            assert all(n in bad_set(mode) for mode in ('core', 'wider') for n in executable)
+            lower_entry = [n for i, n in g['defs'].items() if names[i] == 'WTF::lower_entry()']
+            assert len(lower_entry) == 1 and lower_entry[0] not in wider_bad
+            assert set(target_nodes(lower_entry[0])) == set(executable)
             # The volatile local data lives in an allocated data section without a
             # def; its only referrer is the upper C thunk, so it stays forbidden.
             anonymous_upper = [n for n in seen if n not in defined and object_group(n) == 'WebCore/stylecompose']
