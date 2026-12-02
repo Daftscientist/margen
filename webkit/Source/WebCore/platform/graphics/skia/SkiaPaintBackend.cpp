@@ -32,6 +32,9 @@ class SkiaPreparedGlyphRun final : public PreparedGlyphRun, public ThreadSafeRef
 public:
     SkiaPreparedGlyphRun(const Font& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothing)
         : m_blob(font.buildTextBlob(glyphs, advances, smoothing))
+        , m_font(font)
+        , m_glyphs(glyphs)
+        , m_advances(advances)
         , m_smoothing(smoothing)
         , m_length(glyphs.size())
         , m_antialias(font.enableAntialiasing(smoothing))
@@ -41,6 +44,13 @@ public:
     void deref() const final { ThreadSafeRefCounted::deref(); }
     void replay(GraphicsContext& context, const FloatPoint& anchor) const final
     {
+        if (!context.isSkiaContext()) {
+            // Recorders must receive owned glyph inputs, never a Skia context cast.
+            // Their normal drawGlyphs path preserves decomposition and blob mode.
+            context.drawGlyphs(m_font, m_glyphs.span(), m_advances.span(), anchor, m_smoothing);
+            return;
+        }
+        ASSERT(context.isSkiaContext());
         if (m_blob)
             static_cast<GraphicsContextSkia&>(context).drawSkiaText(m_blob, SkFloatToScalar(anchor.x()), SkFloatToScalar(anchor.y()), m_antialias, m_vertical);
     }
@@ -51,6 +61,9 @@ public:
     }
 private:
     sk_sp<SkTextBlob> m_blob;
+    Ref<const Font> m_font;
+    Vector<GlyphBufferGlyph> m_glyphs;
+    Vector<GlyphBufferAdvance> m_advances;
     FontSmoothingMode m_smoothing;
     size_t m_length;
     bool m_antialias;

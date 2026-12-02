@@ -55,6 +55,7 @@ public:
     GraphicsContextSkia(SkCanvas&, RenderingMode, RenderingPurpose, CompletionHandler<void()>&& = nullptr);
     virtual ~GraphicsContextSkia();
 
+    bool isSkiaContext() const final { return true; }
     bool hasPlatformContext() const final;
     SkCanvas* platformContext() const final;
 
