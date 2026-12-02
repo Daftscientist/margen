@@ -590,6 +590,7 @@ html/FileInputType.cpp
 html/FileInputType.h
 html/FormAssociatedElement.cpp
 html/FormAssociatedElement.h
+html/FormControlTheme.cpp
 html/FormControlTheme.h
 html/FormController.cpp
 html/FormController.h
