@@ -76,6 +76,7 @@
 #include "RenderSVGBlock.h"
 #include "RenderSVGInline.h"
 #include "RenderSVGModelObject.h"
+#include "RenderStageServices.h"
 #include "RenderScrollbarPart.h"
 #include "RenderTableRow.h"
 #include "RenderTextControl.h"
@@ -167,6 +168,7 @@ RenderObject::RenderObject(Type type, Node& node, OptionSet<TypeFlag> typeFlags,
     , m_typeSpecificFlags(typeSpecificFlags)
 {
     ASSERT(!typeFlags.contains(TypeFlag::IsAnonymous));
+    attachIntegratedRenderStageServices(node.document(), *this);
     if (auto* renderView = node.document().renderView())
         renderView->didCreateRenderer();
 }
@@ -1787,6 +1789,9 @@ bool RenderObject::setCapturedInViewTransition(bool captured)
 
 void RenderObject::willBeDestroyed()
 {
+    // Deferred destruction calls this directly and later deletes the object
+    // without going through destroy(). Revoke bindings while it is still live.
+    detachIntegratedRenderStageServices(*this);
     ASSERT(!m_parent);
     ASSERT(renderTreeBeingDestroyed() || !is<RenderElement>(*this) || !view().frameView().hasSlowRepaintObject(downcast<RenderElement>(*this)));
 
@@ -1828,6 +1833,7 @@ void RenderObject::destroy()
     RELEASE_ASSERT(!m_stateBitfields.hasFlag(StateFlag::BeingDestroyed));
 
     setIsBeingDestroyed();
+    detachIntegratedRenderStageServices(*this);
 
     willBeDestroyed();
 

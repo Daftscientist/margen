@@ -1,0 +1,15 @@
+graph: 776 objects, 108807 sections, 76940 global symbols, 31.3 MB alloc
+6 seams cut; component closure with all seams cut: 53046 sections, 18.94 MB (whole engine 31.3 MB)
+seams by the subsystem they reach into:
+  WebCore/page                       6
+foreign classes the component reaches (the interface to create), by number of cut edges:
+  SVGImage                                 3
+  Page                                     2
+  SVGImageForContainer                     1
+seams (component symbol -> foreign symbol):
+  WebCore::createPotentialAccessControlRequest(WebCore::ResourceRequest&&, WebCore::ResourceLoaderOptions&&, WebCore::Document&, WTF::String const&, WebCore::SameOriginFlag)  ->  WebCore::Page::shouldDisableCorsForRequestTo(WTF::URL const&) const
+  WebCore::createPotentialAccessControlRequest(WebCore::ResourceRequest&&, WebCore::ResourceLoaderOptions&&, WebCore::Document&, WTF::String const&, WebCore::SameOriginFlag)  ->  WebCore::Page::~Page()
+  WebCore::CachedImage::unclampedImageSizeForRenderer(WebCore::RenderElement const*, float, WebCore::CachedImage::SizeType, float) const  ->  WebCore::SVGImage::resolvedIntrinsicSize(float) const
+  WebCore::Style::CachedImage::renderSVGResource(WebCore::RenderElement const*) const  ->  WebCore::SVGImage::rootElement() const
+  WebCore::Style::CachedImage::uncheckedRenderSVGResource(WebCore::RenderElement const*) const  ->  WebCore::SVGImage::rootElement() const
+  WebCore::Style::CrossfadeImage::image(WebCore::RenderElement const*, WebCore::FloatSize const&, WebCore::GraphicsContext const&, bool) const  ->  WebCore::SVGImageForContainer::SVGImageForContainer(WebCore::SVGImage*, WebCore::FloatSize const&, float, WTF::URL const&)

@@ -1,0 +1,198 @@
+[
+  [
+    "a1",
+    "Renderer identity, lifetime and attachments",
+    "A1 owns RenderObject and tree/geometry traversal helpers. Separate topology/style/geometry access from layout, damage execution, outline drawing, view-transition capture and compositor calls. Make renderer destruction release only abstract attachments, preserving destruction order and stable identity.",
+    "renderer creation/destruction, anonymous nodes, document detach, invalidation and geometry transforms",
+    0.5
+  ],
+  [
+    "a2",
+    "Renderer factory, applied style and execution hooks",
+    "A2 owns RenderElement and RenderLayerModelObject. Split createFor/styleDidChange/animation and layer notifications from layout/paint execution; factories consume supplied computed styles and G3's renderer handle. Move direct style resolution and renderer-building orchestration to G4 through the contracted notification boundary, not by editing G4's files.",
+    "renderer kind choice, style differences, pseudo/anonymous structure, image observation and layer creation ordering",
+    0.5
+  ],
+  [
+    "b1",
+    "RenderBox sizing, geometry and paint",
+    "B1 owns RenderBox. Keep stored box geometry and flag queries low; extract sizing/layout algorithms, preferred widths and position computations to boxlayout, background/replaced/decorations drawing to paint. Audit every inline in RenderBoxInlines and each compositor/backing use.",
+    "box sizing, min/max/percentage sizes, overflow, vertical writing modes and positioned layout",
+    0.5
+  ],
+  [
+    "b2",
+    "Box-model, borders and shared geometry",
+    "B2 owns RenderBoxModelObject and border shape/edge helpers. Separate geometric border/padding/background facts and transform state from box algorithms and surface/painter calls. Pure border geometry can stay low only when its own closure is lower; otherwise split its body into values vs upper operations.",
+    "border radii/edges, background positioning, zoom, transforms and accurate damage rectangles",
+    0.5
+  ],
+  [
+    "b3",
+    "Block algorithms, floats and positioning",
+    "B3 owns RenderBlock, FloatingObjects and PositionedLayoutConstraints. Move block/float/preferred-size and positioned-layout implementations plus their algorithm-only state to boxlayout. Keep published block geometry low. Paint/decorations become typed paint dispatch.",
+    "floats, margin collapse, positioned children, block selection/caret geometry and overflow",
+    0.5
+  ],
+  [
+    "b4",
+    "Block-flow driving and baseline/state",
+    "B4 owns RenderBlockFlow, BlockStepSizing, BaselineAlignment and RenderLayoutState. Extract legacy/modern inline-layout selection and execution from renderer virtuals; layout state is opaque below boxlayout. Keep public geometry and dirtiness interfaces compatible while I1/I2/L2/L3 change their own files.",
+    "inline/block switching, baseline alignment, line clamp, block step sizing, partial layout and pagination",
+    0.5
+  ],
+  [
+    "i1",
+    "Inline renderers, text and generated content",
+    "I1 owns RenderInline, RenderText family, counters/quotes/line breaks and text trimming. Separate text identity/style and published line facts from line construction, intrinsic widths and drawing. Replace display-list invalidation dependencies with the P0 observer. Coordinate G6 font-cache contracts without editing platform font files.",
+    "bidi, ligatures, text transforms, counters/quotes, decoration overflow, selection and line breaks",
+    0.5
+  ],
+  [
+    "i2",
+    "Legacy line models and line layout",
+    "I2 owns LegacyInline* and rendering/line/** plus legacy line layout/bidi helpers. Separate published legacy line geometry from line algorithms/state and paint dispatch. Route cache removal through an observer, never GlyphDisplayListCache::singleton. Preserve modern-vs-legacy path selection.",
+    "legacy inline geometry, bidi, ellipsis, ruby, line-clamp and run teardown/cache invalidation",
+    0.5
+  ],
+  [
+    "f",
+    "Flex and deprecated flex layout",
+    "F owns RenderFlexibleBox, RenderDeprecatedFlexibleBox and OrderIterator. Move all flex layout, intrinsic sizing, baseline and sorting algorithm implementations into boxlayout; keep renderer state/geometry low and paint forwarding only.",
+    "flex ordering, wrapping, gaps, min-content, writing modes, baseline and deprecated box compatibility",
+    0.5
+  ],
+  [
+    "g",
+    "Grid, subgrid and masonry layout",
+    "G owns RenderGrid and grid algorithm/helper files. Separate tree/geometry state from track sizing, placement, baseline and subgrid/masonry algorithms. Layout attachments own algorithm caches; geometry consumers see completed results.",
+    "explicit/implicit tracks, intrinsic sizing, subgrid, gaps, ordering and repeat/minmax behavior",
+    0.5
+  ],
+  [
+    "t",
+    "Table layout",
+    "T owns RenderTable* and TableLayout/AutoTableLayout/FixedTableLayout. Cut both virtual layout edges and ownership/destruction of sizing strategies. Split collapsed-border geometry from drawing without changing the table algorithm.",
+    "fixed/auto layout, row/column spans, collapsed borders, captions, baselines and table overflow",
+    0.5
+  ],
+  [
+    "m",
+    "Columns and fragmentation",
+    "M owns fragment/fragmented-flow/multicol renderer families. Layout owns balancing, breaks, spanner and fragment iteration state; rendertree retains fragment identity and completed geometry. Paint adapters preserve traversal/clip behavior.",
+    "columns, spanners, break-inside, fragment coordinates, balancing and print pagination",
+    0.5
+  ],
+  [
+    "c1",
+    "Native controls, lists and scrollbars",
+    "C1 owns non-text controls, list renderers and scrollbar renderers. Replace RenderTheme's metrics access with RenderControlMetrics; move control sizing/layout to boxlayout and all drawing to package paint adapters. G6 owns RenderTheme/ScrollbarTheme and its metrics implementation.",
+    "control appearance dimensions, list marker positioning, select/list scrolling, slider/meter/progress and popup behavior through G1 interfaces",
+    0.5
+  ],
+  [
+    "c2",
+    "Text controls and search fields",
+    "C2 owns text control renderer families and RenderSearchField. Split intrinsic sizing, inner-editor layout and baseline algorithms from tree identity and paint. Consume typed control metrics and existing DocumentEditing/UI contracts.",
+    "single/multiline sizing, text selection, placeholder/search decoration, caret placement and editing callbacks",
+    0.5
+  ],
+  [
+    "e",
+    "Images, replaced elements and embedding",
+    "E owns RenderImage/RenderImageResource, RenderReplaced, RenderReplica/Widget, highlight/VTT fallback and shared SVG references/path helpers. Use resource metadata and opaque draw resources; move intrinsic sizing/layout algorithms up to boxlayout, drawing up to paint and frame work behind G1 interfaces. Avoid direct NativeImage/ImageBuffer or nested Page construction.",
+    "intrinsic image dimensions/aspect/orientation, image errors/notifications, object-fit, SVG resources, replaced-element baselines and host widgets",
+    0.5
+  ],
+  [
+    "s1a",
+    "Modern SVG geometry and containers",
+    "S1A owns modern SVG geometry/container/root/image/model renderer files except the separately owned resource and text families. Split viewport/intrinsic sizing, geometry and SVG layout algorithms from drawing; preserve resource notifications using the contracted facts.",
+    "SVG viewport, viewBox, transforms, object/stroke bounds, foreignObject, object-fit and hit testing",
+    0.5
+  ],
+  [
+    "s1b",
+    "Modern SVG resources, masks and filters",
+    "S1B owns modern SVG resource/gradient/pattern/clip/mask/filter renderer files. Keep resource identity/dependency graph and geometric facts low; layout resolves geometry; paint owns surfaces, filter execution, raster caches and drawing callbacks.",
+    "resource invalidation, clip rules, mask coordinates, filter outsets, gradient/pattern transforms and lifecycle",
+    0.5
+  ],
+  [
+    "s1c",
+    "Modern SVG text and glyph geometry",
+    "S1C owns modern SVG text/font/glyph/inline renderer helpers, excluding SVGTextBoxPainter. Move text positioning/baseline/layout algorithms into boxlayout and text drawing into paint. Retain the published text geometry needed by selection/hit testing.",
+    "SVG text positioning, textLength, textPath, rotations, writing direction and selection/hit-test bounds",
+    0.5
+  ],
+  [
+    "s2a",
+    "Legacy SVG geometry and containers",
+    "S2A owns legacy SVG geometry/container/root/image renderer files. Apply the same stage contracts while retaining the configured legacy dispatch paths. Geometry and cache invalidation must stay equivalent; no disabling legacy rendering to obtain a smaller closure.",
+    "legacy SVG geometry, viewport, stroke bounds, transforms, hit testing and paint order",
+    0.5
+  ],
+  [
+    "s2b",
+    "Legacy SVG resources and effects",
+    "S2B owns legacy resource/paint-server/filter/clip/mask/pattern renderer files. Extract paint surfaces and effects and isolate their destruction, while retaining resource registration and geometry facts in the correct lower stage.",
+    "legacy masks/filters/clips/gradients/patterns, cache lifetime, resource invalidation and fallback behavior",
+    0.5
+  ],
+  [
+    "l1",
+    "Modern non-inline formatting, layout tree and shapes",
+    "L1 owns modern layout state/tree, formatting contexts except inline, float/layout support and rendering/shapes/**. Classify them as boxlayout, cut paint/runtime calls, and eliminate layout-tree backreferences exposed to rendertree through concrete Layout::Box APIs. Shape geometry keeps its parity; image-based shape facts use the G6 metadata contract.",
+    "block/flex/grid/table formatting, shape-outside, float exclusion, layout-tree lifetime and all format-state invariants",
+    0.5
+  ],
+  [
+    "l2",
+    "Modern inline formatting and display geometry",
+    "L2 owns layout/formattingContexts/inline/** including display, invalidation, ruby and text helpers. Publish line/display geometry without recording display lists or owning a painter. Keep shaping in textshape and drawing-cache invalidation behind the observer.",
+    "line breaking, bidi, line height, ellipsis, ruby, intrinsic widths and text measurement cache behavior",
+    0.5
+  ],
+  [
+    "l3",
+    "Render-to-layout integration and iterators",
+    "L3 owns layout/integration/** except InlineContentPainter. Separate LineLayout construction/teardown, box-tree update, geometry update, coverage and inline iterators from paint execution. Expose lower geometry views only; G6 owns the content painter and consumes boxlayout output.",
+    "modern/legacy coverage choices, layout-tree sync, line iterators, pagination, flex/grid integration and renderer removal",
+    0.5
+  ],
+  [
+    "v",
+    "View model and layout lifecycle",
+    "V owns RenderView, FrameView, LocalFrameViewBase, LocalFrameViewLayoutContext, FrameViewHost, anchoring and layout scopes/repainter. Keep viewport/tree facts low, move layout driving/state to boxlayout, paint/compositor creation to upper factories and notifications to G1 interfaces. Preserve nested guards and callback order.",
+    "viewport units, zoom, scrolling/anchoring, layout milestones, print pagination, reentrant/partial layout and destruction ordering",
+    0.5
+  ],
+  [
+    "h",
+    "Layer topology, geometry and damage",
+    "H owns RenderLayer and its inlines/SVG additions plus overlap metadata. Replace concrete backing/compositor ownership and calls with the attachment/client; extract painting and effects to its upper adapter without moving layer topology out of rendertree. Coordinate upper accessors with G6, which owns the concrete backing/compositor files.",
+    "z-order, clips, transforms, stacking contexts, filter outsets, overlap, damage and compositing reasons",
+    0.5
+  ],
+  [
+    "q",
+    "Scrollable layer state and coordination",
+    "Q owns RenderLayerScrollableArea, ScrollingNodeRegistry and ScrollingNodeLayers. Keep scroll geometry, hit-test/event facts and invalidation low; isolate graphics-layer/backing handles and paint operations. Use G1's registry for actual coordinator services, with no concrete page coordinator access.",
+    "overflow scroll offsets, scrollbars, scroll snap/anchoring, wheel state, asynchronous coordination contracts and layer positions",
+    0.5
+  ],
+  [
+    "d",
+    "Hit testing, selection geometry and diagnostics",
+    "D owns the exact residual pure-data/hit-test/selection/dump files listed in the ownership inventory. Separate geometry-only results and dumps from paint/backing/compositor diagnostics; put the latter in package paint adapters. TextAutoSizing stays behind the configured feature flag, and any enabled path is fully classified.",
+    "hit-test locations/requests/results, caret and selection rectangles, transform mapping, render-tree dump content and ordering",
+    0.5
+  ],
+  [
+    "u",
+    "Render-tree construction and normalization",
+    "U owns RenderTreeBuilder* and RenderTreePosition*, including block/inline/table/SVG/ruby/list/columns/first-letter/form-control helpers. Keep renderer construction, attachment and normalization in rendertree; G4 P11 owns RenderTreeUpdater* and style/layout orchestration. Consume G3 neutral handles and supplied computed styles, and report layout/paint work through P0 clients. Any helper that actually computes layout is extracted into this package's boxlayout output rather than retained through a tree-builder vtable or static call.",
+    "renderer insertion/removal/reparenting, anonymous wrappers, first-letter, list/ruby/table/column normalization, SVG and form-control tree behavior",
+    0.5
+  ]
+]
