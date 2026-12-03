@@ -387,7 +387,7 @@ StyleOriginatedTimelinesController& Document::ensureStyleOriginatedTimelinesCont
 
 DocumentTimeline& Document::timeline()
 {
-    return DocumentAnimationExtension::timeline(*this);
+    return *DOMLayerRegistry::animation().timeline(*this);
 }
 
 bool Document::hasProgressBasedScrollDrivenAnimation() const
