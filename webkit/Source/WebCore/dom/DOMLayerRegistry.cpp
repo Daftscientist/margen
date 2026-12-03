@@ -17,6 +17,7 @@
 #include "DocumentUpdateDriver.h"
 #include "ElementNamespaceProvider.h"
 #include "FloatRect.h"
+#include "FontCascade.h"
 #include "FontSelector.h"
 #include "FormControlRendererOperations.h"
 #include "FormControlTheme.h"
@@ -127,6 +128,7 @@ public:
     bool isWidthAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isWidthPercent(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const FontCascade& fontCascade(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    FontCascade defaultFontCascade() const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
 };

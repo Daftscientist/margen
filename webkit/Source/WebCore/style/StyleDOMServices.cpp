@@ -423,6 +423,11 @@ const FontCascade& StyleDOMServices::fontCascade(const Style::ComputedStyle& sty
     return style.fontCascade();
 }
 
+FontCascade StyleDOMServices::defaultFontCascade() const
+{
+    return Style::ComputedStyle::createPtr()->fontCascade();
+}
+
 Color StyleDOMServices::visitedDependentColorApplyingColorFilter(const Style::ComputedStyle& style) const
 {
     return style.visitedDependentColorApplyingColorFilter();

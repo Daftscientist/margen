@@ -89,6 +89,7 @@ public:
     bool isWidthAuto(const Style::ComputedStyle&) const final;
     bool isWidthPercent(const Style::ComputedStyle&) const final;
     const FontCascade& fontCascade(const Style::ComputedStyle&) const final;
+    FontCascade defaultFontCascade() const final;
     Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const final;
     Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const final;
 

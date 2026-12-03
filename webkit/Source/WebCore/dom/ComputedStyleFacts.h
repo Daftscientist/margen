@@ -70,6 +70,7 @@ public:
 
     // Popup menu styles (HTMLSelectElement, SearchInputType).
     virtual const FontCascade& fontCascade(const Style::ComputedStyle&) const = 0;
+    virtual FontCascade defaultFontCascade() const = 0; // P0b (H2): the font of a freshly created default style (Style::ComputedStyle::createPtr()->fontCascade())
     virtual Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
     virtual Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
 
