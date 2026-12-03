@@ -1908,6 +1908,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/TransformOperationData.h
     rendering/VisibleRectContext.h
 
+    rendering/anchors/G4AnchorGeometry.h
+    rendering/anchors/G4AnchorScrollSnapshots.h
+
     rendering/line/LineWidth.h
     rendering/line/TrailingObjects.h
 
@@ -2382,6 +2385,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/will-change/StyleWillChange.h
 
     stylecompose/G4StyleServices.h
+    stylecompose/StyleAnchorSessionAdapter.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h
