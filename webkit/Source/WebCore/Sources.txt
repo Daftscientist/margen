@@ -253,6 +253,7 @@ css/StyleRule.cpp
 css/StyleRuleFunction.cpp
 css/StyleRuleImport.cpp
 dom/cssom/StyleSheet.cpp
+dom/cssom/StyleSheetContentsCache.cpp @no-unify
 css/StyleSheetContents.cpp @cost:3
 dom/cssom/StyleSheetList.cpp
 css/calc/CSSCalcOperator.cpp
@@ -1891,7 +1892,6 @@ style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
-style/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp @header:RenderStyleGetters @cost:6
 style/StyleTransformResolver.cpp @cost:4

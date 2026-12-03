@@ -82,7 +82,6 @@ style/StyleScope.h
 style/StyleScopeIdentifier.h
 style/StyleScopeOrdinal.h
 style/StyleScopeRuleSets.cpp
-style/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp
 style/StyleTheme.h

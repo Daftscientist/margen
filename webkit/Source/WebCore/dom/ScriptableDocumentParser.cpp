@@ -27,9 +27,11 @@
 #include "ScriptableDocumentParser.h"
 
 #include "CSSPrimitiveValue.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "Document.h"
 #include "Settings.h"
-#include "StyleDocumentScope.h"
+#include "TreeScopeStyleSheets.h"
 
 namespace WebCore {
 
@@ -45,7 +47,7 @@ ScriptableDocumentParser::ScriptableDocumentParser(Document& document, OptionSet
 
 void ScriptableDocumentParser::executeScriptsWaitingForStylesheetsSoon()
 {
-    ASSERT(!document()->styleScope().hasPendingSheets());
+    ASSERT(!DOMLayerRegistry::style().documentStyleSheets(*document()).hasPendingSheets());
 
     if (m_scriptsWaitingForStylesheetsExecutionTimer.isActive())
         return;
@@ -60,7 +62,7 @@ void ScriptableDocumentParser::scriptsWaitingForStylesheetsExecutionTimerFired()
     ASSERT(!isDetached());
 
     RefPtr document = this->document();
-    if (!document->styleScope().hasPendingSheets())
+    if (!DOMLayerRegistry::style().documentStyleSheets(*document).hasPendingSheets())
         executeScriptsWaitingForStylesheets();
 
     if (!isDetached())

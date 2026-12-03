@@ -1046,6 +1046,8 @@ dom/cssom/StyleMedia.idl
 dom/cssom/StyleSheet.cpp
 dom/cssom/StyleSheet.h
 dom/cssom/StyleSheet.idl
+dom/cssom/StyleSheetContentsCache.cpp
+dom/cssom/StyleSheetContentsCache.h
 dom/cssom/StyleSheetList.cpp
 dom/cssom/StyleSheetList.h
 dom/cssom/StyleSheetList.idl

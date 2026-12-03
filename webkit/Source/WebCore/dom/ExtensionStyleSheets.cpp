@@ -30,16 +30,14 @@
 
 #include "CSSParserContextForDocument.h"
 #include "CSSStyleSheet.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "Document.h"
 #include "Element.h"
 #include "HTMLLinkElement.h"
 #include "HTMLStyleElement.h"
 #include "ProcessingInstruction.h"
-#include "SVGStyleElement.h"
 #include "Settings.h"
-#include "StyleDocumentScope.h"
-#include "StyleInvalidator.h"
-#include "StyleResolver.h"
 #include "StyleSheetContents.h"
 #include "StyleSheetList.h"
 #include "UserStyleSheet.h"
@@ -53,6 +51,11 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(ExtensionStyleSheets);
 using namespace ContentExtensions;
 #endif
 using namespace HTMLNames;
+
+static DocumentStyleSheets& documentStyleSheets(Document& document)
+{
+    return DOMLayerRegistry::style().documentStyleSheetSet(document);
+}
 
 ExtensionStyleSheets::ExtensionStyleSheets(Document& document)
     : m_document(document)
@@ -94,7 +97,7 @@ void ExtensionStyleSheets::clearPageUserSheet()
 {
     if (m_pageUserSheet) {
         m_pageUserSheet = nullptr;
-        m_document->styleScope().didChangeExtensionStyleSheets();
+        documentStyleSheets(m_document.get()).didChangeExtensionStyleSheets();
     }
 }
 
@@ -102,7 +105,7 @@ void ExtensionStyleSheets::updatePageUserSheet()
 {
     clearPageUserSheet();
     if (pageUserSheet())
-        m_document->styleScope().didChangeExtensionStyleSheets();
+        documentStyleSheets(m_document.get()).didChangeExtensionStyleSheets();
 }
 
 const Vector<Ref<CSSStyleSheet>>& ExtensionStyleSheets::injectedUserStyleSheets() const
@@ -172,7 +175,7 @@ bool ExtensionStyleSheets::hasCachedInjectedStyleSheets() const
 void ExtensionStyleSheets::invalidateInjectedStyleSheetCache()
 {
     m_injectedStyleSheetCacheValid = false;
-    m_document->styleScope().didChangeExtensionStyleSheets();
+    documentStyleSheets(m_document.get()).didChangeExtensionStyleSheets();
 }
 
 void ExtensionStyleSheets::addUserStyleSheet(Ref<StyleSheetContents>&& userSheet)
@@ -180,7 +183,7 @@ void ExtensionStyleSheets::addUserStyleSheet(Ref<StyleSheetContents>&& userSheet
     ASSERT(userSheet.get().isUserStyleSheet());
     Ref document = m_document;
     m_userStyleSheets.append(CSSStyleSheet::create(WTF::move(userSheet), document));
-    document->styleScope().didChangeExtensionStyleSheets();
+    documentStyleSheets(document.get()).didChangeExtensionStyleSheets();
 }
 
 void ExtensionStyleSheets::addAuthorStyleSheetForTesting(Ref<StyleSheetContents>&& authorSheet)
@@ -188,7 +191,7 @@ void ExtensionStyleSheets::addAuthorStyleSheetForTesting(Ref<StyleSheetContents>
     ASSERT(!authorSheet.get().isUserStyleSheet());
     Ref document = m_document;
     m_authorStyleSheetsForTesting.append(CSSStyleSheet::create(WTF::move(authorSheet), document));
-    document->styleScope().didChangeExtensionStyleSheets();
+    documentStyleSheets(document.get()).didChangeExtensionStyleSheets();
 }
 
 #if ENABLE(CONTENT_EXTENSIONS)
@@ -202,7 +205,7 @@ void ExtensionStyleSheets::addDisplayNoneSelector(const String& identifier, cons
         m_userStyleSheets.append(result.iterator->value->styleSheet());
 
     if (protect(result.iterator->value)->addDisplayNoneSelector(selector, selectorID))
-        document->styleScope().didChangeExtensionStyleSheets();
+        documentStyleSheets(document.get()).didChangeExtensionStyleSheets();
 }
 
 void ExtensionStyleSheets::maybeAddContentExtensionSheet(const String& identifier, StyleSheetContents& sheet)
@@ -216,7 +219,7 @@ void ExtensionStyleSheets::maybeAddContentExtensionSheet(const String& identifie
     Ref cssSheet = CSSStyleSheet::create(sheet, document);
     m_contentExtensionSheets.set(identifier, cssSheet.copyRef());
     m_userStyleSheets.append(WTF::move(cssSheet));
-    document->styleScope().didChangeExtensionStyleSheets();
+    documentStyleSheets(document.get()).didChangeExtensionStyleSheets();
 
 }
 #endif // ENABLE(CONTENT_EXTENSIONS)
