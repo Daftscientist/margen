@@ -4,7 +4,8 @@
 #include "config.h"
 #include "StyleScopeInvalidationAdapter.h"
 
-#include "AnchorPositionEvaluator.h"
+#include <WebCore/G4AnchorGeometry.h>
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "ContainerNodeInlines.h"
 #include "Element.h"
 #include "LocalFrameViewBase.h"
@@ -77,7 +78,7 @@ public:
         auto* view = m_document->renderView();
         if (!view || view->anchors().isEmptyIgnoringNullReferences())
             return result;
-        auto anchorMap = AnchorPositionEvaluator::makeAnchorPositionedForAnchorMap(m_document->styleScope().anchorPositionedToAnchorMap());
+        auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(m_document->styleScope().anchorPositionedToAnchorMap());
         for (auto& box : view->anchors()) {
             StyleAnchorDependencySnapshot snapshot;
             snapshot.identifier = identifierForAnchor(box);
@@ -111,7 +112,7 @@ public:
         if (!view)
             return result;
         for (auto& box : view->positionTryBoxes()) {
-            if (!AnchorPositionEvaluator::overflowsInsetModifiedContainingBlock(box))
+            if (!G4AnchorGeometry::overflowsInsetModifiedContainingBlock(box))
                 continue;
             if (auto* element = hostElement(box.element())) {
                 retain(*element);
@@ -154,7 +155,7 @@ public:
     void updateAnchorScrollAdjustments() final
     {
         if (auto* view = m_document->renderView())
-            AnchorPositionEvaluator::updateScrollAdjustments(*view);
+            G4AnchorScrollSnapshots::updateScrollAdjustments(*view);
     }
 
 private:

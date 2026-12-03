@@ -27,7 +27,7 @@
 
 #pragma once
 
-#include <WebCore/AnchorPositionEvaluator.h>
+#include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/Document.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/LayoutSize.h>
