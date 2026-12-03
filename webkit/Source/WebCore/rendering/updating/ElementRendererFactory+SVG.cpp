@@ -3,6 +3,7 @@
 #include "config.h"
 #include "ElementRendererFactory.h"
 
+#include "config.h"
 #include "Document.h"
 #include "LegacyRenderSVGEllipse.h"
 #include "LegacyRenderSVGForeignObject.h"
@@ -18,7 +19,9 @@
 #include "LegacyRenderSVGResourceMasker.h"
 #include "LegacyRenderSVGResourcePattern.h"
 #include "LegacyRenderSVGResourceRadialGradient.h"
+#include "LegacyRenderSVGRoot.h"
 #include "LegacyRenderSVGTransformableContainer.h"
+#include "LegacyRenderSVGViewportContainer.h"
 #include "RenderElement.h"
 #include "RenderObject.h"
 #include "RenderSVGEllipse.h"
@@ -37,10 +40,12 @@
 #include "RenderSVGResourceMasker.h"
 #include "RenderSVGResourcePattern.h"
 #include "RenderSVGResourceRadialGradient.h"
+#include "RenderSVGRoot.h"
 #include "RenderSVGText.h"
 #include "RenderSVGTextPath.h"
 #include "RenderSVGTransformableContainer.h"
 #include "RenderSVGTSpan.h"
+#include "RenderSVGViewportContainer.h"
 #include "RenderTreePosition.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -66,14 +71,19 @@
 #include "SVGRadialGradientElement.h"
 #include "SVGRectElement.h"
 #include "SVGStopElement.h"
+#include "SVGSVGElement.h"
 #include "SVGSwitchElement.h"
 #include "SVGSymbolElement.h"
 #include "SVGTextElement.h"
 #include "SVGTextPathElement.h"
 #include "SVGTRefElement.h"
 #include "SVGTSpanElement.h"
+#include "SVGUseElement.h"
 
 namespace WebCore {
+
+// G3 SV2 (D4): the render-layer bodies of the SVG elements' createElementRenderer(), moved unchanged out of svg/*.cpp. Each is
+// reached through createRendererForElement() from the element's rendererKind().
 
 // G3 SV2 (D4): the render-layer bodies of the SVG elements' createElementRenderer(), moved unchanged out of svg/*.cpp. Each is
 // reached through createRendererForElement() from the element's rendererKind().
@@ -267,6 +277,30 @@ RenderPtr<RenderElement> createRendererForSVGSymbolElement(SVGSymbolElement& ele
 RenderPtr<RenderElement> createRendererForSVGTRefElement(SVGTRefElement& element, Style::ComputedStyle&& style, const RenderTreePosition&)
 {
     return createRenderer<RenderSVGInline>(RenderObject::Type::SVGInline, element, WTF::move(style));
+}
+
+RenderPtr<RenderElement> createRendererForSVGSVGElement(SVGSVGElement& element, Style::ComputedStyle&& style, const RenderTreePosition&)
+{
+    if (element.isOutermostSVGSVGElement()) {
+        if (element.document().settings().layerBasedSVGEngineEnabled()) {
+            element.document().setMayHaveRenderedSVGRootElements();
+            return createRenderer<RenderSVGRoot>(element, WTF::move(style));
+        }
+        return createRenderer<LegacyRenderSVGRoot>(element, WTF::move(style));
+    }
+
+    if (element.document().settings().layerBasedSVGEngineEnabled())
+        return createRenderer<RenderSVGViewportContainer>(element, WTF::move(style));
+    return createRenderer<LegacyRenderSVGViewportContainer>(element, WTF::move(style));
+}
+
+RenderPtr<RenderElement> createRendererForSVGUseElement(SVGUseElement& element, Style::ComputedStyle&& style, const RenderTreePosition&)
+{
+    if (style.display() == Style::DisplayType::Contents)
+        return nullptr;
+    if (element.document().settings().layerBasedSVGEngineEnabled())
+        return createRenderer<RenderSVGTransformableContainer>(element, WTF::move(style));
+    return createRenderer<LegacyRenderSVGTransformableContainer>(element, WTF::move(style));
 }
 
 } // namespace WebCore

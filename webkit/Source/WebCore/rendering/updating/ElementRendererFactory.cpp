@@ -215,14 +215,4 @@ RenderPtr<RenderElement> createRendererForTextControlInnerTextElement(TextContro
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }
 
-RenderPtr<RenderElement> createRendererForSVGSVGElement(SVGSVGElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForSVGUseElement(SVGUseElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
 } // namespace WebCore
