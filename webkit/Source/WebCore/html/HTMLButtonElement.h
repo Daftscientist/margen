@@ -57,7 +57,7 @@ private:
 
     const AtomString& formControlType() const final;
 
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) final;
+    ElementRendererKind rendererKind() const final;
 
     int defaultTabIndex() const final;
 

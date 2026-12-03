@@ -28,8 +28,11 @@
 #include "HTMLOptionElement.h"
 
 #include "AXNotificationSink.h"
+#include "ComputedStyleFacts.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "EventNames.h"
 #include "HTMLDataListElement.h"
@@ -45,7 +48,7 @@
 #include "NodeName.h"
 #include "NodeRenderStyle.h"
 #include "NodeTraversal.h"
-#include "RenderTheme.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptElement.h"
 #include "SelectPopoverElement.h"
@@ -407,7 +410,7 @@ void HTMLOptionElement::attributeChanged(const QualifiedName& name, const AtomSt
         if (m_disabled != newDisabled) {
             PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled },  { CSSSelector::PseudoClass::Enabled, !newDisabled } });
             m_disabled = newDisabled;
-            if (CheckedPtr renderer = this->renderer(); renderer && renderer->style().hasUsedAppearance())
+            if (auto* renderer = rendererHandle(); renderer && DOMLayerRegistry::style().facts().hasUsedAppearance(renderer->computedStyle()))
                 renderer->repaint();
         }
         break;
@@ -516,7 +519,7 @@ void HTMLOptionElement::childrenChanged(const ChildChange& change)
 void HTMLOptionElement::willResetComputedStyle()
 {
     if (RefPtr select = ownerSelectElement()) {
-        if (CheckedPtr selectRenderer = select->renderer())
+        if (auto* selectRenderer = select->rendererHandle())
             selectRenderer->repaint();
     }
 }

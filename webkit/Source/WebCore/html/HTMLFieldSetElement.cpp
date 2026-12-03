@@ -26,12 +26,12 @@
 #include "HTMLFieldSetElement.h"
 
 #include "ElementChildIteratorInlines.h"
+#include "ElementRendererKind.h"
 #include "GenericCachedHTMLCollection.h"
 #include "HTMLFormControlsCollection.h"
 #include "HTMLLegendElement.h"
 #include "HTMLNames.h"
 #include "NodeRareData.h"
-#include "RenderElement.h"
 #include "ScriptDisallowedScope.h"
 #include "StyleChangeInvalidation.h"
 #include "TypedElementDescendantIteratorInlines.h"
@@ -179,10 +179,10 @@ const AtomString& HTMLFieldSetElement::formControlType() const
     return fieldset;
 }
 
-RenderPtr<RenderElement> HTMLFieldSetElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+// G3 D4: the renderer is built by createRendererForHTMLFieldSetElement() (rendering/updating/ElementRendererFactory+FormControls.cpp).
+ElementRendererKind HTMLFieldSetElement::rendererKind() const
 {
-    // Fieldsets should make a block flow if display: inline, table types, or deprecated flex types are set.
-    return RenderElement::createFor(*this, WTF::move(style), { RenderElement::ConstructBlockLevelRendererFor::Inline, RenderElement::ConstructBlockLevelRendererFor::TableOrTablePart, RenderElement::ConstructBlockLevelRendererFor::DeprecatedFlexBox });
+    return ElementRendererKind::HTMLFieldSetElement;
 }
 
 HTMLLegendElement* HTMLFieldSetElement::legend() const

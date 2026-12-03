@@ -144,7 +144,7 @@ RenderPtr<RenderElement> createRendererForElement(Element& element, Style::Compu
 }
 
 // Transitional bodies (D15): each calls the old virtual. The owning package deletes its body here when it moves
-// the real one into its own TU (N1: Generic; H1, H2, H3: html kinds; SV2: svg kinds).
+// the real one into its own TU (N1: Generic; H1, H3: html kinds; H2: button, fieldset, meter, progress, select, done; SV2: svg kinds).
 RenderPtr<RenderElement> createRendererForGenericElement(Element& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
     return element.createElementRenderer(WTF::move(style), position);
@@ -155,37 +155,12 @@ RenderPtr<RenderElement> createRendererForHTMLBRElement(HTMLBRElement& element, 
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }
 
-RenderPtr<RenderElement> createRendererForHTMLButtonElement(HTMLButtonElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForHTMLFieldSetElement(HTMLFieldSetElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
 RenderPtr<RenderElement> createRendererForHTMLImageElement(HTMLImageElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }
 
 RenderPtr<RenderElement> createRendererForHTMLInputElement(HTMLInputElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForHTMLMeterElement(HTMLMeterElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForHTMLProgressElement(HTMLProgressElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForHTMLSelectElement(HTMLSelectElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }
