@@ -11,11 +11,16 @@
 namespace WebCore {
 namespace Style {
 
+// The bodies that moved, each defined in its package's style/StyleCustomStyleResolvers+<Group>.cpp.
+std::optional<UnadjustedStyle> resolveSelectFallbackButtonElementStyle(Element&, const ResolutionContext&, const ComputedStyle* shadowHostStyle); // H2, +FormControls
+
 CustomStyleResolver customStyleResolver(CustomStyleKind kind)
 {
     switch (kind) {
     // One line per kind whose body has moved to the style layer, added by the element's package (H1, H2, SV):
     // case CustomStyleKind::<Kind>: return resolve<Kind>Style;
+    case CustomStyleKind::SelectFallbackButtonElement:
+        return resolveSelectFallbackButtonElementStyle;
     case CustomStyleKind::None:
     default:
         break;
