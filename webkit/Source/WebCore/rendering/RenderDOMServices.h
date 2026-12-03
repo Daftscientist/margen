@@ -30,6 +30,10 @@ public:
     void tearDownRenderersAfterSlotChange(Element& host) final;
     void tearDownRenderer(Text&) final;
 
+    void resetImageLoaderAnimation(Element&) final;
+    void updateImageLoaderRenderer(Element&, CachedImage*, bool imageComplete) final;
+    bool imageLoaderContentIsVisible(const Element&) final;
+
     // DocumentLayoutQueries.
     int offsetLeft(Element&) final;
     int offsetTop(Element&) final;

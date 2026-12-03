@@ -6,6 +6,7 @@
 
 namespace WebCore {
 
+class CachedImage;
 class Document;
 class DocumentExtension;
 class DocumentLayoutQueries;
@@ -27,6 +28,11 @@ public:
     // returns the render layer's own type, which dom cannot name; N2 turns Node::m_renderer into a RendererHandle*
     // and this operation into an inline read of it.
     virtual RendererHandle* rendererHandle(const Node&) = 0;
+
+    // ImageLoader's renderer updates. Generated content does not belong to the loader.
+    virtual void resetImageLoaderAnimation(Element&) = 0;
+    virtual void updateImageLoaderRenderer(Element&, CachedImage*, bool imageComplete) = 0;
+    virtual bool imageLoaderContentIsVisible(const Element&) = 0;
 
     // D9 and D10.
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;

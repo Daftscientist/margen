@@ -319,6 +319,9 @@ public:
     void tearDownRenderersForShadowRootInsertion(Element&) final { }
     void tearDownRenderersAfterSlotChange(Element&) final { }
     void tearDownRenderer(Text&) final { }
+    void resetImageLoaderAnimation(Element&) final { }
+    void updateImageLoaderRenderer(Element&, CachedImage*, bool) final { }
+    bool imageLoaderContentIsVisible(const Element&) final { return false; }
 
 private:
     NullDocumentLayoutQueries m_layoutQueries;
