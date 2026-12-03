@@ -27,6 +27,8 @@
 
 #pragma once
 
+#include "SelectorMatchSupport.h"
+
 #include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/Document.h>
 #include <WebCore/LayoutRect.h>
@@ -236,8 +238,9 @@ private:
     const UniqueRef<CSSCounterStyleRegistry> m_counterStyleRegistry;
 };
 
-RefPtr<HTMLSlotElement> assignedSlotForScopeOrdinal(const Element&, ScopeOrdinal);
-RefPtr<Element> hostForScopeOrdinal(const Element&, ScopeOrdinal);
+// G3 D3 (O4): the lookups are dom/selectors/SelectorMatchSupport.h (transitional using-declarations for Style:: callers).
+using WebCore::assignedSlotForScopeOrdinal;
+using WebCore::hostForScopeOrdinal;
 
 inline void Scope::flushPendingUpdate()
 {

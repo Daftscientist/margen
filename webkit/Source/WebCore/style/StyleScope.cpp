@@ -836,24 +836,6 @@ bool Scope::isForUserAgentShadowTree() const
     return m_shadowRoot && m_shadowRoot->mode() == ShadowRootMode::UserAgent;
 }
 
-RefPtr<HTMLSlotElement> assignedSlotForScopeOrdinal(const Element& element, ScopeOrdinal scopeOrdinal)
-{
-    ASSERT(scopeOrdinal >= ScopeOrdinal::FirstSlot);
-    auto* slot = element.assignedSlot();
-    for (auto scopeDepth = ScopeOrdinal::FirstSlot; slot && scopeDepth != scopeOrdinal; ++scopeDepth)
-        slot = slot->assignedSlot();
-    return slot;
-}
-
-RefPtr<Element> hostForScopeOrdinal(const Element& element, ScopeOrdinal scopeOrdinal)
-{
-    ASSERT(scopeOrdinal <= ScopeOrdinal::ContainingHost);
-    auto* host = element.shadowHost();
-    for (auto scopeDepth = ScopeOrdinal::ContainingHost; host && scopeDepth != scopeOrdinal; --scopeDepth)
-        host = host->shadowHost();
-    return host;
-}
-
 CheckedPtr<const Scope> Scope::hostScope() const
 {
     if (!m_shadowRoot || !m_shadowRoot->host())

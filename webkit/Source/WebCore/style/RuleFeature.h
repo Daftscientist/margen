@@ -22,6 +22,7 @@
 #pragma once
 
 #include "CSSSelectorList.h"
+#include "SelectorMatchSupport.h"
 #include "CommonAtomStrings.h"
 #include <wtf/Forward.h>
 #include <wtf/GenericHashKey.h>
@@ -46,31 +47,9 @@ class RuleData;
 // For :has() features, the matchElement field describes the position of :has() in the overall selector,
 // while hasRelation describes the changed element's relationship to the :has() scope element.
 struct MatchElement {
-    enum class Relation : uint8_t {
-        Subject, // .changed
-        Parent, // .changed > .subject
-        Ancestor, // .changed .subject
-        DirectSibling, // .changed + .subject
-        IndirectSibling, // .changed ~ .subject
-        AnySibling, // :nth-last-child(even of .changed)
-        ParentSibling, // .changed ~ .a > .subject
-        AncestorSibling, // .changed ~ .a .subject
-        ParentAnySibling, // :nth-last-child(even of .changed) > .subject
-        AncestorAnySibling, // :nth-last-child(even of .changed) .subject
-        Host, // :host(.changed) .subject
-        HostChild // ::slotted(.changed)
-    };
-
-    // Relationship of the :has() argument subject element to the :has() scope element.
-    enum class HasRelation : uint8_t {
-        Child, // :has(> .changed)
-        Descendant, // :has(.changed)
-        DirectSibling, // :has(+ .changed)
-        IndirectSibling, // :has(~ .changed)
-        SiblingChild, // :has(~ .a > .changed)
-        SiblingDescendant, // :has(~ .a .changed)
-        HostDescendant, // :host:has(...) — has-bearer is a shadow host, .changed is anywhere in its shadow tree (covers the Child case too).
-    };
+    // G3 D3 (O4): the enums are dom/selectors/SelectorMatchSupport.h (SelectorMatchRelation, HasArgumentRelation).
+    using Relation = SelectorMatchRelation;
+    using HasRelation = HasArgumentRelation;
 
     Relation relation;
     Markable<HasRelation> hasRelation;
@@ -181,7 +160,8 @@ private:
     void NODELETE collectPseudoElementFeatures(const RuleData&);
 };
 
-MatchElement::HasRelation computeHasArgumentRelation(const CSSSelector&);
+// Transitional (D15): SelectorChecker spelled it Style::computeHasArgumentRelation while it lived in style/.
+using WebCore::computeHasArgumentRelation;
 
 enum class InvalidationKeyType : uint8_t { Universal = 1, Class, Id, Attribute, Tag };
 PseudoClassInvalidationKey makePseudoClassInvalidationKey(CSSSelector::PseudoClass, InvalidationKeyType, const AtomString& = starAtom());

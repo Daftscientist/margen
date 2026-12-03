@@ -25,35 +25,23 @@
 #pragma once
 
 #include "ContainerQueryEvaluator.h"
-#include "HasSelectorFilter.h"
-#include "SelectorFilter.h"
+#include "SelectorMatchCaches.h"
 #include <WebCore/ContainerQuery.h>
 #include <wtf/HashMap.h>
 
 namespace WebCore::Style {
 
-using HasPseudoClassCacheKey = std::pair<const Element*, const CSSSelector*>;
-using HasPseudoClassFilterKey = std::pair<const Element*, uint8_t>;
-
-enum class HasPseudoClassMatch : uint8_t { None, Matches, Fails, FailsSubtree };
-
-struct SelectorMatchingState {
-    SelectorFilter selectorFilter;
-
+// G3 D3 (O4): the ancestor filter and the :has() caches are dom/selectors/SelectorMatchCaches.h (querySelector uses them
+// too); the style layer adds the container query evaluation state.
+struct SelectorMatchingState : SelectorMatchCaches {
     ContainerQueryEvaluationState containerQueryEvaluationState;
-
-    HashMap<HasPseudoClassCacheKey, HasPseudoClassMatch> hasPseudoClassMatchCache;
-    HashMap<HasPseudoClassFilterKey, std::unique_ptr<HasSelectorFilter>> hasPseudoClassSelectorFilters;
 };
 
-inline HasPseudoClassCacheKey makeHasPseudoClassCacheKey(const Element& element, const CSSSelector& selector)
-{
-    return { &element, &selector };
-}
-
-inline HasPseudoClassFilterKey makeHasPseudoClassFilterKey(const Element& element, HasSelectorFilter::Type type)
-{
-    return { &element, static_cast<uint8_t>(type) };
-}
+// Transitional (D15): the spellings that selector matching used while it lived in style/.
+using WebCore::HasPseudoClassCacheKey;
+using WebCore::HasPseudoClassFilterKey;
+using WebCore::HasPseudoClassMatch;
+using WebCore::makeHasPseudoClassCacheKey;
+using WebCore::makeHasPseudoClassFilterKey;
 
 }
