@@ -36,6 +36,7 @@
 #include "ElementInlines.h"
 #include "ElementRuleCollector.h"
 #include "FloatSizeHash.h"
+#include "DocumentView.h"
 #include "FrameSnapshotting.h"
 #include "GeometryUtilities.h"
 #include "HTMLAnchorElement.h"
