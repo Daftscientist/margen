@@ -64,6 +64,8 @@
 #include "DocumentFragment.h"
 #include "DocumentFullscreen.h"
 #include "DocumentInlines.h"
+#include "RenderDocumentExtension.h"
+#include "StyleDocumentExtension.h"
 #include "DocumentLoader.h"
 #include "DocumentMarkerController.h"
 #include "DocumentQuirks.h"
@@ -144,6 +146,7 @@
 #include "LoaderStrategy.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
 #include "LocalFrameViewLayoutContext.h"
@@ -796,7 +799,7 @@ void Document::willBeRemovedFromFrame()
     if (!m_wheelEventTargets.isEmptyIgnoringNullReferences() && parentDocument())
         protect(parentDocument())->didRemoveEventTargetNode(*this);
 
-    if (RefPtr mediaQueryMatcher = m_mediaQueryMatcher)
+    if (RefPtr mediaQueryMatcher = StyleDocumentExtension::ensure(*this).mediaQueryMatcher)
         mediaQueryMatcher->documentDestroyed();
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
@@ -1233,7 +1236,7 @@ void Document::suspend(ReasonForSuspension reason)
     for (Ref element : m_documentSuspensionCallbackElements)
         element->prepareForDocumentSuspension();
 
-    if (auto viewTransition = m_activeViewTransition)
+    if (RefPtr viewTransition = activeViewTransition())
         viewTransition->skipTransition();
 
     if (RefPtr page = this->page())
@@ -1535,14 +1538,14 @@ void Document::updateResizeObservations(Page& page)
         return;
     }
 
-    if (m_renderView) {
+    if (renderView()) {
         // Per spec, this is recorded when ResizeObserver events are determined and delivered.
         // See https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option.
-        auto lastSuccessfulPositionOptionMap = Style::AnchorPositionEvaluator::recordLastSuccessfulPositionOptions(m_renderView->positionTryBoxes());
+        auto lastSuccessfulPositionOptionMap = Style::AnchorPositionEvaluator::recordLastSuccessfulPositionOptions(renderView()->positionTryBoxes());
         styleScope().setLastSuccessfulPositionOptionIndexMap(WTF::move(lastSuccessfulPositionOptionMap));
     }
 
-    if (!hasResizeObservers() && !m_resizeObserverForContainIntrinsicSize && !m_contentVisibilityDocumentState)
+    if (!hasResizeObservers() && !m_resizeObserverForContainIntrinsicSize && !RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState)
         return;
 
     size_t resizeObserverDepth = 0;
@@ -1551,7 +1554,7 @@ void Document::updateResizeObservations(Page& page)
         // and it could change other frame in deliverResizeObservations().
         page.layoutIfNeeded();
         // If we have determined a change because of visibility we need to get up-to-date layout before reporting any values to resize observers.
-        if (m_contentVisibilityDocumentState && m_contentVisibilityDocumentState->determineInitialVisibleContentVisibility() == HadInitialVisibleContentVisibilityDetermination::Yes)
+        if (RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState && RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState->determineInitialVisibleContentVisibility() == HadInitialVisibleContentVisibilityDetermination::Yes)
             continue;
 
         // Start check resize observers;
