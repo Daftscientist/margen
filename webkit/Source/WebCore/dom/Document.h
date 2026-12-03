@@ -110,6 +110,8 @@ class CaretPosition;
 class CharacterData;
 class Comment;
 class ConstantPropertyMap;
+class DocumentExtension;
+enum class DocumentExtensionSlot : uint8_t;
 class ContentVisibilityDocumentState;
 class CustomElementRegistry;
 class DOMImplementation;
@@ -1337,8 +1339,10 @@ public:
 
     void removeAllEventListeners() final;
 
-    SVGDocumentExtensions* svgExtensionsIfExists() { return m_svgExtensions.get(); }
+    SVGDocumentExtensions* svgExtensionsIfExists();
     WEBCORE_EXPORT SVGDocumentExtensions& svgExtensions();
+    DocumentExtension* extension(DocumentExtensionSlot) const;
+    DocumentExtension* ensureExtension(DocumentExtensionSlot);
 
     void initSecurityContext();
     void initContentSecurityPolicy();
@@ -1758,13 +1762,13 @@ public:
     void runPostRenderingUpdateAnimationTasks();
 #endif
     WEBCORE_EXPORT DocumentTimeline& timeline();
-    DocumentTimeline* existingTimeline() const { return m_timeline.get(); }
+    DocumentTimeline* existingTimeline() const;
     Vector<Ref<WebAnimation>> getAnimations();
     Vector<Ref<WebAnimation>> matchingAnimations(NOESCAPE const Function<bool(Element&)>&);
-    AnimationTimelinesController* timelinesController() const { return m_timelinesController.get(); }
+    AnimationTimelinesController* timelinesController() const;
     WEBCORE_EXPORT AnimationTimelinesController& ensureTimelinesController();
     WEBCORE_EXPORT bool hasProgressBasedScrollDrivenAnimation() const;
-    StyleOriginatedTimelinesController* styleOriginatedTimelinesController() { return m_styleOriginatedTimelinesController.get(); }
+    StyleOriginatedTimelinesController* styleOriginatedTimelinesController();
     StyleOriginatedTimelinesController& ensureStyleOriginatedTimelinesController();
     void keyframesRuleDidChange(const String& name);
 
@@ -2197,6 +2201,7 @@ private:
     WeakHashSet<NodeIterator> m_nodeIterators;
     HashSet<SingleThreadWeakRef<Range>> m_ranges;
 
+    std::array<std::unique_ptr<DocumentExtension>, 4> m_extensions;
     const UniqueRef<Style::DocumentScope> m_styleScope;
     const std::unique_ptr<ExtensionStyleSheets> m_extensionStyleSheets;
     RefPtr<StyleSheetList> m_styleSheetList;
@@ -2264,7 +2269,6 @@ private:
     HashSet<HTMLCollection*> m_collectionsInvalidatedAtDocument;
     std::array<unsigned, numNodeListInvalidationTypes> m_nodeListAndCollectionCounts = { };
 
-    std::unique_ptr<SVGDocumentExtensions> m_svgExtensions;
 
     WeakHashSet<Element, WeakPtrImplWithEventTargetData> m_documentSuspensionCallbackElements;
 
@@ -2417,9 +2421,6 @@ private:
     const std::unique_ptr<OrientationNotifier> m_orientationNotifier;
     mutable RefPtr<Logger> m_logger;
 
-    RefPtr<DocumentTimeline> m_timeline;
-    const std::unique_ptr<AnimationTimelinesController> m_timelinesController;
-    const std::unique_ptr<StyleOriginatedTimelinesController> m_styleOriginatedTimelinesController;
 
     RefPtr<WindowEventLoop> m_eventLoop;
     std::unique_ptr<EventLoopTaskGroup> m_documentTaskGroup;

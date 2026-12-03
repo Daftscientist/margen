@@ -378,7 +378,120 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 // G3 D1/O6: called by registerEngineDOMLayers() (Page::Page). Replaces P0's no-op of the same name.
 void registerAnimationLayer()
 {
+    DocumentAnimationExtension::setResolvers(
+        [](Document& document) {
+            return static_cast<DocumentAnimationExtension*>(document.extension(DocumentExtensionSlot::Animation));
+        },
+        [](Document& document) {
+            return static_cast<DocumentAnimationExtension*>(document.ensureExtension(DocumentExtensionSlot::Animation));
+        });
     DOMLayerRegistry::registerAnimationLayer(DocumentAnimationLayer::singleton());
 }
 
 } // namespace WebCore
+
+namespace WebCore {
+AnimationTimelinesController& Document::ensureTimelinesController()
+{
+    return DocumentAnimationExtension::ensureTimelinesController(*this);
+}
+
+StyleOriginatedTimelinesController& Document::ensureStyleOriginatedTimelinesController()
+{
+    return DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(*this);
+}
+
+DocumentTimeline& Document::timeline()
+{
+    return DocumentAnimationExtension::timeline(*this);
+}
+
+bool Document::hasProgressBasedScrollDrivenAnimation() const
+{
+    auto* extension = DocumentAnimationExtension::resolve(const_cast<Document&>(*this));
+    return extension && extension->hasProgressBasedScrollDrivenAnimation();
+}
+
+Vector<Ref<WebAnimation>> Document::getAnimations()
+{
+    return DOMLayerRegistry::animation().getAnimations(*this);
+}
+
+void Document::keyframesRuleDidChange(const String& name)
+{
+    DOMLayerRegistry::animation().keyframesRuleDidChange(*this, name);
+}
+
+Vector<Ref<WebAnimation>> Document::matchingAnimations(NOESCAPE const Function<bool(Element&)>& function)
+{
+    // For the list of animations to be current, we need to account for any pending CSS changes,
+    // such as updates to CSS Animations and CSS Transitions. This requires updating layout as
+    // well since resolving layout-dependent media queries could yield animations.
+    if (RefPtr owner = ownerElement())
+        protect(owner->document())->updateLayout();
+    updateStyleIfNeeded();
+
+    Vector<Ref<WebAnimation>> animations;
+
+    auto effectCanBeListed = [&](AnimationEffect* effect) {
+        if (auto* keyframeEffect = dynamicDowncast<KeyframeEffect>(effect)) {
+            RefPtr target = keyframeEffect->target();
+            return target && target->isConnected() && &target->document() == this && function(*target);
+        }
+
+        return false;
+    };
+
+    for (auto& animation : WebAnimation::instances()) {
+        if (animation->isRelevant() && effectCanBeListed(protect(animation->effect())))
+            animations.append(animation);
+    }
+
+    std::ranges::stable_sort(animations, [](auto& lhs, auto& rhs) {
+        return compareAnimationsByCompositeOrder(lhs, rhs);
+    });
+
+    return animations;
+}
+
+void Document::updateAnimationsAndSendEvents()
+{
+    RefPtr window = m_window;
+    if (!window)
+        return;
+
+    if (CheckedPtr timelinesController = this->timelinesController())
+        timelinesController->updateAnimationsAndSendEvents(window->frozenNowTimestamp());
+}
+
+void Document::updateStaleScrollTimelines()
+{
+    if (CheckedPtr timelinesController = this->timelinesController())
+        timelinesController->updateStaleScrollTimelines();
+}
+
+#if ENABLE(THREADED_ANIMATIONS)
+void Document::runPostRenderingUpdateAnimationTasks()
+{
+    if (CheckedPtr timelinesController = this->timelinesController())
+        timelinesController->runPostRenderingUpdateTasks();
+}
+
+#endif
+
+DocumentTimeline* Document::existingTimeline() const
+{
+    return DocumentAnimationExtension::existingTimeline(const_cast<Document&>(*this));
+}
+
+AnimationTimelinesController* Document::timelinesController() const
+{
+    return DocumentAnimationExtension::timelinesController(const_cast<Document&>(*this));
+}
+
+StyleOriginatedTimelinesController* Document::styleOriginatedTimelinesController()
+{
+    return DocumentAnimationExtension::styleOriginatedTimelinesController(*this);
+}
+
+}

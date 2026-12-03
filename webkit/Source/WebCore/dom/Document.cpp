@@ -27,6 +27,12 @@
 
 #include "config.h"
 #include "Document.h"
+#include "DocumentExtension.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMRenderLayer.h"
+#include "DOMAnimationLayer.h"
+#include "ElementNamespaceProvider.h"
 
 #include "AXNotificationSink.h"
 #include "ClearPreloadsMode.h"
@@ -803,8 +809,8 @@ void Document::commonTeardown()
         immersive->clearPendingEvents();
 #endif
 
-    if (CheckedPtr svgExtensions = svgExtensionsIfExists())
-        svgExtensions->pauseAnimations();
+    if (auto* svgExtension = extension(DocumentExtensionSlot::SVG))
+        static_cast<SVGDocumentExtensionHooks&>(*svgExtension).pauseAnimations();
 
     m_documentFragmentForInnerOuterHTML = nullptr;
     if (m_pageRuntimeData)
@@ -834,10 +840,7 @@ void Document::commonTeardown()
 #endif
     m_pendingScrollEventTargetList = nullptr;
 
-    if (m_timelinesController)
-        m_timelinesController->detachFromDocument();
-
-    m_timeline = nullptr;
+    DOMLayerRegistry::animation().detachFromDocument(*this);
     m_associatedFormControls.clear();
     m_didAssociateFormControlsTimer.stop();
 
@@ -2592,8 +2595,7 @@ void Document::resolveStyle(ResolveStyleType type)
     frameView->updateBaseBackgroundColorIfNecessary();
 #endif
 
-    if (CheckedPtr styleOriginatedTimelinesController = this->styleOriginatedTimelinesController())
-        styleOriginatedTimelinesController->documentDidResolveStyle();
+    DOMLayerRegistry::animation().documentDidResolveStyle(*this);
 }
 
 void Document::updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText)
@@ -6001,12 +6003,7 @@ ExceptionOr<Ref<Attr>> Document::createAttributeNS(const AtomString& namespaceUR
     return Attr::create(*this, parsedName, emptyAtom());
 }
 
-SVGDocumentExtensions& Document::svgExtensions()
-{
-    if (!m_svgExtensions)
-        m_svgExtensions = makeUnique<SVGDocumentExtensions>(*this);
-    return *m_svgExtensions;
-}
+
 
 bool Document::hasSVGRootNode() const
 {
@@ -7930,113 +7927,27 @@ void Document::downgradeReferrerToRegistrableDomain()
         m_referrerOverride = makeString(referrerURL.protocol(), "://"_s, domainString, '/');
 }
 
-AnimationTimelinesController& Document::ensureTimelinesController()
-{
-    if (!m_timelinesController)
-        lazyInitialize(m_timelinesController, makeUnique<AnimationTimelinesController>(*this));
-    return *m_timelinesController.get();
-}
 
-bool Document::hasProgressBasedScrollDrivenAnimation() const
-{
-    return m_timelinesController && m_timelinesController->hasProgressBasedScrollDrivenAnimation();
-}
 
-StyleOriginatedTimelinesController& Document::ensureStyleOriginatedTimelinesController()
-{
-    if (!m_styleOriginatedTimelinesController)
-        lazyInitialize(m_styleOriginatedTimelinesController, makeUnique<StyleOriginatedTimelinesController>());
-    return *m_styleOriginatedTimelinesController.get();
-}
 
-void Document::updateAnimationsAndSendEvents()
-{
-    RefPtr window = m_window;
-    if (!window)
-        return;
 
-    if (CheckedPtr timelinesController = this->timelinesController())
-        timelinesController->updateAnimationsAndSendEvents(window->frozenNowTimestamp());
-}
 
-void Document::updateStaleScrollTimelines()
-{
-    if (CheckedPtr timelinesController = this->timelinesController())
-        timelinesController->updateStaleScrollTimelines();
-}
+
+
+
+
 
 #if ENABLE(THREADED_ANIMATIONS)
-void Document::runPostRenderingUpdateAnimationTasks()
-{
-    if (CheckedPtr timelinesController = this->timelinesController())
-        timelinesController->runPostRenderingUpdateTasks();
-}
+
 #endif
 
-DocumentTimeline& Document::timeline()
-{
-    if (!m_timeline)
-        m_timeline = DocumentTimeline::create(*this);
 
-    return *m_timeline;
-}
 
-Vector<Ref<WebAnimation>> Document::getAnimations()
-{
-    return matchingAnimations([](Element& target) {
-        return !target.containingShadowRoot();
-    });
-}
 
-Vector<Ref<WebAnimation>> Document::matchingAnimations(NOESCAPE const Function<bool(Element&)>& function)
-{
-    // For the list of animations to be current, we need to account for any pending CSS changes,
-    // such as updates to CSS Animations and CSS Transitions. This requires updating layout as
-    // well since resolving layout-dependent media queries could yield animations.
-    if (RefPtr owner = ownerElement())
-        protect(owner->document())->updateLayout();
-    updateStyleIfNeeded();
 
-    Vector<Ref<WebAnimation>> animations;
 
-    auto effectCanBeListed = [&](AnimationEffect* effect) {
-        if (auto* keyframeEffect = dynamicDowncast<KeyframeEffect>(effect)) {
-            RefPtr target = keyframeEffect->target();
-            return target && target->isConnected() && &target->document() == this && function(*target);
-        }
 
-        return false;
-    };
 
-    for (auto& animation : WebAnimation::instances()) {
-        if (animation->isRelevant() && effectCanBeListed(protect(animation->effect())))
-            animations.append(animation);
-    }
-
-    std::ranges::stable_sort(animations, [](auto& lhs, auto& rhs) {
-        return compareAnimationsByCompositeOrder(lhs, rhs);
-    });
-
-    return animations;
-}
-
-void Document::keyframesRuleDidChange(const String& name)
-{
-    for (auto& animation : WebAnimation::instances()) {
-        CheckedPtr cssAnimation = dynamicDowncast<CSSAnimation>(animation.get());
-        if (!cssAnimation || !cssAnimation->isRelevant())
-            continue;
-
-        if (cssAnimation->animationName() != name)
-            continue;
-
-        auto owningElement = cssAnimation->owningElement();
-        if (!owningElement || !owningElement->element.isConnected() || &owningElement->element.document() != this)
-            continue;
-
-        cssAnimation->keyframesRuleDidChange();
-    }
-}
 
 void Document::addPopoverToList(PopoverListType listType, HTMLElement& popover)
 {
@@ -9469,3 +9380,36 @@ SecurityOrigin& Document::topOrigin() const
 
 #undef DOCUMENT_RELEASE_LOG
 #undef DOCUMENT_RELEASE_LOG_ERROR
+
+namespace WebCore {
+DocumentExtension* Document::extension(DocumentExtensionSlot slot) const
+{
+    static_assert(static_cast<size_t>(DocumentExtensionSlot::Count) == 4);
+    return m_extensions[static_cast<size_t>(slot)].get();
+}
+
+DocumentExtension* Document::ensureExtension(DocumentExtensionSlot slot)
+{
+    auto& storage = m_extensions[static_cast<size_t>(slot)];
+    if (!storage) {
+        switch (slot) {
+        case DocumentExtensionSlot::Style:
+            storage = DOMLayerRegistry::style().createDocumentExtension(*this);
+            break;
+        case DocumentExtensionSlot::Render:
+            storage = DOMLayerRegistry::render().createDocumentExtension(*this);
+            break;
+        case DocumentExtensionSlot::Animation:
+            storage = DOMLayerRegistry::animation().createDocumentExtension(*this);
+            break;
+        case DocumentExtensionSlot::SVG:
+            if (auto* provider = DOMLayerRegistry::namespaceProvider(SVGNames::svgNamespaceURI))
+                storage = provider->createDocumentExtension(*this);
+            break;
+        case DocumentExtensionSlot::Count:
+            RELEASE_ASSERT_NOT_REACHED();
+        }
+    }
+    return storage.get();
+}
+} // namespace WebCore
