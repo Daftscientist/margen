@@ -66,6 +66,10 @@ public:
     virtual bool hasWebFontFaces(const Document&) const = 0;
     virtual void clearFonts(Document&) = 0;
 
+    virtual const Style::ComputedStyle& initialStyle(const Document&) = 0;
+    virtual void invalidateCachedInitialStyle(Document&) = 0;
+    virtual void evaluateMediaQueries(Document&) = 0;
+
     // D8: implemented by the compose component through the layer registrations (O5).
     virtual DocumentUpdateDriver& updateDriver(Document&) = 0;
 };

@@ -174,6 +174,9 @@ public:
     FontSelector* fontSelector(Document&, bool) final { return nullptr; }
     bool hasWebFontFaces(const Document&) const final { return false; }
     void clearFonts(Document&) final { }
+    const Style::ComputedStyle& initialStyle(const Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
+    void invalidateCachedInitialStyle(Document&) final { }
+    void evaluateMediaQueries(Document&) final { }
     DocumentUpdateDriver& updateDriver(Document&) final { return m_updateDriver; }
 
 private:
