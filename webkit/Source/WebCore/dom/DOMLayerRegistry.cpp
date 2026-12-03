@@ -213,6 +213,7 @@ public:
     const Style::ComputedStyle& initialStyle(const Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
     void invalidateCachedInitialStyle(Document&) final { }
     void evaluateMediaQueries(Document&) final { }
+    MediaQueryMatcher& mediaQueryMatcher(Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
     DocumentUpdateDriver& updateDriver(Document&) final { return m_updateDriver; }
 
 private:

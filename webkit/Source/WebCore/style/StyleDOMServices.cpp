@@ -526,11 +526,11 @@ void StyleDOMServices::evaluateMediaQueries(Document& document)
     if (extension && extension->mediaQueryMatcher)
         extension->mediaQueryMatcher->evaluateAll(MediaQueryMatcher::EventMode::DispatchNow);
 }
-MediaQueryMatcher& Document::mediaQueryMatcher()
+MediaQueryMatcher& StyleDOMServices::mediaQueryMatcher(Document& document)
 {
-    auto& storage = StyleDocumentExtension::ensure(*this).mediaQueryMatcher;
+    auto& storage = StyleDocumentExtension::ensure(document).mediaQueryMatcher;
     if (!storage)
-        storage = MediaQueryMatcher::create(*this);
+        storage = MediaQueryMatcher::create(document);
     return *storage;
 }
 }
@@ -553,5 +553,12 @@ namespace WebCore {
 OptionSet<ColorScheme> StyleDOMServices::colorScheme(const Style::ComputedStyle& style) const
 {
     return style.colorScheme().colorScheme();
+}
+}
+
+namespace WebCore {
+MediaQueryMatcher& Document::mediaQueryMatcher()
+{
+    return DOMLayerRegistry::style().mediaQueryMatcher(*this);
 }
 }

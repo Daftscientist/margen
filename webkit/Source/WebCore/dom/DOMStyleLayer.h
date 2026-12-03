@@ -10,6 +10,7 @@ namespace WebCore {
 
 class ComputedStyleFacts;
 class Document;
+class MediaQueryMatcher;
 class DocumentExtension;
 class DocumentStyleSheets;
 class DocumentUpdateDriver;
@@ -69,6 +70,7 @@ public:
     virtual const Style::ComputedStyle& initialStyle(const Document&) = 0;
     virtual void invalidateCachedInitialStyle(Document&) = 0;
     virtual void evaluateMediaQueries(Document&) = 0;
+    virtual MediaQueryMatcher& mediaQueryMatcher(Document&) = 0;
 
     // D8: implemented by the compose component through the layer registrations (O5).
     virtual DocumentUpdateDriver& updateDriver(Document&) = 0;
