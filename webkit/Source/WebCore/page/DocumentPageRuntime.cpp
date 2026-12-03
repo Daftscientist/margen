@@ -799,8 +799,10 @@ void Document::willBeRemovedFromFrame()
     if (!m_wheelEventTargets.isEmptyIgnoringNullReferences() && parentDocument())
         protect(parentDocument())->didRemoveEventTargetNode(*this);
 
-    if (RefPtr mediaQueryMatcher = StyleDocumentExtension::ensure(*this).mediaQueryMatcher)
-        mediaQueryMatcher->documentDestroyed();
+    if (auto* style = static_cast<StyleDocumentExtension*>(extension(DocumentExtensionSlot::Style))) {
+        if (RefPtr mediaQueryMatcher = style->mediaQueryMatcher)
+            mediaQueryMatcher->documentDestroyed();
+    }
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
     if (!m_idToClientMap.isEmpty() && page()) {
@@ -1545,7 +1547,11 @@ void Document::updateResizeObservations(Page& page)
         styleScope().setLastSuccessfulPositionOptionIndexMap(WTF::move(lastSuccessfulPositionOptionMap));
     }
 
-    if (!hasResizeObservers() && !m_resizeObserverForContainIntrinsicSize && !RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState)
+    auto existingContentVisibilityState = [&]() -> ContentVisibilityDocumentState* {
+        auto* render = static_cast<RenderDocumentExtension*>(extension(DocumentExtensionSlot::Render));
+        return render ? render->contentVisibilityDocumentState.get() : nullptr;
+    };
+    if (!hasResizeObservers() && !m_resizeObserverForContainIntrinsicSize && !existingContentVisibilityState())
         return;
 
     size_t resizeObserverDepth = 0;
@@ -1554,7 +1560,7 @@ void Document::updateResizeObservations(Page& page)
         // and it could change other frame in deliverResizeObservations().
         page.layoutIfNeeded();
         // If we have determined a change because of visibility we need to get up-to-date layout before reporting any values to resize observers.
-        if (RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState && RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState->determineInitialVisibleContentVisibility() == HadInitialVisibleContentVisibilityDetermination::Yes)
+        if (auto* state = existingContentVisibilityState(); state && state->determineInitialVisibleContentVisibility() == HadInitialVisibleContentVisibilityDetermination::Yes)
             continue;
 
         // Start check resize observers;
