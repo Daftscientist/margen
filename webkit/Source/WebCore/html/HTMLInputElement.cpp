@@ -61,7 +61,7 @@
 #include "MouseEvent.h"
 #include "NodeName.h"
 #include "NodeRenderStyle.h"
-#include "PseudoClassChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include "RadioInputType.h"
 #include "RenderObjectInlines.h"
 #include "RenderTextControlSingleLine.h"
@@ -518,7 +518,7 @@ void HTMLInputElement::updateType(const AtomString& typeAttributeValue)
         return;
     ASSERT(m_inputType->type() != newType->type());
 
-    Style::PseudoClassChangeInvalidation typeChangeInvalidation(*this, {
+    PseudoClassChangeInvalidation typeChangeInvalidation(*this, {
         CSSSelector::PseudoClass::Default,
         CSSSelector::PseudoClass::PlaceholderShown,
         CSSSelector::PseudoClass::Required,
@@ -533,7 +533,7 @@ void HTMLInputElement::updateType(const AtomString& typeAttributeValue)
         CSSSelector::PseudoClass::Invalid,
         CSSSelector::PseudoClass::UserValid,
         CSSSelector::PseudoClass::UserInvalid,
-    }, Style::PseudoClassChangeInvalidation::AnyValue);
+    }, PseudoClassChangeInvalidation::AnyValue);
 
     removeFromRadioButtonGroup();
     resignStrongPasswordAppearance();
@@ -1055,7 +1055,7 @@ void HTMLInputElement::setDefaultCheckedState(bool isDefaultChecked)
     if (m_isDefaultChecked == isDefaultChecked)
         return;
 
-    std::optional<Style::PseudoClassChangeInvalidation> defaultInvalidation;
+    std::optional<PseudoClassChangeInvalidation> defaultInvalidation;
     if (m_inputType->isCheckable())
         defaultInvalidation.emplace(*this, CSSSelector::PseudoClass::Default, isDefaultChecked);
     m_isDefaultChecked = isDefaultChecked;
@@ -1069,7 +1069,7 @@ void HTMLInputElement::setChecked(bool isChecked, WasSetByJavaScript wasCheckedB
 
     protect(m_inputType)->willUpdateCheckedness(isChecked, wasCheckedByJavaScript);
 
-    Style::PseudoClassChangeInvalidation checkedInvalidation(*this, CSSSelector::PseudoClass::Checked, isChecked);
+    PseudoClassChangeInvalidation checkedInvalidation(*this, CSSSelector::PseudoClass::Checked, isChecked);
 
     m_isChecked = isChecked;
 
@@ -1093,7 +1093,7 @@ void HTMLInputElement::setIndeterminate(bool newValue)
     if (indeterminate() == newValue)
         return;
 
-    Style::PseudoClassChangeInvalidation indeterminateInvalidation(*this, CSSSelector::PseudoClass::Indeterminate, newValue);
+    PseudoClassChangeInvalidation indeterminateInvalidation(*this, CSSSelector::PseudoClass::Indeterminate, newValue);
     m_isIndeterminate = newValue;
 
     if (CheckedPtr renderer = this->renderer(); renderer && renderer->style().hasUsedAppearance())
@@ -1518,7 +1518,7 @@ void HTMLInputElement::setAutofilled(bool autoFilled)
     if (autoFilled)
         logUserInteraction();
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Autofill, autoFilled);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Autofill, autoFilled);
     m_isAutoFilled = autoFilled;
 }
 
@@ -1530,7 +1530,7 @@ void HTMLInputElement::setAutofilledAndViewable(bool autoFilledAndViewable)
     if (autoFilledAndViewable)
         logUserInteraction();
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillStrongPasswordViewable, autoFilledAndViewable);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillStrongPasswordViewable, autoFilledAndViewable);
     m_isAutoFilledAndViewable = autoFilledAndViewable;
 }
 
@@ -1542,7 +1542,7 @@ void HTMLInputElement::setAutofilledAndObscured(bool autoFilledAndObscured)
     if (autoFilledAndObscured)
         logUserInteraction();
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillAndObscured, autoFilledAndObscured);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillAndObscured, autoFilledAndObscured);
     m_isAutoFilledAndObscured = autoFilledAndObscured;
 
     if (CheckedPtr cache = document().axSink())

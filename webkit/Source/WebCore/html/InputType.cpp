@@ -58,7 +58,7 @@
 #include "NodeRenderStyle.h"
 #include "NumberInputType.h"
 #include "PasswordInputType.h"
-#include "PseudoClassChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include "RadioInputType.h"
 #include "RangeInputType.h"
 #include "RenderElement.h"
@@ -804,7 +804,7 @@ void InputType::setValue(const String& sanitizedValue, bool valueChanged, TextFi
 
     auto oldDirection = computeTextDirectionIfDirIsAuto(*element);
 
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (wasInRange != inRange)
         emplace(styleInvalidation, *element, { { CSSSelector::PseudoClass::InRange, inRange }, { CSSSelector::PseudoClass::OutOfRange, !inRange } });
 

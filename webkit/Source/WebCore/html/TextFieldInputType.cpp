@@ -53,7 +53,7 @@
 #include "NodeRenderStyle.h"
 #include "PlatformKeyboardEvent.h"
 #include "PlatformRenderTheme.h"
-#include "PseudoClassChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include "RenderLayer.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderTextControlSingleLine.h"
@@ -1033,7 +1033,7 @@ void TextFieldInputType::setPopupIsVisible(bool visible)
 {
     if (m_popupIsVisible == visible || !element())
         return;
-    Style::PseudoClassChangeInvalidation styleInvalidation(*protect(element()), CSSSelector::PseudoClass::Open, visible);
+    PseudoClassChangeInvalidation styleInvalidation(*protect(element()), CSSSelector::PseudoClass::Open, visible);
     m_popupIsVisible = visible;
 }
 
