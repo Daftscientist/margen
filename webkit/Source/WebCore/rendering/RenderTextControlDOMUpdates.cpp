@@ -3,6 +3,7 @@
 #include "config.h"
 
 #include "ContainerNodeInlines.h"
+#include "CachedImage.h"
 #include "Document.h"
 #include "Element.h"
 #include "InlineIteratorBox.h"
@@ -15,6 +16,8 @@
 #include "RenderBoxInlines.h"
 #include "RenderDOMServices.h"
 #include "RenderElementInlines.h"
+#include "RenderImage.h"
+#include "RenderImageResource.h"
 #include "RenderLayer.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderObjectInlines.h"
@@ -44,6 +47,32 @@ void RenderObjectHandle::updateSearchPopup(const AtomString& name, const Vector<
         searchField->updatePopup(name, searches);
 }
 
+bool RenderObjectHandle::isSearchFieldRenderer() const
+{
+    return is<RenderSearchField>(toRenderer(*this));
+}
+
+void RenderObjectHandle::imageInputAltTextDidChange()
+{
+    if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(toRenderer(*this)))
+        renderImage->updateAltText();
+}
+
+void RenderObjectHandle::attachImageInputResource(CachedImage* image)
+{
+    CheckedPtr renderer = dynamicDowncast<RenderImage>(toRenderer(*this));
+    if (!renderer)
+        return;
+
+    CheckedRef imageResource = renderer->imageResource();
+    imageResource->setCachedImage(image);
+
+    // If we have no image at all because we have no src attribute, set
+    // image height and width for the alt text instead.
+    if (!image && !imageResource->cachedImage())
+        renderer->setImageSizeForAltText();
+}
+
 // MARK: elementStateDidChange of the text-control renderers
 
 // The notifications SearchInputType and SearchFieldResultsButtonElement used to deliver by calling the renderer.
@@ -55,6 +84,12 @@ void RenderSearchField::elementStateDidChange(ElementRendererUpdate update)
         return;
     case ElementRendererUpdate::SearchPopupShow:
         showPopup();
+        return;
+    case ElementRendererUpdate::SearchPopupToggle:
+        if (popupIsVisible())
+            hidePopup();
+        else if (inputElement().maxResults() > 0)
+            showPopup();
         return;
     case ElementRendererUpdate::SearchPopupHide:
         hidePopup();

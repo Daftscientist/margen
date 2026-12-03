@@ -8,6 +8,7 @@
 namespace WebCore {
 
 class IntRect;
+class CachedImage;
 struct RecentSearch;
 
 namespace Style {
@@ -39,6 +40,13 @@ public:
     virtual bool isBoxRenderer() const = 0;
     // P0b (H1): RenderSearchField::updatePopup(name, searches) for SearchInputType; every other renderer ignores it.
     virtual void updateSearchPopup(const AtomString& name, const Vector<RecentSearch>&) = 0;
+    // P0b (H1): is<RenderSearchField>(renderer), for the places that read a search field renderer's style or state.
+    virtual bool isSearchFieldRenderer() const = 0;
+    // P0b (H1): ImageInputType (the RenderImage of an <input type=image>): RenderImage::updateAltText(); and ImageInputType::attach's
+    // RenderImageResource::setCachedImage(image) followed, with no image at all, by RenderImage::setImageSizeForAltText().
+    // Renderers of other classes ignore both.
+    virtual void imageInputAltTextDidChange() = 0;
+    virtual void attachImageInputResource(CachedImage*) = 0;
 
 protected:
     ~RendererHandle() = default; // renderers are destroyed by the render layer only

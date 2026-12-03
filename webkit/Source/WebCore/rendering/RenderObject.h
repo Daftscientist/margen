@@ -132,6 +132,9 @@ public:
     bool mayRepaintInsideViewport(const IntRect* visibleRect) const final; // RenderElement::mayCauseRepaintInsideViewport (P0b, N1)
     bool isBoxRenderer() const final; // RenderObject::isRenderBox() (P0b, H1; rendering/RenderTextControlDOMUpdates.cpp)
     void updateSearchPopup(const AtomString& name, const Vector<RecentSearch>&) final; // RenderSearchField::updatePopup (P0b, H1)
+    bool isSearchFieldRenderer() const final; // is<RenderSearchField> (P0b, H1)
+    void imageInputAltTextDidChange() final; // RenderImage::updateAltText (P0b, H1)
+    void attachImageInputResource(CachedImage*) final; // RenderImageResource::setCachedImage, RenderImage::setImageSizeForAltText (P0b, H1)
 
 protected:
     ~RenderObjectHandle() = default;
