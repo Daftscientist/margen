@@ -1582,10 +1582,11 @@ ExceptionOr<Ref<Element>> Document::createElementNS(const AtomString& namespaceU
     auto opportunisticallyMatchedBuiltinElement = ([&]() -> RefPtr<Element> {
         if (namespaceURI == xhtmlNamespaceURI)
             return HTMLElementFactory::createKnownElement(qualifiedName, document, /* createdByParser */ false);
-        if (namespaceURI == SVGNames::svgNamespaceURI)
+        if (namespaceURI == SVGNames::svgNamespaceURI) {
             if (auto* provider = DOMLayerRegistry::namespaceProvider(namespaceURI))
                 return provider->createKnownElement(QualifiedName { nullAtom(), qualifiedName, namespaceURI }, document, /* createdByParser */ false);
             return nullptr;
+        }
 #if ENABLE(MATHML)
         if (document->settings().mathMLEnabled() && namespaceURI == MathMLNames::mathmlNamespaceURI)
             return MathMLElementFactory::createKnownElement(qualifiedName, document, /* createdByParser */ false);

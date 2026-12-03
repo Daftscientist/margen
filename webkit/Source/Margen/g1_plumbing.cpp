@@ -46,6 +46,7 @@
 #include <WebCore/DocumentUpdateDriver.h>
 #include "StyleDocumentExtension.h"
 #include "RenderDocumentExtension.h"
+#include "RenderView.h"
 #include "DocumentAnimationExtension.h"
 #include "DocumentTimeline.h"
 #include "EventNames.h"
@@ -885,6 +886,17 @@ static void checkDocumentLayer(Margen::Engine& engine)
     }
     CHECK(!weakScope);
     CHECK(!weakFontSelector);
+    // Detaching the page destroys the view at destroyRenderTree, while the retained
+    // Document keeps its extension slots and driver until Document destruction.
+    SingleThreadWeakPtr<RenderObject> weakView { document->renderView() };
+    CHECK(weakView);
+    page = nullptr;
+    CHECK(!weakView);
+    CHECK(!document->renderView());
+    CHECK(document->extension(DocumentExtensionSlot::Render) == render);
+    CHECK(document->extension(DocumentExtensionSlot::Style) == style);
+    CHECK(&DOMLayerRegistry::style().updateDriver(*document) == &driver);
+    CHECK(!driver.needsLayout());
     std::puts("D1 plumbing PASS: extension ownership, lazy animation resolvers, stable update driver, style lifetime");
 }
 
