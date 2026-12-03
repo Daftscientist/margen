@@ -37,7 +37,6 @@ namespace WebCore {
 class Document;
 class ImageLoader;
 class Page;
-class RenderImageResource;
 struct ImageCandidate;
 
 template<typename T, typename Counter> class EventSender;
@@ -111,7 +110,6 @@ private:
     void dispatchPendingLoadEvent();
     void dispatchPendingErrorEvent();
 
-    RenderImageResource* NODELETE renderImageResource();
     void updateRenderer();
 
     void clearImageWithoutConsideringPendingLoadEvent();
