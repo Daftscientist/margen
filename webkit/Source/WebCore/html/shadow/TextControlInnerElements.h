@@ -32,8 +32,6 @@
 
 namespace WebCore {
 
-class RenderTextControlInnerBlock;
-
 class TextControlInnerContainer final : public HTMLDivElement {
     WTF_MAKE_TZONE_ALLOCATED(TextControlInnerContainer);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(TextControlInnerContainer);
@@ -42,8 +40,8 @@ public:
 
 private:
     explicit TextControlInnerContainer(Document&);
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) final;
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) final;
+    ElementRendererKind rendererKind() const final;
+    CustomStyleKind customStyleKind() const final;
 };
 
 class TextControlInnerElement final : public HTMLDivElement {
@@ -54,7 +52,7 @@ public:
 
 private:
     explicit TextControlInnerElement(Document&);
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) final;
+    CustomStyleKind customStyleKind() const final;
 
     bool isMouseFocusable() const final { return false; }
 };
@@ -67,8 +65,6 @@ public:
 
     void defaultEventHandler(Event&) final;
 
-    RenderTextControlInnerBlock* NODELETE renderer() const;
-
     inline void updateInnerTextElementEditability(bool isEditable)
     {
         constexpr bool initialization = false;
@@ -79,8 +75,8 @@ private:
     void updateInnerTextElementEditabilityImpl(bool isEditable, bool initialization);
 
     explicit TextControlInnerTextElement(Document&);
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) final;
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) final;
+    ElementRendererKind rendererKind() const final;
+    CustomStyleKind customStyleKind() const final;
     bool isMouseFocusable() const final { return false; }
     bool isTextControlInnerTextElement() const final { return true; }
 };
@@ -94,7 +90,7 @@ public:
 private:
     explicit TextControlPlaceholderElement(Document&);
 
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) final;
+    CustomStyleKind customStyleKind() const final;
 };
 
 class SearchFieldResultsButtonElement final : public HTMLDivElement {
@@ -109,11 +105,12 @@ public:
 #endif
 
     bool canAdjustStyleForAppearance() const { return m_canAdjustStyleForAppearance; }
+    void setCanAdjustStyleForAppearance(bool canAdjust) { m_canAdjustStyleForAppearance = canAdjust; } // the custom style body (style/StyleCustomStyleResolvers+TextControls.cpp)
 
 private:
     explicit SearchFieldResultsButtonElement(Document&);
     bool isMouseFocusable() const final { return false; }
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) final;
+    CustomStyleKind customStyleKind() const final;
     bool isSearchFieldResultsButtonElement() const final { return true; }
 
     bool m_canAdjustStyleForAppearance { true };
@@ -133,7 +130,7 @@ public:
 private:
     explicit SearchFieldCancelButtonElement(Document&);
     bool isMouseFocusable() const final { return false; }
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) final;
+    CustomStyleKind customStyleKind() const final;
 };
 
 } // namespace WebCore

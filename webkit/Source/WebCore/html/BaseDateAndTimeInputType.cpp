@@ -38,6 +38,11 @@
 #include "CSSSelector.h"
 #include "DateComponents.h"
 #include "DateTimeChooserParameters.h"
+#include "DOMLayerRegistry.h"
+#include "ComputedStyleFacts.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "Decimal.h"
 #include "HTMLDataListElement.h"
 #include "HTMLDivElement.h"
@@ -45,12 +50,9 @@
 #include "HTMLNames.h"
 #include "HTMLOptionElement.h"
 #include "KeyboardEvent.h"
-#include "LocalFrameViewBase.h"
-#include "FrameViewHost.h"
 #include "NodeName.h"
 #include "PlatformLocale.h"
 #include "StyleChangeInvalidation.h"
-#include "RenderElement.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
@@ -321,7 +323,7 @@ void BaseDateAndTimeInputType::setValue(const String& value, bool valueChanged, 
 void BaseDateAndTimeInputType::handleDOMActivateEvent(Event& event)
 {
     ASSERT(element());
-    if (!element()->renderer() || !protect(element())->isMutable() || !UserGestureIndicator::processingUserGesture())
+    if (!element()->rendererHandle() || !protect(element())->isMutable() || !UserGestureIndicator::processingUserGesture())
         return;
 
     m_pickerWasActivatedByKeyboard = is<KeyboardEvent>(event);
@@ -335,7 +337,7 @@ void BaseDateAndTimeInputType::handleDOMActivateEvent(Event& event)
 void BaseDateAndTimeInputType::handleAccessibilityActivation()
 {
     RefPtr element = this->element();
-    if (!element || !element->renderer() || !element->isMutable())
+    if (!element || !element->rendererHandle() || !element->isMutable())
         return;
 
     // Consider accessibility activations to be keyboard activations for the purpose of
@@ -351,7 +353,7 @@ void BaseDateAndTimeInputType::handleAccessibilityActivation()
 
 void BaseDateAndTimeInputType::showPicker()
 {
-    if (!element()->renderer())
+    if (!element()->rendererHandle())
         return;
 
     Ref document = element()->document();
@@ -602,7 +604,7 @@ void BaseDateAndTimeInputType::didChangeValueFromControl()
 void BaseDateAndTimeInputType::didReceiveSpaceKeyFromControl()
 {
     ASSERT(element());
-    if (!element()->renderer() || !protect(element())->isMutable())
+    if (!element()->rendererHandle() || !protect(element())->isMutable())
         return;
 
     // One of our subfields received a space key event, so let's move focus into the picker.
@@ -681,15 +683,12 @@ bool BaseDateAndTimeInputType::setupDateTimeChooserParameters(DateTimeChooserPar
         parameters.stepBase = 0;
     }
 
-    if (CheckedPtr renderer = element->renderer())
-        parameters.anchorRectInRootView = protect(document->frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
-    else
-        parameters.anchorRectInRootView = IntRect();
-    parameters.rootFrameID = document->frameView()->rootFrameID();
+    parameters.anchorRectInRootView = element->boundingBoxInRootViewCoordinates();
+    parameters.rootFrameID = DOMLayerRegistry::render().layoutQueries(document).rootFrameID(document);
     parameters.currentValue = element->value();
 
     CheckedRef computedStyle = *element->computedStyle();
-    parameters.isAnchorElementRTL = computedStyle->writingMode().computedTextDirection() == TextDirection::RTL;
+    parameters.isAnchorElementRTL = DOMLayerRegistry::style().facts().writingMode(computedStyle.get()).computedTextDirection() == TextDirection::RTL;
     parameters.useDarkAppearance = document->useDarkAppearance(computedStyle.ptr());
     auto date = valueOrDefault(parseToDateComponents(element->value().get()));
     parameters.hasSecondField = shouldHaveSecondField(date);

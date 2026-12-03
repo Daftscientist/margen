@@ -61,8 +61,6 @@
 #include "StyleChangeInvalidation.h"
 #include "RadioInputType.h"
 #include "RangeInputType.h"
-#include "RenderElement.h"
-#include "RenderTheme.h"
 #include "ResetInputType.h"
 #include "ScopedEventQueue.h"
 #include "SearchInputType.h"
@@ -616,13 +614,6 @@ bool InputType::shouldSubmitImplicitly(Event& event)
 {
     auto* keyboardEvent = dynamicDowncast<KeyboardEvent>(event);
     return keyboardEvent && event.type() == eventNames().keypressEvent && keyboardEvent->charCode() == '\r';
-}
-
-RenderPtr<RenderElement> InputType::createInputRenderer(Style::ComputedStyle&& style)
-{
-    ASSERT(element());
-    // FIXME: https://github.com/llvm/llvm-project/pull/142471 Moving style is not unsafe.
-    SUPPRESS_UNCOUNTED_ARG return RenderPtr<RenderElement>(RenderElement::createFor(*protect(element()), WTF::move(style)));
 }
 
 void InputType::blur()

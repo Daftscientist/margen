@@ -33,8 +33,6 @@
 #include "KeyboardEvent.h"
 #include "PathOperation.h"
 #include "PlatformLocale.h"
-#include "RenderBlock.h"
-#include "StyleComputedStyle+SettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringToIntegerConversion.h>
@@ -63,10 +61,8 @@ DateTimeNumericFieldElement::DateTimeNumericFieldElement(Document& document, Dat
 {
 }
 
-void DateTimeNumericFieldElement::adjustMinInlineSize(Style::ComputedStyle& style) const
+Vector<String> DateTimeNumericFieldElement::minInlineSizeSamples() const
 {
-    CheckedRef font = style.fontCascade();
-
     unsigned length = 2;
     if (m_range.maximum > 999)
         length = 4;
@@ -75,14 +71,10 @@ void DateTimeNumericFieldElement::adjustMinInlineSize(Style::ComputedStyle& styl
 
     CheckedRef locale = localeForOwner();
 
-    float inlineSize = 0;
-    for (char c = '0'; c <= '9'; ++c) {
-        auto numberString = locale->convertToLocalizedNumber(makeString(pad(c, length, makeString(c))));
-        auto textRun = RenderBlock::constructTextRun(numberString, style);
-        inlineSize = std::max(inlineSize, font->width(protect(textRun)));
-    }
-
-    style.setLogicalMinWidth(Style::MinimumSize::Fixed { inlineSize / style.usedZoomForLength().value });
+    Vector<String> samples;
+    for (char c = '0'; c <= '9'; ++c)
+        samples.append(locale->convertToLocalizedNumber(makeString(pad(c, length, makeString(c)))));
+    return samples;
 }
 
 int DateTimeNumericFieldElement::maximum() const

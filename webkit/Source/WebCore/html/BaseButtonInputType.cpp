@@ -36,7 +36,6 @@
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "NodeDocument.h"
-#include "RenderButton.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -54,13 +53,6 @@ bool BaseButtonInputType::appendFormData(DOMFormData&) const
 {
     // Buttons except overridden types are never successful.
     return false;
-}
-
-RenderPtr<RenderElement> BaseButtonInputType::createInputRenderer(Style::ComputedStyle&& style)
-{
-    ASSERT(element());
-    // FIXME: https://github.com/llvm/llvm-project/pull/142471 Moving style is not unsafe.
-    SUPPRESS_UNCOUNTED_ARG return createRenderer<RenderButton>(*protect(element()), WTF::move(style));
 }
 
 bool BaseButtonInputType::storesValueSeparateFromAttribute()

@@ -34,6 +34,9 @@
 
 #include "ContainerNodeInlines.h"
 #include "Decimal.h"
+#include "ComputedStyleFacts.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "ElementInlines.h"
 #include "ElementRareData.h"
 #include "EventNames.h"
@@ -47,8 +50,7 @@
 #include "MouseEvent.h"
 #include "NodeName.h"
 #include "PlatformMouseEvent.h"
-#include "RenderObjectInlines.h"
-#include "RenderSlider.h"
+#include "RendererHandle.h"
 #include "ScopedEventQueue.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
@@ -215,8 +217,8 @@ auto RangeInputType::handleKeydownEvent(KeyboardEvent& event) -> ShouldCallBaseE
     const Decimal bigStep = std::max((stepRange.maximum() - stepRange.minimum()) / 10, step);
 
     bool isVertical = false;
-    if (auto* renderer = element->renderer())
-        isVertical = renderer->style().usedAppearance() == StyleAppearance::SliderVertical;
+    if (auto* renderer = element->rendererHandle())
+        isVertical = DOMLayerRegistry::style().facts().usedAppearance(renderer->computedStyle()) == StyleAppearance::SliderVertical;
 
     Decimal newValue;
     if (key == "Up"_s)
@@ -308,13 +310,6 @@ HTMLElement* RangeInputType::sliderThumbElement() const
     return &typedSliderThumbElement();
 }
 
-RenderPtr<RenderElement> RangeInputType::createInputRenderer(Style::ComputedStyle&& style)
-{
-    ASSERT(element());
-    // FIXME: https://github.com/llvm/llvm-project/pull/142471 Moving style is not unsafe.
-    SUPPRESS_UNCOUNTED_ARG return createRenderer<RenderSlider>(*protect(element()), WTF::move(style));
-}
-
 Decimal RangeInputType::parseToNumber(StringView src, const Decimal& defaultValue) const
 {
     return parseToDecimalForNumberType(src, defaultValue);
@@ -391,7 +386,7 @@ void RangeInputType::dataListMayHaveChanged()
     RefPtr sliderTrackElement = this->sliderTrackElement();
     if (!sliderTrackElement)
         return;
-    if (CheckedPtr renderer = sliderTrackElement->renderer())
+    if (auto* renderer = sliderTrackElement->rendererHandle())
         renderer->setNeedsLayout();
 }
 

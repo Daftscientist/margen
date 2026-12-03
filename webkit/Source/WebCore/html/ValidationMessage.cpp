@@ -35,18 +35,19 @@
 #include "CSSPropertyNames.h"
 #include "CSSValueKeywords.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "DocumentUIClient.h"
+#include "RendererHandle.h"
 #include "ElementInlines.h"
 #include "HTMLBRElement.h"
 #include "HTMLDivElement.h"
 #include "HTMLFormControlElement.h"
 #include "HTMLNames.h"
-#include "RenderBlock.h"
-#include "RenderBoxModelObjectInlines.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
-#include "StyleResolver.h"
 #include "Text.h"
 #include "UserAgentParts.h"
 #include <wtf/TZoneMalloc.h>
@@ -169,19 +170,18 @@ void ValidationMessage::adjustBubblePosition()
 {
     if (!m_bubble)
         return;
-    if (!m_element->renderer())
+    if (!m_element->rendererHandle())
         return;
-    LayoutRect hostRect = m_element->renderer()->absoluteBoundingBoxRect();
+    auto& layoutQueries = DOMLayerRegistry::render().layoutQueries(m_element->document());
+    LayoutRect hostRect = layoutQueries.absoluteBoundingBoxRect(*m_element);
     if (hostRect.isEmpty())
         return;
     double hostX = hostRect.x();
     double hostY = hostRect.y();
-    if (CheckedPtr renderer = m_bubble->renderer()) {
-        if (CheckedPtr container = renderer->containingBlock()) {
-            FloatPoint containerLocation = container->localToAbsolute();
-            hostX -= containerLocation.x() + container->borderLeft();
-            hostY -= containerLocation.y() + container->borderTop();
-        }
+    // The bubble's containing block: its absolute location and borders are not part of the host's position.
+    if (auto containerOrigin = layoutQueries.containingBlockBorderBoxOrigin(*m_bubble)) {
+        hostX -= containerOrigin->width();
+        hostY -= containerOrigin->height();
     }
 
     protect(m_bubble)->setInlineStyleProperty(CSSPropertyTop, hostY + hostRect.height(), CSSUnitType::CSS_PX);
@@ -197,7 +197,7 @@ void ValidationMessage::buildBubbleTree()
 {
     ASSERT(!validationMessageClient());
 
-    if (!m_element->renderer())
+    if (!m_element->rendererHandle())
         return;
 
     Ref shadowRoot = protect(m_element)->ensureUserAgentShadowRoot();

@@ -47,6 +47,7 @@ public:
     static Ref<DataListButtonElement> create(Document&, DataListButtonOwner&);
 
     bool canAdjustStyleForAppearance() const { return m_canAdjustStyleForAppearance; }
+    void setCanAdjustStyleForAppearance(bool canAdjust) { m_canAdjustStyleForAppearance = canAdjust; } // the custom style body (style/StyleCustomStyleResolvers+TextControls.cpp)
 
     void removeOwner() { m_owner = nullptr; }
 
@@ -54,7 +55,7 @@ private:
     explicit DataListButtonElement(Document&, DataListButtonOwner&);
 
     bool isDataListButtonElement() const final { return true; }
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) final;
+    CustomStyleKind customStyleKind() const final;
 
     void defaultEventHandler(Event&) final;
     bool isDisabledFormControl() const final;

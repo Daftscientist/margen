@@ -28,6 +28,9 @@
 #include "DateTimeEditElement.h"
 
 #include "ContainerNodeInlines.h"
+#include "ComputedStyleFacts.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "CSSPropertyNames.h"
 #include "DateComponents.h"
 #include "DateTimeFieldElements.h"
@@ -35,12 +38,12 @@
 #include "DateTimeFormat.h"
 #include "DateTimeSymbolicFieldElement.h"
 #include "Document.h"
+#include "RendererHandle.h"
 #include "ExceptionOr.h"
 #include "HTMLNames.h"
 #include "KeyboardEvent.h"
 #include "NodeDocument.h"
 #include "PlatformLocale.h"
-#include "RenderElement.h"
 #include "ScriptDisallowedScope.h"
 #include "Text.h"
 #include "UserAgentParts.h"
@@ -404,8 +407,8 @@ bool DateTimeEditElement::isFieldOwnerReadOnly() const
 
 bool DateTimeEditElement::isFieldOwnerHorizontal() const
 {
-    if (auto* renderer = fieldsWrapperElement().renderer())
-        return renderer->isHorizontalWritingMode();
+    if (auto* renderer = fieldsWrapperElement().rendererHandle())
+        return DOMLayerRegistry::style().facts().writingMode(renderer->computedStyle()).isHorizontal();
     return true;
 }
 
