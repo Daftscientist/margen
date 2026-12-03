@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include <WebCore/StyleValidity.h>
 #include <wtf/AbstractCanMakeCheckedPtr.h>
 #include <wtf/Forward.h>
 #include <wtf/RefCounted.h>
@@ -58,6 +59,9 @@ public:
 
     virtual bool usesStyleBasedEditability() const = 0;
     virtual bool usesHasPseudoClass() const = 0;
+    // P0b (D3): StyledElement::dirtyStyleAttribute/invalidateStyleAttribute ask the element's scope (through its resolver,
+    // created on first use as Element::styleResolver() did) which selectors target the style attribute.
+    virtual Style::SelectorsForStyleAttribute selectorsForStyleAttribute() = 0;
 
     virtual void didChangeActiveStyleSheetCandidates() = 0;
     virtual void didChangeStyleSheetContents() = 0;

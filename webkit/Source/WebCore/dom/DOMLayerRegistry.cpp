@@ -57,6 +57,7 @@ public:
     bool hasPendingSheet(const ProcessingInstruction&) const final { return false; }
     bool usesStyleBasedEditability() const final { return false; }
     bool usesHasPseudoClass() const final { return false; }
+    Style::SelectorsForStyleAttribute selectorsForStyleAttribute() final { return Style::SelectorsForStyleAttribute::None; }
     void didChangeActiveStyleSheetCandidates() final { }
     void didChangeStyleSheetContents() final { }
     void didChangeViewportSize() final { }

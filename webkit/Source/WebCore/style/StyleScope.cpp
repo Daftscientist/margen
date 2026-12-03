@@ -192,6 +192,11 @@ void Scope::releaseMemory()
     clearResolver();
 }
 
+SelectorsForStyleAttribute Scope::selectorsForStyleAttribute()
+{
+    return resolver().ruleSets().selectorsForStyleAttribute();
+}
+
 Scope& Scope::forNode(Node& node)
 {
     ASSERT(node.isConnected());

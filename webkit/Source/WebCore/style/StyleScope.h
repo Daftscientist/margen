@@ -109,6 +109,7 @@ public:
 
     bool usesStyleBasedEditability() const override { return m_usesStyleBasedEditability; }
     bool usesHasPseudoClass() const override { return m_usesHasPseudoClass; }
+    SelectorsForStyleAttribute selectorsForStyleAttribute() override;
 
     bool activeStyleSheetsContains(const CSSStyleSheet&) const;
 
