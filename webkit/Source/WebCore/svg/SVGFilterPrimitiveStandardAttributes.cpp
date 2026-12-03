@@ -24,6 +24,7 @@
 #include "SVGFilterPrimitiveStandardAttributes.h"
 
 #include "ContainerNodeInlines.h"
+#include "ElementRendererKind.h"
 #include "FEDisplacementMap.h"
 #include "FilterEffect.h"
 #include "LegacyRenderSVGResourceFilterPrimitive.h"
@@ -205,12 +206,9 @@ void SVGFilterPrimitiveStandardAttributes::childrenChanged(const ChildChange& ch
     updateSVGRendererForElementChange();
 }
 
-RenderPtr<RenderElement> SVGFilterPrimitiveStandardAttributes::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGFilterPrimitiveStandardAttributes::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceFilterPrimitive>(*this, WTF::move(style));
-
-    return createRenderer<LegacyRenderSVGResourceFilterPrimitive>(*this, WTF::move(style));
+    return ElementRendererKind::SVGFilterPrimitiveStandardAttributes;
 }
 
 bool SVGFilterPrimitiveStandardAttributes::rendererIsNeeded(const Style::ComputedStyle& style)

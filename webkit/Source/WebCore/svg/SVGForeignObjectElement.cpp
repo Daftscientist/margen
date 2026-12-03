@@ -24,10 +24,8 @@
 
 #include "CSSPropertyNames.h"
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGForeignObject.h"
-#include "LegacyRenderSVGResource.h"
+#include "ElementRendererKind.h"
 #include "NodeName.h"
-#include "RenderSVGForeignObject.h"
 #include "SVGElementInlines.h"
 #include "SVGLengthValue.h"
 #include "SVGNames.h"
@@ -98,12 +96,9 @@ void SVGForeignObjectElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGGraphicsElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGForeignObjectElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGForeignObjectElement::rendererKind() const
 {
-    document().setMayHaveRenderedSVGForeignObjects();
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGForeignObject>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGForeignObject>(*this, WTF::move(style));
+    return ElementRendererKind::SVGForeignObjectElement;
 }
 
 bool SVGForeignObjectElement::childShouldCreateRenderer(const Node& child) const

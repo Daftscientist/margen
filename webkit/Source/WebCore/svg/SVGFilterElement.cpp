@@ -27,7 +27,7 @@
 #include "SVGFilterElement.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGResourceFilter.h"
+#include "ElementRendererKind.h"
 #include "NodeName.h"
 #include "RenderSVGResourceFilter.h"
 #include "SVGElementInlines.h"
@@ -137,12 +137,9 @@ void SVGFilterElement::childrenChanged(const ChildChange& change)
     updateSVGRendererForElementChange();
 }
 
-RenderPtr<RenderElement> SVGFilterElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGFilterElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceFilter>(*this, WTF::move(style));
-
-    return createRenderer<LegacyRenderSVGResourceFilter>(*this, WTF::move(style));
+    return ElementRendererKind::SVGFilterElement;
 }
 
 bool SVGFilterElement::childShouldCreateRenderer(const Node& child) const

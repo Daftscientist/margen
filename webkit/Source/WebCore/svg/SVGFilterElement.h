@@ -61,7 +61,7 @@ private:
 
     bool needsPendingResourceHandling() const final { return false; }
 
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) final;
+    ElementRendererKind rendererKind() const final;
     bool childShouldCreateRenderer(const Node&) const final;
 
     bool selfHasRelativeLengths() const final { return true; }

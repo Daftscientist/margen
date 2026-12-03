@@ -25,11 +25,10 @@
 
 #include "ContainerNodeInlines.h"
 #include "Document.h"
+#include "ElementRendererKind.h"
 #include "ImageBuffer.h"
-#include "LegacyRenderSVGResourceClipper.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderObjectInlines.h"
-#include "RenderSVGResourceClipper.h"
 #include "RenderSVGText.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
@@ -108,11 +107,9 @@ void SVGClipPathElement::childrenChanged(const ChildChange& change)
     updateSVGRendererForElementChange();
 }
 
-RenderPtr<RenderElement> SVGClipPathElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGClipPathElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceClipper>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGResourceClipper>(*this, WTF::move(style));
+    return ElementRendererKind::SVGClipPathElement;
 }
 
 RefPtr<SVGGraphicsElement> SVGClipPathElement::shouldApplyPathClipping() const

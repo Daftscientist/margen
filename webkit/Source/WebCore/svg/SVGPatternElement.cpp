@@ -27,9 +27,9 @@
 #include "AffineTransform.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
+#include "ElementRendererKind.h"
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
-#include "LegacyRenderSVGResourcePattern.h"
 #include "NodeName.h"
 #include "PatternAttributes.h"
 #include "RenderSVGResourcePattern.h"
@@ -149,11 +149,9 @@ void SVGPatternElement::childrenChanged(const ChildChange& change)
     updateSVGRendererForElementChange();
 }
 
-RenderPtr<RenderElement> SVGPatternElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGPatternElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourcePattern>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGResourcePattern>(*this, WTF::move(style));
+    return ElementRendererKind::SVGPatternElement;
 }
 
 void SVGPatternElement::collectPatternAttributes(PatternAttributes& attributes) const

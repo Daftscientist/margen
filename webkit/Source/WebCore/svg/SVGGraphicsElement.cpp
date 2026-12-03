@@ -25,8 +25,7 @@
 #include "SVGGraphicsElement.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGPath.h"
-#include "LegacyRenderSVGResource.h"
+#include "ElementRendererKind.h"
 #include "RenderAncestorIterator.h"
 #include "RenderElement.h"
 #include "RenderElementStyleInlines.h"
@@ -35,7 +34,6 @@
 #include "RenderLayerSVGAdditionsInlines.h"
 #include "RenderObjectDocument.h"
 #include "RenderSVGHiddenContainer.h"
-#include "RenderSVGPath.h"
 #include "RenderSVGResourceMasker.h"
 #include "RenderSVGResourcePattern.h"
 #include "SVGElementTypeHelpers.h"
@@ -258,11 +256,9 @@ FloatRect SVGGraphicsElement::getBBox(StyleUpdateStrategy styleUpdateStrategy)
     return computeBBox(this, styleUpdateStrategy);
 }
 
-RenderPtr<RenderElement> SVGGraphicsElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGGraphicsElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGPath>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGPath>(*this, WTF::move(style));
+    return ElementRendererKind::SVGGraphicsElement;
 }
 
 void SVGGraphicsElement::didAttachRenderers()

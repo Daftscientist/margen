@@ -24,8 +24,7 @@
 
 #include "ContainerNodeInlines.h"
 #include "Document.h"
-#include "LegacyRenderSVGResource.h"
-#include "RenderSVGGradientStop.h"
+#include "ElementRendererKind.h"
 #include "SVGGradientElement.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
@@ -88,9 +87,9 @@ void SVGStopElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGStopElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGStopElement::rendererKind() const
 {
-    return createRenderer<RenderSVGGradientStop>(*this, WTF::move(style));
+    return ElementRendererKind::SVGStopElement;
 }
 
 bool SVGStopElement::rendererIsNeeded(const Style::ComputedStyle&)

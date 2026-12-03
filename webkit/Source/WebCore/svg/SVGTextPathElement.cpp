@@ -21,13 +21,13 @@
  */
 
 #include "config.h"
+#include "ElementRendererKind.h"
 #include "SVGDOMNamespace.h"
 #include "SVGTextPathElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "LegacyRenderSVGResource.h"
 #include "NodeName.h"
-#include "RenderSVGTextPath.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
@@ -122,9 +122,9 @@ void SVGTextPathElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGTextContentElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGTextPathElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGTextPathElement::rendererKind() const
 {
-    return createRenderer<RenderSVGTextPath>(*this, WTF::move(style));
+    return ElementRendererKind::SVGTextPathElement;
 }
 
 bool SVGTextPathElement::childShouldCreateRenderer(const Node& child) const

@@ -27,7 +27,7 @@
 #include "SVGMaskElement.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGResourceMaskerInlines.h"
+#include "ElementRendererKind.h"
 #include "NodeName.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectInlines.h"
@@ -151,11 +151,9 @@ void SVGMaskElement::childrenChanged(const ChildChange& change)
     updateSVGRendererForElementChange();
 }
 
-RenderPtr<RenderElement> SVGMaskElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGMaskElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceMasker>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGResourceMasker>(*this, WTF::move(style));
+    return ElementRendererKind::SVGMaskElement;
 }
 
 FloatRect SVGMaskElement::calculateMaskContentRepaintRect(RepaintRectCalculation repaintRectCalculation)

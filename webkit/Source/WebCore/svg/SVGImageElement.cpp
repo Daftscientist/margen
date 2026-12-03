@@ -26,11 +26,10 @@
 
 #include "CSSPropertyNames.h"
 #include "ContainerNodeInlines.h"
+#include "ElementRendererKind.h"
 #include "HTMLParserIdioms.h"
 #include "LegacyRenderSVGImage.h"
-#include "LegacyRenderSVGResource.h"
 #include "NodeName.h"
-#include "RenderImageResource.h"
 #include "RenderSVGImage.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
@@ -158,11 +157,9 @@ void SVGImageElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGGraphicsElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGImageElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGImageElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGImage>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGImage>(*this, WTF::move(style));
+    return ElementRendererKind::SVGImageElement;
 }
 
 bool SVGImageElement::haveLoadedRequiredResources()

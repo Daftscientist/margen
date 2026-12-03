@@ -25,7 +25,7 @@
 #include "SVGMarkerElement.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGResourceMarker.h"
+#include "ElementRendererKind.h"
 #include "NodeDocument.h"
 #include "NodeName.h"
 #include "RenderSVGResourceMarker.h"
@@ -175,11 +175,9 @@ void SVGMarkerElement::setOrientToAutoStartReverse()
     invalidateMarkerResource();
 }
 
-RenderPtr<RenderElement> SVGMarkerElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGMarkerElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceMarker>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGResourceMarker>(*this, WTF::move(style));
+    return ElementRendererKind::SVGMarkerElement;
 }
 
 bool SVGMarkerElement::selfHasRelativeLengths() const

@@ -23,10 +23,8 @@
 #include "config.h"
 #include "SVGRectElement.h"
 
-#include "LegacyRenderSVGRect.h"
-#include "LegacyRenderSVGResource.h"
+#include "ElementRendererKind.h"
 #include "NodeName.h"
-#include "RenderSVGRect.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"
@@ -119,11 +117,9 @@ void SVGRectElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGGeometryElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGRectElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGRectElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGRect>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGRect>(*this, WTF::move(style));
+    return ElementRendererKind::SVGRectElement;
 }
 
 }

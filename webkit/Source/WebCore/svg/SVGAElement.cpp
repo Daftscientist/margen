@@ -28,13 +28,11 @@
 #include "Document.h"
 #include "DocumentHost.h"
 #include "DocumentInteraction.h"
+#include "ElementRendererKind.h"
 #include "HTMLAnchorElement.h"
 #include "KeyboardEvent.h"
-#include "LegacyRenderSVGTransformableContainer.h"
 #include "MouseEvent.h"
 #include "RenderObjectInlines.h"
-#include "RenderSVGInline.h"
-#include "RenderSVGTransformableContainer.h"
 #include "ResourceRequest.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
@@ -116,16 +114,9 @@ void SVGAElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGGraphicsElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGAElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGAElement::rendererKind() const
 {
-    RefPtr svgParent = dynamicDowncast<SVGElement>(parentNode());
-    if (svgParent && svgParent->isTextContent())
-        return createRenderer<RenderSVGInline>(RenderObject::Type::SVGInline, *this, WTF::move(style));
-
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGTransformableContainer>(*this, WTF::move(style));
-
-    return createRenderer<LegacyRenderSVGTransformableContainer>(*this, WTF::move(style));
+    return ElementRendererKind::SVGAElement;
 }
 
 void SVGAElement::defaultEventHandler(Event& event)

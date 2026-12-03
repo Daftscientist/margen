@@ -24,8 +24,8 @@
 
 #include "CSSPathValue.h"
 #include "ContainerNodeInlines.h"
+#include "ElementRendererKind.h"
 #include "LegacyRenderSVGPath.h"
-#include "LegacyRenderSVGResource.h"
 #include "MutableStyleProperties.h"
 #include "RenderSVGPath.h"
 #include "SVGDocumentExtensions.h"
@@ -228,11 +228,9 @@ FloatRect SVGPathElement::getBBox(StyleUpdateStrategy styleUpdateStrategy)
     return { };
 }
 
-RenderPtr<RenderElement> SVGPathElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGPathElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGPath>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGPath>(*this, WTF::move(style));
+    return ElementRendererKind::SVGPathElement;
 }
 
 const SVGPathByteStream& SVGPathElement::pathByteStream() const
