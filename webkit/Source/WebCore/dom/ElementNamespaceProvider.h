@@ -30,8 +30,7 @@ public:
     virtual Ref<Element> createElement(const QualifiedName&, Document&, bool createdByParser) = 0;
     virtual RefPtr<Element> createKnownElement(const QualifiedName&, Document&, bool createdByParser) = 0;
 
-    // D2: namespace-specific document, link, and script behavior.
-    virtual Ref<XMLDocument> createNamespaceDocument(const Settings&, const URL&) = 0;
+    // D2: namespace-specific link and script behavior (createNamespaceDocument above is shared with D1).
     virtual std::optional<SharedStringHash> visitedLinkHashFor(const Element&) = 0;
     virtual ScriptElement* scriptElementFor(Element&) = 0;
 
