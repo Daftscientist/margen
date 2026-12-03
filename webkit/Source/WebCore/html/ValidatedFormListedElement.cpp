@@ -44,9 +44,9 @@
 #include "HTMLLegendElement.h"
 #include "HTMLParserIdioms.h"
 #include "NodeDocument.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "RenderElement.h"
 #include "ScriptDisallowedScope.h"
+#include "StyleChangeInvalidation.h"
 #include "ValidationMessage.h"
 #include <wtf/Ref.h>
 #include <wtf/Scope.h>
@@ -211,7 +211,7 @@ void ValidatedFormListedElement::setDisabledInternal(bool disabled, bool disable
     bool newDisabledState = disabled || disabledByAncestorFieldset;
     bool changingDisabledState = newDisabledState != isDisabled();
 
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (changingDisabledState) {
         emplace(styleInvalidation, protect(asHTMLElement()), {
             { CSSSelector::PseudoClass::Disabled, newDisabledState },
@@ -256,7 +256,7 @@ void ValidatedFormListedElement::updateValidity()
 
     if (newIsValid != m_isValid) {
         SUPPRESS_UNCOUNTED_LOCAL auto& element = asHTMLElement();
-        Style::PseudoClassChangeInvalidation styleInvalidation(element, {
+        PseudoClassChangeInvalidation styleInvalidation(element, {
             { CSSSelector::PseudoClass::Valid, willValidate && newIsValid },
             { CSSSelector::PseudoClass::Invalid, willValidate && !newIsValid },
             { CSSSelector::PseudoClass::UserValid, willValidate && m_wasInteractedWithSinceLastFormSubmitEvent && newIsValid },
@@ -331,8 +331,8 @@ void ValidatedFormListedElement::parseReadOnlyAttribute(const AtomString& value)
         m_hasReadOnlyAttribute = !newHasReadOnlyAttribute;
         m_willValidateInitialized = false;
 
-        Style::PseudoClassChangeInvalidation readWriteInvalidation(element, { { CSSSelector::PseudoClass::ReadWrite, newMatchesReadWrite }, { CSSSelector::PseudoClass::ReadOnly, !newMatchesReadWrite } });
-        Style::PseudoClassChangeInvalidation rangeAndValidityInvalidation(element, {
+        PseudoClassChangeInvalidation readWriteInvalidation(element, { { CSSSelector::PseudoClass::ReadWrite, newMatchesReadWrite }, { CSSSelector::PseudoClass::ReadOnly, !newMatchesReadWrite } });
+        PseudoClassChangeInvalidation rangeAndValidityInvalidation(element, {
             { CSSSelector::PseudoClass::InRange, newMatchesInRange },
             { CSSSelector::PseudoClass::OutOfRange, newMatchesOutOfRange },
             { CSSSelector::PseudoClass::Valid, newMatchesValid },
@@ -534,7 +534,7 @@ void ValidatedFormListedElement::setInteractedWithSinceLastFormSubmitEvent(bool 
     if (m_wasInteractedWithSinceLastFormSubmitEvent == interactedWith)
         return;
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(asHTMLElement(), {
+    PseudoClassChangeInvalidation styleInvalidation(asHTMLElement(), {
         { CSSSelector::PseudoClass::UserValid, interactedWith && matchesValidPseudoClass() },
         { CSSSelector::PseudoClass::UserInvalid, interactedWith && matchesInvalidPseudoClass() },
     });

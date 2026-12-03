@@ -30,10 +30,10 @@
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "NodeDocument.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "RenderProgress.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
+#include "StyleChangeInvalidation.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "UserAgentParts.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -128,7 +128,7 @@ void HTMLProgressElement::updateDeterminateState()
     bool newIsDeterminate = hasAttributeWithoutSynchronization(valueAttr);
     if (m_isDeterminate == newIsDeterminate)
         return;
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Indeterminate, !newIsDeterminate);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Indeterminate, !newIsDeterminate);
     m_isDeterminate = newIsDeterminate;
 }
 

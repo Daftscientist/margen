@@ -38,11 +38,11 @@
 #include "HTMLFormElement.h"
 #include "HTMLInputElement.h"
 #include "PopoverData.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "RenderBox.h"
 #include "RenderTheme.h"
 #include "SelectionRestorationMode.h"
 #include "Settings.h"
+#include "StyleChangeInvalidation.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleTreeResolver.h"
 #include "ValidationMessage.h"
@@ -134,7 +134,7 @@ void HTMLFormControlElement::attributeChanged(const QualifiedName& name, const A
     if (name == requiredAttr) {
         bool newRequired = !newValue.isNull();
         if (m_isRequired != newRequired) {
-            Style::PseudoClassChangeInvalidation requiredInvalidation(*this, { { CSSSelector::PseudoClass::Required, newRequired }, { CSSSelector::PseudoClass::Optional, !newRequired } });
+            PseudoClassChangeInvalidation requiredInvalidation(*this, { { CSSSelector::PseudoClass::Required, newRequired }, { CSSSelector::PseudoClass::Optional, !newRequired } });
             m_isRequired = newRequired;
             requiredStateChanged();
         }

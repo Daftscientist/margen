@@ -45,11 +45,11 @@
 #include "LocalFrameViewBase.h"
 #include "NodeName.h"
 #include "NodeRareData.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "RadioNodeList.h"
 #include "RenderTextControl.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
+#include "StyleChangeInvalidation.h"
 #include "SubmitEvent.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserGestureIndicator.h"
@@ -546,7 +546,7 @@ void HTMLFormElement::addInvalidFormControl(const HTMLElement& formControlElemen
     ASSERT_WITH_MESSAGE(!is<HTMLFieldSetElement>(formControlElement), "FieldSet are never candidates for constraint validation.");
     ASSERT(static_cast<const Element&>(formControlElement).matchesInvalidPseudoClass());
 
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (m_invalidFormControls.isEmptyIgnoringNullReferences())
         emplace(styleInvalidation, *this, { { CSSSelector::PseudoClass::Valid, false }, { CSSSelector::PseudoClass::Invalid, true } });
 
@@ -558,7 +558,7 @@ void HTMLFormElement::removeInvalidFormControlIfNeeded(const HTMLElement& formCo
     if (!m_invalidFormControls.contains(formControlElement))
         return;
 
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (m_invalidFormControls.computeSize() == 1)
         emplace(styleInvalidation, *this, { { CSSSelector::PseudoClass::Valid, true }, { CSSSelector::PseudoClass::Invalid, false } });
 

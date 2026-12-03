@@ -63,7 +63,6 @@
 #include "NodeName.h"
 #include "NodeRareData.h"
 #include "PlatformRenderTheme.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "RenderListBox.h"
 #include "RenderMenuList.h"
 #include "RenderText.h"
@@ -76,6 +75,7 @@
 #include "ShadowRoot.h"
 #include "SlotAssignment.h"
 #include "StyleChange.h"
+#include "StyleChangeInvalidation.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDisplay.h"
 #include "UnicodeBidi.h"
@@ -588,7 +588,7 @@ void HTMLSelectElement::setDisabledInternal(bool disabled, bool disabledByAncest
         return;
     }
 
-    Vector<Style::PseudoClassChangeInvalidation> descendantInvalidations;
+    Vector<PseudoClassChangeInvalidation> descendantInvalidations;
     for (Ref descendant : descendantsOfType<HTMLElement>(*this)) {
         if (!isAnyOf<HTMLOptionElement, HTMLOptGroupElement>(descendant.get()))
             continue;
@@ -2238,7 +2238,7 @@ void HTMLSelectElement::hidePopup()
 
 void HTMLSelectElement::setPopupIsVisible(bool visible)
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Open, visible);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Open, visible);
     m_popupIsVisible = visible;
 }
 
