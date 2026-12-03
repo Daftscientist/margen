@@ -332,7 +332,14 @@ int main()
         return &resolving == resolvedElement ? resolvedElementExtension : nullptr;
     });
     // Installed production resolvers use only Document slots, including on an absent-slot query.
-    Ref lazyDocument = Document::create(*document);
+    // The fixture is a loaded page with a window: suspending a controller reads the live clock through the
+    // document window services, which a bare Document::create document lacks. No animation was ever requested
+    // on it, so its slot is absent until the ensuring operation below creates it.
+    auto lazyPage = engine->createPage("g3-an-lazy", 100, 100);
+    CHECK(lazyPage && lazyPage->loadHTML("<div>lazy</div>", "http://app.test/g3-an-lazy"));
+    RefPtr lazyDocumentPtr = documentForURL("http://app.test/g3-an-lazy");
+    CHECK(lazyDocumentPtr);
+    Ref lazyDocument = lazyDocumentPtr.releaseNonNull();
     CHECK(!lazyDocument->extension(DocumentExtensionSlot::Animation));
     CHECK(!DocumentAnimationExtension::existingTimeline(lazyDocument));
     CHECK(!DocumentAnimationExtension::timelinesController(lazyDocument));
