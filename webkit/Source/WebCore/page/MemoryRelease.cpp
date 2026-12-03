@@ -140,7 +140,7 @@ static void releaseCriticalMemory(Synchronous synchronous, MaintainBackForwardCa
         document->clearQuerySelectorAllResults();
         document->styleScope().releaseMemory();
         if (RefPtr fontSelector = document->fontSelectorIfExists())
-            fontSelector->emptyCaches();
+            downcast<CSSFontSelector>(*fontSelector).emptyCaches();
         protect(document->cachedResourceLoader())->garbageCollectDocumentResources();
 
         if (RefPtr localFrame = document->frame())

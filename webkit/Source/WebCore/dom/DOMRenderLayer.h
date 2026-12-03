@@ -11,6 +11,7 @@ namespace WebCore {
 
 class BrowsingContext;
 class IntersectionObserver;
+class CachedImage;
 class Document;
 class DocumentExtension;
 class DocumentLayoutQueries;
@@ -46,6 +47,10 @@ public:
 
     virtual const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) = 0;
     virtual std::optional<ViewTransitionCapturedFacts> viewTransitionCapturedElementFacts(const ViewTransition&, const AtomString&) = 0;
+    // ImageLoader's renderer updates. Generated content does not belong to the loader.
+    virtual void resetImageLoaderAnimation(Element&) = 0;
+    virtual void updateImageLoaderRenderer(Element&, CachedImage*, bool imageComplete) = 0;
+    virtual bool imageLoaderContentIsVisible(const Element&) = 0;
 
     // D9 and D10.
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;

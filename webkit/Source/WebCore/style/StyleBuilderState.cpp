@@ -166,7 +166,7 @@ void BuilderState::adjustStyleForInterCharacterRuby()
 
 void BuilderState::updateFont()
 {
-    Ref fontSelector = const_cast<Document&>(document()).fontSelector();
+    Ref fontSelector = *const_cast<Document&>(document()).fontSelector();
 
     auto needsUpdate = [&] {
         return m_fontDirty || !m_style.fontCascade().fonts();

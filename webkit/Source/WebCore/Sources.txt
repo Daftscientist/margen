@@ -2182,6 +2182,7 @@ style/values/ui/StyleCursor.cpp
 style/values/ui/StyleResize.cpp
 style/values/view-transitions/StyleViewTransitionName.cpp
 style/values/will-change/StyleWillChange.cpp
+stylecompose/DocumentUpdateDriver.cpp @no-unify
 stylecompose/G4StyleServices.cpp
 stylecompose/StyleAnchorSessionAdapter.cpp
 stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify

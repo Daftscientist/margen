@@ -17,6 +17,8 @@ class Settings;
 class ScriptElement;
 class XMLDocument;
 class TreeScope;
+class Settings;
+class XMLDocument;
 class TreeScopeExtension;
 
 // G3 D11: element creation for a namespace that lives above dom (SVG; MathML is disabled). Registered per
@@ -24,6 +26,7 @@ class TreeScopeExtension;
 // up. Signatures are SVGElementFactory's createElement/createKnownElement for a QualifiedName.
 class ElementNamespaceProvider {
 public:
+    virtual Ref<XMLDocument> createNamespaceDocument(const Settings&, const URL&) = 0;
     virtual Ref<Element> createElement(const QualifiedName&, Document&, bool createdByParser) = 0;
     virtual RefPtr<Element> createKnownElement(const QualifiedName&, Document&, bool createdByParser) = 0;
 

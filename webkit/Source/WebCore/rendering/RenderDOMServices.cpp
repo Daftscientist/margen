@@ -3,6 +3,11 @@
 #include "config.h"
 #include "RenderDOMServices.h"
 
+#include "CachedImage.h"
+#include "LegacyRenderSVGImage.h"
+#include "RenderImage.h"
+#include "RenderImageResource.h"
+#include "RenderSVGImage.h"
 #include "CaretPosition.h"
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
@@ -70,6 +75,50 @@
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderDocumentExtension);
+
+static RenderImageResource* imageLoaderResource(Element& element)
+{
+    auto* renderer = element.renderer();
+    if (!renderer)
+        return nullptr;
+
+    // We don't return style generated image because it doesn't belong to the ImageLoader.
+    // See <https://bugs.webkit.org/show_bug.cgi?id=42840>
+    if (auto* renderImage = dynamicDowncast<RenderImage>(*renderer); renderImage && !renderImage->isGeneratedContent())
+        return &renderImage->imageResource();
+
+    if (auto* svgImage = dynamicDowncast<LegacyRenderSVGImage>(*renderer))
+        return &svgImage->imageResource();
+
+    if (auto* svgImage = dynamicDowncast<RenderSVGImage>(*renderer))
+        return &svgImage->imageResource();
+
+    return nullptr;
+}
+
+void RenderDOMServices::resetImageLoaderAnimation(Element& element)
+{
+    if (CheckedPtr resource = imageLoaderResource(element))
+        resource->resetAnimation();
+}
+
+void RenderDOMServices::updateImageLoaderRenderer(Element& element, CachedImage* image, bool imageComplete)
+{
+    CheckedPtr imageResource = imageLoaderResource(element);
+    if (!imageResource)
+        return;
+
+    // Preserve the loader's flicker guard when changing incomplete images.
+    RefPtr cachedImage = imageResource->cachedImage();
+    if (image != cachedImage && (imageComplete || !cachedImage))
+        imageResource->setCachedImage(image);
+}
+
+bool RenderDOMServices::imageLoaderContentIsVisible(const Element& element)
+{
+    CheckedPtr renderReplaced = dynamicDowncast<RenderReplaced>(element.renderer());
+    return renderReplaced && renderReplaced->isContentLikelyVisibleInViewport();
+}
 
 // MARK: Layout query helpers. Copies of the file-local helpers of dom/Element.cpp and dom/TreeScope.cpp that
 // the moved bodies use; the originals go with the DOM members (N1, N2) when their callers switch.
@@ -255,9 +304,9 @@ RenderDOMServices& RenderDOMServices::singleton()
     return services.get();
 }
 
-std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document&)
+std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document& document)
 {
-    return makeUnique<RenderDocumentExtension>();
+    return makeUnique<RenderDocumentExtension>(document);
 }
 
 RendererHandle* RenderDOMServices::rendererHandle(const Node& node)
@@ -1233,6 +1282,7 @@ FloatPoint RenderDOMServices::localToAbsolute(const Node& node, const FloatPoint
 // G3 D1/O6: explicit registration (no static initialiser), called from registerEngineDOMLayers().
 void registerRenderLayer()
 {
+    registerDocumentUpdateDriver();
     DOMLayerRegistry::registerRenderLayer(RenderDOMServices::singleton());
 }
 

@@ -244,7 +244,7 @@ LayoutUnit RenderSearchField::clientPaddingRight() const
 
 FontSelector* RenderSearchField::fontSelector() const
 {
-    return &protect(document())->fontSelector();
+    return protect(document())->fontSelector();
 }
 
 HostWindow* RenderSearchField::hostWindow() const
