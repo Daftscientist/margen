@@ -36,6 +36,17 @@ public:
     void tearDownRenderersAfterSlotChange(Element& host) final;
     void tearDownRenderer(Text&) final;
 
+    ExceptionOr<void> captureOldViewTransitionState(ViewTransition&) final;
+    void activateViewTransition(ViewTransition&) final;
+    void handleViewTransitionFrame(ViewTransition&) final;
+    void clearViewTransition(ViewTransition&) final;
+    bool viewTransitionDocumentElementIsCaptured(const ViewTransition&) final;
+
+    bool updateIntersectionObservations(IntersectionObserver&, const BrowsingContext&) final;
+
+    const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) final;
+    std::optional<ViewTransitionCapturedFacts> viewTransitionCapturedElementFacts(const ViewTransition&, const AtomString&) final;
+
     // DocumentLayoutQueries.
     bool resizeObservationSizes(Element& element, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) final;
     LayoutPoint resizeObservationLocation(Element& element) final;
@@ -46,7 +57,8 @@ public:
     FloatRect clippedOverflowRectForRepaint(const Node& node) final;
     Vector<FloatRect> markerRects(Node& node, const SimpleRange& range) final;
     void updateMainFrameLayoutForMarkers(Document& document) final;
-    bool markerFrameClip(Document& document, bool& isSubframe, IntRect& clip) final;
+    std::unique_ptr<DocumentMarkerFrame> markerFrame(Document&) final;
+    IntRect imageOverlayContainerRect(HTMLElement&) final;
 
     int offsetLeft(Element&) final;
     int offsetTop(Element&) final;

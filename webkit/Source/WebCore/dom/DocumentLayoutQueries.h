@@ -10,6 +10,7 @@
 #include <WebCore/ScrollRectToVisibleOptions.h>
 #include <WebCore/ScrollTypes.h>
 #include <optional>
+#include <memory>
 #include <wtf/Forward.h>
 #include <wtf/Variant.h>
 
@@ -19,6 +20,7 @@ class Document;
 class DOMRect;
 class DOMRectList;
 class Element;
+class HTMLElement;
 class FloatRect;
 class IntRect;
 class Node;
@@ -41,6 +43,14 @@ struct MouseEventRelativeLocation {
     LayoutPoint layer;
 };
 
+// A marker query keeps the same frame and view alive across the caller's layout update.
+class DocumentMarkerFrame {
+public:
+    virtual ~DocumentMarkerFrame() = default;
+    virtual bool isSubframe() const = 0;
+    virtual IntRect clipRect() const = 0;
+};
+
 // G3 D9: geometry, hit testing and scrolling that dom/html read from the render tree today. Each operation
 // is the body the DOM member runs after its updateLayout*() call (which stays in the DOM member), moved, not
 // rewritten (IR implements it over the render tree; N1, N2, D2, H1-H3 switch the callers). Signatures are
@@ -58,7 +68,8 @@ public:
     virtual FloatRect clippedOverflowRectForRepaint(const Node& node) = 0;
     virtual Vector<FloatRect> markerRects(Node& node, const SimpleRange& range) = 0;
     virtual void updateMainFrameLayoutForMarkers(Document& document) = 0;
-    virtual bool markerFrameClip(Document& document, bool& isSubframe, IntRect& clip) = 0;
+    virtual std::unique_ptr<DocumentMarkerFrame> markerFrame(Document&) = 0;
+    virtual IntRect imageOverlayContainerRect(HTMLElement&) = 0;
 
     // Element (CSSOM View).
     virtual int offsetLeft(Element&) = 0;

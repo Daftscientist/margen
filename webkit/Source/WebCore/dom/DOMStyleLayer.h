@@ -8,6 +8,7 @@
 
 namespace WebCore {
 
+class ConstantPropertyStorage;
 class ComputedStyleFacts;
 class Document;
 class DocumentExtension;
@@ -57,6 +58,8 @@ public:
     // D5: computed-style facts and ComputedStyleHandle's deleter.
     virtual const ComputedStyleFacts& facts() const = 0;
     virtual void destroyComputedStyle(Style::ComputedStyle*) = 0;
+
+    virtual std::unique_ptr<ConstantPropertyStorage> createConstantPropertyStorage() = 0;
 
     // C15: today Document creates CSSFontSelector::create(document).
     virtual RefPtr<FontSelector> createFontSelector(Document&) = 0;

@@ -61,6 +61,8 @@
 #include <wtf/NeverDestroyed.h>
 
 #include "RenderText.h"
+#include "RenderImage.h"
+#include "HTMLElement.h"
 #include "RenderReplaced.h"
 #include "RenderedDocumentMarker.h"
 #include <wtf/text/TextStream.h>
@@ -1302,18 +1304,39 @@ void RenderDOMServices::updateMainFrameLayoutForMarkers(Document& document)
         mainFrameView->host().updateLayoutAndStyleIfNeededRecursive();
 }
 
-bool RenderDOMServices::markerFrameClip(Document& document, bool& isSubframe, IntRect& clip)
+namespace {
+class RenderDocumentMarkerFrame final : public DocumentMarkerFrame {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(RenderDocumentMarkerFrame);
+public:
+    RenderDocumentMarkerFrame(DocumentHost& host, LocalFrameViewBase& view)
+        : m_host(host), m_view(view) { }
+    bool isSubframe() const final { return !m_host->isMainFrame(); }
+    IntRect clipRect() const final { return m_view->windowToContents(m_view->windowClipRect()); }
+private:
+    Ref<DocumentHost> m_host;
+    Ref<LocalFrameViewBase> m_view;
+};
+}
+
+std::unique_ptr<DocumentMarkerFrame> RenderDOMServices::markerFrame(Document& document)
 {
-    RefPtr frame = document.boundHost();
-    if (!frame)
-        return false;
-    RefPtr frameView = frame->frameView();
-    if (!frameView)
-        return false;
-    isSubframe = !frame->isMainFrame();
-    if (isSubframe)
-        clip = frameView->windowToContents(frameView->windowClipRect());
-    return true;
+    RefPtr host = document.boundHost();
+    if (!host)
+        return nullptr;
+    RefPtr view = host->frameView();
+    if (!view)
+        return nullptr;
+    return makeUnique<RenderDocumentMarkerFrame>(*host, *view);
+}
+
+IntRect RenderDOMServices::imageOverlayContainerRect(HTMLElement& element)
+{
+    CheckedPtr renderer = dynamicDowncast<RenderImage>(element.renderer());
+    if (!renderer)
+        return { };
+    if (!renderer->opacity())
+        return { 0, 0, element.offsetWidth(), element.offsetHeight() };
+    return enclosingIntRect(renderer->replacedContentRect());
 }
 
 } // namespace WebCore

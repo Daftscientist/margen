@@ -43,6 +43,8 @@ public:
     RefPtr<FontSelector> createFontSelector(Document&) final;
     DocumentUpdateDriver& updateDriver(Document&) final;
 
+    std::unique_ptr<ConstantPropertyStorage> createConstantPropertyStorage() final;
+
     // ComputedStyleFacts.
     Style::Display display(const Style::ComputedStyle&) const final;
     bool isVisibilityVisible(const Style::ComputedStyle&) const final;

@@ -24,6 +24,9 @@
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
+#include "ConstantPropertyMap.h"
+#include "StyleCustomProperty.h"
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StyleDocumentExtension);
@@ -394,6 +397,25 @@ Color StyleDOMServices::visitedDependentBackgroundColorApplyingColorFilter(const
 void registerStyleLayer()
 {
     DOMLayerRegistry::registerStyleLayer(StyleDOMServices::singleton());
+}
+
+namespace {
+class StyleConstantPropertyStorage final : public ConstantPropertyStorage {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(StyleConstantPropertyStorage);
+public:
+    const Values& values() const final { return m_values; }
+    void setValue(const AtomString& name, Ref<CSSVariableData>&& data) final
+    {
+        m_values.set(name, Style::CustomProperty::createForVariableData(name, WTF::move(data)));
+    }
+private:
+    Values m_values;
+};
+}
+
+std::unique_ptr<ConstantPropertyStorage> StyleDOMServices::createConstantPropertyStorage()
+{
+    return makeUnique<StyleConstantPropertyStorage>();
 }
 
 } // namespace WebCore
