@@ -41,6 +41,9 @@ public:
     const ComputedStyleFacts& facts() const final;
     void destroyComputedStyle(Style::ComputedStyle*) final;
     RefPtr<FontSelector> createFontSelector(Document&) final;
+    FontSelector* fontSelector(Document&, bool) final;
+    bool hasWebFontFaces(const Document&) const final;
+    void clearFonts(Document&) final;
     DocumentUpdateDriver& updateDriver(Document&) final;
 
     // ComputedStyleFacts.

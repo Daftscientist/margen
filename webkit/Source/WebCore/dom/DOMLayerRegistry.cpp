@@ -163,6 +163,9 @@ public:
     const ComputedStyleFacts& facts() const final { return m_facts; }
     void destroyComputedStyle(Style::ComputedStyle* style) final { RELEASE_ASSERT(!style); }
     RefPtr<FontSelector> createFontSelector(Document&) final { return nullptr; }
+    FontSelector* fontSelector(Document&, bool) final { return nullptr; }
+    bool hasWebFontFaces(const Document&) const final { return false; }
+    void clearFonts(Document&) final { }
     DocumentUpdateDriver& updateDriver(Document&) final { return m_updateDriver; }
 
 private:

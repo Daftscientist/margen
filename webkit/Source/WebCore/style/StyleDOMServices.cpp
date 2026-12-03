@@ -5,6 +5,7 @@
 #include "StyleDOMServices.h"
 
 #include "CSSFontSelector.h"
+#include "CSSFontFaceSet.h"
 #include "DOMLayerRegistry.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
@@ -397,3 +398,20 @@ void registerStyleLayer()
 }
 
 } // namespace WebCore
+
+namespace WebCore {
+FontSelector* StyleDOMServices::fontSelector(Document& document, bool ensure)
+{
+    return ensure ? &document.fontSelector() : document.fontSelectorIfExists();
+}
+bool StyleDOMServices::hasWebFontFaces(const Document& document) const
+{
+    auto* selector = document.fontSelectorIfExists();
+    return selector && const_cast<CSSFontSelector*>(selector)->cssFontFaceSet().faceCount();
+}
+void StyleDOMServices::clearFonts(Document& document)
+{
+    if (RefPtr selector = document.fontSelectorIfExists())
+        selector->clearFonts();
+}
+}

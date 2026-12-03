@@ -61,6 +61,11 @@ public:
     // C15: today Document creates CSSFontSelector::create(document).
     virtual RefPtr<FontSelector> createFontSelector(Document&) = 0;
 
+    // D1: the style extension owns the selector; existing queries never create it.
+    virtual FontSelector* fontSelector(Document&, bool ensure) = 0;
+    virtual bool hasWebFontFaces(const Document&) const = 0;
+    virtual void clearFonts(Document&) = 0;
+
     // D8: implemented by the compose component through the layer registrations (O5).
     virtual DocumentUpdateDriver& updateDriver(Document&) = 0;
 };
