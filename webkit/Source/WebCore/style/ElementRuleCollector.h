@@ -27,6 +27,7 @@
 #include "PseudoElementRequest.h"
 #include "RuleSet.h"
 #include "SelectorChecker.h"
+#include "StyleRelations.h"
 #include "StyleScopeOrdinal.h"
 #include <memory>
 #include <wtf/RefPtr.h>
