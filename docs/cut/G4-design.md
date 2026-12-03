@@ -313,3 +313,31 @@ removals.
 The gate remains RED for the existing closure/include/isolation/parity blockers.
 check-quick passes: build has no work; 585 reftests, 484 passing, zero golden
 losses; all 29 feature tests pass. No engine C++ changes.
+
+## P3 review handoffs (PR #34)
+
+- P12: isolated cssstyle / resolve-css uses the lower no-render-tree scope-invalidation
+  default when no compose factory is registered. It supplies false hasRenderView,
+  empty geometry registries and viewport state, and no render actions. Viewport
+  animation notification stays on Styleable in Scope, including detached documents.
+  Applied styles use Node::renderStyle through G3's neutral RendererHandle.
+- P11: sessions own their borrowed facts/actions. DocumentScope's explicit-services
+  dependency-pass overloads accept session services without global registration.
+  The program-wide factory is only the legacy integrated convenience entry; compose
+  still registers it in initializeScopeInvalidationServices. P11 must use explicit
+  session services for independent per-session providers. The allocation-free scroll
+  callback preserves the current post-resolution call order.
+- P11 transitional actions: publishRootStyleChanges and requestStylePass remain
+  implemented in StyleScopeInvalidationAdapter. Production callers still apply the
+  initial containing-block update via RenderTreeUpdater and schedule via Document;
+  P11 owns routing these through its session's action client at orchestration cutover.
+  The P3 plumbing target checks clone/publish and scheduling against that behavior,
+  plus absent-render-tree actions. R removes transitional registration at cutover.
+
+Caller handoffs for owner review:
+
+- G3 D1: accepted mechanical dom/Document.cpp relation-commit callback in 90d369dc
+  (lead decision F3). Preserve it when D1 reconciles the Document entry point. Existing
+  history is retained; new commits are built independently before pushing.
+- P11: existing style/StyleTreeResolver.cpp relation-commit callback in d340f431.
+- Lead F5: add margen_g4_p3_plumbing to check-quick; P3 does not edit check scripts.
