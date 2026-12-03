@@ -1900,6 +1900,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderTreeAsText.h
     rendering/RenderTreeOrder.h
     rendering/RenderView.h
+    rendering/RenderViewTransition.h
     rendering/RenderWidget.h
     rendering/RepaintRectCalculation.h
     rendering/SubtreeScrollbarChangesState.h

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "ViewTransition.h"
+#include "ConstantPropertyMap.h"
+#include "CSSVariableData.h"
 #include "CaretPositionFromPointOptions.h"
 #include "DOMLayerRegistry.h"
 
@@ -194,8 +197,20 @@ public:
     void deprecatedQueuePostResolutionCallback(Function<void()>&&) final { }
 };
 
+class NullConstantPropertyStorage final : public ConstantPropertyStorage {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullConstantPropertyStorage);
+public:
+    const Values& values() const final
+    {
+        // As with computed-style facts, style values cannot exist without a style provider.
+        RELEASE_ASSERT_NOT_REACHED();
+    }
+    void setValue(const AtomString&, Ref<CSSVariableData>&&) final { }
+};
+
 class NullDOMStyleLayer final : public DOMStyleLayer {
 public:
+    std::unique_ptr<ConstantPropertyStorage> createConstantPropertyStorage() final { return makeUnique<NullConstantPropertyStorage>(); }
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
     std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) final { return makeUnique<NullTreeScopeStyleSheets>(); }
     TreeScopeStyleSheets& documentStyleSheets(Document&) final { return m_documentStyleSheets; }
@@ -226,6 +241,18 @@ private:
 
 class NullDocumentLayoutQueries final : public DocumentLayoutQueries {
 public:
+    bool resizeObservationSizes(Element&, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) final { content = { }; logicalContent = { }; border = { }; return true; }
+    LayoutPoint resizeObservationLocation(Element&) final { return { }; }
+    void dumpResizeObservationTarget(WTF::TextStream&, Element&) final {  }
+    bool isBlockRenderer(const Node&) final { return false; }
+    bool isVisibleTextRenderer(const Node&) final { return false; }
+    bool isReplacedRenderer(const Node&) final { return false; }
+    FloatRect clippedOverflowRectForRepaint(const Node&) final { return { }; }
+    Vector<FloatRect> markerRects(Node&, const SimpleRange&) final { return { }; }
+    void updateMainFrameLayoutForMarkers(Document&) final {  }
+    std::unique_ptr<DocumentMarkerFrame> markerFrame(Document&) final { return nullptr; }
+    IntRect imageOverlayContainerRect(HTMLElement&) final { return { }; }
+
     int offsetLeft(Element&) final { return 0; }
     int offsetTop(Element&) final { return 0; }
     int offsetWidth(Element&) final { return 0; }
@@ -309,6 +336,19 @@ public:
 
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
+    const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) final
+    {
+        static NeverDestroyed<OrderedHashSet<AtomString>> empty;
+        return empty;
+    }
+    std::optional<ViewTransitionCapturedFacts> viewTransitionCapturedElementFacts(const ViewTransition&, const AtomString&) final { return std::nullopt; }
+    bool updateIntersectionObservations(IntersectionObserver&, const BrowsingContext&) final { return false; }
+    ExceptionOr<void> captureOldViewTransitionState(ViewTransition&) final { return { }; }
+    void activateViewTransition(ViewTransition&) final { }
+    void handleViewTransitionFrame(ViewTransition&) final { }
+    void clearViewTransition(ViewTransition&) final { }
+    bool viewTransitionDocumentElementIsCaptured(const ViewTransition&) final { return false; }
+
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
     RendererHandle* rendererHandle(const Node&) final { return nullptr; }
     void suspendWidgetHierarchyUpdates() final { }

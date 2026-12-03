@@ -57,6 +57,8 @@ public:
     MediaQueryMatcher& mediaQueryMatcher(Document&) final;
     DocumentUpdateDriver& updateDriver(Document&) final;
 
+    std::unique_ptr<ConstantPropertyStorage> createConstantPropertyStorage() final;
+
     // ComputedStyleFacts.
     float usedZoom(const Style::ComputedStyle& style) const final;
     bool hasNormalColorScheme(const Style::ComputedStyle& style) const final;

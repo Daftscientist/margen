@@ -34,7 +34,9 @@
 #include "DeprecatedGlobalSettings.h"
 #include "DocumentFragment.h"
 #include "DocumentServicesProvider.h"
+#if ENABLE(DRAG_SUPPORT)
 #include "LocalFrameViewBase.h"
+#endif
 #include "DocumentQuirks.h"
 #include "DragData.h"
 #include "FileList.h"

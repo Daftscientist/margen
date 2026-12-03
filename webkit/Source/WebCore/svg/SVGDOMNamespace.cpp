@@ -8,6 +8,9 @@
 #include "ElementNamespaceProvider.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "SVGDocumentExtensions.h"
+#include "SVGDocument.h"
+#include "SVGAElement.h"
+#include "SVGScriptElement.h"
 #include "SVGElement.h"
 #include "SVGElementFactory.h"
 #include "SVGElementTypeHelpers.h"
@@ -180,6 +183,18 @@ public:
     Ref<XMLDocument> createNamespaceDocument(const Settings& settings, const URL& url) final
     {
         return SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, url);
+    }
+
+    std::optional<SharedStringHash> visitedLinkHashFor(const Element& element) final
+    {
+        if (auto* anchor = dynamicDowncast<SVGAElement>(element))
+            return anchor->visitedLinkHash();
+        return std::nullopt;
+    }
+
+    ScriptElement* scriptElementFor(Element& element) final
+    {
+        return dynamicDowncast<SVGScriptElement>(element);
     }
 
     Ref<Element> createElement(const QualifiedName& name, Document& document, bool createdByParser) final

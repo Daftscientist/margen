@@ -83,6 +83,7 @@ animation/CSSAnimationEvent.cpp
 animation/CSSTransition.cpp
 animation/CSSTransitionEvent.cpp
 animation/CompositeOperation.cpp
+animation/DOMServiceQuirks.cpp @no-unify
 animation/DocumentAnimationExtension.cpp
 animation/DocumentTimeline.cpp @header:RenderStyleGetters
 animation/EffectTiming.cpp
@@ -1655,6 +1656,7 @@ rendering/RenderHighlight.cpp
 rendering/RenderImage.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderImageResource.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderInline.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderIntersectionObserver.cpp @no-unify
 rendering/RenderLayer.cpp @header:RenderStyleGetters @cost:11
 rendering/RenderLayerBacking.cpp @header:RenderStyleGetters @cost:10
 rendering/RenderLayerBackingSVGAdditions.cpp @header:RenderStyleGetters @cost:7
@@ -1704,6 +1706,7 @@ rendering/RenderTreeOrder.cpp
 rendering/RenderTreeMutationDisallowedScope.cpp
 rendering/RenderVTTCue.cpp @header:RenderStyleGetters
 rendering/RenderView.cpp @header:RenderStyleGetters
+rendering/RenderViewTransition.cpp @no-unify
 rendering/RenderViewTransitionCapture.cpp @header:RenderStyleGetters
 rendering/RenderWidget.cpp @header:RenderStyleGetters
 rendering/RenderedPosition.cpp @header:RenderStyleGetters
