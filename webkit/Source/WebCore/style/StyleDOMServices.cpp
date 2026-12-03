@@ -415,3 +415,31 @@ void StyleDOMServices::clearFonts(Document& document)
         selector->clearFonts();
 }
 }
+
+namespace WebCore {
+// Transitional adapters: D1 replaces these together with Document's storage.
+const Style::ComputedStyle& StyleDOMServices::initialStyle(const Document& document)
+{
+    return document.initialStyle();
+}
+void StyleDOMServices::invalidateCachedInitialStyle(Document& document)
+{
+    document.invalidateCachedInitialStyle();
+}
+void StyleDOMServices::evaluateMediaQueries(Document& document)
+{
+    document.evaluateMediaQueriesAndReportChanges();
+}
+float StyleDOMServices::usedZoom(const Style::ComputedStyle& style) const
+{
+    return style.usedZoom();
+}
+bool StyleDOMServices::hasNormalColorScheme(const Style::ComputedStyle& style) const
+{
+    return style.colorScheme().isNormal();
+}
+OptionSet<ColorScheme> StyleDOMServices::colorScheme(const Style::ComputedStyle& style) const
+{
+    return style.colorScheme().colorScheme();
+}
+}

@@ -44,9 +44,15 @@ public:
     FontSelector* fontSelector(Document&, bool) final;
     bool hasWebFontFaces(const Document&) const final;
     void clearFonts(Document&) final;
+    const Style::ComputedStyle& initialStyle(const Document&) final;
+    void invalidateCachedInitialStyle(Document&) final;
+    void evaluateMediaQueries(Document&) final;
     DocumentUpdateDriver& updateDriver(Document&) final;
 
     // ComputedStyleFacts.
+    float usedZoom(const Style::ComputedStyle&) const final;
+    bool hasNormalColorScheme(const Style::ComputedStyle&) const final;
+    OptionSet<ColorScheme> colorScheme(const Style::ComputedStyle&) const final;
     Style::Display display(const Style::ComputedStyle&) const final;
     bool isVisibilityVisible(const Style::ComputedStyle&) const final;
     bool isUsedVisibilityVisible(const Style::ComputedStyle&) const final;

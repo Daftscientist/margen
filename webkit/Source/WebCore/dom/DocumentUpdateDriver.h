@@ -10,6 +10,8 @@
 namespace WebCore {
 
 class Element;
+class ResizeObserverEntry;
+class ResizeObserver;
 
 namespace Style {
 class ComputedStyle;
@@ -40,6 +42,38 @@ public:
     virtual void destroyRenderTree() = 0;
     virtual bool hasPendingRenderTreeUpdate() const = 0;
 
+    virtual void invalidateScrollbars() = 0;
+    virtual void updateEventRegions() = 0;
+    virtual void updateAccessibilityObjectRegions() = 0;
+    virtual void invalidateEventRegionsForFrame(HTMLFrameOwnerElement& element) = 0;
+    virtual void convertAbsoluteToClientQuads(Vector<FloatQuad>& quads, const Style::ComputedStyle& style) = 0;
+    virtual void convertAbsoluteToClientRects(Vector<FloatRect>& rects, const Style::ComputedStyle& style) = 0;
+    virtual void convertAbsoluteToClientRect(FloatRect& rect, const Style::ComputedStyle& style) = 0;
+    virtual CompositeOperator compositeOperatorForBackgroundColor(const Color& color, const RenderElement& renderer) const = 0;
+    virtual void updateMainArticleElementAfterLayout() = 0;
+    virtual bool hitTest(const HitTestRequest& request, const HitTestLocation& location, HitTestResult& result) = 0;
+    virtual Document::RegionFixedPair absoluteRegionForWheelEventTargets() = 0;
+    virtual RefPtr<CaretPosition> caretPositionFromPoint(double x, double y, CaretPositionFromPointOptions options) = 0;
+    virtual void containIntrinsicSizeChanged(const Vector<Ref<ResizeObserverEntry>>&, ResizeObserver&) = 0;
+    virtual void freezeActiveChain(Element& element) = 0;
+    virtual bool hitTest(const HitTestRequest& request, HitTestResult& result) = 0;
+    virtual Variant<Document::SkipTransition, Vector<AtomString>> resolveViewTransitionRule() = 0;
+    virtual void setVisuallyOrdered() = 0;
+    virtual void parsingDidFinish() = 0;
+    virtual bool isVisuallyNonEmpty() const = 0;
+    virtual bool hasEverPainted() const = 0;
+    virtual void setElementFocus(Element* element, bool focused) = 0;
+    virtual void documentWillBecomeInactive() = 0;
+    virtual void viewTransitionStateChanged(bool active) = 0;
+    virtual void suppressRenderingForViewTransition(bool suppressed) = 0;
+    virtual void serviceScrollAnimations() = 0;
+    virtual uint32_t willDispatchScrollEvent(Node& target) = 0;
+    virtual void didDispatchScrollEvent(uint32_t token) = 0;
+    virtual void updateQuirksMode() = 0;
+    virtual void repaintView() = 0;
+    virtual LayoutRect absoluteEventHandlerBounds(bool&) = 0;
+    virtual void invalidateEventListenerRegions() = 0;
+    virtual bool needsLayout() const = 0;
     virtual void resetPendingRenderTreeUpdate() = 0;
     virtual void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) = 0;
     virtual void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) = 0;

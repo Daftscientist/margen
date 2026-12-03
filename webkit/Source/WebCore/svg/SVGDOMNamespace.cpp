@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "SVGDocument.h"
 #include "SVGDOMNamespace.h"
 
 #include "DOMLayerRegistry.h"
@@ -176,6 +177,11 @@ namespace {
 // point of view. Document::createElement/createElementNS ask the registry for it by namespace URI.
 class SVGNamespaceProvider final : public ElementNamespaceProvider {
 public:
+    Ref<XMLDocument> createNamespaceDocument(const Settings& settings, const URL& url) final
+    {
+        return SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, url);
+    }
+
     Ref<Element> createElement(const QualifiedName& name, Document& document, bool createdByParser) final
     {
         return SVGElementFactory::createElement(name, document, createdByParser);

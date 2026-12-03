@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "CaretPositionFromPointOptions.h"
 #include "DOMLayerRegistry.h"
 
 #include "Color.h"
@@ -94,6 +95,9 @@ public:
 
 class NullComputedStyleFacts final : public ComputedStyleFacts {
 public:
+    float usedZoom(const Style::ComputedStyle& style) const final { return 1; }
+    bool hasNormalColorScheme(const Style::ComputedStyle& style) const final { return true; }
+    OptionSet<ColorScheme> colorScheme(const Style::ComputedStyle& style) const final { return { }; }
     Style::Display display(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isVisibilityVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUsedVisibilityVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
@@ -143,6 +147,38 @@ public:
     void createRenderTree() final { }
     void destroyRenderTree() final { }
     bool hasPendingRenderTreeUpdate() const final { return false; }
+    void invalidateScrollbars() final {  }
+    void updateEventRegions() final {  }
+    void updateAccessibilityObjectRegions() final {  }
+    void invalidateEventRegionsForFrame(HTMLFrameOwnerElement& element) final {  }
+    void convertAbsoluteToClientQuads(Vector<FloatQuad>& quads, const Style::ComputedStyle& style) final {  }
+    void convertAbsoluteToClientRects(Vector<FloatRect>& rects, const Style::ComputedStyle& style) final {  }
+    void convertAbsoluteToClientRect(FloatRect& rect, const Style::ComputedStyle& style) final {  }
+    CompositeOperator compositeOperatorForBackgroundColor(const Color& color, const RenderElement& renderer) const final { return CompositeOperator::SourceOver; }
+    void updateMainArticleElementAfterLayout() final {  }
+    bool hitTest(const HitTestRequest& request, const HitTestLocation& location, HitTestResult& result) final { return false; }
+    Document::RegionFixedPair absoluteRegionForWheelEventTargets() final { return { }; }
+    RefPtr<CaretPosition> caretPositionFromPoint(double x, double y, CaretPositionFromPointOptions options) final { return nullptr; }
+    void containIntrinsicSizeChanged(const Vector<Ref<ResizeObserverEntry>>&, ResizeObserver&) final {  }
+    void freezeActiveChain(Element& element) final {  }
+    bool hitTest(const HitTestRequest& request, HitTestResult& result) final { return false; }
+    Variant<Document::SkipTransition, Vector<AtomString>> resolveViewTransitionRule() final { return Document::SkipTransition { }; }
+    void setVisuallyOrdered() final {  }
+    void parsingDidFinish() final {  }
+    bool isVisuallyNonEmpty() const final { return true; }
+    bool hasEverPainted() const final { return false; }
+    void setElementFocus(Element* element, bool focused) final {  }
+    void documentWillBecomeInactive() final {  }
+    void viewTransitionStateChanged(bool active) final {  }
+    void suppressRenderingForViewTransition(bool suppressed) final {  }
+    void serviceScrollAnimations() final {  }
+    uint32_t willDispatchScrollEvent(Node& target) final { return 0; }
+    void didDispatchScrollEvent(uint32_t token) final {  }
+    void updateQuirksMode() final { }
+    void repaintView() final { }
+    LayoutRect absoluteEventHandlerBounds(bool& fixed) final { fixed = false; return { }; }
+    void invalidateEventListenerRegions() final { }
+    bool needsLayout() const final { return false; }
     void resetPendingRenderTreeUpdate() final { }
     void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) final {  }
     void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) final {  }
@@ -329,6 +365,8 @@ public:
     Ref<DocumentParser> createHTMLParser(HTMLDocument& document, OptionSet<ParserContentPolicy>) final { return NullDocumentParser::create(document); }
     Ref<DocumentParser> createTextParser(HTMLDocument& document) final { return NullDocumentParser::create(document); }
     // XMLDocumentParser::supportsXMLVersion's rule.
+    bool tryFastParsingHTMLFragment(StringView source, Document& document, ContainerNode& container, Element& context, OptionSet<ParserContentPolicy> policy) final { return false; }
+    unsigned maxCachedSetInnerHTMLStringSize() final { return 0; }
     bool supportsXMLVersion(const String& version) final { return version == "1.0"_s; }
     void parseHTMLFragment(const String&, DocumentFragment&, Element&, OptionSet<ParserContentPolicy>, CustomElementRegistry*) final { }
     bool parseXMLFragment(const String&, DocumentFragment&, Element*, OptionSet<ParserContentPolicy>) final { return false; }
