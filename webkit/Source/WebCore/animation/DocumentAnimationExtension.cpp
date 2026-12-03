@@ -387,7 +387,9 @@ StyleOriginatedTimelinesController& Document::ensureStyleOriginatedTimelinesCont
 
 DocumentTimeline& Document::timeline()
 {
-    return *DOMLayerRegistry::animation().timeline(*this);
+    auto* timeline = DOMLayerRegistry::animation().timeline(*this);
+    RELEASE_ASSERT(timeline);
+    return *timeline;
 }
 
 bool Document::hasProgressBasedScrollDrivenAnimation() const
