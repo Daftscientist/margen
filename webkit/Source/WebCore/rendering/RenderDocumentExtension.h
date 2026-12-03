@@ -3,6 +3,7 @@
 #include "DocumentExtension.h"
 #include "RenderPtr.h"
 #include <memory>
+#include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
 namespace WebCore {
 class Document;
