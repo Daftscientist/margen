@@ -27,13 +27,11 @@
 
 #include "ActiveDOMObject.h"
 #include "Document.h"
-#include "Element.h"
+#include "DocumentExtension.h"
 #include "EventLoop.h"
-#include "ImageBuffer.h"
 #include "LayoutRect.h"
-#include "MutableStyleProperties.h"
-#include "Styleable.h"
 #include "VisibilityChangeClient.h"
+#include <span>
 #include <wtf/CheckedRef.h>
 #include <wtf/OrderedHashSet.h>
 #include <wtf/Ref.h>
@@ -60,105 +58,20 @@ enum class ViewTransitionPhase : uint8_t {
     Done
 };
 
-struct CapturedElement {
-    WTF_MAKE_TZONE_ALLOCATED(CapturedElement);
-public:
-    struct State {
-        LayoutRect overflowRect;
-        LayoutPoint layerToLayoutOffset;
-        LayoutSize size;
-        LayoutSize subpixelOffset;
-        RefPtr<MutableStyleProperties> properties;
-        bool intersectsViewport { false };
-        bool isRootElement { false };
-    };
+struct OrderedNamedElementsMap;
 
-    // std::nullopt represents an non-capturable element.
-    // nullptr represents an absent snapshot on an capturable element.
-    std::optional<RefPtr<ImageBuffer>> oldImage;
-    State oldState;
-
-    WeakStyleable newElement;
-    State newState;
-
-    Vector<AtomString> classList;
-    RefPtr<MutableStyleProperties> groupStyleProperties;
-};
-
-struct OrderedNamedElementsMap {
-public:
-    bool contains(const AtomString& key) const
-    {
-        return m_keys.contains(key);
-    }
-
-    void add(const AtomString& key, CapturedElement& value)
-    {
-        m_keys.add(key);
-        m_map.set(key, makeUniqueRef<CapturedElement>(value));
-    }
-
-    void remove(const AtomString& key)
-    {
-        m_map.remove(key);
-        m_keys.remove(key);
-    }
-
-    auto& keys() const
-    {
-        return m_keys;
-    }
-
-    auto& map() const
-    {
-        return m_map;
-    }
-
-    auto& map()
-    {
-        return m_map;
-    }
-
-    bool isEmpty() const
-    {
-        return m_keys.isEmpty();
-    }
-
-    size_t size() const
-    {
-        return m_keys.size();
-    }
-
-    CapturedElement* find(const AtomString& key)
-    {
-        if (auto it = m_map.find(key); it != m_map.end())
-            return &it->value;
-        return nullptr;
-    }
-
-    const CapturedElement* find(const AtomString& key) const
-    {
-        if (auto it = m_map.find(key); it != m_map.end())
-            return &it->value;
-        return nullptr;
-    }
-
-    void swap(OrderedNamedElementsMap& other)
-    {
-        m_keys.swap(other.m_keys);
-        m_map.swap(other.m_map);
-    }
-
-private:
-    OrderedHashSet<AtomString> m_keys;
-    HashMap<AtomString, UniqueRef<CapturedElement>> m_map;
+// Selector matching sees names and capture facts, without linking snapshots or computed style.
+struct ViewTransitionCapturedFacts {
+    std::span<const AtomString> classList;
+    bool hasNewElement;
+    bool hasOldImage;
 };
 
 struct ViewTransitionParams {
     WTF_MAKE_TZONE_ALLOCATED(ViewTransitionParams);
 public:
 
-    OrderedNamedElementsMap namedElements;
+    std::unique_ptr<DocumentExtension> renderState;
     FloatSize initialLargeViewportSize;
     float initialPageZoom { 1 };
     MonotonicTime startTime;
@@ -190,7 +103,9 @@ public:
     UniqueRef<ViewTransitionParams> takeViewTransitionParams();
 
     ViewTransitionPhase phase() const { return m_phase; }
-    const OrderedNamedElementsMap& namedElements() const { return m_namedElements; };
+    const OrderedNamedElementsMap& namedElements() const;
+    const OrderedHashSet<AtomString>& capturedNames() const;
+    std::optional<ViewTransitionCapturedFacts> capturedElementFacts(const AtomString&) const;
 
     Document* NODELETE document() const;
 
@@ -206,23 +121,8 @@ public:
 private:
     ViewTransition(Document&, Vector<AtomString>&&);
 
-    void copyElementBaseProperties(RenderLayerModelObject&, CapturedElement::State&);
-    bool updatePropertiesForGroupPseudo(CapturedElement&, const AtomString&);
-    LayoutRect captureOverflowRect(RenderLayerModelObject& renderer);
-
-    // Setup view transition sub-algorithms.
-    ExceptionOr<void> captureOldState();
-    ExceptionOr<void> captureNewState();
-    void setupTransitionPseudoElements();
-    void setupDynamicStyleSheet(const AtomString&, const CapturedElement&);
-
+    friend class RenderViewTransition;
     void callUpdateCallback();
-
-    ExceptionOr<void> updatePseudoElementStylesRead();
-    void updatePseudoElementStylesWrite();
-    ExceptionOr<void> updatePseudoElementRenderers();
-    ExceptionOr<void> checkForViewportSizeChange();
-
     void clearViewTransition();
 
     // VisibilityChangeClient.
@@ -234,7 +134,7 @@ private:
 
     bool isCrossDocument() { return m_isCrossDocument; }
 
-    OrderedNamedElementsMap m_namedElements;
+    std::unique_ptr<DocumentExtension> m_renderState;
     ViewTransitionPhase m_phase { ViewTransitionPhase::PendingCapture };
     FloatSize m_initialLargeViewportSize;
     float m_initialPageZoom { 1 };

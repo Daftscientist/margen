@@ -39,7 +39,6 @@
 #include "NodeInlines.h"
 #include "ProcessingInstruction.h"
 #include "QualifiedName.h"
-#include "SVGScriptElement.h"
 #include "SecurityOriginPolicy.h"
 #include "ShadowRoot.h"
 #include "TemplateContentDocumentFragment.h"

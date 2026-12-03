@@ -4,6 +4,20 @@
 // Legacy accessors intentionally serve as the parity oracle during P1-P8.
 
 #include "config.h"
+#include "ResizeObservation.h"
+#include "ResizeObserverBoxOptions.h"
+#include "StyleZoomPrimitivesInlines.h"
+#include "IntersectionObserver.h"
+#include "IntersectionObserverCallback.h"
+#include "IntersectionObserverEntry.h"
+#include "DocumentMarkers.h"
+#include "DocumentMarkerController.h"
+#include "DocumentMarker.h"
+#include "Text.h"
+#include "ViewTransition.h"
+#include "RenderViewTransition.h"
+#include "ConstantPropertyMap.h"
+#include "StyleCustomProperty.h"
 #include "margen/margen.h"
 #include <WebCore/AXObjectCache.h>
 #include <WebCore/BrowsingContext.h>
@@ -37,13 +51,22 @@
 #include "ComputedStyleHandle.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
+#include "DOMAnimationLayer.h"
 #include "DOMStyleLayer.h"
 #include "DOMRect.h"
 #include "DOMRectList.h"
 #include "DocumentLayoutQueries.h"
+#include "DocumentExtension.h"
+#include <WebCore/DocumentUpdateDriver.h>
+#include "StyleDocumentExtension.h"
+#include "RenderDocumentExtension.h"
+#include "RenderView.h"
+#include "DocumentAnimationExtension.h"
+#include "DocumentTimeline.h"
 #include "EventNames.h"
 #include "MouseEvent.h"
 #include "MouseEventInit.h"
+#include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderCombineText.h"
 #include "RenderLayer.h"
@@ -514,7 +537,7 @@ static void checkStyleLayer(Margen::Engine& engine)
         CHECK(handle);
     }
     RefPtr<WebCore::FontSelector> fontSelector = styleLayer.createFontSelector(*document);
-    CHECK(fontSelector && fontSelector.get() != static_cast<WebCore::FontSelector*>(&document->fontSelector()));
+    CHECK(fontSelector && fontSelector.get() != document->fontSelector());
     fontSelector = nullptr;
 
     document = nullptr;
@@ -820,12 +843,219 @@ static void checkNodeLayer(Margen::Engine& engine)
     std::puts("N2 plumbing PASS: renderer handle layout, facts, layout queries, tree-scope extension, event coordinates, teardown");
 }
 
+
+// G3 D2: exercise the migrated callers as well as their concrete geometry oracle. A missing registry
+// switch returns zeros/no observations and fails these checks, even when the direct renderer still works.
+class D2IntersectionCallback final : public WebCore::IntersectionObserverCallback {
+public:
+    static Ref<D2IntersectionCallback> create(WebCore::Document& document) { return adoptRef(*new D2IntersectionCallback(document)); }
+    bool hasCallback() const final { return true; }
+    WebCore::CallbackResult<void> invoke(WebCore::IntersectionObserver&, const Vector<Ref<WebCore::IntersectionObserverEntry>>&, WebCore::IntersectionObserver&) final { return { }; }
+    WebCore::CallbackResult<void> invokeRethrowingException(WebCore::IntersectionObserver& observer, const Vector<Ref<WebCore::IntersectionObserverEntry>>& entries, WebCore::IntersectionObserver& other) final { return invoke(observer, entries, other); }
+private:
+    explicit D2IntersectionCallback(WebCore::Document& document) : IntersectionObserverCallback(&document) { }
+};
+
+static void checkDOMServices(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    auto page = engine.createPage("g3-dom-services", 400, 300);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><style>
+      @view-transition { navigation:auto; }
+      ::view-transition, ::view-transition-group(*), ::view-transition-image-pair(*),
+      ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; }
+      body { margin:0 }
+      #box { position:absolute; left:10px; top:10px; width:100px; height:40px; padding:3px; border:2px solid; view-transition-name:box }
+      #vertical { writing-mode:vertical-rl; width:30px; height:60px; padding:4px; border:1px solid; zoom:1.5 }
+      #skipped { content-visibility:hidden; width:20px; height:20px }
+    </style><div id="box">marker text</div><div id="vertical"></div>
+    <div id="skipped"><div id="skipchild" style="width:10px;height:10px"></div></div><div id="none" style="display:none"></div>
+    <svg width="100" height="100"><text x="0" y="20"><tspan id="tspan">SVG</tspan></text><rect id="rect" width="17" height="23"/><defs><linearGradient id="gradient"><stop id="stop"/></linearGradient></defs></svg>)HTML", "http://app.test/g3-dom-services"));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL("http://app.test/g3-dom-services");
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        RefPtr result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
+    auto& queries = DOMLayerRegistry::render().layoutQueries(*document);
+    for (auto* id : { "box", "vertical", "none", "skipped", "skipchild", "tspan", "rect", "gradient", "stop" }) {
+        auto& target = element(id);
+        auto observation = ResizeObservation::create(target, ResizeObserverBoxOptions::ContentBox);
+        auto actual = observation->elementSizeChanged();
+        std::optional<ResizeObservation::BoxSizes> expected { ResizeObservation::BoxSizes { } };
+        if (auto* svg = dynamicDowncast<SVGElement>(target); svg && svg->hasAssociatedSVGLayoutBox()) {
+            LayoutSize size;
+            if (auto rect = svg->getBoundingBox())
+                size = LayoutSize(rect->size());
+            expected = ResizeObservation::BoxSizes { size, size, size };
+        } else if (CheckedPtr box = target.renderBox()) {
+            if (box->isSkippedContent())
+                expected = std::nullopt;
+            else
+                expected = ResizeObservation::BoxSizes {
+                    Style::adjustLayoutSizeForAbsoluteZoom(box->contentBoxSize(), *box),
+                    Style::adjustLayoutSizeForAbsoluteZoom(box->contentBoxLogicalSize(), *box),
+                    Style::adjustLayoutSizeForAbsoluteZoom(box->logicalSize(), *box)
+                };
+        }
+        CHECK(actual.has_value() == expected.has_value());
+        if (expected) {
+            CHECK(actual->contentBoxSize == expected->contentBoxSize);
+            CHECK(actual->contentBoxLogicalSize == expected->contentBoxLogicalSize);
+            CHECK(actual->borderBoxLogicalSize == expected->borderBoxLogicalSize);
+            observation->updateObservationSize(*actual);
+            CHECK(!observation->elementSizeChanged());
+        }
+    }
+    auto& box = element("box");
+    auto observation = ResizeObservation::create(box, ResizeObserverBoxOptions::BorderBox);
+    auto sizes = observation->elementSizeChanged();
+    CHECK(sizes && sizes->contentBoxSize.width() == 100);
+    observation->updateObservationSize(*sizes);
+    box.setAttributeWithoutSynchronization(HTMLNames::styleAttr, AtomString("width:120px"_s));
+    page->layout();
+    CHECK(observation->elementSizeChanged()->contentBoxSize.width() == 120);
+
+    Ref callback = D2IntersectionCallback::create(*document);
+    IntersectionObserver::Init init { Ref<Document>(*document), "0px"_s, "0px"_s, 0.0 };
+    auto observerResult = IntersectionObserver::create(*document, WTF::move(callback), WTF::move(init));
+    CHECK(!observerResult.hasException());
+    Ref observer = observerResult.releaseReturnValue();
+    observer->observe(box);
+    CHECK(observer->updateObservations(document->host()->mainFrameContext()) == IntersectionObserver::NeedNotify::Yes);
+    auto records = observer->takeRecords();
+    CHECK(records.records.size() == 1);
+    auto& record = records.records[0];
+    CHECK(record->isIntersecting());
+    CHECK(record->intersectionRatio() == 1);
+    CHECK(record->boundingClientRect().width() == box.getBoundingClientRect()->width());
+    CHECK(observer->updateObservations(document->host()->mainFrameContext()) == IntersectionObserver::NeedNotify::No);
+    observer->disconnect();
+
+    RefPtr text = dynamicDowncast<Text>(box.firstChild());
+    CHECK(text && text->renderer());
+    SimpleRange range { { *text, 0 }, { *text, text->length() } };
+    auto expectedRects = boundingBoxes(RenderObject::absoluteTextQuads(range, RenderObject::BoundingRectBehavior::UseSelectionHeight));
+    CHECK(!expectedRects.isEmpty());
+    CHECK(queries.markerRects(*text, range) == expectedRects);
+    CHECK(document->markers().addMarker(range, DocumentMarkerType::TextMatch));
+    CHECK(!document->markers().renderedRectsForMarkers(DocumentMarkerType::TextMatch).isEmpty());
+
+    CHECK(!std::holds_alternative<Document::SkipTransition>(document->resolveViewTransitionRule()));
+    Ref transition = ViewTransition::setupCrossDocumentViewTransition(*document);
+    transition->setupViewTransition();
+    CHECK(transition->capturedNames().contains(AtomString("box"_s)));
+    auto facts = transition->capturedElementFacts(AtomString("box"_s));
+    CHECK(facts);
+    CHECK(!transition->capturedElementFacts(AtomString("absent"_s)));
+    CHECK(transition->phase() == ViewTransitionPhase::CapturingOldState);
+    auto params = transition->takeViewTransitionParams();
+    params->startTime = MonotonicTime::now();
+    params->oldDocumentOrigin = &document->securityOrigin();
+    CHECK(transition->capturedNames().isEmpty());
+    transition->skipTransition();
+    CHECK(transition->phase() == ViewTransitionPhase::Done);
+    CHECK(!document->activeViewTransition());
+    RefPtr inbound = ViewTransition::resolveInboundCrossDocumentViewTransition(*document, params.moveToUniquePtr());
+    CHECK(inbound && inbound->capturedNames().contains(AtomString("box"_s)));
+    inbound->activateViewTransition();
+    CHECK(inbound->phase() == ViewTransitionPhase::Animating);
+    CHECK(document->hasViewTransitionPseudoElementTree());
+    page->layout();
+    inbound->handleTransitionFrame();
+    CHECK(inbound->phase() == ViewTransitionPhase::Done);
+    CHECK(!document->activeViewTransition());
+
+    auto& values = document->constantProperties().values();
+    CHECK(values.size() == 9);
+    CHECK(values.contains(AtomString("safe-area-inset-top"_s)));
+    std::puts("G3 D2 DOM services: PASS");
+}
+
+static void checkDocumentLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    auto page = engine.createPage("g3-d1-plumbing", 240, 160);
+    CHECK(page && page->loadHTML("<!doctype html><style>#box { width:80px; height:40px }</style><div id='box'></div>", "http://app.test/g3-d1"));
+    page->layout();
+    RefPtr<Document> document;
+    Page::forEachPage([&](Page& corePage) {
+        auto* frame = corePage.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == "http://app.test/g3-d1"_s)
+            document = frame->document();
+    });
+    CHECK(document);
+    auto* style = document->extension(DocumentExtensionSlot::Style);
+    auto* render = document->extension(DocumentExtensionSlot::Render);
+    CHECK(style && render);
+    CHECK(document->ensureExtension(DocumentExtensionSlot::Style) == style);
+    CHECK(document->ensureExtension(DocumentExtensionSlot::Render) == render);
+    auto& driver = DOMLayerRegistry::style().updateDriver(*document);
+    CHECK(&driver == &DOMLayerRegistry::style().updateDriver(*document));
+    CHECK(!driver.needsLayout());
+    CHECK(!driver.hasPendingRenderTreeUpdate());
+    CHECK(static_cast<RenderDocumentExtension*>(render)->renderView.get() == document->renderView());
+    CHECK(&static_cast<StyleDocumentExtension*>(style)->scope == &document->styleScope());
+    CHECK(static_cast<StyleDocumentExtension*>(style)->fontSelector.get() == document->fontSelector());
+    document->scheduleFullStyleRebuild();
+    CHECK(document->updateStyleIfNeeded());
+    page->layout();
+    CHECK(document->extension(DocumentExtensionSlot::Style) == style);
+    CHECK(document->extension(DocumentExtensionSlot::Render) == render);
+
+    WeakPtr<Style::Scope> weakScope;
+    WeakPtr<FontSelector> weakFontSelector;
+    {
+        Ref isolated = Document::create(*document);
+        CHECK(!isolated->extension(DocumentExtensionSlot::Animation));
+        CHECK(!DocumentAnimationExtension::resolve(isolated));
+        CHECK(!isolated->existingTimeline());
+        CHECK(!isolated->timelinesController());
+        CHECK(!isolated->extension(DocumentExtensionSlot::Animation));
+        auto& timeline = isolated->timeline();
+        auto* animation = isolated->extension(DocumentExtensionSlot::Animation);
+        CHECK(animation);
+        CHECK(DocumentAnimationExtension::resolve(isolated) == animation);
+        CHECK(isolated->existingTimeline() == &timeline);
+        CHECK(&isolated->ensureTimelinesController() == isolated->timelinesController());
+        CHECK(isolated->ensureExtension(DocumentExtensionSlot::Animation) == animation);
+        DOMLayerRegistry::animation().detachFromDocument(isolated);
+        CHECK(!isolated->existingTimeline());
+        CHECK(isolated->extension(DocumentExtensionSlot::Animation) == animation);
+        weakFontSelector = isolated->fontSelector();
+        CHECK(weakFontSelector);
+        weakScope = isolated->styleScope();
+        CHECK(weakScope);
+        isolated->stopActiveDOMObjects();
+    }
+    CHECK(!weakScope);
+    CHECK(!weakFontSelector);
+    // Detaching the page destroys the view at destroyRenderTree, while the retained
+    // Document keeps its extension slots and driver until Document destruction.
+    SingleThreadWeakPtr<RenderObject> weakView { document->renderView() };
+    CHECK(weakView);
+    page = nullptr;
+    CHECK(!weakView);
+    CHECK(!document->renderView());
+    CHECK(document->extension(DocumentExtensionSlot::Render) == render);
+    CHECK(document->extension(DocumentExtensionSlot::Style) == style);
+    CHECK(&DOMLayerRegistry::style().updateDriver(*document) == &driver);
+    CHECK(!driver.needsLayout());
+    std::puts("D1 plumbing PASS: extension ownership, lazy animation resolvers, stable update driver, style lifetime");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
     CHECK(engine);
     checkStyleLayer(*engine);
     checkNodeLayer(*engine);
+    checkDOMServices(*engine);
+    checkDocumentLayer(*engine);
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
     auto page = engine->createPage("g1-plumbing", 320, 240);

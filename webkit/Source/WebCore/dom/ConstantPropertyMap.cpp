@@ -31,7 +31,8 @@
 #include "CSSParserTokenRange.h"
 #include "CSSVariableData.h"
 #include "Document.h"
-#include "StyleCustomProperty.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -48,7 +49,7 @@ const ConstantPropertyMap::Values& ConstantPropertyMap::values() const
 {
     if (!m_values)
         const_cast<ConstantPropertyMap&>(*this).buildValues();
-    return *m_values;
+    return m_values->values();
 }
 
 const AtomString& ConstantPropertyMap::nameForProperty(ConstantProperty property) const
@@ -93,12 +94,12 @@ void ConstantPropertyMap::setValueForProperty(ConstantProperty property, Ref<CSS
         buildValues();
 
     auto& name = nameForProperty(property);
-    m_values->set(name, Style::CustomProperty::createForVariableData(name, WTF::move(data)));
+    m_values->setValue(name, WTF::move(data));
 }
 
 void ConstantPropertyMap::buildValues()
 {
-    m_values = Values { };
+    m_values = DOMLayerRegistry::style().createConstantPropertyStorage();
 
     updateConstantsForSafeAreaInsets();
     updateConstantsForFullscreen();

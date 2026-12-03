@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "SVGDocument.h"
 #include "SVGDOMNamespace.h"
 
 #include "DOMLayerRegistry.h"
 #include "ElementNamespaceProvider.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "SVGDocumentExtensions.h"
+#include "SVGDocument.h"
+#include "SVGAElement.h"
+#include "SVGScriptElement.h"
 #include "SVGElement.h"
 #include "SVGElementFactory.h"
 #include "SVGElementTypeHelpers.h"
@@ -176,6 +180,23 @@ namespace {
 // point of view. Document::createElement/createElementNS ask the registry for it by namespace URI.
 class SVGNamespaceProvider final : public ElementNamespaceProvider {
 public:
+    Ref<XMLDocument> createNamespaceDocument(const Settings& settings, const URL& url) final
+    {
+        return SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, url);
+    }
+
+    std::optional<SharedStringHash> visitedLinkHashFor(const Element& element) final
+    {
+        if (auto* anchor = dynamicDowncast<SVGAElement>(element))
+            return anchor->visitedLinkHash();
+        return std::nullopt;
+    }
+
+    ScriptElement* scriptElementFor(Element& element) final
+    {
+        return dynamicDowncast<SVGScriptElement>(element);
+    }
+
     Ref<Element> createElement(const QualifiedName& name, Document& document, bool createdByParser) final
     {
         return SVGElementFactory::createElement(name, document, createdByParser);

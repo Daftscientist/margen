@@ -46,7 +46,6 @@
 #include "HTMLNames.h"
 #include "HTMLScriptElement.h"
 #include "HTMLTextAreaElement.h"
-#include "KeyframeEffect.h"
 #include "LayoutUnit.h"
 #include "Logging.h"
 #include "MouseEvent.h"
@@ -54,14 +53,17 @@
 #include "OrganizationStorageAccessPromptQuirk.h"
 #include "QuirksData.h"
 #include "RegistrableDomain.h"
-#include "RenderView.h"
 #include "ResourceRequest.h"
-#include "SVGElementTypeHelpers.h"
-#include "SVGSVGElement.h"
 #include "Settings.h"
 #include "SpaceSplitString.h"
 #include "StaticNodeList.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "ComputedStyleFacts.h"
+#if PLATFORM(IOS_FAMILY)
 #include "StyleComputedStyle+GettersInlines.h"
+#include "RenderView.h"
+#endif
 #include "TrustedFonts.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgent.h"
@@ -182,7 +184,7 @@ Quirks::Quirks(Document& document)
 
 Quirks::~Quirks() = default;
 
-inline bool Quirks::needsQuirks() const
+bool Quirks::needsQuirks() const
 {
     return m_document && m_document->settings().needsSiteSpecificQuirks();
 }
@@ -2186,7 +2188,7 @@ bool Quirks::shouldAvoidStartingSelectionOnMouseDownOverPointerCursor(const Node
         return false;
 
     if (auto* style = target.renderStyle()) {
-        if (style->cursorType() == CursorType::Pointer)
+        if (DOMLayerRegistry::style().facts().isCursorTypePointer(*style))
             return true;
     }
 
@@ -2449,10 +2451,10 @@ std::optional<Quirks::TikTokOverflowingContentQuirkType> Quirks::needsTikTokOver
     if (!m_quirksData.quirkIsEnabled(QuirksData::SiteSpecificQuirk::NeedsTikTokOverflowingContentQuirk))
         return { };
 
-    if (parentStyle.display() != Style::DisplayType::BlockFlex)
+    if (DOMLayerRegistry::style().facts().display(parentStyle) != Style::DisplayType::BlockFlex)
         return { };
 
-    if (parentStyle.position() != PositionType::Fixed)
+    if (!DOMLayerRegistry::style().facts().isPositionFixed(parentStyle))
         return { };
 
     if (!element.elementData() || !element.hasClass())
@@ -2506,7 +2508,7 @@ bool Quirks::needsInstagramResizingReelsQuirk(const Element& element, const Styl
     if (!elementStyle.width().isAuto())
         return false;
 
-    if (parentStyle.display() != Style::DisplayType::BlockFlex)
+    if (DOMLayerRegistry::style().facts().display(parentStyle) != Style::DisplayType::BlockFlex)
         return false;
 
     if (!parentStyle.width().isPercent())
@@ -2548,14 +2550,7 @@ bool Quirks::shouldRewriteMediaRangeRequestForURL(const URL& url) const
 }
 
 // rdar://106770785
-bool Quirks::shouldPreventKeyframeEffectAcceleration(const KeyframeEffect& effect) const
-{
-    if (!needsQuirks() || !m_quirksData.isEA)
-        return false;
 
-    auto target = effect.targetStyleable();
-    return target && target->element.localName() == "ea-network-nav"_s;
-}
 
 #if ENABLE(THREADED_ANIMATIONS)
 bool Quirks::shouldDisableThreadedAnimationsQuirk() const

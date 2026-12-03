@@ -11,6 +11,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ResizeObserverOptions.h
     dom/ResizeObserverSize.h
     page/svgimage/SVGImageClients.h
+    rendering/RenderDocumentExtension.h
     rendering/ScrollAnchoringController.h
 
     accessibility/AXObjectCacheDocument.h
@@ -32,7 +33,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/LocalFrameServices.h
 
     loader/cache/ResourceRequester.h
-    style/StyleEnvironment.h
+    style/StyleDocumentExtension.h
+    dom/StyleEnvironment.h
     dom/DocumentHost.h
     dom/DocumentLoadFacts.h
     dom/DocumentUIClient.h
@@ -1899,6 +1901,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/RenderTreeAsText.h
     rendering/RenderTreeOrder.h
     rendering/RenderView.h
+    rendering/RenderViewTransition.h
     rendering/RenderWidget.h
     rendering/RepaintRectCalculation.h
     rendering/SubtreeScrollbarChangesState.h
@@ -1951,7 +1954,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     style/AnchorPositionEvaluator.h
-    style/PseudoElementIdentifier.h
+    dom/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
     style/ScopedName.h
     style/StyleAnchorInputs.h

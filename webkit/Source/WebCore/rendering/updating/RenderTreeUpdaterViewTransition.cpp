@@ -38,6 +38,7 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleTreeResolver.h"
 #include "ViewTransition.h"
+#include "RenderViewTransition.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

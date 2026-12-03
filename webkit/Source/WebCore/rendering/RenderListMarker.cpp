@@ -158,7 +158,7 @@ static FontCascade disclosureMarkerFontCascade(const Style::ComputedStyle& style
     auto fontDescription = FontCascadeDescription { style.fontDescription() };
     fontDescription.setFamilies({ { "system-ui"_s, FontFamilyKind::Generic } });
     auto fontCascade = FontCascade(WTF::move(fontDescription));
-    fontCascade.update(&document.fontSelector());
+    fontCascade.update(document.fontSelector());
     return fontCascade;
 }
 
