@@ -1740,6 +1740,7 @@ style/values/align/StyleContentAlignmentData.cpp
 style/values/align/StyleSelfAlignmentData.cpp
 rendering/svg/RenderSVGBlock.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGContainer.cpp @header:RenderStyleGetters
+rendering/svg/RenderSVGDOMUpdates.cpp @no-unify
 rendering/svg/RenderSVGEllipse.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGForeignObject.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGGradientStop.cpp
@@ -1890,6 +1891,7 @@ style/StyleResolveForFont.cpp
 style/StyleResolutionContexts.cpp
 style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
+style/StyleSVGDOMServices.cpp @no-unify
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
 style/StyleSheetContentsCache.cpp
