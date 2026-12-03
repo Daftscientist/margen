@@ -261,6 +261,7 @@ dom/FocusEvent.cpp
 dom/FocusEvent.h
 dom/FocusOptions.h
 dom/ForceLayout.h
+dom/FormControlRendererOperations.h
 dom/FormDataEvent.cpp
 dom/FormDataEvent.h
 dom/FragmentDirectiveGenerator.cpp

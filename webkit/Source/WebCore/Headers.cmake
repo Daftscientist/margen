@@ -46,6 +46,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/FrameViewHost.h
     dom/ScrollRectToVisibleOptions.h
 
+    dom/FormControlRendererOperations.h
     dom/FrameLimits.h
     dom/RenderingUpdateStep.h
     dom/PreferredRenderingUpdateOption.h
