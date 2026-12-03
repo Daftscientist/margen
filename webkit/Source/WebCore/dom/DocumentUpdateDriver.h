@@ -13,6 +13,7 @@ class Element;
 
 namespace Style {
 class ComputedStyle;
+class Update;
 struct PseudoElementIdentifier;
 }
 
@@ -38,6 +39,15 @@ public:
     virtual void createRenderTree() = 0;
     virtual void destroyRenderTree() = 0;
     virtual bool hasPendingRenderTreeUpdate() const = 0;
+
+    virtual void resetPendingRenderTreeUpdate() = 0;
+    virtual void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) = 0;
+    virtual void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) = 0;
+    virtual void updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind) = 0;
+    virtual bool isPageBoxVisible(int pageIndex) = 0;
+    virtual void pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int& marginTop, int& marginRight, int& marginBottom, int& marginLeft) = 0;
+    virtual bool isLayoutPending() const = 0;
+    virtual bool usesStyleBasedEditability() const = 0;
 
     // Style::PostResolutionCallbackDisabler and its free functions. suspend returns a token for resume;
     // drainCallbacks is PostResolutionCallbackDisabler::DrainCallbacks::Yes.

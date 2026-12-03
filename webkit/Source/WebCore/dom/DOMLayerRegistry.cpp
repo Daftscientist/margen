@@ -143,6 +143,14 @@ public:
     void createRenderTree() final { }
     void destroyRenderTree() final { }
     bool hasPendingRenderTreeUpdate() const final { return false; }
+    void resetPendingRenderTreeUpdate() final { }
+    void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) final {  }
+    void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) final {  }
+    void updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind) final {  }
+    bool isPageBoxVisible(int pageIndex) final { return false; }
+    void pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int& marginTop, int& marginRight, int& marginBottom, int& marginLeft) final {  }
+    bool isLayoutPending() const final { return false; }
+    bool usesStyleBasedEditability() const final { return false; }
     bool postResolutionCallbacksAreSuspended() const final { return false; }
     PostResolutionToken suspendPostResolutionCallbacks(bool) final { return 0; }
     void resumePostResolutionCallbacks(PostResolutionToken) final { }
