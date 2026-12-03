@@ -209,6 +209,12 @@ public:
         if (CheckedPtr extensions = document.svgExtensionsIfExists())
             extensions->rebuildElements();
     }
+
+    // SelectorQuery's guard against attributes that SVG elements synchronise lazily.
+    QualifiedName animatableAttributeForName(const AtomString& localName) final
+    {
+        return SVGElement::animatableAttributeForName(localName);
+    }
 };
 
 } // namespace
