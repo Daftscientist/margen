@@ -22,6 +22,11 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 #include "SVGGraphicsElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -179,23 +184,21 @@ AffineTransform SVGGraphicsElement::animatedLocalTransform() const
 
     AffineTransform matrix;
 
-    CheckedPtr renderer = this->renderer();
-    CheckedPtr style = renderer ? &renderer->style() : nullptr;
-    bool hasSpecifiedTransform = style && (!style->transform().isNone() || !style->offsetPath().isNone());
+    auto& svgRenderLayer = DOMLayerRegistry::render().svg();
+    auto transformInfo = svgRenderLayer.cssTransformInfo(*this);
+    bool hasSpecifiedTransform = transformInfo.hasSpecifiedTransform;
 
     // Honor any of the transform-related CSS properties if set.
-    if (hasSpecifiedTransform || (style && (!style->translate().isNone() || !style->scale().isNone() || !style->rotate().isNone()))) {
+    if (hasSpecifiedTransform || (transformInfo.hasStyle && transformInfo.hasTranslateScaleOrRotate)) {
         // Note: objectBoundingBox is an emptyRect for elements like pattern or clipPath.
         // See the "Object bounding box units" section of http://dev.w3.org/csswg/css3-transforms/
-        auto transform = Style::TransformResolver::computeTransform(*style, TransformOperationData(renderer->transformReferenceBoxRect(), renderer.get()));
-
-        // Flatten any 3D transform.
-        matrix = transform.toAffineTransform();
+        // The renderer layer flattens any 3D transform.
+        matrix = svgRenderLayer.cssTransform(*this);
     }
 
     // If we didn't have the CSS "transform" property set, we must account for the "transform" attribute.
-    if (!hasSpecifiedTransform && style && !transform().isEmpty()) {
-        auto t = Style::TransformResolver::computeTransformOrigin(*style, renderer->transformReferenceBoxRect()).xy();
+    if (!hasSpecifiedTransform && transformInfo.hasStyle && !transform().isEmpty()) {
+        auto t = svgRenderLayer.cssTransformOrigin(*this);
         matrix.translate(t);
         matrix *= *transform().concatenate();
         matrix.translate(-t.x(), -t.y());
@@ -264,10 +267,8 @@ ElementRendererKind SVGGraphicsElement::rendererKind() const
 void SVGGraphicsElement::didAttachRenderers()
 {
     if (document().settings().layerBasedSVGEngineEnabled()) {
-        if (auto* svgRenderer = dynamicDowncast<RenderLayerModelObject>(renderer()); svgRenderer && lineageOfType<RenderSVGHiddenContainer>(*svgRenderer).first()) {
-            if (auto* layer = svgRenderer->layer())
-                layer->dirtyVisibleContentStatus();
-        }
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::SVGDirtyVisibleContentStatus);
     }
 }
 
@@ -285,17 +286,8 @@ void SVGGraphicsElement::invalidateResourceImageBuffersIfNeeded()
 {
     if (!document().settings().layerBasedSVGEngineEnabled())
         return;
-    if (CheckedPtr svgRenderer = dynamicDowncast<RenderLayerModelObject>(renderer())) {
-        CheckedPtr layer = svgRenderer->enclosingLayer();
-        if (!layer)
-            return;
-        if (CheckedPtr container = layer->enclosingHiddenOrResourceContainerForSVG()) {
-            if (auto* maskRenderer = dynamicDowncast<RenderSVGResourceMasker>(container.get()))
-                maskRenderer->invalidateMask();
-            if (auto* patternRenderer = dynamicDowncast<RenderSVGResourcePattern>(container.get()))
-                patternRenderer->invalidatePattern(RenderSVGResourcePattern::SuppressRepaint::Yes);
-        }
-    }
+    if (auto* handle = rendererHandle())
+        handle->elementStateDidChange(ElementRendererUpdate::SVGInvalidateResourceImageBuffers);
 }
 
 }

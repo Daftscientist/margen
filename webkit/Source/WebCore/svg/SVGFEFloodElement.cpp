@@ -20,15 +20,16 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
+#include "RendererHandle.h"
 #include "SVGFEFloodElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "FEFlood.h"
-#include "RenderElement.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -48,15 +49,15 @@ Ref<SVGFEFloodElement> SVGFEFloodElement::create(const QualifiedName& tagName, D
 
 bool SVGFEFloodElement::setFilterEffectAttribute(FilterEffect& effect, const QualifiedName& attrName)
 {
-    CheckedPtr renderer = this->renderer();
+    auto* renderer = rendererHandle();
     ASSERT(renderer);
-    CheckedRef style = renderer->style();
+    auto& style = renderer->computedStyle();
 
     auto& feFlood = downcast<FEFlood>(effect);
     if (attrName == SVGNames::flood_colorAttr)
-        return feFlood.setFloodColor(style->floodColorResolvingCurrentColor());
+        return feFlood.setFloodColor(DOMLayerRegistry::style().svg().floodColorResolvingCurrentColor(style));
     if (attrName == SVGNames::flood_opacityAttr)
-        return feFlood.setFloodOpacity(Style::evaluate<float>(style->floodOpacity()));
+        return feFlood.setFloodOpacity(DOMLayerRegistry::style().svg().floodOpacity(style));
 
     ASSERT_NOT_REACHED();
     return false;
@@ -64,21 +65,21 @@ bool SVGFEFloodElement::setFilterEffectAttribute(FilterEffect& effect, const Qua
 
 RefPtr<FilterEffect> SVGFEFloodElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
 {
-    CheckedPtr renderer = this->renderer();
+    auto* renderer = rendererHandle();
     if (!renderer)
         return nullptr;
 
-    CheckedRef style = renderer->style();
-    return FEFlood::create(style->floodColorResolvingCurrentColorApplyingColorFilter(), Style::evaluate<float>(style->floodOpacity()));
+    auto& style = renderer->computedStyle();
+    return FEFlood::create(DOMLayerRegistry::style().svg().floodColorResolvingCurrentColorApplyingColorFilter(style), DOMLayerRegistry::style().svg().floodOpacity(style));
 }
 
 bool SVGFEFloodElement::taintsOrigin() const
 {
     // §16.3: tainted when flood-color depends on currentColor.
-    CheckedPtr renderer = this->renderer();
+    auto* renderer = rendererHandle();
     if (!renderer)
         return false;
-    return renderer->style().floodColor().containsCurrentColor();
+    return DOMLayerRegistry::style().svg().floodColorContainsCurrentColor(renderer->computedStyle());
 }
 
 } // namespace WebCore

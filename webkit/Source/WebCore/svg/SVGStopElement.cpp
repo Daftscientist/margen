@@ -20,6 +20,10 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
+#include "RendererHandle.h"
 #include "SVGStopElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -29,7 +33,6 @@
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -101,12 +104,11 @@ Color SVGStopElement::stopColorIncludingOpacity() const
 {
     // Return initial value 'black' as per web specification below:
     // https://svgwg.org/svg2-draft/pservers.html#StopColorProperties
-    if (!renderer())
+    auto* renderer = rendererHandle();
+    if (!renderer)
         return Color::black;
 
-    CheckedRef style = renderer()->style();
-    auto stopColor = style->stopColorResolvingCurrentColor();
-    return stopColor.colorWithAlphaMultipliedBy(Style::evaluate<float>(style->stopOpacity()));
+    return DOMLayerRegistry::style().svg().stopColorIncludingOpacity(renderer->computedStyle());
 }
 
 } // namespace WebCore

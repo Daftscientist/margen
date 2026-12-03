@@ -21,6 +21,11 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 #include "SVGDOMNamespace.h"
 #include "SVGFEImageElement.h"
 
@@ -175,15 +180,15 @@ void SVGFEImageElement::notifyFinished(CachedResource&, const NetworkLoadMetrics
     if (!parent || !parent->hasTagName(SVGNames::filterTag))
         return;
 
-    CheckedPtr parentRenderer = parent->renderer();
-    if (!parentRenderer)
+    auto* parentRendererHandle = parent->rendererHandle();
+    if (!parentRendererHandle)
         return;
 
     // FIXME: [LBSE] Implement filters.
     if (document().settings().layerBasedSVGEngineEnabled())
         return;
 
-    LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(*parentRenderer);
+    parentRendererHandle->elementStateDidChange(ElementRendererUpdate::SVGMarkForLayoutAndParentResourceInvalidation);
 }
 
 std::tuple<RefPtr<ImageBuffer>, FloatRect> SVGFEImageElement::imageBufferForEffect(const GraphicsContext& destinationContext) const
@@ -195,26 +200,11 @@ std::tuple<RefPtr<ImageBuffer>, FloatRect> SVGFEImageElement::imageBufferForEffe
     if (isShadowIncludingDescendantOf(targetElement.get()))
         return { };
 
-    CheckedPtr renderer = targetElement->renderer();
-    if (!renderer)
-        return { };
-
-    auto absoluteTransform = SVGRenderingContext::calculateTransformationToOutermostCoordinateSystem(*renderer);
-    if (!absoluteTransform.isInvertible())
-        return { };
-
-    // Ignore 2D rotation, as it doesn't affect the image size.
-    FloatSize scale(absoluteTransform.xScale(), absoluteTransform.yScale());
-    auto imageRect = renderer->repaintRectInLocalCoordinates();
-
-    RefPtr imageBuffer = destinationContext.createScaledImageBuffer(imageRect, scale);
-    if (!imageBuffer)
-        return { };
-
-    auto& context = imageBuffer->context();
-    SVGRenderingContext::renderSubtreeToContext(context, *renderer, AffineTransform());
-
-    return { WTF::move(imageBuffer), imageRect };
+    std::tuple<RefPtr<ImageBuffer>, FloatRect> result;
+    DOMLayerRegistry::render().svg().renderElementToImageBuffer(*targetElement, destinationContext, [&result](RefPtr<ImageBuffer>&& imageBuffer, const FloatRect& imageRect) {
+        result = { WTF::move(imageBuffer), imageRect };
+    });
+    return result;
 }
 
 RefPtr<FilterEffect> SVGFEImageElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext& destinationContext) const

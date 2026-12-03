@@ -21,6 +21,9 @@
 
 #include "config.h"
 
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
 #include "SVGFontFaceElement.h"
 
 #include "CSSFontFaceSrcValue.h"
@@ -45,6 +48,7 @@
 #include "StyleDocumentScope.h"
 #include "StyleResolver.h"
 #include "StyleRule.h"
+#include "TreeScopeStyleSheets.h"
 #include <math.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -286,7 +290,7 @@ void SVGFontFaceElement::rebuildFontFace()
         }
     }
 
-    document().styleScope().didChangeStyleSheetEnvironment();
+    DOMLayerRegistry::style().documentStyleSheetSet(document()).didChangeStyleSheetEnvironment();
 }
 
 Node::NeedsPostConnectionSteps SVGFontFaceElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)
@@ -310,13 +314,11 @@ void SVGFontFaceElement::removingSteps(RemovalType removalType, ContainerNode& o
         m_fontElement = nullptr;
         Ref<Document> document = this->document();
         protect(document->svgExtensions())->unregisterSVGFontFaceElement(protect(*this));
-        Ref fontFaceSet = document->fontSelector().cssFontFaceSet();
         Ref fontFaceRule = m_fontFaceRule;
-        if (RefPtr fontFace = fontFaceSet->lookUpByCSSConnection(fontFaceRule))
-            fontFaceSet->remove(*fontFace);
+        DOMLayerRegistry::style().svg().removeFontFaceForRule(document, fontFaceRule);
         fontFaceRule->mutableProperties().clear();
 
-        document->styleScope().didChangeStyleSheetEnvironment();
+        DOMLayerRegistry::style().documentStyleSheetSet(document).didChangeStyleSheetEnvironment();
     } else
         ASSERT(!m_fontElement);
 }

@@ -24,6 +24,9 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
 #include "SVGMaskElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -120,11 +123,8 @@ void SVGMaskElement::svgAttributeChanged(const QualifiedName& attrName)
 
     if (PropertyRegistry::isKnownAttribute(attrName)) {
         if (document().settings().layerBasedSVGEngineEnabled()) {
-            if (CheckedPtr maskRenderer = dynamicDowncast<RenderSVGResourceMasker>(renderer())) {
-                maskRenderer->invalidateMask();
-                maskRenderer->repaintClientsOfReferencedSVGResources();
+            if (DOMLayerRegistry::render().svg().invalidateMaskResource(*this))
                 return;
-            }
         }
 
         updateSVGRendererForElementChange();
@@ -141,12 +141,8 @@ void SVGMaskElement::childrenChanged(const ChildChange& change)
     if (change.source == ChildChange::Source::Parser)
         return;
 
-    if (document().settings().layerBasedSVGEngineEnabled()) {
-        if (CheckedPtr maskRenderer = dynamicDowncast<RenderSVGResourceMasker>(renderer())) {
-            maskRenderer->invalidateMask();
-            maskRenderer->repaintClientsOfReferencedSVGResources();
-        }
-    }
+    if (document().settings().layerBasedSVGEngineEnabled())
+        DOMLayerRegistry::render().svg().invalidateMaskResource(*this);
 
     updateSVGRendererForElementChange();
 }

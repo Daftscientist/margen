@@ -24,6 +24,8 @@
  */
 
 #include "config.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 #include "SVGFilterElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -129,8 +131,8 @@ void SVGFilterElement::childrenChanged(const ChildChange& change)
         return;
 
     if (document().settings().layerBasedSVGEngineEnabled()) {
-        if (CheckedPtr filterRenderer = dynamicDowncast<RenderSVGResourceFilter>(renderer()))
-            filterRenderer->invalidateFilter();
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::SVGInvalidateFilter);
         return;
     }
 

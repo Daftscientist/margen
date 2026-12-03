@@ -21,6 +21,8 @@
  */
 
 #include "config.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 #include "SVGClipPathElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -79,8 +81,8 @@ void SVGClipPathElement::svgAttributeChanged(const QualifiedName& attrName)
         InstanceInvalidationGuard guard(*this);
 
         if (document().settings().layerBasedSVGEngineEnabled()) {
-            if (CheckedPtr renderer = this->renderer())
-                renderer->repaintClientsOfReferencedSVGResources();
+            if (auto* handle = rendererHandle())
+                handle->elementStateDidChange(ElementRendererUpdate::SVGRepaintClientsOfReferencedResources);
             return;
         }
 
@@ -99,8 +101,8 @@ void SVGClipPathElement::childrenChanged(const ChildChange& change)
         return;
 
     if (document().settings().layerBasedSVGEngineEnabled()) {
-        if (CheckedPtr renderer = this->renderer())
-            renderer->repaintClientsOfReferencedSVGResources();
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::SVGRepaintClientsOfReferencedResources);
         return;
     }
 

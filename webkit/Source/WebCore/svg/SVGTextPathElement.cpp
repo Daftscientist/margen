@@ -22,6 +22,8 @@
 
 #include "config.h"
 #include "ElementRendererKind.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 #include "SVGDOMNamespace.h"
 #include "SVGTextPathElement.h"
 
@@ -171,11 +173,8 @@ void SVGTextPathElement::buildPendingResource()
     if (document().settings().layerBasedSVGEngineEnabled())
         return;
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return;
-
-    LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(*renderer);
+    if (auto* handle = rendererHandle())
+        handle->elementStateDidChange(ElementRendererUpdate::SVGMarkForLayoutAndParentResourceInvalidation);
 }
 
 Node::NeedsPostConnectionSteps SVGTextPathElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)

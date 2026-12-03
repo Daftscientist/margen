@@ -20,6 +20,10 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
+#include "RendererHandle.h"
 #include "SVGPathElement.h"
 
 #include "CSSPathValue.h"
@@ -236,15 +240,15 @@ ElementRendererKind SVGPathElement::rendererKind() const
 const SVGPathByteStream& SVGPathElement::pathByteStream() const
 {
     if (document().settings().cssDPropertyEnabled()) {
-        if (CheckedPtr renderer = this->renderer()) {
-            if (auto& pathFunction = renderer->style().d().tryPath())
-                return pathFunction->parameters.data.byteStream;
+        if (auto* renderer = rendererHandle()) {
+            if (auto* byteStream = DOMLayerRegistry::style().svg().pathByteStreamFromCSSD(renderer->computedStyle()))
+                return *byteStream;
             return SVGPathByteStream::empty();
         }
 
-        if (CheckedPtr style = const_cast<SVGPathElement&>(*this).computedStyle()) {
-            if (auto& pathFunction = style->d().tryPath())
-                return pathFunction->parameters.data.byteStream;
+        if (auto* style = const_cast<SVGPathElement&>(*this).computedStyle()) {
+            if (auto* byteStream = DOMLayerRegistry::style().svg().pathByteStreamFromCSSD(*style))
+                return *byteStream;
             return SVGPathByteStream::empty();
         }
     }
@@ -255,10 +259,9 @@ const SVGPathByteStream& SVGPathElement::pathByteStream() const
 Path SVGPathElement::path() const
 {
     if (document().settings().cssDPropertyEnabled()) {
-        if (CheckedPtr renderer = this->renderer()) {
-            CheckedRef style = renderer->style();
-            if (auto& pathFunction = style->d().tryPath())
-                return Style::path(pathFunction->parameters, FloatRect { }, style->usedZoomForLength());
+        if (auto* renderer = rendererHandle()) {
+            if (auto path = DOMLayerRegistry::style().svg().pathFromCSSD(renderer->computedStyle()))
+                return WTF::move(*path);
             return { };
         }
     }

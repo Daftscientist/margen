@@ -21,6 +21,8 @@
  */
 
 #include "config.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 #include "SVGTextPositioningElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -88,10 +90,8 @@ void SVGTextPositioningElement::svgAttributeChanged(const QualifiedName& attrNam
         if (attrName != SVGNames::rotateAttr)
             updateRelativeLengthsInformation();
 
-        if (auto* renderer = this->renderer()) {
-            if (auto* textAncestor = RenderSVGText::locateRenderSVGTextAncestor(*renderer))
-                textAncestor->setNeedsPositioningValuesUpdate();
-        }
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::SVGTextPositioningValuesChanged);
         updateSVGRendererForElementChange();
         invalidateResourceImageBuffersIfNeeded();
         return;

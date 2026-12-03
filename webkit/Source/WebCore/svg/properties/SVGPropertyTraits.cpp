@@ -24,6 +24,10 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
+#include "RendererHandle.h"
 #include "SVGPropertyTraits.h"
 
 #include "CSSParser.h"
@@ -56,8 +60,8 @@ public:
 
 Color SVGStyleColorResolutionDelegate::currentColor() const
 {
-    if (CheckedPtr renderer = m_element->renderer())
-        return protect(renderer->style())->visitedDependentColor();
+    if (auto* renderer = m_element->rendererHandle())
+        return DOMLayerRegistry::style().svg().visitedDependentColor(renderer->computedStyle());
     return { };
 }
 
@@ -80,7 +84,7 @@ Color SVGPropertyTraits<Color>::fromString(SVGElement& targetElement, const Stri
     CSSColorParsingOptions options;
     CSS::PlatformColorResolutionState state {
         .delegate = &delegate,
-        .systemColorResolver = Style::colorFromKeyword
+        .systemColorResolver = [](CSSValueID keyword, OptionSet<StyleColorOptions> options) { return DOMLayerRegistry::style().svg().systemColorFromKeyword(keyword, options); }
     };
     return parseColorRawGeneral(trimmedString, cssParserContext, [&]() -> CSSValuePool& { return document->cssValuePool(); }, options, state);
 }

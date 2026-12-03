@@ -22,6 +22,8 @@
  */
 
 #include "config.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 #include "SVGMarkerElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -107,8 +109,8 @@ void SVGMarkerElement::attributeChanged(const QualifiedName& name, const AtomStr
 void SVGMarkerElement::invalidateMarkerResource()
 {
     if (document().settings().layerBasedSVGEngineEnabled()) {
-        if (CheckedPtr markerRenderer = dynamicDowncast<RenderSVGResourceMarker>(renderer()))
-            markerRenderer->invalidateMarker();
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::SVGInvalidateMarker);
         return;
     }
 

@@ -22,6 +22,9 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
 #include "SVGImageElement.h"
 
 #include "CSSPropertyNames.h"
@@ -129,13 +132,14 @@ void SVGImageElement::svgAttributeChanged(const QualifiedName& attrName)
         if (attrName == SVGNames::xAttr || attrName == SVGNames::yAttr) {
             updateRelativeLengthsInformation();
 
-            if (is<RenderSVGImage>(renderer()))
+            switch (DOMLayerRegistry::render().svg().imageViewportAttributeChanged(*this)) {
+            case DOMSVGRenderLayer::ImageViewportChange::NotAnImage:
+                break;
+            case DOMSVGRenderLayer::ImageViewportChange::UpdateRenderer:
                 updateSVGRendererForElementChange();
-
-            if (CheckedPtr image = dynamicDowncast<LegacyRenderSVGImage>(renderer())) {
-                if (!image->updateImageViewport())
-                    return;
-                updateSVGRendererForElementChange();
+                break;
+            case DOMSVGRenderLayer::ImageViewportChange::Unchanged:
+                return;
             }
         } else if (attrName == SVGNames::widthAttr || attrName == SVGNames::heightAttr)
             setPresentationalHintStyleIsDirty();
@@ -171,15 +175,7 @@ void SVGImageElement::didAttachRenderers()
 {
     SVGGraphicsElement::didAttachRenderers();
 
-    if (CheckedPtr image = dynamicDowncast<RenderSVGImage>(renderer()); image && !image->imageResource().cachedImage()) {
-        image->imageResource().setCachedImage(protect(m_imageLoader->image()));
-        return;
-    }
-
-    if (CheckedPtr image = dynamicDowncast<LegacyRenderSVGImage>(renderer()); image && !image->imageResource().cachedImage()) {
-        image->imageResource().setCachedImage(protect(m_imageLoader->image()));
-        return;
-    }
+    DOMLayerRegistry::render().svg().setImageResourceCachedImage(*this, protect(m_imageLoader->image()).get());
 }
 
 Node::NeedsPostConnectionSteps SVGImageElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)

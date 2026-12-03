@@ -19,17 +19,18 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
+#include "RendererHandle.h"
 #include "SVGFEDropShadowElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
-#include "RenderElement.h"
 #include "SVGFilterRenderer.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPropertyOwnerRegistry.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -127,9 +128,9 @@ bool SVGFEDropShadowElement::setFilterEffectAttribute(FilterEffect& filterEffect
     case AttributeNames::dyAttr:
         return effect.setDy(dy());
     case AttributeNames::flood_colorAttr:
-        return effect.setShadowColor(protect(renderer()->style())->floodColorResolvingCurrentColor());
+        return effect.setShadowColor(DOMLayerRegistry::style().svg().floodColorResolvingCurrentColor(rendererHandle()->computedStyle()));
     case AttributeNames::flood_opacityAttr:
-        return effect.setShadowOpacity(Style::evaluate<float>(renderer()->style().floodOpacity()));
+        return effect.setShadowOpacity(DOMLayerRegistry::style().svg().floodOpacity(rendererHandle()->computedStyle()));
     default:
         break;
     }
@@ -145,10 +146,10 @@ bool SVGFEDropShadowElement::isIdentity() const
 bool SVGFEDropShadowElement::taintsOrigin() const
 {
     // §16.3: tainted when flood-color depends on currentColor.
-    CheckedPtr renderer = this->renderer();
+    auto* renderer = rendererHandle();
     if (!renderer)
         return false;
-    return renderer->style().floodColor().containsCurrentColor();
+    return DOMLayerRegistry::style().svg().floodColorContainsCurrentColor(renderer->computedStyle());
 }
 
 IntOutsets SVGFEDropShadowElement::outsets(const FloatRect& targetBoundingBox, SVGUnitTypes::SVGUnitType primitiveUnits) const
@@ -160,15 +161,15 @@ IntOutsets SVGFEDropShadowElement::outsets(const FloatRect& targetBoundingBox, S
 
 RefPtr<FilterEffect> SVGFEDropShadowElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
 {
-    CheckedPtr renderer = this->renderer();
+    auto* renderer = rendererHandle();
     if (!renderer)
         return nullptr;
 
     if (stdDeviationX() < 0 || stdDeviationY() < 0)
         return nullptr;
 
-    CheckedRef style = renderer->style();
-    return FEDropShadow::create(stdDeviationX(), stdDeviationY(), dx(), dy(), style->floodColorResolvingCurrentColorApplyingColorFilter(), Style::evaluate<float>(style->floodOpacity()));
+    auto& style = renderer->computedStyle();
+    return FEDropShadow::create(stdDeviationX(), stdDeviationY(), dx(), dy(), DOMLayerRegistry::style().svg().floodColorResolvingCurrentColorApplyingColorFilter(style), DOMLayerRegistry::style().svg().floodOpacity(style));
 }
 
 } // namespace WebCore
