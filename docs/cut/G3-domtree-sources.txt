@@ -435,6 +435,14 @@ dom/SelectionType.cpp
 dom/SelectionType.h
 dom/SelectorQuery.cpp
 dom/SelectorQuery.h
+dom/selectors/HasSelectorFilter.cpp
+dom/selectors/HasSelectorFilter.h
+dom/selectors/SelectorMatchCaches.h
+dom/selectors/SelectorMatchSupport.cpp
+dom/selectors/SelectorMatchSupport.h
+dom/selectors/SelectorRelations.h
+dom/selectors/StyleScopeOrdinal.h
+dom/selectors/StyleScrollbarState.h
 dom/SerializedNode.cpp
 dom/SerializedNode.h
 dom/SetSelectionOptions.h

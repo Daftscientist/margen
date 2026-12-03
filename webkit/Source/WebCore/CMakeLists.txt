@@ -57,6 +57,7 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/dom/cssom/typedom/transform"
     "${WEBCORE_DIR}/dom/editing"
     "${WEBCORE_DIR}/dom/messageports"
+    "${WEBCORE_DIR}/dom/selectors"
     "${WEBCORE_DIR}/domjit"
     "${WEBCORE_DIR}/editing"
     "${WEBCORE_DIR}/fileapi"

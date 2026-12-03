@@ -253,7 +253,6 @@ css/StyleRule.cpp
 css/StyleRuleFunction.cpp
 css/StyleRuleImport.cpp
 dom/cssom/StyleSheet.cpp
-dom/cssom/StyleSheetContentsCache.cpp @no-unify
 css/StyleSheetContents.cpp @cost:3
 dom/cssom/StyleSheetList.cpp
 css/calc/CSSCalcOperator.cpp
@@ -606,6 +605,7 @@ dom/SecurityContext.cpp
 dom/SecurityOriginPolicy.cpp
 dom/SecurityPolicyViolationEvent.cpp
 dom/SelectionType.cpp
+dom/selectors/SelectorMatchSupport.cpp @no-unify
 dom/SelectorQuery.cpp
 dom/SerializedNode.cpp
 dom/ShadowRoot.cpp
@@ -1843,7 +1843,7 @@ style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
 style/ElementRuleCollector.cpp @cost:6
 style/ElementStyleMembers.cpp @no-unify
-style/HasSelectorFilter.cpp
+dom/selectors/HasSelectorFilter.cpp
 style/IdChangeInvalidation.cpp @cost:3
 style/IfConditionEvaluator.cpp
 style/InlineTextBoxStyle.cpp @header:RenderStyleGetters @cost:6
@@ -1892,6 +1892,7 @@ style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
+dom/cssom/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp @header:RenderStyleGetters @cost:6
 style/StyleTransformResolver.cpp @cost:4
