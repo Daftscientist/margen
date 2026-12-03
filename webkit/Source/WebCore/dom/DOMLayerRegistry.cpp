@@ -18,6 +18,7 @@
 #include "ElementNamespaceProvider.h"
 #include "FloatRect.h"
 #include "FontSelector.h"
+#include "FormControlRendererOperations.h"
 #include "FormControlTheme.h"
 #include "HTMLDocument.h"
 #include "NodeDocument.h"
@@ -256,6 +257,21 @@ public:
     void setColorWellSwatchBackground(HTMLElement& swatch, Color color) final { FormControlThemeBase::setColorWellSwatchBackground(swatch, WTF::move(color)); }
 };
 
+class NullFormControlRendererOperations final : public FormControlRendererOperations {
+public:
+    bool hasRendererOfClass(const Node&, FormControlRendererClass) final { return false; }
+    std::optional<unsigned> listBoxSize(const Node&) final { return std::nullopt; }
+    int listBoxIndexAtOffset(const Node&, const IntSize&) final { return -1; }
+    bool listBoxCanBeScrolledAndHasScrollableArea(const Node&) final { return false; }
+    void listBoxScrollToRevealItem(const Node&, int) final { }
+    void menuListItemBackgroundColor(const Node&, unsigned, Color&, bool&) final { }
+    LayoutUnit menuListClientPaddingLeft(const Node&) final { return 0_lu; }
+    LayoutUnit menuListClientPaddingRight(const Node&) final { return 0_lu; }
+    IntRect absoluteBoundingBoxRect(const Node&) final { return { }; }
+    IntRect absoluteBoundingBoxRectIgnoringTransforms(const Node&) final { return { }; }
+    bool isAutoscrollRenderer(const Node&, const RenderBox*) final { return false; }
+};
+
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
@@ -264,6 +280,7 @@ public:
     void resumeWidgetHierarchyUpdates() final { }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
     FormControlTheme& formControlTheme() final { return m_formControlTheme; }
+    FormControlRendererOperations& formControlRenderers() final { return m_formControlRenderers; }
     void tearDownRenderers(Element&) final { }
     void tearDownRenderersForShadowRootInsertion(Element&) final { }
     void tearDownRenderersAfterSlotChange(Element&) final { }
@@ -272,6 +289,7 @@ public:
 private:
     NullDocumentLayoutQueries m_layoutQueries;
     NullFormControlTheme m_formControlTheme;
+    NullFormControlRendererOperations m_formControlRenderers;
 };
 
 class NullDOMAnimationLayer final : public DOMAnimationLayer {

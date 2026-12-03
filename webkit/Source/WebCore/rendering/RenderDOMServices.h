@@ -31,6 +31,7 @@ public:
     void resumeWidgetHierarchyUpdates() final;
     DocumentLayoutQueries& layoutQueries(Document&) final;
     FormControlTheme& formControlTheme() final;
+    FormControlRendererOperations& formControlRenderers() final; // P0b (H2), defined in RenderFormControlDOMUpdates.cpp
     void tearDownRenderers(Element&) final;
     void tearDownRenderersForShadowRootInsertion(Element&) final;
     void tearDownRenderersAfterSlotChange(Element& host) final;
