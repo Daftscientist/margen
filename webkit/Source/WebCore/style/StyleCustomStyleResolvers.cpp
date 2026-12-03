@@ -5,6 +5,7 @@
 #include "StyleCustomStyleResolvers.h"
 
 #include "Element.h"
+#include "StyleCustomStyleResolvers+TextControls.h"
 #include "ResolvedStyle.h"
 #include "StyleResolver.h"
 
@@ -16,6 +17,16 @@ CustomStyleResolver customStyleResolver(CustomStyleKind kind)
     switch (kind) {
     // One line per kind whose body has moved to the style layer, added by the element's package (H1, H2, SV):
     // case CustomStyleKind::<Kind>: return resolve<Kind>Style;
+    // H1 (style/StyleCustomStyleResolvers+TextControls.cpp):
+    case CustomStyleKind::DataListButtonElement: return resolveDataListButtonElementStyle;
+    case CustomStyleKind::DateTimeFieldElement: return resolveDateTimeFieldElementStyle;
+    case CustomStyleKind::SearchFieldCancelButtonElement: return resolveSearchFieldCancelButtonElementStyle;
+    case CustomStyleKind::SearchFieldResultsButtonElement: return resolveSearchFieldResultsButtonElementStyle;
+    case CustomStyleKind::SliderThumbElement: return resolveSliderThumbElementStyle;
+    case CustomStyleKind::TextControlInnerContainer: return resolveTextControlInnerContainerStyle;
+    case CustomStyleKind::TextControlInnerElement: return resolveTextControlInnerElementStyle;
+    case CustomStyleKind::TextControlInnerTextElement: return resolveTextControlInnerTextElementStyle;
+    case CustomStyleKind::TextControlPlaceholderElement: return resolveTextControlPlaceholderElementStyle;
     case CustomStyleKind::None:
     default:
         break;
