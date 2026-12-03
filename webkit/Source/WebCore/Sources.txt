@@ -2181,6 +2181,7 @@ style/values/view-transitions/StyleViewTransitionName.cpp
 style/values/will-change/StyleWillChange.cpp
 stylecompose/G4StyleServices.cpp
 stylecompose/StyleAnchorSessionAdapter.cpp
+stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
 svg/SVGAElement.cpp @header:RenderStyleGetters

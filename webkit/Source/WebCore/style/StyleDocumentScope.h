@@ -28,6 +28,8 @@ class StyleRuleKeyframes;
 
 namespace Style {
 
+class StyleScopeInvalidationServices;
+
 // Style scope for the document tree. Owns the document-level state that is shared
 // by all the tree scopes (the document scope and its descendant shadow tree scopes).
 // G3 D7: the document's scope also implements the document-only interface DocumentStyleSheets.
@@ -65,6 +67,8 @@ public:
     };
     bool invalidateForLayoutDependencies(LayoutDependencyUpdateContext&);
     bool invalidateForAnchorDependencies(LayoutDependencyUpdateContext&);
+    bool invalidateForLayoutDependencies(LayoutDependencyUpdateContext&, StyleScopeInvalidationServices&);
+    bool invalidateForAnchorDependencies(LayoutDependencyUpdateContext&, StyleScopeInvalidationServices&);
 
     AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap() LIFETIME_BOUND { return m_anchorPositionedToAnchorMap; }
     const AnchorPositionedToAnchorMap& anchorPositionedToAnchorMap() const LIFETIME_BOUND { return m_anchorPositionedToAnchorMap; }
@@ -82,16 +86,18 @@ private:
     template <typename TestFunction> void evaluateMediaQueries(TestFunction&&);
 
     using MediaQueryViewportState = std::tuple<IntSize, float, bool>;
-    static MediaQueryViewportState mediaQueryViewportStateForDocument(const Document&);
+    static MediaQueryViewportState mediaQueryViewportStateForDocument(Document&);
 
-    bool invalidateForContainerDependencies(LayoutDependencyUpdateContext&);
-    bool invalidateForPositionTryFallbacks(LayoutDependencyUpdateContext&);
+    bool invalidateForContainerDependencies(LayoutDependencyUpdateContext&, StyleScopeInvalidationServices&);
+    bool invalidateForPositionTryFallbacks(LayoutDependencyUpdateContext&, StyleScopeInvalidationServices&);
 
     WTF::String m_preferredStylesheetSetName;
 
     RefPtr<RuleSet> m_dynamicViewTransitionsStyle;
     Vector<Ref<StyleRuleKeyframes>> m_viewTransitionKeyframes;
 
+    // Geometry snapshots survive resolver/stylesheet cache replacement. They are
+    // refreshed only by their corresponding viewport/layout evaluation.
     std::optional<MediaQueryViewportState> m_viewportStateOnPreviousMediaQueryEvaluation;
     WeakHashMap<Element, LayoutSize, WeakPtrImplWithEventTargetData> m_queryContainerDimensionsOnLastUpdate;
 
@@ -101,7 +107,8 @@ private:
 
         bool operator==(const AnchorPosition&) const = default;
     };
-    SingleThreadWeakHashMap<const RenderBoxModelObject, AnchorPosition> m_anchorPositionsOnLastUpdate;
+    // Opaque per-box identifiers; render weak keys and geometry production live above.
+    HashMap<uint64_t, AnchorPosition> m_anchorPositionsOnLastUpdate;
     // Stores the last successful position option for each anchor-positioned element.
     // This is recorded when ResizeObserver events are delivered, at Document::updateResizeObservations
     HashMap<WeakStyleable, size_t> m_lastSuccessfulPositionOptionIndexes;
