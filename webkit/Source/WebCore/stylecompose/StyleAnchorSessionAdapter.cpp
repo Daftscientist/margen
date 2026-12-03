@@ -61,7 +61,6 @@ public:
             return inputs;
         auto identity = Styleable::fromElement(*const_cast<Element*>(&anchorElement));
         inputs.resolvedAnchor = Style::StyleElementIdentity { &identity.element, identity.pseudoElementIdentifier };
-        inputs.stage = Style::AnchorPositionResolutionStage::Resolved;
         inputs.anchoredWritingMode = anchored->writingMode();
         inputs.containingBlockWritingMode = container->writingMode();
         if (axis) {

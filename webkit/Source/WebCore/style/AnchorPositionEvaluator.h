@@ -44,7 +44,11 @@ using AnchorPositionedStates = StyleAnchorPositionedStates;
 // One synchronous query, copied from the same layout generation. The ranges
 // include grid/position-area and flipped-block adjustments; no renderer survives
 // the query. A missing resolvedAnchor means the old missing-renderer branch.
-struct AnchorEvaluationInputs : StyleAnchorInputs {
+struct AnchorEvaluationInputs {
+    std::optional<StyleElementIdentity> resolvedAnchor;
+    std::optional<WebCore::LayoutRect> anchorRect;
+    std::optional<WebCore::WritingMode> containingBlockWritingMode;
+    std::optional<WebCore::WritingMode> anchoredWritingMode;
     WebCore::LayoutRange containingRange;
     WebCore::LayoutRange anchorRange;
     bool isOpposing { false };

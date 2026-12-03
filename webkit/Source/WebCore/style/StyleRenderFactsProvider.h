@@ -8,8 +8,9 @@
 // refreshes facts before calling style again. Concrete integrated providers live in
 // rendering/style-inputs/ and stylecompose/ (P1-P11); none may be constructed here.
 
-#include "StyleAnchorInputs.h"
 #include "StyleRenderInputs.h"
+#include <WebCore/ScopedName.h>
+#include <WebCore/LayoutRect.h>
 #include "StyleContainerType.h"
 #include <memory>
 #include <wtf/Vector.h>
@@ -62,7 +63,6 @@ public:
     virtual ~StyleRenderFactsProvider() = default;
     virtual StyleElementRenderFacts elementFacts(const Styleable&, StyleResolutionGeneration) const = 0;
     virtual ContainerQueryFacts containerFacts(const WebCore::Element&, StyleResolutionGeneration) const = 0;
-    virtual StyleAnchorInputs anchorFacts(const Styleable&, const std::optional<ScopedName>&, StyleResolutionGeneration) const = 0;
     // A copy of the style currently applied to the element's box (renderer->style()
     // today); nullptr when there is no box. Never forces style or layout.
     virtual std::unique_ptr<ComputedStyle> copyExistingStyle(const Styleable&, StyleResolutionGeneration) const = 0;
@@ -88,12 +88,6 @@ class DetachedStyleRenderFactsProvider final : public StyleRenderFactsProvider {
 public:
     StyleElementRenderFacts elementFacts(const Styleable&, StyleResolutionGeneration) const final { return { }; }
     ContainerQueryFacts containerFacts(const WebCore::Element&, StyleResolutionGeneration) const final { return { }; }
-    StyleAnchorInputs anchorFacts(const Styleable&, const std::optional<ScopedName>& name, StyleResolutionGeneration) const final
-    {
-        StyleAnchorInputs inputs;
-        inputs.name = name;
-        return inputs;
-    }
     std::unique_ptr<ComputedStyle> copyExistingStyle(const Styleable&, StyleResolutionGeneration) const final { return nullptr; }
     Vector<StyleContainerDependencySnapshot> containerDependencies(StyleResolutionGeneration) const final { return { }; }
     Vector<StyleAnchorDependencySnapshot> anchorDependencies(StyleResolutionGeneration) const final { return { }; }

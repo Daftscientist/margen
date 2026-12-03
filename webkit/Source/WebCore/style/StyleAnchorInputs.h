@@ -3,13 +3,10 @@
 
 #pragma once
 
-// G4 D4: copied anchor geometry for style-time anchor()/anchor-size() evaluation.
-// Name selection, legality and fallback mapping stay in style (P4); render
-// traversal, scroll/sticky snapshots and layout invalidation move to rendering/anchors.
+// G4 D4: shared anchor resolution stage. Synchronous evaluation facts live in
+// AnchorEvaluationInputs; AnchorEvaluationContext replaces the frozen anchorFacts API.
 
-#include <WebCore/LayoutRect.h>
-#include <WebCore/ScopedName.h>
-#include "StyleRenderInputs.h"
+#include <cstdint>
 
 namespace WebCore::Style {
 
@@ -31,22 +28,6 @@ enum class AnchorPositionResolutionStage : uint8_t {
     // The anchor-positioned element has been laid out and its position determined.
     // This occurs after a Resolved element went through the layout process.
     Positioned,
-};
-
-struct StyleAnchorInputs {
-    std::optional<StyleElementIdentity> resolvedAnchor; // nullopt: missing/invalid anchor
-    std::optional<ScopedName> name;
-    AnchorPositionResolutionStage stage { };            // FindAnchors
-    std::optional<WebCore::LayoutRect> anchorRect;
-    std::optional<WebCore::LayoutRect> containingBlockRect;
-    std::optional<WebCore::WritingMode> containingBlockWritingMode;
-    std::optional<WebCore::WritingMode> anchoredWritingMode;
-    float zoom { 1 };
-    WebCore::LayoutSize scrollCompensation;
-    bool isVisible { true };
-    bool overflowsContainingBlock { false };
-    std::optional<WebCore::LayoutSize> positionOptionAvailableSize;
-    std::optional<unsigned> previousSuccessfulPositionOption;
 };
 
 } // namespace WebCore::Style
