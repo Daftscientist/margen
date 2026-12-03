@@ -28,6 +28,7 @@ public:
     virtual Style::Display display(const Style::ComputedStyle&) const = 0;
 
     virtual bool isVisibilityVisible(const Style::ComputedStyle&) const = 0;     // visibility() == Visibility::Visible
+    virtual bool isVisibilityHidden(const Style::ComputedStyle&) const = 0;      // P0b (H1): visibility() == Visibility::Hidden (Collapse is neither)
     virtual bool isUsedVisibilityVisible(const Style::ComputedStyle&) const = 0; // usedVisibility() == Visibility::Visible
     virtual bool effectiveInert(const Style::ComputedStyle&) const = 0;
     virtual bool isOpacityTransparent(const Style::ComputedStyle&) const = 0;    // opacity().isTransparent()
@@ -69,6 +70,10 @@ public:
     virtual bool isWidthPercent(const Style::ComputedStyle&) const = 0;              // width().isPercent()
 
     // Popup menu styles (HTMLSelectElement, SearchInputType).
+    // P0b (H1): a style of initial values (Style::ComputedStyle::create()), for DOM code that reads the style of a renderer and
+    // falls back to the defaults when it has none (SearchInputType::menuStyle). One shared object; callers only read it.
+    virtual const Style::ComputedStyle& defaultStyle() const = 0;
+
     virtual const FontCascade& fontCascade(const Style::ComputedStyle&) const = 0;
     virtual Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
     virtual Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;

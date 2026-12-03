@@ -3,10 +3,12 @@
 #pragma once
 
 #include "ElementRendererUpdate.h"
+#include <wtf/Forward.h>
 
 namespace WebCore {
 
 class IntRect;
+struct RecentSearch;
 
 namespace Style {
 class ComputedStyle;
@@ -33,6 +35,10 @@ public:
     // P0b (N1): RenderElement::mayCauseRepaintInsideViewport(const IntRect* visibleRect) for Element::mayCauseRepaintInsideViewport
     // (named differently because RenderElement's member would otherwise override this operation).
     virtual bool mayRepaintInsideViewport(const IntRect* visibleRect = nullptr) const = 0;
+    // P0b (H1): RenderObject::isRenderBox() (not virtual there: the name would collide), for the null tests of Node::renderBox() in the form controls.
+    virtual bool isBoxRenderer() const = 0;
+    // P0b (H1): RenderSearchField::updatePopup(name, searches) for SearchInputType; every other renderer ignores it.
+    virtual void updateSearchPopup(const AtomString& name, const Vector<RecentSearch>&) = 0;
 
 protected:
     ~RendererHandle() = default; // renderers are destroyed by the render layer only

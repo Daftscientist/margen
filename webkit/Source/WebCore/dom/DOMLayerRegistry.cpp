@@ -114,6 +114,8 @@ public:
     bool isUsedUserModifyReadWritePlaintextOnly(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUsedUserSelectAll(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUsedUserSelectNone(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isVisibilityHidden(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    const Style::ComputedStyle& defaultStyle() const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUserDragElement(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isTouchActionAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final { RELEASE_ASSERT_NOT_REACHED(); }
@@ -215,6 +217,18 @@ public:
     MouseEventRelativeLocation mouseEventRelativeLocation(Node&, const DoublePoint&, float, const MouseEventRelativeLocation& defaults) final { return defaults; }
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
+    std::optional<FrameIdentifier> rootFrameID(const Document&) final { return std::nullopt; }
+    IntRect absoluteBoundingBoxRect(const Element&) final { return { }; }
+    std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final { return std::nullopt; }
+    std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final { return std::nullopt; }
+    std::optional<SliderThumbPosition> sliderThumbPositionFromPoint(Element&, Element&, Element&, const LayoutPoint&) final { return std::nullopt; }
+    std::optional<SpinButtonPointerHit> spinButtonPointerHit(Element&, const DoublePoint&) final { return std::nullopt; }
+    float spinButtonDecorationWidth(Element&, float) final { return 0; }
+    bool resetTextFieldInnerScrollOnBlur(Element&, Element&) final { return false; }
+    std::optional<Vector<SoftLineBreakPosition>> softLineBreakPositions(Element&) final { return std::nullopt; }
+    std::optional<String> renderedTextOfFirstText(Element&) final { return std::nullopt; }
+    bool hasNonEmptyBorderBoxHeight(const Node&) final { return false; }
+    std::optional<FloatSize> containingBlockBorderBoxOrigin(Element&) final { return std::nullopt; }
     void scrollIntoViewWithOptions(Element&, Variant<bool, ScrollIntoViewOptions>&&) final { }
     void scrollIntoViewAligned(Element&, bool) final { }
     void scrollIntoViewIfNeeded(Element&, bool) final { }
