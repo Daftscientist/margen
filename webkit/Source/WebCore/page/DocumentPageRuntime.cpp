@@ -7,9 +7,10 @@
 // existingAXObjectCache(), axObjectCache(), loader(), localMainFrame(), the LocalFrame*
 // constructor) are defined here too. The include list is Document.cpp's original one.
 #include "config.h"
+#include "Document.h"
+
 #include "DeviceMotionController.h"
 #include "DeviceOrientationController.h"
-#include "Document.h"
 
 #include "DocumentEditingController.h"
 #include "FrameDestructionObserverInlines.h"
@@ -129,6 +130,7 @@
 #include "HTTPHeaderNames.h"
 #include "HTTPParsers.h"
 #include "HashChangeEvent.h"
+#include <WebCore/StyleAnchorSessionAdapter.h>
 #include <WebCore/HighlightRegistry.h>
 #include "HitTestResult.h"
 #include "ImageLoader.h"
@@ -1538,7 +1540,7 @@ void Document::updateResizeObservations(Page& page)
     if (m_renderView) {
         // Per spec, this is recorded when ResizeObserver events are determined and delivered.
         // See https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option.
-        auto lastSuccessfulPositionOptionMap = Style::AnchorPositionEvaluator::recordLastSuccessfulPositionOptions(m_renderView->positionTryBoxes());
+        auto lastSuccessfulPositionOptionMap = StyleCompose::StyleAnchorSessionAdapter::recordLastSuccessfulPositionOptions(m_renderView->positionTryBoxes());
         styleScope().setLastSuccessfulPositionOptionIndexMap(WTF::move(lastSuccessfulPositionOptionMap));
     }
 

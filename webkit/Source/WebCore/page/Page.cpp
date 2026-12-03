@@ -28,7 +28,6 @@
 #include "ActivityStateChangeObserver.h"
 #include "AdvancedPrivacyProtections.h"
 #include "AlternativeTextClient.h"
-#include "AnchorPositionEvaluator.h"
 #include "AnimationFrameRate.h"
 #include "AnimationTimelinesController.h"
 #include "ArchiveResource.h"
@@ -168,6 +167,7 @@
 #include "Widget.h"
 #include "WindowEventLoop.h"
 #include "WindowFeatures.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <ranges>
 #include <wtf/Borrow.h>
 #include <wtf/FileSystem.h>
@@ -2212,7 +2212,7 @@ void Page::updateRendering()
 
     runProcessingStep(RenderingUpdateStep::SnapshottedScrollOffsets, [&] (Document& document) {
         if (CheckedPtr renderView = document.renderView())
-            Style::AnchorPositionEvaluator::updateScrollAdjustments(*renderView);
+            G4AnchorScrollSnapshots::updateScrollAdjustments(*renderView);
     });
 
     for (auto& document : initialDocuments) {

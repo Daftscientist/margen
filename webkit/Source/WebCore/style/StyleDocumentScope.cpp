@@ -26,6 +26,7 @@
  */
 
 #include "config.h"
+
 #include "StyleDocumentScope.h"
 
 #include "CSSCounterStyleRegistry.h"
@@ -52,6 +53,8 @@
 #include "StyleInvalidator.h"
 #include "StyleResolver.h"
 #include "StyleSheetContents.h"
+#include <WebCore/G4AnchorGeometry.h>
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -307,7 +310,7 @@ bool DocumentScope::invalidateForAnchorDependencies(LayoutDependencyUpdateContex
     if (m_document->renderView()->anchors().isEmptyIgnoringNullReferences())
         return false;
 
-    auto anchorMap = AnchorPositionEvaluator::makeAnchorPositionedForAnchorMap(m_anchorPositionedToAnchorMap);
+    auto anchorMap = G4AnchorGeometry::makeAnchorPositionedForAnchorMap(m_anchorPositionedToAnchorMap);
 
     auto makeAnchorPosition = [&](const RenderBoxModelObject& anchorRenderer) {
         AnchorPosition result;
@@ -359,7 +362,7 @@ bool DocumentScope::invalidateForPositionTryFallbacks(LayoutDependencyUpdateCont
     bool invalidated = false;
 
     for (auto& box : m_document->renderView()->positionTryBoxes()) {
-        if (!AnchorPositionEvaluator::overflowsInsetModifiedContainingBlock(box))
+        if (!G4AnchorGeometry::overflowsInsetModifiedContainingBlock(box))
             continue;
 
         CheckedPtr element = box.element();
@@ -387,7 +390,7 @@ MatchResultCache& DocumentScope::matchResultCache()
 void DocumentScope::updateAnchorPositioningStateAfterStyleResolution()
 {
     if (CheckedPtr renderView = m_document->renderView())
-        AnchorPositionEvaluator::updateScrollAdjustments(*renderView); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
+        G4AnchorScrollSnapshots::updateScrollAdjustments(*renderView); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
 
     m_anchorPositionedToAnchorMap.removeIf([](auto& elementAndState) {
         return elementAndState.value.anchors.isEmpty();
