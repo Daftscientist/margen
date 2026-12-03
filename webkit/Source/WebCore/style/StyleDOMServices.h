@@ -5,16 +5,10 @@
 
 #include <WebCore/ComputedStyleFacts.h>
 #include <WebCore/DOMStyleLayer.h>
-#include <WebCore/DocumentExtension.h>
+#include "StyleDocumentExtension.h"
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
-
-// G3 D2: the style extension of a document. D1 moves the members that belong to the style layer
-// (Style::DocumentScope, the font selector, the constant property map...) into it; until then it has no state.
-class StyleDocumentExtension final : public DocumentExtension {
-    WTF_MAKE_TZONE_ALLOCATED(StyleDocumentExtension);
-};
 
 // G3 D1/D5/D6/D7/C15: the style layer as the DOM sees it. One object implements the layer and the computed-style
 // facts. Every operation is the expression the DOM caller evaluates today: the stylesheet collections are the
@@ -50,9 +44,9 @@ public:
     DocumentUpdateDriver& updateDriver(Document&) final;
 
     // ComputedStyleFacts.
-    float usedZoom(const Style::ComputedStyle&) const final;
-    bool hasNormalColorScheme(const Style::ComputedStyle&) const final;
-    OptionSet<ColorScheme> colorScheme(const Style::ComputedStyle&) const final;
+    float usedZoom(const Style::ComputedStyle& style) const final;
+    bool hasNormalColorScheme(const Style::ComputedStyle& style) const final;
+    OptionSet<ColorScheme> colorScheme(const Style::ComputedStyle& style) const final;
     Style::Display display(const Style::ComputedStyle&) const final;
     bool isVisibilityVisible(const Style::ComputedStyle&) const final;
     bool isUsedVisibilityVisible(const Style::ComputedStyle&) const final;

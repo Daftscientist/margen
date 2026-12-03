@@ -68,12 +68,6 @@ inline VisitedLinkState& Document::visitedLinkState() const
     return *m_visitedLinkState;
 }
 
-inline CSSFontSelector& Document::fontSelector() const
-{
-    if (!m_fontSelector)
-        return const_cast<Document&>(*this).ensureFontSelector();
-    return *m_fontSelector;
-}
 
 inline const Document* Document::templateDocument() const
 {

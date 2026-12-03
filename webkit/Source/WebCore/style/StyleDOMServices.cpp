@@ -3,6 +3,12 @@
 
 #include "config.h"
 #include "StyleDOMServices.h"
+#include "ConstantPropertyMap.h"
+#include "StyleEnvironment.h"
+#include "MediaQueryMatcher.h"
+#include "StyleFontSizeFunctions.h"
+#include "StyleComputedStyle+SettersInlines.h"
+#include "StyleCustomPropertyRegistry.h"
 
 #include "CSSFontSelector.h"
 #include "CSSFontFaceSet.h"
@@ -42,9 +48,9 @@ void StyleDOMServices::setUpdateDriverProvider(UpdateDriverProvider provider)
     m_updateDriverProvider = provider;
 }
 
-std::unique_ptr<DocumentExtension> StyleDOMServices::createDocumentExtension(Document&)
+std::unique_ptr<DocumentExtension> StyleDOMServices::createDocumentExtension(Document& document)
 {
-    return makeUnique<StyleDocumentExtension>();
+    return makeUnique<StyleDocumentExtension>(document);
 }
 
 // As ShadowRoot creates its scope today.
@@ -58,12 +64,12 @@ std::unique_ptr<TreeScopeStyleSheets> StyleDOMServices::createShadowRootStyleShe
 
 TreeScopeStyleSheets& StyleDOMServices::documentStyleSheets(Document& document)
 {
-    return document.styleScope();
+    return StyleDocumentExtension::ensure(document).scope;
 }
 
 DocumentStyleSheets& StyleDOMServices::documentStyleSheetSet(Document& document)
 {
-    return document.styleScope();
+    return StyleDocumentExtension::ensure(document).scope;
 }
 
 // P0b (N1): Style::Scope::forNode().
@@ -402,42 +408,148 @@ void registerStyleLayer()
 namespace WebCore {
 FontSelector* StyleDOMServices::fontSelector(Document& document, bool ensure)
 {
-    return ensure ? &document.fontSelector() : document.fontSelectorIfExists();
+    auto* extension = static_cast<StyleDocumentExtension*>(document.extension(DocumentExtensionSlot::Style));
+    if (!extension && !ensure)
+        return nullptr;
+    auto& state = extension ? *extension : StyleDocumentExtension::ensure(document);
+    if (!state.fontSelector && ensure) {
+        state.fontSelector = createFontSelector(document);
+        state.fontSelector->registerForInvalidationCallbacks(document);
+    }
+    return state.fontSelector.get();
 }
 bool StyleDOMServices::hasWebFontFaces(const Document& document) const
 {
-    auto* selector = document.fontSelectorIfExists();
-    return selector && const_cast<CSSFontSelector*>(selector)->cssFontFaceSet().faceCount();
+    auto* selector = const_cast<Document&>(document).fontSelectorIfExists();
+    return selector && downcast<CSSFontSelector>(*selector).cssFontFaceSet().faceCount();
 }
 void StyleDOMServices::clearFonts(Document& document)
 {
     if (RefPtr selector = document.fontSelectorIfExists())
-        selector->clearFonts();
+        downcast<CSSFontSelector>(*selector).clearFonts();
+}
+StyleDocumentExtension::StyleDocumentExtension(Document& document)
+    : scope(document)
+{
+}
+StyleDocumentExtension::~StyleDocumentExtension() = default;
+StyleDocumentExtension& StyleDocumentExtension::ensure(Document& document)
+{
+    auto* value = document.ensureExtension(DocumentExtensionSlot::Style);
+    RELEASE_ASSERT(value);
+    return static_cast<StyleDocumentExtension&>(*value);
+}
+Style::DocumentScope& Document::styleScope()
+{
+    return StyleDocumentExtension::ensure(*this).scope;
+}
+const Style::DocumentScope& Document::styleScope() const
+{
+    return const_cast<Document&>(*this).styleScope();
+}
+const Style::ComputedStyle* Document::initialContainingBlockStyle() const
+{
+    auto* state = static_cast<StyleDocumentExtension*>(extension(DocumentExtensionSlot::Style));
+    return state ? state->initialContainingBlockStyle.get() : nullptr;
+}
+ConstantPropertyMap& Document::constantProperties() const
+{
+    if (!StyleDocumentExtension::ensure(const_cast<Document&>(*this)).constantPropertyMap) {
+        auto& thisDocument = const_cast<Document&>(*this);
+        StyleDocumentExtension::ensure(thisDocument).constantPropertyMap = makeUnique<ConstantPropertyMap>(thisDocument);
+    }
+    return *StyleDocumentExtension::ensure(const_cast<Document&>(*this)).constantPropertyMap;
+}
+const Style::ComputedStyle& StyleDOMServices::initialStyle(const Document& document)
+{
+    if (!StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle) {
+        float zoom = 1;
+        float zoomForFontDescription = 1;
+        if (RefPtr host = document.boundHost()) {
+            auto& environment = host->styleEnvironment();
+            zoom = !document.printing() ? environment.pageZoomFactor() : 1;
+            zoomForFontDescription = zoom * environment.textZoomFactor();
+        }
+
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle = ComputedStyleHandle(Style::ComputedStyle::createPtr().release());
+
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setZoom(zoom);
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setEvaluationTimeZoomEnabled(document.settings().evaluationTimeZoomEnabled());
+
+        auto initialFontFamily = FontFamily { standardFamily, FontFamilyKind::Generic };
+        auto initialSpecifiedFontSize = Style::fontSizeForKeyword(CSSValueMedium, false, document.settingsValues(), document.inQuirksMode());
+        auto initialComputedFontSize = Style::computedFontSizeFromSpecifiedSize(initialSpecifiedFontSize, false, zoomForFontDescription, Style::MinimumFontSizeRule::AbsoluteAndRelative, document.settingsValues());
+        auto allowUserInstalledFonts = document.settings().shouldAllowUserInstalledFonts() ? AllowUserInstalledFonts::Yes : AllowUserInstalledFonts::No;
+
+        FontCascadeDescription fontDescription;
+        fontDescription.setSpecifiedLocale(document.contentLanguage());
+        fontDescription.setOneFamily(WTF::move(initialFontFamily));
+        fontDescription.setKeywordSizeFromIdentifier(CSSValueMedium);
+        fontDescription.setSpecifiedSize(initialSpecifiedFontSize);
+        fontDescription.setComputedSize(initialComputedFontSize, zoomForFontDescription);
+        fontDescription.setShouldAllowUserInstalledFonts(allowUserInstalledFonts);
+        fontDescription.setEvaluationTimeZoomEnabled(document.settings().evaluationTimeZoomEnabled());
+
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setFontDescription(WTF::move(fontDescription));
+    }
+    return *StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get();
+}
+void StyleDOMServices::invalidateCachedInitialStyle(Document& document)
+{
+    StyleDocumentExtension::ensure(document).cachedInitialStyle = { };
+}
+const Style::CustomPropertyRegistry& Document::customPropertyRegistry() const
+{
+    return styleScope().customPropertyRegistry();
+}
+const CSSCounterStyleRegistry& Document::counterStyleRegistry() const
+{
+    return styleScope().counterStyleRegistry();
+}
+CSSCounterStyleRegistry& Document::counterStyleRegistry()
+{
+    return styleScope().counterStyleRegistry();
 }
 }
 
 namespace WebCore {
-// Transitional adapters: D1 replaces these together with Document's storage.
-const Style::ComputedStyle& StyleDOMServices::initialStyle(const Document& document)
+CSSFontSelector* Document::cssFontSelector()
 {
-    return document.initialStyle();
+    return downcast<CSSFontSelector>(fontSelector());
 }
-void StyleDOMServices::invalidateCachedInitialStyle(Document& document)
-{
-    document.invalidateCachedInitialStyle();
 }
+
+namespace WebCore {
 void StyleDOMServices::evaluateMediaQueries(Document& document)
 {
-    document.evaluateMediaQueriesAndReportChanges();
+    auto* extension = static_cast<StyleDocumentExtension*>(document.extension(DocumentExtensionSlot::Style));
+    if (extension && extension->mediaQueryMatcher)
+        extension->mediaQueryMatcher->evaluateAll(MediaQueryMatcher::EventMode::DispatchNow);
 }
+MediaQueryMatcher& Document::mediaQueryMatcher()
+{
+    auto& storage = StyleDocumentExtension::ensure(*this).mediaQueryMatcher;
+    if (!storage)
+        storage = MediaQueryMatcher::create(*this);
+    return *storage;
+}
+}
+
+namespace WebCore {
 float StyleDOMServices::usedZoom(const Style::ComputedStyle& style) const
 {
     return style.usedZoom();
 }
+}
+
+namespace WebCore {
 bool StyleDOMServices::hasNormalColorScheme(const Style::ComputedStyle& style) const
 {
     return style.colorScheme().isNormal();
 }
+}
+
+namespace WebCore {
 OptionSet<ColorScheme> StyleDOMServices::colorScheme(const Style::ComputedStyle& style) const
 {
     return style.colorScheme().colorScheme();

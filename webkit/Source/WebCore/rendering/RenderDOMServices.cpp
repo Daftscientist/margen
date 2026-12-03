@@ -248,9 +248,9 @@ RenderDOMServices& RenderDOMServices::singleton()
     return services.get();
 }
 
-std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document&)
+std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document& document)
 {
-    return makeUnique<RenderDocumentExtension>();
+    return makeUnique<RenderDocumentExtension>(document);
 }
 
 RendererHandle* RenderDOMServices::rendererHandle(const Node& node)
@@ -1226,6 +1226,7 @@ FloatPoint RenderDOMServices::localToAbsolute(const Node& node, const FloatPoint
 // G3 D1/O6: explicit registration (no static initialiser), called from registerEngineDOMLayers().
 void registerRenderLayer()
 {
+    registerDocumentUpdateDriver();
     DOMLayerRegistry::registerRenderLayer(RenderDOMServices::singleton());
 }
 
