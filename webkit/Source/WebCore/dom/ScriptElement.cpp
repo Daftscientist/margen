@@ -26,9 +26,10 @@
 
 #include "ElementInlines.h"
 #include "HTMLScriptElement.h"
-#include "SVGElementTypeHelpers.h"
-#include "SVGScriptElement.h"
 #include "TextNodeTraversal.h"
+
+#include "DOMLayerRegistry.h"
+#include "ElementNamespaceProvider.h"
 
 namespace WebCore {
 
@@ -46,14 +47,17 @@ String ScriptElement::scriptContent() const
 
 bool isScriptElement(Node& node)
 {
-    return isAnyOf<HTMLScriptElement, SVGScriptElement>(node);
+    RefPtr element = dynamicDowncast<Element>(node);
+    return element && dynamicDowncastScriptElement(*element);
 }
 
 ScriptElement* dynamicDowncastScriptElement(Element& element)
 {
     if (auto* htmlElement = dynamicDowncast<HTMLScriptElement>(element))
         return htmlElement;
-    return dynamicDowncast<SVGScriptElement>(element);
+    if (auto* provider = DOMLayerRegistry::namespaceProvider(element.namespaceURI()))
+        return provider->scriptElementFor(element);
+    return nullptr;
 }
 
 }
