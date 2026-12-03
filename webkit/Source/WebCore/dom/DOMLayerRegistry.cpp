@@ -175,6 +175,17 @@ private:
 
 class NullDocumentLayoutQueries final : public DocumentLayoutQueries {
 public:
+    bool resizeObservationSizes(Element& element, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) final { return true; }
+    LayoutPoint resizeObservationLocation(Element& element) final { return { }; }
+    void dumpResizeObservationTarget(WTF::TextStream& stream, Element& element) final {  }
+    bool isBlockRenderer(const Node& node) final { return false; }
+    bool isVisibleTextRenderer(const Node& node) final { return false; }
+    bool isReplacedRenderer(const Node& node) final { return false; }
+    FloatRect clippedOverflowRectForRepaint(const Node& node) final { return { }; }
+    Vector<FloatRect> markerRects(Node& node, const SimpleRange& range) final { return { }; }
+    void updateMainFrameLayoutForMarkers(Document& document) final {  }
+    bool markerFrameClip(Document& document, bool& isSubframe, IntRect& clip) final { return false; }
+
     int offsetLeft(Element&) final { return 0; }
     int offsetTop(Element&) final { return 0; }
     int offsetWidth(Element&) final { return 0; }

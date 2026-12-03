@@ -15,6 +15,7 @@
 
 namespace WebCore {
 
+class Document;
 class DOMRect;
 class DOMRectList;
 class Element;
@@ -47,6 +48,18 @@ struct MouseEventRelativeLocation {
 // sizes, empty rects, no hit.
 class DocumentLayoutQueries {
 public:
+    // D2: observer and marker geometry. False resize sizes means skipped content.
+    virtual bool resizeObservationSizes(Element& element, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) = 0;
+    virtual LayoutPoint resizeObservationLocation(Element& element) = 0;
+    virtual void dumpResizeObservationTarget(WTF::TextStream& stream, Element& element) = 0;
+    virtual bool isBlockRenderer(const Node& node) = 0;
+    virtual bool isVisibleTextRenderer(const Node& node) = 0;
+    virtual bool isReplacedRenderer(const Node& node) = 0;
+    virtual FloatRect clippedOverflowRectForRepaint(const Node& node) = 0;
+    virtual Vector<FloatRect> markerRects(Node& node, const SimpleRange& range) = 0;
+    virtual void updateMainFrameLayoutForMarkers(Document& document) = 0;
+    virtual bool markerFrameClip(Document& document, bool& isSubframe, IntRect& clip) = 0;
+
     // Element (CSSOM View).
     virtual int offsetLeft(Element&) = 0;
     virtual int offsetTop(Element&) = 0;

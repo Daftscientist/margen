@@ -37,6 +37,17 @@ public:
     void tearDownRenderer(Text&) final;
 
     // DocumentLayoutQueries.
+    bool resizeObservationSizes(Element& element, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) final;
+    LayoutPoint resizeObservationLocation(Element& element) final;
+    void dumpResizeObservationTarget(WTF::TextStream& stream, Element& element) final;
+    bool isBlockRenderer(const Node& node) final;
+    bool isVisibleTextRenderer(const Node& node) final;
+    bool isReplacedRenderer(const Node& node) final;
+    FloatRect clippedOverflowRectForRepaint(const Node& node) final;
+    Vector<FloatRect> markerRects(Node& node, const SimpleRange& range) final;
+    void updateMainFrameLayoutForMarkers(Document& document) final;
+    bool markerFrameClip(Document& document, bool& isSubframe, IntRect& clip) final;
+
     int offsetLeft(Element&) final;
     int offsetTop(Element&) final;
     int offsetWidth(Element&) final;

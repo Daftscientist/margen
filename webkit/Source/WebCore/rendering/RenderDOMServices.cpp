@@ -60,6 +60,11 @@
 #include "TreeScope.h"
 #include <wtf/NeverDestroyed.h>
 
+#include "RenderText.h"
+#include "RenderReplaced.h"
+#include "RenderedDocumentMarker.h"
+#include <wtf/text/TextStream.h>
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderDocumentExtension);
@@ -1227,6 +1232,88 @@ FloatPoint RenderDOMServices::localToAbsolute(const Node& node, const FloatPoint
 void registerRenderLayer()
 {
     DOMLayerRegistry::registerRenderLayer(RenderDOMServices::singleton());
+}
+
+
+bool RenderDOMServices::resizeObservationSizes(Element& element, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border)
+{
+    if (CheckedPtr box = element.renderBox()) {
+        if (box->isSkippedContent())
+            return false;
+        content = Style::adjustLayoutSizeForAbsoluteZoom(box->contentBoxSize(), *box);
+        logicalContent = Style::adjustLayoutSizeForAbsoluteZoom(box->contentBoxLogicalSize(), *box);
+        border = Style::adjustLayoutSizeForAbsoluteZoom(box->logicalSize(), *box);
+    }
+    return true;
+}
+
+LayoutPoint RenderDOMServices::resizeObservationLocation(Element& element)
+{
+    if (!element.isSVGElement()) {
+        if (CheckedPtr box = element.renderBox())
+            return LayoutPoint(box->paddingLeft(), box->paddingTop());
+    }
+    return { };
+}
+
+void RenderDOMServices::dumpResizeObservationTarget(TextStream& stream, Element& element)
+{
+    if (CheckedPtr box = element.renderBox())
+        stream.dumpProperty("target box"_s, box);
+}
+
+bool RenderDOMServices::isBlockRenderer(const Node& node)
+{
+    auto* renderer = dynamicDowncast<RenderElement>(node.renderer());
+    return renderer && renderer->style().display().isBlockType();
+}
+
+bool RenderDOMServices::isVisibleTextRenderer(const Node& node)
+{
+    auto* renderer = dynamicDowncast<RenderText>(node.renderer());
+    return renderer && renderer->style().visibility() == Visibility::Visible;
+}
+
+bool RenderDOMServices::isReplacedRenderer(const Node& node)
+{
+    return is<RenderReplaced>(node.renderer());
+}
+
+FloatRect RenderDOMServices::clippedOverflowRectForRepaint(const Node& node)
+{
+    if (CheckedPtr renderer = node.renderer())
+        return renderer->absoluteClippedOverflowRectForRepaint();
+    return { };
+}
+
+Vector<FloatRect> RenderDOMServices::markerRects(Node& node, const SimpleRange& range)
+{
+    ASSERT(!node.document().frameView() || !node.document().frameView()->needsLayout());
+    return boundingBoxes(RenderObject::absoluteTextQuads(range, RenderObject::BoundingRectBehavior::UseSelectionHeight));
+}
+
+void RenderDOMServices::updateMainFrameLayoutForMarkers(Document& document)
+{
+    RefPtr host = document.host();
+    RefPtr localMainFrame = host ? host->mainFrameDocument() : nullptr;
+    if (!localMainFrame)
+        return;
+    if (RefPtr mainFrameView = localMainFrame->frameView())
+        mainFrameView->host().updateLayoutAndStyleIfNeededRecursive();
+}
+
+bool RenderDOMServices::markerFrameClip(Document& document, bool& isSubframe, IntRect& clip)
+{
+    RefPtr frame = document.boundHost();
+    if (!frame)
+        return false;
+    RefPtr frameView = frame->frameView();
+    if (!frameView)
+        return false;
+    isSubframe = !frame->isMainFrame();
+    if (isSubframe)
+        clip = frameView->windowToContents(frameView->windowClipRect());
+    return true;
 }
 
 } // namespace WebCore
