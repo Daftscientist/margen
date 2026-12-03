@@ -5,6 +5,7 @@
 #include <WebCore/StyleAppearance.h>
 #include <WebCore/StyleDisplay.h>
 #include <WebCore/UnicodeBidi.h>
+#include <optional>
 
 namespace WebCore {
 
@@ -68,6 +69,10 @@ public:
     virtual bool isOverflowVisible(const Style::ComputedStyle&) const = 0;
     virtual bool isWidthAuto(const Style::ComputedStyle&) const = 0;                 // width().isAuto()
     virtual bool isWidthPercent(const Style::ComputedStyle&) const = 0;              // width().isPercent()
+
+    // P0b (H1): logicalWidth().tryFixed() resolved against usedZoomForLength() (SearchInputType::decorationWidth: the width of a
+    // search field's decoration buttons); nullopt when the logical width is not a fixed length.
+    virtual std::optional<float> fixedLogicalWidthResolvingZoom(const Style::ComputedStyle&) const = 0;
 
     // Popup menu styles (HTMLSelectElement, SearchInputType).
     // P0b (H1): a style of initial values (Style::ComputedStyle::create()), for DOM code that reads the style of a renderer and

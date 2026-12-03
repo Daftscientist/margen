@@ -363,6 +363,13 @@ bool StyleDOMServices::isVisibilityHidden(const Style::ComputedStyle& style) con
     return style.visibility() == Visibility::Hidden;
 }
 
+std::optional<float> StyleDOMServices::fixedLogicalWidthResolvingZoom(const Style::ComputedStyle& style) const
+{
+    if (auto fixedLogicalWidth = style.logicalWidth().tryFixed())
+        return fixedLogicalWidth->resolveZoom(style.usedZoomForLength());
+    return std::nullopt;
+}
+
 const Style::ComputedStyle& StyleDOMServices::defaultStyle() const
 {
     static NeverDestroyed<Style::ComputedStyle> defaultStyle { Style::ComputedStyle::create() };

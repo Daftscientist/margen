@@ -116,6 +116,7 @@ public:
     bool isUsedUserSelectNone(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isVisibilityHidden(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const Style::ComputedStyle& defaultStyle() const final { RELEASE_ASSERT_NOT_REACHED(); }
+    std::optional<float> fixedLogicalWidthResolvingZoom(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUserDragElement(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isTouchActionAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final { RELEASE_ASSERT_NOT_REACHED(); }
