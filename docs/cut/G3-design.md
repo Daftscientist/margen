@@ -574,3 +574,52 @@ Recorded by G3 N2 (branch `g3-n2`, 2026-12-02, base `269084c8`).
 
 `scripts/g3-gate.sh --report-only` (base `269084c8` -> N2): domtree 707 -> 637 seams (C1 169 -> 129, C2 39 -> 35, C3 143 -> 133, C4 178 -> 174, C6 20 -> 19, C8 96 -> 85), markdom 725 -> 639, svgdom 163 -> 163. Seams whose source symbol is in the N2 files: 65 -> 0 (`ContainerNode` 43, `MouseRelatedEvent` 5, `Node` 4, `CharacterData` 4, `ShadowRoot` 4, `EventDispatcher` 2, `EventPath` 2, `TreeScope` 1). `g3-dom-includes.py --report-only` over the 12 N2 `.cpp` files: 1306 -> 363 file/header violations (312 -> 94 distinct headers); what is left comes through `Document.h` (D1), `ContainerNodeInlines.h`/`NodeInlines.h` (deviation 1) and the page/loader data headers with owners. `g1-gate.sh --report-only`: 0 PAGE cuts, STOP 343/340/340/0, includes 0 violations (220 objects); `g2-gate.sh --report-only`: css 37 seams, resload 45 seams, includes `213/408 files; 16871 file/header violations; 336 distinct forbidden headers`, identical to the base. `check-quick.sh`: plumbing (G1 incl. the new `checkNodeLayer`, SV, IS, AN) PASS, ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
 
+
+## D2 deviations
+
+Recorded by G3 D2 (branch `g3-d2`, 2026-12-03, base `ba3a0508`; implemented by GPT-6.1 Sol (Codex), finished and verified on the merged tree by Claude Sonnet 5.5). The tree was merged with `origin/rust-workspace` (`0d72c668`, G4 P3/P4) and `origin/g3-d1` (D1 not yet landed). Both D1 and D2 declared `ElementNamespaceProvider::createNamespaceDocument` identically; the merge keeps one declaration.
+
+
+### What moved where
+
+All 17 D2 service implementation files were migrated. They contain 35 registry dispatch expressions, alongside renderer-handle repaint/skipped-state reads and the SVG resize query.
+
+- Markers use layout queries for selection-height text quads, replaced-renderer classification and overflow clipping. An abstract marker-frame context retains the host and frame view across the same layout update as before; subframe clipping is read after that update.
+- Resize observations keep the SVG guard in DOM with SVGLayoutBoxQuery::ResizeObservation, including the engaged-but-empty SVG box case. Box/logical-box sizes, padding offsets and diagnostic renderer output are render queries. Fragment search uses style facts and block/text-renderer queries.
+- Content visibility preserves its skipped-state guard before DOMAnimationLayer::contentVisibilityDidRevealSubtree; renderer skipped state and computed-style reads use existing handle/facts protocols. Find-reveal and view-transition type invalidation also use the DOM interfaces.
+- View-transition capture algorithms, paint-order traversal, snapshots and captured style storage live in rendering/RenderViewTransition.{h,cpp}. ViewTransition and transferred ViewTransitionParams own capture state through DocumentExtension. Lifecycle/API calls dispatch through DOMRenderLayer. Selector consumers receive ordered names and lightweight capture facts (class spans, old-image presence and new-element presence), without seeing snapshots or computed style. Frame processing obtains its timeline from AN's registered animation layer, never legacy document storage.
+- Constant-property values are owned and destroyed by style-owned ConstantPropertyStorage; DOM builds the same variable data and preserves invalidation timing. The null storage drops writes; reading a map of style values requires a style provider, like the existing null computed-style facts.
+- Namespace-provider operations preserve SVG document construction, visited-link hashing and script-element classification. The animation-specific quirk body lives in animation/DOMServiceQuirks.cpp; its DOM quirk predicate has external linkage.
+- The active image-overlay container query moved to render. Existing disabled IMAGE_ANALYSIS, DRAG_SUPPORT and iOS-only bodies retain their feature guards.
+
+No Document.* or DocumentInlines.h file changed. No header moved into dom/; the G1 decision checker reports 0 problems.
+
+### Commits and handoff
+
+P0b commits: 89019c81 (observer/marker and namespace services), 625bf720 (additive, alphabetically placed wiring; all new TUs are @no-unify), and d1fd42a3 (capture, storage and observer protocols).
+
+Mechanical caller handoff: c96e43d8.
+
+| Files | Owner |
+|---|---|
+| animation/WebAnimationUtilities.cpp | AN / G2 |
+| dom/IntersectionObserver.h | D2 API declaration |
+| rendering/RenderLayerCompositor.cpp | G5 render |
+| rendering/updating/RenderTreeUpdaterViewTransition.cpp, style/StyleTreeResolver.cpp | G4 compose |
+| style/ElementRuleCollector.cpp | G4 style |
+| style/selectors/SelectorChecker.cpp | D3 |
+| Source/Margen/g1_plumbing.cpp | lead / P0 plumbing |
+
+The two render consumers include the defining capture-state header. Other consumers use DOM capture facts. Plumbing additions check actual migrated callers against native resize and marker geometry, observe intersection records, and exercise capture, transferred-state ownership, activation and frame completion. Existing plumbing assertions were not removed or weakened.
+
+### D2: transitional paths left (D15)
+
+No duplicate active D2 animation, geometry, capture or constant-property implementation remains in DOM. Render-only accessors on ViewTransition remain declared for existing render consumers, with bodies in the render TU. D1 owns moving the document's active-transition and content-visibility slots; D2 does not edit document storage. The existing N2 renderer-accessor transition and ED rendered-text helpers remain their owners' work.
+
+Per-TU include dependencies that remain in D2 come through shared headers (Document, N2 node inlines, ED text/selection helpers, and earlier-gate value/resource headers). They are reported without an allowlist or gate change. Disabled-feature code is unchanged in behavior.
+
+- `dom/ViewTransition.cpp:649` (the AN transitional list): `protect(document())->timeline()` is gone from dom. The frame step lives in `rendering/RenderViewTransition.cpp` and reads the timeline through `DOMLayerRegistry::animation().timeline(document)`, so it follows D1's extension slot and never a second copy.
+
+### D2: evidence
+
+Merged tree (base + G4 P3/P4 + g3-d1 + D2), `scripts/g3-gate.sh --report-only` (D2 baseline on `ba3a0508` in brackets): domtree 439 seams [636], markdom 439 [638], svgdom 163 [163]. Seams whose source symbol is in D2 files: 0 [7 / 7 / 0]; the reduction beyond D2's own seams comes from D1. `g3-dom-includes.py --report-only` over the 17 D2 sources: 395 file/header violations, 104 distinct headers [1558, 303]. `g1-gate.sh`: 225 lower-layer objects, 0 violations [221, 0]. `g2-gate.sh`: includes 17995 violations / 361 headers [17259 / 355]; every header added since the baseline (`dom/PseudoElementIdentifier.h`, `dom/StyleInvalidationClient.h`, `style/StyleRenderFactsProvider.h`, `style/StyleRenderInputs.h`, `style/StyleResolutionSession.h`, `style/StyleAnchorInputs.h`, `rendering/anchors/G4AnchorScrollSnapshots.h`) comes from G4 P3/P4 and D1, none from D2 files. `g1-include-entries.py --check-decisions`: 0 problems. Six-target build plus `margen_g1_plumbing`, `margen_g3_an_plumbing`, `margen_g4_p3_plumbing`, `margen_g4_p4_plumbing`: exit 0. `check-quick.sh`: all plumbing PASS (G1 including D2 DOM services and D1, SV, AN, G4 P3, G4 P4), ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
