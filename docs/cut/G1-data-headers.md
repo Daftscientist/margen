@@ -562,3 +562,10 @@ Lead decision (2026-12-02, PR #30 review finding 2; later reassigned to **G2 R**
 Rows of the loader section: G2 R moves the `loader/` entries (steps 1 and 5, decision O2), so they carry owner "G2 R". The Z1 section's five resload headers (the last five rows) also have their Z1 decision rows in the Decisions tables above.
 
 Removed as dead (no file matches): `page/Settings.h` (the file is generated into `DerivedSources/`, which the gate never classifies) and `loader/cache/CachedResourceClientCountedSet.h` (no longer in the tree).
+
+## G3 D1 contracts moved down
+
+| Header | Decision | Reason | Includes | Scope | Owner | Target crate | Uses | New path |
+|---|---|---|---|---|---|---|---|---|
+| `style/StyleEnvironment.h` | allow-interface | Pure abstract environment queried by Document and style; no implementation. | lower data and WTF | no runtime | G3 D1 | domtree: `dom/` | Document | `dom/StyleEnvironment.h` |
+| `style/PseudoElementIdentifier.h` | allow-data | Pseudo-element key and hash traits used in DOM declarations. | enum data and WTF | no runtime | G3 D1 | domtree: `dom/` | Document, Element | `dom/PseudoElementIdentifier.h` |

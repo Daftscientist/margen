@@ -3,17 +3,11 @@
 #pragma once
 
 #include <WebCore/DOMRenderLayer.h>
-#include <WebCore/DocumentExtension.h>
+#include "RenderDocumentExtension.h"
 #include <WebCore/DocumentLayoutQueries.h>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
-
-// G3 D2/C6: the render extension of a document. D1 moves the members that belong to the render layer
-// (RenderView, the pending render tree update) into it; until then it has no state.
-class RenderDocumentExtension final : public DocumentExtension {
-    WTF_MAKE_TZONE_ALLOCATED(RenderDocumentExtension);
-};
 
 // G3 D1/D9/D10: the render layer as the DOM sees it. One object implements the layer, the layout queries and
 // (through RenderTheme::singleton()) hands out the form-control theme. The layout query bodies are the bodies
@@ -35,6 +29,10 @@ public:
     void tearDownRenderersForShadowRootInsertion(Element&) final;
     void tearDownRenderersAfterSlotChange(Element& host) final;
     void tearDownRenderer(Text&) final;
+
+    void resetImageLoaderAnimation(Element&) final;
+    void updateImageLoaderRenderer(Element&, CachedImage*, bool imageComplete) final;
+    bool imageLoaderContentIsVisible(const Element&) final;
 
     // DocumentLayoutQueries.
     int offsetLeft(Element&) final;

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 // Internal G3 AN check: the animation layer (DocumentAnimationLayer) and the document and element animation
-// extensions behave as the Document, Element and ShadowRoot code they replace. The legacy accessors serve as the
-// parity oracle until D1 and N1 switch the callers. Build and run margen_g3_an_plumbing.
+// extensions preserve timing, ownership and query behavior through the installed production document resolvers.
+// Independent timing and geometry paths remain parity oracles. Build and run margen_g3_an_plumbing.
 
 #include "config.h"
 #include "margen/margen.h"
@@ -13,6 +13,7 @@
 #include "DOMLayerRegistry.h"
 #include "Document.h"
 #include "DocumentAnimationExtension.h"
+#include "DocumentExtension.h"
 #include "DocumentInlines.h"
 #include "DocumentTimeline.h"
 #include "AnimationTimelinesController.h"
@@ -72,14 +73,10 @@ static Document* documentForURL(const char* url)
     return result;
 }
 
-// The document and element resolvers are installed once, at the end: they redirect every operation to extensions
-// this check owns.
-static DocumentAnimationExtension* resolvedDocumentExtension;
-static Document* resolvedDocument;
+// Document resolvers are installed by production registration. The final element fixture redirects only
+// element lookups to verify that an absent installed slot never falls back to another store.
 static ElementAnimationExtension* resolvedElementExtension;
 static const Element* resolvedElement;
-static std::unique_ptr<DocumentExtension> lazyDocumentExtension;
-static unsigned documentEnsures;
 
 // Observe the actual virtual timing notifications without adding test hooks to production code.
 class TimingProbeTimeline final : public AnimationTimeline {
@@ -277,7 +274,7 @@ int main()
     CHECK(aAnimations[0]->playState() == layerPlayState);
     CHECK(relevantAnimationCount(*b) == 1 && relevantAnimationCount(*box) == 1);
 
-    // Exercise the no-resolver teardown on a throwaway document and its real controller.
+    // Exercise teardown through the installed resolver on a throwaway document and its real controller.
     auto throwaway = engine->createPage("g3-an-detach", 100, 100);
     CHECK(throwaway && throwaway->loadHTML("<div>detach</div>", "http://app.test/g3-an-detach"));
     RefPtr throwawayDocument = documentForURL("http://app.test/g3-an-detach");
@@ -287,7 +284,7 @@ int main()
     CHECK(throwawayDocument->timelinesController());
     layer.detachFromDocument(*throwawayDocument);
     CHECK(!throwawayTimeline->document());
-    CHECK(throwawayDocument->existingTimeline() == throwawayTimeline.ptr()); // Document still owns release.
+    CHECK(!throwawayDocument->existingTimeline()); // The owning slot releases after controller detach.
     throwaway = nullptr;
 
     // Top layer: the backdrops animations are cancelled by cancelBackdropAnimations, the elements own are not.
@@ -329,36 +326,30 @@ int main()
     CHECK(plain.keyframeEffectStack());
     elementExtensionBase = nullptr;
 
-    // With resolvers installed (D1, N1) the operations use the extensions instead of the Document and Element
-    // members. The document and the element resolve to extensions of this check; everything else is unchanged.
-    DocumentAnimationExtension::setResolvers([](Document& resolving) -> DocumentAnimationExtension* {
-        return &resolving == resolvedDocument ? resolvedDocumentExtension : nullptr;
-    }, [](Document& resolving) -> DocumentAnimationExtension* {
-        CHECK(&resolving == resolvedDocument);
-        ++documentEnsures;
-        if (!resolvedDocumentExtension) {
-            lazyDocumentExtension = DocumentAnimationLayer::singleton().createDocumentExtension(resolving);
-            resolvedDocumentExtension = static_cast<DocumentAnimationExtension*>(lazyDocumentExtension.get());
-        }
-        return resolvedDocumentExtension;
-    });
+    // Production document resolvers share Document's stored slot. The element resolver below deliberately
+    // hides existing slots to check its separate non-creating contract.
     ElementAnimationExtension::setResolver([](const Element& resolving) -> ElementAnimationExtension* {
         return &resolving == resolvedElement ? resolvedElementExtension : nullptr;
     });
-    resolvedDocument = document.get();
-    // Installed resolvers, no slot: queries see null even though Document has legacy state.
-    CHECK(document->existingTimeline() && document->timelinesController() && document->styleOriginatedTimelinesController());
-    CHECK(!DocumentAnimationExtension::existingTimeline(*document));
-    CHECK(!DocumentAnimationExtension::timelinesController(*document));
-    CHECK(!DocumentAnimationExtension::styleOriginatedTimelinesController(*document));
-    layer.documentDidResolveStyle(*document);
-    layer.detachFromDocument(*document);
-    CHECK(document->existingTimeline()->document() == document.get());
-    CHECK(!documentEnsures);
-    // The ensuring operation creates a missing slot and the constructor registers with THAT slot's controller.
-    RefPtr lazyTimeline = layer.timeline(*document);
-    CHECK(lazyDocumentExtension && documentEnsures);
-    auto* lazyExtension = resolvedDocumentExtension;
+    // Installed production resolvers use only Document slots, including on an absent-slot query.
+    // The fixture is a loaded page with a window: suspending a controller reads the live clock through the
+    // document window services, which a bare Document::create document lacks. No animation was ever requested
+    // on it, so its slot is absent until the ensuring operation below creates it.
+    auto lazyPage = engine->createPage("g3-an-lazy", 100, 100);
+    CHECK(lazyPage && lazyPage->loadHTML("<div>lazy</div>", "http://app.test/g3-an-lazy"));
+    RefPtr lazyDocumentPtr = documentForURL("http://app.test/g3-an-lazy");
+    CHECK(lazyDocumentPtr);
+    Ref lazyDocument = lazyDocumentPtr.releaseNonNull();
+    CHECK(!lazyDocument->extension(DocumentExtensionSlot::Animation));
+    CHECK(!DocumentAnimationExtension::existingTimeline(lazyDocument));
+    CHECK(!DocumentAnimationExtension::timelinesController(lazyDocument));
+    CHECK(!DocumentAnimationExtension::styleOriginatedTimelinesController(lazyDocument));
+    layer.documentDidResolveStyle(lazyDocument);
+    layer.detachFromDocument(lazyDocument);
+    CHECK(!lazyDocument->extension(DocumentExtensionSlot::Animation));
+    RefPtr lazyTimeline = layer.timeline(lazyDocument);
+    auto* lazyExtension = static_cast<DocumentAnimationExtension*>(lazyDocument->extension(DocumentExtensionSlot::Animation));
+    CHECK(lazyExtension);
     auto* lazyController = lazyExtension->timelinesController();
     CHECK(lazyController);
     CHECK(static_cast<AnimationTimeline&>(*lazyTimeline).controller() == lazyController);
@@ -366,14 +357,18 @@ int main()
     CHECK(lazyTimeline->animationsAreSuspended());
     lazyController->resumeAnimations();
     CHECK(!lazyTimeline->animationsAreSuspended());
-    layer.detachFromDocument(*document);
+    layer.detachFromDocument(lazyDocument);
     CHECK(!lazyTimeline->document());
-    lazyDocumentExtension = nullptr;
+    CHECK(!lazyExtension->existingTimeline());
     lazyTimeline = nullptr;
-    resolvedDocumentExtension = extension;
+
+    // Put the suspension oracle in a second real document controller.
+    outsideAnimations[0]->setTimeline(&lazyDocument->timeline());
+    extension = static_cast<DocumentAnimationExtension*>(document->extension(DocumentExtensionSlot::Animation));
+    CHECK(extension && extension != extensionBase.get());
     auto& timeline = DocumentAnimationExtension::timeline(*document);
     CHECK(extension->existingTimeline() == &timeline);
-    CHECK(&timeline != document->existingTimeline());
+    CHECK(&timeline == document->existingTimeline());
     CHECK(&extension->timeline() == &timeline);
     auto& controller = DocumentAnimationExtension::ensureTimelinesController(*document);
     CHECK(extension->timelinesController() == &controller);
@@ -383,7 +378,7 @@ int main()
     CHECK(!outsideAnimations[0]->isSuspended());
     controller.suspendAnimations();
     CHECK(boxAnimations[0]->isSuspended()); // Traversal proves timeline registration, not just controller lookup.
-    CHECK(!outsideAnimations[0]->isSuspended()); // The legacy oracle's timeline is in a different controller.
+    CHECK(!outsideAnimations[0]->isSuspended()); // The independent oracle's timeline is in a different document controller.
     controller.resumeAnimations();
     CHECK(!boxAnimations[0]->isSuspended());
     auto& styleController = DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(*document);
@@ -394,8 +389,8 @@ int main()
     CHECK(DocumentAnimationExtension::timelinesController(*document) == &controller);
     CHECK(DocumentAnimationExtension::styleOriginatedTimelinesController(*document) == &styleController);
     checkStyleResolution(layer, *document, styleController, namedAnimation);
-    // Document::timeline() is still Document's own timeline; the extension's is a separate object until D1 moves it.
-    CHECK(&document->timeline() != &timeline);
+    // Every public accessor and layer operation shares the stored extension.
+    CHECK(&document->timeline() == &timeline);
 
     resolvedElement = box.get();
     resolvedElementExtension = static_cast<ElementAnimationExtension*>(layer.createElementExtension(*box).release());
@@ -429,10 +424,10 @@ int main()
     CHECK(!weakTimeline);
     CHECK(!extension->existingTimeline());
     CHECK(extension->timelinesController() == &controller);
-    // Detach the legacy oracle while the resolver fixture is still alive. D1 removes this second storage.
-    document->timelinesController()->detachFromDocument();
-    resolvedDocument = nullptr;
-    resolvedDocumentExtension = nullptr;
+    CHECK(document->extension(DocumentExtensionSlot::Animation) == extension);
+    CHECK(!document->existingTimeline());
+    layer.detachFromDocument(lazyDocument);
+    lazyDocument->stopActiveDOMObjects();
 
     std::fprintf(stdout, "g3-an plumbing OK\n");
     return 0;
