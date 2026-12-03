@@ -11,6 +11,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ResizeObserverOptions.h
     dom/ResizeObserverSize.h
     page/svgimage/SVGImageClients.h
+    rendering/RenderDocumentExtension.h
     rendering/ScrollAnchoringController.h
 
     accessibility/AXObjectCacheDocument.h
@@ -32,6 +33,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/LocalFrameServices.h
 
     loader/cache/ResourceRequester.h
+    style/StyleDocumentExtension.h
     style/StyleEnvironment.h
     dom/DocumentHost.h
     dom/DocumentLoadFacts.h
