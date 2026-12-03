@@ -49,16 +49,16 @@ class HTMLImageElement;
 class HTMLLabelElement;
 class HTMLMapElement;
 class LayoutPoint;
-class LegacyRenderSVGResourceContainer;
 class IdTargetObserverRegistry;
 class Node;
 class QualifiedName;
 class RadioButtonGroups;
-class SVGElement;
 class ShadowRoot;
+class TreeScopeExtension;
 class TreeScopeOrderedMap;
+class TreeScopeStyleSheets;
+enum class TreeScopeExtensionSlot : uint8_t; // dom/DocumentExtension.h; not included here: every header of TreeScope.h reaches the css model files
 class WeakPtrImplWithEventTargetData;
-struct SVGResourcesMap;
 template<typename> class ExceptionOr;
 
 class TreeScope : public NoVirtualDestructorBase {
@@ -137,18 +137,16 @@ public:
     std::span<const Ref<CSSStyleSheet>> NODELETE adoptedStyleSheets() const;
     ExceptionOr<void> setAdoptedStyleSheets(Vector<Ref<CSSStyleSheet>>&&);
 
-    void addSVGResource(const AtomString& id, LegacyRenderSVGResourceContainer&);
-    void removeSVGResource(const AtomString& id, LegacyRenderSVGResourceContainer&);
-    LegacyRenderSVGResourceContainer* lookupLegacySVGResoureById(const AtomString& id) const;
+    // G3 D7: the stylesheet collection that owns this scope (a shadow root's own, or the document's through the style layer).
+    // Style::Scope::forNode(node) is node.treeScope().styleSheets().
+    TreeScopeStyleSheets& styleSheets();
 
-    void addPendingSVGResource(const AtomString& id, SVGElement&);
-    bool isIdOfPendingSVGResource(const AtomString& id) const;
-    bool isPendingSVGResource(SVGElement&, const AtomString& id) const;
-    void clearHasPendingSVGResourcesIfPossible(SVGElement&);
-    void removeElementFromPendingSVGResources(SVGElement&);
-    WeakHashSet<SVGElement, WeakPtrImplWithEventTargetData> removePendingSVGResource(const AtomString&);
-    void markPendingSVGResourcesForRemoval(const AtomString&);
-    RefPtr<SVGElement> takeElementFromPendingSVGResourcesForRemovalMap(const AtomString&);
+    // G3 D2/D11: the SVG resources of this scope (the pending-resource bookkeeping and the legacy resource containers that
+    // TreeScope owned as SVGResourcesMap before G3) are the tree-scope extension of the SVG namespace, created on first use
+    // by its provider. extension() is null while no SVG code has asked for it. The SVG layer's accessor is
+    // svgTreeScopeExtension() in svg/SVGDOMNamespace.h.
+    TreeScopeExtension* extension(TreeScopeExtensionSlot slot) const { return m_extensions[std::to_underlying(slot)].get(); }
+    TreeScopeExtension& ensureExtension(TreeScopeExtensionSlot) const;
 
     // FIXME: Add a ThreadSafetyAnalysis annotated Lock subclass that allows for asserted reads from the mutator
     static ALWAYS_INLINE Lock& treeScopeMutationLock();
@@ -167,9 +165,6 @@ private:
     IdTargetObserverRegistry& ensureIdTargetObserverRegistry();
     CSSStyleSheetObservableArray& ensureAdoptedStyleSheets();
 
-    SVGResourcesMap& svgResourcesMap() const;
-    bool isElementWithPendingSVGResources(SVGElement&) const;
-
     const CheckedRef<ContainerNode> m_rootNode;
     std::reference_wrapper<Document> m_documentScope;
     TreeScope* m_parentTreeScope;
@@ -187,7 +182,7 @@ private:
     std::unique_ptr<RadioButtonGroups> m_radioButtonGroups;
     RefPtr<CSSStyleSheetObservableArray> m_adoptedStyleSheets;
 
-    std::unique_ptr<SVGResourcesMap> m_svgResourcesMap;
+    std::array<std::unique_ptr<TreeScopeExtension>, 1> m_extensions; // one slot per TreeScopeExtensionSlot (checked in TreeScope.cpp)
 };
 
 TreeScope* NODELETE commonTreeScope(Node*, Node*);

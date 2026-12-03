@@ -9,6 +9,7 @@
 #include "ElementAnimationRareData.h"
 #include "GetAnimationsOptions.h"
 #include "KeyframeEffectStack.h"
+#include "ShadowRoot.h"
 #include "StyleComputedStyle.h"
 #include "WebAnimation.h"
 #include "WebAnimationTypes.h"
@@ -186,6 +187,13 @@ bool Element::hasPendingKeyframesUpdate(const std::optional<Style::PseudoElement
 Vector<Ref<WebAnimation>> Element::getAnimations(const std::optional<GetAnimationsOptions>& options)
 {
     return DOMLayerRegistry::animation().getAnimations(*this, options);
+}
+
+// G3 N2 (D12): ShadowRoot::getAnimations() is the layer's operation for the same reason (the complete animation types for its
+// return value); the body is the document's matching animations whose target is contained in the shadow root.
+Vector<Ref<WebAnimation>> ShadowRoot::getAnimations()
+{
+    return DOMLayerRegistry::animation().getAnimations(*this);
 }
 
 } // namespace WebCore

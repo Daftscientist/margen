@@ -27,6 +27,7 @@
 #include "RenderObjectInlines.h"
 #include "RenderSVGModelObjectInlines.h"
 #include "RenderSVGRoot.h"
+#include "SVGDOMNamespace.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGResourceElementClient.h"
 #include "SVGVisitedElementTracking.h"
@@ -102,18 +103,18 @@ static inline void notifyResourceChanged(SVGElement& element)
 void RenderSVGResourceContainer::registerResource()
 {
     Ref treeScope = this->treeScopeForSVGReferences();
-    if (!treeScope->isIdOfPendingSVGResource(m_id))
+    if (!svgTreeScopeExtension(treeScope).isIdOfPendingSVGResource(m_id))
         return;
 
     bool needsRepaintAllClients = false;
-    auto elements = copyToVectorOf<Ref<SVGElement>>(treeScope->removePendingSVGResource(m_id));
+    auto elements = copyToVectorOf<Ref<SVGElement>>(svgTreeScopeExtension(treeScope).removePendingSVGResource(m_id));
     for (auto& element : elements) {
         ASSERT(element->hasPendingResources());
         if (CheckedPtr clientRenderer = element->renderer()) {
             Ref svgElement = this->element();
             needsRepaintAllClients |= clientRenderer->addReferencedSVGResourceIfNeeded(svgElement.get(), m_id);
         }
-        treeScope->clearHasPendingSVGResourcesIfPossible(element);
+        svgTreeScopeExtension(treeScope).clearHasPendingSVGResourcesIfPossible(element);
         notifyResourceChanged(element.get());
     }
     // If we were appended after the render tree was created and we had pending clients then repaint them.

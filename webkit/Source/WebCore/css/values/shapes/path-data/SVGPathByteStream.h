@@ -20,11 +20,15 @@
 
 #pragma once
 
+#include <wtf/DataRef.h>
 #include <WebCore/Path.h>
 #include <WebCore/SVGPathUtilities.h>
-#include <WebCore/SVGPropertyTraits.h>
+#include <wtf/NeverDestroyed.h>
+#include <wtf/TZoneMalloc.h>
+#include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/Vector.h>
 #include <wtf/WeakPtr.h>
+#include <wtf/text/StringView.h>
 
 namespace WebCore {
 class SVGPathByteStream;

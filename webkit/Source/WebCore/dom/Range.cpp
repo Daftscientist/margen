@@ -29,7 +29,10 @@
 #include "Comment.h"
 #include "ContainerNodeInlines.h"
 #include "DOMRect.h"
+#include "DOMLayerRegistry.h"
 #include "DOMRectList.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "DocumentFragment.h"
 #include "DocumentType.h"
 #include "ElementInlines.h"
@@ -1085,7 +1088,7 @@ ExceptionOr<void> Range::expand(const String& unit)
 Ref<DOMRectList> Range::getClientRects() const
 {
     protect(startContainer().document())->updateLayout();
-    return DOMRectList::create(RenderObject::clientBorderAndTextRects(makeSimpleRange(*this)));
+    return DOMLayerRegistry::render().layoutQueries(startContainer().document()).clientRects(*this);
 }
 
 Ref<DOMRect> Range::getBoundingClientRect() const
@@ -1096,7 +1099,7 @@ Ref<DOMRect> Range::getBoundingClientRect() const
 Ref<DOMRect> Range::boundingClientRect(const SimpleRange& simpleRange)
 {
     protect(simpleRange.startContainer().document())->updateLayout();
-    return DOMRect::create(unionRectIgnoringZeroRects(RenderObject::clientBorderAndTextRects(simpleRange)));
+    return DOMLayerRegistry::render().layoutQueries(simpleRange.startContainer().document()).boundingClientRect(simpleRange);
 }
 
 static void setBothEndpoints(Range& range, const SimpleRange& value)

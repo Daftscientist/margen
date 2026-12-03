@@ -31,7 +31,6 @@
 #include <WebCore/Element.h>
 #include <WebCore/ShadowRootMode.h>
 #include <WebCore/SlotAssignmentMode.h>
-#include <WebCore/StyleScopeOrdinal.h>
 #include <WebCore/TreeScope.h>
 #include <wtf/HashMap.h>
 
@@ -79,7 +78,10 @@ public:
     using TreeScope::getElementById;
     using TreeScope::rootNode;
 
-    Style::Scope& styleScope() { return *m_styleScope; }
+    // G3 D7: the stylesheet collection, created by the style layer (DOMStyleLayer::createShadowRootStyleSheets).
+    TreeScopeStyleSheets& styleSheetCollection() { return *m_styleSheets; }
+    // The style layer's own type; defined in style/StyleScope.h (the G1 D10 technique).
+    inline Style::Scope& styleScope();
     StyleSheetList& styleSheets();
 
     bool delegatesFocus() const { return m_delegatesFocus; }
@@ -178,7 +180,7 @@ private:
     WeakPtr<Element, WeakPtrImplWithEventTargetData> m_host;
     RefPtr<StyleSheetList> m_styleSheetList;
 
-    std::unique_ptr<Style::Scope> m_styleScope;
+    std::unique_ptr<TreeScopeStyleSheets> m_styleSheets;
     std::unique_ptr<SlotAssignment> m_slotAssignment;
     mutable std::optional<PartMappings> m_partMappings;
 

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "DocumentExtension.h"
+#include "TreeScope.h"
 #include <wtf/RobinHoodHashMap.h>
 #include <wtf/WeakPtr.h>
 #include <wtf/TZoneMalloc.h>
@@ -53,5 +54,12 @@ private:
     MemoryCompactRobinHoodHashMap<AtomString, WeakSVGElementSet> m_pendingResourcesForRemoval;
     MemoryCompactRobinHoodHashMap<AtomString, SingleThreadWeakPtr<LegacyRenderSVGResourceContainer>> m_legacyResources;
 };
+
+// The SVG extension of a tree scope, created on first use by the SVG namespace provider (what TreeScope::svgResourcesMap() did
+// for the TreeScope members it replaces: addSVGResource, addPendingSVGResource, lookupLegacySVGResoureById, ...).
+inline SVGTreeScopeExtension& svgTreeScopeExtension(const TreeScope& treeScope)
+{
+    return static_cast<SVGTreeScopeExtension&>(treeScope.ensureExtension(TreeScopeExtensionSlot::SVG));
+}
 
 } // namespace WebCore

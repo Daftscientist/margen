@@ -25,6 +25,7 @@
  */
 
 #include "config.h"
+#include "SVGDOMNamespace.h"
 #include "SVGUseElement.h"
 
 #include "AbortSignal.h"
@@ -293,7 +294,7 @@ void SVGUseElement::updateUserAgentShadowTree()
     AtomString targetID;
     RefPtr target = findTarget(&targetID);
     if (!target) {
-        treeScopeForSVGReferences().addPendingSVGResource(targetID, *this);
+        svgTreeScopeExtension(treeScopeForSVGReferences()).addPendingSVGResource(targetID, *this);
         return;
     }
 

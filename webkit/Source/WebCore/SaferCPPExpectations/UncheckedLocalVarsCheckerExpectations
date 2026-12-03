@@ -6,7 +6,7 @@ accessibility/AccessibilityScrollView.cpp
 [ iOS ] accessibility/cocoa/AXTextMarkerCocoa.mm
 [ iOS ] accessibility/ios/AccessibilityObjectIOS.mm
 [ iOS ] accessibility/ios/WebAccessibilityObjectWrapperIOS.mm
-css/SelectorChecker.cpp
+style/selectors/SelectorChecker.cpp
 dom/ContainerNode.cpp
 dom/Document.cpp
 dom/DocumentFragment.cpp

@@ -17,7 +17,7 @@ JOBS="${JOBS:-3}" scripts/build.sh margen_smoke margen_render margen_reftest mar
 # margen_g1_plumbing, the G3 animation layer in margen_g3_an_plumbing. D1, N1 and Z switch paths these cover.
 echo "== plumbing"
 JOBS="${JOBS:-3}" scripts/build.sh margen_g1_plumbing margen_g3_an_plumbing 2>&1 | tail -1
-"${BUILD_DIR:-build/htmlcss}/bin/margen_g1_plumbing" | tail -3
+"${BUILD_DIR:-build/htmlcss}/bin/margen_g1_plumbing" | grep -E "PASS|FAIL"
 "${BUILD_DIR:-build/htmlcss}/bin/margen_g3_an_plumbing" | tail -1
 
 # G1 closing step Z (Z-D): the layer include gate is a required step. It reads Ninja's dependency records of the
