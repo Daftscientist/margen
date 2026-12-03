@@ -1803,6 +1803,11 @@ std::unique_ptr<Style::ComputedStyle> Document::styleForElementIgnoringPendingSt
 {
     return std::unique_ptr<Style::ComputedStyle>(DOMLayerRegistry::style().updateDriver(*this).styleForElementIgnoringPendingStylesheets(element, parentStyle, pseudo).release());
 }
+void Document::updateRenderTree(std::unique_ptr<Style::Update> update)
+{
+    DOMLayerRegistry::style().updateDriver(*this).updateRenderTree(WTF::move(update));
+}
+
 void registerDocumentUpdateDriver()
 {
     StyleDOMServices::singleton().setUpdateDriverProvider([](Document& document) -> DocumentUpdateDriver& {
