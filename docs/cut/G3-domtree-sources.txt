@@ -386,6 +386,7 @@ dom/ProgressEvent.cpp
 dom/ProgressEvent.h
 dom/PseudoElement.cpp
 dom/PseudoElement.h
+dom/PseudoElementIdentifier.h
 dom/Quirks.cpp
 dom/Quirks.h
 dom/QuirksData.h
@@ -461,6 +462,7 @@ dom/StringCallback.cpp
 dom/StringCallback.h
 dom/StyleChangeInvalidation.cpp
 dom/StyleChangeInvalidation.h
+dom/StyleEnvironment.h
 dom/StyleInvalidationClient.h
 dom/StyleValidity.h
 dom/StyledElement.cpp

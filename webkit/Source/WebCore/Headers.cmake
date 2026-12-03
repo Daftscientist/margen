@@ -34,7 +34,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     loader/cache/ResourceRequester.h
     style/StyleDocumentExtension.h
-    style/StyleEnvironment.h
+    dom/StyleEnvironment.h
     dom/DocumentHost.h
     dom/DocumentLoadFacts.h
     dom/DocumentUIClient.h
@@ -1949,7 +1949,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     style/AnchorPositionEvaluator.h
-    style/PseudoElementIdentifier.h
+    dom/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
     style/ScopedName.h
     style/StyleAnchorInputs.h
