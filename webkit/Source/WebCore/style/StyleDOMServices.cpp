@@ -3,6 +3,7 @@
 
 #include "config.h"
 #include "StyleDOMServices.h"
+#include "StyleSVGDOMServices.h"
 
 #include "CSSFontSelector.h"
 #include "DOMLayerRegistry.h"
@@ -252,6 +253,12 @@ void StyleDOMServices::destroyComputedStyle(Style::ComputedStyle* style)
 RefPtr<FontSelector> StyleDOMServices::createFontSelector(Document& document)
 {
     return CSSFontSelector::create(document);
+}
+
+// G3 SV2 (P0b): the SVG style reads and services live in style/StyleSVGDOMServices.cpp.
+DOMSVGStyleLayer& StyleDOMServices::svg()
+{
+    return StyleSVGDOMServices::singleton();
 }
 
 DocumentUpdateDriver& StyleDOMServices::updateDriver(Document& document)

@@ -22,6 +22,19 @@ enum class ElementRendererUpdate : uint8_t {
     TopLayerWillChange,     // RenderElement::establishesTopLayerWillChange()
     TopLayerDidChange,      // RenderElement::establishesTopLayerDidChange()
     ImageOverlay,           // image overlay renderer refresh (dom/ImageOverlay.cpp, D2)
+    // G3 SV2 (P0b): SVG element -> renderer notifications, delivered to the element's own renderer unless noted
+    // (rendering/svg/RenderSVGDOMUpdates.cpp; each keeps the renderer-type guard of the call it replaces).
+    SVGRepaintClientsOfReferencedResources,        // RenderElement::repaintClientsOfReferencedSVGResources() (layer based clipPath)
+    SVGInvalidateMarker,                           // RenderSVGResourceMarker::invalidateMarker()
+    SVGInvalidateFilter,                           // RenderSVGResourceFilter::invalidateFilter()
+    SVGInvalidatePattern,                          // RenderSVGResourcePattern::invalidatePattern()
+    SVGDirtyVisibleContentStatus,                  // RenderLayer::dirtyVisibleContentStatus() of a renderer inside a hidden container
+    SVGInvalidateResourceImageBuffers,             // mask and pattern of the enclosing hidden or resource container
+    SVGMarkFilterEffectForRebuild,                 // (Legacy)RenderSVGResourceFilterPrimitive::markFilterEffectForRebuild()
+    SVGMarkForLayoutAndParentResourceInvalidation, // LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(renderer)
+    SVGTextPositioningValuesChanged,               // RenderSVGText::locateRenderSVGTextAncestor(renderer)->setNeedsPositioningValuesUpdate()
+    SVGResourceContainerIdChanged,                 // (Legacy)RenderSVGResourceContainer::idChanged()
+    SVGMarkAllClientsForRepaint,                   // (Legacy)RenderSVGResourceContainer::markAllClientsForRepaint()
 };
 
 } // namespace WebCore

@@ -55,6 +55,7 @@ public:
     void destroyComputedStyle(Style::ComputedStyle*) final;
     RefPtr<FontSelector> createFontSelector(Document&) final;
     DocumentUpdateDriver& updateDriver(Document&) final;
+    DOMSVGStyleLayer& svg() final;
 
     // ComputedStyleFacts.
     Style::Display display(const Style::ComputedStyle&) const final;

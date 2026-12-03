@@ -1,3 +1,39 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #pragma once
+
+#include "DOMSVGLayers.h"
+#include "ElementRendererUpdate.h"
+#include <wtf/TZoneMalloc.h>
+
+namespace WebCore {
+
+class RenderElement;
+
+// G3 SV2 (P0b): the render-layer side of svgdom. The bodies are the SVG element -> renderer calls that lived in svg/*.cpp,
+// moved unchanged with their renderer-type guards (design D3/C4b).
+class RenderSVGDOMUpdates final : public DOMSVGRenderLayer {
+    WTF_MAKE_TZONE_ALLOCATED(RenderSVGDOMUpdates);
+public:
+    static RenderSVGDOMUpdates& singleton();
+
+    bool invalidateMaskResource(Element&) final;
+    bool markFilterEffectForRepaint(Element&, FilterEffect*) final;
+    void setImageResourceCachedImage(Element&, CachedImage*) final;
+    ImageViewportChange imageViewportAttributeChanged(Element&) final;
+    std::optional<float> shapeTotalLength(const Element&) final;
+    std::optional<FloatPoint> shapePointAtLength(const Element&, float distance) final;
+    std::optional<bool> shapeIsPointInFill(const Element&, const FloatPoint&) final;
+    std::optional<bool> shapeIsPointInStroke(const Element&, const FloatPoint&) final;
+    CSSTransformInfo cssTransformInfo(const Element&) final;
+    AffineTransform cssTransform(const Element&) final;
+    FloatPoint cssTransformOrigin(const Element&) final;
+    void renderElementToImageBuffer(Element& target, const GraphicsContext& destination, const Function<void(RefPtr<ImageBuffer>&&, const FloatRect&)>& completion) final;
+
+    RenderSVGDOMUpdates() = default; // public for NeverDestroyed; use singleton()
+};
+
+// RenderElement::elementStateDidChange() forwards the ElementRendererUpdate::SVG* values here. False: not an SVG value.
+bool dispatchSVGElementStateDidChange(RenderElement&, ElementRendererUpdate);
+
+} // namespace WebCore

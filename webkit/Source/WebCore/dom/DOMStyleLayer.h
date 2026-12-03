@@ -9,6 +9,7 @@
 namespace WebCore {
 
 class ComputedStyleFacts;
+class DOMSVGStyleLayer;
 class Document;
 class DocumentExtension;
 class DocumentStyleSheets;
@@ -63,6 +64,9 @@ public:
 
     // D8: implemented by the compose component through the layer registrations (O5).
     virtual DocumentUpdateDriver& updateDriver(Document&) = 0;
+
+    // P0b (SV2): the style reads and services of svgdom (dom/DOMSVGLayers.h).
+    virtual DOMSVGStyleLayer& svg() = 0;
 };
 
 } // namespace WebCore

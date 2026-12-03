@@ -1,7 +1,103 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "StyleSVGDOMServices.h"
+
+#include "CSSFontFaceSet.h"
+#include "CSSFontSelector.h"
+#include "CSSSerializationContext.h"
+#include "Document.h"
+#include "DocumentInlines.h"
+#include "Element.h"
+#include "Path.h"
+#include "StyleColor.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleExtractor.h"
+#include "StyleKeywordColor.h"
+#include "StylePathComputation.h"
+#include "StylePrimitiveNumericTypes+Evaluation.h"
+#include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(StyleSVGDOMServices);
+
+StyleSVGDOMServices& StyleSVGDOMServices::singleton()
+{
+    static NeverDestroyed<StyleSVGDOMServices> services;
+    return services;
+}
+
+Color StyleSVGDOMServices::floodColorResolvingCurrentColor(const Style::ComputedStyle& style) const
+{
+    return style.floodColorResolvingCurrentColor();
+}
+
+Color StyleSVGDOMServices::floodColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle& style) const
+{
+    return style.floodColorResolvingCurrentColorApplyingColorFilter();
+}
+
+float StyleSVGDOMServices::floodOpacity(const Style::ComputedStyle& style) const
+{
+    return Style::evaluate<float>(style.floodOpacity());
+}
+
+bool StyleSVGDOMServices::floodColorContainsCurrentColor(const Style::ComputedStyle& style) const
+{
+    return style.floodColor().containsCurrentColor();
+}
+
+Color StyleSVGDOMServices::lightingColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle& style) const
+{
+    return style.lightingColorResolvingCurrentColorApplyingColorFilter();
+}
+
+bool StyleSVGDOMServices::lightingColorContainsCurrentColor(const Style::ComputedStyle& style) const
+{
+    return style.lightingColor().containsCurrentColor();
+}
+
+Color StyleSVGDOMServices::stopColorIncludingOpacity(const Style::ComputedStyle& style) const
+{
+    auto stopColor = style.stopColorResolvingCurrentColor();
+    return stopColor.colorWithAlphaMultipliedBy(Style::evaluate<float>(style.stopOpacity()));
+}
+
+Color StyleSVGDOMServices::visitedDependentColor(const Style::ComputedStyle& style) const
+{
+    return style.visitedDependentColor();
+}
+
+std::optional<Path> StyleSVGDOMServices::pathFromCSSD(const Style::ComputedStyle& style) const
+{
+    if (auto& pathFunction = style.d().tryPath())
+        return Style::path(pathFunction->parameters, FloatRect { }, style.usedZoomForLength());
+    return std::nullopt;
+}
+
+const SVGPathByteStream* StyleSVGDOMServices::pathByteStreamFromCSSD(const Style::ComputedStyle& style) const
+{
+    if (auto& pathFunction = style.d().tryPath())
+        return &pathFunction->parameters.data.byteStream;
+    return nullptr;
+}
+
+String StyleSVGDOMServices::propertyValueSerialization(Element& element, CSSPropertyID id)
+{
+    return Style::Extractor(&element).propertyValueSerialization(id, CSS::defaultSerializationContext());
+}
+
+Color StyleSVGDOMServices::systemColorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
+{
+    return Style::colorFromKeyword(keyword, options);
+}
+
+void StyleSVGDOMServices::removeFontFaceForRule(Document& document, StyleRuleFontFace& rule)
+{
+    Ref fontFaceSet = document.fontSelector().cssFontFaceSet();
+    if (RefPtr fontFace = fontFaceSet->lookUpByCSSConnection(rule))
+        fontFaceSet->remove(*fontFace);
+}
 
 } // namespace WebCore

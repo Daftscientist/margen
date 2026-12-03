@@ -10,6 +10,7 @@
 #include "DOMRect.h"
 #include "DOMRectList.h"
 #include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
 #include "DOMStyleLayer.h"
 #include "DocumentExtension.h"
 #include "DocumentFragment.h"
@@ -150,6 +151,25 @@ public:
     void deprecatedQueuePostResolutionCallback(Function<void()>&&) final { }
 };
 
+// G3 SV2 (P0b): without a style layer no computed style exists, so the operations that read one are unreachable (as the
+// facts are); the services answer as an engine without style does.
+class NullDOMSVGStyleLayer final : public DOMSVGStyleLayer {
+public:
+    Color floodColorResolvingCurrentColor(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color floodColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    float floodOpacity(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool floodColorContainsCurrentColor(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color lightingColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool lightingColorContainsCurrentColor(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color stopColorIncludingOpacity(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color visitedDependentColor(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    std::optional<Path> pathFromCSSD(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    const SVGPathByteStream* pathByteStreamFromCSSD(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    String propertyValueSerialization(Element&, CSSPropertyID) final { return { }; }
+    Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return { }; }
+    void removeFontFaceForRule(Document&, StyleRuleFontFace&) final { }
+};
+
 class NullDOMStyleLayer final : public DOMStyleLayer {
 public:
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
@@ -164,6 +184,7 @@ public:
     void destroyComputedStyle(Style::ComputedStyle* style) final { RELEASE_ASSERT(!style); }
     RefPtr<FontSelector> createFontSelector(Document&) final { return nullptr; }
     DocumentUpdateDriver& updateDriver(Document&) final { return m_updateDriver; }
+    DOMSVGStyleLayer& svg() final { return m_svg; }
 
 private:
     NullTreeScopeStyleSheets m_documentStyleSheets;
@@ -171,6 +192,7 @@ private:
     NullStyleInvalidationClient m_invalidation;
     NullComputedStyleFacts m_facts;
     NullDocumentUpdateDriver m_updateDriver;
+    NullDOMSVGStyleLayer m_svg;
 };
 
 class NullDocumentLayoutQueries final : public DocumentLayoutQueries {
@@ -256,6 +278,24 @@ public:
     void setColorWellSwatchBackground(HTMLElement& swatch, Color color) final { FormControlThemeBase::setColorWellSwatchBackground(swatch, WTF::move(color)); }
 };
 
+// G3 SV2 (P0b): without a render layer there is no renderer, so every operation takes the branch of its call site that
+// has none.
+class NullDOMSVGRenderLayer final : public DOMSVGRenderLayer {
+public:
+    bool invalidateMaskResource(Element&) final { return false; }
+    bool markFilterEffectForRepaint(Element&, FilterEffect*) final { return false; }
+    void setImageResourceCachedImage(Element&, CachedImage*) final { }
+    ImageViewportChange imageViewportAttributeChanged(Element&) final { return ImageViewportChange::NotAnImage; }
+    std::optional<float> shapeTotalLength(const Element&) final { return std::nullopt; }
+    std::optional<FloatPoint> shapePointAtLength(const Element&, float) final { return std::nullopt; }
+    std::optional<bool> shapeIsPointInFill(const Element&, const FloatPoint&) final { return std::nullopt; }
+    std::optional<bool> shapeIsPointInStroke(const Element&, const FloatPoint&) final { return std::nullopt; }
+    CSSTransformInfo cssTransformInfo(const Element&) final { return { }; }
+    AffineTransform cssTransform(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
+    FloatPoint cssTransformOrigin(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
+    void renderElementToImageBuffer(Element&, const GraphicsContext&, const Function<void(RefPtr<ImageBuffer>&&, const FloatRect&)>&) final { }
+};
+
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
@@ -264,6 +304,7 @@ public:
     void resumeWidgetHierarchyUpdates() final { }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
     FormControlTheme& formControlTheme() final { return m_formControlTheme; }
+    DOMSVGRenderLayer& svg() final { return m_svg; }
     void tearDownRenderers(Element&) final { }
     void tearDownRenderersForShadowRootInsertion(Element&) final { }
     void tearDownRenderersAfterSlotChange(Element&) final { }
@@ -272,6 +313,7 @@ public:
 private:
     NullDocumentLayoutQueries m_layoutQueries;
     NullFormControlTheme m_formControlTheme;
+    NullDOMSVGRenderLayer m_svg;
 };
 
 class NullDOMAnimationLayer final : public DOMAnimationLayer {

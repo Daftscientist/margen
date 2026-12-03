@@ -8,6 +8,7 @@ namespace WebCore {
 
 class Document;
 class DocumentExtension;
+class DOMSVGRenderLayer;
 class DocumentLayoutQueries;
 class Element;
 class FormControlTheme;
@@ -31,6 +32,9 @@ public:
     // D9 and D10.
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;
     virtual FormControlTheme& formControlTheme() = 0;
+
+    // P0b (SV2): what svgdom asks of the renderers (dom/DOMSVGLayers.h).
+    virtual DOMSVGRenderLayer& svg() = 0;
 
     // P0b (N1): WidgetHierarchyUpdatesSuspensionScope's constructor and destructor (a counted scope; the widgets that
     // moved while it was open are re-parented when the outermost one closes). Use the RAII class of
