@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+
 #include "StyleTreeResolver.h"
 
 #include "AnchorPositionEvaluator.h"
@@ -75,7 +76,10 @@
 #include "ViewTransition.h"
 #include "WebAnimationTypes.h"
 #include "WebAnimationUtilities.h"
+#include <WebCore/G4AnchorGeometry.h>
+#include <WebCore/StyleAnchorSessionAdapter.h>
 #include <ranges>
+#include <wtf/Function.h>
 
 #if PLATFORM(COCOA)
 #include <wtf/cocoa/RuntimeApplicationChecksCocoa.h>
@@ -213,7 +217,7 @@ ResolvedStyle TreeResolver::styleForStyleable(const Styleable& styleable, Resolu
     }();
 
     if (unadjustedStyle.relations)
-        commitRelations(WTF::move(unadjustedStyle.relations), *m_update);
+        commitRelations(WTF::move(unadjustedStyle.relations), [&update = *m_update](Element& target) { return update.elementStyle(target); });
 
     auto style = WTF::move(unadjustedStyle.style);
 
@@ -1503,7 +1507,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
     }
 
     if (didInterleavedLayout)
-        AnchorPositionEvaluator::updateAnchorPositioningStatesAfterInterleavedLayout(m_document, m_treeResolutionState.anchorPositionedStates);
+        StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfterInterleavedLayout(m_document, m_treeResolutionState.anchorPositionedStates);
 
     if (!documentElement->childNeedsStyleRecalc() && !documentElement->needsStyleRecalc())
         return WTF::move(m_update);
@@ -1855,7 +1859,7 @@ std::optional<ResolvedStyle> TreeResolver::tryChoosePositionOption(const Styleab
     if (anchorPositionedState && anchorPositionedState->stage < AnchorPositionResolutionStage::Positioned)
         return ResolvedStyle { options.currentOption() };
 
-    if (!AnchorPositionEvaluator::overflowsInsetModifiedContainingBlock(*renderer)) {
+    if (!G4AnchorGeometry::overflowsInsetModifiedContainingBlock(*renderer)) {
         // We don't overflow anymore so this is a good style.
         options.chosen = true;
         return ResolvedStyle { options.currentOption() };
@@ -1893,11 +1897,11 @@ void TreeResolver::updateForPositionVisibility(Style::ComputedStyle& style, cons
 
         if (style.positionVisibility().contains(PositionVisibilityValue::AnchorsVisible) || style.positionVisibility().contains(PositionVisibilityValue::AnchorVisible)) {
             // "If the box has a default anchor box but that anchor box is invisible or clipped by intervening boxes, the box’s visibility property computes to force-hidden."
-            if (AnchorPositionEvaluator::isDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored))
+            if (G4AnchorGeometry::isDefaultAnchorInvisibleOrClippedByInterveningBoxes(*anchored))
                 return true;
         }
         if (style.positionVisibility().contains(PositionVisibilityValue::NoOverflow)) {
-            if (AnchorPositionEvaluator::overflowsInsetModifiedContainingBlock(*anchored))
+            if (G4AnchorGeometry::overflowsInsetModifiedContainingBlock(*anchored))
                 return true;
         }
         if (style.positionVisibility().contains(PositionVisibilityValue::AnchorsValid) || style.positionVisibility().contains(PositionVisibilityValue::AnchorValid)) {

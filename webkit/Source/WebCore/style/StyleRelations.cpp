@@ -27,10 +27,9 @@
 #include "StyleRelations.h"
 
 #include "Element.h"
-#include "NodeRenderStyle.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
-#include "StyleUpdate.h"
+#include <wtf/Function.h>
 
 namespace WebCore {
 namespace Style {
@@ -80,7 +79,7 @@ std::unique_ptr<Relations> commitRelationsToRenderStyle(Style::ComputedStyle& st
     return remainingRelations;
 }
 
-void commitRelations(std::unique_ptr<Relations> relations, Update& update)
+void commitRelations(std::unique_ptr<Relations> relations, const Function<ComputedStyle*(Element&)>& elementStyle)
 {
     if (!relations)
         return;
@@ -130,11 +129,11 @@ void commitRelations(std::unique_ptr<Relations> relations, Update& update)
             element->setAffectedByHasWithAdjacentSiblingRelationship();
             break;
         case Relation::FirstChild:
-            if (auto* style = update.elementStyle(element))
+            if (auto* style = elementStyle(element))
                 style->setFirstChildState();
             break;
         case Relation::LastChild:
-            if (auto* style = update.elementStyle(element))
+            if (auto* style = elementStyle(element))
                 style->setLastChildState();
             break;
         case Relation::NthChildIndex:

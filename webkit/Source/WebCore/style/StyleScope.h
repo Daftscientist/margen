@@ -27,7 +27,7 @@
 
 #pragma once
 
-#include <WebCore/AnchorPositionEvaluator.h>
+#include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/Document.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/LayoutSize.h>
@@ -60,7 +60,6 @@ class Element;
 class HTMLSlotElement;
 class Node;
 class ProcessingInstruction;
-class RenderBoxModelObject;
 class StyleSheet;
 class StyleSheetContents;
 class StyleSheetList;

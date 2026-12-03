@@ -1719,6 +1719,8 @@ rendering/TextDecorationPainter.cpp @header:RenderStyleGetters
 rendering/TextPaintStyle.cpp @header:RenderStyleGetters
 rendering/TextPainter.cpp @header:RenderStyleGetters
 rendering/TransformOperationData.cpp
+rendering/anchors/G4AnchorGeometry.cpp
+rendering/anchors/G4AnchorScrollSnapshots.cpp
 rendering/line/LineBreaker.cpp @header:RenderStyleGetters
 rendering/line/LineInfo.cpp @header:RenderStyleGetters
 rendering/line/LineWidth.cpp @header:RenderStyleGetters
@@ -2181,6 +2183,8 @@ style/values/ui/StyleResize.cpp
 style/values/view-transitions/StyleViewTransitionName.cpp
 style/values/will-change/StyleWillChange.cpp
 stylecompose/G4StyleServices.cpp
+stylecompose/StyleAnchorSessionAdapter.cpp
+stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
 svg/SVGAElement.cpp @header:RenderStyleGetters

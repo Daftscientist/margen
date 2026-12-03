@@ -2883,7 +2883,7 @@ std::unique_ptr<Style::ComputedStyle> Document::styleForElementIgnoringPendingSt
 
     if (elementStyle.relations) {
         Style::Update emptyUpdate(*this);
-        Style::commitRelations(WTF::move(elementStyle.relations), emptyUpdate);
+        Style::commitRelations(WTF::move(elementStyle.relations), [&emptyUpdate](Element& target) { return emptyUpdate.elementStyle(target); });
     }
 
     return WTF::move(elementStyle.style);

@@ -26,6 +26,7 @@
  */
 
 #include "config.h"
+#include "NodeRenderStyle.h"
 #include "StyleDocumentScope.h"
 
 #include "CSSCounterStyleRegistry.h"
@@ -39,25 +40,18 @@
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
 #include "MatchResultCache.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderLayer.h"
-#include "RenderObjectInlines.h"
-#include "RenderView.h"
 #include "RuleSet.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
-#include "StyleableInlines.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StyleInvalidator.h"
+#include "StyleDOMServices.h"
 #include "StyleResolver.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StyleSheetContents.h"
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
-
-#include "LocalFrameViewBase.h"
-
-#include "StyleEnvironment.h"
 
 namespace WebCore {
 
@@ -136,10 +130,10 @@ void DocumentScope::setPreferredStylesheetSetName(const WTF::String& name)
     didChangeActiveStyleSheetCandidates();
 }
 
-auto DocumentScope::mediaQueryViewportStateForDocument(const Document& document) -> MediaQueryViewportState
+auto DocumentScope::mediaQueryViewportStateForDocument(Document& document) -> MediaQueryViewportState
 {
     // These things affect evaluation of viewport dependent media queries.
-    return { document.frameView()->layoutSize(), document.styleEnvironment()->pageZoomFactor(), document.printing() };
+    return StyleDOMServices::singleton().createScopeInvalidationServices(document)->mediaQueryViewportState();
 }
 
 void DocumentScope::evaluateMediaQueriesForViewportChange()
@@ -242,16 +236,23 @@ void DocumentScope::didChangeExtensionStyleSheets()
 
 bool DocumentScope::invalidateForLayoutDependencies(LayoutDependencyUpdateContext& context)
 {
+    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(m_document);
+    return invalidateForLayoutDependencies(context, *services);
+}
+
+bool DocumentScope::invalidateForLayoutDependencies(LayoutDependencyUpdateContext& context, StyleScopeInvalidationServices& services)
+{
+    // Phase order is observable: containers, anchors, then position-try fallbacks.
     auto didInvalidate = false;
-    didInvalidate |= invalidateForContainerDependencies(context);
-    didInvalidate |= invalidateForAnchorDependencies(context);
-    didInvalidate |= invalidateForPositionTryFallbacks(context);
+    didInvalidate |= invalidateForContainerDependencies(context, services);
+    didInvalidate |= invalidateForAnchorDependencies(context, services);
+    didInvalidate |= invalidateForPositionTryFallbacks(context, services);
     return didInvalidate;
 }
 
-bool DocumentScope::invalidateForContainerDependencies(LayoutDependencyUpdateContext& context)
+bool DocumentScope::invalidateForContainerDependencies(LayoutDependencyUpdateContext& context, StyleScopeInvalidationServices& services)
 {
-    if (!m_document->renderView())
+    if (!services.hasRenderView())
         return false;
 
     auto previousQueryContainerDimensions = WTF::move(m_queryContainerDimensionsOnLastUpdate);
@@ -259,20 +260,14 @@ bool DocumentScope::invalidateForContainerDependencies(LayoutDependencyUpdateCon
 
     Vector<CheckedPtr<Element>> containersToInvalidate;
 
-    for (auto& containerRenderer : m_document->renderView()->containerQueryBoxes()) {
-        CheckedPtr containerElement = containerRenderer.element();
-
-        // Invalidation uses real elements, replace ::before/::after with its host.
-        if (auto* pseudoElement = dynamicDowncast<PseudoElement>(containerElement.get()))
-            containerElement = pseudoElement->hostElement();
-
+    for (auto& container : services.containerDependencies(0)) {
+        CheckedPtr containerElement = container.container.element;
         if (!containerElement)
             continue;
-
-        auto size = containerRenderer.logicalSize();
+        auto size = container.logicalBorderBoxSize;
 
         auto sizeChanged = [&](LayoutSize oldSize) {
-            auto& type = containerRenderer.style().containerType();
+            auto& type = container.containerType;
             if (type.hasInlineSize())
                 return size.width() != oldSize.width();
             if (type.hasSize())
@@ -296,7 +291,13 @@ bool DocumentScope::invalidateForContainerDependencies(LayoutDependencyUpdateCon
 
 bool DocumentScope::invalidateForAnchorDependencies(LayoutDependencyUpdateContext& context)
 {
-    if (!m_document->renderView())
+    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(m_document);
+    return invalidateForAnchorDependencies(context, *services);
+}
+
+bool DocumentScope::invalidateForAnchorDependencies(LayoutDependencyUpdateContext& context, StyleScopeInvalidationServices& services)
+{
+    if (!services.hasRenderView())
         return false;
 
     auto previousAnchorPositions = WTF::move(m_anchorPositionsOnLastUpdate);
@@ -304,68 +305,48 @@ bool DocumentScope::invalidateForAnchorDependencies(LayoutDependencyUpdateContex
 
     Vector<CheckedRef<Element>> anchoredElementsToInvalidate;
 
-    if (m_document->renderView()->anchors().isEmptyIgnoringNullReferences())
-        return false;
+    for (auto& anchor : services.anchorDependencies(0)) {
+        AnchorPosition anchorPosition { anchor.absoluteBounds, anchor.containingBlockSizes };
+        m_anchorPositionsOnLastUpdate.add(anchor.identifier, anchorPosition);
 
-    auto anchorMap = AnchorPositionEvaluator::makeAnchorPositionedForAnchorMap(m_anchorPositionedToAnchorMap);
-
-    auto makeAnchorPosition = [&](const RenderBoxModelObject& anchorRenderer) {
-        AnchorPosition result;
-        result.absoluteRect = anchorRenderer.absoluteBoundingBoxRect();
-        // Include containing block sizes as anchor function insets may be computed against any side and if they change
-        // we need to invalidate.
-        for (auto* containingBlock = anchorRenderer.containingBlock(); containingBlock; containingBlock = containingBlock->containingBlock()) {
-            if (containingBlock->canContainAbsolutelyPositionedObjects())
-                result.containingBlockSizes.append(containingBlock->contentBoxSize());
-        }
-        return result;
-    };
-
-    for (auto& anchorRenderer : m_document->renderView()->anchors()) {
-        auto anchorPosition = makeAnchorPosition(anchorRenderer);
-        m_anchorPositionsOnLastUpdate.add(anchorRenderer, anchorPosition);
-
-        auto it = previousAnchorPositions.find(anchorRenderer);
+        auto it = previousAnchorPositions.find(anchor.identifier);
         bool changed = it == previousAnchorPositions.end() || it->value != anchorPosition;
         if (!changed)
             continue;
 
-        auto anchoredElements = anchorMap.getOptional(anchorRenderer);
-        if (!anchoredElements)
-            continue;
-
-        for (auto& anchoredElement : *anchoredElements) {
+        for (auto& identity : anchor.dependents) {
+            RefPtr anchoredElement = identity.element;
+            if (anchoredElement && identity.pseudoElementIdentifier)
+                anchoredElement = anchoredElement->pseudoElementIfExists(*identity.pseudoElementIdentifier);
+            if (!anchoredElement)
+                continue;
             if (!context.invalidatedAnchorPositioned.add(anchoredElement.get()).isNewEntry)
                 continue;
-            anchoredElementsToInvalidate.append(anchoredElement);
+            anchoredElementsToInvalidate.append(*anchoredElement);
         }
     }
 
     for (auto& toInvalidate : anchoredElementsToInvalidate) {
-        CheckedPtr renderer = toInvalidate->renderer();
-        if (renderer && AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(renderer->style()))
-            renderer->setNeedsLayout();
+        auto* style = toInvalidate->renderStyle();
+        if (style && AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(*style)) {
+            StyleInvalidation invalidation { { toInvalidate.ptr(), { } }, { StyleInvalidationReason::Layout, StyleInvalidationReason::Anchor } };
+            services.applyInvalidations({ &invalidation, 1 });
+        }
         toInvalidate->invalidateForAnchorRectChange();
     }
 
     return !anchoredElementsToInvalidate.isEmpty();
 }
 
-bool DocumentScope::invalidateForPositionTryFallbacks(LayoutDependencyUpdateContext& context)
+bool DocumentScope::invalidateForPositionTryFallbacks(LayoutDependencyUpdateContext& context, StyleScopeInvalidationServices& services)
 {
-    if (!m_document->renderView())
+    if (!services.hasRenderView())
         return false;
 
     bool invalidated = false;
 
-    for (auto& box : m_document->renderView()->positionTryBoxes()) {
-        if (!AnchorPositionEvaluator::overflowsInsetModifiedContainingBlock(box))
-            continue;
-
-        CheckedPtr element = box.element();
-        if (auto* pseudoElement = dynamicDowncast<PseudoElement>(element.get()))
-            element = pseudoElement->hostElement();
-
+    for (auto& identity : services.positionTryDependencies(0)) {
+        CheckedPtr element = identity.element;
         if (element) {
             if (!context.invalidatedAnchorPositioned.add(*element).isNewEntry)
                 continue;
@@ -386,8 +367,7 @@ MatchResultCache& DocumentScope::matchResultCache()
 
 void DocumentScope::updateAnchorPositioningStateAfterStyleResolution()
 {
-    if (CheckedPtr renderView = m_document->renderView())
-        AnchorPositionEvaluator::updateScrollAdjustments(*renderView); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
+    StyleDOMServices::singleton().updateAnchorScrollAdjustments(m_document); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
 
     m_anchorPositionedToAnchorMap.removeIf([](auto& elementAndState) {
         return elementAndState.value.anchors.isEmpty();
