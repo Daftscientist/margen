@@ -23,6 +23,7 @@ public:
     ExceptionOr<Ref<DocumentFragment>> createContextualFragment(Element&, const String& markup, OptionSet<ParserContentPolicy>) final;
 
     bool isOnStackOfOpenElements(const Document&, Element&) final;
+    std::optional<HashMap<String, String>> parseProcessingInstructionAttributes(ResourceRequester&, const String&) final;
 };
 
 } // namespace WebCore

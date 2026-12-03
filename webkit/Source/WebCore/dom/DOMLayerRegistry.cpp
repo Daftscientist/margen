@@ -321,6 +321,7 @@ public:
     ExceptionOr<Ref<DocumentFragment>> createFragmentForInnerOuterHTML(Element& element, const String&, OptionSet<ParserContentPolicy>, CustomElementRegistry*, Element::CustomElementRegistryKind) final { return DocumentFragment::create(protect(element.document())); }
     ExceptionOr<Ref<DocumentFragment>> createContextualFragment(Element& element, const String&, OptionSet<ParserContentPolicy>) final { return DocumentFragment::create(protect(element.document())); }
     bool isOnStackOfOpenElements(const Document&, Element&) final { return false; }
+    std::optional<HashMap<String, String>> parseProcessingInstructionAttributes(ResourceRequester&, const String&) final { return std::nullopt; }
 };
 
 DOMStyleLayer* registeredStyleLayer;
