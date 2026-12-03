@@ -4,6 +4,8 @@
 
 #include <wtf/AbstractCanMakeCheckedPtr.h>
 #include <wtf/Forward.h>
+#include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
 
 namespace WebCore {
 
@@ -12,13 +14,33 @@ class Element;
 class Node;
 class ProcessingInstruction;
 class StyleRuleKeyframes;
+class TreeScopeStyleSheets;
+
+// G3 D3 (P0b): the weak reference to a stylesheet collection. InlineStyleSheetOwner held a WeakPtr<Style::Scope> because the
+// owner can outlive the scope; a data-free interface cannot be CanMakeWeakPtr (Style::Scope already is, for itself, and two
+// WeakValueType bases make WeakPtr<Style::Scope> ambiguous), so the collection owns this handle and clears it in its
+// destructor, which is exactly when Style::Scope's own weak pointers were cleared.
+class TreeScopeStyleSheetsHandle final : public RefCounted<TreeScopeStyleSheetsHandle> {
+public:
+    static Ref<TreeScopeStyleSheetsHandle> create(TreeScopeStyleSheets& sheets) { return adoptRef(*new TreeScopeStyleSheetsHandle(sheets)); }
+
+    TreeScopeStyleSheets* get() const { return m_sheets; }
+    void clear() { m_sheets = nullptr; }
+
+private:
+    explicit TreeScopeStyleSheetsHandle(TreeScopeStyleSheets& sheets)
+        : m_sheets(&sheets)
+    { }
+
+    TreeScopeStyleSheets* m_sheets;
+};
 
 // G3 D7: the stylesheet-collection operations that dom, html, xml and svg call today on a Style::Scope
 // (the document's or a shadow root's). Style::Scope derives from it (IS) and keeps its bodies; signatures are
 // Style::Scope's. Style::Scope::forNode(node) becomes node.treeScope().styleSheets() (N2).
 class TreeScopeStyleSheets : public AbstractCanMakeCheckedPtr {
 public:
-    virtual ~TreeScopeStyleSheets() = default;
+    virtual ~TreeScopeStyleSheets() { if (m_handle) m_handle->clear(); }
 
     virtual void addStyleSheetCandidateNode(Node&, bool createdByParser) = 0;
     virtual void removeStyleSheetCandidateNode(Node&) = 0;
@@ -45,6 +67,17 @@ public:
     virtual bool hasPendingUpdate() const = 0;
     virtual void flushPendingUpdate() = 0;
     virtual void clearResolver() = 0;
+
+    // Null (never a dangling pointer) once this collection is destroyed.
+    Ref<TreeScopeStyleSheetsHandle> handle()
+    {
+        if (!m_handle)
+            m_handle = TreeScopeStyleSheetsHandle::create(*this);
+        return *m_handle;
+    }
+
+private:
+    RefPtr<TreeScopeStyleSheetsHandle> m_handle;
 };
 
 // The operations that only the document's scope (Style::DocumentScope) has, as Document calls them today.
