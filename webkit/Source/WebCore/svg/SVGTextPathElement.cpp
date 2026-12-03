@@ -21,6 +21,7 @@
  */
 
 #include "config.h"
+#include "SVGDOMNamespace.h"
 #include "SVGTextPathElement.h"
 
 #include "ContainerNodeInlines.h"
@@ -157,11 +158,11 @@ void SVGTextPathElement::buildPendingResource()
     if (!target.element) {
         // Do not register as pending if we are already pending this resource.
         Ref treeScope = treeScopeForSVGReferences();
-        if (treeScope->isPendingSVGResource(*this, target.identifier))
+        if (svgTreeScopeExtension(treeScope).isPendingSVGResource(*this, target.identifier))
             return;
 
         if (!target.identifier.isEmpty()) {
-            treeScope->addPendingSVGResource(target.identifier, *this);
+            svgTreeScopeExtension(treeScope).addPendingSVGResource(target.identifier, *this);
             ASSERT(hasPendingResources());
         }
     } else if (RefPtr pathElement = dynamicDowncast<SVGPathElement>(*target.element))

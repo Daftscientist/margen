@@ -28,7 +28,7 @@
 
 namespace WebCore {
 
-class LocalFrameViewBase;
+class EventView;
 
 struct MouseEventInit;
 
@@ -65,10 +65,11 @@ public:
     // usable with RenderObject::absoluteToLocal).
     const DoublePoint& absoluteLocation() const LIFETIME_BOUND { return m_absoluteLocation; }
 
-    static LocalFrameViewBase* frameViewFromWindow(EventView*);
+    // The window as the owner of a frame view for the conversions below (null without one; the view itself is the render layer's).
+    static EventView* frameViewFromWindow(EventView*);
 
-    static DoublePoint pagePointToClientPoint(DoublePoint pagePoint, LocalFrameViewBase*);
-    static DoublePoint pagePointToAbsolutePoint(DoublePoint pagePoint, LocalFrameViewBase*);
+    static DoublePoint pagePointToClientPoint(DoublePoint pagePoint, EventView*);
+    static DoublePoint pagePointToAbsolutePoint(DoublePoint pagePoint, EventView*);
 
     WEBCORE_EXPORT virtual double offsetX();
     WEBCORE_EXPORT virtual double offsetY();

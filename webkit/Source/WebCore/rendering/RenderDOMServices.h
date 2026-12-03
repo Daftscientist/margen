@@ -70,6 +70,9 @@ public:
     std::optional<BoundaryPoint> caretPositionFromPoint(Document&, const LayoutPoint& clientPoint, HitTestSource) final;
     Ref<DOMRectList> clientRects(const Range&) final;
     Ref<DOMRect> boundingClientRect(const Range&) final;
+    Ref<DOMRect> boundingClientRect(const SimpleRange&) final;
+    LayoutRect absoluteBoundingRect(Node&, bool* isReplaced) final;
+    MouseEventRelativeLocation mouseEventRelativeLocation(Node& target, const DoublePoint& absoluteLocation, float documentToAbsoluteScaleFactor, const MouseEventRelativeLocation& defaults) final;
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final;
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final;
 

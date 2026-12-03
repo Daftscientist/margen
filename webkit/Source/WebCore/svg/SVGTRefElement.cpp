@@ -21,6 +21,7 @@
  */
 
 #include "config.h"
+#include "SVGDOMNamespace.h"
 #include "SVGTRefElement.h"
 
 #include "ElementRareData.h"
@@ -161,7 +162,7 @@ void SVGTRefElement::detachTarget()
     // Mark the referenced ID as pending.
     auto target = SVGURIReference::targetElementFromIRIString(href(), protect(document()));
     if (!target.identifier.isEmpty())
-        treeScopeForSVGReferences().addPendingSVGResource(target.identifier, protect(*this));
+        svgTreeScopeExtension(treeScopeForSVGReferences()).addPendingSVGResource(target.identifier, protect(*this));
 }
 
 void SVGTRefElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)
@@ -223,7 +224,7 @@ void SVGTRefElement::buildPendingResource()
         if (target.identifier.isEmpty())
             return;
 
-        treeScopeForSVGReferences().addPendingSVGResource(target.identifier, protect(*this));
+        svgTreeScopeExtension(treeScopeForSVGReferences()).addPendingSVGResource(target.identifier, protect(*this));
         ASSERT(hasPendingResources());
         return;
     }

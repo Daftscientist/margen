@@ -33,6 +33,8 @@
 #include "ChildListMutationScope.h"
 #include "ContainerNodeInlines.h"
 #include "CustomElementRegistry.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "ElementInlines.h"
 #include "ElementTraversal.h"
 #include "ExceptionCode.h"
@@ -42,14 +44,11 @@
 #include "NotImplemented.h"
 #endif
 #include "WindowServices.h"
-#include "RenderElement.h"
 #include "SerializedNode.h"
 #include "Settings.h"
 #include "SlotAssignment.h"
-#include "StyleResolver.h"
-#include "StyleScope.h"
 #include "StyleSheetList.h"
-#include "WebAnimation.h"
+#include "TreeScopeStyleSheets.h"
 #include "markup.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -82,7 +81,7 @@ ShadowRoot::ShadowRoot(Document& document, ShadowRootMode mode, SlotAssignmentMo
     , m_hasScopedCustomElementRegistry(scopedRegistry == ShadowRootScopedCustomElementRegistry::Yes)
     , m_mode(mode)
     , m_slotAssignmentMode(assignmentMode)
-    , m_styleScope(makeUnique<Style::Scope>(*this))
+    , m_styleSheets(DOMLayerRegistry::style().createShadowRootStyleSheets(*this))
     , m_referenceTarget(referenceTarget)
 {
     setEventTargetFlag(EventTargetFlag::IsInShadowTree);
@@ -95,7 +94,7 @@ ShadowRoot::ShadowRoot(Document& document, std::unique_ptr<SlotAssignment>&& slo
     : DocumentFragment(document, TypeFlag::IsShadowRootOrFormControlElement)
     , TreeScope(*this, document, nullptr)
     , m_mode(ShadowRootMode::UserAgent)
-    , m_styleScope(makeUnique<Style::Scope>(*this))
+    , m_styleSheets(DOMLayerRegistry::style().createShadowRootStyleSheets(*this))
     , m_slotAssignment(WTF::move(slotAssignment))
 {
     setEventTargetFlag(EventTargetFlag::IsInShadowTree);
@@ -140,7 +139,7 @@ Node::NeedsPostConnectionSteps ShadowRoot::insertionSteps(InsertionType insertio
         protect(document())->didInsertInDocumentShadowRoot(*this);
     }
     if (!adoptedStyleSheets().empty() && document().hasHost())
-        protect(styleScope())->didChangeActiveStyleSheetCandidates();
+        protect(styleSheetCollection())->didChangeActiveStyleSheetCandidates();
     return NeedsPostConnectionSteps::No;
 }
 
@@ -192,8 +191,7 @@ void ShadowRoot::moveShadowRootToNewDocument(Document& oldDocument, Document& ne
     RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(!parentTreeScope() || &parentTreeScope()->documentScope() == &newDocument);
 
     // Style scopes are document specific.
-    m_styleScope = makeUnique<Style::Scope>(*this);
-    RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(&m_styleScope->document() == &newDocument);
+    m_styleSheets = DOMLayerRegistry::style().createShadowRootStyleSheets(*this);
 
     if (customElementRegistry() && !customElementRegistry()->isScoped())
         setCustomElementRegistry(newDocument.effectiveGlobalCustomElementRegistry());
@@ -449,13 +447,6 @@ Vector<Ref<ShadowRoot>> assignedShadowRootsIfSlotted(const Node& node)
         result.append(protect(*slot->containingShadowRoot()));
     }
     return result;
-}
-
-Vector<Ref<WebAnimation>> ShadowRoot::getAnimations()
-{
-    return protect(document())->matchingAnimations([&](Element& target) {
-        return target.containingShadowRoot() == this;
-    });
 }
 
 void ShadowRoot::setReferenceTarget(const AtomString& referenceTarget)

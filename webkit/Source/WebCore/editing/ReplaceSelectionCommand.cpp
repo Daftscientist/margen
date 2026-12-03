@@ -69,6 +69,7 @@
 #include "Page.h"
 #include "Position.h"
 #include "RenderInline.h"
+#include "RenderObjectStyle.h"
 #include "RenderText.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptElement.h"

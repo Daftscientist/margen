@@ -31,8 +31,8 @@ bindings/js/JSNavigateEventCustom.cpp
 bindings/js/JSPluginElementFunctions.cpp
 bindings/js/JSResizeObserverCustom.cpp
 bindings/js/JSTextTrackCueCustom.cpp
-css/CSSStyleSheet.cpp
-css/SelectorChecker.cpp
+dom/cssom/CSSStyleSheet.cpp
+style/selectors/SelectorChecker.cpp
 css/values/CSSValueAggregates.h
 dom/ContainerNode.cpp
 dom/DocumentFragment.cpp

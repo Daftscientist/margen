@@ -29,6 +29,11 @@ public:
     // P0b (N1): the SVG clause of Element::childShouldCreateRenderer. `child` is an element of this namespace whose
     // parent is not: only a valid <svg> root gets a renderer there (SVGSVGElement && isValid()).
     virtual bool childShouldCreateRendererUnderForeignParent(const Element& child) = 0;
+    // P0b (N2): ContainerNode's mutation hooks (rebuildSVGExtensionsElementsIfNecessary): the elements that wait for a <use>
+    // target are rebuilt through the document's extension of this namespace (SVGDocumentExtensions::rebuildElements). The
+    // caller keeps the guards (the document has such an extension, the shadow host is not a <use>); a document without one
+    // does nothing.
+    virtual void rebuildElements(Document&) = 0;
 
 protected:
     ~ElementNamespaceProvider() = default;
