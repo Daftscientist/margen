@@ -7,6 +7,8 @@
 #include "IntRect.h"
 #include "IntSize.h"
 #include "Node.h"
+#include "ElementRendererUpdate.h"
+#include "RenderButton.h"
 #include "RenderDOMServices.h"
 #include "RenderListBox.h"
 #include "RenderMenuList.h"
@@ -118,6 +120,80 @@ FormControlRendererOperations& RenderDOMServices::formControlRenderers()
 {
     static NeverDestroyed<RenderFormControlOperations> operations;
     return operations.get();
+}
+
+// G3 C4b: the element -> renderer notifications of the form controls (HTMLSelectElement, HTMLFormControlElement, HTMLProgressElement,
+// HTMLMeterElement, HTMLButtonElement), delivered through RendererHandle::elementStateDidChange(). Each case is the renderer member
+// the element called before; everything else goes to RenderElement (top layer changes) as before.
+
+void RenderListBox::elementStateDidChange(ElementRendererUpdate update)
+{
+    switch (update) {
+    case ElementRendererUpdate::SelectionChanged:
+        selectionChanged();
+        return;
+    case ElementRendererUpdate::OptionsChanged:
+        setOptionsChanged(true);
+        return;
+    case ElementRendererUpdate::UpdateFromElement:
+        updateFromElement();
+        return;
+    default:
+        RenderBlockFlow::elementStateDidChange(update);
+        return;
+    }
+}
+
+void RenderMenuList::elementStateDidChange(ElementRendererUpdate update)
+{
+    switch (update) {
+    case ElementRendererUpdate::OptionsChanged:
+        setOptionsChanged(true);
+        return;
+    case ElementRendererUpdate::UpdateFromElement:
+        updateFromElement();
+        return;
+    default:
+        RenderFlexibleBox::elementStateDidChange(update);
+        return;
+    }
+}
+
+void RenderProgress::elementStateDidChange(ElementRendererUpdate update)
+{
+    switch (update) {
+    case ElementRendererUpdate::ProgressValue:
+    case ElementRendererUpdate::UpdateFromElement:
+        updateFromElement();
+        return;
+    default:
+        RenderBlockFlow::elementStateDidChange(update);
+        return;
+    }
+}
+
+void RenderMeter::elementStateDidChange(ElementRendererUpdate update)
+{
+    switch (update) {
+    case ElementRendererUpdate::UpdateFromElement:
+        updateFromElement();
+        return;
+    default:
+        RenderBlockFlow::elementStateDidChange(update);
+        return;
+    }
+}
+
+void RenderButton::elementStateDidChange(ElementRendererUpdate update)
+{
+    switch (update) {
+    case ElementRendererUpdate::UpdateFromElement:
+        updateFromElement();
+        return;
+    default:
+        RenderFlexibleBox::elementStateDidChange(update);
+        return;
+    }
 }
 
 } // namespace WebCore
