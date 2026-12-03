@@ -67,6 +67,8 @@ public:
     virtual bool isOverflowVisible(const Style::ComputedStyle&) const = 0;
     virtual bool isWidthAuto(const Style::ComputedStyle&) const = 0;                 // width().isAuto()
     virtual bool isWidthPercent(const Style::ComputedStyle&) const = 0;              // width().isPercent()
+    // P0b (H3): HTMLImageElement::isReplaced reads content().isData().
+    virtual bool hasContentData(const Style::ComputedStyle&) const = 0;              // content().isData()
 
     // Popup menu styles (HTMLSelectElement, SearchInputType).
     virtual const FontCascade& fontCascade(const Style::ComputedStyle&) const = 0;

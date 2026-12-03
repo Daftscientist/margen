@@ -53,6 +53,7 @@ public:
     ImageSizeChangeType setImageSizeForAltText(CachedImage* newImage = nullptr);
 
     void updateAltText();
+    void elementStateDidChange(ElementRendererUpdate) override; // P0b (H3): RenderHTMLDOMUpdates.cpp
 
     RefPtr<HTMLMapElement> imageMap() const;
     void areaElementFocusChanged(HTMLAreaElement*);

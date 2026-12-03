@@ -130,6 +130,12 @@ public:
     bool isContentSkipped() const final; // RenderObject::isSkippedContent()
     const Style::ComputedStyle& computedStyle() const final; // RenderObject::style()
     bool mayRepaintInsideViewport(const IntRect* visibleRect) const final; // RenderElement::mayCauseRepaintInsideViewport (P0b, N1)
+    // P0b (H3), defined in rendering/RenderHTMLDOMUpdates.cpp.
+    bool isImageRenderer() const final;
+    bool attachImageResource(CachedImage*) final;
+    void imageDevicePixelRatioDidChange(float) final;
+    void areaElementFocusDidChange(HTMLAreaElement*) final;
+    void tableColumnWidthAttributeDidChange(int newWidth) final;
 
 protected:
     ~RenderObjectHandle() = default;

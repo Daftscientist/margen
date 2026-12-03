@@ -22,6 +22,8 @@ enum class ElementRendererUpdate : uint8_t {
     TopLayerWillChange,     // RenderElement::establishesTopLayerWillChange()
     TopLayerDidChange,      // RenderElement::establishesTopLayerDidChange()
     ImageOverlay,           // image overlay renderer refresh (dom/ImageOverlay.cpp, D2)
+    ImageShadowControlsAdded,   // RenderImage::setHasShadowControls(true) (html/shadow/SpatialImageControls.cpp, P0b H3)
+    ImageShadowControlsRemoved, // RenderImage::setHasShadowControls(false) (P0b H3)
 };
 
 } // namespace WebCore
