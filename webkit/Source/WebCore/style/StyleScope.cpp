@@ -26,6 +26,7 @@
  */
 
 #include "config.h"
+#include "NodeRenderStyle.h"
 #include "StyleScope.h"
 
 #include "CSSCounterStyleRegistry.h"
@@ -60,6 +61,7 @@
 #include "StyleResolver.h"
 #include "StyleScopeInvalidationServices.h"
 #include "StyleSheetContents.h"
+#include "StyleableInlines.h"
 #include "StyleSheetList.h"
 #include "UserContentURLPattern.h"
 #include "UserStyleSheet.h"
@@ -779,12 +781,10 @@ void Scope::didChangeViewportSize()
         return;
     }
 
-    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(m_document);
-
     // FIXME: Ideally, we should save the list of elements that have viewport units and only iterate over those.
     for (RefPtr element = ElementTraversal::firstWithin(rootNode); element; element = ElementTraversal::nextIncludingPseudo(*element)) {
-        bool styleableHasViewportUnitAnimation = services->viewportSizeDidChange(*element);
-        auto* style = services->existingStyle(*element);
+        bool styleableHasViewportUnitAnimation = Styleable::fromElement(*element).viewportSizeDidChange();
+        auto* style = element->renderStyle();
         if (styleableHasViewportUnitAnimation || (style && style->usesViewportUnits()))
             element->invalidateStyle();
     }

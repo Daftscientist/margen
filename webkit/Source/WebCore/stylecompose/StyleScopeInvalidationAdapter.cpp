@@ -55,17 +55,6 @@ public:
         return { m_document->frameView()->layoutSize(), m_document->styleEnvironment()->pageZoomFactor(), m_document->printing() };
     }
 
-    const ComputedStyle* existingStyle(const Element& element) const final
-    {
-        auto* renderer = element.renderer();
-        return renderer ? &renderer->style() : nullptr;
-    }
-
-    bool viewportSizeDidChange(Element& element) final
-    {
-        return Styleable::fromElement(element).viewportSizeDidChange();
-    }
-
     Vector<StyleContainerDependencySnapshot> containerDependencies(StyleResolutionGeneration) const final
     {
         Vector<StyleContainerDependencySnapshot> result;
@@ -192,6 +181,9 @@ std::unique_ptr<StyleScopeInvalidationServices> createScopeInvalidationServices(
 void initializeScopeInvalidationServices()
 {
     StyleDOMServices::singleton().setScopeInvalidationServicesFactory(createScopeInvalidationServices);
+    StyleDOMServices::singleton().setAnchorScrollAdjustmentCallback([](Document& document) {
+        ScopeInvalidationAdapter(document).updateAnchorScrollAdjustments();
+    });
 }
 
 } // namespace WebCore::StyleCompose

@@ -4,6 +4,11 @@
 #include "config.h"
 #include "margen/margen.h"
 #include "Document.h"
+#include "DOMImplementation.h"
+#include "HTMLBodyElement.h"
+#include "HTMLDocument.h"
+#include "StyleScope.h"
+#include "StyleComputedStyle+SettersInlines.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
 #include "ElementInlines.h"
@@ -44,8 +49,6 @@ class DependencyProbe final : public Style::StyleScopeInvalidationServices {
 public:
     bool hasRenderView() const final { return viewExists; }
     Style::StyleMediaQueryViewportState mediaQueryViewportState() const final { return { }; }
-    const Style::ComputedStyle* existingStyle(const Element& element) const final { return element.renderStyle(); }
-    bool viewportSizeDidChange(Element&) final { return false; }
     void updateAnchorScrollAdjustments() final { }
     Vector<Style::StyleContainerDependencySnapshot> containerDependencies(Style::StyleResolutionGeneration) const final { return containers; }
     Vector<Style::StyleAnchorDependencySnapshot> anchorDependencies(Style::StyleResolutionGeneration) const final { return anchors; }
@@ -140,6 +143,44 @@ static void checkDependencyPolicy(Document& document, Element& container, Elemen
     std::puts("G4 P3 dependency policy: GREEN (axes, order, deduplication, anonymous/zero anchors, containing blocks, reconstruction, absent view)");
 }
 
+static void checkDetachedServices(Document& source)
+{
+    auto& bridge = StyleDOMServices::singleton();
+    auto previous = bridge.setScopeInvalidationServicesFactory(nullptr);
+    Ref document = source.implementation().createHTMLDocument("detached"_s);
+    CHECK(!document->renderView());
+    auto services = bridge.createScopeInvalidationServices(document);
+    CHECK(!services->hasRenderView());
+    CHECK(services->mediaQueryViewportState() == Style::StyleMediaQueryViewportState());
+    CHECK(services->containerDependencies(0).isEmpty());
+    CHECK(services->anchorDependencies(0).isEmpty());
+    CHECK(services->positionTryDependencies(0).isEmpty());
+    RefPtr body = document->body();
+    CHECK(body);
+    // No render tree means no active author sheets, so use inline declarations.
+    CHECK(!body->setInnerHTML("<section id=parent><div id=first style='display:block;visibility:hidden;width:10vw'></div><div id=last style='display:block;direction:rtl;visibility:hidden'></div></section>"_s).hasException());
+    RefPtr parent = element(document, "parent");
+    RefPtr first = element(document, "first");
+    RefPtr last = element(document, "last");
+    CHECK(parent && first && last);
+    CHECK(first->computedStyle()->visibility() == Visibility::Hidden);
+    CHECK(last->computedStyle()->writingMode().isBidiRTL());
+    document->styleScope().updateAnchorPositioningStateAfterStyleResolution();
+    CHECK(!parent->removeChild(*first).hasException());
+    CHECK(last->computedStyle()->visibility() == Visibility::Hidden);
+    document->styleScope().didChangeViewportSize();
+    CHECK(last->computedStyle()->writingMode().isBidiRTL());
+    CHECK(!last->renderStyle());
+    services->updateAnchorScrollAdjustments();
+    services->requestStylePass({ Style::StyleInvalidationReason::Root });
+    Style::StyleRootStyleChanges changes;
+    changes.initialContainingBlockUpdate = Style::ComputedStyle::createPtr();
+    services->publishRootStyleChanges(changes);
+    CHECK(!document->renderView());
+    bridge.setScopeInvalidationServicesFactory(previous);
+    std::puts("G4 P3 detached default: GREEN (resolve, first/last child, viewport, absent root actions)");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
@@ -169,6 +210,7 @@ int main()
     page->layout();
     RefPtr document = documentForURL("http://app.test/g4-p3");
     CHECK(document);
+    checkDetachedServices(*document);
     RefPtr container = element(*document, "container");
     RefPtr query = element(*document, "query");
     RefPtr children = element(*document, "children");
@@ -205,7 +247,32 @@ int main()
 
     auto services = StyleDOMServices::singleton().createScopeInvalidationServices(*document);
     CHECK(services->hasRenderView());
-    CHECK(services->existingStyle(*query) == query->renderStyle());
+    // P11 owns production callers. These must match setStyle(clone) and scheduling.
+    auto originalRootStyle = Style::ComputedStyle::clonePtr(document->renderView()->style());
+    Style::StyleRootStyleChanges rootChanges;
+    rootChanges.initialContainingBlockUpdate = Style::ComputedStyle::clonePtr(*originalRootStyle);
+    rootChanges.initialContainingBlockUpdate->setVisibility(Visibility::Hidden);
+    services->publishRootStyleChanges(rootChanges);
+    CHECK(document->renderView()->style().visibility() == Visibility::Hidden);
+    CHECK(rootChanges.initialContainingBlockUpdate->visibility() == Visibility::Hidden);
+    rootChanges.initialContainingBlockUpdate = WTF::move(originalRootStyle);
+    services->publishRootStyleChanges(rootChanges);
+    page->layout();
+    CHECK(!document->hasPendingStyleRecalc());
+    // Same as the old direct Document::scheduleStyleRecalc call: a clean tree only arms the timer.
+    services->requestStylePass({ Style::StyleInvalidationReason::Root });
+    CHECK(!document->hasPendingStyleRecalc());
+    page->layout();
+    RefPtr scheduled = element(*document, "unrelated");
+    CHECK(scheduled);
+    scheduled->setAttribute(HTMLNames::styleAttr, AtomString("width:23px !important"_s));
+    CHECK(document->hasPendingStyleRecalc());
+    services->requestStylePass({ Style::StyleInvalidationReason::Root });
+    CHECK(document->hasPendingStyleRecalc());
+    page->layout();
+    CHECK(!document->hasPendingStyleRecalc());
+    CHECK(width(*scheduled) == 23);
+    std::puts("G4 P3 P11 root actions: GREEN (publish clone, request style pass)");
     auto snapshots = services->containerDependencies(0);
     CHECK(!snapshots.isEmpty());
     bool sawInlineSize = false;

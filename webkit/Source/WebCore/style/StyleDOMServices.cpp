@@ -42,18 +42,46 @@ void StyleDOMServices::setUpdateDriverProvider(UpdateDriverProvider provider)
     m_updateDriverProvider = provider;
 }
 
-void StyleDOMServices::setScopeInvalidationServicesFactory(ScopeInvalidationServicesFactory factory)
+namespace {
+
+class DetachedScopeInvalidationServices final : public Style::StyleScopeInvalidationServices {
+public:
+    bool hasRenderView() const final { return false; }
+    Style::StyleMediaQueryViewportState mediaQueryViewportState() const final { return { }; }
+    Vector<Style::StyleContainerDependencySnapshot> containerDependencies(Style::StyleResolutionGeneration) const final { return { }; }
+    Vector<Style::StyleAnchorDependencySnapshot> anchorDependencies(Style::StyleResolutionGeneration) const final { return { }; }
+    Vector<Style::StyleElementIdentity> positionTryDependencies(Style::StyleResolutionGeneration) const final { return { }; }
+    void applyInvalidations(std::span<const Style::StyleInvalidation>) final { }
+    void requestStylePass(OptionSet<Style::StyleInvalidationReason>) final { }
+    void publishRootStyleChanges(const Style::StyleRootStyleChanges&) final { }
+    void updateAnchorScrollAdjustments() final { }
+};
+
+} // namespace
+
+StyleDOMServices::ScopeInvalidationServicesFactory StyleDOMServices::setScopeInvalidationServicesFactory(ScopeInvalidationServicesFactory factory)
 {
-    RELEASE_ASSERT(factory);
-    RELEASE_ASSERT(!m_scopeInvalidationServicesFactory || m_scopeInvalidationServicesFactory == factory);
+    auto previous = m_scopeInvalidationServicesFactory;
     m_scopeInvalidationServicesFactory = factory;
+    return previous;
+}
+
+void StyleDOMServices::setAnchorScrollAdjustmentCallback(AnchorScrollAdjustmentCallback callback)
+{
+    m_anchorScrollAdjustmentCallback = callback;
+}
+
+void StyleDOMServices::updateAnchorScrollAdjustments(Document& document) const
+{
+    if (m_anchorScrollAdjustmentCallback)
+        m_anchorScrollAdjustmentCallback(document);
 }
 
 std::unique_ptr<Style::StyleScopeInvalidationServices> StyleDOMServices::createScopeInvalidationServices(Document& document) const
 {
-    // Never silently substitute detached facts for an integrated document.
-    RELEASE_ASSERT(m_scopeInvalidationServicesFactory);
-    return m_scopeInvalidationServicesFactory(document);
+    if (m_scopeInvalidationServicesFactory)
+        return m_scopeInvalidationServicesFactory(document);
+    return std::make_unique<DetachedScopeInvalidationServices>();
 }
 
 std::unique_ptr<DocumentExtension> StyleDOMServices::createDocumentExtension(Document&)

@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "NodeRenderStyle.h"
 #include "ChildChangeInvalidation.h"
 
 #include "ElementTraversal.h"
@@ -31,9 +32,7 @@
 #include "ShadowRoot.h"
 #include "SlotAssignment.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleDOMServices.h"
 #include "StyleResolver.h"
-#include "StyleScopeInvalidationServices.h"
 #include "StyleScopeRuleSets.h"
 #include "TypedElementDescendantIteratorInlines.h"
 
@@ -364,16 +363,14 @@ static void invalidateForBackwardPositionalRules(Element& parent, Element* eleme
 
 static void invalidateForFirstChildState(Element& child, bool state)
 {
-    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(child.document());
-    auto* style = services->existingStyle(child);
+    auto* style = child.renderStyle();
     if (!style || style->firstChildState() == state)
         child.invalidateStyleForSubtree();
 }
 
 static void invalidateForLastChildState(Element& child, bool state)
 {
-    auto services = StyleDOMServices::singleton().createScopeInvalidationServices(child.document());
-    auto* style = services->existingStyle(child);
+    auto* style = child.renderStyle();
     if (!style || style->lastChildState() == state)
         child.invalidateStyleForSubtree();
 }

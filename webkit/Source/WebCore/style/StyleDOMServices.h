@@ -35,7 +35,11 @@ public:
 
     // G4 P3: compose supplies real render facts/actions through the style extension.
     using ScopeInvalidationServicesFactory = std::unique_ptr<Style::StyleScopeInvalidationServices> (*)(Document&);
-    void setScopeInvalidationServicesFactory(ScopeInvalidationServicesFactory);
+    // nullptr restores the lower default; return the previous registration.
+    ScopeInvalidationServicesFactory setScopeInvalidationServicesFactory(ScopeInvalidationServicesFactory);
+    using AnchorScrollAdjustmentCallback = void (*)(Document&);
+    void setAnchorScrollAdjustmentCallback(AnchorScrollAdjustmentCallback);
+    void updateAnchorScrollAdjustments(Document&) const;
     std::unique_ptr<Style::StyleScopeInvalidationServices> createScopeInvalidationServices(Document&) const;
 
     // DOMStyleLayer.
@@ -92,6 +96,7 @@ public:
 
 private:
     ScopeInvalidationServicesFactory m_scopeInvalidationServicesFactory { nullptr };
+    AnchorScrollAdjustmentCallback m_anchorScrollAdjustmentCallback { nullptr };
     UpdateDriverProvider m_updateDriverProvider { nullptr };
 };
 

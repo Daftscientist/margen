@@ -26,6 +26,7 @@
  */
 
 #include "config.h"
+#include "NodeRenderStyle.h"
 #include "StyleDocumentScope.h"
 
 #include "CSSCounterStyleRegistry.h"
@@ -326,7 +327,7 @@ bool DocumentScope::invalidateForAnchorDependencies(LayoutDependencyUpdateContex
     }
 
     for (auto& toInvalidate : anchoredElementsToInvalidate) {
-        auto* style = services.existingStyle(toInvalidate);
+        auto* style = toInvalidate->renderStyle();
         if (style && AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(*style)) {
             StyleInvalidation invalidation { { toInvalidate.ptr(), { } }, { StyleInvalidationReason::Layout, StyleInvalidationReason::Anchor } };
             services.applyInvalidations({ &invalidation, 1 });
@@ -366,7 +367,7 @@ MatchResultCache& DocumentScope::matchResultCache()
 
 void DocumentScope::updateAnchorPositioningStateAfterStyleResolution()
 {
-    StyleDOMServices::singleton().createScopeInvalidationServices(m_document)->updateAnchorScrollAdjustments(); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
+    StyleDOMServices::singleton().updateAnchorScrollAdjustments(m_document); // Is this necessary? Or will the combination of layout and scroll invalidation handle it sufficiently?
 
     m_anchorPositionedToAnchorMap.removeIf([](auto& elementAndState) {
         return elementAndState.value.anchors.isEmpty();
