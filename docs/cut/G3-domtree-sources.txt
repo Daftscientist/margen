@@ -437,6 +437,11 @@ dom/SelectorQuery.cpp
 dom/SelectorQuery.h
 dom/selectors/HasSelectorFilter.cpp
 dom/selectors/HasSelectorFilter.h
+dom/selectors/SelectorChecker.cpp
+dom/selectors/SelectorChecker.h
+dom/selectors/SelectorCheckerTestFunctions.h
+dom/selectors/SelectorFilter.cpp
+dom/selectors/SelectorFilter.h
 dom/selectors/SelectorMatchCaches.h
 dom/selectors/SelectorMatchSupport.cpp
 dom/selectors/SelectorMatchSupport.h

@@ -142,7 +142,6 @@ set(WebCore_PRIVATE_INCLUDE_DIRECTORIES
     "${WEBCORE_DIR}/style/computed/data"
     "${WEBCORE_DIR}/style/fonts"
     "${WEBCORE_DIR}/style/query"
-    "${WEBCORE_DIR}/style/selectors"
     "${WEBCORE_DIR}/style/values"
     "${WEBCORE_DIR}/style/values/align"
     "${WEBCORE_DIR}/style/values/anchor-position"
