@@ -514,7 +514,7 @@ static void checkStyleLayer(Margen::Engine& engine)
         CHECK(handle);
     }
     RefPtr<WebCore::FontSelector> fontSelector = styleLayer.createFontSelector(*document);
-    CHECK(fontSelector && fontSelector.get() != static_cast<WebCore::FontSelector*>(&document->fontSelector()));
+    CHECK(fontSelector && fontSelector.get() != document->fontSelector());
     fontSelector = nullptr;
 
     document = nullptr;

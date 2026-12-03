@@ -93,7 +93,7 @@ bool MatchedDeclarationsCache::isCacheable(const Element& element, const Style::
 
     // Getting computed style after a font environment change but before full style resolution may involve styles with non-current fonts.
     // Avoid caching them.
-    SUPPRESS_UNCOUNTED_ARG Ref fontSelector = element.document().fontSelector();
+    SUPPRESS_UNCOUNTED_ARG Ref fontSelector = *element.document().fontSelector();
     if (!style.fontCascade().isCurrent(fontSelector.get()))
         return false;
     if (!parentStyle.fontCascade().isCurrent(fontSelector.get()))

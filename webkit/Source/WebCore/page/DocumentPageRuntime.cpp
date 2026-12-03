@@ -724,13 +724,13 @@ void Document::didBecomeCurrentDocumentInFrame()
     // be out of sync if the DOM suspension state changed while the document was not in the frame (possibly in the
     // back/forward cache, or simply newly created).
     if (frame()->activeDOMObjectsAndAnimationsSuspended()) {
-        if (m_timelinesController)
-            m_timelinesController->suspendAnimations();
+        if (CheckedPtr controller = timelinesController())
+            controller->suspendAnimations();
         suspendScheduledTasks(ReasonForSuspension::PageWillBeSuspended);
     } else {
         resumeScheduledTasks(ReasonForSuspension::PageWillBeSuspended);
-        if (m_timelinesController)
-            m_timelinesController->resumeAnimations();
+        if (CheckedPtr controller = timelinesController())
+            controller->resumeAnimations();
     }
 
     if (isTopDocument() && m_quirks)
@@ -975,7 +975,7 @@ void Document::implicitClose()
     m_processingLoadEvent = false;
 
     if (RefPtr fontSelector = fontSelectorIfExists()) {
-        if (RefPtr fontFaceSet = fontSelector->fontFaceSetIfExists())
+        if (RefPtr fontFaceSet = downcast<CSSFontSelector>(*fontSelector).fontFaceSetIfExists())
             fontFaceSet->documentDidFinishLoading();
     }
 
@@ -1278,8 +1278,8 @@ void Document::resume(ReasonForSuspension reason)
 
     ASSERT(hasFrame());
 
-    if (m_timelinesController)
-        m_timelinesController->resumeAnimations();
+    if (CheckedPtr controller = timelinesController())
+        controller->resumeAnimations();
 
     resumeScheduledTasks(reason);
 
