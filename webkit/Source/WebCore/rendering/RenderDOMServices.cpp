@@ -1291,6 +1291,7 @@ FloatRect RenderDOMServices::clippedOverflowRectForRepaint(const Node& node)
 Vector<FloatRect> RenderDOMServices::markerRects(Node& node, const SimpleRange& range)
 {
     ASSERT(!node.document().frameView() || !node.document().frameView()->needsLayout());
+    UNUSED_PARAM(node);
     return boundingBoxes(RenderObject::absoluteTextQuads(range, RenderObject::BoundingRectBehavior::UseSelectionHeight));
 }
 

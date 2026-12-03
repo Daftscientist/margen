@@ -190,15 +190,15 @@ private:
 
 class NullDocumentLayoutQueries final : public DocumentLayoutQueries {
 public:
-    bool resizeObservationSizes(Element& element, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) final { content = { }; logicalContent = { }; border = { }; return true; }
-    LayoutPoint resizeObservationLocation(Element& element) final { return { }; }
-    void dumpResizeObservationTarget(WTF::TextStream& stream, Element& element) final {  }
-    bool isBlockRenderer(const Node& node) final { return false; }
-    bool isVisibleTextRenderer(const Node& node) final { return false; }
-    bool isReplacedRenderer(const Node& node) final { return false; }
-    FloatRect clippedOverflowRectForRepaint(const Node& node) final { return { }; }
-    Vector<FloatRect> markerRects(Node& node, const SimpleRange& range) final { return { }; }
-    void updateMainFrameLayoutForMarkers(Document& document) final {  }
+    bool resizeObservationSizes(Element&, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) final { content = { }; logicalContent = { }; border = { }; return true; }
+    LayoutPoint resizeObservationLocation(Element&) final { return { }; }
+    void dumpResizeObservationTarget(WTF::TextStream&, Element&) final {  }
+    bool isBlockRenderer(const Node&) final { return false; }
+    bool isVisibleTextRenderer(const Node&) final { return false; }
+    bool isReplacedRenderer(const Node&) final { return false; }
+    FloatRect clippedOverflowRectForRepaint(const Node&) final { return { }; }
+    Vector<FloatRect> markerRects(Node&, const SimpleRange&) final { return { }; }
+    void updateMainFrameLayoutForMarkers(Document&) final {  }
     std::unique_ptr<DocumentMarkerFrame> markerFrame(Document&) final { return nullptr; }
     IntRect imageOverlayContainerRect(HTMLElement&) final { return { }; }
 

@@ -58,6 +58,7 @@
 #include "EventNames.h"
 #include "MouseEvent.h"
 #include "MouseEventInit.h"
+#include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderCombineText.h"
 #include "RenderLayer.h"
@@ -854,6 +855,8 @@ static void checkDOMServices(Margen::Engine& engine)
     CHECK(page);
     CHECK(page->loadHTML(R"HTML(<!doctype html><style>
       @view-transition { navigation:auto; }
+      ::view-transition, ::view-transition-group(*), ::view-transition-image-pair(*),
+      ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; }
       body { margin:0 }
       #box { position:absolute; left:10px; top:10px; width:100px; height:40px; padding:3px; border:2px solid; view-transition-name:box }
       #vertical { writing-mode:vertical-rl; width:30px; height:60px; padding:4px; border:1px solid; zoom:1.5 }
@@ -867,7 +870,8 @@ static void checkDOMServices(Margen::Engine& engine)
     auto element = [&](const char* id) -> Element& {
         RefPtr result = document->getElementById(AtomString(String::fromUTF8(id)));
         CHECK(result);
-        return *result;
+        Element* raw = result.get();
+        return *raw;
     };
     auto& queries = DOMLayerRegistry::render().layoutQueries(*document);
     for (auto* id : { "box", "vertical", "none", "skipped", "skipchild", "tspan", "rect", "gradient", "stop" }) {
@@ -941,8 +945,21 @@ static void checkDOMServices(Margen::Engine& engine)
     CHECK(facts);
     CHECK(!transition->capturedElementFacts(AtomString("absent"_s)));
     CHECK(transition->phase() == ViewTransitionPhase::CapturingOldState);
+    auto params = transition->takeViewTransitionParams();
+    params->startTime = MonotonicTime::now();
+    params->oldDocumentOrigin = &document->securityOrigin();
+    CHECK(transition->capturedNames().isEmpty());
     transition->skipTransition();
     CHECK(transition->phase() == ViewTransitionPhase::Done);
+    CHECK(!document->activeViewTransition());
+    RefPtr inbound = ViewTransition::resolveInboundCrossDocumentViewTransition(*document, params.moveToUniquePtr());
+    CHECK(inbound && inbound->capturedNames().contains(AtomString("box"_s)));
+    inbound->activateViewTransition();
+    CHECK(inbound->phase() == ViewTransitionPhase::Animating);
+    CHECK(document->hasViewTransitionPseudoElementTree());
+    page->layout();
+    inbound->handleTransitionFrame();
+    CHECK(inbound->phase() == ViewTransitionPhase::Done);
     CHECK(!document->activeViewTransition());
 
     auto& values = document->constantProperties().values();

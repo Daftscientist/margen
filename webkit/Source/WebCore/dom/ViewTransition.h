@@ -31,6 +31,7 @@
 #include "EventLoop.h"
 #include "LayoutRect.h"
 #include "VisibilityChangeClient.h"
+#include <span>
 #include <wtf/CheckedRef.h>
 #include <wtf/OrderedHashSet.h>
 #include <wtf/Ref.h>

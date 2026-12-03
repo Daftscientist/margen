@@ -184,7 +184,7 @@ Quirks::Quirks(Document& document)
 
 Quirks::~Quirks() = default;
 
-inline bool Quirks::needsQuirks() const
+bool Quirks::needsQuirks() const
 {
     return m_document && m_document->settings().needsSiteSpecificQuirks();
 }
