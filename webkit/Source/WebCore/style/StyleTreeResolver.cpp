@@ -63,6 +63,7 @@
 #include "ShadowRoot.h"
 #include "StyleAdjuster.h"
 #include "StyleBuilder.h"
+#include "StyleCustomStyleResolvers.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleDocumentScope.h"
 #include "StyleFontSizeFunctions.h"
@@ -200,7 +201,7 @@ ResolvedStyle TreeResolver::styleForStyleable(const Styleable& styleable, Resolu
     auto unadjustedStyle = [&] {
         if (element->hasCustomStyleResolveCallbacks()) {
             Style::ComputedStyle* shadowHostStyle = scope().shadowRoot ? m_update->elementStyle(*scope().shadowRoot->host()) : nullptr;
-            if (auto customStyle = element->resolveCustomStyle(resolutionContext, shadowHostStyle))
+            if (auto customStyle = Style::resolveCustomStyle(element->customStyleKind(), element.get(), resolutionContext, shadowHostStyle))
                 return WTF::move(*customStyle);
         }
 
