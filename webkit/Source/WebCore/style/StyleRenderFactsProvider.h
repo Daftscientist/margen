@@ -58,14 +58,10 @@ struct StyleAnchorDependencySnapshot {
     Vector<StyleElementIdentity> dependents;
 };
 
-class StyleRenderFactsProvider {
+// The dependency-only part of D2, usable by invalidation without query geometry.
+class StyleDependencyFactsProvider {
 public:
-    virtual ~StyleRenderFactsProvider() = default;
-    virtual StyleElementRenderFacts elementFacts(const Styleable&, StyleResolutionGeneration) const = 0;
-    virtual ContainerQueryFacts containerFacts(const WebCore::Element&, StyleResolutionGeneration) const = 0;
-    // A copy of the style currently applied to the element's box (renderer->style()
-    // today); nullptr when there is no box. Never forces style or layout.
-    virtual std::unique_ptr<ComputedStyle> copyExistingStyle(const Styleable&, StyleResolutionGeneration) const = 0;
+    virtual ~StyleDependencyFactsProvider() = default;
     // Copied registries in their existing iteration order, coherent for generation.
     // No render view means empty vectors. Container entries require a live
     // element/host, as in the old container loop; anchor entries require a live
@@ -75,7 +71,20 @@ public:
     // keeps every borrowed identity alive through the pass's consumption.
     virtual Vector<StyleContainerDependencySnapshot> containerDependencies(StyleResolutionGeneration) const = 0;
     virtual Vector<StyleAnchorDependencySnapshot> anchorDependencies(StyleResolutionGeneration) const = 0;
+    // Only candidates overflowing their inset-modified containing block; their
+    // identities use the pseudo host as the deduplication key, as in the old loop.
     virtual Vector<StyleElementIdentity> positionTryDependencies(StyleResolutionGeneration) const = 0;
+};
+
+class StyleRenderFactsProvider : public StyleDependencyFactsProvider {
+public:
+    virtual ~StyleRenderFactsProvider() = default;
+    virtual StyleElementRenderFacts elementFacts(const Styleable&, StyleResolutionGeneration) const = 0;
+    virtual ContainerQueryFacts containerFacts(const WebCore::Element&, StyleResolutionGeneration) const = 0;
+    // A copy of the style currently applied to the element's box (renderer->style()
+    // today); nullptr when there is no box. Never forces style or layout.
+    virtual std::unique_ptr<ComputedStyle> copyExistingStyle(const Styleable&, StyleResolutionGeneration) const = 0;
+
 };
 
 // Real absence semantics for a document without a render tree (detached documents,

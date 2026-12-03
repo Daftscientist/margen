@@ -60,7 +60,6 @@ class Element;
 class HTMLSlotElement;
 class Node;
 class ProcessingInstruction;
-class RenderBoxModelObject;
 class StyleSheet;
 class StyleSheetContents;
 class StyleSheetList;

@@ -976,7 +976,7 @@ ComputedStyleHandle RenderDocumentUpdateDriver::styleForElementIgnoringPendingSt
 
     if (elementStyle.relations) {
         Style::Update emptyUpdate(document);
-        Style::commitRelations(WTF::move(elementStyle.relations), emptyUpdate);
+        Style::commitRelations(WTF::move(elementStyle.relations), [&emptyUpdate](Element& target) { return emptyUpdate.elementStyle(target); });
     }
 
     return ComputedStyleHandle(elementStyle.style.release());

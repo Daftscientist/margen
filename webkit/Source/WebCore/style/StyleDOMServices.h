@@ -10,6 +10,10 @@
 
 namespace WebCore {
 
+namespace Style {
+class StyleScopeInvalidationServices;
+}
+
 // G3 D1/D5/D6/D7/C15: the style layer as the DOM sees it. One object implements the layer and the computed-style
 // facts. Every operation is the expression the DOM caller evaluates today: the stylesheet collections are the
 // document's and shadow roots' Style::Scope objects, the facts read the same Style::ComputedStyle getter, the font
@@ -22,6 +26,15 @@ public:
     // moves Document's style and layout driving into it. No DOM caller uses the driver before then.
     using UpdateDriverProvider = DocumentUpdateDriver& (*)(Document&);
     void setUpdateDriverProvider(UpdateDriverProvider);
+
+    // G4 P3: compose supplies real render facts/actions through the style extension.
+    using ScopeInvalidationServicesFactory = std::unique_ptr<Style::StyleScopeInvalidationServices> (*)(Document&);
+    // nullptr restores the lower default; return the previous registration.
+    ScopeInvalidationServicesFactory setScopeInvalidationServicesFactory(ScopeInvalidationServicesFactory);
+    using AnchorScrollAdjustmentCallback = void (*)(Document&);
+    void setAnchorScrollAdjustmentCallback(AnchorScrollAdjustmentCallback);
+    void updateAnchorScrollAdjustments(Document&) const;
+    std::unique_ptr<Style::StyleScopeInvalidationServices> createScopeInvalidationServices(Document&) const;
 
     // DOMStyleLayer.
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final;
@@ -86,6 +99,8 @@ public:
     StyleDOMServices() = default; // public for NeverDestroyed; use singleton()
 
 private:
+    ScopeInvalidationServicesFactory m_scopeInvalidationServicesFactory { nullptr };
+    AnchorScrollAdjustmentCallback m_anchorScrollAdjustmentCallback { nullptr };
     UpdateDriverProvider m_updateDriverProvider { nullptr };
 };
 
