@@ -195,6 +195,7 @@ public:
     FloatRect boundingClientRect(Element&) final { return { }; }
     Ref<DOMRectList> clientRects(Element&) final { return DOMRectList::create(); }
     IntRect boundingBoxInRootViewCoordinates(const Element&) const final { return { }; }
+    std::optional<FrameIdentifier> rootFrameID(const Document&) const final { return std::nullopt; }
     // Element::absoluteEventBounds's no-renderer path: both flags are cleared before the empty rect is returned.
     LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) final
     {

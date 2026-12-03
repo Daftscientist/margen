@@ -632,6 +632,11 @@ IntRect RenderDOMServices::boundingBoxInRootViewCoordinates(const Element& eleme
     return IntRect();
 }
 
+std::optional<FrameIdentifier> RenderDOMServices::rootFrameID(const Document& document) const
+{
+    return document.frameView()->rootFrameID();
+}
+
 LayoutRect RenderDOMServices::absoluteEventBounds(Element& element, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements)
 {
     boundsIncludeAllDescendantElements = false;

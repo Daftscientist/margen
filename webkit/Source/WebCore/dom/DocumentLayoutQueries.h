@@ -6,6 +6,7 @@
 #include <WebCore/DoublePoint.h>
 #include <WebCore/FloatPoint.h>
 #include <WebCore/FloatSize.h>
+#include <WebCore/FrameIdentifier.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/ScrollRectToVisibleOptions.h>
 #include <WebCore/ScrollTypes.h>
@@ -17,6 +18,7 @@ namespace WebCore {
 
 class DOMRect;
 class DOMRectList;
+class Document;
 class Element;
 class FloatRect;
 class IntRect;
@@ -67,6 +69,8 @@ public:
     virtual FloatRect boundingClientRect(Element&) = 0;
     virtual Ref<DOMRectList> clientRects(Element&) = 0;
     virtual IntRect boundingBoxInRootViewCoordinates(const Element&) const = 0;
+    // P0b (D3): ColorInputType::rootFrameID, document.frameView()->rootFrameID() (the view's root frame; the document is known to have a view).
+    virtual std::optional<FrameIdentifier> rootFrameID(const Document&) const = 0;
     // Element::absoluteEventBounds's body. Output contract: every implementation first sets both flags to
     // false, as that body does, so callers may pass uninitialized bools; the null one then returns an empty rect
     // (today's no-renderer path).
