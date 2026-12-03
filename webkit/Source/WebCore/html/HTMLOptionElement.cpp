@@ -52,9 +52,8 @@
 #include "ScriptDisallowedScope.h"
 #include "ScriptElement.h"
 #include "SelectPopoverElement.h"
+#include "Settings.h"
 #include "StyleChangeInvalidation.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleResolver.h"
 #include "Text.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>

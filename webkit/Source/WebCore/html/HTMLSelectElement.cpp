@@ -30,7 +30,6 @@
 
 #include "AXNotificationSink.h"
 #include "ComputedStyleFacts.h"
-#include "CSSFontSelector.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentLayoutQueries.h"
@@ -52,7 +51,6 @@
 #include "FormController.h"
 #include "FormControlRendererOperations.h"
 #include "FormControlTheme.h"
-#include "FrameViewHost.h"
 #include "GenericCachedHTMLCollection.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDataListElement.h"

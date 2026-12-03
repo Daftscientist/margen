@@ -42,7 +42,6 @@
 #include "ScriptElement.h"
 #include "Settings.h"
 #include "StyleChangeInvalidation.h"
-#include "StyleResolver.h"
 #include "Text.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/StdLibExtras.h>

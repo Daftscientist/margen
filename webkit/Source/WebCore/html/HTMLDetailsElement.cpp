@@ -43,7 +43,6 @@
 #include "ToggleEventTask.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgentParts.h"
-#include "UserAgentStyle.h"
 #include "UserAgentStyleSheets.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
