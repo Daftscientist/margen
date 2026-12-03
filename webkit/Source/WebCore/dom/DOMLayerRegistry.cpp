@@ -272,6 +272,8 @@ public:
     IntRect absoluteBoundingBoxRect(const Node&) final { return { }; }
     IntRect absoluteBoundingBoxRectIgnoringTransforms(const Node&) final { return { }; }
     bool isAutoscrollRenderer(const Node&, const RenderBox*) final { return false; }
+    String applyTextTransform(const Style::ComputedStyle&, const String& text) final { return text; }
+    HostWindow* hostWindow(const Node&) final { return nullptr; }
 };
 
 class NullDOMRenderLayer final : public DOMRenderLayer {

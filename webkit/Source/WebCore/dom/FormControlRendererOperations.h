@@ -5,14 +5,20 @@
 #include <WebCore/LayoutUnit.h>
 #include <cstdint>
 #include <optional>
+#include <wtf/Forward.h>
 
 namespace WebCore {
 
 class Color;
+class HostWindow;
 class IntRect;
 class IntSize;
 class Node;
 class RenderBox;
+
+namespace Style {
+class ComputedStyle;
+}
 
 // G3 H2 (P0b): which specialised form-control renderer class a node's renderer is. dom/html asks this where it
 // reads the renderer's class today (dynamicDowncast<RenderListBox>(renderer()), is<RenderProgress>(renderer())).
@@ -43,6 +49,12 @@ public:
     // Geometry of the node's renderer (RenderObject::absoluteBoundingBoxRect*); an empty rect without a renderer.
     virtual IntRect absoluteBoundingBoxRect(const Node&) = 0;
     virtual IntRect absoluteBoundingBoxRectIgnoringTransforms(const Node&) = 0;
+
+    // RenderText.h applyTextTransform(): a renderer's text-transform applied to a string (HTMLSelectElement::itemText()).
+    virtual String applyTextTransform(const Style::ComputedStyle&, const String&) = 0;
+
+    // RenderObject::hostWindow() of the node's renderer (HTMLSelectElement::hostWindow(), WPE); null without a renderer.
+    virtual HostWindow* hostWindow(const Node&) = 0;
 
     // Whether the node's renderer is the box that the autoscroll controller is scrolling (DocumentInteraction::autoscrollRenderer()).
     virtual bool isAutoscrollRenderer(const Node&, const RenderBox* autoscrollRenderer) = 0;

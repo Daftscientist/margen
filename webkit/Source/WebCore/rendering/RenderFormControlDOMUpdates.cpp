@@ -14,6 +14,7 @@
 #include "RenderMenuList.h"
 #include "RenderMeter.h"
 #include "RenderProgress.h"
+#include "RenderText.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
@@ -111,6 +112,17 @@ public:
     bool isAutoscrollRenderer(const Node& node, const RenderBox* autoscrollRenderer) final
     {
         return autoscrollRenderer == node.renderer();
+    }
+
+    String applyTextTransform(const Style::ComputedStyle& style, const String& text) final
+    {
+        return WebCore::applyTextTransform(style, text);
+    }
+
+    HostWindow* hostWindow(const Node& node) final
+    {
+        CheckedPtr renderer = node.renderer();
+        return renderer ? renderer->hostWindow() : nullptr;
     }
 };
 
