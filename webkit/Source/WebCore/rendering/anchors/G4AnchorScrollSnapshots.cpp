@@ -27,7 +27,6 @@
 #include "Document.h"
 #include "Element.h"
 #include "FrameViewHost.h"
-#include <WebCore/G4AnchorGeometry.h>
 #include "LocalFrameViewBase.h"
 #include "PositionedLayoutConstraints.h"
 #include "RenderBoxInlines.h"
@@ -38,6 +37,7 @@
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 
+#include <WebCore/G4AnchorGeometry.h>
 namespace WebCore {
 
 AnchorScrollSnapshot::AnchorScrollSnapshot(const RenderBox& scroller, LayoutPoint snapshot)

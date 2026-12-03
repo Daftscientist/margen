@@ -26,7 +26,6 @@
 
 #include "config.h"
 
-#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "LocalFrameView.h"
 
 #include "AXObjectCache.h"
@@ -71,6 +70,7 @@
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <WebCore/HighlightRegistry.h>
 #include "ImageDocument.h"
 #include "LegacyRenderSVGRoot.h"

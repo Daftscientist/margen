@@ -31,7 +31,6 @@
 
 #include "config.h"
 
-#include <WebCore/StyleAnchorSessionAdapter.h>
 #include "StyleResolutionContexts.h"
 
 #include "CSSCalcTree+Evaluation.h"
@@ -50,6 +49,7 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "ScopedName.h"
 
+#include <WebCore/StyleAnchorSessionAdapter.h>
 namespace WebCore {
 namespace Style {
 

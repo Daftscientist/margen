@@ -27,8 +27,6 @@
 
 #include "config.h"
 
-#include <WebCore/G4AnchorGeometry.h>
-#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "StyleDocumentScope.h"
 
 #include "CSSCounterStyleRegistry.h"
@@ -55,6 +53,8 @@
 #include "StyleInvalidator.h"
 #include "StyleResolver.h"
 #include "StyleSheetContents.h"
+#include <WebCore/G4AnchorGeometry.h>
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 

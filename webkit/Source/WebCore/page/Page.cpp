@@ -28,7 +28,6 @@
 #include "ActivityStateChangeObserver.h"
 #include "AdvancedPrivacyProtections.h"
 #include "AlternativeTextClient.h"
-#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "AnimationFrameRate.h"
 #include "AnimationTimelinesController.h"
 #include "ArchiveResource.h"
@@ -168,6 +167,7 @@
 #include "Widget.h"
 #include "WindowEventLoop.h"
 #include "WindowFeatures.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <ranges>
 #include <wtf/Borrow.h>
 #include <wtf/FileSystem.h>

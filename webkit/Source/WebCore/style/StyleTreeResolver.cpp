@@ -25,8 +25,6 @@
 
 #include "config.h"
 
-#include <WebCore/G4AnchorGeometry.h>
-#include <WebCore/StyleAnchorSessionAdapter.h>
 #include "StyleTreeResolver.h"
 
 #include "AnchorPositionEvaluator.h"
@@ -78,6 +76,8 @@
 #include "ViewTransition.h"
 #include "WebAnimationTypes.h"
 #include "WebAnimationUtilities.h"
+#include <WebCore/G4AnchorGeometry.h>
+#include <WebCore/StyleAnchorSessionAdapter.h>
 #include <ranges>
 
 #if PLATFORM(COCOA)

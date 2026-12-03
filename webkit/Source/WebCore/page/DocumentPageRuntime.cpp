@@ -7,11 +7,10 @@
 // existingAXObjectCache(), axObjectCache(), loader(), localMainFrame(), the LocalFrame*
 // constructor) are defined here too. The include list is Document.cpp's original one.
 #include "config.h"
+#include "Document.h"
 
-#include <WebCore/StyleAnchorSessionAdapter.h>
 #include "DeviceMotionController.h"
 #include "DeviceOrientationController.h"
-#include "Document.h"
 
 #include "DocumentEditingController.h"
 #include "FrameDestructionObserverInlines.h"
@@ -131,6 +130,7 @@
 #include "HTTPHeaderNames.h"
 #include "HTTPParsers.h"
 #include "HashChangeEvent.h"
+#include <WebCore/StyleAnchorSessionAdapter.h>
 #include <WebCore/HighlightRegistry.h>
 #include "HitTestResult.h"
 #include "ImageLoader.h"

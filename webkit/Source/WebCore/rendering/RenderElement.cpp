@@ -24,8 +24,8 @@
 
 #include "config.h"
 
-#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "RenderElement.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <wtf/ZippedRange.h>
 
 #include "AnchorPositionEvaluator.h"

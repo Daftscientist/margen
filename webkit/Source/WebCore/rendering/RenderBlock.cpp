@@ -24,7 +24,6 @@
 
 #include "config.h"
 
-#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "RenderBlock.h"
 
 #include "AXNotificationSink.h"
@@ -89,6 +88,7 @@
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "TransformState.h"
 #include "VisibleSelection.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>

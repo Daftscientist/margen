@@ -27,8 +27,6 @@
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "Element.h"
-#include <WebCore/G4AnchorGeometry.h>
-#include <WebCore/G4AnchorScrollSnapshots.h>
 #include "NodeRenderStyle.h"
 #include "PopoverData.h"
 #include "PositionedLayoutConstraints.h"
@@ -41,6 +39,8 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
 #include "StyleableInlines.h"
+#include <WebCore/G4AnchorGeometry.h>
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <ranges>
 
 namespace WebCore {
@@ -63,19 +63,24 @@ public:
         inputs.resolvedAnchor = Style::StyleElementIdentity { &identity.element, identity.pseudoElementIdentifier };
         inputs.anchoredWritingMode = anchored->writingMode();
         inputs.containingBlockWritingMode = container->writingMode();
+        // This context is constructed for exactly one synchronous evaluate/evaluateSize
+        // call below. Reuse its rectangle when evaluate asks again with the mapped axis.
+        if (!m_anchorRect)
+            m_anchorRect = G4AnchorGeometry::computeAnchorRectRelativeToContainingBlock(*anchor, *container, *anchored);
+        inputs.anchorRect = m_anchorRect;
         if (axis) {
             PositionedLayoutConstraints constraints(*anchored, *axis);
-            inputs.anchorRect = G4AnchorGeometry::computeAnchorRectRelativeToContainingBlock(*anchor, *container, *anchored);
             inputs.containingRange = constraints.containingRange();
             inputs.anchorRange = constraints.extractRange(*inputs.anchorRect);
             inputs.isOpposing = constraints.isOpposing();
             inputs.startIsBefore = constraints.startIsBefore();
             CheckedPtr defaultAnchor = G4AnchorGeometry::defaultAnchorForBox(*anchored);
             inputs.compensatesScroll = defaultAnchor && (defaultAnchor == anchor || defaultAnchor->enclosingScrollableContainer() == anchor->enclosingScrollableContainer());
-        } else
-            inputs.anchorRect = G4AnchorGeometry::computeAnchorRectRelativeToContainingBlock(*anchor, *container, *anchored);
+        }
         return inputs;
     }
+private:
+    mutable std::optional<LayoutRect> m_anchorRect;
 };
 }
 

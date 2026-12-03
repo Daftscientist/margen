@@ -244,8 +244,6 @@ bool G4AnchorGeometry::isDefaultAnchorInvisibleOrClippedByInterveningBoxes(const
     return false;
 }
 
-// FIXME: The code should operate fully on host/pseudoElementIdentifier pairs and not use PseudoElements to
-// support pseudo-elements other than ::before/::after.
 CheckedPtr<RenderBoxModelObject> G4AnchorGeometry::defaultAnchorForBox(const RenderBox& box)
 {
     if (!box.element())
