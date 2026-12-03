@@ -105,53 +105,43 @@ DocumentAnimationExtension* DocumentAnimationExtension::resolve(Document& docume
 
 DocumentAnimationExtension& DocumentAnimationExtension::ensure(Document& document)
 {
+    RELEASE_ASSERT(animationDocumentEnsureResolver);
     auto* extension = animationDocumentEnsureResolver(document);
     RELEASE_ASSERT(extension);
     return *extension;
 }
 
-// Transitional (G3 D15): legacy storage is available only before D1 installs the resolvers.
+// D1 stores all document animation state in the registered slot. Never call back into
+// Document's forwarding accessors, including before registration.
 DocumentTimeline& DocumentAnimationExtension::timeline(Document& document)
 {
-    if (!animationDocumentEnsureResolver)
-        return document.timeline();
     return ensure(document).timeline();
 }
 
 AnimationTimelinesController& DocumentAnimationExtension::ensureTimelinesController(Document& document)
 {
-    if (!animationDocumentEnsureResolver)
-        return document.ensureTimelinesController();
     return ensure(document).ensureTimelinesController();
 }
 
 StyleOriginatedTimelinesController& DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(Document& document)
 {
-    if (!animationDocumentEnsureResolver)
-        return document.ensureStyleOriginatedTimelinesController();
     return ensure(document).ensureStyleOriginatedTimelinesController();
 }
 
 DocumentTimeline* DocumentAnimationExtension::existingTimeline(Document& document)
 {
-    if (!animationDocumentExistingResolver)
-        return document.existingTimeline();
     auto* extension = resolve(document);
     return extension ? extension->existingTimeline() : nullptr;
 }
 
 AnimationTimelinesController* DocumentAnimationExtension::timelinesController(Document& document)
 {
-    if (!animationDocumentExistingResolver)
-        return document.timelinesController();
     auto* extension = resolve(document);
     return extension ? extension->timelinesController() : nullptr;
 }
 
 StyleOriginatedTimelinesController* DocumentAnimationExtension::styleOriginatedTimelinesController(Document& document)
 {
-    if (!animationDocumentExistingResolver)
-        return document.styleOriginatedTimelinesController();
     auto* extension = resolve(document);
     return extension ? extension->styleOriginatedTimelinesController() : nullptr;
 }
@@ -313,14 +303,8 @@ void DocumentAnimationLayer::elementWasRemoved(Element& element)
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
 {
-    if (animationDocumentExistingResolver) {
-        if (auto* extension = DocumentAnimationExtension::resolve(document))
-            extension->detachFromDocument();
-        return;
-    }
-    // Transitional (D15): Document releases its own m_timeline after this.
-    if (CheckedPtr timelinesController = document.timelinesController())
-        timelinesController->detachFromDocument();
+    if (auto* extension = DocumentAnimationExtension::resolve(document))
+        extension->detachFromDocument();
 }
 
 void DocumentAnimationLayer::documentDidResolveStyle(Document& document)

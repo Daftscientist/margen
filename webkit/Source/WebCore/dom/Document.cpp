@@ -152,7 +152,6 @@
 #include "HTTPParsers.h"
 #include "HashChangeEvent.h"
 #include <WebCore/HighlightRegistry.h>
-#include "ImageLoader.h"
 #include "ImportNodeOptions.h"
 #include "IntDegrees.h"
 #include "IntersectionObserver.h"
@@ -160,7 +159,6 @@
 #include "LazyLoadImageObserver.h"
 #include "LegacySchemeRegistry.h"
 #include "Logging.h"
-#include "MediaQueryList.h"
 #include "MutationEvent.h"
 #include "NameNodeList.h"
 #include "NameValidation.h"
@@ -204,7 +202,6 @@
 #include "StringCallback.h"
 #include "StyleColorOptions.h"
 #include "StyleColorScheme.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleProperties.h"
 #include "StyleSheetContents.h"
 #include "StyleSheetList.h"

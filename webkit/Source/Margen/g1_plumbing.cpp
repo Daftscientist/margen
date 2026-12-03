@@ -37,10 +37,17 @@
 #include "ComputedStyleHandle.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
+#include "DOMAnimationLayer.h"
 #include "DOMStyleLayer.h"
 #include "DOMRect.h"
 #include "DOMRectList.h"
 #include "DocumentLayoutQueries.h"
+#include "DocumentExtension.h"
+#include <WebCore/DocumentUpdateDriver.h>
+#include "StyleDocumentExtension.h"
+#include "RenderDocumentExtension.h"
+#include "DocumentAnimationExtension.h"
+#include "DocumentTimeline.h"
 #include "EventNames.h"
 #include "MouseEvent.h"
 #include "MouseEventInit.h"
@@ -820,12 +827,74 @@ static void checkNodeLayer(Margen::Engine& engine)
     std::puts("N2 plumbing PASS: renderer handle layout, facts, layout queries, tree-scope extension, event coordinates, teardown");
 }
 
+static void checkDocumentLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    auto page = engine.createPage("g3-d1-plumbing", 240, 160);
+    CHECK(page && page->loadHTML("<!doctype html><style>#box { width:80px; height:40px }</style><div id='box'></div>", "http://app.test/g3-d1"));
+    page->layout();
+    RefPtr<Document> document;
+    Page::forEachPage([&](Page& corePage) {
+        auto* frame = corePage.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == "http://app.test/g3-d1"_s)
+            document = frame->document();
+    });
+    CHECK(document);
+    auto* style = document->extension(DocumentExtensionSlot::Style);
+    auto* render = document->extension(DocumentExtensionSlot::Render);
+    CHECK(style && render);
+    CHECK(document->ensureExtension(DocumentExtensionSlot::Style) == style);
+    CHECK(document->ensureExtension(DocumentExtensionSlot::Render) == render);
+    auto& driver = DOMLayerRegistry::style().updateDriver(*document);
+    CHECK(&driver == &DOMLayerRegistry::style().updateDriver(*document));
+    CHECK(!driver.needsLayout());
+    CHECK(!driver.hasPendingRenderTreeUpdate());
+    CHECK(static_cast<RenderDocumentExtension*>(render)->renderView.get() == document->renderView());
+    CHECK(&static_cast<StyleDocumentExtension*>(style)->scope == &document->styleScope());
+    CHECK(static_cast<StyleDocumentExtension*>(style)->fontSelector.get() == document->fontSelector());
+    document->scheduleFullStyleRebuild();
+    CHECK(document->updateStyleIfNeeded());
+    page->layout();
+    CHECK(document->extension(DocumentExtensionSlot::Style) == style);
+    CHECK(document->extension(DocumentExtensionSlot::Render) == render);
+
+    WeakPtr<Style::Scope> weakScope;
+    WeakPtr<FontSelector> weakFontSelector;
+    {
+        Ref isolated = Document::create(*document);
+        CHECK(!isolated->extension(DocumentExtensionSlot::Animation));
+        CHECK(!DocumentAnimationExtension::resolve(isolated));
+        CHECK(!isolated->existingTimeline());
+        CHECK(!isolated->timelinesController());
+        CHECK(!isolated->extension(DocumentExtensionSlot::Animation));
+        auto& timeline = isolated->timeline();
+        auto* animation = isolated->extension(DocumentExtensionSlot::Animation);
+        CHECK(animation);
+        CHECK(DocumentAnimationExtension::resolve(isolated) == animation);
+        CHECK(isolated->existingTimeline() == &timeline);
+        CHECK(&isolated->ensureTimelinesController() == isolated->timelinesController());
+        CHECK(isolated->ensureExtension(DocumentExtensionSlot::Animation) == animation);
+        DOMLayerRegistry::animation().detachFromDocument(isolated);
+        CHECK(!isolated->existingTimeline());
+        CHECK(isolated->extension(DocumentExtensionSlot::Animation) == animation);
+        weakFontSelector = isolated->fontSelector();
+        CHECK(weakFontSelector);
+        weakScope = isolated->styleScope();
+        CHECK(weakScope);
+        isolated->stopActiveDOMObjects();
+    }
+    CHECK(!weakScope);
+    CHECK(!weakFontSelector);
+    std::puts("D1 plumbing PASS: extension ownership, lazy animation resolvers, stable update driver, style lifetime");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
     CHECK(engine);
     checkStyleLayer(*engine);
     checkNodeLayer(*engine);
+    checkDocumentLayer(*engine);
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
     auto page = engine->createPage("g1-plumbing", 320, 240);

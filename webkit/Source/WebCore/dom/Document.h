@@ -1336,6 +1336,8 @@ public:
 
     SVGDocumentExtensions* svgExtensionsIfExists();
     WEBCORE_EXPORT SVGDocumentExtensions& svgExtensions();
+    using TreeScope::extension;
+    using TreeScope::ensureExtension;
     DocumentExtension* extension(DocumentExtensionSlot) const;
     DocumentExtension* ensureExtension(DocumentExtensionSlot);
 
