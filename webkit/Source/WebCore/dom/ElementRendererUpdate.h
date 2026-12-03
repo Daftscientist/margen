@@ -11,6 +11,7 @@ namespace WebCore {
 enum class ElementRendererUpdate : uint8_t {
     UpdateFromElement,      // RenderObject subclasses' updateFromElement() (table column, menu list, file upload, text control)
     SelectionChanged,       // RenderListBox::selectionChanged()
+    OptionsChanged,         // RenderListBox::setOptionsChanged(true), RenderMenuList::setOptionsChanged(true) (P0b, H2)
     CancelButtonVisibility, // RenderSearchField::updateCancelButtonVisibility()
     SearchPopupShow,        // RenderSearchField::showPopup()
     SearchPopupHide,        // RenderSearchField::hidePopup()
