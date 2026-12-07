@@ -56,6 +56,15 @@
 #include "DOMRect.h"
 #include "DOMRectList.h"
 #include "DocumentLayoutQueries.h"
+#include "Editing.h"
+#include "EditingInlines.h"
+#include "EditingLayoutQueries.h"
+#include "Position.h"
+#include "PositionIterator.h"
+#include "TextIterator.h"
+#include "VisiblePosition.h"
+#include "VisibleSelection.h"
+#include "VisibleUnits.h"
 #include "CustomStyleKind.h"
 #include "ElementRendererKind.h"
 #include "FormControlRendererOperations.h"
@@ -1842,6 +1851,200 @@ static void checkFormControlLayer(Margen::Engine& engine)
     std::puts("G3 H2 plumbing PASS: form-control factory cases, list box and menu list operations, theme, fallback button style, renderer notifications");
 }
 
+// G3 ED (decision O3 (b)): the DOM half of the editing model reaches the line-box half through DOMRenderLayer::editingLayout(). Every
+// check compares what the DOM half answers with the answer of the render-side function it replaced, on a document whose layout
+// makes the answer differ from "no layout" (so a registry that serves the null layer, or a switch that is not wired, fails).
+static void checkEditingLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-editing";
+    auto page = engine.createPage("g3-editing", 400, 400);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0">
+        <p id="p1" style="margin:0">Hello  world again</p>
+        <p id="p2" style="margin:0">second<br>third</p>
+        <div id="d1" contenteditable="true">edit <b id="bold">me</b> now</div>
+        <span id="emoji">&#x1F600;a</span>
+        <ul><li id="li">item</li></ul>
+        <table id="tbl"><tr><td id="cell">c</td><td>d</td></tr></table>
+        <hr id="hr"><img id="img" width="4" height="4">
+        <span id="hidden" style="display:none">gone</span>
+        <div id="ib" style="display:inline-block">x</div>)HTML", url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
+    auto firstText = [&](Element& parent) -> Text& {
+        auto* text = dynamicDowncast<Text>(parent.firstChild());
+        CHECK(text);
+        return *text;
+    };
+    auto& layout = DOMLayerRegistry::render().editingLayout();
+
+    // The layer is the render layer's, not the null one: the same object answers for every document.
+    CHECK(&layout == &DOMLayerRegistry::render().editingLayout());
+    CHECK(layout.rendererKinds(element("li")).contains(EditingRendererKind::ListItem));
+
+    // rendererKinds mirrors the renderer predicates the DOM half read before the split, for every node.
+    unsigned nodesWithRenderer = 0;
+    for (RefPtr<Node> node = document->documentElement(); node; node = NodeTraversal::next(*node)) {
+        auto kinds = layout.rendererKinds(*node);
+        CheckedPtr renderer = node->renderer();
+        CHECK(kinds.contains(EditingRendererKind::HasRenderer) == !!renderer);
+        if (!renderer) {
+            CHECK(kinds.isEmpty());
+            continue;
+        }
+        ++nodesWithRenderer;
+        CHECK(kinds.contains(EditingRendererKind::Inline) == renderer->isInline());
+        CHECK(kinds.contains(EditingRendererKind::Table) == renderer->isRenderTable());
+        CHECK(kinds.contains(EditingRendererKind::TableCell) == renderer->isRenderTableCell());
+        CHECK(kinds.contains(EditingRendererKind::TableRow) == renderer->isRenderTableRow());
+        CHECK(kinds.contains(EditingRendererKind::TableSection) == renderer->isRenderTableSection());
+        CHECK(kinds.contains(EditingRendererKind::TableColumn) == renderer->isRenderTableCol());
+        CHECK(kinds.contains(EditingRendererKind::ListItem) == renderer->isRenderListItem());
+        CHECK(kinds.contains(EditingRendererKind::BlockFlow) == renderer->isRenderBlockFlow());
+        CHECK(kinds.contains(EditingRendererKind::Image) == renderer->isImage());
+        CHECK(kinds.contains(EditingRendererKind::HorizontalRule) == renderer->isHR());
+        CHECK(kinds.contains(EditingRendererKind::CanHaveChildren) == renderer->canHaveChildren());
+
+        // The predicates of Editing.cpp that moved from the renderer to the kinds answer as their old bodies did.
+        CHECK(isBlock(*node) == !renderer->isInline());
+        CHECK(isInline(*node) == renderer->isInline());
+        CHECK(isTableStructureNode(*node) == (renderer->isRenderTableCell() || renderer->isRenderTableRow() || renderer->isRenderTableSection() || renderer->isRenderTableCol()));
+        CHECK(isListItem(*node) == (isListHTMLElement(node->parentNode()) || renderer->isRenderListItem()));
+        CHECK(isTableCell(*node) == renderer->isRenderTableCell());
+        CHECK(isRenderedAsNonInlineTableImageOrHR(node.get()) == (!renderer->isInline() && (renderer->isRenderTable() || renderer->isImage() || renderer->isHR())));
+        if (is<HTMLElement>(*node))
+            CHECK(isRenderedTable(node.get()) == renderer->isRenderTable());
+    }
+    CHECK(nodesWithRenderer > 10);
+    CHECK(!element("hidden").renderer() && layout.rendererKinds(element("hidden")).isEmpty());
+    CHECK(!isBlock(element("hidden")) && !isInline(element("hidden")) && !isRenderedTable(&element("hidden")));
+    CHECK(isTableCell(element("cell")) && isTableStructureNode(element("cell")) && isRenderedTable(&element("tbl")));
+    CHECK(isRenderedAsNonInlineTableImageOrHR(&element("hr")) && isRenderedAsNonInlineTableImageOrHR(&element("tbl")));
+    CHECK(!isRenderedAsNonInlineTableImageOrHR(&element("p1")) && !isRenderedAsNonInlineTableImageOrHR(&element("hidden")) && !isRenderedAsNonInlineTableImageOrHR(nullptr));
+
+    // Position's line-box readers: the operation is Position::upstream/downstream/isCandidate, and it is not the identity.
+    auto& p1 = element("p1");
+    auto& p1Text = firstText(p1);
+    Position beforeText(&p1, 0, Position::PositionIsOffsetInAnchor);
+    Position inText(&p1Text, 0);
+    CHECK(layout.downstream(beforeText, CannotCrossEditingBoundary) == beforeText.downstream(CannotCrossEditingBoundary));
+    CHECK(layout.downstream(beforeText, CannotCrossEditingBoundary) == inText);
+    CHECK(layout.upstream(inText, CannotCrossEditingBoundary) == inText.upstream(CannotCrossEditingBoundary));
+    CHECK(layout.isCandidate(inText, AllowUserSelectNone::No) && inText.isCandidate());
+    CHECK(layout.isCandidate(beforeText, AllowUserSelectNone::No) == beforeText.isCandidate());
+    for (const char* id : { "p1", "p2", "d1", "bold", "emoji", "li", "cell", "hr", "img", "ib" }) {
+        auto& node = element(id);
+        for (unsigned offset = 0; offset <= static_cast<unsigned>(lastOffsetForEditing(node)); ++offset) {
+            Position position(&node, offset, Position::PositionIsOffsetInAnchor);
+            for (auto rule : { CanCrossEditingBoundary, CannotCrossEditingBoundary }) {
+                CHECK(layout.upstream(position, rule) == position.upstream(rule));
+                CHECK(layout.downstream(position, rule) == position.downstream(rule));
+            }
+            CHECK(layout.isCandidate(position, AllowUserSelectNone::No) == position.isCandidate(AllowUserSelectNone::No));
+            CHECK(layout.canonicalPosition(position, AllowUserSelectNone::No) == VisiblePosition(position).deepEquivalent());
+        }
+    }
+    CHECK(layout.canonicalPosition(beforeText, AllowUserSelectNone::No) == inText);
+
+    // Position::atEditingBoundary (a DOM-half function that reads upstream/downstream through the layer).
+    for (const char* id : { "p1", "d1", "bold" }) {
+        auto& node = element(id);
+        for (unsigned offset = 0; offset <= static_cast<unsigned>(lastOffsetForEditing(node)); ++offset) {
+            Position position(&node, offset, Position::PositionIsOffsetInAnchor);
+            Position nextPosition = position.downstream(CanCrossEditingBoundary);
+            Position prevPosition = position.upstream(CanCrossEditingBoundary);
+            bool expected = (position.atFirstEditingPositionForNode() && nextPosition.isNotNull() && !nextPosition.deprecatedNode()->hasEditableStyle())
+                || (position.atLastEditingPositionForNode() && prevPosition.isNotNull() && !prevPosition.deprecatedNode()->hasEditableStyle())
+                || (nextPosition.isNotNull() && !nextPosition.deprecatedNode()->hasEditableStyle() && prevPosition.isNotNull() && !prevPosition.deprecatedNode()->hasEditableStyle());
+            CHECK(position.atEditingBoundary() == expected);
+        }
+    }
+    CHECK(Position(&p1, 0, Position::PositionIsOffsetInAnchor).atEditingBoundary());
+
+    // VisibleSelection::validate goes through the layer: a caret and a range are canonicalised.
+    VisibleSelection caret(beforeText);
+    CHECK(caret.isCaret() && caret.start() == inText && caret.end() == inText);
+    CHECK(caret.start() == VisiblePosition(beforeText).deepEquivalent());
+    VisibleSelection range(Position(&p1Text, 1), Position(&firstText(element("p2")), 3));
+    CHECK(range.isRange());
+    CHECK(range.start() == VisiblePosition(Position(&p1Text, 1)).deepEquivalent().downstream());
+    CHECK(range.end() == VisiblePosition(Position(&firstText(element("p2")), 3)).deepEquivalent().upstream());
+    auto contents = VisibleSelection::selectionFromContentsOfNode(&element("p1"));
+    CHECK(contents.isRange() && contents.start() == inText);
+    CHECK(contents.toNormalizedRange() && contents.toNormalizedRange()->start.container.ptr() == &p1Text);
+
+    // Range::expand reaches VisibleUnits through the layer.
+    {
+        auto expanding = document->createRange();
+        CHECK(!expanding->setStart(Ref<Node> { p1Text }, 2).hasException() && !expanding->setEnd(Ref<Node> { p1Text }, 2).hasException());
+        CHECK(!expanding->expand("word"_s).hasException());
+        CHECK(expanding->startOffset() == 0 && expanding->endOffset() == 5);
+        CHECK(!expanding->expand("nonsense"_s).hasException());
+        CHECK(expanding->startOffset() == 0 && expanding->endOffset() == 5);
+        auto block = document->createRange();
+        CHECK(!block->setStart(Ref<Node> { p1Text }, 3).hasException() && !block->setEnd(Ref<Node> { p1Text }, 3).hasException());
+        CHECK(!block->expand("block"_s).hasException());
+        auto expectedStart = startOfParagraph(VisiblePosition(Position(&p1Text, 3))).deepEquivalent();
+        auto expectedEnd = endOfParagraph(VisiblePosition(Position(&p1Text, 3))).deepEquivalent();
+        CHECK(&block->startContainer() == expectedStart.containerNode() && static_cast<int>(block->startOffset()) == expectedStart.computeOffsetInContainerNode());
+        CHECK(&block->endContainer() == expectedEnd.containerNode() && static_cast<int>(block->endOffset()) == expectedEnd.computeOffsetInContainerNode());
+    }
+
+    // TextIterator's rendered text: the layer returns the rendered text (a <br> is a newline; character data has none).
+    auto body = document->bodyOrFrameset();
+    CHECK(body);
+    auto bodyRange = makeRangeSelectingNodeContents(*body);
+    auto rendered = layout.plainText(bodyRange, { }, false);
+    CHECK(rendered == plainText(bodyRange, { }, false));
+    CHECK(rendered.contains("second\nthird"_s) && !body->textContent().contains("second\nthird"_s));
+    CHECK(!rendered.contains("gone"_s));
+    auto p2Range = makeRangeSelectingNodeContents(element("p2"));
+    CHECK(layout.plainText(p2Range, { }, false) == "second\nthird"_s);
+    CHECK(layout.characterCount(bodyRange, { }) == characterCount(bodyRange, { }) && layout.characterCount(p2Range, { }) == 12);
+    CHECK(layout.characterCount(p2Range, TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions) == characterCount(p2Range, TextIteratorBehavior::EmitsCharactersBetweenAllVisiblePositions));
+    CHECK(layout.resolveCharacterLocation(bodyRange, 7, { }) == resolveCharacterLocation(bodyRange, 7, { }));
+    CHECK(layout.characterRange(bodyRange.start, p2Range, { }) == characterRange(bodyRange.start, p2Range, { }));
+    CHECK(layout.characterRange(bodyRange.start, p2Range, { }).length == 12);
+    auto runs = layout.textRuns(bodyRange);
+    size_t index = 0;
+    for (TextIterator iterator(bodyRange); !iterator.atEnd(); iterator.advance(), ++index) {
+        CHECK(index < runs.size());
+        auto currentRange = iterator.range();
+        CHECK(runs[index].node == currentRange.start.container.ptr() && runs[index].startOffset == currentRange.start.offset && runs[index].endOffset == currentRange.end.offset);
+    }
+    CHECK(index == runs.size() && index > 4);
+    auto found = layout.findPlainText(bodyRange, "world"_s, FindOption::CaseInsensitive);
+    CHECK(found == findPlainText(bodyRange, "world"_s, FindOption::CaseInsensitive));
+    CHECK(!found.collapsed() && plainText(found) == "world"_s);
+    CHECK(layout.containsPlainText("Hello World"_s, "world"_s, FindOption::CaseInsensitive) == containsPlainText("Hello World"_s, "world"_s, FindOption::CaseInsensitive));
+    CHECK(layout.containsPlainText("Hello World"_s, "world"_s, FindOption::CaseInsensitive) && !layout.containsPlainText("Hello World"_s, "worlds"_s, FindOption::CaseInsensitive));
+
+    // The caret's step through a text renderer (a surrogate pair is one step) and Position's unchecked offsets built on it.
+    auto& emojiText = firstText(element("emoji"));
+    CHECK(emojiText.renderer());
+    CHECK(layout.previousOffset(emojiText, 2) == emojiText.renderer()->previousOffset(2) && layout.previousOffset(emojiText, 2) == 0);
+    CHECK(layout.nextOffset(emojiText, 0) == emojiText.renderer()->nextOffset(0) && layout.nextOffset(emojiText, 0) == 2);
+    CHECK(layout.previousOffsetForBackwardDeletion(emojiText, 2) == emojiText.renderer()->previousOffsetForBackwardDeletion(2));
+    CHECK(Position::uncheckedPreviousOffset(&emojiText, 2) == 0 && Position::uncheckedNextOffset(&emojiText, 0) == 2);
+    CHECK(layout.previousOffset(element("hidden"), 3) == 2 && layout.nextOffset(element("hidden"), 3) == 4);
+    PositionIterator iterator(Position(&emojiText, 0));
+    iterator.increment();
+    CHECK(iterator.offsetInLeafNode() == 2);
+
+    // Position::nodeIsUserSelectNone/All read the used user-select through the style facts.
+    CHECK(!Position::nodeIsUserSelectNone(&p1) && !Position::nodeIsUserSelectAll(&p1) && !Position::nodeIsUserSelectNone(nullptr));
+    CHECK(!Position::nodeIsUserSelectNone(&element("hidden")));
+    std::puts("G3 ED plumbing PASS: renderer kinds, position readers, selection validation, range expansion, rendered text, caret offsets");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
@@ -1852,6 +2055,7 @@ int main()
     checkDOMServices(*engine);
     checkDocumentLayer(*engine);
     checkInputElementsLayer(*engine);
+    checkEditingLayer(*engine);
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
     auto page = engine->createPage("g1-plumbing", 320, 240);
