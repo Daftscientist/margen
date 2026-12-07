@@ -3,6 +3,11 @@
 #include "config.h"
 #include "RenderDOMServices.h"
 
+#include "CachedImage.h"
+#include "LegacyRenderSVGImage.h"
+#include "RenderImage.h"
+#include "RenderImageResource.h"
+#include "RenderSVGImage.h"
 #include "CaretPosition.h"
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
@@ -60,9 +65,60 @@
 #include "TreeScope.h"
 #include <wtf/NeverDestroyed.h>
 
+#include "RenderText.h"
+#include "RenderImage.h"
+#include "HTMLElement.h"
+#include "RenderReplaced.h"
+#include "RenderedDocumentMarker.h"
+#include <wtf/text/TextStream.h>
+
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderDocumentExtension);
+
+static RenderImageResource* imageLoaderResource(Element& element)
+{
+    auto* renderer = element.renderer();
+    if (!renderer)
+        return nullptr;
+
+    // We don't return style generated image because it doesn't belong to the ImageLoader.
+    // See <https://bugs.webkit.org/show_bug.cgi?id=42840>
+    if (auto* renderImage = dynamicDowncast<RenderImage>(*renderer); renderImage && !renderImage->isGeneratedContent())
+        return &renderImage->imageResource();
+
+    if (auto* svgImage = dynamicDowncast<LegacyRenderSVGImage>(*renderer))
+        return &svgImage->imageResource();
+
+    if (auto* svgImage = dynamicDowncast<RenderSVGImage>(*renderer))
+        return &svgImage->imageResource();
+
+    return nullptr;
+}
+
+void RenderDOMServices::resetImageLoaderAnimation(Element& element)
+{
+    if (CheckedPtr resource = imageLoaderResource(element))
+        resource->resetAnimation();
+}
+
+void RenderDOMServices::updateImageLoaderRenderer(Element& element, CachedImage* image, bool imageComplete)
+{
+    CheckedPtr imageResource = imageLoaderResource(element);
+    if (!imageResource)
+        return;
+
+    // Preserve the loader's flicker guard when changing incomplete images.
+    RefPtr cachedImage = imageResource->cachedImage();
+    if (image != cachedImage && (imageComplete || !cachedImage))
+        imageResource->setCachedImage(image);
+}
+
+bool RenderDOMServices::imageLoaderContentIsVisible(const Element& element)
+{
+    CheckedPtr renderReplaced = dynamicDowncast<RenderReplaced>(element.renderer());
+    return renderReplaced && renderReplaced->isContentLikelyVisibleInViewport();
+}
 
 // MARK: Layout query helpers. Copies of the file-local helpers of dom/Element.cpp and dom/TreeScope.cpp that
 // the moved bodies use; the originals go with the DOM members (N1, N2) when their callers switch.
@@ -248,9 +304,9 @@ RenderDOMServices& RenderDOMServices::singleton()
     return services.get();
 }
 
-std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document&)
+std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document& document)
 {
-    return makeUnique<RenderDocumentExtension>();
+    return makeUnique<RenderDocumentExtension>(document);
 }
 
 RendererHandle* RenderDOMServices::rendererHandle(const Node& node)
@@ -1226,7 +1282,112 @@ FloatPoint RenderDOMServices::localToAbsolute(const Node& node, const FloatPoint
 // G3 D1/O6: explicit registration (no static initialiser), called from registerEngineDOMLayers().
 void registerRenderLayer()
 {
+    registerDocumentUpdateDriver();
     DOMLayerRegistry::registerRenderLayer(RenderDOMServices::singleton());
+}
+
+
+bool RenderDOMServices::resizeObservationSizes(Element& element, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border)
+{
+    if (CheckedPtr box = element.renderBox()) {
+        if (box->isSkippedContent())
+            return false;
+        content = Style::adjustLayoutSizeForAbsoluteZoom(box->contentBoxSize(), *box);
+        logicalContent = Style::adjustLayoutSizeForAbsoluteZoom(box->contentBoxLogicalSize(), *box);
+        border = Style::adjustLayoutSizeForAbsoluteZoom(box->logicalSize(), *box);
+    }
+    return true;
+}
+
+LayoutPoint RenderDOMServices::resizeObservationLocation(Element& element)
+{
+    if (!element.isSVGElement()) {
+        if (CheckedPtr box = element.renderBox())
+            return LayoutPoint(box->paddingLeft(), box->paddingTop());
+    }
+    return { };
+}
+
+void RenderDOMServices::dumpResizeObservationTarget(TextStream& stream, Element& element)
+{
+    if (CheckedPtr box = element.renderBox())
+        stream.dumpProperty("target box"_s, box);
+}
+
+bool RenderDOMServices::isBlockRenderer(const Node& node)
+{
+    auto* renderer = dynamicDowncast<RenderElement>(node.renderer());
+    return renderer && renderer->style().display().isBlockType();
+}
+
+bool RenderDOMServices::isVisibleTextRenderer(const Node& node)
+{
+    auto* renderer = dynamicDowncast<RenderText>(node.renderer());
+    return renderer && renderer->style().visibility() == Visibility::Visible;
+}
+
+bool RenderDOMServices::isReplacedRenderer(const Node& node)
+{
+    return is<RenderReplaced>(node.renderer());
+}
+
+FloatRect RenderDOMServices::clippedOverflowRectForRepaint(const Node& node)
+{
+    if (CheckedPtr renderer = node.renderer())
+        return renderer->absoluteClippedOverflowRectForRepaint();
+    return { };
+}
+
+Vector<FloatRect> RenderDOMServices::markerRects(Node& node, const SimpleRange& range)
+{
+    ASSERT(!node.document().frameView() || !node.document().frameView()->needsLayout());
+    UNUSED_PARAM(node);
+    return boundingBoxes(RenderObject::absoluteTextQuads(range, RenderObject::BoundingRectBehavior::UseSelectionHeight));
+}
+
+void RenderDOMServices::updateMainFrameLayoutForMarkers(Document& document)
+{
+    RefPtr host = document.host();
+    RefPtr localMainFrame = host ? host->mainFrameDocument() : nullptr;
+    if (!localMainFrame)
+        return;
+    if (RefPtr mainFrameView = localMainFrame->frameView())
+        mainFrameView->host().updateLayoutAndStyleIfNeededRecursive();
+}
+
+namespace {
+class RenderDocumentMarkerFrame final : public DocumentMarkerFrame {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(RenderDocumentMarkerFrame);
+public:
+    RenderDocumentMarkerFrame(DocumentHost& host, LocalFrameViewBase& view)
+        : m_host(host), m_view(view) { }
+    bool isSubframe() const final { return !m_host->isMainFrame(); }
+    IntRect clipRect() const final { return m_view->windowToContents(m_view->windowClipRect()); }
+private:
+    Ref<DocumentHost> m_host;
+    Ref<LocalFrameViewBase> m_view;
+};
+}
+
+std::unique_ptr<DocumentMarkerFrame> RenderDOMServices::markerFrame(Document& document)
+{
+    RefPtr host = document.boundHost();
+    if (!host)
+        return nullptr;
+    RefPtr view = host->frameView();
+    if (!view)
+        return nullptr;
+    return makeUnique<RenderDocumentMarkerFrame>(*host, *view);
+}
+
+IntRect RenderDOMServices::imageOverlayContainerRect(HTMLElement& element)
+{
+    CheckedPtr renderer = dynamicDowncast<RenderImage>(element.renderer());
+    if (!renderer)
+        return { };
+    if (!renderer->opacity())
+        return { 0, 0, element.offsetWidth(), element.offsetHeight() };
+    return enclosingIntRect(renderer->replacedContentRect());
 }
 
 } // namespace WebCore

@@ -29,11 +29,11 @@
 #include "ElementInlines.h"
 #include "HTMLFrameOwnerElement.h"
 #include "Logging.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "SVGElement.h"
-#include "StyleZoomPrimitivesInlines.h"
 #include <wtf/TZoneMallocInlines.h>
+
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 
 namespace WebCore {
 
@@ -65,27 +65,19 @@ void ResizeObservation::resetObservationSize()
 
 auto ResizeObservation::computeObservedSizes() const -> std::optional<BoxSizes>
 {
-    if (RefPtr svg = dynamicDowncast<SVGElement>(target())) {
-        if (svg->hasAssociatedSVGLayoutBox()) {
+    if (RefPtr target = m_target) {
+        if (auto svgBox = target->svgLayoutBoundingBox(SVGLayoutBoxQuery::ResizeObservation)) {
             LayoutSize size;
-            if (auto svgRect = svg->getBoundingBox()) {
-                size.setWidth(svgRect->width());
-                size.setHeight(svgRect->height());
+            if (*svgBox) {
+                size.setWidth((*svgBox)->width());
+                size.setHeight((*svgBox)->height());
             }
             return { { size, size, size } };
         }
-    }
-
-    if (RefPtr target = m_target) {
-        if (CheckedPtr box = target->renderBox()) {
-            if (box->isSkippedContent())
-                return std::nullopt;
-            return { {
-                Style::adjustLayoutSizeForAbsoluteZoom(box->contentBoxSize(), *box),
-                Style::adjustLayoutSizeForAbsoluteZoom(box->contentBoxLogicalSize(), *box),
-                Style::adjustLayoutSizeForAbsoluteZoom(box->logicalSize(), *box)
-            } };
-        }
+        BoxSizes sizes { };
+        if (!DOMLayerRegistry::render().layoutQueries(target->document()).resizeObservationSizes(*target, sizes.contentBoxSize, sizes.contentBoxLogicalSize, sizes.borderBoxLogicalSize))
+            return std::nullopt;
+        return sizes;
     }
 
     return BoxSizes { };
@@ -93,10 +85,8 @@ auto ResizeObservation::computeObservedSizes() const -> std::optional<BoxSizes>
 
 LayoutPoint ResizeObservation::computeTargetLocation() const
 {
-    if (RefPtr target = m_target; target && !target->isSVGElement()) {
-        if (CheckedPtr box = target->renderBox())
-            return LayoutPoint(box->paddingLeft(), box->paddingTop());
-    }
+    if (RefPtr target = m_target)
+        return DOMLayerRegistry::render().layoutQueries(target->document()).resizeObservationLocation(*target);
 
     return { };
 }
@@ -161,8 +151,7 @@ TextStream& operator<<(TextStream& ts, const ResizeObservation& observation)
 {
     ts.dumpProperty("target"_s, ValueOrNull(observation.target()));
 
-    if (CheckedPtr box = observation.target()->renderBox())
-        ts.dumpProperty("target box"_s, box);
+    DOMLayerRegistry::render().layoutQueries(observation.target()->document()).dumpResizeObservationTarget(ts, *observation.target());
 
     ts.dumpProperty("border box"_s, observation.borderBoxSize());
     ts.dumpProperty("content box"_s, observation.contentBoxSize());

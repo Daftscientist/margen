@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include <memory>
 #include <wtf/HashMap.h>
 #include <wtf/Ref.h>
 #include <wtf/Seconds.h>
@@ -56,12 +57,21 @@ enum class ConstantProperty {
     FullscreenAutoHideDuration,
 };
 
+// The map owns style values; its implementation and destruction belong to the style layer.
+class ConstantPropertyStorage {
+public:
+    using Values = HashMap<AtomString, Ref<const Style::CustomProperty>>;
+    virtual ~ConstantPropertyStorage() = default;
+    virtual const Values& values() const = 0;
+    virtual void setValue(const AtomString&, Ref<CSSVariableData>&&) = 0;
+};
+
 class ConstantPropertyMap {
     WTF_MAKE_TZONE_ALLOCATED(ConstantPropertyMap);
 public:
     explicit ConstantPropertyMap(Document&);
 
-    using Values = HashMap<AtomString, Ref<const Style::CustomProperty>>;
+    using Values = ConstantPropertyStorage::Values;
     const Values& values() const LIFETIME_BOUND;
 
     void didChangeSafeAreaInsets();
@@ -78,7 +88,7 @@ private:
     void updateConstantsForFullscreen();
 
 
-    std::optional<Values> m_values;
+    std::unique_ptr<ConstantPropertyStorage> m_values;
 
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
 };

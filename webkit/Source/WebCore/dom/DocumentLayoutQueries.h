@@ -12,15 +12,18 @@
 #include <WebCore/ScrollRectToVisibleOptions.h>
 #include <WebCore/ScrollTypes.h>
 #include <optional>
+#include <memory>
 #include <wtf/Forward.h>
 #include <wtf/Variant.h>
 
 namespace WebCore {
 
 class CachedImage;
+class Document;
 class DOMRect;
 class DOMRectList;
 class Element;
+class HTMLElement;
 class FloatRect;
 class IntRect;
 class Node;
@@ -43,6 +46,14 @@ struct MouseEventRelativeLocation {
     LayoutPoint layer;
 };
 
+// A marker query keeps the same frame and view alive across the caller's layout update.
+class DocumentMarkerFrame {
+public:
+    virtual ~DocumentMarkerFrame() = default;
+    virtual bool isSubframe() const = 0;
+    virtual IntRect clipRect() const = 0;
+};
+
 // G3 D9: geometry, hit testing and scrolling that dom/html read from the render tree today. Each operation
 // is the body the DOM member runs after its updateLayout*() call (which stays in the DOM member), moved, not
 // rewritten (IR implements it over the render tree; N1, N2, D2, H1-H3 switch the callers). Signatures are
@@ -50,6 +61,19 @@ struct MouseEventRelativeLocation {
 // sizes, empty rects, no hit.
 class DocumentLayoutQueries {
 public:
+    // D2: observer and marker geometry. False resize sizes means skipped content.
+    virtual bool resizeObservationSizes(Element& element, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) = 0;
+    virtual LayoutPoint resizeObservationLocation(Element& element) = 0;
+    virtual void dumpResizeObservationTarget(WTF::TextStream& stream, Element& element) = 0;
+    virtual bool isBlockRenderer(const Node& node) = 0;
+    virtual bool isVisibleTextRenderer(const Node& node) = 0;
+    virtual bool isReplacedRenderer(const Node& node) = 0;
+    virtual FloatRect clippedOverflowRectForRepaint(const Node& node) = 0;
+    virtual Vector<FloatRect> markerRects(Node& node, const SimpleRange& range) = 0;
+    virtual void updateMainFrameLayoutForMarkers(Document& document) = 0;
+    virtual std::unique_ptr<DocumentMarkerFrame> markerFrame(Document&) = 0;
+    virtual IntRect imageOverlayContainerRect(HTMLElement&) = 0;
+
     // Element (CSSOM View).
     virtual int offsetLeft(Element&) = 0;
     virtual int offsetTop(Element&) = 0;

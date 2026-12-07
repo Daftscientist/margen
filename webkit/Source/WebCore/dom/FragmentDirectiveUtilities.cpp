@@ -29,8 +29,13 @@
 #include "NodeDocument.h"
 #include "NodeRenderStyle.h"
 #include "NodeTraversal.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/text/TextStream.h>
+
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
+#include "DOMStyleLayer.h"
+#include "ComputedStyleFacts.h"
 
 namespace WebCore {
 
@@ -55,7 +60,7 @@ namespace FragmentDirectiveUtilities {
 ContainerNode& nearestBlockAncestor(Node& node)
 {
     for (auto* currentNode = &node; currentNode; currentNode = currentNode->parentNode()) {
-        if (auto* renderElement = dynamicDowncast<RenderElement>(currentNode->renderer()); renderElement && renderElement->style().display().isBlockType())
+        if (DOMLayerRegistry::render().layoutQueries(currentNode->document()).isBlockRenderer(*currentNode))
             return downcast<ContainerNode>(*currentNode);
     }
     return node.document();

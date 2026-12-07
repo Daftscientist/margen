@@ -2626,7 +2626,7 @@ LayoutUnit HTMLSelectElement::clientPaddingRight() const
 
 FontSelector* HTMLSelectElement::fontSelector() const
 {
-    return &protect(document())->fontSelector();
+    return protect(document())->fontSelector();
 }
 
 HostWindow* HTMLSelectElement::hostWindow() const

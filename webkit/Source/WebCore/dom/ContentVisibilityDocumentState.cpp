@@ -28,7 +28,6 @@
 
 #include "ContainerNodeInlines.h"
 #include "ContentVisibilityAutoStateChangeEvent.h"
-#include "DocumentTimeline.h"
 #include "ElementInlinesLight.h"
 #include "EventNames.h"
 #include "DocumentEditing.h"
@@ -37,11 +36,12 @@
 #include "Logging.h"
 #include "NodeDocument.h"
 #include "NodeRenderStyle.h"
-#include "RenderElement.h"
+#include "DOMLayerRegistry.h"
+#include "DOMAnimationLayer.h"
+#include "DOMStyleLayer.h"
+#include "ComputedStyleFacts.h"
 #include "Settings.h"
 #include "SimpleRange.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleOriginatedAnimation.h"
 #include "VisibleSelection.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -225,9 +225,9 @@ void ContentVisibilityDocumentState::updateContentRelevancyForScrollIfNeeded(con
         return;
     auto findSkippedContentRoot = [](const Element& element) -> RefPtr<const Element> {
         RefPtr<const Element> found;
-        if (element.renderer() && element.renderer()->isSkippedContent()) {
+        if (element.rendererHandle() && element.rendererHandle()->isContentSkipped()) {
             for (RefPtr candidate = element; candidate; candidate = candidate->parentElementInComposedTree()) {
-                if (candidate->renderer() && candidate->renderStyle()->contentVisibility() == ContentVisibility::Auto)
+                if (candidate->rendererHandle() && DOMLayerRegistry::style().facts().isContentVisibilityAuto(*candidate->renderStyle()))
                     found = candidate;
             }
         }
@@ -263,17 +263,7 @@ void ContentVisibilityDocumentState::updateAnimations(const Element& element, Is
 {
     if (wasSkipped == IsSkippedContent::No || becomesSkipped == IsSkippedContent::Yes)
         return;
-    for (auto& animation : WebAnimation::instances()) {
-        RefPtr styleOriginatedAnimation = dynamicDowncast<StyleOriginatedAnimation>(animation.get());
-        if (!styleOriginatedAnimation)
-            continue;
-        auto owningElement = styleOriginatedAnimation->owningElement();
-        if (!owningElement || !owningElement->element.isShadowIncludingDescendantOf(&element))
-            continue;
-
-        if (RefPtr timeline = styleOriginatedAnimation->timeline())
-            timeline->animationTimingDidChange(*styleOriginatedAnimation);
-    }
+    DOMLayerRegistry::animation().contentVisibilityDidRevealSubtree(element);
 }
 
 }

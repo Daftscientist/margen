@@ -23,11 +23,7 @@ class Element;
 class StyleOriginatedTimelinesController;
 class WeakPtrImplWithEventTargetData;
 
-// G3 D12: the animation state of a document. It owns what Document owns today (DocumentTimeline,
-// AnimationTimelinesController, StyleOriginatedTimelinesController), created lazily in the same way and destroyed
-// in the same relative order. D1 stores it in the document's Animation slot (DocumentExtensionSlot::Animation)
-// and registers the resolver below; until then Document still holds the three members itself and the statics
-// below fall back to them.
+// G3 D12: document animation state owned by Document's Animation extension slot.
 class DocumentAnimationExtension final : public DocumentExtension {
     WTF_MAKE_TZONE_ALLOCATED(DocumentAnimationExtension);
 public:
@@ -52,13 +48,13 @@ public:
     void documentDidResolveStyle();
 
     // D1 installs both slot resolvers together. Existing returns null for an absent slot; ensure creates it
-    // through createDocumentExtension and returns non-null (DocumentExtension's contract). Legacy storage is
-    // used ONLY before installation. Queries never create a slot.
+    // through createDocumentExtension and returns non-null (DocumentExtension's contract). Ensuring requires
+    // registration; existing-state queries never create a slot or call Document's forwarding accessors.
     using Resolver = DocumentAnimationExtension* (*)(Document&);
     static void setResolvers(Resolver existing, Resolver ensure);
     static DocumentAnimationExtension* resolve(Document&);
 
-    // Animation callers use these while D1 migrates Document's storage. G4 owns the style caller switch.
+    // Shared accessors used by Document, animation and style callers.
     static DocumentTimeline& timeline(Document&);
     static AnimationTimelinesController& ensureTimelinesController(Document&);
     static StyleOriginatedTimelinesController& ensureStyleOriginatedTimelinesController(Document&);

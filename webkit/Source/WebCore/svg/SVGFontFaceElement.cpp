@@ -310,7 +310,7 @@ void SVGFontFaceElement::removingSteps(RemovalType removalType, ContainerNode& o
         m_fontElement = nullptr;
         Ref<Document> document = this->document();
         protect(document->svgExtensions())->unregisterSVGFontFaceElement(protect(*this));
-        Ref fontFaceSet = document->fontSelector().cssFontFaceSet();
+        Ref fontFaceSet = downcast<CSSFontSelector>(*document->fontSelector()).cssFontFaceSet();
         Ref fontFaceRule = m_fontFaceRule;
         if (RefPtr fontFace = fontFaceSet->lookUpByCSSConnection(fontFaceRule))
             fontFaceSet->remove(*fontFace);

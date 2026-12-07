@@ -3,6 +3,8 @@
 #pragma once
 
 #include <WebCore/StyleAppearance.h>
+#include <WebCore/RenderStyleConstants.h>
+#include <wtf/OptionSet.h>
 #include <WebCore/StyleDisplay.h>
 #include <WebCore/UnicodeBidi.h>
 
@@ -25,6 +27,9 @@ struct PseudoElementIdentifier;
 class ComputedStyleFacts {
 public:
     // display(); Style::Display is a style value type (cssmodel).
+    virtual float usedZoom(const Style::ComputedStyle& style) const = 0;
+    virtual bool hasNormalColorScheme(const Style::ComputedStyle& style) const = 0;
+    virtual OptionSet<ColorScheme> colorScheme(const Style::ComputedStyle& style) const = 0;
     virtual Style::Display display(const Style::ComputedStyle&) const = 0;
 
     virtual bool isVisibilityVisible(const Style::ComputedStyle&) const = 0;     // visibility() == Visibility::Visible

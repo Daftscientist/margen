@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "ViewTransition.h"
+#include "ConstantPropertyMap.h"
+#include "CSSVariableData.h"
+#include "CaretPositionFromPointOptions.h"
 #include "DOMLayerRegistry.h"
 
 #include "CachedImage.h"
@@ -95,6 +99,9 @@ public:
 
 class NullComputedStyleFacts final : public ComputedStyleFacts {
 public:
+    float usedZoom(const Style::ComputedStyle& style) const final { return 1; }
+    bool hasNormalColorScheme(const Style::ComputedStyle& style) const final { return true; }
+    OptionSet<ColorScheme> colorScheme(const Style::ComputedStyle& style) const final { return { }; }
     Style::Display display(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isVisibilityVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUsedVisibilityVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
@@ -145,6 +152,46 @@ public:
     void createRenderTree() final { }
     void destroyRenderTree() final { }
     bool hasPendingRenderTreeUpdate() const final { return false; }
+    void invalidateScrollbars() final {  }
+    void updateEventRegions() final {  }
+    void updateAccessibilityObjectRegions() final {  }
+    void invalidateEventRegionsForFrame(HTMLFrameOwnerElement& element) final {  }
+    void convertAbsoluteToClientQuads(Vector<FloatQuad>& quads, const Style::ComputedStyle& style) final {  }
+    void convertAbsoluteToClientRects(Vector<FloatRect>& rects, const Style::ComputedStyle& style) final {  }
+    void convertAbsoluteToClientRect(FloatRect& rect, const Style::ComputedStyle& style) final {  }
+    CompositeOperator compositeOperatorForBackgroundColor(const Color& color, const RenderElement& renderer) const final { return CompositeOperator::SourceOver; }
+    void updateMainArticleElementAfterLayout() final {  }
+    bool hitTest(const HitTestRequest& request, const HitTestLocation& location, HitTestResult& result) final { return false; }
+    Document::RegionFixedPair absoluteRegionForWheelEventTargets() final { return { }; }
+    RefPtr<CaretPosition> caretPositionFromPoint(double x, double y, CaretPositionFromPointOptions options) final { return nullptr; }
+    void containIntrinsicSizeChanged(const Vector<Ref<ResizeObserverEntry>>&, ResizeObserver&) final {  }
+    void freezeActiveChain(Element& element) final {  }
+    bool hitTest(const HitTestRequest& request, HitTestResult& result) final { return false; }
+    Variant<Document::SkipTransition, Vector<AtomString>> resolveViewTransitionRule() final { return Document::SkipTransition { }; }
+    void setVisuallyOrdered() final {  }
+    void parsingDidFinish() final {  }
+    bool isVisuallyNonEmpty() const final { return true; }
+    bool hasEverPainted() const final { return false; }
+    void setElementFocus(Element* element, bool focused) final {  }
+    void documentWillBecomeInactive() final {  }
+    void viewTransitionStateChanged(bool active) final {  }
+    void suppressRenderingForViewTransition(bool suppressed) final {  }
+    void serviceScrollAnimations() final {  }
+    uint32_t willDispatchScrollEvent(Node& target) final { return 0; }
+    void didDispatchScrollEvent(uint32_t token) final {  }
+    void updateQuirksMode() final { }
+    void repaintView() final { }
+    LayoutRect absoluteEventHandlerBounds(bool& fixed) final { fixed = false; return { }; }
+    void invalidateEventListenerRegions() final { }
+    bool needsLayout() const final { return false; }
+    void resetPendingRenderTreeUpdate() final { }
+    void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) final {  }
+    void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) final {  }
+    void updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind) final {  }
+    bool isPageBoxVisible(int pageIndex) final { return false; }
+    void pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int& marginTop, int& marginRight, int& marginBottom, int& marginLeft) final {  }
+    bool isLayoutPending() const final { return false; }
+    bool usesStyleBasedEditability() const final { return false; }
     bool postResolutionCallbacksAreSuspended() const final { return false; }
     PostResolutionToken suspendPostResolutionCallbacks(bool) final { return 0; }
     void resumePostResolutionCallbacks(PostResolutionToken) final { }
@@ -152,8 +199,20 @@ public:
     void deprecatedQueuePostResolutionCallback(Function<void()>&&) final { }
 };
 
+class NullConstantPropertyStorage final : public ConstantPropertyStorage {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullConstantPropertyStorage);
+public:
+    const Values& values() const final
+    {
+        // As with computed-style facts, style values cannot exist without a style provider.
+        RELEASE_ASSERT_NOT_REACHED();
+    }
+    void setValue(const AtomString&, Ref<CSSVariableData>&&) final { }
+};
+
 class NullDOMStyleLayer final : public DOMStyleLayer {
 public:
+    std::unique_ptr<ConstantPropertyStorage> createConstantPropertyStorage() final { return makeUnique<NullConstantPropertyStorage>(); }
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
     std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) final { return makeUnique<NullTreeScopeStyleSheets>(); }
     TreeScopeStyleSheets& documentStyleSheets(Document&) final { return m_documentStyleSheets; }
@@ -165,6 +224,13 @@ public:
     const ComputedStyleFacts& facts() const final { return m_facts; }
     void destroyComputedStyle(Style::ComputedStyle* style) final { RELEASE_ASSERT(!style); }
     RefPtr<FontSelector> createFontSelector(Document&) final { return nullptr; }
+    FontSelector* fontSelector(Document&, bool) final { return nullptr; }
+    bool hasWebFontFaces(const Document&) const final { return false; }
+    void clearFonts(Document&) final { }
+    const Style::ComputedStyle& initialStyle(const Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
+    void invalidateCachedInitialStyle(Document&) final { }
+    void evaluateMediaQueries(Document&) final { }
+    MediaQueryMatcher& mediaQueryMatcher(Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
     DocumentUpdateDriver& updateDriver(Document&) final { return m_updateDriver; }
 
 private:
@@ -177,6 +243,18 @@ private:
 
 class NullDocumentLayoutQueries final : public DocumentLayoutQueries {
 public:
+    bool resizeObservationSizes(Element&, LayoutSize& content, LayoutSize& logicalContent, LayoutSize& border) final { content = { }; logicalContent = { }; border = { }; return true; }
+    LayoutPoint resizeObservationLocation(Element&) final { return { }; }
+    void dumpResizeObservationTarget(WTF::TextStream&, Element&) final {  }
+    bool isBlockRenderer(const Node&) final { return false; }
+    bool isVisibleTextRenderer(const Node&) final { return false; }
+    bool isReplacedRenderer(const Node&) final { return false; }
+    FloatRect clippedOverflowRectForRepaint(const Node&) final { return { }; }
+    Vector<FloatRect> markerRects(Node&, const SimpleRange&) final { return { }; }
+    void updateMainFrameLayoutForMarkers(Document&) final {  }
+    std::unique_ptr<DocumentMarkerFrame> markerFrame(Document&) final { return nullptr; }
+    IntRect imageOverlayContainerRect(HTMLElement&) final { return { }; }
+
     int offsetLeft(Element&) final { return 0; }
     int offsetTop(Element&) final { return 0; }
     int offsetWidth(Element&) final { return 0; }
@@ -270,6 +348,19 @@ public:
 
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
+    const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) final
+    {
+        static NeverDestroyed<OrderedHashSet<AtomString>> empty;
+        return empty;
+    }
+    std::optional<ViewTransitionCapturedFacts> viewTransitionCapturedElementFacts(const ViewTransition&, const AtomString&) final { return std::nullopt; }
+    bool updateIntersectionObservations(IntersectionObserver&, const BrowsingContext&) final { return false; }
+    ExceptionOr<void> captureOldViewTransitionState(ViewTransition&) final { return { }; }
+    void activateViewTransition(ViewTransition&) final { }
+    void handleViewTransitionFrame(ViewTransition&) final { }
+    void clearViewTransition(ViewTransition&) final { }
+    bool viewTransitionDocumentElementIsCaptured(const ViewTransition&) final { return false; }
+
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
     RendererHandle* rendererHandle(const Node&) final { return nullptr; }
     void suspendWidgetHierarchyUpdates() final { }
@@ -282,6 +373,9 @@ public:
     void tearDownRenderer(Text&) final { }
     void updateOrderedListItemValues(const HTMLOListElement&) final { }
     unsigned orderedListItemCount(const HTMLOListElement&) final { return 0; }
+    void resetImageLoaderAnimation(Element&) final { }
+    void updateImageLoaderRenderer(Element&, CachedImage*, bool) final { }
+    bool imageLoaderContentIsVisible(const Element&) final { return false; }
 
 private:
     NullDocumentLayoutQueries m_layoutQueries;
@@ -329,6 +423,8 @@ public:
     Ref<DocumentParser> createHTMLParser(HTMLDocument& document, OptionSet<ParserContentPolicy>) final { return NullDocumentParser::create(document); }
     Ref<DocumentParser> createTextParser(HTMLDocument& document) final { return NullDocumentParser::create(document); }
     // XMLDocumentParser::supportsXMLVersion's rule.
+    bool tryFastParsingHTMLFragment(StringView source, Document& document, ContainerNode& container, Element& context, OptionSet<ParserContentPolicy> policy) final { return false; }
+    unsigned maxCachedSetInnerHTMLStringSize() final { return 0; }
     bool supportsXMLVersion(const String& version) final { return version == "1.0"_s; }
     void parseHTMLFragment(const String&, DocumentFragment&, Element&, OptionSet<ParserContentPolicy>, CustomElementRegistry*) final { }
     bool parseXMLFragment(const String&, DocumentFragment&, Element*, OptionSet<ParserContentPolicy>) final { return false; }
