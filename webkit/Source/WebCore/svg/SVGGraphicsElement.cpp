@@ -35,6 +35,7 @@
 #include "SVGImageElement.h"
 #include "SVGMatrix.h"
 #include "SVGNames.h"
+#include "SVGPathFromElement.h"
 #include "SVGRect.h"
 #include "SVGSVGElement.h"
 #include "SVGStringList.h"
