@@ -31,7 +31,6 @@
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"
 #include "NodeName.h"
-#include "RenderSVGResourceFilter.h"
 #include "SVGElementInlines.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include "SVGNames.h"

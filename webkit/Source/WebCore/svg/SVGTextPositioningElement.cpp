@@ -26,7 +26,6 @@
 #include "SVGTextPositioningElement.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGResource.h"
 #include "NodeName.h"
 #include "RenderElementInlines.h"
 #include "RenderSVGInline.h"

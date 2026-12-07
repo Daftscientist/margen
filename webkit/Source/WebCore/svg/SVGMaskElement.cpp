@@ -34,7 +34,6 @@
 #include "NodeName.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectInlines.h"
-#include "RenderSVGResourceMasker.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"

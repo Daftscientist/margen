@@ -34,7 +34,6 @@
 #include "ImageBuffer.h"
 #include "NodeName.h"
 #include "PatternAttributes.h"
-#include "RenderSVGResourcePattern.h"
 #include "SVGElementInlines.h"
 #include "SVGFitToViewBox.h"
 #include "SVGGraphicsElement.h"

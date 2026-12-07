@@ -28,7 +28,6 @@
 #include "SVGTextPathElement.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGResource.h"
 #include "NodeName.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementInlines.h"

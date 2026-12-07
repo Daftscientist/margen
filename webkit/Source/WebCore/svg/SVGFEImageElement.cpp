@@ -35,7 +35,6 @@
 #include "DocumentResourceRequester.h"
 #include "FEImage.h"
 #include "Image.h"
-#include "LegacyRenderSVGResource.h"
 #include "NativeImage.h"
 #include "RenderObject.h"
 #include "SVGElementInlines.h"
