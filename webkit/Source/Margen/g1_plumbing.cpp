@@ -54,6 +54,27 @@
 #include "WindowServices.h"
 #include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/Range.h>
+#include "CustomStyleKind.h"
+#include "DOMFormData.h"
+#include "DateTimeFieldElement.h"
+#include "ElementRendererKind.h"
+#include "ElementRendererUpdate.h"
+#include "FormControlTheme.h"
+#include "FormListedElement.h"
+#include <wtf/text/StringToIntegerConversion.h>
+#include "HTMLInputElement.h"
+#include "HTMLTextAreaElement.h"
+#include "InlineIteratorLineBox.h"
+#include "NodeTraversal.h"
+#include "RenderBlockFlow.h"
+#include "RenderBox.h"
+#include "RenderBoxInlines.h"
+#include "RenderSearchField.h"
+#include "RenderTheme.h"
+#include "SliderThumbElement.h"
+#include "StyleCustomStyleResolvers+TextControls.h"
+#include "TextControlInnerElements.h"
+#include <pal/text/TextEncoding.h>
 #include "DocumentInlines.h"
 #include "ElementData.h"
 #include "ElementInlines.h"
@@ -820,12 +841,412 @@ static void checkNodeLayer(Margen::Engine& engine)
     std::puts("N2 plumbing PASS: renderer handle layout, facts, layout queries, tree-scope extension, event coordinates, teardown");
 }
 
+// G3 H1: the input elements, input types, text controls and their shadow parts reach the render and style layers through the layer
+// interfaces. Every check names the behaviour it protects; a wrong case in the renderer switch, a wrong custom-style registration or a
+// wrong layout query fails here.
+static void checkInputElementsLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-h1";
+    auto page = engine.createPage("g3-h1", 600, 800);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><style>
+        #checkbox:checked { margin-left: 7px }
+        #indet:indeterminate { margin-left: 9px }
+        #ph:placeholder-shown { margin-left: 11px }
+        #fixedw { width: 50px } #pctw { width: 50% }
+        #hid { visibility: hidden } #coll { visibility: collapse }
+        #cb { position: relative; margin-left: 10px; border: 3px solid black }
+        </style><body style="margin:0">
+        <input id="text" value="abc"><input id="password" type="password"><input id="email" type="email"><input id="url" type="url">
+        <input id="tel" type="tel"><input id="number" type="number" value="3"><input id="search" type="search" value="q">
+        <input id="button" type="button" value="b"><input id="submit" type="submit"><input id="reset" type="reset">
+        <input id="file" type="file"><input id="image" type="image" alt="alt text" width="20" height="10">
+        <input id="range" type="range" min="0" max="10" value="5" style="width:200px">
+        <input id="vrange" type="range" style="-webkit-appearance: slider-vertical; width: 20px; height: 100px">
+        <input id="checkbox" type="checkbox"><input id="indet" type="checkbox"><input id="radio" type="radio">
+        <input id="color" type="color"><input id="date" type="date"><input id="localdate" type="datetime-local"><input id="month" type="month">
+        <input id="time" type="time"><input id="week" type="week"><input id="hidden" type="hidden" value="h">
+        <input id="ph" placeholder="p"><input id="listed" list="dl"><datalist id="dl"><option value="x"></datalist>
+        <input id="hid" value="v"><input id="coll" value="v">
+        <input id="nonebox" style="display:none">
+        <textarea id="area" cols="10" rows="3" wrap="hard" style="width:80px;font:12px monospace">aaaa bbbb cccc dddd eeee ffff gggg</textarea>
+        <div id="fixedw">x</div><div id="pctw">y</div>
+        <div id="cb"><span id="cbinner">z</span></div>)HTML", url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
+    auto input = [&](const char* id) -> HTMLInputElement& { return downcast<HTMLInputElement>(element(id)); };
+    auto& queries = DOMLayerRegistry::render().layoutQueries(*document);
+    auto& facts = DOMLayerRegistry::style().facts();
+
+    // C4a: the renderer class of every input type (the switch of ElementRendererFactory+TextControls.cpp replaces the virtual
+    // InputType::createInputRenderer), and every input element is created through its rendererKind().
+    for (auto* id : { "text", "password", "email", "url", "tel", "number" }) {
+        auto* renderer = element(id).renderer();
+        CHECK(renderer && renderer->isRenderTextControlSingleLine() && !renderer->isRenderSearchField());
+    }
+    CHECK(element("search").renderer() && element("search").renderer()->isRenderSearchField());
+    for (auto* id : { "button", "submit", "reset" })
+        CHECK(element(id).renderer() && element(id).renderer()->isRenderButton());
+    CHECK(element("file").renderer() && element("file").renderer()->isRenderFileUploadControl());
+    CHECK(element("image").renderer() && element("image").renderer()->isRenderImage());
+    CHECK(element("range").renderer() && element("range").renderer()->isRenderSlider());
+    CHECK(element("vrange").renderer() && element("vrange").renderer()->isRenderSlider());
+    for (auto* id : { "checkbox", "radio", "color", "date", "localdate", "month", "time", "week" }) {
+        auto* renderer = element(id).renderer();
+        CHECK(renderer && !renderer->isRenderTextControlSingleLine() && !renderer->isRenderButton() && !renderer->isRenderSlider()
+            && !renderer->isRenderImage() && !renderer->isRenderFileUploadControl() && !renderer->isRenderSearchField());
+    }
+    CHECK(!element("hidden").renderer() && !element("nonebox").renderer());
+    for (auto* id : { "text", "password", "search", "button", "file", "image", "range", "checkbox", "date", "hidden", "nonebox" })
+        CHECK(element(id).rendererKind() == ElementRendererKind::HTMLInputElement);
+    CHECK(element("area").rendererKind() == ElementRendererKind::HTMLTextAreaElement);
+    CHECK(element("area").renderer() && element("area").renderer()->isRenderTextControlMultiLine());
+    CHECK(element("cbinner").rendererKind() == ElementRendererKind::Generic);
+
+    // C4a, C3: the shadow parts: kind, custom style kind, renderer class.
+    auto shadowParts = [&](Element& host, auto&& visit) {
+        RefPtr root = host.userAgentShadowRoot();
+        CHECK(root);
+        for (RefPtr node = root->firstChild(); node; node = NodeTraversal::next(*node, root.get())) {
+            if (auto* part = dynamicDowncast<Element>(node.get()))
+                visit(*part);
+        }
+    };
+    {
+        auto& text = input("text");
+        RefPtr innerText = text.innerTextElement();
+        CHECK(innerText && static_cast<Element&>(*innerText).rendererKind() == ElementRendererKind::TextControlInnerTextElement);
+        CHECK(static_cast<Element&>(*innerText).customStyleKind() == CustomStyleKind::TextControlInnerTextElement);
+        CHECK(innerText->renderer() && innerText->renderer()->isRenderTextControlInnerBlock());
+        // The inner text style (createTextControlInnerTextStyle through the table): block, no wrapping, overflow hidden, ellipsis only unfocused.
+        auto* style = innerText->renderStyle();
+        CHECK(style && style->display() == Style::DisplayType::BlockFlow && style->overflowX() == Overflow::Hidden && style->overflowY() == Overflow::Hidden);
+        CHECK(style->textWrapMode() == TextWrapMode::NoWrap && style->whiteSpaceCollapse() == WhiteSpaceCollapse::Preserve);
+        auto& area = downcast<HTMLTextAreaElement>(element("area"));
+        RefPtr areaInner = area.innerTextElement();
+        CHECK(areaInner && areaInner->renderStyle() && areaInner->renderStyle()->display() == Style::DisplayType::BlockFlow);
+        // RenderTextControl reads the same function when the control's style changes.
+        CHECK(Style::createTextControlInnerTextStyle(text, *text.renderStyle()).display() == Style::DisplayType::BlockFlow);
+    }
+    {
+        bool sawContainer = false;
+        bool sawSpin = false;
+        shadowParts(input("number"), [&](Element& part) {
+            if (part.customStyleKind() == CustomStyleKind::TextControlInnerContainer) {
+                sawContainer = true;
+                CHECK(part.rendererKind() == ElementRendererKind::TextControlInnerContainer);
+                CHECK(part.renderer());
+            }
+            if (part.isSpinButtonElement())
+                sawSpin = true;
+        });
+        CHECK(sawContainer && sawSpin);
+    }
+    {
+        // Inner element of the text field (flex-grow 1, ltr, read-only user-modify) when the field has a container.
+        bool sawInner = false;
+        shadowParts(input("number"), [&](Element& part) {
+            if (part.customStyleKind() != CustomStyleKind::TextControlInnerElement)
+                return;
+            sawInner = true;
+            auto* style = part.renderStyle();
+            CHECK(style && style->display() == Style::DisplayType::BlockFlow && style->writingMode().computedTextDirection() == TextDirection::LTR);
+            CHECK(style->usedUserModify() == UserModify::ReadOnly);
+        });
+        CHECK(sawInner);
+    }
+    {
+        // Slider: container renderer class, thumb custom style mapping of the host's used appearance.
+        for (auto* id : { "range", "vrange" }) {
+            auto& slider = input(id);
+            bool sawContainer = false;
+            shadowParts(slider, [&](Element& part) {
+                if (!part.isSliderContainerElement())
+                    return;
+                sawContainer = true;
+                CHECK(part.rendererKind() == ElementRendererKind::SliderContainerElement);
+                CHECK(part.renderer() && part.renderer()->isRenderSliderContainer());
+            });
+            CHECK(sawContainer);
+            auto* thumb = slider.sliderThumbElement();
+            CHECK(thumb && thumb->customStyleKind() == CustomStyleKind::SliderThumbElement && thumb->renderStyle());
+            auto hostAppearance = slider.renderStyle()->usedAppearance();
+            auto thumbAppearance = thumb->renderStyle()->usedAppearance();
+            if (hostAppearance == StyleAppearance::SliderVertical)
+                CHECK(thumbAppearance == StyleAppearance::SliderThumbVertical);
+            else if (hostAppearance == StyleAppearance::SliderHorizontal)
+                CHECK(thumbAppearance == StyleAppearance::SliderThumbHorizontal);
+        }
+        CHECK(input("range").renderStyle()->usedAppearance() == StyleAppearance::SliderHorizontal);
+    }
+    {
+        // Placeholder: shown while the value is empty, hidden after; :placeholder-shown follows through the dom invalidation scope.
+        auto& field = input("ph");
+        Element* placeholder = nullptr;
+        shadowParts(field, [&](Element& part) {
+            if (part.customStyleKind() == CustomStyleKind::TextControlPlaceholderElement)
+                placeholder = &part;
+        });
+        CHECK(placeholder && placeholder->renderer() && placeholder->renderStyle()->display() == Style::DisplayType::BlockFlow);
+        CHECK(field.renderStyle()->marginLeft().tryFixed() && field.renderStyle()->marginLeft().tryFixed()->unresolvedValue() == 11);
+        CHECK(!field.setValue("typed"_s).hasException());
+        page->layout();
+        CHECK(!placeholder->renderer());
+        CHECK(!field.renderStyle()->marginLeft().tryFixed() || field.renderStyle()->marginLeft().tryFixed()->unresolvedValue() != 11);
+        CHECK(!field.setValue(emptyString()).hasException());
+        page->layout();
+        CHECK(placeholder->renderer());
+    }
+    {
+        // Search field: the cancel button's custom style hides it while the field is empty; the results button kind.
+        auto& search = input("search");
+        Element* cancel = nullptr;
+        Element* results = nullptr;
+        shadowParts(search, [&](Element& part) {
+            if (part.customStyleKind() == CustomStyleKind::SearchFieldCancelButtonElement)
+                cancel = &part;
+            if (part.customStyleKind() == CustomStyleKind::SearchFieldResultsButtonElement)
+                results = &part;
+        });
+        // The results button exists only when the searchInputResultsAttribute setting is on (off in Margen); the cancel button always does.
+        CHECK(cancel);
+        CHECK(!results || results->renderer());
+        CHECK(cancel->renderStyle() && cancel->renderStyle()->usedVisibility() == Visibility::Visible);
+        CHECK(!search.setValue(emptyString()).hasException());
+        page->layout();
+        CHECK(cancel->renderStyle() && cancel->renderStyle()->usedVisibility() == Visibility::Hidden);
+        // RenderSearchField::updateCancelButtonVisibility() through the renderer handle: a value set without a style update is applied.
+        CHECK(!search.setValue("again"_s).hasException());
+        auto* handle = search.rendererHandle();
+        CHECK(handle && handle->isSearchFieldRenderer() && handle->isBoxRenderer());
+        handle->elementStateDidChange(ElementRendererUpdate::CancelButtonVisibility);
+        CHECK(cancel->renderStyle()->usedVisibility() == Visibility::Visible);
+        // SearchPopupToggle with maxResults() == 0 (no recent searches menu) shows nothing.
+        CHECK(search.maxResults() <= 0);
+        handle->elementStateDidChange(ElementRendererUpdate::SearchPopupToggle);
+        CHECK(!downcast<RenderSearchField>(*search.renderer()).popupIsVisible());
+        // The other renderers ignore the search operations.
+        auto* textHandle = element("text").rendererHandle();
+        CHECK(textHandle && !textHandle->isSearchFieldRenderer());
+        textHandle->elementStateDidChange(ElementRendererUpdate::CancelButtonVisibility);
+        textHandle->elementStateDidChange(ElementRendererUpdate::SearchPopupToggle);
+        textHandle->updateSearchPopup(nullAtom(), { });
+        // UpdateFromElement reaches RenderObject::updateFromElement() of every class.
+        for (auto* id : { "text", "search", "button", "file", "image", "range", "checkbox", "area" })
+            element(id).rendererHandle()->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
+    }
+    {
+        // Date and time fields: custom style kind and the minimum inline size measured from the field's samples.
+        unsigned fields = 0;
+        shadowParts(input("date"), [&](Element& part) {
+            if (part.customStyleKind() != CustomStyleKind::DateTimeFieldElement)
+                return;
+            ++fields;
+            auto& field = static_cast<DateTimeFieldElement&>(part);
+            CHECK(field.minInlineSizeSamples().size() >= 2);
+            auto* style = part.renderStyle();
+            CHECK(style);
+            auto minWidth = style->logicalMinWidth().tryFixed();
+            CHECK(minWidth && minWidth->unresolvedValue() > 0);
+        });
+        CHECK(fields >= 3);
+    }
+
+    // C7: the theme reads of the inputs go through FormControlTheme (RenderTheme::singleton() is its implementation).
+    {
+        auto& theme = DOMLayerRegistry::render().formControlTheme();
+        CHECK(&theme == static_cast<FormControlTheme*>(&element("text").renderer()->theme()));
+        CHECK(theme.shouldHaveSpinButton(input("number")));
+    }
+
+    // C1: the dom invalidation scopes of the input elements invalidate style (":checked", ":indeterminate").
+    {
+        auto& checkbox = input("checkbox");
+        auto before = checkbox.renderStyle()->marginLeft().tryFixed();
+        CHECK(!before || before->unresolvedValue() != 7);
+        checkbox.setChecked(true);
+        page->layout();
+        CHECK(checkbox.renderStyle()->marginLeft().tryFixed() && checkbox.renderStyle()->marginLeft().tryFixed()->unresolvedValue() == 7);
+        checkbox.setChecked(false);
+        page->layout();
+        CHECK(!checkbox.renderStyle()->marginLeft().tryFixed() || checkbox.renderStyle()->marginLeft().tryFixed()->unresolvedValue() != 7);
+        auto& indeterminate = input("indet");
+        indeterminate.setIndeterminate(true);
+        page->layout();
+        CHECK(indeterminate.renderStyle()->marginLeft().tryFixed() && indeterminate.renderStyle()->marginLeft().tryFixed()->unresolvedValue() == 9);
+    }
+
+    // Facts (P0b): a hidden element is told from a collapsed one, and the fixed logical width is resolved.
+    {
+        CHECK(facts.isVisibilityHidden(*element("hid").renderStyle()));
+        CHECK(!facts.isVisibilityHidden(*element("coll").renderStyle()));
+        CHECK(!facts.isVisibilityHidden(*element("text").renderStyle()));
+        CHECK(facts.defaultStyle().display() == Style::DisplayType::InlineFlow);
+        CHECK(&facts.defaultStyle() == &facts.defaultStyle());
+        auto fixed = facts.fixedLogicalWidthResolvingZoom(*element("fixedw").renderStyle());
+        CHECK(fixed && *fixed == 50);
+        CHECK(!facts.fixedLogicalWidthResolvingZoom(*element("pctw").renderStyle()));
+        CHECK(!facts.fixedLogicalWidthResolvingZoom(*element("cbinner").renderStyle()));
+    }
+
+    // Layout queries (P0b) against the renderer calls they stand for.
+    {
+        CHECK(queries.rootFrameID(*document) == document->frameView()->rootFrameID());
+        for (auto* id : { "text", "range", "image", "area", "date" })
+            CHECK(queries.absoluteBoundingBoxRect(element(id)) == element(id).renderer()->absoluteBoundingBoxRect());
+        CHECK(queries.absoluteBoundingBoxRect(element("nonebox")).isEmpty());
+        CHECK(!queries.zoomAdjustedContentBoxWidth(element("nonebox")) && !queries.zoomAdjustedContentBoxHeight(element("nonebox")));
+        auto imageWidth = queries.zoomAdjustedContentBoxWidth(element("image"));
+        auto imageHeight = queries.zoomAdjustedContentBoxHeight(element("image"));
+        CHECK(imageWidth && imageHeight && *imageWidth == input("image").width() && *imageHeight == input("image").height());
+        CHECK(*imageWidth == 20 && *imageHeight == 10);
+
+        // hasNonEmptyBorderBoxHeight is renderBox() && borderBoxHeight().
+        CHECK(queries.hasNonEmptyBorderBoxHeight(*input("text").innerTextElement()));
+        CHECK(!queries.hasNonEmptyBorderBoxHeight(element("nonebox")));
+
+        // The containing block of a positioned container: location plus borders.
+        {
+            auto& inner = element("cbinner");
+            auto& container = element("cb");
+            auto origin = queries.containingBlockBorderBoxOrigin(inner);
+            CHECK(origin);
+            auto* box = container.renderBox();
+            CHECK(box);
+            auto location = box->localToAbsolute();
+            CHECK(origin->width() == location.x() + box->borderLeft() && origin->height() == location.y() + box->borderTop());
+            CHECK(!queries.containingBlockBorderBoxOrigin(element("nonebox")));
+        }
+
+        // Soft line breaks of a wrapping textarea: the lines of its inner text minus the last, and the submitted value has them as newlines.
+        {
+            auto& area = downcast<HTMLTextAreaElement>(element("area"));
+            RefPtr innerText = area.innerTextElement();
+            auto breaks = queries.softLineBreakPositions(*innerText);
+            CHECK(breaks && breaks->size() >= 2);
+            unsigned lines = 0;
+            for (auto line = InlineIterator::firstLineBoxFor(downcast<RenderBlockFlow>(*innerText->renderer())); line; line.traverseNext())
+                ++lines;
+            CHECK(breaks->size() == lines - 1);
+            for (auto& position : *breaks)
+                CHECK(position.node && position.node->isTextNode() && position.offset > 0);
+            auto formData = DOMFormData::create(nullptr, PAL::UTF8Encoding());
+            element("area").setAttributeWithoutSynchronization(HTMLNames::nameAttr, "a"_s);
+            CHECK(static_cast<FormListedElement&>(area).appendFormData(formData));
+            String submitted;
+            for (auto& item : formData->items())
+                submitted = std::get<String>(item.data);
+            CHECK(submitted.contains('\n'));
+            CHECK(submitted.removeCharacters([](char16_t c) { return c == '\n'; }) == area.value().get());
+            // No renderer, no line boxes.
+            CHECK(!queries.softLineBreakPositions(element("nonebox")));
+        }
+
+        // Slider: the track position the thumb is dragged to.
+        {
+            auto& slider = input("range");
+            auto* thumb = slider.sliderThumbElement();
+            auto* track = slider.sliderTrackElement();
+            CHECK(thumb && track && thumb->renderBox() && track->renderBox());
+            auto trackRect = track->renderer()->absoluteBoundingBoxRect();
+            auto mid = LayoutPoint(trackRect.x() + trackRect.width() / 2, trackRect.y() + trackRect.height() / 2);
+            auto position = queries.sliderThumbPositionFromPoint(slider, *thumb, *track, mid);
+            CHECK(position && !position->isVertical);
+            auto* thumbBox = thumb->renderBox();
+            auto* trackBox = track->renderBox();
+            CHECK(position->trackLength == trackBox->contentBoxWidth() - thumbBox->borderBoxWidth());
+            CHECK(position->isInlineFlipped == (thumbBox->writingMode().isInlineFlipped()));
+            // Dragging: the value follows the pointer, clamped at both ends.
+            auto& range = downcast<SliderThumbElement>(*thumb);
+            range.setPositionFromPoint(LayoutPoint(trackRect.x() - 500, mid.y()));
+            CHECK(slider.value().get() == "0"_s);
+            range.setPositionFromPoint(LayoutPoint(trackRect.maxX() + 500, mid.y()));
+            CHECK(slider.value().get() == "10"_s);
+            range.setPositionFromPoint(mid);
+            auto middle = parseInteger<int>(slider.value().get()).value_or(-1);
+            CHECK(middle >= 4 && middle <= 6);
+            range.setPositionFromPoint(LayoutPoint(trackRect.x() + trackRect.width() * 3 / 4, mid.y()));
+            CHECK(parseInteger<int>(slider.value().get()).value_or(-1) > middle);
+            // A vertical slider measures along y.
+            auto& vertical = input("vrange");
+            auto* vthumb = vertical.sliderThumbElement();
+            auto* vtrack = vertical.sliderTrackElement();
+            CHECK(vthumb && vtrack);
+            auto vposition = queries.sliderThumbPositionFromPoint(vertical, *vthumb, *vtrack, LayoutPoint(0, 0));
+            CHECK(vposition && vposition->isVertical);
+            CHECK(vposition->trackLength == vtrack->renderBox()->contentBoxHeight() - vthumb->renderBox()->borderBoxHeight());
+            CHECK(!queries.sliderThumbPositionFromPoint(slider, *thumb, element("nonebox"), mid));
+        }
+
+        // Number spin button: where the pointer is, and the width the decoration adds.
+        {
+            auto& number = input("number");
+            auto* spin = number.innerSpinButtonElement();
+            CHECK(spin && spin->renderBox());
+            auto* spinBox = spin->renderBox();
+            auto spinRect = spinBox->absoluteBoundingBoxRect();
+            auto top = queries.spinButtonPointerHit(*spin, DoublePoint(spinRect.x() + spinRect.width() / 2.0, spinRect.y() + 1.0));
+            auto bottom = queries.spinButtonPointerHit(*spin, DoublePoint(spinRect.x() + spinRect.width() / 2.0, spinRect.maxY() - 1.0));
+            auto outside = queries.spinButtonPointerHit(*spin, DoublePoint(spinRect.x() - 40.0, spinRect.y() - 40.0));
+            CHECK(top && bottom && outside);
+            CHECK(top->isInsideBorderBox && bottom->isInsideBorderBox && !outside->isInsideBorderBox);
+            switch (spinBox->theme().innerSpinButtonLayout(*spinBox)) {
+            case RenderTheme::InnerSpinButtonLayout::Vertical:
+                CHECK(top->isUpPart && !bottom->isUpPart);
+                break;
+            case RenderTheme::InnerSpinButtonLayout::HorizontalUpLeft:
+            case RenderTheme::InnerSpinButtonLayout::HorizontalUpRight:
+                CHECK(top->isUpPart == bottom->isUpPart);
+                break;
+            }
+            CHECK(!queries.spinButtonPointerHit(element("nonebox"), DoublePoint(0, 0)));
+
+            float expected = spinBox->borderAndPaddingLogicalWidth();
+            auto& spinStyle = *spin->computedStyle();
+            if (auto fixed = spinStyle.logicalWidth().tryFixed())
+                expected += fixed->resolveZoom(spinStyle.usedZoomForLength());
+            else if (auto percentage = spinStyle.logicalWidth().tryPercentage()) {
+                if (percentage->unresolvedValue() != 100.f)
+                    expected += 100.f * percentage->unresolvedValue() / (100 - percentage->unresolvedValue());
+            }
+            CHECK(queries.spinButtonDecorationWidth(*spin, 100.f) == expected);
+            CHECK(expected > 0);
+            CHECK(queries.spinButtonDecorationWidth(element("nonebox"), 100.f) == 0);
+        }
+
+        // A text field's inner text is scrolled back to its start on blur (to its end for an inline-flipped writing mode).
+        {
+            auto& text = input("text");
+            RefPtr innerText = text.innerTextElement();
+            auto* innerBox = innerText->renderBox();
+            CHECK(innerBox);
+            CHECK(queries.resetTextFieldInnerScrollOnBlur(text, *innerText));
+            CHECK(innerText->scrollLeft() == 0);
+            CHECK(!queries.resetTextFieldInnerScrollOnBlur(element("nonebox"), *innerText));
+        }
+
+        // The renderer password text read: the first RenderText below the control (the field's text), none for an element without one.
+        CHECK(queries.renderedTextOfFirstText(input("text")).has_value());
+        CHECK(!queries.renderedTextOfFirstText(element("nonebox")));
+    }
+    std::puts("H1 plumbing PASS: input renderer switch, shadow part kinds and custom style, handle operations, facts, layout queries, slider drag");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
     CHECK(engine);
     checkStyleLayer(*engine);
     checkNodeLayer(*engine);
+    checkInputElementsLayer(*engine);
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
     auto page = engine->createPage("g1-plumbing", 320, 240);
