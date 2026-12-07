@@ -1723,7 +1723,12 @@ rendering/TextPainter.cpp @header:RenderStyleGetters
 rendering/TransformOperationData.cpp
 rendering/anchors/G4AnchorGeometry.cpp
 rendering/anchors/G4AnchorScrollSnapshots.cpp
+rendering/editing/EditingLayout.cpp @header:RenderStyleGetters
+rendering/editing/PositionIteratorLayout.cpp @header:RenderStyleGetters
+rendering/editing/PositionLayout.cpp @header:RenderStyleGetters
 rendering/editing/RenderEditingServices.cpp @no-unify
+rendering/editing/TextControlEditing.cpp
+rendering/editing/VisibleSelectionLayout.cpp @header:RenderStyleGetters
 rendering/line/LineBreaker.cpp @header:RenderStyleGetters
 rendering/line/LineInfo.cpp @header:RenderStyleGetters
 rendering/line/LineWidth.cpp @header:RenderStyleGetters

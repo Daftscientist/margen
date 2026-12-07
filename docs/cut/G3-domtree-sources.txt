@@ -889,6 +889,8 @@ dom/DeprecatedGlobalSettings.cpp
 dom/DeprecatedGlobalSettings.h
 dom/DisabledAdaptations.cpp
 dom/DisabledAdaptations.h
+dom/EditingLayoutInlines.h
+dom/EditingLayoutQueries.h
 dom/FocusControllerTypes.h
 dom/FocusDirection.h
 dom/FontLoadTimingOverride.h
