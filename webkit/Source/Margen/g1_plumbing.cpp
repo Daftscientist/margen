@@ -112,6 +112,8 @@
 #include "RenderTable.h"
 #include "RenderTableCell.h"
 #include "RenderTableCol.h"
+#include "RenderPtr.h"
+#include "RenderTreePosition.h"
 #include "RenderWidget.h"
 #include "ElementInlines.h"
 #include "ElementTraversal.h"
@@ -1103,6 +1105,43 @@ static void checkDocumentLayer(Margen::Engine& engine)
     std::puts("D1 plumbing PASS: extension ownership, lazy animation resolvers, stable update driver, style lifetime");
 }
 
+// This fork has no <iframe>, <object> or <embed> element class, so HTMLFrameOwnerElement::renderWidget() has no real owner. The
+// plumbing check gives it one: a frame owner that either builds a widget renderer it remembers (the independent expectation:
+// the exact object it created) or an ordinary renderer (no widget: renderWidget() must stay null though renderer() is not).
+class PlumbingWidgetRenderer final : public WebCore::RenderWidget {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(PlumbingWidgetRenderer);
+public:
+    PlumbingWidgetRenderer(WebCore::HTMLFrameOwnerElement& owner, WebCore::Style::ComputedStyle&& style)
+        : RenderWidget(WebCore::RenderObject::Type::IFrame, owner, WTF::move(style)) { }
+    ASCIILiteral renderName() const final { return "PlumbingWidgetRenderer"_s; }
+};
+
+class PlumbingFrameOwner final : public WebCore::HTMLFrameOwnerElement {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(PlumbingFrameOwner);
+public:
+    static Ref<PlumbingFrameOwner> create(WebCore::Document& document, bool buildsWidget)
+    {
+        return adoptRef(*new PlumbingFrameOwner(document, buildsWidget));
+    }
+    WebCore::RenderObject* createdRenderer() const { return m_created; }
+
+private:
+    PlumbingFrameOwner(WebCore::Document& document, bool buildsWidget)
+        : HTMLFrameOwnerElement(WebCore::QualifiedName { nullAtom(), "plumbingframe"_s, WebCore::HTMLNames::xhtmlNamespaceURI }, document)
+        , m_buildsWidget(buildsWidget) { }
+    bool canLoadScriptURL(const URL&) const final { return false; }
+    WebCore::RenderPtr<WebCore::RenderElement> createElementRenderer(WebCore::Style::ComputedStyle&& style, const WebCore::RenderTreePosition& position) final
+    {
+        if (!m_buildsWidget)
+            return HTMLFrameOwnerElement::createElementRenderer(WTF::move(style), position);
+        auto renderer = WebCore::createRenderer<PlumbingWidgetRenderer>(*this, WTF::move(style));
+        m_created = renderer.get();
+        return renderer;
+    }
+    bool m_buildsWidget;
+    WebCore::RenderObject* m_created { nullptr };
+};
+
 // G3 H3: the HTML elements that H3 owns reach the render and style layers through the dom interfaces. Each check compares
 // the interface with the legacy member it replaced (renderer classes, cached renderer state, geometry formulas) or with
 // the state a document with the same final markup has, so that a missing renderer-kind case, notification or query fails.
@@ -1305,8 +1344,29 @@ static void checkHtmlLayer(Margen::Engine& engine)
         CHECK(area.computeRect(&mapped) == enclosingLayoutRect(expected));
         CHECK(area.computeRect(nullptr) == LayoutRect() && area.computeRect(&element("inabs")) == enclosingLayoutRect(FloatRect { element("inabs").renderer()->localToAbsolute().x(), element("inabs").renderer()->localToAbsolute().y(), 10, 10 }));
         CHECK(queries.absoluteToLocal(mapped, DoublePoint { absolutePosition }, CoordinateTransforms::Ignore) == FloatPoint { mappedBox->absoluteToLocal(DoublePoint { absolutePosition }) });
-        static_cast<Element&>(area).setFocus(true, FocusVisibility::Visible);
-        static_cast<Element&>(area).setFocus(false, FocusVisibility::Visible);
+        // Focus changes of an area repaint the image the area belongs to (areaElementFocusDidChange): the view records the
+        // repaint rectangles, and the focus change itself repaints nothing else before the next style update.
+        {
+            auto* trackedView = document->frameView();
+            CHECK(trackedView);
+            trackedView->setTracksRepaints(true);
+            FloatRect imageBounds { mappedBox->absoluteBoundingBoxRect() };
+            CHECK(!imageBounds.isEmpty());
+            for (bool focused : { true, false }) {
+                trackedView->resetTrackedRepaints();
+                static_cast<Element&>(area).setFocus(focused, FocusVisibility::Visible);
+                CHECK(area.focused() == focused);
+                bool repaintedImage = false;
+                for (auto& rect : trackedView->trackedRepaintRects())
+                    repaintedImage = repaintedImage || rect.intersects(imageBounds);
+                CHECK(repaintedImage);
+                // A focus change that does not change the state (and the area of an image without a renderer) repaints nothing.
+                trackedView->resetTrackedRepaints();
+                static_cast<Element&>(area).setFocus(focused, FocusVisibility::Visible);
+                CHECK(trackedView->trackedRepaintRects().isEmpty());
+            }
+            trackedView->setTracksRepaints(false);
+        }
 
         // The cached image sizes: the layer passes the element's renderer to the image like the members did.
         for (auto* image : { &img, &mapped }) {
@@ -1352,10 +1412,29 @@ static void checkHtmlLayer(Margen::Engine& engine)
         CHECK(view->scrollPosition() == IntPoint());
     }
 
-    // The frame owner finds its renderer without the render tree headers (Margen has no subframes: if the element is not a frame
-    // owner there is nothing to compare).
-    if (auto* frame = dynamicDowncast<HTMLFrameOwnerElement>(element("frame")))
-        CHECK(frame->renderWidget() == dynamicDowncast<RenderWidget>(frame->renderer()));
+    // The frame owner finds its renderer without the render tree headers. The expectations do not come from renderWidget()'s own
+    // body: a frame owner whose renderer is the widget it built answers that object, one with an ordinary renderer answers null
+    // although renderer() is not.
+    {
+        auto body = document->bodyOrFrameset();
+        CHECK(body);
+        auto widgetOwner = PlumbingFrameOwner::create(*document, true);
+        auto plainOwner = PlumbingFrameOwner::create(*document, false);
+        CHECK(body->appendChild(widgetOwner).hasException() == false);
+        CHECK(body->appendChild(plainOwner).hasException() == false);
+        page->layout();
+        document->updateLayout();
+        CHECK(widgetOwner->renderer() && widgetOwner->createdRenderer() == widgetOwner->renderer());
+        CHECK(widgetOwner->renderer()->isRenderIFrame());
+        CHECK(widgetOwner->renderWidget() == static_cast<RenderWidget*>(widgetOwner->createdRenderer()));
+        CHECK(plainOwner->renderer() && !plainOwner->createdRenderer() && !plainOwner->renderer()->isRenderWidget());
+        CHECK(!plainOwner->renderWidget());
+        CHECK(!static_cast<HTMLFrameOwnerElement&>(widgetOwner.get()).contentFrame());
+        body->removeChild(widgetOwner);
+        body->removeChild(plainOwner);
+        page->layout();
+        CHECK(!widgetOwner->renderer() && !widgetOwner->renderWidget() && !plainOwner->renderWidget());
+    }
 
     // C1: the popover scopes invalidate through the dom classes: the :popover-open rule of the user agent style makes the
     // element render once it is open and removes the renderer when it closes.
