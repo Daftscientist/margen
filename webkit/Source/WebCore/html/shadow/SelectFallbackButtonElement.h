@@ -49,8 +49,6 @@ private:
     void setText(const String&);
 
     CustomStyleKind customStyleKind() const final;
-    // Transitional (D15): defined in style/StyleCustomStyleResolvers+FormControls.cpp, forwards to the custom-style table entry.
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* hostStyle) final;
 };
 
 } // namespace WebCore

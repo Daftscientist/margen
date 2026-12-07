@@ -70,11 +70,4 @@ std::optional<UnadjustedStyle> resolveSelectFallbackButtonElementStyle(Element& 
 
 } // namespace Style
 
-// Transitional (D15): StyleTreeResolver still calls the Element::resolveCustomStyle virtual (G4's file); it forwards to the table
-// entry. Z removes the virtual together with the fallback of Style::resolveCustomStyle().
-std::optional<Style::UnadjustedStyle> SelectFallbackButtonElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* hostStyle)
-{
-    return Style::resolveSelectFallbackButtonElementStyle(*this, resolutionContext, hostStyle);
-}
-
 } // namespace WebCore
