@@ -50,6 +50,22 @@
 #include "RenderSVGInlineText.h"
 #include "RendererHandle.h"
 #include "SVGDOMNamespace.h"
+#include "SVGElementTypeHelpers.h"
+#include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "StyleKeywordColor.h"
+#include "SVGStopElement.h"
+#include "SVGGraphicsElement.h"
+#include "SVGGeometryElement.h"
+#include "RenderSVGDOMUpdates.h"
+#include "ElementRendererFactory.h"
+#include "RenderTreePosition.h"
+#include "StyleComputedStyle+SettersInlines.h"
+#include "RenderElement.h"
+#include "ElementRendererUpdate.h"
+#include "ElementRendererKind.h"
+#include "DOMSVGLayers.h"
+#include "CSSValueKeywords.h"
+#include "AffineTransform.h"
 #include "SimpleRange.h"
 #include "WindowServices.h"
 #include <WebCore/LocalFrameViewBase.h>
@@ -70,6 +86,7 @@
 #include "TreeScopeStyleSheets.h"
 #include "UserActionElementSet.h"
 #include <array>
+#include <cmath>
 #include <WebCore/RenderObject.h>
 #include <WebCore/SVGElement.h>
 #include <WebCore/Settings.h>
@@ -633,6 +650,220 @@ static void checkSVGLayoutBoundingBoxes(Margen::Engine& engine, bool lbse)
 }
 
 
+// G3 SV2: SVG renderer creation (the factory's rendererKind() switch), the SVG element -> renderer operations of
+// DOMSVGRenderLayer and ElementRendererUpdate::SVG*, and the SVG style reads of DOMSVGStyleLayer. The expectations are the
+// renderer types the createElementRenderer() bodies produced before the switch existed (read from the original sources),
+// geometry known from the markup, and direct reads of the renderers and styles, which stay the parity oracle. Runs with the
+// layer-based SVG engine off and on (a runtime setting, set before the elements are created).
+static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
+{
+    using Type = WebCore::RenderObject::Type;
+    using Kind = WebCore::ElementRendererKind;
+    const char* url = lbse ? "http://app.test/svg-renderers-lbse" : "http://app.test/svg-renderers";
+    auto page = engine.createPage(lbse ? "svg-renderers-lbse" : "svg-renderers", 320, 240);
+    CHECK(page);
+    static constexpr const char* markup = R"HTML(<svg id="outer" width="300" height="300">
+          <defs id="defs">
+            <linearGradient id="lg"><stop id="stop" offset="0" stop-color="rgb(0,128,0)" stop-opacity="0.5"/></linearGradient>
+            <radialGradient id="rg"/><pattern id="pat" width="4" height="4"/><marker id="marker"/><mask id="mask"/><clipPath id="clip"/>
+            <filter id="filter"><feFlood id="flood" flood-color="rgb(1,2,3)" flood-opacity="0.5"/><feFlood id="floodcc" flood-color="currentcolor"/></filter>
+          </defs>
+          <symbol id="symbol"/>
+          <g id="g"><rect id="rect" x="10" y="20" width="30" height="40"/></g>
+          <g id="ghidden" style="display:none"/>
+          <g id="gcontents" style="display:contents"/>
+          <svg id="inner" x="5" y="5" width="50" height="50"/>
+          <a id="a"><circle id="circle" cx="50" cy="50" r="10"/></a>
+          <ellipse id="ellipse" cx="1" cy="1" rx="2" ry="3"/>
+          <path id="path" d="M0 0 L10 0 L10 10"/>
+          <line id="line" x1="0" y1="0" x2="10" y2="10"/>
+          <polygon id="polygon" points="0,0 10,0 10,10"/>
+          <image id="image" width="10" height="10"/>
+          <switch id="switch"><rect id="switchfirst" width="1" height="1"/><circle id="switchsecond" r="1"/></switch>
+          <use id="use" href="#rect"/>
+          <foreignObject id="fo" width="10" height="10"/>
+          <text id="text" x="10" y="90">T<tspan id="tspan">S</tspan><a id="textlink">L</a><textPath id="textpath" href="#path">P</textPath><tref id="tref" href="#tspan"/><altGlyph id="altglyph">G</altGlyph></text>
+          <rect id="norender" width="10" height="10" style="display:none"/>
+          <rect id="moved" width="5" height="5" style="transform: translate(5px, 7px)"/>
+          <rect id="attrmoved" width="5" height="5" transform="translate(3,4)"/>
+          <rect id="propmoved" width="5" height="5" style="translate: 2px 3px"/>
+        </svg>)HTML";
+    CHECK(page->loadHTML(std::string("<!doctype html>") + (lbse ? "<body></body>" : markup), url));
+    page->layout();
+    RefPtr<WebCore::Document> document = findDocumentByURL(url);
+    CHECK(document);
+    if (lbse) {
+        bool found = false;
+        WebCore::Page::forEachPage([&](WebCore::Page& corePage) {
+            auto* frame = corePage.localMainFrame();
+            if (frame && frame->document() == document.get()) {
+                corePage.settings().setLayerBasedSVGEngineEnabled(true);
+                found = true;
+            }
+        });
+        CHECK(found);
+        CHECK(document->body());
+        CHECK(!document->body()->setInnerHTML(WTF::String::fromUTF8(markup)).hasException());
+    }
+    document->updateLayout();
+    CHECK(document->settings().layerBasedSVGEngineEnabled() == lbse);
+    auto element = [&](const char* id) -> WebCore::Element& {
+        auto result = document->getElementById(WTF::AtomString(WTF::String::fromUTF8(id)));
+        if (!result)
+            std::fprintf(stderr, "missing element %s\n", id);
+        CHECK(result);
+        WebCore::Element* raw = result.get();
+        return *raw;
+    };
+
+    // The factory: each element class's rendererKind() selects the renderer class the old createElementRenderer() produced.
+    struct Expectation { const char* id; Kind kind; std::optional<Type> legacy; std::optional<Type> layerBased; };
+    static const Expectation expectations[] = {
+        { "outer", Kind::SVGSVGElement, Type::LegacySVGRoot, Type::SVGRoot },
+        { "inner", Kind::SVGSVGElement, Type::LegacySVGViewportContainer, Type::SVGViewportContainer },
+        { "defs", Kind::SVGDefsElement, Type::LegacySVGHiddenContainer, Type::SVGHiddenContainer },
+        { "lg", Kind::SVGLinearGradientElement, Type::LegacySVGResourceLinearGradient, Type::SVGResourceLinearGradient },
+        { "stop", Kind::SVGStopElement, Type::SVGGradientStop, Type::SVGGradientStop },
+        { "rg", Kind::SVGRadialGradientElement, Type::LegacySVGResourceRadialGradient, Type::SVGResourceRadialGradient },
+        { "pat", Kind::SVGPatternElement, Type::LegacySVGResourcePattern, Type::SVGResourcePattern },
+        { "marker", Kind::SVGMarkerElement, Type::LegacySVGResourceMarker, Type::SVGResourceMarker },
+        { "mask", Kind::SVGMaskElement, Type::LegacySVGResourceMasker, Type::SVGResourceMasker },
+        { "clip", Kind::SVGClipPathElement, Type::LegacySVGResourceClipper, Type::SVGResourceClipper },
+        { "filter", Kind::SVGFilterElement, Type::LegacySVGResourceFilter, Type::SVGResourceFilter },
+        { "flood", Kind::SVGFilterPrimitiveStandardAttributes, Type::LegacySVGResourceFilterPrimitive, Type::SVGResourceFilterPrimitive },
+        { "symbol", Kind::SVGSymbolElement, Type::LegacySVGHiddenContainer, Type::SVGHiddenContainer },
+        { "g", Kind::SVGGElement, Type::LegacySVGTransformableContainer, Type::SVGTransformableContainer },
+        { "ghidden", Kind::SVGGElement, Type::LegacySVGHiddenContainer, Type::SVGHiddenContainer },
+        { "gcontents", Kind::SVGGElement, std::nullopt, std::nullopt },
+        { "a", Kind::SVGAElement, Type::LegacySVGTransformableContainer, Type::SVGTransformableContainer },
+        { "rect", Kind::SVGRectElement, Type::LegacySVGRect, Type::SVGRect },
+        { "circle", Kind::SVGCircleElement, Type::LegacySVGEllipse, Type::SVGEllipse },
+        { "ellipse", Kind::SVGEllipseElement, Type::LegacySVGEllipse, Type::SVGEllipse },
+        { "path", Kind::SVGPathElement, Type::LegacySVGPath, Type::SVGPath },
+        { "line", Kind::SVGGraphicsElement, Type::LegacySVGPath, Type::SVGPath },
+        { "polygon", Kind::SVGGraphicsElement, Type::LegacySVGPath, Type::SVGPath },
+        { "image", Kind::SVGImageElement, Type::LegacySVGImage, Type::SVGImage },
+        { "switch", Kind::SVGSwitchElement, Type::LegacySVGTransformableContainer, Type::SVGTransformableContainer },
+        { "switchfirst", Kind::SVGRectElement, Type::LegacySVGRect, Type::SVGRect },
+        { "switchsecond", Kind::SVGCircleElement, std::nullopt, std::nullopt },
+        { "use", Kind::SVGUseElement, Type::LegacySVGTransformableContainer, Type::SVGTransformableContainer },
+        { "fo", Kind::SVGForeignObjectElement, Type::LegacySVGForeignObject, Type::SVGForeignObject },
+        { "text", Kind::SVGTextElement, Type::SVGText, Type::SVGText },
+        { "tspan", Kind::SVGTSpanElement, Type::SVGTSpan, Type::SVGTSpan },
+        { "textlink", Kind::SVGAElement, Type::SVGInline, Type::SVGInline },
+        { "textpath", Kind::SVGTextPathElement, Type::SVGTextPath, Type::SVGTextPath },
+        { "tref", Kind::SVGTRefElement, Type::SVGInline, Type::SVGInline },
+        { "altglyph", Kind::SVGAltGlyphElement, Type::SVGTSpan, Type::SVGTSpan },
+        { "norender", Kind::SVGRectElement, std::nullopt, std::nullopt },
+    };
+    for (auto& expectation : expectations) {
+        auto& current = element(expectation.id);
+        auto expected = lbse ? expectation.layerBased : expectation.legacy;
+        bool kindMatches = current.rendererKind() == expectation.kind;
+        bool rendererMatches = expected ? (current.renderer() && current.renderer()->type() == *expected) : !current.renderer();
+        if (!kindMatches || !rendererMatches)
+            std::fprintf(stderr, "svg element %s: kind %s, renderer %s (lbse %d)\n", expectation.id, kindMatches ? "ok" : "WRONG", rendererMatches ? "ok" : "WRONG", lbse);
+        CHECK(kindMatches);
+        CHECK(rendererMatches);
+    }
+    // RenderTreeUpdater suppresses display:contents before factory dispatch in both engines.
+    // Exercise the factory separately to retain coverage of its different legacy/LBSE branches.
+    auto contentsStyle = WebCore::Style::ComputedStyle::clone(element("g").renderer()->style());
+    contentsStyle.setDisplay(WebCore::Style::DisplayType::Contents);
+    WebCore::RenderTreePosition insertionPosition(*element("outer").renderer());
+    auto contentsRenderer = WebCore::createRendererForElement(element("gcontents"), WTF::move(contentsStyle), insertionPosition);
+    CHECK(!!contentsRenderer == lbse);
+    if (contentsRenderer)
+        CHECK(contentsRenderer->type() == Type::SVGTransformableContainer);
+    // Elements that never had an override keep Element's kind.
+    CHECK(element("outer").parentElement()->rendererKind() == WebCore::ElementRendererKind::Generic);
+
+    // The render layer's SVG operations against the geometry of the markup.
+    auto& svgRender = WebCore::DOMLayerRegistry::render().svg();
+    auto close = [](float a, float b, float epsilon = 0.01f) { return std::abs(a - b) < epsilon; };
+    auto rectLength = svgRender.shapeTotalLength(element("rect"));
+    CHECK(rectLength && close(*rectLength, 140));
+    auto pathLength = svgRender.shapeTotalLength(element("path"));
+    CHECK(pathLength && close(*pathLength, 20));
+    auto circleLength = svgRender.shapeTotalLength(element("circle"));
+    CHECK(circleLength && close(*circleLength, 62.8318f, 0.2f));
+    CHECK(close(downcast<WebCore::SVGGeometryElement>(element("rect")).getTotalLength(), 140));
+    CHECK(!svgRender.shapeTotalLength(element("norender")));
+    auto pointAt = svgRender.shapePointAtLength(element("rect"), 15);
+    CHECK(pointAt && close(pointAt->x(), 25) && close(pointAt->y(), 20));
+    CHECK(!svgRender.shapePointAtLength(element("norender"), 1));
+    CHECK(downcast<WebCore::SVGGeometryElement>(element("norender")).getPointAtLength(1).hasException());
+    CHECK(svgRender.shapeIsPointInFill(element("rect"), WebCore::FloatPoint(15, 30)) == std::optional<bool>(true));
+    CHECK(svgRender.shapeIsPointInFill(element("rect"), WebCore::FloatPoint(100, 100)) == std::optional<bool>(false));
+    CHECK(svgRender.shapeIsPointInStroke(element("rect"), WebCore::FloatPoint(100, 100)) == std::optional<bool>(false));
+    CHECK(!svgRender.shapeIsPointInFill(element("norender"), WebCore::FloatPoint(1, 1)));
+    // Type-guarded operations answer by the renderer's class.
+    CHECK(svgRender.invalidateMaskResource(element("mask")) == lbse);
+    CHECK(!svgRender.invalidateMaskResource(element("rect")));
+    CHECK(svgRender.markFilterEffectForRepaint(element("flood"), nullptr) == !!element("flood").renderer());
+    CHECK(!svgRender.markFilterEffectForRepaint(element("rect"), nullptr));
+    CHECK(svgRender.imageViewportAttributeChanged(element("rect")) == WebCore::DOMSVGRenderLayer::ImageViewportChange::NotAnImage);
+    auto imageChange = svgRender.imageViewportAttributeChanged(element("image"));
+    CHECK(imageChange != WebCore::DOMSVGRenderLayer::ImageViewportChange::NotAnImage);
+    if (lbse)
+        CHECK(imageChange == WebCore::DOMSVGRenderLayer::ImageViewportChange::UpdateRenderer);
+    auto rectTransform = svgRender.cssTransformInfo(element("rect"));
+    CHECK(rectTransform.hasStyle && !rectTransform.hasSpecifiedTransform && !rectTransform.hasTranslateScaleOrRotate);
+    auto noTransform = svgRender.cssTransformInfo(element("norender"));
+    CHECK(!noTransform.hasStyle && !noTransform.hasSpecifiedTransform && !noTransform.hasTranslateScaleOrRotate);
+    CHECK(downcast<WebCore::SVGGraphicsElement>(element("attrmoved")).animatedLocalTransform() == WebCore::AffineTransform(1, 0, 0, 1, 3, 4));
+    if (!lbse) {
+        auto moved = svgRender.cssTransformInfo(element("moved"));
+        CHECK(moved.hasStyle && moved.hasSpecifiedTransform);
+        auto propMoved = svgRender.cssTransformInfo(element("propmoved"));
+        CHECK(propMoved.hasStyle && !propMoved.hasSpecifiedTransform && propMoved.hasTranslateScaleOrRotate);
+        CHECK(downcast<WebCore::SVGGraphicsElement>(element("moved")).animatedLocalTransform() == WebCore::AffineTransform(1, 0, 0, 1, 5, 7));
+        CHECK(downcast<WebCore::SVGGraphicsElement>(element("propmoved")).animatedLocalTransform() == WebCore::AffineTransform(1, 0, 0, 1, 2, 3));
+        // ElementRendererUpdate::SVG* values reach the renderer: marking for layout needs a layout; other values fall through.
+        auto& rectElement = element("rect");
+        CHECK(rectElement.renderer() && !rectElement.renderer()->needsLayout());
+        auto& rectRenderer = *rectElement.renderer();
+        CHECK(!WebCore::dispatchSVGElementStateDidChange(rectRenderer, WebCore::ElementRendererUpdate::AltTextChanged));
+        CHECK(rectElement.rendererHandle());
+        rectElement.rendererHandle()->elementStateDidChange(WebCore::ElementRendererUpdate::SVGMarkForLayoutAndParentResourceInvalidation);
+        CHECK(rectElement.renderer()->needsLayout());
+        document->updateLayout();
+        CHECK(!rectElement.renderer()->needsLayout());
+    }
+
+    // The style layer's SVG reads against the styles of the renderers.
+    auto& svgStyle = WebCore::DOMLayerRegistry::style().svg();
+    for (const char* id : { "flood", "floodcc" }) {
+        auto* renderer = element(id).renderer();
+        if (!renderer) {
+            CHECK(lbse);
+            continue;
+        }
+        auto& style = renderer->style();
+        CHECK(svgStyle.floodColorContainsCurrentColor(style) == style.floodColor().containsCurrentColor());
+        CHECK(svgStyle.floodColorContainsCurrentColor(style) == (id == std::string("floodcc")));
+        CHECK(svgStyle.floodOpacity(style) == WebCore::Style::evaluate<float>(style.floodOpacity()));
+        CHECK(svgStyle.floodColorResolvingCurrentColor(style) == style.floodColorResolvingCurrentColor());
+        CHECK(svgStyle.floodColorResolvingCurrentColorApplyingColorFilter(style) == style.floodColorResolvingCurrentColorApplyingColorFilter());
+        CHECK(svgStyle.lightingColorContainsCurrentColor(style) == style.lightingColor().containsCurrentColor());
+        CHECK(svgStyle.lightingColorResolvingCurrentColorApplyingColorFilter(style) == style.lightingColorResolvingCurrentColorApplyingColorFilter());
+        CHECK(svgStyle.visitedDependentColor(style) == style.visitedDependentColor());
+    }
+    if (element("flood").renderer())
+        CHECK(close(svgStyle.floodOpacity(element("flood").renderer()->style()), 0.5f));
+    auto& stop = downcast<WebCore::SVGStopElement>(element("stop"));
+    auto& stopStyle = stop.renderer()->style();
+    auto stopColor = stopStyle.stopColorResolvingCurrentColor().colorWithAlphaMultipliedBy(WebCore::Style::evaluate<float>(stopStyle.stopOpacity()));
+    CHECK(stop.stopColorIncludingOpacity() == stopColor);
+    CHECK(svgStyle.stopColorIncludingOpacity(stopStyle) == stopColor);
+    CHECK(stop.stopColorIncludingOpacity() != WebCore::Color::black);
+    // The system colour resolver of the colour parser is the style layer's.
+    CHECK(svgStyle.systemColorFromKeyword(WebCore::CSSValueCanvas, { }) == WebCore::Style::colorFromKeyword(WebCore::CSSValueCanvas, { }));
+    std::puts(lbse ? "SV2 plumbing PASS: LBSE on: renderer kinds, factory switch, render and style operations of the SVG layer"
+                   : "SV2 plumbing PASS: renderer kinds, factory switch, render and style operations of the SVG layer (legacy engine)");
+}
+
+
 // G3 N2: Node, ContainerNode, text, shadow trees, tree scopes and events reach the render and style layers through the dom
 // interfaces (RendererHandle, DOMRenderLayer, DocumentLayoutQueries, EventView, TreeScope extensions). Every expectation is computed
 // from the render tree and the frame view directly, which stay the parity oracle.
@@ -828,6 +1059,8 @@ int main()
     checkNodeLayer(*engine);
     checkSVGLayoutBoundingBoxes(*engine, false);
     checkSVGLayoutBoundingBoxes(*engine, true);
+    checkSVGRendererLayer(*engine, false);
+    checkSVGRendererLayer(*engine, true);
     auto page = engine->createPage("g1-plumbing", 320, 240);
     CHECK(page);
     CHECK(page->loadHTML("<!doctype html><p>Hello <b>interfaces</b></p><input id='field' value='abc'>", "http://app.test/g1"));
