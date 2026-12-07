@@ -686,3 +686,19 @@ None for custom style. The `Element::resolveCustomStyle` virtual and the fallbac
 ### H2: evidence
 
 `g3-gate.sh --report-only` (domtree): seams whose source symbol is in H2 files 49+ -> 0 (HTMLSelectElement 49, ValidatedFormListedElement 12, SelectFallbackButtonElement 10, Option 8, FieldSet 8, Progress 7, FormControl 6, Form 6, OptGroup 4, ...). `g3-dom-includes.py --report-only` over the 16 H2 files: 1141 -> 309 file/header violations (231 -> 43 distinct headers). `g1-gate.sh` and `g2-gate.sh` counts unchanged. `checkFormControlLayer` (`margen_g1_plumbing`) observes: the factory cases and renderer classes, every operation against the direct renderer call, the progress position after `ProgressValue`, the menu-list and list-box width after `OptionsChanged`, the list-box scroll position after `SelectionChanged`, and the search field's cancel-button visibility on attach and after a style recalculation (the base `UpdateFromElement` mapping; it fails without it).
+
+## H3 deviations
+
+Recorded by G3 H3 (branch `g3-h3`, PR #43, 2026-12-07, base: `origin/rust-workspace` with G3 D1, D2, H1 and H2 merged; fix round after the cross-model review).
+
+### H3: deviations from the brief
+
+1. **Commit order.** `62a1370d` ("P0b: H3 render-layer operations") also moves `HTMLFrameOwnerElement::renderWidget()` into `rendering/RenderHTMLDOMUpdates.cpp`, and `7f93a52f` ("P0b: H3 wiring") lists `rendering/updating/ElementRendererFactory+HTML.cpp`, which only `532cd42d` creates. `62a1370d` and `7f93a52f` therefore do not build alone (`renderWidget()` is defined twice from `7f93a52f` until `532cd42d`, and configuring fails at `7f93a52f`). The tree from `532cd42d` on is consistent, so a squash merge is unaffected; history is not rewritten (lead decision), and the PR records it.
+2. **`SpatialImageControls.cpp`** is entirely under `ENABLE(SPATIAL_IMAGE_CONTROLS)` (`PLATFORM(VISION)` only) and is not compiled in Margen. Its two edits (`ImageShadowControlsAdded/Removed` through `elementStateDidChange`) are unbuilt and untested here. They were checked by reading only; the matching `RenderImage::elementStateDidChange` cases do compile.
+3. **Operations duplicated with H1 (#42).** H1 adds `RendererHandle::attachImageInputResource(CachedImage*)` and `imageInputAltTextDidChange()`; H3 adds `RendererHandle::attachImageResource(CachedImage*)` (returns `bool`) and routes the alt text through `ElementRendererUpdate::AltTextChanged`. The two attach bodies differ only by H3's "the resource already has an image: stop" early return, which belongs to `HTMLImageElement::didAttachRenderers`; both alt-text routes end in `RenderImage::updateAltText()`. The merge keeps both sides (every caller uses its own operation). Owner G3 Z: one attach operation (the caller does the early return) and one alt-text route (`AltTextChanged`, which `RenderImage::elementStateDidChange` already handles for every `RenderImage`, including the one of `<input type=image>`).
+
+### H3: transitional paths left (D15)
+
+- **`HTMLFrameOwnerElement::renderWidget()`** is declared on the dom class (`RenderWidget* renderWidget() const`, `html/HTMLFrameOwnerElement.h`) and defined in the render layer (`rendering/RenderHTMLDOMUpdates.cpp`): domtree declares a symbol it cannot define. Its callers are in `page/` and `rendering/` only. Owner G3 Z: turn it into a render-layer free function (`renderWidgetOf(HTMLFrameOwnerElement&)`) and drop the declaration.
+- **`RendererHandle::attachImageResource` / `attachImageInputResource` and the two alt-text routes** (deviation 3). Owner G3 Z.
+- `Element::createElementRenderer` and the factory's calls of it for the elements other packages own stay until Z (N1 transitional paths).

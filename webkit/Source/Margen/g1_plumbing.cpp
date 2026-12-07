@@ -109,6 +109,21 @@
 #include <WebCore/Range.h>
 #include "DocumentInlines.h"
 #include "ElementData.h"
+#include "HTMLAreaElement.h"
+#include "HTMLFrameOwnerElement.h"
+#include "HTMLHeadElement.h"
+#include "HTMLImageElement.h"
+#include "HTMLOListElement.h"
+#include "HTMLTableCellElement.h"
+#include "RenderElementInlines.h"
+#include "RenderLineBreak.h"
+#include "RenderListItem.h"
+#include "RenderTable.h"
+#include "RenderTableCell.h"
+#include "RenderTableCol.h"
+#include "RenderPtr.h"
+#include "RenderTreePosition.h"
+#include "RenderWidget.h"
 #include "ElementInlines.h"
 #include "ElementTraversal.h"
 #include "HTMLNames.h"
@@ -1099,6 +1114,366 @@ static void checkDocumentLayer(Margen::Engine& engine)
     std::puts("D1 plumbing PASS: extension ownership, lazy animation resolvers, stable update driver, style lifetime");
 }
 
+// This fork has no <iframe>, <object> or <embed> element class, so HTMLFrameOwnerElement::renderWidget() has no real owner. The
+// plumbing check gives it one: a frame owner that either builds a widget renderer it remembers (the independent expectation:
+// the exact object it created) or an ordinary renderer (no widget: renderWidget() must stay null though renderer() is not).
+class PlumbingWidgetRenderer final : public WebCore::RenderWidget {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(PlumbingWidgetRenderer);
+public:
+    PlumbingWidgetRenderer(WebCore::HTMLFrameOwnerElement& owner, WebCore::Style::ComputedStyle&& style)
+        : RenderWidget(WebCore::RenderObject::Type::IFrame, owner, WTF::move(style)) { }
+    ASCIILiteral renderName() const final { return "PlumbingWidgetRenderer"_s; }
+};
+
+class PlumbingFrameOwner final : public WebCore::HTMLFrameOwnerElement {
+    WTF_MAKE_TZONE_ALLOCATED_INLINE(PlumbingFrameOwner);
+public:
+    static Ref<PlumbingFrameOwner> create(WebCore::Document& document, bool buildsWidget)
+    {
+        return adoptRef(*new PlumbingFrameOwner(document, buildsWidget));
+    }
+    WebCore::RenderObject* createdRenderer() const { return m_created; }
+
+private:
+    PlumbingFrameOwner(WebCore::Document& document, bool buildsWidget)
+        : HTMLFrameOwnerElement(WebCore::QualifiedName { nullAtom(), "plumbingframe"_s, WebCore::HTMLNames::xhtmlNamespaceURI }, document)
+        , m_buildsWidget(buildsWidget) { }
+    bool canLoadScriptURL(const URL&) const final { return false; }
+    WebCore::RenderPtr<WebCore::RenderElement> createElementRenderer(WebCore::Style::ComputedStyle&& style, const WebCore::RenderTreePosition& position) final
+    {
+        if (!m_buildsWidget)
+            return HTMLFrameOwnerElement::createElementRenderer(WTF::move(style), position);
+        auto renderer = WebCore::createRenderer<PlumbingWidgetRenderer>(*this, WTF::move(style));
+        m_created = renderer.get();
+        return renderer;
+    }
+    bool m_buildsWidget;
+    WebCore::RenderObject* m_created { nullptr };
+};
+
+// G3 H3: the HTML elements that H3 owns reach the render and style layers through the dom interfaces. Each check compares
+// the interface with the legacy member it replaced (renderer classes, cached renderer state, geometry formulas) or with
+// the state a document with the same final markup has, so that a missing renderer-kind case, notification or query fails.
+static WTF::String h3LayoutSignature(WebCore::Document& document)
+{
+    using namespace WebCore;
+    document.updateLayout();
+    StringBuilder out;
+    for (RefPtr element = ElementTraversal::firstWithin(document); element; element = ElementTraversal::next(*element)) {
+        auto& id = element->getIdAttribute();
+        if (id.isEmpty())
+            continue;
+        out.append(id, ':', element->renderer() ? element->renderer()->renderName() : "none"_s, ' ', element->offsetLeft(), ' ', element->offsetTop(), ' ', element->offsetWidth(), ' ', element->offsetHeight(), '\n');
+    }
+    return out.toString();
+}
+
+static void checkHtmlLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-html-layer";
+    static const std::string markup = R"HTML(<!doctype html><html dir="rtl"><head><title>rtl title</title></head><body style="margin:0;height:2000px">
+        <style>#pop:popover-open { color: rgb(1, 2, 3); }</style>
+        <img id="img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="20" height="10" alt="first alt">
+        <img id="noimg" alt="only alt">
+        <img id="dprimg" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7 2x" width="8" height="8">
+        <img id="contentimg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" style="content:'text'">
+        <p>a<br id="br">b<wbr id="wbr">c<br id="contentbr" style="content:'x'"></p>
+        <table id="tbl"><colgroup><col id="col" span="1" width="30"></colgroup><tr><td id="td1">x</td></tr><tr><td id="td2" colspan="1">y</td></tr></table>
+        <ol id="ol" start="3"><li id="li1">a</li><li id="li2">b</li></ol>
+        <map name="m"><area id="area" shape="rect" coords="0,0,10,10" href="#a"></map>
+        <img id="mapped" usemap="#m" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="40" height="20" style="margin:5px 0 0 7px;zoom:2">
+        <div style="position:absolute;top:300px"><span id="inabs">abs</span></div><span id="inflow">flow</span><div id="inflow2">z</div>
+        <div id="pop" popover>pop</div>
+        <iframe id="frame" width="50" height="50"></iframe></body></html>)HTML";
+    auto page = engine.createPage("g3-html-layer", 400, 300);
+    CHECK(page);
+    CHECK(page->loadHTML(markup, url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
+    auto& queries = DOMLayerRegistry::render().layoutQueries(*document);
+
+    // Renderer creation: rendererKind() selects the factory case of each element, and the renderer classes are the ones
+    // the old createElementRenderer overrides made (the content property diverts to RenderElement::createFor).
+    auto& img = downcast<HTMLImageElement>(element("img"));
+    auto& noimg = downcast<HTMLImageElement>(element("noimg"));
+    auto& contentimg = downcast<HTMLImageElement>(element("contentimg"));
+    auto& mapped = downcast<HTMLImageElement>(element("mapped"));
+    CHECK(static_cast<Element&>(img).rendererKind() == ElementRendererKind::HTMLImageElement);
+    CHECK(element("br").rendererKind() == ElementRendererKind::HTMLBRElement);
+    CHECK(element("wbr").rendererKind() == ElementRendererKind::HTMLWBRElement);
+    CHECK(element("td1").rendererKind() == ElementRendererKind::Generic && element("ol").rendererKind() == ElementRendererKind::Generic);
+    CHECK(is<RenderImage>(img.renderer()) && is<RenderImage>(noimg.renderer()) && is<RenderImage>(mapped.renderer()));
+    CHECK(!is<RenderImage>(contentimg.renderer()));
+    CHECK(element("br").renderer() && element("br").renderer()->isRenderLineBreak() && element("br").renderer()->isBR());
+    CHECK(element("wbr").renderer() && element("wbr").renderer()->isRenderLineBreak() && element("wbr").renderer()->isWBR());
+    {
+        // The content property diverts to RenderElement::createFor only where the content data is supported.
+        const auto* contentBRStyle = element("contentbr").renderStyle();
+        CHECK(contentBRStyle);
+        CHECK(is<RenderLineBreak>(element("contentbr").renderer()) == !RenderElement::isContentDataSupported(contentBRStyle->content()));
+    }
+    CHECK(img.imageDevicePixelRatio() == downcast<RenderImage>(*img.renderer()).imageDevicePixelRatio());
+    // The facts answer isReplaced like the style read they replace.
+    for (auto* image : { &img, &noimg, &contentimg, &mapped }) {
+        const auto* style = image->renderStyle();
+        CHECK(style);
+        CHECK(static_cast<Element&>(*image).isReplaced(style) == !style->content().isData());
+        CHECK(static_cast<Element&>(*image).isReplaced(nullptr));
+    }
+    CHECK(static_cast<Element&>(img).isReplaced(img.renderStyle()) && !static_cast<Element&>(contentimg).isReplaced(contentimg.renderStyle()));
+
+    // didAttachRenderers: the renderer's image resource has the loader's image, and an image-less element is sized for its alt text.
+    for (auto* image : { &img, &mapped })
+        CHECK(downcast<RenderImage>(*image->renderer()).imageResource().cachedImage() == image->cachedImage());
+    CHECK(!noimg.cachedImage() && !downcast<RenderImage>(*noimg.renderer()).imageResource().cachedImage());
+    CHECK(downcast<RenderImage>(*noimg.renderer()).intrinsicSize() != LayoutSize());
+
+    // Notifications: the cached renderer state follows the element at once (before any style or layout update).
+    {
+        auto& noimgRenderer = downcast<RenderImage>(*noimg.renderer());
+        CHECK(noimgRenderer.altText() == "only alt"_s);
+        noimg.setAttribute(HTMLNames::altAttr, "a longer alternative text"_s);
+        CHECK(downcast<RenderImage>(*noimg.renderer()).altText() == "a longer alternative text"_s);
+        // (The box of an image without a source keeps its size until the style changes: the alt text is restored.)
+        noimg.setAttribute(HTMLNames::altAttr, "only alt"_s);
+        CHECK(downcast<RenderImage>(*noimg.renderer()).altText() == "only alt"_s);
+        img.setAttribute(HTMLNames::altAttr, "second alt"_s);
+        CHECK(downcast<RenderImage>(*img.renderer()).altText() == "second alt"_s);
+        // The density of the source candidate reaches the renderer, at creation and when the candidate changes.
+        auto& dprimg = downcast<HTMLImageElement>(element("dprimg"));
+        CHECK(dprimg.renderer() && is<RenderImage>(dprimg.renderer()));
+        CHECK(dprimg.imageDevicePixelRatio() == 0.5f);
+        CHECK(downcast<RenderImage>(*dprimg.renderer()).imageDevicePixelRatio() == 0.5f);
+        dprimg.setAttribute(HTMLNames::srcsetAttr, "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7 4x"_s);
+        CHECK(dprimg.imageDevicePixelRatio() == 0.25f);
+        CHECK(downcast<RenderImage>(*dprimg.renderer()).imageDevicePixelRatio() == 0.25f);
+    }
+    {
+        auto& td2 = downcast<HTMLTableCellElement>(element("td2"));
+        CHECK(downcast<RenderTableCell>(*td2.renderer()).colSpan() == 1);
+        td2.setAttribute(HTMLNames::colspanAttr, "3"_s);
+        CHECK(downcast<RenderTableCell>(*td2.renderer()).colSpan() == 3);
+        td2.setAttribute(HTMLNames::rowspanAttr, "2"_s);
+        CHECK(downcast<RenderTableCell>(*td2.renderer()).rowSpan() == 2);
+        td2.setAttribute(HTMLNames::colspanAttr, "1"_s);
+        td2.removeAttribute(HTMLNames::rowspanAttr);
+        CHECK(downcast<RenderTableCell>(*td2.renderer()).colSpan() == 1 && downcast<RenderTableCell>(*td2.renderer()).rowSpan() == 1);
+
+        auto& col = element("col");
+        CHECK(downcast<RenderTableCol>(*col.renderer()).span() == 1);
+        col.setAttribute(HTMLNames::spanAttr, "2"_s);
+        CHECK(downcast<RenderTableCol>(*col.renderer()).span() == 2);
+        col.setAttribute(HTMLNames::spanAttr, "1"_s);
+        CHECK(downcast<RenderTableCol>(*col.renderer()).span() == 1);
+        // A width the box does not have schedules layout; the width it has leaves the renderer alone.
+        page->layout();
+        CHECK(!col.renderer()->needsLayout());
+        int currentWidth = downcast<RenderTableCol>(*col.renderer()).borderBoxWidth();
+        col.setAttribute(HTMLNames::widthAttr, AtomString::number(currentWidth));
+        CHECK(!col.renderer()->selfNeedsLayout());
+        col.setAttribute(HTMLNames::widthAttr, AtomString::number(currentWidth + 17));
+        CHECK(col.renderer()->selfNeedsLayout());
+        page->layout();
+    }
+    {
+        // The list items follow the list's attributes through the render layer.
+        auto& ol = downcast<HTMLOListElement>(element("ol"));
+        auto& li1 = downcast<RenderListItem>(*element("li1").renderer());
+        auto& li2 = downcast<RenderListItem>(*element("li2").renderer());
+        CHECK(li1.value() == 3 && li2.value() == 4);
+        ol.setAttribute(HTMLNames::startAttr, "10"_s);
+        CHECK(downcast<RenderListItem>(*element("li1").renderer()).value() == 10 && downcast<RenderListItem>(*element("li2").renderer()).value() == 11);
+        ol.setAttribute(HTMLNames::reversedAttr, emptyAtom());
+        CHECK(downcast<RenderListItem>(*element("li1").renderer()).value() == 10 && downcast<RenderListItem>(*element("li2").renderer()).value() == 9);
+        CHECK(DOMLayerRegistry::render().orderedListItemCount(ol) == 2);
+        ol.removeAttribute(HTMLNames::reversedAttr);
+        ol.setAttribute(HTMLNames::startAttr, "3"_s);
+        CHECK(downcast<RenderListItem>(*element("li1").renderer()).value() == 3 && downcast<RenderListItem>(*element("li2").renderer()).value() == 4);
+    }
+
+    // The same final markup gives the same boxes whether it was parsed or mutated into place.
+    {
+        auto signature = h3LayoutSignature(*document);
+        CHECK(!signature.isEmpty());
+        static constexpr const char* freshURL = "http://app.test/g3-html-layer-fresh";
+        auto fresh = engine.createPage("g3-html-layer-fresh", 400, 300);
+        CHECK(fresh);
+        std::string freshMarkup = markup;
+        auto replaceOnce = [&](const std::string& from, const std::string& to) {
+            auto position = freshMarkup.find(from);
+            CHECK(position != std::string::npos);
+            freshMarkup.replace(position, from.size(), to);
+        };
+        replaceOnce("alt=\"first alt\"", "alt=\"second alt\"");
+        replaceOnce(" 2x\" width=\"8\"", " 4x\" width=\"8\"");
+        replaceOnce("width=\"30\"", "width=\"" + std::to_string(static_cast<int>(downcast<RenderTableCol>(*element("col").renderer()).borderBoxWidth()) + 17) + "\"");
+        CHECK(fresh->loadHTML(freshMarkup, freshURL));
+        fresh->layout();
+        RefPtr<Document> freshDocument = findDocumentByURL(freshURL);
+        CHECK(freshDocument);
+        auto freshSignature = h3LayoutSignature(*freshDocument);
+        if (freshSignature != signature)
+            std::fprintf(stderr, "mutated:\n%s\nfresh:\n%s\n", signature.utf8().data(), freshSignature.utf8().data());
+        CHECK(freshSignature == signature);
+        fresh.reset();
+    }
+
+    // Geometry the DOM members read: the layer's answers are the formulas of the members they replaced.
+    {
+        CheckedPtr mappedBox = mapped.renderBox();
+        CHECK(mappedBox);
+        LayoutRect contentRect = mappedBox->contentBoxRect();
+        auto size = queries.contentBoxSizeAdjustedForZoom(mapped);
+        CHECK(size);
+        CHECK(size->width() == Style::adjustLayoutUnitForAbsoluteZoom(contentRect.width(), *mappedBox).round());
+        CHECK(size->height() == Style::adjustLayoutUnitForAbsoluteZoom(contentRect.height(), *mappedBox).round());
+        CHECK(mapped.width() == static_cast<unsigned>(size->width()) && mapped.height() == static_cast<unsigned>(size->height()));
+        CHECK(queries.contentBoxWidth(mapped) == std::optional<float> { mappedBox->contentBoxWidth().toFloat() });
+        CHECK(!queries.contentBoxSizeAdjustedForZoom(element("inabs")) && !queries.contentBoxWidth(element("inabs")));
+        CHECK(mapped.x() == static_cast<int>(mappedBox->localToAbsolute().x()) && mapped.y() == static_cast<int>(mappedBox->localToAbsolute().y()));
+        CHECK(!element("inabs").renderBox() && element("inabs").renderer());
+
+        // Area geometry: the rectangle of the area, scaled by the image's zoom and moved to its absolute position.
+        auto& area = downcast<HTMLAreaElement>(element("area"));
+        auto zoom = mappedBox->style().usedZoom();
+        CHECK(zoom == 2.0f && queries.usedZoom(mapped) == zoom);
+        FloatPoint absolutePosition = mappedBox->localToAbsolute();
+        CHECK(queries.localToAbsolute(mapped, FloatPoint { }, CoordinateTransforms::Ignore) == absolutePosition);
+        CHECK(queries.absoluteOutlineSize(mapped) == LayoutSize(mappedBox->absoluteOutlineBounds().size()));
+        FloatRect expected { absolutePosition.x(), absolutePosition.y(), 10 * zoom, 10 * zoom };
+        CHECK(area.computePath(mapped).fastBoundingRect() == expected);
+        CHECK(area.computeRect(&mapped) == enclosingLayoutRect(expected));
+        CHECK(area.computeRect(nullptr) == LayoutRect() && area.computeRect(&element("inabs")) == enclosingLayoutRect(FloatRect { element("inabs").renderer()->localToAbsolute().x(), element("inabs").renderer()->localToAbsolute().y(), 10, 10 }));
+        CHECK(queries.absoluteToLocal(mapped, DoublePoint { absolutePosition }, CoordinateTransforms::Ignore) == FloatPoint { mappedBox->absoluteToLocal(DoublePoint { absolutePosition }) });
+        // Focus changes of an area repaint the image the area belongs to (areaElementFocusDidChange): the view records the
+        // repaint rectangles, and the focus change itself repaints nothing else before the next style update.
+        {
+            auto* trackedView = document->frameView();
+            CHECK(trackedView);
+            trackedView->setTracksRepaints(true);
+            FloatRect imageBounds { mappedBox->absoluteBoundingBoxRect() };
+            CHECK(!imageBounds.isEmpty());
+            for (bool focused : { true, false }) {
+                trackedView->resetTrackedRepaints();
+                static_cast<Element&>(area).setFocus(focused, FocusVisibility::Visible);
+                CHECK(area.focused() == focused);
+                bool repaintedImage = false;
+                for (auto& rect : trackedView->trackedRepaintRects())
+                    repaintedImage = repaintedImage || rect.intersects(imageBounds);
+                CHECK(repaintedImage);
+                // A focus change that does not change the state (and the area of an image without a renderer) repaints nothing.
+                trackedView->resetTrackedRepaints();
+                static_cast<Element&>(area).setFocus(focused, FocusVisibility::Visible);
+                CHECK(trackedView->trackedRepaintRects().isEmpty());
+            }
+            trackedView->setTracksRepaints(false);
+        }
+
+        // The cached image sizes: the layer passes the element's renderer to the image like the members did.
+        for (auto* image : { &img, &mapped }) {
+            CachedImage* cachedImage = image->cachedImage();
+            CHECK(cachedImage);
+            CHECK(queries.imageSizeForElement(*image, *cachedImage, 2) == cachedImage->imageSizeForRenderer(image->renderer(), 2));
+            CHECK(queries.unclampedIntrinsicImageSizeForElement(*image, *cachedImage, 0.5f) == cachedImage->unclampedImageSizeForRenderer(image->renderer(), 1.0f, CachedImage::IntrinsicSize, 0.5f));
+            CHECK(image->naturalWidth() == cachedImage->unclampedImageSizeForRenderer(image->renderer(), 1.0f, CachedImage::IntrinsicSize, image->imageDevicePixelRatio()).width().toUnsigned());
+        }
+
+        // Table cells above, out-of-flow ancestors and the view.
+        auto& td1 = element("td1");
+        auto& td2 = element("td2");
+        CHECK(queries.tableCellAbove(td1) == nullptr);
+        auto& td2Renderer = downcast<RenderTableCell>(*td2.renderer());
+        CheckedPtr above = td2Renderer.table()->cellAbove(&td2Renderer);
+        CHECK(above && above->element() == &td1);
+        CHECK(queries.tableCellAbove(td2) == &td1 && downcast<HTMLTableCellElement>(td2).cellAbove() == &td1 && !downcast<HTMLTableCellElement>(td1).cellAbove());
+        CHECK(!queries.tableCellAbove(img));
+
+        auto nearestOutOfFlow = [](const Node& node) -> RenderObject* {
+            for (RenderObject* renderer = node.renderer(); renderer; renderer = renderer->containingBlock()) {
+                if (renderer->isOutOfFlowPositioned())
+                    return renderer;
+            }
+            return nullptr;
+        };
+        for (auto* first : { &element("inabs"), &element("inflow"), &element("inflow2"), &element("br") }) {
+            for (auto* second : { &element("inabs"), &element("inflow"), &element("inflow2"), &element("pop") }) {
+                bool expectedSame = !first->renderer() || !second->renderer() || nearestOutOfFlow(*first) == nearestOutOfFlow(*second);
+                CHECK(queries.haveSameOutOfFlowAncestor(*first, *second) == expectedSame);
+            }
+        }
+        CHECK(!queries.haveSameOutOfFlowAncestor(element("inabs"), element("inflow")) && queries.haveSameOutOfFlowAncestor(element("inflow"), element("inflow2")));
+
+        auto* view = document->frameView();
+        CHECK(view);
+        auto viewSize = queries.visibleViewSize(*document);
+        CHECK(viewSize && *viewSize == view->visibleSize());
+        queries.setViewScrollPosition(*document, IntPoint { 0, 120 });
+        CHECK(view->scrollPosition() == IntPoint(0, 120));
+        queries.setViewScrollPosition(*document, IntPoint { });
+        CHECK(view->scrollPosition() == IntPoint());
+    }
+
+    // The frame owner finds its renderer without the render tree headers. The expectations do not come from renderWidget()'s own
+    // body: a frame owner whose renderer is the widget it built answers that object, one with an ordinary renderer answers null
+    // although renderer() is not.
+    {
+        auto body = document->bodyOrFrameset();
+        CHECK(body);
+        auto widgetOwner = PlumbingFrameOwner::create(*document, true);
+        auto plainOwner = PlumbingFrameOwner::create(*document, false);
+        CHECK(body->appendChild(widgetOwner).hasException() == false);
+        CHECK(body->appendChild(plainOwner).hasException() == false);
+        page->layout();
+        document->updateLayout();
+        CHECK(widgetOwner->renderer() && widgetOwner->createdRenderer() == widgetOwner->renderer());
+        CHECK(widgetOwner->renderer()->isRenderIFrame());
+        CHECK(widgetOwner->renderWidget() == static_cast<RenderWidget*>(widgetOwner->createdRenderer()));
+        CHECK(plainOwner->renderer() && !plainOwner->createdRenderer() && !plainOwner->renderer()->isRenderWidget());
+        CHECK(!plainOwner->renderWidget());
+        CHECK(!static_cast<HTMLFrameOwnerElement&>(widgetOwner.get()).contentFrame());
+        body->removeChild(widgetOwner);
+        body->removeChild(plainOwner);
+        page->layout();
+        CHECK(!widgetOwner->renderer() && !widgetOwner->renderWidget() && !plainOwner->renderWidget());
+    }
+
+    // C1: the popover scopes invalidate through the dom classes: the :popover-open rule of the user agent style makes the
+    // element render once it is open and removes the renderer when it closes.
+    {
+        auto& pop = downcast<HTMLElement>(element("pop"));
+        CHECK(!pop.renderer());
+        CHECK(!pop.showPopoverInternal().hasException());
+        page->layout();
+        CHECK(pop.renderer());
+        CHECK(!pop.hidePopover().hasException());
+        page->layout();
+        CHECK(!pop.renderer());
+    }
+
+    // The title's direction is the writing-mode fact of its computed style.
+    {
+        RefPtr title = ElementTraversal::firstWithin(*document->head());
+        CHECK(title && title->hasTagName(HTMLNames::titleTag));
+        const auto* titleStyle = title->computedStyle();
+        CHECK(titleStyle);
+        CHECK(DOMLayerRegistry::style().facts().writingMode(*titleStyle).computedTextDirection() == titleStyle->writingMode().computedTextDirection());
+        CHECK(document->titleWithDirection().string == "rtl title"_s);
+        CHECK(document->titleWithDirection().direction == titleStyle->writingMode().computedTextDirection());
+        CHECK(document->titleWithDirection().direction == TextDirection::RTL);
+    }
+    document = nullptr;
+    page.reset();
+    std::puts("H3 plumbing PASS: renderer kinds, renderer notifications, geometry queries, area/table/list/frame/popover/title paths");
+}
+
 // G3 H1: the input elements, input types, text controls and their shadow parts reach the render and style layers through the layer
 // interfaces. Every check names the behaviour it protects; a wrong case in the renderer switch, a wrong custom-style registration or a
 // wrong layout query fails here.
@@ -2054,6 +2429,7 @@ int main()
     checkFormControlLayer(*engine);
     checkDOMServices(*engine);
     checkDocumentLayer(*engine);
+    checkHtmlLayer(*engine);
     checkInputElementsLayer(*engine);
     checkEditingLayer(*engine);
     checkSVGLayoutBoundingBoxes(*engine, false);

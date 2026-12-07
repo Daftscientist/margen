@@ -7,6 +7,7 @@
 #include "CaretPositionFromPointOptions.h"
 #include "DOMLayerRegistry.h"
 
+#include "CachedImage.h"
 #include "Color.h"
 #include "ComputedStyleFacts.h"
 #include "DOMAnimationLayer.h"
@@ -141,6 +142,7 @@ public:
     bool isOverflowVisible(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isWidthAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isWidthPercent(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool hasContentData(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const FontCascade& fontCascade(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     FontCascade defaultFontCascade() const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
@@ -303,6 +305,16 @@ public:
     MouseEventRelativeLocation mouseEventRelativeLocation(Node&, const DoublePoint&, float, const MouseEventRelativeLocation& defaults) final { return defaults; }
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
+    LayoutSize imageSizeForElement(const Element&, CachedImage& image, float multiplier) final { return image.imageSizeForRenderer(nullptr, multiplier); }
+    LayoutSize unclampedIntrinsicImageSizeForElement(const Element&, CachedImage& image, float density) final { return image.unclampedImageSizeForRenderer(nullptr, 1.0f, CachedImage::IntrinsicSize, density); }
+    std::optional<IntSize> contentBoxSizeAdjustedForZoom(const Element&) final { return std::nullopt; }
+    std::optional<float> contentBoxWidth(const Element&) final { return std::nullopt; }
+    LayoutSize absoluteOutlineSize(const Node&) final { return { }; }
+    float usedZoom(const Node&) final { return 1; }
+    Element* tableCellAbove(const Element&) final { return nullptr; }
+    bool haveSameOutOfFlowAncestor(const Node&, const Node&) final { return true; }
+    std::optional<IntSize> visibleViewSize(Document&) final { return std::nullopt; }
+    void setViewScrollPosition(Document&, const IntPoint&) final { }
     std::optional<FrameIdentifier> rootFrameID(const Document&) final { return std::nullopt; }
     IntRect absoluteBoundingBoxRect(const Element&) final { return { }; }
     std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final { return std::nullopt; }
@@ -460,6 +472,8 @@ public:
     void tearDownRenderersForShadowRootInsertion(Element&) final { }
     void tearDownRenderersAfterSlotChange(Element&) final { }
     void tearDownRenderer(Text&) final { }
+    void updateOrderedListItemValues(const HTMLOListElement&) final { }
+    unsigned orderedListItemCount(const HTMLOListElement&) final { return 0; }
     void resetImageLoaderAnimation(Element&) final { }
     void updateImageLoaderRenderer(Element&, CachedImage*, bool) final { }
     bool imageLoaderContentIsVisible(const Element&) final { return false; }

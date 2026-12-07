@@ -26,8 +26,8 @@
 #include "config.h"
 #include "HTMLWBRElement.h"
 
+#include "ElementRendererKind.h"
 #include "HTMLNames.h"
-#include "RenderLineBreak.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -47,9 +47,9 @@ HTMLWBRElement::HTMLWBRElement(const QualifiedName& tagName, Document& document)
     ASSERT(hasTagName(wbrTag));
 }
 
-RenderPtr<RenderElement> HTMLWBRElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind HTMLWBRElement::rendererKind() const
 {
-    return createRenderer<RenderLineBreak>(*this, WTF::move(style));
+    return ElementRendererKind::HTMLWBRElement;
 }
 
 } // namespace WebCore

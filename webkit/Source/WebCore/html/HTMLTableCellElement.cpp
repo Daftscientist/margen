@@ -28,13 +28,15 @@
 #include "CSSPropertyNames.h"
 #include "CSSValueKeywords.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentLayoutQueries.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "ElementInlines.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "HTMLTableElement.h"
 #include "NodeName.h"
-#include "RenderElementInlines.h"
-#include "RenderTableCell.h"
+#include "RendererHandle.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -115,8 +117,8 @@ void HTMLTableCellElement::attributeChanged(const QualifiedName& name, const Ato
     HTMLTablePartElement::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 
     if (name == rowspanAttr || name == colspanAttr) {
-        if (CheckedPtr tableCell = dynamicDowncast<RenderTableCell>(renderer()))
-            tableCell->colSpanOrRowSpanChanged();
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::TableCellSpanChanged);
     }
 }
 
@@ -187,15 +189,7 @@ void HTMLTableCellElement::addSubresourceAttributeURLs(OrderedHashSet<URL>& urls
 
 HTMLTableCellElement* HTMLTableCellElement::cellAbove() const
 {
-    CheckedPtr tableCellRenderer = dynamicDowncast<RenderTableCell>(renderer());
-    if (!tableCellRenderer)
-        return nullptr;
-
-    CheckedPtr cellAboveRenderer = protect(tableCellRenderer->table())->cellAbove(tableCellRenderer.get());
-    if (!cellAboveRenderer)
-        return nullptr;
-
-    return downcast<HTMLTableCellElement>(cellAboveRenderer->element());
+    return downcast<HTMLTableCellElement>(DOMLayerRegistry::render().layoutQueries(document()).tableCellAbove(*this));
 }
 
 } // namespace WebCore
