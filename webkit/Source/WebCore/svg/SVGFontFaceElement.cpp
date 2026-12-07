@@ -27,7 +27,6 @@
 #include "SVGFontFaceElement.h"
 
 #include "CSSFontFaceSrcValue.h"
-#include "CSSFontSelector.h"
 #include "CSSParserIdioms.h"
 #include "CSSPropertyNames.h"
 #include "CSSStyleSheet.h"
@@ -45,9 +44,8 @@
 #include "SVGGlyphElement.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
-#include "StyleDocumentScope.h"
-#include "StyleResolver.h"
 #include "StyleRule.h"
+#include "TreeScopeStyleSheets.h"
 #include "TreeScopeStyleSheets.h"
 #include <math.h>
 #include <wtf/TZoneMallocInlines.h>

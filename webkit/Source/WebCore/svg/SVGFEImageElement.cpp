@@ -36,7 +36,6 @@
 #include "FEImage.h"
 #include "Image.h"
 #include "NativeImage.h"
-#include "RenderObject.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
 #include "SVGPreserveAspectRatioValue.h"

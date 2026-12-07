@@ -28,8 +28,6 @@
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include "Settings.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleDisplay.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 

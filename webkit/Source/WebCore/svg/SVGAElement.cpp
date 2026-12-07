@@ -32,7 +32,6 @@
 #include "HTMLAnchorElement.h"
 #include "KeyboardEvent.h"
 #include "MouseEvent.h"
-#include "RenderObjectInlines.h"
 #include "ResourceRequest.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"

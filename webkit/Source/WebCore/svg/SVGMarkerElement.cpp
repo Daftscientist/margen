@@ -30,7 +30,6 @@
 #include "ElementRendererKind.h"
 #include "NodeDocument.h"
 #include "NodeName.h"
-#include "RenderSVGResourceMarker.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"
 #include "Settings.h"
