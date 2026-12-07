@@ -80,7 +80,7 @@
 #include "StyleZoomPrimitivesInlines.h"
 #endif
 #include "Text.h"
-#include "TextIterator.h"
+#include "EditingLayoutInlines.h"
 #include "TextRecognitionResult.h"
 #include "TreeScopeInlines.h"
 #include "UserAgentStyleSheets.h"
@@ -177,7 +177,7 @@ std::optional<CharacterRange> characterRange(const VisibleSelection& selection)
     if (!imageOverlayRange)
         return std::nullopt;
 
-    return characterRange(resolveCharacterLocation(*imageOverlayRange, 0), *selectionRange);
+    return editingLayout().characterRange(editingLayout().resolveCharacterLocation(*imageOverlayRange, 0, { }), *selectionRange, { });
 }
 
 bool isInsideOverlay(const VisibleSelection& selection)

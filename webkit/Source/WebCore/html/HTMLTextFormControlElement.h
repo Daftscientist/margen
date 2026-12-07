@@ -198,6 +198,9 @@ private:
 
 WEBCORE_EXPORT HTMLTextFormControlElement* NODELETE enclosingTextFormControl(const Position&);
 
+// The position of a character index in a text control's inner text (HTMLTextFormControlElement.cpp); also used by the two index conversions of rendering/editing/TextControlEditing.cpp.
+Position positionForIndex(TextControlInnerTextElement*, unsigned index);
+
 } // namespace WebCore
 
 SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::HTMLTextFormControlElement)

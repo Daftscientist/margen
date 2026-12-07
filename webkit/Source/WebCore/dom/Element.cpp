@@ -67,6 +67,7 @@
 #include "DocumentQuirks.h"
 #include "DocumentSharedObjectPool.h"
 #include "EditingInlines.h"
+#include "EditingLayoutInlines.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
@@ -3370,7 +3371,7 @@ void Element::updateFocusAppearance(SelectionRestorationMode, SelectionRevealMod
         }
 
         // FIXME: We should restore the previous selection if there is one.
-        VisibleSelection newSelection = VisibleSelection(firstPositionInOrBeforeNode(this));
+        VisibleSelection newSelection { editingLayout().canonicalPosition(firstPositionInOrBeforeNode(this), AllowUserSelectNone::No), Affinity::Downstream };
         
         if (document().editing().shouldChangeSelection(newSelection)) {
             document().editing().setSelection(newSelection, defaultSetSelectionOptions(), Element::defaultFocusTextStateChangeIntent(), defaultCursorAlignOnScroll, defaultSelectionGranularity);

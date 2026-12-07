@@ -264,7 +264,6 @@ dom/ForceLayout.h
 dom/FormControlRendererOperations.h
 dom/FormDataEvent.cpp
 dom/FormDataEvent.h
-dom/FragmentDirectiveGenerator.cpp
 dom/FragmentDirectiveGenerator.h
 dom/FragmentDirectiveParser.cpp
 dom/FragmentDirectiveParser.h

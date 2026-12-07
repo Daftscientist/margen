@@ -41,13 +41,14 @@
 #include "Position.h"
 #include "SimpleRange.h"
 #include "TextBoundaries.h"
-#include "TextIterator.h"
+#include "EditingLayoutInlines.h"
 
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DocumentLayoutQueries.h"
 #include "DOMStyleLayer.h"
 #include "ComputedStyleFacts.h"
+#include <wtf/text/TextBreakIterator.h>
 
 namespace WebCore {
 
@@ -148,7 +149,7 @@ static std::optional<SimpleRange> findRangeFromNodeList(const String& query, con
     if (wordEndBounded == WordBounded::Yes)
         options.add(FindOption::AtWordEnds);
 
-    auto foundText = findPlainText(searchRange, foldedQuery, options);
+    auto foundText = editingLayout().findPlainText(searchRange, foldedQuery, options);
 
     if (!foundText.collapsed())
         return foundText;

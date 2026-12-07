@@ -39,7 +39,7 @@
 #include "TextIndicator.h"
 #endif
 #include "RenderedDocumentMarker.h"
-#include "TextIterator.h"
+#include "EditingLayoutInlines.h"
 #include <stdio.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -84,10 +84,8 @@ void DocumentMarkerController::detach()
 auto DocumentMarkerController::collectTextRanges(const SimpleRange& range) -> Vector<TextRange>
 {
     Vector<TextRange> ranges;
-    for (TextIterator iterator(range); !iterator.atEnd(); iterator.advance()) {
-        auto currentRange = iterator.range();
-        ranges.append({ WTF::move(currentRange.start.container), { currentRange.start.offset, currentRange.end.offset } });
-    }
+    for (auto& run : editingLayout().textRuns(range))
+        ranges.append({ run.node.releaseNonNull(), { run.startOffset, run.endOffset } });
     return ranges;
 }
 

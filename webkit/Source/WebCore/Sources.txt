@@ -551,7 +551,6 @@ dom/ExtensionStyleSheets.cpp
 dom/FindRevealAlgorithms.cpp @header:RenderStyleGetters
 dom/FocusEvent.cpp
 dom/FormDataEvent.cpp
-dom/FragmentDirectiveGenerator.cpp
 dom/FragmentDirectiveParser.cpp
 dom/FragmentDirectiveRangeFinder.cpp @header:RenderStyleGetters
 dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
@@ -1721,6 +1720,7 @@ rendering/TransformOperationData.cpp
 rendering/anchors/G4AnchorGeometry.cpp
 rendering/anchors/G4AnchorScrollSnapshots.cpp
 rendering/editing/EditingLayout.cpp @header:RenderStyleGetters
+rendering/editing/FragmentDirectiveGenerator.cpp
 rendering/editing/PositionIteratorLayout.cpp @header:RenderStyleGetters
 rendering/editing/PositionLayout.cpp @header:RenderStyleGetters
 rendering/editing/RenderEditingServices.cpp @no-unify
