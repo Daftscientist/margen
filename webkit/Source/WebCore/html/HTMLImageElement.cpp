@@ -28,10 +28,16 @@
 #include "CSSValueKeywords.h"
 #include "CachedImage.h"
 #include "CommonAtomStrings.h"
+#include "ComputedStyleFacts.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementInlinesLight.h"
 #include "ElementRareData.h"
+#include "ElementRendererKind.h"
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "HTMLAnchorElement.h"
@@ -51,15 +57,11 @@
 #include "NodeName.h"
 #include "NodeTraversal.h"
 #include "PlatformMouseEvent.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderImage.h"
-#include "RenderView.h"
+#include "RendererHandle.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SizesAttributeParser.h"
 #include "StyleEnvironment.h"
-#include "StyleZoomPrimitivesInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringBuilder.h>
 
@@ -253,8 +255,8 @@ void HTMLImageElement::setBestFitURLAndDPRFromImageCandidate(const ImageCandidat
     m_currentSrc = { };
     if (candidate.density >= 0)
         m_imageDevicePixelRatio = 1 / candidate.density;
-    if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer()))
-        renderImage->setImageDevicePixelRatio(m_imageDevicePixelRatio);
+    if (auto* handle = rendererHandle())
+        handle->imageDevicePixelRatioDidChange(m_imageDevicePixelRatio);
 }
 
 static String extractMIMETypeFromTypeAttributeForLookup(const String& typeAttribute)
@@ -436,8 +438,8 @@ void HTMLImageElement::attributeChanged(const QualifiedName& name, const AtomStr
 
     switch (name.nodeName()) {
     case AttributeNames::altAttr:
-        if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer()))
-            renderImage->updateAltText();
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::AltTextChanged);
         break;
     case AttributeNames::srcAttr:
     case AttributeNames::srcsetAttr:
@@ -510,10 +512,7 @@ void HTMLImageElement::loadDeferredImage()
 
 std::optional<float> HTMLImageElement::autoSizesLayoutWidth() const
 {
-    CheckedPtr box = renderBox();
-    if (!box)
-        return { };
-    return box->contentBoxWidth().toFloat();
+    return DOMLayerRegistry::render().layoutQueries(document()).contentBoxWidth(*this);
 }
 
 const AtomString& HTMLImageElement::altText() const
@@ -528,17 +527,14 @@ const AtomString& HTMLImageElement::altText() const
     return attributeWithoutSynchronization(titleAttr);
 }
 
-RenderPtr<RenderElement> HTMLImageElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind HTMLImageElement::rendererKind() const
 {
-    if (style.content().isData())
-        return RenderElement::createFor(*this, WTF::move(style));
-
-    return createRenderer<RenderImage>(RenderObject::Type::Image, *this, WTF::move(style), nullptr, m_imageDevicePixelRatio);
+    return ElementRendererKind::HTMLImageElement;
 }
 
 bool HTMLImageElement::isReplaced(const Style::ComputedStyle* style) const
 {
-    return !style || !style->content().isData();
+    return !style || !DOMLayerRegistry::style().facts().hasContentData(*style);
 }
 
 bool HTMLImageElement::canStartSelection() const
@@ -556,8 +552,8 @@ bool HTMLImageElement::isInteractiveContent() const
 
 void HTMLImageElement::didAttachRenderers()
 {
-    CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer());
-    if (!renderImage)
+    auto* handle = rendererHandle();
+    if (!handle || !handle->isImageRenderer())
         return;
     if (m_imageLoader->hasPendingBeforeLoadEvent())
         return;
@@ -566,15 +562,10 @@ void HTMLImageElement::didAttachRenderers()
     ImageControlsMac::updateImageControls(*this);
 #endif
 
-    CheckedRef renderImageResource = renderImage->imageResource();
-    if (renderImageResource->cachedImage())
+    // Gives the renderer's image resource the loader's image unless it has one already, and, with no image at all because
+    // we have no src attribute, sizes the renderer for the alt text instead.
+    if (!handle->attachImageResource(protect(m_imageLoader->image()).get()))
         return;
-    renderImageResource->setCachedImage(protect(m_imageLoader->image()));
-
-    // If we have no image at all because we have no src attribute, set
-    // image height and width for the alt text instead.
-    if (!m_imageLoader->image() && !renderImageResource->cachedImage())
-        renderImage->setImageSizeForAltText();
 
     // https://html.spec.whatwg.org/multipage/images.html#relevant-mutations
     // "If the element allows auto-sizes: the element starts [...] being rendered"
@@ -641,7 +632,7 @@ unsigned HTMLImageElement::width()
     if (inRenderedDocument())
         protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    if (!renderer()) {
+    if (!rendererHandle()) {
         // check the attribute first for an explicit pixel value
         auto optionalWidth = parseHTMLNonNegativeInteger(attributeWithoutSynchronization(widthAttr));
         if (optionalWidth)
@@ -652,11 +643,10 @@ unsigned HTMLImageElement::width()
             return image->imageSizeForRenderer(nullptr, 1.0f, CachedImage::IntrinsicSize).width().toUnsigned();
     }
 
-    CheckedPtr box = renderBox();
-    if (!box)
+    auto size = DOMLayerRegistry::render().layoutQueries(document()).contentBoxSizeAdjustedForZoom(*this);
+    if (!size)
         return 0;
-    LayoutRect contentRect = box->contentBoxRect();
-    return Style::adjustLayoutUnitForAbsoluteZoom(contentRect.width(), *box).round();
+    return size->width();
 }
 
 unsigned HTMLImageElement::height()
@@ -664,7 +654,7 @@ unsigned HTMLImageElement::height()
     if (inRenderedDocument())
         protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    if (!renderer()) {
+    if (!rendererHandle()) {
         // check the attribute first for an explicit pixel value
         auto optionalHeight = parseHTMLNonNegativeInteger(attributeWithoutSynchronization(heightAttr));
         if (optionalHeight)
@@ -675,11 +665,10 @@ unsigned HTMLImageElement::height()
             return image->imageSizeForRenderer(nullptr, 1.0f, CachedImage::IntrinsicSize).height().toUnsigned();
     }
 
-    CheckedPtr box = renderBox();
-    if (!box)
+    auto size = DOMLayerRegistry::render().layoutQueries(document()).contentBoxSizeAdjustedForZoom(*this);
+    if (!size)
         return 0;
-    LayoutRect contentRect = box->contentBoxRect();
-    return Style::adjustLayoutUnitForAbsoluteZoom(contentRect.height(), *box).round();
+    return size->height();
 }
 
 unsigned HTMLImageElement::naturalWidth() const
@@ -687,7 +676,7 @@ unsigned HTMLImageElement::naturalWidth() const
     RefPtr image = m_imageLoader->image();
     if (!image)
         return 0;
-    return image->unclampedImageSizeForRenderer(protect(renderer()).get(), 1.0f, CachedImage::IntrinsicSize, m_imageDevicePixelRatio).width().toUnsigned();
+    return DOMLayerRegistry::render().layoutQueries(document()).unclampedIntrinsicImageSizeForElement(*this, *image, m_imageDevicePixelRatio).width().toUnsigned();
 }
 
 unsigned HTMLImageElement::naturalHeight() const
@@ -695,7 +684,7 @@ unsigned HTMLImageElement::naturalHeight() const
     RefPtr image = m_imageLoader->image();
     if (!image)
         return 0;
-    return image->unclampedImageSizeForRenderer(protect(renderer()).get(), 1.0f, CachedImage::IntrinsicSize, m_imageDevicePixelRatio).height().toUnsigned();
+    return DOMLayerRegistry::render().layoutQueries(document()).unclampedIntrinsicImageSizeForElement(*this, *image, m_imageDevicePixelRatio).height().toUnsigned();
 }
 
 bool HTMLImageElement::isURLAttribute(const Attribute& attribute) const
@@ -778,23 +767,21 @@ RefPtr<HTMLMapElement> HTMLImageElement::associatedMapElement() const
 int HTMLImageElement::x() const
 {
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
+    if (!rendererHandle())
         return 0;
 
     // FIXME: This doesn't work correctly with transforms.
-    return renderer->localToAbsolute().x();
+    return DOMLayerRegistry::render().layoutQueries(document()).localToAbsolute(*this, FloatPoint { }, CoordinateTransforms::Ignore).x();
 }
 
 int HTMLImageElement::y() const
 {
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
+    if (!rendererHandle())
         return 0;
 
     // FIXME: This doesn't work correctly with transforms.
-    return renderer->localToAbsolute().y();
+    return DOMLayerRegistry::render().layoutQueries(document()).localToAbsolute(*this, FloatPoint { }, CoordinateTransforms::Ignore).y();
 }
 
 bool HTMLImageElement::complete() const
@@ -901,8 +888,8 @@ void HTMLImageElement::setAllowsAnimation(std::optional<bool> allowsAnimation)
 {
     if (RefPtr image = this->image()) {
         image->setAllowsAnimation(allowsAnimation);
-        if (CheckedPtr renderer = this->renderer())
-            renderer->repaint();
+        if (auto* handle = rendererHandle())
+            handle->repaint();
 
         if (RefPtr page = document().page()) {
             if (allowsAnimation.value_or(false))

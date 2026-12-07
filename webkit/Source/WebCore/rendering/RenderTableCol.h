@@ -67,6 +67,7 @@ public:
     LayoutUnit offsetWidth() const override;
     LayoutUnit offsetHeight() const override;
     void updateFromElement() override;
+    void elementStateDidChange(ElementRendererUpdate) override; // P0b (H3): RenderHTMLDOMUpdates.cpp
 
 private:
     ASCIILiteral renderName() const override { return "RenderTableCol"_s; }

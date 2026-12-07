@@ -51,6 +51,7 @@ public:
 
     // Called from HTMLTableCellElement.
     void colSpanOrRowSpanChanged();
+    void elementStateDidChange(ElementRendererUpdate) override; // P0b (H3): RenderHTMLDOMUpdates.cpp
 
     void setCol(unsigned column);
     unsigned col() const;
