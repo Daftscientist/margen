@@ -883,6 +883,16 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
         CHECK(!rectElement.renderer()->needsLayout());
     }
 
+    // Attribute mutation must update the rendered transform, not just the DOM's matrix.
+    auto& transformedElement = element("attrmoved");
+    auto beforeTransformBounds = transformedElement.getBoundingClientRect();
+    transformedElement.setAttribute(WTF::AtomString(WTF::String::fromUTF8("transform")),
+        WTF::AtomString(WTF::String::fromUTF8("translate(9,11)"))).releaseException();
+    document->updateLayout();
+    auto afterTransformBounds = transformedElement.getBoundingClientRect();
+    CHECK(close(afterTransformBounds->x(), beforeTransformBounds->x() + 6));
+    CHECK(close(afterTransformBounds->y(), beforeTransformBounds->y() + 7));
+
     // The style layer's SVG reads against the styles of the renderers.
     auto& svgStyle = WebCore::DOMLayerRegistry::style().svg();
     for (const char* id : { "flood", "floodcc" }) {

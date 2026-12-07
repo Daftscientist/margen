@@ -39,7 +39,6 @@
 #include "SVGSVGElement.h"
 #include "SVGStringList.h"
 #include "Settings.h"
-#include "StyleUpdate.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -210,15 +209,7 @@ void SVGGraphicsElement::svgAttributeChanged(const QualifiedName& attrName)
 
         invalidateConcatenatedTransformCache();
 
-        if (document().settings().layerBasedSVGEngineEnabled()) {
-            updateSVGRendererForElementChange(Style::SVGRendererUpdateType::TransformAttributeOnly);
-            return;
-        }
-
-        if (rendererHandle()) {
-            DOMLayerRegistry::render().svg().setNeedsTransformUpdate(*this);
-            updateSVGRendererForElementChange();
-        }
+        DOMLayerRegistry::render().svg().transformAttributeChanged(*this);
         return;
     }
 
