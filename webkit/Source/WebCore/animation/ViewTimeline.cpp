@@ -50,11 +50,10 @@
 #include "StylePrimitiveNumericOrKeyword+DeprecatedCSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
+#include "StyleResolutionContexts.h"
 #include "StyleScrollPadding.h"
 #include "StyleSingleAnimationRange.h"
 #include "WebAnimation.h"
-
-#include "StyleResolutionContexts.h"
 
 namespace WebCore {
 

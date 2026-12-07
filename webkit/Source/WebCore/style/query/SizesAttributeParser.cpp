@@ -49,10 +49,9 @@
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLengthResolution.h"
+#include "StyleResolutionContexts.h"
 #include "StyleScope.h"
 #include <wtf/Scope.h>
-
-#include "StyleResolutionContexts.h"
 
 namespace WebCore {
 

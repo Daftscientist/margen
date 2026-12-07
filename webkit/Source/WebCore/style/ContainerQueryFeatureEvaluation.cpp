@@ -213,10 +213,10 @@ static EvaluationResult evaluateStyleRange(const MQ::Feature&, const FeatureEval
 // FeatureSchema conformance
 
 // Container evaluation builds its conversion data with Style::conversionDataForStyle, so the
-// context, when present, is a Style::LengthResolutionContext.
+// context, when present, is a Style::LengthResolutionContext (checked by Style::lengthResolutionContext).
 static const Style::LengthResolutionContext* lengthResolutionContext(const FeatureEvaluationContext& context)
 {
-    return static_cast<const Style::LengthResolutionContext*>(context.conversionData.context());
+    return Style::lengthResolutionContext(context.conversionData);
 }
 
 static const Style::ComputedStyle* containerStyle(const FeatureEvaluationContext& context)

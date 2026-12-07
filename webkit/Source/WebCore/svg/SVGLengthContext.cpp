@@ -31,6 +31,7 @@
 #include "FontMetrics.h"
 #include "LegacyRenderSVGRoot.h"
 #include "RenderView.h"
+#include "StyleResolutionContexts.h"
 #include "SVGElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
@@ -47,8 +48,6 @@
 #include "StyleStrokeWidth.h"
 #include <numbers>
 #include <wtf/MathExtras.h>
-
-#include "StyleResolutionContexts.h"
 
 namespace WebCore {
 
