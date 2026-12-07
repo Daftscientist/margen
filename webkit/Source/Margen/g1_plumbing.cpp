@@ -805,6 +805,17 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     // The render layer's SVG operations against the geometry of the markup.
     auto& svgRender = WebCore::DOMLayerRegistry::render().svg();
     auto close = [](float a, float b, float epsilon = 0.01f) { return std::abs(a - b) < epsilon; };
+    CHECK(svgRender.objectBoundingBox(element("rect")) == WebCore::FloatRect(10, 20, 30, 40));
+    CHECK(downcast<WebCore::SVGGraphicsElement>(element("rect")).getBBox() == WebCore::FloatRect(10, 20, 30, 40));
+    CHECK(svgRender.pathBoundingBox(element("path")) == WebCore::FloatRect(0, 0, 10, 10));
+    CHECK(svgRender.pathBoundingBox(element("norender")).isEmpty());
+    CHECK(svgRender.objectBoundingBox(element("norender")).isEmpty());
+    CHECK(svgRender.isHiddenContainer(element("ghidden")));
+    CHECK(!svgRender.isHiddenContainer(element("rect")));
+    CHECK(svgRender.isFilterPrimitive(element("flood")) == !!element("flood").renderer());
+    CHECK(!svgRender.isFilterPrimitive(element("rect")));
+    CHECK(!svgRender.layerBasedCTM(element("norender"), nullptr, false));
+    CHECK(downcast<WebCore::SVGGraphicsElement>(element("attrmoved")).getCTM() == WebCore::AffineTransform(1, 0, 0, 1, 3, 4));
     auto rectLength = svgRender.shapeTotalLength(element("rect"));
     CHECK(rectLength && close(*rectLength, 140));
     auto pathLength = svgRender.shapeTotalLength(element("path"));

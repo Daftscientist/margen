@@ -20,6 +20,9 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
 #include "SVGForeignObjectElement.h"
 
 #include "CSSPropertyNames.h"
@@ -123,7 +126,7 @@ bool SVGForeignObjectElement::rendererIsNeeded(const Style::ComputedStyle& style
         return false;
 
     while (ancestor && ancestor->isSVGElement()) {
-        if (ancestor->renderer() && (ancestor->renderer()->isRenderSVGHiddenContainer() || ancestor->renderer()->isLegacyRenderSVGHiddenContainer()))
+        if (DOMLayerRegistry::render().svg().isHiddenContainer(*ancestor))
             return false;
 
         ancestor = ancestor->parentElement();

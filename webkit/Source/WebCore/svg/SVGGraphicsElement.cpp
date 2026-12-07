@@ -31,13 +31,7 @@
 
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"
-#include "RenderAncestorIterator.h"
-#include "RenderElement.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderLayer.h"
 #include "RenderLayerInlines.h"
-#include "RenderLayerSVGAdditionsInlines.h"
-#include "RenderObjectDocument.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGImageElement.h"
 #include "SVGMatrix.h"
@@ -47,11 +41,8 @@
 #include "SVGRenderSupport.h"
 #include "SVGSVGElement.h"
 #include "SVGStringList.h"
-#include "SVGTransformComputation.h"
 #include "Settings.h"
-#include "StyleTransformResolver.h"
 #include "StyleUpdate.h"
-#include "TransformOperationData.h"
 #include "TransformState.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -92,11 +83,7 @@ FloatRect SVGGraphicsElement::computeBBox(SVGElement* element, StyleUpdateStrate
         protect(element->document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, element);
 
     // FIXME: Eventually we should support getBBox for detached elements.
-    CheckedPtr renderer = element->renderer();
-    if (!renderer || renderer->isRenderSVGHiddenContainer() || renderer->objectBoundingBoxIsEmpty())
-        return FloatRect();
-
-    return renderer->objectBoundingBox();
+    return DOMLayerRegistry::render().svg().objectBoundingBox(*element);
 }
 
 AffineTransform SVGGraphicsElement::computeCTM(SVGElement* element, CTMScope mode, StyleUpdateStrategy styleUpdateStrategy)
@@ -109,13 +96,10 @@ AffineTransform SVGGraphicsElement::computeCTM(SVGElement* element, CTMScope mod
 
     if (element->document().settings().layerBasedSVGEngineEnabled()) {
         // Rudimentary support for operations on "detached" elements.
-        CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(element->renderer());
-        if (!renderer)
+        auto ctm = DOMLayerRegistry::render().svg().layerBasedCTM(*element, stopAtElement.get(), mode == CTMScope::ScreenScope);
+        if (!ctm)
             return element->localCoordinateSpaceTransform(mode);
-
-        auto trackingMode { mode == CTMScope::ScreenScope ? TransformState::TrackSVGScreenCTMMatrix : TransformState::TrackSVGCTMMatrix };
-        CheckedPtr stopAtRenderer = dynamicDowncast<RenderLayerModelObject>(stopAtElement ? stopAtElement->renderer() : nullptr);
-        return SVGTransformComputation(*renderer).computeAccumulatedTransform(stopAtRenderer.get(), trackingMode);
+        return *ctm;
     }
 
     AffineTransform ctm;
@@ -235,8 +219,8 @@ void SVGGraphicsElement::svgAttributeChanged(const QualifiedName& attrName)
             return;
         }
 
-        if (CheckedPtr renderer = this->renderer()) {
-            renderer->setNeedsTransformUpdate();
+        if (rendererHandle()) {
+            DOMLayerRegistry::render().svg().setNeedsTransformUpdate(*this);
             updateSVGRendererForElementChange();
         }
         return;

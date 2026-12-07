@@ -22,6 +22,7 @@
 #include "config.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
+#include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
 #include "RendererHandle.h"
 #include "SVGPathElement.h"
@@ -29,9 +30,7 @@
 #include "CSSPathValue.h"
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"
-#include "LegacyRenderSVGPath.h"
 #include "MutableStyleProperties.h"
-#include "RenderSVGPath.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGMPathElement.h"
@@ -39,7 +38,6 @@
 #include "SVGPathUtilities.h"
 #include "SVGPoint.h"
 #include "Settings.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
@@ -146,11 +144,7 @@ void SVGPathElement::svgAttributeChanged(const QualifiedName& attrName)
         InstanceInvalidationGuard guard(*this);
         invalidateMPathDependencies();
 
-        if (auto* path = dynamicDowncast<RenderSVGPath>(renderer()))
-            path->setNeedsShapeUpdate();
-
-        if (auto* path = dynamicDowncast<LegacyRenderSVGPath>(renderer()))
-            path->setNeedsShapeUpdate();
+        DOMLayerRegistry::render().svg().setNeedsShapeUpdate(*this);
 
         updateSVGRendererForElementChange();
         if (document().settings().cssDPropertyEnabled())
@@ -223,13 +217,7 @@ FloatRect SVGPathElement::getBBox(StyleUpdateStrategy styleUpdateStrategy)
     // FIXME: If the path is null it means we're calling getBBox() before laying out this element,
     // which is an error.
 
-    if (CheckedPtr path = dynamicDowncast<RenderSVGPath>(renderer()); path && path->hasPath())
-        return path->path().boundingRect();
-
-    if (CheckedPtr path = dynamicDowncast<LegacyRenderSVGPath>(renderer()); path && path->hasPath())
-        return path->path().boundingRect();
-
-    return { };
+    return DOMLayerRegistry::render().svg().pathBoundingBox(*this);
 }
 
 ElementRendererKind SVGPathElement::rendererKind() const

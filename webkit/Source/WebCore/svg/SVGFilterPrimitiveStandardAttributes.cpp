@@ -210,8 +210,7 @@ void SVGFilterPrimitiveStandardAttributes::invalidateFilterPrimitiveParent(SVGEl
     if (!parent)
         return;
 
-    CheckedPtr renderer = parent->renderer();
-    if (!renderer || !renderer->isRenderOrLegacyRenderSVGResourceFilterPrimitive())
+    if (!DOMLayerRegistry::render().svg().isFilterPrimitive(downcast<Element>(*parent)))
         return;
 
     downcast<SVGElement>(*parent).updateSVGRendererForElementChange();
