@@ -31,7 +31,6 @@ public:
     bool isHiddenContainer(const Element&) final;
     bool isFilterPrimitive(const Element&) final;
     void setNeedsShapeUpdate(Element&) final;
-    void setNeedsTransformUpdate(Element&) final;
     void transformAttributeChanged(Element&) final;
     CSSTransformInfo cssTransformInfo(const Element&) final;
     AffineTransform cssTransform(const Element&) final;

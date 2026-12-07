@@ -288,12 +288,6 @@ void RenderSVGDOMUpdates::setNeedsShapeUpdate(Element& element)
         path->setNeedsShapeUpdate();
 }
 
-void RenderSVGDOMUpdates::setNeedsTransformUpdate(Element& element)
-{
-    if (CheckedPtr renderer = element.renderer())
-        renderer->setNeedsTransformUpdate();
-}
-
 void RenderSVGDOMUpdates::transformAttributeChanged(Element& element)
 {
     auto& svgElement = downcast<SVGGraphicsElement>(element);

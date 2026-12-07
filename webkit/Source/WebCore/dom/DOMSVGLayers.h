@@ -75,7 +75,6 @@ public:
     virtual bool isHiddenContainer(const Element&) = 0;
     virtual bool isFilterPrimitive(const Element&) = 0;
     virtual void setNeedsShapeUpdate(Element&) = 0;
-    virtual void setNeedsTransformUpdate(Element&) = 0;
     virtual void transformAttributeChanged(Element&) = 0;
 
     // SVGGraphicsElement::animatedLocalTransform (legacy engine): the CSS transform properties of the renderer's style.
