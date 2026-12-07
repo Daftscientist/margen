@@ -87,6 +87,7 @@ public:
     explicit Scope(ShadowRoot&);
 
     ~Scope();
+    Ref<TreeScopeStyleSheetsHandle> handle() override;
 
     const Vector<Ref<CSSStyleSheet>>& activeStyleSheets() const LIFETIME_BOUND { return m_activeStyleSheets; }
 
@@ -162,6 +163,8 @@ protected:
 
 private:
     friend class DocumentScope;
+
+    RefPtr<TreeScopeStyleSheetsHandle> m_styleSheetsHandle;
 
     bool NODELETE isForUserAgentShadowTree() const;
 

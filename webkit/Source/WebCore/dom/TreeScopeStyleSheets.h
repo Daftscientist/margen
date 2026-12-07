@@ -41,7 +41,7 @@ private:
 // Style::Scope's. Style::Scope::forNode(node) becomes node.treeScope().styleSheets() (N2).
 class TreeScopeStyleSheets : public AbstractCanMakeCheckedPtr {
 public:
-    virtual ~TreeScopeStyleSheets() { if (m_handle) m_handle->clear(); }
+    virtual ~TreeScopeStyleSheets() = default;
 
     virtual void addStyleSheetCandidateNode(Node&, bool createdByParser) = 0;
     virtual void removeStyleSheetCandidateNode(Node&) = 0;
@@ -73,15 +73,7 @@ public:
     virtual void clearResolver() = 0;
 
     // Null (never a dangling pointer) once this collection is destroyed.
-    Ref<TreeScopeStyleSheetsHandle> handle()
-    {
-        if (!m_handle)
-            m_handle = TreeScopeStyleSheetsHandle::create(*this);
-        return *m_handle;
-    }
-
-private:
-    RefPtr<TreeScopeStyleSheetsHandle> m_handle;
+    virtual Ref<TreeScopeStyleSheetsHandle> handle() = 0;
 };
 
 // The operations that only the document's scope (Style::DocumentScope) has, as Document calls them today.

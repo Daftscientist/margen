@@ -48,6 +48,18 @@ class NullTreeScopeStyleSheets final : public TreeScopeStyleSheets, public CanMa
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullTreeScopeStyleSheets>);
 
+    ~NullTreeScopeStyleSheets()
+    {
+        if (m_handle)
+            m_handle->clear();
+    }
+    Ref<TreeScopeStyleSheetsHandle> handle() final
+    {
+        if (!m_handle)
+            m_handle = TreeScopeStyleSheetsHandle::create(*this);
+        return *m_handle;
+    }
+
     void addStyleSheetCandidateNode(Node&, bool) final { }
     void removeStyleSheetCandidateNode(Node&) final { }
     void establishPreferredStylesheetSetName(const Element&, const CSSStyleSheet&) final { }
@@ -69,6 +81,8 @@ public:
     bool hasPendingUpdate() const final { return false; }
     void flushPendingUpdate() final { }
     void clearResolver() final { }
+private:
+    RefPtr<TreeScopeStyleSheetsHandle> m_handle;
 };
 
 class NullDocumentStyleSheets final : public DocumentStyleSheets {

@@ -97,6 +97,15 @@ Scope::~Scope()
 {
     ASSERT(!hasPendingSheets());
     weakPtrFactory().revokeAll();
+    if (m_styleSheetsHandle)
+        m_styleSheetsHandle->clear();
+}
+
+Ref<TreeScopeStyleSheetsHandle> Scope::handle()
+{
+    if (!m_styleSheetsHandle)
+        m_styleSheetsHandle = TreeScopeStyleSheetsHandle::create(*this);
+    return *m_styleSheetsHandle;
 }
 
 Resolver& Scope::resolver()
