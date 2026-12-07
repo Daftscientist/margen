@@ -83,6 +83,9 @@ public:
     bool isUsedUserModifyReadWritePlaintextOnly(const Style::ComputedStyle&) const final;
     bool isUsedUserSelectAll(const Style::ComputedStyle&) const final;
     bool isUsedUserSelectNone(const Style::ComputedStyle&) const final;
+    bool isVisibilityHidden(const Style::ComputedStyle&) const final;
+    const Style::ComputedStyle& defaultStyle() const final;
+    std::optional<float> fixedLogicalWidthResolvingZoom(const Style::ComputedStyle&) const final;
     bool isUserDragElement(const Style::ComputedStyle&) const final;
     bool isTouchActionAuto(const Style::ComputedStyle&) const final;
     const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final;
@@ -96,6 +99,7 @@ public:
     bool isWidthPercent(const Style::ComputedStyle&) const final;
     bool hasContentData(const Style::ComputedStyle&) const final;
     const FontCascade& fontCascade(const Style::ComputedStyle&) const final;
+    FontCascade defaultFontCascade() const final;
     Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const final;
     Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const final;
 

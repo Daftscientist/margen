@@ -27,11 +27,9 @@
 #include "DataListButtonElement.h"
 
 #include "Event.h"
+#include "CustomStyleKind.h"
 #include "EventNames.h"
 #include "MouseEvent.h"
-#include "ResolvedStyle.h"
-#include "StyleAppearance.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -76,20 +74,10 @@ bool DataListButtonElement::isDisabledFormControl() const
     return host && host->isDisabledFormControl();
 }
 
-std::optional<Style::UnadjustedStyle> DataListButtonElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* shadowHostStyle)
+// The custom style body is style/StyleCustomStyleResolvers+TextControls.cpp (resolveDataListButtonElementStyle).
+CustomStyleKind DataListButtonElement::customStyleKind() const
 {
-    m_canAdjustStyleForAppearance = true;
-
-    if (!shadowHostStyle)
-        return std::nullopt;
-
-    auto usedAppearance = shadowHostStyle->usedAppearance();
-    if (usedAppearance == StyleAppearance::None) {
-        m_canAdjustStyleForAppearance = false;
-        return resolveStyle(resolutionContext);
-    }
-
-    return std::nullopt;
+    return CustomStyleKind::DataListButtonElement;
 }
 
 } // namespace WebCore

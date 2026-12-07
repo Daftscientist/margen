@@ -28,6 +28,7 @@
 #include "DateTimeFieldElement.h"
 
 #include "CSSPropertyNames.h"
+#include "CustomStyleKind.h"
 #include "DateComponents.h"
 #include "EventNames.h"
 #include "HTMLNames.h"
@@ -35,11 +36,6 @@
 #include "LocalizedStrings.h"
 #include "NodeDocument.h"
 #include "PlatformLocale.h"
-#include "PlatformRenderTheme.h"
-#include "RenderTheme.h"
-#include "ResolvedStyle.h"
-#include "StyleComputedStyle+SettersInlines.h"
-#include "StyleResolver.h"
 #include "Text.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/WTFString.h>
@@ -58,20 +54,10 @@ DateTimeFieldElement::DateTimeFieldElement(Document& document, DateTimeFieldElem
 {
 }
 
-std::optional<Style::UnadjustedStyle> DateTimeFieldElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* shadowHostStyle)
+// The custom style body is style/StyleCustomStyleResolvers+TextControls.cpp (resolveDateTimeFieldElementStyle).
+CustomStyleKind DateTimeFieldElement::customStyleKind() const
 {
-    auto elementStyle = resolveStyle(resolutionContext);
-
-    CheckedRef elementStyleStyle = *elementStyle.style;
-    adjustMinInlineSize(elementStyleStyle.get());
-
-    if (!hasValue() && shadowHostStyle) {
-        auto textColor = shadowHostStyle->visitedDependentColorApplyingColorFilter();
-        auto backgroundColor = shadowHostStyle->visitedDependentBackgroundColorApplyingColorFilter();
-        elementStyleStyle->setColor(RenderTheme::singleton().datePlaceholderTextColor(textColor, backgroundColor));
-    }
-
-    return elementStyle;
+    return CustomStyleKind::DateTimeFieldElement;
 }
 
 void DateTimeFieldElement::defaultEventHandler(Event& event)

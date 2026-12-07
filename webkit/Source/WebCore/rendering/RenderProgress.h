@@ -41,6 +41,7 @@ public:
 
     bool NODELETE isDeterminate() const;
     void updateFromElement() override;
+    void elementStateDidChange(ElementRendererUpdate) override; // G3 H2: defined in RenderFormControlDOMUpdates.cpp
 
     HTMLProgressElement* NODELETE progressElement() const;
 

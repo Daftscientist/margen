@@ -27,10 +27,15 @@
 
 #include "AXNotificationSink.h"
 #include "Autofill.h"
+#include "ComputedStyleFacts.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentInteraction.h"
 #include "DocumentQuirks.h"
+#include "DocumentUpdateDriver.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "ElementInlines.h"
+#include "ElementRendererUpdate.h"
 #include "Event.h"
 #include "EventNames.h"
 #include "FormAssociatedElement.h"
@@ -38,13 +43,10 @@
 #include "HTMLFormElement.h"
 #include "HTMLInputElement.h"
 #include "PopoverData.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderBox.h"
-#include "RenderTheme.h"
+#include "RendererHandle.h"
 #include "SelectionRestorationMode.h"
 #include "Settings.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleTreeResolver.h"
+#include "StyleChangeInvalidation.h"
 #include "ValidationMessage.h"
 #include <wtf/Ref.h>
 #include <wtf/SetForScope.h>
@@ -134,7 +136,7 @@ void HTMLFormControlElement::attributeChanged(const QualifiedName& name, const A
     if (name == requiredAttr) {
         bool newRequired = !newValue.isNull();
         if (m_isRequired != newRequired) {
-            Style::PseudoClassChangeInvalidation requiredInvalidation(*this, { { CSSSelector::PseudoClass::Required, newRequired }, { CSSSelector::PseudoClass::Optional, !newRequired } });
+            PseudoClassChangeInvalidation requiredInvalidation(*this, { { CSSSelector::PseudoClass::Required, newRequired }, { CSSSelector::PseudoClass::Optional, !newRequired } });
             m_isRequired = newRequired;
             requiredStateChanged();
         }
@@ -154,7 +156,7 @@ void HTMLFormControlElement::finishParsingChildren()
 void HTMLFormControlElement::disabledStateChanged()
 {
     ValidatedFormListedElement::disabledStateChanged();
-    if (CheckedPtr renderer = this->renderer(); renderer && renderer->style().hasUsedAppearance())
+    if (auto* renderer = rendererHandle(); renderer && DOMLayerRegistry::style().facts().hasUsedAppearance(renderer->computedStyle()))
         renderer->repaint();
 }
 
@@ -168,8 +170,8 @@ void HTMLFormControlElement::didAttachRenderers()
     // The call to updateFromElement() needs to go after the call through
     // to the base class's attach() because that can sometimes do a close
     // on the renderer.
-    if (CheckedPtr renderer = this->renderer())
-        renderer->updateFromElement();
+    if (auto* renderer = rendererHandle())
+        renderer->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
 }
 
 void HTMLFormControlElement::setChangedSinceLastFormControlChangeEvent(bool changed)
@@ -206,9 +208,9 @@ void HTMLFormControlElement::didRecalcStyle(OptionSet<Style::Change>)
     // trigger synchronous layout, so it must not be called during style recalc.
     if (renderer()) {
         RefPtr<HTMLFormControlElement> element = this;
-        Style::deprecatedQueuePostResolutionCallback([element] {
-            if (CheckedPtr renderer = element->renderer())
-                renderer->updateFromElement();
+        DOMLayerRegistry::style().updateDriver(document()).deprecatedQueuePostResolutionCallback([element] {
+            if (auto* renderer = element->rendererHandle())
+                renderer->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
         });
     }
 }

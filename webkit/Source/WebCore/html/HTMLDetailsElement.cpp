@@ -33,17 +33,16 @@
 #include "HTMLSummaryElement.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
 #include "ShouldNotFireMutationEventsScope.h"
 #include "SlotAssignment.h"
+#include "StyleChangeInvalidation.h"
 #include "Text.h"
 #include "ToggleEvent.h"
 #include "ToggleEventTask.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgentParts.h"
-#include "UserAgentStyle.h"
 #include "UserAgentStyleSheets.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -171,7 +170,7 @@ void HTMLDetailsElement::attributeChanged(const QualifiedName& name, const AtomS
             RefPtr defaultSlot = m_defaultSlot;
             ASSERT(root);
             auto isOpen = !newValue.isNull();
-            Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Open, isOpen);
+            PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Open, isOpen);
             m_isOpen = isOpen;
             if (!newValue.isNull()) {
                 defaultSlot->removeInlineStyleProperty(CSSPropertyContentVisibility);

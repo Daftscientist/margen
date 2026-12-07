@@ -38,11 +38,15 @@
 #include "CheckboxInputType.h"
 #include "ColorInputType.h"
 #include "ContainerNodeInlines.h"
+#include "ComputedStyleFacts.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "DateComponents.h"
 #include "DateTimeChooser.h"
 #include "DocumentSecurityOrigin.h"
 #include "DocumentServicesProvider.h"
 #include "ElementInlines.h"
+#include "ElementRendererKind.h"
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "FileChooser.h"
@@ -61,18 +65,13 @@
 #include "MouseEvent.h"
 #include "NodeName.h"
 #include "NodeRenderStyle.h"
-#include "PseudoClassChangeInvalidation.h"
+#include "RendererHandle.h"
+#include "StyleChangeInvalidation.h"
 #include "RadioInputType.h"
-#include "RenderObjectInlines.h"
-#include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
 #include "ScopedEventQueue.h"
 #include "SearchInputType.h"
 #include "Settings.h"
 #include "StepRange.h"
-#include "StyleComputedStyle+InitialInlines.h"
-#include "StyleComputedStyle+SettersInlines.h"
-#include "StyleGradientImage.h"
 #include "TextControlInnerElements.h"
 #include "TextInputType.h"
 #include "TreeScopeInlines.h"
@@ -518,7 +517,7 @@ void HTMLInputElement::updateType(const AtomString& typeAttributeValue)
         return;
     ASSERT(m_inputType->type() != newType->type());
 
-    Style::PseudoClassChangeInvalidation typeChangeInvalidation(*this, {
+    PseudoClassChangeInvalidation typeChangeInvalidation(*this, {
         CSSSelector::PseudoClass::Default,
         CSSSelector::PseudoClass::PlaceholderShown,
         CSSSelector::PseudoClass::Required,
@@ -533,7 +532,7 @@ void HTMLInputElement::updateType(const AtomString& typeAttributeValue)
         CSSSelector::PseudoClass::Invalid,
         CSSSelector::PseudoClass::UserValid,
         CSSSelector::PseudoClass::UserInvalid,
-    }, Style::PseudoClassChangeInvalidation::AnyValue);
+    }, PseudoClassChangeInvalidation::AnyValue);
 
     removeFromRadioButtonGroup();
     resignStrongPasswordAppearance();
@@ -624,7 +623,7 @@ inline void HTMLInputElement::runPostTypeUpdateTasks()
     if (isPasswordField())
         m_hasEverBeenPasswordField = true;
 
-    if (renderer())
+    if (rendererHandle())
         invalidateStyleAndRenderersForSubtree();
 
     if (document().focusedElement() == this)
@@ -837,8 +836,8 @@ void HTMLInputElement::attributeChanged(const QualifiedName& name, const AtomStr
     case AttributeNames::sizeAttr: {
         unsigned oldSize = m_size;
         m_size = limitToOnlyHTMLNonNegativeNumbersGreaterThanZero(newValue, defaultSize);
-        if (m_size != oldSize && renderer())
-            renderer()->setNeedsLayoutAndInvalidateContentLogicalWidths();
+        if (m_size != oldSize && rendererHandle())
+            rendererHandle()->setNeedsLayoutAndInvalidateLogicalWidths();
         break;
     }
     case AttributeNames::resultsAttr:
@@ -875,7 +874,7 @@ void HTMLInputElement::attributeChanged(const QualifiedName& name, const AtomStr
                 m_inputType->createShadowSubtreeIfNeeded();
             else if (isCheckbox())
                 m_inputType->removeShadowSubtree();
-            if (renderer())
+            if (rendererHandle())
                 invalidateStyleAndRenderersForSubtree();
         }
         break;
@@ -927,9 +926,10 @@ bool HTMLInputElement::rendererIsNeeded(const Style::ComputedStyle& style)
     return m_inputType->rendererIsNeeded() && HTMLTextFormControlElement::rendererIsNeeded(style);
 }
 
-RenderPtr<RenderElement> HTMLInputElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+// The renderer is created in rendering/updating/ElementRendererFactory+TextControls.cpp (it switches on the input type).
+ElementRendererKind HTMLInputElement::rendererKind() const
 {
-    return m_inputType->createInputRenderer(WTF::move(style));
+    return ElementRendererKind::HTMLInputElement;
 }
 
 bool HTMLInputElement::isReplaced(const Style::ComputedStyle*) const
@@ -1055,7 +1055,7 @@ void HTMLInputElement::setDefaultCheckedState(bool isDefaultChecked)
     if (m_isDefaultChecked == isDefaultChecked)
         return;
 
-    std::optional<Style::PseudoClassChangeInvalidation> defaultInvalidation;
+    std::optional<PseudoClassChangeInvalidation> defaultInvalidation;
     if (m_inputType->isCheckable())
         defaultInvalidation.emplace(*this, CSSSelector::PseudoClass::Default, isDefaultChecked);
     m_isDefaultChecked = isDefaultChecked;
@@ -1069,21 +1069,21 @@ void HTMLInputElement::setChecked(bool isChecked, WasSetByJavaScript wasCheckedB
 
     protect(m_inputType)->willUpdateCheckedness(isChecked, wasCheckedByJavaScript);
 
-    Style::PseudoClassChangeInvalidation checkedInvalidation(*this, CSSSelector::PseudoClass::Checked, isChecked);
+    PseudoClassChangeInvalidation checkedInvalidation(*this, CSSSelector::PseudoClass::Checked, isChecked);
 
     m_isChecked = isChecked;
 
     if (auto* buttons = radioButtonGroups())
         buttons->updateCheckedState(*this);
-    if (CheckedPtr renderer = this->renderer(); renderer && renderer->style().hasUsedAppearance())
+    if (auto* renderer = rendererHandle(); renderer && DOMLayerRegistry::style().facts().hasUsedAppearance(renderer->computedStyle()))
         renderer->repaint();
     updateValidity();
 
     // Ideally we'd do this from the render tree (matching
     // RenderTextView), but it's not possible to do it at the moment
     // because of the way the code is structured.
-    if (CheckedPtr renderer = this->renderer()) {
-        if (CheckedPtr cache = renderer->document().axSink())
+    if (rendererHandle()) {
+        if (CheckedPtr cache = document().axSink())
             cache->checkedStateChanged(*this);
     }
 }
@@ -1093,10 +1093,10 @@ void HTMLInputElement::setIndeterminate(bool newValue)
     if (indeterminate() == newValue)
         return;
 
-    Style::PseudoClassChangeInvalidation indeterminateInvalidation(*this, CSSSelector::PseudoClass::Indeterminate, newValue);
+    PseudoClassChangeInvalidation indeterminateInvalidation(*this, CSSSelector::PseudoClass::Indeterminate, newValue);
     m_isIndeterminate = newValue;
 
-    if (CheckedPtr renderer = this->renderer(); renderer && renderer->style().hasUsedAppearance())
+    if (auto* renderer = rendererHandle(); renderer && DOMLayerRegistry::style().facts().hasUsedAppearance(renderer->computedStyle()))
         renderer->repaint();
 
     if (CheckedPtr cache = protect(document())->axSink())
@@ -1518,7 +1518,7 @@ void HTMLInputElement::setAutofilled(bool autoFilled)
     if (autoFilled)
         logUserInteraction();
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Autofill, autoFilled);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Autofill, autoFilled);
     m_isAutoFilled = autoFilled;
 }
 
@@ -1530,7 +1530,7 @@ void HTMLInputElement::setAutofilledAndViewable(bool autoFilledAndViewable)
     if (autoFilledAndViewable)
         logUserInteraction();
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillStrongPasswordViewable, autoFilledAndViewable);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillStrongPasswordViewable, autoFilledAndViewable);
     m_isAutoFilledAndViewable = autoFilledAndViewable;
 }
 
@@ -1542,7 +1542,7 @@ void HTMLInputElement::setAutofilledAndObscured(bool autoFilledAndObscured)
     if (autoFilledAndObscured)
         logUserInteraction();
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillAndObscured, autoFilledAndObscured);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitAutofillAndObscured, autoFilledAndObscured);
     m_isAutoFilledAndObscured = autoFilledAndObscured;
 
     if (CheckedPtr cache = document().axSink())
@@ -1649,8 +1649,8 @@ void HTMLInputElement::setCanReceiveDroppedFiles(bool canReceiveDroppedFiles)
     if (m_canReceiveDroppedFiles == canReceiveDroppedFiles)
         return;
     m_canReceiveDroppedFiles = canReceiveDroppedFiles;
-    if (renderer())
-        renderer()->updateFromElement();
+    if (auto* renderer = rendererHandle())
+        renderer->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
 }
 
 String HTMLInputElement::visibleValue() const
@@ -2252,7 +2252,7 @@ bool HTMLInputElement::shouldTruncateText(const Style::ComputedStyle& style) con
 {
     if (!isTextField())
         return false;
-    return document().focusedElement() != this && style.textOverflow() == TextOverflow::Ellipsis;
+    return document().focusedElement() != this && DOMLayerRegistry::style().facts().isTextOverflowEllipsis(style);
 }
 
 void HTMLInputElement::invalidateStyleOnFocusChangeIfNeeded()
@@ -2260,7 +2260,7 @@ void HTMLInputElement::invalidateStyleOnFocusChangeIfNeeded()
     if (!isTextField())
         return;
     // Focus change may affect the result of shouldTruncateText().
-    if (CheckedPtr style = renderStyle(); style && style->textOverflow() == TextOverflow::Ellipsis)
+    if (CheckedPtr style = renderStyle(); style && DOMLayerRegistry::style().facts().isTextOverflowEllipsis(*style))
         invalidateStyleForSubtree();
 }
 
@@ -2322,60 +2322,6 @@ ExceptionOr<void> HTMLInputElement::setSelectionRangeForBindings(unsigned start,
     
     setSelectionRange(start, end, direction, AXTextStateChangeIntent(), ForBindings::Yes);
     return { };
-}
-
-static Ref<Style::GradientImage> autoFillStrongPasswordMaskImage()
-{
-    return Style::GradientImage::create(
-        FunctionNotation<CSSValueLinearGradient, Style::LinearGradient> {
-            .parameters = {
-                .colorInterpolationMethod = Style::GradientColorInterpolationMethod::legacyMethod(AlphaPremultiplication::Unpremultiplied),
-                .gradientLine = 90_css_deg,
-                .stops = {
-                    { Style::Color { Color::black },            50_css_percentage },
-                    { Style::Color { Color::transparentBlack }, 100_css_percentage },
-                }
-            }
-        }
-    );
-}
-
-Style::ComputedStyle HTMLInputElement::createInnerTextStyle(const Style::ComputedStyle& style)
-{
-    auto textBlockStyle = Style::ComputedStyle::create();
-    textBlockStyle.inheritFrom(style);
-    adjustInnerTextStyle(style, textBlockStyle);
-
-    textBlockStyle.setWhiteSpaceCollapse(WhiteSpaceCollapse::Preserve);
-    textBlockStyle.setTextWrapMode(TextWrapMode::NoWrap);
-    textBlockStyle.setOverflowWrap(OverflowWrap::Normal);
-    textBlockStyle.setOverflowX(Overflow::Hidden);
-    textBlockStyle.setOverflowY(Overflow::Hidden);
-    textBlockStyle.setTextOverflow(shouldTruncateText(style) ? TextOverflow::Ellipsis : TextOverflow::Clip);
-
-    textBlockStyle.setDisplay(Style::DisplayType::BlockFlow);
-
-    if (hasAutofillStrongPasswordButton() && isMutable()) {
-        textBlockStyle.setDisplay(Style::DisplayType::InlineFlowRoot);
-        textBlockStyle.setLogicalMaxWidth(100_css_percentage);
-        textBlockStyle.setColor(Color::black.colorWithAlphaByte(153));
-        textBlockStyle.setTextOverflow(TextOverflow::Clip);
-        textBlockStyle.setMaskLayers(Style::MaskLayer { autoFillStrongPasswordMaskImage() });
-        // A stacking context is needed for the mask.
-        if (textBlockStyle.usedZIndex().isAuto())
-            textBlockStyle.setUsedZIndex(0);
-    }
-
-    auto shouldUseInitialLineHeight = [&] {
-        // Do not allow line-height to be smaller than our default.
-        if (textBlockStyle.metricsOfPrimaryFont().intLineSpacing() > style.computedLineHeight())
-            return true;
-        return isText() && !style.logicalHeight().isAuto() && !hasAutofillStrongPasswordButton();
-    };
-    if (shouldUseInitialLineHeight())
-        textBlockStyle.setLineHeight(Style::ComputedStyle::initialLineHeight());
-
-    return textBlockStyle;
 }
 
 void HTMLInputElement::capsLockStateMayHaveChanged()

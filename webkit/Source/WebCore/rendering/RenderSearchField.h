@@ -60,6 +60,7 @@ private:
     void willBeDestroyed() override;
     LayoutUnit computeControlLogicalHeight(LayoutUnit lineHeight, LayoutUnit nonContentHeight) const override;
     void updateFromElement() override;
+    void elementStateDidChange(ElementRendererUpdate) override; // G3 H1: rendering/RenderTextControlDOMUpdates.cpp
     Visibility visibilityForCancelButton() const;
     const AtomString& NODELETE autosaveName() const;
 
