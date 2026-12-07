@@ -623,3 +623,72 @@ Per-TU include dependencies that remain in D2 come through shared headers (Docum
 ### D2: evidence
 
 Merged tree (base + G4 P3/P4 + g3-d1 + D2), `scripts/g3-gate.sh --report-only` (D2 baseline on `ba3a0508` in brackets): domtree 439 seams [636], markdom 439 [638], svgdom 163 [163]. Seams whose source symbol is in D2 files: 0 [7 / 7 / 0]; the reduction beyond D2's own seams comes from D1. `g3-dom-includes.py --report-only` over the 17 D2 sources: 395 file/header violations, 104 distinct headers [1558, 303]. `g1-gate.sh`: 225 lower-layer objects, 0 violations [221, 0]. `g2-gate.sh`: includes 17995 violations / 361 headers [17259 / 355]; every header added since the baseline (`dom/PseudoElementIdentifier.h`, `dom/StyleInvalidationClient.h`, `style/StyleRenderFactsProvider.h`, `style/StyleRenderInputs.h`, `style/StyleResolutionSession.h`, `style/StyleAnchorInputs.h`, `rendering/anchors/G4AnchorScrollSnapshots.h`) comes from G4 P3/P4 and D1, none from D2 files. `g1-include-entries.py --check-decisions`: 0 problems. Six-target build plus `margen_g1_plumbing`, `margen_g3_an_plumbing`, `margen_g4_p3_plumbing`, `margen_g4_p4_plumbing`: exit 0. `check-quick.sh`: all plumbing PASS (G1 including D2 DOM services and D1, SV, AN, G4 P3, G4 P4), ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
+
+
+## D3 deviations
+
+Recorded by G3 D3 (branch `g3-d3`; original implementation by Claude Sonnet 5.5,
+resumed and verified after merging D1/D2 by GPT-6.1 Sol (Codex)).
+
+### What moved where
+
+- Stylesheet owners use `TreeScopeStyleSheets` and `DocumentStyleSheets`, preserving
+  document versus shadow-root registration, pending-sheet accounting, and candidate
+  notifications. `InlineStyleSheetOwner` retains a refcounted weak handle because it
+  can outlive its collection. The interface is data-free; concrete `Style::Scope`
+  and the null collection own and clear their handle. Scope clears it alongside its
+  pre-existing weak-pointer revocation.
+- `StyleSheetContentsCache` moved from style to `dom/cssom/` and out of namespace
+  `Style`: its keys and parsed contents are CSS model types, and both inline sheet
+  owners and `CSSStyleSheet::replaceSync` use it.
+- O4 places matching in `dom/selectors/`. The checker/filter, :has() bloom filter,
+  scope ordinal and scrollbar state moved there. Matching reports
+  `SelectorRelations`, shares DOM-only `SelectorMatchCaches`, and uses DOM relation
+  algebra and slot/host lookups. The style matching state derives from those caches
+  and adds container-query state. The style layer still commits the relations.
+- `SelectorQuery` uses the DOM caches; the SVG namespace provider answers which
+  attributes synchronize lazily, preserving the exact-match optimization guard.
+- `StyledElement` uses DOM attribute invalidation, queries its tree scope for
+  style-attribute selector features, and dispatches SVG instance invalidation through
+  its existing virtual hierarchy. `HTMLLinkElement` and processing instructions
+  ask the markup layer about parser state and pseudo-attribute parsing respectively.
+- `ColorInputType` uses DOM invalidation, the renderer handle, the form-control
+  theme, and layout queries for swatches, repaint, bounds and root-frame identity.
+- Existing plumbing assertions remain intact. Added checks cover scope selection,
+  collection lifetime, style-attribute invalidation, extension sheets, markup
+  forwarding, color updates and geometry, selector query/style parity, and :has()
+  invalidation after DOM mutations. The merge retains D1 and D2 plumbing as well.
+
+### D3: interface and wiring commits
+
+Original P0b commits: `237d748d` (weak collection handle), `3f89501e` (markup
+pseudo-attributes), `b2f912be` (style-attribute selector facts), `f760b51d`
+(instance invalidation hook), `52e5e907` (lazy namespace attributes), and
+`d6f17a81` (root frame ID). Resume P0b commits: `f5349940` keeps weak-handle state
+in implementations, and `c59b67f8` adds the DOM selector include directory to
+native dependency-scan flags. Seven moved-header decision rows are recorded in
+`G1-data-headers.md`. Original source/manifest relocations are in `3732432c`,
+`17dcaa7d`, and `53b54672`; they retain unified-source positions.
+
+### D3: mechanical caller handoff
+
+The resumed branch preserves the already-pushed handoff commits `c550d1e7`,
+`f8fa4eb4`, and `a8c3a656`; `585fcc15` finishes caller spellings and removes
+their temporary aliases. History is preserved without rebase.
+
+| Files | Owner |
+|---|---|
+| `style/RuleFeature.{h,cpp}`, `SelectorMatchingState.h`, `StyleRelations.h`, `StyleScope.{h,cpp}`, `ElementRuleCollector.h` | G4 style / G3 IS |
+| `dom/cssom/CSSStyleSheet.cpp` | G2 CSSOM |
+| `page/MemoryRelease.cpp`, `page/InteractionRegion.cpp` | G7 page runtime |
+| `accessibility/AccessibilityNodeObject.cpp` | G7 accessibility |
+| `Source/Margen/g1_plumbing.cpp` | lead / P0 plumbing |
+
+### D3: transitional paths left (D15)
+
+The style layer retains aliases for `Relation(s)`, `MatchElement::Relation`,
+`MatchElement::HasRelation` and `ScopeOrdinal`, so its internal callers keep their
+existing names for DOM-owned data. These are downward aliases, with one implementation
+of matching and relation algebra. No legacy stylesheet-owner, selector-query or color
+input implementation is kept in parallel. Shared N2 renderer-accessor transitions
+and other packages' factory/custom-style transitions remain with their owners.
