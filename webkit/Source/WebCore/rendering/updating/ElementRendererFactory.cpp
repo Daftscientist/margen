@@ -170,11 +170,6 @@ RenderPtr<RenderElement> createRendererForHTMLImageElement(HTMLImageElement& ele
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }
 
-RenderPtr<RenderElement> createRendererForHTMLInputElement(HTMLInputElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
 RenderPtr<RenderElement> createRendererForHTMLMeterElement(HTMLMeterElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
@@ -190,27 +185,7 @@ RenderPtr<RenderElement> createRendererForHTMLSelectElement(HTMLSelectElement& e
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }
 
-RenderPtr<RenderElement> createRendererForHTMLTextAreaElement(HTMLTextAreaElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
 RenderPtr<RenderElement> createRendererForHTMLWBRElement(HTMLWBRElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForSliderContainerElement(SliderContainerElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForTextControlInnerContainer(Element& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForTextControlInnerTextElement(TextControlInnerTextElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }

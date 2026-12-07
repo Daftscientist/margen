@@ -368,6 +368,24 @@ bool StyleDOMServices::isUsedUserSelectAll(const Style::ComputedStyle& style) co
     return style.usedUserSelect() == UserSelect::All;
 }
 
+bool StyleDOMServices::isVisibilityHidden(const Style::ComputedStyle& style) const
+{
+    return style.visibility() == Visibility::Hidden;
+}
+
+std::optional<float> StyleDOMServices::fixedLogicalWidthResolvingZoom(const Style::ComputedStyle& style) const
+{
+    if (auto fixedLogicalWidth = style.logicalWidth().tryFixed())
+        return fixedLogicalWidth->resolveZoom(style.usedZoomForLength());
+    return std::nullopt;
+}
+
+const Style::ComputedStyle& StyleDOMServices::defaultStyle() const
+{
+    static NeverDestroyed<Style::ComputedStyle> defaultStyle { Style::ComputedStyle::create() };
+    return defaultStyle.get();
+}
+
 bool StyleDOMServices::isUsedUserSelectNone(const Style::ComputedStyle& style) const
 {
     return style.usedUserSelect() == UserSelect::None;

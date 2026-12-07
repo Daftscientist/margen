@@ -15,6 +15,7 @@ enum class ElementRendererUpdate : uint8_t {
     SearchPopupShow,        // RenderSearchField::showPopup()
     SearchPopupHide,        // RenderSearchField::hidePopup()
     SearchPopupDidHide,     // RenderSearchField::popupDidHide()
+    SearchPopupToggle,      // P0b (H1): RenderSearchField: popupIsVisible() ? hidePopup() : (input.maxResults() > 0 ? showPopup() : nothing)
     AltTextChanged,         // RenderImage::updateAltText()
     ImageSizeForAltText,    // RenderImage::setImageSizeForAltText()
     ProgressValue,          // RenderProgress::updateFromElement()

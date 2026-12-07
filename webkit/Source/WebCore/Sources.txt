@@ -1696,6 +1696,7 @@ rendering/RenderTableRow.cpp @header:RenderStyleGetters
 rendering/RenderTableSection.cpp @header:RenderStyleGetters
 rendering/RenderText.cpp @header:RenderStyleGetters
 rendering/RenderTextControl.cpp @header:RenderStyleGetters
+rendering/RenderTextControlDOMUpdates.cpp @no-unify
 rendering/RenderTextControlMultiLine.cpp @header:RenderStyleGetters
 rendering/RenderTextControlSingleLine.cpp @header:RenderStyleGetters
 rendering/RenderTextFragment.cpp @header:RenderStyleGetters
@@ -1820,6 +1821,7 @@ rendering/svg/legacy/SVGResourcesCache.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCycleSolver.cpp
 rendering/updating/ElementRendererFactory+Element.cpp @no-unify
 rendering/updating/ElementRendererFactory+Text.cpp @no-unify
+rendering/updating/ElementRendererFactory+TextControls.cpp @no-unify
 rendering/updating/ElementRendererFactory.cpp
 rendering/updating/RenderTreeBuilder.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlock.cpp @header:RenderStyleGetters
@@ -1874,6 +1876,7 @@ style/StyleCustomProperty.cpp
 style/StyleCustomPropertyParsing.cpp
 style/StyleCustomPropertyRegistry.cpp @header:RenderStyleGetters @cost:6
 style/StyleCustomStyleResolvers+SVG.cpp @no-unify
+style/StyleCustomStyleResolvers+TextControls.cpp @no-unify
 style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify

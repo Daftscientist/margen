@@ -34,25 +34,25 @@
 #include "SliderThumbElement.h"
 
 #include "ContainerNodeInlines.h"
+#include "ComputedStyleFacts.h"
+#include "CustomStyleKind.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "CSSValueKeywords.h"
 #include "Decimal.h"
 #include "Event.h"
 #include "EventNames.h"
+#include "ElementRendererKind.h"
+#include "FormControlTheme.h"
 #include "HTMLInputElement.h"
 #include "HTMLParserIdioms.h"
 #include "MouseEvent.h"
-#include "RenderBoxInlines.h"
-#include "RenderFlexibleBox.h"
-#include "RenderObjectInlines.h"
-#include "RenderSlider.h"
-#include "RenderTheme.h"
-#include "ResolvedStyle.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
 #include "StepRange.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleComputedStyle+SettersInlines.h"
-#include "StyleResolver.h"
 #include "UserAgentParts.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -74,125 +74,6 @@ using namespace HTMLNames;
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SliderThumbElement);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SliderContainerElement);
 
-inline static Decimal sliderPosition(HTMLInputElement& element)
-{
-    const StepRange stepRange(element.createStepRange(AnyStepHandling::Reject));
-    const Decimal oldValue = parseToDecimalForNumberType(element.value().get(), stepRange.defaultValue());
-    return stepRange.proportionFromValue(stepRange.clampValue(oldValue));
-}
-
-inline static bool NODELETE hasVerticalAppearance(HTMLInputElement& input)
-{
-    ASSERT(input.renderer());
-    return !input.renderer()->isHorizontalWritingMode() || input.renderer()->style().usedAppearance() == StyleAppearance::SliderVertical;
-}
-
-// --------------------------------
-
-// FIXME: Find a way to cascade appearance and adjust heights, and get rid of this class.
-// http://webkit.org/b/62535
-class RenderSliderContainer final : public RenderFlexibleBox {
-    WTF_MAKE_TZONE_ALLOCATED(RenderSliderContainer);
-    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(RenderSliderContainer);
-public:
-    RenderSliderContainer(SliderContainerElement& element, Style::ComputedStyle&& style)
-        : RenderFlexibleBox(Type::SliderContainer, element, WTF::move(style))
-    {
-    }
-
-public:
-    RenderBox::LogicalExtentComputedValues computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const override;
-
-private:
-    void layout() override;
-    bool NODELETE isFlexibleBoxImpl() const override { return true; }
-};
-
-WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderSliderContainer);
-
-RenderBox::LogicalExtentComputedValues RenderSliderContainer::computeLogicalHeight(LayoutUnit logicalHeight, LayoutUnit logicalTop) const
-{
-    ASSERT(element()->shadowHost());
-    Ref input = downcast<HTMLInputElement>(*element()->shadowHost());
-    bool isVertical = hasVerticalAppearance(input);
-
-    if (input->renderer()->isRenderSlider() && !isVertical && input->hasDataList()) {
-        int offsetFromCenter = theme().sliderTickOffsetFromTrackCenter();
-        LayoutUnit trackHeight;
-        if (offsetFromCenter < 0)
-            trackHeight = -2 * offsetFromCenter;
-        else {
-            int tickLength = theme().sliderTickSize().height();
-            trackHeight = 2 * (offsetFromCenter + tickLength);
-        }
-        float zoomFactor = style().usedZoom();
-        if (zoomFactor != 1.0)
-            trackHeight *= zoomFactor;
-
-        return RenderBox::computeLogicalHeight(trackHeight, logicalTop);
-    }
-    if (isVertical && writingMode().isHorizontal())
-        logicalHeight = RenderSlider::defaultTrackLength;
-    return RenderBox::computeLogicalHeight(logicalHeight, logicalTop);
-}
-
-void RenderSliderContainer::layout()
-{
-    ASSERT(element()->shadowHost());
-    Ref input = downcast<HTMLInputElement>(*element()->shadowHost());
-    bool isVertical = hasVerticalAppearance(input);
-    CheckedRef mutableStyle = this->mutableStyle();
-    mutableStyle->setFlexDirection(isVertical && writingMode().isHorizontal() ? FlexDirection::Column : FlexDirection::Row);
-    auto oldTextDirection = writingMode().computedTextDirection();
-    if (isVertical) {
-        // FIXME: Work around rounding issues in RTL vertical sliders. We want them to
-        // render identically to LTR vertical sliders. We can remove this work around when
-        // subpixel rendering is enabled on all ports.
-        mutableStyle->setDirection(TextDirection::LTR);
-    }
-
-    CheckedPtr thumb = input->sliderThumbElement() ? input->sliderThumbElement()->renderBox() : nullptr;
-    CheckedPtr track = input->sliderTrackElement() ? input->sliderTrackElement()->renderBox() : nullptr;
-    // Force a layout to reset the position of the thumb so the code below doesn't move the thumb to the wrong place.
-    // FIXME: Make a custom Render class for the track and move the thumb positioning code there.
-    if (track)
-        track->setChildNeedsLayout(MarkingBehavior::MarkOnlyThis);
-
-    RenderFlexibleBox::layout();
-
-    mutableStyle->setDirection(oldTextDirection);
-    // These should always exist, unless someone mutates the shadow DOM (e.g., in the inspector).
-    if (!thumb || !track)
-        return;
-
-    double percentageOffset = sliderPosition(input).toDouble();
-    LayoutUnit availableExtent = isVertical ? track->contentBoxHeight() : track->contentBoxWidth();
-    availableExtent -= isVertical ? thumb->borderBoxHeight() : thumb->borderBoxWidth();
-    LayoutUnit offset { percentageOffset * availableExtent };
-    LayoutPoint thumbLocation = thumb->location();
-    if (isVertical) {
-        // appearance: slider-vertical in horizontal writing mode.
-        if (writingMode().isHorizontal())
-            thumbLocation.setY(thumbLocation.y() + track->contentBoxHeight() - thumb->borderBoxHeight() - offset);
-        else {
-            if (writingMode().isInlineTopToBottom())
-                thumbLocation.setY(thumbLocation.y() + offset);
-            else
-                thumbLocation.setY(thumbLocation.y() - offset);
-        }
-    } else {
-        if (writingMode().isInlineLeftToRight())
-            thumbLocation.setX(thumbLocation.x() + offset);
-        else
-            thumbLocation.setX(thumbLocation.x() - offset);
-    }
-    thumb->setLocation(thumbLocation);
-    track->repaint();
-    thumb->repaint();
-}
-
-// --------------------------------
-
 Ref<SliderThumbElement> SliderThumbElement::create(Document& document)
 {
     auto element = adoptRef(*new SliderThumbElement(document));
@@ -211,7 +92,7 @@ void SliderThumbElement::setPositionFromValue()
     // Since the code to calculate position is in the RenderSliderThumb layout
     // path, we don't actually update the value here. Instead, we poke at the
     // renderer directly to trigger layout.
-    if (CheckedPtr renderer = this->renderer())
+    if (auto* renderer = rendererHandle())
         renderer->setNeedsLayout();
 }
 
@@ -240,41 +121,20 @@ void SliderThumbElement::setPositionFromPoint(const LayoutPoint& absolutePoint)
     if (!input)
         return;
 
-    CheckedPtr inputRenderer = input->renderBox();
-    if (!inputRenderer)
+    RefPtr track = input->sliderTrackElement();
+    ASSERT(track);
+    if (!track)
         return;
 
-    CheckedPtr thumbRenderer = renderBox();
-    if (!thumbRenderer)
+    // Do all the tracking math relative to the input's renderer's box: the track position and length, which the render layer
+    // measures (nullopt when the input, the thumb or the track has no box renderer).
+    auto thumbPosition = DOMLayerRegistry::render().layoutQueries(document()).sliderThumbPositionFromPoint(*input, *this, *track, absolutePoint);
+    if (!thumbPosition)
         return;
 
-    ASSERT(input->sliderTrackElement());
-    CheckedPtr trackRenderer = input->sliderTrackElement()->renderBox();
-    if (!trackRenderer)
-        return;
-
-    // Do all the tracking math relative to the input's renderer's box.
-
-    bool isVertical = hasVerticalAppearance(*input);
-    bool isInlineFlipped = thumbRenderer->writingMode().isInlineFlipped() || (isVertical && thumbRenderer->writingMode().isHorizontal());
-
-    auto offset = inputRenderer->absoluteToLocal(absolutePoint, MapCoordinatesMode::UseTransforms);
-    auto trackBoundingBox = trackRenderer->localToContainerQuad(FloatRect { { }, trackRenderer->borderBoxSize() }, inputRenderer.get()).enclosingBoundingBox();
-
-    LayoutUnit trackLength;
-    LayoutUnit position;
-    if (isVertical) {
-        trackLength = trackRenderer->contentBoxHeight() - thumbRenderer->borderBoxHeight();
-        position = offset.y() - thumbRenderer->borderBoxHeight() / 2 - trackBoundingBox.y();
-        position -= !isInlineFlipped ? thumbRenderer->marginTop() : thumbRenderer->marginBottom();
-    } else {
-        trackLength = trackRenderer->contentBoxWidth() - thumbRenderer->borderBoxWidth();
-        position = offset.x() - thumbRenderer->borderBoxWidth() / 2 - trackBoundingBox.x();
-        position -= !isInlineFlipped ? thumbRenderer->marginLeft() : thumbRenderer->marginRight();
-    }
-
-    thumbRenderer = nullptr;
-    trackRenderer = nullptr;
+    LayoutUnit trackLength = thumbPosition->trackLength;
+    LayoutUnit position = thumbPosition->position;
+    bool isInlineFlipped = thumbPosition->isInlineFlipped;
 
     position = std::max<LayoutUnit>(0, std::min(position, trackLength));
     auto ratio = Decimal::fromDouble(static_cast<double>(position) / trackLength);
@@ -282,7 +142,7 @@ void SliderThumbElement::setPositionFromPoint(const LayoutPoint& absolutePoint)
     auto stepRange = input->createStepRange(AnyStepHandling::Reject);
     auto value = stepRange.clampValue(stepRange.valueFromProportion(fraction));
 
-    const LayoutUnit snappingThreshold = protect(renderer())->theme().sliderTickSnappingThreshold();
+    const LayoutUnit snappingThreshold = DOMLayerRegistry::render().formControlTheme().sliderTickSnappingThreshold();
     if (snappingThreshold > 0) {
         if (std::optional<Decimal> closest = input->findClosestTickMarkValue(value)) {
             double closestFraction = stepRange.proportionFromValue(*closest).toDouble();
@@ -299,14 +159,16 @@ void SliderThumbElement::setPositionFromPoint(const LayoutPoint& absolutePoint)
 
     // FIXME: This is no longer being set from renderer. Consider updating the method name.
     input->setValueFromRenderer(valueString);
-    if (CheckedPtr renderer = this->renderer()) {
+    if (auto* renderer = rendererHandle()) {
         // FIXME: The position of repaint rects is incorrect for non-horizontal
         // block flipped writing modes during layout. Repaint beforehand to
         // avoid this. The root cause is suspected to be related to
         // https://webkit.org/b/70762
-        auto writingMode = renderer->writingMode();
-        if (writingMode.isBlockFlipped() && !writingMode.isHorizontal())
-            inputRenderer->repaint();
+        auto writingMode = DOMLayerRegistry::style().facts().writingMode(renderer->computedStyle());
+        if (writingMode.isBlockFlipped() && !writingMode.isHorizontal()) {
+            if (auto* inputRenderer = input->rendererHandle())
+                inputRenderer->repaint();
+        }
 
         renderer->setNeedsLayout();
     }
@@ -328,7 +190,7 @@ void SliderThumbElement::stopDragging()
     if (RefPtr host = document().boundHost())
         host->interaction().setCapturingMouseEventsElement(nullptr);
     m_inDragMode = false;
-    if (CheckedPtr renderer = this->renderer())
+    if (auto* renderer = rendererHandle())
         renderer->setNeedsLayout();
 }
 
@@ -439,10 +301,10 @@ void SliderThumbElement::handleTouchStart(TouchEvent& touchEvent)
         return;
 
     RefPtr<Touch> touch = targetTouches->item(0);
-    if (!renderer())
+    if (!rendererHandle())
         return;
 
-    FloatRect thumbBoundingBox = renderer()->absoluteBoundingBoxRect();
+    FloatRect thumbBoundingBox = DOMLayerRegistry::render().layoutQueries(document()).absoluteBoundingBoxRect(*this);
     // These values were chosen to match UIKit.
     static constexpr float thumbMinDimension = 48;
     static constexpr float thumbHitAreaExpansion = 12.5;
@@ -584,24 +446,10 @@ RefPtr<HTMLInputElement> SliderThumbElement::hostInput() const
     return downcast<HTMLInputElement>(shadowHost());
 }
 
-std::optional<Style::UnadjustedStyle> SliderThumbElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* hostStyle)
+// The custom style body is style/StyleCustomStyleResolvers+TextControls.cpp (resolveSliderThumbElementStyle).
+CustomStyleKind SliderThumbElement::customStyleKind() const
 {
-    if (!hostStyle)
-        return std::nullopt;
-
-    auto elementStyle = resolveStyle(resolutionContext);
-    switch (hostStyle->usedAppearance()) {
-    case StyleAppearance::SliderVertical:
-        protect(elementStyle.style)->setUsedAppearance(StyleAppearance::SliderThumbVertical);
-        break;
-    case StyleAppearance::SliderHorizontal:
-        protect(elementStyle.style)->setUsedAppearance(StyleAppearance::SliderThumbHorizontal);
-        break;
-    default:
-        break;
-    }
-
-    return elementStyle;
+    return CustomStyleKind::SliderThumbElement;
 }
 
 Ref<Element> SliderThumbElement::cloneElementWithoutAttributesAndChildren(Document& document, CustomElementRegistry*) const
@@ -624,9 +472,10 @@ Ref<SliderContainerElement> SliderContainerElement::create(Document& document)
     return element;
 }
 
-RenderPtr<RenderElement> SliderContainerElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+// RenderSliderContainer is created in rendering/updating/ElementRendererFactory+TextControls.cpp.
+ElementRendererKind SliderContainerElement::rendererKind() const
 {
-    return createRenderer<RenderSliderContainer>(*this, WTF::move(style));
+    return ElementRendererKind::SliderContainerElement;
 }
 
 }

@@ -28,12 +28,14 @@
 #include "SpinButtonElement.h"
 
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "EventNames.h"
 #include "HTMLNames.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
-#include "RenderBox.h"
-#include "RenderTheme.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollbarTheme.h"
 #include "UserAgentParts.h"
@@ -90,8 +92,9 @@ void SpinButtonElement::defaultEventHandler(Event& event)
         return;
     }
 
-    CheckedPtr box = renderBox();
-    if (!box) {
+    // Where the pointer is relative to the button's box (nullopt: the button has no box renderer).
+    auto pointerHit = DOMLayerRegistry::render().layoutQueries(document()).spinButtonPointerHit(*this, mouseEvent->absoluteLocation());
+    if (!pointerHit) {
         if (!event.defaultHandled())
             HTMLDivElement::defaultEventHandler(event);
         return;
@@ -103,16 +106,15 @@ void SpinButtonElement::defaultEventHandler(Event& event)
         return;
     }
 
-    IntPoint local = roundedIntPoint(box->absoluteToLocal(mouseEvent->absoluteLocation(), MapCoordinatesMode::UseTransforms));
     if (mouseEvent->type() == eventNames().mousedownEvent && mouseEvent->button() == MouseButton::Left) {
-        if (box->borderBoxRect().contains(local)) {
+        if (pointerHit->isInsideBorderBox) {
             // The following functions of HTMLInputElement may run JavaScript
             // code which detaches this shadow node. We need to take a reference
             // and check renderer() after such function calls.
             Ref<SpinButtonElement> protectedThis(*this);
             if (m_spinButtonOwner)
                 m_spinButtonOwner->focusAndSelectSpinButtonOwner();
-            if (renderer()) {
+            if (rendererHandle()) {
                 if (m_upDownState != Indeterminate) {
                     // A JavaScript event handler called in doStepAction() below
                     // might change the element state and we might need to
@@ -128,7 +130,7 @@ void SpinButtonElement::defaultEventHandler(Event& event)
     } else if (mouseEvent->type() == eventNames().mouseupEvent && mouseEvent->button() == MouseButton::Left)
         stopRepeatingTimer();
     else if (mouseEvent->type() == eventNames().mousemoveEvent) {
-        if (box->borderBoxRect().contains(local)) {
+        if (pointerHit->isInsideBorderBox) {
             if (!m_capturing) {
                 if (RefPtr host = document().boundHost()) {
                     host->interaction().setCapturingMouseEventsElement(this);
@@ -138,20 +140,12 @@ void SpinButtonElement::defaultEventHandler(Event& event)
                 }
             }
             UpDownState oldUpDownState = m_upDownState;
-            CheckedRef renderer = *this->renderer();
-            switch (renderer->theme().innerSpinButtonLayout(renderer.get())) {
-            case RenderTheme::InnerSpinButtonLayout::Vertical:
-                m_upDownState = local.y() < box->borderBoxHeight() / 2 ? Up : Down;
-                break;
-            case RenderTheme::InnerSpinButtonLayout::HorizontalUpLeft:
-                m_upDownState = local.x() < box->borderBoxWidth() / 2 ? Up : Down;
-                break;
-            case RenderTheme::InnerSpinButtonLayout::HorizontalUpRight:
-                m_upDownState = local.x() > box->borderBoxWidth() / 2 ? Up : Down;
-                break;
+            // Which half of the button the pointer is on under the theme's layout (measured with the hit above).
+            m_upDownState = pointerHit->isUpPart ? Up : Down;
+            if (m_upDownState != oldUpDownState) {
+                if (auto* renderer = rendererHandle())
+                    renderer->repaint();
             }
-            if (m_upDownState != oldUpDownState)
-                renderer->repaint();
         } else {
             releaseCapture();
             m_upDownState = Indeterminate;
@@ -170,7 +164,7 @@ void SpinButtonElement::willOpenPopup()
 
 bool SpinButtonElement::willRespondToMouseMoveEvents() const
 {
-    if (renderBox() && shouldRespondToMouseEvents())
+    if (rendererHandle() && rendererHandle()->isBoxRenderer() && shouldRespondToMouseEvents())
         return true;
 
     return HTMLDivElement::willRespondToMouseMoveEvents();
@@ -178,7 +172,7 @@ bool SpinButtonElement::willRespondToMouseMoveEvents() const
 
 bool SpinButtonElement::willRespondToMouseClickEventsWithEditability(Editability editability) const
 {
-    if (renderBox() && shouldRespondToMouseEvents())
+    if (rendererHandle() && rendererHandle()->isBoxRenderer() && shouldRespondToMouseEvents())
         return true;
 
     return HTMLDivElement::willRespondToMouseClickEventsWithEditability(editability);
