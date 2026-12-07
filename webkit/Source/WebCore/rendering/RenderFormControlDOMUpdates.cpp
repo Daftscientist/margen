@@ -136,7 +136,9 @@ FormControlRendererOperations& RenderDOMServices::formControlRenderers()
 
 // G3 C4b: the element -> renderer notifications of the form controls (HTMLSelectElement, HTMLFormControlElement, HTMLProgressElement,
 // HTMLMeterElement, HTMLButtonElement), delivered through RendererHandle::elementStateDidChange(). Each case is the renderer member
-// the element called before; everything else goes to RenderElement (top layer changes) as before.
+// the element called before; everything else goes to RenderElement (top layer changes) as before. UpdateFromElement is not handled here:
+// RenderObject::elementStateDidChange() maps it to the updateFromElement() virtual for every renderer class (P0b, shared with H1).
+// RenderMeter and RenderButton need no override at all.
 
 void RenderListBox::elementStateDidChange(ElementRendererUpdate update)
 {
@@ -146,9 +148,6 @@ void RenderListBox::elementStateDidChange(ElementRendererUpdate update)
         return;
     case ElementRendererUpdate::OptionsChanged:
         setOptionsChanged(true);
-        return;
-    case ElementRendererUpdate::UpdateFromElement:
-        updateFromElement();
         return;
     default:
         RenderBlockFlow::elementStateDidChange(update);
@@ -162,9 +161,6 @@ void RenderMenuList::elementStateDidChange(ElementRendererUpdate update)
     case ElementRendererUpdate::OptionsChanged:
         setOptionsChanged(true);
         return;
-    case ElementRendererUpdate::UpdateFromElement:
-        updateFromElement();
-        return;
     default:
         RenderFlexibleBox::elementStateDidChange(update);
         return;
@@ -175,35 +171,10 @@ void RenderProgress::elementStateDidChange(ElementRendererUpdate update)
 {
     switch (update) {
     case ElementRendererUpdate::ProgressValue:
-    case ElementRendererUpdate::UpdateFromElement:
         updateFromElement();
         return;
     default:
         RenderBlockFlow::elementStateDidChange(update);
-        return;
-    }
-}
-
-void RenderMeter::elementStateDidChange(ElementRendererUpdate update)
-{
-    switch (update) {
-    case ElementRendererUpdate::UpdateFromElement:
-        updateFromElement();
-        return;
-    default:
-        RenderBlockFlow::elementStateDidChange(update);
-        return;
-    }
-}
-
-void RenderButton::elementStateDidChange(ElementRendererUpdate update)
-{
-    switch (update) {
-    case ElementRendererUpdate::UpdateFromElement:
-        updateFromElement();
-        return;
-    default:
-        RenderFlexibleBox::elementStateDidChange(update);
         return;
     }
 }

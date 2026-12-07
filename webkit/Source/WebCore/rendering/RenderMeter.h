@@ -36,7 +36,6 @@ public:
 
     HTMLMeterElement* NODELETE meterElement() const;
     void updateFromElement() override;
-    void elementStateDidChange(ElementRendererUpdate) override; // G3 H2: defined in RenderFormControlDOMUpdates.cpp
 
 private:
     void updateLogicalWidth() override;

@@ -27,8 +27,6 @@
 
 namespace WebCore {
 
-class RenderButton;
-
 class HTMLButtonElement final : public HTMLFormControlElement {
     WTF_MAKE_TZONE_ALLOCATED(HTMLButtonElement);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLButtonElement);
@@ -43,8 +41,6 @@ public:
     CommandType commandType() const;
 
     bool willRespondToMouseClickEventsWithEditability(Editability) const final;
-
-    RenderButton* renderer() const;
 
     bool isExplicitlySetSubmitButton() const;
 

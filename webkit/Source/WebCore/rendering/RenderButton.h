@@ -47,7 +47,6 @@ public:
     bool createsAnonymousWrapper() const override { return true; }
 
     void updateFromElement() override;
-    void elementStateDidChange(ElementRendererUpdate) override; // G3 H2: defined in RenderFormControlDOMUpdates.cpp
 
     bool canHaveGeneratedChildren() const override;
     bool hasControlClip() const override;
