@@ -12,6 +12,9 @@
 namespace WebCore {
 namespace Style {
 
+// The bodies that moved, each defined in its package's style/StyleCustomStyleResolvers+<Group>.cpp.
+std::optional<UnadjustedStyle> resolveSelectFallbackButtonElementStyle(Element&, const ResolutionContext&, const ComputedStyle* shadowHostStyle); // H2, +FormControls
+
 CustomStyleResolver customStyleResolver(CustomStyleKind kind)
 {
     switch (kind) {
@@ -27,6 +30,9 @@ CustomStyleResolver customStyleResolver(CustomStyleKind kind)
     case CustomStyleKind::TextControlInnerElement: return resolveTextControlInnerElementStyle;
     case CustomStyleKind::TextControlInnerTextElement: return resolveTextControlInnerTextElementStyle;
     case CustomStyleKind::TextControlPlaceholderElement: return resolveTextControlPlaceholderElementStyle;
+    // H2:
+    case CustomStyleKind::SelectFallbackButtonElement:
+        return resolveSelectFallbackButtonElementStyle;
     case CustomStyleKind::None:
     default:
         break;

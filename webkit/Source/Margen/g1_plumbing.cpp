@@ -56,6 +56,24 @@
 #include "DOMRect.h"
 #include "DOMRectList.h"
 #include "DocumentLayoutQueries.h"
+#include "CustomStyleKind.h"
+#include "ElementRendererKind.h"
+#include "FormControlRendererOperations.h"
+#include "FormControlTheme.h"
+#include "HTMLSelectElement.h"
+#include "PlatformRenderTheme.h"
+#include "RenderBlockFlow.h"
+#include "RenderButton.h"
+#include "RenderInline.h"
+#include "HTMLInputElement.h"
+#include "RenderListBox.h"
+#include "RenderSearchField.h"
+#include "RenderMenuList.h"
+#include "RenderMeter.h"
+#include "RenderProgress.h"
+#include "RenderText.h"
+#include "RenderTheme.h"
+#include "StyleCustomStyleResolvers.h"
 #include "DocumentExtension.h"
 #include "RenderImage.h"
 #include "RenderImageResource.h"
@@ -91,6 +109,7 @@
 #include "ShadowRootInit.h"
 #include "StyleChangeInvalidation.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleComputedStyle+SettersInlines.h"
 #include "StyleDOMServices.h"
 #include "StyleDocumentScope.h"
 #include "TreeScopeStyleSheets.h"
@@ -1105,6 +1124,28 @@ static void checkInputElementsLayer(Margen::Engine& engine)
         <textarea id="area" cols="10" rows="3" wrap="hard" style="width:80px;font:12px monospace">aaaa bbbb cccc dddd eeee ffff gggg</textarea>
         <div id="fixedw">x</div><div id="pctw">y</div>
         <div id="cb"><span id="cbinner">z</span></div>)HTML", url));
+// G3 H2: select, button, fieldset, progress and meter through the layer interfaces. Every check compares the interface's answer
+// with what the direct renderer or style call answers, or observes a renderer effect that only the renderer's
+// elementStateDidChange() override can produce, so a wrong factory case, a missing override or a wrong operation fails here.
+static void checkFormControlLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-form-controls";
+    auto page = engine.createPage("g3-form-controls", 400, 400);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0">
+        <select id="menu"><option>a</option><option selected>bb</option></select>
+        <select id="list" size="3" multiple><option>a</option><option>b</option><option>c</option><option>d</option><option>e</option></select>
+        <select id="hidden" style="display:none"><option>h</option></select>
+        <select id="upper" style="text-transform:uppercase"><option>abc</option></select>
+        <select id="endsel" style="text-align:end"><option>e</option></select>
+        <select id="rtlsel" dir="rtl"><option>r</option></select>
+        <button id="btn">b</button><button id="flexbtn" style="display:flex">f</button><button id="gridbtn" style="display:grid">g</button>
+        <fieldset id="fs"><legend>l</legend>x</fieldset><fieldset id="fsinline" style="display:inline">y</fieldset>
+        <progress id="pr" value="3" max="10"></progress><progress id="prnone" value="3" max="10" style="appearance:none"></progress>
+        <meter id="mt" value="5" min="0" max="10"></meter><meter id="mtnone" value="5" min="0" max="10" style="appearance:none"></meter>
+        <details id="det"><summary id="sum">s</summary>d</details>
+        <input id="srchEmpty" type="search"><input id="srchFull" type="search" value="abc"><input id="upload" type="file">)HTML", url));
     page->layout();
     RefPtr<Document> document = findDocumentByURL(url);
     CHECK(document);
@@ -1544,6 +1585,250 @@ static void checkInputElementsLayer(Margen::Engine& engine)
         CHECK(!queries.renderedTextOfFirstText(element("nonebox")));
     }
     std::puts("H1 plumbing PASS: input renderer switch, shadow part kinds and custom style, handle operations, facts, layout queries, slider drag");
+    auto& operations = DOMLayerRegistry::render().formControlRenderers();
+
+    // rendererKind() and the renderer class the factory switch builds for it.
+    CHECK(element("menu").rendererKind() == ElementRendererKind::HTMLSelectElement);
+    CHECK(element("list").rendererKind() == ElementRendererKind::HTMLSelectElement);
+    CHECK(element("btn").rendererKind() == ElementRendererKind::HTMLButtonElement);
+    CHECK(element("fs").rendererKind() == ElementRendererKind::HTMLFieldSetElement);
+    CHECK(element("pr").rendererKind() == ElementRendererKind::HTMLProgressElement);
+    CHECK(element("mt").rendererKind() == ElementRendererKind::HTMLMeterElement);
+    CHECK(element("det").rendererKind() == ElementRendererKind::Generic);
+    CHECK(element("sum").rendererKind() == ElementRendererKind::Generic);
+    CHECK(is<RenderMenuList>(element("menu").renderer()) && !is<RenderListBox>(element("menu").renderer()));
+    CHECK(is<RenderListBox>(element("list").renderer()) && !is<RenderMenuList>(element("list").renderer()));
+    CHECK(is<RenderButton>(element("btn").renderer()));
+    CHECK(element("flexbtn").renderer() && !is<RenderButton>(element("flexbtn").renderer()) && element("flexbtn").renderer()->isRenderFlexibleBox());
+    CHECK(element("gridbtn").renderer() && !is<RenderButton>(element("gridbtn").renderer()) && element("gridbtn").renderer()->isRenderGrid());
+    CHECK(is<RenderBlockFlow>(element("fs").renderer()));
+    CHECK(is<RenderBlockFlow>(element("fsinline").renderer()) && !is<RenderInline>(element("fsinline").renderer()));
+    CHECK(is<RenderProgress>(element("pr").renderer()) == element("pr").renderer()->style().hasUsedAppearance());
+    CHECK(is<RenderProgress>(element("pr").renderer()));
+    CHECK(element("prnone").renderer() && !is<RenderProgress>(element("prnone").renderer()));
+    for (const char* id : { "mt", "mtnone" }) {
+        auto& meter = element(id);
+        CHECK(meter.renderer());
+        CHECK(is<RenderMeter>(meter.renderer()) == RenderTheme::singleton().supportsMeter(meter.renderer()->style().usedAppearance()));
+    }
+    CHECK(!is<RenderMeter>(element("mtnone").renderer()));
+
+    // hasRendererOfClass agrees with the downcast it replaces, for every element and class, and for an element without a renderer.
+    for (const char* id : { "menu", "list", "hidden", "btn", "pr", "prnone", "mt", "mtnone", "fs", "det" }) {
+        auto& node = element(id);
+        CHECK(operations.hasRendererOfClass(node, FormControlRendererClass::ListBox) == is<RenderListBox>(node.renderer()));
+        CHECK(operations.hasRendererOfClass(node, FormControlRendererClass::MenuList) == is<RenderMenuList>(node.renderer()));
+        CHECK(operations.hasRendererOfClass(node, FormControlRendererClass::Progress) == is<RenderProgress>(node.renderer()));
+        CHECK(operations.hasRendererOfClass(node, FormControlRendererClass::Meter) == is<RenderMeter>(node.renderer()));
+    }
+    CHECK(operations.hasRendererOfClass(element("menu"), FormControlRendererClass::MenuList));
+    CHECK(operations.hasRendererOfClass(element("list"), FormControlRendererClass::ListBox));
+    CHECK(operations.hasRendererOfClass(element("pr"), FormControlRendererClass::Progress));
+    CHECK(!element("hidden").renderer());
+    CHECK(!operations.listBoxSize(element("hidden")) && operations.listBoxIndexAtOffset(element("hidden"), IntSize(1, 1)) == -1);
+    CHECK(!operations.listBoxCanBeScrolledAndHasScrollableArea(element("hidden")));
+    CHECK(operations.absoluteBoundingBoxRect(element("hidden")).isEmpty() && operations.absoluteBoundingBoxRectIgnoringTransforms(element("hidden")).isEmpty());
+    CHECK(!operations.hostWindow(element("hidden")));
+
+    // List box operations are the RenderListBox members.
+    {
+        auto& list = element("list");
+        auto& renderListBox = downcast<RenderListBox>(*list.renderer());
+        // scrollTop() is private on RenderListBox; the virtual is public on RenderBox.
+        auto scrollTop = [&] { return static_cast<RenderBox&>(renderListBox).scrollTop(); };
+        CHECK(operations.listBoxSize(list) == std::optional<unsigned> { renderListBox.size() });
+        CHECK(renderListBox.size() == 3);
+        CHECK(!operations.listBoxSize(element("menu")));
+        for (int y : { 0, 5, 12, 25, 40, 90 }) {
+            CHECK(operations.listBoxIndexAtOffset(list, IntSize(4, y)) == renderListBox.listIndexAtOffset(LayoutSize(4, y)));
+        }
+        CHECK(operations.listBoxIndexAtOffset(element("menu"), IntSize(4, 5)) == -1);
+        CHECK(operations.listBoxCanBeScrolledAndHasScrollableArea(list) == renderListBox.canBeScrolledAndHasScrollableArea());
+        CHECK(renderListBox.canBeScrolledAndHasScrollableArea());
+        CHECK(!operations.listBoxCanBeScrolledAndHasScrollableArea(element("menu")));
+        // Revealing the last item scrolls the box; the operation does what the member does.
+        int before = scrollTop();
+        operations.listBoxScrollToRevealItem(list, 4);
+        int viaOperation = scrollTop();
+        CHECK(viaOperation > before);
+        renderListBox.scrollToRevealElementAtListIndex(0);
+        CHECK(scrollTop() == before);
+        renderListBox.scrollToRevealElementAtListIndex(4);
+        CHECK(scrollTop() == viaOperation);
+        operations.listBoxScrollToRevealItem(list, 0);
+        CHECK(scrollTop() == before);
+        operations.listBoxScrollToRevealItem(element("menu"), 4); // no list box: nothing happens
+    }
+
+    // Menu list operations, geometry and the autoscroll renderer.
+    {
+        auto& menu = element("menu");
+        auto& renderMenuList = downcast<RenderMenuList>(*menu.renderer());
+        Color viaOperation;
+        bool customViaOperation = true;
+        Color direct;
+        bool customDirect = true;
+        operations.menuListItemBackgroundColor(menu, 1, viaOperation, customViaOperation);
+        renderMenuList.getItemBackgroundColor(1, direct, customDirect);
+        CHECK(viaOperation == direct && customViaOperation == customDirect);
+        customViaOperation = true;
+        operations.menuListItemBackgroundColor(element("list"), 1, viaOperation, customViaOperation);
+        CHECK(customViaOperation); // not a menu list: untouched
+        CHECK(operations.absoluteBoundingBoxRect(menu) == renderMenuList.absoluteBoundingBoxRect());
+        CHECK(operations.absoluteBoundingBoxRectIgnoringTransforms(menu) == renderMenuList.absoluteBoundingBoxRectIgnoringTransforms());
+        CHECK(!operations.absoluteBoundingBoxRect(menu).isEmpty());
+        CHECK(operations.isAutoscrollRenderer(menu, &renderMenuList));
+        CHECK(!operations.isAutoscrollRenderer(element("list"), &renderMenuList));
+        CHECK(!operations.isAutoscrollRenderer(menu, nullptr));
+        CHECK(operations.isAutoscrollRenderer(element("hidden"), nullptr));
+        CHECK(operations.hostWindow(menu) == renderMenuList.hostWindow());
+        auto& upper = element("upper");
+        CHECK(upper.renderer());
+        CHECK(operations.applyTextTransform(upper.renderer()->style(), "abc"_s) == "ABC"_s);
+        CHECK(operations.applyTextTransform(menu.renderer()->style(), "abc"_s) == applyTextTransform(menu.renderer()->style(), "abc"_s));
+        CHECK(downcast<HTMLSelectElement>(upper).itemText(0) == "ABC"_s);
+    }
+
+    // The popup styles read the style through the facts and the geometry through the operations.
+    {
+        auto& menu = downcast<HTMLSelectElement>(element("menu"));
+        const auto& style = menu.renderer()->style();
+        auto menuStyle = menu.menuStyle();
+        CHECK(menuStyle.foregroundColor() == style.visitedDependentColorApplyingColorFilter());
+        CHECK(menuStyle.backgroundColor() == style.visitedDependentBackgroundColorApplyingColorFilter());
+        CHECK(menuStyle.isVisible() == (style.usedVisibility() == Visibility::Visible));
+        CHECK(menuStyle.isDisplayNone() == (style.display() == Style::DisplayType::None));
+        CHECK(menuStyle.hasDefaultAppearance() == (style.hasUsedAppearance() && style.usedAppearance() == StyleAppearance::Menulist));
+        CHECK(menuStyle.textDirection() == style.writingMode().bidiDirection());
+        auto bounds = menu.renderer()->absoluteBoundingBoxRectIgnoringTransforms();
+        CHECK(menuStyle.menuSize() == RenderTheme::singleton().popupMenuSize(style, bounds));
+        auto itemStyle = menu.itemStyle(1);
+        auto* optionStyle = menu.listItems()[1]->computedStyleForEditability();
+        CHECK(optionStyle);
+        CHECK(itemStyle.foregroundColor() == optionStyle->visitedDependentColorApplyingColorFilter());
+        CHECK(itemStyle.isVisible() == (optionStyle->visibility() == Visibility::Visible));
+        CHECK(itemStyle.textDirection() == optionStyle->writingMode().bidiDirection());
+        CHECK(DOMLayerRegistry::render().formControlTheme().popsMenuByArrowKeys() == RenderTheme::singleton().popsMenuByArrowKeys());
+        CHECK(DOMLayerRegistry::render().formControlTheme().popsMenuBySpaceOrReturn() == RenderTheme::singleton().popsMenuBySpaceOrReturn());
+    }
+
+    // The custom style of the select's fallback button (table entry; StyleTreeResolver resolves it through the kind table).
+    {
+        auto fallbackButton = [&](const char* id) -> Element& {
+            auto& select = downcast<HTMLSelectElement>(element(id));
+            RefPtr root = select.userAgentShadowRoot();
+            CHECK(root);
+            RefPtr slot = root->firstChild();
+            CHECK(slot);
+            auto* button = dynamicDowncast<Element>(slot->firstChild());
+            CHECK(button);
+            return *button;
+        };
+        for (const char* id : { "menu", "endsel", "rtlsel" }) {
+            auto& button = fallbackButton(id);
+            CHECK(button.customStyleKind() == CustomStyleKind::SelectFallbackButtonElement);
+            CHECK(button.hasCustomStyleResolveCallbacks());
+            CHECK(button.renderer());
+        }
+        // text-align start/end become left/right by the host direction (the body of the custom style); the host keeps start/end.
+        CHECK(fallbackButton("menu").renderer()->style().textAlign() == Style::TextAlign::Left);
+        CHECK(element("menu").renderer()->style().textAlign() == Style::TextAlign::Start);
+        CHECK(fallbackButton("endsel").renderer()->style().textAlign() == Style::TextAlign::Right);
+        CHECK(fallbackButton("rtlsel").renderer()->style().textAlign() == Style::TextAlign::Right);
+        CHECK(Style::customStyleResolver(CustomStyleKind::SelectFallbackButtonElement));
+        CHECK(!Style::customStyleResolver(CustomStyleKind::None));
+        CHECK(element("det").customStyleKind() == CustomStyleKind::None);
+    }
+
+    // RenderProgress::elementStateDidChange(ProgressValue): changing the value moves the renderer's position.
+    {
+        auto& progress = element("pr");
+        auto& renderProgress = downcast<RenderProgress>(*progress.renderer());
+        CHECK(renderProgress.position() > 0.29 && renderProgress.position() < 0.31);
+        progress.setAttributeWithoutSynchronization(HTMLNames::valueAttr, "7"_s);
+        CHECK(renderProgress.position() > 0.69 && renderProgress.position() < 0.71);
+        progress.setAttributeWithoutSynchronization(HTMLNames::valueAttr, "10"_s);
+        CHECK(renderProgress.position() > 0.99);
+    }
+
+    // OptionsChanged and UpdateFromElement reach RenderMenuList: a wider option list widens the control.
+    {
+        auto& menu = downcast<HTMLSelectElement>(element("menu"));
+        int narrow = menu.offsetWidth();
+        CHECK(narrow > 0);
+        CHECK(!menu.setInnerHTML("<option>a</option><option selected>bb</option><option>cccccccccccccccccccccccccccccccccccccccccccccccc</option>"_s).hasException());
+        page->layout();
+        CHECK(menu.offsetWidth() > narrow);
+        CHECK(is<RenderMenuList>(menu.renderer()));
+        // The same control after the options are replaced by the short list gets narrower again.
+        int wide = menu.offsetWidth();
+        CHECK(!menu.setInnerHTML("<option>a</option>"_s).hasException());
+        page->layout();
+        CHECK(menu.offsetWidth() < wide);
+    }
+    // List box: SelectionChanged reaches RenderListBox::selectionChanged() (the selection is scrolled into view) and OptionsChanged
+    // reaches setOptionsChanged() so the following UpdateFromElement re-measures the items (a wider option widens the shrink-to-fit box).
+    {
+        auto& list = downcast<HTMLSelectElement>(element("list"));
+        auto& renderListBox = downcast<RenderListBox>(*list.renderer());
+        auto scrollTop = [&] { return static_cast<RenderBox&>(renderListBox).scrollTop(); };
+        list.setSelectedIndex(0);
+        page->layout();
+        CHECK(scrollTop() == 0);
+        list.setSelectedIndex(4);
+        page->layout();
+        CHECK(scrollTop() > 0);
+        list.setSelectedIndex(0);
+        page->layout();
+        CHECK(scrollTop() == 0);
+        int narrow = list.offsetWidth();
+        CHECK(narrow > 0);
+        CHECK(!list.setInnerHTML("<option>a</option><option>b</option><option>cccccccccccccccccccccccccccccccccccccccccccccccc</option><option>d</option><option>e</option>"_s).hasException());
+        page->layout();
+        CHECK(is<RenderListBox>(list.renderer()));
+        CHECK(list.offsetWidth() > narrow);
+    }
+
+    // UpdateFromElement reaches every renderer class, not only the form-control classes that override elementStateDidChange(). The
+    // search field's cancel button takes its visibility from the value in two places: its custom style (resolved when the button is
+    // restyled) and RenderSearchField::updateFromElement() (which restyles the button in place). The button's style is made stale by
+    // hand (hidden although the value is not empty); then the paths that used to call renderer->updateFromElement() directly must
+    // bring it back: the notification sent through the renderer handle, and the post-resolution callback of
+    // HTMLFormControlElement::didRecalcStyle after a style change on the host. Without the base RenderObject mapping of
+    // UpdateFromElement neither does anything for a RenderSearchField.
+    {
+        auto cancelRenderer = [&](Element& input) -> RenderElement& {
+            auto* renderSearchField = dynamicDowncast<RenderSearchField>(input.renderer());
+            CHECK(renderSearchField);
+            auto* cancel = downcast<HTMLInputElement>(input).cancelButtonElement();
+            CHECK(cancel && cancel->renderer());
+            return *cancel->renderer();
+        };
+        auto setCancelVisibility = [&](Element& input, Visibility visibility) {
+            auto& renderer = cancelRenderer(input);
+            auto style = Style::ComputedStyle::clone(renderer.style());
+            style.setVisibility(visibility);
+            renderer.setStyle(WTF::move(style));
+        };
+        CHECK(cancelRenderer(element("srchEmpty")).style().usedVisibility() == Visibility::Hidden);
+        CHECK(cancelRenderer(element("srchFull")).style().usedVisibility() == Visibility::Visible);
+        // The notification through the handle.
+        auto& full = element("srchFull");
+        setCancelVisibility(full, Visibility::Hidden);
+        CHECK(cancelRenderer(full).style().usedVisibility() == Visibility::Hidden);
+        CHECK(full.rendererHandle());
+        full.rendererHandle()->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
+        CHECK(cancelRenderer(full).style().usedVisibility() == Visibility::Visible);
+        // After a style recalculation of the host (a non-inherited property, so the button itself is not restyled).
+        setCancelVisibility(full, Visibility::Hidden);
+        full.setAttributeWithoutSynchronization(HTMLNames::styleAttr, "outline: 1px solid red"_s);
+        page->layout();
+        CHECK(cancelRenderer(full).style().usedVisibility() == Visibility::Visible);
+        // The file upload control gets the same notification (its updateFromElement() only has effects on the drop-target state and a
+        // repaint, which no plumbing observer sees; the renderer class is checked so the notification has a receiver to reach).
+        CHECK(element("upload").renderer() && element("upload").renderer()->isRenderFileUploadControl());
+    }
+    std::puts("G3 H2 plumbing PASS: form-control factory cases, list box and menu list operations, theme, fallback button style, renderer notifications");
 }
 
 int main()
@@ -1552,6 +1837,7 @@ int main()
     CHECK(engine);
     checkStyleLayer(*engine);
     checkNodeLayer(*engine);
+    checkFormControlLayer(*engine);
     checkDOMServices(*engine);
     checkDocumentLayer(*engine);
     checkInputElementsLayer(*engine);

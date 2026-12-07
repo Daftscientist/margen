@@ -16,6 +16,7 @@ class Document;
 class DocumentExtension;
 class DocumentLayoutQueries;
 class Element;
+class FormControlRendererOperations;
 class FormControlTheme;
 class Node;
 class RendererHandle;
@@ -55,6 +56,7 @@ public:
     // D9 and D10.
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;
     virtual FormControlTheme& formControlTheme() = 0;
+    virtual FormControlRendererOperations& formControlRenderers() = 0; // P0b (H2): select, progress and meter renderer operations
 
     // P0b (N1): WidgetHierarchyUpdatesSuspensionScope's constructor and destructor (a counted scope; the widgets that
     // moved while it was open are re-parented when the outermost one closes). Use the RAII class of
