@@ -23,9 +23,10 @@
 #include "HTMLFrameOwnerElement.h"
 
 #include "ContainerNodeInlines.h"
-#include "RenderWidget.h"
+#include "DocumentUpdateDriver.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "ShadowRoot.h"
-#include "StyleTreeResolver.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -36,13 +37,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLFrameOwnerElement);
 HTMLFrameOwnerElement::HTMLFrameOwnerElement(const QualifiedName& tagName, Document& document, OptionSet<TypeFlag> constructionType)
     : HTMLElement(tagName, document, constructionType)
 {
-}
-
-RenderWidget* HTMLFrameOwnerElement::renderWidget() const
-{
-    // HTMLObjectElement and HTMLEmbedElement may return arbitrary renderers
-    // when using fallback content.
-    return dynamicDowncast<RenderWidget>(renderer());
 }
 
 void HTMLFrameOwnerElement::setContentFrame(BrowsingContext& frame)
@@ -105,9 +99,10 @@ bool HTMLFrameOwnerElement::isKeyboardFocusable(const FocusEventData& focusEvent
 
 void HTMLFrameOwnerElement::scheduleInvalidateStyleAndLayerComposition()
 {
-    if (Style::postResolutionCallbacksAreSuspended()) {
+    auto& updateDriver = DOMLayerRegistry::style().updateDriver(document());
+    if (updateDriver.postResolutionCallbacksAreSuspended()) {
         RefPtr<HTMLFrameOwnerElement> element = this;
-        Style::deprecatedQueuePostResolutionCallback([element] {
+        updateDriver.deprecatedQueuePostResolutionCallback([element] {
             element->invalidateStyleAndLayerComposition();
         });
     } else

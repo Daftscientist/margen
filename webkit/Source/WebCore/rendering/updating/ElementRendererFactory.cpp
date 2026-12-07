@@ -150,22 +150,12 @@ RenderPtr<RenderElement> createRendererForGenericElement(Element& element, Style
     return element.createElementRenderer(WTF::move(style), position);
 }
 
-RenderPtr<RenderElement> createRendererForHTMLBRElement(HTMLBRElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
 RenderPtr<RenderElement> createRendererForHTMLButtonElement(HTMLButtonElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }
 
 RenderPtr<RenderElement> createRendererForHTMLFieldSetElement(HTMLFieldSetElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForHTMLImageElement(HTMLImageElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }
@@ -191,11 +181,6 @@ RenderPtr<RenderElement> createRendererForHTMLSelectElement(HTMLSelectElement& e
 }
 
 RenderPtr<RenderElement> createRendererForHTMLTextAreaElement(HTMLTextAreaElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
-{
-    return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
-}
-
-RenderPtr<RenderElement> createRendererForHTMLWBRElement(HTMLWBRElement& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
 {
     return static_cast<Element&>(element).createElementRenderer(WTF::move(style), position);
 }

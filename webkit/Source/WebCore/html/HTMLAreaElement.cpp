@@ -24,6 +24,9 @@
 
 #include "AffineTransform.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentLayoutQueries.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "ElementInlines.h"
 #include "HTMLImageElement.h"
 #include "HTMLMapElement.h"
@@ -31,10 +34,7 @@
 #include "HitTestResult.h"
 #include "NodeName.h"
 #include "Path.h"
-#include "RenderImage.h"
-#include "RenderText.h"
-#include "RenderView.h"
-#include "StyleComputedStyle+GettersInlines.h"
+#include "RendererHandle.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -104,18 +104,20 @@ bool HTMLAreaElement::mapMouseEvent(LayoutPoint location, const LayoutSize& size
     return true;
 }
 
-Path HTMLAreaElement::computePath(const RenderElement& renderer) const
+Path HTMLAreaElement::computePath(const Node& imageNode) const
 {
+    auto& layoutQueries = DOMLayerRegistry::render().layoutQueries(imageNode.document());
+
     // FIXME: This doesn't work correctly with transforms.
-    FloatPoint absPos = renderer.localToAbsolute();
+    FloatPoint absPos = layoutQueries.localToAbsolute(imageNode, FloatPoint { }, CoordinateTransforms::Ignore);
 
     // Default should default to the size of the containing object.
     LayoutSize size = m_lastSize;
     if (isDefault())
-        size = renderer.absoluteOutlineBounds().size();
+        size = layoutQueries.absoluteOutlineSize(imageNode);
     
     auto path = getRegion(size);
-    float zoomFactor = renderer.style().usedZoom();
+    float zoomFactor = layoutQueries.usedZoom(imageNode);
     if (zoomFactor != 1.0f) {
         AffineTransform zoomTransform;
         zoomTransform.scale(zoomFactor);
@@ -131,17 +133,17 @@ Path HTMLAreaElement::computePathForFocusRing(const LayoutSize& elementSize) con
     return getRegion(isDefault() ? elementSize : m_lastSize);
 }
 
-// FIXME: Use RenderElement* instead of RenderObject* once we upstream iOS's DOMUIKitExtensions.{h, mm}.
-LayoutRect HTMLAreaElement::computeRect(const RenderObject* renderer) const
+LayoutRect HTMLAreaElement::computeRect(const Node* imageNode) const
 {
-    if (!renderer)
+    if (!imageNode || !imageNode->rendererHandle())
         return { };
 
-    if (is<RenderText>(renderer)) {
+    // Only text nodes have text renderers.
+    if (imageNode->isTextNode()) {
         ASSERT_NOT_REACHED();
         return { };
     }
-    return enclosingLayoutRect(computePath(downcast<RenderElement>(*renderer)).fastBoundingRect());
+    return enclosingLayoutRect(computePath(*imageNode).fastBoundingRect());
 }
 
 Path HTMLAreaElement::getRegion(const LayoutSize& size) const
@@ -220,8 +222,8 @@ void HTMLAreaElement::setFocus(bool shouldBeFocused, FocusVisibility visibility)
     if (!imageElement)
         return;
 
-    if (CheckedPtr renderer = dynamicDowncast<RenderImage>(imageElement->renderer()))
-        renderer->areaElementFocusChanged(this);
+    if (auto* handle = imageElement->rendererHandle())
+        handle->areaElementFocusDidChange(this);
 }
 
 RefPtr<Element> HTMLAreaElement::focusAppearanceUpdateTarget()

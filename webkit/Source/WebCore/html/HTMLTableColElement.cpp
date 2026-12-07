@@ -31,8 +31,7 @@
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "HTMLTableElement.h"
-#include "RenderObjectInlines.h"
-#include "RenderTableCol.h"
+#include "RendererHandle.h"
 #include "Text.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -80,14 +79,13 @@ void HTMLTableColElement::attributeChanged(const QualifiedName& name, const Atom
 
     if (name == spanAttr) {
         m_span = clampHTMLNonNegativeIntegerToRange(newValue, minSpan, maxSpan, defaultSpan);
-        if (CheckedPtr col = dynamicDowncast<RenderTableCol>(renderer()))
-            col->updateFromElement();
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
     } else if (name == widthAttr) {
         if (!newValue.isEmpty()) {
-            if (CheckedPtr col = dynamicDowncast<RenderTableCol>(renderer())) {
+            if (auto* handle = rendererHandle()) {
                 int newWidth = parseHTMLInteger(newValue).value_or(0);
-                if (newWidth != col->borderBoxWidth())
-                    col->setNeedsLayoutAndInvalidateContentLogicalWidths();
+                handle->tableColumnWidthAttributeDidChange(newWidth);
             }
         }
     }
