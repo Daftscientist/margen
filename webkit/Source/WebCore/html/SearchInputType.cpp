@@ -54,6 +54,12 @@
 #include "StylePreferredSize.h"
 #include "TextControlInnerElements.h"
 #include "UserAgentParts.h"
+#if PLATFORM(WIN)
+// The Windows-only block below (clientPaddingLeft/Right, hostWindow) still downcasts to the search field renderer: a disabled-flag
+// seam (H1 deviations, docs/cut/G3-design.md). Its includes stay inside the same #if, so the default configuration sees no render header.
+#include "RenderObjectInlines.h"
+#include "RenderSearchField.h"
+#endif
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
