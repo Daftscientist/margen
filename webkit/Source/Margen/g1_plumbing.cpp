@@ -1124,28 +1124,6 @@ static void checkInputElementsLayer(Margen::Engine& engine)
         <textarea id="area" cols="10" rows="3" wrap="hard" style="width:80px;font:12px monospace">aaaa bbbb cccc dddd eeee ffff gggg</textarea>
         <div id="fixedw">x</div><div id="pctw">y</div>
         <div id="cb"><span id="cbinner">z</span></div>)HTML", url));
-// G3 H2: select, button, fieldset, progress and meter through the layer interfaces. Every check compares the interface's answer
-// with what the direct renderer or style call answers, or observes a renderer effect that only the renderer's
-// elementStateDidChange() override can produce, so a wrong factory case, a missing override or a wrong operation fails here.
-static void checkFormControlLayer(Margen::Engine& engine)
-{
-    using namespace WebCore;
-    static constexpr const char* url = "http://app.test/g3-form-controls";
-    auto page = engine.createPage("g3-form-controls", 400, 400);
-    CHECK(page);
-    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0">
-        <select id="menu"><option>a</option><option selected>bb</option></select>
-        <select id="list" size="3" multiple><option>a</option><option>b</option><option>c</option><option>d</option><option>e</option></select>
-        <select id="hidden" style="display:none"><option>h</option></select>
-        <select id="upper" style="text-transform:uppercase"><option>abc</option></select>
-        <select id="endsel" style="text-align:end"><option>e</option></select>
-        <select id="rtlsel" dir="rtl"><option>r</option></select>
-        <button id="btn">b</button><button id="flexbtn" style="display:flex">f</button><button id="gridbtn" style="display:grid">g</button>
-        <fieldset id="fs"><legend>l</legend>x</fieldset><fieldset id="fsinline" style="display:inline">y</fieldset>
-        <progress id="pr" value="3" max="10"></progress><progress id="prnone" value="3" max="10" style="appearance:none"></progress>
-        <meter id="mt" value="5" min="0" max="10"></meter><meter id="mtnone" value="5" min="0" max="10" style="appearance:none"></meter>
-        <details id="det"><summary id="sum">s</summary>d</details>
-        <input id="srchEmpty" type="search"><input id="srchFull" type="search" value="abc"><input id="upload" type="file">)HTML", url));
     page->layout();
     RefPtr<Document> document = findDocumentByURL(url);
     CHECK(document);
@@ -1585,6 +1563,39 @@ static void checkFormControlLayer(Margen::Engine& engine)
         CHECK(!queries.renderedTextOfFirstText(element("nonebox")));
     }
     std::puts("H1 plumbing PASS: input renderer switch, shadow part kinds and custom style, handle operations, facts, layout queries, slider drag");
+}
+
+// G3 H2: select, button, fieldset, progress and meter through the layer interfaces. Every check compares the interface's answer
+// with what the direct renderer or style call answers, or observes a renderer effect that only the renderer's
+// elementStateDidChange() override can produce, so a wrong factory case, a missing override or a wrong operation fails here.
+static void checkFormControlLayer(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    static constexpr const char* url = "http://app.test/g3-form-controls";
+    auto page = engine.createPage("g3-form-controls", 400, 400);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0">
+        <select id="menu"><option>a</option><option selected>bb</option></select>
+        <select id="list" size="3" multiple><option>a</option><option>b</option><option>c</option><option>d</option><option>e</option></select>
+        <select id="hidden" style="display:none"><option>h</option></select>
+        <select id="upper" style="text-transform:uppercase"><option>abc</option></select>
+        <select id="endsel" style="text-align:end"><option>e</option></select>
+        <select id="rtlsel" dir="rtl"><option>r</option></select>
+        <button id="btn">b</button><button id="flexbtn" style="display:flex">f</button><button id="gridbtn" style="display:grid">g</button>
+        <fieldset id="fs"><legend>l</legend>x</fieldset><fieldset id="fsinline" style="display:inline">y</fieldset>
+        <progress id="pr" value="3" max="10"></progress><progress id="prnone" value="3" max="10" style="appearance:none"></progress>
+        <meter id="mt" value="5" min="0" max="10"></meter><meter id="mtnone" value="5" min="0" max="10" style="appearance:none"></meter>
+        <details id="det"><summary id="sum">s</summary>d</details>
+        <input id="srchEmpty" type="search"><input id="srchFull" type="search" value="abc"><input id="upload" type="file">)HTML", url));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL(url);
+    CHECK(document);
+    auto element = [&](const char* id) -> Element& {
+        auto result = document->getElementById(AtomString(String::fromUTF8(id)));
+        CHECK(result);
+        Element* raw = result.get();
+        return *raw;
+    };
     auto& operations = DOMLayerRegistry::render().formControlRenderers();
 
     // rendererKind() and the renderer class the factory switch builds for it.
