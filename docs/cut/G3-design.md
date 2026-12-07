@@ -692,3 +692,61 @@ existing names for DOM-owned data. These are downward aliases, with one implemen
 of matching and relation algebra. No legacy stylesheet-owner, selector-query or color
 input implementation is kept in parallel. Shared N2 renderer-accessor transitions
 and other packages' factory/custom-style transitions remain with their owners.
+
+
+### D3: evidence
+
+Final implementation head `5e2856b9`, verified after merging D1/D2 in
+`f3abd84e`. A fresh fetch and merge of `origin/rust-workspace` (`1617d144`)
+on 2026-12-07 reports already up to date. H1 PR #42 is still open; its
+"H1: transitional paths left" table was checked read-only on `origin/g3-h1`:
+all eight ColorInputType seams (original lines 165, 222, 255, 315, 332,
+350, 353 and 358) are switched here. H1 leaves that file unchanged.
+
+`scripts/g3-gate.sh --report-only`, original D3 baseline -> merged D3:
+domtree 636 -> 409, markdom 638 -> 413, svgdom 163 -> 163 G3-F seams.
+This includes the intervening D1/D2 reductions (their merged result records
+439/439/163); the whole reduction is not attributed to D3. Seams sourced in
+D3 files, including SelectorDataList and the moved selector matcher:
+33 -> 0 / 30 -> 0 / 0 -> 0. Overall G3 remains RED pending the other packages.
+
+| Coupling | domtree before -> after | markdom before -> after | svgdom before -> after |
+|---|---:|---:|---:|
+| C1 invalidation | 129 -> 118 | 127 -> 118 | 0 -> 0 |
+| C2 scopes/sheets | 35 -> 3 | 42 -> 5 | 2 -> 2 |
+| C3 style/storage | 134 -> 101 | 136 -> 103 | 78 -> 78 |
+| C4 renderers | 172 -> 145 | 172 -> 145 | 47 -> 47 |
+| C6 view/layout | 19 -> 0 | 19 -> 0 | 0 -> 0 |
+| C7 theme | 17 -> 15 | 17 -> 15 | 0 -> 0 |
+| C8 SVG | 85 -> 1 | 84 -> 1 | 0 -> 0 |
+| C9 animation | 6 -> 0 | 9 -> 0 | 0 -> 0 |
+| C12 paint | 17 -> 17 | 17 -> 17 | 14 -> 14 |
+| C15 fonts | 6 -> 0 | 6 -> 0 | 4 -> 4 |
+| C18 parsers | 2 -> 0 | 0 -> 0 | 0 -> 0 |
+| other | 14 -> 9 | 9 -> 9 | 18 -> 18 |
+
+Per-TU includes on the same nine original D3 implementation files:
+342 violations / 102 distinct headers -> 126 / 21. Including the five
+new or moved implementation files: 175 / 21 across fourteen files.
+The baseline uses the unmodified scanner on an archive of the merged base
+(`build/d3-baseline-src`), since the first original scan used an incorrect
+source prefix and failed; that failed run is not evidence. Residual includes
+come through shared N2 node inlines, parser idioms and CompositeOperation.
+No allowlist or gate predicate changed.
+
+`scripts/g2-gate.sh --report-only`: CSS 0 seams / 4.19 MB after cuts and
+resload 43 seams / 2.67 MB after cuts, unchanged. Includes improve from
+17995 violations / 361 headers to 17557 / 358. G2 remains RED for its
+existing resload seams. `scripts/g1-gate.sh --report-only`: 0 PAGE cuts
+for dom/style/render/css, STOP 298/144/293/0; includes 226 lower-layer
+objects, 0 violations. `g1-include-entries.py --check-decisions
+ docs/cut/G1-data-headers.md`: 165 decision rows, 0 problems.
+
+Six-target build plus all four check-quick plumbing targets exits 0
+(`build/d3-final-build.log`, 46s; final step links margen_g1_plumbing).
+`check-quick.sh`: all G1/IS/IR/N2/D1/D2/D3/SV/AN/G4 P3/P4 plumbing passes;
+585 quick reftests, golden 480, current 484, lost 0, GREEN; 29/29 features,
+QUICK TIER OK. `check-full.sh`: 18120 reftests, golden 14876, current 14982,
+lost 0, newly passing 106, GREEN; 29/29 features, FULL TIER OK.
+All six verification stage exit files contain 0. Golden lists, tolerances,
+harnesses and check scripts are unchanged. Existing assertions remain intact.
