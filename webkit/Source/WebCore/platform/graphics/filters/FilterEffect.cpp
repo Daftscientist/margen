@@ -25,6 +25,7 @@
 #include "FilterEffect.h"
 
 #include "Filter.h"
+#include "PaintBackend.h"
 #include "FilterEffectApplier.h"
 #include "FilterEffectGeometry.h"
 #include "FilterResults.h"
@@ -164,7 +165,7 @@ RefPtr<FilterImage> FilterEffect::apply(const Filter& filter, std::span<const Re
     auto imageRect = calculateImageRect(filter, inputImageRects(inputs), primitiveSubregion);
     auto absoluteImageRect = enclosingIntRect(filter.scaledByFilterScale(imageRect));
 
-    if (absoluteImageRect.isEmpty() || ImageBuffer::sizeNeedsClamping(absoluteImageRect.size())) {
+    if (absoluteImageRect.isEmpty() || paintBackend().filterSizeNeedsClamping(absoluteImageRect.size())) {
         LOG_WITH_STREAM(Filters, stream << "FilterEffect " << filterName() << " " << this << " apply(): " << *this << " absoluteImageRect " << absoluteImageRect << " is empty or needs clamping; bailing.");
         return nullptr;
     }
