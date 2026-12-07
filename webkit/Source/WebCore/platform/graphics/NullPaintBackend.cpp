@@ -99,4 +99,25 @@ Ref<ControlFactory> NullPaintBackend::createControlFactory()
 {
     return adoptRef(*new EmptyControlFactory());
 }
+// Preserve ImageBuffer's limits and GraphicsContext's platform shadow convention in both adapters.
+bool NullPaintBackend::filterSizeNeedsClamping(const FloatSize& size) const
+{
+    return ImageBuffer::sizeNeedsClamping(size);
+}
+
+FloatSize NullPaintBackend::clampedFilterSize(const FloatSize& size) const
+{
+    return ImageBuffer::clampedSize(size);
+}
+
+FloatSize NullPaintBackend::filterShadowOffset(const GraphicsContext& context, const FloatSize& offset) const
+{
+    return context.platformShadowOffset(offset);
+}
+
+void NullPaintBackend::drawFilterImageBuffer(GraphicsContext& context, ImageBuffer& image, const FloatRect& destination) const
+{
+    context.drawImageBuffer(image, destination);
+}
+
 }

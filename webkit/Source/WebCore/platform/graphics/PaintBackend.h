@@ -36,6 +36,12 @@ class PaintBackend {
 public:
     virtual ~PaintBackend() = default;
 
+    // Filter graph paint operations. Keep backend policy and buffer drawing out of the graph model.
+    virtual bool filterSizeNeedsClamping(const FloatSize&) const = 0;
+    virtual FloatSize clampedFilterSize(const FloatSize&) const = 0;
+    virtual FloatSize filterShadowOffset(const GraphicsContext&, const FloatSize&) const = 0;
+    virtual void drawFilterImageBuffer(GraphicsContext&, ImageBuffer&, const FloatRect&) const = 0;
+
     virtual RefPtr<ImageBuffer> createImageBuffer(const FloatSize&, RenderingMode, RenderingPurpose, float, const DestinationColorSpace&, ImageBufferFormat, const ImageBufferCreationContext&) = 0;
     // Always non-null: core/no-GPU paths retain the buffer in a neutral wrapper.
     virtual std::unique_ptr<SerializedImageBuffer> serialize(ImageBuffer&) = 0;
