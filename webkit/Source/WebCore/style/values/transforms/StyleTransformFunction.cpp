@@ -54,221 +54,182 @@
 namespace WebCore {
 namespace Style {
 
-// MARK: Matrix
-
-static RefPtr<const TransformFunctionBase> createMatrixTransformFunction(const CSSFunctionValue& value, BuilderState& state)
-{
-    // https://drafts.csswg.org/css-transforms-1/#funcdef-transform-matrix
-    // matrix() = matrix( <number>#{6} )
-
-    auto function = requiredFunctionDowncast<CSSValueMatrix, CSSPrimitiveValue, 6>(state, value);
-    if (!function)
-        return { };
-
-    if (auto conversionData = state.cssToLengthConversionData(); !conversionData.evaluationTimeZoomEnabled()) {
-        auto zoom = conversionData.zoom();
-        return MatrixTransformFunction::create(
-            toStyleFromCSSValue<Number<>>(state, protect(function->item(0))).value,
-            toStyleFromCSSValue<Number<>>(state, protect(function->item(1))).value,
-            toStyleFromCSSValue<Number<>>(state, protect(function->item(2))).value,
-            toStyleFromCSSValue<Number<>>(state, protect(function->item(3))).value,
-            toStyleFromCSSValue<Number<>>(state, protect(function->item(4))).value * zoom,
-            toStyleFromCSSValue<Number<>>(state, protect(function->item(5))).value * zoom
-        );
-    }
-
-    return MatrixTransformFunction::create(
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(0))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(1))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(2))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(3))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(4))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(5))).value
-    );
-}
-
-static RefPtr<const TransformFunctionBase> createMatrix3dTransformFunction(const CSSFunctionValue& value, BuilderState& state)
-{
-    // https://drafts.csswg.org/css-transforms-2/#funcdef-matrix3d
-    // matrix3d() = matrix3d( <number>#{16} )
-
-    auto function = requiredFunctionDowncast<CSSValueMatrix3d, CSSPrimitiveValue, 16>(state, value);
-    if (!function)
-        return { };
-
-    TransformationMatrix matrix(
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(0))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(1))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(2))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(3))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(4))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(5))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(6))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(7))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(8))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(9))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(10))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(11))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(12))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(13))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(14))).value,
-        toStyleFromCSSValue<Number<>>(state, protect(function->item(15))).value
-    );
-
-    if (auto conversionData = state.cssToLengthConversionData(); !conversionData.evaluationTimeZoomEnabled())
-        matrix.zoom(conversionData.zoom());
-
-    return Matrix3DTransformFunction::create(WTF::move(matrix));
-}
-
-// MARK: Rotate
-
-
-static RefPtr<const TransformFunctionBase> createRotate3dTransformFunction(const CSSFunctionValue& value, BuilderState& state)
-{
-    // https://drafts.csswg.org/css-transforms-2/#funcdef-rotate3d
-    // rotate3d() = rotate3d( <number> , <number> , <number> , [ <angle> | <zero> ] )
-
-    auto function = requiredFunctionDowncast<CSSValueRotate3d, CSSPrimitiveValue, 4>(state, value);
-    if (!function)
-        return { };
-
-    auto x = toStyleFromCSSValue<Number<>>(state, protect(function->item(0)));
-    auto y = toStyleFromCSSValue<Number<>>(state, protect(function->item(1)));
-    auto z = toStyleFromCSSValue<Number<>>(state, protect(function->item(2)));
-    auto angle = toStyleFromCSSValue<Angle<>>(state, protect(function->item(3)));
-
-    return RotateTransformFunction::create(x, y, z, angle, TransformFunctionType::Rotate3D);
-}
-
-
-
-
-// MARK: Skew
-
-
-
-
-// MARK: Scale
-
-
-static RefPtr<const TransformFunctionBase> createScale3dTransformFunction(const CSSFunctionValue& value, BuilderState& state)
-{
-    // https://drafts.csswg.org/css-transforms-2/#funcdef-scale3d
-    // scale3d() = scale3d( [ <number> | <percentage> ]#{3} )
-
-    auto function = requiredFunctionDowncast<CSSValueScale3d, CSSPrimitiveValue, 3>(state, value);
-    if (!function)
-        return { };
-
-    auto sx = toStyleFromCSSValue<NumberOrPercentageResolvedToNumber<>>(state, protect(function->item(0)));
-    auto sy = toStyleFromCSSValue<NumberOrPercentageResolvedToNumber<>>(state, protect(function->item(1)));
-    auto sz = toStyleFromCSSValue<NumberOrPercentageResolvedToNumber<>>(state, protect(function->item(2)));
-
-    return ScaleTransformFunction::create(sx, sy, sz, TransformFunctionType::Scale3D);
-}
-
-
-
-
-// MARK: Translate
-
-
-static RefPtr<const TransformFunctionBase> createTranslate3dTransformFunction(const CSSFunctionValue& value, BuilderState& state)
-{
-    // https://drafts.csswg.org/css-transforms-2/#funcdef-translate3d
-    // translate3d() = translate3d( <length-percentage> , <length-percentage> , <length> )
-
-    auto function = requiredFunctionDowncast<CSSValueTranslate3d, CSSPrimitiveValue, 3>(state, value);
-    if (!function)
-        return { };
-
-    auto tx = toStyleFromCSSValue<TranslateTransformFunction::X>(state, protect(function->item(0)));
-    auto ty = toStyleFromCSSValue<TranslateTransformFunction::Y>(state, protect(function->item(1)));
-    auto tz = toStyleFromCSSValue<TranslateTransformFunction::Z>(state, protect(function->item(2)));
-
-    return TranslateTransformFunction::create(WTF::move(tx), WTF::move(ty), WTF::move(tz), TransformFunctionType::Translate3D);
-}
-
-
-
-
-// MARK: Perspective
-
-static RefPtr<const TransformFunctionBase> createPerspectiveTransformFunction(const CSSFunctionValue& value, BuilderState& state)
-{
-    // https://drafts.csswg.org/css-transforms-2/#funcdef-perspective
-    // perspective() = perspective( [ <length [0,∞]> | none ] )
-
-    auto function = requiredFunctionDowncast<CSSValuePerspective, CSSValue, 1>(state, value);
-    if (!function)
-        return { };
-
-    Ref parameter = function->item(0);
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(parameter)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return PerspectiveTransformFunction::create(CSS::Keyword::None { });
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return { };
-        }
-    }
-
-    RefPtr primitiveValue = requiredDowncast<CSSPrimitiveValue>(state, parameter);
-    if (!primitiveValue)
-        return { };
-
-    if (primitiveValue->isLength())
-        return PerspectiveTransformFunction::create(toStyleFromCSSValue<Length<CSS::NonnegativeUnzoomed>>(state, *primitiveValue));
-
-    // FIXME: Support for <number> parameters for `perspective` is a quirk that should go away when 3d transforms are finalized.
-    if (auto conversionData = state.cssToLengthConversionData(); !conversionData.evaluationTimeZoomEnabled())
-        return PerspectiveTransformFunction::create(Length<CSS::NonnegativeUnzoomed> { toStyleFromCSSValue<Number<CSS::Nonnegative, float>>(state, *primitiveValue).value * conversionData.zoom() });
-    return PerspectiveTransformFunction::create(Length<CSS::NonnegativeUnzoomed> { toStyleFromCSSValue<Number<CSS::Nonnegative, float>>(state, *primitiveValue).value });
-}
+using namespace CSS::Literals;
 
 // MARK: - Serialization
 
-
-void Serialize<TransformationMatrix>::operator()(StringBuilder& builder, const CSS::SerializationContext& context, const Style::ComputedStyle& style, const TransformationMatrix& transform)
+void Serialize<TransformFunction>::operator()(StringBuilder& builder, const CSS::SerializationContext& context, const Style::ComputedStyle& style, const TransformFunction& value)
 {
-    if (transform.isAffine()) {
-        auto values = [&] -> std::array<double, 6> {
-            if (!style.evaluationTimeZoomEnabled()) {
-                auto zoom = style.usedZoom();
-                return { transform.a(), transform.b(), transform.c(), transform.d(), transform.e() / zoom, transform.f() / zoom };
+    auto translateLength = [&](const auto& length) {
+        if (length.isKnownZero())
+            serializationForCSS(builder, context, style, Length<CSS::AllUnzoomed> { 0_css_px });
+        else
+            serializationForCSS(builder, context, style, length);
+    };
+
+    auto includeLength = [](const auto& length) -> bool {
+        return !length.isKnownZero() || length.isPercent();
+    };
+
+    Ref function = value.function();
+    switch (function->type()) {
+    case TransformFunctionType::TranslateX:
+        builder.append(nameLiteral(CSSValueTranslateX), '(');
+        translateLength(uncheckedDowncast<TranslateTransformFunction>(function.get()).x());
+        builder.append(')');
+        return;
+    case TransformFunctionType::TranslateY:
+        builder.append(nameLiteral(CSSValueTranslateY), '(');
+        translateLength(uncheckedDowncast<TranslateTransformFunction>(function.get()).y());
+        builder.append(')');
+        return;
+    case TransformFunctionType::TranslateZ:
+        builder.append(nameLiteral(CSSValueTranslateZ), '(');
+        translateLength(uncheckedDowncast<TranslateTransformFunction>(function.get()).z());
+        builder.append(')');
+        return;
+    case TransformFunctionType::Translate:
+    case TransformFunctionType::Translate3D: {
+        Ref translate = uncheckedDowncast<TranslateTransformFunction>(function.get());
+        if (!translate->is3DOperation()) {
+            if (!includeLength(translate->y())) {
+                builder.append(nameLiteral(CSSValueTranslate), '(');
+                translateLength(translate->x());
+                builder.append(')');
+                return;
             }
-            return { transform.a(), transform.b(), transform.c(), transform.d(), transform.e(), transform.f() };
-        }();
-        builder.append(nameLiteral(CSSValueMatrix), '(', interleave(values, [&](auto& builder, auto& value) {
-            CSS::serializationForCSS(builder, context, CSS::NumberRaw<> { value });
-        }, ", "_s), ')');
+            builder.append(nameLiteral(CSSValueTranslate), '(');
+            translateLength(translate->x());
+            builder.append(", "_s);
+            translateLength(translate->y());
+            builder.append(')');
+            return;
+        }
+        builder.append(nameLiteral(CSSValueTranslate3d), '(');
+        translateLength(translate->x());
+        builder.append(", "_s);
+        translateLength(translate->y());
+        builder.append(", "_s);
+        translateLength(translate->z());
+        builder.append(')');
         return;
     }
-
-    auto values = [&] -> std::array<double, 16> {
-        if (!style.evaluationTimeZoomEnabled()) {
-            auto zoom = style.usedZoom();
-            return {
-                transform.m11(), transform.m12(), transform.m13(), transform.m14() * zoom,
-                transform.m21(), transform.m22(), transform.m23(), transform.m24() * zoom,
-                transform.m31(), transform.m32(), transform.m33(), transform.m34() * zoom,
-                transform.m41() / zoom, transform.m42() / zoom, transform.m43() / zoom, transform.m44(),
-            };
+    case TransformFunctionType::ScaleX:
+        builder.append(nameLiteral(CSSValueScaleX), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<ScaleTransformFunction>(function.get()).x());
+        builder.append(')');
+        return;
+    case TransformFunctionType::ScaleY:
+        builder.append(nameLiteral(CSSValueScaleY), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<ScaleTransformFunction>(function.get()).y());
+        builder.append(')');
+        return;
+    case TransformFunctionType::ScaleZ:
+        builder.append(nameLiteral(CSSValueScaleZ), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<ScaleTransformFunction>(function.get()).z());
+        builder.append(')');
+        return;
+    case TransformFunctionType::Scale:
+    case TransformFunctionType::Scale3D: {
+        Ref scale = uncheckedDowncast<ScaleTransformFunction>(function.get());
+        if (!scale->is3DOperation()) {
+            if (scale->x() == scale->y()) {
+                builder.append(nameLiteral(CSSValueScale), '(');
+                serializationForCSS(builder, context, style, scale->x());
+                builder.append(')');
+                return;
+            }
+            builder.append(nameLiteral(CSSValueScale), '(');
+            serializationForCSS(builder, context, style, scale->x());
+            builder.append(", "_s);
+            serializationForCSS(builder, context, style, scale->y());
+            builder.append(')');
+            return;
         }
+        builder.append(nameLiteral(CSSValueScale3d), '(');
+        serializationForCSS(builder, context, style, scale->x());
+        builder.append(", "_s);
+        serializationForCSS(builder, context, style, scale->y());
+        builder.append(", "_s);
+        serializationForCSS(builder, context, style, scale->z());
+        builder.append(')');
+        return;
+    }
+    case TransformFunctionType::RotateX:
+        builder.append(nameLiteral(CSSValueRotateX), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<RotateTransformFunction>(function.get()).angle());
+        builder.append(')');
+        return;
+    case TransformFunctionType::RotateY:
+        builder.append(nameLiteral(CSSValueRotateY), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<RotateTransformFunction>(function.get()).angle());
+        builder.append(')');
+        return;
+    case TransformFunctionType::RotateZ:
+        builder.append(nameLiteral(CSSValueRotateZ), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<RotateTransformFunction>(function.get()).angle());
+        builder.append(')');
+        return;
+    case TransformFunctionType::Rotate:
+        builder.append(nameLiteral(CSSValueRotate), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<RotateTransformFunction>(function.get()).angle());
+        builder.append(')');
+        return;
+    case TransformFunctionType::Rotate3D: {
+        Ref rotate = uncheckedDowncast<RotateTransformFunction>(function.get());
+        builder.append(nameLiteral(CSSValueRotate3d), '(');
+        serializationForCSS(builder, context, style, rotate->x());
+        builder.append(", "_s);
+        serializationForCSS(builder, context, style, rotate->y());
+        builder.append(", "_s);
+        serializationForCSS(builder, context, style, rotate->z());
+        builder.append(", "_s);
+        serializationForCSS(builder, context, style, rotate->angle());
+        builder.append(')');
+        return;
+    }
+    case TransformFunctionType::SkewX:
+        builder.append(nameLiteral(CSSValueSkewX), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<SkewTransformFunction>(function.get()).angleX());
+        builder.append(')');
+        return;
+    case TransformFunctionType::SkewY:
+        builder.append(nameLiteral(CSSValueSkewY), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<SkewTransformFunction>(function.get()).angleY());
+        builder.append(')');
+        return;
+    case TransformFunctionType::Skew: {
+        Ref skew = uncheckedDowncast<SkewTransformFunction>(function.get());
+        if (skew->angleY().isZero()) {
+            builder.append(nameLiteral(CSSValueSkew), '(');
+            serializationForCSS(builder, context, style, skew->angleX());
+            builder.append(')');
+            return;
+        }
+        builder.append(nameLiteral(CSSValueSkew), '(');
+        serializationForCSS(builder, context, style, skew->angleX());
+        builder.append(", "_s);
+        serializationForCSS(builder, context, style, skew->angleY());
+        builder.append(')');
+        return;
+    }
+    case TransformFunctionType::Perspective:
+        builder.append(nameLiteral(CSSValuePerspective), '(');
+        serializationForCSS(builder, context, style, uncheckedDowncast<PerspectiveTransformFunction>(function.get()).perspective());
+        builder.append(')');
+        return;
+    case TransformFunctionType::Matrix:
+    case TransformFunctionType::Matrix3D: {
+        TransformationMatrix transform;
+        function->apply(transform, { }, ZoomFactor::none());
+        serializationForCSS(builder, context, style, transform);
+        return;
+    }
+    }
 
-        return {
-            transform.m11(), transform.m12(), transform.m13(), transform.m14(),
-            transform.m21(), transform.m22(), transform.m23(), transform.m24(),
-            transform.m31(), transform.m32(), transform.m33(), transform.m34(),
-            transform.m41(), transform.m42(), transform.m43(), transform.m44(),
-        };
-    }();
-    builder.append(nameLiteral(CSSValueMatrix3d), '(', interleave(values, [&](auto& builder, auto& value) {
-        CSS::serializationForCSS(builder, context, CSS::NumberRaw<> { value });
-    }, ", "_s), ')');
+    RELEASE_ASSERT_NOT_REACHED();
 }
+
 
 // MARK: - Blending
 

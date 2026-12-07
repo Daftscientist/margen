@@ -37,6 +37,7 @@
 #include "RenderImageResource.h"
 #include "RenderObjectInlines.h"
 #include "RenderLayer.h"
+#include "Settings.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGImageElement.h"
 #include "SVGRenderingContext.h"

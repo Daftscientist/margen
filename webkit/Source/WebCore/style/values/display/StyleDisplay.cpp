@@ -34,54 +34,6 @@
 namespace WebCore {
 namespace Style {
 
-using DisplayOutsideInsideToDisplayTypeMap = EnumeratedArray<CSSPropertyParserHelpers::DisplayOutside, EnumeratedArray<CSSPropertyParserHelpers::DisplayInside, std::optional<DisplayType>>>;
-
-consteval DisplayOutsideInsideToDisplayTypeMap NODELETE makeDisplayOutsideInsideToDisplayTypeMap()
-{
-    using enum CSSPropertyParserHelpers::DisplayOutside;
-    using enum CSSPropertyParserHelpers::DisplayInside;
-
-    DisplayOutsideInsideToDisplayTypeMap result;
-
-    result[NoOutside][NoInside]  = std::nullopt;
-
-    result[Block][NoInside]      = DisplayType::BlockFlow;
-    result[Block][Flow]          = DisplayType::BlockFlow;
-    result[Block][FlowRoot]      = DisplayType::BlockFlowRoot;
-    result[Block][Table]         = DisplayType::BlockTable;
-    result[Block][Flex]          = DisplayType::BlockFlex;
-    result[Block][Grid]          = DisplayType::BlockGrid;
-    result[Block][GridLanes]     = DisplayType::BlockGridLanes;
-    result[Block][Ruby]          = DisplayType::BlockRuby;
-
-    result[Inline][NoInside]     = DisplayType::InlineFlow;
-    result[Inline][Flow]         = DisplayType::InlineFlow;
-    result[Inline][FlowRoot]     = DisplayType::InlineFlowRoot;
-    result[Inline][Table]        = DisplayType::InlineTable;
-    result[Inline][Flex]         = DisplayType::InlineFlex;
-    result[Inline][Grid]         = DisplayType::InlineGrid;
-    result[Inline][GridLanes]    = DisplayType::InlineGridLanes;
-    result[Inline][Ruby]         = DisplayType::InlineRuby;
-
-    result[NoOutside][Flow]      = result[Block][Flow];
-    result[NoOutside][FlowRoot]  = result[Block][FlowRoot];
-    result[NoOutside][Table]     = result[Block][Table];
-    result[NoOutside][Flex]      = result[Block][Flex];
-    result[NoOutside][Grid]      = result[Block][Grid];
-    result[NoOutside][GridLanes] = result[Block][GridLanes];
-    result[NoOutside][Ruby]      = result[Inline][Ruby];
-
-    return result;
-}
-
-constexpr auto displayOutsideInsideToDisplayTypeMap = makeDisplayOutsideInsideToDisplayTypeMap();
-
-template<CSSPropertyParserHelpers::DisplayOutside outside, CSSPropertyParserHelpers::DisplayInside inside>
-consteval DisplayType NODELETE mappedDisplayType()
-{
-    return *displayOutsideInsideToDisplayTypeMap[outside][inside];
-}
-
 // MARK: - Blending
 
 auto Blending<Display>::blend(Display a, Display b, const BlendingContext& context) -> Display

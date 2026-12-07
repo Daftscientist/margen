@@ -18,6 +18,7 @@
  */
 
 #include "config.h"
+#include "SVGDocument.h"
 #include "SVGDOMNamespace.h"
 #include "SVGResources.h"
 

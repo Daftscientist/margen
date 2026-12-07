@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "PaintPhase.h"
 #include "StyleColorResolver.h"
 
 #include "StyleComputedStyle+GettersInlines.h"
