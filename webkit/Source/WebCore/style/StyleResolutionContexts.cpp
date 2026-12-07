@@ -33,23 +33,23 @@
 
 #include "StyleResolutionContexts.h"
 
-#include "CSSCalcTree+Evaluation.h"
+#include "AnchorPositionEvaluator.h"
 #include "CSSCalcRandomCachingKey.h"
+#include "CSSCalcTree+Evaluation.h"
 #include "CSSToLengthConversionData.h"
 #include "ContainerNodeInlines.h"
 #include "FloatSize.h"
 #include "RenderView.h"
-#include "AnchorPositionEvaluator.h"
+#include "ScopedName.h"
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLengthResolution.h"
 #include "StyleLetterSpacing.h"
-#include "StyleWordSpacing.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "ScopedName.h"
-
+#include "StyleWordSpacing.h"
 #include <WebCore/StyleAnchorSessionAdapter.h>
+
 namespace WebCore {
 namespace Style {
 
@@ -77,7 +77,7 @@ const FontCascade& LengthResolutionContext::fontCascadeForFontUnits(const CSSToL
     return style()->fontCascade();
 }
 
-double LengthResolutionContext::resolveUnzoomedNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
+double LengthResolutionContext::resolveCanonicalNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
 {
     // Canonicalization uses the complete length resolver, including line-height and
     // container units, then applies its existing font-size and evaluation-time zoom rules.
@@ -143,26 +143,7 @@ std::optional<double> LengthResolutionContext::randomBaseValue(const CSSCalc::Ra
 {
     if (!styleBuilderState())
         return { };
-    CheckedPtr builderState = styleBuilderState();
-    using CSSCalc::Random;
-    return WTF::switchOn(sharing,
-        [&](const Random::SharingOptions& sharingOptions) -> std::optional<double> {
-            if (sharingOptions.elementScoped.has_value() && !builderState->element())
-                return { };
-
-            return WTF::switchOn(sharingOptions.identifier,
-                [&](const Random::SharingOptions::Auto& autoValue) {
-                    return builderState->lookupCSSRandomBaseValue(autoValue, sharingOptions.elementScoped);
-                },
-                [&](const CSS::CustomIdent& customIdent) {
-                    return builderState->lookupCSSRandomBaseValue(Style::toStyle(customIdent, *builderState), sharingOptions.elementScoped);
-                }
-            );
-        },
-        [&](const Random::SharingFixed& sharingFixed) -> std::optional<double> {
-            return Style::toStyle(sharingFixed.value, *builderState).value;
-        }
-    );
+    return CSSCalc::resolveRandomBaseValue(sharing, *protect(styleBuilderState()));
 }
 
 std::optional<double> LengthResolutionContext::evaluateAnchor(const CSSCalc::Anchor& anchor, const CSSCalc::EvaluationOptions& options) const
@@ -306,6 +287,12 @@ CSSToLengthConversionData conversionDataForStyle(const ComputedStyle& style, con
     return CSSToLengthConversionData { context.get(), Ref<const RefCountedCSSResolutionContext> { context.get() }, 1.f, rangeZoomOption };
 }
 
+LocalConversionData::LocalConversionData(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView, const Element* element, CSS::RangeZoomOptions rangeZoomOption)
+    : m_context(style, rootStyle, parentStyle, renderView, element)
+    , m_data(m_context, 1.f, rangeZoomOption)
+{
+}
+
 std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element& element)
 {
     auto context = ElementResolutionContext::tryCreate(element);
@@ -342,5 +329,4 @@ CSSToLengthConversionData conversionDataForWordSpacing(BuilderState& state)
 }
 
 } // namespace Style
-
 } // namespace WebCore

@@ -46,6 +46,16 @@ class RenderView;
 namespace Style {
 class BuilderState;
 class ComputedStyle;
+} // namespace Style
+
+namespace CSSCalc {
+// Resolves a random() <random-value-sharing> to its base value in [0, 1] against the builder state. The one copy of
+// this logic: random()'s evaluation (through the context) and random-item()'s substitution-time resolution share it.
+// Defined in style/calc/StyleCalculationTree+Conversion.cpp.
+std::optional<double> resolveRandomBaseValue(const Random::Sharing&, Style::BuilderState&);
+} // namespace CSSCalc
+
+namespace Style {
 
 // The CheckedPtr count lives in each concrete subclass: heap-allocated contexts carry their own
 // (StyleResolutionContext), and the builder context, which is embedded in its BuilderState,
@@ -60,6 +70,7 @@ public:
     virtual BuilderState* styleBuilderState() const { return nullptr; }
     const FontCascade& fontCascadeForFontUnits(const CSSToLengthConversionData&) const;
 
+    bool isStyleLengthResolutionContext() const final { return true; }
     bool hasStyle() const final { return style(); }
     bool hasRootStyle() const final { return rootStyle(); }
     bool hasRenderView() const final { return renderView(); }
@@ -67,7 +78,7 @@ public:
     float usedZoom() const final;
     bool evaluationTimeZoomEnabled() const final;
     double resolveNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const final;
-    double resolveUnzoomedNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const final;
+    double resolveCanonicalNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const final;
     FloatSize viewportFactor(CSSViewportUnitKind) const final;
     void setUsesContainerUnits() const final;
     bool hasBuilderState() const final;
@@ -79,6 +90,17 @@ public:
     std::optional<double> evaluateAnchorSize(const CSSCalc::AnchorSize&, const CSSCalc::EvaluationOptions&) const final;
     void setCurrentPropertyInvalidAtComputedValueTime() const final;
 };
+
+// The one checked downcast of a conversion data's context: every context a style-layer conversion data carries is a
+// LengthResolutionContext (null for default-constructed data).
+inline const LengthResolutionContext* lengthResolutionContext(const CSSToLengthConversionData& conversionData)
+{
+    auto* context = conversionData.context();
+    if (!context)
+        return nullptr;
+    ASSERT(context->isStyleLengthResolutionContext());
+    return static_cast<const LengthResolutionContext*>(context);
+}
 
 class StyleResolutionContext : public LengthResolutionContext, public CanMakeCheckedPtr<StyleResolutionContext> {
     WTF_MAKE_TZONE_ALLOCATED(StyleResolutionContext);
@@ -150,6 +172,20 @@ private:
 // These factories retain the context for every conversion-data copy. The styles and renderer
 // remain borrowed, as in the original construction path; their facts are read lazily.
 CSSToLengthConversionData conversionDataForStyle(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*, const Element* = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
+
+// Non-owning variant of conversionDataForStyle for callers that use the data only while they hold this object (the
+// context lives here and the data views it; the data and its copies must not escape). No allocation, no ref counting.
+class LocalConversionData {
+    WTF_MAKE_NONCOPYABLE(LocalConversionData);
+    WTF_MAKE_NONMOVABLE(LocalConversionData);
+public:
+    LocalConversionData(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*, const Element* = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
+    const CSSToLengthConversionData& get() const LIFETIME_BOUND { return m_data; }
+private:
+    StyleResolutionContext m_context;
+    CSSToLengthConversionData m_data;
+};
+
 std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element&);
 std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element*);
 CSSToLengthConversionData conversionDataForLetterSpacing(BuilderState&);

@@ -33,9 +33,9 @@
 #include "CSSCalcTree+NumericIdentity.h"
 #include "CSSCalcTree+Traversal.h"
 #include "CSSCalcTree.h"
-#include "CSSToLengthConversionData.h"
 #include "CSSPrimitiveNumericCategory.h"
 #include "CSSPrimitiveValue.h"
+#include "CSSToLengthConversionData.h"
 #include "CSSUnevaluatedCalc.h"
 #include <wtf/StdLibExtras.h>
 
@@ -170,7 +170,7 @@ std::optional<CanonicalDimension> canonicalize(NonCanonicalDimension root, const
 
     auto tryMakeCanonical = [&](double value, CSS::LengthUnit lengthUnit) -> std::optional<CanonicalDimension> {
         if (conversionData && conversionData->context())
-            return CanonicalDimension { .value = conversionData->context()->resolveUnzoomedNonCalcLength(value, lengthUnit, *conversionData), .dimension = CanonicalDimension::Dimension::Length };
+            return CanonicalDimension { .value = conversionData->context()->resolveCanonicalNonCalcLength(value, lengthUnit, *conversionData), .dimension = CanonicalDimension::Dimension::Length };
         return { };
     };
 
