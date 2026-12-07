@@ -901,6 +901,14 @@ dom/ScrollIntoViewOptions.h
 dom/ScrollToOptions.h
 dom/SettingsBase.cpp
 dom/SettingsBase.h
+dom/editing/Editing.cpp
+dom/editing/Editing.h
+dom/editing/EditingBoundary.h
+dom/editing/EditingInlines.h
+dom/editing/TextIteratorBehavior.h
+dom/editing/VisiblePosition.h
+dom/editing/VisibleSelection.cpp
+dom/editing/VisibleSelection.h
 dom/cssom/CSSComputedStyleDeclaration.cpp
 dom/cssom/CSSComputedStyleDeclaration.h
 dom/cssom/CSSConditionRule.cpp

@@ -28,9 +28,11 @@
 #include <WebCore/EditingBoundary.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/Position.h>
-#include <WebCore/RenderObject.h>
+#include <wtf/CheckedPtr.h>
 
 namespace WebCore {
+
+class RenderObject;
 
 class VisiblePosition {
 public:

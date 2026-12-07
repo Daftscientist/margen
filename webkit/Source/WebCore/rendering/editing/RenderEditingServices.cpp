@@ -89,7 +89,7 @@ public:
         return std::pair { start.deepEquivalent(), end.deepEquivalent() };
     }
 
-    void validateSelection(VisibleSelection& selection, TextGranularity granularity) final { selection.validate(granularity); }
+    void validateSelection(VisibleSelection& selection, TextGranularity granularity) final { selection.validateInLayout(granularity); }
 
     String plainText(const SimpleRange& range, TextIteratorBehaviors behaviors, bool isDisplayString) final { return WebCore::plainText(range, behaviors, isDisplayString); }
     SimpleRange findPlainText(const SimpleRange& range, const String& target, FindOptions options) final { return WebCore::findPlainText(range, target, options); }

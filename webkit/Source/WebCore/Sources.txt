@@ -1132,10 +1132,7 @@ dom/editing/EditingStyle.cpp @header:RenderStyleGetters
 dom/editing/HTMLInterchange.cpp @header:RenderStyleGetters
 dom/editing/ICUSearcher.cpp
 dom/editing/MarkupAccumulator.cpp @cost:5
-dom/editing/TextIterator.cpp @header:RenderStyleGetters
-dom/editing/VisiblePosition.cpp @header:RenderStyleGetters
 dom/editing/VisibleSelection.cpp
-dom/editing/VisibleUnits.cpp @header:RenderStyleGetters
 dom/editing/markup.cpp @header:RenderStyleGetters
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
 dom/SettingsBase.cpp @header:RenderStyleGetters @cost:6
@@ -1728,7 +1725,10 @@ rendering/editing/PositionIteratorLayout.cpp @header:RenderStyleGetters
 rendering/editing/PositionLayout.cpp @header:RenderStyleGetters
 rendering/editing/RenderEditingServices.cpp @no-unify
 rendering/editing/TextControlEditing.cpp
+rendering/editing/TextIterator.cpp @header:RenderStyleGetters
+rendering/editing/VisiblePosition.cpp @header:RenderStyleGetters
 rendering/editing/VisibleSelectionLayout.cpp @header:RenderStyleGetters
+rendering/editing/VisibleUnits.cpp @header:RenderStyleGetters
 rendering/line/LineBreaker.cpp @header:RenderStyleGetters
 rendering/line/LineInfo.cpp @header:RenderStyleGetters
 rendering/line/LineWidth.cpp @header:RenderStyleGetters
