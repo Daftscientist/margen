@@ -750,3 +750,33 @@ QUICK TIER OK. `check-full.sh`: 18120 reftests, golden 14876, current 14982,
 lost 0, newly passing 106, GREEN; 29/29 features, FULL TIER OK.
 All six verification stage exit files contain 0. Golden lists, tolerances,
 harnesses and check scripts are unchanged. Existing assertions remain intact.
+
+### D3: PR #44 review fixes (L2, L3, L4)
+
+L2 now runs actual shadow-root link insertion and an XHTML xml-stylesheet
+processing instruction through the resource provider. Assertions observe collection
+registration, PI pending state during loading and after completion/removal, and
+media and disabled behavior. Style-attribute invalidation asserts the exact
+InlineStyleInvalid versus ElementInvalid level. Color input activation runs with
+a user gesture; host callbacks observe picker creation, its root-view rectangle,
+and repaint on cancellation without a value change, plus rejection without a renderer.
+These are caller checks in addition to the pre-existing direct-operation assertions.
+
+Seven local, uncommitted mutations each built and failed an assertion: wrong link
+scope (shadow sheet count), omitted PI pending add (pending state during resolve),
+omitted PI pending remove (attached sheet list), forced SubjectPositionOnly (exact
+validity), inverted color renderer guard (activation), omitted handle repaint
+(host invalidation), and empty color caller rectangle (picker geometry). All source
+mutations were restored. Logs: build/pr44-mutations.log and build/pr44-mut-*-*.log.
+
+L3 removes the stale private SelectorMatchSupport.h include from StyleScope.h.
+L4 places the no-unify SelectorMatchSupport.cpp beside the other dom/selectors
+selector entries without shifting unified bundles, and removes the duplicate
+Document forward declaration. Existing wiring/history stays intact per the lead's
+binding PR #44 decisions; no assertion, golden list, check or gate script changed.
+
+The L2-L4 tree builds all ten executable targets (including all five plumbing
+targets) successfully. check-quick.sh is GREEN with 0 lost and 29/29 features;
+all quick-tier plumbing and the additional G5 plumbing pass. Evidence:
+build/pr44-low-build.log, build/pr44-low-quick.log, build/pr44-low-g5.log;
+all corresponding exit files contain 0.

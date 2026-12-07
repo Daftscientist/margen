@@ -245,6 +245,7 @@ css/MutableStyleProperties.cpp
 dom/cssom/PropertySetCSSDescriptors.cpp
 dom/selectors/SelectorChecker.cpp @cost:6
 dom/selectors/SelectorFilter.cpp
+dom/selectors/SelectorMatchSupport.cpp @no-unify
 css/ShorthandSerializer.cpp
 dom/cssom/StyleAttributeMutationScope.cpp
 dom/cssom/StyleMedia.cpp
@@ -606,7 +607,6 @@ dom/SecurityContext.cpp
 dom/SecurityOriginPolicy.cpp
 dom/SecurityPolicyViolationEvent.cpp
 dom/SelectionType.cpp
-dom/selectors/SelectorMatchSupport.cpp @no-unify
 dom/SelectorQuery.cpp
 dom/SerializedNode.cpp
 dom/ShadowRoot.cpp

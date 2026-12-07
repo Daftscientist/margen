@@ -54,6 +54,11 @@
 #include "FormControlTheme.h"
 #include "HTMLDocumentParser.h"
 #include "HTMLInputElement.h"
+#include "HTMLLinkElement.h"
+#include "CSSStyleSheet.h"
+#include "ProcessingInstruction.h"
+#include "InputType.h"
+#include "UserGestureIndicator.h"
 #include "HTMLSlotElement.h"
 #include "HTMLStyleElement.h"
 #include "NodeList.h"
@@ -947,6 +952,90 @@ static void checkD3Layers(Margen::Engine& engine)
         shadowStyle = nullptr;
     }
 
+    // Link and PI callers must register in the right collection, balance pending loads,
+    // and retain media/disabled behavior. The provider observes PI pending state during loading.
+    {
+        struct SheetsProbe { Document* document { nullptr }; ProcessingInstruction* instruction { nullptr }; unsigned pendingLoads { 0 }; } probe;
+        Margen::ResourceProvider provider;
+        provider.userData = &probe;
+        provider.resolve = [](void* data, const char*, Margen::ResourceKind kind, Margen::ResourceResult* result) {
+            if (kind != Margen::ResourceKind::Stylesheet)
+                return false;
+            auto& probe = *static_cast<SheetsProbe*>(data);
+            if (probe.instruction) {
+                CHECK(probe.document->styleScope().hasPendingSheet(*probe.instruction));
+                ++probe.pendingLoads;
+            }
+            static constexpr char css[] = "span { opacity: .25 }";
+            result->data = reinterpret_cast<const uint8_t*>(css);
+            result->size = sizeof(css) - 1;
+            result->mimeType = "text/css";
+            return true;
+        };
+        engine.setResourceProvider(provider);
+        auto [page, document] = openDoc("<!doctype html><div id='host'></div><span id='outside'>outside</span>", "link");
+        RefPtr host = document->getElementById(AtomString("host"_s));
+        ShadowRootInit init { };
+        init.mode = ShadowRootMode::Open;
+        auto attached = host->attachShadow(init);
+        CHECK(!attached.hasException());
+        Ref root = attached.releaseReturnValue();
+        Ref span = document->createElement(HTMLNames::spanTag, false);
+        span->setTextContent("inside"_s);
+        CHECK(!root->appendChild(span).hasException());
+        Ref link = downcast<HTMLLinkElement>(document->createElement(HTMLNames::linkTag, false));
+        link->setAttributeWithoutSynchronization(HTMLNames::relAttr, AtomString("stylesheet"_s));
+        link->setAttributeWithoutSynchronization(HTMLNames::hrefAttr, AtomString("link.css"_s));
+        link->setAttributeWithoutSynchronization(HTMLNames::mediaAttr, AtomString("print"_s));
+        CHECK(!root->appendChild(link).hasException());
+        page->layout();
+        CHECK(link->sheet());
+        CHECK(root->styleSheets().length() == 1);
+        CHECK(!document->styleSheets().length());
+        CHECK(span->renderStyle()->opacity() == 1);
+        link->setAttribute(HTMLNames::mediaAttr, AtomString("screen"_s));
+        page->layout();
+        CHECK(span->renderStyle()->opacity() == .25f);
+        link->setAttribute(HTMLNames::disabledAttr, emptyAtom());
+        page->layout();
+        CHECK(span->renderStyle()->opacity() == 1);
+        link->removeAttribute(HTMLNames::disabledAttr);
+        page->layout();
+        CHECK(span->renderStyle()->opacity() == .25f);
+        CHECK(document->getElementById(AtomString("outside"_s))->renderStyle()->opacity() == 1);
+
+        auto url = d3Url("pi", ++counter);
+        auto xmlPage = engine.createPage(url.c_str(), 320, 240);
+        CHECK(xmlPage->loadHTML("<html xmlns='http://www.w3.org/1999/xhtml'><head/><body><span id='pi-target'>pi</span></body></html>", url.c_str(), "application/xhtml+xml"));
+        RefPtr xml = findDocumentByURL(url.c_str());
+        CHECK(xml);
+        auto made = xml->createProcessingInstruction("xml-stylesheet"_s, "type=\"text/css\" href=\"pi.css\" media=\"print\""_s);
+        CHECK(!made.hasException());
+        Ref instruction = made.releaseReturnValue();
+        probe.document = xml.get();
+        probe.instruction = instruction.ptr();
+        CHECK(!xml->insertBefore(instruction, xml->documentElement()).hasException());
+        xmlPage->layout();
+        CHECK(probe.pendingLoads == 1);
+        CHECK(instruction->sheet());
+        CHECK(xml->styleSheets().length() == 1);
+        CHECK(!xml->styleScope().hasPendingSheets());
+        RefPtr target = xml->getElementById(AtomString("pi-target"_s));
+        CHECK(target && target->renderStyle()->opacity() == 1);
+        Margen::MediaFeatures media;
+        media.mediaType = Margen::MediaFeatures::MediaType::Print;
+        xmlPage->setMediaFeatures(media);
+        xmlPage->layout();
+        CHECK(target->renderStyle()->opacity() == .25f);
+        downcast<CSSStyleSheet>(*instruction->sheet()).setDisabled(true);
+        xmlPage->layout();
+        CHECK(target->renderStyle()->opacity() == 1);
+        CHECK(!xml->removeChild(instruction).hasException());
+        CHECK(!xml->styleSheets().length());
+        CHECK(!xml->styleScope().hasPendingSheets());
+        engine.setResourceProvider({ });
+    }
+
     // 2. The style attribute: the selectors that target it, through the scope (the oracle is the resolver the element used to ask).
     {
         struct Config { const char* css; Style::SelectorsForStyleAttribute expected; bool siblingInvalidated; };
@@ -966,6 +1055,7 @@ static void checkD3Layers(Margen::Engine& engine)
                 downcast<StyledElement>(*a).setInlineStyleProperty(CSSPropertyColor, "blue"_s);
             });
             CHECK(isInvalidated(snapshot, *a));
+            CHECK(a->styleValidity() == (config.expected == Style::SelectorsForStyleAttribute::None ? Style::Validity::InlineStyleInvalid : Style::Validity::ElementInvalid));
             CHECK(isInvalidated(snapshot, *b) == config.siblingInvalidated);
         }
     }
@@ -1045,6 +1135,46 @@ static void checkD3Layers(Margen::Engine& engine)
         auto expectedRect = protect(document->frameView())->contentsToRootView(input->renderer()->absoluteBoundingBoxRect());
         CHECK(queries.boundingBoxInRootViewCoordinates(*input) == expectedRect);
         CHECK(expectedRect.width() > 0);
+#if MARGEN_INTERACTION
+        struct ColorProbe { unsigned opens { 0 }; unsigned repaints { 0 }; uint32_t picker { 0 }; IntRect rect; } probe;
+        Margen::HostClient host;
+        host.userData = &probe;
+        host.onPicker = [](void* data, const Margen::PickerRequest* request) {
+            auto& probe = *static_cast<ColorProbe*>(data);
+            CHECK(request->kind == Margen::PickerKind::Color);
+            ++probe.opens;
+            probe.picker = request->id;
+            probe.rect = IntRect(request->x, request->y, request->width, request->height);
+        };
+        host.onInvalidate = [](void* data, Margen::PageId, int, int, int width, int height) {
+            if (width > 0 && height > 0)
+                ++static_cast<ColorProbe*>(data)->repaints;
+        };
+        engine.setHostClient(host);
+        auto activate = [&] {
+            auto event = Event::create(eventNames().DOMActivateEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes);
+            UserGestureIndicator gesture(IsProcessingUserGesture::Yes, document.get());
+            input->inputType()->handleDOMActivateEvent(event);
+            return event->defaultHandled();
+        };
+        CHECK(activate());
+        page->layout();
+        CHECK(probe.opens == 1 && probe.picker);
+        CHECK(probe.rect == expectedRect);
+        // Paint first to clear initial layout dirt, then cancel without changing the value:
+        // the only repaint must come from ColorInputType::didEndChooser's renderer handle.
+        Margen::Bitmap bitmap;
+        CHECK(page->paint(bitmap));
+        probe.repaints = 0;
+        CHECK(page->cancelPicker(probe.picker));
+        CHECK(probe.repaints > 0);
+        input->setAttribute(HTMLNames::styleAttr, AtomString("display:none"_s));
+        page->layout();
+        CHECK(!input->renderer());
+        CHECK(!activate());
+        CHECK(probe.opens == 1);
+        engine.setHostClient({ });
+#endif
     }
 
     // 6. The scope-ordinal lookups of dom/selectors.

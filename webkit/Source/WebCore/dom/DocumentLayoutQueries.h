@@ -20,7 +20,6 @@ namespace WebCore {
 class Document;
 class DOMRect;
 class DOMRectList;
-class Document;
 class Element;
 class HTMLElement;
 class FloatRect;

@@ -27,8 +27,6 @@
 
 #pragma once
 
-#include "SelectorMatchSupport.h"
-
 #include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/Document.h>
 #include <WebCore/LayoutRect.h>
