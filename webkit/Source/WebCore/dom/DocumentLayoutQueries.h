@@ -21,7 +21,6 @@ namespace WebCore {
 class Document;
 class DOMRect;
 class DOMRectList;
-class Document;
 class Element;
 class HTMLElement;
 class FloatRect;
@@ -54,11 +53,6 @@ public:
     virtual IntRect clipRect() const = 0;
 };
 
-// G3 D9: geometry, hit testing and scrolling that dom/html read from the render tree today. Each operation
-// is the body the DOM member runs after its updateLayout*() call (which stays in the DOM member), moved, not
-// rewritten (IR implements it over the render tree; N1, N2, D2, H1-H3 switch the callers). Signatures are
-// the DOM members' with the receiver as first argument. With no render layer there is no geometry: zero
-// sizes, empty rects, no hit.
 // P0b (H1): results of the form-control queries below.
 struct SliderThumbPosition {
     LayoutUnit trackLength;
@@ -77,6 +71,11 @@ struct SoftLineBreakPosition {
     unsigned offset { 0 };
 };
 
+// G3 D9: geometry, hit testing and scrolling that dom/html read from the render tree today. Each operation
+// is the body the DOM member runs after its updateLayout*() call (which stays in the DOM member), moved, not
+// rewritten (IR implements it over the render tree; N1, N2, D2, H1-H3 switch the callers). Signatures are
+// the DOM members' with the receiver as first argument. With no render layer there is no geometry: zero
+// sizes, empty rects, no hit.
 class DocumentLayoutQueries {
 public:
     // D2: observer and marker geometry. False resize sizes means skipped content.
