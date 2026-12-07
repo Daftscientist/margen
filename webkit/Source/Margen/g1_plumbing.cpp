@@ -65,7 +65,9 @@
 #include "RenderBlockFlow.h"
 #include "RenderButton.h"
 #include "RenderInline.h"
+#include "HTMLInputElement.h"
 #include "RenderListBox.h"
+#include "RenderSearchField.h"
 #include "RenderMenuList.h"
 #include "RenderMeter.h"
 #include "RenderProgress.h"
@@ -1084,7 +1086,8 @@ static void checkFormControlLayer(Margen::Engine& engine)
         <fieldset id="fs"><legend>l</legend>x</fieldset><fieldset id="fsinline" style="display:inline">y</fieldset>
         <progress id="pr" value="3" max="10"></progress><progress id="prnone" value="3" max="10" style="appearance:none"></progress>
         <meter id="mt" value="5" min="0" max="10"></meter><meter id="mtnone" value="5" min="0" max="10" style="appearance:none"></meter>
-        <details id="det"><summary id="sum">s</summary>d</details>)HTML", url));
+        <details id="det"><summary id="sum">s</summary>d</details>
+        <input id="srchEmpty" type="search"><input id="srchFull" type="search" value="abc"><input id="upload" type="file">)HTML", url));
     page->layout();
     RefPtr<Document> document = findDocumentByURL(url);
     CHECK(document);
@@ -1221,7 +1224,7 @@ static void checkFormControlLayer(Margen::Engine& engine)
         CHECK(DOMLayerRegistry::render().formControlTheme().popsMenuBySpaceOrReturn() == RenderTheme::singleton().popsMenuBySpaceOrReturn());
     }
 
-    // The custom style of the select's fallback button (table entry; the virtual forwards to it).
+    // The custom style of the select's fallback button (table entry; StyleTreeResolver resolves it through the kind table).
     {
         auto fallbackButton = [&](const char* id) -> Element& {
             auto& select = downcast<HTMLSelectElement>(element(id));
@@ -1274,6 +1277,51 @@ static void checkFormControlLayer(Margen::Engine& engine)
         CHECK(!menu.setInnerHTML("<option>a</option>"_s).hasException());
         page->layout();
         CHECK(menu.offsetWidth() < wide);
+    }
+    // List box: SelectionChanged reaches RenderListBox::selectionChanged() (the selection is scrolled into view) and OptionsChanged
+    // reaches setOptionsChanged() so the following UpdateFromElement re-measures the items (a wider option widens the shrink-to-fit box).
+    {
+        auto& list = downcast<HTMLSelectElement>(element("list"));
+        auto& renderListBox = downcast<RenderListBox>(*list.renderer());
+        auto scrollTop = [&] { return static_cast<RenderBox&>(renderListBox).scrollTop(); };
+        list.setSelectedIndex(0);
+        page->layout();
+        CHECK(scrollTop() == 0);
+        list.setSelectedIndex(4);
+        page->layout();
+        CHECK(scrollTop() > 0);
+        list.setSelectedIndex(0);
+        page->layout();
+        CHECK(scrollTop() == 0);
+        int narrow = list.offsetWidth();
+        CHECK(narrow > 0);
+        CHECK(!list.setInnerHTML("<option>a</option><option>b</option><option>cccccccccccccccccccccccccccccccccccccccccccccccc</option><option>d</option><option>e</option>"_s).hasException());
+        page->layout();
+        CHECK(is<RenderListBox>(list.renderer()));
+        CHECK(list.offsetWidth() > narrow);
+    }
+
+    // UpdateFromElement reaches every renderer class, not only the form-control classes that override elementStateDidChange(): the
+    // search field hides its cancel button for an empty value on attach, and again after a style recalculation (post-resolution
+    // callback of HTMLFormControlElement::didRecalcStyle). Before G3 H2 these were direct renderer->updateFromElement() calls.
+    {
+        auto cancelVisibility = [&](Element& input) {
+            auto* renderSearchField = dynamicDowncast<RenderSearchField>(input.renderer());
+            CHECK(renderSearchField);
+            auto* cancel = downcast<HTMLInputElement>(input).cancelButtonElement();
+            CHECK(cancel && cancel->renderer());
+            return cancel->renderer()->style().usedVisibility();
+        };
+        CHECK(cancelVisibility(element("srchEmpty")) == Visibility::Hidden);
+        CHECK(cancelVisibility(element("srchFull")) == Visibility::Visible);
+        auto& full = element("srchFull");
+        full.removeAttribute(HTMLNames::valueAttr);
+        full.setAttributeWithoutSynchronization(HTMLNames::styleAttr, "color: red"_s);
+        page->layout();
+        CHECK(cancelVisibility(full) == Visibility::Hidden);
+        // The file upload control gets the same notification (its updateFromElement() only has effects on the drop-target state and a
+        // repaint, which no plumbing observer sees; the renderer class is checked so the notification has a receiver to reach).
+        CHECK(element("upload").renderer() && element("upload").renderer()->isRenderFileUploadControl());
     }
     std::puts("G3 H2 plumbing PASS: form-control factory cases, list box and menu list operations, theme, fallback button style, renderer notifications");
 }
