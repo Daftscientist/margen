@@ -542,8 +542,8 @@ ExceptionOr<void> CSSStyleSheet::replaceSync(String&& text)
 
     // Try to use the cache in the case where contents is replaced before the stylesheet is attached to the document.
     if (isDetached() && m_childRuleCSSOMWrappers.isEmpty()) {
-        auto key = Style::StyleSheetContentsCache::Key { text, m_contents->parserContext() };
-        if (RefPtr cachedContents = Style::StyleSheetContentsCache::singleton().get(key)) {
+        auto key = StyleSheetContentsCache::Key { text, m_contents->parserContext() };
+        if (RefPtr cachedContents = StyleSheetContentsCache::singleton().get(key)) {
             protect(m_contents)->unregisterClient(this);
             m_contents = cachedContents.releaseNonNull();
             protect(m_contents)->registerClient(this);
@@ -567,7 +567,7 @@ ExceptionOr<void> CSSStyleSheet::replaceSync(String&& text)
 
         contentsForReplacement->parseString(WTF::move(text));
         if (contentsForReplacement->isCacheable())
-            Style::StyleSheetContentsCache::singleton().add(WTF::move(key), WTF::move(contentsForReplacement));
+            StyleSheetContentsCache::singleton().add(WTF::move(key), WTF::move(contentsForReplacement));
         return { };
     }
 

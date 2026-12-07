@@ -160,8 +160,6 @@ private:
     void NODELETE collectPseudoElementFeatures(const RuleData&);
 };
 
-// Transitional (D15): SelectorChecker spelled it Style::computeHasArgumentRelation while it lived in style/.
-using WebCore::computeHasArgumentRelation;
 
 enum class InvalidationKeyType : uint8_t { Universal = 1, Class, Id, Attribute, Tag };
 PseudoClassInvalidationKey makePseudoClassInvalidationKey(CSSSelector::PseudoClass, InvalidationKeyType, const AtomString& = starAtom());

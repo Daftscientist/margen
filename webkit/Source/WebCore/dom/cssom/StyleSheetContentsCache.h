@@ -56,9 +56,4 @@ private:
     HashMap<Key, Ref<StyleSheetContents>> m_cache;
 };
 
-// Transitional (D15): removed with the caller handoff.
-namespace Style {
-using StyleSheetContentsCache = ::WebCore::StyleSheetContentsCache;
-}
-
 }

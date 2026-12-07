@@ -238,9 +238,6 @@ private:
     const UniqueRef<CSSCounterStyleRegistry> m_counterStyleRegistry;
 };
 
-// G3 D3 (O4): the lookups are dom/selectors/SelectorMatchSupport.h (transitional using-declarations for Style:: callers).
-using WebCore::assignedSlotForScopeOrdinal;
-using WebCore::hostForScopeOrdinal;
 
 inline void Scope::flushPendingUpdate()
 {

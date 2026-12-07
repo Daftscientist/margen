@@ -37,11 +37,4 @@ struct SelectorMatchingState : SelectorMatchCaches {
     ContainerQueryEvaluationState containerQueryEvaluationState;
 };
 
-// Transitional (D15): the spellings that selector matching used while it lived in style/.
-using WebCore::HasPseudoClassCacheKey;
-using WebCore::HasPseudoClassFilterKey;
-using WebCore::HasPseudoClassMatch;
-using WebCore::makeHasPseudoClassCacheKey;
-using WebCore::makeHasPseudoClassFilterKey;
-
 }

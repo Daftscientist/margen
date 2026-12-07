@@ -54,9 +54,4 @@ private:
     BloomFilter<12> m_filter;
 };
 
-// Transitional (D15): the style layer spelled it Style::HasSelectorFilter.
-namespace Style {
-using ::WebCore::HasSelectorFilter;
-}
-
 }
