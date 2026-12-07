@@ -362,7 +362,7 @@ class NullDOMSVGRenderLayer final : public DOMSVGRenderLayer {
 public:
     bool invalidateMaskResource(Element&) final { return false; }
     bool markFilterEffectForRepaint(Element&, FilterEffect*) final { return false; }
-    void setImageResourceCachedImage(Element&, CachedImage*) final { }
+    void setImageResourceCachedImage(Element&, const Function<RefPtr<CachedImage>()>&) final { }
     ImageViewportChange imageViewportAttributeChanged(Element&) final { return ImageViewportChange::NotAnImage; }
     std::optional<float> shapeTotalLength(const Element&) final { return std::nullopt; }
     std::optional<FloatPoint> shapePointAtLength(const Element&, float) final { return std::nullopt; }

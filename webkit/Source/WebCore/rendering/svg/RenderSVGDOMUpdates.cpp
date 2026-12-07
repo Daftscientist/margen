@@ -137,15 +137,15 @@ bool RenderSVGDOMUpdates::markFilterEffectForRepaint(Element& element, FilterEff
     return false;
 }
 
-void RenderSVGDOMUpdates::setImageResourceCachedImage(Element& element, CachedImage* cachedImage)
+void RenderSVGDOMUpdates::setImageResourceCachedImage(Element& element, const Function<RefPtr<CachedImage>()>& cachedImage)
 {
     if (CheckedPtr image = dynamicDowncast<RenderSVGImage>(element.renderer()); image && !image->imageResource().cachedImage()) {
-        image->imageResource().setCachedImage(RefPtr { cachedImage });
+        image->imageResource().setCachedImage(cachedImage());
         return;
     }
 
     if (CheckedPtr image = dynamicDowncast<LegacyRenderSVGImage>(element.renderer()); image && !image->imageResource().cachedImage()) {
-        image->imageResource().setCachedImage(RefPtr { cachedImage });
+        image->imageResource().setCachedImage(cachedImage());
         return;
     }
 }

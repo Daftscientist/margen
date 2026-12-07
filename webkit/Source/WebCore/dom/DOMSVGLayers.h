@@ -52,7 +52,8 @@ public:
     virtual bool markFilterEffectForRepaint(Element&, FilterEffect*) = 0;
 
     // SVGImageElement::didAttachRenderers: an image renderer (layer based or legacy) without a cached image receives it.
-    virtual void setImageResourceCachedImage(Element&, CachedImage*) = 0;
+    // Resolve the image only after the renderer/type/cache guards, preserving the caller's lazy read.
+    virtual void setImageResourceCachedImage(Element&, const Function<RefPtr<CachedImage>()>&) = 0;
 
     // SVGImageElement::svgAttributeChanged for x and y: a RenderSVGImage answers UpdateRenderer; a LegacyRenderSVGImage
     // runs updateImageViewport() and answers UpdateRenderer if it changed and Unchanged if not; any other renderer (or

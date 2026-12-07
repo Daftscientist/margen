@@ -19,7 +19,7 @@ public:
 
     bool invalidateMaskResource(Element&) final;
     bool markFilterEffectForRepaint(Element&, FilterEffect*) final;
-    void setImageResourceCachedImage(Element&, CachedImage*) final;
+    void setImageResourceCachedImage(Element&, const Function<RefPtr<CachedImage>()>&) final;
     ImageViewportChange imageViewportAttributeChanged(Element&) final;
     std::optional<float> shapeTotalLength(const Element&) final;
     std::optional<FloatPoint> shapePointAtLength(const Element&, float distance) final;
