@@ -77,6 +77,7 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleKeywordColor.h"
 #include "SVGStopElement.h"
+#include "SVGFilterPrimitiveStandardAttributes.h"
 #include "SVGGraphicsElement.h"
 #include "SVGGeometryElement.h"
 #include "RenderSVGDOMUpdates.h"
@@ -814,6 +815,7 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     CHECK(!svgRender.isHiddenContainer(element("rect")));
     CHECK(svgRender.isFilterPrimitive(element("flood")) == !!element("flood").renderer());
     CHECK(!svgRender.isFilterPrimitive(element("rect")));
+    WebCore::SVGFilterPrimitiveStandardAttributes::invalidateFilterPrimitiveParent(document->documentElement());
     CHECK(!svgRender.layerBasedCTM(element("norender"), nullptr, false));
     CHECK(downcast<WebCore::SVGGraphicsElement>(element("attrmoved")).getCTM() == WebCore::AffineTransform(1, 0, 0, 1, 3, 4));
     auto rectLength = svgRender.shapeTotalLength(element("rect"));

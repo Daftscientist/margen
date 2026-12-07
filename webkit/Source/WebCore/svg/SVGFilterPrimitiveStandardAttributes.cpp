@@ -210,7 +210,8 @@ void SVGFilterPrimitiveStandardAttributes::invalidateFilterPrimitiveParent(SVGEl
     if (!parent)
         return;
 
-    if (!DOMLayerRegistry::render().svg().isFilterPrimitive(downcast<Element>(*parent)))
+    RefPtr parentElement = dynamicDowncast<Element>(parent);
+    if (!parentElement || !DOMLayerRegistry::render().svg().isFilterPrimitive(*parentElement))
         return;
 
     downcast<SVGElement>(*parent).updateSVGRendererForElementChange();
