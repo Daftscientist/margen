@@ -58,6 +58,7 @@
 #include "HTMLStyleElement.h"
 #include "NodeList.h"
 #include "SelectorMatchSupport.h"
+#include "SegmentedString.h"
 #include "StyleResolver.h"
 #include "StyleScopeRuleSets.h"
 #include "StyleSheetContents.h"
@@ -996,6 +997,21 @@ static void checkD3Layers(Margen::Engine& engine)
         CHECK(!DOMLayerRegistry::markup().parseProcessingInstructionAttributes(protect(document->resourceRequester()), malformed));
         RefPtr parser = document->htmlDocumentParser();
         CHECK(DOMLayerRegistry::markup().isOnStackOfOpenElements(*document, *a) == (parser && parser->isOnStackOfOpenElements(*a)));
+
+        // Exercise both answers while parsing is active; a missing switch that always
+        // returns false would otherwise agree with the completed-document oracle above.
+        document->implicitOpen();
+        parser = document->htmlDocumentParser();
+        CHECK(parser);
+        parser->insert(SegmentedString("<!doctype html><div id='open-element'>"_s));
+        RefPtr openElement = document->getElementById(AtomString("open-element"_s));
+        CHECK(openElement);
+        CHECK(parser->isOnStackOfOpenElements(*openElement));
+        CHECK(DOMLayerRegistry::markup().isOnStackOfOpenElements(*document, *openElement));
+        parser->insert(SegmentedString("</div>"_s));
+        CHECK(!parser->isOnStackOfOpenElements(*openElement));
+        CHECK(!DOMLayerRegistry::markup().isOnStackOfOpenElements(*document, *openElement));
+        document->explicitClose();
     }
 
     // 5. ColorInputType: the swatch gets the colour through the form-control theme, geometry through the layout queries.
