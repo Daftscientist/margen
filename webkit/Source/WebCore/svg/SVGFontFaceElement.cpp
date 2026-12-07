@@ -44,8 +44,8 @@
 #include "SVGGlyphElement.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
+#include "StylePropertiesInlines.h"
 #include "StyleRule.h"
-#include "TreeScopeStyleSheets.h"
 #include "TreeScopeStyleSheets.h"
 #include <math.h>
 #include <wtf/TZoneMallocInlines.h>

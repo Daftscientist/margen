@@ -24,6 +24,7 @@
 #include "config.h"
 #include "SVGAElement.h"
 
+#include "BrowsingContext.h"
 #include "DOMTokenList.h"
 #include "Document.h"
 #include "DocumentHost.h"
