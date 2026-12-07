@@ -52,6 +52,45 @@ CachedFont* cachedFont(const CSSResourceSlot& slot)
     return static_cast<const CachedResourceSlot<CachedFont>&>(slot).resource();
 }
 
+class CachedStyleSheetImportFetch final : public CSSImportFetch, public RefCounted<CachedStyleSheetImportFetch> {
+public:
+    static Ref<CachedStyleSheetImportFetch> create(const CachedCSSStyleSheet& sheet)
+    {
+        return adoptRef(*new CachedStyleSheetImportFetch(sheet));
+    }
+    ResourceKind kind() const final { return ResourceKind::ImportFetch; }
+    void ref() const final { RefCounted<CachedStyleSheetImportFetch>::ref(); }
+    void deref() const final { RefCounted<CachedStyleSheetImportFetch>::deref(); }
+    URL url() const final { return m_sheet->url(); }
+    bool isLoading() const final { return m_sheet->isLoading(); }
+    bool loadFailedOrCanceled() const final { return m_sheet->loadFailedOrCanceled(); }
+    bool needsRevalidation(CachePolicy policy) const final
+    {
+        return m_sheet->makeRevalidationDecision(policy) != CachedResource::RevalidationDecision::No;
+    }
+    bool isCORSSameOrigin() const final { return m_sheet->isCORSSameOrigin(); }
+    bool mimeTypeAllowedByNosniff() const final { return m_sheet->mimeTypeAllowedByNosniff(); }
+    bool errorOccurred() const final { return m_sheet->errorOccurred(); }
+    String sheetText(bool strictMIMETypeCheck, bool* hasValidMIMEType, bool* hasHTTPStatusOK) const final
+    {
+        return m_sheet->sheetText(strictMIMETypeCheck ? CachedCSSStyleSheet::MIMETypeCheckHint::Strict : CachedCSSStyleSheet::MIMETypeCheckHint::Lax, hasValidMIMEType, hasHTTPStatusOK);
+    }
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const final { return handler(*this); }
+    void start() final { RELEASE_ASSERT_NOT_REACHED(); }
+    void stop() final { RELEASE_ASSERT_NOT_REACHED(); }
+private:
+    explicit CachedStyleSheetImportFetch(const CachedCSSStyleSheet& sheet)
+        : m_sheet(const_cast<CachedCSSStyleSheet*>(&sheet))
+    {
+    }
+    CachedResourceHandle<CachedCSSStyleSheet> m_sheet;
+};
+
+Ref<CSSImportFetch> makeStyleSheetImportFetch(const CachedCSSStyleSheet& sheet)
+{
+    return CachedStyleSheetImportFetch::create(sheet);
+}
+
 class CachedCSSImportFetch final : public CSSImportFetch, public RefCounted<CachedCSSImportFetch> {
 public:
     static Ref<CachedCSSImportFetch> create(const CachedResourceHandle<CachedCSSStyleSheet>& resource, CSSImportFetchClient& client)
@@ -63,6 +102,12 @@ public:
     void ref() const final { RefCounted<CachedCSSImportFetch>::ref(); }
     void deref() const final { RefCounted<CachedCSSImportFetch>::deref(); }
     URL url() const final { return m_resource->url(); }
+    bool isLoading() const final { return m_resource->isLoading(); }
+    bool loadFailedOrCanceled() const final { return m_resource->loadFailedOrCanceled(); }
+    bool needsRevalidation(CachePolicy policy) const final
+    {
+        return m_resource->makeRevalidationDecision(policy) != CachedResource::RevalidationDecision::No;
+    }
     bool isCORSSameOrigin() const final { return m_resource->isCORSSameOrigin(); }
     bool mimeTypeAllowedByNosniff() const final { return m_resource->mimeTypeAllowedByNosniff(); }
     bool errorOccurred() const final { return m_resource->errorOccurred(); }
@@ -70,9 +115,9 @@ public:
     {
         return m_resource->sheetText(strictMIMETypeCheck ? CachedCSSStyleSheet::MIMETypeCheckHint::Strict : CachedCSSStyleSheet::MIMETypeCheckHint::Lax, hasValidMIMEType, hasHTTPStatusOK);
     }
-    bool traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const final
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const final
     {
-        return handler(*m_resource);
+        return handler(*this);
     }
     void start() final
     {

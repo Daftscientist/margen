@@ -272,7 +272,7 @@ bool CSSValueContainingVector::addDerivedHash(Hasher& hasher) const
     return true;
 }
 
-bool CSSValueContainingVector::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool CSSValueContainingVector::customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     for (Ref value : *this) {
         if (value->traverseSubresources(handler))

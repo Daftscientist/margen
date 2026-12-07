@@ -55,7 +55,7 @@ bool CSSBorderImageSourceValue::equals(const CSSBorderImageSourceValue& other) c
     return m_source == other.m_source;
 }
 
-bool CSSBorderImageSourceValue::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool CSSBorderImageSourceValue::customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     return WTF::switchOn(m_source,
         [&](CSS::Keyword::None) {

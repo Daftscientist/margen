@@ -34,8 +34,8 @@ namespace WebCore {
 
 class CSSImportFetch;
 class CSSStyleSheet;
+class CSSResourceSlot;
 class CachedCSSStyleSheet;
-class CachedResource;
 class SecurityOrigin;
 class StyleRuleBase;
 class StyleRuleImport;
@@ -94,7 +94,7 @@ public:
     bool mayDependOnBaseURL() const;
 
     bool traverseRules(NOESCAPE const Function<bool(const StyleRuleBase&)>& handler) const;
-    bool traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const;
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const;
 
     void setIsUserStyleSheet(bool b) { m_isUserStyleSheet = b; }
     bool isUserStyleSheet() const { return m_isUserStyleSheet; }

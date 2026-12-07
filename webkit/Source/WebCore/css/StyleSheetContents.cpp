@@ -24,7 +24,6 @@
 #include "CSSImportRule.h"
 #include "CSSParser.h"
 #include "CachePolicy.h"
-#include "CachedResource.h"
 #include "CommonAtomStrings.h"
 #include "MediaList.h"
 #include "ResourceLoadInfo.h"
@@ -528,7 +527,7 @@ bool StyleSheetContents::hasNestingRules() const
     return *m_hasNestingRulesCache;
 }
 
-bool StyleSheetContents::traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool StyleSheetContents::traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     return traverseRules([&] (const StyleRuleBase& rule) {
         switch (rule.type()) {
@@ -576,18 +575,18 @@ bool StyleSheetContents::traverseSubresources(NOESCAPE const Function<bool(const
 
 bool StyleSheetContents::subresourcesAllowReuse(CachePolicy cachePolicy) const
 {
-    bool hasFailedOrExpiredResources = traverseSubresources([cachePolicy](const CachedResource& resource) {
+    bool hasFailedOrExpiredResources = traverseSubresources([cachePolicy](const CSSResourceSlot& resource) {
         if (resource.loadFailedOrCanceled())
             return true;
         // We can't revalidate subresources individually so don't use reuse the parsed sheet if they need revalidation.
-        return resource.makeRevalidationDecision(cachePolicy) != CachedResource::RevalidationDecision::No;
+        return resource.needsRevalidation(cachePolicy);
     });
     return !hasFailedOrExpiredResources;
 }
 
 bool StyleSheetContents::isLoadingSubresources() const
 {
-    return traverseSubresources([](const CachedResource& resource) {
+    return traverseSubresources([](const CSSResourceSlot& resource) {
         return resource.isLoading();
     });
 }

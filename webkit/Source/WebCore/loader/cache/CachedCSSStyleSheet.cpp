@@ -67,7 +67,13 @@ public:
     {
         return m_sheet.sheetText(strictMIMETypeCheck ? CachedCSSStyleSheet::MIMETypeCheckHint::Strict : CachedCSSStyleSheet::MIMETypeCheckHint::Lax, hasValidMIMEType, hasHTTPStatusOK);
     }
-    bool traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const final { return handler(m_sheet); }
+    bool isLoading() const final { return m_sheet.isLoading(); }
+    bool loadFailedOrCanceled() const final { return m_sheet.loadFailedOrCanceled(); }
+    bool needsRevalidation(CachePolicy policy) const final
+    {
+        return m_sheet.makeRevalidationDecision(policy) != CachedResource::RevalidationDecision::No;
+    }
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const final { return handler(*this); }
     void start() final { RELEASE_ASSERT_NOT_REACHED(); }
     void stop() final { RELEASE_ASSERT_NOT_REACHED(); }
 

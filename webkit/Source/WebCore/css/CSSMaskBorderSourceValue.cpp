@@ -55,7 +55,7 @@ bool CSSMaskBorderSourceValue::equals(const CSSMaskBorderSourceValue& other) con
     return m_source == other.m_source;
 }
 
-bool CSSMaskBorderSourceValue::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool CSSMaskBorderSourceValue::customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     return WTF::switchOn(m_source,
         [&](CSS::Keyword::None) {

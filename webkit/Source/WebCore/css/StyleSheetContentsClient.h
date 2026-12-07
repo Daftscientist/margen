@@ -41,7 +41,6 @@ enum class StyleSheetRejection : uint8_t { StrictMIMEType, Nosniff, CrossOriginM
 
 class CSSImportFetch : public CSSResourceSlot {
 public:
-    virtual URL url() const = 0;
     virtual bool isCORSSameOrigin() const = 0;
     virtual bool mimeTypeAllowedByNosniff() const = 0;
     virtual bool errorOccurred() const = 0;

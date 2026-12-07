@@ -113,7 +113,7 @@ void CSSImageValue::setLoadedResource(RefPtr<CSSResourceSlot>&& loadedResource)
     }
 }
 
-bool CSSImageValue::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool CSSImageValue::customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     if (!m_loadRequested)
         return false;
