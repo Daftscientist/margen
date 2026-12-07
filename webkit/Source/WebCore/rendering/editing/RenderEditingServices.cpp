@@ -3,6 +3,7 @@
 #include "config.h"
 
 #include "DOMLayerRegistry.h"
+#include "Editing.h"
 #include "EditingLayoutQueries.h"
 #include "NodeRendererInlines.h"
 #include "Position.h"
@@ -66,6 +67,8 @@ public:
     Position upstream(const Position& position, EditingBoundaryCrossingRule rule) final { return position.upstream(rule); }
     Position downstream(const Position& position, EditingBoundaryCrossingRule rule) final { return position.downstream(rule); }
     bool isCandidate(const Position& position, AllowUserSelectNone allowUserSelectNone) final { return position.isCandidate(allowUserSelectNone); }
+    Position nextVisuallyDistinctCandidate(const Position& position) final { return WebCore::nextVisuallyDistinctCandidate(position); }
+    Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selection) final { return WebCore::adjustedSelectionStartForStyleComputation(selection); }
     Position canonicalPosition(const Position& position, AllowUserSelectNone allowUserSelectNone) final { return VisiblePosition::canonicalPosition(position, allowUserSelectNone); }
 
     std::optional<std::pair<Position, Position>> expandedRangeEndpoints(const Position& startPosition, const Position& endPosition, const String& unit) final

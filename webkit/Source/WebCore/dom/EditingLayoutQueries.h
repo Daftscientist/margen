@@ -74,6 +74,11 @@ public:
     virtual Position downstream(const Position&, EditingBoundaryCrossingRule) = 0;
     virtual bool isCandidate(const Position&, AllowUserSelectNone) = 0;
     virtual Position canonicalPosition(const Position&, AllowUserSelectNone) = 0;
+    // nextVisuallyDistinctCandidate() of Editing.h with its default (SkipDisplayContents::No): the next position a caret can occupy that
+    // is visually distinct from the given one; null when there is none (and with no layout).
+    virtual Position nextVisuallyDistinctCandidate(const Position&) = 0;
+    // adjustedSelectionStartForStyleComputation() of Editing.h: where the style at the start of a selection is read.
+    virtual Position adjustedSelectionStartForStyleComputation(const VisibleSelection&) = 0;
 
     // The body of VisibleSelection::validate (canonicalisation, granularity expansion, editing boundaries).
     virtual void validateSelection(VisibleSelection&, TextGranularity) = 0;

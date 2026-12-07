@@ -32,6 +32,7 @@
 #include "Position.h"
 #include "SimpleRange.h"
 #include "Text.h"
+#include "VisibleSelection.h"
 #include "IntRect.h"
 #include "RawDataDocumentParser.h"
 #include "SegmentedString.h"
@@ -397,6 +398,8 @@ public:
     Position downstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
     bool isCandidate(const Position&, AllowUserSelectNone) final { return false; }
     Position canonicalPosition(const Position& position, AllowUserSelectNone) final { return position; }
+    Position nextVisuallyDistinctCandidate(const Position&) final { return { }; }
+    Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selection) final { return selection.start(); }
     void validateSelection(VisibleSelection& selection, TextGranularity) final { validateSelectionWithoutLayout(selection); }
     std::optional<std::pair<Position, Position>> expandedRangeEndpoints(const Position& start, const Position& end, const String& unit) final
     {
