@@ -1722,6 +1722,7 @@ rendering/anchors/G4AnchorGeometry.cpp
 rendering/anchors/G4AnchorScrollSnapshots.cpp
 rendering/editing/EditingLayout.cpp @header:RenderStyleGetters
 rendering/editing/FragmentDirectiveGenerator.cpp
+rendering/editing/MarkupVisualAppearance.cpp @header:RenderStyleGetters
 rendering/editing/PositionIteratorLayout.cpp @header:RenderStyleGetters
 rendering/editing/PositionLayout.cpp @header:RenderStyleGetters
 rendering/editing/RenderEditingServices.cpp @no-unify
