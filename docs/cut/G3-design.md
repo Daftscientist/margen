@@ -623,3 +623,34 @@ Per-TU include dependencies that remain in D2 come through shared headers (Docum
 ### D2: evidence
 
 Merged tree (base + G4 P3/P4 + g3-d1 + D2), `scripts/g3-gate.sh --report-only` (D2 baseline on `ba3a0508` in brackets): domtree 439 seams [636], markdom 439 [638], svgdom 163 [163]. Seams whose source symbol is in D2 files: 0 [7 / 7 / 0]; the reduction beyond D2's own seams comes from D1. `g3-dom-includes.py --report-only` over the 17 D2 sources: 395 file/header violations, 104 distinct headers [1558, 303]. `g1-gate.sh`: 225 lower-layer objects, 0 violations [221, 0]. `g2-gate.sh`: includes 17995 violations / 361 headers [17259 / 355]; every header added since the baseline (`dom/PseudoElementIdentifier.h`, `dom/StyleInvalidationClient.h`, `style/StyleRenderFactsProvider.h`, `style/StyleRenderInputs.h`, `style/StyleResolutionSession.h`, `style/StyleAnchorInputs.h`, `rendering/anchors/G4AnchorScrollSnapshots.h`) comes from G4 P3/P4 and D1, none from D2 files. `g1-include-entries.py --check-decisions`: 0 problems. Six-target build plus `margen_g1_plumbing`, `margen_g3_an_plumbing`, `margen_g4_p3_plumbing`, `margen_g4_p4_plumbing`: exit 0. `check-quick.sh`: all plumbing PASS (G1 including D2 DOM services and D1, SV, AN, G4 P3, G4 P4), ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
+
+
+## H1 deviations
+
+Recorded by G3 H1 (branch g3-h1, PR #42; implemented and fix-round by Claude Sonnet 5.5, cross-reviewed by Claude Opus 5.5). H1 moved the input elements, input types, text controls and their shadow parts onto the layer interfaces; its P0b operations are listed in the PR description.
+
+### H1: deviations from the brief
+
+- **Windows-only block of `html/SearchInputType.cpp`** (`#if PLATFORM(WIN)`: `clientPaddingLeft`, `clientPaddingRight`, `hostWindow`). It still downcasts `element()->renderer()` to `RenderSearchField`, a disabled-flag seam: Margen builds with `PLATFORM(WIN)` off, so no gate counts it. The block keeps its own `RenderObjectInlines.h` and `RenderSearchField.h` includes inside the same `#if`, so that configuration still compiles and the default configuration sees no render header. A Windows port moves the three bodies behind the renderer handle (`RenderSearchField::clientPaddingLeft/Right`, `hostWindow`).
+- **Search field results button.** `SearchInputResultsAttributeEnabled` is off in WebKit's defaults and forced off in `Margen/WebKitDefaults.cpp`, so `SearchFieldResultsButtonElement` is never created. Its `CustomStyleKind` is still registered; the plumbing check compares `Style::customStyleResolver(kind)` with the expected body for all nine H1 kinds instead of looking for the element.
+- **`SearchPopupToggle` show branch.** Margen's chrome client is the empty one, whose search popup is disabled (`EmptySearchPopupMenu::enabled()`), so `RenderSearchField::showPopup()` returns before the popup becomes visible. The plumbing check takes the branch (`maxResults() > 0`, with `searchInputResultsAttributeEnabled` on only while the attribute is set) and checks that nothing else changes; the branch has no further observable effect in Margen.
+- **`ComputedStyleFacts::defaultStyle()`** (shared default style, used by `SearchInputType::menuStyle`) stays. H2's `defaultFontCascade()` users switch to `fontCascade(defaultStyle())` when the lead merges H2 (lead decision on PR #42).
+
+### H1: transitional paths left (D15)
+
+Owner D3 (decision O7, `html/ColorInputType.cpp`, unchanged by H1). The eight seams, by line on the branch:
+
+| Line | Seam | Coupling | Replacement already in the tree |
+|---|---|---|---|
+| 165 | `Style::PseudoClassChangeInvalidation` | C1 | dom RAII invalidation scope (as in the other H1 input types) |
+| 222 | `RenderTheme::singleton().createColorWellSwatchSubtree` | C7 | D3: swatch subtree through `FormControlTheme` |
+| 255 | `element()->renderer()` (`isDisabledFormControl() \|\| !renderer()`) | render | `rendererHandle()` |
+| 315 | `element()->renderer()` | render | `rendererHandle()` |
+| 332 | `RenderTheme::singleton().setColorWellSwatchBackground` | C7 | D3: swatch background through `FormControlTheme` |
+| 350 | `element->renderer()` in `elementRectRelativeToRootView` | render | `Element::boundingBoxInRootViewCoordinates` |
+| 353 | `renderer->absoluteBoundingBoxRect()` and `frameView()->contentsToRootView` | render | same (`DocumentLayoutQueries::absoluteBoundingBoxRect` plus the view conversion) |
+| 358 | unguarded `frameView()->rootFrameID()` | render | `DocumentLayoutQueries::rootFrameID` (nullopt without a view; used by TextFieldInputType and BaseDateAndTimeInputType) |
+
+The PR's `g3-gate.sh --report-only` run finds exactly these eight seams in the H1 area, all in `ColorInputType.cpp`.
+
+The Windows-only block above is the other path left.
