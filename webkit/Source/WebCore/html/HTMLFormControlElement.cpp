@@ -31,6 +31,7 @@
 #include "ContainerNodeInlines.h"
 #include "DocumentInteraction.h"
 #include "DocumentQuirks.h"
+#include "DocumentUpdateDriver.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "ElementInlines.h"
@@ -46,7 +47,6 @@
 #include "SelectionRestorationMode.h"
 #include "Settings.h"
 #include "StyleChangeInvalidation.h"
-#include "StyleTreeResolver.h"
 #include "ValidationMessage.h"
 #include <wtf/Ref.h>
 #include <wtf/SetForScope.h>
@@ -208,7 +208,7 @@ void HTMLFormControlElement::didRecalcStyle(OptionSet<Style::Change>)
     // trigger synchronous layout, so it must not be called during style recalc.
     if (renderer()) {
         RefPtr<HTMLFormControlElement> element = this;
-        Style::deprecatedQueuePostResolutionCallback([element] {
+        DOMLayerRegistry::style().updateDriver(document()).deprecatedQueuePostResolutionCallback([element] {
             if (auto* renderer = element->rendererHandle())
                 renderer->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
         });
