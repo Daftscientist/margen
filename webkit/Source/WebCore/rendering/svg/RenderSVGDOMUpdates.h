@@ -25,6 +25,13 @@ public:
     std::optional<FloatPoint> shapePointAtLength(const Element&, float distance) final;
     std::optional<bool> shapeIsPointInFill(const Element&, const FloatPoint&) final;
     std::optional<bool> shapeIsPointInStroke(const Element&, const FloatPoint&) final;
+    FloatRect objectBoundingBox(const Element&) final;
+    FloatRect pathBoundingBox(const Element&) final;
+    std::optional<AffineTransform> layerBasedCTM(const Element&, const Element*, bool) final;
+    bool isHiddenContainer(const Element&) final;
+    bool isFilterPrimitive(const Element&) final;
+    void setNeedsShapeUpdate(Element&) final;
+    void setNeedsTransformUpdate(Element&) final;
     CSSTransformInfo cssTransformInfo(const Element&) final;
     AffineTransform cssTransform(const Element&) final;
     FloatPoint cssTransformOrigin(const Element&) final;

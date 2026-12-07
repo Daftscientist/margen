@@ -368,6 +368,13 @@ public:
     std::optional<FloatPoint> shapePointAtLength(const Element&, float) final { return std::nullopt; }
     std::optional<bool> shapeIsPointInFill(const Element&, const FloatPoint&) final { return std::nullopt; }
     std::optional<bool> shapeIsPointInStroke(const Element&, const FloatPoint&) final { return std::nullopt; }
+    FloatRect objectBoundingBox(const Element&) final { return { }; }
+    FloatRect pathBoundingBox(const Element&) final { return { }; }
+    std::optional<AffineTransform> layerBasedCTM(const Element&, const Element*, bool) final { return std::nullopt; }
+    bool isHiddenContainer(const Element&) final { return false; }
+    bool isFilterPrimitive(const Element&) final { return false; }
+    void setNeedsShapeUpdate(Element&) final { }
+    void setNeedsTransformUpdate(Element&) final { }
     CSSTransformInfo cssTransformInfo(const Element&) final { return { }; }
     AffineTransform cssTransform(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
     FloatPoint cssTransformOrigin(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }

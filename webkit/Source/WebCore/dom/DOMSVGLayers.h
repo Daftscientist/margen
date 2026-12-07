@@ -68,6 +68,15 @@ public:
     virtual std::optional<bool> shapeIsPointInFill(const Element&, const FloatPoint&) = 0;
     virtual std::optional<bool> shapeIsPointInStroke(const Element&, const FloatPoint&) = 0;
 
+    // Geometry and renderer facts used by SVG DOM methods. No renderer answers empty/false/nullopt.
+    virtual FloatRect objectBoundingBox(const Element&) = 0;
+    virtual FloatRect pathBoundingBox(const Element&) = 0;
+    virtual std::optional<AffineTransform> layerBasedCTM(const Element&, const Element* stopAt, bool screenScope) = 0;
+    virtual bool isHiddenContainer(const Element&) = 0;
+    virtual bool isFilterPrimitive(const Element&) = 0;
+    virtual void setNeedsShapeUpdate(Element&) = 0;
+    virtual void setNeedsTransformUpdate(Element&) = 0;
+
     // SVGGraphicsElement::animatedLocalTransform (legacy engine): the CSS transform properties of the renderer's style.
     struct CSSTransformInfo {
         bool hasStyle { false };

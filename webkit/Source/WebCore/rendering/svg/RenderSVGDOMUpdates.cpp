@@ -9,6 +9,7 @@
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
 #include "LegacyRenderSVGImage.h"
+#include "LegacyRenderSVGPath.h"
 #include "LegacyRenderSVGResource.h"
 #include "LegacyRenderSVGResourceFilterPrimitive.h"
 #include "LegacyRenderSVGShape.h"
@@ -26,6 +27,8 @@
 #include "RenderObjectInlines.h"
 #include "RenderSVGHiddenContainer.h"
 #include "RenderSVGImage.h"
+#include "RenderSVGPath.h"
+#include "SVGTransformComputation.h"
 #include "RenderSVGResourceFilter.h"
 #include "RenderSVGResourceFilterPrimitive.h"
 #include "RenderSVGResourceMarker.h"
@@ -226,6 +229,59 @@ std::optional<bool> RenderSVGDOMUpdates::shapeIsPointInStroke(const Element& ele
 
     ASSERT_NOT_REACHED();
     return std::nullopt;
+}
+
+FloatRect RenderSVGDOMUpdates::objectBoundingBox(const Element& element)
+{
+    CheckedPtr renderer = element.renderer();
+    if (!renderer || renderer->isRenderSVGHiddenContainer() || renderer->objectBoundingBoxIsEmpty())
+        return { };
+    return renderer->objectBoundingBox();
+}
+
+FloatRect RenderSVGDOMUpdates::pathBoundingBox(const Element& element)
+{
+    if (CheckedPtr path = dynamicDowncast<RenderSVGPath>(element.renderer()); path && path->hasPath())
+        return path->path().boundingRect();
+    if (CheckedPtr path = dynamicDowncast<LegacyRenderSVGPath>(element.renderer()); path && path->hasPath())
+        return path->path().boundingRect();
+    return { };
+}
+
+std::optional<AffineTransform> RenderSVGDOMUpdates::layerBasedCTM(const Element& element, const Element* stopAt, bool screenScope)
+{
+    CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(element.renderer());
+    if (!renderer)
+        return std::nullopt;
+    auto trackingMode = screenScope ? TransformState::TrackSVGScreenCTMMatrix : TransformState::TrackSVGCTMMatrix;
+    CheckedPtr stopAtRenderer = dynamicDowncast<RenderLayerModelObject>(stopAt ? stopAt->renderer() : nullptr);
+    return SVGTransformComputation(*renderer).computeAccumulatedTransform(stopAtRenderer.get(), trackingMode);
+}
+
+bool RenderSVGDOMUpdates::isHiddenContainer(const Element& element)
+{
+    auto* renderer = element.renderer();
+    return renderer && (renderer->isRenderSVGHiddenContainer() || renderer->isLegacyRenderSVGHiddenContainer());
+}
+
+bool RenderSVGDOMUpdates::isFilterPrimitive(const Element& element)
+{
+    auto* renderer = element.renderer();
+    return renderer && renderer->isRenderOrLegacyRenderSVGResourceFilterPrimitive();
+}
+
+void RenderSVGDOMUpdates::setNeedsShapeUpdate(Element& element)
+{
+    if (auto* path = dynamicDowncast<RenderSVGPath>(element.renderer()))
+        path->setNeedsShapeUpdate();
+    if (auto* path = dynamicDowncast<LegacyRenderSVGPath>(element.renderer()))
+        path->setNeedsShapeUpdate();
+}
+
+void RenderSVGDOMUpdates::setNeedsTransformUpdate(Element& element)
+{
+    if (CheckedPtr renderer = element.renderer())
+        renderer->setNeedsTransformUpdate();
 }
 
 DOMSVGRenderLayer::CSSTransformInfo RenderSVGDOMUpdates::cssTransformInfo(const Element& element)
