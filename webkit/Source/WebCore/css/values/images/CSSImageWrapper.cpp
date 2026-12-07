@@ -26,7 +26,6 @@
 #include "config.h"
 #include "CSSImageWrapper.h"
 
-#include "DeprecatedCSSOMValue.h"
 
 namespace WebCore {
 namespace CSS {
@@ -40,10 +39,6 @@ auto CSSValueChildrenVisitor<ImageWrapper>::operator()(NOESCAPE const Function<I
 
 // MARK: - DeprecatedCSSOMValue Creation
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<ImageWrapper>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const ImageWrapper& value)
-{
-    return protect(value.value)->createDeprecatedCSSOMWrapper(owner);
-}
 
 // MARK: - Serialization
 

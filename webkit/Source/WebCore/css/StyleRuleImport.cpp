@@ -22,7 +22,6 @@
 #include "config.h"
 #include "StyleRuleImport.h"
 
-#include "MediaList.h"
 #include "MediaQueryParserContext.h"
 #include "StyleSheetContents.h"
 #include <wtf/StdLibExtras.h>

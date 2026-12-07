@@ -262,6 +262,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSValueList.h
     css/CSSValuePair.h
     css/CSSValuePool.h
+    css/CSSValueVisitDerived.h
     css/CSSVariableData.h
     css/CSSWideKeyword.h
     css/ComputedStyleDependencies.h
@@ -276,8 +277,15 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/ShorthandSerializer.h
     css/StyleProperties.h
     css/StylePropertiesInlines.h
+    css/SelectorComponentLimit.h
     css/StyleRule.h
+    css/StyleRuleCounterStyle.h
+    css/StyleRuleKeyframe.h
+    css/StyleRuleKeyframes.h
+    css/StyleRulePositionTry.h
+    css/StyleRuleViewTransition.h
     css/StyleRuleImport.h
+    css/StyleRuleVisitDerived.h
     css/StyleRuleType.h
     dom/cssom/StyleSheet.h
     css/StyleSheetContents.h

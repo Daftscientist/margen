@@ -5,6 +5,8 @@
 # the "# style-only:" files below. scripts/g2-model-includes.py derives that set from the directories and fails if this list differs from it.
 # Reclassified by R: CSSMarkup and CSSCounterStyleDescriptors are model (the draft regex had taken them for CSSOM).
 # Mixed files (query features, CSSToLengthConversionData, image values) stay listed; their packages split them.
+# style-only: style/values/grid/StyleGridPositionsResolver.cpp (resolves grid positions against a RenderGrid and its subgrid ancestors)
+# style-only: style/values/grid/StyleGridPositionsResolver.h (resolves grid positions against a RenderGrid and its subgrid ancestors)
 css/CSSAppleColorFilterValue.cpp
 css/CSSAppleColorFilterValue.h
 css/CSSAttrValue.cpp
@@ -404,8 +406,6 @@ css/values/CSSSerializationContext.cpp
 css/values/CSSSerializationContext.h
 css/values/CSSValueAggregates.h
 css/values/CSSValueConcepts.h
-css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp
-css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.h
 css/values/CSSValueTypes.cpp
 css/values/CSSValueTypes.h
 css/values/backgrounds/CSSBorderImage.cpp
@@ -560,7 +560,6 @@ css/values/primitives/CSSPrimitiveNumericTypes+Canonicalization.cpp
 css/values/primitives/CSSPrimitiveNumericTypes+Canonicalization.h
 css/values/primitives/CSSPrimitiveNumericTypes+ComputedStyleDependencies.cpp
 css/values/primitives/CSSPrimitiveNumericTypes+ComputedStyleDependencies.h
-css/values/primitives/CSSPrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h
 css/values/primitives/CSSPrimitiveNumericTypes+EvaluateCalc.h
 css/values/primitives/CSSPrimitiveNumericTypes+Logging.h
 css/values/primitives/CSSPrimitiveNumericTypes+Serialization.cpp
@@ -839,8 +838,6 @@ style/values/grid/StyleGridOrderedNamedLinesMap.h
 style/values/grid/StyleGridPosition.cpp
 style/values/grid/StyleGridPosition.h
 style/values/grid/StyleGridPositionSide.h
-style/values/grid/StyleGridPositionsResolver.cpp
-style/values/grid/StyleGridPositionsResolver.h
 style/values/grid/StyleGridTemplateAreas.h
 style/values/grid/StyleGridTemplateList.cpp
 style/values/grid/StyleGridTemplateList.h
@@ -1428,7 +1425,7 @@ css/values/shapes/path-data/SVGPathUtilities.h
 # style-only: style/calc/StyleCalculationTree+Conversion.cpp (style resolution or runtime image operation)
 # style-only: style/calc/StyleCalculationTree+Conversion.h (style resolution or runtime image operation)
 # style-only: style/values/StyleValueTypes+CSSValueConversion.h (computed-style conversion helper)
-# style-only: style/values/StyleValueTypes+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: dom/cssom/deprecated-cssom/StyleValueTypes+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
 # style-only: style/values/align/StyleAlignSelf.cpp (computed-style conversion only)
 # style-only: style/values/align/StyleJustifySelf.cpp (computed-style conversion only)
 # style-only: style/values/anchor-position/StylePositionAnchor.cpp (computed-style conversion only)
@@ -1471,10 +1468,10 @@ css/values/shapes/path-data/SVGPathUtilities.h
 # style-only: style/values/primitives/StyleKeyword+CSSValueConversion.h (computed-style conversion helper)
 # style-only: style/values/primitives/StyleLengthResolution.cpp (style resolution or runtime image operation)
 # style-only: style/values/primitives/StyleLengthResolution.h (style resolution or runtime image operation)
-# style-only: style/values/primitives/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: dom/cssom/deprecated-cssom/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
 # style-only: style/values/primitives/StylePrimitiveNumericOrKeyword+CSSValueConversion.h (computed-style conversion helper)
 # style-only: style/values/primitives/StylePrimitiveNumericTypes+CSSValueConversion.h (computed-style conversion helper)
-# style-only: style/values/primitives/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
+# style-only: dom/cssom/deprecated-cssom/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h (computed-style conversion helper)
 # style-only: style/values/primitives/StyleRatio.cpp (computed-style conversion only)
 # style-only: style/values/scroll-animations/StyleViewTimelineInsetItem.cpp (computed-style conversion only)
 # style-only: style/values/scroll-snap/StyleScrollSnapAlign.cpp (computed-style conversion only)
@@ -1511,3 +1508,16 @@ style/values/motion/MotionPathData.h
 style/values/shapes/PathOperation.cpp
 style/values/shapes/PathOperation.h
 style/values/motion/TransformOperationData.h
+css/SelectorComponentLimit.h
+css/CSSValueVisitDerived.h
+css/StyleRuleVisitDerived.h
+css/StyleRuleCounterStyle.h
+css/StyleRuleCounterStyle.cpp
+css/StyleRuleKeyframe.h
+css/StyleRuleKeyframe.cpp
+css/StyleRuleKeyframes.h
+css/StyleRuleKeyframes.cpp
+css/StyleRulePositionTry.h
+css/StyleRulePositionTry.cpp
+css/StyleRuleViewTransition.h
+css/StyleRuleViewTransition.cpp

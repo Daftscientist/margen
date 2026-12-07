@@ -42,17 +42,7 @@
 
 namespace WebCore {
 
-StyleRuleCounterStyle::StyleRuleCounterStyle(const AtomString& name, CSSCounterStyleDescriptors&& descriptors)
-    : StyleRuleBase(StyleRuleType::CounterStyle)
-    , m_name(name)
-    , m_descriptors(WTF::move(descriptors))
-{
-}
 
-Ref<StyleRuleCounterStyle> StyleRuleCounterStyle::create(const AtomString& name, CSSCounterStyleDescriptors&& descriptors)
-{
-    return adoptRef(*new StyleRuleCounterStyle(name, WTF::move(descriptors)));
-}
 
 CSSCounterStyleDescriptors::System toCounterStyleSystemEnum(const CSSValue* system)
 {
@@ -104,7 +94,6 @@ CSSCounterStyleDescriptors::System toCounterStyleSystemEnum(const CSSValue* syst
     }
 }
 
-StyleRuleCounterStyle::~StyleRuleCounterStyle() = default;
 
 Ref<CSSCounterStyleRule> CSSCounterStyleRule::create(StyleRuleCounterStyle& rule, CSSStyleSheet* sheet)
 {

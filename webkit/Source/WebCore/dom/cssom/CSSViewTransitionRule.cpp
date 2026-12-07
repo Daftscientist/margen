@@ -41,49 +41,6 @@
 
 namespace WebCore {
 
-static std::optional<ViewTransitionNavigation> NODELETE toViewTransitionNavigationEnum(RefPtr<CSSValue> navigation)
-{
-    RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(navigation);
-    if (!keywordValue)
-        return std::nullopt;
-
-    if (keywordValue->valueID() == CSSValueAuto)
-        return ViewTransitionNavigation::Auto;
-    return ViewTransitionNavigation::None;
-}
-
-StyleRuleViewTransition::StyleRuleViewTransition(Ref<StyleProperties>&& properties)
-    : StyleRuleBase(StyleRuleType::ViewTransition)
-{
-    m_navigation = toViewTransitionNavigationEnum(properties->getPropertyCSSValue(CSSPropertyNavigation));
-
-    if (auto value = properties->getPropertyCSSValue(CSSPropertyTypes)) {
-        m_explicitlySetTypes = true;
-
-        auto processSingleValue = [&](const CSSValue& currentValue) {
-            if (RefPtr customIdentValue = dynamicDowncast<CSSCustomIdentValue>(currentValue)) {
-                // ident() is invalid in descriptors (https://github.com/w3c/csswg-drafts/issues/12219),
-                // so only plain identifiers apply.
-                if (auto* resolved = std::get_if<AtomString>(&customIdentValue->customIdent().value))
-                    m_types.append(*resolved);
-            }
-        };
-        if (auto* list = dynamicDowncast<CSSValueList>(*value)) {
-            for (Ref currentValue : *list)
-                processSingleValue(currentValue);
-        } else
-            processSingleValue(*value);
-    } else
-        m_explicitlySetTypes = false;
-}
-
-Ref<StyleRuleViewTransition> StyleRuleViewTransition::create(Ref<StyleProperties>&& properties)
-{
-    return adoptRef(*new StyleRuleViewTransition(WTF::move(properties)));
-}
-
-StyleRuleViewTransition::~StyleRuleViewTransition() = default;
-
 Ref<CSSViewTransitionRule> CSSViewTransitionRule::create(StyleRuleViewTransition& rule, CSSStyleSheet* sheet)
 {
     return adoptRef(*new CSSViewTransitionRule(rule, sheet));

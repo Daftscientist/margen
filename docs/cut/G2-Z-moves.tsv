@@ -13,3 +13,9 @@ dom/SecurityOriginData.h	platform/network/SecurityOriginData.h
 rendering/PathOperation.h	style/values/shapes/PathOperation.h
 rendering/PathOperation.cpp	style/values/shapes/PathOperation.cpp
 rendering/TransformOperationData.h	style/values/motion/TransformOperationData.h
+css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.h	dom/cssom/deprecated-cssom/CSSValueTypes+DeprecatedCSSOMValueCreation.h
+css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp	dom/cssom/deprecated-cssom/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp
+css/values/primitives/CSSPrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h	dom/cssom/deprecated-cssom/CSSPrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h
+style/values/StyleValueTypes+DeprecatedCSSOMValueCreation.h	dom/cssom/deprecated-cssom/StyleValueTypes+DeprecatedCSSOMValueCreation.h
+style/values/primitives/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h	dom/cssom/deprecated-cssom/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h
+style/values/primitives/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h	dom/cssom/deprecated-cssom/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h

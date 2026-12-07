@@ -37,69 +37,15 @@
 
 namespace WebCore {
 
-StyleRuleKeyframes::StyleRuleKeyframes(const AtomString& name)
-    : StyleRuleBase(StyleRuleType::Keyframes)
-    , m_name(name)
-{
-}
 
-StyleRuleKeyframes::StyleRuleKeyframes(const StyleRuleKeyframes& o)
-    : StyleRuleBase(o)
-    , m_keyframes(o.keyframes())
-    , m_name(o.m_name)
-{
-}
 
-Ref<StyleRuleKeyframes> StyleRuleKeyframes::create(const AtomString& name)
-{
-    return adoptRef(*new StyleRuleKeyframes(name));
-}
 
-StyleRuleKeyframes::~StyleRuleKeyframes() = default;
 
-const Vector<Ref<StyleRuleKeyframe>>& StyleRuleKeyframes::keyframes() const
-{
-    return m_keyframes;
-}
 
-void StyleRuleKeyframes::parserAppendKeyframe(RefPtr<StyleRuleKeyframe>&& keyframe)
-{
-    if (!keyframe)
-        return;
-    m_keyframes.append(keyframe.releaseNonNull());
-}
 
-void StyleRuleKeyframes::wrapperAppendKeyframe(Ref<StyleRuleKeyframe>&& keyframe)
-{
-    m_keyframes.append(WTF::move(keyframe));
-}
 
-void StyleRuleKeyframes::wrapperRemoveKeyframe(unsigned index)
-{
-    m_keyframes.removeAt(index);
-}
 
-std::optional<size_t> StyleRuleKeyframes::findKeyframeIndex(const String& key) const
-{
-    auto keys = CSSPropertyParserHelpers::parseKeyframeKeyList(key, strictCSSParserContext());
-    if (keys.isEmpty())
-        return std::nullopt;
 
-    auto convertedKeys = keys.map([](auto& pair) -> StyleRuleKeyframe::Key {
-        return { pair.first, pair.second };
-    });
-
-    for (auto i = m_keyframes.size(); i--; ) {
-        if (m_keyframes[i]->keys() == convertedKeys)
-            return i;
-    }
-    return std::nullopt;
-}
-
-void StyleRuleKeyframes::shrinkToFit()
-{
-    m_keyframes.shrinkToFit();
-}
 
 CSSKeyframesRule::CSSKeyframesRule(StyleRuleKeyframes& keyframesRule, CSSStyleSheet* parent)
     : CSSRule(parent)

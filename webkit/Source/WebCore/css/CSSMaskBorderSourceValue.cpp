@@ -28,7 +28,6 @@
 #include "CSSMaskBorderSourceValue.h"
 
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 
 namespace WebCore {
 
@@ -72,9 +71,5 @@ IterationStatus CSSMaskBorderSourceValue::customVisitChildren(NOESCAPE const Fun
     return CSS::visitCSSValueChildren(function, m_source);
 }
 
-Ref<DeprecatedCSSOMValue> CSSMaskBorderSourceValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_source);
-}
 
 } // namespace WebCore

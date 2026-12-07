@@ -27,7 +27,6 @@
 #include "CSSQuotesValue.h"
 
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 
 namespace WebCore {
 
@@ -54,9 +53,5 @@ bool CSSQuotesValue::equals(const CSSQuotesValue& other) const
     return m_quotes == other.m_quotes;
 }
 
-Ref<DeprecatedCSSOMValue> CSSQuotesValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_quotes);
-}
 
 } // namespace WebCore

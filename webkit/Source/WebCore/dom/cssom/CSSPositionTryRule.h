@@ -29,30 +29,13 @@
 #include "StyleProperties.h"
 #include "StylePropertiesInlines.h"
 #include "StyleRule.h"
+#include "StyleRulePositionTry.h"
 #include <wtf/TypeCasts.h>
 
 namespace WebCore {
 
 class CSSPositionTryDescriptors;
 
-class StyleRulePositionTry final : public StyleRuleBase {
-public:
-    static Ref<StyleRulePositionTry> NODELETE create(AtomString&& name, Ref<StyleProperties>&&);
-
-    Ref<StyleRulePositionTry> copy() const { return adoptRef(*new StyleRulePositionTry(*this)); }
-
-    AtomString name() const { return m_name; }
-
-    StyleProperties& properties() const { return m_properties; }
-    MutableStyleProperties& mutableProperties();
-
-private:
-    explicit StyleRulePositionTry(AtomString&& name, Ref<StyleProperties>&&);
-    StyleRulePositionTry(const StyleRulePositionTry&);
-
-    AtomString m_name;
-    Ref<StyleProperties> m_properties;
-};
 
 class CSSPositionTryRule final : public CSSRule {
 public:
@@ -78,9 +61,6 @@ private:
 
 } // namespace WebCore
 
-SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::StyleRulePositionTry)
-static bool isType(const WebCore::StyleRuleBase& rule) { return rule.isPositionTryRule(); }
-SPECIALIZE_TYPE_TRAITS_END()
 
 SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::CSSPositionTryRule)
 static bool isType(const WebCore::CSSRule& rule) { return rule.styleRuleType() == WebCore::StyleRuleType::PositionTry; }

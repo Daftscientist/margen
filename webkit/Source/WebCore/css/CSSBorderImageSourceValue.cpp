@@ -28,7 +28,6 @@
 #include "CSSBorderImageSourceValue.h"
 
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 
 namespace WebCore {
 
@@ -72,9 +71,5 @@ IterationStatus CSSBorderImageSourceValue::customVisitChildren(NOESCAPE const Fu
     return CSS::visitCSSValueChildren(function, m_source);
 }
 
-Ref<DeprecatedCSSOMValue> CSSBorderImageSourceValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_source);
-}
 
 } // namespace WebCore

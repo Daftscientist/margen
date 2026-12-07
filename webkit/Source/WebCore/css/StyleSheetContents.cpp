@@ -21,13 +21,11 @@
 #include "config.h"
 #include "StyleSheetContents.h"
 
-#include "CSSImportRule.h"
 #include "CSSParser.h"
 #include "CachePolicy.h"
 #include "CommonAtomStrings.h"
-#include "MediaList.h"
 #include "ResourceLoadInfo.h"
-#include "RuleData.h"
+#include "SelectorComponentLimit.h"
 #include "StyleProperties.h"
 #include "StyleRule.h"
 #include "StyleRuleImport.h"
@@ -174,13 +172,13 @@ void StyleSheetContents::parserAppendRule(Ref<StyleRuleBase>&& rule)
     // NOTE: The selector list has to fit into RuleData. <http://webkit.org/b/118369>
     // We don't support nested rules with too many selectors
     if (auto* styleRuleWithNesting = dynamicDowncast<StyleRuleWithNesting>(rule.get())) {
-        if (styleRuleWithNesting->originalSelectorList().componentCount() > Style::RuleData::maximumSelectorComponentCount)
+        if (styleRuleWithNesting->originalSelectorList().componentCount() > maximumSelectorComponentCountPerStyleRule)
             return;
     }
 
-    if (auto* styleRule = dynamicDowncast<StyleRule>(rule.get()); styleRule && styleRule->selectorList().componentCount() > Style::RuleData::maximumSelectorComponentCount) {
+    if (auto* styleRule = dynamicDowncast<StyleRule>(rule.get()); styleRule && styleRule->selectorList().componentCount() > maximumSelectorComponentCountPerStyleRule) {
         // If we're adding a rule with a huge number of selectors, split it up into multiple rules
-        m_childRules.appendVector(styleRule->splitIntoMultipleRulesWithMaximumSelectorComponentCount(Style::RuleData::maximumSelectorComponentCount));
+        m_childRules.appendVector(styleRule->splitIntoMultipleRulesWithMaximumSelectorComponentCount(maximumSelectorComponentCountPerStyleRule));
         return;
     }
 
@@ -322,11 +320,11 @@ bool StyleSheetContents::wrapperInsertRule(Ref<StyleRuleBase>&& rule, unsigned i
 
     // If the number of selectors would overflow RuleData, we drop the operation.
     if (auto* styleRuleWithNesting = dynamicDowncast<StyleRuleWithNesting>(rule.get())) {
-        if (styleRuleWithNesting->originalSelectorList().componentCount() > Style::RuleData::maximumSelectorComponentCount)
+        if (styleRuleWithNesting->originalSelectorList().componentCount() > maximumSelectorComponentCountPerStyleRule)
             return false;
     }
     if (auto* styleRule = dynamicDowncast<StyleRule>(rule.get())) {
-        if (styleRule->selectorList().componentCount() > Style::RuleData::maximumSelectorComponentCount)
+        if (styleRule->selectorList().componentCount() > maximumSelectorComponentCountPerStyleRule)
             return false;
     }
 
