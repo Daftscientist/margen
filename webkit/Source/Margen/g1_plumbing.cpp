@@ -57,6 +57,9 @@
 #include "DOMRectList.h"
 #include "DocumentLayoutQueries.h"
 #include "DocumentExtension.h"
+#include "RenderImage.h"
+#include "RenderImageResource.h"
+#include "StyleCustomStyleResolvers+TextControls.h"
 #include <WebCore/DocumentUpdateDriver.h>
 #include "StyleDocumentExtension.h"
 #include "RenderDocumentExtension.h"
@@ -1089,6 +1092,8 @@ static void checkInputElementsLayer(Margen::Engine& engine)
         <input id="tel" type="tel"><input id="number" type="number" value="3"><input id="search" type="search" value="q">
         <input id="button" type="button" value="b"><input id="submit" type="submit"><input id="reset" type="reset">
         <input id="file" type="file"><input id="image" type="image" alt="alt text" width="20" height="10">
+        <input id="imgsrc" type="image" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=" width="20" height="10">
+        <input id="sres" type="search">
         <input id="range" type="range" min="0" max="10" value="5" style="width:200px">
         <input id="vrange" type="range" style="-webkit-appearance: slider-vertical; width: 20px; height: 100px">
         <input id="checkbox" type="checkbox"><input id="indet" type="checkbox"><input id="radio" type="radio">
@@ -1260,15 +1265,89 @@ static void checkInputElementsLayer(Margen::Engine& engine)
         CHECK(search.maxResults() <= 0);
         handle->elementStateDidChange(ElementRendererUpdate::SearchPopupToggle);
         CHECK(!downcast<RenderSearchField>(*search.renderer()).popupIsVisible());
+        // SearchPopupToggle with a results attribute takes the show branch (maxResults() > 0). The attribute is parsed only while
+        // searchInputResultsAttributeEnabled is on (off in Margen), so the setting is on just for this attribute. Margen's chrome client
+        // is the empty one, whose search popup is disabled, so RenderSearchField::showPopup() returns before it becomes visible.
+        auto& resultsSearch = input("sres");
+        CHECK(resultsSearch.maxResults() <= 0);
+        document->page()->settings().setSearchInputResultsAttributeEnabled(true);
+        resultsSearch.setAttributeWithoutSynchronization(HTMLNames::resultsAttr, "5"_s);
+        document->page()->settings().setSearchInputResultsAttributeEnabled(false);
+        CHECK(resultsSearch.maxResults() == 5);
+        auto* resultsHandle = resultsSearch.rendererHandle();
+        CHECK(resultsHandle && resultsHandle->isSearchFieldRenderer());
+        resultsHandle->elementStateDidChange(ElementRendererUpdate::SearchPopupToggle);
+        CHECK(!downcast<RenderSearchField>(*resultsSearch.renderer()).popupIsVisible());
         // The other renderers ignore the search operations.
         auto* textHandle = element("text").rendererHandle();
         CHECK(textHandle && !textHandle->isSearchFieldRenderer());
         textHandle->elementStateDidChange(ElementRendererUpdate::CancelButtonVisibility);
         textHandle->elementStateDidChange(ElementRendererUpdate::SearchPopupToggle);
         textHandle->updateSearchPopup(nullAtom(), { });
-        // UpdateFromElement reaches RenderObject::updateFromElement() of every class.
+        // UpdateFromElement reaches RenderObject::updateFromElement() of every class (the base default is empty, so a class whose
+        // override is not reached by the notification shows no effect; the two checks below fail on an empty RenderObject default).
         for (auto* id : { "text", "search", "button", "file", "image", "range", "checkbox", "area" })
             element(id).rendererHandle()->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
+        // RenderSearchField::updateFromElement() applies the cancel button visibility of the current value.
+        CHECK(!search.setValue(emptyString()).hasException());
+        page->layout();
+        CHECK(cancel->renderStyle()->usedVisibility() == Visibility::Hidden);
+        CHECK(!search.setValue("third"_s).hasException());
+        CHECK(cancel->renderStyle()->usedVisibility() == Visibility::Hidden);
+        handle->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
+        CHECK(cancel->renderStyle()->usedVisibility() == Visibility::Visible);
+    }
+    {
+        // HTMLInputElement::setCanReceiveDroppedFiles() -> UpdateFromElement -> RenderFileUploadControl::updateFromElement()
+        // activates and deactivates the upload button (the input in the file input's user agent shadow root).
+        auto& file = input("file");
+        Element* uploadButton = nullptr;
+        shadowParts(file, [&](Element& part) {
+            if (is<HTMLInputElement>(part))
+                uploadButton = &part;
+        });
+        CHECK(uploadButton && !uploadButton->active() && !file.canReceiveDroppedFiles());
+        file.setCanReceiveDroppedFiles(true);
+        CHECK(file.canReceiveDroppedFiles() && uploadButton->active());
+        file.setCanReceiveDroppedFiles(false);
+        CHECK(!uploadButton->active());
+    }
+    {
+        // Image input operations through the handle: alt text (ImageInputType::attributeChanged) and the image resource (attach()).
+        auto& image = input("image");
+        auto& renderImage = downcast<RenderImage>(*image.renderer());
+        CHECK(renderImage.altText() != "changed alt"_s);
+        image.setAttributeWithoutSynchronization(HTMLNames::altAttr, "changed alt"_s);
+        CHECK(renderImage.altText() == "changed alt"_s);
+
+        auto& withSource = input("imgsrc");
+        auto& sourceRenderer = downcast<RenderImage>(*withSource.renderer());
+        auto* cached = sourceRenderer.imageResource().cachedImage();
+        CHECK(cached); // ImageInputType::attach() gave the render image the loader's image
+        auto* sourceHandle = withSource.rendererHandle();
+        CHECK(sourceHandle);
+        sourceHandle->attachImageInputResource(nullptr);
+        CHECK(!sourceRenderer.imageResource().cachedImage());
+        sourceHandle->attachImageInputResource(cached);
+        CHECK(sourceRenderer.imageResource().cachedImage() == cached);
+        // Other renderers ignore the image operations.
+        auto* textHandle = element("text").rendererHandle();
+        textHandle->imageInputAltTextDidChange();
+        textHandle->attachImageInputResource(cached);
+    }
+    {
+        // C3: every H1 custom-style kind is registered with the body the element's virtual used to be (the results button
+        // kind too, although its element is never created while searchInputResultsAttribute is off).
+        CHECK(!Style::customStyleResolver(CustomStyleKind::None));
+        CHECK(Style::customStyleResolver(CustomStyleKind::TextControlInnerContainer) == Style::resolveTextControlInnerContainerStyle);
+        CHECK(Style::customStyleResolver(CustomStyleKind::TextControlInnerElement) == Style::resolveTextControlInnerElementStyle);
+        CHECK(Style::customStyleResolver(CustomStyleKind::TextControlInnerTextElement) == Style::resolveTextControlInnerTextElementStyle);
+        CHECK(Style::customStyleResolver(CustomStyleKind::TextControlPlaceholderElement) == Style::resolveTextControlPlaceholderElementStyle);
+        CHECK(Style::customStyleResolver(CustomStyleKind::SearchFieldResultsButtonElement) == Style::resolveSearchFieldResultsButtonElementStyle);
+        CHECK(Style::customStyleResolver(CustomStyleKind::SearchFieldCancelButtonElement) == Style::resolveSearchFieldCancelButtonElementStyle);
+        CHECK(Style::customStyleResolver(CustomStyleKind::SliderThumbElement) == Style::resolveSliderThumbElementStyle);
+        CHECK(Style::customStyleResolver(CustomStyleKind::DataListButtonElement) == Style::resolveDataListButtonElementStyle);
+        CHECK(Style::customStyleResolver(CustomStyleKind::DateTimeFieldElement) == Style::resolveDateTimeFieldElementStyle);
     }
     {
         // Date and time fields: custom style kind and the minimum inline size measured from the field's samples.
