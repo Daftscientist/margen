@@ -30,7 +30,6 @@
 
 #pragma once
 
-#include "AnchorPositionEvaluator.h"
 #include "CSSCalcSymbolTable.h"
 #include "CSSFontFaceSrcValue.h"
 #include "CSSKeywordValueInlines.h"
@@ -42,7 +41,6 @@
 #include "RenderStyleConstants.h"
 #include "ScrollAxis.h"
 #include "ScrollTypes.h"
-#include "StyleBuilderState.h"
 #include "StyleContain.h"
 #include "StyleContainerType.h"
 #include "StyleDisplay.h"

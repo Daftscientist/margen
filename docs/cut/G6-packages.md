@@ -87,7 +87,7 @@ sk_sp<SkColorSpace> skiaColorSpace(const DestinationColorSpace&);   // skia/Colo
 
 ## P2 — Geometry and transform conversions; `CompositeOperation.h`
 
-**Own:** `platform/graphics/{IntRect.h, FloatRect.h, FloatRoundedRect.h}` (their Skia sections), `platform/graphics/transforms/{AffineTransform.h, TransformationMatrix.h}` (Skia sections and the include), `platform/graphics/skia/{FloatRectSkia.cpp, IntRectSkia.cpp, FloatRoundedRectSkia.cpp, TransformationMatrixSkia.cpp}`, and the move `animation/CompositeOperation.h` → `platform/graphics/CompositeOperation.h`, with its `Headers.cmake` line (lead-approved, G6-O6).
+**Own:** `platform/graphics/{IntRect.h, FloatRect.h, FloatRoundedRect.h}` (their Skia sections), `platform/graphics/transforms/{AffineTransform.h, TransformationMatrix.h}` (Skia sections and the include), `platform/graphics/skia/{FloatRectSkia.cpp, IntRectSkia.cpp, FloatRoundedRectSkia.cpp, TransformationMatrixSkia.cpp}`, and the move `platform/animation/CompositeOperation.h` → `platform/graphics/CompositeOperation.h`, with its `Headers.cmake` line (lead-approved, G6-O6).
 
 **Implement:** S11. Each `USE(SKIA)` conversion member (`operator SkRect`, `FloatRect(const SkRect&)`, `operator SkIRect`, `operator SkRRect`, `operator SkMatrix`, `operator SkM44`, …) becomes a `SkiaConversions.h` function. Their bodies move from the four `*Skia.cpp` files into `SkiaConversions.cpp` as a P0b commit, or those TUs keep them; decide by what keeps `Sources.txt` unchanged. Migrate every caller in files no other package owns: `skia/PathSkia.cpp` belongs to P3 and `skia/GraphicsContextSkia.cpp` to P8, so leave those on the forwarders. Do the `CompositeOperation.h` move in a separate commit that is only `git mv` plus the Headers.cmake line, followed by a fresh configure.
 
@@ -264,7 +264,7 @@ Classification is by manifest (`docs/cut/G6-paint-sources.txt`), as G2 D1 does. 
 | `rendering/**` (TextPainter, EllipsisBoxPainter, RenderListMarker, RenderImage, RenderListBox, RenderFileUploadControl, RenderLayerBacking call `context.drawText`; GlyphDisplayListCache names `DrawTextBlob`; RenderSVGResourceMasker and LayoutShape call `ImageBuffer::create`; RenderLayerCompositor/Backing call `GraphicsLayer::create`) | none before Z: signatures stay (D7). Z1 adds `#include <WebCore/FontCascade.h>` where needed | **G5** | G5 must not rely on `GraphicsContext.h` pulling in `FontCascade.h`: include it explicitly when editing a file. Z1's file list is agreed with G5 |
 | `rendering/CSSFilterRenderer.*`, `svg/graphics/filters/SVGFilterRenderer.*` | read only (they build filter graphs from style/SVG) | G5 / G3 | P9 keeps the `FilterEffect` construction API unchanged |
 | `svg/SVGPreserveAspectRatioValue.{h,cpp}` | P9 splits the platform value out | **G3** (svg) | the lead decides the owner at P9 start; the alternative is that P9 adds `PreserveAspectRatio` and G3 rebases `SVGPreserveAspectRatioValue` onto it |
-| `animation/CompositeOperation.h` | P2 `git mv` to `platform/graphics/` | G4 (animation/style) | same basename; includers unchanged; only `Headers.cmake` changes |
+| `platform/animation/CompositeOperation.h` | P2 `git mv` to `platform/graphics/` | G4 (animation/style) | same basename; includers unchanged; only `Headers.cmake` changes |
 | `style/values/images/kinds/StyleFilterImage.cpp` (`ImageBuffer::create`) | none (signature stable) | G4, G2 P3 | — |
 | `page/Page.cpp`, `page/MemoryRelease.cpp`, `page/skia/MemoryReleaseSkia.cpp`, `page/DebugPageOverlays.cpp`, `page/scrolling/coordinated/ScrollerCoordinated.cpp` | none (downward users of pixpaint/GPU) | G7 | none needed |
 | `platform/graphics/Image.{h,cpp}` | Z1 (S17) | **G1 Z-C** (now) | Z1 waits for Z-C |
@@ -283,5 +283,5 @@ LEAD DECISIONS ON THE G6 DESIGN (2026-12-01; binding; no reply needed):
 - O3: G6 also extracts textshape and imgcodec. Nothing is deferred.
 - O4: margen-skia is CPU-only by default, with a gpu feature.
 - O5: install the Skia backend at process init AND from a static initializer, and make the install idempotent (a second install is a no-op; assert that it is the same backend).
-- O6: P0's Sources.txt and Headers.cmake lines and P2's git mv of animation/CompositeOperation.h are approved.
+- O6: P0's Sources.txt and Headers.cmake lines and P2's git mv of platform/animation/CompositeOperation.h are approved.
 - P9: G6 P9 owns svg/SVGPreserveAspectRatioValue.*. G3 must not touch it.

@@ -58,8 +58,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/LayoutType.h
     rendering/CompositingTriggerFlags.h
     dom/InvalidateContentEventRegionsReason.h
-    dom/NewFrameOpenerPolicy.h
-    dom/FrameLoadState.h
+    platform/network/NewFrameOpenerPolicy.h
+    platform/network/FrameLoadState.h
     css/ImageLoadingTypes.h
     css/ClearPreloadsMode.h
     css/CachedResourceType.h
@@ -181,7 +181,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/AnimationTimelinesController.h
     animation/BasicEffectTiming.h
     animation/CSSAnimation.h
-    animation/CompositeOperation.h
+    platform/animation/CompositeOperation.h
     animation/CompositeOperationOrAuto.h
     animation/ComputedEffectTiming.h
     animation/CustomAnimationOptions.h
@@ -190,7 +190,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/EffectTiming.h
     animation/FillMode.h
     animation/FrameRateAligner.h
-    animation/IterationCompositeOperation.h
+    platform/animation/IterationCompositeOperation.h
     animation/KeyframeAnimationOptions.h
     animation/KeyframeEffect.h
     animation/KeyframeEffectOptions.h
@@ -199,7 +199,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/OptionalEffectTiming.h
     animation/PlaybackDirection.h
     animation/ResolvableTimelineRange.h
-    animation/ScrollAxis.h
+    platform/animation/ScrollAxis.h
     animation/ScrollTimeline.h
     animation/ScrollTimelineOptions.h
     animation/StyleOriginatedAnimation.h
@@ -573,7 +573,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/RenderPtr.h
     dom/RenderedDocumentMarker.h
     dom/RendererHandle.h
-    dom/SandboxFlags.h
+    platform/network/SandboxFlags.h
     dom/ScriptDisallowedScope.h
     dom/ScriptElement.h
     dom/ScriptExecutionContext.h
@@ -1062,7 +1062,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ScrollLogicalPosition.h
     dom/ScrollOptions.h
     dom/SecurityOrigin.h
-    dom/SecurityOriginData.h
+    platform/network/SecurityOriginData.h
     dom/SecurityOriginHash.h
     dom/SecurityPolicy.h
     dom/StorageBlockingPolicy.h
@@ -1759,6 +1759,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/HTTPHeaderField.h
     platform/network/HTTPHeaderMap.h
     platform/network/HTTPHeaderValues.h
+    platform/network/HTTPHeadersToKeepFromCleaning.h
     platform/network/HTTPParsers.h
     platform/network/HTTPSByDefaultMode.h
     platform/network/HTTPStatusCodes.h

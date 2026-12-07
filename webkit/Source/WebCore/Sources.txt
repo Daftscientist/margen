@@ -82,7 +82,7 @@ animation/CSSAnimation.cpp
 animation/CSSAnimationEvent.cpp
 animation/CSSTransition.cpp
 animation/CSSTransitionEvent.cpp
-animation/CompositeOperation.cpp
+platform/animation/CompositeOperation.cpp
 animation/DOMServiceQuirks.cpp @no-unify
 animation/DocumentAnimationExtension.cpp
 animation/DocumentTimeline.cpp @header:RenderStyleGetters
@@ -93,7 +93,7 @@ animation/FrameRateAligner.cpp
 animation/KeyframeEffect.cpp @header:RenderStyleGetters
 animation/KeyframeEffectStack.cpp @header:RenderStyleGetters
 animation/KeyframeInterpolation.cpp
-animation/ScrollAxis.cpp
+platform/animation/ScrollAxis.cpp
 animation/ScrollTimeline.cpp @header:RenderStyleGetters
 animation/StyleOriginatedAnimation.cpp
 animation/StyleOriginatedAnimationEvent.cpp

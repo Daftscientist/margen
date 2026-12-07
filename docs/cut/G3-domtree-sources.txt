@@ -273,7 +273,7 @@ dom/FragmentDirectiveRangeFinder.h
 dom/FragmentDirectiveUtilities.cpp
 dom/FragmentDirectiveUtilities.h
 dom/FrameLimits.h
-dom/FrameLoadState.h
+platform/network/FrameLoadState.h
 dom/FullscreenOptions.h
 dom/GCReachableRef.h
 dom/GetHTMLOptions.h
@@ -339,7 +339,7 @@ dom/NamedNodeMap.cpp
 dom/NamedNodeMap.h
 dom/NativeNodeFilter.cpp
 dom/NativeNodeFilter.h
-dom/NewFrameOpenerPolicy.h
+platform/network/NewFrameOpenerPolicy.h
 dom/Node.cpp
 dom/Node.h
 dom/NodeDocument.h
@@ -414,7 +414,7 @@ dom/ResizeObserverCallback.h
 dom/ResizeObserverEntry.h
 dom/ResizeObserverOptions.h
 dom/ResizeObserverSize.h
-dom/SandboxFlags.h
+platform/network/SandboxFlags.h
 dom/ScopedEventQueue.cpp
 dom/ScopedEventQueue.h
 dom/ScriptDisallowedScope.h

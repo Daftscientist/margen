@@ -1,0 +1,12 @@
+animation/CompositeOperation.h	platform/animation/CompositeOperation.h
+animation/CompositeOperation.cpp	platform/animation/CompositeOperation.cpp
+animation/CompositeOperation.idl	platform/animation/CompositeOperation.idl
+animation/IterationCompositeOperation.h	platform/animation/IterationCompositeOperation.h
+animation/IterationCompositeOperation.idl	platform/animation/IterationCompositeOperation.idl
+animation/ScrollAxis.h	platform/animation/ScrollAxis.h
+animation/ScrollAxis.cpp	platform/animation/ScrollAxis.cpp
+animation/ScrollAxis.idl	platform/animation/ScrollAxis.idl
+dom/FrameLoadState.h	platform/network/FrameLoadState.h
+dom/NewFrameOpenerPolicy.h	platform/network/NewFrameOpenerPolicy.h
+dom/SandboxFlags.h	platform/network/SandboxFlags.h
+dom/SecurityOriginData.h	platform/network/SecurityOriginData.h
