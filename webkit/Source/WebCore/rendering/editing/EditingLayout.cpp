@@ -994,4 +994,60 @@ bool canMergeLists(Element* firstList, Element* secondList)
         && isVisiblyAdjacent(positionInParentAfterNode(*first), positionInParentBeforeNode(*second));
 }
 
+Position firstEditablePositionAfterPositionInRoot(const Position& position, ContainerNode* highestRoot)
+{
+    if (!highestRoot)
+        return { };
+
+    // position falls before highestRoot.
+    if (auto result = firstPositionInNode(*highestRoot); position < result && highestRoot->hasEditableStyle())
+        return result;
+
+    Position candidate = position;
+
+    if (&position.deprecatedNode()->treeScope() != &highestRoot->treeScope()) {
+        RefPtr shadowAncestor = highestRoot->treeScope().ancestorNodeInThisScope(position.deprecatedNode());
+        if (!shadowAncestor)
+            return { };
+
+        candidate = positionAfterNode(*shadowAncestor);
+    }
+
+    while (candidate.deprecatedNode() && !isEditablePosition(candidate) && candidate.deprecatedNode()->isDescendantOf(*highestRoot))
+        candidate = isAtomicNode(protect(candidate.deprecatedNode())) ? positionInParentAfterNode(protect(*candidate.deprecatedNode())) : nextVisuallyDistinctCandidate(candidate);
+
+    if (candidate.deprecatedNode() && !candidate.deprecatedNode()->isInclusiveDescendantOf(*highestRoot))
+        return { };
+
+    return candidate;
+}
+
+Position lastEditablePositionBeforePositionInRoot(const Position& position, ContainerNode* highestRoot)
+{
+    if (!highestRoot)
+        return { };
+
+    // When position falls after highestRoot, the result is easy to compute.
+    if (auto result = lastPositionInNode(*highestRoot); position > result)
+        return result;
+
+    Position candidate = position;
+
+    if (&position.deprecatedNode()->treeScope() != &highestRoot->treeScope()) {
+        RefPtr shadowAncestor = highestRoot->treeScope().ancestorNodeInThisScope(position.deprecatedNode());
+        if (!shadowAncestor)
+            return { };
+
+        candidate = firstPositionInOrBeforeNode(shadowAncestor.get());
+    }
+
+    while (candidate.deprecatedNode() && !isEditablePosition(candidate) && candidate.deprecatedNode()->isDescendantOf(*highestRoot))
+        candidate = isAtomicNode(protect(candidate.deprecatedNode())) ? positionInParentBeforeNode(protect(*candidate.deprecatedNode())) : previousVisuallyDistinctCandidate(candidate);
+
+    if (candidate.deprecatedNode() && !candidate.deprecatedNode()->isInclusiveDescendantOf(*highestRoot))
+        return { };
+    
+    return candidate;
+}
+
 } // namespace WebCore

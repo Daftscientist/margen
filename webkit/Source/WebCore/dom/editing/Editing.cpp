@@ -194,62 +194,6 @@ RefPtr<Element> unsplittableElementForPosition(const Position& position)
     return editableRootForPosition(position);
 }
 
-Position firstEditablePositionAfterPositionInRoot(const Position& position, ContainerNode* highestRoot)
-{
-    if (!highestRoot)
-        return { };
-
-    // position falls before highestRoot.
-    if (auto result = firstPositionInNode(*highestRoot); position < result && highestRoot->hasEditableStyle())
-        return result;
-
-    Position candidate = position;
-
-    if (&position.deprecatedNode()->treeScope() != &highestRoot->treeScope()) {
-        RefPtr shadowAncestor = highestRoot->treeScope().ancestorNodeInThisScope(position.deprecatedNode());
-        if (!shadowAncestor)
-            return { };
-
-        candidate = positionAfterNode(*shadowAncestor);
-    }
-
-    while (candidate.deprecatedNode() && !isEditablePosition(candidate) && candidate.deprecatedNode()->isDescendantOf(*highestRoot))
-        candidate = isAtomicNode(protect(candidate.deprecatedNode())) ? positionInParentAfterNode(protect(*candidate.deprecatedNode())) : nextVisuallyDistinctCandidate(candidate);
-
-    if (candidate.deprecatedNode() && !candidate.deprecatedNode()->isInclusiveDescendantOf(*highestRoot))
-        return { };
-
-    return candidate;
-}
-
-Position lastEditablePositionBeforePositionInRoot(const Position& position, ContainerNode* highestRoot)
-{
-    if (!highestRoot)
-        return { };
-
-    // When position falls after highestRoot, the result is easy to compute.
-    if (auto result = lastPositionInNode(*highestRoot); position > result)
-        return result;
-
-    Position candidate = position;
-
-    if (&position.deprecatedNode()->treeScope() != &highestRoot->treeScope()) {
-        RefPtr shadowAncestor = highestRoot->treeScope().ancestorNodeInThisScope(position.deprecatedNode());
-        if (!shadowAncestor)
-            return { };
-
-        candidate = firstPositionInOrBeforeNode(shadowAncestor.get());
-    }
-
-    while (candidate.deprecatedNode() && !isEditablePosition(candidate) && candidate.deprecatedNode()->isDescendantOf(*highestRoot))
-        candidate = isAtomicNode(protect(candidate.deprecatedNode())) ? positionInParentBeforeNode(protect(*candidate.deprecatedNode())) : previousVisuallyDistinctCandidate(candidate);
-
-    if (candidate.deprecatedNode() && !candidate.deprecatedNode()->isInclusiveDescendantOf(*highestRoot))
-        return { };
-    
-    return candidate;
-}
-
 // FIXME: The function name, comment, and code say three different things here!
 // Whether or not content before and after this node will collapse onto the same line as it.
 bool isBlock(const Node& node)
@@ -716,6 +660,5 @@ Element* NODELETE deprecatedEnclosingBlockFlowElement(Node* node)
     }
     return nullptr;
 }
-
 
 } // namespace WebCore
