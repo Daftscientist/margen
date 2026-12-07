@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "HTMLDocumentParserFastPath.h"
 #include "MarkupLayer.h"
 
 #include "ContainerNodeInlines.h"
@@ -183,3 +184,17 @@ void registerMarkupLayer()
 }
 
 } // namespace WebCore
+
+namespace WebCore {
+bool MarkupLayer::tryFastParsingHTMLFragment(StringView source, Document& document, ContainerNode& container, Element& context, OptionSet<ParserContentPolicy> policy)
+{
+    return WebCore::tryFastParsingHTMLFragment(source, document, container, context, policy);
+}
+}
+
+namespace WebCore {
+unsigned MarkupLayer::maxCachedSetInnerHTMLStringSize()
+{
+    return WebCore::maxCachedSetInnerHTMLStringSize();
+}
+}

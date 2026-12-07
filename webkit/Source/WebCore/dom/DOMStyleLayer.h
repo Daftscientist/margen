@@ -8,8 +8,10 @@
 
 namespace WebCore {
 
+class ConstantPropertyStorage;
 class ComputedStyleFacts;
 class Document;
+class MediaQueryMatcher;
 class DocumentExtension;
 class DocumentStyleSheets;
 class DocumentUpdateDriver;
@@ -58,8 +60,20 @@ public:
     virtual const ComputedStyleFacts& facts() const = 0;
     virtual void destroyComputedStyle(Style::ComputedStyle*) = 0;
 
+    virtual std::unique_ptr<ConstantPropertyStorage> createConstantPropertyStorage() = 0;
+
     // C15: today Document creates CSSFontSelector::create(document).
     virtual RefPtr<FontSelector> createFontSelector(Document&) = 0;
+
+    // D1: the style extension owns the selector; existing queries never create it.
+    virtual FontSelector* fontSelector(Document&, bool ensure) = 0;
+    virtual bool hasWebFontFaces(const Document&) const = 0;
+    virtual void clearFonts(Document&) = 0;
+
+    virtual const Style::ComputedStyle& initialStyle(const Document&) = 0;
+    virtual void invalidateCachedInitialStyle(Document&) = 0;
+    virtual void evaluateMediaQueries(Document&) = 0;
+    virtual MediaQueryMatcher& mediaQueryMatcher(Document&) = 0;
 
     // D8: implemented by the compose component through the layer registrations (O5).
     virtual DocumentUpdateDriver& updateDriver(Document&) = 0;

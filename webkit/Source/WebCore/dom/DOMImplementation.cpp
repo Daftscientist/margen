@@ -42,7 +42,6 @@
 #include "MediaQueryParser.h"
 #include "NameValidation.h"
 #include "ParserContentPolicy.h"
-#include "SVGDocument.h"
 #include "SVGNames.h"
 #include "SecurityOrigin.h"
 #include "SecurityOriginPolicy.h"
@@ -60,6 +59,9 @@
 #if ENABLE(VIDEO)
 #include "MediaDocument.h"
 #endif
+
+#include "DOMLayerRegistry.h"
+#include "ElementNamespaceProvider.h"
 
 namespace WebCore {
 
@@ -82,8 +84,8 @@ ExceptionOr<Ref<DocumentType>> DOMImplementation::createDocumentType(const AtomS
 static inline Ref<XMLDocument> createXMLDocument(const String& namespaceURI, const Settings& settings)
 {
     RefPtr<XMLDocument> document;
-    if (namespaceURI == SVGNames::svgNamespaceURI)
-        document = SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, URL());
+    if (auto* provider = DOMLayerRegistry::namespaceProvider(AtomString(namespaceURI)))
+        document = provider->createNamespaceDocument(settings, URL());
     else if (namespaceURI == HTMLNames::xhtmlNamespaceURI)
         document = XMLDocument::createXHTML(XMLDocument::HostConstruction { }, nullptr, settings, URL());
     else
@@ -210,7 +212,9 @@ Ref<Document> DOMImplementation::createDocument(XMLDocument::HostConstruction ta
         return ModelDocument::create(nullptr, settings, url);
 #endif
     case DocumentKind::SVG:
-        return SVGDocument::create(tag, nullptr, settings, url);
+        if (auto* provider = DOMLayerRegistry::namespaceProvider(SVGNames::svgNamespaceURI))
+            return provider->createNamespaceDocument(settings, url);
+        return XMLDocument::create(tag, nullptr, settings, url);
     case DocumentKind::XML: {
         auto document = XMLDocument::create(tag, nullptr, settings, url);
         document->overrideMIMEType(contentType);

@@ -68,6 +68,7 @@
 #include "TransformState.h"
 #include "TranslateTransformOperation.h"
 #include "ViewTransition.h"
+#include "RenderViewTransition.h"
 #include <wtf/HexNumber.h>
 #include <wtf/InlineWeakPtr.h>
 #include <wtf/MemoryPressureHandler.h>

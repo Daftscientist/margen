@@ -34,7 +34,9 @@
 #include "HTMLSlotElement.h"
 #include "NodeRenderStyle.h"
 #include "Settings.h"
-#include "StyleComputedStyle+GettersInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "ComputedStyleFacts.h"
 #include "UserAgentParts.h"
 
 namespace WebCore {
@@ -50,7 +52,7 @@ bool revealClosedDetailsAndHiddenUntilFoundAncestors(Node& node)
     protect(node.document())->updateStyleIfNeeded();
 
     // Bail out if there is neither a hidden=until-found or details ancestor.
-    if (node.renderStyle() && !node.renderStyle()->autoRevealsWhenFound())
+    if (node.renderStyle() && !DOMLayerRegistry::style().facts().autoRevealsWhenFound(*node.renderStyle()))
         return false;
 
     auto closedDetailsElementAncestor = [](Node& node) -> RefPtr<HTMLDetailsElement> {

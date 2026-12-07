@@ -84,13 +84,13 @@ void DocumentScope::createDocumentResolver()
     for (auto& keyframes : m_viewTransitionKeyframes)
         m_resolver->addKeyframeStyle(keyframes.copyRef());
 
-    protect(m_document->fontSelector())->buildStarted();
+    protect(downcast<CSSFontSelector>(m_document->fontSelector()))->buildStarted();
 
     m_resolver->ruleSets().initializeUserStyle();
     m_resolver->addCurrentSVGFontFaceRules();
     m_resolver->appendAuthorStyleSheets(m_activeStyleSheets);
 
-    protect(m_document->fontSelector())->buildCompleted();
+    protect(downcast<CSSFontSelector>(m_document->fontSelector()))->buildCompleted();
 }
 
 void DocumentScope::clearViewTransitionStyles()

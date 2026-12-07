@@ -27,6 +27,8 @@
 #include "CachedResourceRequest.h"
 #include "ContainerNodeInlines.h"
 #include "CrossOriginAccessControl.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "DocumentSecurityOrigin.h"
 #include "DocumentHost.h"
 #include "ResourceRequester.h"
@@ -39,11 +41,8 @@
 #include "HTMLNames.h"
 #include "HTMLSrcsetParser.h"
 #include "LazyLoadImageObserver.h"
-#include "LegacyRenderSVGImage.h"
 #include "Logging.h"
 #include "MemoryCache.h"
-#include "RenderImage.h"
-#include "RenderSVGImage.h"
 #include "Settings.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/Scope.h>
@@ -193,8 +192,7 @@ void ImageLoader::clearImageWithoutConsideringPendingLoadEvent()
         oldImage->removeClient(*this);
     }
 
-    if (CheckedPtr imageResource = renderImageResource())
-        imageResource->resetAnimation();
+    DOMLayerRegistry::render().resetImageLoaderAnimation(element());
 }
 
 void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
@@ -375,8 +373,7 @@ void ImageLoader::didUpdateCachedImage(RelevantMutation relevantMutation, RefPtr
         }
     }
 
-    if (CheckedPtr imageResource = renderImageResource())
-        imageResource->resetAnimation();
+    DOMLayerRegistry::render().resetImageLoaderAnimation(element());
 
     // Only consider updating the protection ref-count of the Element immediately before returning
     // from this function as doing so might result in the destruction of this ImageLoader.
@@ -474,39 +471,9 @@ void ImageLoader::notifyFinished(CachedResource& resource, const NetworkLoadMetr
     });
 }
 
-RenderImageResource* ImageLoader::renderImageResource()
-{
-    auto* renderer = element().renderer();
-    if (!renderer)
-        return nullptr;
-
-    // We don't return style generated image because it doesn't belong to the ImageLoader.
-    // See <https://bugs.webkit.org/show_bug.cgi?id=42840>
-    if (auto* renderImage = dynamicDowncast<RenderImage>(*renderer); renderImage && !renderImage->isGeneratedContent())
-        return &renderImage->imageResource();
-
-    if (auto* svgImage = dynamicDowncast<LegacyRenderSVGImage>(*renderer))
-        return &svgImage->imageResource();
-
-    if (auto* svgImage = dynamicDowncast<RenderSVGImage>(*renderer))
-        return &svgImage->imageResource();
-
-    return nullptr;
-}
-
 void ImageLoader::updateRenderer()
 {
-    CheckedPtr imageResource = renderImageResource();
-
-    if (!imageResource)
-        return;
-
-    // Only update the renderer if it doesn't have an image or if what we have
-    // is a complete image. This prevents flickering in the case where a dynamic
-    // change is happening between two images.
-    RefPtr cachedImage = imageResource->cachedImage();
-    if (m_image != cachedImage && (m_imageComplete || !cachedImage))
-        imageResource->setCachedImage(protect(m_image));
+    DOMLayerRegistry::render().updateImageLoaderRenderer(element(), protect(m_image).get(), m_imageComplete);
 }
 
 void ImageLoader::setImageCompleteAndMaybeUpdateRenderer()
@@ -648,8 +615,7 @@ VisibleInViewportState ImageLoader::imageVisibleInViewport(const Document& docum
     if (&element().document() != &document)
         return VisibleInViewportState::No;
 
-    CheckedPtr renderReplaced = dynamicDowncast<RenderReplaced>(element().renderer());
-    return renderReplaced && renderReplaced->isContentLikelyVisibleInViewport() ? VisibleInViewportState::Yes : VisibleInViewportState::No;
+    return DOMLayerRegistry::render().imageLoaderContentIsVisible(element()) ? VisibleInViewportState::Yes : VisibleInViewportState::No;
 }
 
 bool ImageLoader::shouldIgnoreCandidateWhenLoadingFromArchive(const ImageCandidate& candidate) const
