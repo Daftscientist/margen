@@ -1003,12 +1003,12 @@ static void checkD3Layers(Margen::Engine& engine)
         document->implicitOpen();
         parser = document->htmlDocumentParser();
         CHECK(parser);
-        parser->insert(SegmentedString("<!doctype html><div id='open-element'>"_s));
+        static_cast<DocumentParser&>(*parser).insert(SegmentedString(String("<!doctype html><div id='open-element'>"_s)));
         RefPtr openElement = document->getElementById(AtomString("open-element"_s));
         CHECK(openElement);
         CHECK(parser->isOnStackOfOpenElements(*openElement));
         CHECK(DOMLayerRegistry::markup().isOnStackOfOpenElements(*document, *openElement));
-        parser->insert(SegmentedString("</div>"_s));
+        static_cast<DocumentParser&>(*parser).insert(SegmentedString(String("</div>"_s)));
         CHECK(!parser->isOnStackOfOpenElements(*openElement));
         CHECK(!DOMLayerRegistry::markup().isOnStackOfOpenElements(*document, *openElement));
         document->explicitClose();
