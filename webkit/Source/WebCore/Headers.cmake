@@ -475,6 +475,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/EditableLinkBehavior.h
     page/DocumentView.h
     page/DocumentWindow.h
+    dom/EditingLayoutInlines.h
     dom/EditingLayoutQueries.h
     dom/Element.h
     dom/ElementAncestorIterator.h

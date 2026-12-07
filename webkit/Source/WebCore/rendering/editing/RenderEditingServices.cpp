@@ -12,6 +12,7 @@
 #include "TextIterator.h"
 #include "VisiblePosition.h"
 #include "VisibleSelection.h"
+#include "VisibleUnits.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
@@ -53,13 +54,40 @@ public:
             kinds.add(EditingRendererKind::Image);
         if (renderer->isHR())
             kinds.add(EditingRendererKind::HorizontalRule);
+        if (renderer->canHaveChildren())
+            kinds.add(EditingRendererKind::CanHaveChildren);
         return kinds;
     }
+
+    int previousOffset(const Node& node, unsigned current) final { return node.renderer() ? node.renderer()->previousOffset(current) : current - 1; }
+    int previousOffsetForBackwardDeletion(const Node& node, unsigned current) final { return node.renderer() ? node.renderer()->previousOffsetForBackwardDeletion(current) : current - 1; }
+    int nextOffset(const Node& node, unsigned current) final { return node.renderer() ? node.renderer()->nextOffset(current) : current + 1; }
 
     Position upstream(const Position& position, EditingBoundaryCrossingRule rule) final { return position.upstream(rule); }
     Position downstream(const Position& position, EditingBoundaryCrossingRule rule) final { return position.downstream(rule); }
     bool isCandidate(const Position& position, AllowUserSelectNone allowUserSelectNone) final { return position.isCandidate(allowUserSelectNone); }
     Position canonicalPosition(const Position& position, AllowUserSelectNone allowUserSelectNone) final { return VisiblePosition::canonicalPosition(position, allowUserSelectNone); }
+
+    std::optional<std::pair<Position, Position>> expandedRangeEndpoints(const Position& startPosition, const Position& endPosition, const String& unit) final
+    {
+        auto start = VisiblePosition { startPosition };
+        auto end = VisiblePosition { endPosition };
+        if (unit == "word"_s) {
+            start = startOfWord(start);
+            end = endOfWord(end);
+        } else if (unit == "sentence"_s) {
+            start = startOfSentence(start);
+            end = endOfSentence(end);
+        } else if (unit == "block"_s) {
+            start = startOfParagraph(start);
+            end = endOfParagraph(end);
+        } else if (unit == "document"_s) {
+            start = startOfDocument(start);
+            end = endOfDocument(end);
+        } else
+            return std::nullopt;
+        return std::pair { start.deepEquivalent(), end.deepEquivalent() };
+    }
 
     void validateSelection(VisibleSelection& selection, TextGranularity granularity) final { selection.validate(granularity); }
 
@@ -68,6 +96,8 @@ public:
     uint64_t characterCount(const SimpleRange& range, TextIteratorBehaviors behaviors) final { return WebCore::characterCount(range, behaviors); }
     CharacterRange characterRange(const BoundaryPoint& start, const SimpleRange& range, TextIteratorBehaviors behaviors) final { return WebCore::characterRange(start, range, behaviors); }
     BoundaryPoint resolveCharacterLocation(const SimpleRange& scope, uint64_t location, TextIteratorBehaviors behaviors) final { return WebCore::resolveCharacterLocation(scope, location, behaviors); }
+
+    bool containsPlainText(const String& document, const String& target, FindOptions options) final { return WebCore::containsPlainText(document, target, options); }
 
     Vector<EditingTextRun> textRuns(const SimpleRange& range) final
     {

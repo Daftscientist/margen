@@ -376,13 +376,22 @@ public:
 class NullEditingLayoutQueries final : public EditingLayoutQueries {
 public:
     OptionSet<EditingRendererKind> rendererKinds(const Node&) final { return { }; }
+    int previousOffset(const Node&, unsigned current) final { return current - 1; }
+    int previousOffsetForBackwardDeletion(const Node&, unsigned current) final { return current - 1; }
+    int nextOffset(const Node&, unsigned current) final { return current + 1; }
 
     // No layout: nothing is a rendered candidate, and a position stays where it is.
     Position upstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
     Position downstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
     bool isCandidate(const Position&, AllowUserSelectNone) final { return false; }
     Position canonicalPosition(const Position& position, AllowUserSelectNone) final { return position; }
-    void validateSelection(VisibleSelection&, TextGranularity) final { }
+    void validateSelection(VisibleSelection& selection, TextGranularity) final { validateSelectionWithoutLayout(selection); }
+    std::optional<std::pair<Position, Position>> expandedRangeEndpoints(const Position& start, const Position& end, const String& unit) final
+    {
+        if (unit == "word"_s || unit == "sentence"_s || unit == "block"_s || unit == "document"_s)
+            return std::pair { start, end };
+        return std::nullopt;
+    }
 
     // No layout text: the character data the range contains.
     String plainText(const SimpleRange& range, TextIteratorBehaviors, bool) final
@@ -403,6 +412,10 @@ public:
         return count;
     }
     CharacterRange characterRange(const BoundaryPoint&, const SimpleRange&, TextIteratorBehaviors) final { return { }; }
+    bool containsPlainText(const String& document, const String& target, FindOptions options) final
+    {
+        return options.contains(FindOption::CaseInsensitive) ? StringView(document).containsIgnoringASCIICase(target) : StringView(document).contains(target);
+    }
     BoundaryPoint resolveCharacterLocation(const SimpleRange& scope, uint64_t, TextIteratorBehaviors) final { return scope.start; }
     Vector<EditingTextRun> textRuns(const SimpleRange& range) final
     {

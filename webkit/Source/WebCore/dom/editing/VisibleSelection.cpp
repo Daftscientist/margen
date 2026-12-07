@@ -29,6 +29,7 @@
 #include "BoundaryPointInlines.h"
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayoutQueries.h"
 #include "ElementInlines.h"
 #include "HTMLInputElement.h"
 #include "PositionInlines.h"
@@ -218,6 +219,29 @@ std::optional<SimpleRange> VisibleSelection::toNormalizedRange() const
     }
 
     return makeSimpleRange(s, e);
+}
+
+void EditingLayoutQueries::validateSelectionWithoutLayout(VisibleSelection& selection)
+{
+    if (selection.m_anchor.isNull())
+        selection.m_anchor = selection.m_focus;
+    if (selection.m_focus.isNull())
+        selection.m_focus = selection.m_anchor;
+    selection.m_anchorIsFirst = is_lteq(treeOrder<ShadowIncludingTree>(selection.m_anchor, selection.m_focus));
+    selection.m_base = selection.m_anchor;
+    selection.m_extent = selection.m_focus;
+    selection.m_start = selection.m_anchorIsFirst ? selection.m_base : selection.m_extent;
+    selection.m_end = selection.m_anchorIsFirst ? selection.m_extent : selection.m_base;
+    selection.adjustSelectionToAvoidCrossingShadowBoundaries();
+    if (selection.m_start.isNull()) {
+        selection.m_type = SelectionType::None;
+        selection.m_affinity = Affinity::Downstream;
+    } else if (selection.m_start == selection.m_end)
+        selection.m_type = SelectionType::Caret;
+    else {
+        selection.m_type = SelectionType::Range;
+        selection.m_affinity = Affinity::Downstream;
+    }
 }
 
 bool VisibleSelection::expandUsingGranularity(TextGranularity granularity)
