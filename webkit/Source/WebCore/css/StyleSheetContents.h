@@ -35,7 +35,6 @@ namespace WebCore {
 class CSSImportFetch;
 class CSSStyleSheet;
 class CSSResourceSlot;
-class CachedCSSStyleSheet;
 class SecurityOrigin;
 class StyleRuleBase;
 class StyleRuleImport;
@@ -68,8 +67,6 @@ public:
     const AtomString& NODELETE namespaceURIFromPrefix(const AtomString& prefix);
     const CSSNamespacePrefixMap& namespacePrefixMap() const { return m_namespacePrefixMap; }
 
-    // Transitional (G2-design D9): defined in CachedCSSStyleSheet.cpp for HTMLLinkElement; removed by Z.
-    bool parseAuthorStyleSheet(const CachedCSSStyleSheet*, const SecurityOrigin*);
     bool parseAuthorStyleSheet(const CSSImportFetch&, bool sameOrigin);
     WEBCORE_EXPORT bool parseString(const String&);
 
@@ -114,8 +111,6 @@ public:
     const Vector<Ref<StyleRuleNamespace>>& namespaceRules() const LIFETIME_BOUND { return m_namespaceRules; }
     const Vector<Ref<StyleRuleBase>>& childRules() const LIFETIME_BOUND { return m_childRules; }
 
-    // Transitional (G2-design D9): defined in CachedCSSStyleSheet.cpp for HTMLLinkElement; removed by Z.
-    void notifyLoadedSheet(const CachedCSSStyleSheet*);
     void notifyLoadedSheet(const CSSImportFetch&);
     
     StyleSheetContents* NODELETE parentStyleSheet() const;

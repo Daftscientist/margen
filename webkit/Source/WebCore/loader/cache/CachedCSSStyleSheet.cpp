@@ -32,12 +32,9 @@
 #include "HTTPHeaderNames.h"
 #include "HTTPParsers.h"
 #include "MemoryCache.h"
-#include "OriginAccessPatterns.h"
 #include "ParsedContentType.h"
-#include "SecurityOrigin.h"
 #include "SharedBuffer.h"
 #include "StyleSheetContents.h"
-#include "StyleSheetContentsClient.h"
 #include "TextResourceDecoder.h"
 
 #if PLATFORM(COCOA)
@@ -45,57 +42,6 @@
 #endif
 
 namespace WebCore {
-
-namespace {
-
-// Presents a CachedCSSStyleSheet to the fetch-based StyleSheetContents entry points for the duration of one call.
-// Transitional (G2-design D9): serves the CachedCSSStyleSheet overloads that HTMLLinkElement still calls; removed by Z.
-class TransientCachedSheetFetch final : public CSSImportFetch {
-public:
-    explicit TransientCachedSheetFetch(const CachedCSSStyleSheet& sheet)
-        : m_sheet(sheet)
-    { }
-    ResourceKind kind() const final { return ResourceKind::ImportFetch; }
-    // Never retained by the callee.
-    void ref() const final { RELEASE_ASSERT_NOT_REACHED(); }
-    void deref() const final { RELEASE_ASSERT_NOT_REACHED(); }
-    URL url() const final { return m_sheet.url(); }
-    bool isCORSSameOrigin() const final { return m_sheet.isCORSSameOrigin(); }
-    bool mimeTypeAllowedByNosniff() const final { return m_sheet.mimeTypeAllowedByNosniff(); }
-    bool errorOccurred() const final { return m_sheet.errorOccurred(); }
-    String sheetText(bool strictMIMETypeCheck, bool* hasValidMIMEType, bool* hasHTTPStatusOK) const final
-    {
-        return m_sheet.sheetText(strictMIMETypeCheck ? CachedCSSStyleSheet::MIMETypeCheckHint::Strict : CachedCSSStyleSheet::MIMETypeCheckHint::Lax, hasValidMIMEType, hasHTTPStatusOK);
-    }
-    bool isLoading() const final { return m_sheet.isLoading(); }
-    bool loadFailedOrCanceled() const final { return m_sheet.loadFailedOrCanceled(); }
-    bool needsRevalidation(CachePolicy policy) const final
-    {
-        return m_sheet.makeRevalidationDecision(policy) != CachedResource::RevalidationDecision::No;
-    }
-    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const final { return handler(*this); }
-    void start() final { RELEASE_ASSERT_NOT_REACHED(); }
-    void stop() final { RELEASE_ASSERT_NOT_REACHED(); }
-
-private:
-    const CachedCSSStyleSheet& m_sheet;
-};
-
-} // namespace
-
-bool StyleSheetContents::parseAuthorStyleSheet(const CachedCSSStyleSheet* cachedStyleSheet, const SecurityOrigin* securityOrigin)
-{
-    bool sameOrigin = securityOrigin && securityOrigin->canRequest(baseURL(), OriginAccessPatternsForWebProcess::singleton());
-    TransientCachedSheetFetch fetch(*cachedStyleSheet);
-    return parseAuthorStyleSheet(fetch, sameOrigin);
-}
-
-void StyleSheetContents::notifyLoadedSheet(const CachedCSSStyleSheet* sheet)
-{
-    ASSERT(sheet);
-    TransientCachedSheetFetch fetch(*sheet);
-    notifyLoadedSheet(fetch);
-}
 
 CachedCSSStyleSheet::CachedCSSStyleSheet(CachedResourceRequest&& request, PAL::SessionID sessionID, const CookieJar* cookieJar)
     : CachedResource(WTF::move(request), Type::CSSStyleSheet, sessionID, cookieJar)
