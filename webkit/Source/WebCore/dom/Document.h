@@ -52,7 +52,6 @@
 #include <WebCore/PseudoElementIdentifier.h>
 #include <WebCore/QualifiedName.h>
 #include <WebCore/RegistrableDomain.h>
-#include <WebCore/RenderPtr.h>
 #include <WebCore/ScriptExecutionContext.h>
 #include <WebCore/StringWithDirection.h>
 #include <WebCore/Supplementable.h>
@@ -110,6 +109,8 @@ class CaretPosition;
 class CharacterData;
 class Comment;
 class ConstantPropertyMap;
+class DocumentExtension;
+enum class DocumentExtensionSlot : uint8_t;
 class ContentVisibilityDocumentState;
 class CustomElementRegistry;
 class DOMImplementation;
@@ -605,7 +606,6 @@ public:
     void visibilityStateChanged();
     WEBCORE_EXPORT bool hidden() const;
 
-
     void setVisibilityHiddenDueToDismissal(bool);
     void NODELETE clearRevealForReactivation();
 
@@ -664,9 +664,9 @@ public:
     bool isDirAttributeDirty() const { return m_isDirAttributeDirty; }
     void setIsDirAttributeDirty() { m_isDirAttributeDirty = true; }
 
-    CSSFontSelector* fontSelectorIfExists() { return m_fontSelector.get(); }
-    const CSSFontSelector* fontSelectorIfExists() const { return m_fontSelector.get(); }
-    inline CSSFontSelector& fontSelector() const; // Defined in DocumentInlines.h.
+    FontSelector* fontSelectorIfExists();
+    const FontSelector* fontSelectorIfExists() const;
+    FontSelector* fontSelector() const;
     WEBCORE_EXPORT bool hasWebFontFaces() const; // Margen: any @font-face rule or FontFace registered
 
     WEBCORE_EXPORT bool NODELETE haveStylesheetsLoaded() const;
@@ -674,8 +674,8 @@ public:
 
     WEBCORE_EXPORT StyleSheetList& styleSheets();
 
-    Style::DocumentScope& styleScope() { return m_styleScope; }
-    const Style::DocumentScope& styleScope() const { return m_styleScope; }
+    Style::DocumentScope& styleScope();
+    const Style::DocumentScope& styleScope() const;
 
     ExtensionStyleSheets* extensionStyleSheetsIfExists() { return m_extensionStyleSheets.get(); }
     inline ExtensionStyleSheets& extensionStyleSheets(); // Defined in DocumentInlines.h.
@@ -782,15 +782,16 @@ public:
 
     void suspendFontLoading();
 
-    RenderView* renderView() const { return m_renderView.get(); }
-    const Style::ComputedStyle* initialContainingBlockStyle() const LIFETIME_BOUND { return m_initialContainingBlockStyle.get(); } // This may end up differing from renderView()->style() due to adjustments.
+    RenderView* renderView() const;
+    const Style::ComputedStyle* initialContainingBlockStyle() const LIFETIME_BOUND; // This may end up differing from renderView()->style() due to adjustments.
 
     const Style::ComputedStyle& initialStyle() const LIFETIME_BOUND;
     void invalidateCachedInitialStyle();
 
+    void updateRenderTree(std::unique_ptr<Style::Update>);
+
     bool renderTreeBeingDestroyed() const { return m_renderTreeBeingDestroyed; }
     bool hasLivingRenderTree() const { return renderView() && !renderTreeBeingDestroyed(); }
-    void updateRenderTree(std::unique_ptr<Style::Update> styleUpdate);
 
     bool updateLayoutIfDimensionsOutOfDate(Element&, OptionSet<DimensionsCheck> = { DimensionsCheck::Width, DimensionsCheck::Height }, OptionSet<LayoutOptions> = { });
 
@@ -833,7 +834,6 @@ public:
 
     const URL& NODELETE url() const LIFETIME_BOUND final { return m_url; }
     WEBCORE_EXPORT void setURL(URL&&);
-
 
     const URL& creationURL() const LIFETIME_BOUND { return m_creationURL; }
 
@@ -1246,7 +1246,6 @@ public:
 
     bool shouldDeferAsynchronousScriptsUntilParsingFinishes() const;
 
-
 #if ENABLE(XSLT)
     void scheduleToApplyXSLTransforms();
     void applyPendingXSLTransformsNowIfScheduled();
@@ -1337,8 +1336,12 @@ public:
 
     void removeAllEventListeners() final;
 
-    SVGDocumentExtensions* svgExtensionsIfExists() { return m_svgExtensions.get(); }
+    SVGDocumentExtensions* svgExtensionsIfExists();
     WEBCORE_EXPORT SVGDocumentExtensions& svgExtensions();
+    using TreeScope::extension;
+    using TreeScope::ensureExtension;
+    DocumentExtension* extension(DocumentExtensionSlot) const;
+    DocumentExtension* ensureExtension(DocumentExtensionSlot);
 
     void initSecurityContext();
     void initContentSecurityPolicy();
@@ -1433,7 +1436,6 @@ public:
 
     WEBCORE_EXPORT double monotonicTimestamp() const;
     const DocumentEventTiming& eventTiming() const LIFETIME_BOUND { return m_eventTiming; }
-
 
     WEBCORE_EXPORT void didAddWheelEventHandler(Node&);
     WEBCORE_EXPORT void didRemoveWheelEventHandler(Node&, EventHandlerRemoval = EventHandlerRemoval::One);
@@ -1576,7 +1578,6 @@ public:
     void willLoadFrameElement(const URL&);
     bool hasLoadedThirdPartyScript() const { return m_hasLoadedThirdPartyScript; }
     bool hasLoadedThirdPartyFrame() const { return m_hasLoadedThirdPartyFrame; }
-
 
     void setHasStyleWithViewportUnits() { m_hasStyleWithViewportUnits = true; }
     bool hasStyleWithViewportUnits() const { return m_hasStyleWithViewportUnits; }
@@ -1758,13 +1759,13 @@ public:
     void runPostRenderingUpdateAnimationTasks();
 #endif
     WEBCORE_EXPORT DocumentTimeline& timeline();
-    DocumentTimeline* existingTimeline() const { return m_timeline.get(); }
+    DocumentTimeline* existingTimeline() const;
     Vector<Ref<WebAnimation>> getAnimations();
     Vector<Ref<WebAnimation>> matchingAnimations(NOESCAPE const Function<bool(Element&)>&);
-    AnimationTimelinesController* timelinesController() const { return m_timelinesController.get(); }
+    AnimationTimelinesController* timelinesController() const;
     WEBCORE_EXPORT AnimationTimelinesController& ensureTimelinesController();
     WEBCORE_EXPORT bool hasProgressBasedScrollDrivenAnimation() const;
-    StyleOriginatedTimelinesController* styleOriginatedTimelinesController() { return m_styleOriginatedTimelinesController.get(); }
+    StyleOriginatedTimelinesController* styleOriginatedTimelinesController();
     StyleOriginatedTimelinesController& ensureStyleOriginatedTimelinesController();
     void keyframesRuleDidChange(const String& name);
 
@@ -1775,7 +1776,6 @@ public:
 
     const OrderedHashSet<Ref<HTMLElement>>& autoPopoverList() const LIFETIME_BOUND { return m_autoPopoverList; }
     const OrderedHashSet<Ref<HTMLElement>>& hintPopoverList() const LIFETIME_BOUND { return m_hintPopoverList; }
-
 
     HTMLElement* NODELETE topmostAutoPopover() const;
     HTMLElement* NODELETE topmostHintPopover() const;
@@ -1799,7 +1799,6 @@ public:
     private:
         const Ref<Document> m_document;
     };
-
 
     bool allowsAddingRenderBlockedElements() const;
     bool NODELETE isRenderBlocked() const;
@@ -1830,13 +1829,11 @@ public:
 
     const FixedVector<CSSPropertyID>& exposedComputedCSSPropertyIDs();
 
-
     WEBCORE_EXPORT bool hitTest(const HitTestRequest&, HitTestResult&);
     bool hitTest(const HitTestRequest&, const HitTestLocation&, HitTestResult&);
 #if ASSERT_ENABLED
     bool inHitTesting() const { return m_inHitTesting; }
 #endif
-
 
 #if USE(SYSTEM_PREVIEW)
     WEBCORE_EXPORT void dispatchSystemPreviewActionEvent(const SystemPreviewInfo&, const String& message);
@@ -1886,7 +1883,6 @@ public:
     void setHasVisuallyNonEmptyCustomContent() { m_hasVisuallyNonEmptyCustomContent = true; }
     bool hasVisuallyNonEmptyCustomContent() const { return m_hasVisuallyNonEmptyCustomContent; }
 
-
     WEBCORE_EXPORT Editor& editor();
     WEBCORE_EXPORT const Editor& editor() const;
     FrameSelection& selection();
@@ -1900,7 +1896,6 @@ public:
 
     bool contains(const Node& node) const { return this == &node.treeScope() && node.isConnected(); }
     bool contains(const Node* node) const { return node && contains(*node); }
-
 
     String debugDescription() const override;
 
@@ -1917,9 +1912,7 @@ public:
 
     std::optional<PAL::SessionID> sessionID() const final;
 
-
     bool hasSleepDisabler() const { return !!m_sleepDisabler; }
-
 
     virtual void didChangeViewSize() { }
     static bool isNavigationBlockedByThirdPartyIFrameRedirectBlocking(const NavigationRequester&, Frame& targetFrame, const URL& destinationURL);
@@ -1928,7 +1921,6 @@ public:
     DidUpdateAnyContentRelevancy updateRelevancyOfContentVisibilityElements(UpdateLayoutIfContentVisibilityChanged = UpdateLayoutIfContentVisibilityChanged::Yes);
     void scheduleContentRelevancyUpdate(ContentRelevancy);
     void updateContentRelevancyForScrollIfNeeded(const Element& scrollAnchor);
-
 
     void invalidateDOMCookieCache();
 
@@ -1984,6 +1976,8 @@ private:
     void addPopoverToList(PopoverListType, HTMLElement&);
     void removePopoverFromList(PopoverListType, HTMLElement&);
 
+    void clearInboundViewTransitionParams();
+    friend class RenderDocumentUpdateDriver;
     friend class DocumentParserYieldToken;
     friend class DocumentSyncData;
     friend class IgnoreDestructiveWriteCountIncrementer;
@@ -2009,7 +2003,7 @@ private:
 #endif
     inline DocumentFontLoader& fontLoader();
     DocumentFontLoader& ensureFontLoader();
-    CSSFontSelector& ensureFontSelector();
+
     Editor& ensureEditor();
 
     RenderObject* renderer() const = delete;
@@ -2017,7 +2011,6 @@ private:
 
     void createRenderTree();
     void detachParser();
-
 
     // ScriptExecutionContext
     CSSFontSelector* cssFontSelector() final;
@@ -2035,8 +2028,6 @@ private:
     ClonedDocumentType NODELETE clonedDocumentType() const;
 
     SerializedNode serializeNode(CloningOperation) const final;
-
-
 
     void updateTitleFromTitleElement();
     void updateTitle(const StringWithDirection&);
@@ -2115,9 +2106,6 @@ private:
     void addToDocumentsMap();
     void removeFromDocumentsMap();
 
-    Style::Update& ensurePendingRenderTreeUpdate();
-
-
     void updateSleepDisablerIfNeeded();
 
     RefPtr<ResizeObserver> ensureResizeObserverForContainIntrinsicSize();
@@ -2141,7 +2129,6 @@ private:
     const Ref<const Settings> m_settings;
 
     const std::unique_ptr<Quirks> m_quirks;
-
 
     WeakPtr<DocumentHost> m_host; // Services host; cleared when the frame detaches from its page.
     WeakPtr<DocumentHost> m_frameBinding; // Frame binding; cleared by detachFromFrame(). Backs frame().
@@ -2197,7 +2184,7 @@ private:
     WeakHashSet<NodeIterator> m_nodeIterators;
     HashSet<SingleThreadWeakRef<Range>> m_ranges;
 
-    const UniqueRef<Style::DocumentScope> m_styleScope;
+    std::array<std::unique_ptr<DocumentExtension>, 4> m_extensions;
     const std::unique_ptr<ExtensionStyleSheets> m_extensionStyleSheets;
     RefPtr<StyleSheetList> m_styleSheetList;
 
@@ -2223,8 +2210,6 @@ private:
     
     Timer m_styleRecalcTimer;
 
-    std::unique_ptr<Style::Update> m_pendingRenderTreeUpdate;
-
     WeakPtr<Element, WeakPtrImplWithEventTargetData> m_cssTarget;
 
     std::unique_ptr<LazyLoadImageObserver> m_lazyLoadImageObserver;
@@ -2234,8 +2219,6 @@ private:
 #if ENABLE(VIDEO)
     std::unique_ptr<LazyLoadVideoObserver> m_lazyLoadVideoObserver;
 #endif
-
-    std::unique_ptr<ContentVisibilityDocumentState> m_contentVisibilityDocumentState;
 
 #if !LOG_DISABLED
     MonotonicTime m_documentCreationTime;
@@ -2264,8 +2247,6 @@ private:
     HashSet<HTMLCollection*> m_collectionsInvalidatedAtDocument;
     std::array<unsigned, numNodeListInvalidationTypes> m_nodeListAndCollectionCounts = { };
 
-    std::unique_ptr<SVGDocumentExtensions> m_svgExtensions;
-
     WeakHashSet<Element, WeakPtrImplWithEventTargetData> m_documentSuspensionCallbackElements;
 
 #if ENABLE(VIDEO)
@@ -2284,15 +2265,6 @@ private:
     bool m_deferResizeEventForVisibilityChange { false };
 
     std::optional<HashMap<String, WeakPtr<Element, WeakPtrImplWithEventTargetData>, ASCIICaseInsensitiveHash>> m_accessKeyCache;
-
-    std::unique_ptr<ConstantPropertyMap> m_constantPropertyMap;
-
-    RenderPtr<RenderView> m_renderView;
-    std::unique_ptr<Style::ComputedStyle> m_initialContainingBlockStyle;
-
-    // The `initial style` is used to resolve CSS values used outside of element contexts
-    // such as in media queries.
-    mutable std::unique_ptr<Style::ComputedStyle> m_cachedInitialStyle;
 
     WeakHashSet<MediaCanStartListener> m_mediaCanStartListeners;
     WeakHashSet<DisplayChangedObserver> m_displayChangedObservers;
@@ -2327,8 +2299,6 @@ private:
 
     Vector<WeakPtr<ResizeObserver>> m_resizeObservers;
 
-    RefPtr<ViewTransition> m_activeViewTransition;
-
     std::optional<std::pair<QualifiedName, WeakPtr<Element, WeakPtrImplWithEventTargetData>>> m_cachedFirstElementWithAttribute;
 
     Timer m_loadEventDelayTimer;
@@ -2340,8 +2310,6 @@ private:
     ViewportArguments m_viewportArguments;
 
     DocumentEventTiming m_eventTiming;
-
-    RefPtr<MediaQueryMatcher> m_mediaQueryMatcher;
 
 #if ENABLE(TOUCH_EVENTS) || ENABLE(TOUCH_EVENT_REGIONS)
     EventTargetSet m_touchEventTargets;
@@ -2389,7 +2357,6 @@ private:
 
     RefPtr<DocumentFragment> m_documentFragmentForInnerOuterHTML;
 
-    const RefPtr<CSSFontSelector> m_fontSelector;
     const std::unique_ptr<DocumentFontLoader> m_fontLoader;
 
     WeakHashSet<MediaProducer> m_audioProducers;
@@ -2408,18 +2375,12 @@ private:
 
     String m_cachedDOMCookies;
 
-    std::unique_ptr<ViewTransitionParams> m_inboundViewTransitionParams;
-
     Markable<WallTime> m_overrideLastModified;
 
     WeakHashSet<Element, WeakPtrImplWithEventTargetData> m_associatedFormControls;
 
     const std::unique_ptr<OrientationNotifier> m_orientationNotifier;
     mutable RefPtr<Logger> m_logger;
-
-    RefPtr<DocumentTimeline> m_timeline;
-    const std::unique_ptr<AnimationTimelinesController> m_timelinesController;
-    const std::unique_ptr<StyleOriginatedTimelinesController> m_styleOriginatedTimelinesController;
 
     RefPtr<WindowEventLoop> m_eventLoop;
     std::unique_ptr<EventLoopTaskGroup> m_documentTaskGroup;
@@ -2462,7 +2423,6 @@ private:
     WeakHashSet<Element, WeakPtrImplWithEventTargetData> m_elementsWithPendingUserAgentShadowTreeUpdates;
 
     WeakHashSet<Element, WeakPtrImplWithEventTargetData> m_renderBlockingElements;
-
 
     std::unique_ptr<SleepDisabler> m_sleepDisabler;
 
@@ -2596,7 +2556,6 @@ private:
     bool m_scheduledTasksAreSuspended { false };
 
     bool m_areDeviceMotionAndOrientationUpdatesSuspended { false };
-
 
     OriginKeyed m_isOriginKeyed { OriginKeyed::No };
 

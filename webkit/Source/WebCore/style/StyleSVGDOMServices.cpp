@@ -95,7 +95,7 @@ Color StyleSVGDOMServices::systemColorFromKeyword(CSSValueID keyword, OptionSet<
 
 void StyleSVGDOMServices::removeFontFaceForRule(Document& document, StyleRuleFontFace& rule)
 {
-    Ref fontFaceSet = document.fontSelector().cssFontFaceSet();
+    Ref fontFaceSet = downcast<CSSFontSelector>(*document.fontSelector()).cssFontFaceSet();
     if (RefPtr fontFace = fontFaceSet->lookUpByCSSConnection(rule))
         fontFaceSet->remove(*fontFace);
 }
