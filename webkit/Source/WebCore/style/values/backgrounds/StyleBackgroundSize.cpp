@@ -29,7 +29,6 @@
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
 #include "CSSValuePair.h"
-#include "StyleBuilderChecking.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Serialization.h"
 #include "StylePrimitiveNumericOrKeyword+Blending.h"
@@ -40,54 +39,6 @@
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<BackgroundSize>::operator()(BuilderState& state, const CSSValue& value) -> BackgroundSize
-{
-    if (RefPtr pair = dynamicDowncast<CSSValuePair>(value)) {
-        return BackgroundSize::LengthSize {
-            toStyleFromCSSValue<BackgroundSizeLength>(state, pair->first()),
-            toStyleFromCSSValue<BackgroundSizeLength>(state, pair->second()),
-        };
-    }
-
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueAuto:
-            return CSS::Keyword::Auto { };
-        case CSSValueCover:
-            return CSS::Keyword::Cover { };
-        case CSSValueContain:
-            return CSS::Keyword::Contain { };
-        default:
-            break;
-        }
-
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Auto { };
-    }
-
-    return toStyleFromCSSValue<BackgroundSizeLength>(state, value);
-}
-
-auto CSSValueCreation<BackgroundSize>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const BackgroundSize& value) -> Ref<CSSValue>
-{
-    return WTF::switchOn(value,
-        [&](const CSS::Keyword::Cover& keyword) -> Ref<CSSValue> {
-            return createCSSValue(pool, style, keyword);
-        },
-        [&](const CSS::Keyword::Contain& keyword) -> Ref<CSSValue> {
-            return createCSSValue(pool, style, keyword);
-        },
-        [&](const BackgroundSize::LengthSize& lengthSize) -> Ref<CSSValue> {
-            if (lengthSize.width().isAuto() && lengthSize.height().isAuto())
-                return createCSSValue(pool, style, CSS::Keyword::Auto { });
-            else
-                return createCSSValue(pool, style, lengthSize);
-        }
-    );
-}
 
 // MARK: - Serialization
 

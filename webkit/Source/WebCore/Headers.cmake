@@ -1508,6 +1508,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ImageFrame.h
     platform/graphics/ImageObserver.h
     platform/graphics/ImageOrientation.h
+    platform/graphics/ImageSizeType.h
+    platform/graphics/WrappedImagePtr.h
     platform/graphics/ImagePaintingOptions.h
     platform/graphics/ImageResolution.h
     platform/graphics/ImageSource.h
@@ -1853,7 +1855,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/PaintFrequencyTracker.h
     rendering/PaintInfo.h
     rendering/PaintPhase.h
-    rendering/PathOperation.h
+    style/values/shapes/PathOperation.h
     rendering/PlatformRenderTheme.h
     rendering/RegionContext.h
     rendering/RelayoutScopeForScrollbarChange.h
@@ -1908,7 +1910,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/SubtreeScrollbarChangesState.h
 
     rendering/TextBoxSelectableRange.h
-    rendering/TransformOperationData.h
+    style/values/motion/TransformOperationData.h
     rendering/VisibleRectContext.h
 
     rendering/anchors/G4AnchorGeometry.h
@@ -2213,6 +2215,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     style/values/math/StyleMathDepth.h
 
+    style/values/motion/MotionPathData.h
     style/values/motion/StyleOffsetAnchor.h
     style/values/motion/StyleOffsetDistance.h
     style/values/motion/StyleOffsetPath.h

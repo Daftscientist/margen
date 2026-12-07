@@ -29,72 +29,12 @@
 
 #include "CSSCustomIdentValue.h"
 #include "CSSMarkup.h"
-#include "DeprecatedCSSOMValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto ToCSS<CustomIdent>::operator()(const CustomIdent& value, const Style::ComputedStyle&) -> CSS::CustomIdent
-{
-    return { .value = value.value };
-}
-
-auto ToStyle<CSS::CustomIdent>::operator()(const CSS::CustomIdent& value, const BuilderState& state) -> CustomIdent
-{
-    return WTF::switchOn(value.value,
-        [&](const AtomString& resolved) -> CustomIdent {
-            return { .value = resolved };
-        },
-        [&](const CSS::IdentFunction& function) -> CustomIdent {
-            // https://drafts.csswg.org/css-values-5/#ident
-            // Concatenate the arguments in order: strings and idents contribute their
-            // codepoints, integers are serialized as the shortest base-10 representation.
-            StringBuilder builder;
-            for (auto& argument : function.parameters) {
-                WTF::switchOn(argument,
-                    [&](const CSS::IdentFunctionIdent& ident) {
-                        builder.append(ident.value);
-                    },
-                    [&](const CSS::String& string) {
-                        builder.append(string.value);
-                    },
-                    [&](const CSS::Integer<>& integer) {
-                        builder.append(toStyle(integer, state).value);
-                    }
-                );
-            }
-            return { .value = builder.toAtomString() };
-        }
-    );
-}
-
-Ref<CSSValue> CSSValueCreation<CustomIdent>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const CustomIdent& value)
-{
-    return CSS::createCSSValue(pool, toCSS(value, style));
-}
-
-auto CSSValueConversion<CustomIdent>::operator()(BuilderState& state, const CSSCustomIdentValue& value) -> CustomIdent
-{
-    return toStyle(value.customIdent(), state);
-}
-
-auto CSSValueConversion<CustomIdent>::operator()(BuilderState& state, const CSSValue& value) -> CustomIdent
-{
-    if (RefPtr customIdentValue = requiredDowncast<CSSCustomIdentValue>(state, value))
-        return toStyle(customIdentValue->customIdent(), state);
-    return { .value = nullAtom() };
-}
-
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<CustomIdent>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, CSSStyleDeclaration& owner, const CustomIdent& value)
-{
-    return CSS::createDeprecatedCSSOMValue(pool, owner, toCSS(value, style));
-}
 
 // MARK: - Serialization
 

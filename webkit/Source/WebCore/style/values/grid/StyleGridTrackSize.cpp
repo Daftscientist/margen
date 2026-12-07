@@ -31,7 +31,6 @@
 #include "CSSGridTrackSize.h"
 #include "CSSKeywordValue.h"
 #include "CSSPrimitiveValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericOrKeyword+Blending.h"
 #include "StylePrimitiveNumericOrKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
@@ -43,74 +42,6 @@ namespace WebCore {
 namespace Style {
 
 using namespace CSS::Literals;
-
-// MARK: - Conversion
-
-template<> struct ToCSS<GridMinMaxFunctionParameters> { auto operator()(const GridMinMaxFunctionParameters&, const Style::ComputedStyle&) -> CSS::GridMinMaxFunctionParameters; };
-template<> struct ToStyle<CSS::GridMinMaxFunctionParameters> { auto operator()(const CSS::GridMinMaxFunctionParameters&, const BuilderState&) -> GridMinMaxFunctionParameters; };
-
-template<> struct ToCSS<GridFitContentFunctionParameters> { auto operator()(const GridFitContentFunctionParameters&, const Style::ComputedStyle&) -> CSS::GridFitContentFunctionParameters; };
-template<> struct ToStyle<CSS::GridFitContentFunctionParameters> { auto operator()(const CSS::GridFitContentFunctionParameters&, const BuilderState&) -> GridFitContentFunctionParameters; };
-
-auto ToCSS<GridMinMaxFunctionParameters>::operator()(const GridMinMaxFunctionParameters& value, const Style::ComputedStyle& style) -> CSS::GridMinMaxFunctionParameters
-{
-    return {
-        .min = toCSS(value.min, style),
-        .max = toCSS(value.max, style),
-    };
-}
-
-auto ToStyle<CSS::GridMinMaxFunctionParameters>::operator()(const CSS::GridMinMaxFunctionParameters& value, const BuilderState& state) -> GridMinMaxFunctionParameters
-{
-    return {
-        .min = toStyle(value.min, state),
-        .max = toStyle(value.max, state),
-    };
-}
-
-auto ToCSS<GridFitContentFunctionParameters>::operator()(const GridFitContentFunctionParameters& value, const Style::ComputedStyle& style) -> CSS::GridFitContentFunctionParameters
-{
-    return {
-        .value = toCSS(value.value, style),
-    };
-}
-
-auto ToStyle<CSS::GridFitContentFunctionParameters>::operator()(const CSS::GridFitContentFunctionParameters& value, const BuilderState& state) -> GridFitContentFunctionParameters
-{
-    return {
-        .value = toStyle(value.value, state),
-    };
-}
-
-auto ToCSS<GridTrackSize>::operator()(const GridTrackSize& value, const Style::ComputedStyle& style) -> CSS::GridTrackSize
-{
-    return WTF::switchOn(value,
-        [&](const GridTrackBreadth& breadth) -> CSS::GridTrackSize {
-            return toCSS(breadth, style);
-        },
-        [&](const GridMinMaxFunction& function) -> CSS::GridTrackSize {
-            return toCSS(function, style);
-        },
-        [&](const GridFitContentFunction& function) -> CSS::GridTrackSize {
-            return toCSS(function, style);
-        }
-    );
-}
-
-auto ToStyle<CSS::GridTrackSize>::operator()(const CSS::GridTrackSize& value, const BuilderState& state) -> GridTrackSize
-{
-    return WTF::switchOn(value,
-        [&](const CSS::GridTrackBreadth& breadth) -> GridTrackSize {
-            return toStyle(breadth, state);
-        },
-        [&](const CSS::GridMinMaxFunction& function) -> GridTrackSize {
-            return toStyle(function, state);
-        },
-        [&](const CSS::GridFitContentFunction& function) -> GridTrackSize {
-            return toStyle(function, state);
-        }
-    );
-}
 
 // MARK: - Blending
 

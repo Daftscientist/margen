@@ -29,7 +29,6 @@
 #include "AnimationUtilities.h"
 #include "CSSMaskBorderOutsetValue.h"
 #include "CSSPrimitiveValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
@@ -37,42 +36,6 @@
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-DEFINE_TYPE_MAPPING(CSS::MaskBorderOutset::Value, MaskBorderOutset::Value);
-
-auto ToCSS<MaskBorderOutset>::operator()(const MaskBorderOutset& value, const Style::ComputedStyle& style) -> CSS::MaskBorderOutset
-{
-    return { toCSS(value.values, style) };
-}
-
-auto ToStyle<CSS::MaskBorderOutset>::operator()(const CSS::MaskBorderOutset& value, const BuilderState& state) -> MaskBorderOutset
-{
-    return { toStyle(value.values, state) };
-}
-
-auto CSSValueConversion<MaskBorderOutset>::operator()(BuilderState& state, const CSSValue& value) -> MaskBorderOutset
-{
-    using namespace CSS::Literals;
-
-    if (RefPtr outsetValue = dynamicDowncast<CSSMaskBorderOutsetValue>(value))
-        return toStyle(outsetValue->outsets(), state);
-
-    // Values coming from CSS Typed OM may not have been converted to a CSSMaskBorderOutsetValue.
-    RefPtr primitiveValue = requiredDowncast<CSSPrimitiveValue>(state, value);
-    if (!primitiveValue)
-        return MaskBorderOutsetValue { 0_css_number };
-
-    if (primitiveValue->isNumber())
-        return toStyleFromCSSValue<MaskBorderOutsetValue::Number>(state, *primitiveValue);
-    return toStyleFromCSSValue<MaskBorderOutsetValue::Length>(state, *primitiveValue);
-}
-
-auto CSSValueCreation<MaskBorderOutset>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const MaskBorderOutset& value) -> Ref<CSSValue>
-{
-    return CSSMaskBorderOutsetValue::create(toCSS(value, style));
-}
 
 // MARK: - Blending
 

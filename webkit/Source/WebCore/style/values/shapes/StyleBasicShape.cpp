@@ -29,46 +29,9 @@
 #include "CSSBasicShapeValue.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
-#include "TransformOperationData.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto ToCSS<BasicShape>::operator()(const BasicShape& value, const Style::ComputedStyle& style, PathConversion conversion) -> CSS::BasicShape
-{
-    return WTF::switchOn(value,
-        [&](const auto& shape) {
-            return CSS::BasicShape { toCSS(shape, style) };
-        },
-        [&](const PathFunction& path) {
-            return CSS::BasicShape { toCSS(path, style, conversion) };
-        }
-    );
-}
-
-auto ToStyle<CSS::BasicShape>::operator()(const CSS::BasicShape& value, const BuilderState& builderState, std::optional<float> zoom) -> BasicShape
-{
-    return WTF::switchOn(value,
-        [&](const auto& shape) {
-            return BasicShape { toStyle(shape, builderState) };
-        },
-        [&](const CSS::PathFunction& path) {
-            return BasicShape { toStyle(path, builderState, zoom) };
-        }
-    );
-}
-
-Ref<CSSValue> CSSValueCreation<BasicShape>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const BasicShape& value, PathConversion conversion)
-{
-    return CSSBasicShapeValue::create(toCSS(value, style, conversion));
-}
-
-BasicShape CSSValueConversion<BasicShape>::operator()(BuilderState& builderState, const CSSValue& value, std::optional<float> zoom)
-{
-    return toStyle(downcast<CSSBasicShapeValue>(value).shape(), builderState, zoom);
-}
 
 // MARK: - Serialization
 
@@ -123,23 +86,6 @@ WebCore::Path PathComputation<BasicShape>::operator()(const BasicShape& shape, c
     return WTF::switchOn(shape, [&](const auto& shape) { return WebCore::Style::path(shape, rect, zoom); });
 }
 
-std::optional<WebCore::Path> tryPath(const BasicShape& shape, const TransformOperationData& transformData, ZoomFactor zoom)
-{
-    if (auto motionPathData = transformData.motionPathData) {
-        auto containingBlockRect = motionPathData->offsetRect().rect();
-        return WTF::switchOn(shape,
-            [&]<ShapeWithCenterCoordinate T>(const T& shape) -> std::optional<WebCore::Path> {
-                if (!shape->position)
-                    return pathForCenterCoordinate(*shape, containingBlockRect, motionPathData->usedStartingPosition, zoom);
-                return path(shape, containingBlockRect, zoom);
-            },
-            [&](const auto& shape) -> std::optional<WebCore::Path> {
-                return path(shape, containingBlockRect, zoom);
-            }
-        );
-    }
-    return path(shape, transformData.boundingBox, zoom);
-}
 
 // MARK: - Winding
 

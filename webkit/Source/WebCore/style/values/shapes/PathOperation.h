@@ -29,7 +29,6 @@
 
 #pragma once
 
-#include <WebCore/MotionPath.h>
 #include <WebCore/Path.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/StyleBasicShape.h>

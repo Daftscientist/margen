@@ -734,9 +734,7 @@ style/values/color/StyleDynamicRangeLimitMix.cpp
 style/values/color/StyleDynamicRangeLimitMix.h
 style/values/color/StyleHexColor.cpp
 style/values/color/StyleHexColor.h
-style/values/color/StyleKeywordColor.cpp
 style/values/color/StyleKeywordColor.h
-style/values/color/StyleLightDarkColor.cpp
 style/values/color/StyleLightDarkColor.h
 style/values/color/StyleOpacity.cpp
 style/values/color/StyleOpacity.h
@@ -785,7 +783,6 @@ style/values/filter-effects/StyleDropShadowFunction.h
 style/values/filter-effects/StyleFilter.cpp
 style/values/filter-effects/StyleFilter.h
 style/values/filter-effects/StyleFilterInterpolation.h
-style/values/filter-effects/StyleFilterReference.cpp
 style/values/filter-effects/StyleFilterReference.h
 style/values/filter-effects/StyleGrayscaleFunction.cpp
 style/values/filter-effects/StyleGrayscaleFunction.h
@@ -825,9 +822,7 @@ style/values/fonts/StyleFontVariantLigatures.h
 style/values/fonts/StyleFontVariantNumeric.h
 style/values/fonts/StyleFontVariationSettings.cpp
 style/values/fonts/StyleFontVariationSettings.h
-style/values/fonts/StyleFontWeight.cpp
 style/values/fonts/StyleFontWeight.h
-style/values/fonts/StyleFontWidth.cpp
 style/values/fonts/StyleFontWidth.h
 style/values/grid/GridArea.cpp
 style/values/grid/GridArea.h
@@ -856,7 +851,6 @@ style/values/grid/StyleGridTrackSize.h
 style/values/grid/StyleGridTrackSizes.cpp
 style/values/grid/StyleGridTrackSizes.h
 style/values/grid/StyleGridTrackSizingDirection.h
-style/values/images/StyleGradient.cpp
 style/values/images/StyleGradient.h
 style/values/images/StyleImageOrientation.cpp
 style/values/images/StyleImageOrientation.h
@@ -1511,3 +1505,9 @@ css/values/shapes/path-data/SVGPathUtilities.h
 # style-only: style/values/view-transitions/StyleViewTransitionName.cpp (computed-style conversion only)
 # style-only: style/values/borders/BorderData.cpp (builds Style::BorderImageData and logs ComputedStyle differences; G4 P10 splits it)
 # style-only: style/values/size-adjust/AutosizeStatus.cpp (reads ComputedStyle getters; G4 P10 splits it)
+
+style/values/motion/MotionPathData.cpp
+style/values/motion/MotionPathData.h
+style/values/shapes/PathOperation.cpp
+style/values/shapes/PathOperation.h
+style/values/motion/TransformOperationData.h

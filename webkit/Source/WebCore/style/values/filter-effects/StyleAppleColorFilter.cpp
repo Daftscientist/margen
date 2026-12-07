@@ -28,7 +28,6 @@
 #include "CSSAppleColorFilterValue.h"
 #include "CSSKeywordValue.h"
 #include "ColorConversion.h"
-#include "StyleBuilderChecking.h"
 #include "StyleFilterInterpolation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -86,46 +85,6 @@ bool AppleColorFilter::inverseTransformColor(WebCore::Color& color) const
 
     color = convertColor<SRGBA<uint8_t>>(sRGBAColor);
     return true;
-}
-
-// MARK: - Conversions
-
-// MARK: (AppleColorFilterValueList)
-
-auto ToCSS<AppleColorFilterValueList>::operator()(const AppleColorFilterValueList& value, const Style::ComputedStyle& style) -> CSS::AppleColorFilterValueList
-{
-    return CSS::AppleColorFilterValueList::map(value, [&](const auto& x) -> CSS::AppleColorFilterValue { return toCSS(x, style); });
-}
-
-auto ToStyle<CSS::AppleColorFilterValueList>::operator()(const CSS::AppleColorFilterValueList& value, const BuilderState& state) -> AppleColorFilterValueList
-{
-    return AppleColorFilterValueList::map(value, [&](const auto& x) -> AppleColorFilterValue { return toStyle(x, state); });
-}
-
-// MARK: (AppleColorFilter)
-
-auto CSSValueConversion<AppleColorFilter>::operator()(BuilderState& state, const CSSValue& value) -> AppleColorFilter
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    RefPtr filter = requiredDowncast<CSSAppleColorFilterValue>(state, value);
-    if (!filter)
-        return CSS::Keyword::None { };
-
-    return toStyle(filter->filter(), state);
-}
-
-Ref<CSSValue> CSSValueCreation<AppleColorFilter>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const AppleColorFilter& value)
-{
-    return CSSAppleColorFilterValue::create(toCSS(value, style));
 }
 
 // MARK: - Blending

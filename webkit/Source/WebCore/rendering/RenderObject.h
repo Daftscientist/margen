@@ -33,6 +33,7 @@
 #include <WebCore/RenderObjectEnums.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/RepaintRectCalculation.h>
+#include <WebCore/WrappedImagePtr.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/EnumSet.h>
 #include <wtf/Platform.h>
@@ -115,7 +116,6 @@ enum class PointerEvents : uint8_t;
 enum class RequiresFullRepaint : bool { No, Yes };
 enum class StyleColorOptions : uint8_t;
 
-typedef const void* WrappedImagePtr;
 
 // G3 D3: the DOM-facing operations of a renderer (dom/RendererHandle.h), implemented over RenderObject's own
 // members in RenderDOMServices.cpp. It is a separate base because RenderObject::repaint() and setNeedsLayout()

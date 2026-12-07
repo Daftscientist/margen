@@ -26,7 +26,6 @@
 #include "StylePosition.h"
 
 #include "CSSPositionValue.h"
-#include "StyleBuilderChecking.h"
 #include "StyleCalculationTree.h"
 #include "StyleComputedStyle.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
@@ -274,29 +273,8 @@ auto ToStyle<CSS::PositionY>::operator()(const CSS::PositionY& positionY, const 
     );
 }
 
-auto CSSValueConversion<Position>::operator()(BuilderState& state, const CSSValue& value) -> Position
-{
-    RefPtr positionValue = requiredDowncast<CSSPositionValue>(state, value);
-    if (!positionValue)
-        return { 0_css_px, 0_css_px };
-    return toStyle(positionValue->position(), state);
-}
 
-auto CSSValueConversion<PositionX>::operator()(BuilderState& state, const CSSValue& value) -> PositionX
-{
-    RefPtr positionXValue = requiredDowncast<CSSPositionXValue>(state, value);
-    if (!positionXValue)
-        return 0_css_px;
-    return toStyle(positionXValue->position(), state);
-}
 
-auto CSSValueConversion<PositionY>::operator()(BuilderState& state, const CSSValue& value) -> PositionY
-{
-    RefPtr positionYValue = requiredDowncast<CSSPositionYValue>(state, value);
-    if (!positionYValue)
-        return 0_css_px;
-    return toStyle(positionYValue->position(), state);
-}
 
 // MARK: - Evaluation
 

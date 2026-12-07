@@ -204,7 +204,7 @@
       "rendering/NinePieceImagePainter.cpp",
       "rendering/OrderIterator.cpp",
       "rendering/OutlinePainter.cpp",
-      "rendering/PathOperation.cpp",
+      "style/values/shapes/PathOperation.cpp",
       "rendering/PointerEventsHitRules.cpp",
       "rendering/PositionedLayoutConstraints.cpp",
       "rendering/ReferencedSVGResources.cpp"

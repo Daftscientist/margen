@@ -26,7 +26,6 @@
 #include "StyleSVGPaintOrder.h"
 
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
 
 namespace WebCore {
 namespace Style {
@@ -56,70 +55,6 @@ std::span<const PaintType, 3> SVGPaintOrder::paintTypes() const
         return markersStrokeFill;
     };
     RELEASE_ASSERT_NOT_REACHED();
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<SVGPaintOrder>::operator()(BuilderState& state, const CSSValue& value) -> SVGPaintOrder
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNormal:
-            return CSS::Keyword::Normal { };
-        case CSSValueFill:
-            return CSS::Keyword::Fill { };
-        case CSSValueStroke:
-            return CSS::Keyword::Stroke { };
-        case CSSValueMarkers:
-            return CSS::Keyword::Markers { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Normal { };
-        }
-    }
-
-    auto list = requiredListDowncast<CSSValueList, CSSKeywordValue, 1>(state, value);
-    if (!list)
-        return CSS::Keyword::Normal { };
-
-    switch (auto& first = list->item(0); first.valueID()) {
-    case CSSValueFill:
-        if (list->size() > 1) {
-            switch (auto& second = list->item(1); second.valueID()) {
-            case CSSValueMarkers:
-                return { CSS::Keyword::Fill { }, CSS::Keyword::Markers { } };
-            default:
-                state.setCurrentPropertyInvalidAtComputedValueTime();
-                return CSS::Keyword::Normal { };
-            }
-        }
-        return CSS::Keyword::Fill { };
-    case CSSValueStroke:
-        if (list->size() > 1) {
-            switch (auto& second = list->item(1); second.valueID()) {
-            case CSSValueMarkers:
-                return { CSS::Keyword::Stroke { }, CSS::Keyword::Markers { } };
-            default:
-                state.setCurrentPropertyInvalidAtComputedValueTime();
-                return CSS::Keyword::Normal { };
-            }
-        }
-        return CSS::Keyword::Stroke { };
-    case CSSValueMarkers:
-        if (list->size() > 1) {
-            switch (auto& second = list->item(1); second.valueID()) {
-            case CSSValueStroke:
-                return { CSS::Keyword::Markers { }, CSS::Keyword::Stroke { } };
-            default:
-                state.setCurrentPropertyInvalidAtComputedValueTime();
-                return CSS::Keyword::Normal { };
-            }
-        }
-        return CSS::Keyword::Markers { };
-    default:
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Normal { };
-    }
 }
 
 } // namespace Style

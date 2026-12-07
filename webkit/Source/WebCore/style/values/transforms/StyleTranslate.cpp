@@ -26,7 +26,6 @@
 #include "StyleTranslate.h"
 
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
@@ -47,35 +46,6 @@ void Translate::apply(TransformationMatrix& transform, const FloatSize& size, Zo
 {
     if (RefPtr protectedValue = value)
         protectedValue->apply(transform, size, zoom);
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<Translate>::operator()(BuilderState& state, const CSSValue& value) -> Translate
-{
-    // https://drafts.csswg.org/css-transforms-2/#propdef-translate
-    // none | <length-percentage> [ <length-percentage> <length>? ]?
-
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    auto list = requiredListDowncast<CSSValueList, CSSPrimitiveValue>(state, value);
-    if (!list)
-        return CSS::Keyword::None { };
-
-    auto type = list->size() > 2 ? TransformFunctionType::Translate3D : TransformFunctionType::Translate;
-    auto tx = toStyleFromCSSValue<TranslateTransformFunction::X>(state, protect(list->item(0)));
-    auto ty = list->size() > 1 ? toStyleFromCSSValue<TranslateTransformFunction::Y>(state, protect(list->item(1))) : TranslateTransformFunction::Y { 0_css_px };
-    auto tz = list->size() > 2 ? toStyleFromCSSValue<TranslateTransformFunction::Z>(state, protect(list->item(2))) : TranslateTransformFunction::Z { 0_css_px };
-
-    return TranslateTransformFunction::create(WTF::move(tx), WTF::move(ty), WTF::move(tz), type);
 }
 
 // MARK: - Blending

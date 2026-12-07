@@ -31,7 +31,7 @@ enum class CachePolicy : uint8_t;
 
 class CSSResourceSlot : public AbstractRefCounted {
 public:
-    enum class ResourceKind : uint8_t { Image, Font, StyleSheet, ImportFetch };
+    enum class ResourceKind : uint8_t { Image, Font, StyleSheet, ImportFetch, SVGDocument };
 
     virtual ~CSSResourceSlot() = default;
     virtual ResourceKind kind() const = 0;

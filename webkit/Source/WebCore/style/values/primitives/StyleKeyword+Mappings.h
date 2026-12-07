@@ -38,6 +38,7 @@
 #include "CompositeOperation.h"
 #include "FontSizeAdjust.h"
 #include "GraphicsTypes.h"
+#include "PositionTryOrder.h"
 #include "RenderStyleConstants.h"
 #include "ScrollAxis.h"
 #include "ScrollTypes.h"

@@ -27,6 +27,7 @@
 
 #include <WebCore/CachedResourceHandle.h>
 #include <WebCore/CachedSVGDocument.h>
+#include <WebCore/CSSResourceSlot.h>
 #include <WebCore/CachedSVGDocumentClient.h>
 #include <WebCore/LoaderMalloc.h>
 #include <WebCore/StyleURL.h>
@@ -37,16 +38,24 @@ class CachedSVGDocument;
 class ResourceRequester;
 struct ResourceLoaderOptions;
 
-class CachedSVGDocumentReference final : public CachedSVGDocumentClient, public RefCounted<CachedSVGDocumentReference> {
+class CachedSVGDocumentReference final : public CachedSVGDocumentClient, public CSSResourceSlot, public RefCounted<CachedSVGDocumentReference> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(CachedSVGDocumentReference, Loader);
 public:
     static Ref<CachedSVGDocumentReference> create(const Style::URL&);
 
     virtual ~CachedSVGDocumentReference();
 
-    // CachedResourceClient.
+    // CachedResourceClient and CSSResourceSlot.
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
+
+    // CSSResourceSlot: the slot a Style::FilterReference holds for its external document.
+    ResourceKind kind() const final { return ResourceKind::SVGDocument; }
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const final { return m_document && handler(*this); }
+    URL url() const final;
+    bool isLoading() const final;
+    bool loadFailedOrCanceled() const final;
+    bool needsRevalidation(CachePolicy) const final;
 
     void load(ResourceRequester&, const ResourceLoaderOptions&);
     bool loadRequested() const { return m_loadRequested; }

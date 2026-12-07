@@ -26,41 +26,12 @@
 #include "StyleScrollFunction.h"
 
 #include "CSSScrollValue.h"
-#include "StyleBuilderChecking.h"
 #include "StyleKeyword+CSSValueConversion.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Serialization.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<ScrollFunction>::operator()(BuilderState& state, const CSSValue& value) -> ScrollFunction
-{
-    auto* scrollValue = requiredDowncast<CSSScrollValue>(state, value);
-    if (!scrollValue)
-        return ScrollFunction { ScrollFunctionParameters { Scroller::Nearest, ScrollAxis::Block } };
-    return this->operator()(state, *scrollValue);
-}
-
-auto CSSValueConversion<ScrollFunction>::operator()(BuilderState& state, const CSSScrollValue& value) -> ScrollFunction
-{
-    return ScrollFunction {
-        ScrollFunctionParameters {
-            value.scroller() ? toStyleFromCSSValue<Scroller>(state, *value.scroller()) : Scroller::Nearest,
-            value.axis() ? toStyleFromCSSValue<ScrollAxis>(state, *value.axis()) : ScrollAxis::Block
-        }
-    };
-}
-
-Ref<CSSValue> CSSValueCreation<ScrollFunction>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const ScrollFunction& value)
-{
-    return CSSScrollValue::create(
-        createCSSValue(pool, style, value.parameters.scroller),
-        createCSSValue(pool, style, value.parameters.axis)
-    );
-}
 
 // MARK: - Serialization
 

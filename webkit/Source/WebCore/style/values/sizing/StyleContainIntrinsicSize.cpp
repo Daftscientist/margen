@@ -27,7 +27,6 @@
 
 #include "CSSKeywordValue.h"
 #include "CSSPrimitiveValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 

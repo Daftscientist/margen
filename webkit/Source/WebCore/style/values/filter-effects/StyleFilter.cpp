@@ -29,7 +29,6 @@
 #include "CSSKeywordValue.h"
 #include "Document.h"
 #include "FilterOperations.h"
-#include "StyleBuilderChecking.h"
 #include "StyleFilterInterpolation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -115,46 +114,6 @@ std::optional<IntOutsets> Filter::calculateOutsets(ZoomFactor zoom) const
         return { };
 
     return totalOutsets;
-}
-
-// MARK: - Conversions
-
-// MARK: (FilterValueList)
-
-auto ToCSS<FilterValueList>::operator()(const FilterValueList& value, const Style::ComputedStyle& style) -> CSS::FilterValueList
-{
-    return CSS::FilterValueList::map(value, [&](const auto& x) -> CSS::FilterValue { return toCSS(x, style); });
-}
-
-auto ToStyle<CSS::FilterValueList>::operator()(const CSS::FilterValueList& value, const BuilderState& state) -> FilterValueList
-{
-    return FilterValueList::map(value, [&](const auto& x) -> FilterValue { return toStyle(x, state); });
-}
-
-// MARK: (Filter)
-
-auto CSSValueConversion<Filter>::operator()(BuilderState& state, const CSSValue& value) -> Filter
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    RefPtr filter = requiredDowncast<CSSFilterValue>(state, value);
-    if (!filter)
-        return CSS::Keyword::None { };
-
-    return toStyle(filter->filter(), state);
-}
-
-Ref<CSSValue> CSSValueCreation<Filter>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const Filter& value)
-{
-    return CSSFilterValue::create(toCSS(value, style));
 }
 
 // MARK: - Blending

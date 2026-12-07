@@ -28,21 +28,12 @@
 
 #include "AnimationUtilities.h"
 #include "CSSRayValue.h"
-#include "SVGElement.h"
-#include "SVGElementTypeHelpers.h"
-#include "SVGPathElement.h"
-#include "SVGPathFromElement.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 
 namespace WebCore {
 
 PathOperation::~PathOperation() = default;
-
-Ref<ReferencePathOperation> ReferencePathOperation::create(const Style::URL& url, const AtomString& fragment, const RefPtr<SVGElement> element)
-{
-    return adoptRef(*new ReferencePathOperation(url, fragment, element));
-}
 
 Ref<ReferencePathOperation> ReferencePathOperation::create(std::optional<Path>&& path)
 {
@@ -56,15 +47,6 @@ Ref<PathOperation> ReferencePathOperation::clone() const
         return adoptRef(*new ReferencePathOperation(WTF::move(pathCopy)));
     }
     return adoptRef(*new ReferencePathOperation(std::nullopt));
-}
-
-ReferencePathOperation::ReferencePathOperation(const Style::URL& url, const AtomString& fragment, const RefPtr<SVGElement> element)
-    : PathOperation(Type::Reference)
-    , m_url(url)
-    , m_fragment(fragment)
-{
-    if (isAnyOf<SVGPathElement, SVGGeometryElement>(element))
-        m_path = pathFromGraphicsElement(*element);
 }
 
 ReferencePathOperation::ReferencePathOperation(std::optional<Path>&& path)

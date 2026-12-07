@@ -26,23 +26,14 @@
 #include "StyleFilterReference.h"
 
 #include "CSSFilterReference.h"
-#include "ResourceRequester.h"
 #include "Document.h"
-#include "SVGURIReference.h"
+#include "CachedSVGDocumentReference.h"
+#include "ResourceRequester.h"
 #include "StyleBuilderState.h"
+#include "SVGURIReference.h"
 
 namespace WebCore {
 namespace Style {
-
-void FilterReference::loadExternalDocumentIfNeeded(ResourceRequester& cachedResourceLoader, const ResourceLoaderOptions& options)
-{
-    if (cachedSVGDocumentReference)
-        return;
-    if (!SVGURIReference::isExternalURIReference(url.resolved.string(), *protect(cachedResourceLoader.document())))
-        return;
-    lazyInitialize(cachedSVGDocumentReference, CachedSVGDocumentReference::create(url));
-    cachedSVGDocumentReference->load(protect(cachedResourceLoader), options);
-}
 
 // MARK: - Conversion
 
@@ -63,8 +54,19 @@ auto ToStyle<CSS::FilterReference>::operator()(const CSS::FilterReference& value
     return {
         .url = WTF::move(url),
         .cachedFragment = WTF::move(fragment),
-        .cachedSVGDocumentReference = nullptr
+        .svgDocument = nullptr
     };
+}
+
+void FilterReference::loadExternalDocumentIfNeeded(ResourceRequester& cachedResourceLoader, const ResourceLoaderOptions& options)
+{
+    if (svgDocument)
+        return;
+    if (!SVGURIReference::isExternalURIReference(url.resolved.string(), *protect(cachedResourceLoader.document())))
+        return;
+    Ref reference = CachedSVGDocumentReference::create(url);
+    reference->load(protect(cachedResourceLoader), options);
+    svgDocument = WTF::move(reference);
 }
 
 } // namespace Style

@@ -28,7 +28,6 @@
 
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 

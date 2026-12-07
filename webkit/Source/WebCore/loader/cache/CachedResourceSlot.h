@@ -30,6 +30,7 @@ namespace WebCore {
 class CachedImage;
 class CachedCSSStyleSheet;
 class CachedFont;
+class CachedSVGDocumentReference;
 class Document;
 class CSSImportFetch;
 class CSSImportFetchClient;
@@ -74,6 +75,7 @@ private:
 // A slot of the wrong kind is a release assertion failure.
 CachedImage* cachedImage(const CSSResourceSlot&);
 CachedFont* cachedFont(const CSSResourceSlot&);
+CachedSVGDocumentReference* cachedSVGDocumentReference(const CSSResourceSlot&);
 // The import-fetch view of a style sheet resource that its owner loaded itself (HTMLLinkElement): the sheet is parsed
 // and reported through the same StyleSheetContents entry points as an @import. It is never started or stopped.
 Ref<CSSImportFetch> makeStyleSheetImportFetch(const CachedCSSStyleSheet&);

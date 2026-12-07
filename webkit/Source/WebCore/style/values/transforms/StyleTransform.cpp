@@ -28,51 +28,10 @@
 #include "CSSKeywordValue.h"
 #include "CSSTransformListValue.h"
 #include "LayoutSize.h"
-#include "RenderBox.h"
-#include "StyleBuilderChecking.h"
-#include "StyleInterpolationClient.h"
-#include "StyleInterpolationContext.h"
 #include "TransformOperations.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<Transform>::operator()(BuilderState& state, const CSSValue& value) -> Transform
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    RefPtr transformList = requiredDowncast<CSSTransformListValue>(state, value);
-    if (!transformList)
-        return CSS::Keyword::None { };
-
-    return TransformList {
-        TransformList::Container::map(*transformList, [&](auto& transform) {
-            return toStyleFromCSSValue<TransformFunction>(state, transform);
-        })
-    };
-}
-
-auto CSSValueCreation<Transform>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const Transform& value) -> Ref<CSSValue>
-{
-    CSSValueListBuilder list;
-    for (auto& transformFunction : value)
-        list.append(createCSSValue(pool, style, transformFunction));
-
-    if (list.isEmpty())
-        return createCSSValue(pool, style, CSS::Keyword::None { });
-
-    return CSSTransformListValue::create(WTF::move(list));
-}
 
 // MARK: - Blending
 

@@ -29,8 +29,6 @@
 #include "CSSKeywordValue.h"
 #include "CSSTextShadowPropertyValue.h"
 #include "ColorBlending.h"
-#include "StyleBuilderChecking.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -42,64 +40,6 @@
 namespace WebCore {
 namespace Style {
 
-// MARK: - Conversion
-
-auto ToCSS<TextShadow>::operator()(const TextShadow& value, const Style::ComputedStyle& style) -> CSS::TextShadow
-{
-    return {
-        .color = toCSS(value.color, style),
-        .location = toCSS(value.location, style),
-        .blur = toCSS(value.blur, style),
-    };
-}
-
-auto ToStyle<CSS::TextShadow>::operator()(const CSS::TextShadow& value, const BuilderState& state) -> TextShadow
-{
-    return {
-        .color = value.color ? toStyle(*value.color, state) : Color::currentColor(),
-        .location = toStyle(value.location, state),
-        .blur = value.blur ? toStyle(*value.blur, state) : Length<CSS::NonnegativeUnzoomed> { 0 },
-    };
-}
-
-Ref<CSSValue> CSSValueCreation<TextShadowList>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const TextShadowList& value)
-{
-    CSS::TextShadowProperty::List list;
-
-    for (const auto& shadow : value | std::views::reverse)
-        list.value.append(toCSS(shadow, style));
-
-    return CSSTextShadowPropertyValue::create(CSS::TextShadowProperty { WTF::move(list) });
-}
-
-auto CSSValueConversion<TextShadows>::operator()(BuilderState& state, const CSSValue& value) -> TextShadows
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    RefPtr shadow = requiredDowncast<CSSTextShadowPropertyValue>(state, value);
-    if (!shadow)
-        return CSS::Keyword::None { };
-
-    return WTF::switchOn(shadow->shadow(),
-        [&](const CSS::Keyword::None&) -> TextShadows {
-            return CSS::Keyword::None { };
-        },
-        [&](const typename CSS::TextShadowProperty::List& list) -> TextShadows {
-            return TextShadows::List::map(list | std::views::reverse, [&](const CSS::TextShadow& element) {
-                return toStyle(element, state);
-            });
-        }
-    );
-}
-
 // MARK: - Serialization
 
 void Serialize<TextShadowList>::operator()(StringBuilder& builder, const CSS::SerializationContext& context, const Style::ComputedStyle& style, const TextShadowList& value)
@@ -109,17 +49,6 @@ void Serialize<TextShadowList>::operator()(StringBuilder& builder, const CSS::Se
 
 // MARK: - Blending
 
-auto Blending<TextShadow>::blend(const TextShadow& a, const TextShadow& b, const Style::ComputedStyle& aStyle, const Style::ComputedStyle& bStyle, const BlendingContext& context) -> TextShadow
-{
-    ColorResolver aColorResolver { aStyle };
-    ColorResolver bColorResolver { bStyle };
-
-    return {
-        .color = WebCore::blend(aColorResolver.colorResolvingCurrentColor(a.color), bColorResolver.colorResolvingCurrentColor(b.color), context),
-        .location = WebCore::Style::blend(a.location, b.location, context),
-        .blur = WebCore::Style::blend(a.blur, b.blur, context),
-    };
-}
 
 struct MatchingTextShadows {
     static const TextShadow& shadowForInterpolation(const TextShadow&)

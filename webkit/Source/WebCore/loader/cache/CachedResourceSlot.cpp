@@ -27,6 +27,7 @@
 #include "CachedImage.h"
 #include "CachedResourceRequest.h"
 #include "CachedResourceRequestInitiatorTypes.h"
+#include "CachedSVGDocumentReference.h"
 #include "CachedStyleSheetClient.h"
 #include "Document.h"
 #include "ResourceRequester.h"
@@ -50,6 +51,12 @@ CachedFont* cachedFont(const CSSResourceSlot& slot)
 {
     RELEASE_ASSERT(slot.kind() == CSSResourceSlot::ResourceKind::Font);
     return static_cast<const CachedResourceSlot<CachedFont>&>(slot).resource();
+}
+
+CachedSVGDocumentReference* cachedSVGDocumentReference(const CSSResourceSlot& slot)
+{
+    RELEASE_ASSERT(slot.kind() == CSSResourceSlot::ResourceKind::SVGDocument);
+    return &const_cast<CachedSVGDocumentReference&>(static_cast<const CachedSVGDocumentReference&>(slot));
 }
 
 class CachedStyleSheetImportFetch final : public CSSImportFetch, public RefCounted<CachedStyleSheetImportFetch> {

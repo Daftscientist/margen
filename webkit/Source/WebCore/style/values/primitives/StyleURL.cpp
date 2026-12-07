@@ -26,9 +26,6 @@
 #include "StyleURL.h"
 
 #include "CSSURLValue.h"
-#include "DeprecatedCSSOMValue.h"
-#include "Document.h"
-#include "StyleBuilderChecking.h"
 #include "StyleBuilderState.h"
 #include <wtf/text/TextStream.h>
 
@@ -92,17 +89,7 @@ auto CSSValueConversion<URL>::operator()(BuilderState& state, const CSSURLValue&
     return toStyle(value.url(), state);
 }
 
-auto CSSValueConversion<URL>::operator()(BuilderState& state, const CSSValue& value) -> URL
-{
-    if (RefPtr url = requiredDowncast<CSSURLValue>(state, value))
-        return toStyle(url->url(), state);
-    return { .resolved = WTF::URL { emptyString() }, .modifiers = { } };
-}
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<URL>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, CSSStyleDeclaration& owner, const URL& value)
-{
-    return CSS::createDeprecatedCSSOMValue(pool, owner, toCSS(value, style));
-}
 
 // MARK: - Serialization
 

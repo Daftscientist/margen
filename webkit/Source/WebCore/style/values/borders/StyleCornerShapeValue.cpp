@@ -29,61 +29,12 @@
 #include "CSSKeywordValue.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSValuePool.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<CornerShapeValue>::operator()(BuilderState& state, const CSSValue& value) -> CornerShapeValue
-{
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueRound:
-            return CSS::Keyword::Round { };
-        case CSSValueScoop:
-            return CSS::Keyword::Scoop { };
-        case CSSValueBevel:
-            return CSS::Keyword::Bevel { };
-        case CSSValueNotch:
-            return CSS::Keyword::Notch { };
-        case CSSValueSquare:
-            return CSS::Keyword::Square { };
-        case CSSValueSquircle:
-            return CSS::Keyword::Squircle { };
-        default:
-            break;
-        }
-
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Round { };
-    }
-
-    auto superellipseFunction = requiredFunctionDowncast<CSSValueSuperellipse, CSSValue>(state, value);
-    if (!superellipseFunction)
-        return CSS::Keyword::Round { };
-
-    Ref superellipseDescriptor = superellipseFunction->item(0);
-
-    // https://drafts.csswg.org/css-borders-4/#typedef-corner-shape-value
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(superellipseDescriptor)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueInfinity:
-            return { SuperellipseFunction { Number<>(std::numeric_limits<double>::infinity()) } };
-        case CSSValueNegativeInfinity:
-            return { SuperellipseFunction { Number<>(-std::numeric_limits<double>::infinity()) } };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return { SuperellipseFunction { Number<>(std::numeric_limits<double>::infinity()) } };
-        }
-    }
-
-    return { SuperellipseFunction { toStyleFromCSSValue<Number<>>(state, superellipseDescriptor) } };
-}
 
 // MARK: - Blending
 

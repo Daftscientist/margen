@@ -37,7 +37,6 @@
 #include "StyleCurrentColor.h"
 
 namespace WebCore {
-
 namespace Style {
 
 WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions> options)
@@ -47,7 +46,6 @@ WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions>
 
     return RenderTheme::singleton().systemColor(keyword, options);
 }
-
 
 Color toStyleColor(const CSS::KeywordColor& unresolved, ColorResolutionState& state)
 {

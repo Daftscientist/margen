@@ -10,3 +10,6 @@ dom/FrameLoadState.h	platform/network/FrameLoadState.h
 dom/NewFrameOpenerPolicy.h	platform/network/NewFrameOpenerPolicy.h
 dom/SandboxFlags.h	platform/network/SandboxFlags.h
 dom/SecurityOriginData.h	platform/network/SecurityOriginData.h
+rendering/PathOperation.h	style/values/shapes/PathOperation.h
+rendering/PathOperation.cpp	style/values/shapes/PathOperation.cpp
+rendering/TransformOperationData.h	style/values/motion/TransformOperationData.h

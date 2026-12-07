@@ -94,8 +94,8 @@ rendering/OrderIterator.h
 rendering/OverlapTestRequestClient.h
 rendering/Pagination.h
 rendering/PaintFrequencyTracker.h
-rendering/PathOperation.cpp
-rendering/PathOperation.h
+style/values/shapes/PathOperation.cpp
+style/values/shapes/PathOperation.h
 rendering/PointerEventsHitRules.cpp
 rendering/PointerEventsHitRules.h
 rendering/PositionedLayoutConstraints.cpp
@@ -279,7 +279,7 @@ rendering/TextBoxSelectableRange.h
 rendering/TextBoxTrimmer.cpp
 rendering/TextBoxTrimmer.h
 rendering/TransformOperationData.cpp
-rendering/TransformOperationData.h
+style/values/motion/TransformOperationData.h
 rendering/VisibleRectContext.h
 rendering/line/BreakingContext.h
 rendering/line/LineBreaker.cpp

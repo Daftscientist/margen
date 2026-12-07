@@ -27,7 +27,6 @@
 #include "StyleAlignItems.h"
 
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 
 namespace WebCore {
@@ -74,99 +73,6 @@ StyleSelfAlignmentData AlignItems::resolve() const
         return resolveOverflowPosition(ItemPosition::AnchorCenter);
     }
     RELEASE_ASSERT_NOT_REACHED();
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<AlignItems>::operator()(BuilderState& state, const CSSValue& value) -> AlignItems
-{
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        // normal
-        case CSSValueNormal:
-            return CSS::Keyword::Normal { };
-        // stretch
-        case CSSValueStretch:
-            return CSS::Keyword::Stretch { };
-        // <baseline-position>
-        case CSSValueBaseline:
-            return CSS::Keyword::Baseline { };
-        // <overflow-position>? <self-position>
-        case CSSValueCenter:
-            return CSS::Keyword::Center { };
-        case CSSValueStart:
-            return CSS::Keyword::Start { };
-        case CSSValueEnd:
-            return CSS::Keyword::End { };
-        case CSSValueSelfStart:
-            return CSS::Keyword::SelfStart { };
-        case CSSValueSelfEnd:
-            return CSS::Keyword::SelfEnd { };
-        case CSSValueFlexStart:
-            return CSS::Keyword::FlexStart { };
-        case CSSValueFlexEnd:
-            return CSS::Keyword::FlexEnd { };
-        case CSSValueAnchorCenter:
-            return CSS::Keyword::AnchorCenter { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Normal { };
-        }
-    }
-
-    auto pair = requiredPairDowncast<CSSKeywordValue>(state, value);
-    if (!pair)
-        return CSS::Keyword::Normal { };
-
-    auto consumeAfterBaselinePositionPreference = [&](auto baselinePositionPreference, auto secondValueID) -> AlignItems {
-        switch (secondValueID) {
-        case CSSValueBaseline:
-            return { CSS::Keyword::Baseline { }, { baselinePositionPreference } };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Normal { };
-        }
-    };
-
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> AlignItems {
-        switch (secondValueID) {
-        case CSSValueStart:
-            return { CSS::Keyword::Start { }, overflowPosition };
-        case CSSValueEnd:
-            return { CSS::Keyword::End { }, overflowPosition };
-        case CSSValueCenter:
-            return { CSS::Keyword::Center { }, overflowPosition };
-        case CSSValueSelfStart:
-            return { CSS::Keyword::SelfStart { }, overflowPosition };
-        case CSSValueSelfEnd:
-            return { CSS::Keyword::SelfEnd { }, overflowPosition };
-        case CSSValueFlexStart:
-            return { CSS::Keyword::FlexStart { }, overflowPosition };
-        case CSSValueFlexEnd:
-            return { CSS::Keyword::FlexEnd { }, overflowPosition };
-        case CSSValueAnchorCenter:
-            return { CSS::Keyword::AnchorCenter { }, overflowPosition };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Normal { };
-        }
-    };
-
-    switch (pair->first->valueID()) {
-    // <baseline-position>
-    case CSSValueFirst:
-        return consumeAfterBaselinePositionPreference(CSS::Keyword::First { }, pair->second->valueID());
-    case CSSValueLast:
-        return consumeAfterBaselinePositionPreference(CSS::Keyword::Last { }, pair->second->valueID());
-    // <overflow-position>? <self-position>
-    case CSSValueUnsafe:
-        return consumeAfterOverflowPosition(CSS::Keyword::Unsafe { }, pair->second->valueID());
-    case CSSValueSafe:
-        return consumeAfterOverflowPosition(CSS::Keyword::Safe { }, pair->second->valueID());
-    default:
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Normal { };
-    }
 }
 
 } // namespace Style

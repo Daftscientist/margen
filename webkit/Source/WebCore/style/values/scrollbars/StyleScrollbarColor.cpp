@@ -31,31 +31,10 @@
 #include "CSSKeywordValueInlines.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSValuePair.h"
-#include "StyleBuilderChecking.h"
 #include "StyleComputedStyle.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<ScrollbarColor>::operator()(BuilderState& state, const CSSValue& value) -> ScrollbarColor
-{
-    if (isValueID(value, CSSValueAuto))
-        return CSS::Keyword::Auto { };
-
-    RefPtr pair = requiredDowncast<CSSValuePair>(state, value);
-    if (!pair)
-        return CSS::Keyword::Auto { };
-
-    Ref thumb = pair->first();
-    Ref track = pair->second();
-
-    return ScrollbarColor::Parts {
-        .thumb = toStyleFromCSSValue<Color>(state, thumb, ForVisitedLink::No),
-        .track = toStyleFromCSSValue<Color>(state, track, ForVisitedLink::No),
-    };
-}
 
 // MARK: - Blending
 

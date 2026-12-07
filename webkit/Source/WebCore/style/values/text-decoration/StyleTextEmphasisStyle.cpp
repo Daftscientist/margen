@@ -26,7 +26,6 @@
 #include "StyleTextEmphasisStyle.h"
 
 #include "CSSValueList.h"
-#include "StyleBuilderChecking.h"
 #include "StyleComputedStyle.h"
 #include "StyleKeyword+CSSValueConversion.h"
 #include "StyleKeyword+CSSValueCreation.h"
@@ -96,57 +95,6 @@ const AtomString& TextEmphasisStyle::markString() const
             return customMark.value;
         }
     );
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<TextEmphasisStyle>::operator()(BuilderState& state, const CSSValue& value) -> TextEmphasisStyle
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (auto valueID = keywordValue->valueID(); valueID) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-
-        case CSSValueFilled:
-        case CSSValueOpen:
-            return defaultTextEmphasisShape(state.style().writingMode(), fromCSSValueID<TextEmphasisFill>(valueID));
-
-        default:
-            return TextEmphasisStyle::Shape { .mark = fromCSSValueID<TextEmphasisMark>(valueID) };
-        }
-    }
-
-    if (RefPtr list = dynamicDowncast<CSSValueList>(value)) {
-        if (list->size() != 2) [[unlikely]] {
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-
-        std::optional<TextEmphasisFill> fill;
-        std::optional<TextEmphasisMark> mark;
-        for (Ref item : *list) {
-            RefPtr keywordValue = requiredDowncast<CSSKeywordValue>(state, item);
-            if (!keywordValue)
-                return CSS::Keyword::None { };
-
-            switch (auto valueID = keywordValue->valueID(); valueID) {
-            case CSSValueFilled:
-            case CSSValueOpen:
-                fill = fromCSSValueID<TextEmphasisFill>(valueID);
-                break;
-            default:
-                mark = fromCSSValueID<TextEmphasisMark>(valueID);
-                break;
-            }
-        }
-        if (!fill || !mark) [[unlikely]] {
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-        return TextEmphasisStyle::Shape { .fill = *fill, .mark = *mark };
-    }
-
-    return TextEmphasisStyle::CustomMark { AtomString { toStyleFromCSSValue<String>(state, value).value } };
 }
 
 } // namespace Style

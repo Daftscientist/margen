@@ -29,7 +29,6 @@
 #include "CSSFilterFunctionDescriptor.h"
 #include "FEGaussianBlur.h"
 #include "FilterOperation.h"
-#include "StyleComputedStyleBase+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
@@ -47,34 +46,11 @@ IntOutsets Blur::calculateOutsets(ZoomFactor zoom) const
     return FEGaussianBlur::calculateOutsets({ stdDeviation, stdDeviation });
 }
 
-// MARK: - Conversion
-
-auto ToCSS<Blur>::operator()(const Blur& value, const Style::ComputedStyle& style) -> CSS::Blur
-{
-    return { .value = toCSS(value.value, style) };
-}
-
-auto ToStyle<CSS::Blur>::operator()(const CSS::Blur& value, const BuilderState& state) -> Blur
-{
-    if (auto parameter = value.value)
-        return { .value = toStyle(*parameter, state) };
-    return { .value = CSSFilterFunctionDescriptor<CSSValueBlur>::defaultValue };
-}
-
 // MARK: - Evaluation
 
-auto Evaluation<Blur, Ref<FilterEffect>>::operator()(const Blur& value, const Style::ComputedStyle& style) -> Ref<FilterEffect>
-{
-    auto stdDeviation = evaluate<float>(value, style.usedZoomForLength());
-    return FEGaussianBlur::create(stdDeviation, stdDeviation, EdgeModeType::None);
-}
 
 // MARK: - Platform
 
-auto ToPlatform<Blur>::operator()(const Blur& value, const Style::ComputedStyle& style) -> Ref<FilterOperation>
-{
-    return BlurFilterOperation::create(Style::evaluate<float>(value, style.usedZoomForLength()));
-}
 
 } // namespace Style
 } // namespace WebCore

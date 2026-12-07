@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023 Apple Inc. All rights reserved.
+ * Copyright (C) 2022 Apple Inc. All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
@@ -23,27 +23,28 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "config.h"
+#include "PathOperation.h"
 
-#include <WebCore/FloatRect.h>
-#include <WebCore/MotionPath.h>
+#include "SVGElement.h"
+#include "SVGElementTypeHelpers.h"
+#include "SVGPathElement.h"
+#include "SVGPathFromElement.h"
 
 namespace WebCore {
 
-class RenderElement;
-
-struct TransformOperationData {
-    explicit TransformOperationData(FloatRect boundingBox, const RenderElement* renderer = nullptr);
-    explicit TransformOperationData(FloatRect boundingBox, std::optional<MotionPathData> motionPathData, bool isSVGRenderer)
-        : boundingBox(boundingBox)
-        , motionPathData(motionPathData)
-        , isSVGRenderer(isSVGRenderer)
-    {
-    }
-
-    FloatRect boundingBox;
-    std::optional<MotionPathData> motionPathData;
-    bool isSVGRenderer { false };
-};
-
+Ref<ReferencePathOperation> ReferencePathOperation::create(const Style::URL& url, const AtomString& fragment, const RefPtr<SVGElement> element)
+{
+    return adoptRef(*new ReferencePathOperation(url, fragment, element));
 }
+
+ReferencePathOperation::ReferencePathOperation(const Style::URL& url, const AtomString& fragment, const RefPtr<SVGElement> element)
+    : PathOperation(Type::Reference)
+    , m_url(url)
+    , m_fragment(fragment)
+{
+    if (isAnyOf<SVGPathElement, SVGGeometryElement>(element))
+        m_path = pathFromGraphicsElement(*element);
+}
+
+} // namespace WebCore

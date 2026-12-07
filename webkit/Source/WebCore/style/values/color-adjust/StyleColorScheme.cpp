@@ -30,7 +30,6 @@
 #include "CSSColorSchemeValue.h"
 #include "CSSToLengthConversionData.h"
 #include "CSSValueKeywords.h"
-#include "StyleBuilderChecking.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
@@ -46,21 +45,6 @@ OptionSet<WebCore::ColorScheme> ColorScheme::colorScheme() const
             result.add(WebCore::ColorScheme::Dark);
     }
     return result;
-}
-
-// MARK: - Conversion
-
-Ref<CSSValue> CSSValueCreation<ColorScheme>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const ColorScheme& value)
-{
-    return CSSColorSchemeValue::create(toCSS(value, style));
-}
-
-auto CSSValueConversion<ColorScheme>::operator()(BuilderState& state, const CSSValue& value) -> ColorScheme
-{
-    RefPtr colorSchemeValue = requiredDowncast<CSSColorSchemeValue>(state, value);
-    if (!colorSchemeValue)
-        return CSS::Keyword::Normal { };
-    return toStyle(colorSchemeValue->colorScheme(), state);
 }
 
 // MARK: - Serialization

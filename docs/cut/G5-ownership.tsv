@@ -340,8 +340,8 @@ h	rendering/PaintFrequencyTracker.h
 G6	rendering/PaintInfo.h
 G6	rendering/PaintInfoInlines.h
 G6	rendering/PaintPhase.h
-e	rendering/PathOperation.cpp
-e	rendering/PathOperation.h
+e	style/values/shapes/PathOperation.cpp
+e	style/values/shapes/PathOperation.h
 G4-P7	rendering/PlatformRenderTheme.h
 d	rendering/PointerEventsHitRules.cpp
 d	rendering/PointerEventsHitRules.h
@@ -551,7 +551,7 @@ G6	rendering/TextPaintStyle.h
 G6	rendering/TextPainter.cpp
 G6	rendering/TextPainter.h
 d	rendering/TransformOperationData.cpp
-d	rendering/TransformOperationData.h
+d	style/values/motion/TransformOperationData.h
 G6	rendering/TransformPaintScope.h
 d	rendering/VisibleRectContext.h
 G4-P7	rendering/adwaita/RenderThemeAdwaita.cpp
