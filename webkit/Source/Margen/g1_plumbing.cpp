@@ -78,6 +78,8 @@
 #include "StyleKeywordColor.h"
 #include "SVGStopElement.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
+#include "DOMImplementation.h"
+#include "XMLDocument.h"
 #include "SVGGraphicsElement.h"
 #include "SVGGeometryElement.h"
 #include "RenderSVGDOMUpdates.h"
@@ -815,7 +817,14 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     CHECK(!svgRender.isHiddenContainer(element("rect")));
     CHECK(svgRender.isFilterPrimitive(element("flood")) == !!element("flood").renderer());
     CHECK(!svgRender.isFilterPrimitive(element("rect")));
-    WebCore::SVGFilterPrimitiveStandardAttributes::invalidateFilterPrimitiveParent(document->documentElement());
+    auto svgDocumentResult = document->implementation().createDocument(
+        WTF::AtomString(WTF::String::fromUTF8("http://www.w3.org/2000/svg")),
+        WTF::AtomString(WTF::String::fromUTF8("svg")), nullptr);
+    CHECK(!svgDocumentResult.hasException());
+    auto svgDocument = svgDocumentResult.releaseReturnValue();
+    auto* svgDocumentRoot = dynamicDowncast<WebCore::SVGElement>(svgDocument->documentElement());
+    CHECK(svgDocumentRoot && svgDocumentRoot->parentNode() == svgDocument.ptr());
+    WebCore::SVGFilterPrimitiveStandardAttributes::invalidateFilterPrimitiveParent(svgDocumentRoot);
     CHECK(!svgRender.layerBasedCTM(element("norender"), nullptr, false));
     CHECK(downcast<WebCore::SVGGraphicsElement>(element("attrmoved")).getCTM() == WebCore::AffineTransform(1, 0, 0, 1, 3, 4));
     auto rectLength = svgRender.shapeTotalLength(element("rect"));
