@@ -26,6 +26,7 @@ public:
     DocumentLayoutQueries& layoutQueries(Document&) final;
     FormControlTheme& formControlTheme() final;
     FormControlRendererOperations& formControlRenderers() final; // P0b (H2), defined in RenderFormControlDOMUpdates.cpp
+    EditingLayoutQueries& editingLayout() final; // P0b (ED), defined in rendering/editing/RenderEditingServices.cpp
     void tearDownRenderers(Element&) final;
     void tearDownRenderersForShadowRootInsertion(Element&) final;
     void tearDownRenderersAfterSlotChange(Element& host) final;

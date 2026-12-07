@@ -147,6 +147,7 @@ public:
     void setWithoutValidation(const Position&, const Position&);
 
 private:
+    friend class RenderEditingServices; // P0b (ED): VisibleSelection::validate is reached through EditingLayoutQueries::validateSelection
     void validate(TextGranularity = TextGranularity::CharacterGranularity);
 
     // Support methods for validate()

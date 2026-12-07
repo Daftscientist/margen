@@ -19,6 +19,7 @@
 #include "DocumentFragment.h"
 #include "DocumentLayoutQueries.h"
 #include "DocumentUpdateDriver.h"
+#include "EditingLayoutQueries.h"
 #include "ElementNamespaceProvider.h"
 #include "FloatRect.h"
 #include "FontCascade.h"
@@ -27,6 +28,9 @@
 #include "FormControlTheme.h"
 #include "HTMLDocument.h"
 #include "NodeDocument.h"
+#include "Position.h"
+#include "SimpleRange.h"
+#include "Text.h"
 #include "IntRect.h"
 #include "RawDataDocumentParser.h"
 #include "SegmentedString.h"
@@ -369,6 +373,53 @@ public:
     HostWindow* hostWindow(const Node&) final { return nullptr; }
 };
 
+class NullEditingLayoutQueries final : public EditingLayoutQueries {
+public:
+    OptionSet<EditingRendererKind> rendererKinds(const Node&) final { return { }; }
+
+    // No layout: nothing is a rendered candidate, and a position stays where it is.
+    Position upstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
+    Position downstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
+    bool isCandidate(const Position&, AllowUserSelectNone) final { return false; }
+    Position canonicalPosition(const Position& position, AllowUserSelectNone) final { return position; }
+    void validateSelection(VisibleSelection&, TextGranularity) final { }
+
+    // No layout text: the character data the range contains.
+    String plainText(const SimpleRange& range, TextIteratorBehaviors, bool) final
+    {
+        StringBuilder builder;
+        for (auto& run : textRuns(range)) {
+            if (auto* text = dynamicDowncast<Text>(run.node.get()))
+                builder.append(StringView(text->data()).substring(run.startOffset, run.endOffset - run.startOffset));
+        }
+        return builder.toString();
+    }
+    SimpleRange findPlainText(const SimpleRange& range, const String&, FindOptions) final { return { range.start, range.start }; }
+    uint64_t characterCount(const SimpleRange& range, TextIteratorBehaviors) final
+    {
+        uint64_t count = 0;
+        for (auto& run : textRuns(range))
+            count += run.endOffset - run.startOffset;
+        return count;
+    }
+    CharacterRange characterRange(const BoundaryPoint&, const SimpleRange&, TextIteratorBehaviors) final { return { }; }
+    BoundaryPoint resolveCharacterLocation(const SimpleRange& scope, uint64_t, TextIteratorBehaviors) final { return scope.start; }
+    Vector<EditingTextRun> textRuns(const SimpleRange& range) final
+    {
+        Vector<EditingTextRun> runs;
+        for (auto& node : intersectingNodes(range)) {
+            auto* text = dynamicDowncast<Text>(node);
+            if (!text)
+                continue;
+            unsigned start = &node == &range.startContainer() ? range.startOffset() : 0;
+            unsigned end = &node == &range.endContainer() ? range.endOffset() : text->length();
+            if (start < end)
+                runs.append({ RefPtr<Node> { text }, start, end });
+        }
+        return runs;
+    }
+};
+
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
     const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) final
@@ -391,6 +442,7 @@ public:
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
     FormControlTheme& formControlTheme() final { return m_formControlTheme; }
     FormControlRendererOperations& formControlRenderers() final { return m_formControlRenderers; }
+    EditingLayoutQueries& editingLayout() final { return m_editingLayout; }
     void tearDownRenderers(Element&) final { }
     void tearDownRenderersForShadowRootInsertion(Element&) final { }
     void tearDownRenderersAfterSlotChange(Element&) final { }
@@ -403,6 +455,7 @@ private:
     NullDocumentLayoutQueries m_layoutQueries;
     NullFormControlTheme m_formControlTheme;
     NullFormControlRendererOperations m_formControlRenderers;
+    NullEditingLayoutQueries m_editingLayout;
 };
 
 class NullDOMAnimationLayer final : public DOMAnimationLayer {

@@ -99,6 +99,7 @@ public:
 #endif
 
 private:
+    friend class RenderEditingServices; // P0b (ED): canonicalPosition is reached through EditingLayoutQueries::canonicalPosition
     static Position canonicalPosition(const Position&, AllowUserSelectNone = AllowUserSelectNone::No);
 
     Position leftVisuallyDistinctCandidate() const;

@@ -15,6 +15,7 @@ class CachedImage;
 class Document;
 class DocumentExtension;
 class DocumentLayoutQueries;
+class EditingLayoutQueries;
 class Element;
 class FormControlRendererOperations;
 class FormControlTheme;
@@ -57,6 +58,7 @@ public:
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;
     virtual FormControlTheme& formControlTheme() = 0;
     virtual FormControlRendererOperations& formControlRenderers() = 0; // P0b (H2): select, progress and meter renderer operations
+    virtual EditingLayoutQueries& editingLayout() = 0; // P0b (ED): the line-box half of the editing model (decision O3 (b)), defined in rendering/editing/RenderEditingServices.cpp
 
     // P0b (N1): WidgetHierarchyUpdatesSuspensionScope's constructor and destructor (a counted scope; the widgets that
     // moved while it was open are re-parented when the outermost one closes). Use the RAII class of
