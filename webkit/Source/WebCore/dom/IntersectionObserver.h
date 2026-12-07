@@ -124,6 +124,8 @@ public:
     IntersectionObserverCallback& callbackConcurrently() { return m_callback; }
 
 private:
+    friend class RenderDOMServices;
+    NeedNotify updateObservationsInRenderLayer(const BrowsingContext&);
     IntersectionObserver(Document&, Ref<IntersectionObserverCallback>&&, ContainerNode* root, IntersectionObserverMarginBox&& parsedRootMargin, IntersectionObserverMarginBox&& parsedScrollMargin, Vector<double>&& thresholds, IncludeObscuredInsets);
 
     bool removeTargetRegistration(Element&);

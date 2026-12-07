@@ -28,7 +28,8 @@
 #include "config.h"
 #include "DocumentFontLoader.h"
 
-#include "CSSFontSelector.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "DocumentHost.h"
 #include "ResourceRequester.h"
 #include "CachedFont.h"
@@ -137,8 +138,7 @@ void DocumentFontLoader::stopLoadingAndClearFonts()
         requester->decrementRequestCount(*fontHandle);
     }
     m_fontsToBeginLoading.clear();
-    if (RefPtr fontSelector = document->fontSelectorIfExists())
-        fontSelector->clearFonts();
+    DOMLayerRegistry::style().clearFonts(document);
 
     m_isFontLoadingSuspended = true;
     m_isStopped = true;

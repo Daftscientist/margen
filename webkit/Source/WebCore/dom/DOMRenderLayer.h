@@ -3,9 +3,15 @@
 #pragma once
 
 #include <memory>
+#include <optional>
+#include <wtf/OrderedHashSet.h>
+#include <wtf/text/AtomString.h>
 
 namespace WebCore {
 
+class BrowsingContext;
+class IntersectionObserver;
+class CachedImage;
 class Document;
 class DocumentExtension;
 class DocumentLayoutQueries;
@@ -14,6 +20,9 @@ class FormControlTheme;
 class Node;
 class RendererHandle;
 class Text;
+class ViewTransition;
+struct ViewTransitionCapturedFacts;
+template<typename> class ExceptionOr;
 
 // G3 D1: the render layer as the DOM sees it (IR implements it in rendering/RenderDOMServices.cpp).
 class DOMRenderLayer {
@@ -27,6 +36,21 @@ public:
     // returns the render layer's own type, which dom cannot name; N2 turns Node::m_renderer into a RendererHandle*
     // and this operation into an inline read of it.
     virtual RendererHandle* rendererHandle(const Node&) = 0;
+
+    virtual ExceptionOr<void> captureOldViewTransitionState(ViewTransition&) = 0;
+    virtual void activateViewTransition(ViewTransition&) = 0;
+    virtual void handleViewTransitionFrame(ViewTransition&) = 0;
+    virtual void clearViewTransition(ViewTransition&) = 0;
+    virtual bool viewTransitionDocumentElementIsCaptured(const ViewTransition&) = 0;
+
+    virtual bool updateIntersectionObservations(IntersectionObserver&, const BrowsingContext&) = 0;
+
+    virtual const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) = 0;
+    virtual std::optional<ViewTransitionCapturedFacts> viewTransitionCapturedElementFacts(const ViewTransition&, const AtomString&) = 0;
+    // ImageLoader's renderer updates. Generated content does not belong to the loader.
+    virtual void resetImageLoaderAnimation(Element&) = 0;
+    virtual void updateImageLoaderRenderer(Element&, CachedImage*, bool imageComplete) = 0;
+    virtual bool imageLoaderContentIsVisible(const Element&) = 0;
 
     // D9 and D10.
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;

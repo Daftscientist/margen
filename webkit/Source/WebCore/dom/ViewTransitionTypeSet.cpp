@@ -27,7 +27,7 @@
 #include "ViewTransitionTypeSet.h"
 
 #include "Document.h"
-#include "PseudoClassChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -44,14 +44,14 @@ ViewTransitionTypeSet::ViewTransitionTypeSet(Document& document, Vector<AtomStri
 
 void ViewTransitionTypeSet::clearFromSetLike()
 {
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (!m_document)
         return;
     if (RefPtr documentElement = m_document->documentElement()) {
         styleInvalidation.emplace(
             *documentElement,
             CSSSelector::PseudoClass::ActiveViewTransitionType,
-            Style::PseudoClassChangeInvalidation::AnyValue
+            PseudoClassChangeInvalidation::AnyValue
         );
     }
 
@@ -60,14 +60,14 @@ void ViewTransitionTypeSet::clearFromSetLike()
 
 void ViewTransitionTypeSet::addToSetLike(const AtomString& type)
 {
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (!m_document)
         return;
     if (RefPtr documentElement = m_document->documentElement()) {
         styleInvalidation.emplace(
             *documentElement,
             CSSSelector::PseudoClass::ActiveViewTransitionType,
-            Style::PseudoClassChangeInvalidation::AnyValue
+            PseudoClassChangeInvalidation::AnyValue
         );
     }
 
@@ -76,14 +76,14 @@ void ViewTransitionTypeSet::addToSetLike(const AtomString& type)
 
 bool ViewTransitionTypeSet::removeFromSetLike(const AtomString& type)
 {
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (!m_document)
         return false;
     if (RefPtr documentElement = m_document->documentElement()) {
         styleInvalidation.emplace(
             *documentElement,
             CSSSelector::PseudoClass::ActiveViewTransitionType,
-            Style::PseudoClassChangeInvalidation::AnyValue
+            PseudoClassChangeInvalidation::AnyValue
         );
     }
 

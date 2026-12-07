@@ -427,7 +427,7 @@ auto TreeResolver::resolveElement(Element& element, const Style::ComputedStyle* 
 
         RefPtr activeViewTransition = m_document->activeViewTransition();
         ASSERT(activeViewTransition);
-        for (auto& name : activeViewTransition->namedElements().keys()) {
+        for (auto& name : activeViewTransition->capturedNames()) {
             resolveAndAddPseudoElementStyle({ PseudoElementType::ViewTransitionGroup, name });
             resolveAndAddPseudoElementStyle({ PseudoElementType::ViewTransitionImagePair, name });
             resolveAndAddPseudoElementStyle({ PseudoElementType::ViewTransitionNew, name });

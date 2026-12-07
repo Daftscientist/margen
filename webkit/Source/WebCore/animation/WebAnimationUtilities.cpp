@@ -120,7 +120,7 @@ static bool compareStyleOriginatedAnimationOwningElementPositionsInDocumentTreeO
         if (isNamedViewTransitionPseudoElement(a.pseudoElementIdentifier) && isNamedViewTransitionPseudoElement(b.pseudoElementIdentifier) && a.pseudoElementIdentifier->nameOrPart != b.pseudoElementIdentifier->nameOrPart) {
             auto* activeViewTransition = aReferenceElement->document().activeViewTransition();
             ASSERT(activeViewTransition);
-            for (auto& key : activeViewTransition->namedElements().keys()) {
+            for (auto& key : activeViewTransition->capturedNames()) {
                 if (key == a.pseudoElementIdentifier->nameOrPart)
                     return true;
                 if (key == b.pseudoElementIdentifier->nameOrPart)

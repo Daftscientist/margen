@@ -170,7 +170,7 @@ LayoutUnit SearchInputType::clientPaddingRight() const
 
 FontSelector* SearchInputType::fontSelector() const
 {
-    return &protect(protect(element())->document())->fontSelector();
+    return protect(protect(element())->document())->fontSelector();
 }
 
 HostWindow* SearchInputType::hostWindow() const
