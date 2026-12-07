@@ -106,6 +106,7 @@
 #include "ShadowRootInit.h"
 #include "StyleChangeInvalidation.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleComputedStyle+SettersInlines.h"
 #include "StyleDOMServices.h"
 #include "StyleDocumentScope.h"
 #include "TreeScopeStyleSheets.h"
@@ -1301,24 +1302,41 @@ static void checkFormControlLayer(Margen::Engine& engine)
         CHECK(list.offsetWidth() > narrow);
     }
 
-    // UpdateFromElement reaches every renderer class, not only the form-control classes that override elementStateDidChange(): the
-    // search field hides its cancel button for an empty value on attach, and again after a style recalculation (post-resolution
-    // callback of HTMLFormControlElement::didRecalcStyle). Before G3 H2 these were direct renderer->updateFromElement() calls.
+    // UpdateFromElement reaches every renderer class, not only the form-control classes that override elementStateDidChange(). The
+    // search field's cancel button takes its visibility from the value in two places: its custom style (resolved when the button is
+    // restyled) and RenderSearchField::updateFromElement() (which restyles the button in place). The button's style is made stale by
+    // hand (hidden although the value is not empty); then the paths that used to call renderer->updateFromElement() directly must
+    // bring it back: the notification sent through the renderer handle, and the post-resolution callback of
+    // HTMLFormControlElement::didRecalcStyle after a style change on the host. Without the base RenderObject mapping of
+    // UpdateFromElement neither does anything for a RenderSearchField.
     {
-        auto cancelVisibility = [&](Element& input) {
+        auto cancelRenderer = [&](Element& input) -> RenderElement& {
             auto* renderSearchField = dynamicDowncast<RenderSearchField>(input.renderer());
             CHECK(renderSearchField);
             auto* cancel = downcast<HTMLInputElement>(input).cancelButtonElement();
             CHECK(cancel && cancel->renderer());
-            return cancel->renderer()->style().usedVisibility();
+            return *cancel->renderer();
         };
-        CHECK(cancelVisibility(element("srchEmpty")) == Visibility::Hidden);
-        CHECK(cancelVisibility(element("srchFull")) == Visibility::Visible);
+        auto setCancelVisibility = [&](Element& input, Visibility visibility) {
+            auto& renderer = cancelRenderer(input);
+            auto style = Style::ComputedStyle::clone(renderer.style());
+            style.setVisibility(visibility);
+            renderer.setStyle(WTF::move(style));
+        };
+        CHECK(cancelRenderer(element("srchEmpty")).style().usedVisibility() == Visibility::Hidden);
+        CHECK(cancelRenderer(element("srchFull")).style().usedVisibility() == Visibility::Visible);
+        // The notification through the handle.
         auto& full = element("srchFull");
-        full.removeAttribute(HTMLNames::valueAttr);
-        full.setAttributeWithoutSynchronization(HTMLNames::styleAttr, "color: red"_s);
+        setCancelVisibility(full, Visibility::Hidden);
+        CHECK(cancelRenderer(full).style().usedVisibility() == Visibility::Hidden);
+        CHECK(full.rendererHandle());
+        full.rendererHandle()->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
+        CHECK(cancelRenderer(full).style().usedVisibility() == Visibility::Visible);
+        // After a style recalculation of the host (a non-inherited property, so the button itself is not restyled).
+        setCancelVisibility(full, Visibility::Hidden);
+        full.setAttributeWithoutSynchronization(HTMLNames::styleAttr, "outline: 1px solid red"_s);
         page->layout();
-        CHECK(cancelVisibility(full) == Visibility::Hidden);
+        CHECK(cancelRenderer(full).style().usedVisibility() == Visibility::Visible);
         // The file upload control gets the same notification (its updateFromElement() only has effects on the drop-target state and a
         // repaint, which no plumbing observer sees; the renderer class is checked so the notification has a receiver to reach).
         CHECK(element("upload").renderer() && element("upload").renderer()->isRenderFileUploadControl());
