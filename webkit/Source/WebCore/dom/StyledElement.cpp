@@ -24,7 +24,6 @@
 #include "config.h"
 #include "StyledElement.h"
 
-#include "CSSComputedStyleDeclaration.h"
 #include "CSSImageValue.h"
 #include "CSSMarkup.h"
 #include "CSSParser.h"
