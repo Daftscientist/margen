@@ -886,8 +886,8 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     // Attribute mutation must update the rendered transform, not just the DOM's matrix.
     auto& transformedElement = element("attrmoved");
     auto beforeTransformBounds = transformedElement.getBoundingClientRect();
-    transformedElement.setAttribute(WTF::AtomString(WTF::String::fromUTF8("transform")),
-        WTF::AtomString(WTF::String::fromUTF8("translate(9,11)"))).releaseException();
+    CHECK(!transformedElement.setAttribute(WTF::AtomString(WTF::String::fromUTF8("transform")),
+        WTF::AtomString(WTF::String::fromUTF8("translate(9,11)"))).hasException());
     document->updateLayout();
     auto afterTransformBounds = transformedElement.getBoundingClientRect();
     CHECK(close(afterTransformBounds->x(), beforeTransformBounds->x() + 6));
