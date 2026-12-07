@@ -31,19 +31,15 @@
 
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"
-#include "RenderLayerInlines.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGImageElement.h"
 #include "SVGMatrix.h"
 #include "SVGNames.h"
-#include "SVGPathFromElement.h"
 #include "SVGRect.h"
-#include "SVGRenderSupport.h"
 #include "SVGSVGElement.h"
 #include "SVGStringList.h"
 #include "Settings.h"
 #include "StyleUpdate.h"
-#include "TransformState.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 

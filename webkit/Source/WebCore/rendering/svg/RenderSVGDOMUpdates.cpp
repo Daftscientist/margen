@@ -38,6 +38,14 @@
 #include "RenderSVGText.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleTransformResolver.h"
+#include "SVGClipPathElement.h"
+#include "SVGGraphicsElement.h"
+#include "SVGMaskElement.h"
+#include "SVGTextPositioningElement.h"
+#include "SVGUseElement.h"
+#include "SVGElementTypeHelpers.h"
+#include "SVGNames.h"
+#include "RenderSVGInline.h"
 #include "SVGRenderingContext.h"
 #include "TransformOperationData.h"
 #include <wtf/NeverDestroyed.h>
@@ -334,6 +342,148 @@ void RenderSVGDOMUpdates::renderElementToImageBuffer(Element& target, const Grap
     SVGRenderingContext::renderSubtreeToContext(context, *renderer, AffineTransform());
 
     completion(WTF::move(imageBuffer), imageRect);
+}
+
+// Renderer-only resource algorithms retain their public SVG declarations for render consumers.
+RefPtr<SVGGraphicsElement> SVGClipPathElement::shouldApplyPathClipping() const
+{
+    // If the current clip-path gets clipped itself, we have to fall back to masking.
+    if (renderer() && renderer()->hasClipPath())
+        return nullptr;
+
+    auto rendererRequiresMaskClipping = [](auto& renderer) -> bool {
+        // Only shapes or paths are supported for direct clipping. We need to fall back to masking for texts.
+        if (is<RenderSVGText>(renderer))
+            return true;
+        auto& style = renderer.style();
+        if (style.display() == Style::DisplayType::None || style.usedVisibility() != Visibility::Visible)
+            return false;
+        // Current shape in clip-path gets clipped too. Fall back to masking.
+        return renderer.hasClipPath();
+    };
+
+    RefPtr<SVGGraphicsElement> useGraphicsElement;
+
+    // If clip-path only contains one visible shape or path, we can use path-based clipping. Invisible
+    // shapes don't affect the clipping and can be ignored. If clip-path contains more than one
+    // visible shape, the additive clipping may not work, caused by the clipRule. EvenOdd
+    // as well as NonZero can cause self-clipping of the elements.
+    // See also http://www.w3.org/TR/SVG/painting.html#FillRuleProperty
+    for (RefPtr childNode = firstChild(); childNode; childNode = childNode->nextSibling()) {
+        RefPtr graphicsElement = dynamicDowncast<SVGGraphicsElement>(*childNode);
+        if (!graphicsElement)
+            continue;
+        CheckedPtr renderer = graphicsElement->renderer();
+        if (!renderer)
+            continue;
+
+        // For <use> elements, check visibility of the target element and skip if no visible target.
+        if (RefPtr useElement = dynamicDowncast<SVGUseElement>(*graphicsElement)) {
+            CheckedPtr clipChildRenderer = useElement->rendererClipChild();
+            if (!clipChildRenderer)
+                continue;
+            if (rendererRequiresMaskClipping(*clipChildRenderer))
+                return nullptr;
+        } else {
+            // For non-<use> elements, check normally.
+            if (rendererRequiresMaskClipping(*renderer))
+                return nullptr;
+        }
+
+        // Fallback to masking, if there is more than one clipping path.
+        if (useGraphicsElement)
+            return nullptr;
+
+        useGraphicsElement = WTF::move(graphicsElement);
+    }
+
+    return useGraphicsElement;
+}
+
+FloatRect SVGClipPathElement::calculateClipContentRepaintRect(RepaintRectCalculation repaintRectCalculation)
+{
+    ASSERT(renderer());
+    auto transformationMatrixFromChild = [&](const RenderLayerModelObject& child) -> std::optional<AffineTransform> {
+        if (!document().settings().layerBasedSVGEngineEnabled())
+            return std::nullopt;
+
+        if (!child.isTransformed())
+            return std::nullopt;
+
+        ASSERT(child.isSVGLayerAwareRenderer());
+        ASSERT(!child.isRenderSVGRoot());
+
+        auto transform = SVGTransformComputation(child).computeAccumulatedTransform(downcast<RenderLayerModelObject>(renderer()), TransformState::TrackSVGCTMMatrix);
+        return transform.isIdentity() ? std::nullopt : std::make_optional(WTF::move(transform));
+    };
+
+    FloatRect clipContentRepaintRect;
+    // This is a rough heuristic to appraise the clip size and doesn't consider clip on clip.
+    for (RefPtr childNode = firstChild(); childNode; childNode = childNode->nextSibling()) {
+        CheckedPtr renderer = dynamicDowncast<RenderElement>(childNode->renderer());
+        if (!renderer || !childNode->isSVGElement())
+            continue;
+        if (!renderer->isRenderSVGShape() && !renderer->isRenderSVGText() && !childNode->hasTagName(SVGNames::useTag))
+            continue;
+        CheckedRef style = renderer->style();
+        // For <use> elements, skip visibility check on the <use> itself, check target instead.
+        if (style->display() == Style::DisplayType::None || (style->usedVisibility() != Visibility::Visible && !childNode->hasTagName(SVGNames::useTag)))
+            continue;
+
+        // For <use> elements, verify the target is visible and valid
+        if (RefPtr useElement = dynamicDowncast<SVGUseElement>(childNode)) {
+            if (!useElement->rendererClipChild())
+                continue;
+        }
+
+        auto r = renderer->repaintRectInLocalCoordinates(repaintRectCalculation);
+        if (auto transform = transformationMatrixFromChild(downcast<RenderLayerModelObject>(*renderer)))
+            r = transform->mapRect(r);
+        clipContentRepaintRect.unite(r);
+    }
+    return clipContentRepaintRect;
+}
+
+FloatRect SVGMaskElement::calculateMaskContentRepaintRect(RepaintRectCalculation repaintRectCalculation)
+{
+    ASSERT(renderer());
+    auto transformationMatrixFromChild = [&](const RenderLayerModelObject& child) -> std::optional<AffineTransform> {
+        if (!document().settings().layerBasedSVGEngineEnabled())
+            return std::nullopt;
+
+        if (!child.isTransformed())
+            return std::nullopt;
+
+        ASSERT(child.isSVGLayerAwareRenderer());
+        ASSERT(!child.isRenderSVGRoot());
+
+        auto transform = SVGTransformComputation(child).computeAccumulatedTransform(downcast<RenderLayerModelObject>(renderer()), TransformState::TrackSVGCTMMatrix);
+        return transform.isIdentity() ? std::nullopt : std::make_optional(WTF::move(transform));
+    };
+    FloatRect maskRepaintRect;
+    for (RefPtr childNode = firstChild(); childNode; childNode = childNode->nextSibling()) {
+        CheckedPtr renderer = dynamicDowncast<RenderElement>(childNode->renderer());
+        if (!renderer || !childNode->isSVGElement())
+            continue;
+        CheckedRef style = renderer->style();
+        if (style->display() == Style::DisplayType::None || style->usedVisibility() != Visibility::Visible)
+            continue;
+        auto r = renderer->repaintRectInLocalCoordinates(repaintRectCalculation);
+        if (auto transform = transformationMatrixFromChild(downcast<RenderLayerModelObject>(*renderer)))
+            r = transform->mapRect(r);
+        maskRepaintRect.unite(r);
+    }
+    return maskRepaintRect;
+}
+
+RefPtr<SVGTextPositioningElement> SVGTextPositioningElement::elementFromRenderer(RenderBoxModelObject& renderer)
+{
+    if (!is<RenderSVGText>(renderer) && !is<RenderSVGInline>(renderer))
+        return nullptr;
+
+    ASSERT(renderer.element());
+    RefPtr element = downcast<SVGElement>(renderer.element());
+    return dynamicDowncast<SVGTextPositioningElement>(WTF::move(element));
 }
 
 } // namespace WebCore

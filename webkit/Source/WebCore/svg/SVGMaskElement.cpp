@@ -32,17 +32,12 @@
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"
 #include "NodeName.h"
-#include "RenderElementInlines.h"
-#include "RenderObjectInlines.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"
 #include "SVGPropertyOwnerRegistry.h"
-#include "SVGRenderSupport.h"
 #include "SVGStringList.h"
-#include "SVGTransformComputation.h"
 #include "SVGUnitTypes.h"
-#include "StyleResolver.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -149,38 +144,6 @@ void SVGMaskElement::childrenChanged(const ChildChange& change)
 ElementRendererKind SVGMaskElement::rendererKind() const
 {
     return ElementRendererKind::SVGMaskElement;
-}
-
-FloatRect SVGMaskElement::calculateMaskContentRepaintRect(RepaintRectCalculation repaintRectCalculation)
-{
-    ASSERT(renderer());
-    auto transformationMatrixFromChild = [&](const RenderLayerModelObject& child) -> std::optional<AffineTransform> {
-        if (!document().settings().layerBasedSVGEngineEnabled())
-            return std::nullopt;
-
-        if (!child.isTransformed())
-            return std::nullopt;
-
-        ASSERT(child.isSVGLayerAwareRenderer());
-        ASSERT(!child.isRenderSVGRoot());
-
-        auto transform = SVGTransformComputation(child).computeAccumulatedTransform(downcast<RenderLayerModelObject>(renderer()), TransformState::TrackSVGCTMMatrix);
-        return transform.isIdentity() ? std::nullopt : std::make_optional(WTF::move(transform));
-    };
-    FloatRect maskRepaintRect;
-    for (RefPtr childNode = firstChild(); childNode; childNode = childNode->nextSibling()) {
-        CheckedPtr renderer = dynamicDowncast<RenderElement>(childNode->renderer());
-        if (!renderer || !childNode->isSVGElement())
-            continue;
-        CheckedRef style = renderer->style();
-        if (style->display() == Style::DisplayType::None || style->usedVisibility() != Visibility::Visible)
-            continue;
-        auto r = renderer->repaintRectInLocalCoordinates(repaintRectCalculation);
-        if (auto transform = transformationMatrixFromChild(downcast<RenderLayerModelObject>(*renderer)))
-            r = transform->mapRect(r);
-        maskRepaintRect.unite(r);
-    }
-    return maskRepaintRect;
 }
 
 }

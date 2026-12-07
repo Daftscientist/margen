@@ -27,9 +27,6 @@
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
-#include "RenderElementInlines.h"
-#include "RenderSVGInline.h"
-#include "RenderSVGText.h"
 #include "SVGAltGlyphElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
@@ -97,16 +94,6 @@ void SVGTextPositioningElement::svgAttributeChanged(const QualifiedName& attrNam
     }
 
     SVGTextContentElement::svgAttributeChanged(attrName);
-}
-
-RefPtr<SVGTextPositioningElement> SVGTextPositioningElement::elementFromRenderer(RenderBoxModelObject& renderer)
-{
-    if (!is<RenderSVGText>(renderer) && !is<RenderSVGInline>(renderer))
-        return nullptr;
-
-    ASSERT(renderer.element());
-    RefPtr element = downcast<SVGElement>(renderer.element());
-    return dynamicDowncast<SVGTextPositioningElement>(WTF::move(element));
 }
 
 }
