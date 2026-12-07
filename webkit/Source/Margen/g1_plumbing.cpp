@@ -80,6 +80,7 @@
 #include "SVGGraphicsElement.h"
 #include "SVGGeometryElement.h"
 #include "RenderSVGDOMUpdates.h"
+#include "CachedImage.h"
 #include "ElementRendererFactory.h"
 #include "RenderTreePosition.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -826,6 +827,12 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     CHECK(svgRender.markFilterEffectForRepaint(element("flood"), nullptr) == !!element("flood").renderer());
     CHECK(!svgRender.markFilterEffectForRepaint(element("rect"), nullptr));
     CHECK(svgRender.imageViewportAttributeChanged(element("rect")) == WebCore::DOMSVGRenderLayer::ImageViewportChange::NotAnImage);
+    unsigned imageReads = 0;
+    auto imageSupplier = [&]() -> RefPtr<WebCore::CachedImage> { ++imageReads; return nullptr; };
+    svgRender.setImageResourceCachedImage(element("rect"), imageSupplier);
+    CHECK(imageReads == 0);
+    svgRender.setImageResourceCachedImage(element("image"), imageSupplier);
+    CHECK(imageReads == 1);
     auto imageChange = svgRender.imageViewportAttributeChanged(element("image"));
     CHECK(imageChange != WebCore::DOMSVGRenderLayer::ImageViewportChange::NotAnImage);
     if (lbse)

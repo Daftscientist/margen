@@ -2,8 +2,6 @@
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
 #include "ElementRendererFactory.h"
-
-#include "config.h"
 #include "Document.h"
 #include "LegacyRenderSVGEllipse.h"
 #include "LegacyRenderSVGForeignObject.h"
@@ -81,9 +79,6 @@
 #include "SVGUseElement.h"
 
 namespace WebCore {
-
-// G3 SV2 (D4): the render-layer bodies of the SVG elements' createElementRenderer(), moved unchanged out of svg/*.cpp. Each is
-// reached through createRendererForElement() from the element's rendererKind().
 
 // G3 SV2 (D4): the render-layer bodies of the SVG elements' createElementRenderer(), moved unchanged out of svg/*.cpp. Each is
 // reached through createRendererForElement() from the element's rendererKind().

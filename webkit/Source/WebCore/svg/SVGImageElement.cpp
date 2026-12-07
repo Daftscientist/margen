@@ -175,7 +175,7 @@ void SVGImageElement::didAttachRenderers()
 {
     SVGGraphicsElement::didAttachRenderers();
 
-    DOMLayerRegistry::render().svg().setImageResourceCachedImage(*this, protect(m_imageLoader->image()).get());
+    DOMLayerRegistry::render().svg().setImageResourceCachedImage(*this, [this] { return RefPtr { m_imageLoader->image() }; });
 }
 
 Node::NeedsPostConnectionSteps SVGImageElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)
