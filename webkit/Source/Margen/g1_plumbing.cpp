@@ -850,7 +850,7 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     CHECK(!svgRender.markFilterEffectForRepaint(element("rect"), nullptr));
     CHECK(svgRender.imageViewportAttributeChanged(element("rect")) == WebCore::DOMSVGRenderLayer::ImageViewportChange::NotAnImage);
     unsigned imageReads = 0;
-    auto imageSupplier = [&]() -> RefPtr<WebCore::CachedImage> { ++imageReads; return nullptr; };
+    WTF::Function<RefPtr<WebCore::CachedImage>()> imageSupplier = [&]() -> RefPtr<WebCore::CachedImage> { ++imageReads; return nullptr; };
     svgRender.setImageResourceCachedImage(element("rect"), imageSupplier);
     CHECK(imageReads == 0);
     svgRender.setImageResourceCachedImage(element("image"), imageSupplier);
