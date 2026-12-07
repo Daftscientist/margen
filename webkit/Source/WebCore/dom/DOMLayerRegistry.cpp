@@ -375,6 +375,7 @@ public:
     bool isFilterPrimitive(const Element&) final { return false; }
     void setNeedsShapeUpdate(Element&) final { }
     void setNeedsTransformUpdate(Element&) final { }
+    void transformAttributeChanged(Element&) final { }
     CSSTransformInfo cssTransformInfo(const Element&) final { return { }; }
     AffineTransform cssTransform(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
     FloatPoint cssTransformOrigin(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }

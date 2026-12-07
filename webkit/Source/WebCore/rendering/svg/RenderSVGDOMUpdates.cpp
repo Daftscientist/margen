@@ -38,6 +38,8 @@
 #include "RenderSVGText.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleTransformResolver.h"
+#include "StyleUpdate.h"
+#include "Settings.h"
 #include "SVGClipPathElement.h"
 #include "SVGGraphicsElement.h"
 #include "SVGMaskElement.h"
@@ -290,6 +292,19 @@ void RenderSVGDOMUpdates::setNeedsTransformUpdate(Element& element)
 {
     if (CheckedPtr renderer = element.renderer())
         renderer->setNeedsTransformUpdate();
+}
+
+void RenderSVGDOMUpdates::transformAttributeChanged(Element& element)
+{
+    auto& svgElement = downcast<SVGGraphicsElement>(element);
+    if (svgElement.document().settings().layerBasedSVGEngineEnabled()) {
+        svgElement.updateSVGRendererForElementChange(Style::SVGRendererUpdateType::TransformAttributeOnly);
+        return;
+    }
+    if (CheckedPtr renderer = svgElement.renderer()) {
+        renderer->setNeedsTransformUpdate();
+        svgElement.updateSVGRendererForElementChange();
+    }
 }
 
 DOMSVGRenderLayer::CSSTransformInfo RenderSVGDOMUpdates::cssTransformInfo(const Element& element)
