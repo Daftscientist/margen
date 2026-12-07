@@ -1651,6 +1651,7 @@ rendering/RenderFragmentContainerSet.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderFragmentedFlow.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderGeometryMap.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderGrid.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderHTMLDOMUpdates.cpp @no-unify
 rendering/RenderHighlight.cpp
 rendering/RenderImage.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderImageResource.cpp @header:RenderStyleGetters @cost:5
@@ -1816,6 +1817,7 @@ rendering/svg/legacy/SVGResources.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCache.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCycleSolver.cpp
 rendering/updating/ElementRendererFactory+Element.cpp @no-unify
+rendering/updating/ElementRendererFactory+HTML.cpp @no-unify
 rendering/updating/ElementRendererFactory+Text.cpp @no-unify
 rendering/updating/ElementRendererFactory.cpp
 rendering/updating/RenderTreeBuilder.cpp @header:RenderStyleGetters
