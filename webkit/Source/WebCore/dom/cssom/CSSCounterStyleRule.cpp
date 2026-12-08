@@ -42,59 +42,6 @@
 
 namespace WebCore {
 
-
-
-CSSCounterStyleDescriptors::System toCounterStyleSystemEnum(const CSSValue* system)
-{
-    if (!system)
-        return CSSCounterStyleDescriptors::System::Symbolic;
-
-    ASSERT(system->isKeywordValue() || system->isPair());
-    CSSValueID systemKeyword = CSSValueInvalid;
-    if (RefPtr systemIdent = dynamicDowncast<CSSKeywordValue>(system))
-        systemKeyword = systemIdent->valueID();
-    else if (system->isPair()) {
-        if (RefPtr systemIdent = dynamicDowncast<CSSKeywordValue>(system->first())) {
-            // This value must be `fixed` or `extends`, both of which can or must have an additional component.
-            systemKeyword = systemIdent->valueID();
-        }
-    }
-    switch (systemKeyword) {
-    case CSSValueCyclic:
-        return CSSCounterStyleDescriptors::System::Cyclic;
-    case CSSValueFixed:
-        return CSSCounterStyleDescriptors::System::Fixed;
-    case CSSValueSymbolic:
-        return CSSCounterStyleDescriptors::System::Symbolic;
-    case CSSValueAlphabetic:
-        return CSSCounterStyleDescriptors::System::Alphabetic;
-    case CSSValueNumeric:
-        return CSSCounterStyleDescriptors::System::Numeric;
-    case CSSValueAdditive:
-        return CSSCounterStyleDescriptors::System::Additive;
-    case CSSValueInternalDisclosureClosed:
-        return CSSCounterStyleDescriptors::System::DisclosureClosed;
-    case CSSValueInternalDisclosureOpen:
-        return CSSCounterStyleDescriptors::System::DisclosureOpen;
-    case CSSValueInternalSimplifiedChineseInformal:
-        return CSSCounterStyleDescriptors::System::SimplifiedChineseInformal;
-    case CSSValueInternalSimplifiedChineseFormal:
-        return CSSCounterStyleDescriptors::System::SimplifiedChineseFormal;
-    case CSSValueInternalTraditionalChineseInformal:
-        return CSSCounterStyleDescriptors::System::TraditionalChineseInformal;
-    case CSSValueInternalTraditionalChineseFormal:
-        return CSSCounterStyleDescriptors::System::TraditionalChineseFormal;
-    case CSSValueInternalEthiopicNumeric:
-        return CSSCounterStyleDescriptors::System::EthiopicNumeric;
-    case CSSValueExtends:
-        return CSSCounterStyleDescriptors::System::Extends;
-    default:
-        ASSERT_NOT_REACHED();
-        return CSSCounterStyleDescriptors::System::Symbolic;
-    }
-}
-
-
 Ref<CSSCounterStyleRule> CSSCounterStyleRule::create(StyleRuleCounterStyle& rule, CSSStyleSheet* sheet)
 {
     return adoptRef(*new CSSCounterStyleRule(rule, sheet));

@@ -26,7 +26,6 @@
 #include "StyleURL.h"
 
 #include "CSSURLValue.h"
-#include "StyleBuilderState.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
@@ -50,21 +49,6 @@ namespace Style {
 //      CSS:    [.specified = "foo/bar.png", .resolved = null-url]
 //      Style:  [.resolved = "foo/bar.png"]
 
-auto toStyleWithScriptExecutionContext(const CSS::URL& url, const ScriptExecutionContext& context) -> URL
-{
-    if (url.resolved.isNull()) {
-        return {
-            .resolved = context.encodingParseURL(url.specified),
-            .modifiers = url.modifiers,
-        };
-    }
-
-    return {
-        .resolved = url.resolved,
-        .modifiers = url.modifiers,
-    };
-}
-
 auto ToCSS<URL>::operator()(const URL& url, const Style::ComputedStyle&) -> CSS::URL
 {
     return {
@@ -74,22 +58,10 @@ auto ToCSS<URL>::operator()(const URL& url, const Style::ComputedStyle&) -> CSS:
     };
 }
 
-auto ToStyle<CSS::URL>::operator()(const CSS::URL& url, const BuilderState& state) -> URL
-{
-    return toStyleWithScriptExecutionContext(url, protect(state.document()));
-}
-
 Ref<CSSValue> CSSValueCreation<URL>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const URL& value)
 {
     return CSS::createCSSValue(pool, toCSS(value, style));
 }
-
-auto CSSValueConversion<URL>::operator()(BuilderState& state, const CSSURLValue& value) -> URL
-{
-    return toStyle(value.url(), state);
-}
-
-
 
 // MARK: - Serialization
 
@@ -128,6 +100,5 @@ TextStream& operator<<(TextStream& ts, const URL& value)
 
     return ts;
 }
-
 } // namespace Style
 } // namespace WebCore

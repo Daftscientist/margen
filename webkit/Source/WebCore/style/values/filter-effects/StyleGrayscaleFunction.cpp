@@ -54,21 +54,6 @@ auto ToCSS<Grayscale>::operator()(const Grayscale& value, const Style::ComputedS
     return { .value = CSS::Grayscale::Parameter { toCSS(value.value, style) } };
 }
 
-auto ToStyle<CSS::Grayscale>::operator()(const CSS::Grayscale& value, const BuilderState& state) -> Grayscale
-{
-    if (auto parameter = value.value) {
-        return { .value = WTF::switchOn(*parameter,
-            [&](const CSS::Grayscale::Parameter::Number& number) -> Grayscale::Parameter {
-                return { toStyle(number, state) };
-            },
-            [&](const CSS::Grayscale::Parameter::Percentage& percentage) -> Grayscale::Parameter {
-                return { toStyle(percentage, state).value / 100 };
-            }
-        ) };
-    }
-    return { .value = CSSFilterFunctionDescriptor<CSSValueGrayscale>::defaultValue };
-}
-
 // MARK: - Evaluation
 
 auto Evaluation<Grayscale, Ref<FilterEffect>>::operator()(const Grayscale& value) -> Ref<FilterEffect>
@@ -83,6 +68,5 @@ auto ToPlatform<Grayscale>::operator()(const Grayscale& value) -> Ref<FilterOper
 {
     return BasicColorMatrixFilterOperation::create(Style::evaluate<double>(value), filterFunctionOperationType<GrayscaleFunction::name>());
 }
-
 } // namespace Style
 } // namespace WebCore

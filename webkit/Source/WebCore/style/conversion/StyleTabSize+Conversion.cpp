@@ -25,7 +25,6 @@
 #include "config.h"
 #include "StyleTabSize.h"
 
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -33,6 +32,21 @@
 
 namespace WebCore {
 namespace Style {
+
+using namespace CSS::Literals;
+
+// MARK: - Conversion
+
+auto CSSValueConversion<TabSize>::operator()(BuilderState& state, const CSSValue& value) -> TabSize
+{
+    RefPtr primitiveValue = requiredDowncast<CSSPrimitiveValue>(state, value);
+    if (!primitiveValue)
+        return 8_css_number;
+
+    if (primitiveValue->isNumber())
+        return toStyleFromCSSValue<TabSize::Spaces>(state, *primitiveValue);
+    return toStyleFromCSSValue<TabSize::Length>(state, *primitiveValue);
+}
 
 } // namespace Style
 } // namespace WebCore

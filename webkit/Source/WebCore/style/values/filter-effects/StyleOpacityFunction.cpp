@@ -57,21 +57,6 @@ auto ToCSS<OpacityParameters>::operator()(const OpacityParameters& value, const 
     return { .value = CSS::Opacity::Parameter { toCSS(value.value, style) } };
 }
 
-auto ToStyle<CSS::Opacity>::operator()(const CSS::Opacity& value, const BuilderState& state) -> OpacityParameters
-{
-    if (auto parameter = value.value) {
-        return { .value = WTF::switchOn(*parameter,
-            [&](const CSS::Opacity::Parameter::Number& number) -> OpacityParameters::Parameter {
-                return { toStyle(number, state) };
-            },
-            [&](const CSS::Opacity::Parameter::Percentage& percentage) -> OpacityParameters::Parameter {
-                return { toStyle(percentage, state).value / 100 };
-            }
-        ) };
-    }
-    return { .value = CSSFilterFunctionDescriptor<CSSValueOpacity>::defaultValue };
-}
-
 // MARK: - Blending
 
 auto Blending<OpacityParameters>::blend(const OpacityParameters& from, const OpacityParameters& to, const BlendingContext& context) -> OpacityParameters
@@ -106,6 +91,5 @@ auto ToPlatform<OpacityParameters>::operator()(const OpacityParameters& value) -
 {
     return BasicComponentTransferFilterOperation::create(Style::evaluate<double>(value), filterFunctionOperationType<OpacityFunction::name>());
 }
-
 } // namespace Style
 } // namespace WebCore

@@ -568,4 +568,4 @@ Removed as dead (no file matches): `page/Settings.h` (the file is generated into
 | Header | Decision | Reason | Includes | Scope | Owner | Target crate | Uses | New path |
 |---|---|---|---|---|---|---|---|---|
 | `style/StyleEnvironment.h` | allow-interface | Pure abstract environment queried by Document and style; no implementation. | lower data and WTF | no runtime | G3 D1 | domtree: `dom/` | Document | `dom/StyleEnvironment.h` |
-| `style/PseudoElementIdentifier.h` | allow-data | Pseudo-element key and hash traits used in DOM declarations. | enum data and WTF | no runtime | G3 D1 | domtree: `dom/` | Document, Element | `dom/PseudoElementIdentifier.h` |
+| `style/PseudoElementIdentifier.h` | allow-data | Pseudo-element key and hash traits used in DOM declarations. | enum data and WTF | no runtime | G3 D1 | domtree: `dom/` | Document, Element | `style/values/PseudoElementIdentifier.h` |

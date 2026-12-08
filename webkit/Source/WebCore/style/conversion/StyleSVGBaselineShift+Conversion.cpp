@@ -27,12 +27,34 @@
 
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {
+
+// MARK: - Conversion
+
+auto CSSValueConversion<SVGBaselineShift>::operator()(BuilderState& state, const CSSValue& value) -> SVGBaselineShift
+{
+    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
+        switch (keywordValue->valueID()) {
+        case CSSValueBaseline:
+            return CSS::Keyword::Baseline { };
+        case CSSValueSub:
+            return CSS::Keyword::Sub { };
+        case CSSValueSuper:
+            return CSS::Keyword::Super { };
+        default:
+            break;
+        }
+
+        state.setCurrentPropertyInvalidAtComputedValueTime();
+        return CSS::Keyword::Baseline { };
+    }
+
+    return toStyleFromCSSValue<SVGBaselineShift::LengthPercentage>(state, value);
+}
 
 } // namespace Style
 } // namespace WebCore

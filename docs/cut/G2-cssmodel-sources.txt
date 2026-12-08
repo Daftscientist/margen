@@ -132,8 +132,6 @@ css/CSSRatioValue.cpp
 css/CSSRatioValue.h
 css/CSSRayValue.cpp
 css/CSSRayValue.h	# upward: rendering: RenderStyleConstants
-css/CSSRegisteredCounterStyle.cpp
-css/CSSRegisteredCounterStyle.h
 css/CSSRegisteredCustomProperty.cpp
 css/CSSRegisteredCustomProperty.h	# upward: style: StyleCustomProperty
 css/CSSScrollValue.cpp
@@ -616,6 +614,10 @@ style/calc/StyleCalculationValueMap.cpp
 style/calc/StyleCalculationValueMap.h
 style/values/RenderStyleConstants.cpp
 style/values/RenderStyleConstants.h
+style/values/PseudoElementIdentifier.h
+style/values/ScopedName.cpp
+style/values/ScopedName.h
+style/values/StyleScopeOrdinal.h
 style/values/StyleValueTypes.h
 style/values/align/StyleAlignContent.cpp
 style/values/align/StyleAlignContent.h
@@ -761,10 +763,12 @@ style/values/easing/StyleEasingFunction.cpp
 style/values/easing/StyleEasingFunction.h
 style/values/easing/StyleLinearEasingFunction.cpp
 style/values/easing/StyleLinearEasingFunction.h
+style/values/easing/StyleLinearEasingFunction+Resolution.h
 style/values/easing/StyleSpringEasingFunction.cpp
 style/values/easing/StyleSpringEasingFunction.h
 style/values/easing/StyleStepsEasingFunction.cpp
 style/values/easing/StyleStepsEasingFunction.h
+style/values/easing/StyleStepsEasingFunction+StepPosition.h
 style/values/fill-stroke/StyleStrokeMiterlimit.h
 style/values/fill-stroke/StyleStrokeWidth.h
 style/values/filter-effects/StyleAppleColorFilter.cpp

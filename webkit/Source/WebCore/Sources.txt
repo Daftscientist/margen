@@ -196,7 +196,7 @@ css/CSSQuotesValue.cpp
 css/CSSRandomKeyParser.cpp
 css/CSSRatioValue.cpp
 css/CSSRayValue.cpp
-css/CSSRegisteredCounterStyle.cpp
+style/fonts/CSSRegisteredCounterStyle.cpp
 css/CSSRegisteredCustomProperty.cpp
 dom/cssom/CSSRule.cpp
 dom/cssom/CSSRuleList.cpp
@@ -1085,7 +1085,7 @@ page/ContextMenuController.cpp
 page/DOMSelection.cpp
 page/DOMWindow.cpp
 page/DebugPageOverlays.cpp @header:RenderStyleGetters @cost:6
-dom/DeprecatedGlobalSettings.cpp
+platform/DeprecatedGlobalSettings.cpp
 page/DiagnosticLoggingKeys.cpp
 dom/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
@@ -1906,7 +1906,7 @@ style/RuleData.cpp
 style/RuleFeature.cpp
 style/RuleSet.cpp
 style/RuleSetBuilder.cpp @cost:3
-style/ScopedName.cpp
+style/values/ScopedName.cpp
 style/StyleAdjuster.cpp @header:RenderStyleGetters @cost:9
 style/StyleBuilder.cpp @header:RenderStyleGetters @cost:7
 style/StyleBuilderState.cpp @header:RenderStyleGetters @cost:8
@@ -2055,6 +2055,7 @@ style/values/color/StyleCurrentColor.cpp
 style/values/color/StyleDynamicRangeLimit.cpp
 style/conversion/StyleDynamicRangeLimit+Conversion.cpp
 style/values/color/StyleDynamicRangeLimitMix.cpp
+style/conversion/StyleDynamicRangeLimitMix+Conversion.cpp
 style/values/color/StyleHexColor.cpp
 style/conversion/StyleKeywordColor+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/conversion/StyleLightDarkColor+Conversion.cpp
@@ -2070,13 +2071,18 @@ style/values/content/StyleQuotes.cpp
 style/conversion/StyleQuotes+Conversion.cpp
 style/values/counter-styles/StyleCounterStyle.cpp
 style/values/css2/StyleZIndex.cpp
+style/conversion/StyleZIndex+Conversion.cpp
 style/values/display/StyleDisplay.cpp
 style/conversion/StyleDisplay+Conversion.cpp
 style/values/easing/StyleCubicBezierEasingFunction.cpp
+style/conversion/StyleCubicBezierEasingFunction+Conversion.cpp
 style/values/easing/StyleEasingFunction.cpp
 style/values/easing/StyleLinearEasingFunction.cpp
+style/conversion/StyleLinearEasingFunction+Conversion.cpp
 style/values/easing/StyleSpringEasingFunction.cpp
+style/conversion/StyleSpringEasingFunction+Conversion.cpp
 style/values/easing/StyleStepsEasingFunction.cpp
+style/conversion/StyleStepsEasingFunction+Conversion.cpp
 style/values/fill-stroke/StyleStrokeWidth.cpp
 style/values/filter-effects/StyleAppleColorFilter.cpp
 style/conversion/StyleAppleColorFilter+Conversion.cpp
@@ -2084,18 +2090,26 @@ style/values/filter-effects/StyleAppleInvertLightnessFunction.cpp
 style/values/filter-effects/StyleBlurFunction.cpp
 style/conversion/StyleBlurFunction+Conversion.cpp
 style/values/filter-effects/StyleBrightnessFunction.cpp
+style/conversion/StyleBrightnessFunction+Conversion.cpp
 style/values/filter-effects/StyleContrastFunction.cpp
+style/conversion/StyleContrastFunction+Conversion.cpp
 style/values/filter-effects/StyleDropShadowFunction.cpp @header:RenderStyleGetters @cost:5
 style/conversion/StyleDropShadowFunction+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/filter-effects/StyleFilter.cpp
 style/conversion/StyleFilter+Conversion.cpp
 style/conversion/StyleFilterReference+Conversion.cpp
 style/values/filter-effects/StyleGrayscaleFunction.cpp
+style/conversion/StyleGrayscaleFunction+Conversion.cpp
 style/values/filter-effects/StyleHueRotateFunction.cpp
+style/conversion/StyleHueRotateFunction+Conversion.cpp
 style/values/filter-effects/StyleInvertFunction.cpp
+style/conversion/StyleInvertFunction+Conversion.cpp
 style/values/filter-effects/StyleOpacityFunction.cpp
+style/conversion/StyleOpacityFunction+Conversion.cpp
 style/values/filter-effects/StyleSaturateFunction.cpp
+style/conversion/StyleSaturateFunction+Conversion.cpp
 style/values/filter-effects/StyleSepiaFunction.cpp
+style/conversion/StyleSepiaFunction+Conversion.cpp
 style/values/flexbox/StyleFlexBasis.cpp
 style/values/fonts/StyleFontFamily.cpp
 style/conversion/StyleFontFamily+Conversion.cpp
@@ -2127,6 +2141,7 @@ style/values/grid/StyleGridTemplateAreas.cpp
 style/values/grid/StyleGridTemplateList.cpp @header:RenderStyleGetters @cost:6
 style/conversion/StyleGridTemplateList+Conversion.cpp @header:RenderStyleGetters @cost:6
 style/values/grid/StyleGridTrackBreadth.cpp
+style/conversion/StyleGridTrackBreadth+Conversion.cpp
 style/values/grid/StyleGridTrackSize.cpp
 style/conversion/StyleGridTrackSize+Conversion.cpp
 style/values/grid/StyleGridTrackSizes.cpp
@@ -2206,6 +2221,7 @@ style/values/primitives/StylePosition.cpp
 style/conversion/StylePosition+Conversion.cpp
 style/values/primitives/StylePrimitiveData.cpp
 style/values/primitives/StylePrimitiveNumericTypes+Conversions.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleConversionData+BuilderState.cpp
 style/values/primitives/StyleRatio.cpp
 style/values/primitives/StyleString.cpp
 style/conversion/StyleString+Conversion.cpp
@@ -2221,6 +2237,7 @@ style/conversion/StyleViewFunction+Conversion.cpp
 style/values/scroll-animations/StyleViewTimelineInsetItem.cpp
 style/values/scroll-animations/StyleViewTimeline.cpp
 style/values/scroll-snap/StyleScrollMargin.cpp
+style/conversion/StyleScrollMargin+Conversion.cpp
 style/values/scroll-snap/StyleScrollPadding.cpp
 style/values/scroll-snap/StyleScrollSnapAlign.cpp
 style/values/scroll-snap/StyleScrollSnapType.cpp

@@ -28,27 +28,9 @@
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<ZIndex>::operator()(BuilderState& state, const CSSValue& value) -> ZIndex
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueAuto:
-            return CSS::Keyword::Auto { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Auto { };
-        }
-    }
-
-    return toStyleFromCSSValue<ZIndex::Value>(state, value);
-}
 
 // MARK: - Blending
 
@@ -68,6 +50,5 @@ auto Blending<ZIndex>::blend(const ZIndex& a, const ZIndex& b, const BlendingCon
     ASSERT(!b.isAuto());
     return { WebCore::Style::blend(*a.tryValue(), *b.tryValue(), context) };
 }
-
 } // namespace Style
 } // namespace WebCore

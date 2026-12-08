@@ -25,9 +25,7 @@
 #include "config.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 
-#include "Settings.h"
 #include "StyleLengthResolution.h"
-#include "StyleZoomPrimitivesInlines.h"
 
 namespace WebCore {
 namespace Style {
@@ -42,23 +40,6 @@ double canonicalizeLength(double value, CSS::LengthUnit unit, NoConversionDataRe
 double canonicalizeLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData)
 {
     return computeNonCalcLengthDouble(value, unit, conversionData);
-}
-
-// MARK: ToCSS utilities
-
-float adjustForZoom(float value, const Style::ComputedStyle& style)
-{
-    return adjustFloatForAbsoluteZoom(value, style);
-}
-
-bool evaluationTimeZoomEnabled(const Style::ComputedStyle& style)
-{
-    return style.evaluationTimeZoomEnabled();
-}
-
-bool evaluationTimeZoomEnabled(const BuilderState& state)
-{
-    return state.document().settings().evaluationTimeZoomEnabled();
 }
 
 } // namespace Style

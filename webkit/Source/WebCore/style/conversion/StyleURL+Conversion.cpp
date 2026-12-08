@@ -26,25 +26,37 @@
 #include "StyleURL.h"
 
 #include "CSSURLValue.h"
-#include "DeprecatedCSSOMValue.h"
-#include "Document.h"
-#include "StyleBuilderChecking.h"
 #include "StyleBuilderState.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<URL>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, CSSStyleDeclaration& owner, const URL& value)
+// MARK: - Conversion
+
+auto toStyleWithScriptExecutionContext(const CSS::URL& url, const ScriptExecutionContext& context) -> URL
 {
-    return CSS::createDeprecatedCSSOMValue(pool, owner, toCSS(value, style));
+    if (url.resolved.isNull()) {
+        return {
+            .resolved = context.encodingParseURL(url.specified),
+            .modifiers = url.modifiers,
+        };
+    }
+
+    return {
+        .resolved = url.resolved,
+        .modifiers = url.modifiers,
+    };
 }
 
-auto CSSValueConversion<URL>::operator()(BuilderState& state, const CSSValue& value) -> URL
+auto ToStyle<CSS::URL>::operator()(const CSS::URL& url, const BuilderState& state) -> URL
 {
-    if (RefPtr url = requiredDowncast<CSSURLValue>(state, value))
-        return toStyle(url->url(), state);
-    return { .resolved = WTF::URL { emptyString() }, .modifiers = { } };
+    return toStyleWithScriptExecutionContext(url, protect(state.document()));
+}
+
+auto CSSValueConversion<URL>::operator()(BuilderState& state, const CSSURLValue& value) -> URL
+{
+    return toStyle(value.url(), state);
 }
 
 } // namespace Style

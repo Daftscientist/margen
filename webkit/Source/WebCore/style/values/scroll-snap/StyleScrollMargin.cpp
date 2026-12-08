@@ -26,18 +26,10 @@
 #include "StyleScrollMargin.h"
 
 #include "LayoutRect.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<ScrollMarginEdge>::operator()(BuilderState& state, const CSSValue& value) -> ScrollMarginEdge
-{
-    return ScrollMarginEdge { toStyleFromCSSValue<ScrollMarginEdge::Fixed>(state, value) };
-}
 
 // MARK: - Evaluation
 
@@ -72,6 +64,5 @@ LayoutBoxExtent extentForRect(const ScrollMarginBox& margin, const LayoutRect& r
         evaluate<LayoutUnit>(margin.left(), rect.width(), zoom),
     };
 }
-
 } // namespace Style
 } // namespace WebCore

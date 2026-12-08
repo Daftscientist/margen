@@ -19,3 +19,11 @@ css/values/primitives/CSSPrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h	do
 style/values/StyleValueTypes+DeprecatedCSSOMValueCreation.h	dom/cssom/deprecated-cssom/StyleValueTypes+DeprecatedCSSOMValueCreation.h
 style/values/primitives/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h	dom/cssom/deprecated-cssom/StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h
 style/values/primitives/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h	dom/cssom/deprecated-cssom/StyleLengthWrapper+DeprecatedCSSOMValueCreation.h
+dom/PseudoElementIdentifier.h	style/values/PseudoElementIdentifier.h
+style/ScopedName.h	style/values/ScopedName.h
+style/ScopedName.cpp	style/values/ScopedName.cpp
+style/StyleScopeOrdinal.h	style/values/StyleScopeOrdinal.h
+dom/DeprecatedGlobalSettings.h	platform/DeprecatedGlobalSettings.h
+dom/DeprecatedGlobalSettings.cpp	platform/DeprecatedGlobalSettings.cpp
+css/CSSRegisteredCounterStyle.h	style/fonts/CSSRegisteredCounterStyle.h
+css/CSSRegisteredCounterStyle.cpp	style/fonts/CSSRegisteredCounterStyle.cpp

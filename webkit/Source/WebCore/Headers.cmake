@@ -997,7 +997,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DOMSelection.h
     page/DOMWindow.h
     page/DebugPageOverlays.h
-    dom/DeprecatedGlobalSettings.h
+    platform/DeprecatedGlobalSettings.h
     page/DiagnosticLoggingKeys.h
     page/DiagnosticLoggingResultType.h
     dom/DisabledAdaptations.h
@@ -1965,9 +1965,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
 
     style/AnchorPositionEvaluator.h
-    dom/PseudoElementIdentifier.h
+    style/values/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
-    style/ScopedName.h
+    style/values/ScopedName.h
     style/StyleAnchorInputs.h
     style/StyleAnimationInputs.h
     style/StyleChange.h
@@ -1992,7 +1992,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleScope.h
     style/StyleScopeIdentifier.h
     style/StyleScopeInvalidationServices.h
-    style/StyleScopeOrdinal.h
+    style/values/StyleScopeOrdinal.h
     style/StyleTheme.h
     style/StyleTreeResolver.h
     style/StyleUsedValueInputs.h

@@ -29,43 +29,9 @@
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {
-
-auto CSSValueConversion<VerticalAlign>::operator()(BuilderState& state, const CSSValue& value) -> VerticalAlign
-{
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueBaseline:
-            return CSS::Keyword::Baseline { };
-        case CSSValueSub:
-            return CSS::Keyword::Sub { };
-        case CSSValueSuper:
-            return CSS::Keyword::Super { };
-        case CSSValueTop:
-            return CSS::Keyword::Top { };
-        case CSSValueTextTop:
-            return CSS::Keyword::TextTop { };
-        case CSSValueMiddle:
-            return CSS::Keyword::Middle { };
-        case CSSValueBottom:
-            return CSS::Keyword::Bottom { };
-        case CSSValueTextBottom:
-            return CSS::Keyword::TextBottom { };
-        case CSSValueWebkitBaselineMiddle:
-            return CSS::Keyword::WebkitBaselineMiddle { };
-        default:
-            break;
-        }
-
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Baseline { };
-    }
-
-    return toStyleFromCSSValue<VerticalAlign::LengthPercentage>(state, value);
-}
 
 // MARK: - Blending
 
@@ -91,6 +57,5 @@ auto Blending<VerticalAlign>::blend(const VerticalAlign& a, const VerticalAlign&
     ASSERT(canBlend(a, b));
     return Style::blend(*a.tryLengthPercentage(), *b.tryLengthPercentage(), context);
 }
-
 } // namespace Style
 } // namespace WebCore

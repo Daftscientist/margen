@@ -389,7 +389,7 @@ dom/ProgressEvent.cpp
 dom/ProgressEvent.h
 dom/PseudoElement.cpp
 dom/PseudoElement.h
-dom/PseudoElementIdentifier.h
+style/values/PseudoElementIdentifier.h
 dom/Quirks.cpp
 dom/Quirks.h
 dom/QuirksData.h
@@ -885,8 +885,8 @@ dom/ActivityState.cpp
 dom/ActivityState.h
 dom/AutoplayPolicy.h
 dom/ConsoleTypes.h
-dom/DeprecatedGlobalSettings.cpp
-dom/DeprecatedGlobalSettings.h
+platform/DeprecatedGlobalSettings.cpp
+platform/DeprecatedGlobalSettings.h
 dom/DisabledAdaptations.cpp
 dom/DisabledAdaptations.h
 dom/FocusControllerTypes.h

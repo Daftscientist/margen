@@ -30,7 +30,7 @@
 #include "CSSColorLayersResolver.h"
 #include "ColorSerialization.h"
 #include "StyleColorResolutionState.h"
-#include "StyleKeyword+CSSValueConversion.h"
+#include "StyleKeyword+Mappings.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
