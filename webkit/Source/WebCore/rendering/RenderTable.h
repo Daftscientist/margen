@@ -27,6 +27,7 @@
 
 #include "CSSPropertyNames.h"
 #include "CollapsedBorderValue.h"
+#include "PaintPhase.h"
 #include "RenderBlock.h"
 #include <memory>
 #include <wtf/HashMap.h>

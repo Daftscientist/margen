@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include "PaintPhase.h"
 #include "RenderSVGContainer.h"
 #include "RenderSVGRoot.h"
 

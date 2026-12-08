@@ -32,6 +32,7 @@
 #pragma once
 
 #include <WebCore/FloatPoint3D.h>
+#include <WebCore/PaintPhase.h>
 #include <WebCore/RenderBox.h>
 #include <WebCore/RenderLayerModelObject.h>
 #include <WebCore/SVGBoundingBoxComputation.h>

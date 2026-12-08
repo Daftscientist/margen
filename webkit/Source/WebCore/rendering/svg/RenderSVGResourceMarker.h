@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include "PaintPhase.h"
 #include "RenderSVGResourceContainer.h"
 #include "SVGMarkerTypes.h"
 
