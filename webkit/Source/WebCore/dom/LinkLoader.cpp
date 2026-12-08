@@ -37,6 +37,8 @@
 #include "CachedCSSStyleSheet.h"
 #include "CachedResourceRequest.h"
 #include "ContainerNode.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "Document.h"
 #include "DocumentHost.h"
 #include "ResourceRequester.h"
@@ -47,13 +49,11 @@
 #include "LinkPreloadResourceClients.h"
 #include "LinkRelAttribute.h"
 #include "MIMETypeRegistry.h"
-#include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
 #include "NodeRenderStyle.h"
 #include "RenderElement.h"
 #include "ResourceError.h"
 #include "Settings.h"
-#include "SizesAttributeParser.h"
 #include "StyleResolver.h"
 #include <wtf/text/MakeString.h>
 
@@ -369,7 +369,7 @@ RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadPara
 
     URL url;
     if (type == CachedResource::Type::ImageResource && !params.imageSrcSet.isEmpty()) {
-        auto sourceSize = SizesAttributeParser(params.imageSizes, document).effectiveSize();
+        auto sourceSize = DOMLayerRegistry::style().parseSizesAttribute(document, params.imageSizes).effectiveSize;
         auto candidate = bestFitSourceForImageAttributes(document.deviceScaleFactor(), params.href.string(), params.imageSrcSet, sourceSize);
         url = document.encodingParseURL(URL({ }, candidate.string.toString()).string());
     } else
@@ -385,7 +385,7 @@ RefPtr<LinkPreloadResourceClient> LinkLoader::preloadIfNeeded(const LinkLoadPara
         return nullptr;
     }
     auto queries = MQ::MediaQueryParser::parse(params.media, document.cssParserContext());
-    if (!MQ::MediaQueryEvaluator { screenAtom(), document }.evaluate(queries))
+    if (!DOMLayerRegistry::style().evaluateMediaQueryList(document, screenAtom(), queries))
         return nullptr;
     if (!isSupportedType(type.value(), params.mimeType, document))
         return nullptr;
