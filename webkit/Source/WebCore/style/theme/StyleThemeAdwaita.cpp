@@ -55,6 +55,20 @@ void StyleThemeAdwaita::setAccentColor(const Color& color)
     platformColorsDidChange();
 }
 
+void StyleThemeAdwaita::purgeCaches()
+{
+    StyleThemeBackend::purgeCaches();
+    m_accentGeneration = AdwaitaThemeState::generation();
+}
+
+// Resync before notifying: the notifier restyles synchronously and must not find
+// a stale generation that would clear the cache a second time.
+void StyleThemeAdwaita::platformColorsDidChange()
+{
+    m_accentGeneration = AdwaitaThemeState::generation();
+    StyleThemeBackend::platformColorsDidChange();
+}
+
 auto StyleThemeAdwaita::colorCache(OptionSet<StyleColorOptions> options) const -> ColorCache&
 {
     auto generation = AdwaitaThemeState::generation();

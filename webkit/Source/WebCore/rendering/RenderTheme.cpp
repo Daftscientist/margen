@@ -1912,11 +1912,13 @@ void RenderTheme::purgeCaches()
 void RenderTheme::platformColorsDidChange()
 {
 #if USE(THEME_ADWAITA)
+    // Clears the shared cache, then runs the registered platform-colors notifier,
+    // which restyles every page (G4StyleServices installs it).
     StyleThemeAdwaita::singleton().platformColorsDidChange();
 #else
     m_colorCacheMap.clear();
-#endif
     DocumentServicesProvider::current().updateStyleForAllPagesAfterGlobalChangeInEnvironment();
+#endif
 }
 
 auto RenderTheme::colorCache(OptionSet<StyleColorOptions> options) const -> ColorCache&

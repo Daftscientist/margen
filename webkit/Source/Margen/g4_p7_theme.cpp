@@ -8,6 +8,7 @@
 #include "StyleThemeAdwaita.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StyleColorResolver.h"
 #include "StyleKeywordColor.h"
 #include "UserAgentStyleSheets.h"
 #include <cstdio>
@@ -26,6 +27,11 @@
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
 using namespace WebCore;
 using namespace CSS::Literals;
+
+#if !MARGEN_P7_INTEGRATED
+static unsigned notifierCalls;
+static void countingNotifier() { ++notifierCalls; }
+#endif
 
 static void checkStyleTheme()
 {
@@ -89,6 +95,37 @@ static void checkStyleTheme()
         theme.platformColorsDidChange();
         CHECK(theme.focusRingColor(options) == focus);
     }
+#if !MARGEN_P7_INTEGRATED
+    {
+        // Isolated cssstyle: no notifier is registered, so the invalidation only clears the cache.
+        auto originalAccent = platform.accentColor();
+        platform.colorCache({ }).systemFocusRingColor = Color::red;
+        theme.platformColorsDidChange();
+        CHECK(theme.focusRingColor({ }) == Adwaita::focusColor(originalAccent));
+        CHECK(!notifierCalls);
+
+        Style::setPlatformColorsDidChangeNotifier(countingNotifier);
+        Style::setPlatformColorsDidChangeNotifier(countingNotifier); // Idempotent.
+        theme.purgeCaches();
+        CHECK(!notifierCalls); // purgeCaches never restyles.
+        platform.colorCache({ }).systemFocusRingColor = Color::red;
+        theme.platformColorsDidChange();
+        CHECK(notifierCalls == 1);
+        CHECK(theme.focusRingColor({ }) == Adwaita::focusColor(originalAccent)); // Cleared before the notifier ran.
+
+        platform.setAccentColor(Color::green);
+        CHECK(notifierCalls == 2);
+        platform.setAccentColor(Color::green); // Unchanged accent: no invalidation, no notification.
+        CHECK(notifierCalls == 2);
+        // One clear per accent change: the warmed entry survives the next lookup.
+        CHECK(theme.focusRingColor({ }) == Adwaita::focusColor(Color::green));
+        platform.colorCache({ }).systemFocusRingColor = Color::red;
+        CHECK(theme.focusRingColor({ }) == Color::red);
+        platform.setAccentColor(originalAccent);
+        CHECK(notifierCalls == 3);
+        CHECK(theme.focusRingColor({ }) == Adwaita::focusColor(originalAccent));
+    }
+#endif
     CHECK(theme.extraDefaultStyleSheet() == StringImpl::createWithoutCopying(themeAdwaitaUserAgentStyleSheet));
     CHECK(theme.supportsHover());
     CHECK(!theme.supportsMeter(StyleAppearance::Meter));
@@ -115,6 +152,18 @@ static void checkStyleTheme()
     std::puts("G4 P7 lower theme PASS: explicit isolated default, light/dark/system/visited/selection/accent colors, shared cache invalidation, UA CSS, focus ring, control metrics");
 }
 
+#if MARGEN_P7_INTEGRATED
+// Resolved outline-color of an element styled with -webkit-focus-ring-color.
+static Color computedFocusRingOutline(Document& document)
+{
+    auto element = document.getElementById(AtomString { "target"_s });
+    CHECK(element);
+    auto* style = element->renderOrDisplayContentsStyle();
+    CHECK(style);
+    return Style::ColorResolver { *style }.colorResolvingCurrentColor(style->outlineColor());
+}
+#endif
+
 int main()
 {
     WTF::initializeMainThread();
@@ -124,7 +173,7 @@ int main()
     CHECK(engine);
     auto page = engine->createPage("theme", 400, 200);
     CHECK(page);
-    CHECK(page->loadHTML("<!doctype html><p style='outline:auto'>Theme invalidation</p>", "https://theme.test/"));
+    CHECK(page->loadHTML("<!doctype html><p id='target' style='outline:solid 2px; outline-color:-webkit-focus-ring-color'>Theme invalidation</p>", "https://theme.test/"));
     page->layout();
     Document* document = nullptr;
     WebCore::Page::forEachPage([&](WebCore::Page& candidate) {
@@ -138,16 +187,35 @@ int main()
     auto& paint = static_cast<ThemeAdwaita&>(Theme::singleton());
     auto original = paint.accentColor();
     CHECK(lower.focusRingColor({ }) == Adwaita::focusColor(original));
+    CHECK(computedFocusRingOutline(*document) == Adwaita::focusColor(original));
     paint.setAccentColor(Color::blue);
     CHECK(lower.accentColor() == Color::blue);
     CHECK(lower.focusRingColor({ }) == Adwaita::focusColor(Color::blue));
-    CHECK(render.focusRingColor({ }) == Style::defaultStyleTheme().focusRingColor({ }));
+    CHECK(render.focusRingColor({ }) == Adwaita::focusColor(Color::blue));
+    page->layout();
+    // A paint-side accent change alone clears the cache but restyles nothing.
+    CHECK(computedFocusRingOutline(*document) == Adwaita::focusColor(original));
+    // The D5 entry point has the full old effect: cache clear AND restyle of every page. This
+    // observation fails when the installer does not register the platform-colors notifier.
+    Style::defaultStyleTheme().platformColorsDidChange();
+    page->layout();
+    CHECK(computedFocusRingOutline(*document) == Adwaita::focusColor(Color::blue));
+    // So does the public accent setter of the lower theme.
+    lower.setAccentColor(Color::red);
+    page->layout();
+    CHECK(computedFocusRingOutline(*document) == Adwaita::focusColor(Color::red));
+    CHECK(render.activeSelectionBackgroundColor({ }) == blendWithWhite(Color(Color::red).colorWithAlphaMultipliedBy(0.3)));
+    lower.setAccentColor(Color::blue);
+    page->layout();
+    CHECK(computedFocusRingOutline(*document) == Adwaita::focusColor(Color::blue));
     auto styleRecalcCount = document->styleRecalcCount();
     render.platformColorsDidChange();
     page->layout();
     CHECK(document->styleRecalcCount() > styleRecalcCount);
-    CHECK(render.activeSelectionBackgroundColor({ }) == lower.activeSelectionBackgroundColor({ }));
-    paint.setAccentColor(original);
+    CHECK(render.activeSelectionBackgroundColor({ }) == blendWithWhite(Color(Color::blue).colorWithAlphaMultipliedBy(0.3)));
+    lower.setAccentColor(original);
+    page->layout();
+    CHECK(computedFocusRingOutline(*document) == Adwaita::focusColor(original));
     std::puts("G4 P7 integrated theme PASS: one lower cache and accent source, paint-to-style invalidation and live page style rebuild");
 #endif
     return 0;

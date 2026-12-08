@@ -36,6 +36,8 @@ public:
     void setAccentColor(const Color&);
     Color accentColor() const { return AdwaitaThemeState::accentColor(); }
     ColorCache& colorCache(OptionSet<StyleColorOptions>) const final;
+    void purgeCaches() final;
+    void platformColorsDidChange() final;
     bool isControlStyled(const Style::ComputedStyle&) const final;
     String extraDefaultStyleSheet() const final;
     Color platformActiveSelectionBackgroundColor(OptionSet<StyleColorOptions>) const final;

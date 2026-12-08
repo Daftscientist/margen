@@ -883,8 +883,9 @@ void StyleThemeBackend::purgeCaches()
 void StyleThemeBackend::platformColorsDidChange()
 {
     m_colorCacheMap.clear();
-
-
+    // The renderer theme used to restyle every page here; style cannot call Page,
+    // so the integrated installer registers that as the notifier.
+    Style::notifyPlatformColorsDidChange();
 }
 
 auto StyleThemeBackend::colorCache(OptionSet<StyleColorOptions> options) const -> ColorCache&
