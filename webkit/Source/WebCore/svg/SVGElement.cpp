@@ -25,6 +25,12 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
+#include "DOMStyleLayer.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 #include "SVGDOMNamespace.h"
 #include "SVGElement.h"
 
@@ -672,7 +678,7 @@ inline const Style::ComputedStyle* SVGElementRareData::overrideComputedStyle(Ele
         return nullptr;
     if (!m_overrideComputedStyle || m_needsOverrideComputedStyleUpdate) {
         // The style computed here contains no CSS Animations/Transitions or SMIL induced rules - this is needed to compute the "base value" for the SMIL animation sandwhich model.
-        m_overrideComputedStyle = protect(element.styleResolver())->styleForElement(element, { parentStyle }, RuleMatchingBehavior::MatchAllRulesExcludingSMIL).style;
+        m_overrideComputedStyle = DOMLayerRegistry::style().svg().overrideComputedStyle(element, parentStyle);
         m_needsOverrideComputedStyleUpdate = false;
     }
     ASSERT(m_overrideComputedStyle);
@@ -1065,10 +1071,8 @@ void SVGElement::svgAttributeChanged(const QualifiedName& attrName)
 
     if (attrName == HTMLNames::idAttr) {
         // Notify resources about id changes, this is important as we cache resources by id in SVGDocumentExtensions
-        if (CheckedPtr container = dynamicDowncast<LegacyRenderSVGResourceContainer>(renderer()))
-            container->idChanged();
-        else if (CheckedPtr container = dynamicDowncast<RenderSVGResourceContainer>(renderer()))
-            container->idChanged();
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::SVGResourceContainerIdChanged);
         if (isConnected())
             buildPendingResourcesIfNeeded();
         invalidateInstances();
@@ -1117,10 +1121,8 @@ void SVGElement::buildPendingResourcesIfNeeded()
         ASSERT(clientElement->hasPendingResources());
         if (clientElement->hasPendingResources()) {
             clientElement->buildPendingResource();
-            if (CheckedPtr renderer = clientElement->renderer()) {
-                for (CheckedRef ancestor : ancestorsOfType<LegacyRenderSVGResourceContainer>(*renderer))
-                    ancestor->markAllClientsForRepaint();
-            }
+            if (auto* handle = clientElement->rendererHandle())
+                handle->elementStateDidChange(ElementRendererUpdate::SVGMarkAllClientsForRepaint);
             svgTreeScopeExtension(treeScope).clearHasPendingSVGResourcesIfPossible(*clientElement);
         }
     }

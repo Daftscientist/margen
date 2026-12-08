@@ -25,6 +25,9 @@
  */
 
 #include "config.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
 #include "ElementRendererKind.h"
 #include "SVGDOMNamespace.h"
 #include "SVGUseElement.h"
@@ -162,16 +165,7 @@ FloatRect SVGUseElement::getBBox(StyleUpdateStrategy styleUpdateStrategy)
     if (bbox.isEmpty())
         return { };
 
-    if (document().settings().layerBasedSVGEngineEnabled()) {
-        auto* transformableContainer = dynamicDowncast<RenderSVGTransformableContainer>(renderer());
-        ASSERT(transformableContainer);
-        bbox.move(transformableContainer->additionalContainerTranslation());
-        return bbox;
-    }
-
-    auto* transformableContainer = dynamicDowncast<LegacyRenderSVGTransformableContainer>(renderer());
-    ASSERT(transformableContainer && transformableContainer->isObjectBoundingBoxValid());
-    bbox.move(transformableContainer->additionalTranslation());
+    bbox.move(DOMLayerRegistry::render().svg().useContainerTranslation(*this));
     return bbox;
 }
 
