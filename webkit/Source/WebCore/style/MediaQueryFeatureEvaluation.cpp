@@ -26,17 +26,15 @@
 #include "MediaQueryFeatures.h"
 
 #include "CSSPrimitiveNumericCategory.h"
+#include "CommonAtomStrings.h"
 #include "ComputedStyleDependencies.h"
 #include "DocumentQuirks.h"
 #include "MediaQueryEvaluator.h"
-#include "Pagination.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderLayerCompositor.h"
-#include "RenderView.h"
 #include "ScreenProperties.h"
 #include "Settings.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleEnvironment.h"
-#include "StyleZoomPrimitivesInlines.h"
+#include "StyleResolutionContexts.h"
 #include "Theme.h"
 #include "Widget.h"
 #include <wtf/Function.h>
@@ -240,8 +238,9 @@ static EvaluationResult evaluateHeight(const Feature& feature, const FeatureEval
 {
     auto valueFunction = [](auto& context) {
         auto height = context.document->styleEnvironment()->layoutSizeForMediaQueries().height();
-        if (CheckedPtr renderView = context.document->renderView())
-            height = Style::adjustForAbsoluteZoom(height, *renderView);
+        auto viewport = Style::queryFactsServices().viewportInputs(context.document.get());
+        if (viewport.hasActiveRenderView && viewport.renderViewStyle)
+            height = Style::adjustForAbsoluteZoomFactor(height, viewport.renderViewStyle->usedZoom());
         return height;
     };
     return evaluateLengthFeature(feature, valueFunction(context), context.conversionData);
@@ -476,8 +475,7 @@ static EvaluationResult evaluateTransform2d(const Feature& feature, const Featur
 static EvaluationResult evaluateTransform3d(const Feature& feature, const FeatureEvaluationContext& context)
 {
     auto valueFunction = [](auto& context) {
-        CheckedPtr view = context.document->renderView();
-        return view && view->compositor().canRender3DTransforms();
+        return Style::queryFactsServices().canRender3DTransforms(context.document.get());
     };
     return evaluateBooleanFeature(feature, valueFunction(context), context.conversionData);
 }
@@ -519,8 +517,9 @@ static EvaluationResult evaluateWidth(const Feature& feature, const FeatureEvalu
 {
     auto valueFunction = [](auto& context) {
         auto width = context.document->styleEnvironment()->layoutSizeForMediaQueries().width();
-        if (CheckedPtr renderView = context.document->renderView())
-            width = Style::adjustForAbsoluteZoom(width, *renderView);
+        auto viewport = Style::queryFactsServices().viewportInputs(context.document.get());
+        if (viewport.hasActiveRenderView && viewport.renderViewStyle)
+            width = Style::adjustForAbsoluteZoomFactor(width, viewport.renderViewStyle->usedZoom());
         return width;
     };
     return evaluateLengthFeature(feature, valueFunction(context), context.conversionData);
@@ -570,7 +569,7 @@ static EvaluationResult evaluateOverflowBlock(const Feature& feature, const Feat
             auto* environment = context.document->styleEnvironment();
             if (!environment)
                 return false;
-            return environment->mediaType() == printAtom() || environment->viewPagination().mode != PaginationMode::Unpaginated;
+            return environment->mediaType() == printAtom() || Style::queryFactsServices().viewportInputs(context.document.get()).paginated;
         }();
         return MatchingIdentifiers { matchesPaged ? CSSValuePaged : CSSValueScroll };
     };

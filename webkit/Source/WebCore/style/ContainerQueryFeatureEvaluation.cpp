@@ -43,16 +43,13 @@
 #include "ComputedStyleDependencies.h"
 #include "ContainerQueryEvaluator.h"
 #include "GenericMediaQueryParser.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementInlines.h"
-#include "RenderObjectInlines.h"
 #include "StyleBuilder.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomProperty.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleResolutionContexts.h"
-#include "StyleZoomPrimitivesInlines.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore::CQ {
@@ -61,60 +58,63 @@ using namespace MQ;
 
 namespace {
 
-static EvaluationResult evaluateSizeFeature(const Feature& feature, const FeatureEvaluationContext& context, EvaluationResult (*evaluate)(const Feature&, const RenderBox&, const CSSToLengthConversionData&))
+static EvaluationResult evaluateSizeFeature(const Feature& feature, const FeatureEvaluationContext& context, EvaluationResult (*evaluate)(const Feature&, const Style::ContainerQueryFacts&, const CSSToLengthConversionData&))
 {
     // "If the query container does not have a principal box, or the principal box is not a layout containment box,
     // or the query container does not support container size queries on the relevant axes, then the result of
     // evaluating the size feature is unknown."
     // https://drafts.csswg.org/css-contain-3/#size-container
-    CheckedPtr renderer = dynamicDowncast<RenderBox>(context.renderer.get());
-    if (!renderer)
+    //
+    // The container facts say which of those holds: no container or no renderer, a renderer that is not a box
+    // (contentBoxSize unset), a box that is not in the render tree yet, or a box without eligible containment are all
+    // Unknown. A laid-out zero-sized box has a present content size of zero and is evaluated.
+    if (!context.container || !context.container->hasRenderer || !context.container->contentBoxSize)
         return EvaluationResult::Unknown;
 
     // RenderLayerScrollableArea resolves the scroll corner and resizer pseudo-element styles from
     // RenderLayer::styleChanged(), which for a new renderer runs from initializeStyle() before it
     // is in the render tree. Such a box has no layout to query.
-    if (!renderer->parent())
+    if (!context.container->hasParent)
         return EvaluationResult::Unknown;
 
-    if (!renderer->hasEligibleContainmentForSizeQuery())
+    if (!context.container->hasEligibleContainmentForSizeQuery)
         return EvaluationResult::Unknown;
 
-    return evaluate(feature, *renderer, context.conversionData);
+    return evaluate(feature, *context.container, context.conversionData);
 }
 
-static EvaluationResult evaluateWidth(const MQ::Feature& feature, const RenderBox& renderer, const CSSToLengthConversionData& conversionData)
+static EvaluationResult evaluateWidth(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    auto width = Style::adjustForAbsoluteZoom(renderer.contentBoxWidth(), renderer);
+    auto width = Style::adjustForAbsoluteZoomFactor(container.contentBoxSize->width(), container.absoluteZoom);
     return evaluateLengthFeature(feature, width, conversionData);
 }
 
-static EvaluationResult evaluateHeight(const MQ::Feature& feature, const RenderBox& renderer, const CSSToLengthConversionData& conversionData)
+static EvaluationResult evaluateHeight(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    auto height = Style::adjustForAbsoluteZoom(renderer.contentBoxHeight(), renderer);
+    auto height = Style::adjustForAbsoluteZoomFactor(container.contentBoxSize->height(), container.absoluteZoom);
     return evaluateLengthFeature(feature, height, conversionData);
 }
 
-static EvaluationResult evaluateInlineSize(const MQ::Feature& feature, const RenderBox& renderer, const CSSToLengthConversionData& conversionData)
+static EvaluationResult evaluateInlineSize(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    auto logicalWidth = Style::adjustForAbsoluteZoom(renderer.contentBoxLogicalWidth(), renderer);
+    auto logicalWidth = Style::adjustForAbsoluteZoomFactor(*container.contentBoxLogicalWidth, container.absoluteZoom);
     return evaluateLengthFeature(feature, logicalWidth, conversionData);
 }
 
-static EvaluationResult evaluateBlockSize(const MQ::Feature& feature, const RenderBox& renderer, const CSSToLengthConversionData& conversionData)
+static EvaluationResult evaluateBlockSize(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    auto logicalHeight = Style::adjustForAbsoluteZoom(renderer.contentBoxLogicalHeight(), renderer);
+    auto logicalHeight = Style::adjustForAbsoluteZoomFactor(*container.contentBoxLogicalHeight, container.absoluteZoom);
     return evaluateLengthFeature(feature, logicalHeight, conversionData);
 }
 
-static EvaluationResult evaluateAspectRatio(const MQ::Feature& feature, const RenderBox& renderer, const CSSToLengthConversionData& conversionData)
+static EvaluationResult evaluateAspectRatio(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    return evaluateRatioFeature(feature, renderer.contentBoxSize(), conversionData);
+    return evaluateRatioFeature(feature, *container.contentBoxSize, conversionData);
 }
 
-static EvaluationResult evaluateOrientation(const MQ::Feature& feature, const RenderBox& renderer, const CSSToLengthConversionData& conversionData)
+static EvaluationResult evaluateOrientation(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    bool isPortrait = renderer.contentBoxHeight() >= renderer.contentBoxWidth();
+    bool isPortrait = container.contentBoxSize->height() >= container.contentBoxSize->width();
     return evaluateIdentifierFeature(feature, isPortrait ? CSSValuePortrait : CSSValueLandscape, conversionData);
 }
 

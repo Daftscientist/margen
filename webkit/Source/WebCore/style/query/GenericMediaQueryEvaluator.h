@@ -28,13 +28,14 @@
 #include "CSSValueKeywords.h"
 #include "GenericMediaQueryTypes.h"
 #include "LayoutUnit.h"
+#include "StyleRenderInputs.h"
+#include <optional>
 #include <wtf/CheckedPtr.h>
 #include <wtf/WeakRef.h>
 
 namespace WebCore {
 
 class Document;
-class RenderElement;
 class WeakPtrImplWithEventTargetData;
 
 namespace MQ {
@@ -42,7 +43,10 @@ namespace MQ {
 struct FeatureEvaluationContext {
     WeakRef<const Document, WeakPtrImplWithEventTargetData> document;
     CSSToLengthConversionData conversionData { };
-    CheckedPtr<const RenderElement> renderer { };
+    // G4 P2 (D1): the query container's principal-box facts, copied when the context is built (it replaced the
+    // renderer pointer). Absent for media and if() evaluation, which have no container. Present with hasRenderer=false for a container without a renderer; size
+    // features evaluate to Unknown in both cases, as they did for a null renderer pointer.
+    std::optional<Style::ContainerQueryFacts> container { };
 };
 
 // These style entry points also retain both registration TUs in static-library links.
