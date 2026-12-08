@@ -25,15 +25,17 @@
 
 #pragma once
 
-#include "AnchorPositionEvaluator.h"
+#include "StyleResolutionSession.h"
 #include <wtf/CheckedPtr.h>
 
 namespace WebCore {
 namespace Style {
 
-// This state has lifetime of a single style resolution cycle, including any layout interleaving.
+// This state has lifetime of a single style resolution cycle, including any layout interleaving. The lower
+// builder reads only the anchor state map (StyleResolutionSession::anchorPositionedStates); the traversal, retry
+// and rebuild registries stay in TreeResolver and Update.
 struct TreeResolutionState : public CanMakeCheckedPtr<TreeResolutionState, WTF::DefaultedOperatorEqual::No, WTF::CheckedPtrDeleteCheckException::Yes> {
-    AnchorPositionedStates anchorPositionedStates;
+    StyleAnchorPositionedStates anchorPositionedStates;
 
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(TreeResolutionState);
     WTF_STRUCT_OVERRIDE_DELETE_FOR_CHECKED_PTR(TreeResolutionState);

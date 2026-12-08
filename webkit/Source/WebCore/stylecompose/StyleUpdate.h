@@ -27,6 +27,7 @@
 
 #include "Node.h"
 #include "StyleChange.h"
+#include "StyleResolutionResult.h"
 #include <wtf/HashMap.h>
 #include <wtf/OrderedHashSet.h>
 #include <wtf/TZoneMalloc.h>
@@ -49,25 +50,21 @@ enum class SVGRendererUpdateType : bool {
     TransformAttributeOnly // LBSE in-place transform refresh, bypasses Style::Update.
 };
 
-struct ElementUpdate {
-    std::unique_ptr<Style::ComputedStyle> style;
-    OptionSet<Change> changes { };
-    bool recompositeLayer { false };
-    bool mayNeedRebuildRoot { false };
-};
+// The per-element and per-text results are the lower, render-free records (G4 P0 StyleResolutionResult.h): the
+// traversal produces them, the compose side keeps them here and applies them to the render tree.
+using ElementUpdate = ResolutionRecords::ElementUpdate;
+using TextUpdate = ResolutionRecords::TextUpdate;
 
-struct TextUpdate {
-    unsigned offset { 0 };
-    unsigned length { std::numeric_limits<unsigned>::max() };
-    std::optional<std::unique_ptr<Style::ComputedStyle>> inheritedDisplayContentsStyle;
-};
-
-class Update final : public CanMakeCheckedPtr<Update, WTF::DefaultedOperatorEqual::No, WTF::CheckedPtrDeleteCheckException::Yes> {
+// The compose-side registry of one resolution pass: update roots, rebuild roots and the records themselves.
+// It reads as the pending element styles for query evaluation (StylePendingElementStyles).
+class Update final : public StylePendingElementStyles {
     WTF_MAKE_TZONE_ALLOCATED(Update);
-    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(Update);
 public:
     Update(Document&);
     ~Update();
+
+    // StylePendingElementStyles: the style the pass has produced for the element, else the one it renders with.
+    const Style::ComputedStyle* pendingElementStyle(const Element& element) const final { return elementStyle(element); }
 
     const OrderedHashSet<Ref<ContainerNode>>& roots() const LIFETIME_BOUND { return m_roots; }
     OrderedHashSet<Ref<Element>> takeRebuildRoots() { return WTF::move(m_rebuildRoots); }
@@ -92,6 +89,10 @@ public:
     void addText(Text&, TextUpdate&&);
     void addSVGRendererUpdate(SVGElement&);
     void addInitialContainingBlockUpdate(std::unique_ptr<Style::ComputedStyle>);
+
+    // Ingests a lower resolution result (a renderer-free resolver's output) in record order: elements, texts,
+    // SVG renderer updates, then the root change. Same effect as the producer calling the add operations itself.
+    void addResolutionResult(StyleResolutionResult&&);
 
 private:
     void addPossibleRoot(Element*);
