@@ -37,9 +37,6 @@
 #include "FontCascadeDescription.h"
 #include "FontMetrics.h"
 #include "NodeRenderStyle.h"
-#include "RenderBox.h"
-#include "RenderBoxInlines.h"
-#include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLineHeight.h"
 #include "StyleResolutionContexts.h"
@@ -61,11 +58,14 @@ static double NODELETE adjustValueForPageZoom(double dimension, const CSSToLengt
         return dimension;
 
     auto* style = (resolutionContext ? resolutionContext->style() : nullptr);
-    auto* renderView = (resolutionContext ? resolutionContext->renderView() : nullptr);
-    if (!renderView || !style || !evaluationTimeZoomEnabled(*style))
+    if (!resolutionContext || !style || !evaluationTimeZoomEnabled(*style))
         return dimension;
 
-    return dimension / renderView->pageZoomFactor();
+    auto viewport = resolutionContext->viewportInputs();
+    if (!viewport.hasActiveRenderView)
+        return dimension;
+
+    return dimension / viewport.pageZoomFactor;
 }
 
 static double NODELETE lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis logicalAxis, const FloatSize& size, const Style::ComputedStyle* style)
@@ -83,9 +83,9 @@ static double NODELETE lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis
     RELEASE_ASSERT_NOT_REACHED();
 }
 
-static double NODELETE lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis logicalAxis, const FloatSize& size, const RenderView& renderView)
+static double NODELETE lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis logicalAxis, const FloatSize& size, const Document& document)
 {
-    auto* rootElement = renderView.document().documentElement();
+    auto* rootElement = document.documentElement();
     if (!rootElement)
         return 0;
 
@@ -104,8 +104,29 @@ static double unzoomFontMetricIfNeeded(double metric, const FontDescription& fon
     return metric;
 }
 
-double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, CSSPropertyID propertyToCompute, const FontCascade* fontCascadeForUnit, CSS::RangeZoomOptions rangeZoomOption, const RenderView* renderView)
+double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, CSSPropertyID propertyToCompute, const FontCascade* fontCascadeForUnit, CSS::RangeZoomOptions rangeZoomOption, const Document* viewportDocument)
 {
+    // The view facts are read when a viewport-percentage unit asks, as the render view was.
+    std::optional<StyleViewportInputs> viewportFacts;
+    auto hasViewport = [&] {
+        if (!viewportFacts)
+            viewportFacts = viewportDocument ? queryFactsServices().viewportInputs(*viewportDocument) : StyleViewportInputs { };
+        return viewportFacts->hasActiveRenderView;
+    };
+    auto viewportSize = [&](CSSViewportUnitKind kind) -> FloatSize {
+        switch (kind) {
+        case CSSViewportUnitKind::Default:
+            return viewportFacts->defaultViewportSize.value_or(FloatSize { });
+        case CSSViewportUnitKind::Small:
+            return viewportFacts->smallViewportSize.value_or(FloatSize { });
+        case CSSViewportUnitKind::Large:
+            return viewportFacts->largeViewportSize.value_or(FloatSize { });
+        case CSSViewportUnitKind::Dynamic:
+            return viewportFacts->dynamicViewportSize.value_or(FloatSize { });
+        }
+        RELEASE_ASSERT_NOT_REACHED();
+    };
+
     using enum CSS::LengthUnit;
 
     auto effectiveRangeZoomOption = (propertyToCompute == CSSPropertyFontSize)
@@ -174,53 +195,53 @@ double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit lengthUn
     // MARK: "viewport percentage" resolution
 
     case Vh:
-        return renderView ? renderView->sizeForCSSDefaultViewportUnits().height() / 100.0 * value : 0;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Default).height() / 100.0 * value : 0;
     case Vw:
-        return renderView ? renderView->sizeForCSSDefaultViewportUnits().width() / 100.0 * value : 0;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Default).width() / 100.0 * value : 0;
     case Vmax:
-        return renderView ? renderView->sizeForCSSDefaultViewportUnits().maxDimension() / 100.0 * value : value;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Default).maxDimension() / 100.0 * value : value;
     case Vmin:
-        return renderView ? renderView->sizeForCSSDefaultViewportUnits().minDimension() / 100.0 * value : value;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Default).minDimension() / 100.0 * value : value;
     case Vb:
-        return renderView ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, renderView->sizeForCSSDefaultViewportUnits(), *renderView) / 100.0 * value : 0;
+        return hasViewport() ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, viewportSize(CSSViewportUnitKind::Default), *viewportDocument) / 100.0 * value : 0;
     case Vi:
-        return renderView ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, renderView->sizeForCSSDefaultViewportUnits(), *renderView) / 100.0 * value : 0;
+        return hasViewport() ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, viewportSize(CSSViewportUnitKind::Default), *viewportDocument) / 100.0 * value : 0;
     case Svh:
-        return renderView ? renderView->sizeForCSSSmallViewportUnits().height() / 100.0 * value : 0;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Small).height() / 100.0 * value : 0;
     case Svw:
-        return renderView ? renderView->sizeForCSSSmallViewportUnits().width() / 100.0 * value : 0;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Small).width() / 100.0 * value : 0;
     case Svmax:
-        return renderView ? renderView->sizeForCSSSmallViewportUnits().maxDimension() / 100.0 * value : value;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Small).maxDimension() / 100.0 * value : value;
     case Svmin:
-        return renderView ? renderView->sizeForCSSSmallViewportUnits().minDimension() / 100.0 * value : value;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Small).minDimension() / 100.0 * value : value;
     case Svb:
-        return renderView ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, renderView->sizeForCSSSmallViewportUnits(), *renderView) / 100.0 * value : 0;
+        return hasViewport() ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, viewportSize(CSSViewportUnitKind::Small), *viewportDocument) / 100.0 * value : 0;
     case Svi:
-        return renderView ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, renderView->sizeForCSSSmallViewportUnits(), *renderView) / 100.0 * value : 0;
+        return hasViewport() ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, viewportSize(CSSViewportUnitKind::Small), *viewportDocument) / 100.0 * value : 0;
     case Lvh:
-        return renderView ? renderView->sizeForCSSLargeViewportUnits().height() / 100.0 * value : 0;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Large).height() / 100.0 * value : 0;
     case Lvw:
-        return renderView ? renderView->sizeForCSSLargeViewportUnits().width() / 100.0 * value : 0;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Large).width() / 100.0 * value : 0;
     case Lvmax:
-        return renderView ? renderView->sizeForCSSLargeViewportUnits().maxDimension() / 100.0 * value : value;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Large).maxDimension() / 100.0 * value : value;
     case Lvmin:
-        return renderView ? renderView->sizeForCSSLargeViewportUnits().minDimension() / 100.0 * value : value;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Large).minDimension() / 100.0 * value : value;
     case Lvb:
-        return renderView ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, renderView->sizeForCSSLargeViewportUnits(), *renderView) / 100.0 * value : 0;
+        return hasViewport() ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, viewportSize(CSSViewportUnitKind::Large), *viewportDocument) / 100.0 * value : 0;
     case Lvi:
-        return renderView ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, renderView->sizeForCSSLargeViewportUnits(), *renderView) / 100.0 * value : 0;
+        return hasViewport() ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, viewportSize(CSSViewportUnitKind::Large), *viewportDocument) / 100.0 * value : 0;
     case Dvh:
-        return renderView ? renderView->sizeForCSSDynamicViewportUnits().height() / 100.0 * value : 0;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Dynamic).height() / 100.0 * value : 0;
     case Dvw:
-        return renderView ? renderView->sizeForCSSDynamicViewportUnits().width() / 100.0 * value : 0;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Dynamic).width() / 100.0 * value : 0;
     case Dvmax:
-        return renderView ? renderView->sizeForCSSDynamicViewportUnits().maxDimension() / 100.0 * value : value;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Dynamic).maxDimension() / 100.0 * value : value;
     case Dvmin:
-        return renderView ? renderView->sizeForCSSDynamicViewportUnits().minDimension() / 100.0 * value : value;
+        return hasViewport() ? viewportSize(CSSViewportUnitKind::Dynamic).minDimension() / 100.0 * value : value;
     case Dvb:
-        return renderView ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, renderView->sizeForCSSDynamicViewportUnits(), *renderView) / 100.0 * value : 0;
+        return hasViewport() ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Block, viewportSize(CSSViewportUnitKind::Dynamic), *viewportDocument) / 100.0 * value : 0;
     case Dvi:
-        return renderView ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, renderView->sizeForCSSDynamicViewportUnits(), *renderView) / 100.0 * value : 0;
+        return hasViewport() ? lengthOfViewportPhysicalAxisForLogicalAxis(LogicalBoxAxis::Inline, viewportSize(CSSViewportUnitKind::Dynamic), *viewportDocument) / 100.0 * value : 0;
 
     case Lh:
     case Rlh:
@@ -355,9 +376,10 @@ double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUn
 
         // "The query container for each axis is the nearest ancestor container that accepts container size queries on that axis."
         while ((element = Style::ContainerQueryEvaluator::selectContainer(CQ::ContainerRequirements { physicalAxis }, nullString(), *element, mode))) {
-            auto* containerRenderer = dynamicDowncast<RenderBox>(element->renderer());
-            if (containerRenderer && containerRenderer->hasEligibleContainmentForSizeQuery()) {
-                auto widthOrHeight = physicalAxis == CQ::Axis::Width ? containerRenderer->contentBoxWidth() : containerRenderer->contentBoxHeight();
+            // contentBoxSize is present only for a box, and only a box that can answer size queries is a container here.
+            auto container = queryFactsServices().containerFacts(*element);
+            if (container.contentBoxSize && container.hasEligibleContainmentForSizeQuery) {
+                auto widthOrHeight = physicalAxis == CQ::Axis::Width ? container.contentBoxSize->width() : container.contentBoxSize->height();
                 auto adjustedWidthOrHeight = widthOrHeight.toDouble();
 
                 if (!conversionData.computingFontSize())
@@ -587,7 +609,7 @@ double emToPxDouble(double value, const CSSToLengthConversionData& conversionDat
 
 double emToPxDouble(double value, const Style::ComputedStyle& style)
 {
-    return computeNonCalcLengthDouble(value, CSS::LengthUnit::Em, conversionDataForStyle(style, nullptr, nullptr, nullptr));
+    return computeNonCalcLengthDouble(value, CSS::LengthUnit::Em, conversionDataForStyle(style, nullptr, nullptr, static_cast<const Document*>(nullptr)));
 }
 
 } // namespace Style

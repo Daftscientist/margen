@@ -33,36 +33,116 @@
 
 #include <WebCore/CSSResolutionContext.h>
 #include <WebCore/CSSToLengthConversionData.h>
+#include <WebCore/ScopedName.h>
+#include <WebCore/StylePrimitiveNumericTypes+Rounding.h>
+#include <WebCore/StyleRenderInputs.h>
+#include <optional>
 #include <wtf/CheckedPtr.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/Nonmovable.h>
 #include <wtf/RefCounted.h>
 #include <wtf/RefPtr.h>
+#include <wtf/Variant.h>
+#include <wtf/WeakPtr.h>
 
 namespace WebCore {
+class Document;
 class Element;
 class FontCascade;
-class RenderView;
+class WeakPtrImplWithEventTargetData;
 namespace Style {
 class BuilderState;
 class ComputedStyle;
 
+// G4 P2 (D1/D2/D4): everything the length-resolution contexts and the media/container/if() query evaluators read from
+// the box tree, as copied facts and one synchronous action. The integrated implementation lives in
+// rendering/style-inputs/StyleQueryFactsAdapter and is installed by initializeG4StyleServices(). Until one is
+// installed, and in a renderer-free cssstyle session, the detached services answer exactly what the old code computed
+// when document.renderView() / element.renderer() was null: no view, no box, unresolved anchors. Never leave the
+// detached services installed over a living render tree.
+//
+// The viewport answers extend Style::ResolverRenderServices::viewportInputs (G4 P1), which the live implementation
+// calls; this interface adds only what that producer leaves out. Facts are copied values; no renderer pointer
+// crosses it. Each call reads the live state when it is asked, as the inline reads it replaces did.
+struct QueryBoxStyles {
+    // renderer->style() and renderer->parent()->style(), borrowed until the next style or layout change. style is
+    // null when the element has no renderer; parentStyle is null when its renderer has no parent.
+    const ComputedStyle* style { nullptr };
+    const ComputedStyle* parentStyle { nullptr };
+};
+
+class QueryFactsServices {
+public:
+    virtual ~QueryFactsServices() = default;
+
+    // The document-wide view facts: hasActiveRenderView mirrors document.renderView(); the four viewport sizes are
+    // nullopt without one (a real zero-sized viewport is a present size of zero); pageZoomFactor is the page zoom the
+    // view applies; renderViewStyle is the initial containing block style whose zoom the media features unzoom by.
+    virtual StyleViewportInputs viewportInputs(const Document&) const = 0;
+
+    // The principal-box facts of an element asked as a query container or container-unit candidate.
+    //   hasRenderer:  the element has a renderer (any box kind); writingMode is that renderer's own.
+    //   box facts:    contentBoxSize, contentBoxLogicalWidth/Height, hasParent and hasEligibleContainmentForSizeQuery
+    //                 are set only when the renderer is a box; a non-box renderer leaves contentBoxSize unset, which
+    //                 size features evaluate as Unknown. A laid-out zero-sized box is a present size of zero.
+    //   absoluteZoom: renderer->style().usedZoom().
+    virtual ContainerQueryFacts containerFacts(const Element&) const = 0;
+
+    // Styles of the element's own renderer and of its parent renderer.
+    virtual QueryBoxStyles boxStyles(const Element&) const = 0;
+
+    // media transform-3d: whether the view's compositor can render 3D transforms. Asked only when that feature is
+    // evaluated (the compositor is created on first use).
+    virtual bool canRender3DTransforms(const Document&) const = 0;
+
+    // anchor() and anchor-size() in a length. The live implementation reads the anchored and anchor boxes
+    // synchronously; the detached one supplies absent anchor inputs to the lower evaluator.
+    virtual std::optional<double> evaluateAnchor(BuilderState&, std::optional<ScopedName>, Variant<CSSValueID, double> side) const = 0;
+    virtual std::optional<double> evaluateAnchorSize(BuilderState&, std::optional<ScopedName>, std::optional<AnchorSizeDimension>) const = 0;
+};
+
+// The installed services, or the detached ones while none is installed.
+WEBCORE_EXPORT const QueryFactsServices& queryFactsServices();
+// Installs services (nullptr: back to the detached ones) and returns the previously installed ones, so a caller can
+// bracket a scope with a decorator. The installed object must outlive every resolution that can run while installed.
+WEBCORE_EXPORT const QueryFactsServices* setQueryFactsServices(const QueryFactsServices*);
+
 // The CheckedPtr count lives in each concrete subclass: heap-allocated contexts carry their own
 // (StyleResolutionContext), and the builder context, which is embedded in its BuilderState,
 // shares the count of that heap-allocated BuilderState.
+// adjustForAbsoluteZoom(int, style) with the style's used zoom already read: the evaluators receive the zoom as a fact.
+inline int adjustForAbsoluteZoomFactor(int value, double zoomFactor)
+{
+    if (zoomFactor == 1)
+        return value;
+    // Needed because resolveAsLength<int> truncates (rather than rounds) when scaling up.
+    if (zoomFactor > 1) {
+        if (value < 0)
+            value--;
+        else
+            value++;
+    }
+
+    return roundForImpreciseConversion<int>(value / zoomFactor);
+}
+
 class LengthResolutionContext : public CSSResolutionContext {
 public:
     virtual const ComputedStyle* style() const = 0;
     virtual const ComputedStyle* rootStyle() const = 0;
     virtual const ComputedStyle* parentStyle() const = 0;
-    virtual const RenderView* renderView() const = 0;
+    // The document whose view supplies the viewport facts (QueryFactsServices::viewportInputs), or nullptr when the
+    // old code would have had no render view to read.
+    virtual const Document* viewportDocument() const = 0;
     virtual const Element* elementForContainerUnitResolution() const = 0;
     virtual BuilderState* styleBuilderState() const { return nullptr; }
     const FontCascade& fontCascadeForFontUnits(const CSSToLengthConversionData&) const;
 
     bool hasStyle() const final { return style(); }
     bool hasRootStyle() const final { return rootStyle(); }
-    bool hasRenderView() const final { return renderView(); }
+    bool hasRenderView() const final;
+    // The view facts, read when asked; empty (no active view) without a viewport document.
+    StyleViewportInputs viewportInputs() const;
     bool hasContainerUnitElement() const final { return elementForContainerUnitResolution(); }
     float usedZoom() const final;
     bool evaluationTimeZoomEnabled() const final;
@@ -85,18 +165,18 @@ class StyleResolutionContext : public LengthResolutionContext, public CanMakeChe
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleResolutionContext);
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<StyleResolutionContext>);
-    StyleResolutionContext(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*, const Element* = nullptr);
+    StyleResolutionContext(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const Document* viewportDocument, const Element* = nullptr);
     ~StyleResolutionContext();
     const ComputedStyle* style() const final { return m_style; }
     const ComputedStyle* rootStyle() const final { return m_rootStyle; }
     const ComputedStyle* parentStyle() const final { return m_parentStyle; }
-    const RenderView* renderView() const final { return m_renderView; }
+    const Document* viewportDocument() const final;
     const Element* elementForContainerUnitResolution() const final { return m_element.get(); }
 private:
     const ComputedStyle* m_style;
     const ComputedStyle* m_rootStyle;
     const ComputedStyle* m_parentStyle;
-    const RenderView* m_renderView;
+    WeakPtr<const Document, WeakPtrImplWithEventTargetData> m_viewportDocument;
     RefPtr<const Element> m_element;
 };
 
@@ -118,7 +198,7 @@ public:
     const ComputedStyle* style() const final;
     const ComputedStyle* rootStyle() const final { return m_rootStyle; }
     const ComputedStyle* parentStyle() const final { return m_parentStyle; }
-    const RenderView* renderView() const final { return m_renderView; }
+    const Document* viewportDocument() const final;
     const Element* elementForContainerUnitResolution() const final { return m_element.get(); }
     BuilderState* styleBuilderState() const final { return &m_builderState; }
 private:
@@ -128,7 +208,6 @@ private:
     BuilderState& m_builderState;
     const ComputedStyle* m_rootStyle;
     const ComputedStyle* m_parentStyle;
-    const RenderView* m_renderView;
     RefPtr<const Element> m_element;
 };
 
@@ -142,14 +221,15 @@ public:
     void ref() const final { RefCounted<ElementResolutionContext>::ref(); }
     void deref() const final { RefCounted<ElementResolutionContext>::deref(); }
 private:
-    ElementResolutionContext(Element&, const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*);
+    ElementResolutionContext(Element&, const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const Document* viewportDocument);
     // The element is retained for every conversion-data copy; it is not used for container units here.
     RefPtr<const Element> m_elementOwner;
 };
 
-// These factories retain the context for every conversion-data copy. The styles and renderer
-// remain borrowed, as in the original construction path; their facts are read lazily.
-CSSToLengthConversionData conversionDataForStyle(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*, const Element* = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
+// These factories retain the context for every conversion-data copy. The styles remain borrowed, as in the original
+// construction path; the viewport and container facts are read lazily from the QueryFactsServices, and the viewport
+// document (nullptr: no render view, so viewport units resolve as they did without one) is held weakly.
+CSSToLengthConversionData conversionDataForStyle(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const Document* viewportDocument, const Element* = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
 std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element&);
 std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element*);
 CSSToLengthConversionData conversionDataForLetterSpacing(BuilderState&);

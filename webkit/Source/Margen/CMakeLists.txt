@@ -104,6 +104,15 @@ WEBKIT_EXECUTABLE(margen_g4_p1_plumbing)
 set_target_properties(margen_g4_p1_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g4_p1_plumbing PRIVATE -Wall -Wextra -Werror)
 
+# G4 P2 length contexts and media/container/conditional query facts; optional, separate from features.
+set(margen_g4_p2_plumbing_SOURCES g4_p2_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g4_p2_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g4_p2_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g4_p2_plumbing)
+WEBKIT_EXECUTABLE(margen_g4_p2_plumbing)
+set_target_properties(margen_g4_p2_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g4_p2_plumbing PRIVATE -Wall -Wextra -Werror)
+
 # G4 P3 dependency policy and integrated invalidation; optional, separate from features.
 set(margen_g4_p3_plumbing_SOURCES g4_p3_plumbing.cpp ${margen_COMMON_SOURCES})
 set(margen_g4_p3_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})

@@ -405,3 +405,31 @@ family consumes the D1 value types through one narrow, P1-owned lower interface 
   the BuilderResolutionContext initializer are P2's. Pure-data headers still included from rendering/ (Pagination.h,
   RenderStyleConstants.h) wait for G2 R / P10.
 - **Handoff:** add `margen_g4_p1_plumbing` to `scripts/check-quick.sh` (lead; P1 does not edit check scripts).
+
+## P2 handoffs (length contexts and media/container/conditional query facts)
+
+Contract. `Style::QueryFactsServices` (style/StyleResolutionContexts.h; pure abstract, process-wide accessor, detached default with
+real absence semantics) is the single provider the length-resolution contexts and the query evaluators read: `viewportInputs(Document)`,
+`containerFacts(Element)`, `boxStyles(Element)`, `canRender3DTransforms(Document)` and `evaluateAnchor/evaluateAnchorSize`. The live
+implementation (rendering/style-inputs/StyleQueryFactsAdapter, installed by initializeG4StyleServices) takes the view facts from P1's
+`Style::ResolverRenderServices::viewportInputs` (one producer) and adds only what that producer leaves out. Container facts distinguish
+no renderer (`hasRenderer` false), a renderer that is not a box (`contentBoxSize` unset), a box not yet in the render tree (`hasParent`
+false), a box without eligible containment, and a laid-out zero-sized box (present size zero); the four non-box states are Unknown for size
+features, never false. `MQ::FeatureEvaluationContext::renderer` is replaced by `std::optional<ContainerQueryFacts> container` (two P0b
+commits: additive field, then removal). `LengthResolutionContext::renderView()` is replaced by `viewportDocument()`; `CSSResolutionContext` is
+unchanged (`hasRenderView()` is kept and answered from the viewport facts). Lazy behavior is kept: the viewport dependency flag is set before
+the no-view test, the compositor is created only when transform-3d is evaluated, the principal-box facts are asked only on the inline-size
+branch that read the renderer, and font-relative units read the style lazily as before.
+
+Handoffs.
+- G2 Z: `LengthResolutionContext::renderView()` no longer exists; follow-ups to CSSResolutionContext/LengthResolutionContext must use
+  `viewportDocument()` / `viewportInputs()`. `conversionDataForStyle` and `computeUnzoomedNonCalcLengthDouble` take the viewport document.
+- P1: `ResolverRenderServices::viewportInputs` is the viewport producer P2 consumes; its pageZoomFactor must keep equalling RenderView's
+  (P2 plumbing pins it). BuilderState keeps constructing BuilderResolutionContext(BuilderState&) unchanged.
+- P10: `Style::adjustForAbsoluteZoomFactor(int, double)` (StyleResolutionContexts.h) is the zoom-fact form of
+  `adjustForAbsoluteZoom(int, const ComputedStyle&)`; fold it into StyleZoomPrimitives and rebase the style overload on it.
+- P11/R: replace the process-wide accessor with the session's `StyleResolutionInputs::viewport` and `StyleRenderFactsProvider::containerFacts`
+  (T-P2-context); `StyleAnchorSessionAdapter` is reached only through the services now.
+- G3: svg/SVGLengthContext.cpp passes the document to conversionDataForStyle (mechanical, applied). G2 R-moved style/query/MediaQueryEvaluator.cpp and
+  SizesAttributeParser.cpp and unowned style/StyleResolveForFont.cpp changed mechanically (one handoff commit).
+- Lead: add `margen_g4_p2_plumbing` to check-quick next to the other G4 plumbing targets (P2 does not edit check scripts).

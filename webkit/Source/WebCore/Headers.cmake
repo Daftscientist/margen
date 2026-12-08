@@ -1937,6 +1937,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/a1/RenderObjectStageClients.h
     rendering/stage/a1/RenderObjectStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
+    rendering/style-inputs/StyleQueryFactsAdapter.h
     style/values/size-adjust/AutosizeStatus.h
     style/values/borders/BorderData.h
     style/values/borders/BorderValue.h
