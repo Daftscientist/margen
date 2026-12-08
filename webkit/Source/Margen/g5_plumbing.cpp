@@ -62,6 +62,14 @@ public:
     void paint(RenderElement&, PaintInfo&, const LayoutPoint&) final { }
     void willDetachRenderer(RenderObject&) final { }
 };
+// A typed family with a lifecycle hook but no base client of its kind.
+class LifecycleFamily final : public RenderStageClient, public RenderStageFamilyLifecycle, public RefCounted<LifecycleFamily> {
+public:
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+    void willDetachRenderer(RenderObject&) final { ++detaches; }
+    unsigned detaches { 0 };
+};
 static void installProbe(RenderStageServices& services, Document&)
 {
     CHECK(services.installFamily<ProbeFamily>(adoptRef(*new Probe)) == RenderStageStatus::Ok);
@@ -182,6 +190,16 @@ int main()
     // Rebinding uses the same identity only after all old lookups are removed.
     { RenderTreeStageScope tree(scopeDocument, bare.copyRef()); RenderStageRendererBinding binding(bare, *renderer); CHECK(renderStageServices(*renderer) == bare.ptr()); }
     CHECK(!other);
+    {
+        // A family with a lifecycle hook still hears about detach when the base
+        // client of its kind was never installed (A1's teardown relies on this).
+        auto lifecycleServices = RenderStageServices::create();
+        auto lifecycle = adoptRef(*new LifecycleFamily);
+        CHECK(lifecycleServices->installFamily<LifecycleFamily>(lifecycle.copyRef(), RenderStageKind::Layout) == RenderStageStatus::Ok);
+        CHECK(lifecycleServices->require(RenderStageKind::Layout) == RenderStageStatus::MissingLayout);
+        { RenderStageRendererBinding binding(lifecycleServices, *renderer); CHECK(lifecycle->detaches == 0); }
+        CHECK(lifecycle->detaches == 1);
+    }
     CHECK(automatic->attachRenderer(*renderer) == RenderStageStatus::Ok);
     WeakPtr<RenderStageServices> weak;
     { auto context = RenderStageServices::create(); weak = context.get(); CHECK(weak); }

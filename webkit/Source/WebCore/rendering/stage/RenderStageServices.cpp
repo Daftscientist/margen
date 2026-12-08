@@ -69,6 +69,9 @@ public:
     bool active { true };
     bool executing { false };
     std::array<bool, 5> used { };
+    // Set when detachService really detached a client: its typed families were
+    // already notified for every live renderer, so detachRenderer must not repeat it.
+    std::array<bool, 5> serviceDetached { };
     RefPtr<RenderLayoutClient> layout;
     RefPtr<RenderPaintClient> paint;
     RefPtr<RenderCompositingClient> compositing;
@@ -156,6 +159,11 @@ void RenderStageServices::notifyFamilyDetach(RenderObject& renderer, std::option
     for (auto& slot : callbacks)
         slot->m_lifecycle->willDetachRenderer(renderer);
 }
+// Detaching a service tells the base client and every typed family of that kind
+// about each live renderer (live renderers are not marked for layout or repaint;
+// the service itself is gone). A later detachRenderer does not repeat the family
+// callbacks of a detached kind. The typed-family hook (RenderStageFamilyLifecycle)
+// is otherwise delivered once per renderer, at detachRenderer.
 RenderStageStatus RenderStageServices::detachService(RenderStageKind kind)
 {
     if (!isActive()) return RenderStageStatus::Detached;
@@ -166,6 +174,7 @@ RenderStageStatus RenderStageServices::detachService(RenderStageKind kind)
     case RenderStageKind::Name: { \
         auto client = std::exchange(m_state->field, nullptr); \
         if (client) { \
+            m_state->serviceDetached[static_cast<size_t>(RenderStageKind::Name)] = true; \
             for (auto* renderer : m_state->renderers) { \
                 client->willDetachRenderer(*renderer); \
                 notifyFamilyDetach(*renderer, kind); \
@@ -182,6 +191,7 @@ RenderStageStatus RenderStageServices::detachService(RenderStageKind kind)
     case RenderStageKind::ControlMetrics: {
         auto client = std::exchange(m_state->metrics, nullptr);
         if (client) {
+            m_state->serviceDetached[static_cast<size_t>(RenderStageKind::ControlMetrics)] = true;
             for (auto* renderer : m_state->renderers)
                 notifyFamilyDetach(*renderer, kind);
         }
@@ -241,23 +251,20 @@ void RenderStageServices::detachRenderer(RenderObject& renderer)
     RELEASE_ASSERT(!m_state->executing);
     if (!m_state->renderers.erase(&renderer)) return;
     renderers().erase(&renderer); // Invalidate lookup before calling upper code.
-    if (m_state->invalidation) {
-        m_state->invalidation->willDetachRenderer(renderer);
-        notifyFamilyDetach(renderer, RenderStageKind::Invalidation);
-    }
-    if (m_state->compositing) {
-        m_state->compositing->willDetachRenderer(renderer);
-        notifyFamilyDetach(renderer, RenderStageKind::Compositing);
-    }
-    if (m_state->paint) {
-        m_state->paint->willDetachRenderer(renderer);
-        notifyFamilyDetach(renderer, RenderStageKind::Paint);
-    }
-    if (m_state->layout) {
-        m_state->layout->willDetachRenderer(renderer);
-        notifyFamilyDetach(renderer, RenderStageKind::Layout);
-    }
-    if (m_state->metrics)
+    // Typed families hear about the detach whether or not the base client of
+    // their kind is installed (a native context may supply the family alone).
+    // Only a service that detachService already detached has told them before.
+    auto deliver = [&](RenderStageKind kind, auto* client) {
+        if (client)
+            client->willDetachRenderer(renderer);
+        if (client || !m_state->serviceDetached[static_cast<size_t>(kind)])
+            notifyFamilyDetach(renderer, kind);
+    };
+    deliver(RenderStageKind::Invalidation, m_state->invalidation.get());
+    deliver(RenderStageKind::Compositing, m_state->compositing.get());
+    deliver(RenderStageKind::Paint, m_state->paint.get());
+    deliver(RenderStageKind::Layout, m_state->layout.get());
+    if (m_state->metrics || !m_state->serviceDetached[static_cast<size_t>(RenderStageKind::ControlMetrics)])
         notifyFamilyDetach(renderer, RenderStageKind::ControlMetrics);
     notifyFamilyDetach(renderer, std::nullopt);
     detachLayout(renderer);
