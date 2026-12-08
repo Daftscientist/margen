@@ -32,6 +32,7 @@
 #include "ContainerNodeInlines.h"
 #include "EditingInlines.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "ElementInlines.h"
 #include "HTMLBRElement.h"
 #include "HTMLBodyElement.h"

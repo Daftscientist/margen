@@ -28,6 +28,7 @@
 #include "ApplyBlockElementCommand.h"
 
 #include "EditingInlines.h"
+#include "EditingLayout.h"
 #include "HTMLBRElement.h"
 #include "HTMLNames.h"
 #include "RenderElement.h"

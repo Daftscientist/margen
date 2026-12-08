@@ -41,6 +41,7 @@
 #include "DocumentFragment.h"
 #include "markup.h"
 
+#include "MarkupVisualAppearance.h"
 #include "LocalFrameServices.h"
 #include "TextResourceDecoder.h"
 #include "DocumentWriter.h"

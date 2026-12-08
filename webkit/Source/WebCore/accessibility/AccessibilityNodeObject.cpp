@@ -49,6 +49,7 @@
 #include "ContainerNodeInlines.h"
 #include "DateComponents.h"
 #include "EditingInlines.h"
+#include "EditingLayout.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRuleCollector.h"

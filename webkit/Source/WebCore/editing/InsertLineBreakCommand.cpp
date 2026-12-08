@@ -28,6 +28,7 @@
 
 #include "Document.h"
 #include "EditingInlines.h"
+#include "EditingLayout.h"
 #include "EditingStyle.h"
 #include "FrameSelection.h"
 #include "HTMLBRElement.h"

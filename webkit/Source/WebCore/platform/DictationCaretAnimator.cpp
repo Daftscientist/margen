@@ -30,6 +30,7 @@
 
 #include "Document.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "FloatRoundedRect.h"
 #include "Gradient.h"
 #include "GraphicsContext.h"
