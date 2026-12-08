@@ -53,6 +53,7 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
 #include "Settings.h"
+#include "StyleChangeInvalidation.h"
 #include "UserGestureIndicator.h"
 #include <ranges>
 #include <wtf/LoggerHelper.h>
@@ -786,7 +787,7 @@ void DocumentFullscreen::setAnimatingFullscreen(bool flag)
 
     INFO_LOG(LOGIDENTIFIER, flag);
 
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (RefPtr fullscreenElement = this->fullscreenElement())
         emplace(styleInvalidation, *fullscreenElement, { { CSSSelector::PseudoClass::InternalAnimatingFullscreenTransition, flag } });
     m_isAnimatingFullscreen = flag;
