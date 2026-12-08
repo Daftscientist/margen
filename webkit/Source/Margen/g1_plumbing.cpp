@@ -6,6 +6,7 @@
 #include "config.h"
 #include "Comment.h"
 #include "NodeRendererInlines.h"
+#include "TextControlEditing.h"
 #include "ResizeObservation.h"
 #include "ResizeObserverBoxOptions.h"
 #include "StyleZoomPrimitivesInlines.h"
@@ -94,6 +95,7 @@
 #include "DOMRectList.h"
 #include "DocumentLayoutQueries.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingInlines.h"
 #include "EditingLayoutQueries.h"
 #include "Position.h"
@@ -3408,11 +3410,11 @@ static void checkEditingLayer(Margen::Engine& engine)
             CHECK(!document->bodyOrFrameset()->appendChild(*input).hasException());
             page->layout();
             for (int index = 0; index <= 5; ++index) {
-                auto position = input->visiblePositionForIndex(index);
+                auto position = textControlVisiblePositionForIndex(*input, index);
                 CHECK(position.isNotNull());
-                CHECK(input->indexForVisiblePosition(position) == index);
+                CHECK(textControlIndexForVisiblePosition(*input, position) == index);
             }
-            CHECK(input->indexForVisiblePosition(VisiblePosition(Position(&p1Text, 1))) == 0);
+            CHECK(textControlIndexForVisiblePosition(*input, VisiblePosition(Position(&p1Text, 1))) == 0);
         }
     }
     std::puts("G3 ED plumbing PASS: renderer kinds, position readers, selection validation, range expansion, rendered text, caret offsets, no-layout contract, caller handoffs");

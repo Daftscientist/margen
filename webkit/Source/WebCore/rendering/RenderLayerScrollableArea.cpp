@@ -56,7 +56,7 @@
 #include <WebCore/G4AnchorScrollSnapshots.h>
 #include "ContainerNodeInlines.h"
 #include "DocumentInlines.h"
-#include "Editor.h"
+#include "RenderEditingNotifications.h"
 #include "ElementInlines.h"
 #include "ElementInlinesLight.h"
 #include "ElementRuleCollector.h"
@@ -444,7 +444,7 @@ void RenderLayerScrollableArea::scrollTo(const ScrollPosition& position)
     if (!view.frameView().layoutContext().isInRenderTreeLayout())
         view.frameView().viewportContentsChanged();
 
-    renderer.document().editor().renderLayerDidScroll(m_layer);
+    notifyEditorRenderLayerDidScroll(renderer.document(), m_layer);
 }
 
 void RenderLayerScrollableArea::scrollDidEnd()

@@ -108,6 +108,7 @@
 #include "PositionInlines.h"
 #include "Range.h"
 #include "RemoveFormatCommand.h"
+#include "RenderEditingNotifications.h"
 #include "RenderAncestorIterator.h"
 #include "RenderBlock.h"
 #include "RenderBlockFlow.h"
@@ -5095,6 +5096,16 @@ bool Editor::canCopyExcludingStandaloneImages() const
 void Editor::releaseMemory()
 {
     m_matchFinder = nullptr;
+}
+
+void notifyEditorRenderLayerDidScroll(Document& document, const RenderLayer& layer)
+{
+    document.editor().renderLayerDidScroll(layer);
+}
+
+void setEditorWritingSuggestionRenderer(Document& document, RenderInline& renderer)
+{
+    document.editor().setWritingSuggestionRenderer(renderer);
 }
 
 } // namespace WebCore
