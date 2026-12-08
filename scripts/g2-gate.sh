@@ -67,10 +67,20 @@ print(f"G2 css: {s[1]} seams; {p[1]} MB plain closure; {s[2]} MB after cuts")
 print(seams[seams.index('seams by the subsystem'):seams.index('seams (component symbol')])
 print(f"G2 resload: {rs[1]} seams; {rp[1]} MB plain closure; {rs[2]} MB after cuts")
 print(resload_seams[resload_seams.index('seams by the subsystem'):resload_seams.index('seams (component symbol')])
-failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0 or counts['resload']['seams'] != 0
-print('G2 link gate: ' + ('RED' if failed else 'GREEN'))
+# G2 Z, decision O2 item 6: the css model is zero-strict. resload is recorded as a handoff (docs/cut/G2-resload-handoff.md): its 43 seams are
+# the ceiling, so the gate fails when the count grows. Zero (the O2 bound) is restored by the load-driver package, which deletes the ceiling.
+RESLOAD_HANDOFF_CEILING = 43
+resload_over = counts['resload']['seams'] > RESLOAD_HANDOFF_CEILING
+print(f"G2 resload handoff: {counts['resload']['seams']} seams against the recorded ceiling {RESLOAD_HANDOFF_CEILING} (O2 zero is not met; docs/cut/G2-resload-handoff.md)")
+failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0 or resload_over
+print('G2 link gate: ' + ('RED' if failed else 'GREEN (css zero-strict, resload at its handoff ceiling)'))
 if failed and sys.argv[1] != '1':
     sys.exit(1)
 CHECK
 # Include failures are still reported if the link gate is red in report mode.
 python3 scripts/g2-model-includes.py $(if [ "$REPORT" = 1 ]; then echo --report-only; fi)
+# Isolation (design 5.3): crates/cssparse builds and passes its tests from a copy with no webkit/ tree and no engine build, and its linked test
+# binary contains none of the engine subsystems the model must not reach. Not run in --report-only (it builds the crate in a scratch workspace).
+if [ "$REPORT" != 1 ]; then
+  scripts/check-isolation.sh cssparse 'WebCore::(Document|Node|Element|ContainerNode|Cached[A-Za-z]*|ResourceLoader|MemoryCache|Page|LocalFrame|Frame|Render[A-Za-z]*|FontCascade|Style::(Builder|BuilderState|ComputedStyle|Resolver|Scope))|Skia|SkCanvas' margen-wtf margen-build
+fi

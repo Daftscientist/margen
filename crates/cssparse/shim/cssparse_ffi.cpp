@@ -13,12 +13,24 @@
 #include "CSSSelectorParser.h"
 #include "CSSSerializationContext.h"
 #include "CSSTokenizer.h"
+#include "CommonAtomStrings.h"
+#include "HTMLNames.h"
+#include "MathMLNames.h"
+#include "QualifiedName.h"
+#include "SVGNames.h"
+#include "TagName.h"
+#include "WebKitFontFamilyNames.h"
+#include "XLinkNames.h"
+#include "XMLNSNames.h"
+#include "XMLNames.h"
+#include <wtf/MainThread.h>
 #include "FontFormatSupport.h"
 #include "MutableStyleProperties.h"
 #include "StyleProperties.h"
 #include "StyleRule.h"
 #include "StyleSheetContents.h"
 #include <cstdint>
+#include <mutex>
 #include <string>
 #include <vector>
 #include <wtf/text/CString.h>
@@ -126,6 +138,28 @@ void margen_css_tokens_free(MargenCssTokens* list)
 
 namespace {
 
+// The name and atom tables the engine builds in ProcessWarming::initializeNames(). Atoms belong to the thread that creates them, so the Rust side
+// runs every parser call on one engine thread (src/lib.rs) and this runs once on it.
+void initializeEngine()
+{
+    static std::once_flag once;
+    std::call_once(once, [] {
+        // The engine thread plays the role of the main thread: the common atom strings assert it.
+        WTF::initializeMainThread();
+        using namespace WebCore;
+        initializeCommonAtomStrings();
+        HTMLNames::init();
+        QualifiedName::init();
+        SVGNames::init();
+        XLinkNames::init();
+        MathMLNames::init();
+        XMLNSNames::init();
+        XMLNames::init();
+        WebKitFontFamilyNames::init();
+        initializeTagNameStrings();
+    });
+}
+
 char* copyOut(const String& string, size_t* length)
 {
     auto utf8 = string.utf8();
@@ -162,6 +196,7 @@ void margen_css_string_free(char* string)
 // Parse `value` as the value of `property` and return its serialization, or null when it does not parse.
 char* margen_css_parse_value(const char* property, size_t property_len, const char* value, size_t value_len, size_t* out_len)
 {
+    initializeEngine();
     using namespace WebCore;
     auto id = findCSSProperty(property, static_cast<unsigned>(property_len));
     if (id == CSSPropertyInvalid)
@@ -176,6 +211,7 @@ char* margen_css_parse_value(const char* property, size_t property_len, const ch
 // Parse a declaration list and return it serialized (`color: red; margin: 0px;`), or null when nothing parsed.
 char* margen_css_parse_declarations(const char* css, size_t len, size_t* out_len)
 {
+    initializeEngine();
     using namespace WebCore;
     auto properties = MutableStyleProperties::create();
     CSSParserContext context { HTMLStandardMode };
@@ -187,6 +223,7 @@ char* margen_css_parse_declarations(const char* css, size_t len, size_t* out_len
 // Parse a selector list and return its serialization (`a > b, c`), or null when it is invalid.
 char* margen_css_parse_selector_list(const char* css, size_t len, size_t* out_len)
 {
+    initializeEngine();
     using namespace WebCore;
     CSSParserContext context { HTMLStandardMode };
     auto list = CSSSelectorParser::parseSelectorList(fromUTF8(css, len), context);
@@ -198,6 +235,7 @@ char* margen_css_parse_selector_list(const char* css, size_t len, size_t* out_le
 // Parse a style sheet and describe its top-level rules.
 MargenCssRules* margen_css_parse_stylesheet(const char* css, size_t len)
 {
+    initializeEngine();
     using namespace WebCore;
     auto* out = new MargenCssRules;
     auto sheet = StyleSheetContents::create(CSSParserContext { HTMLStandardMode });

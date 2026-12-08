@@ -161,6 +161,31 @@ extern "C" {
     fn margen_css_rules_free(rules: *mut RawRules);
 }
 
+/// WebCore atoms and name tables belong to the thread that creates them, so every parser call runs on one dedicated engine thread.
+fn on_engine_thread<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> T {
+    use std::sync::{mpsc, Mutex, OnceLock};
+    type Job = Box<dyn FnOnce() + Send>;
+    static ENGINE: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
+    let sender = ENGINE.get_or_init(|| {
+        let (tx, rx) = mpsc::channel::<Job>();
+        std::thread::Builder::new()
+            .name("cssparse-engine".into())
+            .stack_size(64 << 20)
+            .spawn(move || {
+                for job in rx {
+                    job();
+                }
+            })
+            .expect("spawn the cssparse engine thread");
+        Mutex::new(tx)
+    });
+    let (done_tx, done_rx) = mpsc::channel();
+    sender.lock().unwrap().send(Box::new(move || {
+        let _ = done_tx.send(job());
+    })).expect("the cssparse engine thread is running");
+    done_rx.recv().expect("the cssparse engine thread answered")
+}
+
 unsafe fn take_string(ptr: *mut c_char, len: usize) -> Option<String> {
     if ptr.is_null() {
         return None;
@@ -173,6 +198,11 @@ unsafe fn take_string(ptr: *mut c_char, len: usize) -> Option<String> {
 /// Parse `value` as the value of the CSS property `property` and return its serialization, or `None` when the
 /// property is unknown or the value does not parse (`parse_value("color", "RED")` is `Some("red")`).
 pub fn parse_value(property: &str, value: &str) -> Option<String> {
+    let (property, value) = (property.to_owned(), value.to_owned());
+    on_engine_thread(move || parse_value_here(&property, &value))
+}
+
+fn parse_value_here(property: &str, value: &str) -> Option<String> {
     // SAFETY: the engine copies both inputs; the returned buffer is freed by `take_string`.
     unsafe {
         let mut len = 0usize;
@@ -184,6 +214,11 @@ pub fn parse_value(property: &str, value: &str) -> Option<String> {
 /// Parse a declaration list (the content of a `style` attribute) and return it serialized, or `None` when
 /// nothing in it is a valid declaration.
 pub fn parse_declarations(css: &str) -> Option<String> {
+    let css = css.to_owned();
+    on_engine_thread(move || parse_declarations_here(&css))
+}
+
+fn parse_declarations_here(css: &str) -> Option<String> {
     // SAFETY: as for `parse_value`.
     unsafe {
         let mut len = 0usize;
@@ -194,6 +229,11 @@ pub fn parse_declarations(css: &str) -> Option<String> {
 
 /// Parse a selector list and return its serialization, or `None` when it is invalid.
 pub fn parse_selector_list(css: &str) -> Option<String> {
+    let css = css.to_owned();
+    on_engine_thread(move || parse_selector_list_here(&css))
+}
+
+fn parse_selector_list_here(css: &str) -> Option<String> {
     // SAFETY: as for `parse_value`.
     unsafe {
         let mut len = 0usize;
@@ -215,6 +255,11 @@ pub struct Rule {
 
 /// Parse a style sheet and return its top-level rules in order.
 pub fn parse_stylesheet(css: &str) -> Vec<Rule> {
+    let css = css.to_owned();
+    on_engine_thread(move || parse_stylesheet_here(&css))
+}
+
+fn parse_stylesheet_here(css: &str) -> Vec<Rule> {
     // SAFETY: the engine copies the input; the list is freed below and every pointer read stays inside this function.
     unsafe {
         let rules = margen_css_parse_stylesheet(css.as_ptr() as *const c_char, css.len());

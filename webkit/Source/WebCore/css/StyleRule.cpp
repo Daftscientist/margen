@@ -46,6 +46,61 @@ DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleRule);
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleRuleWithNesting);
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleRuleNestedDeclarations);
 
+void StyleRuleBase::operator delete(StyleRuleBase* rule, std::destroying_delete_t)
+{
+    rule->visitDerived([]<typename RuleType> (RuleType& rule) {
+        std::destroy_at(&rule);
+        RuleType::freeAfterDestruction(&rule);
+    });
+}
+
+Ref<StyleRuleBase> StyleRuleBase::copy() const
+{
+    return visitDerived([]<typename RuleType> (RuleType& rule) -> Ref<StyleRuleBase> {
+        // Check at compile time for a mistake where this function would call itself, leading to infinite recursion.
+        // We can do this with the types of pointers to member functions because they includes the type of the class.
+        static_assert(!std::is_same_v<decltype(&RuleType::copy), decltype(&StyleRuleBase::copy)>);
+        return rule.copy();
+    });
+}
+
+String StyleRuleBase::debugDescription() const
+{
+    return visitDerived([]<typename RuleType> (const RuleType& rule) -> String {
+        // FIXME: implement debugDescription() for all classes which inherit StyleRuleBase.
+        if constexpr (std::is_same_v<decltype(&RuleType::debugDescription), decltype(&StyleRuleBase::debugDescription)>)
+            return "StyleRuleBase"_s;
+        return rule.debugDescription();
+    });
+}
+
+void StyleRuleBase::invalidateResolvedSelectorListRecursively()
+{
+    visitDerived(WTF::makeVisitor(
+        [](StyleRuleWithNesting& rule) {
+            rule.adoptSelectorList({ });
+            for (auto& child : rule.nestedRules())
+                child->invalidateResolvedSelectorListRecursively();
+        },
+        [&](StyleRuleNestedDeclarations& rule) {
+            rule.adoptSelectorList({ });
+        },
+        [&](StyleRuleScope& rule) {
+            rule.setScopeStart({ });
+            rule.setScopeEnd({ });
+            for (auto& child : rule.childRules())
+                child->invalidateResolvedSelectorListRecursively();
+        },
+        [&](const auto& rule) {
+            using ItemType = std::decay_t<decltype(rule)>;
+            if constexpr (std::is_base_of_v<StyleRuleGroup, ItemType>) {
+                for (auto& child : rule.childRules())
+                    child->invalidateResolvedSelectorListRecursively();
+            }
+        }
+        ));
+}
+
 unsigned StyleRule::averageSizeInBytes()
 {
     return sizeof(StyleRule) + sizeof(CSSSelector) + StyleProperties::averageSizeInBytes() + sizeof(Vector<Ref<StyleRuleBase>>);

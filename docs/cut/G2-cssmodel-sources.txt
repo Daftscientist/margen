@@ -29,7 +29,7 @@ css/CSSBoxShadowPropertyValue.cpp
 css/CSSBoxShadowPropertyValue.h
 css/CSSClipValue.cpp
 css/CSSClipValue.h
-css/CSSColorImageValue.cpp	# upward: style: StyleBuilderState
+css/CSSColorImageValue.cpp
 css/CSSColorImageValue.h
 css/CSSColorSchemeValue.cpp
 css/CSSColorSchemeValue.h
@@ -39,9 +39,9 @@ css/CSSContentValue.cpp
 css/CSSContentValue.h
 css/CSSCounterStyleDescriptors.cpp
 css/CSSCounterStyleDescriptors.h
-css/CSSCrossfadeValue.cpp	# upward: style: StyleBuilderState
+css/CSSCrossfadeValue.cpp
 css/CSSCrossfadeValue.h
-css/CSSCursorImageValue.cpp	# upward: style: StyleBuilderState
+css/CSSCursorImageValue.cpp
 css/CSSCursorImageValue.h
 css/CSSCustomIdentValue.cpp
 css/CSSCustomIdentValue.h
@@ -51,12 +51,12 @@ css/CSSDynamicRangeLimitValue.cpp
 css/CSSDynamicRangeLimitValue.h
 css/CSSEasingFunctionValue.cpp
 css/CSSEasingFunctionValue.h
-css/CSSFilterImageValue.cpp	# upward: style: StyleBuilderState
+css/CSSFilterImageValue.cpp
 css/CSSFilterImageValue.h
 css/CSSFilterValue.cpp
 css/CSSFilterValue.h
-css/CSSFontFaceSrcValue.cpp	# upward: dom: ScriptExecutionContext; loader: CachedFont,CachedFontLoadRequest,CachedResourceRequest,CachedResourceRequestInitiatorTypes; svg: SVGFontFaceElement
-css/CSSFontFaceSrcValue.h	# upward: loader: CachedResourceHandle,ResourceLoaderOptions
+css/CSSFontFaceSrcValue.cpp
+css/CSSFontFaceSrcValue.h
 css/CSSFontFamilyNameValue.cpp
 css/CSSFontFamilyNameValue.h
 css/CSSFontFeatureValue.cpp
@@ -71,7 +71,7 @@ css/CSSFontVariationValue.cpp
 css/CSSFontVariationValue.h
 css/CSSFunctionValue.cpp
 css/CSSFunctionValue.h
-css/CSSGradientValue.cpp	# upward: style: StyleBuilderState
+css/CSSGradientValue.cpp
 css/CSSGradientValue.h
 css/CSSGridAutoFlowValue.cpp
 css/CSSGridAutoFlowValue.h
@@ -85,14 +85,14 @@ css/CSSGridTrackSizesValue.cpp
 css/CSSGridTrackSizesValue.h
 css/CSSImageSetOptionValue.cpp
 css/CSSImageSetOptionValue.h
-css/CSSImageSetValue.cpp	# upward: style: StyleBuilderState
+css/CSSImageSetValue.cpp
 css/CSSImageSetValue.h
-css/CSSImageValue.cpp	# upward: dom: Document,Element; loader: CachedImage,CachedResourceRequest,CachedResourceRequestInitiatorTypes; style: StyleBuilderState
-css/CSSImageValue.h	# upward: loader: CachedImage,CachedResourceHandle,ResourceLoaderOptions
+css/CSSImageValue.cpp
+css/CSSImageValue.h
 css/CSSKeywordValue.cpp
 css/CSSKeywordValue.h
 css/CSSKeywordValueInlines.h
-css/CSSLightDarkImageValue.cpp	# upward: dom: Document; style: StyleBuilderState
+css/CSSLightDarkImageValue.cpp
 css/CSSLightDarkImageValue.h
 css/CSSMarkup.cpp
 css/CSSMarkup.h
@@ -119,7 +119,7 @@ css/CSSPathValue.cpp
 css/CSSPathValue.h
 css/CSSPositionValue.cpp
 css/CSSPositionValue.h
-css/CSSPrimitiveValue.cpp	# upward: dom: NodeRenderStyle; rendering: RenderBoxInlines; style: ContainerQueryEvaluator,StyleComputedStyle
+css/CSSPrimitiveValue.cpp
 css/CSSPrimitiveValue.h
 css/CSSProperty.cpp
 css/CSSProperty.h
@@ -132,13 +132,13 @@ css/CSSRandomKeyParser.h
 css/CSSRatioValue.cpp
 css/CSSRatioValue.h
 css/CSSRayValue.cpp
-css/CSSRayValue.h	# upward: rendering: RenderStyleConstants
+css/CSSRayValue.h
 css/CSSRegisteredCustomProperty.cpp
-css/CSSRegisteredCustomProperty.h	# upward: style: StyleCustomProperty
+css/CSSRegisteredCustomProperty.h
 css/CSSScrollValue.cpp
-css/CSSScrollValue.h	# upward: rendering: RenderStyleConstants
+css/CSSScrollValue.h
 css/CSSSelector.cpp
-css/CSSSelector.h	# upward: dom: QualifiedName; rendering: RenderStyleConstants
+css/CSSSelector.h
 css/CSSSelectorList.cpp
 css/CSSSelectorList.h
 css/CSSShorthandSubstitutionValue.cpp
@@ -149,8 +149,8 @@ css/CSSSubstitutionValue.cpp
 css/CSSSubstitutionValue.h
 css/CSSTextShadowPropertyValue.cpp
 css/CSSTextShadowPropertyValue.h
-css/CSSToLengthConversionData.cpp	# upward: dom: ContainerNodeInlines; rendering: RenderView; style: StyleBuilderState,StyleComputedStyle+GettersInlines
-css/CSSToLengthConversionData.h	# upward: dom: Element
+css/CSSToLengthConversionData.cpp
+css/CSSToLengthConversionData.h
 css/CSSTransformListValue.cpp
 css/CSSTransformListValue.h
 css/CSSURLValue.cpp
@@ -159,7 +159,7 @@ css/CSSUnicodeRangeValue.cpp
 css/CSSUnicodeRangeValue.h
 css/CSSUnits.cpp
 css/CSSUnits.h
-css/CSSValue.cpp	# upward: dom: EventTarget
+css/CSSValue.cpp
 css/CSSValue.h
 css/CSSValueList.cpp
 css/CSSValueList.h
@@ -167,10 +167,10 @@ css/CSSValuePair.cpp
 css/CSSValuePair.h
 css/CSSValuePool.cpp
 css/CSSValuePool.h
-css/CSSVariableData.cpp	# upward: style: StyleComputedStyle,StyleCustomProperty
+css/CSSVariableData.cpp
 css/CSSVariableData.h
 css/CSSViewValue.cpp
-css/CSSViewValue.h	# upward: rendering: RenderStyleConstants
+css/CSSViewValue.h
 css/CSSWebkitBoxReflectValue.cpp
 css/CSSWebkitBoxReflectValue.h
 css/CSSWideKeyword.h
@@ -189,7 +189,7 @@ css/MutableStyleProperties.cpp
 css/MutableStyleProperties.h
 css/ResourceErrorOr.h
 css/SelectorPseudoTypeMap.h
-css/ShorthandSerializer.cpp	# upward: style: StyleExtractor
+css/ShorthandSerializer.cpp
 css/ShorthandSerializer.h
 css/StyleProperties.cpp
 css/StyleProperties.h
@@ -200,10 +200,10 @@ css/StyleRule.cpp
 css/StyleRule.h
 css/StyleRuleFunction.cpp
 css/StyleRuleFunction.h
-css/StyleRuleImport.cpp	# upward: dom: Document; loader: CachedCSSStyleSheet,CachedResourceRequest,CachedResourceRequestInitiatorTypes; page: SecurityOrigin
-css/StyleRuleImport.h	# upward: loader: CachedCSSStyleSheet,CachedResourceHandle,CachedStyleSheetClient
+css/StyleRuleImport.cpp
+css/StyleRuleImport.h
 css/StyleRuleType.h
-css/StyleSheetContents.cpp	# upward: dom: NodeDocument; loader: CachePolicy,CachedCSSStyleSheet,ResourceLoadInfo; page: OriginAccessPatterns,SecurityOrigin; style: RuleSet
+css/StyleSheetContents.cpp
 css/StyleSheetContents.h
 css/calc/CSSCalcExecutor.h
 css/calc/CSSCalcOperator.cpp
@@ -219,15 +219,15 @@ css/calc/CSSCalcTree+ComputedStyleDependencies.cpp
 css/calc/CSSCalcTree+ComputedStyleDependencies.h
 css/calc/CSSCalcTree+Copy.cpp
 css/calc/CSSCalcTree+Copy.h
-css/calc/CSSCalcTree+Evaluation.cpp	# upward: style: AnchorPositionEvaluator,StyleBuilderState,StyleComputedStyle
+css/calc/CSSCalcTree+Evaluation.cpp
 css/calc/CSSCalcTree+Evaluation.h
 css/calc/CSSCalcTree+Mappings.h
 css/calc/CSSCalcTree+NumericIdentity.h
-css/calc/CSSCalcTree+Parser.cpp	# upward: style: AnchorPositionEvaluator
+css/calc/CSSCalcTree+Parser.cpp
 css/calc/CSSCalcTree+Parser.h
-css/calc/CSSCalcTree+Serialization.cpp	# upward: style: AnchorPositionEvaluator
+css/calc/CSSCalcTree+Serialization.cpp
 css/calc/CSSCalcTree+Serialization.h
-css/calc/CSSCalcTree+Simplification.cpp	# upward: style: AnchorPositionEvaluator,StyleBuilderState,StyleComputedStyle+GettersInlines
+css/calc/CSSCalcTree+Simplification.cpp
 css/calc/CSSCalcTree+Simplification.h
 css/calc/CSSCalcTree+Traversal.h
 css/calc/CSSCalcTree.cpp
@@ -242,10 +242,10 @@ css/parser/CSSCustomPropertySyntax.cpp
 css/parser/CSSCustomPropertySyntax.h
 css/parser/CSSFontVariantLigaturesParser.h
 css/parser/CSSFontVariantNumericParser.h
-css/parser/CSSParser.cpp	# upward: dom: Document,Element,NodeDocument; html: NestingLevelIncrementer
+css/parser/CSSParser.cpp
 css/parser/CSSParser.h
-css/parser/CSSParserContext.cpp	# upward: dom: DocumentQuirks,DocumentSecurityOrigin; page: OriginAccessPatterns
-css/parser/CSSParserContext.h	# upward: loader: LoadedFromOpaqueSource
+css/parser/CSSParserContext.cpp
+css/parser/CSSParserContext.h
 css/parser/CSSParserEnum.h
 css/parser/CSSParserFastPaths.cpp
 css/parser/CSSParserFastPaths.h
@@ -259,11 +259,11 @@ css/parser/CSSParserToken.h
 css/parser/CSSParserTokenRange.cpp
 css/parser/CSSParserTokenRange.h
 css/parser/CSSParserTokenRangeGuard.h
-css/parser/CSSPropertyParser.cpp	# upward: style: StyleBuilder,StyleCustomProperty
+css/parser/CSSPropertyParser.cpp
 css/parser/CSSPropertyParser.h
 css/parser/CSSPropertyParserConsumer+Align.cpp
 css/parser/CSSPropertyParserConsumer+Align.h
-css/parser/CSSPropertyParserConsumer+Anchor.cpp	# upward: rendering: RenderStyleConstants
+css/parser/CSSPropertyParserConsumer+Anchor.cpp
 css/parser/CSSPropertyParserConsumer+Anchor.h
 css/parser/CSSPropertyParserConsumer+AngleDefinitions.h
 css/parser/CSSPropertyParserConsumer+AnglePercentageDefinitions.h
@@ -289,10 +289,10 @@ css/parser/CSSPropertyParserConsumer+Display.cpp
 css/parser/CSSPropertyParserConsumer+Display.h
 css/parser/CSSPropertyParserConsumer+Easing.cpp
 css/parser/CSSPropertyParserConsumer+Easing.h
-css/parser/CSSPropertyParserConsumer+Filter.cpp	# upward: style: StyleBuilderState
+css/parser/CSSPropertyParserConsumer+Filter.cpp
 css/parser/CSSPropertyParserConsumer+Filter.h
 css/parser/CSSPropertyParserConsumer+FlexDefinitions.h
-css/parser/CSSPropertyParserConsumer+Font.cpp	# upward: dom: Document
+css/parser/CSSPropertyParserConsumer+Font.cpp
 css/parser/CSSPropertyParserConsumer+Font.h
 css/parser/CSSPropertyParserConsumer+FrequencyDefinitions.h
 css/parser/CSSPropertyParserConsumer+Grid.cpp
@@ -325,7 +325,7 @@ css/parser/CSSPropertyParserConsumer+Overflow.h
 css/parser/CSSPropertyParserConsumer+Percentage.cpp
 css/parser/CSSPropertyParserConsumer+Percentage.h
 css/parser/CSSPropertyParserConsumer+PercentageDefinitions.h
-css/parser/CSSPropertyParserConsumer+Position.cpp	# upward: rendering: RenderStyleConstants
+css/parser/CSSPropertyParserConsumer+Position.cpp
 css/parser/CSSPropertyParserConsumer+Position.h
 css/parser/CSSPropertyParserConsumer+PositionTry.cpp
 css/parser/CSSPropertyParserConsumer+PositionTry.h
@@ -353,7 +353,7 @@ css/parser/CSSPropertyParserConsumer+TextDecoration.h
 css/parser/CSSPropertyParserConsumer+TimeDefinitions.h
 css/parser/CSSPropertyParserConsumer+Timeline.cpp
 css/parser/CSSPropertyParserConsumer+Timeline.h
-css/parser/CSSPropertyParserConsumer+Transform.cpp	# upward: style: StyleBuilderState,StyleComputedStyle
+css/parser/CSSPropertyParserConsumer+Transform.cpp
 css/parser/CSSPropertyParserConsumer+Transform.h
 css/parser/CSSPropertyParserConsumer+UI.cpp
 css/parser/CSSPropertyParserConsumer+UI.h
@@ -368,11 +368,11 @@ css/parser/CSSPropertyParserOptions.h
 css/parser/CSSPropertyParserResult.cpp
 css/parser/CSSPropertyParserResult.h
 css/parser/CSSPropertyParserState.h
-css/parser/CSSSelectorParser.cpp	# upward: dom: Document; style: PseudoElementIdentifier
-css/parser/CSSSelectorParser.h	# upward: style: PseudoElementIdentifier
-css/parser/CSSSelectorParserContext.cpp	# upward: dom: DocumentQuirks
+css/parser/CSSSelectorParser.cpp
+css/parser/CSSSelectorParser.h
+css/parser/CSSSelectorParserContext.cpp
 css/parser/CSSSelectorParserContext.h
-css/parser/CSSSubstitutionParser.cpp	# upward: style: StyleCustomProperty
+css/parser/CSSSubstitutionParser.cpp
 css/parser/CSSSubstitutionParser.h
 css/parser/CSSSupportsParser.cpp
 css/parser/CSSSupportsParser.h
@@ -386,7 +386,7 @@ css/parser/MutableCSSSelector.cpp
 css/parser/MutableCSSSelector.h
 css/query/ContainerQuery.cpp
 css/query/ContainerQuery.h
-css/query/ContainerQueryFeatures.cpp	# upward: rendering: RenderBoxInlines,RenderElementInlines,RenderObjectInlines; style: ContainerQueryEvaluator,StyleBuilder,StyleCustomProperty,StyleCustomPropertyRegistry
+css/query/ContainerQueryFeatures.cpp
 css/query/ContainerQueryFeatures.h
 css/query/ContainerQueryParser.cpp
 css/query/ContainerQueryParser.h
@@ -396,7 +396,7 @@ css/query/GenericMediaQuerySerialization.cpp
 css/query/GenericMediaQuerySerialization.h
 css/query/GenericMediaQueryTypes.h
 css/query/MediaQuery.h
-css/query/MediaQueryFeatures.cpp	# upward: dom: DocumentQuirks; rendering: Pagination,RenderElementStyleInlines,RenderLayerCompositor,RenderView
+css/query/MediaQueryFeatures.cpp
 css/query/MediaQueryFeatures.h
 css/query/MediaQueryParser.cpp
 css/query/MediaQueryParser.h
@@ -450,12 +450,12 @@ css/values/color/CSSDynamicRangeLimit.h
 css/values/color/CSSDynamicRangeLimitMix.h
 css/values/color/CSSHexColor.cpp
 css/values/color/CSSHexColor.h
-css/values/color/CSSKeywordColor.cpp	# upward: rendering: PlatformRenderTheme,RenderTheme
+css/values/color/CSSKeywordColor.cpp
 css/values/color/CSSKeywordColor.h
-css/values/color/CSSLightDarkColor.cpp	# upward: dom: Document; style: StyleBuilderState
+css/values/color/CSSLightDarkColor.cpp
 css/values/color/CSSLightDarkColor.h
 css/values/color/CSSPlatformColorResolutionState.cpp
-css/values/color/CSSPlatformColorResolutionState.h	# upward: style: StyleForVisitedLink
+css/values/color/CSSPlatformColorResolutionState.h
 css/values/color/CSSRelativeAlphaColor.cpp
 css/values/color/CSSRelativeAlphaColor.h
 css/values/color/CSSRelativeAlphaColorResolver.cpp
@@ -503,7 +503,7 @@ css/values/grid/CSSGridLine.h
 css/values/grid/CSSGridLineNames.cpp
 css/values/grid/CSSGridLineNames.h
 css/values/grid/CSSGridNamedAreaMap.cpp
-css/values/grid/CSSGridNamedAreaMap.h	# upward: rendering: GridArea
+css/values/grid/CSSGridNamedAreaMap.h
 css/values/grid/CSSGridSubgrid.cpp
 css/values/grid/CSSGridSubgrid.h
 css/values/grid/CSSGridTemplateAreas.h
@@ -574,11 +574,11 @@ css/values/primitives/CSSString.cpp
 css/values/primitives/CSSString.h
 css/values/primitives/CSSSymbol.cpp
 css/values/primitives/CSSSymbol.h
-css/values/primitives/CSSURL.cpp	# upward: dom: Document
+css/values/primitives/CSSURL.cpp
 css/values/primitives/CSSURL.h
-css/values/primitives/CSSURLModifiers.cpp	# upward: loader: ResourceLoaderOptions
-css/values/primitives/CSSURLModifiers.h	# upward: loader: LoadedFromOpaqueSource
-css/values/primitives/CSSUnevaluatedCalc.cpp	# upward: style: StyleBuilderState
+css/values/primitives/CSSURLModifiers.cpp
+css/values/primitives/CSSURLModifiers.h
+css/values/primitives/CSSUnevaluatedCalc.cpp
 css/values/primitives/CSSUnevaluatedCalc.h
 css/values/shapes/CSSBasicShape.h
 css/values/shapes/CSSCircleFunction.cpp
@@ -589,7 +589,7 @@ css/values/shapes/CSSFillRule.h
 css/values/shapes/CSSInsetFunction.cpp
 css/values/shapes/CSSInsetFunction.h
 css/values/shapes/CSSPathFunction.cpp
-css/values/shapes/CSSPathFunction.h	# upward: svg: SVGPathByteStream
+css/values/shapes/CSSPathFunction.h
 css/values/shapes/CSSPolygonFunction.cpp
 css/values/shapes/CSSPolygonFunction.h
 css/values/shapes/CSSRectFunction.cpp

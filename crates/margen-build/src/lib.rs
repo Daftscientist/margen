@@ -76,6 +76,12 @@ impl Native {
             for top in ["Source/WebCore", "Source/PAL/pal"] {
                 collect_dirs(&root.join(top), &mut dirs);
             }
+            // The engine does not put PAL's own directory on the quoted-include path (PAL is reached as <pal/X.h> through forwarding headers), and its
+            // ThreadGlobalData.h would shadow WebCore's platform/ThreadGlobalData.h.
+            let pal_in_webcore = root.join("Source/WebCore/PAL");
+            dirs.retain(|d| !d.starts_with(&pal_in_webcore));
+            // PAL's own text codecs are found by the unquoted-name includes of PAL translation units (ThreadGlobalData.cpp includes "TextCodecICU.h").
+            dirs.push(pal_in_webcore.join("pal/text"));
             write_forwarding(root, &forward);
         }
         dirs.push(forward);
