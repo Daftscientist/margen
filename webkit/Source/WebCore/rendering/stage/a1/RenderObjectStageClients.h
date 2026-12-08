@@ -36,6 +36,17 @@ public:
     virtual void outputRegionsInformation(const RenderObject&, TextStream&) = 0;
 #endif
 };
+// Lifecycle observability for plumbing checks. Every layout attachment A1 creates
+// is released exactly once: its detach hook is delivered once (detached), then
+// the object is destroyed. At a quiescent point detached == destroyed, and
+// created - destroyed is the number of renderers that still hold a box.
+struct RenderObjectLayoutAttachmentCounters {
+    unsigned created { 0 };
+    unsigned detached { 0 };
+    unsigned destroyed { 0 };
+};
+RenderObjectLayoutAttachmentCounters renderObjectLayoutAttachmentCounters();
+
 // Explicit native attachment uses the same typed operation tables as integration.
 void installRenderObjectLayoutFamily(RenderStageServices&);
 void installRenderObjectPaintFamily(RenderStageServices&);

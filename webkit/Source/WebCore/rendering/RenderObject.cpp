@@ -197,16 +197,25 @@ RenderObjectPaintClient& RenderObject::objectPaintClient() const
 
 void RenderObject::clearLayoutBox()
 {
+    // The attachment's detach hook runs exactly once. The state holds the
+    // attachment until the hook has run (the attachment releases it from
+    // willDetach), so a held attachment is one that has not been notified yet.
+    RefPtr attachment = m_stageState->layoutAttachment;
+    if (!attachment)
+        return;
     // Layout::Box destruction can reach here while this renderer is already
-    // unregistered (detachRenderer invalidates lookup before its callbacks).
-    // The service registry then still holds the attachment, so the attachment
-    // must release its box now, before the box is gone; willDetach is idempotent.
-    m_stageState->layoutBox = nullptr;
-    auto attachment = std::exchange(m_stageState->layoutAttachment, nullptr);
-    if (auto* services = renderStageServices(*this))
+    // unregistered (detachRenderer invalidates lookup before its callbacks), so
+    // reach the registry through the services that hold the attachment, not the
+    // renderer lookup. Removing the entry delivers the hook.
+    // (A raw pointer: the services can be inside their own destructor here.)
+    if (auto* services = m_stageState->layoutServices.get())
         services->detachLayout(*this);
-    if (attachment)
+    // The services were gone or did not hold the attachment: nobody else can
+    // deliver the hook anymore.
+    if (m_stageState->layoutAttachment == attachment)
         attachment->willDetach(*this);
+    ASSERT(!m_stageState->layoutAttachment);
+    ASSERT(!m_stageState->layoutBox);
 }
 
 bool RenderObject::isDescendantOf(const RenderObject* ancestor) const
@@ -1353,6 +1362,11 @@ void RenderObject::willBeDestroyed()
         cache->remove(*this);
 
     setCapturedInViewTransition(false);
+    // Invariant: nothing repaints or schedules layout for this renderer after the
+    // detach below. The paint and layout family handles are revoked there, and
+    // repaint*, containerForRepaint, scheduleLayout and the tree dumps then stop
+    // with an explicit RELEASE_ASSERT ("... capability is unavailable"): a required
+    // stage operation is never turned into a silent no-op.
     detachIntegratedRenderStageServices(*this);
 
     if (RefPtr node = this->node()) {

@@ -9,6 +9,9 @@
 #include <WebCore/LocalFrameInlines.h>
 #include <WebCore/Page.h>
 #include <WebCore/RenderLayoutClient.h>
+#include "../WebCore/rendering/stage/a1/RenderObjectStageClients.h"
+#include "LayoutBox.h"
+#include "LayoutElementBox.h"
 #include <WebCore/RenderPaintClient.h>
 #include <WebCore/RenderStageServices.h>
 #include <WebCore/RenderView.h>
@@ -74,6 +77,123 @@ static void installProbe(RenderStageServices& services, Document&)
 {
     CHECK(services.installFamily<ProbeFamily>(adoptRef(*new Probe)) == RenderStageStatus::Ok);
 }
+static RefPtr<Document> documentWithURL(const char* url)
+{
+    RefPtr<Document> found;
+    Page::forEachPage([&](Page& p) {
+        auto* frame = p.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == WTF::String::fromUTF8(url)) found = frame->document();
+    });
+    return found;
+}
+// Every renderer that holds a layout box has exactly one registered attachment
+// and the box points back at it. Returns the number of boxed renderers.
+static unsigned boxedRenderers(Document& document)
+{
+    auto* services = renderStageServices(document); CHECK(services);
+    unsigned boxed = 0;
+    for (RenderObject* r = document.renderView(); r; r = r->nextInPreOrder()) {
+        auto* attachment = services->layoutAttachment(*r);
+        CHECK(!!r->layoutBox() == !!attachment);
+        if (attachment) { CHECK(r->layoutBox()->rendererForIntegration() == r); ++boxed; }
+    }
+    return boxed;
+}
+static unsigned liveAttachments() { auto c = renderObjectLayoutAttachmentCounters(); return c.created - c.destroyed; }
+// Quiescent point: every released attachment was notified exactly once (detached
+// == destroyed) and none leaked (live attachments == boxed renderers + baseline).
+#define CHECK_ATTACHMENTS_BALANCED(document, baseline) do { \
+    auto c = renderObjectLayoutAttachmentCounters(); \
+    CHECK(c.detached == c.destroyed); \
+    CHECK(liveAttachments() == (baseline) + boxedRenderers(document)); \
+} while (false)
+static RenderObject* firstInlineBlock(Document& document)
+{
+    for (RenderObject* r = document.renderView(); r; r = r->nextInPreOrder()) {
+        if (r->isRenderBlockFlow() && !r->isRenderView() && r->childrenInline() && r->layoutBox() && r->firstChildSlow())
+            return r;
+    }
+    return nullptr;
+}
+// The layout box can die before, during or after its renderer is detached; each
+// order must release the attachment exactly once and leave nothing behind.
+static void checkLayoutAttachmentTeardown(Margen::Engine& engine)
+{
+    const char* url = "http://app.test/g5-teardown";
+    const unsigned baseline = liveAttachments();
+    auto before = renderObjectLayoutAttachmentCounters();
+    CHECK(before.detached == before.destroyed);
+    auto page = engine.createPage("g5-teardown", 320, 240); CHECK(page);
+    CHECK(page->loadHTML("<!doctype html><style>body{margin:0}</style><p id=a>alpha <b id=b>beta</b> gamma <i>delta</i></p><p id=c>epsilon zeta eta</p><div>theta <span>iota</span></div>", url));
+    page->layout();
+    auto document = documentWithURL(url); CHECK(document);
+    auto built = renderObjectLayoutAttachmentCounters();
+    CHECK(built.created > before.created);
+    CHECK_ATTACHMENTS_BALANCED(*document, baseline);
+    CHECK(boxedRenderers(*document) > 3);
+    auto* services = renderStageServices(*document); CHECK(services);
+
+    // 1. Box destroyed while its renderer is still registered (inline content invalidation).
+    {
+        auto b = document->getElementById(WTF::String::fromUTF8("b")); CHECK(b);
+        auto beforeRemoval = renderObjectLayoutAttachmentCounters();
+        CHECK(!b->remove().hasException());
+        page->layout();
+        auto after = renderObjectLayoutAttachmentCounters();
+        CHECK(after.destroyed > beforeRemoval.destroyed);
+        CHECK_ATTACHMENTS_BALANCED(*document, baseline);
+    }
+    // 2. Box outlives the renderer's detach: the block's own box stays in its tree,
+    //    only the back-pointer and the attachment go.
+    RenderObject* block = firstInlineBlock(*document); CHECK(block);
+    {
+        auto* box = block->layoutBox(); CHECK(box); CHECK(box->rendererForIntegration() == block);
+        auto beforeDetach = renderObjectLayoutAttachmentCounters();
+        services->detachRenderer(*block);
+        auto afterDetach = renderObjectLayoutAttachmentCounters();
+        CHECK(!block->layoutBox()); CHECK(!services->layoutAttachment(*block));
+        CHECK(!box->rendererForIntegration());
+        CHECK(afterDetach.detached > beforeDetach.detached);
+        CHECK(afterDetach.detached == afterDetach.destroyed); // hook delivered once per released attachment
+        CHECK(services->attachRenderer(*block) == RenderStageStatus::Ok); // Back under normal teardown.
+        CHECK(renderStageServices(*block) == services);
+    }
+    // 3. Box destroyed during the renderer's own detach (the subtree is torn down
+    //    while detachRenderer runs its callbacks).
+    {
+        auto beforeDestroy = renderObjectLayoutAttachmentCounters();
+        auto* view = document->renderView(); CHECK(view);
+        RenderObject* siblingRenderer = nullptr;
+        for (RenderObject* r = view; r; r = r->nextInPreOrder()) {
+            if (r != block && r->isRenderBlockFlow() && !r->isRenderView() && r->childrenInline() && r->layoutBox() && r->firstChildSlow())
+                siblingRenderer = r;
+        }
+        CHECK(siblingRenderer);
+        CHECK(siblingRenderer->layoutBox());
+        {
+            RenderTreeBuilder builder(*view);
+            builder.destroy(*siblingRenderer);
+        }
+        auto afterDestroy = renderObjectLayoutAttachmentCounters();
+        CHECK(afterDestroy.destroyed > beforeDestroy.destroyed);
+        CHECK(afterDestroy.detached == afterDestroy.destroyed);
+    }
+    // 4. Whole-document teardown with the remaining inline content: nothing leaks.
+    CHECK(page->loadHTML("<p>replacement <b>tree</b></p>", "http://app.test/g5-teardown-next"));
+    page->layout();
+    auto next = documentWithURL("http://app.test/g5-teardown-next"); CHECK(next);
+    CHECK(!documentWithURL(url));
+    document = nullptr; services = nullptr; block = nullptr;
+    CHECK_ATTACHMENTS_BALANCED(*next, baseline);
+    CHECK(page->loadHTML("<!doctype html><p>done</p>", "http://app.test/g5-teardown-done"));
+    page->layout();
+    next = nullptr;
+    page = nullptr;
+    auto done = renderObjectLayoutAttachmentCounters();
+    CHECK(done.detached == done.destroyed);
+    CHECK(liveAttachments() == baseline); // Every attachment of this page is gone.
+}
+
 int main()
 {
     registerIntegratedRenderStageInstaller(installProbe);
@@ -210,5 +330,6 @@ int main()
     page->layout();
     CHECK(!automatic->isActive()); CHECK(!automaticFamily);
     CHECK(!renderStageServices(*document));
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout");
+    checkLayoutAttachmentTeardown(*engine);
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders");
 }

@@ -45,14 +45,39 @@
 #include "VisibleUnits.h"
 #include <wtf/RefCounted.h>
 namespace WebCore {
+static RenderObjectLayoutAttachmentCounters& attachmentCounters()
+{
+    static RenderObjectLayoutAttachmentCounters counters;
+    return counters;
+}
+RenderObjectLayoutAttachmentCounters renderObjectLayoutAttachmentCounters() { return attachmentCounters(); }
+
 class RenderObjectLayoutAttachment final : public LayoutAttachment, public RefCounted<RenderObjectLayoutAttachment> {
 public:
     RenderObjectLayoutAttachment(RenderObject& renderer, Layout::Box& box) : m_renderer(renderer), m_box(box)
-    { box.setRendererForIntegration(&renderer); }
-    ~RenderObjectLayoutAttachment() final { clear(); }
+    {
+        box.setRendererForIntegration(&renderer);
+        ++attachmentCounters().created;
+    }
+    ~RenderObjectLayoutAttachment() final
+    {
+        clear();
+        ++attachmentCounters().destroyed;
+    }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
-    void willDetach(RenderObject&) final { clear(); }
+    // Delivered exactly once, by whoever removes the registry entry (the services,
+    // or clearLayoutBox() when the services are gone). The renderer holds the
+    // attachment until this runs, so "still held" means "not yet notified".
+    void willDetach(RenderObject& renderer) final
+    {
+        Ref protectedThis { *this };
+        ++attachmentCounters().detached;
+        clear();
+        auto& state = *renderer.m_stageState;
+        if (state.layoutAttachment.get() == this)
+            state.layoutAttachment = nullptr;
+    }
     // This compatibility association does not publish a completed snapshot.
     uint64_t publishedGeometryVersion() const final { return 0; }
     bool needsLayout() const final { return !m_renderer || m_renderer->needsLayout(); }
@@ -82,6 +107,7 @@ void RenderObject::setLayoutBox(Layout::Box& box)
     m_stageState->layoutBox = &box;
     auto* services = renderStageServices(*this);
     RELEASE_ASSERT_WITH_MESSAGE(services, "Layout box requires an attached layout service");
+    m_stageState->layoutServices = services;
     RELEASE_ASSERT(services->attachLayout(*this, WTF::move(attachment)) == RenderStageStatus::Ok);
 }
 void RenderObject::scheduleLayoutImplementation(RenderElement* layoutRoot)
@@ -246,6 +272,10 @@ public:
         }
     }
 #endif
+    // Delivered through the typed family lifecycle whether or not the base layout
+    // client is installed. Also runs for live renderers on detachService(Layout):
+    // the line layout is released without marking anything for relayout, because
+    // the layout service itself is gone.
     void willDetachRenderer(RenderObject& renderer) final
     {
         // LineLayout::~LineLayout reads the root box reverse association and
