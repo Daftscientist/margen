@@ -25,7 +25,7 @@ style/PageRuleCollector.cpp
 style/PropertyAllowlist.cpp
 style/PropertyCascade.cpp
 style/PseudoClassChangeInvalidation.cpp
-dom/PseudoElementIdentifier.h
+style/values/PseudoElementIdentifier.h
 style/PseudoElementUtilities.cpp
 style/ResolvedScopedName.cpp
 style/ResolvedScopedName.h
