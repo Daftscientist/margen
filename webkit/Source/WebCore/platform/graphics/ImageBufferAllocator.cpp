@@ -28,6 +28,7 @@
 
 #include "ByteArrayPixelBuffer.h"
 #include "ImageBuffer.h"
+#include "GraphicsContext.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -45,6 +46,21 @@ RefPtr<ImageBuffer> ImageBufferAllocator::createImageBuffer(const FloatSize& siz
 RefPtr<PixelBuffer> ImageBufferAllocator::createPixelBuffer(const PixelBufferFormat& format, const IntSize& size) const
 {
     return ByteArrayPixelBuffer::tryCreate(format, size);
+}
+
+bool ImageBufferAllocator::filterSizeNeedsClamping(const FloatSize& size) const
+{
+    return ImageBuffer::sizeNeedsClamping(size);
+}
+
+FloatSize ImageBufferAllocator::clampedFilterSize(const FloatSize& size) const
+{
+    return ImageBuffer::clampedSize(size);
+}
+
+void ImageBufferAllocator::drawFilterImageBuffer(ImageBuffer& destination, ImageBuffer& source, const FloatRect& rect) const
+{
+    destination.context().drawImageBuffer(source, rect);
 }
 
 } // namespace WebCore

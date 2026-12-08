@@ -441,6 +441,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/DOMRectList.h
     dom/DOMRectReadOnly.h
     dom/DOMRenderLayer.h
+    dom/DOMSVGLayers.h
     dom/DOMStyleLayer.h
     dom/DataTransfer.h
     dom/DeviceClient.h
@@ -475,6 +476,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/EditableLinkBehavior.h
     page/DocumentView.h
     page/DocumentWindow.h
+    dom/EditingLayoutInlines.h
+    dom/EditingLayoutQueries.h
     dom/Element.h
     dom/ElementAncestorIterator.h
     dom/ElementAncestorIteratorInlines.h
@@ -1944,6 +1947,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/align/StyleContentAlignmentData.h
     style/values/align/StyleSelfAlignmentData.h
 
+    rendering/svg/RenderSVGDOMUpdates.h
     rendering/svg/RenderSVGInlineText.h
     rendering/svg/RenderSVGModelObject.h
     rendering/svg/SVGBoundingBoxComputation.h
@@ -1981,6 +1985,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleRenderInputs.h
     style/StyleResolutionResult.h
     style/StyleResolutionSession.h
+    style/StyleSVGDOMServices.h
     style/StyleScope.h
     style/StyleScopeIdentifier.h
     style/StyleScopeInvalidationServices.h

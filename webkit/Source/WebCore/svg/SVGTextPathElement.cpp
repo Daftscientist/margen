@@ -21,13 +21,14 @@
  */
 
 #include "config.h"
-#include "SVGDOMNamespace.h"
 #include "SVGTextPathElement.h"
+#include "ElementRendererKind.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
+#include "SVGDOMNamespace.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGResource.h"
 #include "NodeName.h"
-#include "RenderSVGTextPath.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
@@ -122,9 +123,9 @@ void SVGTextPathElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGTextContentElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGTextPathElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGTextPathElement::rendererKind() const
 {
-    return createRenderer<RenderSVGTextPath>(*this, WTF::move(style));
+    return ElementRendererKind::SVGTextPathElement;
 }
 
 bool SVGTextPathElement::childShouldCreateRenderer(const Node& child) const
@@ -171,11 +172,8 @@ void SVGTextPathElement::buildPendingResource()
     if (document().settings().layerBasedSVGEngineEnabled())
         return;
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return;
-
-    LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(*renderer);
+    if (auto* handle = rendererHandle())
+        handle->elementStateDidChange(ElementRendererUpdate::SVGMarkForLayoutAndParentResourceInvalidation);
 }
 
 Node::NeedsPostConnectionSteps SVGTextPathElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)

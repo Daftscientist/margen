@@ -22,16 +22,18 @@
 
 #include "config.h"
 #include "SVGFESpecularLightingElement.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
+#include "RendererHandle.h"
 
 #include "ContainerNodeInlines.h"
 #include "FESpecularLighting.h"
 #include "NodeName.h"
-#include "RenderElement.h"
 #include "SVGFELightElement.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPropertyOwnerRegistry.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -96,7 +98,7 @@ bool SVGFESpecularLightingElement::setFilterEffectAttribute(FilterEffect& filter
 
     switch (attrName.nodeName()) {
     case AttributeNames::lighting_colorAttr:
-        return effect.setLightingColor(protect(renderer()->style())->lightingColorResolvingCurrentColorApplyingColorFilter());
+        return effect.setLightingColor(DOMLayerRegistry::style().svg().lightingColorResolvingCurrentColorApplyingColorFilter(rendererHandle()->computedStyle()));
     case AttributeNames::surfaceScaleAttr:
         return effect.setSurfaceScale(surfaceScale());
     case AttributeNames::specularConstantAttr:
@@ -159,21 +161,21 @@ RefPtr<FilterEffect> SVGFESpecularLightingElement::createFilterEffect(const Filt
     if (!lightElement)
         return nullptr;
 
-    CheckedPtr renderer = this->renderer();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return nullptr;
 
     Ref lightSource = lightElement->lightSource();
-    return FESpecularLighting::create(protect(renderer->style())->lightingColorResolvingCurrentColorApplyingColorFilter(), surfaceScale(), specularConstant(), specularExponent(), kernelUnitLengthX(), kernelUnitLengthY(), WTF::move(lightSource));
+    return FESpecularLighting::create(DOMLayerRegistry::style().svg().lightingColorResolvingCurrentColorApplyingColorFilter(renderer->computedStyle()), surfaceScale(), specularConstant(), specularExponent(), kernelUnitLengthX(), kernelUnitLengthY(), WTF::move(lightSource));
 }
 
 bool SVGFESpecularLightingElement::taintsOrigin() const
 {
     // §16.3: tainted when lighting-color depends on currentColor.
-    CheckedPtr renderer = this->renderer();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return false;
-    return renderer->style().lightingColor().containsCurrentColor();
+    return DOMLayerRegistry::style().svg().lightingColorContainsCurrentColor(renderer->computedStyle());
 }
 
 } // namespace WebCore

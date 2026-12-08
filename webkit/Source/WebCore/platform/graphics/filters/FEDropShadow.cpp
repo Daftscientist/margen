@@ -157,7 +157,7 @@ std::optional<GraphicsStyle> FEDropShadow::createGraphicsStyle(GraphicsContext& 
 {
     ASSERT(m_stdX == m_stdY);
 
-    auto offset = filter.resolvedSize(context.platformShadowOffset({ m_dx, m_dy }));
+    auto offset = filter.resolvedSize(filter.platformShadowOffset(context, { m_dx, m_dy }));
     auto radius = FEGaussianBlur::calculateUnscaledKernelSize(filter.resolvedSize({ m_stdX, m_stdY }));
 
     return GraphicsDropShadow { offset, static_cast<float>(radius.width()), m_shadowColor, ShadowRadiusMode::Default, m_shadowOpacity };

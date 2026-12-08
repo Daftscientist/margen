@@ -23,17 +23,11 @@
 #include "config.h"
 #include "SVGGElement.h"
 
-#include "LegacyRenderSVGHiddenContainer.h"
-#include "LegacyRenderSVGResource.h"
-#include "LegacyRenderSVGTransformableContainer.h"
+#include "ElementRendererKind.h"
 #include "NodeDocument.h"
-#include "RenderSVGHiddenContainer.h"
-#include "RenderSVGTransformableContainer.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include "Settings.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleDisplay.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -57,24 +51,9 @@ Ref<SVGGElement> SVGGElement::create(Document& document)
     return create(SVGNames::gTag, document);
 }
 
-RenderPtr<RenderElement> SVGGElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGGElement::rendererKind() const
 {
-    // FIXME: [LBSE] Support hidden containers
-    if (document().settings().layerBasedSVGEngineEnabled()) {
-        if (style.display() == Style::DisplayType::None)
-            return createRenderer<RenderSVGHiddenContainer>(RenderObject::Type::SVGHiddenContainer, *this, WTF::move(style));
-        return createRenderer<RenderSVGTransformableContainer>(*this, WTF::move(style));
-    }
-
-    // SVG 1.1 testsuite explicitly uses constructs like <g display="none"><linearGradient>
-    // We still have to create renderers for the <g> & <linearGradient> element, though the
-    // subtree may be hidden - we only want the resource renderers to exist so they can be
-    // referenced from somewhere else.
-    if (style.display() == Style::DisplayType::Contents)
-        return nullptr;
-    if (style.display() == Style::DisplayType::None)
-        return createRenderer<LegacyRenderSVGHiddenContainer>(RenderObject::Type::LegacySVGHiddenContainer, *this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGTransformableContainer>(*this, WTF::move(style));
+    return ElementRendererKind::SVGGElement;
 }
 
 bool SVGGElement::rendererIsNeeded(const Style::ComputedStyle&)

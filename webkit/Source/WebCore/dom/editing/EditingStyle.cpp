@@ -69,7 +69,8 @@
 #include "StyleResolver.h"
 #include "StyleRule.h"
 #include "StyledElement.h"
-#include "VisibleUnits.h"
+#include "EditingLayoutInlines.h"
+#include "VisibleSelection.h"
 #include <array>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -924,7 +925,7 @@ TriState EditingStyle::triStateOfStyle(const VisibleSelection& selection) const
     TriState state = TriState::False;
     bool nodeIsStart = true;
     for (RefPtr node = selection.start().deprecatedNode(); node; node = NodeTraversal::next(*node)) {
-        if (node->renderer() && node->hasEditableStyle()) {
+        if (node->rendererHandle() && node->hasEditableStyle()) {
             Style::Extractor computedStyle(node.get());
             TriState nodeState = triStateOfStyle(computedStyle, node->isTextNode() ? EditingStyle::ShouldIgnoreTextOnlyProperties::No : EditingStyle::ShouldIgnoreTextOnlyProperties::Yes);
             if (nodeIsStart) {
@@ -1723,14 +1724,14 @@ RefPtr<EditingStyle> EditingStyle::styleAtSelectionStart(const VisibleSelection&
     if (selection.isNone())
         return nullptr;
 
-    Position position = adjustedSelectionStartForStyleComputation(selection);
+    Position position = editingLayout().adjustedSelectionStartForStyleComputation(selection);
 
     // If the pos is at the end of a text node, then this node is not fully selected. 
     // Move it to the next deep equivalent position to avoid removing the style from this node. 
     // e.g. if pos was at Position("hello", 5) in <b>hello<div>world</div></b>, we want Position("world", 0) instead. 
     // We only do this for range because caret at Position("hello", 5) in <b>hello</b>world should give you font-weight: bold. 
     if (RefPtr text = dynamicDowncast<Text>(position.containerNode()); text && selection.isRange() && static_cast<unsigned>(position.computeOffsetInContainerNode()) == text->length())
-        position = nextVisuallyDistinctCandidate(position);
+        position = editingLayout().nextVisuallyDistinctCandidate(position);
 
     RefPtr element = position.anchorElementAncestor();
     if (!element)
@@ -1759,7 +1760,7 @@ WritingDirection EditingStyle::textDirectionForSelection(const VisibleSelection&
     if (selection.isNone())
         return WritingDirection::Natural;
 
-    Position position = selection.start().downstream();
+    Position position = editingLayout().downstream(selection.start(), CannotCrossEditingBoundary);
 
     RefPtr node = position.deprecatedNode();
     if (!node)
@@ -1767,7 +1768,7 @@ WritingDirection EditingStyle::textDirectionForSelection(const VisibleSelection&
 
     Position end;
     if (selection.isRange()) {
-        end = selection.end().upstream();
+        end = editingLayout().upstream(selection.end(), CannotCrossEditingBoundary);
         for (Ref intersectingNode : intersectingNodes(*makeSimpleRange(position, end))) {
             if (!intersectingNode->isStyledElement())
                 continue;
@@ -1784,7 +1785,7 @@ WritingDirection EditingStyle::textDirectionForSelection(const VisibleSelection&
                 return *direction;
             }
         }
-        node = selection.visibleStart().deepEquivalent().deprecatedNode();
+        node = editingLayout().canonicalPosition(selection.start(), AllowUserSelectNone::No).deprecatedNode();
     }
 
     // The selection is either a caret with no typing attributes or a range in which no embedding is added, so just use the start position

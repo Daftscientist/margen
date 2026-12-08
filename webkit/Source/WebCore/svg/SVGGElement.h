@@ -38,7 +38,7 @@ public:
 private:
     SVGGElement(const QualifiedName&, Document&);
 
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) final;
+    ElementRendererKind rendererKind() const final;
 
     bool isValid() const final { return SVGTests::isValid(); }
     bool rendererIsNeeded(const Style::ComputedStyle&) final;

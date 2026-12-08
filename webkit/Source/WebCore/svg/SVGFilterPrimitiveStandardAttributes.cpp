@@ -22,13 +22,17 @@
 
 #include "config.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 
 #include "ContainerNodeInlines.h"
+#include "ElementRendererKind.h"
 #include "FEDisplacementMap.h"
 #include "FilterEffect.h"
-#include "LegacyRenderSVGResourceFilterPrimitive.h"
 #include "NodeName.h"
-#include "RenderSVGResourceFilterPrimitive.h"
 #include "SVGElementInlines.h"
 #include "SVGParsingError.h"
 #include "SVGPropertyOwnerRegistry.h"
@@ -147,19 +151,11 @@ void SVGFilterPrimitiveStandardAttributes::primitiveAttributeOnChildChanged(cons
 
 void SVGFilterPrimitiveStandardAttributes::markFilterEffectForRepaint()
 {
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
+    if (!rendererHandle())
         return;
 
-    if (auto* filterPrimitiveRenderer = dynamicDowncast<RenderSVGResourceFilterPrimitive>(renderer.get())) {
-        filterPrimitiveRenderer->markFilterEffectForRepaint(m_effect);
+    if (DOMLayerRegistry::render().svg().markFilterEffectForRepaint(*this, m_effect.get()))
         return;
-    }
-
-    if (auto* filterPrimitiveRenderer = dynamicDowncast<LegacyRenderSVGResourceFilterPrimitive>(renderer.get())) {
-        filterPrimitiveRenderer->markFilterEffectForRepaint(m_effect);
-        return;
-    }
 
     ASSERT_NOT_REACHED();
 }
@@ -168,21 +164,8 @@ void SVGFilterPrimitiveStandardAttributes::markFilterEffectForRebuild()
 {
     m_effect = nullptr;
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return;
-
-    if (auto* filterPrimitiveRenderer = dynamicDowncast<RenderSVGResourceFilterPrimitive>(renderer.get())) {
-        filterPrimitiveRenderer->markFilterEffectForRebuild();
-        return;
-    }
-
-    if (auto* filterPrimitiveRenderer = dynamicDowncast<LegacyRenderSVGResourceFilterPrimitive>(renderer.get())) {
-        filterPrimitiveRenderer->markFilterEffectForRebuild();
-        return;
-    }
-
-    ASSERT_NOT_REACHED();
+    if (auto* handle = rendererHandle())
+        handle->elementStateDidChange(ElementRendererUpdate::SVGMarkFilterEffectForRebuild);
 }
 
 void SVGFilterPrimitiveStandardAttributes::svgAttributeChanged(const QualifiedName& attrName)
@@ -205,12 +188,9 @@ void SVGFilterPrimitiveStandardAttributes::childrenChanged(const ChildChange& ch
     updateSVGRendererForElementChange();
 }
 
-RenderPtr<RenderElement> SVGFilterPrimitiveStandardAttributes::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGFilterPrimitiveStandardAttributes::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceFilterPrimitive>(*this, WTF::move(style));
-
-    return createRenderer<LegacyRenderSVGResourceFilterPrimitive>(*this, WTF::move(style));
+    return ElementRendererKind::SVGFilterPrimitiveStandardAttributes;
 }
 
 bool SVGFilterPrimitiveStandardAttributes::rendererIsNeeded(const Style::ComputedStyle& style)
@@ -230,8 +210,8 @@ void SVGFilterPrimitiveStandardAttributes::invalidateFilterPrimitiveParent(SVGEl
     if (!parent)
         return;
 
-    CheckedPtr renderer = parent->renderer();
-    if (!renderer || !renderer->isRenderOrLegacyRenderSVGResourceFilterPrimitive())
+    RefPtr parentElement = dynamicDowncast<Element>(parent);
+    if (!parentElement || !DOMLayerRegistry::render().svg().isFilterPrimitive(*parentElement))
         return;
 
     downcast<SVGElement>(*parent).updateSVGRendererForElementChange();

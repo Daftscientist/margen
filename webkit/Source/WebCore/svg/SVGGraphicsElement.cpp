@@ -23,36 +23,25 @@
 
 #include "config.h"
 #include "SVGGraphicsElement.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
+#include "AffineTransform.h"
+#include "FloatRect.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGPath.h"
-#include "LegacyRenderSVGResource.h"
-#include "RenderAncestorIterator.h"
-#include "RenderElement.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderLayer.h"
-#include "RenderLayerInlines.h"
-#include "RenderLayerSVGAdditionsInlines.h"
-#include "RenderObjectDocument.h"
-#include "RenderSVGHiddenContainer.h"
-#include "RenderSVGPath.h"
-#include "RenderSVGResourceMasker.h"
-#include "RenderSVGResourcePattern.h"
+#include "ElementRendererKind.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGImageElement.h"
 #include "SVGMatrix.h"
 #include "SVGNames.h"
 #include "SVGPathFromElement.h"
 #include "SVGRect.h"
-#include "SVGRenderSupport.h"
 #include "SVGSVGElement.h"
 #include "SVGStringList.h"
-#include "SVGTransformComputation.h"
 #include "Settings.h"
-#include "StyleTransformResolver.h"
-#include "StyleUpdate.h"
-#include "TransformOperationData.h"
-#include "TransformState.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -92,11 +81,7 @@ FloatRect SVGGraphicsElement::computeBBox(SVGElement* element, StyleUpdateStrate
         protect(element->document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, element);
 
     // FIXME: Eventually we should support getBBox for detached elements.
-    CheckedPtr renderer = element->renderer();
-    if (!renderer || renderer->isRenderSVGHiddenContainer() || renderer->objectBoundingBoxIsEmpty())
-        return FloatRect();
-
-    return renderer->objectBoundingBox();
+    return DOMLayerRegistry::render().svg().objectBoundingBox(*element);
 }
 
 AffineTransform SVGGraphicsElement::computeCTM(SVGElement* element, CTMScope mode, StyleUpdateStrategy styleUpdateStrategy)
@@ -109,13 +94,10 @@ AffineTransform SVGGraphicsElement::computeCTM(SVGElement* element, CTMScope mod
 
     if (element->document().settings().layerBasedSVGEngineEnabled()) {
         // Rudimentary support for operations on "detached" elements.
-        CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(element->renderer());
-        if (!renderer)
+        auto ctm = DOMLayerRegistry::render().svg().layerBasedCTM(*element, stopAtElement.get(), mode == CTMScope::ScreenScope);
+        if (!ctm)
             return element->localCoordinateSpaceTransform(mode);
-
-        auto trackingMode { mode == CTMScope::ScreenScope ? TransformState::TrackSVGScreenCTMMatrix : TransformState::TrackSVGCTMMatrix };
-        CheckedPtr stopAtRenderer = dynamicDowncast<RenderLayerModelObject>(stopAtElement ? stopAtElement->renderer() : nullptr);
-        return SVGTransformComputation(*renderer).computeAccumulatedTransform(stopAtRenderer.get(), trackingMode);
+        return *ctm;
     }
 
     AffineTransform ctm;
@@ -181,23 +163,21 @@ AffineTransform SVGGraphicsElement::animatedLocalTransform() const
 
     AffineTransform matrix;
 
-    CheckedPtr renderer = this->renderer();
-    CheckedPtr style = renderer ? &renderer->style() : nullptr;
-    bool hasSpecifiedTransform = style && (!style->transform().isNone() || !style->offsetPath().isNone());
+    auto& svgRenderLayer = DOMLayerRegistry::render().svg();
+    auto transformInfo = svgRenderLayer.cssTransformInfo(*this);
+    bool hasSpecifiedTransform = transformInfo.hasSpecifiedTransform;
 
     // Honor any of the transform-related CSS properties if set.
-    if (hasSpecifiedTransform || (style && (!style->translate().isNone() || !style->scale().isNone() || !style->rotate().isNone()))) {
+    if (hasSpecifiedTransform || (transformInfo.hasStyle && transformInfo.hasTranslateScaleOrRotate)) {
         // Note: objectBoundingBox is an emptyRect for elements like pattern or clipPath.
         // See the "Object bounding box units" section of http://dev.w3.org/csswg/css3-transforms/
-        auto transform = Style::TransformResolver::computeTransform(*style, TransformOperationData(renderer->transformReferenceBoxRect(), renderer.get()));
-
-        // Flatten any 3D transform.
-        matrix = transform.toAffineTransform();
+        // The renderer layer flattens any 3D transform.
+        matrix = svgRenderLayer.cssTransform(*this);
     }
 
     // If we didn't have the CSS "transform" property set, we must account for the "transform" attribute.
-    if (!hasSpecifiedTransform && style && !transform().isEmpty()) {
-        auto t = Style::TransformResolver::computeTransformOrigin(*style, renderer->transformReferenceBoxRect()).xy();
+    if (!hasSpecifiedTransform && transformInfo.hasStyle && !transform().isEmpty()) {
+        auto t = svgRenderLayer.cssTransformOrigin(*this);
         matrix.translate(t);
         matrix *= *transform().concatenate();
         matrix.translate(-t.x(), -t.y());
@@ -232,15 +212,7 @@ void SVGGraphicsElement::svgAttributeChanged(const QualifiedName& attrName)
 
         invalidateConcatenatedTransformCache();
 
-        if (document().settings().layerBasedSVGEngineEnabled()) {
-            updateSVGRendererForElementChange(Style::SVGRendererUpdateType::TransformAttributeOnly);
-            return;
-        }
-
-        if (CheckedPtr renderer = this->renderer()) {
-            renderer->setNeedsTransformUpdate();
-            updateSVGRendererForElementChange();
-        }
+        DOMLayerRegistry::render().svg().transformAttributeChanged(*this);
         return;
     }
 
@@ -258,20 +230,16 @@ FloatRect SVGGraphicsElement::getBBox(StyleUpdateStrategy styleUpdateStrategy)
     return computeBBox(this, styleUpdateStrategy);
 }
 
-RenderPtr<RenderElement> SVGGraphicsElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGGraphicsElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGPath>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGPath>(*this, WTF::move(style));
+    return ElementRendererKind::SVGGraphicsElement;
 }
 
 void SVGGraphicsElement::didAttachRenderers()
 {
     if (document().settings().layerBasedSVGEngineEnabled()) {
-        if (auto* svgRenderer = dynamicDowncast<RenderLayerModelObject>(renderer()); svgRenderer && lineageOfType<RenderSVGHiddenContainer>(*svgRenderer).first()) {
-            if (auto* layer = svgRenderer->layer())
-                layer->dirtyVisibleContentStatus();
-        }
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::SVGDirtyVisibleContentStatus);
     }
 }
 
@@ -289,17 +257,8 @@ void SVGGraphicsElement::invalidateResourceImageBuffersIfNeeded()
 {
     if (!document().settings().layerBasedSVGEngineEnabled())
         return;
-    if (CheckedPtr svgRenderer = dynamicDowncast<RenderLayerModelObject>(renderer())) {
-        CheckedPtr layer = svgRenderer->enclosingLayer();
-        if (!layer)
-            return;
-        if (CheckedPtr container = layer->enclosingHiddenOrResourceContainerForSVG()) {
-            if (auto* maskRenderer = dynamicDowncast<RenderSVGResourceMasker>(container.get()))
-                maskRenderer->invalidateMask();
-            if (auto* patternRenderer = dynamicDowncast<RenderSVGResourcePattern>(container.get()))
-                patternRenderer->invalidatePattern(RenderSVGResourcePattern::SuppressRepaint::Yes);
-        }
-    }
+    if (auto* handle = rendererHandle())
+        handle->elementStateDidChange(ElementRendererUpdate::SVGInvalidateResourceImageBuffers);
 }
 
 }

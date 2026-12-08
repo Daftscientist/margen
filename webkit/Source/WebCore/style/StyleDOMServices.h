@@ -56,6 +56,7 @@ public:
     void evaluateMediaQueries(Document&) final;
     MediaQueryMatcher& mediaQueryMatcher(Document&) final;
     DocumentUpdateDriver& updateDriver(Document&) final;
+    DOMSVGStyleLayer& svg() final;
 
     std::unique_ptr<ConstantPropertyStorage> createConstantPropertyStorage() final;
 

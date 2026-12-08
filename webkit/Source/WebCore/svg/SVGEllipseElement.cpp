@@ -22,10 +22,8 @@
 #include "config.h"
 #include "SVGEllipseElement.h"
 
-#include "LegacyRenderSVGEllipse.h"
-#include "LegacyRenderSVGResource.h"
+#include "ElementRendererKind.h"
 #include "NodeName.h"
-#include "RenderSVGEllipse.h"
 #include "Settings.h"
 #include "SVGElementInlines.h"
 #include "SVGParsingError.h"
@@ -92,11 +90,9 @@ void SVGEllipseElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGGeometryElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGEllipseElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGEllipseElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGEllipse>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGEllipse>(*this, WTF::move(style));
+    return ElementRendererKind::SVGEllipseElement;
 }
 
 }

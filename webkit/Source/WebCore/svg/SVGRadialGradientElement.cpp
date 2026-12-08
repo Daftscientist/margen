@@ -26,11 +26,10 @@
 #include "SVGRadialGradientElement.h"
 
 #include "ContainerNodeInlines.h"
+#include "ElementRendererKind.h"
 #include "FloatPoint.h"
-#include "LegacyRenderSVGResourceRadialGradient.h"
 #include "NodeName.h"
 #include "RadialGradientAttributes.h"
-#include "RenderSVGResourceRadialGradient.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"
@@ -109,11 +108,9 @@ void SVGRadialGradientElement::svgAttributeChanged(const QualifiedName& attrName
     SVGGradientElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGRadialGradientElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGRadialGradientElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceRadialGradient>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGResourceRadialGradient>(*this, WTF::move(style));
+    return ElementRendererKind::SVGRadialGradientElement;
 }
 
 static void setGradientAttributes(SVGGradientElement& element, RadialGradientAttributes& attributes, bool isRadial = true)

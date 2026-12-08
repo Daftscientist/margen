@@ -27,16 +27,11 @@
 #include "PositionIterator.h"
 
 #include "EditingInlines.h"
+#include "EditingLayoutInlines.h"
 #include "HTMLBodyElement.h"
 #include "HTMLElement.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
-#include "RenderBlockFlow.h"
-#include "RenderBoxInlines.h"
-#include "RenderFlexibleBox.h"
-#include "RenderGrid.h"
-#include "RenderObjectStyle.h"
-#include "RenderText.h"
 
 namespace WebCore {
 
@@ -79,7 +74,7 @@ void PositionIterator::increment()
     }
 
     RefPtr anchorNode = node();
-    if (anchorNode->renderer() && !anchorNode->hasChildNodes() && m_offsetInAnchor < lastOffsetForEditing(*anchorNode))
+    if (anchorNode->rendererHandle() && !anchorNode->hasChildNodes() && m_offsetInAnchor < lastOffsetForEditing(*anchorNode))
         m_offsetInAnchor = Position::uncheckedNextOffset(anchorNode.get(), m_offsetInAnchor);
     else {
         m_nodeAfterPositionInAnchor = WTF::move(anchorNode);
@@ -111,7 +106,7 @@ void PositionIterator::decrement()
         m_anchorNode = m_anchorNode->lastChild();
         m_offsetInAnchor = m_anchorNode->hasChildNodes()? 0: lastOffsetForEditing(*protect(m_anchorNode));
     } else {
-        if (m_offsetInAnchor && m_anchorNode->renderer())
+        if (m_offsetInAnchor && m_anchorNode->rendererHandle())
             m_offsetInAnchor = Position::uncheckedPreviousOffset(m_anchorNode.get(), m_offsetInAnchor);
         else {
             m_nodeAfterPositionInAnchor = m_anchorNode;
@@ -156,50 +151,6 @@ bool PositionIterator::atEndOfNode() const
     if (m_nodeAfterPositionInAnchor)
         return false;
     return anchorNode->hasChildNodes() || m_offsetInAnchor >= lastOffsetForEditing(*anchorNode);
-}
-
-// This function should be kept in sync with Position::isCandidate().
-bool PositionIterator::isCandidate(AllowUserSelectNone allowUserSelectNone) const
-{
-    RefPtr anchorNode = node();
-    if (!anchorNode)
-        return false;
-
-    CheckedPtr renderer = anchorNode->renderer();
-    if (!renderer)
-        return false;
-
-    if (renderer->style().visibility() != Visibility::Visible)
-        return false;
-
-    if (renderer->isBR())
-        return Position(*this).isCandidate();
-
-    if (is<RenderText>(*renderer)) {
-        if (Position::nodeIsUserSelectNone(anchorNode.get()) && allowUserSelectNone == AllowUserSelectNone::No)
-            return false;
-        auto [resolvedText, resolvedOffset] = Position(*this).resolvedTextRendererAndOffset();
-        return resolvedText && resolvedText->containsCaretOffset(resolvedOffset);
-    }
-
-    if (positionBeforeOrAfterNodeIsCandidate(*anchorNode))
-        return (atStartOfNode() || atEndOfNode()) && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(anchorNode->parentNode()));
-
-    if (is<HTMLHtmlElement>(*anchorNode))
-        return false;
-
-    if (CheckedPtr block = dynamicDowncast<RenderBlock>(*renderer)) {
-        if (isAnyOf<RenderBlockFlow, RenderGrid, RenderFlexibleBox>(*block)) {
-            if (block->logicalHeight() || is<HTMLBodyElement>(*anchorNode) || anchorNode->isRootEditableElement()) {
-                if (!Position::hasRenderedNonAnonymousDescendantsWithHeight(*block))
-                    return atStartOfNode() && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(anchorNode.get()));
-                return anchorNode->hasEditableStyle() && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(anchorNode.get())) && Position(*this).atEditingBoundary();
-            }
-            return false;
-        }
-    }
-
-    return anchorNode->hasEditableStyle() && (allowUserSelectNone == AllowUserSelectNone::Yes || !Position::nodeIsUserSelectNone(anchorNode.get())) && Position(*this).atEditingBoundary();
 }
 
 } // namespace WebCore

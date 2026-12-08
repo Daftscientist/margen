@@ -21,7 +21,7 @@
 #include "config.h"
 #include "SVGTSpanElement.h"
 
-#include "RenderSVGTSpan.h"
+#include "ElementRendererKind.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
@@ -42,9 +42,9 @@ Ref<SVGTSpanElement> SVGTSpanElement::create(const QualifiedName& tagName, Docum
     return adoptRef(*new SVGTSpanElement(tagName, document));
 }
 
-RenderPtr<RenderElement> SVGTSpanElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGTSpanElement::rendererKind() const
 {
-    return createRenderer<RenderSVGTSpan>(*this, WTF::move(style));
+    return ElementRendererKind::SVGTSpanElement;
 }
 
 bool SVGTSpanElement::childShouldCreateRenderer(const Node& child) const
