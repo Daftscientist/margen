@@ -1965,6 +1965,9 @@ style/computed/StyleComputedStyle.cpp @cost:5
 style/computed/StyleComputedStyleBase.cpp @header:RenderStyleGetters @cost:6
 style/computed/StyleComputedStyleProperties+GettersCustom.cpp @header:RenderStyleGetters @cost:5
 style/computed/StyleComputedStyleProperties+InitialCustom.cpp @header:RenderStyleGetters @cost:4
+style/theme/StyleThemeAdwaita.cpp @no-unify
+style/theme/StyleThemeBackend.cpp @no-unify
+
 style/values/align/StyleAlignContent.cpp
 style/values/align/StyleAlignItems.cpp
 style/values/align/StyleAlignSelf.cpp @header:RenderStyleGetters @cost:5

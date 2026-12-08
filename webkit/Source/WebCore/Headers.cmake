@@ -2039,6 +2039,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     style/values/StyleValueTypes.h
 
+    style/theme/StyleThemeAdwaita.h
+    style/theme/StyleThemeBackend.h
+
     style/values/align/StyleAlignContent.h
     style/values/align/StyleAlignItems.h
     style/values/align/StyleAlignSelf.h
