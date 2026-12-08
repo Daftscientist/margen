@@ -168,6 +168,15 @@ WEBKIT_EXECUTABLE(margen_g4_p9_plumbing)
 set_target_properties(margen_g4_p9_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g4_p9_plumbing PRIVATE -Wall -Wextra -Werror)
 
+# G4 P11 compose pipeline: reconstruction, interleaving, root actions and callbacks; optional, separate from features.
+set(margen_g4_p11_plumbing_SOURCES g4_p11_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g4_p11_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g4_p11_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g4_p11_plumbing)
+WEBKIT_EXECUTABLE(margen_g4_p11_plumbing)
+set_target_properties(margen_g4_p11_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g4_p11_plumbing PRIVATE -Wall -Wextra -Werror)
+
 if (NOT MARGEN_PROFILE_CORE)
     # Scriptable driver for poking at a page (development tool).
     set(margen_drive_SOURCES drive.cpp ${margen_COMMON_SOURCES})
