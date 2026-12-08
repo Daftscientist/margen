@@ -1,5 +1,6 @@
 set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     # G1 relocated internal headers, also available to the stage build helpers.
+    dom/HTMLParserScriptingFlagPolicy.h
     dom/IntersectionObserver.h
     dom/IntersectionObserverCallback.h
     dom/IntersectionObserverEntry.h
@@ -735,6 +736,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/HTMLOptionsCollection.h
     html/HTMLOptionsCollectionInlines.h
     html/HTMLParagraphElement.h
+    html/HTMLParserIdioms.h
     html/HTMLPictureElement.h
     html/HTMLPreElement.h
     html/HTMLQuoteElement.h
@@ -780,9 +782,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/forms/FileIconLoader.h
 
     html/parser/HTMLDocumentParserFastPath.h
-    html/parser/HTMLParserIdioms.h
-    html/parser/HTMLParserScriptingFlagPolicy.h
-    html/parser/TextResourceDecoder.h
 
     html/shadow/TextControlInnerElements.h
     html/shadow/TextPlaceholderElement.h
@@ -1814,6 +1813,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/text/TextChecking.h
     platform/text/TextCheckingRequestIdentifier.h
     platform/text/TextFlags.h
+    platform/text/TextResourceDecoder.h
     platform/text/TextSpacing.h
     platform/text/UnicodeBidi.h
     platform/text/WritingMode.h

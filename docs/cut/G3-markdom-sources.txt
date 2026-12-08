@@ -14,17 +14,12 @@ html/parser/HTMLEntityTable.h
 html/parser/HTMLFormattingElementList.cpp
 html/parser/HTMLFormattingElementList.h
 html/parser/HTMLInputStream.h
-html/parser/HTMLMetaCharsetParser.cpp
-html/parser/HTMLMetaCharsetParser.h
 html/parser/HTMLNameCache.cpp
 html/parser/HTMLNameCache.h
 html/parser/HTMLParserOptions.cpp
 html/parser/HTMLParserOptions.h
 html/parser/HTMLParserScheduler.cpp
 html/parser/HTMLParserScheduler.h
-html/parser/HTMLParserScriptingFlagPolicy.h
-html/parser/HTMLSrcsetParser.cpp
-html/parser/HTMLSrcsetParser.h
 html/parser/HTMLStackItem.h
 html/parser/HTMLToken.h
 html/parser/HTMLTreeBuilder.cpp

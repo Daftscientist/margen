@@ -277,6 +277,7 @@ dom/FrameLoadState.h
 dom/FullscreenOptions.h
 dom/GCReachableRef.h
 dom/GetHTMLOptions.h
+dom/HTMLParserScriptingFlagPolicy.h
 dom/HashChangeEvent.cpp
 dom/HashChangeEvent.h
 dom/HitTestRequest.h
@@ -718,6 +719,8 @@ html/HTMLOutputElement.cpp
 html/HTMLOutputElement.h
 html/HTMLParagraphElement.cpp
 html/HTMLParagraphElement.h
+html/HTMLParserIdioms.cpp
+html/HTMLParserIdioms.h
 html/HTMLPictureElement.cpp
 html/HTMLPictureElement.h
 html/HTMLPreElement.cpp
@@ -739,6 +742,8 @@ html/HTMLSourceElement.cpp
 html/HTMLSourceElement.h
 html/HTMLSpanElement.cpp
 html/HTMLSpanElement.h
+html/HTMLSrcsetParser.cpp
+html/HTMLSrcsetParser.h
 html/HTMLStyleElement.cpp
 html/HTMLStyleElement.h
 html/HTMLSummaryElement.cpp

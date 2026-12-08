@@ -28,7 +28,7 @@
 
 #include "NodeTraversal.h"
 #include "Range.h"
-#include "RenderBlockFlow.h"
+#include "RendererHandle.h"
 #include "StaticRange.h"
 
 namespace WebCore {
@@ -39,7 +39,7 @@ void Highlight::repaintRange(const AbstractRange& range)
     if (is_gt(treeOrder<ComposedTree>(sortedRange.start, sortedRange.end)))
         std::swap(sortedRange.start, sortedRange.end);
     for (Ref node : intersectingNodes(sortedRange)) {
-        if (CheckedPtr renderer = node->renderer())
+        if (CheckedPtr renderer = node->rendererHandle())
             renderer->repaint();
     }
 }
