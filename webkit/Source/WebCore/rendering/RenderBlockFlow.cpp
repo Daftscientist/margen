@@ -4054,6 +4054,12 @@ bool RenderBlockFlow::hasBlocksInInlineLayout() const
     return inlineLayout && inlineLayout->hasBlocks();
 }
 
+void RenderBlockFlow::detachLineLayout()
+{
+    m_lineLayout = std::monostate();
+    setLineLayoutPath(UndeterminedPath);
+}
+
 void RenderBlockFlow::invalidateLineLayout(InvalidationReason invalidationReason)
 {
     if (lineLayoutPath() == UndeterminedPath)
