@@ -26,7 +26,6 @@
 #include "HTMLNames.h"
 #include "HTMLStyleElement.h"
 #include "ShadowRoot.h"
-#include "StyleDocumentScope.h"
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
@@ -49,9 +48,9 @@ template<typename Func>
 auto StyleSheetList::callOnStyleSheets(NOESCAPE const Func& apply) const
 {
     if (RefPtr document = m_document.get())
-        return apply(protect(document->styleScope())->styleSheetsForStyleSheetList());
+        return apply(protect(document->treeScope().styleSheets())->styleSheetsForStyleSheetList());
     if (m_shadowRoot)
-        return apply(protect(m_shadowRoot->styleScope())->styleSheetsForStyleSheetList());
+        return apply(protect(m_shadowRoot->treeScope().styleSheets())->styleSheetsForStyleSheetList());
     return apply(m_detachedStyleSheets);
 }
 
@@ -66,11 +65,11 @@ void StyleSheetList::detach()
 {
     if (RefPtr document = m_document.get()) {
         ASSERT(!m_shadowRoot);
-        m_detachedStyleSheets = document->styleScope().styleSheetsForStyleSheetList();
+        m_detachedStyleSheets = document->treeScope().styleSheets().styleSheetsForStyleSheetList();
         m_document = nullptr;
     } else if (RefPtr shadowRoot = m_shadowRoot.get()) {
         ASSERT(!m_document);
-        m_detachedStyleSheets = protect(shadowRoot->styleScope())->styleSheetsForStyleSheetList();
+        m_detachedStyleSheets = protect(shadowRoot->treeScope().styleSheets())->styleSheetsForStyleSheetList();
         m_shadowRoot = nullptr;
     } else
         ASSERT_NOT_REACHED();
