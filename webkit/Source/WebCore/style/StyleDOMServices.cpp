@@ -112,12 +112,12 @@ std::unique_ptr<TreeScopeStyleSheets> StyleDOMServices::createShadowRootStyleShe
 
 TreeScopeStyleSheets& StyleDOMServices::documentStyleSheets(Document& document)
 {
-    return StyleDocumentExtension::ensure(document).scope;
+    return *StyleDocumentExtension::ensure(document).scope;
 }
 
 DocumentStyleSheets& StyleDOMServices::documentStyleSheetSet(Document& document)
 {
-    return StyleDocumentExtension::ensure(document).scope;
+    return *StyleDocumentExtension::ensure(document).scope;
 }
 
 // P0b (N1): Style::Scope::forNode().
@@ -530,7 +530,7 @@ void StyleDOMServices::clearFonts(Document& document)
         downcast<CSSFontSelector>(*selector).clearFonts();
 }
 StyleDocumentExtension::StyleDocumentExtension(Document& document)
-    : scope(document)
+    : scope(makeUnique<Style::DocumentScope>(document))
 {
 }
 StyleDocumentExtension::~StyleDocumentExtension() = default;
@@ -542,7 +542,7 @@ StyleDocumentExtension& StyleDocumentExtension::ensure(Document& document)
 }
 Style::DocumentScope& Document::styleScope()
 {
-    return StyleDocumentExtension::ensure(*this).scope;
+    return *StyleDocumentExtension::ensure(*this).scope;
 }
 const Style::DocumentScope& Document::styleScope() const
 {
