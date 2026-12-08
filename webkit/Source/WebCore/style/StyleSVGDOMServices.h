@@ -27,6 +27,7 @@ public:
     String propertyValueSerialization(Element&, CSSPropertyID) final;
     Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final;
     void removeFontFaceForRule(Document&, StyleRuleFontFace&) final;
+    ComputedStyleHandle overrideComputedStyle(Element&, const Style::ComputedStyle* parentStyle) final;
 
     StyleSVGDOMServices() = default; // public for NeverDestroyed; use singleton()
 };

@@ -13,9 +13,18 @@
 #include "LegacyRenderSVGResource.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "LegacyRenderSVGResourceFilterPrimitive.h"
+#include "LegacyRenderSVGRoot.h"
 #include "LegacyRenderSVGShape.h"
+#include "LegacyRenderSVGTransformableContainer.h"
+#include "LegacyRenderSVGViewportContainer.h"
 #include "NodeInlines.h"
 #include "NodeRendererInlines.h"
+#include "RenderBoxInlines.h"
+#include "RenderBoxModelObjectInlines.h"
+#include "RenderSVGRoot.h"
+#include "RenderSVGTransformableContainer.h"
+#include "RenderSVGViewportContainer.h"
+#include "RenderView.h"
 #include "SVGRendererUpdateType.h"
 #include "RenderElement.h"
 #include "RenderElementInlines.h"
@@ -53,6 +62,7 @@
 #include "RenderSVGInline.h"
 #include "SVGRenderingContext.h"
 #include "TransformOperationData.h"
+#include "TransformState.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
@@ -317,6 +327,164 @@ void RenderSVGDOMUpdates::transformAttributeChanged(Element& element)
         renderer->setNeedsTransformUpdate();
         svgElement.updateSVGRendererForElementChange();
     }
+}
+
+FloatSize RenderSVGDOMUpdates::useContainerTranslation(const Element& element)
+{
+    if (element.document().settings().layerBasedSVGEngineEnabled()) {
+        auto* transformableContainer = dynamicDowncast<RenderSVGTransformableContainer>(element.renderer());
+        ASSERT(transformableContainer);
+        return transformableContainer->additionalContainerTranslation();
+    }
+
+    auto* transformableContainer = dynamicDowncast<LegacyRenderSVGTransformableContainer>(element.renderer());
+    ASSERT(transformableContainer && transformableContainer->isObjectBoundingBoxValid());
+    return transformableContainer->additionalTranslation();
+}
+
+// MARK: SVGSVGElement (the bodies moved unchanged out of svg/SVGSVGElement.cpp).
+
+static bool isEmbeddedThroughFrameContainingSVGDocument(const RenderElement& renderer)
+{
+    if (CheckedPtr svgRoot = dynamicDowncast<LegacyRenderSVGRoot>(renderer))
+        return svgRoot->isEmbeddedThroughFrameContainingSVGDocument();
+
+    if (CheckedPtr svgRoot = dynamicDowncast<RenderSVGRoot>(renderer))
+        return svgRoot->isEmbeddedThroughFrameContainingSVGDocument();
+
+    return false;
+}
+
+void RenderSVGDOMUpdates::svgRootUpdate(Element& element, RootUpdate update)
+{
+    switch (update) {
+    case RootUpdate::LayerBasedViewportTransformFlags:
+        if (CheckedPtr svgRoot = dynamicDowncast<RenderSVGRoot>(element.renderer())) {
+            ASSERT(svgRoot->viewportContainer());
+            protect(svgRoot->viewportContainer())->updateHasSVGTransformFlags();
+        }
+        return;
+    case RootUpdate::LayerBasedViewBox:
+        if (CheckedPtr svgRoot = dynamicDowncast<RenderSVGRoot>(element.renderer())) {
+            ASSERT(svgRoot->viewportContainer());
+            protect(svgRoot->viewportContainer())->updateHasSVGTransformFlags();
+            svgRoot->setNeedsLayoutIfNeededAfterIntrinsicSizeChange();
+        } else if (CheckedPtr viewportContainer = dynamicDowncast<RenderSVGViewportContainer>(element.renderer()))
+            viewportContainer->updateHasSVGTransformFlags();
+        return;
+    case RootUpdate::LegacyViewBox:
+        if (CheckedPtr renderer = element.renderer()) {
+            renderer->setNeedsTransformUpdate();
+            if (CheckedPtr svgRoot = dynamicDowncast<LegacyRenderSVGRoot>(*renderer))
+                svgRoot->setNeedsLayoutIfNeededAfterIntrinsicSizeChange();
+        }
+        return;
+    case RootUpdate::EmbeddedSizeAttribute:
+        // FIXME: try to get rid of this custom handling of embedded SVG invalidation, maybe through abstraction.
+        if (CheckedPtr renderer = element.renderer()) {
+            if (isEmbeddedThroughFrameContainingSVGDocument(*renderer)) {
+                protect(renderer->view())->setNeedsLayout(MarkingBehavior::MarkOnlyThis);
+                if (RefPtr host = element.document().boundHost()) {
+                    if (CheckedPtr ownerRenderer = host->ownerRenderer())
+                        ownerRenderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
+                }
+            }
+        }
+        return;
+    case RootUpdate::EmbeddedViewBox:
+        // FIXME: try to get rid of this custom handling of embedded SVG invalidation, maybe through abstraction.
+        if (CheckedPtr renderer = element.renderer()) {
+            if (isEmbeddedThroughFrameContainingSVGDocument(*renderer)) {
+                if (RefPtr host = element.document().boundHost()) {
+                    if (CheckedPtr ownerRenderer = host->ownerRenderer())
+                        ownerRenderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
+                }
+            }
+        }
+        return;
+    }
+}
+
+AffineTransform RenderSVGDOMUpdates::screenScopeTransform(const Element& element, const AffineTransform& viewBoxTransform)
+{
+    AffineTransform transform;
+    if (CheckedPtr renderer = element.renderer()) {
+        float pageZoomFactor = 1;
+
+        if (CheckedPtr legacyRenderSVGRoot = dynamicDowncast<LegacyRenderSVGRoot>(*renderer)) {
+            // Only undo page zoom (from the RenderView), preserving any CSS 'zoom'
+            // contributions on this element or its ancestors in the result to match
+            // the rendered transform (bug #96361).
+            float effectiveZoom = renderer->style().usedZoom();
+            pageZoomFactor = renderer->view().pageZoomFactor();
+            float cssZoomScale = effectiveZoom / pageZoomFactor;
+
+            TransformState transformState(TransformState::ApplyTransformDirection, FloatPoint());
+            renderer->mapLocalToContainer(nullptr, transformState, { MapCoordinatesMode::UseTransforms, MapCoordinatesMode::ApplyContainerFlip });
+
+            auto accumulatedMatrix = transformState.releaseTrackedTransform();
+            AffineTransform cssTransform = accumulatedMatrix->toAffineTransform();
+
+            if (pageZoomFactor != 1) {
+                cssTransform.setE(cssTransform.e() / pageZoomFactor);
+                cssTransform.setF(cssTransform.f() / pageZoomFactor);
+            }
+
+            // The accumulated matrix maps from the border-box origin to the screen.
+            // SVG content starts at the content box (after border+padding), so we
+            // must include that offset. Convert to CSS pixels (divide by page zoom)
+            // before composing. Compose BEFORE scaling a,b,c,d by CSS zoom, so the
+            // border+padding offset is not multiplied by the CSS zoom scale.
+            FloatSize borderAndPadding(legacyRenderSVGRoot->borderLeft() + legacyRenderSVGRoot->paddingLeft(), legacyRenderSVGRoot->borderTop() + legacyRenderSVGRoot->paddingTop());
+            // Border+padding values are in layout units; use reciprocal
+            // because FloatSize::scale() only multiplies, not divides.
+            borderAndPadding.scale(1.0f / pageZoomFactor);
+            cssTransform = cssTransform * AffineTransform::makeTranslation(borderAndPadding);
+
+            // The a, b, c, d components from mapLocalToContainer reflect only CSS
+            // transforms, not the CSS 'zoom' property. Scale them by the CSS zoom
+            // so the CTM reflects the visual scaling from 'zoom'.
+            if (cssZoomScale != 1)
+                cssTransform = cssTransform * AffineTransform::makeScale({ cssZoomScale, cssZoomScale });
+
+            transform = cssTransform;
+        } else {
+            // Non-legacy SVG root (e.g., inner <svg>) — fallback to point mapping.
+            FloatPoint location = renderer->localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms);
+            transform.translate(location.x() - viewBoxTransform.e(), location.y() - viewBoxTransform.f());
+        }
+
+        // Subtract scroll offset in screen space (adjust e/f directly).
+        if (RefPtr view = element.document().frameView()) {
+            LayoutPoint scrollPosition = view->scrollPosition();
+            scrollPosition.scale(1 / pageZoomFactor);
+            transform.setE(transform.e() - scrollPosition.x().toDouble());
+            transform.setF(transform.f() - scrollPosition.y().toDouble());
+        }
+    }
+    return transform;
+}
+
+DOMSVGRenderLayer::RootViewportSize RenderSVGDOMUpdates::rootViewportSizeExcludingZoom(const Element& element)
+{
+    RootViewportSize result;
+    if (!element.renderer())
+        return result;
+
+    result.status = RootViewportSize::Status::Measured;
+    if (CheckedPtr svgRoot = dynamicDowncast<LegacyRenderSVGRoot>(element.renderer()))
+        result.size = svgRoot->contentBoxRect().size() / svgRoot->style().usedZoom();
+    else if (auto* svgViewportContainer = dynamicDowncast<LegacyRenderSVGViewportContainer>(element.renderer()))
+        result.size = svgViewportContainer->viewport().size();
+    else if (auto* svgRoot = dynamicDowncast<RenderSVGRoot>(element.renderer()))
+        result.size = svgRoot->contentBoxRect().size() / svgRoot->style().usedZoom();
+    else if (auto* svgViewportContainer = dynamicDowncast<RenderSVGViewportContainer>(element.renderer()))
+        result.size = svgViewportContainer->viewport().size();
+    else {
+        ASSERT_NOT_REACHED();
+        result.status = RootViewportSize::Status::UnknownRenderer;
+    }
+    return result;
 }
 
 DOMSVGRenderLayer::CSSTransformInfo RenderSVGDOMUpdates::cssTransformInfo(const Element& element)

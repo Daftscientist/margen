@@ -32,6 +32,10 @@ public:
     bool isFilterPrimitive(const Element&) final;
     void setNeedsShapeUpdate(Element&) final;
     void transformAttributeChanged(Element&) final;
+    FloatSize useContainerTranslation(const Element&) final;
+    void svgRootUpdate(Element&, RootUpdate) final;
+    AffineTransform screenScopeTransform(const Element&, const AffineTransform& viewBoxTransform) final;
+    RootViewportSize rootViewportSizeExcludingZoom(const Element&) final;
     CSSTransformInfo cssTransformInfo(const Element&) final;
     AffineTransform cssTransform(const Element&) final;
     FloatPoint cssTransformOrigin(const Element&) final;

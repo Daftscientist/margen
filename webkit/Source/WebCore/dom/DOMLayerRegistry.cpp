@@ -253,6 +253,7 @@ public:
     String propertyValueSerialization(Element&, CSSPropertyID) final { return { }; }
     Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return { }; }
     void removeFontFaceForRule(Document&, StyleRuleFontFace&) final { }
+    ComputedStyleHandle overrideComputedStyle(Element&, const Style::ComputedStyle*) final { return { }; }
 };
 
 class NullConstantPropertyStorage final : public ConstantPropertyStorage {
@@ -434,6 +435,10 @@ public:
     bool isFilterPrimitive(const Element&) final { return false; }
     void setNeedsShapeUpdate(Element&) final { }
     void transformAttributeChanged(Element&) final { }
+    FloatSize useContainerTranslation(const Element&) final { return { }; }
+    void svgRootUpdate(Element&, RootUpdate) final { }
+    AffineTransform screenScopeTransform(const Element&, const AffineTransform&) final { return { }; }
+    RootViewportSize rootViewportSizeExcludingZoom(const Element&) final { return { }; }
     CSSTransformInfo cssTransformInfo(const Element&) final { return { }; }
     AffineTransform cssTransform(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
     FloatPoint cssTransformOrigin(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
