@@ -29,6 +29,7 @@
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "Event.h"
 #include "EventListener.h"
 #include "EventNames.h"
@@ -38,7 +39,7 @@
 #include "HTMLNames.h"
 #include "HTMLSelectElement.h"
 #include "KeyboardEvent.h"
-#include "LocalFrameViewBase.h"
+#include "FrameViewRetention.h"
 #include "MouseEvent.h"
 #include "Node.h"
 #include "NodeDocument.h"
@@ -191,11 +192,11 @@ FallbackPopupMenu::~FallbackPopupMenu()
     deletePopupTree();
 }
 
-void FallbackPopupMenu::show(const IntRect& rect, LocalFrameViewBase& frameView, int)
+void FallbackPopupMenu::show(const IntRect& rect, LocalFrameViewBase&, int)
 {
     if (m_container)
         return;
-    buildPopupTree(rect, frameView);
+    buildPopupTree(rect);
 }
 
 void FallbackPopupMenu::hide()
@@ -218,12 +219,12 @@ void FallbackPopupMenu::updateFromElement()
         m_updateTimer.startOneShot(0_s);
         return;
     }
-    RefPtr view = element->document().frameView();
+    FrameViewRetention view { element->document().boundHost() };
     if (!view)
         return;
     deletePopupTree();
     if (element->rendererHandle())
-        buildPopupTree(DOMLayerRegistry::render().formControlRenderers().absoluteBoundingBoxRect(*element), *view);
+        buildPopupTree(DOMLayerRegistry::render().formControlRenderers().absoluteBoundingBoxRect(*element));
 }
 
 void FallbackPopupMenu::updateFromElementTimerFired()
@@ -265,15 +266,19 @@ void FallbackPopupMenu::maybeClose(Node& target, Event& event)
     hide();
 }
 
-void FallbackPopupMenu::buildPopupTree(const IntRect& elementRect, LocalFrameViewBase& frameView)
+void FallbackPopupMenu::buildPopupTree(const IntRect& elementRect)
 {
     RefPtr element = m_element.get();
     if (!element)
         return;
 
-    auto scrollX = frameView.scrollX();
-    auto scrollY = frameView.scrollY();
-    auto viewportHeight = frameView.visibleContentRect().height();
+    // The document's view: scrollX(), scrollY() and visibleContentRect().height().
+    auto geometry = DOMLayerRegistry::render().layoutQueries(element->document()).viewScrollGeometry(element->document());
+    if (!geometry)
+        return;
+    auto scrollX = geometry->scrollX;
+    auto scrollY = geometry->scrollY;
+    auto viewportHeight = geometry->visibleContentHeight;
 
     Ref shadowRoot = element->ensureUserAgentShadowRoot();
 

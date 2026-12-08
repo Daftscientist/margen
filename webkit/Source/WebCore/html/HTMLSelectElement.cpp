@@ -64,7 +64,7 @@
 #include "HTMLSelectedContentElement.h"
 #include "HTMLSlotElement.h"
 #include "KeyboardEvent.h"
-#include "LocalFrameViewBase.h"
+#include "FrameViewRetention.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
@@ -2200,7 +2200,7 @@ void HTMLSelectElement::showPopup()
     if (!host)
         return;
 
-    RefPtr frameView = document().frameView();
+    FrameViewRetention frameView { document().boundHost() };
     if (!frameView)
         return;
 
@@ -2219,7 +2219,7 @@ void HTMLSelectElement::showPopup()
     IntRect absBounds = rendererOperations().absoluteBoundingBoxRectIgnoringTransforms(*this);
     absBounds.setLocation(roundedIntPoint(absTopLeft));
 
-    protect(m_popup)->show(absBounds, *frameView, optionToListIndex(selectedIndex())); // May run JS.
+    protect(m_popup)->show(absBounds, *frameView.get(), optionToListIndex(selectedIndex())); // May run JS.
 }
 
 void HTMLSelectElement::hidePopup()
@@ -2553,7 +2553,7 @@ void HTMLSelectElement::showFallbackPopupMenu()
     if (!host)
         return;
 
-    RefPtr frameView = document().frameView();
+    FrameViewRetention frameView { document().boundHost() };
     if (!frameView)
         return;
 
@@ -2562,7 +2562,7 @@ void HTMLSelectElement::showFallbackPopupMenu()
     FloatPoint absTopLeft = DOMLayerRegistry::render().layoutQueries(document()).localToAbsolute(*this, FloatPoint(), CoordinateTransforms::Use);
     IntRect absBounds = rendererOperations().absoluteBoundingBoxRectIgnoringTransforms(*this);
     absBounds.setLocation(roundedIntPoint(absTopLeft));
-    protect(m_popup)->show(absBounds, *frameView, optionToListIndex(selectedIndex()));
+    protect(m_popup)->show(absBounds, *frameView.get(), optionToListIndex(selectedIndex()));
 }
 #endif
 

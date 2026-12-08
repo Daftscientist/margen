@@ -27,6 +27,8 @@
 
 #include "CommonAtomStrings.h"
 #include "DOMFormData.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "DOMTokenList.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "Event.h"
@@ -41,7 +43,7 @@
 #include "HTMLNames.h"
 #include "HTMLTableElement.h"
 #include "InputTypeNames.h"
-#include "LocalFrameViewBase.h"
+#include "FrameViewRetention.h"
 #include "NodeName.h"
 #include "NodeRareData.h"
 #include "RadioNodeList.h"
@@ -190,7 +192,7 @@ bool HTMLFormElement::validateInteractively()
 
     // Make sure layout is up-to-date in case we call isFocusable() (which
     // has !renderer()->needsLayout() assertion).
-    ASSERT(!document().frameView() || !document().frameView()->needsLayout());
+    ASSERT(!DOMLayerRegistry::render().layoutQueries(document()).frameViewNeedsLayout(document()));
 
     Ref<HTMLFormElement> protectedThis(*this);
 
@@ -330,7 +332,7 @@ void HTMLFormElement::submit(Event* event, bool processingUserGesture, FormSubmi
     if (m_isConstructingEntryList)
         return;
 
-    RefPtr view { document().frameView() };
+    FrameViewRetention view { document().boundHost() };
     RefPtr host { document().boundHost() };
     if (!view || !host)
         return;
