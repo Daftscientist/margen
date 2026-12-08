@@ -15,11 +15,11 @@ public:
     virtual void didClearNeedsLayout(RenderObject&) = 0;
 #endif
     virtual SelectionEndpointDirections selectionEndpointDirections(const SimpleRange&) = 0;
+    virtual void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections, const SimpleRange&, Vector<SelectionGeometry>&) = 0;
     virtual void scheduleLayout(RenderObject&, RenderElement*) = 0;
 };
 class RenderObjectPaintClient : public RenderStageClient, public RenderStageFamilyLifecycle {
 public:
-    virtual void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections, const SimpleRange&, Vector<SelectionGeometry>&) = 0;
     virtual void absoluteFocusRingQuads(RenderObject&, Vector<FloatQuad>&) = 0;
     virtual RenderObject::RepaintContainerStatus containerForRepaint(const RenderObject&) = 0;
     virtual void repaintUsingContainer(const RenderObject&, SingleThreadWeakPtr<const RenderLayerModelObject>&&, const LayoutRect&, RenderObject::ClipRepaintToLayer, RenderObject::RepaintRectIsPartial) = 0;

@@ -1,0 +1,110 @@
+# G5 A1 — renderer identity, lifetime and attachments
+
+Author: GPT-6.1 Sol via Codex. Branch: g5-a1. G3 IR prerequisite:
+01b8d1f45392985cbc9de6174f9e6ca6589fb510 (PR #26), already inherited by this
+branch. Integration base: origin/rust-workspace fcb5bed1, merged in
+2b22149f (merge, never rebase). The earlier controlled baseline at 0114119b
+already included G6/G7 P0; the new merge adds G3 IS/IR/AN/MD/SV, G1 Z-D
+relocations and G4 P0. Baseline provenance is kept explicit below.
+
+## Implementation and ownership audit
+
+The 14 existing A1 files are accounted for in a1-stages.tsv. Iterator headers,
+RenderTreeOrder, mutation guards and RenderGeometryMap retain their topology
+and geometry implementations. RenderObject keeps identity, node association,
+parent/sibling links, applied-style access, invalidation flags, published
+geometry and hit-test/selection geometry. Its public entry signatures remain.
+
+Seventeen execution sites now use typed dispatch: four layout-family operations
+(including assertion validation) and thirteen paint-family operations (including
+conditional diagnostics). The iOS geometry helper and its same-line predicate
+move together; their editing policy crosses DocumentEditing. A1 emits five owned files: two tree-side family/state headers, one boxlayout
+TU, one paint TU and one integration-only registration TU. The implementation
+TUs are marked @no-unify. The upper registrar is compiled directly into Margen
+tool sources, preserving registration with static archive dead stripping.
+There is no Engine.cpp bootstrap change.
+
+Layout scheduling, the concrete Layout::Box association, line-direction
+queries and iOS bidi selection quad reconstruction live in layout/algorithms/g5/a1/RenderObjectLayout.cpp. RenderObject
+stores an abstract LayoutAttachment and cached typed service handles. The
+attachment clears the reverse box association before renderer destruction and
+on layout-service detach. The renderer never owns a concrete layout object.
+
+Outline collection, damage execution, concrete compositing/layer identifiers,
+view-transition notification, control-part destruction and upper diagnostics
+live in paint/g5/a1/RenderObjectPaint.cpp. ControlPart ownership is hidden behind
+an abstract destructor; the existing RenderBox compatibility operations remain
+available from the upper implementation. No service registry owns a renderer
+strongly. Layout attachments retain only a weak renderer reference and invalidate
+it on detach even when the box is absent. Family-detach callbacks clear the
+renderer-side cached handles so an explicitly rebound renderer uses its new
+context. Detach invalidates lookup before callbacks and keeps the context
+alive across callback execution.
+
+Public geometry queries read the existing published values. Legacy static
+border/text rectangle entry points retain their synchronous style/layout flush
+in the upper TU; the new FromPublishedGeometry entries provide the tree-only
+path. No required layout/paint execution is replaced with a successful no-op:
+missing execution capabilities fail explicitly. Optional compositor layer IDs
+are absent when painting is absent.
+
+The text-control relayout-boundary check uses the existing renderer-kind flag
+and RenderBox item flags, without including the flexible-layout implementation.
+The SVG fragmentation lookup uses the same ancestor walk as
+SVGRenderSupport::findTreeRootObject, without importing SVG painting support.
+
+## P0b commits
+
+- 5cf6be89 — P0b: A1 wiring. Alphabetical Sources.txt/Headers.cmake entries and
+  direct Margen registrar inclusion; exact lines are in a1-wiring.txt.
+- 5c7d55b9 — P0b: deliver typed family lifecycle callbacks on stage detach.
+  Optional typed-family observers release opaque state on renderer/service
+  detach while preserving the base-client callback order.
+
+- e814341f — P0b: expose iOS bidi selection policy through DocumentEditing.
+  One iOS-guarded boolean query, forwarding to the existing Editor policy; the
+  disconnected-document adapter returns false. This keeps bidi selection quad
+  reconstruction in boxlayout, without Editor or paint-service dependencies.
+
+## Source and include ownership
+
+The package accounts for all 14 original files and its five declared outputs.
+Only RenderObject.cpp/.h require changes among the existing files. The iterator,
+mutation-guard, tree-order and geometry-map files retain pure topology/geometry
+bodies. There are no mixed A1 source rows and no hidden C++ inputs. All five
+new output paths are in owned/a1.txt; the complete map is a1-stages.tsv.
+
+The per-TU scanner measures **59 -> 28** forbidden pairs: B **33 -> 28**,
+L **25 -> 0**, compose **1 -> 0**, P **0 -> 0**. Mixed sources: **14 -> 0**.
+Both reports scan 17 native-stage inputs; paint outputs are excluded by stage.
+These initial figures use the saved 0114119b before report; the paired new-base
+measurement below supersedes them once complete.
+The 28 surviving pairs occur in three TUs (8 layout, 10 RenderObject, 10
+RenderGeometryMap). All are transitive dependencies through foreign headers,
+with the compiler include chains retained in build/a1-include-tree-*.log:
+
+| Foreign path / owner | Remaining headers and remedy |
+| --- | --- |
+| DocumentHost -> DragImage -> TextIndicator -> Image -> ImageAdapter; G6 image bridge (with G1/G3 host consumers) | NativeImage.h (all three TUs); G6 splits image metadata from concrete drawable ownership. Layout reaches it through InlineIteratorBoxModernPath -> LayoutElementBox -> CachedImage instead. |
+| LocalFrameViewBase -> FrameView -> ScrollView -> ScrollableArea -> Scrollbar -> ScrollbarTheme; G5 V/Q and G6 scrollbar/graphics bridge | GraphicsContext.h, GraphicsContextState.h, GraphicsContextStateSaver.h, ImageBufferFormat.h, SourceBrush -> Pattern -> skia/SkiaGPUTypes.h (tree and layout TUs). Geometry reaches the same five through RenderLayer -> PaintInfo. |
+| RenderLayer; G5 H / G6 painter types | GraphicsLayerEnums.h, PaintInfo.h, PaintInfo -> EventRegion -> RegionContext.h (tree and geometry TUs). H separates layer topology from paint state. |
+| RenderBox -> RenderBoxModelObject -> RenderLayerModelObject; G5 B1/B2/A2 | PaintPhase.h (all three TUs); A2 separates the layer-model paint contract. |
+| RenderedPosition -> CaretRectComputation -> InlineRunAndOffset -> InlineIteratorBoxLegacyPath -> LegacyInlineTextBox; G5 D/I2/L3 and G6 font bridge | GlyphDisplayListCacheRemoval.h (layout TU); the line-model owner consumes the G6 abstract cache invalidator. |
+
+These are required coordinated cuts, not an allowlist or a declaration that
+the strict G5 gate passes. No foreign file or gate classification was changed.
+
+## Verification
+
+Evidence is being collected after merge 2b22149f. The controlled before reports
+are build/a1-merged-before/*, produced at 0114119b before restoring the saved
+implementation. The final reports are build/a1-final-after/* on the newer
+integration base; merge changes are not attributed to A1.
+
+Ordinary syntax checks of RenderObject.cpp, RenderObjectLayout.cpp and
+RenderObjectPaint.cpp pass. Build-only wrappers force ASSERT_ENABLED and
+TREE_DEBUGGING after config.h; all three extracted TUs pass those checks too.
+The assertion-only out-of-flow descendant check stays in boxlayout, and upper
+document diagnostics use DocumentHost::isRootFrame rather than runtime inlines.
+
+Final build, quick/full, plumbing and gate results follow after completion.

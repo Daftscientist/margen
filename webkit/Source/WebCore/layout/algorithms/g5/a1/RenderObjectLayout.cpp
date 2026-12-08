@@ -27,6 +27,8 @@
 #include "config.h"
 
 #include "Editing.h"
+#include "DocumentEditing.h"
+#include "SelectionGeometry.h"
 #include "LayoutBox.h"
 #include "RenderedPosition.h"
 #include "LocalFrameViewBase.h"
@@ -104,11 +106,138 @@ static SelectionEndpointDirections computeSelectionEndpointDirections(const Simp
     return { start.primaryDirection(), end.primaryDirection(), false };
 }
 
+#if PLATFORM(IOS_FAMILY)
+static bool areOnSameLine(const SelectionGeometry& a, const SelectionGeometry& b)
+{
+    if (a.lineNumber() && a.lineNumber() == b.lineNumber())
+        return true;
+
+    auto quadA = a.quad();
+    auto quadB = b.quad();
+    return FloatQuad { quadA.p1(), quadA.p2(), quadB.p2(), quadB.p1() }.isEmpty()
+        && FloatQuad { quadA.p4(), quadA.p3(), quadB.p3(), quadB.p4() }.isEmpty();
+}
+#endif // PLATFORM(IOS_FAMILY)
+
+static void makeBidiSelectionVisuallyContiguousIfNeeded(const SelectionEndpointDirections directions, const SimpleRange& range, Vector<SelectionGeometry>& geometries)
+{
+#if !PLATFORM(IOS_FAMILY)
+    UNUSED_PARAM(directions);
+    UNUSED_PARAM(range);
+    UNUSED_PARAM(geometries);
+#else
+    if (!protect(range.startContainer().document())->editing().shouldDrawVisuallyContiguousBidiSelection())
+        return;
+
+    FloatPoint selectionStartTop;
+    FloatPoint selectionStartBottom;
+    FloatPoint selectionEndTop;
+    FloatPoint selectionEndBottom;
+
+    auto [start, end] = positionsForRange(range);
+    bool flipEndpointsAtStart = false;
+    bool flipEndpointsAtEnd = false;
+
+    auto anyGeometryHasSameDirectionAsLine = [&](TextDirection direction) {
+        return geometries.containsIf([direction](auto& geometry) {
+            return geometry.direction() == direction;
+        });
+    };
+
+    auto atVisualBoundaryOfBidiRun = [](const Position& position) {
+        RenderedPosition renderedPosition { position };
+        return renderedPosition.atLeftBoundaryOfBidiRun() || renderedPosition.atRightBoundaryOfBidiRun();
+    };
+
+    if (geometries.size() > 1 && directions.isSingleLine && !anyGeometryHasSameDirectionAsLine(directions.firstLine)) {
+        flipEndpointsAtStart = atVisualBoundaryOfBidiRun(start);
+        flipEndpointsAtEnd = atVisualBoundaryOfBidiRun(end);
+    }
+
+    std::optional<SelectionGeometry> startGeometry;
+    std::optional<SelectionGeometry> endGeometry;
+    for (auto& geometry : geometries) {
+        if (!geometry.isHorizontal())
+            return;
+
+        bool isRightToLeft = geometry.direction() == TextDirection::RTL;
+        if (geometry.containsStart()) {
+            selectionStartTop = flipEndpointsAtStart == isRightToLeft ? geometry.quad().p1() : geometry.quad().p2();
+            selectionStartBottom = flipEndpointsAtStart == isRightToLeft ? geometry.quad().p4() : geometry.quad().p3();
+            startGeometry = { geometry };
+        }
+
+        if (geometry.containsEnd()) {
+            selectionEndTop = flipEndpointsAtEnd == isRightToLeft ? geometry.quad().p2() : geometry.quad().p1();
+            selectionEndBottom = flipEndpointsAtEnd == isRightToLeft ? geometry.quad().p3() : geometry.quad().p4();
+            endGeometry = { geometry };
+        }
+    }
+
+    if (!startGeometry || !endGeometry)
+        return;
+
+    unsigned geometryCountOnFirstLine = 0;
+    unsigned geometryCountOnLastLine = 0;
+    IntRect selectionBoundsOnFirstLine;
+    IntRect selectionBoundsOnLastLine;
+    geometries.removeAllMatching([&](auto& geometry) {
+        if (geometry.containsStart() || areOnSameLine(*startGeometry, geometry)) {
+            selectionBoundsOnFirstLine.uniteIfNonZero(geometry.rect());
+            geometryCountOnFirstLine++;
+            return true;
+        }
+
+        if (geometry.containsEnd() || areOnSameLine(*endGeometry, geometry)) {
+            selectionBoundsOnLastLine.uniteIfNonZero(geometry.rect());
+            geometryCountOnLastLine++;
+            return true;
+        }
+
+        // Keep selection geometries that lie in the interior of the selection.
+        return false;
+    });
+
+    if (areOnSameLine(*startGeometry, *endGeometry)) {
+        // For a single line selection, simply merge the end into the start and remove other selection geometries on the same line.
+        startGeometry->setQuad({ selectionStartTop, selectionEndTop, selectionEndBottom, selectionStartBottom });
+        startGeometry->setContainsEnd(true);
+        geometries.append(WTF::move(*startGeometry));
+        return;
+    }
+
+    auto makeSelectionQuad = [](const Position& position, const IntRect& selectionBounds, bool caretIsOnVisualLeftEdge) -> FloatQuad {
+        VisiblePosition visiblePosition { position };
+        RenderedPosition renderedPosition { position };
+        auto boundingRect = selectionBounds;
+        boundingRect.uniteIfNonZero(caretIsOnVisualLeftEdge
+            ? renderedPosition.rightBoundaryOfBidiRun(0).absoluteRect(CaretRectMode::ExpandToEndOfLine)
+            : renderedPosition.leftBoundaryOfBidiRun(0).absoluteRect(CaretRectMode::ExpandToEndOfLine));
+        auto caretRect = visiblePosition.absoluteCaretBounds();
+        auto rectOnLeftEdge = caretIsOnVisualLeftEdge ? caretRect : boundingRect;
+        auto rectOnRightEdge = caretIsOnVisualLeftEdge ? boundingRect : caretRect;
+        return {
+            rectOnLeftEdge.minXMinYCorner(),
+            rectOnRightEdge.maxXMinYCorner(),
+            rectOnRightEdge.maxXMaxYCorner(),
+            rectOnLeftEdge.minXMaxYCorner(),
+        };
+    };
+
+    startGeometry->setDirection(directions.firstLine);
+    startGeometry->setQuad(makeSelectionQuad(start, selectionBoundsOnFirstLine, directions.firstLine == TextDirection::LTR));
+    endGeometry->setDirection(directions.lastLine);
+    endGeometry->setQuad(makeSelectionQuad(end, selectionBoundsOnLastLine, directions.lastLine == TextDirection::RTL));
+    geometries.appendList({ WTF::move(*startGeometry), WTF::move(*endGeometry) });
+#endif
+}
+
 class IntegratedRenderObjectLayout final : public RenderObjectLayoutClient, public RefCounted<IntegratedRenderObjectLayout> {
 public:
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
     SelectionEndpointDirections selectionEndpointDirections(const SimpleRange& range) final { return computeSelectionEndpointDirections(range); }
+    void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections d, const SimpleRange& r, Vector<SelectionGeometry>& g) final { WebCore::makeBidiSelectionVisuallyContiguousIfNeeded(d, r, g); }
 #if ASSERT_ENABLED
     void didClearNeedsLayout(RenderObject& renderer) final
     {

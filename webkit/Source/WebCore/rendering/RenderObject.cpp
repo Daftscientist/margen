@@ -2018,18 +2018,7 @@ Vector<SelectionGeometry> RenderObject::collectSelectionGeometriesWithoutUnionIn
     return collectSelectionGeometriesInternal(range).geometries;
 }
 
-#if PLATFORM(IOS_FAMILY)
-static bool areOnSameLine(const SelectionGeometry& a, const SelectionGeometry& b)
-{
-    if (a.lineNumber() && a.lineNumber() == b.lineNumber())
-        return true;
 
-    auto quadA = a.quad();
-    auto quadB = b.quad();
-    return FloatQuad { quadA.p1(), quadA.p2(), quadB.p2(), quadB.p1() }.isEmpty()
-        && FloatQuad { quadA.p4(), quadA.p3(), quadB.p3(), quadB.p4() }.isEmpty();
-}
-#endif // PLATFORM(IOS_FAMILY)
 
 static bool usesVisuallyContiguousBidiTextSelection(const SimpleRange& range)
 {
@@ -2053,7 +2042,7 @@ void RenderObject::makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpoint
 #if PLATFORM(IOS_FAMILY)
     auto* view = range.start.document().renderView();
     RELEASE_ASSERT(view);
-    view->objectPaintClient().makeBidiSelectionVisuallyContiguousIfNeeded(directions, range, geometries);
+    view->objectLayoutClient().makeBidiSelectionVisuallyContiguousIfNeeded(directions, range, geometries);
 #else
     UNUSED_PARAM(directions);
     UNUSED_PARAM(range);
