@@ -26,7 +26,6 @@
 
 #include "RenderBlock.h"
 
-#include "StyleComputedValueAdapter.h"
 #include "AXNotificationSink.h"
 #include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
@@ -85,6 +84,7 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "ShapeOutsideInfo.h"
+#include "StyleComputedValueAdapter.h"
 #include "StyleContainmentCheckerInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"

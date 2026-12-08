@@ -26,7 +26,6 @@
 #include "config.h"
 #include "LayoutIntegrationLineLayout.h"
 
-#include "StyleComputedValueAdapter.h"
 #include "BlockFormattingState.h"
 #include "BlockLayoutState.h"
 #include "EventRegion.h"
@@ -68,6 +67,7 @@
 #include "SVGTextFragment.h"
 #include "Settings.h"
 #include "ShapeOutsideInfo.h"
+#include "StyleComputedValueAdapter.h"
 #include <ranges>
 #include <wtf/Assertions.h>
 #include <wtf/Range.h>

@@ -24,12 +24,12 @@
 #include "config.h"
 #include "FloatingObjects.h"
 
-#include "StyleComputedValueAdapter.h"
 #include "LegacyRootInlineBox.h"
 #include "PODIntervalTree.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBox.h"
 #include "RenderView.h"
+#include "StyleComputedValueAdapter.h"
 #include <wtf/HexNumber.h>
 #include <wtf/TZoneMallocInlines.h>
 

@@ -26,7 +26,6 @@
 #include "config.h"
 #include "LayoutIntegrationFormattingContextLayout.h"
 
-#include "StyleComputedValueAdapter.h"
 #include "BlockLayoutState.h"
 #include "FloatingObjects.h"
 #include "InlineLayoutState.h"
@@ -38,6 +37,7 @@
 #include "RenderFlexibleBox.h"
 #include "RenderLayoutState.h"
 #include "RenderObjectInlines.h"
+#include "StyleComputedValueAdapter.h"
 #include "TextBoxTrimmer.h"
 
 namespace WebCore {

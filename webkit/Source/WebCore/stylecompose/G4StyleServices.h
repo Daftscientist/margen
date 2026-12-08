@@ -19,9 +19,4 @@ namespace WebCore::StyleCompose {
 WEBCORE_EXPORT void initializeG4StyleServices();
 WEBCORE_EXPORT bool g4StyleServicesInitialized();
 
-// The integrated platform style theme. Until P7 lands this forwards every operation to
-// RenderTheme::singleton() unchanged, so behavior is identical to direct calls.
-// RELEASE_ASSERTs that initializeG4StyleServices() ran.
-WEBCORE_EXPORT Style::StyleTheme& integratedStyleTheme();
-
 } // namespace WebCore::StyleCompose

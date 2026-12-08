@@ -26,6 +26,7 @@
 
 #include "config.h"
 #include "LocalFrameViewBase.h"
+#include "AnchorPositionEvaluator.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "ContainerNodeInlines.h"
@@ -71,7 +72,6 @@ LocalFrameViewBase::LocalFrameViewBase()
 }
 LocalFrameViewBase::~LocalFrameViewBase() = default;
 
-#include "AnchorPositionEvaluator.h"
 bool LocalFrameViewBase::didFirstLayout() const
 {
     return layoutContext().didFirstLayout();
