@@ -51,6 +51,9 @@
 namespace WebCore {
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleOriginatedTimelinesController);
 
+StyleOriginatedTimelinesController::StyleOriginatedTimelinesController() = default;
+StyleOriginatedTimelinesController::~StyleOriginatedTimelinesController() = default;
+
 static const WeakStyleable originatingElement(const Ref<ScrollTimeline>& timeline)
 {
     if (RefPtr viewTimeline = dynamicDowncast<ViewTimeline>(timeline))
