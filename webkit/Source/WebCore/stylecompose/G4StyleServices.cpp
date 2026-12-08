@@ -8,6 +8,7 @@
 #include "StyleScopeInvalidationAdapter.h"
 #include "StyleTheme.h"
 #include "StyleThemeAdwaita.h"
+#include <wtf/Assertions.h>
 
 namespace WebCore::StyleCompose {
 
@@ -25,6 +26,9 @@ void restyleAllPagesAfterPlatformColorsChange()
 void initializeG4StyleServices()
 {
     initializeDefaultStyleTheme();
+    // RenderTheme forwards its style operations (and paints with the shared color cache) through
+    // StyleThemeAdwaita::singleton(); the theme style resolution reads must be that same object.
+    RELEASE_ASSERT_WITH_MESSAGE(&Style::defaultStyleTheme() == &StyleThemeAdwaita::singleton(), "The renderer-bound Adwaita style theme must be the installed default StyleTheme");
     Style::setPlatformColorsDidChangeNotifier(restyleAllPagesAfterPlatformColorsChange);
     initializeScopeInvalidationServices();
     servicesInitialized = true;

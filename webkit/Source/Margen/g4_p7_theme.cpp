@@ -183,6 +183,7 @@ int main()
     });
     CHECK(document);
     auto& lower = StyleThemeAdwaita::singleton();
+    CHECK(&Style::defaultStyleTheme() == &lower); // The renderer-bound theme is the installed default.
     auto& render = RenderTheme::singleton();
     auto& paint = static_cast<ThemeAdwaita&>(Theme::singleton());
     auto original = paint.accentColor();

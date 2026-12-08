@@ -1900,6 +1900,9 @@ Style::PaddingBox RenderTheme::platformPopupInternalPaddingBox(const Style::Comp
 #endif
 }
 
+// Under Adwaita every style operation below forwards to the one concrete lower theme, which
+// G4StyleServices asserts is the installed default StyleTheme. The forwards intentionally
+// dispatch to the most-derived lower override, not to StyleThemeBackend's base body.
 void RenderTheme::purgeCaches()
 {
 #if USE(THEME_ADWAITA)
