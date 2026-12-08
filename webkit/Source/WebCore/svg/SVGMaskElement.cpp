@@ -25,6 +25,8 @@
 
 #include "config.h"
 #include "SVGMaskElement.h"
+
+#include "Settings.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
