@@ -31,6 +31,7 @@
 #include "CSSValueKeywords.h"
 #include "DOMFormData.h"
 #include "ElementInlines.h"
+#include "ElementRendererKind.h"
 #include "Event.h"
 #include "EventNames.h"
 #include "FormController.h"
@@ -38,11 +39,9 @@
 #include "HTMLParserIdioms.h"
 #include "LocalizedStrings.h"
 #include "NodeName.h"
-#include "RenderObjectInlines.h"
-#include "RenderTextControlMultiLine.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyle+SettersInlines.h"
 #include "Text.h"
 #include "TextControlInnerElements.h"
 #include "TextIterator.h"
@@ -160,8 +159,8 @@ void HTMLTextAreaElement::attributeChanged(const QualifiedName& name, const Atom
         unsigned rows = limitToOnlyHTMLNonNegativeNumbersGreaterThanZero(newValue, defaultRows);
         if (m_rows != rows) {
             m_rows = rows;
-            if (CheckedPtr renderer = this->renderer())
-                renderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
+            if (auto* renderer = rendererHandle())
+                renderer->setNeedsLayoutAndInvalidateLogicalWidths();
         }
         break;
     }
@@ -169,8 +168,8 @@ void HTMLTextAreaElement::attributeChanged(const QualifiedName& name, const Atom
         unsigned cols = limitToOnlyHTMLNonNegativeNumbersGreaterThanZero(newValue, defaultCols);
         if (m_cols != cols) {
             m_cols = cols;
-            if (CheckedPtr renderer = this->renderer())
-                renderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
+            if (auto* renderer = rendererHandle())
+                renderer->setNeedsLayoutAndInvalidateLogicalWidths();
         }
         break;
     }
@@ -186,8 +185,8 @@ void HTMLTextAreaElement::attributeChanged(const QualifiedName& name, const Atom
             wrap = SoftWrap;
         if (wrap != m_wrap) {
             m_wrap = wrap;
-            if (CheckedPtr renderer = this->renderer())
-                renderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
+            if (auto* renderer = rendererHandle())
+                renderer->setNeedsLayoutAndInvalidateLogicalWidths();
         }
         break;
     }
@@ -204,9 +203,10 @@ void HTMLTextAreaElement::attributeChanged(const QualifiedName& name, const Atom
     }
 }
 
-RenderPtr<RenderElement> HTMLTextAreaElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+// The renderer is created in rendering/updating/ElementRendererFactory+TextControls.cpp.
+ElementRendererKind HTMLTextAreaElement::rendererKind() const
 {
-    return createRenderer<RenderTextControlMultiLine>(*this, WTF::move(style));
+    return ElementRendererKind::HTMLTextAreaElement;
 }
 
 bool HTMLTextAreaElement::appendFormData(DOMFormData& formData)
@@ -242,7 +242,7 @@ void HTMLTextAreaElement::updateFocusAppearance(SelectionRestorationMode restora
 
 void HTMLTextAreaElement::defaultEventHandler(Event& event)
 {
-    if (renderer()) {
+    if (rendererHandle()) {
         if (event.isMouseEvent() || event.type() == eventNames().blurEvent)
             forwardEvent(event);
         else if (auto* insertedEvent = dynamicDowncast<BeforeTextInsertedEvent>(event))
@@ -272,7 +272,7 @@ void HTMLTextAreaElement::subtreeHasChanged()
 
 void HTMLTextAreaElement::handleBeforeTextInsertedEvent(BeforeTextInsertedEvent& event) const
 {
-    ASSERT(renderer());
+    ASSERT(rendererHandle());
     int signedMaxLength = maxLength();
     if (signedMaxLength < 0)
         return;
@@ -332,7 +332,7 @@ void HTMLTextAreaElement::updateValue() const
     if (formControlValueMatchesRenderer())
         return;
 
-    ASSERT(renderer());
+    ASSERT(rendererHandle());
     m_value = innerTextValue();
     const_cast<HTMLTextAreaElement*>(this)->setFormControlValueMatchesRenderer(true);
     m_isDirty = true;
@@ -538,15 +538,6 @@ void HTMLTextAreaElement::updatePlaceholderText()
         protect(userAgentShadowRoot())->insertBefore(*protect(m_placeholder), protect(innerTextElement()->nextSibling()));
     }
     protect(m_placeholder)->setInnerText(String { attributeWithoutSynchronization(placeholderAttr) });
-}
-
-Style::ComputedStyle HTMLTextAreaElement::createInnerTextStyle(const Style::ComputedStyle& style)
-{
-    auto textBlockStyle = Style::ComputedStyle::create();
-    textBlockStyle.inheritFrom(style);
-    adjustInnerTextStyle(style, textBlockStyle);
-    textBlockStyle.setDisplay(Style::DisplayType::BlockFlow);
-    return textBlockStyle;
 }
 
 void HTMLTextAreaElement::copyNonAttributePropertiesFromElement(const Element& source)

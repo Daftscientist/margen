@@ -25,6 +25,10 @@
 
 #include "CachedImage.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
+#include "RendererHandle.h"
 #include "DOMFormData.h"
 #include "ElementInlines.h"
 #include "HTMLFormElement.h"
@@ -34,10 +38,6 @@
 #include "HTMLParserIdioms.h"
 #include "InputTypeNames.h"
 #include "MouseEvent.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderImage.h"
-#include "StyleZoomPrimitivesInlines.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -108,23 +108,16 @@ void ImageInputType::handleDOMActivateEvent(Event& event)
     event.setDefaultHandled();
 }
 
-RenderPtr<RenderElement> ImageInputType::createInputRenderer(Style::ComputedStyle&& style)
-{
-    ASSERT(element());
-    // FIXME: https://github.com/llvm/llvm-project/pull/142471 Moving style is not unsafe.
-    SUPPRESS_UNCOUNTED_ARG return createRenderer<RenderImage>(RenderObject::Type::Image, *protect(element()), WTF::move(style));
-}
-
 void ImageInputType::attributeChanged(const QualifiedName& name)
 {
     if (name == altAttr) {
         if (RefPtr element = this->element()) {
-            if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(element->renderer()))
-                renderImage->updateAltText();
+            if (auto* renderer = element->rendererHandle())
+                renderer->imageInputAltTextDidChange();
         }
     } else if (name == srcAttr) {
         if (RefPtr element = this->element()) {
-            if (element->renderer())
+            if (element->rendererHandle())
                 protect(element->ensureImageLoader())->updateFromElementIgnoringPreviousError();
         }
     }
@@ -139,20 +132,16 @@ void ImageInputType::attach()
     Ref imageLoader = protect(element())->ensureImageLoader();
     imageLoader->updateFromElement();
 
-    CheckedPtr renderer = downcast<RenderImage>(element()->renderer());
+    auto* renderer = element()->rendererHandle();
     if (!renderer)
         return;
 
     if (imageLoader->hasPendingBeforeLoadEvent())
         return;
 
-    CheckedRef imageResource = renderer->imageResource();
-    imageResource->setCachedImage(protect(imageLoader->image()));
-
-    // If we have no image at all because we have no src attribute, set
-    // image height and width for the alt text instead.
-    if (!imageLoader->image() && !imageResource->cachedImage())
-        renderer->setImageSizeForAltText();
+    // Gives the RenderImage's image resource the loader's image and, if we have no image at all because we have no src
+    // attribute, sets image height and width for the alt text instead.
+    renderer->attachImageInputResource(protect(imageLoader->image()).get());
 }
 
 bool ImageInputType::shouldRespectAlignAttribute()
@@ -177,9 +166,8 @@ unsigned ImageInputType::height() const
 
     protect(element->document())->updateLayout({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, element.ptr());
 
-    CheckedPtr renderer = element->renderer();
-    if (renderer)
-        return Style::adjustForAbsoluteZoom(downcast<RenderBox>(*renderer).contentBoxHeight(), *renderer);
+    if (auto height = DOMLayerRegistry::render().layoutQueries(element->document()).zoomAdjustedContentBoxHeight(element.get()))
+        return *height;
 
     // Check the attribute first for an explicit pixel value.
     if (auto optionalHeight = parseHTMLNonNegativeInteger(element->attributeWithoutSynchronization(heightAttr)))
@@ -188,7 +176,7 @@ unsigned ImageInputType::height() const
     // If the image is available, use its height.
     RefPtr imageLoader = element->imageLoader();
     if (imageLoader && imageLoader->image())
-        return protect(imageLoader->image())->imageSizeForRenderer(renderer.get(), 1).height().toUnsigned();
+        return protect(imageLoader->image())->imageSizeForRenderer(nullptr, 1).height().toUnsigned();
 
     return 0;
 }
@@ -200,9 +188,8 @@ unsigned ImageInputType::width() const
 
     protect(element->document())->updateLayout({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, element.ptr());
 
-    CheckedPtr renderer = element->renderer();
-    if (renderer)
-        return Style::adjustForAbsoluteZoom(downcast<RenderBox>(*renderer).contentBoxWidth(), *renderer);
+    if (auto width = DOMLayerRegistry::render().layoutQueries(element->document()).zoomAdjustedContentBoxWidth(element.get()))
+        return *width;
 
     // Check the attribute first for an explicit pixel value.
     if (auto optionalWidth = parseHTMLNonNegativeInteger(element->attributeWithoutSynchronization(widthAttr)))
@@ -211,7 +198,7 @@ unsigned ImageInputType::width() const
     // If the image is available, use its width.
     RefPtr imageLoader = element->imageLoader();
     if (imageLoader && imageLoader->image())
-        return protect(imageLoader->image())->imageSizeForRenderer(renderer.get(), 1).width().toUnsigned();
+        return protect(imageLoader->image())->imageSizeForRenderer(nullptr, 1).width().toUnsigned();
 
     return 0;
 }

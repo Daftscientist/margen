@@ -7,6 +7,7 @@
 #include "PlatformRenderTheme.h"
 #include "RenderTheme.h"
 #include "StyleTheme.h"
+#include "StyleScopeInvalidationAdapter.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore::StyleCompose {
@@ -67,6 +68,7 @@ void initializeG4StyleServices()
     RELEASE_ASSERT(!installedTheme || installedTheme == &theme.get());
     installedTheme = &theme.get();
     Style::setDefaultStyleTheme(theme.get());
+    initializeScopeInvalidationServices();
 }
 
 bool g4StyleServicesInitialized()

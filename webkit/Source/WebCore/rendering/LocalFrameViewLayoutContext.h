@@ -25,7 +25,7 @@
 
 #pragma once
 
-#include <WebCore/AnchorPositionEvaluator.h>
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <WebCore/LayoutUnit.h>
 #include <WebCore/RenderLayerModelObject.h>
 #include <WebCore/SubtreeScrollbarChangesState.h>

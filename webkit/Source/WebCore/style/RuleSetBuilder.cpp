@@ -523,17 +523,17 @@ void RuleSetBuilder::addMutatingRulesToResolver()
 
         auto& rule = collectedRule.rule;
         if (RefPtr styleRuleFontFace = dynamicDowncast<StyleRuleFontFace>(rule.get())) {
-            protect(document->fontSelector())->addFontFaceRule(*styleRuleFontFace, false);
+            protect(downcast<CSSFontSelector>(document->fontSelector()))->addFontFaceRule(*styleRuleFontFace, false);
             resolver->invalidateMatchedDeclarationsCache();
             continue;
         }
         if (RefPtr styleRuleFontPaletteValues = dynamicDowncast<StyleRuleFontPaletteValues>(rule.get())) {
-            protect(document->fontSelector())->addFontPaletteValuesRule(*styleRuleFontPaletteValues);
+            protect(downcast<CSSFontSelector>(document->fontSelector()))->addFontPaletteValuesRule(*styleRuleFontPaletteValues);
             resolver->invalidateMatchedDeclarationsCache();
             continue;
         }
         if (RefPtr styleRuleFontFeatureValues = dynamicDowncast<StyleRuleFontFeatureValues>(rule.get())) {
-            protect(document->fontSelector())->addFontFeatureValuesRule(*styleRuleFontFeatureValues);
+            protect(downcast<CSSFontSelector>(document->fontSelector()))->addFontFeatureValuesRule(*styleRuleFontFeatureValues);
             resolver->invalidateMatchedDeclarationsCache();
             continue;
         }

@@ -42,7 +42,7 @@
 #include "Image.h"
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
-#include "RenderImage.h"
+#include "RendererHandle.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "TreeScopeInlines.h"
@@ -216,8 +216,8 @@ void ensureSpatialControls(HTMLImageElement& imageElement)
 #endif
         bottomLabelText->insertBefore(glyphSpan, protect(bottomLabelText->firstChild()));
 
-        if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(element->renderer()))
-            renderImage->setHasShadowControls(true);
+        if (auto* handle = element->rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::ImageShadowControlsAdded);
     });
 }
 
@@ -289,12 +289,8 @@ void destroySpatialImageControls(HTMLElement& element)
         if (RefPtr element = shadowRoot->getElementById(spatialImageControlsElementIdentifier()))
             element->remove();
 
-        auto* renderObject = protectedElement->renderer();
-        if (!renderObject)
-            return;
-
-        if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(*renderObject))
-            renderImage->setHasShadowControls(false);
+        if (auto* handle = protectedElement->rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::ImageShadowControlsRemoved);
     });
 }
 

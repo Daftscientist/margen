@@ -7,9 +7,10 @@
 // existingAXObjectCache(), axObjectCache(), loader(), localMainFrame(), the LocalFrame*
 // constructor) are defined here too. The include list is Document.cpp's original one.
 #include "config.h"
+#include "Document.h"
+
 #include "DeviceMotionController.h"
 #include "DeviceOrientationController.h"
-#include "Document.h"
 
 #include "DocumentEditingController.h"
 #include "FrameDestructionObserverInlines.h"
@@ -64,6 +65,8 @@
 #include "DocumentFragment.h"
 #include "DocumentFullscreen.h"
 #include "DocumentInlines.h"
+#include "RenderDocumentExtension.h"
+#include "StyleDocumentExtension.h"
 #include "DocumentLoader.h"
 #include "DocumentMarkerController.h"
 #include "DocumentQuirks.h"
@@ -129,6 +132,7 @@
 #include "HTTPHeaderNames.h"
 #include "HTTPParsers.h"
 #include "HashChangeEvent.h"
+#include <WebCore/StyleAnchorSessionAdapter.h>
 #include <WebCore/HighlightRegistry.h>
 #include "HitTestResult.h"
 #include "ImageLoader.h"
@@ -144,6 +148,7 @@
 #include "LoaderStrategy.h"
 #include "LocalDOMWindow.h"
 #include "LocalFrame.h"
+#include "LocalFrameInlines.h"
 #include "LocalFrameLoaderClient.h"
 #include "LocalFrameView.h"
 #include "LocalFrameViewLayoutContext.h"
@@ -724,13 +729,13 @@ void Document::didBecomeCurrentDocumentInFrame()
     // be out of sync if the DOM suspension state changed while the document was not in the frame (possibly in the
     // back/forward cache, or simply newly created).
     if (frame()->activeDOMObjectsAndAnimationsSuspended()) {
-        if (m_timelinesController)
-            m_timelinesController->suspendAnimations();
+        if (CheckedPtr controller = timelinesController())
+            controller->suspendAnimations();
         suspendScheduledTasks(ReasonForSuspension::PageWillBeSuspended);
     } else {
         resumeScheduledTasks(ReasonForSuspension::PageWillBeSuspended);
-        if (m_timelinesController)
-            m_timelinesController->resumeAnimations();
+        if (CheckedPtr controller = timelinesController())
+            controller->resumeAnimations();
     }
 
     if (isTopDocument() && m_quirks)
@@ -796,8 +801,10 @@ void Document::willBeRemovedFromFrame()
     if (!m_wheelEventTargets.isEmptyIgnoringNullReferences() && parentDocument())
         protect(parentDocument())->didRemoveEventTargetNode(*this);
 
-    if (RefPtr mediaQueryMatcher = m_mediaQueryMatcher)
-        mediaQueryMatcher->documentDestroyed();
+    if (auto* style = static_cast<StyleDocumentExtension*>(extension(DocumentExtensionSlot::Style))) {
+        if (RefPtr mediaQueryMatcher = style->mediaQueryMatcher)
+            mediaQueryMatcher->documentDestroyed();
+    }
 
 #if ENABLE(WIRELESS_PLAYBACK_TARGET)
     if (!m_idToClientMap.isEmpty() && page()) {
@@ -975,7 +982,7 @@ void Document::implicitClose()
     m_processingLoadEvent = false;
 
     if (RefPtr fontSelector = fontSelectorIfExists()) {
-        if (RefPtr fontFaceSet = fontSelector->fontFaceSetIfExists())
+        if (RefPtr fontFaceSet = downcast<CSSFontSelector>(*fontSelector).fontFaceSetIfExists())
             fontFaceSet->documentDidFinishLoading();
     }
 
@@ -1233,7 +1240,7 @@ void Document::suspend(ReasonForSuspension reason)
     for (Ref element : m_documentSuspensionCallbackElements)
         element->prepareForDocumentSuspension();
 
-    if (auto viewTransition = m_activeViewTransition)
+    if (RefPtr viewTransition = activeViewTransition())
         viewTransition->skipTransition();
 
     if (RefPtr page = this->page())
@@ -1278,8 +1285,8 @@ void Document::resume(ReasonForSuspension reason)
 
     ASSERT(hasFrame());
 
-    if (m_timelinesController)
-        m_timelinesController->resumeAnimations();
+    if (CheckedPtr controller = timelinesController())
+        controller->resumeAnimations();
 
     resumeScheduledTasks(reason);
 
@@ -1535,14 +1542,18 @@ void Document::updateResizeObservations(Page& page)
         return;
     }
 
-    if (m_renderView) {
+    if (renderView()) {
         // Per spec, this is recorded when ResizeObserver events are determined and delivered.
         // See https://drafts.csswg.org/css-anchor-position-1/#last-successful-position-option.
-        auto lastSuccessfulPositionOptionMap = Style::AnchorPositionEvaluator::recordLastSuccessfulPositionOptions(m_renderView->positionTryBoxes());
+        auto lastSuccessfulPositionOptionMap = StyleCompose::StyleAnchorSessionAdapter::recordLastSuccessfulPositionOptions(renderView()->positionTryBoxes());
         styleScope().setLastSuccessfulPositionOptionIndexMap(WTF::move(lastSuccessfulPositionOptionMap));
     }
 
-    if (!hasResizeObservers() && !m_resizeObserverForContainIntrinsicSize && !m_contentVisibilityDocumentState)
+    auto existingContentVisibilityState = [&]() -> ContentVisibilityDocumentState* {
+        auto* render = static_cast<RenderDocumentExtension*>(extension(DocumentExtensionSlot::Render));
+        return render ? render->contentVisibilityDocumentState.get() : nullptr;
+    };
+    if (!hasResizeObservers() && !m_resizeObserverForContainIntrinsicSize && !existingContentVisibilityState())
         return;
 
     size_t resizeObserverDepth = 0;
@@ -1551,7 +1562,7 @@ void Document::updateResizeObservations(Page& page)
         // and it could change other frame in deliverResizeObservations().
         page.layoutIfNeeded();
         // If we have determined a change because of visibility we need to get up-to-date layout before reporting any values to resize observers.
-        if (m_contentVisibilityDocumentState && m_contentVisibilityDocumentState->determineInitialVisibleContentVisibility() == HadInitialVisibleContentVisibilityDetermination::Yes)
+        if (auto* state = existingContentVisibilityState(); state && state->determineInitialVisibleContentVisibility() == HadInitialVisibleContentVisibilityDetermination::Yes)
             continue;
 
         // Start check resize observers;

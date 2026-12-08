@@ -41,14 +41,8 @@
 #include "Settings.h"
 #include "SystemFontDatabase.h"
 #include <wtf/StdLibExtras.h>
-#include <wtf/TZoneMallocInlines.h>
-
-#if ENABLE(MEDIA_STREAM)
-#endif
 
 namespace WebCore {
-
-WTF_MAKE_TZONE_ALLOCATED_IMPL(SettingsBase);
 
 static void invalidateAfterGenericFamilyChange(Page* page)
 {
@@ -69,44 +63,11 @@ SettingsBase::SettingsBase(Page* page)
 
 SettingsBase::~SettingsBase() = default;
 
-#if !PLATFORM(COCOA)
-
-void SettingsBase::initializeDefaultFontFamilies()
-{
-    // Other platforms can set up fonts from a client, but on Mac, we want it in WebCore to share code between WebKit1 and WebKit2.
-}
-
-#if ENABLE(MEDIA_SOURCE)
-bool SettingsBase::platformDefaultMediaSourceEnabled()
-{
-    return true;
-}
-
-uint64_t SettingsBase::defaultMaximumSourceBufferSize()
-{
-    // Allow SourceBuffers to store up to 304MB each, enough for approximately five minutes
-    // of 1080p video and stereo audio.
-    return 318767104;
-}
-#endif
-
-#endif
-
-const String& SettingsBase::standardFontFamily(UScriptCode script) const
-{
-    return fontGenericFamilies().standardFontFamily(script);
-}
-
 void SettingsBase::setStandardFontFamily(const String& family, UScriptCode script)
 {
     bool changes = fontGenericFamilies().setStandardFontFamily(family, script);
     if (changes)
         invalidateAfterGenericFamilyChange(protect(m_page).get());
-}
-
-const String& SettingsBase::fixedFontFamily(UScriptCode script) const
-{
-    return fontGenericFamilies().fixedFontFamily(script);
 }
 
 void SettingsBase::setFixedFontFamily(const String& family, UScriptCode script)
@@ -116,21 +77,11 @@ void SettingsBase::setFixedFontFamily(const String& family, UScriptCode script)
         invalidateAfterGenericFamilyChange(protect(m_page).get());
 }
 
-const String& SettingsBase::serifFontFamily(UScriptCode script) const
-{
-    return fontGenericFamilies().serifFontFamily(script);
-}
-
 void SettingsBase::setSerifFontFamily(const String& family, UScriptCode script)
 {
     bool changes = fontGenericFamilies().setSerifFontFamily(family, script);
     if (changes)
         invalidateAfterGenericFamilyChange(protect(m_page).get());
-}
-
-const String& SettingsBase::sansSerifFontFamily(UScriptCode script) const
-{
-    return fontGenericFamilies().sansSerifFontFamily(script);
 }
 
 void SettingsBase::setSansSerifFontFamily(const String& family, UScriptCode script)
@@ -140,21 +91,11 @@ void SettingsBase::setSansSerifFontFamily(const String& family, UScriptCode scri
         invalidateAfterGenericFamilyChange(protect(m_page).get());
 }
 
-const String& SettingsBase::cursiveFontFamily(UScriptCode script) const
-{
-    return fontGenericFamilies().cursiveFontFamily(script);
-}
-
 void SettingsBase::setCursiveFontFamily(const String& family, UScriptCode script)
 {
     bool changes = fontGenericFamilies().setCursiveFontFamily(family, script);
     if (changes)
         invalidateAfterGenericFamilyChange(protect(m_page).get());
-}
-
-const String& SettingsBase::fantasyFontFamily(UScriptCode script) const
-{
-    return fontGenericFamilies().fantasyFontFamily(script);
 }
 
 void SettingsBase::setFantasyFontFamily(const String& family, UScriptCode script)
@@ -164,11 +105,6 @@ void SettingsBase::setFantasyFontFamily(const String& family, UScriptCode script
         invalidateAfterGenericFamilyChange(protect(m_page).get());
 }
 
-const String& SettingsBase::pictographFontFamily(UScriptCode script) const
-{
-    return fontGenericFamilies().pictographFontFamily(script);
-}
-
 void SettingsBase::setPictographFontFamily(const String& family, UScriptCode script)
 {
     bool changes = fontGenericFamilies().setPictographFontFamily(family, script);
@@ -176,119 +112,11 @@ void SettingsBase::setPictographFontFamily(const String& family, UScriptCode scr
         invalidateAfterGenericFamilyChange(protect(m_page).get());
 }
 
-const String& SettingsBase::mathFontFamily(UScriptCode script) const
-{
-    return fontGenericFamilies().mathFontFamily(script);
-}
-
 void SettingsBase::setMathFontFamily(const String& family, UScriptCode script)
 {
     bool changes = fontGenericFamilies().setMathFontFamily(family, script);
     if (changes)
         invalidateAfterGenericFamilyChange(protect(m_page).get());
-}
-
-void SettingsBase::setMediaContentTypesRequiringHardwareSupport(const String& contentTypes)
-{
-    m_mediaContentTypesRequiringHardwareSupport.shrink(0);
-    for (auto type : StringView(contentTypes).split(':'))
-        m_mediaContentTypesRequiringHardwareSupport.append(ContentType { type.toString() });
-}
-
-void SettingsBase::setMediaContentTypesRequiringHardwareSupport(const Vector<ContentType>& contentTypes)
-{
-    m_mediaContentTypesRequiringHardwareSupport = contentTypes;
-}
-
-void SettingsBase::setAllowedMediaContainerTypes(const String& types)
-{
-    if (types.isNull()) {
-        m_allowedMediaContainerTypes = std::nullopt;
-        return;
-    }
-
-    Vector<String> newTypes;
-    for (auto type : StringView(types).split(','))
-        newTypes.append(type.toString());
-
-    m_allowedMediaContainerTypes = WTF::move(newTypes);
-}
-
-void SettingsBase::setAllowedMediaCodecTypes(const String& types)
-{
-    if (types.isNull()) {
-        m_allowedMediaCodecTypes = std::nullopt;
-        return;
-    }
-
-    Vector<String> newTypes;
-    for (auto type : StringView(types).split(','))
-        newTypes.append(type.toString());
-
-    m_allowedMediaCodecTypes = WTF::move(newTypes);
-}
-
-void SettingsBase::setAllowedMediaVideoCodecIDs(const String& types)
-{
-    if (types.isNull()) {
-        m_allowedMediaVideoCodecIDs = std::nullopt;
-        return;
-    }
-
-    Vector<FourCC> newTypes;
-    for (auto type : StringView(types).split(',')) {
-        if (auto fourCC = FourCC::fromString(type))
-            newTypes.append(WTF::move(*fourCC));
-    }
-
-    m_allowedMediaVideoCodecIDs = WTF::move(newTypes);
-}
-
-void SettingsBase::setAllowedMediaAudioCodecIDs(const String& types)
-{
-    if (types.isNull()) {
-        m_allowedMediaAudioCodecIDs = std::nullopt;
-        return;
-    }
-
-    Vector<FourCC> newTypes;
-    for (auto type : StringView(types).split(',')) {
-        if (auto fourCC = FourCC::fromString(type))
-            newTypes.append(WTF::move(*fourCC));
-    }
-
-    m_allowedMediaAudioCodecIDs = WTF::move(newTypes);
-}
-
-void SettingsBase::setAllowedMediaCaptionFormatTypes(const String& types)
-{
-    if (types.isNull()) {
-        m_allowedMediaCaptionFormatTypes = std::nullopt;
-        return;
-    }
-
-    Vector<FourCC> newTypes;
-    for (auto type : StringView(types).split(',')) {
-        if (auto fourCC = FourCC::fromString(type))
-            newTypes.append(WTF::move(*fourCC));
-    }
-
-    m_allowedMediaCaptionFormatTypes = WTF::move(newTypes);
-}
-
-void SettingsBase::resetToConsistentState()
-{
-    setAllowedMediaContainerTypes(std::nullopt);
-    setAllowedMediaCodecTypes(std::nullopt);
-    setAllowedMediaVideoCodecIDs(std::nullopt);
-    setAllowedMediaAudioCodecIDs(std::nullopt);
-    setAllowedMediaCaptionFormatTypes(std::nullopt);
-
-#if ENABLE(TEXT_AUTOSIZING)
-    m_oneLineTextMultiplierCoefficient = defaultOneLineTextMultiplierCoefficient;
-    m_multiLineTextMultiplierCoefficient = defaultMultiLineTextMultiplierCoefficient;
-    m_maxTextAutosizingScaleIncrease = defaultMaxTextAutosizingScaleIncrease;
-#endif
 }
 
 // MARK - onChange handlers

@@ -39,7 +39,7 @@
 #include "InputTypeNames.h"
 #include "LocalizedStrings.h"
 #include "MIMETypeRegistry.h"
-#include "RenderFileUploadControl.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
@@ -180,13 +180,6 @@ void FileInputType::showPicker()
 bool FileInputType::allowsShowPickerAcrossFrames()
 {
     return true;
-}
-
-RenderPtr<RenderElement> FileInputType::createInputRenderer(Style::ComputedStyle&& style)
-{
-    ASSERT(element());
-    // FIXME: https://github.com/llvm/llvm-project/pull/142471 Moving style is not unsafe.
-    SUPPRESS_UNCOUNTED_ARG return createRenderer<RenderFileUploadControl>(*protect(element()), WTF::move(style));
 }
 
 bool FileInputType::canSetStringValue() const
@@ -365,7 +358,7 @@ void FileInputType::setFiles(RefPtr<FileList>&& files, RequestIcon shouldRequest
     if (shouldRequestIcon == RequestIcon::Yes)
         requestIcon(protect(this->files())->paths());
 
-    if (CheckedPtr renderer = element->renderer())
+    if (auto* renderer = element->rendererHandle())
         renderer->repaint();
 
     if (wasSetByJavaScript == WasSetByJavaScript::Yes)
@@ -458,7 +451,7 @@ void FileInputType::iconLoaded(RefPtr<Icon>&& icon)
 
     m_icon = WTF::move(icon);
     ASSERT(element());
-    if (CheckedPtr renderer = element()->renderer())
+    if (auto* renderer = element()->rendererHandle())
         renderer->repaint();
 }
 

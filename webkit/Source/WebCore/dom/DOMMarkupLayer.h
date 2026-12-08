@@ -29,6 +29,8 @@ public:
     virtual Ref<DocumentParser> createHTMLParser(HTMLDocument&, OptionSet<ParserContentPolicy>) = 0;
     virtual Ref<DocumentParser> createTextParser(HTMLDocument&) = 0;
     // XMLDocumentParser::supportsXMLVersion (Document::setXMLVersion).
+    virtual bool tryFastParsingHTMLFragment(StringView source, Document& document, ContainerNode& container, Element& context, OptionSet<ParserContentPolicy> policy) = 0;
+    virtual unsigned maxCachedSetInnerHTMLStringSize() = 0;
     virtual bool supportsXMLVersion(const String&) = 0;
 
     // DocumentFragment::parseHTML / parseXML.

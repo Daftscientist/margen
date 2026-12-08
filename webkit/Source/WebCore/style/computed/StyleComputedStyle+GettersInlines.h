@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <WebCore/Element.h>
 #include <WebCore/FlowMode.h>
 #include <WebCore/StyleComputedStyle.h>
 
@@ -542,4 +543,12 @@ inline const Style::GridTemplateList& ComputedStyle::gridTemplateList(Style::Gri
 }
 
 } // namespace Style
+
+// G3 N1: declared in dom/Element.h; defined here, with the computed style it reads, so that Element.h and ElementInlines.h
+// need no style header (all callers are in rendering and style).
+inline bool isInTopLayerOrBackdrop(const Style::ComputedStyle& style, const Element* element)
+{
+    return (element && element->isInTopLayer()) || pseudoElementType(style) == PseudoElementType::Backdrop;
+}
+
 } // namespace WebCore

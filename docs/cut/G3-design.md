@@ -493,3 +493,212 @@ These duplicates remain only until their owning G3 package switches the lower ca
 - **G7:** move `registerAnimationLayer()`'s bootstrap caller from `registerEngineDOMLayers()` in Page::Page to MargenComposition.cpp as planned. Registration remains one named function.
 
 - **Exact page/view-transition sites (lead, from the PR #29 re-review):** `dom/ViewTransition.cpp:649` (`protect(document())->timeline()`; owner D2, or D1 if `Document::timeline()` forwards to the extension); `page/Page.cpp:2583, 3172, 3193, 3561` and `page/LocalFrame.cpp:584, 874` (`timelinesController()`; owner D1). After D1 moves the storage, each must read the extension's timeline/controller, never a second copy.
+
+## N1 deviations
+
+Recorded by G3 N1 (branch `g3-n1`, 2026-12-02, base `fcb5bed1`).
+
+### What moved where
+
+- **C1.** `Element`, `CustomStateSet` and `ElementTextDirection` use the dom RAII scopes of `dom/StyleChangeInvalidation.h` (30 call sites); `Attr.cpp` dropped an unused invalidation include.
+- **CSSOM View.** `offset*`, `client*`, `scroll*`, `currentCSSZoom`, `getBoundingClientRect`, `getClientRects`, `boundsInRootViewSpace`, `boundingBoxInRootViewCoordinates`, `absoluteEventBounds`, `screenRect`, `scrollIntoView` (both forms), `scrollIntoViewIfNeeded`, `scrollIntoViewIfNotVisible` and the box part of `scrollTo` keep their `updateLayout*` calls and forward to `DocumentLayoutQueries`. The bodies live in `rendering/RenderDOMServices.cpp` (IR copied most of them; N1 added the scroll, root-view and screen bodies and deleted the dom copies). `Element::boundingAbsoluteRectWithoutLayout()` is gone (nothing in dom called it); its body is a file-static function of `RenderDOMServices.cpp`.
+- **SVG.** `synchronizeAttribute`/`synchronizeAllAttributes` call the `synchronizeLazyAttribute`/`synchronizeAllLazyAttributes` virtuals that SV declared (`const_cast` at the const callers). The four `elementWithSVGLayoutBox` sites left `Element.cpp` with the geometry bodies; their copies in `RenderDOMServices.cpp` now ask `svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry)` instead of downcasting. `isNonceable` and `absoluteLinkURL` test the SVG tag by node flag and local name (`hasSVGTagName`), `nonce` and `lang` use `isHTMLElement() || isSVGElement()`.
+- **Style.** `needsStyleInvalidation` reads `DOMStyleLayer::styleSheetsForNode(*this).usesHasPseudoClass()`; `resolveComputedStyle` and `resolvePseudoElementStyle` forward to `DOMStyleLayer`, whose implementation (`StyleDOMServices`, friend of `Element`) is the moved body. The facts replace every style-field read (`hasFocusableStyle`, `hasDisplayContents`/`hasDisplayNone`, `checkVisibility`, `setActive`, `setHovered`, `renderOrDisplayContentsStyle`). `ElementRareData::m_computedStyle` and `m_displayContentsOrNoneStyle` are `ComputedStyleHandle`; the setters keep a `std::unique_ptr<Style::ComputedStyle>&&` overload so that the style layer does not change.
+- **Renderer.** Every renderer member call goes through `RendererHandle` (`repaint`, `computedStyle`, `isContentSkipped`, `mayRepaintInsideViewport`, `elementStateDidChange(TopLayerWillChange/DidChange)`); the handle comes from `DOMRenderLayer::rendererHandle(const Node&)`. `Element.cpp` keeps only `renderer()` null tests.
+- **Animation.** The 22 animation members of `Element` (`keyframeEffectStack`, `animations`, transitions, `lastStyleChangeEventStyle`, ...) are defined in `animation/ElementAnimationAccessors.cpp` over `ElementRareData`'s `ElementExtensionSlot::Animation` (`ElementAnimationExtension`, created by `DOMAnimationLayer::createElementExtension`). `Element::getAnimations` forwards to the layer; `removedFromAncestor`, `PseudoElement::clearHostElement` and `removeFromTopLayer` use `elementWasRemoved` and `cancelBackdropAnimations`.
+- **Renderer creation.** `Element::rendererKind()` (default `Generic`) and `Element::customStyleKind()` (default `None`) are new virtuals; the factory's `switch` uses `element.rendererKind()` (the transitional classifier is deleted). `Element::createElementRenderer` and `PseudoElement::rendererIsNeeded` are defined in `rendering/updating/ElementRendererFactory+Element.cpp`, with `Element::storeDisplayContentsOrNoneStyle` (a by-value `unique_ptr<ComputedStyle>`) and `RenderElement::elementStateDidChange` (the top-layer notifications).
+
+### Deviations from the brief
+
+1. **`Element::rendererIsNeeded` stays in dom.** Its body is `display().doesGenerateBox()`, a fact (design 1.3: "dom decision over style facts"); moving it would only add a vtable seam. `isReplaced` is an inline `return false`. `PseudoElement::rendererIsNeeded` moved (it reads the keyframe effect stack and a style helper).
+2. **`Element::resolveCustomStyle`'s default is defined in `style/ElementStyleMembers.cpp`**, with `styleResolver()` and `resolveStyle()` (nothing in dom calls them): `std::optional<Style::UnadjustedStyle>` needs the complete style type, so the definition cannot stay in dom. It is a virtual, so `vtable for Element` refers to the style TU until Z removes the virtual (H1, H2 and SV move their overrides into the custom-style table first).
+3. **Animation resolver.** `ElementAnimationExtension::setResolver` is not installed by `registerAnimationLayer()`: `g3_an_plumbing` installs its own resolver, and the AN fallback (`element.keyframeEffectStack({})`) now reads the same slot, so the result is identical either way. Z installs the production resolver and deletes the fallback. (See the PR for the plumbing changes N1 made.)
+4. **`ElementAnimationRareData` memory report** (`DUMP_NODE_STATISTICS`) tests the slot instead of the map: the slot is created in the same call that adds the first map entry.
+5. **Data headers moved into dom** (`git mv`, basename includes unchanged): `rendering/ScrollRectToVisibleOptions.h`, `rendering/HitTestRequest.h`, `rendering/HitTestSource.h`, `rendering/RenderPtr.h` (all pure data; `Element.h` names them in declarations). The page/ data headers `Element.h` still reaches (`ScrollBehavior.h`, `FocusDirection.h`, `scrolling/ScrollingNodeID.h`) are G2 Z's (G1-data-headers.md); `style/PseudoElementIdentifier.h` and `rendering/style/RenderStyleConstants.h` are G2 R's; `animation/CompositeOperation.h` is G6 P2's; `style/StyleValidity.h` is N2's (through `Node.h`).
+6. **`Element.h` includes no new header.** `rendererKind()` and `customStyleKind()` are declared out of line over the opaque enums `ElementRendererKind` and `CustomStyleKind` (each overrider includes the enum header it returns): every header added to `Element.h` is one more forbidden header for each of the 147 cssmodel files that reach it, and the G2 include report counts it (three small headers were +441 file/header pairs).
+7. **`isInTopLayerOrBackdrop`** is declared in `Element.h` and defined at the end of `style/computed/StyleComputedStyle+GettersInlines.h` (its callers are in rendering and style), so `ElementInlines.h` includes no style header.
+
+### P0b operations (all declared exactly once; null implementation in `DOMLayerRegistry.cpp`)
+
+`DOMRenderLayer::rendererHandle`, `suspendWidgetHierarchyUpdates`/`resumeWidgetHierarchyUpdates` (with `dom/WidgetHierarchyUpdatesScope.h`, the dom RAII that N2 and D1 use for their `WidgetHierarchyUpdatesSuspensionScope` sites; `RenderWidget.h` gained the two static operations); `RendererHandle::mayRepaintInsideViewport` (named differently from `RenderElement::mayCauseRepaintInsideViewport`, which it would otherwise override); `FormControlTheme::supportsHover`; `DocumentLayoutQueries::scrollIntoViewWithOptions`, `scrollIntoViewAligned`, `scrollIntoViewIfNeeded`, `scrollIntoViewIfNotVisible`, `scrollBoxTo`, `innerTextOfContents` (the `plainText` call of `Element::innerText`; ED moves its body above render), `boundsInRootViewSpace`, `screenRect`; `DOMStyleLayer::styleSheetsForNode`, `resolveComputedStyle`, `resolvePseudoElementStyle` (`Element::ResolveComputedStyleMode` is now a namespace-scope enum in `Element.h`; `DOMStyleLayer.h` declares it opaque); `ComputedStyleFacts::pseudoElementStyle`; `StyleInvalidationClient::invalidateShadowParts` (free function `invalidateShadowParts` in `StyleChangeInvalidation.h`); `ElementNamespaceProvider::childShouldCreateRendererUnderForeignParent`; `DocumentHost::hasEverSetVisibilityAdjustment`.
+
+### N1: transitional paths left (D15)
+
+- `Element::createElementRenderer` (virtual; the factory's Generic and per-kind cases call it) and `Element::resolveCustomStyle` (virtual; the table falls back to it): both removed by Z after H1, H2, H3, SV and SV2 override `rendererKind()`/`customStyleKind()` and move their bodies.
+- `friend class RenderDOMServices` and `friend class StyleDOMServices` in `Element.h`: the moved scroll and style-resolution bodies use private members; they stay while those bodies live in the layers.
+- `DOMRenderLayer::rendererHandle`, `DOMStyleLayer::styleSheetsForNode`: N2 replaces them with `Node::rendererHandle()` and `TreeScope::styleSheets()` when it changes `Node::m_renderer` and `TreeScope`.
+- The element resolver of the animation layer (deviation 3).
+- `Document` members that `Element.cpp` still calls and D1 forwards to the update driver: `updateLayout*`, `updateStyleIfNeeded`, `styleScope()`.
+
+### N1: evidence
+
+`scripts/g3-gate.sh --report-only` (base `fcb5bed1` -> N1): domtree 836 -> 706 seams (C1 209 -> 169, C2 56 -> 39, C3 173 -> 144, C4 203 -> 176, C6 22 -> 20, C8 100 -> 96, C9 17 -> 6), markdom 854 -> 724, svgdom 163 -> 163. Seams whose source symbol is `Element::*`, `PseudoElement::*`, `ElementRareData::*`, `Attr::*`, `CustomStateSet::*` or `ElementTextDirection::*`: 100 -> 3 (0 in `dom/Element.cpp`, which had 99 and no longer appears in the by-source table). The three are `Element::createElementRenderer` (defined in the render TU, reached through `vtable for Element`) and `Element::styleResolver`/`Element::resolveStyle` (defined in the style TU, reached only through `SVGElement::resolveCustomStyle`): the gate attributes a seam to the symbol's owner name, so a body relocated to an upper TU is still an `Element::` source while something in the closure references it. The first two disappear with Z's removal of the virtual; the SVG path disappears when SV moves `resolveCustomStyle` into the table.
+`g3-dom-includes.py --report-only` over the six N1 manifest files: 634 -> 158 file/header violations (362 -> 81 distinct headers). What is left comes through headers of other packages (`ContainerNodeInlines.h`, `NodeInlines.h`, `Document.h`, `TreeScope.h`: N2, D1) and the data headers of deviation 5.
+
+## N2 deviations
+
+Recorded by G3 N2 (branch `g3-n2`, 2026-12-02, base `269084c8`).
+
+### What moved where
+
+- **C1.** `ContainerNode` (4 sites) and `CharacterData` (2 sites) use the dom `ChildChangeInvalidation` of `dom/StyleChangeInvalidation.h`; the 7 `WidgetHierarchyUpdatesSuspensionScope` sites of `ContainerNode` use the dom `WidgetHierarchyUpdatesScope`.
+- **Renderer.** `Node::m_renderer` is a `RendererHandle*`; `Node::rendererHandle()` is the new inline read. `renderStyle()` (`NodeRenderStyle.h`, which now includes only `Node.h` and `RendererHandle.h`) reads `computedStyle()` through the handle. `Node::absoluteBoundingRect` forwards to `DocumentLayoutQueries::absoluteBoundingRect`, `convertToPage`/`convertFromPage` to `localToAbsolute`/`absoluteToLocal` (the node's own-renderer check stays in dom). The eight teardown sites of `ContainerNode`, `Node::setManuallyAssignedSlot` and `SlotAssignment` call `DOMRenderLayer::tearDownRenderer(s)*`. `Text::createTextRenderer` stays a member of `Text` and is defined in the new `rendering/updating/ElementRendererFactory+Text.cpp` (`@no-unify`).
+- **Facts.** `computeEditabilityFromComputedStyle` reads `isUsedUserSelectAll` and the three `isUsedUserModify*` facts; `canStartSelection` reads `isUserDragElement` and `isUsedUserSelectNone`. `willRespondToMouseClickEvents` takes its style pointer unchanged (it reads no field itself).
+- **TreeScope.** The SVG resources map is the SVG tree-scope extension: `TreeScope::extension(slot)` / `ensureExtension(slot)` (created by `ElementNamespaceProvider::createTreeScopeExtension`), the 11 `TreeScope::*SVGResource*` members and `SVGResourcesMap` are gone, and their 41 call sites in 13 svg/rendering files use `svgTreeScopeExtension(treeScope)` (new inline in `svg/SVGDOMNamespace.h`, which keeps the lazy creation of the old `svgResourcesMap()`). `nodeFromPoint` and `elementsFromPoint` forward to `DocumentLayoutQueries` (the early `hasLivingRenderTree()` return of `elementFromPoint` stays); `TreeScope::styleSheets()` returns the shadow root's collection or `DOMStyleLayer::documentStyleSheets`.
+- **ShadowRoot.** Owns `std::unique_ptr<TreeScopeStyleSheets>` created by `DOMStyleLayer::createShadowRootStyleSheets` (accessor `styleSheetCollection()`; `ShadowRoot::styleSheets()` is the DOM `StyleSheetList` and keeps its name). `ShadowRoot::styleScope()` stays for the style layer's callers as an inline declared in `ShadowRoot.h` and defined in `style/StyleScope.h` (G1 D10 technique; `static_cast<Style::Scope&>`). `ShadowRoot::getAnimations()` is defined in `animation/ElementAnimationAccessors.cpp` over `DOMAnimationLayer::getAnimations(ShadowRoot&)` (its return type needs the complete animation types). The `m_styleScope->document() == &newDocument` assert of `moveShadowRootToNewDocument` is dropped: it checked `Style::Scope`'s constructor.
+- **Events.** `EventPath::eventTargetRespectingTargetRules` asks `Element::eventRetargetingHost()` (node flag first, so non-SVG nodes skip the virtual call); `ContainerNode::rebuildSVGExtensionsElementsIfNecessary` keeps its two guards (document has an SVG extension, shadow host is not a `<use>`: tested by `elementName() == ElementNames::SVG::use`) and calls `ElementNamespaceProvider::rebuildElements`. `Node::removedLastRef` calls `detachAllLazyProperties()` for SVG nodes. `MouseRelatedEvent` no longer names `LocalFrameViewBase`: the window conversions are `EventView` operations (`DOMWindow` implements them over its frame view; `eventFrameView()` is removed), the target-relative offset and layer location are `DocumentLayoutQueries::mouseEventRelativeLocation`. `Range::getClientRects` and `Range::boundingClientRect` forward to `clientRects(const Range&)` and `boundingClientRect(const SimpleRange&)`.
+- **Data header.** `style/StyleValidity.h` (three enums, no includes; `Node.h` names `Style::Validity`) moved to `dom/` with a decision row in `G1-data-headers.md`.
+
+### Deviations from the brief
+
+1. **The accessor definitions stay in dom** (the lead's ordering note): about 50 dom/html files outside N2 (D1, D2, H1-H3, ED) still call `renderer()`, `renderBox()` or `renderBoxModelObject()` without a render include, so moving the definitions would fail `-Werror=undefined-inline` in files this package does not own. `Node::renderer()` stays inline in `Node.h` and converts the handle back with a `reinterpret_cast<RenderObject*>`: that is the same address because `RenderObject` derives from `RenderObjectHandle : RendererHandle` as its first, primary base (single polymorphic chain, offset 0 in the Itanium ABI); `Node::setRenderer` asserts it and `margen_g1_plumbing` (`checkNodeLayer`) checks it on the renderers of an element, a text node and the document. `renderBox()` and `renderBoxModelObject()` stay in `NodeInlines.h` and `ContainerNode::renderer()` in `ContainerNodeInlines.h`, so these two headers keep `RenderBox.h` and `RenderElement.h`. `Node.h` and `ContainerNode.h` include no upper header.
+2. **`EventDispatcher.cpp` keeps `LocalFrameViewBase.h`**: `RefPtr protectedView { document->frameView() }` keeps the view alive across dispatch, and `Document::frameView()` belongs to D1 (a view-retaining interface is D1's design, with the layout-context couplings of C6).
+3. **`MouseRelatedEvent.h` changed** (not in the package list): its three private-in-practice static helpers took `LocalFrameViewBase*`; they take `EventView*` now (no other user).
+4. **Three files outside the package list changed for compilation or for the switched callers**: `editing/ReplaceSelectionCommand.cpp` (one include: it relied on `NodeRenderStyle.h` for `RenderObjectStyle.h`), `page/DOMWindow.{h,cpp}` (the `EventView` implementation), and the 13 svg/rendering files of the tree-scope callers (SV's brief gave N2 these call sites).
+5. **No header is added to `TreeScope.h`'s closure**: the first version included `DocumentExtension.h` and raised the G2 include count by 144 pairs and one header (every css model file reaches `TreeScope.h`); `TreeScope.h` forward-declares `TreeScopeExtension` and `TreeScopeExtensionSlot` and sizes the array as `1`, checked by a `static_assert` in `TreeScope.cpp`.
+6. **Dead branches**: the `ENABLE(PAN_SCROLLING)` and iOS touch branches of `Node::defaultEventHandler` still name `RenderBox`; neither is compiled in Margen, so they carry no seam and no include, and they are left as they are.
+
+### N2: P0b operations (declared once; null implementation in `DOMLayerRegistry.cpp`)
+
+`ElementNamespaceProvider::rebuildElements(Document&)` (SVG provider implements it); `DocumentLayoutQueries::absoluteBoundingRect(Node&, bool*)`, `mouseEventRelativeLocation(Node&, ...)` (struct `MouseEventRelativeLocation`) and `boundingClientRect(const SimpleRange&)` (`RenderDOMServices` implements them with the bodies they replaced); `EventView::hasEventFrameView`, `windowToDocumentPoint`, `documentToClientPoint`, `documentToClientOffset`, `documentToAbsoluteScaleFactor`, `contentsToRootView` (`DOMWindow` implements them, no null object exists for `EventView`). Wiring commit: `Headers.cmake` (`dom/StyleValidity.h` replaces `style/StyleValidity.h`), `Sources.txt` (`rendering/updating/ElementRendererFactory+Text.cpp @no-unify`), `G3-domtree-sources.txt`, `G1-data-headers.md`.
+
+### N2: transitional paths left (D15)
+
+- The definitions of `Node::renderer()`, `renderBox()`, `renderBoxModelObject()` and `ContainerNode::renderer()` in dom (deviation 1); Z moves them to `rendering/NodeRendererInlines.h` (`toRenderer`) after D2, H1-H3 and ED switched their callers, and drops `RenderBox.h` and `RenderElement.h` from `NodeInlines.h` and `ContainerNodeInlines.h`.
+- `DOMRenderLayer::rendererHandle(const Node&)` and `DOMStyleLayer::styleSheetsForNode(const Node&)` (N1's operations): `Element.cpp` still uses them; replace them with `Node::rendererHandle()` and `node.treeScope().styleSheets()` and delete the operations.
+- `Document::svgExtensionsIfExists()` is still the guard of `rebuildSVGExtensionsElementsIfNecessary` (D1 moves the extension into its slot).
+- `Style::Scope::forNode` stays for the style layer; the dom/html callers (`HTMLLinkElement`, `HTMLStyleElement`, `InlineStyleSheetOwner`, ...) switch to `treeScope().styleSheets()` with D1/D3.
+- `EventDispatcher.cpp`'s `LocalFrameViewBase.h` (deviation 2).
+
+### N2: evidence
+
+`scripts/g3-gate.sh --report-only` (base `269084c8` -> N2): domtree 707 -> 637 seams (C1 169 -> 129, C2 39 -> 35, C3 143 -> 133, C4 178 -> 174, C6 20 -> 19, C8 96 -> 85), markdom 725 -> 639, svgdom 163 -> 163. Seams whose source symbol is in the N2 files: 65 -> 0 (`ContainerNode` 43, `MouseRelatedEvent` 5, `Node` 4, `CharacterData` 4, `ShadowRoot` 4, `EventDispatcher` 2, `EventPath` 2, `TreeScope` 1). `g3-dom-includes.py --report-only` over the 12 N2 `.cpp` files: 1306 -> 363 file/header violations (312 -> 94 distinct headers); what is left comes through `Document.h` (D1), `ContainerNodeInlines.h`/`NodeInlines.h` (deviation 1) and the page/loader data headers with owners. `g1-gate.sh --report-only`: 0 PAGE cuts, STOP 343/340/340/0, includes 0 violations (220 objects); `g2-gate.sh --report-only`: css 37 seams, resload 45 seams, includes `213/408 files; 16871 file/header violations; 336 distinct forbidden headers`, identical to the base. `check-quick.sh`: plumbing (G1 incl. the new `checkNodeLayer`, SV, IS, AN) PASS, ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
+
+
+## D2 deviations
+
+Recorded by G3 D2 (branch `g3-d2`, 2026-12-03, base `ba3a0508`; implemented by GPT-6.1 Sol (Codex), finished and verified on the merged tree by Claude Sonnet 5.5). The tree was merged with `origin/rust-workspace` (`0d72c668`, G4 P3/P4) and `origin/g3-d1` (D1 not yet landed). Both D1 and D2 declared `ElementNamespaceProvider::createNamespaceDocument` identically; the merge keeps one declaration.
+
+
+### What moved where
+
+All 17 D2 service implementation files were migrated. They contain 35 registry dispatch expressions, alongside renderer-handle repaint/skipped-state reads and the SVG resize query.
+
+- Markers use layout queries for selection-height text quads, replaced-renderer classification and overflow clipping. An abstract marker-frame context retains the host and frame view across the same layout update as before; subframe clipping is read after that update.
+- Resize observations keep the SVG guard in DOM with SVGLayoutBoxQuery::ResizeObservation, including the engaged-but-empty SVG box case. Box/logical-box sizes, padding offsets and diagnostic renderer output are render queries. Fragment search uses style facts and block/text-renderer queries.
+- Content visibility preserves its skipped-state guard before DOMAnimationLayer::contentVisibilityDidRevealSubtree; renderer skipped state and computed-style reads use existing handle/facts protocols. Find-reveal and view-transition type invalidation also use the DOM interfaces.
+- View-transition capture algorithms, paint-order traversal, snapshots and captured style storage live in rendering/RenderViewTransition.{h,cpp}. ViewTransition and transferred ViewTransitionParams own capture state through DocumentExtension. Lifecycle/API calls dispatch through DOMRenderLayer. Selector consumers receive ordered names and lightweight capture facts (class spans, old-image presence and new-element presence), without seeing snapshots or computed style. Frame processing obtains its timeline from AN's registered animation layer, never legacy document storage.
+- Constant-property values are owned and destroyed by style-owned ConstantPropertyStorage; DOM builds the same variable data and preserves invalidation timing. The null storage drops writes; reading a map of style values requires a style provider, like the existing null computed-style facts.
+- Namespace-provider operations preserve SVG document construction, visited-link hashing and script-element classification. The animation-specific quirk body lives in animation/DOMServiceQuirks.cpp; its DOM quirk predicate has external linkage.
+- The active image-overlay container query moved to render. Existing disabled IMAGE_ANALYSIS, DRAG_SUPPORT and iOS-only bodies retain their feature guards.
+
+No Document.* or DocumentInlines.h file changed. No header moved into dom/; the G1 decision checker reports 0 problems.
+
+### Commits and handoff
+
+P0b commits: 89019c81 (observer/marker and namespace services), 625bf720 (additive, alphabetically placed wiring; all new TUs are @no-unify), and d1fd42a3 (capture, storage and observer protocols).
+
+Mechanical caller handoff: c96e43d8.
+
+| Files | Owner |
+|---|---|
+| animation/WebAnimationUtilities.cpp | AN / G2 |
+| dom/IntersectionObserver.h | D2 API declaration |
+| rendering/RenderLayerCompositor.cpp | G5 render |
+| rendering/updating/RenderTreeUpdaterViewTransition.cpp, style/StyleTreeResolver.cpp | G4 compose |
+| style/ElementRuleCollector.cpp | G4 style |
+| style/selectors/SelectorChecker.cpp | D3 |
+| Source/Margen/g1_plumbing.cpp | lead / P0 plumbing |
+
+The two render consumers include the defining capture-state header. Other consumers use DOM capture facts. Plumbing additions check actual migrated callers against native resize and marker geometry, observe intersection records, and exercise capture, transferred-state ownership, activation and frame completion. Existing plumbing assertions were not removed or weakened.
+
+### D2: transitional paths left (D15)
+
+No duplicate active D2 animation, geometry, capture or constant-property implementation remains in DOM. Render-only accessors on ViewTransition remain declared for existing render consumers, with bodies in the render TU. D1 owns moving the document's active-transition and content-visibility slots; D2 does not edit document storage. The existing N2 renderer-accessor transition and ED rendered-text helpers remain their owners' work.
+
+Per-TU include dependencies that remain in D2 come through shared headers (Document, N2 node inlines, ED text/selection helpers, and earlier-gate value/resource headers). They are reported without an allowlist or gate change. Disabled-feature code is unchanged in behavior.
+
+- `dom/ViewTransition.cpp:649` (the AN transitional list): `protect(document())->timeline()` is gone from dom. The frame step lives in `rendering/RenderViewTransition.cpp` and reads the timeline through `DOMLayerRegistry::animation().timeline(document)`, so it follows D1's extension slot and never a second copy.
+
+### D2: evidence
+
+Merged tree (base + G4 P3/P4 + g3-d1 + D2), `scripts/g3-gate.sh --report-only` (D2 baseline on `ba3a0508` in brackets): domtree 439 seams [636], markdom 439 [638], svgdom 163 [163]. Seams whose source symbol is in D2 files: 0 [7 / 7 / 0]; the reduction beyond D2's own seams comes from D1. `g3-dom-includes.py --report-only` over the 17 D2 sources: 395 file/header violations, 104 distinct headers [1558, 303]. `g1-gate.sh`: 225 lower-layer objects, 0 violations [221, 0]. `g2-gate.sh`: includes 17995 violations / 361 headers [17259 / 355]; every header added since the baseline (`dom/PseudoElementIdentifier.h`, `dom/StyleInvalidationClient.h`, `style/StyleRenderFactsProvider.h`, `style/StyleRenderInputs.h`, `style/StyleResolutionSession.h`, `style/StyleAnchorInputs.h`, `rendering/anchors/G4AnchorScrollSnapshots.h`) comes from G4 P3/P4 and D1, none from D2 files. `g1-include-entries.py --check-decisions`: 0 problems. Six-target build plus `margen_g1_plumbing`, `margen_g3_an_plumbing`, `margen_g4_p3_plumbing`, `margen_g4_p4_plumbing`: exit 0. `check-quick.sh`: all plumbing PASS (G1 including D2 DOM services and D1, SV, AN, G4 P3, G4 P4), ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
+
+
+## H1 deviations
+
+Recorded by G3 H1 (branch g3-h1, PR #42; implemented and fix-round by Claude Sonnet 5.5, cross-reviewed by Claude Opus 5.5). H1 moved the input elements, input types, text controls and their shadow parts onto the layer interfaces; its P0b operations are listed in the PR description.
+
+### H1: deviations from the brief
+
+- **Windows-only block of `html/SearchInputType.cpp`** (`#if PLATFORM(WIN)`: `clientPaddingLeft`, `clientPaddingRight`, `hostWindow`). It still downcasts `element()->renderer()` to `RenderSearchField`, a disabled-flag seam: Margen builds with `PLATFORM(WIN)` off, so no gate counts it. The block keeps its own `RenderObjectInlines.h` and `RenderSearchField.h` includes inside the same `#if`, so that configuration still compiles and the default configuration sees no render header. A Windows port moves the three bodies behind the renderer handle (`RenderSearchField::clientPaddingLeft/Right`, `hostWindow`).
+- **Search field results button.** `SearchInputResultsAttributeEnabled` is off in WebKit's defaults and forced off in `Margen/WebKitDefaults.cpp`, so `SearchFieldResultsButtonElement` is never created. Its `CustomStyleKind` is still registered; the plumbing check compares `Style::customStyleResolver(kind)` with the expected body for all nine H1 kinds instead of looking for the element.
+- **`SearchPopupToggle` show branch.** Margen's chrome client is the empty one, whose search popup is disabled (`EmptySearchPopupMenu::enabled()`), so `RenderSearchField::showPopup()` returns before the popup becomes visible. The plumbing check takes the branch (`maxResults() > 0`, with `searchInputResultsAttributeEnabled` on only while the attribute is set) and checks that nothing else changes; the branch has no further observable effect in Margen.
+- **`ComputedStyleFacts::defaultStyle()`** (shared default style, used by `SearchInputType::menuStyle`) stays. H2's `defaultFontCascade()` users switch to `fontCascade(defaultStyle())` when the lead merges H2 (lead decision on PR #42).
+
+### H1: transitional paths left (D15)
+
+Owner D3 (decision O7, `html/ColorInputType.cpp`, unchanged by H1). The eight seams, by line on the branch:
+
+| Line | Seam | Coupling | Replacement already in the tree |
+|---|---|---|---|
+| 165 | `Style::PseudoClassChangeInvalidation` | C1 | dom RAII invalidation scope (as in the other H1 input types) |
+| 222 | `RenderTheme::singleton().createColorWellSwatchSubtree` | C7 | D3: swatch subtree through `FormControlTheme` |
+| 255 | `element()->renderer()` (`isDisabledFormControl() \|\| !renderer()`) | render | `rendererHandle()` |
+| 315 | `element()->renderer()` | render | `rendererHandle()` |
+| 332 | `RenderTheme::singleton().setColorWellSwatchBackground` | C7 | D3: swatch background through `FormControlTheme` |
+| 350 | `element->renderer()` in `elementRectRelativeToRootView` | render | `Element::boundingBoxInRootViewCoordinates` |
+| 353 | `renderer->absoluteBoundingBoxRect()` and `frameView()->contentsToRootView` | render | same (`DocumentLayoutQueries::absoluteBoundingBoxRect` plus the view conversion) |
+| 358 | unguarded `frameView()->rootFrameID()` | render | `DocumentLayoutQueries::rootFrameID` (nullopt without a view; used by TextFieldInputType and BaseDateAndTimeInputType) |
+
+The PR's `g3-gate.sh --report-only` run finds exactly these eight seams in the H1 area, all in `ColorInputType.cpp`.
+
+The Windows-only block above is the other path left.
+## H2 deviations
+
+Recorded by G3 H2 (branch `g3-h2`, PR #41, 2026-12-07, base: `origin/rust-workspace` with G3 D1 and D2 merged; fix round after the cross-model review).
+
+### What moved where
+
+- **C1.** 25 invalidation-scope sites of `HTMLSelectElement`, `HTMLOptionElement`, `HTMLOptGroupElement`, `HTMLFormControlElement`, `HTMLFormElement` and the validated form-listed elements use the dom RAII classes of `dom/StyleChangeInvalidation.h` (type-only renames; `Vector<PseudoClassChangeInvalidation>` relies on the token-0 moved-from state, P0 deviation 1).
+- **Renderer creation (D4).** The five `createElementRenderer` overrides (select, button, fieldset, progress, meter) are `ElementRendererKind` cases defined in `rendering/updating/ElementRendererFactory+FormControls.cpp`; the transitional dispatch bodies are removed.
+- **Notifications.** `RenderListBox`, `RenderMenuList` and `RenderProgress` override `elementStateDidChange()` in `rendering/RenderFormControlDOMUpdates.cpp` for `SelectionChanged`, `OptionsChanged` and `ProgressValue`. `UpdateFromElement` is not handled per class: `RenderObject::elementStateDidChange()` maps it to the `updateFromElement()` virtual for every renderer class (P0b below), because `HTMLFormControlElement::didAttachRenderers` and `didRecalcStyle` also serve the input elements, whose renderers (`RenderSearchField`, `RenderFileUploadControl`) answer `updateFromElement()` too. `RenderMeter` and `RenderButton` need no override.
+- **Custom style.** `SelectFallbackButtonElement::resolveCustomStyle` is the `CustomStyleKind::SelectFallbackButtonElement` entry of `style/StyleCustomStyleResolvers+FormControls.cpp`; the virtual is gone from the class; `StyleTreeResolver` resolves through the kind table (the same handoff as H1).
+- **Theme.** The `RenderTheme` calls of the select and its popup read `FormControlTheme`.
+- **Update driver.** `HTMLFormControlElement::didRecalcStyle` queues its post-resolution callback through `DocumentUpdateDriver::deprecatedQueuePostResolutionCallback`, which forwards to the same global queue (same drain point).
+- **Dead declaration.** `HTMLButtonElement.h` no longer declares the never-defined `RenderButton* renderer()` (it hid `Node::renderer()`).
+
+### Deviations from the brief
+
+1. **`FormControlRendererOperations` is a separate interface on `DOMRenderLayer`, not `RendererHandle` plus `DocumentLayoutQueries` (C4b).** The select code calls `RenderListBox` and `RenderMenuList` members that take arguments or return values (`listIndexAtOffset`, `scrollToRevealElementAtListIndex`, `getItemBackgroundColor`, `clientPaddingLeft/Right`, `size()`, `canBeScrolledAndHasScrollableArea`), which exist on two renderer classes only. Putting them on `RendererHandle` would add class-specific virtuals to the handle every renderer implements, and `DocumentLayoutQueries` is keyed by the document, not by the node's own renderer. The operations object is keyed by `Node`, acts on the node's own renderer with the same `dynamicDowncast` guard as the code it replaces, and the null implementation answers "no such renderer". `hasRendererOfClass(Node, FormControlRendererClass)` replaces the `is<RenderListBox>`, `is<RenderMenuList>`, `is<RenderProgress>` and `is<RenderMeter>` tests.
+2. **`ElementRendererUpdate::OptionsChanged`** (for `setOptionsChanged(true)` on a menu list or a list box) is a new notification beside `SelectionChanged`, `ProgressValue` and `UpdateFromElement`.
+3. **`ComputedStyleFacts::defaultFontCascade`** returns the font cascade of a freshly created style for `HTMLSelectElement::menuStyle()`'s no-renderer branch; the null implementation is `RELEASE_ASSERT_NOT_REACHED` (P0 deviation 16: no style layer, no document with a style to ask).
+4. **`RenderMeter`'s `UpdateFromElement` case was dropped** (`HTMLMeterElement` is not a form control and never sent it).
+
+### H2: P0b operations (declared once; null implementation in `DOMLayerRegistry.cpp`)
+
+`cb4f6ce2` `FormControlRendererOperations` (`hasRendererOfClass`, the list-box, menu-list, geometry and autoscroll operations); `111ff0b8` `ElementRendererUpdate::OptionsChanged`; `fa1be925` `ComputedStyleFacts::defaultFontCascade`; `8ef09b59` `FormControlRendererOperations::applyTextTransform` and `hostWindow`; `07d3391a` wiring (three `@no-unify` TUs, one dom header, `Headers.cmake`, `G3-domtree-sources.txt`); `378240b2` the `RenderObject::elementStateDidChange(UpdateFromElement)` base mapping, byte-identical to the `RenderObject.h` hunk of H1's `77c105eb`, so the later H1 merge is a no-op there.
+
+### H2: transitional paths left (D15)
+
+None for custom style. The `Element::resolveCustomStyle` virtual and the fallback in `Style::resolveCustomStyle` remain for H1 and SV until Z.
+
+### H2: evidence
+
+`g3-gate.sh --report-only` (domtree): seams whose source symbol is in H2 files 49+ -> 0 (HTMLSelectElement 49, ValidatedFormListedElement 12, SelectFallbackButtonElement 10, Option 8, FieldSet 8, Progress 7, FormControl 6, Form 6, OptGroup 4, ...). `g3-dom-includes.py --report-only` over the 16 H2 files: 1141 -> 309 file/header violations (231 -> 43 distinct headers). `g1-gate.sh` and `g2-gate.sh` counts unchanged. `checkFormControlLayer` (`margen_g1_plumbing`) observes: the factory cases and renderer classes, every operation against the direct renderer call, the progress position after `ProgressValue`, the menu-list and list-box width after `OptionsChanged`, the list-box scroll position after `SelectionChanged`, and the search field's cancel-button visibility on attach and after a style recalculation (the base `UpdateFromElement` mapping; it fails without it).
+
+## H3 deviations
+
+Recorded by G3 H3 (branch `g3-h3`, PR #43, 2026-12-07, base: `origin/rust-workspace` with G3 D1, D2, H1 and H2 merged; fix round after the cross-model review).
+
+### H3: deviations from the brief
+
+1. **Commit order.** `62a1370d` ("P0b: H3 render-layer operations") also moves `HTMLFrameOwnerElement::renderWidget()` into `rendering/RenderHTMLDOMUpdates.cpp`, and `7f93a52f` ("P0b: H3 wiring") lists `rendering/updating/ElementRendererFactory+HTML.cpp`, which only `532cd42d` creates. `62a1370d` and `7f93a52f` therefore do not build alone (`renderWidget()` is defined twice from `7f93a52f` until `532cd42d`, and configuring fails at `7f93a52f`). The tree from `532cd42d` on is consistent, so a squash merge is unaffected; history is not rewritten (lead decision), and the PR records it.
+2. **`SpatialImageControls.cpp`** is entirely under `ENABLE(SPATIAL_IMAGE_CONTROLS)` (`PLATFORM(VISION)` only) and is not compiled in Margen. Its two edits (`ImageShadowControlsAdded/Removed` through `elementStateDidChange`) are unbuilt and untested here. They were checked by reading only; the matching `RenderImage::elementStateDidChange` cases do compile.
+3. **Operations duplicated with H1 (#42).** H1 adds `RendererHandle::attachImageInputResource(CachedImage*)` and `imageInputAltTextDidChange()`; H3 adds `RendererHandle::attachImageResource(CachedImage*)` (returns `bool`) and routes the alt text through `ElementRendererUpdate::AltTextChanged`. The two attach bodies differ only by H3's "the resource already has an image: stop" early return, which belongs to `HTMLImageElement::didAttachRenderers`; both alt-text routes end in `RenderImage::updateAltText()`. The merge keeps both sides (every caller uses its own operation). Owner G3 Z: one attach operation (the caller does the early return) and one alt-text route (`AltTextChanged`, which `RenderImage::elementStateDidChange` already handles for every `RenderImage`, including the one of `<input type=image>`).
+
+### H3: transitional paths left (D15)
+
+- **`HTMLFrameOwnerElement::renderWidget()`** is declared on the dom class (`RenderWidget* renderWidget() const`, `html/HTMLFrameOwnerElement.h`) and defined in the render layer (`rendering/RenderHTMLDOMUpdates.cpp`): domtree declares a symbol it cannot define. Its callers are in `page/` and `rendering/` only. Owner G3 Z: turn it into a render-layer free function (`renderWidgetOf(HTMLFrameOwnerElement&)`) and drop the declaration.
+- **`RendererHandle::attachImageResource` / `attachImageInputResource` and the two alt-text routes** (deviation 3). Owner G3 Z.
+- `Element::createElementRenderer` and the factory's calls of it for the elements other packages own stay until Z (N1 transitional paths).

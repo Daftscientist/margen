@@ -90,6 +90,7 @@ private:
     ASCIILiteral renderName() const override { return "RenderListBox"_s; }
 
     void updateFromElement() override;
+    void elementStateDidChange(ElementRendererUpdate) override; // G3 H2: defined in RenderFormControlDOMUpdates.cpp
     bool hasControlClip() const override { return true; }
     void paintObject(PaintInfo&, const LayoutPoint&) override;
     LayoutRect controlClipRect(const LayoutPoint&) const override;

@@ -27,10 +27,11 @@
 
 #pragma once
 
-#include <WebCore/AnchorPositionEvaluator.h>
+#include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/Document.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/LayoutSize.h>
+#include <WebCore/ShadowRoot.h>
 #include <WebCore/StyleScopeIdentifier.h>
 #include <WebCore/StyleScopeOrdinal.h>
 #include <WebCore/Styleable.h>
@@ -59,7 +60,6 @@ class Element;
 class HTMLSlotElement;
 class Node;
 class ProcessingInstruction;
-class RenderBoxModelObject;
 class StyleSheet;
 class StyleSheetContents;
 class StyleSheetList;
@@ -275,3 +275,13 @@ auto resolveTreeScopedReference(const Element& element, const ScopedName& refere
 
 }
 }
+
+namespace WebCore {
+
+// G3 D7: ShadowRoot owns its stylesheet collection through the dom interface; the style layer knows it is a Style::Scope.
+inline Style::Scope& ShadowRoot::styleScope()
+{
+    return static_cast<Style::Scope&>(styleSheetCollection());
+}
+
+} // namespace WebCore

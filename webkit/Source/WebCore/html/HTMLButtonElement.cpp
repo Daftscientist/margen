@@ -30,14 +30,13 @@
 #include "CommonAtomStrings.h"
 #include "DOMFormData.h"
 #include "ElementInlines.h"
+#include "ElementRendererKind.h"
 #include "EventNames.h"
 #include "HTMLFormElement.h"
 #include "HTMLNames.h"
 #include "HTMLSelectElement.h"
 #include "KeyboardEvent.h"
-#include "RenderButton.h"
 #include "Settings.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/SetForScope.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -87,12 +86,10 @@ void HTMLButtonElement::removingSteps(RemovalType removalType, ContainerNode& ol
     computeType(attributeWithoutSynchronization(HTMLNames::typeAttr));
 }
 
-RenderPtr<RenderElement> HTMLButtonElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition& position)
+// G3 D4: the renderer is built by createRendererForHTMLButtonElement() (rendering/updating/ElementRendererFactory+FormControls.cpp).
+ElementRendererKind HTMLButtonElement::rendererKind() const
 {
-    // https://html.spec.whatwg.org/multipage/rendering.html#button-layout
-    if (style.display().isFlexibleOrGridFormattingContextBox())
-        return HTMLFormControlElement::createElementRenderer(WTF::move(style), position);
-    return createRenderer<RenderButton>(*this, WTF::move(style));
+    return ElementRendererKind::HTMLButtonElement;
 }
 
 int HTMLButtonElement::defaultTabIndex() const

@@ -53,8 +53,10 @@ class DOMTokenList;
 class Document;
 class ElementAnimationRareData;
 class ElementData;
+class ElementExtension;
 class ElementRareData;
 class RenderDOMServices;
+class StyleDOMServices;
 
 class FormListedElement;
 class HTMLButtonElement;
@@ -90,6 +92,7 @@ class AttachmentAssociatedElement;
 enum CSSPropertyID : uint16_t;
 
 enum class AnimationImpact : uint8_t;
+enum class ElementExtensionSlot : uint8_t;
 enum class EventHandling : uint8_t;
 enum class EventProcessing : uint8_t;
 enum class FullscreenNavigationUI : uint8_t;
@@ -105,6 +108,10 @@ enum class ShadowRootClonable : bool { No, Yes };
 enum class ShadowRootSerializable : bool { No, Yes };
 enum class SlotAssignmentMode : bool;
 enum class VisibilityAdjustment : uint8_t;
+
+// G3 N1: opaque here so that Element.h includes no new header (each overrider includes the enum it returns).
+enum class CustomStyleKind : uint8_t;
+enum class ElementRendererKind : uint8_t;
 
 // https://github.com/whatwg/html/pull/9841
 enum class CommandType: uint8_t {
@@ -168,6 +175,11 @@ struct ResolutionContext;
 struct ResolvedStyle;
 struct UnadjustedStyle;
 }
+
+// Element::resolveComputedStyle(): Normal resolves the style of the element and its ancestors if it is missing or invalid;
+// RenderedOnly returns null for an element in a display:none tree; Editability is Normal, but a query container does not
+// force a full style update. Namespace scope so that DOMStyleLayer::resolveComputedStyle() can take it (G3 N1, P0b).
+enum class ResolveComputedStyleMode : uint8_t { Normal, RenderedOnly, Editability };
 
 // G3 D11: which existing guard an SVG layout box query reproduces (see Element::svgLayoutBoundingBox).
 enum class SVGLayoutBoxQuery : uint8_t {
@@ -339,8 +351,6 @@ public:
     // This does not update layout, and uses absoluteBoundingBoxRect().
     WEBCORE_EXPORT IntRect boundingBoxInRootViewCoordinates() const;
 
-    WEBCORE_EXPORT std::optional<std::pair<CheckedPtr<RenderElement>, FloatRect>> boundingAbsoluteRectWithoutLayout() const;
-
     WEBCORE_EXPORT FloatRect boundingClientRect();
 
     WEBCORE_EXPORT Ref<DOMRectList> getClientRects();
@@ -440,6 +450,13 @@ public:
     virtual RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&);
     virtual bool rendererIsNeeded(const Style::ComputedStyle&);
     virtual bool isReplaced(const Style::ComputedStyle* = nullptr) const { return false; }
+
+    // G3 D4: which case of the render layer's factory (rendering/updating/ElementRendererFactory.cpp) builds this
+    // element's renderer; Generic is RenderElement::createFor. Overridden by every class that overrides createElementRenderer.
+    virtual ElementRendererKind rendererKind() const;
+    // G3 C3: which body of the style layer's custom-style table resolves this element's style; None is no custom style.
+    // Overridden by every class that overrides resolveCustomStyle.
+    virtual CustomStyleKind customStyleKind() const;
 
     inline ShadowRoot* shadowRoot() const;
     RefPtr<ShadowRoot> NODELETE openOrClosedShadowRoot() const;
@@ -688,6 +705,9 @@ public:
     KeyframeEffectStack& ensureKeyframeEffectStack(const std::optional<Style::PseudoElementIdentifier>&) LIFETIME_BOUND;
     bool NODELETE hasKeyframeEffects(const std::optional<Style::PseudoElementIdentifier>&) const;
     bool NODELETE mayHaveKeyframeEffects() const;
+    // G3 D2: the element's extension of a layer (null if none was created); the animation layer's ElementAnimationExtension is in
+    // ElementExtensionSlot::Animation.
+    ElementExtension* elementExtension(ElementExtensionSlot) const;
 
     const AnimationCollection* NODELETE animations(const std::optional<Style::PseudoElementIdentifier>&) const LIFETIME_BOUND;
     bool hasCompletedTransitionForProperty(const std::optional<Style::PseudoElementIdentifier>&, const AnimatableCSSProperty&) const;
@@ -870,7 +890,7 @@ public:
 
     RefPtr<Element> findAnchorElementForLink(String& outAnchorName);
 
-    Vector<Ref<WebAnimation>> getAnimations(std::optional<GetAnimationsOptions>);
+    Vector<Ref<WebAnimation>> getAnimations(const std::optional<GetAnimationsOptions>&);
 
     String description() const override;
     String debugDescription() const override;
@@ -947,6 +967,7 @@ protected:
 
 private:
     friend class RenderDOMServices; // G3 IR: the moved scroll bodies call the private setHasEverHadSmoothScroll
+    friend class StyleDOMServices; // G3 N1 (P0b): the style resolution bodies moved from resolveComputedStyle()
     Element(ClangVTableWorkaroundTag, const QualifiedName&, Document&);
 
     void hideNonceSlow();
@@ -1018,7 +1039,7 @@ private:
     inline void removeShadowRoot();
     void removeShadowRootSlow(ShadowRoot&);
 
-    enum class ResolveComputedStyleMode : uint8_t { Normal, RenderedOnly, Editability };
+    using ResolveComputedStyleMode = WebCore::ResolveComputedStyleMode;
     const Style::ComputedStyle* resolveComputedStyle(ResolveComputedStyleMode = ResolveComputedStyleMode::Normal);
     const Style::ComputedStyle& resolvePseudoElementStyle(const Style::PseudoElementIdentifier&);
 
@@ -1028,6 +1049,7 @@ private:
 
     inline ElementRareData* elementRareData() const LIFETIME_BOUND;
     ElementRareData& ensureElementRareData() LIFETIME_BOUND;
+    ElementExtension& ensureElementExtension(ElementExtensionSlot);
 
     ElementAnimationRareData* NODELETE animationRareData(const std::optional<Style::PseudoElementIdentifier>&) const LIFETIME_BOUND;
     ElementAnimationRareData& ensureAnimationRareData(const std::optional<Style::PseudoElementIdentifier>&) LIFETIME_BOUND;

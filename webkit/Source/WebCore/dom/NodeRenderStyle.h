@@ -25,17 +25,16 @@
 #pragma once
 
 #include <WebCore/Node.h>
-#include <WebCore/RenderObjectStyle.h>
-#include <WebCore/StyleComputedStyle.h>
+#include <WebCore/RendererHandle.h>
 
 namespace WebCore {
 
 inline const Style::ComputedStyle* Node::renderStyle() const
 {
-    auto* renderer = this->renderer();
+    auto* renderer = rendererHandle();
     if (!renderer)
         return nullptr;
-    return &renderer->style();
+    return &renderer->computedStyle();
 }
 
 } // namespace WebCore

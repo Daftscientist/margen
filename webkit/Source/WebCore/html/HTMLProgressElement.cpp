@@ -23,6 +23,11 @@
 #include "HTMLProgressElement.h"
 
 #include "AXNotificationSink.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "ElementRendererKind.h"
+#include "ElementRendererUpdate.h"
+#include "FormControlRendererOperations.h"
 #include "NodeName.h"
 #include "ContainerNodeInlines.h"
 #include "ElementInlines.h"
@@ -30,11 +35,11 @@
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "NodeDocument.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderProgress.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
+#include "Settings.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleChangeInvalidation.h"
 #include "UserAgentParts.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -57,22 +62,15 @@ Ref<HTMLProgressElement> HTMLProgressElement::create(const QualifiedName& tagNam
     return progress;
 }
 
-RenderPtr<RenderElement> HTMLProgressElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+// G3 D4: the renderer is built by createRendererForHTMLProgressElement() (rendering/updating/ElementRendererFactory+FormControls.cpp).
+ElementRendererKind HTMLProgressElement::rendererKind() const
 {
-    if (!style.hasUsedAppearance())
-        return RenderElement::createFor(*this, WTF::move(style));
-
-    return createRenderer<RenderProgress>(*this, WTF::move(style));
-}
-
-RenderProgress* HTMLProgressElement::renderProgress() const
-{
-    return dynamicDowncast<RenderProgress>(renderer());
+    return ElementRendererKind::HTMLProgressElement;
 }
 
 bool HTMLProgressElement::childShouldCreateRenderer(const Node& child) const
 {
-    return !is<RenderProgress>(renderer()) && HTMLElement::childShouldCreateRenderer(child);
+    return !DOMLayerRegistry::render().formControlRenderers().hasRendererOfClass(*this, FormControlRendererClass::Progress) && HTMLElement::childShouldCreateRenderer(child);
 }
 
 void HTMLProgressElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)
@@ -94,8 +92,8 @@ void HTMLProgressElement::attributeChanged(const QualifiedName& name, const Atom
 
 void HTMLProgressElement::didAttachRenderers()
 {
-    if (CheckedPtr renderer = renderProgress())
-        renderer->updateFromElement();
+    if (auto* renderer = rendererHandle())
+        renderer->elementStateDidChange(ElementRendererUpdate::ProgressValue);
 }
 
 double HTMLProgressElement::value() const
@@ -128,7 +126,7 @@ void HTMLProgressElement::updateDeterminateState()
     bool newIsDeterminate = hasAttributeWithoutSynchronization(valueAttr);
     if (m_isDeterminate == newIsDeterminate)
         return;
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Indeterminate, !newIsDeterminate);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Indeterminate, !newIsDeterminate);
     m_isDeterminate = newIsDeterminate;
 }
 
@@ -144,8 +142,8 @@ void HTMLProgressElement::didChangeElementValue()
         fillElement->invalidateStyle();
     }
 
-    if (CheckedPtr renderer = renderProgress())
-        renderer->updateFromElement();
+    if (auto* renderer = rendererHandle())
+        renderer->elementStateDidChange(ElementRendererUpdate::ProgressValue);
 
     if (CheckedPtr cache = protect(document())->axSink())
         cache->valueChanged(*this);

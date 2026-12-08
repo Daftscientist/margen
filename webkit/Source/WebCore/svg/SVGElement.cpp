@@ -25,6 +25,7 @@
  */
 
 #include "config.h"
+#include "SVGDOMNamespace.h"
 #include "SVGElement.h"
 
 #include "CSSPropertyParser.h"
@@ -109,7 +110,7 @@ SVGElement::~SVGElement()
     protect(document->svgExtensions())->removeElementToRebuild(*this);
 
     if (hasPendingResources()) {
-        protect(treeScopeForSVGReferences())->removeElementFromPendingSVGResources(*this);
+        svgTreeScopeExtension(protect(treeScopeForSVGReferences())).removeElementFromPendingSVGResources(*this);
         ASSERT(!hasPendingResources());
     }
 }
@@ -197,7 +198,7 @@ void SVGElement::removingSteps(RemovalType removalType, ContainerNode& oldParent
     }
 
     if (hasPendingResources())
-        protect(treeScopeForSVGReferences())->removeElementFromPendingSVGResources(*this);
+        svgTreeScopeExtension(protect(treeScopeForSVGReferences())).removeElementFromPendingSVGResources(*this);
 
     if (removalType.disconnectedFromDocument) {
         Ref<Document> document = this->document();
@@ -1081,7 +1082,7 @@ Node::NeedsPostConnectionSteps SVGElement::insertionSteps(InsertionType insertio
     hideNonce();
 
     if (needsPendingResourceHandling() && insertionType.connectedToDocument && !isInShadowTree()) {
-        if (protect(treeScopeForSVGReferences())->isIdOfPendingSVGResource(getIdAttribute()))
+        if (svgTreeScopeExtension(protect(treeScopeForSVGReferences())).isIdOfPendingSVGResource(getIdAttribute()))
             return NeedsPostConnectionSteps::Yes;
     }
 
@@ -1100,13 +1101,13 @@ void SVGElement::buildPendingResourcesIfNeeded()
 
     Ref treeScope = treeScopeForSVGReferences();
     auto resourceId = getIdAttribute();
-    if (!treeScope->isIdOfPendingSVGResource(resourceId))
+    if (!svgTreeScopeExtension(treeScope).isIdOfPendingSVGResource(resourceId))
         return;
 
-    treeScope->markPendingSVGResourcesForRemoval(resourceId);
+    svgTreeScopeExtension(treeScope).markPendingSVGResourcesForRemoval(resourceId);
 
     // Rebuild pending resources for each client of a pending resource that is being removed.
-    while (RefPtr clientElement = treeScope->takeElementFromPendingSVGResourcesForRemovalMap(resourceId)) {
+    while (RefPtr clientElement = svgTreeScopeExtension(treeScope).takeElementFromPendingSVGResourcesForRemovalMap(resourceId)) {
         ASSERT(clientElement->hasPendingResources());
         if (clientElement->hasPendingResources()) {
             clientElement->buildPendingResource();
@@ -1114,7 +1115,7 @@ void SVGElement::buildPendingResourcesIfNeeded()
                 for (CheckedRef ancestor : ancestorsOfType<LegacyRenderSVGResourceContainer>(*renderer))
                     ancestor->markAllClientsForRepaint();
             }
-            treeScope->clearHasPendingSVGResourcesIfPossible(*clientElement);
+            svgTreeScopeExtension(treeScope).clearHasPendingSVGResourcesIfPossible(*clientElement);
         }
     }
 }

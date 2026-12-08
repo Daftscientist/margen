@@ -26,7 +26,7 @@
 #include "PathTraversalState.h"
 #include "SVGPathAbsoluteConverter.h"
 #include "SVGPathBlender.h"
-#include "SVGPathBuilder.h"
+#include "SVGPathByteStream.h"
 #include "SVGPathByteStreamBuilder.h"
 #include "SVGPathByteStreamSource.h"
 #include "SVGPathConsumer.h"
@@ -34,52 +34,13 @@
 #include "SVGPathParser.h"
 #include "SVGPathSegListBuilder.h"
 #include "SVGPathSegListSource.h"
-#include "SVGPathStringBuilder.h"
 #include "SVGPathStringViewSource.h"
 #include "SVGPathTraversalStateBuilder.h"
 
 namespace WebCore {
 
-Path buildPathFromString(StringView d)
-{
-    if (d.isEmpty())
-        return { };
-
-    Path path;
-    SVGPathBuilder builder(path);
-    SVGPathStringViewSource source(d);
-    SVGPathParser::parse(source, builder);
-    return path;
-}
-
-String buildStringFromPath(const Path& path)
-{
-    StringBuilder builder;
-
-    if (!path.isEmpty()) {
-        path.applyElements([&builder] (const PathElement& element) {
-            switch (element.type) {
-            case PathElement::Type::MoveToPoint:
-                builder.append('M', element.points[0].x(), ' ', element.points[0].y());
-                break;
-            case PathElement::Type::AddLineToPoint:
-                builder.append('L', element.points[0].x(), ' ', element.points[0].y());
-                break;
-            case PathElement::Type::AddQuadCurveToPoint:
-                builder.append('Q', element.points[0].x(), ' ', element.points[0].y(), ',', element.points[1].x(), ' ', element.points[1].y());
-                break;
-            case PathElement::Type::AddCurveToPoint:
-                builder.append('C', element.points[0].x(), ' ', element.points[0].y(), ',', element.points[1].x(), ' ', element.points[1].y(), ',', element.points[2].x(), ' ', element.points[2].y());
-                break;
-            case PathElement::Type::CloseSubpath:
-                builder.append('Z');
-                break;
-            }
-        });
-    }
-
-    return builder.toString();
-}
+// The SVG DOM and animation operations over path byte streams (SVGPathSegList conversion, blending,
+// traversal, absolute conversion). The cssmodel keeps only the string/Path conversions in SVGPathUtilities.cpp.
 
 bool buildSVGPathByteStreamFromSVGPathSegList(const SVGPathSegList& list, SVGPathByteStream& stream, PathParsingMode parsingMode, bool checkForInitialMoveTo)
 {
@@ -91,22 +52,6 @@ bool buildSVGPathByteStreamFromSVGPathSegList(const SVGPathSegList& list, SVGPat
     return SVGPathParser::parseToByteStream(source, stream, parsingMode, checkForInitialMoveTo);
 }
 
-Path buildPathFromByteStream(const SVGPathByteStream& stream)
-{
-    if (stream.isEmpty())
-        return { };
-
-    if (auto path = stream.cachedPath())
-        return path.value();
-
-    Path path;
-    SVGPathBuilder builder(path);
-    SVGPathByteStreamSource source(stream);
-    SVGPathParser::parse(source, builder);
-    stream.cachePath(path);
-    return path;
-}
-
 bool buildSVGPathSegListFromByteStream(const SVGPathByteStream& stream, SVGPathSegList& list, PathParsingMode mode)
 {
     if (stream.isEmpty())
@@ -115,25 +60,6 @@ bool buildSVGPathSegListFromByteStream(const SVGPathByteStream& stream, SVGPathS
     SVGPathSegListBuilder builder(list);
     SVGPathByteStreamSource source(stream);
     return SVGPathParser::parse(source, builder, mode);
-}
-
-bool buildStringFromByteStream(const SVGPathByteStream& stream, String& result, PathParsingMode parsingMode, bool checkForInitialMoveTo)
-{
-    if (stream.isEmpty())
-        return true;
-
-    SVGPathByteStreamSource source(stream);
-    return SVGPathParser::parseToString(source, result, parsingMode, checkForInitialMoveTo);
-}
-
-bool buildSVGPathByteStreamFromString(StringView d, SVGPathByteStream& result, PathParsingMode parsingMode)
-{
-    result.clear();
-    if (d.isEmpty())
-        return true;
-
-    SVGPathStringViewSource source(d);
-    return SVGPathParser::parseToByteStream(source, result, parsingMode);
 }
 
 bool canBlendSVGPathByteStreams(const SVGPathByteStream& fromStream, const SVGPathByteStream& toStream)
@@ -232,4 +158,4 @@ std::optional<SVGPathByteStream> convertSVGPathByteStreamToAbsoluteCoordinates(c
     return result;
 }
 
-}
+} // namespace WebCore

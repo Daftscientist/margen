@@ -10,6 +10,15 @@ namespace WebCore {
 static std::atomic<bool> accessibilityIsEnabled { false };
 bool AXNotificationSink::accessibilityEnabled() { return accessibilityIsEnabled.load(std::memory_order_relaxed); }
 void AXNotificationSink::setAccessibilityEnabled(bool enabled) { accessibilityIsEnabled.store(enabled, std::memory_order_relaxed); }
+static std::atomic<bool> accessibilityEnhancedUserInterfaceIsEnabled { false };
+static std::atomic<bool> isolatedTreeIsEnabled { false };
+static std::atomic<bool> spellCheckingIsAllowed { true };
+bool AXNotificationSink::accessibilityEnhancedUserInterfaceEnabled() { return accessibilityEnhancedUserInterfaceIsEnabled.load(std::memory_order_relaxed); }
+void AXNotificationSink::setAccessibilityEnhancedUserInterfaceEnabled(bool enabled) { accessibilityEnhancedUserInterfaceIsEnabled.store(enabled, std::memory_order_relaxed); }
+bool AXNotificationSink::isIsolatedTreeEnabled() { return isolatedTreeIsEnabled.load(std::memory_order_relaxed); }
+void AXNotificationSink::setIsolatedTreeEnabled(bool enabled) { isolatedTreeIsEnabled.store(enabled, std::memory_order_relaxed); }
+bool AXNotificationSink::shouldSpellCheck() { return spellCheckingIsAllowed.load(std::memory_order_relaxed); }
+void AXNotificationSink::setShouldSpellCheck(bool allowed) { spellCheckingIsAllowed.store(allowed, std::memory_order_relaxed); }
 bool AXNotificationSink::isRelationAttribute(const QualifiedName& attribute)
 {
     // A faster equivalent of relationAttributes().contains(attribute) for the DOM-mutation hot

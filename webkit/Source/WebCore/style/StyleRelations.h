@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <memory>
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -34,7 +35,6 @@ class Element;
 namespace Style {
 
 class ComputedStyle;
-class Update;
 
 struct Relation {
     enum Type {
@@ -71,7 +71,7 @@ using Relations = Vector<Relation, 8>;
 
 std::unique_ptr<Relations> commitRelationsToRenderStyle(Style::ComputedStyle&, const Element&, const Relations&);
 void NODELETE copyRelations(Style::ComputedStyle&, const Style::ComputedStyle&);
-void commitRelations(std::unique_ptr<Relations>, Update&);
+void commitRelations(std::unique_ptr<Relations>, const Function<ComputedStyle*(Element&)>&);
 
 }
 }

@@ -22,22 +22,21 @@
 #pragma once
 
 #include "CSSCalcRandomCachingKeyMap.h"
+#include "ComputedStyleHandle.h"
 #include "CustomElementDefaultARIA.h"
 #include "CustomStateSet.h"
 #include "DOMTokenList.h"
 #include "DatasetDOMStringMap.h"
+#include "DocumentExtension.h"
 #include "Element.h"
-#include "ElementAnimationRareData.h"
 #include "EventTarget.h"
 
 #include "IntersectionObserver.h"
-#include "KeyframeEffectStack.h"
 #include "NamedNodeMap.h"
 #include "NodeRareData.h"
 #include "PopoverData.h"
 #include "PseudoElement.h"
 #include "PseudoElementIdentifier.h"
-#include "RenderElement.h"
 #include "ResizeObserver.h"
 #include "SpaceSplitString.h"
 #include "StylePropertyMap.h"
@@ -79,11 +78,16 @@ public:
     NamedNodeMap* attributeMap() const { return m_attributeMap.get(); }
     void setAttributeMap(const std::unique_ptr<NamedNodeMap>&& attributeMap) { lazyInitialize(m_attributeMap, std::move(attributeMap)); }
 
-    Style::ComputedStyle* computedStyle() const LIFETIME_BOUND { return m_computedStyle.get(); }
-    void setComputedStyle(std::unique_ptr<Style::ComputedStyle>&& computedStyle) { m_computedStyle = WTF::move(computedStyle); }
+    // G3 D5: the computed styles are owned through ComputedStyleHandle, so dom never instantiates Style::ComputedStyle's destructor.
+    const Style::ComputedStyle* computedStyle() const LIFETIME_BOUND { return m_computedStyle.get(); }
+    void setComputedStyle(ComputedStyleHandle&& computedStyle) { m_computedStyle = WTF::move(computedStyle); }
+    // The rvalue-reference form takes the owner of today's style resolution (Document::styleForElementIgnoringPendingStylesheets)
+    // without destroying a std::unique_ptr<Style::ComputedStyle> here.
+    void setComputedStyle(std::unique_ptr<Style::ComputedStyle>&& computedStyle) { m_computedStyle = ComputedStyleHandle(computedStyle.release()); }
 
-    Style::ComputedStyle* displayContentsOrNoneStyle() const LIFETIME_BOUND { return m_displayContentsOrNoneStyle.get(); }
-    void setDisplayContentsOrNoneStyle(std::unique_ptr<Style::ComputedStyle> style) { m_displayContentsOrNoneStyle = WTF::move(style); }
+    const Style::ComputedStyle* displayContentsOrNoneStyle() const LIFETIME_BOUND { return m_displayContentsOrNoneStyle.get(); }
+    void setDisplayContentsOrNoneStyle(ComputedStyleHandle&& style) { m_displayContentsOrNoneStyle = WTF::move(style); }
+    void clearDisplayContentsOrNoneStyle() { m_displayContentsOrNoneStyle.reset(); }
 
     const AtomString& effectiveLang() const LIFETIME_BOUND { return m_effectiveLang; }
     void setEffectiveLang(const AtomString& lang) { m_effectiveLang = lang; }
@@ -97,9 +101,10 @@ public:
     ScrollPosition savedLayerScrollPosition() const { return m_savedLayerScrollPosition; }
     void setSavedLayerScrollPosition(ScrollPosition position) { m_savedLayerScrollPosition = position; }
 
-    bool hasAnimationRareData() const { return !m_animationRareData.isEmpty(); }
-    ElementAnimationRareData* animationRareData(const std::optional<Style::PseudoElementIdentifier>&) const LIFETIME_BOUND;
-    ElementAnimationRareData& ensureAnimationRareData(const std::optional<Style::PseudoElementIdentifier>&) LIFETIME_BOUND;
+    // G3 D2/D12: per-layer state of an element (today only the animation data, ElementAnimationRareData per pseudo-element,
+    // which the animation layer's ElementAnimationExtension owns). Created lazily by the layer's provider.
+    ElementExtension* extension(ElementExtensionSlot slot) const LIFETIME_BOUND { return m_extensions[std::to_underlying(slot)].get(); }
+    ElementExtension& ensureExtension(ElementExtensionSlot, Element&) LIFETIME_BOUND;
 
     AtomString viewTransitionCapturedName(const std::optional<Style::PseudoElementIdentifier>&) const;
     void setViewTransitionCapturedName(const std::optional<Style::PseudoElementIdentifier>&, AtomString);
@@ -184,7 +189,7 @@ public:
             result.add(UseType::InteractionObserver);
         if (m_resizeObserverData || m_lastRememberedLogicalWidth || m_lastRememberedLogicalHeight)
             result.add(UseType::ResizeObserver);
-        if (!m_animationRareData.isEmpty())
+        if (m_extensions[std::to_underlying(ElementExtensionSlot::Animation)])
             result.add(UseType::Animations);
         if (m_beforePseudoElement || m_afterPseudoElement)
             result.add(UseType::PseudoElements);
@@ -219,8 +224,8 @@ private:
     std::optional<OptionSet<ContentRelevancy>> m_contentRelevancy;
     ScrollPosition m_savedLayerScrollPosition;
 
-    std::unique_ptr<Style::ComputedStyle> m_computedStyle;
-    std::unique_ptr<Style::ComputedStyle> m_displayContentsOrNoneStyle;
+    ComputedStyleHandle m_computedStyle;
+    ComputedStyleHandle m_displayContentsOrNoneStyle;
 
     AtomString m_effectiveLang;
     const std::unique_ptr<DatasetDOMStringMap> m_dataset;
@@ -235,7 +240,7 @@ private:
     Markable<LayoutUnit> m_lastRememberedLogicalWidth;
     Markable<LayoutUnit> m_lastRememberedLogicalHeight;
 
-    HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> m_animationRareData;
+    std::array<std::unique_ptr<ElementExtension>, std::to_underlying(ElementExtensionSlot::Count)> m_extensions;
 
     HashMap<std::optional<Style::PseudoElementIdentifier>, AtomString> m_viewTransitionCapturedName;
 
@@ -292,7 +297,7 @@ inline void ElementRareData::setAfterPseudoElement(RefPtr<PseudoElement>&& pseud
 
 inline void ElementRareData::resetComputedStyle()
 {
-    m_computedStyle = nullptr;
+    m_computedStyle.reset();
 }
 
 inline int ElementRareData::unusualTabIndex() const
@@ -305,21 +310,6 @@ inline void ElementRareData::setUnusualTabIndex(int tabIndex)
 {
     ASSERT(tabIndex && tabIndex != -1); // Common values of 0 and -1 are stored as TabIndexState in Node.
     m_unusualTabIndex = tabIndex;
-}
-
-inline ElementAnimationRareData* ElementRareData::animationRareData(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    return m_animationRareData.get(pseudoElementIdentifier);
-}
-
-inline ElementAnimationRareData& ElementRareData::ensureAnimationRareData(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    if (auto* animationRareData = this->animationRareData(pseudoElementIdentifier))
-        return *animationRareData;
-
-    auto result = m_animationRareData.add(pseudoElementIdentifier, makeUnique<ElementAnimationRareData>());
-    ASSERT(result.isNewEntry);
-    return *result.iterator->value.get();
 }
 
 inline AtomString ElementRareData::viewTransitionCapturedName(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const

@@ -24,9 +24,10 @@
 #include "config.h"
 #include "SVGParserUtilities.h"
 
-#include "Document.h"
 #include "FloatRect.h"
 #include <limits>
+#include <wtf/HashSet.h>
+#include <wtf/Vector.h>
 #include <wtf/ASCIICType.h>
 #include <wtf/text/StringParsingBuffer.h>
 #include <wtf/text/StringView.h>

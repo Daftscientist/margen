@@ -59,7 +59,7 @@ D2. style/StyleRenderFactsProvider.h is a pure abstract, non-owning per-session 
 
 D3. style/StyleInvalidationClient.h carries actions out: invalidate a neutral list of element/styleable identities, request a style/layout pass, and notify changed root/viewport/anchor facts. It has no renderer return type. Scope computes which elements/dependencies changed; the compose adapter performs renderer mutations. G3's document/style extension provides document integration. The integrated engine installs a real adapter before use; detached cssstyle sessions may supply a renderer-free provider. A null adapter must reproduce the existing detached-document branch, never suppress work for a living render tree.
 
-D4. Anchor style evaluation consumes style/StyleAnchorInputs.h: resolved anchor identity and scoped name, resolution stage, copied containing-block/anchor rectangles, writing modes, zoom, scroll compensation and available position-option facts. Keep name selection, property legality and fallback mapping in style. Move RenderBox/RenderLayer traversal, scroll/sticky snapshots and layout invalidation to rendering/anchors/. Preserve FindAnchors -> WaitingForAnchorToBePositioned -> Resolved -> Positioned and refresh boundaries. Missing/invalid/cyclic anchors retain existing nullopt/invalid-at-computed-value-time behavior.
+D4. Anchor style evaluation consumes AnchorEvaluationInputs through AnchorEvaluationContext (P4 P0 deviation below): resolved anchor identity, anchor rectangle, writing modes and per-axis constraint ranges/flags. StyleAnchorInputs.h retains the shared resolution-stage enum. Keep name selection, property legality and fallback mapping in style. Move RenderBox/RenderLayer traversal, scroll/sticky snapshots and layout invalidation to rendering/anchors/. Preserve FindAnchors -> WaitingForAnchorToBePositioned -> Resolved -> Positioned and refresh boundaries. Missing/invalid/cyclic anchors retain existing nullopt/invalid-at-computed-value-time behavior.
 
 D5. style/StyleTheme.h separates system colors, metrics, UA CSS and control style adjustment from renderer painting. Extract the active platform's existing style algorithms and color caches into a renderer-free style theme implementation. RenderTheme forwards its style operations downward; renderer painting stays in RenderTheme/G6. A style-only instance must produce the same Adwaita colors and metrics as the integrated engine. A callback that defaults to generic colors or a registration that works only with a Page is not completion.
 
@@ -81,9 +81,9 @@ P0 freezes exact C++ names/signatures before P1–P11 start. The operation set i
 | StyleResolutionSession | generation, borrowed fact/provider/action interfaces, semantic anchor/CQ dependency state; lower state needed by BuilderState | P0 header; P1/P2/P4 use; P11 owns traversal/retry/renderer state above |
 | StyleResolutionInputs | generation; StyleViewportInputs; StyleElementRenderFacts; borrowed root/parent/parent-box ComputedStyle snapshots valid for that generation | P1/P2 consume; P1 adapter constructs |
 | StyleViewportInputs | hasActiveRenderView; four viewport sizes; layout/media size; page/text/frame/device zoom; printing; pagination; root writing mode and root/body style facts | P1/P2/P3 consume; compose builds from existing environment and render view |
-| StyleRenderFactsProvider | elementFacts(Styleable, generation); containerFacts(Element, generation); anchorFacts(Styleable, optional ScopedName, generation); copyExistingStyle(Styleable, generation); container/anchor/position-try dependency identity lists | P1/P2/P3/P4/P9 consume; each package owns its new upper adapter, P11 assembles the session |
+| StyleRenderFactsProvider | elementFacts(Styleable, generation); containerFacts(Element, generation); copyExistingStyle(Styleable, generation); container/anchor/position-try dependency identity lists | P1/P2/P3/P4/P9 consume; each package owns its new upper adapter, P11 assembles the session |
 | StyleInvalidationClient | applyInvalidations(batch), where each record carries stable Element/pseudo identity and reason bits; requestStylePass(reasons); publishRootStyleChanges(result) | P3 computes; P11/compose applies render changes |
-| StyleAnchorInputs | optional resolved anchor identity; scoped name; stage; anchor and containing-block rects; containing/anchored writing modes; zoom; scroll compensation; visibility/overflow flags; position-option available size and previous-success index | P4 semantics; P4 geometry adapter produces; P11 refreshes after layout |
+| AnchorEvaluationContext / AnchorEvaluationInputs | synchronous resolved identity, rectangle, writing modes, containing/anchor ranges and opposing/start/scroll flags | P4 semantics and live geometry adapter; replaces frozen anchorFacts (see P4 deviation) |
 | StyleTheme | systemColor(id, options); focus/outline/tap-highlight metrics; selection/accent colors; extraDefaultStyleSheet; hasAppearanceForElementTypeFromUAStyle; adjustStyle(style,parent,element); every style-only virtual reached from those operations | P1/P6/P7 consumers; P7 real lower backend; P0 temporary integrated forwarding adapter |
 | StyleImageInputs / ImageClient | stable client identity; current/first-line style and color; intrinsic vs used-size request; container size, scale and URL; imageChanged/change-rectangle callback; SVG context facts; neutral render-cache attachment destruction | P8 owns all style descriptors and new upper realizers; G5/G6 own their callers |
 | StyleUsedValueInputs | property id; optional existing/animated style; layout-dependency flags; optional physical/logical box and margin/padding dimensions; track lists; transform reference box; SVG non-box geometry and zoom | P5 computed/used serializer split; P5 upper extractor obtains real geometry |
@@ -183,9 +183,9 @@ Path decision: the lead named the compose directory and crate **stylecompose**. 
 | Header | Contents |
 |---|---|
 | StyleRenderInputs.h | StyleResolutionGeneration; StyleElementIdentity (Element* + optional PseudoElementIdentifier); StyleViewportInputs (active render view, default/small/large/dynamic/layout/media viewport FloatSize, page/text/frame/device zoom, printing, pagination, page size, root writing mode, root/body style); StyleBoxKind; StyleElementRenderFacts; ContainerQueryFacts (renderer/parent/eligibility, physical LayoutSize, logical LayoutUnit sizes, writing mode, zoom); TransformReferenceInputs; StyleResolutionInputs |
-| StyleRenderFactsProvider.h | elementFacts, containerFacts, anchorFacts, copyExistingStyle (unique_ptr<ComputedStyle>), containerDependencies (StyleContainerDependencySnapshot: element/pseudo identity + logical border-box size + the box style's container-type, which selects width-only or both-axes comparison), anchorDependencies (StyleAnchorDependencySnapshot: stable box-registration id + element/pseudo identity + absolute bounds + ordered containing-block content sizes + dependent identities), positionTryDependencies (identities); **DetachedStyleRenderFactsProvider** |
+| StyleRenderFactsProvider.h | elementFacts, containerFacts, copyExistingStyle (unique_ptr<ComputedStyle>), containerDependencies (StyleContainerDependencySnapshot: element/pseudo identity + logical border-box size + the box style's container-type, which selects width-only or both-axes comparison), anchorDependencies (StyleAnchorDependencySnapshot: stable box-registration id + element/pseudo identity + absolute bounds + ordered containing-block content sizes + dependent identities), positionTryDependencies (identities); **DetachedStyleRenderFactsProvider** |
 | StyleInvalidationClient.h | Style::StyleInvalidationReason bits; StyleInvalidation records; applyInvalidations(span), requestStylePass(reasons), publishRootStyleChanges; **DetachedStyleInvalidationClient** |
-| StyleAnchorInputs.h | opaque AnchorPositionResolutionStage (uint8_t; definition moves here with P4); StyleAnchorInputs (resolved identity, scoped name, stage, anchor/containing-block LayoutRect, writing modes, zoom, scroll compensation, visibility/overflow, position-option size and previous success) |
+| StyleAnchorInputs.h | AnchorPositionResolutionStage (uint8_t); frozen StyleAnchorInputs record removed by P4 deviation |
 | StyleTheme.h | systemColor, focusRingColor, selection/list-box/search/annotation/default-button colors, tapHighlightColor (CSS_TAP_HIGHLIGHT_COLOR), platformFocusRingWidth, minimumMenuListSize, extraDefaultStyleSheet, attachmentStyleSheet (ATTACHMENT_ELEMENT), adjustStyle, hasAppearanceForElementTypeFromUAStyle, adjustSliderThumbSize, adjustTextControlInner{Container,Placeholder,Text}Style, isControlStyled, supportsBoxShadow, supportsHover, supportsMeter, mayNeedBleedAvoidance, platformColorsDidChange, purgeCaches. Signatures and constness are RenderTheme's |
 | StyleImageInputs.h | StyleWrappedImagePtr (= WrappedImagePtr); StyleImageClientIdentifier (AtomicObjectIdentifier); size request; SVG context; StyleImageInputs; StyleImageClient::imageChanged(StyleWrappedImagePtr, const IntRect* = nullptr); StyleImageAttachment (virtual destruction) |
 | StyleUsedValueInputs.h | property, existing/animated style, update/layout flags, physical/logical boxes, margin/padding RectEdges<LayoutUnit>, column/row tracks, transform reference, SVG non-box geometry, zoom |
@@ -215,7 +215,7 @@ G3 extension contracts consumed (not redefined here): `WebCore::StyleInvalidatio
 | Extractor::* | Style::ComputedStyleSerializer::* | StyleUsedValueExtractor::* | P5 |
 | ComputedStyle::* | same names (render overloads removed) | StyleComputedValueAdapter | P6 |
 | ContainerQueryEvaluator::*, MQ::MediaQueryEvaluator::evaluate* | same names over ContainerQueryFacts/StyleViewportInputs | StyleQueryFactsAdapter | P2 |
-| AnchorPositionEvaluator::* | same names over StyleAnchorInputs | G4AnchorGeometry, G4AnchorScrollSnapshots, StyleAnchorSessionAdapter | P4 |
+| AnchorPositionEvaluator::* | lower arithmetic over AnchorEvaluationInputs | G4AnchorGeometry, G4AnchorScrollSnapshots, StyleAnchorSessionAdapter | P4 |
 | Image::* | same names over StyleImageInputs/StyleImageClient | StyleImageRenderer, StyleImageEffects, G4StyleImageClient | P8 |
 | (added) Interpolation::*, Styleable identity | same names over StyleAnimationInputs | StyleableRenderAdapter, StyleAnimationCoordinator | P9 |
 | compose audit roots | none (never cssstyle roots) | Style::TreeResolver::*, RenderTreeUpdater::*, StyleCompose::* | P11 |
@@ -313,3 +313,51 @@ removals.
 The gate remains RED for the existing closure/include/isolation/parity blockers.
 check-quick passes: build has no work; 585 reftests, 484 passing, zero golden
 losses; all 29 feature tests pass. No engine C++ changes.
+
+## P4 P0 deviation: synchronous anchor evaluation (PR #38 M2)
+
+Binding lead decision: AnchorEvaluationContext supersedes the frozen
+StyleRenderFactsProvider::anchorFacts operation and StyleAnchorInputs record.
+The latter had no integrated producer or consumer. A whole-tree search and searches
+of origin/g4-p3, origin/g4-p6 and origin/g5-a1 found only the declaration and detached
+implementation, so P4 removes them rather than preserving a second fact contract.
+This P0 freeze amendment is reflected in D4 and the contract tables above.
+StyleAnchorInputs.h now retains only AnchorPositionResolutionStage.
+
+AnchorEvaluationInputs carries only resolved identity, rectangle, writing modes and
+per-axis PositionedLayoutConstraints ranges/flags used by the lower arithmetic.
+The upper LiveAnchorEvaluationContext reads them synchronously within each evaluation,
+at the same live layout boundary as before extraction. It retains no renderer;
+copied geometry lives only for that evaluation. P11 owns session/interleave orchestration; detached callers supply
+an AnchorEvaluationContext returning absent inputs. Name selection, legality,
+fallback mapping, anchor-size dimensions and zoom arithmetic remain below.
+Registry dependencies still use StyleRenderFactsProvider::anchorDependencies; that
+separate invalidation operation is unchanged.
+
+## P3 review handoffs (PR #34)
+
+- P12: isolated cssstyle / resolve-css uses the lower no-render-tree scope-invalidation
+  default when no compose factory is registered. It supplies false hasRenderView,
+  empty geometry registries and viewport state, and no render actions. Viewport
+  animation notification stays on Styleable in Scope, including detached documents.
+  Applied styles use Node::renderStyle through G3's neutral RendererHandle.
+- P11: sessions own their borrowed facts/actions. DocumentScope's explicit-services
+  dependency-pass overloads accept session services without global registration.
+  The program-wide factory is only the legacy integrated convenience entry; compose
+  still registers it in initializeScopeInvalidationServices. P11 must use explicit
+  session services for independent per-session providers. The allocation-free scroll
+  callback preserves the current post-resolution call order.
+- P11 transitional actions: publishRootStyleChanges and requestStylePass remain
+  implemented in StyleScopeInvalidationAdapter. Production callers still apply the
+  initial containing-block update via RenderTreeUpdater and schedule via Document;
+  P11 owns routing these through its session's action client at orchestration cutover.
+  The P3 plumbing target checks clone/publish and scheduling against that behavior,
+  plus absent-render-tree actions. R removes transitional registration at cutover.
+
+Caller handoffs for owner review:
+
+- G3 D1: accepted mechanical dom/Document.cpp relation-commit callback in 90d369dc
+  (lead decision F3). Preserve it when D1 reconciles the Document entry point. Existing
+  history is retained; new commits are built independently before pushing.
+- P11: existing style/StyleTreeResolver.cpp relation-commit callback in d340f431.
+- Lead F5: add margen_g4_p3_plumbing to check-quick; P3 does not edit check scripts.

@@ -314,6 +314,8 @@ public:
 
     void establishesTopLayerWillChange();
     void establishesTopLayerDidChange();
+    // G3 N1 (C4b): delivers the top-layer notifications of dom/ElementRendererUpdate.h (ElementRendererFactory+Element.cpp).
+    void elementStateDidChange(ElementRendererUpdate) override;
 
     static void markRendererDirtyAfterTopLayerChange(RenderElement* renderer, RenderBlock* containingBlockBeforeStyleResolution);
 

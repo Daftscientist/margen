@@ -31,6 +31,8 @@
 
 #pragma once
 
+#include <WebCore/G4AnchorGeometry.h>
+
 #include "ColorSerialization.h"
 #include "ContainerNodeInlines.h"
 #include "CSSFontValue.h"
@@ -372,7 +374,7 @@ template<CSSPropertyID propertyID> struct InsetEdgeSharedAdaptor {
             // Per spec, when position-area or anchor-center is used, the used value
             // of any auto inset properties and auto margin properties resolves to 0.
             // See https://drafts.csswg.org/css-anchor-position-1/#position-area.
-            if (AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(box.style()) && AnchorPositionEvaluator::defaultAnchorForBox(box)) [[unlikely]]
+            if (AnchorPositionEvaluator::isLayoutTimeAnchorPositioned(box.style()) && G4AnchorGeometry::defaultAnchorForBox(box)) [[unlikely]]
                 return LayoutUnit { };
 
             auto paddingBoxWidth = [&]() -> LayoutUnit {

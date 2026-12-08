@@ -27,10 +27,12 @@
 #include "SelectPopoverElement.h"
 
 #include "Document.h"
+#include "ComputedStyleFacts.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "HTMLSelectElement.h"
 #include "ShadowRoot.h"
 #include "StyleAppearance.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -59,8 +61,8 @@ void SelectPopoverElement::didAttachRenderers()
 {
     HTMLDivElement::didAttachRenderers();
 
-    CheckedPtr style = computedStyle();
-    bool newIsAppearanceBase = style && style->usedAppearance() == StyleAppearance::Base;
+    auto* style = computedStyle();
+    bool newIsAppearanceBase = style && DOMLayerRegistry::style().facts().usedAppearance(*style) == StyleAppearance::Base;
 
     if (m_wasBaseAppearancePicker && !newIsAppearanceBase) {
         if (RefPtr select = selectElement(); select && select->popupIsVisible())

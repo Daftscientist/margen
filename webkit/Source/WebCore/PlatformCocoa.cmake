@@ -739,9 +739,9 @@ list(REMOVE_ITEM WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     contentextensions/SerializedNFA.h
 
-    css/CSSComputedStyleDeclaration.h
+    dom/cssom/CSSComputedStyleDeclaration.h
     css/CSSCounterValue.h
-    css/CSSFontPaletteValuesRule.h
+    dom/cssom/CSSFontPaletteValuesRule.h
     css/CSSQuadValue.h
     css/CSSRectValue.h
     css/CSSRegisteredCustomProperty.h

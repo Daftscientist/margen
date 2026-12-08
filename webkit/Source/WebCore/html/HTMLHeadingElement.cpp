@@ -30,7 +30,7 @@
 #include "ElementChildIteratorInlines.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
-#include "PseudoClassChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -113,7 +113,7 @@ static void setEffectiveHeadingOffsetIfDifferent(HTMLHeadingElement& heading, un
 {
     if (offset == heading.effectiveHeadingOffset())
         return;
-    Style::PseudoClassChangeInvalidation styleInvalidation(heading, CSSSelector::PseudoClass::Heading, Style::PseudoClassChangeInvalidation::AnyValue);
+    PseudoClassChangeInvalidation styleInvalidation(heading, CSSSelector::PseudoClass::Heading, PseudoClassChangeInvalidation::AnyValue);
     heading.setEffectiveHeadingOffset(offset);
     if (CheckedPtr cache = protect(heading.document())->axSink())
         cache->postNotification(&heading, AXNotification::HeadingLevelChanged);

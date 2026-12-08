@@ -37,6 +37,9 @@
 #include "CSSValuePool.h"
 #include "CloseWatcher.h"
 #include "CommonAtomStrings.h"
+#include "DocumentLayoutQueries.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "DOMTokenList.h"
 #include "DocumentFragment.h"
 #include "DocumentInlines.h"
@@ -73,15 +76,13 @@
 #include "NodeTraversal.h"
 #include "PopoverData.h"
 #include "Position.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderBlock.h"
-#include "RenderElement.h"
 #include "ScriptDisallowedScope.h"
 #include "SelectionGeometry.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SimpleRange.h"
 #include "SimulatedClick.h"
+#include "StyleChangeInvalidation.h"
 #include "StyleProperties.h"
 #include "Text.h"
 #include "ToggleEvent.h"
@@ -983,29 +984,6 @@ void HTMLElement::setHidden(const std::optional<Variant<bool, double, String>>& 
     });
 }
 
-
-// Determines if two nodes share the same nearest out-of-flow positioned ancestor.
-static bool haveSameOutOfFlowAncestor(const Node& anchorNode, const Node& targetNode)
-{
-    const CheckedPtr anchorRenderer = anchorNode.renderer();
-    const CheckedPtr targetRenderer = targetNode.renderer();
-    if (!anchorRenderer || !targetRenderer)
-        return true;
-
-    auto nearestOutOfFlowAncestor = [](CheckedPtr<RenderObject> renderer) -> CheckedPtr<RenderObject> {
-        while (renderer) {
-            if (renderer->isOutOfFlowPositioned())
-                return renderer;
-            renderer = renderer->containingBlock();
-        }
-        return nullptr;
-    };
-
-    CheckedPtr anchorOutOfFlowAncestor = nearestOutOfFlowAncestor(anchorRenderer);
-    CheckedPtr targetOutOfFlowAncestor = nearestOutOfFlowAncestor(targetRenderer);
-    return targetOutOfFlowAncestor == anchorOutOfFlowAncestor;
-}
-
 bool HTMLElement::shouldExtendSelectionToTargetNode(const Node& targetNode, const VisibleSelection& selectionBeforeUpdate)
 {
     if (auto range = selectionBeforeUpdate.range(); range && ImageOverlay::isInsideOverlay(*range))
@@ -1014,7 +992,7 @@ bool HTMLElement::shouldExtendSelectionToTargetNode(const Node& targetNode, cons
     if (Position::nodeIsUserSelectNone(&targetNode)) {
         if (RefPtr anchorNode = selectionBeforeUpdate.anchor().anchorNode()) {
             // Don't extend selection to a user-select: none node if they are not in the same flow.
-            return haveSameOutOfFlowAncestor(*anchorNode, targetNode);
+            return DOMLayerRegistry::render().layoutQueries(targetNode.document()).haveSameOutOfFlowAncestor(*anchorNode, targetNode);
         }
     }
 
@@ -1190,7 +1168,7 @@ ExceptionOr<void> HTMLElement::showPopoverInternal(HTMLElement* source)
     if (auto* popoverData = this->popoverData())
         popoverData->setPreviouslyFocusedElement(nullptr);
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::PopoverOpen, true);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::PopoverOpen, true);
     if (auto* popoverData = this->popoverData())
         popoverData->setVisibilityState(PopoverVisibilityState::Showing);
 
@@ -1289,7 +1267,7 @@ ExceptionOr<void> HTMLElement::hidePopoverInternal(FocusPreviousElement focusPre
     if (isInTopLayer())
         removeFromTopLayer();
 
-    std::optional<Style::PseudoClassChangeInvalidation> styleInvalidation;
+    std::optional<PseudoClassChangeInvalidation> styleInvalidation;
     if (parentNode())
         styleInvalidation.emplace(*this, CSSSelector::PseudoClass::PopoverOpen, false);
     popoverWasHidden();
@@ -1379,7 +1357,7 @@ void HTMLElement::popoverAttributeChanged(const AtomString& value)
     if (newPopoverState == oldPopoverState)
         return;
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::PopoverOpen, false);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::PopoverOpen, false);
 
     if (isPopoverShowing()) {
         hidePopoverInternal(FocusPreviousElement::Yes, FireEvents::Yes);

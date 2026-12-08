@@ -51,6 +51,7 @@
 #include "RenderSVGText.h"
 #include "RenderView.h"
 #include "SVGClipPathElement.h"
+#include "SVGDOMNamespace.h"
 #include "SVGFilterElement.h"
 #include "SVGGraphicsElement.h"
 #include "SVGMarkerElement.h"
@@ -549,7 +550,7 @@ RenderSVGResourceClipper* RenderLayerModelObject::svgClipperResourceFromStyle() 
             }
 
             if (RefPtr svgElement = dynamicDowncast<SVGElement>(this->element()))
-                document().addPendingSVGResource(clipPath.fragment(), *svgElement);
+                svgTreeScopeExtension(document()).addPendingSVGResource(clipPath.fragment(), *svgElement);
 
             return nullptr;
 
@@ -576,7 +577,7 @@ RenderSVGResourceFilter* RenderLayerModelObject::svgFilterResourceFromStyle() co
             }
 
             if (RefPtr svgElement = dynamicDowncast<SVGElement>(this->element()))
-                document().addPendingSVGResource(filterReference.cachedFragment, *svgElement);
+                svgTreeScopeExtension(document()).addPendingSVGResource(filterReference.cachedFragment, *svgElement);
 
             return nullptr;
         },
@@ -603,7 +604,7 @@ RenderSVGResourceMasker* RenderLayerModelObject::svgMaskerResourceFromStyle() co
     }
 
     if (RefPtr element = this->element())
-        document().addPendingSVGResource(resourceID, downcast<SVGElement>(*element));
+        svgTreeScopeExtension(document()).addPendingSVGResource(resourceID, downcast<SVGElement>(*element));
 
     return nullptr;
 }
@@ -639,7 +640,7 @@ RenderSVGResourceMarker* RenderLayerModelObject::svgMarkerResourceFromStyle(cons
 
     if (RefPtr element = dynamicDowncast<SVGElement>(this->element())) {
         auto resourceID = SVGURIReference::fragmentIdentifierFromIRIString(markerResourceURL->resolved.string(), document());
-        document().addPendingSVGResource(resourceID, *element);
+        svgTreeScopeExtension(document()).addPendingSVGResource(resourceID, *element);
     }
 
     return nullptr;
@@ -672,7 +673,7 @@ RenderSVGResourcePaintServer* RenderLayerModelObject::svgPaintServerResourceFrom
     }
 
     if (RefPtr element = this->element())
-        document().addPendingSVGResource(AtomString(paintURL->resolved.string()), downcast<SVGElement>(*element));
+        svgTreeScopeExtension(document()).addPendingSVGResource(AtomString(paintURL->resolved.string()), downcast<SVGElement>(*element));
 
     return nullptr;
 }

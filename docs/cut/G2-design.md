@@ -356,3 +356,16 @@ Findings 2–5 are addressed in separate commits: `be5f8300` (P0b import eligibi
 - G2 before/after unchanged: CSS 162 seams, 22.52 MB plain, 4.42 MB after cuts; resload 50 seams, 22.52 MB plain, 2.71 MB after cuts. Existing P0-owned model-source seams remain 2 (AnchorPositionEvaluator 1 and BuilderState 1).
 - Include before/after unchanged: 282/408 TUs, 23059 file/header violations, 461 distinct forbidden headers. P0-owned manifest inputs: 2/4 files, 101 pairs, 100 distinct headers. CSSResourceSlot and CSSResolutionContext still have zero upward includes; StyleSheetContentsClient still has only LoadedFromOpaqueSource.
 - G1 CSS PAGE 141 and STOP 374, both unchanged from the reviewed head. G2 remains RED at its initial package baseline; these review fixes add no seams or include violations. No golden, tolerance, harness, or check-script changes.
+
+## R results (2026-12-02)
+
+Package R relocated the shared headers and sources into the directories of their layers (S9 to S11, D1, the resload family, and the 19 `page/` allowlist entries); the full record, the path map (`docs/cut/G2-R-moves.tsv`), the reclassifications and the handoffs are in `docs/cut/G2-R-relocation.md`. `scripts/g2-gate.sh --report-only` on the merged tree, against the base fcb5bed1:
+
+| | before | after |
+|---|---|---|
+| G2 css seams (plain closure / after cuts) | 37 (4.20 MB / 4.01 MB) | 0 (4.19 MB / 4.19 MB) |
+| G2 resload seams (plain closure / after cuts) | 45 (22.54 MB / 2.71 MB) | 43 (22.56 MB / 2.67 MB) |
+| model include scan: violating files, file-header pairs, distinct headers (same files and same forbidden set as at the base) | 213 of 408, 16,871, 336 | 204 of 426, 16,017, 307 |
+| model include scan: violations into the css components that left `css/` (CSSOM, font runtime, selector matching, query evaluation) | not counted | 1,242 pairs, 48 headers (G2 Z) |
+
+The model is now a set of directories (`css/` without `css/scripts/`, `style/values/`, `style/calc/`, minus the style images and the recorded style-only files), and `g2-model-includes.py` checks the manifest against it. The 14 QualifiedName seams, the 13 SVG path data seams and the 10 `rendering/style` seams are gone; the generated name tables count as the webnames crate.

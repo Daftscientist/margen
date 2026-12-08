@@ -24,6 +24,7 @@
 
 #include "StyleComputedValueAdapter.h"
 #include "config.h"
+
 #include "RenderBlock.h"
 
 #include "AXNotificationSink.h"
@@ -88,6 +89,7 @@
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "TransformState.h"
 #include "VisibleSelection.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
@@ -923,7 +925,7 @@ void RenderBlock::layoutOutOfFlowBox(RenderBox& outOfFlowBox, RelayoutChildren r
     // and we hit the available width constraint, the layoutIfNeeded() will catch it and do a full layout.
     if (outOfFlowBox.needsOutOfFlowMovementLayoutOnly() && outOfFlowBox.tryLayoutDoingOutOfFlowMovementOnly()) {
         if (Style::AnchorPositionEvaluator::isAnchorPositioned(outOfFlowBoxStyle))
-            Style::AnchorPositionEvaluator::captureScrollSnapshots(outOfFlowBox);
+            G4AnchorScrollSnapshots::captureScrollSnapshots(outOfFlowBox);
         outOfFlowBox.clearNeedsLayout();
     }
 
