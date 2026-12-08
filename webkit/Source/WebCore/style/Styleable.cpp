@@ -29,7 +29,6 @@
 #include "DOMAnimationLayer.h"
 #include "DOMLayerRegistry.h"
 #include "Element.h"
-#include "StyleableInlines.h"
 
 namespace WebCore {
 
