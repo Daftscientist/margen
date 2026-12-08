@@ -37,7 +37,7 @@
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorLineBox.h"
 #include "InlineIteratorTextBoxInlines.h"
-#include "InlineTextBoxStyle.h"
+#include "G4InlineTextBoxStyle.h"
 #include "LineSelection.h"
 #include "PaintInfo.h"
 #include "PaintInfoInlines.h"

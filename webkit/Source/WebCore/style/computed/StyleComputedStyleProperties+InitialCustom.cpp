@@ -25,7 +25,7 @@
 #include "config.h"
 #include "StyleComputedStyleProperties+InitialCustomInlines.h"
 
-#include "RenderTheme.h"
+#include "StyleTheme.h"
 
 namespace WebCore {
 namespace Style {
@@ -34,7 +34,7 @@ namespace Style {
 
 Color ComputedStyleProperties::initialTapHighlightColor()
 {
-    return RenderTheme::tapHighlightColor();
+    return defaultStyleTheme().tapHighlightColor();
 }
 
 #endif

@@ -27,6 +27,7 @@
 #include "RenderBlock.h"
 
 #include "AXNotificationSink.h"
+#include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentEditing.h"
@@ -84,6 +85,7 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "ShapeOutsideInfo.h"
+#include "StyleComputedValueAdapter.h"
 #include "StyleContainmentCheckerInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
@@ -2334,7 +2336,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeBlockIntrinsicLogicalWidth
         auto childAvoidsFloats = childBox.avoidsFloats() || (childBox.isAnonymousBlock() && childBox.childrenInline());
         if (childBox.isFloating() || childAvoidsFloats) {
             LayoutUnit floatTotalWidth = floatLeftWidth + floatRightWidth;
-            auto childUsedClear = Style::ComputedStyle::usedClear(childBox);
+            auto childUsedClear = StyleComputedValueAdapter::usedClear(childBox);
             if (childUsedClear == UsedClear::Left || childUsedClear == UsedClear::Both) {
                 maxLogicalWidth = std::max(floatTotalWidth, maxLogicalWidth);
                 floatLeftWidth = 0.f;
@@ -2378,7 +2380,7 @@ std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeBlockIntrinsicLogicalWidth
         }
 
         if (childBox.isFloating()) {
-            if (Style::ComputedStyle::usedFloat(childBox) == UsedFloat::Left)
+            if (StyleComputedValueAdapter::usedFloat(childBox) == UsedFloat::Left)
                 floatLeftWidth += logicalWidth;
             else
                 floatRightWidth += logicalWidth;

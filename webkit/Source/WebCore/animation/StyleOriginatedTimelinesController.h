@@ -61,8 +61,8 @@ class StyleOriginatedTimelinesController final : public CanMakeCheckedPtr<StyleO
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED_WITH_HEAP_IDENTIFIER(StyleOriginatedTimelinesController, StyleOriginatedTimelinesController);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(StyleOriginatedTimelinesController);
 public:
-    explicit StyleOriginatedTimelinesController() = default;
-    ~StyleOriginatedTimelinesController() = default;
+    explicit StyleOriginatedTimelinesController();
+    ~StyleOriginatedTimelinesController();
 
     void registerNamedScrollTimeline(const AtomString&, const Styleable&, ScrollAxis);
     void registerNamedViewTimeline(const AtomString&, const Styleable&, ScrollAxis, const Style::ViewTimelineInsetItem&);

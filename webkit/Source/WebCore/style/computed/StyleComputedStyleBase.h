@@ -56,7 +56,6 @@ class IntSize;
 class LayoutRect;
 class LayoutSize;
 class LayoutUnit;
-class RenderElement;
 class ScrollTimeline;
 class TransformationMatrix;
 class ViewTimeline;

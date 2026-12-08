@@ -29,14 +29,12 @@
 #include "ColorBlending.h"
 #include "FontCascadeInlines.h"
 #include "Pagination.h"
-#include "PlatformRenderTheme.h"
-#include "RenderBlock.h"
-#include "RenderTheme.h"
 #include "StyleComputedStyle+ConstructionInlines.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StyleLineHeight.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleScaleTransformFunction.h"
+#include "StyleTheme.h"
 #include <wtf/MathExtras.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMalloc.h>
@@ -501,10 +499,8 @@ Style::Contain ComputedStyle::usedContain() const
     return result;
 }
 
-UsedClear ComputedStyle::usedClear(const RenderElement& renderer)
+UsedClear ComputedStyle::usedClear(Clear computedClear, WritingMode writingMode)
 {
-    auto computedClear = renderer.style().clear();
-    auto writingMode = renderer.containingBlock()->writingMode();
     switch (computedClear) {
     case Clear::None:
         return UsedClear::None;
@@ -523,10 +519,8 @@ UsedClear ComputedStyle::usedClear(const RenderElement& renderer)
     RELEASE_ASSERT_NOT_REACHED();
 }
 
-UsedFloat ComputedStyle::usedFloat(const RenderElement& renderer)
+UsedFloat ComputedStyle::usedFloat(Float computedFloat, WritingMode writingMode)
 {
-    auto computedFloat = renderer.style().floating();
-    auto writingMode = renderer.containingBlock()->writingMode();
     switch (computedFloat) {
     case Float::None:
         return UsedFloat::None;
@@ -597,7 +591,7 @@ WebCore::Color ComputedStyle::usedAccentColor(OptionSet<StyleColorOptions> style
             auto resolvedAccentColor = colorResolver.colorResolvingCurrentColor(color);
 
             if (!resolvedAccentColor.isOpaque()) {
-                auto computedCanvasColor = RenderTheme::singleton().systemColor(CSSValueCanvas, styleColorOptions);
+                auto computedCanvasColor = defaultStyleTheme().systemColor(CSSValueCanvas, styleColorOptions);
                 resolvedAccentColor = blendSourceOver(computedCanvasColor, resolvedAccentColor);
             }
 
@@ -629,7 +623,7 @@ Style::LineWidth ComputedStyle::usedOutlineWidth() const
     if (static_cast<OutlineStyle>(outline.outlineStyle) == OutlineStyle::None)
         return 0_css_px;
     if (static_cast<OutlineStyle>(outline.outlineStyle) == OutlineStyle::Auto)
-        return Style::LineWidth { RenderTheme::singleton().platformFocusRingWidth() };
+        return Style::LineWidth { defaultStyleTheme().platformFocusRingWidth() };
     return outline.outlineWidth;
 }
 
