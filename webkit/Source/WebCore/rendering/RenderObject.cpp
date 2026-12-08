@@ -190,9 +190,15 @@ RenderObjectPaintClient& RenderObject::objectPaintClient() const
 
 void RenderObject::clearLayoutBox()
 {
+    // Layout::Box destruction can reach here while this renderer is already
+    // unregistered (detachRenderer invalidates lookup before its callbacks).
+    // The service registry then still holds the attachment, so the attachment
+    // must release its box now, before the box is gone; willDetach is idempotent.
+    auto attachment = std::exchange(m_stageState->layoutAttachment, nullptr);
     if (auto* services = renderStageServices(*this))
         services->detachLayout(*this);
-    m_stageState->layoutAttachment = nullptr;
+    if (attachment)
+        attachment->willDetach(*this);
 }
 
 bool RenderObject::isDescendantOf(const RenderObject* ancestor) const
