@@ -287,6 +287,12 @@ CSSToLengthConversionData conversionDataForStyle(const ComputedStyle& style, con
     return CSSToLengthConversionData { context.get(), Ref<const RefCountedCSSResolutionContext> { context.get() }, 1.f, rangeZoomOption };
 }
 
+LocalConversionData::LocalContext::~LocalContext()
+{
+    RELEASE_ASSERT(!checkedPtrCountWithoutThreadCheck());
+    setDidBeginCheckedPtrDeletion();
+}
+
 LocalConversionData::LocalConversionData(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView, const Element* element, CSS::RangeZoomOptions rangeZoomOption)
     : m_context(style, rootStyle, parentStyle, renderView, element)
     , m_data(m_context, 1.f, rangeZoomOption)

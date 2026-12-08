@@ -182,7 +182,16 @@ public:
     LocalConversionData(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*, const Element* = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
     const CSSToLengthConversionData& get() const LIFETIME_BOUND { return m_data; }
 private:
-    StyleResolutionContext m_context;
+    // StyleResolutionContext accepts only objects freed through the checked delete (assert builds trap a stack or member
+    // instance). This one lives inside LocalConversionData: it marks its own deletion and requires that no checked pointer
+    // (a conversion-data copy that escaped) is left pointing at it.
+    class LocalContext final : public StyleResolutionContext {
+    public:
+        using StyleResolutionContext::StyleResolutionContext;
+        ~LocalContext();
+    };
+
+    LocalContext m_context;
     CSSToLengthConversionData m_data;
 };
 
