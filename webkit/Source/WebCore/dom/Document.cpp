@@ -110,6 +110,7 @@
 #include "DocumentType.h"
 #include "DragEvent.h"
 #include "Editing.h"
+#include "EditingLayoutInlines.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementCreationOptions.h"
@@ -2213,7 +2214,7 @@ Vector<CueMatch> Document::findCueMatches(const String& target, FindOptions opti
                 if (duration.isValid() && vttCue->startMediaTime() >= duration)
                     break;
                 RefPtr cueAsHTML = vttCue->getCueAsHTML();
-                if (cueAsHTML && containsPlainText(cueAsHTML->textContent(), target, options))
+                if (cueAsHTML && editingLayout().containsPlainText(cueAsHTML->textContent(), target, options))
                     results.append({ element.get(), vttCue->startMediaTime() });
             }
         }
@@ -2726,8 +2727,8 @@ void Document::updateHighlightPositions()
             VisibleSelection visibleSelection(makeSimpleRange(highlightRange->range()));
             auto range = makeSimpleRange(highlightRange->range());
 
-            auto startPosition = visibleSelection.visibleStart().deepEquivalent();
-            auto endPosition = visibleSelection.visibleEnd().deepEquivalent();
+            auto startPosition = editingLayout().canonicalPosition(visibleSelection.start(), AllowUserSelectNone::No);
+            auto endPosition = editingLayout().canonicalPosition(visibleSelection.end(), AllowUserSelectNone::No);
             if (!weakRangeData.get())
                 continue;
 

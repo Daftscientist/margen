@@ -23,6 +23,7 @@
 #include "DocumentFragment.h"
 #include "DocumentLayoutQueries.h"
 #include "DocumentUpdateDriver.h"
+#include "EditingLayoutQueries.h"
 #include "ElementNamespaceProvider.h"
 #include "FloatRect.h"
 #include "FontCascade.h"
@@ -31,6 +32,10 @@
 #include "FormControlTheme.h"
 #include "HTMLDocument.h"
 #include "NodeDocument.h"
+#include "Position.h"
+#include "SimpleRange.h"
+#include "Text.h"
+#include "VisibleSelection.h"
 #include "IntRect.h"
 #include "RawDataDocumentParser.h"
 #include "SegmentedString.h"
@@ -445,6 +450,96 @@ public:
     HostWindow* hostWindow(const Node&) final { return nullptr; }
 };
 
+class NullEditingLayoutQueries final : public EditingLayoutQueries {
+public:
+    OptionSet<EditingRendererKind> rendererKinds(const Node&) final { return { }; }
+    int previousOffset(const Node&, unsigned current) final { return current - 1; }
+    int previousOffsetForBackwardDeletion(const Node&, unsigned current) final { return current - 1; }
+    int nextOffset(const Node&, unsigned current) final { return current + 1; }
+
+    // No layout (the domtree-standalone contract, the answers of a document without renderers before the split): nothing is a
+    // rendered candidate, so the canonical position of anything is null (as VisiblePosition's constructor computed it), while
+    // upstream and downstream leave a position where it is.
+    Position upstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
+    Position downstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
+    bool isCandidate(const Position&, AllowUserSelectNone) final { return false; }
+    Position canonicalPosition(const Position&, AllowUserSelectNone) final { return { }; }
+    Position nextVisuallyDistinctCandidate(const Position&) final { return { }; }
+    Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selection) final { return selection.start(); }
+    void validateSelection(VisibleSelection& selection, TextGranularity) final { validateSelectionWithoutLayout(selection); }
+    // A known unit expands to null positions (every VisiblePosition is null without layout), which Range::expand turns into
+    // the TypeError it threw without renderers; an unknown unit leaves the range as it is.
+    std::optional<std::pair<Position, Position>> expandedRangeEndpoints(const Position&, const Position&, const String& unit) final
+    {
+        if (unit == "word"_s || unit == "sentence"_s || unit == "block"_s || unit == "document"_s)
+            return std::pair<Position, Position> { };
+        return std::nullopt;
+    }
+
+    // No layout text: the character data the range contains.
+    String plainText(const SimpleRange& range, TextIteratorBehaviors, bool) final
+    {
+        StringBuilder builder;
+        for (auto& run : textRuns(range)) {
+            if (auto* text = dynamicDowncast<Text>(run.node.get()))
+                builder.append(StringView(text->data()).substring(run.startOffset, run.endOffset - run.startOffset));
+        }
+        return builder.toString();
+    }
+    SimpleRange findPlainText(const SimpleRange& range, const String&, FindOptions) final { return { range.start, range.start }; }
+    // As the rendered count: a reversed range counts like its ordered one, an empty one is 0.
+    uint64_t characterCount(const SimpleRange& range, TextIteratorBehaviors) final
+    {
+        auto ordered = range;
+        auto ordering = treeOrder<ComposedTree>(range.start, range.end);
+        if (is_gt(ordering))
+            std::swap(ordered.start, ordered.end);
+        else if (!is_lt(ordering))
+            return 0;
+        uint64_t count = 0;
+        for (auto& run : textRuns(ordered))
+            count += run.endOffset - run.startOffset;
+        return count;
+    }
+    // The same pair the inline characterRange() of TextIterator.h builds from characterCount.
+    CharacterRange characterRange(const BoundaryPoint& start, const SimpleRange& range, TextIteratorBehaviors behaviors) final
+    {
+        return { characterCount({ start, range.start }, behaviors), characterCount(range, behaviors) };
+    }
+    bool containsPlainText(const String& document, const String& target, FindOptions options) final
+    {
+        return options.contains(FindOption::CaseInsensitive) ? StringView(document).containsIgnoringASCIICase(target) : StringView(document).contains(target);
+    }
+    // The boundary point after `location` characters of character data (the scope's end when it is past the last one).
+    BoundaryPoint resolveCharacterLocation(const SimpleRange& scope, uint64_t location, TextIteratorBehaviors) final
+    {
+        if (!location)
+            return scope.start;
+        uint64_t seen = 0;
+        for (auto& run : textRuns(scope)) {
+            uint64_t length = run.endOffset - run.startOffset;
+            if (location - seen <= length)
+                return { run.node.releaseNonNull(), static_cast<unsigned>(run.startOffset + (location - seen)) };
+            seen += length;
+        }
+        return scope.end;
+    }
+    Vector<EditingTextRun> textRuns(const SimpleRange& range) final
+    {
+        Vector<EditingTextRun> runs;
+        for (auto& node : intersectingNodes(range)) {
+            auto* text = dynamicDowncast<Text>(node);
+            if (!text)
+                continue;
+            unsigned start = &node == &range.startContainer() ? range.startOffset() : 0;
+            unsigned end = &node == &range.endContainer() ? range.endOffset() : text->length();
+            if (start < end)
+                runs.append({ RefPtr<Node> { text }, start, end });
+        }
+        return runs;
+    }
+};
+
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
     const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) final
@@ -468,6 +563,7 @@ public:
     FormControlTheme& formControlTheme() final { return m_formControlTheme; }
     DOMSVGRenderLayer& svg() final { return m_svg; }
     FormControlRendererOperations& formControlRenderers() final { return m_formControlRenderers; }
+    EditingLayoutQueries& editingLayout() final { return m_editingLayout; }
     void tearDownRenderers(Element&) final { }
     void tearDownRenderersForShadowRootInsertion(Element&) final { }
     void tearDownRenderersAfterSlotChange(Element&) final { }
@@ -483,6 +579,7 @@ private:
     NullFormControlTheme m_formControlTheme;
     NullDOMSVGRenderLayer m_svg;
     NullFormControlRendererOperations m_formControlRenderers;
+    NullEditingLayoutQueries m_editingLayout;
 };
 
 class NullDOMAnimationLayer final : public DOMAnimationLayer {
@@ -555,6 +652,12 @@ DOMStyleLayer& DOMLayerRegistry::style()
     if (registeredStyleLayer)
         return *registeredStyleLayer;
     static NeverDestroyed<NullDOMStyleLayer> nullLayer;
+    return nullLayer.get();
+}
+
+EditingLayoutQueries& nullEditingLayoutQueries()
+{
+    static NeverDestroyed<NullEditingLayoutQueries> nullLayer;
     return nullLayer.get();
 }
 

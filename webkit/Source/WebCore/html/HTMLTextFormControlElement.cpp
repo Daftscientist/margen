@@ -77,7 +77,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLTextFormControlElement);
 
 using namespace HTMLNames;
 
-static Position positionForIndex(TextControlInnerTextElement*, unsigned);
 
 static void stripTrailingNewline(StringBuilder& result)
 {
@@ -449,24 +448,6 @@ bool HTMLTextFormControlElement::cacheSelection(unsigned start, unsigned end, Te
     return didChange;
 }
 
-int HTMLTextFormControlElement::indexForVisiblePosition(const VisiblePosition& position) const
-{
-    auto innerText = innerTextElement();
-    if (!innerText || !innerText->contains(position.deepEquivalent().anchorNode()))
-        return 0;
-    unsigned index = indexForPosition(position.deepEquivalent());
-    ASSERT(VisiblePosition(positionForIndex(innerTextElement().get(), index)) == position);
-    return index;
-}
-
-VisiblePosition HTMLTextFormControlElement::visiblePositionForIndex(int index) const
-{
-    ASSERT(innerTextElement());
-    VisiblePosition position = positionForIndex(innerTextElement().get(), index);
-    ASSERT(indexForVisiblePosition(position) == index);
-    return position;
-}
-
 unsigned HTMLTextFormControlElement::selectionStart() const
 {
     if (!isTextField())
@@ -775,7 +756,7 @@ String HTMLTextFormControlElement::innerTextValue() const
     return innerText ? innerTextValueFrom(*innerText) : emptyString();
 }
 
-static Position positionForIndex(TextControlInnerTextElement* innerText, unsigned index)
+Position positionForIndex(TextControlInnerTextElement* innerText, unsigned index)
 {
     unsigned remainingCharactersToMoveForward = index;
     RefPtr<Node> lastBrOrText = innerText;
