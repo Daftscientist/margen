@@ -75,6 +75,10 @@ public:
     virtual void collectExtraStyleForPresentationalHints(MutableStyleProperties&) { }
 
 protected:
+    // P0b (D3): StyledElement::invalidateStyleAttribute tells SVG elements to invalidate their <use> instances (it was a
+    // dynamicDowncast<SVGElement> call). SVGElement overrides it; every other element does nothing.
+    virtual void invalidateInstances() { }
+
     StyledElement(const QualifiedName& name, Document& document, OptionSet<TypeFlag> type)
         : Element(name, document, type)
     {

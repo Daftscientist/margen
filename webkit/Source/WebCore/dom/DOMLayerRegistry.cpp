@@ -51,6 +51,18 @@ class NullTreeScopeStyleSheets final : public TreeScopeStyleSheets, public CanMa
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullTreeScopeStyleSheets>);
 
+    ~NullTreeScopeStyleSheets()
+    {
+        if (m_handle)
+            m_handle->clear();
+    }
+    Ref<TreeScopeStyleSheetsHandle> handle() final
+    {
+        if (!m_handle)
+            m_handle = TreeScopeStyleSheetsHandle::create(*this);
+        return *m_handle;
+    }
+
     void addStyleSheetCandidateNode(Node&, bool) final { }
     void removeStyleSheetCandidateNode(Node&) final { }
     void establishPreferredStylesheetSetName(const Element&, const CSSStyleSheet&) final { }
@@ -64,6 +76,7 @@ public:
     bool hasPendingSheet(const ProcessingInstruction&) const final { return false; }
     bool usesStyleBasedEditability() const final { return false; }
     bool usesHasPseudoClass() const final { return false; }
+    Style::SelectorsForStyleAttribute selectorsForStyleAttribute() final { return Style::SelectorsForStyleAttribute::None; }
     void didChangeActiveStyleSheetCandidates() final { }
     void didChangeStyleSheetContents() final { }
     void didChangeViewportSize() final { }
@@ -71,6 +84,8 @@ public:
     bool hasPendingUpdate() const final { return false; }
     void flushPendingUpdate() final { }
     void clearResolver() final { }
+private:
+    RefPtr<TreeScopeStyleSheetsHandle> m_handle;
 };
 
 class NullDocumentStyleSheets final : public DocumentStyleSheets {
@@ -280,6 +295,7 @@ public:
     FloatRect boundingClientRect(Element&) final { return { }; }
     Ref<DOMRectList> clientRects(Element&) final { return DOMRectList::create(); }
     IntRect boundingBoxInRootViewCoordinates(const Element&) const final { return { }; }
+    std::optional<FrameIdentifier> rootFrameID(const Document&) const final { return std::nullopt; }
     // Element::absoluteEventBounds's no-renderer path: both flags are cleared before the empty rect is returned.
     LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) final
     {
@@ -311,7 +327,6 @@ public:
     bool haveSameOutOfFlowAncestor(const Node&, const Node&) final { return true; }
     std::optional<IntSize> visibleViewSize(Document&) final { return std::nullopt; }
     void setViewScrollPosition(Document&, const IntPoint&) final { }
-    std::optional<FrameIdentifier> rootFrameID(const Document&) final { return std::nullopt; }
     IntRect absoluteBoundingBoxRect(const Element&) final { return { }; }
     std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final { return std::nullopt; }
     std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final { return std::nullopt; }
@@ -468,6 +483,7 @@ public:
     ExceptionOr<Ref<DocumentFragment>> createFragmentForInnerOuterHTML(Element& element, const String&, OptionSet<ParserContentPolicy>, CustomElementRegistry*, Element::CustomElementRegistryKind) final { return DocumentFragment::create(protect(element.document())); }
     ExceptionOr<Ref<DocumentFragment>> createContextualFragment(Element& element, const String&, OptionSet<ParserContentPolicy>) final { return DocumentFragment::create(protect(element.document())); }
     bool isOnStackOfOpenElements(const Document&, Element&) final { return false; }
+    std::optional<HashMap<String, String>> parseProcessingInstructionAttributes(ResourceRequester&, const String&) final { return std::nullopt; }
 };
 
 DOMStyleLayer* registeredStyleLayer;

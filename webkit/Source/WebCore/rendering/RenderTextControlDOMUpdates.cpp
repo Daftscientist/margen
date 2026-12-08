@@ -105,7 +105,7 @@ void RenderSearchField::elementStateDidChange(ElementRendererUpdate update)
 
 // MARK: DocumentLayoutQueries (P0b, H1)
 
-std::optional<FrameIdentifier> RenderDOMServices::rootFrameID(const Document& document)
+std::optional<FrameIdentifier> RenderDOMServices::rootFrameID(const Document& document) const
 {
     RefPtr view = document.frameView();
     if (!view)

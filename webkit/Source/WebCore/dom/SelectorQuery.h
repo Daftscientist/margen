@@ -41,9 +41,7 @@ class ContainerNode;
 class Document;
 class Element;
 
-namespace Style {
-struct SelectorMatchingState;
-};
+struct SelectorMatchCaches;
 
 class SelectorDataList {
 public:
@@ -64,7 +62,7 @@ private:
 #endif
     };
 
-    bool selectorMatches(const SelectorData&, Element&, const ContainerNode& rootNode, Style::SelectorMatchingState* = nullptr) const;
+    bool selectorMatches(const SelectorData&, Element&, const ContainerNode& rootNode, SelectorMatchCaches* = nullptr) const;
 
     template <typename OutputType> void execute(ContainerNode& rootNode, OutputType&) const;
     template <typename OutputType> void executeFastPathForIdSelector(const ContainerNode& rootNode, const SelectorData&, const CSSSelector* idSelector, OutputType&) const;

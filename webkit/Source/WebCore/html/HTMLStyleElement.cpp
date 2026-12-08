@@ -38,8 +38,8 @@
 #include "NodeName.h"
 #include "ScriptableDocumentParser.h"
 #include "ShadowRoot.h"
-#include "StyleScope.h"
 #include "StyleSheetContents.h"
+#include "TreeScopeStyleSheets.h"
 #include "TextNodeTraversal.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>

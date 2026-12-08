@@ -32,10 +32,7 @@ namespace WebCore {
 
 class Element;
 
-namespace Style {
-
-struct MatchElement;
-
+// G3 D3 (O4): the :has() bloom filter is part of selector matching, which lives in dom/selectors/.
 class HasSelectorFilter {
     WTF_MAKE_TZONE_ALLOCATED(HasSelectorFilter);
 public:
@@ -57,5 +54,4 @@ private:
     BloomFilter<12> m_filter;
 };
 
-}
 }

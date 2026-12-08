@@ -97,6 +97,15 @@ Scope::~Scope()
 {
     ASSERT(!hasPendingSheets());
     weakPtrFactory().revokeAll();
+    if (m_styleSheetsHandle)
+        m_styleSheetsHandle->clear();
+}
+
+Ref<TreeScopeStyleSheetsHandle> Scope::handle()
+{
+    if (!m_styleSheetsHandle)
+        m_styleSheetsHandle = TreeScopeStyleSheetsHandle::create(*this);
+    return *m_styleSheetsHandle;
 }
 
 Resolver& Scope::resolver()
@@ -190,6 +199,11 @@ void Scope::releaseMemory()
     }
 #endif
     clearResolver();
+}
+
+SelectorsForStyleAttribute Scope::selectorsForStyleAttribute()
+{
+    return resolver().ruleSets().selectorsForStyleAttribute();
 }
 
 Scope& Scope::forNode(Node& node)
@@ -829,24 +843,6 @@ DocumentScope& Scope::documentScope()
 bool Scope::isForUserAgentShadowTree() const
 {
     return m_shadowRoot && m_shadowRoot->mode() == ShadowRootMode::UserAgent;
-}
-
-RefPtr<HTMLSlotElement> assignedSlotForScopeOrdinal(const Element& element, ScopeOrdinal scopeOrdinal)
-{
-    ASSERT(scopeOrdinal >= ScopeOrdinal::FirstSlot);
-    auto* slot = element.assignedSlot();
-    for (auto scopeDepth = ScopeOrdinal::FirstSlot; slot && scopeDepth != scopeOrdinal; ++scopeDepth)
-        slot = slot->assignedSlot();
-    return slot;
-}
-
-RefPtr<Element> hostForScopeOrdinal(const Element& element, ScopeOrdinal scopeOrdinal)
-{
-    ASSERT(scopeOrdinal <= ScopeOrdinal::ContainingHost);
-    auto* host = element.shadowHost();
-    for (auto scopeDepth = ScopeOrdinal::ContainingHost; host && scopeDepth != scopeOrdinal; --scopeDepth)
-        host = host->shadowHost();
-    return host;
 }
 
 CheckedPtr<const Scope> Scope::hostScope() const

@@ -243,8 +243,9 @@ style/query/MediaQueryMatcher.cpp @cost:3
 css/MediaQueryParserContext.cpp
 css/MutableStyleProperties.cpp
 dom/cssom/PropertySetCSSDescriptors.cpp
-style/selectors/SelectorChecker.cpp @cost:6
-style/selectors/SelectorFilter.cpp
+dom/selectors/SelectorChecker.cpp @cost:6
+dom/selectors/SelectorFilter.cpp
+dom/selectors/SelectorMatchSupport.cpp @no-unify
 css/ShorthandSerializer.cpp
 dom/cssom/StyleAttributeMutationScope.cpp
 dom/cssom/StyleMedia.cpp
@@ -1853,7 +1854,7 @@ style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
 style/ElementRuleCollector.cpp @cost:6
 style/ElementStyleMembers.cpp @no-unify
-style/HasSelectorFilter.cpp
+dom/selectors/HasSelectorFilter.cpp
 style/IdChangeInvalidation.cpp @cost:3
 style/IfConditionEvaluator.cpp
 style/InlineTextBoxStyle.cpp @header:RenderStyleGetters @cost:6
@@ -1904,7 +1905,7 @@ style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
-style/StyleSheetContentsCache.cpp
+dom/cssom/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp @header:RenderStyleGetters @cost:6
 style/StyleTransformResolver.cpp @cost:4

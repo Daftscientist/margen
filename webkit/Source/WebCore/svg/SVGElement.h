@@ -201,7 +201,7 @@ public:
     SVGConditionalProcessingAttributes* NODELETE conditionalProcessingAttributesIfExists() const;
 
     bool NODELETE hasAssociatedSVGLayoutBox() const;
-    void invalidateInstances();
+    void invalidateInstances() override;
 
 protected:
     SVGElement(const QualifiedName&, Document&, UniqueRef<SVGPropertyRegistry>&&, OptionSet<TypeFlag> = { });
