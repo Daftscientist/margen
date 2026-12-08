@@ -25,7 +25,7 @@ style/PageRuleCollector.cpp
 style/PropertyAllowlist.cpp
 style/PropertyCascade.cpp
 style/PseudoClassChangeInvalidation.cpp
-style/PseudoElementIdentifier.h
+dom/PseudoElementIdentifier.h
 style/PseudoElementUtilities.cpp
 style/ResolvedScopedName.cpp
 style/ResolvedScopedName.h
@@ -711,7 +711,7 @@ style/values/will-change/StyleWillChange.cpp
 style/values/will-change/StyleWillChange.h
 
 # G2 R: relocated style runtime and style-only value bodies; cssmodel values remain in G2.
-style/StyleEnvironment.h
+dom/StyleEnvironment.h
 style/fonts/CSSCounterStyleRegistry.cpp
 style/fonts/CSSCounterStyleRegistry.h
 style/fonts/CSSFontFace.cpp
