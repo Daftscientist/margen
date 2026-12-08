@@ -9,13 +9,16 @@
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "Element.h"
+#include "FontMetrics.h"
 #include "Path.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleExtractor.h"
 #include "StyleKeywordColor.h"
+#include "StyleLengthResolution.h"
 #include "StylePathComputation.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
+#include "StyleResolutionContexts.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore {
@@ -108,6 +111,21 @@ void StyleSVGDOMServices::removeFontFaceForRule(Document& document, StyleRuleFon
     Ref fontFaceSet = downcast<CSSFontSelector>(*document.fontSelector()).cssFontFaceSet();
     if (RefPtr fontFace = fontFaceSet->lookUpByCSSConnection(rule))
         fontFaceSet->remove(*fontFace);
+}
+
+CSSToLengthConversionData StyleSVGDOMServices::lengthConversionData(const Style::ComputedStyle& current, const Style::ComputedStyle* root, const Style::ComputedStyle* parent, const RenderView* renderView, const Element& element) const
+{
+    return Style::conversionDataForStyle(current, root, parent, renderView, &element);
+}
+
+double StyleSVGDOMServices::computeNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const
+{
+    return Style::computeNonCalcLengthDouble(value, unit, conversionData);
+}
+
+float StyleSVGDOMServices::xHeightOfPrimaryFont(const Style::ComputedStyle& style) const
+{
+    return style.metricsOfPrimaryFont().xHeight().value_or(0);
 }
 
 } // namespace WebCore
