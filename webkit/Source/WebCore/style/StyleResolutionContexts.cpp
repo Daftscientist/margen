@@ -50,11 +50,55 @@
 #include "ScopedName.h"
 
 #include <WebCore/StyleAnchorSessionAdapter.h>
+#include <wtf/NeverDestroyed.h>
+
 namespace WebCore {
 namespace Style {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StyleResolutionContext);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ElementResolutionContext);
+
+namespace {
+
+// A renderer-free anchor query: the lower evaluator's missing-renderer branch, as before the live context existed.
+class DetachedAnchorEvaluationContext final : public AnchorEvaluationContext {
+public:
+    AnchorEvaluationInputs anchorInputs(const Styleable&, const Element&, std::optional<LogicalBoxAxis>) const final { return { }; }
+};
+
+// Real absence semantics: every answer is what the old inline reads computed with no render view and no renderer.
+class DetachedQueryFactsServices final : public QueryFactsServices {
+public:
+    StyleViewportInputs viewportInputs(const Document&) const final { return { }; }
+    ContainerQueryFacts containerFacts(const Element&) const final { return { }; }
+    QueryBoxStyles boxStyles(const Element&) const final { return { }; }
+    bool canRender3DTransforms(const Document&) const final { return false; }
+    std::optional<double> evaluateAnchor(BuilderState& state, std::optional<ScopedName> name, Variant<CSSValueID, double> side) const final
+    {
+        return AnchorPositionEvaluator::evaluate(state, WTF::move(name), WTF::move(side), DetachedAnchorEvaluationContext { });
+    }
+    std::optional<double> evaluateAnchorSize(BuilderState& state, std::optional<ScopedName> name, std::optional<AnchorSizeDimension> dimension) const final
+    {
+        return AnchorPositionEvaluator::evaluateSize(state, WTF::move(name), dimension, DetachedAnchorEvaluationContext { });
+    }
+};
+
+const QueryFactsServices* installedQueryFactsServices;
+
+} // namespace
+
+const QueryFactsServices& queryFactsServices()
+{
+    if (installedQueryFactsServices)
+        return *installedQueryFactsServices;
+    static NeverDestroyed<DetachedQueryFactsServices> detached;
+    return detached.get();
+}
+
+const QueryFactsServices* setQueryFactsServices(const QueryFactsServices* services)
+{
+    return std::exchange(installedQueryFactsServices, services);
+}
 
 float LengthResolutionContext::usedZoom() const
 {
