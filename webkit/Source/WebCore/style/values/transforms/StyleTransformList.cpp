@@ -26,7 +26,6 @@
 #include "StyleTransformList.h"
 
 #include "LayoutSize.h"
-#include "RenderBox.h"
 #include "StyleInterpolationClient.h"
 #include "StyleInterpolationContext.h"
 #include "StyleMatrix3DTransformFunction.h"
@@ -111,8 +110,7 @@ auto Blending<TransformList>::blend(const TransformList& from, const TransformLi
         });
     }
 
-    CheckedPtr renderBox = dynamicDowncast<RenderBox>(context.client.renderer());
-    auto boxSize = renderBox ? renderBox->borderBoxSize() : LayoutSize();
+    auto boxSize = context.client.referenceBoxSize().value_or(LayoutSize());
 
     bool shouldFallBackToDiscrete = shouldFallBackToDiscreteInterpolation(from, to, boxSize);
 

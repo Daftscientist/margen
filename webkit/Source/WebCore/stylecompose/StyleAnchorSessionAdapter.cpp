@@ -39,6 +39,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
 #include "StyleableInlines.h"
+#include "StyleableRenderAdapter.h"
 #include <WebCore/G4AnchorGeometry.h>
 #include <WebCore/G4AnchorScrollSnapshots.h>
 #include <ranges>
@@ -52,7 +53,7 @@ public:
     Style::AnchorEvaluationInputs anchorInputs(const Styleable& styleable, const Element& anchorElement, std::optional<LogicalBoxAxis> axis) const final
     {
         Style::AnchorEvaluationInputs inputs;
-        CheckedPtr anchored = dynamicDowncast<RenderBox>(styleable.renderer());
+        CheckedPtr anchored = dynamicDowncast<RenderBox>(StyleCompose::StyleableRenderAdapter::renderer(styleable));
         CheckedPtr anchor = dynamicDowncast<RenderBoxModelObject>(anchorElement.renderer());
         if (!anchored || !anchor)
             return inputs;
@@ -185,7 +186,7 @@ static bool isAcceptableAnchorElement(const RenderBoxModelObject& anchorRenderer
     if (!anchorRenderer.element())
         return false;
 
-    CheckedPtr anchorPositionedRenderer = anchorPositioned.renderer();
+    CheckedPtr anchorPositionedRenderer = StyleCompose::StyleableRenderAdapter::renderer(anchorPositioned);
     ASSERT(anchorPositionedRenderer);
 
     if (anchorName) {
@@ -337,7 +338,7 @@ void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfter
         if (!anchorPositioned)
             continue;
 
-        CheckedPtr renderer = anchorPositioned->renderer();
+        CheckedPtr renderer = StyleCompose::StyleableRenderAdapter::renderer(*anchorPositioned);
 
         switch (state->stage) {
         case Style::AnchorPositionResolutionStage::FindAnchors: {
@@ -396,7 +397,7 @@ void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfter
         // back to FindAnchors (e.g because it adds a new anchor reference after
         // being Resolved/Positioned)
 
-        CheckedPtr anchorPositionedRenderer = anchorPositioned->renderer();
+        CheckedPtr anchorPositionedRenderer = StyleCompose::StyleableRenderAdapter::renderer(*anchorPositioned);
         if (!anchorPositionedRenderer)
             continue;
 
@@ -411,7 +412,7 @@ void StyleCompose::StyleAnchorSessionAdapter::updateAnchorPositioningStatesAfter
                 if (!anchorRenderer)
                     continue;
 
-                auto anchorElement = Styleable::fromRenderer(*anchorRenderer);
+                auto anchorElement = StyleCompose::StyleableRenderAdapter::fromRenderer(*anchorRenderer);
                 if (!anchorElement)
                     continue;
 
@@ -440,7 +441,7 @@ HashMap<WeakStyleable, size_t> StyleCompose::StyleAnchorSessionAdapter::recordLa
     HashMap<WeakStyleable, size_t> lastSuccessfulPositionOptionMap;
 
     for (const auto& positionTryBox : positionTryBoxes) {
-        auto styleable = Styleable::fromRenderer(positionTryBox);
+        auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(positionTryBox);
         if (!styleable)
             continue;
 

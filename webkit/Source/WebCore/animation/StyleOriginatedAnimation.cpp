@@ -36,6 +36,7 @@
 #include "KeyframeEffect.h"
 #include "Logging.h"
 #include "NodeDocument.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleComputedStyle.h"
 #include "StyleOriginatedAnimationEvent.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -94,7 +95,7 @@ void StyleOriginatedAnimation::disassociateFromOwningElement()
     if (!m_owningElement)
         return;
 
-    owningElement()->removeStyleOriginatedAnimationFromListsForOwningElement(*this);
+    StyleCompose::StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement(), *this);
     m_owningElement = nullptr;
 }
 

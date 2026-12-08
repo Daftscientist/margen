@@ -43,6 +43,7 @@
 #include "RenderObjectInlines.h"
 #include "SVGElement.h"
 #include "ShorthandSerializer.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleCustomProperty.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StyleDocumentScope.h"
@@ -53,6 +54,7 @@
 #include "StyleResolver.h"
 #include "StyleZoomPrimitivesInlines.h"
 #include "Styleable.h"
+#include "StyleableRenderAdapter.h"
 
 namespace WebCore {
 namespace Style {
@@ -136,7 +138,7 @@ const RenderElement* Extractor::computeRenderer() const
     if (!element)
         return nullptr;
     if (m_pseudoElementIdentifier)
-        return Styleable(*element, m_pseudoElementIdentifier).renderer();
+        return StyleCompose::StyleableRenderAdapter::renderer(Styleable(*element, m_pseudoElementIdentifier));
     if (element->hasDisplayContents())
         return nullptr;
     return element->renderer();
@@ -210,8 +212,8 @@ static inline const Style::ComputedStyle* computeRenderStyleForProperty(Element&
 {
     if (Style::Interpolation::isAccelerated(propertyID, element.document().settings())) {
         Styleable styleable(element, pseudoElementIdentifier);
-        if (styleable.renderer() && styleable.isRunningAcceleratedAnimationOfProperty(propertyID)) {
-            ownedStyle = styleable.renderer()->animatedStyle();
+        if (StyleCompose::StyleableRenderAdapter::renderer(styleable) && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedAnimationOfProperty(styleable, propertyID)) {
+            ownedStyle = StyleCompose::StyleableRenderAdapter::renderer(styleable)->animatedStyle();
             return ownedStyle.get();
         }
     }

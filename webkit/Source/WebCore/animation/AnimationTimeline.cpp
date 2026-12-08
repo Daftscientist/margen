@@ -30,6 +30,7 @@
 #include "AnimationTimelinesController.h"
 #include "KeyframeEffect.h"
 #include "KeyframeEffectStack.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleResolver.h"
 #include "StyleSingleAnimationRange.h"
 #include "Styleable.h"
@@ -66,7 +67,7 @@ void AnimationTimeline::animationTimingDidChange(WebAnimation& animation)
         else if (timeline.get() == this) {
             if (RefPtr keyframeEffect = animation.keyframeEffect()) {
                 if (auto styleable = keyframeEffect->targetStyleable())
-                    styleable->animationWasAdded(animation);
+                    StyleCompose::StyleAnimationCoordinator::animationWasAdded(*styleable, animation);
             }
         }
     }
@@ -85,7 +86,7 @@ void AnimationTimeline::removeAnimation(WebAnimation& animation)
     m_animations.remove(animation);
     if (RefPtr keyframeEffect = animation.keyframeEffect()) {
         if (auto styleable = keyframeEffect->targetStyleable()) {
-            styleable->animationWasRemoved(animation);
+            StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*styleable, animation);
             if (auto* effectStack = styleable->keyframeEffectStack())
                 effectStack->removeEffect(*keyframeEffect);
         }

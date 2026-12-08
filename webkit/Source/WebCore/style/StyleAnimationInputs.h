@@ -7,7 +7,7 @@
 // discrete fallback and accumulation stay in style; renderer mapping and animation/
 // timeline execution move to stylecompose (P9) through G3's animation extension.
 
-#include <WebCore/FloatSize.h>
+#include <WebCore/LayoutSize.h>
 #include "StyleRenderInputs.h"
 #include <wtf/HashSet.h>
 #include <wtf/OptionSet.h>
@@ -20,7 +20,8 @@ namespace WebCore::Style {
 
 struct StyleAnimationInputs {
     // nullopt preserves Interpolation::Client's existing no-renderer (empty size) branch.
-    std::optional<WebCore::FloatSize> referenceBoxSize;
+    // P0b (G4 P9): LayoutSize, the type RenderBox::borderBoxSize() produced for the old Client::renderer() read.
+    std::optional<WebCore::LayoutSize> referenceBoxSize;
     const ComputedStyle* currentStyle { nullptr };
     std::optional<unsigned> transformFunctionListPrefix;
     float zoom { 1 };
