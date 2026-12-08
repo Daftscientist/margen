@@ -27,7 +27,7 @@
 #include "ContainerQuery.h"
 #include "GenericMediaQueryEvaluator.h"
 #include "StyleScopeOrdinal.h"
-#include "StyleUpdate.h"
+#include "StyleResolutionResult.h"
 #include <wtf/Ref.h>
 
 namespace WebCore {
@@ -38,7 +38,7 @@ namespace Style {
 
 struct ContainerQueryEvaluationState {
     Vector<Ref<const Element>> sizeQueryContainers;
-    CheckedPtr<Style::Update> styleUpdate;
+    CheckedPtr<StylePendingElementStyles> pendingStyles;
 };
 
 class ContainerQueryEvaluator : public MQ::GenericMediaQueryEvaluator<ContainerQueryEvaluator> {

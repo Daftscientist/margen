@@ -33,6 +33,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEnvironment.h"
+#include "StylePipeline.h"
 #include "StyleResolveForDocument.h"
 #include "StyleResolver.h"
 #include <cstdio>
@@ -435,7 +436,7 @@ void checkPagination(Margen::Engine& engine)
 
         // Upper: the same style plus the application on the multi-column flow (T-P1-document). Both the axis and the
         // direction move from their opposite state to the progressed value.
-        auto upper = Style::resolveForDocument(document);
+        auto upper = StyleCompose::StylePipeline::resolveDocumentStyle(document);
         CHECK(upper.columnAxis() == expected.axis);
         CHECK(upper.columnProgression() == expected.progression);
         CHECK(flow->progressionIsInline() == expectInline);

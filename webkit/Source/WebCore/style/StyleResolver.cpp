@@ -135,10 +135,10 @@ const ResolverRenderServices* setResolverRenderServices(const ResolverRenderServ
 class Resolver::State {
 public:
     State() = default;
-    State(const Element& element, const Style::ComputedStyle* parentStyle, const Style::ComputedStyle* documentElementStyle, TreeResolutionState* treeResolutionState)
+    State(const Element& element, const Style::ComputedStyle* parentStyle, const Style::ComputedStyle* documentElementStyle, StyleAnchorPositionedStates* anchorPositionedStates)
         : m_element(&element)
         , m_parentStyle(parentStyle)
-        , m_treeResolutionState(treeResolutionState)
+        , m_anchorPositionedStates(anchorPositionedStates)
     {
         ASSERT(element.isConnected());
 
@@ -168,7 +168,7 @@ public:
     const Style::ComputedStyle* NODELETE parentStyle() const { return m_parentStyle; }
     const Style::ComputedStyle* NODELETE rootElementStyle() const { return m_rootElementStyle; }
 
-    CheckedPtr<TreeResolutionState> NODELETE treeResolutionState() { return m_treeResolutionState; }
+    StyleAnchorPositionedStates* NODELETE anchorPositionedStates() { return m_anchorPositionedStates; }
 
 private:
     const Element* m_element { };
@@ -177,7 +177,7 @@ private:
     std::unique_ptr<const Style::ComputedStyle> m_ownedParentStyle;
     const Style::ComputedStyle* m_rootElementStyle { };
 
-    CheckedPtr<TreeResolutionState> m_treeResolutionState;
+    StyleAnchorPositionedStates* m_anchorPositionedStates { nullptr };
 };
 
 Ref<Resolver> Resolver::create(Document& document, ScopeType scopeType)
@@ -266,7 +266,7 @@ void Resolver::addKeyframeStyle(Ref<StyleRuleKeyframes>&& rule)
 
 auto Resolver::initializeStateAndStyle(const Element& element, const ResolutionContext& context, std::unique_ptr<Style::ComputedStyle>&& initialStyle) -> State
 {
-    auto state = State { element, context.parentStyle, context.documentElementStyle, context.treeResolutionState.get() };
+    auto state = State { element, context.parentStyle, context.documentElementStyle, context.anchorPositionedStates };
 
     if (initialStyle)
         state.setStyle(WTF::move(initialStyle));
@@ -303,7 +303,7 @@ BuilderContext Resolver::builderContext(State& state) const
         state.parentStyle(),
         state.rootElementStyle(),
         state.element(),
-        state.treeResolutionState()
+        state.anchorPositionedStates()
     };
 }
 
@@ -399,7 +399,7 @@ std::unique_ptr<Style::ComputedStyle> Resolver::styleForKeyframe(Element& elemen
         }
     }
 
-    auto state = State(element, nullptr, context.documentElementStyle, context.treeResolutionState.get());
+    auto state = State(element, nullptr, context.documentElementStyle, context.anchorPositionedStates);
 
     state.setStyle(Style::ComputedStyle::clonePtr(elementStyle));
     state.setParentStyle(Style::ComputedStyle::clonePtr(context.parentStyle ? *context.parentStyle : elementStyle));
@@ -576,7 +576,7 @@ bool Resolver::keyframeStylesForAnimation(Element& element, const Style::Compute
 
 std::optional<ResolvedStyle> Resolver::styleForPseudoElement(Element& element, const PseudoElementRequest& pseudoElementRequest, const ResolutionContext& context)
 {
-    auto state = State(element, context.parentStyle, context.documentElementStyle, context.treeResolutionState.get());
+    auto state = State(element, context.parentStyle, context.documentElementStyle, context.anchorPositionedStates);
 
     if (state.parentStyle()) {
         state.setStyle(Style::ComputedStyle::createPtrWithRegisteredInitialValues(document().customPropertyRegistry()));

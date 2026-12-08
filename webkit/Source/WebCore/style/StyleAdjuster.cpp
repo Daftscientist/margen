@@ -65,7 +65,6 @@
 #include "StyleSelfAlignmentData.h"
 #include "StyleTheme.h"
 #include "StyleTextDecorationLine.h"
-#include "StyleUpdate.h"
 #include "Styleable.h"
 #include "Text.h"
 #include "TouchAction.h"

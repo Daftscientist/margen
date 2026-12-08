@@ -12,6 +12,7 @@
 #include "StyleAnchorInputs.h"
 #include "StyleInvalidationClient.h"
 #include "StyleRenderFactsProvider.h"
+#include "Styleable.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/TZoneMalloc.h>
@@ -20,13 +21,12 @@
 
 namespace WebCore {
 class WeakPtrImplWithEventTargetData;
-class WeakStyleable; // P9 makes the identity half of Styleable.h lower.
 namespace Style {
 class StyleTheme;
 
 // Lower part of TreeResolutionState: copied exactly from AnchorPositionEvaluator.h's
-// AnchorElements / AnchorPositionedState / AnchorPositionedStates. P4 makes those
-// names aliases of these and P11 makes TreeResolutionState hold this map.
+// AnchorElements / AnchorPositionedState / AnchorPositionedStates. P4 made those
+// names aliases of these; P11's TreeResolutionState holds this map.
 using StyleAnchorElements = HashMap<ResolvedScopedName, WeakPtr<WebCore::Element, WebCore::WeakPtrImplWithEventTargetData>>;
 
 struct StyleAnchorPositionedState {
