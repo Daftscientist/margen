@@ -57,8 +57,10 @@ struct EditingTextRun {
 // VisiblePosition, VisibleSelection validation, TextIterator's rendered text) moves above render
 // (rendering/editing/), and the DOM half reaches it through this interface (DOMRenderLayer::editingLayout()). Each
 // operation is the body that the DOM function ran against the render tree, moved unchanged. With no render layer
-// there is no layout: positions are returned as they are (nothing is a rendered candidate), a selection is
-// validated without canonicalisation, and the text of a range is the character data it contains.
+// there is no layout (nullEditingLayoutQueries(), the domtree-standalone contract): nothing is a rendered candidate, so
+// the canonical position of anything is null and Range::expand finds no container (TypeError, as without renderers),
+// upstream/downstream leave a position where it is, a selection is validated without canonicalisation, and the text of
+// a range is the character data it contains (characterCount, characterRange and plainText agree on it).
 class EditingLayoutQueries {
 public:
     virtual OptionSet<EditingRendererKind> rendererKinds(const Node&) = 0;
@@ -104,5 +106,9 @@ protected:
     // in tree order, with no canonicalisation or granularity expansion. Defined in VisibleSelection.cpp.
     static void validateSelectionWithoutLayout(VisibleSelection&);
 };
+
+// The editing layer of a document without layout (what DOMLayerRegistry::render().editingLayout() answers while no render layer is
+// registered): defined in DOMLayerRegistry.cpp, reachable for the plumbing check of its contract.
+EditingLayoutQueries& nullEditingLayoutQueries();
 
 } // namespace WebCore

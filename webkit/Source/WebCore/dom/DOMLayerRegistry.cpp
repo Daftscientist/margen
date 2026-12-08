@@ -393,18 +393,22 @@ public:
     int previousOffsetForBackwardDeletion(const Node&, unsigned current) final { return current - 1; }
     int nextOffset(const Node&, unsigned current) final { return current + 1; }
 
-    // No layout: nothing is a rendered candidate, and a position stays where it is.
+    // No layout (the domtree-standalone contract, the answers of a document without renderers before the split): nothing is a
+    // rendered candidate, so the canonical position of anything is null (as VisiblePosition's constructor computed it), while
+    // upstream and downstream leave a position where it is.
     Position upstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
     Position downstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
     bool isCandidate(const Position&, AllowUserSelectNone) final { return false; }
-    Position canonicalPosition(const Position& position, AllowUserSelectNone) final { return position; }
+    Position canonicalPosition(const Position&, AllowUserSelectNone) final { return { }; }
     Position nextVisuallyDistinctCandidate(const Position&) final { return { }; }
     Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selection) final { return selection.start(); }
     void validateSelection(VisibleSelection& selection, TextGranularity) final { validateSelectionWithoutLayout(selection); }
-    std::optional<std::pair<Position, Position>> expandedRangeEndpoints(const Position& start, const Position& end, const String& unit) final
+    // A known unit expands to null positions (every VisiblePosition is null without layout), which Range::expand turns into
+    // the TypeError it threw without renderers; an unknown unit leaves the range as it is.
+    std::optional<std::pair<Position, Position>> expandedRangeEndpoints(const Position&, const Position&, const String& unit) final
     {
         if (unit == "word"_s || unit == "sentence"_s || unit == "block"_s || unit == "document"_s)
-            return std::pair { start, end };
+            return std::pair<Position, Position> { };
         return std::nullopt;
     }
 
@@ -419,19 +423,43 @@ public:
         return builder.toString();
     }
     SimpleRange findPlainText(const SimpleRange& range, const String&, FindOptions) final { return { range.start, range.start }; }
+    // As the rendered count: a reversed range counts like its ordered one, an empty one is 0.
     uint64_t characterCount(const SimpleRange& range, TextIteratorBehaviors) final
     {
+        auto ordered = range;
+        auto ordering = treeOrder<ComposedTree>(range.start, range.end);
+        if (is_gt(ordering))
+            std::swap(ordered.start, ordered.end);
+        else if (!is_lt(ordering))
+            return 0;
         uint64_t count = 0;
-        for (auto& run : textRuns(range))
+        for (auto& run : textRuns(ordered))
             count += run.endOffset - run.startOffset;
         return count;
     }
-    CharacterRange characterRange(const BoundaryPoint&, const SimpleRange&, TextIteratorBehaviors) final { return { }; }
+    // The same pair the inline characterRange() of TextIterator.h builds from characterCount.
+    CharacterRange characterRange(const BoundaryPoint& start, const SimpleRange& range, TextIteratorBehaviors behaviors) final
+    {
+        return { characterCount({ start, range.start }, behaviors), characterCount(range, behaviors) };
+    }
     bool containsPlainText(const String& document, const String& target, FindOptions options) final
     {
         return options.contains(FindOption::CaseInsensitive) ? StringView(document).containsIgnoringASCIICase(target) : StringView(document).contains(target);
     }
-    BoundaryPoint resolveCharacterLocation(const SimpleRange& scope, uint64_t, TextIteratorBehaviors) final { return scope.start; }
+    // The boundary point after `location` characters of character data (the scope's end when it is past the last one).
+    BoundaryPoint resolveCharacterLocation(const SimpleRange& scope, uint64_t location, TextIteratorBehaviors) final
+    {
+        if (!location)
+            return scope.start;
+        uint64_t seen = 0;
+        for (auto& run : textRuns(scope)) {
+            uint64_t length = run.endOffset - run.startOffset;
+            if (location - seen <= length)
+                return { run.node.releaseNonNull(), static_cast<unsigned>(run.startOffset + (location - seen)) };
+            seen += length;
+        }
+        return scope.end;
+    }
     Vector<EditingTextRun> textRuns(const SimpleRange& range) final
     {
         Vector<EditingTextRun> runs;
@@ -557,6 +585,12 @@ DOMStyleLayer& DOMLayerRegistry::style()
     if (registeredStyleLayer)
         return *registeredStyleLayer;
     static NeverDestroyed<NullDOMStyleLayer> nullLayer;
+    return nullLayer.get();
+}
+
+EditingLayoutQueries& nullEditingLayoutQueries()
+{
+    static NeverDestroyed<NullEditingLayoutQueries> nullLayer;
     return nullLayer.get();
 }
 

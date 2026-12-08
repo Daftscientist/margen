@@ -2417,6 +2417,61 @@ static void checkEditingLayer(Margen::Engine& engine)
     // Position::nodeIsUserSelectNone/All read the used user-select through the style facts.
     CHECK(!Position::nodeIsUserSelectNone(&p1) && !Position::nodeIsUserSelectAll(&p1) && !Position::nodeIsUserSelectNone(nullptr));
     CHECK(!Position::nodeIsUserSelectNone(&element("hidden")));
+    // The editing layer of a document without layout (nullEditingLayoutQueries(), what the registry answers with no render
+    // layer): the answers of a document without renderers before the split.
+    {
+        auto& none = nullEditingLayoutQueries();
+        CHECK(&none != &layout);
+        // Nothing is a candidate, so the canonical position of anything is null (VisiblePosition's constructor computed
+        // it this way), and the null layer agrees with itself: no canonical position that is not a candidate.
+        CHECK(none.canonicalPosition(inText, AllowUserSelectNone::No).isNull());
+        CHECK(none.canonicalPosition(beforeText, AllowUserSelectNone::No).isNull());
+        CHECK(!none.isCandidate(inText, AllowUserSelectNone::No) && !none.isCandidate(beforeText, AllowUserSelectNone::No));
+        // Range::expand: a known unit expands to null endpoints, which Range::expand reports as the TypeError it threw
+        // without renderers (VisiblePosition null: no container); an unknown unit leaves the range alone.
+        for (auto unit : { "word"_s, "sentence"_s, "block"_s, "document"_s }) {
+            auto expanded = none.expandedRangeEndpoints(inText, inText, unit);
+            CHECK(expanded && expanded->first.isNull() && expanded->second.isNull());
+        }
+        CHECK(!none.expandedRangeEndpoints(inText, inText, "nonsense"_s));
+
+        // characterRange agrees with characterCount (and with the plain text), all over the character data: the
+        // expectation is summed independently from the Text nodes of the body in tree order.
+        auto& p2Text = firstText(element("p2"));
+        uint64_t totalLength = 0;
+        uint64_t beforeP2 = 0;
+        bool seenP2 = false;
+        for (RefPtr<Node> node = body; node; node = NodeTraversal::next(*node, body)) {
+            auto* text = dynamicDowncast<Text>(node.get());
+            if (!text)
+                continue;
+            if (text == &p2Text)
+                seenP2 = true;
+            totalLength += text->length();
+            if (!seenP2)
+                beforeP2 += text->length();
+        }
+        CHECK(seenP2 && beforeP2 > 0 && totalLength > beforeP2 + 11);
+        CHECK(none.characterCount(p2Range, { }) == 11);
+        CHECK(none.characterCount(bodyRange, { }) == totalLength);
+        CHECK(none.plainText(p2Range, { }, false) == "secondthird"_s && none.plainText(p2Range, { }, false).length() == none.characterCount(p2Range, { }));
+        auto characters = none.characterRange(bodyRange.start, p2Range, { });
+        CHECK(characters.location == beforeP2 && characters.length == 11);
+        CHECK(characters.length == none.characterCount(p2Range, { }));
+        CHECK(characters.location == none.characterCount({ bodyRange.start, p2Range.start }, { }));
+        CHECK((none.characterRange(bodyRange.start, bodyRange, { }) == CharacterRange { 0, totalLength }));
+        // A reversed range counts like its ordered one; an empty one has no characters.
+        CHECK(none.characterCount({ p2Range.end, p2Range.start }, { }) == 11);
+        CHECK(!none.characterCount({ p2Range.start, p2Range.start }, { }));
+        // resolveCharacterLocation inverts it.
+        CHECK(none.resolveCharacterLocation(bodyRange, 0, { }) == bodyRange.start);
+        for (uint64_t location : { uint64_t { 1 }, beforeP2, beforeP2 + 6, beforeP2 + 11, totalLength - 1, totalLength })
+            CHECK(none.characterCount({ bodyRange.start, none.resolveCharacterLocation(bodyRange, location, { }) }, { }) == location);
+        CHECK(none.resolveCharacterLocation(bodyRange, totalLength + 5, { }) == bodyRange.end);
+        // Display:none text is character data too (rendered text has none of it).
+        auto hiddenRange = makeRangeSelectingNodeContents(element("hidden"));
+        CHECK(none.characterCount(hiddenRange, { }) == 4 && layout.characterCount(hiddenRange, { }) == 0);
+    }
     std::puts("G3 ED plumbing PASS: renderer kinds, position readers, selection validation, range expansion, rendered text, caret offsets");
 }
 
