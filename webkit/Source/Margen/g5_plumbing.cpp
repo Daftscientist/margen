@@ -225,6 +225,10 @@ public:
     void layoutBoxStyleDidChange(RenderElement&) final { ++m_log.didChange; }
     LayoutRect absoluteAnchorRect(const RenderElement&, bool*) final { ++m_log.anchorRects; return { LayoutUnit(1), LayoutUnit(2), LayoutUnit(3), LayoutUnit(4) }; }
     MarginRect absoluteAnchorRectWithScrollMargin(const RenderElement&, bool*) final { ++m_log.anchorRects; return { { LayoutUnit(5), LayoutUnit(6), LayoutUnit(7), LayoutUnit(8) }, { LayoutUnit(1), LayoutUnit(2), LayoutUnit(3), LayoutUnit(4) } }; }
+#if ENABLE(TEXT_AUTOSIZING)
+    void adjustComputedFontSizesOnBlocks(RenderElement&, float, float) final { }
+    void resetTextAutosizing(RenderElement&) final { }
+#endif
 private:
     FakeElementLog& m_log;
 };
