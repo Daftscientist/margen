@@ -830,3 +830,20 @@ G4	rendering/updating/RenderTreeUpdaterGeneratedContent.cpp	compose	.*	exclusive
 G4	rendering/updating/RenderTreeUpdaterGeneratedContent.h	compose	.*	exclusive owner
 G4	rendering/updating/RenderTreeUpdaterViewTransition.cpp	compose	.*	exclusive owner
 G4	rendering/updating/RenderTreeUpdaterViewTransition.h	compose	.*	exclusive owner
+G3	rendering/RenderIntersectionObserver.cpp	paint	.*	landed by G3 IR: observer geometry reads layout and style above render; not a completed source cut
+G3	rendering/RenderViewTransition.cpp	paint	.*	landed by G3 AN: capture, paint-order traversal and snapshots live above render
+G3	rendering/RenderViewTransition.h	paint	.*	landed by G3 AN: capture, paint-order traversal and snapshots live above render
+G2-R	rendering/ScrollSnapOffsetsInfo.cpp	support	.*	moved by G2 R6 (page/ value entries): pure scroll-snap value computation
+G2-R	rendering/ScrollSnapOffsetsInfo.h	support	.*	moved by G2 R6 (page/ value entries): pure scroll-snap value computation
+G3	rendering/editing/EditingLayout.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/FragmentDirectiveGenerator.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/MarkupVisualAppearance.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/PositionIteratorLayout.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/PositionLayout.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/RenderEditingServices.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/TextControlEditing.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/TextIterator.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/VisiblePosition.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/VisibleSelectionLayout.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/editing/VisibleUnits.cpp	paint	.*	landed by G3 ED (decision O3 (b)): line-box half of the editing model, above render
+G3	rendering/svg/RenderSVGDOMUpdates.h	paint	.*	landed by G3 SV: declarations of the render-side DOM update helpers (bodies in the reserved .cpp)
