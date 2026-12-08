@@ -242,10 +242,13 @@ static int runIntegratedChecks()
     CHECK(&painted.backgroundLayers() != &copy.backgroundLayers());
     std::puts("P6 plumbing: repaint decision and COW data identity PASS");
 
-    // The integrated theme forwards to RenderTheme, so these must match it exactly.
+    // The integrated theme is the renderer-free Adwaita theme: compare with its fixed platform
+    // values (Adwaita focus line width 2, light Canvas = semantic white), not with RenderTheme,
+    // which forwards to the same object and could not fail.
     style.setOutlineStyle(OutlineStyle::Auto);
-    CHECK(style.usedOutlineWidth().unresolvedValue() == RenderTheme::singleton().platformFocusRingWidth());
-    CHECK(theme.systemColor(CSSValueCanvas, { }) == RenderTheme::singleton().systemColor(CSSValueCanvas, { }));
+    CHECK(style.usedOutlineWidth().unresolvedValue() == 2.f);
+    CHECK(theme.platformFocusRingWidth() == 2.f);
+    CHECK(theme.systemColor(CSSValueCanvas, { }) == WebCore::Color(WebCore::Color::white, WebCore::Color::Flags::Semantic));
     style.setOutlineOffset(Style::OutlineOffset { CSS::Keyword::Inset { } });
     CHECK(style.usedOutlineOffset() == Style::Length<CSS::AllUnzoomed> { -theme.platformFocusRingWidth() });
     auto autoCopy = Style::ComputedStyle::clone(style);
@@ -256,7 +259,7 @@ static int runIntegratedChecks()
     style.setOutlineStyle(OutlineStyle::Solid);
     style.setOutlineWidth(Style::LineWidth { 7.f });
     CHECK(style.usedOutlineWidth().unresolvedValue() == 7.f);
-    CHECK(autoCopy.usedOutlineWidth().unresolvedValue() == theme.platformFocusRingWidth());
+    CHECK(autoCopy.usedOutlineWidth().unresolvedValue() == 2.f);
     {
         auto rich = Style::ComputedStyle::create();
         rich.setGridTemplateColumns(Style::GridTemplateList { Style::GridTrackList { Style::GridTrackEntrySubgrid { } } });
