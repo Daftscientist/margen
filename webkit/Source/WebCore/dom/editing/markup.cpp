@@ -75,12 +75,7 @@
 #include "PasteboardItemInfo.h"
 #include "PositionInlines.h"
 #include "Range.h"
-#include "SVGAnimationElement.h"
-#include "SVGElementTypeHelpers.h"
-#include "SVGForeignObjectElement.h"
 #include "SVGNames.h"
-#include "SVGStyleElement.h"
-#include "SVGUseElement.h"
 #include "ScriptElement.h"
 #include "Settings.h"
 #include "StylePropertiesInlines.h"
@@ -197,6 +192,19 @@ String sanitizeMarkup(const String& rawHTML, Document* destinationDocument, MSOL
     return DocumentServicesProvider::current().sanitizeMarkup(rawHTML, destinationDocument, msoListQuirks, fragmentSanitizer, postLayoutSanitizer);
 }
 
+// G3 Z: SVG element classes are tests of the SVG namespace and local name here (SVGForeignObjectElement, SVGUseElement,
+// SVGStyleElement and the SVGAnimationElement subclasses), so that this file names no svg type.
+static bool isSVGElementNamed(const Element& element, const SVGQualifiedName& name)
+{
+    return element.isSVGElement() && element.hasLocalName(name.localName());
+}
+
+static bool isSVGAnimationElement(const Element& element)
+{
+    return isSVGElementNamed(element, SVGNames::animateTag) || isSVGElementNamed(element, SVGNames::animateMotionTag)
+        || isSVGElementNamed(element, SVGNames::animateTransformTag) || isSVGElementNamed(element, SVGNames::setTag);
+}
+
 String sanitizeSVG(const String& svg, Document* destinationDocument)
 {
     auto removeMatchingElements = [](ContainerNode& root, NOESCAPE const Function<bool(Element&)>& shouldRemove) {
@@ -219,7 +227,7 @@ String sanitizeSVG(const String& svg, Document* destinationDocument)
 
     auto sanitizeFragment = [&](DocumentFragment& fragment) {
         removeMatchingElements(fragment, [](Element& element) {
-            return isScriptElement(element) || is<SVGForeignObjectElement>(element) || is<SVGUseElement>(element)
+            return isScriptElement(element) || isSVGElementNamed(element, SVGNames::foreignObjectTag) || isSVGElementNamed(element, SVGNames::useTag)
                 || element.hasTagName(HTMLNames::objectTag) || element.hasTagName(HTMLNames::embedTag) || element.hasTagName(HTMLNames::iframeTag) || element.hasTagName(HTMLNames::frameTag)
                 || isAnyOf<HTMLBaseElement, HTMLLinkElement, HTMLMetaElement, HTMLTitleElement>(element);
         });
@@ -228,8 +236,7 @@ String sanitizeSVG(const String& svg, Document* destinationDocument)
         for (RefPtr element = ElementTraversal::firstWithin(fragment); element; element = ElementTraversal::next(*element, &fragment)) {
             if (!element->hasAttributes())
                 continue;
-            RefPtr svgElement = dynamicDowncast<SVGElement>(*element);
-            bool isAnimationElement = svgElement && is<SVGAnimationElement>(*svgElement);
+            bool isAnimationElement = isSVGAnimationElement(*element);
             for (auto& attribute : element->attributes()) {
                 if (element->isEventHandlerAttribute(attribute) || WTF::isValidJavaScriptURL(attribute.value())) {
                     attributesToRemove.append({ *element, attribute.name() });
@@ -252,7 +259,7 @@ String sanitizeSVG(const String& svg, Document* destinationDocument)
 
     auto sanitizeElements = [&](Element& stagingBody) {
         removeMatchingElements(stagingBody, [](Element& element) {
-            return isAnyOf<HTMLStyleElement, SVGStyleElement>(element) || element.computedStyleIsDisplayNone();
+            return is<HTMLStyleElement>(element) || isSVGElementNamed(element, SVGNames::styleTag) || element.computedStyleIsDisplayNone();
         });
     };
 
