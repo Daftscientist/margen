@@ -12,12 +12,14 @@
 #include "StyleRenderInputs.h"
 #include <limits>
 #include <memory>
+#include <wtf/CheckedPtr.h>
 #include <wtf/OptionSet.h>
 #include <wtf/Ref.h>
 #include <wtf/RefPtr.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
+class Element;
 class SVGElement;
 class Text;
 namespace Style {
@@ -56,6 +58,16 @@ struct TextUpdateRecord {
 };
 
 } // namespace ResolutionRecords
+
+// Read access to the element styles that a resolution pass has produced but not yet applied. Query evaluation
+// that needs a container's style (style() container queries) reads it here: the container's renderer still
+// holds the previous pass's style. The compose pipeline's pending update record implements it; a renderer-free
+// caller passes none (P11; the old code held the compose-side Update directly).
+class StylePendingElementStyles : public CanMakeCheckedPtr<StylePendingElementStyles, WTF::DefaultedOperatorEqual::No, WTF::CheckedPtrDeleteCheckException::Yes> {
+public:
+    virtual ~StylePendingElementStyles() = default;
+    virtual const ComputedStyle* pendingElementStyle(const WebCore::Element&) const = 0;
+};
 
 // Root/document-level outcome. initialContainingBlockUpdate is exactly
 // Update::addInitialContainingBlockUpdate's payload; applying it (including RenderView
