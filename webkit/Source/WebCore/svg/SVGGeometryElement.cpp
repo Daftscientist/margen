@@ -22,13 +22,14 @@
 
 #include "config.h"
 #include "SVGGeometryElement.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
+#include "FloatPoint.h"
 
 #include "ContainerNodeInlines.h"
 #include "DOMPoint.h"
-#include "LegacyRenderSVGResource.h"
-#include "LegacyRenderSVGShape.h"
 #include "NodeDocument.h"
-#include "RenderSVGShape.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGPathUtilities.h"
 #include "SVGPoint.h"
@@ -51,18 +52,7 @@ SVGGeometryElement::SVGGeometryElement(const QualifiedName& tagName, Document& d
 
 float SVGGeometryElement::calculateTotalLength() const
 {
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return 0;
-
-    if (CheckedPtr renderSVGShape = dynamicDowncast<LegacyRenderSVGShape>(*renderer))
-        return renderSVGShape->getTotalLength();
-
-    if (CheckedPtr renderSVGShape = dynamicDowncast<RenderSVGShape>(*renderer))
-        return renderSVGShape->getTotalLength();
-
-    ASSERT_NOT_REACHED();
-    return 0;
+    return DOMLayerRegistry::render().svg().shapeTotalLength(*this).value_or(0);
 }
 
 float SVGGeometryElement::getTotalLength() const
@@ -73,20 +63,13 @@ float SVGGeometryElement::getTotalLength() const
 
 ExceptionOr<Ref<SVGPoint>> SVGGeometryElement::calculatePointAtLength(float distance) const
 {
-    CheckedPtr renderer = this->renderer();
     // Spec: If current element is a non-rendered element, throw an InvalidStateError.
-    if (!renderer)
+    auto point = DOMLayerRegistry::render().svg().shapePointAtLength(*this, distance);
+    if (!point)
         return Exception { ExceptionCode::InvalidStateError };
 
     // Spec: Return a newly created, detached SVGPoint object.
-    if (CheckedPtr renderSVGShape = dynamicDowncast<LegacyRenderSVGShape>(*renderer))
-        return SVGPoint::create(renderSVGShape->getPointAtLength(distance));
-
-    if (CheckedPtr renderSVGShape = dynamicDowncast<RenderSVGShape>(*renderer))
-        return SVGPoint::create(renderSVGShape->getPointAtLength(distance));
-
-    ASSERT_NOT_REACHED();
-    return Exception { ExceptionCode::InvalidStateError };
+    return SVGPoint::create(*point);
 }
 
 ExceptionOr<Ref<SVGPoint>> SVGGeometryElement::getPointAtLength(float distance) const
@@ -103,38 +86,16 @@ bool SVGGeometryElement::isPointInFill(DOMPointInit&& pointInit)
 {
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    auto* renderer = this->renderer();
-    if (!renderer)
-        return false;
-
     FloatPoint point {static_cast<float>(pointInit.x), static_cast<float>(pointInit.y)};
-    if (CheckedPtr renderSVGShape = dynamicDowncast<LegacyRenderSVGShape>(renderer))
-        return renderSVGShape->isPointInFill(point);
-
-    if (CheckedPtr renderSVGShape = dynamicDowncast<RenderSVGShape>(renderer))
-        return renderSVGShape->isPointInFill(point);
-
-    ASSERT_NOT_REACHED();
-    return false;
+    return DOMLayerRegistry::render().svg().shapeIsPointInFill(*this, point).value_or(false);
 }
 
 bool SVGGeometryElement::isPointInStroke(DOMPointInit&& pointInit)
 {
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    auto* renderer = this->renderer();
-    if (!renderer)
-        return false;
-
     FloatPoint point {static_cast<float>(pointInit.x), static_cast<float>(pointInit.y)};
-    if (CheckedPtr renderSVGShape = dynamicDowncast<LegacyRenderSVGShape>(renderer))
-        return renderSVGShape->isPointInStroke(point);
-
-    if (CheckedPtr renderSVGShape = dynamicDowncast<RenderSVGShape>(renderer))
-        return renderSVGShape->isPointInStroke(point);
-
-    ASSERT_NOT_REACHED();
-    return false;
+    return DOMLayerRegistry::render().svg().shapeIsPointInStroke(*this, point).value_or(false);
 }
 
 void SVGGeometryElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)

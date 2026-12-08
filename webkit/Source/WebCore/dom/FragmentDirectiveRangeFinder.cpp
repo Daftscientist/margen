@@ -40,9 +40,15 @@
 #include "NodeTraversal.h"
 #include "Position.h"
 #include "SimpleRange.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "TextBoundaries.h"
-#include "TextIterator.h"
+#include "EditingLayoutInlines.h"
+
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
+#include "DOMStyleLayer.h"
+#include "ComputedStyleFacts.h"
+#include <wtf/text/TextBreakIterator.h>
 
 namespace WebCore {
 
@@ -58,7 +64,7 @@ static bool NODELETE isSearchInvisible(const Node& node)
     // display:contents has no RenderStyle but its subtree is rendered; the element type checks below still apply.
     RefPtr element = dynamicDowncast<Element>(node);
     bool isDisplayContents = element && element->hasDisplayContents();
-    if (!isDisplayContents && (!node.renderStyle() || node.renderStyle()->display() == Style::DisplayType::None))
+    if (!isDisplayContents && (!node.renderStyle() || DOMLayerRegistry::style().facts().display(*node.renderStyle()) == Style::DisplayType::None))
         return true;
     
     // FIXME: If the node serializes as void.
@@ -111,14 +117,12 @@ static bool indexIsAtWordBoundary(const String& string, unsigned index)
 // https://wicg.github.io/scroll-to-text-fragment/#visible-text-node
 static bool NODELETE isVisibleTextNode(const Node& node)
 {
-    if (auto* renderText = dynamicDowncast<RenderText>(node.renderer()))
-        return renderText->style().visibility() == Visibility::Visible;
-    return false;
+    return DOMLayerRegistry::render().layoutQueries(node.document()).isVisibleTextRenderer(node);
 }
 
 static bool NODELETE isVisibleTextNode(const Text& node)
 {
-    return node.renderer() && node.renderer()->style().visibility() == Visibility::Visible;
+    return node.rendererHandle() && DOMLayerRegistry::style().facts().isVisibilityVisible(*node.renderStyle());
 }
 
 // https://wicg.github.io/scroll-to-text-fragment/#find-a-range-from-a-node-list
@@ -145,7 +149,7 @@ static std::optional<SimpleRange> findRangeFromNodeList(const String& query, con
     if (wordEndBounded == WordBounded::Yes)
         options.add(FindOption::AtWordEnds);
 
-    auto foundText = findPlainText(searchRange, foldedQuery, options);
+    auto foundText = editingLayout().findPlainText(searchRange, foldedQuery, options);
 
     if (!foundText.collapsed())
         return foundText;
@@ -226,7 +230,7 @@ static std::optional<SimpleRange> rangeOfStringInRange(const String& query, Simp
         Vector<Ref<Text>> textNodeList;
         // FIXME: this is O^2 since treeOrder will also do traversal, optimize.
         while (currentNode && currentNode->isDescendantOf(blockAncestor) && is_lteq(treeOrder(BoundaryPoint(*currentNode, 0), searchRange.end))) {
-            if (auto* renderElement = dynamicDowncast<RenderElement>(currentNode->renderer()); renderElement && renderElement->style().display().isBlockType())
+            if (DOMLayerRegistry::render().layoutQueries(currentNode->document()).isBlockRenderer(*currentNode))
                 break;
 
             if (isSearchInvisible(*currentNode)) {

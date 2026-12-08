@@ -28,9 +28,10 @@
 #include "TextControlInnerElements.h"
 
 #include "ContainerNodeInlines.h"
-#include "CSSPrimitiveValue.h"
-#include "CSSToLengthConversionData.h"
 #include "CommonAtomStrings.h"
+#include "CustomStyleKind.h"
+#include "ElementRendererKind.h"
+#include "ElementRendererUpdate.h"
 #include "Document.h"
 #include "EventNames.h"
 #include "HTMLInputElement.h"
@@ -38,18 +39,10 @@
 #include "LocalizedStrings.h"
 #include "MouseEvent.h"
 #include "NodeDocument.h"
-#include "PlatformRenderTheme.h"
+#include "RendererHandle.h"
 #include "Quirks.h"
-#include "RenderSearchField.h"
-#include "RenderTextControl.h"
-#include "RenderTheme.h"
-#include "RenderView.h"
-#include "ResolvedStyle.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyle+SettersInlines.h"
-#include "StyleLengthResolution.h"
-#include "StyleResolver.h"
 #include "TextEvent.h"
 #include "TextEventInputType.h"
 #include "UserAgentParts.h"
@@ -79,32 +72,16 @@ Ref<TextControlInnerContainer> TextControlInnerContainer::create(Document& docum
     return adoptRef(*new TextControlInnerContainer(document));
 }
     
-RenderPtr<RenderElement> TextControlInnerContainer::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+// The renderer is created in rendering/updating/ElementRendererFactory+TextControls.cpp and the custom style in
+// style/StyleCustomStyleResolvers+TextControls.cpp.
+ElementRendererKind TextControlInnerContainer::rendererKind() const
 {
-    return createRenderer<RenderTextControlInnerContainer>(*this, WTF::move(style));
+    return ElementRendererKind::TextControlInnerContainer;
 }
 
-static inline bool NODELETE isStrongPasswordTextField(const Element* element)
+CustomStyleKind TextControlInnerContainer::customStyleKind() const
 {
-    auto* inputElement = dynamicDowncast<HTMLInputElement>(element);
-    return inputElement && inputElement->hasAutofillStrongPasswordButton();
-}
-
-std::optional<Style::UnadjustedStyle> TextControlInnerContainer::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* shadowHostStyle)
-{
-    RefPtr shadowHost = this->shadowHost();
-    auto elementStyle = resolveStyle(resolutionContext);
-    CheckedRef elementStyleStyle = *elementStyle.style;
-    if (isStrongPasswordTextField(shadowHost.get())) {
-        elementStyleStyle->setFlexWrap(FlexWrap::Wrap);
-        elementStyleStyle->setOverflowX(Overflow::Hidden);
-        elementStyleStyle->setOverflowY(Overflow::Hidden);
-    }
-
-    if (shadowHostStyle)
-        RenderTheme::singleton().adjustTextControlInnerContainerStyle(elementStyleStyle.get(), *shadowHostStyle, shadowHost.get());
-
-    return elementStyle;
+    return CustomStyleKind::TextControlInnerContainer;
 }
 
 TextControlInnerElement::TextControlInnerElement(Document& document)
@@ -117,29 +94,9 @@ Ref<TextControlInnerElement> TextControlInnerElement::create(Document& document)
     return adoptRef(*new TextControlInnerElement(document));
 }
 
-std::optional<Style::UnadjustedStyle> TextControlInnerElement::resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle)
+CustomStyleKind TextControlInnerElement::customStyleKind() const
 {
-    auto newStyle = Style::ComputedStyle::createPtr();
-    newStyle->inheritFrom(*shadowHostStyle);
-    newStyle->setFlexGrow(1);
-
-    // Needed for correct shrinking.
-    newStyle->setLogicalMinWidth(0_css_px);
-
-    newStyle->setDisplay(Style::DisplayType::BlockFlow);
-    newStyle->setDirection(TextDirection::LTR);
-    // We don't want the shadow DOM to be editable, so we set this block to read-only in case the input itself is editable.
-    newStyle->setUserModify(UserModify::ReadOnly);
-
-    if (isStrongPasswordTextField(shadowHost())) {
-        newStyle->setFlexShrink(0);
-        newStyle->setTextOverflow(TextOverflow::Clip);
-        newStyle->setOverflowX(Overflow::Hidden);
-        newStyle->setOverflowY(Overflow::Hidden);
-        newStyle->setFlexBasis(Style::FlexBasis::Fixed { static_cast<float>(Style::emToPx<int>(1, *newStyle)) });
-    }
-
-    return Style::UnadjustedStyle { WTF::move(newStyle) };
+    return CustomStyleKind::TextControlInnerElement;
 }
 
 // MARK: TextControlInnerTextElement
@@ -186,25 +143,14 @@ void TextControlInnerTextElement::defaultEventHandler(Event& event)
         HTMLDivElement::defaultEventHandler(event);
 }
 
-RenderPtr<RenderElement> TextControlInnerTextElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind TextControlInnerTextElement::rendererKind() const
 {
-    return createRenderer<RenderTextControlInnerBlock>(*this, WTF::move(style));
+    return ElementRendererKind::TextControlInnerTextElement;
 }
 
-RenderTextControlInnerBlock* TextControlInnerTextElement::renderer() const
+CustomStyleKind TextControlInnerTextElement::customStyleKind() const
 {
-    return downcast<RenderTextControlInnerBlock>(HTMLDivElement::renderer());
-}
-
-std::optional<Style::UnadjustedStyle> TextControlInnerTextElement::resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle)
-{
-    Ref shadowHost = *this->shadowHost();
-    auto style = downcast<HTMLTextFormControlElement>(shadowHost.get()).createInnerTextStyle(*shadowHostStyle);
-
-    if (shadowHostStyle)
-        RenderTheme::singleton().adjustTextControlInnerTextStyle(style, *shadowHostStyle, shadowHost.ptr());
-
-    return Style::UnadjustedStyle { makeUnique<Style::ComputedStyle>(WTF::move(style)) };
+    return CustomStyleKind::TextControlInnerTextElement;
 }
 
 // MARK: TextControlPlaceholderElement
@@ -222,33 +168,12 @@ Ref<TextControlPlaceholderElement> TextControlPlaceholderElement::create(Documen
     return element;
 }
 
-std::optional<Style::UnadjustedStyle> TextControlPlaceholderElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* shadowHostStyle)
+CustomStyleKind TextControlPlaceholderElement::customStyleKind() const
 {
-    auto style = resolveStyle(resolutionContext);
-
-    Ref controlElement = downcast<HTMLTextFormControlElement>(*containingShadowRoot()->host());
-    CheckedRef styleStyle = *style.style;
-    styleStyle->setDisplay(controlElement->isPlaceholderVisible() ? Style::DisplayType::BlockFlow : Style::DisplayType::None);
-
-    if (RefPtr inputElement = dynamicDowncast<HTMLInputElement>(controlElement)) {
-        styleStyle->setTextOverflow(inputElement->shouldTruncateText(*shadowHostStyle) ? TextOverflow::Ellipsis : TextOverflow::Clip);
-        styleStyle->setPaddingTop(0_css_px);
-        styleStyle->setPaddingBottom(0_css_px);
-    }
-
-    if (shadowHostStyle)
-        RenderTheme::singleton().adjustTextControlInnerPlaceholderStyle(styleStyle.get(), *shadowHostStyle, protect(shadowHost()).get());
-
-    return style;
+    return CustomStyleKind::TextControlPlaceholderElement;
 }
 
 // MARK: SearchFieldResultsButtonElement
-
-static inline bool NODELETE searchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(const Style::ComputedStyle& style)
-{
-    auto appearance = style.appearance();
-    return appearance == StyleAppearance::TextField && appearance == style.usedAppearance();
-}
 
 inline SearchFieldResultsButtonElement::SearchFieldResultsButtonElement(Document& document)
     : HTMLDivElement(document, TypeFlag::HasCustomStyleResolveCallbacks)
@@ -260,32 +185,9 @@ Ref<SearchFieldResultsButtonElement> SearchFieldResultsButtonElement::create(Doc
     return adoptRef(*new SearchFieldResultsButtonElement(document));
 }
 
-std::optional<Style::UnadjustedStyle> SearchFieldResultsButtonElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* shadowHostStyle)
+CustomStyleKind SearchFieldResultsButtonElement::customStyleKind() const
 {
-    m_canAdjustStyleForAppearance = true;
-
-    RefPtr input = downcast<HTMLInputElement>(shadowHost());
-    if (input && input->maxResults() >= 0)
-        return std::nullopt;
-
-    if (!shadowHostStyle)
-        return std::nullopt;
-
-    if (searchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(*shadowHostStyle)) {
-        auto elementStyle = resolveStyle(resolutionContext);
-        elementStyle.style->setDisplay(Style::DisplayType::None);
-        return elementStyle;
-    }
-
-    // By default, input[type=search] can use either the searchfield or textfield appearance depending
-    // on the platform and writing mode. Only adjust the style when that default is used.
-    auto usedAppearance = shadowHostStyle->usedAppearance();
-    if (usedAppearance != StyleAppearance::SearchField && usedAppearance != StyleAppearance::TextField) {
-        m_canAdjustStyleForAppearance = false;
-        return resolveStyle(resolutionContext);
-    }
-
-    return std::nullopt;
+    return CustomStyleKind::SearchFieldResultsButtonElement;
 }
 
 void SearchFieldResultsButtonElement::defaultEventHandler(Event& event)
@@ -299,12 +201,9 @@ void SearchFieldResultsButtonElement::defaultEventHandler(Event& event)
 #if !PLATFORM(IOS_FAMILY)
             protect(document())->updateStyleIfNeeded();
 
-            if (CheckedPtr searchFieldRenderer = dynamicDowncast<RenderSearchField>(input->renderer())) {
-                if (searchFieldRenderer->popupIsVisible())
-                    searchFieldRenderer->hidePopup();
-                else if (input->maxResults() > 0)
-                    searchFieldRenderer->showPopup();
-            }
+            // RenderSearchField: popupIsVisible() ? hidePopup() : (maxResults() > 0 ? showPopup() : nothing). Other renderers ignore it.
+            if (auto* searchFieldRenderer = input->rendererHandle())
+                searchFieldRenderer->elementStateDidChange(ElementRendererUpdate::SearchPopupToggle);
 #endif
             event.setDefaultHandled();
         }
@@ -341,16 +240,9 @@ Ref<SearchFieldCancelButtonElement> SearchFieldCancelButtonElement::create(Docum
     return element;
 }
 
-std::optional<Style::UnadjustedStyle> SearchFieldCancelButtonElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* shadowHostStyle)
+CustomStyleKind SearchFieldCancelButtonElement::customStyleKind() const
 {
-    auto elementStyle = resolveStyle(resolutionContext);
-    Ref inputElement = downcast<HTMLInputElement>(*shadowHost());
-    elementStyle.style->setVisibility(elementStyle.style->usedVisibility() == Visibility::Hidden || inputElement->value()->isEmpty() ? Visibility::Hidden : Visibility::Visible);
-
-    if (shadowHostStyle && searchFieldStyleHasExplicitlySpecifiedTextFieldAppearance(*shadowHostStyle))
-        elementStyle.style->setDisplay(Style::DisplayType::None);
-
-    return elementStyle;
+    return CustomStyleKind::SearchFieldCancelButtonElement;
 }
 
 void SearchFieldCancelButtonElement::defaultEventHandler(Event& event)

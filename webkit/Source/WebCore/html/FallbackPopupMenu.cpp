@@ -27,10 +27,13 @@
 #include "CSSValueKeywords.h"
 #include "ColorSerialization.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "Event.h"
 #include "EventListener.h"
 #include "EventNames.h"
 #include "FontCascade.h"
+#include "FormControlRendererOperations.h"
 #include "HTMLDivElement.h"
 #include "HTMLNames.h"
 #include "HTMLSelectElement.h"
@@ -219,8 +222,8 @@ void FallbackPopupMenu::updateFromElement()
     if (!view)
         return;
     deletePopupTree();
-    if (CheckedPtr renderer = element->renderer())
-        buildPopupTree(renderer->absoluteBoundingBoxRect(), *view);
+    if (element->rendererHandle())
+        buildPopupTree(DOMLayerRegistry::render().formControlRenderers().absoluteBoundingBoxRect(*element), *view);
 }
 
 void FallbackPopupMenu::updateFromElementTimerFired()
@@ -252,10 +255,9 @@ void FallbackPopupMenu::maybeClose(Node& target, Event& event)
             // Use coordinates to distinguish when a popup item click lands outside the SELECT's bounding rect.
             event.setDefaultHandled();
             auto* mouseEvent = dynamicDowncast<MouseEvent>(event);
-            CheckedPtr renderer = element->renderer();
-            if (mouseEvent && renderer) {
+            if (mouseEvent && element->rendererHandle()) {
                 IntPoint clickPos(mouseEvent->pageX(), mouseEvent->pageY());
-                if (!renderer->absoluteBoundingBoxRect().contains(clickPos))
+                if (!DOMLayerRegistry::render().formControlRenderers().absoluteBoundingBoxRect(*element).contains(clickPos))
                     return; // Don't hide.
             }
         }

@@ -25,6 +25,7 @@
  */
 
 #include "config.h"
+
 #include "LocalFrameView.h"
 
 #include "AXObjectCache.h"
@@ -69,6 +70,7 @@
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
 #include "HitTestResult.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <WebCore/HighlightRegistry.h>
 #include "ImageDocument.h"
 #include "LegacyRenderSVGRoot.h"
@@ -3644,7 +3646,7 @@ void LocalFrameView::performPostLayoutTasks()
 void LocalFrameView::updateAnchorPositionedAfterScroll()
 {
     if (CheckedPtr view = renderView())
-        Style::AnchorPositionEvaluator::updateScrollAdjustments(*view);
+        G4AnchorScrollSnapshots::updateScrollAdjustments(*view);
 }
 
 IntSize LocalFrameView::sizeForResizeEvent() const

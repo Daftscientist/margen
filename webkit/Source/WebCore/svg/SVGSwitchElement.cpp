@@ -23,8 +23,7 @@
 #include "SVGSwitchElement.h"
 
 #include "ElementChildIteratorInlines.h"
-#include "LegacyRenderSVGTransformableContainer.h"
-#include "RenderSVGTransformableContainer.h"
+#include "ElementRendererKind.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include "Settings.h"
@@ -58,11 +57,9 @@ bool SVGSwitchElement::childShouldCreateRenderer(const Node& child) const
     return false;
 }
 
-RenderPtr<RenderElement> SVGSwitchElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGSwitchElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGTransformableContainer>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGTransformableContainer>(*this, WTF::move(style));
+    return ElementRendererKind::SVGSwitchElement;
 }
 
 }

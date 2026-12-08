@@ -32,7 +32,7 @@
 #pragma once
 
 #include "HTMLDivElement.h"
-#include "RenderBlockFlow.h"
+#include "LayoutPoint.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -76,7 +76,7 @@ private:
 #endif
     void willDetachRenderers() final;
 
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle*) final;
+    CustomStyleKind customStyleKind() const final;
 
     void startDragging();
     void stopDragging();
@@ -116,7 +116,7 @@ public:
 
 private:
     explicit SliderContainerElement(Document&);
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) final;
+    ElementRendererKind rendererKind() const final;
     bool NODELETE isSliderContainerElement() const final { return true; }
 };
 

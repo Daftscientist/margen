@@ -26,10 +26,11 @@
 #pragma once
 
 #include "CSSPropertyParser.h"
-#include "CSSSerializationContext.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
 #include "SVGAttributeAnimator.h"
 #include "SVGElement.h"
-#include "StyleExtractor.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -85,7 +86,7 @@ protected:
 
         // Don't include any properties resulting from CSS Transitions/Animations or SMIL animations, as we want to retrieve the "base value".
         targetElement.setUseOverrideComputedStyle(true);
-        auto serialization = Style::Extractor(&targetElement).propertyValueSerialization(id, CSS::defaultSerializationContext());
+        auto serialization = DOMLayerRegistry::style().svg().propertyValueSerialization(targetElement, id);
         targetElement.setUseOverrideComputedStyle(false);
 
         return serialization;

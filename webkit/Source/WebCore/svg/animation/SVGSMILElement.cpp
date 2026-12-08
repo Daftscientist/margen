@@ -25,6 +25,7 @@
  */
 
 #include "config.h"
+#include "SVGDOMNamespace.h"
 #include "SVGSMILElement.h"
 
 #include "CSSPropertyNames.h"
@@ -182,11 +183,11 @@ void SVGSMILElement::buildPendingResource()
 
     if (!svgTarget) {
         // Do not register as pending if we are already pending this resource.
-        if (treeScopeForSVGReferences().isPendingSVGResource(*this, id))
+        if (svgTreeScopeExtension(treeScopeForSVGReferences()).isPendingSVGResource(*this, id))
             return;
 
         if (!id.isEmpty()) {
-            treeScopeForSVGReferences().addPendingSVGResource(id, *this);
+            svgTreeScopeExtension(treeScopeForSVGReferences()).addPendingSVGResource(id, *this);
             ASSERT(hasPendingResources());
         }
     } else

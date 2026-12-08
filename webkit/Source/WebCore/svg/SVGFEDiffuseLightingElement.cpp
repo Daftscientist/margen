@@ -20,16 +20,18 @@
 
 #include "config.h"
 #include "SVGFEDiffuseLightingElement.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
+#include "RendererHandle.h"
 
 #include "ContainerNodeInlines.h"
 #include "FEDiffuseLighting.h"
 #include "NodeName.h"
-#include "RenderElement.h"
 #include "SVGFELightElement.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPropertyOwnerRegistry.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -90,7 +92,7 @@ bool SVGFEDiffuseLightingElement::setFilterEffectAttribute(FilterEffect& filterE
 
     switch (attrName.nodeName()) {
     case AttributeNames::lighting_colorAttr:
-        return effect.setLightingColor(protect(renderer()->style())->lightingColorResolvingCurrentColorApplyingColorFilter());
+        return effect.setLightingColor(DOMLayerRegistry::style().svg().lightingColorResolvingCurrentColorApplyingColorFilter(rendererHandle()->computedStyle()));
     case AttributeNames::surfaceScaleAttr:
         return effect.setSurfaceScale(surfaceScale());
     case AttributeNames::diffuseConstantAttr:
@@ -158,21 +160,21 @@ RefPtr<FilterEffect> SVGFEDiffuseLightingElement::createFilterEffect(const Filte
     if (!lightElement)
         return nullptr;
 
-    CheckedPtr renderer = this->renderer();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return nullptr;
 
     Ref lightSource = lightElement->lightSource();
-    return FEDiffuseLighting::create(protect(renderer->style())->lightingColorResolvingCurrentColorApplyingColorFilter(), surfaceScale(), diffuseConstant(), kernelUnitLengthX(), kernelUnitLengthY(), WTF::move(lightSource));
+    return FEDiffuseLighting::create(DOMLayerRegistry::style().svg().lightingColorResolvingCurrentColorApplyingColorFilter(renderer->computedStyle()), surfaceScale(), diffuseConstant(), kernelUnitLengthX(), kernelUnitLengthY(), WTF::move(lightSource));
 }
 
 bool SVGFEDiffuseLightingElement::taintsOrigin() const
 {
     // §16.3: tainted when lighting-color depends on currentColor.
-    CheckedPtr renderer = this->renderer();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return false;
-    return renderer->style().lightingColor().containsCurrentColor();
+    return DOMLayerRegistry::style().svg().lightingColorContainsCurrentColor(renderer->computedStyle());
 }
 
 } // namespace WebCore

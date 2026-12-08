@@ -24,6 +24,7 @@
 
 #include "RuleFeature.h"
 #include "RuleSet.h"
+#include "StyleValidity.h"
 #include "UserAgentStyle.h"
 #include <memory>
 #include <wtf/HashMap.h>
@@ -78,8 +79,6 @@ struct InvalidationRuleSet {
     //   - Null: scope-breaking (nested :is()/:not() reaches outside the scope).
     RefPtr<const RefCountedCSSSelectorList> scopeSelector;
 };
-
-enum class SelectorsForStyleAttribute : uint8_t { None, SubjectPositionOnly, NonSubjectPosition };
 
 class ScopeRuleSets {
 public:

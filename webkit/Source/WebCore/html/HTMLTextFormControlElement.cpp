@@ -30,6 +30,13 @@
 #include "CaretRectComputation.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
+#include "ComputedStyleFacts.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
+#include "DocumentLayoutQueries.h"
+#include "RendererHandle.h"
+#include "SimpleRange.h"
 #include "EditingInlines.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "ElementInlines.h"
@@ -42,20 +49,12 @@
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "ImmutableStyleProperties.h"
-#include "InlineIteratorBox.h"
-#include "InlineIteratorLineBox.h"
 #include "LayoutDisallowedScope.h"
 #include "Logging.h"
 #include "NodeTraversal.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderLineBreak.h"
-#include "RenderObjectInlines.h"
-#include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
+#include "StyleChangeInvalidation.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyle+SettersInlines.h"
-#include "StyleKeyword+Mappings.h"
 #include "Text.h"
 #include "TextControlInnerElements.h"
 #include "VisibleSelection.h"
@@ -78,7 +77,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLTextFormControlElement);
 
 using namespace HTMLNames;
 
-static Position positionForIndex(TextControlInnerTextElement*, unsigned);
 
 static void stripTrailingNewline(StringBuilder& result)
 {
@@ -203,7 +201,7 @@ void HTMLTextFormControlElement::dispatchUserTextInputEvent()
 
 void HTMLTextFormControlElement::didEditInnerTextValue(bool wasUserEdit)
 {
-    if (!renderer() || !isTextField())
+    if (!rendererHandle() || !isTextField())
         return;
 
     LOG(Editing, "HTMLTextFormControlElement %p didEditInnerTextValue", this);
@@ -236,7 +234,7 @@ void HTMLTextFormControlElement::updatePlaceholderVisibility()
     if (m_isPlaceholderVisible == newIsPlaceholderVisible)
         return;
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::PlaceholderShown, newIsPlaceholderVisible);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::PlaceholderShown, newIsPlaceholderVisible);
     m_isPlaceholderVisible = newIsPlaceholderVisible;
 
     if (RefPtr placeholder = placeholderElement())
@@ -391,8 +389,8 @@ bool HTMLTextFormControlElement::setSelectionRange(unsigned start, unsigned end,
         protect(document())->updateLayoutIgnorePendingStylesheets();
 
         // Cache selection if renderer is invisible.
-        if (auto* renderer = this->renderer()) {
-            if (renderer->style().visibility() == Visibility::Hidden || !innerText->renderBox() || !innerText->renderBox()->borderBoxHeight())
+        if (auto* renderer = rendererHandle()) {
+            if (DOMLayerRegistry::style().facts().isVisibilityHidden(renderer->computedStyle()) || !DOMLayerRegistry::render().layoutQueries(document()).hasNonEmptyBorderBoxHeight(*innerText))
                 return cacheSelection(start, end, direction);
         }
     }
@@ -448,24 +446,6 @@ bool HTMLTextFormControlElement::cacheSelection(unsigned start, unsigned end, Te
     m_cachedSelectionDirection = direction;
     m_hasCachedSelection = true;
     return didChange;
-}
-
-int HTMLTextFormControlElement::indexForVisiblePosition(const VisiblePosition& position) const
-{
-    auto innerText = innerTextElement();
-    if (!innerText || !innerText->contains(position.deepEquivalent().anchorNode()))
-        return 0;
-    unsigned index = indexForPosition(position.deepEquivalent());
-    ASSERT(VisiblePosition(positionForIndex(innerTextElement().get(), index)) == position);
-    return index;
-}
-
-VisiblePosition HTMLTextFormControlElement::visiblePositionForIndex(int index) const
-{
-    ASSERT(innerTextElement());
-    VisiblePosition position = positionForIndex(innerTextElement().get(), index);
-    ASSERT(indexForVisiblePosition(position) == index);
-    return position;
 }
 
 unsigned HTMLTextFormControlElement::selectionStart() const
@@ -569,7 +549,7 @@ static void setContainerAndOffsetForRange(Node& node, unsigned offset, RefPtr<No
 
 std::optional<SimpleRange> HTMLTextFormControlElement::selection() const
 {
-    if (!renderer() || !isTextField() || !hasCachedSelection())
+    if (!rendererHandle() || !isTextField() || !hasCachedSelection())
         return std::nullopt;
 
     unsigned start = m_cachedSelectionStart;
@@ -735,15 +715,12 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
     bool textIsChanged = value != previousValue;
     if (textIsChanged || !innerText->hasChildNodes()) {
 #if !PLATFORM(COCOA)
-        if (textIsChanged && renderer()) {
+        if (textIsChanged && rendererHandle()) {
 #if USE(ATSPI)
             if (auto* input = dynamicDowncast<HTMLInputElement>(*this); input && input->isPasswordField()) {
                 // Get the rendered text instead to not expose actual value to accessibility.
-                RenderObject* renderer = this->renderer();
-                while (renderer && !is<RenderText>(renderer))
-                    renderer = downcast<RenderElement>(*renderer).firstChild();
-                if (CheckedPtr renderText = dynamicDowncast<RenderText>(renderer))
-                    previousValue = renderText->textWithoutConvertingBackslashToYenSymbol();
+                if (auto renderedText = DOMLayerRegistry::render().layoutQueries(document()).renderedTextOfFirstText(*this))
+                    previousValue = WTF::move(*renderedText);
             }
 #endif
             if (CheckedPtr cache = document().axSink())
@@ -763,7 +740,7 @@ void HTMLTextFormControlElement::setInnerTextValue(String&& value)
         }
 
 #if PLATFORM(COCOA) || USE(ATSPI)
-        if (textIsChanged && renderer()) {
+        if (textIsChanged && rendererHandle()) {
             if (CheckedPtr cache = protect(document())->axSink())
                 cache->deferTextReplacementNotificationForTextControl(*this, previousValue);
         }
@@ -779,7 +756,7 @@ String HTMLTextFormControlElement::innerTextValue() const
     return innerText ? innerTextValueFrom(*innerText) : emptyString();
 }
 
-static Position positionForIndex(TextControlInnerTextElement* innerText, unsigned index)
+Position positionForIndex(TextControlInnerTextElement* innerText, unsigned index)
 {
     unsigned remainingCharactersToMoveForward = index;
     RefPtr<Node> lastBrOrText = innerText;
@@ -853,27 +830,20 @@ String HTMLTextFormControlElement::valueWithHardLineBreaks() const
     if (!innerText || innerText->textContent().isEmpty())
         return value();
 
-    CheckedPtr renderer = innerText->renderer();
-    if (!renderer)
+    // The soft line breaks of the inner text's line boxes, in order (none without a renderer or a first line box).
+    auto softLineBreaks = DOMLayerRegistry::render().layoutQueries(document()).softLineBreakPositions(*innerText);
+    if (!softLineBreaks)
         return value();
 
     RefPtr<Node> breakNode;
     unsigned breakOffset = 0;
-    auto currentLineBox = InlineIterator::firstLineBoxFor(*renderer);
-    if (!currentLineBox)
-        return value();
-
+    size_t nextSoftLineBreak = 0;
     auto skipToNextSoftLineBreakPosition = [&] {
-        while (currentLineBox) {
-            auto lastRun = currentLineBox->lineRightmostLeafBox();
-            ASSERT(lastRun);
-            // Skip last line.
-            currentLineBox.traverseNext();
-            if (currentLineBox && !lastRun->isLineBreak()) {
-                breakNode = lastRun->renderer().node();
-                breakOffset = lastRun->maximumCaretOffset();
-                return;
-            }
+        if (nextSoftLineBreak < softLineBreaks->size()) {
+            auto& position = (*softLineBreaks)[nextSoftLineBreak++];
+            breakNode = position.node;
+            breakOffset = position.offset;
+            return;
         }
         breakNode = nullptr;
         breakOffset = 0;
@@ -951,50 +921,6 @@ ExceptionOr<void> HTMLTextFormControlElement::setMinLength(int minLength)
         return Exception { ExceptionCode::IndexSizeError };
     setIntegralAttribute(minlengthAttr, minLength);
     return { };
-}
-
-void HTMLTextFormControlElement::adjustInnerTextStyle(const Style::ComputedStyle& parentStyle, Style::ComputedStyle& textBlockStyle) const
-{
-    // The inner block, if present, always has its direction set to LTR,
-    // so we need to inherit the direction and unicode-bidi style from the element.
-    textBlockStyle.setDirection(parentStyle.writingMode().computedTextDirection());
-    textBlockStyle.setUnicodeBidi(parentStyle.unicodeBidi());
-
-    if (auto innerText = innerTextElement()) {
-        if (RefPtr properties = innerText->presentationalHintStyle()) {
-            if (auto value = properties->propertyAsValueID(CSSPropertyWebkitUserModify))
-                textBlockStyle.setUserModify(fromCSSValueID<UserModify>(*value));
-        }
-    }
-
-    if (parentStyle.fieldSizing() == FieldSizing::Content)
-        textBlockStyle.setLogicalMinWidth(Style::MinimumSize::Fixed { static_cast<float>(caretWidth()) });
-
-#if PLATFORM(IOS_FAMILY)
-    if (textBlockStyle.textSecurity() != TextSecurity::None && textBlockStyle.writingMode().isBidiRTL()) {
-        // Preserve the alignment but force the direction to LTR so that the last-typed, unmasked character
-        // (which cannot have RTL directionality) will appear to the right of the masked characters. See <rdar://problem/7024375>.
-        
-        switch (textBlockStyle.textAlign()) {
-        case Style::TextAlign::Start:
-        case Style::TextAlign::Justify:
-            textBlockStyle.setTextAlign(Style::TextAlign::Right);
-            break;
-        case Style::TextAlign::End:
-            textBlockStyle.setTextAlign(Style::TextAlign::Left);
-            break;
-        case Style::TextAlign::Left:
-        case Style::TextAlign::Right:
-        case Style::TextAlign::Center:
-        case Style::TextAlign::WebKitLeft:
-        case Style::TextAlign::WebKitRight:
-        case Style::TextAlign::WebKitCenter:
-            break;
-        }
-
-        textBlockStyle.setDirection(TextDirection::LTR);
-    }
-#endif
 }
 
 bool HTMLTextFormControlElement::shouldApplyScriptTrackingPrivacyProtection() const

@@ -36,6 +36,7 @@
 #include "RenderTextControlSingleLine.h"
 #include "RenderTheme.h"
 #include "ScrollbarTheme.h"
+#include "StyleCustomStyleResolvers+TextControls.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "TextControlInnerElements.h"
 #include "VisiblePosition.h"
@@ -72,12 +73,12 @@ void RenderTextControl::styleDidChange(Style::Difference diff, const Style::Comp
     if (!innerText)
         return;
     Ref formControlElement = textFormControlElement();
-    RenderTextControlInnerBlock* innerTextRenderer = innerText->renderer();
+    auto* innerTextRenderer = downcast<RenderTextControlInnerBlock>(innerText->renderer());
     if (innerTextRenderer && oldStyle) {
         // FIXME: The height property of the inner text block style may be mutated by RenderTextControlSingleLine::layout.
         // See if the original has changed before setting it and triggering a layout.
-        auto newInnerTextStyle = formControlElement->createInnerTextStyle(style());
-        auto oldInnerTextStyle = formControlElement->createInnerTextStyle(*oldStyle);
+        auto newInnerTextStyle = Style::createTextControlInnerTextStyle(formControlElement.get(), style());
+        auto oldInnerTextStyle = Style::createTextControlInnerTextStyle(formControlElement.get(), *oldStyle);
         if (newInnerTextStyle != oldInnerTextStyle)
             innerTextRenderer->setStyle(WTF::move(newInnerTextStyle));
         else if (diff == Style::DifferenceResult::RepaintIfText || diff == Style::DifferenceResult::Repaint) {

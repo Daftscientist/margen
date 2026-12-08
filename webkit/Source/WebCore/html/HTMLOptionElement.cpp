@@ -28,8 +28,11 @@
 #include "HTMLOptionElement.h"
 
 #include "AXNotificationSink.h"
+#include "ComputedStyleFacts.h"
 #include "ContainerNodeInlines.h"
 #include "Document.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "EventNames.h"
 #include "HTMLDataListElement.h"
@@ -45,13 +48,12 @@
 #include "NodeName.h"
 #include "NodeRenderStyle.h"
 #include "NodeTraversal.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderTheme.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptElement.h"
 #include "SelectPopoverElement.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleResolver.h"
+#include "Settings.h"
+#include "StyleChangeInvalidation.h"
 #include "Text.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -405,16 +407,16 @@ void HTMLOptionElement::attributeChanged(const QualifiedName& name, const AtomSt
     case AttributeNames::disabledAttr: {
         bool newDisabled = !newValue.isNull();
         if (m_disabled != newDisabled) {
-            Style::PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled },  { CSSSelector::PseudoClass::Enabled, !newDisabled } });
+            PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled },  { CSSSelector::PseudoClass::Enabled, !newDisabled } });
             m_disabled = newDisabled;
-            if (CheckedPtr renderer = this->renderer(); renderer && renderer->style().hasUsedAppearance())
+            if (auto* renderer = rendererHandle(); renderer && DOMLayerRegistry::style().facts().hasUsedAppearance(renderer->computedStyle()))
                 renderer->repaint();
         }
         break;
     }
     case AttributeNames::selectedAttr: {
         // FIXME: Use PseudoClassChangeInvalidation in other elements that implement matchesDefaultPseudoClass().
-        Style::PseudoClassChangeInvalidation defaultInvalidation(*this, CSSSelector::PseudoClass::Default, !newValue.isNull());
+        PseudoClassChangeInvalidation defaultInvalidation(*this, CSSSelector::PseudoClass::Default, !newValue.isNull());
         m_isDefault = !newValue.isNull();
 
         // https://html.spec.whatwg.org/multipage/form-elements.html#concept-option-selectedness
@@ -489,7 +491,7 @@ void HTMLOptionElement::setSelectedState(bool selected, AllowStyleInvalidation a
     if (m_isSelected == selected)
         return;
 
-    std::optional<Style::PseudoClassChangeInvalidation> checkedInvalidation;
+    std::optional<PseudoClassChangeInvalidation> checkedInvalidation;
     if (allowStyleInvalidation == AllowStyleInvalidation::Yes)
         emplace(checkedInvalidation, *this, { { CSSSelector::PseudoClass::Checked, selected } });
 
@@ -516,7 +518,7 @@ void HTMLOptionElement::childrenChanged(const ChildChange& change)
 void HTMLOptionElement::willResetComputedStyle()
 {
     if (RefPtr select = ownerSelectElement()) {
-        if (CheckedPtr selectRenderer = select->renderer())
+        if (auto* selectRenderer = select->rendererHandle())
             selectRenderer->repaint();
     }
 }

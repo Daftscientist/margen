@@ -31,24 +31,22 @@
 #include "DocumentMarkers.h"
 #include "DocumentHost.h"
 #include "DocumentUIClient.h"
-#include "FrameViewHost.h"
-#include "LocalFrameViewBase.h"
 #include "FloatQuad.h"
 #include "FontCascadeInlines.h"
 #include "NodeTraversal.h"
-#include "RenderBlockFlow.h"
-#include "RenderLayer.h"
-#include "RenderObjectInlines.h"
-#include "RenderReplaced.h"
-#include "RenderText.h"
 #if ENABLE(WRITING_TOOLS_TEXT_EFFECTS)
 #include "TextEffectController.h"
 #include "TextIndicator.h"
 #endif
 #include "RenderedDocumentMarker.h"
-#include "TextIterator.h"
+#include "EditingLayoutInlines.h"
 #include <stdio.h>
 #include <wtf/TZoneMallocInlines.h>
+
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
+#include "RendererHandle.h"
 
 namespace WebCore {
 
@@ -86,10 +84,8 @@ void DocumentMarkerController::detach()
 auto DocumentMarkerController::collectTextRanges(const SimpleRange& range) -> Vector<TextRange>
 {
     Vector<TextRange> ranges;
-    for (TextIterator iterator(range); !iterator.atEnd(); iterator.advance()) {
-        auto currentRange = iterator.range();
-        ranges.append({ WTF::move(currentRange.start.container), { currentRange.start.offset, currentRange.end.offset } });
-    }
+    for (auto& run : editingLayout().textRuns(range))
+        ranges.append({ run.node.releaseNonNull(), { run.startOffset, run.endOffset } });
     return ranges;
 }
 
@@ -199,8 +195,7 @@ void DocumentMarkerController::filterMarkers(const SimpleRange& range, NOESCAPE 
 
 static void updateRenderedRectsForMarker(RenderedDocumentMarker& marker, Node& node)
 {
-    ASSERT(!node.document().frameView() || !node.document().frameView()->needsLayout());
-    marker.setUnclippedAbsoluteRects(boundingBoxes(RenderObject::absoluteTextQuads(makeSimpleRange(node, marker), RenderObject::BoundingRectBehavior::UseSelectionHeight)));
+    marker.setUnclippedAbsoluteRects(DOMLayerRegistry::render().layoutQueries(node.document()).markerRects(node, makeSimpleRange(node, marker)));
 }
 
 void DocumentMarkerController::invalidateRectsForAllMarkers()
@@ -234,13 +229,7 @@ void DocumentMarkerController::invalidateRectsForMarkersInNode(Node& node)
 
 static void updateMainFrameLayoutIfNeeded(Document& document)
 {
-    RefPtr host = document.host();
-    RefPtr localMainFrame = host ? host->mainFrameDocument() : nullptr;
-    if (!localMainFrame)
-        return;
-
-    if (RefPtr mainFrameView = localMainFrame->frameView())
-        mainFrameView->host().updateLayoutAndStyleIfNeededRecursive();
+    DOMLayerRegistry::render().layoutQueries(document).updateMainFrameLayoutForMarkers(document);
 }
 
 
@@ -272,25 +261,22 @@ Vector<FloatRect> DocumentMarkerController::renderedRectsForMarkers(DocumentMark
         return result;
     ASSERT(!m_markers.isEmpty());
 
-    RefPtr frame = m_document->boundHost();
+    auto frame = DOMLayerRegistry::render().layoutQueries(m_document).markerFrame(m_document);
     if (!frame)
-        return result;
-    RefPtr frameView = frame->frameView();
-    if (!frameView)
         return result;
 
     updateRectsForInvalidatedMarkersOfType(type);
 
-    bool isSubframe = !frame->isMainFrame();
+    bool isSubframe = frame->isSubframe();
     IntRect subframeClipRect;
     if (isSubframe)
-        subframeClipRect = frameView->windowToContents(frameView->windowClipRect());
+        subframeClipRect = frame->clipRect();
 
     for (auto& nodeMarkers : m_markers) {
-        CheckedPtr renderer = nodeMarkers.key->renderer();
+        auto* renderer = nodeMarkers.key->rendererHandle();
         FloatRect overflowClipRect;
         if (renderer)
-            overflowClipRect = renderer->absoluteClippedOverflowRectForRepaint();
+            overflowClipRect = DOMLayerRegistry::render().layoutQueries(nodeMarkers.key->document()).clippedOverflowRectForRepaint(nodeMarkers.key);
         for (auto& marker : *nodeMarkers.value) {
             if (marker.type() != type)
                 continue;
@@ -334,10 +320,10 @@ static bool shouldInsertAsSeparateMarker(const DocumentMarker& marker)
 #endif
 
     case DocumentMarkerType::TransparentContent:
-        return is<RenderReplaced>(std::get<DocumentMarker::TransparentContentData>(marker.data()).node->renderer());
+        return DOMLayerRegistry::render().layoutQueries(std::get<DocumentMarker::TransparentContentData>(marker.data()).node->document()).isReplacedRenderer(*std::get<DocumentMarker::TransparentContentData>(marker.data()).node);
 
     case DocumentMarkerType::DraggedContent:
-        return is<RenderReplaced>(std::get<RefPtr<Node>>(marker.data())->renderer());
+        return DOMLayerRegistry::render().layoutQueries(std::get<RefPtr<Node>>(marker.data())->document()).isReplacedRenderer(*std::get<RefPtr<Node>>(marker.data()));
 
     default:
         return false;
@@ -428,7 +414,7 @@ bool DocumentMarkerController::addMarker(Node& node, DocumentMarker&& newMarker)
         list->insert(i, RenderedDocumentMarker(toInsert));
     }
 
-    if (CheckedPtr renderer = node.renderer())
+    if (auto* renderer = node.rendererHandle())
         renderer->repaint();
 
 #if ENABLE(WRITING_TOOLS)
@@ -479,7 +465,7 @@ void DocumentMarkerController::copyMarkers(Node& source, OffsetRange range, Node
     }
 
     if (needRepaint) {
-        if (CheckedPtr renderer = destination.renderer())
+        if (auto* renderer = destination.rendererHandle())
             renderer->repaint();
     }
 }
@@ -545,7 +531,7 @@ void DocumentMarkerController::removeMarkers(Node& node, OffsetRange range, Opti
     }
 
     if (needRepaint) {
-        if (CheckedPtr renderer = node.renderer())
+        if (auto* renderer = node.rendererHandle())
             renderer->repaint();
     }
 }
@@ -775,7 +761,7 @@ OptionSet<DocumentMarkerType> DocumentMarkerController::removeMarkersFromList(Ma
     }
 
     if (needsRepainting) {
-        if (CheckedPtr renderer = iterator->key->renderer())
+        if (auto* renderer = iterator->key->rendererHandle())
             renderer->repaint();
     }
 
@@ -797,7 +783,7 @@ void DocumentMarkerController::repaintMarkers(OptionSet<DocumentMarkerType> type
     for (auto& nodeMarkers : m_markers) {
         for (auto& marker : *nodeMarkers.value) {
             if (types.contains(marker.type())) {
-                if (CheckedPtr renderer = nodeMarkers.key->renderer())
+                if (auto* renderer = nodeMarkers.key->rendererHandle())
                     renderer->repaint();
                 break;
             }
@@ -857,7 +843,7 @@ void DocumentMarkerController::shiftMarkers(Node& node, unsigned startOffset, in
 
     if (didShiftMarker) {
         invalidateRectsForMarkersInNode(node);
-        if (CheckedPtr renderer = node.renderer())
+        if (auto* renderer = node.rendererHandle())
             renderer->repaint();
     }
 }
@@ -885,7 +871,7 @@ void DocumentMarkerController::writingToolsTextSuggestionAnimationTimerFired()
 {
 #if ENABLE(WRITING_TOOLS)
     forEachOfTypes({ DocumentMarkerType::WritingToolsTextSuggestion }, [](Node& node, RenderedDocumentMarker&) {
-        if (CheckedPtr renderer = node.renderer())
+        if (auto* renderer = node.rendererHandle())
             renderer->repaint();
         return false;
     });
@@ -914,7 +900,7 @@ void DocumentMarkerController::fadeAnimationTimerFired()
             shouldRemoveMarkers = true;
         else {
             cancelTimer = false;
-            if (CheckedPtr renderer = node.renderer())
+            if (auto* renderer = node.rendererHandle())
                 renderer->repaint();
         }
 

@@ -149,11 +149,26 @@ private:
 // other names (see the P0b commit), so no RenderObject member becomes virtual.
 class RenderObjectHandle : public RendererHandle {
 public:
+    void incrementRendererCheckedPtrCount() const final;
+    void decrementRendererCheckedPtrCount() const final;
+    uint32_t rendererCheckedPtrCountWithoutThreadCheck() const final;
     void repaint() const final; // RenderObject::repaint(ForceRepaint::No)
     void setNeedsLayout() final; // RenderObject::setNeedsLayout(MarkingBehavior::MarkContainingBlockChain)
     void setNeedsLayoutAndInvalidateLogicalWidths() final; // RenderObject::setNeedsLayoutAndInvalidateContentLogicalWidths()
     bool isContentSkipped() const final; // RenderObject::isSkippedContent()
     const Style::ComputedStyle& computedStyle() const final; // RenderObject::style()
+    bool mayRepaintInsideViewport(const IntRect* visibleRect) const final; // RenderElement::mayCauseRepaintInsideViewport (P0b, N1)
+    // P0b (H3), defined in rendering/RenderHTMLDOMUpdates.cpp.
+    bool isImageRenderer() const final;
+    bool attachImageResource(CachedImage*) final;
+    void imageDevicePixelRatioDidChange(float) final;
+    void areaElementFocusDidChange(HTMLAreaElement*) final;
+    void tableColumnWidthAttributeDidChange(int newWidth) final;
+    bool isBoxRenderer() const final; // RenderObject::isRenderBox() (P0b, H1; rendering/RenderTextControlDOMUpdates.cpp)
+    void updateSearchPopup(const AtomString& name, const Vector<RecentSearch>&) final; // RenderSearchField::updatePopup (P0b, H1)
+    bool isSearchFieldRenderer() const final; // is<RenderSearchField> (P0b, H1)
+    void imageInputAltTextDidChange() final; // RenderImage::updateAltText (P0b, H1)
+    void attachImageInputResource(CachedImage*) final; // RenderImageResource::setCachedImage, RenderImage::setImageSizeForAltText (P0b, H1)
 
 protected:
     ~RenderObjectHandle() = default;
@@ -172,6 +187,11 @@ class RenderObject : public RenderObjectHandle, public CanMakeSingleThreadWeakPt
     friend class RenderObjectHandle;
     friend class RenderTreeBuilder;
 public:
+    // Resolve the handle's inline CheckedPtr protocol to the existing concrete counter.
+    using CanMakeCheckedPtr<RenderObject>::incrementCheckedPtrCount;
+    using CanMakeCheckedPtr<RenderObject>::decrementCheckedPtrCount;
+    using CanMakeCheckedPtr<RenderObject>::checkedPtrCountWithoutThreadCheck;
+
     enum class Type : uint8_t {
 #if ENABLE(ATTACHMENT_ELEMENT)
         Attachment,
@@ -849,7 +869,13 @@ public:
 
     // G3 C4b: element -> renderer notifications without arguments (dom/ElementRendererUpdate.h). Renderer classes
     // that react override it with the body of the member the notification stands for; the default does nothing.
-    void elementStateDidChange(ElementRendererUpdate) override { }
+    // UpdateFromElement (P0b, H1) stands for updateFromElement() on every renderer class (the virtual above is the single place that
+    // knows which classes react), so callers that used to call renderer->updateFromElement() send it through the handle.
+    void elementStateDidChange(ElementRendererUpdate update) override
+    {
+        if (update == ElementRendererUpdate::UpdateFromElement)
+            updateFromElement();
+    }
 
     bool NODELETE isComposited() const;
 

@@ -14,6 +14,8 @@ public:
     Ref<DocumentParser> createXMLParser(Document&, OptionSet<ParserContentPolicy>) final;
     Ref<DocumentParser> createHTMLParser(HTMLDocument&, OptionSet<ParserContentPolicy>) final;
     Ref<DocumentParser> createTextParser(HTMLDocument&) final;
+    bool tryFastParsingHTMLFragment(StringView source, Document& document, ContainerNode& container, Element& context, OptionSet<ParserContentPolicy> policy) final;
+    unsigned maxCachedSetInnerHTMLStringSize() final;
     bool supportsXMLVersion(const String&) final;
 
     void parseHTMLFragment(const String&, DocumentFragment&, Element& contextElement, OptionSet<ParserContentPolicy>, CustomElementRegistry*) final;
@@ -23,6 +25,7 @@ public:
     ExceptionOr<Ref<DocumentFragment>> createContextualFragment(Element&, const String& markup, OptionSet<ParserContentPolicy>) final;
 
     bool isOnStackOfOpenElements(const Document&, Element&) final;
+    std::optional<HashMap<String, String>> parseProcessingInstructionAttributes(ResourceRequester&, const String&) final;
 };
 
 } // namespace WebCore

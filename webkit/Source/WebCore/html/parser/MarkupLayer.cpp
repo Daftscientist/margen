@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "HTMLDocumentParserFastPath.h"
 #include "MarkupLayer.h"
 
 #include "ContainerNodeInlines.h"
@@ -169,6 +170,12 @@ bool MarkupLayer::isOnStackOfOpenElements(const Document& document, Element& ele
     return parser && parser->isOnStackOfOpenElements(element);
 }
 
+// ProcessingInstruction::checkStyleSheet: the XML parser's parseAttributes, unchanged.
+std::optional<HashMap<String, String>> MarkupLayer::parseProcessingInstructionAttributes(ResourceRequester& resourceRequester, const String& data)
+{
+    return parseAttributes(resourceRequester, data);
+}
+
 // Called by registerEngineDOMLayers() (page/EngineDOMLayers.cpp); replaces the no-op of DOMLayerRegistry.cpp.
 void registerMarkupLayer()
 {
@@ -177,3 +184,17 @@ void registerMarkupLayer()
 }
 
 } // namespace WebCore
+
+namespace WebCore {
+bool MarkupLayer::tryFastParsingHTMLFragment(StringView source, Document& document, ContainerNode& container, Element& context, OptionSet<ParserContentPolicy> policy)
+{
+    return WebCore::tryFastParsingHTMLFragment(source, document, container, context, policy);
+}
+}
+
+namespace WebCore {
+unsigned MarkupLayer::maxCachedSetInnerHTMLStringSize()
+{
+    return WebCore::maxCachedSetInnerHTMLStringSize();
+}
+}

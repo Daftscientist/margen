@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+#pragma once
+
+#include <cstdint>
+#include <optional>
+#include <wtf/Forward.h>
+#include <wtf/Function.h>
+#include <wtf/OptionSet.h>
+#include <wtf/RefPtr.h>
+
+namespace WebCore {
+
+class AffineTransform;
+class Color;
+class FloatPoint;
+class FloatRect;
+class CachedImage;
+class Document;
+class Element;
+class FilterEffect;
+class GraphicsContext;
+class ImageBuffer;
+class Path;
+class SVGPathByteStream;
+class StyleRuleFontFace;
+
+enum CSSPropertyID : uint16_t;
+enum CSSValueID : uint16_t;
+enum class StyleColorOptions : uint8_t;
+
+namespace Style {
+class ComputedStyle;
+}
+
+// G3 SV2 (P0b): what svgdom asks of the render layer. svg/ does not include rendering headers (decision O2: svgdom is
+// above domtree and below render), so every SVG element -> renderer call that names a LegacyRenderSVG*/RenderSVG* class
+// or a RenderObject member goes through this interface or through ElementRendererUpdate::SVG* values delivered with
+// RendererHandle::elementStateDidChange(). Each operation takes the element whose renderer is meant and does what the
+// guarded call it replaces does; with no render layer (the null implementation) or no renderer it takes the branch
+// that the call site takes without a renderer. RenderDOMServices::svg() returns the implementation
+// (rendering/svg/RenderSVGDOMUpdates.cpp).
+class DOMSVGRenderLayer {
+public:
+    virtual ~DOMSVGRenderLayer() = default;
+
+    // SVGMaskElement, layer based engine: `if (RenderSVGResourceMasker* m = dynamicDowncast(renderer())) { m->invalidateMask();
+    // m->repaintClientsOfReferencedSVGResources(); return true; }`. False: the renderer is not a RenderSVGResourceMasker.
+    virtual bool invalidateMaskResource(Element&) = 0;
+
+    // SVGFilterPrimitiveStandardAttributes::markFilterEffectForRepaint: the (layer based or legacy) filter primitive
+    // renderer's markFilterEffectForRepaint(effect). False: the renderer is neither (the caller keeps its ASSERT_NOT_REACHED).
+    virtual bool markFilterEffectForRepaint(Element&, FilterEffect*) = 0;
+
+    // SVGImageElement::didAttachRenderers: an image renderer (layer based or legacy) without a cached image receives it.
+    // Resolve the image only after the renderer/type/cache guards, preserving the caller's lazy read.
+    virtual void setImageResourceCachedImage(Element&, const Function<RefPtr<CachedImage>()>&) = 0;
+
+    // SVGImageElement::svgAttributeChanged for x and y: a RenderSVGImage answers UpdateRenderer; a LegacyRenderSVGImage
+    // runs updateImageViewport() and answers UpdateRenderer if it changed and Unchanged if not; any other renderer (or
+    // none): NotAnImage.
+    enum class ImageViewportChange : uint8_t { NotAnImage, UpdateRenderer, Unchanged };
+    virtual ImageViewportChange imageViewportAttributeChanged(Element&) = 0;
+
+    // SVGGeometryElement: the shape renderer's (layer based or legacy) geometry queries. nullopt: the element has no
+    // renderer (the caller's own result for that case).
+    virtual std::optional<float> shapeTotalLength(const Element&) = 0;
+    virtual std::optional<FloatPoint> shapePointAtLength(const Element&, float distance) = 0;
+    virtual std::optional<bool> shapeIsPointInFill(const Element&, const FloatPoint&) = 0;
+    virtual std::optional<bool> shapeIsPointInStroke(const Element&, const FloatPoint&) = 0;
+
+    // Geometry and renderer facts used by SVG DOM methods. No renderer answers empty/false/nullopt.
+    virtual FloatRect objectBoundingBox(const Element&) = 0;
+    virtual FloatRect pathBoundingBox(const Element&) = 0;
+    virtual std::optional<AffineTransform> layerBasedCTM(const Element&, const Element* stopAt, bool screenScope) = 0;
+    virtual bool isHiddenContainer(const Element&) = 0;
+    virtual bool isFilterPrimitive(const Element&) = 0;
+    virtual void setNeedsShapeUpdate(Element&) = 0;
+    virtual void transformAttributeChanged(Element&) = 0;
+
+    // SVGGraphicsElement::animatedLocalTransform (legacy engine): the CSS transform properties of the renderer's style.
+    struct CSSTransformInfo {
+        bool hasStyle { false };
+        bool hasSpecifiedTransform { false };      // transform or offset-path is not none
+        bool hasTranslateScaleOrRotate { false };  // translate, scale or rotate is not none
+    };
+    virtual CSSTransformInfo cssTransformInfo(const Element&) = 0;
+    // Style::TransformResolver::computeTransform(style, TransformOperationData(transformReferenceBoxRect(), renderer)),
+    // flattened with toAffineTransform().
+    virtual AffineTransform cssTransform(const Element&) = 0;
+    // Style::TransformResolver::computeTransformOrigin(style, transformReferenceBoxRect()).xy().
+    virtual FloatPoint cssTransformOrigin(const Element&) = 0;
+
+    // SVGFEImageElement::imageBufferForEffect: renders `target`'s renderer into a scaled image buffer of the destination
+    // context (SVGRenderingContext::calculateTransformationToOutermostCoordinateSystem, repaintRectInLocalCoordinates,
+    // createScaledImageBuffer, renderSubtreeToContext). `completion` runs with the buffer and its rect only when there is
+    // something to render (a callback, so that dom names no ImageBuffer member: the null layer never touches the type).
+    virtual void renderElementToImageBuffer(Element& target, const GraphicsContext& destination, const Function<void(RefPtr<ImageBuffer>&&, const FloatRect&)>& completion) = 0;
+};
+
+// G3 SV2 (P0b): what svgdom asks of the style layer: computed-style reads for SVG elements' DOM semantics and the
+// style services the SVG DOM calls. Implemented in style/StyleSVGDOMServices.cpp, returned by DOMStyleLayer::svg().
+// The style-reading operations take the style of the renderer (RendererHandle::computedStyle()) or of the element
+// (Element::computedStyle()), as the call sites read it today, and are the getter and comparison they replace.
+// The computed-style getters below must not run callbacks or mutate/destroy the element, renderer or style.
+// The implementation keeps a CheckedRef on the style during every read; callers retain checked renderer handles.
+// Returned path byte streams borrow the style and are consumed synchronously under this same rule.
+// Operations taking Element& keep their original style/layout update behavior.
+class DOMSVGStyleLayer {
+public:
+    virtual ~DOMSVGStyleLayer() = default;
+
+    // Filter and gradient colours (feFlood, feDropShadow, feDiffuseLighting, feSpecularLighting, stop).
+    virtual Color floodColorResolvingCurrentColor(const Style::ComputedStyle&) const = 0;
+    virtual Color floodColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
+    virtual float floodOpacity(const Style::ComputedStyle&) const = 0;                                  // Style::evaluate<float>(floodOpacity())
+    virtual bool floodColorContainsCurrentColor(const Style::ComputedStyle&) const = 0;
+    virtual Color lightingColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
+    virtual bool lightingColorContainsCurrentColor(const Style::ComputedStyle&) const = 0;
+    virtual Color stopColorIncludingOpacity(const Style::ComputedStyle&) const = 0;                    // stopColorResolvingCurrentColor() * stopOpacity()
+    virtual Color visitedDependentColor(const Style::ComputedStyle&) const = 0;
+
+    // SVGPathElement, CSS `d`: the path of style.d() (nullopt when d is not a path function), its byte stream (null
+    // likewise; points into the style) and Style::path(parameters, FloatRect { }, usedZoomForLength()).
+    virtual std::optional<Path> pathFromCSSD(const Style::ComputedStyle&) const = 0;
+    virtual const SVGPathByteStream* pathByteStreamFromCSSD(const Style::ComputedStyle&) const = 0;
+
+    // SVGPropertyAnimator: Style::Extractor(&element).propertyValueSerialization(id, CSS::defaultSerializationContext()).
+    virtual String propertyValueSerialization(Element&, CSSPropertyID) = 0;
+
+    // SVGPropertyTraits<Color>: Style::colorFromKeyword, the system colour resolver of the colour parser.
+    virtual Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) = 0;
+
+    // SVGFontFaceElement::removingSteps: removes the document's CSS font face that was built from `rule`
+    // (document.fontSelector().cssFontFaceSet()->lookUpByCSSConnection(rule) and remove()).
+    virtual void removeFontFaceForRule(Document&, StyleRuleFontFace&) = 0;
+};
+
+} // namespace WebCore

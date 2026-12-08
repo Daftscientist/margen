@@ -3,17 +3,38 @@
 
 #include "config.h"
 #include "StyleDOMServices.h"
+#include "StyleSVGDOMServices.h"
+#include "ConstantPropertyMap.h"
+#include "StyleEnvironment.h"
+#include "MediaQueryMatcher.h"
+#include "StyleFontSizeFunctions.h"
+#include "StyleComputedStyle+SettersInlines.h"
+#include "StyleCustomPropertyRegistry.h"
 
 #include "CSSFontSelector.h"
+#include "CSSFontFaceSet.h"
 #include "DOMLayerRegistry.h"
+#include "ComposedTreeAncestorIterator.h"
+#include "ComposedTreeIterator.h"
 #include "Document.h"
+#include "DocumentInlines.h"
+#include "Element.h"
+#include "ElementInlines.h"
+#include "ElementRareData.h"
 #include "ShadowRoot.h"
+#include "StyleChange.h"
+#include "StyleTreeResolver.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDOMInvalidationClient.h"
 #include "StyleDocumentScope.h"
 #include "StyleScope.h"
+#include "StyleScopeInvalidationServices.h"
+#include <ranges>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
+
+#include "ConstantPropertyMap.h"
+#include "StyleCustomProperty.h"
 
 namespace WebCore {
 
@@ -32,26 +53,195 @@ void StyleDOMServices::setUpdateDriverProvider(UpdateDriverProvider provider)
     m_updateDriverProvider = provider;
 }
 
-std::unique_ptr<DocumentExtension> StyleDOMServices::createDocumentExtension(Document&)
+namespace {
+
+class DetachedScopeInvalidationServices final : public Style::StyleScopeInvalidationServices {
+public:
+    bool hasRenderView() const final { return false; }
+    Style::StyleMediaQueryViewportState mediaQueryViewportState() const final { return { }; }
+    Vector<Style::StyleContainerDependencySnapshot> containerDependencies(Style::StyleResolutionGeneration) const final { return { }; }
+    Vector<Style::StyleAnchorDependencySnapshot> anchorDependencies(Style::StyleResolutionGeneration) const final { return { }; }
+    Vector<Style::StyleElementIdentity> positionTryDependencies(Style::StyleResolutionGeneration) const final { return { }; }
+    void applyInvalidations(std::span<const Style::StyleInvalidation>) final { }
+    void requestStylePass(OptionSet<Style::StyleInvalidationReason>) final { }
+    void publishRootStyleChanges(const Style::StyleRootStyleChanges&) final { }
+    void updateAnchorScrollAdjustments() final { }
+};
+
+} // namespace
+
+StyleDOMServices::ScopeInvalidationServicesFactory StyleDOMServices::setScopeInvalidationServicesFactory(ScopeInvalidationServicesFactory factory)
 {
-    return makeUnique<StyleDocumentExtension>();
+    auto previous = m_scopeInvalidationServicesFactory;
+    m_scopeInvalidationServicesFactory = factory;
+    return previous;
+}
+
+void StyleDOMServices::setAnchorScrollAdjustmentCallback(AnchorScrollAdjustmentCallback callback)
+{
+    m_anchorScrollAdjustmentCallback = callback;
+}
+
+void StyleDOMServices::updateAnchorScrollAdjustments(Document& document) const
+{
+    if (m_anchorScrollAdjustmentCallback)
+        m_anchorScrollAdjustmentCallback(document);
+}
+
+std::unique_ptr<Style::StyleScopeInvalidationServices> StyleDOMServices::createScopeInvalidationServices(Document& document) const
+{
+    if (m_scopeInvalidationServicesFactory)
+        return m_scopeInvalidationServicesFactory(document);
+    return std::make_unique<DetachedScopeInvalidationServices>();
+}
+
+std::unique_ptr<DocumentExtension> StyleDOMServices::createDocumentExtension(Document& document)
+{
+    return makeUnique<StyleDocumentExtension>(document);
 }
 
 // As ShadowRoot creates its scope today.
 std::unique_ptr<TreeScopeStyleSheets> StyleDOMServices::createShadowRootStyleSheets(ShadowRoot& shadowRoot)
 {
-    return makeUnique<Style::Scope>(shadowRoot);
+    auto scope = makeUnique<Style::Scope>(shadowRoot);
+    // Style scopes are document specific (moved from ShadowRoot::moveShadowRootToNewDocument, PR #37 review).
+    RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(&scope->document() == &shadowRoot.document());
+    return scope;
 }
 
 TreeScopeStyleSheets& StyleDOMServices::documentStyleSheets(Document& document)
 {
-    return document.styleScope();
+    return StyleDocumentExtension::ensure(document).scope;
 }
 
 DocumentStyleSheets& StyleDOMServices::documentStyleSheetSet(Document& document)
 {
-    return document.styleScope();
+    return StyleDocumentExtension::ensure(document).scope;
 }
+
+// P0b (N1): Style::Scope::forNode().
+const TreeScopeStyleSheets& StyleDOMServices::styleSheetsForNode(const Node& node)
+{
+    return Style::Scope::forNode(node);
+}
+
+// P0b (N1): the bodies of Element::resolveComputedStyle() and Element::resolvePseudoElementStyle(), moved unchanged
+// (the element is `target`; Element declares this class a friend for its private members).
+const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& target, ResolveComputedStyleMode mode)
+{
+    ASSERT(target.isConnected());
+
+    Ref document = target.document();
+    document->styleScope().flushPendingUpdate();
+
+    bool isInDisplayNoneTree = false;
+
+    // Traverse the ancestor chain to find the rootmost element that has invalid computed style.
+    RefPtr rootmostInvalidElement = [&]() -> RefPtr<const Element> {
+        // In ResolveComputedStyleMode::RenderedOnly case we check for display:none ancestors.
+        if (mode != ResolveComputedStyleMode::RenderedOnly && !document->hasPendingStyleRecalc() && target.existingComputedStyle())
+            return nullptr;
+
+        if (document->hasPendingFullStyleRebuild())
+            return document->documentElement();
+
+        if (!document->documentElement() || document->documentElement()->hasStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag))
+            return document->documentElement();
+
+        RefPtr<const Element> rootmost;
+
+        for (Ref element : composedTreeLineage(target)) {
+            if (element->hasStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag)) {
+                rootmost = element.ptr();
+                continue;
+            }
+            CheckedPtr existing = element->existingComputedStyle();
+            if (!existing) {
+                rootmost = element.ptr();
+                continue;
+            }
+            if (mode == ResolveComputedStyleMode::RenderedOnly && existing->display() == Style::DisplayType::None) {
+                isInDisplayNoneTree = true;
+                // Invalid ancestor style may still affect this display:none style.
+                rootmost = nullptr;
+            }
+        }
+        return rootmost;
+    }();
+
+    if (!rootmostInvalidElement) {
+        if (isInDisplayNoneTree)
+            return nullptr;
+        return target.existingComputedStyle();
+    }
+
+    RefPtr ancestorWithValidStyle = rootmostInvalidElement->parentElementInComposedTree();
+
+    Vector<RefPtr<Element>, 32> elementsRequiringComputedStyle;
+    for (RefPtr toResolve = &target; toResolve != ancestorWithValidStyle; toResolve = toResolve->parentElementInComposedTree())
+        elementsRequiringComputedStyle.append(toResolve);
+
+    // document->updateStyleIfNeeded() may delete computedStyle, but if it does we return early.
+    SUPPRESS_UNCHECKED_LOCAL auto* computedStyle = ancestorWithValidStyle ? ancestorWithValidStyle->existingComputedStyle() : nullptr;
+
+    // On iOS request delegates called during styleForElement may result in re-entering WebKit and killing the style resolver.
+    Style::PostResolutionCallbackDisabler disabler(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+
+    // Resolve and cache styles starting from the most distant ancestor.
+    // FIXME: This is not as efficient as it could be. For example if an ancestor has a non-inherited style change but
+    // the styles are otherwise clean we would not need to re-resolve descendants.
+    for (auto& element : elementsRequiringComputedStyle | std::views::reverse) {
+        if (computedStyle && computedStyle->containerType().hasSizeContainment() && mode != ResolveComputedStyleMode::Editability) {
+            // If we find a query container we need to bail out and do full style update to resolve it.
+            if (document->updateStyleIfNeeded())
+                return target.computedStyle();
+        };
+        auto style = document->styleForElementIgnoringPendingStylesheets(*element, computedStyle);
+        computedStyle = style.get();
+        ElementRareData& rareData = element->ensureElementRareData();
+        if (CheckedPtr existing = rareData.computedStyle()) {
+            auto changes = Style::determineChanges(*existing, *style);
+            if (changes - Style::Change::NonInherited) {
+                for (Ref child : composedTreeChildren(*element)) {
+                    if (RefPtr childElement = dynamicDowncast<Element>(WTF::move(child)))
+                        childElement->setStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag);
+                }
+            }
+        }
+        rareData.setComputedStyle(WTF::move(style));
+        element->clearStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag);
+
+        if (mode == ResolveComputedStyleMode::RenderedOnly && computedStyle->display() == Style::DisplayType::None)
+            return nullptr;
+    }
+
+    return computedStyle;
+}
+
+const Style::ComputedStyle& StyleDOMServices::resolvePseudoElementStyle(Element& target, const Style::PseudoElementIdentifier& pseudoElementIdentifier)
+{
+    ASSERT(!target.isPseudoElement());
+
+    CheckedPtr parentStyle = target.existingComputedStyle();
+    ASSERT(parentStyle);
+    ASSERT(!parentStyle->pseudoElementStyle(pseudoElementIdentifier));
+
+    Ref document = target.document();
+    Style::PostResolutionCallbackDisabler disabler(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+
+    auto style = document->styleForElementIgnoringPendingStylesheets(target, parentStyle.get(), pseudoElementIdentifier);
+    if (!style) {
+        style = Style::ComputedStyle::createPtr();
+        style->inheritFrom(*parentStyle);
+        style->setPseudoElementIdentifier(pseudoElementIdentifier);
+    }
+
+    CheckedPtr computedStyle = style.get();
+    const_cast<Style::ComputedStyle*>(parentStyle.get())->addPseudoElementStyle(WTF::move(style));
+    ASSERT(parentStyle->pseudoElementStyle(pseudoElementIdentifier));
+    return *computedStyle.unsafeGet();
+}
+
 
 StyleInvalidationClient& StyleDOMServices::invalidation()
 {
@@ -73,6 +263,12 @@ void StyleDOMServices::destroyComputedStyle(Style::ComputedStyle* style)
 RefPtr<FontSelector> StyleDOMServices::createFontSelector(Document& document)
 {
     return CSSFontSelector::create(document);
+}
+
+// G3 SV2 (P0b): the SVG style reads and services live in style/StyleSVGDOMServices.cpp.
+DOMSVGStyleLayer& StyleDOMServices::svg()
+{
+    return StyleSVGDOMServices::singleton();
 }
 
 DocumentUpdateDriver& StyleDOMServices::updateDriver(Document& document)
@@ -179,6 +375,24 @@ bool StyleDOMServices::isUsedUserSelectAll(const Style::ComputedStyle& style) co
     return style.usedUserSelect() == UserSelect::All;
 }
 
+bool StyleDOMServices::isVisibilityHidden(const Style::ComputedStyle& style) const
+{
+    return style.visibility() == Visibility::Hidden;
+}
+
+std::optional<float> StyleDOMServices::fixedLogicalWidthResolvingZoom(const Style::ComputedStyle& style) const
+{
+    if (auto fixedLogicalWidth = style.logicalWidth().tryFixed())
+        return fixedLogicalWidth->resolveZoom(style.usedZoomForLength());
+    return std::nullopt;
+}
+
+const Style::ComputedStyle& StyleDOMServices::defaultStyle() const
+{
+    static NeverDestroyed<Style::ComputedStyle> defaultStyle { Style::ComputedStyle::create() };
+    return defaultStyle.get();
+}
+
 bool StyleDOMServices::isUsedUserSelectNone(const Style::ComputedStyle& style) const
 {
     return style.usedUserSelect() == UserSelect::None;
@@ -187,6 +401,11 @@ bool StyleDOMServices::isUsedUserSelectNone(const Style::ComputedStyle& style) c
 bool StyleDOMServices::isUserDragElement(const Style::ComputedStyle& style) const
 {
     return style.userDrag() == UserDrag::Element;
+}
+
+const Style::ComputedStyle* StyleDOMServices::pseudoElementStyle(const Style::ComputedStyle& style, const Style::PseudoElementIdentifier& identifier) const
+{
+    return style.pseudoElementStyle(identifier);
 }
 
 bool StyleDOMServices::isTouchActionAuto(const Style::ComputedStyle& style) const
@@ -234,9 +453,19 @@ bool StyleDOMServices::isWidthPercent(const Style::ComputedStyle& style) const
     return style.width().isPercent();
 }
 
+bool StyleDOMServices::hasContentData(const Style::ComputedStyle& style) const
+{
+    return style.content().isData();
+}
+
 const FontCascade& StyleDOMServices::fontCascade(const Style::ComputedStyle& style) const
 {
     return style.fontCascade();
+}
+
+FontCascade StyleDOMServices::defaultFontCascade() const
+{
+    return Style::ComputedStyle::createPtr()->fontCascade();
 }
 
 Color StyleDOMServices::visitedDependentColorApplyingColorFilter(const Style::ComputedStyle& style) const
@@ -255,4 +484,181 @@ void registerStyleLayer()
     DOMLayerRegistry::registerStyleLayer(StyleDOMServices::singleton());
 }
 
+namespace {
+class StyleConstantPropertyStorage final : public ConstantPropertyStorage {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(StyleConstantPropertyStorage);
+public:
+    const Values& values() const final { return m_values; }
+    void setValue(const AtomString& name, Ref<CSSVariableData>&& data) final
+    {
+        m_values.set(name, Style::CustomProperty::createForVariableData(name, WTF::move(data)));
+    }
+private:
+    Values m_values;
+};
+}
+
+std::unique_ptr<ConstantPropertyStorage> StyleDOMServices::createConstantPropertyStorage()
+{
+    return makeUnique<StyleConstantPropertyStorage>();
+}
+
 } // namespace WebCore
+
+namespace WebCore {
+FontSelector* StyleDOMServices::fontSelector(Document& document, bool ensure)
+{
+    auto* extension = static_cast<StyleDocumentExtension*>(document.extension(DocumentExtensionSlot::Style));
+    if (!extension && !ensure)
+        return nullptr;
+    auto& state = extension ? *extension : StyleDocumentExtension::ensure(document);
+    if (!state.fontSelector && ensure) {
+        state.fontSelector = createFontSelector(document);
+        state.fontSelector->registerForInvalidationCallbacks(document);
+    }
+    return state.fontSelector.get();
+}
+bool StyleDOMServices::hasWebFontFaces(const Document& document) const
+{
+    auto* selector = const_cast<Document&>(document).fontSelectorIfExists();
+    return selector && downcast<CSSFontSelector>(*selector).cssFontFaceSet().faceCount();
+}
+void StyleDOMServices::clearFonts(Document& document)
+{
+    if (RefPtr selector = document.fontSelectorIfExists())
+        downcast<CSSFontSelector>(*selector).clearFonts();
+}
+StyleDocumentExtension::StyleDocumentExtension(Document& document)
+    : scope(document)
+{
+}
+StyleDocumentExtension::~StyleDocumentExtension() = default;
+StyleDocumentExtension& StyleDocumentExtension::ensure(Document& document)
+{
+    auto* value = document.ensureExtension(DocumentExtensionSlot::Style);
+    RELEASE_ASSERT(value);
+    return static_cast<StyleDocumentExtension&>(*value);
+}
+Style::DocumentScope& Document::styleScope()
+{
+    return StyleDocumentExtension::ensure(*this).scope;
+}
+const Style::DocumentScope& Document::styleScope() const
+{
+    return const_cast<Document&>(*this).styleScope();
+}
+const Style::ComputedStyle* Document::initialContainingBlockStyle() const
+{
+    auto* state = static_cast<StyleDocumentExtension*>(extension(DocumentExtensionSlot::Style));
+    return state ? state->initialContainingBlockStyle.get() : nullptr;
+}
+ConstantPropertyMap& Document::constantProperties() const
+{
+    if (!StyleDocumentExtension::ensure(const_cast<Document&>(*this)).constantPropertyMap) {
+        auto& thisDocument = const_cast<Document&>(*this);
+        StyleDocumentExtension::ensure(thisDocument).constantPropertyMap = makeUnique<ConstantPropertyMap>(thisDocument);
+    }
+    return *StyleDocumentExtension::ensure(const_cast<Document&>(*this)).constantPropertyMap;
+}
+const Style::ComputedStyle& StyleDOMServices::initialStyle(const Document& document)
+{
+    if (!StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle) {
+        float zoom = 1;
+        float zoomForFontDescription = 1;
+        if (RefPtr host = document.boundHost()) {
+            auto& environment = host->styleEnvironment();
+            zoom = !document.printing() ? environment.pageZoomFactor() : 1;
+            zoomForFontDescription = zoom * environment.textZoomFactor();
+        }
+
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle = ComputedStyleHandle(Style::ComputedStyle::createPtr().release());
+
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setZoom(zoom);
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setEvaluationTimeZoomEnabled(document.settings().evaluationTimeZoomEnabled());
+
+        auto initialFontFamily = FontFamily { standardFamily, FontFamilyKind::Generic };
+        auto initialSpecifiedFontSize = Style::fontSizeForKeyword(CSSValueMedium, false, document.settingsValues(), document.inQuirksMode());
+        auto initialComputedFontSize = Style::computedFontSizeFromSpecifiedSize(initialSpecifiedFontSize, false, zoomForFontDescription, Style::MinimumFontSizeRule::AbsoluteAndRelative, document.settingsValues());
+        auto allowUserInstalledFonts = document.settings().shouldAllowUserInstalledFonts() ? AllowUserInstalledFonts::Yes : AllowUserInstalledFonts::No;
+
+        FontCascadeDescription fontDescription;
+        fontDescription.setSpecifiedLocale(document.contentLanguage());
+        fontDescription.setOneFamily(WTF::move(initialFontFamily));
+        fontDescription.setKeywordSizeFromIdentifier(CSSValueMedium);
+        fontDescription.setSpecifiedSize(initialSpecifiedFontSize);
+        fontDescription.setComputedSize(initialComputedFontSize, zoomForFontDescription);
+        fontDescription.setShouldAllowUserInstalledFonts(allowUserInstalledFonts);
+        fontDescription.setEvaluationTimeZoomEnabled(document.settings().evaluationTimeZoomEnabled());
+
+        StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get()->setFontDescription(WTF::move(fontDescription));
+    }
+    return *StyleDocumentExtension::ensure(const_cast<Document&>(document)).cachedInitialStyle.get();
+}
+void StyleDOMServices::invalidateCachedInitialStyle(Document& document)
+{
+    StyleDocumentExtension::ensure(document).cachedInitialStyle = { };
+}
+const Style::CustomPropertyRegistry& Document::customPropertyRegistry() const
+{
+    return styleScope().customPropertyRegistry();
+}
+const CSSCounterStyleRegistry& Document::counterStyleRegistry() const
+{
+    return styleScope().counterStyleRegistry();
+}
+CSSCounterStyleRegistry& Document::counterStyleRegistry()
+{
+    return styleScope().counterStyleRegistry();
+}
+}
+
+namespace WebCore {
+CSSFontSelector* Document::cssFontSelector()
+{
+    return downcast<CSSFontSelector>(fontSelector());
+}
+}
+
+namespace WebCore {
+void StyleDOMServices::evaluateMediaQueries(Document& document)
+{
+    auto* extension = static_cast<StyleDocumentExtension*>(document.extension(DocumentExtensionSlot::Style));
+    if (extension && extension->mediaQueryMatcher)
+        extension->mediaQueryMatcher->evaluateAll(MediaQueryMatcher::EventMode::DispatchNow);
+}
+MediaQueryMatcher& StyleDOMServices::mediaQueryMatcher(Document& document)
+{
+    auto& storage = StyleDocumentExtension::ensure(document).mediaQueryMatcher;
+    if (!storage)
+        storage = MediaQueryMatcher::create(document);
+    return *storage;
+}
+}
+
+namespace WebCore {
+float StyleDOMServices::usedZoom(const Style::ComputedStyle& style) const
+{
+    return style.usedZoom();
+}
+}
+
+namespace WebCore {
+bool StyleDOMServices::hasNormalColorScheme(const Style::ComputedStyle& style) const
+{
+    return style.colorScheme().isNormal();
+}
+}
+
+namespace WebCore {
+OptionSet<ColorScheme> StyleDOMServices::colorScheme(const Style::ComputedStyle& style) const
+{
+    return style.colorScheme().colorScheme();
+}
+}
+
+namespace WebCore {
+MediaQueryMatcher& Document::mediaQueryMatcher()
+{
+    return DOMLayerRegistry::style().mediaQueryMatcher(*this);
+}
+}

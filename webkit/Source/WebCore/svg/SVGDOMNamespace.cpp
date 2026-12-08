@@ -1,15 +1,21 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "SVGDocument.h"
 #include "SVGDOMNamespace.h"
 
 #include "DOMLayerRegistry.h"
 #include "ElementNamespaceProvider.h"
 #include "LegacyRenderSVGResourceContainer.h"
 #include "SVGDocumentExtensions.h"
+#include "SVGDocument.h"
+#include "SVGAElement.h"
+#include "SVGScriptElement.h"
 #include "SVGElement.h"
 #include "SVGElementFactory.h"
+#include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
+#include "SVGSVGElement.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -174,6 +180,23 @@ namespace {
 // point of view. Document::createElement/createElementNS ask the registry for it by namespace URI.
 class SVGNamespaceProvider final : public ElementNamespaceProvider {
 public:
+    Ref<XMLDocument> createNamespaceDocument(const Settings& settings, const URL& url) final
+    {
+        return SVGDocument::create(SVGDocument::HostConstruction { }, nullptr, settings, url);
+    }
+
+    std::optional<SharedStringHash> visitedLinkHashFor(const Element& element) final
+    {
+        if (auto* anchor = dynamicDowncast<SVGAElement>(element))
+            return anchor->visitedLinkHash();
+        return std::nullopt;
+    }
+
+    ScriptElement* scriptElementFor(Element& element) final
+    {
+        return dynamicDowncast<SVGScriptElement>(element);
+    }
+
     Ref<Element> createElement(const QualifiedName& name, Document& document, bool createdByParser) final
     {
         return SVGElementFactory::createElement(name, document, createdByParser);
@@ -192,6 +215,26 @@ public:
     std::unique_ptr<TreeScopeExtension> createTreeScopeExtension(TreeScope&) final
     {
         return makeUnique<SVGTreeScopeExtension>();
+    }
+
+    // Element::childShouldCreateRenderer's clause for an SVG child under a parent of another namespace.
+    bool childShouldCreateRendererUnderForeignParent(const Element& child) final
+    {
+        auto& childElement = downcast<SVGElement>(child);
+        return is<SVGSVGElement>(childElement) && childElement.isValid();
+    }
+
+    // ContainerNode::rebuildSVGExtensionsElementsIfNecessary's body after its guards.
+    void rebuildElements(Document& document) final
+    {
+        if (CheckedPtr extensions = document.svgExtensionsIfExists())
+            extensions->rebuildElements();
+    }
+
+    // SelectorQuery's guard against attributes that SVG elements synchronise lazily.
+    QualifiedName animatableAttributeForName(const AtomString& localName) final
+    {
+        return SVGElement::animatableAttributeForName(localName);
     }
 };
 

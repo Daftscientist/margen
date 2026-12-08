@@ -23,7 +23,9 @@
  */
 
 #include "config.h"
+
 #include "RenderElement.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <wtf/ZippedRange.h>
 
 #include "AnchorPositionEvaluator.h"
@@ -2879,7 +2881,7 @@ void RenderElement::layoutIfNeeded()
     }
     layout();
     if (Style::AnchorPositionEvaluator::isAnchorPositioned(style()))
-        Style::AnchorPositionEvaluator::captureScrollSnapshots(downcast<RenderBox>(*this));
+        G4AnchorScrollSnapshots::captureScrollSnapshots(downcast<RenderBox>(*this));
 }
 
 }

@@ -25,10 +25,11 @@
 
 #include "CSSPropertyNames.h"
 #include "CSSValueKeywords.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "NodeName.h"
-#include "RenderListItem.h"
 #include <wtf/TZoneMallocInlines.h>
 
 // FIXME: There should be a standard way to turn a std::expected into a Optional.
@@ -92,7 +93,7 @@ void HTMLOListElement::attributeChanged(const QualifiedName& name, const AtomStr
         m_start = optionalValue(parseHTMLInteger(newValue));
         if (oldStart == start())
             return;
-        RenderListItem::updateItemValuesForOrderedList(*this);
+        DOMLayerRegistry::render().updateOrderedListItemValues(*this);
         break;
     }
     case AttributeNames::reversedAttr: {
@@ -100,7 +101,7 @@ void HTMLOListElement::attributeChanged(const QualifiedName& name, const AtomStr
         if (reversed == m_isReversed)
             return;
         m_isReversed = reversed;
-        RenderListItem::updateItemValuesForOrderedList(*this);
+        DOMLayerRegistry::render().updateOrderedListItemValues(*this);
         break;
     }
     default:
@@ -112,7 +113,7 @@ void HTMLOListElement::attributeChanged(const QualifiedName& name, const AtomStr
 unsigned HTMLOListElement::itemCount() const
 {
     if (!m_itemCount)
-        m_itemCount = RenderListItem::itemCountForOrderedList(*this);
+        m_itemCount = DOMLayerRegistry::render().orderedListItemCount(*this);
     return m_itemCount.value();
 }
 

@@ -6,7 +6,9 @@
 #include <WebCore/ExceptionOr.h>
 #include <WebCore/ParserContentPolicy.h>
 #include <wtf/Forward.h>
+#include <wtf/HashMap.h>
 #include <wtf/OptionSet.h>
+#include <wtf/text/WTFString.h>
 
 namespace WebCore {
 
@@ -15,6 +17,7 @@ class Document;
 class DocumentFragment;
 class DocumentParser;
 class HTMLDocument;
+class ResourceRequester;
 
 // G3 D13: the parsers as the DOM sees them (MD implements it in html/parser/MarkupLayer.cpp). Signatures are
 // those of the parser functions dom and html call today. Serialization (markup.cpp, MarkupAccumulator) does
@@ -29,6 +32,8 @@ public:
     virtual Ref<DocumentParser> createHTMLParser(HTMLDocument&, OptionSet<ParserContentPolicy>) = 0;
     virtual Ref<DocumentParser> createTextParser(HTMLDocument&) = 0;
     // XMLDocumentParser::supportsXMLVersion (Document::setXMLVersion).
+    virtual bool tryFastParsingHTMLFragment(StringView source, Document& document, ContainerNode& container, Element& context, OptionSet<ParserContentPolicy> policy) = 0;
+    virtual unsigned maxCachedSetInnerHTMLStringSize() = 0;
     virtual bool supportsXMLVersion(const String&) = 0;
 
     // DocumentFragment::parseHTML / parseXML.
@@ -43,6 +48,10 @@ public:
     // HTMLLinkElement::processInternalResourceLink: is the element on the stack of open elements of the
     // document's HTML parser?
     virtual bool isOnStackOfOpenElements(const Document&, Element&) = 0;
+
+    // P0b (D3): ProcessingInstruction::checkStyleSheet parses the pseudo-attributes of an xml-stylesheet instruction with
+    // the XML parser (parseAttributes of xml/parser). Null: no result, as for malformed data.
+    virtual std::optional<HashMap<String, String>> parseProcessingInstructionAttributes(ResourceRequester&, const String&) = 0;
 };
 
 } // namespace WebCore

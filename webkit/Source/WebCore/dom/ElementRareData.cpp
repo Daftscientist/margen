@@ -31,6 +31,9 @@
 #include "config.h"
 #include "ElementRareData.h"
 
+#include "DOMAnimationLayer.h"
+#include "DOMLayerRegistry.h"
+
 namespace WebCore {
 
 struct SameSizeAsElementRareData : NodeRareData {
@@ -38,7 +41,7 @@ struct SameSizeAsElementRareData : NodeRareData {
     int m_tabIndex;
     uint8_t contentRelevancy;
     IntPoint savedLayerScrollPosition;
-    HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> animationRareData;
+    std::unique_ptr<ElementExtension> extensions[1];
     HashMap<std::optional<Style::PseudoElementIdentifier>, AtomString> viewTransitionCapture;
     void* pointers[14];
     void* intersectionObserverData;
@@ -55,5 +58,22 @@ struct SameSizeAsElementRareData : NodeRareData {
 };
 
 static_assert(sizeof(ElementRareData) == sizeof(SameSizeAsElementRareData), "ElementRareData should stay small");
+
+// The provider of each slot is its layer (D2); the animation layer wraps ElementAnimationRareData per pseudo-element.
+ElementExtension& ElementRareData::ensureExtension(ElementExtensionSlot slot, Element& element)
+{
+    auto& extension = m_extensions[std::to_underlying(slot)];
+    if (!extension) {
+        switch (slot) {
+        case ElementExtensionSlot::Animation:
+            extension = DOMLayerRegistry::animation().createElementExtension(element);
+            break;
+        case ElementExtensionSlot::Count:
+            RELEASE_ASSERT_NOT_REACHED();
+        }
+        RELEASE_ASSERT(extension);
+    }
+    return *extension;
+}
 
 } // namespace WebCore

@@ -31,18 +31,26 @@
 #include "ScrollRectToVisibleOptions.h"
 #include "DocumentInteraction.h"
 #include "DocumentUIClient.h"
-#include "LocalFrameViewBase.h"
-#include "FrameViewHost.h"
-#include "StyleEnvironment.h"
 #include "UserGestureIndicator.h"
 
 #include "AriaNotifyOptions.h"
+#include "ComputedStyleFacts.h"
+#include "CustomStyleKind.h"
+#include "DOMAnimationLayer.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
+#include "DocumentLayoutQueries.h"
+#include "ElementNamespaceProvider.h"
+#include "ElementRendererKind.h"
+#include "ElementRendererUpdate.h"
+#include "FormControlTheme.h"
+#include "RendererHandle.h"
+#include "TreeScopeStyleSheets.h"
 #include "Attr.h"
-#include "AttributeChangeInvalidation.h"
+#include "StyleChangeInvalidation.h"
 #include "CheckVisibilityOptions.h"
-#include "ChildChangeInvalidation.h"
 #include "ChildListMutationScope.h"
-#include "ClassChangeInvalidation.h"
 #include "ComposedTreeAncestorIterator.h"
 #include "ComposedTreeIterator.h"
 #include "ComputedStylePropertyMapReadOnly.h"
@@ -59,8 +67,8 @@
 #include "DocumentQuirks.h"
 #include "DocumentSharedObjectPool.h"
 #include "EditingInlines.h"
+#include "EditingLayoutInlines.h"
 #include "ElementAncestorIteratorInlines.h"
-#include "ElementAnimationRareData.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
 #include "ElementTextDirection.h"
@@ -87,18 +95,14 @@
 #include "HTMLSelectElement.h"
 #include "HTMLTemplateElement.h"
 #include "HTMLTextAreaElement.h"
-#include "IdChangeInvalidation.h"
 #include "IdTargetObserverRegistry.h"
 #include "InputType.h"
 #include "KeyboardEvent.h"
-#include "KeyframeAnimationOptions.h"
-#include "KeyframeEffect.h"
 #include "Logging.h"
 #include "MutationObserverInterestGroup.h"
 #include "MutationRecord.h"
 #include "NameValidation.h"
 #include "NodeName.h"
-#include "NodeRenderStyle.h"
 #include "PlatformMouseEvent.h"
 #include "PlatformWheelEvent.h"
 #include "PointerEvent.h"
@@ -107,33 +111,9 @@
 #endif
 #include "PointerLockOptions.h"
 #include "PopoverData.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderFragmentedFlow.h"
-#include "RenderLayer.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
-#include "RenderLayerScrollableArea.h"
-#include "RenderListBox.h"
-#include "RenderObjectInlines.h"
-#include "RenderSVGInline.h"
-#include "RenderSVGModelObject.h"
-#include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
-#include "RenderTreeUpdater.h"
-#include "RenderView.h"
-#include "RenderWidgetInlines.h"
-#include "ResolvedStyle.h"
-#include "SVGDocumentExtensions.h"
-#include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
-#include "SVGSVGElement.h"
-#include "SVGScriptElement.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollIntoViewOptions.h"
-#include "ScrollSnapOffsetsInfo.h"
 #include "ScrollToOptions.h"
 #include "SecurityPolicyViolationEvent.h"
 #include "SelectorQuery.h"
@@ -142,22 +122,12 @@
 #include "ShadowRootInit.h"
 #include "SimulatedClick.h"
 #include "SlotAssignment.h"
-#include "StyleDocumentScope.h"
-#include "StyleableInlines.h"
-#include "StyleComputedStyle+SettersInlines.h"
-#include "StyleInvalidator.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleProperties.h"
-#include "StyleResolver.h"
-#include "StyleTreeResolver.h"
-#include "StyleZoomPrimitivesInlines.h"
-#include "TextIterator.h"
 #include "TouchAction.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "VisibilityAdjustment.h"
 #include "VoidCallback.h"
-#include "WebAnimation.h"
-#include "WebAnimationTypes.h"
+#include "WidgetHierarchyUpdatesScope.h"
 #include "WheelEvent.h"
 #include "XLinkNames.h"
 #include "XMLNSNames.h"
@@ -197,6 +167,29 @@ struct SameSizeAsElement : public ContainerNode {
 };
 
 static_assert(sizeof(Element) == sizeof(SameSizeAsElement), "Element should stay small");
+
+// G3 N1: the DOM's view of the render and style layers (D1). Element includes no render or style header: renderer
+// access, computed-style facts and layout queries go through these interfaces.
+// Element::hasTagName(SVGQualifiedName) is defined with SVGElement (svg/SVGElementInlines.h); dom asks the node flag and the local name.
+static bool hasSVGTagName(const Element& element, const SVGQualifiedName& name)
+{
+    return element.isSVGElement() && element.hasLocalName(name.localName());
+}
+
+static inline RendererHandle* rendererHandleOf(const Node& node)
+{
+    return DOMLayerRegistry::render().rendererHandle(node);
+}
+
+static inline const ComputedStyleFacts& styleFacts()
+{
+    return DOMLayerRegistry::style().facts();
+}
+
+static inline DocumentLayoutQueries& layoutQueries(const Element& element)
+{
+    return DOMLayerRegistry::render().layoutQueries(element.document());
+}
 
 using namespace HTMLNames;
 using namespace XMLNames;
@@ -316,9 +309,20 @@ Element::~Element()
         detachAllAttrNodesFromElement();
 }
 
-inline ElementRareData& Element::ensureElementRareData()
+// Not inline: StyleDOMServices (the style layer's resolveComputedStyle body) calls it too.
+ElementRareData& Element::ensureElementRareData()
 {
     return static_cast<ElementRareData&>(ensureRareData());
+}
+
+ElementExtension* Element::elementExtension(ElementExtensionSlot slot) const
+{
+    return hasRareData() ? elementRareData()->extension(slot) : nullptr;
+}
+
+ElementExtension& Element::ensureElementExtension(ElementExtensionSlot slot)
+{
+    return ensureElementRareData().ensureExtension(slot, *this);
 }
 
 void Element::setTabIndexExplicitly(std::optional<int> tabIndex)
@@ -371,7 +375,7 @@ bool Element::isNonceable() const
     if (hasDuplicateAttribute())
         return false;
 
-    if (hasAttributes() && isAnyOf<HTMLScriptElement, SVGScriptElement>(*this)) {
+    if (hasAttributes() && (is<HTMLScriptElement>(*this) || hasSVGTagName(*this, SVGNames::scriptTag))) {
         static constexpr auto scriptString = "<script"_s;
         static constexpr auto styleString = "<style"_s;
 
@@ -773,8 +777,7 @@ void Element::synchronizeAllAttributes() const
         static_cast<const StyledElement*>(this)->synchronizeStyleAttributeInternal();
     }
     
-    if (auto* svgElement = dynamicDowncast<SVGElement>(*this))
-        const_cast<SVGElement&>(*svgElement).synchronizeAllAttributes();
+    const_cast<Element&>(*this).synchronizeAllLazyAttributes();
 }
 
 ALWAYS_INLINE void Element::synchronizeAttribute(const QualifiedName& name) const
@@ -787,8 +790,7 @@ ALWAYS_INLINE void Element::synchronizeAttribute(const QualifiedName& name) cons
         return;
     }
 
-    if (auto* svgElement = dynamicDowncast<SVGElement>(*this))
-        const_cast<SVGElement&>(*svgElement).synchronizeAttribute(name);
+    const_cast<Element&>(*this).synchronizeLazyAttribute(name);
 }
 
 static ALWAYS_INLINE bool isStyleAttribute(const Element& element, const AtomString& attributeLocalName)
@@ -810,8 +812,7 @@ ALWAYS_INLINE void Element::synchronizeAttribute(const AtomString& localName) co
         return;
     }
 
-    if (auto* svgElement = dynamicDowncast<SVGElement>(*this))
-        const_cast<SVGElement&>(*svgElement).synchronizeAttribute(QualifiedName(nullAtom(), localName, nullAtom()));
+    const_cast<Element&>(*this).synchronizeLazyAttribute(QualifiedName(nullAtom(), localName, nullAtom()));
 }
 
 const AtomString& Element::getAttribute(const QualifiedName& name) const
@@ -857,13 +858,16 @@ Vector<String> Element::getAttributeNames() const
 bool Element::hasFocusableStyle() const
 {
     auto isFocusableStyle = [](const Style::ComputedStyle* style) {
-        return style && style->display().doesGenerateBox()
-            && style->visibility() == Visibility::Visible && !style->effectiveInert()
-            && (style->usedContentVisibility() != ContentVisibility::Hidden || style->contentVisibility() != ContentVisibility::Visible);
+        if (!style)
+            return false;
+        auto& facts = styleFacts();
+        return facts.display(*style).doesGenerateBox()
+            && facts.isVisibilityVisible(*style) && !facts.effectiveInert(*style)
+            && (!facts.isUsedContentVisibilityHidden(*style) || !facts.isContentVisibilityVisible(*style));
     };
 
-    if (renderStyle())
-        return isFocusableStyle(renderStyle());
+    if (auto* renderer = rendererHandleOf(*this))
+        return isFocusableStyle(&renderer->computedStyle());
 
     // Compute style in yet unstyled subtree without resolving full style.
     CheckedPtr style = const_cast<Element&>(*this).resolveComputedStyle(ResolveComputedStyleMode::RenderedOnly);
@@ -942,15 +946,15 @@ void Element::setActive(bool value, Style::InvalidationScope invalidationScope)
     if (value == active())
         return;
     {
-        Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Active, value, invalidationScope);
+        PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Active, value, invalidationScope);
         document().userActionElements().setActive(*this, value);
     }
 
-    CheckedPtr renderer = this->renderer();
+    auto* renderer = rendererHandleOf(*this);
     if (!renderer)
         return;
 
-    if (!isDisabledFormControl() && renderer->style().hasUsedAppearance())
+    if (!isDisabledFormControl() && styleFacts().hasUsedAppearance(renderer->computedStyle()))
         renderer->repaint();
 }
 
@@ -964,7 +968,7 @@ void Element::setFocus(bool value, FocusVisibility visibility)
     if (value == focused())
         return;
     
-    Style::PseudoClassChangeInvalidation focusStyleInvalidation(*this, { { CSSSelector::PseudoClass::Focus, value }, { CSSSelector::PseudoClass::FocusVisible, value } });
+    PseudoClassChangeInvalidation focusStyleInvalidation(*this, { { CSSSelector::PseudoClass::Focus, value }, { CSSSelector::PseudoClass::FocusVisible, value } });
     document().userActionElements().setFocused(*this, value);
 
     // Shadow host with a slot that contain focused element is not considered focused.
@@ -1001,7 +1005,7 @@ void Element::setHasFocusWithin(bool value)
     if (hasFocusWithin() == value)
         return;
     {
-        Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::FocusWithin, value);
+        PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::FocusWithin, value);
         document().userActionElements().setHasFocusWithin(*this, value);
     }
 }
@@ -1024,12 +1028,12 @@ void Element::setHovered(bool value, Style::InvalidationScope invalidationScope,
     if (value == hovered())
         return;
     {
-        Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Hover, value, invalidationScope);
+        PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Hover, value, invalidationScope);
         document().userActionElements().setHovered(*this, value);
     }
 
-    if (CheckedPtr style = renderStyle(); style && style->hasUsedAppearance()) {
-        if (CheckedPtr renderer = this->renderer(); renderer && renderer->theme().supportsHover())
+    if (auto* renderer = rendererHandleOf(*this); renderer && styleFacts().hasUsedAppearance(renderer->computedStyle())) {
+        if (DOMLayerRegistry::render().formControlTheme().supportsHover())
             renderer->repaint();
     }
 }
@@ -1039,125 +1043,8 @@ void Element::setBeingDragged(bool value)
     if (value == isBeingDragged())
         return;
 
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitDrag, value);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::WebKitDrag, value);
     document().userActionElements().setBeingDragged(*this, value);
-}
-
-inline ScrollAlignment NODELETE toScrollAlignmentForInlineDirection(std::optional<ScrollLogicalPosition> position, WritingMode writingMode)
-{
-    switch (position.value_or(ScrollLogicalPosition::Nearest)) {
-    case ScrollLogicalPosition::Start: {
-        switch (writingMode.blockDirection()) {
-        case FlowDirection::TopToBottom:
-        case FlowDirection::BottomToTop: {
-            return writingMode.isInlineLeftToRight() ? ScrollAlignment::alignLeftAlways : ScrollAlignment::alignRightAlways;
-        }
-        case FlowDirection::LeftToRight:
-        case FlowDirection::RightToLeft: {
-            return writingMode.isInlineTopToBottom() ? ScrollAlignment::alignTopAlways : ScrollAlignment::alignBottomAlways;
-        }
-        default:
-            ASSERT_NOT_REACHED();
-            return ScrollAlignment::alignLeftAlways;
-        }
-    }
-    case ScrollLogicalPosition::Center:
-        return ScrollAlignment::alignCenterAlways;
-    case ScrollLogicalPosition::End: {
-        switch (writingMode.blockDirection()) {
-        case FlowDirection::TopToBottom:
-        case FlowDirection::BottomToTop: {
-            return writingMode.isInlineLeftToRight() ? ScrollAlignment::alignRightAlways : ScrollAlignment::alignLeftAlways;
-        }
-        case FlowDirection::LeftToRight:
-        case FlowDirection::RightToLeft: {
-            return writingMode.isInlineTopToBottom() ? ScrollAlignment::alignBottomAlways : ScrollAlignment::alignTopAlways;
-        }
-        default:
-            ASSERT_NOT_REACHED();
-            return ScrollAlignment::alignRightAlways;
-        }
-    }
-    case ScrollLogicalPosition::Nearest:
-        return ScrollAlignment::alignToEdgeIfNeeded;
-    default:
-        ASSERT_NOT_REACHED();
-        return ScrollAlignment::alignToEdgeIfNeeded;
-    }
-}
-
-inline ScrollAlignment NODELETE toScrollAlignmentForBlockDirection(std::optional<ScrollLogicalPosition> position, WritingMode writingMode)
-{
-    switch (position.value_or(ScrollLogicalPosition::Start)) {
-    case ScrollLogicalPosition::Start: {
-        switch (writingMode.blockDirection()) {
-        case FlowDirection::TopToBottom:
-            return ScrollAlignment::alignTopAlways;
-        case FlowDirection::BottomToTop:
-            return ScrollAlignment::alignBottomAlways;
-        case FlowDirection::LeftToRight:
-            return ScrollAlignment::alignLeftAlways;
-        case FlowDirection::RightToLeft:
-            return ScrollAlignment::alignRightAlways;
-        default:
-            ASSERT_NOT_REACHED();
-            return ScrollAlignment::alignTopAlways;
-        }
-    }
-    case ScrollLogicalPosition::Center:
-        return ScrollAlignment::alignCenterAlways;
-    case ScrollLogicalPosition::End: {
-        switch (writingMode.blockDirection()) {
-        case FlowDirection::TopToBottom:
-            return ScrollAlignment::alignBottomAlways;
-        case FlowDirection::BottomToTop:
-            return ScrollAlignment::alignTopAlways;
-        case FlowDirection::LeftToRight:
-            return ScrollAlignment::alignRightAlways;
-        case FlowDirection::RightToLeft:
-            return ScrollAlignment::alignLeftAlways;
-        default:
-            ASSERT_NOT_REACHED();
-            return ScrollAlignment::alignBottomAlways;
-        }
-    }
-    case ScrollLogicalPosition::Nearest:
-        return ScrollAlignment::alignToEdgeIfNeeded;
-    default:
-        ASSERT_NOT_REACHED();
-        return ScrollAlignment::alignToEdgeIfNeeded;
-    }
-}
-
-static HTMLSelectElement* owningSelectElement(const Element& element)
-{
-    if (auto* optionElement = dynamicDowncast<HTMLOptionElement>(element))
-        return optionElement->ownerSelectElement();
-
-    if (auto* optGroupElement = dynamicDowncast<HTMLOptGroupElement>(element))
-        return optGroupElement->ownerSelectElement();
-
-    return nullptr;
-}
-
-static std::optional<std::pair<SingleThreadWeakPtr<RenderElement>, LayoutRect>> listBoxElementScrollIntoView(const Element& element)
-{
-    RefPtr selectElement = owningSelectElement(element);
-    if (!selectElement)
-        return std::nullopt;
-
-    CheckedPtr renderListBox = dynamicDowncast<RenderListBox>(selectElement->renderer());
-    if (!renderListBox)
-        return std::nullopt;
-    
-    auto itemIndex = selectElement->listItems().find(&element);
-    if (itemIndex != notFound)
-        renderListBox->scrollToRevealElementAtListIndex(itemIndex);
-    else
-        itemIndex = 0;
-
-    auto itemLocalRect = renderListBox->itemBoundingBoxRect({ }, itemIndex);
-    return std::pair<SingleThreadWeakPtr<RenderElement>, LayoutRect> { renderListBox.get(), itemLocalRect };
 }
 
 void Element::scrollIntoView(Variant<bool, ScrollIntoViewOptions>&& arg)
@@ -1167,89 +1054,14 @@ void Element::scrollIntoView(Variant<bool, ScrollIntoViewOptions>&& arg)
 
     document->updateLayoutIgnorePendingStylesheets(LayoutOptions::UpdateCompositingLayers);
 
-    SingleThreadWeakPtr<RenderElement> renderer;
-    bool insideFixed = false;
-    LayoutRect absoluteBounds;
-
-    if (auto listBoxScrollResult = listBoxElementScrollIntoView(*this)) {
-        renderer = WTF::move(listBoxScrollResult->first);
-        absoluteBounds = listBoxScrollResult->second;
-
-        auto listBoxAbsoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
-        absoluteBounds.moveBy(listBoxAbsoluteBounds.location());
-    } else {
-        renderer = this->renderer();
-        if (!renderer)
-            return;
-
-        absoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
-    }
-
-    auto options = WTF::switchOn(arg,
-        [&](bool boolArg) -> ScrollIntoViewOptions {
-            ScrollIntoViewOptions options;
-            // The legacy boolean argument explicitly requests top (true) or bottom (false) alignment,
-            // so treat the block axis as author-specified (not eligible for scroll-snap adjustment).
-            options.blockPosition = boolArg ? ScrollLogicalPosition::Start : ScrollLogicalPosition::End;
-            return options;
-        },
-        [](ScrollIntoViewOptions options) -> ScrollIntoViewOptions {
-            return options;
-        }
-    );
-
-    auto writingMode = renderer->writingMode();
-    auto alignX = toScrollAlignmentForInlineDirection(options.inlinePosition, writingMode);
-    auto alignY = toScrollAlignmentForBlockDirection(options.blockPosition, writingMode);
-    alignX.disableLegacyHorizontalVisibilityThreshold();
-
-    bool isHorizontal = writingMode.isHorizontal();
-    auto physicalAlignX = isHorizontal ? alignX : alignY;
-    auto physicalAlignY = isHorizontal ? alignY : alignX;
-
-    // Honor the target's scroll-snap-align even when the scroll container has scroll-snap-type: none, but only
-    // for an axis whose alignment the author did not explicitly specify. https://drafts.csswg.org/cssom-view/#determine-the-scroll-into-view-position
-    bool blockSpecified = options.blockPosition.has_value();
-    bool inlineSpecified = options.inlinePosition.has_value();
-    bool adjustX = isHorizontal ? !inlineSpecified : !blockSpecified;
-    bool adjustY = isHorizontal ? !blockSpecified : !inlineSpecified;
-    adjustScrollAlignmentForScrollSnapAlign(*renderer, adjustX ? &physicalAlignX : nullptr, adjustY ? &physicalAlignY : nullptr);
-
-    auto visibleOptions = ScrollRectToVisibleOptions {
-        .revealMode = SelectionRevealMode::Reveal,
-        .alignX = physicalAlignX,
-        .alignY = physicalAlignY,
-        .behavior = options.behavior,
-        .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
-    };
-    if (auto* interaction = this->document().interaction())
-        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, visibleOptions);
+    layoutQueries(*this).scrollIntoViewWithOptions(*this, WTF::move(arg));
 }
 
 void Element::scrollIntoView(bool alignToTop) 
 {
     protect(document())->updateLayoutIgnorePendingStylesheets(LayoutOptions::UpdateCompositingLayers);
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return;
-
-    bool insideFixed;
-    LayoutRect absoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
-
-    // Align to the top / bottom and to the closest edge.
-    auto alignX = ScrollAlignment::alignToEdgeIfNeeded;
-    alignX.disableLegacyHorizontalVisibilityThreshold();
-
-    auto options = ScrollRectToVisibleOptions {
-        .revealMode = SelectionRevealMode::Reveal,
-        .alignX = alignX,
-        .alignY = alignToTop ? ScrollAlignment::alignTopAlways : ScrollAlignment::alignBottomAlways,
-        .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
-    };
-
-    if (auto* interaction = this->document().interaction())
-        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    layoutQueries(*this).scrollIntoViewAligned(*this, alignToTop);
 }
 
 void Element::scrollIntoViewIfNeeded(bool centerIfNeeded)
@@ -1259,47 +1071,14 @@ void Element::scrollIntoViewIfNeeded(bool centerIfNeeded)
 
     document->updateLayoutIgnorePendingStylesheets(LayoutOptions::UpdateCompositingLayers);
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return;
-
-    bool insideFixed;
-    LayoutRect absoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
-
-    auto alignX = centerIfNeeded ? ScrollAlignment::alignCenterIfNeeded : ScrollAlignment::alignToEdgeIfNeeded;
-    alignX.disableLegacyHorizontalVisibilityThreshold();
-
-    auto options = ScrollRectToVisibleOptions {
-        .revealMode = SelectionRevealMode::Reveal,
-        .alignX = alignX,
-        .alignY = centerIfNeeded ? ScrollAlignment::alignCenterIfNeeded : ScrollAlignment::alignToEdgeIfNeeded,
-        .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
-    };
-    if (auto* interaction = this->document().interaction())
-        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    layoutQueries(*this).scrollIntoViewIfNeeded(*this, centerIfNeeded);
 }
 
 void Element::scrollIntoViewIfNotVisible(bool centerIfNotVisible, AllowScrollingOverflowHidden allowScrollingOverflowHidden)
 {
     protect(document())->updateLayoutIgnorePendingStylesheets(LayoutOptions::UpdateCompositingLayers);
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return;
-
-    bool insideFixed;
-    LayoutRect absoluteBounds = renderer->absoluteAnchorRectWithScrollMargin(&insideFixed).marginRect;
-    auto align = centerIfNotVisible ? ScrollAlignment::alignCenterIfNotVisible : ScrollAlignment::alignToEdgeIfNotVisible;
-    auto options = ScrollRectToVisibleOptions {
-        .revealMode = SelectionRevealMode::Reveal,
-        .alignX = align,
-        .alignY = align,
-        .allowScrollingOverflowHidden = allowScrollingOverflowHidden,
-        .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
-    };
-
-    if (auto* interaction = this->document().interaction())
-        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    layoutQueries(*this).scrollIntoViewIfNotVisible(*this, centerIfNotVisible, allowScrollingOverflowHidden);
 }
 
 void Element::scrollBy(const ScrollToOptions& options)
@@ -1360,91 +1139,12 @@ void Element::scrollTo(const ScrollToOptions& options, ScrollClamping clamping, 
         return;
     }
 
-    // If the element does not have any associated CSS layout box, the element has no associated scrolling box,
-    // or the element has no overflow, terminate these steps.
-    CheckedPtr renderer = renderBox();
-    if (!renderer)
-        return;
-
-    auto rendererCanScroll = [&] {
-        if (CheckedPtr renderTextControlSingleLine = dynamicDowncast<RenderTextControlSingleLine>(*renderer))
-            return renderTextControlSingleLine->innerTextElementHasNonVisibleOverflow();
-        return renderer->hasNonVisibleOverflow();
-    };
-    if (!rendererCanScroll())
-        return;
-
-    auto scrollToOptions = normalizeNonFiniteCoordinatesOrFallBackTo(options,
-        Style::adjustForAbsoluteZoom(renderer->scrollLeft(), *renderer),
-        Style::adjustForAbsoluteZoom(renderer->scrollTop(), *renderer)
-    );
-    IntPoint scrollPosition(
-        clampTo<int>(scrollToOptions.left.value() * renderer->style().usedZoom()),
-        clampTo<int>(scrollToOptions.top.value() * renderer->style().usedZoom())
-    );
-
-    auto animated = useSmoothScrolling(scrollToOptions.behavior, this) ? ScrollIsAnimated::Yes : ScrollIsAnimated::No;
-    if (animated == ScrollIsAnimated::Yes)
-        setHasEverHadSmoothScroll(true);
-
-    auto scrollPositionChangeOptions = ScrollPositionChangeOptions::createProgrammaticWithOptions(clamping, animated, snapPointSelectionMethod, originalScrollDelta);
-    renderer->setScrollPosition(scrollPosition, scrollPositionChangeOptions);
+    layoutQueries(*this).scrollBoxTo(*this, options, clamping, snapPointSelectionMethod, originalScrollDelta);
 }
 
 void Element::scrollTo(double x, double y)
 {
     scrollTo(ScrollToOptions { { ScrollBehavior::Auto }, x, y });
-}
-
-static double NODELETE localZoomForRenderer(const RenderElement& renderer)
-{
-    // FIXME: This does the wrong thing if two opposing zooms are in effect and canceled each
-    // other out, but the alternative is that we'd have to crawl up the whole render tree every
-    // time (or store an additional bit in the Style::ComputedStyle to indicate that a zoom was specified).
-    double zoomFactor = 1;
-    if (renderer.style().usedZoom() != 1) {
-        // Need to find the nearest enclosing RenderElement that set up
-        // a differing zoom, and then we divide our result by it to eliminate the zoom.
-        auto* prev = &renderer;
-        for (auto* curr = prev->parent(); curr; curr = curr->parent()) {
-            if (curr->style().usedZoom() != prev->style().usedZoom()) {
-                zoomFactor = Style::evaluate<double>(prev->style().zoom());
-                break;
-            }
-            prev = curr;
-        }
-        if (prev->isRenderView())
-            zoomFactor = Style::evaluate<double>(prev->style().zoom());
-    }
-    return zoomFactor;
-}
-
-static int adjustContentsScrollPositionOrSizeForZoom(int value, const StyleEnvironment& environment)
-{
-    double zoomFactor = environment.pageZoomFactor() * environment.frameScaleFactor();
-    if (zoomFactor == 1)
-        return value;
-    // FIXME (webkit.org/b/189397): Why can't we just ceil/floor?
-    // Needed because of truncation (rather than rounding) when scaling up.
-    if (zoomFactor > 1)
-        value++;
-    return static_cast<int>(value / zoomFactor);
-}
-
-enum LegacyCSSOMElementMetricsRoundingStrategy { Round, Floor };
-
-static int convertToNonSubpixelValue(double value, const LegacyCSSOMElementMetricsRoundingStrategy roundStrategy = Round)
-{
-    return roundStrategy == Round ? std::round(value) : std::floor(value);
-}
-
-static int adjustOffsetForZoomAndSubpixelLayout(RenderBoxModelObject& renderer, const LayoutUnit& offset)
-{
-    auto offsetLeft = LayoutUnit { roundToInt(offset) };
-    double zoomFactor = localZoomForRenderer(renderer);
-    if (zoomFactor == 1)
-        return convertToNonSubpixelValue(offsetLeft, Floor);
-    return convertToNonSubpixelValue(offsetLeft / zoomFactor, Round);
 }
 
 static HashSet<TreeScope*> collectAncestorTreeScopeAsHashSet(Node& node)
@@ -1479,9 +1179,7 @@ int Element::offsetLeftForBindings()
 int Element::offsetLeft()
 {
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
-    if (CheckedPtr renderer = renderBoxModelObject())
-        return adjustOffsetForZoomAndSubpixelLayout(*renderer, renderer->offsetLeft());
-    return 0;
+    return layoutQueries(*this).offsetLeft(*this);
 }
 
 int Element::offsetTopForBindings()
@@ -1508,29 +1206,19 @@ int Element::offsetTopForBindings()
 int Element::offsetTop()
 {
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
-    if (CheckedPtr renderer = renderBoxModelObject())
-        return adjustOffsetForZoomAndSubpixelLayout(*renderer, renderer->offsetTop());
-    return 0;
+    return layoutQueries(*this).offsetTop(*this);
 }
 
 int Element::offsetWidth()
 {
     protect(document())->updateLayoutIfDimensionsOutOfDate(*this, DimensionsCheck::Width, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::IgnorePendingStylesheets });
-    if (CheckedPtr renderer = renderBoxModelObject()) {
-        auto offsetWidth = LayoutUnit { roundToInt(renderer->offsetWidth()) };
-        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(offsetWidth, *renderer).toDouble());
-    }
-    return 0;
+    return layoutQueries(*this).offsetWidth(*this);
 }
 
 int Element::offsetHeight()
 {
     protect(document())->updateLayoutIfDimensionsOutOfDate(*this, DimensionsCheck::Height, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::IgnorePendingStylesheets });
-    if (CheckedPtr renderer = renderBoxModelObject()) {
-        auto offsetHeight = LayoutUnit { roundToInt(renderer->offsetHeight()) };
-        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(offsetHeight, *renderer).toDouble());
-    }
-    return 0;
+    return layoutQueries(*this).offsetHeight(*this);
 }
 
 RefPtr<Element> Element::offsetParentForBindings()
@@ -1546,108 +1234,33 @@ RefPtr<Element> Element::offsetParentForBindings()
 Element* Element::offsetParent()
 {
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return nullptr;
-    CheckedPtr offsetParent = renderer->offsetParent();
-    return offsetParent ? offsetParent->element() : nullptr;
+    return layoutQueries(*this).offsetParent(*this);
 }
 
 int Element::clientLeft()
 {
     protect(document())->updateLayoutIfDimensionsOutOfDate(*this, DimensionsCheck::Left, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::IgnorePendingStylesheets });
-
-    if (CheckedPtr renderer = renderBox()) {
-        auto clientLeft = LayoutUnit { roundToInt(renderer->borderLeft()) };
-        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(clientLeft, *renderer).toDouble());
-    }
-    return 0;
+    return layoutQueries(*this).clientLeft(*this);
 }
 
 int Element::clientTop()
 {
     protect(document())->updateLayoutIfDimensionsOutOfDate(*this, DimensionsCheck::Top, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::IgnorePendingStylesheets });
-
-    if (CheckedPtr renderer = renderBox()) {
-        auto clientTop = LayoutUnit { roundToInt(renderer->borderTop()) };
-        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(clientTop, *renderer).toDouble());
-    }
-    return 0;
+    return layoutQueries(*this).clientTop(*this);
 }
 
 int Element::clientWidth()
 {
     Ref document = this->document();
     document->updateLayoutIfDimensionsOutOfDate(*this, DimensionsCheck::Width, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::IgnorePendingStylesheets });
-
-    if (!document->hasLivingRenderTree())
-        return 0;
-
-    CheckedRef renderView = *document->renderView();
-
-    // When in strict mode, clientWidth for the document element should return the width of the containing frame.
-    // When in quirks mode, clientWidth for the body element should return the width of the containing frame.
-    bool inQuirksMode = document->inQuirksMode();
-    if ((!inQuirksMode && document->documentElement() == this) || (inQuirksMode && isHTMLElement() && document->bodyOrFrameset() == this))
-        return Style::adjustForAbsoluteZoom(protect(renderView->frameView())->layoutWidth(), renderView);
-    
-    if (CheckedPtr renderer = renderBox()) {
-        auto clientWidth = LayoutUnit { roundToInt(renderer->paddingBoxWidth()) };
-        // clientWidth/Height is the visual portion of the box content, not including
-        // borders or scroll bars, but includes padding. And per
-        // https://www.w3.org/TR/CSS2/tables.html#model,
-        // table wrapper box is a principal block box that contains the table box
-        // itself and any caption boxes, and table grid box is a block-level box that
-        // contains the table's internal table boxes. When table's border is specified
-        // in CSS, the border is added to table grid box, not table wrapper box.
-        // Currently, WebKit doesn't have table wrapper box, and we are supposed to
-        // retrieve clientWidth/Height from table wrapper box, not table grid box. So
-        // when we retrieve clientWidth/Height, it includes table's border size.
-        if (renderer->isRenderTable()) {
-            if (renderer->style().boxSizing() == BoxSizing::ContentBox)
-                clientWidth += renderer->paddingLeft() + renderer->paddingRight();
-            clientWidth += renderer->borderLeft() + renderer->borderRight();
-        }
-        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(clientWidth, *renderer).toDouble());
-    }
-    return 0;
+    return layoutQueries(*this).clientWidth(*this);
 }
 
 int Element::clientHeight()
 {
     Ref document = this->document();
     document->updateLayoutIfDimensionsOutOfDate(*this, DimensionsCheck::Height, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::IgnorePendingStylesheets });
-    if (!document->hasLivingRenderTree())
-        return 0;
-
-    CheckedRef renderView = *document->renderView();
-
-    // When in strict mode, clientHeight for the document element should return the height of the containing frame.
-    // When in quirks mode, clientHeight for the body element should return the height of the containing frame.
-    bool inQuirksMode = document->inQuirksMode();
-    if ((!inQuirksMode && document->documentElement() == this) || (inQuirksMode && isHTMLElement() && document->bodyOrFrameset() == this))
-        return Style::adjustForAbsoluteZoom(protect(renderView->frameView())->layoutHeight(), renderView);
-
-    if (CheckedPtr renderer = renderBox()) {
-        auto clientHeight = LayoutUnit { roundToInt(renderer->paddingBoxHeight()) };
-        // clientWidth/Height is the visual portion of the box content, not including
-        // borders or scroll bars, but includes padding. And per
-        // https://www.w3.org/TR/CSS2/tables.html#model,
-        // table wrapper box is a principal block box that contains the table box
-        // itself and any caption boxes, and table grid box is a block-level box that
-        // contains the table's internal table boxes. When table's border is specified
-        // in CSS, the border is added to table grid box, not table wrapper box.
-        // Currently, WebKit doesn't have table wrapper box, and we are supposed to
-        // retrieve clientWidth/Height from table wrapper box, not table grid box. So
-        // when we retrieve clientWidth/Height, it includes table's border size.
-        if (renderer->isRenderTable()) {
-            if (renderer->style().boxSizing() == BoxSizing::ContentBox)
-                clientHeight += renderer->paddingTop() + renderer->paddingBottom();
-            clientHeight += renderer->borderTop() + renderer->borderBottom();
-        }
-        return convertToNonSubpixelValue(Style::adjustLayoutUnitForAbsoluteZoom(clientHeight, *renderer).toDouble());
-    }
-    return 0;
+    return layoutQueries(*this).clientHeight(*this);
 }
 
 double Element::currentCSSZoom()
@@ -1656,15 +1269,7 @@ double Element::currentCSSZoom()
 
     document->updateStyleIfNeeded();
 
-    float initialZoom = 1.0f;
-    if (const auto* environment = document->styleEnvironment()) {
-        if (!document->printing())
-            initialZoom = environment->pageZoomFactor();
-    }
-
-    if (auto* renderer = this->renderer())
-        return renderer->style().usedZoom() / initialZoom;
-    return 1.0;
+    return layoutQueries(*this).currentCSSZoom(*this);
 }
 
 int Element::scrollLeft()
@@ -1672,15 +1277,7 @@ int Element::scrollLeft()
     Ref document = this->document();
     document->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    if (document->scrollingElement() == this) {
-        if (RefPtr view = document->frameView())
-            return adjustContentsScrollPositionOrSizeForZoom(view->contentsScrollPosition().x(), *document->styleEnvironment());
-        return 0;
-    }
-
-    if (CheckedPtr renderer = renderBox())
-        return Style::adjustForAbsoluteZoom(renderer->scrollLeft(), *renderer);
-    return 0;
+    return layoutQueries(*this).scrollLeft(*this);
 }
 
 int Element::scrollTop()
@@ -1688,15 +1285,7 @@ int Element::scrollTop()
     Ref document = this->document();
     document->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    if (document->scrollingElement() == this) {
-        if (RefPtr view = document->frameView())
-            return adjustContentsScrollPositionOrSizeForZoom(view->contentsScrollPosition().y(), *document->styleEnvironment());
-        return 0;
-    }
-
-    if (CheckedPtr renderer = renderBox())
-        return Style::adjustForAbsoluteZoom(renderer->scrollTop(), *renderer);
-    return 0;
+    return layoutQueries(*this).scrollTop(*this);
 }
 
 void Element::setScrollLeft(int newLeft)
@@ -1706,25 +1295,7 @@ void Element::setScrollLeft(int newLeft)
     Ref document = this->document();
     document->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    auto options = ScrollPositionChangeOptions::createProgrammatic();
-    options.animated = useSmoothScrolling(ScrollBehavior::Auto, this) ? ScrollIsAnimated::Yes : ScrollIsAnimated::No;
-    if (options.animated == ScrollIsAnimated::Yes)
-        setHasEverHadSmoothScroll(true);
-
-    if (document->scrollingElement() == this) {
-        if (RefPtr view = document->frameView()) {
-            IntPoint position(clampTo<int>(newLeft * document->styleEnvironment()->pageZoomFactor() * document->styleEnvironment()->frameScaleFactor()), view->scrollY());
-            view->setScrollPosition(position, options);
-        }
-        return;
-    }
-
-    if (CheckedPtr renderer = renderBox()) {
-        int clampedLeft = clampTo<int>(newLeft * renderer->style().usedZoom());
-        renderer->setScrollLeft(clampedLeft, options);
-        if (auto* scrollableArea = renderer && renderer->layer() ? renderer->layer()->scrollableArea() : nullptr)
-            scrollableArea->setScrollShouldClearLatchedState(true);
-    }
+    layoutQueries(*this).setScrollLeft(*this, newLeft);
 }
 
 void Element::setScrollTop(int newTop)
@@ -1734,25 +1305,7 @@ void Element::setScrollTop(int newTop)
     Ref document = this->document();
     document->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    auto options = ScrollPositionChangeOptions::createProgrammatic();
-    options.animated = useSmoothScrolling(ScrollBehavior::Auto, this) ? ScrollIsAnimated::Yes : ScrollIsAnimated::No;
-    if (options.animated == ScrollIsAnimated::Yes)
-        setHasEverHadSmoothScroll(true);
-
-    if (document->scrollingElement() == this) {
-        if (RefPtr view = document->frameView()) {
-            IntPoint position(view->scrollX(), clampTo<int>(newTop * document->styleEnvironment()->pageZoomFactor() * document->styleEnvironment()->frameScaleFactor()));
-            view->setScrollPosition(position, options);
-        }
-        return;
-    }
-
-    if (CheckedPtr renderer = renderBox()) {
-        int clampedTop = clampTo<int>(newTop * renderer->style().usedZoom());
-        renderer->setScrollTop(clampedTop, options);
-        if (auto* scrollableArea = renderer && renderer->layer() ? renderer->layer()->scrollableArea() : nullptr)
-            scrollableArea->setScrollShouldClearLatchedState(true);
-    }
+    layoutQueries(*this).setScrollTop(*this, newTop);
 }
 
 int Element::scrollWidth()
@@ -1760,17 +1313,7 @@ int Element::scrollWidth()
     Ref document = this->document();
     document->updateLayoutIfDimensionsOutOfDate(*this, DimensionsCheck::Width, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::IgnorePendingStylesheets });
 
-    if (document->scrollingElement() == this) {
-        // FIXME (webkit.org/b/182289): updateLayoutIfDimensionsOutOfDate seems to ignore zoom level change.
-        document->updateLayoutIgnorePendingStylesheets();
-        if (RefPtr view = document->frameView())
-            return adjustContentsScrollPositionOrSizeForZoom(view->contentsWidth(), *document->styleEnvironment());
-        return 0;
-    }
-
-    if (CheckedPtr renderer = renderBox())
-        return Style::adjustForAbsoluteZoom(renderer->scrollWidth(), *renderer);
-    return 0;
+    return layoutQueries(*this).scrollWidth(*this);
 }
 
 int Element::scrollHeight()
@@ -1778,44 +1321,7 @@ int Element::scrollHeight()
     Ref document = this->document();
     document->updateLayoutIfDimensionsOutOfDate(*this, DimensionsCheck::Height, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::IgnorePendingStylesheets });
 
-    if (document->scrollingElement() == this) {
-        // FIXME (webkit.org/b/182289): updateLayoutIfDimensionsOutOfDate seems to ignore zoom level change.
-        document->updateLayoutIgnorePendingStylesheets();
-        if (RefPtr view = document->frameView())
-            return adjustContentsScrollPositionOrSizeForZoom(view->contentsHeight(), *document->styleEnvironment());
-        return 0;
-    }
-
-    if (CheckedPtr renderer = renderBox())
-        return Style::adjustForAbsoluteZoom(renderer->scrollHeight(), *renderer);
-    return 0;
-}
-
-inline RefPtr<const SVGElement> elementWithSVGLayoutBox(const Element& element)
-{
-    RefPtr svg = dynamicDowncast<SVGElement>(element);
-    if (!svg || !svg->hasAssociatedSVGLayoutBox())
-        return nullptr;
-
-    if (is<RenderSVGInline>(svg->renderer()))
-        return { };
-
-    return svg;
-}
-
-inline bool NODELETE shouldObtainBoundsFromBoxModel(const Element* element)
-{
-    ASSERT(element);
-    if (!element->renderer())
-        return false;
-
-    if (is<RenderBoxModelObject>(element->renderer()))
-        return true;
-
-    if (is<RenderSVGModelObject>(element->renderer()))
-        return true;
-
-    return false;
+    return layoutQueries(*this).scrollHeight(*this);
 }
 
 IntRect Element::boundsInRootViewSpace()
@@ -1823,111 +1329,17 @@ IntRect Element::boundsInRootViewSpace()
     Ref document = this->document();
     document->updateLayoutIgnorePendingStylesheets();
 
-    RefPtr view = document->frameView();
-    if (!view)
-        return IntRect();
-
-    Vector<FloatQuad> quads;
-
-    if (RefPtr svgElement = elementWithSVGLayoutBox(*this)) {
-        if (auto localRect = svgElement->getBoundingBox())
-            quads.append(protect(renderer())->localToAbsoluteQuad(*localRect));
-    } else if (shouldObtainBoundsFromBoxModel(this)) {
-        // Get the bounding rectangle from the box model.
-        protect(renderer())->absoluteQuads(quads);
-    }
-
-    return view->contentsToRootView(enclosingIntRect(unitedBoundingBoxes(quads)));
+    return layoutQueries(*this).boundsInRootViewSpace(*this);
 }
 
 IntRect Element::boundingBoxInRootViewCoordinates() const
 {
-    if (CheckedPtr renderer = this->renderer())
-        return protect(document().frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
-    return IntRect();
-}
-
-static bool layoutOverflowRectContainsAllDescendants(const RenderBox& renderBox)
-{
-    if (renderBox.isRenderView())
-        return true;
-
-    if (!renderBox.element())
-        return false;
-
-    // If there are any position:fixed inside of us, game over.
-    if (auto* viewPositionedOutOfFlowBoxes = renderBox.view().outOfFlowBoxes()) {
-        for (auto& viewPositionedOutOfFlowBox : *viewPositionedOutOfFlowBoxes) {
-            if (&viewPositionedOutOfFlowBox == &renderBox)
-                continue;
-            if (viewPositionedOutOfFlowBox.isFixedPositioned() && renderBox.element()->contains(viewPositionedOutOfFlowBox.element()))
-                return false;
-        }
-    }
-
-    if (renderBox.canContainAbsolutelyPositionedObjects()) {
-        // Our layout overflow will include all descendant positioned elements.
-        return true;
-    }
-
-    // This renderer may have positioned descendants whose containing block is some ancestor.
-    if (auto* containingBlock = RenderObject::containingBlockForPositionType(PositionType::Absolute, renderBox)) {
-        if (auto* outOfFlowBoxes = containingBlock->outOfFlowBoxes()) {
-            for (auto& outOfFlowBox : *outOfFlowBoxes) {
-                if (&outOfFlowBox == &renderBox)
-                    continue;
-                if (renderBox.element()->contains(outOfFlowBox.element()))
-                    return false;
-            }
-        }
-    }
-    return false;
+    return layoutQueries(*this).boundingBoxInRootViewCoordinates(*this);
 }
 
 LayoutRect Element::absoluteEventBounds(bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements)
 {
-    boundsIncludeAllDescendantElements = false;
-    includesFixedPositionElements = false;
-
-    if (!renderer())
-        return LayoutRect();
-
-    LayoutRect result;
-    if (RefPtr svgElement = elementWithSVGLayoutBox(*this)) {
-        if (auto localRect = svgElement->getBoundingBox())
-            result = LayoutRect(protect(renderer())->localToAbsoluteQuad(*localRect, MapCoordinatesMode::UseTransforms, &includesFixedPositionElements).boundingBox());
-    } else {
-        CheckedPtr renderer = this->renderer();
-        if (CheckedPtr box = dynamicDowncast<RenderBox>(renderer.get())) {
-            bool computedBounds = false;
-            
-            if (CheckedPtr fragmentedFlow = box->enclosingFragmentedFlow()) {
-                bool wasFixed = false;
-                Vector<FloatQuad> quads;
-                if (fragmentedFlow->absoluteQuadsForBox(quads, &wasFixed, *box)) {
-                    result = LayoutRect(unitedBoundingBoxes(quads));
-                    computedBounds = true;
-                } else {
-                    // Probably columns. Just return the bounds of the multicol block for now.
-                    // FIXME: this doesn't handle nested columns.
-                    if (CheckedPtr multicolContainer = dynamicDowncast<RenderBox>(fragmentedFlow->parent())) {
-                        auto overflowRect = multicolContainer->layoutOverflowRect();
-                        result = LayoutRect(multicolContainer->localToAbsoluteQuad(FloatRect(overflowRect), MapCoordinatesMode::UseTransforms, &includesFixedPositionElements).boundingBox());
-                        computedBounds = true;
-                    }
-                }
-            }
-
-            if (!computedBounds) {
-                LayoutRect overflowRect = box->layoutOverflowRect();
-                result = LayoutRect(box->localToAbsoluteQuad(FloatRect(overflowRect), MapCoordinatesMode::UseTransforms, &includesFixedPositionElements).boundingBox());
-                boundsIncludeAllDescendantElements = layoutOverflowRectContainsAllDescendants(*box);
-            }
-        } else
-            result = LayoutRect(renderer->absoluteBoundingBoxRect(true /* useTransforms */, &includesFixedPositionElements));
-    }
-
-    return result;
+    return layoutQueries(*this).absoluteEventBounds(*this, boundsIncludeAllDescendantElements, includesFixedPositionElements);
 }
 
 LayoutRect Element::absoluteEventBoundsOfElementAndDescendants(bool& includesFixedPositionElements)
@@ -1956,85 +1368,18 @@ LayoutRect Element::absoluteEventHandlerBounds(bool& includesFixedPositionElemen
     return absoluteEventBoundsOfElementAndDescendants(includesFixedPositionElements);
 }
 
-static std::optional<std::pair<CheckedRef<RenderListBox>, LayoutRect>> listBoxElementBoundingBox(const Element& element)
-{
-    RefPtr selectElement = owningSelectElement(element);
-    if (!selectElement)
-        return std::nullopt;
-
-    CheckedPtr listBoxRenderer = dynamicDowncast<RenderListBox>(selectElement->renderer());
-    if (!listBoxRenderer)
-        return std::nullopt;
-
-    std::optional<LayoutRect> boundingBox;
-    if (RefPtr optionElement = dynamicDowncast<HTMLOptionElement>(element))
-        boundingBox = listBoxRenderer->localBoundsOfOption(*optionElement);
-    else if (RefPtr optGroupElement = dynamicDowncast<HTMLOptGroupElement>(element))
-        boundingBox = listBoxRenderer->localBoundsOfOptGroup(*optGroupElement);
-
-    if (!boundingBox)
-        return { };
-
-    return std::pair<CheckedRef<RenderListBox>, LayoutRect> { listBoxRenderer.releaseNonNull(), boundingBox.value() };
-}
-
 Ref<DOMRectList> Element::getClientRects()
 {
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
-    CheckedPtr renderer = this->renderer();
-
-    Vector<FloatQuad> quads;
-
-    if (RefPtr svgElement = elementWithSVGLayoutBox(*this)) {
-        if (auto localRect = svgElement->getBoundingBox())
-            quads.append(renderer->localToAbsoluteQuad(*localRect));
-    } else if (auto pair = listBoxElementBoundingBox(*this)) {
-        renderer = WTF::move(pair.value().first);
-        quads.append(renderer->localToAbsoluteQuad(FloatQuad { pair.value().second }));
-    } else if (shouldObtainBoundsFromBoxModel(this))
-        renderer->absoluteQuads(quads);
-
-    // FIXME: Handle table/inline-table with a caption.
-
-    if (quads.isEmpty())
-        return DOMRectList::create();
-
-    protect(document())->convertAbsoluteToClientQuads(quads, renderer->style());
-    return DOMRectList::create(quads);
-}
-
-std::optional<std::pair<CheckedPtr<RenderElement>, FloatRect>> Element::boundingAbsoluteRectWithoutLayout() const
-{
-    CheckedPtr renderer = this->renderer();
-    Vector<FloatQuad> quads;
-    if (RefPtr svgElement = elementWithSVGLayoutBox(*this)) {
-        if (auto localRect = svgElement->getBoundingBox())
-            quads.append(renderer->localToAbsoluteQuad(*localRect));
-    } else if (auto pair = listBoxElementBoundingBox(*this)) {
-        renderer = WTF::move(pair.value().first);
-        quads.append(renderer->localToAbsoluteQuad(FloatQuad { pair.value().second }));
-    } else if (shouldObtainBoundsFromBoxModel(this))
-        renderer->absoluteQuads(quads);
-
-    if (quads.isEmpty())
-        return std::nullopt;
-
-    return std::make_pair(WTF::move(renderer), unitedBoundingBoxes(quads));
+    return layoutQueries(*this).clientRects(*this);
 }
 
 FloatRect Element::boundingClientRect()
 {
     Ref document = this->document();
     document->updateLayoutIfDimensionsOutOfDate(*this, { DimensionsCheck::Left, DimensionsCheck::Top, DimensionsCheck::Width, DimensionsCheck::Height, DimensionsCheck::IgnoreOverflow }, { LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible, LayoutOptions::CanDeferUpdateLayerPositions, LayoutOptions::IgnorePendingStylesheets });
-    LocalFrameViewBase::AutoPreventLayerAccess preventLayerAccess(document->frameView());
-    auto pair = boundingAbsoluteRectWithoutLayout();
-    if (!pair)
-        return { };
-    CheckedPtr renderer = WTF::move(pair->first);
-    FloatRect result = pair->second;
-    document->convertAbsoluteToClientRect(result, renderer->style());
-    return result;
+    return layoutQueries(*this).boundingClientRect(*this);
 }
 
 Ref<DOMRect> Element::getBoundingClientRect()
@@ -2044,9 +1389,7 @@ Ref<DOMRect> Element::getBoundingClientRect()
 
 IntRect Element::screenRect() const
 {
-    if (CheckedPtr renderer = this->renderer())
-        return protect(document().frameView())->contentsToScreen(renderer->absoluteBoundingBoxRect());
-    return IntRect();
+    return layoutQueries(*this).screenRect(*this);
 }
 
 const AtomString& Element::getAttribute(const AtomString& qualifiedName) const
@@ -2174,7 +1517,7 @@ inline void Element::setAttributeInternal(unsigned index, const QualifiedName& n
     willModifyAttribute(attributeName, oldValue, newValue);
 
     if (newValue != oldValue) {
-        Style::AttributeChangeInvalidation styleInvalidation(*this, name, oldValue, newValue);
+        AttributeChangeInvalidation styleInvalidation(*this, name, oldValue, newValue);
         ensureUniqueElementData().attributeAt(index).setValue(newValue);
     }
 
@@ -2257,7 +1600,7 @@ void Element::attributeChanged(const QualifiedName& name, const AtomString& oldV
         AtomString oldId = elementData()->idForStyleResolution();
         AtomString newId = makeIdForStyleResolution(newValue, document().inQuirksMode());
         if (newId != oldId) {
-            Style::IdChangeInvalidation styleInvalidation(*this, oldId, newId);
+            IdChangeInvalidation styleInvalidation(*this, oldId, newId);
             protect(m_elementData)->setIdForStyleResolution(newId);
         }
 
@@ -2274,9 +1617,9 @@ void Element::attributeChanged(const QualifiedName& name, const AtomString& oldV
         break;
     case AttributeNames::nonceAttr:
 #if ENABLE(MATHML)
-        if (isAnyOf<HTMLElement, SVGElement, MathMLElement>(*this))
+        if (isHTMLElement() || isSVGElement() || isMathMLElement())
 #else
-        if (isAnyOf<HTMLElement, SVGElement>(*this))
+        if (isHTMLElement() || isSVGElement())
 #endif
             setNonce(newValue.isNull() ? emptyAtom() : newValue);
         break;
@@ -2296,7 +1639,7 @@ void Element::attributeChanged(const QualifiedName& name, const AtomString& oldV
     case AttributeNames::exportpartsAttr:
         if (RefPtr shadowRoot = this->shadowRoot()) {
             shadowRoot->invalidatePartMappings();
-            Style::Invalidator::invalidateShadowParts(*shadowRoot);
+            invalidateShadowParts(*shadowRoot);
         }
         break;
     case AttributeNames::accesskeyAttr:
@@ -2337,7 +1680,7 @@ void Element::attributeChanged(const QualifiedName& name, const AtomString& oldV
 
 void Element::updateEffectiveLangStateAndPropagateToDescendants()
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Lang, Style::PseudoClassChangeInvalidation::AnyValue);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Lang, PseudoClassChangeInvalidation::AnyValue);
     updateEffectiveLangState();
 
     for (auto it = descendantsOfType<Element>(*this).begin(); it;) {
@@ -2346,7 +1689,7 @@ void Element::updateEffectiveLangStateAndPropagateToDescendants()
             it.traverseNextSkippingChildren();
             continue;
         }
-        Style::PseudoClassChangeInvalidation styleInvalidation(element, CSSSelector::PseudoClass::Lang, Style::PseudoClassChangeInvalidation::AnyValue);
+        PseudoClassChangeInvalidation styleInvalidation(element, CSSSelector::PseudoClass::Lang, PseudoClassChangeInvalidation::AnyValue);
         element->updateEffectiveLangStateFromParent();
         it.traverseNext();
     }
@@ -2549,7 +1892,7 @@ void Element::classAttributeChanged(const AtomString& newClassString, AttributeM
 
     auto shouldFoldCase = document().inQuirksMode() ? SpaceSplitString::ShouldFoldCase::Yes : SpaceSplitString::ShouldFoldCase::No;
     SpaceSplitString newClassNames(newClassString, shouldFoldCase);
-    Style::ClassChangeInvalidation styleInvalidation(*this, elementData()->classNames(), newClassNames);
+    ClassChangeInvalidation styleInvalidation(*this, elementData()->classNames(), newClassNames);
     document().invalidateQuerySelectorAllResultsForClassAttributeChange(*this, elementData()->classNames(), newClassNames);
     elementData()->setClassNames(WTF::move(newClassNames));
 }
@@ -2575,7 +1918,7 @@ URL Element::absoluteLinkURL() const
         return URL();
 
     AtomString linkAttribute;
-    if (hasTagName(SVGNames::aTag))
+    if (hasSVGTagName(*this, SVGNames::aTag))
         linkAttribute = getAttribute(SVGNames::hrefAttr, XLinkNames::hrefAttr);
     else
         linkAttribute = getAttribute(HTMLNames::hrefAttr);
@@ -2590,7 +1933,7 @@ void Element::setIsLink(bool flag)
 {
     if (isLink() == flag)
         return;
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, {
+    PseudoClassChangeInvalidation styleInvalidation(*this, {
         { CSSSelector::PseudoClass::AnyLink, flag },
         { CSSSelector::PseudoClass::Link, flag }
     });
@@ -2601,7 +1944,7 @@ void Element::setIsLink(bool flag)
 
 bool Element::allowsDoubleTapGesture() const
 {
-    if (renderStyle() && !renderStyle()->touchAction().isAuto())
+    if (auto* renderer = rendererHandleOf(*this); renderer && !styleFacts().isTouchActionAuto(renderer->computedStyle()))
         return false;
 
     RefPtr parent = parentElement();
@@ -2609,19 +1952,6 @@ bool Element::allowsDoubleTapGesture() const
 }
 
 #endif
-
-Style::Resolver& Element::styleResolver()
-{
-    if (RefPtr shadowRoot = containingShadowRoot())
-        return shadowRoot->styleScope().resolver();
-
-    return document().styleScope().resolver();
-}
-
-Style::UnadjustedStyle Element::resolveStyle(const Style::ResolutionContext& resolutionContext)
-{
-    return styleResolver().unadjustedStyleForElement(*this, resolutionContext);
-}
 
 void Element::invalidateStyle()
 {
@@ -2699,7 +2029,7 @@ bool Element::hasDisplayContents() const
     if (!hasRareData())
         return false;
     auto* style = elementRareData()->displayContentsOrNoneStyle();
-    return style && style->display() == Style::DisplayType::Contents;
+    return style && styleFacts().display(*style) == Style::DisplayType::Contents;
 }
 
 bool Element::hasDisplayNone() const
@@ -2707,31 +2037,20 @@ bool Element::hasDisplayNone() const
     if (!hasRareData())
         return false;
     auto* style = elementRareData()->displayContentsOrNoneStyle();
-    return style && style->display() == Style::DisplayType::None;
+    return style && styleFacts().display(*style) == Style::DisplayType::None;
 }
 
 bool Element::computedStyleIsDisplayNone()
 {
-    CheckedPtr style = computedStyle();
-    return style && style->display() == Style::DisplayType::None;
-}
-
-void Element::storeDisplayContentsOrNoneStyle(std::unique_ptr<Style::ComputedStyle> style)
-{
-    // This is used by RenderTreeUpdater to store the style for Elements with display:{contents|none}.
-    // Normally style is held in renderers but display:contents doesn't generate one.
-    // This is kept distinct from ElementRareData::computedStyle() which can update outside style resolution.
-    // This way renderOrDisplayContentsStyle() always returns consistent styles matching the rendering state.
-    ASSERT(style && (style->display() == Style::DisplayType::Contents || style->display() == Style::DisplayType::None));
-    ASSERT(!renderer() || isPseudoElement());
-    ensureElementRareData().setDisplayContentsOrNoneStyle(WTF::move(style));
+    auto* style = computedStyle();
+    return style && styleFacts().display(*style) == Style::DisplayType::None;
 }
 
 void Element::clearDisplayContentsOrNoneStyle()
 {
     if (!hasRareData())
         return;
-    elementRareData()->setDisplayContentsOrNoneStyle(nullptr);
+    elementRareData()->clearDisplayContentsOrNoneStyle();
 }
 
 // Returns true is the given attribute is an event handler.
@@ -2942,12 +2261,7 @@ String Element::imageSourceURL() const
 
 bool Element::rendererIsNeeded(const Style::ComputedStyle& style)
 {
-    return style.display().doesGenerateBox();
-}
-
-RenderPtr<RenderElement> Element::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
-{
-    return RenderElement::createFor(*this, WTF::move(style));
+    return styleFacts().display(style).doesGenerateBox();
 }
 
 Node::NeedsPostConnectionSteps Element::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)
@@ -3124,7 +2438,7 @@ void Element::removingSteps(RemovalType removalType, ContainerNode& oldParentOfR
         }
     }
 
-    Styleable::fromElement(*this).elementWasRemoved();
+    DOMLayerRegistry::animation().elementWasRemoved(*this);
 
     document().userActionElements().clearAllForElement(*this);
 
@@ -3224,10 +2538,10 @@ void Element::addShadowRoot(Ref<ShadowRoot>&& newShadowRoot)
 
     Ref shadowRoot = newShadowRoot;
     {
-        WidgetHierarchyUpdatesSuspensionScope suspendWidgetHierarchyUpdates;
+        WidgetHierarchyUpdatesScope suspendWidgetHierarchyUpdates;
         ScriptDisallowedScope::InMainThread scriptDisallowedScope;
         if (renderer() || hasDisplayContents())
-            RenderTreeUpdater::tearDownRenderersForShadowRootInsertion(*this);
+            DOMLayerRegistry::render().tearDownRenderersForShadowRootInsertion(*this);
 
         m_shadowRoot = WTF::move(newShadowRoot);
 
@@ -3436,7 +2750,7 @@ ShadowRoot& Element::createUserAgentShadowRoot()
 
 inline void Node::setCustomElementState(CustomElementState state)
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(downcast<Element>(*this),
+    PseudoClassChangeInvalidation styleInvalidation(downcast<Element>(*this),
         CSSSelector::PseudoClass::Defined,
         state == CustomElementState::Custom || state == CustomElementState::Uncustomized
     );
@@ -3557,7 +2871,7 @@ void Element::finishParsingChildren()
 
     setIsParsingChildrenFinished();
 
-    Style::ChildChangeInvalidation::invalidateAfterFinishedParsingChildren(*this);
+    ChildChangeInvalidation::invalidateAfterFinishedParsingChildren(*this);
     protect(document())->processInternalResourceLinks(this);
 }
 
@@ -3774,7 +3088,7 @@ void Element::removeAttributeInternal(unsigned index, InSynchronizationOfLazyAtt
     ASSERT(!valueBeingRemoved.isNull());
     willModifyAttribute(name, valueBeingRemoved, nullAtom());
     {
-        Style::AttributeChangeInvalidation styleInvalidation(*this, name, valueBeingRemoved, nullAtom());
+        AttributeChangeInvalidation styleInvalidation(*this, name, valueBeingRemoved, nullAtom());
         elementData->removeAttributeAt(index);
     }
 
@@ -3790,7 +3104,7 @@ void Element::addAttributeInternal(const QualifiedName& name, const AtomString& 
 
     willModifyAttribute(name, nullAtom(), value);
     {
-        Style::AttributeChangeInvalidation styleInvalidation(*this, name, nullAtom(), value);
+        AttributeChangeInvalidation styleInvalidation(*this, name, nullAtom(), value);
         ensureUniqueElementData().addAttribute(name, value);
     }
     didAddAttribute(name, value);
@@ -4057,7 +3371,7 @@ void Element::updateFocusAppearance(SelectionRestorationMode, SelectionRevealMod
         }
 
         // FIXME: We should restore the previous selection if there is one.
-        VisibleSelection newSelection = VisibleSelection(firstPositionInOrBeforeNode(this));
+        VisibleSelection newSelection { editingLayout().canonicalPosition(firstPositionInOrBeforeNode(this), AllowUserSelectNone::No), Affinity::Downstream };
         
         if (document().editing().shouldChangeSelection(newSelection)) {
             document().editing().setSelection(newSelection, defaultSetSelectionOptions(), Element::defaultFocusTextStateChangeIntent(), defaultCursorAlignOnScroll, defaultSelectionGranularity);
@@ -4291,11 +3605,11 @@ String Element::innerText()
 
     if (!renderer()) {
         if (hasDisplayContents())
-            return plainText(makeRangeSelectingNodeContents(*this), { TextIteratorBehavior::EmitsNewlinesPerInnerTextSpec });
+            return layoutQueries(*this).innerTextOfContents(*this);
         return textContent(true);
     }
 
-    if (renderer()->isSkippedContent())
+    if (rendererHandleOf(*this)->isContentSkipped())
         return String();
 
     // When innerText is called directly on a <select>, we must collect option
@@ -4305,7 +3619,7 @@ String Element::innerText()
     if (auto* selectElement = dynamicDowncast<HTMLSelectElement>(this))
         return selectElement->collectOptionInnerText();
 
-    return plainText(makeRangeSelectingNodeContents(*this), { TextIteratorBehavior::EmitsNewlinesPerInnerTextSpec });
+    return layoutQueries(*this).innerTextOfContents(*this);
 }
 
 String Element::outerText()
@@ -4364,8 +3678,8 @@ void Element::addToTopLayer()
     RELEASE_ASSERT(isConnected());
     ScriptDisallowedScope::InMainThread scriptDisallowedScope;
 
-    if (CheckedPtr renderer = this->renderer())
-        renderer->establishesTopLayerWillChange();
+    if (auto* renderer = rendererHandleOf(*this))
+        renderer->elementStateDidChange(ElementRendererUpdate::TopLayerWillChange);
 
     Ref document = this->document();
     document->addTopLayerElement(*this);
@@ -4385,8 +3699,8 @@ void Element::addToTopLayer()
     if (RefPtr documentElement = document->documentElement())
         documentElement->invalidateStyle();
 
-    if (CheckedPtr renderer = this->renderer())
-        renderer->establishesTopLayerDidChange();
+    if (auto* renderer = rendererHandleOf(*this))
+        renderer->elementStateDidChange(ElementRendererUpdate::TopLayerDidChange);
 }
 
 void Element::removeFromTopLayer()
@@ -4394,18 +3708,13 @@ void Element::removeFromTopLayer()
     RELEASE_ASSERT(isInTopLayer());
     ScriptDisallowedScope::InMainThread scriptDisallowedScope;
 
-    if (CheckedPtr renderer = this->renderer())
-        renderer->establishesTopLayerWillChange();
+    if (auto* renderer = rendererHandleOf(*this))
+        renderer->elementStateDidChange(ElementRendererUpdate::TopLayerWillChange);
 
-    // We need to call Styleable::fromRenderer() while this element is still contained in
-    // Document::topLayerElements(), since Styleable::fromRenderer() relies on this to
-    // find the backdrop's associated element.
-    if (CheckedPtr renderer = this->renderer()) {
-        if (CheckedPtr backdrop = renderer->pseudoElementRenderer(PseudoElementType::Backdrop).get()) {
-            if (auto styleable = Styleable::fromRenderer(*backdrop))
-                styleable->cancelStyleOriginatedAnimations();
-        }
-    }
+    // The animation layer cancels the declarative animations of the backdrop while this element is still
+    // contained in Document::topLayerElements(), which Styleable::fromRenderer() relies on to find the backdrop's
+    // associated element.
+    DOMLayerRegistry::animation().cancelBackdropAnimations(*this);
 
     // Unable to protect the document as it may have started destruction.
     document().removeTopLayerElement(*this);
@@ -4426,8 +3735,8 @@ void Element::removeFromTopLayer()
     if (RefPtr documentElement = document().documentElement())
         documentElement->invalidateStyle();
 
-    if (CheckedPtr renderer = this->renderer())
-        renderer->establishesTopLayerDidChange();
+    if (auto* renderer = rendererHandleOf(*this))
+        renderer->elementStateDidChange(ElementRendererUpdate::TopLayerDidChange);
 }
 
 static PseudoElement* NODELETE beforeOrAfterPseudoElement(const Element& host, PseudoElementType pseudoElementSpecifier)
@@ -4463,8 +3772,8 @@ const Style::ComputedStyle* Element::renderOrDisplayContentsStyle() const
 const Style::ComputedStyle* Element::renderOrDisplayContentsStyle(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
 {
     if (pseudoElementIdentifier) {
-        if (CheckedPtr style = renderOrDisplayContentsStyle()) {
-            if (auto* cachedPseudoStyle = style->pseudoElementStyle(*pseudoElementIdentifier))
+        if (auto* style = renderOrDisplayContentsStyle()) {
+            if (auto* cachedPseudoStyle = styleFacts().pseudoElementStyle(*style, *pseudoElementIdentifier))
                 return cachedPseudoStyle;
         }
 
@@ -4474,122 +3783,19 @@ const Style::ComputedStyle* Element::renderOrDisplayContentsStyle(const std::opt
     if (hasDisplayContents())
         return elementRareData()->displayContentsOrNoneStyle();
 
-    return renderStyle();
+    if (auto* renderer = rendererHandleOf(*this))
+        return &renderer->computedStyle();
+    return nullptr;
 }
 
 const Style::ComputedStyle* Element::resolveComputedStyle(ResolveComputedStyleMode mode)
 {
-    ASSERT(isConnected());
-
-    Ref document = this->document();
-    document->styleScope().flushPendingUpdate();
-
-    bool isInDisplayNoneTree = false;
-
-    // Traverse the ancestor chain to find the rootmost element that has invalid computed style.
-    RefPtr rootmostInvalidElement = [&]() -> RefPtr<const Element> {
-        // In ResolveComputedStyleMode::RenderedOnly case we check for display:none ancestors.
-        if (mode != ResolveComputedStyleMode::RenderedOnly && !document->hasPendingStyleRecalc() && existingComputedStyle())
-            return nullptr;
-
-        if (document->hasPendingFullStyleRebuild())
-            return document->documentElement();
-
-        if (!document->documentElement() || document->documentElement()->hasStateFlag(StateFlag::IsComputedStyleInvalidFlag))
-            return document->documentElement();
-
-        RefPtr<const Element> rootmost;
-
-        for (Ref element : composedTreeLineage(*this)) {
-            if (element->hasStateFlag(StateFlag::IsComputedStyleInvalidFlag)) {
-                rootmost = element.ptr();
-                continue;
-            }
-            CheckedPtr existing = element->existingComputedStyle();
-            if (!existing) {
-                rootmost = element.ptr();
-                continue;
-            }
-            if (mode == ResolveComputedStyleMode::RenderedOnly && existing->display() == Style::DisplayType::None) {
-                isInDisplayNoneTree = true;
-                // Invalid ancestor style may still affect this display:none style.
-                rootmost = nullptr;
-            }
-        }
-        return rootmost;
-    }();
-
-    if (!rootmostInvalidElement) {
-        if (isInDisplayNoneTree)
-            return nullptr;
-        return existingComputedStyle();
-    }
-
-    RefPtr ancestorWithValidStyle = rootmostInvalidElement->parentElementInComposedTree();
-
-    Vector<RefPtr<Element>, 32> elementsRequiringComputedStyle;
-    for (RefPtr toResolve = this; toResolve != ancestorWithValidStyle; toResolve = toResolve->parentElementInComposedTree())
-        elementsRequiringComputedStyle.append(toResolve);
-
-    // document->updateStyleIfNeeded() may delete computedStyle, but if it does we return early.
-    SUPPRESS_UNCHECKED_LOCAL auto* computedStyle = ancestorWithValidStyle ? ancestorWithValidStyle->existingComputedStyle() : nullptr;
-
-    // On iOS request delegates called during styleForElement may result in re-entering WebKit and killing the style resolver.
-    Style::PostResolutionCallbackDisabler disabler(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
-
-    // Resolve and cache styles starting from the most distant ancestor.
-    // FIXME: This is not as efficient as it could be. For example if an ancestor has a non-inherited style change but
-    // the styles are otherwise clean we would not need to re-resolve descendants.
-    for (auto& element : elementsRequiringComputedStyle | std::views::reverse) {
-        if (computedStyle && computedStyle->containerType().hasSizeContainment() && mode != ResolveComputedStyleMode::Editability) {
-            // If we find a query container we need to bail out and do full style update to resolve it.
-            if (document->updateStyleIfNeeded())
-                return this->computedStyle();
-        };
-        auto style = document->styleForElementIgnoringPendingStylesheets(*element, computedStyle);
-        computedStyle = style.get();
-        ElementRareData& rareData = element->ensureElementRareData();
-        if (CheckedPtr existing = rareData.computedStyle()) {
-            auto changes = Style::determineChanges(*existing, *style);
-            if (changes - Style::Change::NonInherited) {
-                for (Ref child : composedTreeChildren(*element)) {
-                    if (RefPtr childElement = dynamicDowncast<Element>(WTF::move(child)))
-                        childElement->setStateFlag(StateFlag::IsComputedStyleInvalidFlag);
-                }
-            }
-        }
-        rareData.setComputedStyle(WTF::move(style));
-        element->clearStateFlag(StateFlag::IsComputedStyleInvalidFlag);
-
-        if (mode == ResolveComputedStyleMode::RenderedOnly && computedStyle->display() == Style::DisplayType::None)
-            return nullptr;
-    }
-
-    return computedStyle;
+    return DOMLayerRegistry::style().resolveComputedStyle(*this, mode);
 }
 
 const Style::ComputedStyle& Element::resolvePseudoElementStyle(const Style::PseudoElementIdentifier& pseudoElementIdentifier)
 {
-    ASSERT(!isPseudoElement());
-
-    CheckedPtr parentStyle = existingComputedStyle();
-    ASSERT(parentStyle);
-    ASSERT(!parentStyle->pseudoElementStyle(pseudoElementIdentifier));
-
-    Ref document = this->document();
-    Style::PostResolutionCallbackDisabler disabler(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
-
-    auto style = document->styleForElementIgnoringPendingStylesheets(*this, parentStyle.get(), pseudoElementIdentifier);
-    if (!style) {
-        style = Style::ComputedStyle::createPtr();
-        style->inheritFrom(*parentStyle);
-        style->setPseudoElementIdentifier(pseudoElementIdentifier);
-    }
-
-    CheckedPtr computedStyle = style.get();
-    const_cast<Style::ComputedStyle*>(parentStyle.get())->addPseudoElementStyle(WTF::move(style));
-    ASSERT(parentStyle->pseudoElementStyle(pseudoElementIdentifier));
-    return *computedStyle.unsafeGet();
+    return DOMLayerRegistry::style().resolvePseudoElementStyle(*this, pseudoElementIdentifier);
 }
 
 const Style::ComputedStyle* Element::computedStyle(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
@@ -4608,7 +3814,7 @@ const Style::ComputedStyle* Element::computedStyle(const std::optional<Style::Ps
         style = resolveComputedStyle();
 
     if (pseudoElementIdentifier) {
-        if (auto* cachedPseudoStyle = style->pseudoElementStyle(*pseudoElementIdentifier))
+        if (auto* cachedPseudoStyle = styleFacts().pseudoElementStyle(*style, *pseudoElementIdentifier))
             return cachedPseudoStyle;
         return &resolvePseudoElementStyle(*pseudoElementIdentifier);
     }
@@ -4630,7 +3836,7 @@ bool Element::needsStyleInvalidation() const
     if (!inRenderedDocument())
         return false;
     // If :has() is present a change in an element may affect elements outside its subtree.
-    if (styleValidity() >= Style::Validity::SubtreeInvalid && !Style::Scope::forNode(*this).usesHasPseudoClass())
+    if (styleValidity() >= Style::Validity::SubtreeInvalid && !DOMLayerRegistry::style().styleSheetsForNode(*this).usesHasPseudoClass())
         return false;
     if (document().documentElement() && document().documentElement()->styleValidity() >= Style::Validity::SubtreeInvalid)
         return false;
@@ -4828,7 +4034,8 @@ ExceptionOr<RefPtr<Element>> Element::closest(const String& selector)
 
 bool Element::mayCauseRepaintInsideViewport(const IntRect* visibleRect) const
 {
-    return renderer() && renderer()->mayCauseRepaintInsideViewport(visibleRect);
+    auto* renderer = rendererHandleOf(*this);
+    return renderer && renderer->mayRepaintInsideViewport(visibleRect);
 }
 
 DOMTokenList& Element::classList()
@@ -4908,9 +4115,11 @@ void Element::setUnsignedIntegralAttribute(const QualifiedName& attributeName, u
 bool Element::childShouldCreateRenderer(const Node& child) const
 {
     // Only create renderers for SVG elements whose parents are SVG elements, or for proper <svg xmlns="svgNS"> subdocuments.
-    if (auto* childElement = dynamicDowncast<SVGElement>(child)) {
+    if (child.isSVGElement()) {
         ASSERT(!isSVGElement());
-        return is<SVGSVGElement>(*childElement) && childElement->isValid();
+        auto& childElement = downcast<Element>(child);
+        auto* provider = DOMLayerRegistry::namespaceProvider(childElement.namespaceURI());
+        return provider && provider->childShouldCreateRendererUnderForeignParent(childElement);
     }
     return true;
 }
@@ -4975,7 +4184,7 @@ void Element::requestFullscreen(FullscreenOptions&& options, RefPtr<DeferredProm
 
 void Element::setFullscreenFlag(bool flag)
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, { { CSSSelector::PseudoClass::Fullscreen, flag }, { CSSSelector::PseudoClass::Modal, flag } });
+    PseudoClassChangeInvalidation styleInvalidation(*this, { { CSSSelector::PseudoClass::Fullscreen, flag }, { CSSSelector::PseudoClass::Modal, flag } });
     if (flag)
         setStateFlag(StateFlag::IsFullscreen);
     else
@@ -5049,23 +4258,6 @@ IntersectionObserverData* Element::intersectionObserverDataIfExists() const
     return hasRareData() ? elementRareData()->intersectionObserverData() : nullptr;
 }
 
-bool Element::mayHaveKeyframeEffects() const
-{
-    return hasRareData() && elementRareData()->hasAnimationRareData();
-}
-
-ElementAnimationRareData* Element::animationRareData(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    ASSERT(!pseudoElementIdentifier || pseudoElementIdentifier->type != PseudoElementType::UserAgentPartFallback);
-    return hasRareData() ? elementRareData()->animationRareData(pseudoElementIdentifier) : nullptr;
-}
-
-ElementAnimationRareData& Element::ensureAnimationRareData(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    ASSERT(!pseudoElementIdentifier || pseudoElementIdentifier->type != PseudoElementType::UserAgentPartFallback);
-    return ensureElementRareData().ensureAnimationRareData(pseudoElementIdentifier);
-}
-
 AtomString Element::viewTransitionCapturedName(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
 {
     return hasRareData() ? elementRareData()->viewTransitionCapturedName(pseudoElementIdentifier) : nullAtom();
@@ -5074,144 +4266,6 @@ AtomString Element::viewTransitionCapturedName(const std::optional<Style::Pseudo
 void Element::setViewTransitionCapturedName(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, AtomString captureName)
 {
     return ensureElementRareData().setViewTransitionCapturedName(pseudoElementIdentifier, captureName);
-}
-
-KeyframeEffectStack* Element::keyframeEffectStack(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return animationData->keyframeEffectStack();
-    return nullptr;
-}
-
-KeyframeEffectStack& Element::ensureKeyframeEffectStack(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    return ensureAnimationRareData(pseudoElementIdentifier).ensureKeyframeEffectStack();
-}
-
-bool Element::hasKeyframeEffects(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier)) {
-        if (auto* keyframeEffectStack = animationData->keyframeEffectStack())
-            return keyframeEffectStack->hasEffects();
-    }
-    return false;
-}
-
-const AnimationCollection* Element::animations(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return &animationData->animations();
-    return nullptr;
-}
-
-bool Element::hasCompletedTransitionForProperty(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const AnimatableCSSProperty& property) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return animationData->completedTransitionsByProperty().contains(property);
-    return false;
-}
-
-bool Element::hasRunningTransitionForProperty(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const AnimatableCSSProperty& property) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return animationData->runningTransitionsByProperty().contains(property);
-    return false;
-}
-
-bool Element::hasRunningTransitions(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return !animationData->runningTransitionsByProperty().isEmpty();
-    return false;
-}
-
-const AnimatableCSSPropertyToTransitionMap* Element::completedTransitionsByProperty(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return &animationData->completedTransitionsByProperty();
-    return nullptr;
-}
-
-const AnimatableCSSPropertyToTransitionMap* Element::runningTransitionsByProperty(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return &animationData->runningTransitionsByProperty();
-    return nullptr;
-}
-
-AnimationCollection& Element::ensureAnimations(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    return ensureAnimationRareData(pseudoElementIdentifier).animations();
-}
-
-CSSAnimationCollection& Element::animationsCreatedByMarkup(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    return ensureAnimationRareData(pseudoElementIdentifier).animationsCreatedByMarkup();
-}
-
-void Element::setAnimationsCreatedByMarkup(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, CSSAnimationCollection&& animations)
-{
-    if (animations.isEmpty() && !animationRareData(pseudoElementIdentifier))
-        return;
-    ensureAnimationRareData(pseudoElementIdentifier).setAnimationsCreatedByMarkup(WTF::move(animations));
-}
-
-AnimatableCSSPropertyToTransitionMap& Element::ensureCompletedTransitionsByProperty(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    return ensureAnimationRareData(pseudoElementIdentifier).completedTransitionsByProperty();
-}
-
-AnimatableCSSPropertyToTransitionMap& Element::ensureRunningTransitionsByProperty(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    return ensureAnimationRareData(pseudoElementIdentifier).runningTransitionsByProperty();
-}
-
-const Style::ComputedStyle* Element::lastStyleChangeEventStyle(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return animationData->lastStyleChangeEventStyle();
-    return nullptr;
-}
-
-void Element::setLastStyleChangeEventStyle(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, std::unique_ptr<const Style::ComputedStyle>&& style)
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        animationData->setLastStyleChangeEventStyle(WTF::move(style));
-    else if (style)
-        ensureAnimationRareData(pseudoElementIdentifier).setLastStyleChangeEventStyle(WTF::move(style));
-}
-
-bool Element::hasPropertiesOverridenAfterAnimation(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier))
-        return animationData->hasPropertiesOverridenAfterAnimation();
-    return false;
-}
-
-void Element::setHasPropertiesOverridenAfterAnimation(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, bool value)
-{
-    if (auto* animationData = animationRareData(pseudoElementIdentifier)) {
-        animationData->setHasPropertiesOverridenAfterAnimation(value);
-        return;
-    }
-    if (value)
-        ensureAnimationRareData(pseudoElementIdentifier).setHasPropertiesOverridenAfterAnimation(true);
-}
-
-void Element::cssAnimationsDidUpdate(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    ensureAnimationRareData(pseudoElementIdentifier).cssAnimationsDidUpdate();
-}
-
-void Element::keyframesRuleDidChange(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
-{
-    ensureAnimationRareData(pseudoElementIdentifier).keyframesRuleDidChange();
-}
-
-bool Element::hasPendingKeyframesUpdate(const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) const
-{
-    auto* data = animationRareData(pseudoElementIdentifier);
-    return data && data->hasPendingKeyframesUpdate();
 }
 
 void Element::disconnectFromResizeObserversSlow(ResizeObserverData& observerData)
@@ -5585,6 +4639,16 @@ void Element::detachAllAttrNodesFromElement()
     removeAttrNodeListForElement(*this);
 }
 
+ElementRendererKind Element::rendererKind() const
+{
+    return ElementRendererKind::Generic;
+}
+
+CustomStyleKind Element::customStyleKind() const
+{
+    return CustomStyleKind::None;
+}
+
 void Element::resetComputedStyle()
 {
     if (!hasRareData() || !elementRareData()->computedStyle())
@@ -5686,12 +4750,6 @@ void Element::willDetachRenderers()
 void Element::didDetachRenderers()
 {
     ASSERT(hasCustomStyleResolveCallbacks());
-}
-
-std::optional<Style::UnadjustedStyle> Element::resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle*)
-{
-    ASSERT(hasCustomStyleResolveCallbacks());
-    return std::nullopt;
 }
 
 void Element::cloneAttributesFromElement(const Element& other)
@@ -5967,36 +5025,6 @@ RefPtr<Element> Element::findAnchorElementForLink(String& outAnchorName)
     return nullptr;
 }
 
-Vector<Ref<WebAnimation>> Element::getAnimations(std::optional<GetAnimationsOptions> options)
-{
-    // If we are to return animations in the subtree, we can get all of the document's animations and filter
-    // animations targeting that are not registered on this element, one of its pseudo elements or a child's
-    // pseudo element.
-    Ref document = this->document();
-    if (options && options->subtree) {
-        return document->matchingAnimations([&](Element& target) {
-            return contains(&target);
-        });
-    }
-
-    // For the list of animations to be current, we need to account for any pending CSS changes,
-    // such as updates to CSS Animations and CSS Transitions. This requires updating layout as
-    // well since resolving layout-dependent media queries could yield animations.
-    // FIXME: We might be able to use Style::Extractor which is more optimized.
-    if (RefPtr owner = document->ownerElement())
-        protect(owner->document())->updateLayout();
-    document->updateStyleIfNeeded();
-
-    Vector<Ref<WebAnimation>> animations;
-    if (auto* effectStack = keyframeEffectStack({ })) {
-        for (auto& effect : effectStack->sortedEffects()) {
-            if (effect->animation()->isRelevant())
-                animations.append(protect(*effect->animation()));
-        }
-    }
-    return animations;
-}
-
 StylePropertyMap* Element::attributeStyleMap()
 {
     if (!hasRareData())
@@ -6067,44 +5095,47 @@ bool Element::checkVisibility(const CheckVisibilityOptions& options)
     if (!renderer())
         return false;
 
-    CheckedPtr style = computedStyle();
+    auto* style = computedStyle();
 
     // Disconnected node, not rendered.
     if (!style)
         return false;
 
+    auto& facts = styleFacts();
+
     // See https://github.com/w3c/csswg-drafts/issues/9478.
-    if (style->display() == Style::DisplayType::Contents)
+    if (facts.display(*style) == Style::DisplayType::Contents)
         return false;
 
-    if ((options.visibilityProperty || options.checkVisibilityCSS) && style->visibility() != Visibility::Visible)
+    if ((options.visibilityProperty || options.checkVisibilityCSS) && !facts.isVisibilityVisible(*style))
         return false;
 
     RefPtr parent = parentElementInComposedTree();
-    auto isSkippedContentWithReason = [&](ContentVisibility reason) -> bool {
+    // `usedIsReason` is isUsedContentVisibilityHidden or isUsedContentVisibilityAuto: usedContentVisibility() == reason.
+    auto isSkippedContentWithReason = [&](bool (ComputedStyleFacts::*usedIsReason)(const Style::ComputedStyle&) const) -> bool {
         ASSERT(!parent || parent->computedStyle());
-        if (style->usedContentVisibility() != reason)
+        if (!(facts.*usedIsReason)(*style))
             return false;
 
         // usedContentVisibility() includes the skipped content root, so we query the parent to make sure roots are not considered as skipped.
-        if (!parent || parent->computedStyle()->usedContentVisibility() != reason)
+        if (!parent || !(facts.*usedIsReason)(*parent->computedStyle()))
             return false;
 
         return true;
     };
 
-    if (isSkippedContentWithReason(ContentVisibility::Hidden))
+    if (isSkippedContentWithReason(&ComputedStyleFacts::isUsedContentVisibilityHidden))
         return false;
 
-    if (options.contentVisibilityAuto && isSkippedContentWithReason(ContentVisibility::Auto))
+    if (options.contentVisibilityAuto && isSkippedContentWithReason(&ComputedStyleFacts::isUsedContentVisibilityAuto))
         return false;
 
     for (Ref ancestor : composedTreeLineage(*this)) {
-        CheckedPtr ancestorStyle = ancestor->computedStyle();
-        if (ancestorStyle->display() == Style::DisplayType::None)
+        auto* ancestorStyle = ancestor->computedStyle();
+        if (styleFacts().display(*ancestorStyle) == Style::DisplayType::None)
             return false;
 
-        if ((options.opacityProperty || options.checkOpacity) && ancestorStyle->opacity().isTransparent())
+        if ((options.opacityProperty || options.checkOpacity) && styleFacts().isOpacityTransparent(*ancestorStyle))
             return false;
     }
 
@@ -6160,8 +5191,7 @@ bool Element::isInVisibilityAdjustmentSubtree() const
     if (!host)
         return false;
 
-    auto* view = document().frameView();
-    if (!view || !view->host().hasEverSetVisibilityAdjustment())
+    if (!document().frameView() || !host->hasEverSetVisibilityAdjustment())
         return false;
 
     auto lineageIsInAdjustmentSubtree = [this] {

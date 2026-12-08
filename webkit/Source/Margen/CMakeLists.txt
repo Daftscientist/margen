@@ -95,6 +95,15 @@ WEBKIT_EXECUTABLE(margen_g1_plumbing)
 set_target_properties(margen_g1_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g1_plumbing PRIVATE -Wall -Wextra -Werror)
 
+# G4 P3 dependency policy and integrated invalidation; optional, separate from features.
+set(margen_g4_p3_plumbing_SOURCES g4_p3_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g4_p3_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g4_p3_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g4_p3_plumbing)
+WEBKIT_EXECUTABLE(margen_g4_p3_plumbing)
+set_target_properties(margen_g4_p3_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g4_p3_plumbing PRIVATE -Wall -Wextra -Werror)
+
 # G5 internal stage contract/lifetime check; optional, separate from features.
 set(margen_g5_plumbing_SOURCES g5_plumbing.cpp ${margen_COMMON_SOURCES})
 set(margen_g5_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
@@ -112,6 +121,16 @@ WEBKIT_EXECUTABLE_DECLARE(margen_g3_an_plumbing)
 WEBKIT_EXECUTABLE(margen_g3_an_plumbing)
 set_target_properties(margen_g3_an_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
 target_compile_options(margen_g3_an_plumbing PRIVATE -Wall -Wextra -Werror)
+
+# G4 P4 internal anchor geometry/scroll/visibility parity; optional, separate from features.
+set(margen_g4_p4_plumbing_SOURCES g4_p4_plumbing.cpp ${margen_COMMON_SOURCES})
+set(margen_g4_p4_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g4_p4_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g4_p4_plumbing)
+WEBKIT_EXECUTABLE(margen_g4_p4_plumbing)
+set_target_properties(margen_g4_p4_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g4_p4_plumbing PRIVATE -Wall -Wextra -Werror)
+target_compile_definitions(margen_g4_p4_plumbing PRIVATE MARGEN_G4_P4_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/g4-p4")
 
 if (NOT MARGEN_PROFILE_CORE)
     # Scriptable driver for poking at a page (development tool).

@@ -84,7 +84,6 @@ accessibility/AccessibilityProgressIndicator.h
 accessibility/AccessibilityRemoteToken.h
 accessibility/AccessibilityRenderObject.cpp
 accessibility/AccessibilityRenderObject.h
-accessibility/AccessibilityRole.h
 accessibility/AccessibilitySVGObject.cpp
 accessibility/AccessibilitySVGObject.h
 accessibility/AccessibilityScrollView.cpp

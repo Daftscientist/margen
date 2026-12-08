@@ -23,7 +23,6 @@
 #include "CharacterData.h"
 
 #include "Attr.h"
-#include "ChildChangeInvalidation.h"
 #include "ElementTraversal.h"
 #include "EventNames.h"
 #include "DocumentEditing.h"
@@ -33,7 +32,7 @@
 #include "MutationObserverInterestGroup.h"
 #include "MutationRecord.h"
 #include "ProcessingInstruction.h"
-#include "RenderText.h"
+#include "StyleChangeInvalidation.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
@@ -102,7 +101,7 @@ static ContainerNode::ChildChange NODELETE makeChildChange(CharacterData& charac
 void CharacterData::parserAppendData(StringView string, StringBuilder& buffer)
 {
     auto childChange = makeChildChange(*this, false, ContainerNode::ChildChange::Source::Parser);
-    std::optional<Style::ChildChangeInvalidation> styleInvalidation;
+    std::optional<ChildChangeInvalidation> styleInvalidation;
     if (RefPtr parent = parentNode())
         styleInvalidation.emplace(*parent, childChange);
 
@@ -194,7 +193,7 @@ void CharacterData::setDataAndUpdate(const String& newData, unsigned offsetOfRep
 
     String oldData;
     {
-        std::optional<Style::ChildChangeInvalidation> styleInvalidation;
+        std::optional<ChildChangeInvalidation> styleInvalidation;
         if (RefPtr parent = parentNode())
             styleInvalidation.emplace(*parent, childChange);
 

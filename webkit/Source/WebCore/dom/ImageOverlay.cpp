@@ -25,6 +25,9 @@
 
 #include "config.h"
 #include "ImageOverlay.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 
 #include "Blob.h"
 #include "CharacterRange.h"
@@ -58,16 +61,26 @@
 #if ENABLE(IMAGE_ANALYSIS)
 #include "ImageOverlayController.h"
 #endif
+#if ENABLE(IMAGE_ANALYSIS)
 #include "RenderBoxInlines.h"
+#endif
+#if ENABLE(IMAGE_ANALYSIS)
 #include "RenderElementStyleInlines.h"
+#endif
+#if ENABLE(IMAGE_ANALYSIS)
 #include "RenderImage.h"
+#endif
+#if ENABLE(IMAGE_ANALYSIS)
 #include "RenderText.h"
+#endif
 #include "ShadowRoot.h"
 #include "SharedBuffer.h"
 #include "SimpleRange.h"
+#if ENABLE(IMAGE_ANALYSIS)
 #include "StyleZoomPrimitivesInlines.h"
+#endif
 #include "Text.h"
-#include "TextIterator.h"
+#include "EditingLayoutInlines.h"
 #include "TextRecognitionResult.h"
 #include "TreeScopeInlines.h"
 #include "UserAgentStyleSheets.h"
@@ -164,7 +177,7 @@ std::optional<CharacterRange> characterRange(const VisibleSelection& selection)
     if (!imageOverlayRange)
         return std::nullopt;
 
-    return characterRange(resolveCharacterLocation(*imageOverlayRange, 0), *selectionRange);
+    return editingLayout().characterRange(editingLayout().resolveCharacterLocation(*imageOverlayRange, 0, { }), *selectionRange, { });
 }
 
 bool isInsideOverlay(const VisibleSelection& selection)
@@ -231,14 +244,7 @@ void removeOverlaySoonIfNeeded(HTMLElement& element)
 
 IntRect containerRect(HTMLElement& element)
 {
-    CheckedPtr renderer = dynamicDowncast<RenderImage>(element.renderer());
-    if (!renderer)
-        return { };
-
-    if (!renderer->opacity())
-        return { 0, 0, element.offsetWidth(), element.offsetHeight() };
-
-    return enclosingIntRect(renderer->replacedContentRect());
+    return DOMLayerRegistry::render().layoutQueries(element.document()).imageOverlayContainerRect(element);
 }
 
 #if ENABLE(IMAGE_ANALYSIS)

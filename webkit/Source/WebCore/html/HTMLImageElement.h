@@ -77,6 +77,9 @@ public:
 
     bool isServerMap() const;
 
+    // The density the renderer is created with (ElementRendererFactory+HTML.cpp).
+    float imageDevicePixelRatio() const { return m_imageDevicePixelRatio; }
+
     const AtomString& NODELETE altText() const;
 
     WEBCORE_EXPORT CachedImage* NODELETE cachedImage() const;
@@ -188,7 +191,7 @@ private:
     bool virtualHasPendingActivity() const final;
 
     void didAttachRenderers() override;
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) override;
+    ElementRendererKind rendererKind() const final;
     bool isReplaced(const Style::ComputedStyle* = nullptr) const final;
     void setBestFitURLAndDPRFromImageCandidate(const ImageCandidate&);
 

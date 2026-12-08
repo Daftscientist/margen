@@ -30,6 +30,7 @@
  */
 
 #include "config.h"
+
 #include "StyleResolutionContexts.h"
 
 #include "CSSCalcTree+Evaluation.h"
@@ -48,6 +49,7 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "ScopedName.h"
 
+#include <WebCore/StyleAnchorSessionAdapter.h>
 namespace WebCore {
 namespace Style {
 
@@ -186,7 +188,7 @@ std::optional<double> LengthResolutionContext::evaluateAnchor(const CSSCalc::Anc
         };
     }
 
-    return Style::AnchorPositionEvaluator::evaluate(*builderState, anchorScopedName, side);
+    return StyleCompose::StyleAnchorSessionAdapter::evaluate(*builderState, anchorScopedName, side);
 }
 
 std::optional<double> LengthResolutionContext::evaluateAnchorSize(const CSSCalc::AnchorSize& anchorSize, const CSSCalc::EvaluationOptions&) const
@@ -201,7 +203,7 @@ std::optional<double> LengthResolutionContext::evaluateAnchorSize(const CSSCalc:
             .scopeOrdinal = builderState->styleScopeOrdinal()
         };
     }
-    return Style::AnchorPositionEvaluator::evaluateSize(*builderState, anchorSizeScopedName, anchorSize.dimension);
+    return StyleCompose::StyleAnchorSessionAdapter::evaluateSize(*builderState, anchorSizeScopedName, anchorSize.dimension);
 }
 
 void LengthResolutionContext::setCurrentPropertyInvalidAtComputedValueTime() const

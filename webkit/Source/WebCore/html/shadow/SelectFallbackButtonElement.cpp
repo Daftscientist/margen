@@ -28,17 +28,11 @@
 
 #include "ContainerNodeInlines.h"
 #include "CSSValueKeywords.h"
+#include "CustomStyleKind.h"
 #include "HTMLOptionElement.h"
 #include "HTMLSelectElement.h"
-#include "PlatformRenderTheme.h"
-#include "RenderTheme.h"
-#include "ResolvedStyle.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyle+SettersInlines.h"
-#include "StyleKeyword+Mappings.h"
-#include "StyleResolver.h"
-#include "StyleTextAlign.h"
 #include "Text.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -122,51 +116,11 @@ void SelectFallbackButtonElement::setText(const String& text)
         textNode->setData(textToUse);
 }
 
-std::optional<Style::UnadjustedStyle> SelectFallbackButtonElement::resolveCustomStyle(const Style::ResolutionContext& resolutionContext, const Style::ComputedStyle* hostStyle)
+// G3 C3: the body of the custom style is the SelectFallbackButtonElement entry of the style layer's custom-style table
+// (style/StyleCustomStyleResolvers+FormControls.cpp), keyed by this kind.
+CustomStyleKind SelectFallbackButtonElement::customStyleKind() const
 {
-    if (!hostStyle)
-        return std::nullopt;
-
-    auto elementStyle = resolveStyle(resolutionContext);
-    CheckedRef style = *elementStyle.style;
-
-    auto hostTextAlign = hostStyle->textAlign();
-    if (hostTextAlign == Style::TextAlign::Start)
-        style->setTextAlign(hostStyle->writingMode().isBidiLTR() ? Style::TextAlign::Left : Style::TextAlign::Right);
-    else if (hostTextAlign == Style::TextAlign::End)
-        style->setTextAlign(hostStyle->writingMode().isBidiLTR() ? Style::TextAlign::Right : Style::TextAlign::Left);
-    else
-        style->setTextAlign(hostTextAlign);
-
-    // Apply direction and unicodeBidi from the selected option for proper bidirectional text rendering.
-    Ref selectElement = this->selectElement();
-    for (auto& item : selectElement->listItems()) {
-        RefPtr option = dynamicDowncast<HTMLOptionElement>(item.get());
-        if (!option || !option->selected())
-            continue;
-
-        if (CheckedPtr optionStyle = option->computedStyleForEditability()) {
-            style->setDirection(optionStyle->writingMode().bidiDirection());
-            style->setUnicodeBidi(optionStyle->unicodeBidi());
-        }
-        break;
-    }
-
-    if (hostStyle->usedAppearance() != StyleAppearance::Base) {
-        style->setFlexGrow(1);
-        style->setFlexShrink(1);
-        // min-width: 0; is needed for correct shrinking.
-        style->setLogicalMinWidth(0_css_px);
-
-        style->setMarginBefore(CSS::Keyword::Auto { });
-        style->setMarginAfter(CSS::Keyword::Auto { });
-        style->setAlignSelf(CSS::Keyword::FlexStart { });
-
-        auto paddingBox = RenderTheme::singleton().popupInternalPaddingBox(*hostStyle);
-        style->setPaddingBox(WTF::move(paddingBox));
-    }
-
-    return elementStyle;
+    return CustomStyleKind::SelectFallbackButtonElement;
 }
 
 } // namespace WebCore

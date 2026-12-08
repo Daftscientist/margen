@@ -26,11 +26,11 @@
 #include "config.h"
 #include "SlotAssignment.h"
 
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "ElementInlines.h"
 #include "HTMLSlotElement.h"
-#include "RenderTreeUpdater.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -311,7 +311,7 @@ void NamedSlotAssignment::didChangeSlot(const AtomString& slotAttrValue, ShadowR
 
     ASSERT(shadowRoot.host());
     Ref shadowRootHost = *shadowRoot.host();
-    RenderTreeUpdater::tearDownRenderersAfterSlotChange(shadowRootHost);
+    DOMLayerRegistry::render().tearDownRenderersAfterSlotChange(shadowRootHost);
     shadowRootHost->invalidateStyleForSubtree();
 
     slot->assignedNodes.clear();
@@ -347,7 +347,7 @@ void NamedSlotAssignment::hostChildElementDidChangeSlotAttribute(Element& elemen
 {
     didChangeSlot(oldValue, shadowRoot);
     didChangeSlot(newValue, shadowRoot);
-    RenderTreeUpdater::tearDownRenderers(element);
+    DOMLayerRegistry::render().tearDownRenderers(element);
 }
 
 const Vector<WeakPtr<Node, WeakPtrImplWithEventTargetData>>* NamedSlotAssignment::assignedNodesForSlot(const HTMLSlotElement& slotElement, ShadowRoot& shadowRoot)
@@ -549,7 +549,7 @@ void ManualSlotAssignment::slotManualAssignmentDidChange(HTMLSlotElement& slot, 
     };
 
     RefPtr shadowRootHost = shadowRoot.host();
-    RenderTreeUpdater::tearDownRenderersAfterSlotChange(*shadowRootHost);
+    DOMLayerRegistry::render().tearDownRenderersAfterSlotChange(*shadowRootHost);
     shadowRootHost->invalidateStyleForSubtree();
 
     if (!shadowRoot.shouldFireSlotchangeEvent())
@@ -573,7 +573,7 @@ void ManualSlotAssignment::didRemoveManuallyAssignedNode(HTMLSlotElement& slot, 
     RefPtr shadowRootHost = shadowRoot.host();
     ASSERT_UNUSED(node, node.parentNode() == shadowRootHost);
     ++m_slottableVersion;
-    RenderTreeUpdater::tearDownRenderersAfterSlotChange(*shadowRootHost);
+    DOMLayerRegistry::render().tearDownRenderersAfterSlotChange(*shadowRootHost);
     shadowRootHost->invalidateStyleForSubtree();
     if (shadowRoot.shouldFireSlotchangeEvent())
         slot.enqueueSlotChangeEvent();

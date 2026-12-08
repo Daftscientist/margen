@@ -99,7 +99,7 @@ static void releaseNoncriticalMemory(MaintainMemoryCache maintainMemoryCache)
     if (maintainMemoryCache == MaintainMemoryCache::No)
         MemoryCache::singleton().pruneDeadResourcesToSize(0);
 
-    Style::StyleSheetContentsCache::singleton().clear();
+    StyleSheetContentsCache::singleton().clear();
     HTMLNameCache::clear();
     ImmutableStyleProperties::clearDeduplicationMap();
     SelectorChecker::clearCompiledHasArgumentSelectors();
@@ -140,7 +140,7 @@ static void releaseCriticalMemory(Synchronous synchronous, MaintainBackForwardCa
         document->clearQuerySelectorAllResults();
         document->styleScope().releaseMemory();
         if (RefPtr fontSelector = document->fontSelectorIfExists())
-            fontSelector->emptyCaches();
+            downcast<CSSFontSelector>(*fontSelector).emptyCaches();
         protect(document->cachedResourceLoader())->garbageCollectDocumentResources();
 
         if (RefPtr localFrame = document->frame())

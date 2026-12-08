@@ -25,6 +25,8 @@
 
 #pragma once
 
+#include "SelectorRelations.h"
+#include <memory>
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -34,44 +36,14 @@ class Element;
 namespace Style {
 
 class ComputedStyle;
-class Update;
 
-struct Relation {
-    enum Type {
-        AffectedByEmpty,
-        AffectedByPreviousSibling,
-        DescendantsAffectedByPreviousSibling,
-        // For AffectsNextSibling 'value' tells how many element siblings to mark starting with 'element'.
-        AffectsNextSibling,
-        ChildrenAffectedByForwardPositionalRules,
-        DescendantsAffectedByForwardPositionalRules,
-        ChildrenAffectedByBackwardPositionalRules,
-        DescendantsAffectedByBackwardPositionalRules,
-        ChildrenAffectedByFirstChildRules,
-        ChildrenAffectedByLastChildRules,
-        FirstChild,
-        LastChild,
-        NthChildIndex,
-        AffectedByHasWithBackwardSiblingRelationship,
-        AffectedByHasWithForwardSiblingRelationship,
-        AffectedByHasWithAdjacentSiblingRelationship,
-    };
-    const Element* element;
-    Type type;
-    unsigned value;
-
-    Relation(const Element& element, Type type, unsigned value = 1)
-        : element(&element)
-        , type(type)
-        , value(value)
-    { }
-};
-
-using Relations = Vector<Relation, 8>;
+// G3 D3 (O4): the matching results are dom/selectors/SelectorRelations.h; the style layer keeps its spelling.
+using Relation = WebCore::SelectorRelation;
+using Relations = WebCore::SelectorRelations;
 
 std::unique_ptr<Relations> commitRelationsToRenderStyle(Style::ComputedStyle&, const Element&, const Relations&);
 void NODELETE copyRelations(Style::ComputedStyle&, const Style::ComputedStyle&);
-void commitRelations(std::unique_ptr<Relations>, Update&);
+void commitRelations(std::unique_ptr<Relations>, const Function<ComputedStyle*(Element&)>&);
 
 }
 }

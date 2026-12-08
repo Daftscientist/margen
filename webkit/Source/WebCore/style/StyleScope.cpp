@@ -26,6 +26,7 @@
  */
 
 #include "config.h"
+#include "NodeRenderStyle.h"
 #include "StyleScope.h"
 
 #include "CSSCounterStyleRegistry.h"
@@ -45,11 +46,6 @@
 #include "Logging.h"
 #include "MatchResultCache.h"
 #include "ProcessingInstruction.h"
-#include "RenderBoxInlines.h"
-#include "RenderElementStyleInlines.h"
-#include "RenderLayer.h"
-#include "RenderObjectInlines.h"
-#include "RenderView.h"
 #include "RuleSet.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGStyleElement.h"
@@ -57,12 +53,15 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "StyleDocumentScope.h"
-#include "StyleableInlines.h"
 #include "StyleBuilder.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomPropertyRegistry.h"
 #include "StyleInvalidator.h"
+#include "StyleDOMServices.h"
 #include "StyleResolver.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StyleSheetContents.h"
+#include "StyleableInlines.h"
 #include "StyleSheetList.h"
 #include "UserContentURLPattern.h"
 #include "UserStyleSheet.h"
@@ -98,6 +97,15 @@ Scope::~Scope()
 {
     ASSERT(!hasPendingSheets());
     weakPtrFactory().revokeAll();
+    if (m_styleSheetsHandle)
+        m_styleSheetsHandle->clear();
+}
+
+Ref<TreeScopeStyleSheetsHandle> Scope::handle()
+{
+    if (!m_styleSheetsHandle)
+        m_styleSheetsHandle = TreeScopeStyleSheetsHandle::create(*this);
+    return *m_styleSheetsHandle;
 }
 
 Resolver& Scope::resolver()
@@ -191,6 +199,11 @@ void Scope::releaseMemory()
     }
 #endif
     clearResolver();
+}
+
+SelectorsForStyleAttribute Scope::selectorsForStyleAttribute()
+{
+    return resolver().ruleSets().selectorsForStyleAttribute();
 }
 
 Scope& Scope::forNode(Node& node)
@@ -785,8 +798,8 @@ void Scope::didChangeViewportSize()
     // FIXME: Ideally, we should save the list of elements that have viewport units and only iterate over those.
     for (RefPtr element = ElementTraversal::firstWithin(rootNode); element; element = ElementTraversal::nextIncludingPseudo(*element)) {
         bool styleableHasViewportUnitAnimation = Styleable::fromElement(*element).viewportSizeDidChange();
-        auto* renderer = element->renderer();
-        if (styleableHasViewportUnitAnimation || (renderer && renderer->style().usesViewportUnits()))
+        auto* style = element->renderStyle();
+        if (styleableHasViewportUnitAnimation || (style && style->usesViewportUnits()))
             element->invalidateStyle();
     }
 }
@@ -830,24 +843,6 @@ DocumentScope& Scope::documentScope()
 bool Scope::isForUserAgentShadowTree() const
 {
     return m_shadowRoot && m_shadowRoot->mode() == ShadowRootMode::UserAgent;
-}
-
-RefPtr<HTMLSlotElement> assignedSlotForScopeOrdinal(const Element& element, ScopeOrdinal scopeOrdinal)
-{
-    ASSERT(scopeOrdinal >= ScopeOrdinal::FirstSlot);
-    auto* slot = element.assignedSlot();
-    for (auto scopeDepth = ScopeOrdinal::FirstSlot; slot && scopeDepth != scopeOrdinal; ++scopeDepth)
-        slot = slot->assignedSlot();
-    return slot;
-}
-
-RefPtr<Element> hostForScopeOrdinal(const Element& element, ScopeOrdinal scopeOrdinal)
-{
-    ASSERT(scopeOrdinal <= ScopeOrdinal::ContainingHost);
-    auto* host = element.shadowHost();
-    for (auto scopeDepth = ScopeOrdinal::ContainingHost; host && scopeDepth != scopeOrdinal; --scopeDepth)
-        host = host->shadowHost();
-    return host;
 }
 
 CheckedPtr<const Scope> Scope::hostScope() const

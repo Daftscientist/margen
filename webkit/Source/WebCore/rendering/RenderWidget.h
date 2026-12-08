@@ -35,9 +35,20 @@ class WidgetHierarchyUpdatesSuspensionScope {
 public:
     WidgetHierarchyUpdatesSuspensionScope()
     {
-        s_widgetHierarchyUpdateSuspendCount++;
+        suspend();
     }
     ~WidgetHierarchyUpdatesSuspensionScope()
+    {
+        resume();
+    }
+
+    // G3 N1 (P0b): the constructor and destructor bodies as operations, for the dom-level scope
+    // (dom/WidgetHierarchyUpdatesScope.h, DOMRenderLayer::suspendWidgetHierarchyUpdates/resumeWidgetHierarchyUpdates).
+    static void suspend()
+    {
+        s_widgetHierarchyUpdateSuspendCount++;
+    }
+    static void resume()
     {
         ASSERT(s_widgetHierarchyUpdateSuspendCount);
         if (s_widgetHierarchyUpdateSuspendCount == 1 && s_haveScheduledWidgetToMove)
@@ -52,7 +63,7 @@ private:
     using WidgetToParentMap = HashMap<Ref<Widget>, SingleThreadWeakPtr<LocalFrameViewBase>>;
     static WidgetToParentMap& NODELETE widgetNewParentMap();
 
-    WEBCORE_EXPORT void moveWidgets();
+    WEBCORE_EXPORT static void moveWidgets();
     WEBCORE_EXPORT static unsigned s_widgetHierarchyUpdateSuspendCount;
     WEBCORE_EXPORT static bool s_haveScheduledWidgetToMove;
 };

@@ -105,53 +105,43 @@ DocumentAnimationExtension* DocumentAnimationExtension::resolve(Document& docume
 
 DocumentAnimationExtension& DocumentAnimationExtension::ensure(Document& document)
 {
+    RELEASE_ASSERT(animationDocumentEnsureResolver);
     auto* extension = animationDocumentEnsureResolver(document);
     RELEASE_ASSERT(extension);
     return *extension;
 }
 
-// Transitional (G3 D15): legacy storage is available only before D1 installs the resolvers.
+// D1 stores all document animation state in the registered slot. Never call back into
+// Document's forwarding accessors, including before registration.
 DocumentTimeline& DocumentAnimationExtension::timeline(Document& document)
 {
-    if (!animationDocumentEnsureResolver)
-        return document.timeline();
     return ensure(document).timeline();
 }
 
 AnimationTimelinesController& DocumentAnimationExtension::ensureTimelinesController(Document& document)
 {
-    if (!animationDocumentEnsureResolver)
-        return document.ensureTimelinesController();
     return ensure(document).ensureTimelinesController();
 }
 
 StyleOriginatedTimelinesController& DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(Document& document)
 {
-    if (!animationDocumentEnsureResolver)
-        return document.ensureStyleOriginatedTimelinesController();
     return ensure(document).ensureStyleOriginatedTimelinesController();
 }
 
 DocumentTimeline* DocumentAnimationExtension::existingTimeline(Document& document)
 {
-    if (!animationDocumentExistingResolver)
-        return document.existingTimeline();
     auto* extension = resolve(document);
     return extension ? extension->existingTimeline() : nullptr;
 }
 
 AnimationTimelinesController* DocumentAnimationExtension::timelinesController(Document& document)
 {
-    if (!animationDocumentExistingResolver)
-        return document.timelinesController();
     auto* extension = resolve(document);
     return extension ? extension->timelinesController() : nullptr;
 }
 
 StyleOriginatedTimelinesController* DocumentAnimationExtension::styleOriginatedTimelinesController(Document& document)
 {
-    if (!animationDocumentExistingResolver)
-        return document.styleOriginatedTimelinesController();
     auto* extension = resolve(document);
     return extension ? extension->styleOriginatedTimelinesController() : nullptr;
 }
@@ -313,14 +303,8 @@ void DocumentAnimationLayer::elementWasRemoved(Element& element)
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
 {
-    if (animationDocumentExistingResolver) {
-        if (auto* extension = DocumentAnimationExtension::resolve(document))
-            extension->detachFromDocument();
-        return;
-    }
-    // Transitional (D15): Document releases its own m_timeline after this.
-    if (CheckedPtr timelinesController = document.timelinesController())
-        timelinesController->detachFromDocument();
+    if (auto* extension = DocumentAnimationExtension::resolve(document))
+        extension->detachFromDocument();
 }
 
 void DocumentAnimationLayer::documentDidResolveStyle(Document& document)
@@ -378,7 +362,122 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 // G3 D1/O6: called by registerEngineDOMLayers() (Page::Page). Replaces P0's no-op of the same name.
 void registerAnimationLayer()
 {
+    DocumentAnimationExtension::setResolvers(
+        [](Document& document) {
+            return static_cast<DocumentAnimationExtension*>(document.extension(DocumentExtensionSlot::Animation));
+        },
+        [](Document& document) {
+            return static_cast<DocumentAnimationExtension*>(document.ensureExtension(DocumentExtensionSlot::Animation));
+        });
     DOMLayerRegistry::registerAnimationLayer(DocumentAnimationLayer::singleton());
 }
 
 } // namespace WebCore
+
+namespace WebCore {
+AnimationTimelinesController& Document::ensureTimelinesController()
+{
+    return DocumentAnimationExtension::ensureTimelinesController(*this);
+}
+
+StyleOriginatedTimelinesController& Document::ensureStyleOriginatedTimelinesController()
+{
+    return DocumentAnimationExtension::ensureStyleOriginatedTimelinesController(*this);
+}
+
+DocumentTimeline& Document::timeline()
+{
+    auto* timeline = DOMLayerRegistry::animation().timeline(*this);
+    RELEASE_ASSERT(timeline);
+    return *timeline;
+}
+
+bool Document::hasProgressBasedScrollDrivenAnimation() const
+{
+    auto* extension = DocumentAnimationExtension::resolve(const_cast<Document&>(*this));
+    return extension && extension->hasProgressBasedScrollDrivenAnimation();
+}
+
+Vector<Ref<WebAnimation>> Document::getAnimations()
+{
+    return DOMLayerRegistry::animation().getAnimations(*this);
+}
+
+void Document::keyframesRuleDidChange(const String& name)
+{
+    DOMLayerRegistry::animation().keyframesRuleDidChange(*this, name);
+}
+
+Vector<Ref<WebAnimation>> Document::matchingAnimations(NOESCAPE const Function<bool(Element&)>& function)
+{
+    // For the list of animations to be current, we need to account for any pending CSS changes,
+    // such as updates to CSS Animations and CSS Transitions. This requires updating layout as
+    // well since resolving layout-dependent media queries could yield animations.
+    if (RefPtr owner = ownerElement())
+        protect(owner->document())->updateLayout();
+    updateStyleIfNeeded();
+
+    Vector<Ref<WebAnimation>> animations;
+
+    auto effectCanBeListed = [&](AnimationEffect* effect) {
+        if (auto* keyframeEffect = dynamicDowncast<KeyframeEffect>(effect)) {
+            RefPtr target = keyframeEffect->target();
+            return target && target->isConnected() && &target->document() == this && function(*target);
+        }
+
+        return false;
+    };
+
+    for (auto& animation : WebAnimation::instances()) {
+        if (animation->isRelevant() && effectCanBeListed(protect(animation->effect())))
+            animations.append(animation);
+    }
+
+    std::ranges::stable_sort(animations, [](auto& lhs, auto& rhs) {
+        return compareAnimationsByCompositeOrder(lhs, rhs);
+    });
+
+    return animations;
+}
+
+void Document::updateAnimationsAndSendEvents()
+{
+    RefPtr window = m_window;
+    if (!window)
+        return;
+
+    if (CheckedPtr timelinesController = this->timelinesController())
+        timelinesController->updateAnimationsAndSendEvents(window->frozenNowTimestamp());
+}
+
+void Document::updateStaleScrollTimelines()
+{
+    if (CheckedPtr timelinesController = this->timelinesController())
+        timelinesController->updateStaleScrollTimelines();
+}
+
+#if ENABLE(THREADED_ANIMATIONS)
+void Document::runPostRenderingUpdateAnimationTasks()
+{
+    if (CheckedPtr timelinesController = this->timelinesController())
+        timelinesController->runPostRenderingUpdateTasks();
+}
+
+#endif
+
+DocumentTimeline* Document::existingTimeline() const
+{
+    return DocumentAnimationExtension::existingTimeline(const_cast<Document&>(*this));
+}
+
+AnimationTimelinesController* Document::timelinesController() const
+{
+    return DocumentAnimationExtension::timelinesController(const_cast<Document&>(*this));
+}
+
+StyleOriginatedTimelinesController* Document::styleOriginatedTimelinesController()
+{
+    return DocumentAnimationExtension::styleOriginatedTimelinesController(*this);
+}
+
+}

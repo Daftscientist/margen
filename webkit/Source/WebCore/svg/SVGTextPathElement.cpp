@@ -22,11 +22,13 @@
 
 #include "config.h"
 #include "SVGTextPathElement.h"
+#include "ElementRendererKind.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
+#include "SVGDOMNamespace.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGResource.h"
 #include "NodeName.h"
-#include "RenderSVGTextPath.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
@@ -121,9 +123,9 @@ void SVGTextPathElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGTextContentElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGTextPathElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGTextPathElement::rendererKind() const
 {
-    return createRenderer<RenderSVGTextPath>(*this, WTF::move(style));
+    return ElementRendererKind::SVGTextPathElement;
 }
 
 bool SVGTextPathElement::childShouldCreateRenderer(const Node& child) const
@@ -157,11 +159,11 @@ void SVGTextPathElement::buildPendingResource()
     if (!target.element) {
         // Do not register as pending if we are already pending this resource.
         Ref treeScope = treeScopeForSVGReferences();
-        if (treeScope->isPendingSVGResource(*this, target.identifier))
+        if (svgTreeScopeExtension(treeScope).isPendingSVGResource(*this, target.identifier))
             return;
 
         if (!target.identifier.isEmpty()) {
-            treeScope->addPendingSVGResource(target.identifier, *this);
+            svgTreeScopeExtension(treeScope).addPendingSVGResource(target.identifier, *this);
             ASSERT(hasPendingResources());
         }
     } else if (RefPtr pathElement = dynamicDowncast<SVGPathElement>(*target.element))
@@ -170,11 +172,8 @@ void SVGTextPathElement::buildPendingResource()
     if (document().settings().layerBasedSVGEngineEnabled())
         return;
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
-        return;
-
-    LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(*renderer);
+    if (auto* handle = rendererHandle())
+        handle->elementStateDidChange(ElementRendererUpdate::SVGMarkForLayoutAndParentResourceInvalidation);
 }
 
 Node::NeedsPostConnectionSteps SVGTextPathElement::insertionSteps(InsertionType insertionType, ContainerNode& parentOfInsertedTree)

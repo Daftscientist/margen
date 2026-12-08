@@ -25,11 +25,12 @@
 
 #include "config.h"
 #include "SVGFilterElement.h"
+#include "ElementRendererUpdate.h"
+#include "RendererHandle.h"
 
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGResourceFilter.h"
+#include "ElementRendererKind.h"
 #include "NodeName.h"
-#include "RenderSVGResourceFilter.h"
 #include "SVGElementInlines.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include "SVGNames.h"
@@ -129,20 +130,17 @@ void SVGFilterElement::childrenChanged(const ChildChange& change)
         return;
 
     if (document().settings().layerBasedSVGEngineEnabled()) {
-        if (CheckedPtr filterRenderer = dynamicDowncast<RenderSVGResourceFilter>(renderer()))
-            filterRenderer->invalidateFilter();
+        if (auto* handle = rendererHandle())
+            handle->elementStateDidChange(ElementRendererUpdate::SVGInvalidateFilter);
         return;
     }
 
     updateSVGRendererForElementChange();
 }
 
-RenderPtr<RenderElement> SVGFilterElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGFilterElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceFilter>(*this, WTF::move(style));
-
-    return createRenderer<LegacyRenderSVGResourceFilter>(*this, WTF::move(style));
+    return ElementRendererKind::SVGFilterElement;
 }
 
 bool SVGFilterElement::childShouldCreateRenderer(const Node& child) const

@@ -189,3 +189,17 @@ IsolatedSVGDocumentContext* SVGDocumentExtensions::isolatedSVGDocumentContext(co
 }
 
 }
+
+namespace WebCore {
+SVGDocumentExtensions& Document::svgExtensions()
+{
+    auto* value = ensureExtension(DocumentExtensionSlot::SVG);
+    RELEASE_ASSERT(value);
+    return static_cast<SVGDocumentExtensions&>(*value);
+}
+
+SVGDocumentExtensions* Document::svgExtensionsIfExists()
+{
+    return static_cast<SVGDocumentExtensions*>(extension(DocumentExtensionSlot::SVG));
+}
+} // namespace WebCore

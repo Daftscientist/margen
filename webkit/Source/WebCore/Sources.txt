@@ -25,6 +25,7 @@ Modules/highlight/AppHighlightRangeData.cpp
 Modules/highlight/AppHighlightStorage.cpp @cost:4
 Modules/highlight/Highlight.cpp @cost:4
 Modules/highlight/HighlightRegistry.cpp @cost:3
+accessibility/AXAccessibilityLayer.cpp
 accessibility/AXAttributeCacheScope.cpp
 accessibility/AXComputedObjectAttributeCache.cpp
 accessibility/AXCoreObject.cpp @header:RenderStyleGetters
@@ -82,9 +83,11 @@ animation/CSSAnimationEvent.cpp
 animation/CSSTransition.cpp
 animation/CSSTransitionEvent.cpp
 animation/CompositeOperation.cpp
+animation/DOMServiceQuirks.cpp @no-unify
 animation/DocumentAnimationExtension.cpp
 animation/DocumentTimeline.cpp @header:RenderStyleGetters
 animation/EffectTiming.cpp
+animation/ElementAnimationAccessors.cpp @no-unify
 animation/ElementAnimationRareData.cpp
 animation/FrameRateAligner.cpp
 animation/KeyframeEffect.cpp @header:RenderStyleGetters
@@ -114,13 +117,13 @@ css/CSSClipValue.cpp
 css/CSSColorImageValue.cpp
 css/CSSColorSchemeValue.cpp
 css/CSSColorValue.cpp
-css/CSSComputedStyleDeclaration.cpp @header:RenderStyleGetters
-css/CSSConditionRule.cpp
-css/CSSContainerRule.cpp
+dom/cssom/CSSComputedStyleDeclaration.cpp @header:RenderStyleGetters
+dom/cssom/CSSConditionRule.cpp
+dom/cssom/CSSContainerRule.cpp
 css/CSSContentValue.cpp
 css/CSSCounterStyleDescriptors.cpp
-css/CSSCounterStyleRegistry.cpp
-css/CSSCounterStyleRule.cpp
+style/fonts/CSSCounterStyleRegistry.cpp
+dom/cssom/CSSCounterStyleRule.cpp
 css/CSSCrossfadeValue.cpp
 css/CSSCursorImageValue.cpp
 css/CSSCustomIdentValue.cpp
@@ -129,24 +132,24 @@ css/CSSDynamicRangeLimitValue.cpp
 css/CSSEasingFunctionValue.cpp
 css/CSSFilterImageValue.cpp
 css/CSSFilterValue.cpp
-css/CSSFontFace.cpp
-css/CSSFontFaceDescriptors.cpp
-css/CSSFontFaceRule.cpp
-css/CSSFontFaceSet.cpp
-css/CSSFontFaceSource.cpp
+style/fonts/CSSFontFace.cpp
+dom/cssom/CSSFontFaceDescriptors.cpp
+dom/cssom/CSSFontFaceRule.cpp
+style/fonts/CSSFontFaceSet.cpp
+style/fonts/CSSFontFaceSource.cpp
 css/CSSFontFaceSrcValue.cpp
 css/CSSFontFamilyNameValue.cpp
 css/CSSFontFeatureValue.cpp
-css/CSSFontFeatureValuesRule.cpp
-css/CSSFontPaletteValuesRule.cpp
-css/CSSFontSelector.cpp
+dom/cssom/CSSFontFeatureValuesRule.cpp
+dom/cssom/CSSFontPaletteValuesRule.cpp
+style/fonts/CSSFontSelector.cpp
 css/CSSFontStyleRangeValue.cpp
 css/CSSFontStyleWithAngleValue.cpp
 css/CSSFontValue.cpp
 css/CSSFontVariationValue.cpp
-css/CSSFunctionDeclarations.cpp
-css/CSSFunctionDescriptors.cpp
-css/CSSFunctionRule.cpp
+dom/cssom/CSSFunctionDeclarations.cpp
+dom/cssom/CSSFunctionDescriptors.cpp
+dom/cssom/CSSFunctionRule.cpp
 css/CSSFunctionValue.cpp
 css/CSSGradientValue.cpp
 css/CSSGridAutoFlowValue.cpp
@@ -154,16 +157,16 @@ css/CSSGridLineValue.cpp
 css/CSSGridTemplateAreasValue.cpp
 css/CSSGridTemplateListValue.cpp
 css/CSSGridTrackSizesValue.cpp
-css/CSSGroupingRule.cpp
+dom/cssom/CSSGroupingRule.cpp
 css/CSSKeywordValue.cpp
 css/CSSImageSetOptionValue.cpp
 css/CSSImageSetValue.cpp
 css/CSSImageValue.cpp
-css/CSSImportRule.cpp
-css/CSSKeyframeRule.cpp
-css/CSSKeyframesRule.cpp
-css/CSSLayerBlockRule.cpp
-css/CSSLayerStatementRule.cpp
+dom/cssom/CSSImportRule.cpp
+dom/cssom/CSSKeyframeRule.cpp
+dom/cssom/CSSKeyframesRule.cpp
+dom/cssom/CSSLayerBlockRule.cpp
+dom/cssom/CSSLayerStatementRule.cpp
 css/CSSLightDarkImageValue.cpp
 css/CSSMarkup.cpp
 css/CSSMaskBorderOutsetValue.cpp
@@ -171,45 +174,45 @@ css/CSSMaskBorderRepeatValue.cpp
 css/CSSMaskBorderSliceValue.cpp
 css/CSSMaskBorderSourceValue.cpp
 css/CSSMaskBorderWidthValue.cpp
-css/CSSMediaRule.cpp
+dom/cssom/CSSMediaRule.cpp
 css/CSSNamedImageValue.cpp
-css/CSSNamespaceRule.cpp
-css/CSSNestedDeclarations.cpp
+dom/cssom/CSSNamespaceRule.cpp
+dom/cssom/CSSNestedDeclarations.cpp
 css/CSSOffsetRotateValue.cpp
-css/CSSPageDescriptors.cpp
-css/CSSPageRule.cpp
+dom/cssom/CSSPageDescriptors.cpp
+dom/cssom/CSSPageRule.cpp
 css/CSSPaintImageValue.cpp
 css/CSSPathValue.cpp
 css/CSSShorthandSubstitutionValue.cpp
-css/CSSPositionTryDescriptors.cpp
-css/CSSPositionTryRule.cpp
+dom/cssom/CSSPositionTryDescriptors.cpp
+dom/cssom/CSSPositionTryRule.cpp
 css/CSSPositionValue.cpp
 css/CSSPrimitiveValue.cpp @header:RenderStyleGetters
 css/CSSProperty.cpp
 css/CSSPropertyInitialValues.cpp
-css/CSSPropertyRule.cpp
-css/CSSPropertySourceData.cpp
+dom/cssom/CSSPropertyRule.cpp
+dom/cssom/CSSPropertySourceData.cpp
 css/CSSQuotesValue.cpp
 css/CSSRandomKeyParser.cpp
 css/CSSRatioValue.cpp
 css/CSSRayValue.cpp
 css/CSSRegisteredCounterStyle.cpp
 css/CSSRegisteredCustomProperty.cpp
-css/CSSRule.cpp
-css/CSSRuleList.cpp
-css/CSSScopeRule.cpp
+dom/cssom/CSSRule.cpp
+dom/cssom/CSSRuleList.cpp
+dom/cssom/CSSScopeRule.cpp
 css/CSSScrollValue.cpp
-css/CSSSegmentedFontFace.cpp
+style/fonts/CSSSegmentedFontFace.cpp
 css/CSSSelector.cpp
 css/CSSSelectorList.cpp
-css/CSSStartingStyleRule.cpp
+dom/cssom/CSSStartingStyleRule.cpp
 css/CSSStringValue.cpp
-css/CSSStyleDeclaration.cpp
-css/CSSStyleProperties.cpp @cost:3
-css/CSSStyleRule.cpp
-css/CSSStyleSheet.cpp @cost:3
-css/CSSStyleSheetObservableArray.cpp @cost:4
-css/CSSSupportsRule.cpp
+dom/cssom/CSSStyleDeclaration.cpp
+dom/cssom/CSSStyleProperties.cpp @cost:3
+dom/cssom/CSSStyleRule.cpp
+dom/cssom/CSSStyleSheet.cpp @cost:3
+dom/cssom/CSSStyleSheetObservableArray.cpp @cost:4
+dom/cssom/CSSSupportsRule.cpp
 css/CSSTextShadowPropertyValue.cpp
 css/CSSToLengthConversionData.cpp @header:RenderStyleGetters
 css/CSSTransformListValue.cpp
@@ -222,37 +225,38 @@ css/CSSValuePair.cpp
 css/CSSValuePool.cpp
 css/CSSVariableData.cpp
 css/CSSSubstitutionValue.cpp
-css/CSSViewTransitionRule.cpp
+dom/cssom/CSSViewTransitionRule.cpp
 css/CSSViewValue.cpp
 css/CSSWebkitBoxReflectValue.cpp
 css/ComputedStyleDependencies.cpp
-css/DOMCSSNamespace.cpp
-css/DOMCSSRegisterCustomProperty.cpp @cost:3
-css/DOMMatrix.cpp
-css/DOMMatrixReadOnly.cpp @cost:4
-css/FontFace.cpp @cost:5
-css/FontFaceSet.cpp @cost:3
+dom/cssom/DOMCSSNamespace.cpp
+dom/cssom/DOMCSSRegisterCustomProperty.cpp @cost:3
+dom/cssom/DOMMatrix.cpp
+dom/cssom/DOMMatrixReadOnly.cpp @cost:4
+style/fonts/FontFace.cpp @cost:5
+style/fonts/FontFaceSet.cpp @cost:3
 css/ImmutableStyleProperties.cpp
-css/MediaList.cpp
-css/MediaQueryList.cpp
-css/MediaQueryListEvent.cpp
-css/MediaQueryMatcher.cpp @cost:3
+dom/cssom/MediaList.cpp
+dom/cssom/MediaQueryList.cpp
+dom/cssom/MediaQueryListEvent.cpp
+style/query/MediaQueryMatcher.cpp @cost:3
 css/MediaQueryParserContext.cpp
 css/MutableStyleProperties.cpp
-css/PropertySetCSSDescriptors.cpp
-css/SelectorChecker.cpp @cost:6
-css/SelectorFilter.cpp
+dom/cssom/PropertySetCSSDescriptors.cpp
+dom/selectors/SelectorChecker.cpp @cost:6
+dom/selectors/SelectorFilter.cpp
+dom/selectors/SelectorMatchSupport.cpp @no-unify
 css/ShorthandSerializer.cpp
-css/StyleAttributeMutationScope.cpp
-css/StyleMedia.cpp
+dom/cssom/StyleAttributeMutationScope.cpp
+dom/cssom/StyleMedia.cpp
 css/StyleProperties.cpp
 css/StylePropertyShorthand.cpp
 css/StyleRule.cpp
 css/StyleRuleFunction.cpp
 css/StyleRuleImport.cpp
-css/StyleSheet.cpp
+dom/cssom/StyleSheet.cpp
 css/StyleSheetContents.cpp @cost:3
-css/StyleSheetList.cpp
+dom/cssom/StyleSheetList.cpp
 css/calc/CSSCalcOperator.cpp
 css/calc/CSSCalcSymbolTable.cpp
 css/calc/CSSCalcSymbolsAllowed.cpp
@@ -265,13 +269,13 @@ css/calc/CSSCalcTree+Simplification.cpp @header:RenderStyleGetters
 css/calc/CSSCalcTree.cpp
 css/calc/CSSCalcType.cpp
 css/calc/CSSCalcValue.cpp
-css/deprecated-cssom/DeprecatedCSSOMCustomValue.cpp
-css/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.cpp
-css/deprecated-cssom/DeprecatedCSSOMPrimitiveValueData.cpp
-css/deprecated-cssom/DeprecatedCSSOMRGBColor.cpp
-css/deprecated-cssom/DeprecatedCSSOMRect.cpp
-css/deprecated-cssom/DeprecatedCSSOMValue.cpp
-css/deprecated-cssom/DeprecatedCSSOMValueList.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMCustomValue.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMPrimitiveValue.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMPrimitiveValueData.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMRGBColor.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMRect.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMValue.cpp
+dom/cssom/deprecated-cssom/DeprecatedCSSOMValueList.cpp
 css/parser/CSSAtRuleID.cpp
 css/parser/CSSCustomPropertySyntax.cpp
 css/parser/CSSParser.cpp @cost:3
@@ -332,61 +336,61 @@ css/parser/CSSTokenizerInputStream.cpp
 css/parser/CSSSubstitutionParser.cpp
 css/parser/MediaQueryBlockWatcher.cpp
 css/parser/MutableCSSSelector.cpp
-css/parser/SizesAttributeParser.cpp @header:RenderStyleGetters
+style/query/SizesAttributeParser.cpp @header:RenderStyleGetters
 css/query/ContainerQuery.cpp
 css/query/ContainerQueryFeatures.cpp @header:RenderStyleGetters
 css/query/ContainerQueryParser.cpp
-css/query/GenericMediaQueryEvaluator.cpp
+style/query/GenericMediaQueryEvaluator.cpp
 css/query/GenericMediaQueryParser.cpp
 css/query/GenericMediaQuerySerialization.cpp
-css/query/MediaQueryEvaluator.cpp
+style/query/MediaQueryEvaluator.cpp
 css/query/MediaQueryFeatures.cpp @header:RenderStyleGetters
 css/query/MediaQueryParser.cpp
-css/typedom/CSSOMKeywordValue.cpp
-css/typedom/CSSNumericFactory.cpp
-css/typedom/CSSNumericValue.cpp
-css/typedom/CSSOMVariableReferenceValue.cpp
-css/typedom/CSSStyleImageValue.cpp
-css/typedom/CSSStyleValue.cpp
-css/typedom/CSSStyleValueFactory.cpp
-css/typedom/CSSUnitValue.cpp
-css/typedom/CSSUnparsedValue.cpp
-css/typedom/ComputedStylePropertyMapReadOnly.cpp @header:RenderStyleGetters
-css/typedom/DeclaredStylePropertyMap.cpp
-css/typedom/HashMapStylePropertyMapReadOnly.cpp
-css/typedom/InlineStylePropertyMap.cpp
-css/typedom/MainThreadStylePropertyMapReadOnly.cpp
-css/typedom/StylePropertyMap.cpp
-css/typedom/StylePropertyMapReadOnly.cpp
-css/typedom/color/CSSHSL.cpp
-css/typedom/color/CSSHWB.cpp
-css/typedom/color/CSSLCH.cpp
-css/typedom/color/CSSLab.cpp
-css/typedom/color/CSSOKLCH.cpp
-css/typedom/color/CSSOKLab.cpp
-css/typedom/color/CSSOMColor.cpp
-css/typedom/color/CSSOMColorValue.cpp
-css/typedom/color/CSSRGB.cpp
-css/typedom/numeric/CSSMathClamp.cpp
-css/typedom/numeric/CSSMathInvert.cpp
-css/typedom/numeric/CSSMathMax.cpp
-css/typedom/numeric/CSSMathMin.cpp
-css/typedom/numeric/CSSMathNegate.cpp
-css/typedom/numeric/CSSMathProduct.cpp
-css/typedom/numeric/CSSMathSum.cpp
-css/typedom/numeric/CSSMathValue.cpp
-css/typedom/numeric/CSSNumericArray.cpp
-css/typedom/numeric/CSSNumericType.cpp
-css/typedom/transform/CSSMatrixComponent.cpp
-css/typedom/transform/CSSPerspective.cpp
-css/typedom/transform/CSSRotate.cpp
-css/typedom/transform/CSSScale.cpp
-css/typedom/transform/CSSSkew.cpp
-css/typedom/transform/CSSSkewX.cpp
-css/typedom/transform/CSSSkewY.cpp
-css/typedom/transform/CSSTransformComponent.cpp
-css/typedom/transform/CSSTransformValue.cpp
-css/typedom/transform/CSSTranslate.cpp
+dom/cssom/typedom/CSSOMKeywordValue.cpp
+dom/cssom/typedom/CSSNumericFactory.cpp
+dom/cssom/typedom/CSSNumericValue.cpp
+dom/cssom/typedom/CSSOMVariableReferenceValue.cpp
+dom/cssom/typedom/CSSStyleImageValue.cpp
+dom/cssom/typedom/CSSStyleValue.cpp
+dom/cssom/typedom/CSSStyleValueFactory.cpp
+dom/cssom/typedom/CSSUnitValue.cpp
+dom/cssom/typedom/CSSUnparsedValue.cpp
+dom/cssom/typedom/ComputedStylePropertyMapReadOnly.cpp @header:RenderStyleGetters
+dom/cssom/typedom/DeclaredStylePropertyMap.cpp
+dom/cssom/typedom/HashMapStylePropertyMapReadOnly.cpp
+dom/cssom/typedom/InlineStylePropertyMap.cpp
+dom/cssom/typedom/MainThreadStylePropertyMapReadOnly.cpp
+dom/cssom/typedom/StylePropertyMap.cpp
+dom/cssom/typedom/StylePropertyMapReadOnly.cpp
+dom/cssom/typedom/color/CSSHSL.cpp
+dom/cssom/typedom/color/CSSHWB.cpp
+dom/cssom/typedom/color/CSSLCH.cpp
+dom/cssom/typedom/color/CSSLab.cpp
+dom/cssom/typedom/color/CSSOKLCH.cpp
+dom/cssom/typedom/color/CSSOKLab.cpp
+dom/cssom/typedom/color/CSSOMColor.cpp
+dom/cssom/typedom/color/CSSOMColorValue.cpp
+dom/cssom/typedom/color/CSSRGB.cpp
+dom/cssom/typedom/numeric/CSSMathClamp.cpp
+dom/cssom/typedom/numeric/CSSMathInvert.cpp
+dom/cssom/typedom/numeric/CSSMathMax.cpp
+dom/cssom/typedom/numeric/CSSMathMin.cpp
+dom/cssom/typedom/numeric/CSSMathNegate.cpp
+dom/cssom/typedom/numeric/CSSMathProduct.cpp
+dom/cssom/typedom/numeric/CSSMathSum.cpp
+dom/cssom/typedom/numeric/CSSMathValue.cpp
+dom/cssom/typedom/numeric/CSSNumericArray.cpp
+dom/cssom/typedom/numeric/CSSNumericType.cpp
+dom/cssom/typedom/transform/CSSMatrixComponent.cpp
+dom/cssom/typedom/transform/CSSPerspective.cpp
+dom/cssom/typedom/transform/CSSRotate.cpp
+dom/cssom/typedom/transform/CSSScale.cpp
+dom/cssom/typedom/transform/CSSSkew.cpp
+dom/cssom/typedom/transform/CSSSkewX.cpp
+dom/cssom/typedom/transform/CSSSkewY.cpp
+dom/cssom/typedom/transform/CSSTransformComponent.cpp
+dom/cssom/typedom/transform/CSSTransformValue.cpp
+dom/cssom/typedom/transform/CSSTranslate.cpp
 css/values/CSSSerializationContext.cpp
 css/values/CSSValueTypes.cpp
 css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp
@@ -458,9 +462,11 @@ css/values/shapes/CSSPolygonFunction.cpp
 css/values/shapes/CSSRectFunction.cpp
 css/values/shapes/CSSShapeFunction.cpp
 css/values/shapes/CSSXywhFunction.cpp
+dom/ARIARoles.cpp
 dom/AbortController.cpp
 dom/AbortSignal.cpp
 dom/AbstractRange.cpp
+dom/AccessibilityLayer.cpp
 dom/ActiveDOMCallback.cpp
 dom/ActiveDOMObject.cpp
 dom/AddEventListenerOptions.cpp
@@ -546,7 +552,6 @@ dom/ExtensionStyleSheets.cpp
 dom/FindRevealAlgorithms.cpp @header:RenderStyleGetters
 dom/FocusEvent.cpp
 dom/FormDataEvent.cpp
-dom/FragmentDirectiveGenerator.cpp
 dom/FragmentDirectiveParser.cpp
 dom/FragmentDirectiveRangeFinder.cpp @header:RenderStyleGetters
 dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
@@ -589,8 +594,8 @@ dom/PositionIterator.cpp @header:RenderStyleGetters
 dom/ProcessingInstruction.cpp
 dom/ProgressEvent.cpp
 dom/PseudoElement.cpp @header:RenderStyleGetters
-dom/QualifiedName.cpp
-dom/QualifiedNameCache.cpp
+platform/names/QualifiedName.cpp
+platform/names/QualifiedNameCache.cpp
 dom/RadioButtonGroups.cpp
 dom/Range.cpp
 dom/ScopedEventQueue.cpp
@@ -1002,7 +1007,7 @@ loader/ResourceLoadInfo.cpp
 loader/ResourceLoadNotifier.cpp
 loader/ResourceLoader.cpp
 loader/SinkDocument.cpp
-loader/SubresourceIntegrity.cpp
+loader/cache/SubresourceIntegrity.cpp
 loader/SubresourceLoader.cpp
 loader/archive/Archive.cpp
 loader/archive/ArchiveFactory.cpp
@@ -1031,9 +1036,10 @@ loader/cache/CachedTextTrack.cpp
 loader/cache/CachedXSLStyleSheet.cpp
 loader/cache/KeepaliveRequestTracker.cpp
 loader/cache/MemoryCache.cpp
-loader/cache/TrustedFonts.cpp
+platform/TrustedFonts.cpp
 loader/icon/IconLoader.cpp
-page/ActivityState.cpp
+page/AccessibilityRuntimeHostImpl.cpp @no-unify
+dom/ActivityState.cpp
 page/AutoscrollController.cpp @header:RenderStyleGetters @cost:6
 page/CaptionUserPreferences.cpp
 page/Chrome.cpp
@@ -1043,9 +1049,9 @@ page/ContextMenuController.cpp
 page/DOMSelection.cpp
 page/DOMWindow.cpp
 page/DebugPageOverlays.cpp @header:RenderStyleGetters @cost:6
-page/DeprecatedGlobalSettings.cpp
+dom/DeprecatedGlobalSettings.cpp
 page/DiagnosticLoggingKeys.cpp
-page/DisabledAdaptations.cpp
+dom/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
 page/EditorClient.cpp
 page/EngineDOMLayers.cpp @no-unify
@@ -1053,7 +1059,7 @@ page/EventHandler.cpp @header:RenderStyleGetters @cost:11
 page/FocusController.cpp
 page/Frame.cpp
 page/FrameDestructionObserver.cpp
-page/FrameIdentifier.cpp
+platform/network/FrameIdentifier.cpp
 page/FrameSnapshotting.cpp @header:RenderStyleGetters @cost:6
 page/FrameTree.cpp
 rendering/FrameView.cpp @header:RenderStyleGetters @cost:6
@@ -1127,13 +1133,11 @@ dom/editing/EditingStyle.cpp @header:RenderStyleGetters
 dom/editing/HTMLInterchange.cpp @header:RenderStyleGetters
 dom/editing/ICUSearcher.cpp
 dom/editing/MarkupAccumulator.cpp @cost:5
-dom/editing/TextIterator.cpp @header:RenderStyleGetters
-dom/editing/VisiblePosition.cpp @header:RenderStyleGetters
 dom/editing/VisibleSelection.cpp
-dom/editing/VisibleUnits.cpp @header:RenderStyleGetters
 dom/editing/markup.cpp @header:RenderStyleGetters
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
-page/SettingsBase.cpp @header:RenderStyleGetters @cost:6
+dom/SettingsBase.cpp @header:RenderStyleGetters @cost:6
+page/SettingsBasePageRuntime.cpp @header:RenderStyleGetters @cost:6
 page/SpatialNavigation.cpp @header:RenderStyleGetters @cost:6
 page/TextIndicatorCreation.cpp @header:RenderStyleGetters
 page/UserAgentStringParser.cpp
@@ -1143,10 +1147,10 @@ page/WindowFocusAllowedIndicator.cpp
 page/scrolling/AsyncScrollingCoordinator.cpp @header:RenderStyleGetters @cost:6
 rendering/ScrollAnchoringController.cpp @header:RenderStyleGetters @cost:6
 page/scrolling/ScrollLatchingController.cpp
-page/scrolling/ScrollSnapOffsetsInfo.cpp @header:RenderStyleGetters @cost:6
-page/scrolling/ScrollingConstraints.cpp
+rendering/ScrollSnapOffsetsInfo.cpp @header:RenderStyleGetters @cost:6
+platform/ScrollingConstraints.cpp
 page/scrolling/ScrollingCoordinator.cpp @header:RenderStyleGetters @cost:6
-page/scrolling/ScrollingCoordinatorTypes.cpp
+platform/ScrollingCoordinatorTypes.cpp
 page/scrolling/ScrollingStateFixedNode.cpp
 page/scrolling/ScrollingStateFrameHostingNode.cpp
 page/scrolling/ScrollingStateFrameScrollingNode.cpp
@@ -1643,15 +1647,18 @@ rendering/RenderDeprecatedFlexibleBox.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderElement.cpp @header:RenderStyleGetters @cost:12
 rendering/RenderFileUploadControl.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderFlexibleBox.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderFormControlDOMUpdates.cpp @no-unify
 rendering/RenderFragmentContainer.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderFragmentContainerSet.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderFragmentedFlow.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderGeometryMap.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderGrid.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderHTMLDOMUpdates.cpp @no-unify
 rendering/RenderHighlight.cpp
 rendering/RenderImage.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderImageResource.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderInline.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderIntersectionObserver.cpp @no-unify
 rendering/RenderLayer.cpp @header:RenderStyleGetters @cost:11
 rendering/RenderLayerBacking.cpp @header:RenderStyleGetters @cost:10
 rendering/RenderLayerBackingSVGAdditions.cpp @header:RenderStyleGetters @cost:7
@@ -1691,6 +1698,7 @@ rendering/RenderTableRow.cpp @header:RenderStyleGetters
 rendering/RenderTableSection.cpp @header:RenderStyleGetters
 rendering/RenderText.cpp @header:RenderStyleGetters
 rendering/RenderTextControl.cpp @header:RenderStyleGetters
+rendering/RenderTextControlDOMUpdates.cpp @no-unify
 rendering/RenderTextControlMultiLine.cpp @header:RenderStyleGetters
 rendering/RenderTextControlSingleLine.cpp @header:RenderStyleGetters
 rendering/RenderTextFragment.cpp @header:RenderStyleGetters
@@ -1701,6 +1709,7 @@ rendering/RenderTreeOrder.cpp
 rendering/RenderTreeMutationDisallowedScope.cpp
 rendering/RenderVTTCue.cpp @header:RenderStyleGetters
 rendering/RenderView.cpp @header:RenderStyleGetters
+rendering/RenderViewTransition.cpp @no-unify
 rendering/RenderViewTransitionCapture.cpp @header:RenderStyleGetters
 rendering/RenderWidget.cpp @header:RenderStyleGetters
 rendering/RenderedPosition.cpp @header:RenderStyleGetters
@@ -1713,6 +1722,19 @@ rendering/TextDecorationPainter.cpp @header:RenderStyleGetters
 rendering/TextPaintStyle.cpp @header:RenderStyleGetters
 rendering/TextPainter.cpp @header:RenderStyleGetters
 rendering/TransformOperationData.cpp
+rendering/anchors/G4AnchorGeometry.cpp
+rendering/anchors/G4AnchorScrollSnapshots.cpp
+rendering/editing/EditingLayout.cpp @header:RenderStyleGetters
+rendering/editing/FragmentDirectiveGenerator.cpp
+rendering/editing/MarkupVisualAppearance.cpp @header:RenderStyleGetters
+rendering/editing/PositionIteratorLayout.cpp @header:RenderStyleGetters
+rendering/editing/PositionLayout.cpp @header:RenderStyleGetters
+rendering/editing/RenderEditingServices.cpp @no-unify
+rendering/editing/TextControlEditing.cpp
+rendering/editing/TextIterator.cpp @header:RenderStyleGetters
+rendering/editing/VisiblePosition.cpp @header:RenderStyleGetters
+rendering/editing/VisibleSelectionLayout.cpp @header:RenderStyleGetters
+rendering/editing/VisibleUnits.cpp @header:RenderStyleGetters
 rendering/line/LineBreaker.cpp @header:RenderStyleGetters
 rendering/line/LineInfo.cpp @header:RenderStyleGetters
 rendering/line/LineWidth.cpp @header:RenderStyleGetters
@@ -1724,17 +1746,18 @@ rendering/shapes/RasterLayoutShape.cpp
 rendering/shapes/RectangleLayoutShape.cpp
 rendering/shapes/ShapeOutsideInfo.cpp @header:RenderStyleGetters
 rendering/stage/RenderStageServices.cpp @no-unify
-rendering/style/AutosizeStatus.cpp @header:RenderStyleGetters
-rendering/style/BorderData.cpp
-rendering/style/BorderValue.cpp
-rendering/style/GridSpan.cpp
-rendering/style/OutlineValue.cpp
-rendering/style/PositionTryOrder.cpp
-rendering/style/RenderStyleConstants.cpp
-rendering/style/StyleContentAlignmentData.cpp
-rendering/style/StyleSelfAlignmentData.cpp
+style/values/size-adjust/AutosizeStatus.cpp @header:RenderStyleGetters
+style/values/borders/BorderData.cpp
+style/values/borders/BorderValue.cpp
+style/values/grid/GridSpan.cpp
+style/values/outline/OutlineValue.cpp
+style/values/anchor-position/PositionTryOrder.cpp
+style/values/RenderStyleConstants.cpp
+style/values/align/StyleContentAlignmentData.cpp
+style/values/align/StyleSelfAlignmentData.cpp
 rendering/svg/RenderSVGBlock.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGContainer.cpp @header:RenderStyleGetters
+rendering/svg/RenderSVGDOMUpdates.cpp @no-unify
 rendering/svg/RenderSVGEllipse.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGForeignObject.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGGradientStop.cpp
@@ -1810,6 +1833,12 @@ rendering/svg/legacy/LegacyRenderSVGViewportContainer.cpp
 rendering/svg/legacy/SVGResources.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCache.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCycleSolver.cpp
+rendering/updating/ElementRendererFactory+Element.cpp @no-unify
+rendering/updating/ElementRendererFactory+FormControls.cpp @no-unify
+rendering/updating/ElementRendererFactory+HTML.cpp @no-unify
+rendering/updating/ElementRendererFactory+SVG.cpp @no-unify
+rendering/updating/ElementRendererFactory+Text.cpp @no-unify
+rendering/updating/ElementRendererFactory+TextControls.cpp @no-unify
 rendering/updating/ElementRendererFactory.cpp
 rendering/updating/RenderTreeBuilder.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlock.cpp @header:RenderStyleGetters
@@ -1834,7 +1863,8 @@ style/ContainerQueryEvaluator.cpp @header:RenderStyleGetters @cost:5
 style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
 style/ElementRuleCollector.cpp @cost:6
-style/HasSelectorFilter.cpp
+style/ElementStyleMembers.cpp @no-unify
+dom/selectors/HasSelectorFilter.cpp
 style/IdChangeInvalidation.cpp @cost:3
 style/IfConditionEvaluator.cpp
 style/InlineTextBoxStyle.cpp @header:RenderStyleGetters @cost:6
@@ -1862,7 +1892,9 @@ style/StyleColorResolver.cpp @header:RenderStyleGetters @cost:4
 style/StyleCustomProperty.cpp
 style/StyleCustomPropertyParsing.cpp
 style/StyleCustomPropertyRegistry.cpp @header:RenderStyleGetters @cost:6
+style/StyleCustomStyleResolvers+FormControls.cpp @no-unify
 style/StyleCustomStyleResolvers+SVG.cpp @no-unify
+style/StyleCustomStyleResolvers+TextControls.cpp @no-unify
 style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify
@@ -1881,9 +1913,10 @@ style/StyleResolveForFont.cpp
 style/StyleResolutionContexts.cpp
 style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
+style/StyleSVGDOMServices.cpp @no-unify
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
-style/StyleSheetContentsCache.cpp
+dom/cssom/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp @header:RenderStyleGetters @cost:6
 style/StyleTransformResolver.cpp @cost:4
@@ -2171,7 +2204,10 @@ style/values/ui/StyleCursor.cpp
 style/values/ui/StyleResize.cpp
 style/values/view-transitions/StyleViewTransitionName.cpp
 style/values/will-change/StyleWillChange.cpp
+stylecompose/DocumentUpdateDriver.cpp @no-unify
 stylecompose/G4StyleServices.cpp
+stylecompose/StyleAnchorSessionAdapter.cpp
+stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
 svg/SVGAElement.cpp @header:RenderStyleGetters
@@ -2251,20 +2287,21 @@ svg/SVGMaskElement.cpp @header:RenderStyleGetters
 svg/SVGMetadataElement.cpp
 svg/SVGMissingGlyphElement.cpp
 svg/SVGNumberList.cpp
-svg/SVGParserUtilities.cpp
+css/values/shapes/path-data/SVGParserUtilities.cpp
 svg/SVGPathAbsoluteConverter.cpp
 svg/SVGPathBlender.cpp
-svg/SVGPathBuilder.cpp
-svg/SVGPathByteStreamBuilder.cpp
-svg/SVGPathByteStreamSource.cpp
+css/values/shapes/path-data/SVGPathBuilder.cpp
+css/values/shapes/path-data/SVGPathByteStreamBuilder.cpp
+css/values/shapes/path-data/SVGPathByteStreamSource.cpp
 svg/SVGPathElement.cpp @header:RenderStyleGetters
-svg/SVGPathParser.cpp
+css/values/shapes/path-data/SVGPathParser.cpp
 svg/SVGPathSegListBuilder.cpp
 svg/SVGPathSegListSource.cpp
-svg/SVGPathStringBuilder.cpp
-svg/SVGPathStringViewSource.cpp
+css/values/shapes/path-data/SVGPathStringBuilder.cpp
+css/values/shapes/path-data/SVGPathStringViewSource.cpp
+svg/SVGPathByteStreamOperations.cpp
 svg/SVGPathTraversalStateBuilder.cpp
-svg/SVGPathUtilities.cpp
+css/values/shapes/path-data/SVGPathUtilities.cpp
 svg/SVGPatternElement.cpp
 svg/SVGPointList.cpp
 svg/SVGPolyElement.cpp
@@ -2344,7 +2381,7 @@ UserAgentStyleSheetsData.cpp
 // FIXME: We should probably move these into ${DerivedSources}/bindings/js/ so they get bundled with the custom bindings.
 
 
-css/ResourceRequester.cpp
+loader/cache/ResourceRequester.cpp
 
 page/LocalFrameServices.cpp
 

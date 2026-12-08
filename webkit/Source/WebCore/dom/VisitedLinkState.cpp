@@ -32,12 +32,13 @@
 #include "Document.h"
 #include "ElementIterator.h"
 #include "HTMLAnchorElementInlines.h"
-#include "SVGAElement.h"
-#include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "XLinkNames.h"
 #include <wtf/TZoneMallocInlines.h>
+
+#include "DOMLayerRegistry.h"
+#include "ElementNamespaceProvider.h"
 
 namespace WebCore {
 
@@ -76,8 +77,8 @@ inline static std::optional<SharedStringHash> linkHashForElement(const Element& 
 {
     if (auto anchor = dynamicDowncast<HTMLAnchorElement>(element))
         return anchor->visitedLinkHash();
-    if (auto anchor = dynamicDowncast<SVGAElement>(element))
-        return anchor->visitedLinkHash();
+    if (auto* provider = DOMLayerRegistry::namespaceProvider(element.namespaceURI()))
+        return provider->visitedLinkHashFor(element);
     return std::nullopt;
 }
 

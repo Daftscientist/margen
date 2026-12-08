@@ -3,8 +3,11 @@
 #pragma once
 
 #include <WebCore/StyleAppearance.h>
+#include <WebCore/RenderStyleConstants.h>
+#include <wtf/OptionSet.h>
 #include <WebCore/StyleDisplay.h>
 #include <WebCore/UnicodeBidi.h>
+#include <optional>
 
 namespace WebCore {
 
@@ -14,6 +17,7 @@ class WritingMode;
 
 namespace Style {
 class ComputedStyle;
+struct PseudoElementIdentifier;
 }
 
 // G3 D5/C5: the computed-style facts that DOM semantics read today (focusability, editability, visibility
@@ -24,9 +28,13 @@ class ComputedStyle;
 class ComputedStyleFacts {
 public:
     // display(); Style::Display is a style value type (cssmodel).
+    virtual float usedZoom(const Style::ComputedStyle& style) const = 0;
+    virtual bool hasNormalColorScheme(const Style::ComputedStyle& style) const = 0;
+    virtual OptionSet<ColorScheme> colorScheme(const Style::ComputedStyle& style) const = 0;
     virtual Style::Display display(const Style::ComputedStyle&) const = 0;
 
     virtual bool isVisibilityVisible(const Style::ComputedStyle&) const = 0;     // visibility() == Visibility::Visible
+    virtual bool isVisibilityHidden(const Style::ComputedStyle&) const = 0;      // P0b (H1): visibility() == Visibility::Hidden (Collapse is neither)
     virtual bool isUsedVisibilityVisible(const Style::ComputedStyle&) const = 0; // usedVisibility() == Visibility::Visible
     virtual bool effectiveInert(const Style::ComputedStyle&) const = 0;
     virtual bool isOpacityTransparent(const Style::ComputedStyle&) const = 0;    // opacity().isTransparent()
@@ -57,15 +65,29 @@ public:
     virtual bool isTextOverflowEllipsis(const Style::ComputedStyle&) const = 0;      // textOverflow() == TextOverflow::Ellipsis
     virtual bool isCursorTypePointer(const Style::ComputedStyle&) const = 0;         // cursorType() == CursorType::Pointer
 
+    // P0b (N1): ComputedStyleBase::pseudoElementStyle(), the cached style of a pseudo-element of this style (null if none).
+    virtual const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const = 0;
+
     // Quirks (dom/Quirks.cpp).
     virtual bool isPositionFixed(const Style::ComputedStyle&) const = 0;             // position() == PositionType::Fixed
     virtual bool usesViewportUnits(const Style::ComputedStyle&) const = 0;
     virtual bool isOverflowVisible(const Style::ComputedStyle&) const = 0;
     virtual bool isWidthAuto(const Style::ComputedStyle&) const = 0;                 // width().isAuto()
     virtual bool isWidthPercent(const Style::ComputedStyle&) const = 0;              // width().isPercent()
+    // P0b (H3): HTMLImageElement::isReplaced reads content().isData().
+    virtual bool hasContentData(const Style::ComputedStyle&) const = 0;              // content().isData()
+
+    // P0b (H1): logicalWidth().tryFixed() resolved against usedZoomForLength() (SearchInputType::decorationWidth: the width of a
+    // search field's decoration buttons); nullopt when the logical width is not a fixed length.
+    virtual std::optional<float> fixedLogicalWidthResolvingZoom(const Style::ComputedStyle&) const = 0;
 
     // Popup menu styles (HTMLSelectElement, SearchInputType).
+    // P0b (H1): a style of initial values (Style::ComputedStyle::create()), for DOM code that reads the style of a renderer and
+    // falls back to the defaults when it has none (SearchInputType::menuStyle). One shared object; callers only read it.
+    virtual const Style::ComputedStyle& defaultStyle() const = 0;
+
     virtual const FontCascade& fontCascade(const Style::ComputedStyle&) const = 0;
+    virtual FontCascade defaultFontCascade() const = 0; // P0b (H2): the font of a freshly created default style (Style::ComputedStyle::createPtr()->fontCascade())
     virtual Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
     virtual Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const = 0;
 

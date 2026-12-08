@@ -23,14 +23,14 @@
 #include "config.h"
 #include "MouseRelatedEvent.h"
 
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "Document.h"
+#include "DocumentLayoutQueries.h"
 #include "EventNames.h"
-#include "LocalFrameViewBase.h"
-#include "FrameViewHost.h"
 #include "MouseEventInit.h"
-#include "RenderBoxModelObjectInlines.h"
-#include "RenderLayer.h"
-#include "RenderLayerInlines.h"
-#include "RenderObject.h"
+#include "NodeDocument.h"
+#include "WindowServices.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -104,8 +104,7 @@ void MouseRelatedEvent::init(bool isSimulated, const DoublePoint& windowLocation
 {
     if (!isSimulated) {
         if (RefPtr frameView = frameViewFromWindow(protect(eventView()))) {
-            DoublePoint absolutePoint = frameView->windowToContents(windowLocation);
-            DoublePoint documentPoint = frameView->host().absoluteToDocumentPoint(absolutePoint);
+            DoublePoint documentPoint = frameView->windowToDocumentPoint(windowLocation);
             m_pageLocation = WTF::move(documentPoint);
             m_clientLocation = pagePointToClientPoint(m_pageLocation, frameView.get());
         }
@@ -130,25 +129,25 @@ void MouseRelatedEvent::initCoordinates()
     m_hasCachedRelativePosition = false;
 }
 
-LocalFrameViewBase* MouseRelatedEvent::frameViewFromWindow(EventView* view)
+EventView* MouseRelatedEvent::frameViewFromWindow(EventView* view)
 {
-    return view ? view->eventFrameView() : nullptr;
+    return view && view->hasEventFrameView() ? view : nullptr;
 }
 
-DoublePoint MouseRelatedEvent::pagePointToClientPoint(DoublePoint pagePoint, LocalFrameViewBase* frameView)
+DoublePoint MouseRelatedEvent::pagePointToClientPoint(DoublePoint pagePoint, EventView* frameView)
 {
     if (!frameView)
         return pagePoint;
 
-    return frameView->host().documentToClientPoint(pagePoint);
+    return frameView->documentToClientPoint(pagePoint);
 }
 
-DoublePoint MouseRelatedEvent::pagePointToAbsolutePoint(DoublePoint pagePoint, LocalFrameViewBase* frameView)
+DoublePoint MouseRelatedEvent::pagePointToAbsolutePoint(DoublePoint pagePoint, EventView* frameView)
 {
     if (!frameView)
         return pagePoint;
     
-    return pagePoint.scaled(frameView->host().documentToAbsoluteScaleFactor());
+    return pagePoint.scaled(frameView->documentToAbsoluteScaleFactor());
 }
 
 void MouseRelatedEvent::initCoordinates(const DoublePoint& clientLocation)
@@ -175,7 +174,7 @@ void MouseRelatedEvent::initCoordinates(const DoublePoint& clientLocation)
 float MouseRelatedEvent::documentToAbsoluteScaleFactor() const
 {
     if (RefPtr frameView = frameViewFromWindow(protect(eventView())))
-        return frameView->host().documentToAbsoluteScaleFactor();
+        return frameView->documentToAbsoluteScaleFactor();
 
     return 1;
 }
@@ -196,21 +195,6 @@ void MouseRelatedEvent::computeRelativePosition()
     if (!targetNode)
         return;
 
-    // Find the target renderer, adjusting for SVG elements.
-    auto findTargetRendererAndAdjustedNode = [](const RefPtr<Node>& node) {
-        CheckedPtr renderer = node->renderer();
-        if (!renderer || !renderer->isSVGRenderer())
-            return std::pair { renderer, node };
-
-        // If this is an SVG node, compute the offset to the padding box of the
-        // outermost SVG root (== the closest ancestor that has a CSS layout box.).
-        while (!renderer->isRenderOrLegacyRenderSVGRoot())
-            renderer = renderer->parent();
-
-        // Update the target node to point to the SVG root.
-        return std::pair { renderer, protect(renderer->node()) };
-    };
-
     // Compute coordinates that are based on the target.
     m_layerLocation = LayoutPoint(m_pageLocation);
     m_offsetLocation = m_pageLocation;
@@ -218,51 +202,14 @@ void MouseRelatedEvent::computeRelativePosition()
     // Must have an updated render tree for this math to work correctly.
     protect(targetNode->document())->updateLayoutIgnorePendingStylesheets();
 
-    // Adjust offsetLocation to be relative to the target's padding box.
-    auto [renderer, adjustedNode] = findTargetRendererAndAdjustedNode(targetNode);
-    if (targetNode != adjustedNode)
-        targetNode = WTF::move(adjustedNode);
-
-    if (renderer) {
-        m_offsetLocation = renderer->absoluteToLocal(absoluteLocation(), MapCoordinatesMode::UseTransforms);
-
-        if (CheckedPtr boxModel = dynamicDowncast<RenderBoxModelObject>(renderer.get()))
-            m_offsetLocation.move(-boxModel->borderLeft(), -boxModel->borderTop());
-
-        float scaleFactor = 1 / documentToAbsoluteScaleFactor();
-        if (scaleFactor != 1.0f)
-            m_offsetLocation.scale(scaleFactor);
-    }
-
-    // Adjust layerLocation to be relative to the layer.
+    // Adjust offsetLocation to be relative to the target's padding box (the outermost SVG root for an SVG renderer) and
+    // layerLocation to be relative to the layer: the render layer's half of the computation.
     // FIXME: event.layerX and event.layerY are poorly defined,
     // and probably don't always correspond to RenderLayer offsets.
     // https://bugs.webkit.org/show_bug.cgi?id=21868
-    RefPtr node = WTF::move(targetNode);
-    while (node && !node->renderer())
-        node = node->parentNode();
-
-    if (node) {
-        CheckedPtr layer = node->renderer()->enclosingLayer();
-        while (layer && !layer->isSelfPaintingLayer())
-            layer = layer->parent();
-
-        if (layer) {
-            // Start with absoluteLocation which is already in absolute coordinates
-            // (has zoom factor applied via documentToAbsoluteScaleFactor).
-            auto layerLocationInAbsoluteCoords = absoluteLocation();
-
-            // Convert layer position to absolute coordinates accounting for transforms.
-            auto layerAbsolutePosition = layer->renderer().localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms);
-
-            // Subtract the layer's absolute position from the mouse absolute position.
-            layerLocationInAbsoluteCoords.moveBy(-layerAbsolutePosition);
-
-            // Scale back to page coordinates (remove zoom factor).
-            auto inverseScaleFactor = 1 / documentToAbsoluteScaleFactor();
-            m_layerLocation = LayoutPoint(layerLocationInAbsoluteCoords.scaled(inverseScaleFactor));
-        }
-    }
+    auto relativeLocation = DOMLayerRegistry::render().layoutQueries(targetNode->document()).mouseEventRelativeLocation(*targetNode, absoluteLocation(), documentToAbsoluteScaleFactor(), { m_offsetLocation, m_layerLocation });
+    m_offsetLocation = relativeLocation.offset;
+    m_layerLocation = relativeLocation.layer;
 
     m_hasCachedRelativePosition = true;
 }

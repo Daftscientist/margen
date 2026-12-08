@@ -35,6 +35,9 @@
 #include "BeforeTextInsertedEvent.h"
 #include "ContainerNodeInlines.h"
 #include "Decimal.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "ElementInlines.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
@@ -45,9 +48,7 @@
 #include "Logging.h"
 #include "NodeName.h"
 #include "PlatformLocale.h"
-#include "RenderBoxModelObjectInlines.h"
-#include "RenderObjectInlines.h"
-#include "RenderTextControl.h"
+#include "RendererHandle.h"
 #include "StepRange.h"
 #include <limits>
 #include <wtf/ASCIICType.h>
@@ -293,22 +294,8 @@ float NumberInputType::decorationWidth(float inputWidth) const
 
     float width = 0;
     RefPtr spinButton = protect(element())->innerSpinButtonElement();
-    if (CheckedPtr spinRenderer = spinButton ? spinButton->renderBox() : nullptr) {
-        width += spinRenderer->borderAndPaddingLogicalWidth();
-
-        // Since the width of spinRenderer is not calculated yet, spinRenderer->logicalWidth() returns 0.
-        // So computedStyle()->logicalWidth() is used instead.
-
-        // FIXME <https://webkit.org/b/294858>: This is incorrect for anything other than fixed widths.
-        CheckedPtr computedStyle = spinButton->computedStyle();
-        if (auto fixedLogicalWidth = computedStyle->logicalWidth().tryFixed())
-            width += fixedLogicalWidth->resolveZoom(computedStyle->usedZoomForLength());
-        else if (auto percentageLogicalWidth = spinButton->computedStyle()->logicalWidth().tryPercentage()) {
-            auto percentageLogicalWidthValue = percentageLogicalWidth->value;
-            if (percentageLogicalWidthValue != 100.f)
-                width += inputWidth * percentageLogicalWidthValue / (100 - percentageLogicalWidthValue);
-        }
-    }
+    if (spinButton)
+        width = DOMLayerRegistry::render().layoutQueries(spinButton->document()).spinButtonDecorationWidth(*spinButton, inputWidth);
     return width;
 }
 
@@ -618,15 +605,15 @@ void NumberInputType::attributeChanged(const QualifiedName& name)
     case AttributeNames::minAttr:
         if (RefPtr element = this->element()) {
             element->invalidateStyleForSubtree();
-            if (CheckedPtr renderer = element->renderer())
-                renderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
+            if (auto* renderer = element->rendererHandle())
+                renderer->setNeedsLayoutAndInvalidateLogicalWidths();
         }
         break;
     case AttributeNames::classAttr:
     case AttributeNames::stepAttr:
         if (RefPtr element = this->element()) {
-            if (CheckedPtr renderer = element->renderer())
-                renderer->setNeedsLayoutAndInvalidateContentLogicalWidths();
+            if (auto* renderer = element->rendererHandle())
+                renderer->setNeedsLayoutAndInvalidateLogicalWidths();
         }
         break;
     default:

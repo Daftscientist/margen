@@ -110,7 +110,7 @@ static FontCascade bolder(Document& document, const FontCascade& font)
     auto description = font.fontDescription();
     description.setWeight(description.bolderWeight());
     FontCascade result(WTF::move(description), font);
-    result.update(&document.fontSelector());
+    result.update(document.fontSelector());
     return result;
 }
 
@@ -523,7 +523,7 @@ void RenderListBox::paintItemForeground(PaintInfo& paintInfo, const LayoutPoint&
         auto description = itemFont.fontDescription();
         description.setWeight(description.bolderWeight());
         itemFont = FontCascade(WTF::move(description), itemFont);
-        itemFont.update(&protect(document())->fontSelector());
+        itemFont.update(protect(document())->fontSelector());
     }
 
     // Draw the item text

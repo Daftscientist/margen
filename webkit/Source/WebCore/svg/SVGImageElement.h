@@ -64,7 +64,7 @@ private:
 
     void didAttachRenderers() final;
     NeedsPostConnectionSteps insertionSteps(InsertionType, ContainerNode&) final;
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) final;
+    ElementRendererKind rendererKind() const final;
 
     void addSubresourceAttributeURLs(OrderedHashSet<URL>&) const final;
     bool haveLoadedRequiredResources() final;

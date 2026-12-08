@@ -22,13 +22,13 @@
 
 #include "config.h"
 #include "SVGTRefElement.h"
+#include "ElementRendererKind.h"
+#include "SVGDOMNamespace.h"
 
 #include "ElementRareData.h"
 #include "EventListener.h"
 #include "EventNames.h"
-#include "LegacyRenderSVGResource.h"
 #include "MutationEvent.h"
-#include "RenderSVGInline.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
@@ -161,7 +161,7 @@ void SVGTRefElement::detachTarget()
     // Mark the referenced ID as pending.
     auto target = SVGURIReference::targetElementFromIRIString(href(), protect(document()));
     if (!target.identifier.isEmpty())
-        treeScopeForSVGReferences().addPendingSVGResource(target.identifier, protect(*this));
+        svgTreeScopeExtension(treeScopeForSVGReferences()).addPendingSVGResource(target.identifier, protect(*this));
 }
 
 void SVGTRefElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)
@@ -181,9 +181,9 @@ void SVGTRefElement::svgAttributeChanged(const QualifiedName& attrName)
     }
 }
 
-RenderPtr<RenderElement> SVGTRefElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGTRefElement::rendererKind() const
 {
-    return createRenderer<RenderSVGInline>(RenderObject::Type::SVGInline, *this, WTF::move(style));
+    return ElementRendererKind::SVGTRefElement;
 }
 
 bool SVGTRefElement::childShouldCreateRenderer(const Node& child) const
@@ -223,7 +223,7 @@ void SVGTRefElement::buildPendingResource()
         if (target.identifier.isEmpty())
             return;
 
-        treeScopeForSVGReferences().addPendingSVGResource(target.identifier, protect(*this));
+        svgTreeScopeExtension(treeScopeForSVGReferences()).addPendingSVGResource(target.identifier, protect(*this));
         ASSERT(hasPendingResources());
         return;
     }

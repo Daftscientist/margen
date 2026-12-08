@@ -2546,6 +2546,21 @@ VisibleInViewportState RenderObject::imageFrameAvailable(CachedImage& image, Ima
 // MARK: RenderObjectHandle (G3 D3). Defined beside RenderObject so its vtable does not pull in RenderDOMServices.cpp.o. Each operation is the RenderObject member it stands for, called with the
 // arguments the dom/html callers pass today.
 
+void RenderObjectHandle::incrementRendererCheckedPtrCount() const
+{
+    toRenderer(*this).incrementCheckedPtrCount();
+}
+
+void RenderObjectHandle::decrementRendererCheckedPtrCount() const
+{
+    toRenderer(*this).decrementCheckedPtrCount();
+}
+
+uint32_t RenderObjectHandle::rendererCheckedPtrCountWithoutThreadCheck() const
+{
+    return toRenderer(*this).checkedPtrCountWithoutThreadCheck();
+}
+
 void RenderObjectHandle::repaint() const
 {
     toRenderer(*this).repaint(RenderObject::ForceRepaint::No);
@@ -2569,6 +2584,13 @@ bool RenderObjectHandle::isContentSkipped() const
 const Style::ComputedStyle& RenderObjectHandle::computedStyle() const
 {
     return toRenderer(*this).style();
+}
+
+bool RenderObjectHandle::mayRepaintInsideViewport(const IntRect* visibleRect) const
+{
+    // Only elements ask: Element::renderer() is a RenderElement.
+    auto* element = dynamicDowncast<RenderElement>(toRenderer(*this));
+    return element && element->mayCauseRepaintInsideViewport(visibleRect);
 }
 
 } // namespace WebCore

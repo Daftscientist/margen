@@ -493,3 +493,570 @@ These duplicates remain only until their owning G3 package switches the lower ca
 - **G7:** move `registerAnimationLayer()`'s bootstrap caller from `registerEngineDOMLayers()` in Page::Page to MargenComposition.cpp as planned. Registration remains one named function.
 
 - **Exact page/view-transition sites (lead, from the PR #29 re-review):** `dom/ViewTransition.cpp:649` (`protect(document())->timeline()`; owner D2, or D1 if `Document::timeline()` forwards to the extension); `page/Page.cpp:2583, 3172, 3193, 3561` and `page/LocalFrame.cpp:584, 874` (`timelinesController()`; owner D1). After D1 moves the storage, each must read the extension's timeline/controller, never a second copy.
+
+## N1 deviations
+
+Recorded by G3 N1 (branch `g3-n1`, 2026-12-02, base `fcb5bed1`).
+
+### What moved where
+
+- **C1.** `Element`, `CustomStateSet` and `ElementTextDirection` use the dom RAII scopes of `dom/StyleChangeInvalidation.h` (30 call sites); `Attr.cpp` dropped an unused invalidation include.
+- **CSSOM View.** `offset*`, `client*`, `scroll*`, `currentCSSZoom`, `getBoundingClientRect`, `getClientRects`, `boundsInRootViewSpace`, `boundingBoxInRootViewCoordinates`, `absoluteEventBounds`, `screenRect`, `scrollIntoView` (both forms), `scrollIntoViewIfNeeded`, `scrollIntoViewIfNotVisible` and the box part of `scrollTo` keep their `updateLayout*` calls and forward to `DocumentLayoutQueries`. The bodies live in `rendering/RenderDOMServices.cpp` (IR copied most of them; N1 added the scroll, root-view and screen bodies and deleted the dom copies). `Element::boundingAbsoluteRectWithoutLayout()` is gone (nothing in dom called it); its body is a file-static function of `RenderDOMServices.cpp`.
+- **SVG.** `synchronizeAttribute`/`synchronizeAllAttributes` call the `synchronizeLazyAttribute`/`synchronizeAllLazyAttributes` virtuals that SV declared (`const_cast` at the const callers). The four `elementWithSVGLayoutBox` sites left `Element.cpp` with the geometry bodies; their copies in `RenderDOMServices.cpp` now ask `svgLayoutBoundingBox(SVGLayoutBoxQuery::ElementGeometry)` instead of downcasting. `isNonceable` and `absoluteLinkURL` test the SVG tag by node flag and local name (`hasSVGTagName`), `nonce` and `lang` use `isHTMLElement() || isSVGElement()`.
+- **Style.** `needsStyleInvalidation` reads `DOMStyleLayer::styleSheetsForNode(*this).usesHasPseudoClass()`; `resolveComputedStyle` and `resolvePseudoElementStyle` forward to `DOMStyleLayer`, whose implementation (`StyleDOMServices`, friend of `Element`) is the moved body. The facts replace every style-field read (`hasFocusableStyle`, `hasDisplayContents`/`hasDisplayNone`, `checkVisibility`, `setActive`, `setHovered`, `renderOrDisplayContentsStyle`). `ElementRareData::m_computedStyle` and `m_displayContentsOrNoneStyle` are `ComputedStyleHandle`; the setters keep a `std::unique_ptr<Style::ComputedStyle>&&` overload so that the style layer does not change.
+- **Renderer.** Every renderer member call goes through `RendererHandle` (`repaint`, `computedStyle`, `isContentSkipped`, `mayRepaintInsideViewport`, `elementStateDidChange(TopLayerWillChange/DidChange)`); the handle comes from `DOMRenderLayer::rendererHandle(const Node&)`. `Element.cpp` keeps only `renderer()` null tests.
+- **Animation.** The 22 animation members of `Element` (`keyframeEffectStack`, `animations`, transitions, `lastStyleChangeEventStyle`, ...) are defined in `animation/ElementAnimationAccessors.cpp` over `ElementRareData`'s `ElementExtensionSlot::Animation` (`ElementAnimationExtension`, created by `DOMAnimationLayer::createElementExtension`). `Element::getAnimations` forwards to the layer; `removedFromAncestor`, `PseudoElement::clearHostElement` and `removeFromTopLayer` use `elementWasRemoved` and `cancelBackdropAnimations`.
+- **Renderer creation.** `Element::rendererKind()` (default `Generic`) and `Element::customStyleKind()` (default `None`) are new virtuals; the factory's `switch` uses `element.rendererKind()` (the transitional classifier is deleted). `Element::createElementRenderer` and `PseudoElement::rendererIsNeeded` are defined in `rendering/updating/ElementRendererFactory+Element.cpp`, with `Element::storeDisplayContentsOrNoneStyle` (a by-value `unique_ptr<ComputedStyle>`) and `RenderElement::elementStateDidChange` (the top-layer notifications).
+
+### Deviations from the brief
+
+1. **`Element::rendererIsNeeded` stays in dom.** Its body is `display().doesGenerateBox()`, a fact (design 1.3: "dom decision over style facts"); moving it would only add a vtable seam. `isReplaced` is an inline `return false`. `PseudoElement::rendererIsNeeded` moved (it reads the keyframe effect stack and a style helper).
+2. **`Element::resolveCustomStyle`'s default is defined in `style/ElementStyleMembers.cpp`**, with `styleResolver()` and `resolveStyle()` (nothing in dom calls them): `std::optional<Style::UnadjustedStyle>` needs the complete style type, so the definition cannot stay in dom. It is a virtual, so `vtable for Element` refers to the style TU until Z removes the virtual (H1, H2 and SV move their overrides into the custom-style table first).
+3. **Animation resolver.** `ElementAnimationExtension::setResolver` is not installed by `registerAnimationLayer()`: `g3_an_plumbing` installs its own resolver, and the AN fallback (`element.keyframeEffectStack({})`) now reads the same slot, so the result is identical either way. Z installs the production resolver and deletes the fallback. (See the PR for the plumbing changes N1 made.)
+4. **`ElementAnimationRareData` memory report** (`DUMP_NODE_STATISTICS`) tests the slot instead of the map: the slot is created in the same call that adds the first map entry.
+5. **Data headers moved into dom** (`git mv`, basename includes unchanged): `rendering/ScrollRectToVisibleOptions.h`, `rendering/HitTestRequest.h`, `rendering/HitTestSource.h`, `rendering/RenderPtr.h` (all pure data; `Element.h` names them in declarations). The page/ data headers `Element.h` still reaches (`ScrollBehavior.h`, `FocusDirection.h`, `scrolling/ScrollingNodeID.h`) are G2 Z's (G1-data-headers.md); `style/PseudoElementIdentifier.h` and `rendering/style/RenderStyleConstants.h` are G2 R's; `animation/CompositeOperation.h` is G6 P2's; `style/StyleValidity.h` is N2's (through `Node.h`).
+6. **`Element.h` includes no new header.** `rendererKind()` and `customStyleKind()` are declared out of line over the opaque enums `ElementRendererKind` and `CustomStyleKind` (each overrider includes the enum header it returns): every header added to `Element.h` is one more forbidden header for each of the 147 cssmodel files that reach it, and the G2 include report counts it (three small headers were +441 file/header pairs).
+7. **`isInTopLayerOrBackdrop`** is declared in `Element.h` and defined at the end of `style/computed/StyleComputedStyle+GettersInlines.h` (its callers are in rendering and style), so `ElementInlines.h` includes no style header.
+
+### P0b operations (all declared exactly once; null implementation in `DOMLayerRegistry.cpp`)
+
+`DOMRenderLayer::rendererHandle`, `suspendWidgetHierarchyUpdates`/`resumeWidgetHierarchyUpdates` (with `dom/WidgetHierarchyUpdatesScope.h`, the dom RAII that N2 and D1 use for their `WidgetHierarchyUpdatesSuspensionScope` sites; `RenderWidget.h` gained the two static operations); `RendererHandle::mayRepaintInsideViewport` (named differently from `RenderElement::mayCauseRepaintInsideViewport`, which it would otherwise override); `FormControlTheme::supportsHover`; `DocumentLayoutQueries::scrollIntoViewWithOptions`, `scrollIntoViewAligned`, `scrollIntoViewIfNeeded`, `scrollIntoViewIfNotVisible`, `scrollBoxTo`, `innerTextOfContents` (the `plainText` call of `Element::innerText`; ED moves its body above render), `boundsInRootViewSpace`, `screenRect`; `DOMStyleLayer::styleSheetsForNode`, `resolveComputedStyle`, `resolvePseudoElementStyle` (`Element::ResolveComputedStyleMode` is now a namespace-scope enum in `Element.h`; `DOMStyleLayer.h` declares it opaque); `ComputedStyleFacts::pseudoElementStyle`; `StyleInvalidationClient::invalidateShadowParts` (free function `invalidateShadowParts` in `StyleChangeInvalidation.h`); `ElementNamespaceProvider::childShouldCreateRendererUnderForeignParent`; `DocumentHost::hasEverSetVisibilityAdjustment`.
+
+### N1: transitional paths left (D15)
+
+- `Element::createElementRenderer` (virtual; the factory's Generic and per-kind cases call it) and `Element::resolveCustomStyle` (virtual; the table falls back to it): both removed by Z after H1, H2, H3, SV and SV2 override `rendererKind()`/`customStyleKind()` and move their bodies.
+- `friend class RenderDOMServices` and `friend class StyleDOMServices` in `Element.h`: the moved scroll and style-resolution bodies use private members; they stay while those bodies live in the layers.
+- `DOMRenderLayer::rendererHandle`, `DOMStyleLayer::styleSheetsForNode`: N2 replaces them with `Node::rendererHandle()` and `TreeScope::styleSheets()` when it changes `Node::m_renderer` and `TreeScope`.
+- The element resolver of the animation layer (deviation 3).
+- `Document` members that `Element.cpp` still calls and D1 forwards to the update driver: `updateLayout*`, `updateStyleIfNeeded`, `styleScope()`.
+
+### N1: evidence
+
+`scripts/g3-gate.sh --report-only` (base `fcb5bed1` -> N1): domtree 836 -> 706 seams (C1 209 -> 169, C2 56 -> 39, C3 173 -> 144, C4 203 -> 176, C6 22 -> 20, C8 100 -> 96, C9 17 -> 6), markdom 854 -> 724, svgdom 163 -> 163. Seams whose source symbol is `Element::*`, `PseudoElement::*`, `ElementRareData::*`, `Attr::*`, `CustomStateSet::*` or `ElementTextDirection::*`: 100 -> 3 (0 in `dom/Element.cpp`, which had 99 and no longer appears in the by-source table). The three are `Element::createElementRenderer` (defined in the render TU, reached through `vtable for Element`) and `Element::styleResolver`/`Element::resolveStyle` (defined in the style TU, reached only through `SVGElement::resolveCustomStyle`): the gate attributes a seam to the symbol's owner name, so a body relocated to an upper TU is still an `Element::` source while something in the closure references it. The first two disappear with Z's removal of the virtual; the SVG path disappears when SV moves `resolveCustomStyle` into the table.
+`g3-dom-includes.py --report-only` over the six N1 manifest files: 634 -> 158 file/header violations (362 -> 81 distinct headers). What is left comes through headers of other packages (`ContainerNodeInlines.h`, `NodeInlines.h`, `Document.h`, `TreeScope.h`: N2, D1) and the data headers of deviation 5.
+
+## N2 deviations
+
+Recorded by G3 N2 (branch `g3-n2`, 2026-12-02, base `269084c8`).
+
+### What moved where
+
+- **C1.** `ContainerNode` (4 sites) and `CharacterData` (2 sites) use the dom `ChildChangeInvalidation` of `dom/StyleChangeInvalidation.h`; the 7 `WidgetHierarchyUpdatesSuspensionScope` sites of `ContainerNode` use the dom `WidgetHierarchyUpdatesScope`.
+- **Renderer.** `Node::m_renderer` is a `RendererHandle*`; `Node::rendererHandle()` is the new inline read. `renderStyle()` (`NodeRenderStyle.h`, which now includes only `Node.h` and `RendererHandle.h`) reads `computedStyle()` through the handle. `Node::absoluteBoundingRect` forwards to `DocumentLayoutQueries::absoluteBoundingRect`, `convertToPage`/`convertFromPage` to `localToAbsolute`/`absoluteToLocal` (the node's own-renderer check stays in dom). The eight teardown sites of `ContainerNode`, `Node::setManuallyAssignedSlot` and `SlotAssignment` call `DOMRenderLayer::tearDownRenderer(s)*`. `Text::createTextRenderer` stays a member of `Text` and is defined in the new `rendering/updating/ElementRendererFactory+Text.cpp` (`@no-unify`).
+- **Facts.** `computeEditabilityFromComputedStyle` reads `isUsedUserSelectAll` and the three `isUsedUserModify*` facts; `canStartSelection` reads `isUserDragElement` and `isUsedUserSelectNone`. `willRespondToMouseClickEvents` takes its style pointer unchanged (it reads no field itself).
+- **TreeScope.** The SVG resources map is the SVG tree-scope extension: `TreeScope::extension(slot)` / `ensureExtension(slot)` (created by `ElementNamespaceProvider::createTreeScopeExtension`), the 11 `TreeScope::*SVGResource*` members and `SVGResourcesMap` are gone, and their 41 call sites in 13 svg/rendering files use `svgTreeScopeExtension(treeScope)` (new inline in `svg/SVGDOMNamespace.h`, which keeps the lazy creation of the old `svgResourcesMap()`). `nodeFromPoint` and `elementsFromPoint` forward to `DocumentLayoutQueries` (the early `hasLivingRenderTree()` return of `elementFromPoint` stays); `TreeScope::styleSheets()` returns the shadow root's collection or `DOMStyleLayer::documentStyleSheets`.
+- **ShadowRoot.** Owns `std::unique_ptr<TreeScopeStyleSheets>` created by `DOMStyleLayer::createShadowRootStyleSheets` (accessor `styleSheetCollection()`; `ShadowRoot::styleSheets()` is the DOM `StyleSheetList` and keeps its name). `ShadowRoot::styleScope()` stays for the style layer's callers as an inline declared in `ShadowRoot.h` and defined in `style/StyleScope.h` (G1 D10 technique; `static_cast<Style::Scope&>`). `ShadowRoot::getAnimations()` is defined in `animation/ElementAnimationAccessors.cpp` over `DOMAnimationLayer::getAnimations(ShadowRoot&)` (its return type needs the complete animation types). The `m_styleScope->document() == &newDocument` assert of `moveShadowRootToNewDocument` is dropped: it checked `Style::Scope`'s constructor.
+- **Events.** `EventPath::eventTargetRespectingTargetRules` asks `Element::eventRetargetingHost()` (node flag first, so non-SVG nodes skip the virtual call); `ContainerNode::rebuildSVGExtensionsElementsIfNecessary` keeps its two guards (document has an SVG extension, shadow host is not a `<use>`: tested by `elementName() == ElementNames::SVG::use`) and calls `ElementNamespaceProvider::rebuildElements`. `Node::removedLastRef` calls `detachAllLazyProperties()` for SVG nodes. `MouseRelatedEvent` no longer names `LocalFrameViewBase`: the window conversions are `EventView` operations (`DOMWindow` implements them over its frame view; `eventFrameView()` is removed), the target-relative offset and layer location are `DocumentLayoutQueries::mouseEventRelativeLocation`. `Range::getClientRects` and `Range::boundingClientRect` forward to `clientRects(const Range&)` and `boundingClientRect(const SimpleRange&)`.
+- **Data header.** `style/StyleValidity.h` (three enums, no includes; `Node.h` names `Style::Validity`) moved to `dom/` with a decision row in `G1-data-headers.md`.
+
+### Deviations from the brief
+
+1. **The accessor definitions stay in dom** (the lead's ordering note): about 50 dom/html files outside N2 (D1, D2, H1-H3, ED) still call `renderer()`, `renderBox()` or `renderBoxModelObject()` without a render include, so moving the definitions would fail `-Werror=undefined-inline` in files this package does not own. `Node::renderer()` stays inline in `Node.h` and converts the handle back with a `reinterpret_cast<RenderObject*>`: that is the same address because `RenderObject` derives from `RenderObjectHandle : RendererHandle` as its first, primary base (single polymorphic chain, offset 0 in the Itanium ABI); `Node::setRenderer` asserts it and `margen_g1_plumbing` (`checkNodeLayer`) checks it on the renderers of an element, a text node and the document. `renderBox()` and `renderBoxModelObject()` stay in `NodeInlines.h` and `ContainerNode::renderer()` in `ContainerNodeInlines.h`, so these two headers keep `RenderBox.h` and `RenderElement.h`. `Node.h` and `ContainerNode.h` include no upper header.
+2. **`EventDispatcher.cpp` keeps `LocalFrameViewBase.h`**: `RefPtr protectedView { document->frameView() }` keeps the view alive across dispatch, and `Document::frameView()` belongs to D1 (a view-retaining interface is D1's design, with the layout-context couplings of C6).
+3. **`MouseRelatedEvent.h` changed** (not in the package list): its three private-in-practice static helpers took `LocalFrameViewBase*`; they take `EventView*` now (no other user).
+4. **Three files outside the package list changed for compilation or for the switched callers**: `editing/ReplaceSelectionCommand.cpp` (one include: it relied on `NodeRenderStyle.h` for `RenderObjectStyle.h`), `page/DOMWindow.{h,cpp}` (the `EventView` implementation), and the 13 svg/rendering files of the tree-scope callers (SV's brief gave N2 these call sites).
+5. **No header is added to `TreeScope.h`'s closure**: the first version included `DocumentExtension.h` and raised the G2 include count by 144 pairs and one header (every css model file reaches `TreeScope.h`); `TreeScope.h` forward-declares `TreeScopeExtension` and `TreeScopeExtensionSlot` and sizes the array as `1`, checked by a `static_assert` in `TreeScope.cpp`.
+6. **Dead branches**: the `ENABLE(PAN_SCROLLING)` and iOS touch branches of `Node::defaultEventHandler` still name `RenderBox`; neither is compiled in Margen, so they carry no seam and no include, and they are left as they are.
+
+### N2: P0b operations (declared once; null implementation in `DOMLayerRegistry.cpp`)
+
+`ElementNamespaceProvider::rebuildElements(Document&)` (SVG provider implements it); `DocumentLayoutQueries::absoluteBoundingRect(Node&, bool*)`, `mouseEventRelativeLocation(Node&, ...)` (struct `MouseEventRelativeLocation`) and `boundingClientRect(const SimpleRange&)` (`RenderDOMServices` implements them with the bodies they replaced); `EventView::hasEventFrameView`, `windowToDocumentPoint`, `documentToClientPoint`, `documentToClientOffset`, `documentToAbsoluteScaleFactor`, `contentsToRootView` (`DOMWindow` implements them, no null object exists for `EventView`). Wiring commit: `Headers.cmake` (`dom/StyleValidity.h` replaces `style/StyleValidity.h`), `Sources.txt` (`rendering/updating/ElementRendererFactory+Text.cpp @no-unify`), `G3-domtree-sources.txt`, `G1-data-headers.md`.
+
+### N2: transitional paths left (D15)
+
+- The definitions of `Node::renderer()`, `renderBox()`, `renderBoxModelObject()` and `ContainerNode::renderer()` in dom (deviation 1); Z moves them to `rendering/NodeRendererInlines.h` (`toRenderer`) after D2, H1-H3 and ED switched their callers, and drops `RenderBox.h` and `RenderElement.h` from `NodeInlines.h` and `ContainerNodeInlines.h`.
+- `DOMRenderLayer::rendererHandle(const Node&)` and `DOMStyleLayer::styleSheetsForNode(const Node&)` (N1's operations): `Element.cpp` still uses them; replace them with `Node::rendererHandle()` and `node.treeScope().styleSheets()` and delete the operations.
+- `Document::svgExtensionsIfExists()` is still the guard of `rebuildSVGExtensionsElementsIfNecessary` (D1 moves the extension into its slot).
+- `Style::Scope::forNode` stays for the style layer; the dom/html callers (`HTMLLinkElement`, `HTMLStyleElement`, `InlineStyleSheetOwner`, ...) switch to `treeScope().styleSheets()` with D1/D3.
+- `EventDispatcher.cpp`'s `LocalFrameViewBase.h` (deviation 2).
+
+### N2: evidence
+
+`scripts/g3-gate.sh --report-only` (base `269084c8` -> N2): domtree 707 -> 637 seams (C1 169 -> 129, C2 39 -> 35, C3 143 -> 133, C4 178 -> 174, C6 20 -> 19, C8 96 -> 85), markdom 725 -> 639, svgdom 163 -> 163. Seams whose source symbol is in the N2 files: 65 -> 0 (`ContainerNode` 43, `MouseRelatedEvent` 5, `Node` 4, `CharacterData` 4, `ShadowRoot` 4, `EventDispatcher` 2, `EventPath` 2, `TreeScope` 1). `g3-dom-includes.py --report-only` over the 12 N2 `.cpp` files: 1306 -> 363 file/header violations (312 -> 94 distinct headers); what is left comes through `Document.h` (D1), `ContainerNodeInlines.h`/`NodeInlines.h` (deviation 1) and the page/loader data headers with owners. `g1-gate.sh --report-only`: 0 PAGE cuts, STOP 343/340/340/0, includes 0 violations (220 objects); `g2-gate.sh --report-only`: css 37 seams, resload 45 seams, includes `213/408 files; 16871 file/header violations; 336 distinct forbidden headers`, identical to the base. `check-quick.sh`: plumbing (G1 incl. the new `checkNodeLayer`, SV, IS, AN) PASS, ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
+
+
+## D2 deviations
+
+Recorded by G3 D2 (branch `g3-d2`, 2026-12-03, base `ba3a0508`; implemented by GPT-6.1 Sol (Codex), finished and verified on the merged tree by Claude Sonnet 5.5). The tree was merged with `origin/rust-workspace` (`0d72c668`, G4 P3/P4) and `origin/g3-d1` (D1 not yet landed). Both D1 and D2 declared `ElementNamespaceProvider::createNamespaceDocument` identically; the merge keeps one declaration.
+
+
+### What moved where
+
+All 17 D2 service implementation files were migrated. They contain 35 registry dispatch expressions, alongside renderer-handle repaint/skipped-state reads and the SVG resize query.
+
+- Markers use layout queries for selection-height text quads, replaced-renderer classification and overflow clipping. An abstract marker-frame context retains the host and frame view across the same layout update as before; subframe clipping is read after that update.
+- Resize observations keep the SVG guard in DOM with SVGLayoutBoxQuery::ResizeObservation, including the engaged-but-empty SVG box case. Box/logical-box sizes, padding offsets and diagnostic renderer output are render queries. Fragment search uses style facts and block/text-renderer queries.
+- Content visibility preserves its skipped-state guard before DOMAnimationLayer::contentVisibilityDidRevealSubtree; renderer skipped state and computed-style reads use existing handle/facts protocols. Find-reveal and view-transition type invalidation also use the DOM interfaces.
+- View-transition capture algorithms, paint-order traversal, snapshots and captured style storage live in rendering/RenderViewTransition.{h,cpp}. ViewTransition and transferred ViewTransitionParams own capture state through DocumentExtension. Lifecycle/API calls dispatch through DOMRenderLayer. Selector consumers receive ordered names and lightweight capture facts (class spans, old-image presence and new-element presence), without seeing snapshots or computed style. Frame processing obtains its timeline from AN's registered animation layer, never legacy document storage.
+- Constant-property values are owned and destroyed by style-owned ConstantPropertyStorage; DOM builds the same variable data and preserves invalidation timing. The null storage drops writes; reading a map of style values requires a style provider, like the existing null computed-style facts.
+- Namespace-provider operations preserve SVG document construction, visited-link hashing and script-element classification. The animation-specific quirk body lives in animation/DOMServiceQuirks.cpp; its DOM quirk predicate has external linkage.
+- The active image-overlay container query moved to render. Existing disabled IMAGE_ANALYSIS, DRAG_SUPPORT and iOS-only bodies retain their feature guards.
+
+No Document.* or DocumentInlines.h file changed. No header moved into dom/; the G1 decision checker reports 0 problems.
+
+### Commits and handoff
+
+P0b commits: 89019c81 (observer/marker and namespace services), 625bf720 (additive, alphabetically placed wiring; all new TUs are @no-unify), and d1fd42a3 (capture, storage and observer protocols).
+
+Mechanical caller handoff: c96e43d8.
+
+| Files | Owner |
+|---|---|
+| animation/WebAnimationUtilities.cpp | AN / G2 |
+| dom/IntersectionObserver.h | D2 API declaration |
+| rendering/RenderLayerCompositor.cpp | G5 render |
+| rendering/updating/RenderTreeUpdaterViewTransition.cpp, style/StyleTreeResolver.cpp | G4 compose |
+| style/ElementRuleCollector.cpp | G4 style |
+| style/selectors/SelectorChecker.cpp | D3 |
+| Source/Margen/g1_plumbing.cpp | lead / P0 plumbing |
+
+The two render consumers include the defining capture-state header. Other consumers use DOM capture facts. Plumbing additions check actual migrated callers against native resize and marker geometry, observe intersection records, and exercise capture, transferred-state ownership, activation and frame completion. Existing plumbing assertions were not removed or weakened.
+
+### D2: transitional paths left (D15)
+
+No duplicate active D2 animation, geometry, capture or constant-property implementation remains in DOM. Render-only accessors on ViewTransition remain declared for existing render consumers, with bodies in the render TU. D1 owns moving the document's active-transition and content-visibility slots; D2 does not edit document storage. The existing N2 renderer-accessor transition and ED rendered-text helpers remain their owners' work.
+
+Per-TU include dependencies that remain in D2 come through shared headers (Document, N2 node inlines, ED text/selection helpers, and earlier-gate value/resource headers). They are reported without an allowlist or gate change. Disabled-feature code is unchanged in behavior.
+
+- `dom/ViewTransition.cpp:649` (the AN transitional list): `protect(document())->timeline()` is gone from dom. The frame step lives in `rendering/RenderViewTransition.cpp` and reads the timeline through `DOMLayerRegistry::animation().timeline(document)`, so it follows D1's extension slot and never a second copy.
+
+### D2: evidence
+
+Merged tree (base + G4 P3/P4 + g3-d1 + D2), `scripts/g3-gate.sh --report-only` (D2 baseline on `ba3a0508` in brackets): domtree 439 seams [636], markdom 439 [638], svgdom 163 [163]. Seams whose source symbol is in D2 files: 0 [7 / 7 / 0]; the reduction beyond D2's own seams comes from D1. `g3-dom-includes.py --report-only` over the 17 D2 sources: 395 file/header violations, 104 distinct headers [1558, 303]. `g1-gate.sh`: 225 lower-layer objects, 0 violations [221, 0]. `g2-gate.sh`: includes 17995 violations / 361 headers [17259 / 355]; every header added since the baseline (`dom/PseudoElementIdentifier.h`, `dom/StyleInvalidationClient.h`, `style/StyleRenderFactsProvider.h`, `style/StyleRenderInputs.h`, `style/StyleResolutionSession.h`, `style/StyleAnchorInputs.h`, `rendering/anchors/G4AnchorScrollSnapshots.h`) comes from G4 P3/P4 and D1, none from D2 files. `g1-include-entries.py --check-decisions`: 0 problems. Six-target build plus `margen_g1_plumbing`, `margen_g3_an_plumbing`, `margen_g4_p3_plumbing`, `margen_g4_p4_plumbing`: exit 0. `check-quick.sh`: all plumbing PASS (G1 including D2 DOM services and D1, SV, AN, G4 P3, G4 P4), ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
+
+## SV2 deviations
+
+Recorded by G3 SV2 (branch `g3-sv2`; original implementation Claude Sonnet 5.5, resumed by GPT-6.1 Sol (Codex)). Renderer creation uses 28 render-layer factories (26 owned classes and the SV-owned SVGSVGElement/SVGUseElement handoff). SVG DOM renderer/style reads, notifications, geometry, CTM and paint preparation dispatch through DOMSVGLayers. The image supplier retains the original renderer/type/cache guards and lazy read. Clip/mask repaint algorithms and the text renderer-to-element adapter retain their public declarations for render consumers, with bodies in the owned render TU.
+
+### SV2: transitional paths left
+
+Fix-round lead decisions: preserve package ownership and give every remaining svgdom seam an owner whose brief covers its removal. SV-owned files remain unchanged in this round: their **19 seams belong to G3 Z**. The **four SVGElementRareData.h seams also belong to G3 Z**, separately from SV ownership; SVGPropertyAnimator reaches them through setUseOverrideComputedStyle/computedStyle. SVGLengthContext and the numeric-template instantiations of its valueForSizeType calls (**9 seams**) belong to **G2 Z**.
+
+The **three Path backend seams belong to G6 P3**, whose exact Verify line is “no seam from `Path::*`/`PathUtilities` to `PathSkia`” (`G6-packages.md`, P3). The **seven software-applier seams belong to G6 P9**: its Verify line is “no seam from `FE*`/`SourceGraphic`/`SourceAlpha`/`FilterImage` to any applier, Skia or `svg/`”; its implementation moves the applier factories out of the effect vtables (`G6-packages.md`, P9). G3 Z tracks both prerequisites before closing G3; these assignments do not waive O2.
+
+The **five filter paint seams outside P9's scope (original rows 34, 35, 45–47) are cut by SV2**, through the supplied filter runtime and ImageBufferAllocator paint operations. They retain GraphicsContext's shadow-offset convention and ImageBuffer's exact clamping/drawing behavior without resolving a global backend in the filter graph.
+
+The following inventory retains the original review row IDs and lists the **42 remaining seams**, one source-to-target edge per row. Template entries name the value header and their SVGLengthContext call site. No row is an allowlist or an unowned exception.
+
+| # | Source file:symbol | Foreign symbol | Owner |
+|---|---|---|---|
+| 1 | `svg/SVGElement.cpp:WebCore::SVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::LegacyRenderSVGResourceContainer::idChanged()` | G3 Z |
+| 2 | `svg/SVGElement.cpp:WebCore::SVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderSVGResourceContainer::idChanged()` | G3 Z |
+| 3 | `svg/SVGElement.cpp:WebCore::SVGElement::buildPendingResourcesIfNeeded()` | `WebCore::LegacyRenderSVGResourceContainer::markAllClientsForRepaint()` | G3 Z |
+| 4 | `svg/SVGElementRareData.h:WebCore::SVGElementRareData::overrideComputedStyle(WebCore::Element&, WebCore::Style::ComputedStyle const*)` | `WebCore::Style::Resolver::~Resolver()` | G3 Z |
+| 5 | `svg/SVGElementRareData.h:WebCore::SVGElementRareData::overrideComputedStyle(WebCore::Element&, WebCore::Style::ComputedStyle const*)` | `WTF::RefCounted<WebCore::Style::MatchResult>::deref() const` | G3 Z |
+| 6 | `svg/SVGElementRareData.h:WebCore::SVGElementRareData::overrideComputedStyle(WebCore::Element&, WebCore::Style::ComputedStyle const*)` | `WebCore::Style::ComputedStyleBase::~ComputedStyleBase()` | G3 Z |
+| 7 | `svg/SVGElementRareData.h:WebCore::SVGElementRareData::~SVGElementRareData()` | `WebCore::Style::ComputedStyleBase::~ComputedStyleBase()` | G3 Z |
+| 8 | `platform/graphics/Path.cpp:WebCore::Path::transform(WebCore::AffineTransform const&)` | `WebCore::PathSkia::transform(WebCore::AffineTransform const&)` | G6 P3 |
+| 9 | `svg/SVGUseElement.cpp:WebCore::SVGUseElement::getBBox(WebCore::StyleUpdateStrategy)` | `WebCore::RenderSVGTransformableContainer::additionalContainerTranslation() const` | G3 Z |
+| 10 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::localCoordinateSpaceTransform(WebCore::CTMScope) const` | `WebCore::Style::Evaluation<WebCore::Style::LineWidth, WebCore::LayoutUnit>::operator()(WebCore::Style::LineWidth const&, WebCore::Style::ZoomFactor, float)` | G3 Z |
+| 11 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::localCoordinateSpaceTransform(WebCore::CTMScope) const` | `WebCore::RenderView::pageZoomFactor() const` | G3 Z |
+| 12 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::localCoordinateSpaceTransform(WebCore::CTMScope) const` | `WebCore::RenderObject::localToAbsolute(WebCore::FloatPoint const&, WTF::OptionSet<WebCore::MapCoordinatesMode, (WTF::ConcurrencyTag)0>, bool*) const` | G3 Z |
+| 13 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::localCoordinateSpaceTransform(WebCore::CTMScope) const` | `WebCore::RenderBoxModelObject::computedCSSPaddingTop() const` | G3 Z |
+| 14 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::localCoordinateSpaceTransform(WebCore::CTMScope) const` | `WebCore::RenderBoxModelObject::computedCSSPaddingLeft() const` | G3 Z |
+| 15 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderSVGRoot::viewportContainer() const` | G3 Z |
+| 16 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderLayerModelObject::updateHasSVGTransformFlags()` | G3 Z |
+| 17 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderReplaced::setNeedsLayoutIfNeededAfterIntrinsicSizeChange()` | G3 Z |
+| 18 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::LegacyRenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const` | G3 Z |
+| 19 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderSVGRoot::isEmbeddedThroughFrameContainingSVGDocument() const` | G3 Z |
+| 20 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderObject::invalidateContentLogicalWidths(WebCore::MarkingBehavior, WebCore::RenderBlock const*)` | G3 Z |
+| 21 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderObject::setLayerNeedsFullRepaint()` | G3 Z |
+| 22 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderObject::scheduleLayout(WebCore::RenderElement*)` | G3 Z |
+| 23 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::svgAttributeChanged(WebCore::QualifiedName const&)` | `WebCore::RenderObject::markContainingBlocksForLayout(WebCore::RenderElement*)` | G3 Z |
+| 24 | `platform/graphics/Path.cpp:WebCore::Path::ensurePlatformPathImpl()` | `WebCore::PathSkia::create(std::span<WebCore::PathSegment const, 18446744073709551615ul>)` | G6 P3 |
+| 25 | `platform/graphics/Path.cpp:WebCore::Path::applyElements(WTF::Function<void (WebCore::PathElement const&)> const&) const` | `WebCore::PathSkia::applyElements(WTF::Function<void (WebCore::PathElement const&)> const&) const` | G6 P3 |
+| 26 | `svg/SVGSVGElement.cpp:WebCore::SVGSVGElement::computeCurrentViewportSizeExcludingZoom() const` | `WebCore::RenderBox::contentBoxRect() const` | G3 Z |
+| 27 | `svg/SVGLengthContext.cpp:WebCore::SVGLengthContext::resolveValueToUserUnits(float, WebCore::CSS::LengthPercentageUnit const&, WebCore::SVGLengthMode) const` | `WebCore::Style::ComputedStyleBase::metricsOfPrimaryFont() const` | G2 Z |
+| 28 | `style/values/primitives/StylePrimitiveNumeric.h:decltype(auto) WebCore::Style::PrimitiveNumeric<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> >::switchOn<WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCoordinateComponent>(WebCore::Style::SVGCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCoordinateComponent>(WebCore::Style::SVGCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCoordinateComponent>(WebCore::Style::SVGCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCoordinateComponent>(WebCore::Style::SVGCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}>(WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCoordinateComponent>(WebCore::Style::SVGCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCoordinateComponent>(WebCore::Style::SVGCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCoordinateComponent>(WebCore::Style::SVGCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCoordinateComponent>(WebCore::Style::SVGCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}&&) const` | `WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> >::range` | G2 Z |
+| 29 | `style/values/primitives/StylePrimitiveNumeric.h:decltype(auto) WebCore::Style::PrimitiveNumeric<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> >::switchOn<WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadius>(WebCore::Style::SVGRadius const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadius>(WebCore::Style::SVGRadius const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadius>(WebCore::Style::SVGRadius const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadius>(WebCore::Style::SVGRadius const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}>(WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadius>(WebCore::Style::SVGRadius const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadius>(WebCore::Style::SVGRadius const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadius>(WebCore::Style::SVGRadius const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadius>(WebCore::Style::SVGRadius const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}&&) const` | `WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> >::range` | G2 Z |
+| 30 | `style/values/primitives/StylePrimitiveNumericOrKeyword.h:decltype(auto) WebCore::Style::PrimitiveNumericOrKeyword<WebCore::Style::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float>, WebCore::Constant<(WebCore::CSSValueID)340> >::switchOn<WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadiusComponent>(WebCore::Style::SVGRadiusComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadiusComponent>(WebCore::Style::SVGRadiusComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadiusComponent>(WebCore::Style::SVGRadiusComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadiusComponent>(WebCore::Style::SVGRadiusComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}>(WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadiusComponent>(WebCore::Style::SVGRadiusComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadiusComponent>(WebCore::Style::SVGRadiusComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadiusComponent>(WebCore::Style::SVGRadiusComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGRadiusComponent>(WebCore::Style::SVGRadiusComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}&&) const` | `WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> >::range` | G2 Z |
+| 31 | `style/values/primitives/StylePrimitiveNumeric.h:decltype(auto) WebCore::Style::PrimitiveNumeric<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> >::switchOn<WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCenterCoordinateComponent>(WebCore::Style::SVGCenterCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCenterCoordinateComponent>(WebCore::Style::SVGCenterCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCenterCoordinateComponent>(WebCore::Style::SVGCenterCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCenterCoordinateComponent>(WebCore::Style::SVGCenterCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}>(WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCenterCoordinateComponent>(WebCore::Style::SVGCenterCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCenterCoordinateComponent>(WebCore::Style::SVGCenterCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCenterCoordinateComponent>(WebCore::Style::SVGCenterCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::SVGCenterCoordinateComponent>(WebCore::Style::SVGCenterCoordinateComponent const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}&&) const` | `WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[fff0000000000000], (double)[7ff0000000000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeZoomOptions)1}, float> >::range` | G2 Z |
+| 32 | `style/values/primitives/StylePrimitiveNumericOrKeyword.h:decltype(auto) WebCore::Style::PrimitiveNumericOrKeyword<WebCore::Style::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[417fffffd0000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)2, (WebCore::CSS::RangeZoomOptions)1}, float>, WebCore::Constant<(WebCore::CSSValueID)340>, WebCore::Constant<(WebCore::CSSValueID)498>, WebCore::Constant<(WebCore::CSSValueID)500>, WebCore::Constant<(WebCore::CSSValueID)503>, WebCore::Constant<(WebCore::CSSValueID)448>, WebCore::Constant<(WebCore::CSSValueID)502>, WebCore::Constant<(WebCore::CSSValueID)496>, WebCore::Constant<(WebCore::CSSValueID)497> >::switchOn<WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::PreferredSize>(WebCore::Style::PreferredSize const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[0000000000000000], (double)[417fffffd0000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)2, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::PreferredSize>(WebCore::Style::PreferredSize const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[417fffffd0000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)2, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::PreferredSize>(WebCore::Style::PreferredSize const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[417fffffd0000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)2, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::PreferredSize>(WebCore::Style::PreferredSize const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}>(WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::PreferredSize>(WebCore::Style::PreferredSize const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Length<WebCore::CSS::Range{(double)[0000000000000000], (double)[417fffffd0000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)2, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::PreferredSize>(WebCore::Style::PreferredSize const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::Percentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[417fffffd0000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)2, (WebCore::CSS::RangeZoomOptions)1}, float> const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::PreferredSize>(WebCore::Style::PreferredSize const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[417fffffd0000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)2, (WebCore::CSS::RangeZoomOptions)1}, float> > const&)#1}&&, WebCore::SVGLengthContext::valueForSizeType<WebCore::Style::PreferredSize>(WebCore::Style::PreferredSize const&, WebCore::Style::ZoomFactor, WebCore::SVGLengthMode)::{lambda(auto:1 const&)#1}&&) const` | `WebCore::Style::UnevaluatedCalculation<WebCore::CSS::LengthPercentage<WebCore::CSS::Range{(double)[0000000000000000], (double)[417fffffd0000000], (WebCore::CSS::RangeParseTimeBehavior)0, (WebCore::CSS::RangeParseTimeBehavior)2, (WebCore::CSS::RangeZoomOptions)1}, float> >::range` | G2 Z |
+| 33 | `svg/SVGLengthContext.cpp:WebCore::SVGLengthContext::computeNonCalcLength(float, WebCore::CSS::LengthUnit) const` | `WebCore::Style::computeNonCalcLengthDouble(double, WebCore::CSS::LengthUnit, WebCore::CSSToLengthConversionData const&)` | G2 Z |
+| 36 | `svg/SVGLengthContext.cpp:WebCore::SVGLengthContext::cssConversionData() const` | `WebCore::Style::conversionDataForStyle(WebCore::Style::ComputedStyle const&, WebCore::Style::ComputedStyle const*, WebCore::Style::ComputedStyle const*, WebCore::RenderView const*, WebCore::Element const*, WebCore::CSS::RangeZoomOptions)` | G2 Z |
+| 37 | `platform/graphics/filters/software/FEMergeSoftwareApplier.cpp:WebCore::FEMergeSoftwareApplier::apply(WebCore::Filter const&, std::span<WTF::Ref<WebCore::FilterImage, WTF::RawPtrTraits<WebCore::FilterImage>, WTF::DefaultRefDerefTraits<WebCore::FilterImage> > const, 18446744073709551615ul>, WebCore::FilterImage&) const` | `WebCore::GraphicsContext::drawImageBuffer(WebCore::ImageBuffer&, WebCore::FloatRect const&, WebCore::ImagePaintingOptions)` | G6 P9 |
+| 38 | `svg/SVGLengthContext.cpp:WebCore::SVGLengthContext::resolveValueFromUserUnits(float, WebCore::CSS::LengthPercentageUnit const&, WebCore::SVGLengthMode) const` | `WebCore::Style::ComputedStyleBase::metricsOfPrimaryFont() const` | G2 Z |
+| 39 | `platform/graphics/filters/software/FETileSoftwareApplier.cpp:WebCore::FETileSoftwareApplier::apply(WebCore::Filter const&, std::span<WTF::Ref<WebCore::FilterImage, WTF::RawPtrTraits<WebCore::FilterImage>, WTF::DefaultRefDerefTraits<WebCore::FilterImage> > const, 18446744073709551615ul>, WebCore::FilterImage&) const` | `WebCore::GraphicsContext::drawImageBuffer(WebCore::ImageBuffer&, WebCore::FloatPoint const&, WebCore::ImagePaintingOptions)` | G6 P9 |
+| 40 | `platform/graphics/filters/software/FETileSoftwareApplier.cpp:WebCore::FETileSoftwareApplier::apply(WebCore::Filter const&, std::span<WTF::Ref<WebCore::FilterImage, WTF::RawPtrTraits<WebCore::FilterImage>, WTF::DefaultRefDerefTraits<WebCore::FilterImage> > const, 18446744073709551615ul>, WebCore::FilterImage&) const` | `WebCore::ImageBuffer::create(WebCore::FloatSize const&, WebCore::RenderingMode, WebCore::RenderingPurpose, float, WebCore::DestinationColorSpace const&, WebCore::ImageBufferFormat, WebCore::GraphicsClient*)` | G6 P9 |
+| 41 | `platform/graphics/filters/software/FEBlendSoftwareApplier.cpp:WebCore::FEBlendSoftwareApplier::apply(WebCore::Filter const&, std::span<WTF::Ref<WebCore::FilterImage, WTF::RawPtrTraits<WebCore::FilterImage>, WTF::DefaultRefDerefTraits<WebCore::FilterImage> > const, 18446744073709551615ul>, WebCore::FilterImage&) const` | `WebCore::GraphicsContext::drawImageBuffer(WebCore::ImageBuffer&, WebCore::FloatRect const&, WebCore::ImagePaintingOptions)` | G6 P9 |
+| 42 | `platform/graphics/filters/software/FEOffsetSoftwareApplier.cpp:WebCore::FEOffsetSoftwareApplier::apply(WebCore::Filter const&, std::span<WTF::Ref<WebCore::FilterImage, WTF::RawPtrTraits<WebCore::FilterImage>, WTF::DefaultRefDerefTraits<WebCore::FilterImage> > const, 18446744073709551615ul>, WebCore::FilterImage&) const` | `WebCore::GraphicsContext::drawImageBuffer(WebCore::ImageBuffer&, WebCore::FloatRect const&, WebCore::ImagePaintingOptions)` | G6 P9 |
+| 43 | `platform/graphics/filters/software/FEDisplacementMapSoftwareApplier.cpp:WebCore::FEDisplacementMapSoftwareApplier::apply(WebCore::Filter const&, std::span<WTF::Ref<WebCore::FilterImage, WTF::RawPtrTraits<WebCore::FilterImage>, WTF::DefaultRefDerefTraits<WebCore::FilterImage> > const, 18446744073709551615ul>, WebCore::FilterImage&) const` | `WebCore::GraphicsContext::drawImageBuffer(WebCore::ImageBuffer&, WebCore::FloatRect const&, WebCore::ImagePaintingOptions)` | G6 P9 |
+| 44 | `platform/graphics/filters/software/FECompositeSoftwareApplier.cpp:WebCore::FECompositeSoftwareApplier::apply(WebCore::Filter const&, std::span<WTF::Ref<WebCore::FilterImage, WTF::RawPtrTraits<WebCore::FilterImage>, WTF::DefaultRefDerefTraits<WebCore::FilterImage> > const, 18446744073709551615ul>, WebCore::FilterImage&) const` | `WebCore::GraphicsContext::drawImageBuffer(WebCore::ImageBuffer&, WebCore::FloatRect const&, WebCore::ImagePaintingOptions)` | G6 P9 |
+
+
+The generic Element factory virtual and other packages' factory fallbacks remain for Z; no duplicate implementation remains for the 28 migrated SVG kinds.
+
+Renderer-only SVG helper declarations remain available to upper callers; their bodies now live in rendering/svg/RenderSVGDOMUpdates.cpp. **G3 Z owns removal** of `SVGClipPathElement::shouldApplyPathClipping`, `SVGClipPathElement::calculateClipContentRepaintRect`, `SVGMaskElement::calculateMaskContentRepaintRect`, and `SVGTextPositioningElement::elementFromRenderer`: migrate their render callers to render free functions taking the element, then remove the svgdom member declarations. These are transitional exports, not an accepted undefined-member end state.
+
+SV2 does not move a header into dom/. P0b commits: 3889fe1c (factory wiring), 66403133 (SVG service wiring), 39eb00b8 (interfaces/nulls/notifications), 18372b7b (lazy image supplier), 11f18024 (geometry and guards), 485bfdce (transform update routing), b82a4d4d (trim superseded setter). Mechanical SV caller handoff: 7c95caae. The inherited c2327d27 also switches G2 P5's SVGPropertyTraits.cpp colour callback; its owner is listed in the PR and history is preserved.
+
+### SV2: measurement and verification
+
+The saved pre-SV2 svgdom baseline is 163 seams (10.10 MB above the boundary; 4.10 MB after cuts). The final post-SV2 report is 47 seams (8.42 MB above the boundary; 4.09 MB after cuts); seams sourced in the migrated SV2 files fall from 103 to 0. Final merged-tree verification is recorded below.
+
+The checked-in g3-dom-includes.py reads only domtree/markdom manifests and rejects SVG files. Supplementary SVG measurement uses its unchanged classification/dependency logic in memory with the svgdom manifest added; the before run scans pre-SV2 source copies against the same merged headers as the after run. The final comparison is 2410 -> 794 file/header dependencies, 251 -> 124 distinct forbidden headers, across 37 changed SVG sources. The checked-in gate was not modified.
+
+Final verification after merging origin/rust-workspace at 1617d144 (fresh rerun on 2026-12-07): six targets margen_render, margen_reftest, margen_features, margen_snapshot, margen_drive and margen_smoke plus every check-quick plumbing target build successfully (exit 0). check-quick: G1, N2, D1, D2, SV legacy/LBSE, SV2 legacy/LBSE, AN, G4 P3 and G4 P4 pass; ratchet golden 480, current 484, lost 0, newly passing 4, GREEN; features 29/29 pass. check-full: 18,120 tests, golden 14,876, current 14,982, lost 0, newly passing 106, GREEN; features 29/29 pass. The 3,138 full-tier failures are outside the golden pass list; the ratchet loses no passing test. No golden, tolerance, harness or gate script changed; no existing assertion was removed or weakened, and the existing plumbing functions are intact. The 28 factory cases have explicit renderer-kind/type expectations, with direct display:contents dispatch and runtime LBSE off/on coverage.
+
+Final g3 report-only counts (before SV2 -> merged result): domtree 636 -> 441 seams, markdom 638 -> 441, svgdom 163 -> 47. The domtree/markdom reduction also includes the merged D1/D2 work. SVG coupling counts: C2 2 -> 0; C3 78 -> 7; C4 47 -> 16; C12 14 -> 14; C15 4 -> 0; other 18 -> 10. O2 remains RED (47 seams and 8.42 MB above the boundary, bound 3 MB); the exhaustive owned inventory above is required closing work. G1 PAGE cuts remain 0/0/0/0; STOP decreases from 344/341/341/0 to 296/142/291/0; final include gate checks 228 objects with 0 violations. G2 resume-before/after: css 0 seams / 4.19 MB; resload 43 seams / 2.67 MB after cuts; includes unchanged at 17,995 violations / 361 headers. The G2 resload plain closure changes from 22.55 to 22.59 MB after the merge; no G2 seam count grows. g1-include-entries.py --check-decisions docs/cut/G1-data-headers.md: 158 decision rows, 0 problems. SV2 moves no header into dom/. Evidence logs and the SVG include-scan wrapper remain in build/sv2/.
+
+## D3 deviations
+
+Recorded by G3 D3 (branch `g3-d3`; original implementation by Claude Sonnet 5.5,
+resumed and verified after merging D1/D2 by GPT-6.1 Sol (Codex)).
+
+### What moved where
+
+- Stylesheet owners use `TreeScopeStyleSheets` and `DocumentStyleSheets`, preserving
+  document versus shadow-root registration, pending-sheet accounting, and candidate
+  notifications. `InlineStyleSheetOwner` retains a refcounted weak handle because it
+  can outlive its collection. The interface is data-free; concrete `Style::Scope`
+  and the null collection own and clear their handle. Scope clears it alongside its
+  pre-existing weak-pointer revocation.
+- `StyleSheetContentsCache` moved from style to `dom/cssom/` and out of namespace
+  `Style`: its keys and parsed contents are CSS model types, and both inline sheet
+  owners and `CSSStyleSheet::replaceSync` use it.
+- O4 places matching in `dom/selectors/`. The checker/filter, :has() bloom filter,
+  scope ordinal and scrollbar state moved there. Matching reports
+  `SelectorRelations`, shares DOM-only `SelectorMatchCaches`, and uses DOM relation
+  algebra and slot/host lookups. The style matching state derives from those caches
+  and adds container-query state. The style layer still commits the relations.
+- `SelectorQuery` uses the DOM caches; the SVG namespace provider answers which
+  attributes synchronize lazily, preserving the exact-match optimization guard.
+- `StyledElement` uses DOM attribute invalidation, queries its tree scope for
+  style-attribute selector features, and dispatches SVG instance invalidation through
+  its existing virtual hierarchy. `HTMLLinkElement` and processing instructions
+  ask the markup layer about parser state and pseudo-attribute parsing respectively.
+- `ColorInputType` uses DOM invalidation, the renderer handle, the form-control
+  theme, and layout queries for swatches, repaint, bounds and root-frame identity.
+- Existing plumbing assertions remain intact. Added checks cover scope selection,
+  collection lifetime, style-attribute invalidation, extension sheets, markup
+  forwarding, color updates and geometry, selector query/style parity, and :has()
+  invalidation after DOM mutations. The merge retains D1 and D2 plumbing as well.
+
+### D3: interface and wiring commits
+
+Original P0b commits: `237d748d` (weak collection handle), `3f89501e` (markup
+pseudo-attributes), `b2f912be` (style-attribute selector facts), `f760b51d`
+(instance invalidation hook), `52e5e907` (lazy namespace attributes), and
+`d6f17a81` (root frame ID). Resume P0b commits: `f5349940` keeps weak-handle state
+in implementations, and `c59b67f8` adds the DOM selector include directory to
+native dependency-scan flags. Seven moved-header decision rows are recorded in
+`G1-data-headers.md`. Original source/manifest relocations are in `3732432c`,
+`17dcaa7d`, and `53b54672`; they retain unified-source positions.
+
+### D3: mechanical caller handoff
+
+The resumed branch preserves the already-pushed handoff commits `c550d1e7`,
+`f8fa4eb4`, and `a8c3a656`; `585fcc15` finishes caller spellings and removes
+their temporary aliases. History is preserved without rebase.
+
+| Files | Owner |
+|---|---|
+| `style/RuleFeature.{h,cpp}`, `SelectorMatchingState.h`, `StyleRelations.h`, `StyleScope.{h,cpp}`, `ElementRuleCollector.h` | G4 style / G3 IS |
+| `dom/cssom/CSSStyleSheet.cpp` | G2 CSSOM |
+| `page/MemoryRelease.cpp`, `page/InteractionRegion.cpp` | G7 page runtime |
+| `accessibility/AccessibilityNodeObject.cpp` | G7 accessibility |
+| `Source/Margen/g1_plumbing.cpp` | lead / P0 plumbing |
+
+### D3: transitional paths left (D15)
+
+The style layer retains aliases for `Relation(s)`, `MatchElement::Relation`,
+`MatchElement::HasRelation` and `ScopeOrdinal`, so its internal callers keep their
+existing names for DOM-owned data. These are downward aliases, with one implementation
+of matching and relation algebra. No legacy stylesheet-owner, selector-query or color
+input implementation is kept in parallel. Shared N2 renderer-accessor transitions
+and other packages' factory/custom-style transitions remain with their owners.
+
+
+### D3: evidence
+
+Final implementation head `5e2856b9`, verified after merging D1/D2 in
+`f3abd84e`. A fresh fetch and merge of `origin/rust-workspace` (`1617d144`)
+on 2026-12-07 reports already up to date. H1 PR #42 is still open; its
+"H1: transitional paths left" table was checked read-only on `origin/g3-h1`:
+all eight ColorInputType seams (original lines 165, 222, 255, 315, 332,
+350, 353 and 358) are switched here. H1 leaves that file unchanged.
+
+`scripts/g3-gate.sh --report-only`, original D3 baseline -> merged D3:
+domtree 636 -> 409, markdom 638 -> 413, svgdom 163 -> 163 G3-F seams.
+This includes the intervening D1/D2 reductions (their merged result records
+439/439/163); the whole reduction is not attributed to D3. Seams sourced in
+D3 files, including SelectorDataList and the moved selector matcher:
+33 -> 0 / 30 -> 0 / 0 -> 0. Overall G3 remains RED pending the other packages.
+
+| Coupling | domtree before -> after | markdom before -> after | svgdom before -> after |
+|---|---:|---:|---:|
+| C1 invalidation | 129 -> 118 | 127 -> 118 | 0 -> 0 |
+| C2 scopes/sheets | 35 -> 3 | 42 -> 5 | 2 -> 2 |
+| C3 style/storage | 134 -> 101 | 136 -> 103 | 78 -> 78 |
+| C4 renderers | 172 -> 145 | 172 -> 145 | 47 -> 47 |
+| C6 view/layout | 19 -> 0 | 19 -> 0 | 0 -> 0 |
+| C7 theme | 17 -> 15 | 17 -> 15 | 0 -> 0 |
+| C8 SVG | 85 -> 1 | 84 -> 1 | 0 -> 0 |
+| C9 animation | 6 -> 0 | 9 -> 0 | 0 -> 0 |
+| C12 paint | 17 -> 17 | 17 -> 17 | 14 -> 14 |
+| C15 fonts | 6 -> 0 | 6 -> 0 | 4 -> 4 |
+| C18 parsers | 2 -> 0 | 0 -> 0 | 0 -> 0 |
+| other | 14 -> 9 | 9 -> 9 | 18 -> 18 |
+
+Per-TU includes on the same nine original D3 implementation files:
+342 violations / 102 distinct headers -> 126 / 21. Including the five
+new or moved implementation files: 175 / 21 across fourteen files.
+The baseline uses the unmodified scanner on an archive of the merged base
+(`build/d3-baseline-src`), since the first original scan used an incorrect
+source prefix and failed; that failed run is not evidence. Residual includes
+come through shared N2 node inlines, parser idioms and CompositeOperation.
+No allowlist or gate predicate changed.
+
+`scripts/g2-gate.sh --report-only`: CSS 0 seams / 4.19 MB after cuts and
+resload 43 seams / 2.67 MB after cuts, unchanged. Includes improve from
+17995 violations / 361 headers to 17557 / 358. G2 remains RED for its
+existing resload seams. `scripts/g1-gate.sh --report-only`: 0 PAGE cuts
+for dom/style/render/css, STOP 298/144/293/0; includes 226 lower-layer
+objects, 0 violations. `g1-include-entries.py --check-decisions
+ docs/cut/G1-data-headers.md`: 165 decision rows, 0 problems.
+
+Six-target build plus all four check-quick plumbing targets exits 0
+(`build/d3-final-build.log`, 46s; final step links margen_g1_plumbing).
+`check-quick.sh`: all G1/IS/IR/N2/D1/D2/D3/SV/AN/G4 P3/P4 plumbing passes;
+585 quick reftests, golden 480, current 484, lost 0, GREEN; 29/29 features,
+QUICK TIER OK. `check-full.sh`: 18120 reftests, golden 14876, current 14982,
+lost 0, newly passing 106, GREEN; 29/29 features, FULL TIER OK.
+All six verification stage exit files contain 0. Golden lists, tolerances,
+harnesses and check scripts are unchanged. Existing assertions remain intact.
+
+### D3: PR #44 review fixes (L2, L3, L4)
+
+L2 now runs actual shadow-root link insertion and an XHTML xml-stylesheet
+processing instruction through the resource provider. Assertions observe collection
+registration, PI pending state during loading and after completion/removal, and
+media and disabled behavior. Style-attribute invalidation asserts the exact
+InlineStyleInvalid versus ElementInvalid level. Color input activation runs with
+a user gesture; host callbacks observe picker creation, its root-view rectangle,
+and repaint on cancellation without a value change, plus rejection without a renderer.
+These are caller checks in addition to the pre-existing direct-operation assertions.
+
+Seven local, uncommitted mutations each built and failed an assertion: wrong link
+scope (shadow sheet count), omitted PI pending add (pending state during resolve),
+omitted PI pending remove (attached sheet list), forced SubjectPositionOnly (exact
+validity), inverted color renderer guard (activation), omitted handle repaint
+(host invalidation), and empty color caller rectangle (picker geometry). All source
+mutations were restored. Logs: build/pr44-mutations.log and build/pr44-mut-*-*.log.
+
+L3 removes the stale private SelectorMatchSupport.h include from StyleScope.h.
+L4 places the no-unify SelectorMatchSupport.cpp beside the other dom/selectors
+selector entries without shifting unified bundles, and removes the duplicate
+Document forward declaration. Existing wiring/history stays intact per the lead's
+binding PR #44 decisions; no assertion, golden list, check or gate script changed.
+
+The L2-L4 tree builds all ten executable targets (including all five plumbing
+targets) successfully. check-quick.sh is GREEN with 0 lost and 29/29 features;
+all quick-tier plumbing and the additional G5 plumbing pass. Evidence:
+build/pr44-low-build.log, build/pr44-low-quick.log, build/pr44-low-g5.log;
+all corresponding exit files contain 0.
+## H1 deviations
+
+Recorded by G3 H1 (branch g3-h1, PR #42; implemented and fix-round by Claude Sonnet 5.5, cross-reviewed by Claude Opus 5.5). H1 moved the input elements, input types, text controls and their shadow parts onto the layer interfaces; its P0b operations are listed in the PR description.
+
+### H1: deviations from the brief
+
+- **Windows-only block of `html/SearchInputType.cpp`** (`#if PLATFORM(WIN)`: `clientPaddingLeft`, `clientPaddingRight`, `hostWindow`). It still downcasts `element()->renderer()` to `RenderSearchField`, a disabled-flag seam: Margen builds with `PLATFORM(WIN)` off, so no gate counts it. The block keeps its own `RenderObjectInlines.h` and `RenderSearchField.h` includes inside the same `#if`, so that configuration still compiles and the default configuration sees no render header. A Windows port moves the three bodies behind the renderer handle (`RenderSearchField::clientPaddingLeft/Right`, `hostWindow`).
+- **Search field results button.** `SearchInputResultsAttributeEnabled` is off in WebKit's defaults and forced off in `Margen/WebKitDefaults.cpp`, so `SearchFieldResultsButtonElement` is never created. Its `CustomStyleKind` is still registered; the plumbing check compares `Style::customStyleResolver(kind)` with the expected body for all nine H1 kinds instead of looking for the element.
+- **`SearchPopupToggle` show branch.** Margen's chrome client is the empty one, whose search popup is disabled (`EmptySearchPopupMenu::enabled()`), so `RenderSearchField::showPopup()` returns before the popup becomes visible. The plumbing check takes the branch (`maxResults() > 0`, with `searchInputResultsAttributeEnabled` on only while the attribute is set) and checks that nothing else changes; the branch has no further observable effect in Margen.
+- **`ComputedStyleFacts::defaultStyle()`** (shared default style, used by `SearchInputType::menuStyle`) stays. H2's `defaultFontCascade()` users switch to `fontCascade(defaultStyle())` when the lead merges H2 (lead decision on PR #42).
+
+### H1: transitional paths left (D15)
+
+Owner D3 (decision O7, `html/ColorInputType.cpp`, unchanged by H1). The eight seams, by line on the branch:
+
+| Line | Seam | Coupling | Replacement already in the tree |
+|---|---|---|---|
+| 165 | `Style::PseudoClassChangeInvalidation` | C1 | dom RAII invalidation scope (as in the other H1 input types) |
+| 222 | `RenderTheme::singleton().createColorWellSwatchSubtree` | C7 | D3: swatch subtree through `FormControlTheme` |
+| 255 | `element()->renderer()` (`isDisabledFormControl() \|\| !renderer()`) | render | `rendererHandle()` |
+| 315 | `element()->renderer()` | render | `rendererHandle()` |
+| 332 | `RenderTheme::singleton().setColorWellSwatchBackground` | C7 | D3: swatch background through `FormControlTheme` |
+| 350 | `element->renderer()` in `elementRectRelativeToRootView` | render | `Element::boundingBoxInRootViewCoordinates` |
+| 353 | `renderer->absoluteBoundingBoxRect()` and `frameView()->contentsToRootView` | render | same (`DocumentLayoutQueries::absoluteBoundingBoxRect` plus the view conversion) |
+| 358 | unguarded `frameView()->rootFrameID()` | render | `DocumentLayoutQueries::rootFrameID` (nullopt without a view; used by TextFieldInputType and BaseDateAndTimeInputType) |
+
+The PR's `g3-gate.sh --report-only` run finds exactly these eight seams in the H1 area, all in `ColorInputType.cpp`.
+
+The Windows-only block above is the other path left.
+## H2 deviations
+
+Recorded by G3 H2 (branch `g3-h2`, PR #41, 2026-12-07, base: `origin/rust-workspace` with G3 D1 and D2 merged; fix round after the cross-model review).
+
+### What moved where
+
+- **C1.** 25 invalidation-scope sites of `HTMLSelectElement`, `HTMLOptionElement`, `HTMLOptGroupElement`, `HTMLFormControlElement`, `HTMLFormElement` and the validated form-listed elements use the dom RAII classes of `dom/StyleChangeInvalidation.h` (type-only renames; `Vector<PseudoClassChangeInvalidation>` relies on the token-0 moved-from state, P0 deviation 1).
+- **Renderer creation (D4).** The five `createElementRenderer` overrides (select, button, fieldset, progress, meter) are `ElementRendererKind` cases defined in `rendering/updating/ElementRendererFactory+FormControls.cpp`; the transitional dispatch bodies are removed.
+- **Notifications.** `RenderListBox`, `RenderMenuList` and `RenderProgress` override `elementStateDidChange()` in `rendering/RenderFormControlDOMUpdates.cpp` for `SelectionChanged`, `OptionsChanged` and `ProgressValue`. `UpdateFromElement` is not handled per class: `RenderObject::elementStateDidChange()` maps it to the `updateFromElement()` virtual for every renderer class (P0b below), because `HTMLFormControlElement::didAttachRenderers` and `didRecalcStyle` also serve the input elements, whose renderers (`RenderSearchField`, `RenderFileUploadControl`) answer `updateFromElement()` too. `RenderMeter` and `RenderButton` need no override.
+- **Custom style.** `SelectFallbackButtonElement::resolveCustomStyle` is the `CustomStyleKind::SelectFallbackButtonElement` entry of `style/StyleCustomStyleResolvers+FormControls.cpp`; the virtual is gone from the class; `StyleTreeResolver` resolves through the kind table (the same handoff as H1).
+- **Theme.** The `RenderTheme` calls of the select and its popup read `FormControlTheme`.
+- **Update driver.** `HTMLFormControlElement::didRecalcStyle` queues its post-resolution callback through `DocumentUpdateDriver::deprecatedQueuePostResolutionCallback`, which forwards to the same global queue (same drain point).
+- **Dead declaration.** `HTMLButtonElement.h` no longer declares the never-defined `RenderButton* renderer()` (it hid `Node::renderer()`).
+
+### Deviations from the brief
+
+1. **`FormControlRendererOperations` is a separate interface on `DOMRenderLayer`, not `RendererHandle` plus `DocumentLayoutQueries` (C4b).** The select code calls `RenderListBox` and `RenderMenuList` members that take arguments or return values (`listIndexAtOffset`, `scrollToRevealElementAtListIndex`, `getItemBackgroundColor`, `clientPaddingLeft/Right`, `size()`, `canBeScrolledAndHasScrollableArea`), which exist on two renderer classes only. Putting them on `RendererHandle` would add class-specific virtuals to the handle every renderer implements, and `DocumentLayoutQueries` is keyed by the document, not by the node's own renderer. The operations object is keyed by `Node`, acts on the node's own renderer with the same `dynamicDowncast` guard as the code it replaces, and the null implementation answers "no such renderer". `hasRendererOfClass(Node, FormControlRendererClass)` replaces the `is<RenderListBox>`, `is<RenderMenuList>`, `is<RenderProgress>` and `is<RenderMeter>` tests.
+2. **`ElementRendererUpdate::OptionsChanged`** (for `setOptionsChanged(true)` on a menu list or a list box) is a new notification beside `SelectionChanged`, `ProgressValue` and `UpdateFromElement`.
+3. **`ComputedStyleFacts::defaultFontCascade`** returns the font cascade of a freshly created style for `HTMLSelectElement::menuStyle()`'s no-renderer branch; the null implementation is `RELEASE_ASSERT_NOT_REACHED` (P0 deviation 16: no style layer, no document with a style to ask).
+4. **`RenderMeter`'s `UpdateFromElement` case was dropped** (`HTMLMeterElement` is not a form control and never sent it).
+
+### H2: P0b operations (declared once; null implementation in `DOMLayerRegistry.cpp`)
+
+`cb4f6ce2` `FormControlRendererOperations` (`hasRendererOfClass`, the list-box, menu-list, geometry and autoscroll operations); `111ff0b8` `ElementRendererUpdate::OptionsChanged`; `fa1be925` `ComputedStyleFacts::defaultFontCascade`; `8ef09b59` `FormControlRendererOperations::applyTextTransform` and `hostWindow`; `07d3391a` wiring (three `@no-unify` TUs, one dom header, `Headers.cmake`, `G3-domtree-sources.txt`); `378240b2` the `RenderObject::elementStateDidChange(UpdateFromElement)` base mapping, byte-identical to the `RenderObject.h` hunk of H1's `77c105eb`, so the later H1 merge is a no-op there.
+
+### H2: transitional paths left (D15)
+
+None for custom style. The `Element::resolveCustomStyle` virtual and the fallback in `Style::resolveCustomStyle` remain for H1 and SV until Z.
+
+### H2: evidence
+
+`g3-gate.sh --report-only` (domtree): seams whose source symbol is in H2 files 49+ -> 0 (HTMLSelectElement 49, ValidatedFormListedElement 12, SelectFallbackButtonElement 10, Option 8, FieldSet 8, Progress 7, FormControl 6, Form 6, OptGroup 4, ...). `g3-dom-includes.py --report-only` over the 16 H2 files: 1141 -> 309 file/header violations (231 -> 43 distinct headers). `g1-gate.sh` and `g2-gate.sh` counts unchanged. `checkFormControlLayer` (`margen_g1_plumbing`) observes: the factory cases and renderer classes, every operation against the direct renderer call, the progress position after `ProgressValue`, the menu-list and list-box width after `OptionsChanged`, the list-box scroll position after `SelectionChanged`, and the search field's cancel-button visibility on attach and after a style recalculation (the base `UpdateFromElement` mapping; it fails without it).
+
+### D3: PR #44 upstream merge and M1/L5
+
+Merged origin/rust-workspace at 44c5fd3f (H1 and H2, including the lead's
+plumbing merge fix). Both sides of the design notes and all plumbing functions
+and main calls are retained. A source comparison against both merge parents
+confirms each check function is whole; the only assertion edits are M1's
+redundant D3 rootFrameID comparison removed in favor of H1's identical comparison,
+now called through a const interface with an additional no-frame-view assertion.
+
+M1 keeps one const DocumentLayoutQueries::rootFrameID operation, one null
+implementation, and one render implementation. H1's null-safe body remains in
+RenderTextControlDOMUpdates.cpp, made const; D3's unsafe duplicate body is removed
+from RenderDOMServices.cpp. Every text/date/color caller uses that single operation.
+No golden list, check/gate script or assertion strength was changed.
+## H3 deviations
+
+Recorded by G3 H3 (branch `g3-h3`, PR #43, 2026-12-07, base: `origin/rust-workspace` with G3 D1, D2, H1 and H2 merged; fix round after the cross-model review).
+
+### H3: deviations from the brief
+
+1. **Commit order.** `62a1370d` ("P0b: H3 render-layer operations") also moves `HTMLFrameOwnerElement::renderWidget()` into `rendering/RenderHTMLDOMUpdates.cpp`, and `7f93a52f` ("P0b: H3 wiring") lists `rendering/updating/ElementRendererFactory+HTML.cpp`, which only `532cd42d` creates. `62a1370d` and `7f93a52f` therefore do not build alone (`renderWidget()` is defined twice from `7f93a52f` until `532cd42d`, and configuring fails at `7f93a52f`). The tree from `532cd42d` on is consistent, so a squash merge is unaffected; history is not rewritten (lead decision), and the PR records it.
+2. **`SpatialImageControls.cpp`** is entirely under `ENABLE(SPATIAL_IMAGE_CONTROLS)` (`PLATFORM(VISION)` only) and is not compiled in Margen. Its two edits (`ImageShadowControlsAdded/Removed` through `elementStateDidChange`) are unbuilt and untested here. They were checked by reading only; the matching `RenderImage::elementStateDidChange` cases do compile.
+3. **Operations duplicated with H1 (#42).** H1 adds `RendererHandle::attachImageInputResource(CachedImage*)` and `imageInputAltTextDidChange()`; H3 adds `RendererHandle::attachImageResource(CachedImage*)` (returns `bool`) and routes the alt text through `ElementRendererUpdate::AltTextChanged`. The two attach bodies differ only by H3's "the resource already has an image: stop" early return, which belongs to `HTMLImageElement::didAttachRenderers`; both alt-text routes end in `RenderImage::updateAltText()`. The merge keeps both sides (every caller uses its own operation). Owner G3 Z: one attach operation (the caller does the early return) and one alt-text route (`AltTextChanged`, which `RenderImage::elementStateDidChange` already handles for every `RenderImage`, including the one of `<input type=image>`).
+
+### H3: transitional paths left (D15)
+
+- **`HTMLFrameOwnerElement::renderWidget()`** is declared on the dom class (`RenderWidget* renderWidget() const`, `html/HTMLFrameOwnerElement.h`) and defined in the render layer (`rendering/RenderHTMLDOMUpdates.cpp`): domtree declares a symbol it cannot define. Its callers are in `page/` and `rendering/` only. Owner G3 Z: turn it into a render-layer free function (`renderWidgetOf(HTMLFrameOwnerElement&)`) and drop the declaration.
+- **`RendererHandle::attachImageResource` / `attachImageInputResource` and the two alt-text routes** (deviation 3). Owner G3 Z.
+- `Element::createElementRenderer` and the factory's calls of it for the elements other packages own stay until Z (N1 transitional paths).
+
+H3 follow-up merge: origin/rust-workspace at c58f8b7a is also retained. Its
+HTML factory bodies live only in ElementRendererFactory+HTML.cpp; all H3 plumbing
+functions and main calls are preserved. The null layer retains H3 operations and
+the single const rootFrameID implementation, dropping the incoming non-const duplicate.
+
+Final H1/H2/H3 verification (2026-12-08): the detached build completes all 295
+steps (2750s), and all five plumbing executables pass, including D3/H1/H2/H3.
+Quick tier: 484 current / 480 golden, 0 lost, 4 newly passing; full tier:
+14982 current / 14876 golden, 0 lost, 106 newly passing. Both tiers are GREEN
+with 29/29 features. The decision audit reports 165 rows and 0 problems.
+
+Report-only gates retain their existing RED status. G3 domtree/markdom/svgdom
+seams improve from 105/109/163 after H1/H2 to 74/78/163 after H3, with
+4.49/5.25/4.10 MB after cuts. Domtree include violations improve 4271 -> 3660
+(276 -> 258 headers); markdom stays 190/30. G2 stays CSS 0 seams / 4.19 MB
+after cuts, resload 43 / 2.67 MB, and 17557 include violations / 358 headers.
+Its resload plain closure is 22.58 MB (22.57 before H3; H3's own recorded
+build/closure/g2-counts.json reports 22.59 MB). No gate predicate changed.
+
+Evidence: build/pr44-h3-{build,plumbing,quick,full,g3-gate,g2-gate,decisions}.log
+and matching exit files, all 0. Source comparison against both merge parents
+retains every check function and main call, allowing only M1's stronger const
+and no-view checks; factory definitions are unique across all translation units.
+
+### SV2: PR #45 review fixes
+
+The two reserved SVG notification values now have dispatch bodies matching SVGElement: the resource ID update retains the legacy/LBSE type guards, and the repaint update walks the client's legacy resource ancestors (also a handled no-op when that walk is empty under LBSE). SVGElement itself remains SV-owned and unchanged. Plumbing checks every SVG enum value in both engines, verifies legacy ID cache restoration, observes LBSE marker/filter/pattern/ID-change client callbacks through RendererHandle forwarding, and checks that a non-element filter-primitive parent schedules no new style/render work. All 28 deliberate uncommitted dispatcher/no-op/fallback breaks were caught by assertions; original sources were restored before final verification.
+
+RendererHandle supports checked pointers using the existing RenderObject counter, including subclass adapters. Its inline CheckedPtr protocol delegates to separately named pure virtual hooks. This avoids turning the concrete counter methods into virtual calls: the destroying-delete path reads the counter after destruction, and RenderListBox/RenderMenuList already implement separate checked client interfaces. The protocol adds no data and no out-of-line non-virtual member (G1 D11). The migrated SVG callers retain CheckedPtr handles; style-reading implementations retain CheckedRef style guards. DOMSVGStyleLayer documents that these reads must not run callbacks or mutate/destroy the element, renderer or style. DOMSVGLayers uses forward declarations for CSS enums and geometric/color return types. Own-header-first ordering is restored in SV2-owned files. The existing include-order defect in **SV-owned SVGUseElement.cpp remains assigned to SV/G3 Z** under the explicit no-edit ownership rule for this fix round.
+
+Historical shared-file edits are recorded without rewriting history: 96da779f and 7c95caae removed transitional functions in ElementRendererFactory.cpp outside P0b commits; 39eb00b8 included large upper-layer implementations and ElementRendererFactory+Element.cpp. The lead accepted these historical edits. c2327d27's SVGPropertyTraits.cpp edit followed the merge of its former G2 P5 owner. No golden list, check/gate script, test tolerance or harness is changed in this round.
+
+
+### SV2: review-round verification after H1/H2/H3 merge
+
+Merged origin/rust-workspace c58f8b7a in 199d63e7, preserving every plumbing function body and main call from both parents. New P0b commits: 1032ac71 (checked renderer handle protocol and supplied filter/allocator paint operations), 78dcde9c (forward declarations and retirement of the superseded global PaintBackend filter operations). 810884c1 fixes notifications, protected lifetimes, caller includes and filter paint dispatch; fabbf514 adds the mask settings definition exposed by standalone compilation. Historical c45a791d/dae98df9 are superseded by the supplied adapters; published history is preserved.
+
+check-quick: run 1/1: 585 tests in 8s: FAIL=101, PASS=484; golden: 480   current: 484   lost: 0   newly passing: 4; --- full: 29 passing, 0 failing; golden: 29   current: 29   lost: 0   newly passing: 0; QUICK TIER OK
+
+check-full: run 1/1: 18120 tests in 184s: FAIL=3138, PASS=14982; golden: 14876   current: 14982   lost: 0   newly passing: 106; --- full: 29 passing, 0 failing; golden: 29   current: 29   lost: 0   newly passing: 0; FULL TIER OK
+
+g1-after:
+G1 dom: 0 PAGE cuts (8 exempt AccessibilityRegionContext edges not counted); 298 STOP cuts {'CachedResourceHandleBase': 177, 'CachedImage': 57, 'CachedResource': 47, 'CachedCSSStyleSheet': 4, 'MemoryCache': 3, None: 8, 'PlatformStrategies': 1, 'CachedFont': 1}
+G1 style: 0 PAGE cuts (2 exempt AccessibilityRegionContext edges not counted); 154 STOP cuts {'CachedResourceHandleBase': 83, 'CachedImage': 44, None: 8, 'CachedResource': 17, 'MemoryCache': 1, 'CachedFont': 1}
+G1 render: 0 PAGE cuts (9 exempt AccessibilityRegionContext edges not counted); 293 STOP cuts {'CachedResourceHandleBase': 167, 'CachedImage': 67, 'CachedResource': 43, 'MemoryCache': 3, None: 8, 'CachedFont': 1, 'CachedCSSStyleSheet': 3, 'PlatformStrategies': 1}
+G1 css: 0 PAGE cuts (0 exempt AccessibilityRegionContext edges not counted); 0 STOP cuts {}
+G1 axregion: 0 PAGE cuts in the class closure; not counted by dom 0, style 0, render 0 (exception holds)
+G1 link gate: GREEN
+G1 includes self-test: 10 fail-closed fixtures OK
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-13.cpp.o: loader/cache/MemoryCache.h (sources: dom/FragmentDirectiveRangeFinder.cpp, dom/FragmentDirectiveUtilities.cpp, dom/HashChangeEvent.cpp, dom/IdTargetObserver.cpp, dom/IdTargetObserverRegistry.cpp, dom/ImageLoader.cpp, dom/ImageOverlay.cpp, dom/InlineStyleSheetOwner.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-14.cpp.o: loader/cache/CachedRawResource.h (sources: dom/InputEvent.cpp, dom/IntegrityPolicy.cpp, dom/IntersectionObserver.cpp, dom/IntersectionObserverEntry.cpp, dom/KeyboardEvent.cpp, dom/LinkHeader.cpp, dom/LinkLoader.cpp, dom/LiveNodeList.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-14.cpp.o: loader/cache/CachedRawResourceClient.h (sources: dom/InputEvent.cpp, dom/IntegrityPolicy.cpp, dom/IntersectionObserver.cpp, dom/IntersectionObserverEntry.cpp, dom/KeyboardEvent.cpp, dom/LinkHeader.cpp, dom/LinkLoader.cpp, dom/LiveNodeList.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-14.cpp.o: loader/cache/CachedScript.h (sources: dom/InputEvent.cpp, dom/IntegrityPolicy.cpp, dom/IntersectionObserver.cpp, dom/IntersectionObserverEntry.cpp, dom/KeyboardEvent.cpp, dom/LinkHeader.cpp, dom/LinkLoader.cpp, dom/LiveNodeList.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-14.cpp.o: loader/cache/CachedTextTrack.h (sources: dom/InputEvent.cpp, dom/IntegrityPolicy.cpp, dom/IntersectionObserver.cpp, dom/IntersectionObserverEntry.cpp, dom/KeyboardEvent.cpp, dom/LinkHeader.cpp, dom/LinkLoader.cpp, dom/LiveNodeList.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-14.cpp.o: loader/cache/LinkPreloadResourceClients.h (sources: dom/InputEvent.cpp, dom/IntegrityPolicy.cpp, dom/IntersectionObserver.cpp, dom/IntersectionObserverEntry.cpp, dom/KeyboardEvent.cpp, dom/LinkHeader.cpp, dom/LinkLoader.cpp, dom/LiveNodeList.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-dom-31.cpp.o: loader/cache/CachedResourceSlot.h (sources: dom/cssom/CSSScopeRule.cpp, dom/cssom/CSSStartingStyleRule.cpp, dom/cssom/CSSStyleDeclaration.cpp, dom/cssom/CSSStyleProperties.cpp, dom/cssom/CSSStyleRule.cpp, dom/cssom/CSSStyleSheet.cpp, dom/cssom/CSSStyleSheetObservableArray.cpp, dom/cssom/CSSSupportsRule.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-style-13.cpp.o: loader/cache/CachedResourceSlot.h (sources: style/computed/data/StyleSVGShadowData.cpp, style/computed/data/StyleSVGStopData.cpp, style/computed/data/StyleSVGStrokeData.cpp, style/computed/data/StyleSurroundData.cpp, style/computed/data/StyleTransformData.cpp, style/computed/data/StyleVisitedLinkColorData.cpp, style/fonts/CSSCounterStyleRegistry.cpp, style/fonts/CSSFontFace.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-style-29.cpp.o: loader/cache/CachedResourceSlot.h (sources: style/values/grid/StyleGridTrackSizes.cpp, style/values/images/StyleGradient.cpp, style/values/images/StyleImageOrNone.cpp, style/values/images/StyleImageOrientation.cpp, style/values/images/StyleImageWrapper.cpp, style/values/images/StyleObjectViewBox.cpp, style/values/images/kinds/StyleCachedImage.cpp, style/values/images/kinds/StyleColorImage.cpp)
+G2 boundary: Source/WebCore/CMakeFiles/WebCore.dir/__/__/WebCore/DerivedSources/unified-sources/UnifiedSource-style-6.cpp.o: loader/cache/CachedResourceSlot.h (sources: style/StyleImageCreation.cpp, style/StyleInterpolation.cpp, style/StyleInvalidator.cpp, style/StyleLocalPropertyRegistry.cpp, style/StyleNameScope.cpp, style/StylePendingResources.cpp, style/StyleRelations.cpp, style/StyleResolutionContexts.cpp)
+G1 includes: 236 lower-layer objects, 0 violations; G2 boundary: 10 pairs into 7 headers (reported for G2, not counted)
+
+g2-after:
+G2 css: 0 seams; 4.19 MB plain closure; 4.19 MB after cuts
+G2 resload: 43 seams; 22.60 MB plain closure; 2.67 MB after cuts
+G2 link gate: RED
+G2 includes: 206/426 files; 17995 file/header violations; 361 distinct forbidden headers
+
+G3: G3 domtree: 107 G3-F seams; 1377 boundary cuts; 11.95 MB above the boundary (bound 6.0); 4.5 MB after cuts; 15.35 MB plain closure
+G3 markdom: 107 G3-F seams; 2904 boundary cuts; 12.27 MB above the boundary (bound 6.0); 5.26 MB after cuts; 15.6 MB plain closure
+G3 svgdom: 42 G3-F seams; 13393 boundary cuts; 8.43 MB above the boundary (bound 3.0); 4.09 MB after cuts; 17.16 MB plain closure
+G3 link gate: RED
+G3 includes domtree: 259/443 files; 3985 file/header violations; 284 distinct forbidden headers; by layer {'rendering': 2123, 'style': 1092, 'animation': 340, 'layout': 208, 'html': 123, 'svg': 98, 'xml': 1}
+G3 includes markdom: 13/17 files; 206 file/header violations; 31 distinct forbidden headers; by layer {'rendering': 123, 'style': 64, 'animation': 19}
+
+SVG supplemental includes: 795 pairs, 125 distinct headers, 37 sources; unchanged from fix-round baseline. The checked-in gate was not edited.
+
+33 changed WebCore sources pass standalone syntax checks, with the explicit SVGMaskElement Settings.h fix. All five plumbing executables pass; SVG legacy/LBSE pass. All 28 deliberate dispatch/no-op/fallback mutations fail assertions, then the original sources are restored and rebuilt.
+
+Cross-gate baseline comparison on the merged tree: G1 PAGE stays 0/0/0/0 and includes stay 0; reported STOP cuts are 298/154/293/0 versus 296/142/291/0 before merging H1/H2/H3. G2 seam counts stay css 0 / resload 43; resload plain closure is 22.60 MB versus 22.59 MB (after cuts stays 2.67 MB). These reported size/boundary changes are retained in the evidence, not described as decreases.
+
+The fix-round svgdom link baseline is 47 seams / 8.42 MB above the boundary; final is 42 seams / 8.43 MB (4.09 MB after cuts). Couplings: C4 16, C3 7, C12 9, other 10. The five out-of-scope filter rows are removed; the 42-row inventory above is exhaustive. The overall pre-SV2 baseline remains 163 seams. O2 remains RED, with the listed owners responsible for the closing cuts. DOM/markdom reductions in this round also include the merged H1/H2/H3 packages. No SV-owned file, SVGLengthContext.cpp, golden, tolerance, check/gate script or existing assertion changed in this fix round. Evidence is retained in build/pr45-fix/.
+
+## ED deviations
+
+Recorded by G3 ED (branch `g3-ed`, 2026-12-08, base: `origin/rust-workspace` with G1 Z-D and G3 P0, IS, IR, N1, N2, D1, D2, D3, H1, H2, H3 merged). Decision O3 (b), which revises G1 decision D5.
+
+### ED: what moved
+
+- **Interface.** `dom/EditingLayoutQueries.h` (P0b `b2f6b2c3`, `3c274ff5`, `1e140f11`; reached through `DOMRenderLayer::editingLayout()`, accessor in `dom/EditingLayoutInlines.h`): renderer kinds of a node (`EditingRendererKind`, a bit set), the caret offset steps of `RenderObject`, `upstream`, `downstream`, `isCandidate`, `canonicalPosition`, `nextVisuallyDistinctCandidate`, `adjustedSelectionStartForStyleComputation`, `validateSelection`, `expandedRangeEndpoints` (`Range::expand`), and TextIterator's rendered text (`plainText`, `findPlainText`, `characterCount`, `characterRange`, `resolveCharacterLocation`, `textRuns`, `containsPlainText`). The null implementation (`dom/DOMLayerRegistry.cpp`, reachable as `nullEditingLayoutQueries()` for the plumbing contract) answers as a document without renderers did before the split, the domtree-standalone contract: nothing is a rendered candidate, so `canonicalPosition` is null and `Range::expand` of a known unit finds no container (the `TypeError` it threw without renderers; an unknown unit leaves the range alone), `upstream` and `downstream` leave a position where it is, a selection is validated in tree order without canonicalisation (`EditingLayoutQueries::validateSelectionWithoutLayout`, defined in `VisibleSelection.cpp`), and a range's text is its character data: `plainText`, `characterCount`, `characterRange` and `resolveCharacterLocation` agree on it (a reversed range counts like its ordered one, an empty one is 0). The render implementation is `rendering/editing/RenderEditingServices.cpp` and forwards to today's functions.
+- **Whole files, by `git mv`** (100% renames): `TextIterator.cpp`, `VisiblePosition.cpp`, `VisibleUnits.cpp`, and `dom/FragmentDirectiveGenerator.cpp` (callers in `page/`) into `rendering/editing/`.
+- **Line-box functions, moved unchanged** into new TUs: `PositionLayout.cpp` (`Position::upstream/downstream/isCandidate`, `rendersInDifferentPosition`, the inline-box and renderer queries), `PositionIteratorLayout.cpp`, `VisibleSelectionLayout.cpp` (the canonicalising body of `validate`, now `validateInLayout`, granularity and editing-boundary adjustments, `appendTrailingWhitespace`, `isAll`), `EditingLayout.cpp` (candidates, caret geometry, bidi range contiguity, `isNodeVisiblyContainedWithin`, `canMergeLists`, `firstEditablePositionAfterPositionInRoot`, `lastEditablePositionBeforePositionInRoot`), `MarkupVisualAppearance.cpp` (the paste-and-copy serialisation of `markup.cpp`: `StyledMarkupAccumulator`, `serializePreservingVisualAppearance`, `sanitizedMarkupForFragmentInDocument` and their helpers), `TextControlEditing.cpp` (`indexForVisiblePosition`, `visiblePositionForIndex`).
+- **DOM half that stays in `dom/`** (and joins the domtree manifest: `Editing.*`, `EditingBoundary.h`, `EditingInlines.h`, `EditingStyle.*`, `TextIteratorBehavior.h`, `VisiblePosition.h`, `VisibleSelection.*`, `markup.*`): `Position`, `PositionIterator`, `Range`, `Editing.cpp`, `VisibleSelection` (a shell around `validate`), `markup.cpp` without the visual-appearance block, `EditingStyle.cpp`. `VisiblePosition.h` no longer includes `RenderObject.h`.
+- **Result.** No translation unit of the DOM half references a symbol of the line-box half. `scripts/g3-gate.sh --report-only`: no seam has a source in `dom/Position*.cpp`, `dom/editing/*` (before ED: `Position.cpp` 13, `TextIterator.cpp` 11, `PositionIterator.cpp` 2 and the `InlineIterator`, `RenderedPosition`, `SimplifiedBackwardsTextIterator`, `endPositionForLine` targets).
+
+### ED: deviations from the brief
+
+1. **Caller handoff in files of other packages** (two mechanical commits, `88c19d68` and `303aeee5`; each call is a one-line switch to the interface, order of calls preserved): `dom/Element.cpp` (N1, `updateFocusAppearance`), `dom/Document.cpp` (D1, highlight range endpoints, `containsPlainText`), `dom/Range.cpp` (N2, `expand`), `dom/DocumentMarkerController.cpp` (D2, `textRuns`), `dom/FragmentDirectiveRangeFinder.cpp` and `dom/ImageOverlay.cpp` (D3), `html/HTMLTextAreaElement.cpp` and `html/HTMLTextFormControlElement.{h,cpp}` (H1; `indexForVisiblePosition` and `visiblePositionForIndex`, whose callers are accessibility and the editing commands, move up and `positionForIndex` becomes a free function), `dom/editing/markup.cpp` and `dom/editing/EditingStyle.cpp` (no G3 package owns them; they belong to the editing model, O3 keeps markup in domtree).
+2. **`markup.cpp` is split along its visual-appearance block**, not wholly kept: O3 lists `markup` as DOM-level, but the serialisation that preserves visual appearance reads layout. The block was contiguous and shared no static with the rest of the file.
+3. **`DocumentLayoutQueries::innerTextOfContents`** (P0 deviation: "ED moves its body above render") already had its body in the render layer (`RenderDOMServices.cpp`, a `plainText` call), so no further move was needed: `Element::innerText` reaches `plainText` through `DocumentLayoutQueries` and the render layer runs the moved `TextIterator`; the null implementation answers `textContent(true)`.
+4. **Not wired into decision rows:** no header moved into `dom/` (the two new headers are interfaces, not relocated models); `scripts/g1-include-entries.py --check-decisions docs/cut/G1-data-headers.md` reports 0 problems.
+
+### ED: transitional paths left (D15)
+
+- `VisiblePosition` and `VisibleSelection` befriend `RenderEditingServices` (private `canonicalPosition`, `validate`); the DOM headers keep these declarations. Owner G3 Z: nothing to remove, recorded for the crate split (the friend names a class in the render layer; it is a forward declaration only).
+- **DOM headers that declare symbols defined above render** (PR review of #46, finding 1; the same pattern as H3's `HTMLFrameOwnerElement::renderWidget()`: domtree declares a symbol it cannot define). Every definition below is in `rendering/editing/`; a DOM-half translation unit never calls one (the seam gate and the linker check it), but the headers stay in the domtree manifest until Z, so at the crate split domtree would export declarations it cannot define. Owner **G3 Z** for all of them: move each declaration into a `rendering/editing/` header (or a free function there, as H3 planned) and drop it from the dom header (the headers stay in the domtree manifest until then).
+  - `dom/editing/VisiblePosition.h`: the whole class (every member, including the private `canonicalPosition` that `RenderEditingServices` befriends), defined in `rendering/editing/VisiblePosition.cpp`. `VisibleUnits.h` and `TextIterator.h` (the rendered-text iterators and `plainText`, `findPlainText`, `characterCount`, `characterRange`, `resolveCharacterLocation`, their `VisibleUnits.cpp` and `TextIterator.cpp` bodies) are in the same state; they are not in the domtree manifest.
+  - `dom/Position.h`: `Position::upstream`, `downstream`, `isCandidate`, `previousCharacterPosition`, `hasRenderedNonAnonymousDescendantsWithHeight`, `isRenderedCharacter`, `rendersInDifferentPosition`, `leadingWhitespacePosition`, `trailingWhitespacePosition`, both `inlineBoxAndOffset`, `rendererAndOffset`, `resolvedTextRendererAndOffset`, `primaryDirection` (`rendering/editing/PositionLayout.cpp`).
+  - `dom/PositionIterator.h`: `PositionIterator::isCandidate` (`rendering/editing/PositionIteratorLayout.cpp`).
+  - `dom/editing/VisibleSelection.h`: `isAll`, `appendTrailingWhitespace`, `setBaseAndExtentToDeepEquivalents`, `adjustSelectionRespectingGranularity`, `updateSelectionType`, `validateInLayout`, `adjustSelectionToAvoidCrossingEditingBoundaries` (`rendering/editing/VisibleSelectionLayout.cpp`).
+  - `dom/editing/Editing.h`: `nextCandidate`, `previousCandidate`, `nextVisuallyDistinctCandidate`, `previousVisuallyDistinctCandidate`, `directionOfEnclosingBlock`, `isFirstPositionAfterTable`, `isLastPositionBeforeTable`, `visiblePositionBeforeNode`, `visiblePositionAfterNode`, `closestEditablePositionInElementForAbsolutePoint`, `enclosingEmptyListItem`, `isEmptyTableCell`, `caretMinOffset`, `caretMaxOffset`, `convertOffsetInTextFragmentToNodeOffset`, `convertNodeOffsetToOffsetInTextFragment`, `lineBreakExistsAtVisiblePosition`, `lineBreakExistsAtPosition`, `selectionForParagraphIteration`, both `indexForVisiblePosition`, `visiblePositionForPositionWithOffset`, `visiblePositionForIndex`, `visiblePositionForIndexUsingCharacterIterator`, `adjustedSelectionStartForStyleComputation`, `rendererForCaretPainting`, `localCaretRectInRendererForCaretPainting`, `localCaretRectInRendererForRect`, `absoluteBoundsForLocalCaretRect`, `visibleImageElementsInRangeWithNonLoadedImages`, `positionsForRange`, `primaryDirectionForSingleLineRange`, `adjustToVisuallyContiguousRange`, `computeEnclosingLayer`, `adjustVisibleExtentPreservingVisualContiguity`, `crossesBidiTextBoundaryInSameLine`, `isNodeVisiblyContainedWithin`, `canMergeLists`, `firstEditablePositionAfterPositionInRoot`, `lastEditablePositionBeforePositionInRoot` (`rendering/editing/EditingLayout.cpp`).
+  - `html/HTMLTextFormControlElement.h`: `indexForVisiblePosition`, `visiblePositionForIndex` (`rendering/editing/TextControlEditing.cpp`).
+  - `dom/editing/markup.h`: both `serializePreservingVisualAppearance`, `sanitizedMarkupForFragmentInDocument`, `createFragmentFromText` (`rendering/editing/MarkupVisualAppearance.cpp`). `markup.h` and `markup.cpp` are in the domtree manifest, as the design text says.
+- `dom/editing/EditingStyle.cpp` still includes style and render headers for its style-merging bodies (`RenderElement`, `Style::Resolver`, ...). These are include-level couplings that the per-TU include report counts; no seam. Owner G3 Z with G4 (the style half of `EditingStyle`). Listing `markup.cpp` and `EditingStyle.cpp` in the domtree manifest (as the design text says) makes the include report count them: `scripts/g3-gate.sh --report-only` domtree seams stay 54, the include report rises from 260/444 files and 3453 violations to 262/446 and 3676 (`markup.cpp` 109, `EditingStyle.cpp` 114, no seam).

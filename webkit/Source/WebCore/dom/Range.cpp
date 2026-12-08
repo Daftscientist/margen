@@ -29,12 +29,16 @@
 #include "Comment.h"
 #include "ContainerNodeInlines.h"
 #include "DOMRect.h"
+#include "DOMLayerRegistry.h"
 #include "DOMRectList.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "DocumentFragment.h"
 #include "DocumentType.h"
 #include "ElementInlines.h"
 #include "Event.h"
 #include "DocumentEditing.h"
+#include "SimpleRange.h"
 #include "WindowServices.h"
 #include "GeometryUtilities.h"
 #include "HTMLBodyElement.h"
@@ -46,9 +50,8 @@
 #include "RangeBoundaryPointInlines.h"
 #include "ScopedEventQueue.h"
 #include "ShadowRoot.h"
-#include "TextIterator.h"
+#include "EditingLayoutInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
-#include "VisibleUnits.h"
 #include "markup.h"
 #include <stdio.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -1053,39 +1056,27 @@ void Range::textNodeSplit(Text& oldNode)
 
 ExceptionOr<void> Range::expand(const String& unit)
 {
-    auto start = VisiblePosition { makeContainerOffsetPosition(protect(startContainer()), startOffset()) };
-    auto end = VisiblePosition { makeContainerOffsetPosition(protect(endContainer()), endOffset()) };
-    if (unit == "word"_s) {
-        start = startOfWord(start);
-        end = endOfWord(end);
-    } else if (unit == "sentence"_s) {
-        start = startOfSentence(start);
-        end = endOfSentence(end);
-    } else if (unit == "block"_s) {
-        start = startOfParagraph(start);
-        end = endOfParagraph(end);
-    } else if (unit == "document"_s) {
-        start = startOfDocument(start);
-        end = endOfDocument(end);
-    } else
+    auto expanded = editingLayout().expandedRangeEndpoints(makeContainerOffsetPosition(protect(startContainer()), startOffset()), makeContainerOffsetPosition(protect(endContainer()), endOffset()), unit);
+    if (!expanded)
         return { };
+    auto& [start, end] = *expanded;
 
-    RefPtr startContainer = start.deepEquivalent().containerNode();
+    RefPtr startContainer = start.containerNode();
     if (!startContainer)
         return Exception { ExceptionCode::TypeError };
-    auto result = setStart(startContainer.releaseNonNull(), start.deepEquivalent().computeOffsetInContainerNode());
+    auto result = setStart(startContainer.releaseNonNull(), start.computeOffsetInContainerNode());
     if (result.hasException())
         return result.releaseException();
-    RefPtr endContainer = end.deepEquivalent().containerNode();
+    RefPtr endContainer = end.containerNode();
     if (!endContainer)
         return Exception { ExceptionCode::TypeError };
-    return setEnd(endContainer.releaseNonNull(), end.deepEquivalent().computeOffsetInContainerNode());
+    return setEnd(endContainer.releaseNonNull(), end.computeOffsetInContainerNode());
 }
 
 Ref<DOMRectList> Range::getClientRects() const
 {
     protect(startContainer().document())->updateLayout();
-    return DOMRectList::create(RenderObject::clientBorderAndTextRects(makeSimpleRange(*this)));
+    return DOMLayerRegistry::render().layoutQueries(startContainer().document()).clientRects(*this);
 }
 
 Ref<DOMRect> Range::getBoundingClientRect() const
@@ -1096,7 +1087,7 @@ Ref<DOMRect> Range::getBoundingClientRect() const
 Ref<DOMRect> Range::boundingClientRect(const SimpleRange& simpleRange)
 {
     protect(simpleRange.startContainer().document())->updateLayout();
-    return DOMRect::create(unionRectIgnoringZeroRects(RenderObject::clientBorderAndTextRects(simpleRange)));
+    return DOMLayerRegistry::render().layoutQueries(simpleRange.startContainer().document()).boundingClientRect(simpleRange);
 }
 
 static void setBothEndpoints(Range& range, const SimpleRange& value)
