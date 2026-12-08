@@ -1060,3 +1060,65 @@ Recorded by G3 ED (branch `g3-ed`, 2026-12-08, base: `origin/rust-workspace` wit
   - `html/HTMLTextFormControlElement.h`: `indexForVisiblePosition`, `visiblePositionForIndex` (`rendering/editing/TextControlEditing.cpp`).
   - `dom/editing/markup.h`: both `serializePreservingVisualAppearance`, `sanitizedMarkupForFragmentInDocument`, `createFragmentFromText` (`rendering/editing/MarkupVisualAppearance.cpp`). `markup.h` and `markup.cpp` are in the domtree manifest, as the design text says.
 - `dom/editing/EditingStyle.cpp` still includes style and render headers for its style-merging bodies (`RenderElement`, `Style::Resolver`, ...). These are include-level couplings that the per-TU include report counts; no seam. Owner G3 Z with G4 (the style half of `EditingStyle`). Listing `markup.cpp` and `EditingStyle.cpp` in the domtree manifest (as the design text says) makes the include report count them: `scripts/g3-gate.sh --report-only` domtree seams stay 54, the include report rises from 260/444 files and 3453 violations to 262/446 and 3676 (`markup.cpp` 109, `EditingStyle.cpp` 114, no seam).
+
+## Z: closing checklist
+
+Recorded by G3 Z (branch `g3-z`, 2026-12-08, base `4654c52e`, every other G3 package merged). Baseline on that tree (`BUILD_DIR=build/g1 scripts/g3-gate.sh --report-only`): domtree 17 G3-F seams, markdom 21, svgdom 42; includes domtree 3330 file/header violations in 265 of 451 files (252 distinct headers), markdom 190 in 13 of 17. Every item below is completed in this package or recorded with an owner in that owner's gate documents (never dropped). Status is updated in the final "Z: results" section.
+
+### A. Transitional paths (D15) deleted
+
+| ID | From | file:symbol | Action |
+|---|---|---|---|
+| Z01 | IR, N1, H1-H3, SV2 | `dom/Element.h` `Element::createElementRenderer` (virtual); `rendering/updating/ElementRendererFactory+Element.cpp` its definition; `rendering/updating/ElementRendererFactory.cpp` `createRendererForGenericElement` | Delete the virtual; the Generic case calls `RenderElement::createFor`; drop the transitional comments of `ElementRendererFactory.h` and `ElementRendererKind.h` |
+| Z02 | IS, N1, H1, H2, SV | `dom/Element.h` `Element::resolveCustomStyle` (virtual); `style/ElementStyleMembers.cpp` its default; `svg/SVGElement.h` `SVGElement::resolveCustomStyle` override and `style/StyleCustomStyleResolvers+SVG.cpp`; `style/StyleCustomStyleResolvers.cpp` `Style::resolveCustomStyle` fallback | `CustomStyleKind::SVGElement` becomes a table entry (free function, same body); delete the virtual, the override and the fallback; `StyleTreeResolver` already resolves through the table |
+| Z03 | N2, D1, D2, H1-H3, ED | `dom/Node.h` `Node::renderer()`; `dom/NodeInlines.h` `Node::renderBox()`, `renderBoxModelObject()` (include `RenderBox.h`); `dom/ContainerNodeInlines.h` `ContainerNode::renderer()` (include `RenderElement.h`); `dom/Document.h` `Document::renderView()` | Definitions move to `rendering/NodeRendererInlines.h` (`toRenderer`); the two includes leave dom; dom/html callers that dereference a renderer (`dom/ImageOverlay.cpp`, `dom/Quirks.cpp`, ...) use `rendererHandle()` or a layer operation; upper TUs include `NodeRendererInlines.h` (mechanical handoff) |
+| Z04 | N1, N2 | `DOMRenderLayer::rendererHandle(const Node&)` (`dom/DOMRenderLayer.h`, `rendering/RenderDOMServices.cpp`, `dom/DOMLayerRegistry.cpp`); `DOMStyleLayer::styleSheetsForNode` (`dom/DOMStyleLayer.h`, `style/StyleDOMServices.cpp`, `dom/DOMLayerRegistry.cpp`); caller `dom/Element.cpp` (`needsStyleInvalidation`) | Callers use `Node::rendererHandle()` and `treeScope().styleSheets()`; delete both operations |
+| Z05 | IR, N1 | `dom/Element.h` `friend class RenderDOMServices`, `friend class StyleDOMServices`; `dom/IntersectionObserver.h` `friend class RenderDOMServices` | Names of upper classes in friend declarations are forward declarations only; recorded for the crate split (nothing to link), removed where a public accessor is cheaper |
+| Z06 | IS, N2, D1, D3 | `dom/cssom/CSSStyleSheet.cpp` `Style::Scope::forNode`; `dom/cssom/StyleSheetList.cpp` `Style::Scope::styleSheetsForStyleSheetList`; `dom/DOMStyleLayer.h` comments of the forNode operation | Callers use `node.treeScope().styleSheets()` / the `TreeScopeStyleSheets` interface |
+| Z07 | IS, N1, N2, H1-H3, D1 | `Style::*ChangeInvalidation` uses in domtree files: `dom/DocumentImmersive.cpp`, `dom/DocumentFullscreen.cpp` (and any other found by `grep Style::.*ChangeInvalidation dom html xml`) | Switch to the dom RAII classes of `dom/StyleChangeInvalidation.h`; `editing/FrameSelection.cpp` is the editing runtime (not in domtree), recorded |
+| Z08 | IS | `StyleDOMServices::setUpdateDriverProvider` | Plumbing check that a driver is installed after registration and that `updateDriver()` has no recursion path (D1 installed it) |
+| Z09 | AN, D1, N1 | `animation/DocumentAnimationExtension.cpp` resolver-uninstalled legacy fallbacks and `ElementAnimationExtension::setResolver` (production resolver not installed by `registerAnimationLayer()`); `style/StyleTreeResolver.cpp`, `style/Styleable.cpp` caller switches (six expressions, G4 files: verify, handoff) | Install the element resolver in `registerAnimationLayer()`, delete the fallbacks (existing callbacks stay non-creating, ensuring callbacks return a stored slot) |
+| Z10 | MD | `dom/Document.cpp` `Document::createParser`, `Document::setXMLVersion`; `html/HTMLLinkElement.cpp` `processInternalResourceLink` | Verify they use `DOMMarkupLayer` (D1, D3); the seam gate proves it |
+| Z11 | SV | `SVGElement::synchronizeAttribute`/`synchronizeAllAttributes` forwarders; dom downcasts to `SVGElement` (`dom/Element.cpp:4408`, `EventPath.h`, `ResizeObservation.cpp`); `TreeScope` SVG copies (N2 deleted); `registerSVGNamespace()` provider use by `Document::createElement` | Switch the remaining downcasts to the Element virtuals, delete forwarders that have no caller |
+| Z12 | N2, D1 | `dom/ContainerNode.cpp:928` `Document::svgExtensionsIfExists()` guard; `dom/EventDispatcher.cpp` `LocalFrameViewBase.h` | Slot-typed guard (`Document::extension(SVG)`); view-retaining operation through the driver / `DocumentHost` |
+| Z13 | N2 | `margen_g1_plumbing` N2 follow-up (lead, PR #37 finding 3) | Add checks that fail on a broken switch: ChildChangeInvalidation on `ContainerNode`/`CharacterData`, `<use>` retargeting through `eventRetargetingHost()`, `rebuildElements`, the shadow-root side of `TreeScope::styleSheets()`, the widget scope |
+| Z14 | IR | the dom bodies behind each `DocumentLayoutQueries` operation | Verify none remain next to the render-layer copy (grep of `Element.cpp`, `TreeScope.cpp`, `Range.cpp`, `Node.cpp`) |
+| Z15 | H3 | `html/HTMLFrameOwnerElement.h` `renderWidget()` (defined in `rendering/RenderHTMLDOMUpdates.cpp`) | Render-layer free function `renderWidgetOf(HTMLFrameOwnerElement&)`; callers in `page/`, `rendering/` switch (handoff); drop the declaration |
+| Z16 | H1, H3 | `RendererHandle::attachImageResource` / `attachImageInputResource`; `imageInputAltTextDidChange()` and `ElementRendererUpdate::AltTextChanged` | One attach operation (the caller keeps its early return), one alt-text route (`AltTextChanged`); plumbing check on both callers |
+| Z17 | H1 | `html/SearchInputType.cpp` `PLATFORM(WIN)` block | Disabled-flag code, no seam (Margen has `PLATFORM(WIN)` off): recorded, a Windows port moves it behind the handle |
+| Z18 | D3 | style-layer aliases `Relation(s)`, `MatchElement::Relation`, `HasRelation`, `ScopeOrdinal` | Downward aliases, one implementation: recorded, nothing to remove |
+| Z19 | D1 | `Document::styleScope()` and `renderView()` compatibility accessors defined in upper TUs; `DocumentInlines.h` `TextResourceDecoder.h`; `Document.h` transitive `CompositeOperation.h`; `dom/ImageLoader.cpp` `HTMLSrcsetParser.h`, `CachedImage.h` -> `SVGImageCache.h` | Resolved by the include-gate work (section C) |
+| Z20 | O6 | `page/PageRuntimeServicesProvider.cpp` `registerOnce()` second `registerEngineDOMLayers()` call | Add it (Z-C has merged) so documents created before any `Page` see the real layers |
+| Z21 | AN | G7: `registerAnimationLayer()` bootstrap caller | Recorded in `docs/cut/G7-packages.md` (composition root, G7 P0) |
+
+### B. SVG (svgdom, O2) and the editing headers
+
+| ID | From | file:symbol | Action |
+|---|---|---|---|
+| Z30 | SV2 rows 1-3 | `svg/SVGElement.cpp` `svgAttributeChanged` (`LegacyRenderSVGResourceContainer::idChanged`, `RenderSVGResourceContainer::idChanged`), `buildPendingResourcesIfNeeded` (`markAllClientsForRepaint`) | Through `RendererHandle` notifications (`ElementRendererUpdate`) |
+| Z31 | SV2 rows 4-7 | `svg/SVGElementRareData.h` `overrideComputedStyle`, `~SVGElementRareData` (`Style::Resolver`, `MatchResult`, `ComputedStyleBase`) | `ComputedStyleHandle` plus a style-layer resolver handle: bodies out of the header |
+| Z32 | SV2 rows 9-23, 26 | `svg/SVGUseElement.cpp` `getBBox`, `svg/SVGSVGElement.cpp` `localCoordinateSpaceTransform`, `svgAttributeChanged`, `computeCurrentViewportSizeExcludingZoom` | `DOMSVGLayers`/`DocumentLayoutQueries`/`RendererHandle` operations with the same bodies in the render layer |
+| Z33 | SV2 | `SVGClipPathElement::shouldApplyPathClipping`, `calculateClipContentRepaintRect`, `SVGMaskElement::calculateMaskContentRepaintRect`, `SVGTextPositioningElement::elementFromRenderer` | Render callers use render free functions taking the element; delete the four svgdom member declarations |
+| Z34 | SV2 | `svg/SVGUseElement.cpp` include order | Own header first |
+| Z35 | SV2 | rows 8, 24, 25 (G6 P3, `Path`/`PathSkia`), rows 37, 39-44 (G6 P9, filter appliers), rows 27-33, 36, 38 (G2 Z, `SVGLengthContext`) | Tracked, recorded with owners in `G6-packages.md`, `G2-packages.md` (not G3 Z's rows) |
+| Z36 | ED | DOM headers that declare symbols defined in `rendering/editing/`: `dom/Position.h`, `dom/PositionIterator.h`, `dom/editing/VisiblePosition.h`, `VisibleSelection.h`, `Editing.h`, `markup.h`, `html/HTMLTextFormControlElement.h` (lists in the ED section) | Declarations move into `rendering/editing/` headers (or free functions there); callers include them; the dom headers keep only what the DOM half defines |
+| Z37 | ED | `dom/editing/EditingStyle.cpp` upper includes; `friend class RenderEditingServices` | Include-level couplings removed with G4's style half where it can be; the friend is a forward declaration (recorded) |
+
+### C. Gate: seams (domtree/markdom) and includes
+
+| ID | Item | Action |
+|---|---|---|
+| Z40 | domtree/markdom seams: `StyleSheetList::detach` -> `Style::Scope::styleSheetsForStyleSheetList`; `CSSStyleSheet` constructor -> `Style::Scope::forNode`; `XMLDocumentParser::end` -> `Style::DocumentScope::didChangeStyleSheetEnvironment`; `Highlight::repaintRange` -> `RenderObject::repaint`; `NullDocumentUpdateDriver::updateSVGRenderer`; `NullDocumentEditing::setWritingSuggestionRenderer`, `renderLayerDidScroll`; `Element::createElementRenderer` (Z01) | Interface operations on the dom layers, no upper type in a dom signature |
+| Z41 | `SizesAttributeParser`, `MQ::MediaQueryEvaluator::evaluate`, `parseMargin` (`Style::canonicalizeLength`), `parseColorValue` (`Style::colorFromKeyword`) reached from html | Through `DOMStyleLayer` operations; style bodies unchanged |
+| Z42 | `TextMeasurementCache`/`DisplayList`, `AdwaitaScrollbarPainter`/`ScrollbarThemeComposite` -> `GraphicsContextState::setFillColor` | Find the dom path (`symbol-closure --why`); G6 owns the platform leaves (`G5-couplings.tsv` S2/S7): cut the dom-side path if there is one, else record with owner G6 |
+| Z43 | Include gate gateways (`g3-dom-includes.py`): `AffineTransform.h`/`TransformationMatrix.h` -> `animation/CompositeOperation.h` (271 TUs), `NodeInlines.h` -> `RenderBox.h` (160), `SettingsBase.h` -> `html/parser/HTMLParserScriptingFlagPolicy.h` (69), `CachedImage.h` -> `svg/graphics/SVGImageCache.h` (17), `DocumentInlines.h`/`CachedSVGDocument.h` -> `html/parser/TextResourceDecoder.h`, `CSSComputedStyleDeclaration.h` -> `style/StyleExtractor.h`, `style/values/**` headers -> animation/style, about 30 html files -> `html/parser/HTMLParserIdioms.h`, and the single-TU direct includes | Data headers move down with decision rows (`G1-data-headers.md`, checker 0 problems); declarations replace includes; dead includes are deleted; no allowlist |
+| Z44 | `scripts/g3-gate.sh` strict | Passes for every G3 requirement, wired into `check-quick.sh` only when it really passes; otherwise the blocking rows are recorded with owners and the wiring is not added |
+
+### D. Closing steps (packages brief Z)
+
+| ID | Item |
+|---|---|
+| Z50 | `crates/domtree`, `crates/markdom`, `crates/svgdom`: vendored from the manifests (`extract-native.py`), shims, tests, `check-isolation.sh` for each (design 5.3) |
+| Z51 | isolation for `cssparse` and `htmlparse` |
+| Z52 | full, viewer and Phase 1 tiers (`check-full.sh`, `check-viewer.sh`, `check-phase1.sh`) |
+| Z53 | before/after numbers in `docs/CUT-PLAN.md` and `docs/cut/G3-design.md` |
