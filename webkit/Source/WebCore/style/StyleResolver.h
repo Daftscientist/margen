@@ -28,6 +28,7 @@
 #include "MediaQueryEvaluator.h"
 #include "PropertyCascade.h"
 #include "RuleSet.h"
+#include "StyleRenderInputs.h"
 #include "StyleScopeRuleSets.h"
 #include "TreeResolutionState.h"
 #include <memory>
@@ -87,6 +88,33 @@ struct ResolutionContext {
 };
 
 using KeyframesRuleMap = HashMap<AtomString, Ref<StyleRuleKeyframes>>;
+
+// G4 P1 (D1): everything the resolver family (Resolver, Adjuster, resolveDocumentStyle) reads from, or asks of, the
+// box tree. Facts are copied values (never renderer pointers); the single action is the box-tree side effect the
+// resolver used to perform itself. The integrated implementation lives in stylecompose/StyleResolverInputsAdapter and
+// is installed by initializeG4StyleServices(). Until one is installed, and in a renderer-free cssstyle session, the
+// detached services answer exactly what the old code computed when document.renderView() / element.renderer() was
+// null: no box, no active view, nothing to update. Never leave the detached services in place for a living render tree.
+class ResolverRenderServices {
+public:
+    virtual ~ResolverRenderServices() = default;
+
+    // renderer()-derived facts of an element; kind is nullopt when it has no renderer. currentStyle is the style the
+    // renderer holds (renderer->style()), borrowed until the next style or layout change.
+    virtual StyleElementRenderFacts elementFacts(const Element&) const = 0;
+    // The document-wide view facts. hasActiveRenderView mirrors document.renderView(); sizes are nullopt without one.
+    virtual StyleViewportInputs viewportInputs(const Document&) const = 0;
+    // Author style sheets changed: the box tree style of the initial containing block caches a font cascade built for
+    // the previous font selector; refresh it with the document selector (a no-op without a render view).
+    virtual void updateRenderViewFontCascade(const Document&) const = 0;
+};
+
+// The installed services, or the detached ones while none is installed.
+WEBCORE_EXPORT const ResolverRenderServices& resolverRenderServices();
+// Installs services (nullptr: back to the detached ones) and returns the previously installed ones, so a caller can
+// bracket a scope with a decorator, as StyleDOMServices does for the scope invalidation factory. The installed object
+// must outlive every style resolution that can run while it is installed.
+WEBCORE_EXPORT const ResolverRenderServices* setResolverRenderServices(const ResolverRenderServices*);
 
 class Resolver : public ThreadSafeRefCounted<Resolver>, public CanMakeSingleThreadWeakPtr<Resolver> {
     WTF_MAKE_TZONE_ALLOCATED(Resolver);

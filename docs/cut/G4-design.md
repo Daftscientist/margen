@@ -373,3 +373,35 @@ Recorded by G4 P9 (branch `g4-p9`).
 - **Caller handoff (one mechanical commit).** `animation/{WebAnimation,AnimationTimeline,CSSTransition,StyleOriginatedAnimation,DocumentAnimationExtension,KeyframeEffect,ScrollTimeline,ViewTimeline,DocumentTimeline,AcceleratedEffectStackUpdater}` (owner G3 Z/AN), `rendering/{RenderElement,RenderBoxModelObject,RenderLayer,RenderLayerBacking,RenderLayerCompositor,RenderView,RenderViewTransition}` and `rendering/updating/RenderTreeUpdater*.cpp` (G5/P11), `rendering/anchors/G4AnchorGeometry.cpp` and `stylecompose/StyleAnchorSessionAdapter.cpp` (P4), `style/StyleTreeResolver.cpp` (P11), `style/StyleExtractor.cpp` (P5), `page/EventHandler.cpp` (page owner). Each call site keeps its position and arguments; only the receiver form changes.
 - **Remaining (ledger T-P9-\*).** The animation to stylecompose calls above are an upward edge that disappears when G3 Z/AN folds the list management into the animation extension. `Styleable.h` still includes `WebAnimationTypes.h` for the accessor typedefs; the pure animation typedefs and the `BlendingContext` of `AnimationUtilities.h` that `Interpolation::Context` uses are G3's to relocate below `animation/`.
 - **Plumbing.** `margen_g4_p9_plumbing` (optional target, `g4_p9_plumbing.cpp`; the lead adds it to check-quick) asserts pure box-dependent transform blending against the live animated style, identity and renderer mapping (element, `::before`, detached), view-transition capture, opacity and compositor queries, CSS animation lists, transition start/finish/cancel with before/after/starting style, scroll and view timelines with removal, and the viewport/container notifications through the DOM animation layer.
+
+## P1 deviations: resolver, adjuster and document style (Style::ResolverRenderServices)
+
+Binding facts: P2's length context and P11's session assembly are not on the base this package merged, so the resolver
+family consumes the D1 value types through one narrow, P1-owned lower interface instead of waiting for them.
+
+- **`Style::ResolverRenderServices`** (`style/StyleResolver.h`, process-wide, installed by `initializeG4StyleServices()`
+  through `StyleCompose::initializeResolverRenderServices()`; `setResolverRenderServices(const*)` returns the previous
+  one so a test or session can decorate it, as P3's scope-invalidation factory does). Operations: `elementFacts(Element)`
+  (D1 `StyleElementRenderFacts`: kind, `currentStyle` = renderer->style(), replaced/out-of-flow flags),
+  `viewportInputs(Document)` (D1 `StyleViewportInputs`: the four viewport sizes, zoom/scale/printing/pagination,
+  `rootWritingMode`, and the P0b field `renderViewStyle`), `updateRenderViewFontCascade(Document)` (the one box-tree
+  action). The detached default answers exactly what the old null checks computed. The live fields it does not fill
+  (parentBoxStyle, eligible containment, static position, layout/media sizes, text zoom) belong to their consumers (P2).
+  Installing the detached services over a living render tree is an error: the root propagation fails loudly.
+- **P0b**: `StyleViewportInputs::renderViewStyle` (the initial containing block as the box tree holds it; the writing-mode
+  propagation clones it and it can differ from `Document::initialContainingBlockStyle()`).
+- **Lower/upper split.** `Adjuster::computeRootPropagation(RootPropagationInputs) -> RootPropagationChanges` and
+  `Style::resolveDocumentStyle(const Document&)` are lower and renderer-free. The old entry points
+  (`Adjuster::propagateToDocumentElementAndInitialContainingBlock(Update&, const Document&)`, `Style::resolveForDocument`)
+  keep their names and callers (StyleTreeResolver.cpp, DocumentUpdateDriver.cpp) as upper definitions in
+  `stylecompose/StyleResolverInputsAdapter.cpp` (ledger T-P1-adjuster, T-P1-document). `resolveForDocument` applies the
+  paginated column progression to the multi-column flow after the lower style is complete; the old code applied it in
+  the middle, but `updateColumnProgressionFromStyle` reads only the column axis/progression and writing mode, all
+  final by then.
+- **Theme.** Adjuster, BuilderState and UserAgentStyle call `Style::defaultStyleTheme()` (P6/P7 accessor); their
+  RenderTheme/PlatformRenderTheme includes are gone.
+- **Not done here (owner):** the session shape (`StyleResolutionSession`) is not threaded through Resolver (P11 assembles
+  sessions; R removes the process-wide convenience and the three ledger rows). `LengthResolutionContext::renderView` and
+  the BuilderResolutionContext initializer are P2's. Pure-data headers still included from rendering/ (Pagination.h,
+  RenderStyleConstants.h) wait for G2 R / P10.
+- **Handoff:** add `margen_g4_p1_plumbing` to `scripts/check-quick.sh` (lead; P1 does not edit check scripts).

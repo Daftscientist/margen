@@ -50,7 +50,6 @@
 #include "ElementTraversal.h"
 #include "FontCache.h"
 #include "HTMLElement.h"
-#include "RenderTheme.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
 #include "Settings.h"
@@ -73,6 +72,7 @@
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleScope.h"
+#include "StyleTheme.h"
 
 #include "StyleEnvironment.h"
 
@@ -386,7 +386,7 @@ void BuilderState::disableNativeAppearanceIfNeeded(CSSPropertyID propertyID, Pro
             return false;
         if (!applyPropertyToRegularStyle())
             return false;
-        SUPPRESS_UNCOUNTED_ARG return element()->isDevolvableWidget() || RenderTheme::hasAppearanceForElementTypeFromUAStyle(*element());
+        SUPPRESS_UNCOUNTED_ARG return element()->isDevolvableWidget() || defaultStyleTheme().hasAppearanceForElementTypeFromUAStyle(*element());
     };
 
     if (shouldDisable())
