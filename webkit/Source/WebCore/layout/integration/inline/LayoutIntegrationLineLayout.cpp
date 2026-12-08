@@ -23,10 +23,10 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "StyleComputedValueAdapter.h"
 #include "config.h"
 #include "LayoutIntegrationLineLayout.h"
 
+#include "StyleComputedValueAdapter.h"
 #include "BlockFormattingState.h"
 #include "BlockLayoutState.h"
 #include "EventRegion.h"

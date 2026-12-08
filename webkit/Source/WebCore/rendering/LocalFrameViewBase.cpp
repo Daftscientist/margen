@@ -71,6 +71,7 @@ LocalFrameViewBase::LocalFrameViewBase()
 }
 LocalFrameViewBase::~LocalFrameViewBase() = default;
 
+#include "AnchorPositionEvaluator.h"
 bool LocalFrameViewBase::didFirstLayout() const
 {
     return layoutContext().didFirstLayout();

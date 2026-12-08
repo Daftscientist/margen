@@ -23,10 +23,10 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "StyleComputedValueAdapter.h"
 #include "config.h"
 #include "LayoutIntegrationFormattingContextLayout.h"
 
+#include "StyleComputedValueAdapter.h"
 #include "BlockLayoutState.h"
 #include "FloatingObjects.h"
 #include "InlineLayoutState.h"

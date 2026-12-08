@@ -22,12 +22,13 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#include "StyleComputedValueAdapter.h"
 #include "config.h"
 
 #include "RenderBlock.h"
 
+#include "StyleComputedValueAdapter.h"
 #include "AXNotificationSink.h"
+#include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
 #include "DocumentEditing.h"

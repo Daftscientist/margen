@@ -21,10 +21,10 @@
  * Boston, MA 02110-1301, USA.
  */
 
-#include "StyleComputedValueAdapter.h"
 #include "config.h"
 #include "FloatingObjects.h"
 
+#include "StyleComputedValueAdapter.h"
 #include "LegacyRootInlineBox.h"
 #include "PODIntervalTree.h"
 #include "RenderBlockFlowInlines.h"
