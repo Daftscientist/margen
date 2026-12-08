@@ -8,6 +8,8 @@
 #include "margen/margen.h"
 #include "ContainerNodeInlines.h"
 #include "DOMImplementation.h"
+#include "DocumentUpdateDriver.h"
+#include "SVGElement.h"
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "ElementInlines.h"
@@ -21,6 +23,7 @@
 #include "PseudoElement.h"
 #include "RenderBoxInlines.h"
 #include "RenderElement.h"
+#include "RenderListItem.h"
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -36,6 +39,7 @@
 #include <wtf/text/MakeString.h>
 
 #define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
+#define CHECK_EQ(actual, expected) do { auto a_ = (actual); auto e_ = (expected); if (a_ != e_) { std::fprintf(stderr, "FAIL line %d: %s == %s (%lld vs %lld)\n", __LINE__, #actual, #expected, static_cast<long long>(a_), static_cast<long long>(e_)); std::exit(1); } } while (false)
 using namespace WebCore;
 
 static Document* documentForURL(const char* url)
@@ -77,7 +81,7 @@ static void setClass(Element& element, const char* value)
 // the compose pipeline must route through the client.
 static unsigned s_publishedRootChanges;
 static unsigned s_createdClients;
-static Style::StyleDOMServices::ScopeInvalidationServicesFactory s_innerFactory;
+static StyleDOMServices::ScopeInvalidationServicesFactory s_innerFactory;
 
 class CountingServices final : public Style::StyleScopeInvalidationServices {
 public:
@@ -133,7 +137,6 @@ static void checkReconstruction(const std::function<void()>& layout, Document& d
     CHECK(gc);
     Style::PseudoElementIdentifier before { PseudoElementType::Before };
     Style::PseudoElementIdentifier after { PseudoElementType::After };
-    Style::PseudoElementIdentifier marker { PseudoElementType::Marker };
     CHECK(!gc->pseudoElementIfExists(before));
     setClass(*gc, "on");
     layout();
@@ -148,13 +151,18 @@ static void checkReconstruction(const std::function<void()>& layout, Document& d
     // marker
     RefPtr item = element(document, "item");
     CHECK(item);
-    CHECK(item->pseudoElementIfExists(marker) && item->pseudoElementIfExists(marker)->renderer());
+    auto markerRenderer = [&] {
+        auto* listItem = dynamicDowncast<RenderListItem>(item->renderer());
+        CHECK(listItem);
+        return listItem->markerRenderer();
+    };
+    CHECK(markerRenderer());
     setClass(*item, "plain");
     layout();
-    CHECK(!item->pseudoElementIfExists(marker));
+    CHECK(!markerRenderer());
     setClass(*item, "");
     layout();
-    CHECK(item->pseudoElementIfExists(marker) && item->pseudoElementIfExists(marker)->renderer());
+    CHECK(markerRenderer());
 
     // first-letter and first-line: a larger first letter/line raises the block, and it returns when removed
     RefPtr firstLetter = element(document, "fl");
@@ -173,17 +181,18 @@ static void checkReconstruction(const std::function<void()>& layout, Document& d
     CHECK(height(*firstLetter) == letterHeight);
     CHECK(height(*firstLine) == lineHeight);
 
-    // backdrop of a top layer element
+    // backdrop of a top layer element (a renderer without a DOM pseudo element)
     RefPtr popover = dynamicDowncast<HTMLElement>(element(document, "pop").get());
     CHECK(popover);
-    Style::PseudoElementIdentifier backdrop { PseudoElementType::Backdrop };
-    CHECK(!popover->pseudoElementIfExists(backdrop));
+    auto hasBackdrop = [&] { return popover->renderer() && popover->renderer()->pseudoElementRenderer(PseudoElementType::Backdrop); };
+    CHECK(!hasBackdrop());
     CHECK(!popover->showPopoverInternal().hasException());
     layout();
-    CHECK(popover->pseudoElementIfExists(backdrop) && popover->pseudoElementIfExists(backdrop)->renderer());
+    CHECK(popover->renderer());
+    CHECK(hasBackdrop());
     CHECK(!popover->hidePopoverInternal(FocusPreviousElement::No, FireEvents::No).hasException());
     layout();
-    CHECK(!popover->pseudoElementIfExists(backdrop));
+    CHECK(!hasBackdrop());
 
     // SVG renderer updates: an attribute change and a style change
     RefPtr rect = element(document, "sr");
@@ -206,7 +215,7 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
 {
     // The initial containing block update leaves through the style action client (P3 handoff): a root writing mode
     // change reaches the view only through publishRootStyleChanges, in the pass that applies the update.
-    auto& bridge = Style::StyleDOMServices::singleton();
+    auto& bridge = StyleDOMServices::singleton();
     s_innerFactory = bridge.setScopeInvalidationServicesFactory(createCountingServices);
     CHECK(s_innerFactory);
     RefPtr root = document.documentElement();
@@ -267,31 +276,39 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     std::puts("G4 P11 root actions: GREEN (writing mode via the client, unrelated change silent, lower result applied)");
 }
 
+static void checkPlainPass(const std::function<void()>& layout, Document& document)
+{
+    using StyleCompose::StylePipeline;
+    // A change that needs no geometry resolves and applies in one step: no interleaved layout.
+    RefPtr target = element(document, "target");
+    CHECK(target && width(*target) == 7);
+    auto start = StylePipeline::statistics();
+    target->setAttribute(HTMLNames::styleAttr, AtomString("width:23px"_s));
+    layout();
+    auto plain = StylePipeline::statistics();
+    CHECK_EQ(plain.treesResolved, start.treesResolved + 1);
+    CHECK_EQ(plain.finalUpdatesApplied, start.finalUpdatesApplied + 1);
+    CHECK_EQ(plain.interleavedUpdatesApplied, start.interleavedUpdatesApplied);
+    CHECK(width(*target) == 23);
+    CHECK_EQ(document.lastStyleUpdateSizeForTesting(), 1u);
+    std::puts("G4 P11 plain pass: GREEN (one tree, one final update, no interleaved layout)");
+}
+
 static void checkInterleaving(const std::function<void()>& layout, Document& document)
 {
     using StyleCompose::StylePipeline;
     RefPtr host = element(document, "cqhost");
     RefPtr child = element(document, "cqchild");
     RefPtr styleChild = element(document, "sqchild");
-    RefPtr unrelated = element(document, "unrelated");
-    CHECK(host && child && styleChild && unrelated);
-
-    // A change that needs no geometry resolves and applies in one step.
-    auto start = StylePipeline::statistics();
-    unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:23px"_s));
-    layout();
-    auto plain = StylePipeline::statistics();
-    CHECK(plain.treesResolved == start.treesResolved + 1);
-    CHECK(plain.finalUpdatesApplied == start.finalUpdatesApplied + 1);
-    CHECK(plain.interleavedUpdatesApplied == start.interleavedUpdatesApplied);
-    CHECK(width(*unrelated) == 23);
+    CHECK(host && child && styleChild);
 
     // A size container query interleaves layout, then resumes and finishes in the same pass.
     CHECK(width(*child) == 20);
+    auto beforeQuery = StylePipeline::statistics();
     setClass(*host, "wide");
     layout();
     auto queried = StylePipeline::statistics();
-    CHECK(queried.interleavedUpdatesApplied > plain.interleavedUpdatesApplied);
+    CHECK(queried.interleavedUpdatesApplied > beforeQuery.interleavedUpdatesApplied);
     CHECK(width(*child) == 50);
     setClass(*host, "");
     layout();
@@ -308,6 +325,14 @@ static void checkInterleaving(const std::function<void()>& layout, Document& doc
     layout();
     CHECK(width(*styleChild) == 11);
 
+    std::puts("G4 P11 interleaving: GREEN (size container, style container reading the pending style)");
+}
+
+static void checkAnchors(const std::function<void()>& layout, Document& document)
+{
+    using StyleCompose::StylePipeline;
+    // Any style change in a document with anchor positioned boxes interleaves one layout (the first pass of a
+    // resolution), then anchor positioning resumes and settles.
     // Anchor positioning resumes after the anchor is laid out, tries the fallback and settles.
     RefPtr anchor = element(document, "anchor");
     RefPtr anchored = element(document, "anchored");
@@ -324,7 +349,7 @@ static void checkInterleaving(const std::function<void()>& layout, Document& doc
     CHECK(anchored->renderer()->absoluteBoundingBoxRect().maxX() <= 400);
     anchor->removeAttribute(HTMLNames::styleAttr);
     layout();
-    std::puts("G4 P11 interleaving: GREEN (plain pass, size container, style container, anchor and position-try)");
+    std::puts("G4 P11 anchors: GREEN (interleaved resume, position-try fallback, settle)");
 }
 
 static void checkCallbacks(const std::function<void()>&, Document& document)
@@ -351,7 +376,7 @@ static void checkCallbacks(const std::function<void()>&, Document& document)
     unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:25px"_s));
     CHECK(unrelated->computedStyle());
     CHECK(!Style::postResolutionCallbacksAreSuspended());
-    auto& driver = Style::StyleDOMServices::singleton().updateDriver(document);
+    auto& driver = StyleDOMServices::singleton().updateDriver(document);
     auto token = driver.suspendPostResolutionCallbacks(false);
     CHECK(Style::postResolutionCallbacksAreSuspended());
     bool ran = false;
@@ -392,8 +417,6 @@ int main()
       #sqhost { container-name:sq }
       #sqchild { width:11px; height:5px }
       @container style(--k: on) { #sqchild { width:44px } }
-      #anchor { anchor-name:--a; width:20px; height:20px; margin-left:40px }
-      #anchored { position:absolute; position-anchor:--a; position-area:right; width:15px; height:15px; position-try-fallbacks:flip-inline }
     </style>
     <div id="dn"><div id="dnc"></div></div>
     <div id="gc"></div>
@@ -404,14 +427,34 @@ int main()
     <svg width="120" height="40"><rect id="sr" width="40" height="20"/></svg>
     <div id="cqhost"><div id="cqchild"></div></div>
     <div id="sqhost"><div id="sqchild"></div></div>
-    <div id="anchor"></div><div id="anchored"></div>
     <div id="unrelated" style="width:7px;height:5px"></div>)HTML", "http://app.test/g4-p11"));
     page->layout();
     RefPtr document = documentForURL("http://app.test/g4-p11");
     CHECK(document);
     auto layout = [&] { page->layout(); };
+    auto plainPage = engine->createPage("g4-p11-plain", 400, 300);
+    CHECK(plainPage);
+    CHECK(plainPage->loadHTML("<!doctype html><style>body{margin:0}</style><div id='target' style='width:7px;height:5px'></div>", "http://app.test/g4-p11-plain"));
+    plainPage->layout();
+    RefPtr plainDocument = documentForURL("http://app.test/g4-p11-plain");
+    CHECK(plainDocument);
+    auto plainLayout = [&] { plainPage->layout(); };
+    auto anchorPage = engine->createPage("g4-p11-anchor", 400, 300);
+    CHECK(anchorPage);
+    CHECK(anchorPage->loadHTML(R"HTML(<!doctype html><style>
+      body { margin:0 }
+      #anchor { anchor-name:--a; width:20px; height:20px; margin-left:40px }
+      #anchored { position:absolute; position-anchor:--a; position-area:right; width:15px; height:15px; position-try-fallbacks:flip-inline }
+    </style>
+    <div id="anchor"></div><div id="anchored"></div>)HTML", "http://app.test/g4-p11-anchor"));
+    anchorPage->layout();
+    RefPtr anchorDocument = documentForURL("http://app.test/g4-p11-anchor");
+    CHECK(anchorDocument);
+    auto anchorLayout = [&] { anchorPage->layout(); };
     checkReconstruction(layout, *document);
+    checkPlainPass(plainLayout, *plainDocument);
     checkInterleaving(layout, *document);
+    checkAnchors(anchorLayout, *anchorDocument);
     checkRootActions(layout, *document);
     checkCallbacks(layout, *document);
     std::puts("G4 P11 plumbing: GREEN");
