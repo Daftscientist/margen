@@ -1981,6 +1981,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleDocumentScope.h
     style/StyleImageInputs.h
     style/StyleInterpolationClient.h
+    style/StyleInterpolationInputsClient.h
     style/StyleInvalidationClient.h
     style/StyleNameScope.h
     style/StyleRenderFactsProvider.h
