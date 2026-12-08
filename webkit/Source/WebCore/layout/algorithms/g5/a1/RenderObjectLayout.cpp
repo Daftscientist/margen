@@ -33,6 +33,7 @@
 #include "RenderedPosition.h"
 #include "LocalFrameViewBase.h"
 #include "RenderElementInlines.h"
+#include "RenderBlockFlow.h"
 #if ASSERT_ENABLED
 #include "RenderBlock.h"
 #endif
@@ -251,6 +252,10 @@ public:
 #endif
     void willDetachRenderer(RenderObject& renderer) final
     {
+        // LineLayout::~LineLayout reads the root box reverse association and
+        // tears down its formatting state. Finish it before detaching the box.
+        if (auto* flow = dynamicDowncast<RenderBlockFlow>(renderer))
+            flow->detachLineLayout();
         renderer.clearLayoutBox();
         renderer.m_stageState->layout.reset();
     }
