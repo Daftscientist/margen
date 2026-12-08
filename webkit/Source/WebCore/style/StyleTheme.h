@@ -50,9 +50,9 @@ public:
     virtual int minimumMenuListSize(const ComputedStyle&) const = 0;
 
     // UA style sheets (UserAgentStyle).
-    virtual String extraDefaultStyleSheet() const = 0;
+    virtual WTF::String extraDefaultStyleSheet() const = 0;
 #if ENABLE(ATTACHMENT_ELEMENT)
-    virtual String attachmentStyleSheet() const = 0;
+    virtual WTF::String attachmentStyleSheet() const = 0;
 #endif
 
     // Control style adjustment (Adjuster, BuilderState). adjustStyle dispatches to
