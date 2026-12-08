@@ -2497,7 +2497,7 @@ PopupMenuStyle HTMLSelectElement::menuStyle() const
     if (!renderer) {
         // Fallback with minimal valid style - this shouldn't normally happen
         // since showPopup() requires a renderer
-        auto defaultFont = styleFacts().defaultFontCascade();
+        const auto& defaultFont = styleFacts().defaultFontCascade();
         return PopupMenuStyle(
             Color::black,
             Color::white,

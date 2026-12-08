@@ -280,6 +280,8 @@ public:
 #endif
     Seconds switchAnimationVisuallyOnDuration() const override { return 0_s; }
     Seconds switchAnimationHeldDuration() const override { return 0_s; }
+    Seconds spinButtonInitialRepeatDelay() const override;
+    Seconds spinButtonRepeatDelay() const override;
     float switchPointerTrackingMagnitudeProportion() const override { return 0.4f; }
     bool hasSwitchHapticFeedback(SwitchTrigger) const override { return false; }
     OptionSet<ControlStyle::State> extractControlStyleStatesForRenderer(const RenderObject&) const;

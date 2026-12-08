@@ -44,6 +44,9 @@ public:
 
     virtual bool hasSwitchHapticFeedback(SwitchTrigger) const = 0;
     virtual Seconds switchAnimationHeldDuration() const = 0;
+    // P0b (Z): SpinButtonElement's auto-repeat delays (ScrollbarTheme::theme().initialAutoscrollTimerDelay() and autoscrollTimerDelay()).
+    virtual Seconds spinButtonInitialRepeatDelay() const = 0;
+    virtual Seconds spinButtonRepeatDelay() const = 0;
     virtual Seconds switchAnimationVisuallyOnDuration() const = 0;
     virtual float switchPointerTrackingMagnitudeProportion() const = 0;
 

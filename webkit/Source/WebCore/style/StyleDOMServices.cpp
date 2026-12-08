@@ -524,9 +524,10 @@ const FontCascade& StyleDOMServices::fontCascade(const Style::ComputedStyle& sty
     return style.fontCascade();
 }
 
-FontCascade StyleDOMServices::defaultFontCascade() const
+const FontCascade& StyleDOMServices::defaultFontCascade() const
 {
-    return Style::ComputedStyle::createPtr()->fontCascade();
+    static NeverDestroyed<FontCascade> font { Style::ComputedStyle::createPtr()->fontCascade() };
+    return font;
 }
 
 Color StyleDOMServices::visitedDependentColorApplyingColorFilter(const Style::ComputedStyle& style) const

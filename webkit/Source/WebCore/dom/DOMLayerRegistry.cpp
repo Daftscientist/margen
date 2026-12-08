@@ -173,7 +173,7 @@ public:
     bool isWidthPercent(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool hasContentData(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const FontCascade& fontCascade(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
-    FontCascade defaultFontCascade() const final { RELEASE_ASSERT_NOT_REACHED(); }
+    const FontCascade& defaultFontCascade() const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
 };
@@ -429,6 +429,8 @@ public:
     LayoutUnit sliderTickSnappingThreshold() const final { return 0; }
     bool hasSwitchHapticFeedback(SwitchTrigger) const final { return false; }
     Seconds switchAnimationHeldDuration() const final { return 0_s; }
+    Seconds spinButtonInitialRepeatDelay() const final { return 250_ms; } // ScrollbarTheme's base answers
+    Seconds spinButtonRepeatDelay() const final { return 50_ms; }
     Seconds switchAnimationVisuallyOnDuration() const final { return 0_s; }
     float switchPointerTrackingMagnitudeProportion() const final { return 0.4f; }
     Color datePlaceholderTextColor(const Color& textColor, const Color& backgroundColor) const final { return FormControlThemeBase::datePlaceholderTextColor(textColor, backgroundColor); }

@@ -21,6 +21,7 @@
 
 #include "config.h"
 #include "RenderTheme.h"
+#include "ScrollbarTheme.h"
 
 #include "BorderShape.h"
 #include "ButtonPart.h"
@@ -2206,5 +2207,15 @@ Color RenderTheme::platformTapHighlightColor() const
 }
 
 #endif
+
+Seconds RenderTheme::spinButtonInitialRepeatDelay() const
+{
+    return ScrollbarTheme::theme().initialAutoscrollTimerDelay();
+}
+
+Seconds RenderTheme::spinButtonRepeatDelay() const
+{
+    return ScrollbarTheme::theme().autoscrollTimerDelay();
+}
 
 } // namespace WebCore
