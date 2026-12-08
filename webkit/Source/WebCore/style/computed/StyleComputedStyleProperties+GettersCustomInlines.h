@@ -27,13 +27,9 @@
 #include <WebCore/StyleComputedStyleProperties.h>
 #include <WebCore/StyleComputedStyleBase+GettersInlines.h>
 
-#include <WebCore/AnchorPositionEvaluator.h>
 #include <WebCore/AutosizeStatus.h>
-#include <WebCore/Element.h>
 #include <WebCore/FontCascadeDescription.h>
 #include <WebCore/GraphicsTypes.h>
-#include <WebCore/HitTestRequest.h>
-#include <WebCore/PositionTryOrder.h>
 #include <WebCore/ScrollTypes.h>
 #include <WebCore/StyleAppearance.h>
 #include <WebCore/StyleAppleColorFilterData.h>
@@ -86,8 +82,6 @@
 #include <WebCore/StyleVisitedLinkColorData.h>
 #include <WebCore/StyleWebKitLocale.h>
 #include <WebCore/UnicodeBidi.h>
-#include <WebCore/ViewTimeline.h>
-#include <WebCore/WebAnimationTypes.h>
 
 #if ENABLE(APPLE_PAY)
 #include <WebCore/ApplePayButtonPart.h>

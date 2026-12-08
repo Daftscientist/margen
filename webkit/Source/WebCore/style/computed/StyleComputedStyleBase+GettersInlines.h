@@ -79,7 +79,6 @@
 #include <WebCore/StyleTransformData.h>
 #include <WebCore/StyleVisitedLinkColorData.h>
 #include <WebCore/StyleWebKitLocale.h>
-#include <WebCore/ViewTimeline.h>
 
 namespace WebCore {
 namespace Style {

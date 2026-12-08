@@ -26,6 +26,7 @@
 #include "config.h"
 #include "RenderBoxModelObject.h"
 
+#include "AnchorPositionEvaluator.h"
 #include "BitmapImage.h"
 #include "BorderEdge.h"
 #include "BorderPainter.h"
