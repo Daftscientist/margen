@@ -564,7 +564,7 @@ void HTMLImageElement::didAttachRenderers()
 
     // Gives the renderer's image resource the loader's image unless it has one already, and, with no image at all because
     // we have no src attribute, sizes the renderer for the alt text instead.
-    if (!handle->attachImageResource(protect(m_imageLoader->image()).get()))
+    if (!handle->attachImageResource(protect(m_imageLoader->image()).get(), ImageResourceAttach::OnlyIfNoImage))
         return;
 
     // https://html.spec.whatwg.org/multipage/images.html#relevant-mutations

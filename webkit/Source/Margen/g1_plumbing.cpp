@@ -2497,14 +2497,14 @@ static void checkInputElementsLayer(Margen::Engine& engine)
         CHECK(cached); // ImageInputType::attach() gave the render image the loader's image
         auto* sourceHandle = withSource.rendererHandle();
         CHECK(sourceHandle);
-        sourceHandle->attachImageInputResource(nullptr);
+        sourceHandle->attachImageResource(nullptr, ImageResourceAttach::Always);
         CHECK(!sourceRenderer.imageResource().cachedImage());
-        sourceHandle->attachImageInputResource(cached);
+        sourceHandle->attachImageResource(cached, ImageResourceAttach::Always);
         CHECK(sourceRenderer.imageResource().cachedImage() == cached);
         // Other renderers ignore the image operations.
         auto* textHandle = element("text").rendererHandle();
-        textHandle->imageInputAltTextDidChange();
-        textHandle->attachImageInputResource(cached);
+        textHandle->elementStateDidChange(ElementRendererUpdate::AltTextChanged);
+        CHECK(!textHandle->attachImageResource(cached, ImageResourceAttach::Always));
     }
     {
         // C3: every H1 custom-style kind is registered with the body the element's virtual used to be (the results button
