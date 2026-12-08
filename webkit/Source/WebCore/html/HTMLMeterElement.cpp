@@ -24,20 +24,20 @@
 
 #include "Attribute.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "ElementInlines.h"
+#include "ElementRendererKind.h"
+#include "FormControlRendererOperations.h"
 #include "HTMLDivElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "HTMLStyleElement.h"
 #include "NodeDocument.h"
 #include "NodeName.h"
-#include "PlatformRenderTheme.h"
-#include "RenderMeter.h"
-#include "RenderTheme.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyleBase+GettersInlines.h"
 #include "UserAgentParts.h"
 #include "UserAgentStyleSheets.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -63,17 +63,15 @@ Ref<HTMLMeterElement> HTMLMeterElement::create(const QualifiedName& tagName, Doc
     return meter;
 }
 
-RenderPtr<RenderElement> HTMLMeterElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+// G3 D4: the renderer is built by createRendererForHTMLMeterElement() (rendering/updating/ElementRendererFactory+FormControls.cpp).
+ElementRendererKind HTMLMeterElement::rendererKind() const
 {
-    if (!RenderTheme::singleton().supportsMeter(style.usedAppearance()))
-        return RenderElement::createFor(*this, WTF::move(style));
-
-    return createRenderer<RenderMeter>(*this, WTF::move(style));
+    return ElementRendererKind::HTMLMeterElement;
 }
 
 bool HTMLMeterElement::childShouldCreateRenderer(const Node& child) const
 {
-    return !is<RenderMeter>(renderer()) && HTMLElement::childShouldCreateRenderer(child);
+    return !DOMLayerRegistry::render().formControlRenderers().hasRendererOfClass(*this, FormControlRendererClass::Meter) && HTMLElement::childShouldCreateRenderer(child);
 }
 
 void HTMLMeterElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)
@@ -201,11 +199,6 @@ void HTMLMeterElement::didChangeElementValue()
         fillElement->setInlineStyleProperty(CSSPropertyTransform, makeString("translate(-"_s, (1 - valueRatio()) * 100, "%, 0)"_s));
         fillElement->invalidateStyle();
     }
-}
-
-RenderMeter* HTMLMeterElement::renderMeter() const
-{
-    return dynamicDowncast<RenderMeter>(renderer());
 }
 
 void HTMLMeterElement::appendShadowTreeForAutoAppearance(ShadowRoot& root)

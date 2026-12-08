@@ -37,12 +37,11 @@
 #include "HTMLSelectElement.h"
 #include "HTMLSlotElement.h"
 #include "NodeTraversal.h"
-#include "PseudoClassChangeInvalidation.h"
 #include "NodeRenderStyle.h"
 #include "ScriptDisallowedScope.h"
 #include "ScriptElement.h"
 #include "Settings.h"
-#include "StyleResolver.h"
+#include "StyleChangeInvalidation.h"
 #include "Text.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/StdLibExtras.h>
@@ -219,9 +218,9 @@ void HTMLOptGroupElement::attributeChanged(const QualifiedName& name, const Atom
     if (name == disabledAttr) {
         bool newDisabled = !newValue.isNull();
         if (m_isDisabled != newDisabled) {
-            Style::PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled }, { CSSSelector::PseudoClass::Enabled, !newDisabled } });
+            PseudoClassChangeInvalidation disabledInvalidation(*this, { { CSSSelector::PseudoClass::Disabled, newDisabled }, { CSSSelector::PseudoClass::Enabled, !newDisabled } });
 
-            Vector<Style::PseudoClassChangeInvalidation> optionInvalidation;
+            Vector<PseudoClassChangeInvalidation> optionInvalidation;
             for (Ref descendant : descendantsOfType<HTMLOptionElement>(*this))
                 optionInvalidation.append({ descendant, { { CSSSelector::PseudoClass::Disabled, newDisabled }, { CSSSelector::PseudoClass::Enabled, !newDisabled } } });
 

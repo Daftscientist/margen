@@ -1647,11 +1647,13 @@ rendering/RenderDeprecatedFlexibleBox.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderElement.cpp @header:RenderStyleGetters @cost:12
 rendering/RenderFileUploadControl.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderFlexibleBox.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderFormControlDOMUpdates.cpp @no-unify
 rendering/RenderFragmentContainer.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderFragmentContainerSet.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderFragmentedFlow.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderGeometryMap.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderGrid.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderHTMLDOMUpdates.cpp @no-unify
 rendering/RenderHighlight.cpp
 rendering/RenderImage.cpp @header:RenderStyleGetters @cost:8
 rendering/RenderImageResource.cpp @header:RenderStyleGetters @cost:5
@@ -1696,6 +1698,7 @@ rendering/RenderTableRow.cpp @header:RenderStyleGetters
 rendering/RenderTableSection.cpp @header:RenderStyleGetters
 rendering/RenderText.cpp @header:RenderStyleGetters
 rendering/RenderTextControl.cpp @header:RenderStyleGetters
+rendering/RenderTextControlDOMUpdates.cpp @no-unify
 rendering/RenderTextControlMultiLine.cpp @header:RenderStyleGetters
 rendering/RenderTextControlSingleLine.cpp @header:RenderStyleGetters
 rendering/RenderTextFragment.cpp @header:RenderStyleGetters
@@ -1820,8 +1823,11 @@ rendering/svg/legacy/SVGResources.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCache.cpp @header:RenderStyleGetters
 rendering/svg/legacy/SVGResourcesCycleSolver.cpp
 rendering/updating/ElementRendererFactory+Element.cpp @no-unify
+rendering/updating/ElementRendererFactory+FormControls.cpp @no-unify
+rendering/updating/ElementRendererFactory+HTML.cpp @no-unify
 rendering/updating/ElementRendererFactory+SVG.cpp @no-unify
 rendering/updating/ElementRendererFactory+Text.cpp @no-unify
+rendering/updating/ElementRendererFactory+TextControls.cpp @no-unify
 rendering/updating/ElementRendererFactory.cpp
 rendering/updating/RenderTreeBuilder.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderBlock.cpp @header:RenderStyleGetters
@@ -1875,7 +1881,9 @@ style/StyleColorResolver.cpp @header:RenderStyleGetters @cost:4
 style/StyleCustomProperty.cpp
 style/StyleCustomPropertyParsing.cpp
 style/StyleCustomPropertyRegistry.cpp @header:RenderStyleGetters @cost:6
+style/StyleCustomStyleResolvers+FormControls.cpp @no-unify
 style/StyleCustomStyleResolvers+SVG.cpp @no-unify
+style/StyleCustomStyleResolvers+TextControls.cpp @no-unify
 style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify

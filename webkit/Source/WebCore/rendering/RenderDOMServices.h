@@ -26,10 +26,14 @@ public:
     DocumentLayoutQueries& layoutQueries(Document&) final;
     FormControlTheme& formControlTheme() final;
     DOMSVGRenderLayer& svg() final;
+    FormControlRendererOperations& formControlRenderers() final; // P0b (H2), defined in RenderFormControlDOMUpdates.cpp
     void tearDownRenderers(Element&) final;
     void tearDownRenderersForShadowRootInsertion(Element&) final;
     void tearDownRenderersAfterSlotChange(Element& host) final;
     void tearDownRenderer(Text&) final;
+    // P0b (H3), defined in rendering/RenderHTMLDOMUpdates.cpp.
+    void updateOrderedListItemValues(const HTMLOListElement&) final;
+    unsigned orderedListItemCount(const HTMLOListElement&) final;
 
     ExceptionOr<void> captureOldViewTransitionState(ViewTransition&) final;
     void activateViewTransition(ViewTransition&) final;
@@ -96,6 +100,31 @@ public:
     MouseEventRelativeLocation mouseEventRelativeLocation(Node& target, const DoublePoint& absoluteLocation, float documentToAbsoluteScaleFactor, const MouseEventRelativeLocation& defaults) final;
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final;
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final;
+    // P0b (H3), defined in rendering/RenderHTMLDOMUpdates.cpp.
+    LayoutSize imageSizeForElement(const Element&, CachedImage&, float multiplier) final;
+    LayoutSize unclampedIntrinsicImageSizeForElement(const Element&, CachedImage&, float density) final;
+    std::optional<IntSize> contentBoxSizeAdjustedForZoom(const Element&) final;
+    std::optional<float> contentBoxWidth(const Element&) final;
+    LayoutSize absoluteOutlineSize(const Node&) final;
+    float usedZoom(const Node&) final;
+    Element* tableCellAbove(const Element&) final;
+    bool haveSameOutOfFlowAncestor(const Node& anchor, const Node& target) final;
+    std::optional<IntSize> visibleViewSize(Document&) final;
+    void setViewScrollPosition(Document&, const IntPoint&) final;
+
+    // P0b (H1): defined in rendering/RenderTextControlDOMUpdates.cpp.
+    std::optional<FrameIdentifier> rootFrameID(const Document&) final;
+    IntRect absoluteBoundingBoxRect(const Element&) final;
+    std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final;
+    std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final;
+    std::optional<SliderThumbPosition> sliderThumbPositionFromPoint(Element& input, Element& thumb, Element& track, const LayoutPoint& absolutePoint) final;
+    std::optional<SpinButtonPointerHit> spinButtonPointerHit(Element& spinButton, const DoublePoint& absoluteLocation) final;
+    float spinButtonDecorationWidth(Element& spinButton, float inputWidth) final;
+    bool resetTextFieldInnerScrollOnBlur(Element& textField, Element& innerText) final;
+    std::optional<Vector<SoftLineBreakPosition>> softLineBreakPositions(Element& innerText) final;
+    std::optional<String> renderedTextOfFirstText(Element& textControl) final;
+    bool hasNonEmptyBorderBoxHeight(const Node&) final;
+    std::optional<FloatSize> containingBlockBorderBoxOrigin(Element&) final;
 
     RenderDOMServices() = default; // public for NeverDestroyed; use singleton()
 };

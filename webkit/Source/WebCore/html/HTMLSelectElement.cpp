@@ -29,21 +29,28 @@
 #include "HTMLSelectElement.h"
 
 #include "AXNotificationSink.h"
-#include "CSSFontSelector.h"
+#include "ComputedStyleFacts.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentLayoutQueries.h"
 #include "DOMFormData.h"
 #include "DocumentInlines.h"
 #include "DocumentInteraction.h"
 #include "DocumentSecurityOrigin.h"
 #include "DocumentUIClient.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
 #include "ElementChildIteratorInlines.h"
+#include "ElementRendererKind.h"
+#include "ElementRendererUpdate.h"
 #include "ElementTraversal.h"
 #include "EventLoop.h"
 #include "EventNames.h"
 #include "FallbackPopupMenu.h"
 #include "FormController.h"
-#include "FrameViewHost.h"
+#include "FormControlRendererOperations.h"
+#include "FormControlTheme.h"
 #include "GenericCachedHTMLCollection.h"
 #include "HTMLButtonElement.h"
 #include "HTMLDataListElement.h"
@@ -62,12 +69,7 @@
 #include "MouseEvent.h"
 #include "NodeName.h"
 #include "NodeRareData.h"
-#include "PlatformRenderTheme.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderListBox.h"
-#include "RenderMenuList.h"
-#include "RenderText.h"
-#include "RenderTheme.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollIntoViewOptions.h"
 #include "SelectFallbackButtonElement.h"
@@ -76,7 +78,7 @@
 #include "ShadowRoot.h"
 #include "SlotAssignment.h"
 #include "StyleChange.h"
-#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleChangeInvalidation.h"
 #include "StyleDisplay.h"
 #include "UnicodeBidi.h"
 #include "WindowServices.h"
@@ -89,6 +91,11 @@
 #endif
 
 namespace WebCore {
+
+// G3 H2: the render layer and style layer operations this element uses (C4, C5, C7).
+static FormControlRendererOperations& rendererOperations() { return DOMLayerRegistry::render().formControlRenderers(); }
+static FormControlTheme& formControlTheme() { return DOMLayerRegistry::render().formControlTheme(); }
+static const ComputedStyleFacts& styleFacts() { return DOMLayerRegistry::style().facts(); }
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(HTMLSelectElement);
 
@@ -219,9 +226,9 @@ HTMLSelectElement* HTMLSelectElement::findOwnerSelect(ContainerNode* startNode, 
     return findOwnerSelect(startNode->parentNode(), excludeOptGroup);
 }
 
-static bool NODELETE hasBaseAppearance(const Style::ComputedStyle* style)
+static bool hasBaseAppearance(const Style::ComputedStyle* style)
 {
-    return style && style->usedAppearance() == StyleAppearance::Base;
+    return style && styleFacts().usedAppearance(*style) == StyleAppearance::Base;
 }
 
 void HTMLSelectElement::didRecalcStyle(OptionSet<Style::Change> styleChange)
@@ -261,8 +268,8 @@ void HTMLSelectElement::optionSelectedByUser(int optionIndex, bool fireOnChangeN
     if (!usesMenuListDeprecated()) {
         updateSelectedState(optionToListIndex(optionIndex), allowMultipleSelection, false);
         updateValidity();
-        if (CheckedPtr renderer = this->renderer())
-            renderer->updateFromElement();
+        if (auto* renderer = rendererHandle())
+            renderer->elementStateDidChange(ElementRendererUpdate::UpdateFromElement);
         if (fireOnChangeNow)
             listBoxOnChange();
         return;
@@ -356,11 +363,10 @@ bool HTMLSelectElement::usesBaseAppearancePicker() const
 
     ASSERT(document().settings().htmlEnhancedSelectEnabled());
 
-    if (CheckedPtr style = existingComputedStyle(); !style || style->usedAppearance() != StyleAppearance::Base)
+    if (!hasBaseAppearance(existingComputedStyle()))
         return false;
 
-    CheckedPtr pickerStyle = popover->computedStyle();
-    return pickerStyle && pickerStyle->usedAppearance() == StyleAppearance::Base;
+    return hasBaseAppearance(popover->computedStyle());
 }
 
 SelectPopoverElement* HTMLSelectElement::pickerPopoverElement() const
@@ -405,8 +411,8 @@ static inline auto navigationKeyIdentifiersForWritingMode(WritingMode writingMod
 auto HTMLSelectElement::pickerNavigationKeyIdentifiers() const -> NavigationKeyIdentifiers
 {
     RefPtr popover = m_popover;
-    CheckedPtr renderer = popover ? popover->renderer() : nullptr;
-    auto writingMode = renderer ? renderer->writingMode() : WritingMode { };
+    auto* renderer = popover ? popover->rendererHandle() : nullptr;
+    auto writingMode = renderer ? styleFacts().writingMode(renderer->computedStyle()) : WritingMode { };
     return navigationKeyIdentifiersForWritingMode(writingMode);
 }
 
@@ -588,7 +594,7 @@ void HTMLSelectElement::setDisabledInternal(bool disabled, bool disabledByAncest
         return;
     }
 
-    Vector<Style::PseudoClassChangeInvalidation> descendantInvalidations;
+    Vector<PseudoClassChangeInvalidation> descendantInvalidations;
     for (Ref descendant : descendantsOfType<HTMLElement>(*this)) {
         if (!isAnyOf<HTMLOptionElement, HTMLOptGroupElement>(descendant.get()))
             continue;
@@ -621,14 +627,10 @@ bool HTMLSelectElement::isMouseFocusable() const
     return HTMLFormControlElement::isMouseFocusable();
 }
 
-RenderPtr<RenderElement> HTMLSelectElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition& position)
+// G3 D4: the renderer is built by createRendererForHTMLSelectElement() (rendering/updating/ElementRendererFactory+FormControls.cpp).
+ElementRendererKind HTMLSelectElement::rendererKind() const
 {
-    if (usesMenuList()) {
-        if (hasBaseAppearance(&style))
-            return HTMLElement::createElementRenderer(WTF::move(style), position);
-        return createRenderer<RenderMenuList>(*this, WTF::move(style));
-    }
-    return createRenderer<RenderListBox>(*this, WTF::move(style));
+    return ElementRendererKind::HTMLSelectElement;
 }
 
 bool HTMLSelectElement::childShouldCreateRenderer(const Node& child) const
@@ -1002,8 +1004,8 @@ int HTMLSelectElement::nextSelectableListIndexPageAway(int startIndex, SkipDirec
 
     // Can't use m_size because renderer forces a minimum size.
     int pageSize = 0;
-    if (CheckedPtr renderListBox = dynamicDowncast<RenderListBox>(*renderer()))
-        pageSize = renderListBox->size() - 1; // -1 so we still show context.
+    if (auto listBoxSize = rendererOperations().listBoxSize(*this))
+        pageSize = *listBoxSize - 1; // -1 so we still show context.
 
     // One page away, but not outside valid bounds.
     // If there is a valid option item one page away, the index is chosen.
@@ -1113,9 +1115,9 @@ void HTMLSelectElement::updateListBoxSelection(bool deselectOtherOptions)
     ASSERT(renderer());
 
 #if !PLATFORM(IOS_FAMILY)
-    ASSERT(renderer()->isRenderListBox() || m_multiple);
+    ASSERT(rendererOperations().hasRendererOfClass(*this, FormControlRendererClass::ListBox) || m_multiple);
 #else
-    ASSERT(renderer()->isRenderMenuList() || m_multiple);
+    ASSERT(rendererOperations().hasRendererOfClass(*this, FormControlRendererClass::MenuList) || m_multiple);
 #endif
 
     ASSERT(!listItems().size() || m_activeSelectionAnchorIndex >= 0);
@@ -1192,22 +1194,18 @@ void HTMLSelectElement::scrollToSelection()
     if (usesMenuList())
         return;
 
-    if (CheckedPtr renderer = dynamicDowncast<RenderListBox>(this->renderer()))
-        renderer->selectionChanged();
+    if (auto* renderer = rendererHandle())
+        renderer->elementStateDidChange(ElementRendererUpdate::SelectionChanged);
 #else
-    if (CheckedPtr renderer = this->renderer())
+    if (auto* renderer = rendererHandle())
         renderer->repaint();
 #endif
 }
 
 void HTMLSelectElement::setOptionsChangedOnRenderer()
 {
-    if (auto* renderer = this->renderer()) {
-        if (auto* renderMenuList = dynamicDowncast<RenderMenuList>(*renderer))
-            renderMenuList->setOptionsChanged(true);
-        else if (auto* renderListBox = dynamicDowncast<RenderListBox>(*renderer))
-            renderListBox->setOptionsChanged(true);
-    }
+    if (auto* renderer = rendererHandle())
+        renderer->elementStateDidChange(ElementRendererUpdate::OptionsChanged);
 
 #if !PLATFORM(IOS_FAMILY)
     if (!m_popupIsVisible)
@@ -1627,7 +1625,7 @@ void HTMLSelectElement::reset()
 
 bool HTMLSelectElement::platformHandleKeydownEvent(KeyboardEvent* event)
 {
-    if (!RenderTheme::singleton().popsMenuByArrowKeys())
+    if (!formControlTheme().popsMenuByArrowKeys())
         return false;
 
     if (!document().settings().spatialNavigationEnabled()) {
@@ -1746,7 +1744,7 @@ void HTMLSelectElement::menuListDefaultEventHandler(Event& event)
             return;
         }
 
-        if (RenderTheme::singleton().popsMenuBySpaceOrReturn()) {
+        if (formControlTheme().popsMenuBySpaceOrReturn()) {
             if (keyCode == ' ' || keyCode == '\r') {
                 focus();
                 protect(document())->updateStyleIfNeeded();
@@ -1759,7 +1757,7 @@ void HTMLSelectElement::menuListDefaultEventHandler(Event& event)
 
                 handled = true;
             }
-        } else if (RenderTheme::singleton().popsMenuByArrowKeys()) {
+        } else if (formControlTheme().popsMenuByArrowKeys()) {
             if (keyCode == ' ') {
                 focus();
                 protect(document())->updateStyleIfNeeded();
@@ -1886,13 +1884,12 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
         protect(document())->updateStyleIfNeeded();
 
         // Calling focus() may remove or change our renderer, in which case we don't want to handle the event further.
-        CheckedPtr renderListBox = dynamicDowncast<RenderListBox>(this->renderer());
-        if (!renderListBox)
+        if (!rendererOperations().hasRendererOfClass(*this, FormControlRendererClass::ListBox))
             return;
 
         // Convert to coords relative to the list box if needed.
-        IntPoint localOffset = roundedIntPoint(renderListBox->absoluteToLocal(mouseEvent->absoluteLocation(), MapCoordinatesMode::UseTransforms));
-        int listIndex = renderListBox->listIndexAtOffset(toIntSize(localOffset));
+        IntPoint localOffset = roundedIntPoint(DOMLayerRegistry::render().layoutQueries(document()).absoluteToLocal(*this, mouseEvent->absoluteLocation(), CoordinateTransforms::Use));
+        int listIndex = rendererOperations().listBoxIndexAtOffset(*this, toIntSize(localOffset));
         if (listIndex >= 0) {
             if (!isDisabledFormControl()) {
 #if PLATFORM(COCOA)
@@ -1907,17 +1904,16 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
             mouseEvent->setDefaultHandled();
         }
     } else if (event.type() == eventNames.mousemoveEvent && mouseEvent) {
-        CheckedPtr renderListBox = dynamicDowncast<RenderListBox>(*renderer());
-        if (!renderListBox)
+        if (!rendererOperations().hasRendererOfClass(*this, FormControlRendererClass::ListBox))
             return;
-        if (renderListBox->canBeScrolledAndHasScrollableArea())
+        if (rendererOperations().listBoxCanBeScrolledAndHasScrollableArea(*this))
             return;
 
         if (mouseEvent->button() != MouseButton::Left || !mouseEvent->buttonDown())
             return;
 
-        IntPoint localOffset = roundedIntPoint(renderListBox->absoluteToLocal(mouseEvent->absoluteLocation(), MapCoordinatesMode::UseTransforms));
-        int listIndex = renderListBox->listIndexAtOffset(toIntSize(localOffset));
+        IntPoint localOffset = roundedIntPoint(DOMLayerRegistry::render().layoutQueries(document()).absoluteToLocal(*this, mouseEvent->absoluteLocation(), CoordinateTransforms::Use));
+        int listIndex = rendererOperations().listBoxIndexAtOffset(*this, toIntSize(localOffset));
         if (listIndex >= 0) {
             if (!isDisabledFormControl()) {
                 if (m_multiple) {
@@ -1948,7 +1944,7 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
         // If this select is autoscrolling, stopAutoscroll() will call
         // listBoxOnChange() when the autoscroll timer stops,
         // so avoid calling it here.
-        if (host->interaction().autoscrollRenderer() == renderer())
+        if (rendererOperations().isAutoscrollRenderer(*this, host->interaction().autoscrollRenderer()))
             return;
         if (m_lastOnChangeSelection.isEmpty())
             return;
@@ -1958,8 +1954,8 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
         if (!keyboardEvent)
             return;
 
-        CheckedPtr renderer = this->renderer();
-        auto writingMode = renderer ? renderer->writingMode() : WritingMode { };
+        auto* renderer = rendererHandle();
+        auto writingMode = renderer ? styleFacts().writingMode(renderer->computedStyle()) : WritingMode { };
         auto navigationKeys = navigationKeyIdentifiersForWritingMode(writingMode);
 
         const String& keyIdentifier = keyboardEvent->keyIdentifier();
@@ -2040,8 +2036,7 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
                 setActiveSelectionAnchorIndex(m_activeSelectionEndIndex);
             }
 
-            if (auto* renderListBox = dynamicDowncast<RenderListBox>(*renderer))
-                renderListBox->scrollToRevealElementAtListIndex(endIndex);
+            rendererOperations().listBoxScrollToRevealItem(*this, endIndex);
             if (selectNewItem) {
                 updateListBoxSelection(deselectOthers);
                 listBoxOnChange();
@@ -2075,8 +2070,7 @@ void HTMLSelectElement::listBoxDefaultEventHandler(Event& event)
 
 void HTMLSelectElement::defaultEventHandler(Event& event)
 {
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
+    if (!rendererHandle())
         return;
 
     if (isDisabledFormControl()) {
@@ -2199,8 +2193,7 @@ void HTMLSelectElement::showPopup()
     if (m_popupIsVisible)
         return;
 
-    CheckedPtr renderer = this->renderer();
-    if (!renderer || !usesMenuList())
+    if (!rendererHandle() || !usesMenuList())
         return;
 
     RefPtr host = document().boundHost();
@@ -2220,10 +2213,10 @@ void HTMLSelectElement::showPopup()
 
     // Compute the top left taking transforms into account, but use
     // the actual width of the element to size the popup.
-    FloatPoint absTopLeft = renderer->localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms);
+    FloatPoint absTopLeft = DOMLayerRegistry::render().layoutQueries(document()).localToAbsolute(*this, FloatPoint(), CoordinateTransforms::Use);
     m_lastPopupLocationForTesting = absTopLeft;
 
-    IntRect absBounds = renderer->absoluteBoundingBoxRectIgnoringTransforms();
+    IntRect absBounds = rendererOperations().absoluteBoundingBoxRectIgnoringTransforms(*this);
     absBounds.setLocation(roundedIntPoint(absTopLeft));
 
     protect(m_popup)->show(absBounds, *frameView, optionToListIndex(selectedIndex())); // May run JS.
@@ -2238,7 +2231,7 @@ void HTMLSelectElement::hidePopup()
 
 void HTMLSelectElement::setPopupIsVisible(bool visible)
 {
-    Style::PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Open, visible);
+    PseudoClassChangeInvalidation styleInvalidation(*this, CSSSelector::PseudoClass::Open, visible);
     m_popupIsVisible = visible;
 }
 
@@ -2422,8 +2415,8 @@ String HTMLSelectElement::itemText(unsigned listIndex) const
     if (RefPtr optionElement = dynamicDowncast<HTMLOptionElement>(listItems[listIndex].get()))
         itemString = optionElement->textIndentedToRespectGroupLabel();
 
-    if (CheckedPtr renderer = this->renderer())
-        return applyTextTransform(protect(renderer->style()).get(), itemString);
+    if (auto* renderer = rendererHandle())
+        return rendererOperations().applyTextTransform(renderer->computedStyle(), itemString);
     return itemString;
 }
 
@@ -2476,39 +2469,39 @@ PopupMenuStyle HTMLSelectElement::itemStyle(unsigned listIndex) const
 
     Color itemBackgroundColor;
     bool itemHasCustomBackgroundColor = false;
-    if (CheckedPtr menuList = dynamicDowncast<RenderMenuList>(renderer()))
-        menuList->getItemBackgroundColor(listIndex, itemBackgroundColor, itemHasCustomBackgroundColor);
+    rendererOperations().menuListItemBackgroundColor(*this, listIndex, itemBackgroundColor, itemHasCustomBackgroundColor);
 
-    CheckedPtr style = element->computedStyleForEditability();
+    auto* style = element->computedStyleForEditability();
     if (!style)
         return menuStyle();
 
+    auto& facts = styleFacts();
     return PopupMenuStyle(
-        style->visitedDependentColorApplyingColorFilter(),
+        facts.visitedDependentColorApplyingColorFilter(*style),
         itemBackgroundColor,
-        style->fontCascade(),
+        facts.fontCascade(*style),
         element->getAttribute(langAttr),
-        style->visibility() == Visibility::Visible,
-        style->display() == Style::DisplayType::None,
+        facts.isVisibilityVisible(*style),
+        facts.display(*style) == Style::DisplayType::None,
         true,
-        style->writingMode().bidiDirection(),
-        isOverride(style->unicodeBidi()),
+        facts.writingMode(*style).bidiDirection(),
+        isOverride(facts.unicodeBidi(*style)),
         itemHasCustomBackgroundColor ? PopupMenuStyle::CustomBackgroundColor : PopupMenuStyle::DefaultBackgroundColor
     );
 }
 
 PopupMenuStyle HTMLSelectElement::menuStyle() const
 {
-    CheckedPtr renderer = this->renderer();
+    auto* renderer = rendererHandle();
     ASSERT(renderer);
     if (!renderer) {
         // Fallback with minimal valid style - this shouldn't normally happen
         // since showPopup() requires a renderer
-        auto defaultStyle = Style::ComputedStyle::createPtr();
+        auto defaultFont = styleFacts().defaultFontCascade();
         return PopupMenuStyle(
             Color::black,
             Color::white,
-            defaultStyle->fontCascade(),
+            defaultFont,
             nullString(),
             true,
             false,
@@ -2518,19 +2511,20 @@ PopupMenuStyle HTMLSelectElement::menuStyle() const
         );
     }
 
-    CheckedRef outerStyle = renderer->style();
-    auto bounds = renderer->absoluteBoundingBoxRectIgnoringTransforms();
-    auto popupSize = RenderTheme::singleton().popupMenuSize(outerStyle, bounds);
+    auto& facts = styleFacts();
+    auto& outerStyle = renderer->computedStyle();
+    auto bounds = rendererOperations().absoluteBoundingBoxRectIgnoringTransforms(*this);
+    auto popupSize = formControlTheme().popupMenuSize(outerStyle, bounds);
     return PopupMenuStyle(
-        outerStyle->visitedDependentColorApplyingColorFilter(),
-        outerStyle->visitedDependentBackgroundColorApplyingColorFilter(),
-        outerStyle->fontCascade(),
+        facts.visitedDependentColorApplyingColorFilter(outerStyle),
+        facts.visitedDependentBackgroundColorApplyingColorFilter(outerStyle),
+        facts.fontCascade(outerStyle),
         nullString(),
-        outerStyle->usedVisibility() == Visibility::Visible,
-        outerStyle->display() == Style::DisplayType::None,
-        outerStyle->hasUsedAppearance() && outerStyle->usedAppearance() == StyleAppearance::Menulist,
-        outerStyle->writingMode().bidiDirection(),
-        isOverride(outerStyle->unicodeBidi()),
+        facts.isUsedVisibilityVisible(outerStyle),
+        facts.display(outerStyle) == Style::DisplayType::None,
+        facts.hasUsedAppearance(outerStyle) && facts.usedAppearance(outerStyle) == StyleAppearance::Menulist,
+        facts.writingMode(outerStyle).bidiDirection(),
+        isOverride(facts.unicodeBidi(outerStyle)),
         PopupMenuStyle::DefaultBackgroundColor,
         PopupMenuStyle::SelectPopup,
         popupSize
@@ -2552,8 +2546,7 @@ void HTMLSelectElement::popupDidHide()
 #if PLATFORM(WPE)
 void HTMLSelectElement::showFallbackPopupMenu()
 {
-    CheckedPtr renderer = this->renderer();
-    if (!renderer)
+    if (!rendererHandle())
         return;
 
     RefPtr host = document().boundHost();
@@ -2566,8 +2559,8 @@ void HTMLSelectElement::showFallbackPopupMenu()
 
     m_popup = FallbackPopupMenu::create(*this);
 
-    FloatPoint absTopLeft = renderer->localToAbsolute(FloatPoint(), MapCoordinatesMode::UseTransforms);
-    IntRect absBounds = renderer->absoluteBoundingBoxRectIgnoringTransforms();
+    FloatPoint absTopLeft = DOMLayerRegistry::render().layoutQueries(document()).localToAbsolute(*this, FloatPoint(), CoordinateTransforms::Use);
+    IntRect absBounds = rendererOperations().absoluteBoundingBoxRectIgnoringTransforms(*this);
     absBounds.setLocation(roundedIntPoint(absTopLeft));
     protect(m_popup)->show(absBounds, *frameView, optionToListIndex(selectedIndex()));
 }
@@ -2614,14 +2607,12 @@ int HTMLSelectElement::clientInsetRight() const
 
 LayoutUnit HTMLSelectElement::clientPaddingLeft() const
 {
-    CheckedPtr renderer = dynamicDowncast<RenderMenuList>(this->renderer());
-    return renderer ? renderer->clientPaddingLeft() : 0_lu;
+    return rendererOperations().menuListClientPaddingLeft(*this);
 }
 
 LayoutUnit HTMLSelectElement::clientPaddingRight() const
 {
-    CheckedPtr renderer = dynamicDowncast<RenderMenuList>(this->renderer());
-    return renderer ? renderer->clientPaddingRight() : 0_lu;
+    return rendererOperations().menuListClientPaddingRight(*this);
 }
 
 FontSelector* HTMLSelectElement::fontSelector() const
@@ -2631,8 +2622,8 @@ FontSelector* HTMLSelectElement::fontSelector() const
 
 HostWindow* HTMLSelectElement::hostWindow() const
 {
-    if (renderer() && usesMenuList())
-        return renderer()->hostWindow();
+    if (rendererHandle() && usesMenuList())
+        return rendererOperations().hostWindow(*this);
     return nullptr;
 }
 #endif

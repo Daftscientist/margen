@@ -17,7 +17,9 @@ class DocumentExtension;
 class DOMSVGRenderLayer;
 class DocumentLayoutQueries;
 class Element;
+class FormControlRendererOperations;
 class FormControlTheme;
+class HTMLOListElement;
 class Node;
 class RendererHandle;
 class Text;
@@ -56,6 +58,7 @@ public:
     // D9 and D10.
     virtual DocumentLayoutQueries& layoutQueries(Document&) = 0;
     virtual FormControlTheme& formControlTheme() = 0;
+    virtual FormControlRendererOperations& formControlRenderers() = 0; // P0b (H2): select, progress and meter renderer operations
 
     // P0b (SV2): what svgdom asks of the renderers (dom/DOMSVGLayers.h).
     virtual DOMSVGRenderLayer& svg() = 0;
@@ -72,6 +75,11 @@ public:
     virtual void tearDownRenderersForShadowRootInsertion(Element&) = 0;
     virtual void tearDownRenderersAfterSlotChange(Element& host) = 0;
     virtual void tearDownRenderer(Text&) = 0;
+
+    // P0b (H3): RenderListItem::updateItemValuesForOrderedList and itemCountForOrderedList (HTMLOListElement's start and
+    // reversed attributes, itemCount). With no render layer there are no list items: nothing to update, count 0.
+    virtual void updateOrderedListItemValues(const HTMLOListElement&) = 0;
+    virtual unsigned orderedListItemCount(const HTMLOListElement&) = 0;
 };
 
 } // namespace WebCore

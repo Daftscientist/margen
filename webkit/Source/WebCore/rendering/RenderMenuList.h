@@ -60,6 +60,7 @@ public:
 #endif
 
     void updateFromElement() final;
+    void elementStateDidChange(ElementRendererUpdate) override; // G3 H2: defined in RenderFormControlDOMUpdates.cpp
 
 private:
     void element() const = delete;

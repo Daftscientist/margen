@@ -343,7 +343,6 @@ public:
     // Miscellaneous functions.
 
     virtual bool NODELETE rendererIsNeeded();
-    virtual RenderPtr<RenderElement> createInputRenderer(Style::ComputedStyle&&);
     virtual void addSearchResult();
     virtual void attach();
     virtual void detach();

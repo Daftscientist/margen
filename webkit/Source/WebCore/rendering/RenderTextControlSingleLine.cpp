@@ -514,7 +514,7 @@ HTMLInputElement& RenderTextControlSingleLine::inputElement() const
 
 RenderTextControlInnerBlock* RenderTextControlSingleLine::innerTextRenderer() const
 {
-    return innerTextElement() ? innerTextElement()->renderer() : nullptr;
+    return innerTextElement() ? downcast<RenderTextControlInnerBlock>(innerTextElement()->renderer()) : nullptr;
 }
 
 RenderTextControlInnerBlock::RenderTextControlInnerBlock(Element& element, Style::ComputedStyle&& style)

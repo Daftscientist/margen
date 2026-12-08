@@ -34,8 +34,12 @@
 
 #include "DocumentInlines.h"
 #include "ContainerNodeInlines.h"
+#include "ComputedStyleFacts.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "CSSFontSelector.h"
 #include "ElementInlines.h"
+#include "ElementRendererUpdate.h"
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
@@ -43,15 +47,19 @@
 #include "KeyboardEvent.h"
 #include "LocalizedStrings.h"
 #include "NodeRenderStyle.h"
-#include "RenderObjectInlines.h"
-#include "RenderSearchField.h"
+#include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "StylePreferredSize.h"
 #include "TextControlInnerElements.h"
 #include "UserAgentParts.h"
+#if PLATFORM(WIN)
+// The Windows-only block below (clientPaddingLeft/Right, hostWindow) still downcasts to the search field renderer: a disabled-flag
+// seam (H1 deviations, docs/cut/G3-design.md). Its includes stay inside the same #if, so the default configuration sees no render header.
+#include "RenderObjectInlines.h"
+#include "RenderSearchField.h"
+#endif
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -76,8 +84,8 @@ void SearchInputType::valueChanged(unsigned listIndex, bool fireEvents)
             m_recentSearches.clear();
             const AtomString& name = inputElement->attributeWithoutSynchronization(nameAttr);
             if (!name.isEmpty()) {
-                if (CheckedPtr renderer = dynamicDowncast<RenderSearchField>(inputElement->renderer()))
-                    renderer->updatePopup(name, m_recentSearches);
+                if (auto* renderer = inputElement->rendererHandle())
+                    renderer->updateSearchPopup(name, m_recentSearches);
             }
         }
     } else {
@@ -120,19 +128,20 @@ PopupMenuStyle SearchInputType::itemStyle(unsigned) const
 
 PopupMenuStyle SearchInputType::menuStyle() const
 {
-    auto defaultStyle = Style::ComputedStyle::create();
-    CheckedPtr renderer = dynamicDowncast<RenderSearchField>(element()->renderer());
-    CheckedRef style = renderer ? renderer->style() : defaultStyle;
+    auto& facts = DOMLayerRegistry::style().facts();
+    auto* renderer = element()->rendererHandle();
+    // The search field renderer's style; the initial style when the field has none.
+    const Style::ComputedStyle& style = renderer && renderer->isSearchFieldRenderer() ? renderer->computedStyle() : facts.defaultStyle();
     return PopupMenuStyle(
-        style->visitedDependentColorApplyingColorFilter(),
-        style->visitedDependentBackgroundColorApplyingColorFilter(),
-        style->fontCascade(),
+        facts.visitedDependentColorApplyingColorFilter(style),
+        facts.visitedDependentBackgroundColorApplyingColorFilter(style),
+        facts.fontCascade(style),
         nullString(),
-        style->usedVisibility() == Visibility::Visible,
-        style->display() == Style::DisplayType::None,
+        facts.isUsedVisibilityVisible(style),
+        facts.display(style) == Style::DisplayType::None,
         true,
-        style->writingMode().bidiDirection(),
-        isOverride(style->unicodeBidi()),
+        facts.writingMode(style).bidiDirection(),
+        isOverride(facts.unicodeBidi(style)),
         PopupMenuStyle::CustomBackgroundColor
     );
 }
@@ -189,8 +198,8 @@ int SearchInputType::listSize() const
 
 void SearchInputType::popupDidHide()
 {
-    if (CheckedPtr renderer = dynamicDowncast<RenderSearchField>(element()->renderer()))
-        renderer->popupDidHide();
+    if (auto* renderer = element()->rendererHandle())
+        renderer->elementStateDidChange(ElementRendererUpdate::SearchPopupDidHide);
 }
 
 bool SearchInputType::itemIsSeparator(unsigned listIndex) const
@@ -227,8 +236,8 @@ void SearchInputType::addSearchResult()
     if (value.isEmpty())
         return;
 
-    CheckedPtr renderer = dynamicDowncast<RenderSearchField>(inputElement->renderer());
-    if (renderer && renderer->document().pageHost()->usesEphemeralSession())
+    auto* ephemeralCheckRenderer = inputElement->rendererHandle();
+    if (ephemeralCheckRenderer && ephemeralCheckRenderer->isSearchFieldRenderer() && inputElement->document().pageHost()->usesEphemeralSession())
         return;
 
     m_recentSearches.removeAllMatching([value] (const RecentSearch& recentSearch) {
@@ -241,8 +250,8 @@ void SearchInputType::addSearchResult()
         m_recentSearches.removeLast();
 
     const AtomString& name = inputElement->attributeWithoutSynchronization(nameAttr);
-    if (CheckedPtr renderer = dynamicDowncast<RenderSearchField>(inputElement->renderer()))
-        renderer->updatePopup(name, m_recentSearches);
+    if (auto* renderer = inputElement->rendererHandle())
+        renderer->updateSearchPopup(name, m_recentSearches);
 #endif
 }
 
@@ -265,13 +274,6 @@ void SearchInputType::attributeChanged(const QualifiedName& name)
         }
     }
     BaseTextInputType::attributeChanged(name);
-}
-
-RenderPtr<RenderElement> SearchInputType::createInputRenderer(Style::ComputedStyle&& style)
-{
-    ASSERT(element());
-    // FIXME: https://github.com/llvm/llvm-project/pull/142471 Moving style is not unsafe.
-    SUPPRESS_UNCOUNTED_ARG return createRenderer<RenderSearchField>(*protect(element()), WTF::move(style));
 }
 
 const AtomString& SearchInputType::formControlType() const
@@ -348,8 +350,8 @@ void SearchInputType::didSetValueByUserEdit()
 {
     ASSERT(element());
     if (m_cancelButton) {
-        if (CheckedPtr renderer = dynamicDowncast<RenderSearchField>(element()->renderer()))
-            renderer->updateCancelButtonVisibility();
+        if (auto* renderer = element()->rendererHandle())
+            renderer->elementStateDidChange(ElementRendererUpdate::CancelButtonVisibility);
     }
 
     TextFieldInputType::didSetValueByUserEdit();
@@ -375,15 +377,13 @@ float SearchInputType::decorationWidth(float) const
     float width = 0;
     if (auto* resultsButton = m_resultsButton.get(); resultsButton && resultsButton->renderStyle()) {
         // FIXME: Document what invariant holds to allow only using fixed logical widths?
-        auto* renderStyle = resultsButton->renderStyle();
-        if (auto fixedLogicalWidth = renderStyle->logicalWidth().tryFixed())
-            width += fixedLogicalWidth->resolveZoom(renderStyle->usedZoomForLength());
+        if (auto fixedLogicalWidth = DOMLayerRegistry::style().facts().fixedLogicalWidthResolvingZoom(*resultsButton->renderStyle()))
+            width += *fixedLogicalWidth;
     }
     if (auto* cancelButton = m_cancelButton.get(); cancelButton && cancelButton->renderStyle()) {
         // FIXME: Document what invariant holds to allow only using fixed logical widths?
-        auto* renderStyle = cancelButton->renderStyle();
-        if (auto fixedLogicalWidth = renderStyle->logicalWidth().tryFixed())
-            width += fixedLogicalWidth->resolveZoom(renderStyle->usedZoomForLength());
+        if (auto fixedLogicalWidth = DOMLayerRegistry::style().facts().fixedLogicalWidthResolvingZoom(*cancelButton->renderStyle()))
+            width += *fixedLogicalWidth;
     }
     return width;
 }

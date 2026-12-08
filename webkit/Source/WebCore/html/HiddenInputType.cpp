@@ -38,7 +38,6 @@
 #include "HTMLInputElement.h"
 #include "HTMLNames.h"
 #include "InputTypeNames.h"
-#include "RenderElement.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -65,12 +64,6 @@ void HiddenInputType::restoreFormControlState(const FormControlState& state)
 {
     ASSERT(element());
     protect(element())->setAttributeWithoutSynchronization(valueAttr, AtomString { state[0] });
-}
-
-RenderPtr<RenderElement> HiddenInputType::createInputRenderer(Style::ComputedStyle&&)
-{
-    ASSERT_NOT_REACHED();
-    return nullptr;
 }
 
 bool HiddenInputType::accessKeyAction(bool)

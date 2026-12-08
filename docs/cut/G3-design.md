@@ -698,3 +698,81 @@ The checked-in g3-dom-includes.py reads only domtree/markdom manifests and rejec
 Final verification after merging origin/rust-workspace at 1617d144 (fresh rerun on 2026-12-07): six targets margen_render, margen_reftest, margen_features, margen_snapshot, margen_drive and margen_smoke plus every check-quick plumbing target build successfully (exit 0). check-quick: G1, N2, D1, D2, SV legacy/LBSE, SV2 legacy/LBSE, AN, G4 P3 and G4 P4 pass; ratchet golden 480, current 484, lost 0, newly passing 4, GREEN; features 29/29 pass. check-full: 18,120 tests, golden 14,876, current 14,982, lost 0, newly passing 106, GREEN; features 29/29 pass. The 3,138 full-tier failures are outside the golden pass list; the ratchet loses no passing test. No golden, tolerance, harness or gate script changed; no existing assertion was removed or weakened, and the existing plumbing functions are intact. The 28 factory cases have explicit renderer-kind/type expectations, with direct display:contents dispatch and runtime LBSE off/on coverage.
 
 Final g3 report-only counts (before SV2 -> merged result): domtree 636 -> 441 seams, markdom 638 -> 441, svgdom 163 -> 47. The domtree/markdom reduction also includes the merged D1/D2 work. SVG coupling counts: C2 2 -> 0; C3 78 -> 7; C4 47 -> 16; C12 14 -> 14; C15 4 -> 0; other 18 -> 10. O2 remains RED (47 seams and 8.42 MB above the boundary, bound 3 MB); the exhaustive owned inventory above is required closing work. G1 PAGE cuts remain 0/0/0/0; STOP decreases from 344/341/341/0 to 296/142/291/0; final include gate checks 228 objects with 0 violations. G2 resume-before/after: css 0 seams / 4.19 MB; resload 43 seams / 2.67 MB after cuts; includes unchanged at 17,995 violations / 361 headers. The G2 resload plain closure changes from 22.55 to 22.59 MB after the merge; no G2 seam count grows. g1-include-entries.py --check-decisions docs/cut/G1-data-headers.md: 158 decision rows, 0 problems. SV2 moves no header into dom/. Evidence logs and the SVG include-scan wrapper remain in build/sv2/.
+
+## H1 deviations
+
+Recorded by G3 H1 (branch g3-h1, PR #42; implemented and fix-round by Claude Sonnet 5.5, cross-reviewed by Claude Opus 5.5). H1 moved the input elements, input types, text controls and their shadow parts onto the layer interfaces; its P0b operations are listed in the PR description.
+
+### H1: deviations from the brief
+
+- **Windows-only block of `html/SearchInputType.cpp`** (`#if PLATFORM(WIN)`: `clientPaddingLeft`, `clientPaddingRight`, `hostWindow`). It still downcasts `element()->renderer()` to `RenderSearchField`, a disabled-flag seam: Margen builds with `PLATFORM(WIN)` off, so no gate counts it. The block keeps its own `RenderObjectInlines.h` and `RenderSearchField.h` includes inside the same `#if`, so that configuration still compiles and the default configuration sees no render header. A Windows port moves the three bodies behind the renderer handle (`RenderSearchField::clientPaddingLeft/Right`, `hostWindow`).
+- **Search field results button.** `SearchInputResultsAttributeEnabled` is off in WebKit's defaults and forced off in `Margen/WebKitDefaults.cpp`, so `SearchFieldResultsButtonElement` is never created. Its `CustomStyleKind` is still registered; the plumbing check compares `Style::customStyleResolver(kind)` with the expected body for all nine H1 kinds instead of looking for the element.
+- **`SearchPopupToggle` show branch.** Margen's chrome client is the empty one, whose search popup is disabled (`EmptySearchPopupMenu::enabled()`), so `RenderSearchField::showPopup()` returns before the popup becomes visible. The plumbing check takes the branch (`maxResults() > 0`, with `searchInputResultsAttributeEnabled` on only while the attribute is set) and checks that nothing else changes; the branch has no further observable effect in Margen.
+- **`ComputedStyleFacts::defaultStyle()`** (shared default style, used by `SearchInputType::menuStyle`) stays. H2's `defaultFontCascade()` users switch to `fontCascade(defaultStyle())` when the lead merges H2 (lead decision on PR #42).
+
+### H1: transitional paths left (D15)
+
+Owner D3 (decision O7, `html/ColorInputType.cpp`, unchanged by H1). The eight seams, by line on the branch:
+
+| Line | Seam | Coupling | Replacement already in the tree |
+|---|---|---|---|
+| 165 | `Style::PseudoClassChangeInvalidation` | C1 | dom RAII invalidation scope (as in the other H1 input types) |
+| 222 | `RenderTheme::singleton().createColorWellSwatchSubtree` | C7 | D3: swatch subtree through `FormControlTheme` |
+| 255 | `element()->renderer()` (`isDisabledFormControl() \|\| !renderer()`) | render | `rendererHandle()` |
+| 315 | `element()->renderer()` | render | `rendererHandle()` |
+| 332 | `RenderTheme::singleton().setColorWellSwatchBackground` | C7 | D3: swatch background through `FormControlTheme` |
+| 350 | `element->renderer()` in `elementRectRelativeToRootView` | render | `Element::boundingBoxInRootViewCoordinates` |
+| 353 | `renderer->absoluteBoundingBoxRect()` and `frameView()->contentsToRootView` | render | same (`DocumentLayoutQueries::absoluteBoundingBoxRect` plus the view conversion) |
+| 358 | unguarded `frameView()->rootFrameID()` | render | `DocumentLayoutQueries::rootFrameID` (nullopt without a view; used by TextFieldInputType and BaseDateAndTimeInputType) |
+
+The PR's `g3-gate.sh --report-only` run finds exactly these eight seams in the H1 area, all in `ColorInputType.cpp`.
+
+The Windows-only block above is the other path left.
+## H2 deviations
+
+Recorded by G3 H2 (branch `g3-h2`, PR #41, 2026-12-07, base: `origin/rust-workspace` with G3 D1 and D2 merged; fix round after the cross-model review).
+
+### What moved where
+
+- **C1.** 25 invalidation-scope sites of `HTMLSelectElement`, `HTMLOptionElement`, `HTMLOptGroupElement`, `HTMLFormControlElement`, `HTMLFormElement` and the validated form-listed elements use the dom RAII classes of `dom/StyleChangeInvalidation.h` (type-only renames; `Vector<PseudoClassChangeInvalidation>` relies on the token-0 moved-from state, P0 deviation 1).
+- **Renderer creation (D4).** The five `createElementRenderer` overrides (select, button, fieldset, progress, meter) are `ElementRendererKind` cases defined in `rendering/updating/ElementRendererFactory+FormControls.cpp`; the transitional dispatch bodies are removed.
+- **Notifications.** `RenderListBox`, `RenderMenuList` and `RenderProgress` override `elementStateDidChange()` in `rendering/RenderFormControlDOMUpdates.cpp` for `SelectionChanged`, `OptionsChanged` and `ProgressValue`. `UpdateFromElement` is not handled per class: `RenderObject::elementStateDidChange()` maps it to the `updateFromElement()` virtual for every renderer class (P0b below), because `HTMLFormControlElement::didAttachRenderers` and `didRecalcStyle` also serve the input elements, whose renderers (`RenderSearchField`, `RenderFileUploadControl`) answer `updateFromElement()` too. `RenderMeter` and `RenderButton` need no override.
+- **Custom style.** `SelectFallbackButtonElement::resolveCustomStyle` is the `CustomStyleKind::SelectFallbackButtonElement` entry of `style/StyleCustomStyleResolvers+FormControls.cpp`; the virtual is gone from the class; `StyleTreeResolver` resolves through the kind table (the same handoff as H1).
+- **Theme.** The `RenderTheme` calls of the select and its popup read `FormControlTheme`.
+- **Update driver.** `HTMLFormControlElement::didRecalcStyle` queues its post-resolution callback through `DocumentUpdateDriver::deprecatedQueuePostResolutionCallback`, which forwards to the same global queue (same drain point).
+- **Dead declaration.** `HTMLButtonElement.h` no longer declares the never-defined `RenderButton* renderer()` (it hid `Node::renderer()`).
+
+### Deviations from the brief
+
+1. **`FormControlRendererOperations` is a separate interface on `DOMRenderLayer`, not `RendererHandle` plus `DocumentLayoutQueries` (C4b).** The select code calls `RenderListBox` and `RenderMenuList` members that take arguments or return values (`listIndexAtOffset`, `scrollToRevealElementAtListIndex`, `getItemBackgroundColor`, `clientPaddingLeft/Right`, `size()`, `canBeScrolledAndHasScrollableArea`), which exist on two renderer classes only. Putting them on `RendererHandle` would add class-specific virtuals to the handle every renderer implements, and `DocumentLayoutQueries` is keyed by the document, not by the node's own renderer. The operations object is keyed by `Node`, acts on the node's own renderer with the same `dynamicDowncast` guard as the code it replaces, and the null implementation answers "no such renderer". `hasRendererOfClass(Node, FormControlRendererClass)` replaces the `is<RenderListBox>`, `is<RenderMenuList>`, `is<RenderProgress>` and `is<RenderMeter>` tests.
+2. **`ElementRendererUpdate::OptionsChanged`** (for `setOptionsChanged(true)` on a menu list or a list box) is a new notification beside `SelectionChanged`, `ProgressValue` and `UpdateFromElement`.
+3. **`ComputedStyleFacts::defaultFontCascade`** returns the font cascade of a freshly created style for `HTMLSelectElement::menuStyle()`'s no-renderer branch; the null implementation is `RELEASE_ASSERT_NOT_REACHED` (P0 deviation 16: no style layer, no document with a style to ask).
+4. **`RenderMeter`'s `UpdateFromElement` case was dropped** (`HTMLMeterElement` is not a form control and never sent it).
+
+### H2: P0b operations (declared once; null implementation in `DOMLayerRegistry.cpp`)
+
+`cb4f6ce2` `FormControlRendererOperations` (`hasRendererOfClass`, the list-box, menu-list, geometry and autoscroll operations); `111ff0b8` `ElementRendererUpdate::OptionsChanged`; `fa1be925` `ComputedStyleFacts::defaultFontCascade`; `8ef09b59` `FormControlRendererOperations::applyTextTransform` and `hostWindow`; `07d3391a` wiring (three `@no-unify` TUs, one dom header, `Headers.cmake`, `G3-domtree-sources.txt`); `378240b2` the `RenderObject::elementStateDidChange(UpdateFromElement)` base mapping, byte-identical to the `RenderObject.h` hunk of H1's `77c105eb`, so the later H1 merge is a no-op there.
+
+### H2: transitional paths left (D15)
+
+None for custom style. The `Element::resolveCustomStyle` virtual and the fallback in `Style::resolveCustomStyle` remain for H1 and SV until Z.
+
+### H2: evidence
+
+`g3-gate.sh --report-only` (domtree): seams whose source symbol is in H2 files 49+ -> 0 (HTMLSelectElement 49, ValidatedFormListedElement 12, SelectFallbackButtonElement 10, Option 8, FieldSet 8, Progress 7, FormControl 6, Form 6, OptGroup 4, ...). `g3-dom-includes.py --report-only` over the 16 H2 files: 1141 -> 309 file/header violations (231 -> 43 distinct headers). `g1-gate.sh` and `g2-gate.sh` counts unchanged. `checkFormControlLayer` (`margen_g1_plumbing`) observes: the factory cases and renderer classes, every operation against the direct renderer call, the progress position after `ProgressValue`, the menu-list and list-box width after `OptionsChanged`, the list-box scroll position after `SelectionChanged`, and the search field's cancel-button visibility on attach and after a style recalculation (the base `UpdateFromElement` mapping; it fails without it).
+
+## H3 deviations
+
+Recorded by G3 H3 (branch `g3-h3`, PR #43, 2026-12-07, base: `origin/rust-workspace` with G3 D1, D2, H1 and H2 merged; fix round after the cross-model review).
+
+### H3: deviations from the brief
+
+1. **Commit order.** `62a1370d` ("P0b: H3 render-layer operations") also moves `HTMLFrameOwnerElement::renderWidget()` into `rendering/RenderHTMLDOMUpdates.cpp`, and `7f93a52f` ("P0b: H3 wiring") lists `rendering/updating/ElementRendererFactory+HTML.cpp`, which only `532cd42d` creates. `62a1370d` and `7f93a52f` therefore do not build alone (`renderWidget()` is defined twice from `7f93a52f` until `532cd42d`, and configuring fails at `7f93a52f`). The tree from `532cd42d` on is consistent, so a squash merge is unaffected; history is not rewritten (lead decision), and the PR records it.
+2. **`SpatialImageControls.cpp`** is entirely under `ENABLE(SPATIAL_IMAGE_CONTROLS)` (`PLATFORM(VISION)` only) and is not compiled in Margen. Its two edits (`ImageShadowControlsAdded/Removed` through `elementStateDidChange`) are unbuilt and untested here. They were checked by reading only; the matching `RenderImage::elementStateDidChange` cases do compile.
+3. **Operations duplicated with H1 (#42).** H1 adds `RendererHandle::attachImageInputResource(CachedImage*)` and `imageInputAltTextDidChange()`; H3 adds `RendererHandle::attachImageResource(CachedImage*)` (returns `bool`) and routes the alt text through `ElementRendererUpdate::AltTextChanged`. The two attach bodies differ only by H3's "the resource already has an image: stop" early return, which belongs to `HTMLImageElement::didAttachRenderers`; both alt-text routes end in `RenderImage::updateAltText()`. The merge keeps both sides (every caller uses its own operation). Owner G3 Z: one attach operation (the caller does the early return) and one alt-text route (`AltTextChanged`, which `RenderImage::elementStateDidChange` already handles for every `RenderImage`, including the one of `<input type=image>`).
+
+### H3: transitional paths left (D15)
+
+- **`HTMLFrameOwnerElement::renderWidget()`** is declared on the dom class (`RenderWidget* renderWidget() const`, `html/HTMLFrameOwnerElement.h`) and defined in the render layer (`rendering/RenderHTMLDOMUpdates.cpp`): domtree declares a symbol it cannot define. Its callers are in `page/` and `rendering/` only. Owner G3 Z: turn it into a render-layer free function (`renderWidgetOf(HTMLFrameOwnerElement&)`) and drop the declaration.
+- **`RendererHandle::attachImageResource` / `attachImageInputResource` and the two alt-text routes** (deviation 3). Owner G3 Z.
+- `Element::createElementRenderer` and the factory's calls of it for the elements other packages own stay until Z (N1 transitional paths).

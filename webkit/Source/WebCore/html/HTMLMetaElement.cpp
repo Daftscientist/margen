@@ -30,20 +30,16 @@
 #include "Document.h"
 #include "DocumentQuirks.h"
 #include "ElementInlines.h"
-#include "FrameViewHost.h"
 #include "HTMLHeadElement.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
-#include "LocalFrameViewBase.h"
 #include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
 #include "MediaQueryParserContext.h"
 #include "NodeName.h"
 #include "Quirks.h"
 #include "Settings.h"
-#include "StyleComputedStyle.h"
 #include "StyleEnvironment.h"
-#include "StyleResolveForDocument.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {

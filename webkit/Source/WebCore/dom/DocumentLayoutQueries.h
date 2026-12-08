@@ -6,16 +6,21 @@
 #include <WebCore/DoublePoint.h>
 #include <WebCore/FloatPoint.h>
 #include <WebCore/FloatSize.h>
+#include <WebCore/IntPoint.h>
+#include <WebCore/IntSize.h>
+#include <WebCore/FrameIdentifier.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/ScrollRectToVisibleOptions.h>
 #include <WebCore/ScrollTypes.h>
 #include <optional>
 #include <memory>
 #include <wtf/Forward.h>
+#include <wtf/RefPtr.h>
 #include <wtf/Variant.h>
 
 namespace WebCore {
 
+class CachedImage;
 class Document;
 class DOMRect;
 class DOMRectList;
@@ -49,6 +54,24 @@ public:
     virtual ~DocumentMarkerFrame() = default;
     virtual bool isSubframe() const = 0;
     virtual IntRect clipRect() const = 0;
+};
+
+// P0b (H1): results of the form-control queries below.
+struct SliderThumbPosition {
+    LayoutUnit trackLength;
+    LayoutUnit position;
+    bool isVertical { false };
+    bool isInlineFlipped { false };
+};
+
+struct SpinButtonPointerHit {
+    bool isInsideBorderBox { false };
+    bool isUpPart { false }; // the half of the button that increments, under the theme's InnerSpinButtonLayout
+};
+
+struct SoftLineBreakPosition {
+    RefPtr<Node> node;
+    unsigned offset { 0 };
 };
 
 // G3 D9: geometry, hit testing and scrolling that dom/html read from the render tree today. Each operation
@@ -139,6 +162,65 @@ public:
     virtual MouseEventRelativeLocation mouseEventRelativeLocation(Node& target, const DoublePoint& absoluteLocation, float documentToAbsoluteScaleFactor, const MouseEventRelativeLocation& defaults) = 0;
     virtual FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) = 0;
     virtual FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) = 0;
+
+    // P0b (H3), bodies of the HTMLImageElement, HTMLAreaElement, HTMLTableCellElement, HTMLElement and ImageDocument
+    // members that read the render tree. With no render layer: no box (nullopt), zero sizes, no cell, no view.
+    // HTMLImageElement::width/height: the content box of the element's RenderBox in CSS pixels
+    // (Style::adjustLayoutUnitForAbsoluteZoom of contentBoxRect, rounded); nullopt without a RenderBox.
+    virtual std::optional<IntSize> contentBoxSizeAdjustedForZoom(const Element&) = 0;
+    // HTMLImageElement::autoSizesLayoutWidth: RenderBox::contentBoxWidth(); nullopt without a RenderBox.
+    virtual std::optional<float> contentBoxWidth(const Element&) = 0;
+    // HTMLImageElement::naturalWidth/naturalHeight and ImageDocument::imageSize: CachedImage::imageSizeForRenderer
+    // (multiplier, used size) and unclampedImageSizeForRenderer (multiplier 1, intrinsic size, density) with the
+    // element's renderer (null without one). They take the image the caller holds; with no render layer the element has
+    // no renderer, which is what the null implementation passes.
+    virtual LayoutSize imageSizeForElement(const Element&, CachedImage&, float multiplier) = 0;
+    virtual LayoutSize unclampedIntrinsicImageSizeForElement(const Element&, CachedImage&, float density) = 0;
+    // HTMLAreaElement::computePath: the node's RenderElement::absoluteOutlineBounds().size() and style().usedZoom().
+    virtual LayoutSize absoluteOutlineSize(const Node&) = 0;
+    virtual float usedZoom(const Node&) = 0;
+    // HTMLTableCellElement::cellAbove: the element of RenderTable::cellAbove for the element's RenderTableCell;
+    // null if the element has no RenderTableCell or there is no cell above.
+    virtual Element* tableCellAbove(const Element&) = 0;
+    // HTMLElement::shouldExtendSelectionToTargetNode: whether both nodes share their nearest out-of-flow positioned
+    // ancestor (true if either has no renderer).
+    virtual bool haveSameOutOfFlowAncestor(const Node& anchor, const Node& target) = 0;
+    // ImageDocument: the document's view (LocalFrameViewBase::visibleSize, setScrollPosition); nullopt and no effect
+    // without a view.
+    virtual std::optional<IntSize> visibleViewSize(Document&) = 0;
+    virtual void setViewScrollPosition(Document&, const IntPoint&) = 0;
+    // P0b (H1): the layout-dependent bodies of the input elements and text controls. Each is the code the DOM member ran
+    // against its renderer, moved unchanged; the DOM member keeps its own guards, layout updates and DOM work around it.
+    // Without a render layer there is no renderer: the null implementation answers as a node without one.
+    // Document::frameView()->rootFrameID(); nullopt without a view.
+    virtual std::optional<FrameIdentifier> rootFrameID(const Document&) = 0;
+    // RenderObject::absoluteBoundingBoxRect() of the element's renderer (no transforms); empty without a renderer.
+    virtual IntRect absoluteBoundingBoxRect(const Element&) = 0;
+    // Style::adjustForAbsoluteZoom(downcast<RenderBox>(renderer).contentBox{Width,Height}(), renderer); nullopt without a renderer.
+    virtual std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) = 0;
+    virtual std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) = 0;
+    // SliderThumbElement::setPositionFromPoint up to the unclamped track position, relative to the input's box. nullopt when the
+    // input, thumb or track has no box renderer.
+    virtual std::optional<SliderThumbPosition> sliderThumbPositionFromPoint(Element& input, Element& thumb, Element& track, const LayoutPoint& absolutePoint) = 0;
+    // SpinButtonElement::defaultEventHandler's pointer test; nullopt when the spin button has no box renderer.
+    virtual std::optional<SpinButtonPointerHit> spinButtonPointerHit(Element& spinButton, const DoublePoint& absoluteLocation) = 0;
+    // The spin button's share of NumberInputType::decorationWidth (border and padding, plus its fixed or percentage width);
+    // 0 without a box renderer.
+    virtual float spinButtonDecorationWidth(Element& spinButton, float inputWidth) = 0;
+    // The renderer part of TextFieldInputType::elementDidBlur: scroll the inner text's layer back to its start. False when the
+    // text field, its inner text or the inner text's layer has no renderer (the caller stops there, as the member did).
+    virtual bool resetTextFieldInnerScrollOnBlur(Element& textField, Element& innerText) = 0;
+    // The soft line breaks of a text control's inner text, in order, as (text node, offset) pairs, by walking its line boxes
+    // (HTMLTextFormControlElement::valueWithHardLineBreaks). nullopt without a renderer or a first line box.
+    virtual std::optional<Vector<SoftLineBreakPosition>> softLineBreakPositions(Element& innerText) = 0;
+    // The text of the first RenderText below a text control's renderer (setInnerTextValue's password-field read for ATSPI);
+    // nullopt when there is none.
+    virtual std::optional<String> renderedTextOfFirstText(Element& textControl) = 0;
+    // renderBox() && renderBox()->borderBoxHeight() (HTMLTextFormControlElement::setSelectionRange).
+    virtual bool hasNonEmptyBorderBoxHeight(const Node&) = 0;
+    // The offset of the containing block of the element's renderer (localToAbsolute() plus its border widths), the correction
+    // ValidationMessage::adjustBubblePosition subtracts; nullopt without a renderer or a containing block.
+    virtual std::optional<FloatSize> containingBlockBorderBoxOrigin(Element&) = 0;
 
 protected:
     ~DocumentLayoutQueries() = default;

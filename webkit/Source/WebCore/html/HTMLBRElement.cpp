@@ -25,9 +25,8 @@
 
 #include "CSSPropertyNames.h"
 #include "CSSValueKeywords.h"
+#include "ElementRendererKind.h"
 #include "HTMLNames.h"
-#include "RenderLineBreak.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -74,12 +73,9 @@ void HTMLBRElement::collectPresentationalHintsForAttribute(const QualifiedName& 
         HTMLElement::collectPresentationalHintsForAttribute(name, value, style);
 }
 
-RenderPtr<RenderElement> HTMLBRElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind HTMLBRElement::rendererKind() const
 {
-    if (RenderElement::isContentDataSupported(style.content()))
-        return RenderElement::createFor(*this, WTF::move(style));
-
-    return createRenderer<RenderLineBreak>(*this, WTF::move(style));
+    return ElementRendererKind::HTMLBRElement;
 }
 
 }

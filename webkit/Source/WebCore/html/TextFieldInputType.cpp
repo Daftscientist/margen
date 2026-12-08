@@ -35,10 +35,15 @@
 #include "BeforeTextInsertedEvent.h"
 #include "CSSSelector.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
+#include "RendererHandle.h"
 #include "DOMFormData.h"
 #include "DocumentEditing.h"
 #include "DocumentEventLoop.h"
 #include "DocumentUIClient.h"
+#include "FormControlTheme.h"
 #include "ElementRareData.h"
 #include "EventLoop.h"
 #include "EventNames.h"
@@ -48,16 +53,10 @@
 #include "HTMLOptionElement.h"
 #include "HTMLParserIdioms.h"
 #include "KeyboardEvent.h"
-#include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
 #include "NodeRenderStyle.h"
 #include "PlatformKeyboardEvent.h"
-#include "PlatformRenderTheme.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderLayer.h"
-#include "RenderLayerScrollableArea.h"
-#include "RenderTextControlSingleLine.h"
-#include "RenderTheme.h"
+#include "StyleChangeInvalidation.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
 #include "ShadowRoot.h"
@@ -251,30 +250,14 @@ void TextFieldInputType::forwardEvent(Event& event)
 void TextFieldInputType::elementDidBlur()
 {
     ASSERT(element());
-    CheckedPtr renderer = element()->renderer();
-    if (!renderer)
+    Ref element = *this->element();
+    if (!element->rendererHandle())
         return;
 
-    CheckedPtr innerTextRenderer = innerTextElement()->renderer();
-    if (!innerTextRenderer)
+    // Scrolls the inner text back to its start (the end for an inline-flipped writing mode); false when the text field, its
+    // inner text or the inner text's layer has no renderer.
+    if (!DOMLayerRegistry::render().layoutQueries(element->document()).resetTextFieldInnerScrollOnBlur(element.get(), *innerTextElement()))
         return;
-
-    CheckedPtr innerLayer = innerTextRenderer->layer();
-    if (!innerLayer)
-        return;
-
-    CheckedPtr innerLayerScrollable = innerLayer->ensureLayerScrollableArea();
-
-    auto writingMode = downcast<RenderTextControlSingleLine>(*renderer).style().writingMode();
-    int xOffset = 0;
-    int yOffset = 0;
-    if (writingMode.isInlineFlipped()) {
-        if (writingMode.isHorizontal())
-            xOffset = innerLayerScrollable->scrollWidth();
-        else
-            yOffset = innerLayerScrollable->scrollHeight();
-    }
-    innerLayerScrollable->scrollToOffset(ScrollOffset(xOffset, yOffset));
 
     closeSuggestions();
 }
@@ -302,23 +285,16 @@ bool TextFieldInputType::shouldSubmitImplicitly(Event& event)
         || InputType::shouldSubmitImplicitly(event);
 }
 
-RenderPtr<RenderElement> TextFieldInputType::createInputRenderer(Style::ComputedStyle&& style)
-{
-    ASSERT(element());
-    // FIXME: https://github.com/llvm/llvm-project/pull/142471 Moving style is not unsafe.
-    SUPPRESS_UNCOUNTED_ARG return createRenderer<RenderTextControlSingleLine>(RenderObject::Type::TextControlSingleLine, *protect(element()), WTF::move(style));
-}
-
 bool TextFieldInputType::shouldHaveSpinButton() const
 {
     ASSERT(element());
-    return RenderTheme::singleton().shouldHaveSpinButton(*protect(element()));
+    return DOMLayerRegistry::render().formControlTheme().shouldHaveSpinButton(*protect(element()));
 }
 
 bool TextFieldInputType::shouldHaveCapsLockIndicator() const
 {
     ASSERT(element());
-    return RenderTheme::singleton().shouldHaveCapsLockIndicator(*protect(element()));
+    return DOMLayerRegistry::render().formControlTheme().shouldHaveCapsLockIndicator(*protect(element()));
 }
 
 void TextFieldInputType::createShadowSubtree()
@@ -931,10 +907,7 @@ void TextFieldInputType::dataListButtonElementWasClicked()
 
 IntRect TextFieldInputType::elementRectInRootViewCoordinates() const
 {
-    if (!element()->renderer())
-        return IntRect();
-    Ref element = *this->element();
-    return protect(element->document().frameView())->contentsToRootView(protect(element->renderer())->absoluteBoundingBoxRect());
+    return element()->boundingBoxInRootViewCoordinates();
 }
 
 std::optional<FrameIdentifier> TextFieldInputType::rootFrameID() const
@@ -942,10 +915,7 @@ std::optional<FrameIdentifier> TextFieldInputType::rootFrameID() const
     RefPtr element = this->element();
     if (!element)
         return std::nullopt;
-    RefPtr view = element->document().frameView();
-    if (!view)
-        return std::nullopt;
-    return view->rootFrameID();
+    return DOMLayerRegistry::render().layoutQueries(element->document()).rootFrameID(element->document());
 }
 
 Vector<DataListSuggestion> TextFieldInputType::suggestions()
@@ -998,14 +968,14 @@ void TextFieldInputType::didCloseSuggestions()
     if (RefPtr suggestionPicker = std::exchange(m_suggestionPicker, nullptr))
         suggestionPicker->detach();
     setPopupIsVisible(false);
-    if (CheckedPtr renderer = element()->renderer())
+    if (auto* renderer = element()->rendererHandle())
         renderer->repaint();
 }
 
 void TextFieldInputType::displaySuggestions(DataListSuggestionActivationType type)
 {
     Ref element = *this->element();
-    if (element->isDisabledFormControl() || !element->renderer())
+    if (element->isDisabledFormControl() || !element->rendererHandle())
         return;
 
     if (!UserGestureIndicator::processingUserGesture() && !(type == DataListSuggestionActivationType::TextChanged || type == DataListSuggestionActivationType::DataListMayHaveChanged))
@@ -1033,7 +1003,7 @@ void TextFieldInputType::setPopupIsVisible(bool visible)
 {
     if (m_popupIsVisible == visible || !element())
         return;
-    Style::PseudoClassChangeInvalidation styleInvalidation(*protect(element()), CSSSelector::PseudoClass::Open, visible);
+    PseudoClassChangeInvalidation styleInvalidation(*protect(element()), CSSSelector::PseudoClass::Open, visible);
     m_popupIsVisible = visible;
 }
 

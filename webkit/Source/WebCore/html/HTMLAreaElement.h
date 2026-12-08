@@ -43,9 +43,9 @@ public:
 
     bool mapMouseEvent(LayoutPoint location, const LayoutSize&, HitTestResult&);
 
-    // FIXME: Use RenderElement& instead of RenderObject*.
-    WEBCORE_EXPORT LayoutRect computeRect(const RenderObject*) const;
-    Path computePath(const RenderElement&) const;
+    // The node is the one whose renderer positions the area: the image of the map (a map element's own renderer for accessibility).
+    WEBCORE_EXPORT LayoutRect computeRect(const Node*) const;
+    Path computePath(const Node&) const;
     Path computePathForFocusRing(const LayoutSize& elementSize) const;
 
     // The parent map's image.
