@@ -157,6 +157,18 @@
 #include <wtf/text/StringToIntegerConversion.h>
 #include "HTMLInputElement.h"
 #include "HTMLTextAreaElement.h"
+#include "BeforeTextInsertedEvent.h"
+#include "EditingStyle.h"
+#include "FragmentDirectiveRangeFinder.h"
+#include "FragmentDirectiveUtilities.h"
+#include "HTMLDivElement.h"
+#include "Modules/highlight/Highlight.h"
+#include "Modules/highlight/HighlightRegistry.h"
+#include "ImageOverlay.h"
+#include "SelectionRestorationMode.h"
+#include "StaticRange.h"
+#include "RenderedDocumentMarker.h"
+#include "WritingDirection.h"
 #include "InlineIteratorLineBox.h"
 #include "NodeTraversal.h"
 #include "RenderBlockFlow.h"
@@ -2261,8 +2273,8 @@ static void checkEditingLayer(Margen::Engine& engine)
     };
     auto& layout = DOMLayerRegistry::render().editingLayout();
 
-    // The layer is the render layer's, not the null one: the same object answers for every document.
-    CHECK(&layout == &DOMLayerRegistry::render().editingLayout());
+    // The layer is the render layer's, not the null one (the next checks fail against the null layer too).
+    CHECK(&layout != &nullEditingLayoutQueries());
     CHECK(layout.rendererKinds(element("li")).contains(EditingRendererKind::ListItem));
 
     // rendererKinds mirrors the renderer predicates the DOM half read before the split, for every node.
@@ -2472,7 +2484,190 @@ static void checkEditingLayer(Margen::Engine& engine)
         auto hiddenRange = makeRangeSelectingNodeContents(element("hidden"));
         CHECK(none.characterCount(hiddenRange, { }) == 4 && layout.characterCount(hiddenRange, { }) == 0);
     }
-    std::puts("G3 ED plumbing PASS: renderer kinds, position readers, selection validation, range expansion, rendered text, caret offsets");
+    // The caller handoffs: every DOM-half caller of the layer, with an observable result whose expectation comes from the
+    // document and not from the layer.
+    {
+        auto& d1 = element("d1");
+        auto& d1Text = firstText(d1);
+        auto& boldText = firstText(element("bold"));
+
+        // Element::updateFocusAppearance: the caret of a root editable element is the canonical position of its first position
+        // (the first position is before the text; the caret sits in it).
+        CHECK(document->editing().selection().isNone());
+        CHECK(firstPositionInOrBeforeNode(&d1) != Position(&d1Text, 0));
+        d1.updateFocusAppearance(SelectionRestorationMode::PlaceCaretAtStart, SelectionRevealMode::DoNotReveal);
+        {
+            auto& selection = document->editing().selection();
+            CHECK(selection.isCaret() && selection.rootEditableElement() == &d1);
+            CHECK(selection.start().containerNode() == &d1Text && selection.start().computeOffsetInContainerNode() == 0);
+        }
+
+        // Document::updateHighlightPositions: a highlight range gets the canonical positions of its endpoints (null before).
+        auto& highlights = document->fragmentHighlightRegistry();
+        highlights.addAnnotationHighlightWithRange(StaticRange::create(SimpleRange { { p1Text, 1 }, { p1Text, 4 } }));
+        RefPtr<HighlightRange> highlightRange;
+        for (auto& highlight : highlights.map()) {
+            for (auto& candidate : highlight.value->highlightRanges())
+                highlightRange = candidate.ptr();
+        }
+        CHECK(highlightRange && highlightRange->startPosition().isNull() && highlightRange->endPosition().isNull());
+        document->updateHighlightPositions();
+        CHECK(highlightRange->startPosition().containerNode() == &p1Text && highlightRange->startPosition().computeOffsetInContainerNode() == 1);
+        CHECK(highlightRange->endPosition().containerNode() == &p1Text && highlightRange->endPosition().computeOffsetInContainerNode() == 4);
+
+        // ImageOverlay::characterRange: the selection's characters counted from the start of the overlay, as rendered
+        // (the two collapsed spaces are one character): "alpha beta " is 11 characters before "gamma".
+        {
+            Ref host = HTMLDivElement::create(*document);
+            Ref overlay = HTMLDivElement::create(*document);
+            overlay->setIdAttribute("image-overlay"_s);
+            Ref overlayText = document->createTextNode("alpha  beta gamma"_s);
+            CHECK(!overlay->appendChild(overlayText).hasException());
+            CHECK(!host->ensureUserAgentShadowRoot().appendChild(overlay).hasException());
+            CHECK(!document->bodyOrFrameset()->appendChild(host).hasException());
+            page->layout();
+            CHECK(ImageOverlay::hasOverlay(host));
+            VisibleSelection inOverlay(Position(overlayText.ptr(), 12), Position(overlayText.ptr(), 17));
+            CHECK(inOverlay.isRange());
+            auto characters = ImageOverlay::characterRange(inOverlay);
+            CHECK(characters);
+            CHECK((*characters == CharacterRange { 11, 5 }));
+            CHECK(!ImageOverlay::characterRange(VisibleSelection(Position(&p1Text, 1), Position(&p1Text, 4))));
+        }
+
+        // DocumentMarkerController: a marker over a range lands on the rendered text runs only ("second", <br>, "third"; not the
+        // display:none text).
+        {
+            auto& p2Text1 = firstText(element("p2"));
+            auto* p2Text2 = dynamicDowncast<Text>(p2Text1.nextSibling() ? p2Text1.nextSibling()->nextSibling() : nullptr);
+            CHECK(p2Text2);
+            auto& hiddenText = firstText(element("hidden"));
+            CHECK(document->markers().addMarker(makeRangeSelectingNodeContents(*document->bodyOrFrameset()), DocumentMarkerType::TextMatch));
+            auto first = document->markers().markersFor(p2Text1);
+            auto second = document->markers().markersFor(*p2Text2);
+            CHECK(first.size() == 1 && first[0]->startOffset() == 0 && first[0]->endOffset() == 6);
+            CHECK(second.size() == 1 && second[0]->startOffset() == 0 && second[0]->endOffset() == 5);
+            CHECK(document->markers().markersFor(hiddenText).isEmpty());
+            document->markers().removeMarkers(DocumentMarkerType::TextMatch);
+        }
+
+        // FragmentDirectiveRangeFinder: the text directive finds "world" in the rendered text, where the collapsed double space
+        // sits in front of it, and not "gone" (display:none).
+        {
+            auto found = FragmentDirectiveRangeFinder::findRangeFromTextDirective({ { }, "world"_s, { }, { } }, *document);
+            CHECK(found && found->start.container.ptr() == &p1Text && found->start.offset == 7 && found->end.container.ptr() == &p1Text && found->end.offset == 12);
+            CHECK(!FragmentDirectiveRangeFinder::findRangeFromTextDirective({ { }, "gone"_s, { }, { } }, *document));
+            // Rendered text collapses the double space: "Hello world" is found (data has two spaces, so only the layer finds it).
+            auto collapsed = FragmentDirectiveRangeFinder::findRangeFromTextDirective({ { }, "Hello world"_s, { }, { } }, *document);
+            CHECK(collapsed && collapsed->start.container.ptr() == &p1Text && collapsed->start.offset == 0 && collapsed->end.container.ptr() == &p1Text && collapsed->end.offset == 12);
+        }
+
+        // HTMLTextAreaElement maxlength: the inserted text is truncated by what the selection replaces, which is counted in rendered
+        // characters ("cdef" of "abcdefgh" is selected: room for 10 - (8 - 4) = 6 characters).
+        {
+            auto created = document->createElementForBindings("textarea"_s);
+            CHECK(!created.hasException());
+            Ref<Element> textareaElement = created.releaseReturnValue();
+            auto* textarea = dynamicDowncast<HTMLTextAreaElement>(textareaElement.ptr());
+            CHECK(textarea);
+            textarea->setAttributeWithoutSynchronization(HTMLNames::maxlengthAttr, "10"_s);
+            textarea->setValue("abcdefgh"_s);
+            CHECK(!document->bodyOrFrameset()->appendChild(*textarea).hasException());
+            page->layout();
+            document->setFocusedElement(textarea);
+            textarea->setSelectionRange(2, 6);
+            CHECK(document->editing().selection().toNormalizedRange());
+            auto event = BeforeTextInsertedEvent::create("XXXXXXXX"_s);
+            textarea->dispatchEvent(event);
+            CHECK(event->text() == "XXXXXX"_s);
+            // Without a selection nothing is replaced: room for 2.
+            document->setFocusedElement(nullptr);
+            auto second = BeforeTextInsertedEvent::create("XXXXXXXX"_s);
+            textarea->dispatchEvent(second);
+            CHECK(second->text() == "XX"_s);
+        }
+
+        // EditingStyle::styleAtSelectionStart: the style where the selection starts (bold in <b>, not bold after it), and for a
+        // range that starts at the end of a text node, the style of the text it continues into.
+        auto& bold = element("bold");
+        auto& nowText = *dynamicDowncast<Text>(bold.nextSibling());
+        auto& editText = firstText(d1);
+        {
+            auto inBold = EditingStyle::styleAtSelectionStart(VisibleSelection(Position(&boldText, 1)));
+            CHECK(inBold && inBold->hasStyle(CSSPropertyFontWeight, "bold"_s));
+            auto afterBold = EditingStyle::styleAtSelectionStart(VisibleSelection(Position(&nowText, 2)));
+            CHECK(afterBold && !afterBold->hasStyle(CSSPropertyFontWeight, "bold"_s));
+            auto endOfPlain = EditingStyle::styleAtSelectionStart(VisibleSelection(Position(&editText, editText.length()), Position(&nowText, 2)));
+            CHECK(endOfPlain && endOfPlain->hasStyle(CSSPropertyFontWeight, "bold"_s));
+            // The two position operations behind it, against the free functions they forward to.
+            VisibleSelection continued(Position(&editText, editText.length()), Position(&nowText, 2));
+            CHECK(layout.adjustedSelectionStartForStyleComputation(continued) == adjustedSelectionStartForStyleComputation(continued));
+            CHECK(layout.nextVisuallyDistinctCandidate(Position(&editText, editText.length())) == nextVisuallyDistinctCandidate(Position(&editText, editText.length())));
+            CHECK(layout.nextVisuallyDistinctCandidate(Position(&editText, editText.length())).containerNode() == &boldText);
+        }
+
+        // A range that starts at the end of a paragraph takes the style of the next one (p2 is bold for this check only).
+        {
+            auto& p2 = element("p2");
+            auto& p2First = firstText(p2);
+            p2.setAttributeWithoutSynchronization(HTMLNames::styleAttr, "font-weight: bold"_s);
+            page->layout();
+            VisibleSelection acrossParagraphs(Position(&p1Text, p1Text.length()), Position(&p2First, 3));
+            CHECK(acrossParagraphs.isRange() && acrossParagraphs.start().containerNode() == &p1Text);
+            auto adjusted = layout.adjustedSelectionStartForStyleComputation(acrossParagraphs);
+            CHECK(adjusted.containerNode() == &p2First && adjusted.computeOffsetInContainerNode() == 0);
+            auto next = layout.nextVisuallyDistinctCandidate(Position(&p1Text, p1Text.length()));
+            CHECK(next.containerNode() == &p2First && next.computeOffsetInContainerNode() == 0);
+            auto style = EditingStyle::styleAtSelectionStart(acrossParagraphs);
+            CHECK(style && style->hasStyle(CSSPropertyFontWeight, "bold"_s));
+            auto before = EditingStyle::styleAtSelectionStart(VisibleSelection(Position(&p1Text, 2)));
+            CHECK(before && !before->hasStyle(CSSPropertyFontWeight, "bold"_s));
+            p2.removeAttribute(HTMLNames::styleAttr);
+            page->layout();
+        }
+
+        // EditingStyle::textDirectionForSelection: a caret in an embedded run takes its direction; a caret elsewhere is natural.
+        {
+            bold.setAttributeWithoutSynchronization(HTMLNames::dirAttr, "rtl"_s);
+            page->layout();
+            bool nested = true;
+            CHECK(EditingStyle::textDirectionForSelection(VisibleSelection(Position(&boldText, 1)), nullptr, nested) == WritingDirection::RightToLeft);
+            CHECK(!nested);
+            nested = true;
+            CHECK(EditingStyle::textDirectionForSelection(VisibleSelection(Position(&nowText, 2)), nullptr, nested) == WritingDirection::Natural);
+            CHECK(!nested);
+            // A range inside the embedding takes its direction; one that leaves it (its end outside) does not.
+            nested = true;
+            CHECK(EditingStyle::textDirectionForSelection(VisibleSelection(Position(&boldText, 0), Position(&boldText, 2)), nullptr, nested) == WritingDirection::RightToLeft);
+            CHECK(!nested);
+            nested = true;
+            CHECK(EditingStyle::textDirectionForSelection(VisibleSelection(Position(&boldText, 0), Position(&nowText, 2)), nullptr, nested) == WritingDirection::Natural);
+            nested = false;
+            CHECK(EditingStyle::textDirectionForSelection(VisibleSelection { }, nullptr, nested) == WritingDirection::Natural);
+            CHECK(nested);
+            bold.removeAttribute(HTMLNames::dirAttr);
+            page->layout();
+        }
+
+        // HTMLTextFormControlElement: index and VisiblePosition convert into each other (a text control moved above render).
+        {
+            auto inputCreated = document->createElementForBindings("input"_s);
+            CHECK(!inputCreated.hasException());
+            Ref<Element> inputElement = inputCreated.releaseReturnValue();
+            auto* input = dynamicDowncast<HTMLInputElement>(inputElement.ptr());
+            CHECK(input);
+            input->setValue("hello"_s);
+            CHECK(!document->bodyOrFrameset()->appendChild(*input).hasException());
+            page->layout();
+            for (int index = 0; index <= 5; ++index) {
+                auto position = input->visiblePositionForIndex(index);
+                CHECK(position.isNotNull());
+                CHECK(input->indexForVisiblePosition(position) == index);
+            }
+            CHECK(input->indexForVisiblePosition(VisiblePosition(Position(&p1Text, 1))) == 0);
+        }
+    }
+    std::puts("G3 ED plumbing PASS: renderer kinds, position readers, selection validation, range expansion, rendered text, caret offsets, no-layout contract, caller handoffs");
 }
 
 int main()
