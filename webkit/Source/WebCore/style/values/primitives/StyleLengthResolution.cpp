@@ -37,8 +37,6 @@
 #include "FontCascadeDescription.h"
 #include "FontMetrics.h"
 #include "NodeRenderStyle.h"
-#include "RenderObjectDocument.h"
-#include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLineHeight.h"
 #include "StyleResolutionContexts.h"
@@ -104,11 +102,6 @@ static double unzoomFontMetricIfNeeded(double metric, const FontDescription& fon
             return metric / usedZoomFactor;
     }
     return metric;
-}
-
-double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, CSSPropertyID propertyToCompute, const FontCascade* fontCascadeForUnit, CSS::RangeZoomOptions rangeZoomOption, const RenderView* renderView)
-{
-    return computeUnzoomedNonCalcLengthDouble(value, lengthUnit, propertyToCompute, fontCascadeForUnit, rangeZoomOption, renderView ? &renderView->document() : nullptr);
 }
 
 double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, CSSPropertyID propertyToCompute, const FontCascade* fontCascadeForUnit, CSS::RangeZoomOptions rangeZoomOption, const Document* viewportDocument)

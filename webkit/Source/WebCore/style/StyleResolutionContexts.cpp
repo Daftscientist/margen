@@ -40,8 +40,6 @@
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "FloatSize.h"
-#include "RenderObjectDocument.h" // FIXME(G4 P2): the transitional RenderView forms leave with the caller handoff
-#include "RenderView.h"
 #include "AnchorPositionEvaluator.h"
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -369,11 +367,6 @@ CSSToLengthConversionData conversionDataForStyle(const ComputedStyle& style, con
 {
     auto context = adoptRef(*new OwnedStyleResolutionContext(style, rootStyle, parentStyle, viewportDocument, element));
     return CSSToLengthConversionData { context.get(), Ref<const RefCountedCSSResolutionContext> { context.get() }, 1.f, rangeZoomOption };
-}
-
-CSSToLengthConversionData conversionDataForStyle(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView, const Element* element, CSS::RangeZoomOptions rangeZoomOption)
-{
-    return conversionDataForStyle(style, rootStyle, parentStyle, renderView ? &renderView->document() : nullptr, element, rangeZoomOption);
 }
 
 std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element& element)

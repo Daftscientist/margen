@@ -49,7 +49,6 @@ namespace WebCore {
 class Document;
 class Element;
 class FontCascade;
-class RenderView;
 class WeakPtrImplWithEventTargetData;
 namespace Style {
 class BuilderState;
@@ -231,8 +230,6 @@ private:
 // construction path; the viewport and container facts are read lazily from the QueryFactsServices, and the viewport
 // document (nullptr: no render view, so viewport units resolve as they did without one) is held weakly.
 CSSToLengthConversionData conversionDataForStyle(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const Document* viewportDocument, const Element* = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
-// FIXME(G4 P2, removed by the caller handoff): the transitional render view form of the above.
-CSSToLengthConversionData conversionDataForStyle(const ComputedStyle&, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView*, const Element* = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
 std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element&);
 std::optional<CSSToLengthConversionData> tryCreateConversionDataForNonStyleBuildingResolution(Element*);
 CSSToLengthConversionData conversionDataForLetterSpacing(BuilderState&);

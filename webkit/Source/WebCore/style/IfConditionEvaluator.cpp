@@ -34,7 +34,6 @@
 #include "Document.h"
 #include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
-#include "RenderElement.h" // FIXME(G4 P2): leaves with the FeatureEvaluationContext renderer field
 #include "StyleBuilder.h"
 #include "StyleCustomProperty.h"
 
