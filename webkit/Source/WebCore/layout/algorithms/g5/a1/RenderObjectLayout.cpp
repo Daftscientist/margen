@@ -39,6 +39,7 @@
 #endif
 #include "RenderObject.h"
 #include "RenderObjectInlines.h"
+#include <WebCore/RenderObjectStageClients.h>
 #include <WebCore/RenderObjectStageState.h>
 #include "RenderView.h"
 #include "VisibleUnits.h"
@@ -59,6 +60,9 @@ public:
 private:
     void clear()
     {
+        // Keep the renderer-side read cache coherent with the association.
+        if (auto* renderer = m_renderer.get(); renderer && m_box && renderer->m_stageState->layoutBox == m_box.get())
+            renderer->m_stageState->layoutBox = nullptr;
         if (m_box) {
             ASSERT(m_box->rendererForIntegration() == m_renderer.get());
             m_box->setRendererForIntegration(nullptr);
@@ -70,20 +74,12 @@ private:
     SingleThreadWeakPtr<RenderObject> m_renderer;
     CheckedPtr<Layout::Box> m_box;
 };
-Layout::Box* RenderObject::layoutBox()
-{
-    auto* attachment = static_cast<RenderObjectLayoutAttachment*>(m_stageState->layoutAttachment.get());
-    return attachment ? attachment->box() : nullptr;
-}
-const Layout::Box* RenderObject::layoutBox() const
-{
-    return const_cast<RenderObject*>(this)->layoutBox();
-}
 void RenderObject::setLayoutBox(Layout::Box& box)
 {
     clearLayoutBox();
     Ref<LayoutAttachment> attachment = adoptRef(*new RenderObjectLayoutAttachment(*this, box));
     m_stageState->layoutAttachment = attachment.copyRef();
+    m_stageState->layoutBox = &box;
     auto* services = renderStageServices(*this);
     RELEASE_ASSERT_WITH_MESSAGE(services, "Layout box requires an attached layout service");
     RELEASE_ASSERT(services->attachLayout(*this, WTF::move(attachment)) == RenderStageStatus::Ok);

@@ -102,6 +102,7 @@
 #include <wtf/WeakRandomNumber.h>
 #include <wtf/text/TextStream.h>
 
+#include <WebCore/RenderObjectStageClients.h>
 #include <WebCore/RenderObjectStageState.h>
 
 namespace WebCore {

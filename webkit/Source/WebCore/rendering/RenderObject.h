@@ -31,6 +31,7 @@
 #include <WebCore/Position.h>
 #include <WebCore/RendererHandle.h>
 #include <WebCore/RenderObjectEnums.h>
+#include <WebCore/RenderObjectStageState.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/RepaintRectCalculation.h>
 #include <memory>
@@ -71,7 +72,7 @@ class Path;
 class Position;
 class PositionWithAffinity;
 class ReferencedSVGResources;
-struct RenderObjectStageState;
+class RenderObjectLayoutAttachment;
 class RenderObjectLayoutClient;
 class RenderObjectPaintClient;
 class IntegratedRenderObjectLayout;
@@ -414,11 +415,13 @@ public:
     virtual ~RenderObject();
 
     Type type() const { return m_type; }
-    // Compatibility accessors are defined only by boxlayout.
-    Layout::Box* layoutBox();
-    const Layout::Box* layoutBox() const;
-    void NODELETE setLayoutBox(Layout::Box&);
-    void NODELETE clearLayoutBox();
+    // The box association is created and released only by boxlayout (setLayoutBox,
+    // clearLayoutBox). The read is inline: renderer -> stage state -> cached box.
+    Layout::Box* layoutBox() { return m_stageState->layoutBox; }
+    const Layout::Box* layoutBox() const { return m_stageState->layoutBox; }
+    void setLayoutBox(Layout::Box&);
+    // Releases the attachment (and its detach hook) and may run boxlayout code.
+    void clearLayoutBox();
 
     WEBCORE_EXPORT RenderTheme& theme() const;
 
@@ -1227,6 +1230,7 @@ private:
     static SelectionEndpointDirections computeSelectionEndpointDirections(const SimpleRange&);
     static void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections, const SimpleRange&, Vector<SelectionGeometry>&);
     friend class IntegratedRenderObjectLayout;
+    friend class RenderObjectLayoutAttachment;
     friend class IntegratedRenderObjectPaint;
     RenderObjectLayoutClient& objectLayoutClient() const;
     RenderObjectLayoutClient* objectLayoutClientIfAvailable() const;

@@ -57,6 +57,7 @@
 #include "RenderMultiColumnSpannerPlaceholder.h"
 #include "RenderObjectInlines.h"
 #include "RenderStageServices.h"
+#include <WebCore/RenderObjectStageClients.h>
 #include <WebCore/RenderObjectStageState.h>
 #include "RenderScrollbarPart.h"
 #include "RenderTextFragment.h"
@@ -127,6 +128,12 @@ void RenderObjectDeleter::operator() (RenderObject* renderer) const
     renderer->destroy();
 }
 
+void RenderObjectStageState::bind(RenderStageServices& services)
+{
+    layout.emplace(services.family<RenderObjectLayoutClient>());
+    paint.emplace(services.family<RenderObjectPaintClient>());
+}
+
 RenderObject::RenderObject(Type type, Node& node, OptionSet<TypeFlag> typeFlags, TypeSpecificFlags typeSpecificFlags)
     : CanMakeSingleThreadWeakPtr<RenderObject>()
 #if ASSERT_ENABLED
@@ -194,6 +201,7 @@ void RenderObject::clearLayoutBox()
     // unregistered (detachRenderer invalidates lookup before its callbacks).
     // The service registry then still holds the attachment, so the attachment
     // must release its box now, before the box is gone; willDetach is idempotent.
+    m_stageState->layoutBox = nullptr;
     auto attachment = std::exchange(m_stageState->layoutAttachment, nullptr);
     if (auto* services = renderStageServices(*this))
         services->detachLayout(*this);
