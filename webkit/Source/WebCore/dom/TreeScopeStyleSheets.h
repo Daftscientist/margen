@@ -2,8 +2,11 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include <WebCore/StyleValidity.h>
 #include <wtf/AbstractCanMakeCheckedPtr.h>
 #include <wtf/Forward.h>
+#include <wtf/RefCounted.h>
+#include <wtf/RefPtr.h>
 
 namespace WebCore {
 
@@ -12,6 +15,26 @@ class Element;
 class Node;
 class ProcessingInstruction;
 class StyleRuleKeyframes;
+class TreeScopeStyleSheets;
+
+// G3 D3 (P0b): the weak reference to a stylesheet collection. InlineStyleSheetOwner held a WeakPtr<Style::Scope> because the
+// owner can outlive the scope; a data-free interface cannot be CanMakeWeakPtr (Style::Scope already is, for itself, and two
+// WeakValueType bases make WeakPtr<Style::Scope> ambiguous), so the collection owns this handle and clears it in its
+// destructor, which is exactly when Style::Scope's own weak pointers were cleared.
+class TreeScopeStyleSheetsHandle final : public RefCounted<TreeScopeStyleSheetsHandle> {
+public:
+    static Ref<TreeScopeStyleSheetsHandle> create(TreeScopeStyleSheets& sheets) { return adoptRef(*new TreeScopeStyleSheetsHandle(sheets)); }
+
+    TreeScopeStyleSheets* get() const { return m_sheets; }
+    void clear() { m_sheets = nullptr; }
+
+private:
+    explicit TreeScopeStyleSheetsHandle(TreeScopeStyleSheets& sheets)
+        : m_sheets(&sheets)
+    { }
+
+    TreeScopeStyleSheets* m_sheets;
+};
 
 // G3 D7: the stylesheet-collection operations that dom, html, xml and svg call today on a Style::Scope
 // (the document's or a shadow root's). Style::Scope derives from it (IS) and keeps its bodies; signatures are
@@ -36,6 +59,9 @@ public:
 
     virtual bool usesStyleBasedEditability() const = 0;
     virtual bool usesHasPseudoClass() const = 0;
+    // P0b (D3): StyledElement::dirtyStyleAttribute/invalidateStyleAttribute ask the element's scope (through its resolver,
+    // created on first use as Element::styleResolver() did) which selectors target the style attribute.
+    virtual Style::SelectorsForStyleAttribute selectorsForStyleAttribute() = 0;
 
     virtual void didChangeActiveStyleSheetCandidates() = 0;
     virtual void didChangeStyleSheetContents() = 0;
@@ -45,6 +71,9 @@ public:
     virtual bool hasPendingUpdate() const = 0;
     virtual void flushPendingUpdate() = 0;
     virtual void clearResolver() = 0;
+
+    // Null (never a dangling pointer) once this collection is destroyed.
+    virtual Ref<TreeScopeStyleSheetsHandle> handle() = 0;
 };
 
 // The operations that only the document's scope (Style::DocumentScope) has, as Document calls them today.

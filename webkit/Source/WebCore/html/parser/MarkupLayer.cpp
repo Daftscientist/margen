@@ -170,6 +170,12 @@ bool MarkupLayer::isOnStackOfOpenElements(const Document& document, Element& ele
     return parser && parser->isOnStackOfOpenElements(element);
 }
 
+// ProcessingInstruction::checkStyleSheet: the XML parser's parseAttributes, unchanged.
+std::optional<HashMap<String, String>> MarkupLayer::parseProcessingInstructionAttributes(ResourceRequester& resourceRequester, const String& data)
+{
+    return parseAttributes(resourceRequester, data);
+}
+
 // Called by registerEngineDOMLayers() (page/EngineDOMLayers.cpp); replaces the no-op of DOMLayerRegistry.cpp.
 void registerMarkupLayer()
 {

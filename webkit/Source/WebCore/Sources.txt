@@ -243,8 +243,9 @@ style/query/MediaQueryMatcher.cpp @cost:3
 css/MediaQueryParserContext.cpp
 css/MutableStyleProperties.cpp
 dom/cssom/PropertySetCSSDescriptors.cpp
-style/selectors/SelectorChecker.cpp @cost:6
-style/selectors/SelectorFilter.cpp
+dom/selectors/SelectorChecker.cpp @cost:6
+dom/selectors/SelectorFilter.cpp
+dom/selectors/SelectorMatchSupport.cpp @no-unify
 css/ShorthandSerializer.cpp
 dom/cssom/StyleAttributeMutationScope.cpp
 dom/cssom/StyleMedia.cpp
@@ -590,7 +591,6 @@ dom/ExtensionStyleSheets.cpp
 dom/FindRevealAlgorithms.cpp @header:RenderStyleGetters
 dom/FocusEvent.cpp
 dom/FormDataEvent.cpp
-dom/FragmentDirectiveGenerator.cpp
 dom/FragmentDirectiveParser.cpp
 dom/FragmentDirectiveRangeFinder.cpp @header:RenderStyleGetters
 dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
@@ -1171,10 +1171,7 @@ dom/editing/EditingStyle.cpp @header:RenderStyleGetters
 dom/editing/HTMLInterchange.cpp @header:RenderStyleGetters
 dom/editing/ICUSearcher.cpp
 dom/editing/MarkupAccumulator.cpp @cost:5
-dom/editing/TextIterator.cpp @header:RenderStyleGetters
-dom/editing/VisiblePosition.cpp @header:RenderStyleGetters
 dom/editing/VisibleSelection.cpp
-dom/editing/VisibleUnits.cpp @header:RenderStyleGetters
 dom/editing/markup.cpp @header:RenderStyleGetters
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
 dom/SettingsBase.cpp @header:RenderStyleGetters @cost:6
@@ -1764,6 +1761,17 @@ rendering/TextPainter.cpp @header:RenderStyleGetters
 rendering/TransformOperationData.cpp
 rendering/anchors/G4AnchorGeometry.cpp
 rendering/anchors/G4AnchorScrollSnapshots.cpp
+rendering/editing/EditingLayout.cpp @header:RenderStyleGetters
+rendering/editing/FragmentDirectiveGenerator.cpp
+rendering/editing/MarkupVisualAppearance.cpp @header:RenderStyleGetters
+rendering/editing/PositionIteratorLayout.cpp @header:RenderStyleGetters
+rendering/editing/PositionLayout.cpp @header:RenderStyleGetters
+rendering/editing/RenderEditingServices.cpp @no-unify
+rendering/editing/TextControlEditing.cpp
+rendering/editing/TextIterator.cpp @header:RenderStyleGetters
+rendering/editing/VisiblePosition.cpp @header:RenderStyleGetters
+rendering/editing/VisibleSelectionLayout.cpp @header:RenderStyleGetters
+rendering/editing/VisibleUnits.cpp @header:RenderStyleGetters
 rendering/line/LineBreaker.cpp @header:RenderStyleGetters
 rendering/line/LineInfo.cpp @header:RenderStyleGetters
 rendering/line/LineWidth.cpp @header:RenderStyleGetters
@@ -1786,6 +1794,7 @@ style/values/align/StyleContentAlignmentData.cpp
 style/values/align/StyleSelfAlignmentData.cpp
 rendering/svg/RenderSVGBlock.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGContainer.cpp @header:RenderStyleGetters
+rendering/svg/RenderSVGDOMUpdates.cpp @no-unify
 rendering/svg/RenderSVGEllipse.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGForeignObject.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGGradientStop.cpp
@@ -1864,6 +1873,7 @@ rendering/svg/legacy/SVGResourcesCycleSolver.cpp
 rendering/updating/ElementRendererFactory+Element.cpp @no-unify
 rendering/updating/ElementRendererFactory+FormControls.cpp @no-unify
 rendering/updating/ElementRendererFactory+HTML.cpp @no-unify
+rendering/updating/ElementRendererFactory+SVG.cpp @no-unify
 rendering/updating/ElementRendererFactory+Text.cpp @no-unify
 rendering/updating/ElementRendererFactory+TextControls.cpp @no-unify
 rendering/updating/ElementRendererFactory.cpp
@@ -1891,7 +1901,7 @@ style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
 style/ElementRuleCollector.cpp @cost:6
 style/ElementStyleMembers.cpp @no-unify
-style/HasSelectorFilter.cpp
+dom/selectors/HasSelectorFilter.cpp
 style/IdChangeInvalidation.cpp @cost:3
 style/IfConditionEvaluator.cpp
 style/InlineTextBoxStyle.cpp @header:RenderStyleGetters @cost:6
@@ -1941,9 +1951,10 @@ style/StyleResolveForFont.cpp
 style/StyleResolutionContexts.cpp
 style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
+style/StyleSVGDOMServices.cpp @no-unify
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
-style/StyleSheetContentsCache.cpp
+dom/cssom/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp @header:RenderStyleGetters @cost:6
 style/StyleTransformResolver.cpp @cost:4

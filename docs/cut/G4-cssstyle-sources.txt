@@ -14,7 +14,6 @@ style/ContainerQueryEvaluator.cpp
 style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
 style/ElementRuleCollector.cpp
-style/HasSelectorFilter.cpp
 style/IdChangeInvalidation.cpp
 style/IfConditionEvaluator.cpp
 style/InlineTextBoxStyle.cpp
@@ -83,7 +82,6 @@ style/StyleScope.h
 style/StyleScopeIdentifier.h
 style/values/StyleScopeOrdinal.h
 style/StyleScopeRuleSets.cpp
-style/StyleSheetContentsCache.cpp
 style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp
 style/StyleTheme.h
@@ -849,11 +847,6 @@ style/query/MediaQueryMatcher.cpp
 style/query/MediaQueryMatcher.h
 style/query/SizesAttributeParser.cpp
 style/query/SizesAttributeParser.h
-style/selectors/SelectorChecker.cpp
-style/selectors/SelectorChecker.h
-style/selectors/SelectorCheckerTestFunctions.h
-style/selectors/SelectorFilter.cpp
-style/selectors/SelectorFilter.h
 style/values/borders/BorderData.cpp
 style/values/size-adjust/AutosizeStatus.cpp
 

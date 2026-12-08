@@ -21,13 +21,14 @@
 
 #include "config.h"
 #include "SVGForeignObjectElement.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
 
 #include "CSSPropertyNames.h"
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGForeignObject.h"
-#include "LegacyRenderSVGResource.h"
+#include "ElementRendererKind.h"
 #include "NodeName.h"
-#include "RenderSVGForeignObject.h"
 #include "SVGElementInlines.h"
 #include "SVGLengthValue.h"
 #include "SVGNames.h"
@@ -98,12 +99,9 @@ void SVGForeignObjectElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGGraphicsElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGForeignObjectElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGForeignObjectElement::rendererKind() const
 {
-    document().setMayHaveRenderedSVGForeignObjects();
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGForeignObject>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGForeignObject>(*this, WTF::move(style));
+    return ElementRendererKind::SVGForeignObjectElement;
 }
 
 bool SVGForeignObjectElement::childShouldCreateRenderer(const Node& child) const
@@ -128,7 +126,7 @@ bool SVGForeignObjectElement::rendererIsNeeded(const Style::ComputedStyle& style
         return false;
 
     while (ancestor && ancestor->isSVGElement()) {
-        if (ancestor->renderer() && (ancestor->renderer()->isRenderSVGHiddenContainer() || ancestor->renderer()->isLegacyRenderSVGHiddenContainer()))
+        if (DOMLayerRegistry::render().svg().isHiddenContainer(*ancestor))
             return false;
 
         ancestor = ancestor->parentElement();

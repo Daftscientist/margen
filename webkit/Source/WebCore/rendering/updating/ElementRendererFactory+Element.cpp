@@ -8,6 +8,7 @@
 #include "PseudoElement.h"
 #include "PseudoElementUtilitiesInlines.h"
 #include "RenderElement.h"
+#include "RenderSVGDOMUpdates.h"
 #include "RenderTreePosition.h"
 #include "StyleComputedStyle+GettersInlines.h"
 
@@ -59,6 +60,9 @@ void RenderElement::elementStateDidChange(ElementRendererUpdate update)
         establishesTopLayerDidChange();
         return;
     default:
+        // G3 SV2 (P0b): the SVG notifications of ElementRendererUpdate.
+        if (dispatchSVGElementStateDidChange(*this, update))
+            return;
         RenderObject::elementStateDidChange(update);
         return;
     }

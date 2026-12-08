@@ -24,8 +24,6 @@
 #include "config.h"
 #include "StyledElement.h"
 
-#include "AttributeChangeInvalidation.h"
-#include "CSSComputedStyleDeclaration.h"
 #include "CSSImageValue.h"
 #include "CSSMarkup.h"
 #include "CSSParser.h"
@@ -46,15 +44,18 @@
 #include "ElementRareData.h"
 #include "HTMLElement.h"
 #include "HTMLParserIdioms.h"
+#include "ImmutableStyleProperties.h"
 #include "InlineStylePropertyMap.h"
 #include "MutableStyleProperties.h"
 #include "OriginAccessPatterns.h"
-#include "SVGElement.h"
 #include "ScriptableDocumentParser.h"
 #include "Settings.h"
+#include "StylePropertiesInlines.h"
 #include "StylePropertyMap.h"
 #include "StylePropertyShorthand.h"
-#include "StyleResolver.h"
+#include "StyleChangeInvalidation.h"
+#include "TreeScope.h"
+#include "TreeScopeStyleSheets.h"
 #include <wtf/HashFunctions.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -256,7 +257,7 @@ void StyledElement::synchronizeStyleAttributeForSelectorInvalidation()
     if (RefPtr inlineStyle = this->inlineStyle()) {
         elementData()->setStyleAttributeIsDirty(false);
         auto newValue = inlineStyle->asTextAtom(CSS::defaultSerializationContext());
-        Style::AttributeChangeInvalidation styleInvalidation(*this, styleAttr, attributeWithoutSynchronization(styleAttr), newValue);
+        AttributeChangeInvalidation styleInvalidation(*this, styleAttr, attributeWithoutSynchronization(styleAttr), newValue);
         setSynchronizedLazyAttribute(styleAttr, newValue);
     }
 }
@@ -265,7 +266,7 @@ void StyledElement::dirtyStyleAttribute()
 {
     elementData()->setStyleAttributeIsDirty(true);
 
-    if (styleResolver().ruleSets().selectorsForStyleAttribute() != Style::SelectorsForStyleAttribute::None)
+    if (treeScope().styleSheets().selectorsForStyleAttribute() != Style::SelectorsForStyleAttribute::None)
         synchronizeStyleAttributeForSelectorInvalidation();
 }
 
@@ -280,13 +281,12 @@ void StyledElement::invalidateStyleAttribute()
 
     // Inline style invalidation optimization does not work if there are selectors targeting the style attribute
     // as some rule may start or stop matching.
-    auto selectorsForStyleAttribute = styleResolver().ruleSets().selectorsForStyleAttribute();
+    auto selectorsForStyleAttribute = treeScope().styleSheets().selectorsForStyleAttribute();
     auto validity = selectorsForStyleAttribute == Style::SelectorsForStyleAttribute::None ? Style::Validity::InlineStyleInvalid : Style::Validity::ElementInvalid;
 
     Node::invalidateStyle(validity);
 
-    if (auto* svgElement = dynamicDowncast<SVGElement>(*this))
-        svgElement->invalidateInstances();
+    invalidateInstances();
 
     // In the rare case of selectors like "[style] ~ div" we need to synchronize immediately to invalidate.
     if (selectorsForStyleAttribute == Style::SelectorsForStyleAttribute::NonSubjectPosition)

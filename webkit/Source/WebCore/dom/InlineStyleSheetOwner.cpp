@@ -31,7 +31,6 @@
 #include "MediaQueryParserContext.h"
 #include "ScriptableDocumentParser.h"
 #include "ShadowRoot.h"
-#include "StyleScope.h"
 #include "StyleSheetContents.h"
 #include "StyleSheetContentsCache.h"
 #include "TextNodeTraversal.h"
@@ -69,8 +68,9 @@ InlineStyleSheetOwner::~InlineStyleSheetOwner()
 
 void InlineStyleSheetOwner::insertedIntoDocument(Element& element)
 {
-    m_styleScope = Style::Scope::forNode(element);
-    m_styleScope->addStyleSheetCandidateNode(element, m_isParsingChildren);
+    CheckedRef scope = element.treeScope().styleSheets();
+    m_styleScope = scope->handle();
+    scope->addStyleSheetCandidateNode(element, m_isParsingChildren);
 
     if (m_isParsingChildren)
         return;
@@ -79,7 +79,7 @@ void InlineStyleSheetOwner::insertedIntoDocument(Element& element)
 
 void InlineStyleSheetOwner::removedFromDocument(Element& element)
 {
-    if (CheckedPtr scope = m_styleScope.get()) {
+    if (CheckedPtr scope = styleScope()) {
         if (scope->hasPendingSheet(element))
             scope->removePendingSheet(element);
         scope->removeStyleSheetCandidateNode(element);
@@ -93,7 +93,7 @@ void InlineStyleSheetOwner::clearDocumentData(Element& element)
     if (RefPtr sheet = m_sheet)
         sheet->clearOwnerNode();
 
-    if (CheckedPtr scope = m_styleScope.get())
+    if (CheckedPtr scope = styleScope())
         scope->removeStyleSheetCandidateNode(element);
 }
 
@@ -138,8 +138,8 @@ void InlineStyleSheetOwner::createSheet(Element& element, const String& text)
     ASSERT(element.isConnected());
     Ref document = element.document();
     if (RefPtr sheet = m_sheet) {
-        if (sheet->isLoading() && m_styleScope)
-            CheckedRef { *m_styleScope }->removePendingSheet(element);
+        if (sheet->isLoading() && styleScope())
+            CheckedRef { *styleScope() }->removePendingSheet(element);
         clearSheet();
     }
 
@@ -154,11 +154,11 @@ void InlineStyleSheetOwner::createSheet(Element& element, const String& text)
 
     auto mediaQueries = MQ::MediaQueryParser::parse(m_media, document->cssParserContext());
 
-    if (CheckedPtr scope = m_styleScope.get())
+    if (CheckedPtr scope = styleScope())
         scope->addPendingSheet(element);
 
-    Style::StyleSheetContentsCache::Key cacheKey { text, parserContextForElement(element) };
-    if (RefPtr cachedSheet = Style::StyleSheetContentsCache::singleton().get(cacheKey)) {
+    StyleSheetContentsCache::Key cacheKey { text, parserContextForElement(element) };
+    if (RefPtr cachedSheet = StyleSheetContentsCache::singleton().get(cacheKey)) {
         ASSERT(cachedSheet->isCacheableWithNoBaseURLDependency());
         Ref sheet = CSSStyleSheet::createInline(*cachedSheet, element, m_startTextPosition);
         m_sheet = sheet.copyRef();
@@ -166,7 +166,7 @@ void InlineStyleSheetOwner::createSheet(Element& element, const String& text)
         if (!element.isInShadowTree())
             sheet->setTitle(element.title());
 
-        if (CheckedPtr scope = m_styleScope.get())
+        if (CheckedPtr scope = styleScope())
             scope->establishPreferredStylesheetSetName(element, sheet.get());
 
         sheetLoaded(element);
@@ -184,7 +184,7 @@ void InlineStyleSheetOwner::createSheet(Element& element, const String& text)
     if (!element.isInShadowTree())
         sheet->setTitle(element.title());
 
-    if (CheckedPtr scope = m_styleScope.get())
+    if (CheckedPtr scope = styleScope())
         scope->establishPreferredStylesheetSetName(element, sheet.get());
 
     contents->parseString(text);
@@ -194,7 +194,7 @@ void InlineStyleSheetOwner::createSheet(Element& element, const String& text)
     contents->checkLoaded();
 
     if (contents->isCacheableWithNoBaseURLDependency())
-        Style::StyleSheetContentsCache::singleton().add(WTF::move(cacheKey), contents);
+        StyleSheetContentsCache::singleton().add(WTF::move(cacheKey), contents);
 }
 
 bool InlineStyleSheetOwner::isLoading() const
@@ -209,7 +209,7 @@ bool InlineStyleSheetOwner::sheetLoaded(Element& element)
     if (isLoading())
         return false;
 
-    if (CheckedPtr scope = m_styleScope.get())
+    if (CheckedPtr scope = styleScope())
         scope->removePendingSheet(element);
 
     return true;
@@ -217,7 +217,7 @@ bool InlineStyleSheetOwner::sheetLoaded(Element& element)
 
 void InlineStyleSheetOwner::startLoadingDynamicSheet(Element& element)
 {
-    if (CheckedPtr scope = m_styleScope.get(); scope && !scope->hasPendingSheet(element))
+    if (CheckedPtr scope = styleScope(); scope && !scope->hasPendingSheet(element))
         scope->addPendingSheet(element);
 }
 

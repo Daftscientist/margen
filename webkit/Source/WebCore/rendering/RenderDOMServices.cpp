@@ -47,6 +47,7 @@
 #include "RenderLayerScrollableArea.h"
 #include "RenderListBox.h"
 #include "RenderObjectInlines.h"
+#include "RenderSVGDOMUpdates.h"
 #include "RenderSVGInline.h"
 #include "RenderSVGModelObject.h"
 #include "RenderTheme.h"
@@ -333,6 +334,12 @@ DocumentLayoutQueries& RenderDOMServices::layoutQueries(Document&)
 FormControlTheme& RenderDOMServices::formControlTheme()
 {
     return RenderTheme::singleton();
+}
+
+// G3 SV2 (P0b): the SVG element -> renderer operations live in rendering/svg/RenderSVGDOMUpdates.cpp.
+DOMSVGRenderLayer& RenderDOMServices::svg()
+{
+    return RenderSVGDOMUpdates::singleton();
 }
 
 void RenderDOMServices::tearDownRenderers(Element& element)

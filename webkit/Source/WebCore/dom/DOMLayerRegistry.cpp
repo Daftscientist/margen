@@ -9,17 +9,21 @@
 
 #include "CachedImage.h"
 #include "Color.h"
+#include "AffineTransform.h"
+#include "Path.h"
 #include "ComputedStyleFacts.h"
 #include "DOMAnimationLayer.h"
 #include "DOMMarkupLayer.h"
 #include "DOMRect.h"
 #include "DOMRectList.h"
 #include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
 #include "DOMStyleLayer.h"
 #include "DocumentExtension.h"
 #include "DocumentFragment.h"
 #include "DocumentLayoutQueries.h"
 #include "DocumentUpdateDriver.h"
+#include "EditingLayoutQueries.h"
 #include "ElementNamespaceProvider.h"
 #include "FloatRect.h"
 #include "FontCascade.h"
@@ -28,6 +32,10 @@
 #include "FormControlTheme.h"
 #include "HTMLDocument.h"
 #include "NodeDocument.h"
+#include "Position.h"
+#include "SimpleRange.h"
+#include "Text.h"
+#include "VisibleSelection.h"
 #include "IntRect.h"
 #include "RawDataDocumentParser.h"
 #include "SegmentedString.h"
@@ -51,6 +59,18 @@ class NullTreeScopeStyleSheets final : public TreeScopeStyleSheets, public CanMa
 public:
     OVERRIDE_ABSTRACT_CAN_MAKE_CHECKEDPTR(CanMakeCheckedPtr<NullTreeScopeStyleSheets>);
 
+    ~NullTreeScopeStyleSheets()
+    {
+        if (m_handle)
+            m_handle->clear();
+    }
+    Ref<TreeScopeStyleSheetsHandle> handle() final
+    {
+        if (!m_handle)
+            m_handle = TreeScopeStyleSheetsHandle::create(*this);
+        return *m_handle;
+    }
+
     void addStyleSheetCandidateNode(Node&, bool) final { }
     void removeStyleSheetCandidateNode(Node&) final { }
     void establishPreferredStylesheetSetName(const Element&, const CSSStyleSheet&) final { }
@@ -64,6 +84,7 @@ public:
     bool hasPendingSheet(const ProcessingInstruction&) const final { return false; }
     bool usesStyleBasedEditability() const final { return false; }
     bool usesHasPseudoClass() const final { return false; }
+    Style::SelectorsForStyleAttribute selectorsForStyleAttribute() final { return Style::SelectorsForStyleAttribute::None; }
     void didChangeActiveStyleSheetCandidates() final { }
     void didChangeStyleSheetContents() final { }
     void didChangeViewportSize() final { }
@@ -71,6 +92,8 @@ public:
     bool hasPendingUpdate() const final { return false; }
     void flushPendingUpdate() final { }
     void clearResolver() final { }
+private:
+    RefPtr<TreeScopeStyleSheetsHandle> m_handle;
 };
 
 class NullDocumentStyleSheets final : public DocumentStyleSheets {
@@ -205,6 +228,25 @@ public:
     void deprecatedQueuePostResolutionCallback(Function<void()>&&) final { }
 };
 
+// G3 SV2 (P0b): without a style layer no computed style exists, so the operations that read one are unreachable (as the
+// facts are); the services answer as an engine without style does.
+class NullDOMSVGStyleLayer final : public DOMSVGStyleLayer {
+public:
+    Color floodColorResolvingCurrentColor(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color floodColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    float floodOpacity(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool floodColorContainsCurrentColor(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color lightingColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool lightingColorContainsCurrentColor(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color stopColorIncludingOpacity(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    Color visitedDependentColor(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    std::optional<Path> pathFromCSSD(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    const SVGPathByteStream* pathByteStreamFromCSSD(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    String propertyValueSerialization(Element&, CSSPropertyID) final { return { }; }
+    Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return { }; }
+    void removeFontFaceForRule(Document&, StyleRuleFontFace&) final { }
+};
+
 class NullConstantPropertyStorage final : public ConstantPropertyStorage {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullConstantPropertyStorage);
 public:
@@ -238,6 +280,7 @@ public:
     void evaluateMediaQueries(Document&) final { }
     MediaQueryMatcher& mediaQueryMatcher(Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
     DocumentUpdateDriver& updateDriver(Document&) final { return m_updateDriver; }
+    DOMSVGStyleLayer& svg() final { return m_svg; }
 
 private:
     NullTreeScopeStyleSheets m_documentStyleSheets;
@@ -245,6 +288,7 @@ private:
     NullStyleInvalidationClient m_invalidation;
     NullComputedStyleFacts m_facts;
     NullDocumentUpdateDriver m_updateDriver;
+    NullDOMSVGStyleLayer m_svg;
 };
 
 class NullDocumentLayoutQueries final : public DocumentLayoutQueries {
@@ -280,6 +324,7 @@ public:
     FloatRect boundingClientRect(Element&) final { return { }; }
     Ref<DOMRectList> clientRects(Element&) final { return DOMRectList::create(); }
     IntRect boundingBoxInRootViewCoordinates(const Element&) const final { return { }; }
+    std::optional<FrameIdentifier> rootFrameID(const Document&) const final { return std::nullopt; }
     // Element::absoluteEventBounds's no-renderer path: both flags are cleared before the empty rect is returned.
     LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) final
     {
@@ -311,7 +356,6 @@ public:
     bool haveSameOutOfFlowAncestor(const Node&, const Node&) final { return true; }
     std::optional<IntSize> visibleViewSize(Document&) final { return std::nullopt; }
     void setViewScrollPosition(Document&, const IntPoint&) final { }
-    std::optional<FrameIdentifier> rootFrameID(const Document&) final { return std::nullopt; }
     IntRect absoluteBoundingBoxRect(const Element&) final { return { }; }
     std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final { return std::nullopt; }
     std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final { return std::nullopt; }
@@ -364,6 +408,31 @@ public:
     void setColorWellSwatchBackground(HTMLElement& swatch, Color color) final { FormControlThemeBase::setColorWellSwatchBackground(swatch, WTF::move(color)); }
 };
 
+// G3 SV2 (P0b): without a render layer there is no renderer, so every operation takes the branch of its call site that
+// has none.
+class NullDOMSVGRenderLayer final : public DOMSVGRenderLayer {
+public:
+    bool invalidateMaskResource(Element&) final { return false; }
+    bool markFilterEffectForRepaint(Element&, FilterEffect*) final { return false; }
+    void setImageResourceCachedImage(Element&, const Function<RefPtr<CachedImage>()>&) final { }
+    ImageViewportChange imageViewportAttributeChanged(Element&) final { return ImageViewportChange::NotAnImage; }
+    std::optional<float> shapeTotalLength(const Element&) final { return std::nullopt; }
+    std::optional<FloatPoint> shapePointAtLength(const Element&, float) final { return std::nullopt; }
+    std::optional<bool> shapeIsPointInFill(const Element&, const FloatPoint&) final { return std::nullopt; }
+    std::optional<bool> shapeIsPointInStroke(const Element&, const FloatPoint&) final { return std::nullopt; }
+    FloatRect objectBoundingBox(const Element&) final { return { }; }
+    FloatRect pathBoundingBox(const Element&) final { return { }; }
+    std::optional<AffineTransform> layerBasedCTM(const Element&, const Element*, bool) final { return std::nullopt; }
+    bool isHiddenContainer(const Element&) final { return false; }
+    bool isFilterPrimitive(const Element&) final { return false; }
+    void setNeedsShapeUpdate(Element&) final { }
+    void transformAttributeChanged(Element&) final { }
+    CSSTransformInfo cssTransformInfo(const Element&) final { return { }; }
+    AffineTransform cssTransform(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
+    FloatPoint cssTransformOrigin(const Element&) final { RELEASE_ASSERT_NOT_REACHED(); }
+    void renderElementToImageBuffer(Element&, const GraphicsContext&, const Function<void(RefPtr<ImageBuffer>&&, const FloatRect&)>&) final { }
+};
+
 class NullFormControlRendererOperations final : public FormControlRendererOperations {
 public:
     bool hasRendererOfClass(const Node&, FormControlRendererClass) final { return false; }
@@ -379,6 +448,96 @@ public:
     bool isAutoscrollRenderer(const Node&, const RenderBox*) final { return false; }
     String applyTextTransform(const Style::ComputedStyle&, const String& text) final { return text; }
     HostWindow* hostWindow(const Node&) final { return nullptr; }
+};
+
+class NullEditingLayoutQueries final : public EditingLayoutQueries {
+public:
+    OptionSet<EditingRendererKind> rendererKinds(const Node&) final { return { }; }
+    int previousOffset(const Node&, unsigned current) final { return current - 1; }
+    int previousOffsetForBackwardDeletion(const Node&, unsigned current) final { return current - 1; }
+    int nextOffset(const Node&, unsigned current) final { return current + 1; }
+
+    // No layout (the domtree-standalone contract, the answers of a document without renderers before the split): nothing is a
+    // rendered candidate, so the canonical position of anything is null (as VisiblePosition's constructor computed it), while
+    // upstream and downstream leave a position where it is.
+    Position upstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
+    Position downstream(const Position& position, EditingBoundaryCrossingRule) final { return position; }
+    bool isCandidate(const Position&, AllowUserSelectNone) final { return false; }
+    Position canonicalPosition(const Position&, AllowUserSelectNone) final { return { }; }
+    Position nextVisuallyDistinctCandidate(const Position&) final { return { }; }
+    Position adjustedSelectionStartForStyleComputation(const VisibleSelection& selection) final { return selection.start(); }
+    void validateSelection(VisibleSelection& selection, TextGranularity) final { validateSelectionWithoutLayout(selection); }
+    // A known unit expands to null positions (every VisiblePosition is null without layout), which Range::expand turns into
+    // the TypeError it threw without renderers; an unknown unit leaves the range as it is.
+    std::optional<std::pair<Position, Position>> expandedRangeEndpoints(const Position&, const Position&, const String& unit) final
+    {
+        if (unit == "word"_s || unit == "sentence"_s || unit == "block"_s || unit == "document"_s)
+            return std::pair<Position, Position> { };
+        return std::nullopt;
+    }
+
+    // No layout text: the character data the range contains.
+    String plainText(const SimpleRange& range, TextIteratorBehaviors, bool) final
+    {
+        StringBuilder builder;
+        for (auto& run : textRuns(range)) {
+            if (auto* text = dynamicDowncast<Text>(run.node.get()))
+                builder.append(StringView(text->data()).substring(run.startOffset, run.endOffset - run.startOffset));
+        }
+        return builder.toString();
+    }
+    SimpleRange findPlainText(const SimpleRange& range, const String&, FindOptions) final { return { range.start, range.start }; }
+    // As the rendered count: a reversed range counts like its ordered one, an empty one is 0.
+    uint64_t characterCount(const SimpleRange& range, TextIteratorBehaviors) final
+    {
+        auto ordered = range;
+        auto ordering = treeOrder<ComposedTree>(range.start, range.end);
+        if (is_gt(ordering))
+            std::swap(ordered.start, ordered.end);
+        else if (!is_lt(ordering))
+            return 0;
+        uint64_t count = 0;
+        for (auto& run : textRuns(ordered))
+            count += run.endOffset - run.startOffset;
+        return count;
+    }
+    // The same pair the inline characterRange() of TextIterator.h builds from characterCount.
+    CharacterRange characterRange(const BoundaryPoint& start, const SimpleRange& range, TextIteratorBehaviors behaviors) final
+    {
+        return { characterCount({ start, range.start }, behaviors), characterCount(range, behaviors) };
+    }
+    bool containsPlainText(const String& document, const String& target, FindOptions options) final
+    {
+        return options.contains(FindOption::CaseInsensitive) ? StringView(document).containsIgnoringASCIICase(target) : StringView(document).contains(target);
+    }
+    // The boundary point after `location` characters of character data (the scope's end when it is past the last one).
+    BoundaryPoint resolveCharacterLocation(const SimpleRange& scope, uint64_t location, TextIteratorBehaviors) final
+    {
+        if (!location)
+            return scope.start;
+        uint64_t seen = 0;
+        for (auto& run : textRuns(scope)) {
+            uint64_t length = run.endOffset - run.startOffset;
+            if (location - seen <= length)
+                return { run.node.releaseNonNull(), static_cast<unsigned>(run.startOffset + (location - seen)) };
+            seen += length;
+        }
+        return scope.end;
+    }
+    Vector<EditingTextRun> textRuns(const SimpleRange& range) final
+    {
+        Vector<EditingTextRun> runs;
+        for (auto& node : intersectingNodes(range)) {
+            auto* text = dynamicDowncast<Text>(node);
+            if (!text)
+                continue;
+            unsigned start = &node == &range.startContainer() ? range.startOffset() : 0;
+            unsigned end = &node == &range.endContainer() ? range.endOffset() : text->length();
+            if (start < end)
+                runs.append({ RefPtr<Node> { text }, start, end });
+        }
+        return runs;
+    }
 };
 
 class NullDOMRenderLayer final : public DOMRenderLayer {
@@ -402,7 +561,9 @@ public:
     void resumeWidgetHierarchyUpdates() final { }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
     FormControlTheme& formControlTheme() final { return m_formControlTheme; }
+    DOMSVGRenderLayer& svg() final { return m_svg; }
     FormControlRendererOperations& formControlRenderers() final { return m_formControlRenderers; }
+    EditingLayoutQueries& editingLayout() final { return m_editingLayout; }
     void tearDownRenderers(Element&) final { }
     void tearDownRenderersForShadowRootInsertion(Element&) final { }
     void tearDownRenderersAfterSlotChange(Element&) final { }
@@ -416,7 +577,9 @@ public:
 private:
     NullDocumentLayoutQueries m_layoutQueries;
     NullFormControlTheme m_formControlTheme;
+    NullDOMSVGRenderLayer m_svg;
     NullFormControlRendererOperations m_formControlRenderers;
+    NullEditingLayoutQueries m_editingLayout;
 };
 
 class NullDOMAnimationLayer final : public DOMAnimationLayer {
@@ -468,6 +631,7 @@ public:
     ExceptionOr<Ref<DocumentFragment>> createFragmentForInnerOuterHTML(Element& element, const String&, OptionSet<ParserContentPolicy>, CustomElementRegistry*, Element::CustomElementRegistryKind) final { return DocumentFragment::create(protect(element.document())); }
     ExceptionOr<Ref<DocumentFragment>> createContextualFragment(Element& element, const String&, OptionSet<ParserContentPolicy>) final { return DocumentFragment::create(protect(element.document())); }
     bool isOnStackOfOpenElements(const Document&, Element&) final { return false; }
+    std::optional<HashMap<String, String>> parseProcessingInstructionAttributes(ResourceRequester&, const String&) final { return std::nullopt; }
 };
 
 DOMStyleLayer* registeredStyleLayer;
@@ -488,6 +652,12 @@ DOMStyleLayer& DOMLayerRegistry::style()
     if (registeredStyleLayer)
         return *registeredStyleLayer;
     static NeverDestroyed<NullDOMStyleLayer> nullLayer;
+    return nullLayer.get();
+}
+
+EditingLayoutQueries& nullEditingLayoutQueries()
+{
+    static NeverDestroyed<NullEditingLayoutQueries> nullLayer;
     return nullLayer.get();
 }
 

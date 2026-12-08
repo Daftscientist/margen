@@ -21,16 +21,18 @@
 
 #include "config.h"
 #include "SVGStopElement.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
+#include "Color.h"
+#include "RendererHandle.h"
 
 #include "ContainerNodeInlines.h"
 #include "Document.h"
-#include "LegacyRenderSVGResource.h"
-#include "RenderSVGGradientStop.h"
+#include "ElementRendererKind.h"
 #include "SVGGradientElement.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -88,9 +90,9 @@ void SVGStopElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGStopElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGStopElement::rendererKind() const
 {
-    return createRenderer<RenderSVGGradientStop>(*this, WTF::move(style));
+    return ElementRendererKind::SVGStopElement;
 }
 
 bool SVGStopElement::rendererIsNeeded(const Style::ComputedStyle&)
@@ -102,12 +104,11 @@ Color SVGStopElement::stopColorIncludingOpacity() const
 {
     // Return initial value 'black' as per web specification below:
     // https://svgwg.org/svg2-draft/pservers.html#StopColorProperties
-    if (!renderer())
+    CheckedPtr renderer = rendererHandle();
+    if (!renderer)
         return Color::black;
 
-    CheckedRef style = renderer()->style();
-    auto stopColor = style->stopColorResolvingCurrentColor();
-    return stopColor.colorWithAlphaMultipliedBy(Style::evaluate<float>(style->stopOpacity()));
+    return DOMLayerRegistry::style().svg().stopColorIncludingOpacity(renderer->computedStyle());
 }
 
 } // namespace WebCore

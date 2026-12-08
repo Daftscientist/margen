@@ -28,6 +28,9 @@
 #include "CachedResourceRequest.h"
 #include "CachedXSLStyleSheet.h"
 #include "CommonAtomStrings.h"
+#include "DOMLayerRegistry.h"
+#include "DOMMarkupLayer.h"
+#include "DOMStyleLayer.h"
 #include "DocumentInlines.h"
 #include "DocumentResourceRequester.h"
 #include "MediaQueryParser.h"
@@ -36,9 +39,8 @@
 #include "NodeInlines.h"
 #include "SerializedNode.h"
 #include "Settings.h"
-#include "StyleDocumentScope.h"
 #include "StyleSheetContents.h"
-#include "XMLDocumentParser.h"
+#include "TreeScopeStyleSheets.h"
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 #include "HTMLParserIdioms.h"
@@ -46,6 +48,11 @@
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ProcessingInstruction);
+
+static TreeScopeStyleSheets& documentStyleSheets(Document& document)
+{
+    return DOMLayerRegistry::style().documentStyleSheets(document);
+}
 
 inline ProcessingInstruction::ProcessingInstruction(Document& document, String&& target, String&& data)
     : CharacterData(document, WTF::move(data), NodeType::ProcessingInstruction)
@@ -67,7 +74,7 @@ ProcessingInstruction::~ProcessingInstruction()
         cachedSheet->removeClient(*this);
 
     if (isConnected())
-        document().styleScope().removeStyleSheetCandidateNode(*this);
+        documentStyleSheets(document()).removeStyleSheetCandidateNode(*this);
 }
 
 String ProcessingInstruction::nodeName() const
@@ -94,7 +101,7 @@ void ProcessingInstruction::checkStyleSheet()
         // see http://www.w3.org/TR/xml-stylesheet/
         // ### support stylesheet included in a fragment of this (or another) document
         // ### make sure this gets called when adding from javascript
-        auto attributes = parseAttributes(protect(document->resourceRequester()), data());
+        auto attributes = DOMLayerRegistry::markup().parseProcessingInstructionAttributes(protect(document->resourceRequester()), data());
         if (!attributes)
             return;
         String type = attributes->get<HashTranslatorASCIILiteral>("type"_s);
@@ -136,7 +143,7 @@ void ProcessingInstruction::checkStyleSheet()
 
             if (!m_loading) {
                 m_loading = true;
-                document->styleScope().addPendingSheet(*this);
+                documentStyleSheets(document.get()).addPendingSheet(*this);
             }
 
             ASSERT_WITH_SECURITY_IMPLICATION(!m_cachedSheet);
@@ -165,7 +172,7 @@ void ProcessingInstruction::checkStyleSheet()
             else {
                 // The request may have been denied if (for example) the stylesheet is local and the document is remote.
                 m_loading = false;
-                document->styleScope().removePendingSheet(*this);
+                documentStyleSheets(document.get()).removePendingSheet(*this);
 #if ENABLE(XSLT)
                 if (m_isXSL)
                     document->scheduleToApplyXSLTransforms();
@@ -186,7 +193,7 @@ bool ProcessingInstruction::sheetLoaded()
 {
     if (!isLoading()) {
         Ref document = this->document();
-        if (CheckedRef styleScope = document->styleScope(); styleScope->hasPendingSheet(*this))
+        if (CheckedRef styleScope = documentStyleSheets(document.get()); styleScope->hasPendingSheet(*this))
             styleScope->removePendingSheet(protect(*this));
 #if ENABLE(XSLT)
         if (m_isXSL)
@@ -269,7 +276,7 @@ Node::NeedsPostConnectionSteps ProcessingInstruction::insertionSteps(InsertionTy
     CharacterData::insertionSteps(insertionType, parentOfInsertedTree);
     if (!insertionType.connectedToDocument)
         return NeedsPostConnectionSteps::No;
-    document().styleScope().addStyleSheetCandidateNode(*this, m_createdByParser);
+    documentStyleSheets(document()).addStyleSheetCandidateNode(*this, m_createdByParser);
     return NeedsPostConnectionSteps::Yes;
 }
 
@@ -284,7 +291,7 @@ void ProcessingInstruction::removingSteps(RemovalType removalType, ContainerNode
     if (!removalType.disconnectedFromDocument)
         return;
     
-    CheckedRef styleScope = document().styleScope();
+    CheckedRef styleScope = documentStyleSheets(document());
     styleScope->removeStyleSheetCandidateNode(*this);
 
     if (RefPtr sheet = std::exchange(m_sheet, nullptr)) {

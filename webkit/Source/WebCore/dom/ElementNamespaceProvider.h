@@ -46,6 +46,10 @@ public:
     // caller keeps the guards (the document has such an extension, the shadow host is not a <use>); a document without one
     // does nothing.
     virtual void rebuildElements(Document&) = 0;
+    // P0b (D3): SelectorQuery's canOptimizeSingleAttributeExactMatch must not optimise an attribute that the namespace
+    // synchronises lazily (SVGElement::animatableAttributeForName). The qualified name the namespace gives that local name,
+    // or a null name; a document without such a namespace has none.
+    virtual QualifiedName animatableAttributeForName(const AtomString& localName) = 0;
 
 protected:
     ~ElementNamespaceProvider() = default;

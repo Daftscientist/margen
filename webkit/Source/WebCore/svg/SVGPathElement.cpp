@@ -21,13 +21,18 @@
 
 #include "config.h"
 #include "SVGPathElement.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMRenderLayer.h"
+#include "DOMSVGLayers.h"
+#include "FloatRect.h"
+#include "CSSPropertyNames.h"
+#include "RendererHandle.h"
 
 #include "CSSPathValue.h"
 #include "ContainerNodeInlines.h"
-#include "LegacyRenderSVGPath.h"
-#include "LegacyRenderSVGResource.h"
+#include "ElementRendererKind.h"
 #include "MutableStyleProperties.h"
-#include "RenderSVGPath.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGMPathElement.h"
@@ -35,7 +40,6 @@
 #include "SVGPathUtilities.h"
 #include "SVGPoint.h"
 #include "Settings.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
@@ -142,11 +146,7 @@ void SVGPathElement::svgAttributeChanged(const QualifiedName& attrName)
         InstanceInvalidationGuard guard(*this);
         invalidateMPathDependencies();
 
-        if (auto* path = dynamicDowncast<RenderSVGPath>(renderer()))
-            path->setNeedsShapeUpdate();
-
-        if (auto* path = dynamicDowncast<LegacyRenderSVGPath>(renderer()))
-            path->setNeedsShapeUpdate();
+        DOMLayerRegistry::render().svg().setNeedsShapeUpdate(*this);
 
         updateSVGRendererForElementChange();
         if (document().settings().cssDPropertyEnabled())
@@ -219,34 +219,26 @@ FloatRect SVGPathElement::getBBox(StyleUpdateStrategy styleUpdateStrategy)
     // FIXME: If the path is null it means we're calling getBBox() before laying out this element,
     // which is an error.
 
-    if (CheckedPtr path = dynamicDowncast<RenderSVGPath>(renderer()); path && path->hasPath())
-        return path->path().boundingRect();
-
-    if (CheckedPtr path = dynamicDowncast<LegacyRenderSVGPath>(renderer()); path && path->hasPath())
-        return path->path().boundingRect();
-
-    return { };
+    return DOMLayerRegistry::render().svg().pathBoundingBox(*this);
 }
 
-RenderPtr<RenderElement> SVGPathElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGPathElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGPath>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGPath>(*this, WTF::move(style));
+    return ElementRendererKind::SVGPathElement;
 }
 
 const SVGPathByteStream& SVGPathElement::pathByteStream() const
 {
     if (document().settings().cssDPropertyEnabled()) {
-        if (CheckedPtr renderer = this->renderer()) {
-            if (auto& pathFunction = renderer->style().d().tryPath())
-                return pathFunction->parameters.data.byteStream;
+        if (CheckedPtr renderer = rendererHandle()) {
+            if (auto* byteStream = DOMLayerRegistry::style().svg().pathByteStreamFromCSSD(renderer->computedStyle()))
+                return *byteStream;
             return SVGPathByteStream::empty();
         }
 
-        if (CheckedPtr style = const_cast<SVGPathElement&>(*this).computedStyle()) {
-            if (auto& pathFunction = style->d().tryPath())
-                return pathFunction->parameters.data.byteStream;
+        if (auto* style = const_cast<SVGPathElement&>(*this).computedStyle()) {
+            if (auto* byteStream = DOMLayerRegistry::style().svg().pathByteStreamFromCSSD(*style))
+                return *byteStream;
             return SVGPathByteStream::empty();
         }
     }
@@ -257,10 +249,9 @@ const SVGPathByteStream& SVGPathElement::pathByteStream() const
 Path SVGPathElement::path() const
 {
     if (document().settings().cssDPropertyEnabled()) {
-        if (CheckedPtr renderer = this->renderer()) {
-            CheckedRef style = renderer->style();
-            if (auto& pathFunction = style->d().tryPath())
-                return Style::path(pathFunction->parameters, FloatRect { }, style->usedZoomForLength());
+        if (CheckedPtr renderer = rendererHandle()) {
+            if (auto path = DOMLayerRegistry::style().svg().pathFromCSSD(renderer->computedStyle()))
+                return WTF::move(*path);
             return { };
         }
     }

@@ -21,15 +21,14 @@
  */
 
 #include "config.h"
-#include "SVGDOMNamespace.h"
 #include "SVGTRefElement.h"
+#include "ElementRendererKind.h"
+#include "SVGDOMNamespace.h"
 
 #include "ElementRareData.h"
 #include "EventListener.h"
 #include "EventNames.h"
-#include "LegacyRenderSVGResource.h"
 #include "MutationEvent.h"
-#include "RenderSVGInline.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
@@ -182,9 +181,9 @@ void SVGTRefElement::svgAttributeChanged(const QualifiedName& attrName)
     }
 }
 
-RenderPtr<RenderElement> SVGTRefElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGTRefElement::rendererKind() const
 {
-    return createRenderer<RenderSVGInline>(RenderObject::Type::SVGInline, *this, WTF::move(style));
+    return ElementRendererKind::SVGTRefElement;
 }
 
 bool SVGTRefElement::childShouldCreateRenderer(const Node& child) const

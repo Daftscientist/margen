@@ -124,6 +124,9 @@ enum class StyleColorOptions : uint8_t;
 // other names (see the P0b commit), so no RenderObject member becomes virtual.
 class RenderObjectHandle : public RendererHandle {
 public:
+    void incrementRendererCheckedPtrCount() const final;
+    void decrementRendererCheckedPtrCount() const final;
+    uint32_t rendererCheckedPtrCountWithoutThreadCheck() const final;
     void repaint() const final; // RenderObject::repaint(ForceRepaint::No)
     void setNeedsLayout() final; // RenderObject::setNeedsLayout(MarkingBehavior::MarkContainingBlockChain)
     void setNeedsLayoutAndInvalidateLogicalWidths() final; // RenderObject::setNeedsLayoutAndInvalidateContentLogicalWidths()
@@ -159,6 +162,11 @@ class RenderObject : public RenderObjectHandle, public CanMakeSingleThreadWeakPt
     friend class RenderObjectHandle;
     friend class RenderTreeBuilder;
 public:
+    // Resolve the handle's inline CheckedPtr protocol to the existing concrete counter.
+    using CanMakeCheckedPtr<RenderObject>::incrementCheckedPtrCount;
+    using CanMakeCheckedPtr<RenderObject>::decrementCheckedPtrCount;
+    using CanMakeCheckedPtr<RenderObject>::checkedPtrCountWithoutThreadCheck;
+
     enum class Type : uint8_t {
 #if ENABLE(ATTACHMENT_ELEMENT)
         Attachment,

@@ -33,6 +33,8 @@
 #include "CachedResourceSlot.h"
 #include "ContentSecurityPolicy.h"
 #include "CrossOriginAccessControl.h"
+#include "DOMLayerRegistry.h"
+#include "DOMMarkupLayer.h"
 #include "DOMTokenList.h"
 #include "DefaultResourceLoadPriority.h"
 #include "DocumentInlines.h"
@@ -43,7 +45,6 @@
 #include "EventNames.h"
 #include "EventSender.h"
 #include "HTMLAnchorElement.h"
-#include "HTMLDocumentParser.h"
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "IdTargetObserver.h"
@@ -57,10 +58,7 @@
 #include "ParsedContentType.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
-#include "StyleComputedStyle.h"
 #include "StyleEnvironment.h"
-#include "StyleResolveForDocument.h"
-#include "StyleScope.h"
 #include "StyleSheetContents.h"
 #include "SubresourceIntegrity.h"
 #include "TreeScopeInlines.h"
@@ -452,10 +450,8 @@ void HTMLLinkElement::processInternalResourceLink(Element* element)
     }
 
     // Don't match if indicatedElement "is on a stack of open elements of an HTML parser whose associated Document is doc"
-    if (RefPtr parser = document->htmlDocumentParser(); parser && indicatedElement) {
-        if (parser->isOnStackOfOpenElements(*indicatedElement))
-            indicatedElement = nullptr;
-    }
+    if (indicatedElement && DOMLayerRegistry::markup().isOnStackOfOpenElements(document, *indicatedElement))
+        indicatedElement = nullptr;
 
     if (document->readyState() == Document::ReadyState::Loading && isConnected() && mediaAttributeMatches() && !indicatedElement) {
         potentiallyBlockRendering();
@@ -495,7 +491,7 @@ Node::NeedsPostConnectionSteps HTMLLinkElement::insertionSteps(InsertionType ins
     if (!insertionType.connectedToDocument)
         return NeedsPostConnectionSteps::No;
 
-    m_styleScope = &Style::Scope::forNode(*this);
+    m_styleScope = &treeScope().styleSheets();
     protect(m_styleScope)->addStyleSheetCandidateNode(*this, m_createdByParser);
 
     return NeedsPostConnectionSteps::Yes;

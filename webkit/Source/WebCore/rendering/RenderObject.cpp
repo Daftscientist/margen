@@ -3226,6 +3226,21 @@ void printGraphicsLayerTreeForLiveDocuments()
 // MARK: RenderObjectHandle (G3 D3). Defined beside RenderObject so its vtable does not pull in RenderDOMServices.cpp.o. Each operation is the RenderObject member it stands for, called with the
 // arguments the dom/html callers pass today.
 
+void RenderObjectHandle::incrementRendererCheckedPtrCount() const
+{
+    toRenderer(*this).incrementCheckedPtrCount();
+}
+
+void RenderObjectHandle::decrementRendererCheckedPtrCount() const
+{
+    toRenderer(*this).decrementCheckedPtrCount();
+}
+
+uint32_t RenderObjectHandle::rendererCheckedPtrCountWithoutThreadCheck() const
+{
+    return toRenderer(*this).checkedPtrCountWithoutThreadCheck();
+}
+
 void RenderObjectHandle::repaint() const
 {
     toRenderer(*this).repaint(RenderObject::ForceRepaint::No);

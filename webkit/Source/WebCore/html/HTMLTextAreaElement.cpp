@@ -42,9 +42,10 @@
 #include "RendererHandle.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
+#include "SimpleRange.h"
 #include "Text.h"
 #include "TextControlInnerElements.h"
-#include "TextIterator.h"
+#include "EditingLayoutInlines.h"
 #include "TextNodeTraversal.h"
 #include "VisibleSelection.h"
 #include <wtf/Ref.h>
@@ -289,7 +290,7 @@ void HTMLTextAreaElement::handleBeforeTextInsertedEvent(BeforeTextInsertedEvent&
     // selection length. The selection is the source of text drag-and-drop in
     // that case, and nothing in the text field will be removed.
     auto selectionRange = focused() ? document().editing().selection().toNormalizedRange() : std::nullopt;
-    unsigned selectionLength = selectionRange ? computeLengthForAPIValue(plainText(*selectionRange)) : 0;
+    unsigned selectionLength = selectionRange ? computeLengthForAPIValue(editingLayout().plainText(*selectionRange, { }, false)) : 0;
     ASSERT(currentLength >= selectionLength);
     unsigned baseLength = currentLength - selectionLength;
     unsigned appendableLength = unsignedMaxLength > baseLength ? unsignedMaxLength - baseLength : 0;

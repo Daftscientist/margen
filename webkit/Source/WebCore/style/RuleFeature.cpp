@@ -42,28 +42,6 @@
 namespace WebCore {
 namespace Style {
 
-static bool NODELETE isSiblingOrSubject(MatchElement::Relation relation)
-{
-    switch (relation) {
-    case MatchElement::Relation::Subject:
-    case MatchElement::Relation::IndirectSibling:
-    case MatchElement::Relation::DirectSibling:
-    case MatchElement::Relation::AnySibling:
-    case MatchElement::Relation::Host:
-    case MatchElement::Relation::HostChild:
-        return true;
-    case MatchElement::Relation::Parent:
-    case MatchElement::Relation::Ancestor:
-    case MatchElement::Relation::ParentSibling:
-    case MatchElement::Relation::AncestorSibling:
-    case MatchElement::Relation::ParentAnySibling:
-    case MatchElement::Relation::AncestorAnySibling:
-        return false;
-    }
-    ASSERT_NOT_REACHED();
-    return false;
-}
-
 RuleAndSelector::RuleAndSelector(const RuleData& ruleData)
     : styleRule(&ruleData.styleRule())
     , selectorIndex(ruleData.selectorIndex())
@@ -99,86 +77,6 @@ bool SelectorDeduplicationKey::operator==(const SelectorDeduplicationKey& other)
 {
     // Selectors like '.foo' and '.foo::before' are equal for invalidation as they both invalidate the generating element.
     return complexSelectorsEqual(*selector, *other.selector, ComplexSelectorsEqualMode::IgnoreNonElementBackedPseudoElements);
-}
-
-static MatchElement::Relation computeNextRelation(MatchElement::Relation relation, CSSSelector::Relation selectorRelation)
-{
-    if (isSiblingOrSubject(relation)) {
-        switch (selectorRelation) {
-        case CSSSelector::Relation::Subselector:
-            return relation;
-        case CSSSelector::Relation::DescendantSpace:
-            return MatchElement::Relation::Ancestor;
-        case CSSSelector::Relation::Child:
-            return MatchElement::Relation::Parent;
-        case CSSSelector::Relation::IndirectAdjacent:
-            if (relation == MatchElement::Relation::AnySibling)
-                return MatchElement::Relation::AnySibling;
-            return MatchElement::Relation::IndirectSibling;
-        case CSSSelector::Relation::DirectAdjacent:
-            if (relation == MatchElement::Relation::AnySibling)
-                return MatchElement::Relation::AnySibling;
-            return relation == MatchElement::Relation::Subject ? MatchElement::Relation::DirectSibling : MatchElement::Relation::IndirectSibling;
-        case CSSSelector::Relation::ShadowDescendant:
-        case CSSSelector::Relation::ShadowPartDescendant:
-            return MatchElement::Relation::Host;
-        case CSSSelector::Relation::ShadowSlotted:
-            return MatchElement::Relation::HostChild;
-        };
-    }
-    switch (selectorRelation) {
-    case CSSSelector::Relation::Subselector:
-        return relation;
-    case CSSSelector::Relation::DescendantSpace:
-    case CSSSelector::Relation::Child:
-        return MatchElement::Relation::Ancestor;
-    case CSSSelector::Relation::IndirectAdjacent:
-    case CSSSelector::Relation::DirectAdjacent:
-        return relation == MatchElement::Relation::Parent ? MatchElement::Relation::ParentSibling : MatchElement::Relation::AncestorSibling;
-    case CSSSelector::Relation::ShadowDescendant:
-    case CSSSelector::Relation::ShadowPartDescendant:
-        return MatchElement::Relation::Host;
-    case CSSSelector::Relation::ShadowSlotted:
-        return MatchElement::Relation::HostChild;
-    };
-    ASSERT_NOT_REACHED();
-    return relation;
-};
-
-static MatchElement::HasRelation toHasRelation(MatchElement::Relation relation)
-{
-    switch (relation) {
-    case MatchElement::Relation::Parent:
-        return MatchElement::HasRelation::Child;
-    case MatchElement::Relation::Ancestor:
-        return MatchElement::HasRelation::Descendant;
-    case MatchElement::Relation::DirectSibling:
-        return MatchElement::HasRelation::DirectSibling;
-    case MatchElement::Relation::IndirectSibling:
-    case MatchElement::Relation::AnySibling:
-        return MatchElement::HasRelation::IndirectSibling;
-    case MatchElement::Relation::ParentSibling:
-        return MatchElement::HasRelation::SiblingChild;
-    case MatchElement::Relation::AncestorSibling:
-    case MatchElement::Relation::ParentAnySibling:
-    case MatchElement::Relation::AncestorAnySibling:
-        return MatchElement::HasRelation::SiblingDescendant;
-    case MatchElement::Relation::Subject:
-    case MatchElement::Relation::Host:
-    case MatchElement::Relation::HostChild:
-        ASSERT_NOT_REACHED();
-        return MatchElement::HasRelation::Child;
-    }
-    ASSERT_NOT_REACHED();
-    return MatchElement::HasRelation::Child;
-}
-
-MatchElement::HasRelation computeHasArgumentRelation(const CSSSelector& hasSelector)
-{
-    auto relation = MatchElement::Relation::Subject;
-    for (auto* simpleSelector = &hasSelector; simpleSelector->precedingInComplexSelector(); simpleSelector = simpleSelector->precedingInComplexSelector())
-        relation = computeNextRelation(relation, simpleSelector->relation());
-    return toHasRelation(relation);
 }
 
 static bool isSiblingCombinator(CSSSelector::Relation relation)

@@ -23,38 +23,44 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#pragma once
+#include "config.h"
+#include "StyleSheetContentsCache.h"
 
-#include "CSSParserContext.h"
-#include <wtf/HashMap.h>
-#include <wtf/NeverDestroyed.h>
-#include <wtf/text/StringHash.h>
-#include <wtf/text/WTFString.h>
+#include "StyleSheetContents.h"
 
 namespace WebCore {
 
-class StyleSheetContents;
+StyleSheetContentsCache::StyleSheetContentsCache() = default;
 
-namespace Style {
-
-class StyleSheetContentsCache {
-public:
-    static StyleSheetContentsCache& NODELETE singleton();
-
-    using Key = std::pair<WTF::String, CSSParserContext>;
-
-    RefPtr<StyleSheetContents> get(const Key&);
-    void add(Key&&, Ref<StyleSheetContents>);
-
-    void clear();
-
-private:
-    friend class NeverDestroyed<StyleSheetContentsCache>;
-
-    StyleSheetContentsCache();
-
-    HashMap<Key, Ref<StyleSheetContents>> m_cache;
-};
-
+StyleSheetContentsCache& StyleSheetContentsCache::singleton()
+{
+    static NeverDestroyed<StyleSheetContentsCache> cache;
+    return cache.get();
 }
+
+RefPtr<StyleSheetContents> StyleSheetContentsCache::get(const Key& key)
+{
+    return m_cache.get(key);
+}
+
+void StyleSheetContentsCache::add(Key&& key, Ref<StyleSheetContents> contents)
+{
+    ASSERT(contents->isCacheable());
+
+    m_cache.add(WTF::move(key), contents);
+    contents->addedToMemoryCache();
+
+    static constexpr auto maximumCacheSize = 256;
+    if (m_cache.size() > maximumCacheSize) {
+        auto toRemove = m_cache.random();
+        toRemove->value->removedFromMemoryCache();
+        m_cache.remove(toRemove);
+    }
+}
+
+void StyleSheetContentsCache::clear()
+{
+    m_cache.clear();
+}
+
 }

@@ -147,7 +147,12 @@ public:
     void setWithoutValidation(const Position&, const Position&);
 
 private:
+    friend class EditingLayoutQueries; // validateSelectionWithoutLayout
+    friend class RenderEditingServices; // validateInLayout
+    // The DOM half (VisibleSelection.cpp) hands the validation to EditingLayoutQueries::validateSelection; the render layer runs
+    // validateInLayout (rendering/editing/VisibleSelectionLayout.cpp), which canonicalises and expands.
     void validate(TextGranularity = TextGranularity::CharacterGranularity);
+    void validateInLayout(TextGranularity);
 
     // Support methods for validate()
     void setBaseAndExtentToDeepEquivalents();

@@ -22,7 +22,7 @@
 #pragma once
 
 #include <WebCore/CSSStyleSheet.h>
-#include <WebCore/StyleScope.h>
+#include <WebCore/TreeScopeStyleSheets.h>
 #include <wtf/text/TextPosition.h>
 
 namespace WebCore {
@@ -50,7 +50,9 @@ public:
     void childrenChanged(Element&);
     void finishParsingChildren(Element&);
 
-    Style::Scope* styleScope() { return m_styleScope.get(); }
+    // The collection this owner registered with, or null once it has been destroyed (G3 D3: a TreeScopeStyleSheetsHandle,
+    // the weak reference the owner used to hold on Style::Scope).
+    TreeScopeStyleSheets* styleScope() { return m_styleScope ? m_styleScope->get() : nullptr; }
 
 private:
     void createSheet(Element&, const String& text);
@@ -63,7 +65,7 @@ private:
     AtomString m_contentType;
     AtomString m_media;
     RefPtr<CSSStyleSheet> m_sheet;
-    WeakPtr<Style::Scope> m_styleScope;
+    RefPtr<TreeScopeStyleSheetsHandle> m_styleScope;
 };
 
 } // namespace WebCore

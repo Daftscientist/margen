@@ -28,8 +28,8 @@
 #pragma once
 
 #include "PseudoElementIdentifier.h"
-#include "SelectorMatchingState.h"
-#include "StyleRelations.h"
+#include "SelectorMatchCaches.h"
+#include "SelectorRelations.h"
 #include "StyleScrollbarState.h"
 #include <WebCore/CSSSelector.h>
 #include <WebCore/Element.h>
@@ -111,11 +111,11 @@ public:
         const Element* hasScope { nullptr };
         bool matchesAllHasScopes { false };
         bool isEvaluatingScopingRoot { false };
-        Style::ScopeOrdinal styleScopeOrdinal { Style::ScopeOrdinal::Element };
-        Style::SelectorMatchingState* selectorMatchingState { nullptr };
+        ScopeOrdinal styleScopeOrdinal { ScopeOrdinal::Element };
+        SelectorMatchCaches* selectorMatchingState { nullptr };
 
         // FIXME: It would be nicer to have a separate object for return values. This requires some more work in the selector compiler.
-        Style::Relations styleRelations;
+        SelectorRelations styleRelations;
         EnumSet<PseudoElementType> publicPseudoElements;
         bool matchedInsideScope { false };
         bool disallowHasPseudoClass { false };
