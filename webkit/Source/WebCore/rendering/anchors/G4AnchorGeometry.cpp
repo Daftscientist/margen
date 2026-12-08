@@ -39,6 +39,7 @@
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
+#include "StyleableRenderAdapter.h"
 
 namespace WebCore {
 
@@ -249,7 +250,7 @@ CheckedPtr<RenderBoxModelObject> G4AnchorGeometry::defaultAnchorForBox(const Ren
     if (!box.element())
         return nullptr;
 
-    auto styleable = Styleable::fromRenderer(box);
+    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(box);
     if (!styleable)
         return nullptr;
 

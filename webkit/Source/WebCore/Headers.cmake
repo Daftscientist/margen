@@ -1981,6 +1981,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleDocumentScope.h
     style/StyleImageInputs.h
     style/StyleInterpolationClient.h
+    style/StyleInterpolationInputsClient.h
     style/StyleInvalidationClient.h
     style/StyleNameScope.h
     style/StyleRenderFactsProvider.h
@@ -2403,8 +2404,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     stylecompose/G4StyleServices.h
     stylecompose/StyleAnchorSessionAdapter.h
+    stylecompose/StyleAnimationCoordinator.h
     stylecompose/StyleResolverInputsAdapter.h
     stylecompose/StyleScopeInvalidationAdapter.h
+    stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h

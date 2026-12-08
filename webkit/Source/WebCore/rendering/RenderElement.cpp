@@ -91,6 +91,7 @@
 #include "RenderTreeBuilderRuby.h"
 #include "RenderView.h"
 #include "ResolvedStyle.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleEnvironment.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGLengthContext.h"
@@ -106,6 +107,7 @@
 #include "StyleResolver.h"
 #include "StyleScope.h"
 #include "Styleable.h"
+#include "StyleableRenderAdapter.h"
 #include "TextAutoSizing.h"
 #include "ViewTransition.h"
 #include "VisibleSelection.h"
@@ -567,7 +569,7 @@ void RenderElement::initializeStyle()
     // It would be nice to assert that !parent() here, but some RenderLayer subrenderers
     // have their parent set before getting a call to initializeStyle() :|
 
-    if (auto styleable = Styleable::fromRenderer(*this))
+    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*this))
         setCapturedInViewTransition(styleable->capturedInViewTransition());
 }
 
@@ -2692,8 +2694,8 @@ std::unique_ptr<Style::ComputedStyle> RenderElement::animatedStyle()
 {
     std::unique_ptr<Style::ComputedStyle> result;
 
-    if (auto styleable = Styleable::fromRenderer(*this))
-        result = styleable->computeAnimatedStyle();
+    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*this))
+        result = StyleCompose::StyleAnimationCoordinator::computeAnimatedStyle(*styleable);
 
     if (!result)
         result = Style::ComputedStyle::clonePtr(style());

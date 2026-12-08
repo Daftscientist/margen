@@ -52,6 +52,7 @@
 #include "StylePrimitiveNumericTypes+Logging.h"
 #include "StyleScrollPadding.h"
 #include "StyleSingleAnimationRange.h"
+#include "StyleableRenderAdapter.h"
 #include "WebAnimation.h"
 
 #include "StyleResolutionContexts.h"
@@ -316,7 +317,7 @@ void ViewTimeline::cacheCurrentTime()
         if (!subject)
             return { };
 
-        CheckedPtr subjectRenderer = subject->renderer();
+        CheckedPtr subjectRenderer = StyleCompose::StyleableRenderAdapter::renderer(*subject);
         if (!subjectRenderer)
             return { };
 
@@ -487,7 +488,7 @@ const RenderBox* ViewTimeline::sourceScrollerRenderer() const
     if (!subject)
         return nullptr;
 
-    CheckedPtr subjectRenderer = subject->renderer();
+    CheckedPtr subjectRenderer = StyleCompose::StyleableRenderAdapter::renderer(*subject);
     if (!subjectRenderer)
         return { };
 
@@ -502,7 +503,7 @@ CheckedPtr<const RenderElement> ViewTimeline::stickyContainer() const
     if (!subject)
         return nullptr;
 
-    CheckedPtr renderer = subject->renderer();
+    CheckedPtr renderer = StyleCompose::StyleableRenderAdapter::renderer(*subject);
 
     CheckedPtr scrollerRenderer = sourceScrollerRenderer();
     while (renderer && renderer.get() != scrollerRenderer) {
