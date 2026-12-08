@@ -433,3 +433,44 @@ Handoffs.
 - G3: svg/SVGLengthContext.cpp passes the document to conversionDataForStyle (mechanical, applied). G2 R-moved style/query/MediaQueryEvaluator.cpp and
   SizesAttributeParser.cpp and unowned style/StyleResolveForFont.cpp changed mechanically (one handoff commit).
 - Lead: add `margen_g4_p2_plumbing` to check-quick next to the other G4 plumbing targets (P2 does not edit check scripts).
+
+
+## P11 deviations and handoffs (compose traversal, update application and renderer construction)
+
+Recorded by G4 P11 (branch `g4-p11`).
+
+- **Moves (git mv, content unchanged in the first commit).** `style/{StyleTreeResolver.{h,cpp},StyleTreeResolverInlines.h,StyleUpdate.{h,cpp},TreeResolutionState.h}` and
+  `rendering/updating/RenderTreeUpdater{,GeneratedContent,ViewTransition}.{h,cpp}` now live in `stylecompose/` as separate objects (`@no-unify`). Class and
+  function names are unchanged (`Style::TreeResolver`, `Style::Update`, `RenderTreeUpdater`, `Style::PostResolutionCallbackDisabler`): every caller includes by
+  bare name, so the move touches no caller and the compose audit classifies the objects by directory. `RenderTreeBuilder*`, `RenderTreePosition` and
+  `ElementRendererFactory*` stay in `rendering/updating/` (G5). Manifests (`G4-ownership.tsv`, `G4-compose-sources.txt`, `G7-stylecompose-sources.txt`) follow the files.
+  `G5-ownership.tsv` still lists the six updater rows under their old path (G5's file; handoff).
+- **Lower records.** `Style::ElementUpdate`/`TextUpdate` are aliases of `ResolutionRecords::ElementUpdate/TextUpdate` (P0 contract). `Update::addResolutionResult(StyleResolutionResult&&)`
+  ingests a renderer-free resolver's output in record order (elements, texts, SVG updates, root change); rebuild roots, update roots and application stay in `Update`/`RenderTreeUpdater`.
+- **P0b `Style::StylePendingElementStyles`** (`style/StyleResolutionResult.h`): the one lower, read-only interface through which the container query evaluator reads a container's
+  not-yet-applied style. `ContainerQueryEvaluationState::styleUpdate` (a `Style::Update` pointer) becomes `pendingStyles`; `Update` implements it. `StyleBuilderState`/`Resolver::ResolutionContext` carry
+  a `StyleAnchorPositionedStates*` (the lower map `TreeResolutionState` now holds) instead of a `TreeResolutionState` pointer. No lower file includes the resolver, update or state headers any more.
+- **`StyleCompose::StylePipeline`** (`stylecompose/StylePipeline.{h,cpp}`): `resolveTree(Document&, pendingUpdate, Host&)` is the loop `RenderDocumentUpdateDriver::resolveStyle` ran inline
+  (resolve; while the resolver asks for layout: apply the update and lay out, resolve again; bookkeeping; apply the last update), with the resolver alive until the last application as before.
+  The `Host` carries the three steps that touch the Document's private lifecycle state; `RenderDocumentUpdateDriver` implements it as a local class inside `resolveStyle`. Order, scope and
+  state flags are unchanged. `resolveDocumentStyle` and `propagateRootToUpdate` replace `Style::resolveForDocument` and `Adjuster::propagateToDocumentElementAndInitialContainingBlock`
+  (T-P1-document, T-P1-adjuster: closed, both declarations removed from lower headers). `Statistics` counts resolved trees and applied updates for the plumbing check.
+- **Root actions (P3 handoff).** `RenderTreeUpdater::updateRenderViewStyle` publishes the initial containing block through `StyleInvalidationClient::publishRootStyleChanges`
+  (`stylecompose/StylePipelineUpdate.cpp`), with a client created for each application (each interleaved layout generation sees the view as it is then). The adapter's body is the old `setStyle(clone)`.
+  `requestStylePass`: neither the resolver nor the updater schedules a style pass (the callers that did are DocumentScope's, already routed by P3), so there is no production call to switch.
+  The multi-column column progression of a paginated view stays a direct compose action in `resolveDocumentStyle`, because `publishRootStyleChanges` has the initial containing block update semantics only.
+- **Callback suspension.** `StyleDOMServices::resolveComputedStyle/resolvePseudoElementStyle` (G3's file) suspended post resolution callbacks with `Style::PostResolutionCallbackDisabler` (a compose class):
+  they now use `DocumentUpdateDriver::suspendPostResolutionCallbacks/resume` (G3 D8), whose compose implementation holds the same disabler, and do nothing for a document without a registered driver (renderer-free sessions).
+- **Include fallout.** Moving the bundle members changed which translation units share a unified object; `stylecompose/TreeResolutionState.h` holds the `WeakStyleable`-keyed anchor map by value, so it
+  includes `Styleable.h` itself (its `HashTraits` specialization must precede the first instantiation; the lower `StyleResolutionSession.h` keeps its forward declaration and stays at 0 per-TU violations).
+  `animation/BlendingKeyframes.cpp` names `Style::AnchorPositionEvaluator` and had reached it through `StyleBuilderState.h`: it includes the header.
+- **Not done (and why).** The full `StyleResolutionSession` (inputs, facts provider, theme for each pass) is not assembled: there is no live `StyleRenderFactsProvider` and no lower consumer that takes a session
+  (Resolver/Adjuster/BuilderState read `ResolverRenderServices`, the length/query contexts read `QueryFactsServices`, both process-wide and used outside tree resolution). Building one would be a producer without a consumer;
+  R, which deletes those accessors (T-P1-resolver, T-P2-context), threads the session and adds the provider with its first reader. What reads a session part today is wired: the anchor state map, the pending-style interface and the action client.
+- **Handoffs.** G3 (`dom`, `stylecompose/DocumentUpdateDriver.cpp`): the Document entry is `StylePipeline::resolveTree` (applied here mechanically; g3-z touches the same file in the `updateSVGRenderer` signature and `NodeRendererInlines.h`; its `SVGRendererUpdateType` move also edits `StyleUpdate.h` at its new path; both merge by rename detection).
+  `dom/Document.h`, `dom/DocumentUpdateDriver.h`, `dom/DOMLayerRegistry.cpp` still name `Style::Update`; G3 replaces them with a neutral handle when it folds the update driver. G5: `RenderTreeBuilderFormControls.cpp`, `RenderTreeBuilderList.cpp`
+  call `RenderTreeUpdater::GeneratedContent` (rendering to compose); `RenderDOMServices.cpp` the static teardown. G7: `page/DocumentPageRuntime.cpp`, `loader/FrameLoader.cpp`,
+  `history/CachedFrame.cpp`, `editing/Editor.cpp`, `editing/FrameSelection.cpp`, `rendering/RenderListBox.cpp` include `StyleTreeResolver.h` for `PostResolutionCallbackDisabler`/`postResolutionCallbacksAreSuspended` (a page-runtime to compose edge; their owners route through `DocumentUpdateDriver`).
+  Lead: add `margen_g4_p11_plumbing` to `scripts/check-quick.sh`.
+- **Plumbing.** `margen_g4_p11_plumbing` (optional target; `g4_p11_plumbing.cpp`) asserts reconstruction (display none/contents, generated content, marker, first-letter/line, backdrop, SVG renderer attribute/style updates), root actions through a counting client decorator
+  (writing mode via the client exactly once, none for an unrelated change, lower result applied through a pending update with its root change), interleaving (statistics distinguish a plain pass from container/anchor passes, style() container reading the pending style, position-try settling) and the callback order.

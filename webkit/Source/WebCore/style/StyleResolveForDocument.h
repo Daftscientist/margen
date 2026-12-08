@@ -39,9 +39,8 @@ class ComputedStyle;
 // column progression for a paginated view) is the compose side's action.
 ComputedStyle resolveDocumentStyle(const Document&);
 
-// Upper compatibility entry (T-P1-document), defined in stylecompose/StyleResolverInputsAdapter.cpp: the same style,
-// followed by the renderer application that used to sit in the middle of it. Requires a living render tree.
-ComputedStyle resolveForDocument(const Document&);
+// The renderer application that used to sit in the middle of it (a paginated view's column progression) is the
+// compose side's: StyleCompose::StylePipeline::resolveDocumentStyle.
 
 } // namespace Style
 } // namespace WebCore

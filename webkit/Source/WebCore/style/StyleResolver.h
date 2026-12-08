@@ -30,7 +30,7 @@
 #include "RuleSet.h"
 #include "StyleRenderInputs.h"
 #include "StyleScopeRuleSets.h"
-#include "TreeResolutionState.h"
+#include "StyleResolutionSession.h"
 #include <memory>
 #include <wtf/HashMap.h>
 #include <wtf/RefPtr.h>
@@ -82,7 +82,7 @@ struct ResolutionContext {
     // This needs to be provided during style resolution when up-to-date document element style is not available via DOM.
     const Style::ComputedStyle* documentElementStyle { nullptr };
     SelectorMatchingState* selectorMatchingState { nullptr };
-    CheckedPtr<TreeResolutionState> treeResolutionState { };
+    StyleAnchorPositionedStates* anchorPositionedStates { };
 
     bool isSVGUseTreeRoot { false };
 };

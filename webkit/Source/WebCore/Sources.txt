@@ -1855,9 +1855,6 @@ rendering/updating/RenderTreeBuilderRuby.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderSVG.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreeBuilderTable.cpp @header:RenderStyleGetters
 rendering/updating/RenderTreePosition.cpp @header:RenderStyleGetters
-rendering/updating/RenderTreeUpdater.cpp @header:RenderStyleGetters
-rendering/updating/RenderTreeUpdaterGeneratedContent.cpp @header:RenderStyleGetters
-rendering/updating/RenderTreeUpdaterViewTransition.cpp @header:RenderStyleGetters
 style/AnchorPositionEvaluator.cpp @header:RenderStyleGetters @cost:8
 style/AttributeChangeInvalidation.cpp @cost:4
 style/ChildChangeInvalidation.cpp @header:RenderStyleGetters @cost:5
@@ -1924,8 +1921,6 @@ style/StyleShorthandSerialization.cpp
 style/StyleSubstitutionResolver.cpp @header:RenderStyleGetters @cost:6
 style/StyleTransformResolver.cpp @cost:4
 style/StyleTheme.cpp @no-unify
-style/StyleTreeResolver.cpp @header:RenderStyleGetters @cost:9
-style/StyleUpdate.cpp
 style/Styleable.cpp @header:RenderStyleGetters @cost:7
 style/UserAgentStyle.cpp @header:RenderStyleGetters @cost:6
 style/calc/StyleCalculationTree+Conversion.cpp @header:RenderStyleGetters @cost:7
@@ -2213,10 +2208,17 @@ style/values/view-transitions/StyleViewTransitionName.cpp
 style/values/will-change/StyleWillChange.cpp
 stylecompose/DocumentUpdateDriver.cpp @no-unify
 stylecompose/G4StyleServices.cpp
+stylecompose/RenderTreeUpdater.cpp @no-unify
+stylecompose/RenderTreeUpdaterGeneratedContent.cpp @no-unify
+stylecompose/RenderTreeUpdaterViewTransition.cpp @no-unify
 stylecompose/StyleAnchorSessionAdapter.cpp
 stylecompose/StyleAnimationCoordinator.cpp @no-unify
+stylecompose/StylePipeline.cpp @no-unify
+stylecompose/StylePipelineUpdate.cpp @no-unify
 stylecompose/StyleResolverInputsAdapter.cpp @no-unify
 stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
+stylecompose/StyleTreeResolver.cpp @no-unify
+stylecompose/StyleUpdate.cpp @no-unify
 stylecompose/StyleableRenderAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
