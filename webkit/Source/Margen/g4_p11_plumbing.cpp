@@ -1,0 +1,419 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Copyright (c) 2026 Margen contributors
+// G4 P11 contract checks: the compose pipeline (Style::TreeResolver, Style::Update, RenderTreeUpdater) resolves, interleaves
+// layout and applies updates; the lower records and the lower pending-style interface carry its data; root changes leave
+// through the style action client; post resolution callbacks keep their order. Every check observes a result that a
+// broken switch changes.
+#include "config.h"
+#include "margen/margen.h"
+#include "ContainerNodeInlines.h"
+#include "DOMImplementation.h"
+#include "Document.h"
+#include "DocumentInlines.h"
+#include "ElementInlines.h"
+#include "HTMLElement.h"
+#include "HTMLNames.h"
+#include "LocalFrame.h"
+#include "LocalFrameInlines.h"
+#include "LocalFrameViewBase.h"
+#include "NodeRenderStyle.h"
+#include "Page.h"
+#include "PseudoElement.h"
+#include "RenderBoxInlines.h"
+#include "RenderElement.h"
+#include "RenderView.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleComputedStyle+SettersInlines.h"
+#include "StyleDOMServices.h"
+#include "StylePipeline.h"
+#include "StyleResolutionResult.h"
+#include "StyleScopeInvalidationServices.h"
+#include "StyleTreeResolver.h"
+#include "StyleUpdate.h"
+#include <cstdio>
+#include <cstdlib>
+#include <functional>
+#include <wtf/text/MakeString.h>
+
+#define CHECK(condition) do { if (!(condition)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #condition); std::exit(1); } } while (false)
+using namespace WebCore;
+
+static Document* documentForURL(const char* url)
+{
+    Document* result = nullptr;
+    Page::forEachPage([&](Page& page) {
+        auto* frame = page.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == WTF::String::fromUTF8(url))
+            result = frame->document();
+    });
+    return result;
+}
+
+static RefPtr<Element> element(Document& document, const char* id)
+{
+    return document.getElementById(AtomString(WTF::String::fromUTF8(id)));
+}
+
+static int width(Element& element)
+{
+    auto* box = dynamicDowncast<RenderBox>(element.renderer());
+    CHECK(box);
+    return box->borderBoxRect().width().toInt();
+}
+
+static int height(Element& element)
+{
+    auto* box = dynamicDowncast<RenderBox>(element.renderer());
+    CHECK(box);
+    return box->borderBoxRect().height().toInt();
+}
+
+static void setClass(Element& element, const char* value)
+{
+    element.setAttribute(HTMLNames::classAttr, AtomString(WTF::String::fromUTF8(value)));
+}
+
+// Forwards every operation to the services it decorates and counts the root style publications, the one operation that
+// the compose pipeline must route through the client.
+static unsigned s_publishedRootChanges;
+static unsigned s_createdClients;
+static Style::StyleDOMServices::ScopeInvalidationServicesFactory s_innerFactory;
+
+class CountingServices final : public Style::StyleScopeInvalidationServices {
+public:
+    explicit CountingServices(std::unique_ptr<Style::StyleScopeInvalidationServices>&& inner)
+        : m_inner(WTF::move(inner))
+    {
+    }
+    bool hasRenderView() const final { return m_inner->hasRenderView(); }
+    Style::StyleMediaQueryViewportState mediaQueryViewportState() const final { return m_inner->mediaQueryViewportState(); }
+    void updateAnchorScrollAdjustments() final { m_inner->updateAnchorScrollAdjustments(); }
+    Vector<Style::StyleContainerDependencySnapshot> containerDependencies(Style::StyleResolutionGeneration g) const final { return m_inner->containerDependencies(g); }
+    Vector<Style::StyleAnchorDependencySnapshot> anchorDependencies(Style::StyleResolutionGeneration g) const final { return m_inner->anchorDependencies(g); }
+    Vector<Style::StyleElementIdentity> positionTryDependencies(Style::StyleResolutionGeneration g) const final { return m_inner->positionTryDependencies(g); }
+    void applyInvalidations(std::span<const Style::StyleInvalidation> batch) final { m_inner->applyInvalidations(batch); }
+    void requestStylePass(OptionSet<Style::StyleInvalidationReason> reasons) final { m_inner->requestStylePass(reasons); }
+    void publishRootStyleChanges(const Style::StyleRootStyleChanges& changes) final
+    {
+        ++s_publishedRootChanges;
+        m_inner->publishRootStyleChanges(changes);
+    }
+
+private:
+    std::unique_ptr<Style::StyleScopeInvalidationServices> m_inner;
+};
+
+static std::unique_ptr<Style::StyleScopeInvalidationServices> createCountingServices(Document& document)
+{
+    ++s_createdClients;
+    return std::make_unique<CountingServices>(s_innerFactory(document));
+}
+
+static void checkReconstruction(const std::function<void()>& layout, Document& document)
+{
+    // display:none / display:contents
+    RefPtr dn = element(document, "dn");
+    RefPtr dnc = element(document, "dnc");
+    CHECK(dn && dnc);
+    CHECK(dn->renderer() && dnc->renderer());
+    CHECK(width(*dn) == 40 && width(*dnc) == 40);
+    setClass(*dn, "none");
+    layout();
+    CHECK(!dn->renderer() && !dnc->renderer());
+    setClass(*dn, "contents");
+    layout();
+    CHECK(!dn->renderer() && dn->hasDisplayContents());
+    CHECK(dnc->renderer() && width(*dnc) == 40);
+    setClass(*dn, "");
+    layout();
+    CHECK(dn->renderer() && !dn->hasDisplayContents() && width(*dn) == 40);
+
+    // generated content
+    RefPtr gc = element(document, "gc");
+    CHECK(gc);
+    Style::PseudoElementIdentifier before { PseudoElementType::Before };
+    Style::PseudoElementIdentifier after { PseudoElementType::After };
+    Style::PseudoElementIdentifier marker { PseudoElementType::Marker };
+    CHECK(!gc->pseudoElementIfExists(before));
+    setClass(*gc, "on");
+    layout();
+    RefPtr beforeElement = gc->pseudoElementIfExists(before);
+    CHECK(beforeElement && beforeElement->renderer());
+    CHECK(gc->pseudoElementIfExists(after) && gc->pseudoElementIfExists(after)->renderer());
+    CHECK(width(*beforeElement) == 30);
+    setClass(*gc, "");
+    layout();
+    CHECK(!gc->pseudoElementIfExists(before) && !gc->pseudoElementIfExists(after));
+
+    // marker
+    RefPtr item = element(document, "item");
+    CHECK(item);
+    CHECK(item->pseudoElementIfExists(marker) && item->pseudoElementIfExists(marker)->renderer());
+    setClass(*item, "plain");
+    layout();
+    CHECK(!item->pseudoElementIfExists(marker));
+    setClass(*item, "");
+    layout();
+    CHECK(item->pseudoElementIfExists(marker) && item->pseudoElementIfExists(marker)->renderer());
+
+    // first-letter and first-line: a larger first letter/line raises the block, and it returns when removed
+    RefPtr firstLetter = element(document, "fl");
+    RefPtr firstLine = element(document, "fline");
+    CHECK(firstLetter && firstLine);
+    int letterHeight = height(*firstLetter);
+    int lineHeight = height(*firstLine);
+    setClass(*firstLetter, "on");
+    setClass(*firstLine, "on");
+    layout();
+    CHECK(height(*firstLetter) > letterHeight);
+    CHECK(height(*firstLine) > lineHeight);
+    setClass(*firstLetter, "");
+    setClass(*firstLine, "");
+    layout();
+    CHECK(height(*firstLetter) == letterHeight);
+    CHECK(height(*firstLine) == lineHeight);
+
+    // backdrop of a top layer element
+    RefPtr popover = dynamicDowncast<HTMLElement>(element(document, "pop").get());
+    CHECK(popover);
+    Style::PseudoElementIdentifier backdrop { PseudoElementType::Backdrop };
+    CHECK(!popover->pseudoElementIfExists(backdrop));
+    CHECK(!popover->showPopoverInternal().hasException());
+    layout();
+    CHECK(popover->pseudoElementIfExists(backdrop) && popover->pseudoElementIfExists(backdrop)->renderer());
+    CHECK(!popover->hidePopoverInternal(FocusPreviousElement::No, FireEvents::No).hasException());
+    layout();
+    CHECK(!popover->pseudoElementIfExists(backdrop));
+
+    // SVG renderer updates: an attribute change and a style change
+    RefPtr rect = element(document, "sr");
+    CHECK(rect && rect->renderer());
+    auto rectWidth = [&] { return rect->renderer()->absoluteBoundingBoxRect().width(); };
+    CHECK(rectWidth() == 40);
+    rect->setAttributeWithoutSynchronization(HTMLNames::widthAttr, AtomString("70"_s));
+    layout();
+    CHECK(rectWidth() == 70);
+    setClass(*rect, "off");
+    layout();
+    CHECK(!rect->renderer());
+    setClass(*rect, "");
+    layout();
+    CHECK(rect->renderer() && rectWidth() == 70);
+    std::puts("G4 P11 reconstruction: GREEN (display none/contents, generated content, marker, first-letter/line, backdrop, SVG)");
+}
+
+static void checkRootActions(const std::function<void()>& layout, Document& document)
+{
+    // The initial containing block update leaves through the style action client (P3 handoff): a root writing mode
+    // change reaches the view only through publishRootStyleChanges, in the pass that applies the update.
+    auto& bridge = Style::StyleDOMServices::singleton();
+    s_innerFactory = bridge.setScopeInvalidationServicesFactory(createCountingServices);
+    CHECK(s_innerFactory);
+    RefPtr root = document.documentElement();
+    CHECK(root);
+    CHECK(document.renderView()->writingMode().isHorizontal());
+
+    auto before = s_publishedRootChanges;
+    auto clientsBefore = s_createdClients;
+    root->setAttribute(HTMLNames::styleAttr, AtomString("writing-mode:vertical-rl"_s));
+    layout();
+    CHECK(!document.renderView()->writingMode().isHorizontal());
+    CHECK(s_publishedRootChanges == before + 1);
+    CHECK(s_createdClients > clientsBefore);
+
+    before = s_publishedRootChanges;
+    root->removeAttribute(HTMLNames::styleAttr);
+    layout();
+    CHECK(document.renderView()->writingMode().isHorizontal());
+    CHECK(s_publishedRootChanges == before + 1);
+
+    // An unrelated style change publishes nothing.
+    before = s_publishedRootChanges;
+    RefPtr unrelated = element(document, "unrelated");
+    unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:21px"_s));
+    layout();
+    CHECK(width(*unrelated) == 21);
+    CHECK(s_publishedRootChanges == before);
+
+    // A lower result applied through a pending update: element records and the root change take the same routes.
+    auto result = Style::StyleResolutionResult { };
+    auto style = Style::ComputedStyle::clonePtr(*unrelated->renderStyle());
+    style->setVisibility(Visibility::Hidden);
+    Style::ResolutionRecords::ElementUpdateRecord record { *unrelated, unrelated->parentElementInComposedTree(), { WTF::move(style), { Style::Change::NonInherited }, false, false } };
+    result.elements.append(WTF::move(record));
+    auto originalRootStyle = Style::ComputedStyle::clonePtr(document.renderView()->style());
+    auto rootStyle = Style::ComputedStyle::clonePtr(*originalRootStyle);
+    rootStyle->setVisibility(Visibility::Hidden);
+    result.root.initialContainingBlockUpdate = WTF::move(rootStyle);
+    auto update = makeUnique<Style::Update>(document);
+    update->addResolutionResult(WTF::move(result));
+    CHECK(update->size() == 1);
+    CHECK(update->elementStyle(*unrelated)->visibility() == Visibility::Hidden);
+    CHECK(update->pendingElementStyle(*unrelated) == update->elementStyle(*unrelated));
+    CHECK(unrelated->renderer()->style().visibility() == Visibility::Visible);
+    before = s_publishedRootChanges;
+    document.updateRenderTree(WTF::move(update));
+    CHECK(unrelated->renderer()->style().visibility() == Visibility::Hidden);
+    CHECK(document.renderView()->style().visibility() == Visibility::Hidden);
+    CHECK(s_publishedRootChanges == before + 1);
+    // Restore the view and the element: the applied record is not what style resolution would produce.
+    document.renderView()->setStyle(Style::ComputedStyle::clone(*originalRootStyle));
+    unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:22px"_s));
+    layout();
+    CHECK(unrelated->renderer()->style().visibility() == Visibility::Visible);
+    CHECK(width(*unrelated) == 22);
+
+    bridge.setScopeInvalidationServicesFactory(s_innerFactory);
+    std::puts("G4 P11 root actions: GREEN (writing mode via the client, unrelated change silent, lower result applied)");
+}
+
+static void checkInterleaving(const std::function<void()>& layout, Document& document)
+{
+    using StyleCompose::StylePipeline;
+    RefPtr host = element(document, "cqhost");
+    RefPtr child = element(document, "cqchild");
+    RefPtr styleChild = element(document, "sqchild");
+    RefPtr unrelated = element(document, "unrelated");
+    CHECK(host && child && styleChild && unrelated);
+
+    // A change that needs no geometry resolves and applies in one step.
+    auto start = StylePipeline::statistics();
+    unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:23px"_s));
+    layout();
+    auto plain = StylePipeline::statistics();
+    CHECK(plain.treesResolved == start.treesResolved + 1);
+    CHECK(plain.finalUpdatesApplied == start.finalUpdatesApplied + 1);
+    CHECK(plain.interleavedUpdatesApplied == start.interleavedUpdatesApplied);
+    CHECK(width(*unrelated) == 23);
+
+    // A size container query interleaves layout, then resumes and finishes in the same pass.
+    CHECK(width(*child) == 20);
+    setClass(*host, "wide");
+    layout();
+    auto queried = StylePipeline::statistics();
+    CHECK(queried.interleavedUpdatesApplied > plain.interleavedUpdatesApplied);
+    CHECK(width(*child) == 50);
+    setClass(*host, "");
+    layout();
+    CHECK(width(*child) == 20);
+
+    // A style() container query reads the container's pending style, not the renderer's previous one.
+    CHECK(width(*styleChild) == 11);
+    RefPtr styleHost = element(document, "sqhost");
+    CHECK(styleHost);
+    styleHost->setAttribute(HTMLNames::styleAttr, AtomString("--k:on"_s));
+    layout();
+    CHECK(width(*styleChild) == 44);
+    styleHost->removeAttribute(HTMLNames::styleAttr);
+    layout();
+    CHECK(width(*styleChild) == 11);
+
+    // Anchor positioning resumes after the anchor is laid out, tries the fallback and settles.
+    RefPtr anchor = element(document, "anchor");
+    RefPtr anchored = element(document, "anchored");
+    CHECK(anchor && anchored);
+    auto anchorBefore = StylePipeline::statistics();
+    int x = anchored->renderer()->absoluteBoundingBoxRect().x();
+    anchor->setAttribute(HTMLNames::styleAttr, AtomString("margin-left:80px"_s));
+    layout();
+    CHECK(StylePipeline::statistics().interleavedUpdatesApplied > anchorBefore.interleavedUpdatesApplied);
+    CHECK(anchored->renderer()->absoluteBoundingBoxRect().x() != x);
+    anchor->setAttribute(HTMLNames::styleAttr, AtomString("margin-left:380px"_s));
+    layout();
+    CHECK(anchored->renderer()->absoluteBoundingBoxRect().x() < anchor->renderer()->absoluteBoundingBoxRect().x());
+    CHECK(anchored->renderer()->absoluteBoundingBoxRect().maxX() <= 400);
+    anchor->removeAttribute(HTMLNames::styleAttr);
+    layout();
+    std::puts("G4 P11 interleaving: GREEN (plain pass, size container, style container, anchor and position-try)");
+}
+
+static void checkCallbacks(const std::function<void()>&, Document& document)
+{
+    Vector<int> order;
+    CHECK(!Style::postResolutionCallbacksAreSuspended());
+    {
+        Style::PostResolutionCallbackDisabler outer(document);
+        CHECK(Style::postResolutionCallbacksAreSuspended());
+        Style::deprecatedQueuePostResolutionCallback([&] { order.append(1); });
+        {
+            Style::PostResolutionCallbackDisabler inner(document, Style::PostResolutionCallbackDisabler::DrainCallbacks::No);
+            Style::deprecatedQueuePostResolutionCallback([&] { order.append(2); });
+        }
+        CHECK(order.isEmpty());
+        CHECK(Style::postResolutionCallbacksAreSuspended());
+        Style::deprecatedQueuePostResolutionCallback([&] { order.append(3); });
+    }
+    CHECK(!Style::postResolutionCallbacksAreSuspended());
+    CHECK((order == Vector<int> { 1, 2, 3 }));
+
+    // The computed style path suspends the callbacks through the update driver and releases them balanced.
+    RefPtr unrelated = element(document, "unrelated");
+    unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:25px"_s));
+    CHECK(unrelated->computedStyle());
+    CHECK(!Style::postResolutionCallbacksAreSuspended());
+    auto& driver = Style::StyleDOMServices::singleton().updateDriver(document);
+    auto token = driver.suspendPostResolutionCallbacks(false);
+    CHECK(Style::postResolutionCallbacksAreSuspended());
+    bool ran = false;
+    Style::deprecatedQueuePostResolutionCallback([&] { ran = true; });
+    CHECK(!ran);
+    driver.resumePostResolutionCallbacks(token);
+    CHECK(!Style::postResolutionCallbacksAreSuspended());
+    std::puts("G4 P11 callbacks: GREEN (order, nesting, driver suspension)");
+}
+
+int main()
+{
+    auto engine = Margen::Engine::create();
+    CHECK(engine);
+    auto page = engine->createPage("g4-p11", 400, 300);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><style>
+      body { margin:0 }
+      #dn { width:40px; height:10px }
+      #dn.none { display:none } #dn.contents { display:contents }
+      #dnc { width:40px; height:10px }
+      #gc::before, #gc::after { content:none }
+      #gc.on::before { content:'b'; display:block; width:30px; height:5px }
+      #gc.on::after { content:'a' }
+      #item { display:list-item; list-style:decimal inside }
+      #item.plain { list-style:none }
+      #fl, #fline { width:200px; font-size:10px; margin:0 }
+      #fl.on::first-letter { font-size:40px }
+      #fline.on::first-line { font-size:30px }
+      #pop { width:50px; height:20px }
+      #pop::backdrop { background:rgba(0,0,0,.3) }
+      svg { display:block }
+      #sr.off { display:none }
+      #cqhost { container-type:inline-size; width:100px }
+      #cqhost.wide { width:240px }
+      #cqchild { width:20px; height:5px }
+      @container (width > 200px) { #cqchild { width:50px } }
+      #sqhost { container-name:sq }
+      #sqchild { width:11px; height:5px }
+      @container style(--k: on) { #sqchild { width:44px } }
+      #anchor { anchor-name:--a; width:20px; height:20px; margin-left:40px }
+      #anchored { position:absolute; position-anchor:--a; position-area:right; width:15px; height:15px; position-try-fallbacks:flip-inline }
+    </style>
+    <div id="dn"><div id="dnc"></div></div>
+    <div id="gc"></div>
+    <ul><li id="item">item</li></ul>
+    <p id="fl">first letter paragraph text</p>
+    <p id="fline">first line paragraph text</p>
+    <div id="pop" popover></div>
+    <svg width="120" height="40"><rect id="sr" width="40" height="20"/></svg>
+    <div id="cqhost"><div id="cqchild"></div></div>
+    <div id="sqhost"><div id="sqchild"></div></div>
+    <div id="anchor"></div><div id="anchored"></div>
+    <div id="unrelated" style="width:7px;height:5px"></div>)HTML", "http://app.test/g4-p11"));
+    page->layout();
+    RefPtr document = documentForURL("http://app.test/g4-p11");
+    CHECK(document);
+    auto layout = [&] { page->layout(); };
+    checkReconstruction(layout, *document);
+    checkInterleaving(layout, *document);
+    checkRootActions(layout, *document);
+    checkCallbacks(layout, *document);
+    std::puts("G4 P11 plumbing: GREEN");
+    return 0;
+}
