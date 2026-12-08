@@ -193,3 +193,23 @@ if (NOT MARGEN_PROFILE_CORE)
     target_compile_options(margen_drive PRIVATE -Wall -Wextra -Werror)
     target_compile_options(margen_reftest PRIVATE -Wall -Wextra -Werror)
 endif ()
+
+# G4 P7: actual lower theme root, without facade/compose bootstrap.
+
+set(margen_g4_p7_theme_SOURCES g4_p7_theme.cpp)
+set(margen_g4_p7_theme_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g4_p7_theme_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g4_p7_theme)
+WEBKIT_EXECUTABLE(margen_g4_p7_theme)
+set_target_properties(margen_g4_p7_theme PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g4_p7_theme PRIVATE -Wall -Wextra -Werror)
+target_compile_definitions(margen_g4_p7_theme PRIVATE MARGEN_P7_INTEGRATED=0)
+
+set(margen_g4_p7_plumbing_SOURCES g4_p7_theme.cpp ${margen_COMMON_SOURCES})
+set(margen_g4_p7_plumbing_FRAMEWORKS ${margen_FRAMEWORKS})
+set(margen_g4_p7_plumbing_PRIVATE_INCLUDE_DIRECTORIES ${margen_PRIVATE_INCLUDE_DIRECTORIES})
+WEBKIT_EXECUTABLE_DECLARE(margen_g4_p7_plumbing)
+WEBKIT_EXECUTABLE(margen_g4_p7_plumbing)
+set_target_properties(margen_g4_p7_plumbing PROPERTIES EXCLUDE_FROM_ALL TRUE)
+target_compile_options(margen_g4_p7_plumbing PRIVATE -Wall -Wextra -Werror)
+target_compile_definitions(margen_g4_p7_plumbing PRIVATE MARGEN_P7_INTEGRATED=1)

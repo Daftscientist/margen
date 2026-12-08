@@ -30,6 +30,7 @@
 #if USE(THEME_ADWAITA)
 
 #include "Adwaita.h"
+#include "AdwaitaThemeState.h"
 #include "Color.h"
 #include "FontCascade.h"
 #include <wtf/NeverDestroyed.h>
@@ -75,17 +76,15 @@ void ThemeAdwaita::refreshSettings()
 
 void ThemeAdwaita::setAccentColor(const Color& color)
 {
-    if (m_accentColor == color)
+    if (!AdwaitaThemeState::setAccentColor(color))
         return;
-
-    m_accentColor = color;
 
     platformColorsDidChange();
 }
 
 Color ThemeAdwaita::accentColor()
 {
-    return m_accentColor;
+    return AdwaitaThemeState::accentColor();
 }
 
 InterfaceContrastPreference ThemeAdwaita::userPreferredContrast() const

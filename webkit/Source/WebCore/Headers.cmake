@@ -2039,6 +2039,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/computed/data/StyleTransformData.h
     style/computed/data/StyleVisitedLinkColorData.h
 
+    style/theme/StyleThemeAdwaita.h
+    style/theme/StyleThemeBackend.h
+
     style/values/StyleValueTypes.h
 
     style/values/align/StyleAlignContent.h
