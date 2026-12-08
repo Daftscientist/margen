@@ -167,6 +167,15 @@ void RenderElementStageState::bind(RenderStageServices& services)
 // (its service was detached, shut down or replaced). Executing a family operation without its
 // service stops explicitly: a required layout, paint or style operation is never replaced by a
 // silent default.
+void RenderElement::releaseStageHandles() const
+{
+    if (!m_elementStageState)
+        return;
+    m_elementStageState->layout.reset();
+    m_elementStageState->paint.reset();
+    m_elementStageState->style.reset();
+}
+
 RenderElementStageState& RenderElement::ensureStageState() const
 {
     if (!m_elementStageState)

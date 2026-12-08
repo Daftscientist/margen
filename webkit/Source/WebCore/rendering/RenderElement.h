@@ -367,7 +367,14 @@ public:
 protected:
     RenderElement(Type, Element&, Style::ComputedStyle&&, OptionSet<TypeFlag>, TypeSpecificFlags);
     RenderElement(Type, Document&, Style::ComputedStyle&&, OptionSet<TypeFlag>, TypeSpecificFlags);
+public:
+    // Drops the cached typed stage handles (rendering/stage/a2); the next execution request
+    // rebinds them to the services of the renderer at that time. Every family implementation
+    // calls it from willDetachRenderer, so a renderer that moves to another context never keeps
+    // dispatching to the previous one.
+    void releaseStageHandles() const;
 
+protected:
     // The typed stage clients (G5 A2). The upper-stage implementations are in
     // layout/algorithms/g5/a2 (layout), paint/g5/a2 (paint, style).
     RenderElementLayoutClient& elementLayoutClient() const;

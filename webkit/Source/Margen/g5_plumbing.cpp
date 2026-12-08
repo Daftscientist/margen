@@ -214,7 +214,12 @@ public:
     explicit FakeElementLayout(FakeElementLog& log) : m_log(log) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
-    void willDetachRenderer(RenderObject&) final { ++m_log.layoutDetaches; }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        ++m_log.layoutDetaches;
+        if (auto* element = dynamicDowncast<RenderElement>(renderer))
+            element->releaseStageHandles();
+    }
     void layoutChildren(RenderElement&) final { ++m_log.layoutChildren; }
     void layoutBoxStyleWillChange(RenderElement&, const Style::ComputedStyle&, Style::Difference) final { ++m_log.willChange; }
     void layoutBoxStyleDidChange(RenderElement&) final { ++m_log.didChange; }
@@ -228,7 +233,12 @@ public:
     explicit FakeElementPaint(FakeElementLog& log) : m_log(log) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
-    void willDetachRenderer(RenderObject&) final { ++m_log.paintDetaches; }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        ++m_log.paintDetaches;
+        if (auto* element = dynamicDowncast<RenderElement>(renderer))
+            element->releaseStageHandles();
+    }
     void paintAsInlineBlock(RenderElement&, PaintInfo&, const LayoutPoint&) final { }
     void paintOutline(RenderElement&, PaintInfo&, const LayoutRect&) final { }
     void issueRepaintForOutlineAuto(RenderElement&, float) final { ++m_log.outlineAuto; }
@@ -252,7 +262,12 @@ public:
     explicit FakeElementStyle(FakeElementLog& log) : m_log(log) { }
     void ref() const final { RefCounted::ref(); }
     void deref() const final { RefCounted::deref(); }
-    void willDetachRenderer(RenderObject&) final { ++m_log.styleDetaches; }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        ++m_log.styleDetaches;
+        if (auto* element = dynamicDowncast<RenderElement>(renderer))
+            element->releaseStageHandles();
+    }
     std::unique_ptr<Style::ComputedStyle> resolvePseudoElementStyle(Element&, const Style::PseudoElementRequest&, const Style::ComputedStyle& parentStyle) final
     {
         ++m_log.pseudo;
@@ -344,10 +359,10 @@ static void checkRenderElementStages(Margen::Engine& engine)
             CHECK(!p->hasAcceleratedCompositing()); CHECK(log.accelerated == 1);
         }
         CHECK(log.layoutDetaches == 1 && log.styleDetaches == 1 && log.paintDetaches == 1); // Once each, not repeated.
-        // The fake context ends: its handles are revoked and the renderer rebinds to the integrated
-        // context on its next request. (A family of a context that stays alive drops the cached handle
-        // of the renderer in willDetachRenderer, as the integrated families do.)
-        fake->shutdown();
+        // The renderer returns to the integrated context while the fake context is still alive: the
+        // fake families dropped the cached handles when the renderer left (releaseStageHandles), so
+        // the next request binds to the integrated families, not to the fake ones.
+        CHECK(fake->isActive());
         CHECK(services->attachRenderer(*p) == RenderStageStatus::Ok);
         auto before = renderElementLayoutCounters();
         auto anchorAfter = p->absoluteAnchorRect();

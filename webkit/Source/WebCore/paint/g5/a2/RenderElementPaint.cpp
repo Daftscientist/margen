@@ -450,8 +450,8 @@ public:
 
     void willDetachRenderer(RenderObject& renderer) final
     {
-        if (auto* element = dynamicDowncast<RenderElement>(renderer); element && element->m_elementStageState)
-            element->m_elementStageState->paint.reset();
+        if (auto* element = dynamicDowncast<RenderElement>(renderer))
+            element->releaseStageHandles();
     }
     void paintAsInlineBlock(RenderElement& renderer, PaintInfo& paintInfo, const LayoutPoint& childPoint) final
     {

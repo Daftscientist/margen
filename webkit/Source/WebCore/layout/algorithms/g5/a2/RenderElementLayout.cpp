@@ -330,8 +330,8 @@ public:
 
     void willDetachRenderer(RenderObject& renderer) final
     {
-        if (auto* element = dynamicDowncast<RenderElement>(renderer); element && element->m_elementStageState)
-            element->m_elementStageState->layout.reset();
+        if (auto* element = dynamicDowncast<RenderElement>(renderer))
+            element->releaseStageHandles();
     }
     void layoutChildren(RenderElement& renderer) final
     {
