@@ -25,7 +25,6 @@
 #include "config.h"
 #include "RenderBlockFlow.h"
 
-#include "StyleComputedValueAdapter.h"
 #include "AXNotificationSink.h"
 #include "BlockStepSizing.h"
 #include "DocumentEditing.h"
@@ -72,6 +71,7 @@
 #include "RenderTreeBuilder.h"
 #include "RenderView.h"
 #include "Settings.h"
+#include "StyleComputedValueAdapter.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleSelfAlignmentData.h"
 #include "TextAutoSizing.h"

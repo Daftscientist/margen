@@ -4,34 +4,25 @@
 #include "config.h"
 #include "G4StyleServices.h"
 
-#include "StyleThemeAdwaita.h"
-#include "StyleTheme.h"
 #include "StyleScopeInvalidationAdapter.h"
+#include "StyleThemeAdwaita.h"
 
 namespace WebCore::StyleCompose {
 
-using namespace Style;
-
 namespace {
-bool initialized;
+bool servicesInitialized;
 }
 
 void initializeG4StyleServices()
 {
     initializeDefaultStyleTheme();
     initializeScopeInvalidationServices();
-    initialized = true;
+    servicesInitialized = true;
 }
 
 bool g4StyleServicesInitialized()
 {
-    return initialized;
-}
-
-StyleTheme& integratedStyleTheme()
-{
-    RELEASE_ASSERT(initialized);
-    return Style::defaultStyleTheme();
+    return servicesInitialized;
 }
 
 } // namespace WebCore::StyleCompose
