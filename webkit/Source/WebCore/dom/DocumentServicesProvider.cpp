@@ -69,11 +69,9 @@ public:
     const Vector<CompositionUnderline>& customCompositionUnderlines() const final { static NeverDestroyed<Vector<CompositionUnderline>> values; return values.get(); }
     const Vector<CompositionHighlight>& customCompositionHighlights() const final { static NeverDestroyed<Vector<CompositionHighlight>> values; return values.get(); }
     RenderInline* writingSuggestionRenderer() const final { return { }; }
-    void setWritingSuggestionRenderer(RenderInline& arg0) final {  }
     WritingSuggestionData* writingSuggestionData() const final { return { }; }
     Node* nodeBeforeWritingSuggestions() const final { return { }; }
     Vector<String> dictationAlternativesForMarker(const DocumentMarker& arg0) final { return { }; }
-    void renderLayerDidScroll(const RenderLayer& arg0) final {  }
     bool shouldBeginEditing(const SimpleRange& arg0) final { return false; }
     void didBeginEditing() final {  }
     void didEndEditing() final {  }
