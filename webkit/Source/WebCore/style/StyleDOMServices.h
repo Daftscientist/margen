@@ -41,7 +41,6 @@ public:
     std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) final;
     TreeScopeStyleSheets& documentStyleSheets(Document&) final;
     DocumentStyleSheets& documentStyleSheetSet(Document&) final;
-    const TreeScopeStyleSheets& styleSheetsForNode(const Node&) final;
     const Style::ComputedStyle* resolveComputedStyle(Element&, ResolveComputedStyleMode) final;
     const Style::ComputedStyle& resolvePseudoElementStyle(Element&, const Style::PseudoElementIdentifier&) final;
     StyleInvalidationClient& invalidation() final;

@@ -178,7 +178,7 @@ static bool hasSVGTagName(const Element& element, const SVGQualifiedName& name)
 
 static inline RendererHandle* rendererHandleOf(const Node& node)
 {
-    return DOMLayerRegistry::render().rendererHandle(node);
+    return node.rendererHandle();
 }
 
 static inline const ComputedStyleFacts& styleFacts()
@@ -870,8 +870,8 @@ bool Element::hasFocusableStyle() const
         return isFocusableStyle(&renderer->computedStyle());
 
     // Compute style in yet unstyled subtree without resolving full style.
-    CheckedPtr style = const_cast<Element&>(*this).resolveComputedStyle(ResolveComputedStyleMode::RenderedOnly);
-    return isFocusableStyle(style.get());
+    const Style::ComputedStyle* style = const_cast<Element&>(*this).resolveComputedStyle(ResolveComputedStyleMode::RenderedOnly);
+    return isFocusableStyle(style);
 }
 
 bool Element::isFocusable() const
@@ -3836,7 +3836,7 @@ bool Element::needsStyleInvalidation() const
     if (!inRenderedDocument())
         return false;
     // If :has() is present a change in an element may affect elements outside its subtree.
-    if (styleValidity() >= Style::Validity::SubtreeInvalid && !DOMLayerRegistry::style().styleSheetsForNode(*this).usesHasPseudoClass())
+    if (styleValidity() >= Style::Validity::SubtreeInvalid && !treeScope().styleSheets().usesHasPseudoClass())
         return false;
     if (document().documentElement() && document().documentElement()->styleValidity() >= Style::Validity::SubtreeInvalid)
         return false;
@@ -4659,7 +4659,7 @@ void Element::resetComputedStyle()
         // style ends up identical, so observers may do redundant work.
         if (element.hasCustomStyleResolveCallbacks() && !element.renderer())
             element.willResetComputedStyle();
-        element.elementRareData()->setComputedStyle(nullptr);
+        element.elementRareData()->setComputedStyle(ComputedStyleHandle { });
     };
     reset(*this);
     for (Ref child : descendantsOfType<Element>(*this)) {

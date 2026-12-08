@@ -34,6 +34,7 @@
 #include "NodeDocument.h"
 #include "Position.h"
 #include "SimpleRange.h"
+#include "StyleSheet.h"
 #include "Text.h"
 #include "VisibleSelection.h"
 #include "IntRect.h"
@@ -85,6 +86,13 @@ public:
     bool usesStyleBasedEditability() const final { return false; }
     bool usesHasPseudoClass() const final { return false; }
     Style::SelectorsForStyleAttribute selectorsForStyleAttribute() final { return Style::SelectorsForStyleAttribute::None; }
+    bool activeStyleSheetsContains(const CSSStyleSheet&) const final { return false; }
+    void addKeyframeStyleIfResolverExists(StyleRuleKeyframes&) final { }
+    const Vector<Ref<StyleSheet>>& styleSheetsForStyleSheetList() final
+    {
+        static NeverDestroyed<Vector<Ref<StyleSheet>>> empty;
+        return empty;
+    }
     void didChangeActiveStyleSheetCandidates() final { }
     void didChangeStyleSheetContents() final { }
     void didChangeViewportSize() final { }
@@ -265,7 +273,6 @@ public:
     std::unique_ptr<TreeScopeStyleSheets> createShadowRootStyleSheets(ShadowRoot&) final { return makeUnique<NullTreeScopeStyleSheets>(); }
     TreeScopeStyleSheets& documentStyleSheets(Document&) final { return m_documentStyleSheets; }
     DocumentStyleSheets& documentStyleSheetSet(Document&) final { return m_documentStyleSheetSet; }
-    const TreeScopeStyleSheets& styleSheetsForNode(const Node&) final { return m_documentStyleSheets; }
     const Style::ComputedStyle* resolveComputedStyle(Element&, ResolveComputedStyleMode) final { return nullptr; }
     const Style::ComputedStyle& resolvePseudoElementStyle(Element&, const Style::PseudoElementIdentifier&) final { RELEASE_ASSERT_NOT_REACHED(); }
     StyleInvalidationClient& invalidation() final { return m_invalidation; }
@@ -556,7 +563,6 @@ public:
     bool viewTransitionDocumentElementIsCaptured(const ViewTransition&) final { return false; }
 
     std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) final { return nullptr; }
-    RendererHandle* rendererHandle(const Node&) final { return nullptr; }
     void suspendWidgetHierarchyUpdates() final { }
     void resumeWidgetHierarchyUpdates() final { }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }

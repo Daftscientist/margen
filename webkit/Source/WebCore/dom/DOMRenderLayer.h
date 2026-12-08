@@ -36,11 +36,6 @@ public:
     // D2/C6: the render extension of a document (owns RenderView, the pending render tree update).
     virtual std::unique_ptr<DocumentExtension> createDocumentExtension(Document&) = 0;
 
-    // P0b (N1): the renderer of a node as the DOM-facing handle (null: the node has no renderer). Node::renderer()
-    // returns the render layer's own type, which dom cannot name; N2 turns Node::m_renderer into a RendererHandle*
-    // and this operation into an inline read of it.
-    virtual RendererHandle* rendererHandle(const Node&) = 0;
-
     virtual ExceptionOr<void> captureOldViewTransitionState(ViewTransition&) = 0;
     virtual void activateViewTransition(ViewTransition&) = 0;
     virtual void handleViewTransitionFrame(ViewTransition&) = 0;

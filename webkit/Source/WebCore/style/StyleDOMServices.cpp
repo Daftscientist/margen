@@ -119,12 +119,6 @@ DocumentStyleSheets& StyleDOMServices::documentStyleSheetSet(Document& document)
     return StyleDocumentExtension::ensure(document).scope;
 }
 
-// P0b (N1): Style::Scope::forNode().
-const TreeScopeStyleSheets& StyleDOMServices::styleSheetsForNode(const Node& node)
-{
-    return Style::Scope::forNode(node);
-}
-
 // P0b (N1): the bodies of Element::resolveComputedStyle() and Element::resolvePseudoElementStyle(), moved unchanged
 // (the element is `target`; Element declares this class a friend for its private members).
 const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& target, ResolveComputedStyleMode mode)

@@ -28,6 +28,7 @@
 #include "config.h"
 #include "NodeRenderStyle.h"
 #include "StyleScope.h"
+#include "CSSKeyframesRule.h"
 
 #include "CSSCounterStyleRegistry.h"
 #include "CSSFontSelector.h"
@@ -681,6 +682,12 @@ const Vector<Ref<CSSStyleSheet>> Scope::activeStyleSheetsForInspector()
     }
 
     return result;
+}
+
+void Scope::addKeyframeStyleIfResolverExists(StyleRuleKeyframes& rule)
+{
+    if (RefPtr resolver = resolverIfExists())
+        resolver->addKeyframeStyle(rule);
 }
 
 bool Scope::activeStyleSheetsContains(const CSSStyleSheet& sheet) const

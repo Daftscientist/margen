@@ -310,11 +310,6 @@ std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Do
     return makeUnique<RenderDocumentExtension>(document);
 }
 
-RendererHandle* RenderDOMServices::rendererHandle(const Node& node)
-{
-    return toHandle(node.renderer());
-}
-
 void RenderDOMServices::suspendWidgetHierarchyUpdates()
 {
     WidgetHierarchyUpdatesSuspensionScope::suspend();

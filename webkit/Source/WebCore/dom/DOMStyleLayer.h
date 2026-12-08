@@ -44,10 +44,6 @@ public:
     virtual TreeScopeStyleSheets& documentStyleSheets(Document&) = 0;
     virtual DocumentStyleSheets& documentStyleSheetSet(Document&) = 0;
 
-    // P0b (N1): Style::Scope::forNode(node), the stylesheet collection that owns `node` (its shadow root's, or the
-    // document's). N2 replaces the call sites with node.treeScope().styleSheets() when TreeScope holds the interface.
-    virtual const TreeScopeStyleSheets& styleSheetsForNode(const Node&) = 0;
-
     // P0b (N1): the bodies of Element::resolveComputedStyle and Element::resolvePseudoElementStyle (the style
     // resolution that fills ElementRareData's computed style and a style's pseudo-element styles). With no style
     // layer there is no style: the first returns null and the second is unreachable (it needs a parent style).
