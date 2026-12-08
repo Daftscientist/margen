@@ -36,7 +36,6 @@
 #include "MediaList.h"
 #include "NodeDocument.h"
 #include "NodeRenderStyle.h"
-#include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleResolutionContexts.h"
 #include "StyleRule.h"
@@ -104,9 +103,9 @@ auto ContainerQueryEvaluator::featureEvaluationContextForQuery(const CQ::Contain
     CheckedPtr rootStyle = document->documentElement()->renderStyle();
 
     return MQ::FeatureEvaluationContext {
-        document.get(),
-        conversionDataForStyle(*containerStyle, rootStyle.get(), containerParentStyle.get(), document->renderView(), container.get()),
-        container->renderer()
+        .document = document.get(),
+        .conversionData = conversionDataForStyle(*containerStyle, rootStyle.get(), containerParentStyle.get(), document.ptr(), container.get()),
+        .container = queryFactsServices().containerFacts(*container)
     };
 }
 
@@ -118,7 +117,7 @@ RefPtr<const Element> ContainerQueryEvaluator::selectContainer(CQ::ContainerRequ
     // considered to just those with a matching query container name."
     // https://drafts.csswg.org/css-contain-3/#container-rule
 
-    auto isValidContainer = [&](const Style::ContainerType& containerType, const RenderElement* principalBox) {
+    auto isValidContainer = [&](const Style::ContainerType& containerType, const Element& candidate) {
         // A scroll-state query requires a scroll-state container.
         if (requirements.scrollState && !containerType.hasScrollState())
             return false;
@@ -131,12 +130,14 @@ RefPtr<const Element> ContainerQueryEvaluator::selectContainer(CQ::ContainerRequ
         if (containerType.hasSize())
             return true;
         if (containerType.hasInlineSize()) {
+            auto principalBox = queryFactsServices().containerFacts(candidate);
             // Without a principal box the container matches but the query against it will evaluate to Unknown.
-            if (!principalBox)
+            if (!principalBox.hasRenderer)
                 return true;
             if (requirements.sizeAxes.contains(CQ::Axis::Block))
                 return false;
-            return !requirements.sizeAxes.contains(principalBox->isHorizontalWritingMode() ? CQ::Axis::Height : CQ::Axis::Width);
+            ASSERT(principalBox.writingMode);
+            return !requirements.sizeAxes.contains(!principalBox.writingMode || principalBox.writingMode->isHorizontal() ? CQ::Axis::Height : CQ::Axis::Width);
         }
         // A normal container, or a scroll-state-only container, provides no size
         // containment and so is not a valid container for a size query.
@@ -149,7 +150,7 @@ RefPtr<const Element> ContainerQueryEvaluator::selectContainer(CQ::ContainerRequ
         CheckedPtr style = styleForContainer(candidateElement, requirements, evaluationState);
         if (!style)
             return false;
-        if (!isValidContainer(style->containerType(), candidateElement.renderer()))
+        if (!isValidContainer(style->containerType(), candidateElement))
             return false;
         if (name.isEmpty())
             return true;
