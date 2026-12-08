@@ -1,6 +1,6 @@
 # G5 A1 — renderer identity, lifetime and attachments
 
-Author: GPT-6.1 Sol via Codex. Branch: g5-a1. G3 IR prerequisite:
+Author: GPT-6.1 Sol (Codex). Branch: g5-a1. G3 IR prerequisite:
 01b8d1f45392985cbc9de6174f9e6ca6589fb510 (PR #26), already inherited by this
 branch. Integration base: origin/rust-workspace fcb5bed1, merged in
 2b22149f (merge, never rebase). The earlier controlled baseline at 0114119b
@@ -66,6 +66,11 @@ SVGRenderSupport::findTreeRootObject, without importing SVG painting support.
   disconnected-document adapter returns false. This keeps bidi selection quad
   reconstruction in boxlayout, without Editor or paint-service dependencies.
 
+- 6ffe0ae5 — P0b: release block-flow line layout before stage detach.
+  B4 owns RenderBlockFlow.{h,cpp}. A1 needs the narrow detachLineLayout()
+  operation to destroy the existing line-layout owner while its reverse box
+  association is valid. It introduces no invalidation or paint side effects.
+
 ## Source and include ownership
 
 The package accounts for all 14 original files and its five declared outputs.
@@ -74,14 +79,22 @@ mutation-guard, tree-order and geometry-map files retain pure topology/geometry
 bodies. There are no mixed A1 source rows and no hidden C++ inputs. All five
 new output paths are in owned/a1.txt; the complete map is a1-stages.tsv.
 
-The per-TU scanner measures **59 -> 28** forbidden pairs: B **33 -> 28**,
-L **25 -> 0**, compose **1 -> 0**, P **0 -> 0**. Mixed sources: **14 -> 0**.
-Both reports scan 17 native-stage inputs; paint outputs are excluded by stage.
-These initial figures use the saved 0114119b before report; the paired new-base
-measurement below supersedes them once complete.
+The current same-base A1-only compiler scan measures **59 -> 28** forbidden
+pairs: B **33 -> 28**, L **25 -> 0**, compose **1 -> 0**, P **0 -> 0**.
+Mixed sources: **14 -> 0**; hidden C++ inputs **0 -> 0**. Before scans the
+14 original files; after adds the three native-stage outputs (17 inputs).
+Both use the merged build's compiler flags. A compiler VFS overlay reads all
+14 original files from origin/rust-workspace 4654c52e for before; no worktree
+source or build object is replaced. File hashes are in
+build/a1-resume-before/source-proof.json. The scan invokes the existing G5
+include scanner with the package map and A1-containing object records only,
+because the global ownership inventory rejects newly landed G3 files.
+This is package evidence, not a global ownership/gate pass.
+
 The 28 surviving pairs occur in three TUs (8 layout, 10 RenderObject, 10
 RenderGeometryMap). All are transitive dependencies through foreign headers,
-with the compiler include chains retained in build/a1-include-tree-*.log:
+with fresh compiler include chains in
+build/a1-resume-after/include-tree-*.log and include-chains.json:
 
 | Foreign path / owner | Remaining headers and remedy |
 | --- | --- |
@@ -96,18 +109,19 @@ the strict G5 gate passes. No foreign file or gate classification was changed.
 
 ## Verification
 
-Evidence is being collected after merge 2b22149f. The controlled before reports
-are build/a1-merged-before/*, produced at 0114119b before restoring the saved
-implementation. The final reports are build/a1-final-after/* on the newer
-integration base; merge changes are not attributed to A1.
+Fresh evidence uses build/a1-resume-*.log and build/a1-resume-{before,after}/.
+Earlier Dec 2 build/a1-final-* records are historical; their plumbing and
+reftest results failed and do not establish parity.
 
-Ordinary syntax checks of RenderObject.cpp, RenderObjectLayout.cpp and
-RenderObjectPaint.cpp pass. Build-only wrappers force ASSERT_ENABLED and
-TREE_DEBUGGING after config.h; all three extracted TUs pass those checks too.
-The assertion-only out-of-flow descendant check stays in boxlayout, and upper
-document diagnostics use DocumentHost::isRootFrame rather than runtime inlines.
+Standalone syntax checks of RenderObject.cpp, RenderObjectLayout.cpp and
+RenderObjectPaint.cpp pass on the merged tree. Build-only wrappers forcing
+ASSERT_ENABLED and TREE_DEBUGGING also pass for all three TUs
+(build/a1-resume-layout-syntax.log and build/a1-resume-early-syntax.log).
+The assertion-only out-of-flow descendant check stays in boxlayout, and
+upper document diagnostics use DocumentHost::isRootFrame.
 
-Final build, quick/full, plumbing and gate results follow after completion.
+Fresh linked build, plumbing, quick/full and gate evidence follows after
+the detached validation worker completes.
 
 ## G5 A1 deviations
 
@@ -121,7 +135,7 @@ all upstream check functions remain whole.
 
 No A1-owned source path appears in G2-R-moves.tsv. For current G5 metadata,
 the mechanical caller-handoff updates exact path fields in G5-ownership.tsv,
-p0-stages.tsv and the two native source manifests using that map and the
+p0-stages.tsv and the rendertree source manifest using that map and the
 four data headers moved to dom by G3 N1. Metadata owner: G5 P0/R lead;
 affected row owners remain G2-R (22 style values), D (three hit/scroll value
 headers) and A2 (RenderPtr.h). Stages, symbol regexes, ownership and gate
@@ -132,3 +146,18 @@ The initial G5 report attempt stops with exit 2 at the obsolete
 rendering/HitTestRequest.h input. Cargo is absent in the container; no native
 Cargo test/isolation result is claimed. Final report attempts and integrated
 verification follow below.
+
+### Teardown ordering correction
+
+The saved Dec 2 validation did not pass: G5 and G1 plumbing crashed, and the
+full reftest canary failed. A local diagnostic signal handler and addr2line
+resolved the old binary's crash to LayoutIntegration::LineLayout::~LineLayout
+through RenderBlockFlow destruction and document teardown. LineLayout::flow()
+reads rootLayoutBox()->rendererForIntegration(); A1 had cleared that reverse
+association at willBeDestroyed before the derived member destructor ran.
+
+Commits 6ffe0ae5 (minimal B4 interface) and bc4e375e (owned layout adapter)
+release the existing line-layout algorithm through the typed layout family
+before clearLayoutBox(). Registry invalidation still precedes callbacks;
+renderer identity and abstract attachment teardown are preserved. No golden,
+feature, harness, tolerance or gate rule is changed.
