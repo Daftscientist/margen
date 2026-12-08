@@ -13,6 +13,7 @@
 #include <limits>
 #include <memory>
 #include <wtf/CheckedPtr.h>
+#include <wtf/FastMalloc.h>
 #include <wtf/OptionSet.h>
 #include <wtf/Ref.h>
 #include <wtf/RefPtr.h>
@@ -64,6 +65,8 @@ struct TextUpdateRecord {
 // holds the previous pass's style. The compose pipeline's pending update record implements it; a renderer-free
 // caller passes none (P11; the old code held the compose-side Update directly).
 class StylePendingElementStyles : public CanMakeCheckedPtr<StylePendingElementStyles, WTF::DefaultedOperatorEqual::No, WTF::CheckedPtrDeleteCheckException::Yes> {
+    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(StylePendingElementStyles);
+    WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(StylePendingElementStyles);
 public:
     virtual ~StylePendingElementStyles() = default;
     virtual const ComputedStyle* pendingElementStyle(const WebCore::Element&) const = 0;
