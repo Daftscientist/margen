@@ -22,9 +22,8 @@
 #include "config.h"
 #include "SVGSymbolElement.h"
 
-#include "LegacyRenderSVGHiddenContainer.h"
+#include "ElementRendererKind.h"
 #include "NodeDocument.h"
-#include "RenderSVGHiddenContainer.h"
 #include "SVGFitToViewBox.h"
 #include "SVGNames.h"
 #include "Settings.h"
@@ -57,11 +56,9 @@ bool SVGSymbolElement::selfHasRelativeLengths() const
     return hasAttribute(SVGNames::viewBoxAttr);
 }
 
-RenderPtr<RenderElement> SVGSymbolElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGSymbolElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGHiddenContainer>(RenderObject::Type::SVGHiddenContainer, *this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGHiddenContainer>(RenderObject::Type::LegacySVGHiddenContainer, *this, WTF::move(style));
+    return ElementRendererKind::SVGSymbolElement;
 }
 
 }

@@ -117,7 +117,7 @@ private:
     bool isValid() const final { return SVGTests::isValid(); }
     bool supportsMarkers() const final { return true; }
 
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) final;
+    ElementRendererKind rendererKind() const final;
 
     Node::NeedsPostConnectionSteps insertionSteps(InsertionType, ContainerNode&) final;
     void removingSteps(RemovalType, ContainerNode&) final;

@@ -116,6 +116,7 @@ dom/DOMRectList.h
 dom/DOMRectReadOnly.cpp
 dom/DOMRectReadOnly.h
 dom/DOMRenderLayer.h
+dom/DOMSVGLayers.h
 dom/DOMStringList.cpp
 dom/DOMStringList.h
 dom/DOMStringMap.h

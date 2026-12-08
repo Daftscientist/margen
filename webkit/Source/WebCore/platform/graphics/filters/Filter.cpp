@@ -31,6 +31,7 @@
 #include "FilterResults.h"
 #include "FilterStyle.h"
 #include "ImageBuffer.h"
+#include "GraphicsContext.h"
 
 namespace WebCore {
 
@@ -156,6 +157,11 @@ ImageBuffer* Filter::filterResultBuffer(FilterImage& filterImage) const
 #endif
 
     return filterImage.imageBuffer();
+}
+
+FloatSize Filter::platformShadowOffset(const GraphicsContext& context, const FloatSize& offset) const
+{
+    return context.platformShadowOffset(offset);
 }
 
 } // namespace WebCore

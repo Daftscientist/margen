@@ -22,9 +22,8 @@
 #include "config.h"
 #include "SVGDefsElement.h"
 
-#include "LegacyRenderSVGHiddenContainer.h"
+#include "ElementRendererKind.h"
 #include "NodeDocument.h"
-#include "RenderSVGHiddenContainer.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include "Settings.h"
@@ -50,11 +49,9 @@ bool SVGDefsElement::isValid() const
     return SVGTests::isValid();
 }
 
-RenderPtr<RenderElement> SVGDefsElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGDefsElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGHiddenContainer>(RenderObject::Type::SVGHiddenContainer, *this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGHiddenContainer>(RenderObject::Type::LegacySVGHiddenContainer, *this, WTF::move(style));
+    return ElementRendererKind::SVGDefsElement;
 }
 
 }

@@ -33,7 +33,7 @@ public:
 private:
     SVGTextElement(const QualifiedName&, Document&);
 
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) override;
+    ElementRendererKind rendererKind() const override;
     bool childShouldCreateRenderer(const Node&) const override;
 
     void childrenChanged(const ChildChange&) final;

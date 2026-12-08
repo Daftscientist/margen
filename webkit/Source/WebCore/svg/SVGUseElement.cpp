@@ -25,6 +25,7 @@
  */
 
 #include "config.h"
+#include "ElementRendererKind.h"
 #include "SVGDOMNamespace.h"
 #include "SVGUseElement.h"
 
@@ -37,7 +38,6 @@
 #include "ElementChildIteratorInlines.h"
 #include "Event.h"
 #include "EventNames.h"
-#include "LegacyRenderSVGResource.h"
 #include "LegacyRenderSVGTransformableContainer.h"
 #include "NodeName.h"
 #include "RenderSVGTransformableContainer.h"
@@ -326,13 +326,9 @@ RefPtr<SVGElement> SVGUseElement::targetClone() const
     return root ? downcast<SVGElement>(root->firstChild()) : nullptr;
 }
 
-RenderPtr<RenderElement> SVGUseElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGUseElement::rendererKind() const
 {
-    if (style.display() == Style::DisplayType::Contents)
-        return nullptr;
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGTransformableContainer>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGTransformableContainer>(*this, WTF::move(style));
+    return ElementRendererKind::SVGUseElement;
 }
 
 static bool NODELETE isDirectReference(const SVGElement& element)

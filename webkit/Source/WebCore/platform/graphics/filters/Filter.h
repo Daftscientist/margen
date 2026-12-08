@@ -69,6 +69,9 @@ public:
 
     FloatRect referenceBox() const { return m_geometry.referenceBox; }
 
+    // The graph asks its supplied paint runtime for context-dependent shadow geometry.
+    virtual FloatSize platformShadowOffset(const GraphicsContext&, const FloatSize&) const;
+
     virtual FloatSize resolvedSize(const FloatSize& size) const { return size; }
     virtual FloatPoint3D resolvedPoint3D(const FloatPoint3D& point) const { return point; }
 

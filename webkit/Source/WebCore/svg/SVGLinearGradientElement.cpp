@@ -27,11 +27,10 @@
 
 #include "ContainerNodeInlines.h"
 #include "Document.h"
+#include "ElementRendererKind.h"
 #include "FloatPoint.h"
-#include "LegacyRenderSVGResourceLinearGradient.h"
 #include "LinearGradientAttributes.h"
 #include "NodeName.h"
-#include "RenderSVGResourceLinearGradient.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGLengthValue.h"
 #include "SVGNames.h"
@@ -103,11 +102,9 @@ void SVGLinearGradientElement::svgAttributeChanged(const QualifiedName& attrName
     SVGGradientElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGLinearGradientElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGLinearGradientElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGResourceLinearGradient>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGResourceLinearGradient>(*this, WTF::move(style));
+    return ElementRendererKind::SVGLinearGradientElement;
 }
 
 static void setGradientAttributes(SVGGradientElement& element, LinearGradientAttributes& attributes, bool isLinear = true)

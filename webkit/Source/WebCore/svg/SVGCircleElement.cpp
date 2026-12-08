@@ -22,10 +22,8 @@
 #include "config.h"
 #include "SVGCircleElement.h"
 
-#include "LegacyRenderSVGEllipse.h"
-#include "LegacyRenderSVGResource.h"
+#include "ElementRendererKind.h"
 #include "NodeName.h"
-#include "RenderSVGEllipse.h"
 #include "SVGElementInlines.h"
 #include "SVGParsingError.h"
 #include "SVGPropertyOwnerRegistry.h"
@@ -100,11 +98,9 @@ void SVGCircleElement::svgAttributeChanged(const QualifiedName& attrName)
     SVGGeometryElement::svgAttributeChanged(attrName);
 }
 
-RenderPtr<RenderElement> SVGCircleElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGCircleElement::rendererKind() const
 {
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGEllipse>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGEllipse>(*this, WTF::move(style));
+    return ElementRendererKind::SVGCircleElement;
 }
 
 }

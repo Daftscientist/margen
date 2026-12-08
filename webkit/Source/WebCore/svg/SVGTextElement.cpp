@@ -21,8 +21,7 @@
 #include "config.h"
 #include "SVGTextElement.h"
 
-#include "LegacyRenderSVGResource.h"
-#include "RenderSVGText.h"
+#include "ElementRendererKind.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
@@ -44,9 +43,9 @@ Ref<SVGTextElement> SVGTextElement::create(const QualifiedName& tagName, Documen
     return adoptRef(*new SVGTextElement(tagName, document));
 }
 
-RenderPtr<RenderElement> SVGTextElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGTextElement::rendererKind() const
 {
-    return createRenderer<RenderSVGText>(*this, WTF::move(style));
+    return ElementRendererKind::SVGTextElement;
 }
 
 bool SVGTextElement::childShouldCreateRenderer(const Node& child) const

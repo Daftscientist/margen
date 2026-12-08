@@ -1747,6 +1747,7 @@ style/values/align/StyleContentAlignmentData.cpp
 style/values/align/StyleSelfAlignmentData.cpp
 rendering/svg/RenderSVGBlock.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGContainer.cpp @header:RenderStyleGetters
+rendering/svg/RenderSVGDOMUpdates.cpp @no-unify
 rendering/svg/RenderSVGEllipse.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGForeignObject.cpp @header:RenderStyleGetters
 rendering/svg/RenderSVGGradientStop.cpp
@@ -1825,6 +1826,7 @@ rendering/svg/legacy/SVGResourcesCycleSolver.cpp
 rendering/updating/ElementRendererFactory+Element.cpp @no-unify
 rendering/updating/ElementRendererFactory+FormControls.cpp @no-unify
 rendering/updating/ElementRendererFactory+HTML.cpp @no-unify
+rendering/updating/ElementRendererFactory+SVG.cpp @no-unify
 rendering/updating/ElementRendererFactory+Text.cpp @no-unify
 rendering/updating/ElementRendererFactory+TextControls.cpp @no-unify
 rendering/updating/ElementRendererFactory.cpp
@@ -1901,6 +1903,7 @@ style/StyleResolveForFont.cpp
 style/StyleResolutionContexts.cpp
 style/StyleResolver.cpp @header:RenderStyleGetters @cost:9
 style/StyleDocumentScope.cpp @header:RenderStyleGetters @cost:10
+style/StyleSVGDOMServices.cpp @no-unify
 style/StyleScope.cpp @header:RenderStyleGetters @cost:10
 style/StyleScopeRuleSets.cpp
 dom/cssom/StyleSheetContentsCache.cpp

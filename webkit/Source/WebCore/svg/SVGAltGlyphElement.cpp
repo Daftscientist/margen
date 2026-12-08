@@ -23,7 +23,7 @@
 #include "config.h"
 #include "SVGAltGlyphElement.h"
 
-#include "RenderSVGTSpan.h"
+#include "ElementRendererKind.h"
 #include "SVGAltGlyphDefElement.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
@@ -73,9 +73,9 @@ bool SVGAltGlyphElement::childShouldCreateRenderer(const Node& child) const
     return child.isTextNode();
 }
 
-RenderPtr<RenderElement> SVGAltGlyphElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGAltGlyphElement::rendererKind() const
 {
-    return createRenderer<RenderSVGTSpan>(*this, WTF::move(style));
+    return ElementRendererKind::SVGAltGlyphElement;
 }
 
 bool SVGAltGlyphElement::hasValidGlyphElements(Vector<String>& glyphNames) const

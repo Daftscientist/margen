@@ -133,7 +133,7 @@ private:
     void attributeChanged(const QualifiedName&, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason) override;
     void svgAttributeChanged(const QualifiedName&) override;
 
-    RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&) override;
+    ElementRendererKind rendererKind() const override;
     bool childShouldCreateRenderer(const Node&) const override;
     bool rendererIsNeeded(const Style::ComputedStyle&) override;
 

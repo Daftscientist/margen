@@ -29,6 +29,7 @@
 #include "DocumentEditing.h"
 #include "DocumentHost.h"
 #include "ElementIterator.h"
+#include "ElementRendererKind.h"
 #include "EventNames.h"
 #include "LegacyRenderSVGResource.h"
 #include "LegacyRenderSVGRoot.h"
@@ -474,19 +475,9 @@ bool SVGSVGElement::rendererIsNeeded(const Style::ComputedStyle& style)
     return StyledElement::rendererIsNeeded(style);
 }
 
-RenderPtr<RenderElement> SVGSVGElement::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
+ElementRendererKind SVGSVGElement::rendererKind() const
 {
-    if (isOutermostSVGSVGElement()) {
-        if (document().settings().layerBasedSVGEngineEnabled()) {
-            document().setMayHaveRenderedSVGRootElements();
-            return createRenderer<RenderSVGRoot>(*this, WTF::move(style));
-        }
-        return createRenderer<LegacyRenderSVGRoot>(*this, WTF::move(style));
-    }
-
-    if (document().settings().layerBasedSVGEngineEnabled())
-        return createRenderer<RenderSVGViewportContainer>(*this, WTF::move(style));
-    return createRenderer<LegacyRenderSVGViewportContainer>(*this, WTF::move(style));
+    return ElementRendererKind::SVGSVGElement;
 }
 
 bool SVGSVGElement::isReplaced(const Style::ComputedStyle*) const
