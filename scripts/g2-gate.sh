@@ -67,9 +67,9 @@ print(f"G2 css: {s[1]} seams; {p[1]} MB plain closure; {s[2]} MB after cuts")
 print(seams[seams.index('seams by the subsystem'):seams.index('seams (component symbol')])
 print(f"G2 resload: {rs[1]} seams; {rp[1]} MB plain closure; {rs[2]} MB after cuts")
 print(resload_seams[resload_seams.index('seams by the subsystem'):resload_seams.index('seams (component symbol')])
-# G2 Z, decision O2 item 6: the css model is zero-strict. resload is recorded as a handoff (docs/cut/G2-resload-handoff.md): its 43 seams are
+# G2 Z, decision O2 item 6: the css model is zero-strict. resload is recorded as a handoff (docs/cut/G2-resload-handoff.md): its 33 seams are
 # the ceiling, so the gate fails when the count grows. Zero (the O2 bound) is restored by the load-driver package, which deletes the ceiling.
-RESLOAD_HANDOFF_CEILING = 43
+RESLOAD_HANDOFF_CEILING = 33
 resload_over = counts['resload']['seams'] > RESLOAD_HANDOFF_CEILING
 print(f"G2 resload handoff: {counts['resload']['seams']} seams against the recorded ceiling {RESLOAD_HANDOFF_CEILING} (O2 zero is not met; docs/cut/G2-resload-handoff.md)")
 failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0 or resload_over

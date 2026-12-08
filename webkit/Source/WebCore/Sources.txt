@@ -908,7 +908,6 @@ html/parser/HTMLTokenizer.cpp
 html/parser/HTMLTreeBuilder.cpp
 html/parser/MarkupLayer.cpp
 html/parser/TextDocumentParser.cpp
-html/parser/TextResourceDecoder.cpp
 html/shadow/AutoFillButtonElement.cpp
 html/shadow/DataListButtonElement.cpp @header:RenderStyleGetters @cost:5
 html/shadow/DateTimeEditElement.cpp
@@ -1607,11 +1606,13 @@ platform/network/TimingAllowOrigin.cpp
 platform/text/BidiContext.cpp
 platform/text/DateTimeFormat.cpp
 platform/text/LocaleToScriptMapping.cpp
+platform/text/MetaCharsetParser.cpp
 platform/text/PlatformLocale.cpp
 platform/text/QuotedPrintable.cpp
 platform/text/SegmentedString.cpp
 platform/text/TextBoundaries.cpp
 platform/text/TextFlags.cpp
+platform/text/TextResourceDecoder.cpp
 platform/text/TextSpacing.cpp
 platform/text/UnicodeBidi.cpp
 platform/text/UnicodeHelpers.cpp

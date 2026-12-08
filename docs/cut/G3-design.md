@@ -630,7 +630,7 @@ Recorded by G3 SV2 (branch `g3-sv2`; original implementation Claude Sonnet 5.5, 
 
 ### SV2: transitional paths left
 
-Fix-round lead decisions: preserve package ownership and give every remaining svgdom seam an owner whose brief covers its removal. SV-owned files remain unchanged in this round: their **19 seams belong to G3 Z**. The **four SVGElementRareData.h seams also belong to G3 Z**, separately from SV ownership; SVGPropertyAnimator reaches them through setUseOverrideComputedStyle/computedStyle. SVGLengthContext and the numeric-template instantiations of its valueForSizeType calls (**9 seams**) belong to **G2 Z**.
+Fix-round lead decisions: preserve package ownership and give every remaining svgdom seam an owner whose brief covers its removal. SV-owned files remain unchanged in this round: their **19 seams belong to G3 Z**. The **four SVGElementRareData.h seams also belong to G3 Z**, separately from SV ownership; SVGPropertyAnimator reaches them through setUseOverrideComputedStyle/computedStyle. SVGLengthContext and the numeric-template instantiations of its valueForSizeType calls (**9 seams**) belong to **G2 Z**. *(Closed by G2 Z: rows 25 to 29 and their kin no longer appear; see `G2-design.md` "Z results".)*
 
 The **three Path backend seams belong to G6 P3**, whose exact Verify line is “no seam from `Path::*`/`PathUtilities` to `PathSkia`” (`G6-packages.md`, P3). The **seven software-applier seams belong to G6 P9**: its Verify line is “no seam from `FE*`/`SourceGraphic`/`SourceAlpha`/`FilterImage` to any applier, Skia or `svg/`”; its implementation moves the applier factories out of the effect vtables (`G6-packages.md`, P9). G3 Z tracks both prerequisites before closing G3; these assignments do not waive O2.
 

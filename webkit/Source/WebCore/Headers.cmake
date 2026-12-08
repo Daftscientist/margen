@@ -791,7 +791,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     html/parser/HTMLDocumentParserFastPath.h
     html/parser/HTMLParserIdioms.h
     html/parser/HTMLParserScriptingFlagPolicy.h
-    html/parser/TextResourceDecoder.h
 
     html/shadow/TextControlInnerElements.h
     html/shadow/TextPlaceholderElement.h
@@ -1819,6 +1818,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/text/BidiContext.h
     platform/text/BidiRunList.h
     platform/text/LocaleToScriptMapping.h
+    platform/text/MetaCharsetParser.h
     platform/text/PlatformLocale.h
     platform/text/SegmentedString.h
     platform/text/StringWithDirection.h
@@ -1827,6 +1827,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/text/TextChecking.h
     platform/text/TextCheckingRequestIdentifier.h
     platform/text/TextFlags.h
+    platform/text/TextResourceDecoder.h
     platform/text/TextSpacing.h
     platform/text/UnicodeBidi.h
     platform/text/WritingMode.h

@@ -23,10 +23,9 @@
 #include "config.h"
 #include "TextResourceDecoder.h"
 
-#include "HTMLMetaCharsetParser.h"
-#include "HTMLNames.h"
 #include "Logging.h"
 #include "MIMETypeRegistry.h"
+#include "MetaCharsetParser.h"
 #include <pal/text/TextCodec.h>
 #include <pal/text/TextEncoding.h>
 #include <pal/text/TextEncodingDetector.h>
@@ -37,8 +36,6 @@
 #include <wtf/text/ParsingUtilities.h>
 
 namespace WebCore {
-
-using namespace HTMLNames;
 
 static PAL::TextEncoding findTextEncoding(std::span<const Latin1Character> encodingName)
 {
@@ -494,7 +491,7 @@ bool TextResourceDecoder::checkForHeadCharset(std::span<const uint8_t> data, boo
     if (m_contentType == XML)
         return true;
 
-    m_charsetParser = makeUnique<HTMLMetaCharsetParser>();
+    m_charsetParser = MetaCharsetParser::create();
     return checkForMetaCharset(data);
 }
 
