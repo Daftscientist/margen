@@ -81,8 +81,6 @@
 #include <WebCore/StyleVisitedLinkColorData.h>
 #include <WebCore/StyleWebKitLocale.h>
 #include <WebCore/UnicodeBidi.h>
-#include <WebCore/ViewTimeline.h>
-#include <WebCore/WebAnimationTypes.h>
 
 #if ENABLE(APPLE_PAY)
 #include <WebCore/ApplePayButtonPart.h>

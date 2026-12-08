@@ -67,6 +67,7 @@
 #include "SVGTextFragment.h"
 #include "Settings.h"
 #include "ShapeOutsideInfo.h"
+#include "StyleComputedValueAdapter.h"
 #include <ranges>
 #include <wtf/Assertions.h>
 #include <wtf/Range.h>
@@ -751,7 +752,7 @@ void LineLayout::preparePlacedFloats()
 
         auto& visualRect = floatingObject->frameRect();
 
-        auto usedPosition = Style::ComputedStyle::usedFloat(*floatingObject->renderer());
+        auto usedPosition = StyleComputedValueAdapter::usedFloat(*floatingObject->renderer());
         auto logicalPosition = (usedPosition == UsedFloat::Left) == placedFloatsIsLeftToRight ? Layout::PlacedFloats::Item::Position::Start : Layout::PlacedFloats::Item::Position::End;
 
         auto boxGeometry = Layout::BoxGeometry { };
