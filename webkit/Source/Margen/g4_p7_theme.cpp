@@ -15,6 +15,10 @@
 #include <wtf/MainThread.h>
 #if MARGEN_P7_INTEGRATED
 #include "margen/margen.h"
+#include "Document.h"
+#include "LocalFrame.h"
+#include "LocalFrameInlines.h"
+#include "Page.h"
 #include "PlatformRenderTheme.h"
 #include "ThemeAdwaita.h"
 #endif
@@ -108,6 +112,17 @@ int main()
 #if MARGEN_P7_INTEGRATED
     auto engine = Margen::Engine::create();
     CHECK(engine);
+    auto page = engine->createPage("theme", 400, 200);
+    CHECK(page);
+    CHECK(page->loadHTML("<!doctype html><p style='outline:auto'>Theme invalidation</p>", "https://theme.test/"));
+    page->layout();
+    Document* document = nullptr;
+    WebCore::Page::forEachPage([&](WebCore::Page& candidate) {
+        auto* frame = candidate.localMainFrame();
+        if (frame && frame->document() && frame->document()->url().string() == "https://theme.test/"_s)
+            document = frame->document();
+    });
+    CHECK(document);
     auto& lower = StyleThemeAdwaita::singleton();
     auto& render = RenderTheme::singleton();
     auto& paint = static_cast<ThemeAdwaita&>(Theme::singleton());
@@ -115,10 +130,13 @@ int main()
     paint.setAccentColor(Color::blue);
     CHECK(lower.accentColor() == Color::blue);
     CHECK(render.focusRingColor({ }) == Style::defaultStyleTheme().focusRingColor({ }));
+    auto styleRecalcCount = document->styleRecalcCount();
     render.platformColorsDidChange();
+    page->layout();
+    CHECK(document->styleRecalcCount() > styleRecalcCount);
     CHECK(render.activeSelectionBackgroundColor({ }) == lower.activeSelectionBackgroundColor({ }));
     paint.setAccentColor(original);
-    std::puts("G4 P7 integrated theme PASS: one lower cache and accent source, paint-to-style invalidation");
+    std::puts("G4 P7 integrated theme PASS: one lower cache and accent source, paint-to-style invalidation and live page style rebuild");
 #endif
     return 0;
 }
