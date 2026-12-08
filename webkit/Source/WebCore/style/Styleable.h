@@ -38,7 +38,6 @@ namespace WebCore {
 
 class Element;
 class KeyframeEffectStack;
-class RenderElement;
 class WebAnimation;
 
 namespace Style {
@@ -61,30 +60,10 @@ struct Styleable {
 
     inline static const Styleable fromElement(Element&);
 
-    static const std::optional<const Styleable> fromRenderer(const RenderElement&);
-
     bool operator==(const Styleable& other) const
     {
         return (&element == &other.element && pseudoElementIdentifier == other.pseudoElementIdentifier);
     }
-
-    RenderElement* renderer() const;
-
-    std::unique_ptr<Style::ComputedStyle> computeAnimatedStyle() const;
-
-    // If possible, compute the visual extent of any transform animation using the given rect,
-    // returning the result in the rect. Return false if there is some transform animation but
-    // we were unable to cheaply compute its effect on the extent.
-    bool computeAnimationExtent(LayoutRect&) const;
-
-    bool mayHaveNonZeroOpacity() const;
-
-    bool isRunningAcceleratedAnimationOfProperty(CSSPropertyID) const;
-    bool isRunningAcceleratedTransformRelatedAnimation() const;
-    bool hasRunningAcceleratedAnimations() const;
-
-    bool NODELETE capturedInViewTransition() const;
-    void setCapturedInViewTransition(AtomString);
 
     KeyframeEffectStack* keyframeEffectStack() const
     {
@@ -100,8 +79,6 @@ struct Styleable {
     {
         return element.hasKeyframeEffects(pseudoElementIdentifier);
     }
-
-    OptionSet<AnimationImpact> applyKeyframeEffects(Style::ComputedStyle& targetStyle, HashSet<AnimatableCSSProperty>& affectedProperties, const Style::ComputedStyle* previousLastStyleChangeEventStyle, const Style::ResolutionContext&) const;
 
     const AnimationCollection* animations() const
     {
@@ -178,26 +155,11 @@ struct Styleable {
         element.keyframesRuleDidChange(pseudoElementIdentifier);
     }
 
+    // Forwarded to the DOM animation layer (DOMAnimationLayer); no animation runtime type is read here.
     void queryContainerDidChange() const;
     bool viewportSizeDidChange() const;
 
-    bool animationListContainsNewlyValidAnimation(const Style::Animations&) const;
-
-    void elementWasRemoved() const;
-
-    void willChangeRenderer() const;
-    void cancelStyleOriginatedAnimations() const;
-    void cancelStyleOriginatedAnimations(const WeakStyleOriginatedAnimations&) const;
-
-    void animationWasAdded(WebAnimation&) const;
-    void animationWasRemoved(WebAnimation&) const;
-
-    void removeStyleOriginatedAnimationFromListsForOwningElement(WebAnimation&) const;
-
-    void updateCSSAnimations(const Style::ComputedStyle* currentStyle, const Style::ComputedStyle& afterChangeStyle, const Style::ResolutionContext&, WeakStyleOriginatedAnimations&, Style::IsInDisplayNoneTree) const;
-    void updateCSSTransitions(const Style::ComputedStyle& currentStyle, const Style::ComputedStyle& newStyle, WeakStyleOriginatedAnimations&) const;
-    void updateCSSScrollTimelines(const Style::ComputedStyle* currentStyle, const Style::ComputedStyle& afterChangeStyle) const;
-    void updateCSSViewTimelines(const Style::ComputedStyle* currentStyle, const Style::ComputedStyle& afterChangeStyle) const;
+    bool NODELETE capturedInViewTransition() const;
 };
 
 class WeakStyleable {

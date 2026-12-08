@@ -241,8 +241,7 @@ bool SizesAttributeParser::mediaConditionMatches(const MQ::MediaQuery& mediaCond
 std::optional<CSSToLengthConversionData> SizesAttributeParser::conversionData() const
 {
     Ref document = this->document();
-    CheckedPtr renderView = document->renderView();
-    if (!renderView)
+    if (!Style::queryFactsServices().viewportInputs(document).hasActiveRenderView)
         return std::nullopt;
 
     // Per https://html.spec.whatwg.org/multipage/images.html#source-size-2:
@@ -251,13 +250,13 @@ std::optional<CSSToLengthConversionData> SizesAttributeParser::conversionData() 
     //   Other units must be interpreted the same as in Media Queries."
     //
     // MediaQueries are defined to use the initial style, so that is passed
-    // in as the "style", "parent style" and "root style". The `RenderView`
+    // in as the "style", "parent style" and "root style". The document
     // is passed in to resolve viewport relative units.
     // Preserve the left-to-right reads of the original braced construction.
     const auto& style = document->initialStyle();
     const auto* rootStyle = &document->initialStyle();
     const auto* parentStyle = &document->initialStyle();
-    return Style::conversionDataForStyle(style, rootStyle, parentStyle, renderView.get());
+    return Style::conversionDataForStyle(style, rootStyle, parentStyle, document.ptr());
 }
 
 } // namespace WebCore

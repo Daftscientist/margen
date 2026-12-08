@@ -17,6 +17,10 @@ class ShadowRoot;
 class WebAnimation;
 struct GetAnimationsOptions;
 
+namespace Style {
+struct PseudoElementIdentifier;
+}
+
 // G3 D12: animation as a document extension (AN implements it in animation/DocumentAnimationExtension.cpp).
 // The operations are what Document and Element call today on DocumentTimeline,
 // AnimationTimelinesController, StyleOriginatedTimelinesController, Styleable and ElementAnimationRareData.
@@ -62,6 +66,15 @@ public:
     // (Styleable::fromRenderer(backdrop)->cancelStyleOriginatedAnimations()). Called while `element` is still in
     // the document's top layer list, which Styleable::fromRenderer relies on.
     virtual void cancelBackdropAnimations(Element&) = 0;
+
+    // P0b (G4 P9): the two Styleable notifications whose bodies read animation types. Styleable (cssstyle) keeps
+    // the member functions Scope calls, and reaches the animation runtime only through here.
+    // Styleable::viewportSizeDidChange(): every animation of the styleable whose keyframes use viewport units is
+    // told its keyframes changed (CSS animations through keyframesRuleDidChange, others recompute at the next
+    // opportunity). Returns whether any animation was notified. Null layer: false.
+    virtual bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) = 0;
+    // Styleable::queryContainerDidChange(): the same for keyframes that use container units; no result.
+    virtual void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) = 0;
 };
 
 } // namespace WebCore

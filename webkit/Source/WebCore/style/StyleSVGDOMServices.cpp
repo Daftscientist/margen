@@ -113,9 +113,9 @@ void StyleSVGDOMServices::removeFontFaceForRule(Document& document, StyleRuleFon
         fontFaceSet->remove(*fontFace);
 }
 
-CSSToLengthConversionData StyleSVGDOMServices::lengthConversionData(const Style::ComputedStyle& current, const Style::ComputedStyle* root, const Style::ComputedStyle* parent, const RenderView* renderView, const Element& element) const
+CSSToLengthConversionData StyleSVGDOMServices::lengthConversionData(const Style::ComputedStyle& current, const Style::ComputedStyle* root, const Style::ComputedStyle* parent, const Element& element) const
 {
-    return Style::conversionDataForStyle(current, root, parent, renderView, &element);
+    return Style::conversionDataForStyle(current, root, parent, &element.document(), &element);
 }
 
 double StyleSVGDOMServices::computeNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData& conversionData) const

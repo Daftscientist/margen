@@ -41,6 +41,7 @@
 #include "RenderStyleConstants.h"
 #include "ScrollTimeline.h"
 #include "Styleable.h"
+#include "StyleableRenderAdapter.h"
 
 namespace WebCore {
 
@@ -69,7 +70,7 @@ void AcceleratedEffectStackUpdater::update()
         if (!page)
             page = target->element.document().page();
 
-        CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(target->renderer());
+        CheckedPtr renderer = dynamicDowncast<RenderLayerModelObject>(StyleCompose::StyleableRenderAdapter::renderer(*target));
         if (!renderer || !renderer->isComposited())
             continue;
 

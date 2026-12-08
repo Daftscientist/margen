@@ -62,8 +62,10 @@
 #include "ScaleTransformOperation.h"
 #include "ScrollingConstraints.h"
 #include "Settings.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleOffsetRotate.h"
+#include "StyleableRenderAdapter.h"
 #include "TiledBacking.h"
 #include "TransformState.h"
 #include "TranslateTransformOperation.h"
@@ -1673,7 +1675,7 @@ void RenderLayerCompositor::collectViewTransitionNewContentLayers(RenderLayer& l
     if (!newStyleable)
         return;
 
-    CheckedPtr capturedRenderer = newStyleable->renderer();
+    CheckedPtr capturedRenderer = StyleCompose::StyleableRenderAdapter::renderer(*newStyleable);
     if (!capturedRenderer || !capturedRenderer->hasLayer())
         return;
 
@@ -3788,8 +3790,8 @@ bool RenderLayerCompositor::requiresCompositingForAnimation(RenderLayerModelObje
     if (!(m_compositingTriggers & AnimationTrigger))
         return false;
 
-    if (auto styleable = Styleable::fromRenderer(renderer)) {
-        if (styleable->hasRunningAcceleratedAnimations())
+    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer)) {
+        if (StyleCompose::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable))
             return true;
         if (auto* effectsStack = styleable->keyframeEffectStack()) {
             return (effectsStack->isCurrentlyAffectingProperty(CSSPropertyOpacity) && (usesCompositing() || (m_compositingTriggers & AnimatedOpacityTrigger)))
@@ -4358,7 +4360,7 @@ bool RenderLayerCompositor::isRunningTransformAnimation(RenderLayerModelObject& 
     if (!(m_compositingTriggers & AnimationTrigger))
         return false;
 
-    if (auto styleable = Styleable::fromRenderer(renderer)) {
+    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer)) {
         if (auto* effectsStack = styleable->keyframeEffectStack())
             return effectsStack->isCurrentlyAffectingProperty(CSSPropertyTransform)
                 || effectsStack->isCurrentlyAffectingProperty(CSSPropertyRotate)

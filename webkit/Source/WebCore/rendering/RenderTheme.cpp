@@ -21,6 +21,9 @@
 
 #include "config.h"
 #include "RenderTheme.h"
+#if USE(THEME_ADWAITA)
+#include "StyleThemeAdwaita.h"
+#endif
 
 #include "BorderShape.h"
 #include "ButtonPart.h"
@@ -113,11 +116,18 @@ RenderTheme::~RenderTheme() = default;
 
 float RenderTheme::usedZoomForComputedStyle(const Style::ComputedStyle& renderStyle) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().usedZoomForComputedStyle(renderStyle);
+#else
     return renderStyle.evaluationTimeZoomEnabled() ? 1.0f : renderStyle.usedZoom();
+#endif
 }
 
 StyleAppearance RenderTheme::adjustAppearanceForElement(Style::ComputedStyle& style, const Style::ComputedStyle& parentStyle, const Element* element, StyleAppearance autoAppearance) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustAppearanceForElement(style, parentStyle, element, autoAppearance);
+#else
     if (!element) {
         style.setUsedAppearance(StyleAppearance::None);
         return StyleAppearance::None;
@@ -219,6 +229,7 @@ StyleAppearance RenderTheme::adjustAppearanceForElement(Style::ComputedStyle& st
 #endif
 
     return appearance;
+#endif
 }
 
 static bool NODELETE isAppearanceAllowedForAllElements(StyleAppearance appearance)
@@ -258,6 +269,9 @@ static bool NODELETE shouldCheckLegacyStylesForNativeAppearance(const Element* e
 
 bool RenderTheme::hasAppearanceForElementTypeFromUAStyle(const Element& element)
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().hasAppearanceForElementTypeFromUAStyle(element);
+#else
     // NOTE: This is just a legacy hard-coded list of elements that have some appearance value in html.css
     // FIXME: Remove when devolvable widgets are universally enabled.
     // FIXME: Should these be hasTagName() checks to also enforce the namespace?
@@ -269,10 +283,14 @@ bool RenderTheme::hasAppearanceForElementTypeFromUAStyle(const Element& element)
         || HTMLNames::selectTag->hasLocalName(localName)
         || HTMLNames::meterTag->hasLocalName(localName)
         || (element.isInUserAgentShadowTree() && element.userAgentPart() == UserAgentParts::webkitListButton());
+#endif
 }
 
 void RenderTheme::adjustStyle(Style::ComputedStyle& style, const Style::ComputedStyle& parentStyle, const Element* element)
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustStyle(style, parentStyle, element);
+#else
     auto autoAppearance = autoAppearanceForElement(style, element);
     auto appearance = adjustAppearanceForElement(style, parentStyle, element, autoAppearance);
     if (appearance == StyleAppearance::None || appearance == StyleAppearance::Base)
@@ -390,10 +408,14 @@ void RenderTheme::adjustStyle(Style::ComputedStyle& style, const Style::Computed
     default:
         break;
     }
+#endif
 }
 
 StyleAppearance RenderTheme::autoAppearanceForElement(Style::ComputedStyle& style, const Element* elementPtr) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().autoAppearanceForElement(style, elementPtr);
+#else
     if (!elementPtr)
         return StyleAppearance::None;
 
@@ -511,6 +533,7 @@ StyleAppearance RenderTheme::autoAppearanceForElement(Style::ComputedStyle& styl
     }
 
     return StyleAppearance::None;
+#endif
 }
 
 #if ENABLE(APPLE_PAY)
@@ -1048,116 +1071,184 @@ void RenderTheme::paintDecorations(const RenderBox& box, const PaintInfo& paintI
 
 Color RenderTheme::activeSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().activeSelectionBackgroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.activeSelectionBackgroundColor.isValid())
         cache.activeSelectionBackgroundColor = transformSelectionBackgroundColor(platformActiveSelectionBackgroundColor(options), options);
     return cache.activeSelectionBackgroundColor;
+#endif
 }
 
 Color RenderTheme::inactiveSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().inactiveSelectionBackgroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.inactiveSelectionBackgroundColor.isValid())
         cache.inactiveSelectionBackgroundColor = transformSelectionBackgroundColor(platformInactiveSelectionBackgroundColor(options), options);
     return cache.inactiveSelectionBackgroundColor;
+#endif
 }
 
-Color RenderTheme::transformSelectionBackgroundColor(const Color& color, OptionSet<StyleColorOptions>) const
+Color RenderTheme::transformSelectionBackgroundColor(const Color& color, OptionSet<StyleColorOptions> argument1) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().transformSelectionBackgroundColor(color, argument1);
+#else
     return blendWithWhite(color);
+#endif
 }
 
 Color RenderTheme::activeSelectionForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().activeSelectionForegroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.activeSelectionForegroundColor.isValid() && supportsSelectionForegroundColors(options))
         cache.activeSelectionForegroundColor = platformActiveSelectionForegroundColor(options);
     return cache.activeSelectionForegroundColor;
+#endif
 }
 
 Color RenderTheme::inactiveSelectionForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().inactiveSelectionForegroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.inactiveSelectionForegroundColor.isValid() && supportsSelectionForegroundColors(options))
         cache.inactiveSelectionForegroundColor = platformInactiveSelectionForegroundColor(options);
     return cache.inactiveSelectionForegroundColor;
+#endif
 }
 
 Color RenderTheme::activeListBoxSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().activeListBoxSelectionBackgroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.activeListBoxSelectionBackgroundColor.isValid())
         cache.activeListBoxSelectionBackgroundColor = platformActiveListBoxSelectionBackgroundColor(options);
     return cache.activeListBoxSelectionBackgroundColor;
+#endif
 }
 
 Color RenderTheme::inactiveListBoxSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().inactiveListBoxSelectionBackgroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.inactiveListBoxSelectionBackgroundColor.isValid())
         cache.inactiveListBoxSelectionBackgroundColor = platformInactiveListBoxSelectionBackgroundColor(options);
     return cache.inactiveListBoxSelectionBackgroundColor;
+#endif
 }
 
 Color RenderTheme::activeListBoxSelectionForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().activeListBoxSelectionForegroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.activeListBoxSelectionForegroundColor.isValid() && supportsListBoxSelectionForegroundColors(options))
         cache.activeListBoxSelectionForegroundColor = platformActiveListBoxSelectionForegroundColor(options);
     return cache.activeListBoxSelectionForegroundColor;
+#endif
 }
 
 Color RenderTheme::inactiveListBoxSelectionForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().inactiveListBoxSelectionForegroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.inactiveListBoxSelectionForegroundColor.isValid() && supportsListBoxSelectionForegroundColors(options))
         cache.inactiveListBoxSelectionForegroundColor = platformInactiveListBoxSelectionForegroundColor(options);
     return cache.inactiveListBoxSelectionForegroundColor;
+#endif
 }
 
-Color RenderTheme::platformActiveSelectionBackgroundColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformActiveSelectionBackgroundColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformActiveSelectionBackgroundColor(argument0);
+#else
     // Use a blue color by default if the platform theme doesn't define anything.
     return Color::blue;
+#endif
 }
 
-Color RenderTheme::platformActiveSelectionForegroundColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformActiveSelectionForegroundColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformActiveSelectionForegroundColor(argument0);
+#else
     // Use a white color by default if the platform theme doesn't define anything.
     return Color::white;
+#endif
 }
 
-Color RenderTheme::platformInactiveSelectionBackgroundColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformInactiveSelectionBackgroundColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformInactiveSelectionBackgroundColor(argument0);
+#else
     // Use a grey color by default if the platform theme doesn't define anything.
     // This color matches Firefox's inactive color.
     return SRGBA<uint8_t> { 176, 176, 176 };
+#endif
 }
 
-Color RenderTheme::platformInactiveSelectionForegroundColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformInactiveSelectionForegroundColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformInactiveSelectionForegroundColor(argument0);
+#else
     // Use a black color by default.
     return Color::black;
+#endif
 }
 
 Color RenderTheme::platformActiveListBoxSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformActiveListBoxSelectionBackgroundColor(options);
+#else
     return platformActiveSelectionBackgroundColor(options);
+#endif
 }
 
 Color RenderTheme::platformActiveListBoxSelectionForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformActiveListBoxSelectionForegroundColor(options);
+#else
     return platformActiveSelectionForegroundColor(options);
+#endif
 }
 
 Color RenderTheme::platformInactiveListBoxSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformInactiveListBoxSelectionBackgroundColor(options);
+#else
     return platformInactiveSelectionBackgroundColor(options);
+#endif
 }
 
 Color RenderTheme::platformInactiveListBoxSelectionForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformInactiveListBoxSelectionForegroundColor(options);
+#else
     return platformInactiveSelectionForegroundColor(options);
+#endif
 }
 
 int RenderTheme::baselinePosition(const RenderBox& box) const
@@ -1174,6 +1265,9 @@ bool RenderTheme::isControlContainer(StyleAppearance appearance) const
 
 bool RenderTheme::isControlStyled(const Style::ComputedStyle& style) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().isControlStyled(style);
+#else
     switch (style.usedAppearance()) {
     case StyleAppearance::PushButton:
     case StyleAppearance::SquareButton:
@@ -1192,6 +1286,7 @@ bool RenderTheme::isControlStyled(const Style::ComputedStyle& style) const
     default:
         return false;
     }
+#endif
 }
 
 bool RenderTheme::supportsFocusRing(const RenderElement&, const Style::ComputedStyle& style) const
@@ -1312,13 +1407,20 @@ bool RenderTheme::hasListButtonPressed(const RenderElement& renderer) const
     return dataListButton && dataListButton->active();
 }
 
-std::optional<FontCascadeDescription> RenderTheme::controlFont(StyleAppearance, const FontCascade&, float) const
+std::optional<FontCascadeDescription> RenderTheme::controlFont(StyleAppearance argument0, const FontCascade& argument1, float argument2) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().controlFont(argument0, argument1, argument2);
+#else
     return std::nullopt;
+#endif
 }
 
-Style::PaddingBox RenderTheme::controlPadding(StyleAppearance appearance, const Style::PaddingBox& padding, float) const
+Style::PaddingBox RenderTheme::controlPadding(StyleAppearance appearance, const Style::PaddingBox& padding, float argument2) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().controlPadding(appearance, padding, argument2);
+#else
     switch (appearance) {
     case StyleAppearance::Menulist:
     case StyleAppearance::MenulistButton:
@@ -1328,20 +1430,32 @@ Style::PaddingBox RenderTheme::controlPadding(StyleAppearance appearance, const 
     default:
         return padding;
     }
+#endif
 }
 
-Style::PreferredSizePair RenderTheme::controlSize(StyleAppearance, const FontCascade&, const Style::PreferredSizePair& zoomedSize, float) const
+Style::PreferredSizePair RenderTheme::controlSize(StyleAppearance argument0, const FontCascade& argument1, const Style::PreferredSizePair& zoomedSize, float argument3) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().controlSize(argument0, argument1, zoomedSize, argument3);
+#else
     return zoomedSize;
+#endif
 }
 
-Style::MinimumSizePair RenderTheme::minimumControlSize(StyleAppearance, const FontCascade&, const Style::MinimumSizePair&, float) const
+Style::MinimumSizePair RenderTheme::minimumControlSize(StyleAppearance argument0, const FontCascade& argument1, const Style::MinimumSizePair& argument2, float argument3) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().minimumControlSize(argument0, argument1, argument2, argument3);
+#else
     return { 0_css_px, 0_css_px };
+#endif
 }
 
 Style::MinimumSizePair RenderTheme::minimumControlSize(StyleAppearance appearance, const FontCascade& fontCascade, const Style::MinimumSizePair& minSize, const Style::PreferredSizePair& preferredSize, float zoom) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().minimumControlSize(appearance, fontCascade, minSize, preferredSize, zoom);
+#else
     auto minimumControlSize = this->minimumControlSize(appearance, fontCascade, minSize, zoom);
 
     auto resultWidth = minimumControlSize.width();
@@ -1356,10 +1470,14 @@ Style::MinimumSizePair RenderTheme::minimumControlSize(StyleAppearance appearanc
     }
 
     return { WTF::move(resultWidth), WTF::move(resultHeight) };
+#endif
 }
 
-Style::LineWidthBox RenderTheme::controlBorder(StyleAppearance appearance, const FontCascade&, const Style::LineWidthBox& zoomedBox, float, const Element*) const
+Style::LineWidthBox RenderTheme::controlBorder(StyleAppearance appearance, const FontCascade& argument1, const Style::LineWidthBox& zoomedBox, float argument3, const Element* argument4) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().controlBorder(appearance, argument1, zoomedBox, argument3, argument4);
+#else
     switch (appearance) {
     case StyleAppearance::PushButton:
     case StyleAppearance::Menulist:
@@ -1370,12 +1488,16 @@ Style::LineWidthBox RenderTheme::controlBorder(StyleAppearance appearance, const
     default:
         return zoomedBox;
     }
+#endif
 }
 
 // FIXME: iOS does not use this so arguably this should be better abstracted. Or maybe we should
 // investigate if we can bring the various ports closer together.
 void RenderTheme::adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
+#else
     auto appearance = style.usedAppearance();
     CheckedRef fontCascade = style.fontCascade();
 
@@ -1504,42 +1626,71 @@ void RenderTheme::adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle
     // Special style that tells enabled default buttons in active windows to use the ActiveButtonText color.
     // The active window part of the test has to be done at paint time since it's not triggered by a style change.
     style.setInsideDefaultButton(appearance == StyleAppearance::DefaultButton && element && !element->isDisabledFormControl());
+#endif
 }
 
 void RenderTheme::adjustCheckboxStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustCheckboxStyle(style, element);
+#else
     adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
+#endif
 }
 
 void RenderTheme::adjustRadioStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustRadioStyle(style, element);
+#else
     adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
+#endif
 }
 
 void RenderTheme::adjustColorWellStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustColorWellStyle(style, element);
+#else
     adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
+#endif
 }
 
 void RenderTheme::adjustButtonStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustButtonStyle(style, element);
+#else
     adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
+#endif
 }
 
 void RenderTheme::adjustInnerSpinButtonStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustInnerSpinButtonStyle(style, element);
+#else
     adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle(style, element);
+#endif
 }
 
-void RenderTheme::adjustMenuListStyle(Style::ComputedStyle& style, const Element*) const
+void RenderTheme::adjustMenuListStyle(Style::ComputedStyle& style, const Element* argument1) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustMenuListStyle(style, argument1);
+#else
     style.setOverflowX(Overflow::Visible);
     style.setOverflowY(Overflow::Visible);
+#endif
 }
 
-void RenderTheme::adjustMeterStyle(Style::ComputedStyle& style, const Element*) const
+void RenderTheme::adjustMeterStyle(Style::ComputedStyle& style, const Element* argument1) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustMeterStyle(style, argument1);
+#else
     style.setBoxShadow(CSS::Keyword::None { });
+#endif
 }
 
 FloatSize RenderTheme::meterSizeForBounds(const RenderMeter&, const FloatRect& bounds) const
@@ -1551,8 +1702,12 @@ FloatSize RenderTheme::meterSizeForBounds(const RenderMeter&, const FloatRect& b
 
 String RenderTheme::attachmentStyleSheet() const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().attachmentStyleSheet();
+#else
     ASSERT(DeprecatedGlobalSettings::attachmentElementEnabled());
     return "attachment { appearance: auto; }"_s;
+#endif
 }
 
 #endif // ENABLE(ATTACHMENT_ELEMENT)
@@ -1694,21 +1849,32 @@ void RenderTheme::setColorWellSwatchBackground(HTMLElement& swatch, Color color)
 
 void RenderTheme::adjustSliderThumbStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustSliderThumbStyle(style, element);
+#else
     adjustSliderThumbSize(style, element);
+#endif
 }
 
-void RenderTheme::adjustSwitchStyle(Style::ComputedStyle& style, const Element*) const
+void RenderTheme::adjustSwitchStyle(Style::ComputedStyle& style, const Element* argument1) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustSwitchStyle(style, argument1);
+#else
     // FIXME: This probably has the same flaw as
     // RenderTheme::adjustButtonOrCheckboxOrColorWellOrInnerSpinButtonOrRadioStyle() by not taking
     // min-width/min-height into account.
     auto controlSize = this->controlSize(StyleAppearance::Switch, protect(style.fontCascade()).get(), { style.logicalWidth(), style.logicalHeight() }, usedZoomForComputedStyle(style));
     style.setLogicalWidth(Style::PreferredSize { controlSize.width() });
     style.setLogicalHeight(Style::PreferredSize { controlSize.height() });
+#endif
 }
 
 Style::PaddingBox RenderTheme::popupInternalPaddingBox(const Style::ComputedStyle& style) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().popupInternalPaddingBox(style);
+#else
     auto padding = platformPopupInternalPaddingBox(style);
     auto mode = style.writingMode();
     // Platform returns padding in horizontal-tb LTR.
@@ -1723,33 +1889,54 @@ Style::PaddingBox RenderTheme::popupInternalPaddingBox(const Style::ComputedStyl
     result.start(mode) = padding.left();
     result.end(mode) = padding.right();
     return result;
+#endif
 }
 
-Style::PaddingBox RenderTheme::platformPopupInternalPaddingBox(const Style::ComputedStyle&) const
+Style::PaddingBox RenderTheme::platformPopupInternalPaddingBox(const Style::ComputedStyle& argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformPopupInternalPaddingBox(argument0);
+#else
     return Style::PaddingBox { 0_css_px };
+#endif
 }
 
+// Under Adwaita every style operation below forwards to the one concrete lower theme, which
+// G4StyleServices asserts is the installed default StyleTheme. The forwards intentionally
+// dispatch to the most-derived lower override, not to StyleThemeBackend's base body.
 void RenderTheme::purgeCaches()
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().purgeCaches();
+#else
     m_colorCacheMap.clear();
+#endif
 }
 
 void RenderTheme::platformColorsDidChange()
 {
+#if USE(THEME_ADWAITA)
+    // Clears the shared cache, then runs the registered platform-colors notifier,
+    // which restyles every page (G4StyleServices installs it).
+    StyleThemeAdwaita::singleton().platformColorsDidChange();
+#else
     m_colorCacheMap.clear();
-
     DocumentServicesProvider::current().updateStyleForAllPagesAfterGlobalChangeInEnvironment();
+#endif
 }
 
 auto RenderTheme::colorCache(OptionSet<StyleColorOptions> options) const -> ColorCache&
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().colorCache(options);
+#else
     auto optionsIgnoringVisitedLink = options;
     optionsIgnoringVisitedLink.remove(StyleColorOptions::ForVisitedLink);
 
     return m_colorCacheMap.ensure(optionsIgnoringVisitedLink.toRaw(), [] {
         return ColorCache();
     }).iterator->value;
+#endif
 }
 
 static Color defaultLinkColor(bool useDarkAppearance)
@@ -1764,6 +1951,9 @@ static Color defaultVisitedLinkColor(bool useDarkAppearance)
 
 Color RenderTheme::systemColor(CSSValueID cssValueId, OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().systemColor(cssValueId, options);
+#else
     auto useDarkAppearance = options.contains(StyleColorOptions::UseDarkAppearance);
     auto forVisitedLink = options.contains(StyleColorOptions::ForVisitedLink);
 
@@ -2007,60 +2197,93 @@ Color RenderTheme::systemColor(CSSValueID cssValueId, OptionSet<StyleColorOption
     default:
         return { };
     }
+#endif
 }
 
 Color RenderTheme::textSearchHighlightColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().textSearchHighlightColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.textSearchHighlightColor.isValid())
         cache.textSearchHighlightColor = platformTextSearchHighlightColor(options);
     return cache.textSearchHighlightColor;
+#endif
 }
 
-Color RenderTheme::platformTextSearchHighlightColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformTextSearchHighlightColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformTextSearchHighlightColor(argument0);
+#else
     return Color::yellow;
+#endif
 }
 
 Color RenderTheme::annotationHighlightBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().annotationHighlightBackgroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.annotationHighlightBackgroundColor.isValid())
         cache.annotationHighlightBackgroundColor = transformSelectionBackgroundColor(platformAnnotationHighlightBackgroundColor(options), options);
     return cache.annotationHighlightBackgroundColor;
+#endif
 }
 
-Color RenderTheme::platformAnnotationHighlightBackgroundColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformAnnotationHighlightBackgroundColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformAnnotationHighlightBackgroundColor(argument0);
+#else
     return Color::yellow;
+#endif
 }
 
 Color RenderTheme::annotationHighlightForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().annotationHighlightForegroundColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.annotationHighlightForegroundColor.isValid())
         cache.annotationHighlightForegroundColor = resolve(CSS::ContrastColorResolver { annotationHighlightBackgroundColor(options) });
     return cache.annotationHighlightForegroundColor;
+#endif
 }
 
 Color RenderTheme::defaultButtonTextColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().defaultButtonTextColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.defaultButtonTextColor.isValid())
         cache.defaultButtonTextColor = platformDefaultButtonTextColor(options);
     return cache.defaultButtonTextColor;
+#endif
 }
 
 Color RenderTheme::platformDefaultButtonTextColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformDefaultButtonTextColor(options);
+#else
     return systemColor(CSSValueActivebuttontext, options);
+#endif
 }
 
 #if ENABLE(CSS_TAP_HIGHLIGHT_COLOR)
 
 Color RenderTheme::tapHighlightColor()
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().tapHighlightColor();
+#else
     return singleton().platformTapHighlightColor();
+#endif
 }
 
 #endif
@@ -2072,28 +2295,44 @@ Color RenderTheme::datePlaceholderTextColor(const Color& textColor, const Color&
 
 Color RenderTheme::spellingMarkerColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().spellingMarkerColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.spellingMarkerColor.isValid())
         cache.spellingMarkerColor = platformSpellingMarkerColor(options);
     return cache.spellingMarkerColor;
+#endif
 }
 
-Color RenderTheme::platformSpellingMarkerColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformSpellingMarkerColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformSpellingMarkerColor(argument0);
+#else
     return Color::red;
+#endif
 }
 
 Color RenderTheme::dictationAlternativesMarkerColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().dictationAlternativesMarkerColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.dictationAlternativesMarkerColor.isValid())
         cache.dictationAlternativesMarkerColor = platformDictationAlternativesMarkerColor(options);
     return cache.dictationAlternativesMarkerColor;
+#endif
 }
 
-Color RenderTheme::platformDictationAlternativesMarkerColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformDictationAlternativesMarkerColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformDictationAlternativesMarkerColor(argument0);
+#else
     return Color::green;
+#endif
 }
 
 Color RenderTheme::autocorrectionReplacementMarkerColor(const RenderText& renderer) const
@@ -2105,22 +2344,34 @@ Color RenderTheme::autocorrectionReplacementMarkerColor(const RenderText& render
     return cache.autocorrectionReplacementMarkerColor;
 }
 
-Color RenderTheme::platformAutocorrectionReplacementMarkerColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformAutocorrectionReplacementMarkerColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformAutocorrectionReplacementMarkerColor(argument0);
+#else
     return Color::green;
+#endif
 }
 
 Color RenderTheme::grammarMarkerColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().grammarMarkerColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.grammarMarkerColor.isValid())
         cache.grammarMarkerColor = platformGrammarMarkerColor(options);
     return cache.grammarMarkerColor;
+#endif
 }
 
-Color RenderTheme::platformGrammarMarkerColor(OptionSet<StyleColorOptions>) const
+Color RenderTheme::platformGrammarMarkerColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformGrammarMarkerColor(argument0);
+#else
     return Color::green;
+#endif
 }
 
 Color RenderTheme::documentMarkerLineColor(const RenderText& renderer, DocumentMarkerLineStyleMode mode) const
@@ -2145,10 +2396,14 @@ Color RenderTheme::documentMarkerLineColor(const RenderText& renderer, DocumentM
 
 Color RenderTheme::focusRingColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().focusRingColor(options);
+#else
     auto& cache = colorCache(options);
     if (!cache.systemFocusRingColor.isValid())
         cache.systemFocusRingColor = platformFocusRingColor(options);
     return cache.systemFocusRingColor;
+#endif
 }
 
 String RenderTheme::fileListDefaultLabel(bool multipleFilesAllowed) const
@@ -2200,11 +2455,77 @@ void RenderTheme::paintSystemPreviewBadge(const PaintInfo& paintInfo, const Floa
 
 Color RenderTheme::platformTapHighlightColor() const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformTapHighlightColor();
+#else
     // This color is expected to be drawn on a semi-transparent overlay,
     // making it more transparent than its alpha value indicates.
     return Color::black.colorWithAlphaByte(102);
+#endif
 }
 
+#endif
+
+#if USE(THEME_ADWAITA)
+String RenderTheme::extraDefaultStyleSheet()
+{
+    return StyleThemeAdwaita::singleton().extraDefaultStyleSheet();
+}
+
+bool RenderTheme::supportsHover() const
+{
+    return StyleThemeAdwaita::singleton().supportsHover();
+}
+
+bool RenderTheme::supportsBoxShadow(const Style::ComputedStyle& argument0) const
+{
+    return StyleThemeAdwaita::singleton().supportsBoxShadow(argument0);
+}
+
+Color RenderTheme::platformFocusRingColor(OptionSet<StyleColorOptions> argument0) const
+{
+    return StyleThemeAdwaita::singleton().platformFocusRingColor(argument0);
+}
+
+float RenderTheme::platformFocusRingWidth() const
+{
+    return StyleThemeAdwaita::singleton().platformFocusRingWidth();
+}
+
+int RenderTheme::minimumMenuListSize(const Style::ComputedStyle& argument0) const
+{
+    return StyleThemeAdwaita::singleton().minimumMenuListSize(argument0);
+}
+
+void RenderTheme::adjustSliderThumbSize(Style::ComputedStyle& argument0, const Element* argument1) const
+{
+    return StyleThemeAdwaita::singleton().adjustSliderThumbSize(argument0, argument1);
+}
+
+bool RenderTheme::supportsMeter(StyleAppearance argument0) const
+{
+    return StyleThemeAdwaita::singleton().supportsMeter(argument0);
+}
+
+void RenderTheme::adjustTextControlInnerContainerStyle(Style::ComputedStyle& argument0, const Style::ComputedStyle& argument1, const Element* argument2) const
+{
+    return StyleThemeAdwaita::singleton().adjustTextControlInnerContainerStyle(argument0, argument1, argument2);
+}
+
+void RenderTheme::adjustTextControlInnerPlaceholderStyle(Style::ComputedStyle& argument0, const Style::ComputedStyle& argument1, const Element* argument2) const
+{
+    return StyleThemeAdwaita::singleton().adjustTextControlInnerPlaceholderStyle(argument0, argument1, argument2);
+}
+
+void RenderTheme::adjustTextControlInnerTextStyle(Style::ComputedStyle& argument0, const Style::ComputedStyle& argument1, const Element* argument2) const
+{
+    return StyleThemeAdwaita::singleton().adjustTextControlInnerTextStyle(argument0, argument1, argument2);
+}
+
+bool RenderTheme::mayNeedBleedAvoidance(const Style::ComputedStyle& argument0) const
+{
+    return StyleThemeAdwaita::singleton().mayNeedBleedAvoidance(argument0);
+}
 #endif
 
 } // namespace WebCore

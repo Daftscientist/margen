@@ -61,6 +61,7 @@ style/StyleImageCreation.cpp
 style/StyleImageInputs.h
 style/StyleInterpolation.cpp
 style/StyleInterpolationClient.h
+style/StyleInterpolationInputsClient.h
 style/StyleInvalidationClient.h
 style/StyleInvalidator.cpp
 style/StyleLocalPropertyRegistry.cpp
@@ -851,3 +852,8 @@ style/values/borders/BorderData.cpp
 style/values/size-adjust/AutosizeStatus.cpp
 
 style/conversion/ReferencePathOperation+SVG.cpp
+# G4 P7 renderer-free platform theme
+style/theme/StyleThemeBackend.h
+style/theme/StyleThemeBackend.cpp
+style/theme/StyleThemeAdwaita.h
+style/theme/StyleThemeAdwaita.cpp

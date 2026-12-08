@@ -266,7 +266,7 @@ static ResolvedFontSize fontSizeFromUnresolvedFontSize(const CSSPropertyParserHe
                             auto fontCascade = FontCascade(FontCascadeDescription(fontDescription));
                             fontCascade.update(context->cssFontSelector());
 
-                            // FIXME: Passing null for the RenderView parameter means that vw and vh units will evaluate to
+                            // FIXME: Passing no document means that vw and vh units will evaluate to
                             //        zero and vmin and vmax units will evaluate as if they were px units.
                             //        It's unclear in the specification if they're expected to work on OffscreenCanvas, given
                             //        that it's off-screen and therefore doesn't strictly have an associated viewport.
@@ -275,7 +275,7 @@ static ResolvedFontSize fontSizeFromUnresolvedFontSize(const CSSPropertyParserHe
 
                             RefPtr document = dynamicDowncast<Document>(context);
                             return {
-                                .size = static_cast<float>(Style::computeUnzoomedNonCalcLengthDouble(lengthPercentage.value, lengthUnit, CSSPropertyFontSize, &fontCascade, CSS::RangeZoomOptions::Default, document ? document->renderView() : nullptr)),
+                                .size = static_cast<float>(Style::computeUnzoomedNonCalcLengthDouble(lengthPercentage.value, lengthUnit, CSSPropertyFontSize, &fontCascade, CSS::RangeZoomOptions::Default, document.get())),
                                 .keyword = CSSValueInvalid
                             };
                         }

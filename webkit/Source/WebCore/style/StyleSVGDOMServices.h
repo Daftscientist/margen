@@ -27,7 +27,7 @@ public:
     String propertyValueSerialization(Element&, CSSPropertyID) final;
     Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final;
     void removeFontFaceForRule(Document&, StyleRuleFontFace&) final;
-    CSSToLengthConversionData lengthConversionData(const Style::ComputedStyle& current, const Style::ComputedStyle* root, const Style::ComputedStyle* parent, const RenderView*, const Element&) const final;
+    CSSToLengthConversionData lengthConversionData(const Style::ComputedStyle& current, const Style::ComputedStyle* root, const Style::ComputedStyle* parent, const Element&) const final;
     double computeNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const final;
     float xHeightOfPrimaryFont(const Style::ComputedStyle&) const final;
 

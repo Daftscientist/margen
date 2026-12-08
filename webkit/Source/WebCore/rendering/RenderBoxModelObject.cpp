@@ -65,10 +65,12 @@
 #include "RenderView.h"
 #include "ScrollingConstraints.h"
 #include "Settings.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleImage.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
 #include "Styleable.h"
+#include "StyleableRenderAdapter.h"
 #include "TextBoxPainter.h"
 #include "TransformState.h"
 #include <wtf/NeverDestroyed.h>
@@ -915,8 +917,8 @@ void RenderBoxModelObject::mapAbsoluteToLocalPoint(OptionSet<MapCoordinatesMode>
 
 bool RenderBoxModelObject::hasRunningAcceleratedAnimations() const
 {
-    if (auto styleable = Styleable::fromRenderer(*this))
-        return styleable->hasRunningAcceleratedAnimations();
+    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*this))
+        return StyleCompose::StyleAnimationCoordinator::hasRunningAcceleratedAnimations(*styleable);
     return false;
 }
 

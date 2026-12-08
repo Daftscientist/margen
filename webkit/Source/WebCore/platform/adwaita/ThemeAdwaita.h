@@ -49,8 +49,6 @@ private:
     void refreshSettings();
 #endif
 
-    Color m_accentColor { SRGBA<uint8_t> { 52, 132, 228 } };
-
     bool m_prefersReducedMotion { false };
     InterfaceContrastPreference m_preferredContrast { InterfaceContrastPreference::NoPreference };
 };

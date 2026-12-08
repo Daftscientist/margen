@@ -247,7 +247,7 @@ public:
     String propertyValueSerialization(Element&, CSSPropertyID) final { return { }; }
     Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return { }; }
     void removeFontFaceForRule(Document&, StyleRuleFontFace&) final { }
-    CSSToLengthConversionData lengthConversionData(const Style::ComputedStyle&, const Style::ComputedStyle*, const Style::ComputedStyle*, const RenderView*, const Element&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    CSSToLengthConversionData lengthConversionData(const Style::ComputedStyle&, const Style::ComputedStyle*, const Style::ComputedStyle*, const Element&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     // Without a style layer only the absolute units resolve (they need no conversion data), as Style::computeNonCalcLengthDouble does for a default conversion data.
     double computeNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData&) const final
     {
@@ -623,6 +623,8 @@ public:
     Vector<Ref<WebAnimation>> getAnimations(ShadowRoot&) final { return { }; }
     void keyframesRuleDidChange(Document&, const String&) final { }
     void cancelBackdropAnimations(Element&) final { }
+    bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final { return false; }
+    void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final { }
 };
 
 // A parser that ignores its input, bytes and strings alike; finishing it finishes the document (as

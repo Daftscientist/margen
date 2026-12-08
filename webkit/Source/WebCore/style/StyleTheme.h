@@ -5,9 +5,8 @@
 
 // G4 D5: the style-only half of the platform theme (system colors, focus/selection
 // metrics, UA style sheet text and control style adjustment). Painting stays in
-// RenderTheme. Every session receives its theme explicitly. Until P7 extracts the
-// active platform's algorithms and caches below rendering, the integrated engine
-// installs stylecompose's legacy forwarding implementation (G4StyleServices).
+// RenderTheme. Every session receives its theme explicitly. The integrated engine
+// and isolated cssstyle clients install the renderer-free StyleThemeAdwaita.
 // Signatures copy RenderTheme's (same parameters, return types and constness).
 
 #include <WebCore/Color.h>
@@ -50,9 +49,9 @@ public:
     virtual int minimumMenuListSize(const ComputedStyle&) const = 0;
 
     // UA style sheets (UserAgentStyle).
-    virtual String extraDefaultStyleSheet() const = 0;
+    virtual WTF::String extraDefaultStyleSheet() const = 0;
 #if ENABLE(ATTACHMENT_ELEMENT)
-    virtual String attachmentStyleSheet() const = 0;
+    virtual WTF::String attachmentStyleSheet() const = 0;
 #endif
 
     // Control style adjustment (Adjuster, BuilderState). adjustStyle dispatches to
@@ -70,6 +69,9 @@ public:
     virtual bool mayNeedBleedAvoidance(const ComputedStyle&) const = 0;
 
     // Cache invalidation shared with the renderer theme (one source of truth).
+    // platformColorsDidChange() clears the style-side caches and then runs the
+    // platform-colors notifier below (page restyle when one is registered);
+    // purgeCaches() only clears the caches.
     virtual void platformColorsDidChange() = 0;
     virtual void purgeCaches() = 0;
 };
@@ -79,6 +81,15 @@ public:
 // Access before installation fails closed, without a generic fallback.
 WEBCORE_EXPORT StyleTheme& defaultStyleTheme();
 WEBCORE_EXPORT void setDefaultStyleTheme(StyleTheme&);
+
+// Observer for platform color changes (accent, light/dark): style cannot restyle
+// pages itself, so the integrated installer (stylecompose) registers one that
+// restyles every page. A theme calls notifyPlatformColorsDidChange() after it has
+// cleared its caches. With no notifier (isolated cssstyle) only the caches clear.
+// Registering the same function again is idempotent; a different one is an error.
+using PlatformColorsDidChangeNotifier = void (*)();
+WEBCORE_EXPORT void setPlatformColorsDidChangeNotifier(PlatformColorsDidChangeNotifier);
+WEBCORE_EXPORT void notifyPlatformColorsDidChange();
 
 } // namespace Style
 } // namespace WebCore

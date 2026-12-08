@@ -10,6 +10,7 @@ namespace WebCore::Style {
 
 namespace {
 StyleTheme* installedDefaultStyleTheme;
+PlatformColorsDidChangeNotifier installedPlatformColorsNotifier;
 }
 
 StyleTheme& defaultStyleTheme()
@@ -22,6 +23,18 @@ void setDefaultStyleTheme(StyleTheme& theme)
 {
     RELEASE_ASSERT_WITH_MESSAGE(!installedDefaultStyleTheme || installedDefaultStyleTheme == &theme, "Cannot install a different process-wide StyleTheme");
     installedDefaultStyleTheme = &theme;
+}
+
+void setPlatformColorsDidChangeNotifier(PlatformColorsDidChangeNotifier notifier)
+{
+    RELEASE_ASSERT_WITH_MESSAGE(!installedPlatformColorsNotifier || installedPlatformColorsNotifier == notifier, "Cannot register a different platform colors notifier");
+    installedPlatformColorsNotifier = notifier;
+}
+
+void notifyPlatformColorsDidChange()
+{
+    if (installedPlatformColorsNotifier)
+        installedPlatformColorsNotifier();
 }
 
 } // namespace WebCore::Style

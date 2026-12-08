@@ -135,6 +135,7 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SourceGraphic.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleAttributeMutationScope.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
@@ -144,6 +145,7 @@
 #include "StyleTransformResolver.h"
 #include "StyleTranslateTransformFunction.h"
 #include "Styleable.h"
+#include "StyleableRenderAdapter.h"
 #include "TransformOperationData.h"
 #include "TransformPaintScope.h"
 #include "TransformationMatrix.h"
@@ -1783,8 +1785,8 @@ TransformationMatrix RenderLayer::currentTransform(OptionSet<Style::TransformRes
     // Therefore we can only use the cached m_transform, if the animation doesn't alter transform-box or excludes transform-origin.
 
     // Query the animatedStyle() to obtain the current transformation, when accelerated transform animations are running.
-    auto styleable = Styleable::fromRenderer(renderer());
-    if ((styleable && styleable->isRunningAcceleratedTransformRelatedAnimation()) || !options.contains(Style::TransformResolverOption::TransformOrigin)) {
+    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer());
+    if ((styleable && StyleCompose::StyleAnimationCoordinator::isRunningAcceleratedTransformRelatedAnimation(*styleable)) || !options.contains(Style::TransformResolverOption::TransformOrigin)) {
         std::unique_ptr<Style::ComputedStyle> animatedStyle = renderer().animatedStyle();
 
         TransformationMatrix transform;
@@ -5589,8 +5591,8 @@ bool RenderLayer::getOverlapBoundsIncludingChildrenAccountingForTransformAnimati
     bounds = calculateLayerBounds(this, LayoutSize(), boundsFlags);
 
     LayoutRect animatedBounds = bounds;
-    if (auto styleable = Styleable::fromRenderer(renderer())) {
-        if (styleable->computeAnimationExtent(animatedBounds)) {
+    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer())) {
+        if (StyleCompose::StyleAnimationCoordinator::computeAnimationExtent(*styleable, animatedBounds)) {
             bounds = animatedBounds;
             return true;
         }
