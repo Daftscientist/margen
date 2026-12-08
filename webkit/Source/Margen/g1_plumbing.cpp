@@ -3563,9 +3563,15 @@ static void checkClosingLayer(Margen::Engine& engine)
         CHECK(document->extension(DocumentExtensionSlot::SVG));
         auto& extensions = document->svgExtensions();
         RefPtr before = use.userAgentShadowRoot()->firstChild();
-        extensions.addElementToRebuild(downcast<SVGElement>(use));
+        // ContainerNode::removeChild ends in rebuildSVGExtensionsElementsIfNecessary (appendChild does not): the queued <use>
+        // gets its href re-evaluated and its user agent shadow tree rebuilt on the next update.
         Ref comment = document->createComment("rebuild"_s);
         CHECK(!element("defs").appendChild(comment.get()).hasException());
+        update();
+        CHECK(use.userAgentShadowRoot()->firstChild() == before);
+        extensions.addElementToRebuild(downcast<SVGElement>(use));
+        CHECK(!element("defs").removeChild(comment.get()).hasException());
+        CHECK(document->hasElementWithPendingUserAgentShadowTreeUpdate(use));
         update();
         RefPtr after = use.userAgentShadowRoot() ? use.userAgentShadowRoot()->firstChild() : nullptr;
         CHECK(after && after != before);
@@ -3625,6 +3631,7 @@ static void checkClosingLayer(Margen::Engine& engine)
         CHECK(boxHandle);
         CHECK(!boxHandle->attachImageResource(cached, ImageResourceAttach::Always));
     }
+    std::puts("G3 Z plumbing PASS: child-change invalidation, tree scope sheets, widget scope, use retargeting and rebuild, animation resolver, media query/sizes/transform operations, image attach");
 }
 
 int main()
