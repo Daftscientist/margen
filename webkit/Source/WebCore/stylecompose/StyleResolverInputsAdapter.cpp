@@ -69,12 +69,14 @@ public:
     StyleViewportInputs viewportInputs(const Document& document) const final
     {
         StyleViewportInputs inputs;
-        auto& environment = *document.styleEnvironment();
-        inputs.pageZoomFactor = environment.pageZoomFactor();
-        inputs.frameScaleFactor = environment.frameScaleFactor();
+        // A document without a host has no style environment and no render view: the neutral defaults stand.
+        if (auto* environment = document.styleEnvironment()) {
+            inputs.pageZoomFactor = environment->pageZoomFactor();
+            inputs.frameScaleFactor = environment->frameScaleFactor();
+            inputs.paginated = environment->viewPagination().mode != PaginationMode::Unpaginated;
+        }
         inputs.deviceScaleFactor = document.deviceScaleFactor();
         inputs.printing = document.printing();
-        inputs.paginated = environment.viewPagination().mode != PaginationMode::Unpaginated;
 
         CheckedPtr renderView = document.renderView();
         if (!renderView)

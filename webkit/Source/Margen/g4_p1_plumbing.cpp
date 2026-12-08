@@ -200,6 +200,28 @@ void checkDetachedDefault(Document& living)
     CHECK(&Style::resolverRenderServices() == live);
 }
 
+void checkHostlessDocument(Document& living)
+{
+    // A document without a host has no style environment and no render view. The live services answer as the old
+    // inline reads did for it: absent view, neutral environment, no dereference of the missing environment.
+    auto hostless = Document::create(living.settings(), URL { "http://app.test/g4-p1-hostless"_s });
+    CHECK(!hostless->styleEnvironment());
+    CHECK(!hostless->renderView());
+    auto& services = Style::resolverRenderServices();
+    auto viewport = services.viewportInputs(hostless);
+    CHECK(!viewport.hasActiveRenderView);
+    CHECK(!viewport.defaultViewportSize && !viewport.smallViewportSize && !viewport.largeViewportSize && !viewport.dynamicViewportSize);
+    CHECK(!viewport.rootWritingMode && !viewport.renderViewStyle);
+    CHECK(viewport.pageZoomFactor == 1);
+    CHECK(viewport.frameScaleFactor == 1);
+    CHECK(viewport.deviceScaleFactor == 1);
+    CHECK(!viewport.printing);
+    CHECK(!viewport.paginated);
+    // The live font action has no render view to refresh on such a document.
+    services.updateRenderViewFontCascade(hostless);
+    std::puts("G4 P1 hostless document: GREEN (live services answer absent view and neutral environment)");
+}
+
 void checkPropagation(Margen::Engine& engine)
 {
     // Body's writing mode and direction propagate to the initial containing block and the document element.
@@ -261,24 +283,51 @@ void checkFontCascadeAction(Margen::Engine& engine)
 {
     auto loaded = load(engine, "g4-p1-fonts", "<!doctype html><html><body style='margin:0'><div id=box>x</div></body></html>");
     auto& document = *loaded.document;
+    CHECK(document.fontSelector());
+    // The render view style's font cascade starts bound to the document's selector.
+    CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
+    auto unbind = [&] {
+        // Make the cascade stale: only a font-cascade refresh against the document's selector can rebind it.
+        document.renderView()->style().fontCascade().update(nullptr);
+        CHECK(document.renderView()->style().fontCascade().fontSelector() != document.fontSelector());
+    };
+    auto appendAuthorSheet = [&](const char* html) {
+        RefPtr body = document.body();
+        CHECK(!body->setInnerHTML(WTF::String::fromUTF8(html)).hasException());
+        document.updateStyleIfNeeded();
+    };
+
+    // Negative control: with the action suppressed the stale cascade stays stale, so the observation below can only
+    // come from the live refresh. The request still goes through the services, once per append.
     {
         ScopedDecorator scoped;
         auto& decorator = scoped.get();
+        decorator.suppressFontCascadeUpdate = true;
+        unbind();
         unsigned before = decorator.fontCascadeCalls;
-        RefPtr body = document.body();
-        CHECK(!body->setInnerHTML("<style>#box { width:33px }</style><div id=box>x</div>"_s).hasException());
-        document.updateLayout();
-        // Appended author sheets request the box-tree font refresh through the action, once per append.
+        appendAuthorSheet("<style>#box { width:33px }</style><div id=box>x</div>");
         CHECK(decorator.fontCascadeCalls > before);
+        CHECK(document.renderView()->style().fontCascade().fontSelector() != document.fontSelector());
+        document.updateLayout();
         auto* box = dynamicDowncast<RenderBox>(element(document, "box")->renderer());
         CHECK(box && box->borderBoxRect().width().toInt() == 33);
     }
-    // Live: the root box style's font cascade is bound to the document's selector after the append.
-    RefPtr body = document.body();
-    CHECK(!body->setInnerHTML("<style>#box { width:34px }</style><div id=box>x</div>"_s).hasException());
-    document.updateLayout();
+    // Pass-through decorator: the request reaches the live action, which rebinds the render view's cascade.
+    {
+        ScopedDecorator scoped;
+        auto& decorator = scoped.get();
+        unbind();
+        unsigned before = decorator.fontCascadeCalls;
+        appendAuthorSheet("<style>#box { width:34px }</style><div id=box>x</div>");
+        CHECK(decorator.fontCascadeCalls > before);
+        CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
+    }
+    // Live services alone: the same stale state is repaired by the integrated action.
+    unbind();
+    appendAuthorSheet("<style>#box { width:35px }</style><div id=box>x</div>");
     CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
-    std::puts("G4 P1 render view font action: GREEN (requested through the services; live refresh binds the selector)");
+    document.updateLayout();
+    std::puts("G4 P1 render view font action: GREEN (stale render view cascade repaired only by the live action)");
 }
 
 void checkSVGElementFacts(Margen::Engine& engine)
@@ -335,40 +384,62 @@ void checkPagination(Margen::Engine& engine)
 {
     auto loaded = load(engine, "g4-p1-pages", "<!doctype html><html style='direction:rtl'><body style='margin:0'><div id=box>x</div></body></html>");
     auto& document = *loaded.document;
-    Page::forEachPage([&](Page& corePage) {
-        auto* frame = corePage.localMainFrame();
-        if (frame && frame->document() == &document)
-            corePage.setPagination({ PaginationMode::LeftToRightPaginated, true, 0, 12 });
-    });
-    loaded.page->layout();
-    CHECK(document.styleEnvironment()->viewPagination().mode == PaginationMode::LeftToRightPaginated);
-    auto* flow = document.renderView()->multiColumnFlow();
-    CHECK(flow);
+    auto setMode = [&](PaginationMode mode) {
+        Page::forEachPage([&](Page& corePage) {
+            auto* frame = corePage.localMainFrame();
+            if (frame && frame->document() == &document)
+                corePage.setPagination({ mode, true, 0, 12 });
+        });
+        loaded.page->layout();
+        CHECK(document.styleEnvironment()->viewPagination().mode == mode);
+        CHECK(document.renderView()->multiColumnFlow());
+    };
 
-    // Lower: the style only. Column axis/fill/progression and the gap come out right for rtl horizontal paging...
-    flow->setProgressionIsReversed(false);
-    auto lower = Style::resolveDocumentStyle(document);
-    CHECK(lower.columnAxis() == ColumnAxis::Horizontal);
-    CHECK(lower.columnFill() == ColumnFill::Auto);
-    CHECK(lower.columnProgression() == ColumnProgression::Normal || lower.columnProgression() == ColumnProgression::Reverse);
-    CHECK(lower.columnGap().tryFixed());
-    CHECK(lower.columnGap().tryFixed()->resolveZoom(Style::ZoomFactor::none()) == 12);
-    // ...and applies nothing to the box tree.
-    CHECK(!flow->progressionIsReversed());
+    // The document style starts as ltr horizontal, so the expected progression is a constant of the mode. For every
+    // mode: the lower function computes it without touching the box tree; the upper function must then apply it, which
+    // the check proves by putting the flow in the opposite state first.
+    struct Expectation { PaginationMode mode; ColumnAxis axis; ColumnProgression progression; };
+    const Expectation expectations[] = {
+        { PaginationMode::LeftToRightPaginated, ColumnAxis::Horizontal, ColumnProgression::Normal },
+        { PaginationMode::RightToLeftPaginated, ColumnAxis::Horizontal, ColumnProgression::Reverse },
+        { PaginationMode::TopToBottomPaginated, ColumnAxis::Vertical, ColumnProgression::Normal },
+        { PaginationMode::BottomToTopPaginated, ColumnAxis::Vertical, ColumnProgression::Reverse },
+    };
+    for (auto& expected : expectations) {
+        setMode(expected.mode);
+        auto* flow = document.renderView()->multiColumnFlow();
+        CHECK(flow);
+        const bool expectInline = expected.axis == ColumnAxis::Horizontal;
+        const bool expectReversed = expected.progression == ColumnProgression::Reverse;
 
-    // Upper: the same style plus the application on the multi-column flow (T-P1-document).
-    auto upper = Style::resolveForDocument(document);
-    CHECK(upper.columnProgression() == lower.columnProgression());
-    CHECK(upper.columnAxis() == lower.columnAxis());
-    CHECK(flow->progressionIsReversed() == (upper.columnProgression() == ColumnProgression::Reverse));
+        // Lower: the style only; the column gap and fill come out right and nothing is applied to the box tree.
+        flow->setProgressionIsInline(!expectInline);
+        flow->setProgressionIsReversed(!expectReversed);
+        auto lower = Style::resolveDocumentStyle(document);
+        CHECK(lower.columnAxis() == expected.axis);
+        CHECK(lower.columnFill() == ColumnFill::Auto);
+        CHECK(lower.columnProgression() == expected.progression);
+        CHECK(lower.columnGap().tryFixed());
+        CHECK(lower.columnGap().tryFixed()->resolveZoom(Style::ZoomFactor::none()) == 12);
+        CHECK(flow->progressionIsInline() == !expectInline);
+        CHECK(flow->progressionIsReversed() == !expectReversed);
 
-    // The propagated root style of the same document carries the pagination columns too.
+        // Upper: the same style plus the application on the multi-column flow (T-P1-document). Both the axis and the
+        // direction move from their opposite state to the progressed value.
+        auto upper = Style::resolveForDocument(document);
+        CHECK(upper.columnAxis() == expected.axis);
+        CHECK(upper.columnProgression() == expected.progression);
+        CHECK(flow->progressionIsInline() == expectInline);
+        CHECK(flow->progressionIsReversed() == expectReversed);
+    }
+
+    // The propagated root style of the rtl document carries the pagination columns too.
+    setMode(PaginationMode::LeftToRightPaginated);
     CHECK(document.renderView()->style().columnAxis() == ColumnAxis::Horizontal);
     CHECK(document.renderView()->style().columnFill() == ColumnFill::Auto);
     // rtl text with left-to-right paging runs the columns in reverse.
     CHECK(document.renderView()->style().columnProgression() == ColumnProgression::Reverse);
-    CHECK(upper.columnProgression() == ColumnProgression::Reverse || document.documentElement()->renderStyle()->writingMode().isBidiRTL());
-    std::puts("G4 P1 pagination: GREEN (columns computed below, applied above)");
+    std::puts("G4 P1 pagination: GREEN (columns computed below, applied above from the opposite state)");
 }
 
 void checkForms(Margen::Engine& engine)
@@ -406,6 +477,7 @@ int main()
     auto live = load(*engine, "g4-p1-live", "<!doctype html><body style='margin:0'><div id=box style='width:50px;height:10px'></div><div id=none style='display:none'></div><span id=inline>t</span></body>");
     checkLiveFacts(*live.document);
     std::puts("G4 P1 live services: GREEN (view, box and absent-renderer facts)");
+    checkHostlessDocument(*live.document);
     checkDetachedDefault(*live.document);
     std::puts("G4 P1 detached default: GREEN (absent view and box; lower document style without a render view)");
     checkPropagation(*engine);
