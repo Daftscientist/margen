@@ -1995,7 +1995,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleScopeInvalidationServices.h
     dom/selectors/StyleScopeOrdinal.h
     style/StyleTheme.h
-    style/StyleTreeResolver.h
     style/StyleUsedValueInputs.h
     style/Styleable.h
 
@@ -2408,6 +2407,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/StyleAnimationCoordinator.h
     stylecompose/StyleResolverInputsAdapter.h
     stylecompose/StyleScopeInvalidationAdapter.h
+    stylecompose/StyleTreeResolver.h
     stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h
