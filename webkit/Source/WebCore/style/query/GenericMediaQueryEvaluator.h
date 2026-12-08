@@ -36,7 +36,6 @@
 namespace WebCore {
 
 class Document;
-class RenderElement;
 class WeakPtrImplWithEventTargetData;
 
 namespace MQ {
@@ -44,10 +43,8 @@ namespace MQ {
 struct FeatureEvaluationContext {
     WeakRef<const Document, WeakPtrImplWithEventTargetData> document;
     CSSToLengthConversionData conversionData { };
-    CheckedPtr<const RenderElement> renderer { };
-    // G4 P2 (D1): the query container's principal-box facts, copied when the context is built; replaces the renderer
-    // pointer above (removed once every reader and the container evaluator use it). Absent for media and if()
-    // evaluation, which have no container. Present with hasRenderer=false for a container without a renderer; size
+    // G4 P2 (D1): the query container's principal-box facts, copied when the context is built (it replaced the
+    // renderer pointer). Absent for media and if() evaluation, which have no container. Present with hasRenderer=false for a container without a renderer; size
     // features evaluate to Unknown in both cases, as they did for a null renderer pointer.
     std::optional<Style::ContainerQueryFacts> container { };
 };
