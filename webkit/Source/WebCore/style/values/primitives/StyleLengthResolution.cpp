@@ -41,6 +41,7 @@
 #include "RenderBoxInlines.h"
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleBuilderState.h"
 #include "StyleLineHeight.h"
 #include "StyleResolutionContexts.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
