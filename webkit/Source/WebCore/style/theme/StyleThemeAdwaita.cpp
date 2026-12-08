@@ -50,10 +50,19 @@ void initializeDefaultStyleTheme()
 
 void StyleThemeAdwaita::setAccentColor(const Color& color)
 {
-    if (m_accentColor == color)
+    if (!AdwaitaThemeState::setAccentColor(color))
         return;
-    m_accentColor = color;
     platformColorsDidChange();
+}
+
+auto StyleThemeAdwaita::colorCache(OptionSet<StyleColorOptions> options) const -> ColorCache&
+{
+    auto generation = AdwaitaThemeState::generation();
+    if (m_accentGeneration != generation) {
+        const_cast<StyleThemeAdwaita*>(this)->StyleThemeBackend::purgeCaches();
+        m_accentGeneration = generation;
+    }
+    return StyleThemeBackend::colorCache(options);
 }
 
 Color StyleThemeAdwaita::platformActiveSelectionBackgroundColor(OptionSet<StyleColorOptions>) const

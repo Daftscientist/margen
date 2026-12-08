@@ -27,13 +27,15 @@
 #pragma once
 #if USE(THEME_ADWAITA)
 #include "StyleThemeBackend.h"
+#include "AdwaitaThemeState.h"
 namespace WebCore {
 class StyleThemeAdwaita final : public StyleThemeBackend {
 public:
     static StyleThemeAdwaita& singleton();
     using StyleThemeBackend::minimumControlSize;
     void setAccentColor(const Color&);
-    Color accentColor() const { return m_accentColor; }
+    Color accentColor() const { return AdwaitaThemeState::accentColor(); }
+    ColorCache& colorCache(OptionSet<StyleColorOptions>) const final;
     bool isControlStyled(const Style::ComputedStyle&) const final;
     String extraDefaultStyleSheet() const final;
     Color platformActiveSelectionBackgroundColor(OptionSet<StyleColorOptions>) const final;
@@ -62,7 +64,7 @@ public:
     bool supportsSelectionForegroundColors(OptionSet<StyleColorOptions>) const final { return false; }
     bool supportsListBoxSelectionForegroundColors(OptionSet<StyleColorOptions>) const final { return true; }
 private:
-    Color m_accentColor { SRGBA<uint8_t> { 52, 132, 228 } };
+    mutable uint64_t m_accentGeneration { 0 };
 };
 // Used by compose and by isolated cssstyle clients before resolving style.
 void initializeDefaultStyleTheme();
