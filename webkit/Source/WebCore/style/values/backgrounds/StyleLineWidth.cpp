@@ -27,7 +27,6 @@
 #include "StyleLineWidth.h"
 
 #include "CSSKeywordValue.h"
-#include "Settings.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"

@@ -146,6 +146,16 @@ Ref<CSSRule> StyleRuleBase::createCSSOMWrapper(CSSStyleSheet* parentSheet, CSSRu
     return wrapper;
 }
 
+Ref<CSSRule> StyleRuleBase::createCSSOMWrapper(CSSStyleSheet& parentSheet) const
+{
+    return createCSSOMWrapper(&parentSheet, nullptr);
+}
+
+Ref<CSSRule> StyleRuleBase::createCSSOMWrapper() const
+{
+    return createCSSOMWrapper(nullptr, nullptr);
+}
+
 Ref<CSSRule> StyleRuleBase::createCSSOMWrapper(CSSGroupingRule& parentRule) const
 {
     return createCSSOMWrapper(nullptr, &parentRule);

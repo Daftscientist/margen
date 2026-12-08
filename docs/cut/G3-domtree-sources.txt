@@ -1241,6 +1241,8 @@ dom/cssom/deprecated-cssom/CSSValue+DeprecatedCSSOM.cpp
 dom/cssom/deprecated-cssom/CSSValueList+DeprecatedCSSOM.cpp
 dom/cssom/deprecated-cssom/CSSValuePair+DeprecatedCSSOM.cpp
 dom/cssom/StyleRule+CSSOM.cpp
+dom/cssom/StyleProperties+CSSOM.cpp
+dom/cssom/CSSSerializationContext+CSSOM.cpp
 dom/cssom/deprecated-cssom/CSSValueTypes+DeprecatedCSSOMValueCreation.h
 dom/cssom/deprecated-cssom/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp
 dom/cssom/deprecated-cssom/CSSPrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h

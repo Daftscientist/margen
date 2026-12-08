@@ -29,7 +29,6 @@
 #include "CSSBasicShapeValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSValueList.h"
-#include "CachedImage.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 
 namespace WebCore {
@@ -90,16 +89,6 @@ ShapeOutside::ShapeAndShapeBox& ShapeOutside::ShapeAndShapeBox::operator=(ShapeA
 ShapeOutside::ShapeAndShapeBox& ShapeOutside::ShapeAndShapeBox::operator=(const ShapeAndShapeBox&) = default;
 ShapeOutside::ShapeAndShapeBox::~ShapeAndShapeBox() = default;
 bool ShapeOutside::ShapeAndShapeBox::operator==(const ShapeAndShapeBox&) const = default;
-
-bool ShapeOutside::Image::isValid() const
-{
-    Ref styleImage = image.value;
-    if (styleImage->hasCachedImage()) {
-        RefPtr cachedImage = styleImage->cachedImage();
-        return cachedImage && cachedImage->hasImage();
-    }
-    return styleImage->isGeneratedImage();
-}
 
 // MARK: - Blending
 

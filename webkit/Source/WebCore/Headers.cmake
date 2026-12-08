@@ -241,6 +241,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSKeywordValueInlines.h
     dom/cssom/CSSMediaRule.h
     css/CSSNamespacePrefixMap.h
+    css/CSSOMWrapperHandle.h
     dom/cssom/CSSPageDescriptors.h
     dom/cssom/CSSPageRule.h
     css/CSSPrimitiveValue.h

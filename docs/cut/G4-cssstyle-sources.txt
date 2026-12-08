@@ -35,6 +35,7 @@ style/RuleFeature.cpp
 style/RuleSet.cpp
 style/RuleSetBuilder.cpp
 style/values/ScopedName.cpp
+style/conversion/ScopedName+Conversion.cpp
 style/values/ScopedName.h
 style/StyleAdjuster.cpp
 style/StyleAnchorInputs.h
@@ -669,6 +670,7 @@ style/values/shapes/StyleShapeFunction.h
 style/values/shapes/StyleShapeImageThreshold.h
 style/values/shapes/StyleShapeMargin.h
 style/values/shapes/StyleShapeOutside.cpp
+style/conversion/StyleShapeOutside+Image.cpp
 style/conversion/StyleShapeOutside+Conversion.cpp
 style/values/shapes/StyleShapeOutside.h
 style/values/shapes/StyleWindRuleComputation.h

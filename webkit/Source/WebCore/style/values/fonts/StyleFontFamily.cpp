@@ -29,7 +29,6 @@
 #include "CSSFontFamilyNameValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Font.h"
-#include "Settings.h"
 #include "SystemFontDatabase.h"
 #include <wtf/text/TextStream.h>
 

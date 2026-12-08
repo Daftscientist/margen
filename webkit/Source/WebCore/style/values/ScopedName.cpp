@@ -27,30 +27,10 @@
 #include "ScopedName.h"
 
 #include "CSSStringValue.h"
-#include "StyleBuilderChecking.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<ScopedName>::operator()(BuilderState& state, const CSSValue& value) -> ScopedName
-{
-    if (RefPtr stringValue = dynamicDowncast<CSSStringValue>(value)) {
-        return ScopedName {
-            .name = AtomString { toStyleFromCSSValue<String>(state, value).value },
-            .scopeOrdinal = state.styleScopeOrdinal(),
-            .isIdentifier = false,
-        };
-    }
-
-    return ScopedName {
-        .name = toStyleFromCSSValue<CustomIdent>(state, value).value,
-        .scopeOrdinal = state.styleScopeOrdinal(),
-        .isIdentifier = true,
-    };
-}
 
 // MARK: - Logging
 
@@ -58,6 +38,5 @@ WTF::TextStream& operator<<(WTF::TextStream& ts, const ScopedName& scopedName)
 {
     return ts << scopedName.name;
 }
-
 } // namespace Style
 } // namespace WebCore

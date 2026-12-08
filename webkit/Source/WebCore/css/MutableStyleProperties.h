@@ -28,6 +28,7 @@
 
 namespace WebCore {
 
+class CSSOMWrapperHandle;
 class CSSStyleProperties;
 class StyledElement;
 
@@ -103,7 +104,7 @@ private:
 
     friend class StyleProperties;
 
-    const std::unique_ptr<CSSStyleProperties> m_cssomWrapper;
+    const std::unique_ptr<CSSOMWrapperHandle> m_cssomWrapper;
     Vector<CSSProperty, 4> m_propertyVector;
 };
 

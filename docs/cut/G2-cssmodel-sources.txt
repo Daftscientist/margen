@@ -108,6 +108,7 @@ css/CSSMaskBorderWidthValue.cpp
 css/CSSMaskBorderWidthValue.h
 css/CSSNamedImageValue.cpp
 css/CSSNamedImageValue.h
+css/CSSOMWrapperHandle.h
 css/CSSNamespacePrefixMap.h
 css/CSSOffsetRotateValue.cpp
 css/CSSOffsetRotateValue.h

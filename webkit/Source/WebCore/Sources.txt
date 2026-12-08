@@ -262,6 +262,8 @@ dom/cssom/StyleSheet.cpp
 css/StyleSheetContents.cpp @cost:3
 dom/cssom/StyleSheetList.cpp
 dom/cssom/StyleRule+CSSOM.cpp
+dom/cssom/StyleProperties+CSSOM.cpp
+dom/cssom/CSSSerializationContext+CSSOM.cpp
 css/calc/CSSCalcOperator.cpp
 css/calc/CSSCalcSymbolTable.cpp
 css/calc/CSSCalcSymbolsAllowed.cpp
@@ -1907,6 +1909,7 @@ style/RuleFeature.cpp
 style/RuleSet.cpp
 style/RuleSetBuilder.cpp @cost:3
 style/values/ScopedName.cpp
+style/conversion/ScopedName+Conversion.cpp
 style/StyleAdjuster.cpp @header:RenderStyleGetters @cost:9
 style/StyleBuilder.cpp @header:RenderStyleGetters @cost:7
 style/StyleBuilderState.cpp @header:RenderStyleGetters @cost:8
@@ -2258,6 +2261,7 @@ style/values/shapes/StylePolygonFunction.cpp
 style/values/shapes/StyleRectFunction.cpp
 style/values/shapes/StyleShapeFunction.cpp
 style/values/shapes/StyleShapeOutside.cpp
+style/conversion/StyleShapeOutside+Image.cpp
 style/conversion/StyleShapeOutside+Conversion.cpp
 style/values/shapes/StyleXywhFunction.cpp
 style/values/size-adjust/StyleTextSizeAdjust.cpp

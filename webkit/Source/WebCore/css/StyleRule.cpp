@@ -23,7 +23,6 @@
 #include "StyleRule.h"
 #include "StyleRuleVisitDerived.h"
 
-#include "CSSNestedDeclarations.h"
 #include "CSSSerializationContext.h"
 #include "MutableStyleProperties.h"
 #include "StyleProperties.h"
@@ -46,23 +45,6 @@ DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleRuleBase);
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleRule);
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleRuleWithNesting);
 DEFINE_ALLOCATOR_WITH_HEAP_IDENTIFIER(StyleRuleNestedDeclarations);
-
-Ref<CSSRule> StyleRuleBase::createCSSOMWrapper(CSSStyleSheet& parentSheet) const
-{
-    return createCSSOMWrapper(&parentSheet, nullptr);
-}
-
-
-
-Ref<CSSRule> StyleRuleBase::createCSSOMWrapper() const
-{
-    return createCSSOMWrapper(nullptr, nullptr);
-}
-
-
-
-
-
 
 unsigned StyleRule::averageSizeInBytes()
 {

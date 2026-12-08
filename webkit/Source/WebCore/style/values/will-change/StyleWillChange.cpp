@@ -29,7 +29,6 @@
 #include "CSSCustomIdentValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParser.h"
-#include "Settings.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/ZippedRange.h>
 

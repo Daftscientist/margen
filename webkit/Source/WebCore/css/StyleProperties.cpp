@@ -33,7 +33,7 @@
 #include "CSSPropertyParserConsumer+Font.h"
 #include "CSSSerializationContext.h"
 #include "CSSShorthandSubstitutionValue.h"
-#include "CSSStyleProperties.h"
+#include "CSSOMWrapperHandle.h"
 #include "CSSValueKeywords.h"
 #include "CSSValueList.h"
 #include "Color.h"
@@ -371,22 +371,6 @@ Ref<MutableStyleProperties> StyleProperties::copyProperties(std::span<const CSSP
         return std::nullopt;
     });
     return MutableStyleProperties::create(WTF::move(vector));
-}
-
-CSSStyleProperties* MutableStyleProperties::cssStyleProperties()
-{
-    return m_cssomWrapper.get();
-}
-
-CSSStyleProperties& MutableStyleProperties::ensureCSSStyleProperties()
-{
-    if (m_cssomWrapper) {
-        ASSERT(!static_cast<CSSStyleProperties*>(m_cssomWrapper.get())->parentRule());
-        ASSERT(!m_cssomWrapper->parentElement());
-        return *m_cssomWrapper;
-    }
-    lazyInitialize(m_cssomWrapper, makeUniqueWithoutRefCountedCheck<PropertySetCSSStyleProperties>(*this));
-    return *m_cssomWrapper;
 }
 
 unsigned StyleProperties::averageSizeInBytes()

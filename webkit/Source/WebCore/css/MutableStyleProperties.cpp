@@ -29,7 +29,7 @@
 #include "CSSCustomPropertyValue.h"
 #include "CSSParser.h"
 #include "CSSSerializationContext.h"
-#include "CSSStyleProperties.h"
+#include "CSSOMWrapperHandle.h"
 #include "CSSValuePool.h"
 #include "ImmutableStyleProperties.h"
 #include "StylePropertiesInlines.h"
@@ -338,14 +338,6 @@ CSSProperty* MutableStyleProperties::findCustomCSSPropertyWithName(const String&
     if (foundPropertyIndex == -1)
         return nullptr;
     return &m_propertyVector.at(foundPropertyIndex);
-}
-
-CSSStyleProperties& MutableStyleProperties::ensureInlineCSSStyleProperties(StyledElement& parentElement)
-{
-    if (!m_cssomWrapper)
-        lazyInitialize(m_cssomWrapper, makeUniqueWithoutRefCountedCheck<InlineCSSStyleProperties>(*this, parentElement));
-    ASSERT(m_cssomWrapper->parentElement() == &parentElement);
-    return *m_cssomWrapper;
 }
 
 }

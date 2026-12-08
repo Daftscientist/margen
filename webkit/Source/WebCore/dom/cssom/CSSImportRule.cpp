@@ -112,7 +112,7 @@ String CSSImportRule::cssText() const
 String CSSImportRule::cssText(const CSS::SerializationContext& context) const
 {
     if (RefPtr sheet = styleSheet()) {
-        auto urlString = context.replacementURLStringsForCSSStyleSheet.get(*sheet);
+        auto urlString = context.replacementURLStringForStyleSheet(*sheet);
         if (!urlString.isEmpty())
             return cssTextInternal(urlString, context);
     }
