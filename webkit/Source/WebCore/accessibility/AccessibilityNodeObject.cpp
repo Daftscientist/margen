@@ -323,7 +323,7 @@ LayoutRect AccessibilityNodeObject::elementRect() const
 
     if (RefPtr areaElement = dynamicDowncast<HTMLAreaElement>(node.get())) {
         CheckedPtr renderer = AXImageMapHelpers::rendererFromAreaElement(*areaElement);
-        return renderer ? areaElement->computeRect(renderer.get()) : LayoutRect();
+        return renderer ? areaElement->computeRect(renderer->element()) : LayoutRect();
     }
 
     return boundingBoxRect();
@@ -333,7 +333,7 @@ Path AccessibilityNodeObject::elementPath() const
 {
     if (RefPtr areaElement = dynamicDowncast<HTMLAreaElement>(node())) {
         CheckedPtr renderer = AXImageMapHelpers::rendererFromAreaElement(*areaElement);
-        return renderer ? areaElement->computePath(*renderer) : Path();
+        return renderer ? areaElement->computePath(*renderer->element()) : Path();
     }
 
     return Path();

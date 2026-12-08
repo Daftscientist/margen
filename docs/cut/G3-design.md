@@ -856,3 +856,42 @@ implementation, and one render implementation. H1's null-safe body remains in
 RenderTextControlDOMUpdates.cpp, made const; D3's unsafe duplicate body is removed
 from RenderDOMServices.cpp. Every text/date/color caller uses that single operation.
 No golden list, check/gate script or assertion strength was changed.
+## H3 deviations
+
+Recorded by G3 H3 (branch `g3-h3`, PR #43, 2026-12-07, base: `origin/rust-workspace` with G3 D1, D2, H1 and H2 merged; fix round after the cross-model review).
+
+### H3: deviations from the brief
+
+1. **Commit order.** `62a1370d` ("P0b: H3 render-layer operations") also moves `HTMLFrameOwnerElement::renderWidget()` into `rendering/RenderHTMLDOMUpdates.cpp`, and `7f93a52f` ("P0b: H3 wiring") lists `rendering/updating/ElementRendererFactory+HTML.cpp`, which only `532cd42d` creates. `62a1370d` and `7f93a52f` therefore do not build alone (`renderWidget()` is defined twice from `7f93a52f` until `532cd42d`, and configuring fails at `7f93a52f`). The tree from `532cd42d` on is consistent, so a squash merge is unaffected; history is not rewritten (lead decision), and the PR records it.
+2. **`SpatialImageControls.cpp`** is entirely under `ENABLE(SPATIAL_IMAGE_CONTROLS)` (`PLATFORM(VISION)` only) and is not compiled in Margen. Its two edits (`ImageShadowControlsAdded/Removed` through `elementStateDidChange`) are unbuilt and untested here. They were checked by reading only; the matching `RenderImage::elementStateDidChange` cases do compile.
+3. **Operations duplicated with H1 (#42).** H1 adds `RendererHandle::attachImageInputResource(CachedImage*)` and `imageInputAltTextDidChange()`; H3 adds `RendererHandle::attachImageResource(CachedImage*)` (returns `bool`) and routes the alt text through `ElementRendererUpdate::AltTextChanged`. The two attach bodies differ only by H3's "the resource already has an image: stop" early return, which belongs to `HTMLImageElement::didAttachRenderers`; both alt-text routes end in `RenderImage::updateAltText()`. The merge keeps both sides (every caller uses its own operation). Owner G3 Z: one attach operation (the caller does the early return) and one alt-text route (`AltTextChanged`, which `RenderImage::elementStateDidChange` already handles for every `RenderImage`, including the one of `<input type=image>`).
+
+### H3: transitional paths left (D15)
+
+- **`HTMLFrameOwnerElement::renderWidget()`** is declared on the dom class (`RenderWidget* renderWidget() const`, `html/HTMLFrameOwnerElement.h`) and defined in the render layer (`rendering/RenderHTMLDOMUpdates.cpp`): domtree declares a symbol it cannot define. Its callers are in `page/` and `rendering/` only. Owner G3 Z: turn it into a render-layer free function (`renderWidgetOf(HTMLFrameOwnerElement&)`) and drop the declaration.
+- **`RendererHandle::attachImageResource` / `attachImageInputResource` and the two alt-text routes** (deviation 3). Owner G3 Z.
+- `Element::createElementRenderer` and the factory's calls of it for the elements other packages own stay until Z (N1 transitional paths).
+
+H3 follow-up merge: origin/rust-workspace at c58f8b7a is also retained. Its
+HTML factory bodies live only in ElementRendererFactory+HTML.cpp; all H3 plumbing
+functions and main calls are preserved. The null layer retains H3 operations and
+the single const rootFrameID implementation, dropping the incoming non-const duplicate.
+
+Final H1/H2/H3 verification (2026-12-08): the detached build completes all 295
+steps (2750s), and all five plumbing executables pass, including D3/H1/H2/H3.
+Quick tier: 484 current / 480 golden, 0 lost, 4 newly passing; full tier:
+14982 current / 14876 golden, 0 lost, 106 newly passing. Both tiers are GREEN
+with 29/29 features. The decision audit reports 165 rows and 0 problems.
+
+Report-only gates retain their existing RED status. G3 domtree/markdom/svgdom
+seams improve from 105/109/163 after H1/H2 to 74/78/163 after H3, with
+4.49/5.25/4.10 MB after cuts. Domtree include violations improve 4271 -> 3660
+(276 -> 258 headers); markdom stays 190/30. G2 stays CSS 0 seams / 4.19 MB
+after cuts, resload 43 / 2.67 MB, and 17557 include violations / 358 headers.
+Its resload plain closure is 22.58 MB (22.57 before H3; H3's own recorded
+build/closure/g2-counts.json reports 22.59 MB). No gate predicate changed.
+
+Evidence: build/pr44-h3-{build,plumbing,quick,full,g3-gate,g2-gate,decisions}.log
+and matching exit files, all 0. Source comparison against both merge parents
+retains every check function and main call, allowing only M1's stronger const
+and no-view checks; factory definitions are unique across all translation units.

@@ -7,6 +7,8 @@
 
 namespace WebCore {
 
+class CachedImage;
+class HTMLAreaElement;
 class IntRect;
 class CachedImage;
 struct RecentSearch;
@@ -36,6 +38,18 @@ public:
     // P0b (N1): RenderElement::mayCauseRepaintInsideViewport(const IntRect* visibleRect) for Element::mayCauseRepaintInsideViewport
     // (named differently because RenderElement's member would otherwise override this operation).
     virtual bool mayRepaintInsideViewport(const IntRect* visibleRect = nullptr) const = 0;
+    // P0b (H3): the image, image-map and table-column notifications that carry an argument or a result (P0 deviation 5
+    // left them to their packages). Each is the RenderImage or RenderTableCol member of the same name in the comment;
+    // renderers of other classes ignore them (false for the two queries), as the dynamicDowncast guards they replace did.
+    virtual bool isImageRenderer() const = 0; // is<RenderImage>(renderer)
+    // HTMLImageElement::didAttachRenderers: gives a RenderImage's image resource the loader's image unless it has one
+    // (false: not a RenderImage, or the resource already has an image), and with no image at all sizes the renderer for
+    // its alt text (RenderImageResource::setCachedImage, RenderImage::setImageSizeForAltText).
+    virtual bool attachImageResource(CachedImage*) = 0;
+    virtual void imageDevicePixelRatioDidChange(float) = 0; // RenderImage::setImageDevicePixelRatio
+    virtual void areaElementFocusDidChange(HTMLAreaElement*) = 0; // RenderImage::areaElementFocusChanged
+    // HTMLTableColElement's width attribute: relayout when the box does not already have the width (RenderTableCol).
+    virtual void tableColumnWidthAttributeDidChange(int newWidth) = 0;
     // P0b (H1): RenderObject::isRenderBox() (not virtual there: the name would collide), for the null tests of Node::renderBox() in the form controls.
     virtual bool isBoxRenderer() const = 0;
     // P0b (H1): RenderSearchField::updatePopup(name, searches) for SearchInputType; every other renderer ignores it.
