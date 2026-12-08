@@ -250,6 +250,11 @@ void RenderElement::paintAsInlineBlock(PaintInfo& paintInfo, const LayoutPoint& 
 
 void RenderElement::paintOutline(PaintInfo& paintInfo, const LayoutRect& paintRect)
 {
+    // Most renderers have no outline. The original body returned for them before it
+    // touched any painting state, so they neither look up the paint family nor need a paint
+    // capability; the painting-disabled test stays with the implementation.
+    if (!hasOutline())
+        return;
     elementPaintClient().paintOutline(*this, paintInfo, paintRect);
 }
 
