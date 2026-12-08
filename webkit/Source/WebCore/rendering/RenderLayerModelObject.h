@@ -23,7 +23,6 @@
 #pragma once
 
 #include <WebCore/FloatPoint3D.h>
-#include <WebCore/PaintPhase.h>
 #include <WebCore/RenderElement.h>
 #include <wtf/OptionSet.h>
 #include <wtf/UniquelyOwned.h>
@@ -32,6 +31,8 @@ namespace WebCore {
 
 class BlendingKeyframes;
 class GraphicsLayerAnimation;
+enum class PaintPhase : uint16_t;
+struct PaintInfo;
 class LegacyRenderSVGResourceClipper;
 class RenderLayer;
 class RenderSVGResourceClipper;

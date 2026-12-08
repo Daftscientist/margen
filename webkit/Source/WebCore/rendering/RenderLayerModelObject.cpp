@@ -25,8 +25,8 @@
 
 #include "config.h"
 #include "RenderLayerModelObject.h"
+#include <WebCore/RenderElementStageClients.h>
 
-#include "BlendingKeyframes.h"
 #include "ContainerNodeInlines.h"
 #include "LocalFrameViewBase.h"
 #include "MotionPath.h"
@@ -35,8 +35,6 @@
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderLayer.h"
-#include "RenderLayerBacking.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderMultiColumnSet.h"
 #include "RenderObjectInlines.h"
@@ -283,39 +281,42 @@ std::optional<LayoutRect> RenderLayerModelObject::cachedLayerClippedOverflowRect
     return hasLayer() ? layer()->cachedClippedOverflowRect() : std::nullopt;
 }
 
+// The layer backing belongs to the paint stage. A layer without a backing has nothing to
+// animate, so the lower entries answer that case themselves; only a backed layer needs the
+// paint service (RenderElementPaintClient::startAnimation and friends).
 bool RenderLayerModelObject::startAnimation(double timeOffset, const GraphicsLayerAnimation& animation, const BlendingKeyframes& keyframes)
 {
-    if (!layer() || !layer()->backing())
+    if (!layer() || !layer()->isComposited())
         return false;
-    return layer()->backing()->startAnimation(timeOffset, animation, keyframes);
+    return elementPaintClient().startAnimation(*this, timeOffset, animation, keyframes);
 }
 
 void RenderLayerModelObject::animationPaused(double timeOffset, const BlendingKeyframes& keyframes)
 {
-    if (!layer() || !layer()->backing())
+    if (!layer() || !layer()->isComposited())
         return;
-    layer()->backing()->animationPaused(timeOffset, keyframes.acceleratedAnimationName());
+    elementPaintClient().animationPaused(*this, timeOffset, keyframes);
 }
 
 void RenderLayerModelObject::animationFinished(const BlendingKeyframes& keyframes)
 {
-    if (!layer() || !layer()->backing())
+    if (!layer() || !layer()->isComposited())
         return;
-    layer()->backing()->animationFinished(keyframes.acceleratedAnimationName());
+    elementPaintClient().animationFinished(*this, keyframes);
 }
 
 void RenderLayerModelObject::transformRelatedPropertyDidChange()
 {
-    if (!layer() || !layer()->backing())
+    if (!layer() || !layer()->isComposited())
         return;
-    layer()->backing()->transformRelatedPropertyDidChange();
+    elementPaintClient().transformRelatedPropertyDidChange(*this);
 }
 
 void RenderLayerModelObject::suspendAnimations(MonotonicTime time)
 {
-    if (!layer() || !layer()->backing())
+    if (!layer() || !layer()->isComposited())
         return;
-    layer()->backing()->suspendAnimations(time);
+    elementPaintClient().suspendAnimations(*this, time);
 }
 
 TransformationMatrix* RenderLayerModelObject::layerTransform() const
@@ -340,19 +341,7 @@ void RenderLayerModelObject::updateLayerTransform()
 
 bool RenderLayerModelObject::shouldPaintSVGRenderer(const PaintInfo& paintInfo, const OptionSet<PaintPhase> relevantPaintPhases) const
 {
-    if (paintInfo.context().paintingDisabled())
-        return false;
-
-    if (!relevantPaintPhases.isEmpty() && !relevantPaintPhases.contains(paintInfo.phase))
-        return false;
-
-    if (!paintInfo.shouldPaintWithinRoot(*this))
-        return false;
-
-    if (style().usedVisibility() == Visibility::Hidden || style().display() == Style::DisplayType::None)
-        return false;
-
-    return true;
+    return elementPaintClient().shouldPaintSVGRenderer(*this, paintInfo, relevantPaintPhases);
 }
 
 auto RenderLayerModelObject::computeVisibleRectsInSVGContainer(const RepaintRects& rects, const RenderLayerModelObject* container, VisibleRectContext context) const -> std::optional<RepaintRects>
@@ -884,39 +873,17 @@ void RenderLayerModelObject::updateTransformAndRepaintForSVGAfterAttributeChange
 
 void RenderLayerModelObject::paintSVGClippingMask(PaintInfo& paintInfo, const FloatRect& objectBoundingBox) const
 {
-    ASSERT(paintInfo.phase == PaintPhase::ClippingMask);
-    auto& context = paintInfo.context();
-    if (!paintInfo.shouldPaintWithinRoot(*this) || style().usedVisibility() != Visibility::Visible || context.paintingDisabled())
-        return;
-
-    ASSERT(document().settings().layerBasedSVGEngineEnabled());
-    if (auto* referencedClipperRenderer = svgClipperResourceFromStyle())
-        referencedClipperRenderer->applyMaskClipping(paintInfo, *this, objectBoundingBox);
+    elementPaintClient().paintSVGClippingMask(*this, paintInfo, objectBoundingBox);
 }
 
 void RenderLayerModelObject::paintSVGMask(PaintInfo& paintInfo, const LayoutPoint& adjustedPaintOffset) const
 {
-    ASSERT(paintInfo.phase == PaintPhase::Mask);
-    auto& context = paintInfo.context();
-    if (!paintInfo.shouldPaintWithinRoot(*this) || context.paintingDisabled())
-        return;
-
-    ASSERT(isSVGLayerAwareRenderer());
-    if (auto* referencedMaskerRenderer = svgMaskerResourceFromStyle())
-        referencedMaskerRenderer->applyMask(paintInfo, *this, adjustedPaintOffset);
+    elementPaintClient().paintSVGMask(*this, paintInfo, adjustedPaintOffset);
 }
 
 void RenderLayerModelObject::paintSVGEventRegion(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
 {
-    ASSERT(paintInfo.phase == PaintPhase::EventRegion);
-    if (style().usedVisibility() == Visibility::Hidden || objectBoundingBox().isEmpty())
-        return;
-
-    auto adjustedPaintOffset = paintOffset + currentSVGLayoutLocation();
-    auto coordinateSystemOriginTranslation = adjustedPaintOffset - nominalSVGLayoutLocation();
-    auto eventRegionBounds = strokeBoundingBox();
-    eventRegionBounds.move(coordinateSystemOriginTranslation);
-    paintInfo.eventRegionContext()->unite(FloatRoundedRect(eventRegionBounds), *this, style(), false);
+    elementPaintClient().paintSVGEventRegion(*this, paintInfo, paintOffset);
 }
 
 AffineTransform RenderLayerModelObject::computeRendererTransform() const
@@ -939,7 +906,9 @@ void RenderLayerModelObject::contentChanged(ContentChangeType changeType, const 
 
 bool RenderLayerModelObject::hasAcceleratedCompositing() const
 {
-    return view().compositor().hasAcceleratedCompositing();
+    // Without a paint service there is no compositor, and so no acceleration.
+    auto* paintClient = elementPaintClientIfAvailable();
+    return paintClient && paintClient->hasAcceleratedCompositing(*this);
 }
 
 #if ASSERT_ENABLED

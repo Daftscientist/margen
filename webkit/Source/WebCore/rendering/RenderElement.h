@@ -24,6 +24,7 @@
 
 #include <WebCore/BoxExtents.h>
 #include <WebCore/HitTestRequest.h>
+#include <WebCore/RenderElementStageState.h>
 #include <WebCore/RenderObject.h>
 #include <WebCore/RenderPtr.h>
 #include <WebCore/StyleComputedStyle.h>
@@ -36,6 +37,9 @@ namespace WebCore {
 
 class ContainerNode;
 class BlendingKeyframes;
+class RenderElementLayoutClient;
+class RenderElementPaintClient;
+class RenderElementStyleClient;
 class GraphicsLayerAnimation;
 class ReferencedSVGResources;
 class RenderBlock;
@@ -364,6 +368,14 @@ protected:
     RenderElement(Type, Element&, Style::ComputedStyle&&, OptionSet<TypeFlag>, TypeSpecificFlags);
     RenderElement(Type, Document&, Style::ComputedStyle&&, OptionSet<TypeFlag>, TypeSpecificFlags);
 
+    // The typed stage clients (G5 A2). The upper-stage implementations are in
+    // layout/algorithms/g5/a2 (layout), paint/g5/a2 (paint, style).
+    RenderElementLayoutClient& elementLayoutClient() const;
+    RenderElementPaintClient& elementPaintClient() const;
+    RenderElementStyleClient& elementStyleClient() const;
+    // Null when no paint service is attached (queries that have a truthful answer without one).
+    RenderElementPaintClient* elementPaintClientIfAvailable() const;
+
     bool NODELETE layerCreationAllowedForSubtree() const;
 
     enum class StylePropagationType {
@@ -430,6 +442,29 @@ private:
 
     bool shouldRepaintForStyleDifference(Style::Difference) const;
 
+    // G5 A2: the original bodies of the operations that execute layout, paint or style
+    // resolution. They are defined in the upper-stage translation units and reached only
+    // through the typed clients (the lower entries above forward).
+    friend class IntegratedRenderElementLayout;
+    friend class IntegratedRenderElementPaint;
+    friend class IntegratedRenderElementStyle;
+    void layoutChildrenImplementation();
+    void layoutBoxStyleWillChangeImplementation(const Style::ComputedStyle& newStyle, Style::Difference);
+    void layoutBoxStyleDidChangeImplementation();
+    LayoutRect absoluteAnchorRectImplementation(bool* insideFixed) const;
+    MarginRect absoluteAnchorRectWithScrollMarginImplementation(bool* insideFixed) const;
+#if ENABLE(TEXT_AUTOSIZING)
+    void adjustComputedFontSizesOnBlocksImplementation(float size, float visibleWidth);
+    void resetTextAutosizingImplementation();
+#endif
+    void paintAsInlineBlockImplementation(PaintInfo&, const LayoutPoint&);
+    void paintOutlineImplementation(PaintInfo&, const LayoutRect&);
+    void issueRepaintForOutlineAutoImplementation(float outlineSize);
+    bool repaintAfterLayoutIfNeededImplementation(SingleThreadWeakPtr<const RenderLayerModelObject>&& repaintContainer, RequiresFullRepaint, const RepaintRects& oldRects, const RepaintRects& newRects);
+
+    RenderElementStageState& ensureStageState() const;
+    RenderElementLayoutClient* elementLayoutClientIfAvailable() const;
+
     template<typename FillLayerType> void updateFillImages(const FillLayerType*, const FillLayerType*);
     void updateImage(Style::Image*, Style::Image*);
     void updateShapeImage(const Style::ShapeOutside*, const Style::ShapeOutside*);
@@ -483,6 +518,9 @@ private:
     unsigned m_scrollAnchoringSuppressionStyleChanged : 1 { false };
     unsigned m_isInPendingSVGTransformAttributeUpdates : 1 { false };
     // 11 bits free.
+
+    // Cached typed stage handles (rendering/stage/a2); created on the first execution request.
+    mutable std::unique_ptr<RenderElementStageState> m_elementStageState;
 
     Style::ComputedStyle m_style;
 };
