@@ -539,11 +539,12 @@ void RenderSVGDOMUpdates::renderElementToImageBuffer(Element& target, const Grap
     completion(WTF::move(imageBuffer), imageRect);
 }
 
-// Renderer-only resource algorithms retain their public SVG declarations for render consumers.
-RefPtr<SVGGraphicsElement> SVGClipPathElement::shouldApplyPathClipping() const
+// G3 Z: renderer-only resource algorithms of the clip-path, mask and text positioning elements, free functions of the render layer
+// (they were members of the svgdom classes, declared there for the render consumers; the bodies are unchanged).
+RefPtr<SVGGraphicsElement> shouldApplyPathClipping(const SVGClipPathElement& clipPath)
 {
     // If the current clip-path gets clipped itself, we have to fall back to masking.
-    if (renderer() && renderer()->hasClipPath())
+    if (clipPath.renderer() && clipPath.renderer()->hasClipPath())
         return nullptr;
 
     auto rendererRequiresMaskClipping = [](auto& renderer) -> bool {
@@ -564,7 +565,7 @@ RefPtr<SVGGraphicsElement> SVGClipPathElement::shouldApplyPathClipping() const
     // visible shape, the additive clipping may not work, caused by the clipRule. EvenOdd
     // as well as NonZero can cause self-clipping of the elements.
     // See also http://www.w3.org/TR/SVG/painting.html#FillRuleProperty
-    for (RefPtr childNode = firstChild(); childNode; childNode = childNode->nextSibling()) {
+    for (RefPtr childNode = clipPath.firstChild(); childNode; childNode = childNode->nextSibling()) {
         RefPtr graphicsElement = dynamicDowncast<SVGGraphicsElement>(*childNode);
         if (!graphicsElement)
             continue;
@@ -595,11 +596,11 @@ RefPtr<SVGGraphicsElement> SVGClipPathElement::shouldApplyPathClipping() const
     return useGraphicsElement;
 }
 
-FloatRect SVGClipPathElement::calculateClipContentRepaintRect(RepaintRectCalculation repaintRectCalculation)
+FloatRect calculateClipContentRepaintRect(SVGClipPathElement& clipPath, RepaintRectCalculation repaintRectCalculation)
 {
-    ASSERT(renderer());
+    ASSERT(clipPath.renderer());
     auto transformationMatrixFromChild = [&](const RenderLayerModelObject& child) -> std::optional<AffineTransform> {
-        if (!document().settings().layerBasedSVGEngineEnabled())
+        if (!clipPath.document().settings().layerBasedSVGEngineEnabled())
             return std::nullopt;
 
         if (!child.isTransformed())
@@ -608,13 +609,13 @@ FloatRect SVGClipPathElement::calculateClipContentRepaintRect(RepaintRectCalcula
         ASSERT(child.isSVGLayerAwareRenderer());
         ASSERT(!child.isRenderSVGRoot());
 
-        auto transform = SVGTransformComputation(child).computeAccumulatedTransform(downcast<RenderLayerModelObject>(renderer()), TransformState::TrackSVGCTMMatrix);
+        auto transform = SVGTransformComputation(child).computeAccumulatedTransform(downcast<RenderLayerModelObject>(clipPath.renderer()), TransformState::TrackSVGCTMMatrix);
         return transform.isIdentity() ? std::nullopt : std::make_optional(WTF::move(transform));
     };
 
     FloatRect clipContentRepaintRect;
     // This is a rough heuristic to appraise the clip size and doesn't consider clip on clip.
-    for (RefPtr childNode = firstChild(); childNode; childNode = childNode->nextSibling()) {
+    for (RefPtr childNode = clipPath.firstChild(); childNode; childNode = childNode->nextSibling()) {
         CheckedPtr renderer = dynamicDowncast<RenderElement>(childNode->renderer());
         if (!renderer || !childNode->isSVGElement())
             continue;
@@ -639,11 +640,11 @@ FloatRect SVGClipPathElement::calculateClipContentRepaintRect(RepaintRectCalcula
     return clipContentRepaintRect;
 }
 
-FloatRect SVGMaskElement::calculateMaskContentRepaintRect(RepaintRectCalculation repaintRectCalculation)
+FloatRect calculateMaskContentRepaintRect(SVGMaskElement& maskElement, RepaintRectCalculation repaintRectCalculation)
 {
-    ASSERT(renderer());
+    ASSERT(maskElement.renderer());
     auto transformationMatrixFromChild = [&](const RenderLayerModelObject& child) -> std::optional<AffineTransform> {
-        if (!document().settings().layerBasedSVGEngineEnabled())
+        if (!maskElement.document().settings().layerBasedSVGEngineEnabled())
             return std::nullopt;
 
         if (!child.isTransformed())
@@ -652,11 +653,11 @@ FloatRect SVGMaskElement::calculateMaskContentRepaintRect(RepaintRectCalculation
         ASSERT(child.isSVGLayerAwareRenderer());
         ASSERT(!child.isRenderSVGRoot());
 
-        auto transform = SVGTransformComputation(child).computeAccumulatedTransform(downcast<RenderLayerModelObject>(renderer()), TransformState::TrackSVGCTMMatrix);
+        auto transform = SVGTransformComputation(child).computeAccumulatedTransform(downcast<RenderLayerModelObject>(maskElement.renderer()), TransformState::TrackSVGCTMMatrix);
         return transform.isIdentity() ? std::nullopt : std::make_optional(WTF::move(transform));
     };
     FloatRect maskRepaintRect;
-    for (RefPtr childNode = firstChild(); childNode; childNode = childNode->nextSibling()) {
+    for (RefPtr childNode = maskElement.firstChild(); childNode; childNode = childNode->nextSibling()) {
         CheckedPtr renderer = dynamicDowncast<RenderElement>(childNode->renderer());
         if (!renderer || !childNode->isSVGElement())
             continue;
@@ -671,7 +672,7 @@ FloatRect SVGMaskElement::calculateMaskContentRepaintRect(RepaintRectCalculation
     return maskRepaintRect;
 }
 
-RefPtr<SVGTextPositioningElement> SVGTextPositioningElement::elementFromRenderer(RenderBoxModelObject& renderer)
+RefPtr<SVGTextPositioningElement> textPositioningElementFromRenderer(RenderBoxModelObject& renderer)
 {
     if (!is<RenderSVGText>(renderer) && !is<RenderSVGInline>(renderer))
         return nullptr;

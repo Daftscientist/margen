@@ -40,9 +40,7 @@ public:
     SVGUnitTypes::SVGUnitType clipPathUnits() const { return m_clipPathUnits->currentValue<SVGUnitTypes::SVGUnitType>(); }
     SVGAnimatedEnumeration& clipPathUnitsAnimated() { return m_clipPathUnits; }
 
-    RefPtr<SVGGraphicsElement> shouldApplyPathClipping() const;
 
-    FloatRect calculateClipContentRepaintRect(RepaintRectCalculation);
 
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGClipPathElement, SVGGraphicsElement>;
 
