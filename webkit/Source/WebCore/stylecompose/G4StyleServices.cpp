@@ -5,6 +5,7 @@
 #include "G4StyleServices.h"
 
 #include "DocumentServicesProvider.h"
+#include "StyleResolverInputsAdapter.h"
 #include "StyleScopeInvalidationAdapter.h"
 #include "StyleTheme.h"
 #include "StyleThemeAdwaita.h"
@@ -30,6 +31,7 @@ void initializeG4StyleServices()
     // StyleThemeAdwaita::singleton(); the theme style resolution reads must be that same object.
     RELEASE_ASSERT_WITH_MESSAGE(&Style::defaultStyleTheme() == &StyleThemeAdwaita::singleton(), "The renderer-bound Adwaita style theme must be the installed default StyleTheme");
     Style::setPlatformColorsDidChangeNotifier(restyleAllPagesAfterPlatformColorsChange);
+    initializeResolverRenderServices();
     initializeScopeInvalidationServices();
     servicesInitialized = true;
 }

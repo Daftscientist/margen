@@ -43,3 +43,5 @@ style/StyleUpdate.h
 style/TreeResolutionState.h
 stylecompose/G4StyleServices.cpp
 stylecompose/G4StyleServices.h
+stylecompose/StyleResolverInputsAdapter.cpp
+stylecompose/StyleResolverInputsAdapter.h
