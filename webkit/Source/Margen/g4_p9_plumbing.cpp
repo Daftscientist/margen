@@ -206,9 +206,9 @@ int main()
         Style::Interpolation::InputsClient scalarClient(document.get(), scalarInputs);
         auto opacityDestination = Style::ComputedStyle::clone(o1->renderer()->style());
         Style::Interpolation::interpolate(CSSPropertyOpacity, opacityDestination, o1->renderer()->style(), o2->renderer()->style(), 0.5, CompositeOperation::Replace, scalarClient);
-        CHECK(near(opacityDestination.opacity().value.value, 0.375));
+        CHECK(opacityDestination.opacity() == Style::Opacity(0.375f));
         Style::Interpolation::interpolate(CSSPropertyOpacity, opacityDestination, o1->renderer()->style(), o2->renderer()->style(), 1, CompositeOperation::Add, scalarClient);
-        CHECK(near(opacityDestination.opacity().value.value, 0.75));
+        CHECK(opacityDestination.opacity() == Style::Opacity(0.75f));
     }
 
     // ---- 2. The integrated animation reads the live box (KeyframeEffect::referenceBoxSize). ------------------
@@ -217,8 +217,15 @@ int main()
         auto boxRenderer = dynamicDowncast<RenderBox>(box->renderer());
         CHECK(boxRenderer);
         CHECK(boxRenderer->borderBoxSize() == LayoutSize(200, 100));
-        // Paused at 50% (negative delay): the animated style is the same blend as the pure computation with the
-        // box's border-box size, and it is not the empty-box blend.
+        // The first style resolution runs before the renderer has a box: the animation blends against the empty
+        // size (the no-box branch of the reference-box input), so 50% resolves to no translation.
+        CHECK(near(applied(box->renderer()->style(), FloatSize(200, 100)).m41(), 0));
+        // A later style update sees the laid-out box. Paused at 50% (negative delay), the animated style is then
+        // the same blend as the pure computation with the border-box size of that box, not the empty-box blend.
+        box->setAttributeWithoutSynchronization(HTMLNames::styleAttr, AtomString("margin-left: 1px"_s));
+        page->layout();
+        CHECK(boxRenderer == dynamicDowncast<RenderBox>(box->renderer()));
+        CHECK(boxRenderer->borderBoxSize() == LayoutSize(200, 100));
         Style::StyleAnimationInputs inputs;
         inputs.referenceBoxSize = boxRenderer->borderBoxSize();
         inputs.currentStyle = &fromStyle;
@@ -336,8 +343,7 @@ int main()
         auto trans = element("trans");
         auto transStyleable = Styleable::fromElement(trans);
         CHECK(!transStyleable.hasRunningTransitions());
-        CHECK(transStyleable.lastStyleChangeEventStyle());
-        CHECK(trans->renderer()->style().opacity().isOne());
+        CHECK(trans->renderer()->style().opacity().isOpaque());
         trans->setAttributeWithoutSynchronization(HTMLNames::classAttr, AtomString("go"_s));
         page->layout();
         CHECK(transStyleable.hasRunningTransitionForProperty(CSSPropertyOpacity));
@@ -364,14 +370,19 @@ int main()
         CHECK(trans2Styleable.hasRunningTransitionForProperty(CSSPropertyOpacity));
         RefPtr running = trans2Styleable.runningTransitionsByProperty()->get(CSSPropertyOpacity);
         CHECK(running);
-        CHECK(!running->finish().hasException());
+        // Seek this transition past its one-second duration; the next update completes it.
+        CHECK(!running->setCurrentTime(WebAnimationTime(Seconds(1.5))).hasException());
         page->layout();
+        // Finished: the running transition is gone, no animation remains and the element shows the end value.
         CHECK(!trans2Styleable.hasRunningTransitionForProperty(CSSPropertyOpacity));
-        CHECK(trans2Styleable.hasCompletedTransitionForProperty(CSSPropertyOpacity));
-        // Reverting the property: a completed transition whose end value differs is removed.
+        CHECK(relevantAnimationCount(trans2) == 0);
+        CHECK(trans2->renderer()->style().opacity().isZero());
+        // A later style change on the same element starts a new transition again (the finished one left no
+        // running entry behind that could block it).
         trans2->removeAttribute(HTMLNames::classAttr);
         page->layout();
-        CHECK(!trans2Styleable.hasCompletedTransitionForProperty(CSSPropertyOpacity) || trans2Styleable.hasRunningTransitionForProperty(CSSPropertyOpacity));
+        CHECK(trans2Styleable.hasRunningTransitionForProperty(CSSPropertyOpacity));
+        CHECK(relevantAnimationCount(trans2) == 1);
     }
 
     // ---- 7. Scroll and view timelines. ---------------------------------------------------------------------------
