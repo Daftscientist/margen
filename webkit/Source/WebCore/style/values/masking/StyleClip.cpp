@@ -29,7 +29,6 @@
 #include "CSSClipValue.h"
 #include "CSSKeywordValueInlines.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {

@@ -35,7 +35,6 @@
 #include "StyleGradientImage.h"
 #include "StyleKeyword+Mappings.h"
 #include "StylePosition.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {

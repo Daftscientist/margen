@@ -31,7 +31,6 @@
 #include "CSSKeywordValueInlines.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSValuePair.h"
-#include "StyleComputedStyle.h"
 
 namespace WebCore {
 namespace Style {

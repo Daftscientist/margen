@@ -29,7 +29,6 @@
 #include "CSSContentValue.h"
 #include "CSSKeywordValue.h"
 #include "StyleInvalidImage.h"
-#include "StyleValueTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {

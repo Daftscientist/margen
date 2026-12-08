@@ -33,7 +33,6 @@
 #include "Path.h"
 #include "SVGPathUtilities.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include <wtf/TinyLRUCache.h>
 

@@ -28,8 +28,6 @@
 #include "CSSPrimitiveNumericUnits.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSValuePair.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
 namespace WebCore {

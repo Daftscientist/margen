@@ -24,7 +24,6 @@
 #include "CSSParser.h"
 #include "CachePolicy.h"
 #include "CommonAtomStrings.h"
-#include "ResourceLoadInfo.h"
 #include "SelectorComponentLimit.h"
 #include "StyleProperties.h"
 #include "StyleRule.h"

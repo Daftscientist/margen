@@ -28,7 +28,6 @@
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
 #include "CSSURLValue.h"
-#include "StyleForVisitedLink.h"
 
 namespace WebCore {
 namespace Style {

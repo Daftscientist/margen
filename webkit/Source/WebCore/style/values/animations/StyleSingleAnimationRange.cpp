@@ -27,8 +27,6 @@
 #include "StyleSingleAnimationRange.h"
 
 #include "CSSKeywordValue.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
-#include "StylePrimitiveNumericTypes+DeprecatedCSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {

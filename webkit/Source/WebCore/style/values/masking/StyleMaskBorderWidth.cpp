@@ -31,10 +31,7 @@
 #include "CSSKeywordValueInlines.h"
 #include "CSSPrimitiveValue.h"
 #include "StylePrimitiveNumericOrKeyword+Blending.h"
-#include "StylePrimitiveNumericOrKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {

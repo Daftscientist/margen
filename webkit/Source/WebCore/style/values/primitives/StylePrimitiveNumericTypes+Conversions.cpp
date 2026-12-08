@@ -26,7 +26,6 @@
 #include "StylePrimitiveNumericTypes+Conversions.h"
 
 #include "Settings.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleLengthResolution.h"
 #include "StyleZoomPrimitivesInlines.h"
 

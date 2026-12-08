@@ -43,7 +43,6 @@
 #include "StyleColorLayers.h"
 #include "StyleColorMix.h"
 #include "StyleColorResolutionState.h"
-#include "StyleComputedStyle.h"
 #include "StyleContrastColor.h"
 #include "StyleHexColor.h"
 #include "StyleKeywordColor.h"

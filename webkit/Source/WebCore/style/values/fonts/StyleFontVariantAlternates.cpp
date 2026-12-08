@@ -30,7 +30,6 @@
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Font.h"
 #include "CSSValueList.h"
-#include "StyleValueTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {

@@ -31,12 +31,10 @@
 #include "CSSPropertyParserConsumer+Anchor.h"
 #include "CSSValuePair.h"
 #include "StyleCustomIdent.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Logging.h"
 #include "StyleKeyword+Serialization.h"
 #include "StylePropertiesInlines.h"
-#include "StyleValueTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {

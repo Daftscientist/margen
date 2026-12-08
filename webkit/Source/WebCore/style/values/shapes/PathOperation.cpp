@@ -29,7 +29,6 @@
 #include "AnimationUtilities.h"
 #include "CSSRayValue.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 
 namespace WebCore {
 

@@ -27,7 +27,6 @@
 
 #include "CSSPositionValue.h"
 #include "StyleCalculationTree.h"
-#include "StyleComputedStyle.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 

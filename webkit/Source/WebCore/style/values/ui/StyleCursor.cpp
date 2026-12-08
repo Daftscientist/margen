@@ -30,7 +30,6 @@
 #include "CSSValueList.h"
 #include "StyleCursorImage.h"
 #include "StyleInvalidImage.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
 
 namespace WebCore {

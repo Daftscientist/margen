@@ -23,10 +23,8 @@
 #include "StyleRule.h"
 #include "StyleRuleVisitDerived.h"
 
-#include "CSSFunctionDeclarations.h"
 #include "CSSNestedDeclarations.h"
 #include "CSSSerializationContext.h"
-#include "MediaList.h"
 #include "MutableStyleProperties.h"
 #include "StyleProperties.h"
 #include "StylePropertiesInlines.h"

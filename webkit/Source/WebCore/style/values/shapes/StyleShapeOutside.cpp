@@ -30,7 +30,6 @@
 #include "CSSKeywordValue.h"
 #include "CSSValueList.h"
 #include "CachedImage.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 
 namespace WebCore {

@@ -28,7 +28,6 @@
 #include "AcceleratedEffectBasicShape.h"
 #include "CSSBasicShapeValue.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 
 namespace WebCore {
 namespace Style {

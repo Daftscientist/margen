@@ -27,7 +27,6 @@
 
 #include "CSSFilterValue.h"
 #include "CSSKeywordValue.h"
-#include "Document.h"
 #include "FilterOperations.h"
 #include "StyleFilterInterpolation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"

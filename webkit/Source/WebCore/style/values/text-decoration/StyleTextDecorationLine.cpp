@@ -30,7 +30,6 @@
 #include "CSSKeywordValue.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StyleValueTypes.h"
 #include <wtf/Assertions.h>
 

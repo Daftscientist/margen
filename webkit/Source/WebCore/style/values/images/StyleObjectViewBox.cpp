@@ -30,7 +30,6 @@
 #include "CSSKeywordValue.h"
 #include "CSSValuePool.h"
 #include "StyleBasicShape.h"
-#include "StyleComputedStyle.h"
 #include "StyleKeyword+Serialization.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"

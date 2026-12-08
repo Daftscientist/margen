@@ -30,7 +30,6 @@
 #include "CSSPrimitiveValue.h"
 #include "CSSValuePool.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {
