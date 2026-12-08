@@ -596,6 +596,8 @@ public:
     Vector<Ref<WebAnimation>> getAnimations(ShadowRoot&) final { return { }; }
     void keyframesRuleDidChange(Document&, const String&) final { }
     void cancelBackdropAnimations(Element&) final { }
+    bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final { return false; }
+    void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final { }
 };
 
 // A parser that ignores its input, bytes and strings alike; finishing it finishes the document (as

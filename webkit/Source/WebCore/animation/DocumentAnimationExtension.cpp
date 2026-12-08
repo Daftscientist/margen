@@ -359,6 +359,43 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
     }
 }
 
+// P0b (G4 P9): Styleable::viewportSizeDidChange as it was, over the element animation extension.
+bool DocumentAnimationLayer::viewportSizeDidChange(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
+{
+    auto* animations = element.animations(pseudoElementIdentifier);
+    if (!animations)
+        return false;
+    bool changed = false;
+    for (auto& animation : *animations) {
+        RefPtr keyframeEffect = animation->keyframeEffect();
+        if (keyframeEffect && keyframeEffect->blendingKeyframes().usesViewportUnits()) {
+            if (RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(animation))
+                cssAnimation->keyframesRuleDidChange();
+            else
+                keyframeEffect->recomputeKeyframesAtNextOpportunity();
+            changed = true;
+        }
+    }
+    return changed;
+}
+
+// P0b (G4 P9): Styleable::queryContainerDidChange as it was.
+void DocumentAnimationLayer::queryContainerDidChange(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
+{
+    auto* animations = element.animations(pseudoElementIdentifier);
+    if (!animations)
+        return;
+    for (auto& animation : *animations) {
+        RefPtr keyframeEffect = animation->keyframeEffect();
+        if (keyframeEffect && keyframeEffect->blendingKeyframes().usesContainerUnits()) {
+            if (RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(animation))
+                cssAnimation->keyframesRuleDidChange();
+            else
+                keyframeEffect->recomputeKeyframesAtNextOpportunity();
+        }
+    }
+}
+
 // G3 D1/O6: called by registerEngineDOMLayers() (Page::Page). Replaces P0's no-op of the same name.
 void registerAnimationLayer()
 {
