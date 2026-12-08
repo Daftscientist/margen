@@ -2403,7 +2403,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     stylecompose/G4StyleServices.h
     stylecompose/StyleAnchorSessionAdapter.h
+    stylecompose/StyleAnimationCoordinator.h
     stylecompose/StyleScopeInvalidationAdapter.h
+    stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h
