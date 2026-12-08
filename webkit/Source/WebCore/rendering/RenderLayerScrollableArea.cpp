@@ -444,7 +444,7 @@ void RenderLayerScrollableArea::scrollTo(const ScrollPosition& position)
     if (!view.frameView().layoutContext().isInRenderTreeLayout())
         view.frameView().viewportContentsChanged();
 
-    notifyEditorRenderLayerDidScroll(renderer.document(), m_layer);
+    renderEditingNotifications().renderLayerDidScroll(renderer.document(), m_layer);
 }
 
 void RenderLayerScrollableArea::scrollDidEnd()

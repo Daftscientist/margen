@@ -5098,14 +5098,19 @@ void Editor::releaseMemory()
     m_matchFinder = nullptr;
 }
 
-void notifyEditorRenderLayerDidScroll(Document& document, const RenderLayer& layer)
-{
-    document.editor().renderLayerDidScroll(layer);
-}
+namespace {
 
-void setEditorWritingSuggestionRenderer(Document& document, RenderInline& renderer)
+class EditorRenderNotifications final : public RenderEditingNotifications {
+    void renderLayerDidScroll(Document& document, const RenderLayer& layer) final { document.editor().renderLayerDidScroll(layer); }
+    void setWritingSuggestionRenderer(Document& document, RenderInline& renderer) final { document.editor().setWritingSuggestionRenderer(renderer); }
+};
+
+} // namespace
+
+void registerEditorRenderNotifications()
 {
-    document.editor().setWritingSuggestionRenderer(renderer);
+    static NeverDestroyed<EditorRenderNotifications> notifications;
+    registerRenderEditingNotifications(notifications.get());
 }
 
 } // namespace WebCore

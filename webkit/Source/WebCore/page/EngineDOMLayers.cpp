@@ -4,6 +4,7 @@
 #include "EngineDOMLayers.h"
 
 #include "DOMLayerRegistry.h"
+#include "RenderEditingNotifications.h"
 #include <mutex>
 
 namespace WebCore {
@@ -20,6 +21,7 @@ void registerEngineDOMLayers()
         registerAnimationLayer();
         registerMarkupLayer();
         registerSVGNamespace();
+        registerEditorRenderNotifications();
     });
 }
 

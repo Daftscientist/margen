@@ -1641,6 +1641,7 @@ rendering/RenderCombineText.cpp @header:RenderStyleGetters @cost:5
 rendering/RenderCounter.cpp @header:RenderStyleGetters @cost:6
 rendering/RenderDOMServices.cpp @no-unify
 rendering/RenderDeprecatedFlexibleBox.cpp @header:RenderStyleGetters @cost:7
+rendering/RenderEditingNotifications.cpp
 rendering/RenderElement.cpp @header:RenderStyleGetters @cost:12
 rendering/RenderFileUploadControl.cpp @header:RenderStyleGetters @cost:7
 rendering/RenderFlexibleBox.cpp @header:RenderStyleGetters @cost:7
