@@ -780,3 +780,79 @@ targets) successfully. check-quick.sh is GREEN with 0 lost and 29/29 features;
 all quick-tier plumbing and the additional G5 plumbing pass. Evidence:
 build/pr44-low-build.log, build/pr44-low-quick.log, build/pr44-low-g5.log;
 all corresponding exit files contain 0.
+## H1 deviations
+
+Recorded by G3 H1 (branch g3-h1, PR #42; implemented and fix-round by Claude Sonnet 5.5, cross-reviewed by Claude Opus 5.5). H1 moved the input elements, input types, text controls and their shadow parts onto the layer interfaces; its P0b operations are listed in the PR description.
+
+### H1: deviations from the brief
+
+- **Windows-only block of `html/SearchInputType.cpp`** (`#if PLATFORM(WIN)`: `clientPaddingLeft`, `clientPaddingRight`, `hostWindow`). It still downcasts `element()->renderer()` to `RenderSearchField`, a disabled-flag seam: Margen builds with `PLATFORM(WIN)` off, so no gate counts it. The block keeps its own `RenderObjectInlines.h` and `RenderSearchField.h` includes inside the same `#if`, so that configuration still compiles and the default configuration sees no render header. A Windows port moves the three bodies behind the renderer handle (`RenderSearchField::clientPaddingLeft/Right`, `hostWindow`).
+- **Search field results button.** `SearchInputResultsAttributeEnabled` is off in WebKit's defaults and forced off in `Margen/WebKitDefaults.cpp`, so `SearchFieldResultsButtonElement` is never created. Its `CustomStyleKind` is still registered; the plumbing check compares `Style::customStyleResolver(kind)` with the expected body for all nine H1 kinds instead of looking for the element.
+- **`SearchPopupToggle` show branch.** Margen's chrome client is the empty one, whose search popup is disabled (`EmptySearchPopupMenu::enabled()`), so `RenderSearchField::showPopup()` returns before the popup becomes visible. The plumbing check takes the branch (`maxResults() > 0`, with `searchInputResultsAttributeEnabled` on only while the attribute is set) and checks that nothing else changes; the branch has no further observable effect in Margen.
+- **`ComputedStyleFacts::defaultStyle()`** (shared default style, used by `SearchInputType::menuStyle`) stays. H2's `defaultFontCascade()` users switch to `fontCascade(defaultStyle())` when the lead merges H2 (lead decision on PR #42).
+
+### H1: transitional paths left (D15)
+
+Owner D3 (decision O7, `html/ColorInputType.cpp`, unchanged by H1). The eight seams, by line on the branch:
+
+| Line | Seam | Coupling | Replacement already in the tree |
+|---|---|---|---|
+| 165 | `Style::PseudoClassChangeInvalidation` | C1 | dom RAII invalidation scope (as in the other H1 input types) |
+| 222 | `RenderTheme::singleton().createColorWellSwatchSubtree` | C7 | D3: swatch subtree through `FormControlTheme` |
+| 255 | `element()->renderer()` (`isDisabledFormControl() \|\| !renderer()`) | render | `rendererHandle()` |
+| 315 | `element()->renderer()` | render | `rendererHandle()` |
+| 332 | `RenderTheme::singleton().setColorWellSwatchBackground` | C7 | D3: swatch background through `FormControlTheme` |
+| 350 | `element->renderer()` in `elementRectRelativeToRootView` | render | `Element::boundingBoxInRootViewCoordinates` |
+| 353 | `renderer->absoluteBoundingBoxRect()` and `frameView()->contentsToRootView` | render | same (`DocumentLayoutQueries::absoluteBoundingBoxRect` plus the view conversion) |
+| 358 | unguarded `frameView()->rootFrameID()` | render | `DocumentLayoutQueries::rootFrameID` (nullopt without a view; used by TextFieldInputType and BaseDateAndTimeInputType) |
+
+The PR's `g3-gate.sh --report-only` run finds exactly these eight seams in the H1 area, all in `ColorInputType.cpp`.
+
+The Windows-only block above is the other path left.
+## H2 deviations
+
+Recorded by G3 H2 (branch `g3-h2`, PR #41, 2026-12-07, base: `origin/rust-workspace` with G3 D1 and D2 merged; fix round after the cross-model review).
+
+### What moved where
+
+- **C1.** 25 invalidation-scope sites of `HTMLSelectElement`, `HTMLOptionElement`, `HTMLOptGroupElement`, `HTMLFormControlElement`, `HTMLFormElement` and the validated form-listed elements use the dom RAII classes of `dom/StyleChangeInvalidation.h` (type-only renames; `Vector<PseudoClassChangeInvalidation>` relies on the token-0 moved-from state, P0 deviation 1).
+- **Renderer creation (D4).** The five `createElementRenderer` overrides (select, button, fieldset, progress, meter) are `ElementRendererKind` cases defined in `rendering/updating/ElementRendererFactory+FormControls.cpp`; the transitional dispatch bodies are removed.
+- **Notifications.** `RenderListBox`, `RenderMenuList` and `RenderProgress` override `elementStateDidChange()` in `rendering/RenderFormControlDOMUpdates.cpp` for `SelectionChanged`, `OptionsChanged` and `ProgressValue`. `UpdateFromElement` is not handled per class: `RenderObject::elementStateDidChange()` maps it to the `updateFromElement()` virtual for every renderer class (P0b below), because `HTMLFormControlElement::didAttachRenderers` and `didRecalcStyle` also serve the input elements, whose renderers (`RenderSearchField`, `RenderFileUploadControl`) answer `updateFromElement()` too. `RenderMeter` and `RenderButton` need no override.
+- **Custom style.** `SelectFallbackButtonElement::resolveCustomStyle` is the `CustomStyleKind::SelectFallbackButtonElement` entry of `style/StyleCustomStyleResolvers+FormControls.cpp`; the virtual is gone from the class; `StyleTreeResolver` resolves through the kind table (the same handoff as H1).
+- **Theme.** The `RenderTheme` calls of the select and its popup read `FormControlTheme`.
+- **Update driver.** `HTMLFormControlElement::didRecalcStyle` queues its post-resolution callback through `DocumentUpdateDriver::deprecatedQueuePostResolutionCallback`, which forwards to the same global queue (same drain point).
+- **Dead declaration.** `HTMLButtonElement.h` no longer declares the never-defined `RenderButton* renderer()` (it hid `Node::renderer()`).
+
+### Deviations from the brief
+
+1. **`FormControlRendererOperations` is a separate interface on `DOMRenderLayer`, not `RendererHandle` plus `DocumentLayoutQueries` (C4b).** The select code calls `RenderListBox` and `RenderMenuList` members that take arguments or return values (`listIndexAtOffset`, `scrollToRevealElementAtListIndex`, `getItemBackgroundColor`, `clientPaddingLeft/Right`, `size()`, `canBeScrolledAndHasScrollableArea`), which exist on two renderer classes only. Putting them on `RendererHandle` would add class-specific virtuals to the handle every renderer implements, and `DocumentLayoutQueries` is keyed by the document, not by the node's own renderer. The operations object is keyed by `Node`, acts on the node's own renderer with the same `dynamicDowncast` guard as the code it replaces, and the null implementation answers "no such renderer". `hasRendererOfClass(Node, FormControlRendererClass)` replaces the `is<RenderListBox>`, `is<RenderMenuList>`, `is<RenderProgress>` and `is<RenderMeter>` tests.
+2. **`ElementRendererUpdate::OptionsChanged`** (for `setOptionsChanged(true)` on a menu list or a list box) is a new notification beside `SelectionChanged`, `ProgressValue` and `UpdateFromElement`.
+3. **`ComputedStyleFacts::defaultFontCascade`** returns the font cascade of a freshly created style for `HTMLSelectElement::menuStyle()`'s no-renderer branch; the null implementation is `RELEASE_ASSERT_NOT_REACHED` (P0 deviation 16: no style layer, no document with a style to ask).
+4. **`RenderMeter`'s `UpdateFromElement` case was dropped** (`HTMLMeterElement` is not a form control and never sent it).
+
+### H2: P0b operations (declared once; null implementation in `DOMLayerRegistry.cpp`)
+
+`cb4f6ce2` `FormControlRendererOperations` (`hasRendererOfClass`, the list-box, menu-list, geometry and autoscroll operations); `111ff0b8` `ElementRendererUpdate::OptionsChanged`; `fa1be925` `ComputedStyleFacts::defaultFontCascade`; `8ef09b59` `FormControlRendererOperations::applyTextTransform` and `hostWindow`; `07d3391a` wiring (three `@no-unify` TUs, one dom header, `Headers.cmake`, `G3-domtree-sources.txt`); `378240b2` the `RenderObject::elementStateDidChange(UpdateFromElement)` base mapping, byte-identical to the `RenderObject.h` hunk of H1's `77c105eb`, so the later H1 merge is a no-op there.
+
+### H2: transitional paths left (D15)
+
+None for custom style. The `Element::resolveCustomStyle` virtual and the fallback in `Style::resolveCustomStyle` remain for H1 and SV until Z.
+
+### H2: evidence
+
+`g3-gate.sh --report-only` (domtree): seams whose source symbol is in H2 files 49+ -> 0 (HTMLSelectElement 49, ValidatedFormListedElement 12, SelectFallbackButtonElement 10, Option 8, FieldSet 8, Progress 7, FormControl 6, Form 6, OptGroup 4, ...). `g3-dom-includes.py --report-only` over the 16 H2 files: 1141 -> 309 file/header violations (231 -> 43 distinct headers). `g1-gate.sh` and `g2-gate.sh` counts unchanged. `checkFormControlLayer` (`margen_g1_plumbing`) observes: the factory cases and renderer classes, every operation against the direct renderer call, the progress position after `ProgressValue`, the menu-list and list-box width after `OptionsChanged`, the list-box scroll position after `SelectionChanged`, and the search field's cancel-button visibility on attach and after a style recalculation (the base `UpdateFromElement` mapping; it fails without it).
+
+### D3: PR #44 upstream merge and M1/L5
+
+Merged origin/rust-workspace at 44c5fd3f (H1 and H2, including the lead's
+plumbing merge fix). Both sides of the design notes and all plumbing functions
+and main calls are retained. A source comparison against both merge parents
+confirms each check function is whole; the only assertion edits are M1's
+redundant D3 rootFrameID comparison removed in favor of H1's identical comparison,
+now called through a const interface with an additional no-frame-view assertion.
+
+M1 keeps one const DocumentLayoutQueries::rootFrameID operation, one null
+implementation, and one render implementation. H1's null-safe body remains in
+RenderTextControlDOMUpdates.cpp, made const; D3's unsafe duplicate body is removed
+from RenderDOMServices.cpp. Every text/date/color caller uses that single operation.
+No golden list, check/gate script or assertion strength was changed.

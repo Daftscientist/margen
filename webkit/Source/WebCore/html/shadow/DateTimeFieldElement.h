@@ -89,20 +89,21 @@ public:
     virtual void stepUp() = 0;
     virtual ValueOrReference<String> value() const = 0;
     virtual String placeholderValue() const = 0;
+    // The strings the field can show, for its minimum inline size (the custom style body measures them).
+    virtual Vector<String> minInlineSizeSamples() const = 0;
 
 protected:
     DateTimeFieldElement(Document&, DateTimeFieldElementFieldOwner&);
     Locale& localeForOwner() const;
     AtomString localeIdentifier() const;
     void updateVisibleValue(EventBehavior);
-    virtual void adjustMinInlineSize(Style::ComputedStyle&) const = 0;
     virtual int valueAsInteger() const = 0;
     virtual int placeholderValueAsInteger() const = 0;
     virtual void handleKeyboardEvent(KeyboardEvent&) = 0;
     virtual void handleBlurEvent(Event&);
 
 private:
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle*) final;
+    CustomStyleKind customStyleKind() const final;
 
     bool supportsFocus() const override;
 

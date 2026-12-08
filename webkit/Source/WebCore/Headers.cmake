@@ -48,6 +48,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/FrameViewHost.h
     dom/ScrollRectToVisibleOptions.h
 
+    dom/FormControlRendererOperations.h
     dom/FrameLimits.h
     dom/RenderingUpdateStep.h
     dom/PreferredRenderingUpdateOption.h
@@ -1963,6 +1964,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleContainmentChecker.h
     style/StyleContainmentCheckerInlines.h
     style/StyleCustomProperty.h
+    style/StyleCustomStyleResolvers+TextControls.h
     style/StyleCustomStyleResolvers.h
     style/StyleDOMInvalidationClient.h
     style/StyleDOMServices.h

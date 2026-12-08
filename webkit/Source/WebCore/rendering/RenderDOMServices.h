@@ -25,6 +25,7 @@ public:
     void resumeWidgetHierarchyUpdates() final;
     DocumentLayoutQueries& layoutQueries(Document&) final;
     FormControlTheme& formControlTheme() final;
+    FormControlRendererOperations& formControlRenderers() final; // P0b (H2), defined in RenderFormControlDOMUpdates.cpp
     void tearDownRenderers(Element&) final;
     void tearDownRenderersForShadowRootInsertion(Element&) final;
     void tearDownRenderersAfterSlotChange(Element& host) final;
@@ -96,6 +97,19 @@ public:
     MouseEventRelativeLocation mouseEventRelativeLocation(Node& target, const DoublePoint& absoluteLocation, float documentToAbsoluteScaleFactor, const MouseEventRelativeLocation& defaults) final;
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final;
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final;
+
+    // P0b (H1): defined in rendering/RenderTextControlDOMUpdates.cpp.
+    IntRect absoluteBoundingBoxRect(const Element&) final;
+    std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final;
+    std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final;
+    std::optional<SliderThumbPosition> sliderThumbPositionFromPoint(Element& input, Element& thumb, Element& track, const LayoutPoint& absolutePoint) final;
+    std::optional<SpinButtonPointerHit> spinButtonPointerHit(Element& spinButton, const DoublePoint& absoluteLocation) final;
+    float spinButtonDecorationWidth(Element& spinButton, float inputWidth) final;
+    bool resetTextFieldInnerScrollOnBlur(Element& textField, Element& innerText) final;
+    std::optional<Vector<SoftLineBreakPosition>> softLineBreakPositions(Element& innerText) final;
+    std::optional<String> renderedTextOfFirstText(Element& textControl) final;
+    bool hasNonEmptyBorderBoxHeight(const Node&) final;
+    std::optional<FloatSize> containingBlockBorderBoxOrigin(Element&) final;
 
     RenderDOMServices() = default; // public for NeverDestroyed; use singleton()
 };

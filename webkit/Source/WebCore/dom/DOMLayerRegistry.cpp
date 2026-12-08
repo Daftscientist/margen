@@ -21,7 +21,9 @@
 #include "DocumentUpdateDriver.h"
 #include "ElementNamespaceProvider.h"
 #include "FloatRect.h"
+#include "FontCascade.h"
 #include "FontSelector.h"
+#include "FormControlRendererOperations.h"
 #include "FormControlTheme.h"
 #include "HTMLDocument.h"
 #include "NodeDocument.h"
@@ -136,6 +138,9 @@ public:
     bool isUsedUserModifyReadWritePlaintextOnly(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUsedUserSelectAll(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUsedUserSelectNone(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    bool isVisibilityHidden(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    const Style::ComputedStyle& defaultStyle() const final { RELEASE_ASSERT_NOT_REACHED(); }
+    std::optional<float> fixedLogicalWidthResolvingZoom(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isUserDragElement(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isTouchActionAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const Style::ComputedStyle* pseudoElementStyle(const Style::ComputedStyle&, const Style::PseudoElementIdentifier&) const final { RELEASE_ASSERT_NOT_REACHED(); }
@@ -148,6 +153,7 @@ public:
     bool isWidthAuto(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     bool isWidthPercent(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     const FontCascade& fontCascade(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    FontCascade defaultFontCascade() const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     Color visitedDependentBackgroundColorApplyingColorFilter(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
 };
@@ -309,6 +315,17 @@ public:
     MouseEventRelativeLocation mouseEventRelativeLocation(Node&, const DoublePoint&, float, const MouseEventRelativeLocation& defaults) final { return defaults; }
     FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) final { return FloatPoint { absolutePoint }; }
     FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) final { return localPoint; }
+    IntRect absoluteBoundingBoxRect(const Element&) final { return { }; }
+    std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final { return std::nullopt; }
+    std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final { return std::nullopt; }
+    std::optional<SliderThumbPosition> sliderThumbPositionFromPoint(Element&, Element&, Element&, const LayoutPoint&) final { return std::nullopt; }
+    std::optional<SpinButtonPointerHit> spinButtonPointerHit(Element&, const DoublePoint&) final { return std::nullopt; }
+    float spinButtonDecorationWidth(Element&, float) final { return 0; }
+    bool resetTextFieldInnerScrollOnBlur(Element&, Element&) final { return false; }
+    std::optional<Vector<SoftLineBreakPosition>> softLineBreakPositions(Element&) final { return std::nullopt; }
+    std::optional<String> renderedTextOfFirstText(Element&) final { return std::nullopt; }
+    bool hasNonEmptyBorderBoxHeight(const Node&) final { return false; }
+    std::optional<FloatSize> containingBlockBorderBoxOrigin(Element&) final { return std::nullopt; }
     void scrollIntoViewWithOptions(Element&, Variant<bool, ScrollIntoViewOptions>&&) final { }
     void scrollIntoViewAligned(Element&, bool) final { }
     void scrollIntoViewIfNeeded(Element&, bool) final { }
@@ -350,6 +367,23 @@ public:
     void setColorWellSwatchBackground(HTMLElement& swatch, Color color) final { FormControlThemeBase::setColorWellSwatchBackground(swatch, WTF::move(color)); }
 };
 
+class NullFormControlRendererOperations final : public FormControlRendererOperations {
+public:
+    bool hasRendererOfClass(const Node&, FormControlRendererClass) final { return false; }
+    std::optional<unsigned> listBoxSize(const Node&) final { return std::nullopt; }
+    int listBoxIndexAtOffset(const Node&, const IntSize&) final { return -1; }
+    bool listBoxCanBeScrolledAndHasScrollableArea(const Node&) final { return false; }
+    void listBoxScrollToRevealItem(const Node&, int) final { }
+    void menuListItemBackgroundColor(const Node&, unsigned, Color&, bool&) final { }
+    LayoutUnit menuListClientPaddingLeft(const Node&) final { return 0_lu; }
+    LayoutUnit menuListClientPaddingRight(const Node&) final { return 0_lu; }
+    IntRect absoluteBoundingBoxRect(const Node&) final { return { }; }
+    IntRect absoluteBoundingBoxRectIgnoringTransforms(const Node&) final { return { }; }
+    bool isAutoscrollRenderer(const Node&, const RenderBox*) final { return false; }
+    String applyTextTransform(const Style::ComputedStyle&, const String& text) final { return text; }
+    HostWindow* hostWindow(const Node&) final { return nullptr; }
+};
+
 class NullDOMRenderLayer final : public DOMRenderLayer {
 public:
     const OrderedHashSet<AtomString>& viewTransitionCapturedNames(const ViewTransition&) final
@@ -371,6 +405,7 @@ public:
     void resumeWidgetHierarchyUpdates() final { }
     DocumentLayoutQueries& layoutQueries(Document&) final { return m_layoutQueries; }
     FormControlTheme& formControlTheme() final { return m_formControlTheme; }
+    FormControlRendererOperations& formControlRenderers() final { return m_formControlRenderers; }
     void tearDownRenderers(Element&) final { }
     void tearDownRenderersForShadowRootInsertion(Element&) final { }
     void tearDownRenderersAfterSlotChange(Element&) final { }
@@ -382,6 +417,7 @@ public:
 private:
     NullDocumentLayoutQueries m_layoutQueries;
     NullFormControlTheme m_formControlTheme;
+    NullFormControlRendererOperations m_formControlRenderers;
 };
 
 class NullDOMAnimationLayer final : public DOMAnimationLayer {

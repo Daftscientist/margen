@@ -29,10 +29,8 @@
 #include "KeyboardEvent.h"
 #include "MouseEvent.h"
 #include "PlatformMouseEvent.h"
-#include "RenderBlockFlow.h"
-#include "SVGAElement.h"
-#include "SVGElementTypeHelpers.h"
 #include "ShadowRoot.h"
+#include "SVGNames.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -74,7 +72,7 @@ static bool isInSummaryInteractiveContent(EventTarget* target)
 {
     for (RefPtr element = dynamicDowncast<Element>(target); element && !is<HTMLSummaryElement>(element); element = element->parentOrShadowHostElement()) {
         auto* htmlElement = dynamicDowncast<HTMLElement>(*element);
-        if ((htmlElement && htmlElement->isInteractiveContent()) || is<SVGAElement>(element))
+        if ((htmlElement && htmlElement->isInteractiveContent()) || (element->isSVGElement() && element->hasLocalName(SVGNames::aTag->localName())))
             return true;
     }
     return false;
