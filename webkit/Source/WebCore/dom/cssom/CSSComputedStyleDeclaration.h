@@ -20,7 +20,6 @@
 
 #pragma once
 
-#include "StyleExtractor.h"
 #include <WebCore/CSSStyleProperties.h>
 #include <WebCore/PseudoElementIdentifier.h>
 #include <WebCore/RenderStyleConstants.h>
@@ -30,6 +29,10 @@
 #include <wtf/text/WTFString.h>
 
 namespace WebCore {
+
+namespace Style {
+class Extractor;
+}
 
 class Element;
 class MutableStyleProperties;

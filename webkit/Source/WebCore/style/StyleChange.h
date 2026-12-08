@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "StyleChangeValues.h"
 #include <wtf/OptionSet.h>
 
 namespace WTF {
@@ -35,16 +36,6 @@ namespace WebCore {
 namespace Style {
 
 class ComputedStyle;
-
-enum class Change : uint8_t {
-    NonInherited = 1 << 0,
-    Inherited = 1 << 1,
-    FastPathInherited = 1 << 2,
-    Container = 1 << 3,
-    Renderer = 1 << 4
-};
-
-constexpr OptionSet<Change> inheritedChanges() { return { Change::Inherited, Change::FastPathInherited }; }
 
 WEBCORE_EXPORT OptionSet<Change> determineChanges(const Style::ComputedStyle&, const Style::ComputedStyle&);
 

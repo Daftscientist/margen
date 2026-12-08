@@ -77,7 +77,7 @@
 #include "Settings.h"
 #include "ShadowRoot.h"
 #include "SlotAssignment.h"
-#include "StyleChange.h"
+#include "StyleChangeValues.h"
 #include "StyleChangeInvalidation.h"
 #include "StyleDisplay.h"
 #include "UnicodeBidi.h"

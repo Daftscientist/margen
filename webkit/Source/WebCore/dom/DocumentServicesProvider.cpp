@@ -21,7 +21,7 @@
 #include "CachedXSLStyleSheet.h"
 #include "CachedResourceRequest.h"
 #include "ResourceLoaderOptions.h"
-#include "Pagination.h"
+#include "PaginationValues.h"
 #include "CommonAtomStrings.h"
 #include "StyleColorOptions.h"
 #include <wtf/NeverDestroyed.h>

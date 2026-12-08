@@ -4,6 +4,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/IntersectionObserver.h
     dom/IntersectionObserverCallback.h
     dom/IntersectionObserverEntry.h
+    dom/LayoutDisallowedScopeValues.h
+    dom/PaginationValues.h
     dom/ResizeObservation.h
     dom/ResizeObserver.h
     dom/ResizeObserverBoxOptions.h
@@ -35,6 +37,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     loader/cache/ResourceRequester.h
     style/StyleDocumentExtension.h
+    dom/SVGRendererUpdateType.h
+    dom/StyleChangeValues.h
     dom/StyleEnvironment.h
     dom/DocumentHost.h
     dom/DocumentLoadFacts.h

@@ -23,12 +23,12 @@
 #pragma once
 
 #include <WebCore/CachedResource.h>
-#include <WebCore/SVGDocument.h>
-#include <WebCore/TextResourceDecoder.h>
 
 namespace WebCore {
 
 class Settings;
+class SVGDocument;
+class TextResourceDecoder;
 
 class CachedSVGDocument final : public CachedResource {
 public:

@@ -77,7 +77,6 @@
 #include "FocusEvent.h"
 
 #include "FullscreenOptions.h"
-#include "GetAnimationsOptions.h"
 #include "GetHTMLOptions.h"
 #include "HTMLBDIElement.h"
 #include "HTMLBodyElement.h"
@@ -3809,7 +3808,7 @@ const Style::ComputedStyle* Element::computedStyle(const std::optional<Style::Ps
     }
 
     // FIXME: This should call resolveComputedStyle() unconditionally so we check if the style is valid.
-    CheckedPtr style = existingComputedStyle();
+    const Style::ComputedStyle* style = existingComputedStyle();
     if (!style)
         style = resolveComputedStyle();
 
@@ -3819,7 +3818,7 @@ const Style::ComputedStyle* Element::computedStyle(const std::optional<Style::Ps
         return &resolvePseudoElementStyle(*pseudoElementIdentifier);
     }
 
-    return style.unsafeGet();
+    return style;
 }
 
 // FIXME: The caller should be able to just use computedStyle().

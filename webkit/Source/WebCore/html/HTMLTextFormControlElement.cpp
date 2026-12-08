@@ -27,7 +27,6 @@
 #include "HTMLTextFormControlElement.h"
 
 #include "AXNotificationSink.h"
-#include "CaretRectComputation.h"
 #include "CommonAtomStrings.h"
 #include "ContainerNodeInlines.h"
 #include "ComputedStyleFacts.h"
@@ -49,7 +48,7 @@
 #include "HTMLNames.h"
 #include "HTMLParserIdioms.h"
 #include "ImmutableStyleProperties.h"
-#include "LayoutDisallowedScope.h"
+#include "LayoutDisallowedScopeValues.h"
 #include "Logging.h"
 #include "NodeTraversal.h"
 #include "StyleChangeInvalidation.h"
