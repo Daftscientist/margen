@@ -274,6 +274,7 @@ dom/FragmentDirectiveUtilities.cpp
 dom/FragmentDirectiveUtilities.h
 dom/FrameLimits.h
 dom/FrameLoadState.h
+dom/FrameViewRetention.h
 dom/FullscreenOptions.h
 dom/GCReachableRef.h
 dom/GetHTMLOptions.h

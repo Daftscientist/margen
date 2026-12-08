@@ -369,6 +369,8 @@ public:
     bool haveSameOutOfFlowAncestor(const Node&, const Node&) final { return true; }
     std::optional<IntSize> visibleViewSize(Document&) final { return std::nullopt; }
     void setViewScrollPosition(Document&, const IntPoint&) final { }
+    bool frameViewNeedsLayout(const Document&) final { return false; }
+    std::optional<ViewScrollGeometry> viewScrollGeometry(const Document&) final { return std::nullopt; }
     IntRect absoluteBoundingBoxRect(const Element&) final { return { }; }
     std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final { return std::nullopt; }
     std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final { return std::nullopt; }

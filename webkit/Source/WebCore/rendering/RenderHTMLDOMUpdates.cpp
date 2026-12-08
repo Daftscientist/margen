@@ -224,4 +224,18 @@ void RenderDOMServices::setViewScrollPosition(Document& document, const IntPoint
         view->setScrollPosition(position);
 }
 
+bool RenderDOMServices::frameViewNeedsLayout(const Document& document)
+{
+    RefPtr view = document.frameView();
+    return view && view->needsLayout();
+}
+
+std::optional<DocumentLayoutQueries::ViewScrollGeometry> RenderDOMServices::viewScrollGeometry(const Document& document)
+{
+    RefPtr view = document.frameView();
+    if (!view)
+        return std::nullopt;
+    return ViewScrollGeometry { view->scrollX(), view->scrollY(), view->visibleContentRect().height() };
+}
+
 } // namespace WebCore

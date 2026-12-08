@@ -65,6 +65,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/InvalidateContentEventRegionsReason.h
     dom/NewFrameOpenerPolicy.h
     dom/FrameLoadState.h
+    dom/FrameViewRetention.h
     css/ImageLoadingTypes.h
     css/ClearPreloadsMode.h
     css/CachedResourceType.h

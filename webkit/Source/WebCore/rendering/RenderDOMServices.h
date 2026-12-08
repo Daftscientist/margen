@@ -112,6 +112,8 @@ public:
     bool haveSameOutOfFlowAncestor(const Node& anchor, const Node& target) final;
     std::optional<IntSize> visibleViewSize(Document&) final;
     void setViewScrollPosition(Document&, const IntPoint&) final;
+    bool frameViewNeedsLayout(const Document&) final;
+    std::optional<ViewScrollGeometry> viewScrollGeometry(const Document&) final;
 
     // P0b (H1): defined in rendering/RenderTextControlDOMUpdates.cpp.
     IntRect absoluteBoundingBoxRect(const Element&) final;
