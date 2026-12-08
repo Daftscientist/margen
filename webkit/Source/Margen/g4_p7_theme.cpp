@@ -78,6 +78,16 @@ static void checkStyleTheme()
         CHECK(theme.activeSelectionBackgroundColor(options) == originalSelection);
         theme.platformColorsDidChange();
         CHECK(theme.focusRingColor(options) == Adwaita::focusColor(originalAccent));
+
+        auto focus = theme.focusRingColor(options);
+        platform.colorCache(options).systemFocusRingColor = Color::red;
+        CHECK(theme.focusRingColor(options) == Color::red);
+        theme.purgeCaches();
+        CHECK(theme.focusRingColor(options) == focus);
+        platform.colorCache(options).systemFocusRingColor = Color::red;
+        CHECK(theme.focusRingColor(options) == Color::red);
+        theme.platformColorsDidChange();
+        CHECK(theme.focusRingColor(options) == focus);
     }
     CHECK(theme.extraDefaultStyleSheet() == StringImpl::createWithoutCopying(themeAdwaitaUserAgentStyleSheet));
     CHECK(theme.supportsHover());
