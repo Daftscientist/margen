@@ -27,6 +27,9 @@
 #include "ContainerNodeInlines.h"
 #include "CSSToLengthConversionData.h"
 #include "CSSUnits.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
+#include "DOMSVGLayers.h"
 #include "FontCascade.h"
 #include "FontMetrics.h"
 #include "LegacyRenderSVGRoot.h"
@@ -187,7 +190,7 @@ float SVGLengthContext::valueForLength(const Style::StrokeWidth& size, Style::Zo
 float SVGLengthContext::computeNonCalcLength(float inputValue, CSS::LengthUnit unit) const
 {
     if (!conversionToCanonicalUnitRequiresConversionData(unit))
-        return clampTo<float>(Style::computeNonCalcLengthDouble(inputValue, unit, { }));
+        return clampTo<float>(DOMLayerRegistry::style().svg().computeNonCalcLength(inputValue, unit, { }));
 
 
     auto conversionData = cssConversionData();
@@ -199,7 +202,7 @@ float SVGLengthContext::computeNonCalcLength(float inputValue, CSS::LengthUnit u
         return 0.0f;
     }
 
-    auto resolvedValue = clampTo<float>(Style::computeNonCalcLengthDouble(inputValue, unit, *conversionData));
+    auto resolvedValue = clampTo<float>(DOMLayerRegistry::style().svg().computeNonCalcLength(inputValue, unit, *conversionData));
 
     // "Font dependent" or "Root font dependent" resolve against computed font sizes, which may include
     // CSS zoom scaling. However, lengths within the SVG subtree shall be resolved
@@ -372,7 +375,7 @@ std::optional<CSSToLengthConversionData> SVGLengthContext::cssConversionData() c
         parentStyle = renderer->parentStyle();
 
     auto* renderView = element->document().renderView();
-    return Style::conversionDataForStyle(*currentStyle, rootStyle, parentStyle, renderView, element.get());
+    return DOMLayerRegistry::style().svg().lengthConversionData(*currentStyle, rootStyle, parentStyle, renderView, *element);
 }
 
 ExceptionOr<float> SVGLengthContext::convertValueFromUserUnitsToEXS(float value) const
@@ -388,7 +391,7 @@ ExceptionOr<float> SVGLengthContext::convertValueFromUserUnitsToEXS(float value)
 
     // Use of ceil allows a pixel match to the W3Cs expected output of coords-units-03-b.svg
     // if this causes problems in real world cases maybe it would be best to remove this
-    float xHeight = std::ceil(style->metricsOfPrimaryFont().xHeight().value_or(0));
+    float xHeight = std::ceil(DOMLayerRegistry::style().svg().xHeightOfPrimaryFont(*style));
     if (!xHeight)
         return Exception { ExceptionCode::NotSupportedError };
 
@@ -408,7 +411,7 @@ ExceptionOr<float> SVGLengthContext::convertValueFromEXSToUserUnits(float value)
 
     // Use of ceil allows a pixel match to the W3Cs expected output of coords-units-03-b.svg
     // if this causes problems in real world cases maybe it would be best to remove this
-    return value * std::ceil(style->metricsOfPrimaryFont().xHeight().value_or(0));
+    return value * std::ceil(DOMLayerRegistry::style().svg().xHeightOfPrimaryFont(*style));
 }
 
 std::optional<FloatSize> SVGLengthContext::viewportSize() const
