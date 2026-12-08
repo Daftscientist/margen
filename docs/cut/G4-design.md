@@ -361,3 +361,75 @@ Caller handoffs for owner review:
   history is retained; new commits are built independently before pushing.
 - P11: existing style/StyleTreeResolver.cpp relation-commit callback in d340f431.
 - Lead F5: add margen_g4_p3_plumbing to check-quick; P3 does not edit check scripts.
+
+## P9 deviations and handoffs (interpolation facts, Styleable identity, animation composition)
+
+Recorded by G4 P9 (branch `g4-p9`).
+
+- **Interpolation (D8).** `Interpolation::Client::renderer()` is replaced by `std::optional<LayoutSize> referenceBoxSize() const` (nullopt is the old no-box / non-RenderBox branch: the empty size). `StyleAnimationInputs::referenceBoxSize` is `LayoutSize` instead of the frozen `FloatSize`, the type `RenderBox::borderBoxSize()` produced (P0b). `Interpolation::InputsClient` (`StyleInterpolationInputsClient.h`) answers a Client from plain `StyleAnimationInputs`, so interpolation (transform prefix, noninvertible-matrix and discrete fallback, additive/accumulative composition) is callable with no renderer and no animation runtime. `KeyframeEffect` implements `referenceBoxSize()` from its target's `RenderBox` border box (caller handoff). `StyleTransformList.cpp`, `StyleTransform.cpp` and `StyleInterpolationFunctions.h` no longer include `RenderBox.h`.
+- **Styleable identity.** `Styleable`/`WeakStyleable` keep the element + pseudo identity, `fromElement`, equality/hash, the Element animation-state accessors (forwarding inline to G3's element extension) and `capturedInViewTransition()` (element data). `viewportSizeDidChange`/`queryContainerDidChange` stay member functions (Scope calls them, including on detached documents) and reach the animation runtime only through two new `DOMAnimationLayer` operations (P0b); `DocumentAnimationLayer` carries the original bodies, the null layer reports nothing.
+- **`stylecompose/StyleableRenderAdapter`.** `fromRenderer`, `renderer`, `mayHaveNonZeroOpacity`, `willChangeRenderer` and the renderer half of `setCapturedInViewTransition` (bodies unchanged).
+- **`stylecompose/StyleAnimationCoordinator`.** `computeAnimatedStyle`, `computeAnimationExtent`, the accelerated-animation queries, `animationWasAdded/Removed`, `removeStyleOriginatedAnimationFromListsForOwningElement`, `elementWasRemoved`, `applyKeyframeEffects`, `cancelStyleOriginatedAnimations` (both), `animationListContainsNewlyValidAnimation`, `updateCSSAnimations/Transitions/ScrollTimelines/ViewTimelines` (bodies unchanged). The style-originated controller reads use G3 AN's `DocumentAnimationExtension` statics, as AN's "exact caller switch" prescribes; the two `StyleTreeResolver.cpp` expressions of that switch (`ensureStyleOriginatedTimelinesController`, `existingTimeline`) are switched in the handoff commit.
+- **Caller handoff (one mechanical commit).** `animation/{WebAnimation,AnimationTimeline,CSSTransition,StyleOriginatedAnimation,DocumentAnimationExtension,KeyframeEffect,ScrollTimeline,ViewTimeline,DocumentTimeline,AcceleratedEffectStackUpdater}` (owner G3 Z/AN), `rendering/{RenderElement,RenderBoxModelObject,RenderLayer,RenderLayerBacking,RenderLayerCompositor,RenderView,RenderViewTransition}` and `rendering/updating/RenderTreeUpdater*.cpp` (G5/P11), `rendering/anchors/G4AnchorGeometry.cpp` and `stylecompose/StyleAnchorSessionAdapter.cpp` (P4), `style/StyleTreeResolver.cpp` (P11), `style/StyleExtractor.cpp` (P5), `page/EventHandler.cpp` (page owner). Each call site keeps its position and arguments; only the receiver form changes.
+- **Remaining (ledger T-P9-\*).** The animation to stylecompose calls above are an upward edge that disappears when G3 Z/AN folds the list management into the animation extension. `Styleable.h` still includes `WebAnimationTypes.h` for the accessor typedefs; the pure animation typedefs and the `BlendingContext` of `AnimationUtilities.h` that `Interpolation::Context` uses are G3's to relocate below `animation/`.
+- **Plumbing.** `margen_g4_p9_plumbing` (optional target, `g4_p9_plumbing.cpp`; the lead adds it to check-quick) asserts pure box-dependent transform blending against the live animated style, identity and renderer mapping (element, `::before`, detached), view-transition capture, opacity and compositor queries, CSS animation lists, transition start/finish/cancel with before/after/starting style, scroll and view timelines with removal, and the viewport/container notifications through the DOM animation layer.
+
+## P1 deviations: resolver, adjuster and document style (Style::ResolverRenderServices)
+
+Binding facts: P2's length context and P11's session assembly are not on the base this package merged, so the resolver
+family consumes the D1 value types through one narrow, P1-owned lower interface instead of waiting for them.
+
+- **`Style::ResolverRenderServices`** (`style/StyleResolver.h`, process-wide, installed by `initializeG4StyleServices()`
+  through `StyleCompose::initializeResolverRenderServices()`; `setResolverRenderServices(const*)` returns the previous
+  one so a test or session can decorate it, as P3's scope-invalidation factory does). Operations: `elementFacts(Element)`
+  (D1 `StyleElementRenderFacts`: kind, `currentStyle` = renderer->style(), replaced/out-of-flow flags),
+  `viewportInputs(Document)` (D1 `StyleViewportInputs`: the four viewport sizes, zoom/scale/printing/pagination,
+  `rootWritingMode`, and the P0b field `renderViewStyle`), `updateRenderViewFontCascade(Document)` (the one box-tree
+  action). The detached default answers exactly what the old null checks computed. The live fields it does not fill
+  (parentBoxStyle, eligible containment, static position, layout/media sizes, text zoom) belong to their consumers (P2).
+  Installing the detached services over a living render tree is an error: the root propagation fails loudly.
+- **P0b**: `StyleViewportInputs::renderViewStyle` (the initial containing block as the box tree holds it; the writing-mode
+  propagation clones it and it can differ from `Document::initialContainingBlockStyle()`).
+- **Lower/upper split.** `Adjuster::computeRootPropagation(RootPropagationInputs) -> RootPropagationChanges` and
+  `Style::resolveDocumentStyle(const Document&)` are lower and renderer-free. The old entry points
+  (`Adjuster::propagateToDocumentElementAndInitialContainingBlock(Update&, const Document&)`, `Style::resolveForDocument`)
+  keep their names and callers (StyleTreeResolver.cpp, DocumentUpdateDriver.cpp) as upper definitions in
+  `stylecompose/StyleResolverInputsAdapter.cpp` (ledger T-P1-adjuster, T-P1-document). `resolveForDocument` applies the
+  paginated column progression to the multi-column flow after the lower style is complete; the old code applied it in
+  the middle, but `updateColumnProgressionFromStyle` reads only the column axis/progression and writing mode, all
+  final by then.
+- **Theme.** Adjuster, BuilderState and UserAgentStyle call `Style::defaultStyleTheme()` (P6/P7 accessor); their
+  RenderTheme/PlatformRenderTheme includes are gone.
+- **Not done here (owner):** the session shape (`StyleResolutionSession`) is not threaded through Resolver (P11 assembles
+  sessions; R removes the process-wide convenience and the three ledger rows). `LengthResolutionContext::renderView` and
+  the BuilderResolutionContext initializer are P2's. Pure-data headers still included from rendering/ (Pagination.h,
+  RenderStyleConstants.h) wait for G2 R / P10.
+- **Handoff:** add `margen_g4_p1_plumbing` to `scripts/check-quick.sh` (lead; P1 does not edit check scripts).
+
+## P2 handoffs (length contexts and media/container/conditional query facts)
+
+Contract. `Style::QueryFactsServices` (style/StyleResolutionContexts.h; pure abstract, process-wide accessor, detached default with
+real absence semantics) is the single provider the length-resolution contexts and the query evaluators read: `viewportInputs(Document)`,
+`containerFacts(Element)`, `boxStyles(Element)`, `canRender3DTransforms(Document)` and `evaluateAnchor/evaluateAnchorSize`. The live
+implementation (rendering/style-inputs/StyleQueryFactsAdapter, installed by initializeG4StyleServices) takes the view facts from P1's
+`Style::ResolverRenderServices::viewportInputs` (one producer) and adds only what that producer leaves out. Container facts distinguish
+no renderer (`hasRenderer` false), a renderer that is not a box (`contentBoxSize` unset), a box not yet in the render tree (`hasParent`
+false), a box without eligible containment, and a laid-out zero-sized box (present size zero); the four non-box states are Unknown for size
+features, never false. `MQ::FeatureEvaluationContext::renderer` is replaced by `std::optional<ContainerQueryFacts> container` (two P0b
+commits: additive field, then removal). `LengthResolutionContext::renderView()` is replaced by `viewportDocument()`; `CSSResolutionContext` is
+unchanged (`hasRenderView()` is kept and answered from the viewport facts). Lazy behavior is kept: the viewport dependency flag is set before
+the no-view test, the compositor is created only when transform-3d is evaluated, the principal-box facts are asked only on the inline-size
+branch that read the renderer, and font-relative units read the style lazily as before.
+
+Handoffs.
+- G2 Z: `LengthResolutionContext::renderView()` no longer exists; follow-ups to CSSResolutionContext/LengthResolutionContext must use
+  `viewportDocument()` / `viewportInputs()`. `conversionDataForStyle` and `computeUnzoomedNonCalcLengthDouble` take the viewport document.
+- P1: `ResolverRenderServices::viewportInputs` is the viewport producer P2 consumes; its pageZoomFactor must keep equalling RenderView's
+  (P2 plumbing pins it). BuilderState keeps constructing BuilderResolutionContext(BuilderState&) unchanged.
+- P10: `Style::adjustForAbsoluteZoomFactor(int, double)` (StyleResolutionContexts.h) is the zoom-fact form of
+  `adjustForAbsoluteZoom(int, const ComputedStyle&)`; fold it into StyleZoomPrimitives and rebase the style overload on it.
+- P11/R: replace the process-wide accessor with the session's `StyleResolutionInputs::viewport` and `StyleRenderFactsProvider::containerFacts`
+  (T-P2-context); `StyleAnchorSessionAdapter` is reached only through the services now.
+- G3: svg/SVGLengthContext.cpp passes the document to conversionDataForStyle (mechanical, applied). G2 R-moved style/query/MediaQueryEvaluator.cpp and
+  SizesAttributeParser.cpp and unowned style/StyleResolveForFont.cpp changed mechanically (one handoff commit).
+- Lead: add `margen_g4_p2_plumbing` to check-quick next to the other G4 plumbing targets (P2 does not edit check scripts).

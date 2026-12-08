@@ -59,7 +59,9 @@
 #include "RenderView.h"
 #include "SVGElement.h"
 #include "Settings.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleableInlines.h"
+#include "StyleableRenderAdapter.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleResolver.h"
@@ -873,20 +875,20 @@ void RenderTreeUpdater::tearDownRenderersInternal(Element& root, TeardownType te
             case TeardownType::FullAfterShadowRootInsertion:
                 if (element.ptr() == &root) {
                     // Keep animations going on the host.
-                    styleable.willChangeRenderer();
+                    StyleCompose::StyleableRenderAdapter::willChangeRenderer(styleable);
                     break;
                 }
                 element->clearHoverAndActiveStatusBeforeDetachingRenderer();
                 break;
             case TeardownType::Full:
-                styleable.cancelStyleOriginatedAnimations();
+                StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
                 element->clearHoverAndActiveStatusBeforeDetachingRenderer();
                 break;
             case TeardownType::RendererUpdateCancelingAnimations:
-                styleable.cancelStyleOriginatedAnimations();
+                StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
                 break;
             case TeardownType::RendererUpdate:
-                styleable.willChangeRenderer();
+                StyleCompose::StyleableRenderAdapter::willChangeRenderer(styleable);
                 break;
             }
 
@@ -899,7 +901,7 @@ void RenderTreeUpdater::tearDownRenderersInternal(Element& root, TeardownType te
                 // we cannot create a Styleable with a PseudoElement.
                 if (auto* renderListItem = dynamicDowncast<RenderListItem>(element->renderer())) {
                     if (renderListItem->markerRenderer())
-                        Styleable(element.get(), Style::PseudoElementIdentifier { PseudoElementType::Marker }).cancelStyleOriginatedAnimations();
+                        StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable(element.get(), Style::PseudoElementIdentifier { PseudoElementType::Marker }));
                 }
             }
 
@@ -1009,14 +1011,14 @@ RenderView& RenderTreeUpdater::renderView()
 
 void RenderTreeUpdater::destroyAndCancelAnimationsForSubtree(RenderElement& renderer)
 {
-    auto styleable = Styleable::fromRenderer(renderer);
+    auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(renderer);
     if (styleable)
-        styleable->cancelStyleOriginatedAnimations();
+        StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
 
     for (auto& descendant : descendantsOfType<RenderElement>(renderer)) {
-        auto styleable = Styleable::fromRenderer(descendant);
+        auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(descendant);
         if (styleable)
-            styleable->cancelStyleOriginatedAnimations();
+            StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
     }
 
     m_builder.destroy(renderer);

@@ -1940,7 +1940,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/RenderPaintClient.h
     rendering/stage/RenderStageServices.h
     rendering/stage/RenderTreeNativeAPI.h
+    rendering/stage/a1/RenderObjectStageClients.h
+    rendering/stage/a1/RenderObjectStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
+    rendering/style-inputs/StyleQueryFactsAdapter.h
     style/values/size-adjust/AutosizeStatus.h
     style/values/borders/BorderData.h
     style/values/borders/BorderValue.h
@@ -1985,6 +1988,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleDocumentScope.h
     style/StyleImageInputs.h
     style/StyleInterpolationClient.h
+    style/StyleInterpolationInputsClient.h
     style/StyleInvalidationClient.h
     style/StyleNameScope.h
     style/StyleRenderFactsProvider.h
@@ -2042,6 +2046,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/computed/data/StyleSVGStrokeData.h
     style/computed/data/StyleTransformData.h
     style/computed/data/StyleVisitedLinkColorData.h
+
+    style/theme/StyleThemeAdwaita.h
+    style/theme/StyleThemeBackend.h
 
     style/values/StyleValueTypes.h
 
@@ -2404,7 +2411,10 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     stylecompose/G4StyleServices.h
     stylecompose/StyleAnchorSessionAdapter.h
+    stylecompose/StyleAnimationCoordinator.h
+    stylecompose/StyleResolverInputsAdapter.h
     stylecompose/StyleScopeInvalidationAdapter.h
+    stylecompose/StyleableRenderAdapter.h
 
     svg/SVGAngle.h
     svg/SVGDocument.h

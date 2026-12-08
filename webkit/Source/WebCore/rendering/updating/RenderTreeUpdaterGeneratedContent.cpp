@@ -42,6 +42,7 @@
 #include "RenderTextFragment.h"
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleTreeResolver.h"
@@ -235,7 +236,7 @@ void RenderTreeUpdater::GeneratedContent::updateBeforeOrAfterPseudoElement(Eleme
     // the renderer around. We cannot completely rely on needsPseudoElement because
     // we may need to animate a box with display: none.
     if (!updateStyle)
-        Styleable { current, Style::PseudoElementIdentifier { pseudoElementType } }.cancelStyleOriginatedAnimations();
+        StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable { current, Style::PseudoElementIdentifier { pseudoElementType } });
 
     ASSERT(!is<PseudoElement>(current));
     if (!needsPseudoElement(updateStyle) && !needsPseudoElementForAnimation(current, pseudoElementType)) {

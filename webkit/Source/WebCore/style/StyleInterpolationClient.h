@@ -25,12 +25,12 @@
 
 #pragma once
 
+#include <WebCore/LayoutSize.h>
 #include <optional>
 
 namespace WebCore {
 
 class Document;
-class RenderElement;
 
 namespace Style {
 
@@ -41,7 +41,9 @@ namespace Interpolation {
 class Client {
 public:
     virtual Document* document() const = 0;
-    virtual RenderElement* renderer() const = 0;
+    // G4 D8: the border-box size transform blending resolves lengths and percentages against, as a plain value
+    // (the former renderer()->borderBoxSize()). nullopt means no box, which blends against the empty size.
+    virtual std::optional<LayoutSize> referenceBoxSize() const = 0;
     virtual const Style::ComputedStyle& currentStyle() const = 0;
     virtual std::optional<unsigned> transformFunctionListPrefix() const = 0;
 

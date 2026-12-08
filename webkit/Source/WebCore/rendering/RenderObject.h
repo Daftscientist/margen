@@ -31,8 +31,11 @@
 #include <WebCore/Position.h>
 #include <WebCore/RendererHandle.h>
 #include <WebCore/RenderObjectEnums.h>
+#include <WebCore/RenderObjectStageState.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/RepaintRectCalculation.h>
+#include <memory>
+#include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
 #include <wtf/CheckedPtr.h>
 #include <wtf/EnumSet.h>
 #include <wtf/Platform.h>
@@ -69,6 +72,11 @@ class Path;
 class Position;
 class PositionWithAffinity;
 class ReferencedSVGResources;
+class RenderObjectLayoutAttachment;
+class RenderObjectLayoutClient;
+class RenderObjectPaintClient;
+class IntegratedRenderObjectLayout;
+class IntegratedRenderObjectPaint;
 class RenderBox;
 class RenderBoxModelObject;
 class RenderInline;
@@ -93,6 +101,7 @@ class VisiblePosition;
 class WeakPtrImplWithEventTargetData;
 
 struct InlineBoxAndOffset;
+struct SelectionEndpointDirections;
 struct PaintInfo;
 struct ScrollRectToVisibleOptions;
 struct SimpleRange;
@@ -116,6 +125,23 @@ enum class RequiresFullRepaint : bool { No, Yes };
 enum class StyleColorOptions : uint8_t;
 
 typedef const void* WrappedImagePtr;
+
+// The tree releases paint state through an abstract destructor. Concrete
+// control access is an upper-only compatibility API for RenderBox's painter.
+class RenderObjectControlAttachment : public AbstractRefCountedAndCanMakeWeakPtr<RenderObjectControlAttachment> {
+public:
+    virtual ~RenderObjectControlAttachment() = default;
+};
+class RenderObjectControlPart {
+public:
+    explicit operator bool() const { return bool(m_attachment); }
+    void clear() { m_attachment = nullptr; }
+    ControlPart* get() const;
+    ControlPart* operator->() const { return get(); }
+    RenderObjectControlPart& operator=(RefPtr<ControlPart>&&);
+private:
+    RefPtr<RenderObjectControlAttachment> m_attachment;
+};
 
 // G3 D3: the DOM-facing operations of a renderer (dom/RendererHandle.h), implemented over RenderObject's own
 // members in RenderDOMServices.cpp. It is a separate base because RenderObject::repaint() and setNeedsLayout()
@@ -387,10 +413,13 @@ public:
     virtual ~RenderObject();
 
     Type type() const { return m_type; }
-    Layout::Box* layoutBox() { return m_layoutBox.get(); }
-    const Layout::Box* layoutBox() const { return m_layoutBox.get(); }
-    void NODELETE setLayoutBox(Layout::Box&);
-    void NODELETE clearLayoutBox();
+    // The box association is created and released only by boxlayout (setLayoutBox,
+    // clearLayoutBox). The read is inline: renderer -> stage state -> cached box.
+    Layout::Box* layoutBox() { return m_stageState->layoutBox; }
+    const Layout::Box* layoutBox() const { return m_stageState->layoutBox; }
+    void setLayoutBox(Layout::Box&);
+    // Releases the attachment (and its detach hook) and may run boxlayout code.
+    void clearLayoutBox();
 
     WEBCORE_EXPORT RenderTheme& theme() const;
 
@@ -916,6 +945,9 @@ public:
     };
     WEBCORE_EXPORT static Vector<FloatQuad> absoluteTextQuads(const SimpleRange&, OptionSet<BoundingRectBehavior> = { });
     WEBCORE_EXPORT static Vector<IntRect> absoluteTextRects(const SimpleRange&, OptionSet<BoundingRectBehavior> = { });
+    // Read published geometry without synchronous style/layout orchestration.
+    WEBCORE_EXPORT static Vector<FloatRect> absoluteBorderAndTextRectsFromPublishedGeometry(const SimpleRange&, OptionSet<BoundingRectBehavior> = { });
+    static Vector<FloatRect> clientBorderAndTextRectsFromPublishedGeometry(const SimpleRange&);
     WEBCORE_EXPORT static Vector<FloatRect> absoluteBorderAndTextRects(const SimpleRange&, OptionSet<BoundingRectBehavior> = { });
     static Vector<FloatRect> clientBorderAndTextRects(const SimpleRange&);
 
@@ -1193,6 +1225,31 @@ protected:
     BoxDecorationState boxDecorationState() const { return m_stateBitfields.boxDecorationState(); }
 
 private:
+    static SelectionEndpointDirections computeSelectionEndpointDirections(const SimpleRange&);
+    static void makeBidiSelectionVisuallyContiguousIfNeeded(SelectionEndpointDirections, const SimpleRange&, Vector<SelectionGeometry>&);
+    friend class IntegratedRenderObjectLayout;
+    friend class RenderObjectLayoutAttachment;
+    friend class IntegratedRenderObjectPaint;
+    RenderObjectLayoutClient& objectLayoutClient() const;
+    RenderObjectLayoutClient* objectLayoutClientIfAvailable() const;
+    RenderObjectPaintClient& objectPaintClient() const;
+    RenderObjectPaintClient* objectPaintClientIfAvailable() const;
+    void scheduleLayoutImplementation(RenderElement* layoutRoot);
+    void absoluteFocusRingQuadsImplementation(Vector<FloatQuad>& quads);
+    RepaintContainerStatus containerForRepaintImplementation() const;
+    void repaintUsingContainerImplementation(SingleThreadWeakPtr<const RenderLayerModelObject>&& repaintContainer, const LayoutRect& r, ClipRepaintToLayer clipRepaintToLayer, RepaintRectIsPartial rectIsPartial) const;
+    void issueRepaintImplementation(std::optional<LayoutRect> partialRepaintRect, ClipRepaintToLayer clipRepaintToLayer, ForceRepaint forceRepaint, std::optional<LayoutBoxExtent> additionalRepaintOutsets) const;
+    void repaintImplementation(ForceRepaint forceRepaint) const;
+    void repaintRectangleImplementation(const LayoutRect& repaintRect, ClipRepaintToLayer shouldClipToLayer, ForceRepaint forceRepaint, std::optional<LayoutBoxExtent> additionalRepaintOutsets) const;
+    void repaintSlowRepaintObjectImplementation() const;
+    void capturedInViewTransitionDidChangeImplementation(bool captured);
+#if ENABLE(TREE_DEBUGGING)
+    void showLineTreeForThisImplementation() const;
+    void outputRegionsInformationImplementation(TextStream& stream) const;
+    void outputRenderObjectImplementation(TextStream& stream, bool mark, int depth) const;
+    void outputRenderSubTreeAndMarkImplementation(TextStream& stream, const RenderObject* markedObject, int depth) const;
+#endif
+
     // This class is to avoid making RenderObject refcounted.
     class CachedImageListener final : public CachedImageClient, public RefCounted<CachedImageListener> {
         WTF_MAKE_TZONE_ALLOCATED(CachedImageListener);
@@ -1339,7 +1396,7 @@ private:
     SingleThreadPackedWeakPtr<RenderObject> m_next;
     const TypeSpecificFlags m_typeSpecificFlags;
 
-    CheckedPtr<Layout::Box> m_layoutBox;
+    const std::unique_ptr<RenderObjectStageState> m_stageState;
     const RefPtr<CachedImageListener> m_cachedImageClient;
 
     // FIXME: This should be RenderElementRareData.
@@ -1361,7 +1418,7 @@ private:
         std::array<SingleThreadWeakPtr<RenderBlockFlow>, 3> pseudoElementRenderers;
 
         // From RenderBox
-        RefPtr<ControlPart> controlPart;
+        RenderObjectControlPart controlPart;
     };
 
     WEBCORE_EXPORT const RenderObject::RenderObjectRareData& NODELETE rareData() const;

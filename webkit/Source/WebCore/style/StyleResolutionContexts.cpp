@@ -37,8 +37,9 @@
 #include "CSSCalcRandomCachingKey.h"
 #include "CSSToLengthConversionData.h"
 #include "ContainerNodeInlines.h"
+#include "Document.h"
+#include "DocumentInlines.h"
 #include "FloatSize.h"
-#include "RenderView.h"
 #include "AnchorPositionEvaluator.h"
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -49,12 +50,55 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "ScopedName.h"
 
-#include <WebCore/StyleAnchorSessionAdapter.h>
+#include <wtf/NeverDestroyed.h>
+
 namespace WebCore {
 namespace Style {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StyleResolutionContext);
 WTF_MAKE_TZONE_ALLOCATED_IMPL(ElementResolutionContext);
+
+namespace {
+
+// A renderer-free anchor query: the lower evaluator's missing-renderer branch, as before the live context existed.
+class DetachedAnchorEvaluationContext final : public AnchorEvaluationContext {
+public:
+    AnchorEvaluationInputs anchorInputs(const Styleable&, const Element&, std::optional<LogicalBoxAxis>) const final { return { }; }
+};
+
+// Real absence semantics: every answer is what the old inline reads computed with no render view and no renderer.
+class DetachedQueryFactsServices final : public QueryFactsServices {
+public:
+    StyleViewportInputs viewportInputs(const Document&) const final { return { }; }
+    ContainerQueryFacts containerFacts(const Element&) const final { return { }; }
+    QueryBoxStyles boxStyles(const Element&) const final { return { }; }
+    bool canRender3DTransforms(const Document&) const final { return false; }
+    std::optional<double> evaluateAnchor(BuilderState& state, std::optional<ScopedName> name, Variant<CSSValueID, double> side) const final
+    {
+        return AnchorPositionEvaluator::evaluate(state, WTF::move(name), WTF::move(side), DetachedAnchorEvaluationContext { });
+    }
+    std::optional<double> evaluateAnchorSize(BuilderState& state, std::optional<ScopedName> name, std::optional<AnchorSizeDimension> dimension) const final
+    {
+        return AnchorPositionEvaluator::evaluateSize(state, WTF::move(name), dimension, DetachedAnchorEvaluationContext { });
+    }
+};
+
+const QueryFactsServices* installedQueryFactsServices;
+
+} // namespace
+
+const QueryFactsServices& queryFactsServices()
+{
+    if (installedQueryFactsServices)
+        return *installedQueryFactsServices;
+    static NeverDestroyed<DetachedQueryFactsServices> detached;
+    return detached.get();
+}
+
+const QueryFactsServices* setQueryFactsServices(const QueryFactsServices* services)
+{
+    return std::exchange(installedQueryFactsServices, services);
+}
 
 float LengthResolutionContext::usedZoom() const
 {
@@ -84,23 +128,37 @@ double LengthResolutionContext::resolveUnzoomedNonCalcLength(double value, CSS::
     return computeCanonicalNonCalcLengthDouble(value, unit, conversionData);
 }
 
+StyleViewportInputs LengthResolutionContext::viewportInputs() const
+{
+    if (auto* document = viewportDocument())
+        return queryFactsServices().viewportInputs(*document);
+    return { };
+}
+
+bool LengthResolutionContext::hasRenderView() const
+{
+    return viewportInputs().hasActiveRenderView;
+}
+
 FloatSize LengthResolutionContext::viewportFactor(CSSViewportUnitKind kind) const
 {
+    // Flagged before the missing-view test, as before: a document without a view still depends on its viewport.
     if (auto* builderState = styleBuilderState())
         builderState->setUsesViewportUnits();
 
-    if (!renderView())
+    auto viewport = viewportInputs();
+    if (!viewport.hasActiveRenderView)
         return { };
 
     switch (kind) {
     case CSSViewportUnitKind::Default:
-        return renderView()->sizeForCSSDefaultViewportUnits() / 100.0;
+        return viewport.defaultViewportSize.value_or(FloatSize { }) / 100.0;
     case CSSViewportUnitKind::Small:
-        return renderView()->sizeForCSSSmallViewportUnits() / 100.0;
+        return viewport.smallViewportSize.value_or(FloatSize { }) / 100.0;
     case CSSViewportUnitKind::Large:
-        return renderView()->sizeForCSSLargeViewportUnits() / 100.0;
+        return viewport.largeViewportSize.value_or(FloatSize { }) / 100.0;
     case CSSViewportUnitKind::Dynamic:
-        return renderView()->sizeForCSSDynamicViewportUnits() / 100.0;
+        return viewport.dynamicViewportSize.value_or(FloatSize { }) / 100.0;
     }
     RELEASE_ASSERT_NOT_REACHED();
 }
@@ -188,7 +246,7 @@ std::optional<double> LengthResolutionContext::evaluateAnchor(const CSSCalc::Anc
         };
     }
 
-    return StyleCompose::StyleAnchorSessionAdapter::evaluate(*builderState, anchorScopedName, side);
+    return queryFactsServices().evaluateAnchor(*builderState, anchorScopedName, side);
 }
 
 std::optional<double> LengthResolutionContext::evaluateAnchorSize(const CSSCalc::AnchorSize& anchorSize, const CSSCalc::EvaluationOptions&) const
@@ -203,7 +261,7 @@ std::optional<double> LengthResolutionContext::evaluateAnchorSize(const CSSCalc:
             .scopeOrdinal = builderState->styleScopeOrdinal()
         };
     }
-    return StyleCompose::StyleAnchorSessionAdapter::evaluateSize(*builderState, anchorSizeScopedName, anchorSize.dimension);
+    return queryFactsServices().evaluateAnchorSize(*builderState, anchorSizeScopedName, anchorSize.dimension);
 }
 
 void LengthResolutionContext::setCurrentPropertyInvalidAtComputedValueTime() const
@@ -212,32 +270,37 @@ void LengthResolutionContext::setCurrentPropertyInvalidAtComputedValueTime() con
         builderState->setCurrentPropertyInvalidAtComputedValueTime();
 }
 
-StyleResolutionContext::StyleResolutionContext(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView, const Element* element)
+StyleResolutionContext::StyleResolutionContext(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const Document* viewportDocument, const Element* element)
     : m_style(&style)
     , m_rootStyle(rootStyle)
     , m_parentStyle(parentStyle)
-    , m_renderView(renderView)
+    , m_viewportDocument(viewportDocument)
     , m_element(element)
 {
 }
 
 StyleResolutionContext::~StyleResolutionContext() = default;
 
-// FIXME: Only rely on the RenderView for style resolution if we have an active LocalFrameView.
-static RenderView* renderViewForDocument(const Document& document)
+const Document* StyleResolutionContext::viewportDocument() const
 {
-    if (document.frameView()) [[likely]]
-        return document.renderView();
-    return nullptr;
+    return m_viewportDocument.get();
 }
 
 BuilderResolutionContext::BuilderResolutionContext(BuilderState& builderState)
     : m_builderState(builderState)
     , m_rootStyle(builderState.rootElementRenderStyle())
     , m_parentStyle(&builderState.parentRenderStyle())
-    , m_renderView(renderViewForDocument(builderState.document()))
     , m_element(builderState.element())
 {
+}
+
+// FIXME: Only rely on the render view for style resolution if we have an active LocalFrameView.
+const Document* BuilderResolutionContext::viewportDocument() const
+{
+    auto& document = m_builderState.document();
+    if (document.frameView()) [[likely]]
+        return &document;
+    return nullptr;
 }
 
 BuilderResolutionContext::~BuilderResolutionContext() = default;
@@ -255,8 +318,8 @@ void BuilderResolutionContext::setDidBeginCheckedPtrDeletion()
 }
 const ComputedStyle* BuilderResolutionContext::style() const { return &m_builderState.style(); }
 
-ElementResolutionContext::ElementResolutionContext(Element& element, const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView)
-    : StyleResolutionContext(style, rootStyle, parentStyle, renderView)
+ElementResolutionContext::ElementResolutionContext(Element& element, const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const Document* viewportDocument)
+    : StyleResolutionContext(style, rootStyle, parentStyle, viewportDocument)
     , m_elementOwner(element)
 {
 }
@@ -265,10 +328,10 @@ ElementResolutionContext::~ElementResolutionContext() = default;
 
 RefPtr<ElementResolutionContext> ElementResolutionContext::tryCreate(Element& element)
 {
-    CheckedPtr elementRenderer = element.renderer();
-    if (!elementRenderer)
+    auto& services = queryFactsServices();
+    auto styles = services.boxStyles(element);
+    if (!styles.style)
         return nullptr;
-    CheckedPtr elementParentRenderer = elementRenderer->parent();
     Ref document = element.document();
     CheckedPtr documentElement = document->documentElement();
     if (!documentElement)
@@ -276,10 +339,10 @@ RefPtr<ElementResolutionContext> ElementResolutionContext::tryCreate(Element& el
 
     // FIXME: Investigate container query units
     return adoptRef(*new ElementResolutionContext(element,
-        elementRenderer->style(),
-        documentElement->renderer() ? &documentElement->renderer()->style() : nullptr,
-        elementParentRenderer ? &elementParentRenderer->style() : nullptr,
-        document->renderView()));
+        *styles.style,
+        services.boxStyles(*documentElement).style,
+        styles.parentStyle,
+        document.ptr()));
 }
 
 RefPtr<ElementResolutionContext> ElementResolutionContext::tryCreate(Element* element)
@@ -300,9 +363,9 @@ public:
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(OwnedStyleResolutionContext);
 
-CSSToLengthConversionData conversionDataForStyle(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const RenderView* renderView, const Element* element, CSS::RangeZoomOptions rangeZoomOption)
+CSSToLengthConversionData conversionDataForStyle(const ComputedStyle& style, const ComputedStyle* rootStyle, const ComputedStyle* parentStyle, const Document* viewportDocument, const Element* element, CSS::RangeZoomOptions rangeZoomOption)
 {
-    auto context = adoptRef(*new OwnedStyleResolutionContext(style, rootStyle, parentStyle, renderView, element));
+    auto context = adoptRef(*new OwnedStyleResolutionContext(style, rootStyle, parentStyle, viewportDocument, element));
     return CSSToLengthConversionData { context.get(), Ref<const RefCountedCSSResolutionContext> { context.get() }, 1.f, rangeZoomOption };
 }
 

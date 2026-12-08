@@ -333,6 +333,8 @@ public:
         ContentChange       // existing renderer gets changed (text content only atm)
     };
     void invalidateLineLayout(InvalidationReason);
+    // Release algorithms before the layout service clears renderer/box associations.
+    void detachLineLayout();
     void NODELETE computeAndSetLineLayoutPath();
 
     enum LineLayoutPath { UndeterminedPath = 0, InlinePath, SvgTextPath };

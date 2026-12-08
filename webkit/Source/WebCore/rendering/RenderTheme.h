@@ -38,6 +38,7 @@ namespace WebCore {
 
 enum class DocumentMarkerLineStyleMode : uint8_t;
 
+struct StyleThemeColorCache;
 struct AttachmentLayout;
 struct BorderData;
 class Element;
@@ -124,7 +125,11 @@ public:
     // The remaining methods should be implemented by the platform-specific portion of the theme, e.g.,
     // RenderThemeMac.cpp for macOS.
 
+#if USE(THEME_ADWAITA)
+    virtual String extraDefaultStyleSheet();
+#else
     virtual String extraDefaultStyleSheet() { return String(); }
+#endif
 #if ENABLE(VIDEO)
     virtual Vector<String, 2> mediaControlsStyleSheets(const HTMLMediaElement&) { return { }; }
     virtual Vector<String, 2> mediaControlsScripts() { return { }; }
@@ -167,9 +172,17 @@ public:
     virtual bool NODELETE supportsFocusRing(const RenderElement&, const Style::ComputedStyle&) const;
 
     // A method asking if the theme's controls actually care about redrawing when hovered.
+#if USE(THEME_ADWAITA)
+    bool supportsHover() const override;
+#else
     bool supportsHover() const override { return false; }
+#endif
 
+#if USE(THEME_ADWAITA)
+    virtual bool supportsBoxShadow(const Style::ComputedStyle&) const;
+#else
     virtual bool supportsBoxShadow(const Style::ComputedStyle&) const { return false; }
+#endif
 
     bool useFormSemanticContext() const { return m_useFormSemanticContext; }
     void setUseFormSemanticContext(bool value) { m_useFormSemanticContext = value; }
@@ -204,10 +217,18 @@ public:
     Color documentMarkerLineColor(const RenderText&, DocumentMarkerLineStyleMode) const;
 
     WEBCORE_EXPORT Color focusRingColor(OptionSet<StyleColorOptions>) const;
+#if USE(THEME_ADWAITA)
+    virtual Color platformFocusRingColor(OptionSet<StyleColorOptions>) const;
+#else
     virtual Color platformFocusRingColor(OptionSet<StyleColorOptions>) const { return Color::black; }
+#endif
 
     // On iOS, this matches [UIFocusRingStyle borderThickness] and on macOS this matches AppKit.
+#if USE(THEME_ADWAITA)
+    virtual float platformFocusRingWidth() const;
+#else
     virtual float platformFocusRingWidth() const { return 3; }
+#endif
 
 #if ENABLE(CSS_TAP_HIGHLIGHT_COLOR)
     static Color tapHighlightColor();
@@ -220,9 +241,17 @@ public:
     // System fonts and colors for CSS.
     virtual Color systemColor(CSSValueID, OptionSet<StyleColorOptions>) const;
 
+#if USE(THEME_ADWAITA)
+    virtual int minimumMenuListSize(const Style::ComputedStyle&) const;
+#else
     virtual int minimumMenuListSize(const Style::ComputedStyle&) const { return 0; }
+#endif
 
+#if USE(THEME_ADWAITA)
+    virtual void adjustSliderThumbSize(Style::ComputedStyle&, const Element*) const;
+#else
     virtual void adjustSliderThumbSize(Style::ComputedStyle&, const Element*) const { }
+#endif
 
     Style::PaddingBox popupInternalPaddingBox(const Style::ComputedStyle&) const override;
     PopupMenuStyle::Size popupMenuSize(const Style::ComputedStyle&, IntRect&) const override { return PopupMenuStyle::Size::Normal; }
@@ -234,7 +263,11 @@ public:
     virtual IntRect progressBarRectForBounds(const RenderProgress&, const IntRect& bounds) const { return bounds; }
 
     virtual FloatSize meterSizeForBounds(const RenderMeter&, const FloatRect&) const;
+#if USE(THEME_ADWAITA)
+    bool supportsMeter(StyleAppearance) const override;
+#else
     bool supportsMeter(StyleAppearance) const override { return false; }
+#endif
 
     // Returns the threshold distance for snapping to a slider tick mark.
     LayoutUnit sliderTickSnappingThreshold() const override { return 0; }
@@ -291,13 +324,29 @@ public:
 
     static bool hasAppearanceForElementTypeFromUAStyle(const Element&);
 
+#if USE(THEME_ADWAITA)
+    virtual void adjustTextControlInnerContainerStyle(Style::ComputedStyle&, const Style::ComputedStyle&, const Element*) const;
+#else
     virtual void adjustTextControlInnerContainerStyle(Style::ComputedStyle&, const Style::ComputedStyle&, const Element*) const { }
+#endif
+#if USE(THEME_ADWAITA)
+    virtual void adjustTextControlInnerPlaceholderStyle(Style::ComputedStyle&, const Style::ComputedStyle&, const Element*) const;
+#else
     virtual void adjustTextControlInnerPlaceholderStyle(Style::ComputedStyle&, const Style::ComputedStyle&, const Element*) const { }
+#endif
+#if USE(THEME_ADWAITA)
+    virtual void adjustTextControlInnerTextStyle(Style::ComputedStyle&, const Style::ComputedStyle&, const Element*) const;
+#else
     virtual void adjustTextControlInnerTextStyle(Style::ComputedStyle&, const Style::ComputedStyle&, const Element*) const { }
+#endif
 
     virtual Color submitButtonTextColor(const RenderText&) const { return Color::black; }
 
+#if USE(THEME_ADWAITA)
+    virtual bool mayNeedBleedAvoidance(const Style::ComputedStyle&) const;
+#else
     virtual bool mayNeedBleedAvoidance(const Style::ComputedStyle&) const { return true; }
+#endif
 
     virtual float adjustedMaximumLogicalWidthForControl(const Style::ComputedStyle&, const Element&, float maximumLogicalWidth) const { return maximumLogicalWidth; }
 
@@ -464,6 +513,9 @@ public:
     bool hasListButtonPressed(const RenderElement&) const;
 
 protected:
+#if USE(THEME_ADWAITA)
+    using ColorCache = StyleThemeColorCache;
+#else
     struct ColorCache {
         HashMap<int, Color> systemStyleColors;
 
@@ -496,6 +548,7 @@ protected:
         Color grammarMarkerColor;
     };
 
+#endif
     virtual ColorCache& colorCache(OptionSet<StyleColorOptions>) const;
 
     virtual Color autocorrectionReplacementMarkerColor(const RenderText&) const;
@@ -510,7 +563,9 @@ private:
     Color dictationAlternativesMarkerColor(OptionSet<StyleColorOptions>) const;
     Color grammarMarkerColor(OptionSet<StyleColorOptions>) const;
 
+#if !USE(THEME_ADWAITA)
     mutable HashMap<uint8_t, ColorCache, DefaultHash<uint8_t>, WTF::UnsignedWithZeroKeyHashTraits<uint8_t>> m_colorCacheMap;
+#endif
 
     bool m_useFormSemanticContext { false };
 };

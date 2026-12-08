@@ -887,6 +887,7 @@ layout/LayoutPhase.cpp
 layout/LayoutState.cpp
 layout/LayoutUnits.cpp
 layout/Verification.cpp @header:RenderStyleGetters
+layout/algorithms/g5/a1/RenderObjectLayout.cpp @no-unify
 layout/floats/FloatAvoider.cpp
 layout/floats/FloatingContext.cpp @header:RenderStyleGetters
 layout/floats/PlacedFloats.cpp @header:RenderStyleGetters
@@ -1180,6 +1181,8 @@ page/scrolling/ScrollingTreeViewportConstrainedNode.cpp
 page/scrolling/ThreadedScrollingCoordinator.cpp
 page/scrolling/ThreadedScrollingTree.cpp
 page/scrolling/ThreadedScrollingTreeScrollingNodeDelegate.cpp
+paint/g5/a1/RenderObjectPaint.cpp @no-unify
+
 platform/BoxExtents.cpp
 platform/CaretAnimator.cpp
 platform/CommonAtomStrings.cpp
@@ -1746,6 +1749,7 @@ rendering/shapes/RectangleLayoutShape.cpp
 rendering/shapes/ShapeOutsideInfo.cpp @header:RenderStyleGetters
 rendering/stage/RenderStageServices.cpp @no-unify
 rendering/style-inputs/StyleComputedValueAdapter.cpp @no-unify
+rendering/style-inputs/StyleQueryFactsAdapter.cpp @no-unify
 style/values/size-adjust/AutosizeStatus.cpp @header:RenderStyleGetters
 style/values/borders/BorderData.cpp
 style/values/borders/BorderValue.cpp
@@ -1967,6 +1971,9 @@ style/computed/StyleComputedStyle.cpp @cost:5
 style/computed/StyleComputedStyleBase.cpp @header:RenderStyleGetters @cost:6
 style/computed/StyleComputedStyleProperties+GettersCustom.cpp @header:RenderStyleGetters @cost:5
 style/computed/StyleComputedStyleProperties+InitialCustom.cpp @header:RenderStyleGetters @cost:4
+style/theme/StyleThemeAdwaita.cpp @no-unify
+style/theme/StyleThemeBackend.cpp @no-unify
+
 style/values/align/StyleAlignContent.cpp
 style/values/align/StyleAlignItems.cpp
 style/values/align/StyleAlignSelf.cpp @header:RenderStyleGetters @cost:5
@@ -2209,7 +2216,10 @@ style/values/will-change/StyleWillChange.cpp
 stylecompose/DocumentUpdateDriver.cpp @no-unify
 stylecompose/G4StyleServices.cpp
 stylecompose/StyleAnchorSessionAdapter.cpp
+stylecompose/StyleAnimationCoordinator.cpp @no-unify
+stylecompose/StyleResolverInputsAdapter.cpp @no-unify
 stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
+stylecompose/StyleableRenderAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp
 svg/SVGAElement.cpp @header:RenderStyleGetters

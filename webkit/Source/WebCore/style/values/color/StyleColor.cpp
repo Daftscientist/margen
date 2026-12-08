@@ -41,7 +41,6 @@
 #include "ColorBlending.h"
 #include "DeprecatedCSSOMValue.h"
 #include "Document.h"
-#include "RenderTheme.h"
 #include "StyleAbsoluteColor.h"
 #include "StyleColorLayers.h"
 #include "StyleColorMix.h"

@@ -54,9 +54,7 @@
 #include "NodeInlinesLight.h"
 #include "NodeRenderStyle.h"
 #include "PageRuleCollector.h"
-#include "RenderScrollbar.h"
 #include "RenderStyleConstants.h"
-#include "RenderView.h"
 #include "ResolvedStyle.h"
 #include "RuleSet.h"
 #include "RuleSetBuilder.h"
@@ -107,6 +105,33 @@ namespace Style {
 using namespace HTMLNames;
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(Resolver);
+
+namespace {
+
+// Real absence semantics: no renderer and no render view, as every renderer null check of the old code computed.
+class DetachedResolverRenderServices final : public ResolverRenderServices {
+public:
+    StyleElementRenderFacts elementFacts(const Element&) const final { return { }; }
+    StyleViewportInputs viewportInputs(const Document&) const final { return { }; }
+    void updateRenderViewFontCascade(const Document&) const final { }
+};
+
+const ResolverRenderServices* installedResolverRenderServices;
+
+} // namespace
+
+const ResolverRenderServices& resolverRenderServices()
+{
+    if (installedResolverRenderServices)
+        return *installedResolverRenderServices;
+    static NeverDestroyed<DetachedResolverRenderServices> detached;
+    return detached.get();
+}
+
+const ResolverRenderServices* setResolverRenderServices(const ResolverRenderServices* services)
+{
+    return std::exchange(installedResolverRenderServices, services);
+}
 
 class Resolver::State {
 public:
@@ -217,8 +242,7 @@ void Resolver::appendAuthorStyleSheets(std::span<const Ref<CSSStyleSheet>> style
 {
     m_ruleSets.appendAuthorStyleSheets(styleSheets, &m_mediaQueryEvaluator, m_inspectorCSSOMWrappers);
 
-    if (auto renderView = document().renderView())
-        renderView->style().fontCascade().update(protect(document())->fontSelector());
+    resolverRenderServices().updateRenderViewFontCascade(document());
 }
 
 KeyframesRuleMap& Resolver::userAgentKeyframes()

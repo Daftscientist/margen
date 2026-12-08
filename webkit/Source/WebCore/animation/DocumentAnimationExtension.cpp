@@ -21,10 +21,12 @@
 #include "RenderElement.h"
 #include "ScrollTimeline.h"
 #include "ShadowRoot.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleOriginatedAnimation.h"
 #include "StyleOriginatedTimelinesController.h"
 #include "Styleable.h"
 #include "StyleableInlines.h"
+#include "StyleableRenderAdapter.h"
 #include "WebAnimation.h"
 #include "WebAnimationUtilities.h"
 #include <wtf/NeverDestroyed.h>
@@ -292,7 +294,7 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
 
 void DocumentAnimationLayer::elementWasRemoved(Element& element)
 {
-    Styleable::fromElement(element).elementWasRemoved();
+    StyleCompose::StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
 }
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
@@ -347,8 +349,45 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 {
     if (CheckedPtr renderer = element.renderer()) {
         if (CheckedPtr backdrop = renderer->pseudoElementRenderer(PseudoElementType::Backdrop).get()) {
-            if (auto styleable = Styleable::fromRenderer(*backdrop))
-                styleable->cancelStyleOriginatedAnimations();
+            if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*backdrop))
+                StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
+        }
+    }
+}
+
+// P0b (G4 P9): Styleable::viewportSizeDidChange as it was, over the element animation extension.
+bool DocumentAnimationLayer::viewportSizeDidChange(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
+{
+    auto* animations = element.animations(pseudoElementIdentifier);
+    if (!animations)
+        return false;
+    bool changed = false;
+    for (auto& animation : *animations) {
+        RefPtr keyframeEffect = animation->keyframeEffect();
+        if (keyframeEffect && keyframeEffect->blendingKeyframes().usesViewportUnits()) {
+            if (RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(animation))
+                cssAnimation->keyframesRuleDidChange();
+            else
+                keyframeEffect->recomputeKeyframesAtNextOpportunity();
+            changed = true;
+        }
+    }
+    return changed;
+}
+
+// P0b (G4 P9): Styleable::queryContainerDidChange as it was.
+void DocumentAnimationLayer::queryContainerDidChange(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier)
+{
+    auto* animations = element.animations(pseudoElementIdentifier);
+    if (!animations)
+        return;
+    for (auto& animation : *animations) {
+        RefPtr keyframeEffect = animation->keyframeEffect();
+        if (keyframeEffect && keyframeEffect->blendingKeyframes().usesContainerUnits()) {
+            if (RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(animation))
+                cssAnimation->keyframesRuleDidChange();
+            else
+                keyframeEffect->recomputeKeyframesAtNextOpportunity();
         }
     }
 }

@@ -31,7 +31,7 @@
 #if USE(THEME_ADWAITA)
 
 #include "GraphicsContext.h"
-#include "ThemeAdwaita.h"
+#include "AdwaitaThemeState.h"
 
 namespace WebCore::Adwaita {
 
@@ -120,7 +120,7 @@ void paintArrow(GraphicsContext& graphicsContext, const FloatRect& rect, ArrowDi
 
 Color systemAccentColor()
 {
-    return static_cast<ThemeAdwaita&>(Theme::singleton()).accentColor();
+    return AdwaitaThemeState::accentColor();
 }
 
 Color systemFocusRingColor()

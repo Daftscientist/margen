@@ -29,6 +29,7 @@
 #include "CSSTransitionEvent.h"
 #include "DocumentTimeline.h"
 #include "KeyframeEffect.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleResolver.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -63,7 +64,7 @@ void CSSTransition::animationDidFinish()
     StyleOriginatedAnimation::animationDidFinish();
 
     if (auto owningElement = this->owningElement())
-        owningElement->removeStyleOriginatedAnimationFromListsForOwningElement(*this);
+        StyleCompose::StyleAnimationCoordinator::removeStyleOriginatedAnimationFromListsForOwningElement(*owningElement, *this);
 }
 
 void CSSTransition::setTimingProperties(Seconds delay, Seconds duration)

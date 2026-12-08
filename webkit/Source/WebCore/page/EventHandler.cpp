@@ -131,6 +131,7 @@
 #include "StyleCursor.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "Styleable.h"
+#include "StyleableRenderAdapter.h"
 #include "TextEvent.h"
 #include "TextIterator.h"
 #include "TextRecognitionOptions.h"
@@ -1694,7 +1695,7 @@ std::optional<Cursor> EventHandler::selectCursor(const HitTestResult& result, bo
 
     CheckedPtr renderer = node->renderer();
     if (RefPtr element = dynamicDowncast<Element>(*node); element && result.pseudoElementIdentifier()) {
-        CheckedPtr pseudoElementRenderer = Styleable(*element, result.pseudoElementIdentifier()).renderer();
+        CheckedPtr pseudoElementRenderer = StyleCompose::StyleableRenderAdapter::renderer(Styleable(*element, result.pseudoElementIdentifier()));
         renderer = pseudoElementRenderer ? pseudoElementRenderer.get() : renderer;
     }
     CheckedPtr style = renderer ? &renderer->style() : nullptr;

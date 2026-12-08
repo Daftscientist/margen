@@ -43,6 +43,7 @@
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleSingleAnimationRange.h"
+#include "StyleableRenderAdapter.h"
 #include "WebAnimation.h"
 
 #if ENABLE(THREADED_ANIMATIONS)
@@ -142,7 +143,7 @@ RefPtr<Element> ScrollTimeline::source() const
 
     switch (m_scroller) {
     case Scroller::Nearest: {
-        if (CheckedPtr subjectRenderer = source->renderer()) {
+        if (CheckedPtr subjectRenderer = StyleCompose::StyleableRenderAdapter::renderer(*source)) {
             if (CheckedPtr nearestScrollableContainer = subjectRenderer->enclosingScrollableContainer()) {
                 if (RefPtr nearestSource = nearestScrollableContainer->element()) {
                     Ref document = nearestSource->document();

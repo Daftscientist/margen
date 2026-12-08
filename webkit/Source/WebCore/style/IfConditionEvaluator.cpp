@@ -34,7 +34,6 @@
 #include "Document.h"
 #include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
-#include "RenderElement.h"
 #include "StyleBuilder.h"
 #include "StyleCustomProperty.h"
 
@@ -61,9 +60,8 @@ auto IfConditionEvaluator::evaluate(CSSParserTokenRange branchCondition) -> Resu
 
     auto& state = m_styleBuilder.state();
     MQ::FeatureEvaluationContext evaluationContext {
-        state.document(),
-        state.cssToLengthConversionData(),
-        nullptr
+        .document = state.document(),
+        .conversionData = state.cssToLengthConversionData()
     };
 
     return evaluateCondition(*condition, evaluationContext) == MQ::EvaluationResult::True ? Result::True : Result::False;

@@ -49,11 +49,13 @@
 #include "Logging.h"
 #include "RenderElement.h"
 #include "ScrollTimeline.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleBuilderState.h"
 #include "StyleExtractor.h"
 #include "StyleOriginatedAnimation.h"
 #include "StylePropertyShorthand.h"
 #include "StyleResolver.h"
+#include "StyleableRenderAdapter.h"
 #include "StyledElement.h"
 #include "ViewTimeline.h"
 #include "WebAnimationTypes.h"
@@ -231,13 +233,13 @@ void WebAnimation::setEffectInternal(RefPtr<AnimationEffect>&& newEffect, bool d
     if (oldEffect) {
         oldEffect->setAnimation(nullptr);
         if (!doNotRemoveFromTimeline && previousTarget && previousTarget != newTarget)
-            previousTarget->animationWasRemoved(*this);
+            StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
     }
 
     if (m_effect) {
         protect(m_effect)->setAnimation(this);
         if (newTarget && previousTarget != newTarget)
-            newTarget->animationWasAdded(*this);
+            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
     }
 }
 
@@ -303,8 +305,8 @@ void WebAnimation::setTimeline(RefPtr<AnimationTimeline>&& timeline)
             // while the timeline was set via the API, the element still has a transition or animation set up and we must
             // not break the relationship.
             if (!isStyleOriginatedAnimation())
-                target->animationWasRemoved(*this);
-            target->animationWasAdded(*this);
+                StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*target, *this);
+            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*target, *this);
         }
     }
 
@@ -383,10 +385,10 @@ void WebAnimation::effectTargetDidChange(const std::optional<const Styleable>& p
 {
     if (m_timeline) {
         if (previousTarget)
-            previousTarget->animationWasRemoved(*this);
+            StyleCompose::StyleAnimationCoordinator::animationWasRemoved(*previousTarget, *this);
 
         if (newTarget)
-            newTarget->animationWasAdded(*this);
+            StyleCompose::StyleAnimationCoordinator::animationWasAdded(*newTarget, *this);
 
         // This could have changed whether we have replaced animations, so we may need to schedule an update.
         protect(m_timeline)->animationTimingDidChange(*this);
@@ -1755,7 +1757,7 @@ ExceptionOr<void> WebAnimation::commitStyles()
     // attribute, let inline style be a new empty CSS declaration block with the readonly flag unset and owner node set to target.
 
     auto unanimatedStyle = [&]() {
-        if (auto styleable = Styleable::fromRenderer(*renderer)) {
+        if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*renderer)) {
             if (auto* lastStyleChangeEventStyle = styleable->lastStyleChangeEventStyle())
                 return Style::ComputedStyle::clone(*lastStyleChangeEventStyle);
         }

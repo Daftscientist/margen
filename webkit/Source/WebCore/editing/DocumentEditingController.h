@@ -43,6 +43,9 @@ public:
     RenderBlock* dragCaretRenderer() const final;
     void paintDragCaret(GraphicsContext& arg0, const LayoutPoint& arg1) const final;
     bool dragCaretIsContentEditable() const final;
+#if PLATFORM(IOS_FAMILY)
+    bool shouldDrawVisuallyContiguousBidiSelection() const final;
+#endif
     bool defaultParagraphSeparatorIsDiv() const final;
     EditingBehavior behavior() const final;
     bool markedTextMatchesAreHighlighted() const final;

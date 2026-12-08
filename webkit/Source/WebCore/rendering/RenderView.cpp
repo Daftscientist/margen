@@ -67,6 +67,7 @@
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
+#include "StyleableRenderAdapter.h"
 #include "TransformState.h"
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
@@ -1179,7 +1180,7 @@ void RenderView::unregisterPositionTryBox(const RenderBox& box)
     // Explicitly forget the last successful position option here, so if the box
     // ever comes back (i.e display: none to non-none), we don't accidentally reuse
     // the last successful position option.
-    if (auto styleable = Styleable::fromRenderer(box))
+    if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(box))
         document().styleScope().forgetLastSuccessfulPositionOptionIndex(*styleable);
 }
 

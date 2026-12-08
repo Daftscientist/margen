@@ -111,6 +111,8 @@ public:
     Vector<Ref<WebAnimation>> getAnimations(ShadowRoot&) final;
     void keyframesRuleDidChange(Document&, const String& name) final;
     void cancelBackdropAnimations(Element&) final;
+    bool viewportSizeDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final;
+    void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final;
 };
 
 } // namespace WebCore

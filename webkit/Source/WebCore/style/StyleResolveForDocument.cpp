@@ -34,9 +34,6 @@
 #include "DocumentInlines.h"
 #include "FontCascade.h"
 #include "LocaleToScriptMapping.h"
-#include "NodeRenderStyle.h"
-#include "RenderObjectInlines.h"
-#include "RenderView.h"
 #include "Settings.h"
 #include "StyleAdjuster.h"
 #include "StyleComputedStyle+SettersInlines.h"
@@ -52,12 +49,8 @@ namespace WebCore {
 
 namespace Style {
 
-Style::ComputedStyle resolveForDocument(const Document& document)
+Style::ComputedStyle resolveDocumentStyle(const Document& document)
 {
-    ASSERT(document.hasLivingRenderTree());
-
-    CheckedRef renderView = *document.renderView();
-
     auto documentStyle = Style::ComputedStyle::create();
 
     documentStyle.setDisplay(DisplayType::BlockFlow);
@@ -81,8 +74,6 @@ Style::ComputedStyle resolveForDocument(const Document& document)
     if (pagination.mode != PaginationMode::Unpaginated) {
         Adjuster::adjustColumnStylesForPaginationMode(documentStyle, pagination.mode);
         documentStyle.setColumnGap(GapGutter::Fixed { static_cast<float>(pagination.gap) });
-        if (renderView->multiColumnFlow())
-            renderView->updateColumnProgressionFromStyle(documentStyle);
     }
 
     auto fontDescription = [&]() {
