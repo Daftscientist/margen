@@ -684,6 +684,11 @@ const Vector<Ref<CSSStyleSheet>> Scope::activeStyleSheetsForInspector()
     return result;
 }
 
+void Scope::clearLastSuccessfulPositionOptions()
+{
+    protect(documentScope())->setLastSuccessfulPositionOptionIndexMap({ });
+}
+
 void Scope::addKeyframeStyleIfResolverExists(StyleRuleKeyframes& rule)
 {
     if (RefPtr resolver = resolverIfExists())

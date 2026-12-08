@@ -114,6 +114,7 @@ public:
 
     bool activeStyleSheetsContains(const CSSStyleSheet&) const override;
     void addKeyframeStyleIfResolverExists(StyleRuleKeyframes&) override;
+    void clearLastSuccessfulPositionOptions() override;
 
     // This is called when some stylesheet becomes newly enabled or disabled.
     void didChangeActiveStyleSheetCandidates() override;

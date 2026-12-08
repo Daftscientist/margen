@@ -3,6 +3,10 @@
 
 #include "config.h"
 #include "StyleDOMServices.h"
+#include "CSSParserContext.h"
+#include "DocumentSettingsValues.h"
+#include "MediaQueryEvaluator.h"
+#include "SizesAttributeParser.h"
 #include "StyleSVGDOMServices.h"
 #include "ConstantPropertyMap.h"
 #include "StyleEnvironment.h"
@@ -12,6 +16,8 @@
 #include "StyleCustomPropertyRegistry.h"
 
 #include "CSSFontSelector.h"
+#include "CSSStyleRule.h"
+#include "RuleData.h"
 #include "CSSFontFaceSet.h"
 #include "DOMLayerRegistry.h"
 #include "ComposedTreeAncestorIterator.h"
@@ -23,6 +29,7 @@
 #include "ElementRareData.h"
 #include "ShadowRoot.h"
 #include "StyleChange.h"
+#include "StyleTransformResolver.h"
 #include "StyleTreeResolver.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDOMInvalidationClient.h"
@@ -37,6 +44,9 @@
 #include "StyleCustomProperty.h"
 
 namespace WebCore {
+
+static_assert(CSSStyleRule::maximumSelectorComponentCount == Style::RuleData::maximumSelectorComponentCount);
+
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(StyleDocumentExtension);
 
@@ -117,6 +127,55 @@ TreeScopeStyleSheets& StyleDOMServices::documentStyleSheets(Document& document)
 DocumentStyleSheets& StyleDOMServices::documentStyleSheetSet(Document& document)
 {
     return StyleDocumentExtension::ensure(document).scope;
+}
+
+// P0b (Z): media queries and the sizes attribute, as HTMLImageElement, HTMLLinkElement, HTMLMetaElement and LinkLoader
+// evaluated them.
+bool StyleDOMServices::evaluateMediaQueryList(const Document& document, const AtomString& mediaType, const MQ::MediaQueryList& list)
+{
+    return MQ::MediaQueryEvaluator { mediaType, document }.evaluate(list);
+}
+
+OptionSet<MQ::MediaQueryDynamicDependency> StyleDOMServices::mediaQueryDynamicDependencies(const Document& document, const AtomString& mediaType, const MQ::MediaQueryList& list)
+{
+    return MQ::MediaQueryEvaluator { mediaType, document }.collectDynamicDependencies(list);
+}
+
+DOMStyleLayer::SizesAttributeResult StyleDOMServices::parseSizesAttribute(const Document& document, const String& sizes)
+{
+    SizesAttributeParser parser(sizes, document);
+    SizesAttributeResult result;
+    result.dynamicMediaQueryResults = parser.dynamicMediaQueryResults();
+    result.effectiveSize = parser.effectiveSize();
+    result.isAuto = parser.isAuto();
+    return result;
+}
+
+// P0b (Z): the body of DOMMatrixReadOnly::parseStringIntoAbstractMatrix that parsed and applied the transform list.
+DOMStyleLayer::ParsedTransformList StyleDOMServices::parseTransformListToMatrix(Document& document, const String& string)
+{
+    ParsedTransformList result;
+    auto transform = Style::parseTransformRaw(string, CSSParserContext(HTMLStandardMode), document);
+    if (!transform)
+        return result;
+
+    // Check for an empty transform operations list, in which case the caller uses the default identity matrix.
+    if (transform->isNone()) {
+        result.status = ParsedTransformList::Status::None;
+        return result;
+    }
+
+    auto [isWidthDependent, isHeightDependent] = transform->computeSizeDependencies();
+    if (isWidthDependent || isHeightDependent)
+        return result;
+
+    result.status = ParsedTransformList::Status::Matrix;
+    for (auto& function : *transform) {
+        protect(function.function())->apply(result.matrix, { 0, 0 }, Style::ZoomFactor::none());
+        if (function->is3DOperation())
+            result.is2D = false;
+    }
+    return result;
 }
 
 // P0b (N1): the bodies of Element::resolveComputedStyle() and Element::resolvePseudoElementStyle(), moved unchanged

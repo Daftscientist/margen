@@ -2,9 +2,14 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include "MediaQuery.h"
+#include "TransformationMatrix.h"
 #include <memory>
 #include <optional>
 #include <wtf/Forward.h>
+#include <wtf/OptionSet.h>
+#include <wtf/Vector.h>
+#include <wtf/text/AtomString.h>
 
 namespace WebCore {
 
@@ -77,6 +82,28 @@ public:
 
     // P0b (SV2): the style reads and services of svgdom (dom/DOMSVGLayers.h).
     virtual DOMSVGStyleLayer& svg() = 0;
+
+    // P0b (Z): media queries and the sizes attribute are evaluated by the style layer (MQ::MediaQueryEvaluator and
+    // SizesAttributeParser read the viewport, the media features and the length conversion data of the document). Each is the
+    // construction and the call its dom and html callers made.
+    virtual bool evaluateMediaQueryList(const Document&, const AtomString& mediaType, const MQ::MediaQueryList&) = 0;
+    virtual OptionSet<MQ::MediaQueryDynamicDependency> mediaQueryDynamicDependencies(const Document&, const AtomString& mediaType, const MQ::MediaQueryList&) = 0;
+    struct SizesAttributeResult {
+        std::optional<float> effectiveSize;
+        bool isAuto { false };
+        Vector<MQ::MediaQueryResult> dynamicMediaQueryResults; // read, as the callers did, before effectiveSize()
+    };
+    virtual SizesAttributeResult parseSizesAttribute(const Document&, const String& sizes) = 0;
+
+    // P0b (Z): DOMMatrixReadOnly::parseStringIntoAbstractMatrix: a transform list parsed against the document and applied to an
+    // identity matrix. SyntaxError: it does not parse or depends on the size of a box; None: it is `none`.
+    struct ParsedTransformList {
+        enum class Status : uint8_t { SyntaxError, None, Matrix };
+        Status status { Status::SyntaxError };
+        TransformationMatrix matrix;
+        bool is2D { true };
+    };
+    virtual ParsedTransformList parseTransformListToMatrix(Document&, const String&) = 0;
 };
 
 } // namespace WebCore

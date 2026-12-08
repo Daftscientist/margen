@@ -93,6 +93,7 @@ public:
         static NeverDestroyed<Vector<Ref<StyleSheet>>> empty;
         return empty;
     }
+    void clearLastSuccessfulPositionOptions() final { }
     void didChangeActiveStyleSheetCandidates() final { }
     void didChangeStyleSheetContents() final { }
     void didChangeViewportSize() final { }
@@ -280,6 +281,10 @@ public:
     const ComputedStyleFacts& facts() const final { return m_facts; }
     void destroyComputedStyle(Style::ComputedStyle* style) final { RELEASE_ASSERT(!style); }
     RefPtr<FontSelector> createFontSelector(Document&) final { return nullptr; }
+    bool evaluateMediaQueryList(const Document&, const AtomString&, const MQ::MediaQueryList&) final { return true; } // an empty media query list is `all`
+    OptionSet<MQ::MediaQueryDynamicDependency> mediaQueryDynamicDependencies(const Document&, const AtomString&, const MQ::MediaQueryList&) final { return { }; }
+    SizesAttributeResult parseSizesAttribute(const Document&, const String&) final { return { }; }
+    ParsedTransformList parseTransformListToMatrix(Document&, const String&) final { return { }; }
     FontSelector* fontSelector(Document&, bool) final { return nullptr; }
     bool hasWebFontFaces(const Document&) const final { return false; }
     void clearFonts(Document&) final { }

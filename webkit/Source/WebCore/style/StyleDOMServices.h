@@ -58,6 +58,10 @@ public:
     DOMSVGStyleLayer& svg() final;
 
     std::unique_ptr<ConstantPropertyStorage> createConstantPropertyStorage() final;
+    bool evaluateMediaQueryList(const Document&, const AtomString& mediaType, const MQ::MediaQueryList&) final;
+    OptionSet<MQ::MediaQueryDynamicDependency> mediaQueryDynamicDependencies(const Document&, const AtomString& mediaType, const MQ::MediaQueryList&) final;
+    SizesAttributeResult parseSizesAttribute(const Document&, const String& sizes) final;
+    ParsedTransformList parseTransformListToMatrix(Document&, const String&) final;
 
     // ComputedStyleFacts.
     float usedZoom(const Style::ComputedStyle& style) const final;

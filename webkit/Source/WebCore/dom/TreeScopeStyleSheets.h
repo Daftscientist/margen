@@ -70,6 +70,10 @@ public:
     virtual void addKeyframeStyleIfResolverExists(StyleRuleKeyframes&) = 0;
     virtual const Vector<Ref<StyleSheet>>& styleSheetsForStyleSheetList() = 0;
 
+    // P0b (Z): CSSPositionTryDescriptors: forgets the remembered last successful position-try option of every element of the
+    // document (Style::DocumentScope::setLastSuccessfulPositionOptionIndexMap({})).
+    virtual void clearLastSuccessfulPositionOptions() = 0;
+
     virtual void didChangeActiveStyleSheetCandidates() = 0;
     virtual void didChangeStyleSheetContents() = 0;
     virtual void didChangeViewportSize() = 0;
