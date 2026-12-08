@@ -48,14 +48,13 @@
 #include "HTMLProgressElement.h"
 #include "HTMLSpanElement.h"
 #include "MediaQueryEvaluator.h"
-#include "PlatformRenderTheme.h"
 #include "Quirks.h"
-#include "RenderTheme.h"
 #include "RuleSetBuilder.h"
 #include "SVGElement.h"
 #include "Settings.h"
 #include "StyleResolver.h"
 #include "StyleSheetContents.h"
+#include "StyleTheme.h"
 #include "UserAgentStyleSheets.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/text/MakeString.h>
@@ -167,7 +166,7 @@ void UserAgentStyle::initDefaultStyleSheet()
     mediaQueryStyleSheet = &StyleSheetContents::create(CSSParserContext(UASheetMode)).leakRef();
 
     WTF::String defaultRules;
-    auto extraDefaultStyleSheet = RenderTheme::singleton().extraDefaultStyleSheet();
+    auto extraDefaultStyleSheet = defaultStyleTheme().extraDefaultStyleSheet();
     if (extraDefaultStyleSheet.isEmpty())
         defaultRules = StringImpl::createWithoutCopying(htmlUserAgentStyleSheet);
     else
@@ -197,7 +196,7 @@ void UserAgentStyle::ensureDefaultStyleSheetsForElement(const Element& element)
         }
 #if ENABLE(ATTACHMENT_ELEMENT)
         else if (!attachmentStyleSheet && is<HTMLAttachmentElement>(element)) {
-            attachmentStyleSheet = parseUASheet(RenderTheme::singleton().attachmentStyleSheet());
+            attachmentStyleSheet = parseUASheet(defaultStyleTheme().attachmentStyleSheet());
             addToDefaultStyle(protect(*attachmentStyleSheet));
         }
 #endif // ENABLE(ATTACHMENT_ELEMENT)

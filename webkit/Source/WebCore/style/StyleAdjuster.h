@@ -27,6 +27,9 @@
 
 #include "AutosizeStatus.h"
 #include "RenderStyleConstants.h"
+#include "WritingMode.h"
+#include <memory>
+#include <optional>
 #include <wtf/CheckedRef.h>
 #include <wtf/OptionSet.h>
 
@@ -46,6 +49,29 @@ namespace Style {
 class ComputedStyle;
 class Update;
 
+// G4 P1: the root / body / initial containing block propagation as a calculation on plain inputs.
+// https://drafts.csswg.org/css-writing-modes-3/#principal-flow and #icb
+struct RootPropagationInputs {
+    const ComputedStyle& documentElementStyle;
+    const ComputedStyle* bodyStyle { nullptr };
+    // The initial containing block as the box tree holds it (StyleViewportInputs::rootWritingMode / renderViewStyle).
+    WebCore::WritingMode initialContainingBlockWritingMode;
+    const ComputedStyle& initialContainingBlockStyle;
+    PaginationMode paginationMode;
+};
+
+struct DocumentElementWritingModeChange {
+    StyleWritingMode writingMode;
+    TextDirection direction;
+};
+
+struct RootPropagationChanges {
+    // Set when the principal writing mode or direction differs from the initial containing block (Update::addInitialContainingBlockUpdate).
+    std::unique_ptr<ComputedStyle> initialContainingBlockUpdate;
+    // Set when it differs from the document element style; the owner of the update records applies it to the element.
+    std::optional<DocumentElementWritingModeChange> documentElement;
+};
+
 class Adjuster {
 public:
     Adjuster(const Document&, const Style::ComputedStyle& parentStyle, const Style::ComputedStyle* parentBoxStyle, Element*);
@@ -60,6 +86,10 @@ public:
     static void adjustSVGElementStyle(Style::ComputedStyle&, const SVGElement&);
     static bool adjustEventListenerRegionTypesForRootStyle(Style::ComputedStyle&, const Document&);
     static void adjustColumnStylesForPaginationMode(Style::ComputedStyle&, PaginationMode);
+    // Lower: pure style arithmetic over copied inputs, no Update and no box tree.
+    static RootPropagationChanges computeRootPropagation(const RootPropagationInputs&);
+    // Upper compatibility entry (T-P1-adjuster), defined in stylecompose/StyleResolverInputsAdapter.cpp: reads the
+    // pending Update and the live box tree, runs computeRootPropagation, records the changes in the Update.
     static void propagateToDocumentElementAndInitialContainingBlock(Update&, const Document&);
     static std::unique_ptr<Style::ComputedStyle> restoreUsedDocumentElementStyleToComputed(const Style::ComputedStyle&);
 

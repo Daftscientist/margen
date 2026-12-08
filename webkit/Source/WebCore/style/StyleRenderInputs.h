@@ -56,6 +56,10 @@ struct StyleViewportInputs {
     std::optional<WebCore::WritingMode> rootWritingMode;
     const ComputedStyle* rootStyle { nullptr };
     const ComputedStyle* bodyStyle { nullptr };
+    // P0b (P1): the style of the initial containing block as the box tree holds it (RenderView::style() today). It can
+    // differ from Document::initialContainingBlockStyle() by later adjustments, and the writing-mode propagation clones
+    // it. nullptr when there is no active render view.
+    const ComputedStyle* renderViewStyle { nullptr };
 };
 
 // nullopt kind means "no renderer". Geometry is separately optional: a box can

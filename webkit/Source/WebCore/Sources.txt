@@ -2213,6 +2213,7 @@ style/values/will-change/StyleWillChange.cpp
 stylecompose/DocumentUpdateDriver.cpp @no-unify
 stylecompose/G4StyleServices.cpp
 stylecompose/StyleAnchorSessionAdapter.cpp
+stylecompose/StyleResolverInputsAdapter.cpp @no-unify
 stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 svg/DocumentSVG.cpp
 svg/IsolatedSVGDocumentContext.cpp

@@ -361,3 +361,35 @@ Caller handoffs for owner review:
   history is retained; new commits are built independently before pushing.
 - P11: existing style/StyleTreeResolver.cpp relation-commit callback in d340f431.
 - Lead F5: add margen_g4_p3_plumbing to check-quick; P3 does not edit check scripts.
+
+## P1 deviations: resolver, adjuster and document style (Style::ResolverRenderServices)
+
+Binding facts: P2's length context and P11's session assembly are not on the base this package merged, so the resolver
+family consumes the D1 value types through one narrow, P1-owned lower interface instead of waiting for them.
+
+- **`Style::ResolverRenderServices`** (`style/StyleResolver.h`, process-wide, installed by `initializeG4StyleServices()`
+  through `StyleCompose::initializeResolverRenderServices()`; `setResolverRenderServices(const*)` returns the previous
+  one so a test or session can decorate it, as P3's scope-invalidation factory does). Operations: `elementFacts(Element)`
+  (D1 `StyleElementRenderFacts`: kind, `currentStyle` = renderer->style(), replaced/out-of-flow flags),
+  `viewportInputs(Document)` (D1 `StyleViewportInputs`: the four viewport sizes, zoom/scale/printing/pagination,
+  `rootWritingMode`, and the P0b field `renderViewStyle`), `updateRenderViewFontCascade(Document)` (the one box-tree
+  action). The detached default answers exactly what the old null checks computed. The live fields it does not fill
+  (parentBoxStyle, eligible containment, static position, layout/media sizes, text zoom) belong to their consumers (P2).
+  Installing the detached services over a living render tree is an error: the root propagation fails loudly.
+- **P0b**: `StyleViewportInputs::renderViewStyle` (the initial containing block as the box tree holds it; the writing-mode
+  propagation clones it and it can differ from `Document::initialContainingBlockStyle()`).
+- **Lower/upper split.** `Adjuster::computeRootPropagation(RootPropagationInputs) -> RootPropagationChanges` and
+  `Style::resolveDocumentStyle(const Document&)` are lower and renderer-free. The old entry points
+  (`Adjuster::propagateToDocumentElementAndInitialContainingBlock(Update&, const Document&)`, `Style::resolveForDocument`)
+  keep their names and callers (StyleTreeResolver.cpp, DocumentUpdateDriver.cpp) as upper definitions in
+  `stylecompose/StyleResolverInputsAdapter.cpp` (ledger T-P1-adjuster, T-P1-document). `resolveForDocument` applies the
+  paginated column progression to the multi-column flow after the lower style is complete; the old code applied it in
+  the middle, but `updateColumnProgressionFromStyle` reads only the column axis/progression and writing mode, all
+  final by then.
+- **Theme.** Adjuster, BuilderState and UserAgentStyle call `Style::defaultStyleTheme()` (P6/P7 accessor); their
+  RenderTheme/PlatformRenderTheme includes are gone.
+- **Not done here (owner):** the session shape (`StyleResolutionSession`) is not threaded through Resolver (P11 assembles
+  sessions; R removes the process-wide convenience and the three ledger rows). `LengthResolutionContext::renderView` and
+  the BuilderResolutionContext initializer are P2's. Pure-data headers still included from rendering/ (Pagination.h,
+  RenderStyleConstants.h) wait for G2 R / P10.
+- **Handoff:** add `margen_g4_p1_plumbing` to `scripts/check-quick.sh` (lead; P1 does not edit check scripts).
