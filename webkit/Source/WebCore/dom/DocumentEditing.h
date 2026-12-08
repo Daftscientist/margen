@@ -60,6 +60,9 @@ public:
     virtual RenderBlock* dragCaretRenderer() const = 0;
     virtual void paintDragCaret(GraphicsContext&, const LayoutPoint&) const = 0;
     virtual bool dragCaretIsContentEditable() const = 0;
+#if PLATFORM(IOS_FAMILY)
+    virtual bool shouldDrawVisuallyContiguousBidiSelection() const = 0;
+#endif
     // editor state read by rendering (Editor)
     virtual bool defaultParagraphSeparatorIsDiv() const = 0;
     virtual EditingBehavior behavior() const = 0;

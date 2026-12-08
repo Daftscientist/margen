@@ -239,6 +239,12 @@ Editor& Document::editor() { return DocumentEditingController::from(*this).edito
 const Editor& Document::editor() const { return DocumentEditingController::from(*this).editor(); }
 Editor& Document::ensureEditor() { return editor(); }
 
+#if PLATFORM(IOS_FAMILY)
+bool DocumentEditingController::shouldDrawVisuallyContiguousBidiSelection() const
+{
+    return editor().shouldDrawVisuallyContiguousBidiSelection();
+}
+#endif
 bool DocumentEditingController::defaultParagraphSeparatorIsDiv() const
 {
     return editor().defaultParagraphSeparator() == EditorParagraphSeparator::div;

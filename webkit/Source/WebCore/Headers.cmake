@@ -1934,6 +1934,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/stage/RenderPaintClient.h
     rendering/stage/RenderStageServices.h
     rendering/stage/RenderTreeNativeAPI.h
+    rendering/stage/a1/RenderObjectStageClients.h
+    rendering/stage/a1/RenderObjectStageState.h
     rendering/style-inputs/StyleComputedValueAdapter.h
     style/values/size-adjust/AutosizeStatus.h
     style/values/borders/BorderData.h

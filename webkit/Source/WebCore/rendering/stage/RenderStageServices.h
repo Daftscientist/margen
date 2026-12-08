@@ -35,6 +35,15 @@ public:
     virtual ~RenderStageClient() = default;
 };
 
+// Optional typed-family teardown hook. The owning family slot retains the
+// client while callbacks run; this base never owns the renderer or service.
+class RenderStageFamilyLifecycle {
+public:
+    virtual void willDetachRenderer(RenderObject&) = 0;
+protected:
+    virtual ~RenderStageFamilyLifecycle() = default;
+};
+
 // Handles cache a stable typed slot, including when a family is not yet
 // installed. Installing a late capability fills the slot; immutable dispatch
 // tables are never replaced. Optional capability gates revoke cached handles
@@ -47,6 +56,7 @@ private:
     friend class RenderStageServices;
     RefPtr<RenderStageClient> m_client;
     std::optional<RenderStageKind> m_kind;
+    RenderStageFamilyLifecycle* m_lifecycle { nullptr };
 };
 
 template<typename Family> inline constexpr uint8_t renderStageFamilyKey = 0;
@@ -87,7 +97,10 @@ public:
     template<typename Family> RenderStageStatus installFamily(Ref<Family>&& family, std::optional<RenderStageKind> kind = std::nullopt)
     {
         static_assert(std::is_base_of_v<RenderStageClient, Family>);
-        return installFamilyImpl(&renderStageFamilyKey<Family>, std::move(family), kind);
+        RenderStageFamilyLifecycle* lifecycle = nullptr;
+        if constexpr (std::is_base_of_v<RenderStageFamilyLifecycle, Family>)
+            lifecycle = family.ptr();
+        return installFamilyImpl(&renderStageFamilyKey<Family>, std::move(family), kind, lifecycle);
     }
     // Bind once at renderer creation. Cache the typed handle and a weak context;
     // execution checks context/capability, then calls the stable slot directly.
@@ -112,7 +125,8 @@ private:
     template<typename> friend class RenderStageFamilyHandle;
     RenderStageStatus use(RenderStageKind);
     RenderStageServices();
-    RenderStageStatus installFamilyImpl(const void* typeKey, Ref<RenderStageClient>&&, std::optional<RenderStageKind>);
+    RenderStageStatus installFamilyImpl(const void* typeKey, Ref<RenderStageClient>&&, std::optional<RenderStageKind>, RenderStageFamilyLifecycle*);
+    void notifyFamilyDetach(RenderObject&, std::optional<RenderStageKind>);
     Ref<RenderStageFamilySlot> familySlot(const void* typeKey);
     class State;
     std::unique_ptr<State> m_state;
