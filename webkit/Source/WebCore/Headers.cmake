@@ -186,8 +186,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/AnimationTimelinesController.h
     animation/BasicEffectTiming.h
     animation/CSSAnimation.h
-    animation/CompositeOperation.h
     animation/CompositeOperationOrAuto.h
+    animation/CompositeOperationParsing.h
     animation/ComputedEffectTiming.h
     animation/CustomAnimationOptions.h
     animation/DocumentAnimationExtension.h
@@ -1407,6 +1407,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ColorTypes.h
     platform/graphics/ColorUtilities.h
     platform/graphics/ComplexTextController.h
+    platform/graphics/CompositeOperation.h
     platform/graphics/ContentsFormat.h
     platform/graphics/CopyImageOptions.h
     platform/graphics/CornerRadii.h
