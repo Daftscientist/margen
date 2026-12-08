@@ -9,6 +9,8 @@
 
 #include "CachedImage.h"
 #include "Color.h"
+#include "AffineTransform.h"
+#include "Path.h"
 #include "ComputedStyleFacts.h"
 #include "DOMAnimationLayer.h"
 #include "DOMMarkupLayer.h"

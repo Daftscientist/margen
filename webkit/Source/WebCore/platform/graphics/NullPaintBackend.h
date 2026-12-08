@@ -6,10 +6,6 @@
 namespace WebCore {
 class NullPaintBackend final : public PaintBackend {
 public:
-    bool filterSizeNeedsClamping(const FloatSize&) const final;
-    FloatSize clampedFilterSize(const FloatSize&) const final;
-    FloatSize filterShadowOffset(const GraphicsContext&, const FloatSize&) const final;
-    void drawFilterImageBuffer(GraphicsContext&, ImageBuffer&, const FloatRect&) const final;
 
     RefPtr<ImageBuffer> createImageBuffer(const FloatSize&, RenderingMode, RenderingPurpose, float, const DestinationColorSpace&, ImageBufferFormat, const ImageBufferCreationContext&) final;
     std::unique_ptr<SerializedImageBuffer> serialize(ImageBuffer&) final;

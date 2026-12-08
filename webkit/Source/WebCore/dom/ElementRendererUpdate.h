@@ -36,7 +36,7 @@ enum class ElementRendererUpdate : uint8_t {
     SVGMarkForLayoutAndParentResourceInvalidation, // LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(renderer)
     SVGTextPositioningValuesChanged,               // RenderSVGText::locateRenderSVGTextAncestor(renderer)->setNeedsPositioningValuesUpdate()
     SVGResourceContainerIdChanged,                 // (Legacy)RenderSVGResourceContainer::idChanged()
-    SVGMarkAllClientsForRepaint,                   // (Legacy)RenderSVGResourceContainer::markAllClientsForRepaint()
+    SVGMarkAllClientsForRepaint,                   // legacy resource ancestors of the client renderer: markAllClientsForRepaint()
     ImageShadowControlsAdded,   // RenderImage::setHasShadowControls(true) (html/shadow/SpatialImageControls.cpp, P0b H3)
     ImageShadowControlsRemoved, // RenderImage::setHasShadowControls(false) (P0b H3)
 };

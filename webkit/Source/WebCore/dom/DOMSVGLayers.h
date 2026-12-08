@@ -2,12 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
-#include "AffineTransform.h"
-#include "Color.h"
-#include "CSSPropertyNames.h"
-#include "CSSValueKeywords.h"
-#include "FloatPoint.h"
-#include "FloatRect.h"
+#include <cstdint>
 #include <optional>
 #include <wtf/Forward.h>
 #include <wtf/Function.h>
@@ -16,6 +11,10 @@
 
 namespace WebCore {
 
+class AffineTransform;
+class Color;
+class FloatPoint;
+class FloatRect;
 class CachedImage;
 class Document;
 class Element;
@@ -26,6 +25,8 @@ class Path;
 class SVGPathByteStream;
 class StyleRuleFontFace;
 
+enum CSSPropertyID : uint16_t;
+enum CSSValueID : uint16_t;
 enum class StyleColorOptions : uint8_t;
 
 namespace Style {
@@ -101,6 +102,10 @@ public:
 // style services the SVG DOM calls. Implemented in style/StyleSVGDOMServices.cpp, returned by DOMStyleLayer::svg().
 // The style-reading operations take the style of the renderer (RendererHandle::computedStyle()) or of the element
 // (Element::computedStyle()), as the call sites read it today, and are the getter and comparison they replace.
+// The computed-style getters below must not run callbacks or mutate/destroy the element, renderer or style.
+// The implementation keeps a CheckedRef on the style during every read; callers retain checked renderer handles.
+// Returned path byte streams borrow the style and are consumed synchronously under this same rule.
+// Operations taking Element& keep their original style/layout update behavior.
 class DOMSVGStyleLayer {
 public:
     virtual ~DOMSVGStyleLayer() = default;

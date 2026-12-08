@@ -144,25 +144,4 @@ void installSkiaPaintBackend()
 namespace {
 const bool didInstallSkiaPaintBackend = [] { installSkiaPaintBackend(); return true; }();
 }
-// Preserve ImageBuffer's limits and GraphicsContext's platform shadow convention in both adapters.
-bool SkiaPaintBackend::filterSizeNeedsClamping(const FloatSize& size) const
-{
-    return ImageBuffer::sizeNeedsClamping(size);
-}
-
-FloatSize SkiaPaintBackend::clampedFilterSize(const FloatSize& size) const
-{
-    return ImageBuffer::clampedSize(size);
-}
-
-FloatSize SkiaPaintBackend::filterShadowOffset(const GraphicsContext& context, const FloatSize& offset) const
-{
-    return context.platformShadowOffset(offset);
-}
-
-void SkiaPaintBackend::drawFilterImageBuffer(GraphicsContext& context, ImageBuffer& image, const FloatRect& destination) const
-{
-    context.drawImageBuffer(image, destination);
-}
-
 }
