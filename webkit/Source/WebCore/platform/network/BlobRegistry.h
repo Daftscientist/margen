@@ -47,6 +47,10 @@ struct PolicyContainer;
 
 WEBCORE_EXPORT CheckedRef<BlobRegistry> blobRegistry();
 
+// The platform provides the registry (PlatformStrategies registers the provider when it is installed); blobRegistry() does not know where it comes from.
+using BlobRegistryProvider = CheckedRef<BlobRegistry> (*)();
+WEBCORE_EXPORT void setBlobRegistryProvider(BlobRegistryProvider);
+
 // BlobRegistry is not thread-safe. It should only be called from main thread.
 class WEBCORE_EXPORT BlobRegistry : public CanMakeCheckedPtr<BlobRegistry> {
     WTF_MAKE_TZONE_ALLOCATED(BlobRegistry);

@@ -26,7 +26,6 @@
 #include "config.h"
 #include "BlobRegistry.h"
 
-#include "PlatformStrategies.h"
 #include <wtf/MainThread.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -34,10 +33,18 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(BlobRegistry);
 
+static BlobRegistryProvider s_blobRegistryProvider;
+
+void setBlobRegistryProvider(BlobRegistryProvider provider)
+{
+    s_blobRegistryProvider = provider;
+}
+
 CheckedRef<BlobRegistry> blobRegistry()
 {
     ASSERT(isMainThread());
-    return *platformStrategies()->blobRegistry();
+    RELEASE_ASSERT(s_blobRegistryProvider);
+    return s_blobRegistryProvider();
 }
 
 BlobRegistry::~BlobRegistry() = default;
