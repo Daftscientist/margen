@@ -137,8 +137,10 @@ int main()
     auto& render = RenderTheme::singleton();
     auto& paint = static_cast<ThemeAdwaita&>(Theme::singleton());
     auto original = paint.accentColor();
+    CHECK(lower.focusRingColor({ }) == Adwaita::focusColor(original));
     paint.setAccentColor(Color::blue);
     CHECK(lower.accentColor() == Color::blue);
+    CHECK(lower.focusRingColor({ }) == Adwaita::focusColor(Color::blue));
     CHECK(render.focusRingColor({ }) == Style::defaultStyleTheme().focusRingColor({ }));
     auto styleRecalcCount = document->styleRecalcCount();
     render.platformColorsDidChange();
