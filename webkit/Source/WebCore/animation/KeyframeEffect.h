@@ -127,13 +127,14 @@ public:
     void willChangeRenderer();
 
     Document* document() const final;
-    RenderElement* renderer() const final;
+    RenderElement* renderer() const;
     const Style::ComputedStyle& currentStyle() const LIFETIME_BOUND final;
     bool triggersStackingContext() const { return m_triggersStackingContext; }
     bool isRunningAccelerated() const;
     bool isAboutToRunAccelerated() const;
 
     std::optional<unsigned> transformFunctionListPrefix() const override;
+    std::optional<LayoutSize> referenceBoxSize() const final;
 
     void computeStyleOriginatedAnimationBlendingKeyframes(const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle, const Style::ResolutionContext&);
     const BlendingKeyframes& blendingKeyframes() const LIFETIME_BOUND { return m_blendingKeyframes; }

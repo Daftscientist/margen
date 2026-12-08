@@ -80,6 +80,7 @@
 #include "StyleSingleAnimationRange.h"
 #include "StyleTransformResolver.h"
 #include "StyleWillChange.h"
+#include "StyleableRenderAdapter.h"
 #include "StyledElement.h"
 #include "TimelineRangeOffset.h"
 #include "TimingFunction.h"
@@ -1908,8 +1909,17 @@ Document* KeyframeEffect::document() const
 RenderElement* KeyframeEffect::renderer() const
 {
     if (auto target = targetStyleable())
-        return target->renderer();
+        return StyleCompose::StyleableRenderAdapter::renderer(*target);
     return nullptr;
+}
+
+// G4 D8: the reference box Interpolation::Client consumers (transform blending) read, as the border box of the target's
+// renderer; no box is the empty size.
+std::optional<LayoutSize> KeyframeEffect::referenceBoxSize() const
+{
+    if (CheckedPtr renderBox = dynamicDowncast<RenderBox>(renderer()))
+        return renderBox->borderBoxSize();
+    return std::nullopt;
 }
 
 const Style::ComputedStyle& KeyframeEffect::currentStyle() const
@@ -2356,7 +2366,7 @@ void KeyframeEffect::computeAnimationIsAcceleratedAndAffectsAnchorGeometry()
             if (!target)
                 return false;
 
-            CheckedPtr<const RenderObject> targetRenderer = target->renderer();
+            CheckedPtr<const RenderObject> targetRenderer = StyleCompose::StyleableRenderAdapter::renderer(*target);
             if (!targetRenderer)
                 return false;
 

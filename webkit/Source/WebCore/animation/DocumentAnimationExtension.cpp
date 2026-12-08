@@ -21,10 +21,12 @@
 #include "RenderElement.h"
 #include "ScrollTimeline.h"
 #include "ShadowRoot.h"
+#include "StyleAnimationCoordinator.h"
 #include "StyleOriginatedAnimation.h"
 #include "StyleOriginatedTimelinesController.h"
 #include "Styleable.h"
 #include "StyleableInlines.h"
+#include "StyleableRenderAdapter.h"
 #include "WebAnimation.h"
 #include "WebAnimationUtilities.h"
 #include <wtf/NeverDestroyed.h>
@@ -298,7 +300,7 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
 
 void DocumentAnimationLayer::elementWasRemoved(Element& element)
 {
-    Styleable::fromElement(element).elementWasRemoved();
+    StyleCompose::StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
 }
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
@@ -353,8 +355,8 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 {
     if (CheckedPtr renderer = element.renderer()) {
         if (CheckedPtr backdrop = renderer->pseudoElementRenderer(PseudoElementType::Backdrop).get()) {
-            if (auto styleable = Styleable::fromRenderer(*backdrop))
-                styleable->cancelStyleOriginatedAnimations();
+            if (auto styleable = StyleCompose::StyleableRenderAdapter::fromRenderer(*backdrop))
+                StyleCompose::StyleAnimationCoordinator::cancelStyleOriginatedAnimations(*styleable);
         }
     }
 }
