@@ -161,3 +161,36 @@ release the existing line-layout algorithm through the typed layout family
 before clearLayoutBox(). Registry invalidation still precedes callbacks;
 renderer identity and abstract attachment teardown are preserved. No golden,
 feature, harness, tolerance or gate rule is changed.
+
+### Final verification (resumed 2026-12-08, merge 44156156 plus fix 5ff48f82)
+
+Second teardown correction. After merging origin/rust-workspace (G4 P6 and
+others; one Headers.cmake conflict, both sides kept) the G1 plumbing binary
+still aborted and the full tier lost 186 tests with 236 crashes. addr2line
+resolved it to RenderObjectLayoutAttachment::willDetach reached from
+RenderStageServices::detachRenderer: Layout::Box::~Box calls clearLayoutBox()
+while the renderer is already unregistered (detachRenderer invalidates lookup
+before its callbacks), so detachLayout was skipped, the registry kept the
+attachment and its CheckedPtr<Box> outlived the box. RenderObject::clearLayoutBox
+now always calls the attachment's idempotent willDetach itself (5ff48f82).
+
+Results on the merged head (logs build/a1-m3-*):
+- Six Margen targets plus g1/g3_an/g4_p3/g4_p4/g4_p6/g5 plumbing build clean
+  (a1-m2-build.log full rebuild; a1-m3-build.log incremental after the fix).
+- All six plumbing binaries exit 0 (G1, G3 AN, G4 P3/P4/P6, G5).
+- check-quick GREEN (480 golden, 484 current, 0 lost, 4 newly passing; F01-F28
+  PASS). check-full GREEN (14876 golden, 14982 current, 0 lost, 106 newly
+  passing; 0 crashes; F01-F29 PASS). Manifest deleted before the runs.
+- G1 gate report-only: page 0 (unchanged). G2 gate report-only: seams 37 -> 0,
+  plain 4.19 MB (improved by upstream, not attributed to A1). Layer includes:
+  242 lower-layer objects, 0 violations (before: 213 objects, 378 violations
+  on the older base).
+- A1-only per-TU scan unchanged: 59 -> 28 pairs (B 33 -> 28, L 25 -> 0).
+- scripts/g5-gate.sh --report-only exits 2 before and after: its tooling unit
+  and isolation self-tests are GREEN, but the ownership inventory rejects
+  unclassified files landed by other packages (RenderIntersectionObserver,
+  RenderViewTransition, ScrollSnapOffsetsInfo, rendering/editing ...). Not
+  A1-owned; owner is the G5 P0/R lead. Cargo is absent, so no native Cargo
+  build, test or isolation run was possible.
+- No plumbing check was added for the fix: margen_g1_plumbing already fails
+  observably (abort) without it, and the reftest tier covers the same path.
