@@ -10,6 +10,7 @@
 #include "DocumentInlines.h"
 #include "Element.h"
 #include "FontMetrics.h"
+#include "NodeInlines.h"
 #include "Path.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
