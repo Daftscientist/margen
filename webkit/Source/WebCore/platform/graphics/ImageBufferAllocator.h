@@ -33,6 +33,7 @@
 namespace WebCore {
 
 class FloatSize;
+class FloatRect;
 class ImageBuffer;
 class IntSize;
 class PixelBuffer;
@@ -42,6 +43,12 @@ class ImageBufferAllocator {
 public:
     WEBCORE_EXPORT ImageBufferAllocator();
     WEBCORE_EXPORT virtual ~ImageBufferAllocator();
+
+    // Filter image policy and drawing use the supplied paint adapter, so constructing a
+    // filter graph never resolves the process-wide backend or its fallback implementation.
+    virtual bool filterSizeNeedsClamping(const FloatSize&) const;
+    virtual FloatSize clampedFilterSize(const FloatSize&) const;
+    virtual void drawFilterImageBuffer(ImageBuffer& destination, ImageBuffer& source, const FloatRect&) const;
 
     virtual RefPtr<ImageBuffer> createImageBuffer(const FloatSize&, const DestinationColorSpace&, RenderingMode) const;
     WEBCORE_EXPORT virtual RefPtr<PixelBuffer> createPixelBuffer(const PixelBufferFormat&, const IntSize&) const;

@@ -4,6 +4,7 @@
 
 #include "ElementRendererUpdate.h"
 #include <wtf/Forward.h>
+#include <cstdint>
 
 namespace WebCore {
 
@@ -29,6 +30,17 @@ class ComputedStyle;
 // style() is the hottest accessor of the render tree) once RenderObject derives from this interface.
 class RendererHandle {
 public:
+    // CheckedPtr's inline protocol delegates to separate virtual hooks. Keep these names
+    // non-virtual: RenderObject's deletion checks must keep reading its counter directly,
+    // including after destruction; some renderer subclasses also implement client interfaces.
+    void incrementCheckedPtrCount() const { incrementRendererCheckedPtrCount(); }
+    void decrementCheckedPtrCount() const { decrementRendererCheckedPtrCount(); }
+    uint32_t checkedPtrCountWithoutThreadCheck() const { return rendererCheckedPtrCountWithoutThreadCheck(); }
+
+    virtual void incrementRendererCheckedPtrCount() const = 0;
+    virtual void decrementRendererCheckedPtrCount() const = 0;
+    virtual uint32_t rendererCheckedPtrCountWithoutThreadCheck() const = 0;
+
     virtual void repaint() const = 0;
     virtual void setNeedsLayout() = 0;
     virtual void setNeedsLayoutAndInvalidateLogicalWidths() = 0; // RenderObject::setNeedsLayoutAndInvalidateContentLogicalWidths()
