@@ -6,6 +6,8 @@
 #include <WebCore/DoublePoint.h>
 #include <WebCore/FloatPoint.h>
 #include <WebCore/FloatSize.h>
+#include <WebCore/IntPoint.h>
+#include <WebCore/IntSize.h>
 #include <WebCore/FrameIdentifier.h>
 #include <WebCore/LayoutRect.h>
 #include <WebCore/ScrollRectToVisibleOptions.h>
@@ -18,6 +20,7 @@
 
 namespace WebCore {
 
+class CachedImage;
 class Document;
 class DOMRect;
 class DOMRectList;
@@ -160,6 +163,32 @@ public:
     virtual FloatPoint absoluteToLocal(const Node&, const DoublePoint& absolutePoint, CoordinateTransforms) = 0;
     virtual FloatPoint localToAbsolute(const Node&, const FloatPoint& localPoint, CoordinateTransforms) = 0;
 
+    // P0b (H3), bodies of the HTMLImageElement, HTMLAreaElement, HTMLTableCellElement, HTMLElement and ImageDocument
+    // members that read the render tree. With no render layer: no box (nullopt), zero sizes, no cell, no view.
+    // HTMLImageElement::width/height: the content box of the element's RenderBox in CSS pixels
+    // (Style::adjustLayoutUnitForAbsoluteZoom of contentBoxRect, rounded); nullopt without a RenderBox.
+    virtual std::optional<IntSize> contentBoxSizeAdjustedForZoom(const Element&) = 0;
+    // HTMLImageElement::autoSizesLayoutWidth: RenderBox::contentBoxWidth(); nullopt without a RenderBox.
+    virtual std::optional<float> contentBoxWidth(const Element&) = 0;
+    // HTMLImageElement::naturalWidth/naturalHeight and ImageDocument::imageSize: CachedImage::imageSizeForRenderer
+    // (multiplier, used size) and unclampedImageSizeForRenderer (multiplier 1, intrinsic size, density) with the
+    // element's renderer (null without one). They take the image the caller holds; with no render layer the element has
+    // no renderer, which is what the null implementation passes.
+    virtual LayoutSize imageSizeForElement(const Element&, CachedImage&, float multiplier) = 0;
+    virtual LayoutSize unclampedIntrinsicImageSizeForElement(const Element&, CachedImage&, float density) = 0;
+    // HTMLAreaElement::computePath: the node's RenderElement::absoluteOutlineBounds().size() and style().usedZoom().
+    virtual LayoutSize absoluteOutlineSize(const Node&) = 0;
+    virtual float usedZoom(const Node&) = 0;
+    // HTMLTableCellElement::cellAbove: the element of RenderTable::cellAbove for the element's RenderTableCell;
+    // null if the element has no RenderTableCell or there is no cell above.
+    virtual Element* tableCellAbove(const Element&) = 0;
+    // HTMLElement::shouldExtendSelectionToTargetNode: whether both nodes share their nearest out-of-flow positioned
+    // ancestor (true if either has no renderer).
+    virtual bool haveSameOutOfFlowAncestor(const Node& anchor, const Node& target) = 0;
+    // ImageDocument: the document's view (LocalFrameViewBase::visibleSize, setScrollPosition); nullopt and no effect
+    // without a view.
+    virtual std::optional<IntSize> visibleViewSize(Document&) = 0;
+    virtual void setViewScrollPosition(Document&, const IntPoint&) = 0;
     // P0b (H1): the layout-dependent bodies of the input elements and text controls. Each is the code the DOM member ran
     // against its renderer, moved unchanged; the DOM member keeps its own guards, layout updates and DOM work around it.
     // Without a render layer there is no renderer: the null implementation answers as a node without one.

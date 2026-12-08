@@ -27,6 +27,9 @@
 
 #include "BrowsingContext.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentLayoutQueries.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "DOMTokenList.h"
 #include "DocumentEditing.h"
 #include "DocumentInteraction.h"
@@ -44,8 +47,9 @@
 #include "OriginAccessPatterns.h"
 #include "PrivateClickMeasurement.h"
 #include "RegistrableDomain.h"
-#include "RenderImage.h"
+#include "RendererHandle.h"
 #include "ResourceRequest.h"
+#include "ResourceResponse.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
 #include "StoredCredentialsPolicy.h"
@@ -148,12 +152,12 @@ static void appendServerMapMousePosition(StringBuilder& url, Event& event)
     if (!imageElement->isServerMap())
         return;
 
-    CheckedPtr renderer = dynamicDowncast<RenderImage>(imageElement->renderer());
-    if (!renderer)
+    auto* handle = imageElement->rendererHandle();
+    if (!handle || !handle->isImageRenderer())
         return;
 
     // FIXME: This should probably pass UseTransforms in the OptionSet<MapCoordinatesMode>.
-    auto absolutePosition = renderer->absoluteToLocal(FloatPoint(mouseEvent->pageX(), mouseEvent->pageY()));
+    auto absolutePosition = DOMLayerRegistry::render().layoutQueries(imageElement->document()).absoluteToLocal(*imageElement, FloatPoint(mouseEvent->pageX(), mouseEvent->pageY()), CoordinateTransforms::Ignore);
     url.append('?', std::lround(absolutePosition.x()), ',', std::lround(absolutePosition.y()));
 }
 

@@ -27,22 +27,22 @@
 
 #include "CachedImage.h"
 #include "ContainerNodeInlines.h"
+#include "DocumentLayoutQueries.h"
 #include "DocumentUIClient.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
 #include "EventListener.h"
 #include "EventNames.h"
-#include "FrameViewHost.h"
 #include "HTMLBodyElement.h"
 #include "HTMLHeadElement.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLNames.h"
 #include "LayoutSize.h"
-#include "LocalFrameViewBase.h"
 #include "LocalizedStrings.h"
 #include "MIMETypeRegistry.h"
 #include "MouseEvent.h"
 #include "RawDataDocumentParser.h"
-#include "RenderElement.h"
 #include "ResourceResponse.h"
 #include "Settings.h"
 #include "StyleEnvironment.h"
@@ -138,7 +138,7 @@ LayoutSize ImageDocument::imageSize()
     RefPtr cachedImage = imageElement->cachedImage();
     if (!cachedImage)
         return { };
-    return cachedImage->imageSizeForRenderer(protect(imageElement->renderer()).get(), boundHost() ? boundHost()->styleEnvironment().pageZoomFactor() : 1);
+    return DOMLayerRegistry::render().layoutQueries(*this).imageSizeForElement(*imageElement, *cachedImage, boundHost() ? boundHost()->styleEnvironment().pageZoomFactor() : 1);
 }
 
 void ImageDocument::updateDuringParsing()
@@ -183,7 +183,7 @@ void ImageDocument::finishedParsing()
         // Report the natural image size in the page title, regardless of zoom level.
         // At a zoom level of 1 the image is guaranteed to have an integer size.
         updateStyleIfNeeded();
-        IntSize size = flooredIntSize(cachedImage->imageSizeForRenderer(protect(imageElement->renderer()).get(), 1));
+        IntSize size = flooredIntSize(DOMLayerRegistry::render().layoutQueries(*this).imageSizeForElement(*imageElement, *cachedImage, 1));
         if (size.width()) {
             // Compute the title. We use the decoded filename of the resource, falling
             // back on the hostname if there is no path.
@@ -312,15 +312,16 @@ float ImageDocument::scale()
     if (!m_imageElement)
         return 1;
 
-    RefPtr view = frameView();
-    if (!view)
+    if (!frameView())
         return 1;
 
     LayoutSize imageSize = this->imageSize();
 
-    IntSize viewportSize = view->visibleSize();
-    float widthScale = viewportSize.width() / imageSize.width().toFloat();
-    float heightScale = viewportSize.height() / imageSize.height().toFloat();
+    auto viewportSize = DOMLayerRegistry::render().layoutQueries(*this).visibleViewSize(*this);
+    if (!viewportSize)
+        return 1;
+    float widthScale = viewportSize->width() / imageSize.width().toFloat();
+    float heightScale = viewportSize->height() / imageSize.height().toFloat();
 
     return std::min(widthScale, heightScale);
 }
@@ -366,13 +367,14 @@ bool ImageDocument::imageFitsInWindow()
     if (!m_imageElement)
         return true;
 
-    RefPtr view = frameView();
-    if (!view)
+    if (!frameView())
         return true;
 
     LayoutSize imageSize = this->imageSize();
-    IntSize viewportSize = view->visibleSize();
-    return imageSize.width() <= viewportSize.width() && imageSize.height() <= viewportSize.height();
+    auto viewportSize = DOMLayerRegistry::render().layoutQueries(*this).visibleViewSize(*this);
+    if (!viewportSize)
+        return true;
+    return imageSize.width() <= viewportSize->width() && imageSize.height() <= viewportSize->height();
 }
 
 void ImageDocument::didChangeViewSize()
@@ -427,17 +429,18 @@ void ImageDocument::imageClicked(int x, int y)
 
         updateLayout();
 
-        RefPtr view = frameView();
-        if (!view)
+        if (!frameView())
             return;
 
         float scale = this->scale();
 
-        auto viewportSize = view->visibleSize();
-        int scrollX = truncateFloatToInt32(x / scale - viewportSize.width() / 2.0f);
-        int scrollY = truncateFloatToInt32(y / scale - viewportSize.height() / 2.0f);
+        auto viewportSize = DOMLayerRegistry::render().layoutQueries(*this).visibleViewSize(*this);
+        if (!viewportSize)
+            return;
+        int scrollX = truncateFloatToInt32(x / scale - viewportSize->width() / 2.0f);
+        int scrollY = truncateFloatToInt32(y / scale - viewportSize->height() / 2.0f);
 
-        view->setScrollPosition(IntPoint(scrollX, scrollY));
+        DOMLayerRegistry::render().layoutQueries(*this).setViewScrollPosition(*this, IntPoint(scrollX, scrollY));
     }
 }
 

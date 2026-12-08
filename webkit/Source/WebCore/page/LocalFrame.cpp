@@ -1317,7 +1317,7 @@ static inline NodeQualifier ancestorRespondingToClickEventsNodeQualifier(Securit
                 if (nodeBounds) {
                     // This is a check to see whether this node is an area element. The only way this can happen is if this is the first check.
                     if (node == hitTestResult.innerNode() && node != hitTestResult.innerNonSharedNode() && is<HTMLAreaElement>(*node))
-                        *nodeBounds = snappedIntRect(downcast<HTMLAreaElement>(*node).computeRect(hitTestResult.innerNonSharedNode()->renderer()));
+                        *nodeBounds = snappedIntRect(downcast<HTMLAreaElement>(*node).computeRect(hitTestResult.innerNonSharedNode()));
                     else if (node && node->renderer())
                         *nodeBounds = node->renderer()->absoluteBoundingBoxRect(true);
                 }

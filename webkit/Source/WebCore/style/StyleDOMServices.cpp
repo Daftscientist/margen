@@ -447,6 +447,11 @@ bool StyleDOMServices::isWidthPercent(const Style::ComputedStyle& style) const
     return style.width().isPercent();
 }
 
+bool StyleDOMServices::hasContentData(const Style::ComputedStyle& style) const
+{
+    return style.content().isData();
+}
+
 const FontCascade& StyleDOMServices::fontCascade(const Style::ComputedStyle& style) const
 {
     return style.fontCascade();

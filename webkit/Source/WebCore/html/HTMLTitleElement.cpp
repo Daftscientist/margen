@@ -23,16 +23,15 @@
 #include "config.h"
 #include "HTMLTitleElement.h"
 
+#include "ComputedStyleFacts.h"
 #include "Document.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "ElementInlines.h"
 #include "HTMLNames.h"
-#include "NodeRenderStyle.h"
-#include "RenderElement.h"
-#include "ResolvedStyle.h"
-#include "StyleComputedStyle.h"
-#include "StyleResolver.h"
 #include "Text.h"
 #include "TextNodeTraversal.h"
+#include "WritingMode.h"
 #include <wtf/Ref.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringBuilder.h>
@@ -101,8 +100,8 @@ StringWithDirection HTMLTitleElement::computedTextWithDirection()
     if (!firstChild())
         return { };
     auto direction = TextDirection::LTR;
-    if (CheckedPtr computedStyle = this->computedStyle())
-        direction = computedStyle->writingMode().computedTextDirection();
+    if (const auto* computedStyle = this->computedStyle())
+        direction = DOMLayerRegistry::style().facts().writingMode(*computedStyle).computedTextDirection();
     return { text(), direction };
 }
 

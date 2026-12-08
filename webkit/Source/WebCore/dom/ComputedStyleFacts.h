@@ -74,6 +74,8 @@ public:
     virtual bool isOverflowVisible(const Style::ComputedStyle&) const = 0;
     virtual bool isWidthAuto(const Style::ComputedStyle&) const = 0;                 // width().isAuto()
     virtual bool isWidthPercent(const Style::ComputedStyle&) const = 0;              // width().isPercent()
+    // P0b (H3): HTMLImageElement::isReplaced reads content().isData().
+    virtual bool hasContentData(const Style::ComputedStyle&) const = 0;              // content().isData()
 
     // P0b (H1): logicalWidth().tryFixed() resolved against usedZoomForLength() (SearchInputType::decorationWidth: the width of a
     // search field's decoration buttons); nullopt when the logical width is not a fixed length.
