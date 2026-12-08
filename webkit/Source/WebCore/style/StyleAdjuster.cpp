@@ -47,10 +47,6 @@
 #include "HTMLTextAreaElement.h"
 #include "NodeName.h"
 #include "PathOperation.h"
-#include "PlatformRenderTheme.h"
-#include "RenderBox.h"
-#include "RenderTheme.h"
-#include "RenderView.h"
 #include "SVGElement.h"
 #include "SVGGraphicsElement.h"
 #include "SVGNames.h"
@@ -64,8 +60,10 @@
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleFontSizeFunctions.h"
+#include "StyleResolver.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleSelfAlignmentData.h"
+#include "StyleTheme.h"
 #include "StyleTextDecorationLine.h"
 #include "StyleUpdate.h"
 #include "Styleable.h"
@@ -544,8 +542,10 @@ void Adjuster::adjust(Style::ComputedStyle& style) const
         // of the value of the position property, with one exception: as for boxes in CSS 2.1, outer ‘svg’ elements
         // must be positioned for z-index to apply to them.
         if (element && element->document().settings().layerBasedSVGEngineEnabled()) {
-            if (auto* svgElement = dynamicDowncast<SVGElement>(*element); svgElement && svgElement->isOutermostSVGSVGElement())
-                return element->renderer() && element->renderer()->style().position() == PositionType::Static;
+            if (auto* svgElement = dynamicDowncast<SVGElement>(*element); svgElement && svgElement->isOutermostSVGSVGElement()) {
+                auto renderFacts = resolverRenderServices().elementFacts(*element);
+                return renderFacts.currentStyle && renderFacts.currentStyle->position() == PositionType::Static;
+            }
 
             return false;
         }
@@ -932,7 +932,7 @@ void Adjuster::adjustThemeStyle(Style::ComputedStyle& style, const Style::Comput
     auto isOldHeightAuto = style.height().isAuto();
     auto isOldMinHeightAuto = style.minHeight().isAuto();
 
-    RenderTheme::singleton().adjustStyle(style, parentStyle, m_element.get());
+    defaultStyleTheme().adjustStyle(style, parentStyle, m_element.get());
 
     if (style.usedAppearance() == StyleAppearance::None || style.usedAppearance() == StyleAppearance::Base)
         return;
@@ -1097,13 +1097,14 @@ void Adjuster::adjustForSiteSpecificQuirks(Style::ComputedStyle& style) const
 
 #if PLATFORM(IOS_FAMILY)
     if (documentQuirks.needsClaudeSidebarViewportUnitQuirk(protect(*m_element), style))
-        style.setHeight(PreferredSize::Fixed { m_document->renderView()->sizeForCSSDynamicViewportUnits().height() });
+        style.setHeight(PreferredSize::Fixed { resolverRenderServices().viewportInputs(m_document).dynamicViewportSize->height() });
 
     if (documentQuirks.needsAmazonDesignMenuViewportUnitQuirk(style, m_parentStyle)) {
         if (auto fixedHeight = style.height().tryFixed()) {
             auto resolvedHeight = fixedHeight->resolveZoom(ZoomFactor::none());
-            auto defaultViewportHeight = m_document->renderView()->sizeForCSSDefaultViewportUnits().height();
-            auto dynamicViewportHeight = m_document->renderView()->sizeForCSSDynamicViewportUnits().height();
+            auto viewport = resolverRenderServices().viewportInputs(m_document);
+            auto defaultViewportHeight = viewport.defaultViewportSize->height();
+            auto dynamicViewportHeight = viewport.dynamicViewportSize->height();
             style.setHeight(PreferredSize::Fixed { resolvedHeight - (defaultViewportHeight - dynamicViewportHeight) });
         }
     }
@@ -1167,14 +1168,12 @@ void Adjuster::adjustColumnStylesForPaginationMode(Style::ComputedStyle& style, 
     }
 }
 
-void Adjuster::propagateToDocumentElementAndInitialContainingBlock(Update& update, const Document& document)
+RootPropagationChanges Adjuster::computeRootPropagation(const RootPropagationInputs& inputs)
 {
-    RefPtr body = document.body();
-    auto* bodyStyle = body ? update.elementStyle(*body) : nullptr;
-    auto* documentElementStyle = update.elementStyle(*document.documentElement());
+    RootPropagationChanges changes;
 
-    if (!documentElementStyle)
-        return;
+    auto* bodyStyle = inputs.bodyStyle;
+    auto* documentElementStyle = &inputs.documentElementStyle;
 
     // https://drafts.csswg.org/css-contain-2/#contain-property
     // "Additionally, when any containments are active on either the HTML html or body elements, propagation of
@@ -1202,26 +1201,20 @@ void Adjuster::propagateToDocumentElementAndInitialContainingBlock(Update& updat
     }();
 
     // https://drafts.csswg.org/css-writing-modes-3/#icb
-    WritingMode viewWritingMode = document.renderView()->writingMode();
+    WritingMode viewWritingMode = inputs.initialContainingBlockWritingMode;
     if (writingMode != viewWritingMode.computedWritingMode() || direction != viewWritingMode.computedTextDirection()) {
-        auto newRootStyle = Style::ComputedStyle::clonePtr(document.renderView()->style());
+        auto newRootStyle = Style::ComputedStyle::clonePtr(inputs.initialContainingBlockStyle);
         newRootStyle->setWritingMode(writingMode);
         newRootStyle->setDirection(direction);
-        adjustColumnStylesForPaginationMode(*newRootStyle, document.styleEnvironment()->viewPagination().mode);
-        update.addInitialContainingBlockUpdate(WTF::move(newRootStyle));
+        adjustColumnStylesForPaginationMode(*newRootStyle, inputs.paginationMode);
+        changes.initialContainingBlockUpdate = WTF::move(newRootStyle);
     }
 
     // https://drafts.csswg.org/css-writing-modes-3/#principal-flow
-    if (writingMode != documentElementStyle->writingMode().computedWritingMode() || direction != documentElementStyle->writingMode().computedTextDirection()) {
-        auto* documentElementUpdate = update.elementUpdate(*document.documentElement());
-        if (!documentElementUpdate) {
-            update.addElement(protect(*document.documentElement()), nullptr, { Style::ComputedStyle::clonePtr(*documentElementStyle) });
-            documentElementUpdate = update.elementUpdate(*document.documentElement());
-        }
-        documentElementUpdate->style->setWritingMode(writingMode);
-        documentElementUpdate->style->setDirection(direction);
-        documentElementUpdate->changes.add(Change::Inherited);
-    }
+    if (writingMode != documentElementStyle->writingMode().computedWritingMode() || direction != documentElementStyle->writingMode().computedTextDirection())
+        changes.documentElement = DocumentElementWritingModeChange { writingMode, direction };
+
+    return changes;
 }
 
 std::unique_ptr<Style::ComputedStyle> Adjuster::restoreUsedDocumentElementStyleToComputed(const Style::ComputedStyle& style)

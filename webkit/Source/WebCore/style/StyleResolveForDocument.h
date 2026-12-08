@@ -34,6 +34,13 @@ namespace Style {
 
 class ComputedStyle;
 
+// Lower (G4 P1): the style of the initial containing block / document box, computed from the document, its settings
+// and its style environment alone. It never touches a render view: applying it (including the multi-column flow's
+// column progression for a paginated view) is the compose side's action.
+ComputedStyle resolveDocumentStyle(const Document&);
+
+// Upper compatibility entry (T-P1-document), defined in stylecompose/StyleResolverInputsAdapter.cpp: the same style,
+// followed by the renderer application that used to sit in the middle of it. Requires a living render tree.
 ComputedStyle resolveForDocument(const Document&);
 
 } // namespace Style
