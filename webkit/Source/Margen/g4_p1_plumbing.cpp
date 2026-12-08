@@ -281,31 +281,34 @@ void checkPropagationSwitch(Margen::Engine& engine)
 
 void checkFontCascadeAction(Margen::Engine& engine)
 {
-    auto loaded = load(engine, "g4-p1-fonts", "<!doctype html><html><body style='margin:0'><div id=box>x</div></body></html>");
-    auto& document = *loaded.document;
-    CHECK(document.fontSelector());
-    // The render view style's font cascade starts bound to the document's selector.
-    CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
-    auto unbind = [&] {
-        // Make the cascade stale: only a font-cascade refresh against the document's selector can rebind it.
+    // Each case runs on a fresh page and observes the render view's cascade before any layout can restyle the root.
+    auto stale = [&](Loaded& loaded) {
+        auto& document = *loaded.document;
+        CHECK(document.fontSelector());
+        // The render view style's font cascade starts bound to the document's selector.
+        CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
+        // Make it stale: only a font-cascade refresh against the document's selector can rebind it.
         document.renderView()->style().fontCascade().update(nullptr);
         CHECK(document.renderView()->style().fontCascade().fontSelector() != document.fontSelector());
     };
-    auto appendAuthorSheet = [&](const char* html) {
+    auto appendAuthorSheet = [&](Document& document, const char* html) {
         RefPtr body = document.body();
         CHECK(!body->setInnerHTML(WTF::String::fromUTF8(html)).hasException());
         document.updateStyleIfNeeded();
     };
+    const char* page = "<!doctype html><html><body style='margin:0'><div id=box>x</div></body></html>";
 
-    // Negative control: with the action suppressed the stale cascade stays stale, so the observation below can only
-    // come from the live refresh. The request still goes through the services, once per append.
+    // Negative control: with the action suppressed the stale cascade stays stale, so the observation in the next two
+    // cases can only come from the live refresh. The request still goes through the services, once per append.
     {
+        auto loaded = load(engine, "g4-p1-fonts-suppressed", page);
+        auto& document = *loaded.document;
+        stale(loaded);
         ScopedDecorator scoped;
         auto& decorator = scoped.get();
         decorator.suppressFontCascadeUpdate = true;
-        unbind();
         unsigned before = decorator.fontCascadeCalls;
-        appendAuthorSheet("<style>#box { width:33px }</style><div id=box>x</div>");
+        appendAuthorSheet(document, "<style>#box { width:33px }</style><div id=box>x</div>");
         CHECK(decorator.fontCascadeCalls > before);
         CHECK(document.renderView()->style().fontCascade().fontSelector() != document.fontSelector());
         document.updateLayout();
@@ -314,19 +317,25 @@ void checkFontCascadeAction(Margen::Engine& engine)
     }
     // Pass-through decorator: the request reaches the live action, which rebinds the render view's cascade.
     {
+        auto loaded = load(engine, "g4-p1-fonts-decorated", page);
+        auto& document = *loaded.document;
+        stale(loaded);
         ScopedDecorator scoped;
         auto& decorator = scoped.get();
-        unbind();
         unsigned before = decorator.fontCascadeCalls;
-        appendAuthorSheet("<style>#box { width:34px }</style><div id=box>x</div>");
+        appendAuthorSheet(document, "<style>#box { width:34px }</style><div id=box>x</div>");
         CHECK(decorator.fontCascadeCalls > before);
         CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
     }
     // Live services alone: the same stale state is repaired by the integrated action.
-    unbind();
-    appendAuthorSheet("<style>#box { width:35px }</style><div id=box>x</div>");
-    CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
-    document.updateLayout();
+    {
+        auto loaded = load(engine, "g4-p1-fonts-live", page);
+        auto& document = *loaded.document;
+        stale(loaded);
+        appendAuthorSheet(document, "<style>#box { width:35px }</style><div id=box>x</div>");
+        CHECK(document.renderView()->style().fontCascade().fontSelector() == document.fontSelector());
+        document.updateLayout();
+    }
     std::puts("G4 P1 render view font action: GREEN (stale render view cascade repaired only by the live action)");
 }
 
