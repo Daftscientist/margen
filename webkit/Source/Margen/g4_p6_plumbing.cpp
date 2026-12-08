@@ -85,9 +85,9 @@ public:
 #endif
     float platformFocusRingWidth() const override { ++focusRingWidthCalls; return stubFocusRingWidth; }
     int minimumMenuListSize(const ComputedStyle&) const override { return 0; }
-    String extraDefaultStyleSheet() const override { return { }; }
+    WTF::String extraDefaultStyleSheet() const override { return { }; }
 #if ENABLE(ATTACHMENT_ELEMENT)
-    String attachmentStyleSheet() const override { return { }; }
+    WTF::String attachmentStyleSheet() const override { return { }; }
 #endif
     void adjustStyle(ComputedStyle&, const ComputedStyle&, const WebCore::Element*) override { }
     bool hasAppearanceForElementTypeFromUAStyle(const WebCore::Element&) const override { return false; }
@@ -126,9 +126,9 @@ public:
 #endif
     float platformFocusRingWidth() const override { RELEASE_ASSERT_NOT_REACHED(); }
     int minimumMenuListSize(const ComputedStyle&) const override { RELEASE_ASSERT_NOT_REACHED(); }
-    String extraDefaultStyleSheet() const override { RELEASE_ASSERT_NOT_REACHED(); }
+    WTF::String extraDefaultStyleSheet() const override { RELEASE_ASSERT_NOT_REACHED(); }
 #if ENABLE(ATTACHMENT_ELEMENT)
-    String attachmentStyleSheet() const override { RELEASE_ASSERT_NOT_REACHED(); }
+    WTF::String attachmentStyleSheet() const override { RELEASE_ASSERT_NOT_REACHED(); }
 #endif
     void adjustStyle(ComputedStyle&, const ComputedStyle&, const WebCore::Element*) override { RELEASE_ASSERT_NOT_REACHED(); }
     bool hasAppearanceForElementTypeFromUAStyle(const WebCore::Element&) const override { RELEASE_ASSERT_NOT_REACHED(); }
