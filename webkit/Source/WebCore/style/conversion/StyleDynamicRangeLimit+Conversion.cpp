@@ -39,6 +39,8 @@
 namespace WebCore {
 namespace Style {
 
+using namespace CSS::Literals;
+
 // Resolves a `dynamic-range-limit-mix` function value for the `dynamic-range-limit` property.
 static DynamicRangeLimit resolve(DynamicRangeLimitMixFunction&& mix)
 {
@@ -55,8 +57,6 @@ static DynamicRangeLimit resolve(DynamicRangeLimitMixFunction&& mix)
         return DynamicRangeLimit(CSS::Keyword::NoLimit { });
     return DynamicRangeLimit(WTF::move(mix));
 }
-
-using namespace CSS::Literals;
 
 // MARK: - Conversion
 

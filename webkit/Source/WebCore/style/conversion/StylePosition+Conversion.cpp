@@ -23,6 +23,10 @@
  */
 
 #include "config.h"
+#include "StyleBuilderChecking.h"
+#include "StyleBuilderState.h"
+#include "StyleComputedStyle+GettersInlines.h"
+#include "StyleComputedStyle.h"
 #include "StylePosition.h"
 
 #include "CSSPositionValue.h"
@@ -172,6 +176,30 @@ static auto resolve(const CSS::FourComponentPositionVertical& value, const Build
             return resolveKeyword(keyword, state, get<1>(value.offset));
         }
     );
+}
+
+auto CSSValueConversion<Position>::operator()(BuilderState& state, const CSSValue& value) -> Position
+{
+    RefPtr positionValue = requiredDowncast<CSSPositionValue>(state, value);
+    if (!positionValue)
+        return { 0_css_px, 0_css_px };
+    return toStyle(positionValue->position(), state);
+}
+
+auto CSSValueConversion<PositionX>::operator()(BuilderState& state, const CSSValue& value) -> PositionX
+{
+    RefPtr positionXValue = requiredDowncast<CSSPositionXValue>(state, value);
+    if (!positionXValue)
+        return 0_css_px;
+    return toStyle(positionXValue->position(), state);
+}
+
+auto CSSValueConversion<PositionY>::operator()(BuilderState& state, const CSSValue& value) -> PositionY
+{
+    RefPtr positionYValue = requiredDowncast<CSSPositionYValue>(state, value);
+    if (!positionYValue)
+        return 0_css_px;
+    return toStyle(positionYValue->position(), state);
 }
 
 // MARK: - Conversion

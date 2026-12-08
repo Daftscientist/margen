@@ -1,12 +1,23 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 //
-// C ABI over WebKit's CSS tokenizer. Tokens are copied out into plain data, so nothing WebKit-typed
-// crosses the boundary and the Rust side never sees engine object lifetimes.
+// C ABI over WebKit's CSS tokenizer, parser and serializer. Tokens, rules and text are copied out into plain data,
+// so nothing WebKit-typed crosses the boundary and the Rust side never sees engine object lifetimes.
 #include "config.h"
+#include "CSSParser.h"
+#include "CSSParserContext.h"
 #include "CSSParserToken.h"
 #include "CSSParserTokenRange.h"
+#include "CSSPropertyNames.h"
+#include "CSSSelectorList.h"
+#include "CSSSelectorParser.h"
+#include "CSSSerializationContext.h"
 #include "CSSTokenizer.h"
+#include "FontFormatSupport.h"
+#include "MutableStyleProperties.h"
+#include "StyleProperties.h"
+#include "StyleRule.h"
+#include "StyleSheetContents.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -110,4 +121,158 @@ void margen_css_tokens_free(MargenCssTokens* list)
     delete list;
 }
 
+
+// MARK: - Parsing and serialization (G2 Z: the css model standing alone)
+
+namespace {
+
+char* copyOut(const String& string, size_t* length)
+{
+    auto utf8 = string.utf8();
+    auto* out = static_cast<char*>(malloc(utf8.length() + 1));
+    memcpy(out, utf8.data(), utf8.length());
+    out[utf8.length()] = 0;
+    if (length)
+        *length = utf8.length();
+    return out;
+}
+
+String fromUTF8(const char* utf8, size_t len)
+{
+    return String::fromUTF8(std::span<const char8_t> { reinterpret_cast<const char8_t*>(utf8), len });
+}
+
+} // namespace
+
+struct MargenCssRule {
+    uint32_t type; // WebCore::StyleRuleType
+    std::string selector;
+    std::string declarations;
+};
+
+struct MargenCssRules {
+    std::vector<MargenCssRule> rules;
+};
+
+void margen_css_string_free(char* string)
+{
+    free(string);
+}
+
+// Parse `value` as the value of `property` and return its serialization, or null when it does not parse.
+char* margen_css_parse_value(const char* property, size_t property_len, const char* value, size_t value_len, size_t* out_len)
+{
+    using namespace WebCore;
+    auto id = findCSSProperty(property, static_cast<unsigned>(property_len));
+    if (id == CSSPropertyInvalid)
+        return nullptr;
+    auto properties = MutableStyleProperties::create();
+    CSSParserContext context { HTMLStandardMode };
+    if (CSSParser::parseValue(properties.get(), id, fromUTF8(value, value_len), IsImportant::No, context) == CSSParser::ParseResult::Error)
+        return nullptr;
+    return copyOut(properties->getPropertyValue(id), out_len);
+}
+
+// Parse a declaration list and return it serialized (`color: red; margin: 0px;`), or null when nothing parsed.
+char* margen_css_parse_declarations(const char* css, size_t len, size_t* out_len)
+{
+    using namespace WebCore;
+    auto properties = MutableStyleProperties::create();
+    CSSParserContext context { HTMLStandardMode };
+    if (!CSSParser::parseDeclarationList(properties.get(), fromUTF8(css, len), context))
+        return nullptr;
+    return copyOut(properties->asText(CSS::defaultSerializationContext()), out_len);
+}
+
+// Parse a selector list and return its serialization (`a > b, c`), or null when it is invalid.
+char* margen_css_parse_selector_list(const char* css, size_t len, size_t* out_len)
+{
+    using namespace WebCore;
+    CSSParserContext context { HTMLStandardMode };
+    auto list = CSSSelectorParser::parseSelectorList(fromUTF8(css, len), context);
+    if (!list)
+        return nullptr;
+    return copyOut(list->selectorsText(), out_len);
+}
+
+// Parse a style sheet and describe its top-level rules.
+MargenCssRules* margen_css_parse_stylesheet(const char* css, size_t len)
+{
+    using namespace WebCore;
+    auto* out = new MargenCssRules;
+    auto sheet = StyleSheetContents::create(CSSParserContext { HTMLStandardMode });
+    sheet->parseString(fromUTF8(css, len));
+    for (auto& rule : sheet->childRules()) {
+        MargenCssRule entry;
+        entry.type = static_cast<uint32_t>(rule->type());
+        if (RefPtr styleRule = dynamicDowncast<StyleRule>(rule.get())) {
+            entry.selector = styleRule->selectorList().selectorsText().utf8().toStdString();
+            entry.declarations = styleRule->properties().asText(CSS::defaultSerializationContext()).utf8().toStdString();
+        }
+        out->rules.push_back(std::move(entry));
+    }
+    return out;
+}
+
+size_t margen_css_rules_len(const MargenCssRules* rules)
+{
+    return rules ? rules->rules.size() : 0;
+}
+
+uint32_t margen_css_rules_type(const MargenCssRules* rules, size_t index)
+{
+    return rules && index < rules->rules.size() ? rules->rules[index].type : 0;
+}
+
+const char* margen_css_rules_selector(const MargenCssRules* rules, size_t index, size_t* len)
+{
+    if (!rules || index >= rules->rules.size()) {
+        *len = 0;
+        return nullptr;
+    }
+    *len = rules->rules[index].selector.size();
+    return rules->rules[index].selector.data();
+}
+
+const char* margen_css_rules_declarations(const MargenCssRules* rules, size_t index, size_t* len)
+{
+    if (!rules || index >= rules->rules.size()) {
+        *len = 0;
+        return nullptr;
+    }
+    *len = rules->rules[index].declarations.size();
+    return rules->rules[index].declarations.data();
+}
+
+void margen_css_rules_free(MargenCssRules* rules)
+{
+    delete rules;
+}
+
 } // extern "C"
+
+// MARK: - Platform queries the parser makes (outside the extern "C" block: C++ linkage, as declared in FontFormatSupport.h)
+
+// CSS @supports font-format() / font-tech(): the engine asks its font backend (FontCustomPlatformData). A standalone parser has no font backend and
+// answers with the formats WebKit's Skia port loads (platform/graphics/skia/FontCustomPlatformDataSkia.cpp).
+namespace WebCore {
+
+bool supportsFontFormat(const String& format)
+{
+    return equalLettersIgnoringASCIICase(format, "truetype"_s)
+        || equalLettersIgnoringASCIICase(format, "opentype"_s)
+        || equalLettersIgnoringASCIICase(format, "woff2"_s)
+        || equalLettersIgnoringASCIICase(format, "woff2-variations"_s)
+        || equalLettersIgnoringASCIICase(format, "woff-variations"_s)
+        || equalLettersIgnoringASCIICase(format, "truetype-variations"_s)
+        || equalLettersIgnoringASCIICase(format, "opentype-variations"_s)
+        || equalLettersIgnoringASCIICase(format, "woff"_s)
+        || equalLettersIgnoringASCIICase(format, "svg"_s);
+}
+
+bool supportsFontTechnology(const FontTechnology&)
+{
+    return true;
+}
+
+} // namespace WebCore

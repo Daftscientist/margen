@@ -1,0 +1,107 @@
+/*
+ * Copyright (C) 2013 Google Inc. All rights reserved.
+ * Copyright (C) 2026 Samuel Weinig <sam@webkit.org>
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are
+ * met:
+ *
+ *     * Redistributions of source code must retain the above copyright
+ * notice, this list of conditions and the following disclaimer.
+ *     * Redistributions in binary form must reproduce the above
+ * copyright notice, this list of conditions and the following disclaimer
+ * in the documentation and/or other materials provided with the
+ * distribution.
+ *     * Neither the name of Google Inc. nor the names of its
+ * contributors may be used to endorse or promote products derived from
+ * this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+ * A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+ * OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+ * THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+#pragma once
+
+#include <WebCore/CSSPrimitiveNumericRange.h>
+#include <WebCore/CSSPropertyNames.h>
+#include <WebCore/CSSResolutionContext.h>
+#include <optional>
+#include <wtf/Assertions.h>
+#include <wtf/CheckedPtr.h>
+#include <wtf/RefPtr.h>
+
+namespace WebCore {
+
+class FloatSize;
+
+class CSSToLengthConversionData {
+public:
+    CSSToLengthConversionData();
+    CSSToLengthConversionData(const CSSToLengthConversionData&);
+    CSSToLengthConversionData(CSSToLengthConversionData&&);
+
+    explicit CSSToLengthConversionData(const CSSResolutionContext&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
+    CSSToLengthConversionData(const CSSResolutionContext&, Ref<const RefCountedCSSResolutionContext>&&, std::optional<float> zoom = std::nullopt, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default);
+
+    WEBCORE_EXPORT ~CSSToLengthConversionData();
+
+    float NODELETE zoom() const;
+    CSS::RangeZoomOptions rangeZoomOption() const { return m_rangeZoomOption; }
+    bool computingFontSize() const { return m_propertyToCompute == CSSPropertyFontSize; }
+    bool computingLineHeight() const { return m_propertyToCompute == CSSPropertyLineHeight; }
+    CSSPropertyID propertyToCompute() const { return m_propertyToCompute.value_or(CSSPropertyInvalid); }
+    bool NODELETE evaluationTimeZoomEnabled() const;
+
+    FloatSize defaultViewportFactor() const;
+    FloatSize smallViewportFactor() const;
+    FloatSize largeViewportFactor() const;
+    FloatSize dynamicViewportFactor() const;
+
+    CSSToLengthConversionData copyForFontSize() const
+    {
+        CSSToLengthConversionData copy(*this);
+        copy.m_zoom = 1.f;
+        copy.m_propertyToCompute = CSSPropertyFontSize;
+        return copy;
+    };
+
+    CSSToLengthConversionData copyWithAdjustedZoom(float zoom, CSS::RangeZoomOptions rangeZoomOption = CSS::RangeZoomOptions::Default) const
+    {
+        CSSToLengthConversionData copy(*this);
+        copy.m_zoom = zoom;
+        copy.m_rangeZoomOption = rangeZoomOption;
+        return copy;
+    }
+
+    CSSToLengthConversionData copyForLineHeight(float zoom) const
+    {
+        CSSToLengthConversionData copy(*this);
+        copy.m_zoom = zoom;
+        copy.m_propertyToCompute = CSSPropertyLineHeight;
+        copy.m_rangeZoomOption = CSS::RangeZoomOptions::Unzoomed;
+        return copy;
+    }
+
+    void NODELETE setUsesContainerUnits() const;
+
+    const CSSResolutionContext* context() const { return m_context.get(); }
+
+private:
+    // Clear the checked view before the last owning reference is released.
+    RefPtr<const RefCountedCSSResolutionContext> m_owner;
+    CheckedPtr<const CSSResolutionContext> m_context;
+    std::optional<float> m_zoom;
+    std::optional<CSSPropertyID> m_propertyToCompute;
+    CSS::RangeZoomOptions m_rangeZoomOption { CSS::RangeZoomOptions::Default };
+};
+
+} // namespace WebCore

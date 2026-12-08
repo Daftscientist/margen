@@ -335,6 +335,7 @@ style/values/display/StyleOrder.h
 style/values/easing/StyleCubicBezierEasingFunction.cpp
 style/conversion/StyleCubicBezierEasingFunction+Conversion.cpp
 style/values/easing/StyleEasingFunction.cpp
+style/conversion/StyleEasingFunction+Conversion.cpp
 style/values/easing/StyleEasingFunction.h
 style/values/easing/StyleLinearEasingFunction.cpp
 style/conversion/StyleLinearEasingFunction+Conversion.cpp

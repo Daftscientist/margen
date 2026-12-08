@@ -32,6 +32,7 @@
 #include "FilterOperation.h"
 #include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleForVisitedLink.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 

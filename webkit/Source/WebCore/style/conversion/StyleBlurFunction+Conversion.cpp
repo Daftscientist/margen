@@ -29,6 +29,7 @@
 #include "CSSFilterFunctionDescriptor.h"
 #include "FEGaussianBlur.h"
 #include "FilterOperation.h"
+#include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyleBase+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"

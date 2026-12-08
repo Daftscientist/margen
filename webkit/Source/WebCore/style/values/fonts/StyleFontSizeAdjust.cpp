@@ -38,40 +38,6 @@
 namespace WebCore {
 namespace Style {
 
-static constexpr auto defaultMetric = FontSizeAdjust::Metric::ExHeight;
-
-std::optional<float> FontSizeAdjust::resolvedMetricValue(const Style::ComputedStyle& style) const
-{
-    if (m_platform.shouldResolveFromFont())
-        return m_platform.resolve(style.computedFontSize(), style.metricsOfPrimaryFont());
-    return m_platform.value;
-}
-
-// MARK: - Serialization
-
-void Serialize<FontSizeAdjust>::operator()(StringBuilder& builder, const CSS::SerializationContext& context, const Style::ComputedStyle& style, const FontSizeAdjust& value)
-{
-    if (value.isNone()) {
-        serializationForCSS(builder, context, style, CSS::Keyword::None { });
-        return;
-    }
-
-    auto metric = value.metric();
-    auto metricValue = value.resolvedMetricValue(style);
-
-    if (!metricValue) {
-        serializationForCSS(builder, context, style, CSS::Keyword::None { });
-        return;
-    }
-
-    if (metric == defaultMetric) {
-        serializationForCSS(builder, context, style, FontSizeAdjust::Number { *metricValue });
-        return;
-    }
-
-    serializationForCSS(builder, context, style, SpaceSeparatedTuple { metric, FontSizeAdjust::Number { *metricValue } });
-}
-
 // MARK: Blending
 
 auto Blending<FontSizeAdjust>::canBlend(const FontSizeAdjust& a, const FontSizeAdjust& b) -> bool

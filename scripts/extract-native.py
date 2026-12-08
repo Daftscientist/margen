@@ -122,6 +122,18 @@ def main():
                     same = [c for c in by_base.get(base, []) if os.path.getsize(c) == os.path.getsize(path) and sha(c) == sha(path)]
                 if not same:
                     # generated header that happens to be exported through the forwarding directory
+                    twin = os.path.join(build, 'WebCore', 'DerivedSources', base)
+                    if os.path.isfile(twin) and sha(twin) == sha(path) and brel.startswith('WebCore/PrivateHeaders/'):
+                        # The export is a byte-identical copy of the DerivedSources header. Vendor the original once and forward to it, so a
+                        # translation unit that includes both spellings sees one file (the headers use #pragma once, which keys on the file).
+                        twin_rel = os.path.join('generated', 'WebCore', 'DerivedSources', base)
+                        target = os.path.join(dest, twin_rel)
+                        os.makedirs(os.path.dirname(target), exist_ok=True)
+                        if not os.path.exists(target):
+                            shutil.copy2(twin, target)
+                        manifest.append((os.path.relpath(target, a.dest), 'build:WebCore/DerivedSources/' + base, sha(twin)))
+                        forwarding.append(('WebCore/' + os.path.relpath(path, os.path.join(build, 'WebCore', 'PrivateHeaders', 'WebCore')), twin_rel))
+                        continue
                     target = os.path.join(dest, 'generated', brel)
                     origin = 'build:' + brel
                     os.makedirs(os.path.dirname(target), exist_ok=True)

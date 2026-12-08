@@ -23,6 +23,7 @@
  */
 
 #include "config.h"
+#include "StyleBuilderState.h"
 #include "StylePathFunction.h"
 
 #include "AcceleratedEffectPathFunction.h"

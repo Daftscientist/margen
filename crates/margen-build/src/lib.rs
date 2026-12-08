@@ -62,7 +62,7 @@ impl Native {
         for root in &self.roots {
             dirs.push(root.join("config"));
             collect_dirs(&root.join("generated"), &mut dirs);
-            for top in ["Source/WTF", "Source/bmalloc", "Source/PAL"] {
+            for top in ["Source/WTF", "Source/bmalloc", "Source/PAL", "Source/ThirdParty/skia"] {
                 let d = root.join(top);
                 if d.is_dir() {
                     dirs.push(d);

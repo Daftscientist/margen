@@ -31,6 +31,7 @@
  */
 
 #include "config.h"
+#include "StyleBuilderState.h"
 #include "StyleColor.h"
 
 #include "AnimationUtilities.h"
