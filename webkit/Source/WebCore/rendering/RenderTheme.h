@@ -22,9 +22,6 @@
 #pragma once
 
 #include <WebCore/ColorHash.h>
-#if USE(THEME_ADWAITA)
-#include <WebCore/StyleThemeBackend.h>
-#endif
 #include <WebCore/FormControlTheme.h>
 #include <WebCore/GraphicsContext.h>
 #include <WebCore/PaintInfo.h>
@@ -41,6 +38,7 @@ namespace WebCore {
 
 enum class DocumentMarkerLineStyleMode : uint8_t;
 
+struct StyleThemeColorCache;
 struct AttachmentLayout;
 struct BorderData;
 class Element;
@@ -514,7 +512,7 @@ public:
 
 protected:
 #if USE(THEME_ADWAITA)
-    using ColorCache = StyleThemeBackend::ColorCache;
+    using ColorCache = StyleThemeColorCache;
 #else
     struct ColorCache {
         HashMap<int, Color> systemStyleColors;

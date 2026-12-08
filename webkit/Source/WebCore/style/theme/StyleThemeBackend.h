@@ -34,41 +34,43 @@ namespace WebCore {
 class FontCascade;
 class Settings;
 
+struct StyleThemeColorCache {
+    HashMap<int, Color> systemStyleColors;
+
+    Color systemLinkColor;
+    Color systemActiveLinkColor;
+    Color systemVisitedLinkColor;
+    Color systemFocusRingColor;
+    Color systemControlAccentColor;
+
+    Color activeSelectionBackgroundColor;
+    Color inactiveSelectionBackgroundColor;
+    Color activeSelectionForegroundColor;
+    Color inactiveSelectionForegroundColor;
+
+    Color activeListBoxSelectionBackgroundColor;
+    Color inactiveListBoxSelectionBackgroundColor;
+    Color activeListBoxSelectionForegroundColor;
+    Color inactiveListBoxSelectionForegroundColor;
+
+    Color textSearchHighlightColor;
+    Color annotationHighlightBackgroundColor;
+    Color annotationHighlightForegroundColor;
+
+    Color defaultButtonTextColor;
+    Color defaultSubmitButtonTextColor;
+
+    Color spellingMarkerColor;
+    Color dictationAlternativesMarkerColor;
+    Color autocorrectionReplacementMarkerColor;
+    Color grammarMarkerColor;
+};
+
 // Shared style algorithms and color caches. No renderer or paint context is retained.
 class StyleThemeBackend : public Style::StyleTheme {
 public:
     virtual ~StyleThemeBackend() = default;
-    struct ColorCache {
-        HashMap<int, Color> systemStyleColors;
-
-        Color systemLinkColor;
-        Color systemActiveLinkColor;
-        Color systemVisitedLinkColor;
-        Color systemFocusRingColor;
-        Color systemControlAccentColor;
-
-        Color activeSelectionBackgroundColor;
-        Color inactiveSelectionBackgroundColor;
-        Color activeSelectionForegroundColor;
-        Color inactiveSelectionForegroundColor;
-
-        Color activeListBoxSelectionBackgroundColor;
-        Color inactiveListBoxSelectionBackgroundColor;
-        Color activeListBoxSelectionForegroundColor;
-        Color inactiveListBoxSelectionForegroundColor;
-
-        Color textSearchHighlightColor;
-        Color annotationHighlightBackgroundColor;
-        Color annotationHighlightForegroundColor;
-
-        Color defaultButtonTextColor;
-        Color defaultSubmitButtonTextColor;
-
-        Color spellingMarkerColor;
-        Color dictationAlternativesMarkerColor;
-        Color autocorrectionReplacementMarkerColor;
-        Color grammarMarkerColor;
-    };
+    using ColorCache = StyleThemeColorCache;
 
     virtual void purgeCaches() override;
     void adjustStyle(Style::ComputedStyle&, const Style::ComputedStyle& parentStyle, const Element*) override;
