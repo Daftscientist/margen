@@ -80,6 +80,7 @@ public:
     FloatRect boundingClientRect(Element&) final;
     Ref<DOMRectList> clientRects(Element&) final;
     IntRect boundingBoxInRootViewCoordinates(const Element&) const final;
+    std::optional<FrameIdentifier> rootFrameID(const Document&) const final;
     LayoutRect absoluteEventBounds(Element&, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements) final;
     void scrollIntoViewWithOptions(Element&, Variant<bool, ScrollIntoViewOptions>&&) final;
     void scrollIntoViewAligned(Element&, bool alignToTop) final;
@@ -112,7 +113,6 @@ public:
     void setViewScrollPosition(Document&, const IntPoint&) final;
 
     // P0b (H1): defined in rendering/RenderTextControlDOMUpdates.cpp.
-    std::optional<FrameIdentifier> rootFrameID(const Document&) final;
     IntRect absoluteBoundingBoxRect(const Element&) final;
     std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) final;
     std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) final;

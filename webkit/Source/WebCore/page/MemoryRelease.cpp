@@ -99,7 +99,7 @@ static void releaseNoncriticalMemory(MaintainMemoryCache maintainMemoryCache)
     if (maintainMemoryCache == MaintainMemoryCache::No)
         MemoryCache::singleton().pruneDeadResourcesToSize(0);
 
-    Style::StyleSheetContentsCache::singleton().clear();
+    StyleSheetContentsCache::singleton().clear();
     HTMLNameCache::clear();
     ImmutableStyleProperties::clearDeduplicationMap();
     SelectorChecker::clearCompiledHasArgumentSelectors();

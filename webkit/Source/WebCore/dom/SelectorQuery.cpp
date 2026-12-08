@@ -31,11 +31,13 @@
 #include "CSSSelectorParser.h"
 #include "CSSTokenizer.h"
 #include "CommonAtomStrings.h"
+#include "DOMLayerRegistry.h"
+#include "ElementNamespaceProvider.h"
 #include "ElementAncestorIteratorInlines.h"
 #include "HTMLBaseElement.h"
 #include "HTMLDocument.h"
 #include "HTMLNames.h"
-#include "SVGElement.h"
+#include "SVGNames.h"
 #include "SecurityOrigin.h"
 #include "SelectorChecker.h"
 #include "StaticNodeList.h"
@@ -118,7 +120,11 @@ static bool canOptimizeSingleAttributeExactMatch(const CSSSelector& selector)
     if (Attribute::nameMatchesFilter(HTMLNames::styleAttr, attribute.prefix(), attribute.localNameLowercase(), attribute.namespaceURI()))
         return false;
 
-    if (Attribute::nameMatchesFilter(SVGElement::animatableAttributeForName(attribute.localName()), attribute.prefix(), attribute.localName(), attribute.namespaceURI()))
+    // Attributes that a namespace above dom synchronises lazily (SVG's animatable ones).
+    QualifiedName animatableAttribute = nullQName();
+    if (auto* provider = DOMLayerRegistry::namespaceProvider(SVGNames::svgNamespaceURI))
+        animatableAttribute = provider->animatableAttributeForName(attribute.localName());
+    if (Attribute::nameMatchesFilter(animatableAttribute, attribute.prefix(), attribute.localName(), attribute.namespaceURI()))
         return false;
 
     return true;
@@ -172,7 +178,7 @@ SelectorDataList::SelectorDataList(const CSSSelectorList& selectorList)
         m_matchType = CompilableMultipleSelectorMatch;
 }
 
-inline bool SelectorDataList::selectorMatches(const SelectorData& selectorData, Element& element, const ContainerNode& rootNode, Style::SelectorMatchingState* selectorMatchingState) const
+inline bool SelectorDataList::selectorMatches(const SelectorData& selectorData, Element& element, const ContainerNode& rootNode, SelectorMatchCaches* selectorMatchingState) const
 {
     SelectorChecker selectorChecker(element.document());
     SelectorChecker::CheckingContext selectorCheckingContext(SelectorChecker::Mode::QueryingRules);
@@ -194,7 +200,7 @@ bool SelectorDataList::matches(Element& targetElement) const
 
 RefPtr<Element> SelectorDataList::closest(Element& targetElement) const
 {
-    Style::SelectorMatchingState selectorMatchingState;
+    SelectorMatchCaches selectorMatchingState;
 
     for (Ref currentElement : lineageOfType<Element>(targetElement)) {
         for (auto& selector : m_selectors) {
@@ -459,7 +465,7 @@ ALWAYS_INLINE void SelectorDataList::executeSingleSelectorData(const ContainerNo
 {
     ASSERT(m_selectors.size() == 1);
 
-    Style::SelectorMatchingState selectorMatchingState;
+    SelectorMatchCaches selectorMatchingState;
 
     for (Ref element : descendantsOfType<Element>(const_cast<ContainerNode&>(searchRootNode))) {
         if (selectorMatches(selectorData, element, rootNode, &selectorMatchingState)) {
@@ -473,7 +479,7 @@ ALWAYS_INLINE void SelectorDataList::executeSingleSelectorData(const ContainerNo
 template<typename OutputType>
 ALWAYS_INLINE void SelectorDataList::executeSingleMultiSelectorData(const ContainerNode& rootNode, OutputType& output) const
 {
-    Style::SelectorMatchingState selectorMatchingState;
+    SelectorMatchCaches selectorMatchingState;
 
     for (Ref element : descendantsOfType<Element>(const_cast<ContainerNode&>(rootNode))) {
         for (auto& selector : m_selectors) {

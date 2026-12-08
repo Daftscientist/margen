@@ -26,13 +26,12 @@
 #include "HasSelectorFilter.h"
 
 #include "ElementChildIteratorInlines.h"
-#include "RuleFeature.h"
 #include "SelectorFilter.h"
 #include "StyleRule.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
-namespace WebCore::Style {
+namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(HasSelectorFilter);
 

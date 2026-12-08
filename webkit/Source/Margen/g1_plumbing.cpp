@@ -46,6 +46,30 @@
 #include <WebCore/ScrollingCoordinator.h>
 #include <WebCore/StyleEnvironment.h>
 #include "AttributeChangeInvalidation.h"
+#include "CSSComputedStyleDeclaration.h"
+#include "CSSParserContextForDocument.h"
+#include "CSSPropertyNames.h"
+#include "DOMMarkupLayer.h"
+#include "ExtensionStyleSheets.h"
+#include "FormControlTheme.h"
+#include "HTMLDocumentParser.h"
+#include "HTMLInputElement.h"
+#include "HTMLLinkElement.h"
+#include "CSSStyleSheet.h"
+#include "ProcessingInstruction.h"
+#include "InputType.h"
+#include "UserGestureIndicator.h"
+#include "HTMLSlotElement.h"
+#include "HTMLStyleElement.h"
+#include "NodeList.h"
+#include "SelectorMatchSupport.h"
+#include "SegmentedString.h"
+#include "StyleResolver.h"
+#include "StyleScopeRuleSets.h"
+#include "StyleSheetContents.h"
+#include "StyleSheetList.h"
+#include "StyledElement.h"
+#include "XMLDocumentParser.h"
 #include "CSSFontSelector.h"
 #include "ComputedStyleFacts.h"
 #include "ComputedStyleHandle.h"
@@ -900,6 +924,386 @@ static void checkNodeLayer(Margen::Engine& engine)
     std::puts("N2 plumbing PASS: renderer handle layout, facts, layout queries, tree-scope extension, event coordinates, teardown");
 }
 
+// G3 D3: stylesheet owners reach the collections through TreeScopeStyleSheets, the markup layer answers the link and the
+// processing instruction, StyledElement and ColorInputType call the layers, and selector matching (dom/selectors) gives
+// the same answers to querySelectorAll, matches and the style resolver (which share SelectorChecker and its caches).
+static std::string d3Url(const char* kind, unsigned n)
+{
+    return std::string("http://app.test/g3-d3-") + kind + "-" + std::to_string(n);
+}
+
+static bool d3StyleSelectorMatches(WebCore::Document& document, const WTF::String& selector)
+{
+    // Every element: the opacity the stylesheet rule gives (.5) is on exactly the elements that querySelectorAll finds.
+    auto found = document.querySelectorAll(selector);
+    CHECK(!found.hasException());
+    Ref list = found.releaseReturnValue();
+    WTF::HashSet<WebCore::Element*> queried;
+    for (unsigned i = 0; i < list->length(); ++i)
+        queried.add(downcast<WebCore::Element>(list->item(i)));
+    document.updateStyleIfNeeded();
+    bool any = false;
+    for (RefPtr element = WebCore::ElementTraversal::firstWithin(document); element; element = WebCore::ElementTraversal::next(*element)) {
+        auto opacity = WebCore::CSSComputedStyleDeclaration::create(*element, WebCore::CSSComputedStyleDeclaration::AllowVisited::No)->getPropertyValue(WebCore::CSSPropertyOpacity);
+        bool styled = opacity == "0.5"_s;
+        bool isQueried = queried.contains(element.get());
+        if (styled != isQueried) {
+            std::fprintf(stderr, "FAIL selector %s on <%s id=%s>: style %d, querySelectorAll %d\n", selector.utf8().data(), element->localName().string().utf8().data(), element->getIdAttribute().string().utf8().data(), styled, isQueried);
+            std::exit(1);
+        }
+        // matches() has no caches: the same answer as the cached querySelectorAll.
+        auto matches = element->matches(selector);
+        CHECK(!matches.hasException());
+        CHECK(matches.returnValue() == isQueried);
+        any |= isQueried;
+    }
+    return any;
+}
+
+static void checkD3Layers(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    unsigned counter = 0;
+    auto openDoc = [&](const std::string& html, const char* kind) {
+        auto url = d3Url(kind, ++counter);
+        auto page = engine.createPage(url.c_str(), 320, 240);
+        CHECK(page);
+        CHECK(page->loadHTML(html, url.c_str()));
+        page->layout();
+        RefPtr<Document> document = findDocumentByURL(url.c_str());
+        CHECK(document);
+        return std::pair { WTF::move(page), document };
+    };
+    auto& styleLayer = DOMLayerRegistry::style();
+
+    // 1. Stylesheet owners: a <style> in a document registers with the document's collection, one in a shadow root with the
+    // shadow root's own (a broken switch to the document scope would list it in document.styleSheets).
+    {
+        auto [page, document] = openDoc("<!doctype html><style>p { color: red }</style><div id='host'></div><p id='p'>p</p>", "owners");
+        CHECK(document->styleSheets().length() == 1);
+        RefPtr host = document->getElementById(AtomString("host"_s));
+        CHECK(host);
+        WebCore::ShadowRootInit shadowRootInit { };
+        shadowRootInit.mode = WebCore::ShadowRootMode::Open;
+        auto attached = host->attachShadow(shadowRootInit);
+        CHECK(!attached.hasException());
+        RefPtr<ShadowRoot> root = attached.releaseReturnValue();
+        RefPtr<Element> shadowStyle = document->createElement(HTMLNames::styleTag, false);
+        shadowStyle->setTextContent("span { color: green }"_s);
+        CHECK(!root->appendChild(*shadowStyle).hasException());
+        CHECK(root->styleSheets().length() == 1);
+        CHECK(document->styleSheets().length() == 1);
+        CHECK(downcast<HTMLStyleElement>(*shadowStyle).sheet());
+        CHECK(root->treeScope().styleSheets().handle()->get() == &root->styleSheetCollection());
+        CHECK(&root->styleSheetCollection() != &styleLayer.documentStyleSheets(*document));
+
+        // The weak handle follows the collection: it is cleared with the shadow root, and a style element that outlives the
+        // shadow root can still be edited (a dangling collection pointer would be used here).
+        Ref handle = root->styleSheetCollection().handle();
+        CHECK(handle->get());
+        CHECK(!document->body()->removeChild(*host).hasException());
+        host = nullptr;
+        root = nullptr;
+        CHECK(!handle->get());
+        shadowStyle->setTextContent("b { color: blue }"_s);
+        shadowStyle = nullptr;
+    }
+
+    // Link and PI callers must register in the right collection, balance pending loads,
+    // and retain media/disabled behavior. The provider observes PI pending state during loading.
+    {
+        struct SheetsProbe { Document* document { nullptr }; ProcessingInstruction* instruction { nullptr }; unsigned pendingLoads { 0 }; } probe;
+        Margen::ResourceProvider provider;
+        provider.userData = &probe;
+        provider.resolve = [](void* data, const char*, Margen::ResourceKind kind, Margen::ResourceResult* result) {
+            if (kind != Margen::ResourceKind::Stylesheet)
+                return false;
+            auto& probe = *static_cast<SheetsProbe*>(data);
+            if (probe.instruction) {
+                CHECK(probe.document->styleScope().hasPendingSheet(*probe.instruction));
+                ++probe.pendingLoads;
+            }
+            static constexpr char css[] = "span { opacity: .25 }";
+            result->data = reinterpret_cast<const uint8_t*>(css);
+            result->size = sizeof(css) - 1;
+            result->mimeType = "text/css";
+            return true;
+        };
+        engine.setResourceProvider(provider);
+        auto [page, document] = openDoc("<!doctype html><div id='host'></div><span id='outside'>outside</span>", "link");
+        RefPtr host = document->getElementById(AtomString("host"_s));
+        ShadowRootInit init { };
+        init.mode = ShadowRootMode::Open;
+        auto attached = host->attachShadow(init);
+        CHECK(!attached.hasException());
+        Ref root = attached.releaseReturnValue();
+        Ref span = document->createElement(HTMLNames::spanTag, false);
+        span->setTextContent("inside"_s);
+        CHECK(!root->appendChild(span).hasException());
+        Ref link = downcast<HTMLLinkElement>(document->createElement(HTMLNames::linkTag, false));
+        link->setAttributeWithoutSynchronization(HTMLNames::relAttr, AtomString("stylesheet"_s));
+        link->setAttributeWithoutSynchronization(HTMLNames::hrefAttr, AtomString("link.css"_s));
+        link->setAttributeWithoutSynchronization(HTMLNames::mediaAttr, AtomString("print"_s));
+        CHECK(!root->appendChild(link).hasException());
+        page->layout();
+        CHECK(link->sheet());
+        CHECK(root->styleSheets().length() == 1);
+        CHECK(!document->styleSheets().length());
+        CHECK(span->renderStyle()->opacity() == 1);
+        link->setAttribute(HTMLNames::mediaAttr, AtomString("screen"_s));
+        page->layout();
+        CHECK(span->renderStyle()->opacity() == .25f);
+        link->setAttribute(HTMLNames::disabledAttr, emptyAtom());
+        page->layout();
+        CHECK(span->renderStyle()->opacity() == 1);
+        link->removeAttribute(HTMLNames::disabledAttr);
+        page->layout();
+        CHECK(span->renderStyle()->opacity() == .25f);
+        CHECK(document->getElementById(AtomString("outside"_s))->renderStyle()->opacity() == 1);
+
+        auto url = d3Url("pi", ++counter);
+        auto xmlPage = engine.createPage(url.c_str(), 320, 240);
+        CHECK(xmlPage->loadHTML("<html xmlns='http://www.w3.org/1999/xhtml'><head/><body><span id='pi-target'>pi</span></body></html>", url.c_str(), "application/xhtml+xml"));
+        RefPtr xml = findDocumentByURL(url.c_str());
+        CHECK(xml);
+        auto made = xml->createProcessingInstruction("xml-stylesheet"_s, "type=\"text/css\" href=\"pi.css\" media=\"print\""_s);
+        CHECK(!made.hasException());
+        Ref instruction = made.releaseReturnValue();
+        probe.document = xml.get();
+        probe.instruction = instruction.ptr();
+        CHECK(!xml->insertBefore(instruction, xml->documentElement()).hasException());
+        xmlPage->layout();
+        CHECK(probe.pendingLoads == 1);
+        CHECK(instruction->sheet());
+        CHECK(xml->styleSheets().length() == 1);
+        CHECK(!xml->styleScope().hasPendingSheets());
+        RefPtr target = xml->getElementById(AtomString("pi-target"_s));
+        CHECK(target && target->renderStyle()->opacity() == 1);
+        Margen::MediaFeatures media;
+        media.mediaType = Margen::MediaFeatures::MediaType::Print;
+        xmlPage->setMediaFeatures(media);
+        xmlPage->layout();
+        CHECK(target->renderStyle()->opacity() == .25f);
+        downcast<CSSStyleSheet>(*instruction->sheet()).setDisabled(true);
+        xmlPage->layout();
+        CHECK(target->renderStyle()->opacity() == 1);
+        CHECK(!xml->removeChild(instruction).hasException());
+        CHECK(!xml->styleSheets().length());
+        CHECK(!xml->styleScope().hasPendingSheets());
+        engine.setResourceProvider({ });
+    }
+
+    // 2. The style attribute: the selectors that target it, through the scope (the oracle is the resolver the element used to ask).
+    {
+        struct Config { const char* css; Style::SelectorsForStyleAttribute expected; bool siblingInvalidated; };
+        Config configs[] = {
+            { "p { color: red }", Style::SelectorsForStyleAttribute::None, false },
+            { "[style] { color: red }", Style::SelectorsForStyleAttribute::SubjectPositionOnly, false },
+            { "[style] ~ div { color: red }", Style::SelectorsForStyleAttribute::NonSubjectPosition, true },
+        };
+        for (auto& config : configs) {
+            auto [page, document] = openDoc(std::string("<!doctype html><style>") + config.css + "</style><div id='a'></div><div id='b'></div>", "styleattr");
+            RefPtr a = document->getElementById(AtomString("a"_s));
+            RefPtr b = document->getElementById(AtomString("b"_s));
+            CHECK(a && b);
+            CHECK(styleLayer.documentStyleSheets(*document).selectorsForStyleAttribute() == config.expected);
+            CHECK(a->styleResolver().ruleSets().selectorsForStyleAttribute() == config.expected);
+            auto snapshot = invalidationAfter(*document, [&] {
+                downcast<StyledElement>(*a).setInlineStyleProperty(CSSPropertyColor, "blue"_s);
+            });
+            CHECK(isInvalidated(snapshot, *a));
+            CHECK(a->styleValidity() == (config.expected == Style::SelectorsForStyleAttribute::None ? Style::Validity::InlineStyleInvalid : Style::Validity::ElementInvalid));
+            CHECK(isInvalidated(snapshot, *b) == config.siblingInvalidated);
+        }
+    }
+
+    // 3. Extension style sheets tell the document's collection (DocumentStyleSheets::didChangeExtensionStyleSheets).
+    {
+        auto [page, document] = openDoc("<!doctype html><p>p</p>", "extension");
+        document->updateStyleIfNeeded();
+        CHECK(!document->styleScope().hasPendingUpdate());
+        auto contents = StyleSheetContents::create(String(), makeCSSParserContext(*document, URL()));
+        contents->parseString("p { color: blue }"_s);
+        document->extensionStyleSheets().addAuthorStyleSheetForTesting(WTF::move(contents));
+        CHECK(document->styleScope().hasPendingUpdate());
+    }
+
+    // 4. The markup layer: the pseudo-attributes of an xml-stylesheet instruction, and the parser's stack of open elements.
+    {
+        auto [page, document] = openDoc("<!doctype html><div id='a'></div>", "markup");
+        RefPtr a = document->getElementById(AtomString("a"_s));
+        CHECK(a);
+        auto data = "href=\"style.css\" type=\"text/css\" alternate=\"yes\""_s;
+        auto viaLayer = DOMLayerRegistry::markup().parseProcessingInstructionAttributes(protect(document->resourceRequester()), data);
+        auto direct = parseAttributes(protect(document->resourceRequester()), data);
+        CHECK(viaLayer && direct && *viaLayer == *direct);
+        CHECK(viaLayer->get("href"_s) == "style.css"_s);
+        CHECK(viaLayer->get("alternate"_s) == "yes"_s);
+        auto malformed = "href=\"unterminated"_s;
+        CHECK(!parseAttributes(protect(document->resourceRequester()), malformed));
+        CHECK(!DOMLayerRegistry::markup().parseProcessingInstructionAttributes(protect(document->resourceRequester()), malformed));
+        RefPtr parser = document->htmlDocumentParser();
+        CHECK(DOMLayerRegistry::markup().isOnStackOfOpenElements(*document, *a) == (parser && parser->isOnStackOfOpenElements(*a)));
+
+        // Exercise both answers while parsing is active; a missing switch that always
+        // returns false would otherwise agree with the completed-document oracle above.
+        document->implicitOpen();
+        parser = document->htmlDocumentParser();
+        CHECK(parser);
+        static_cast<DocumentParser&>(*parser).insert(SegmentedString(String("<!doctype html><div id='open-element'>"_s)));
+        RefPtr openElement = document->getElementById(AtomString("open-element"_s));
+        CHECK(openElement);
+        CHECK(parser->isOnStackOfOpenElements(*openElement));
+        CHECK(DOMLayerRegistry::markup().isOnStackOfOpenElements(*document, *openElement));
+        static_cast<DocumentParser&>(*parser).insert(SegmentedString(String("</div>"_s)));
+        CHECK(!parser->isOnStackOfOpenElements(*openElement));
+        CHECK(!DOMLayerRegistry::markup().isOnStackOfOpenElements(*document, *openElement));
+        document->explicitClose();
+    }
+
+    // 5. ColorInputType: the swatch gets the colour through the form-control theme, geometry through the layout queries.
+    {
+        auto [page, document] = openDoc("<!doctype html><input id='c' type='color' value='#ff0000'>", "color");
+        RefPtr input = dynamicDowncast<HTMLInputElement>(document->getElementById(AtomString("c"_s)));
+        CHECK(input);
+        auto swatchBackground = [&]() {
+            RefPtr shadow = input->userAgentShadowRoot();
+            CHECK(shadow && shadow->firstChild() && shadow->firstChild()->firstChild());
+            RefPtr swatch = dynamicDowncast<HTMLElement>(shadow->firstChild()->firstChild());
+            CHECK(swatch && swatch->inlineStyle());
+            return swatch->inlineStyle()->getPropertyValue(CSSPropertyBackgroundColor);
+        };
+        auto expectedBackground = [&](const Color& color) {
+            Ref probe = document->createElement(HTMLNames::divTag, false);
+            DOMLayerRegistry::render().formControlTheme().setColorWellSwatchBackground(downcast<HTMLElement>(probe.get()), color);
+            return downcast<HTMLElement>(probe.get()).inlineStyle() ? downcast<HTMLElement>(probe.get()).inlineStyle()->getPropertyValue(CSSPropertyBackgroundColor) : String();
+        };
+        auto red = swatchBackground();
+        CHECK(!red.isEmpty());
+        CHECK(red == expectedBackground(Color::red));
+        input->setValue("#00ff00"_s);
+        auto green = swatchBackground();
+        CHECK(green == expectedBackground(Color(SRGBA<uint8_t> { 0, 255, 0 })));
+        CHECK(green != red);
+
+        auto& queries = DOMLayerRegistry::render().layoutQueries(*document);
+        CHECK(input->renderer());
+        auto expectedRect = protect(document->frameView())->contentsToRootView(input->renderer()->absoluteBoundingBoxRect());
+        CHECK(queries.boundingBoxInRootViewCoordinates(*input) == expectedRect);
+        CHECK(expectedRect.width() > 0);
+#if MARGEN_INTERACTION
+        struct ColorProbe { unsigned opens { 0 }; unsigned repaints { 0 }; uint32_t picker { 0 }; IntRect rect; } probe;
+        Margen::HostClient host;
+        host.userData = &probe;
+        host.onPicker = [](void* data, const Margen::PickerRequest* request) {
+            auto& probe = *static_cast<ColorProbe*>(data);
+            CHECK(request->kind == Margen::PickerKind::Color);
+            ++probe.opens;
+            probe.picker = request->id;
+            probe.rect = IntRect(request->x, request->y, request->width, request->height);
+        };
+        host.onInvalidate = [](void* data, Margen::PageId, int, int, int width, int height) {
+            if (width > 0 && height > 0)
+                ++static_cast<ColorProbe*>(data)->repaints;
+        };
+        engine.setHostClient(host);
+        auto activate = [&] {
+            auto event = Event::create(eventNames().DOMActivateEvent, Event::CanBubble::Yes, Event::IsCancelable::Yes);
+            UserGestureIndicator gesture(IsProcessingUserGesture::Yes, document.get());
+            input->inputType()->handleDOMActivateEvent(event);
+            return event->defaultHandled();
+        };
+        CHECK(activate());
+        page->layout();
+        CHECK(probe.opens == 1 && probe.picker);
+        CHECK(probe.rect == expectedRect);
+        // Paint first to clear initial layout dirt, then cancel without changing the value:
+        // the only repaint must come from ColorInputType::didEndChooser's renderer handle.
+        Margen::Bitmap bitmap;
+        CHECK(page->paint(bitmap));
+        probe.repaints = 0;
+        CHECK(page->cancelPicker(probe.picker));
+        CHECK(probe.repaints > 0);
+        input->setAttribute(HTMLNames::styleAttr, AtomString("display:none"_s));
+        page->layout();
+        CHECK(!input->renderer());
+        CHECK(!activate());
+        CHECK(probe.opens == 1);
+        engine.setHostClient({ });
+#endif
+    }
+
+    // 6. The scope-ordinal lookups of dom/selectors.
+    {
+        auto [page, document] = openDoc("<!doctype html><div id='host'><span id='lc'></span></div>", "ordinal");
+        RefPtr host = document->getElementById(AtomString("host"_s));
+        RefPtr lightChild = document->getElementById(AtomString("lc"_s));
+        CHECK(host && lightChild);
+        WebCore::ShadowRootInit shadowRootInit { };
+        shadowRootInit.mode = WebCore::ShadowRootMode::Open;
+        auto attached = host->attachShadow(shadowRootInit);
+        CHECK(!attached.hasException());
+        Ref<ShadowRoot> root = attached.releaseReturnValue();
+        Ref slot = document->createElement(HTMLNames::slotTag, false);
+        CHECK(!root->appendChild(slot.get()).hasException());
+        document->updateStyleIfNeeded();
+        CHECK(lightChild->assignedSlot() == slot.ptr());
+        CHECK(assignedSlotForScopeOrdinal(*lightChild, ScopeOrdinal::FirstSlot) == slot.ptr());
+        CHECK(hostForScopeOrdinal(slot.get(), ScopeOrdinal::ContainingHost) == host.get());
+        CHECK(!hostForScopeOrdinal(*lightChild, ScopeOrdinal::ContainingHost));
+    }
+
+    // 7. Selector matching: querySelectorAll, matches and the style resolver agree for every selector, with its relations
+    // committed (positional selectors), :has() caches and the ancestor filter in use.
+    {
+        static constexpr auto body = "<div id='x' class='a b' data-k='v'><span class='a'>1</span><i>2</i><b>3</b><i>4</i></div>"
+            "<div class='a'><span>5</span></div><p></p><ul><li>1</li><li class='a'>2</li><li>3</li></ul>"
+            "<div id='y' data-k><input type='checkbox' checked><input disabled><span></span></div><div><b></b><i></i></div>";
+        static const char* selectors[] = {
+            "div", ".a", "#x", "[data-k]", "[data-k=v]", "div > span", "div span", "b + i", "b ~ i", ":first-child", ":last-child",
+            ":nth-child(2)", ":nth-last-child(2n+1)", ":nth-child(odd of .a)", ":not(.a)", ":is(.a, #x) span", ":empty", ":only-child",
+            "div:has(> i)", "div:has(+ div)", ":has(~ i)", "div:has(span.a)", "li:nth-of-type(2)", "input:checked", "input:disabled",
+            "input:enabled", "div:not(:has(span))", ":is(div, ul):has(.a) > :first-child",
+        };
+        unsigned matchingSelectors = 0;
+        for (auto* selector : selectors) {
+            auto [page, document] = openDoc(std::string("<!doctype html><style>") + selector + " { opacity: .5 }</style><body>" + body + "</body>", "selector");
+            if (d3StyleSelectorMatches(*document, String::fromUTF8(selector)))
+                ++matchingSelectors;
+        }
+        // A selector that matches nothing still proves parity, but the fixture must exercise most of them.
+        CHECK(matchingSelectors + 3 >= std::size(selectors));
+    }
+
+    // 8. :has() invalidation after mutation (the relation algebra the style layer shares with the checker): the style of every
+    // element follows the selectors through insertions and removals.
+    {
+        const char* list = "div:has(+ i), div:has(~ u), div:has(> b), div:has(span em)";
+        auto [page, document] = openDoc(std::string("<!doctype html><style>") + list + " { opacity: .5 }</style><div id='q1'></div><div id='q2'><span id='sp'></span></div><div id='q3'></div><u id='u'></u>", "has");
+        RefPtr q1 = document->getElementById(AtomString("q1"_s));
+        RefPtr q2 = document->getElementById(AtomString("q2"_s));
+        RefPtr q3 = document->getElementById(AtomString("q3"_s));
+        RefPtr sp = document->getElementById(AtomString("sp"_s));
+        CHECK(q1 && q2 && q3 && sp);
+        auto selector = String::fromUTF8(list);
+        CHECK(d3StyleSelectorMatches(*document, selector));
+        Ref sibling = document->createElement(HTMLNames::iTag, false);
+        Ref child = document->createElement(HTMLNames::bTag, false);
+        Ref nested = document->createElement(HTMLNames::emTag, false);
+        CHECK(!q1->parentNode()->insertBefore(sibling.get(), q1->nextSibling()).hasException());
+        document->updateStyleIfNeeded();
+        CHECK(d3StyleSelectorMatches(*document, selector));
+        CHECK(!q3->appendChild(child.get()).hasException());
+        CHECK(!sp->appendChild(nested.get()).hasException());
+        document->updateStyleIfNeeded();
+        CHECK(d3StyleSelectorMatches(*document, selector));
+        CHECK(!q3->removeChild(child.get()).hasException());
+        CHECK(!q1->parentNode()->removeChild(sibling.get()).hasException());
+        document->updateStyleIfNeeded();
+        CHECK(d3StyleSelectorMatches(*document, selector));
+    }
+    std::puts("D3 plumbing PASS: stylesheet owners, weak scope handle, style attribute, extension sheets, markup layer, ColorInputType, selector matching");
+}
 
 // G3 D2: exercise the migrated callers as well as their concrete geometry oracle. A missing registry
 // switch returns zeros/no observations and fails these checks, even when the direct renderer still works.
@@ -1799,7 +2203,12 @@ static void checkInputElementsLayer(Margen::Engine& engine)
 
     // Layout queries (P0b) against the renderer calls they stand for.
     {
-        CHECK(queries.rootFrameID(*document) == document->frameView()->rootFrameID());
+        const DocumentLayoutQueries& constQueries = queries;
+        CHECK(constQueries.rootFrameID(*document) == document->frameView()->rootFrameID());
+        Ref isolated = Document::create(*document);
+        CHECK(!isolated->frameView());
+        CHECK(!constQueries.rootFrameID(isolated));
+        isolated->stopActiveDOMObjects();
         for (auto* id : { "text", "range", "image", "area", "date" })
             CHECK(queries.absoluteBoundingBoxRect(element(id)) == element(id).renderer()->absoluteBoundingBoxRect());
         CHECK(queries.absoluteBoundingBoxRect(element("nonebox")).isEmpty());
@@ -2223,6 +2632,7 @@ int main()
     CHECK(engine);
     checkStyleLayer(*engine);
     checkNodeLayer(*engine);
+    checkD3Layers(*engine);
     checkFormControlLayer(*engine);
     checkDOMServices(*engine);
     checkDocumentLayer(*engine);

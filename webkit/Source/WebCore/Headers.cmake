@@ -1981,7 +1981,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleScope.h
     style/StyleScopeIdentifier.h
     style/StyleScopeInvalidationServices.h
-    style/StyleScopeOrdinal.h
+    dom/selectors/StyleScopeOrdinal.h
     style/StyleTheme.h
     style/StyleTreeResolver.h
     style/StyleUsedValueInputs.h

@@ -33,28 +33,30 @@
 #include "ColorInputType.h"
 
 #include "AXNotificationSink.h"
+#include "CSSParserContext.h"
 #include "CSSPropertyParserConsumer+ColorInlines.h"
 #include "CSSSelector.h"
 #include "Color.h"
 #include "ColorSerialization.h"
 #include "ColorTypes.h"
 #include "ContainerNodeInlines.h"
+#include "DOMLayerRegistry.h"
+#include "DOMRenderLayer.h"
+#include "DocumentLayoutQueries.h"
 #include "DocumentUIClient.h"
 #include "ElementRareData.h"
 #include "Event.h"
+#include "FormControlTheme.h"
 #include "HTMLDataListElement.h"
 #include "HTMLDivElement.h"
 #include "HTMLInputElement.h"
 #include "HTMLOptionElement.h"
 #include "InputTypeNames.h"
-#include "LocalFrameViewBase.h"
-#include "PlatformRenderTheme.h"
-#include "PseudoClassChangeInvalidation.h"
-#include "RenderTheme.h"
-#include "RenderView.h"
+#include "RendererHandle.h"
 #include "ScopedEventQueue.h"
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
+#include "StyleChangeInvalidation.h"
 #include "StyleKeywordColor.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UserAgentParts.h"
@@ -162,7 +164,7 @@ void ColorInputType::setPopupIsVisible(bool visible)
 {
     if (m_popupIsVisible == visible || !element())
         return;
-    Style::PseudoClassChangeInvalidation styleInvalidation(*protect(element()), CSSSelector::PseudoClass::Open, visible);
+    PseudoClassChangeInvalidation styleInvalidation(*protect(element()), CSSSelector::PseudoClass::Open, visible);
     m_popupIsVisible = visible;
 }
 
@@ -219,7 +221,7 @@ void ColorInputType::createShadowSubtree()
     wrapperElement->setUserAgentPart(UserAgentParts::webkitColorSwatchWrapper());
     colorSwatch->setUserAgentPart(UserAgentParts::webkitColorSwatch());
 
-    RenderTheme::singleton().createColorWellSwatchSubtree(colorSwatch.get());
+    DOMLayerRegistry::render().formControlTheme().createColorWellSwatchSubtree(colorSwatch.get());
 
     updateColorSwatch();
 }
@@ -252,7 +254,7 @@ void ColorInputType::attributeChanged(const QualifiedName& name)
 void ColorInputType::handleDOMActivateEvent(Event& event)
 {
     ASSERT(element());
-    if (element()->isDisabledFormControl() || !element()->renderer())
+    if (element()->isDisabledFormControl() || !element()->rendererHandle())
         return;
 
     if (!UserGestureIndicator::processingUserGesture())
@@ -312,7 +314,7 @@ void ColorInputType::didEndChooser()
 {
     m_chooser = nullptr;
     setPopupIsVisible(false);
-    if (CheckedPtr renderer = element()->renderer())
+    if (auto* renderer = element()->rendererHandle())
         renderer->repaint();
 }
 
@@ -329,7 +331,7 @@ void ColorInputType::updateColorSwatch()
     if (!colorSwatch)
         return;
 
-    RenderTheme::singleton().setColorWellSwatchBackground(*colorSwatch, valueAsColor());
+    DOMLayerRegistry::render().formControlTheme().setColorWellSwatchBackground(*colorSwatch, valueAsColor());
 }
 
 HTMLElement* ColorInputType::shadowColorSwatch() const
@@ -347,15 +349,12 @@ IntRect ColorInputType::elementRectRelativeToRootView() const
 {
     ASSERT(element());
     Ref element = *this->element();
-    CheckedPtr renderer = element->renderer();
-    if (!renderer)
-        return IntRect();
-    return protect(element->document().frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
+    return DOMLayerRegistry::render().layoutQueries(element->document()).boundingBoxInRootViewCoordinates(element);
 }
 
 std::optional<FrameIdentifier> ColorInputType::rootFrameID() const
 {
-    return element()->document().frameView()->rootFrameID();
+    return DOMLayerRegistry::render().layoutQueries(element()->document()).rootFrameID(element()->document());
 }
 
 bool ColorInputType::supportsAlpha() const

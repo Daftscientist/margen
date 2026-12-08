@@ -31,6 +31,7 @@
 #include <WebCore/LinkLoader.h>
 #include <WebCore/LinkLoaderClient.h>
 #include <WebCore/LinkRelAttribute.h>
+#include <WebCore/TreeScopeStyleSheets.h>
 #include <wtf/CheckedPtr.h>
 
 namespace WebCore {
@@ -150,7 +151,7 @@ private:
     void removePendingSheet();
 
     const Ref<LinkLoader> m_linkLoader;
-    CheckedPtr<Style::Scope> m_styleScope;
+    CheckedPtr<TreeScopeStyleSheets> m_styleScope;
     CachedResourceHandle<CachedCSSStyleSheet> m_cachedSheet;
     RefPtr<CSSStyleSheet> m_sheet;
     enum DisabledState : uint8_t {

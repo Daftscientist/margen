@@ -49,5 +49,8 @@ enum class InvalidationScope : uint8_t {
     Descendants
 };
 
+// Which selectors of a scope target the style attribute (ScopeRuleSets::selectorsForStyleAttribute); StyledElement reads it.
+enum class SelectorsForStyleAttribute : uint8_t { None, SubjectPositionOnly, NonSubjectPosition };
+
 }
 }

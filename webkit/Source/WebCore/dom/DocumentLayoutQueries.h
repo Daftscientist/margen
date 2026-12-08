@@ -114,6 +114,8 @@ public:
     virtual FloatRect boundingClientRect(Element&) = 0;
     virtual Ref<DOMRectList> clientRects(Element&) = 0;
     virtual IntRect boundingBoxInRootViewCoordinates(const Element&) const = 0;
+    // H1/D3: root frame identity for text/date/color inputs; nullopt without a frame view.
+    virtual std::optional<FrameIdentifier> rootFrameID(const Document&) const = 0;
     // Element::absoluteEventBounds's body. Output contract: every implementation first sets both flags to
     // false, as that body does, so callers may pass uninitialized bools; the null one then returns an empty rect
     // (today's no-renderer path).
@@ -192,8 +194,6 @@ public:
     // P0b (H1): the layout-dependent bodies of the input elements and text controls. Each is the code the DOM member ran
     // against its renderer, moved unchanged; the DOM member keeps its own guards, layout updates and DOM work around it.
     // Without a render layer there is no renderer: the null implementation answers as a node without one.
-    // Document::frameView()->rootFrameID(); nullopt without a view.
-    virtual std::optional<FrameIdentifier> rootFrameID(const Document&) = 0;
     // RenderObject::absoluteBoundingBoxRect() of the element's renderer (no transforms); empty without a renderer.
     virtual IntRect absoluteBoundingBoxRect(const Element&) = 0;
     // Style::adjustForAbsoluteZoom(downcast<RenderBox>(renderer).contentBox{Width,Height}(), renderer); nullopt without a renderer.

@@ -625,6 +625,161 @@ Per-TU include dependencies that remain in D2 come through shared headers (Docum
 Merged tree (base + G4 P3/P4 + g3-d1 + D2), `scripts/g3-gate.sh --report-only` (D2 baseline on `ba3a0508` in brackets): domtree 439 seams [636], markdom 439 [638], svgdom 163 [163]. Seams whose source symbol is in D2 files: 0 [7 / 7 / 0]; the reduction beyond D2's own seams comes from D1. `g3-dom-includes.py --report-only` over the 17 D2 sources: 395 file/header violations, 104 distinct headers [1558, 303]. `g1-gate.sh`: 225 lower-layer objects, 0 violations [221, 0]. `g2-gate.sh`: includes 17995 violations / 361 headers [17259 / 355]; every header added since the baseline (`dom/PseudoElementIdentifier.h`, `dom/StyleInvalidationClient.h`, `style/StyleRenderFactsProvider.h`, `style/StyleRenderInputs.h`, `style/StyleResolutionSession.h`, `style/StyleAnchorInputs.h`, `rendering/anchors/G4AnchorScrollSnapshots.h`) comes from G4 P3/P4 and D1, none from D2 files. `g1-include-entries.py --check-decisions`: 0 problems. Six-target build plus `margen_g1_plumbing`, `margen_g3_an_plumbing`, `margen_g4_p3_plumbing`, `margen_g4_p4_plumbing`: exit 0. `check-quick.sh`: all plumbing PASS (G1 including D2 DOM services and D1, SV, AN, G4 P3, G4 P4), ratchet `golden: 480 current: 484 lost: 0` GREEN, features 29 passing. `check-full.sh`: `18120 tests, golden: 14876 current: 14982 lost: 0 newly passing: 106` GREEN, `FULL TIER OK`.
 
 
+## D3 deviations
+
+Recorded by G3 D3 (branch `g3-d3`; original implementation by Claude Sonnet 5.5,
+resumed and verified after merging D1/D2 by GPT-6.1 Sol (Codex)).
+
+### What moved where
+
+- Stylesheet owners use `TreeScopeStyleSheets` and `DocumentStyleSheets`, preserving
+  document versus shadow-root registration, pending-sheet accounting, and candidate
+  notifications. `InlineStyleSheetOwner` retains a refcounted weak handle because it
+  can outlive its collection. The interface is data-free; concrete `Style::Scope`
+  and the null collection own and clear their handle. Scope clears it alongside its
+  pre-existing weak-pointer revocation.
+- `StyleSheetContentsCache` moved from style to `dom/cssom/` and out of namespace
+  `Style`: its keys and parsed contents are CSS model types, and both inline sheet
+  owners and `CSSStyleSheet::replaceSync` use it.
+- O4 places matching in `dom/selectors/`. The checker/filter, :has() bloom filter,
+  scope ordinal and scrollbar state moved there. Matching reports
+  `SelectorRelations`, shares DOM-only `SelectorMatchCaches`, and uses DOM relation
+  algebra and slot/host lookups. The style matching state derives from those caches
+  and adds container-query state. The style layer still commits the relations.
+- `SelectorQuery` uses the DOM caches; the SVG namespace provider answers which
+  attributes synchronize lazily, preserving the exact-match optimization guard.
+- `StyledElement` uses DOM attribute invalidation, queries its tree scope for
+  style-attribute selector features, and dispatches SVG instance invalidation through
+  its existing virtual hierarchy. `HTMLLinkElement` and processing instructions
+  ask the markup layer about parser state and pseudo-attribute parsing respectively.
+- `ColorInputType` uses DOM invalidation, the renderer handle, the form-control
+  theme, and layout queries for swatches, repaint, bounds and root-frame identity.
+- Existing plumbing assertions remain intact. Added checks cover scope selection,
+  collection lifetime, style-attribute invalidation, extension sheets, markup
+  forwarding, color updates and geometry, selector query/style parity, and :has()
+  invalidation after DOM mutations. The merge retains D1 and D2 plumbing as well.
+
+### D3: interface and wiring commits
+
+Original P0b commits: `237d748d` (weak collection handle), `3f89501e` (markup
+pseudo-attributes), `b2f912be` (style-attribute selector facts), `f760b51d`
+(instance invalidation hook), `52e5e907` (lazy namespace attributes), and
+`d6f17a81` (root frame ID). Resume P0b commits: `f5349940` keeps weak-handle state
+in implementations, and `c59b67f8` adds the DOM selector include directory to
+native dependency-scan flags. Seven moved-header decision rows are recorded in
+`G1-data-headers.md`. Original source/manifest relocations are in `3732432c`,
+`17dcaa7d`, and `53b54672`; they retain unified-source positions.
+
+### D3: mechanical caller handoff
+
+The resumed branch preserves the already-pushed handoff commits `c550d1e7`,
+`f8fa4eb4`, and `a8c3a656`; `585fcc15` finishes caller spellings and removes
+their temporary aliases. History is preserved without rebase.
+
+| Files | Owner |
+|---|---|
+| `style/RuleFeature.{h,cpp}`, `SelectorMatchingState.h`, `StyleRelations.h`, `StyleScope.{h,cpp}`, `ElementRuleCollector.h` | G4 style / G3 IS |
+| `dom/cssom/CSSStyleSheet.cpp` | G2 CSSOM |
+| `page/MemoryRelease.cpp`, `page/InteractionRegion.cpp` | G7 page runtime |
+| `accessibility/AccessibilityNodeObject.cpp` | G7 accessibility |
+| `Source/Margen/g1_plumbing.cpp` | lead / P0 plumbing |
+
+### D3: transitional paths left (D15)
+
+The style layer retains aliases for `Relation(s)`, `MatchElement::Relation`,
+`MatchElement::HasRelation` and `ScopeOrdinal`, so its internal callers keep their
+existing names for DOM-owned data. These are downward aliases, with one implementation
+of matching and relation algebra. No legacy stylesheet-owner, selector-query or color
+input implementation is kept in parallel. Shared N2 renderer-accessor transitions
+and other packages' factory/custom-style transitions remain with their owners.
+
+
+### D3: evidence
+
+Final implementation head `5e2856b9`, verified after merging D1/D2 in
+`f3abd84e`. A fresh fetch and merge of `origin/rust-workspace` (`1617d144`)
+on 2026-12-07 reports already up to date. H1 PR #42 is still open; its
+"H1: transitional paths left" table was checked read-only on `origin/g3-h1`:
+all eight ColorInputType seams (original lines 165, 222, 255, 315, 332,
+350, 353 and 358) are switched here. H1 leaves that file unchanged.
+
+`scripts/g3-gate.sh --report-only`, original D3 baseline -> merged D3:
+domtree 636 -> 409, markdom 638 -> 413, svgdom 163 -> 163 G3-F seams.
+This includes the intervening D1/D2 reductions (their merged result records
+439/439/163); the whole reduction is not attributed to D3. Seams sourced in
+D3 files, including SelectorDataList and the moved selector matcher:
+33 -> 0 / 30 -> 0 / 0 -> 0. Overall G3 remains RED pending the other packages.
+
+| Coupling | domtree before -> after | markdom before -> after | svgdom before -> after |
+|---|---:|---:|---:|
+| C1 invalidation | 129 -> 118 | 127 -> 118 | 0 -> 0 |
+| C2 scopes/sheets | 35 -> 3 | 42 -> 5 | 2 -> 2 |
+| C3 style/storage | 134 -> 101 | 136 -> 103 | 78 -> 78 |
+| C4 renderers | 172 -> 145 | 172 -> 145 | 47 -> 47 |
+| C6 view/layout | 19 -> 0 | 19 -> 0 | 0 -> 0 |
+| C7 theme | 17 -> 15 | 17 -> 15 | 0 -> 0 |
+| C8 SVG | 85 -> 1 | 84 -> 1 | 0 -> 0 |
+| C9 animation | 6 -> 0 | 9 -> 0 | 0 -> 0 |
+| C12 paint | 17 -> 17 | 17 -> 17 | 14 -> 14 |
+| C15 fonts | 6 -> 0 | 6 -> 0 | 4 -> 4 |
+| C18 parsers | 2 -> 0 | 0 -> 0 | 0 -> 0 |
+| other | 14 -> 9 | 9 -> 9 | 18 -> 18 |
+
+Per-TU includes on the same nine original D3 implementation files:
+342 violations / 102 distinct headers -> 126 / 21. Including the five
+new or moved implementation files: 175 / 21 across fourteen files.
+The baseline uses the unmodified scanner on an archive of the merged base
+(`build/d3-baseline-src`), since the first original scan used an incorrect
+source prefix and failed; that failed run is not evidence. Residual includes
+come through shared N2 node inlines, parser idioms and CompositeOperation.
+No allowlist or gate predicate changed.
+
+`scripts/g2-gate.sh --report-only`: CSS 0 seams / 4.19 MB after cuts and
+resload 43 seams / 2.67 MB after cuts, unchanged. Includes improve from
+17995 violations / 361 headers to 17557 / 358. G2 remains RED for its
+existing resload seams. `scripts/g1-gate.sh --report-only`: 0 PAGE cuts
+for dom/style/render/css, STOP 298/144/293/0; includes 226 lower-layer
+objects, 0 violations. `g1-include-entries.py --check-decisions
+ docs/cut/G1-data-headers.md`: 165 decision rows, 0 problems.
+
+Six-target build plus all four check-quick plumbing targets exits 0
+(`build/d3-final-build.log`, 46s; final step links margen_g1_plumbing).
+`check-quick.sh`: all G1/IS/IR/N2/D1/D2/D3/SV/AN/G4 P3/P4 plumbing passes;
+585 quick reftests, golden 480, current 484, lost 0, GREEN; 29/29 features,
+QUICK TIER OK. `check-full.sh`: 18120 reftests, golden 14876, current 14982,
+lost 0, newly passing 106, GREEN; 29/29 features, FULL TIER OK.
+All six verification stage exit files contain 0. Golden lists, tolerances,
+harnesses and check scripts are unchanged. Existing assertions remain intact.
+
+### D3: PR #44 review fixes (L2, L3, L4)
+
+L2 now runs actual shadow-root link insertion and an XHTML xml-stylesheet
+processing instruction through the resource provider. Assertions observe collection
+registration, PI pending state during loading and after completion/removal, and
+media and disabled behavior. Style-attribute invalidation asserts the exact
+InlineStyleInvalid versus ElementInvalid level. Color input activation runs with
+a user gesture; host callbacks observe picker creation, its root-view rectangle,
+and repaint on cancellation without a value change, plus rejection without a renderer.
+These are caller checks in addition to the pre-existing direct-operation assertions.
+
+Seven local, uncommitted mutations each built and failed an assertion: wrong link
+scope (shadow sheet count), omitted PI pending add (pending state during resolve),
+omitted PI pending remove (attached sheet list), forced SubjectPositionOnly (exact
+validity), inverted color renderer guard (activation), omitted handle repaint
+(host invalidation), and empty color caller rectangle (picker geometry). All source
+mutations were restored. Logs: build/pr44-mutations.log and build/pr44-mut-*-*.log.
+
+L3 removes the stale private SelectorMatchSupport.h include from StyleScope.h.
+L4 places the no-unify SelectorMatchSupport.cpp beside the other dom/selectors
+selector entries without shifting unified bundles, and removes the duplicate
+Document forward declaration. Existing wiring/history stays intact per the lead's
+binding PR #44 decisions; no assertion, golden list, check or gate script changed.
+
+The L2-L4 tree builds all ten executable targets (including all five plumbing
+targets) successfully. check-quick.sh is GREEN with 0 lost and 29/29 features;
+all quick-tier plumbing and the additional G5 plumbing pass. Evidence:
+build/pr44-low-build.log, build/pr44-low-quick.log, build/pr44-low-g5.log;
+all corresponding exit files contain 0.
 ## H1 deviations
 
 Recorded by G3 H1 (branch g3-h1, PR #42; implemented and fix-round by Claude Sonnet 5.5, cross-reviewed by Claude Opus 5.5). H1 moved the input elements, input types, text controls and their shadow parts onto the layer interfaces; its P0b operations are listed in the PR description.
@@ -687,6 +842,20 @@ None for custom style. The `Element::resolveCustomStyle` virtual and the fallbac
 
 `g3-gate.sh --report-only` (domtree): seams whose source symbol is in H2 files 49+ -> 0 (HTMLSelectElement 49, ValidatedFormListedElement 12, SelectFallbackButtonElement 10, Option 8, FieldSet 8, Progress 7, FormControl 6, Form 6, OptGroup 4, ...). `g3-dom-includes.py --report-only` over the 16 H2 files: 1141 -> 309 file/header violations (231 -> 43 distinct headers). `g1-gate.sh` and `g2-gate.sh` counts unchanged. `checkFormControlLayer` (`margen_g1_plumbing`) observes: the factory cases and renderer classes, every operation against the direct renderer call, the progress position after `ProgressValue`, the menu-list and list-box width after `OptionsChanged`, the list-box scroll position after `SelectionChanged`, and the search field's cancel-button visibility on attach and after a style recalculation (the base `UpdateFromElement` mapping; it fails without it).
 
+### D3: PR #44 upstream merge and M1/L5
+
+Merged origin/rust-workspace at 44c5fd3f (H1 and H2, including the lead's
+plumbing merge fix). Both sides of the design notes and all plumbing functions
+and main calls are retained. A source comparison against both merge parents
+confirms each check function is whole; the only assertion edits are M1's
+redundant D3 rootFrameID comparison removed in favor of H1's identical comparison,
+now called through a const interface with an additional no-frame-view assertion.
+
+M1 keeps one const DocumentLayoutQueries::rootFrameID operation, one null
+implementation, and one render implementation. H1's null-safe body remains in
+RenderTextControlDOMUpdates.cpp, made const; D3's unsafe duplicate body is removed
+from RenderDOMServices.cpp. Every text/date/color caller uses that single operation.
+No golden list, check/gate script or assertion strength was changed.
 ## H3 deviations
 
 Recorded by G3 H3 (branch `g3-h3`, PR #43, 2026-12-07, base: `origin/rust-workspace` with G3 D1, D2, H1 and H2 merged; fix round after the cross-model review).
@@ -702,3 +871,27 @@ Recorded by G3 H3 (branch `g3-h3`, PR #43, 2026-12-07, base: `origin/rust-worksp
 - **`HTMLFrameOwnerElement::renderWidget()`** is declared on the dom class (`RenderWidget* renderWidget() const`, `html/HTMLFrameOwnerElement.h`) and defined in the render layer (`rendering/RenderHTMLDOMUpdates.cpp`): domtree declares a symbol it cannot define. Its callers are in `page/` and `rendering/` only. Owner G3 Z: turn it into a render-layer free function (`renderWidgetOf(HTMLFrameOwnerElement&)`) and drop the declaration.
 - **`RendererHandle::attachImageResource` / `attachImageInputResource` and the two alt-text routes** (deviation 3). Owner G3 Z.
 - `Element::createElementRenderer` and the factory's calls of it for the elements other packages own stay until Z (N1 transitional paths).
+
+H3 follow-up merge: origin/rust-workspace at c58f8b7a is also retained. Its
+HTML factory bodies live only in ElementRendererFactory+HTML.cpp; all H3 plumbing
+functions and main calls are preserved. The null layer retains H3 operations and
+the single const rootFrameID implementation, dropping the incoming non-const duplicate.
+
+Final H1/H2/H3 verification (2026-12-08): the detached build completes all 295
+steps (2750s), and all five plumbing executables pass, including D3/H1/H2/H3.
+Quick tier: 484 current / 480 golden, 0 lost, 4 newly passing; full tier:
+14982 current / 14876 golden, 0 lost, 106 newly passing. Both tiers are GREEN
+with 29/29 features. The decision audit reports 165 rows and 0 problems.
+
+Report-only gates retain their existing RED status. G3 domtree/markdom/svgdom
+seams improve from 105/109/163 after H1/H2 to 74/78/163 after H3, with
+4.49/5.25/4.10 MB after cuts. Domtree include violations improve 4271 -> 3660
+(276 -> 258 headers); markdom stays 190/30. G2 stays CSS 0 seams / 4.19 MB
+after cuts, resload 43 / 2.67 MB, and 17557 include violations / 358 headers.
+Its resload plain closure is 22.58 MB (22.57 before H3; H3's own recorded
+build/closure/g2-counts.json reports 22.59 MB). No gate predicate changed.
+
+Evidence: build/pr44-h3-{build,plumbing,quick,full,g3-gate,g2-gate,decisions}.log
+and matching exit files, all 0. Source comparison against both merge parents
+retains every check function and main call, allowing only M1's stronger const
+and no-view checks; factory definitions are unique across all translation units.

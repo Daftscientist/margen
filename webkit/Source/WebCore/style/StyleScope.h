@@ -85,6 +85,7 @@ public:
     explicit Scope(ShadowRoot&);
 
     ~Scope();
+    Ref<TreeScopeStyleSheetsHandle> handle() override;
 
     const Vector<Ref<CSSStyleSheet>>& activeStyleSheets() const LIFETIME_BOUND { return m_activeStyleSheets; }
 
@@ -109,6 +110,7 @@ public:
 
     bool usesStyleBasedEditability() const override { return m_usesStyleBasedEditability; }
     bool usesHasPseudoClass() const override { return m_usesHasPseudoClass; }
+    SelectorsForStyleAttribute selectorsForStyleAttribute() override;
 
     bool activeStyleSheetsContains(const CSSStyleSheet&) const;
 
@@ -159,6 +161,8 @@ protected:
 
 private:
     friend class DocumentScope;
+
+    RefPtr<TreeScopeStyleSheetsHandle> m_styleSheetsHandle;
 
     bool NODELETE isForUserAgentShadowTree() const;
 
@@ -235,8 +239,6 @@ private:
     const UniqueRef<CSSCounterStyleRegistry> m_counterStyleRegistry;
 };
 
-RefPtr<HTMLSlotElement> assignedSlotForScopeOrdinal(const Element&, ScopeOrdinal);
-RefPtr<Element> hostForScopeOrdinal(const Element&, ScopeOrdinal);
 
 inline void Scope::flushPendingUpdate()
 {
