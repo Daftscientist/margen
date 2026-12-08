@@ -74,7 +74,7 @@ void PositionIterator::increment()
     }
 
     RefPtr anchorNode = node();
-    if (anchorNode->renderer() && !anchorNode->hasChildNodes() && m_offsetInAnchor < lastOffsetForEditing(*anchorNode))
+    if (anchorNode->rendererHandle() && !anchorNode->hasChildNodes() && m_offsetInAnchor < lastOffsetForEditing(*anchorNode))
         m_offsetInAnchor = Position::uncheckedNextOffset(anchorNode.get(), m_offsetInAnchor);
     else {
         m_nodeAfterPositionInAnchor = WTF::move(anchorNode);
@@ -106,7 +106,7 @@ void PositionIterator::decrement()
         m_anchorNode = m_anchorNode->lastChild();
         m_offsetInAnchor = m_anchorNode->hasChildNodes()? 0: lastOffsetForEditing(*protect(m_anchorNode));
     } else {
-        if (m_offsetInAnchor && m_anchorNode->renderer())
+        if (m_offsetInAnchor && m_anchorNode->rendererHandle())
             m_offsetInAnchor = Position::uncheckedPreviousOffset(m_anchorNode.get(), m_offsetInAnchor);
         else {
             m_nodeAfterPositionInAnchor = m_anchorNode;

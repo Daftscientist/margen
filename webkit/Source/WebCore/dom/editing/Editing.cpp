@@ -351,7 +351,7 @@ static bool NODELETE hasARenderedDescendant(Node* node, Node* excludedNode)
             n = NodeTraversal::nextSkippingChildren(*n, node);
             continue;
         }
-        if (n->renderer())
+        if (n->rendererHandle())
             return true;
         n = NodeTraversal::next(*n, node);
     }
@@ -363,7 +363,7 @@ RefPtr<Node> highestNodeToRemoveInPruning(Node* node)
     RefPtr<Node> previousNode;
     RefPtr rootEditableElement = node ? node->rootEditableElement() : nullptr;
     for (RefPtr currentNode = node; currentNode; currentNode = currentNode->parentNode()) {
-        if (currentNode->renderer()) {
+        if (currentNode->rendererHandle()) {
             if (!editingLayout().rendererKinds(*currentNode).contains(EditingRendererKind::CanHaveChildren) || hasARenderedDescendant(currentNode.get(), previousNode.get()) || rootEditableElement == currentNode.get())
                 return previousNode;
         }

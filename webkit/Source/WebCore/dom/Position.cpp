@@ -580,7 +580,7 @@ RefPtr<Node> Position::rootUserSelectAllForNode(Node* node)
 
     Node* candidateRoot = node;
     while (parent) {
-        if (!parent->renderer()) {
+        if (!parent->rendererHandle()) {
             parent = parent->parentNode();
             continue;
         }

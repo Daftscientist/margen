@@ -84,12 +84,10 @@
 #include "ScriptElement.h"
 #include "Settings.h"
 #include "StylePropertiesInlines.h"
-#include "TextIterator.h"
 #include "TypedElementDescendantIterator.h"
 #include "TypedElementDescendantIteratorInlines.h"
 #include "UnicodeHelpers.h"
 #include "VisibleSelection.h"
-#include "VisibleUnits.h"
 #include <ranges>
 #include <wtf/StdLibExtras.h>
 #include <wtf/URL.h>
