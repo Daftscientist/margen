@@ -73,7 +73,7 @@ Reading:
 | `margen-wtf` | WTF on the system allocator | libc, glib, ICU | **done**, builds isolated |
 | `margen-build` | build-script helper | none | **done** |
 | `webnames` | `QualifiedName`, its cache and generated HTML/SVG name tables | WTF; below tokenizers and cssmodel | G2 P6 decouples; G2 R relocates (O3, 2026-12-01) |
-| `cssparse` | CSS Syntax tokenizer (later: selector parsing, rule structure) | tokenizer + WTF | **tokenizer done**, isolation test passes |
+| `cssparse` | CSS tokenizer, stylesheet, rule, selector and value parsing, serialization | the css model (425 TUs) + names + WTF | **done (G2 Z)**: parse and serialize API, isolation test passes (6.6 MB test binary, 0 forbidden symbols) |
 | `htmlparse` | HTML tokenizer (tree builder joins when `domtree` exists) | tokenizer + entity table + WTF | **tokenizer done**, isolation test passes (1.9 MB test binary, 19 WebCore classes) |
 | `imgcodec` | image decoding to pixels | decoders + WTF | next |
 | `textshape` | fonts, metrics, shaping | font stack | next |

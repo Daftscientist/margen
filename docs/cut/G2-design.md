@@ -369,3 +369,31 @@ Package R relocated the shared headers and sources into the directories of their
 | model include scan: violations into the css components that left `css/` (CSSOM, font runtime, selector matching, query evaluation) | not counted | 1,242 pairs, 48 headers (G2 Z) |
 
 The model is now a set of directories (`css/` without `css/scripts/`, `style/values/`, `style/calc/`, minus the style images and the recorded style-only files), and `g2-model-includes.py` checks the manifest against it. The 14 QualifiedName seams, the 13 SVG path data seams and the 10 `rendering/style` seams are gone; the generated name tables count as the webnames crate.
+
+## Z results (2026-12-08)
+
+Closing package Z (branch `g2-z`). `scripts/g2-gate.sh` (strict) exits 0 and is wired into `check-quick.sh`: zero css seams, plain closure 4.19 MB (bound 6 MB), model include scan zero, `scripts/check-isolation.sh cssparse` OK. **resload is not at zero**: it is recorded as the handoff that G2 package Z item 6 allows (`docs/cut/G2-resload-handoff.md`), and the gate fails if its 43 seams grow. Decision O2 (all resload seams solved in G2) is therefore **not met**; the load-driver package named in that note closes it.
+
+| | before Z (merged base, `build/g2-gate-before.log`) | after Z |
+|---|---|---|
+| G2 css seams (plain closure / after cuts) | 0 (4.19 MB / 4.19 MB) | 0 (4.19 MB / 4.19 MB) |
+| G2 resload seams (plain closure / after cuts) | 43 (22.59 MB / 2.67 MB) | 43 (22.59 MB / 2.69 MB), handoff ceiling |
+| model include scan: violating files, file/header pairs, distinct headers | 206 of 426, 17,995, 361 | **0 of 425, 0, 0** |
+| of which into the relocated CSSOM, font runtime, selector and query directories | 1,242 pairs, 48 headers (R baseline) | 0 |
+| `scripts/g1-gate.sh` | exit 0, 0 violations | exit 0, 0 violations, 249 lower-layer objects (G2 boundary: 12 pairs into 7 headers, reported) |
+| `crates/cssparse` | tokenizer, 44 vendored files | parser and serializer, 457 translation units, 1,403 vendored files (10.8 MB); isolation test binary 6.6 MB, 0 forbidden symbols |
+
+What Z changed:
+
+- **Include scan 17,995 to 0.** Eighty unused upward includes were deleted (each deletion checked by a syntax check of its TU). BuilderState conversions of 25 style value TUs moved to `style/conversion/*+Conversion.cpp`; `StylePrimitiveNumericTypes+Conversions.h` no longer includes `StyleBuilderState.h` (its BuilderState reads are out of line in `style/conversion/StyleConversionData+BuilderState.cpp`). `MutableStyleProperties` owns its CSSOM wrapper through `css/CSSOMWrapperHandle.h` (accessors in `dom/cssom/StyleProperties+CSSOM.cpp`); `CSS::SerializationContext` keeps the per-style-sheet replacement URLs behind `StyleSheetReplacementURLs` (`dom/cssom/CSSSerializationContext+CSSOM.cpp`); `toCounterStyleSystemEnum` lives in the model; the font-format/font-tech queries of `@supports` go through `platform/graphics/FontFormatSupport.h`. Moves (`docs/cut/G2-Z-moves.tsv`): `DeprecatedGlobalSettings` to `platform/`, `PseudoElementIdentifier`, `ScopedName` and `StyleScopeOrdinal` to `style/values/`, `CSSRegisteredCounterStyle` to `style/fonts/`.
+- **cssparse grows (O6).** `scripts/native/cssparse.sources` lists the 425 model TUs, the generated property, value, colour and selector tables, the name tables (QualifiedName and its cache) and the platform sources the link needs (colour conversion and serialization, timers, thread globals). The Rust API is `parse_value`, `parse_declarations`, `parse_selector_list` and `parse_stylesheet`; the tests assert WebKit's own serialization. WebCore atoms belong to their thread, so one engine thread serves every call and plays the main thread. Building the crate standalone found three things the unified engine build hid, all fixed in the engine sources: files that compiled only through an earlier bundle include, `StyleRuleBase` destruction living in a CSSOM translation unit, and a font-backend include in two parsers.
+- **PR #18 follow-ups (1) to (7)** are in the style layer (commits `baa3028c`, `b117ce00`). **Transitional removal:** the D9 `CachedCSSStyleSheet` overloads of `StyleSheetContents` are deleted, `HTMLLinkElement` parses through the import fetch (`55ae830a`).
+- **Tooling:** `extract-native.py` forwards a generated header exported twice to its DerivedSources original; `vendor-crates.sh` honours `BUILD_DIR`; `margen-build` keeps PAL's directory off the quoted-include path and adds the vendored Skia header root; `check-isolation.sh` no longer dies of SIGPIPE on its class listing.
+
+Not done in Z, with owners:
+
+- **resload (43 seams):** the load-driver package, `docs/cut/G2-resload-handoff.md` (lead, after G1 Z6).
+- **SV2's G2-owned seams (9: `SVGLengthContext::computeNonCalcLength`, `cssConversionData`, the two `metricsOfPrimaryFont` reads and the five `valueForSizeType` instantiations):** `svg/SVGLengthContext.cpp` calls `Style::conversionDataForStyle`, `Style::computeNonCalcLengthDouble` and `ComputedStyle::metricsOfPrimaryFont` directly, and G3's gate bans the `WebCore::Style::` owner prefix whatever directory the function lives in. The cut needs two operations on the style layer behind the DOM interfaces that `g3-sv2` introduces (`DOMSVGLayers`), so it is done on top of the merged SV2 and measured with `g3-gate.sh` there (G3 Z, with this note as the specification). `g3-sv2` is not merged into this tree, so it could not be measured here.
+- **webnames crate (O3):** QualifiedName and the generated name tables are vendored inside cssparse for now; extracting them into `crates/webnames` is the remaining step of O3.
+- **Merge note for `g3-d3`:** D3 moves `StyleScopeOrdinal.h` to `dom/selectors/`, Z moves it to `style/values/` (the model's `ScopedName.h` includes it). The merge is a rename/rename conflict plus list conflicts in `Headers.cmake` and `G4-cssstyle-sources.txt`; resolve it by keeping `style/values/StyleScopeOrdinal.h` (D3's includers use the basename). D3's `HTMLLinkElement`, `HTMLStyleElement` and `StyledElement` edits merge without conflict (`git merge-tree` shows only the include line of `HTMLLinkElement.cpp` as auto-merged); nothing of D3 was undone.
+

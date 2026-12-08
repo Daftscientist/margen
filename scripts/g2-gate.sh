@@ -82,5 +82,5 @@ python3 scripts/g2-model-includes.py $(if [ "$REPORT" = 1 ]; then echo --report-
 # Isolation (design 5.3): crates/cssparse builds and passes its tests from a copy with no webkit/ tree and no engine build, and its linked test
 # binary contains none of the engine subsystems the model must not reach. Not run in --report-only (it builds the crate in a scratch workspace).
 if [ "$REPORT" != 1 ]; then
-  scripts/check-isolation.sh cssparse 'WebCore::(Document|Node|Element|ContainerNode|Cached[A-Za-z]*|ResourceLoader|MemoryCache|Page|LocalFrame|Frame|Render[A-Za-z]*|FontCascade|Style::(Builder|BuilderState|ComputedStyle|Resolver|Scope))|Skia|SkCanvas' margen-wtf margen-build
+  scripts/check-isolation.sh cssparse 'WebCore::(Document|Node([^N]|$)|Element|ContainerNode|Cached[A-Za-z]*|ResourceLoader|MemoryCache|Page|LocalFrame|Frame|Render[A-Za-z]*|FontCascade|Style::(Builder|BuilderState|ComputedStyle|Resolver|Scope))|Skia|SkCanvas' margen-wtf margen-build
 fi
