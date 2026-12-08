@@ -165,17 +165,13 @@ public:
     const SVGPropertyRegistry& propertyRegistry() const LIFETIME_BOUND { return m_propertyRegistry.get(); }
     inline void detachAllProperties(); // Defined in SVGElementInlines.h
 
-    bool isAnimatedPropertyAttribute(const QualifiedName&) const;
+    bool isAnimatedPropertyAttribute(const QualifiedName&) const override;
     bool isAnimatedAttribute(const QualifiedName&) const;
     bool isAnimatedStyleAttribute(const QualifiedName&) const;
 
-    // G3 D11: dom reaches these through the Element virtuals. synchronizeAttribute() and
-    // synchronizeAllAttributes() stay as forwarders for the callers that have not switched yet (D15).
     void synchronizeLazyAttribute(const QualifiedName&) override;
     void synchronizeAllLazyAttributes() override;
     void detachAllLazyProperties() override;
-    void synchronizeAttribute(const QualifiedName& name) { synchronizeLazyAttribute(name); }
-    void synchronizeAllAttributes() { synchronizeAllLazyAttributes(); }
 
     void commitPropertyChange(SVGProperty*) override;
     void commitPropertyChange(SVGAnimatedPropertyBase&);

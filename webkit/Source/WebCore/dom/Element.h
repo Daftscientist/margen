@@ -624,6 +624,8 @@ public:
     // which existing guard the outer value reproduces exactly; the two guards differ for RenderSVGInline.
     virtual std::optional<std::optional<FloatRect>> svgLayoutBoundingBox(SVGLayoutBoxQuery) const { return std::nullopt; }
     virtual void detachAllLazyProperties() { }
+    // The attribute is a property that SVG animation drives (SVGElement::isAnimatedPropertyAttribute); false for every other element.
+    virtual bool isAnimatedPropertyAttribute(const QualifiedName&) const { return false; }
 
     WEBCORE_EXPORT const AtomString& NODELETE userAgentPart() const;
     WEBCORE_EXPORT void setUserAgentPart(const AtomString&);

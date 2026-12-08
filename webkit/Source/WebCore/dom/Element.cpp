@@ -4404,10 +4404,7 @@ bool Element::fastAttributeLookupAllowed(const QualifiedName& name) const
     if (name == HTMLNames::styleAttr)
         return false;
 
-    if (auto* svgElement = dynamicDowncast<SVGElement>(*this))
-        return !svgElement->isAnimatedPropertyAttribute(name);
-
-    return true;
+    return !isAnimatedPropertyAttribute(name);
 }
 #endif
 
