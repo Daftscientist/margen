@@ -28,8 +28,7 @@
 
 #include "CSSKeywordColor.h"
 #include "Document.h"
-#include "PlatformRenderTheme.h"
-#include "RenderTheme.h"
+#include "StyleTheme.h"
 #include "StyleBuilderState.h"
 #include "StyleColor.h"
 #include "StyleColorResolutionState.h"
@@ -45,7 +44,7 @@ WebCore::Color colorFromKeyword(CSSValueID keyword, OptionSet<StyleColorOptions>
     if (CSS::isAbsoluteColorKeyword(keyword))
         return CSS::colorFromAbsoluteKeyword(keyword);
 
-    return RenderTheme::singleton().systemColor(keyword, options);
+    return defaultStyleTheme().systemColor(keyword, options);
 }
 
 
@@ -61,7 +60,7 @@ Color toStyleColor(const CSS::KeywordColor& unresolved, ColorResolutionState& st
     case CSSValueWebkitActivelink:
         return { protectedDocument->activeLinkColor(state.style) };
     case CSSValueWebkitFocusRingColor:
-        return { RenderTheme::singleton().focusRingColor(protectedDocument->styleColorOptions(state.style.ptr())) };
+        return { defaultStyleTheme().focusRingColor(protectedDocument->styleColorOptions(state.style.ptr())) };
     case CSSValueCurrentcolor:
         return { CurrentColor() };
     default:

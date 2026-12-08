@@ -30,6 +30,7 @@
 #if USE(THEME_ADWAITA)
 
 #include "Adwaita.h"
+#include "StyleThemeAdwaita.h"
 #include "Color.h"
 #include "FloatRoundedRect.h"
 #include "GraphicsContext.h"
@@ -141,57 +142,97 @@ bool RenderThemeAdwaita::shouldHaveCapsLockIndicator(const HTMLInputElement& ele
     return element.isPasswordField();
 }
 
-Color RenderThemeAdwaita::platformActiveSelectionBackgroundColor(OptionSet<StyleColorOptions>) const
+Color RenderThemeAdwaita::platformActiveSelectionBackgroundColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformActiveSelectionBackgroundColor(argument0);
+#else
     return systemAccentColor().colorWithAlphaMultipliedBy(0.3);
+#endif
 }
 
 Color RenderThemeAdwaita::platformInactiveSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformInactiveSelectionBackgroundColor(options);
+#else
     if (options.contains(StyleColorOptions::UseDarkAppearance))
         return SRGBA<uint8_t> { 255, 255, 255, 25 };
 
     return SRGBA<uint8_t> { 0, 0, 0, 25 };
+#endif
 }
 
-Color RenderThemeAdwaita::platformActiveSelectionForegroundColor(OptionSet<StyleColorOptions>) const
+Color RenderThemeAdwaita::platformActiveSelectionForegroundColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformActiveSelectionForegroundColor(argument0);
+#else
     return { };
+#endif
 }
 
-Color RenderThemeAdwaita::platformInactiveSelectionForegroundColor(OptionSet<StyleColorOptions>) const
+Color RenderThemeAdwaita::platformInactiveSelectionForegroundColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformInactiveSelectionForegroundColor(argument0);
+#else
     return { };
+#endif
 }
 
 Color RenderThemeAdwaita::platformActiveListBoxSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformActiveListBoxSelectionBackgroundColor(options);
+#else
     return platformActiveListBoxSelectionForegroundColor(options).colorWithAlpha(0.15);
+#endif
 }
 
 Color RenderThemeAdwaita::platformInactiveListBoxSelectionBackgroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformInactiveListBoxSelectionBackgroundColor(options);
+#else
     return platformInactiveListBoxSelectionForegroundColor(options).colorWithAlpha(0.15);
+#endif
 }
 
 Color RenderThemeAdwaita::platformActiveListBoxSelectionForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformActiveListBoxSelectionForegroundColor(options);
+#else
     return options.contains(StyleColorOptions::UseDarkAppearance) ? Color::white : Color::black;
+#endif
 }
 
 Color RenderThemeAdwaita::platformInactiveListBoxSelectionForegroundColor(OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformInactiveListBoxSelectionForegroundColor(options);
+#else
     return platformActiveListBoxSelectionForegroundColor(options);
+#endif
 }
 
-Color RenderThemeAdwaita::platformFocusRingColor(OptionSet<StyleColorOptions>) const
+Color RenderThemeAdwaita::platformFocusRingColor(OptionSet<StyleColorOptions> argument0) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformFocusRingColor(argument0);
+#else
     return systemFocusRingColor();
+#endif
 }
 
 float RenderThemeAdwaita::platformFocusRingWidth() const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformFocusRingWidth();
+#else
     return Adwaita::focusLineWidth;
+#endif
 }
 
 void RenderThemeAdwaita::platformColorsDidChange()
@@ -202,7 +243,11 @@ void RenderThemeAdwaita::platformColorsDidChange()
 
 String RenderThemeAdwaita::extraDefaultStyleSheet()
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().extraDefaultStyleSheet();
+#else
     return StringImpl::createWithoutCopying(themeAdwaitaUserAgentStyleSheet);
+#endif
 }
 
 #if ENABLE(VIDEO)
@@ -266,6 +311,9 @@ String RenderThemeAdwaita::mediaControlsFormattedStringForDuration(double durati
 
 Color RenderThemeAdwaita::systemColor(CSSValueID cssValueID, OptionSet<StyleColorOptions> options) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().systemColor(cssValueID, options);
+#else
     const bool useDarkAppearance = options.contains(StyleColorOptions::UseDarkAppearance);
 
     switch (cssValueID) {
@@ -309,46 +357,74 @@ Color RenderThemeAdwaita::systemColor(CSSValueID cssValueID, OptionSet<StyleColo
     default:
         return RenderTheme::systemColor(cssValueID, options);
     }
+#endif
 }
 
 bool RenderThemeAdwaita::isControlStyled(const Style::ComputedStyle& style) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().isControlStyled(style);
+#else
     auto appearance = style.usedAppearance();
     if (appearance == StyleAppearance::TextField || appearance == StyleAppearance::TextArea || appearance == StyleAppearance::SearchField || appearance == StyleAppearance::Listbox)
         return style.nativeAppearanceDisabled();
 
     return RenderTheme::isControlStyled(style);
+#endif
 }
 
-void RenderThemeAdwaita::adjustTextFieldStyle(Style::ComputedStyle& style, const Element*) const
+void RenderThemeAdwaita::adjustTextFieldStyle(Style::ComputedStyle& style, const Element* argument1) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustTextFieldStyle(style, argument1);
+#else
     if (!style.hasExplicitlySetBorderRadius())
         style.setBorderRadius({ 5_css_px, 5_css_px });
+#endif
 }
 
 void RenderThemeAdwaita::adjustTextAreaStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustTextAreaStyle(style, element);
+#else
     adjustTextFieldStyle(style, element);
+#endif
 }
 
 void RenderThemeAdwaita::adjustSearchFieldStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustSearchFieldStyle(style, element);
+#else
     adjustTextFieldStyle(style, element);
+#endif
 }
 
 void RenderThemeAdwaita::adjustMenuListStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustMenuListStyle(style, element);
+#else
     RenderTheme::adjustMenuListStyle(style, element);
     style.setLineHeight(Style::ComputedStyle::initialLineHeight());
+#endif
 }
 
 void RenderThemeAdwaita::adjustMenuListButtonStyle(Style::ComputedStyle& style, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustMenuListButtonStyle(style, element);
+#else
     adjustMenuListStyle(style, element);
+#endif
 }
 
 Style::PaddingBox RenderThemeAdwaita::platformPopupInternalPaddingBox(const Style::ComputedStyle& style) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().platformPopupInternalPaddingBox(style);
+#else
     if (style.usedAppearance() == StyleAppearance::None || style.usedAppearance() == StyleAppearance::Base)
         return { 0_css_px };
 
@@ -360,6 +436,7 @@ Style::PaddingBox RenderThemeAdwaita::platformPopupInternalPaddingBox(const Styl
         Style::PaddingEdge::Fixed { static_cast<float>(menuListButtonPadding) },
         Style::PaddingEdge::Fixed { static_cast<float>(menuListButtonPadding) },
     };
+#endif
 }
 
 Seconds RenderThemeAdwaita::animationRepeatIntervalForProgressBar(const RenderProgress& renderer) const
@@ -373,14 +450,18 @@ IntRect RenderThemeAdwaita::progressBarRectForBounds(const RenderProgress& rende
     return { bounds.x(), bounds.y(), isHorizontal ? bounds.width() : progressBarSize, isHorizontal ? progressBarSize : bounds.height() };
 }
 
-void RenderThemeAdwaita::adjustSliderThumbSize(Style::ComputedStyle& style, const Element*) const
+void RenderThemeAdwaita::adjustSliderThumbSize(Style::ComputedStyle& style, const Element* argument1) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustSliderThumbSize(style, argument1);
+#else
     auto appearance = style.usedAppearance();
     if (appearance != StyleAppearance::SliderThumbHorizontal && appearance != StyleAppearance::SliderThumbVertical)
         return;
 
     style.setWidth(Style::PreferredSize::Fixed { static_cast<float>(sliderThumbSize) });
     style.setHeight(Style::PreferredSize::Fixed { static_cast<float>(sliderThumbSize) });
+#endif
 }
 
 IntSize RenderThemeAdwaita::sliderTickSize() const
@@ -393,15 +474,22 @@ int RenderThemeAdwaita::sliderTickOffsetFromTrackCenter() const
     return -16;
 }
 
-void RenderThemeAdwaita::adjustListButtonStyle(Style::ComputedStyle& style, const Element*) const
+void RenderThemeAdwaita::adjustListButtonStyle(Style::ComputedStyle& style, const Element* argument1) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().adjustListButtonStyle(style, argument1);
+#else
     style.setLogicalWidth(16_css_px);
     // Add a margin to place the button at end of the input field.
     style.setMarginEnd(-2_css_px);
+#endif
 }
 
 Style::PreferredSizePair RenderThemeAdwaita::controlSize(StyleAppearance appearance, const FontCascade& fontCascade, const Style::PreferredSizePair& zoomedSize, float zoomFactor) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().controlSize(appearance, fontCascade, zoomedSize, zoomFactor);
+#else
     if (!zoomedSize.width().isSizingKeywordOrAuto() && !zoomedSize.height().isSizingKeywordOrAuto())
         return RenderTheme::controlSize(appearance, fontCascade, zoomedSize, zoomFactor);
 
@@ -430,10 +518,14 @@ Style::PreferredSizePair RenderThemeAdwaita::controlSize(StyleAppearance appeara
     }
 
     return RenderTheme::controlSize(appearance, fontCascade, zoomedSize, zoomFactor);
+#endif
 }
 
-Style::MinimumSizePair RenderThemeAdwaita::minimumControlSize(StyleAppearance, const FontCascade&, const Style::MinimumSizePair& zoomedSize, float) const
+Style::MinimumSizePair RenderThemeAdwaita::minimumControlSize(StyleAppearance argument0, const FontCascade& argument1, const Style::MinimumSizePair& zoomedSize, float argument3) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().minimumControlSize(argument0, argument1, zoomedSize, argument3);
+#else
     if (!zoomedSize.width().isSizingKeywordOrAuto() && !zoomedSize.height().isSizingKeywordOrAuto())
         return zoomedSize;
 
@@ -446,10 +538,14 @@ Style::MinimumSizePair RenderThemeAdwaita::minimumControlSize(StyleAppearance, c
         resultHeight = 0_css_px;
 
     return { WTF::move(resultWidth), WTF::move(resultHeight) };
+#endif
 }
 
 Style::LineWidthBox RenderThemeAdwaita::controlBorder(StyleAppearance appearance, const FontCascade& font, const Style::LineWidthBox& zoomedBox, float zoomFactor, const Element* element) const
 {
+#if USE(THEME_ADWAITA)
+    return StyleThemeAdwaita::singleton().controlBorder(appearance, font, zoomedBox, zoomFactor, element);
+#else
     switch (appearance) {
     case StyleAppearance::PushButton:
     case StyleAppearance::DefaultButton:
@@ -461,6 +557,7 @@ Style::LineWidthBox RenderThemeAdwaita::controlBorder(StyleAppearance appearance
     }
 
     return RenderTheme::controlBorder(appearance, font, zoomedBox, zoomFactor, element);
+#endif
 }
 
 #if PLATFORM(GTK) || PLATFORM(WPE)
