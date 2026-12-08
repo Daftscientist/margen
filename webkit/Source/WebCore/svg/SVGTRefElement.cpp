@@ -21,9 +21,9 @@
  */
 
 #include "config.h"
+#include "SVGTRefElement.h"
 #include "ElementRendererKind.h"
 #include "SVGDOMNamespace.h"
-#include "SVGTRefElement.h"
 
 #include "ElementRareData.h"
 #include "EventListener.h"

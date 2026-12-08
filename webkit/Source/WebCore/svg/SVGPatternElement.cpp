@@ -22,9 +22,9 @@
  */
 
 #include "config.h"
+#include "SVGPatternElement.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
-#include "SVGPatternElement.h"
 
 #include "AffineTransform.h"
 #include "ContainerNodeInlines.h"

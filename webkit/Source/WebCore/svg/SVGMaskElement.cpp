@@ -24,10 +24,10 @@
  */
 
 #include "config.h"
+#include "SVGMaskElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
-#include "SVGMaskElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"

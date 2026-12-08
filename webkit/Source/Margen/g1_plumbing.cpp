@@ -98,6 +98,10 @@
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleKeywordColor.h"
 #include "SVGStopElement.h"
+#include "SVGResourceElementClient.h"
+#include "LegacyRenderSVGResourceContainer.h"
+#include "SVGNames.h"
+#include "HTMLNames.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include "DOMImplementation.h"
 #include "XMLDocument.h"
@@ -739,6 +743,16 @@ static void checkSVGLayoutBoundingBoxes(Margen::Engine& engine, bool lbse)
 // renderer types the createElementRenderer() bodies produced before the switch existed (read from the original sources),
 // geometry known from the markup, and direct reads of the renderers and styles, which stay the parity oracle. Runs with the
 // layer-based SVG engine off and on (a runtime setting, set before the elements are created).
+class SV2ResourceClient final : public WebCore::SVGResourceElementClient {
+public:
+    explicit SV2ResourceClient(WebCore::RenderElement& renderer) : m_renderer(renderer) { }
+    void resourceChanged(WebCore::SVGElement&) final { ++changes; }
+    const WebCore::RenderElement& renderer() const final { return m_renderer.get(); }
+    unsigned changes { 0 };
+private:
+    CheckedRef<WebCore::RenderElement> m_renderer;
+};
+
 static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
 {
     using Type = WebCore::RenderObject::Type;
@@ -749,7 +763,7 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     static constexpr const char* markup = R"HTML(<svg id="outer" width="300" height="300">
           <defs id="defs">
             <linearGradient id="lg"><stop id="stop" offset="0" stop-color="rgb(0,128,0)" stop-opacity="0.5"/></linearGradient>
-            <radialGradient id="rg"/><pattern id="pat" width="4" height="4"/><marker id="marker"/><mask id="mask"/><clipPath id="clip"/>
+            <radialGradient id="rg"/><pattern id="pat" width="4" height="4"><rect id="patcontent" width="4" height="4"/></pattern><marker id="marker"/><mask id="mask"/><clipPath id="clip"/>
             <filter id="filter"><feFlood id="flood" flood-color="rgb(1,2,3)" flood-opacity="0.5"/><feFlood id="floodcc" flood-color="currentcolor"/></filter>
           </defs>
           <symbol id="symbol"/>
@@ -881,7 +895,23 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     auto svgDocument = svgDocumentResult.releaseReturnValue();
     auto* svgDocumentRoot = dynamicDowncast<WebCore::SVGElement>(svgDocument->documentElement());
     CHECK(svgDocumentRoot && svgDocumentRoot->parentNode() == svgDocument.ptr());
+    svgDocument->clearChildNeedsStyleRecalc();
+    CHECK(!svgDocument->childNeedsStyleRecalc());
+    svgDocumentRoot->setHasValidStyle();
+    svgDocumentRoot->clearChildNeedsStyleRecalc();
+    CHECK(!svgDocumentRoot->needsStyleRecalc());
+    bool styleWasNeeded = svgDocument->needsStyleRecalc();
+    bool childStyleWasNeeded = svgDocumentRoot->needsStyleRecalc();
+    auto& detachedDriver = WebCore::DOMLayerRegistry::style().updateDriver(svgDocument.get());
+    bool treeUpdateWasPending = detachedDriver.hasPendingRenderTreeUpdate();
+    bool layoutWasNeeded = detachedDriver.needsLayout();
     WebCore::SVGFilterPrimitiveStandardAttributes::invalidateFilterPrimitiveParent(svgDocumentRoot);
+    CHECK(!svgDocument->childNeedsStyleRecalc());
+    CHECK(!svgDocumentRoot->childNeedsStyleRecalc());
+    CHECK(svgDocument->needsStyleRecalc() == styleWasNeeded);
+    CHECK(svgDocumentRoot->needsStyleRecalc() == childStyleWasNeeded);
+    CHECK(detachedDriver.hasPendingRenderTreeUpdate() == treeUpdateWasPending);
+    CHECK(detachedDriver.needsLayout() == layoutWasNeeded);
     CHECK(!svgRender.layerBasedCTM(element("norender"), nullptr, false));
     CHECK(downcast<WebCore::SVGGraphicsElement>(element("attrmoved")).getCTM() == WebCore::AffineTransform(1, 0, 0, 1, 3, 4));
     auto rectLength = svgRender.shapeTotalLength(element("rect"));
@@ -938,6 +968,58 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
         CHECK(rectElement.renderer()->needsLayout());
         document->updateLayout();
         CHECK(!rectElement.renderer()->needsLayout());
+    }
+
+    // Every declared SVG notification is handled in both engines, with the right receiver type.
+    // Missing cases must fail even when their guarded action is a no-op on this engine.
+    using Update = WebCore::ElementRendererUpdate;
+    struct Notification { Update update; const char* receiver; };
+    const Notification notifications[] = {
+        { Update::SVGRepaintClientsOfReferencedResources, "clip" },
+        { Update::SVGInvalidateMarker, "marker" },
+        { Update::SVGInvalidateFilter, "filter" },
+        { Update::SVGInvalidatePattern, "pat" },
+        { Update::SVGDirtyVisibleContentStatus, "rect" },
+        { Update::SVGInvalidateResourceImageBuffers, "rect" },
+        { Update::SVGMarkFilterEffectForRebuild, "flood" },
+        { Update::SVGMarkForLayoutAndParentResourceInvalidation, "rect" },
+        { Update::SVGTextPositioningValuesChanged, "text" },
+        { Update::SVGResourceContainerIdChanged, "pat" },
+        { Update::SVGMarkAllClientsForRepaint, "patcontent" },
+    };
+    for (auto& notification : notifications) {
+        CHECK(element(notification.receiver).renderer());
+        CHECK(WebCore::dispatchSVGElementStateDidChange(*element(notification.receiver).renderer(), notification.update));
+    }
+    CHECK(!WebCore::dispatchSVGElementStateDidChange(*element("rect").renderer(), Update::AltTextChanged));
+    document->updateLayout();
+
+    if (!lbse) {
+        auto& pattern = downcast<WebCore::LegacyRenderSVGResourceContainer>(*element("pat").renderer());
+        auto& extension = WebCore::svgTreeScopeExtension(*document);
+        auto id = element("pat").getIdAttribute();
+        CHECK(extension.lookupLegacySVGResoureById(id) == &pattern);
+        extension.removeSVGResource(id, pattern);
+        CHECK(!extension.lookupLegacySVGResoureById(id));
+        element("pat").rendererHandle()->elementStateDidChange(Update::SVGResourceContainerIdChanged);
+        CHECK(extension.lookupLegacySVGResoureById(id) == &pattern);
+    }
+
+    if (lbse) {
+        // Observe the callback through the real RendererHandle/RenderElement forwarding path.
+        // Returning true without invalidating the resource must fail too.
+        for (auto [update, id] : { Notification { Update::SVGInvalidateMarker, "marker" },
+                                  Notification { Update::SVGInvalidateFilter, "filter" },
+                                  Notification { Update::SVGInvalidatePattern, "pat" },
+                                  Notification { Update::SVGResourceContainerIdChanged, "pat" } }) {
+            auto& resource = downcast<WebCore::SVGElement>(element(id));
+            SV2ResourceClient client(*element("rect").renderer());
+            resource.addReferencingCSSClient(client);
+            CHECK(client.changes == 0);
+            resource.rendererHandle()->elementStateDidChange(update);
+            CHECK(client.changes == 1);
+            resource.removeReferencingCSSClient(client);
+        }
     }
 
     // Attribute mutation must update the rendered transform, not just the DOM's matrix.

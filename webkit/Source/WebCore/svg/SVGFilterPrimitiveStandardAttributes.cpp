@@ -21,12 +21,12 @@
  */
 
 #include "config.h"
+#include "SVGFilterPrimitiveStandardAttributes.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
-#include "SVGFilterPrimitiveStandardAttributes.h"
 
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"

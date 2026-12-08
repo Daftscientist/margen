@@ -21,11 +21,11 @@
  */
 
 #include "config.h"
+#include "SVGTextPathElement.h"
 #include "ElementRendererKind.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
 #include "SVGDOMNamespace.h"
-#include "SVGTextPathElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"

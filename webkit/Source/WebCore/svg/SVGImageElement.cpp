@@ -22,10 +22,10 @@
  */
 
 #include "config.h"
+#include "SVGImageElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
-#include "SVGImageElement.h"
 
 #include "CSSPropertyNames.h"
 #include "ContainerNodeInlines.h"

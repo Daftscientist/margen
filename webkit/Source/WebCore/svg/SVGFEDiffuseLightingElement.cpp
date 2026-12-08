@@ -19,11 +19,11 @@
  */
 
 #include "config.h"
+#include "SVGFEDiffuseLightingElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "DOMSVGLayers.h"
 #include "RendererHandle.h"
-#include "SVGFEDiffuseLightingElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "FEDiffuseLighting.h"
@@ -160,7 +160,7 @@ RefPtr<FilterEffect> SVGFEDiffuseLightingElement::createFilterEffect(const Filte
     if (!lightElement)
         return nullptr;
 
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return nullptr;
 
@@ -171,7 +171,7 @@ RefPtr<FilterEffect> SVGFEDiffuseLightingElement::createFilterEffect(const Filte
 bool SVGFEDiffuseLightingElement::taintsOrigin() const
 {
     // §16.3: tainted when lighting-color depends on currentColor.
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return false;
     return DOMLayerRegistry::style().svg().lightingColorContainsCurrentColor(renderer->computedStyle());

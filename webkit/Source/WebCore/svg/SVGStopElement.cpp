@@ -20,11 +20,12 @@
  */
 
 #include "config.h"
+#include "SVGStopElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "DOMSVGLayers.h"
+#include "Color.h"
 #include "RendererHandle.h"
-#include "SVGStopElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "Document.h"
@@ -103,7 +104,7 @@ Color SVGStopElement::stopColorIncludingOpacity() const
 {
     // Return initial value 'black' as per web specification below:
     // https://svgwg.org/svg2-draft/pservers.html#StopColorProperties
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return Color::black;
 

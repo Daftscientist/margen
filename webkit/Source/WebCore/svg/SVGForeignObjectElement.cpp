@@ -20,10 +20,10 @@
  */
 
 #include "config.h"
+#include "SVGForeignObjectElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
-#include "SVGForeignObjectElement.h"
 
 #include "CSSPropertyNames.h"
 #include "ContainerNodeInlines.h"

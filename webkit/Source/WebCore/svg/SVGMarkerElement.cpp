@@ -22,9 +22,9 @@
  */
 
 #include "config.h"
+#include "SVGMarkerElement.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
-#include "SVGMarkerElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"

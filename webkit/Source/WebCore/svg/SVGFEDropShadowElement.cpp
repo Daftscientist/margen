@@ -19,11 +19,12 @@
  */
 
 #include "config.h"
+#include "SVGFEDropShadowElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "DOMSVGLayers.h"
+#include "FloatRect.h"
 #include "RendererHandle.h"
-#include "SVGFEDropShadowElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
@@ -146,7 +147,7 @@ bool SVGFEDropShadowElement::isIdentity() const
 bool SVGFEDropShadowElement::taintsOrigin() const
 {
     // §16.3: tainted when flood-color depends on currentColor.
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return false;
     return DOMLayerRegistry::style().svg().floodColorContainsCurrentColor(renderer->computedStyle());
@@ -161,7 +162,7 @@ IntOutsets SVGFEDropShadowElement::outsets(const FloatRect& targetBoundingBox, S
 
 RefPtr<FilterEffect> SVGFEDropShadowElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
 {
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return nullptr;
 

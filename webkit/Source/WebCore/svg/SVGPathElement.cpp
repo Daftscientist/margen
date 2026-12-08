@@ -20,12 +20,14 @@
  */
 
 #include "config.h"
+#include "SVGPathElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
+#include "FloatRect.h"
+#include "CSSPropertyNames.h"
 #include "RendererHandle.h"
-#include "SVGPathElement.h"
 
 #include "CSSPathValue.h"
 #include "ContainerNodeInlines.h"
@@ -228,7 +230,7 @@ ElementRendererKind SVGPathElement::rendererKind() const
 const SVGPathByteStream& SVGPathElement::pathByteStream() const
 {
     if (document().settings().cssDPropertyEnabled()) {
-        if (auto* renderer = rendererHandle()) {
+        if (CheckedPtr renderer = rendererHandle()) {
             if (auto* byteStream = DOMLayerRegistry::style().svg().pathByteStreamFromCSSD(renderer->computedStyle()))
                 return *byteStream;
             return SVGPathByteStream::empty();
@@ -247,7 +249,7 @@ const SVGPathByteStream& SVGPathElement::pathByteStream() const
 Path SVGPathElement::path() const
 {
     if (document().settings().cssDPropertyEnabled()) {
-        if (auto* renderer = rendererHandle()) {
+        if (CheckedPtr renderer = rendererHandle()) {
             if (auto path = DOMLayerRegistry::style().svg().pathFromCSSD(renderer->computedStyle()))
                 return WTF::move(*path);
             return { };

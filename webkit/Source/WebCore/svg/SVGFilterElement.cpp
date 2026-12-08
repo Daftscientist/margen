@@ -24,9 +24,9 @@
  */
 
 #include "config.h"
+#include "SVGFilterElement.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
-#include "SVGFilterElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"

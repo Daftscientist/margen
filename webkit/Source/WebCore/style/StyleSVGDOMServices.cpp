@@ -30,47 +30,56 @@ StyleSVGDOMServices& StyleSVGDOMServices::singleton()
 
 Color StyleSVGDOMServices::floodColorResolvingCurrentColor(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     return style.floodColorResolvingCurrentColor();
 }
 
 Color StyleSVGDOMServices::floodColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     return style.floodColorResolvingCurrentColorApplyingColorFilter();
 }
 
 float StyleSVGDOMServices::floodOpacity(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     return Style::evaluate<float>(style.floodOpacity());
 }
 
 bool StyleSVGDOMServices::floodColorContainsCurrentColor(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     return style.floodColor().containsCurrentColor();
 }
 
 Color StyleSVGDOMServices::lightingColorResolvingCurrentColorApplyingColorFilter(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     return style.lightingColorResolvingCurrentColorApplyingColorFilter();
 }
 
 bool StyleSVGDOMServices::lightingColorContainsCurrentColor(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     return style.lightingColor().containsCurrentColor();
 }
 
 Color StyleSVGDOMServices::stopColorIncludingOpacity(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     auto stopColor = style.stopColorResolvingCurrentColor();
     return stopColor.colorWithAlphaMultipliedBy(Style::evaluate<float>(style.stopOpacity()));
 }
 
 Color StyleSVGDOMServices::visitedDependentColor(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     return style.visitedDependentColor();
 }
 
 std::optional<Path> StyleSVGDOMServices::pathFromCSSD(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     if (auto& pathFunction = style.d().tryPath())
         return Style::path(pathFunction->parameters, FloatRect { }, style.usedZoomForLength());
     return std::nullopt;
@@ -78,6 +87,7 @@ std::optional<Path> StyleSVGDOMServices::pathFromCSSD(const Style::ComputedStyle
 
 const SVGPathByteStream* StyleSVGDOMServices::pathByteStreamFromCSSD(const Style::ComputedStyle& style) const
 {
+    CheckedRef protectedStyle { style };
     if (auto& pathFunction = style.d().tryPath())
         return &pathFunction->parameters.data.byteStream;
     return nullptr;

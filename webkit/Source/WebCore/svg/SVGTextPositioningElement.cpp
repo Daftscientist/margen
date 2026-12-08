@@ -21,9 +21,9 @@
  */
 
 #include "config.h"
+#include "SVGTextPositioningElement.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
-#include "SVGTextPositioningElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"

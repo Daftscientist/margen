@@ -21,10 +21,11 @@
  */
 
 #include "config.h"
+#include "SVGGeometryElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
-#include "SVGGeometryElement.h"
+#include "FloatPoint.h"
 
 #include "ContainerNodeInlines.h"
 #include "DOMPoint.h"

@@ -21,13 +21,14 @@
  */
 
 #include "config.h"
+#include "SVGFEImageElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
+#include "FloatRect.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
 #include "SVGDOMNamespace.h"
-#include "SVGFEImageElement.h"
 
 #include "CachedImage.h"
 #include "CachedResourceRequest.h"

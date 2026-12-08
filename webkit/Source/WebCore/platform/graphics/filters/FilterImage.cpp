@@ -27,7 +27,6 @@
 #include "FilterImage.h"
 
 #include "Filter.h"
-#include "PaintBackend.h"
 #include "GraphicsContext.h"
 #include "ImageBuffer.h"
 #include "PixelBuffer.h"
@@ -42,7 +41,7 @@ namespace WebCore {
 
 RefPtr<FilterImage> FilterImage::create(const FloatRect& primitiveSubregion, const FloatRect& imageRect, const IntRect& absoluteImageRect, bool isAlphaImage, bool isValidPremultiplied, RenderingMode renderingMode, const DestinationColorSpace& colorSpace, ImageBufferAllocator& allocator)
 {
-    ASSERT(!paintBackend().filterSizeNeedsClamping(absoluteImageRect.size()));
+    ASSERT(!allocator.filterSizeNeedsClamping(absoluteImageRect.size()));
     return adoptRef(new FilterImage(primitiveSubregion, imageRect, absoluteImageRect, isAlphaImage, isValidPremultiplied, renderingMode, colorSpace, allocator));
 }
 
@@ -216,14 +215,14 @@ static bool copyImageBytes(const PixelBuffer& sourcePixelBuffer, PixelBuffer& de
 
 static RefPtr<PixelBuffer> getConvertedPixelBuffer(ImageBuffer& imageBuffer, AlphaPremultiplication alphaFormat, const IntRect& sourceRect, DestinationColorSpace colorSpace, ImageBufferAllocator& allocator)
 {
-    auto clampedSize = paintBackend().clampedFilterSize(sourceRect.size());
+    auto clampedSize = allocator.clampedFilterSize(sourceRect.size());
     auto convertedImageBuffer = allocator.createImageBuffer(clampedSize, colorSpace, RenderingMode::Unaccelerated);
     
     if (!convertedImageBuffer)
         return nullptr;
 
     // Color space conversion happens internally when drawing from one image buffer to another
-    paintBackend().drawFilterImageBuffer(convertedImageBuffer->context(), imageBuffer, sourceRect);
+    allocator.drawFilterImageBuffer(*convertedImageBuffer, imageBuffer, sourceRect);
     PixelBufferFormat format { alphaFormat, PixelFormat::RGBA8, colorSpace };
     return convertedImageBuffer->getPixelBuffer(format, sourceRect, allocator);
 }
@@ -231,7 +230,7 @@ static RefPtr<PixelBuffer> getConvertedPixelBuffer(ImageBuffer& imageBuffer, Alp
 static RefPtr<PixelBuffer> getConvertedPixelBuffer(PixelBuffer& sourcePixelBuffer, AlphaPremultiplication alphaFormat, DestinationColorSpace colorSpace, ImageBufferAllocator& allocator)
 {
     auto sourceRect = IntRect { { } , sourcePixelBuffer.size() };
-    auto clampedSize = paintBackend().clampedFilterSize(sourceRect.size());
+    auto clampedSize = allocator.clampedFilterSize(sourceRect.size());
 
     auto& sourceColorSpace = sourcePixelBuffer.format().colorSpace;
     auto imageBuffer = allocator.createImageBuffer(clampedSize, sourceColorSpace, RenderingMode::Unaccelerated);
@@ -277,7 +276,7 @@ PixelBuffer* FilterImage::pixelBuffer(AlphaPremultiplication alphaFormat)
     }
 
     IntSize logicalSize(m_absoluteImageRect.size());
-    ASSERT(!paintBackend().filterSizeNeedsClamping(logicalSize));
+    ASSERT(!m_allocator.filterSizeNeedsClamping(logicalSize));
 
     pixelBuffer = m_allocator.createPixelBuffer(format, logicalSize);
     if (!pixelBuffer)
@@ -300,7 +299,7 @@ PixelBuffer* FilterImage::pixelBuffer(AlphaPremultiplication alphaFormat)
 
 RefPtr<PixelBuffer> FilterImage::getPixelBuffer(AlphaPremultiplication alphaFormat, const IntRect& sourceRect, std::optional<DestinationColorSpace> colorSpace)
 {
-    ASSERT(!paintBackend().filterSizeNeedsClamping(sourceRect.size()));
+    ASSERT(!m_allocator.filterSizeNeedsClamping(sourceRect.size()));
 
     PixelBufferFormat format { alphaFormat, PixelFormat::RGBA8, colorSpace? *colorSpace : m_colorSpace };
 

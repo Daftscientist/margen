@@ -20,11 +20,11 @@
  */
 
 #include "config.h"
+#include "SVGFontFaceElement.h"
 
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "DOMSVGLayers.h"
-#include "SVGFontFaceElement.h"
 
 #include "CSSFontFaceSrcValue.h"
 #include "CSSParserIdioms.h"

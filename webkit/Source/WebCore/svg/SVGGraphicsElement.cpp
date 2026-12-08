@@ -22,12 +22,14 @@
  */
 
 #include "config.h"
+#include "SVGGraphicsElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
+#include "AffineTransform.h"
+#include "FloatRect.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
-#include "SVGGraphicsElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"

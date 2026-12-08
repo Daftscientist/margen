@@ -24,11 +24,14 @@
  */
 
 #include "config.h"
+#include "SVGPropertyTraits.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "DOMSVGLayers.h"
+#include "Color.h"
+#include "CSSPropertyNames.h"
+#include "CSSValueKeywords.h"
 #include "RendererHandle.h"
-#include "SVGPropertyTraits.h"
 
 #include "CSSParser.h"
 #include "CSSPropertyParserConsumer+ColorInlines.h"
@@ -60,7 +63,7 @@ public:
 
 Color SVGStyleColorResolutionDelegate::currentColor() const
 {
-    if (auto* renderer = m_element->rendererHandle())
+    if (CheckedPtr renderer = m_element->rendererHandle())
         return DOMLayerRegistry::style().svg().visitedDependentColor(renderer->computedStyle());
     return { };
 }

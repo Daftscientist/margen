@@ -20,11 +20,11 @@
  */
 
 #include "config.h"
+#include "SVGFEFloodElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "DOMSVGLayers.h"
 #include "RendererHandle.h"
-#include "SVGFEFloodElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "FEFlood.h"
@@ -49,7 +49,7 @@ Ref<SVGFEFloodElement> SVGFEFloodElement::create(const QualifiedName& tagName, D
 
 bool SVGFEFloodElement::setFilterEffectAttribute(FilterEffect& effect, const QualifiedName& attrName)
 {
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     ASSERT(renderer);
     auto& style = renderer->computedStyle();
 
@@ -65,7 +65,7 @@ bool SVGFEFloodElement::setFilterEffectAttribute(FilterEffect& effect, const Qua
 
 RefPtr<FilterEffect> SVGFEFloodElement::createFilterEffect(const FilterEffectVector&, const GraphicsContext&) const
 {
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return nullptr;
 
@@ -76,7 +76,7 @@ RefPtr<FilterEffect> SVGFEFloodElement::createFilterEffect(const FilterEffectVec
 bool SVGFEFloodElement::taintsOrigin() const
 {
     // §16.3: tainted when flood-color depends on currentColor.
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return false;
     return DOMLayerRegistry::style().svg().floodColorContainsCurrentColor(renderer->computedStyle());

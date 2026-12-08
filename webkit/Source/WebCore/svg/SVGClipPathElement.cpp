@@ -21,9 +21,9 @@
  */
 
 #include "config.h"
+#include "SVGClipPathElement.h"
 #include "ElementRendererUpdate.h"
 #include "RendererHandle.h"
-#include "SVGClipPathElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "Document.h"

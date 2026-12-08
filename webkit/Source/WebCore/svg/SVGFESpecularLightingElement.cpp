@@ -21,11 +21,11 @@
  */
 
 #include "config.h"
+#include "SVGFESpecularLightingElement.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "DOMSVGLayers.h"
 #include "RendererHandle.h"
-#include "SVGFESpecularLightingElement.h"
 
 #include "ContainerNodeInlines.h"
 #include "FESpecularLighting.h"
@@ -161,7 +161,7 @@ RefPtr<FilterEffect> SVGFESpecularLightingElement::createFilterEffect(const Filt
     if (!lightElement)
         return nullptr;
 
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return nullptr;
 
@@ -172,7 +172,7 @@ RefPtr<FilterEffect> SVGFESpecularLightingElement::createFilterEffect(const Filt
 bool SVGFESpecularLightingElement::taintsOrigin() const
 {
     // §16.3: tainted when lighting-color depends on currentColor.
-    auto* renderer = rendererHandle();
+    CheckedPtr renderer = rendererHandle();
     if (!renderer)
         return false;
     return DOMLayerRegistry::style().svg().lightingColorContainsCurrentColor(renderer->computedStyle());

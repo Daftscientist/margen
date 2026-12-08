@@ -11,6 +11,7 @@
 #include "LegacyRenderSVGImage.h"
 #include "LegacyRenderSVGPath.h"
 #include "LegacyRenderSVGResource.h"
+#include "LegacyRenderSVGResourceContainer.h"
 #include "LegacyRenderSVGResourceFilterPrimitive.h"
 #include "LegacyRenderSVGShape.h"
 #include "NodeInlines.h"
@@ -30,6 +31,7 @@
 #include "RenderSVGPath.h"
 #include "SVGTransformComputation.h"
 #include "RenderSVGResourceFilter.h"
+#include "RenderSVGResourceContainer.h"
 #include "RenderSVGResourceFilterPrimitive.h"
 #include "RenderSVGResourceMarker.h"
 #include "RenderSVGResourceMasker.h"
@@ -61,6 +63,19 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderSVGDOMUpdates);
 bool dispatchSVGElementStateDidChange(RenderElement& renderer, ElementRendererUpdate update)
 {
     switch (update) {
+    case ElementRendererUpdate::SVGResourceContainerIdChanged:
+        if (CheckedPtr container = dynamicDowncast<LegacyRenderSVGResourceContainer>(renderer))
+            container->idChanged();
+        else if (CheckedPtr container = dynamicDowncast<RenderSVGResourceContainer>(renderer))
+            container->idChanged();
+        return true;
+    case ElementRendererUpdate::SVGMarkAllClientsForRepaint:
+        // SVGElement::buildPendingResourcesIfNeeded delivers this to the client's renderer.
+        // The original walk excludes the client itself and visits only legacy resource ancestors,
+        // including when LBSE is enabled (where that walk is empty).
+        for (CheckedRef ancestor : ancestorsOfType<LegacyRenderSVGResourceContainer>(renderer))
+            ancestor->markAllClientsForRepaint();
+        return true;
     case ElementRendererUpdate::SVGRepaintClientsOfReferencedResources:
         renderer.repaintClientsOfReferencedSVGResources();
         return true;
@@ -107,7 +122,9 @@ bool dispatchSVGElementStateDidChange(RenderElement& renderer, ElementRendererUp
         ASSERT_NOT_REACHED();
         return true;
     case ElementRendererUpdate::SVGMarkForLayoutAndParentResourceInvalidation:
-        LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(renderer);
+        // Original SVG attribute callers send this notification only to the legacy engine.
+        if (!renderer.document().settings().layerBasedSVGEngineEnabled())
+            LegacyRenderSVGResource::markForLayoutAndParentResourceInvalidation(renderer);
         return true;
     case ElementRendererUpdate::SVGTextPositioningValuesChanged:
         if (auto* textAncestor = RenderSVGText::locateRenderSVGTextAncestor(renderer))
