@@ -129,12 +129,12 @@ std::unique_ptr<TreeScopeStyleSheets> StyleDOMServices::createShadowRootStyleShe
 
 TreeScopeStyleSheets& StyleDOMServices::documentStyleSheets(Document& document)
 {
-    return StyleDocumentExtension::ensure(document).scope;
+    return StyleDocumentExtension::ensure(document).scope.get();
 }
 
 DocumentStyleSheets& StyleDOMServices::documentStyleSheetSet(Document& document)
 {
-    return StyleDocumentExtension::ensure(document).scope;
+    return StyleDocumentExtension::ensure(document).scope.get();
 }
 
 // P0b (Z): media queries and the sizes attribute, as HTMLImageElement, HTMLLinkElement, HTMLMetaElement and LinkLoader
@@ -657,7 +657,7 @@ void StyleDOMServices::clearFonts(Document& document)
         downcast<CSSFontSelector>(*selector).clearFonts();
 }
 StyleDocumentExtension::StyleDocumentExtension(Document& document)
-    : scope(document)
+    : scope(makeUniqueRef<Style::DocumentScope>(document))
 {
 }
 StyleDocumentExtension::~StyleDocumentExtension() = default;
@@ -669,7 +669,7 @@ StyleDocumentExtension& StyleDocumentExtension::ensure(Document& document)
 }
 Style::DocumentScope& Document::styleScope()
 {
-    return StyleDocumentExtension::ensure(*this).scope;
+    return StyleDocumentExtension::ensure(*this).scope.get();
 }
 const Style::DocumentScope& Document::styleScope() const
 {
