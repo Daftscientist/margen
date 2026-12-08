@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include <WebCore/LayoutSize.h>
 #include <optional>
 
 namespace WebCore {
@@ -42,6 +43,10 @@ class Client {
 public:
     virtual Document* document() const = 0;
     virtual RenderElement* renderer() const = 0;
+    // G4 D8: the border-box size transform blending resolves lengths and percentages against; nullopt (no box)
+    // is the empty size. Transitional default until KeyframeEffect implements it (the caller handoff); the next
+    // commit makes it pure and removes renderer().
+    virtual std::optional<LayoutSize> referenceBoxSize() const { return std::nullopt; }
     virtual const Style::ComputedStyle& currentStyle() const = 0;
     virtual std::optional<unsigned> transformFunctionListPrefix() const = 0;
 
