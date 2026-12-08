@@ -26,6 +26,7 @@
 #include "config.h"
 #include "RenderLayerCompositor.h"
 #include "FrameViewHost.h"
+#include "NodeRendererInlines.h"
 #include "ScrollingNodeRegistry.h"
 
 #include "BorderData.h"

@@ -27,6 +27,7 @@
 #include "ElementChildIteratorInlines.h"
 #include "LegacyRenderSVGResource.h"
 #include "NodeName.h"
+#include "RenderElement.h"
 #include "RenderObject.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFEDiffuseLightingElement.h"

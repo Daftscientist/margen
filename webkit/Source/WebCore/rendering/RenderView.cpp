@@ -41,6 +41,7 @@
 #include "LegacyRenderSVGRoot.h"
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
+#include "NodeRendererInlines.h"
 #include "NodeTraversal.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"

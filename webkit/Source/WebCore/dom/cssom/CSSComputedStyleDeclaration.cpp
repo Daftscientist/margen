@@ -38,6 +38,7 @@
 #include "Settings.h"
 #include "ShorthandSerializer.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleExtractor.h"
 #include "StylePropertiesInlines.h"
 #include "StylePropertyShorthand.h"
 #include "StyleScope.h"

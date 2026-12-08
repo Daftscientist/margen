@@ -27,6 +27,7 @@
 #include "ScrollbarUpdateScope.h"
 
 #include "Logging.h"
+#include "NodeRendererInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderLayerScrollableArea.h"
 #include "ScrollAnchoringController.h"

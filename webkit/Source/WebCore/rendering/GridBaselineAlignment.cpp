@@ -33,6 +33,7 @@
 
 #include "AncestorSubgridIterator.h"
 #include "BaselineAlignmentInlines.h"
+#include "NodeRendererInlines.h"
 #include "RenderBoxInlines.h"
 #include "RenderGrid.h"
 #include "RenderStyleConstants.h"

@@ -47,6 +47,7 @@
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "LogicalSelectionOffsetCachesInlines.h"
+#include "NodeRendererInlines.h"
 #include "OutlinePainter.h"
 #include "PaintInfo.h"
 #include "PaintInfoInlines.h"

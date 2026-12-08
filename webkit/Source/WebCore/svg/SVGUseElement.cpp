@@ -44,6 +44,7 @@
 #include "NodeName.h"
 #include "RenderSVGTransformableContainer.h"
 #include "SVGDOMNamespace.h"
+#include "SVGDocument.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGGElement.h"

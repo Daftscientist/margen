@@ -56,6 +56,7 @@
 #include "RenderWidget.h"
 #include "SVGElement.h"
 #include "ScrollBehavior.h"
+#include "Settings.h"
 #include "ShadowRoot.h"
 #include "SimpleRange.h"
 #include "TextIterator.h"
