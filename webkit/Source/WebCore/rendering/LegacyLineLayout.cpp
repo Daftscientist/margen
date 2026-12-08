@@ -31,7 +31,7 @@
 #include "FloatingObjects.h"
 #include "InlineIteratorBoxInlines.h"
 #include "InlineIteratorTextBox.h"
-#include "InlineTextBoxStyle.h"
+#include "G4InlineTextBoxStyle.h"
 #include "InlineWalker.h"
 #include "LegacyInlineIterator.h"
 #include "LegacyInlineTextBox.h"

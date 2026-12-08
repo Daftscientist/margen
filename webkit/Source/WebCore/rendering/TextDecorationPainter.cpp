@@ -27,7 +27,7 @@
 #include "GraphicsContext.h"
 #include "HTMLAnchorElement.h"
 #include "InlineIteratorLineBox.h"
-#include "InlineTextBoxStyle.h"
+#include "G4InlineTextBoxStyle.h"
 #include "RenderBlock.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectInlines.h"

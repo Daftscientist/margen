@@ -58,27 +58,22 @@ public:
     void purgeCaches() final { RenderTheme::singleton().purgeCaches(); }
 };
 
-StyleTheme* installedTheme;
+bool servicesInitialized;
 
 } // namespace
 
 void initializeG4StyleServices()
 {
     static NeverDestroyed<LegacyStyleTheme> theme;
-    RELEASE_ASSERT(!installedTheme || installedTheme == &theme.get());
-    installedTheme = &theme.get();
+    // The single process-wide theme lives in Style::defaultStyleTheme(); it aborts on a different reinstall.
+    Style::setDefaultStyleTheme(theme.get());
+    servicesInitialized = true;
     initializeScopeInvalidationServices();
 }
 
 bool g4StyleServicesInitialized()
 {
-    return installedTheme;
-}
-
-StyleTheme& integratedStyleTheme()
-{
-    RELEASE_ASSERT(installedTheme);
-    return *installedTheme;
+    return servicesInitialized;
 }
 
 } // namespace WebCore::StyleCompose

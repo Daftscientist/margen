@@ -25,9 +25,8 @@
 
 #pragma once
 
-#include "InlineIteratorInlineBox.h"
-#include "InlineIteratorLineBox.h"
-#include "RenderStyleConstants.h"
+#include "LayoutUnit.h"
+#include "RectEdges.h"
 #include "StyleTextUnderlineOffset.h"
 
 namespace WebCore {
@@ -75,8 +74,15 @@ InkOverflowForDecorations inkOverflowForDecorations(const Style::ComputedStyle&)
 InkOverflowForDecorations inkOverflowForDecorations(const Style::ComputedStyle&, TextUnderlinePositionUnder);
 bool NODELETE isAlignedForUnder(const Style::ComputedStyle& decoratingBoxStyle);
 
-float underlineOffsetForTextBoxPainting(const InlineIterator::InlineBox&, const Style::ComputedStyle&, std::optional<Style::TextUnderlineOffset> offsetOverride);
-float overlineOffsetForTextBoxPainting(const InlineIterator::InlineBox&, const Style::ComputedStyle&);
+// Scalar inputs shared by ink-overflow and render-side painting. The latter uses
+// subpixel ascent; ink-overflow intentionally retains the historical int ascent.
+struct UnderlineOffsetArguments {
+    const Style::ComputedStyle& lineStyle;
+    std::optional<TextUnderlinePositionUnder> textUnderlinePositionUnder { };
+    std::optional<Style::TextUnderlineOffset> offsetOverride { };
+};
+float computedUnderlineOffset(const UnderlineOffsetArguments&, bool useSubpixelAscent);
+float defaultTextDecorationGap(const Style::ComputedStyle&);
 float textBoxEdgeAdjustmentForUnderline(const Style::ComputedStyle&);
 
 } // namespace WebCore

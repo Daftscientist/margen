@@ -25,7 +25,7 @@
 #include "Color.h"
 #include "FloatPoint.h"
 #include "GraphicsContext.h"
-#include "InlineTextBoxStyle.h"
+#include "G4InlineTextBoxStyle.h"
 #include "RenderStyleConstants.h"
 #include "StyleTextDecorationInset.h"
 #include "StyleTextDecorationThickness.h"
