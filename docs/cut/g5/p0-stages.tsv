@@ -280,10 +280,10 @@ g	rendering/GridTrackSizingAlgorithm.h	mixed	.*	P0 inventory; not a completed so
 d	rendering/HitTestLocation.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestLocation.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestRequest.cpp	mixed	.*	P0 inventory; not a completed source cut
-d	rendering/HitTestRequest.h	mixed	.*	P0 inventory; not a completed source cut
+d	dom/HitTestRequest.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestResult.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestResult.h	mixed	.*	P0 inventory; not a completed source cut
-d	rendering/HitTestSource.h	mixed	.*	P0 inventory; not a completed source cut
+d	dom/HitTestSource.h	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestingTransformState.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/HitTestingTransformState.h	mixed	.*	P0 inventory; not a completed source cut
 G6	rendering/ImageQualityController.cpp	paint	.*	exclusive owner
@@ -456,7 +456,7 @@ a2	rendering/RenderObjectStyle.h	mixed	.*	P0 inventory; not a completed source c
 d	rendering/RenderOverflow.h	mixed	.*	P0 inventory; not a completed source cut
 c1	rendering/RenderProgress.cpp	mixed	.*	P0 inventory; not a completed source cut
 c1	rendering/RenderProgress.h	mixed	.*	P0 inventory; not a completed source cut
-a2	rendering/RenderPtr.h	mixed	.*	P0 inventory; not a completed source cut
+a2	dom/RenderPtr.h	mixed	.*	P0 inventory; not a completed source cut
 i1	rendering/RenderQuote.cpp	mixed	.*	P0 inventory; not a completed source cut
 i1	rendering/RenderQuote.h	mixed	.*	P0 inventory; not a completed source cut
 e	rendering/RenderReplaced.cpp	mixed	.*	P0 inventory; not a completed source cut
@@ -526,7 +526,7 @@ e	rendering/RenderWidgetInlines.h	mixed	.*	P0 inventory; not a completed source 
 d	rendering/RepaintRectCalculation.h	mixed	.*	P0 inventory; not a completed source cut
 v	rendering/ScrollAnchoringController.cpp	mixed	.*	P0 inventory; not a completed source cut
 v	rendering/ScrollAnchoringController.h	mixed	.*	P0 inventory; not a completed source cut
-d	rendering/ScrollRectToVisibleOptions.h	mixed	.*	P0 inventory; not a completed source cut
+d	dom/ScrollRectToVisibleOptions.h	mixed	.*	P0 inventory; not a completed source cut
 v	rendering/ScrollbarUpdateScope.cpp	mixed	.*	P0 inventory; not a completed source cut
 v	rendering/ScrollbarUpdateScope.h	mixed	.*	P0 inventory; not a completed source cut
 q	rendering/ScrollingNodeLayers.h	mixed	.*	P0 inventory; not a completed source cut
@@ -592,28 +592,28 @@ p0	rendering/stage/RenderPaintClient.h	rendertree	.*	exclusive owner
 p0	rendering/stage/RenderStageServices.cpp	rendertree	.*	exclusive owner
 p0	rendering/stage/RenderStageServices.h	rendertree	.*	exclusive owner
 p0	rendering/stage/RenderTreeNativeAPI.h	rendertree	.*	exclusive owner
-G2-R	rendering/style/AutosizeStatus.cpp	support	.*	exclusive owner
-G2-R	rendering/style/AutosizeStatus.h	support	.*	exclusive owner
-G2-R	rendering/style/BorderData.cpp	support	.*	exclusive owner
-G2-R	rendering/style/BorderData.h	support	.*	exclusive owner
-G2-R	rendering/style/BorderValue.cpp	support	.*	exclusive owner
-G2-R	rendering/style/BorderValue.h	support	.*	exclusive owner
-G2-R	rendering/style/CollapsedBorderValue.h	support	.*	exclusive owner
-G2-R	rendering/style/CounterDirectives.h	support	.*	exclusive owner
-G2-R	rendering/style/GridArea.cpp	support	.*	exclusive owner
-G2-R	rendering/style/GridArea.h	support	.*	exclusive owner
-G2-R	rendering/style/GridSpan.cpp	support	.*	exclusive owner
-G2-R	rendering/style/GridSpan.h	support	.*	exclusive owner
-G2-R	rendering/style/OutlineValue.cpp	support	.*	exclusive owner
-G2-R	rendering/style/OutlineValue.h	support	.*	exclusive owner
-G2-R	rendering/style/PositionTryOrder.cpp	support	.*	exclusive owner
-G2-R	rendering/style/PositionTryOrder.h	support	.*	exclusive owner
-G2-R	rendering/style/RenderStyleConstants.cpp	support	.*	exclusive owner
-G2-R	rendering/style/RenderStyleConstants.h	support	.*	exclusive owner
-G2-R	rendering/style/StyleContentAlignmentData.cpp	support	.*	exclusive owner
-G2-R	rendering/style/StyleContentAlignmentData.h	support	.*	exclusive owner
-G2-R	rendering/style/StyleSelfAlignmentData.cpp	support	.*	exclusive owner
-G2-R	rendering/style/StyleSelfAlignmentData.h	support	.*	exclusive owner
+G2-R	style/values/size-adjust/AutosizeStatus.cpp	support	.*	exclusive owner
+G2-R	style/values/size-adjust/AutosizeStatus.h	support	.*	exclusive owner
+G2-R	style/values/borders/BorderData.cpp	support	.*	exclusive owner
+G2-R	style/values/borders/BorderData.h	support	.*	exclusive owner
+G2-R	style/values/borders/BorderValue.cpp	support	.*	exclusive owner
+G2-R	style/values/borders/BorderValue.h	support	.*	exclusive owner
+G2-R	style/values/borders/CollapsedBorderValue.h	support	.*	exclusive owner
+G2-R	style/values/lists/CounterDirectives.h	support	.*	exclusive owner
+G2-R	style/values/grid/GridArea.cpp	support	.*	exclusive owner
+G2-R	style/values/grid/GridArea.h	support	.*	exclusive owner
+G2-R	style/values/grid/GridSpan.cpp	support	.*	exclusive owner
+G2-R	style/values/grid/GridSpan.h	support	.*	exclusive owner
+G2-R	style/values/outline/OutlineValue.cpp	support	.*	exclusive owner
+G2-R	style/values/outline/OutlineValue.h	support	.*	exclusive owner
+G2-R	style/values/anchor-position/PositionTryOrder.cpp	support	.*	exclusive owner
+G2-R	style/values/anchor-position/PositionTryOrder.h	support	.*	exclusive owner
+G2-R	style/values/RenderStyleConstants.cpp	support	.*	exclusive owner
+G2-R	style/values/RenderStyleConstants.h	support	.*	exclusive owner
+G2-R	style/values/align/StyleContentAlignmentData.cpp	support	.*	exclusive owner
+G2-R	style/values/align/StyleContentAlignmentData.h	support	.*	exclusive owner
+G2-R	style/values/align/StyleSelfAlignmentData.cpp	support	.*	exclusive owner
+G2-R	style/values/align/StyleSelfAlignmentData.h	support	.*	exclusive owner
 s1a	rendering/svg/RenderSVGBlock.cpp	mixed	.*	P0 inventory; not a completed source cut
 s1a	rendering/svg/RenderSVGBlock.h	mixed	.*	P0 inventory; not a completed source cut
 s1a	rendering/svg/RenderSVGBlockInlines.h	mixed	.*	P0 inventory; not a completed source cut

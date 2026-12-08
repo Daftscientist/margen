@@ -108,3 +108,27 @@ The assertion-only out-of-flow descendant check stays in boxlayout, and upper
 document diagnostics use DocumentHost::isRootFrame rather than runtime inlines.
 
 Final build, quick/full, plumbing and gate results follow after completion.
+
+## G5 A1 deviations
+
+Resumed 2026-12-08 and merged origin/rust-workspace 4654c52e (merge
+b745d06d; never rebased). The landed G3 RendererHandle/RenderObjectHandle,
+NodeRendererInlines, DocumentRenderState, DocumentLayoutQueries and
+ElementRendererFactory remain the DOM/render boundary; A1 adds no second
+handle or DOM-side concrete renderer access. Their operations survive the
+RenderObject merge unchanged. g1_plumbing.cpp merged without conflicts and
+all upstream check functions remain whole.
+
+No A1-owned source path appears in G2-R-moves.tsv. For current G5 metadata,
+the mechanical caller-handoff updates exact path fields in G5-ownership.tsv,
+p0-stages.tsv and the two native source manifests using that map and the
+four data headers moved to dom by G3 N1. Metadata owner: G5 P0/R lead;
+affected row owners remain G2-R (22 style values), D (three hit/scroll value
+headers) and A2 (RenderPtr.h). Stages, symbol regexes, ownership and gate
+logic are unchanged. Historical p0-baseline-* evidence remains untouched.
+There are no non-owned engine caller edits in this resumption.
+
+The initial G5 report attempt stops with exit 2 at the obsolete
+rendering/HitTestRequest.h input. Cargo is absent in the container; no native
+Cargo test/isolation result is claimed. Final report attempts and integrated
+verification follow below.
