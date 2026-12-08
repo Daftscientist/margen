@@ -1096,7 +1096,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/editing/EditingBehaviorType.h
     dom/editing/EditingBoundary.h
     dom/editing/EditingInlines.h
-    dom/editing/EditingStyle.h
     dom/editing/FindOptions.h
     dom/editing/HTMLInterchange.h
     dom/editing/ICUSearcher.h
@@ -1919,6 +1918,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/TransformOperationData.h
     rendering/VisibleRectContext.h
 
+    rendering/editing/EditingStyle.h
     rendering/line/G4InlineTextBoxStyle.h
     rendering/anchors/G4AnchorGeometry.h
     rendering/anchors/G4AnchorScrollSnapshots.h

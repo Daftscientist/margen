@@ -2,7 +2,14 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include "CSSPropertyNames.h"
+#include "Color.h"
+#include "CSSValueKeywords.h"
+#include "ExceptionOr.h"
+#include "IntersectionObserverMarginBox.h"
 #include "MediaQuery.h"
+#include "PseudoElementIdentifier.h"
+#include "StyleColorOptions.h"
 #include "TransformationMatrix.h"
 #include <memory>
 #include <optional>
@@ -13,7 +20,11 @@
 
 namespace WebCore {
 
+class CSSStyleDeclaration;
+class CSSValue;
 class ConstantPropertyStorage;
+class DeprecatedCSSOMValue;
+class MutableStyleProperties;
 class ComputedStyleFacts;
 class DOMSVGStyleLayer;
 class Document;
@@ -29,6 +40,10 @@ class StyleInvalidationClient;
 class TreeScopeStyleSheets;
 
 enum class ResolveComputedStyleMode : uint8_t; // dom/Element.h
+
+namespace CSS {
+struct SerializationContext;
+}
 
 namespace Style {
 class ComputedStyle;
@@ -104,6 +119,44 @@ public:
         bool is2D { true };
     };
     virtual ParsedTransformList parseTransformListToMatrix(Document&, const String&) = 0;
+
+    // P0b (Z): IntersectionObserver's rootMargin and scrollMargin (the body of its static parseMargin: an empty string is zero,
+    // one to four absolute lengths or percentages, SyntaxError otherwise) and the system colour of a keyword (ColorInputType's
+    // parser resolves `Style::colorFromKeyword`). The null implementation answers without a style layer: no margin, black.
+    virtual ExceptionOr<IntersectionObserverMarginBox> parseIntersectionObserverMargin(String& margin, const String& marginName) = 0;
+    virtual Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) = 0;
+
+    // P0b (Z): the computed style reads of CSSComputedStyleDeclaration and ComputedStylePropertyMapReadOnly (getComputedStyle()
+    // and Element::computedStyleMap()). Each is the Style::Extractor call the CSSOM class made, or the custom property walk it did
+    // over the element's computed style, moved unchanged; the CSSOM classes keep their guards and their sorting. Style::Extractor
+    // is constructed over the target element, the visited-style flag and the pseudo-element exactly as the callers did. The null
+    // implementation answers as an element without computed style: null values, empty strings, no custom properties.
+    struct ComputedStyleTarget {
+        Element& element;
+        bool allowVisitedStyle { false };
+        const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier;
+    };
+    enum class ComputedStyleLayout : bool { No, Yes }; // Style::Extractor::UpdateLayout
+    enum class ComputedStyleValueType : bool { Resolved, Computed }; // Style::ExtractorState::PropertyValueType
+    virtual RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) = 0;
+    virtual String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) = 0;
+    virtual RefPtr<DeprecatedCSSOMValue> computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, CSSPropertyID, CSSStyleDeclaration&) = 0;
+    virtual RefPtr<CSSValue> computedCustomPropertyValue(const ComputedStyleTarget&, const AtomString& name) = 0;
+    virtual String computedCustomPropertyValueSerialization(const ComputedStyleTarget&, const AtomString& name, const CSS::SerializationContext&) = 0;
+    virtual RefPtr<DeprecatedCSSOMValue> computedCustomPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, const AtomString& name, CSSStyleDeclaration&) = 0;
+    virtual Ref<MutableStyleProperties> computedCopyProperties(const ComputedStyleTarget&) = 0;
+    // The number of custom properties of the element's computed style (inherited and not): updates style first
+    // (Style::Extractor::updateStyleIfNeededForProperty for CSSPropertyCustom); 0 without a computed style.
+    virtual unsigned computedCustomPropertyCount(Element&, const std::optional<Style::PseudoElementIdentifier>&) = 0;
+    // The key of the index-th custom property, inherited ones first; the null String without a computed style.
+    virtual String computedCustomPropertyKeyAt(Element&, const std::optional<Style::PseudoElementIdentifier>&, unsigned index) = 0;
+    // Every custom property of the element's computed style as (map key, variable name), the non-inherited ones first, after the
+    // style update; nullopt without a computed style.
+    struct ComputedCustomPropertyEntry {
+        String key;
+        AtomString name;
+    };
+    virtual std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) = 0;
 };
 
 } // namespace WebCore

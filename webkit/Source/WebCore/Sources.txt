@@ -230,14 +230,14 @@ css/CSSViewValue.cpp
 css/CSSWebkitBoxReflectValue.cpp
 css/ComputedStyleDependencies.cpp
 dom/cssom/DOMCSSNamespace.cpp
-dom/cssom/DOMCSSRegisterCustomProperty.cpp @cost:3
+style/DOMCSSRegisterCustomProperty.cpp @cost:3
 dom/cssom/DOMMatrix.cpp
 dom/cssom/DOMMatrixReadOnly.cpp @cost:4
 style/fonts/FontFace.cpp @cost:5
 style/fonts/FontFaceSet.cpp @cost:3
 css/ImmutableStyleProperties.cpp
 dom/cssom/MediaList.cpp
-dom/cssom/MediaQueryList.cpp
+style/query/MediaQueryList.cpp
 dom/cssom/MediaQueryListEvent.cpp
 style/query/MediaQueryMatcher.cpp @cost:3
 css/MediaQueryParserContext.cpp
@@ -1126,7 +1126,7 @@ dom/csp/ContentSecurityPolicySourceList.cpp
 dom/csp/ContentSecurityPolicySourceListDirective.cpp
 dom/editing/CharacterRange.cpp
 dom/editing/Editing.cpp @header:RenderStyleGetters
-dom/editing/EditingStyle.cpp @header:RenderStyleGetters
+rendering/editing/EditingStyle.cpp @header:RenderStyleGetters
 dom/editing/HTMLInterchange.cpp @header:RenderStyleGetters
 dom/editing/ICUSearcher.cpp
 dom/editing/MarkupAccumulator.cpp @cost:5
@@ -1897,6 +1897,7 @@ style/StyleCustomStyleResolvers+TextControls.cpp @no-unify
 style/StyleCustomStyleResolvers.cpp @no-unify
 style/StyleDOMInvalidationClient.cpp @no-unify
 style/StyleDOMServices.cpp @no-unify
+style/StyleDOMServices+ComputedStyle.cpp @no-unify
 style/StyleDifference.cpp @header:RenderStyleGetters @cost:5
 style/StyleExtractor.cpp @header:RenderStyleGetters @cost:6
 style/StyleFontSizeFunctions.cpp @header:RenderStyleGetters @cost:5

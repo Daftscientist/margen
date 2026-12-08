@@ -62,6 +62,18 @@ public:
     OptionSet<MQ::MediaQueryDynamicDependency> mediaQueryDynamicDependencies(const Document&, const AtomString& mediaType, const MQ::MediaQueryList&) final;
     SizesAttributeResult parseSizesAttribute(const Document&, const String& sizes) final;
     ParsedTransformList parseTransformListToMatrix(Document&, const String&) final;
+    ExceptionOr<IntersectionObserverMarginBox> parseIntersectionObserverMargin(String&, const String&) final;
+    Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final;
+    RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) final;
+    String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) final;
+    RefPtr<DeprecatedCSSOMValue> computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, CSSPropertyID, CSSStyleDeclaration&) final;
+    RefPtr<CSSValue> computedCustomPropertyValue(const ComputedStyleTarget&, const AtomString&) final;
+    String computedCustomPropertyValueSerialization(const ComputedStyleTarget&, const AtomString&, const CSS::SerializationContext&) final;
+    RefPtr<DeprecatedCSSOMValue> computedCustomPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, const AtomString&, CSSStyleDeclaration&) final;
+    Ref<MutableStyleProperties> computedCopyProperties(const ComputedStyleTarget&) final;
+    unsigned computedCustomPropertyCount(Element&, const std::optional<Style::PseudoElementIdentifier>&) final;
+    String computedCustomPropertyKeyAt(Element&, const std::optional<Style::PseudoElementIdentifier>&, unsigned index) final;
+    std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) final;
 
     // ComputedStyleFacts.
     float usedZoom(const Style::ComputedStyle& style) const final;

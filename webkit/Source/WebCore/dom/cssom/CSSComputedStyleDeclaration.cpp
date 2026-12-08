@@ -31,17 +31,14 @@
 #include "CSSSerializationContext.h"
 #include "CSSValuePool.h"
 #include "ComposedTreeAncestorIterator.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "DeprecatedCSSOMValue.h"
 #include "NodeDocument.h"
-#include "RenderBox.h"
-#include "RenderBoxModelObject.h"
 #include "Settings.h"
 #include "ShorthandSerializer.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleExtractor.h"
 #include "StylePropertiesInlines.h"
 #include "StylePropertyShorthand.h"
-#include "StyleScope.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -83,11 +80,6 @@ Ref<CSSComputedStyleDeclaration> CSSComputedStyleDeclaration::createEmpty(Elemen
     return adoptRef(*new CSSComputedStyleDeclaration(element, IsEmpty::Yes));
 }
 
-Style::Extractor CSSComputedStyleDeclaration::extractor() const
-{
-    return Style::Extractor(m_element.ptr(), m_allowVisitedStyle, m_pseudoElementIdentifier);
-}
-
 String CSSComputedStyleDeclaration::cssText() const
 {
     return emptyString();
@@ -102,7 +94,7 @@ Ref<MutableStyleProperties> CSSComputedStyleDeclaration::copyProperties() const
 {
     if (m_isEmpty)
         return MutableStyleProperties::create();
-    return extractor().copyProperties();
+    return DOMLayerRegistry::style().computedCopyProperties(DOMStyleLayer::ComputedStyleTarget { m_element.get(), m_allowVisitedStyle, m_pseudoElementIdentifier });
 }
 
 const Settings* CSSComputedStyleDeclaration::settings() const
@@ -120,7 +112,7 @@ String CSSComputedStyleDeclaration::getPropertyValue(CSSPropertyID propertyID) c
     if (m_isEmpty)
         return emptyString(); // FIXME: Should this be null instead, as it is in StyleProperties::getPropertyValue?
 
-    return extractor().propertyValueSerialization(propertyID, CSS::defaultSerializationContext());
+    return DOMLayerRegistry::style().computedPropertyValueSerialization(DOMStyleLayer::ComputedStyleTarget { m_element.get(), m_allowVisitedStyle, m_pseudoElementIdentifier }, propertyID, CSS::defaultSerializationContext(), DOMStyleLayer::ComputedStyleLayout::Yes, DOMStyleLayer::ComputedStyleValueType::Resolved);
 }
 
 unsigned CSSComputedStyleDeclaration::length() const
@@ -128,13 +120,12 @@ unsigned CSSComputedStyleDeclaration::length() const
     if (m_isEmpty)
         return 0;
 
-    Style::Extractor::updateStyleIfNeededForProperty(m_element.get(), CSSPropertyCustom);
-
-    CheckedPtr style = protect(element())->computedStyle(m_pseudoElementIdentifier);
-    if (!style)
+    // Updates style first and counts the custom properties of the computed style; 0 without one.
+    auto customPropertyCount = DOMLayerRegistry::style().computedCustomPropertyCount(m_element.get(), m_pseudoElementIdentifier);
+    if (!protect(element())->computedStyle(m_pseudoElementIdentifier))
         return 0;
 
-    return exposedComputedCSSPropertyIDs().size() + style->inheritedCustomProperties().size() + style->nonInheritedCustomProperties().size();
+    return exposedComputedCSSPropertyIDs().size() + customPropertyCount;
 }
 
 String CSSComputedStyleDeclaration::item(unsigned i) const
@@ -148,21 +139,8 @@ String CSSComputedStyleDeclaration::item(unsigned i) const
     if (i < exposedComputedCSSPropertyIDs().size())
         return nameString(exposedComputedCSSPropertyIDs().at(i));
 
-    CheckedPtr style = protect(element())->computedStyle(m_pseudoElementIdentifier);
-    if (!style)
-        return String();
-
-    Ref inheritedCustomProperties = style->inheritedCustomProperties();
-
-    // FIXME: findKeyAtIndex does a linear search for the property name, so if
-    // we are called in a loop over all item indexes, we'll spend quadratic time
-    // searching for keys.
-
-    if (i < exposedComputedCSSPropertyIDs().size() + inheritedCustomProperties->size())
-        return inheritedCustomProperties->findKeyAtIndex(i - exposedComputedCSSPropertyIDs().size());
-
-    Ref nonInheritedCustomProperties = style->nonInheritedCustomProperties();
-    return nonInheritedCustomProperties->findKeyAtIndex(i - inheritedCustomProperties->size() - exposedComputedCSSPropertyIDs().size());
+    // The custom properties follow the exposed ones, the inherited ones first.
+    return DOMLayerRegistry::style().computedCustomPropertyKeyAt(m_element.get(), m_pseudoElementIdentifier, i - exposedComputedCSSPropertyIDs().size());
 }
 
 CSSRule* CSSComputedStyleDeclaration::parentRule() const
@@ -181,13 +159,13 @@ RefPtr<DeprecatedCSSOMValue> CSSComputedStyleDeclaration::getPropertyCSSValue(co
         return nullptr;
 
     if (isCustomPropertyName(propertyName))
-        return extractor().customPropertyValueDeprecatedCSSOMValue(AtomString { propertyName }, *this);
+        return DOMLayerRegistry::style().computedCustomPropertyDeprecatedCSSOMValue(DOMStyleLayer::ComputedStyleTarget { m_element.get(), m_allowVisitedStyle, m_pseudoElementIdentifier }, AtomString { propertyName }, *this);
 
     auto propertyID = cssPropertyID(propertyName);
     if (!propertyID)
         return nullptr;
 
-    return extractor().propertyValueDeprecatedCSSOMValue(propertyID, *this);
+    return DOMLayerRegistry::style().computedPropertyDeprecatedCSSOMValue(DOMStyleLayer::ComputedStyleTarget { m_element.get(), m_allowVisitedStyle, m_pseudoElementIdentifier }, propertyID, *this);
 }
 
 String CSSComputedStyleDeclaration::getPropertyValue(const String& propertyName)
@@ -196,13 +174,13 @@ String CSSComputedStyleDeclaration::getPropertyValue(const String& propertyName)
         return String();
 
     if (isCustomPropertyName(propertyName))
-        return extractor().customPropertyValueSerialization(AtomString { propertyName }, CSS::defaultSerializationContext());
+        return DOMLayerRegistry::style().computedCustomPropertyValueSerialization(DOMStyleLayer::ComputedStyleTarget { m_element.get(), m_allowVisitedStyle, m_pseudoElementIdentifier }, AtomString { propertyName }, CSS::defaultSerializationContext());
 
     auto propertyID = cssPropertyID(propertyName);
     if (!propertyID)
         return String();
 
-    return extractor().propertyValueSerialization(propertyID, CSS::defaultSerializationContext());
+    return DOMLayerRegistry::style().computedPropertyValueSerialization(DOMStyleLayer::ComputedStyleTarget { m_element.get(), m_allowVisitedStyle, m_pseudoElementIdentifier }, propertyID, CSS::defaultSerializationContext(), DOMStyleLayer::ComputedStyleLayout::Yes, DOMStyleLayer::ComputedStyleValueType::Resolved);
 }
 
 String CSSComputedStyleDeclaration::getPropertyPriority(const String&)

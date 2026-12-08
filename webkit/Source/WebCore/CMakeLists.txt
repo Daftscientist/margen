@@ -371,7 +371,7 @@ set(WebCore_NON_SVG_IDL_FILES
     style/fonts/FontFace.idl
     style/fonts/FontFaceSet.idl
     dom/cssom/MediaList.idl
-    dom/cssom/MediaQueryList.idl
+    style/query/MediaQueryList.idl
     dom/cssom/MediaQueryListEvent.idl
     dom/cssom/StyleMedia.idl
     dom/cssom/StyleSheet.idl

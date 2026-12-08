@@ -30,10 +30,6 @@
 
 namespace WebCore {
 
-namespace Style {
-class Extractor;
-}
-
 class Element;
 class MutableStyleProperties;
 
@@ -80,8 +76,6 @@ private:
 
     const Settings* NODELETE settings() const final;
     const FixedVector<CSSPropertyID>& exposedComputedCSSPropertyIDs() const;
-
-    Style::Extractor extractor() const;
 
     const Ref<Element> m_element;
     std::optional<Style::PseudoElementIdentifier> m_pseudoElementIdentifier { std::nullopt };

@@ -6,6 +6,7 @@
 #include "CSSVariableData.h"
 #include "CaretPositionFromPointOptions.h"
 #include "DOMLayerRegistry.h"
+#include "MutableStyleProperties.h"
 
 #include "CachedImage.h"
 #include "Color.h"
@@ -285,6 +286,18 @@ public:
     OptionSet<MQ::MediaQueryDynamicDependency> mediaQueryDynamicDependencies(const Document&, const AtomString&, const MQ::MediaQueryList&) final { return { }; }
     SizesAttributeResult parseSizesAttribute(const Document&, const String&) final { return { }; }
     ParsedTransformList parseTransformListToMatrix(Document&, const String&) final { return { }; }
+    ExceptionOr<IntersectionObserverMarginBox> parseIntersectionObserverMargin(String&, const String&) final { return IntersectionObserverMarginBox { IntersectionObserverMarginEdge::Dimension { 0 } }; }
+    Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return Color::black; }
+    RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) final { return nullptr; }
+    String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) final { return emptyString(); }
+    RefPtr<DeprecatedCSSOMValue> computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, CSSPropertyID, CSSStyleDeclaration&) final { return nullptr; }
+    RefPtr<CSSValue> computedCustomPropertyValue(const ComputedStyleTarget&, const AtomString&) final { return nullptr; }
+    String computedCustomPropertyValueSerialization(const ComputedStyleTarget&, const AtomString&, const CSS::SerializationContext&) final { return emptyString(); }
+    RefPtr<DeprecatedCSSOMValue> computedCustomPropertyDeprecatedCSSOMValue(const ComputedStyleTarget&, const AtomString&, CSSStyleDeclaration&) final { return nullptr; }
+    Ref<MutableStyleProperties> computedCopyProperties(const ComputedStyleTarget&) final { return MutableStyleProperties::create(); }
+    unsigned computedCustomPropertyCount(Element&, const std::optional<Style::PseudoElementIdentifier>&) final { return 0; }
+    String computedCustomPropertyKeyAt(Element&, const std::optional<Style::PseudoElementIdentifier>&, unsigned) final { return String(); }
+    std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) final { return std::nullopt; }
     FontSelector* fontSelector(Document&, bool) final { return nullptr; }
     bool hasWebFontFaces(const Document&) const final { return false; }
     void clearFonts(Document&) final { }

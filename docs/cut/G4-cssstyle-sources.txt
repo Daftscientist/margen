@@ -13,6 +13,8 @@ style/ClassChangeInvalidation.cpp
 style/ContainerQueryEvaluator.cpp
 style/ContainerQueryFeatureEvaluation.cpp
 style/CustomFunctionRegistry.cpp
+style/DOMCSSRegisterCustomProperty.cpp
+style/DOMCSSRegisterCustomProperty.h
 style/ElementRuleCollector.cpp
 style/IdChangeInvalidation.cpp
 style/IfConditionEvaluator.cpp
@@ -168,6 +170,8 @@ style/computed/data/StyleTransformData.cpp
 style/computed/data/StyleTransformData.h
 style/computed/data/StyleVisitedLinkColorData.cpp
 style/computed/data/StyleVisitedLinkColorData.h
+style/query/MediaQueryList.cpp
+style/query/MediaQueryList.h
 style/values/StyleValueTypes.h
 style/values/align/StyleAlignContent.cpp
 style/values/align/StyleAlignContent.h

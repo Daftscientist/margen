@@ -928,8 +928,6 @@ dom/editing/Editing.cpp
 dom/editing/Editing.h
 dom/editing/EditingBoundary.h
 dom/editing/EditingInlines.h
-dom/editing/EditingStyle.cpp
-dom/editing/EditingStyle.h
 dom/editing/TextIteratorBehavior.h
 dom/editing/VisiblePosition.h
 dom/editing/VisibleSelection.cpp
@@ -1054,8 +1052,6 @@ dom/cssom/DOMCSSNamespace+CSSPropertiesandValues.idl
 dom/cssom/DOMCSSNamespace.cpp
 dom/cssom/DOMCSSNamespace.h
 dom/cssom/DOMCSSNamespace.idl
-dom/cssom/DOMCSSRegisterCustomProperty.cpp
-dom/cssom/DOMCSSRegisterCustomProperty.h
 dom/cssom/DOMMatrix.cpp
 dom/cssom/DOMMatrix.h
 dom/cssom/DOMMatrix.idl
@@ -1072,9 +1068,6 @@ dom/cssom/LinkStyle.idl
 dom/cssom/MediaList.cpp
 dom/cssom/MediaList.h
 dom/cssom/MediaList.idl
-dom/cssom/MediaQueryList.cpp
-dom/cssom/MediaQueryList.h
-dom/cssom/MediaQueryList.idl
 dom/cssom/MediaQueryListEvent.cpp
 dom/cssom/MediaQueryListEvent.h
 dom/cssom/MediaQueryListEvent.idl

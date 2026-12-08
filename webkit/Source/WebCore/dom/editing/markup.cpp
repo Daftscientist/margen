@@ -49,7 +49,6 @@
 #include "DocumentQuirks.h"
 #include "DocumentType.h"
 #include "EditingInlines.h"
-#include "EditingStyle.h"
 #include "ElementChildIteratorInlines.h"
 #include "ElementRareData.h"
 #include "ElementTraversal.h"

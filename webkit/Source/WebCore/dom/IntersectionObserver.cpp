@@ -29,13 +29,9 @@
 #include "NodeDocument.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
+#include "DOMStyleLayer.h"
 
 #include "ContextDestructionObserverInlines.h"
-#include "CSSParserTokenRange.h"
-#include "CSSPropertyParserConsumer+Background.h"
-#include "CSSPropertyParserConsumer+LengthPercentageDefinitions.h"
-#include "CSSPropertyParserConsumer+MetaConsumer.h"
-#include "CSSTokenizer.h"
 #include "DocumentQuirks.h"
 #include "DocumentHost.h"
 #include "BrowsingContext.h"
@@ -45,75 +41,11 @@
 #include "IntersectionObserverCallback.h"
 #include "IntersectionObserverEntry.h"
 #include "Logging.h"
-#include "StyleKeyword+Logging.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
-#include "StylePrimitiveNumericTypes+Evaluation.h"
-#include "StylePrimitiveNumericTypes+Logging.h"
 #include <ranges>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
 
 namespace WebCore {
-
-static ExceptionOr<IntersectionObserverMarginBox> parseMargin(String& margin, const String& marginName)
-{
-    using namespace CSSPropertyParserHelpers;
-
-    auto parserContext = CSSParserContext { HTMLStandardMode };
-    auto parserState = CSS::PropertyParserState {
-        .context = parserContext,
-        .absoluteLengthUnitsOnly = true
-    };
-
-    CSSTokenizer tokenizer(margin);
-    auto tokenRange = tokenizer.tokenRange();
-    tokenRange.consumeWhitespace();
-
-    if (tokenRange.atEnd())
-        return IntersectionObserverMarginBox { IntersectionObserverMarginEdge::Dimension { 0 } };
-
-    auto consumeEdge = [&] -> ExceptionOr<IntersectionObserverMarginEdge> {
-        auto parsedValue = MetaConsumer<CSS::LengthPercentageRaw<CSS::AllUnzoomed>>::consume(tokenRange, parserState);
-
-        if (!parsedValue)
-            return Exception { ExceptionCode::SyntaxError, makeString("Failed to construct 'IntersectionObserver': "_s, marginName, " must be specified as an absolute length or a percentage."_s) };
-
-        // Due to setting the parser state's `absoluteLengthUnitsOnly` to true, no units requiring conversion data should be present.
-        ASSERT(!conversionToCanonicalUnitRequiresConversionData(parsedValue->unit));
-
-        return Style::toStyle(*parsedValue, NoConversionDataRequiredToken { });
-    };
-
-    auto edge1 = consumeEdge();
-    if (edge1.hasException())
-        return edge1.releaseException();
-
-    if (tokenRange.atEnd())
-        return completeQuad<IntersectionObserverMarginBox>(edge1.releaseReturnValue());
-
-    auto edge2 = consumeEdge();
-    if (edge2.hasException())
-        return edge2.releaseException();
-
-    if (tokenRange.atEnd())
-        return completeQuad<IntersectionObserverMarginBox>(edge1.releaseReturnValue(), edge2.releaseReturnValue());
-
-    auto edge3 = consumeEdge();
-    if (edge3.hasException())
-        return edge3.releaseException();
-
-    if (tokenRange.atEnd())
-        return completeQuad<IntersectionObserverMarginBox>(edge1.releaseReturnValue(), edge2.releaseReturnValue(), edge3.releaseReturnValue());
-
-    auto edge4 = consumeEdge();
-    if (edge4.hasException())
-        return edge4.releaseException();
-
-    if (!tokenRange.atEnd())
-        return Exception { ExceptionCode::SyntaxError, makeString("Failed to construct 'IntersectionObserver': Extra text found at the end of "_s, marginName, "."_s) };
-
-    return IntersectionObserverMarginBox { edge1.releaseReturnValue(), edge2.releaseReturnValue(), edge3.releaseReturnValue(), edge4.releaseReturnValue() };
-}
 
 ExceptionOr<Ref<IntersectionObserver>> IntersectionObserver::create(Document& document, Ref<IntersectionObserverCallback>&& callback, IntersectionObserver::Init&& init, IncludeObscuredInsets includeObscuredInsets)
 {
@@ -126,11 +58,11 @@ ExceptionOr<Ref<IntersectionObserver>> IntersectionObserver::create(Document& do
         );
     }
 
-    auto rootMarginOrException = parseMargin(init.rootMargin, "rootMargin"_s);
+    auto rootMarginOrException = DOMLayerRegistry::style().parseIntersectionObserverMargin(init.rootMargin, "rootMargin"_s);
     if (rootMarginOrException.hasException())
         return rootMarginOrException.releaseException();
 
-    auto scrollMarginOrException = parseMargin(init.scrollMargin, "scrollMargin"_s);
+    auto scrollMarginOrException = DOMLayerRegistry::style().parseIntersectionObserverMargin(init.scrollMargin, "scrollMargin"_s);
     if (scrollMarginOrException.hasException())
         return scrollMarginOrException.releaseException();
 
@@ -185,7 +117,7 @@ IntersectionObserver::IntersectionObserver(Document& document, Ref<IntersectionO
 
     std::ranges::sort(m_thresholds);
 
-    LOG_WITH_STREAM(IntersectionObserver, stream << "Created IntersectionObserver " << this << " root " << root << " root margin " << m_rootMargin << " scroll margin " << m_scrollMargin << " thresholds " << m_thresholds);
+    LOG_WITH_STREAM(IntersectionObserver, stream << "Created IntersectionObserver " << this << " root " << root << " root margin " << rootMargin() << " scroll margin " << scrollMargin() << " thresholds " << m_thresholds);
 }
 
 IntersectionObserver::~IntersectionObserver()
