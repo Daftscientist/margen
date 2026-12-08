@@ -26,6 +26,7 @@
 #pragma once
 
 #include "StyleResolutionSession.h"
+#include "Styleable.h"
 #include <wtf/CheckedPtr.h>
 
 namespace WebCore {

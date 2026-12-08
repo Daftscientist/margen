@@ -12,7 +12,6 @@
 #include "StyleAnchorInputs.h"
 #include "StyleInvalidationClient.h"
 #include "StyleRenderFactsProvider.h"
-#include "Styleable.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 #include <wtf/TZoneMalloc.h>
@@ -21,6 +20,7 @@
 
 namespace WebCore {
 class WeakPtrImplWithEventTargetData;
+class WeakStyleable; // P9 makes the identity half of Styleable.h lower.
 namespace Style {
 class StyleTheme;
 

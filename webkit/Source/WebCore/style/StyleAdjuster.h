@@ -47,7 +47,6 @@ enum class PaginationMode : uint8_t;
 namespace Style {
 
 class ComputedStyle;
-class Update;
 
 // G4 P1: the root / body / initial containing block propagation as a calculation on plain inputs.
 // https://drafts.csswg.org/css-writing-modes-3/#principal-flow and #icb

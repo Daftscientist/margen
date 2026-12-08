@@ -461,8 +461,9 @@ Recorded by G4 P11 (branch `g4-p11`).
   The multi-column column progression of a paginated view stays a direct compose action in `resolveDocumentStyle`, because `publishRootStyleChanges` has the initial containing block update semantics only.
 - **Callback suspension.** `StyleDOMServices::resolveComputedStyle/resolvePseudoElementStyle` (G3's file) suspended post resolution callbacks with `Style::PostResolutionCallbackDisabler` (a compose class):
   they now use `DocumentUpdateDriver::suspendPostResolutionCallbacks/resume` (G3 D8), whose compose implementation holds the same disabler, and do nothing for a document without a registered driver (renderer-free sessions).
-- **Latent include-order fix.** `style/StyleResolutionSession.h` forward-declared `WeakStyleable` while naming it as a hash map key; it includes `Styleable.h` now. The rename of bundle members exposed it
-  (`explicit specialization of HashTraits<WeakStyleable> after instantiation` in a rendering bundle). `animation/BlendingKeyframes.cpp` names `Style::AnchorPositionEvaluator` and had reached it through `StyleBuilderState.h`: it includes the header.
+- **Include fallout.** Moving the bundle members changed which translation units share a unified object; `stylecompose/TreeResolutionState.h` holds the `WeakStyleable`-keyed anchor map by value, so it
+  includes `Styleable.h` itself (its `HashTraits` specialization must precede the first instantiation; the lower `StyleResolutionSession.h` keeps its forward declaration and stays at 0 per-TU violations).
+  `animation/BlendingKeyframes.cpp` names `Style::AnchorPositionEvaluator` and had reached it through `StyleBuilderState.h`: it includes the header.
 - **Not done (and why).** The full `StyleResolutionSession` (inputs, facts provider, theme for each pass) is not assembled: there is no live `StyleRenderFactsProvider` and no lower consumer that takes a session
   (Resolver/Adjuster/BuilderState read `ResolverRenderServices`, the length/query contexts read `QueryFactsServices`, both process-wide and used outside tree resolution). Building one would be a producer without a consumer;
   R, which deletes those accessors (T-P1-resolver, T-P2-context), threads the session and adds the provider with its first reader. What reads a session part today is wired: the anchor state map, the pending-style interface and the action client.
