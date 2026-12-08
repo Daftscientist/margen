@@ -1043,7 +1043,7 @@ void SVGElement::collectPresentationalHintsForAttribute(const QualifiedName& nam
         mapLanguageAttributeToLocale(value, style);
 }
 
-void SVGElement::updateSVGRendererForElementChange(Style::SVGRendererUpdateType kind)
+void SVGElement::updateSVGRendererForElementChange(SVGRendererUpdateType kind)
 {
     Ref<Document> document = this->document();
     document->updateSVGRenderer(*this, kind);

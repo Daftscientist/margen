@@ -224,7 +224,7 @@ public:
     void resetPendingRenderTreeUpdate() final { }
     void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) final {  }
     void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) final {  }
-    void updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind) final {  }
+    void updateSVGRenderer(Element&, SVGRendererUpdateType) final {  }
     bool isPageBoxVisible(int pageIndex) final { return false; }
     void pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int& marginTop, int& marginRight, int& marginBottom, int& marginLeft) final {  }
     bool isLayoutPending() const final { return false; }

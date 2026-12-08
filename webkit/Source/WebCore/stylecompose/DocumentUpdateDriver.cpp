@@ -27,6 +27,7 @@
 
 #include "config.h"
 #include "Document.h"
+#include "NodeRendererInlines.h"
 #include "StyleChangeInvalidation.h"
 #include "DocumentExtension.h"
 #include "TreeScopeStyleSheets.h"
@@ -381,7 +382,7 @@ public:
     void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) final;
     void resolveStyle(Document::ResolveStyleType type = Document::ResolveStyleType::Normal) final;
     void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) final;
-    void updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind) final;
+    void updateSVGRenderer(Element& svgElement, SVGRendererUpdateType kind) final;
     bool updateStyleIfNeeded() final;
     bool updateStyleIfNeededIgnoringPendingStylesheets() final;
     auto updateLayoutIgnorePendingStylesheets(OptionSet<LayoutOptions> layoutOptions, const Element* context) -> Document::UpdateLayoutResult final;
@@ -737,15 +738,16 @@ void RenderDocumentUpdateDriver::updateTextRenderer(Text& text, unsigned offsetO
     ensurePendingRenderTreeUpdate().addText(text, { offsetOfReplacedText, lengthOfReplacedText, std::nullopt });
 }
 
-void RenderDocumentUpdateDriver::updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind)
+void RenderDocumentUpdateDriver::updateSVGRenderer(Element& svgElement, SVGRendererUpdateType kind)
 {
+    auto& element = downcast<SVGElement>(svgElement);
     auto& document = m_document;
     if (!document.hasLivingRenderTree())
         return;
 
     // TransformAttributeOnly bypasses Style::Update so it does not flip needsStyleRecalc()
     // true and force a resolveStyle pass every animation frame.
-    if (kind == Style::SVGRendererUpdateType::TransformAttributeOnly) {
+    if (kind == SVGRendererUpdateType::TransformAttributeOnly) {
         if (CheckedPtr layerRenderer = dynamicDowncast<RenderLayerModelObject>(element.renderer())) {
             // A transform attribute crossing the identity boundary flips requiresLayer() for a
             // transformable container, and layers are only created or destroyed in styleDidChange, so

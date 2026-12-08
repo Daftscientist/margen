@@ -16,6 +16,7 @@
 #include "LegacyRenderSVGShape.h"
 #include "NodeInlines.h"
 #include "NodeRendererInlines.h"
+#include "SVGRendererUpdateType.h"
 #include "RenderElement.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -309,7 +310,7 @@ void RenderSVGDOMUpdates::transformAttributeChanged(Element& element)
 {
     auto& svgElement = downcast<SVGGraphicsElement>(element);
     if (svgElement.document().settings().layerBasedSVGEngineEnabled()) {
-        svgElement.updateSVGRendererForElementChange(Style::SVGRendererUpdateType::TransformAttributeOnly);
+        svgElement.updateSVGRendererForElementChange(SVGRendererUpdateType::TransformAttributeOnly);
         return;
     }
     if (CheckedPtr renderer = svgElement.renderer()) {
