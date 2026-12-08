@@ -25,6 +25,7 @@ set(margen_PRIVATE_INCLUDE_DIRECTORIES
 # Sources shared by the tools. The interaction runtime (editing key bindings, clipboard) is `full` only.
 set(margen_COMMON_SOURCES
     ../WebCore/paint/g5/a1/RenderObjectStageRegistration.cpp
+    ../WebCore/paint/g5/a2/RenderElementStageRegistration.cpp
     ../WebCore/paint/g5/p0/G5IntegratedStageRegistration.cpp
     Engine.cpp
     EngineInteraction.cpp
