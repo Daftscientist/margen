@@ -141,7 +141,7 @@ public:
 
     void setCorrespondingElement(SVGElement*);
 
-    std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle) override;
+    CustomStyleKind customStyleKind() const override;
 
     static QualifiedName animatableAttributeForName(const AtomString&);
 #ifndef NDEBUG

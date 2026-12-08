@@ -30,13 +30,4 @@ Style::UnadjustedStyle Element::resolveStyle(const Style::ResolutionContext& res
     return styleResolver().unadjustedStyleForElement(*this, resolutionContext);
 }
 
-// Transitional (D15): the default of Element::resolveCustomStyle stays a virtual until H1, H2 and SV move their overrides into
-// the custom-style table (style/StyleCustomStyleResolvers.cpp) and Z removes the virtual. It is defined here because
-// std::optional<Style::UnadjustedStyle> needs the complete style type.
-std::optional<Style::UnadjustedStyle> Element::resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle*)
-{
-    ASSERT(hasCustomStyleResolveCallbacks());
-    return std::nullopt;
-}
-
 } // namespace WebCore

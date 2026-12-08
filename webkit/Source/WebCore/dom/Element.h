@@ -447,15 +447,14 @@ public:
 
     virtual void copyNonAttributePropertiesFromElement(const Element&) { }
 
-    virtual RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&);
     virtual bool rendererIsNeeded(const Style::ComputedStyle&);
     virtual bool isReplaced(const Style::ComputedStyle* = nullptr) const { return false; }
 
     // G3 D4: which case of the render layer's factory (rendering/updating/ElementRendererFactory.cpp) builds this
-    // element's renderer; Generic is RenderElement::createFor. Overridden by every class that overrides createElementRenderer.
+    // element's renderer; Generic is RenderElement::createFor. Overridden by every class whose renderer is not the generic one.
     virtual ElementRendererKind rendererKind() const;
     // G3 C3: which body of the style layer's custom-style table resolves this element's style; None is no custom style.
-    // Overridden by every class that overrides resolveCustomStyle.
+    // Overridden by every class whose style is resolved by a body of that table.
     virtual CustomStyleKind customStyleKind() const;
 
     inline ShadowRoot* shadowRoot() const;
@@ -811,7 +810,6 @@ public:
     virtual void didAttachRenderers();
     virtual void willDetachRenderers();
     virtual void didDetachRenderers();
-    virtual std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle);
 
     LayoutRect absoluteEventHandlerBounds(bool& includesFixedPositionElements) override;
 

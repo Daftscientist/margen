@@ -15,13 +15,6 @@
 namespace WebCore {
 
 // G3 N1 (D4): the render-layer bodies of Element and PseudoElement, moved out of dom/Element.cpp and dom/PseudoElement.cpp.
-// Transitional (D15): both are still virtuals of Element (the factory's Generic case calls createElementRenderer()), so the
-// vtable of Element refers to this TU until Z removes the virtual.
-
-RenderPtr<RenderElement> Element::createElementRenderer(Style::ComputedStyle&& style, const RenderTreePosition&)
-{
-    return RenderElement::createFor(*this, WTF::move(style));
-}
 
 bool PseudoElement::rendererIsNeeded(const Style::ComputedStyle& style)
 {

@@ -30,6 +30,7 @@
 
 #include "CSSPropertyParser.h"
 #include "ContainerNodeInlines.h"
+#include "CustomStyleKind.h"
 #include "Document.h"
 #include "DocumentClasses.h"
 #include "DocumentHost.h"
@@ -346,6 +347,11 @@ SVGUseElement* SVGElement::correspondingUseElement() const
     if (root->mode() != ShadowRootMode::UserAgent)
         return nullptr;
     return dynamicDowncast<SVGUseElement>(root->host());
+}
+
+CustomStyleKind SVGElement::customStyleKind() const
+{
+    return CustomStyleKind::SVGElement;
 }
 
 Element* SVGElement::eventRetargetingHost() const
