@@ -17,4 +17,6 @@ public:
     Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) final;
     Ref<ControlFactory> createControlFactory() final;
 };
+// Installs the null backend (a consumer without a rasteriser, such as an isolated crate test). paintBackend() has no fallback.
+WEBCORE_EXPORT void installNullPaintBackend();
 }

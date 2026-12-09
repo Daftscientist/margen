@@ -52,7 +52,4 @@ WEBCORE_EXPORT std::unique_ptr<SerializedImageBuffer> serializeImageBufferWithou
 // Process-lifetime ownership. Reinstallation is permitted only for the same object.
 WEBCORE_EXPORT void installPaintBackend(std::unique_ptr<PaintBackend>&&);
 WEBCORE_EXPORT PaintBackend& paintBackend();
-// P0b (G3 Z2): the backend paintBackend() answers while none is installed. NullPaintBackend.cpp registers it, so PaintBackend.cpp,
-// which every caller of paintBackend() reaches (Path, the filter effects), names no concrete backend and drags none into the callers' closure.
-WEBCORE_EXPORT void registerFallbackPaintBackend(PaintBackend& (*)());
 }

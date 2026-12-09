@@ -21,22 +21,14 @@ void installPaintBackend(std::unique_ptr<PaintBackend>&& backend)
     }
     installed = WTF::move(backend);
 }
-static PaintBackend& (*&fallbackProvider())()
-{
-    static PaintBackend& (*provider)() = nullptr;
-    return provider;
-}
-void registerFallbackPaintBackend(PaintBackend& (*provider)())
-{
-    fallbackProvider() = provider;
-}
 PaintBackend& paintBackend()
 {
     if (auto& backend = installedBackend())
         return *backend;
-    ASSERT_NOT_REACHED();
-    auto provider = fallbackProvider();
-    RELEASE_ASSERT(provider);
-    return provider();
+    // P0b (G3 Z2): no fallback. PaintBackend.cpp is reached by every caller of paintBackend() (Path, the filter effects); a null backend named
+    // here would drag NullPaintBackend, and through its vtable GraphicsContext and ImageBuffer, into the closure of every such caller (a
+    // registration from NullPaintBackend.cpp is folded into a constant initialiser when both are in one unified source, with the same
+    // effect). The Skia backend installs itself at startup; a consumer that wants the null backend calls installNullPaintBackend().
+    RELEASE_ASSERT_NOT_REACHED();
 }
 }

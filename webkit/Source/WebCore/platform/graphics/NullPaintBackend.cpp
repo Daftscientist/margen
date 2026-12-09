@@ -14,7 +14,6 @@
 #include "PaintFont.h"
 #include "PathStream.h"
 #include "PreparedGlyphRun.h"
-#include <wtf/NeverDestroyed.h>
 #include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
@@ -100,13 +99,8 @@ Ref<ControlFactory> NullPaintBackend::createControlFactory()
 {
     return adoptRef(*new EmptyControlFactory());
 }
-namespace {
-const bool didRegisterFallbackPaintBackend = [] {
-    registerFallbackPaintBackend([]() -> PaintBackend& {
-        static NeverDestroyed<NullPaintBackend> nullBackend;
-        return nullBackend.get();
-    });
-    return true;
-}();
+void installNullPaintBackend()
+{
+    installPaintBackend(std::make_unique<NullPaintBackend>());
 }
 }
