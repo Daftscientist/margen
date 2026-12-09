@@ -37,9 +37,7 @@
 #include "CSSSelectorInlines.h"
 #include "CSSTokenizer.h"
 #include "CommonAtomStrings.h"
-#include "Document.h"
 #include "MutableCSSSelector.h"
-#include "PseudoElementIdentifier.h"
 #include "SelectorPseudoTypeMap.h"
 #include "UserAgentParts.h"
 #include <memory>

@@ -27,8 +27,6 @@
 #include <WebCore/CSSPropertyParser.h>
 #include <WebCore/StyleCustomIdent.h>
 #include <WebCore/StyleValueTypes.h>
-#include <WebCore/WebAnimationTypes.h>
-#include <WebCore/WebAnimationUtilities.h>
 
 namespace WebCore {
 namespace Style {

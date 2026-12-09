@@ -32,34 +32,9 @@
 
 namespace WebCore {
 
-Ref<StyleRulePositionTry> StyleRulePositionTry::create(AtomString&& name, Ref<StyleProperties>&& properties)
-{
-    return adoptRef(*new StyleRulePositionTry(WTF::move(name), WTF::move(properties)));
-}
 
-StyleRulePositionTry::StyleRulePositionTry(AtomString&& name, Ref<StyleProperties>&& properties)
-    : StyleRuleBase(StyleRuleType::PositionTry)
-    , m_name(name)
-    , m_properties(properties)
-{
-}
 
-StyleRulePositionTry::StyleRulePositionTry(const StyleRulePositionTry& o)
-    : StyleRuleBase(o)
-    , m_name(o.m_name)
-    , m_properties(protect(o.properties())->mutableCopy())
-{
-}
 
-MutableStyleProperties& StyleRulePositionTry::mutableProperties()
-{
-    Ref properties = m_properties;
-
-    if (!is<MutableStyleProperties>(properties))
-        m_properties = properties->mutableCopy();
-
-    return downcast<MutableStyleProperties>(m_properties.get());
-}
 
 Ref<CSSPositionTryRule> CSSPositionTryRule::create(StyleRulePositionTry& rule, CSSStyleSheet* parent)
 {

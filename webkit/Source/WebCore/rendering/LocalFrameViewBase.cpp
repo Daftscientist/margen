@@ -27,6 +27,7 @@
 #include "config.h"
 #include "LocalFrameViewBase.h"
 #include "AnchorPositionEvaluator.h"
+#include "MemoryCache.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "ContainerNodeInlines.h"
@@ -859,7 +860,6 @@ FloatSize LocalFrameViewBase::sizeForCSSDynamicViewportUnits() const
     return viewportConstrainedVisibleContentRect().size();
 }
 
-MonotonicTime LocalFrameViewBase::sCurrentPaintTimeStamp { };
 template<typename CharacterType>
 static size_t nonWhitespaceLength(std::span<const CharacterType> characters)
 {
@@ -1029,10 +1029,10 @@ void LocalFrameViewBase::willPaintContents(GraphicsContext& context, const IntRe
 {
     RefPtr document = this->document();
 
-    paintingState.isTopLevelPainter = !sCurrentPaintTimeStamp;
+    paintingState.isTopLevelPainter = !MemoryCache::currentPaintTimeStamp();
 
     if (paintingState.isTopLevelPainter)
-        sCurrentPaintTimeStamp = MonotonicTime::now();
+        MemoryCache::setCurrentPaintTimeStamp(MonotonicTime::now());
 
     paintingState.paintBehavior = m_paintBehavior;
 
@@ -1074,7 +1074,7 @@ void LocalFrameViewBase::didPaintContents(GraphicsContext& context, const IntRec
     m_lastPaintTime = MonotonicTime::now();
 
     if (paintingState.isTopLevelPainter)
-        sCurrentPaintTimeStamp = MonotonicTime();
+        MemoryCache::setCurrentPaintTimeStamp(MonotonicTime());
 
     if (!context.paintingDisabled()) {
         // FIXME: should probably not fire milestones for snapshot painting. https://bugs.webkit.org/show_bug.cgi?id=117623

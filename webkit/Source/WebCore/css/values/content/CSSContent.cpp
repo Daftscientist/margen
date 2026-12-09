@@ -25,8 +25,6 @@
 #include "config.h"
 #include "CSSContent.h"
 
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
-#include "DeprecatedCSSOMPrimitiveValue.h"
 
 namespace WebCore {
 namespace CSS {
@@ -64,34 +62,9 @@ void Serialize<ContentCountersFunctionParameters>::operator()(StringBuilder& bui
 
 // MARK: - DeprecatedCSSOMValue Creation
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<ContentCounterFunction>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const ContentCounterFunction& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(ContentCounterFunctionWrapper { value }, owner);
-}
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<ContentCountersFunction>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const ContentCountersFunction& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(ContentCountersFunctionWrapper { value }, owner);
-}
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<ContentLegacyAttrFunction>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const ContentLegacyAttrFunction& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(ContentLegacyAttrFunctionWrapper { value }, owner);
-}
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<Content::Data>::operator()(CSSValuePool& pool, CSSStyleDeclaration& owner, const Content::Data& value)
-{
-    if (!value.alt)
-        return createDeprecatedCSSOMValue(pool, owner, value.visible);
-
-    return makeListDeprecatedCSSOMValue<SerializationSeparator<Content::Data>>(
-        DeprecatedCSSOMValueListBuilder {
-            createDeprecatedCSSOMValue(pool, owner, value.visible),
-            createDeprecatedCSSOMValue(pool, owner, *value.alt),
-        },
-        owner
-    );
-}
 
 } // namespace CSS
 } // namespace WebCore

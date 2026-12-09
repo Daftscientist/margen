@@ -28,32 +28,11 @@
 #include "AnimationUtilities.h"
 #include "CSSClipValue.h"
 #include "CSSKeywordValueInlines.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<Clip>::operator()(BuilderState& state, const CSSValue& value) -> Clip
-{
-    if (isValueID(value, CSSValueAuto))
-        return CSS::Keyword::Auto { };
-
-    RefPtr clipValue = requiredDowncast<CSSClipValue>(state, value);
-    if (!clipValue)
-        return CSS::Keyword::Auto { };
-
-    return toStyle(clipValue->clip(), state);
-}
-
-Ref<CSSValue> CSSValueCreation<Clip>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const Clip& clip)
-{
-    return CSSClipValue::create(toCSS(clip, style));
-}
 
 // MARK: - Blending
 

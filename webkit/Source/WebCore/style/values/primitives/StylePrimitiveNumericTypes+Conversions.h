@@ -30,7 +30,6 @@
 #include "CSSToLengthConversionData.h"
 #include "CSSUnevaluatedCalc.h"
 #include "FloatConversion.h"
-#include "StyleBuilderState.h"
 #include "StylePrimitiveNumericTypes.h"
 #include "StylePrimitiveNumericTypes+Rounding.h"
 
@@ -46,46 +45,30 @@ bool NODELETE evaluationTimeZoomEnabled(const BuilderState&);
 
 // MARK: Conversion Data specialization
 
+// The BuilderState reads live in style/conversion/StyleConversionData+BuilderState.cpp, so this header (and the model files that
+// include it for the CSSToLengthConversionData overloads) does not include StyleBuilderState.h.
+class BuilderState;
+CSSToLengthConversionData conversionDataFromBuilderState(const BuilderState&);
+CSSToLengthConversionData conversionDataFromBuilderState(const BuilderState&, CSS::RangeZoomOptions);
+
 template<typename T> struct ConversionDataSpecializer {
     CSSToLengthConversionData operator()(const BuilderState& state)
     {
-        return state.cssToLengthConversionData();
+        return conversionDataFromBuilderState(state);
     }
 };
 
 template<auto R, typename V> struct ConversionDataSpecializer<Style::Length<R, V>> {
     CSSToLengthConversionData operator()(const BuilderState& state)
     {
-        if constexpr (R.zoomOptions == CSS::RangeZoomOptions::Default) {
-            return state.useSVGZoomRulesForLength()
-                ? state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f)
-                : state.cssToLengthConversionData();
-        } else if constexpr (R.zoomOptions == CSS::RangeZoomOptions::Unzoomed) {
-            if (evaluationTimeZoomEnabled(state))
-                return state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f, R.zoomOptions);
-
-            return state.useSVGZoomRulesForLength()
-                ? state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f)
-                : state.cssToLengthConversionData();
-        }
+        return conversionDataFromBuilderState(state, R.zoomOptions);
     }
 };
 
 template<auto R, typename V> struct ConversionDataSpecializer<Style::LengthPercentage<R, V>> {
     CSSToLengthConversionData operator()(const BuilderState& state)
     {
-        if constexpr (R.zoomOptions == CSS::RangeZoomOptions::Default) {
-            return state.useSVGZoomRulesForLength()
-                ? state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f)
-                : state.cssToLengthConversionData();
-        } else if constexpr (R.zoomOptions == CSS::RangeZoomOptions::Unzoomed) {
-            if (evaluationTimeZoomEnabled(state))
-                return state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f, R.zoomOptions);
-
-            return state.useSVGZoomRulesForLength()
-                ? state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f)
-                : state.cssToLengthConversionData();
-        }
+        return conversionDataFromBuilderState(state, R.zoomOptions);
     }
 };
 

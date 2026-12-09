@@ -34,6 +34,7 @@
 #include <WebCore/RenderObjectStageState.h>
 #include <WebCore/RenderStyleConstants.h>
 #include <WebCore/RepaintRectCalculation.h>
+#include <WebCore/WrappedImagePtr.h>
 #include <memory>
 #include <wtf/AbstractRefCountedAndCanMakeWeakPtr.h>
 #include <wtf/CheckedPtr.h>
@@ -124,7 +125,6 @@ enum class PointerEvents : uint8_t;
 enum class RequiresFullRepaint : bool { No, Yes };
 enum class StyleColorOptions : uint8_t;
 
-typedef const void* WrappedImagePtr;
 
 // The tree releases paint state through an abstract destructor. Concrete
 // control access is an upper-only compatibility API for RenderBox's painter.

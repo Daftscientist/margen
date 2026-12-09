@@ -188,18 +188,4 @@ bool MotionPath::needsUpdateAfterContainingBlockLayout(const Style::OffsetPath& 
         || WTF::holdsAlternative<Style::BasicShapePath>(offsetPath);
 }
 
-FloatPoint NODELETE MotionPathData::currentOffset() const
-{
-    return FloatPoint(usedStartingPosition - offsetFromContainingBlock);
-}
-
-FloatRoundedRect NODELETE MotionPathData::offsetRect() const
-{
-    auto rect = containingBlockBoundingRect;
-    auto shiftedPoint = offsetFromContainingBlock;
-    shiftedPoint.scale(-1);
-    rect.setLocation(shiftedPoint);
-    return rect;
-}
-
 } // namespace WebCore

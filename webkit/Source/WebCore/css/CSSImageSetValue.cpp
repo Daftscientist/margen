@@ -27,7 +27,6 @@
 #include "CSSImageSetValue.h"
 
 #include "CSSImageSetOptionValue.h"
-#include "DeprecatedCSSOMValueList.h"
 #include <wtf/text/StringBuilder.h>
 
 namespace WebCore {
@@ -56,9 +55,5 @@ String CSSImageSetValue::customCSSText(const CSS::SerializationContext& context)
     return result.toString();
 }
 
-Ref<DeprecatedCSSOMValue> CSSImageSetValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return DeprecatedCSSOMValueList::create(*this, owner);
-}
 
 } // namespace WebCore

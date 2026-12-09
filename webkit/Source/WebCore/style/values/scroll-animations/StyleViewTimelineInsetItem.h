@@ -25,7 +25,6 @@
 #pragma once
 
 #include <WebCore/StylePrimitiveNumericOrKeyword.h>
-#include <WebCore/WebAnimationTypes.h>
 
 namespace WebCore {
 

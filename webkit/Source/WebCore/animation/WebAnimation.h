@@ -143,8 +143,8 @@ public:
     virtual void setBindingsFrameRate(Variant<FramesPerSecond, AnimationFrameRatePreset>&&);
     std::optional<FramesPerSecond> frameRate() const { return m_effectiveFrameRate; }
 
-    TimelineRangeValue bindingsRangeStart() const { return m_timelineRange.start.toTimelineRangeValue(m_timelineRange.startZoom); }
-    TimelineRangeValue bindingsRangeEnd() const { return m_timelineRange.end.toTimelineRangeValue(m_timelineRange.endZoom); }
+    TimelineRangeValue bindingsRangeStart() const { return toTimelineRangeValue(m_timelineRange.start, m_timelineRange.startZoom); }
+    TimelineRangeValue bindingsRangeEnd() const { return toTimelineRangeValue(m_timelineRange.end, m_timelineRange.endZoom); }
     virtual void setBindingsRangeStart(TimelineRangeValue&&);
     virtual void setBindingsRangeEnd(TimelineRangeValue&&);
     void setRangeStart(Style::SingleAnimationRangeStart&&, Style::ZoomFactor);

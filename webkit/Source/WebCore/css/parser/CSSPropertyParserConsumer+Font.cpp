@@ -57,7 +57,6 @@
 #include "CSSPropertyParsing.h"
 #include "CSSUnicodeRangeValue.h"
 #include "CSSValuePair.h"
-#include "FontCustomPlatformData.h"
 #include "StyleKeyword+Mappings.h"
 #include "WebKitFontFamilyNames.h"
 #include <wtf/Function.h>

@@ -28,40 +28,11 @@
 
 #include "AnimationUtilities.h"
 #include "CSSBorderImageSliceValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto ToCSS<BorderImageSlice>::operator()(const BorderImageSlice& value, const Style::ComputedStyle& style) -> CSS::BorderImageSlice
-{
-    return { toCSS(value.values, style), value.fill };
-}
-
-auto ToStyle<CSS::BorderImageSlice>::operator()(const CSS::BorderImageSlice& value, const BuilderState& state) -> BorderImageSlice
-{
-    return { toStyle(value.values, state), value.fill };
-}
-
-auto CSSValueConversion<BorderImageSlice>::operator()(BuilderState& state, const CSSValue& value) -> BorderImageSlice
-{
-    if (RefPtr sliceValue = dynamicDowncast<CSSBorderImageSliceValue>(value))
-        return toStyle(sliceValue->slices(), state);
-
-    // Values coming from CSS Typed OM may not have been converted to a CSSBorderImageSliceValue.
-    return toStyleFromCSSValue<BorderImageSlice::Value>(state, value);
-}
-
-auto CSSValueCreation<BorderImageSlice>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const BorderImageSlice& value) -> Ref<CSSValue>
-{
-    return CSSBorderImageSliceValue::create(toCSS(value, style));
-}
 
 // MARK: - Blending
 

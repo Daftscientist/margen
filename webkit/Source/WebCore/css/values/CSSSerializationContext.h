@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include <memory>
 #include <wtf/HashMap.h>
 #include <wtf/text/WTFString.h>
 
@@ -33,13 +34,24 @@ class CSSStyleSheet;
 
 namespace CSS {
 
+// Opaque owner of the per-style-sheet replacement URLs. The map is keyed by CSSStyleSheet (dom/cssom), so its definition, the
+// constructor that fills it and the lookup live in dom/cssom/CSSSerializationContext+CSSOM.cpp; the model only destroys it.
+class StyleSheetReplacementURLs {
+public:
+    virtual ~StyleSheetReplacementURLs() = default;
+};
+
 struct SerializationContext {
     SerializationContext();
     SerializationContext(HashMap<WTF::String, WTF::String>&&, HashMap<Ref<CSSStyleSheet>, WTF::String>&&, bool);
     ~SerializationContext();
+    SerializationContext(SerializationContext&&) = default;
+    SerializationContext& operator=(SerializationContext&&) = default;
+
+    WTF::String replacementURLStringForStyleSheet(const CSSStyleSheet&) const;
 
     HashMap<WTF::String, WTF::String> replacementURLStrings;
-    HashMap<Ref<CSSStyleSheet>, WTF::String> replacementURLStringsForCSSStyleSheet;
+    std::unique_ptr<StyleSheetReplacementURLs> replacementURLsForStyleSheets;
     bool shouldUseResolvedURLInCSSText = false;
 };
 

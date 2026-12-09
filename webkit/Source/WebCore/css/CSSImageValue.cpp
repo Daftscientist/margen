@@ -24,8 +24,6 @@
 
 #include "CSSValueKeywords.h"
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
-#include "DeprecatedCSSOMPrimitiveValue.h"
 
 namespace WebCore {
 
@@ -113,7 +111,7 @@ void CSSImageValue::setLoadedResource(RefPtr<CSSResourceSlot>&& loadedResource)
     }
 }
 
-bool CSSImageValue::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool CSSImageValue::customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     if (!m_loadRequested)
         return false;
@@ -139,10 +137,5 @@ String CSSImageValue::customCSSText(const CSS::SerializationContext& context) co
     return CSS::serializationForCSS(context, m_location);
 }
 
-Ref<DeprecatedCSSOMValue> CSSImageValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    // We expose CSSImageValues as URI primitive values in the deprecated CSSOM to maintain old behavior.
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_location);
-}
 
 } // namespace WebCore

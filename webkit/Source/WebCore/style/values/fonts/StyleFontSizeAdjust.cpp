@@ -29,119 +29,14 @@
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Font.h"
-#include "StyleBuilderChecking.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Serialization.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"
 
 namespace WebCore {
 namespace Style {
-
-static constexpr auto defaultMetric = FontSizeAdjust::Metric::ExHeight;
-
-std::optional<float> FontSizeAdjust::resolvedMetricValue(const Style::ComputedStyle& style) const
-{
-    if (m_platform.shouldResolveFromFont())
-        return m_platform.resolve(style.computedFontSize(), style.metricsOfPrimaryFont());
-    return m_platform.value;
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<FontSizeAdjust>::operator()(BuilderState& state, const CSSValue& value) -> FontSizeAdjust
-{
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (auto valueID = keywordValue->valueID(); valueID) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-
-        case CSSValueFromFont:
-            // We cannot determine the primary font here, so we defer resolving the
-            // aspect value for from-font to when the primary font is created.
-            // See FontCascadeFonts::primaryFont().
-            return { defaultMetric, CSS::Keyword::FromFont { } };
-
-        default:
-            if (CSSPropertyParserHelpers::isSystemFontShorthand(valueID))
-                return CSS::Keyword::None { };
-
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    if (RefPtr primitiveValue = dynamicDowncast<CSSPrimitiveValue>(value))
-        return { defaultMetric, toStyleFromCSSValue<FontSizeAdjust::Number>(state, *primitiveValue) };
-
-    auto pair = requiredPairDowncast<CSSValue>(state, value);
-    if (!pair)
-        return CSS::Keyword::None { };
-
-    auto metric = toStyleFromCSSValue<FontSizeAdjust::Metric>(state, pair->first);
-
-    if (RefPtr secondIdentValue = dynamicDowncast<CSSKeywordValue>(pair->second)) {
-        switch (secondIdentValue->valueID()) {
-        case CSSValueFromFont:
-            // We cannot determine the primary font here, so we defer resolving the
-            // aspect value for from-font to when the primary font is created.
-            // See FontCascadeFonts::primaryFont().
-            return { metric, CSS::Keyword::FromFont { } };
-
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    return { metric, toStyleFromCSSValue<FontSizeAdjust::Number>(state, pair->second) };
-}
-
-auto CSSValueCreation<FontSizeAdjust>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const FontSizeAdjust& value) -> Ref<CSSValue>
-{
-    if (value.isNone())
-        return createCSSValue(pool, style, CSS::Keyword::None { });
-
-    auto metric = value.metric();
-    auto metricValue = value.resolvedMetricValue(style);
-
-    if (!metricValue)
-        return createCSSValue(pool, style, CSS::Keyword::None { });
-
-    if (metric == defaultMetric)
-        return createCSSValue(pool, style, FontSizeAdjust::Number { *metricValue });
-
-    return createCSSValue(pool, style, SpaceSeparatedTuple { metric, FontSizeAdjust::Number { *metricValue } });
-}
-
-// MARK: - Serialization
-
-void Serialize<FontSizeAdjust>::operator()(StringBuilder& builder, const CSS::SerializationContext& context, const Style::ComputedStyle& style, const FontSizeAdjust& value)
-{
-    if (value.isNone()) {
-        serializationForCSS(builder, context, style, CSS::Keyword::None { });
-        return;
-    }
-
-    auto metric = value.metric();
-    auto metricValue = value.resolvedMetricValue(style);
-
-    if (!metricValue) {
-        serializationForCSS(builder, context, style, CSS::Keyword::None { });
-        return;
-    }
-
-    if (metric == defaultMetric) {
-        serializationForCSS(builder, context, style, FontSizeAdjust::Number { *metricValue });
-        return;
-    }
-
-    serializationForCSS(builder, context, style, SpaceSeparatedTuple { metric, FontSizeAdjust::Number { *metricValue } });
-}
 
 // MARK: Blending
 

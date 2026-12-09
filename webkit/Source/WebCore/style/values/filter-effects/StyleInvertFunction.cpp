@@ -59,21 +59,6 @@ auto ToCSS<Invert>::operator()(const Invert& value, const Style::ComputedStyle& 
     return { .value = CSS::Invert::Parameter { toCSS(value.value, style) } };
 }
 
-auto ToStyle<CSS::Invert>::operator()(const CSS::Invert& value, const BuilderState& state) -> Invert
-{
-    if (auto parameter = value.value) {
-        return { .value = WTF::switchOn(*parameter,
-            [&](const CSS::Invert::Parameter::Number& number) -> Invert::Parameter {
-                return { toStyle(number, state) };
-            },
-            [&](const CSS::Invert::Parameter::Percentage& percentage) -> Invert::Parameter {
-                return { toStyle(percentage, state).value / 100 };
-            }
-        ) };
-    }
-    return { .value = CSSFilterFunctionDescriptor<CSSValueInvert>::defaultValue };
-}
-
 // MARK: - Evaluation
 
 auto Evaluation<Invert, Ref<FilterEffect>>::operator()(const Invert& value) -> Ref<FilterEffect>
@@ -88,6 +73,5 @@ auto ToPlatform<Invert>::operator()(const Invert& value) -> Ref<FilterOperation>
 {
     return BasicComponentTransferFilterOperation::create(Style::evaluate<double>(value), filterFunctionOperationType<InvertFunction::name>());
 }
-
 } // namespace Style
 } // namespace WebCore

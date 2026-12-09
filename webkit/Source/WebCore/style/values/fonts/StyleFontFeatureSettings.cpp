@@ -29,60 +29,12 @@
 #include "CSSFontFeatureValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Font.h"
-#include "StyleBuilderChecking.h"
 #include "StyleFontOpentypeTag.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<FontFeatureSettings>::operator()(BuilderState& state, const CSSValue& value) -> FontFeatureSettings
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (auto valueID = keywordValue->valueID(); valueID) {
-        case CSSValueNormal:
-            return CSS::Keyword::Normal { };
-        default:
-            if (CSSPropertyParserHelpers::isSystemFontShorthand(valueID))
-                return CSS::Keyword::Normal { };
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Normal { };
-        }
-    }
-
-    auto list = requiredListDowncast<CSSValueList, CSSFontFeatureValue>(state, value);
-    if (!list)
-        return CSS::Keyword::Normal { };
-
-    WebCore::FontFeatureSettings platformSettings;
-    for (Ref setting : *list) {
-        platformSettings.insert({
-            setting->tag(),
-            toStyle(setting->value(), state).value
-        });
-    }
-
-    return { WTF::move(platformSettings) };
-}
-
-Ref<CSSValue> CSSValueCreation<FontFeatureSettings>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const FontFeatureSettings& value)
-{
-    if (!value.platform().size())
-        return createCSSValue(pool, style, CSS::Keyword::Normal { });
-
-    CSSValueListBuilder list;
-    for (auto& setting : value.platform()) {
-        list.append(CSSFontFeatureValue::create(
-            setting.tag(),
-            toCSS(FontFeatureSettings::Value { setting.value() }, style)
-        ));
-    }
-    return CSSValueList::createCommaSeparated(WTF::move(list));
-}
 
 // MARK: - Serialization
 

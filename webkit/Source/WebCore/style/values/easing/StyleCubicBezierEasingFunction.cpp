@@ -50,16 +50,6 @@ CSS::CubicBezierEasingFunction toCSSCubicBezierEasingFunction(const CubicBezierT
     };
 }
 
-Ref<TimingFunction> createTimingFunction(const BuilderState& state, const CSS::CubicBezierEasingFunction& function)
-{
-    return CubicBezierTimingFunction::create(
-        toStyle(get<0>(get<0>(function->value)), state).value,
-        toStyle(get<1>(get<0>(function->value)), state).value,
-        toStyle(get<0>(get<1>(function->value)), state).value,
-        toStyle(get<1>(get<1>(function->value)), state).value
-    );
-}
-
 Ref<TimingFunction> createTimingFunctionDeprecated(const CSS::CubicBezierEasingFunction& function)
 {
     if (!CSS::collectComputedStyleDependencies(function).canResolveDependenciesWithConversionData({ }))
@@ -72,6 +62,5 @@ Ref<TimingFunction> createTimingFunctionDeprecated(const CSS::CubicBezierEasingF
         toStyleNoConversionDataRequired(get<1>(get<1>(function->value))).value
     );
 }
-
 } // namespace Style
 } // namespace WebCore

@@ -27,7 +27,6 @@
 
 #include "CSSPrimitiveNumericTypes+CSSValueVisitation.h"
 #include "CSSPrimitiveNumericTypes+ComputedStyleDependencies.h"
-#include "CSSPrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 #include "CSSValuePool.h"
 
@@ -59,9 +58,5 @@ IterationStatus CSSBoxShadowPropertyValue::customVisitChildren(NOESCAPE const Fu
     return CSS::visitCSSValueChildren(func, m_shadow);
 }
 
-Ref<DeprecatedCSSOMValue> CSSBoxShadowPropertyValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_shadow);
-}
 
 } // namespace WebCore

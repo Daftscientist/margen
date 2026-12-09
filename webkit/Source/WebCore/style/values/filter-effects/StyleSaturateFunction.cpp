@@ -55,21 +55,6 @@ auto ToCSS<Saturate>::operator()(const Saturate& value, const Style::ComputedSty
     return { .value = CSS::Saturate::Parameter { toCSS(value.value, style) } };
 }
 
-auto ToStyle<CSS::Saturate>::operator()(const CSS::Saturate& value, const BuilderState& state) -> Saturate
-{
-    if (auto parameter = value.value) {
-        return { .value = WTF::switchOn(*parameter,
-            [&](const CSS::Saturate::Parameter::Number& number) -> Saturate::Parameter {
-                return { toStyle(number, state) };
-            },
-            [&](const CSS::Saturate::Parameter::Percentage& percentage) -> Saturate::Parameter {
-                return { toStyle(percentage, state).value / 100 };
-            }
-        ) };
-    }
-    return { .value = CSSFilterFunctionDescriptor<CSSValueSaturate>::defaultValue };
-}
-
 // MARK: - Blending
 
 auto Blending<Saturate>::blend(const Saturate& from, const Saturate& to, const BlendingContext& context) -> Saturate
@@ -104,6 +89,5 @@ auto ToPlatform<Saturate>::operator()(const Saturate& value) -> Ref<FilterOperat
 {
     return BasicColorMatrixFilterOperation::create(Style::evaluate<double>(value), filterFunctionOperationType<SaturateFunction::name>());
 }
-
 } // namespace Style
 } // namespace WebCore

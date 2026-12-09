@@ -47,7 +47,7 @@ public:
     const std::optional<FunctionNotation<CSSValueType, CSS::String>>& type() const LIFETIME_BOUND { return m_mimeType; }
 
     IterationStatus customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>&) const;
-    bool customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>&) const;
+    bool customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>&) const;
 
 private:
     CSSImageSetOptionValue(Ref<CSSValue>&&, std::optional<CSS::Resolution<>>&&, std::optional<FunctionNotation<CSSValueType, CSS::String>>&&);

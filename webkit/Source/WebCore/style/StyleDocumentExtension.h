@@ -4,6 +4,7 @@
 #include "StyleDocumentScope.h"
 #include "FontSelector.h"
 #include "ComputedStyleHandle.h"
+#include <memory>
 #include <wtf/TZoneMalloc.h>
 
 namespace WebCore {
@@ -15,7 +16,8 @@ public:
     explicit StyleDocumentExtension(Document&);
     ~StyleDocumentExtension() override;
     static StyleDocumentExtension& ensure(Document&);
-    Style::DocumentScope scope;
+    // Heap-allocated: Style::Scope is a CanMakeCheckedPtr, which accepts only objects freed through the checked delete (assert builds trap a member).
+    std::unique_ptr<Style::DocumentScope> scope;
     RefPtr<MediaQueryMatcher> mediaQueryMatcher;
     RefPtr<FontSelector> fontSelector;
     std::unique_ptr<ConstantPropertyMap> constantPropertyMap;

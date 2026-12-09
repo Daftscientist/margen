@@ -26,6 +26,7 @@
 #pragma once
 
 #include "HTMLTokenizer.h"
+#include "MetaCharsetParser.h"
 #include "SegmentedString.h"
 #include <pal/text/TextEncoding.h>
 #include <wtf/TZoneMalloc.h>
@@ -36,16 +37,16 @@ class TextCodec;
 
 namespace WebCore {
 
-class HTMLMetaCharsetParser {
+class HTMLMetaCharsetParser final : public MetaCharsetParser {
     WTF_MAKE_TZONE_ALLOCATED(HTMLMetaCharsetParser);
     WTF_MAKE_NONCOPYABLE(HTMLMetaCharsetParser);
 public:
     HTMLMetaCharsetParser();
 
     // Returns true if done checking, regardless whether an encoding is found.
-    bool checkForMetaCharset(std::span<const uint8_t>);
+    bool checkForMetaCharset(std::span<const uint8_t>) final;
 
-    const PAL::TextEncoding& encoding() LIFETIME_BOUND { return m_encoding; }
+    const PAL::TextEncoding& encoding() LIFETIME_BOUND final { return m_encoding; }
 
     // The returned encoding might not be valid.
     static PAL::TextEncoding encodingFromMetaAttributes(std::span<const std::pair<StringView, StringView>>);
@@ -60,5 +61,8 @@ private:
     bool m_doneChecking { false };
     PAL::TextEncoding m_encoding;
 };
+
+// Installs the HTML meta charset parser as the platform decoder's factory (called by registerEngineDOMLayers()).
+void registerHTMLMetaCharsetParser();
 
 } // namespace WebCore

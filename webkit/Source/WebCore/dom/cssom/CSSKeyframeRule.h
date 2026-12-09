@@ -28,6 +28,7 @@
 #include "CSSPrimitiveNumeric.h"
 #include "CSSRule.h"
 #include "StyleRule.h"
+#include "StyleRuleKeyframe.h"
 
 namespace WebCore {
 
@@ -36,45 +37,6 @@ class CSSKeyframesRule;
 class StyleProperties;
 class StyleRuleCSSStyleProperties;
 
-class StyleRuleKeyframe final : public StyleRuleBase {
-public:
-    static Ref<StyleRuleKeyframe> NODELETE create(Ref<StyleProperties>&&);
-    static Ref<StyleRuleKeyframe> create(Vector<std::pair<CSSValueID, CSS::Percentage<>>>&& keys, Ref<StyleProperties>&&);
-    ~StyleRuleKeyframe();
-
-    Ref<StyleRuleKeyframe> copy() const { RELEASE_ASSERT_NOT_REACHED(); }
-
-    struct Key {
-        CSSValueID rangeName;
-        CSS::Percentage<> offset;
-
-        void writeToString(StringBuilder&) const;
-        bool operator==(const Key&) const = default;
-    };
-
-    String keyText() const;
-    bool setKeyText(const String&);
-    void setKey(Key key)
-    {
-        ASSERT(m_keys.isEmpty());
-        m_keys.clear();
-        m_keys.append(key);
-    }
-
-    const Vector<Key>& keys() const LIFETIME_BOUND { return m_keys; };
-
-    const StyleProperties& properties() const { return m_properties; }
-    MutableStyleProperties& mutableProperties();
-
-    String cssText() const;
-
-private:
-    explicit StyleRuleKeyframe(Ref<StyleProperties>&&);
-    StyleRuleKeyframe(Vector<Key>&&, Ref<StyleProperties>&&);
-
-    Ref<StyleProperties> m_properties;
-    Vector<Key> m_keys;
-};
 
 class CSSKeyframeRule final : public CSSRule {
 public:

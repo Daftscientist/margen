@@ -4,6 +4,7 @@
 #include "EngineDOMLayers.h"
 
 #include "DOMLayerRegistry.h"
+#include "HTMLMetaCharsetParser.h"
 #include <mutex>
 
 namespace WebCore {
@@ -19,6 +20,7 @@ void registerEngineDOMLayers()
         registerRenderLayer();
         registerAnimationLayer();
         registerMarkupLayer();
+        registerHTMLMetaCharsetParser();
         registerSVGNamespace();
     });
 }

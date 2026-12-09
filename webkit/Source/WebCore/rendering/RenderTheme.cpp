@@ -75,6 +75,7 @@
 #include "SearchFieldPart.h"
 #include "SearchFieldResultsPart.h"
 #include "SelectPopoverElement.h"
+#include "Settings.h"
 #include "SliderThumbElement.h"
 #include "SliderThumbPart.h"
 #include "SliderTrackPart.h"

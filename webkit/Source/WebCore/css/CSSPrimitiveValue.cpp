@@ -34,7 +34,6 @@
 #include "CSSValueKeywords.h"
 #include "CSSValuePool.h"
 #include "ComputedStyleDependencies.h"
-#include "DeprecatedCSSOMPrimitiveValue.h"
 #include "StylePrimitiveNumericTypes+Rounding.h"
 #include <type_traits>
 #include <wtf/Hasher.h>
@@ -549,9 +548,5 @@ void CSSPrimitiveValue::collectComputedStyleDependencies(ComputedStyleDependenci
         CSS::collectComputedStyleDependencies(dependencies, *lengthUnit);
 }
 
-Ref<DeprecatedCSSOMValue> CSSPrimitiveValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return switchOn([&](const auto& value) { return DeprecatedCSSOMPrimitiveValue::create(value, owner); });
-}
 
 } // namespace WebCore

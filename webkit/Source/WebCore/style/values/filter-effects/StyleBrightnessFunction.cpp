@@ -59,21 +59,6 @@ auto ToCSS<Brightness>::operator()(const Brightness& value, const Style::Compute
     return { .value = CSS::Brightness::Parameter { toCSS(value.value, style) } };
 }
 
-auto ToStyle<CSS::Brightness>::operator()(const CSS::Brightness& value, const BuilderState& state) -> Brightness
-{
-    if (auto parameter = value.value) {
-        return { .value = WTF::switchOn(*parameter,
-            [&](const CSS::Brightness::Parameter::Number& number) -> Brightness::Parameter {
-                return { toStyle(number, state) };
-            },
-            [&](const CSS::Brightness::Parameter::Percentage& percentage) -> Brightness::Parameter {
-                return { toStyle(percentage, state).value / 100 };
-            }
-        ) };
-    }
-    return { .value = CSSFilterFunctionDescriptor<CSSValueBrightness>::defaultValue };
-}
-
 // MARK: - Blending
 
 auto Blending<Brightness>::blend(const Brightness& from, const Brightness& to, const BlendingContext& context) -> Brightness
@@ -108,6 +93,5 @@ auto ToPlatform<Brightness>::operator()(const Brightness& value) -> Ref<FilterOp
 {
     return BasicComponentTransferFilterOperation::create(Style::evaluate<double>(value), filterFunctionOperationType<BrightnessFunction::name>());
 }
-
 } // namespace Style
 } // namespace WebCore

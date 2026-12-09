@@ -24,6 +24,7 @@
 #pragma once
 
 #include <WebCore/CSSNamespacePrefixMap.h>
+#include "CSSCustomPropertySyntax.h"
 #include <wtf/Forward.h>
 
 namespace WebCore {
@@ -45,12 +46,6 @@ namespace CSS {
 struct PropertyParserState;
 }
 
-namespace Style {
-class BuilderState;
-class CustomProperty;
-enum class IsAttrTainted : bool;
-}
-
 class CSSPropertyParser {
 public:
     // Parses any CSS property or descriptor. If successful, the result will be appended to the `result` Vector and the function will return true, otherwise, the function will return false and the `result` Vector will be unmodified.
@@ -63,8 +58,8 @@ public:
     // Parses a @counter-style descriptor.
     static RefPtr<CSSValue> parseCounterStyleDescriptor(CSSPropertyID, const String&, const CSSParserContext&);
 
-    static RefPtr<const Style::CustomProperty> parseTypedCustomPropertyInitialValue(const AtomString&, const CSSCustomPropertySyntax&, CSSParserTokenRange, Style::BuilderState&, const CSSParserContext&);
-    static std::optional<Variant<Ref<const Style::CustomProperty>, CSSWideKeyword>> parseTypedCustomPropertyValue(const AtomString& name, const CSSCustomPropertySyntax&, CSSParserTokenRange, Style::BuilderState&, const CSSParserContext&, Style::IsAttrTainted);
+    // Parse only: the owning style layer computes the returned CSS value.
+    static std::pair<RefPtr<CSSValue>, CSSCustomPropertySyntax::Type> consumeCustomPropertyValueWithSyntax(CSSParserTokenRange&, CSS::PropertyParserState&, const CSSCustomPropertySyntax&);
 
     static ComputedStyleDependencies collectParsedCustomPropertyValueDependencies(const CSSCustomPropertySyntax&, CSSParserTokenRange, const CSSParserContext&);
     static bool isValidCustomPropertyValueForSyntax(const CSSCustomPropertySyntax&, CSSParserTokenRange, const CSSParserContext&);

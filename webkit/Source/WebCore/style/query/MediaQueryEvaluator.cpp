@@ -85,9 +85,10 @@ bool MediaQueryEvaluator::evaluate(const MediaQuery& query) const
         const auto& style = document->initialStyle();
         const auto* rootStyle = &document->initialStyle();
         const auto* parentStyle = &document->initialStyle();
+        Style::LocalConversionData conversionData { style, rootStyle, parentStyle, document.get(), nullptr, CSS::RangeZoomOptions::Unzoomed };
         FeatureEvaluationContext context {
             .document = *document,
-            .conversionData = Style::conversionDataForStyle(style, rootStyle, parentStyle, document.get(), nullptr, CSS::RangeZoomOptions::Unzoomed)
+            .conversionData = conversionData.get()
         };
         return evaluateCondition(*query.condition, context);
     }();

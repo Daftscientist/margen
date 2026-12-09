@@ -33,6 +33,7 @@
 #include <wtf/Function.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
+#include <wtf/MonotonicTime.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/Vector.h>
 #include <wtf/WeakListHashSet.h>
@@ -106,6 +107,10 @@ public:
     bool add(CachedResource&);
     void remove(CachedResource&);
 
+    // Time stamp of the paint pass in progress (0 outside a paint). The painter sets it; decoded-data accounting reads it to detect thrash.
+    static MonotonicTime currentPaintTimeStamp() { return s_currentPaintTimeStamp; }
+    static void setCurrentPaintTimeStamp(MonotonicTime timeStamp) { s_currentPaintTimeStamp = timeStamp; }
+
     static bool NODELETE shouldRemoveFragmentIdentifier(const URL&);
     WEBCORE_EXPORT static URL removeFragmentIdentifierIfNeeded(const URL&);
 
@@ -178,6 +183,7 @@ public:
     WEBCORE_EXPORT void pruneLiveResourcesToSize(unsigned targetSize, bool shouldDestroyDecodedDataForAllLiveResources = false);
 
 private:
+    static MonotonicTime s_currentPaintTimeStamp;
     using CachedResourceMap = HashMap<std::pair<URL, String /* partitionName */>, RefPtr<CachedResource>>;
     using LRUList = WeakListHashSet<CachedResource>;
 

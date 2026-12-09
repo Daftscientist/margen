@@ -33,7 +33,6 @@
 #include "FrameLoader.h"
 #include "FrameLoaderTypes.h"
 #include "Image.h"
-#include "LocalFrameView.h"
 #include "Logging.h"
 #include "RegistrableDomain.h"
 #include "SharedBuffer.h"
@@ -45,6 +44,8 @@
 #include <wtf/text/CString.h>
 
 namespace WebCore {
+
+MonotonicTime MemoryCache::s_currentPaintTimeStamp { };
 
 static const int cDefaultCacheCapacity = 8192 * 1024;
 static const Seconds cMinDelayBeforeLiveDecodedPrune { 1_s };
@@ -279,7 +280,7 @@ void MemoryCache::pruneLiveResourcesToSize(unsigned targetSize, bool shouldDestr
 
     SetForScope reentrancyProtector(m_inPruneResources, true);
 
-    MonotonicTime currentTime = LocalFrameView::currentPaintTimeStamp();
+    MonotonicTime currentTime = currentPaintTimeStamp();
     if (!currentTime) // In case prune is called directly, outside of a Frame paint.
         currentTime = MonotonicTime::now();
     

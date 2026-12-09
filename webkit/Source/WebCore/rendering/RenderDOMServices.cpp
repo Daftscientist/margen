@@ -54,6 +54,7 @@
 #include "RenderTreeUpdater.h"
 #include "RenderView.h"
 #include "RenderWidget.h"
+#include "Settings.h"
 #include "SVGElement.h"
 #include "ScrollBehavior.h"
 #include "ShadowRoot.h"

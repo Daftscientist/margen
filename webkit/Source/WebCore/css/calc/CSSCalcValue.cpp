@@ -282,10 +282,6 @@ double Value::computeLengthPx(const CSSToLengthConversionData& conversionData, c
         : (conversionData.computingFontSize() ? value : value * conversionData.zoom()));
 }
 
-
-
-
-
 void Value::dump(TextStream& ts) const
 {
     ts << indent << '(' << "Value"_s;
