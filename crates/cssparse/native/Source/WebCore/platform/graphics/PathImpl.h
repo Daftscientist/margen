@@ -29,12 +29,17 @@
 #include <WebCore/PathElement.h>
 #include <WebCore/PathSegment.h>
 #include <WebCore/RenderingResource.h>
+#include <WebCore/WindRule.h>
 #include <wtf/CheckedRef.h>
+#include <wtf/Function.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/ThreadSafeRefCounted.h>
 #include <wtf/UniqueRef.h>
 
 namespace WebCore {
+
+class AffineTransform;
+class GraphicsContext;
 
 class PathImpl : public ThreadSafeRefCounted<PathImpl>, public CanMakeThreadSafeCheckedPtr<PathImpl> {
     WTF_MAKE_TZONE_ALLOCATED(PathImpl);
@@ -80,6 +85,14 @@ public:
     virtual bool applyElements(const PathElementApplier&) const = 0;
 
     virtual bool transform(const AffineTransform&) = 0;
+
+    // G3 Z2 (G6 P3, S3): the queries Path used to make on the Skia path directly. Path::addPath, contains, strokeContains and
+    // strokeBoundingRect call them on the implementation that ensurePlatformPathImpl() produced through the paint backend, so
+    // no caller names a backend type.
+    virtual void addPath(const PathImpl&, const AffineTransform&) = 0;
+    virtual bool contains(const FloatPoint&, WindRule) const = 0;
+    virtual bool strokeContains(const FloatPoint&, NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const = 0;
+    virtual FloatRect strokeBoundingRect(NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const = 0;
 
     virtual std::optional<PathSegment> singleSegment() const { return std::nullopt; }
 

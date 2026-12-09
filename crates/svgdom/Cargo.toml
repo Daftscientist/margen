@@ -1,0 +1,18 @@
+[package]
+name = "svgdom"
+description = "WebKit's SVG DOM (element classes, attribute parsing and reflection, length resolution) on top of domtree, usable on its own: no SVG renderer, no filters, no rasteriser, no style resolution"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "margen_svgdom"
+build = "build.rs"
+
+[dependencies]
+margen-wtf = { path = "../margen-wtf" }
+cssparse = { path = "../cssparse" }
+domtree = { path = "../domtree" }
+
+[build-dependencies]
+margen-build = { path = "../margen-build" }
+cc = { version = "1", features = ["parallel"] }
