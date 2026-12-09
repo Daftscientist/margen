@@ -1851,7 +1851,7 @@ static void checkDocumentLayer(Margen::Engine& engine)
     CHECK(!driver.needsLayout());
     CHECK(!driver.hasPendingRenderTreeUpdate());
     CHECK(static_cast<RenderDocumentExtension*>(render)->renderView.get() == document->renderView());
-    CHECK(static_cast<StyleDocumentExtension*>(style)->scope.get() == &document->styleScope());
+    CHECK(&static_cast<StyleDocumentExtension*>(style)->scope.get() == &document->styleScope());
     CHECK(static_cast<StyleDocumentExtension*>(style)->fontSelector.get() == document->fontSelector());
     document->scheduleFullStyleRebuild();
     CHECK(document->updateStyleIfNeeded());
