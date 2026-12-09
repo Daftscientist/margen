@@ -37,7 +37,7 @@
 #include "StyleForVisitedLink.h"
 #include "StyleSubstitutionContext.h"
 #include "TextFlags.h"
-#include "TreeResolutionState.h"
+#include "StyleResolutionSession.h"
 #include <wtf/BitSet.h>
 
 namespace WebCore {
@@ -98,7 +98,7 @@ struct BuilderContext {
     const Style::ComputedStyle* parentStyle { };
     const Style::ComputedStyle* rootElementStyle { };
     RefPtr<const Element> element { };
-    CheckedPtr<TreeResolutionState> treeResolutionState { };
+    StyleAnchorPositionedStates* anchorPositionedStates { };
     std::optional<BuilderPositionTryFallback> positionTryFallback { };
     const LocalPropertyRegistry* localPropertyRegistry { nullptr };
     // For a custom function's hypothetical element: the builder of the calling context, used to
@@ -194,7 +194,7 @@ public:
     unsigned NODELETE siblingCount();
     unsigned NODELETE siblingIndex();
 
-    AnchorPositionedStates* anchorPositionedStates() LIFETIME_BOUND { return m_context.treeResolutionState ? &m_context.treeResolutionState->anchorPositionedStates : nullptr; }
+    StyleAnchorPositionedStates* anchorPositionedStates() LIFETIME_BOUND { return m_context.anchorPositionedStates; }
     const std::optional<BuilderPositionTryFallback>& positionTryFallback() const LIFETIME_BOUND { return m_context.positionTryFallback; }
 
     // FIXME: Copying a FontCascadeDescription is really inefficient. Migrate all callers to

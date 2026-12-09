@@ -23,6 +23,7 @@
 #include "BlendingKeyframes.h"
 
 #include "CSSAnimation.h"
+#include "AnchorPositionEvaluator.h"
 #include "CSSCustomPropertyValue.h"
 #include "CSSKeyframeRule.h"
 #include "CSSKeywordValue.h"
