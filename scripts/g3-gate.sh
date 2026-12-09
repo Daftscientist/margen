@@ -57,7 +57,16 @@ CSSMODEL_CLASSES=$(grep -v '^#' docs/cut/G2-cssmodel-sources.txt | awk '{print $
 STYLE_VALUES=$(class_names $CORE/style/values $CORE/style/calc | names)
 RESLOAD=$(grep -m1 "^STOP=" scripts/g1-gate.sh | sed "s/^STOP='//; s/'$//")
 WEBNAMES='SVGNames|HTMLNames|XMLNames|XLinkNames|XMLNSNames|MathMLNames'
-STOP="(${P}WebCore::(?:$CSSMODEL_CLASSES)(?:::|\$|[ <>,(]))|(${P}WebCore::Style::(?:$STYLE_VALUES)(?:::|\$|[ <>,(]))|(${P}WebCore::(?:CSS|CSSCalc|CSSPropertyParserHelpers)::)|($RESLOAD)|(${P}WebCore::(?:$WEBNAMES)::)"
+# The webnames crate (G2 O3) is QualifiedName, its cache and the generated name tables: the namespaces above, and the classes whose
+# definitions are in the same crate (crates/cssparse/native/sources.txt lists QualifiedName.cpp, QualifiedNameCache.cpp, NodeName.cpp, TagName.cpp
+# and Namespace.cpp). NodeName also covers the generated find*NodeName() lookups, whose demangled name starts with their return type.
+WEBNAMES_CLASSES='NodeName|TagName|Namespace|QualifiedName|QualifiedNameCache'
+# The gperf tables of the generated css model translation units (CSSPropertyNames.cpp, CSSValueKeywords.cpp, ColorData.cpp, all in the css model's
+# crate) are file-local functions and arrays of those units; they have no class name that could be matched.
+GENERATED_CSS_TABLES='^WebCore::(?:lookup|wordlist)$'
+STOP="(${P}WebCore::(?:$CSSMODEL_CLASSES)(?:::|\$|[ <>,(]))|(${P}WebCore::Style::(?:$STYLE_VALUES)(?:::|\$|[ <>,(]))|(${P}WebCore::(?:CSS|CSSCalc|CSSPropertyParserHelpers)::)|($RESLOAD)|(${P}WebCore::(?:$WEBNAMES)::)|(${P}WebCore::(?:$WEBNAMES_CLASSES)(?:::|\$|[ <>,(]))|($GENERATED_CSS_TABLES)"
+# svgdom is measured above domtree (O2): the generated EventNames table is the domtree crate's (dom/EventNames is a dom class), so it is boundary here too.
+STOP_SVGDOM="$STOP|(${P}WebCore::EventNames(?:::|\$|[ <>,(]))"
 
 FORBID_COMMON="($PAGE)|($LOAD_RUNTIME)|($STYLE_RX)|($AX_RX)|($PAINT_RX)"
 DOMTREE_ROOTS=(
@@ -95,7 +104,7 @@ DOMTREE_DIRS=$(find $CORE/dom $CORE/html $CORE/xml -type d | sed "s#^webkit/Sour
 run() { # name, forbid regex, forbid dirs, stop dirs, allow regex, roots...
   local name=$1 forbid=$2 dirs=$3 stopdirs=$4 allow=$5; shift 5
   python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache "$OUT/g3-graph.pkl" --seams "$forbid" --forbid-dirs "$dirs" \
-    --stop "$STOP" --stop-dirs "$stopdirs" ${allow:+--allow "$allow"} ${G3_BREAKDOWN:+--breakdown $G3_BREAKDOWN} --composition "$@" > "$OUT/seams-g3-$name.txt" 2>&1
+    --stop "${STOP_OVERRIDE:-$STOP}" --stop-dirs "$stopdirs" ${allow:+--allow "$allow"} ${G3_BREAKDOWN:+--breakdown $G3_BREAKDOWN} --composition "$@" > "$OUT/seams-g3-$name.txt" 2>&1
   python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache "$OUT/g3-graph.pkl" "$@" > "$OUT/closure-g3-$name.txt" 2>&1
   python3 scripts/g3-classify.py "$OUT/seams-g3-$name.txt" --json "$OUT/g3-classify-$name.json" > "$OUT/classify-g3-$name.txt"
 }
@@ -106,7 +115,7 @@ run() { # name, forbid regex, forbid dirs, stop dirs, allow regex, roots...
 SVG_GENERATED="(${P}WebCore::SVGElementFactory::)|(^WebCore::[a-z][A-Za-z0-9]*Constructor\\(WebCore::QualifiedName const&, WebCore::Document&, bool\\)\$)"
 run domtree "($FORBID_COMMON)|($PARSERS_RX)" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" '' '' "${DOMTREE_ROOTS[@]}"
 run markdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS,$SVG_DIRS" '' '' "${MARKDOM_ROOTS[@]}"
-run svgdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS" "$DOMTREE_DIRS" "$SVG_GENERATED" "${SVGDOM_ROOTS[@]}"
+STOP_OVERRIDE="$STOP_SVGDOM" run svgdom "$FORBID_COMMON" "$RENDER_DIRS,$ANIM_DIRS" "$DOMTREE_DIRS" "$SVG_GENERATED" "${SVGDOM_ROOTS[@]}"
 
 status=0
 python3 - "$REPORT" <<'CHECK' || status=$?

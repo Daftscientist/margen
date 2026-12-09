@@ -25,27 +25,71 @@
 
 #pragma once
 
+#include "QualifiedName.h"
+#include "SVGAttributeAnimator.h"
+#include <optional>
+#include <wtf/HashMap.h>
+#include <wtf/HashSet.h>
+#include <wtf/RefPtr.h>
+#include <wtf/text/WTFString.h>
+
 namespace WebCore {
 
 class SVGAnimatedPropertyBase;
-class SVGAttributeAnimator;
+class SVGProperty;
+
+// The recursive walks over an owner's accessors and those of its base types are operations on the accessor, chosen by a value and run by one
+// non-template function per owner (a functor type per call site made one instantiation of the walk per owner, per caller and per base type:
+// 852 of them, about 600 KB of the svgdom closure). The registry's public operations are written once on top of the two walks.
+enum class SVGAccessorEnumeration : uint8_t { PropertyAttributeName, AnimatedPropertyAttributeName, DetachAll, SynchronizeAll };
+
+struct SVGAccessorEnumerationState {
+    const SVGProperty* property { nullptr };
+    const SVGAnimatedPropertyBase* animatedProperty { nullptr };
+    QualifiedName attributeName { nullQName() };
+    HashMap<QualifiedName, String> attributes;
+};
+
+enum class SVGAccessorLookup : uint8_t { SetDirty, Synchronize, IsAnimatedProperty, CreateAnimator, AppendAnimatedInstance };
+
+struct SVGAccessorLookupState {
+    SVGAnimatedPropertyBase* animatedProperty { nullptr };
+    SVGAttributeAnimator* animator { nullptr };
+    std::optional<String> value;
+    bool isAnimatedProperty { false };
+    RefPtr<SVGAttributeAnimator> createdAnimator;
+    AnimationMode animationMode { AnimationMode::None };
+    CalcMode calcMode { CalcMode::Linear };
+    bool isAccumulated { false };
+    bool isAdditive { false };
+};
+
+// The attributes whose animation changes style (one table, not one per owner type).
+bool isAnimatedStyleAttributeName(const QualifiedName&);
 
 class SVGPropertyRegistry {
 public:
     SVGPropertyRegistry() = default;
     virtual ~SVGPropertyRegistry() = default;
 
-    virtual void detachAllProperties() const = 0;
-    virtual QualifiedName propertyAttributeName(const SVGProperty&) const = 0;
-    virtual QualifiedName animatedPropertyAttributeName(const SVGAnimatedPropertyBase&) const = 0;
-    virtual void setAnimatedPropertyDirty(const QualifiedName&, SVGAnimatedPropertyBase&) const = 0;
-    virtual std::optional<String> synchronize(const QualifiedName&) const = 0;
-    virtual HashMap<QualifiedName, String> synchronizeAllAttributes() const = 0;
+    // What an owner type's registry answers for itself: the walks over its accessors and base types' accessors, the fast per-element
+    // property lookup (null when the element has none), and whether an attribute of its own is an animated length.
+    virtual bool enumerate(SVGAccessorEnumeration, SVGAccessorEnumerationState&) const = 0;
+    virtual bool lookup(const QualifiedName&, SVGAccessorLookup, SVGAccessorLookupState&) const = 0;
+    virtual SVGAnimatedPropertyBase* fastAnimatedProperty(const QualifiedName&) const = 0;
+    virtual bool ownsAnimatedLengthAttribute(const QualifiedName&) const = 0;
 
-    virtual bool isAnimatedPropertyAttribute(const QualifiedName&) const = 0;
-    virtual bool isAnimatedStylePropertyAttribute(const QualifiedName&) const = 0;
-    virtual RefPtr<SVGAttributeAnimator> createAnimator(const QualifiedName&, AnimationMode, CalcMode, bool isAccumulated, bool isAdditive) const = 0;
-    virtual void appendAnimatedInstance(const QualifiedName& attributeName, SVGAttributeAnimator&) const = 0;
+    void detachAllProperties() const;
+    QualifiedName propertyAttributeName(const SVGProperty&) const;
+    QualifiedName animatedPropertyAttributeName(const SVGAnimatedPropertyBase&) const;
+    void setAnimatedPropertyDirty(const QualifiedName&, SVGAnimatedPropertyBase&) const;
+    std::optional<String> synchronize(const QualifiedName&) const;
+    HashMap<QualifiedName, String> synchronizeAllAttributes() const;
+
+    bool isAnimatedPropertyAttribute(const QualifiedName&) const;
+    bool isAnimatedStylePropertyAttribute(const QualifiedName&) const;
+    RefPtr<SVGAttributeAnimator> createAnimator(const QualifiedName&, AnimationMode, CalcMode, bool isAccumulated, bool isAdditive) const;
+    void appendAnimatedInstance(const QualifiedName& attributeName, SVGAttributeAnimator&) const;
 };
 
 }
