@@ -50,7 +50,6 @@
 #include "PagePasteboardContext.h"
 #include "PageRuntimeServicesProvider.h"
 #include "SVGImage.h"
-#include "SVGImageCache.h"
 #include "DocumentEditingController.h"
 #include "AXObjectCache.h"
 #include "Document.h"
@@ -86,7 +85,7 @@ void PageRuntimeServicesProvider::registerOnce()
         });
         // G2 L: the resource family creates the per-client container cache of an SVG image through this factory.
         SVGImageCacheHandle::setFactory([](Image& image) -> std::unique_ptr<SVGImageCacheHandle> {
-            return makeUnique<SVGImageCache>(&image);
+            return SVGImage::createImageCache(image);
         });
         DocumentServicesProvider::registerProvider(provider.get());
     });

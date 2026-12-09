@@ -34,8 +34,10 @@ class ImageBuffer;
 class LayoutSize;
 class RenderObject;
 
-// The SVG layer's implementation of the resource family's SVGImageCacheHandle (G2 L).
-class SVGImageCache final : public SVGImageCacheHandle {
+// The SVG layer's partial implementation of the resource family's SVGImageCacheHandle (G2 L, PR #58 M1). It keeps the
+// per-client container images and knows nothing of SVGImage or page/: resolvedIntrinsicSize stays pure virtual and the
+// page runtime's factory builds the subclass that implements it (SVGImageCacheForSVGImage in page/svgimage/SVGImage.cpp).
+class SVGImageCache : public SVGImageCacheHandle {
     WTF_MAKE_TZONE_ALLOCATED_EXPORT(SVGImageCache, WEBCORE_EXPORT);
 public:
     explicit SVGImageCache(Image*);
@@ -47,7 +49,9 @@ public:
     FloatSize imageSizeForRenderer(const RenderObject*) const final;
 
     Image* imageForRenderer(const RenderObject*) const final;
-    FloatSize resolvedIntrinsicSize(float density) const final;
+
+protected:
+    Image* svgImage() const { return m_svgImage.get(); }
 
 private:
     Image* findImageForRenderer(const RenderObject*) const;

@@ -62,6 +62,7 @@
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "TypedElementDescendantIteratorInlines.h"
+#include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/TextStream.h>
 
 #if PLATFORM(MAC)
@@ -99,11 +100,28 @@ RefPtr<SVGSVGElement> SVGImage::rootElement() const
     return DocumentSVG::rootElement(*localMainFrame->document());
 }
 
-// SVGImageCache is the SVG layer's implementation of the resource family's SVGImageCacheHandle (G2 L). The size of the cached SVG image is
-// resolved here, in the page runtime that owns SVGImage, so that svg/ does not include page/.
-FloatSize SVGImageCache::resolvedIntrinsicSize(float density) const
+// The page runtime's SVG image cache (G2 L, PR #58 M1): the svg/ cache with the one operation that needs SVGImage. The
+// runtime's factory (PageRuntimeServicesProvider) creates this class, so resload sees only SVGImageCacheHandle and the
+// svg/ cache links without page/.
+class SVGImageCacheForSVGImage final : public SVGImageCache {
+    WTF_MAKE_TZONE_ALLOCATED(SVGImageCacheForSVGImage);
+public:
+    explicit SVGImageCacheForSVGImage(Image* image)
+        : SVGImageCache(image)
+    {
+    }
+
+    FloatSize resolvedIntrinsicSize(float density) const final
+    {
+        return downcast<SVGImage>(*svgImage()).resolvedIntrinsicSize(density);
+    }
+};
+
+WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGImageCacheForSVGImage);
+
+std::unique_ptr<SVGImageCacheHandle> SVGImage::createImageCache(Image& image)
 {
-    return downcast<SVGImage>(*m_svgImage).resolvedIntrinsicSize(density);
+    return makeUnique<SVGImageCacheForSVGImage>(&image);
 }
 
 FloatSize SVGImage::resolvedIntrinsicSize(float density) const
