@@ -61,10 +61,6 @@ rendering/LayerOverlapMap.cpp
 rendering/LayerOverlapMap.h
 rendering/LayoutDisallowedScope.cpp
 rendering/LayoutDisallowedScope.h
-rendering/LayoutRepainter.cpp
-rendering/LayoutRepainter.h
-rendering/LayoutScope.cpp
-rendering/LayoutScope.h
 rendering/LayoutType.h
 rendering/LegacyInlineBox.cpp
 rendering/LegacyInlineBox.h
@@ -102,8 +98,6 @@ rendering/PositionedLayoutConstraints.cpp
 rendering/PositionedLayoutConstraints.h
 rendering/ReferencedSVGResources.cpp
 rendering/ReferencedSVGResources.h
-rendering/RelayoutScopeForScrollbarChange.cpp
-rendering/RelayoutScopeForScrollbarChange.h
 rendering/RenderAncestorIterator.h
 rendering/RenderBlock.cpp
 rendering/RenderBlock.h

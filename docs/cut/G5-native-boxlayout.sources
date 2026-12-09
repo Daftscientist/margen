@@ -212,4 +212,10 @@ layout/layouttree/LayoutInlineTextBox.h
 layout/layouttree/LayoutIterator.h
 layout/layouttree/LayoutTreeBuilder.cpp
 layout/layouttree/LayoutTreeBuilder.h
+rendering/LayoutRepainter.cpp
+rendering/LayoutRepainter.h
+rendering/LayoutScope.cpp
+rendering/LayoutScope.h
+rendering/RelayoutScopeForScrollbarChange.cpp
+rendering/RelayoutScopeForScrollbarChange.h
 rendering/stage/BoxLayoutNativeAPI.h
