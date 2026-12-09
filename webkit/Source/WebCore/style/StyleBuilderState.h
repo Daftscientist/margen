@@ -98,7 +98,8 @@ struct BuilderContext {
     const Style::ComputedStyle* parentStyle { };
     const Style::ComputedStyle* rootElementStyle { };
     RefPtr<const Element> element { };
-    StyleAnchorPositionedStates* anchorPositionedStates { };
+    // P11b: the explicit session of the resolution pass (null outside tree resolution).
+    const StyleResolutionSession* session { nullptr };
     std::optional<BuilderPositionTryFallback> positionTryFallback { };
     const LocalPropertyRegistry* localPropertyRegistry { nullptr };
     // For a custom function's hypothetical element: the builder of the calling context, used to
@@ -194,7 +195,9 @@ public:
     unsigned NODELETE siblingCount();
     unsigned NODELETE siblingIndex();
 
-    StyleAnchorPositionedStates* anchorPositionedStates() LIFETIME_BOUND { return m_context.anchorPositionedStates; }
+    // Defined out of line: the map's key traits (Styleable.h) must be seen before the map is named by value.
+    StyleAnchorPositionedStates* anchorPositionedStates() LIFETIME_BOUND;
+    const StyleResolutionSession* session() const LIFETIME_BOUND { return m_context.session; }
     const std::optional<BuilderPositionTryFallback>& positionTryFallback() const LIFETIME_BOUND { return m_context.positionTryFallback; }
 
     // FIXME: Copying a FontCascadeDescription is really inefficient. Migrate all callers to

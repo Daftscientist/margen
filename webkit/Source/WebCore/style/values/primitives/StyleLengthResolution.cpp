@@ -41,6 +41,7 @@
 #include "StyleBuilderState.h"
 #include "StyleLineHeight.h"
 #include "StyleResolutionContexts.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
@@ -102,11 +103,14 @@ static double unzoomFontMetricIfNeeded(double metric, const FontDescription& fon
 
 double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, CSSPropertyID propertyToCompute, const FontCascade* fontCascadeForUnit, CSS::RangeZoomOptions rangeZoomOption, const Document* viewportDocument)
 {
-    // The view facts are read when a viewport-percentage unit asks, as the render view was.
+    // The view facts are read when a viewport-percentage unit asks, as the render view was. They come from the document's
+    // services, not from a resolution session, on purpose: the only caller with a document is the `font` shorthand
+    // resolver for script contexts (canvas), which never runs inside a tree resolution. The style builder's lengths read
+    // LengthResolutionContext::viewportInputs(), which reads its resolution session.
     std::optional<StyleViewportInputs> viewportFacts;
     auto hasViewport = [&] {
         if (!viewportFacts)
-            viewportFacts = viewportDocument ? queryFactsServices().viewportInputs(*viewportDocument) : StyleViewportInputs { };
+            viewportFacts = viewportDocument ? viewportInputsFor(*viewportDocument, nullptr) : StyleViewportInputs { };
         return viewportFacts->hasActiveRenderView;
     };
     auto viewportSize = [&](CSSViewportUnitKind kind) -> FloatSize {
@@ -369,9 +373,11 @@ double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUn
             : Style::ContainerQueryEvaluator::SelectionMode::PseudoElement;
 
         // "The query container for each axis is the nearest ancestor container that accepts container size queries on that axis."
-        while ((element = Style::ContainerQueryEvaluator::selectContainer(CQ::ContainerRequirements { physicalAxis }, nullString(), *element, mode))) {
+        // Both the selection and the container's box read the resolution session's facts (the document's services outside one).
+        auto* session = resolutionSession();
+        while ((element = Style::ContainerQueryEvaluator::selectContainer(CQ::ContainerRequirements { physicalAxis }, nullString(), *element, mode, Style::ScopeOrdinal::Element, nullptr, session))) {
             // contentBoxSize is present only for a box, and only a box that can answer size queries is a container here.
-            auto container = queryFactsServices().containerFacts(*element);
+            auto container = renderFactsFor(element->document(), session).containerFacts(*element, generationFor(session));
             if (container.contentBoxSize && container.hasEligibleContainmentForSizeQuery) {
                 auto widthOrHeight = physicalAxis == CQ::Axis::Width ? container.contentBoxSize->width() : container.contentBoxSize->height();
                 auto adjustedWidthOrHeight = widthOrHeight.toDouble();

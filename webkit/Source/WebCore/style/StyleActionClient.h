@@ -9,11 +9,13 @@
 // WebCore::StyleInvalidationClient (DOM mutation brackets): this is Style::.
 
 #include "StyleRenderInputs.h"
-#include "StyleResolutionResult.h"
 #include <span>
 #include <wtf/OptionSet.h>
 
 namespace WebCore::Style {
+
+// The initial containing block update (StyleResolutionResult.h); the client only passes it on.
+struct StyleRootStyleChanges;
 
 enum class StyleInvalidationReason : uint8_t {
     Style = 1 << 0,
@@ -37,6 +39,9 @@ public:
     virtual void applyInvalidations(std::span<const StyleInvalidation>) = 0;
     virtual void requestStylePass(OptionSet<StyleInvalidationReason>) = 0;
     virtual void publishRootStyleChanges(const StyleRootStyleChanges&) = 0;
+    // Author style sheets changed: the box tree style of the initial containing block caches a font cascade built for the
+    // previous font selector; refresh it with the document's selector (a no-op without a render view).
+    virtual void updateRenderViewFontCascade() = 0;
 };
 
 // Absence semantics: with no render tree every renderer-side action of today's code
@@ -47,6 +52,7 @@ public:
     void applyInvalidations(std::span<const StyleInvalidation>) final { }
     void requestStylePass(OptionSet<StyleInvalidationReason>) final { }
     void publishRootStyleChanges(const StyleRootStyleChanges&) final { }
+    void updateRenderViewFontCascade() final { }
 };
 
 } // namespace WebCore::Style

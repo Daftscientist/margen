@@ -57,7 +57,7 @@ Strict G4 closure has no STOP boundary for DOM/resource/animation/page reentry a
 
 - NEW style/StyleRenderInputs.h
 - NEW style/StyleRenderFactsProvider.h
-- NEW style/StyleInvalidationClient.h
+- NEW style/StyleActionClient.h (P0b P11b: renamed from StyleInvalidationClient.h)
 - NEW style/StyleAnchorInputs.h
 - NEW style/StyleTheme.h
 - NEW style/StyleImageInputs.h

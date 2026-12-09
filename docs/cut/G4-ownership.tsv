@@ -13,7 +13,7 @@ p0	webkit/Source/WebCore/platform/graphics/RenderingResourceIdentifier.h	existin
 p0	webkit/Source/WebCore/style/StyleAnchorInputs.h	existing
 p0	webkit/Source/WebCore/style/StyleAnimationInputs.h	existing
 p0	webkit/Source/WebCore/style/StyleImageInputs.h	existing
-p0	webkit/Source/WebCore/style/StyleInvalidationClient.h	existing
+p0	webkit/Source/WebCore/style/StyleActionClient.h	existing
 p0	webkit/Source/WebCore/style/StyleRenderFactsProvider.h	existing
 p0	webkit/Source/WebCore/style/StyleRenderInputs.h	existing
 p0	webkit/Source/WebCore/style/StyleResolutionResult.h	existing
@@ -270,6 +270,8 @@ p11	webkit/Source/WebCore/stylecompose/StylePipeline.cpp	new-created-p11
 p11	webkit/Source/WebCore/stylecompose/StylePipeline.h	new-created-p11
 p11	webkit/Source/WebCore/stylecompose/StylePipelineUpdate.cpp	new-created-p11
 p11	webkit/Source/WebCore/stylecompose/StylePipelineUpdate.h	new-created-p11
+p11	webkit/Source/WebCore/stylecompose/StyleResolutionSessionAssembly.cpp	new-created-p11b
+p11	webkit/Source/WebCore/stylecompose/StyleResolutionSessionAssembly.h	new-created-p11b
 p12	crates/cssstyle/**	new-reserved
 p12	docs/cut/G4-isolation-evidence.md	new-reserved
 p12	examples/resolve-css/**	new-reserved

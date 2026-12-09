@@ -2374,6 +2374,7 @@ stylecompose/StyleAnchorSessionAdapter.cpp
 stylecompose/StyleAnimationCoordinator.cpp @no-unify
 stylecompose/StylePipeline.cpp @no-unify
 stylecompose/StylePipelineUpdate.cpp @no-unify
+stylecompose/StyleResolutionSessionAssembly.cpp @no-unify
 stylecompose/StyleResolverInputsAdapter.cpp @no-unify
 stylecompose/StyleScopeInvalidationAdapter.cpp @no-unify
 stylecompose/StyleTreeResolver.cpp @no-unify

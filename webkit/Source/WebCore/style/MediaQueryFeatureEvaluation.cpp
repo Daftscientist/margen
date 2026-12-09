@@ -35,6 +35,7 @@
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleEnvironment.h"
 #include "StyleResolutionContexts.h"
+#include "StyleScopeInvalidationServices.h"
 #include "Theme.h"
 #include "Widget.h"
 #include <wtf/Function.h>
@@ -238,7 +239,7 @@ static EvaluationResult evaluateHeight(const Feature& feature, const FeatureEval
 {
     auto valueFunction = [](auto& context) {
         auto height = context.document->styleEnvironment()->layoutSizeForMediaQueries().height();
-        auto viewport = Style::queryFactsServices().viewportInputs(context.document.get());
+        auto viewport = Style::documentStyleServices(context.document.get()).viewportInputs(0);
         if (viewport.hasActiveRenderView && viewport.renderViewStyle)
             height = Style::adjustForAbsoluteZoomFactor(height, viewport.renderViewStyle->usedZoom());
         return height;
@@ -475,7 +476,7 @@ static EvaluationResult evaluateTransform2d(const Feature& feature, const Featur
 static EvaluationResult evaluateTransform3d(const Feature& feature, const FeatureEvaluationContext& context)
 {
     auto valueFunction = [](auto& context) {
-        return Style::queryFactsServices().canRender3DTransforms(context.document.get());
+        return Style::documentStyleServices(context.document.get()).canRender3DTransforms();
     };
     return evaluateBooleanFeature(feature, valueFunction(context), context.conversionData);
 }
@@ -517,7 +518,7 @@ static EvaluationResult evaluateWidth(const Feature& feature, const FeatureEvalu
 {
     auto valueFunction = [](auto& context) {
         auto width = context.document->styleEnvironment()->layoutSizeForMediaQueries().width();
-        auto viewport = Style::queryFactsServices().viewportInputs(context.document.get());
+        auto viewport = Style::documentStyleServices(context.document.get()).viewportInputs(0);
         if (viewport.hasActiveRenderView && viewport.renderViewStyle)
             width = Style::adjustForAbsoluteZoomFactor(width, viewport.renderViewStyle->usedZoom());
         return width;
@@ -569,7 +570,7 @@ static EvaluationResult evaluateOverflowBlock(const Feature& feature, const Feat
             auto* environment = context.document->styleEnvironment();
             if (!environment)
                 return false;
-            return environment->mediaType() == printAtom() || Style::queryFactsServices().viewportInputs(context.document.get()).paginated;
+            return environment->mediaType() == printAtom() || Style::documentStyleServices(context.document.get()).viewportInputs(0).paginated;
         }();
         return MatchingIdentifiers { matchesPaged ? CSSValuePaged : CSSValueScroll };
     };

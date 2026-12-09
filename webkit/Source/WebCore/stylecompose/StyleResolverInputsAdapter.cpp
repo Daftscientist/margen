@@ -21,6 +21,8 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEnvironment.h"
 #include "StyleResolver.h"
+#include "StyleScopeInvalidationServices.h"
+#include "StyleableRenderAdapter.h"
 #include <wtf/NeverDestroyed.h>
 
 namespace WebCore::StyleCompose {
@@ -42,73 +44,46 @@ StyleBoxKind boxKindFor(const RenderObject& renderer)
     return StyleBoxKind::Other;
 }
 
-// The live box tree behind the resolver family's D1 inputs. Stateless: every answer is read from the document's
-// current render view and renderers at the moment it is asked, as the old code did, and copied out.
-class LiveResolverRenderServices final : public ResolverRenderServices {
-public:
-    // Only the fields the resolver family consumes are produced: kind, the renderer's own style and the flags that
-    // are plain renderer reads. parentBoxStyle, hasEligibleContainment and staticPosition belong to their consumers
-    // (container queries and out-of-flow layout) and stay unset here.
-    StyleElementRenderFacts elementFacts(const Element& element) const final
-    {
-        StyleElementRenderFacts facts;
-        CheckedPtr renderer = element.renderer();
-        if (!renderer)
-            return facts;
-        facts.kind = boxKindFor(*renderer);
-        facts.currentStyle = &renderer->style();
-        facts.isReplaced = renderer->isRenderReplaced();
-        facts.isOutOfFlowPositioned = renderer->isOutOfFlowPositioned();
-        return facts;
-    }
-
-    // Produces the view sizes, the zoom/scale/printing/pagination environment and the initial containing block's
-    // writing mode and style. Layout/media sizes, text zoom and the container-query inputs are not produced here.
-    StyleViewportInputs viewportInputs(const Document& document) const final
-    {
-        StyleViewportInputs inputs;
-        // A document without a host has no style environment and no render view: the neutral defaults stand.
-        if (auto* environment = document.styleEnvironment()) {
-            inputs.pageZoomFactor = environment->pageZoomFactor();
-            inputs.frameScaleFactor = environment->frameScaleFactor();
-            inputs.paginated = environment->viewPagination().mode != PaginationMode::Unpaginated;
-        }
-        inputs.deviceScaleFactor = document.deviceScaleFactor();
-        inputs.printing = document.printing();
-
-        CheckedPtr renderView = document.renderView();
-        if (!renderView)
-            return inputs;
-        inputs.hasActiveRenderView = true;
-        inputs.defaultViewportSize = renderView->sizeForCSSDefaultViewportUnits();
-        inputs.smallViewportSize = renderView->sizeForCSSSmallViewportUnits();
-        inputs.largeViewportSize = renderView->sizeForCSSLargeViewportUnits();
-        inputs.dynamicViewportSize = renderView->sizeForCSSDynamicViewportUnits();
-        inputs.rootWritingMode = renderView->writingMode();
-        inputs.renderViewStyle = &renderView->style();
-        return inputs;
-    }
-
-    void updateRenderViewFontCascade(const Document& document) const final
-    {
-        if (CheckedPtr renderView = document.renderView())
-            renderView->style().fontCascade().update(protect(document)->fontSelector());
-    }
-};
-
-const LiveResolverRenderServices& liveResolverRenderServices()
-{
-    static NeverDestroyed<LiveResolverRenderServices> services;
-    return services.get();
-}
-
 } // namespace
 
-void initializeResolverRenderServices()
+StyleElementRenderFacts liveElementFacts(const Styleable& styleable)
 {
-    // Idempotent for the live services; anything else installed (a decorator, a stub) is a bootstrap-order error.
-    auto* previous = setResolverRenderServices(&liveResolverRenderServices());
-    RELEASE_ASSERT(!previous || previous == &liveResolverRenderServices());
+    StyleElementRenderFacts facts;
+    CheckedPtr renderer = StyleableRenderAdapter::renderer(styleable);
+    if (!renderer)
+        return facts;
+    facts.kind = boxKindFor(*renderer);
+    facts.currentStyle = &renderer->style();
+    if (CheckedPtr parent = renderer->parent())
+        facts.parentBoxStyle = &parent->style();
+    facts.isReplaced = renderer->isRenderReplaced();
+    facts.isOutOfFlowPositioned = renderer->isOutOfFlowPositioned();
+    return facts;
+}
+
+StyleViewportInputs liveViewportInputs(const Document& document)
+{
+    // The environment facts are the lower ones (what the document answered before it had render state); the render view adds
+    // its own. A document without a host or a view keeps the neutral defaults.
+    auto inputs = environmentViewportInputs(document);
+
+    CheckedPtr renderView = document.renderView();
+    if (!renderView)
+        return inputs;
+    inputs.hasActiveRenderView = true;
+    inputs.defaultViewportSize = renderView->sizeForCSSDefaultViewportUnits();
+    inputs.smallViewportSize = renderView->sizeForCSSSmallViewportUnits();
+    inputs.largeViewportSize = renderView->sizeForCSSLargeViewportUnits();
+    inputs.dynamicViewportSize = renderView->sizeForCSSDynamicViewportUnits();
+    inputs.rootWritingMode = renderView->writingMode();
+    inputs.renderViewStyle = &renderView->style();
+    return inputs;
+}
+
+void liveUpdateRenderViewFontCascade(const Document& document)
+{
+    if (CheckedPtr renderView = document.renderView())
+        renderView->style().fontCascade().update(protect(document)->fontSelector());
 }
 
 } // namespace WebCore::StyleCompose

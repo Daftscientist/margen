@@ -47,6 +47,7 @@ enum class PaginationMode : uint8_t;
 namespace Style {
 
 class ComputedStyle;
+struct StyleResolutionSession;
 
 // G4 P1: the root / body / initial containing block propagation as a calculation on plain inputs.
 // https://drafts.csswg.org/css-writing-modes-3/#principal-flow and #icb
@@ -73,7 +74,8 @@ struct RootPropagationChanges {
 
 class Adjuster {
 public:
-    Adjuster(const Document&, const Style::ComputedStyle& parentStyle, const Style::ComputedStyle* parentBoxStyle, Element*);
+    // session: the resolution pass the style is adjusted in (its facts), or null outside tree resolution (the document's).
+    Adjuster(const Document&, const Style::ComputedStyle& parentStyle, const Style::ComputedStyle* parentBoxStyle, Element*, const StyleResolutionSession* = nullptr);
 
     static void adjustFromBuilder(Style::ComputedStyle&);
     void adjust(Style::ComputedStyle&) const;
@@ -121,6 +123,7 @@ private:
     const Style::ComputedStyle& m_parentStyle;
     const Style::ComputedStyle& m_parentBoxStyle;
     RefPtr<Element> m_element;
+    const StyleResolutionSession* m_session { nullptr };
 };
 
 }
