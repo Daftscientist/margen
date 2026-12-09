@@ -1,0 +1,124 @@
+header	owner	included directly by	cut owner	note
+layout/LayoutUnits.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/MarginTypes.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/InlineItem.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/InlineLine.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/InlineLineTypes.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/InlineRect.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/InlineTextItem.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/display/InlineDisplayBox.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/display/InlineDisplayContent.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/display/InlineDisplayLine.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/formattingContexts/inline/text/TextUtil.h	G5 L2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/integration/inline/InlineIteratorBox.h	G5 L3	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/integration/inline/InlineIteratorBoxLegacyPath.h	G5 L3	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/integration/inline/InlineIteratorBoxModernPath.h	G5 L3	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/integration/inline/InlineIteratorInlineBox.h	G5 L3	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/integration/inline/InlineIteratorSVGTextBox.h	G5 L3	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/integration/inline/InlineIteratorTextBox.h	G5 L3	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/integration/inline/LayoutIntegrationInlineContent.h	G5 L3	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/layouttree/LayoutBox.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/layouttree/LayoutElementBox.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+layout/layouttree/LayoutInlineTextBox.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/CompositingPolicy.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/CompositingTriggerFlags.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/EventRegion.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/FrameView.h	G5 V	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/FrameViewHost.h	G5 V	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/GapRects.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/GlyphDisplayListCacheRemoval.h	G6	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/LayoutRepainter.h	G5 V	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/LegacyInlineBox.h	G5 I2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/LegacyInlineFlowBox.h	G5 I2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/LegacyInlineTextBox.h	G5 I2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/LegacyRootInlineBox.h	G5 I2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/LocalFrameViewBase.h	G5 V	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/LocalFrameViewLayoutContext.h	G5 V	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/OverlapTestRequestClient.h	G5 H	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/Pagination.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/PaintInfo.h	G6	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/PaintPhase.h	G6	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RegionContext.h	G6	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderAncestorIterator.h	G5 A1	svg/SVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderBlock.h	G5 B3	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderBlockFlow.h	G5 B4	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderBox.h	G5 B1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderBoxInlines.h	G5 B1	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderBoxModelObject.h	G5 B2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderBoxModelObjectInlines.h	G5 B2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderChildIterator.h	G5 A1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderElement.h	G5 A2	svg/SVGAnimateMotionElement.cpp, svg/SVGFEImageElement.cpp, svg/SVGFELightElement.cpp, svg/SVGViewElement.cpp (+1)	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderElementInlines.h	G5 A2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderHighlight.h	G5 E	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderInline.h	G5 I1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderIterator.h	G5 A1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderLayerModelObject.h	G5 A2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderLineBoxList.h	G5 I1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderObject.h	G5 A1	svg/SVGAnimationElement.cpp, svg/SVGFELightElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderObjectDocument.h	G5 A2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderObjectEnums.h	G5 A1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderObjectInlines.h	G5 A2	svg/SVGSVGElement.cpp, svg/SVGTextContentElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderObjectNode.h	G5 A1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderObjectStyle.h	G5 A2	svg/properties/SVGPropertyTraits.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderOverflow.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderReplaced.h	G5 E	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderSelection.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderSelectionGeometry.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderText.h	G5 I1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderTextLineBoxes.h	G5 I1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderView.h	G5 V	svg/SVGLengthContext.cpp, svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RenderViewOf.h	G3	transitive	G3 SV	Z36 free-function accessor of the render layer (G3 Z2); moves with the render crate
+rendering/RenderWidget.h	G5 E	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/RepaintRectCalculation.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/ScrollSnapOffsetsInfo.h	G2-R	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/SubtreeScrollbarChangesState.h	G5 V	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/TextBoxSelectableRange.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/VisibleRectContext.h	G5 D	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/anchors/G4AnchorScrollSnapshots.h	G4	transitive	G3 SV	anchor-positioning scroll snapshots of the style driver (G4 P11b)
+rendering/line/LineWidth.h	G5 I2	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/shapes/LayoutShape.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/shapes/ShapeOutsideInfo.h	G5 L1	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/stage/LayoutAttachment.h	G5 P0	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/stage/RenderStageServices.h	G5 P0	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/stage/a1/RenderObjectStageState.h	A1	transitive	G3 SV	G5 stage state of RenderObject (G5 B1, stage path of A1)
+rendering/svg/RenderSVGBlock.h	G5 S1A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGContainer.h	G5 S1A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGHiddenContainer.h	G5 S1A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGInline.h	G5 S1C	svg/SVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGInlineText.h	G5 S1C	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGModelObject.h	G5 S1A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGPath.h	G5 S1A	svg/SVGPolyElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGResourceContainer.h	G5 S1B	svg/SVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGResourceGradient.h	G5 S1B	svg/SVGGradientElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGResourcePaintServer.h	G5 S1B	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGRoot.h	G5 S1A	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGShape.h	G5 S1A	svg/SVGLineElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGText.h	G5 S1C	svg/SVGTextContentElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGTransformableContainer.h	G5 S1A	svg/SVGUseElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/RenderSVGViewportContainer.h	G5 S1A	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGBoundingBoxComputation.h	G5 S1A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGInlineTextBox.h	G5 S1C	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGMarkerData.h	G5 S1A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGRenderSupport.h	G5 S1A	svg/SVGElement.cpp, svg/SVGPatternElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGRenderingContext.h	G5 S1A	svg/SVGFEImageElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGTextChunk.h	G5 S1C	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGTextFragment.h	G5 S1C	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGTextLayoutAttributes.h	G5 S1C	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGTextLayoutAttributesBuilder.h	G5 S1C	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGTextMetrics.h	G5 S1C	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGTextMetricsBuilder.h	G5 S1C	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/SVGTextQuery.h	G5 S1C	svg/SVGTextContentElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGContainer.h	G5 S2A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGHiddenContainer.h	G5 S2A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGModelObject.h	G5 S2A	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGPath.h	G5 S2A	svg/SVGPolyElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGResource.h	G5 S2B	svg/SVGAnimateMotionElement.cpp, svg/SVGFELightElement.cpp, svg/SVGFEMergeNodeElement.cpp, svg/SVGLineElement.cpp (+4)	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGResourceContainer.h	G5 S2B	svg/SVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGResourceGradient.h	G5 S2B	transitive	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGResourceLinearGradient.h	G5 S2B	svg/SVGGradientElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGResourceRadialGradient.h	G5 S2B	svg/SVGGradientElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGRoot.h	G5 S2A	svg/SVGLengthContext.cpp, svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGShape.h	G5 S2A	svg/SVGLineElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGTransformableContainer.h	G5 S2A	svg/SVGUseElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/LegacyRenderSVGViewportContainer.h	G5 S2A	svg/SVGSVGElement.cpp	G3 SV	docs/cut/G5-ownership.tsv
+rendering/svg/legacy/SVGResourcesCache.h	G5 S2B	svg/SVGDocumentExtensions.cpp	G3 SV	docs/cut/G5-ownership.tsv

@@ -39,10 +39,11 @@ python3 -I scripts/check-layer-includes.py --build "${BUILD_DIR:-build/htmlcss}"
 echo "== G2 gate (link closure, model includes, cssparse isolation)"
 BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g2-gate.sh | grep -E "^G2 (css|resload|link|includes|cssmodel|acceptance)|ISOLATION"
 # G3 closing step Z2: the dom gate is a required step. Link closure (domtree and markdom: zero seams, at most 6 MB; svgdom (O2): zero seams, at most 3 MB,
-# all three above the css-model/resload/webnames boundary) and the per-translation-unit include scan of the domtree and markdom manifests (zero upper-layer
-# headers). The crates' isolation builds are scripts/g3-isolation.sh (blocked, docs/cut/G3-design.md "Z2: results").
+# all three above the lower-crate boundary, which is decided by the unit that defines each symbol; a symbol defined above dom is a seam whatever its class is), the
+# per-translation-unit include scan of the domtree and markdom manifests (zero upper-layer headers) and the owner table of svgdom's vendored upper headers. The crates'
+# isolation builds are scripts/g3-isolation.sh (docs/cut/G3-design.md "Z2: results").
 echo "== G3 gate (link closure, includes)"
-BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g3-gate.sh | grep -E "^G3 (domtree|markdom|svgdom|link|includes)"
+BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g3-gate.sh | grep -E "^G3 (domtree|markdom|svgdom|link|includes)|^ERROR"
 echo "== assertion-enabled LayoutDisallowedScope state (lower layer only)"
 scripts/check-assertion-state.sh
 

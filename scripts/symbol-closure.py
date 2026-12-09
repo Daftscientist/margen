@@ -212,6 +212,214 @@ def group_of(demangled, idx):
 
 idx_global = None
 
+SHF_GROUP = 0x200       # COMDAT section: an inline function or template instantiation, emitted by whichever object uses it
+SYMBOL_PREFIX = re.compile(r'^(non-virtual thunk to |virtual thunk to |vtable for |typeinfo for |typeinfo name for |guard variable for |construction vtable for |VTT for )')
+NAMESPACE_OWNERS = {'WebCore', 'WTF', 'PAL', 'Style', 'Layout', 'LayoutIntegration', 'anonymous', 'std', 'Internal', 'Detail', 'internal', 'detail'}
+OWNER_RX = re.compile(r'\b([A-Za-z_]\w*)(?:<[^<>]*(?:<[^<>]*>[^<>]*)*>)?::')
+FREE_RX = re.compile(r'\b([A-Za-z_]\w*)\s*\(')
+
+
+def unit_key(line):
+    """The key of the translation unit a manifest line names: 'dir/File.cpp' relative to Source/WebCore, or 'DerivedSources/File.cpp'
+    for a generated unit. Lines that are not .cpp sources (comments, headers) have none."""
+    line = line.strip()
+    if not line or line.startswith('#') or not line.endswith('.cpp'):
+        return None
+    m = re.search(r'DerivedSources/([^/]+\.cpp)$', line)
+    if m:
+        return 'DerivedSources/' + m.group(1)
+    m = re.search(r'Source/WebCore/(.+\.cpp)$', line)
+    return m.group(1) if m else None
+
+
+def owner_of(demangled):
+    """(owner, name) of a demangled symbol: the class (or non-namespace owner) that defines it and its own name. Template arguments and
+    return types are ignored, so WTF::HashTable<WebCore::QualifiedName, ...>::rehash is HashTable's, not QualifiedName's. owner is None
+    for a free function or a file-local name in a namespace."""
+    s = demangled.replace('(anonymous namespace)', 'anonymous')
+    type_symbol = bool(re.match(r'^(vtable for |typeinfo for |typeinfo name for |VTT for |construction vtable for )', s))
+    s = SYMBOL_PREFIX.sub('', s)
+    depth, cut = 0, len(s)
+    for i, c in enumerate(s):
+        if c == '<':
+            depth += 1
+        elif c == '>':
+            depth -= 1
+        elif c == '(' and depth == 0:
+            cut = i
+            break
+    head = s[:cut]
+    depth, start = 0, 0
+    for i, c in enumerate(head):
+        if c == '<':
+            depth += 1
+        elif c == '>':
+            depth -= 1
+        elif c == ' ' and depth == 0:
+            start = i + 1
+    parts, depth, cur = [], 0, ''
+    for i, c in enumerate(head[start:]):
+        if c == '<':
+            depth += 1
+        elif c == '>':
+            depth -= 1
+        if c == ':' and depth == 0 and head[start + i + 1:start + i + 2] == ':':
+            parts.append(cur)
+            cur = ''
+            continue
+        if c == ':' and depth == 0 and cur == '' and parts:
+            continue
+        cur += c
+    parts.append(cur)
+    parts = [re.sub(r'<.*$', '', p) for p in parts if p]
+    if not parts:
+        return None, demangled
+    if type_symbol or (cut == len(s) and len(parts) == 1):
+        owner, name = parts[-1], None
+    else:
+        owner, name = (parts[-2] if len(parts) > 1 else None), parts[-1]
+        if cut == len(s) and owner in NAMESPACE_OWNERS:
+            owner = None
+    if owner in NAMESPACE_OWNERS:
+        owner = None
+    return owner, name
+
+
+class Provenance:
+    """Which translation unit defines a symbol: the defining object of the graph, resolved to the unit(s) it was compiled from.
+
+    A unit is 'dir/File.cpp' (relative to Source/WebCore) or 'DerivedSources/File.cpp'. An object is one unit (a generated source or a
+    source built on its own) or a unified-source bundle UnifiedSource-<dir>-N, whose members are read from the generated bundle file of the
+    build. Inline functions and template instantiations (COMDAT sections) belong to whichever object emitted them, not to a unit that is
+    the symbol's definition, so provenance does not decide them: they are the consumer's code.
+
+    lower_crate(): the symbol is defined by the sources of a lower crate (a unit listed in a --stop-units manifest). In a bundle that mixes
+    lower and other units, the definers are the members that define the symbol's class (or, for a free name, the name) in a column-0
+    definition; the symbol is the lower crate's only if every definer is.
+    """
+
+    def __init__(self, src, build, manifests):
+        self.core = os.path.join(src, 'Source/WebCore')
+        self.build = build
+        self.lower = set()
+        for manifest in manifests:
+            with open(manifest) as f:
+                for line in f:
+                    key = unit_key(line)
+                    if key:
+                        self.lower.add(key)
+        if manifests and not self.lower:
+            sys.exit('ERROR: the --stop-units manifests list no translation unit')
+        self._files = None
+        self._units = {}
+        self._members = {}
+        self._scans = {}
+
+    def _file_index(self):
+        if self._files is None:
+            self._files = collections.defaultdict(list)
+            for root, dirs, files in os.walk(self.core):
+                dirs.sort()
+                for f in sorted(files):
+                    if f.endswith('.cpp'):
+                        self._files[f].append(os.path.relpath(os.path.join(root, f), self.core))
+        return self._files
+
+    def unit(self, path):
+        u = self._units.get(path)
+        if u is None:
+            m = re.search(r'/Source/WebCore/CMakeFiles/WebCore\.dir/(.+)\.o$', path)
+            if not m:
+                u = ('lib', None)
+            else:
+                rel = m.group(1)
+                b = re.match(r'__/__/WebCore/DerivedSources/unified-sources/(UnifiedSource-(.+)-\d+\.cpp)$', rel)
+                g = re.match(r'__/__/WebCore/DerivedSources/([^/]+\.cpp)$', rel)
+                if b:
+                    u = ('bundle', b.group(2), b.group(1))
+                elif g:
+                    u = ('tu', 'DerivedSources/' + g.group(1))
+                elif rel.startswith('__/'):
+                    u = ('lib', None)
+                else:
+                    u = ('tu', rel)
+            self._units[path] = u
+        return u
+
+    def directory(self, path):
+        """The source directory of the object's unit(s): the first path component, the bundle's directory, 'DerivedSources'; None outside WebCore."""
+        u = self.unit(path)
+        if u[0] == 'tu':
+            return u[1].split('/')[0]
+        if u[0] == 'bundle':
+            return u[1]
+        return None
+
+    def members(self, path):
+        u = self.unit(path)
+        ms = self._members.get(u)
+        if ms is None:
+            bundle = os.path.join(self.build, 'WebCore/DerivedSources/unified-sources', u[2])
+            if not os.path.exists(bundle):
+                sys.exit('ERROR: no unified-source bundle %s (the members of %s cannot be resolved)' % (bundle, path))
+            ms = set()
+            files = self._file_index()
+            for line in open(bundle):
+                m = re.match(r'#include "([^"]+\.cpp)"', line)
+                if not m:
+                    continue
+                base = os.path.basename(m.group(1))
+                found = [k for k in files.get(base, []) if (u[1] == 'root' and '/' not in k) or k.startswith(u[1] + '/')]
+                ms.update(found or ['DerivedSources/' + base])
+            self._members[u] = ms
+        return ms
+
+    def _scan(self, key):
+        r = self._scans.get(key)
+        if r is None:
+            owners, frees = set(), set()
+            path = os.path.join(self.build, 'WebCore', key) if key.startswith('DerivedSources/') else os.path.join(self.core, key)
+            try:
+                text = open(path, errors='replace').read()
+            except OSError:
+                text = ''
+            for line in text.splitlines():
+                if not line or line[0] in ' \t#/}{)*':
+                    continue
+                head = re.split(r'[(=;{]', line, 1)[0]
+                owners.update(OWNER_RX.findall(head))
+                if '::' not in head:
+                    f = FREE_RX.search(line)
+                    if f:
+                        frees.add(f.group(1))
+            r = self._scans[key] = (owners, frees)
+        return r
+
+    def lower_crate(self, path, flags, demangled):
+        if flags & SHF_GROUP:
+            return False
+        u = self.unit(path)
+        if u[0] == 'tu':
+            return u[1] in self.lower
+        if u[0] != 'bundle':
+            return False
+        members = self.members(path)
+        if not (members & self.lower):
+            return False
+        if members <= self.lower:
+            return True
+        owner, name = owner_of(demangled)
+        definers = set()
+        for key in members:
+            owners, frees = self._scan(key)
+            if (owner in owners) if owner else (name in frees):
+                definers.add(key)
+        return bool(definers) and definers <= self.lower
+
+    def defined_in(self, path, flags, directories):
+        """True when the symbol's own definition (not an inline or template instance) is in an object of one of the directories."""
+        return not (flags & SHF_GROUP) and self.directory(path) in directories
+
 
 def main():
     global idx_global
@@ -233,6 +441,13 @@ def main():
     ap.add_argument('--stop', help='seam mode: regex of boundary symbols (a lower crate). They are not traversed; edges into them are '
                     'reported as boundary cuts and not counted as seams')
     ap.add_argument('--stop-dirs', default='', help='seam mode: group_of() directories that are boundary, comma separated')
+    ap.add_argument('--stop-units', action='append', default=[], metavar='MANIFEST',
+                    help='seam mode: boundary by provenance. A symbol is a lower crate\'s (never traversed, never a seam) when the translation unit that defines it is '
+                    'listed in one of these source manifests (one path per line: Source/WebCore/dir/File.cpp or build:WebCore/DerivedSources/File.cpp). '
+                    'Decided by the defining object, not by the symbol\'s name; inline functions and template instances are not decided here')
+    ap.add_argument('--forbid-object-dirs', default='', help='seam mode: the symbol is forbidden when its definition (not an inline or template instance) is in an object '
+                    'of one of these source directories (unified-source bundle UnifiedSource-<dir>-N or a unit under <dir>/), whatever its class: '
+                    'a member of a dom class that the engine defines above dom is a seam')
     ap.add_argument('--allow', help='seam mode: regex of symbols that are never forbidden or boundary, whatever --seams, --stop or the '
                     'directory rules say')
     ap.add_argument('roots', nargs='+')
@@ -312,7 +527,7 @@ def main():
         for n, d in zip(chain, demangle(mang)):
             print('  ->', d[:160])
         return
-    if a.seams or a.forbid_dirs or a.stop or a.stop_dirs:
+    if a.seams or a.forbid_dirs or a.stop or a.stop_dirs or a.stop_units or a.forbid_object_dirs:
         fr = re.compile(a.seams) if a.seams else None
         forbidden_dirs = {d for d in a.forbid_dirs.split(',') if d}
         # demangled name of every named section (static functions included)
@@ -326,8 +541,12 @@ def main():
         stop_rx = re.compile(a.stop) if a.stop else None
         stop_dirs = {d for d in a.stop_dirs.split(',') if d}
         allow_rx = re.compile(a.allow) if a.allow else None
-        boundary_mode = bool(stop_rx or stop_dirs)
-        if not (allow_rx or boundary_mode):
+        prov = Provenance(a.src, a.build, a.stop_units) if (a.stop_units or a.forbid_object_dirs) else None
+        object_dirs = {d for d in a.forbid_object_dirs.split(',') if d}
+        node_paths, node_flag = g['paths'], g['node_flags']
+        boundary_mode = bool(stop_rx or stop_dirs or a.stop_units)
+        provenance_stop = 0
+        if not (allow_rx or boundary_mode or object_dirs):
             forbidden = {n for n, d in allnames.items() if (fr and fr.search(d)) or group_of(d, idx_global) in forbidden_dirs}
             stopset = set()
         else:
@@ -340,7 +559,13 @@ def main():
                 if (stop_rx and stop_rx.search(d)) or grp in stop_dirs:
                     forbidden.add(n)
                     stopset.add(n)
+                elif a.stop_units and prov.lower_crate(node_paths[int(node_obj[n])], int(node_flag[n]), d):
+                    forbidden.add(n)
+                    stopset.add(n)
+                    provenance_stop += 1
                 elif (fr and fr.search(d)) or grp in forbidden_dirs:
+                    forbidden.add(n)
+                elif object_dirs and prov.defined_in(node_paths[int(node_obj[n])], int(node_flag[n]), object_dirs):
                     forbidden.add(n)
         banned = set()
         seams = []
@@ -413,6 +638,9 @@ def main():
                     stack.append(t)
             above = int(sum(int(node_size[n]) for n in seen3))
             print('%d boundary cuts; closure above the boundary with no seam cut: %d sections, %.2f MB' % (len(boundary_cuts), len(seen3), above / 1e6))
+            if a.stop_units:
+                print('boundary by provenance: %d symbols defined by the units of %d lower-crate manifests (%d units); boundary by name: %d symbols' % (
+                    provenance_stop, len(a.stop_units), len(prov.lower), len(stopset) - provenance_stop))
             if a.composition:
                 support_dirs = {'WTF/wtf', 'WTF', 'bmalloc', 'std', 'WebCore/PAL'}
                 support_obj = re.compile(r'^(bmalloc|tagged_bmalloc|jit_|pas_|SIMDUTF|WTFConfig|libpas)')
