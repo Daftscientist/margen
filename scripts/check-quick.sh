@@ -33,10 +33,12 @@ echo "== G1 include gate (fail-closed self-test, then the tree)"
 python3 -I scripts/check-layer-includes.py --self-test
 python3 -I scripts/check-layer-includes.py --build "${BUILD_DIR:-build/htmlcss}" | tail -1
 
-# G2 closing step Z: the css model gate is a required step. Link closure (zero css seams, plain closure at most 6 MB, resload at its recorded
-# handoff ceiling), the model include scan (zero) and the cssparse isolation test (builds the crate without the webkit/ tree). Needs the tree just built.
+# G2 closing step Z: the css model gate is a required, strict step: link closure (zero css seams, plain closure at most 6 MB), the model include scan
+# (zero) and the cssparse isolation test (builds the crate without the webkit/ tree). Needs the tree just built. The resload (CachedResource family)
+# line is REPORT-ONLY until the G2 L load-driver package: it is printed, never counted as passing while its seams are above 0 (decision O2), and
+# G2 is not closed until it reaches 0.
 echo "== G2 gate (link closure, model includes, cssparse isolation)"
-BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g2-gate.sh | grep -E "^G2 (css|resload|link|includes)|ISOLATION"
+BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g2-gate.sh | grep -E "^G2 (css|resload|link|includes|cssmodel|acceptance)|ISOLATION"
 
 echo "== quick reftests"
 RUN="build/reftests/runs/quick-check-quick"
