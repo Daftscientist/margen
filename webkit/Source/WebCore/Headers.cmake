@@ -1004,6 +1004,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DragController.h
     page/DummySpeechRecognitionProvider.h
     page/EditorClient.h
+    page/EngineDOMLayers.h
     page/EventHandler.h
     page/FocusController.h
     dom/FocusControllerTypes.h
