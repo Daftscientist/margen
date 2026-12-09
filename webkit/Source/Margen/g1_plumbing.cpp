@@ -45,6 +45,19 @@
 #include <WebCore/Page.h>
 #include <WebCore/ScrollingCoordinator.h>
 #include <WebCore/StyleEnvironment.h>
+#include <WebCore/KeepaliveRequestTracker.h>
+#include <WebCore/RequestOrigin.h>
+#include <WebCore/ResourceLoadDriver.h>
+#include <WebCore/ResourceLoadHandle.h>
+#include <WebCore/SVGImageCacheHandle.h>
+#include "HTMLImageElement.h"
+#include "OriginAccessPatterns.h"
+#include "SecurityOrigin.h"
+#include "CachePolicy.h"
+#include "CachedFont.h"
+#include "CachedResourceRequest.h"
+#include "CrossOriginAccessControl.h"
+#include "FrameLoader.h"
 #include "AttributeChangeInvalidation.h"
 #include "CSSComputedStyleDeclaration.h"
 #include "CSSParserContextForDocument.h"
@@ -3431,6 +3444,330 @@ static void checkEditingLayer(Margen::Engine& engine)
     std::puts("G3 ED plumbing PASS: renderer kinds, position readers, selection validation, range expansion, rendered text, caret offsets, no-layout contract, caller handoffs");
 }
 
+// G2 L (decision O2): the CachedResource family reaches the loading runtime only through the resload-owned interfaces:
+// ResourceLoadDriver (frame/back-forward-cache/security-state checks, cache policy, extra request fields, loader
+// strategy, image-load decision, document scope token and settings), ResourceLoadHandle (the loader that serves a
+// resource), RequestOrigin (the origin a resource was requested from) and SVGImageCacheHandle (the SVG image cache).
+// A recording driver and a recording handle drive CachedResource, CachedImage and CachedFont without any frame, so each
+// assertion fails when the corresponding switch is broken: the order of the driver calls, the request the strategy
+// receives, the state a denied or failed load leaves, the handle operations the family performs, and the real loader's
+// answers (scope identity, settings, cache policy, image-load decision, request origin, SVG image sizes).
+namespace {
+
+struct RecordingLoadHandle final : public WebCore::ResourceLoadHandle, public WTF::RefCounted<RecordingLoadHandle> {
+    void ref() const final { WTF::RefCounted<RecordingLoadHandle>::ref(); }
+    void deref() const final { WTF::RefCounted<RecordingLoadHandle>::deref(); }
+    std::optional<WebCore::ResourceLoaderIdentifier> loadIdentifier() const final { return std::nullopt; }
+    void cancelLoad() final { ++cancelCount; }
+    void cancelLoadIfNotFinishing() final { ++cancelIfNotFinishingCount; }
+    bool loadReachedTerminalState() const final { return terminal; }
+    void setLoadDataBufferingPolicy(WebCore::DataBufferingPolicy) final { }
+    void setLoadDefersLoading(bool) final { }
+    void clearLoadedData() final { }
+#if USE(QUICK_LOOK)
+    bool loadIsQuickLookResource() const final { return false; }
+#endif
+    std::optional<bool> shouldPaintBrokenImageForLoad(const URL&) const final { ++brokenImageQueries; return shouldPaintBrokenImage; }
+    std::optional<WebCore::DownloadableBinaryFontTrustedTypes> downloadableBinaryFontTrustedTypesForLoad() const final { return trustedTypes; }
+    bool loadIsDetachedOrStopping() const final { return detachedOrStopping; }
+
+    bool terminal { false };
+    bool detachedOrStopping { false };
+    std::optional<bool> shouldPaintBrokenImage;
+    std::optional<WebCore::DownloadableBinaryFontTrustedTypes> trustedTypes;
+    mutable unsigned brokenImageQueries { 0 };
+    unsigned cancelCount { 0 };
+    unsigned cancelIfNotFinishingCount { 0 };
+};
+
+struct RecordingLoadDriver final : public WebCore::ResourceLoadDriver {
+    bool mayStartLoad(const WebCore::CachedResource& resource, bool beaconOrPing, bool securityCheck) final
+    {
+        calls.push_back("mayStartLoad");
+        lastBeaconOrPing = beaconOrPing;
+        lastSecurityCheck = securityCheck;
+        lastResource = &resource;
+        return allow;
+    }
+    WebCore::CachePolicy cachePolicy(WebCore::CachedResourceType, const URL&) const final { calls.push_back("cachePolicy"); return WebCore::CachePolicy::Verify; }
+    void addExtraRequestFields(WebCore::ResourceRequest& request) final
+    {
+        calls.push_back("addExtraRequestFields");
+        extraFieldsRequestHadFragment = !request.url().fragmentIdentifier().isNull();
+        request.setHTTPHeaderField("X-Recording-Driver"_s, "yes"_s);
+    }
+    WebCore::KeepaliveRequestTracker& keepaliveRequestTracker() final { calls.push_back("keepaliveRequestTracker"); return tracker.get(); }
+    bool usePingLoad() const final { calls.push_back("usePingLoad"); return false; }
+    void startPingLoad(WebCore::ResourceRequest&, const WebCore::HTTPHeaderMap&, const WebCore::ResourceLoaderOptions&, WebCore::ContentSecurityPolicyImposition, WTF::Function<void(const WebCore::ResourceError&, const WebCore::ResourceResponse&)>&&) final { calls.push_back("startPingLoad"); }
+    void startResourceLoad(WebCore::CachedResource&, WebCore::ResourceRequest&& request, const WebCore::ResourceLoaderOptions& options, WTF::CompletionHandler<void(RefPtr<WebCore::ResourceLoadHandle>&&)>&& completion) final
+    {
+        calls.push_back("startResourceLoad");
+        started = true;
+        startedRequest = WTF::move(request);
+        startedOptions = options;
+        completion(RefPtr<WebCore::ResourceLoadHandle> { handle });
+    }
+    bool shouldPerformImageLoad(const URL&) const final { calls.push_back("shouldPerformImageLoad"); return performImageLoad; }
+    RefPtr<WebCore::ResourceLoadScope> loadScope() const final { calls.push_back("loadScope"); return scope; }
+    const WebCore::Settings* settings() const final { calls.push_back("settings"); return settingsValue; }
+
+    std::string callTrace() const
+    {
+        std::string trace;
+        for (auto& call : calls)
+            trace += (trace.empty() ? "" : ",") + call;
+        return trace;
+    }
+
+    mutable std::vector<std::string> calls;
+    bool allow { true };
+    bool performImageLoad { true };
+    bool lastBeaconOrPing { false };
+    bool lastSecurityCheck { false };
+    bool extraFieldsRequestHadFragment { false };
+    bool started { false };
+    const WebCore::CachedResource* lastResource { nullptr };
+    WebCore::ResourceRequest startedRequest;
+    WebCore::ResourceLoaderOptions startedOptions;
+    RefPtr<RecordingLoadHandle> handle;
+    RefPtr<WebCore::ResourceLoadScope> scope;
+    const WebCore::Settings* settingsValue { nullptr };
+    WTF::Ref<WebCore::KeepaliveRequestTracker> tracker { WebCore::KeepaliveRequestTracker::create() };
+};
+
+}
+
+static void checkResourceLoadDriver(Margen::Engine& engine)
+{
+    using namespace WebCore;
+    auto page = engine.createPage("g2-l-resload", 400, 300);
+    CHECK(page);
+    CHECK(page->loadHTML(R"HTML(<!doctype html><body style="margin:0"><img id="svg" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Crect width='40' height='20'/%3E%3C/svg%3E"><img id="gif" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></body>)HTML", "http://app.test/g2-l-resload"));
+    page->layout();
+    RefPtr<Document> document = findDocumentByURL("http://app.test/g2-l-resload");
+    CHECK(document);
+    auto& realLoader = document->cachedResourceLoader();
+    ResourceLoadDriver& realDriver = realLoader;
+    auto sessionID = PAL::SessionID::defaultSessionID();
+    auto makeRequest = [&](const char* url, std::optional<ResourceLoaderOptions> options = std::nullopt) {
+        CachedResourceRequest request { ResourceRequest { URL { String::fromUTF8(url) } }, options ? *options : CachedResourceLoader::defaultCachedResourceOptions() };
+        request.setOrigin(document->securityOrigin());
+        return request;
+    };
+
+    // CachedResource::load: the driver's checks come first and a refusal fails the resource before anything is started.
+    {
+        RecordingLoadDriver driver;
+        driver.allow = false;
+        Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/denied.png"), sessionID, nullptr));
+        image->load(driver);
+        CHECK(driver.callTrace() == "loadScope,settings,shouldPerformImageLoad,mayStartLoad");
+        CHECK(driver.lastResource == image.ptr());
+        CHECK(!driver.lastBeaconOrPing && driver.lastSecurityCheck);
+        CHECK(!driver.started && !image->loader());
+        CHECK(image->errorOccurred() && image->status() == CachedResource::LoadError && !image->isLoading());
+    }
+    // A refused image load decision loads nothing and the resource stays unloaded.
+    {
+        RecordingLoadDriver driver;
+        driver.performImageLoad = false;
+        Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/deferred.png"), sessionID, nullptr));
+        image->load(driver);
+        CHECK(driver.callTrace() == "loadScope,settings,shouldPerformImageLoad");
+        CHECK(!image->isLoading() && !image->errorOccurred());
+    }
+    // An allowed load: the extra fields are added to the request without its fragment, the strategy receives the request with the
+    // fragment, the priority and the options, and the loader it hands back becomes the resource's loader.
+    {
+        RecordingLoadDriver driver;
+        driver.handle = adoptRef(*new RecordingLoadHandle);
+        driver.scope = ResourceLoadScope::create();
+        Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/allowed.png#fragment"), sessionID, nullptr));
+        image->load(driver);
+        CHECK(driver.callTrace() == "loadScope,settings,shouldPerformImageLoad,mayStartLoad,addExtraRequestFields,startResourceLoad");
+        CHECK(driver.started && !driver.extraFieldsRequestHadFragment);
+        CHECK(driver.startedRequest.url().string() == "http://app.test/allowed.png#fragment"_s);
+        CHECK(driver.startedRequest.httpHeaderField("X-Recording-Driver"_s) == "yes"_s);
+        CHECK(driver.startedRequest.priority() == image->loadPriority());
+        CHECK(driver.startedOptions.mode == image->options().mode && driver.startedOptions.credentials == image->options().credentials);
+        CHECK(image->loader() == static_cast<ResourceLoadHandle*>(driver.handle.get()));
+        CHECK(image->status() == CachedResource::Pending && image->isLoading());
+        // The scope token decides whether a later request may skip revalidation (same scope only).
+        auto sameScope = makeRequest("http://app.test/allowed.png");
+        CHECK(image->canSkipRevalidation(driver, sameScope));
+        driver.scope = ResourceLoadScope::create();
+        CHECK(!image->canSkipRevalidation(driver, sameScope));
+        driver.scope = nullptr;
+        CHECK(!image->canSkipRevalidation(driver, sameScope));
+        // The loader handle answers the frame questions the image and the font ask: the broken image icon, termination, cancelling.
+        auto handle = driver.handle;
+        handle->shouldPaintBrokenImage = false;
+        static_cast<CachedResource&>(image.get()).error(CachedResource::LoadError);
+        CHECK(handle->brokenImageQueries == 1);
+        CHECK(image->imageForRenderer(nullptr) == &Image::nullImage());
+    }
+    for (bool answer : { true, false }) {
+        RecordingLoadDriver driver;
+        driver.handle = adoptRef(*new RecordingLoadHandle);
+        driver.handle->shouldPaintBrokenImage = answer;
+        Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/broken.png"), sessionID, nullptr));
+        image->load(driver);
+        static_cast<CachedResource&>(image.get()).error(CachedResource::LoadError);
+        CHECK(driver.handle->brokenImageQueries == 1);
+        CHECK((image->imageForRenderer(nullptr) != &Image::nullImage()) == answer);
+    }
+    {
+        // A loader without a frame answers nothing, so the default (paint the broken image icon) stays; a loader that reached its
+        // terminal state is not asked at all.
+        RecordingLoadDriver driver;
+        driver.handle = adoptRef(*new RecordingLoadHandle);
+        Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/noframe.png"), sessionID, nullptr));
+        image->load(driver);
+        static_cast<CachedResource&>(image.get()).error(CachedResource::LoadError);
+        CHECK(driver.handle->brokenImageQueries == 1 && image->imageForRenderer(nullptr) != &Image::nullImage());
+        RecordingLoadDriver terminalDriver;
+        terminalDriver.handle = adoptRef(*new RecordingLoadHandle);
+        terminalDriver.handle->terminal = true;
+        terminalDriver.handle->shouldPaintBrokenImage = false;
+        Ref terminalImage = adoptRef(*new CachedImage(makeRequest("http://app.test/terminal.png"), sessionID, nullptr));
+        terminalImage->load(terminalDriver);
+        static_cast<CachedResource&>(terminalImage.get()).error(CachedResource::LoadError);
+        CHECK(terminalDriver.handle->brokenImageQueries == 0 && terminalImage->imageForRenderer(nullptr) != &Image::nullImage());
+    }
+    // A loader that cannot be created fails the resource.
+    {
+        RecordingLoadDriver driver;
+        Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/nohandle.png"), sessionID, nullptr));
+        image->load(driver);
+        CHECK(driver.started && !image->loader());
+        CHECK(image->status() == CachedResource::LoadError && !image->isLoading());
+    }
+    // Keep-alive requests register with the driver's tracker and, when the loader has left its document loader, keep their status
+    // on cancel (the document is going away); otherwise cancelling fails them.
+    for (bool detached : { true, false }) {
+        RecordingLoadDriver driver;
+        driver.handle = adoptRef(*new RecordingLoadHandle);
+        driver.handle->detachedOrStopping = detached;
+        auto options = CachedResourceLoader::defaultCachedResourceOptions();
+        options.keepAlive = true;
+        Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/keepalive.png", options), sessionID, nullptr));
+        image->load(driver);
+        CHECK(driver.callTrace() == "loadScope,settings,shouldPerformImageLoad,mayStartLoad,addExtraRequestFields,keepaliveRequestTracker,startResourceLoad");
+        CHECK(driver.lastBeaconOrPing && driver.lastSecurityCheck);
+        image->cancelLoad();
+        CHECK((image->status() == CachedResource::LoadError) == !detached);
+        CHECK(!image->isLoading());
+    }
+    // CachedFont: the trusted types come from the loader handle, and a loader that cannot say refuses the font and cancels the load.
+    for (auto trustedTypes : { std::optional<DownloadableBinaryFontTrustedTypes> { }, std::optional { DownloadableBinaryFontTrustedTypes::None }, std::optional { DownloadableBinaryFontTrustedTypes::Any } }) {
+        RecordingLoadDriver driver;
+        driver.handle = adoptRef(*new RecordingLoadHandle);
+        driver.handle->trustedTypes = trustedTypes;
+        auto options = CachedResourceLoader::defaultCachedResourceOptions();
+        options.destination = FetchOptions::Destination::Font;
+        Ref font = adoptRef(*new CachedFont(makeRequest("http://app.test/font.woff2", options), sessionID, nullptr));
+        font->beginLoadIfNeeded(driver);
+        CHECK(driver.started && font->loader() == static_cast<ResourceLoadHandle*>(driver.handle.get()));
+        Ref fontData = SharedBuffer::create(Vector<uint8_t> { 1, 2, 3, 4, 5, 6, 7, 8 });
+        static_cast<CachedResource&>(font.get()).finishLoading(fontData.ptr(), { });
+        bool refused = !trustedTypes || *trustedTypes == DownloadableBinaryFontTrustedTypes::None;
+        CHECK((font->status() == CachedResource::DecodeError) == refused);
+        CHECK(driver.handle->cancelCount == (refused ? 1u : 0u));
+    }
+
+    // The request origin: the security origin answers for the family, with the web process's access patterns.
+    {
+        RefPtr svgElement = document->getElementById(AtomString("svg"_s));
+        CHECK(svgElement);
+        auto& svgImageElement = downcast<HTMLImageElement>(*svgElement);
+        CachedImage* svgCachedImage = svgImageElement.cachedImage();
+        CHECK(svgCachedImage);
+        RequestOrigin* origin = svgCachedImage->origin();
+        CHECK(origin);
+        auto& securityOrigin = document->securityOrigin();
+        CHECK(&origin->securityOrigin() == &securityOrigin);
+        CHECK(origin->serialization() == securityOrigin.toString());
+        for (auto* target : { "http://app.test/same", "http://other.test/cross", "https://app.test/scheme", "data:text/plain,x" }) {
+            URL url { String::fromUTF8(target) };
+            CHECK(origin->canRequestURL(url) == securityOrigin.canRequest(url, OriginAccessPatternsForWebProcess::singleton()));
+        }
+        CHECK(origin->canRequestURL(URL { "http://app.test/same"_s }) && !origin->canRequestURL(URL { "http://other.test/cross"_s }));
+        auto crossOptions = CachedResourceLoader::defaultCachedResourceOptions();
+        crossOptions.mode = FetchOptions::Mode::Cors;
+        CHECK(isRequestCrossOrigin(origin, URL { "http://other.test/cross"_s }, crossOptions));
+        CHECK(!isRequestCrossOrigin(origin, URL { "http://app.test/same"_s }, crossOptions));
+        crossOptions.mode = FetchOptions::Mode::SameOrigin;
+        CHECK(!isRequestCrossOrigin(origin, URL { "http://other.test/cross"_s }, crossOptions));
+        CHECK(!isRequestCrossOrigin(nullptr, URL { "http://other.test/cross"_s }, crossOptions));
+        // The access-control helper is the CrossOriginAccessControl check with the web process's disabler.
+        ResourceResponse denied { URL { "http://other.test/cross"_s }, "text/plain"_s, 0, "UTF-8"_s };
+        ResourceResponse allowed { URL { "http://other.test/cross"_s }, "text/plain"_s, 0, "UTF-8"_s };
+        allowed.setHTTPHeaderField(HTTPHeaderName::AccessControlAllowOrigin, "*"_s);
+        for (auto* response : { &denied, &allowed }) {
+            auto viaOrigin = origin->passesAccessControlCheckForResponse(*response, StoredCredentialsPolicy::DoNotUse);
+            auto direct = passesAccessControlCheck(*response, StoredCredentialsPolicy::DoNotUse, securityOrigin, &CrossOriginAccessControlCheckDisabler::singleton());
+            CHECK(viaOrigin.has_value() == direct.has_value());
+        }
+        CHECK(origin->passesAccessControlCheckForResponse(allowed, StoredCredentialsPolicy::DoNotUse).has_value() != origin->passesAccessControlCheckForResponse(denied, StoredCredentialsPolicy::DoNotUse).has_value());
+
+        // The SVG image cache: the SVG layer's factory builds it and the image answers sizes through the handle.
+        CHECK(svgCachedImage->image() && svgCachedImage->image()->isSVGImage());
+        auto cache = SVGImageCacheHandle::create(*svgCachedImage->image());
+        CHECK(cache);
+        CHECK(cache->resolvedIntrinsicSize(1) == FloatSize(40, 20));
+        CHECK(svgImageElement.naturalWidth() == 40 && svgImageElement.naturalHeight() == 20);
+        CHECK(svgImageElement.renderer() && svgImageElement.width() == 40 && svgImageElement.height() == 20);
+        RefPtr gifElement = document->getElementById(AtomString("gif"_s));
+        CHECK(gifElement && downcast<HTMLImageElement>(*gifElement).cachedImage() && !downcast<HTMLImageElement>(*gifElement).cachedImage()->image()->isSVGImage());
+    }
+
+    // The real driver (CachedResourceLoader): settings, scope identity, cache policy, image-load decision, frame checks.
+    {
+        CHECK(realDriver.settings() == &document->settings());
+        CHECK(realDriver.loadScope() && realDriver.loadScope() == realDriver.loadScope());
+        auto otherPage = engine.createPage("g2-l-resload-other", 200, 100);
+        CHECK(otherPage && otherPage->loadHTML("<!doctype html><p>other", "http://app.test/g2-l-resload-other"));
+        otherPage->layout();
+        RefPtr<Document> otherDocument = findDocumentByURL("http://app.test/g2-l-resload-other");
+        CHECK(otherDocument && otherDocument != document);
+        ResourceLoadDriver& otherDriver = otherDocument->cachedResourceLoader();
+        CHECK(otherDriver.loadScope() && otherDriver.loadScope() != realDriver.loadScope());
+        CHECK(otherDriver.loadScope() == otherDriver.loadScope());
+        CHECK(otherDriver.settings() == &otherDocument->settings());
+        RefPtr svgElement = document->getElementById(AtomString("svg"_s));
+        CachedImage* loadedImage = downcast<HTMLImageElement>(*svgElement).cachedImage();
+        CHECK(loadedImage);
+        auto request = makeRequest("http://app.test/same.png", loadedImage->options());
+        request.resourceRequest().setAllowCookies(loadedImage->resourceRequest().allowCookies());
+        CHECK(loadedImage->canSkipRevalidation(realDriver, request));
+        CHECK(!loadedImage->canSkipRevalidation(otherDriver, request));
+        for (auto* target : { "http://app.test/a.png", "data:image/gif;base64,AAAA" }) {
+            URL url { String::fromUTF8(target) };
+            CHECK(realDriver.cachePolicy(CachedResourceType::ImageResource, url) == document->frame()->loader().subresourceCachePolicy(url));
+        }
+        bool autoLoad = realLoader.autoLoadImages();
+        realLoader.setAutoLoadImages(false);
+        CHECK(!realDriver.shouldPerformImageLoad(URL { "http://app.test/a.png"_s }) && realDriver.shouldPerformImageLoad(URL { "data:image/gif;base64,AAAA"_s }));
+        realLoader.setAutoLoadImages(true);
+        CHECK(realDriver.shouldPerformImageLoad(URL { "http://app.test/a.png"_s }));
+        realLoader.setAutoLoadImages(autoLoad);
+
+        // The frame checks: an active document loader lets a load start (a main resource of a frame that finished loading), a
+        // loader without a frame never does, and a failed check fails the resource through CachedResource::load.
+        Ref image = adoptRef(*new CachedImage(makeRequest("http://app.test/frame.png"), sessionID, nullptr));
+        CHECK(realDriver.mayStartLoad(image.get(), false, true));
+        CHECK(realDriver.mayStartLoad(image.get(), true, true));
+        Ref frameless = CachedResourceLoader::create(nullptr);
+        ResourceLoadDriver& framelessDriver = frameless.get();
+        CHECK(!framelessDriver.mayStartLoad(image.get(), false, true) && !framelessDriver.mayStartLoad(image.get(), true, false));
+        CHECK(framelessDriver.loadScope() == nullptr && framelessDriver.settings() == nullptr);
+        CHECK(framelessDriver.cachePolicy(CachedResourceType::ImageResource, URL { "http://app.test/a.png"_s }) == CachePolicy::Verify);
+        image->load(framelessDriver);
+        CHECK(image->errorOccurred() && image->status() == CachedResource::LoadError && !image->isLoading());
+    }
+    std::puts("G2 L plumbing PASS: load driver order and failure states, loader handle operations, request origin, SVG image cache, scope identity");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
@@ -3441,6 +3778,7 @@ int main()
     checkFormControlLayer(*engine);
     checkDOMServices(*engine);
     checkDocumentLayer(*engine);
+    checkResourceLoadDriver(*engine);
     checkHtmlLayer(*engine);
     checkInputElementsLayer(*engine);
     checkEditingLayer(*engine);
