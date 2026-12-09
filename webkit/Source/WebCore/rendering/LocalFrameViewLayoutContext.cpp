@@ -26,17 +26,12 @@
 #include "config.h"
 #include "LocalFrameViewLayoutContext.h"
 
+#include <WebCore/FrameViewStageClients.h>
+
 #include "Document.h"
 #include "DocumentEnums.h"
 #include "DocumentQuirks.h"
 #include "DocumentHost.h"
-#include "LayoutBoxGeometry.h"
-#include "LayoutContext.h"
-#include "LayoutDisallowedScope.h"
-#include "LayoutIntegrationInlineContent.h"
-#include "LayoutIntegrationLineLayout.h"
-#include "LayoutState.h"
-#include "LayoutTreeBuilder.h"
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "Quirks.h"
@@ -46,14 +41,11 @@
 #include "RenderElement.h"
 #include "RenderElementInlines.h"
 #include "RenderLayer.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerModelObject.h"
 #include "RenderLayoutState.h"
 #include "RenderSVGModelObject.h"
-#include "RenderSVGText.h"
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
-#include "SVGTextFragment.h"
 #include "ScriptDisallowedScope.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -70,43 +62,6 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(LocalFrameViewLayoutContext);
 UpdateScrollInfoAfterLayoutTransaction::UpdateScrollInfoAfterLayoutTransaction() = default;
 UpdateScrollInfoAfterLayoutTransaction::~UpdateScrollInfoAfterLayoutTransaction() = default;
 
-#ifndef NDEBUG
-class RenderTreeNeedsLayoutChecker {
-public :
-    RenderTreeNeedsLayoutChecker(const RenderView& renderView)
-        : m_renderView(renderView)
-    {
-    }
-
-    ~RenderTreeNeedsLayoutChecker()
-    {
-        auto checkAndReportNeedsLayoutError = [] (const RenderObject& renderer) {
-            auto needsLayout = [&] {
-                if (renderer.needsLayout())
-                    return true;
-                if (auto* renderBlockFlow = dynamicDowncast<RenderBlockFlow>(renderer); renderBlockFlow && renderBlockFlow->inlineLayout())
-                    return renderBlockFlow->inlineLayout()->hasDetachedContent();
-                return false;
-            };
-
-            if (needsLayout()) {
-                WTFReportError(__FILE__, __LINE__, WTF_PRETTY_FUNCTION, "post-layout: dirty renderer(s)");
-                renderer.showRenderTreeForThis();
-                ASSERT_NOT_REACHED();
-            }
-        };
-
-        checkAndReportNeedsLayoutError(m_renderView);
-
-        for (auto* descendant = m_renderView.firstChild(); descendant; descendant = descendant->nextInPreOrder(&m_renderView))
-            checkAndReportNeedsLayoutError(*descendant);
-    }
-
-private:
-    const RenderView& m_renderView;
-};
-#endif
-
 RepaintBlocker::RepaintBlocker(Document& document)
     : m_document(document)
 {
@@ -119,29 +74,6 @@ RepaintBlocker::~RepaintBlocker()
     if (auto* view = m_document->frameView())
         view->layoutContext().allowRepaints();
 }
-
-class LayoutFrameScope {
-public:
-    LayoutFrameScope(LocalFrameViewLayoutContext& layoutContext)
-        : m_view(layoutContext.view())
-        , m_nestedState(layoutContext.m_layoutNestedState, layoutContext.m_layoutNestedState == LocalFrameViewLayoutContext::LayoutNestedState::NotInLayout ? LocalFrameViewLayoutContext::LayoutNestedState::NotNested : LocalFrameViewLayoutContext::LayoutNestedState::Nested)
-        , m_schedulingIsEnabled(layoutContext.m_layoutSchedulingIsEnabled, false)
-        , m_previousScrollType(layoutContext.view().currentScrollType())
-    {
-        m_view->setCurrentScrollType(ScrollType::Programmatic);
-    }
-        
-    ~LayoutFrameScope()
-    {
-        m_view->setCurrentScrollType(m_previousScrollType);
-    }
-        
-private:
-    const Ref<LocalFrameViewBase> m_view;
-    SetForScope<LocalFrameViewLayoutContext::LayoutNestedState> m_nestedState;
-    SetForScope<bool> m_schedulingIsEnabled;
-    ScrollType m_previousScrollType;
-};
 
 LocalFrameViewLayoutContext::LocalFrameViewLayoutContext(LocalFrameViewBase& frameView)
     : m_frameView(frameView)
@@ -203,134 +135,13 @@ void LocalFrameViewLayoutContext::interleavedLayout()
 
 void LocalFrameViewLayoutContext::performLayout(bool canDeferUpdateLayerPositions)
 {
-    RefPtr host = document()->host();
-    RELEASE_ASSERT_WITH_SECURITY_IMPLICATION(!document()->inRenderTreeUpdate());
-    ASSERT(LayoutDisallowedScope::isLayoutAllowed());
-    ASSERT(!view().isPainting());
-    ASSERT(document()->frameView() == &view());
-    ASSERT(document());
-    ASSERT(document()->backForwardCacheState() == Document::NotInBackForwardCache
-        || document()->backForwardCacheState() == Document::AboutToEnterBackForwardCache);
-    if (!canPerformLayout()) {
-        LOG(Layout, "  is not allowed, bailing");
-        return;
-    }
-
-    LayoutFrameScope layoutFrameScope(*this);
-    TraceScope tracingScope(PerformLayoutStart, PerformLayoutEnd);
-    ScriptDisallowedScope::InMainThread scriptDisallowedScope;
-    SingleThreadWeakPtr<RenderElement> layoutRoot;
-    
-    m_layoutTimer.stop();
-    m_setNeedsLayoutWasDeferred = false;
-
-#if !LOG_DISABLED
-    if (m_firstLayout && !view().host().ownerElement())
-        LOG_WITH_STREAM(Layout, stream << "LocalFrameView " << &view() << " elapsed time before first layout: " << document()->timeSinceDocumentCreation());
-#endif
-#if PLATFORM(IOS_FAMILY)
-    if (protect(view())->updateFixedPositionLayoutRect() && subtreeLayoutRoot())
-        convertSubtreeLayoutToFullLayout();
-#endif
-    {
-        SetForScope layoutPhase(m_layoutPhase, LayoutPhase::InPreLayout);
-
-        if (!protect(document())->isInStyleInterleavedLayoutForSelfOrAncestor()) {
-            // If this is a new top-level layout and there are any remaining tasks from the previous layout, finish them now.
-            if (!isLayoutNested() && m_postLayoutTaskTimer.isActive())
-                runPostLayoutTasks();
-
-            updateStyleForLayout();
-        }
-
-        if (view().hasOneRef())
-            return;
-
-        protect(view())->host().autoSizeIfEnabled();
-        if (!renderView())
-            return;
-
-        layoutRoot = subtreeLayoutRoot() ? subtreeLayoutRoot() : renderView();
-        m_needsFullRepaint = is<RenderView>(layoutRoot) && (m_firstLayout || renderView()->printing());
-
-        LOG_WITH_STREAM(Layout, stream << "LocalFrameView " << &view() << " layout " << m_layoutUpdateCount << " - subtree root " << subtreeLayoutRoot() << ", needsFullRepaint " << m_needsFullRepaint);
-
-        protect(view())->host().willDoLayout(layoutRoot);
-        m_firstLayout = false;
-    }
-
-    Vector<FloatQuad> layoutAreas;
-    {
-        TraceScope tracingScope(RenderTreeLayoutStart, RenderTreeLayoutEnd);
-        SetForScope layoutPhase(m_layoutPhase, LayoutPhase::InRenderTreeLayout);
-        ScriptDisallowedScope::InMainThread scriptDisallowedScope;
-        SubtreeLayoutStateMaintainer subtreeLayoutStateMaintainer(subtreeLayoutRoot());
-        RenderView::RepaintRegionAccumulator repaintRegionAccumulator(renderView());
-#ifndef NDEBUG
-        RenderTreeNeedsLayoutChecker checker(*renderView());
-#endif
-        layoutRoot->layout();
-#if ENABLE(TEXT_AUTOSIZING)
-        {
-            CheckedPtr renderView = this->renderView();
-            auto state = renderView ? renderView->textAutosizingState() : RenderView::TextAutosizingState::Normal;
-            switch (state) {
-            case RenderView::TextAutosizingState::Normal:
-                applyTextSizingIfNeeded(*layoutRoot.get());
-                break;
-            case RenderView::TextAutosizingState::ResetScheduled: {
-                renderView->resetTextAutosizing();
-                // resetTextAutosizing() restores specified font sizes via setStyle. That
-                // dirties the render tree only if autosized nodes existed; a dirty tree
-                // forces a follow-up layout in this same resize transaction against the
-                // still-stale block widths, which must also skip autosize.
-                bool resetTriggeredFollowUpLayout = m_frameView->needsLayout();
-                renderView->setTextAutosizingState(resetTriggeredFollowUpLayout
-                    ? RenderView::TextAutosizingState::SkipAfterReset
-                    : RenderView::TextAutosizingState::Normal);
-                break;
-            }
-            case RenderView::TextAutosizingState::SkipAfterReset:
-                renderView->setTextAutosizingState(RenderView::TextAutosizingState::Normal);
-                break;
-            }
-        }
-#endif
-        layoutRoot->absoluteQuads(layoutAreas);
-
-        clearSubtreeLayoutRoot();
-        ASSERT(m_percentHeightIgnoreList.isEmptyIgnoringNullReferences());
-
-#if !LOG_DISABLED && ENABLE(TREE_DEBUGGING)
-        auto layoutLogEnabled = [] {
-            return LogLayout.state == WTFLogChannelState::On;
-        };
-        if (layoutLogEnabled())
-            showRenderTree(renderView());
-#endif
-    }
-    {
-        SetForScope layoutPhase(m_layoutPhase, LayoutPhase::InViewSizeAdjust);
-        ScriptDisallowedScope::InMainThread scriptDisallowedScope;
-        if (is<RenderView>(layoutRoot) && !renderView()->printing()) {
-            // This is to protect m_needsFullRepaint's value when layout() is getting re-entered through adjustViewSize().
-            SetForScope needsFullRepaint(m_needsFullRepaint);
-            protect(view())->host().adjustViewSize();
-            // FIXME: Firing media query callbacks synchronously on nested frames could produced a detached FrameView here by
-            // navigating away from the current document (see webkit.org/b/173329).
-            if (view().hasOneRef())
-                return;
-        }
-    }
-    {
-        SetForScope layoutPhase(m_layoutPhase, LayoutPhase::InPostLayout);
-        if (m_needsFullRepaint)
-            renderView()->repaintRootContents();
-        ASSERT(!layoutRoot->needsLayout());
-        protect(view())->host().didLayout(layoutRoot, canDeferUpdateLayerPositions);
-        runOrScheduleAsynchronousTasks(canDeferUpdateLayerPositions);
-    }
-    view().host().didLayoutRenderTree();
+    if (auto* layoutClient = view().layoutStageClientIfAvailable())
+        return layoutClient->performLayout(*this, canDeferUpdateLayerPositions);
+    // The layout service is attached with the first renderer of the document: without one there is no render
+    // tree to lay out (canPerformLayout() is false and the driver would have returned at once). With a render
+    // tree a missing service is a capability failure, never a silent skip.
+    RELEASE_ASSERT_WITH_MESSAGE(!canPerformLayout(), "LocalFrameViewBase layout capability is unavailable");
+    LOG(Layout, "  is not allowed, bailing");
 }
 
 void LocalFrameViewLayoutContext::runOrScheduleAsynchronousTasks(bool canDeferUpdateLayerPositions)
@@ -437,7 +248,9 @@ bool LocalFrameViewLayoutContext::updateCompositingLayersAfterStyleChange()
 
     m_lastRepaintRectEnvironment = WTF::move(repaintRectEnvironment);
 
-    return view->compositor().didRecalcStyleWithNoPendingLayout();
+    // Without a paint service there is no compositor whose layers could have changed.
+    auto* paintState = view->paintStateIfAvailable();
+    return paintState && paintState->didRecalcStyleWithNoPendingLayout();
 }
 
 void LocalFrameViewLayoutContext::markForUpdateLayerPositionsAfterSVGTransformChange()
@@ -525,7 +338,7 @@ void LocalFrameViewLayoutContext::flushPendingSVGTransformAttributeUpdatesIfNeed
         CheckedPtr renderer = weakRenderer.get();
         if (!renderer || renderer->renderTreeBeingDestroyed())
             continue;
-        if (renderer->hasLayer() || is<RenderSVGText>(*renderer) || renderer->needsLayout())
+        if (renderer->hasLayer() || renderer->isRenderSVGText() || renderer->needsLayout())
             continue;
         CheckedPtr svgRenderer = dynamicDowncast<RenderSVGModelObject>(*renderer);
         CheckedPtr svgParent = dynamicDowncast<RenderLayerModelObject>(renderer->parent());
@@ -558,7 +371,7 @@ void LocalFrameViewLayoutContext::flushPendingSVGTransformAttributeUpdatesIfNeed
         // Layered and text renderers repaint themselves, non-layered ones defer to Pass 3.
         // updateTransformAndRepaintForSVGAfterAttributeChange also invalidates the moved renderer's
         // ancestor bounding-box and visual-overflow caches, which fold in this descendant's transform.
-        auto repaintMode = (renderer->hasLayer() || is<RenderSVGText>(*renderer))
+        auto repaintMode = (renderer->hasLayer() || renderer->isRenderSVGText())
             ? RenderLayerModelObject::SVGAttributeChangeRepaintMode::Issue
             : RenderLayerModelObject::SVGAttributeChangeRepaintMode::Defer;
         renderer->updateTransformAndRepaintForSVGAfterAttributeChange(repaintMode);
@@ -640,7 +453,9 @@ void LocalFrameViewLayoutContext::updateCompositingLayersAfterLayout()
     if (!renderView)
         return;
 
-    renderView->compositor().updateCompositingLayers(CompositingUpdateType::AfterLayout);
+    // Without a paint service there are no compositing layers to update.
+    if (auto* paintState = renderView->paintStateIfAvailable())
+        paintState->updateCompositingLayersAfterLayout();
     m_updateCompositingLayersIsPending = false;
 }
 
@@ -850,32 +665,6 @@ bool LocalFrameViewLayoutContext::canPerformLayout() const
     return true;
 }
 
-#if ENABLE(TEXT_AUTOSIZING)
-void LocalFrameViewLayoutContext::applyTextSizingIfNeeded(RenderElement& layoutRoot)
-{
-    ASSERT(document());
-    if (protect(document())->quirks().shouldIgnoreTextAutoSizing())
-        return;
-    Ref settings = layoutRoot.settings();
-    bool idempotentMode = settings->textAutosizingUsesIdempotentMode();
-    if (!settings->textAutosizingEnabled() || idempotentMode || renderView()->printing())
-        return;
-    auto minimumZoomFontSize = settings->minimumZoomFontSize();
-    if (!idempotentMode && !minimumZoomFontSize)
-        return;
-    auto textAutosizingWidth = layoutRoot.page().textAutosizingWidth();
-    if (auto overrideWidth = settings->textAutosizingWindowSizeOverrideWidth())
-        textAutosizingWidth = overrideWidth;
-    if (!idempotentMode && !textAutosizingWidth)
-        return;
-    layoutRoot.adjustComputedFontSizesOnBlocks(minimumZoomFontSize, textAutosizingWidth);
-    if (!layoutRoot.needsLayout())
-        return;
-    LOG(TextAutosizing, "Text Autosizing: minimumZoomFontSize=%.2f textAutosizingWidth=%.2f", minimumZoomFontSize, textAutosizingWidth);
-    layoutRoot.layout();
-}
-#endif
-
 void LocalFrameViewLayoutContext::updateStyleForLayout()
 {
     ScriptDisallowedScope::InMainThread scriptDisallowedScope;
@@ -1018,30 +807,17 @@ bool LocalFrameViewLayoutContext::DetachedRendererList::append(RenderPtr<RenderO
     return true;
 }
 
-LocalFrameViewLayoutContext::DetachedInlineContentList::~DetachedInlineContentList() = default;
-
-void LocalFrameViewLayoutContext::DetachedInlineContentList::append(std::unique_ptr<LayoutIntegration::InlineContent>&& content)
-{
-    static constexpr unsigned maximumNumberOfDeferredInlineContent = 5000;
-    if (m_inlineContent.size() == maximumNumberOfDeferredInlineContent)
-        clear();
-
-    m_inlineContent.append(WTF::move(content));
-}
-
-void LocalFrameViewLayoutContext::DetachedInlineContentList::clear()
-{
-    m_inlineContent.clear();
-}
-
 void LocalFrameViewLayoutContext::detachInlineContent(std::unique_ptr<LayoutIntegration::InlineContent>&& content) const
 {
-    m_detachedInlineContent.append(WTF::move(content));
+    if (!m_detachedInlineContent)
+        m_detachedInlineContent = view().layoutStageClient().createDetachedInlineContentStore();
+    m_detachedInlineContent->append(WTF::move(content));
 }
 
 void LocalFrameViewLayoutContext::deleteDetachedInlineContentNow() const
 {
-    m_detachedInlineContent.clear();
+    if (m_detachedInlineContent)
+        m_detachedInlineContent->clear();
 }
 
 void LocalFrameViewLayoutContext::setBoxNeedsTransformUpdateAfterContainerLayout(RenderBox& box, RenderBlock& container)
