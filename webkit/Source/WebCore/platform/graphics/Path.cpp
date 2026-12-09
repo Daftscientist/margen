@@ -95,18 +95,18 @@ PathImpl& Path::setImpl(Ref<PathImpl>&& impl)
 PathImpl& Path::ensurePlatformPathImpl()
 {
     if (auto* segment = asSingle()) {
-        auto platform = paintBackend().createPlatformPathImpl();
+        auto platform = createBackendPathImpl();
         platform->addSegment(*segment);
         return setImpl(WTF::move(platform));
     }
 
     if (RefPtr impl = asImpl()) {
         if (const auto* stream = dynamicDowncast<PathStream>(*impl))
-            return setImpl(paintBackend().createPlatformPathImpl(*stream));
+            return setImpl(createBackendPathImpl(*stream));
         return *impl.unsafeGet();
     }
     // Generally platform path is never empty. This should only be called during Path::add() on an empty path.
-    return setImpl(paintBackend().createPlatformPathImpl());
+    return setImpl(createBackendPathImpl());
 }
 
 PathImpl& Path::platformPathImpl() const

@@ -127,10 +127,10 @@ std::unique_ptr<FilterEffectApplier> FilterEffect::createApplier(const Filter& f
 {
     // G3 Z2 (G6 P9, S8): the per-effect choice of applier is made by the backend (FilterEffectApplierFactory.cpp), unchanged.
     if (filter.filterRenderingModes().contains(FilterRenderingMode::Accelerated))
-        return paintBackend().createFilterEffectApplier(*this, FilterRenderingMode::Accelerated);
+        return createBackendFilterEffectApplier(*this, FilterRenderingMode::Accelerated);
 
     ASSERT(filter.filterRenderingModes() == FilterRenderingMode::Software);
-    return paintBackend().createFilterEffectApplier(*this, FilterRenderingMode::Software);
+    return createBackendFilterEffectApplier(*this, FilterRenderingMode::Software);
 }
 
 void FilterEffect::transformInputsColorSpace(std::span<const Ref<FilterImage>> inputs) const

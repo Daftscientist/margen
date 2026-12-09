@@ -253,19 +253,19 @@ void PathStream::addPath(const PathImpl& other, const AffineTransform& transform
 
 bool PathStream::contains(const FloatPoint& point, WindRule rule) const
 {
-    Ref platform = paintBackend().createPlatformPathImpl(*this);
+    Ref platform = createBackendPathImpl(*this);
     return !platform->isPathStream() && platform->contains(point, rule);
 }
 
 bool PathStream::strokeContains(const FloatPoint& point, NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const
 {
-    Ref platform = paintBackend().createPlatformPathImpl(*this);
+    Ref platform = createBackendPathImpl(*this);
     return !platform->isPathStream() && platform->strokeContains(point, strokeStyleApplier);
 }
 
 FloatRect PathStream::strokeBoundingRect(NOESCAPE const Function<void(GraphicsContext&)>& strokeStyleApplier) const
 {
-    Ref platform = paintBackend().createPlatformPathImpl(*this);
+    Ref platform = createBackendPathImpl(*this);
     return platform->isPathStream() ? boundingRect() : platform->strokeBoundingRect(strokeStyleApplier);
 }
 

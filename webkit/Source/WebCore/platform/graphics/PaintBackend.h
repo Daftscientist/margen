@@ -47,6 +47,15 @@ public:
     virtual Ref<GraphicsLayer> createGraphicsLayer(GraphicsLayerType, GraphicsLayerClient&) = 0;
     virtual Ref<ControlFactory> createControlFactory() = 0;
 };
+// G3 Z2 (L2): paths and filter effect appliers for a consumer that has no rasteriser (the isolated crates' tests, a tool that builds paths). With a backend installed they are
+// its; without one, a path is a PathStream (geometry only: the platform queries answer from the stream or false, exactly what the null backend answers) and a filter
+// effect has no applier. They never abort, unlike paintBackend(), which Path and FilterEffect therefore do not call: a crate that links them runs without installing a
+// backend, and linking them drags no GraphicsContext, ImageBuffer or Skia in (the null backend's implementation does).
+WEBCORE_EXPORT Ref<PathImpl> createBackendPathImpl();
+WEBCORE_EXPORT Ref<PathImpl> createBackendPathImpl(const PathStream&);
+WEBCORE_EXPORT std::unique_ptr<FilterEffectApplier> createBackendFilterEffectApplier(const FilterEffect&, FilterRenderingMode);
+// Plumbing checks only: removes the installed backend (the check puts it back with installPaintBackend()) so the no-rasteriser paths above can be run in the integrated engine.
+WEBCORE_EXPORT std::unique_ptr<PaintBackend> uninstallPaintBackendForTesting();
 // Neutral, no-copy serialization with the legacy clone/memoryCost/restore semantics.
 WEBCORE_EXPORT std::unique_ptr<SerializedImageBuffer> serializeImageBufferWithoutCopy(ImageBuffer&);
 // Process-lifetime ownership. Reinstallation is permitted only for the same object.

@@ -3,6 +3,8 @@
 
 #include "config.h"
 #include "PaintBackend.h"
+#include "FilterEffectApplier.h"
+#include "PathStream.h"
 #include <wtf/NeverDestroyed.h>
 namespace WebCore {
 static std::unique_ptr<PaintBackend>& installedBackend()
@@ -21,6 +23,28 @@ void installPaintBackend(std::unique_ptr<PaintBackend>&& backend)
     }
     installed = WTF::move(backend);
 }
+Ref<PathImpl> createBackendPathImpl()
+{
+    if (auto& backend = installedBackend())
+        return backend->createPlatformPathImpl();
+    return PathStream::create();
+}
+Ref<PathImpl> createBackendPathImpl(const PathStream& stream)
+{
+    if (auto& backend = installedBackend())
+        return backend->createPlatformPathImpl(stream);
+    return stream.copy();
+}
+std::unique_ptr<FilterEffectApplier> createBackendFilterEffectApplier(const FilterEffect& effect, FilterRenderingMode mode)
+{
+    if (auto& backend = installedBackend())
+        return backend->createFilterEffectApplier(effect, mode);
+    return nullptr;
+}
+std::unique_ptr<PaintBackend> uninstallPaintBackendForTesting()
+{
+    return std::exchange(installedBackend(), nullptr);
+}
 PaintBackend& paintBackend()
 {
     if (auto& backend = installedBackend())
@@ -28,7 +52,8 @@ PaintBackend& paintBackend()
     // P0b (G3 Z2): no fallback. PaintBackend.cpp is reached by every caller of paintBackend() (Path, the filter effects); a null backend named
     // here would drag NullPaintBackend, and through its vtable GraphicsContext and ImageBuffer, into the closure of every such caller (a
     // registration from NullPaintBackend.cpp is folded into a constant initialiser when both are in one unified source, with the same
-    // effect). The Skia backend installs itself at startup; a consumer that wants the null backend calls installNullPaintBackend().
+    // effect). The Skia backend installs itself at startup; a consumer that wants the null backend calls installNullPaintBackend(). Path and the filter
+    // effects do not come through here (createBackendPathImpl, createBackendFilterEffectApplier answer without a backend), so a crate that links only those needs none.
     RELEASE_ASSERT_NOT_REACHED();
 }
 }
