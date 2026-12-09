@@ -30,9 +30,7 @@
 #include "HTMLBodyElement.h"
 #include "HTMLFrameOwnerElement.h"
 #include "HTMLHtmlElement.h"
-#include "HTMLImageElement.h"
 #include "HitTestResult.h"
-#include "LegacyRenderSVGRoot.h"
 #include "LocalFrameViewBase.h"
 #include "Logging.h"
 #include "NodeTraversal.h"
@@ -42,23 +40,26 @@
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderGeometryMap.h"
-#include "RenderImage.h"
 #include "RenderIterator.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayoutState.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderMultiColumnSet.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
-#include "RenderQuote.h"
-#include "RenderSVGRoot.h"
-#include "RenderTreeBuilder.h"
 #include "RenderWidget.h"
-#include "SVGElementTypeHelpers.h"
 #include "SVGSVGElement.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleDocumentScope.h"
 #include "TransformState.h"
+#if ENABLE(ACCESSIBILITY_ANIMATION_CONTROL)
+// Only the accessibility animation controls look at image and SVG renderers here.
+#include "HTMLImageElement.h"
+#include "LegacyRenderSVGRoot.h"
+#include "RenderImage.h"
+#include "RenderSVGRoot.h"
+#include "SVGElementTypeHelpers.h"
+#endif
 #include <wtf/SetForScope.h>
 #include <wtf/StackStats.h>
 #include <wtf/TZoneMallocInlines.h>
