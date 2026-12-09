@@ -4,7 +4,12 @@
 #include "ViewTransition.h"
 #include "ConstantPropertyMap.h"
 #include "CSSVariableData.h"
+#include "CSSParserToken.h"
+#include "CSSParserTokenRange.h"
+#include "CSSTokenizer.h"
+#include "CSSUnits.h"
 #include "CaretPositionFromPointOptions.h"
+#include "CommonAtomStrings.h"
 #include "DOMLayerRegistry.h"
 #include "MutableStyleProperties.h"
 
@@ -54,6 +59,102 @@ namespace WebCore {
 // "no style / no renderer / no layout / no parser" result. Operations that take a Style::ComputedStyle are
 // unreachable here: without a style layer no computed style exists.
 namespace {
+
+// The standalone (no style layer) answers of the renderer-independent operations. They are what the integrated engine's
+// operations answer for a document that has no frame view, computed from the cssparse tokens alone.
+
+// IntersectionObserver's rootMargin and scrollMargin: an empty string is zero, one to four absolute lengths or percentages
+// (an absolute length in canonical pixels, a unitless zero), SyntaxError otherwise. The style layer's operation also accepts
+// calc(); a document without a style layer has no calc evaluator.
+ExceptionOr<IntersectionObserverMarginBox> parseStandaloneIntersectionObserverMargin(String& margin, const String& marginName)
+{
+    CSSTokenizer tokenizer(margin);
+    auto tokenRange = tokenizer.tokenRange();
+    tokenRange.consumeWhitespace();
+
+    if (tokenRange.atEnd())
+        return IntersectionObserverMarginBox { IntersectionObserverMarginEdge::Dimension { 0 } };
+
+    auto consumeEdge = [&] -> std::optional<IntersectionObserverMarginEdge> {
+        if (tokenRange.atEnd())
+            return std::nullopt;
+        auto& token = tokenRange.consumeIncludingWhitespace();
+        switch (token.type()) {
+        case PercentageToken:
+            return IntersectionObserverMarginEdge { IntersectionObserverMarginEdge::Percentage { static_cast<float>(token.numericValue()) } };
+        case NumberToken:
+            if (token.numericValue())
+                return std::nullopt;
+            return IntersectionObserverMarginEdge { IntersectionObserverMarginEdge::Dimension { 0 } };
+        case DimensionToken: {
+            if (unitCategory(token.unitType()) != CSSUnitCategory::AbsoluteLength)
+                return std::nullopt;
+            auto scale = conversionToCanonicalUnitsScaleFactor(token.unitType());
+            if (!scale)
+                return std::nullopt;
+            return IntersectionObserverMarginEdge { IntersectionObserverMarginEdge::Dimension { static_cast<float>(token.numericValue() * *scale) } };
+        }
+        default:
+            return std::nullopt;
+        }
+    };
+
+    auto invalidEdge = [&] {
+        return Exception { ExceptionCode::SyntaxError, makeString("Failed to construct 'IntersectionObserver': "_s, marginName, " must be specified as an absolute length or a percentage."_s) };
+    };
+
+    std::array<std::optional<IntersectionObserverMarginEdge>, 4> edges;
+    size_t count = 0;
+    while (!tokenRange.atEnd() && count < 4) {
+        edges[count] = consumeEdge();
+        if (!edges[count])
+            return invalidEdge();
+        ++count;
+    }
+    if (!tokenRange.atEnd())
+        return Exception { ExceptionCode::SyntaxError, makeString("Failed to construct 'IntersectionObserver': Extra text found at the end of "_s, marginName, "."_s) };
+
+    // The shorthand expansion of completeQuad: top, right, bottom, left.
+    switch (count) {
+    case 1:
+        return IntersectionObserverMarginBox { *edges[0], *edges[0], *edges[0], *edges[0] };
+    case 2:
+        return IntersectionObserverMarginBox { *edges[0], *edges[1], *edges[0], *edges[1] };
+    case 3:
+        return IntersectionObserverMarginBox { *edges[0], *edges[1], *edges[2], *edges[1] };
+    default:
+        return IntersectionObserverMarginBox { *edges[0], *edges[1], *edges[2], *edges[3] };
+    }
+}
+
+// MQ::MediaQueryEvaluator::evaluate for a document without a frame view: the media type decides (a negated query that does
+// not match its type is true), a query without a condition is true unless negated, and a condition is unknown, which is false.
+bool evaluateStandaloneMediaQueryList(const AtomString& mediaType, const MQ::MediaQueryList& list)
+{
+    if (list.isEmpty())
+        return true;
+    for (auto& query : list) {
+        bool isNegated = query.prefix && *query.prefix == MQ::Prefix::Not;
+        bool typeMatches = query.mediaType.isEmpty() || query.mediaType == allAtom() || query.mediaType == mediaType;
+        if (!typeMatches) {
+            if (isNegated)
+                return true;
+            continue;
+        }
+        if (!query.condition && !isNegated)
+            return true;
+    }
+    return false;
+}
+
+// DOMMatrixReadOnly's `none` is the identity matrix; every other transform list needs the style layer's transform parser.
+DOMStyleLayer::ParsedTransformList parseStandaloneTransformList(const String& string)
+{
+    DOMStyleLayer::ParsedTransformList result;
+    if (equalLettersIgnoringASCIICase(StringView(string).trim(isASCIIWhitespace<char16_t>), "none"_s))
+        result.status = DOMStyleLayer::ParsedTransformList::Status::None;
+    return result;
+}
 
 class NullTreeScopeStyleSheets final : public TreeScopeStyleSheets, public CanMakeCheckedPtr<NullTreeScopeStyleSheets> {
     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(NullTreeScopeStyleSheets);
@@ -282,11 +383,11 @@ public:
     const ComputedStyleFacts& facts() const final { return m_facts; }
     void destroyComputedStyle(Style::ComputedStyle* style) final { RELEASE_ASSERT(!style); }
     RefPtr<FontSelector> createFontSelector(Document&) final { return nullptr; }
-    bool evaluateMediaQueryList(const Document&, const AtomString&, const MQ::MediaQueryList&) final { return true; } // an empty media query list is `all`
+    bool evaluateMediaQueryList(const Document&, const AtomString& mediaType, const MQ::MediaQueryList& list) final { return evaluateStandaloneMediaQueryList(mediaType, list); }
     OptionSet<MQ::MediaQueryDynamicDependency> mediaQueryDynamicDependencies(const Document&, const AtomString&, const MQ::MediaQueryList&) final { return { }; }
     SizesAttributeResult parseSizesAttribute(const Document&, const String&) final { return { }; }
-    ParsedTransformList parseTransformListToMatrix(Document&, const String&) final { return { }; }
-    ExceptionOr<IntersectionObserverMarginBox> parseIntersectionObserverMargin(String&, const String&) final { return IntersectionObserverMarginBox { IntersectionObserverMarginEdge::Dimension { 0 } }; }
+    ParsedTransformList parseTransformListToMatrix(Document&, const String& string) final { return parseStandaloneTransformList(string); }
+    ExceptionOr<IntersectionObserverMarginBox> parseIntersectionObserverMargin(String& margin, const String& marginName) final { return parseStandaloneIntersectionObserverMargin(margin, marginName); }
     Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return Color::black; }
     RefPtr<CSSValue> computedPropertyValue(const ComputedStyleTarget&, CSSPropertyID, ComputedStyleLayout, ComputedStyleValueType) final { return nullptr; }
     String computedPropertyValueSerialization(const ComputedStyleTarget&, CSSPropertyID, const CSS::SerializationContext&, ComputedStyleLayout, ComputedStyleValueType) final { return emptyString(); }
@@ -686,6 +787,11 @@ DOMStyleLayer& DOMLayerRegistry::style()
 {
     if (registeredStyleLayer)
         return *registeredStyleLayer;
+    return nullDOMStyleLayer();
+}
+
+DOMStyleLayer& nullDOMStyleLayer()
+{
     static NeverDestroyed<NullDOMStyleLayer> nullLayer;
     return nullLayer.get();
 }

@@ -159,4 +159,9 @@ public:
     virtual std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) = 0;
 };
 
+// The style layer of a document without a style layer (what DOMLayerRegistry::style() answers while none is registered):
+// defined in DOMLayerRegistry.cpp. Its renderer-independent operations (margins, `none` transforms, media types) answer as the
+// integrated engine does for a document without a frame view; the plumbing check runs them in an engine that has the real layer.
+DOMStyleLayer& nullDOMStyleLayer();
+
 } // namespace WebCore

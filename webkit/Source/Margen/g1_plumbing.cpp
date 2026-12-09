@@ -10,7 +10,10 @@
 #include "ResizeObservation.h"
 #include "ResizeObserverBoxOptions.h"
 #include "StyleZoomPrimitivesInlines.h"
+#include "DOMMatrix.h"
+#include "DOMStyleLayer.h"
 #include "IntersectionObserver.h"
+#include "Settings.h"
 #include "IntersectionObserverCallback.h"
 #include "IntersectionObserverEntry.h"
 #include "DocumentMarkers.h"
@@ -3636,10 +3639,147 @@ static void checkClosingLayer(Margen::Engine& engine)
     std::puts("G3 Z plumbing PASS: child-change invalidation, tree scope sheets, widget scope, use retargeting and rebuild, animation resolver, media query/sizes/transform operations, image attach");
 }
 
+
+// G3 Z (PR #56 review M2): the checks that run BEFORE any Page exists. A document created before the first Page (the
+// embedding host's standalone-document entry, or a DOM-only harness inside the full engine) must see the real DOM layers: the
+// registry answers with the registered style and render layers, so IntersectionObserver margins are validated and kept,
+// DOMMatrix parses `none` and absolute transforms, and media queries are answered by media type. The same operations are run
+// against the standalone (null) style layer, the registration set of a build without upper layers, and must agree with the real
+// layer wherever the standalone contract can: margins, `none`, media types. A registry that is not installed before the first
+// Page, or a null layer that answers a constant, fails here.
+static String marginBoxString(const WebCore::IntersectionObserverMarginBox& box)
+{
+    using namespace WebCore;
+    StringBuilder builder;
+    for (auto side : allBoxSides) {
+        auto& edge = box.at(side);
+        if (auto percentage = edge.tryPercentage())
+            builder.append(percentage->value, "%"_s, side != BoxSide::Left ? " "_s : ""_s);
+        else
+            builder.append(edge.tryDimension()->resolveZoom(Style::ZoomFactor::none()), "px"_s, side != BoxSide::Left ? " "_s : ""_s);
+    }
+    return builder.toString();
+}
+
+static void checkLayersBeforeAnyPage()
+{
+    using namespace WebCore;
+    CHECK(DocumentServicesProvider::nonUtilityPageCount() == 0);
+    bool pageExists = false;
+    Page::forEachPage([&](Page&) { pageExists = true; });
+    CHECK(!pageExists);
+
+    // The registry serves the registered layers, not the null ones.
+    auto& nullStyle = nullDOMStyleLayer();
+    CHECK(&DOMLayerRegistry::style() != &nullStyle);
+    CHECK(&DOMLayerRegistry::render().editingLayout() != &nullEditingLayoutQueries());
+
+    Ref settings = Settings::create(nullptr);
+    Ref document = Document::create(settings.get(), URL { "http://app.test/before-any-page"_s });
+    CHECK(!document->page());
+
+    auto parseMargin = [](DOMStyleLayer& layer, const char* text) -> std::optional<String> {
+        String margin = String::fromUTF8(text);
+        auto result = layer.parseIntersectionObserverMargin(margin, "rootMargin"_s);
+        if (result.hasException())
+            return std::nullopt;
+        return marginBoxString(result.returnValue());
+    };
+    auto& real = DOMLayerRegistry::style();
+
+    // Margins: valid input keeps its values (through the IntersectionObserver constructor, the real caller, and the layers).
+    {
+        Ref callback = D2IntersectionCallback::create(document);
+        IntersectionObserver::Init init { Ref<Document>(document), "10px"_s, "5%"_s, 0.0 };
+        auto observerResult = IntersectionObserver::create(document, WTF::move(callback), WTF::move(init));
+        CHECK(!observerResult.hasException());
+        Ref observer = observerResult.releaseReturnValue();
+        CHECK(observer->rootMargin() == "10px 10px 10px 10px"_s);
+        CHECK(observer->scrollMargin() == "5% 5% 5% 5%"_s);
+
+        Ref invalidCallback = D2IntersectionCallback::create(document);
+        IntersectionObserver::Init invalid { Ref<Document>(document), "banana"_s, "0px"_s, 0.0 };
+        auto invalidResult = IntersectionObserver::create(document, WTF::move(invalidCallback), WTF::move(invalid));
+        CHECK(invalidResult.hasException() && invalidResult.exception().code() == ExceptionCode::SyntaxError);
+        Ref invalidScrollCallback = D2IntersectionCallback::create(document);
+        IntersectionObserver::Init invalidScroll { Ref<Document>(document), "0px"_s, "10"_s, 0.0 };
+        auto invalidScrollResult = IntersectionObserver::create(document, WTF::move(invalidScrollCallback), WTF::move(invalidScroll));
+        CHECK(invalidScrollResult.hasException() && invalidScrollResult.exception().code() == ExceptionCode::SyntaxError);
+    }
+    struct MarginCase { const char* text; const char* expected; }; // expected null: SyntaxError
+    static constexpr MarginCase marginCases[] = {
+        { "", "0px 0px 0px 0px" }, { "   ", "0px 0px 0px 0px" }, { "10px", "10px 10px 10px 10px" },
+        { "10px 20px", "10px 20px 10px 20px" }, { "1px 2px 3px", "1px 2px 3px 2px" }, { "1px 2px 3px 4px", "1px 2px 3px 4px" },
+        { "5%", "5% 5% 5% 5%" }, { "0", "0px 0px 0px 0px" }, { "0 10%", "0px 10% 0px 10%" }, { " 7px  8% ", "7px 8% 7px 8%" },
+        { "1in", "96px 96px 96px 96px" }, { "1pc 1pt", "16px 1.3333334px 16px 1.3333334px" },
+        { "10", nullptr }, { "1em", nullptr }, { "banana", nullptr }, { "1px 2px 3px 4px 5px", nullptr }, { "10px,", nullptr },
+        { "10px 20", nullptr }, { "5deg", nullptr }, { "-", nullptr },
+    };
+    for (auto& marginCase : marginCases) {
+        auto realResult = parseMargin(real, marginCase.text);
+        auto standalone = parseMargin(nullStyle, marginCase.text);
+        if (!marginCase.expected) {
+            CHECK(!realResult);
+            CHECK(!standalone);
+            continue;
+        }
+        CHECK(realResult && *realResult == String::fromUTF8(marginCase.expected));
+        CHECK(standalone && *standalone == *realResult);
+    }
+
+    // Transforms: `none` is the identity, an absolute list parses, an unparsable one is a SyntaxError, all before any Page.
+    {
+        Ref matrix = DOMMatrix::create(TransformationMatrix { }, DOMMatrixReadOnly::Is2D::Yes);
+        CHECK(!matrix->setMatrixValue(document, "translate(10px, 20px)"_s).hasException());
+        CHECK(matrix->transformationMatrix().e() == 10 && matrix->transformationMatrix().f() == 20);
+        CHECK(!matrix->setMatrixValue(document, "none"_s).hasException());
+        CHECK(matrix->isIdentity());
+        CHECK(!matrix->setMatrixValue(document, " NONE "_s).hasException());
+        CHECK(matrix->isIdentity());
+        auto rotated = matrix->setMatrixValue(document, "rotateX(10deg)"_s);
+        CHECK(!rotated.hasException() && !matrix->is2D());
+        CHECK(matrix->setMatrixValue(document, "banana"_s).hasException());
+        CHECK(matrix->setMatrixValue(document, "translate(50%, 0)"_s).hasException());
+    }
+    {
+        using Status = DOMStyleLayer::ParsedTransformList::Status;
+        for (auto* layer : { &real, &nullStyle }) {
+            CHECK(layer->parseTransformListToMatrix(document, "none"_s).status == Status::None);
+            CHECK(layer->parseTransformListToMatrix(document, "  none "_s).status == Status::None);
+            CHECK(layer->parseTransformListToMatrix(document, "NoNe"_s).status == Status::None);
+            CHECK(layer->parseTransformListToMatrix(document, "banana"_s).status == Status::SyntaxError);
+            CHECK(layer->parseTransformListToMatrix(document, "none none"_s).status == Status::SyntaxError);
+        }
+        // The real layer parses the absolute list; the standalone layer has no transform parser and reports a SyntaxError.
+        CHECK(real.parseTransformListToMatrix(document, "translate(10px, 20px)"_s).status == Status::Matrix);
+        CHECK(nullStyle.parseTransformListToMatrix(document, "translate(10px, 20px)"_s).status == Status::SyntaxError);
+    }
+
+    // Media queries: answered by media type before any Page, not true for every list.
+    {
+        struct MediaCase { const char* text; bool screen; bool print; };
+        static constexpr MediaCase mediaCases[] = {
+            { "", true, true }, { "all", true, true }, { "screen", true, false }, { "print", false, true },
+            { "not print", true, false }, { "not screen", false, true }, { "only screen", true, false },
+            { "print, screen", true, true }, { "print, braille", false, true }, { "screen and (min-width: 1px)", false, false },
+            { "not screen and (min-width: 1px)", false, true },
+        };
+        for (auto& mediaCase : mediaCases) {
+            auto queries = MQ::MediaQueryParser::parse(String::fromUTF8(mediaCase.text), document->cssParserContext());
+            CHECK(real.evaluateMediaQueryList(document, screenAtom(), queries) == mediaCase.screen);
+            CHECK(real.evaluateMediaQueryList(document, printAtom(), queries) == mediaCase.print);
+            CHECK(nullStyle.evaluateMediaQueryList(document, screenAtom(), queries) == mediaCase.screen);
+            CHECK(nullStyle.evaluateMediaQueryList(document, printAtom(), queries) == mediaCase.print);
+        }
+    }
+    std::puts("G3 Z plumbing PASS (before any Page): registered layers, margins, none/absolute transforms, media types; standalone layer parity");
+}
+
 int main()
 {
     auto engine = Margen::Engine::create();
     CHECK(engine);
+    checkLayersBeforeAnyPage();
     checkStyleLayer(*engine);
     checkNodeLayer(*engine);
     checkD3Layers(*engine);
