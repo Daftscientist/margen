@@ -282,7 +282,9 @@
 #include "FETile.h"
 #include "FETurbulence.h"
 #include "HitTestRequest.h"
+#include "GraphicsContext.h"
 #include "HitTestRequestStyle.h"
+#include "InlineRunAndOffset.h"
 #include "PaintBackend.h"
 #include "Path.h"
 #include "PathSkia.h"
@@ -4452,8 +4454,8 @@ static void checkZ2Layer(Margen::Engine& engine)
     CHECK(downstream(start) == editingLayer.downstream(start, CannotCrossEditingBoundary) && upstream(start) == editingLayer.upstream(start, CannotCrossEditingBoundary));
     CHECK(downstream(middle, CanCrossEditingBoundary) == editingLayer.downstream(middle, CanCrossEditingBoundary) && isCandidate(start) == editingLayer.isCandidate(start, AllowUserSelectNone::No));
     CHECK(downstream(start).containerNode() == &helloText && upstream(middle).containerNode() == &helloText);
-    CHECK(hasRenderedNonAnonymousDescendantsWithHeight(downcast<RenderElement>(*element("p1").renderer())));
-    CHECK(!hasRenderedNonAnonymousDescendantsWithHeight(downcast<RenderElement>(*element("empty").renderer())));
+    CHECK(hasRenderedNonAnonymousDescendantsWithHeight(*element("p1").renderer()));
+    CHECK(!hasRenderedNonAnonymousDescendantsWithHeight(*element("empty").renderer()));
     // What is not rendered is not a candidate and has no box.
     Position hiddenPosition { &firstText(element("hidden")), 0 };
     CHECK(!element("hidden").renderer() && !isCandidate(hiddenPosition) && !rendererAndOffset(hiddenPosition).first);
@@ -4472,7 +4474,10 @@ static void checkZ2Layer(Margen::Engine& engine)
     CHECK(VisibleSelection { start } == caret);
     VisibleSelection range { startVisible, middleVisible };
     CHECK(range.isRange() && range.start() == startVisible.deepEquivalent() && range.end() == middleVisible.deepEquivalent());
-    CHECK(visibleStartOf(range).affinity() == Affinity::Downstream && visibleEndOf(range).affinity() == Affinity::Upstream);
+    // A range's ends are built with downstream / upstream affinity; VisiblePosition keeps upstream only where the position is at a line wrap,
+    // so on one line both ends are downstream and equal to the positions built that way directly.
+    CHECK(visibleStartOf(range) == VisiblePosition(range.start(), Affinity::Downstream) && visibleEndOf(range) == VisiblePosition(range.end(), Affinity::Upstream));
+    CHECK(visibleStartOf(range).affinity() == Affinity::Downstream);
     CHECK(visibleBaseOf(range) == startVisible && visibleExtentOf(range) == middleVisible);
     auto visibleRange = visiblePositionRange(range);
     CHECK(visibleRange.start == visibleStartOf(range) && visibleRange.end == visibleEndOf(range) && !visibleRange.isNull());
@@ -4502,7 +4507,7 @@ static void checkZ2Layer(Margen::Engine& engine)
         rect.addRect(FloatRect { 10, 10, 20, 20 });
         CHECK(rect.contains(FloatPoint { 15, 15 }) && !rect.contains(FloatPoint { 5, 5 }) && !rect.contains(FloatPoint { 35, 15 }));
         CHECK(rect.boundingRect() == FloatRect(10, 10, 20, 20));
-        auto thick = [](GraphicsContext& context) { context.setStrokeThickness(4); };
+        const Function<void(GraphicsContext&)> thick = [](GraphicsContext& context) { context.setStrokeThickness(4); };
         CHECK(rect.strokeContains(FloatPoint { 10, 20 }, thick) && !rect.strokeContains(FloatPoint { 20, 20 }, thick) && !rect.strokeContains(FloatPoint { 5, 5 }, thick));
         CHECK(rect.strokeBoundingRect(thick).contains(rect.boundingRect()) && rect.strokeBoundingRect(thick).width() > rect.boundingRect().width());
         auto* skia = skiaPlatformPath(rect);
@@ -4526,9 +4531,10 @@ static void checkZ2Layer(Margen::Engine& engine)
         segments.append(PathSegment { PathLineTo { FloatPoint { 0, 20 } } });
         segments.append(PathSegment { PathCloseSubpath { } });
         Path stream { WTF::move(segments) };
-        CHECK(stream.asImpl() && stream.asImpl()->isPathStream());
+        const Path& constStream = stream;
+        CHECK(constStream.asImpl() && constStream.asImpl()->isPathStream());
         CHECK(stream.contains(FloatPoint { 10, 10 }) && !stream.contains(FloatPoint { 30, 10 }));
-        CHECK(stream.asImpl() && !stream.asImpl()->isPathStream());
+        CHECK(constStream.asImpl() && !constStream.asImpl()->isPathStream());
         CHECK(stream.boundingRect() == FloatRect(0, 0, 20, 20));
     }
 
