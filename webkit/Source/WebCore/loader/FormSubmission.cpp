@@ -88,52 +88,6 @@ static void appendMailtoPostFormDataToURL(URL& url, const FormData& data, const 
         url.setQuery(makeString(query, '&', body));
 }
 
-ASCIILiteral FormSubmissionAttributes::methodString(Method method)
-{
-    if (method == Method::Dialog)
-        return "dialog"_s;
-    if (method == Method::Post)
-        return "post"_s;
-    return "get"_s;
-}
-
-void FormSubmissionAttributes::parseAction(const String& action)
-{
-    // FIXME: Can we parse into a URL? Then we also don't need to trim anymore.
-    m_action = action.trim(isASCIIWhitespace);
-}
-
-String FormSubmissionAttributes::parseEncodingType(const String& type)
-{
-    if (equalLettersIgnoringASCIICase(type, "multipart/form-data"_s))
-        return "multipart/form-data"_s;
-    if (equalLettersIgnoringASCIICase(type, "text/plain"_s))
-        return textPlainContentTypeAtom();
-    return "application/x-www-form-urlencoded"_s;
-}
-
-void FormSubmissionAttributes::updateEncodingType(const String& type)
-{
-    m_encodingType = parseEncodingType(type);
-    m_isMultiPartForm = (m_encodingType == "multipart/form-data"_s);
-}
-
-FormSubmissionMethod FormSubmissionAttributes::parseMethodType(const String& type)
-{
-    if (equalLettersIgnoringASCIICase(type, "dialog"_s))
-        return FormSubmission::Method::Dialog;
-
-    if (equalLettersIgnoringASCIICase(type, "post"_s))
-        return FormSubmission::Method::Post;
-
-    return FormSubmission::Method::Get;
-}
-
-void FormSubmissionAttributes::updateMethodType(const String& type)
-{
-    m_method = parseMethodType(type);
-}
-
 inline FormSubmission::FormSubmission(Method method, const String& returnValue, const URL& action, const AtomString& target, const String& contentType, LockHistory lockHistory, Event* event)
     : m_method(method)
     , m_action(action)

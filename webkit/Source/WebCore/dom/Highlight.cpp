@@ -24,7 +24,7 @@
  */
 
 #include "config.h"
-#include "Highlight.h"
+#include <WebCore/Highlight.h>
 
 #include "NodeTraversal.h"
 #include "Range.h"

@@ -20,8 +20,6 @@ public:
     ~RenderDocumentExtension() override;
     bool hasRenderView() const final { return !!renderView; }
     static RenderDocumentExtension& ensure(Document&);
-    std::unique_ptr<ContentVisibilityDocumentState> contentVisibilityDocumentState;
-    RefPtr<ViewTransition> activeViewTransition;
     std::unique_ptr<ViewTransitionParams> inboundViewTransitionParams;
     RenderPtr<RenderView> renderView;
     std::unique_ptr<Style::Update> pendingRenderTreeUpdate;

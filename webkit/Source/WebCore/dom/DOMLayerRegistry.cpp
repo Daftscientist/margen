@@ -427,6 +427,7 @@ public:
     std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) final { return std::nullopt; }
     FontSelector* fontSelector(Document&, bool) final { return nullptr; }
     bool hasWebFontFaces(const Document&) const final { return false; }
+    CSSFontSelector* cssFontSelector(Document&) final { return nullptr; }
     void clearFonts(Document&) final { }
     const Style::ComputedStyle& initialStyle(const Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
     void invalidateCachedInitialStyle(Document&) final { }

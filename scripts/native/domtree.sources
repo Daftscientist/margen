@@ -96,6 +96,8 @@ Source/WebCore/dom/FragmentDirectiveParser.cpp
 Source/WebCore/dom/FragmentDirectiveRangeFinder.cpp
 Source/WebCore/dom/FragmentDirectiveUtilities.cpp
 Source/WebCore/dom/HashChangeEvent.cpp
+Source/WebCore/dom/Highlight.cpp
+Source/WebCore/dom/HighlightRegistry.cpp
 Source/WebCore/dom/IdTargetObserver.cpp
 Source/WebCore/dom/IdTargetObserverRegistry.cpp
 Source/WebCore/dom/ImageLoader.cpp
@@ -379,6 +381,7 @@ Source/WebCore/html/EnterKeyHint.cpp
 Source/WebCore/html/FallbackPopupMenu.cpp
 Source/WebCore/html/FileInputType.cpp
 Source/WebCore/html/FormAssociatedElement.cpp
+Source/WebCore/html/FormSubmissionAttributes.cpp
 Source/WebCore/html/FormControlTheme.cpp
 Source/WebCore/html/FormController.cpp
 Source/WebCore/html/FormListedElement.cpp

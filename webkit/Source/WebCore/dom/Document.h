@@ -2183,6 +2183,11 @@ private:
     WeakHashSet<NodeIterator> m_nodeIterators;
     HashSet<SingleThreadWeakRef<Range>> m_ranges;
 
+    // Dom-owned: the state of two document-level features whose driving logic lives above dom (view transitions, content-visibility).
+    // Both are dom classes, so their dom accessors (activeViewTransition(), isObservingContentVisibilityTargets(), ...) read these directly.
+    // Declared before m_extensions so they are destroyed after the render extension, as when the extension held them.
+    std::unique_ptr<ContentVisibilityDocumentState> m_contentVisibilityDocumentState;
+    RefPtr<ViewTransition> m_activeViewTransition;
     std::array<std::unique_ptr<DocumentExtension>, 4> m_extensions;
     const std::unique_ptr<ExtensionStyleSheets> m_extensionStyleSheets;
     RefPtr<StyleSheetList> m_styleSheetList;

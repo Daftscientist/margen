@@ -35,6 +35,7 @@ public:
     void destroyComputedStyle(Style::ComputedStyle*) final;
     RefPtr<FontSelector> createFontSelector(Document&) final;
     FontSelector* fontSelector(Document&, bool) final;
+    CSSFontSelector* cssFontSelector(Document&) final;
     bool hasWebFontFaces(const Document&) const final;
     void clearFonts(Document&) final;
     const Style::ComputedStyle& initialStyle(const Document&) final;

@@ -317,6 +317,8 @@ dom/GetHTMLOptions.h
 dom/HTMLParserScriptingFlagPolicy.h
 dom/HashChangeEvent.cpp
 dom/HashChangeEvent.h
+dom/Highlight.cpp
+dom/HighlightRegistry.cpp
 dom/HitTestRequest.h
 dom/HitTestSource.h
 dom/IdTargetObserver.cpp
@@ -1100,6 +1102,7 @@ html/FormController.h
 html/FormListedElement.cpp
 html/FormListedElement.h
 html/FormSubmissionAttributes.h
+html/FormSubmissionAttributes.cpp
 html/GenericCachedHTMLCollection.cpp
 html/GenericCachedHTMLCollection.h
 html/HTMLAllCollection.cpp

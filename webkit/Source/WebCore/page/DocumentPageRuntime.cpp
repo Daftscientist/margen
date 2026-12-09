@@ -1550,8 +1550,7 @@ void Document::updateResizeObservations(Page& page)
     }
 
     auto existingContentVisibilityState = [&]() -> ContentVisibilityDocumentState* {
-        auto* render = static_cast<RenderDocumentExtension*>(extension(DocumentExtensionSlot::Render));
-        return render ? render->contentVisibilityDocumentState.get() : nullptr;
+        return m_contentVisibilityDocumentState.get();
     };
     if (!hasResizeObservers() && !m_resizeObserverForContainIntrinsicSize && !existingContentVisibilityState())
         return;

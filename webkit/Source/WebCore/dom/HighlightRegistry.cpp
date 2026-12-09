@@ -24,7 +24,7 @@
  */
 
 #include "config.h"
-#include "HighlightRegistry.h"
+#include <WebCore/HighlightRegistry.h>
 
 namespace WebCore {
     

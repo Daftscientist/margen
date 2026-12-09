@@ -408,9 +408,9 @@ void MarkupAccumulator::startAppendingNode(const Node& node, Namespaces* namespa
 
             auto* documentRegistry = document.customElementRegistry();
             auto* shadowRegistry = shadowRoot->customElementRegistry();
-            bool documentHasGlobalRegistry = (documentRegistry && !documentRegistry->isScoped()) || document.window();
+            bool documentHasGlobalRegistry = (documentRegistry && !documentRegistry->isScoped()) || document.windowServices();
             bool shadowHasGlobalRegistry = (shadowRegistry && !shadowRegistry->isScoped())
-                || (!shadowRegistry && !shadowRoot->usesNullCustomElementRegistry() && document.window());
+                || (!shadowRegistry && !shadowRoot->usesNullCustomElementRegistry() && document.windowServices());
             return !(documentHasGlobalRegistry && shadowHasGlobalRegistry);
         }();
         if (shouldAppendRegistryAttribute)

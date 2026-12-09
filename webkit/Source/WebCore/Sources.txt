@@ -23,8 +23,6 @@
 
 Modules/highlight/AppHighlightRangeData.cpp
 Modules/highlight/AppHighlightStorage.cpp @cost:4
-Modules/highlight/Highlight.cpp @cost:4
-Modules/highlight/HighlightRegistry.cpp @cost:3
 accessibility/AXAccessibilityLayer.cpp
 accessibility/AXAttributeCacheScope.cpp
 accessibility/AXComputedObjectAttributeCache.cpp
@@ -595,6 +593,8 @@ dom/FragmentDirectiveParser.cpp
 dom/FragmentDirectiveRangeFinder.cpp @header:RenderStyleGetters
 dom/FragmentDirectiveUtilities.cpp @header:RenderStyleGetters
 dom/HashChangeEvent.cpp
+dom/Highlight.cpp @cost:4
+dom/HighlightRegistry.cpp @cost:3
 dom/IdTargetObserver.cpp
 dom/IdTargetObserverRegistry.cpp
 dom/ImageLoader.cpp
@@ -773,6 +773,7 @@ html/EnterKeyHint.cpp
 html/FallbackPopupMenu.cpp
 html/FileInputType.cpp
 html/FormAssociatedElement.cpp
+html/FormSubmissionAttributes.cpp
 html/FormControlTheme.cpp
 html/FormController.cpp
 html/FormListedElement.cpp

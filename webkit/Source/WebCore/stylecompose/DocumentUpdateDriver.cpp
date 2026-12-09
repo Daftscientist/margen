@@ -1708,59 +1708,16 @@ void Document::dispatchPageswapEvent(CanTriggerCrossDocumentViewTransition canTr
 
 ContentVisibilityDocumentState& Document::contentVisibilityDocumentState()
 {
-    if (!RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState)
-        RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState = makeUnique<ContentVisibilityDocumentState>();
-    return *RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState;
-}
-
-bool Document::isObservingContentVisibilityTargets() const
-{
-    auto* extension = static_cast<RenderDocumentExtension*>(this->extension(DocumentExtensionSlot::Render));
-    if (!extension)
-        return false;
-
-    return extension->contentVisibilityDocumentState && extension->contentVisibilityDocumentState->hasObservationTargets();
-}
-
-DidUpdateAnyContentRelevancy Document::updateRelevancyOfContentVisibilityElements(UpdateLayoutIfContentVisibilityChanged updateLayout)
-{
-    if (m_contentRelevancyUpdate.isEmpty() || !isObservingContentVisibilityTargets())
-        return DidUpdateAnyContentRelevancy::No;
-    const DidUpdateAnyContentRelevancy result = RenderDocumentExtension::ensure(*this).contentVisibilityDocumentState->updateRelevancyOfContentVisibilityElements(m_contentRelevancyUpdate);
-    if (result == DidUpdateAnyContentRelevancy::Yes && updateLayout == UpdateLayoutIfContentVisibilityChanged::Yes)
-        updateLayoutIgnorePendingStylesheets();
-
-    m_contentRelevancyUpdate = { };
-    return result;
-}
-
-void Document::updateContentRelevancyForScrollIfNeeded(const Element& scrollAnchor)
-{
-    auto* extension = static_cast<RenderDocumentExtension*>(this->extension(DocumentExtensionSlot::Render));
-    if (!extension)
-        return ;
-
-    if (!extension->contentVisibilityDocumentState)
-        return;
-    return extension->contentVisibilityDocumentState->updateContentRelevancyForScrollIfNeeded(scrollAnchor);
-}
-
-ViewTransition* Document::activeViewTransition() const
-{
-    auto* extension = static_cast<RenderDocumentExtension*>(this->extension(DocumentExtensionSlot::Render));
-    if (!extension)
-        return nullptr;
-
-    return extension->activeViewTransition.get();
+    // The state is dom-owned (m_contentVisibilityDocumentState); the first use still creates the render extension, as before.
+    RenderDocumentExtension::ensure(*this);
+    if (!m_contentVisibilityDocumentState)
+        m_contentVisibilityDocumentState = makeUnique<ContentVisibilityDocumentState>();
+    return *m_contentVisibilityDocumentState;
 }
 
 bool Document::activeViewTransitionCapturedDocumentElement() const
 {
-    auto* extension = static_cast<RenderDocumentExtension*>(this->extension(DocumentExtensionSlot::Render));
-    if (!extension)
-        return false;
-
-    if (RefPtr activeViewTransition = extension->activeViewTransition)
+    if (RefPtr activeViewTransition = m_activeViewTransition)
         return activeViewTransition->documentElementIsCaptured();
     return false;
 }
@@ -1775,17 +1732,17 @@ void Document::setActiveViewTransition(RefPtr<ViewTransition>&& viewTransition)
     }
 
     clearRenderingIsSuppressedForViewTransition();
-    bool hadViewTransition = !!RenderDocumentExtension::ensure(*this).activeViewTransition;
-    RenderDocumentExtension::ensure(*this).activeViewTransition = WTF::move(viewTransition);
-    bool hasViewTransition = !!RenderDocumentExtension::ensure(*this).activeViewTransition;
+    RenderDocumentExtension::ensure(*this); // the first transition creates the render extension, as before
+    bool hadViewTransition = !!m_activeViewTransition;
+    m_activeViewTransition = WTF::move(viewTransition);
+    bool hasViewTransition = !!m_activeViewTransition;
     if (hadViewTransition != hasViewTransition)
         DOMLayerRegistry::style().updateDriver(*this).viewTransitionStateChanged(hasViewTransition);
 }
 
 void Document::performPendingViewTransitions()
 {
-    auto* extension = static_cast<RenderDocumentExtension*>(this->extension(DocumentExtensionSlot::Render));
-    RefPtr<ViewTransition> activeTransition = extension ? extension->activeViewTransition : nullptr;
+    RefPtr<ViewTransition> activeTransition = m_activeViewTransition;
 
     if (!activeTransition) {
         if (renderingIsSuppressedForViewTransition()) {

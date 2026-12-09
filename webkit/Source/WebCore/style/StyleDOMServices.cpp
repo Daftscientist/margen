@@ -607,6 +607,11 @@ Color StyleDOMServices::systemColorFromKeyword(CSSValueID keyword, OptionSet<Sty
 } // namespace WebCore
 
 namespace WebCore {
+CSSFontSelector* StyleDOMServices::cssFontSelector(Document& document)
+{
+    return downcast<CSSFontSelector>(fontSelector(document, true));
+}
+
 FontSelector* StyleDOMServices::fontSelector(Document& document, bool ensure)
 {
     auto* extension = static_cast<StyleDocumentExtension*>(document.extension(DocumentExtensionSlot::Style));
@@ -710,13 +715,6 @@ const CSSCounterStyleRegistry& Document::counterStyleRegistry() const
 CSSCounterStyleRegistry& Document::counterStyleRegistry()
 {
     return Style::documentScope(*this).counterStyleRegistry();
-}
-}
-
-namespace WebCore {
-CSSFontSelector* Document::cssFontSelector()
-{
-    return downcast<CSSFontSelector>(fontSelector());
 }
 }
 
