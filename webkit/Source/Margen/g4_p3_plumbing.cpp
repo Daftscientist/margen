@@ -163,7 +163,7 @@ static void checkDependencyPolicy(Document& document, Element& container, Elemen
 static void checkDetachedServices(Document& source)
 {
     Ref document = source.implementation().createHTMLDocument("detached"_s);
-    CHECK(!renderViewOf(*document));
+    CHECK(!renderViewOf(document.get()));
     // A document without render state has no live services bound: its scope answers with the lower detached ones.
     auto& services = Style::documentStyleServices(document);
     CHECK(!services.hasRenderView());
@@ -192,7 +192,7 @@ static void checkDetachedServices(Document& source)
     Style::StyleRootStyleChanges changes;
     changes.initialContainingBlockUpdate = Style::ComputedStyle::createPtr();
     services.publishRootStyleChanges(changes);
-    CHECK(!renderViewOf(*document));
+    CHECK(!renderViewOf(document.get()));
     std::puts("G4 P3 detached default: GREEN (resolve, first/last child, viewport, absent root actions)");
 }
 

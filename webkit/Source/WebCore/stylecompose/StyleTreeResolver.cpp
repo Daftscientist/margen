@@ -123,7 +123,7 @@ TreeResolver::Scope::Scope(Document& document, Update& update, const StyleResolu
 }
 
 TreeResolver::Scope::Scope(ShadowRoot& shadowRoot, Scope& enclosingScope)
-    : resolver(Style::documentScope(shadowRoot).resolver())
+    : resolver(shadowRoot.styleScope().resolver())
     , shadowRoot(&shadowRoot)
     , enclosingScope(&enclosingScope)
 {
