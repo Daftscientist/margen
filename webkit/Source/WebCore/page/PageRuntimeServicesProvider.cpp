@@ -83,6 +83,10 @@ void PageRuntimeServicesProvider::registerOnce()
         Image::setSVGImageCreator([](ImageObserver* observer) -> RefPtr<Image> {
             return SVGImage::create(observer);
         });
+        // G2 L: the resource family creates the per-client container cache of an SVG image through this factory.
+        SVGImageCacheHandle::setFactory([](Image& image) -> std::unique_ptr<SVGImageCacheHandle> {
+            return SVGImage::createImageCache(image);
+        });
         DocumentServicesProvider::registerProvider(provider.get());
     });
 }
