@@ -12,7 +12,11 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 crate="$1"; forbidden="$2"; shift 2
 deps=("$@")
 
-tmp="/tmp/margen-isolation-src"   # stable path so cargo can reuse its fingerprints
+# Stable per-worktree paths (so cargo can reuse its fingerprints, and concurrent worktrees never share a source copy or a target directory:
+# a shared target held another worktree's test binary, which the forbidden-symbol scan then counted as this crate's). ISOLATION_SRC and
+# ISOLATION_TARGET override them.
+wt="$(basename "$PWD")"
+tmp="${ISOLATION_SRC:-/tmp/margen-isolation-src-$wt}"
 rm -rf "$tmp"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/crates" "$tmp/.cargo"
@@ -29,7 +33,7 @@ cp Cargo.lock "$tmp/" 2>/dev/null || true
 
 echo "== isolated build in $tmp (crates: $(ls "$tmp/crates" | tr '\n' ' '))"
 test ! -e "$tmp/webkit" && echo "no webkit/ tree present"
-target="/tmp/margen-isolation-target"
+target="${ISOLATION_TARGET:-/tmp/margen-isolation-target-$wt}"
 ( cd "$tmp" && CARGO_TARGET_DIR="$target" cargo test --release -p "$crate" -j "${JOBS:-3}" 2>&1 | grep -E "^error|test result|FAILED|Finished" )
 
 # test binaries: older cargo layout (release/deps) or the newer per-package layout (release/build/<pkg>/<hash>/out)

@@ -228,6 +228,7 @@ def main():
     ap.add_argument('--forbid-dirs', default='', help='additional forbidden group_of() directories, comma separated; also enables seam mode')
     ap.add_argument('--group-override', action='append', default=[], metavar='REGEX=DIR', help='attribute matching symbols before directory inference (repeatable, first match wins)')
     ap.add_argument('--breakdown', type=int, default=0, metavar='N', help='boundary mode: also print the N largest source directories and the N largest symbols of the closure above the boundary')
+    ap.add_argument('--composition', action='store_true', help='boundary mode: also print how the closure above the boundary splits into the support layer (WTF, PAL, bmalloc, simdutf), the generated name tables and the rest (informational, never a pass criterion)')
     ap.add_argument('--find', action='store_true', help='only list global symbols matching the roots')
     ap.add_argument('--stop', help='seam mode: regex of boundary symbols (a lower crate). They are not traversed; edges into them are '
                     'reported as boundary cuts and not counted as seams')
@@ -412,6 +413,29 @@ def main():
                     stack.append(t)
             above = int(sum(int(node_size[n]) for n in seen3))
             print('%d boundary cuts; closure above the boundary with no seam cut: %d sections, %.2f MB' % (len(boundary_cuts), len(seen3), above / 1e6))
+            if a.composition:
+                support_dirs = {'WTF/wtf', 'WTF', 'bmalloc', 'std', 'WebCore/PAL'}
+                support_obj = re.compile(r'^(bmalloc|tagged_bmalloc|jit_|pas_|SIMDUTF|WTFConfig|libpas)')
+                names_rx = re.compile(r'(?:^|[ (<:])(?:NodeName|TagName|AttributeName|Namespace|HTMLNames|SVGNames|XLinkNames|XMLNames|XMLNSNames|MathMLNames|QualifiedName|findNoNamespaceNodeName|findHTMLNodeName|findSVGNodeName|findMathMLNodeName)\b')
+                for label, members in (('above the boundary with no seam cut', seen3), ('with every seam cut', seen2)):
+                    sup = nam = rest = 0
+                    for n in members:
+                        d = allnames.get(n)
+                        size = int(node_size[n])
+                        if d is None:
+                            if support_obj.match(os.path.basename(str(g['paths'][int(node_obj[n])]))):
+                                sup += size
+                            else:
+                                rest += size
+                            continue
+                        grp = group_of(d, idx_global)
+                        if grp in support_dirs or grp.startswith('?:simdutf'):
+                            sup += size
+                        elif grp == 'WebCore/platform/names' or names_rx.search(d):
+                            nam += size
+                        else:
+                            rest += size
+                    print('composition of the closure %s: support layer %.2f MB, name tables %.2f MB, rest %.2f MB' % (label, sup / 1e6, nam / 1e6, rest / 1e6))
             if a.breakdown:
                 for label, members in (('above the boundary with no seam cut', seen3), ('with every seam cut', seen2)):
                     by_dir, by_cls, big, by_obj = collections.Counter(), collections.Counter(), [], collections.Counter()
