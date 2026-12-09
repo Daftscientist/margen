@@ -31,6 +31,10 @@
 #include <wtf/RefCounted.h>
 #include <cstdio>
 #include <cstdlib>
+#include <signal.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <vector>
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #x); std::exit(1); } } while (false)
 using namespace WebCore;
@@ -560,6 +564,25 @@ public:
 private:
     FakeBoxLog& m_log;
 };
+// Runs the body in a forked child and reports whether it stopped with a crash signal (the explicit capability
+// assertions). A timeout (SIGALRM) or a normal exit is not a crash.
+template<typename Body> static bool crashesWhen(Body&& body)
+{
+    std::fflush(nullptr);
+    pid_t child = fork();
+    CHECK(child >= 0);
+    if (!child) {
+        rlimit noCore { 0, 0 };
+        setrlimit(RLIMIT_CORE, &noCore);
+        alarm(60);
+        body();
+        _exit(0);
+    }
+    int status = 0;
+    CHECK(waitpid(child, &status, 0) == child);
+    return WIFSIGNALED(status) && WTERMSIG(status) != SIGALRM;
+}
+
 static void checkRenderBoxStages(Margen::Engine& engine)
 {
     const char* url = "http://app.test/g5-b1";
@@ -697,8 +720,11 @@ static void checkRenderBoxStages(Margen::Engine& engine)
             CHECK(log.clipHits == 1);
             CHECK(fake->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
             CHECK(log.layoutDetaches == 4);
-            box->removeFloatingOrOutOfFlowChildFromBlockLists(); // No layout service: no float lists to maintain.
-            box->updateFloatPainterAfterSelfPaintingLayerChange();
+            CHECK(fake->wasDetached(RenderStageKind::Layout));
+            // The float and out-of-flow lists are layout state that this renderer may still be in; with the layout service
+            // detached nothing can maintain them, so the entries stop instead of silently leaving a dangling list entry.
+            CHECK(crashesWhen([&] { box->removeFloatingOrOutOfFlowChildFromBlockLists(); }));
+            CHECK(crashesWhen([&] { box->updateFloatPainterAfterSelfPaintingLayerChange(); }));
             CHECK(log.floats == 2);
             CHECK(fi->shouldInvalidateContentWidths() == false); // No layout service: nothing is stretched, and the fake is not asked again.
             CHECK(log.stretch == 1);
@@ -725,6 +751,25 @@ static void checkRenderBoxStages(Margen::Engine& engine)
         LayoutPoint rootOffsetAfter { };
         CHECK(cp->hitTestClipPath(HitTestLocation { LayoutPoint(40, 25) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) }, rootOffsetAfter) == false); // The integrated paint family answers again.
         CHECK(log.clipHits == 1);
+    }
+
+    // 3. A context that never had a layout service has no float or out-of-flow lists: the same entries answer with
+    //    nothing to do (no crash, and no layout family is asked), unlike the detached case above.
+    {
+        auto* fl = viewBoxRenderer(*document, "fl");
+        auto* services = renderStageServices(*document); CHECK(services);
+        services->detachRenderer(*fl);
+        auto paintOnly = RenderStageServices::create();
+        CHECK(paintOnly->installPaint(adoptRef(*new ProbePaint)) == RenderStageStatus::Ok);
+        {
+            RenderStageRendererBinding binding(paintOnly, *fl);
+            CHECK(!paintOnly->wasDetached(RenderStageKind::Layout));
+            fl->removeFloatingOrOutOfFlowChildFromBlockLists();
+            fl->updateFloatPainterAfterSelfPaintingLayerChange();
+            CHECK(!crashesWhen([&] { fl->removeFloatingOrOutOfFlowChildFromBlockLists(); }));
+            CHECK(!crashesWhen([&] { fl->updateFloatPainterAfterSelfPaintingLayerChange(); }));
+        }
+        CHECK(services->attachRenderer(*fl) == RenderStageStatus::Ok);
     }
     page->layout();
     document = nullptr;

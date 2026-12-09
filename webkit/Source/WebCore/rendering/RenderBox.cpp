@@ -249,18 +249,33 @@ LayoutUnit RenderBox::offsetFromLogicalTopOfFirstPage() const
     return boxLayoutClient().offsetFromLogicalTopOfFirstPage(*this);
 }
 
-// Float and out-of-flow lists exist only where a layout service has run; without one there is nothing to remove.
+// The float and out-of-flow lists of the containing blocks are layout state: they exist only where a layout service
+// has run. A context that never had a layout service has no such lists, so there is nothing to maintain and the
+// request has a truthful empty answer. A context whose layout service was detached while the tree lives can still
+// hold this renderer in those lists, and nothing is left that can update them: the original code always removed the
+// renderer, so skipping it here would leave a dangling list entry. That is a lifetime violation (a layout service
+// must outlive the renderers it laid out; integrated contexts shut down only when their last renderer detaches), and
+// it stops instead of silently leaving the entry. A renderer that left its context (shutdown unbinds it) cannot be
+// told apart from one that never had one; that happens only while the tree itself is being destroyed.
+static void assertNoDetachedLayoutService(const RenderBox& box)
+{
+    auto* services = renderStageServices(box);
+    RELEASE_ASSERT_WITH_MESSAGE(!services || !services->wasDetached(RenderStageKind::Layout), "RenderBox float and out-of-flow lists need the layout service that was detached");
+}
+
 void RenderBox::removeFloatingOrOutOfFlowChildFromBlockLists()
 {
     if (auto* layoutClient = boxLayoutClientIfAvailable())
-        layoutClient->removeFloatingOrOutOfFlowChildFromBlockLists(*this);
+        return layoutClient->removeFloatingOrOutOfFlowChildFromBlockLists(*this);
+    assertNoDetachedLayoutService(*this);
 }
 
-// The float lists exist only where a layout service has run; RenderLayer calls this when a layer stops self-painting.
+// The float lists are layout state, as above; RenderLayer calls this when a layer stops self-painting.
 void RenderBox::updateFloatPainterAfterSelfPaintingLayerChange()
 {
     if (auto* layoutClient = boxLayoutClientIfAvailable())
-        layoutClient->updateFloatPainterAfterSelfPaintingLayerChange(*this);
+        return layoutClient->updateFloatPainterAfterSelfPaintingLayerChange(*this);
+    assertNoDetachedLayoutService(*this);
 }
 
 void RenderBox::paintBoxDecorations(PaintInfo& paintInfo, const LayoutPoint& paintOffset)
