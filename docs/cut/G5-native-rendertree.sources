@@ -61,6 +61,8 @@ rendering/LayerOverlapMap.cpp
 rendering/LayerOverlapMap.h
 rendering/LayoutDisallowedScope.cpp
 rendering/LayoutDisallowedScope.h
+rendering/LayoutRepainter.cpp
+rendering/LayoutRepainter.h
 rendering/LayoutType.h
 rendering/LegacyInlineBox.cpp
 rendering/LegacyInlineBox.h

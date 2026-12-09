@@ -4,8 +4,8 @@ v	rendering/FrameView.h	rendertree	.*	view interface and frame-view geometry ove
 v	rendering/FrameViewHost.h	rendertree	.*	view interface and frame-view geometry over the ScrollView base; no layout or paint execution
 v	rendering/LayoutDisallowedScope.cpp	rendertree	.*	process-wide layout-allowed guard read by dom/style/page; no layout execution
 v	rendering/LayoutDisallowedScope.h	rendertree	.*	process-wide layout-allowed guard read by dom/style/page; no layout execution
-v	rendering/LayoutRepainter.cpp	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
-v	rendering/LayoutRepainter.h	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
+v	rendering/LayoutRepainter.cpp	rendertree	.*	repaint-after-layout damage bookkeeping over published geometry (D3: damage stays low); used by layout bodies, executes no layout
+v	rendering/LayoutRepainter.h	rendertree	.*	repaint-after-layout damage bookkeeping over published geometry (D3: damage stays low); used by layout bodies, executes no layout
 v	rendering/LayoutScope.cpp	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
 v	rendering/LayoutScope.h	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
 v	rendering/RelayoutScopeForScrollbarChange.cpp	boxlayout	.*	RAII of the layout algorithms (every user is a Render* layout body); one-way boxlayout -> rendertree
