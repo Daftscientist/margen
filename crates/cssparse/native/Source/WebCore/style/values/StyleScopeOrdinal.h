@@ -28,7 +28,6 @@
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
-namespace Style {
 
 // This is used to identify style scopes that can affect an element.
 // Scopes are in tree-of-trees order. Styles from earlier scopes win over later ones (modulo !important).
@@ -59,5 +58,9 @@ inline TextStream& operator<<(TextStream& ts, const ScopeOrdinal scopeOrdinal)
     return ts;
 }
 
+// Transitional (D15): the style layer spelled it Style::ScopeOrdinal.
+namespace Style {
+using ::WebCore::ScopeOrdinal;
 }
+
 }

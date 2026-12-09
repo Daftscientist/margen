@@ -76,6 +76,10 @@ template<CSS::Numeric CSSType> struct UnevaluatedCalculation : UnevaluatedCalcul
     static constexpr auto range = CSS::range;
     static constexpr auto category = CSS::category;
 
+    // The range is passed to the out-of-line evaluation by value through a constant expression, so a caller of evaluate()
+    // never references the static member `range` as an object (it would be emitted as a weak data symbol in every user TU).
+    static consteval WebCore::CSS::Range rangeValue() { return range; }
+
     explicit UnevaluatedCalculation(Calculation::Value& calculationValue)
         : UnevaluatedCalculationBase(calculationValue)
     {
@@ -103,12 +107,12 @@ template<CSS::Numeric CSSType> struct UnevaluatedCalculation : UnevaluatedCalcul
 
     double evaluate(double percentageBasis, const ZoomFactor& zoom) const
     {
-        return UnevaluatedCalculationBase::evaluateBase(range, percentageBasis, zoom);
+        return UnevaluatedCalculationBase::evaluateBase(rangeValue(), percentageBasis, zoom);
     }
 
     double evaluate(double percentageBasis, const ZoomNeeded& zoomNeeded) const
     {
-        return UnevaluatedCalculationBase::evaluateBase(range, percentageBasis, zoomNeeded);
+        return UnevaluatedCalculationBase::evaluateBase(rangeValue(), percentageBasis, zoomNeeded);
     }
 };
 
