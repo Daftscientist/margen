@@ -30,6 +30,7 @@
 #include "FilterResults.h"
 #include "ImageBuffer.h"
 #include "Logging.h"
+#include "PaintBackend.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
@@ -124,11 +125,12 @@ FloatRect FilterEffect::calculateImageRect(const Filter& filter, std::span<const
 
 std::unique_ptr<FilterEffectApplier> FilterEffect::createApplier(const Filter& filter) const
 {
+    // G3 Z2 (G6 P9, S8): the per-effect choice of applier is made by the backend (FilterEffectApplierFactory.cpp), unchanged.
     if (filter.filterRenderingModes().contains(FilterRenderingMode::Accelerated))
-        return createAcceleratedApplier();
+        return paintBackend().createFilterEffectApplier(*this, FilterRenderingMode::Accelerated);
 
     ASSERT(filter.filterRenderingModes() == FilterRenderingMode::Software);
-    return createSoftwareApplier();
+    return paintBackend().createFilterEffectApplier(*this, FilterRenderingMode::Software);
 }
 
 void FilterEffect::transformInputsColorSpace(std::span<const Ref<FilterImage>> inputs) const

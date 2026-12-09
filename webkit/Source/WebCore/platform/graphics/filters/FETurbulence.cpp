@@ -26,13 +26,8 @@
 #include "config.h"
 #include "FETurbulence.h"
 
-#include "FETurbulenceSoftwareApplier.h"
 #include "Filter.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FETurbulenceCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -123,20 +118,6 @@ OptionSet<FilterRenderingMode> FETurbulence::supportedFilterRenderingModes(Optio
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FETurbulence::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FETurbulenceCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FETurbulence::createSoftwareApplier() const
-{
-    return FilterEffectApplier::create<FETurbulenceSoftwareApplier>(*this);
 }
 
 static TextStream& operator<<(TextStream& ts, TurbulenceType type)

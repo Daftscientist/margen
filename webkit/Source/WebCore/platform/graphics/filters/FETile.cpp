@@ -22,13 +22,8 @@
 #include "config.h"
 #include "FETile.h"
 
-#include "FETileSoftwareApplier.h"
 #include "Filter.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FETileCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -59,20 +54,6 @@ OptionSet<FilterRenderingMode> FETile::supportedFilterRenderingModes(OptionSet<F
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FETile::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FETileCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FETile::createSoftwareApplier() const
-{
-    return FilterEffectApplier::create<FETileSoftwareApplier>(*this);
 }
 
 TextStream& FETile::externalRepresentation(TextStream& ts, FilterRepresentation representation) const

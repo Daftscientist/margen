@@ -14,6 +14,7 @@
 #include "ImageBuffer.h"
 #include "ImageBufferDisplayListBackend.h"
 #include "ImageBufferSkiaUnacceleratedBackend.h"
+#include "FilterEffectApplierFactory.h"
 #include "PathSkia.h"
 #include "PathStream.h"
 #include "PreparedGlyphRun.h"
@@ -102,10 +103,7 @@ Ref<PathImpl> SkiaPaintBackend::createPlatformPathImpl(const PathStream& stream)
 void SkiaPaintBackend::fillGradient(Gradient& gradient, GraphicsContext& context, const FloatRect& rect) { gradient.fill(context, rect); }
 std::unique_ptr<FilterEffectApplier> SkiaPaintBackend::createFilterEffectApplier(const FilterEffect& effect, FilterRenderingMode mode)
 {
-    if (mode == FilterRenderingMode::Accelerated)
-        return effect.createAcceleratedApplier();
-    ASSERT(mode == FilterRenderingMode::Software);
-    return effect.createSoftwareApplier();
+    return WebCore::createFilterEffectApplier(effect, mode);
 }
 Ref<PreparedGlyphRun> SkiaPaintBackend::prepareGlyphRun(const PaintFont& font, std::span<const GlyphBufferGlyph> glyphs, std::span<const GlyphBufferAdvance> advances, FontSmoothingMode smoothing)
 {

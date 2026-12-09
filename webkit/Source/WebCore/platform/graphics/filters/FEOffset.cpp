@@ -26,12 +26,7 @@
 #include "FEOffset.h"
 
 #include "Filter.h"
-#include "FEOffsetSoftwareApplier.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEOffsetCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -106,20 +101,6 @@ OptionSet<FilterRenderingMode> FEOffset::supportedFilterRenderingModes(OptionSet
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEOffset::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEOffsetCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEOffset::createSoftwareApplier() const
-{
-    return FilterEffectApplier::create<FEOffsetSoftwareApplier>(*this);
 }
 
 TextStream& FEOffset::externalRepresentation(TextStream& ts, FilterRepresentation representation) const

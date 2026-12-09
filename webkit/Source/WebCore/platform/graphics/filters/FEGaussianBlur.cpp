@@ -26,19 +26,10 @@
 #include "config.h"
 #include "FEGaussianBlur.h"
 
-#include "FEGaussianBlurSoftwareApplier.h"
 #include "Filter.h"
 #include "GraphicsContext.h"
 #include <numbers>
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEGaussianBlurCoreImageApplier.h"
-#endif
-
-#if USE(SKIA)
-#include "FEGaussianBlurSkiaApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -180,26 +171,6 @@ OptionSet<FilterRenderingMode> FEGaussianBlur::supportedFilterRenderingModes(Opt
         modes.add(FilterRenderingMode::GraphicsContext);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEGaussianBlur::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEGaussianBlurCoreImageApplier>(*this);
-#elif USE(SKIA)
-    return FilterEffectApplier::create<FEGaussianBlurSkiaApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEGaussianBlur::createSoftwareApplier() const
-{
-#if USE(SKIA)
-    if (m_edgeMode == EdgeModeType::None)
-        return FilterEffectApplier::create<FEGaussianBlurSkiaApplier>(*this);
-#endif
-    return FilterEffectApplier::create<FEGaussianBlurSoftwareApplier>(*this);
 }
 
 std::optional<GraphicsStyle> FEGaussianBlur::createGraphicsStyle(GraphicsContext&, const Filter& filter) const

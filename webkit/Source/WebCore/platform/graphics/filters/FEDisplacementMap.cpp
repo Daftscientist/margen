@@ -25,13 +25,8 @@
 #include "config.h"
 #include "FEDisplacementMap.h"
 
-#include "FEDisplacementMapSoftwareApplier.h"
 #include "Filter.h"
 #include <wtf/text/TextStream.h>
-
-#if USE(CORE_IMAGE)
-#include "FEDisplacementMapCoreImageApplier.h"
-#endif
 
 namespace WebCore {
 
@@ -117,20 +112,6 @@ OptionSet<FilterRenderingMode> FEDisplacementMap::supportedFilterRenderingModes(
     modes.add(FilterRenderingMode::Accelerated);
 #endif
     return modes & preferredFilterRenderingModes;
-}
-
-std::unique_ptr<FilterEffectApplier> FEDisplacementMap::createAcceleratedApplier() const
-{
-#if USE(CORE_IMAGE)
-    return FilterEffectApplier::create<FEDisplacementMapCoreImageApplier>(*this);
-#else
-    return nullptr;
-#endif
-}
-
-std::unique_ptr<FilterEffectApplier> FEDisplacementMap::createSoftwareApplier() const
-{
-    return FilterEffectApplier::create<FEDisplacementMapSoftwareApplier>(*this);
 }
 
 static TextStream& operator<<(TextStream& ts, const ChannelSelectorType& type)
