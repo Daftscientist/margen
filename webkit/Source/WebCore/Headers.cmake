@@ -1998,6 +1998,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/values/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
     style/values/ScopedName.h
+    style/StyleActionClient.h
     style/StyleAnchorInputs.h
     style/StyleAnimationInputs.h
     style/StyleChange.h
@@ -2014,7 +2015,6 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleImageInputs.h
     style/StyleInterpolationClient.h
     style/StyleInterpolationInputsClient.h
-    style/StyleInvalidationClient.h
     style/StyleNameScope.h
     style/StyleRenderFactsProvider.h
     style/StyleRenderInputs.h
@@ -2439,6 +2439,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     stylecompose/StyleAnimationCoordinator.h
     stylecompose/StylePipeline.h
     stylecompose/StylePipelineUpdate.h
+    stylecompose/StyleResolutionSessionAssembly.h
     stylecompose/StyleResolverInputsAdapter.h
     stylecompose/StyleScopeInvalidationAdapter.h
     stylecompose/StyleTreeResolver.h

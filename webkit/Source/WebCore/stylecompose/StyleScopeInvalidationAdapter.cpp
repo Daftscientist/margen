@@ -15,11 +15,16 @@
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
-#include "StyleDOMServices.h"
+#include "StyleComputedStyle.h"
 #include "StyleDocumentScope.h"
 #include "StyleEnvironment.h"
+#include "StyleQueryFactsAdapter.h"
+#include "StyleResolutionSessionAssembly.h"
+#include "StyleResolverInputsAdapter.h"
 #include "StyleScopeInvalidationServices.h"
+#include "StyleAnchorSessionAdapter.h"
 #include "StyleableInlines.h"
+#include "StyleableRenderAdapter.h"
 #include <limits>
 #include <wtf/NeverDestroyed.h>
 
@@ -41,19 +46,44 @@ StyleAnchorDependencyIdentifier identifierForAnchor(const RenderBoxModelObject& 
     }).iterator->value;
 }
 
-class ScopeInvalidationAdapter final : public StyleScopeInvalidationServices {
+// The live services of one document. Long-lived: owned by the document's style scope, so it refers to the document
+// without keeping it alive. Elements it hands out in the dependency lists are retained from beginGeneration to
+// endGeneration only.
+class LiveDocumentStyleServices final : public StyleScopeInvalidationServices {
 public:
-    explicit ScopeInvalidationAdapter(Document& document)
+    explicit LiveDocumentStyleServices(Document& document)
         : m_document(document)
+        , m_client(document)
     {
     }
 
     bool hasRenderView() const final { return m_document->renderView(); }
 
+    StyleElementRenderFacts elementFacts(const Styleable& styleable, StyleResolutionGeneration) const final { return liveElementFacts(styleable); }
+    ContainerQueryFacts containerFacts(const Element& element, StyleResolutionGeneration) const final { return StyleQueryFactsAdapter::containerFacts(element); }
+    std::unique_ptr<ComputedStyle> copyExistingStyle(const Styleable& styleable, StyleResolutionGeneration) const final
+    {
+        CheckedPtr renderer = StyleableRenderAdapter::renderer(styleable);
+        if (!renderer)
+            return nullptr;
+        return ComputedStyle::clonePtr(renderer->style());
+    }
+    StyleViewportInputs viewportInputs(StyleResolutionGeneration) const final { return liveViewportInputs(m_document); }
+    bool canRender3DTransforms() const final { return StyleQueryFactsAdapter::canRender3DTransforms(m_document); }
+    // Each query builds its own synchronous geometry context, so a second anchor lookup never reuses a rectangle.
+    std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext(StyleResolutionGeneration) const final { return StyleAnchorSessionAdapter::makeLiveContext(); }
+
+    StyleResolutionGeneration beginGeneration() final
+    {
+        m_retainedElements.clear();
+        return ++m_generation;
+    }
+    void endGeneration() final { m_retainedElements.clear(); }
+
     StyleMediaQueryViewportState mediaQueryViewportState() const final
     {
-        // This entry point has the same attached-view precondition as before.
-        return { m_document->frameView()->layoutSize(), m_document->styleEnvironment()->pageZoomFactor(), m_document->printing() };
+        // The same answer the document gave before its render state existed.
+        return environmentMediaQueryViewportState(m_document);
     }
 
     Vector<StyleContainerDependencySnapshot> containerDependencies(StyleResolutionGeneration) const final
@@ -122,35 +152,11 @@ public:
         return result;
     }
 
-    void applyInvalidations(std::span<const StyleInvalidation> invalidations) final
-    {
-        for (auto& invalidation : invalidations) {
-            RefPtr element = invalidation.identity.element;
-            if (element && invalidation.identity.pseudoElementIdentifier)
-                element = element->pseudoElementIfExists(*invalidation.identity.pseudoElementIdentifier);
-            if (!element)
-                continue;
-            if (invalidation.reasons.contains(StyleInvalidationReason::Layout)) {
-                if (auto* renderer = element->renderer())
-                    renderer->setNeedsLayout();
-            }
-            if (invalidation.reasons.contains(StyleInvalidationReason::Style))
-                element->invalidateStyle();
-        }
-    }
-
-    void requestStylePass(OptionSet<StyleInvalidationReason>) final
-    {
-        m_document->scheduleStyleRecalc();
-    }
-
-    void publishRootStyleChanges(const StyleRootStyleChanges& changes) final
-    {
-        if (changes.initialContainingBlockUpdate) {
-            if (auto* view = m_document->renderView())
-                view->setStyle(ComputedStyle::clone(*changes.initialContainingBlockUpdate));
-        }
-    }
+    // The actions are the live client's (the same implementation a resolution session owns).
+    void applyInvalidations(std::span<const StyleInvalidation> invalidations) final { m_client.applyInvalidations(invalidations); }
+    void requestStylePass(OptionSet<StyleInvalidationReason> reasons) final { m_client.requestStylePass(reasons); }
+    void publishRootStyleChanges(const StyleRootStyleChanges& changes) final { m_client.publishRootStyleChanges(changes); }
+    void updateRenderViewFontCascade() final { m_client.updateRenderViewFontCascade(); }
 
     void updateAnchorScrollAdjustments() final
     {
@@ -168,23 +174,27 @@ private:
 
     void retain(Element& element) const { m_retainedElements.append(element); }
 
-    Ref<Document> m_document;
+    CheckedRef<Document> m_document;
+    LiveInvalidationClient m_client;
+    StyleResolutionGeneration m_generation { 0 };
     mutable Vector<Ref<Element>> m_retainedElements;
 };
 
-std::unique_ptr<StyleScopeInvalidationServices> createScopeInvalidationServices(Document& document)
-{
-    return std::make_unique<ScopeInvalidationAdapter>(document);
-}
-
 } // namespace
 
-void initializeScopeInvalidationServices()
+static DocumentServicesDecorator s_decorator;
+
+DocumentServicesDecorator setDocumentServicesDecorator(DocumentServicesDecorator decorator)
 {
-    StyleDOMServices::singleton().setScopeInvalidationServicesFactory(createScopeInvalidationServices);
-    StyleDOMServices::singleton().setAnchorScrollAdjustmentCallback([](Document& document) {
-        ScopeInvalidationAdapter(document).updateAnchorScrollAdjustments();
-    });
+    return std::exchange(s_decorator, decorator);
+}
+
+void bindDocumentStyleServices(Document& document)
+{
+    std::unique_ptr<StyleScopeInvalidationServices> services = std::make_unique<LiveDocumentStyleServices>(document);
+    if (s_decorator)
+        services = s_decorator(WTF::move(services), document);
+    document.styleScope().exchangeServices(WTF::move(services));
 }
 
 } // namespace WebCore::StyleCompose

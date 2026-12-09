@@ -18,6 +18,7 @@
 namespace WebCore {
 struct Styleable;
 namespace Style {
+class AnchorEvaluationContext;
 
 // Invalidation geometry is separate from ContainerQueryFacts: queries consume
 // content-box dimensions, while dependency invalidation compares logical border
@@ -84,7 +85,17 @@ public:
     // A copy of the style currently applied to the element's box (renderer->style()
     // today); nullptr when there is no box. Never forces style or layout.
     virtual std::unique_ptr<ComputedStyle> copyExistingStyle(const Styleable&, StyleResolutionGeneration) const = 0;
-
+    // P11b: the document-wide view facts of a generation (the four viewport sizes, zoom/scale/printing/pagination, the
+    // root writing mode and the initial containing block's box style). hasActiveRenderView mirrors document.renderView().
+    // Borrowed style pointers inside are valid until the next style or layout change, i.e. for the generation.
+    virtual StyleViewportInputs viewportInputs(StyleResolutionGeneration) const = 0;
+    // media transform-3d: whether the view's compositor can render 3D transforms. Asked only when that feature is evaluated
+    // (the compositor is created on first use).
+    virtual bool canRender3DTransforms() const = 0;
+    // The synchronous geometry behind one anchor() / anchor-size() evaluation in a length: a new context for each query, so a
+    // second lookup never reuses a rectangle. The lower evaluator supplies the semantics. Carries the generation of the
+    // pass that asks (0 outside a resolution session).
+    virtual std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext(StyleResolutionGeneration) const = 0;
 };
 
 // Real absence semantics for a document without a render tree (detached documents,
@@ -101,6 +112,10 @@ public:
     Vector<StyleContainerDependencySnapshot> containerDependencies(StyleResolutionGeneration) const final { return { }; }
     Vector<StyleAnchorDependencySnapshot> anchorDependencies(StyleResolutionGeneration) const final { return { }; }
     Vector<StyleElementIdentity> positionTryDependencies(StyleResolutionGeneration) const final { return { }; }
+    StyleViewportInputs viewportInputs(StyleResolutionGeneration) const final { return { }; }
+    bool canRender3DTransforms() const final { return false; }
+    // Defined with the lower anchor evaluator's absent-geometry context (StyleResolutionContexts.cpp).
+    std::unique_ptr<AnchorEvaluationContext> makeAnchorEvaluationContext(StyleResolutionGeneration) const final;
 };
 
 } // namespace Style

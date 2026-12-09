@@ -3,16 +3,27 @@
 
 #pragma once
 
-namespace WebCore::StyleQueryFactsAdapter {
+#include "StyleRenderInputs.h"
 
-// G4 P2 (T-P2-context): the integrated Style::QueryFactsServices. It reads the live box tree and copies out the
-// facts the length-resolution contexts (viewport factors, container units, container-style lookups) and the
-// media/container/if() query evaluators consume: view facts (through Style::ResolverRenderServices, G4 P1),
-// principal-box container facts, renderer styles, the compositor 3D capability and the anchor() / anchor-size()
-// evaluation context. Stateless: every answer is read when it is asked, as the inline reads it replaces did.
-//
-// Explicit and idempotent; called by initializeG4StyleServices(), never from a static initializer. Installing the
-// detached services over a living render tree is a bootstrap error.
-void initializeQueryFactsServices();
+namespace WebCore {
 
-} // namespace WebCore::StyleQueryFactsAdapter
+class Document;
+class Element;
+
+namespace StyleQueryFactsAdapter {
+
+// G4 P2 (T-P2-context), P11b: the live producers of the facts the length-resolution contexts and the media/container/if()
+// query evaluators consume. They read the live box tree and copy the facts out; the document's services
+// (stylecompose/StyleScopeInvalidationAdapter) answer the lower provider's operations with them. Stateless: every answer
+// is read when it is asked, as the inline reads they replace did. There is no installed, process-wide service object.
+
+// The principal-box facts of an element asked as a query container or container-unit candidate. The old size-feature path,
+// split at its early exits: no renderer -> hasRenderer=false; a renderer that is not a box -> no content box; a box -> its
+// content box, parent and containment facts. Nothing here forces layout.
+Style::ContainerQueryFacts containerFacts(const Element&);
+
+// media transform-3d: whether the view's compositor can render 3D transforms (the compositor is created on first use).
+bool canRender3DTransforms(const Document&);
+
+} // namespace StyleQueryFactsAdapter
+} // namespace WebCore

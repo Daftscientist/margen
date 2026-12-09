@@ -51,6 +51,7 @@
 #include "StyleLengthResolution.h"
 #include "StyleResolutionContexts.h"
 #include "StyleScope.h"
+#include "StyleScopeInvalidationServices.h"
 #include <wtf/Scope.h>
 
 namespace WebCore {
@@ -241,7 +242,7 @@ bool SizesAttributeParser::mediaConditionMatches(const MQ::MediaQuery& mediaCond
 std::optional<CSSToLengthConversionData> SizesAttributeParser::conversionData() const
 {
     Ref document = this->document();
-    if (!Style::queryFactsServices().viewportInputs(document).hasActiveRenderView)
+    if (!Style::documentStyleServices(document).viewportInputs(0).hasActiveRenderView)
         return std::nullopt;
 
     // Per https://html.spec.whatwg.org/multipage/images.html#source-size-2:

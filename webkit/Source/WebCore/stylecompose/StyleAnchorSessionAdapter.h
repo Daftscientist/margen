@@ -34,8 +34,9 @@ namespace StyleCompose {
 // absence guards. P11 owns traversal and when to refresh after layout.
 class StyleAnchorSessionAdapter {
 public:
-    static std::optional<double> evaluate(Style::BuilderState&, std::optional<Style::ScopedName>, Style::AnchorPositionEvaluator::Side);
-    static std::optional<double> evaluateSize(Style::BuilderState&, std::optional<Style::ScopedName>, std::optional<Style::AnchorSizeDimension>);
+    // P11b: the geometry context of one synchronous evaluation (the provider's makeAnchorEvaluationContext). Each context
+    // caches the anchor rectangle for the axis-mapped second lookup of its own evaluation only.
+    static std::unique_ptr<Style::AnchorEvaluationContext> makeLiveContext();
     static void updateAnchorPositioningStatesAfterInterleavedLayout(Document&, Style::AnchorPositionedStates&);
     static HashMap<WeakStyleable, size_t> recordLastSuccessfulPositionOptions(const SingleThreadWeakHashSet<const RenderBox>&);
 };

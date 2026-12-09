@@ -89,8 +89,9 @@ RenderTreeUpdater::Parent::Parent(Element& element, const Style::ElementUpdate* 
 {
 }
 
-RenderTreeUpdater::RenderTreeUpdater(Document& document, Style::PostResolutionCallbackDisabler&)
+RenderTreeUpdater::RenderTreeUpdater(Document& document, Style::PostResolutionCallbackDisabler&, Style::StyleInvalidationClient& client)
     : m_document(document)
+    , m_client(client)
     , m_generatedContent(makeUniqueRef<GeneratedContent>(*this))
     , m_viewTransition(makeUniqueRef<ViewTransition>(*this))
     , m_builder(renderView())
@@ -679,7 +680,7 @@ void RenderTreeUpdater::storePreviousRenderer(Node& node)
 
 void RenderTreeUpdater::updateRenderViewStyle()
 {
-    StyleCompose::publishRootStyleChanges(m_document, *m_styleUpdate);
+    StyleCompose::publishRootStyleChanges(m_client, *m_styleUpdate);
 }
 
 static void invalidateRebuildRootIfNeeded(Node& node)

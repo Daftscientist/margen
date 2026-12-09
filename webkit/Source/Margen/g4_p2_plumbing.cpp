@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 //
 // G4 P2 contract checks: the length-resolution contexts (viewport units, container units, renderer styles) and the
-// media / container / if() query evaluations take their render-tree facts from Style::QueryFactsServices, and the
+// media / container / if() query evaluations take their render-tree facts from the document's style services (the resolution session's facts inside tree resolution), and the
 // integrated engine's results are unchanged.
 //
 // Every "switch" check decorates the installed services, feeds the lower code a value the live box tree would never
@@ -10,6 +10,8 @@
 // lower TU that still reads the render tree ignores the decorator and the check fails. The parity checks pin the live
 // answers (the same numbers the old inline reads produced) with no decorator installed.
 #include "config.h"
+#include "g4_services_decorator.h"
+#include "StyleableInlines.h"
 #include "margen/margen.h"
 #include "CSSToLengthConversionData.h"
 #include "ContainerNodeInlines.h"
@@ -95,93 +97,9 @@ int widthOf(Document& document, const char* id) { return box(document, id).borde
 int heightOf(Document& document, const char* id) { return box(document, id).borderBoxRect().height().toInt(); }
 int leftOf(Document& document, const char* id) { return static_cast<int>(box(document, id).localToAbsolute().x()); }
 
-// Decorates the installed services. Counts every call and optionally replaces what the lower code is told.
-class DecoratingServices final : public Style::QueryFactsServices {
-public:
-    explicit DecoratingServices(const Style::QueryFactsServices& inner)
-        : m_inner(inner)
-    {
-    }
-
-    Style::StyleViewportInputs viewportInputs(const Document& document) const final
-    {
-        ++viewportCalls;
-        auto inputs = m_inner.viewportInputs(document);
-        if (editViewport)
-            editViewport(inputs);
-        return inputs;
-    }
-
-    Style::ContainerQueryFacts containerFacts(const Element& element) const final
-    {
-        ++containerCalls;
-        auto facts = m_inner.containerFacts(element);
-        if (editContainer)
-            editContainer(element, facts);
-        return facts;
-    }
-
-    Style::QueryBoxStyles boxStyles(const Element& element) const final
-    {
-        ++boxStylesCalls;
-        auto styles = m_inner.boxStyles(element);
-        if (editBoxStyles)
-            editBoxStyles(element, styles);
-        return styles;
-    }
-
-    bool canRender3DTransforms(const Document& document) const final
-    {
-        ++canRender3DCalls;
-        return can3D ? *can3D : m_inner.canRender3DTransforms(document);
-    }
-
-    std::optional<double> evaluateAnchor(Style::BuilderState& state, std::optional<Style::ScopedName> name, Variant<CSSValueID, double> side) const final
-    {
-        ++anchorCalls;
-        if (anchorResult)
-            return *anchorResult;
-        return m_inner.evaluateAnchor(state, WTF::move(name), WTF::move(side));
-    }
-
-    std::optional<double> evaluateAnchorSize(Style::BuilderState& state, std::optional<Style::ScopedName> name, std::optional<Style::AnchorSizeDimension> dimension) const final
-    {
-        ++anchorSizeCalls;
-        return m_inner.evaluateAnchorSize(state, WTF::move(name), dimension);
-    }
-
-    mutable unsigned viewportCalls { 0 };
-    mutable unsigned containerCalls { 0 };
-    mutable unsigned boxStylesCalls { 0 };
-    mutable unsigned canRender3DCalls { 0 };
-    mutable unsigned anchorCalls { 0 };
-    mutable unsigned anchorSizeCalls { 0 };
-    Function<void(Style::StyleViewportInputs&)> editViewport;
-    Function<void(const Element&, Style::ContainerQueryFacts&)> editContainer;
-    Function<void(const Element&, Style::QueryBoxStyles&)> editBoxStyles;
-    std::optional<bool> can3D;
-    std::optional<double> anchorResult;
-
-private:
-    const Style::QueryFactsServices& m_inner;
-};
-
-// Installs a decorator for the scope of one check and restores the previous services.
-class ScopedDecorator {
-public:
-    ScopedDecorator()
-        : m_decorator(Style::queryFactsServices())
-        , m_previous(Style::setQueryFactsServices(&m_decorator))
-    {
-        CHECK(m_previous); // the engine installed the integrated services, not the detached default
-    }
-    ~ScopedDecorator() { Style::setQueryFactsServices(m_previous); }
-    DecoratingServices& get() { return m_decorator; }
-
-private:
-    DecoratingServices m_decorator;
-    const Style::QueryFactsServices* m_previous;
-};
+// Decorates the style services of the documents the check loads (g4_services_decorator.h). Counts every call and
+// optionally replaces what the lower code is told.
+using G4Test::ScopedDecorator;
 
 bool isId(const Element& element, const char* id)
 {
@@ -214,10 +132,10 @@ void checkLiveFacts(Margen::Engine& engine)
         "<div id=zero style='container-type:size;width:0;height:0'></div>"
         "<div id=zoomed style='container-type:size;width:100px;height:60px;zoom:2'></div></body>");
     auto& document = *loaded.document;
-    auto& services = Style::queryFactsServices();
+    auto& services = Style::documentStyleServices(document);
 
     // The view facts are P1's producer's (one producer), and the page zoom is the one the render view applies.
-    auto viewport = services.viewportInputs(document);
+    auto viewport = services.viewportInputs(0);
     CHECK(viewport.hasActiveRenderView && document.renderView());
     CHECK(viewport.defaultViewportSize && *viewport.defaultViewportSize == document.renderView()->sizeForCSSDefaultViewportUnits());
     CHECK(viewport.smallViewportSize && *viewport.smallViewportSize == document.renderView()->sizeForCSSSmallViewportUnits());
@@ -226,7 +144,7 @@ void checkLiveFacts(Margen::Engine& engine)
 
     // A laid-out box: content box (padding and border excluded), parent, eligible containment, writing mode, zoom.
     auto& sized = box(document, "sized");
-    auto facts = services.containerFacts(*element(document, "sized"));
+    auto facts = services.containerFacts(*element(document, "sized"), 0);
     CHECK(facts.hasRenderer && facts.hasParent && facts.hasEligibleContainmentForSizeQuery);
     CHECK(facts.contentBoxSize && *facts.contentBoxSize == sized.contentBoxSize());
     CHECK(facts.contentBoxSize->width().toInt() == 300 && facts.contentBoxSize->height().toInt() == 200);
@@ -236,37 +154,37 @@ void checkLiveFacts(Margen::Engine& engine)
     CHECK(facts.absoluteZoom == 1);
 
     // A laid-out zero-sized box is a box with a present size of zero, not an absent one.
-    auto zero = services.containerFacts(*element(document, "zero"));
+    auto zero = services.containerFacts(*element(document, "zero"), 0);
     CHECK(zero.hasRenderer && zero.contentBoxSize && zero.contentBoxSize->isZero());
     CHECK(zero.hasEligibleContainmentForSizeQuery);
 
     // An inline box has a renderer but no content box: the size features are Unknown for it.
-    auto inlineFacts = services.containerFacts(*element(document, "inline"));
+    auto inlineFacts = services.containerFacts(*element(document, "inline"), 0);
     CHECK(element(document, "inline")->renderer() && !is<RenderBox>(element(document, "inline")->renderer()));
     CHECK(inlineFacts.hasRenderer && !inlineFacts.contentBoxSize && !inlineFacts.contentBoxLogicalWidth && !inlineFacts.hasParent);
     CHECK(inlineFacts.writingMode);
 
     // No renderer at all (display:none) is a third distinct state.
     CHECK(!element(document, "none")->renderer());
-    auto none = services.containerFacts(*element(document, "none"));
+    auto none = services.containerFacts(*element(document, "none"), 0);
     CHECK(!none.hasRenderer && !none.contentBoxSize && !none.writingMode);
 
     // The zoom of the box's own style.
-    auto zoomed = services.containerFacts(*element(document, "zoomed"));
+    auto zoomed = services.containerFacts(*element(document, "zoomed"), 0);
     CHECK(zoomed.absoluteZoom == box(document, "zoomed").style().usedZoom());
     CHECK(zoomed.absoluteZoom == 2);
 
     // Renderer styles: the box's own and its parent renderer's.
-    auto styles = services.boxStyles(*element(document, "sized"));
-    CHECK(styles.style == &sized.style());
-    CHECK(styles.parentStyle == &sized.parent()->style());
-    auto noneStyles = services.boxStyles(*element(document, "none"));
-    CHECK(!noneStyles.style && !noneStyles.parentStyle);
-    auto rootStyles = services.boxStyles(*document.documentElement());
-    CHECK(rootStyles.style == &document.documentElement()->renderer()->style());
+    auto styles = services.elementFacts(Styleable::fromElement(*element(document, "sized")), 0);
+    CHECK(styles.currentStyle == &sized.style());
+    CHECK(styles.parentBoxStyle == &sized.parent()->style());
+    auto noneStyles = services.elementFacts(Styleable::fromElement(*element(document, "none")), 0);
+    CHECK(!noneStyles.currentStyle && !noneStyles.parentBoxStyle);
+    auto rootStyles = services.elementFacts(Styleable::fromElement(*document.documentElement()), 0);
+    CHECK(rootStyles.currentStyle == &document.documentElement()->renderer()->style());
 
     // The compositor fact is the compositor's.
-    CHECK(services.canRender3DTransforms(document) == document.renderView()->compositor().canRender3DTransforms());
+    CHECK(services.canRender3DTransforms() == document.renderView()->compositor().canRender3DTransforms());
     std::puts("G4 P2 live services: GREEN (view, container, renderer-style and compositor facts)");
 }
 
@@ -276,19 +194,20 @@ void checkDetachedDefault(Margen::Engine& engine)
     auto& document = *loaded.document;
     CHECK(document.renderView());
 
-    auto* live = Style::setQueryFactsServices(nullptr);
+    auto live = document.styleScope().exchangeServices(nullptr);
     CHECK(live);
-    auto& detached = Style::queryFactsServices();
-    CHECK(&detached != live);
+    auto* livePointer = live.get();
+    auto& detached = Style::documentStyleServices(document);
+    CHECK(&detached != livePointer);
 
     // Real absence semantics, even over a document that has a render tree: no view, no box, no styles.
-    auto viewport = detached.viewportInputs(document);
+    auto viewport = detached.viewportInputs(0);
     CHECK(!viewport.hasActiveRenderView && !viewport.defaultViewportSize && !viewport.dynamicViewportSize);
-    auto facts = detached.containerFacts(*element(document, "box"));
+    auto facts = detached.containerFacts(*element(document, "box"), 0);
     CHECK(!facts.hasRenderer && !facts.hasParent && !facts.contentBoxSize);
-    auto styles = detached.boxStyles(*element(document, "box"));
-    CHECK(!styles.style && !styles.parentStyle);
-    CHECK(!detached.canRender3DTransforms(document));
+    auto styles = detached.elementFacts(Styleable::fromElement(*element(document, "box")), 0);
+    CHECK(!styles.currentStyle && !styles.parentBoxStyle);
+    CHECK(!detached.canRender3DTransforms());
 
     // The lower contexts consult only the services: with the detached ones, the conversion data of a living box has
     // no view (viewport units resolve to zero, as with no render view), and a box context cannot be created.
@@ -298,8 +217,8 @@ void checkDetachedDefault(Margen::Engine& engine)
     CHECK(Style::computeNonCalcLengthDouble(10, CSS::LengthUnit::Vw, data) == 0);
     CHECK(Style::computeNonCalcLengthDouble(10, CSS::LengthUnit::Vmin, data) == 0);
     CHECK(!Style::tryCreateConversionDataForNonStyleBuildingResolution(*element(document, "box")));
-    Style::setQueryFactsServices(live);
-    CHECK(&Style::queryFactsServices() == live);
+    document.styleScope().exchangeServices(WTF::move(live));
+    CHECK(&Style::documentStyleServices(document) == livePointer);
     CHECK(Style::tryCreateConversionDataForNonStyleBuildingResolution(*element(document, "box")));
     std::puts("G4 P2 detached default: GREEN (no view, no box, no styles; lower contexts follow)");
 }
@@ -333,7 +252,7 @@ void checkViewportUnits(Margen::Engine& engine)
         };
         auto loaded = load(engine, "g4-p2-vp-switch", html);
         auto& document = *loaded.document;
-        CHECK(decorator.viewportCalls);
+        CHECK(decorator.viewportInputsCalls);
         CHECK(widthOf(document, "v") == 120 && heightOf(document, "v") == 80);
         CHECK(widthOf(document, "s") == 100 && heightOf(document, "s") == 60);
         CHECK(widthOf(document, "l") == 140 && heightOf(document, "l") == 90);
@@ -364,7 +283,13 @@ void checkViewportUnits(Margen::Engine& engine)
     {
         ScopedDecorator scoped;
         scoped.get().editViewport = [](Style::StyleViewportInputs& inputs) {
+            // The length contexts see no view. The view's own writing mode and style stay in the report: the root
+            // propagation reads them from the same provider and the render tree is living.
+            auto rootWritingMode = inputs.rootWritingMode;
+            auto renderViewStyle = inputs.renderViewStyle;
             inputs = Style::StyleViewportInputs { };
+            inputs.rootWritingMode = rootWritingMode;
+            inputs.renderViewStyle = renderViewStyle;
         };
         auto loaded = load(engine, "g4-p2-vp-none", html);
         auto& document = *loaded.document;
@@ -613,7 +538,8 @@ void checkAnchor(Margen::Engine& engine)
     }
     {
         ScopedDecorator scoped;
-        scoped.get().anchorResult = 77;
+        // The anchor rectangle the services report is 7px further right: left: anchor(right) follows it (70 -> 77).
+        scoped.get().anchorShift = LayoutUnit { 7 };
         auto loaded = load(engine, "g4-p2-anchor-switch", html);
         CHECK(scoped.get().anchorCalls);
         CHECK(leftOf(*loaded.document, "pos") == 77);
@@ -649,12 +575,12 @@ void checkElementContext(Margen::Engine& engine)
     }
     // The styles come from the services, not from the element's renderer.
     {
-        ScopedDecorator scoped;
+        ScopedDecorator scoped(document);
         auto& decorator = scoped.get();
         auto rootClone = Style::ComputedStyle::clonePtr(*document.documentElement()->renderStyle());
         auto parentClone = Style::ComputedStyle::clonePtr(*document.documentElement()->renderStyle());
         auto elementClone = Style::ComputedStyle::clonePtr(*document.documentElement()->renderStyle());
-        decorator.editBoxStyles = [&](const Element& target, Style::QueryBoxStyles& styles) {
+        decorator.editBoxStyles = [&](const Element& target, G4Test::DecoratorState::BoxStyles& styles) {
             if (&target == document.documentElement())
                 styles.style = rootClone.get();
             else if (isId(target, "box")) {
@@ -669,7 +595,7 @@ void checkElementContext(Margen::Engine& engine)
         CHECK(resolution->parentStyle() == parentClone.get());
         CHECK(resolution->rootStyle() == rootClone.get());
         // No reported style for the element: no context, whatever the box tree holds.
-        decorator.editBoxStyles = [&](const Element& target, Style::QueryBoxStyles& styles) {
+        decorator.editBoxStyles = [&](const Element& target, G4Test::DecoratorState::BoxStyles& styles) {
             if (isId(target, "box"))
                 styles = { };
         };
