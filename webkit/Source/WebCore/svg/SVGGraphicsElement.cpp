@@ -37,7 +37,7 @@
 #include "SVGImageElement.h"
 #include "SVGMatrix.h"
 #include "SVGNames.h"
-#include "SVGPathFromElement.h"
+#include "SVGShapePath.h"
 #include "SVGRect.h"
 #include "SVGSVGElement.h"
 #include "SVGStringList.h"
@@ -247,7 +247,7 @@ Path SVGGraphicsElement::toClipPath()
 {
     RELEASE_ASSERT(!document().settings().layerBasedSVGEngineEnabled());
 
-    Path path = pathFromGraphicsElement(*this);
+    Path path = shapeElementPath(*this);
     // FIXME: How do we know the element has done a layout?
     path.transform(animatedLocalTransform());
     return path;

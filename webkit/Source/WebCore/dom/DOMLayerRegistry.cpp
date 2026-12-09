@@ -587,6 +587,7 @@ public:
     void setNeedsShapeUpdate(Element&) final { }
     void transformAttributeChanged(Element&) final { }
     FloatSize useContainerTranslation(const Element&) final { return { }; }
+    Path styledShapePath(const Element&) final { return { }; }
     void svgRootUpdate(Element&, RootUpdate) final { }
     AffineTransform screenScopeTransform(const Element&, const AffineTransform&) final { return { }; }
     RootViewportSize rootViewportSizeExcludingZoom(const Element&) final { return { }; }

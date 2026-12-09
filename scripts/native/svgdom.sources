@@ -94,6 +94,7 @@ Source/WebCore/svg/SVGRectElement.cpp
 Source/WebCore/svg/SVGSVGElement.cpp
 Source/WebCore/svg/SVGScriptElement.cpp
 Source/WebCore/svg/SVGSetElement.cpp
+Source/WebCore/svg/SVGShapePath.cpp
 Source/WebCore/svg/SVGStopElement.cpp
 Source/WebCore/svg/SVGStringList.cpp
 Source/WebCore/svg/SVGStyleElement.cpp

@@ -19,6 +19,7 @@
 
 #include "config.h"
 #include "SVGPathFromElement.h"
+#include "SVGShapePath.h"
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
@@ -28,16 +29,8 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGEllipseElement.h"
 #include "SVGLengthContext.h"
-#include "SVGLineElement.h"
 #include "SVGNames.h"
-#include "SVGPathElement.h"
-#include "SVGPathUtilities.h"
-#include "SVGPoint.h"
-#include "SVGPointList.h"
-#include "SVGPolygonElement.h"
-#include "SVGPolylineElement.h"
 #include "SVGRectElement.h"
-#include "SVGUseElement.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/HashMap.h>
 
@@ -100,52 +93,6 @@ static Path pathFromEllipseElement(const SVGEllipseElement& element)
     return path;
 }
 
-static Path pathFromLineElement(const SVGLineElement& element)
-{
-    Path path;
-    SVGLengthContext lengthContext(&element);
-    path.moveTo(FloatPoint(element.x1().value(lengthContext), element.y1().value(lengthContext)));
-    path.addLineTo(FloatPoint(element.x2().value(lengthContext), element.y2().value(lengthContext)));
-    return path;
-}
-
-static Path pathFromPathElement(const SVGPathElement& element)
-{
-    return element.path();
-}
-
-static Path pathFromPolygonElement(const SVGPolygonElement& element)
-{
-    auto& points = element.points().items();
-    if (points.isEmpty())
-        return { };
-
-    Path path;
-    path.moveTo(points.first()->value());
-
-    unsigned size = points.size();
-    for (unsigned i = 1; i < size; ++i)
-        path.addLineTo(points.at(i)->value());
-
-    path.closeSubpath();
-    return path;
-}
-
-static Path pathFromPolylineElement(const SVGPolylineElement& element)
-{
-    auto& points = element.points().items();
-    if (points.isEmpty())
-        return { };
-
-    Path path;
-    path.moveTo(points.first()->value());
-
-    unsigned size = points.size();
-    for (unsigned i = 1; i < size; ++i)
-        path.addLineTo(points.at(i)->value());
-    return path;
-}
-
 static Path pathFromRectElement(const SVGRectElement& element)
 {
     RenderElement* renderer = element.renderer();
@@ -197,47 +144,25 @@ static Path pathFromRectElement(const SVGRectElement& element)
     return path;
 }
 
-static Path pathFromUseElement(const SVGUseElement& element)
-{
-    RefPtr clipChildElement = element.clipChild();
-    if (!clipChildElement)
-        return { };
-
-    SVGLengthContext lengthContext(&element);
-    auto x = element.x().value(lengthContext);
-    auto y = element.y().value(lengthContext);
-
-    auto path = pathFromGraphicsElement(*clipChildElement.get());
-    if (x || y)
-        path.translate(FloatSize(x, y));
-
-    return path;
-}
-
-Path pathFromGraphicsElement(const SVGElement& element)
+Path pathFromStyledShapeElement(const SVGElement& element)
 {
     switch (element.tagQName().nodeName()) {
     case ElementNames::SVG::circle:
         return pathFromCircleElement(uncheckedDowncast<SVGCircleElement>(element));
     case ElementNames::SVG::ellipse:
         return pathFromEllipseElement(uncheckedDowncast<SVGEllipseElement>(element));
-    case ElementNames::SVG::line:
-        return pathFromLineElement(uncheckedDowncast<SVGLineElement>(element));
-    case ElementNames::SVG::path:
-        return pathFromPathElement(uncheckedDowncast<SVGPathElement>(element));
-    case ElementNames::SVG::polygon:
-        return pathFromPolygonElement(uncheckedDowncast<SVGPolygonElement>(element));
-    case ElementNames::SVG::polyline:
-        return pathFromPolylineElement(uncheckedDowncast<SVGPolylineElement>(element));
     case ElementNames::SVG::rect:
         return pathFromRectElement(uncheckedDowncast<SVGRectElement>(element));
-    case ElementNames::SVG::use:
-        return pathFromUseElement(uncheckedDowncast<SVGUseElement>(element));
     default:
         break;
     }
 
     return { };
+}
+
+Path pathFromGraphicsElement(const SVGElement& element)
+{
+    return shapeElementPath(element);
 }
 
 } // namespace WebCore

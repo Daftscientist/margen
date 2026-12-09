@@ -2489,6 +2489,7 @@ svg/SVGRectElement.cpp
 svg/SVGSVGElement.cpp @header:RenderStyleGetters
 svg/SVGScriptElement.cpp
 svg/SVGSetElement.cpp
+svg/SVGShapePath.cpp
 svg/SVGStopElement.cpp @header:RenderStyleGetters
 svg/SVGStringList.cpp
 svg/SVGStyleElement.cpp
