@@ -29,6 +29,7 @@
 
 namespace WebCore {
 
+class Element;
 class RenderFragmentContainer;
 struct PaintInfo;
 
@@ -65,6 +66,8 @@ public:
     virtual bool backgroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&) = 0;
     virtual bool foregroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&, unsigned maxDepthToTest) = 0;
     virtual bool computeBackgroundIsKnownToBeObscured(RenderBox&, const LayoutPoint& paintOffset) = 0;
+    // Hit testing the content of an SVG clip resource (clip-path: url(#id)) at a point in local coordinates.
+    virtual bool hitTestReferenceClipContent(const RenderBox&, Element& clipPathElement, const LayoutPoint& pointInLocalCoordinates) = 0;
     // Compositor notifications of the root and body boxes.
     virtual void rootLayerConfigurationChanged(RenderBox&) = 0;
     virtual void rootOrBodyStyleChanged(RenderBox&, const Style::ComputedStyle* oldStyle) = 0;
@@ -89,6 +92,7 @@ struct RenderBoxPaintCounters {
     unsigned imageChanges { 0 };
     unsigned opacityQueries { 0 };
     unsigned compositorNotifications { 0 };
+    unsigned clipHitTests { 0 };
 };
 RenderBoxLayoutCounters renderBoxLayoutCounters();
 RenderBoxPaintCounters renderBoxPaintCounters();

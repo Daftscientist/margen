@@ -14,6 +14,8 @@
 #include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/LocalFrameInlines.h>
 #include <WebCore/Page.h>
+#include <WebCore/HitTestLocation.h>
+#include <WebCore/RenderBoxStageClients.h>
 #include <WebCore/RenderElementStageClients.h>
 #include <WebCore/RenderLayoutClient.h>
 #include "../WebCore/rendering/stage/a1/RenderObjectStageClients.h"
@@ -500,6 +502,212 @@ static void checkFrameViewStages(Margen::Engine& engine)
     page = nullptr;
 }
 
+// ---- G5 B1: the RenderBox stage families -----------------------------------------------------------
+// The fake clients answer with values the real implementations never produce (and log each call),
+// so a lower entry that stops dispatching, or dispatches to a stale handle, changes an observable
+// result. The integrated counters live in the upper translation units, so they only move when the
+// lower entry really forwards.
+struct FakeBoxLog {
+    unsigned layout { 0 }, width { 0 }, height { 0 }, available { 0 }, point { 0 }, overflow { 0 }, contributions { 0 };
+    unsigned firstPage { 0 }, floats { 0 }, outOfFlow { 0 }, styleNotifications { 0 };
+    unsigned decorations { 0 }, masks { 0 }, images { 0 }, opacity { 0 }, compositor { 0 }, clipHits { 0 };
+    unsigned layoutDetaches { 0 }, paintDetaches { 0 };
+};
+class FakeBoxLayout final : public RenderBoxLayoutClient, public RefCounted<FakeBoxLayout> {
+public:
+    explicit FakeBoxLayout(FakeBoxLog& log) : m_log(log) { }
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        ++m_log.layoutDetaches;
+        if (auto* box = dynamicDowncast<RenderBox>(renderer))
+            box->releaseStageHandles();
+    }
+    void layout(RenderBox&) final { ++m_log.layout; }
+    void updateLogicalWidth(RenderBox&) final { ++m_log.width; }
+    RenderBox::LogicalExtentComputedValues computeLogicalHeight(const RenderBox&, LayoutUnit, LayoutUnit) final { ++m_log.height; return { LayoutUnit(77), LayoutUnit(), { } }; }
+    LayoutUnit availableLogicalHeight(const RenderBox&, AvailableLogicalHeightType) final { ++m_log.available; return LayoutUnit(1234); }
+    PositionWithAffinity positionForPoint(RenderBox&, const LayoutPoint&, HitTestSource, const RenderFragmentContainer*) final { ++m_log.point; return { }; }
+    void addOverflowFromInFlowChildren(RenderBox&, OptionSet<RenderBox::ComputeOverflowOptions>) final { ++m_log.overflow; }
+    bool shouldResetLogicalHeightBeforeLayout(const RenderBox&) final { return true; }
+    void computeIntrinsicLogicalWidthContributions(RenderBox&) final { ++m_log.contributions; }
+    LayoutUnit offsetFromLogicalTopOfFirstPage(const RenderBox&) final { ++m_log.firstPage; return LayoutUnit(555); }
+    void removeFloatingOrOutOfFlowChildFromBlockLists(RenderBox&) final { ++m_log.floats; }
+    LayoutUnit outOfFlowContainingInlineSize(const RenderBox&) final { ++m_log.outOfFlow; return LayoutUnit(321); }
+    void flexItemWillBeRemoved(RenderBox&) final { ++m_log.styleNotifications; }
+    void removePercentHeightDescendant(RenderBox&) final { ++m_log.styleNotifications; }
+    void clearPercentHeightDescendantsAfterWritingModeChange(RenderBox&) final { ++m_log.styleNotifications; }
+    void updateShapeOutsideInfoAfterStyleChange(RenderBox&, const Style::ComputedStyle&, const Style::ComputedStyle*, Style::Difference) final { ++m_log.styleNotifications; }
+    void updateGridPositionAfterStyleChange(RenderBox&, const Style::ComputedStyle&, const Style::ComputedStyle*) final { ++m_log.styleNotifications; }
+private:
+    FakeBoxLog& m_log;
+};
+class FakeBoxPaint final : public RenderBoxPaintClient, public RefCounted<FakeBoxPaint> {
+public:
+    explicit FakeBoxPaint(FakeBoxLog& log) : m_log(log) { }
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        ++m_log.paintDetaches;
+        if (auto* box = dynamicDowncast<RenderBox>(renderer))
+            box->releaseStageHandles();
+    }
+    void paintBoxDecorations(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.decorations; }
+    void paintMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.masks; }
+    void paintClippingMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.masks; }
+    void imageChanged(RenderBox&, WrappedImagePtr, const IntRect*) final { ++m_log.images; }
+    bool backgroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&) final { ++m_log.opacity; return true; }
+    bool foregroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&, unsigned) final { ++m_log.opacity; return true; }
+    bool computeBackgroundIsKnownToBeObscured(RenderBox&, const LayoutPoint&) final { ++m_log.opacity; return true; }
+    bool hitTestReferenceClipContent(const RenderBox&, Element&, const LayoutPoint&) final { ++m_log.clipHits; return false; }
+    void rootLayerConfigurationChanged(RenderBox&) final { ++m_log.compositor; }
+    void rootOrBodyStyleChanged(RenderBox&, const Style::ComputedStyle*) final { ++m_log.compositor; }
+private:
+    FakeBoxLog& m_log;
+};
+static void checkRenderBoxStages(Margen::Engine& engine)
+{
+    const char* url = "http://app.test/g5-b1";
+    auto page = engine.createPage("g5-b1", 320, 240); CHECK(page);
+    CHECK(page->loadHTML("<!doctype html><style>body{margin:0} #a{width:50px;height:20px;background:#00f} #t{width:30px;height:10px} #fl{float:left;width:20px;height:20px;background:#0f0}"
+        " #abs{position:absolute;left:10px;top:5px;width:30px;height:10px} #r{position:relative;width:100px;height:40px}</style>"
+        "<svg width=0 height=0><clipPath id=c><rect width=20 height=10></rect></clipPath></svg><div id=cp style=\"width:50px;height:30px;clip-path:url(#c)\">clip</div><div id=a>alpha</div><div id=t>transparent</div><div id=r><div id=fl></div><div id=abs></div></div>", url));
+    page->layout();
+    auto document = documentWithURL(url); CHECK(document);
+
+    // 1. Integrated stages: the real families execute the moved bodies and count them.
+    {
+        auto layoutBefore = renderBoxLayoutCounters();
+        auto paintBefore = renderBoxPaintCounters();
+        auto* a = viewBoxRenderer(*document, "a");
+        CHECK(a->borderBoxWidth() == 50 && a->borderBoxHeight() == 20);
+        document->getElementById(WTF::String::fromUTF8("a"))->setAttribute(HTMLNames::styleAttr, AtomString("width:90px;height:35px"_s));
+        page->layout();
+        auto layoutAfter = renderBoxLayoutCounters();
+        // Width and height come from the new style through the moved width/height computations.
+        CHECK(a->borderBoxWidth() == 90 && a->borderBoxHeight() == 35);
+        CHECK(layoutAfter.logicalWidth > layoutBefore.logicalWidth);
+        CHECK(layoutAfter.logicalHeight > layoutBefore.logicalHeight);
+        // An out-of-flow box resolves its containing block through the layout client: the relative parent is 100px wide.
+        auto* abs = viewBoxRenderer(*document, "abs");
+        auto floatsBefore = renderBoxLayoutCounters().floatsAndOutOfFlow;
+        CHECK(abs->containingBlockLogicalWidthForContent() == 100);
+        CHECK(renderBoxLayoutCounters().floatsAndOutOfFlow == floatsBefore + 1);
+        // Shape-outside information is owned by the layout stage: created by the style change, removed by the next one.
+        auto* fl = viewBoxRenderer(*document, "fl");
+        CHECK(!fl->shapeOutsideInfo());
+        auto notificationsBefore = renderBoxLayoutCounters().styleNotifications;
+        document->getElementById(WTF::String::fromUTF8("fl"))->setAttribute(HTMLNames::styleAttr, AtomString("shape-outside:circle(50%)"_s));
+        page->layout();
+        CHECK(fl->shapeOutsideInfo());
+        CHECK(renderBoxLayoutCounters().styleNotifications > notificationsBefore);
+        document->getElementById(WTF::String::fromUTF8("fl"))->setAttribute(HTMLNames::styleAttr, AtomString("shape-outside:none"_s));
+        page->layout();
+        CHECK(!fl->shapeOutsideInfo());
+        // Paint: decorations reach the paint family; opacity queries answer from the real background state.
+        Margen::Bitmap bitmap;
+        CHECK(page->paint(bitmap));
+        CHECK(renderBoxPaintCounters().decorations > paintBefore.decorations);
+        auto opacityBefore = renderBoxPaintCounters().opacityQueries;
+        CHECK(a->backgroundIsKnownToBeOpaqueInRect(a->borderBoxRect()) == true); // Opaque blue background.
+        auto* t = viewBoxRenderer(*document, "t");
+        CHECK(!t->backgroundIsKnownToBeOpaqueInRect(t->borderBoxRect())); // No background at all.
+        CHECK(fl->backgroundIsKnownToBeOpaqueInRect(fl->borderBoxRect()) == true); // Opaque green float.
+        CHECK(renderBoxPaintCounters().opacityQueries == opacityBefore + 3);
+        // A clip-path reference is evaluated by the paint stage against the SVG clip content.
+        auto* cp = viewBoxRenderer(*document, "cp");
+        LayoutPoint rootOffset { };
+        auto clipBefore = renderBoxPaintCounters().clipHitTests;
+        CHECK(cp->hitTestClipPath(HitTestLocation { LayoutPoint(5, 5) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) }, rootOffset) == true);
+        CHECK(cp->hitTestClipPath(HitTestLocation { LayoutPoint(40, 25) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) }, rootOffset) == false);
+        CHECK(renderBoxPaintCounters().clipHitTests == clipBefore + 2);
+    }
+
+    // 2. Explicit context with fake families: dispatch, the answers come from the fakes, and
+    //    detaching a service revokes the cached handle instead of reusing it.
+    {
+        auto* box = viewBoxRenderer(*document, "t");
+        auto* abs = viewBoxRenderer(*document, "abs");
+        auto* cp = viewBoxRenderer(*document, "cp");
+        auto* services = renderStageServices(*document); CHECK(services);
+        services->detachRenderer(*box);
+        services->detachRenderer(*abs);
+        services->detachRenderer(*cp);
+        FakeBoxLog log;
+        unsigned runs = 0;
+        auto fake = RenderStageServices::create();
+        CHECK(fake->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
+        CHECK(fake->installPaint(adoptRef(*new ProbePaint)) == RenderStageStatus::Ok);
+        CHECK(fake->installFamily<RenderBoxLayoutClient>(adoptRef(*new FakeBoxLayout(log)), RenderStageKind::Layout) == RenderStageStatus::Ok);
+        CHECK(fake->installFamily<RenderBoxPaintClient>(adoptRef(*new FakeBoxPaint(log)), RenderStageKind::Paint) == RenderStageStatus::Ok);
+        {
+            RenderStageRendererBinding binding(fake, *box);
+            RenderStageRendererBinding absBinding(fake, *abs);
+            RenderStageRendererBinding cpBinding(fake, *cp);
+            box->RenderBox::updateLogicalWidth();
+            CHECK(log.width == 1);
+            CHECK(box->RenderBox::computeLogicalHeight(LayoutUnit(1), LayoutUnit(2)).extent == 77);
+            CHECK(log.height == 1);
+            CHECK(box->RenderBox::availableLogicalHeight(AvailableLogicalHeightType::ExcludeMarginBorderPadding) == 1234);
+            CHECK(log.available == 1);
+            CHECK(box->RenderBox::offsetFromLogicalTopOfFirstPage() == 555);
+            CHECK(log.firstPage == 1);
+            CHECK(box->RenderBox::positionForPoint(LayoutPoint(), HitTestSource::User, nullptr).position().isNull());
+            CHECK(log.point == 1);
+            box->RenderBox::addOverflowFromInFlowChildren();
+            CHECK(log.overflow == 1);
+            CHECK(abs->containingBlockLogicalWidthForContent() == 321);
+            CHECK(log.outOfFlow == 1);
+            box->removeFloatingOrOutOfFlowChildFromBlockLists();
+            CHECK(log.floats == 1);
+            CHECK(box->RenderBox::backgroundIsKnownToBeOpaqueInRect(box->borderBoxRect()) == true); // The real answer is false: this box has no background.
+            CHECK(log.opacity == 1);
+            box->RenderBox::imageChanged(nullptr, nullptr);
+            CHECK(log.images == 1);
+            LayoutPoint inside { LayoutPoint(5, 5) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) };
+            LayoutPoint rootOffset { };
+            CHECK(cp->hitTestClipPath(HitTestLocation { inside }, rootOffset) == false); // The real answer is true at this point.
+            CHECK(log.clipHits == 1);
+            // Detaching paint revokes the capability. Notification entries answer "no paint service" and never call the
+            // detached client again.
+            CHECK(fake->detachService(RenderStageKind::Paint) == RenderStageStatus::Ok);
+            CHECK(log.paintDetaches == 3);
+            box->RenderBox::imageChanged(nullptr, nullptr);
+            CHECK(log.images == 1);
+            LayoutPoint outside { LayoutPoint(40, 25) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) };
+            CHECK(cp->hitTestClipPath(HitTestLocation { outside }, rootOffset) == true); // No paint service: the reference does not clip.
+            CHECK(log.clipHits == 1);
+            CHECK(fake->detachService(RenderStageKind::Layout) == RenderStageStatus::Ok);
+            CHECK(log.layoutDetaches == 3);
+            box->removeFloatingOrOutOfFlowChildFromBlockLists(); // No layout service: no float lists to maintain.
+            CHECK(log.floats == 1);
+        }
+        CHECK(log.layoutDetaches == 3 && log.paintDetaches == 3); // Once per renderer, not repeated.
+        // The renderers return to the integrated context while the fake context is still alive: the fake families
+        // dropped the cached handles when the renderers left, so the next request binds to the integrated families.
+        CHECK(fake->isActive());
+        CHECK(services->attachRenderer(*box) == RenderStageStatus::Ok);
+        CHECK(services->attachRenderer(*abs) == RenderStageStatus::Ok);
+        CHECK(services->attachRenderer(*cp) == RenderStageStatus::Ok);
+        auto before = renderBoxLayoutCounters();
+        auto beforeIntegratedHeight = box->RenderBox::computeLogicalHeight(LayoutUnit(1), LayoutUnit(2)).extent;
+        CHECK(beforeIntegratedHeight != 77); // The real implementation computes the height of the box again.
+        CHECK(renderBoxLayoutCounters().logicalHeight == before.logicalHeight + 1);
+        CHECK(abs->containingBlockLogicalWidthForContent() == 100);
+        CHECK(log.height == 1 && log.outOfFlow == 1); // The fake never hears of it again.
+        CHECK(!box->RenderBox::backgroundIsKnownToBeOpaqueInRect(box->borderBoxRect()));
+        CHECK(log.opacity == 1);
+        LayoutPoint rootOffsetAfter { };
+        CHECK(cp->hitTestClipPath(HitTestLocation { LayoutPoint(40, 25) + toLayoutSize(LayoutPoint(cp->x(), cp->y())) }, rootOffsetAfter) == false); // The integrated paint family answers again.
+        CHECK(log.clipHits == 1);
+    }
+    page->layout();
+    document = nullptr;
+    page = nullptr;
+}
+
 int main()
 {
     registerIntegratedRenderStageInstaller(installProbe);
@@ -639,5 +847,6 @@ int main()
     checkLayoutAttachmentTeardown(*engine);
     checkRenderElementStages(*engine);
     checkFrameViewStages(*engine);
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families");
+    checkRenderBoxStages(*engine);
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families, RenderBox stage families");
 }

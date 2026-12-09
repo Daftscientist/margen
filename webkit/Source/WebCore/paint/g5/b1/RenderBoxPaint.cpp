@@ -40,6 +40,7 @@
 #include "ContainerNodeInlines.h"
 #include "GraphicsContext.h"
 #include "InlineIteratorInlineBox.h"
+#include "LegacyRenderSVGResourceClipper.h"
 #include "PaintInfo.h"
 #include "RenderBlockFlowInlines.h"
 #include "RenderBlockInlines.h"
@@ -50,6 +51,7 @@
 #include "RenderLayerInlines.h"
 #include "RenderLayerScrollableArea.h"
 #include "RenderObjectInlines.h"
+#include "RenderSVGResourceClipper.h"
 #include "RenderTableCellInlines.h"
 #include "RenderTheme.h"
 #include "RenderView.h"
@@ -57,6 +59,7 @@
 #include "StyleComputedStyle+InitialInlines.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+EvaluationMinimum.h"
+#include "SVGElementTypeHelpers.h"
 #include <algorithm>
 #include <math.h>
 #include <wtf/Assertions.h>
@@ -74,6 +77,10 @@ static RenderBoxPaintCounters& paintCounters()
 RenderBoxPaintCounters renderBoxPaintCounters() { return paintCounters(); }
 
 static const unsigned backgroundObscurationTestMaxDepth = 4;
+
+// RenderBox.h spells the default phase of overflowClipRect() as PaintPhase { } so that the render tree header
+// does not include the paint phases; this pins the value.
+static_assert(PaintPhase { } == PaintPhase::BlockBackground);
 
 // --------------------- painting stuff -------------------------------
 
@@ -712,6 +719,14 @@ public:
     {
         ++paintCounters().opacityQueries;
         return renderer.computeBackgroundIsKnownToBeObscuredImplementation(paintOffset);
+    }
+    bool hitTestReferenceClipContent(const RenderBox& renderer, Element& element, const LayoutPoint& pointInLocalCoordinates) final
+    {
+        ++paintCounters().clipHitTests;
+        if (CheckedPtr clipper = dynamicDowncast<RenderSVGResourceClipper>(element.renderer()))
+            return clipper->hitTestClipContent(FloatRect { renderer.borderBoxRect() }, pointInLocalCoordinates);
+        CheckedRef clipper = downcast<LegacyRenderSVGResourceClipper>(*element.renderer());
+        return clipper->hitTestClipContent(FloatRect { renderer.borderBoxRect() }, FloatPoint { pointInLocalCoordinates });
     }
     void rootLayerConfigurationChanged(RenderBox& renderer) final
     {

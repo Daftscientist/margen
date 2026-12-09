@@ -24,6 +24,8 @@
  */
 
 #include "config.h"
+#include <WebCore/RenderBoxStageClients.h>
+#include <WebCore/RenderBoxStageState.h>
 #include "RenderBox.h"
 #include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
@@ -35,18 +37,13 @@
 #include "HTMLBodyElement.h"
 #include "HTMLHtmlElement.h"
 #include "HTMLNames.h"
-#include "LegacyRenderSVGResourceClipper.h"
 #include "LocalFrameViewBase.h"
-#include "PositionedLayoutConstraints.h"
-#include "RenderBlockFlowInlines.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxFragmentInfo.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementStyleInlines.h"
-#include "RenderFlexibleBox.h"
 #include "RenderFragmentContainer.h"
 #include "RenderGeometryMap.h"
-#include "RenderGrid.h"
 #include "RenderInline.h"
 #include "RenderLayerInlines.h"
 #include "RenderLayerScrollableArea.h"
@@ -54,7 +51,6 @@
 #include "RenderListMarker.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderObjectInlines.h"
-#include "RenderSVGResourceClipper.h"
 #include "RenderTableCellInlines.h"
 #include "RenderView.h"
 #include "ScrollbarsController.h"
@@ -68,8 +64,6 @@
 #include "SVGElementTypeHelpers.h"
 #include "TransformOperationData.h"
 #include "TransformState.h"
-#include <WebCore/RenderBoxStageClients.h>
-#include <WebCore/RenderBoxStageState.h>
 #include <algorithm>
 #include <math.h>
 #include <wtf/Assertions.h>
@@ -1540,11 +1534,11 @@ bool RenderBox::hitTestClipPath(const HitTestLocation& hitTestLocation, const La
     auto offsetFromHitTestRoot = toLayoutSize(accumulatedOffset + location());
     auto hitTestLocationInLocalCoordinates = hitTestLocation.point() - offsetFromHitTestRoot;
 
+    // The content of an SVG clip resource is SVG geometry owned by the paint stage; without it the reference cannot be
+    // evaluated and does not clip, as for a reference to a missing element.
     auto hitsClipContent = [&](Element& element) -> bool {
-        if (CheckedPtr clipper = dynamicDowncast<RenderSVGResourceClipper>(element.renderer()))
-            return clipper->hitTestClipContent( FloatRect { borderBoxRect() }, hitTestLocationInLocalCoordinates);
-        CheckedRef clipper = downcast<LegacyRenderSVGResourceClipper>(*element.renderer());
-        return clipper->hitTestClipContent( FloatRect { borderBoxRect() }, FloatPoint { hitTestLocationInLocalCoordinates });
+        auto* paintClient = boxPaintClientIfAvailable();
+        return !paintClient || paintClient->hitTestReferenceClipContent(*this, element, hitTestLocationInLocalCoordinates);
     };
 
     return WTF::switchOn(style().clipPath(),

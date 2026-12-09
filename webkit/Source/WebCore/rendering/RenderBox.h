@@ -26,7 +26,6 @@
 #include <WebCore/CSSPrimitiveNumeric.h>
 #include <WebCore/FontBaseline.h>
 #include <WebCore/LayoutRange.h>
-#include <WebCore/PaintPhase.h>
 #include <WebCore/RenderBoxModelObject.h>
 #include <WebCore/RenderOverflow.h>
 #include <WebCore/ScrollSnapOffsetsInfo.h>
@@ -46,6 +45,7 @@ class RenderBoxPaintClient;
 struct RenderBoxStageState;
 class RenderFragmentContainer;
 class PositionedLayoutConstraints;
+enum class PaintPhase : uint16_t;
 struct PaintInfo;
 
 enum class AvailableLogicalHeightType : bool { ExcludeMarginBorderPadding, IncludeMarginBorderPadding };
@@ -464,7 +464,7 @@ public:
     virtual bool NODELETE hasRelativeLogicalHeight() const;
     virtual bool NODELETE hasRelativeLogicalWidth() const;
 
-    virtual LayoutRect overflowClipRect(const LayoutPoint& location, OverlayScrollbarSizeRelevancy = OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, PaintPhase = PaintPhase::BlockBackground) const;
+    virtual LayoutRect overflowClipRect(const LayoutPoint& location, OverlayScrollbarSizeRelevancy = OverlayScrollbarSizeRelevancy::IgnoreOverlayScrollbarSize, PaintPhase = PaintPhase { /* BlockBackground; asserted in paint/g5/b1/RenderBoxPaint.cpp */ }) const;
     virtual LayoutRect overflowClipRectForChildLayers(const LayoutPoint& location, OverlayScrollbarSizeRelevancy relevancy) const { return overflowClipRect(location, relevancy); }
     LayoutRect clipRect(const LayoutPoint& location) const;
     virtual bool hasControlClip() const { return false; }

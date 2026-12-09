@@ -2901,6 +2901,7 @@ public:
     }
     LayoutUnit outOfFlowContainingInlineSize(const RenderBox& renderer) final
     {
+        ++layoutCounters().floatsAndOutOfFlow;
         PositionedLayoutConstraints constraints(renderer, LogicalBoxAxis::Inline);
         return constraints.containingInlineSize();
     }
