@@ -510,3 +510,7 @@ Completes what P11 left (review of PR #54: explicit session assembly, generation
   query refreshes the session once per applied interleaved update and the resumed pass asks the provider under the refreshed generation (document-level callers always pass generation 0); the container facts the query sees are
   the services' (an edited 100px report keeps a 240px box's `width > 200px` query false); the root writing mode change reaches the view through the session client exactly once, an unrelated change publishes nothing, and a
   lower result applied outside a resolution publishes through the document's services once and through no session client.
+  A single-pass resolution (no interleaving) publishes its root change through the session client as well. Mutation evidence (each break compiled and
+  failed an assertion, then reverted): removing `session().refresh()` (refresh count 0 vs 1), not re-reading the viewport inputs in `refresh()` (viewport generation stays 0), asking the container
+  facts outside the session (a generation-0 request in the resumed pass), applying the final update through the document's services instead of the session client (root publication count),
+  and the same for the interleaved update.

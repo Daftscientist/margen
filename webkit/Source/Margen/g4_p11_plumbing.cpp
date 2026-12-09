@@ -279,6 +279,32 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     std::puts("G4 P11 root actions: GREEN (writing mode via the session's client, unrelated change silent, lower result applied)");
 }
 
+static void checkFinalRootAction(const std::function<void()>& layout, Document& document)
+{
+    // A document with no container or anchor boxes resolves in one pass: its initial containing block update is part of the
+    // only (final) application, which must go through the session's client as well, not the document's services.
+    auto previousFactory = StyleCompose::ResolutionSession::setClientFactory(createCountingClient);
+    CHECK(!previousFactory);
+    RefPtr root = document.documentElement();
+    CHECK(root);
+    CHECK(document.renderView()->writingMode().isHorizontal());
+    auto start = StyleCompose::StylePipeline::statistics();
+    auto before = s_publishedRootChanges;
+    root->setAttribute(HTMLNames::styleAttr, AtomString("writing-mode:vertical-rl"_s));
+    layout();
+    auto after = StyleCompose::StylePipeline::statistics();
+    CHECK_EQ(after.interleavedUpdatesApplied, start.interleavedUpdatesApplied);
+    CHECK_EQ(after.finalUpdatesApplied, start.finalUpdatesApplied + 1);
+    CHECK(!document.renderView()->writingMode().isHorizontal());
+    CHECK(s_publishedRootChanges == before + 1);
+    root->removeAttribute(HTMLNames::styleAttr);
+    layout();
+    CHECK(document.renderView()->writingMode().isHorizontal());
+    CHECK(s_publishedRootChanges == before + 2);
+    StyleCompose::ResolutionSession::setClientFactory(previousFactory);
+    std::puts("G4 P11 final root action: GREEN (single-pass resolution publishes its root change through the session's client)");
+}
+
 static void checkPlainPass(const std::function<void()>& layout, Document& document)
 {
     using StyleCompose::StylePipeline;
@@ -373,12 +399,13 @@ static void checkSessionGenerations(const std::function<void()>& layout, Documen
         highestViewport = std::max<unsigned>(highestViewport, generation);
     CHECK(highestViewport >= 1);
 
-    // The query container's facts came from the session: the resumed pass asked for them under the refreshed generation.
+    // The query container's facts came from the session: the container is only asked about in the resumed pass, and every
+    // request it makes (container selection and the query's own evaluation context) carries the refreshed generation. A
+    // consumer that falls back to the document's services reports generation 0 and fails here.
     CHECK(state.containerCalls);
-    unsigned highestContainer = 0;
+    CHECK(!state.containerGenerations.isEmpty());
     for (auto generation : state.containerGenerations)
-        highestContainer = std::max<unsigned>(highestContainer, generation);
-    CHECK(highestContainer >= 1);
+        CHECK(generation >= 1);
 
     // Reporting a different container size through the services changes what the query sees: the lower evaluator reads
     // the session's facts, not the box.
@@ -526,6 +553,7 @@ int main()
     auto anchorLayout = [&] { anchorPage->layout(); };
     checkReconstruction(layout, *document);
     checkPlainPass(plainLayout, *plainDocument);
+    checkFinalRootAction(plainLayout, *plainDocument);
     checkInterleaving(layout, *document);
     checkSessionGenerations(layout, *document);
     checkAnchors(anchorLayout, *anchorDocument);
