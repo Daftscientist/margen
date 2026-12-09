@@ -32,6 +32,7 @@
 #include "CSSNumericFactory.h"
 #include "CSSParserContext.h"
 #include "CSSPropertyNames.h"
+#include "CompositeOperationParsing.h"
 #include "CSSPropertyParser.h"
 #include "CSSPropertyParserConsumer+Animations.h"
 #include "CSSPropertyParserConsumer+Easing.h"

@@ -137,17 +137,16 @@ RenderPtr<RenderElement> createRendererForElement(Element& element, Style::Compu
     case ElementRendererKind::SVGUseElement:
         return createRendererForSVGUseElement(downcast<SVGUseElement>(element), WTF::move(style), position);
     case ElementRendererKind::TextControlInnerContainer:
-        // Not produced by the transitional classifier (no type predicate); reached once N1 adds rendererKind().
+        // No type predicate to downcast with: passed as an Element.
         return createRendererForTextControlInnerContainer(element, WTF::move(style), position);
     }
     RELEASE_ASSERT_NOT_REACHED();
 }
 
-// Transitional bodies (D15): each calls the old virtual. The owning package deletes its body here when it moves
-// the real one into its own TU (N1: Generic; H1, H2, H3: html kinds; SV2: svg kinds).
-RenderPtr<RenderElement> createRendererForGenericElement(Element& element, Style::ComputedStyle&& style, const RenderTreePosition& position)
+// The generic case: Element's own renderer (what the removed Element::createElementRenderer virtual returned).
+RenderPtr<RenderElement> createRendererForGenericElement(Element& element, Style::ComputedStyle&& style, const RenderTreePosition&)
 {
-    return element.createElementRenderer(WTF::move(style), position);
+    return RenderElement::createFor(element, WTF::move(style));
 }
 
 } // namespace WebCore

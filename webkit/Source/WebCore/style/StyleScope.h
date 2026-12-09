@@ -89,7 +89,7 @@ public:
 
     const Vector<Ref<CSSStyleSheet>>& activeStyleSheets() const LIFETIME_BOUND { return m_activeStyleSheets; }
 
-    const Vector<Ref<StyleSheet>>& styleSheetsForStyleSheetList() LIFETIME_BOUND;
+    const Vector<Ref<StyleSheet>>& styleSheetsForStyleSheetList() LIFETIME_BOUND override;
     const Vector<Ref<CSSStyleSheet>> activeStyleSheetsForInspector();
 
     void addStyleSheetCandidateNode(Node&, bool createdByParser) override;
@@ -112,7 +112,9 @@ public:
     bool usesHasPseudoClass() const override { return m_usesHasPseudoClass; }
     SelectorsForStyleAttribute selectorsForStyleAttribute() override;
 
-    bool activeStyleSheetsContains(const CSSStyleSheet&) const;
+    bool activeStyleSheetsContains(const CSSStyleSheet&) const override;
+    void addKeyframeStyleIfResolverExists(StyleRuleKeyframes&) override;
+    void clearLastSuccessfulPositionOptions() override;
 
     // This is called when some stylesheet becomes newly enabled or disabled.
     void didChangeActiveStyleSheetCandidates() override;

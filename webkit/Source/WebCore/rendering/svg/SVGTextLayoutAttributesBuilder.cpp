@@ -23,6 +23,7 @@
 #include "SVGTextLayoutAttributesBuilder.h"
 
 #include "RenderChildIterator.h"
+#include "RenderSVGDOMUpdates.h"
 #include "RenderSVGInline.h"
 #include "RenderSVGInlineText.h"
 #include "RenderSVGText.h"
@@ -120,7 +121,7 @@ void SVGTextLayoutAttributesBuilder::collectTextPositioningElements(RenderBoxMod
         if (!inlineChild)
             continue;
 
-        RefPtr element = SVGTextPositioningElement::elementFromRenderer(*inlineChild);
+        RefPtr element = textPositioningElementFromRenderer(*inlineChild);
 
         unsigned atPosition = m_textPositions.size();
         if (element)
@@ -140,7 +141,7 @@ void SVGTextLayoutAttributesBuilder::collectTextPositioningElements(RenderBoxMod
 
 void SVGTextLayoutAttributesBuilder::buildCharacterDataMap(RenderSVGText& textRoot)
 {
-    RefPtr outermostTextElement = SVGTextPositioningElement::elementFromRenderer(textRoot);
+    RefPtr outermostTextElement = textPositioningElementFromRenderer(textRoot);
     ASSERT(outermostTextElement);
 
     // Grab outermost <text> element value lists and insert them in the character data map.

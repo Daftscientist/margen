@@ -687,9 +687,9 @@ bool BaseDateAndTimeInputType::setupDateTimeChooserParameters(DateTimeChooserPar
     parameters.rootFrameID = DOMLayerRegistry::render().layoutQueries(document).rootFrameID(document);
     parameters.currentValue = element->value();
 
-    CheckedRef computedStyle = *element->computedStyle();
-    parameters.isAnchorElementRTL = DOMLayerRegistry::style().facts().writingMode(computedStyle.get()).computedTextDirection() == TextDirection::RTL;
-    parameters.useDarkAppearance = document->useDarkAppearance(computedStyle.ptr());
+    const Style::ComputedStyle& computedStyle = *element->computedStyle();
+    parameters.isAnchorElementRTL = DOMLayerRegistry::style().facts().writingMode(computedStyle).computedTextDirection() == TextDirection::RTL;
+    parameters.useDarkAppearance = document->useDarkAppearance(&computedStyle);
     auto date = valueOrDefault(parseToDateComponents(element->value().get()));
     parameters.hasSecondField = shouldHaveSecondField(date);
     parameters.hasMillisecondField = shouldHaveMillisecondField(date);

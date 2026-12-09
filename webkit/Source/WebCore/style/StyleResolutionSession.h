@@ -25,8 +25,8 @@ namespace Style {
 class StyleTheme;
 
 // Lower part of TreeResolutionState: copied exactly from AnchorPositionEvaluator.h's
-// AnchorElements / AnchorPositionedState / AnchorPositionedStates. P4 makes those
-// names aliases of these and P11 makes TreeResolutionState hold this map.
+// AnchorElements / AnchorPositionedState / AnchorPositionedStates. P4 made those
+// names aliases of these; P11's TreeResolutionState holds this map.
 using StyleAnchorElements = HashMap<ResolvedScopedName, WeakPtr<WebCore::Element, WebCore::WeakPtrImplWithEventTargetData>>;
 
 struct StyleAnchorPositionedState {

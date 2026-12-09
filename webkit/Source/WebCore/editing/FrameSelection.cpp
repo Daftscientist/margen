@@ -40,6 +40,7 @@
 #include "DocumentQuirks.h"
 #include "DocumentView.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingInlines.h"
 #include "Editor.h"
 #include "EditorClient.h"

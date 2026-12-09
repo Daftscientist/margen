@@ -34,6 +34,7 @@
 #include "CrossOriginAccessControl.h"
 #include "DOMLayerRegistry.h"
 #include "DOMMarkupLayer.h"
+#include "DOMStyleLayer.h"
 #include "DOMTokenList.h"
 #include "DefaultResourceLoadPriority.h"
 #include "DocumentInlines.h"
@@ -48,7 +49,6 @@
 #include "HTMLParserIdioms.h"
 #include "IdTargetObserver.h"
 #include "Logging.h"
-#include "MediaQueryEvaluator.h"
 #include "MediaQueryParser.h"
 #include "MediaQueryParserContext.h"
 #include "MouseEvent.h"
@@ -638,8 +638,7 @@ bool HTMLLinkElement::mediaAttributeMatches() const
     auto mediaQueryList = MQ::MediaQueryParser::parse(m_media, document->cssParserContext());
     LOG(MediaQueries, "HTMLLinkElement::mediaAttributeMatches");
 
-    MQ::MediaQueryEvaluator evaluator(document->boundHost()->styleEnvironment().mediaType(), document.get());
-    return evaluator.evaluate(mediaQueryList);
+    return DOMLayerRegistry::style().evaluateMediaQueryList(document, document->boundHost()->styleEnvironment().mediaType(), mediaQueryList);
 }
 
 void HTMLLinkElement::linkLoaded()

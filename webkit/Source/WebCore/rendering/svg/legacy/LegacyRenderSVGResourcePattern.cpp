@@ -156,7 +156,7 @@ auto LegacyRenderSVGResourcePattern::applyResource(RenderElement& renderer, cons
     ASSERT(!resourceMode.isEmpty());
 
     if (m_shouldCollectPatternAttributes) {
-        protect(patternElement())->synchronizeAllAttributes();
+        protect(patternElement())->synchronizeAllLazyAttributes();
 
         m_attributes = PatternAttributes();
         collectPatternAttributes(m_attributes);

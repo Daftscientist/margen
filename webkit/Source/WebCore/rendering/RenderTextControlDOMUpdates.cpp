@@ -52,27 +52,6 @@ bool RenderObjectHandle::isSearchFieldRenderer() const
     return is<RenderSearchField>(toRenderer(*this));
 }
 
-void RenderObjectHandle::imageInputAltTextDidChange()
-{
-    if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(toRenderer(*this)))
-        renderImage->updateAltText();
-}
-
-void RenderObjectHandle::attachImageInputResource(CachedImage* image)
-{
-    CheckedPtr renderer = dynamicDowncast<RenderImage>(toRenderer(*this));
-    if (!renderer)
-        return;
-
-    CheckedRef imageResource = renderer->imageResource();
-    imageResource->setCachedImage(image);
-
-    // If we have no image at all because we have no src attribute, set
-    // image height and width for the alt text instead.
-    if (!image && !imageResource->cachedImage())
-        renderer->setImageSizeForAltText();
-}
-
 // MARK: elementStateDidChange of the text-control renderers
 
 // The notifications SearchInputType and SearchFieldResultsButtonElement used to deliver by calling the renderer.

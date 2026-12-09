@@ -26,6 +26,9 @@
 
 #include "config.h"
 #include "LocalFrameViewBase.h"
+#include <WebCore/FrameViewStageClients.h>
+#include <WebCore/FrameViewStageState.h>
+#include "RenderStageServices.h"
 #include "AnchorPositionEvaluator.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
@@ -41,10 +44,7 @@
 #include "ScrollAnchoringController.h"
 #include "DocumentHost.h"
 #include "ScrollingNodeRegistry.h"
-#include "RenderLayerCompositor.h"
 #include "RenderLayerScrollableArea.h"
-#include "GraphicsContext.h"
-#include "AccessibilityRegionContext.h"
 #include "Document.h"
 #include "ContainerNodeInlines.h"
 #include "RenderElementInlines.h"
@@ -60,7 +60,6 @@
 #include "RenderObjectInlines.h"
 #include "Settings.h"
 #include "Logging.h"
-#include "TiledBacking.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/text/TextStream.h>
 namespace WebCore {
@@ -220,11 +219,9 @@ void LocalFrameViewBase::setBaseLayoutViewportOrigin(LayoutPoint origin, Trigger
     if (layoutTriggering == TriggerLayoutOrNot::Yes)
         setViewportConstrainedObjectsNeedLayout();
 
-    if (TiledBacking* tiledBacking = host().tiledBacking()) {
-        FloatRect layoutViewport = layoutViewportRect();
-        layoutViewport.moveBy(unscaledScrollOrigin()); // tiledBacking deals in top-left relative coordinates.
-        tiledBacking->setLayoutViewportRect(layoutViewport);
-    }
+    // A tiled backing exists only with a paint service; without one there is nothing to tell.
+    if (auto* client = paintStageClientIfAvailable())
+        client->layoutViewportOriginDidChange(*this);
 }
 
 void LocalFrameViewBase::setLayoutViewportOverrideRect(std::optional<LayoutRect> rect, TriggerLayoutOrNot layoutTriggering)
@@ -1025,63 +1022,6 @@ void LocalFrameViewBase::repaintContentRectangle(const IntRect& r)
     ScrollView::repaintContentRectangle(r);
 }
 
-void LocalFrameViewBase::willPaintContents(GraphicsContext& context, const IntRect&, PaintingState& paintingState, RegionContext* regionContext)
-{
-    RefPtr document = this->document();
-
-    paintingState.isTopLevelPainter = !sCurrentPaintTimeStamp;
-
-    if (paintingState.isTopLevelPainter)
-        sCurrentPaintTimeStamp = MonotonicTime::now();
-
-    paintingState.paintBehavior = m_paintBehavior;
-
-    if (RefPtr parentView = (parent() ? host().parentFrameView() : nullptr)) {
-        static constexpr OptionSet flagsToCopy {
-            PaintBehavior::FlattenCompositingLayers,
-            PaintBehavior::Snapshotting,
-            PaintBehavior::DefaultAsynchronousImageDecode,
-            PaintBehavior::ForceSynchronousImageDecode,
-            PaintBehavior::ExcludeReplacedContentExceptForIFrames,
-            PaintBehavior::ExcludeText,
-            PaintBehavior::FixedAndStickyLayersOnly,
-        };
-        m_paintBehavior.add(parentView->paintBehavior() & flagsToCopy);
-    }
-
-    if (document->printing()) {
-        m_paintBehavior.add(PaintBehavior::FlattenCompositingLayers);
-        m_paintBehavior.add(PaintBehavior::Snapshotting);
-    }
-
-    if (is<AccessibilityRegionContext>(regionContext))
-        m_paintBehavior.add(PaintBehavior::FlattenCompositingLayers);
-
-    paintingState.isFlatteningPaintOfRootFrame = (m_paintBehavior & PaintBehavior::FlattenCompositingLayers) && !host().ownerElement() && !context.detectingContentfulPaint();
-    host().willPaintContents(paintingState.isFlatteningPaintOfRootFrame);
-
-    ASSERT(!m_isPainting);
-    m_isPainting = true;
-}
-
-void LocalFrameViewBase::didPaintContents(GraphicsContext& context, const IntRect& dirtyRect, PaintingState& paintingState)
-{
-    m_isPainting = false;
-
-    host().didPaintContents(paintingState.isFlatteningPaintOfRootFrame, true);
-
-    m_paintBehavior = paintingState.paintBehavior;
-    m_lastPaintTime = MonotonicTime::now();
-
-    if (paintingState.isTopLevelPainter)
-        sCurrentPaintTimeStamp = MonotonicTime();
-
-    if (!context.paintingDisabled()) {
-        // FIXME: should probably not fire milestones for snapshot painting. https://bugs.webkit.org/show_bug.cgi?id=117623
-        host().didPaintContents(false, false);
-    }
-}
-
 void LocalFrameViewBase::paintContents(GraphicsContext& context, const IntRect& dirtyRect, SecurityOriginPaintPolicy securityOriginPaintPolicy, RegionContext* regionContext)
 {
     paintContents(context, dirtyRect, nullptr, securityOriginPaintPolicy, regionContext);
@@ -1089,64 +1029,16 @@ void LocalFrameViewBase::paintContents(GraphicsContext& context, const IntRect& 
 
 void LocalFrameViewBase::paintContents(GraphicsContext& context, const IntRect& dirtyRect, Node* subtreePaintRoot, SecurityOriginPaintPolicy securityOriginPaintPolicy, RegionContext* regionContext)
 {
-#ifndef NDEBUG
-    bool fillWithWarningColor = [&] {
-        if (this->document()->printing())
-            return false; // Printing, don't fill with warning color (can't remember why).
-
-        if (host().ownerElement())
-            return false; // Subframe, don't fill with warning color.
-
-        if (isTransparent())
-            return false; // Transparent, don't fill with warning color.
-
-        if (m_paintBehavior.containsAny({ PaintBehavior::SelectionOnly, PaintBehavior::FixedAndStickyLayersOnly }))
-            return false; // Don't fill with warning color for selection and fixed-position snapshots.
-
-        if (subtreePaintRoot)
-            return false; // Element images are transparent, don't fill with warning color.
-
-        return true;
-    }();
-
-    if (fillWithWarningColor) {
-        IntRect debugRect = frameRect();
-        debugRect.intersect(dirtyRect);
-        context.fillRect(debugRect, SRGBA<uint8_t> { 255, 64, 255 });
-    }
-#endif
-
-    CheckedPtr renderView = this->renderView();
-    if (!renderView) {
+    auto* paintClient = paintStageClientIfAvailable();
+    if (!paintClient) {
+        // The paint service is attached with the first renderer of the document: a view without a render
+        // tree has nothing to paint (the paint body logs and returns); with one a missing service is a
+        // capability failure, never a silent skip.
+        RELEASE_ASSERT_WITH_MESSAGE(!renderView(), "LocalFrameViewBase paint capability is unavailable");
         LOG_ERROR("called LocalFrameViewBase::paint with nil renderer");
         return;
     }
-
-    if (!layoutContext().inPaintableState())
-        return;
-
-    ASSERT(!needsLayout());
-    if (needsLayout()) {
-        RELEASE_LOG_FORWARDABLE(Layout, LocalFrameViewNotPaintingLayoutNeeded, host().pageID() ? host().pageID()->toUInt64() : 0, host().frameID() ? host().frameID()->toUInt64() : 0, host().isMainFrame());
-        return;
-    }
-
-    PaintingState paintingState;
-    willPaintContents(context, dirtyRect, paintingState, regionContext);
-
-    // subtreePaintRoot is used to draw only one element (and its descendants).
-    RenderObject* renderer = subtreePaintRoot ? subtreePaintRoot->renderer() : nullptr;
-    CheckedPtr rootLayer = renderView->layer();
-
-    RenderObject::SetLayoutNeededForbiddenScope forbidSetNeedsLayout(rootLayer->renderer());
-
-    rootLayer->paint(context, dirtyRect, LayoutSize(), m_paintBehavior, renderer, { }, securityOriginPaintPolicy == SecurityOriginPaintPolicy::AnyOrigin ? RenderLayer::SecurityOriginPaintPolicy::AnyOrigin : RenderLayer::SecurityOriginPaintPolicy::AccessibleOriginOnly, regionContext);
-    if (auto* scrollableRootLayer = rootLayer->scrollableArea()) {
-        if (scrollableRootLayer->containsDirtyOverlayScrollbars() && !regionContext)
-            scrollableRootLayer->paintOverlayScrollbars(context, dirtyRect, m_paintBehavior, renderer);
-    }
-
-    didPaintContents(context, dirtyRect, paintingState);
+    paintClient->paintContents(*this, context, dirtyRect, subtreePaintRoot, securityOriginPaintPolicy == SecurityOriginPaintPolicy::AnyOrigin ? FrameViewSecurityOriginPaintPolicy::AnyOrigin : FrameViewSecurityOriginPaintPolicy::AccessibleOriginOnly, regionContext);
 }
 
 void LocalFrameViewBase::setPaintBehavior(OptionSet<PaintBehavior> behavior)
@@ -1185,8 +1077,11 @@ void LocalFrameViewBase::setTracksRepaints(bool trackRepaints)
     }
 
     host().forEachFrameView([trackRepaints] (LocalFrameViewBase& view) {
-        if (CheckedPtr renderView = view.renderView())
-            renderView->compositor().setTracksRepaints(trackRepaints);
+        if (CheckedPtr renderView = view.renderView()) {
+            // Without a paint service there is no compositor that could track anything.
+            if (auto* state = renderView->paintStateIfAvailable())
+                state->setTracksRepaints(trackRepaints);
+        }
     });
 
     resetTrackedRepaints();
@@ -1196,8 +1091,10 @@ void LocalFrameViewBase::setTracksRepaints(bool trackRepaints)
 void LocalFrameViewBase::resetTrackedRepaints()
 {
     m_trackedRepaintRects.clear();
-    if (CheckedPtr renderView = this->renderView())
-        renderView->compositor().resetTrackedRepaintRects();
+    if (CheckedPtr renderView = this->renderView()) {
+        if (auto* state = renderView->paintStateIfAvailable())
+            state->resetTrackedRepaintRects();
+    }
 }
 
 String LocalFrameViewBase::trackedRepaintRectsAsText() const
@@ -1301,7 +1198,7 @@ void LocalFrameViewBase::setNeedsCompositingConfigurationUpdate()
     if (renderView && renderView->usesCompositing()) {
         if (auto* rootLayer = renderView->layer())
             rootLayer->setNeedsCompositingConfigurationUpdate();
-        renderView->compositor().scheduleCompositingLayerUpdate();
+        renderView->paintState().scheduleCompositingLayerUpdate();
     }
 }
 
@@ -1311,7 +1208,7 @@ void LocalFrameViewBase::setNeedsCompositingGeometryUpdate()
     if (renderView->usesCompositing()) {
         if (auto* rootLayer = renderView->layer())
             rootLayer->setNeedsCompositingGeometryUpdate();
-        renderView->compositor().scheduleCompositingLayerUpdate();
+        renderView->paintState().scheduleCompositingLayerUpdate();
     }
 }
 
@@ -1321,7 +1218,7 @@ void LocalFrameViewBase::setDescendantsNeedUpdateBackingAndHierarchyTraversal()
     if (renderView->usesCompositing()) {
         if (auto* rootLayer = renderView->layer())
             rootLayer->setDescendantsNeedUpdateBackingAndHierarchyTraversal();
-        renderView->compositor().scheduleCompositingLayerUpdate();
+        renderView->paintState().scheduleCompositingLayerUpdate();
     }
 }
 
@@ -1400,11 +1297,9 @@ void LocalFrameViewBase::updateBaseBackgroundColorIfNecessary()
 
 bool LocalFrameViewBase::hasExtendedBackgroundRectForPainting() const
 {
-    CheckedPtr tiledBacking = host().tiledBacking();
-    if (!tiledBacking)
-        return false;
-
-    return tiledBacking->hasMargins();
+    // Margins belong to a tiled backing; a view without a paint service has none.
+    auto* client = paintStageClientIfAvailable();
+    return client && client->hasExtendedBackgroundRectForPainting(*this);
 }
 
 void LocalFrameViewBase::updateExtendBackgroundIfNecessary()
@@ -1418,21 +1313,8 @@ void LocalFrameViewBase::updateExtendBackgroundIfNecessary()
 
 IntRect LocalFrameViewBase::extendedBackgroundRectForPainting() const
 {
-    CheckedPtr tiledBacking = host().tiledBacking();
-    if (!tiledBacking)
-        return IntRect();
-
-    CheckedPtr renderView = this->renderView();
-    if (!renderView)
-        return IntRect();
-
-    LayoutRect extendedRect = renderView->unextendedBackgroundRect();
-    if (!tiledBacking->hasMargins())
-        return snappedIntRect(extendedRect);
-
-    extendedRect.moveBy(LayoutPoint(-tiledBacking->leftMarginWidth(), -tiledBacking->topMarginHeight()));
-    extendedRect.expand(LayoutSize(tiledBacking->leftMarginWidth() + tiledBacking->rightMarginWidth(), tiledBacking->topMarginHeight() + tiledBacking->bottomMarginHeight()));
-    return snappedIntRect(extendedRect);
+    auto* client = paintStageClientIfAvailable();
+    return client ? client->extendedBackgroundRectForPainting(*this) : IntRect();
 }
 
 Color LocalFrameViewBase::documentBackgroundColor() const
@@ -1957,7 +1839,8 @@ void LocalFrameViewBase::willRecalcStyle()
     if (!renderView)
         return;
 
-    renderView->compositor().willRecalcStyle();
+    if (auto* state = renderView->paintStateIfAvailable())
+        state->willRecalcStyle();
 }
 
 void LocalFrameViewBase::styleAndRenderTreeDidChange()
@@ -2026,6 +1909,53 @@ void LocalFrameViewBase::scrollbarWidthChanged(ScrollbarWidth width)
 {
     scrollbarsController().scrollbarWidthChanged(width);
     m_needsDeferredScrollbarsUpdate = true;
+}
+
+void FrameViewStageState::bind(RenderStageServices& services)
+{
+    layout.emplace(services.family<FrameViewLayoutClient>());
+    paint.emplace(services.family<FrameViewPaintClient>());
+    style.emplace(services.family<FrameViewStyleClient>());
+}
+
+FrameViewStageState& LocalFrameViewBase::ensureStageState() const
+{
+    if (!m_stageState)
+        m_stageState = makeUnique<FrameViewStageState>();
+    return *m_stageState;
+}
+
+// A cached handle that no longer yields a client (never bound, or its service detached) is rebound once
+// from the services the document has now; a view without any service answers nullptr.
+#define FRAME_VIEW_STAGE_CLIENT(Family, field) \
+    Family* LocalFrameViewBase::field##StageClientIfAvailable() const \
+    { \
+        auto& state = ensureStageState(); \
+        if (state.field) { \
+            if (auto* client = state.field->get()) \
+                return client; \
+        } \
+        RefPtr document = this->document(); \
+        auto* services = document ? renderStageServices(*document) : nullptr; \
+        if (!services) \
+            return nullptr; \
+        state.bind(*services); \
+        return state.field->get(); \
+    } \
+    Family& LocalFrameViewBase::field##StageClient() const \
+    { \
+        auto* client = field##StageClientIfAvailable(); \
+        RELEASE_ASSERT_WITH_MESSAGE(client, "LocalFrameViewBase " #field " capability is unavailable"); \
+        return *client; \
+    }
+FRAME_VIEW_STAGE_CLIENT(FrameViewLayoutClient, layout)
+FRAME_VIEW_STAGE_CLIENT(FrameViewPaintClient, paint)
+FRAME_VIEW_STAGE_CLIENT(FrameViewStyleClient, style)
+#undef FRAME_VIEW_STAGE_CLIENT
+
+void LocalFrameViewBase::releaseStageHandles() const
+{
+    m_stageState = nullptr;
 }
 
 }

@@ -28,7 +28,6 @@
 #include "GenericCachedHTMLCollection.h"
 #include "HTMLAreaElement.h"
 #include "HTMLImageElement.h"
-#include "HitTestResult.h"
 #include "IntSize.h"
 #include "NodeRareData.h"
 #include "TypedElementDescendantIteratorInlines.h"
@@ -58,7 +57,7 @@ Ref<HTMLMapElement> HTMLMapElement::create(const QualifiedName& tagName, Documen
 
 HTMLMapElement::~HTMLMapElement() = default;
 
-bool HTMLMapElement::mapMouseEvent(LayoutPoint location, const LayoutSize& size, HitTestResult& result)
+RefPtr<HTMLAreaElement> HTMLMapElement::mapMouseEvent(LayoutPoint location, const LayoutSize& size)
 {
     RefPtr<HTMLAreaElement> defaultArea;
 
@@ -66,14 +65,10 @@ bool HTMLMapElement::mapMouseEvent(LayoutPoint location, const LayoutSize& size,
         if (area->isDefault()) {
             if (!defaultArea)
                 defaultArea = area.ptr();
-        } else if (area->mapMouseEvent(location, size, result))
-            return true;
+        } else if (area->mapMouseEvent(location, size))
+            return area.ptr();
     }
-    
-    if (defaultArea) {
-        result.setInnerNode(defaultArea.get());
-        result.setURLElement(defaultArea.get());
-    }
+
     return defaultArea;
 }
 

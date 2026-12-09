@@ -1,6 +1,5 @@
 Source/WebCore/html/parser/HTMLTokenizer.cpp
 Source/WebCore/html/parser/HTMLEntityParser.cpp
 Source/WebCore/html/parser/HTMLEntitySearch.cpp
-Source/WebCore/html/parser/HTMLParserIdioms.cpp
 Source/WebCore/platform/text/SegmentedString.cpp
 build:WebCore/DerivedSources/HTMLEntityTable.cpp

@@ -20,10 +20,10 @@
 
 #pragma once
 
+#include "ComputedStyleHandle.h"
 #include "MutableStyleProperties.h"
 #include "SVGResourceElementClient.h"
 #include "SVGTests.h"
-#include "StyleResolver.h"
 #include <wtf/HashSet.h>
 #include <wtf/Noncopyable.h>
 #include <wtf/StdLibExtras.h>
@@ -99,7 +99,7 @@ private:
     bool m_useOverrideComputedStyle : 1;
     bool m_needsOverrideComputedStyleUpdate : 1;
     RefPtr<MutableStyleProperties> m_animatedSMILStyleProperties;
-    std::unique_ptr<Style::ComputedStyle> m_overrideComputedStyle;
+    ComputedStyleHandle m_overrideComputedStyle; // G3 Z: owned through the style layer, so this header names no style type
     std::unique_ptr<SVGConditionalProcessingAttributes> m_conditionalProcessingAttributes;
 };
 

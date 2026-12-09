@@ -1,0 +1,6 @@
+layout/algorithms/g5/v/FrameViewLayout.cpp
+paint/g5/v/FrameViewPaint.cpp
+paint/g5/v/FrameViewStyle.cpp
+paint/g5/v/FrameViewStageRegistration.cpp
+rendering/stage/v/FrameViewStageClients.h
+rendering/stage/v/FrameViewStageState.h

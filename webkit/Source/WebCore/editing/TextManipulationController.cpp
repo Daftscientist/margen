@@ -46,6 +46,7 @@
 #include "LocalFrameView.h"
 #include "Logging.h"
 #include "NodeRenderStyle.h"
+#include "NodeRendererInlines.h"
 #include "NodeTraversal.h"
 #include "PseudoElement.h"
 #include "RenderBox.h"

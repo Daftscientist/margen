@@ -32,6 +32,7 @@
 #include "CSSValuePool.h"
 #include "Document.h"
 #include "EditingInlines.h"
+#include "EditingLayout.h"
 #include "Editor.h"
 #include "ElementChildIteratorInlines.h"
 #include "HTMLFontElement.h"

@@ -30,14 +30,12 @@
 #include "CSSComputedStyleDeclaration.h"
 #include "CSSPropertyParser.h"
 #include "CSSSerializationContext.h"
+#include "DOMLayerRegistry.h"
+#include "DOMStyleLayer.h"
 #include "Document.h"
 #include "Element.h"
 #include "NodeDocument.h"
-#include "StyleComputedStyle+GettersInlines.h"
-#include "StyleCustomProperty.h"
-#include "StyleExtractor.h"
 #include "StylePropertyShorthand.h"
-#include "StyleScope.h"
 #include <ranges>
 #include <wtf/KeyValuePair.h>
 
@@ -53,19 +51,26 @@ ComputedStylePropertyMapReadOnly::ComputedStylePropertyMapReadOnly(Element& elem
 {
 }
 
+// The Style::Extractor of every read below is constructed over the element alone: the visited-style flag is off and there is no pseudo-element.
+static DOMStyleLayer::ComputedStyleTarget computedTarget(Element& element)
+{
+    static const std::optional<Style::PseudoElementIdentifier> noPseudoElement;
+    return { element, false, noPseudoElement };
+}
+
 RefPtr<CSSValue> ComputedStylePropertyMapReadOnly::propertyValue(CSSPropertyID propertyID) const
 {
-    return Style::Extractor { m_element.get() }.propertyValue(propertyID, Style::Extractor::UpdateLayout::Yes, Style::ExtractorState::PropertyValueType::Computed);
+    return DOMLayerRegistry::style().computedPropertyValue(computedTarget(*m_element.get()), propertyID, DOMStyleLayer::ComputedStyleLayout::Yes, DOMStyleLayer::ComputedStyleValueType::Computed);
 }
 
 String ComputedStylePropertyMapReadOnly::shorthandPropertySerialization(CSSPropertyID propertyID) const
 {
-    return Style::Extractor { m_element.get() }.propertyValueSerialization(propertyID, CSS::defaultSerializationContext(), Style::Extractor::UpdateLayout::Yes, Style::ExtractorState::PropertyValueType::Computed);
+    return DOMLayerRegistry::style().computedPropertyValueSerialization(computedTarget(*m_element.get()), propertyID, CSS::defaultSerializationContext(), DOMStyleLayer::ComputedStyleLayout::Yes, DOMStyleLayer::ComputedStyleValueType::Computed);
 }
 
 RefPtr<CSSValue> ComputedStylePropertyMapReadOnly::customPropertyValue(const AtomString& property) const
 {
-    return Style::Extractor { m_element.get() }.customPropertyValue(property);
+    return DOMLayerRegistry::style().computedCustomPropertyValue(computedTarget(*m_element.get()), property);
 }
 
 unsigned ComputedStylePropertyMapReadOnly::size() const
@@ -75,13 +80,12 @@ unsigned ComputedStylePropertyMapReadOnly::size() const
     if (!element)
         return 0;
 
-    Style::Extractor::updateStyleIfNeededForProperty(*element.get(), CSSPropertyCustom);
-
-    CheckedPtr style = element->computedStyle();
-    if (!style)
+    // Updates style first; the exposed properties are counted only for an element with a computed style.
+    auto customPropertyCount = DOMLayerRegistry::style().computedCustomPropertyCount(*element, std::nullopt);
+    if (!element->computedStyle())
         return 0;
 
-    return protect(element->document())->exposedComputedCSSPropertyIDs().size() + style->inheritedCustomProperties().size() + style->nonInheritedCustomProperties().size();
+    return protect(element->document())->exposedComputedCSSPropertyIDs().size() + customPropertyCount;
 }
 
 Vector<StylePropertyMapReadOnly::StylePropertyMapEntry> ComputedStylePropertyMapReadOnly::entries(ScriptExecutionContext*) const
@@ -93,22 +97,18 @@ Vector<StylePropertyMapReadOnly::StylePropertyMapEntry> ComputedStylePropertyMap
     // https://drafts.css-houdini.org/css-typed-om-1/#the-stylepropertymap
     Vector<StylePropertyMapReadOnly::StylePropertyMapEntry> values;
 
-    // Ensure custom property counts are correct.
-    Style::Extractor::updateStyleIfNeededForProperty(*element.get(), CSSPropertyCustom);
-
-    CheckedPtr style = element->computedStyle();
-    if (!style)
+    // The custom properties of the computed style (the style is updated first so that the counts are correct); none without a style.
+    auto customProperties = DOMLayerRegistry::style().computedCustomPropertyEntries(*element);
+    if (!customProperties)
         return values;
 
     Ref document = element->document();
-    Ref inheritedCustomProperties = style->inheritedCustomProperties();
-    Ref nonInheritedCustomProperties = style->nonInheritedCustomProperties();
     const auto& exposedComputedCSSPropertyIDs = document->exposedComputedCSSPropertyIDs();
-    values.reserveInitialCapacity(exposedComputedCSSPropertyIDs.size() + inheritedCustomProperties->size() + nonInheritedCustomProperties->size());
+    values.reserveInitialCapacity(exposedComputedCSSPropertyIDs.size() + customProperties->size());
 
-    Style::Extractor computedStyleExtractor { element.get() };
+    auto target = computedTarget(*element);
     values.appendContainerWithMapping(exposedComputedCSSPropertyIDs, [&](auto propertyID) {
-        auto value = computedStyleExtractor.propertyValue(propertyID, Style::Extractor::UpdateLayout::No, Style::ExtractorState::PropertyValueType::Computed);
+        auto value = DOMLayerRegistry::style().computedPropertyValue(target, propertyID, DOMStyleLayer::ComputedStyleLayout::No, DOMStyleLayer::ComputedStyleValueType::Computed);
         return makeKeyValuePair(
             nameString(propertyID),
             StylePropertyMapReadOnly::reifyValueToVector(
@@ -119,20 +119,17 @@ Vector<StylePropertyMapReadOnly::StylePropertyMapEntry> ComputedStylePropertyMap
         );
     });
 
-    for (const RefPtr map : { nonInheritedCustomProperties.ptr(), inheritedCustomProperties.ptr() }) {
-        map->forEach([&](auto& it) {
-            values.append(
-                makeKeyValuePair(
-                    it.key,
-                    StylePropertyMapReadOnly::reifyValueToVector(
-                        document,
-                        computedStyleExtractor.customPropertyValue(it.value->name()),
-                        AtomString { it.value->name() }
-                    )
+    for (auto& custom : *customProperties) {
+        values.append(
+            makeKeyValuePair(
+                custom.key,
+                StylePropertyMapReadOnly::reifyValueToVector(
+                    document,
+                    DOMLayerRegistry::style().computedCustomPropertyValue(target, custom.name),
+                    custom.name
                 )
-            );
-            return IterationStatus::Continue;
-        });
+            )
+        );
     }
 
     std::ranges::sort(values, [](const auto& a, const auto& b) {

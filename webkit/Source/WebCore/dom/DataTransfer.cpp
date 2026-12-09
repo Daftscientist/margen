@@ -35,7 +35,6 @@
 #include "DocumentFragment.h"
 #include "DocumentServicesProvider.h"
 #if ENABLE(DRAG_SUPPORT)
-#include "LocalFrameViewBase.h"
 #endif
 #include "DocumentQuirks.h"
 #include "DragData.h"
@@ -615,7 +614,7 @@ DragImageRef DataTransfer::createDragImage(const Document* document, IntPoint& l
     location = m_dragLocation;
 
     if (m_dragImage) {
-        HostWindow* hostWindow = document && document->frameView() ? protect(document->frameView())->hostWindow() : nullptr;
+        HostWindow* hostWindow = document && document->boundHost() ? document->boundHost()->hostWindow() : nullptr;
         auto deviceScaleFactor = document ? document->deviceScaleFactor() : 1.f;
         return createDragImageFromImage(protect(protect(m_dragImage)->image()).get(), ImageOrientation::Orientation::None, hostWindow, deviceScaleFactor);
     }

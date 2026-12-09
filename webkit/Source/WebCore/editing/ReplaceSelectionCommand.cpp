@@ -43,6 +43,7 @@
 #include "DocumentFragment.h"
 #include "DocumentView.h"
 #include "Editing.h"
+#include "EditingLayout.h"
 #include "EditingBehavior.h"
 #include "EditingStyle.h"
 #include "EditingInlines.h"
@@ -88,6 +89,7 @@
 #include "UnicodeHelpers.h"
 #include "VisibleUnits.h"
 #include "markup.h"
+#include "MarkupVisualAppearance.h"
 #include <wtf/IterationStatus.h>
 #include <wtf/NeverDestroyed.h>
 #include <wtf/RobinHoodHashSet.h>

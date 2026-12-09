@@ -266,6 +266,13 @@ owner; no allowlist, no gate change):
 The chain attribution for the compose pair is measured (compiler -H); the
 class-header attribution is by direct include inspection.
 
+## Performance follow-up
+
+The layout median is +2.06% against the baseline. That is within the measured
+A/A noise band (−1.6%..+3.5% at load 8–13), so it is not a measured regression.
+A perf profile on a quieter or bigger build host is still owed before G5
+closes (owner: G5 Z).
+
 ## Not done
 
 Native crates N1/N2 and the Cargo/isolation proofs belong to later packages and

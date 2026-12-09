@@ -54,7 +54,6 @@
 #include "ScriptElement.h"
 #include "Settings.h"
 #include "SharedBuffer.h"
-#include "StyleScope.h"
 #include "TemplateContentDocumentFragment.h"
 #include "TextResourceDecoder.h"
 #include "TransformSource.h"

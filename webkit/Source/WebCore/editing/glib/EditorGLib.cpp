@@ -47,6 +47,7 @@
 #include "XLinkNames.h"
 #include "markup.h"
 
+#include "MarkupVisualAppearance.h"
 namespace WebCore {
 
 void Editor::pasteWithPasteboard(Pasteboard* pasteboard, OptionSet<PasteOption> options)

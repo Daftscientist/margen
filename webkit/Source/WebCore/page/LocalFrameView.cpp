@@ -80,6 +80,7 @@
 #include "Logging.h"
 #include "MemoryCache.h"
 #include "NodeRenderStyle.h"
+#include "NodeRendererInlines.h"
 #include "NullGraphicsContext.h"
 #include "Page.h"
 #include "PageColorSampler.h"

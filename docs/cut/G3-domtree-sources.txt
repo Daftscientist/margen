@@ -274,9 +274,11 @@ dom/FragmentDirectiveUtilities.cpp
 dom/FragmentDirectiveUtilities.h
 dom/FrameLimits.h
 dom/FrameLoadState.h
+dom/FrameViewRetention.h
 dom/FullscreenOptions.h
 dom/GCReachableRef.h
 dom/GetHTMLOptions.h
+dom/HTMLParserScriptingFlagPolicy.h
 dom/HashChangeEvent.cpp
 dom/HashChangeEvent.h
 dom/HitTestRequest.h
@@ -304,6 +306,7 @@ dom/IntersectionObserverMarginBox.h
 dom/InvalidateContentEventRegionsReason.h
 dom/KeyboardEvent.cpp
 dom/KeyboardEvent.h
+dom/LayoutDisallowedScopeValues.h
 dom/LinkDecorationFilteringTrigger.h
 dom/LiveNodeList.cpp
 dom/LiveNodeList.h
@@ -368,6 +371,7 @@ dom/PageSwapEvent.cpp
 dom/PageSwapEvent.h
 dom/PageTransitionEvent.cpp
 dom/PageTransitionEvent.h
+dom/PaginationValues.h
 dom/ParserContentPolicy.h
 dom/PointerEvent.cpp
 dom/PointerEvent.h
@@ -414,6 +418,7 @@ dom/ResizeObserverCallback.h
 dom/ResizeObserverEntry.h
 dom/ResizeObserverOptions.h
 dom/ResizeObserverSize.h
+dom/SVGRendererUpdateType.h
 dom/SandboxFlags.h
 dom/ScopedEventQueue.cpp
 dom/ScopedEventQueue.h
@@ -478,6 +483,7 @@ dom/StringCallback.cpp
 dom/StringCallback.h
 dom/StyleChangeInvalidation.cpp
 dom/StyleChangeInvalidation.h
+dom/StyleChangeValues.h
 dom/StyleEnvironment.h
 dom/StyleInvalidationClient.h
 dom/StyleValidity.h
@@ -718,6 +724,8 @@ html/HTMLOutputElement.cpp
 html/HTMLOutputElement.h
 html/HTMLParagraphElement.cpp
 html/HTMLParagraphElement.h
+html/HTMLParserIdioms.cpp
+html/HTMLParserIdioms.h
 html/HTMLPictureElement.cpp
 html/HTMLPictureElement.h
 html/HTMLPreElement.cpp
@@ -739,6 +747,8 @@ html/HTMLSourceElement.cpp
 html/HTMLSourceElement.h
 html/HTMLSpanElement.cpp
 html/HTMLSpanElement.h
+html/HTMLSrcsetParser.cpp
+html/HTMLSrcsetParser.h
 html/HTMLStyleElement.cpp
 html/HTMLStyleElement.h
 html/HTMLSummaryElement.cpp
@@ -918,8 +928,6 @@ dom/editing/Editing.cpp
 dom/editing/Editing.h
 dom/editing/EditingBoundary.h
 dom/editing/EditingInlines.h
-dom/editing/EditingStyle.cpp
-dom/editing/EditingStyle.h
 dom/editing/TextIteratorBehavior.h
 dom/editing/VisiblePosition.h
 dom/editing/VisibleSelection.cpp
@@ -1044,8 +1052,6 @@ dom/cssom/DOMCSSNamespace+CSSPropertiesandValues.idl
 dom/cssom/DOMCSSNamespace.cpp
 dom/cssom/DOMCSSNamespace.h
 dom/cssom/DOMCSSNamespace.idl
-dom/cssom/DOMCSSRegisterCustomProperty.cpp
-dom/cssom/DOMCSSRegisterCustomProperty.h
 dom/cssom/DOMMatrix.cpp
 dom/cssom/DOMMatrix.h
 dom/cssom/DOMMatrix.idl
@@ -1062,9 +1068,6 @@ dom/cssom/LinkStyle.idl
 dom/cssom/MediaList.cpp
 dom/cssom/MediaList.h
 dom/cssom/MediaList.idl
-dom/cssom/MediaQueryList.cpp
-dom/cssom/MediaQueryList.h
-dom/cssom/MediaQueryList.idl
 dom/cssom/MediaQueryListEvent.cpp
 dom/cssom/MediaQueryListEvent.h
 dom/cssom/MediaQueryListEvent.idl

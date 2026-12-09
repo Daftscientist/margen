@@ -32,6 +32,7 @@
 #include "Document.h"
 #include "DocumentEditing.h"
 #include "LocalFrameViewBase.h"
+#include "NodeRendererInlines.h"
 #include "VisibleSelection.h"
 #include "ElementInlines.h"
 #include "GraphicsLayer.h"

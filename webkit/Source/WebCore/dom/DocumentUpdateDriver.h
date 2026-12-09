@@ -3,6 +3,7 @@
 #pragma once
 
 #include "ComputedStyleHandle.h"
+#include "SVGRendererUpdateType.h"
 #include <WebCore/Document.h>
 #include <optional>
 #include <wtf/OptionSet.h>
@@ -77,7 +78,7 @@ public:
     virtual void resetPendingRenderTreeUpdate() = 0;
     virtual void updateRenderTree(std::unique_ptr<Style::Update>&& styleUpdate) = 0;
     virtual void updateTextRenderer(Text& text, unsigned offsetOfReplacedText, unsigned lengthOfReplacedText) = 0;
-    virtual void updateSVGRenderer(SVGElement& element, Style::SVGRendererUpdateType kind) = 0;
+    virtual void updateSVGRenderer(Element& svgElement, SVGRendererUpdateType kind) = 0;
     virtual bool isPageBoxVisible(int pageIndex) = 0;
     virtual void pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int& marginTop, int& marginRight, int& marginBottom, int& marginLeft) = 0;
     virtual bool isLayoutPending() const = 0;

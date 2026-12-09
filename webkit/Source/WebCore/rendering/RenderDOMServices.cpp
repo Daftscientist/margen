@@ -56,6 +56,7 @@
 #include "RenderWidget.h"
 #include "SVGElement.h"
 #include "ScrollBehavior.h"
+#include "Settings.h"
 #include "ShadowRoot.h"
 #include "SimpleRange.h"
 #include "TextIterator.h"
@@ -308,11 +309,6 @@ RenderDOMServices& RenderDOMServices::singleton()
 std::unique_ptr<DocumentExtension> RenderDOMServices::createDocumentExtension(Document& document)
 {
     return makeUnique<RenderDocumentExtension>(document);
-}
-
-RendererHandle* RenderDOMServices::rendererHandle(const Node& node)
-{
-    return toHandle(node.renderer());
 }
 
 void RenderDOMServices::suspendWidgetHierarchyUpdates()

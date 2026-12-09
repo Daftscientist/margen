@@ -70,6 +70,7 @@
 #include "StyleDocumentScope.h"
 #include "StyleFontSizeFunctions.h"
 #include "StyleOriginatedTimelinesController.h"
+#include "StylePipeline.h"
 #include "StylePositionTryFallbackTactic.h"
 #include "StyleResolver.h"
 #include "StyleTreeResolverInlines.h"
@@ -116,7 +117,7 @@ TreeResolver::Scope::Scope(Document& document, Update& update)
     for (Ref shadowRoot : document.inDocumentShadowRoots())
         const_cast<ShadowRoot&>(shadowRoot.get()).styleScope().resolver();
 
-    selectorMatchingState.containerQueryEvaluationState.styleUpdate = &update;
+    selectorMatchingState.containerQueryEvaluationState.pendingStyles = &update;
 }
 
 TreeResolver::Scope::Scope(ShadowRoot& shadowRoot, Scope& enclosingScope)
@@ -722,7 +723,7 @@ ResolutionContext TreeResolver::makeResolutionContext()
         parentBoxStyle(),
         documentElementStyle(),
         &scope().selectorMatchingState,
-        &m_treeResolutionState
+        &m_treeResolutionState.anchorPositionedStates
     };
 }
 
@@ -741,7 +742,7 @@ ResolutionContext TreeResolver::makeResolutionContextForPseudoElement(const Elem
         parentBoxStyleForPseudoElement(elementUpdate),
         documentElementStyle(),
         &scope().selectorMatchingState,
-        &m_treeResolutionState
+        &m_treeResolutionState.anchorPositionedStates
     };
 }
 
@@ -757,7 +758,7 @@ std::optional<ResolutionContext> TreeResolver::makeResolutionContextForInherited
         parentBoxStyleForPseudoElement(elementUpdate),
         documentElementStyle(),
         &scope().selectorMatchingState,
-        &m_treeResolutionState
+        &m_treeResolutionState.anchorPositionedStates
     };
 }
 
@@ -1048,7 +1049,7 @@ std::unique_ptr<Style::ComputedStyle> TreeResolver::resolveAgainInDifferentConte
         &parentStyle,
         resolutionContext.documentElementStyle,
         &styleable.element,
-        &m_treeResolutionState,
+        &m_treeResolutionState.anchorPositionedStates,
         WTF::move(positionTryFallback)
     };
 
@@ -1086,7 +1087,7 @@ HashSet<AnimatableCSSProperty> TreeResolver::applyCascadeAfterAnimation(Style::C
         resolutionContext.parentStyle,
         resolutionContext.documentElementStyle,
         &element,
-        &m_treeResolutionState
+        &m_treeResolutionState.anchorPositionedStates
     };
 
     auto styleBuilder = Builder {
@@ -1608,7 +1609,7 @@ std::unique_ptr<Update> TreeResolver::resolve()
     if (!m_didFirstInterleavedLayout && !m_document->styleScope().anchorPositionedToAnchorMap().isEmptyIgnoringNullReferences())
         m_needsInterleavedLayout = true;
 
-    Adjuster::propagateToDocumentElementAndInitialContainingBlock(*m_update, m_document);
+    StyleCompose::StylePipeline::propagateRootToUpdate(*m_update, m_document);
 
     return WTF::move(m_update);
 }

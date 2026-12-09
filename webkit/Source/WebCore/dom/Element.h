@@ -447,15 +447,14 @@ public:
 
     virtual void copyNonAttributePropertiesFromElement(const Element&) { }
 
-    virtual RenderPtr<RenderElement> createElementRenderer(Style::ComputedStyle&&, const RenderTreePosition&);
     virtual bool rendererIsNeeded(const Style::ComputedStyle&);
     virtual bool isReplaced(const Style::ComputedStyle* = nullptr) const { return false; }
 
     // G3 D4: which case of the render layer's factory (rendering/updating/ElementRendererFactory.cpp) builds this
-    // element's renderer; Generic is RenderElement::createFor. Overridden by every class that overrides createElementRenderer.
+    // element's renderer; Generic is RenderElement::createFor. Overridden by every class whose renderer is not the generic one.
     virtual ElementRendererKind rendererKind() const;
     // G3 C3: which body of the style layer's custom-style table resolves this element's style; None is no custom style.
-    // Overridden by every class that overrides resolveCustomStyle.
+    // Overridden by every class whose style is resolved by a body of that table.
     virtual CustomStyleKind customStyleKind() const;
 
     inline ShadowRoot* shadowRoot() const;
@@ -625,6 +624,8 @@ public:
     // which existing guard the outer value reproduces exactly; the two guards differ for RenderSVGInline.
     virtual std::optional<std::optional<FloatRect>> svgLayoutBoundingBox(SVGLayoutBoxQuery) const { return std::nullopt; }
     virtual void detachAllLazyProperties() { }
+    // The attribute is a property that SVG animation drives (SVGElement::isAnimatedPropertyAttribute); false for every other element.
+    virtual bool isAnimatedPropertyAttribute(const QualifiedName&) const { return false; }
 
     WEBCORE_EXPORT const AtomString& NODELETE userAgentPart() const;
     WEBCORE_EXPORT void setUserAgentPart(const AtomString&);
@@ -811,7 +812,6 @@ public:
     virtual void didAttachRenderers();
     virtual void willDetachRenderers();
     virtual void didDetachRenderers();
-    virtual std::optional<Style::UnadjustedStyle> resolveCustomStyle(const Style::ResolutionContext&, const Style::ComputedStyle* shadowHostStyle);
 
     LayoutRect absoluteEventHandlerBounds(bool& includesFixedPositionElements) override;
 

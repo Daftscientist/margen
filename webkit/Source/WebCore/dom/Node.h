@@ -470,16 +470,15 @@ public:
 
     // G3 D3: the node's renderer as the DOM-facing handle; dom code reads the renderer through it (RendererHandle.h).
     RendererHandle* rendererHandle() const { return m_renderer; }
-    // The render layer's own type. Transitional (D15): rendering/NodeRendererInlines.h will hold the definition (toRenderer) once
-    // every dom and html caller of renderer(), renderBox() and renderBoxModelObject() includes it or uses the handle (Z). Until
-    // then the definition stays here: RenderObject derives from RendererHandle as its first, primary base (RenderObjectHandle, in
-    // rendering/RenderObject.h), so both pointers have the same value; margen_g1_plumbing checks it on live renderers.
+    // The render layer's own type, for null tests and for callers that include the render headers: RenderObject derives from
+    // RendererHandle as its first, primary base (RenderObjectHandle, in rendering/RenderObject.h), so both pointers have the
+    // same value (rendering/NodeRendererInlines.h holds the checked conversions); margen_g1_plumbing checks it on live renderers.
     RenderObject* renderer() const { return reinterpret_cast<RenderObject*>(m_renderer); }
-    void setRenderer(RenderObject*); // Defined in NodeInlines.h
+    inline void setRenderer(RenderObject*); // Defined in rendering/NodeRendererInlines.h (only the render tree sets it)
 
     // Use these two methods with caution.
-    inline RenderBox* renderBox() const; // Defined in NodeInlines.h
-    inline RenderBoxModelObject* renderBoxModelObject() const; // Defined in NodeInlines.h
+    inline RenderBox* renderBox() const; // Defined in rendering/NodeRendererInlines.h (render, style, layout and page TUs include it)
+    inline RenderBoxModelObject* renderBoxModelObject() const; // Defined in rendering/NodeRendererInlines.h
 
     // Wrapper for nodes that don't have a renderer, but still cache the style (like HTMLOptionElement).
     inline const Style::ComputedStyle* renderStyle() const; // Defined in NodeRenderStyle.h

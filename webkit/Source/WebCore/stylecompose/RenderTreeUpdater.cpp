@@ -41,6 +41,7 @@
 #include "LocalFrameViewBase.h"
 #include "LocalFrameViewLayoutContext.h"
 #include "NodeRenderStyle.h"
+#include "NodeRendererInlines.h"
 #include "PseudoElement.h"
 #include "RenderBoxInlines.h"
 #include "RenderDescendantIterator.h"
@@ -63,6 +64,7 @@
 #include "StyleableRenderAdapter.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
+#include "StylePipelineUpdate.h"
 #include "StyleResolver.h"
 #include "StyleTreeResolver.h"
 #include <wtf/Scope.h>
@@ -677,8 +679,7 @@ void RenderTreeUpdater::storePreviousRenderer(Node& node)
 
 void RenderTreeUpdater::updateRenderViewStyle()
 {
-    if (m_styleUpdate->initialContainingBlockUpdate())
-        m_document->renderView()->setStyle(Style::ComputedStyle::clone(*m_styleUpdate->initialContainingBlockUpdate()));
+    StyleCompose::publishRootStyleChanges(m_document, *m_styleUpdate);
 }
 
 static void invalidateRebuildRootIfNeeded(Node& node)

@@ -29,7 +29,6 @@
 #include <WebCore/KeyboardScroll.h>
 #include <WebCore/RectEdges.h>
 #include <WebCore/ScrollAlignment.h>
-#include <WebCore/ScrollSnapOffsetsInfo.h>
 #include <WebCore/ScrollTypes.h>
 #include <WebCore/Scrollbar.h>
 #include <wtf/AbstractCanMakeCheckedPtr.h>
@@ -44,6 +43,11 @@ class TextStream;
 }
 
 namespace WebCore {
+
+// G3 Z: ScrollableArea names the snap offsets in declarations only (rendering/ScrollSnapOffsetsInfo.h defines the
+// template and these aliases; its includers include it).
+template <typename UnitType, typename RectType> struct ScrollSnapOffsetsInfo;
+using LayoutScrollSnapOffsetsInfo = ScrollSnapOffsetsInfo<LayoutUnit, LayoutRect>;
 
 class FloatPoint;
 class GraphicsContext;

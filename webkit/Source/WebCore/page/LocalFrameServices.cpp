@@ -233,6 +233,21 @@ LocalFrameViewBase* LocalFrameServices::frameView() const
     return m_frame.view();
 }
 
+DocumentHost::RetainedFrameView LocalFrameServices::retainFrameView()
+{
+    RefPtr view = m_frame.view();
+    if (!view)
+        return { };
+    auto* raw = view.leakRef();
+    return { raw, [](LocalFrameViewBase* retained) { adoptRef(*retained); } };
+}
+
+HostWindow* LocalFrameServices::hostWindow() const
+{
+    RefPtr view = m_frame.view();
+    return view ? view->hostWindow() : nullptr;
+}
+
 Document* LocalFrameServices::document() const
 {
     return m_frame.document();

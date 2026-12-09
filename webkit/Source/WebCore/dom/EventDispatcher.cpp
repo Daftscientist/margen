@@ -25,7 +25,7 @@
 
 #include "config.h"
 #include "EventDispatcher.h"
-#include "LocalFrameViewBase.h" // RefPtr<LocalFrameViewBase> keeps the view alive across dispatch; D1 owns Document::frameView()
+#include "FrameViewRetention.h" // keeps the view alive across dispatch (dom code never names the view type)
 
 #include "CompositionEvent.h"
 #include "EventContext.h"
@@ -177,7 +177,7 @@ void EventDispatcher::dispatchEvent(Node& node, Event& event)
 
     Ref protectedNode { node };
     Ref document = node.document();
-    RefPtr protectedView { document->frameView() };
+    FrameViewRetention protectedView { document->boundHost() };
 
     auto typeInfo = eventNames().typeInfoForEvent(event.type());
     auto listenerCounts = eventListenerCounts(document, event);

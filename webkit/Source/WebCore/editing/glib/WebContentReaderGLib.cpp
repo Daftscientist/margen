@@ -38,6 +38,7 @@
 #include "Page.h"
 #include "Settings.h"
 #include "markup.h"
+#include "MarkupVisualAppearance.h"
 #include <wtf/URL.h>
 
 namespace WebCore {

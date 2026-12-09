@@ -10,6 +10,7 @@
 #include "HTMLParserIdioms.h"
 #include "HTMLTextAreaElement.h"
 #include "InputType.h"
+#include "NodeRendererInlines.h"
 #include "RenderBox.h"
 #include "RenderBoxInlines.h"
 #include "RenderButton.h"

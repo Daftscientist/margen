@@ -26,7 +26,6 @@
 
 namespace WebCore {
 
-class HitTestResult;
 class HTMLImageElement;
 class LayoutPoint;
 class LayoutSize;
@@ -41,7 +40,8 @@ public:
 
     const AtomString& getName() const LIFETIME_BOUND { return m_name; }
 
-    bool mapMouseEvent(LayoutPoint location, const LayoutSize&, HitTestResult&);
+    // The area that the location hits (the default area when none does), for the caller's HitTestResult.
+    RefPtr<HTMLAreaElement> mapMouseEvent(LayoutPoint location, const LayoutSize&);
     
     RefPtr<HTMLImageElement> imageElement();
     WEBCORE_EXPORT Ref<HTMLCollection> areas();

@@ -29,6 +29,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 #include "config.h"
+#include "EngineDOMLayers.h"
 #include "Page.h"
 #include "PageConfiguration.h"
 #include "EmptyClients.h"
@@ -40,6 +41,7 @@
 #include "DocumentFragment.h"
 #include "markup.h"
 
+#include "MarkupVisualAppearance.h"
 #include "LocalFrameServices.h"
 #include "TextResourceDecoder.h"
 #include "DocumentWriter.h"
@@ -75,6 +77,8 @@ void PageRuntimeServicesProvider::registerOnce()
 {
     static std::once_flag once;
     std::call_once(once, [] {
+        // G3 Z (O6): documents created before any Page see the real DOM layers (the call is once-only).
+        registerEngineDOMLayers();
         static NeverDestroyed<PageRuntimeServicesProvider> provider;
         Image::setSVGImageCreator([](ImageObserver* observer) -> RefPtr<Image> {
             return SVGImage::create(observer);
