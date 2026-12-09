@@ -27,6 +27,7 @@
 #include "RenderElement.h"
 #include "RenderListItem.h"
 #include "RenderView.h"
+#include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleDOMServices.h"
@@ -428,6 +429,96 @@ static void checkSessionGenerations(const std::function<void()>& layout, Documen
     std::puts("G4 P11 session: GREEN (assembled per resolution, refreshed per layout generation, read by the lower code)");
 }
 
+static unsigned highest(const Vector<Style::StyleResolutionGeneration>& generations)
+{
+    unsigned result = 0;
+    for (auto generation : generations)
+        result = std::max<unsigned>(result, generation);
+    return result;
+}
+
+static void checkResumedPassConsumers(const std::function<void()>& layout, Document& document)
+{
+    // Style that only resolves in the resumed pass of an interleaved resolution (inside the container's query) reads the
+    // refreshed session, never the document's services. The services are told the generation of every request and report
+    // different facts for a refreshed generation: viewport units, container units, the outermost SVG element's z-index fact
+    // and the container query itself all see the refreshed facts, and the length contexts that read the document instead
+    // (generation 0) would see the live ones.
+    // The z-index fact of an outermost <svg> is asked only with the layer based SVG engine, which must be on before the element exists.
+    Page::forEachPage([&](Page& corePage) {
+        auto* frame = corePage.localMainFrame();
+        if (frame && frame->document() == &document)
+            corePage.settings().setLayerBasedSVGEngineEnabled(true);
+    });
+    CHECK(document.settings().layerBasedSVGEngineEnabled());
+    RefPtr host = element(document, "uhost");
+    CHECK(host);
+    CHECK(!host->setInnerHTML("<div id=uchild></div><svg id=usvg width=20 height=10></svg>"_s).hasException());
+    layout();
+    RefPtr child = element(document, "uchild");
+    RefPtr svg = element(document, "usvg");
+    CHECK(child && svg);
+    auto childX = [&] { return child->renderer()->absoluteBoundingBoxRect().x(); };
+
+    // Live facts: 1vh of the 300px viewport, 10cqw of the 240px container.
+    setClass(*host, "wide");
+    layout();
+    CHECK(width(*child) == 50);
+    CHECK_EQ(height(*child), 3);
+    CHECK_EQ(childX(), 24);
+    setClass(*host, "");
+    layout();
+    CHECK(width(*child) == 20);
+
+    G4Test::ScopedDecorator scoped(document);
+    auto& state = scoped.get();
+    state.editViewportForGeneration = [](Style::StyleViewportInputs& inputs, Style::StyleResolutionGeneration generation) {
+        if (generation < 1)
+            return;
+        // The refreshed generation reports a viewport twice as tall: 1vh is 6px.
+        auto doubled = [](std::optional<FloatSize>& size) {
+            if (size)
+                size = FloatSize { size->width(), size->height() * 2 };
+        };
+        doubled(inputs.defaultViewportSize);
+        doubled(inputs.smallViewportSize);
+        doubled(inputs.largeViewportSize);
+        doubled(inputs.dynamicViewportSize);
+    };
+    state.editContainerForGeneration = [&](const Element& target, Style::StyleResolutionGeneration generation, Style::ContainerQueryFacts& facts) {
+        if (generation < 1 || &target != host.get() || !facts.contentBoxSize)
+            return;
+        // The refreshed generation reports a container of 400px: 10cqw is 40px (and the query (width > 200px) still holds).
+        facts.contentBoxSize = LayoutSize { 400, facts.contentBoxSize->height() };
+        facts.contentBoxLogicalWidth = LayoutUnit { 400 };
+    };
+    setClass(*host, "wide");
+    layout();
+    // Every container request of the resumed pass (selection and box facts of the query and of the container unit) carries the
+    // refreshed generation.
+    CHECK(!state.containerGenerations.isEmpty());
+    for (auto generation : state.containerGenerations)
+        CHECK(generation >= 1);
+    CHECK(width(*child) == 50);
+    CHECK_EQ(height(*child), 6);
+    CHECK_EQ(childX(), 40);
+    // The SVG element's z-index fact was asked of the provider with the refreshed generation, never with the document's.
+    unsigned svgRequests = 0;
+    for (auto& [target, generation] : state.elementRequests) {
+        if (target != svg.get())
+            continue;
+        ++svgRequests;
+        CHECK(generation >= 1);
+    }
+    CHECK(svgRequests);
+    state.editViewportForGeneration = nullptr;
+    state.editContainerForGeneration = nullptr;
+    setClass(*host, "");
+    layout();
+    CHECK(width(*child) == 20);
+    std::puts("G4 P11 resumed pass: GREEN (viewport units, container units, SVG z-index fact and query read the refreshed session)");
+}
+
 static void checkAnchors(const std::function<void()>& layout, Document& document)
 {
     using StyleCompose::StylePipeline;
@@ -449,7 +540,21 @@ static void checkAnchors(const std::function<void()>& layout, Document& document
     CHECK(anchored->renderer()->absoluteBoundingBoxRect().maxX() <= 400);
     anchor->removeAttribute(HTMLNames::styleAttr);
     layout();
-    std::puts("G4 P11 anchors: GREEN (interleaved resume, position-try fallback, settle)");
+
+    // anchor() in a length evaluates in the resumed pass with the refreshed session: the provider is asked for the geometry
+    // with a generation >= 1 (a consumer that read the document would ask with 0).
+    RefPtr anchoredFn = element(document, "anchoredFn");
+    CHECK(anchoredFn);
+    G4Test::ScopedDecorator scoped(document);
+    auto& state = scoped.get();
+    anchor->setAttribute(HTMLNames::styleAttr, AtomString("margin-left:60px"_s));
+    layout();
+    CHECK(state.anchorCalls);
+    CHECK(highest(state.anchorGenerations) >= 1);
+    CHECK_EQ(anchoredFn->renderer()->absoluteBoundingBoxRect().x(), anchor->renderer()->absoluteBoundingBoxRect().maxX());
+    anchor->removeAttribute(HTMLNames::styleAttr);
+    layout();
+    std::puts("G4 P11 anchors: GREEN (interleaved resume, position-try fallback, settle, anchor() reads the refreshed session)");
 }
 
 static void checkCallbacks(const std::function<void()>&, Document& document)
@@ -545,17 +650,34 @@ int main()
       body { margin:0 }
       #anchor { anchor-name:--a; width:20px; height:20px; margin-left:40px }
       #anchored { position:absolute; position-anchor:--a; position-area:right; width:15px; height:15px; position-try-fallbacks:flip-inline }
+      #anchoredFn { position:absolute; position-anchor:--a; left:anchor(right); top:0; width:9px; height:9px }
     </style>
-    <div id="anchor"></div><div id="anchored"></div>)HTML", "http://app.test/g4-p11-anchor"));
+    <div id="anchor"></div><div id="anchored"></div><div id="anchoredFn"></div>)HTML", "http://app.test/g4-p11-anchor"));
     anchorPage->layout();
     RefPtr anchorDocument = documentForURL("http://app.test/g4-p11-anchor");
     CHECK(anchorDocument);
     auto anchorLayout = [&] { anchorPage->layout(); };
+    auto unitsPage = engine->createPage("g4-p11-units", 400, 300);
+    CHECK(unitsPage);
+    CHECK(unitsPage->loadHTML(R"HTML(<!doctype html><style>
+      body { margin:0 }
+      svg { display:block }
+      #uhost { container-type:inline-size; width:100px }
+      #uhost.wide { width:240px }
+      #uchild { width:20px; height:5px }
+      @container (width > 200px) { #uchild { width:50px; height:1vh; margin-left:10cqw } #usvg { z-index:3 } }
+    </style>
+    <div id="uhost"></div>)HTML", "http://app.test/g4-p11-units"));
+    unitsPage->layout();
+    RefPtr unitsDocument = documentForURL("http://app.test/g4-p11-units");
+    CHECK(unitsDocument);
+    auto unitsLayout = [&] { unitsPage->layout(); };
     checkReconstruction(layout, *document);
     checkPlainPass(plainLayout, *plainDocument);
     checkFinalRootAction(plainLayout, *plainDocument);
     checkInterleaving(layout, *document);
     checkSessionGenerations(layout, *document);
+    checkResumedPassConsumers(unitsLayout, *unitsDocument);
     checkAnchors(anchorLayout, *anchorDocument);
     checkRootActions(layout, *document);
     checkCallbacks(layout, *document);

@@ -21,13 +21,24 @@
 #include <memory>
 #include <wtf/Function.h>
 #include <wtf/Vector.h>
+#include <wtf/WeakPtr.h>
 
 namespace G4Test {
 
 using namespace WebCore;
 
-// What a check observes and edits. Owned by the ScopedDecorator, so it outlives the documents it decorated.
+class DecoratingServices;
+
+// What a check observes and edits. Owned by the ScopedDecorator. The decorating services of the documents it decorated refer
+// to it, so the ScopedDecorator unbinds them (restores the services they decorate) before it dies.
 struct DecoratorState {
+    // The documents decorated through the default ScopedDecorator() and the decorating services bound to them.
+    struct Decorated {
+        WeakPtr<Document, WeakPtrImplWithEventTargetData> document;
+        DecoratingServices* services { nullptr };
+    };
+    Vector<Decorated> decorated;
+
     // Counters of the operations the lower code asked.
     mutable unsigned elementFactsCalls { 0 };
     mutable unsigned viewportInputsCalls { 0 };
@@ -43,11 +54,18 @@ struct DecoratorState {
     mutable Vector<Style::StyleResolutionGeneration> elementGenerations;
     mutable Vector<Style::StyleResolutionGeneration> containerGenerations;
     mutable Vector<Style::StyleResolutionGeneration> viewportGenerations;
+    mutable Vector<Style::StyleResolutionGeneration> anchorGenerations;
+    // The generation of each element facts request, by element.
+    mutable Vector<std::pair<const Element*, Style::StyleResolutionGeneration>> elementRequests;
 
     // Replacements of what the lower code is told.
     Function<Style::StyleElementRenderFacts(const Element&)> overrideElementFacts;
     Function<void(Style::StyleViewportInputs&)> editViewport;
     Function<void(const Element&, Style::ContainerQueryFacts&)> editContainer;
+    // The same edits, told the generation of the request: a consumer of a refreshed generation sees the edited facts, one
+    // that reads the document's services (generation 0) sees the live ones.
+    Function<void(Style::StyleViewportInputs&, Style::StyleResolutionGeneration)> editViewportForGeneration;
+    Function<void(const Element&, Style::StyleResolutionGeneration, Style::ContainerQueryFacts&)> editContainerForGeneration;
     struct BoxStyles {
         const Style::ComputedStyle* style { nullptr };
         const Style::ComputedStyle* parentStyle { nullptr };
@@ -77,6 +95,7 @@ public:
     {
         ++m_state.elementFactsCalls;
         m_state.elementGenerations.append(generation);
+        m_state.elementRequests.append({ &styleable.element, generation });
         if (m_state.overrideElementFacts)
             return m_state.overrideElementFacts(styleable.element);
         auto facts = m_inner->elementFacts(styleable, generation);
@@ -97,6 +116,8 @@ public:
         auto facts = m_inner->containerFacts(element, generation);
         if (m_state.editContainer)
             m_state.editContainer(element, facts);
+        if (m_state.editContainerForGeneration)
+            m_state.editContainerForGeneration(element, generation, facts);
         return facts;
     }
 
@@ -113,6 +134,8 @@ public:
             inputs.renderViewStyle = m_state.renderViewStyle.get();
         if (m_state.editViewport)
             m_state.editViewport(inputs);
+        if (m_state.editViewportForGeneration)
+            m_state.editViewportForGeneration(inputs, generation);
         return inputs;
     }
 
@@ -191,6 +214,7 @@ private:
 inline std::unique_ptr<Style::AnchorEvaluationContext> DecoratingServices::makeAnchorEvaluationContext(Style::StyleResolutionGeneration generation) const
 {
     ++m_state.anchorCalls;
+    m_state.anchorGenerations.append(generation);
     return std::make_unique<ShiftingAnchorContext>(m_inner->makeAnchorEvaluationContext(generation), m_state.anchorShift);
 }
 
@@ -200,11 +224,14 @@ inline DecoratorState*& pendingDecoratorState()
     return state;
 }
 
-inline std::unique_ptr<Style::StyleScopeInvalidationServices> decorateNewDocument(std::unique_ptr<Style::StyleScopeInvalidationServices>&& live, Document&)
+inline std::unique_ptr<Style::StyleScopeInvalidationServices> decorateNewDocument(std::unique_ptr<Style::StyleScopeInvalidationServices>&& live, Document& document)
 {
-    if (!pendingDecoratorState())
+    auto* state = pendingDecoratorState();
+    if (!state)
         return WTF::move(live);
-    return std::make_unique<DecoratingServices>(WTF::move(live), *pendingDecoratorState());
+    auto decorating = std::make_unique<DecoratingServices>(WTF::move(live), *state);
+    state->decorated.append(DecoratorState::Decorated { WeakPtr<Document, WeakPtrImplWithEventTargetData> { document }, decorating.get() });
+    return decorating;
 }
 
 // Decorates the services of one document, or of the documents created while it is alive, for the scope of one check.
@@ -236,6 +263,19 @@ public:
         }
         pendingDecoratorState() = m_previousState;
         StyleCompose::setDocumentServicesDecorator(m_previousDecorator);
+        // The decorating services of the documents that outlive this object name its state: restore what they decorate. A
+        // document that is gone took its services with it; one whose services were exchanged since is not ours to touch.
+        for (auto& entry : m_state.decorated) {
+            RefPtr document = entry.document.get();
+            if (!document)
+                continue;
+            auto& scope = document->styleScope();
+            auto current = scope.exchangeServices(nullptr);
+            if (current.get() == static_cast<Style::StyleScopeInvalidationServices*>(entry.services))
+                scope.exchangeServices(entry.services->releaseInner());
+            else
+                scope.exchangeServices(WTF::move(current));
+        }
     }
 
     DecoratorState& get() { return m_state; }

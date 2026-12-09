@@ -216,6 +216,31 @@ void checkHostedBeforeRenderState(Margen::Engine& engine)
     std::puts("G4 P1 hosted before render state: GREEN (pagination and viewport state answered from the environment)");
 }
 
+void checkScopedDecoratorUnbinds(Margen::Engine& engine)
+{
+    // The default ScopedDecorator decorates every document whose render state is created while it lives, and its decorating
+    // services refer to its state: when it dies, the documents it decorated must have their own services back, or a later
+    // style query on them reads freed memory.
+    Loaded loaded;
+    Style::StyleScopeInvalidationServices* inner = nullptr;
+    {
+        ScopedDecorator scoped;
+        loaded = load(engine, "g4-p1-scoped", "<!doctype html><body style='margin:0'><div id=box style='width:50px;height:10px'></div></body>");
+        CHECK(scoped.get().viewportInputsCalls > 0); // the document was decorated
+        auto& services = Style::documentStyleServices(*loaded.document);
+        inner = &static_cast<G4Test::DecoratingServices&>(services).inner();
+        CHECK(inner != &services);
+    }
+    CHECK(&Style::documentStyleServices(*loaded.document) == inner);
+    // The undecorated document keeps resolving style.
+    RefPtr box = element(*loaded.document, "box");
+    CHECK(box);
+    box->setAttributeWithoutSynchronization(HTMLNames::styleAttr, AtomString("width:33px;height:10px"_s));
+    loaded.page->layout();
+    CHECK(box->renderer() && box->renderer()->absoluteBoundingBoxRect().width() == 33);
+    std::puts("G4 P1 scoped decorator: GREEN (the documents it decorated get their own services back)");
+}
+
 void checkPropagation(Margen::Engine& engine)
 {
     // Body's writing mode and direction propagate to the initial containing block and the document element.
@@ -483,6 +508,7 @@ int main()
     checkHostlessDocument(*live.document);
     checkDetachedDefault(*live.document);
     checkHostedBeforeRenderState(*engine);
+    checkScopedDecoratorUnbinds(*engine);
     std::puts("G4 P1 detached default: GREEN (absent view and box; lower document style without a render view)");
     checkPropagation(*engine);
     checkPropagationSwitch(*engine);
