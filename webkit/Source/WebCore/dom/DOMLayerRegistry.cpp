@@ -12,6 +12,7 @@
 #include "CaretPositionFromPointOptions.h"
 #include "CommonAtomStrings.h"
 #include "DOMLayerRegistry.h"
+#include "LinkLoaderHandle.h"
 #include "MutableStyleProperties.h"
 
 #include "CachedImage.h"
@@ -798,10 +799,23 @@ public:
 };
 
 DOMStyleLayer* registeredStyleLayer;
+class NullLinkLoaderHandle final : public LinkLoaderHandle {
+public:
+    void loadLink(const LinkLoadParameters&, Document&) final { }
+    void cancelLoad() final { }
+};
+
+class NullLinkLoadingService final : public LinkLoadingService {
+public:
+    std::unique_ptr<LinkLoaderHandle> createLinkLoader(LinkLoaderClient&) final { return makeUniqueWithoutFastMallocCheck<NullLinkLoaderHandle>(); }
+    void loadLinksFromHeader(const String&, const URL&, Document&, LinkMediaAttributeCheck) final { }
+};
+
 DOMRenderLayer* registeredRenderLayer;
 DOMAnimationLayer* registeredAnimationLayer;
 DOMMarkupLayer* registeredMarkupLayer;
 
+LinkLoadingService* registeredLinkLoading;
 HashMap<AtomString, ElementNamespaceProvider*>& namespaceProviders()
 {
     static NeverDestroyed<HashMap<AtomString, ElementNamespaceProvider*>> providers;
@@ -854,6 +868,14 @@ DOMMarkupLayer& DOMLayerRegistry::markup()
 }
 
 ElementNamespaceProvider* DOMLayerRegistry::namespaceProvider(const AtomString& namespaceURI)
+LinkLoadingService& DOMLayerRegistry::linkLoading()
+{
+    if (registeredLinkLoading)
+        return *registeredLinkLoading;
+    static NeverDestroyed<NullLinkLoadingService> nullService;
+    return nullService.get();
+}
+
 {
     if (namespaceURI.isNull())
         return nullptr;
@@ -885,6 +907,12 @@ void DOMLayerRegistry::registerMarkupLayer(DOMMarkupLayer& layer)
 }
 
 void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI, ElementNamespaceProvider& provider)
+void DOMLayerRegistry::registerLinkLoading(LinkLoadingService& service)
+{
+    ASSERT(!registeredLinkLoading || registeredLinkLoading == &service);
+    registeredLinkLoading = &service;
+}
+
 {
     ASSERT(!namespaceURI.isNull());
     auto result = namespaceProviders().add(namespaceURI, &provider);

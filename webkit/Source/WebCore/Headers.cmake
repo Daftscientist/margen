@@ -938,6 +938,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     loader/FrameNetworkingContext.h
     loader/HistoryController.h
     loader/cache/LinkPreloadResourceClients.h
+    loader/LinkLoader.h
     loader/LoadSchedulingMode.h
     loader/LoaderStrategy.h
     loader/LocalFrameLoaderClient.h
@@ -1038,8 +1039,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/ImmediateActionStage.h
     dom/IntersectionObserverMarginBox.h
     dom/LinkHeader.h
-    dom/LinkLoader.h
+    dom/LinkLoadParameters.h
     dom/LinkLoaderClient.h
+    dom/LinkLoaderHandle.h
     dom/MediaCanStartListener.h
     dom/MediaProducer.h
     dom/OriginAccessPatterns.h

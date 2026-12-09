@@ -26,13 +26,14 @@
 
 #include "config.h"
 #include "HTMLDocumentParser.h"
+#include "DOMLayerRegistry.h"
 
 #include "DocumentFragment.h"
 #include "HTMLDocument.h"
 #include "HTMLParserScheduler.h"
 #include "HTMLTreeBuilder.h"
 #include "HTMLUnknownElement.h"
-#include "LinkLoader.h"
+#include "LinkLoaderHandle.h"
 #include "NodeDocument.h"
 #include "ResourceResponse.h"
 #include <wtf/SystemTracing.h>
@@ -270,7 +271,7 @@ void HTMLDocumentParser::pumpTokenizer(SynchronousMode mode)
     // The viewport definition is known here, so we can load link preloads with media attributes.
     if (auto* host = document->boundHost()) {
         if (auto* response = host->currentDocumentResponse(*document))
-            LinkLoader::loadLinksFromHeader(response->httpHeaderField(HTTPHeaderName::Link), document->url(), *document, LinkLoader::MediaAttributeCheck::MediaAttributeNotEmpty);
+            DOMLayerRegistry::linkLoading().loadLinksFromHeader(response->httpHeaderField(HTTPHeaderName::Link), document->url(), *document, LinkMediaAttributeCheck::MediaAttributeNotEmpty);
     }
 }
 

@@ -488,4 +488,39 @@ void LinkLoader::loadLink(const LinkLoadParameters& params, Document& document)
     }
 }
 
+
+// G3 Z2 (M1): dom reaches the loader through LinkLoadingService (dom/LinkLoaderHandle.h); registerEngineDOMLayers() installs this one.
+namespace {
+
+class EngineLinkLoaderHandle final : public LinkLoaderHandle {
+public:
+    explicit EngineLinkLoaderHandle(LinkLoaderClient& client)
+        : m_loader(LinkLoader::create(client))
+    {
+    }
+
+    void loadLink(const LinkLoadParameters& parameters, Document& document) final { m_loader->loadLink(parameters, document); }
+    void cancelLoad() final { m_loader->cancelLoad(); }
+
+private:
+    const Ref<LinkLoader> m_loader;
+};
+
+class EngineLinkLoadingService final : public LinkLoadingService {
+public:
+    std::unique_ptr<LinkLoaderHandle> createLinkLoader(LinkLoaderClient& client) final { return makeUniqueWithoutFastMallocCheck<EngineLinkLoaderHandle>(client); }
+    void loadLinksFromHeader(const String& headerValue, const URL& baseURL, Document& document, LinkMediaAttributeCheck check) final
+    {
+        LinkLoader::loadLinksFromHeader(headerValue, baseURL, document, check);
+    }
+};
+
+} // namespace
+
+void registerLinkLoading()
+{
+    static NeverDestroyed<EngineLinkLoadingService> service;
+    DOMLayerRegistry::registerLinkLoading(service.get());
+}
+
 }

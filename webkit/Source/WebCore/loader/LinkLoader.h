@@ -34,28 +34,14 @@
 #include <WebCore/CachedResource.h>
 #include <WebCore/CachedResourceClient.h>
 #include <WebCore/CachedResourceHandle.h>
+#include <WebCore/LinkLoadParameters.h>
 #include <WebCore/LinkLoaderClient.h>
-#include <WebCore/LinkRelAttribute.h>
-#include <WebCore/ReferrerPolicy.h>
+#include <WebCore/LinkLoaderHandle.h>
 
 namespace WebCore {
 
 class Document;
 class LinkPreloadResourceClient;
-
-struct LinkLoadParameters {
-    LinkRelAttribute relAttribute;
-    URL href;
-    String as;
-    String media;
-    String mimeType;
-    String crossOrigin;
-    String imageSrcSet;
-    String imageSizes;
-    String nonce;
-    ReferrerPolicy referrerPolicy { ReferrerPolicy::EmptyString };
-    RequestPriority fetchPriority { RequestPriority::Auto };
-};
 
 class LinkLoader : public CachedResourceClient, public RefCounted<LinkLoader> {
 public:
@@ -67,7 +53,7 @@ public:
     enum class IsModulePreload : bool { No, Yes };
     static std::optional<CachedResource::Type> resourceTypeFromAsAttribute(const String&, Document&, ShouldLog = ShouldLog::No, IsModulePreload = IsModulePreload::No);
 
-    enum class MediaAttributeCheck { MediaAttributeEmpty, MediaAttributeNotEmpty, SkipMediaAttributeCheck };
+    using MediaAttributeCheck = LinkMediaAttributeCheck; // dom's name (LinkLoaderHandle.h), kept for the callers above dom
     static void loadLinksFromHeader(const String& headerValue, const URL& baseURL, Document&, MediaAttributeCheck);
     static bool isSupportedType(CachedResource::Type, const String& mimeType, Document&);
 
