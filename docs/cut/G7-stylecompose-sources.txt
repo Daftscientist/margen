@@ -11,20 +11,8 @@
 # the list and moves them in G4 R), and G3 D8's DocumentUpdateDriver implementation (file not created yet).
 
 stylecompose/*
-rendering/updating/RenderTreeUpdater.cpp
-rendering/updating/RenderTreeUpdater.h
-rendering/updating/RenderTreeUpdaterGeneratedContent.cpp
-rendering/updating/RenderTreeUpdaterGeneratedContent.h
-rendering/updating/RenderTreeUpdaterViewTransition.cpp
-rendering/updating/RenderTreeUpdaterViewTransition.h
 style/StyleExtractor.cpp
 style/StyleExtractor.h
 style/StyleExtractorCustom.h
 style/StyleExtractorGenerated.h
 style/StyleExtractorState.h
-style/StyleTreeResolver.cpp
-style/StyleTreeResolver.h
-style/StyleTreeResolverInlines.h
-style/StyleUpdate.cpp
-style/StyleUpdate.h
-style/TreeResolutionState.h

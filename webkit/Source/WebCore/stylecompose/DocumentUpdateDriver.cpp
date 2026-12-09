@@ -28,6 +28,7 @@
 #include "config.h"
 #include "Document.h"
 #include "NodeRendererInlines.h"
+#include "StylePipeline.h"
 #include "StyleChangeInvalidation.h"
 #include "DocumentExtension.h"
 #include "TreeScopeStyleSheets.h"
@@ -657,7 +658,7 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
             // This may get set again during style resolve.
             document.m_hasNodesWithMissingStyle = false;
 
-            auto newStyle = Style::resolveForDocument(document);
+            auto newStyle = StyleCompose::StylePipeline::resolveDocumentStyle(document);
 
             auto documentChanges = styleState.initialContainingBlockStyle ? Style::determineChanges(newStyle, *styleState.initialContainingBlockStyle.get()) : Style::Change::Renderer;
             if (documentChanges) {
@@ -670,41 +671,56 @@ void RenderDocumentUpdateDriver::resolveStyle(Document::ResolveStyleType type)
                 documentElement->invalidateStyleForSubtree();
         }
 
-        // Size media queries are affected by zoom which is read from root style set in resolveForDocument above.
+        // Size media queries are affected by zoom which is read from root style set in resolveDocumentStyle above.
         document.styleScope().evaluateMediaQueriesForViewportChange();
 
         {
-            Style::TreeResolver resolver(document, WTF::move(renderState.pendingRenderTreeUpdate));
-            auto styleUpdate = resolver.resolve();
-
-            while (resolver.needsInterleavedLayout()) {
-                if (styleUpdate) {
-                    SetForScope interleavedLayoutScope(document.m_isInStyleInterleavedLayout, true);
-
-                    updateRenderTree(WTF::move(styleUpdate));
-
-                    if (frameView->layoutContext().needsLayout())
-                        frameView->layoutContext().interleavedLayout();
+            // The interleaving of resolution, render tree application and layout is the compose pipeline's; this
+            // driver supplies the steps that touch the document's private lifecycle state.
+            struct Host final : StyleCompose::StylePipeline::Host {
+                Host(RenderDocumentUpdateDriver& driver, Document& document, LocalFrameViewBase& frameView)
+                    : driver(driver)
+                    , document(document)
+                    , frameView(frameView)
+                {
                 }
 
-                styleUpdate = resolver.resolve();
-            }
+                void applyInterleavedUpdate(std::unique_ptr<Style::Update>&& styleUpdate) final
+                {
+                    SetForScope interleavedLayoutScope(document.m_isInStyleInterleavedLayout, true);
 
-            document.m_lastStyleUpdateSizeForTesting = styleUpdate ? styleUpdate->size() : 0;
+                    driver.updateRenderTree(WTF::move(styleUpdate));
 
-            document.setHasValidStyle();
-            document.clearChildNeedsStyleRecalc();
-            document.unscheduleStyleRecalc();
+                    if (frameView.layoutContext().needsLayout())
+                        frameView.layoutContext().interleavedLayout();
+                }
 
-            document.m_inStyleRecalc = false;
+                void styleResolutionDidComplete(unsigned updateSize) final
+                {
+                    document.m_lastStyleUpdateSizeForTesting = updateSize;
 
-            if (RefPtr fontLoader = document.m_fontLoader.get())
-                fontLoader->loadPendingFonts();
+                    document.setHasValidStyle();
+                    document.clearChildNeedsStyleRecalc();
+                    document.unscheduleStyleRecalc();
 
-            if (styleUpdate) {
-                updateRenderTree(WTF::move(styleUpdate));
-                frameView->styleAndRenderTreeDidChange();
-            }
+                    document.m_inStyleRecalc = false;
+
+                    if (RefPtr fontLoader = document.m_fontLoader.get())
+                        fontLoader->loadPendingFonts();
+                }
+
+                void applyFinalUpdate(std::unique_ptr<Style::Update>&& styleUpdate) final
+                {
+                    driver.updateRenderTree(WTF::move(styleUpdate));
+                    frameView.styleAndRenderTreeDidChange();
+                }
+
+                RenderDocumentUpdateDriver& driver;
+                Document& document;
+                LocalFrameViewBase& frameView;
+            } host(*this, document, frameView.get());
+
+            StyleCompose::StylePipeline::resolveTree(document, WTF::move(renderState.pendingRenderTreeUpdate), host);
         }
 
         updatedCompositingLayers = frameView->layoutContext().updateCompositingLayersAfterStyleChange();
@@ -957,7 +973,7 @@ ComputedStyleHandle RenderDocumentUpdateDriver::styleForElementIgnoringPendingSt
     std::optional<Style::ComputedStyle> updatedDocumentStyle;
     CheckedPtr parentStyle = parentStyleArg;
     if (!parentStyle && document.m_needsFullStyleRebuild && document.hasLivingRenderTree()) {
-        updatedDocumentStyle.emplace(Style::resolveForDocument(document));
+        updatedDocumentStyle.emplace(StyleCompose::StylePipeline::resolveDocumentStyle(document));
         parentStyle = &*updatedDocumentStyle;
     }
 

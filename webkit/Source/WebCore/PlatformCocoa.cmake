@@ -908,7 +908,7 @@ list(REMOVE_ITEM WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     rendering/svg/legacy/LegacyRenderSVGModelObject.h
 
-    style/StyleTreeResolver.h
+    stylecompose/StyleTreeResolver.h
 
     svg/SVGAngle.h
     svg/SVGElement.h
