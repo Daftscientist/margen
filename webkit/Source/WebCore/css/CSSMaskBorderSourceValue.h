@@ -40,7 +40,7 @@ public:
     String customCSSText(const CSS::SerializationContext&) const;
     bool equals(const CSSMaskBorderSourceValue&) const;
 
-    bool customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>&) const;
+    bool customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>&) const;
     IterationStatus customVisitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>&) const;
 
     Ref<DeprecatedCSSOMValue> customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration&) const;

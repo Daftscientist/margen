@@ -1,0 +1,3 @@
+upstream	status	pristine_path	pristine_sha256	sha256	commits_since_tag
+Source/WebCore/config.h	modified	Source/WebCore/config.h	2dc6cf3519dd1e1bc27d5582366a19a467f85cdc28152874daa43d3b3d8b439a	b5888146a21b1350a49739be9ab69d94eb2dea72d523484d47efbc4f11a904b2	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes)
+Source/WebCore/platform/names/QualifiedName.h	moved	Source/WebCore/dom/QualifiedName.h	6aa90d4a28366388a4b661353cc8e3e284228458bd90e1b7425c71ca4e3d8b1a	6aa90d4a28366388a4b661353cc8e3e284228458bd90e1b7425c71ca4e3d8b1a	a52a21bd R3-manifest: QualifiedName and its cache to platform/names/, the webnames crate (G2 R step 3, S9, decision O3)

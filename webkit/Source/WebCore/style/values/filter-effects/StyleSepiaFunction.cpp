@@ -54,21 +54,6 @@ auto ToCSS<Sepia>::operator()(const Sepia& value, const Style::ComputedStyle& st
     return { .value = CSS::Sepia::Parameter { toCSS(value.value, style) } };
 }
 
-auto ToStyle<CSS::Sepia>::operator()(const CSS::Sepia& value, const BuilderState& state) -> Sepia
-{
-    if (auto parameter = value.value) {
-        return { .value = WTF::switchOn(*parameter,
-            [&](const CSS::Sepia::Parameter::Number& number) -> Sepia::Parameter {
-                return { toStyle(number, state) };
-            },
-            [&](const CSS::Sepia::Parameter::Percentage& percentage) -> Sepia::Parameter {
-                return { toStyle(percentage, state).value / 100 };
-            }
-        ) };
-    }
-    return { .value = CSSFilterFunctionDescriptor<CSSValueSepia>::defaultValue };
-}
-
 // MARK: - Evaluation
 
 auto Evaluation<Sepia, Ref<FilterEffect>>::operator()(const Sepia& value) -> Ref<FilterEffect>
@@ -83,6 +68,5 @@ auto ToPlatform<Sepia>::operator()(const Sepia& value) -> Ref<FilterOperation>
 {
     return BasicColorMatrixFilterOperation::create(Style::evaluate<double>(value), filterFunctionOperationType<CSS::SepiaFunction::name>());
 }
-
 } // namespace Style
 } // namespace WebCore

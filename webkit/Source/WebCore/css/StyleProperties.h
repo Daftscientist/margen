@@ -26,7 +26,7 @@
 
 namespace WebCore {
 
-class CachedResource;
+class CSSResourceSlot;
 class Color;
 class ImmutableStyleProperties;
 class MutableStyleProperties;
@@ -133,7 +133,7 @@ public:
     bool NODELETE hasCSSOMWrapper() const;
     bool isMutable() const { return m_isMutable; }
 
-    bool traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const;
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const;
     bool mayDependOnBaseURL() const;
 
     static unsigned NODELETE averageSizeInBytes();

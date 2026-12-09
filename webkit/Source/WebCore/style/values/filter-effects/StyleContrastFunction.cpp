@@ -61,21 +61,6 @@ auto ToCSS<Contrast>::operator()(const Contrast& value, const Style::ComputedSty
     return { .value = CSS::Contrast::Parameter { toCSS(value.value, style) } };
 }
 
-auto ToStyle<CSS::Contrast>::operator()(const CSS::Contrast& value, const BuilderState& state) -> Contrast
-{
-    if (auto parameter = value.value) {
-        return { .value = WTF::switchOn(*parameter,
-            [&](const CSS::Contrast::Parameter::Number& number) -> Contrast::Parameter {
-                return { toStyle(number, state) };
-            },
-            [&](const CSS::Contrast::Parameter::Percentage& percentage) -> Contrast::Parameter {
-                return { toStyle(percentage, state).value / 100 };
-            }
-        ) };
-    }
-    return { .value = CSSFilterFunctionDescriptor<CSSValueContrast>::defaultValue };
-}
-
 // MARK: - Blending
 
 auto Blending<Contrast>::blend(const Contrast& from, const Contrast& to, const BlendingContext& context) -> Contrast
@@ -110,6 +95,5 @@ auto ToPlatform<Contrast>::operator()(const Contrast& value) -> Ref<FilterOperat
 {
     return BasicComponentTransferFilterOperation::create(Style::evaluate<double>(value), filterFunctionOperationType<ContrastFunction::name>());
 }
-
 } // namespace Style
 } // namespace WebCore

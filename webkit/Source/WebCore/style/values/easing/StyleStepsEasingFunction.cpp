@@ -25,6 +25,8 @@
 #include "config.h"
 #include "StyleStepsEasingFunction.h"
 
+#include "StyleStepsEasingFunction+StepPosition.h"
+
 #include "CSSPrimitiveNumericTypes+ComputedStyleDependencies.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "TimingFunction.h"
@@ -61,45 +63,6 @@ CSS::StepsEasingFunction toCSSStepsEasingFunction(const StepsTimingFunction& fun
     RELEASE_ASSERT_NOT_REACHED();
 }
 
-static StepsTimingFunction::StepPosition NODELETE toStepPosition(CSS::Keyword::JumpStart)
-{
-    return StepsTimingFunction::StepPosition::JumpStart;
-}
-
-static StepsTimingFunction::StepPosition NODELETE toStepPosition(CSS::Keyword::JumpEnd)
-{
-    return StepsTimingFunction::StepPosition::JumpEnd;
-}
-
-static StepsTimingFunction::StepPosition NODELETE toStepPosition(CSS::Keyword::JumpBoth)
-{
-    return StepsTimingFunction::StepPosition::JumpBoth;
-}
-
-static StepsTimingFunction::StepPosition NODELETE toStepPosition(CSS::Keyword::Start)
-{
-    return StepsTimingFunction::StepPosition::Start;
-}
-
-static StepsTimingFunction::StepPosition NODELETE toStepPosition(CSS::Keyword::End)
-{
-    return StepsTimingFunction::StepPosition::End;
-}
-
-static StepsTimingFunction::StepPosition NODELETE toStepPosition(CSS::Keyword::JumpNone)
-{
-    return StepsTimingFunction::StepPosition::JumpNone;
-}
-
-Ref<TimingFunction> createTimingFunction(const BuilderState& state, const CSS::StepsEasingFunction& function)
-{
-    return WTF::switchOn(function->value,
-        [&](const auto& value) -> Ref<TimingFunction> {
-            return StepsTimingFunction::create(toStyle(value.steps, state).value, toStepPosition(value.keyword));
-        }
-    );
-}
-
 Ref<TimingFunction> createTimingFunctionDeprecated(const CSS::StepsEasingFunction& function)
 {
     if (!CSS::collectComputedStyleDependencies(function).canResolveDependenciesWithConversionData({ }))
@@ -111,6 +74,5 @@ Ref<TimingFunction> createTimingFunctionDeprecated(const CSS::StepsEasingFunctio
         }
     );
 }
-
 } // namespace Style
 } // namespace WebCore

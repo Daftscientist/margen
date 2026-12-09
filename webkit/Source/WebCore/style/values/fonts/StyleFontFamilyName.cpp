@@ -28,41 +28,10 @@
 
 #include "CSSFontFamilyNameValue.h"
 #include "CSSMarkup.h"
-#include "StyleBuilderChecking.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto ToCSS<FontFamilyName>::operator()(const FontFamilyName& value, const Style::ComputedStyle&) -> CSS::FontFamilyName
-{
-    return { .value = value.value };
-}
-
-auto ToStyle<CSS::FontFamilyName>::operator()(const CSS::FontFamilyName& value, const BuilderState&) -> FontFamilyName
-{
-    return { .value = value.value };
-}
-
-Ref<CSSValue> CSSValueCreation<FontFamilyName>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const FontFamilyName& value)
-{
-    return CSS::createCSSValue(pool, toCSS(value, style));
-}
-
-auto CSSValueConversion<FontFamilyName>::operator()(BuilderState& state, const CSSFontFamilyNameValue& value) -> FontFamilyName
-{
-    return toStyle(value.fontFamilyName(), state);
-}
-
-auto CSSValueConversion<FontFamilyName>::operator()(BuilderState& state, const CSSValue& value) -> FontFamilyName
-{
-    RefPtr fontFamilyNameValue = requiredDowncast<CSSFontFamilyNameValue>(state, value);
-    if (!fontFamilyNameValue) [[unlikely]]
-        return { .value = nullAtom() };
-    return toStyle(fontFamilyNameValue->fontFamilyName(), state);
-}
 
 // MARK: - Serialization
 

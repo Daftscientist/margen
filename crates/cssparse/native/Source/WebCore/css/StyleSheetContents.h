@@ -32,17 +32,15 @@
 
 namespace WebCore {
 
+class CSSImportFetch;
 class CSSStyleSheet;
-class CachedCSSStyleSheet;
-class CachedResource;
-class Document;
-class FrameLoader;
-class Node;
+class CSSResourceSlot;
 class SecurityOrigin;
 class StyleRuleBase;
 class StyleRuleImport;
 class StyleRuleLayer;
 class StyleRuleNamespace;
+class StyleSheetContentsClient;
 
 enum class CachePolicy : uint8_t;
 
@@ -69,22 +67,22 @@ public:
     const AtomString& NODELETE namespaceURIFromPrefix(const AtomString& prefix);
     const CSSNamespacePrefixMap& namespacePrefixMap() const { return m_namespacePrefixMap; }
 
-    bool parseAuthorStyleSheet(const CachedCSSStyleSheet*, const SecurityOrigin*);
+    bool parseAuthorStyleSheet(const CSSImportFetch&, bool sameOrigin);
     WEBCORE_EXPORT bool parseString(const String&);
 
     bool isCacheable() const;
     bool isCacheableWithNoBaseURLDependency() const;
 
     bool NODELETE isLoading() const;
-    bool subresourcesAllowReuse(CachePolicy, FrameLoader&) const;
+    bool subresourcesAllowReuse(CachePolicy) const;
     WEBCORE_EXPORT bool isLoadingSubresources() const;
 
     void checkLoaded();
     void startLoadingDynamicSheet();
 
     StyleSheetContents* NODELETE rootStyleSheet() const;
-    Node* NODELETE singleOwnerNode() const;
-    Document* NODELETE singleOwnerDocument() const;
+    // The root's single client (the owner of the whole import tree), or null before one is registered.
+    StyleSheetContentsClient* NODELETE rootClient() const;
 
     ASCIILiteral charset() const { return m_parserContext.charset; }
 
@@ -93,7 +91,7 @@ public:
     bool mayDependOnBaseURL() const;
 
     bool traverseRules(NOESCAPE const Function<bool(const StyleRuleBase&)>& handler) const;
-    bool traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const;
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const;
 
     void setIsUserStyleSheet(bool b) { m_isUserStyleSheet = b; }
     bool isUserStyleSheet() const { return m_isUserStyleSheet; }
@@ -113,7 +111,7 @@ public:
     const Vector<Ref<StyleRuleNamespace>>& namespaceRules() const LIFETIME_BOUND { return m_namespaceRules; }
     const Vector<Ref<StyleRuleBase>>& childRules() const LIFETIME_BOUND { return m_childRules; }
 
-    void notifyLoadedSheet(const CachedCSSStyleSheet*);
+    void notifyLoadedSheet(const CSSImportFetch&);
     
     StyleSheetContents* NODELETE parentStyleSheet() const;
     StyleRuleImport* ownerRule() const { return m_ownerRule; }
@@ -138,10 +136,10 @@ public:
 
     Ref<StyleSheetContents> copy() const { return adoptRef(*new StyleSheetContents(*this)); }
 
-    void registerClient(CSSStyleSheet*);
-    void unregisterClient(CSSStyleSheet*);
+    void registerClient(StyleSheetContentsClient*);
+    void unregisterClient(StyleSheetContentsClient*);
     bool hasOneClient() { return m_clients.size() == 1; }
-    Vector<CSSStyleSheet*> clients() const { return m_clients; }
+    Vector<StyleSheetContentsClient*> clients() const { return m_clients; }
 
     bool isMutable() const { return m_isMutable; }
     void setMutable() { m_isMutable = true; }
@@ -195,7 +193,7 @@ private:
 
     CSSParserContext m_parserContext;
 
-    Vector<CSSStyleSheet*> m_clients;
+    Vector<StyleSheetContentsClient*> m_clients;
 };
 
 } // namespace WebCore

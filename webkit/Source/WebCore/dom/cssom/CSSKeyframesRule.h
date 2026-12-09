@@ -27,6 +27,7 @@
 
 #include "CSSRule.h"
 #include "StyleRule.h"
+#include "StyleRuleKeyframes.h"
 #include <memory>
 #include <wtf/Forward.h>
 #include <wtf/text/AtomString.h>
@@ -37,33 +38,6 @@ class CSSKeyframeRule;
 class CSSRuleList;
 class StyleRuleKeyframe;
 
-class StyleRuleKeyframes final : public StyleRuleBase {
-public:
-    static Ref<StyleRuleKeyframes> NODELETE create(const AtomString& name);
-    ~StyleRuleKeyframes();
-    
-    const Vector<Ref<StyleRuleKeyframe>>& NODELETE keyframes() const;
-
-    void parserAppendKeyframe(RefPtr<StyleRuleKeyframe>&&);
-    void wrapperAppendKeyframe(Ref<StyleRuleKeyframe>&&);
-    void wrapperRemoveKeyframe(unsigned);
-
-    const AtomString& name() const LIFETIME_BOUND { return m_name; }
-    void setName(const AtomString& name) { m_name = name; }
-
-    std::optional<size_t> findKeyframeIndex(const String& key) const;
-
-    Ref<StyleRuleKeyframes> copy() const { return adoptRef(*new StyleRuleKeyframes(*this)); }
-
-    void shrinkToFit();
-
-private:
-    explicit StyleRuleKeyframes(const AtomString&);
-    StyleRuleKeyframes(const StyleRuleKeyframes&);
-    
-    mutable Vector<Ref<StyleRuleKeyframe>> m_keyframes;
-    AtomString m_name;
-};
 
 class CSSKeyframesRule final : public CSSRule {
 public:
@@ -101,6 +75,3 @@ private:
 
 SPECIALIZE_TYPE_TRAITS_CSS_RULE(CSSKeyframesRule, StyleRuleType::Keyframes)
 
-SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::StyleRuleKeyframes)
-    static bool isType(const WebCore::StyleRuleBase& rule) { return rule.isKeyframesRule(); }
-SPECIALIZE_TYPE_TRAITS_END()

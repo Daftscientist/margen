@@ -22,6 +22,7 @@
 #pragma once
 
 #include "PropertyAllowlist.h"
+#include "SelectorComponentLimit.h"
 #include "SelectorFilter.h"
 #include "StyleRule.h"
 #include <wtf/CompactRefPtrTuple.h>
@@ -41,7 +42,7 @@ enum class IsStartingStyle : bool { No, Yes };
 
 class RuleData {
 public:
-    static const unsigned maximumSelectorComponentCount = 8192;
+    static const unsigned maximumSelectorComponentCount = maximumSelectorComponentCountPerStyleRule;
 
     RuleData(const StyleRule&, unsigned selectorIndex, unsigned selectorListIndex, unsigned position, IsStartingStyle);
 

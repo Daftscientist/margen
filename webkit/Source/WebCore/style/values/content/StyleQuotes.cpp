@@ -25,7 +25,6 @@
 
 #include "CSSKeywordValue.h"
 #include "CSSQuotesValue.h"
-#include "StyleBuilderChecking.h"
 
 namespace WebCore {
 namespace Style {
@@ -60,70 +59,6 @@ const WTF::String& Quotes::closeQuote(unsigned index) const
             return emptyString();
         }
     );
-}
-
-// MARK: - Conversion
-
-auto ToCSS<Quotes>::operator()(const Quotes& value, const Style::ComputedStyle& style) -> CSS::Quotes
-{
-    return WTF::switchOn(value,
-        [&](CSS::SpecificKeyword auto const& keyword) -> CSS::Quotes {
-            return toCSS(keyword, style);
-        },
-        [&](const Quotes::Data& data) -> CSS::Quotes {
-            return CSS::Quotes::Data::map(data, [&](const String& item) {
-                return toCSS(item, style);
-            });
-        }
-    );
-}
-
-auto ToStyle<CSS::Quotes>::operator()(const CSS::Quotes& value, const BuilderState& state) -> Quotes
-{
-    return WTF::switchOn(value,
-        [&](CSS::SpecificKeyword auto const& keyword) -> Quotes {
-            return toStyle(keyword, state);
-        },
-        [&](const CSS::Quotes::Data& data) -> Quotes {
-            if (data.size() % 2 != 0) {
-                // FIXME: Update ToStyle to pass BuilderState as non-const.
-                const_cast<BuilderState&>(state).setCurrentPropertyInvalidAtComputedValueTime();
-                return CSS::Keyword::Auto { };
-            }
-
-            return Quotes::Data::map(data, [&](const CSS::String& item) {
-                return toStyle(item, state);
-            });
-        }
-    );
-}
-
-auto CSSValueConversion<Quotes>::operator()(BuilderState& state, const CSSValue& value) -> Quotes
-{
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueAuto:
-            return CSS::Keyword::Auto { };
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            break;
-        }
-
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Auto { };
-    }
-
-    RefPtr quotesValue = requiredDowncast<CSSQuotesValue>(state, value);
-    if (!quotesValue)
-        return CSS::Keyword::Auto { };
-
-    return toStyle(quotesValue->quotes(), state);
-}
-
-Ref<CSSValue> CSSValueCreation<Quotes>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const Quotes& value)
-{
-    return CSSQuotesValue::create(toCSS(value, style));
 }
 
 } // namespace Style

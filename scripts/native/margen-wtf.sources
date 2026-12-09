@@ -26,6 +26,14 @@ Source/WTF/wtf/DateMath.cpp
 Source/WTF/wtf/DebugHeap.cpp
 Source/WTF/wtf/dragonbox/dragonbox_to_chars.cpp
 Source/WTF/wtf/dtoa.cpp
+Source/WTF/wtf/dtoa/double-conversion.cc
+Source/WTF/wtf/dtoa/strtod.cc
+Source/WTF/wtf/dtoa/fixed-dtoa.cc
+Source/WTF/wtf/dtoa/fast-dtoa.cc
+Source/WTF/wtf/dtoa/diy-fp.cc
+Source/WTF/wtf/dtoa/cached-powers.cc
+Source/WTF/wtf/dtoa/bignum.cc
+Source/WTF/wtf/dtoa/bignum-dtoa.cc
 Source/WTF/wtf/EmbeddedFixedVector.cpp
 Source/WTF/wtf/FastBitVector.cpp
 Source/WTF/wtf/FastFloat.cpp

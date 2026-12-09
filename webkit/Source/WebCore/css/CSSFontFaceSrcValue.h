@@ -123,7 +123,7 @@ public:
     void setResourceSlot(Ref<CSSResourceSlot>&& slot) { m_resourceSlot = WTF::move(slot); }
 
     String customCSSText(const CSS::SerializationContext&) const;
-    bool customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>&) const;
+    bool customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>&) const;
     bool customMayDependOnBaseURL() const;
     bool equals(const CSSFontFaceSrcResourceValue&) const;
 

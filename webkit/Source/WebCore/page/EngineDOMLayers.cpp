@@ -4,6 +4,7 @@
 #include "EngineDOMLayers.h"
 
 #include "DOMLayerRegistry.h"
+#include "HTMLMetaCharsetParser.h"
 #include "ProcessWarming.h"
 #include "RenderEditingNotifications.h"
 #include <mutex>
@@ -25,6 +26,7 @@ void registerEngineDOMLayers()
         registerRenderLayer();
         registerAnimationLayer();
         registerMarkupLayer();
+        registerHTMLMetaCharsetParser();
         registerSVGNamespace();
         registerEditorRenderNotifications();
     });

@@ -38,7 +38,7 @@ namespace WebCore {
 class CSSPrimitiveValue;
 class CSSStyleDeclaration;
 class CSSToLengthConversionData;
-class CachedResource;
+class CSSResourceSlot;
 class DeprecatedCSSOMValue;
 
 struct ComputedStyleDependencies;
@@ -154,7 +154,7 @@ public:
 
     // FIXME: This traversing function is buggy. It should be rewritten with visitChildren.
     // https://bugs.webkit.org/show_bug.cgi?id=270600
-    bool traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>&) const;
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>&) const;
 
     IterationStatus visitChildren(NOESCAPE const Function<IterationStatus(CSSValue&)>&) const;
 
@@ -299,7 +299,7 @@ private:
     template<typename Visitor> constexpr decltype(auto) visitDerived(Visitor&&);
     template<typename Visitor> constexpr decltype(auto) visitDerived(Visitor&&) const;
 
-    static inline bool NODELETE customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>&);
+    static inline bool NODELETE customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>&);
     bool NODELETE addDerivedHash(Hasher&) const;
 
     mutable unsigned m_refCount { refCountIncrement };

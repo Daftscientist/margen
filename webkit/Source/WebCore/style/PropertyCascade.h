@@ -28,6 +28,7 @@
 #include "MatchResult.h"
 #include "WebAnimationTypes.h"
 #include <wtf/BitSet.h>
+#include <wtf/Deque.h>
 #include <wtf/EnumSet.h>
 #include <wtf/OrderedHashMap.h>
 #include <wtf/TZoneMalloc.h>

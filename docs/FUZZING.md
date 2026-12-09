@@ -40,3 +40,13 @@ This turns O(2^depth) into O(depth) and leaves rendered output byte-identical.
   ~0.07 s in the release build; before the fix it exhausts the 30 s timeout.
 - `scripts/check-quick.sh` GREEN; the `css-multicol` slice of the full reftest tier
   (244 tests) loses 0 against `tests/golden/reftest-pass.txt`.
+
+### Open (found during G2 Z, 2026-12-09) — nested multicol with repeated `id="a"` and deep `<details>` nesting: slow unit (18 s under ASan, 1.8 s release)
+
+**Symptom.** One D9 run of `margen_fuzz_html` (20 minutes, 30664 executions) wrote a libFuzzer slow-unit artifact: a 6.8 KB input whose style puts `columns: 15` on `#a` (the input repeats `<section id="a">`, so every section is a multicol container) and nests `<main>`, `<audio controls>`, `<pre>`, `<b>` and `<details open>` / `<summary>` many levels deep. It takes 18 s under ASan+UBSan (the harness timeout is 30 s) and 1.8 s in the release build. The cost grows faster than the input: the first 150 of 406 lines take 0.26 s, all of them 1.86 s; without `<details>`/`<summary>` it takes 0.06 s.
+
+**Not a regression.** The same file takes 1.8 to 2.2 s in release builds that predate G2 Z (g1-zd `9c0377ca`, g2-p4 `3bf8f8bb`, g3-d3 `5dea3b20`, g4-p6 `971c9dfa`, g2-r `61f63069`). A second D9 run on the same tree wrote no artifact (the corpus evolves per run; the input is not in it).
+
+**Where the time goes** (libFuzzer alarm stacks, three samples): `RenderBlockFlow::layoutBlock` chains through `computeInlineDirectionMargins`, and the repaint path `RenderObject::issueRepaint` / `repaintUsingContainer` -> `RenderFragmentedFlow::repaintRectangleInFragments` -> `RenderMultiColumnSet::repaintFragmentedFlowContent` -> `RenderFragmentContainer::repaintFragmentedFlowContentRectangle` -> `RenderObject::repaintRectangle`. That is the nested-multicol family of F1 (the F1 fix covers the relayout-balancing recursion for auto-height flows; the repaint-in-fragments recursion of nested flows is not covered by it).
+
+**Status.** Open, owner: the layout/render owner of the multicol code (G5), with the reproducer kept at `tests/fuzz/regressions-open/nested-multicol-details-slow.html`. The 30 s timeout and the input cap are unchanged.

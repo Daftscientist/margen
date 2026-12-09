@@ -30,63 +30,14 @@
 #include "CSSFontVariationValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Font.h"
-#include "StyleBuilderChecking.h"
 #include "StyleFontOpentypeTag.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"
 #include <wtf/ZippedRange.h>
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<FontVariationSettings>::operator()(BuilderState& state, const CSSValue& value) -> FontVariationSettings
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (auto valueID = keywordValue->valueID(); valueID) {
-        case CSSValueNormal:
-            return CSS::Keyword::Normal { };
-        default:
-            if (CSSPropertyParserHelpers::isSystemFontShorthand(valueID))
-                return CSS::Keyword::Normal { };
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Normal { };
-        }
-    }
-
-    auto list = requiredListDowncast<CSSValueList, CSSFontVariationValue>(state, value);
-    if (!list)
-        return CSS::Keyword::Normal { };
-
-    WebCore::FontVariationSettings platformSettings;
-    for (Ref setting : *list) {
-        platformSettings.insert({
-            setting->tag(),
-            toStyleFromCSSValue<FontVariationSettings::Value>(state, setting->value()).value
-        });
-    }
-
-    return { WTF::move(platformSettings) };
-}
-
-Ref<CSSValue> CSSValueCreation<FontVariationSettings>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const FontVariationSettings& value)
-{
-    if (value.platform().isEmpty())
-        return createCSSValue(pool, style, CSS::Keyword::Normal { });
-
-    CSSValueListBuilder list;
-    for (auto& setting : value.platform()) {
-        list.append(CSSFontVariationValue::create(
-            setting.tag(),
-            createCSSValue(pool, style, FontVariationSettings::Value { setting.value() })
-        ));
-    }
-    return CSSValueList::createCommaSeparated(WTF::move(list));
-
-}
 
 // MARK: - Serialization
 

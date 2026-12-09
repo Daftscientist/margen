@@ -31,7 +31,6 @@
 #include "CSSURLValue.h"
 
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 
 namespace WebCore {
 
@@ -50,9 +49,5 @@ IterationStatus CSSURLValue::customVisitChildren(NOESCAPE const Function<Iterati
     return CSS::visitCSSValueChildren(func, m_url);
 }
 
-Ref<DeprecatedCSSOMValue> CSSURLValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_url);
-}
 
 } // namespace WebCore

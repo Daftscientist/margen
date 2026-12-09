@@ -31,6 +31,7 @@
 #include "DocumentAnimationExtension.h"
 #include "DocumentTimeline.h"
 #include "KeyframeEffect.h"
+#include "NodeDocument.h"
 #include "StyleComputedStyle.h"
 #include "StyleOriginatedTimelinesController.h"
 #include "ViewTimeline.h"

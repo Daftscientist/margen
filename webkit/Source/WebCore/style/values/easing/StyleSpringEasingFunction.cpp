@@ -44,16 +44,6 @@ CSS::SpringEasingFunction toCSSSpringEasingFunction(const SpringTimingFunction& 
     };
 }
 
-Ref<TimingFunction> createTimingFunction(const BuilderState& state, const CSS::SpringEasingFunction& function)
-{
-    return SpringTimingFunction::create(
-        toStyle(function->mass, state).value,
-        toStyle(function->stiffness, state).value,
-        toStyle(function->damping, state).value,
-        toStyle(function->initialVelocity, state).value
-    );
-}
-
 Ref<TimingFunction> createTimingFunctionDeprecated(const CSS::SpringEasingFunction& function)
 {
     if (!CSS::collectComputedStyleDependencies(function).canResolveDependenciesWithConversionData({ }))
@@ -66,6 +56,5 @@ Ref<TimingFunction> createTimingFunctionDeprecated(const CSS::SpringEasingFuncti
         toStyleNoConversionDataRequired(function->initialVelocity).value
     );
 }
-
 } // namespace Style
 } // namespace WebCore

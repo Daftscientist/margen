@@ -26,9 +26,7 @@
 #include "StylePosition.h"
 
 #include "CSSPositionValue.h"
-#include "StyleBuilderChecking.h"
 #include "StyleCalculationTree.h"
-#include "StyleComputedStyle.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
@@ -36,145 +34,6 @@ namespace WebCore {
 namespace Style {
 
 using namespace CSS::Literals;
-
-// MARK: Core Keyword Resolution
-
-static LengthPercentage<CSS::AllUnzoomed> NODELETE resolveKeyword(CSS::Keyword::Top, const BuilderState&)
-{
-    return 0_css_percentage;
-}
-
-static auto resolveKeyword(CSS::Keyword::Top, const BuilderState& state, const CSS::LengthPercentage<CSS::AllUnzoomed>& length) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return toStyle(length, state);
-}
-
-static LengthPercentage<CSS::AllUnzoomed> NODELETE resolveKeyword(CSS::Keyword::Right, const BuilderState&)
-{
-    return 100_css_percentage;
-}
-
-static auto resolveKeyword(CSS::Keyword::Right, const BuilderState& state, const CSS::LengthPercentage<CSS::AllUnzoomed>& length) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return reflect(toStyle(length, state));
-}
-
-static LengthPercentage<CSS::AllUnzoomed> NODELETE resolveKeyword(CSS::Keyword::Bottom, const BuilderState&)
-{
-    return 100_css_percentage;
-}
-
-static auto resolveKeyword(CSS::Keyword::Bottom, const BuilderState& state, const CSS::LengthPercentage<CSS::AllUnzoomed>& length) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return reflect(toStyle(length, state));
-}
-
-static LengthPercentage<CSS::AllUnzoomed> NODELETE resolveKeyword(CSS::Keyword::Left, const BuilderState&)
-{
-    return 0_css_percentage;
-}
-
-static auto resolveKeyword(CSS::Keyword::Left, const BuilderState& state, const CSS::LengthPercentage<CSS::AllUnzoomed>& length) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return toStyle(length, state);
-}
-
-static LengthPercentage<CSS::AllUnzoomed> NODELETE resolveKeyword(CSS::Keyword::Center, const BuilderState&)
-{
-    return 50_css_percentage;
-}
-
-// MARK: Mapped value resolution
-
-template<typename... Args> static auto resolveKeyword(CSS::Keyword::XStart, const BuilderState& state, Args&&... args) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return state.style().writingMode().isAnyLeftToRight()
-        ? resolveKeyword(CSS::Keyword::Left { }, state, std::forward<Args>(args)...)
-        : resolveKeyword(CSS::Keyword::Right { }, state, std::forward<Args>(args)...);
-}
-
-template<typename... Args> static auto resolveKeyword(CSS::Keyword::XEnd, const BuilderState& state, Args&&... args) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return state.style().writingMode().isAnyLeftToRight()
-        ? resolveKeyword(CSS::Keyword::Right { }, state, std::forward<Args>(args)...)
-        : resolveKeyword(CSS::Keyword::Left { }, state, std::forward<Args>(args)...);
-}
-
-template<typename... Args> static auto resolveKeyword(CSS::Keyword::YStart, const BuilderState& state, Args&&... args) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return state.style().writingMode().isAnyTopToBottom()
-        ? resolveKeyword(CSS::Keyword::Top { }, state, std::forward<Args>(args)...)
-        : resolveKeyword(CSS::Keyword::Bottom { }, state, std::forward<Args>(args)...);
-}
-
-template<typename... Args> static auto resolveKeyword(CSS::Keyword::YEnd, const BuilderState& state, Args&&... args) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return state.style().writingMode().isAnyTopToBottom()
-        ? resolveKeyword(CSS::Keyword::Bottom { }, state, std::forward<Args>(args)...)
-        : resolveKeyword(CSS::Keyword::Top { }, state, std::forward<Args>(args)...);
-}
-
-// MARK: Horizontal/Vertical
-
-static auto resolve(const CSS::TwoComponentPositionHorizontal& value, const BuilderState& state) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return WTF::switchOn(value.offset,
-        [&](auto keyword) {
-            return resolveKeyword(keyword, state);
-        },
-        [&](const CSS::LengthPercentage<CSS::AllUnzoomed>& value) {
-            return toStyle(value, state);
-        }
-    );
-}
-
-static auto resolve(const CSS::TwoComponentPositionVertical& value, const BuilderState& state) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return WTF::switchOn(value.offset,
-        [&](auto keyword) {
-            return resolveKeyword(keyword, state);
-        },
-        [&](const CSS::LengthPercentage<CSS::AllUnzoomed>& value) {
-            return toStyle(value, state);
-        }
-    );
-}
-
-static auto resolve(const CSS::ThreeComponentPositionHorizontal& value, const BuilderState& state) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return WTF::switchOn(value.offset,
-        [&](auto keyword) {
-            return resolveKeyword(keyword, state);
-        }
-    );
-}
-
-static auto resolve(const CSS::ThreeComponentPositionVertical& value, const BuilderState& state) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return WTF::switchOn(value.offset,
-        [&](auto keyword) {
-            return resolveKeyword(keyword, state);
-        }
-    );
-}
-
-static auto resolve(const CSS::FourComponentPositionHorizontal& value, const BuilderState& state) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return WTF::switchOn(get<0>(value.offset),
-        [&](auto keyword) {
-            return resolveKeyword(keyword, state, get<1>(value.offset));
-        }
-    );
-}
-
-static auto resolve(const CSS::FourComponentPositionVertical& value, const BuilderState& state) -> LengthPercentage<CSS::AllUnzoomed>
-{
-    return WTF::switchOn(get<0>(value.offset),
-        [&](auto keyword) {
-            return resolveKeyword(keyword, state, get<1>(value.offset));
-        }
-    );
-}
 
 auto ToCSS<TwoComponentPositionHorizontal>::operator()(const TwoComponentPositionHorizontal& value, const Style::ComputedStyle& style) -> CSS::TwoComponentPositionHorizontal
 {
@@ -185,11 +44,6 @@ auto ToCSS<TwoComponentPositionHorizontal>::operator()(const TwoComponentPositio
     );
 }
 
-auto ToStyle<CSS::TwoComponentPositionHorizontal>::operator()(const CSS::TwoComponentPositionHorizontal& value, const BuilderState& state) -> TwoComponentPositionHorizontal
-{
-    return { PositionX { resolve(value, state) } };
-}
-
 auto ToCSS<TwoComponentPositionVertical>::operator()(const TwoComponentPositionVertical& value, const Style::ComputedStyle& style) -> CSS::TwoComponentPositionVertical
 {
     return WTF::switchOn(value.offset,
@@ -197,11 +51,6 @@ auto ToCSS<TwoComponentPositionVertical>::operator()(const TwoComponentPositionV
             return CSS::TwoComponentPositionVertical { toCSS(LengthPercentage<CSS::AllUnzoomed> { value }, style) };
         }
     );
-}
-
-auto ToStyle<CSS::TwoComponentPositionVertical>::operator()(const CSS::TwoComponentPositionVertical& value, const BuilderState& state) -> TwoComponentPositionVertical
-{
-    return { PositionY { resolve(value, state) } };
 }
 
 // MARK: <position> conversion
@@ -222,18 +71,6 @@ auto ToCSS<Position>::operator()(const Position& value, const Style::ComputedSty
     };
 }
 
-auto ToStyle<CSS::Position>::operator()(const CSS::Position& position, const BuilderState& state) -> Position
-{
-    return WTF::switchOn(position,
-        [&](const auto& components) {
-            return Position {
-                PositionX { resolve(get<0>(components), state) },
-                PositionY { resolve(get<1>(components), state) },
-            };
-        }
-    );
-}
-
 // MARK: <position-x> conversion
 
 auto ToCSS<PositionX>::operator()(const PositionX& value, const Style::ComputedStyle& style) -> CSS::PositionX
@@ -241,15 +78,6 @@ auto ToCSS<PositionX>::operator()(const PositionX& value, const Style::ComputedS
     return WTF::switchOn(value,
         [&](const auto& value) {
             return CSS::TwoComponentPositionHorizontal { toCSS(LengthPercentage<CSS::AllUnzoomed> { value }, style) };
-        }
-    );
-}
-
-auto ToStyle<CSS::PositionX>::operator()(const CSS::PositionX& positionX, const BuilderState& state) -> PositionX
-{
-    return WTF::switchOn(positionX,
-        [&](const auto& value) {
-            return PositionX { resolve(value, state) };
         }
     );
 }
@@ -265,39 +93,6 @@ auto ToCSS<PositionY>::operator()(const PositionY& value, const Style::ComputedS
     );
 }
 
-auto ToStyle<CSS::PositionY>::operator()(const CSS::PositionY& positionY, const BuilderState& state) -> PositionY
-{
-    return WTF::switchOn(positionY,
-        [&](const auto& value) {
-            return PositionY { resolve(value, state) };
-        }
-    );
-}
-
-auto CSSValueConversion<Position>::operator()(BuilderState& state, const CSSValue& value) -> Position
-{
-    RefPtr positionValue = requiredDowncast<CSSPositionValue>(state, value);
-    if (!positionValue)
-        return { 0_css_px, 0_css_px };
-    return toStyle(positionValue->position(), state);
-}
-
-auto CSSValueConversion<PositionX>::operator()(BuilderState& state, const CSSValue& value) -> PositionX
-{
-    RefPtr positionXValue = requiredDowncast<CSSPositionXValue>(state, value);
-    if (!positionXValue)
-        return 0_css_px;
-    return toStyle(positionXValue->position(), state);
-}
-
-auto CSSValueConversion<PositionY>::operator()(BuilderState& state, const CSSValue& value) -> PositionY
-{
-    RefPtr positionYValue = requiredDowncast<CSSPositionYValue>(state, value);
-    if (!positionYValue)
-        return 0_css_px;
-    return toStyle(positionYValue->position(), state);
-}
-
 // MARK: - Evaluation
 
 auto Evaluation<Position, FloatPoint>::operator()(const Position& position, FloatSize referenceBox, ZoomFactor zoom) -> FloatPoint
@@ -307,6 +102,5 @@ auto Evaluation<Position, FloatPoint>::operator()(const Position& position, Floa
         evaluate<float>(position.y, referenceBox.height(), zoom)
     };
 }
-
 } // namespace Style
 } // namespace WebCore

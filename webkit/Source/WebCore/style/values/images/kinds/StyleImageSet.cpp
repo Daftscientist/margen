@@ -24,6 +24,7 @@
  */
 
 #include "config.h"
+#include "Document.h"
 #include "StyleImageSet.h"
 
 #include "CSSImageSetOptionValue.h"

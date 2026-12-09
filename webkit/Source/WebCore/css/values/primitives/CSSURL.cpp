@@ -29,7 +29,6 @@
 #include "CSSParserContext.h"
 #include "CSSSerializationContext.h"
 #include "CSSURLValue.h"
-#include "DeprecatedCSSOMPrimitiveValue.h"
 
 namespace WebCore {
 namespace CSS {
@@ -75,10 +74,6 @@ Ref<CSSValue> CSSValueCreation<URL>::operator()(CSSValuePool&, const URL& value)
     return CSSURLValue::create(value);
 }
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<URL>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const URL& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(value, owner);
-}
 
 // MARK: Operations
 

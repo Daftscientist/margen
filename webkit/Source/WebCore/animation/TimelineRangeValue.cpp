@@ -37,6 +37,35 @@
 
 namespace WebCore {
 
+static RefPtr<CSSNumericValue> toCSSNumericValue(const Style::SingleAnimationRangeEdgeOffset& offset, Style::ZoomFactor zoom)
+{
+    // FIXME: This will fail for calc().
+    return offset.isPercentOrCalculated()
+        ? CSSNumericFactory::percent(offset.tryPercentage()->value)
+        : CSSNumericFactory::px(offset.tryFixed()->resolveZoom(zoom));
+}
+
+template<typename Edge> static TimelineRangeValue edgeToTimelineRangeValue(const Edge& edge, Style::ZoomFactor zoom)
+{
+    if (edge.name() == Style::SingleAnimationRangeName::Normal)
+        return Style::convertSingleAnimationRangeNameToRangeString(edge.name());
+
+    return TimelineRangeOffset {
+        Style::convertSingleAnimationRangeNameToRangeString(edge.name()),
+        toCSSNumericValue(edge.offset(), zoom),
+    };
+}
+
+TimelineRangeValue toTimelineRangeValue(const Style::SingleAnimationRangeStart& edge, Style::ZoomFactor zoom)
+{
+    return edgeToTimelineRangeValue(edge, zoom);
+}
+
+TimelineRangeValue toTimelineRangeValue(const Style::SingleAnimationRangeEnd& edge, Style::ZoomFactor zoom)
+{
+    return edgeToTimelineRangeValue(edge, zoom);
+}
+
 RefPtr<CSSValue> convertToCSSValue(TimelineRangeValue&& value, RefPtr<Element> element, Style::SingleAnimationRangeType type)
 {
     if (!element)

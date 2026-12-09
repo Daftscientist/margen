@@ -4,6 +4,7 @@
 #include "StyleDocumentScope.h"
 #include "FontSelector.h"
 #include "ComputedStyleHandle.h"
+#include <memory>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/UniqueRef.h>
 

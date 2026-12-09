@@ -19,7 +19,7 @@ crypto/SubtleCrypto.cpp
 css/CSSPrimitiveValue.cpp
 css/CSSValue.cpp
 css/StyleRule.cpp
-css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.h
+dom/cssom/deprecated-cssom/CSSValueTypes+DeprecatedCSSOMValueCreation.h
 dom/CustomElementDefaultARIA.cpp
 dom/RejectedPromiseTracker.cpp
 inspector/agents/page/PageDOMDebuggerAgent.cpp

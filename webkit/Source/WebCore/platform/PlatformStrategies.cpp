@@ -57,6 +57,9 @@ void setPlatformStrategies(PlatformStrategies* platformStrategies)
 {
     if (!s_platformStrategies) {
         s_platformStrategies = platformStrategies;
+        setBlobRegistryProvider([]() -> CheckedRef<BlobRegistry> {
+            return *WebCore::platformStrategies()->blobRegistry();
+        });
         return;
     }
     

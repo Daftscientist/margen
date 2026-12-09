@@ -498,8 +498,8 @@ Verification: six targets, plumbing, quick and full as above. Reproduce (or expl
 
 - rendering/MotionPath.cpp
 - rendering/MotionPath.h
-- rendering/PathOperation.cpp
-- rendering/PathOperation.h
+- style/values/shapes/PathOperation.cpp
+- style/values/shapes/PathOperation.h
 - rendering/ReferencedSVGResources.cpp
 - rendering/ReferencedSVGResources.h
 - rendering/RenderHighlight.cpp
@@ -1181,7 +1181,7 @@ Verification: six targets, plumbing, quick and full as above. Reproduce (or expl
 - rendering/TextAutoSizing.h
 - rendering/TextBoxSelectableRange.h
 - rendering/TransformOperationData.cpp
-- rendering/TransformOperationData.h
+- style/values/motion/TransformOperationData.h
 - rendering/VisibleRectContext.h
 
 **Steps:** D owns the exact residual pure-data/hit-test/selection/dump files listed in the ownership inventory. Separate geometry-only results and dumps from paint/backing/compositor diagnostics; put the latter in package paint adapters. TextAutoSizing stays behind the configured feature flag, and any enabled path is fully classified. Apply design S2/S3/S10 to every owned constructor, destructor, virtual entry, inline helper and state member; keep pure geometry/tree operations low, execute algorithms in boxlayout and drawing in the upper adapter. All new TUs get exact lead-owned build insertions in this package's wiring.txt.

@@ -23,6 +23,7 @@
 #pragma once
 
 #include <WebCore/CachedResource.h>
+#include <WebCore/ImageSizeType.h>
 #include <WebCore/Image.h>
 #include <WebCore/ImageObserver.h>
 #include <WebCore/IntRect.h>
@@ -74,10 +75,9 @@ public:
     void updateBuffer(const FragmentedSharedBuffer&) override;
     void finishLoading(const FragmentedSharedBuffer*, const NetworkLoadMetrics&) override;
 
-    enum SizeType {
-        UsedSize,
-        IntrinsicSize
-    };
+    using SizeType = ImageSizeType;
+    static constexpr SizeType UsedSize = ImageSizeType::UsedSize;
+    static constexpr SizeType IntrinsicSize = ImageSizeType::IntrinsicSize;
     WEBCORE_EXPORT FloatSize imageSizeForRenderer(const RenderElement*) const;
     // This method takes a zoom multiplier that can be used to increase the natural size of the image by the zoom.
     LayoutSize imageSizeForRenderer(const RenderElement*, float multiplier, SizeType = UsedSize, float density = 1.0f) const;

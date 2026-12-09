@@ -35,7 +35,7 @@
 #include "CSSPropertyParserState.h"
 #include "CSSSelectorParser.h"
 #include "CSSTokenizer.h"
-#include "FontCustomPlatformData.h"
+#include "FontFormatSupport.h"
 #include "StyleRule.h"
 
 namespace WebCore {
@@ -185,7 +185,7 @@ CSSSupportsParser::SupportsResult CSSSupportsParser::consumeSupportsFontFormatFu
     auto format = CSSPropertyParserHelpers::consumeFontFormat(range, state, true);
     if (format.isNull())
         return Unsupported;
-    return FontCustomPlatformData::supportsFormat(format) ? Supported : Unsupported;
+    return supportsFontFormat(format) ? Supported : Unsupported;
 }
 
 // <supports-font-tech-fn>
@@ -198,7 +198,7 @@ CSSSupportsParser::SupportsResult CSSSupportsParser::consumeSupportsFontTechFunc
     if (technologies.isEmpty())
         return Unsupported;
     ASSERT(technologies.size() == 1);
-    return FontCustomPlatformData::supportsTechnology(technologies[0]) ? Supported : Unsupported;
+    return supportsFontTechnology(technologies[0]) ? Supported : Unsupported;
 }
 
 // <supports-in-parens> = ( <supports-condition> ) | <supports-feature> | <general-enclosed>

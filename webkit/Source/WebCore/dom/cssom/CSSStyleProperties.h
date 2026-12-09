@@ -25,6 +25,7 @@
 #pragma once
 
 #include <WebCore/CSSProperty.h>
+#include <WebCore/CSSOMWrapperHandle.h>
 #include <WebCore/CSSPropertyNames.h>
 #include <WebCore/CSSStyleDeclaration.h>
 #include <WebCore/MutableStyleProperties.h>
@@ -41,7 +42,7 @@ namespace WebCore {
 class StyleSheetContents;
 struct CSSParserContext;
 
-class CSSStyleProperties : public CSSStyleDeclaration {
+class CSSStyleProperties : public CSSStyleDeclaration, public CSSOMWrapperHandle {
     WTF_MAKE_TZONE_ALLOCATED(CSSStyleProperties);
 public:
     StyleDeclarationType styleDeclarationType() const final { return StyleDeclarationType::Style; }

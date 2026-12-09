@@ -360,32 +360,32 @@ v	rendering/LocalFrameViewBase.h	351	mixed	void scrollbarWidthChanged(ScrollbarW
 v	rendering/LocalFrameViewLayoutContext.h	72	mixed	class LocalFrameViewLayoutContext final : public CanMakeCheckedPtr<LocalFrameViewLayoutContext, WTF::DefaultedOperatorEqual::No, WTF::CheckedPtrDeleteCheckException::Yes> {
 h	rendering/OverlapTestRequestClient.h	32	mixed	virtual ~OverlapTestRequestClient() = default;
 h	rendering/OverlapTestRequestClient.h	33	mixed	virtual void setOverlapTestResult(bool) = 0;
-e	rendering/PathOperation.h	57	mixed	virtual ~PathOperation();
-e	rendering/PathOperation.h	59	mixed	virtual Ref<PathOperation> clone() const = 0;
-e	rendering/PathOperation.h	61	mixed	virtual bool operator==(const PathOperation&) const = 0;
-e	rendering/PathOperation.h	63	mixed	virtual bool canBlend(const PathOperation&) const { return false; }
-e	rendering/PathOperation.h	64	mixed	virtual RefPtr<PathOperation> blend(const PathOperation*, const BlendingContext&) const { return nullptr; }
-e	rendering/PathOperation.h	65	mixed	virtual std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const = 0;
-e	rendering/PathOperation.h	89	mixed	class ReferencePathOperation final : public PathOperation {
-e	rendering/PathOperation.h	94	mixed	Ref<PathOperation> clone() const final;
-e	rendering/PathOperation.h	100	mixed	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final { return m_path; }
-e	rendering/PathOperation.h	108	mixed	bool operator==(const PathOperation& other) const override
-e	rendering/PathOperation.h	123	mixed	class ShapePathOperation final : public PathOperation {
-e	rendering/PathOperation.h	127	mixed	Ref<PathOperation> clone() const final;
-e	rendering/PathOperation.h	129	mixed	bool canBlend(const PathOperation&) const final;
-e	rendering/PathOperation.h	130	mixed	RefPtr<PathOperation> blend(const PathOperation*, const BlendingContext&) const final;
-e	rendering/PathOperation.h	136	mixed	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final;
-e	rendering/PathOperation.h	141	mixed	bool operator==(const PathOperation&) const override;
-e	rendering/PathOperation.h	149	mixed	class BoxPathOperation final : public PathOperation {
-e	rendering/PathOperation.h	153	mixed	Ref<PathOperation> clone() const final;
-e	rendering/PathOperation.h	155	mixed	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final;
-e	rendering/PathOperation.h	163	mixed	bool operator==(const PathOperation& other) const override
-e	rendering/PathOperation.h	176	mixed	class RayPathOperation final : public PathOperation {
-e	rendering/PathOperation.h	181	mixed	Ref<PathOperation> clone() const final;
-e	rendering/PathOperation.h	185	mixed	WEBCORE_EXPORT bool canBlend(const PathOperation&) const final;
-e	rendering/PathOperation.h	186	mixed	RefPtr<PathOperation> blend(const PathOperation*, const BlendingContext&) const final;
-e	rendering/PathOperation.h	190	mixed	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final;
-e	rendering/PathOperation.h	195	mixed	bool operator==(const PathOperation&) const override;
+e	style/values/shapes/PathOperation.h	57	mixed	virtual ~PathOperation();
+e	style/values/shapes/PathOperation.h	59	mixed	virtual Ref<PathOperation> clone() const = 0;
+e	style/values/shapes/PathOperation.h	61	mixed	virtual bool operator==(const PathOperation&) const = 0;
+e	style/values/shapes/PathOperation.h	63	mixed	virtual bool canBlend(const PathOperation&) const { return false; }
+e	style/values/shapes/PathOperation.h	64	mixed	virtual RefPtr<PathOperation> blend(const PathOperation*, const BlendingContext&) const { return nullptr; }
+e	style/values/shapes/PathOperation.h	65	mixed	virtual std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const = 0;
+e	style/values/shapes/PathOperation.h	89	mixed	class ReferencePathOperation final : public PathOperation {
+e	style/values/shapes/PathOperation.h	94	mixed	Ref<PathOperation> clone() const final;
+e	style/values/shapes/PathOperation.h	100	mixed	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final { return m_path; }
+e	style/values/shapes/PathOperation.h	108	mixed	bool operator==(const PathOperation& other) const override
+e	style/values/shapes/PathOperation.h	123	mixed	class ShapePathOperation final : public PathOperation {
+e	style/values/shapes/PathOperation.h	127	mixed	Ref<PathOperation> clone() const final;
+e	style/values/shapes/PathOperation.h	129	mixed	bool canBlend(const PathOperation&) const final;
+e	style/values/shapes/PathOperation.h	130	mixed	RefPtr<PathOperation> blend(const PathOperation*, const BlendingContext&) const final;
+e	style/values/shapes/PathOperation.h	136	mixed	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final;
+e	style/values/shapes/PathOperation.h	141	mixed	bool operator==(const PathOperation&) const override;
+e	style/values/shapes/PathOperation.h	149	mixed	class BoxPathOperation final : public PathOperation {
+e	style/values/shapes/PathOperation.h	153	mixed	Ref<PathOperation> clone() const final;
+e	style/values/shapes/PathOperation.h	155	mixed	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final;
+e	style/values/shapes/PathOperation.h	163	mixed	bool operator==(const PathOperation& other) const override
+e	style/values/shapes/PathOperation.h	176	mixed	class RayPathOperation final : public PathOperation {
+e	style/values/shapes/PathOperation.h	181	mixed	Ref<PathOperation> clone() const final;
+e	style/values/shapes/PathOperation.h	185	mixed	WEBCORE_EXPORT bool canBlend(const PathOperation&) const final;
+e	style/values/shapes/PathOperation.h	186	mixed	RefPtr<PathOperation> blend(const PathOperation*, const BlendingContext&) const final;
+e	style/values/shapes/PathOperation.h	190	mixed	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final;
+e	style/values/shapes/PathOperation.h	195	mixed	bool operator==(const PathOperation&) const override;
 e	rendering/ReferencedSVGResources.cpp	56	mixed	class CSSSVGResourceElementClient final : public SVGResourceElementClient {
 e	rendering/ReferencedSVGResources.cpp	65	mixed	void resourceChanged(SVGElement&) final;
 e	rendering/ReferencedSVGResources.cpp	67	mixed	const RenderElement& NODELETE renderer() const final { return m_clientRenderer.get(); }

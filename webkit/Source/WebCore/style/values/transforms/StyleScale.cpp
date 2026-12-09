@@ -26,9 +26,7 @@
 #include "StyleScale.h"
 
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {
@@ -40,34 +38,6 @@ void Scale::apply(TransformationMatrix& transform, const FloatSize& size, ZoomFa
 {
     if (RefPtr protectedValue = value)
         protectedValue->apply(transform, size, zoom);
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<Scale>::operator()(BuilderState& state, const CSSValue& value) -> Scale
-{
-    // https://drafts.csswg.org/css-transforms-2/#propdef-scale
-    // none | [ <number> | <percentage> ]{1,3}
-
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    auto list = requiredListDowncast<CSSValueList, CSSPrimitiveValue>(state, value);
-    if (!list)
-        return CSS::Keyword::None { };
-
-    auto sx = toStyleFromCSSValue<NumberOrPercentageResolvedToNumber<>>(state, protect(list->item(0)));
-    auto sy = list->size() > 1 ? toStyleFromCSSValue<NumberOrPercentageResolvedToNumber<>>(state, protect(list->item(1))) : sx;
-    auto sz = list->size() > 2 ? toStyleFromCSSValue<NumberOrPercentageResolvedToNumber<>>(state, protect(list->item(2))) : NumberOrPercentageResolvedToNumber<> { 1_css_number };
-
-    return ScaleTransformFunction::create(sx, sy, sz, TransformFunctionType::Scale);
 }
 
 // MARK: - Blending

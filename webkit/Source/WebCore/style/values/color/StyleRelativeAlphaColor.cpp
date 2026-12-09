@@ -30,7 +30,6 @@
 #include "CSSSerializationContext.h"
 #include "CSSUnevaluatedCalc.h"
 #include "ColorSerialization.h"
-#include "StyleBuilderState.h"
 #include "StyleColorResolutionState.h"
 #include "StyleKeyword+Logging.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
@@ -39,37 +38,6 @@
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-Color toStyleColor(const CSS::RelativeAlphaColor& unresolved, ColorResolutionState& state)
-{
-    ColorResolutionStateNester nester { state };
-
-    auto origin = toStyleColor(unresolved.origin, state);
-    if (!origin.isResolvedColor()) {
-        // If the origin is not resolved, we cannot fully resolve the color yet.
-        // Instead, we simplify the calc values using the conversion data, and
-        // return a Style::RelativeAlphaColor to be resolved at use time.
-        return Style::Color {
-            RelativeAlphaColor {
-                .origin = WTF::move(origin),
-                .alpha = simplifyUnevaluatedCalc(unresolved.alpha, state.conversionData, CSSCalcSymbolTable { })
-            }
-        };
-    }
-
-    // If the origin is resolved, we can fully resolve the entire color.
-    auto color = resolve(
-        CSS::RelativeAlphaColorResolver {
-            .origin = origin.resolvedColor(),
-            .alpha = unresolved.alpha,
-        },
-        state.conversionData
-    );
-
-    return { ResolvedColor { WTF::move(color) } };
-}
 
 // MARK: - Resolve
 

@@ -82,7 +82,7 @@ animation/CSSAnimation.cpp
 animation/CSSAnimationEvent.cpp
 animation/CSSTransition.cpp
 animation/CSSTransitionEvent.cpp
-animation/CompositeOperation.cpp
+platform/animation/CompositeOperation.cpp
 animation/DOMServiceQuirks.cpp @no-unify
 animation/DocumentAnimationExtension.cpp
 animation/DocumentTimeline.cpp @header:RenderStyleGetters
@@ -93,7 +93,7 @@ animation/FrameRateAligner.cpp
 animation/KeyframeEffect.cpp @header:RenderStyleGetters
 animation/KeyframeEffectStack.cpp @header:RenderStyleGetters
 animation/KeyframeInterpolation.cpp
-animation/ScrollAxis.cpp
+platform/animation/ScrollAxis.cpp
 animation/ScrollTimeline.cpp @header:RenderStyleGetters
 animation/StyleOriginatedAnimation.cpp
 animation/StyleOriginatedAnimationEvent.cpp
@@ -196,7 +196,7 @@ css/CSSQuotesValue.cpp
 css/CSSRandomKeyParser.cpp
 css/CSSRatioValue.cpp
 css/CSSRayValue.cpp
-css/CSSRegisteredCounterStyle.cpp
+style/fonts/CSSRegisteredCounterStyle.cpp
 css/CSSRegisteredCustomProperty.cpp
 dom/cssom/CSSRule.cpp
 dom/cssom/CSSRuleList.cpp
@@ -253,10 +253,18 @@ css/StyleProperties.cpp
 css/StylePropertyShorthand.cpp
 css/StyleRule.cpp
 css/StyleRuleFunction.cpp
+css/StyleRuleViewTransition.cpp
+css/StyleRulePositionTry.cpp
+css/StyleRuleKeyframes.cpp
+css/StyleRuleKeyframe.cpp
+css/StyleRuleCounterStyle.cpp
 css/StyleRuleImport.cpp
 dom/cssom/StyleSheet.cpp
 css/StyleSheetContents.cpp @cost:3
 dom/cssom/StyleSheetList.cpp
+dom/cssom/StyleRule+CSSOM.cpp
+dom/cssom/StyleProperties+CSSOM.cpp
+dom/cssom/CSSSerializationContext+CSSOM.cpp
 css/calc/CSSCalcOperator.cpp
 css/calc/CSSCalcSymbolTable.cpp
 css/calc/CSSCalcSymbolsAllowed.cpp
@@ -393,7 +401,38 @@ dom/cssom/typedom/transform/CSSTransformValue.cpp
 dom/cssom/typedom/transform/CSSTranslate.cpp
 css/values/CSSSerializationContext.cpp
 css/values/CSSValueTypes.cpp
-css/values/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp
+dom/cssom/deprecated-cssom/CSSValueTypes+DeprecatedCSSOMValueCreation.cpp
+dom/cssom/deprecated-cssom/CSSAppleColorFilterValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSBorderImageSourceValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSBoxShadowPropertyValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSClip+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSClipValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSColor+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSColorValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSContent+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSContentValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSCustomIdent+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSCustomIdentValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSFilterValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSFontFamilyName+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSFontFamilyNameValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSImageSetValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSImageValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSImageWrapper+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSKeyword+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSKeywordValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSMaskBorderSourceValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSPrimitiveValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSQuotesValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSString+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSStringValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSTextShadowPropertyValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSTransformListValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSURL+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSURLValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSValue+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSValueList+DeprecatedCSSOM.cpp
+dom/cssom/deprecated-cssom/CSSValuePair+DeprecatedCSSOM.cpp
 css/values/backgrounds/CSSBorderImageOutset.cpp
 css/values/backgrounds/CSSBorderImageRepeat.cpp
 css/values/backgrounds/CSSBorderImageSlice.cpp
@@ -1049,7 +1088,7 @@ page/ContextMenuController.cpp
 page/DOMSelection.cpp
 page/DOMWindow.cpp
 page/DebugPageOverlays.cpp @header:RenderStyleGetters @cost:6
-dom/DeprecatedGlobalSettings.cpp
+platform/DeprecatedGlobalSettings.cpp
 page/DiagnosticLoggingKeys.cpp
 dom/DisabledAdaptations.cpp
 page/DragController.cpp @header:RenderStyleGetters @cost:8
@@ -1349,6 +1388,7 @@ platform/graphics/FontCascadeDescription.cpp
 platform/graphics/FontCascadeFonts.cpp
 platform/graphics/FontDescription.cpp
 platform/graphics/FontFamilySpecificationNull.cpp
+platform/graphics/FontFormatSupport.cpp
 platform/graphics/FontFeatureValues.cpp
 platform/graphics/FontGenericFamilies.cpp
 platform/graphics/FontPlatformData.cpp
@@ -1575,6 +1615,7 @@ platform/text/BidiContext.cpp
 platform/text/DateTimeFormat.cpp
 platform/text/HTMLMetaCharsetParser.cpp
 platform/text/LocaleToScriptMapping.cpp
+platform/text/MetaCharsetParser.cpp
 platform/text/PlatformLocale.cpp
 platform/text/QuotedPrintable.cpp
 platform/text/SegmentedString.cpp
@@ -1636,7 +1677,7 @@ rendering/MotionPath.cpp @header:RenderStyleGetters @cost:5
 rendering/NinePieceImagePainter.cpp @header:RenderStyleGetters @cost:5
 rendering/OrderIterator.cpp @header:RenderStyleGetters @cost:4
 rendering/OutlinePainter.cpp @header:RenderStyleGetters @cost:6
-rendering/PathOperation.cpp
+style/values/shapes/PathOperation.cpp
 rendering/PointerEventsHitRules.cpp
 rendering/PositionedLayoutConstraints.cpp @header:RenderStyleGetters @cost:6
 rendering/ReferencedSVGResources.cpp @header:RenderStyleGetters @cost:6
@@ -1889,7 +1930,8 @@ style/RuleData.cpp
 style/RuleFeature.cpp
 style/RuleSet.cpp
 style/RuleSetBuilder.cpp @cost:3
-style/ScopedName.cpp
+style/values/ScopedName.cpp
+style/conversion/ScopedName+Conversion.cpp
 style/StyleAdjuster.cpp @header:RenderStyleGetters @cost:9
 style/StyleBuilder.cpp @header:RenderStyleGetters @cost:7
 style/StyleBuilderState.cpp @header:RenderStyleGetters @cost:8
@@ -1976,10 +2018,14 @@ style/theme/StyleThemeAdwaita.cpp @no-unify
 style/theme/StyleThemeBackend.cpp @no-unify
 
 style/values/align/StyleAlignContent.cpp
+style/conversion/StyleAlignContent+Conversion.cpp
 style/values/align/StyleAlignItems.cpp
+style/conversion/StyleAlignItems+Conversion.cpp
 style/values/align/StyleAlignSelf.cpp @header:RenderStyleGetters @cost:5
 style/values/align/StyleJustifyContent.cpp
+style/conversion/StyleJustifyContent+Conversion.cpp
 style/values/align/StyleJustifyItems.cpp
+style/conversion/StyleJustifyItems+Conversion.cpp
 style/values/align/StyleJustifySelf.cpp @header:RenderStyleGetters @cost:5
 style/values/anchor-position/StylePositionAnchor.cpp
 style/values/anchor-position/StylePositionAreaAxis.cpp
@@ -1987,96 +2033,149 @@ style/values/anchor-position/StylePositionAreaSelf.cpp
 style/values/anchor-position/StylePositionAreaSpan.cpp
 style/values/anchor-position/StylePositionAreaTrack.cpp
 style/values/anchor-position/StylePositionArea.cpp
+style/conversion/StylePositionArea+Conversion.cpp
 style/values/anchor-position/StylePositionTryFallback.cpp
+style/conversion/StylePositionTryFallback+Conversion.cpp
 style/values/animation-triggers/StyleTimelineTrigger.cpp
 style/values/animations/StyleAnimation.cpp
 style/values/animations/StyleSingleAnimationName.cpp
 style/values/animations/StyleSingleAnimationRangeName.cpp
 style/values/animations/StyleSingleAnimationRange.cpp
+style/conversion/StyleSingleAnimationRange+Conversion.cpp
 style/values/animations/StyleSingleAnimationTimeline.cpp
 style/values/animations/StyleSingleAnimationTrigger.cpp
 style/values/backgrounds/StyleBackgroundLayer.cpp
 style/values/backgrounds/StyleBackgroundSize.cpp
+style/conversion/StyleBackgroundSize+Conversion.cpp
 style/values/backgrounds/StyleBorderImageOutset.cpp
+style/conversion/StyleBorderImageOutset+Conversion.cpp
 style/values/backgrounds/StyleBorderImageRepeat.cpp
 style/values/backgrounds/StyleBorderImageSlice.cpp
+style/conversion/StyleBorderImageSlice+Conversion.cpp
 style/values/backgrounds/StyleBorderImageSource.cpp
+style/conversion/StyleBorderImageSource+Conversion.cpp
 style/values/backgrounds/StyleBorderImageWidth.cpp
+style/conversion/StyleBorderImageWidth+Conversion.cpp
 style/values/backgrounds/StyleBorderImage.cpp @cost:5
+style/conversion/StyleBorderImage+Conversion.cpp @cost:5
 style/values/backgrounds/StyleLineWidth.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleLineWidth+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/backgrounds/StyleRepeatStyle.cpp
 style/values/borders/StyleBorderRadius.cpp
+style/conversion/StyleBorderRadius+Conversion.cpp
 style/values/borders/StyleBoxShadow.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleBoxShadow+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/borders/StyleCornerShapeValue.cpp
+style/conversion/StyleCornerShapeValue+Conversion.cpp
 style/values/box/StyleMarginTrim.cpp
 style/values/break/StyleOrphans.cpp
 style/values/break/StyleWidows.cpp
 style/values/color-adjust/StyleColorScheme.cpp
+style/conversion/StyleColorScheme+Conversion.cpp
 style/values/color/StyleColor.cpp @header:RenderStyleGetters @cost:9
+style/conversion/StyleColor+Conversion.cpp @header:RenderStyleGetters @cost:9
 style/values/color/StyleColorLayers.cpp
+style/conversion/StyleColorLayers+Conversion.cpp
 style/values/color/StyleColorMix.cpp
 style/values/color/StyleColorOptions.cpp
 style/values/color/StyleContrastColor.cpp
+style/conversion/StyleContrastColor+Conversion.cpp
 style/values/color/StyleCurrentColor.cpp
 style/values/color/StyleDynamicRangeLimit.cpp
+style/conversion/StyleDynamicRangeLimit+Conversion.cpp
 style/values/color/StyleDynamicRangeLimitMix.cpp
+style/conversion/StyleDynamicRangeLimitMix+Conversion.cpp
 style/values/color/StyleHexColor.cpp
-style/values/color/StyleKeywordColor.cpp @header:RenderStyleGetters @cost:5
-style/values/color/StyleLightDarkColor.cpp
+style/conversion/StyleKeywordColor+Conversion.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleLightDarkColor+Conversion.cpp
 style/values/color/StyleOpacity.cpp
 style/values/color/StyleRelativeAlphaColor.cpp
+style/conversion/StyleRelativeAlphaColor+Conversion.cpp
 style/values/color/StyleResolvedColor.cpp
 style/values/contain/StyleContain.cpp
 style/values/contain/StyleContainerType.cpp
 style/values/content/StyleContent.cpp @header:RenderStyleGetters @cost:6
+style/conversion/StyleContent+Conversion.cpp @header:RenderStyleGetters @cost:6
 style/values/content/StyleQuotes.cpp
+style/conversion/StyleQuotes+Conversion.cpp
 style/values/counter-styles/StyleCounterStyle.cpp
 style/values/css2/StyleZIndex.cpp
+style/conversion/StyleZIndex+Conversion.cpp
 style/values/display/StyleDisplay.cpp
+style/conversion/StyleDisplay+Conversion.cpp
 style/values/easing/StyleCubicBezierEasingFunction.cpp
+style/conversion/StyleCubicBezierEasingFunction+Conversion.cpp
 style/values/easing/StyleEasingFunction.cpp
+style/conversion/StyleEasingFunction+Conversion.cpp
 style/values/easing/StyleLinearEasingFunction.cpp
+style/conversion/StyleLinearEasingFunction+Conversion.cpp
 style/values/easing/StyleSpringEasingFunction.cpp
+style/conversion/StyleSpringEasingFunction+Conversion.cpp
 style/values/easing/StyleStepsEasingFunction.cpp
+style/conversion/StyleStepsEasingFunction+Conversion.cpp
 style/values/fill-stroke/StyleStrokeWidth.cpp
 style/values/filter-effects/StyleAppleColorFilter.cpp
+style/conversion/StyleAppleColorFilter+Conversion.cpp
 style/values/filter-effects/StyleAppleInvertLightnessFunction.cpp
 style/values/filter-effects/StyleBlurFunction.cpp
+style/conversion/StyleBlurFunction+Conversion.cpp
 style/values/filter-effects/StyleBrightnessFunction.cpp
+style/conversion/StyleBrightnessFunction+Conversion.cpp
 style/values/filter-effects/StyleContrastFunction.cpp
+style/conversion/StyleContrastFunction+Conversion.cpp
 style/values/filter-effects/StyleDropShadowFunction.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleDropShadowFunction+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/filter-effects/StyleFilter.cpp
-style/values/filter-effects/StyleFilterReference.cpp
+style/conversion/StyleFilter+Conversion.cpp
+style/conversion/StyleFilterReference+Conversion.cpp
 style/values/filter-effects/StyleGrayscaleFunction.cpp
+style/conversion/StyleGrayscaleFunction+Conversion.cpp
 style/values/filter-effects/StyleHueRotateFunction.cpp
+style/conversion/StyleHueRotateFunction+Conversion.cpp
 style/values/filter-effects/StyleInvertFunction.cpp
+style/conversion/StyleInvertFunction+Conversion.cpp
 style/values/filter-effects/StyleOpacityFunction.cpp
+style/conversion/StyleOpacityFunction+Conversion.cpp
 style/values/filter-effects/StyleSaturateFunction.cpp
+style/conversion/StyleSaturateFunction+Conversion.cpp
 style/values/filter-effects/StyleSepiaFunction.cpp
+style/conversion/StyleSepiaFunction+Conversion.cpp
 style/values/flexbox/StyleFlexBasis.cpp
 style/values/fonts/StyleFontFamily.cpp
+style/conversion/StyleFontFamily+Conversion.cpp
 style/values/fonts/StyleFontFamilyName.cpp
+style/conversion/StyleFontFamilyName+Conversion.cpp
 style/values/fonts/StyleFontFeatureSettings.cpp
+style/conversion/StyleFontFeatureSettings+Conversion.cpp
 style/values/fonts/StyleFontPalette.cpp
 style/values/fonts/StyleFontSizeAdjust.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleFontSizeAdjust+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/fonts/StyleFontStyle.cpp
+style/conversion/StyleFontStyle+Conversion.cpp
 style/values/fonts/StyleFontVariantAlternates.cpp
+style/conversion/StyleFontVariantAlternates+Conversion.cpp
 style/values/fonts/StyleFontVariantEastAsian.cpp
 style/values/fonts/StyleFontVariantLigatures.cpp
 style/values/fonts/StyleFontVariantNumeric.cpp
 style/values/fonts/StyleFontVariationSettings.cpp
-style/values/fonts/StyleFontWeight.cpp @header:RenderStyleGetters @cost:5
-style/values/fonts/StyleFontWidth.cpp
+style/conversion/StyleFontVariationSettings+Conversion.cpp
+style/conversion/StyleFontWeight+Conversion.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleFontWidth+Conversion.cpp
 style/values/grid/StyleGridAutoFlow.cpp
 style/values/grid/StyleGridLineNames.cpp
 style/values/grid/StyleGridNamedLinesMap.cpp
 style/values/grid/StyleGridPosition.cpp
+style/conversion/StyleGridPosition+Conversion.cpp
 style/values/grid/StyleGridPositionsResolver.cpp @header:RenderStyleGetters @cost:5
 style/values/grid/StyleGridTemplateAreas.cpp
 style/values/grid/StyleGridTemplateList.cpp @header:RenderStyleGetters @cost:6
+style/conversion/StyleGridTemplateList+Conversion.cpp @header:RenderStyleGetters @cost:6
 style/values/grid/StyleGridTrackBreadth.cpp
+style/conversion/StyleGridTrackBreadth+Conversion.cpp
 style/values/grid/StyleGridTrackSize.cpp
+style/conversion/StyleGridTrackSize+Conversion.cpp
 style/values/grid/StyleGridTrackSizes.cpp
+style/conversion/StyleGridTrackSizes+Conversion.cpp
 style/values/images/kinds/StyleCachedImage.cpp @header:RenderStyleGetters @cost:6
 style/values/images/kinds/StyleCrossfadeImage.cpp
 style/values/images/kinds/StyleCursorImage.cpp
@@ -2089,35 +2188,50 @@ style/values/images/kinds/StyleMultiImage.cpp
 style/values/images/kinds/StyleColorImage.cpp
 style/values/images/kinds/StyleNamedImage.cpp
 style/values/images/kinds/StylePaintImage.cpp @header:RenderStyleGetters @cost:6
-style/values/images/StyleGradient.cpp @header:RenderStyleGetters @cost:6
+style/conversion/StyleGradient+Conversion.cpp @header:RenderStyleGetters @cost:6
 style/values/images/StyleImageOrNone.cpp
 style/values/images/StyleImageOrientation.cpp
 style/values/images/StyleImageWrapper.cpp
 style/values/images/StyleObjectViewBox.cpp
+style/conversion/StyleObjectViewBox+Conversion.cpp
 style/values/inline/StyleLineHeight.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleLineHeight+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/inline/StyleVerticalAlign.cpp
+style/conversion/StyleVerticalAlign+Conversion.cpp
 style/values/inline/StyleWebKitInitialLetter.cpp
 style/values/lists/StyleCounterIncrement.cpp
 style/values/lists/StyleCounterReset.cpp
 style/values/lists/StyleCounterSet.cpp
 style/values/lists/StyleListStyleType.cpp
+style/conversion/StyleListStyleType+Conversion.cpp
 style/values/masking/StyleClip.cpp
+style/conversion/StyleClip+Conversion.cpp
 style/values/masking/StyleClipPath.cpp
 style/values/masking/StyleMaskBorderOutset.cpp
+style/conversion/StyleMaskBorderOutset+Conversion.cpp
 style/values/masking/StyleMaskBorderRepeat.cpp
 style/values/masking/StyleMaskBorderSlice.cpp
+style/conversion/StyleMaskBorderSlice+Conversion.cpp
 style/values/masking/StyleMaskBorderSource.cpp
+style/conversion/StyleMaskBorderSource+Conversion.cpp
 style/values/masking/StyleMaskBorderWidth.cpp
+style/conversion/StyleMaskBorderWidth+Conversion.cpp
 style/values/masking/StyleMaskBorder.cpp
+style/conversion/StyleMaskBorder+Conversion.cpp
 style/values/masking/StyleMaskLayer.cpp
 style/values/masking/StyleMaskMode.cpp
 style/values/math/StyleMathDepth.cpp @header:RenderStyleGetters @cost:5
 style/values/motion/StyleOffsetAnchor.cpp
+style/conversion/StyleOffsetAnchor+Conversion.cpp
 style/values/motion/StyleOffsetDistance.cpp
 style/values/motion/StyleOffsetPath.cpp
 style/values/motion/StyleOffsetPosition.cpp
+style/conversion/StyleOffsetPosition+Conversion.cpp
 style/values/motion/StyleOffsetRotate.cpp
+style/conversion/StyleOffsetRotate+Conversion.cpp
 style/values/motion/StyleRayFunction.cpp
+style/values/motion/MotionPathData.cpp
+style/conversion/StyleRayFunction+Conversion.cpp
 style/values/non-standard/StyleWebKitBoxReflect.cpp
 style/values/non-standard/StyleWebKitLineClamp.cpp
 style/values/non-standard/StyleWebKitLocale.cpp
@@ -2129,65 +2243,93 @@ style/values/overflow/StyleScrollbarGutter.cpp
 style/values/overflow/StyleOverflowClipMargin.cpp
 style/values/page/StylePageSize.cpp
 style/values/pointerevents/StyleTouchAction.cpp
+style/conversion/StyleTouchAction+Conversion.cpp
 style/values/primitives/StyleCustomIdent.cpp
+style/conversion/StyleCustomIdent+Conversion.cpp
 style/values/primitives/StyleLengthResolution.cpp @header:RenderStyleGetters @cost:6
 style/values/primitives/StylePosition.cpp
+style/conversion/StylePosition+Conversion.cpp
 style/values/primitives/StylePrimitiveData.cpp
 style/values/primitives/StylePrimitiveNumericTypes+Conversions.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleConversionData+BuilderState.cpp
 style/values/primitives/StyleRatio.cpp
 style/values/primitives/StyleString.cpp
+style/conversion/StyleString+Conversion.cpp
 style/values/primitives/StyleURL.cpp
+style/conversion/StyleURL+Conversion.cpp
 style/values/primitives/StyleUnevaluatedCalculation.cpp
 style/values/rhythm/StyleBlockStepSize.cpp
 style/values/scroll-animations/StyleScrollFunction.cpp
+style/conversion/StyleScrollFunction+Conversion.cpp
 style/values/scroll-animations/StyleScrollTimeline.cpp
 style/values/scroll-animations/StyleViewFunction.cpp
+style/conversion/StyleViewFunction+Conversion.cpp
 style/values/scroll-animations/StyleViewTimelineInsetItem.cpp
 style/values/scroll-animations/StyleViewTimeline.cpp
 style/values/scroll-snap/StyleScrollMargin.cpp
+style/conversion/StyleScrollMargin+Conversion.cpp
 style/values/scroll-snap/StyleScrollPadding.cpp
 style/values/scroll-snap/StyleScrollSnapAlign.cpp
 style/values/scroll-snap/StyleScrollSnapType.cpp
 style/values/scrollbars/StyleScrollbarColor.cpp
+style/conversion/StyleScrollbarColor+Conversion.cpp
 style/values/scrollbars/StyleScrollbarWidth.cpp
 style/values/shapes/StyleBasicShape.cpp
+style/conversion/StyleBasicShape+Conversion.cpp
 style/values/shapes/StyleCircleFunction.cpp
 style/values/shapes/StyleEllipseFunction.cpp
 style/values/shapes/StyleInsetFunction.cpp
 style/values/shapes/StylePathFunction.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StylePathFunction+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/shapes/StylePathOperationWrappers.cpp
+style/conversion/StylePathOperationWrappers+Conversion.cpp
+style/conversion/ReferencePathOperation+SVG.cpp
 style/values/shapes/StylePolygonFunction.cpp
 style/values/shapes/StyleRectFunction.cpp
 style/values/shapes/StyleShapeFunction.cpp
 style/values/shapes/StyleShapeOutside.cpp
+style/conversion/StyleShapeOutside+Image.cpp
+style/conversion/StyleShapeOutside+Conversion.cpp
 style/values/shapes/StyleXywhFunction.cpp
 style/values/size-adjust/StyleTextSizeAdjust.cpp
 style/values/sizing/StyleAspectRatio.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleAspectRatio+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/sizing/StyleContainIntrinsicSize.cpp
+style/conversion/StyleContainIntrinsicSize+Conversion.cpp
 style/values/sizing/StylePreferredSize.cpp
 style/values/speech/StyleSpeakAs.cpp
 style/values/svg/StyleSVGBaselineShift.cpp
+style/conversion/StyleSVGBaselineShift+Conversion.cpp
 style/values/svg/StyleSVGGlyphOrientationVertical.cpp
 style/values/svg/StyleSVGPaint.cpp @header:RenderStyleGetters @cost:6
+style/conversion/StyleSVGPaint+Conversion.cpp @header:RenderStyleGetters @cost:6
 style/values/svg/StyleSVGPaintOrder.cpp
+style/conversion/StyleSVGPaintOrder+Conversion.cpp
 style/values/svg/StyleSVGPathData.cpp
+style/conversion/StyleSVGPathData+Conversion.cpp
 style/values/svg/StyleSVGStrokeDasharray.cpp
+style/conversion/StyleSVGStrokeDasharray+Conversion.cpp
 style/values/svg/StyleSVGStrokeDashoffset.cpp
 style/values/text-decoration/StyleTextDecorationInset.cpp @header:RenderStyleGetters @cost:5
 style/values/text-decoration/StyleTextDecorationLine.cpp
+style/conversion/StyleTextDecorationLine+Conversion.cpp
 style/values/text-decoration/StyleTextDecorationThickness.cpp @header:RenderStyleGetters @cost:5
 style/values/text-decoration/StyleTextEmphasisPosition.cpp
 style/values/text-decoration/StyleTextEmphasisStyle.cpp
+style/conversion/StyleTextEmphasisStyle+Conversion.cpp
 style/values/text-decoration/StyleTextShadow.cpp @header:RenderStyleGetters @cost:5
+style/conversion/StyleTextShadow+Conversion.cpp @header:RenderStyleGetters @cost:5
 style/values/text-decoration/StyleTextUnderlineOffset.cpp @header:RenderStyleGetters @cost:5
 style/values/text-decoration/StyleTextUnderlinePosition.cpp
 style/values/text/StyleHangingPunctuation.cpp
 style/values/text/StyleLetterSpacing.cpp @header:RenderStyleGetters
 style/values/text/StyleTabSize.cpp
+style/conversion/StyleTabSize+Conversion.cpp
 style/values/text/StyleTextAlign.cpp @header:RenderStyleGetters @cost:5
 style/values/text/StyleTextAlignLast.cpp @header:RenderStyleGetters @cost:5
 style/values/text/StyleTextAutospace.cpp
 style/values/text/StyleTextIndent.cpp
+style/conversion/StyleTextIndent+Conversion.cpp
 style/values/text/StyleTextTransform.cpp
 style/values/text/StyleWhiteSpaceTrim.cpp
 style/values/text/StyleWordSpacing.cpp @header:RenderStyleGetters
@@ -2201,19 +2343,27 @@ style/values/transforms/functions/StyleTransformFunctionBase.cpp
 style/values/transforms/functions/StyleTranslateTransformFunction.cpp
 style/values/transforms/StylePerspective.cpp
 style/values/transforms/StyleRotate.cpp
+style/conversion/StyleRotate+Conversion.cpp
 style/values/transforms/StyleScale.cpp
+style/conversion/StyleScale+Conversion.cpp
 style/values/transforms/StyleTransform.cpp
+style/conversion/StyleTransform+Conversion.cpp
 style/values/transforms/StyleTransformFunction.cpp @header:RenderStyleGetters @cost:6
+style/conversion/StyleTransformFunction+Conversion.cpp @header:RenderStyleGetters @cost:6
 style/values/transforms/StyleTransformList.cpp
+style/conversion/StyleTransformList+Conversion.cpp
 style/values/transforms/StyleTranslate.cpp
+style/conversion/StyleTranslate+Conversion.cpp
 style/values/transitions/StyleSingleTransitionProperty.cpp
 style/values/transitions/StyleTransition.cpp
 style/values/ui/StyleAccentColor.cpp
 style/values/ui/StyleCaretColor.cpp
 style/values/ui/StyleCursor.cpp
+style/conversion/StyleCursor+Conversion.cpp
 style/values/ui/StyleResize.cpp
 style/values/view-transitions/StyleViewTransitionName.cpp
 style/values/will-change/StyleWillChange.cpp
+style/conversion/StyleWillChange+Conversion.cpp
 stylecompose/DocumentUpdateDriver.cpp @no-unify
 stylecompose/G4StyleServices.cpp
 stylecompose/RenderTreeUpdater.cpp @no-unify
