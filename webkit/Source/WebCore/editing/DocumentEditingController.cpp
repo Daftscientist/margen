@@ -13,7 +13,10 @@
 #include "FrameDestructionObserverInlines.h"
 #include "CaretAnimator.h"
 #include "RenderInline.h"
+#include "PositionInlines.h"
 #include "Text.h"
+#include "VisiblePosition.h"
+#include "VisibleSelection.h"
 #include "TextManipulationController.h"
 #include <wtf/TZoneMallocInlines.h>
 namespace WebCore {
@@ -91,6 +94,21 @@ void DocumentEditingController::setSelection(const VisibleSelection& selection)
 void DocumentEditingController::clearSelection()
 {
     m_selection->clear();
+}
+
+void DocumentEditingController::selectVisibleSteps(Node& scope, unsigned startSteps, unsigned count)
+{
+    // Find selection start
+    VisiblePosition start(firstPositionInNode(scope));
+    for (unsigned i = 0; i < startSteps; ++i)
+        start = start.next();
+
+    // Find selection end
+    VisiblePosition end(start);
+    for (unsigned i = 0; i < count; ++i)
+        end = end.next();
+
+    setSelection(VisibleSelection(start, end));
 }
 
 bool DocumentEditingController::isFocusedAndActive() const

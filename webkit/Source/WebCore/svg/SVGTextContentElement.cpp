@@ -29,7 +29,6 @@
 #include "DOMPoint.h"
 #include "DocumentEditing.h"
 #include "LegacyRenderSVGResource.h"
-#include "PositionInlines.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGText.h"
 #include "SVGElementTypeHelpers.h"
@@ -39,8 +38,6 @@
 #include "SVGPropertyOwnerRegistry.h"
 #include "SVGRect.h"
 #include "SVGTextQuery.h"
-#include "VisiblePosition.h"
-#include "VisibleSelection.h"
 #include "XMLNames.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
@@ -132,19 +129,10 @@ ExceptionOr<void> SVGTextContentElement::selectSubString(unsigned charnum, unsig
     // Keep the bound frame alive while selection callbacks run.
     RefPtr host = document().boundHost();
     ASSERT(host);
-    CheckedRef selection = document().editing();
+    CheckedRef editing = document().editing();
 
-    // Find selection start
-    VisiblePosition start(firstPositionInNode(const_cast<SVGTextContentElement&>(*this)));
-    for (unsigned i = 0; i < charnum; ++i)
-        start = start.next();
-
-    // Find selection end
-    VisiblePosition end(start);
-    for (unsigned i = 0; i < nchars; ++i)
-        end = end.next();
-
-    selection->setSelection(VisibleSelection(start, end));
+    // The visible positions are the editing layer's (they need layout): it walks them from the first position of this element.
+    editing->selectVisibleSteps(*this, charnum, nchars);
 
     return { };
 }

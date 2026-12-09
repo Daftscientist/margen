@@ -40,7 +40,6 @@
 #include "SVGPathUtilities.h"
 #include "SVGRendererUpdateType.h"
 #include "Settings.h"
-#include "StyleUpdate.h"
 #include <wtf/MathExtras.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>

@@ -292,6 +292,7 @@
 #include "PositionLayout.h"
 #include "RenderViewOf.h"
 #include "SourceAlpha.h"
+#include "SVGTextContentElement.h"
 #include "SourceGraphic.h"
 #include "StyleDocumentScope.h"
 #include "VisibleSelectionLayout.h"
@@ -4573,7 +4574,32 @@ static void checkZ2Layer(Margen::Engine& engine)
             CHECK(!!paintBackend().createFilterEffectApplier(all[i].get(), FilterRenderingMode::Accelerated) == accelerated[i]);
         }
     }
-    std::puts("G3 Z2 plumbing PASS: document accessors, Position/PositionIterator/VisibleSelection layout functions, HitTestRequest style, Path through the backend, filter appliers through the backend");
+
+    // SVGTextContentElement::selectSubString no longer walks visible positions itself: the editing layer does (DocumentEditing::selectVisibleSteps).
+    {
+        static constexpr const char* svgURL = "http://app.test/g3-z2-svg";
+        auto svgPage = engine.createPage("g3-z2-svg", 300, 100);
+        CHECK(svgPage);
+        CHECK(svgPage->loadHTML(R"HTML(<!doctype html><body style="margin:0"><svg width="200" height="50"><text id="st" x="0" y="20">Hello</text></svg>)HTML", svgURL));
+        svgPage->layout();
+        RefPtr<Document> svgDocument = findDocumentByURL(svgURL);
+        CHECK(svgDocument);
+        auto textElement = svgDocument->getElementById(AtomString("st"_s));
+        auto* textContent = dynamicDowncast<SVGTextContentElement>(textElement.get());
+        CHECK(textContent);
+        CHECK(!textContent->selectSubString(1, 3).hasException());
+        const VisibleSelection& selection = svgDocument->editing().selection();
+        CHECK(selection.isRange());
+        CHECK(selection.start().deprecatedEditingOffset() == 1 && selection.end().deprecatedEditingOffset() == 4);
+        CHECK(selection.start().containerNode() == selection.end().containerNode() && selection.start().containerNode()->isTextNode());
+        // out of range: the exception, and the selection is untouched
+        CHECK(textContent->selectSubString(10, 1).hasException());
+        CHECK(svgDocument->editing().selection().start().deprecatedEditingOffset() == 1);
+        // a count past the end clamps to the text: 'ello' from 1
+        CHECK(!textContent->selectSubString(1, 99).hasException());
+        CHECK(svgDocument->editing().selection().end().deprecatedEditingOffset() == 5);
+    }
+    std::puts("G3 Z2 plumbing PASS: document accessors, Position/PositionIterator/VisibleSelection layout functions, HitTestRequest style, Path through the backend, filter appliers through the backend, SVG selectSubString through the editing layer");
 }
 
 int main()
