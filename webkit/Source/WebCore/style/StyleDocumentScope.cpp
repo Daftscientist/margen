@@ -44,7 +44,9 @@
 #include "ScriptDisallowedScope.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "PaginationValues.h"
 #include "StyleCustomPropertyRegistry.h"
+#include "StyleEnvironment.h"
 #include "StyleInvalidator.h"
 #include "StyleResolutionSession.h"
 #include "StyleResolver.h"
@@ -62,6 +64,7 @@ WTF_MAKE_TZONE_ALLOCATED_IMPL(DocumentScope);
 
 DocumentScope::DocumentScope(Document& document)
     : Scope(document)
+    , m_environmentServices(std::make_unique<DocumentEnvironmentStyleServices>(document))
 {
 }
 
@@ -135,8 +138,31 @@ StyleScopeInvalidationServices& DocumentScope::services() const
 {
     if (m_services)
         return *m_services;
-    static NeverDestroyed<DetachedStyleScopeInvalidationServices> detached;
-    return detached.get();
+    return *m_environmentServices;
+}
+
+StyleViewportInputs environmentViewportInputs(const Document& document)
+{
+    StyleViewportInputs inputs;
+    // A document without a host has no style environment: the neutral defaults stand.
+    if (auto* environment = document.styleEnvironment()) {
+        inputs.pageZoomFactor = environment->pageZoomFactor();
+        inputs.frameScaleFactor = environment->frameScaleFactor();
+        inputs.paginated = environment->viewPagination().mode != PaginationMode::Unpaginated;
+    }
+    inputs.deviceScaleFactor = document.deviceScaleFactor();
+    inputs.printing = document.printing();
+    return inputs;
+}
+
+StyleMediaQueryViewportState environmentMediaQueryViewportState(const Document& document)
+{
+    // A document without a view answers like the detached services; with a view it is what viewport dependent media
+    // queries are evaluated against.
+    auto* environment = document.styleEnvironment();
+    if (!document.frameView() || !environment)
+        return { };
+    return { environment->layoutSizeForMediaQueries(), environment->pageZoomFactor(), document.printing() };
 }
 
 std::unique_ptr<StyleScopeInvalidationServices> DocumentScope::exchangeServices(std::unique_ptr<StyleScopeInvalidationServices>&& services)

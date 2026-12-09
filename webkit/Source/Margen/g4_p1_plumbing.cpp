@@ -153,11 +153,12 @@ void checkHostlessDocument(Document& living)
     auto hostless = Document::create(living.settings(), URL { "http://app.test/g4-p1-hostless"_s });
     CHECK(!hostless->styleEnvironment());
     CHECK(!hostless->renderView());
-    // A hostless document has no render state, so no live services are bound to it: bind them as compose does for a document
-    // with one, and the live producers must answer the old inline reads' absent view and neutral environment.
-    StyleCompose::bindDocumentStyleServices(hostless);
+    // A hostless document has no render state, so compose never binds live services to it: what the document answers on its
+    // own are the old inline reads' absent view and neutral environment, with no dereference of the missing environment.
     auto& services = Style::documentStyleServices(hostless);
     CHECK(&services != &Style::documentStyleServices(living));
+    CHECK(!services.hasRenderView());
+    CHECK(services.mediaQueryViewportState() == Style::StyleMediaQueryViewportState { });
     auto viewport = services.viewportInputs(0);
     CHECK(!viewport.hasActiveRenderView);
     CHECK(!viewport.defaultViewportSize && !viewport.smallViewportSize && !viewport.largeViewportSize && !viewport.dynamicViewportSize);
@@ -170,6 +171,49 @@ void checkHostlessDocument(Document& living)
     // The live font action has no render view to refresh on such a document.
     services.updateRenderViewFontCascade();
     std::puts("G4 P1 hostless document: GREEN (live services answer absent view and neutral environment)");
+}
+
+void checkHostedBeforeRenderState(Margen::Engine& engine)
+{
+    // A hosted document answers its environment facts from its first style query on, before compose has created its render
+    // state and bound the live services (the process-wide live services of the old code answered them for every document).
+    // Unbinding the live services puts a hosted document in exactly that state. A paginated host must report the pagination
+    // to (overflow-block: paged) and the layout size, zoom and printing state to media query re-evaluation; services that
+    // knew nothing of the host (the static detached ones) answer false and an empty state.
+    auto loaded = load(engine, "g4-p1-prerender", "<!doctype html><body style='margin:0'><div id=box style='width:50px;height:10px'></div></body>");
+    auto& document = *loaded.document;
+    Page::forEachPage([&](Page& corePage) {
+        auto* frame = corePage.localMainFrame();
+        if (frame && frame->document() == &document)
+            corePage.setPagination({ PaginationMode::LeftToRightPaginated, true, 0, 12 });
+    });
+    loaded.page->layout();
+    CHECK(document.styleEnvironment()->viewPagination().mode == PaginationMode::LeftToRightPaginated);
+
+    auto liveState = Style::documentStyleServices(document).mediaQueryViewportState();
+    auto liveViewport = Style::documentStyleServices(document).viewportInputs(0);
+    CHECK(liveViewport.hasActiveRenderView && liveViewport.paginated);
+    CHECK(std::get<0>(liveState).width() > 0 && std::get<0>(liveState).height() > 0);
+
+    auto live = document.styleScope().exchangeServices(nullptr);
+    CHECK(live);
+    {
+        auto& services = Style::documentStyleServices(document);
+        CHECK(&services != live.get());
+        CHECK(!services.hasRenderView());
+        auto viewport = services.viewportInputs(0);
+        CHECK(!viewport.hasActiveRenderView && !viewport.renderViewStyle && !viewport.rootWritingMode);
+        CHECK(viewport.paginated);
+        CHECK(viewport.pageZoomFactor == liveViewport.pageZoomFactor);
+        CHECK(viewport.frameScaleFactor == liveViewport.frameScaleFactor);
+        CHECK(viewport.deviceScaleFactor == liveViewport.deviceScaleFactor);
+        CHECK(viewport.printing == liveViewport.printing);
+        CHECK(Style::viewportInputsFor(document, nullptr).paginated);
+        CHECK(services.mediaQueryViewportState() == liveState);
+    }
+    document.styleScope().exchangeServices(WTF::move(live));
+    CHECK(Style::documentStyleServices(document).viewportInputs(0).hasActiveRenderView);
+    std::puts("G4 P1 hosted before render state: GREEN (pagination and viewport state answered from the environment)");
 }
 
 void checkPropagation(Margen::Engine& engine)
@@ -438,6 +482,7 @@ int main()
     std::puts("G4 P1 live services: GREEN (view, box and absent-renderer facts)");
     checkHostlessDocument(*live.document);
     checkDetachedDefault(*live.document);
+    checkHostedBeforeRenderState(*engine);
     std::puts("G4 P1 detached default: GREEN (absent view and box; lower document style without a render view)");
     checkPropagation(*engine);
     checkPropagationSwitch(*engine);

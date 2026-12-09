@@ -82,12 +82,8 @@ public:
 
     StyleMediaQueryViewportState mediaQueryViewportState() const final
     {
-        // A document without a view (a detached one that only gained render state when a computed style was asked) answers
-        // as the detached services do; with a view the answer is what it always was.
-        auto* frameView = m_document->frameView();
-        if (!frameView)
-            return { };
-        return { frameView->layoutSize(), m_document->styleEnvironment()->pageZoomFactor(), m_document->printing() };
+        // The same answer the document gave before its render state existed.
+        return environmentMediaQueryViewportState(m_document);
     }
 
     Vector<StyleContainerDependencySnapshot> containerDependencies(StyleResolutionGeneration) const final

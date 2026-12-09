@@ -21,6 +21,7 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEnvironment.h"
 #include "StyleResolver.h"
+#include "StyleScopeInvalidationServices.h"
 #include "StyleableRenderAdapter.h"
 #include <wtf/NeverDestroyed.h>
 
@@ -62,15 +63,9 @@ StyleElementRenderFacts liveElementFacts(const Styleable& styleable)
 
 StyleViewportInputs liveViewportInputs(const Document& document)
 {
-    StyleViewportInputs inputs;
-    // A document without a host has no style environment and no render view: the neutral defaults stand.
-    if (auto* environment = document.styleEnvironment()) {
-        inputs.pageZoomFactor = environment->pageZoomFactor();
-        inputs.frameScaleFactor = environment->frameScaleFactor();
-        inputs.paginated = environment->viewPagination().mode != PaginationMode::Unpaginated;
-    }
-    inputs.deviceScaleFactor = document.deviceScaleFactor();
-    inputs.printing = document.printing();
+    // The environment facts are the lower ones (what the document answered before it had render state); the render view adds
+    // its own. A document without a host or a view keeps the neutral defaults.
+    auto inputs = environmentViewportInputs(document);
 
     CheckedPtr renderView = document.renderView();
     if (!renderView)
