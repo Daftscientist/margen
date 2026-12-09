@@ -13,6 +13,7 @@
 #include "RenderObjectInlines.h"
 #include "RenderView.h"
 #include "StyleComputedStyle.h"
+#include "StyleResolutionResult.h"
 #include "StyleResolverInputsAdapter.h"
 #include "StyleScopeInvalidationServices.h"
 #include "StyleTheme.h"

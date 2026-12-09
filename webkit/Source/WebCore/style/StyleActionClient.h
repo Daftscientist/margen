@@ -9,11 +9,13 @@
 // WebCore::StyleInvalidationClient (DOM mutation brackets): this is Style::.
 
 #include "StyleRenderInputs.h"
-#include "StyleResolutionResult.h"
 #include <span>
 #include <wtf/OptionSet.h>
 
 namespace WebCore::Style {
+
+// The initial containing block update (StyleResolutionResult.h); the client only passes it on.
+struct StyleRootStyleChanges;
 
 enum class StyleInvalidationReason : uint8_t {
     Style = 1 << 0,

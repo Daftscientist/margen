@@ -26,6 +26,7 @@
 #include "StyleDOMServices.h"
 #include "StyleDocumentScope.h"
 #include "StyleEnvironment.h"
+#include "StyleResolutionResult.h"
 #include "StyleScopeInvalidationServices.h"
 #include <cstdio>
 #include <cstdlib>
