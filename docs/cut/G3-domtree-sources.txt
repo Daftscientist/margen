@@ -349,7 +349,6 @@ dom/LayoutMilestone.h
 dom/LinkDecorationFilteringTrigger.h
 dom/LinkHeader.cpp
 dom/LinkHeader.h
-dom/LinkLoader.cpp
 dom/LinkLoader.h
 dom/LinkLoaderClient.h
 dom/LiveNodeList.cpp
