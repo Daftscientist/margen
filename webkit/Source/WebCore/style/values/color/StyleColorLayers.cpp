@@ -29,59 +29,12 @@
 
 #include "CSSColorLayersResolver.h"
 #include "ColorSerialization.h"
-#include "StyleBuilderState.h"
 #include "StyleColorResolutionState.h"
-#include "StyleKeyword+CSSValueConversion.h"
+#include "StyleKeyword+Mappings.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-Color toStyleColor(const CSS::ColorLayers& unresolved, ColorResolutionState& state)
-{
-    ColorResolutionStateNester nester { state };
-
-    auto colors = CommaSeparatedVector<Color> { unresolved.colors.map([&](auto& color) -> Color {
-        return toStyleColor(color, state);
-    }) };
-
-    if (std::ranges::any_of(colors, [](auto& color) { return color.isResolvedColor(); })) {
-        // If the any of the layer's colors are not resolved, we cannot fully resolve the
-        // color yet. Instead we return a Style::ColorLayers to be resolved at use time.
-        return Color {
-            ColorLayers {
-                .blendMode = unresolved.blendMode,
-                .colors = WTF::move(colors)
-            }
-        };
-    }
-
-    auto resolver = CSS::ColorLayersResolver {
-        .blendMode = unresolved.blendMode,
-        // FIXME: This should be made into a lazy transformed range to avoid the unnecessary temporary allocation.
-        .colors = colors.map([&](const auto& color) {
-            return color.resolvedColor();
-        })
-    };
-
-    return blendSourceOver(WTF::move(resolver));
-}
-
-// MARK: Resolve
-
-WebCore::Color resolveColor(const ColorLayers& colorLayers, const WebCore::Color& currentColor)
-{
-    return blendSourceOver(
-        CSS::ColorLayersResolver {
-            .blendMode = colorLayers.blendMode,
-            .colors = colorLayers.colors.map([&](auto& color) {
-                return color.resolveColor(currentColor);
-            })
-        }
-    );
-}
 
 // MARK: - Current Color
 

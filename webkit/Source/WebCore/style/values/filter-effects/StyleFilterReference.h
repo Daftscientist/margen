@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include <WebCore/CachedSVGDocumentReference.h>
+#include <WebCore/CSSResourceSlot.h>
 #include <WebCore/StyleURL.h>
 
 namespace WebCore {
@@ -44,7 +44,9 @@ struct FilterReference {
     URL url;
 
     AtomString cachedFragment;
-    RefPtr<CachedSVGDocumentReference> cachedSVGDocumentReference;
+    // The external document of the reference once its load was requested (a CSSResourceSlot of kind SVGDocument; resload's
+    // cachedSVGDocumentReference() reads it).
+    RefPtr<CSSResourceSlot> svgDocument;
 
     // `FilterReference` is never interpolated. This only exists to allow the generic blending code to compile.
     static FilterReference passthroughForInterpolation() { RELEASE_ASSERT_NOT_REACHED(); }

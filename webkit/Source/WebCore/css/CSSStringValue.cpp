@@ -26,7 +26,6 @@
 #include "CSSStringValue.h"
 
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 #include <wtf/Hasher.h>
 
 namespace WebCore {
@@ -63,9 +62,5 @@ bool CSSStringValue::addDerivedHash(Hasher& hasher) const
     return true;
 }
 
-Ref<DeprecatedCSSOMValue> CSSStringValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_string);
-}
 
 } // namespace WebCore

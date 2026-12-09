@@ -44,7 +44,7 @@ class Page;
 enum class CachePolicy : uint8_t;
 enum class ReferrerPolicy : uint8_t;
 
-bool isRequestCrossOrigin(SecurityOrigin*, const URL& requestURL, const ResourceLoaderOptions&);
+bool isRequestCrossOrigin(RequestOrigin*, const URL& requestURL, const ResourceLoaderOptions&);
 
 class CachedResourceRequest {
 public:
@@ -100,10 +100,10 @@ public:
     bool isLinkModulePreload() const { return m_isLinkModulePreload; }
     void setIsLinkModulePreload() { m_isLinkModulePreload = true; }
 
-    void setOrigin(Ref<SecurityOrigin>&& origin) { m_origin = WTF::move(origin); }
-    RefPtr<SecurityOrigin> releaseOrigin() { return WTF::move(m_origin); }
-    const SecurityOrigin* origin() const { return m_origin.get(); }
-    SecurityOrigin* origin() { return m_origin.get(); }
+    void setOrigin(Ref<RequestOrigin>&& origin) { m_origin = WTF::move(origin); }
+    RefPtr<RequestOrigin> releaseOrigin() { return WTF::move(m_origin); }
+    const RequestOrigin* origin() const { return m_origin.get(); }
+    RequestOrigin* origin() { return m_origin.get(); }
 
     bool hasFragmentIdentifier() const { return !m_fragmentIdentifier.isEmpty(); }
     String&& releaseFragmentIdentifier() { return WTF::move(m_fragmentIdentifier); }
@@ -121,7 +121,7 @@ private:
     std::optional<ResourceLoadPriority> m_priority;
     RefPtr<Element> m_initiatorElement;
     AtomString m_initiatorType;
-    RefPtr<SecurityOrigin> m_origin;
+    RefPtr<RequestOrigin> m_origin;
     String m_fragmentIdentifier;
     bool m_isLinkPreload { false };
     bool m_isLinkModulePreload { false };

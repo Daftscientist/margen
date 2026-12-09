@@ -18,7 +18,7 @@ No rewrite of WebCore in Rust is involved. The C++ implementations stay; they ar
 
 ## How a crate is built
 
-- A native crate **vendors** the exact upstream files it needs under `crates/<name>/native/`, at their upstream paths, unmodified, with a `MANIFEST.tsv` (upstream path and sha256 of every file) and `UPSTREAM.md`. `scripts/extract-native.py` derives the set from the compiler's own dependency scan with the engine's real flags; `scripts/vendor-crates.sh` re-derives all crates. A crate therefore builds without the `webkit/` tree, which is what makes `cargo add cssparse` possible.
+- A native crate **vendors** the exact upstream files it needs under `crates/<name>/native/`, at their upstream paths, copied from Margen's engine tree. Where the cut changed a file (or moved or added one) the copy is **not** pristine WebKit: `MODIFIED.tsv` lists each such file with its pristine counterpart and the commits that changed it, `UPSTREAM.md` summarizes them, and `MANIFEST.tsv` holds the upstream path and sha256 of every file. `scripts/extract-native.py` derives the set from the compiler's own dependency scan with the engine's real flags; `scripts/vendor-crates.sh` re-derives all crates. A crate therefore builds without the `webkit/` tree, which is what makes `cargo add cssparse` possible.
 - Shared native support is its own crate. `margen-wtf` is WebKit's WTF built standalone on the system allocator (the two bmalloc entry points WTF names are a 10-line shim). Dependent crates read its headers through Cargo `links` metadata (`DEP_MARGEN_WTF_ROOT`).
 - `margen-build` (build-script helper) supplies the compiler flags and include roots WebKit sources expect and regenerates the `<WebCore/X.h>` forwarding headers from each crate's `forwarding.tsv`.
 - Each crate's C++ shim exposes a small C ABI that copies results into plain data. No WebKit-typed object crosses into Rust.
@@ -73,12 +73,12 @@ Reading:
 | `margen-wtf` | WTF on the system allocator | libc, glib, ICU | **done**, builds isolated |
 | `margen-build` | build-script helper | none | **done** |
 | `webnames` | `QualifiedName`, its cache and generated HTML/SVG name tables | WTF; below tokenizers and cssmodel | G2 P6 decouples; G2 R relocates (O3, 2026-12-01) |
-| `cssparse` | CSS Syntax tokenizer (later: selector parsing, rule structure) | tokenizer + WTF | **tokenizer done**, isolation test passes |
+| `cssparse` | CSS tokenizer, stylesheet, rule, selector and value parsing, serialization | the css model (425 TUs) + names + WTF | **done (G2 Z)**: parse and serialize API, isolation test passes (6.6 MB test binary, 0 forbidden symbols) |
 | `htmlparse` | HTML tokenizer (tree builder joins when `domtree` exists) | tokenizer + entity table + WTF | **tokenizer done**, isolation test passes (1.9 MB test binary, 19 WebCore classes) |
 | `imgcodec` | image decoding to pixels | decoders + WTF | next |
 | `textshape` | fonts, metrics, shaping | font stack | next |
 | `paintlist`, `pixpaint` | display list; Skia raster | recorder / Skia | after the leaf set |
-| `resload` | CachedResource family and resource slots | cssmodel + webdata; runtime loading through a driver interface | gated within G2 (O2); 50 starting seams / 2.72 MB after cuts |
+| `resload` | CachedResource family and resource slots | cssmodel + webdata; runtime loading through a driver interface | gated within G2 (O2); zero-strict, 0 seams after G2 L (50 at the start; closure 2.69 MB) |
 | `domtree` | `Document`, nodes, attributes, mutation, identity | needs the cuts below | blocked on core cuts |
 | `markdom` | HTML/XHTML/SVG parser populating a `domtree::Document` | tokenizer + tree builder + DOM | blocked on `domtree` |
 | `cssmodel`, `cssstyle`, `rendertree`, `boxlayout` | stylesheet model, computed style, render objects, geometry | the core | blocked on core cuts |

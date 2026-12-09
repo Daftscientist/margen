@@ -113,6 +113,14 @@ native/Source/WTF/wtf/WorkQueue.cpp
 native/Source/WTF/wtf/WorkerPool.cpp
 native/Source/WTF/wtf/dragonbox/dragonbox_to_chars.cpp
 native/Source/WTF/wtf/dtoa.cpp
+native/Source/WTF/wtf/dtoa/bignum-dtoa.cc
+native/Source/WTF/wtf/dtoa/bignum.cc
+native/Source/WTF/wtf/dtoa/cached-powers.cc
+native/Source/WTF/wtf/dtoa/diy-fp.cc
+native/Source/WTF/wtf/dtoa/double-conversion.cc
+native/Source/WTF/wtf/dtoa/fast-dtoa.cc
+native/Source/WTF/wtf/dtoa/fixed-dtoa.cc
+native/Source/WTF/wtf/dtoa/strtod.cc
 native/Source/WTF/wtf/generic/MainThreadGeneric.cpp
 native/Source/WTF/wtf/generic/WorkQueueGeneric.cpp
 native/Source/WTF/wtf/glib/Application.cpp

@@ -29,17 +29,14 @@
 
 #include "CachedFontClient.h"
 #include "CachedResourceClientWalker.h"
-#include "CachedResourceLoader.h"
 #include "FontCreationContext.h"
 #include "FontCustomPlatformData.h"
 #include "FontDescription.h"
 #include "FontPlatformData.h"
-#include "LocalFrame.h"
 #include "Logging.h"
 #include "MemoryCache.h"
-#include "Settings.h"
 #include "SharedBuffer.h"
-#include "SubresourceLoader.h"
+#include "ResourceLoadDriver.h"
 #include "TextResourceDecoder.h"
 #include "TrustedFonts.h"
 #include "TypedElementDescendantIteratorInlines.h"
@@ -59,7 +56,7 @@ CachedFont::CachedFont(CachedResourceRequest&& request, PAL::SessionID sessionID
 
 CachedFont::~CachedFont() = default;
 
-void CachedFont::load(CachedResourceLoader&)
+void CachedFont::load(ResourceLoadDriver&)
 {
     // Don't load the file yet.  Wait for an access before triggering the load.
     setLoading(true);
@@ -79,11 +76,11 @@ FontParsingPolicy CachedFont::policyForCustomFont(const Ref<SharedBuffer>& data)
     if (!loader)
         return FontParsingPolicy::Deny;
 
-    RefPtr frame = loader->frame();
-    if (!frame)
+    auto trustedTypes = loader->downloadableBinaryFontTrustedTypesForLoad();
+    if (!trustedTypes)
         return FontParsingPolicy::Deny;
 
-    return fontBinaryParsingPolicy(data->span(), frame->settings().downloadableBinaryFontTrustedTypes());
+    return fontBinaryParsingPolicy(data->span(), *trustedTypes);
 }
 
 void CachedFont::finishLoading(const FragmentedSharedBuffer* data, const NetworkLoadMetrics& metrics)
@@ -115,14 +112,14 @@ void CachedFont::setErrorAndDeleteData()
     if (inCache())
         MemoryCache::singleton().remove(*this);
     if (RefPtr loader = m_loader)
-        loader->cancel();
+        loader->cancelLoad();
 }
 
-void CachedFont::beginLoadIfNeeded(CachedResourceLoader& loader)
+void CachedFont::beginLoadIfNeeded(ResourceLoadDriver& driver)
 {
     if (!m_loadInitiated) {
         m_loadInitiated = true;
-        CachedResource::load(loader);
+        CachedResource::load(driver);
     }
 }
 

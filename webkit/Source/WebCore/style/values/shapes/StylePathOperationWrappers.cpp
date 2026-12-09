@@ -31,106 +31,14 @@
 #include "CSSKeywordValue.h"
 #include "CSSRayValue.h"
 #include "CSSURLValue.h"
-#include "SVGURIReference.h"
 #include "CSSValueList.h"
-#include "StyleBuilderState.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Logging.h"
 #include "StyleKeyword+Serialization.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-RefPtr<PathOperation> CSSValueConversion<RefPtr<PathOperation>>::operator()(BuilderState& state, const CSSValue& value, SupportRayPathOperation supportRayPathOperation)
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return nullptr;
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return nullptr;
-        }
-    }
-
-    if (RefPtr url = dynamicDowncast<CSSURLValue>(value)) {
-        auto styleURL = toStyle(url->url(), state);
-
-        // FIXME: ReferencePathOperation are not hooked up to support remote URLs yet, so only works with document local references. To see an example of how this should work, see Style::FilterReference which supports both document local and remote URLs.
-
-        auto fragment = SVGURIReference::fragmentIdentifierFromIRIString(styleURL, state.document());
-
-        Ref treeScope = [&] -> Ref<const TreeScope> {
-            if (auto* element = state.element())
-                return element->treeScopeForSVGReferences();
-            return state.document();
-        }();
-        auto target = SVGURIReference::targetElementFromIRIString(styleURL, treeScope);
-
-        return ReferencePathOperation::create(WTF::move(styleURL), fragment, dynamicDowncast<SVGElement>(target.element.get()));
-    }
-
-    if (RefPtr ray = dynamicDowncast<CSSRayValue>(value)) {
-        if (supportRayPathOperation == SupportRayPathOperation::No) {
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return nullptr;
-        }
-        return RayPathOperation::create(toStyle(ray->ray(), state));
-    }
-
-    RefPtr<PathOperation> operation;
-    auto referenceBox = CSSBoxType::BoxMissing;
-    auto processSingleValue = [&](const CSSValue& singleValue) -> bool {
-        ASSERT(!is<CSSValueList>(singleValue));
-        if (RefPtr ray = dynamicDowncast<CSSRayValue>(singleValue)) {
-            if (supportRayPathOperation == SupportRayPathOperation::No) {
-                state.setCurrentPropertyInvalidAtComputedValueTime();
-                return false;
-            }
-            operation = RayPathOperation::create(toStyle(ray->ray(), state));
-        } else if (RefPtr shape = dynamicDowncast<CSSBasicShapeValue>(singleValue))
-            operation = ShapePathOperation::create(toStyle(shape->shape(), state, std::nullopt));
-        else
-            referenceBox = toStyleFromCSSValue<CSSBoxType>(state, singleValue);
-        return true;
-    };
-
-    if (RefPtr list = dynamicDowncast<CSSValueList>(value)) {
-        for (Ref currentValue : *list) {
-            if (!processSingleValue(currentValue))
-                return nullptr;
-        }
-    } else {
-        if (!processSingleValue(value))
-            return nullptr;
-    }
-
-    if (operation)
-        operation->setReferenceBox(referenceBox);
-    else {
-        ASSERT(referenceBox != CSSBoxType::BoxMissing);
-        operation = BoxPathOperation::create(referenceBox);
-    }
-
-    return operation;
-}
-
-Ref<CSSValue> CSSValueCreation<RayPath>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const RayPath& path)
-{
-    return CSSRayValue::create(toCSS(path.ray(), style), path.referenceBox());
-}
-
-Ref<CSSValue> CSSValueCreation<BasicShapePath>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const BasicShapePath& path, PathConversion conversion)
-{
-    if (path.referenceBox() == CSSBoxType::BoxMissing)
-        return CSSValueList::createSpaceSeparated(createCSSValue(pool, style, path.shape(), conversion));
-    return CSSValueList::createSpaceSeparated(createCSSValue(pool, style, path.shape(), conversion), createCSSValue(pool, style, path.referenceBox()));
-}
 
 // MARK: - Serialization
 

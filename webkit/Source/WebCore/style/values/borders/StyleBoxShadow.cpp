@@ -28,10 +28,7 @@
 #include "CSSBoxShadowPropertyValue.h"
 #include "CSSKeywordValue.h"
 #include "ColorBlending.h"
-#include "StyleBuilderChecking.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"
 #include "StyleShadowInterpolation.h"
@@ -40,70 +37,6 @@
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto ToCSS<BoxShadow>::operator()(const BoxShadow& value, const Style::ComputedStyle& style) -> CSS::BoxShadow
-{
-    return {
-        .color = toCSS(value.color, style),
-        .location = toCSS(value.location, style),
-        .blur = toCSS(value.blur, style),
-        .spread = toCSS(value.spread, style),
-        .inset = toCSS(value.inset, style),
-        .isWebkitBoxShadow = value.isWebkitBoxShadow,
-    };
-}
-
-auto ToStyle<CSS::BoxShadow>::operator()(const CSS::BoxShadow& value, const BuilderState& state) -> BoxShadow
-{
-    return {
-        .color = value.color ? toStyle(*value.color, state) : Color::currentColor(),
-        .location = toStyle(value.location, state),
-        .blur = value.blur ? toStyle(*value.blur, state) : 0_css_px,
-        .spread = value.spread ? toStyle(*value.spread, state) : 0_css_px,
-        .inset = toStyle(value.inset, state),
-        .isWebkitBoxShadow = value.isWebkitBoxShadow,
-    };
-}
-
-Ref<CSSValue> CSSValueCreation<BoxShadowList>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const BoxShadowList& value)
-{
-    CSS::BoxShadowProperty::List list;
-
-    for (const auto& shadow : value | std::views::reverse)
-        list.value.append(toCSS(shadow, style));
-
-    return CSSBoxShadowPropertyValue::create(CSS::BoxShadowProperty { WTF::move(list) });
-}
-
-auto CSSValueConversion<BoxShadows>::operator()(BuilderState& state, const CSSValue& value) -> BoxShadows
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    RefPtr shadow = requiredDowncast<CSSBoxShadowPropertyValue>(state, value);
-    if (!shadow)
-        return CSS::Keyword::None { };
-
-    return WTF::switchOn(shadow->shadow(),
-        [&](const CSS::Keyword::None&) -> BoxShadows {
-            return CSS::Keyword::None { };
-        },
-        [&](const typename CSS::BoxShadowProperty::List& list) -> BoxShadows {
-            return BoxShadows::List::map(list | std::views::reverse, [&](const CSS::BoxShadow& element) {
-                return toStyle(element, state);
-            });
-        }
-    );
-}
 
 // MARK: - Serialization
 
@@ -126,20 +59,6 @@ static inline std::optional<CSS::Keyword::Inset> NODELETE blendInset(std::option
     return result > 0 ? std::nullopt : std::make_optional(CSS::Keyword::Inset { });
 }
 
-auto Blending<BoxShadow>::blend(const BoxShadow& a, const BoxShadow& b, const Style::ComputedStyle& aStyle, const Style::ComputedStyle& bStyle, const BlendingContext& context) -> BoxShadow
-{
-    ColorResolver aColorResolver { aStyle };
-    ColorResolver bColorResolver { bStyle };
-
-    return {
-        .color = WebCore::blend(aColorResolver.colorResolvingCurrentColor(a.color), bColorResolver.colorResolvingCurrentColor(b.color), context),
-        .location = WebCore::Style::blend(a.location, b.location, context),
-        .blur = WebCore::Style::blend(a.blur, b.blur, context),
-        .spread = WebCore::Style::blend(a.spread, b.spread, context),
-        .inset = blendInset(a.inset, b.inset, context),
-        .isWebkitBoxShadow = b.isWebkitBoxShadow
-    };
-}
 
 struct MatchingBoxShadows {
     static const BoxShadow& shadowForInterpolation(const BoxShadow& shadowToMatch)

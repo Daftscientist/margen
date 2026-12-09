@@ -28,35 +28,11 @@
 #include "CSSContrastColorResolver.h"
 #include "CSSSerializationContext.h"
 #include "ColorSerialization.h"
-#include "StyleBuilderState.h"
 #include "StyleColorResolutionState.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-Color toStyleColor(const CSS::ContrastColor& unresolved, ColorResolutionState& state)
-{
-    ColorResolutionStateNester nester { state };
-
-    auto color = toStyleColor(unresolved.color, state);
-    if (!color.isResolvedColor()) {
-        return Color {
-            ContrastColor {
-                WTF::move(color),
-            }
-        };
-    }
-
-    return resolve(
-        CSS::ContrastColorResolver {
-            color.resolvedColor(),
-        }
-    );
-}
-
 
 // MARK: - Resolve
 

@@ -26,72 +26,15 @@
 #include "StyleViewFunction.h"
 
 #include "CSSViewValue.h"
-#include "StyleBuilderChecking.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Logging.h"
 #include "StyleKeyword+Serialization.h"
-#include "StylePrimitiveNumericOrKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<ViewFunction>::operator()(BuilderState& state, const CSSValue& value) -> ViewFunction
-{
-    RefPtr viewValue = requiredDowncast<CSSViewValue>(state, value);
-    if (!viewValue) {
-        return ViewFunction {
-            ViewFunctionParameters {
-                .axis = ScrollAxis::Block,
-                .insets = { CSS::Keyword::Auto { } },
-            }
-        };
-    }
-
-    return this->operator()(state, *viewValue);
-}
-
-auto CSSValueConversion<ViewFunction>::operator()(BuilderState& state, const CSSViewValue& value) -> ViewFunction
-{
-    auto axis = [&] {
-        if (auto* axisValue = value.axis())
-            return toStyleFromCSSValue<ScrollAxis>(state, *axisValue);
-        return ScrollAxis::Block;
-    }();
-
-    auto startInset = [&] {
-        if (RefPtr startInsetValue = value.startInset())
-            return toStyleFromCSSValue<ViewTimelineInsetItem::Offset>(state, *startInsetValue);
-        return ViewTimelineInsetItem::Offset { CSS::Keyword::Auto { } };
-    }();
-
-    auto endInset = [&] {
-        if (RefPtr endInsetValue = value.endInset())
-            return toStyleFromCSSValue<ViewTimelineInsetItem::Offset>(state, *endInsetValue);
-        return startInset;
-    }();
-
-    return ViewFunction {
-        ViewFunctionParameters {
-            .axis = axis,
-            .insets = { WTF::move(startInset), WTF::move(endInset) },
-        }
-    };
-}
-
-Ref<CSSValue> CSSValueCreation<ViewFunction>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const ViewFunction& value)
-{
-    return CSSViewValue::create(
-        createCSSValue(pool, style, value.parameters.axis),
-        createCSSValue(pool, style, value.parameters.insets.start()),
-        createCSSValue(pool, style, value.parameters.insets.end())
-    );
-}
 
 // MARK: - Serialization
 

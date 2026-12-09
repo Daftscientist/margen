@@ -12798,63 +12798,63 @@ G6	rendering/PaintInfoInlines.h	34	paint	requires-body-review	{
 G6	rendering/PaintPhase.h	28	paint	requires-body-review	namespace WebCore {
 G6	rendering/PaintPhase.h	39	paint	paint-candidate	enum class PaintPhase : uint16_t {
 G6	rendering/PaintPhase.h	57	paint	paint-candidate	enum class PaintBehavior : uint32_t {
-e	rendering/PathOperation.cpp	38	mixed	requires-body-review	namespace WebCore {
-e	rendering/PathOperation.cpp	43	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	48	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	53	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	54	mixed	requires-body-review	if (auto path = this->path()) {
-e	rendering/PathOperation.cpp	65	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	73	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	81	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	87	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	92	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	97	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	103	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	109	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	114	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	120	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	129	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	134	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	139	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	140	mixed	requires-body-review	if (auto motionPathData = data.motionPathData) {
-e	rendering/PathOperation.cpp	151	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	156	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	161	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	166	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	172	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	178	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	183	mixed	requires-body-review	{
-e	rendering/PathOperation.cpp	188	mixed	requires-body-review	{
-e	rendering/PathOperation.h	43	mixed	requires-body-review	namespace WebCore {
-e	rendering/PathOperation.h	48	mixed	requires-body-review	class PathOperation : public RefCounted<PathOperation> {
-e	rendering/PathOperation.h	50	mixed	requires-body-review	enum class Type : uint8_t {
-e	rendering/PathOperation.h	63	mixed	requires-body-review	virtual bool canBlend(const PathOperation&) const { return false; }
-e	rendering/PathOperation.h	64	mixed	requires-body-review	virtual RefPtr<PathOperation> blend(const PathOperation*, const BlendingContext&) const { return nullptr; }
-e	rendering/PathOperation.h	67	mixed	requires-body-review	Type type() const { return m_type; }
-e	rendering/PathOperation.h	69	mixed	requires-body-review	void setReferenceBox(CSSBoxType type) { m_referenceBox = type; }
-e	rendering/PathOperation.h	70	mixed	requires-body-review	CSSBoxType referenceBox() const { return m_referenceBox; }
-e	rendering/PathOperation.h	72	mixed	requires-body-review	bool isSameType(const PathOperation& o) const { return o.type() == m_type; }
-e	rendering/PathOperation.h	78	mixed	requires-body-review	{
-e	rendering/PathOperation.h	83	mixed	requires-body-review	{
-e	rendering/PathOperation.h	89	mixed	requires-body-review	class ReferencePathOperation final : public PathOperation {
-e	rendering/PathOperation.h	96	mixed	requires-body-review	const Style::URL& url() const LIFETIME_BOUND { return m_url; }
-e	rendering/PathOperation.h	97	mixed	requires-body-review	const AtomString& fragment() const LIFETIME_BOUND { return m_fragment; }
-e	rendering/PathOperation.h	98	mixed	requires-body-review	const std::optional<Path>& path() const LIFETIME_BOUND { return m_path; }
-e	rendering/PathOperation.h	100	mixed	requires-body-review	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final { return m_path; }
-e	rendering/PathOperation.h	103	mixed	requires-body-review	{
-e	rendering/PathOperation.h	109	mixed	requires-body-review	{
-e	rendering/PathOperation.h	123	mixed	requires-body-review	class ShapePathOperation final : public PathOperation {
-e	rendering/PathOperation.h	132	mixed	requires-body-review	const Style::BasicShape& shape() const LIFETIME_BOUND { return m_shape; }
-e	rendering/PathOperation.h	133	mixed	requires-body-review	WindRule windRule() const { return Style::windRule(m_shape); }
-e	rendering/PathOperation.h	134	mixed	requires-body-review	Path pathForReferenceRect(const FloatRect& boundingRect, Style::ZoomFactor zoom) const { return Style::path(m_shape, boundingRect, zoom); }
-e	rendering/PathOperation.h	149	mixed	requires-body-review	class BoxPathOperation final : public PathOperation {
-e	rendering/PathOperation.h	158	mixed	requires-body-review	{
-e	rendering/PathOperation.h	164	mixed	requires-body-review	{
-e	rendering/PathOperation.h	172	mixed	requires-body-review	{
-e	rendering/PathOperation.h	176	mixed	requires-body-review	class RayPathOperation final : public PathOperation {
-e	rendering/PathOperation.h	183	mixed	requires-body-review	const Style::RayFunction& ray() const LIFETIME_BOUND { return m_ray; }
-e	rendering/PathOperation.h	200	mixed	requires-body-review	{
-e	rendering/PathOperation.h	210	mixed	requires-body-review	static bool isType(const WebCore::PathOperation& operation) { return operation.type() == WebCore::predicate; } \
+e	style/values/shapes/PathOperation.cpp	38	mixed	requires-body-review	namespace WebCore {
+e	style/values/shapes/PathOperation.cpp	43	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	48	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	53	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	54	mixed	requires-body-review	if (auto path = this->path()) {
+e	style/values/shapes/PathOperation.cpp	65	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	73	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	81	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	87	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	92	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	97	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	103	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	109	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	114	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	120	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	129	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	134	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	139	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	140	mixed	requires-body-review	if (auto motionPathData = data.motionPathData) {
+e	style/values/shapes/PathOperation.cpp	151	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	156	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	161	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	166	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	172	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	178	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	183	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.cpp	188	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	43	mixed	requires-body-review	namespace WebCore {
+e	style/values/shapes/PathOperation.h	48	mixed	requires-body-review	class PathOperation : public RefCounted<PathOperation> {
+e	style/values/shapes/PathOperation.h	50	mixed	requires-body-review	enum class Type : uint8_t {
+e	style/values/shapes/PathOperation.h	63	mixed	requires-body-review	virtual bool canBlend(const PathOperation&) const { return false; }
+e	style/values/shapes/PathOperation.h	64	mixed	requires-body-review	virtual RefPtr<PathOperation> blend(const PathOperation*, const BlendingContext&) const { return nullptr; }
+e	style/values/shapes/PathOperation.h	67	mixed	requires-body-review	Type type() const { return m_type; }
+e	style/values/shapes/PathOperation.h	69	mixed	requires-body-review	void setReferenceBox(CSSBoxType type) { m_referenceBox = type; }
+e	style/values/shapes/PathOperation.h	70	mixed	requires-body-review	CSSBoxType referenceBox() const { return m_referenceBox; }
+e	style/values/shapes/PathOperation.h	72	mixed	requires-body-review	bool isSameType(const PathOperation& o) const { return o.type() == m_type; }
+e	style/values/shapes/PathOperation.h	78	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	83	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	89	mixed	requires-body-review	class ReferencePathOperation final : public PathOperation {
+e	style/values/shapes/PathOperation.h	96	mixed	requires-body-review	const Style::URL& url() const LIFETIME_BOUND { return m_url; }
+e	style/values/shapes/PathOperation.h	97	mixed	requires-body-review	const AtomString& fragment() const LIFETIME_BOUND { return m_fragment; }
+e	style/values/shapes/PathOperation.h	98	mixed	requires-body-review	const std::optional<Path>& path() const LIFETIME_BOUND { return m_path; }
+e	style/values/shapes/PathOperation.h	100	mixed	requires-body-review	std::optional<Path> getPath(const TransformOperationData&, Style::ZoomFactor) const final { return m_path; }
+e	style/values/shapes/PathOperation.h	103	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	109	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	123	mixed	requires-body-review	class ShapePathOperation final : public PathOperation {
+e	style/values/shapes/PathOperation.h	132	mixed	requires-body-review	const Style::BasicShape& shape() const LIFETIME_BOUND { return m_shape; }
+e	style/values/shapes/PathOperation.h	133	mixed	requires-body-review	WindRule windRule() const { return Style::windRule(m_shape); }
+e	style/values/shapes/PathOperation.h	134	mixed	requires-body-review	Path pathForReferenceRect(const FloatRect& boundingRect, Style::ZoomFactor zoom) const { return Style::path(m_shape, boundingRect, zoom); }
+e	style/values/shapes/PathOperation.h	149	mixed	requires-body-review	class BoxPathOperation final : public PathOperation {
+e	style/values/shapes/PathOperation.h	158	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	164	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	172	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	176	mixed	requires-body-review	class RayPathOperation final : public PathOperation {
+e	style/values/shapes/PathOperation.h	183	mixed	requires-body-review	const Style::RayFunction& ray() const LIFETIME_BOUND { return m_ray; }
+e	style/values/shapes/PathOperation.h	200	mixed	requires-body-review	{
+e	style/values/shapes/PathOperation.h	210	mixed	requires-body-review	static bool isType(const WebCore::PathOperation& operation) { return operation.type() == WebCore::predicate; } \
 d	rendering/PointerEventsHitRules.cpp	23	mixed	requires-body-review	namespace WebCore {
 d	rendering/PointerEventsHitRules.cpp	32	mixed	requires-body-review	{
 d	rendering/PointerEventsHitRules.cpp	36	mixed	requires-body-review	if (hitTestingTargetType == HitTestingTargetType::SVGPath) {
@@ -26751,10 +26751,10 @@ G6	rendering/TextPainter.h	108	paint	requires-body-review	bool didSaveContext() 
 d	rendering/TransformOperationData.cpp	32	mixed	requires-body-review	namespace WebCore {
 d	rendering/TransformOperationData.cpp	36	mixed	requires-body-review	{
 d	rendering/TransformOperationData.cpp	37	mixed	requires-body-review	if (renderer) {
-d	rendering/TransformOperationData.h	31	mixed	requires-body-review	namespace WebCore {
-d	rendering/TransformOperationData.h	35	mixed	requires-body-review	struct TransformOperationData {
-d	rendering/TransformOperationData.h	41	mixed	requires-body-review	{
-d	rendering/TransformOperationData.h	46	mixed	requires-body-review	bool isSVGRenderer { false };
+d	style/values/motion/TransformOperationData.h	31	mixed	requires-body-review	namespace WebCore {
+d	style/values/motion/TransformOperationData.h	35	mixed	requires-body-review	struct TransformOperationData {
+d	style/values/motion/TransformOperationData.h	41	mixed	requires-body-review	{
+d	style/values/motion/TransformOperationData.h	46	mixed	requires-body-review	bool isSVGRenderer { false };
 G6	rendering/TransformPaintScope.h	27	paint	requires-body-review	namespace WebCore {
 G6	rendering/TransformPaintScope.h	29	paint	paint-candidate	class TransformPaintScope {
 G6	rendering/TransformPaintScope.h	37	paint	requires-body-review	{

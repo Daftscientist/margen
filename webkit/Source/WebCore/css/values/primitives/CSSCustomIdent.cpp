@@ -33,7 +33,6 @@
 #include "CSSPrimitiveNumericTypes+ComputedStyleDependencies.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 #include "CSSSerializationContext.h"
-#include "DeprecatedCSSOMPrimitiveValue.h"
 #include <wtf/Hasher.h>
 #include <wtf/text/TextStream.h>
 
@@ -119,10 +118,6 @@ Ref<CSSValue> CSSValueCreation<CustomIdent>::operator()(CSSValuePool&, const Cus
     return CSSCustomIdentValue::create(value);
 }
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<CustomIdent>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const CustomIdent& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(value, owner);
-}
 
 // MARK: - Logging
 

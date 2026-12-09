@@ -34,6 +34,10 @@ echo "== G1 include gate (fail-closed self-test, then the tree)"
 python3 -I scripts/check-layer-includes.py --self-test
 python3 -I scripts/check-layer-includes.py --build "${BUILD_DIR:-build/htmlcss}" | tail -1
 
+# G2 closing step Z: the css model gate is a required step. Link closure (zero css seams, plain closure at most 6 MB, zero resload seams (O2)),
+# the model include scan (zero) and the cssparse isolation test (builds the crate without the webkit/ tree). Needs the tree just built.
+echo "== G2 gate (link closure, model includes, cssparse isolation)"
+BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g2-gate.sh | grep -E "^G2 (css|resload|link|includes|cssmodel|acceptance)|ISOLATION"
 echo "== assertion-enabled LayoutDisallowedScope state (lower layer only)"
 scripts/check-assertion-state.sh
 

@@ -66,7 +66,7 @@ public:
     void load(ResourceRequester&, const ResourceLoaderOptions&) final;
     bool isLoaded(const RenderElement*) const final;
     bool errorOccurred() const final;
-    FloatSize imageSize(const RenderElement*, float multiplier, WebCore::CachedImage::SizeType = WebCore::CachedImage::UsedSize) const final;
+    FloatSize imageSize(const RenderElement*, float multiplier, ImageSizeType = ImageSizeType::UsedSize) const final;
     bool imageHasRelativeWidth() const final;
     bool imageHasRelativeHeight() const final;
     bool imageHasNaturalAspectRatio() const final;

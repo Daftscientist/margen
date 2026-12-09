@@ -26,56 +26,10 @@
 #include "StyleTouchAction.h"
 
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
 
 namespace WebCore {
 namespace Style {
 
-auto CSSValueConversion<TouchAction>::operator()(BuilderState& state, const CSSValue& value) -> TouchAction
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueAuto:
-            return CSS::Keyword::Auto { };
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        case CSSValueManipulation:
-            return CSS::Keyword::Manipulation { };
-        case CSSValuePanX:
-            return TouchActionValue::PanX;
-        case CSSValuePanY:
-            return TouchActionValue::PanY;
-        case CSSValuePinchZoom:
-            return TouchActionValue::PinchZoom;
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Auto { };
-        }
-    }
-
-    auto list = requiredListDowncast<CSSValueList, CSSKeywordValue>(state, value);
-    if (!list)
-        return CSS::Keyword::Auto { };
-
-    TouchActionValueEnumSet result;
-    for (Ref item : *list) {
-        switch (item->valueID()) {
-        case CSSValuePanX:
-            result.value.add(TouchActionValue::PanX);
-            break;
-        case CSSValuePanY:
-            result.value.add(TouchActionValue::PanY);
-            break;
-        case CSSValuePinchZoom:
-            result.value.add(TouchActionValue::PinchZoom);
-            break;
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Auto { };
-        }
-    }
-    return result;
-}
 
 // MARK: - Platform
 

@@ -29,50 +29,11 @@
 #include "AnimationUtilities.h"
 #include "CSSBorderImageOutsetValue.h"
 #include "CSSPrimitiveValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-DEFINE_TYPE_MAPPING(CSS::BorderImageOutset::Value, BorderImageOutset::Value);
-
-auto ToCSS<BorderImageOutset>::operator()(const BorderImageOutset& value, const Style::ComputedStyle& style) -> CSS::BorderImageOutset
-{
-    return { toCSS(value.values, style) };
-}
-
-auto ToStyle<CSS::BorderImageOutset>::operator()(const CSS::BorderImageOutset& value, const BuilderState& state) -> BorderImageOutset
-{
-    return { toStyle(value.values, state) };
-}
-
-auto CSSValueConversion<BorderImageOutset>::operator()(BuilderState& state, const CSSValue& value) -> BorderImageOutset
-{
-    using namespace CSS::Literals;
-
-    if (RefPtr borderImageOutsetValue = dynamicDowncast<CSSBorderImageOutsetValue>(value))
-        return toStyle(borderImageOutsetValue->outsets(), state);
-
-    // Values coming from CSS Typed OM may not have been converted to a CSSBorderImageOutsetValue.
-    RefPtr primitiveValue = requiredDowncast<CSSPrimitiveValue>(state, value);
-    if (!primitiveValue)
-        return BorderImageOutsetValue { 0_css_number };
-
-    if (primitiveValue->isNumber())
-        return toStyleFromCSSValue<BorderImageOutsetValue::Number>(state, *primitiveValue);
-    return toStyleFromCSSValue<BorderImageOutsetValue::Length>(state, *primitiveValue);
-}
-
-auto CSSValueCreation<BorderImageOutset>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const BorderImageOutset& value) -> Ref<CSSValue>
-{
-    return CSSBorderImageOutsetValue::create(toCSS(value, style));
-}
 
 // MARK: - Blending
 

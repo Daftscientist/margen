@@ -32,6 +32,7 @@
 #include "CSSPropertyParserConsumer+Font.h"
 #include "CSSValueList.h"
 #include "CSSValuePool.h"
+#include "CommonAtomStrings.h"
 #include "Document.h"
 #include "StyleKeyword+Mappings.h"
 #include "TrustedFonts.h"

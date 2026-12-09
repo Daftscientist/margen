@@ -35,6 +35,9 @@ namespace WebCore {
 
 namespace Style {
 enum class SingleAnimationRangeType : bool;
+struct SingleAnimationRangeStart;
+struct SingleAnimationRangeEnd;
+struct ZoomFactor;
 }
 
 class Element;
@@ -42,6 +45,10 @@ class Element;
 using TimelineRangeValue = Variant<TimelineRangeOffset, Ref<CSSNumericValue>, Ref<CSSOMKeywordValue>, String>;
 
 RefPtr<CSSValue> convertToCSSValue(TimelineRangeValue&&, RefPtr<Element>, Style::SingleAnimationRangeType);
+
+// The web-animations bindings form of a style animation range edge (it was a member of the style value types).
+TimelineRangeValue toTimelineRangeValue(const Style::SingleAnimationRangeStart&, Style::ZoomFactor);
+TimelineRangeValue toTimelineRangeValue(const Style::SingleAnimationRangeEnd&, Style::ZoomFactor);
 
 } // namespace WebCore
 

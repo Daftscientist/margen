@@ -31,15 +31,20 @@
 #pragma once
 
 #include <WebCore/ContentSecurityPolicyResponseHeaders.h>
-#include <WebCore/CrossOriginAccessControl.h>
 #include <WebCore/CrossOriginEmbedderPolicy.h>
 #include <WebCore/FetchIdentifier.h>
 #include <WebCore/FetchOptions.h>
 #include <WebCore/HTTPHeaderNames.h>
+#include <WebCore/HTTPHeadersToKeepFromCleaning.h>
 #include <WebCore/LoadedFromOpaqueSource.h>
+#include <WebCore/ReferrerPolicy.h>
 #include <WebCore/RequestPriority.h>
+#include <WebCore/ResourceResponse.h>
 #include <WebCore/StoredCredentialsPolicy.h>
+#include <wtf/Expected.h>
+#include <wtf/Forward.h>
 #include <wtf/HashSet.h>
+#include <wtf/OptionSet.h>
 #include <wtf/Vector.h>
 #include <wtf/text/WTFString.h>
 

@@ -53,13 +53,6 @@ auto ToCSS<HueRotate>::operator()(const HueRotate& value, const Style::ComputedS
     return { .value = toCSS(value.value, style) };
 }
 
-auto ToStyle<CSS::HueRotate>::operator()(const CSS::HueRotate& value, const BuilderState& state) -> HueRotate
-{
-    if (auto parameter = value.value)
-        return { .value = toStyle(*parameter, state) };
-    return { .value = CSSFilterFunctionDescriptor<CSSValueHueRotate>::defaultValue };
-}
-
 // MARK: - Evaluation
 
 auto Evaluation<HueRotate, Ref<FilterEffect>>::operator()(const HueRotate& value) -> Ref<FilterEffect>
@@ -74,6 +67,5 @@ auto ToPlatform<HueRotate>::operator()(const HueRotate& value) -> Ref<FilterOper
 {
     return BasicColorMatrixFilterOperation::create(Style::evaluate<double>(value), filterFunctionOperationType<HueRotateFunction::name>());
 }
-
 } // namespace Style
 } // namespace WebCore

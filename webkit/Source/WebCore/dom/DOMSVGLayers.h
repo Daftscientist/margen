@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
+#include <WebCore/CSSToLengthConversionData.h>
 #include "ComputedStyleHandle.h"
 #include "FloatSize.h"
 
@@ -13,6 +14,10 @@
 #include <wtf/RefPtr.h>
 
 namespace WebCore {
+
+namespace CSS {
+enum class LengthUnit : uint8_t;
+}
 
 class AffineTransform;
 class Color;
@@ -166,6 +171,13 @@ public:
     // (document.fontSelector().cssFontFaceSet()->lookUpByCSSConnection(rule) and remove()).
     virtual void removeFontFaceForRule(Document&, StyleRuleFontFace&) = 0;
 
+    // SVGLengthContext (G2 Z): the length-resolution reads of the element's style. The conversion data of the element's renderer style, the root
+    // style and the parent style, with the element's document as the viewport document, is Style::conversionDataForStyle(...).
+    virtual CSSToLengthConversionData lengthConversionData(const Style::ComputedStyle& current, const Style::ComputedStyle* root, const Style::ComputedStyle* parent, const Element&) const = 0;
+    // Style::computeNonCalcLengthDouble(value, unit, conversionData); a default constructed conversion data resolves the absolute units.
+    virtual double computeNonCalcLength(double value, CSS::LengthUnit, const CSSToLengthConversionData&) const = 0;
+    // style.metricsOfPrimaryFont().xHeight().value_or(0): the x-height of the primary font in CSS px.
+    virtual float xHeightOfPrimaryFont(const Style::ComputedStyle&) const = 0;
     // P0b (Z): SVGElementRareData::overrideComputedStyle: the style of the element resolved without CSS animations, transitions
     // or SMIL rules (RuleMatchingBehavior::MatchAllRulesExcludingSMIL), the "base value" of the SMIL animation sandwich.
     virtual ComputedStyleHandle overrideComputedStyle(Element&, const Style::ComputedStyle* parentStyle) = 0;

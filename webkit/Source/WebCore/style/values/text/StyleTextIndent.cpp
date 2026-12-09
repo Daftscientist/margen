@@ -26,68 +26,12 @@
 #include "StyleTextIndent.h"
 
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {
 
 using namespace CSS::Literals;
-
-auto CSSValueConversion<TextIndent>::operator()(BuilderState& state, const CSSValue& value) -> TextIndent
-{
-    if (RefPtr primitiveValue = dynamicDowncast<CSSPrimitiveValue>(value))
-        return toStyleFromCSSValue<TextIndent::Amount>(state, *primitiveValue);
-
-    auto list = requiredListDowncast<CSSValueList, CSSValue>(state, value);
-    if (!list)
-        return 0_css_px;
-
-    std::optional<TextIndent::Amount> amount;
-    std::optional<CSS::Keyword::Hanging> hanging;
-    std::optional<CSS::Keyword::EachLine> eachLine;
-
-    for (Ref item : *list) {
-        if (RefPtr primitiveValue = dynamicDowncast<CSSPrimitiveValue>(item)) {
-            if (amount) {
-                state.setCurrentPropertyInvalidAtComputedValueTime();
-                return 0_css_px;
-            }
-            amount = toStyleFromCSSValue<TextIndent::Amount>(state, *primitiveValue);
-        } else if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(item)) {
-            switch (keywordValue->valueID()) {
-            case CSSValueHanging:
-                if (hanging) {
-                    state.setCurrentPropertyInvalidAtComputedValueTime();
-                    return 0_css_px;
-                }
-                hanging = CSS::Keyword::Hanging { };
-                break;
-            case CSSValueEachLine:
-                if (eachLine) {
-                    state.setCurrentPropertyInvalidAtComputedValueTime();
-                    return 0_css_px;
-                }
-                eachLine = CSS::Keyword::EachLine { };
-                break;
-            default:
-                state.setCurrentPropertyInvalidAtComputedValueTime();
-                return 0_css_px;
-            }
-        } else {
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return 0_css_px;
-        }
-    }
-
-    if (!amount) {
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return 0_css_px;
-    }
-
-    return TextIndent { WTF::move(*amount), hanging, eachLine };
-}
 
 // MARK: - Blending
 
@@ -109,6 +53,5 @@ auto Blending<TextIndent>::blend(const TextIndent& a, const TextIndent& b, const
     ASSERT(a.eachLine == b.eachLine);
     return TextIndent { Style::blend(a.amount, b.amount, context), a.hanging, a.eachLine };
 }
-
 } // namespace Style
 } // namespace WebCore

@@ -30,40 +30,12 @@
 #include "CSSKeywordValue.h"
 #include "CSSValuePool.h"
 #include "StyleBasicShape.h"
-#include "StyleBuilderState.h"
-#include "StyleComputedStyle.h"
 #include "StyleKeyword+Serialization.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<ObjectViewBox>::operator()(BuilderState& state, const CSSValue& value) -> ObjectViewBox
-{
-    if (isValueID(value, CSSValueNone))
-        return CSS::Keyword::None { };
-
-    // <basic-shape-rect> variants (inset, rect, xywh) all resolve to InsetFunction
-    auto& shapeValue = downcast<CSSBasicShapeValue>(value);
-    auto styleShape = toStyle(shapeValue.shape(), state);
-    if (auto* rect = std::get_if<BasicShapeRect>(&styleShape))
-        return { WTF::move(*rect) };
-
-    ASSERT_NOT_REACHED();
-    return CSS::Keyword::None { };
-}
-
-// MARK: - CSSValue creation
-
-Ref<CSSValue> CSSValueCreation<ObjectViewBox>::operator()(CSSValuePool&, const ComputedStyle& style, const ObjectViewBox& value)
-{
-    if (value.isNone())
-        return CSSKeywordValue::create(CSSValueNone);
-    return CSSBasicShapeValue::create(toCSS(BasicShape { *value.tryRect() }, style));
-}
 
 // MARK: - Serialization
 

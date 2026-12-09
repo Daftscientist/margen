@@ -28,38 +28,10 @@
 #include "CSSRule.h"
 #include "StyleProperties.h"
 #include "StyleRule.h"
+#include "StyleRuleViewTransition.h"
 #include <wtf/text/AtomString.h>
 
 namespace WebCore {
-
-enum class ViewTransitionNavigation : bool {
-    Auto,
-    None,
-};
-
-class StyleRuleViewTransition final : public StyleRuleBase {
-public:
-    static Ref<StyleRuleViewTransition> create(Ref<StyleProperties>&&);
-    ~StyleRuleViewTransition();
-
-    Ref<StyleRuleViewTransition> copy() const { return adoptRef(*new StyleRuleViewTransition(*this)); }
-
-    std::optional<ViewTransitionNavigation> navigation() const { return m_navigation; }
-    ViewTransitionNavigation computedNavigation() const { return navigation().value_or(ViewTransitionNavigation::None); }
-    const Vector<AtomString>& types() const { return m_types; }
-    bool explicitlySetTypes() const { return m_explicitlySetTypes; }
-
-private:
-    explicit StyleRuleViewTransition(Ref<StyleProperties>&&);
-    StyleRuleViewTransition(const StyleRuleViewTransition&) = default;
-
-    std::optional<ViewTransitionNavigation> m_navigation;
-
-    // Set if 'types' is explicit set in the CSS rule. Used to determine
-    // whether to serialize 'types' in cssText.
-    bool m_explicitlySetTypes { false };
-    Vector<AtomString> m_types;
-};
 
 class CSSViewTransitionRule final : public CSSRule {
 public:
@@ -86,6 +58,3 @@ private:
 
 SPECIALIZE_TYPE_TRAITS_CSS_RULE(CSSViewTransitionRule, StyleRuleType::ViewTransition)
 
-SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::StyleRuleViewTransition)
-static bool isType(const WebCore::StyleRuleBase& rule) { return rule.isViewTransitionRule(); }
-SPECIALIZE_TYPE_TRAITS_END()

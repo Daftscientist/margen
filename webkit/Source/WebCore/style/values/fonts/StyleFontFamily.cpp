@@ -29,102 +29,11 @@
 #include "CSSFontFamilyNameValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Font.h"
-#include "Document.h"
-#include "Settings.h"
-#include "StyleBuilderChecking.h"
 #include "SystemFontDatabase.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<FontFamilies>::operator()(BuilderState& state, const CSSValue& value) -> FontFamilies
-{
-    using namespace CSSPropertyParserHelpers;
-
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        auto valueID = keywordValue->valueID();
-        if (valueID == CSSValueWebkitBody) {
-            return {
-                AtomString { state.document().settings().standardFontFamily() },
-                FontFamilyKind::Specified
-            };
-        }
-
-        if (auto family = genericFontFamily(valueID); !family.isNull()) {
-            return {
-                family,
-                FontFamilyKind::Generic
-            };
-        }
-
-        if (isSystemFontShorthand(valueID)) {
-            auto family = SystemFontDatabase::singleton().systemFontShorthandFamily(lowerFontShorthand(valueID));
-            ASSERT(!family.isEmpty());
-
-            return {
-                WTF::move(family),
-                FontFamilyKind::Generic
-            };
-        }
-
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return { nullAtom(), FontFamilyKind::Generic };
-    }
-
-    if (RefPtr fontFamilyNameValue = dynamicDowncast<CSSFontFamilyNameValue>(value)) {
-        return {
-            toStyleFromCSSValue<FontFamilyName>(state, *fontFamilyNameValue).value,
-            FontFamilyKind::Specified
-        };
-    }
-
-    auto valueList = requiredListDowncast<CSSValueList, CSSValue>(state, value);
-    if (!valueList)
-        return { nullAtom(), FontFamilyKind::Generic };
-
-    std::optional<FontFamilyKind> firstFontKind;
-    auto families = WTF::compactMap(*valueList, [&](auto& contentValue) -> std::optional<WebCore::FontFamily> {
-        auto [family, kind] = [&] -> std::pair<AtomString, FontFamilyKind> {
-            if (RefPtr fontFamilyNameContentValue = dynamicDowncast<CSSFontFamilyNameValue>(contentValue)) {
-                return {
-                    toStyleFromCSSValue<FontFamilyName>(state, *fontFamilyNameContentValue).value,
-                    FontFamilyKind::Specified
-                };
-            }
-
-            RefPtr keywordValue = requiredDowncast<CSSKeywordValue>(state, contentValue);
-            if (!keywordValue)
-                return { nullAtom(), FontFamilyKind::Generic };
-
-            auto valueID = keywordValue->valueID();
-            if (valueID == CSSValueWebkitBody)
-                return { AtomString { state.document().settings().standardFontFamily() }, FontFamilyKind::Specified };
-
-            return { genericFontFamily(valueID), FontFamilyKind::Generic };
-        }();
-
-        if (family.isNull())
-            return std::nullopt;
-
-        if (!firstFontKind)
-            firstFontKind = kind;
-
-        return WebCore::FontFamily { WTF::move(family), kind };
-    });
-
-    if (families.isEmpty()) {
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return { nullAtom(), FontFamilyKind::Generic };
-    }
-
-    return {
-        RefCountedFixedVector<WebCore::FontFamily>::createFromVector(WTF::move(families)),
-        *firstFontKind
-    };
-}
 
 // MARK: - Logging
 

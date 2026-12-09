@@ -166,6 +166,7 @@ CSSCounterStyleDescriptors::NegativeSymbols negativeSymbolsFromCSSValue(const CS
 CSSCounterStyleDescriptors::Symbol symbolFromCSSValue(const CSSValue*);
 Vector<CSSCounterStyleDescriptors::Symbol> symbolsFromCSSValue(const CSSValue&);
 CSSCounterStyleDescriptors::Name fallbackNameFromCSSValue(const CSSValue&);
+CSSCounterStyleDescriptors::System NODELETE toCounterStyleSystemEnum(const CSSValue*);
 CSSCounterStyleDescriptors::SystemData extractSystemDataFromCSSValue(const CSSValue*, CSSCounterStyleDescriptors::System);
 
 } // namespace WebCore

@@ -33,8 +33,8 @@ WEBNAMES_RX='^WebCore::(HTMLNames|SVGNames|XLinkNames|XMLNames|XMLNSNames|MathML
 FORBIDDEN_DIRS='WebCore/dom,WebCore/html,WebCore/html/parser,WebCore/html/shadow,WebCore/svg,WebCore/xml,WebCore/page,WebCore/loader,WebCore/editing,WebCore/accessibility,WebCore/history,WebCore/rendering,WebCore/rendering/svg,WebCore/rendering/updating,WebCore/rendering/line,WebCore/rendering/style,WebCore/rendering/shapes,WebCore/layout,WebCore/animation'
 python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache build/closure/g2-graph.pkl --seams "$STYLE_RX" --allow "$WEBNAMES_RX" --forbid-dirs "$FORBIDDEN_DIRS" "${ROOTS[@]}" > build/closure/seams-g2-css.txt 2>&1
 python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache build/closure/g2-graph.pkl "${ROOTS[@]}" > build/closure/closure-g2-css.txt 2>&1
-# O2: resload is a second G2 component, above cssmodel but below DOM/runtime.
-# Its own CachedResource classes are allowed; the loading driver remains forbidden.
+# O2: resload is a second G2 component, above cssmodel but below DOM/runtime, and zero-strict like the css model.
+# Its own CachedResource classes are allowed; the loading runtime is forbidden (it implements resload's driver interfaces).
 RESLOAD_ROOTS=(
   '^WebCore::CachedImage::CachedImage\('
   '^WebCore::CachedFont::CachedFont\('
@@ -67,10 +67,22 @@ print(f"G2 css: {s[1]} seams; {p[1]} MB plain closure; {s[2]} MB after cuts")
 print(seams[seams.index('seams by the subsystem'):seams.index('seams (component symbol')])
 print(f"G2 resload: {rs[1]} seams; {rp[1]} MB plain closure; {rs[2]} MB after cuts")
 print(resload_seams[resload_seams.index('seams by the subsystem'):resload_seams.index('seams (component symbol')])
-failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0 or counts['resload']['seams'] != 0
-print('G2 link gate: ' + ('RED' if failed else 'GREEN'))
+# Decision O2: both components are zero-strict. The css model (G2 Z) and resload (G2 L: the load driver, the loader handle, the request origin and
+# the SVG image cache, docs/cut/G2-resload-handoff.md) must reach no forbidden seam. There is no ceiling, no allowlist and no report-only branch.
+css_failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0
+resload_failed = counts['resload']['seams'] != 0
+print(f"G2 resload (STRICT): {counts['resload']['seams']} seams; O2 requires 0")
+print('G2 cssmodel gate: ' + ('RED' if css_failed else 'GREEN (0 seams, closure within 6 MB)'))
+print('G2 acceptance: ' + (f"OPEN, not closed: resload has {counts['resload']['seams']} seams (O2 requires 0)" if resload_failed else 'resload at 0 (O2 met)'))
+failed = css_failed or resload_failed
+print('G2 link gate: ' + ('RED' if failed else 'GREEN (css and resload zero-strict)'))
 if failed and sys.argv[1] != '1':
     sys.exit(1)
 CHECK
 # Include failures are still reported if the link gate is red in report mode.
 python3 scripts/g2-model-includes.py $(if [ "$REPORT" = 1 ]; then echo --report-only; fi)
+# Isolation (design 5.3): crates/cssparse builds and passes its tests from a copy with no webkit/ tree and no engine build, and its linked test
+# binary contains none of the engine subsystems the model must not reach. Not run in --report-only (it builds the crate in a scratch workspace).
+if [ "$REPORT" != 1 ]; then
+  scripts/check-isolation.sh cssparse 'WebCore::(Document|Node([^N]|$)|Element|ContainerNode|Cached[A-Za-z]*|ResourceLoader|MemoryCache|Page|LocalFrame|Frame|Render[A-Za-z]*|FontCascade|Style::(Builder|BuilderState|ComputedStyle|Resolver|Scope))|Skia|SkCanvas' margen-wtf margen-build
+fi

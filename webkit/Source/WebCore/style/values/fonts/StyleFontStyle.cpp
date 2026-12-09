@@ -31,54 +31,11 @@
 #include "CSSFontStyleWithAngleValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Font.h"
-#include "StyleBuilderChecking.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<FontStyle>::operator()(BuilderState& state, const CSSValue& value) -> FontStyle
-{
-    if (RefPtr fontStyleValue = dynamicDowncast<CSSFontStyleWithAngleValue>(value))
-        return toStyle(fontStyleValue->obliqueAngle(), state);
-
-    RefPtr keywordValue = requiredDowncast<CSSKeywordValue>(state, value);
-    if (!keywordValue)
-        return CSS::Keyword::Normal { };
-
-    switch (auto valueID = keywordValue->valueID(); valueID) {
-    case CSSValueNormal:
-        return CSS::Keyword::Normal { };
-    case CSSValueItalic:
-        return CSS::Keyword::Italic { };
-    case CSSValueOblique:
-        return CSS::Keyword::Oblique { };
-    default:
-        if (CSSPropertyParserHelpers::isSystemFontShorthand(valueID))
-            return CSS::Keyword::Normal { };
-
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Normal { };
-    }
-}
-
-auto CSSValueCreation<FontStyle>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const FontStyle& value) -> Ref<CSSValue>
-{
-    if (value.isNormal())
-        return createCSSValue(pool, style, CSS::Keyword::Normal { });
-
-    if (*value.platformSlope() == italicValue()) {
-        if (value.platformAxis() == FontStyleAxis::ital)
-            return createCSSValue(pool, style, CSS::Keyword::Italic { });
-        return createCSSValue(pool, style, CSS::Keyword::Oblique { });
-    }
-
-    return CSSFontStyleWithAngleValue::create(toCSS(FontStyle::Angle { static_cast<float>(*value.platformSlope()) }, style));
-}
 
 // MARK: - Blending
 

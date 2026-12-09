@@ -26,6 +26,7 @@
 #pragma once
 
 #include <WebCore/FloatRoundedRect.h>
+#include <WebCore/MotionPathData.h>
 #include <WebCore/RenderLayerModelObject.h>
 
 namespace WebCore {
@@ -41,15 +42,6 @@ struct TransformOperationData;
 namespace Style {
 struct ZoomFactor;
 }
-
-struct MotionPathData {
-    FloatRoundedRect containingBlockBoundingRect;
-    FloatPoint offsetFromContainingBlock;
-    FloatPoint usedStartingPosition;
-
-    FloatPoint NODELETE currentOffset() const;
-    FloatRoundedRect NODELETE offsetRect() const;
-};
 
 class MotionPath {
 public:

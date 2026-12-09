@@ -9,7 +9,8 @@ upstream layout (Source/WTF/wtf/..., Source/WebCore/css/parser/..., ...). Build-
 (WTF/Headers, WebCore/PrivateHeaders, bmalloc/Headers) are mapped back to their upstream source path,
 and the content is checked to be identical. Headers that only exist in the build tree (generated) go to
 native/generated/<path relative to the build dir>. A MANIFEST.tsv records upstream path and sha256 of
-every file so the vendored copy can be verified and re-derived.
+every file so the vendored copy can be verified and re-derived. MODIFIED.tsv and UPSTREAM.md record which of them differ from the pristine
+WebKit tag and why.
 
 Usage: extract-native.py --repo REPO --build BUILD --flags FLAGSFILE --dest DIR [--exclude REGEX] SOURCE.cpp [...]
        (SOURCE paths relative to REPO/webkit/ or absolute; @file reads a list)
@@ -27,6 +28,76 @@ import sys
 
 def sha(path):
     return hashlib.sha256(open(path, 'rb').read()).hexdigest()
+
+
+PRISTINE_TAG = 'webkitgtk-2.54.3-pristine'
+
+
+def git(repo, *args):
+    res = subprocess.run(['git', '-C', repo] + list(args), capture_output=True)
+    if res.returncode != 0:
+        raise SystemExit('git %s failed: %s' % (' '.join(args), res.stderr.decode(errors='replace').strip()))
+    return res.stdout
+
+
+def history_since_pristine(repo):
+    """upstream-relative path -> {'from': pristine path it was renamed from or None, 'commits': [(short sha, subject)]} for engine sources."""
+    log = git(repo, 'log', '--reverse', '--no-merges', '-M', '--format=@%h %s', '--name-status', PRISTINE_TAG + '..HEAD', '--', 'webkit/Source').decode(errors='replace')
+    hist, commit = {}, None
+    for line in log.splitlines():
+        if line.startswith('@'):
+            commit = tuple(line[1:].split(' ', 1))
+        elif line.strip():
+            fields = line.split('\t')
+            status, paths = fields[0], [f[len('webkit/'):] for f in fields[1:] if f.startswith('webkit/')]
+            if status.startswith('R') and len(paths) == 2:
+                old, new = hist.pop(paths[0], {'from': paths[0], 'commits': []}), paths[1]
+                old['from'] = old['from'] or paths[0]
+                old['commits'].append(commit)
+                hist[new] = old
+            elif status == 'D':
+                hist.pop(paths[0], None)
+            elif paths:
+                entry = hist.setdefault(paths[-1], {'from': None, 'commits': []})
+                entry['commits'].append(commit)
+    return hist
+
+
+def provenance(repo, manifest):
+    """Compare every vendored Source/ file with the pristine tag: (counts, rows of MODIFIED.tsv)."""
+    tree = {}
+    for line in git(repo, 'ls-tree', '-r', PRISTINE_TAG).decode().splitlines():
+        meta, path = line.split('\t', 1)
+        tree[path] = meta.split()[2]
+    hist = history_since_pristine(repo)
+
+    def pristine_sha(path):
+        blob = tree.get('webkit/' + path)
+        return hashlib.sha256(git(repo, 'cat-file', 'blob', blob)).hexdigest() if blob else None
+
+    counts, rows = {'identical': 0, 'modified': 0, 'moved': 0, 'moved-modified': 0, 'added': 0}, []
+    for _, origin, digest in manifest:
+        if not origin.startswith('Source/'):
+            continue
+        entry = hist.get(origin)
+        original = pristine_sha(origin)
+        if original == digest:
+            counts['identical'] += 1
+            continue
+        if original is not None:
+            status, was = 'modified', origin
+        elif entry and entry['from'] and pristine_sha(entry['from']) == digest:
+            status, was = 'moved', entry['from']
+        elif entry and entry['from']:
+            status, was = 'moved-modified', entry['from']
+        else:
+            status, was = 'added', '-'
+        counts[status] += 1
+        reason = '; '.join('%s %s' % c for c in (entry['commits'][:4] if entry else [])) or 'no commit since the tag touches this path'
+        if entry and len(entry['commits']) > 4:
+            reason += '; +%d more commits' % (len(entry['commits']) - 4)
+        rows.append((origin, status, was, (pristine_sha(was) if was != '-' else None) or '-', digest, reason))
+    return counts, sorted(rows)
 
 
 def main():
@@ -122,6 +193,18 @@ def main():
                     same = [c for c in by_base.get(base, []) if os.path.getsize(c) == os.path.getsize(path) and sha(c) == sha(path)]
                 if not same:
                     # generated header that happens to be exported through the forwarding directory
+                    twin = os.path.join(build, 'WebCore', 'DerivedSources', base)
+                    if os.path.isfile(twin) and sha(twin) == sha(path) and brel.startswith('WebCore/PrivateHeaders/'):
+                        # The export is a byte-identical copy of the DerivedSources header. Vendor the original once and forward to it, so a
+                        # translation unit that includes both spellings sees one file (the headers use #pragma once, which keys on the file).
+                        twin_rel = os.path.join('generated', 'WebCore', 'DerivedSources', base)
+                        target = os.path.join(dest, twin_rel)
+                        os.makedirs(os.path.dirname(target), exist_ok=True)
+                        if not os.path.exists(target):
+                            shutil.copy2(twin, target)
+                        manifest.append((os.path.relpath(target, a.dest), 'build:WebCore/DerivedSources/' + base, sha(twin)))
+                        forwarding.append(('WebCore/' + os.path.relpath(path, os.path.join(build, 'WebCore', 'PrivateHeaders', 'WebCore')), twin_rel))
+                        continue
                     target = os.path.join(dest, 'generated', brel)
                     origin = 'build:' + brel
                     os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -181,13 +264,30 @@ def main():
     with open(os.path.join(a.dest, 'native', 'forwarding.tsv'), 'w') as f:
         for name, rel in sorted(set(forwarding)):
             f.write('%s\t%s\n' % (name, rel))
+    counts, rows = provenance(repo, manifest)
+    with open(os.path.join(a.dest, 'native', 'MODIFIED.tsv'), 'w') as f:
+        f.write('upstream\tstatus\tpristine_path\tpristine_sha256\tsha256\tcommits_since_tag\n')
+        for row in rows:
+            f.write('\t'.join(row) + '\n')
+    total_source = sum(counts.values())
     with open(os.path.join(a.dest, 'native', 'UPSTREAM.md'), 'w') as f:
-        f.write("# Vendored upstream sources\n\n"
-                "Everything under `Source/` in this directory is an unmodified copy of files from WebKit "
-                "(WebKitGTK 2.54.3, tag `webkitgtk-2.54.3-pristine` in the Margen repository), kept at its upstream path with its original "
-                "copyright and licence headers (BSD-2-Clause or LGPL-2.1-or-later per file). `MANIFEST.tsv` lists every file with its "
-                "upstream path and sha256; files under `generated/` were produced by the WebKit build from upstream inputs; files under "
-                "`config/` are Margen-maintained configuration. Regenerate with `scripts/extract-native.py` (do not edit by hand).\n")
+        f.write(
+            "# Vendored sources and their provenance\n\n"
+            "Files under `Source/` are copies of files from Margen's engine tree (`webkit/` in the Margen repository), which starts as WebKitGTK 2.54.3 "
+            "(tag `%(tag)s`) and carries Margen's cut-up changes. **They are not all pristine WebKit.** Of the %(total)d files under `Source/`, "
+            "%(identical)d are byte-identical to the tag at the same path. The other %(different)d differ, and each is listed in `MODIFIED.tsv`: "
+            "**%(modified)d are modified** in place (changed content at the same path); %(moved)d were moved from another path of the tag with their content "
+            "unchanged (the relocations of the css model, style layer and value headers into their layer directories); %(moved-modified)d were moved and "
+            "modified; %(added)d are new files without a counterpart in the tag (the interfaces and splits that remove the css model's couplings, for "
+            "example `CSSOMWrapperHandle.h`, `CSSResourceSlot.h`, `StyleSheetContentsClient.h`).\n\n"
+            "`MODIFIED.tsv` has, for each of those files, its path, status (`modified`, `moved`, `moved-modified`, `added`), the path "
+            "and sha256 it has in the tag, its sha256 here, and why it differs, as the first commits (short sha and subject) that touched it since the tag. "
+            "A file that is not listed there is identical to the tag. Original copyright and licence headers are kept (BSD-2-Clause or "
+            "LGPL-2.1-or-later per file).\n\n"
+            "`MANIFEST.tsv` lists every vendored file with its upstream path and the sha256 of the copy; it authenticates this snapshot of the engine tree, "
+            "not the tag. Files under `generated/` were produced by the build of that tree from its inputs; files under `config/` are Margen-maintained "
+            "configuration. The snapshot is taken from the engine tree of the commit that regenerates it: regenerate with `scripts/vendor-crates.sh` after "
+            "changing a vendored file, never by hand.\n" % dict(tag=PRISTINE_TAG, total=total_source, different=total_source - counts['identical'], **{k: v for k, v in counts.items()}))
     # sources list (relative to the crate) for build.rs
     with open(os.path.join(a.dest, 'native', 'sources.txt'), 'w') as f:
         for src in sorted(sources):

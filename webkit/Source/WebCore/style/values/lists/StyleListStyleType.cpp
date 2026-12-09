@@ -31,7 +31,6 @@
 #include "CSSPropertyParserConsumer+CounterStyles.h"
 #include "CSSStringValue.h"
 #include "CSSValueKeywords.h"
-#include "StyleBuilderChecking.h"
 
 namespace WebCore {
 namespace Style {
@@ -102,34 +101,6 @@ bool ListStyleType::isDisc() const
 bool ListStyleType::isSquare() const
 {
     return m_type == Type::CounterStyle && m_identifier == nameString(CSSValueSquare);
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<ListStyleType>::operator()(BuilderState& state, const CSSValue& value) -> ListStyleType
-{
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (auto valueID = keywordValue->valueID(); valueID) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            return CounterStyle { CustomIdent { nameStringForSerialization(valueID) } };
-        }
-    }
-
-    if (RefPtr stringValue = dynamicDowncast<CSSStringValue>(value))
-        return toStyleFromCSSValue<String>(state, *stringValue);
-
-    return CounterStyle { toStyleFromCSSValue<CustomIdent>(state, value) };
-}
-
-auto CSSValueCreation<ListStyleType>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const ListStyleType& value) -> Ref<CSSValue>
-{
-    return WTF::switchOn(value,
-        [&](const CSS::Keyword::None& none) { return Style::createCSSValue(pool, style, none); },
-        [&](const CounterStyle& counterStyle) { return Style::createCSSValue(pool, style, counterStyle); },
-        [&](const String& string) { return Style::createCSSValue(pool, style, string); }
-    );
 }
 
 } // namespace Style

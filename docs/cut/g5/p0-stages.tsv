@@ -340,8 +340,8 @@ h	rendering/PaintFrequencyTracker.h	mixed	.*	P0 inventory; not a completed sourc
 G6	rendering/PaintInfo.h	paint	.*	exclusive owner
 G6	rendering/PaintInfoInlines.h	paint	.*	exclusive owner
 G6	rendering/PaintPhase.h	paint	.*	exclusive owner
-e	rendering/PathOperation.cpp	mixed	.*	P0 inventory; not a completed source cut
-e	rendering/PathOperation.h	mixed	.*	P0 inventory; not a completed source cut
+e	style/values/shapes/PathOperation.cpp	mixed	.*	P0 inventory; not a completed source cut
+e	style/values/shapes/PathOperation.h	mixed	.*	P0 inventory; not a completed source cut
 G4-P7	rendering/PlatformRenderTheme.h	compose	.*	exclusive owner
 d	rendering/PointerEventsHitRules.cpp	mixed	.*	P0 inventory; not a completed source cut
 d	rendering/PointerEventsHitRules.h	mixed	.*	P0 inventory; not a completed source cut
@@ -551,7 +551,7 @@ G6	rendering/TextPaintStyle.h	paint	.*	exclusive owner
 G6	rendering/TextPainter.cpp	paint	.*	exclusive owner
 G6	rendering/TextPainter.h	paint	.*	exclusive owner
 d	rendering/TransformOperationData.cpp	mixed	.*	P0 inventory; not a completed source cut
-d	rendering/TransformOperationData.h	mixed	.*	P0 inventory; not a completed source cut
+d	style/values/motion/TransformOperationData.h	mixed	.*	P0 inventory; not a completed source cut
 G6	rendering/TransformPaintScope.h	paint	.*	exclusive owner
 d	rendering/VisibleRectContext.h	mixed	.*	P0 inventory; not a completed source cut
 G4-P7	rendering/adwaita/RenderThemeAdwaita.cpp	compose	.*	exclusive owner

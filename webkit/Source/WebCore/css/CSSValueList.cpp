@@ -22,7 +22,6 @@
 #include "CSSValueList.h"
 
 #include "CSSKeywordValueInlines.h"
-#include "DeprecatedCSSOMValueList.h"
 #include <wtf/Hasher.h>
 #include <wtf/text/StringBuilder.h>
 
@@ -234,10 +233,6 @@ String CSSValueList::customCSSText(const CSS::SerializationContext& context) con
     return serializeItems(context);
 }
 
-Ref<DeprecatedCSSOMValue> CSSValueList::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return DeprecatedCSSOMValueList::create(*this, owner);
-}
 
 bool CSSValueContainingVector::itemsEqual(const CSSValueContainingVector& other) const
 {
@@ -272,7 +267,7 @@ bool CSSValueContainingVector::addDerivedHash(Hasher& hasher) const
     return true;
 }
 
-bool CSSValueContainingVector::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool CSSValueContainingVector::customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     for (Ref value : *this) {
         if (value->traverseSubresources(handler))

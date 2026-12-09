@@ -28,51 +28,12 @@
 
 #include "CSSCursorImageValue.h"
 #include "CSSValueList.h"
-#include "StyleBuilderChecking.h"
 #include "StyleCursorImage.h"
-#include "StyleImageCreation.h"
 #include "StyleInvalidImage.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<Cursor>::operator()(BuilderState& state, const CSSValue& value) -> Cursor
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value))
-        return toStyleFromCSSValue<CursorType>(state, *keywordValue);
-
-    auto list = requiredListDowncast<CSSValueList, CSSValue, 2>(state, value);
-    if (!list)
-        return CSS::Keyword::Auto { };
-
-    auto images = CursorImageList::createWithSizeFromGenerator(list->size() - 1, [&](auto index) {
-        Ref item = list->item(index);
-        RefPtr image = requiredDowncast<CSSCursorImageValue>(state, item);
-        if (!image)
-            return CursorImageAndHotSpot { InvalidImage::create(), std::nullopt };
-
-        auto styleImage = createStyleImage(*image, state);
-        if (!styleImage) {
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CursorImageAndHotSpot { InvalidImage::create(), std::nullopt };
-        }
-
-        auto hotSpot = styleImage->hotSpot();
-        return CursorImageAndHotSpot { styleImage.releaseNonNull(), WTF::move(hotSpot) };
-    });
-
-    return { WTF::move(images), toStyleFromCSSValue<CursorType>(state, list->item(list->size() - 1)) };
-}
-
-Ref<CSSValue> CSSValueCreation<CursorImageAndHotSpot>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const CursorImageAndHotSpot& value)
-{
-    Ref image = value.image;
-    return image->computedStyleValue(style);
-}
 
 // MARK: - Serialization
 

@@ -29,7 +29,6 @@
 #include "CSSFontFamilyNameValue.h"
 #include "CSSMarkup.h"
 #include "CSSValuePool.h"
-#include "DeprecatedCSSOMPrimitiveValue.h"
 #include <wtf/Hasher.h>
 #include <wtf/text/TextStream.h>
 
@@ -50,10 +49,6 @@ Ref<CSSValue> CSSValueCreation<FontFamilyName>::operator()(CSSValuePool& pool, c
     return pool.createFontFamilyNameValue(value.value);
 }
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<FontFamilyName>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const FontFamilyName& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(value, owner);
-}
 
 // MARK: - Logging
 

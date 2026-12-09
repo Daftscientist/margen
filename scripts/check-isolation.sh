@@ -45,5 +45,5 @@ for b in $bins; do
   [ "$hits" -eq 0 ] || fail=1
 done
 echo "== WebCore classes linked:"
-for b in $bins; do nm -C --defined-only "$b" 2>/dev/null | grep -o -E 'WebCore::[A-Za-z_]+' || true; done | sort | uniq -c | sort -rn | head -15
+for b in $bins; do nm -C --defined-only "$b" 2>/dev/null | grep -o -E 'WebCore::[A-Za-z_]+' || true; done | sort | uniq -c | sort -rn | sed -n 1,15p
 if [ "$fail" -eq 0 ]; then echo "ISOLATION OK ($crate)"; else echo "ISOLATION FAILED ($crate): forbidden engine symbols linked"; exit 1; fi

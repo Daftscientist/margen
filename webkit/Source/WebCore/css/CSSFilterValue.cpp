@@ -26,10 +26,8 @@
 #include "CSSFilterValue.h"
 
 #include "CSSPrimitiveNumericTypes+CSSValueVisitation.h"
-#include "CSSPrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 
 namespace WebCore {
 
@@ -59,9 +57,5 @@ IterationStatus CSSFilterValue::customVisitChildren(NOESCAPE const Function<Iter
     return CSS::visitCSSValueChildren(func, m_filter);
 }
 
-Ref<DeprecatedCSSOMValue> CSSFilterValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_filter);
-}
 
 } // namespace WebCore

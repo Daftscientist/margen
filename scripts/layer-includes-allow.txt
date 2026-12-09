@@ -18,6 +18,10 @@ loader/cache/ResourceLoadInfo.h
 loader/cache/SubresourceIntegrity.h
 loader/cache/ResourceRequester.h
 loader/cache/FontLoadRequest.h
+loader/cache/ResourceLoadDriver.h
+loader/cache/ResourceLoadHandle.h
+loader/cache/RequestOrigin.h
+loader/cache/SVGImageCacheHandle.h
 loader/cache/CachedCSSStyleSheet*.h
 loader/cache/CachedSVGDocument*.h
 loader/cache/CachedXSLStyleSheet*.h

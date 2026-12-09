@@ -39,7 +39,6 @@
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 #include "CSSRelativeAlphaColor.h"
 #include "CSSRelativeColor.h"
-#include "DeprecatedCSSOMPrimitiveValue.h"
 #include "StyleColorResolutionState.h"
 
 namespace WebCore {
@@ -406,10 +405,6 @@ IterationStatus CSSValueChildrenVisitor<Color>::operator()(NOESCAPE const Functi
     return WTF::switchOn(value, [&](const auto& color) { return visitCSSValueChildren(func, color); });
 }
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<Color>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const Color& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(value, owner);
-}
 
 } // namespace CSS
 } // namespace WebCore

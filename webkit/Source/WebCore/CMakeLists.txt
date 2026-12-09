@@ -303,7 +303,7 @@ set(WebCore_NON_SVG_IDL_FILES
     animation/CSSAnimationEvent.idl
     animation/CSSTransition.idl
     animation/CSSTransitionEvent.idl
-    animation/CompositeOperation.idl
+    platform/animation/CompositeOperation.idl
     animation/CompositeOperationOrAuto.idl
     animation/ComputedEffectTiming.idl
     animation/CustomAnimationOptions.idl
@@ -312,13 +312,13 @@ set(WebCore_NON_SVG_IDL_FILES
     animation/EffectTiming.idl
     animation/FillMode.idl
     animation/GetAnimationsOptions.idl
-    animation/IterationCompositeOperation.idl
+    platform/animation/IterationCompositeOperation.idl
     animation/KeyframeAnimationOptions.idl
     animation/KeyframeEffect.idl
     animation/KeyframeEffectOptions.idl
     animation/OptionalEffectTiming.idl
     animation/PlaybackDirection.idl
-    animation/ScrollAxis.idl
+    platform/animation/ScrollAxis.idl
     animation/ScrollTimeline.idl
     animation/ScrollTimelineOptions.idl
     animation/TimelineRangeOffset.idl

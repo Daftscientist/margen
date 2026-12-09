@@ -32,6 +32,7 @@
 #include "CachedResourceRequest.h"
 #include "CachedResourceRequestInitiatorTypes.h"
 #include "CachedSVGDocument.h"
+#include "CachePolicy.h"
 
 namespace WebCore {
 
@@ -49,6 +50,26 @@ CachedSVGDocumentReference::~CachedSVGDocumentReference()
 {
     if (RefPtr document = m_document)
         document->removeClient(*this);
+}
+
+URL CachedSVGDocumentReference::url() const
+{
+    return m_document ? m_document->url() : URL();
+}
+
+bool CachedSVGDocumentReference::isLoading() const
+{
+    return m_document && m_document->isLoading();
+}
+
+bool CachedSVGDocumentReference::loadFailedOrCanceled() const
+{
+    return m_document && m_document->loadFailedOrCanceled();
+}
+
+bool CachedSVGDocumentReference::needsRevalidation(CachePolicy policy) const
+{
+    return m_document && m_document->makeRevalidationDecision(policy) != CachedResource::RevalidationDecision::No;
 }
 
 void CachedSVGDocumentReference::load(ResourceRequester& loader, const ResourceLoaderOptions& options)

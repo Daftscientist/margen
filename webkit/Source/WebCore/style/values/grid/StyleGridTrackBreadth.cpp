@@ -30,9 +30,8 @@
 #include "CSSGridTrackBreadth.h"
 #include "CSSPrimitiveValue.h"
 #include "StylePrimitiveNumericOrKeyword+Blending.h"
-#include "StylePrimitiveNumericOrKeyword+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
+#include "StylePrimitiveNumericTypes+Conversions.h"
 
 namespace WebCore {
 namespace Style {
@@ -60,39 +59,6 @@ auto ToCSS<GridTrackBreadth>::operator()(const GridTrackBreadth& value, const St
     );
 }
 
-auto ToStyle<CSS::GridTrackBreadth>::operator()(const CSS::GridTrackBreadth& value, const BuilderState& state) -> GridTrackBreadth
-{
-    return WTF::switchOn(value,
-        [&](const CSS::LengthPercentage<CSS::Nonnegative>& lengthPercentage) -> GridTrackBreadth {
-            return GridTrackBreadthLength { toStyle(lengthPercentage, state) };
-        },
-        [&](const CSS::Flex<CSS::Nonnegative>& flex) -> GridTrackBreadth {
-            return toStyle(flex, state);
-        },
-        [&](const CSS::Keyword::MinContent& keyword) -> GridTrackBreadth {
-            return keyword;
-        },
-        [&](const CSS::Keyword::MaxContent& keyword) -> GridTrackBreadth {
-            return keyword;
-        },
-        [&](const CSS::Keyword::Auto& keyword) -> GridTrackBreadth {
-            return keyword;
-        }
-    );
-}
-
-auto CSSValueConversion<GridTrackBreadth>::operator()(BuilderState& state, const CSSPrimitiveValue& primitiveValue) -> GridTrackBreadth
-{
-    if (primitiveValue.isFlex())
-        return toStyleFromCSSValue<Flex<CSS::Nonnegative>>(state, primitiveValue);
-    return toStyleFromCSSValue<GridTrackBreadthLength>(state, primitiveValue);
-}
-
-auto CSSValueConversion<GridTrackBreadth>::operator()(BuilderState& state, const CSSKeywordValue& keywordValue) -> GridTrackBreadth
-{
-    return toStyleFromCSSValue<GridTrackBreadthLength>(state, keywordValue);
-}
-
 // MARK: - Blending
 
 auto Blending<GridTrackBreadth>::blend(const GridTrackBreadth& from, const GridTrackBreadth& to, const BlendingContext& context) -> GridTrackBreadth
@@ -104,6 +70,5 @@ auto Blending<GridTrackBreadth>::blend(const GridTrackBreadth& from, const GridT
         return Style::blend(from.flex(), to.flex(), context);
     return Style::blend(from.length(), to.length(), context);
 }
-
 } // namespace Style
 } // namespace WebCore

@@ -27,7 +27,6 @@
 #include <WebCore/StylePrimitiveNumeric.h>
 #include <WebCore/StyleSingleAnimationRangeName.h>
 #include <WebCore/StyleValueTypes.h>
-#include <WebCore/TimelineRangeValue.h>
 
 namespace WebCore {
 namespace Style {
@@ -156,14 +155,10 @@ auto SingleAnimationRangeEdge<type>::defaultOffset() -> Offset
 
 struct SingleAnimationRangeStart : SingleAnimationRangeEdge<SingleAnimationRangeType::Start> {
     using Base::Base;
-
-    TimelineRangeValue toTimelineRangeValue(ZoomFactor) const;
 };
 
 struct SingleAnimationRangeEnd : SingleAnimationRangeEdge<SingleAnimationRangeType::End> {
     using Base::Base;
-
-    TimelineRangeValue toTimelineRangeValue(ZoomFactor) const;
 };
 
 struct SingleAnimationRange {

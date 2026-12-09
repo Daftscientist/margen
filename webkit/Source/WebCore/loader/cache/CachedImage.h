@@ -23,10 +23,13 @@
 #pragma once
 
 #include <WebCore/CachedResource.h>
+#include <WebCore/ImageSizeType.h>
 #include <WebCore/Image.h>
 #include <WebCore/ImageObserver.h>
 #include <WebCore/IntRect.h>
 #include <WebCore/LayoutSize.h>
+#include <WebCore/ResourceLoadDriver.h>
+#include <WebCore/SVGImageCacheHandle.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
 
@@ -41,7 +44,6 @@ class FloatSize;
 class MemoryCache;
 class RenderElement;
 class RenderObject;
-class SecurityOrigin;
 
 class CachedImage final : public CachedResource {
     friend class MemoryCache;
@@ -74,10 +76,9 @@ public:
     void updateBuffer(const FragmentedSharedBuffer&) override;
     void finishLoading(const FragmentedSharedBuffer*, const NetworkLoadMetrics&) override;
 
-    enum SizeType {
-        UsedSize,
-        IntrinsicSize
-    };
+    using SizeType = ImageSizeType;
+    static constexpr SizeType UsedSize = ImageSizeType::UsedSize;
+    static constexpr SizeType IntrinsicSize = ImageSizeType::IntrinsicSize;
     WEBCORE_EXPORT FloatSize imageSizeForRenderer(const RenderElement*) const;
     // This method takes a zoom multiplier that can be used to increase the natural size of the image by the zoom.
     LayoutSize imageSizeForRenderer(const RenderElement*, float multiplier, SizeType = UsedSize, float density = 1.0f) const;
@@ -88,9 +89,9 @@ public:
 
     bool isManuallyCached() const { return m_isManuallyCached; }
     RevalidationDecision makeRevalidationDecision(CachePolicy) const override;
-    void load(CachedResourceLoader&) override;
+    void load(ResourceLoadDriver&) override;
 
-    bool NODELETE isOriginClean(SecurityOrigin*);
+    bool NODELETE isOriginClean(RequestOrigin*);
 
     bool NODELETE isClientWaitingForAsyncDecoding(const CachedImageClient&) const;
     void addClientWaitingForAsyncDecoding(CachedImageClient&);
@@ -101,7 +102,7 @@ public:
     void setForceUpdateImageDataEnabledForTesting(bool enabled) { m_forceUpdateImageDataEnabledForTesting =  enabled; }
 
     bool stillNeedsLoad() const override { return !errorOccurred() && status() == Unknown && !isLoading(); }
-    bool canSkipRevalidation(const CachedResourceLoader&, const CachedResourceRequest&) const;
+    bool canSkipRevalidation(const ResourceLoadDriver&, const CachedResourceRequest&) const;
 
     bool isVisibleInViewport(const Document&) const;
     bool allowsAnimation(const Image&) const;
@@ -198,11 +199,11 @@ private:
 
     RefPtr<CachedImageObserver> m_imageObserver;
     RefPtr<Image> m_image;
-    std::unique_ptr<SVGImageCache> m_svgImageCache;
+    std::unique_ptr<SVGImageCacheHandle> m_svgImageCache;
 
     MonotonicTime m_lastUpdateImageDataTime;
 
-    WeakPtr<Document, WeakPtrImplWithEventTargetData> m_skippingRevalidationDocument;
+    RefPtr<ResourceLoadScope> m_skippingRevalidationScope;
     RefPtr<const Settings> m_settings;
 
     static constexpr unsigned maxUpdateImageDataCount = 4;
