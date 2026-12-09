@@ -565,6 +565,10 @@ Lead decision (2026-12-02, PR #30 review finding 2; later reassigned to **G2 R**
 | `loader/cache/ResourceLoadInfo.h` | allow-data | crate `resload` | G2 R | Z1 row; moved here from `loader/` by G2 R step 5. |
 | `loader/cache/SubresourceIntegrity.h` | allow-model | crate `resload` | G2 R | Z1 row; integrity matching over `CachedResource`, moved here from `loader/` by G2 R step 5. |
 | `loader/cache/ResourceRequester.h` | allow-model | crate `resload` | G2 R | Abstract resource-request interface (G1 P0 service interface, all signatures are loader types), moved here from `css/` by G2 R step 5; implemented by the runtime, held by the DOM and style layers above resload. |
+| `loader/cache/ResourceLoadDriver.h` | allow-model | crate `resload` | G2 L | Abstract load driver (frame, back/forward-cache and security-state checks, cache policy, extra request fields, loader strategy, image-load decision, document scope token, settings) that `CachedResource::load` and `CachedImage` call; implemented by `CachedResourceLoader` (a forbidden runtime class that no lower layer includes). Reached through `CachedResource.h` and `CachedImage.h`. |
+| `loader/cache/ResourceLoadHandle.h` | allow-model | crate `resload` | G2 L | Abstract handle of the loader that serves a resource (`CachedResource::m_loader`); implemented by `SubresourceLoader`. Included by `CachedResource.h`. |
+| `loader/cache/RequestOrigin.h` | allow-model | crate `resload` | G2 L | Abstract request origin (`CachedResource::origin()`, `CachedResourceRequest`); `SecurityOrigin` implements it, `dom/SecurityOrigin.h` includes it. Included by `CachedResource.h`. |
+| `loader/cache/SVGImageCacheHandle.h` | allow-model | crate `resload` | G2 L | Abstract per-client SVG image cache that `CachedImage` owns; `SVGImageCache` implements it and the page runtime registers its factory. Included by `CachedImage.h`. |
 
 Rows of the loader section: G2 R moves the `loader/` entries (steps 1 and 5, decision O2), so they carry owner "G2 R". The Z1 section's five resload headers (the last five rows) also have their Z1 decision rows in the Decisions tables above.
 
