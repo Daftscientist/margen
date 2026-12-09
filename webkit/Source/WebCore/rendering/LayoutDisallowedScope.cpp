@@ -28,10 +28,8 @@
 
 namespace WebCore {
 
-#if ASSERT_ENABLED
-
-LayoutDisallowedScope* LayoutDisallowedScope::s_currentAssertion = nullptr;
-
-#endif
+// The assertion-enabled state of LayoutDisallowedScope (s_currentAssertion) is an inline static member of the class in
+// dom/LayoutDisallowedScopeValues.h, so that dom and html code that opens the scope needs nothing from rendering/ to link
+// (G3 Z, PR #56 review M3). This translation unit defines nothing; it stays listed for the G5 ownership manifests.
 
 }

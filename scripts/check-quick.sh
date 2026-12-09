@@ -34,6 +34,9 @@ echo "== G1 include gate (fail-closed self-test, then the tree)"
 python3 -I scripts/check-layer-includes.py --self-test
 python3 -I scripts/check-layer-includes.py --build "${BUILD_DIR:-build/htmlcss}" | tail -1
 
+echo "== assertion-enabled LayoutDisallowedScope state (lower layer only)"
+scripts/check-assertion-state.sh
+
 echo "== quick reftests"
 RUN="build/reftests/runs/quick-check-quick"
 rm -rf "$RUN"

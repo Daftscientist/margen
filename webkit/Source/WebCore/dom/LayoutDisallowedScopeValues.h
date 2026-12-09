@@ -24,7 +24,8 @@
  */
 
 // G3 Z: the class moved here from rendering/LayoutDisallowedScope.h (which includes this header) so that dom and html may
-// open the scope. Only the debug-build static member is defined in rendering/LayoutDisallowedScope.cpp.
+// open the scope. The assertion-enabled build's state is an inline static member defined here, so a domtree or markdom
+// consumer links without any object of rendering/ (PR #56 review M3).
 #pragma once
 
 namespace WebCore {
@@ -52,7 +53,7 @@ public:
 
 private:
     LayoutDisallowedScope* m_previousAssertion;
-    static LayoutDisallowedScope* s_currentAssertion;
+    static inline LayoutDisallowedScope* s_currentAssertion { nullptr };
 #endif // ASSERT_ENABLED
 };
 
