@@ -510,7 +510,7 @@ static void checkFrameViewStages(Margen::Engine& engine)
 struct FakeBoxLog {
     unsigned layout { 0 }, width { 0 }, height { 0 }, available { 0 }, point { 0 }, overflow { 0 }, contributions { 0 };
     unsigned firstPage { 0 }, floats { 0 }, outOfFlow { 0 }, styleNotifications { 0 }, stretch { 0 };
-    unsigned decorations { 0 }, masks { 0 }, images { 0 }, opacity { 0 }, compositor { 0 }, clipHits { 0 };
+    unsigned decorations { 0 }, masks { 0 }, maskClipRects { 0 }, images { 0 }, opacity { 0 }, compositor { 0 }, clipHits { 0 };
     unsigned layoutDetaches { 0 }, paintDetaches { 0 };
 };
 class FakeBoxLayout final : public RenderBoxLayoutClient, public RefCounted<FakeBoxLayout> {
@@ -549,6 +549,7 @@ public:
     void paintBoxDecorations(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.decorations; }
     void paintMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.masks; }
     void paintClippingMask(RenderBox&, PaintInfo&, const LayoutPoint&) final { ++m_log.masks; }
+    LayoutRect maskClipRect(RenderBox&, const LayoutPoint&) final { ++m_log.maskClipRects; return LayoutRect(LayoutUnit(3), LayoutUnit(4), LayoutUnit(5), LayoutUnit(6)); }
     void imageChanged(RenderBox&, WrappedImagePtr, const IntRect*) final { ++m_log.images; }
     bool backgroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&) final { ++m_log.opacity; return true; }
     bool foregroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&, unsigned) final { ++m_log.opacity; return true; }
@@ -565,7 +566,7 @@ static void checkRenderBoxStages(Margen::Engine& engine)
     auto page = engine.createPage("g5-b1", 320, 240); CHECK(page);
     CHECK(page->loadHTML("<!doctype html><style>body{margin:0} #a{width:50px;height:20px;background:#00f} #t{width:30px;height:10px} #fl{float:left;width:20px;height:20px;background:#0f0}"
         " #abs{position:absolute;left:10px;top:5px;width:30px;height:10px} #r{position:relative;width:100px;height:40px}</style>"
-        "<svg width=0 height=0><clipPath id=c><rect width=20 height=10></rect></clipPath></svg><div id=cp style=\"width:50px;height:30px;clip-path:url(#c)\">clip</div><div id=fx style=\"display:flex;width:200px;height:100px\"><div id=fi style=\"aspect-ratio:1/1;width:20px\"></div></div><div id=a>alpha</div><div id=t>transparent</div><div id=r><div id=fl></div><div id=abs></div></div>", url));
+        "<svg width=0 height=0><clipPath id=c><rect width=20 height=10></rect></clipPath></svg><div id=cp style=\"width:50px;height:30px;clip-path:url(#c)\">clip</div><div id=fx style=\"display:flex;width:200px;height:100px\"><div id=fi style=\"aspect-ratio:1/1;width:20px\"></div></div><div id=mk style=\"width:40px;height:20px;background:#f00;mask-image:linear-gradient(#000,#fff)\"></div><div id=a>alpha</div><div id=t>transparent</div><div id=r><div id=fl></div><div id=abs></div></div>", url));
     page->layout();
     auto document = documentWithURL(url); CHECK(document);
 
@@ -606,6 +607,11 @@ static void checkRenderBoxStages(Margen::Engine& engine)
         Margen::Bitmap bitmap;
         CHECK(page->paint(bitmap));
         CHECK(renderBoxPaintCounters().decorations > paintBefore.decorations);
+        // The mask area is a paint-family operation that RenderLayer reaches through the lower forwarding entry.
+        auto* mk = viewBoxRenderer(*document, "mk");
+        auto maskClipBefore = renderBoxPaintCounters().maskClipRects;
+        CHECK(mk->maskClipRect(LayoutPoint()) == LayoutRect(0, 0, 40, 20));
+        CHECK(renderBoxPaintCounters().maskClipRects == maskClipBefore + 1);
         auto opacityBefore = renderBoxPaintCounters().opacityQueries;
         CHECK(a->backgroundIsKnownToBeOpaqueInRect(a->borderBoxRect()) == true); // Opaque blue background.
         auto* t = viewBoxRenderer(*document, "t");
@@ -670,6 +676,8 @@ static void checkRenderBoxStages(Margen::Engine& engine)
             CHECK(log.floats == 2);
             CHECK(box->RenderBox::backgroundIsKnownToBeOpaqueInRect(box->borderBoxRect()) == true); // The real answer is false: this box has no background.
             CHECK(log.opacity == 1);
+            CHECK(box->maskClipRect(LayoutPoint()) == LayoutRect(3, 4, 5, 6)); // The real answer is the empty rect: this box has no mask.
+            CHECK(log.maskClipRects == 1);
             box->RenderBox::imageChanged(nullptr, nullptr);
             CHECK(log.images == 1);
             CHECK(fi->shouldInvalidateContentWidths() == false); // The real answer is true: the fake layout client answers.
@@ -711,6 +719,7 @@ static void checkRenderBoxStages(Margen::Engine& engine)
         CHECK(log.height == 1 && log.outOfFlow == 1); // The fake never hears of it again.
         CHECK(!box->RenderBox::backgroundIsKnownToBeOpaqueInRect(box->borderBoxRect()));
         CHECK(log.opacity == 1);
+        CHECK(box->maskClipRect(LayoutPoint()).isEmpty() && log.maskClipRects == 1); // The integrated paint family answers again.
         CHECK(fi->shouldInvalidateContentWidths() == true); // The integrated layout family answers again.
         CHECK(log.stretch == 1);
         LayoutPoint rootOffsetAfter { };

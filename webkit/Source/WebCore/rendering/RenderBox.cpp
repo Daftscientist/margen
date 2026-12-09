@@ -278,6 +278,12 @@ void RenderBox::paintClippingMask(PaintInfo& paintInfo, const LayoutPoint& paint
     boxPaintClient().paintClippingMask(*this, paintInfo, paintOffset);
 }
 
+// RenderLayer::localBoundingBox asks for the mask area as part of the layer geometry; the fill-layer geometry behind it is the paint family's.
+LayoutRect RenderBox::maskClipRect(const LayoutPoint& paintOffset)
+{
+    return boxPaintClient().maskClipRect(*this, paintOffset);
+}
+
 // An image notification repaints (and dirties shape-outside); without a paint service there is no painted output to invalidate.
 void RenderBox::imageChanged(WrappedImagePtr image, const IntRect* rect)
 {

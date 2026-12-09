@@ -470,7 +470,7 @@ public:
     virtual LayoutRect controlClipRect(const LayoutPoint&) const { return LayoutRect(); }
     bool pushContentsClip(PaintInfo&, const LayoutPoint& accumulatedOffset);
     void popContentsClip(PaintInfo&, PaintPhase originalPhase, const LayoutPoint& accumulatedOffset);
-    LayoutRect maskClipRect(const LayoutPoint& paintOffset);
+    LayoutRect maskClipRect(const LayoutPoint& paintOffset); // Forwards to the paint family; RenderLayer calls it for its bounds.
 
     ControlPart* ensureControlPart();
     ControlPart* ensureControlPartForRenderer();
@@ -756,6 +756,7 @@ private:
     void paintBoxDecorationsImplementation(PaintInfo&, const LayoutPoint&);
     void paintMaskImplementation(PaintInfo&, const LayoutPoint&);
     void paintClippingMaskImplementation(PaintInfo&, const LayoutPoint&);
+    LayoutRect maskClipRectImplementation(const LayoutPoint& paintOffset);
     void imageChangedImplementation(WrappedImagePtr, const IntRect*);
     bool backgroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect&) const;
     bool foregroundIsKnownToBeOpaqueInRectImplementation(const LayoutRect& localRect, unsigned maxDepthToTest) const;

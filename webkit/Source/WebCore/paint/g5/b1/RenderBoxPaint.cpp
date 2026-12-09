@@ -454,7 +454,7 @@ void RenderBox::paintMaskImages(const PaintInfo& paintInfo, const LayoutRect& pa
         paintInfo.context().endTransparencyLayer();
 }
 
-LayoutRect RenderBox::maskClipRect(const LayoutPoint& paintOffset)
+LayoutRect RenderBox::maskClipRectImplementation(const LayoutPoint& paintOffset)
 {
     auto& maskBorder = style().maskBorder();
     if (!maskBorder.source().isNone()) {
@@ -693,6 +693,11 @@ public:
     {
         ++paintCounters().masks;
         renderer.paintClippingMaskImplementation(paintInfo, paintOffset);
+    }
+    LayoutRect maskClipRect(RenderBox& renderer, const LayoutPoint& paintOffset) final
+    {
+        ++paintCounters().maskClipRects;
+        return renderer.maskClipRectImplementation(paintOffset);
     }
     void imageChanged(RenderBox& renderer, WrappedImagePtr image, const IntRect* rect) final
     {

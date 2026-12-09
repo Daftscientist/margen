@@ -67,6 +67,9 @@ public:
     virtual void paintBoxDecorations(RenderBox&, PaintInfo&, const LayoutPoint&) = 0;
     virtual void paintMask(RenderBox&, PaintInfo&, const LayoutPoint&) = 0;
     virtual void paintClippingMask(RenderBox&, PaintInfo&, const LayoutPoint&) = 0;
+    // The area a mask covers. RenderLayer::localBoundingBox asks for it (bounds, overlap and repaint), so it is a
+    // paint-family operation behind a lower forwarding entry rather than a direct reach into the paint stage.
+    virtual LayoutRect maskClipRect(RenderBox&, const LayoutPoint& paintOffset) = 0;
     virtual void imageChanged(RenderBox&, WrappedImagePtr, const IntRect*) = 0;
     virtual bool backgroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&) = 0;
     virtual bool foregroundIsKnownToBeOpaqueInRect(const RenderBox&, const LayoutRect&, unsigned maxDepthToTest) = 0;
@@ -95,6 +98,7 @@ struct RenderBoxLayoutCounters {
 struct RenderBoxPaintCounters {
     unsigned decorations { 0 };
     unsigned masks { 0 };
+    unsigned maskClipRects { 0 };
     unsigned imageChanges { 0 };
     unsigned opacityQueries { 0 };
     unsigned compositorNotifications { 0 };
