@@ -1,0 +1,17 @@
+Sources.txt (alphabetical layout and paint blocks, never tail):
+layout/algorithms/g5/a2/RenderElementLayout.cpp @no-unify
+paint/g5/a2/RenderElementPaint.cpp @no-unify
+paint/g5/a2/RenderElementStyle.cpp @no-unify
+
+Headers.cmake (rendering/stage, after the a1 entries):
+    rendering/stage/a2/RenderElementStageClients.h
+    rendering/stage/a2/RenderElementStageState.h
+
+Source/Margen/CMakeLists.txt (margen_COMMON_SOURCES, after the A1 registrar):
+    ../WebCore/paint/g5/a2/RenderElementStageRegistration.cpp
+
+No Engine.cpp registration. The upper registrar is compiled directly into the
+Margen tools, so registration survives static archive dead stripping. The stage
+implementations compile separately (@no-unify), avoiding cross-stage unified
+bundles. No new include search paths: the stage headers are reached as
+<WebCore/...> through Headers.cmake.

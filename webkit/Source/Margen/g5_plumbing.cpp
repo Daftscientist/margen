@@ -5,6 +5,7 @@
 #include <WebCore/ContainerNodeInlines.h>
 #include <WebCore/Document.h>
 #include <WebCore/Element.h>
+#include "../WebCore/style/PseudoElementRequest.h"
 #include <WebCore/HTMLNames.h>
 #include "../WebCore/rendering/updating/RenderTreeBuilder.h"
 #include <WebCore/FrameViewStageClients.h>
@@ -13,6 +14,7 @@
 #include <WebCore/LocalFrameViewBase.h>
 #include <WebCore/LocalFrameInlines.h>
 #include <WebCore/Page.h>
+#include <WebCore/RenderElementStageClients.h>
 #include <WebCore/RenderLayoutClient.h>
 #include "../WebCore/rendering/stage/a1/RenderObjectStageClients.h"
 #include "LayoutBox.h"
@@ -201,6 +203,188 @@ static void checkLayoutAttachmentTeardown(Margen::Engine& engine)
     auto done = renderObjectLayoutAttachmentCounters();
     CHECK(done.detached == done.destroyed);
     CHECK(liveAttachments() == baseline); // Every attachment of this page is gone.
+}
+
+// ---- G5 A2: the RenderElement / RenderLayerModelObject stage families --------------------------------
+// Fake clients record which operation reached them and answer with values the real
+// implementations never produce, so a lower entry that stops dispatching (or dispatches to a stale
+// handle) changes an observable result.
+struct FakeElementLog {
+    unsigned layoutChildren { 0 }, willChange { 0 }, didChange { 0 }, anchorRects { 0 };
+    unsigned repaintAfterLayout { 0 }, fixedRoot { 0 }, accelerated { 0 }, outlineAuto { 0 };
+    unsigned pseudo { 0 }, snapshots { 0 };
+    unsigned layoutDetaches { 0 }, paintDetaches { 0 }, styleDetaches { 0 };
+};
+class FakeElementLayout final : public RenderElementLayoutClient, public RefCounted<FakeElementLayout> {
+public:
+    explicit FakeElementLayout(FakeElementLog& log) : m_log(log) { }
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        ++m_log.layoutDetaches;
+        if (auto* element = dynamicDowncast<RenderElement>(renderer))
+            element->releaseStageHandles();
+    }
+    void layoutChildren(RenderElement&) final { ++m_log.layoutChildren; }
+    void layoutBoxStyleWillChange(RenderElement&, const Style::ComputedStyle&, Style::Difference) final { ++m_log.willChange; }
+    void layoutBoxStyleDidChange(RenderElement&) final { ++m_log.didChange; }
+    LayoutRect absoluteAnchorRect(const RenderElement&, bool*) final { ++m_log.anchorRects; return { LayoutUnit(1), LayoutUnit(2), LayoutUnit(3), LayoutUnit(4) }; }
+    MarginRect absoluteAnchorRectWithScrollMargin(const RenderElement&, bool*) final { ++m_log.anchorRects; return { { LayoutUnit(5), LayoutUnit(6), LayoutUnit(7), LayoutUnit(8) }, { LayoutUnit(1), LayoutUnit(2), LayoutUnit(3), LayoutUnit(4) } }; }
+#if ENABLE(TEXT_AUTOSIZING)
+    void adjustComputedFontSizesOnBlocks(RenderElement&, float, float) final { }
+    void resetTextAutosizing(RenderElement&) final { }
+#endif
+private:
+    FakeElementLog& m_log;
+};
+class FakeElementPaint final : public RenderElementPaintClient, public RefCounted<FakeElementPaint> {
+public:
+    explicit FakeElementPaint(FakeElementLog& log) : m_log(log) { }
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        ++m_log.paintDetaches;
+        if (auto* element = dynamicDowncast<RenderElement>(renderer))
+            element->releaseStageHandles();
+    }
+    void paintAsInlineBlock(RenderElement&, PaintInfo&, const LayoutPoint&) final { }
+    void paintOutline(RenderElement&, PaintInfo&, const LayoutRect&) final { }
+    void issueRepaintForOutlineAuto(RenderElement&, float) final { ++m_log.outlineAuto; }
+    bool repaintAfterLayoutIfNeeded(RenderElement&, SingleThreadWeakPtr<const RenderLayerModelObject>&&, RequiresFullRepaint, const RenderObject::RepaintRects&, const RenderObject::RepaintRects&) final { ++m_log.repaintAfterLayout; return true; }
+    bool supportsFixedRootBackgroundCompositing(const RenderElement&) final { ++m_log.fixedRoot; return true; }
+    bool startAnimation(RenderLayerModelObject&, double, const GraphicsLayerAnimation&, const BlendingKeyframes&) final { return false; }
+    void animationPaused(RenderLayerModelObject&, double, const BlendingKeyframes&) final { }
+    void animationFinished(RenderLayerModelObject&, const BlendingKeyframes&) final { }
+    void transformRelatedPropertyDidChange(RenderLayerModelObject&) final { }
+    void suspendAnimations(RenderLayerModelObject&, MonotonicTime) final { }
+    bool hasAcceleratedCompositing(const RenderLayerModelObject&) final { ++m_log.accelerated; return true; }
+    bool shouldPaintSVGRenderer(const RenderLayerModelObject&, const PaintInfo&, OptionSet<PaintPhase>) final { return false; }
+    void paintSVGClippingMask(const RenderLayerModelObject&, PaintInfo&, const FloatRect&) final { }
+    void paintSVGMask(const RenderLayerModelObject&, PaintInfo&, const LayoutPoint&) final { }
+    void paintSVGEventRegion(RenderLayerModelObject&, PaintInfo&, const LayoutPoint&) final { }
+private:
+    FakeElementLog& m_log;
+};
+class FakeElementStyle final : public RenderElementStyleClient, public RefCounted<FakeElementStyle> {
+public:
+    explicit FakeElementStyle(FakeElementLog& log) : m_log(log) { }
+    void ref() const final { RefCounted::ref(); }
+    void deref() const final { RefCounted::deref(); }
+    void willDetachRenderer(RenderObject& renderer) final
+    {
+        ++m_log.styleDetaches;
+        if (auto* element = dynamicDowncast<RenderElement>(renderer))
+            element->releaseStageHandles();
+    }
+    std::unique_ptr<Style::ComputedStyle> resolvePseudoElementStyle(Element&, const Style::PseudoElementRequest&, const Style::ComputedStyle& parentStyle) final
+    {
+        ++m_log.pseudo;
+        return Style::ComputedStyle::clonePtr(parentStyle);
+    }
+    void captureAnchorScrollSnapshots(RenderBox&) final { ++m_log.snapshots; }
+private:
+    FakeElementLog& m_log;
+};
+static RenderLayerModelObject* elementRenderer(Document& document, const char* id)
+{
+    auto element = document.getElementById(WTF::String::fromUTF8(id)); CHECK(element);
+    auto* renderer = dynamicDowncast<RenderLayerModelObject>(element->renderer()); CHECK(renderer);
+    return renderer;
+}
+static void checkRenderElementStages(Margen::Engine& engine)
+{
+    const char* url = "http://app.test/g5-a2";
+    auto page = engine.createPage("g5-a2", 320, 240); CHECK(page);
+    CHECK(page->loadHTML("<!doctype html><style>body{margin:0} #a{width:50px;height:20px} #o{outline:3px solid blue;width:40px;height:10px} .f{display:flex} .i{display:inline-block;width:10px;height:10px} p::selection{color:#f00}</style>"
+        "<div id=a>alpha <b id=b>beta</b></div><div id=o>out</div><div class=f><span class=i>x</span></div><p id=p>sel</p>", url));
+    page->layout();
+    auto document = documentWithURL(url); CHECK(document);
+
+    // 1. Integrated stages: the real families execute the moved bodies and count them.
+    {
+        auto layoutBefore = renderElementLayoutCounters();
+        auto paintBefore = renderElementPaintCounters();
+        auto styleBefore = renderElementStyleCounters();
+        auto* a = elementRenderer(*document, "a");
+        document->getElementById(WTF::String::fromUTF8("a"))->setAttribute(HTMLNames::styleAttr, AtomString("width:90px;color:red"_s));
+        page->layout();
+        auto layoutAfter = renderElementLayoutCounters();
+        auto paintAfter = renderElementPaintCounters();
+        CHECK(layoutAfter.boxStyleWillChange > layoutBefore.boxStyleWillChange);
+        CHECK(layoutAfter.boxStyleDidChange > layoutBefore.boxStyleDidChange);
+        CHECK(paintAfter.repaintAfterLayout > paintBefore.repaintAfterLayout);
+        // The anchor rectangle is the border box in absolute coordinates (width came from the new style).
+        auto anchor = a->absoluteAnchorRect();
+        CHECK(anchor.width() == 90 && anchor.height() == 20);
+        CHECK(renderElementLayoutCounters().anchorRects == layoutAfter.anchorRects + 1);
+        auto margin = a->absoluteAnchorRectWithScrollMargin();
+        CHECK(margin.anchorRect == anchor);
+        CHECK(renderElementLayoutCounters().anchorRects == layoutAfter.anchorRects + 2);
+        // Painting reaches the outline and inline-block executors.
+        Margen::Bitmap bitmap;
+        CHECK(page->paint(bitmap));
+        auto painted = renderElementPaintCounters();
+        CHECK(painted.paintOutline > paintBefore.paintOutline);
+        CHECK(painted.paintAsInlineBlock > paintBefore.paintAsInlineBlock);
+        // A ::selection rule resolves through the compose-stage style client.
+        auto* p = elementRenderer(*document, "p");
+        auto resolved = p->resolvePseudoElementStyle({ PseudoElementType::Selection }, &p->style(), &p->style());
+        CHECK(resolved);
+        CHECK(renderElementStyleCounters().pseudoStyleResolutions == styleBefore.pseudoStyleResolutions + 1);
+    }
+
+    // 2. Explicit context with fake families: dispatch, the answers come from the fakes, and
+    //    detaching a service revokes the cached handle instead of reusing it.
+    {
+        auto* p = elementRenderer(*document, "p");
+        auto* services = renderStageServices(*document); CHECK(services);
+        CHECK(!p->hasAcceleratedCompositing()); // The integrated CPU path has no accelerated compositing.
+        services->detachRenderer(*p);
+        FakeElementLog log;
+        unsigned runs = 0;
+        auto fake = RenderStageServices::create();
+        CHECK(fake->installLayout(adoptRef(*new ProbeLayout(runs))) == RenderStageStatus::Ok);
+        CHECK(fake->installPaint(adoptRef(*new ProbePaint)) == RenderStageStatus::Ok);
+        CHECK(fake->installFamily<RenderElementLayoutClient>(adoptRef(*new FakeElementLayout(log)), RenderStageKind::Layout) == RenderStageStatus::Ok);
+        CHECK(fake->installFamily<RenderElementPaintClient>(adoptRef(*new FakeElementPaint(log)), RenderStageKind::Paint) == RenderStageStatus::Ok);
+        CHECK(fake->installFamily<RenderElementStyleClient>(adoptRef(*new FakeElementStyle(log))) == RenderStageStatus::Ok);
+        {
+            RenderStageRendererBinding binding(fake, *p);
+            p->RenderElement::layout();
+            CHECK(log.layoutChildren == 1);
+            CHECK(p->absoluteAnchorRect() == LayoutRect(LayoutUnit(1), LayoutUnit(2), LayoutUnit(3), LayoutUnit(4)));
+            CHECK(p->absoluteAnchorRectWithScrollMargin().marginRect == LayoutRect(LayoutUnit(5), LayoutUnit(6), LayoutUnit(7), LayoutUnit(8)));
+            CHECK(log.anchorRects == 2);
+            CHECK(p->repaintAfterLayoutIfNeeded({ }, RequiresFullRepaint::No, { }, { }));
+            CHECK(log.repaintAfterLayout == 1);
+            CHECK(p->hasAcceleratedCompositing()); CHECK(log.accelerated == 1);
+            auto pseudo = p->resolvePseudoElementStyle({ PseudoElementType::Selection }, &p->style(), &p->style());
+            CHECK(pseudo); CHECK(log.pseudo == 1);
+            // Detaching paint revokes the capability. The lower entry answers "no paint service"
+            // for the compositing query and never calls the detached client again.
+            CHECK(fake->detachService(RenderStageKind::Paint) == RenderStageStatus::Ok);
+            CHECK(log.paintDetaches == 1);
+            CHECK(!p->hasAcceleratedCompositing()); CHECK(log.accelerated == 1);
+        }
+        CHECK(log.layoutDetaches == 1 && log.styleDetaches == 1 && log.paintDetaches == 1); // Once each, not repeated.
+        // The renderer returns to the integrated context while the fake context is still alive: the
+        // fake families dropped the cached handles when the renderer left (releaseStageHandles), so
+        // the next request binds to the integrated families, not to the fake ones.
+        CHECK(fake->isActive());
+        CHECK(services->attachRenderer(*p) == RenderStageStatus::Ok);
+        auto before = renderElementLayoutCounters();
+        auto anchorAfter = p->absoluteAnchorRect();
+        CHECK(anchorAfter.size() == downcast<RenderBox>(*p).borderBoxSize()); // The real implementation computes the border box again.
+        CHECK(anchorAfter.width() > 0 && anchorAfter != LayoutRect(LayoutUnit(1), LayoutUnit(2), LayoutUnit(3), LayoutUnit(4)));
+        CHECK(renderElementLayoutCounters().anchorRects == before.anchorRects + 1);
+        CHECK(log.anchorRects == 2); // The fake never hears of it again.
+        CHECK(!p->hasAcceleratedCompositing());
+    }
+    page->layout();
+    document = nullptr;
+    page = nullptr;
 }
 
 static RenderBox* viewBoxRenderer(Document& document, const char* id)
@@ -453,6 +637,7 @@ int main()
     CHECK(!automatic->isActive()); CHECK(!automaticFamily);
     CHECK(!renderStageServices(*document));
     checkLayoutAttachmentTeardown(*engine);
+    checkRenderElementStages(*engine);
     checkFrameViewStages(*engine);
-    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, frame-view stage families");
+    std::puts("G5 plumbing GREEN: typed dispatch, per-tree state, missing capabilities, reentrancy, attachment ordering, weak lifetime, automatic integrated creation/teardown, integrated layout, layout attachment teardown orders, RenderElement stage families, frame-view stage families");
 }

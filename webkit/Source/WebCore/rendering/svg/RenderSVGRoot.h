@@ -24,6 +24,7 @@
 #pragma once
 
 #include "FloatRect.h"
+#include "PaintPhase.h"
 #include "RenderReplaced.h"
 #include "SVGBoundingBoxComputation.h"
 
