@@ -24,8 +24,6 @@
  */
 
 #include "config.h"
-#include <WebCore/RenderBoxStageClients.h>
-#include <WebCore/RenderBoxStageState.h>
 #include "RenderBox.h"
 #include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
@@ -64,6 +62,8 @@
 #include "SVGElementTypeHelpers.h"
 #include "TransformOperationData.h"
 #include "TransformState.h"
+#include <WebCore/RenderBoxStageClients.h>
+#include <WebCore/RenderBoxStageState.h>
 #include <algorithm>
 #include <math.h>
 #include <wtf/Assertions.h>
