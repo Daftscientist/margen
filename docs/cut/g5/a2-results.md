@@ -24,9 +24,11 @@ operations (24 typed operations), 6 new outputs (owned/a2.txt), 4 owned files ed
 tools; no Engine.cpp change.
 
 Cached handles live in a per-renderer `RenderElementStageState`, created on the
-first execution request (RenderElement grew one pointer; the size static_assert
-mirror was updated). A cached handle that no longer yields a client is rebound
-once from the renderer's current services; `RenderElement::releaseStageHandles()`
+first execution request of the renderer and kept in a table keyed by the renderer
+(RenderElement.cpp), not in the renderer: RenderElement keeps its original size
+(see "Review round 2"). Each family binds on its own first use. A cached handle
+that no longer yields a client is rebound once from the renderer's current
+services; `RenderElement::releaseStageHandles()`
 is called by every family from `willDetachRenderer`.
 
 Missing capabilities: a required layout/paint/style operation without its
@@ -130,6 +132,102 @@ build/a2-*.log.
 - G1 layer includes: 245 lower-layer objects, 0 violations. G2: 10 boundary
   pairs into 7 headers (reported for G2); the G2 gate report lists only style/
   and css files, none of A2's. No before run of the G2 gate was taken.
+
+## Review round 2 (PR #53 review: M1 performance, L1 fake)
+
+Merged origin/rust-workspace 98fb6dba (G4 P2, #52) into the branch (859b25e2, no
+conflicts; merge, not rebase).
+
+- L1 (0838e66c): `FakeElementLayout` in g5_plumbing.cpp implements the two
+  `ENABLE(TEXT_AUTOSIZING)` operations. Checked with a syntax check whose
+  cmakeconfig.h turns the feature on (the forced define in SYNTAX_FLAGS loses
+  to the generated header, so a shadow copy of cmakeconfig.h is put first on the
+  include path): the old file fails ("allocating an object of abstract class
+  type 'FakeElementLayout'"), the new one compiles.
+- M1: how often the new dispatch runs (counters printed at the end of a render;
+  temporary local patch, not committed): layout fixture (366 KB): 0 layout-family
+  calls, 40 inline-block, 2 outline, 2 repaint-after-layout; paint fixture: 83
+  inline-block, 110 outline, 2 repaint-after-layout; the same paint fixture at
+  1000x8000: 1073 inline-block, 1496 outline. Microbenchmark of the dispatch (a
+  temporary local loop in the plumbing check, not committed; 3 runs): warm
+  dispatch 7-16 ns per call, release + rebind + dispatch 40-61 ns per call. With
+  at most about 2600 dispatches per render that is below 0.3 ms, under 0.1 % of
+  a 190-340 ms render.
+- Changes made from it: 05587031 a renderer without an outline answers
+  `paintOutline` before any family lookup (the original body returned for it
+  before touching painting state, so it also needs no paint capability for it);
+  9d9fec0d each family binds on its own first use (was: all three at the first
+  request); f4264c91 the handle state moved from a pointer in RenderElement to a
+  table keyed by the renderer, because the pointer made RenderElement and every
+  renderer kind 8 bytes larger (152 -> 160 bytes; measured with
+  -fdump-record-layouts-simple; no padding hole to absorb it). The size
+  assertion mirrors the original layout again. The table entry is removed in
+  `~RenderElement` (the only code added there: it must run after the last
+  dispatch that can reach the entry).
+- Timing method. Baseline = origin/rust-workspace 98fb6dba built in a throwaway
+  worktree with the same cmake configuration (Release, -O3 -DNDEBUG, identical
+  flag set compared with `ninja -t commands`), the A2 binary built from this
+  branch; rendered PNG hashes are identical for every fixture. Fixtures
+  (generated, in ~/a2-perf on the build container): layout.html (366 KB: 260
+  blocks with inline text, floats, flex, tables, 6-deep nesting; `--repeat 3`) and
+  paint2.html (26 rows of 20 small inline-block boxes with border radius, gradient
+  and outlines, many of them `outline-style:auto`/dashed, plus opacity; `--repeat 10`,
+  one 800x600 viewport; the first paint fixture rendered mostly outside the viewport and the
+  8000-pixel viewport is dominated by PNG encoding, so both were replaced).
+  Each iteration runs every binary once in a shuffled order (interleaved), 120-150
+  iterations, plus a byte-identical copy of the baseline binary as an A/A
+  control. Load is the shared machine's, noted per run. Wall and CPU (user+sys of the child)
+  agree within 0.3 points.
+- Results: median wall time of each build relative to the baseline binary, same
+  iterations. S1 = f7bb580f (as reviewed), S2 = + outline hoist (05587031), S3 = +
+  lazy bind (9d9fec0d), S4 = + side table (f4264c91, final). "A/A" is the
+  byte-identical copy of the baseline binary: it shows the noise of the method.
+  Load is the machine's 1-minute load at the start -> end of the run (12 cores, shared).
+
+  | fixture | iterations | load | A/A | S1 | S2 | S3 | S4 |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | layout, one process per render | 250 | 12.8 | - | +1.07 % | - | - | - |
+  | paint (first fixture), one process per render | 250 | 12.8 -> 13.2 | - | +0.24 % | - | - | - |
+  | paint2 x10 | 150 | 7.8 -> 4.9 | -1.64 % | +2.73 % | +1.99 % | - | - |
+  | layout x3 | 150 | 4.9 -> 5.3 | -0.16 % | +1.29 % | +0.22 % | - | - |
+  | paint2 x10 | 150 | 7.9 -> 13.2 | +2.34 % | - | +0.22 % | +2.04 % | - |
+  | layout x3 | 150 | 13.1 -> 10.5 | +3.51 % | - | -1.39 % | +0.83 % | - |
+  | paint2 x10 | 150 | 4.5 -> 6.8 | +1.33 % | - | - | -0.70 % | - |
+  | layout x3 | 150 | 6.8 -> 8.4 | +0.47 % | - | - | +4.10 % | - |
+  | layout x3 | 150 | 10.7 -> 5.1 | -0.08 % | - | - | +1.45 % | +2.06 % |
+  | paint2 x10 | 120 | 5.1 -> 2.6 | +0.07 % | - | - | +0.58 % | +1.03 % |
+
+  Reading. The A/A control moves between -1.6 % and +3.5 %, so most rows cannot
+  resolve a 1-2 % difference; the last row (load 5 -> 2.6, control +0.07 %) is the
+  cleanest. Over all rows the medians of the builds with the fixes are
+  -1.4 % .. +4.1 % (S3) and +1.0 % .. +2.1 % (S4); the CPU-time medians agree with
+  the wall-time medians within 0.3 points, and the per-iteration paired ratios
+  (S4: layout +1.4 %, paint +0.7 %) and 10th percentiles (+1.4 %, +0.8 %) agree
+  with the medians. The medians of S4 are 2.06 % (layout) and 1.03 % (paint). The
+  rule "median above 2 % means remove hot-path overhead" was applied to what the
+  measurements and counters showed: the dispatch cost itself is below 0.1 %, so
+  the three changes above remove what was measurable (the 8-byte growth of every
+  renderer, the bind of all three families at the first request, the lookup for
+  renderers without an outline). The layout fixture runs no layout-family
+  operation at all (0 calls, including the style notifications), so the +1-2 %
+  that remains there is not dispatch; I did not attribute it to a cause (the
+  container has no profiler), and the A/A control cannot reveal it because it is the
+  same binary. Code placement after moving about 700 lines of RenderElement.cpp
+  into three new TUs is the likeliest explanation and is not proven.
+- check-full wall time (whole check-full run, 18120 tests; baseline and A2
+  alternated, load 8-12): baseline 230 s and 190 s, A2 199 s and 194 s; 146 s on
+  an A2 run at load 6. All runs: 14876 golden, 14982 current, 0 lost, 106 newly
+  passing.
+- Verification on the final merged tree (f4264c91): the six Margen targets and
+  the nine plumbing binaries (g1, g3_an, g4_p1, g4_p2, g4_p3, g4_p4, g4_p6, g4_p9,
+  g5) build and the plumbing checks pass; check-quick GREEN (480 golden, 484 current, 0 lost, 4 newly passing; F01-F29 PASS);
+  check-full GREEN (14876 golden, 14982 current, 0 lost, 106 newly passing; F01-F29 PASS);
+  reftest manifest deleted before each run; golden lists, harness and tolerances untouched.
+  `scripts/g5-gate.sh --report-only` on the final tree: rendertree 12,867,585
+  plain bytes, 817 seams (L 452, B 299, compose 64, P 2); boxlayout 11,862,820 plain bytes,
+  181 seams (B 170, compose 9, P 2); A2 per-TU scan 14 files, 92 pairs, 0 mixed
+  (unchanged); all packages 741 files, 5380 pairs; still "RED (measured unfinished cuts)".
+  G1 include gate: 246 lower-layer objects, 0 violations; G2 boundary: 10 pairs into 7 headers (reported).
 
 ## Source and include ownership
 
