@@ -27,8 +27,6 @@
 #include "StyleMaskBorder.h"
 
 #include "CSSMaskBorder.h"
-#include "StyleBuilderChecking.h"
-#include "StyleComputedStyle+InitialInlines.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Logging.h"
 #include "StyleKeyword+Serialization.h"
@@ -38,12 +36,14 @@
 namespace WebCore {
 namespace Style {
 
+using namespace CSS::Literals;
+
 MaskBorder::MaskBorder()
-    : maskBorderSource { Style::ComputedStyle::initialMaskBorderSource() }
-    , maskBorderSlice { Style::ComputedStyle::initialMaskBorderSlice() }
-    , maskBorderWidth { Style::ComputedStyle::initialMaskBorderWidth() }
-    , maskBorderOutset { Style::ComputedStyle::initialMaskBorderOutset() }
-    , maskBorderRepeat { Style::ComputedStyle::initialMaskBorderRepeat() }
+    : maskBorderSource { CSS::Keyword::None { } }
+    , maskBorderSlice { 0_css_number }
+    , maskBorderWidth { CSS::Keyword::Auto { } }
+    , maskBorderOutset { 0_css_number }
+    , maskBorderRepeat { CSS::Keyword::Stretch { } }
 {
 }
 
@@ -54,45 +54,6 @@ MaskBorder::MaskBorder(MaskBorderSource&& source, MaskBorderSlice&& slice, MaskB
     , maskBorderOutset { WTF::move(outset) }
     , maskBorderRepeat { WTF::move(repeat) }
 {
-}
-
-// MARK: - Conversion
-
-auto ToCSS<MaskBorder>::operator()(const MaskBorder& value, const Style::ComputedStyle& style) -> CSS::MaskBorder
-{
-    return {
-        .maskBorderSource = toCSS(value.maskBorderSource, style),
-        .maskBorderSlice = toCSS(value.maskBorderSlice, style),
-        .maskBorderWidth = toCSS(value.maskBorderWidth, style),
-        .maskBorderOutset = toCSS(value.maskBorderOutset, style),
-        .maskBorderRepeat = toCSS(value.maskBorderRepeat, style),
-    };
-}
-
-auto ToStyle<CSS::MaskBorder>::operator()(const CSS::MaskBorder& value, const BuilderState& state, MaskBorderSliceOverride maskBorderSliceOverride) -> MaskBorder
-{
-    MaskBorder result { };
-
-    if (value.maskBorderSource)
-        result.maskBorderSource = toStyle(*value.maskBorderSource, state);
-    if (value.maskBorderSlice)
-        result.maskBorderSlice = toStyle(*value.maskBorderSlice, state);
-    if (value.maskBorderWidth)
-        result.maskBorderWidth = toStyle(*value.maskBorderWidth, state);
-    if (value.maskBorderOutset)
-        result.maskBorderOutset = toStyle(*value.maskBorderOutset, state);
-    if (value.maskBorderRepeat)
-        result.maskBorderRepeat = toStyle(*value.maskBorderRepeat, state);
-
-    if (maskBorderSliceOverride == MaskBorderSliceOverride::AlwaysFill)
-        result.maskBorderSlice.fill = CSS::Keyword::Fill { };
-
-    return result;
-}
-
-auto CSSValueCreation<MaskBorder>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const MaskBorder& value) -> Ref<CSSValue>
-{
-    return CSS::createCSSValue(pool, toCSS(value, style));
 }
 
 // MARK: - Serialization

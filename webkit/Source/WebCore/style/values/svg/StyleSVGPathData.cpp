@@ -34,39 +34,10 @@
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
 #include "CSSPathValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto CSSValueConversion<SVGPathData>::operator()(BuilderState& state, const CSSValue& value) -> SVGPathData
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    RefPtr pathValue = requiredDowncast<CSSPathValue>(state, value);
-    if (!pathValue)
-        return CSS::Keyword::None { };
-
-    return toStyle(pathValue->path(), state);
-}
-
-auto CSSValueCreation<SVGPathData>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const SVGPathData& value) -> Ref<CSSValue>
-{
-    if (value.isNone())
-        return createCSSValue(pool, style, CSS::Keyword::None { });
-    return CSSPathValue::create(toCSS(*value.tryPath(), style, PathConversion::ForceAbsolute));
-}
 
 // MARK: - Serialization
 

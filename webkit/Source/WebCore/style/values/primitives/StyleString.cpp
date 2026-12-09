@@ -27,47 +27,10 @@
 #include "StyleString.h"
 
 #include "CSSStringValue.h"
-#include "DeprecatedCSSOMValue.h"
-#include "StyleBuilderChecking.h"
 #include <wtf/text/TextStream.h>
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto ToCSS<String>::operator()(const String& value, const Style::ComputedStyle&) -> CSS::String
-{
-    return { .value = value.value };
-}
-
-auto ToStyle<CSS::String>::operator()(const CSS::String& value, const BuilderState&) -> String
-{
-    return { .value = value.value };
-}
-
-Ref<CSSValue> CSSValueCreation<String>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const String& value)
-{
-    return CSS::createCSSValue(pool, toCSS(value, style));
-}
-
-auto CSSValueConversion<String>::operator()(BuilderState& state, const CSSStringValue& value) -> String
-{
-    return toStyle(value.string(), state);
-}
-
-auto CSSValueConversion<String>::operator()(BuilderState& state, const CSSValue& value) -> String
-{
-    RefPtr stringValue = requiredDowncast<CSSStringValue>(state, value);
-    if (!stringValue) [[unlikely]]
-        return { .value = nullString() };
-    return toStyle(stringValue->string(), state);
-}
-
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<String>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, CSSStyleDeclaration& owner, const String& value)
-{
-    return CSS::createDeprecatedCSSOMValue(pool, owner, toCSS(value, style));
-}
 
 // MARK: - Serialization
 

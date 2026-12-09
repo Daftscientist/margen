@@ -9,7 +9,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 REPO="$PWD"
 BUILD="${BUILD_DIR:-build/htmlcss}"
 N=scripts/native
-flags() { sed "s|@REPO@|$REPO|g" "$N/$1.flags" > "build/.vendor-$1.flags"; echo "build/.vendor-$1.flags"; }
+# The flag files name the build tree as @REPO@/build/htmlcss; BUILD_DIR selects another configured tree (for example build/g1).
+BUILDABS="$(cd "$BUILD" && pwd)"
+flags() { sed "s|@REPO@/build/htmlcss|$BUILDABS|g; s|@REPO@|$REPO|g" "$N/$1.flags" > "build/.vendor-$1.flags"; echo "build/.vendor-$1.flags"; }
 all=(margen-wtf cssparse htmlparse)
 crates=("${@:-${all[@]}}")
 for c in "${crates[@]}"; do

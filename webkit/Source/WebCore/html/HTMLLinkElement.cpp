@@ -30,6 +30,7 @@
 #include "CachedCSSStyleSheet.h"
 #include "CachedResource.h"
 #include "CachedResourceRequest.h"
+#include "CachedResourceSlot.h"
 #include "ContentSecurityPolicy.h"
 #include "CrossOriginAccessControl.h"
 #include "DOMLayerRegistry.h"
@@ -53,6 +54,7 @@
 #include "MediaQueryParserContext.h"
 #include "MouseEvent.h"
 #include "NodeName.h"
+#include "OriginAccessPatterns.h"
 #include "ParsedContentType.h"
 #include "SecurityOrigin.h"
 #include "Settings.h"
@@ -598,7 +600,10 @@ void HTMLLinkElement::setCSSStyleSheet(const String& href, const URL& baseURL, A
 
     // FIXME: Set the visibility option based on m_sheet being clean or not.
     // Best approach might be to set it on the style sheet content itself or its context parser otherwise.
-    if (!styleSheet.get().parseAuthorStyleSheet(cachedStyleSheet, protect(document->securityOrigin()).ptr())) {
+    Ref fetch = makeStyleSheetImportFetch(*cachedStyleSheet);
+    RefPtr securityOrigin = document->securityOrigin();
+    bool sameOrigin = securityOrigin && securityOrigin->canRequest(styleSheet.get().baseURL(), OriginAccessPatternsForWebProcess::singleton());
+    if (!styleSheet.get().parseAuthorStyleSheet(fetch.get(), sameOrigin)) {
         m_loading = false;
         sheetLoaded();
         notifyLoadedSheetAndAllCriticalSubresources(true);
@@ -606,7 +611,7 @@ void HTMLLinkElement::setCSSStyleSheet(const String& href, const URL& baseURL, A
     }
 
     m_loading = false;
-    styleSheet.get().notifyLoadedSheet(cachedStyleSheet);
+    styleSheet.get().notifyLoadedSheet(fetch.get());
     styleSheet.get().checkLoaded();
 
     if (styleSheet.get().isCacheable())

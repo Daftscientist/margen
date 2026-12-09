@@ -29,8 +29,6 @@
 #include "CSSCustomIdentValue.h"
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParser.h"
-#include "Settings.h"
-#include "StyleBuilderChecking.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/ZippedRange.h>
 
@@ -190,78 +188,6 @@ bool WillChangeAnimatableFeatures::Data::canBeBackdropRoot() const
         || containsProperty(CSSPropertyMixBlendMode)
         || containsProperty(CSSPropertyMask)
         || containsProperty(CSSPropertyViewTransitionName);
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<WillChange>::operator()(BuilderState& state, const CSSValue& value) -> WillChange
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueAuto:
-            return CSS::Keyword::Auto { };
-        case CSSValueScrollPosition:
-            return WillChangeAnimatableFeatures { CSS::Keyword::ScrollPosition { } };
-        case CSSValueContents:
-            return WillChangeAnimatableFeatures { CSS::Keyword::Contents { } };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Auto { };
-        }
-    }
-
-    if (RefPtr customIdentValue = dynamicDowncast<CSSCustomIdentValue>(value)) {
-        auto customIdent = toStyle(customIdentValue->customIdent(), state);
-
-        // If the <custom-ident> is a case-insensitive match for a currently enabled CSS property,
-        // we store a WillChangeAnimatableFeature::CustomIdentWithCachedPropertyID, caching the
-        // property lookup.
-        if (auto propertyID = cssPropertyID(customIdent.value); propertyID && isExposed(propertyID, &state.document().settings())) {
-            return WillChangeAnimatableFeatures { WillChangeAnimatableFeature::CustomIdentWithCachedPropertyID {
-                .customIdent = WTF::move(customIdent),
-                .propertyID = propertyID,
-            } };
-        }
-
-        return WillChangeAnimatableFeatures { WTF::move(customIdent) };
-    }
-
-    auto list = requiredListDowncast<CSSValueList, CSSValue, 1>(state, value);
-    if (!list)
-        return CSS::Keyword::Auto { };
-
-    return WillChangeAnimatableFeatures::map(*list, [&](auto& item) -> WillChangeAnimatableFeature {
-        if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(item)) {
-            switch (keywordValue->valueID()) {
-            case CSSValueScrollPosition:
-                return CSS::Keyword::ScrollPosition { };
-            case CSSValueContents:
-                return CSS::Keyword::Contents { };
-            default:
-                state.setCurrentPropertyInvalidAtComputedValueTime();
-                return CSS::Keyword::Contents { };
-            }
-        }
-
-        if (RefPtr customIdentValue = dynamicDowncast<CSSCustomIdentValue>(item)) {
-            auto customIdent = toStyle(customIdentValue->customIdent(), state);
-
-            // If the <custom-ident> is a case-insensitive match for a currently enabled CSS property,
-            // we store a WillChangeAnimatableFeature::CustomIdentWithCachedPropertyID, caching the
-            // property lookup.
-            if (auto propertyID = cssPropertyID(customIdent.value); propertyID && isExposed(propertyID, &state.document().settings())) {
-                return WillChangeAnimatableFeature::CustomIdentWithCachedPropertyID {
-                    .customIdent = WTF::move(customIdent),
-                    .propertyID = propertyID,
-                };
-            }
-
-            return customIdent;
-        }
-
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Contents { };
-    });
 }
 
 } // namespace Style

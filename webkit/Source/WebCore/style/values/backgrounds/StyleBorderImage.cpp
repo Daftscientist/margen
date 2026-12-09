@@ -28,8 +28,6 @@
 
 #include "CSSBorderImage.h"
 #include "CSSValueList.h"
-#include "StyleBuilderChecking.h"
-#include "StyleComputedStyle+InitialInlines.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Logging.h"
 #include "StyleKeyword+Serialization.h"
@@ -39,12 +37,14 @@
 namespace WebCore {
 namespace Style {
 
+using namespace CSS::Literals;
+
 BorderImage::BorderImage()
-    : borderImageSource { Style::ComputedStyle::initialBorderImageSource() }
-    , borderImageSlice { Style::ComputedStyle::initialBorderImageSlice() }
-    , borderImageWidth { Style::ComputedStyle::initialBorderImageWidth() }
-    , borderImageOutset { Style::ComputedStyle::initialBorderImageOutset() }
-    , borderImageRepeat { Style::ComputedStyle::initialBorderImageRepeat() }
+    : borderImageSource { CSS::Keyword::None { } }
+    , borderImageSlice { 100_css_percentage }
+    , borderImageWidth { 1_css_number }
+    , borderImageOutset { 0_css_number }
+    , borderImageRepeat { CSS::Keyword::Stretch { } }
 {
 }
 
@@ -55,42 +55,6 @@ BorderImage::BorderImage(BorderImageSource&& source, BorderImageSlice&& slice, B
     , borderImageOutset { WTF::move(outset) }
     , borderImageRepeat { WTF::move(repeat) }
 {
-}
-
-// MARK: - Conversion
-
-auto ToCSS<BorderImage>::operator()(const BorderImage& value, const Style::ComputedStyle& style) -> CSS::BorderImage
-{
-    return {
-        .borderImageSource = toCSS(value.borderImageSource, style),
-        .borderImageSlice = toCSS(value.borderImageSlice, style),
-        .borderImageWidth = toCSS(value.borderImageWidth, style),
-        .borderImageOutset = toCSS(value.borderImageOutset, style),
-        .borderImageRepeat = toCSS(value.borderImageRepeat, style),
-    };
-}
-
-auto ToStyle<CSS::BorderImage>::operator()(const CSS::BorderImage& value, const BuilderState& state) -> BorderImage
-{
-    BorderImage result { };
-
-    if (value.borderImageSource)
-        result.borderImageSource = toStyle(*value.borderImageSource, state);
-    if (value.borderImageSlice)
-        result.borderImageSlice = toStyle(*value.borderImageSlice, state);
-    if (value.borderImageWidth)
-        result.borderImageWidth = toStyle(*value.borderImageWidth, state);
-    if (value.borderImageOutset)
-        result.borderImageOutset = toStyle(*value.borderImageOutset, state);
-    if (value.borderImageRepeat)
-        result.borderImageRepeat = toStyle(*value.borderImageRepeat, state);
-
-    return result;
-}
-
-auto CSSValueCreation<BorderImage>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const BorderImage& value) -> Ref<CSSValue>
-{
-    return CSS::createCSSValue(pool, toCSS(value, style));
 }
 
 // MARK: - Serialization

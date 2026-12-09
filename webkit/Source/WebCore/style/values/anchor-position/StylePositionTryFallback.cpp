@@ -30,17 +30,25 @@
 #include "CSSKeywordValue.h"
 #include "CSSPropertyParserConsumer+Anchor.h"
 #include "CSSValuePair.h"
-#include "StyleBuilderChecking.h"
 #include "StyleCustomIdent.h"
-#include "StyleKeyword+CSSValueConversion.h"
 #include "StyleKeyword+CSSValueCreation.h"
 #include "StyleKeyword+Logging.h"
 #include "StyleKeyword+Serialization.h"
 #include "StylePropertiesInlines.h"
-#include "StyleValueTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {
+
+static Ref<CSSValue> computedPositionAreaValue(const PositionTryFallback::PositionArea& value)
+{
+    RefPtr cssValue = protect(value.properties)->getPropertyCSSValue(CSSPropertyPositionArea);
+    if (auto* pair = dynamicDowncast<CSSValuePair>(*cssValue)) {
+        auto dim1 = downcast<CSSKeywordValue>(pair->first()).valueID();
+        auto dim2 = downcast<CSSKeywordValue>(pair->second()).valueID();
+        return CSSPropertyParserHelpers::valueForPositionArea(dim1, dim2, CSSPropertyParserHelpers::ValueType::Computed).releaseNonNull();
+    }
+    return cssValue.releaseNonNull();
+}
 
 bool PositionTryFallback::PositionArea::operator==(const PositionTryFallback::PositionArea& other) const
 {
@@ -73,96 +81,6 @@ bool PositionTryFallback::operator==(const PositionTryFallback& other) const
 
     // If we got here, this and other don't have the same type (e.g comparing position-area with rule + tactics)
     return false;
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<PositionTryFallback>::operator()(BuilderState& state, const CSSValue& value) -> PositionTryFallback
-{
-    if (RefPtr valueList = dynamicDowncast<CSSValueList>(value)) {
-        if (valueList->separator() != CSSValueList::SpaceSeparator) {
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return { };
-        }
-
-        auto rule = std::optional<ScopedName> { };
-        auto tactics = SpaceSeparatedVector<PositionTryFallbackTactic> { };
-
-        for (Ref item : *valueList) {
-            if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(item)) {
-                switch (keywordValue->valueID()) {
-                case CSSValueFlipBlock:
-                    tactics.value.append(PositionTryFallbackTactic::FlipBlock);
-                    break;
-                case CSSValueFlipInline:
-                    tactics.value.append(PositionTryFallbackTactic::FlipInline);
-                    break;
-                case CSSValueFlipStart:
-                    tactics.value.append(PositionTryFallbackTactic::FlipStart);
-                    break;
-                case CSSValueFlipX:
-                    tactics.value.append(PositionTryFallbackTactic::FlipX);
-                    break;
-                case CSSValueFlipY:
-                    tactics.value.append(PositionTryFallbackTactic::FlipY);
-                    break;
-                default:
-                    state.setCurrentPropertyInvalidAtComputedValueTime();
-                    return { };
-                }
-            } else {
-                if (rule) {
-                    state.setCurrentPropertyInvalidAtComputedValueTime();
-                    return { };
-                }
-
-                auto customIdent = toStyleFromCSSValue<CustomIdent>(state, item.get());
-                if (!customIdent.value.isNull())
-                    rule = ScopedName { WTF::move(customIdent.value), state.styleScopeOrdinal() };
-                else {
-                    state.setCurrentPropertyInvalidAtComputedValueTime();
-                    return { };
-                }
-            }
-        }
-
-        if (tactics.isEmpty()) {
-            return {
-                .ruleAndTactics = {
-                    .rule = WTF::move(rule),
-                }
-            };
-        } else {
-            return {
-                .ruleAndTactics = {
-                    .rule = WTF::move(rule),
-                    .tactics = WTF::move(tactics),
-                }
-            };
-        }
-    }
-
-    // Turn the inlined position-area fallback into properties object that can be applied similarly to @position-try declarations.
-    auto property = CSSProperty { CSSPropertyPositionArea, protect(const_cast<CSSValue&>(value)) };
-    return {
-        .positionArea = { ImmutableStyleProperties::createDeduplicating(std::span { &property, 1 }, HTMLStandardMode) }
-    };
-}
-
-static Ref<CSSValue> computedPositionAreaValue(const PositionTryFallback::PositionArea& value)
-{
-    RefPtr cssValue = protect(value.properties)->getPropertyCSSValue(CSSPropertyPositionArea);
-    if (auto* pair = dynamicDowncast<CSSValuePair>(*cssValue)) {
-        auto dim1 = downcast<CSSKeywordValue>(pair->first()).valueID();
-        auto dim2 = downcast<CSSKeywordValue>(pair->second()).valueID();
-        return CSSPropertyParserHelpers::valueForPositionArea(dim1, dim2, CSSPropertyParserHelpers::ValueType::Computed).releaseNonNull();
-    }
-    return cssValue.releaseNonNull();
-}
-
-auto CSSValueCreation<PositionTryFallback::PositionArea>::operator()(CSSValuePool&, const Style::ComputedStyle&, const PositionTryFallback::PositionArea& value) -> Ref<CSSValue>
-{
-    return computedPositionAreaValue(value);
 }
 
 // MARK: - Serialization

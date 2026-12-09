@@ -47,6 +47,9 @@ enum class CSSViewportUnitKind : uint8_t { Default, Small, Large, Dynamic };
 class CSSResolutionContext : public AbstractCanMakeCheckedPtr {
 public:
     virtual ~CSSResolutionContext() = default;
+    // Discriminator for the style layer's checked downcast (Style::lengthResolutionContext): the style layer's
+    // implementers all derive from Style::LengthResolutionContext, which overrides this.
+    virtual bool isStyleLengthResolutionContext() const { return false; }
     virtual bool hasStyle() const = 0;
     virtual bool hasRootStyle() const = 0;
     virtual bool hasRenderView() const = 0;
@@ -54,7 +57,10 @@ public:
     virtual float usedZoom() const = 0;
     virtual bool evaluationTimeZoomEnabled() const = 0;
     virtual double resolveNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const = 0;
-    virtual double resolveUnzoomedNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const = 0;
+    // The canonical (px) value of a length, as calc() canonicalization needs it: every unit, including lh and the
+    // container units, resolved with the complete length resolver and then divided by the used zoom, unless
+    // font-size or evaluation-time zoom applies. This is not the font-only "unzoomed" computation.
+    virtual double resolveCanonicalNonCalcLength(double, CSS::LengthUnit, const CSSToLengthConversionData&) const = 0;
     virtual FloatSize viewportFactor(CSSViewportUnitKind) const = 0;
     virtual void setUsesContainerUnits() const = 0;
     // Preserve the early guards in random(), calc-mix() and anchor evaluation/simplification.

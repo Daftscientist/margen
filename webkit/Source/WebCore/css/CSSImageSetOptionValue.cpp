@@ -87,7 +87,7 @@ IterationStatus CSSImageSetOptionValue::customVisitChildren(NOESCAPE const Funct
     return IterationStatus::Continue;
 }
 
-bool CSSImageSetOptionValue::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool CSSImageSetOptionValue::customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     return m_image->traverseSubresources(handler);
 }

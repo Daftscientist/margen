@@ -3,11 +3,12 @@
 #include "config.h"
 #include "ViewTransition.h"
 #include "ConstantPropertyMap.h"
+#include "CSSPrimitiveNumericUnits.h"
+#include "CSSUnits.h"
 #include "CSSVariableData.h"
 #include "CSSParserToken.h"
 #include "CSSParserTokenRange.h"
 #include "CSSTokenizer.h"
-#include "CSSUnits.h"
 #include "CaretPositionFromPointOptions.h"
 #include "CommonAtomStrings.h"
 #include "DOMLayerRegistry.h"
@@ -356,6 +357,31 @@ public:
     String propertyValueSerialization(Element&, CSSPropertyID) final { return { }; }
     Color systemColorFromKeyword(CSSValueID, OptionSet<StyleColorOptions>) final { return { }; }
     void removeFontFaceForRule(Document&, StyleRuleFontFace&) final { }
+    CSSToLengthConversionData lengthConversionData(const Style::ComputedStyle&, const Style::ComputedStyle*, const Style::ComputedStyle*, const Element&) const final { RELEASE_ASSERT_NOT_REACHED(); }
+    // Without a style layer only the absolute units resolve (they need no conversion data), as Style::computeNonCalcLengthDouble does for a default conversion data.
+    double computeNonCalcLength(double value, CSS::LengthUnit unit, const CSSToLengthConversionData&) const final
+    {
+        using enum CSS::LengthUnit;
+        switch (unit) {
+        case Px:
+            return value;
+        case Cm:
+            return CSS::pixelsPerCm * value;
+        case Mm:
+            return CSS::pixelsPerMm * value;
+        case Q:
+            return CSS::pixelsPerQ * value;
+        case In:
+            return CSS::pixelsPerInch * value;
+        case Pt:
+            return CSS::pixelsPerPt * value;
+        case Pc:
+            return CSS::pixelsPerPc * value;
+        default:
+            RELEASE_ASSERT_NOT_REACHED();
+        }
+    }
+    float xHeightOfPrimaryFont(const Style::ComputedStyle&) const final { RELEASE_ASSERT_NOT_REACHED(); }
     ComputedStyleHandle overrideComputedStyle(Element&, const Style::ComputedStyle*) final { return { }; }
 };
 

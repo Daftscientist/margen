@@ -31,7 +31,6 @@
 #include "FEDropShadow.h"
 #include "FilterOperation.h"
 #include "StyleColor.h"
-#include "StyleComputedStyle+GettersInlines.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 
@@ -62,57 +61,11 @@ IntOutsets DropShadow::calculateOutsets(ZoomFactor zoom) const
     return FEDropShadow::calculateOutsets(FloatSize(x, y), FloatSize(stdDeviation, stdDeviation));
 }
 
-// MARK: - Conversion
-
-auto ToCSS<DropShadow>::operator()(const DropShadow& value, const Style::ComputedStyle& style) -> CSS::DropShadow
-{
-    return {
-        .color = toCSS(value.color, style),
-        .location = toCSS(value.location, style),
-        .stdDeviation = toCSS(value.stdDeviation, style),
-    };
-}
-
-auto ToStyle<CSS::DropShadow>::operator()(const CSS::DropShadow& value, const BuilderState& state) -> DropShadow
-{
-    using Descriptor = CSSFilterFunctionDescriptor<CSSValueDropShadow>;
-
-    return {
-        .color = value.color ? toStyle(*value.color, state, ForVisitedLink::No) : Style::Color { Descriptor::defaultColorValue },
-        .location = toStyle(value.location, state),
-        .stdDeviation = value.stdDeviation ? toStyle(*value.stdDeviation, state) : Length<CSS::NonnegativeUnzoomed> { Descriptor::defaultStdDeviationValue },
-    };
-}
-
 // MARK: - Evaluation
 
-auto Evaluation<DropShadow, Ref<FilterEffect>>::operator()(const DropShadow& value, const Style::ComputedStyle& style) -> Ref<FilterEffect>
-{
-    auto zoom = style.usedZoomForLength();
-
-    // FIXME: Style::roundForImpreciseConversion<int> only being used to match FilterOperation behavior.
-    auto x = Style::roundForImpreciseConversion<int>(evaluate<float>(value.location.x(), zoom));
-    auto y = Style::roundForImpreciseConversion<int>(evaluate<float>(value.location.y(), zoom));
-    auto stdDeviation = Style::roundForImpreciseConversion<int>(evaluate<float>(value.stdDeviation, zoom));
-
-    return FEDropShadow::create(stdDeviation, stdDeviation, x, y, value.color.resolveColor(style.color()), 1);
-}
 
 // MARK: - Platform
 
-auto ToPlatform<DropShadow>::operator()(const DropShadow& value, const Style::ComputedStyle& style) -> Ref<FilterOperation>
-{
-    auto zoom = style.usedZoomForLength();
-
-    return DropShadowFilterOperation::create(
-        value.color.resolveColor(style.color()),
-        IntPoint {
-            Style::roundForImpreciseConversion<int>(evaluate<float>(value.location.x(), zoom)),
-            Style::roundForImpreciseConversion<int>(evaluate<float>(value.location.y(), zoom)),
-        },
-        Style::roundForImpreciseConversion<int>(evaluate<float>(value.stdDeviation, zoom))
-    );
-}
 
 } // namespace Style
 } // namespace WebCore

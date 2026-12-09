@@ -30,6 +30,7 @@ namespace WebCore {
 class CachedImage;
 class CachedCSSStyleSheet;
 class CachedFont;
+class CachedSVGDocumentReference;
 class Document;
 class CSSImportFetch;
 class CSSImportFetchClient;
@@ -43,9 +44,16 @@ public:
     }
     void ref() const final { RefCounted<CachedResourceSlot<T>>::ref(); }
     void deref() const final { RefCounted<CachedResourceSlot<T>>::deref(); }
-    bool traverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const final
+    bool traverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const final
     {
-        return m_resource && handler(*m_resource);
+        return m_resource && handler(*this);
+    }
+    URL url() const final { return m_resource ? m_resource->url() : URL(); }
+    bool isLoading() const final { return m_resource && m_resource->isLoading(); }
+    bool loadFailedOrCanceled() const final { return m_resource && m_resource->loadFailedOrCanceled(); }
+    bool needsRevalidation(CachePolicy policy) const final
+    {
+        return m_resource && m_resource->makeRevalidationDecision(policy) != CachedResource::RevalidationDecision::No;
     }
     ResourceKind kind() const final
     {
@@ -67,6 +75,10 @@ private:
 // A slot of the wrong kind is a release assertion failure.
 CachedImage* cachedImage(const CSSResourceSlot&);
 CachedFont* cachedFont(const CSSResourceSlot&);
+CachedSVGDocumentReference* cachedSVGDocumentReference(const CSSResourceSlot&);
+// The import-fetch view of a style sheet resource that its owner loaded itself (HTMLLinkElement): the sheet is parsed
+// and reported through the same StyleSheetContents entry points as an @import. It is never started or stopped.
+Ref<CSSImportFetch> makeStyleSheetImportFetch(const CachedCSSStyleSheet&);
 RefPtr<CSSImportFetch> requestCSSImport(Document&, URL&&, const CSSImportRequest&, CSSImportFetchClient&, CSSImportFetch* previousFetch = nullptr);
 
 } // namespace WebCore

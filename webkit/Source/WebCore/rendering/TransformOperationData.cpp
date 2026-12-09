@@ -27,6 +27,7 @@
 #include "TransformOperationData.h"
 
 #include "LegacyRenderSVGModelObject.h"
+#include "MotionPath.h"
 #include "RenderSVGModelObject.h"
 
 namespace WebCore {

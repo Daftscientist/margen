@@ -26,7 +26,6 @@
 #include "CSSFontFamilyNameValue.h"
 
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 #include <wtf/Hasher.h>
 
 namespace WebCore {
@@ -63,9 +62,5 @@ bool CSSFontFamilyNameValue::addDerivedHash(Hasher& hasher) const
     return true;
 }
 
-Ref<DeprecatedCSSOMValue> CSSFontFamilyNameValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_fontFamilyName);
-}
 
 } // namespace WebCore

@@ -38,6 +38,7 @@
 #include "Element.h"
 #include "FrameViewHost.h"
 #include "GraphicsContext.h"
+#include "MemoryCache.h"
 #include "HTMLFrameOwnerElement.h"
 #include "ImageQualityController.h"
 #include "LocalFrameViewBase.h"
@@ -235,10 +236,10 @@ void LocalFrameViewBase::willPaintContents(GraphicsContext& context, const IntRe
 {
     RefPtr document = this->document();
 
-    paintingState.isTopLevelPainter = !sCurrentPaintTimeStamp;
+    paintingState.isTopLevelPainter = !MemoryCache::currentPaintTimeStamp();
 
     if (paintingState.isTopLevelPainter)
-        sCurrentPaintTimeStamp = MonotonicTime::now();
+        MemoryCache::setCurrentPaintTimeStamp(MonotonicTime::now());
 
     paintingState.paintBehavior = m_paintBehavior;
 
@@ -280,7 +281,7 @@ void LocalFrameViewBase::didPaintContents(GraphicsContext& context, const IntRec
     m_lastPaintTime = MonotonicTime::now();
 
     if (paintingState.isTopLevelPainter)
-        sCurrentPaintTimeStamp = MonotonicTime();
+        MemoryCache::setCurrentPaintTimeStamp(MonotonicTime());
 
     if (!context.paintingDisabled()) {
         // FIXME: should probably not fire milestones for snapshot painting. https://bugs.webkit.org/show_bug.cgi?id=117623

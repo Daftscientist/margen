@@ -35,9 +35,7 @@
 #include "CSSCustomIdentValue.h"
 #include "CSSGridLineValue.h"
 #include "CSSKeywordValueInlines.h"
-#include "StyleBuilderChecking.h"
 #include "StyleKeyword+Logging.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Logging.h"
 #include <wtf/text/TextStream.h>
 
@@ -108,114 +106,6 @@ int GridPosition::min()
 void GridPosition::setMaxPositionForTesting(unsigned maxPosition)
 {
     maxPositionForTesting = static_cast<int>(maxPosition);
-}
-
-// MARK: - Conversion
-
-template<> struct ToCSS<GridPosition> { auto operator()(const GridPosition&, const Style::ComputedStyle&) -> CSS::GridLine; };
-template<> struct ToStyle<CSS::GridLine> { auto operator()(const CSS::GridLine&, const BuilderState&) -> GridPosition; };
-
-template<> struct ToCSS<GridPosition::Explicit> { auto operator()(const GridPosition::Explicit&, const Style::ComputedStyle&) -> CSS::GridLine::Explicit; };
-template<> struct ToStyle<CSS::GridLine::Explicit> { auto operator()(const CSS::GridLine::Explicit&, const BuilderState&) -> GridPosition::Explicit; };
-
-template<> struct ToCSS<GridPosition::Span> { auto operator()(const GridPosition::Span&, const Style::ComputedStyle&) -> CSS::GridLine::Span; };
-template<> struct ToStyle<CSS::GridLine::Span> { auto operator()(const CSS::GridLine::Span&, const BuilderState&) -> GridPosition::Span; };
-
-auto ToCSS<GridPosition>::operator()(const GridPosition& value, const Style::ComputedStyle& style) -> CSS::GridLine
-{
-    return WTF::switchOn(value,
-        [&](CSS::Keyword::Auto keyword) -> CSS::GridLine {
-            return keyword;
-        },
-        [&](const CustomIdent& customIdent) -> CSS::GridLine {
-            return toCSS(customIdent, style);
-        },
-        [&](const GridPosition::Explicit& gridPositionExplicit) -> CSS::GridLine {
-            return toCSS(gridPositionExplicit, style);
-        },
-        [&](const GridPosition::Span& gridPositionSpan) -> CSS::GridLine {
-            return toCSS(gridPositionSpan, style);
-        }
-    );
-}
-
-auto ToStyle<CSS::GridLine>::operator()(const CSS::GridLine& value, const BuilderState& state) -> GridPosition
-{
-    return WTF::switchOn(value,
-        [&](CSS::Keyword::Auto keyword) -> GridPosition {
-            return keyword;
-        },
-        [&](const CSS::CustomIdent& customIdent) -> GridPosition {
-            return toStyle(customIdent, state);
-        },
-        [&](const CSS::GridLineExplicit& gridLineExplicit) -> GridPosition {
-            return toStyle(gridLineExplicit, state);
-        },
-        [&](const CSS::GridLineSpan& gridLineSpan) -> GridPosition {
-            return toStyle(gridLineSpan, state);
-        }
-    );
-}
-
-auto ToCSS<GridPosition::Explicit>::operator()(const GridPosition::Explicit& value, const Style::ComputedStyle& style) -> CSS::GridLine::Explicit
-{
-    return CSS::GridLineExplicit {
-        toCSS(value.position, style),
-        !value.name.value.isNull() ? std::optional { toCSS(value.name, style) } : std::nullopt,
-    };
-}
-
-auto ToStyle<CSS::GridLine::Explicit>::operator()(const CSS::GridLine::Explicit& value, const BuilderState& state) -> GridPosition::Explicit
-{
-    return GridPosition::Explicit {
-        toStyle(value.index, state),
-        toStyle(value.name, state).value_or(CustomIdent { nullAtom() }),
-    };
-}
-
-auto ToCSS<GridPosition::Span>::operator()(const GridPosition::Span& value, const Style::ComputedStyle& style) -> CSS::GridLine::Span
-{
-    return CSS::GridLineSpan {
-        toCSS(value.position, style),
-        !value.name.value.isNull() ? std::optional { toCSS(value.name, style) } : std::nullopt,
-    };
-}
-
-auto ToStyle<CSS::GridLine::Span>::operator()(const CSS::GridLine::Span& value, const BuilderState& state) -> GridPosition::Span
-{
-    return GridPosition::Span {
-        toStyle(value.index, state),
-        toStyle(value.name, state).value_or(CustomIdent { nullAtom() }),
-    };
-}
-
-auto CSSValueConversion<GridPosition>::operator()(BuilderState& state, const CSSValue& value) -> GridPosition
-{
-    using namespace CSS::Literals;
-
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueAuto:
-            return CSS::Keyword::Auto { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Auto { };
-        }
-    }
-
-    if (auto* customIdentValue = dynamicDowncast<CSSCustomIdentValue>(value))
-        return toStyleFromCSSValue<CustomIdent>(state, *customIdentValue);
-
-    RefPtr gridLineValue = requiredDowncast<CSSGridLineValue>(state, value);
-    if (!gridLineValue)
-        return CSS::Keyword::Auto { };
-
-    return toStyle(gridLineValue->line(), state);
-}
-
-Ref<CSSValue> CSSValueCreation<GridPosition>::operator()(CSSValuePool& pool, const Style::ComputedStyle& style, const GridPosition& value)
-{
-    return CSS::createCSSValue(pool, toCSS(value, style));
 }
 
 } // namespace Style

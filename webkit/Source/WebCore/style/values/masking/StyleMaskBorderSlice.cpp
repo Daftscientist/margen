@@ -28,40 +28,11 @@
 
 #include "AnimationUtilities.h"
 #include "CSSMaskBorderSliceValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+Conversions.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 
 namespace WebCore {
 namespace Style {
-
-// MARK: - Conversion
-
-auto ToCSS<MaskBorderSlice>::operator()(const MaskBorderSlice& value, const Style::ComputedStyle& style) -> CSS::MaskBorderSlice
-{
-    return { toCSS(value.values, style), value.fill };
-}
-
-auto ToStyle<CSS::MaskBorderSlice>::operator()(const CSS::MaskBorderSlice& value, const BuilderState& state) -> MaskBorderSlice
-{
-    return { toStyle(value.values, state), value.fill };
-}
-
-auto CSSValueConversion<MaskBorderSlice>::operator()(BuilderState& state, const CSSValue& value) -> MaskBorderSlice
-{
-    if (RefPtr sliceValue = dynamicDowncast<CSSMaskBorderSliceValue>(value))
-        return toStyle(sliceValue->slices(), state);
-
-    // Values coming from CSS Typed OM may not have been converted to a CSSMaskBorderSliceValue.
-    return toStyleFromCSSValue<MaskBorderSlice::Value>(state, value);
-}
-
-auto CSSValueCreation<MaskBorderSlice>::operator()(CSSValuePool&, const Style::ComputedStyle& style, const MaskBorderSlice& value) -> Ref<CSSValue>
-{
-    return CSSMaskBorderSliceValue::create(toCSS(value, style));
-}
 
 // MARK: - Blending
 

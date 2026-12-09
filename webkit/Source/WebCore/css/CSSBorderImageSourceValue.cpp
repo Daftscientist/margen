@@ -28,7 +28,6 @@
 #include "CSSBorderImageSourceValue.h"
 
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 
 namespace WebCore {
 
@@ -55,7 +54,7 @@ bool CSSBorderImageSourceValue::equals(const CSSBorderImageSourceValue& other) c
     return m_source == other.m_source;
 }
 
-bool CSSBorderImageSourceValue::customTraverseSubresources(NOESCAPE const Function<bool(const CachedResource&)>& handler) const
+bool CSSBorderImageSourceValue::customTraverseSubresources(NOESCAPE const Function<bool(const CSSResourceSlot&)>& handler) const
 {
     return WTF::switchOn(m_source,
         [&](CSS::Keyword::None) {
@@ -72,9 +71,5 @@ IterationStatus CSSBorderImageSourceValue::customVisitChildren(NOESCAPE const Fu
     return CSS::visitCSSValueChildren(function, m_source);
 }
 
-Ref<DeprecatedCSSOMValue> CSSBorderImageSourceValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_source);
-}
 
 } // namespace WebCore

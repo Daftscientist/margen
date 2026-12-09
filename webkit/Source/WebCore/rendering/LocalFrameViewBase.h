@@ -268,7 +268,6 @@ public:
     bool NODELETE isPainting() const;
     bool hasEverPainted() const { return !!m_lastPaintTime; }
     void setLastPaintTime(MonotonicTime lastPaintTime) { m_lastPaintTime = lastPaintTime; }
-    static MonotonicTime currentPaintTimeStamp() { return sCurrentPaintTimeStamp; } // returns 0 if not painting
     void incrementVisuallyNonEmptyCharacterCount(const String&);
     void incrementVisuallyNonEmptyPixelCount(const IntSize&);
     bool isVisuallyNonEmpty() const { return m_contentQualifiesAsVisuallyNonEmpty; }
@@ -393,7 +392,6 @@ protected:
     std::optional<OverrideViewportSize> m_largeViewportSizeOverride;
     bool m_shouldUseDynamicViewportUnitsAsDefault { false };
     Pagination m_pagination;
-    static MonotonicTime sCurrentPaintTimeStamp; // used for detecting decoded resource thrash in the cache
     std::unique_ptr<SingleThreadWeakKeyHashSet<RenderElement>> m_slowRepaintObjects;
     MonotonicTime m_lastPaintTime;
     Vector<FloatRect> m_trackedRepaintRects;

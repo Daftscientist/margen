@@ -31,7 +31,6 @@
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 #include "CSSSerializationContext.h"
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 #include <wtf/Hasher.h>
 
 namespace WebCore {
@@ -68,9 +67,5 @@ bool CSSCustomIdentValue::addDerivedHash(Hasher& hasher) const
     return true;
 }
 
-Ref<DeprecatedCSSOMValue> CSSCustomIdentValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_customIdent);
-}
 
 } // namespace WebCore

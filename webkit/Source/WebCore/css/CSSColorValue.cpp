@@ -27,7 +27,6 @@
 
 #include "CSSKeywordValue.h"
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 
 namespace WebCore {
 
@@ -86,9 +85,5 @@ IterationStatus CSSColorValue::customVisitChildren(NOESCAPE const Function<Itera
     return CSS::visitCSSValueChildren(func, m_color);
 }
 
-Ref<DeprecatedCSSOMValue> CSSColorValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_color);
-}
 
 } // namespace WebCore

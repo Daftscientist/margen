@@ -353,7 +353,7 @@ std::pair<String, MarkupAccumulator::IsCreatedByURLReplacement> MarkupAccumulato
 {
     if (auto* link = dynamicDowncast<HTMLLinkElement>(element); link && m_serializationContext) {
         if (RefPtr cssStyleSheet = link->sheet()) {
-            auto replacementURLString = m_serializationContext->replacementURLStringsForCSSStyleSheet.get(*cssStyleSheet);
+            auto replacementURLString = m_serializationContext->replacementURLStringForStyleSheet(*cssStyleSheet);
             if (!replacementURLString.isEmpty())
                 return { replacementURLString, IsCreatedByURLReplacement::Yes };
         }

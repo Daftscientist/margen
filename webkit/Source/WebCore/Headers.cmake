@@ -64,8 +64,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/LayoutType.h
     rendering/CompositingTriggerFlags.h
     dom/InvalidateContentEventRegionsReason.h
-    dom/NewFrameOpenerPolicy.h
-    dom/FrameLoadState.h
+    platform/network/NewFrameOpenerPolicy.h
+    platform/network/FrameLoadState.h
     dom/FrameViewRetention.h
     css/ImageLoadingTypes.h
     css/ClearPreloadsMode.h
@@ -197,7 +197,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/EffectTiming.h
     animation/FillMode.h
     animation/FrameRateAligner.h
-    animation/IterationCompositeOperation.h
+    platform/animation/IterationCompositeOperation.h
     animation/KeyframeAnimationOptions.h
     animation/KeyframeEffect.h
     animation/KeyframeEffectOptions.h
@@ -206,7 +206,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     animation/OptionalEffectTiming.h
     animation/PlaybackDirection.h
     animation/ResolvableTimelineRange.h
-    animation/ScrollAxis.h
+    platform/animation/ScrollAxis.h
     animation/ScrollTimeline.h
     animation/ScrollTimelineOptions.h
     animation/StyleOriginatedAnimation.h
@@ -248,6 +248,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSKeywordValueInlines.h
     dom/cssom/CSSMediaRule.h
     css/CSSNamespacePrefixMap.h
+    css/CSSOMWrapperHandle.h
     dom/cssom/CSSPageDescriptors.h
     dom/cssom/CSSPageRule.h
     css/CSSPrimitiveValue.h
@@ -269,6 +270,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/CSSValueList.h
     css/CSSValuePair.h
     css/CSSValuePool.h
+    css/CSSValueVisitDerived.h
     css/CSSVariableData.h
     css/CSSWideKeyword.h
     css/ComputedStyleDependencies.h
@@ -283,8 +285,15 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     css/ShorthandSerializer.h
     css/StyleProperties.h
     css/StylePropertiesInlines.h
+    css/SelectorComponentLimit.h
     css/StyleRule.h
+    css/StyleRuleCounterStyle.h
+    css/StyleRuleKeyframe.h
+    css/StyleRuleKeyframes.h
+    css/StyleRulePositionTry.h
+    css/StyleRuleViewTransition.h
     css/StyleRuleImport.h
+    css/StyleRuleVisitDerived.h
     css/StyleRuleType.h
     dom/cssom/StyleSheet.h
     css/StyleSheetContents.h
@@ -583,7 +592,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/RenderPtr.h
     dom/RenderedDocumentMarker.h
     dom/RendererHandle.h
-    dom/SandboxFlags.h
+    platform/network/SandboxFlags.h
     dom/ScriptDisallowedScope.h
     dom/ScriptElement.h
     dom/ScriptExecutionContext.h
@@ -997,7 +1006,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     page/DOMSelection.h
     page/DOMWindow.h
     page/DebugPageOverlays.h
-    dom/DeprecatedGlobalSettings.h
+    platform/DeprecatedGlobalSettings.h
     page/DiagnosticLoggingKeys.h
     page/DiagnosticLoggingResultType.h
     dom/DisabledAdaptations.h
@@ -1071,7 +1080,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     dom/ScrollLogicalPosition.h
     dom/ScrollOptions.h
     dom/SecurityOrigin.h
-    dom/SecurityOriginData.h
+    platform/network/SecurityOriginData.h
     dom/SecurityOriginHash.h
     dom/SecurityPolicy.h
     dom/StorageBlockingPolicy.h
@@ -1450,6 +1459,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/FontDescription.h
     platform/graphics/FontFamilySpecificationNull.h
     platform/graphics/FontFeatureValues.h
+    platform/graphics/FontFormatSupport.h
     platform/graphics/FontGenericFamilies.h
     platform/graphics/FontMetrics.h
     platform/graphics/FontPalette.h
@@ -1517,6 +1527,8 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/graphics/ImageFrame.h
     platform/graphics/ImageObserver.h
     platform/graphics/ImageOrientation.h
+    platform/graphics/ImageSizeType.h
+    platform/graphics/WrappedImagePtr.h
     platform/graphics/ImagePaintingOptions.h
     platform/graphics/ImageResolution.h
     platform/graphics/ImageSource.h
@@ -1768,6 +1780,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/network/HTTPHeaderField.h
     platform/network/HTTPHeaderMap.h
     platform/network/HTTPHeaderValues.h
+    platform/network/HTTPHeadersToKeepFromCleaning.h
     platform/network/HTTPParsers.h
     platform/network/HTTPSByDefaultMode.h
     platform/network/HTTPStatusCodes.h
@@ -1812,6 +1825,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     platform/text/BidiContext.h
     platform/text/BidiRunList.h
     platform/text/LocaleToScriptMapping.h
+    platform/text/MetaCharsetParser.h
     platform/text/PlatformLocale.h
     platform/text/SegmentedString.h
     platform/text/StringWithDirection.h
@@ -1862,7 +1876,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/PaintFrequencyTracker.h
     rendering/PaintInfo.h
     rendering/PaintPhase.h
-    rendering/PathOperation.h
+    style/values/shapes/PathOperation.h
     rendering/PlatformRenderTheme.h
     rendering/RegionContext.h
     rendering/RelayoutScopeForScrollbarChange.h
@@ -1917,7 +1931,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     rendering/SubtreeScrollbarChangesState.h
 
     rendering/TextBoxSelectableRange.h
-    rendering/TransformOperationData.h
+    style/values/motion/TransformOperationData.h
     rendering/VisibleRectContext.h
 
     rendering/editing/EditingStyle.h
@@ -1976,9 +1990,9 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     style/AnchorPositionEvaluator.h
     style/InlineTextBoxStyle.h
-    dom/PseudoElementIdentifier.h
+    style/values/PseudoElementIdentifier.h
     style/ResolvedScopedName.h
-    style/ScopedName.h
+    style/values/ScopedName.h
     style/StyleAnchorInputs.h
     style/StyleAnimationInputs.h
     style/StyleChange.h
@@ -2004,7 +2018,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
     style/StyleScope.h
     style/StyleScopeIdentifier.h
     style/StyleScopeInvalidationServices.h
-    dom/selectors/StyleScopeOrdinal.h
+    style/values/StyleScopeOrdinal.h
     style/StyleTheme.h
     style/StyleUsedValueInputs.h
     style/Styleable.h
@@ -2237,6 +2251,7 @@ set(WebCore_PRIVATE_FRAMEWORK_HEADERS
 
     style/values/math/StyleMathDepth.h
 
+    style/values/motion/MotionPathData.h
     style/values/motion/StyleOffsetAnchor.h
     style/values/motion/StyleOffsetDistance.h
     style/values/motion/StyleOffsetPath.h

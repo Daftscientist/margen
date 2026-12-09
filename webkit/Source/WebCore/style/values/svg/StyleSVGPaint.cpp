@@ -28,9 +28,6 @@
 #include "AnimationUtilities.h"
 #include "CSSKeywordValue.h"
 #include "CSSURLValue.h"
-#include "StyleBuilderChecking.h"
-#include "StyleComputedStyle+SettersInlines.h"
-#include "StyleForVisitedLink.h"
 
 namespace WebCore {
 namespace Style {
@@ -40,59 +37,6 @@ bool containsCurrentColor(const Style::SVGPaint& paint)
     if (auto color = paint.tryAnyColor())
         return color->containsCurrentColor();
     return false;
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<SVGPaint>::operator()(BuilderState& state, const CSSValue& value, ForVisitedLink forVisitedLink) -> SVGPaint
-{
-    if (auto* list = dynamicDowncast<CSSValueList>(value)) {
-        Ref firstValue = *list->item(0);
-        RefPtr urlValue = requiredDowncast<CSSURLValue>(state, firstValue);
-        if (!urlValue)
-            return CSS::Keyword::None { };
-
-        auto url = toStyle(urlValue->url(), state);
-
-        if (list->size() == 1)
-            return url;
-
-        Ref secondItem = *list->item(1);
-        if (RefPtr keywordValue = dynamicDowncast<const CSSKeywordValue>(secondItem)) {
-            switch (keywordValue->valueID()) {
-            case CSSValueNone:
-                return SVGPaint::URLNone { url, CSS::Keyword::None { } };
-
-            case CSSValueCurrentcolor:
-                state.style().setDisallowsFastPathInheritance();
-                return SVGPaint::URLColor { url, Color::currentColor() };
-
-            default:
-                return SVGPaint::URLColor { url, toStyleFromCSSValue<Color>(state, *keywordValue, forVisitedLink) };
-            }
-        }
-
-        return SVGPaint::URLColor { url, toStyleFromCSSValue<Color>(state, secondItem, forVisitedLink) };
-    }
-
-    if (auto* urlValue = dynamicDowncast<CSSURLValue>(value))
-        return toStyle(urlValue->url(), state);
-
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-
-        case CSSValueCurrentcolor:
-            state.style().setDisallowsFastPathInheritance();
-            return Color { Color::currentColor() };
-
-        default:
-            return toStyleFromCSSValue<Color>(state, *keywordValue, forVisitedLink);
-        }
-    }
-
-    return toStyleFromCSSValue<Color>(state, value, forVisitedLink);
 }
 
 // MARK: - Blending

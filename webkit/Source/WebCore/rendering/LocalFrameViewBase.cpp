@@ -856,7 +856,6 @@ FloatSize LocalFrameViewBase::sizeForCSSDynamicViewportUnits() const
     return viewportConstrainedVisibleContentRect().size();
 }
 
-MonotonicTime LocalFrameViewBase::sCurrentPaintTimeStamp { };
 template<typename CharacterType>
 static size_t nonWhitespaceLength(std::span<const CharacterType> characters)
 {

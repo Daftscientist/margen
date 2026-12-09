@@ -1,6 +1,6 @@
 [package]
 name = "cssparse"
-description = "CSS Syntax tokenizer from WebKit, usable on its own: no DOM, no layout, no rendering"
+description = "WebKit's CSS tokenizer, parser and serializer, usable on its own: no DOM, no loader, no layout, no rendering"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -67,10 +67,27 @@ print(f"G2 css: {s[1]} seams; {p[1]} MB plain closure; {s[2]} MB after cuts")
 print(seams[seams.index('seams by the subsystem'):seams.index('seams (component symbol')])
 print(f"G2 resload: {rs[1]} seams; {rp[1]} MB plain closure; {rs[2]} MB after cuts")
 print(resload_seams[resload_seams.index('seams by the subsystem'):resload_seams.index('seams (component symbol')])
-failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0 or counts['resload']['seams'] != 0
-print('G2 link gate: ' + ('RED' if failed else 'GREEN'))
+# Decision O2: resload must reach 0 seams before G2 closes. Until the G2 L load-driver package lands it is REPORT-ONLY: its count is printed on every run
+# and never reported as passing while it is above 0 (docs/cut/G2-resload-handoff.md). There is no ceiling. The css model (cssmodel/cssparse) is strict:
+# 0 seams, plain closure <= 6 MB, 0 include violations and the isolation test. G2 L makes resload strict by deleting the report-only branch below (or
+# by setting G2_RESLOAD_STRICT=1 now, which fails the gate while resload has any seam).
+import os
+resload_open = counts['resload']['seams'] != 0
+resload_strict = os.environ.get('G2_RESLOAD_STRICT') == '1'
+print(f"G2 resload {'(STRICT)' if resload_strict else '(report-only until G2 L)'}: {counts['resload']['seams']} seams; O2 requires 0")
+css_failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0
+print('G2 cssmodel gate: ' + ('RED' if css_failed else 'GREEN (0 seams, closure within 6 MB)'))
+print('G2 acceptance: ' + (f"OPEN, not closed: resload has {counts['resload']['seams']} seams (O2 requires 0; closes with G2 L)" if resload_open else 'resload at 0 (O2 met)'))
+failed = css_failed or (resload_strict and resload_open)
+if failed:
+    print('G2 link gate: RED')
 if failed and sys.argv[1] != '1':
     sys.exit(1)
 CHECK
 # Include failures are still reported if the link gate is red in report mode.
 python3 scripts/g2-model-includes.py $(if [ "$REPORT" = 1 ]; then echo --report-only; fi)
+# Isolation (design 5.3): crates/cssparse builds and passes its tests from a copy with no webkit/ tree and no engine build, and its linked test
+# binary contains none of the engine subsystems the model must not reach. Not run in --report-only (it builds the crate in a scratch workspace).
+if [ "$REPORT" != 1 ]; then
+  scripts/check-isolation.sh cssparse 'WebCore::(Document|Node([^N]|$)|Element|ContainerNode|Cached[A-Za-z]*|ResourceLoader|MemoryCache|Page|LocalFrame|Frame|Render[A-Za-z]*|FontCascade|Style::(Builder|BuilderState|ComputedStyle|Resolver|Scope))|Skia|SkCanvas' margen-wtf margen-build
+fi

@@ -190,4 +190,11 @@ bool HTMLMetaCharsetParser::checkForMetaCharset(std::span<const uint8_t> data)
     return false;
 }
 
+void registerHTMLMetaCharsetParser()
+{
+    MetaCharsetParser::setFactory([]() -> std::unique_ptr<MetaCharsetParser> {
+        return makeUnique<HTMLMetaCharsetParser>();
+    });
+}
+
 }

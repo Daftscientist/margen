@@ -27,6 +27,7 @@
 #pragma once
 
 #include <WebCore/HTTPHeaderNames.h>
+#include <WebCore/HTTPHeadersToKeepFromCleaning.h>
 #include <WebCore/ReferrerPolicy.h>
 #include <WebCore/ResourceResponse.h>
 #include <WebCore/StoredCredentialsPolicy.h>
@@ -63,16 +64,6 @@ WEBCORE_EXPORT void updateRequestForAccessControl(ResourceRequest&, SecurityOrig
 WEBCORE_EXPORT ResourceRequest createAccessControlPreflightRequest(const ResourceRequest&, SecurityOrigin&, const String&, bool includeFetchMetadata);
 enum class SameOriginFlag : bool { No, Yes };
 CachedResourceRequest createPotentialAccessControlRequest(ResourceRequest&&, ResourceLoaderOptions&&, Document&, const String& crossOriginAttribute, SameOriginFlag = SameOriginFlag::No);
-
-enum class HTTPHeadersToKeepFromCleaning : uint8_t {
-    ContentType = 1 << 0,
-    Referer = 1 << 1,
-    Origin = 1 << 2,
-    UserAgent = 1 << 3,
-    AcceptEncoding = 1 << 4,
-    CacheControl = 1 << 5,
-    Pragma = 1 << 6
-};
 
 OptionSet<HTTPHeadersToKeepFromCleaning> httpHeadersToKeepFromCleaning(const HTTPHeaderMap&);
 WEBCORE_EXPORT void cleanHTTPRequestHeadersForAccessControl(ResourceRequest&, OptionSet<HTTPHeadersToKeepFromCleaning>);

@@ -24,7 +24,7 @@
 
 #pragma once
 
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
+#include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+DeprecatedConversions.h"
 
 namespace WebCore {

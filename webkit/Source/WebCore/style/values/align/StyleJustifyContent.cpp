@@ -27,8 +27,6 @@
 #include "StyleJustifyContent.h"
 
 #include "CSSKeywordValue.h"
-#include "StyleBuilderChecking.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {
@@ -74,82 +72,6 @@ StyleContentAlignmentData JustifyContent::resolve(std::optional<StyleContentAlig
         return resolveOverflowPosition(ContentPosition::Right);
     }
     RELEASE_ASSERT_NOT_REACHED();
-}
-
-// MARK: - Conversion
-
-auto CSSValueConversion<JustifyContent>::operator()(BuilderState& state, const CSSValue& value) -> JustifyContent
-{
-    if (RefPtr keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        // <normal>
-        case CSSValueNormal:
-            return CSS::Keyword::Normal { };
-        // <content-distribution>
-        case CSSValueSpaceBetween:
-            return CSS::Keyword::SpaceBetween { };
-        case CSSValueSpaceAround:
-            return CSS::Keyword::SpaceAround { };
-        case CSSValueSpaceEvenly:
-            return CSS::Keyword::SpaceEvenly { };
-        case CSSValueStretch:
-            return CSS::Keyword::Stretch { };
-        // <overflow-position>? [ <content-position> | left | right ]
-        case CSSValueCenter:
-            return CSS::Keyword::Center { };
-        case CSSValueStart:
-            return CSS::Keyword::Start { };
-        case CSSValueEnd:
-            return CSS::Keyword::End { };
-        case CSSValueFlexStart:
-            return CSS::Keyword::FlexStart { };
-        case CSSValueFlexEnd:
-            return CSS::Keyword::FlexEnd { };
-        case CSSValueLeft:
-            return CSS::Keyword::Left { };
-        case CSSValueRight:
-            return CSS::Keyword::Right { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Normal { };
-        }
-    }
-
-    auto pair = requiredPairDowncast<CSSKeywordValue>(state, value);
-    if (!pair)
-        return CSS::Keyword::Normal { };
-
-    auto consumeAfterOverflowPosition = [&](auto overflowPosition, auto secondValueID) -> JustifyContent {
-        switch (secondValueID) {
-        case CSSValueCenter:
-            return { CSS::Keyword::Center { }, overflowPosition };
-        case CSSValueStart:
-            return { CSS::Keyword::Start { }, overflowPosition };
-        case CSSValueEnd:
-            return { CSS::Keyword::End { }, overflowPosition };
-        case CSSValueFlexStart:
-            return { CSS::Keyword::FlexStart { }, overflowPosition };
-        case CSSValueFlexEnd:
-            return { CSS::Keyword::FlexEnd { }, overflowPosition };
-        case CSSValueLeft:
-            return { CSS::Keyword::Left { }, overflowPosition };
-        case CSSValueRight:
-            return { CSS::Keyword::Right { }, overflowPosition };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::Normal { };
-        }
-    };
-
-    switch (pair->first->valueID()) {
-    case CSSValueUnsafe:
-        return consumeAfterOverflowPosition(CSS::Keyword::Unsafe { }, pair->second->valueID());
-    case CSSValueSafe:
-        return consumeAfterOverflowPosition(CSS::Keyword::Safe { }, pair->second->valueID());
-    default:
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::Normal { };
-    }
 }
 
 } // namespace Style

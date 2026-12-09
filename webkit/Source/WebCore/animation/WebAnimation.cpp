@@ -54,6 +54,7 @@
 #include "StyleExtractor.h"
 #include "StyleOriginatedAnimation.h"
 #include "StylePropertyShorthand.h"
+#include "StyleResolutionContexts.h"
 #include "StyleResolver.h"
 #include "StyleableRenderAdapter.h"
 #include "StyledElement.h"
@@ -66,8 +67,6 @@
 #include <wtf/text/WTFString.h>
 
 #include "DocumentUIClient.h"
-
-#include "StyleResolutionContexts.h"
 
 namespace WebCore {
 

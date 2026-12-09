@@ -30,7 +30,7 @@ class TextCodec;
 
 namespace WebCore {
 
-class HTMLMetaCharsetParser;
+class MetaCharsetParser;
 
 class TextResourceDecoder : public RefCounted<TextResourceDecoder> {
 public:
@@ -89,7 +89,7 @@ private:
     ContentType m_contentType;
     PAL::TextEncoding m_encoding;
     std::unique_ptr<PAL::TextCodec> m_codec;
-    std::unique_ptr<HTMLMetaCharsetParser> m_charsetParser;
+    std::unique_ptr<MetaCharsetParser> m_charsetParser;
     EncodingSource m_source { DefaultEncoding };
     ASCIILiteral m_parentFrameAutoDetectedEncoding;
     Vector<uint8_t> m_buffer;

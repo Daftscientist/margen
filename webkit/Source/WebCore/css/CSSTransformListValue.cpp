@@ -31,7 +31,6 @@
 #include "config.h"
 #include "CSSTransformListValue.h"
 
-#include "DeprecatedCSSOMValueList.h"
 
 namespace WebCore {
 
@@ -55,9 +54,5 @@ Ref<CSSTransformListValue> CSSTransformListValue::create(Ref<CSSValue> value)
     return adoptRef(*new CSSTransformListValue(WTF::move(value)));
 }
 
-Ref<DeprecatedCSSOMValue> CSSTransformListValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return DeprecatedCSSOMValueList::create(*this, owner);
-}
 
 } // namespace WebCore

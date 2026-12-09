@@ -122,7 +122,7 @@ static CSSCalc::CanonicalDimension::Dimension NODELETE determineCanonicalDimensi
 
 static BuilderState* builderStateForConversionData(const CSSToLengthConversionData& conversionData)
 {
-    auto* context = static_cast<const LengthResolutionContext*>(conversionData.context());
+    auto* context = lengthResolutionContext(conversionData);
     return context ? context->styleBuilderState() : nullptr;
 }
 
@@ -484,7 +484,6 @@ std::optional<double> resolveRandomBaseValue(const Random::Sharing& sharing, Sty
         }
     );
 }
-
 
 } // namespace WebCore::CSSCalc
 

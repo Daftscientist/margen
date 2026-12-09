@@ -140,3 +140,194 @@ pub fn tokenize(css: &str) -> Vec<Token> {
         out
     }
 }
+
+// MARK: - Parsing and serialization
+
+#[repr(C)]
+struct RawRules {
+    _private: [u8; 0],
+}
+
+extern "C" {
+    fn margen_css_string_free(s: *mut c_char);
+    fn margen_css_parse_value(prop: *const c_char, prop_len: usize, value: *const c_char, value_len: usize, out_len: *mut usize) -> *mut c_char;
+    fn margen_css_parse_declarations(css: *const c_char, len: usize, out_len: *mut usize) -> *mut c_char;
+    fn margen_css_parse_selector_list(css: *const c_char, len: usize, out_len: *mut usize) -> *mut c_char;
+    fn margen_css_parse_stylesheet(css: *const c_char, len: usize) -> *mut RawRules;
+    fn margen_css_rules_len(rules: *const RawRules) -> usize;
+    fn margen_css_rules_type(rules: *const RawRules, index: usize) -> u32;
+    fn margen_css_rules_selector(rules: *const RawRules, index: usize, len: *mut usize) -> *const c_char;
+    fn margen_css_rules_declarations(rules: *const RawRules, index: usize, len: *mut usize) -> *const c_char;
+    fn margen_css_rules_field(rules: *const RawRules, index: usize, field: u32, len: *mut usize) -> *const c_char;
+    fn margen_css_rules_layer_count(rules: *const RawRules, index: usize) -> usize;
+    fn margen_css_rules_has_import_layer(rules: *const RawRules, index: usize) -> u32;
+    fn margen_css_rules_layer_segment_count(rules: *const RawRules, index: usize, layer: usize) -> usize;
+    fn margen_css_rules_layer_segment(rules: *const RawRules, index: usize, layer: usize, segment: usize, len: *mut usize) -> *const c_char;
+    fn margen_css_rules_free(rules: *mut RawRules);
+}
+
+/// WebCore atoms and name tables belong to the thread that creates them, so every parser call runs on one dedicated engine thread.
+fn on_engine_thread<T: Send + 'static>(job: impl FnOnce() -> T + Send + 'static) -> T {
+    use std::sync::{mpsc, Mutex, OnceLock};
+    type Job = Box<dyn FnOnce() + Send>;
+    static ENGINE: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
+    let sender = ENGINE.get_or_init(|| {
+        let (tx, rx) = mpsc::channel::<Job>();
+        std::thread::Builder::new()
+            .name("cssparse-engine".into())
+            .stack_size(64 << 20)
+            .spawn(move || {
+                for job in rx {
+                    job();
+                }
+            })
+            .expect("spawn the cssparse engine thread");
+        Mutex::new(tx)
+    });
+    let (done_tx, done_rx) = mpsc::channel();
+    sender.lock().unwrap().send(Box::new(move || {
+        let _ = done_tx.send(job());
+    })).expect("the cssparse engine thread is running");
+    done_rx.recv().expect("the cssparse engine thread answered")
+}
+
+unsafe fn take_string(ptr: *mut c_char, len: usize) -> Option<String> {
+    if ptr.is_null() {
+        return None;
+    }
+    let s = to_string(ptr, len);
+    margen_css_string_free(ptr);
+    Some(s)
+}
+
+/// Parse `value` as the value of the CSS property `property` and return its serialization, or `None` when the
+/// property is unknown or the value does not parse (`parse_value("color", "RED")` is `Some("red")`).
+pub fn parse_value(property: &str, value: &str) -> Option<String> {
+    let (property, value) = (property.to_owned(), value.to_owned());
+    on_engine_thread(move || parse_value_here(&property, &value))
+}
+
+fn parse_value_here(property: &str, value: &str) -> Option<String> {
+    // SAFETY: the engine copies both inputs; the returned buffer is freed by `take_string`.
+    unsafe {
+        let mut len = 0usize;
+        let ptr = margen_css_parse_value(property.as_ptr() as *const c_char, property.len(), value.as_ptr() as *const c_char, value.len(), &mut len);
+        take_string(ptr, len)
+    }
+}
+
+/// Parse a declaration list (the content of a `style` attribute) and return it serialized, or `None` when
+/// nothing in it is a valid declaration.
+pub fn parse_declarations(css: &str) -> Option<String> {
+    let css = css.to_owned();
+    on_engine_thread(move || parse_declarations_here(&css))
+}
+
+fn parse_declarations_here(css: &str) -> Option<String> {
+    // SAFETY: as for `parse_value`.
+    unsafe {
+        let mut len = 0usize;
+        let ptr = margen_css_parse_declarations(css.as_ptr() as *const c_char, css.len(), &mut len);
+        take_string(ptr, len)
+    }
+}
+
+/// Parse a selector list and return its serialization, or `None` when it is invalid.
+pub fn parse_selector_list(css: &str) -> Option<String> {
+    let css = css.to_owned();
+    on_engine_thread(move || parse_selector_list_here(&css))
+}
+
+fn parse_selector_list_here(css: &str) -> Option<String> {
+    // SAFETY: as for `parse_value`.
+    unsafe {
+        let mut len = 0usize;
+        let ptr = margen_css_parse_selector_list(css.as_ptr() as *const c_char, css.len(), &mut len);
+        take_string(ptr, len)
+    }
+}
+
+/// WebCore's `StyleRuleType` numbers for the rules `parse_stylesheet` reports.
+pub mod rule_type {
+    pub const STYLE: u32 = 1;
+    pub const IMPORT: u32 = 3;
+    pub const MEDIA: u32 = 4;
+    pub const NAMESPACE: u32 = 10;
+    pub const SUPPORTS: u32 = 12;
+    pub const LAYER_BLOCK: u32 = 16;
+    pub const LAYER_STATEMENT: u32 = 17;
+}
+
+/// A top-level rule of a parsed style sheet.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Rule {
+    /// WebCore's `StyleRuleType` (1 style, 3 import, 4 media, 10 namespace, 12 supports, 16 layer block, 17 layer statement, ...; see [`rule_type`]).
+    pub rule_type: u32,
+    /// For style rules: the serialized selector list, else empty.
+    pub selector: String,
+    /// For style rules: the serialized declaration block, else empty.
+    pub declarations: String,
+    /// For `@import`: the specifier as written. Imports are reported, never fetched: the standalone parser has no loader.
+    pub href: String,
+    /// For `@namespace`: the prefix (empty for the default namespace).
+    pub namespace_prefix: String,
+    /// For `@namespace`: the namespace URI.
+    pub namespace_uri: String,
+    /// Cascade layer names, each as its dotted segments: every name of a `@layer a, b.c;` statement, the one name of a `@layer x { }` block, or the
+    /// name of an `@import ... layer(x)` (see `import_layer`). Empty for other rules.
+    pub layers: Vec<Vec<String>>,
+    /// For `@import`: it has a `layer` or `layer(name)` clause. The anonymous `layer` has this set and an empty segment list in `layers[0]`.
+    pub import_layer: bool,
+}
+
+/// Parse a style sheet and return its top-level rules in source order, exactly as the engine's parser retains them for a standalone sheet:
+/// leading `@layer` statements, then `@import`, then `@namespace`, then the other rules. `@charset` is not a rule (it only selects the encoding).
+/// As in the engine, an `@import` after any other rule (leading `@layer` statements and `@charset` excepted) and an `@namespace` after any rule other
+/// than `@import`/leading `@layer` are invalid and dropped by the parser. An `@import` is returned as a rule and never fetched.
+pub fn parse_stylesheet(css: &str) -> Vec<Rule> {
+    let css = css.to_owned();
+    on_engine_thread(move || parse_stylesheet_here(&css))
+}
+
+fn parse_stylesheet_here(css: &str) -> Vec<Rule> {
+    // SAFETY: the engine copies the input; the list is freed below and every pointer read stays inside this function.
+    unsafe {
+        let rules = margen_css_parse_stylesheet(css.as_ptr() as *const c_char, css.len());
+        assert!(!rules.is_null());
+        let n = margen_css_rules_len(rules);
+        let mut out = Vec::with_capacity(n);
+        let field = |i: usize, which: u32| {
+            let mut len = 0usize;
+            let ptr = margen_css_rules_field(rules, i, which, &mut len);
+            to_string(ptr, len)
+        };
+        for i in 0..n {
+            let (mut sl, mut dl) = (0usize, 0usize);
+            let sp = margen_css_rules_selector(rules, i, &mut sl);
+            let dp = margen_css_rules_declarations(rules, i, &mut dl);
+            let layers = (0..margen_css_rules_layer_count(rules, i))
+                .map(|l| {
+                    (0..margen_css_rules_layer_segment_count(rules, i, l))
+                        .map(|k| {
+                            let mut len = 0usize;
+                            let ptr = margen_css_rules_layer_segment(rules, i, l, k, &mut len);
+                            to_string(ptr, len)
+                        })
+                        .collect()
+                })
+                .collect();
+            out.push(Rule {
+                rule_type: margen_css_rules_type(rules, i),
+                selector: to_string(sp, sl),
+                declarations: to_string(dp, dl),
+                href: field(i, 0),
+                namespace_prefix: field(i, 1),
+                namespace_uri: field(i, 2),
+                layers,
+                import_layer: margen_css_rules_has_import_layer(rules, i) != 0,
+            });
+        }
+        margen_css_rules_free(rules);
+        out
+    }
+}

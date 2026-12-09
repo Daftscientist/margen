@@ -27,7 +27,6 @@
 
 #include "CSSValueKeywords.h"
 #include "CSSValuePool.h"
-#include "CSSValueTypes+DeprecatedCSSOMValueCreation.h"
 #include <wtf/Hasher.h>
 
 namespace WebCore {
@@ -66,9 +65,5 @@ bool CSSKeywordValue::addDerivedHash(Hasher& hasher) const
     return true;
 }
 
-Ref<DeprecatedCSSOMValue> CSSKeywordValue::customCreateDeprecatedCSSOMWrapper(CSSStyleDeclaration& owner) const
-{
-    return CSS::createDeprecatedCSSOMValue(CSSValuePool::singleton(), owner, m_keyword);
-}
 
 } // namespace WebCore

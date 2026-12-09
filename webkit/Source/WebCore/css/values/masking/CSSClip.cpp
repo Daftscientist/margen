@@ -25,15 +25,10 @@
 #include "config.h"
 #include "CSSClip.h"
 
-#include "DeprecatedCSSOMPrimitiveValue.h"
 
 namespace WebCore {
 namespace CSS {
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<ClipRect>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const ClipRect& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(value, owner);
-}
 
 } // namespace Style
 } // namespace WebCore

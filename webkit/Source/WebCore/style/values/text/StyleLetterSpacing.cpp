@@ -26,7 +26,6 @@
 #include "StyleLetterSpacing.h"
 
 #include "StylePrimitiveNumericTypes+CSSValueConversion.h"
-
 #include "StyleResolutionContexts.h"
 
 namespace WebCore {

@@ -33,6 +33,7 @@
 
 #include "CSSFilterRenderer.h"
 #include "CachedSVGDocument.h"
+#include "CachedResourceSlot.h"
 #include "CachedSVGDocumentReference.h"
 #include "ContainerNodeInlines.h"
 #include "GraphicsContextSwitcher.h"
@@ -100,7 +101,7 @@ void RenderLayerFilters::updateReferenceFilterClients(const Style::Filter& filte
     for (auto& value : filter) {
         WTF::switchOn(value,
             [&](const Style::FilterReference& filterReference) {
-                RefPtr documentReference = filterReference.cachedSVGDocumentReference;
+                RefPtr documentReference = filterReference.svgDocument ? cachedSVGDocumentReference(*filterReference.svgDocument) : nullptr;
                 if (RefPtr cachedSVGDocument = documentReference ? documentReference->document() : nullptr) {
                     // Reference is external; wait for notifyFinished().
                     cachedSVGDocument->addClient(*this);

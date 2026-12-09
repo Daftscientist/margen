@@ -32,6 +32,7 @@
 #include "ComposedTreeIterator.h"
 #include "Document.h"
 #include "DocumentInlines.h"
+#include "DocumentSettingsValues.h"
 #include "DocumentUpdateDriver.h"
 #include "Element.h"
 #include "ElementInlines.h"

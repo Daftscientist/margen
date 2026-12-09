@@ -27,57 +27,10 @@
 
 #include "CSSKeywordValue.h"
 #include "CSSPrimitiveValue.h"
-#include "StyleBuilderChecking.h"
 #include "StylePrimitiveNumericTypes+Blending.h"
-#include "StylePrimitiveNumericTypes+CSSValueConversion.h"
 
 namespace WebCore {
 namespace Style {
-
-auto CSSValueConversion<ContainIntrinsicSize>::operator()(BuilderState& state, const CSSValue& value) -> ContainIntrinsicSize
-{
-    if (auto* keywordValue = dynamicDowncast<CSSKeywordValue>(value)) {
-        switch (keywordValue->valueID()) {
-        case CSSValueNone:
-            return CSS::Keyword::None { };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    if (auto* primitiveValue = dynamicDowncast<CSSPrimitiveValue>(value))
-        return toStyleFromCSSValue<ContainIntrinsicSize::Length>(state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f), *primitiveValue);
-
-    auto pair = requiredPairDowncast<CSSKeywordValue, CSSValue>(state, value);
-    if (!pair)
-        return CSS::Keyword::None { };
-
-    if (pair->first->valueID() != CSSValueAuto) {
-        state.setCurrentPropertyInvalidAtComputedValueTime();
-        return CSS::Keyword::None { };
-    }
-
-    if (RefPtr identSecondValue = dynamicDowncast<CSSKeywordValue>(pair->second)) {
-        switch (identSecondValue->valueID()) {
-        case CSSValueNone:
-            return { CSS::Keyword::Auto { }, CSS::Keyword::None { } };
-        default:
-            state.setCurrentPropertyInvalidAtComputedValueTime();
-            return CSS::Keyword::None { };
-        }
-    }
-
-    if (RefPtr primitiveSecondValue = dynamicDowncast<CSSPrimitiveValue>(pair->second)) {
-        return {
-            CSS::Keyword::Auto { },
-            toStyleFromCSSValue<ContainIntrinsicSize::Length>(state.cssToLengthConversionData().copyWithAdjustedZoom(1.0f), *primitiveSecondValue),
-        };
-    }
-
-    state.setCurrentPropertyInvalidAtComputedValueTime();
-    return CSS::Keyword::None { };
-}
 
 // MARK: - Blending
 
@@ -98,6 +51,5 @@ auto Blending<ContainIntrinsicSize>::blend(const ContainIntrinsicSize& a, const 
 
     return ContainIntrinsicSize { a.type, Style::blend(a.length, b.length, context) };
 }
-
 } // namespace Style
 } // namespace WebCore

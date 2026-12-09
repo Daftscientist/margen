@@ -28,7 +28,6 @@
 
 #include "CSSMarkup.h"
 #include "CSSStringValue.h"
-#include "DeprecatedCSSOMPrimitiveValue.h"
 #include <wtf/Hasher.h>
 #include <wtf/text/TextStream.h>
 
@@ -49,10 +48,6 @@ Ref<CSSValue> CSSValueCreation<String>::operator()(CSSValuePool&, const String& 
     return CSSStringValue::create(value);
 }
 
-Ref<DeprecatedCSSOMValue> DeprecatedCSSOMValueCreation<String>::operator()(CSSValuePool&, CSSStyleDeclaration& owner, const String& value)
-{
-    return DeprecatedCSSOMPrimitiveValue::create(value, owner);
-}
 
 // MARK: - Logging
 
