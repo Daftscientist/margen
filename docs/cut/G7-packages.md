@@ -27,10 +27,9 @@ Read `CLAUDE.md`, `docs/CUT-PLAN.md` (including its Scope rule), `docs/cut/G7-de
 | AXD | relocation of AX data headers used by pagerun into `dom/` | after G1 Z-D | AXN1, AXN2 | ¼ day |
 | R7 | relocation of the embedding files into `page/embedding/`, docshot classification | after G1 Z-D | EMB1, EMB2, DS | ¼ day |
 | AN | accelerated-animation factory (G5 decision 5) | after G3's animation package and G5's `KeyframeEffect` hand-off | P0 | ¼ day |
-| X-DT | `domtree`, `markdom` and `svgdom` crate extraction (handed over by G3 Z, 2026-12-08: G3-design.md "Z: results", items Z50 and Z51) | after G2 Z (`webnames`, `cssmodel`/`resload` crates), G6 Z3-Z5 (`gfxtypes`, `textshape`, `paintlist`) and G3 Z; svgdom also after its 18 seams close (G2 Z, G6 P3, G6 P9) | SK | ½ day |
-| X-SC | `stylecompose` crate extraction | after G4 R + P12, G3 Z, G5 N1/N2 | SK | ½ day |
+| X-SC | `stylecompose` crate extraction | after G4 R + P12, G3 Z2 (the crates `domtree`, `markdom`), G5 N1/N2 | SK | ½ day |
 | X-PC | `paintcompose` crate extraction | after G5 N1/N2, G6 Z | SK, LFV, OVL, AN | ½ day |
-| X-AX | `axtree` and `docshot` crate extraction | after G3 Z, G4 P12, G5 N1/N2 | AXR*, AXN*, AXD, DS, SK | ½ day |
+| X-AX | `axtree` and `docshot` crate extraction | after G3 Z2 (the crate `domtree`), G4 P12, G5 N1/N2 | AXR*, AXN*, AXD, DS, SK | ½ day |
 | X-PR | `pagerun` crate extraction | after G2 Z and every X above | EMB*, OVL, LFV, R7 | ½ day |
 | X-M | composition: `margen` on crates, partition, isolation, examples | after X-PR, G6 Z | MF, PH, PV | ½ day |
 | Z | strict gate and full parity | after G1–G6 close and all G7 packages | everything | ½ day + run time |
