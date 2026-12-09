@@ -31,6 +31,7 @@
 #include "BitmapImage.h"
 #include "GeometryUtilities.h"
 #include "GraphicsContext.h"
+#include "HitTestRequestStyle.h"
 #include "HitTestResult.h"
 #include "ImageBuffer.h"
 #include "ImageQualityController.h"
@@ -267,7 +268,7 @@ bool RenderSVGImage::nodeAtPoint(const HitTestRequest& request, HitTestResult& r
         return false;
 
     PointerEventsHitRules hitRules(PointerEventsHitRules::HitTestingTargetType::SVGImage, request, style().pointerEvents());
-    if (request.isVisibleForStyle(style()) || !hitRules.requireVisible) {
+    if (isVisibleForStyle(request, style()) || !hitRules.requireVisible) {
         if (hitRules.canHitFill) {
             if (m_objectBoundingBox.contains(localPoint)) {
                 updateHitTestResult(result, locationInContainer.point() - toLayoutSize(adjustedLocation));

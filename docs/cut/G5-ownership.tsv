@@ -279,7 +279,8 @@ g	rendering/GridTrackSizingAlgorithm.cpp
 g	rendering/GridTrackSizingAlgorithm.h
 d	rendering/HitTestLocation.cpp
 d	rendering/HitTestLocation.h
-d	rendering/HitTestRequest.cpp
+d	rendering/HitTestRequestStyle.cpp
+d	rendering/HitTestRequestStyle.h
 d	dom/HitTestRequest.h
 d	rendering/HitTestResult.cpp
 d	rendering/HitTestResult.h

@@ -227,6 +227,7 @@ def main():
     ap.add_argument('--seams', help='regex of symbols the component must NOT reach: repeatedly cut the last edge of the shortest path to one and list the cuts')
     ap.add_argument('--forbid-dirs', default='', help='additional forbidden group_of() directories, comma separated; also enables seam mode')
     ap.add_argument('--group-override', action='append', default=[], metavar='REGEX=DIR', help='attribute matching symbols before directory inference (repeatable, first match wins)')
+    ap.add_argument('--breakdown', type=int, default=0, metavar='N', help='boundary mode: also print the N largest source directories and the N largest symbols of the closure above the boundary')
     ap.add_argument('--find', action='store_true', help='only list global symbols matching the roots')
     ap.add_argument('--stop', help='seam mode: regex of boundary symbols (a lower crate). They are not traversed; edges into them are '
                     'reported as boundary cuts and not counted as seams')
@@ -411,6 +412,29 @@ def main():
                     stack.append(t)
             above = int(sum(int(node_size[n]) for n in seen3))
             print('%d boundary cuts; closure above the boundary with no seam cut: %d sections, %.2f MB' % (len(boundary_cuts), len(seen3), above / 1e6))
+            if a.breakdown:
+                for label, members in (('above the boundary with no seam cut', seen3), ('with every seam cut', seen2)):
+                    by_dir, by_cls, big, by_obj = collections.Counter(), collections.Counter(), [], collections.Counter()
+                    for n in members:
+                        d = allnames.get(n)
+                        if not d:
+                            by_obj[os.path.basename(str(g['paths'][int(node_obj[n])]))] += int(node_size[n])
+                        by_dir[group_of(d, idx_global) if d else '(unnamed)'] += int(node_size[n])
+                        m5 = re.search(r'(?:^|[ (<])((?:WebCore|WTF|PAL|JSC)::(?:[A-Za-z0-9_]+::)?[A-Za-z0-9_]+)', d or '')
+                        by_cls[m5.group(1) if m5 else ('(unnamed)' if not d else '(other)')] += int(node_size[n])
+                        big.append((int(node_size[n]), d or node_name[n]))
+                    print('closure %s, by source directory:' % label)
+                    for k, v in by_dir.most_common(a.breakdown):
+                        print('  %-44s %8.1f KB' % (k, v / 1e3))
+                    print('closure %s, by class:' % label)
+                    for k, v in by_cls.most_common(a.breakdown * 2):
+                        print('  %-60s %8.1f KB' % (k, v / 1e3))
+                    print('unnamed data of the closure %s, by object file:' % label)
+                    for k, v in by_obj.most_common(a.breakdown):
+                        print('  %-60s %8.1f KB' % (k, v / 1e3))
+                    print('largest sections, closure %s:' % label)
+                    for size, nm in sorted(big, reverse=True)[:a.breakdown]:
+                        print('  %8.1f KB  %s' % (size / 1e3, nm[:200]))
         by_target = collections.Counter()
         for src, dst in seams:
             by_target[group_of(allnames.get(dst, '?'), build_dir_index.cache if False else idx_global)] += 1

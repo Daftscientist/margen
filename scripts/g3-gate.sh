@@ -95,7 +95,7 @@ DOMTREE_DIRS=$(find $CORE/dom $CORE/html $CORE/xml -type d | sed "s#^webkit/Sour
 run() { # name, forbid regex, forbid dirs, stop dirs, allow regex, roots...
   local name=$1 forbid=$2 dirs=$3 stopdirs=$4 allow=$5; shift 5
   python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache "$OUT/g3-graph.pkl" --seams "$forbid" --forbid-dirs "$dirs" \
-    --stop "$STOP" --stop-dirs "$stopdirs" ${allow:+--allow "$allow"} "$@" > "$OUT/seams-g3-$name.txt" 2>&1
+    --stop "$STOP" --stop-dirs "$stopdirs" ${allow:+--allow "$allow"} ${G3_BREAKDOWN:+--breakdown $G3_BREAKDOWN} "$@" > "$OUT/seams-g3-$name.txt" 2>&1
   python3 scripts/symbol-closure.py --build "$BUILD" --src webkit --cache "$OUT/g3-graph.pkl" "$@" > "$OUT/closure-g3-$name.txt" 2>&1
   python3 scripts/g3-classify.py "$OUT/seams-g3-$name.txt" --json "$OUT/g3-classify-$name.json" > "$OUT/classify-g3-$name.txt"
 }

@@ -23,15 +23,18 @@
  */
 
 #include "config.h"
-#include "HitTestRequest.h"
+#include "HitTestRequestStyle.h"
 
+#include "HitTestRequest.h"
 #include "StyleComputedStyle+GettersInlines.h"
 
 namespace WebCore {
 
-bool HitTestRequest::isVisibleForStyle(const Style::ComputedStyle& style) const
+// G3 Z2: formerly HitTestRequest::isVisibleForStyle, declared in dom/HitTestRequest.h and defined here. The dom header must not
+// name a style type (domtree cannot define it), so the body is a free function in the render layer; the body is unchanged.
+bool isVisibleForStyle(const HitTestRequest& request, const Style::ComputedStyle& style)
 {
-    return (userTriggered() ? style.usedVisibility() : style.visibility()) == Visibility::Visible;
+    return (request.userTriggered() ? style.usedVisibility() : style.visibility()) == Visibility::Visible;
 }
 
 } // namespace WebCore
