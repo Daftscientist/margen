@@ -401,3 +401,28 @@ Not done in Z, with owners:
 - **webnames crate (O3):** QualifiedName and the generated name tables are vendored inside cssparse for now; extracting them into `crates/webnames` is the remaining step of O3.
 - **`g3-d3` merge: done.** `StyleScopeOrdinal.h` stays in `style/values/` (the model's `ScopedName.h` includes it); D3's stylesheet-owner edits to `HTMLLinkElement`, `HTMLStyleElement` and `StyledElement` are kept as merged. `Headers.cmake` took both sides in the merge of origin/rust-workspace (G4 P6 added `style/InlineTextBoxStyle.h`).
 
+## L results (2026-12-09)
+
+Package L (branch `g2-l`, author model Claude Sonnet 5.5): the resource-loading driver. It takes the 33 resload seams that G2 Z recorded as a handoff to **0**, makes `scripts/g2-gate.sh` zero-strict for resload (the ceiling line is deleted; there is no allowlist and the forbidden set is unchanged from section 5.1), and closes decision O2. The record per row, with the interface, is `docs/cut/G2-resload-handoff.md`.
+
+| | start of L (g2-z merged into rust-workspace) | after L |
+|---|---|---|
+| G2 resload seams (plain closure / after cuts) | 33 (22.62 MB / 2.70 MB) | **0 (2.69 MB / 2.69 MB)** |
+| row 2, `SVGImageCache` (`CachedImage`) | 7 | 0 |
+| row 3, `FrameLoader`, `PlatformStrategies`, `LocalFrame`, `CachedResourceLoader`, `Node` (`CachedResource::load`, `CachedImage::load`) | 9 | 0 |
+| row 4, `ResourceLoader`, `SubresourceLoader` (`CachedFont`, `CachedImage`, `CachedResource::allClientsRemoved`) | 5 | 0 |
+| row 5, `WeakPtr<Document>`, `EventListenerMap`, `RegisteredEventListener` (`CachedImage`) | 6 | 0 |
+| row 6, `SecurityOrigin`, `OriginAccessPatterns`, `UserContentURLPattern` (`CachedResource`) | 6 | 0 |
+| G2 css seams (plain closure) | 0 (4.19 MB) | 0 (4.19 MB) |
+| model include scan | 0 of 425 | 0 of 425 |
+| `scripts/g1-gate.sh` | exit 0, PAGE cuts 0, 261 objects, 0 violations, 13 boundary pairs | exit 0, PAGE cuts 0, STOP counts identical, 261 objects, 0 violations, 13 boundary pairs |
+
+What changed:
+
+- **Interfaces (P0b, `loader/cache/`).** `ResourceLoadDriver` (with the `ResourceLoadScope` identity token), `ResourceLoadHandle`, `RequestOrigin`, `SVGImageCacheHandle` (with its factory registry, `SVGImageCacheHandle.cpp`, the one new translation unit; `Sources.txt` line in the loader/cache block). The runtime implements them: `CachedResourceLoader` (driver), `SubresourceLoader` (handle), `SecurityOrigin` (origin), `SVGImageCache` (cache; factory registered in `PageRuntimeServicesProvider::registerOnce` beside `Image::setSVGImageCreator`).
+- **resload.** `CachedResource::load(ResourceLoadDriver&)`, `CachedImage::load` and `canSkipRevalidation`, `CachedFont::beginLoadIfNeeded` take the driver; `CachedResource::m_loader` is a `RefPtr<ResourceLoadHandle>`, `m_origin` a `RefPtr<RequestOrigin>`, `CachedImage::m_svgImageCache` a `std::unique_ptr<SVGImageCacheHandle>` and `m_skippingRevalidationDocument` a `RefPtr<ResourceLoadScope>`. The release-log lines of the load checks keep their wording and are printed by the driver. `isRequestCrossOrigin` and `CachedResource::loadFrom` use the origin's `canRequestURL` and `passesAccessControlCheckForResponse`.
+- **Caller handoff (mechanical, one commit; owners).** `dom/SecurityOrigin.{h,cpp}` (dom), `loader/SubresourceLoader.{h,cpp}`, `loader/DocumentLoader.cpp` and `page/Page.cpp`, `page/PageRuntimeServicesProvider.cpp`, `page/svgimage/SVGImage.cpp` (loading and page runtime), `svg/graphics/SVGImageCache.{h,cpp}` (G3 SV), `dom/ImageLoader.cpp` and `html/HTMLImageElement.cpp` (dom, html), `rendering/shapes/ShapeOutsideInfo.cpp` (G5 render: includes `SecurityOrigin.h` itself).
+- **Gate and records.** `scripts/g2-gate.sh` fails when resload has any seam; `check-quick.sh` comment updated; the four new headers are allowlisted resload headers with decision rows (`scripts/layer-includes-allow.txt`, `docs/cut/G1-data-headers.md`, owner G2 L). The g2-z merge exposed a latent missing include (`style/fonts/FontFace.cpp` used `autoAtom()` through a bundle that no longer supplied it), fixed in its own commit.
+- **Plumbing.** `checkResourceLoadDriver` in `g1_plumbing.cpp` (recording driver and handle, real loader, request origin, SVG image cache). Nine deliberate breakages of its switches were each caught at the expected check.
+
+Left: see "Left, with owners" in `docs/cut/G2-resload-handoff.md`. `scripts/g1-include-entries.py --check-decisions` still reports two problems that come from the merged g2-z tree and are unrelated to L (`loader/TextResourceDecoder.h` and `style/StyleScopeOrdinal.h` rows whose recorded destinations differ from the tree); they are present on `origin/g2-z` and belong to PR #55.
