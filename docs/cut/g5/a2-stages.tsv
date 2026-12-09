@@ -1,0 +1,18 @@
+package	path	stage	symbol_regex	evidence
+a2	dom/RenderPtr.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	layout/algorithms/g5/a2/RenderElementLayout.cpp	boxlayout	.*	typed A2 output
+a2	paint/g5/a2/RenderElementPaint.cpp	paint	.*	typed A2 output
+a2	paint/g5/a2/RenderElementStageRegistration.cpp	paint	.*	typed A2 output
+a2	paint/g5/a2/RenderElementStyle.cpp	compose	.*	typed A2 output (compose-stage adapter)
+a2	rendering/RenderElement.cpp	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderElement.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderElementInlines.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderElementStyleInlines.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderLayerModelObject.cpp	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderLayerModelObject.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderLayerModelObjectInlines.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderObjectDocument.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderObjectInlines.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/RenderObjectStyle.h	rendertree	.*	applied style, factory, layer topology and style-difference ownership; layout/paint/style-resolution execution extracted
+a2	rendering/stage/a2/RenderElementStageClients.h	rendertree	.*	typed A2 output
+a2	rendering/stage/a2/RenderElementStageState.h	rendertree	.*	typed A2 output

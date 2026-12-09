@@ -36,6 +36,10 @@ namespace WebCore {
 
 class ContainerNode;
 class BlendingKeyframes;
+class RenderElementLayoutClient;
+class RenderElementPaintClient;
+class RenderElementStyleClient;
+struct RenderElementStageState;
 class GraphicsLayerAnimation;
 class ReferencedSVGResources;
 class RenderBlock;
@@ -363,6 +367,21 @@ public:
 protected:
     RenderElement(Type, Element&, Style::ComputedStyle&&, OptionSet<TypeFlag>, TypeSpecificFlags);
     RenderElement(Type, Document&, Style::ComputedStyle&&, OptionSet<TypeFlag>, TypeSpecificFlags);
+public:
+    // Drops the cached typed stage handles (rendering/stage/a2); the next execution request
+    // rebinds them to the services of the renderer at that time. Every family implementation
+    // calls it from willDetachRenderer, so a renderer that moves to another context never keeps
+    // dispatching to the previous one.
+    void releaseStageHandles() const;
+
+protected:
+    // The typed stage clients (G5 A2). The upper-stage implementations are in
+    // layout/algorithms/g5/a2 (layout), paint/g5/a2 (paint, style).
+    RenderElementLayoutClient& elementLayoutClient() const;
+    RenderElementPaintClient& elementPaintClient() const;
+    RenderElementStyleClient& elementStyleClient() const;
+    // Null when no paint service is attached (queries that have a truthful answer without one).
+    RenderElementPaintClient* elementPaintClientIfAvailable() const;
 
     bool NODELETE layerCreationAllowedForSubtree() const;
 
@@ -429,6 +448,29 @@ private:
     void handleDynamicFloatPositionChange();
 
     bool shouldRepaintForStyleDifference(Style::Difference) const;
+
+    // G5 A2: the original bodies of the operations that execute layout, paint or style
+    // resolution. They are defined in the upper-stage translation units and reached only
+    // through the typed clients (the lower entries above forward).
+    friend class IntegratedRenderElementLayout;
+    friend class IntegratedRenderElementPaint;
+    friend class IntegratedRenderElementStyle;
+    void layoutChildrenImplementation();
+    void layoutBoxStyleWillChangeImplementation(const Style::ComputedStyle& newStyle, Style::Difference);
+    void layoutBoxStyleDidChangeImplementation();
+    LayoutRect absoluteAnchorRectImplementation(bool* insideFixed) const;
+    MarginRect absoluteAnchorRectWithScrollMarginImplementation(bool* insideFixed) const;
+#if ENABLE(TEXT_AUTOSIZING)
+    void adjustComputedFontSizesOnBlocksImplementation(float size, float visibleWidth);
+    void resetTextAutosizingImplementation();
+#endif
+    void paintAsInlineBlockImplementation(PaintInfo&, const LayoutPoint&);
+    void paintOutlineImplementation(PaintInfo&, const LayoutRect&);
+    void issueRepaintForOutlineAutoImplementation(float outlineSize);
+    bool repaintAfterLayoutIfNeededImplementation(SingleThreadWeakPtr<const RenderLayerModelObject>&& repaintContainer, RequiresFullRepaint, const RepaintRects& oldRects, const RepaintRects& newRects);
+
+    RenderElementStageState& ensureStageState() const;
+    RenderElementLayoutClient* elementLayoutClientIfAvailable() const;
 
     template<typename FillLayerType> void updateFillImages(const FillLayerType*, const FillLayerType*);
     void updateImage(Style::Image*, Style::Image*);

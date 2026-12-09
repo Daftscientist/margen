@@ -24,6 +24,7 @@
 #include "AffineTransform.h"
 #include "FloatPoint.h"
 #include "FloatRect.h"
+#include "PaintPhase.h"
 #include "RenderSVGBlock.h"
 #include "SVGBoundingBoxComputation.h"
 
