@@ -93,6 +93,10 @@ public:
     RenderInvalidationClient* invalidation() const;
     RenderControlMetrics* controlMetrics() const;
     RenderStageStatus require(RenderStageKind) const;
+    // True once detachService really detached an installed client of this kind. Renderers that executed
+    // that service before may still hold its state (for example float lists), so a caller that needs the
+    // service to maintain that state can tell "never attached" from "attached, then detached".
+    bool wasDetached(RenderStageKind) const;
 
     template<typename Family> RenderStageStatus installFamily(Ref<Family>&& family, std::optional<RenderStageKind> kind = std::nullopt)
     {
