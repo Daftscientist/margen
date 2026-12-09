@@ -112,7 +112,7 @@ auto ContainerQueryEvaluator::featureEvaluationContextForQuery(const CQ::Contain
     };
 }
 
-RefPtr<const Element> ContainerQueryEvaluator::selectContainer(CQ::ContainerRequirements requirements, const WTF::String& name, const Element& element, SelectionMode selectionMode, ScopeOrdinal scopeOrdinal, const ContainerQueryEvaluationState* evaluationState)
+RefPtr<const Element> ContainerQueryEvaluator::selectContainer(CQ::ContainerRequirements requirements, const WTF::String& name, const Element& element, SelectionMode selectionMode, ScopeOrdinal scopeOrdinal, const ContainerQueryEvaluationState* evaluationState, const StyleResolutionSession* factsSession)
 {
     // "For each element, the query container to be queried is selected from among the element’s
     // ancestor query containers that have a valid container-type for all the container features
@@ -133,7 +133,7 @@ RefPtr<const Element> ContainerQueryEvaluator::selectContainer(CQ::ContainerRequ
         if (containerType.hasSize())
             return true;
         if (containerType.hasInlineSize()) {
-            auto* session = evaluationState ? evaluationState->session : nullptr;
+            auto* session = evaluationState ? evaluationState->session : factsSession;
             auto principalBox = renderFactsFor(candidate.document(), session).containerFacts(candidate, generationFor(session));
             // Without a principal box the container matches but the query against it will evaluate to Unknown.
             if (!principalBox.hasRenderer)
