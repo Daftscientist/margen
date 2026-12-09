@@ -12,7 +12,7 @@ N=scripts/native
 # The flag files name the build tree as @REPO@/build/htmlcss; BUILD_DIR selects another configured tree (for example build/g1).
 BUILDABS="$(cd "$BUILD" && pwd)"
 flags() { sed "s|@REPO@/build/htmlcss|$BUILDABS|g; s|@REPO@|$REPO|g" "$N/$1.flags" > "build/.vendor-$1.flags"; echo "build/.vendor-$1.flags"; }
-all=(margen-wtf cssparse htmlparse)
+all=(margen-wtf cssparse htmlparse domtree markdom svgdom)
 crates=("${@:-${all[@]}}")
 for c in "${crates[@]}"; do
   rm -rf "crates/$c/native"
@@ -29,6 +29,20 @@ for c in "${crates[@]}"; do
       python3 scripts/extract-native.py --repo . --build "$BUILD" --flags "$(flags htmlparse)" --dest crates/htmlparse \
         --exclude '(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)' \
         --extra Source/WebCore/html/parser/HTMLTokenizer.h @"$N/htmlparse.sources" ;;
+    # The three DOM crates reach WTF, the css model and the name tables (and, for markdom, the DOM tree) through the native roots of the crates
+    # below them (cargo `links` metadata), so each vendors only what those crates do not.
+    domtree)
+      python3 scripts/extract-native.py --repo . --build "$BUILD" --flags "$(flags domtree)" --dest crates/domtree \
+        --skip-vendored crates/margen-wtf --skip-vendored crates/cssparse \
+        --exclude '(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)' @"$N/domtree.sources" ;;
+    markdom)
+      python3 scripts/extract-native.py --repo . --build "$BUILD" --flags "$(flags markdom)" --dest crates/markdom \
+        --skip-vendored crates/margen-wtf --skip-vendored crates/cssparse --skip-vendored crates/htmlparse --skip-vendored crates/domtree \
+        --exclude '(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)' @"$N/markdom.sources" ;;
+    svgdom)
+      python3 scripts/extract-native.py --repo . --build "$BUILD" --flags "$(flags svgdom)" --dest crates/svgdom \
+        --skip-vendored crates/margen-wtf --skip-vendored crates/cssparse --skip-vendored crates/domtree \
+        --exclude '(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)' @"$N/svgdom.sources" ;;
     *) echo "unknown crate $c" >&2; exit 1 ;;
   esac
 done

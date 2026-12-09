@@ -110,6 +110,8 @@ def main():
     ap.add_argument('--map', action='append', default=[], help='SRC=DEST: vendor a specific (hand-adjusted) file to native/DEST')
     ap.add_argument('--extra-glob', action='append', default=[], help='glob relative to webkit/ of extra files to vendor (public header set)')
     ap.add_argument('--extra', action='append', default=[], help='extra upstream file (relative to webkit/) to vendor as is')
+    ap.add_argument('--skip-vendored', action='append', default=[], metavar='CRATE_DIR',
+                    help='a dependency crate directory: files its native/MANIFEST.tsv already vendors are not copied again (this crate reaches them through the native root of that dependency)')
     ap.add_argument('sources', nargs='+')
     a = ap.parse_args()
 
@@ -124,6 +126,11 @@ def main():
             sources.append(s)
     sources = [os.path.join(build, s[6:]) if s.startswith('build:') else (s if os.path.isabs(s) else os.path.join(webkit, s)) for s in sources]
     exclude = re.compile(a.exclude) if a.exclude else None
+    skip_origins = set()
+    for dep in a.skip_vendored:
+        with open(os.path.join(dep, 'native', 'MANIFEST.tsv')) as f:
+            next(f)
+            skip_origins.update(line.split('\t')[1] for line in f if line.count('\t') >= 2)
 
     def scan(src):
         cmd = flags + ['-MM', '-MG', '-w', src]
@@ -198,15 +205,19 @@ def main():
                         # The export is a byte-identical copy of the DerivedSources header. Vendor the original once and forward to it, so a
                         # translation unit that includes both spellings sees one file (the headers use #pragma once, which keys on the file).
                         twin_rel = os.path.join('generated', 'WebCore', 'DerivedSources', base)
+                        forwarding.append(('WebCore/' + os.path.relpath(path, os.path.join(build, 'WebCore', 'PrivateHeaders', 'WebCore')), twin_rel))
+                        if 'build:WebCore/DerivedSources/' + base in skip_origins:
+                            continue
                         target = os.path.join(dest, twin_rel)
                         os.makedirs(os.path.dirname(target), exist_ok=True)
                         if not os.path.exists(target):
                             shutil.copy2(twin, target)
                         manifest.append((os.path.relpath(target, a.dest), 'build:WebCore/DerivedSources/' + base, sha(twin)))
-                        forwarding.append(('WebCore/' + os.path.relpath(path, os.path.join(build, 'WebCore', 'PrivateHeaders', 'WebCore')), twin_rel))
                         continue
                     target = os.path.join(dest, 'generated', brel)
                     origin = 'build:' + brel
+                    if origin in skip_origins:
+                        continue
                     os.makedirs(os.path.dirname(target), exist_ok=True)
                     if not os.path.exists(target):
                         shutil.copy2(path, target)
@@ -226,6 +237,8 @@ def main():
                 path = same[0]
                 rel = os.path.relpath(path, webkit)
                 forwarding.append((fwd_name, rel))
+                if rel in skip_origins:
+                    continue
                 target = os.path.join(dest, rel)
                 origin = rel
             else:
@@ -233,6 +246,8 @@ def main():
                 origin = 'build:' + brel
         else:
             problems.append('outside tree: ' + path)
+            continue
+        if origin in skip_origins:
             continue
         if not os.path.exists(path):
             problems.append('missing ' + path)

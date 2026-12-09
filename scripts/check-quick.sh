@@ -38,6 +38,11 @@ python3 -I scripts/check-layer-includes.py --build "${BUILD_DIR:-build/htmlcss}"
 # the model include scan (zero) and the cssparse isolation test (builds the crate without the webkit/ tree). Needs the tree just built.
 echo "== G2 gate (link closure, model includes, cssparse isolation)"
 BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g2-gate.sh | grep -E "^G2 (css|resload|link|includes|cssmodel|acceptance)|ISOLATION"
+# G3 closing step Z2: the dom gate is a required step. Link closure (domtree and markdom: zero seams, at most 6 MB; svgdom (O2): zero seams, at most 3 MB,
+# all three above the css-model/resload/webnames boundary) and the per-translation-unit include scan of the domtree and markdom manifests (zero upper-layer
+# headers). The crates' isolation builds are scripts/g3-isolation.sh (blocked, docs/cut/G3-design.md "Z2: results").
+echo "== G3 gate (link closure, includes)"
+BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g3-gate.sh | grep -E "^G3 (domtree|markdom|svgdom|link|includes)"
 echo "== assertion-enabled LayoutDisallowedScope state (lower layer only)"
 scripts/check-assertion-state.sh
 
