@@ -427,8 +427,8 @@ public:
     String computedCustomPropertyKeyAt(Element&, const std::optional<Style::PseudoElementIdentifier>&, unsigned) final { return String(); }
     std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) final { return std::nullopt; }
     FontSelector* fontSelector(Document&, bool) final { return nullptr; }
-    bool hasWebFontFaces(const Document&) const final { return false; }
     CSSFontSelector* cssFontSelector(Document&) final { return nullptr; }
+    bool hasWebFontFaces(const Document&) const final { return false; }
     void clearFonts(Document&) final { }
     const Style::ComputedStyle& initialStyle(const Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
     void invalidateCachedInitialStyle(Document&) final { }
@@ -798,7 +798,6 @@ public:
     std::optional<HashMap<String, String>> parseProcessingInstructionAttributes(ResourceRequester&, const String&) final { return std::nullopt; }
 };
 
-DOMStyleLayer* registeredStyleLayer;
 class NullLinkLoaderHandle final : public LinkLoaderHandle {
 public:
     void loadLink(const LinkLoadParameters&, Document&) final { }
@@ -811,11 +810,12 @@ public:
     void loadLinksFromHeader(const String&, const URL&, Document&, LinkMediaAttributeCheck) final { }
 };
 
+DOMStyleLayer* registeredStyleLayer;
 DOMRenderLayer* registeredRenderLayer;
 DOMAnimationLayer* registeredAnimationLayer;
 DOMMarkupLayer* registeredMarkupLayer;
-
 LinkLoadingService* registeredLinkLoading;
+
 HashMap<AtomString, ElementNamespaceProvider*>& namespaceProviders()
 {
     static NeverDestroyed<HashMap<AtomString, ElementNamespaceProvider*>> providers;
@@ -867,7 +867,6 @@ DOMMarkupLayer& DOMLayerRegistry::markup()
     return nullLayer.get();
 }
 
-ElementNamespaceProvider* DOMLayerRegistry::namespaceProvider(const AtomString& namespaceURI)
 LinkLoadingService& DOMLayerRegistry::linkLoading()
 {
     if (registeredLinkLoading)
@@ -876,6 +875,7 @@ LinkLoadingService& DOMLayerRegistry::linkLoading()
     return nullService.get();
 }
 
+ElementNamespaceProvider* DOMLayerRegistry::namespaceProvider(const AtomString& namespaceURI)
 {
     if (namespaceURI.isNull())
         return nullptr;
@@ -906,13 +906,13 @@ void DOMLayerRegistry::registerMarkupLayer(DOMMarkupLayer& layer)
     registeredMarkupLayer = &layer;
 }
 
-void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI, ElementNamespaceProvider& provider)
 void DOMLayerRegistry::registerLinkLoading(LinkLoadingService& service)
 {
     ASSERT(!registeredLinkLoading || registeredLinkLoading == &service);
     registeredLinkLoading = &service;
 }
 
+void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI, ElementNamespaceProvider& provider)
 {
     ASSERT(!namespaceURI.isNull());
     auto result = namespaceProviders().add(namespaceURI, &provider);

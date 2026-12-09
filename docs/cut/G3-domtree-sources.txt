@@ -1102,8 +1102,8 @@ html/FormController.cpp
 html/FormController.h
 html/FormListedElement.cpp
 html/FormListedElement.h
-html/FormSubmissionAttributes.h
 html/FormSubmissionAttributes.cpp
+html/FormSubmissionAttributes.h
 html/GenericCachedHTMLCollection.cpp
 html/GenericCachedHTMLCollection.h
 html/HTMLAllCollection.cpp
