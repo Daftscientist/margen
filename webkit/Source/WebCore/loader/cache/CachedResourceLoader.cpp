@@ -1682,62 +1682,115 @@ static const SecurityOrigin* securityOriginOrNull(const RequestOrigin* origin)
     return origin ? &origin->securityOrigin() : nullptr;
 }
 
-bool CachedResourceLoader::mayStartLoad(const CachedResource& resource, bool isBeaconOrPing, bool securityCheck)
+std::optional<CachedResourceLoader::LoadStartRefusal> CachedResourceLoader::refusalToStartLoad(const LoadStartState& state, bool isBeaconOrPing, bool securityCheck)
 {
-    if (!frame()) {
-        CACHEDRESOURCE_RELEASE_LOG(LoadNoAssociatedFrame);
-        return false;
-    }
-    Ref frame = *this->frame();
-
+    using BackForwardCache = LoadStartState::BackForwardCache;
     // Prevent new loads if we are in the BackForwardCache or being added to the BackForwardCache.
     // We query the top document because new frames may be created in pagehide event handlers
     // and their backForwardCacheState will not reflect the fact that they are about to enter page
     // cache.
-    if (RefPtr localFrame = frame->localMainFrame()) {
-        if (RefPtr topDocument = localFrame->document()) {
-            switch (topDocument->backForwardCacheState()) {
-            case Document::NotInBackForwardCache:
-                break;
-            case Document::AboutToEnterBackForwardCache:
-                // Beacons are allowed to go through in 'pagehide' event handlers.
-                if (isBeaconOrPing)
-                    break;
-                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: About to enter back/forward cache", resource, frame.get());
-                return false;
-            case Document::InBackForwardCache:
-                CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Already in back/forward cache", resource, frame.get());
-                return false;
-            }
-        }
+    switch (state.topDocument) {
+    case BackForwardCache::Not:
+        break;
+    case BackForwardCache::AboutToEnter:
+        // Beacons are allowed to go through in 'pagehide' event handlers.
+        if (isBeaconOrPing)
+            break;
+        return LoadStartRefusal::AboutToEnterBackForwardCache;
+    case BackForwardCache::In:
+        return LoadStartRefusal::InBackForwardCache;
     }
 
-    if (RefPtr document = this->document(); document && document->backForwardCacheState() == Document::InBackForwardCache) {
-        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Document already in back/forward cache", resource, frame.get());
+    if (state.document == BackForwardCache::In)
+        return LoadStartRefusal::DocumentInBackForwardCache;
+
+    if (securityCheck && !isBeaconOrPing) {
+        if (state.frameIsProvisional)
+            return LoadStartRefusal::ProvisionalFrame;
+        if (!state.hasActiveDocumentLoader)
+            return LoadStartRefusal::NoActiveDocumentLoader;
+        if (state.activeDocumentLoaderIsStopping)
+            return LoadStartRefusal::ActiveDocumentLoaderStopping;
+    }
+    return std::nullopt;
+}
+
+std::optional<CachedResourceLoader::LoadStartState> CachedResourceLoader::loadStartState() const
+{
+    RefPtr frame = this->frame();
+    if (!frame)
+        return std::nullopt;
+
+    using BackForwardCache = LoadStartState::BackForwardCache;
+    auto convert = [](Document::BackForwardCacheState state) {
+        switch (state) {
+        case Document::NotInBackForwardCache:
+            return BackForwardCache::Not;
+        case Document::AboutToEnterBackForwardCache:
+            return BackForwardCache::AboutToEnter;
+        case Document::InBackForwardCache:
+            return BackForwardCache::In;
+        }
+        return BackForwardCache::Not;
+    };
+    LoadStartState state;
+    if (RefPtr localFrame = frame->localMainFrame()) {
+        if (RefPtr topDocument = localFrame->document())
+            state.topDocument = convert(topDocument->backForwardCacheState());
+    }
+    if (RefPtr document = this->document())
+        state.document = convert(document->backForwardCacheState());
+    Ref frameLoader = frame->loader();
+    state.frameIsProvisional = frameLoader->state() == FrameState::Provisional;
+    RefPtr activeDocumentLoader = frameLoader->activeDocumentLoader();
+    state.hasActiveDocumentLoader = !!activeDocumentLoader;
+    state.activeDocumentLoaderIsStopping = activeDocumentLoader && activeDocumentLoader->isStopping();
+    return state;
+}
+
+bool CachedResourceLoader::mayStartLoad(const CachedResource& resource, bool isBeaconOrPing, bool securityCheck)
+{
+    if (!this->frame()) {
+        CACHEDRESOURCE_RELEASE_LOG(LoadNoAssociatedFrame);
         return false;
     }
+    Ref frame = *this->frame();
+    auto state = loadStartState();
+    if (!state)
+        return false;
 
-    Ref frameLoader = frame->loader();
-    if (securityCheck && !isBeaconOrPing) {
-        if (frameLoader->state() == FrameState::Provisional) {
-            CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- state is provisional", resource, frame.get());
-            return false;
-        }
-        if (!frameLoader->activeDocumentLoader()) {
-            CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- not active document", resource, frame.get());
-            return false;
-        }
-        if (frameLoader->activeDocumentLoader()->isStopping()) {
-            CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- active loader is stopping", resource, frame.get());
-            return false;
-        }
+    auto refusal = refusalToStartLoad(*state, isBeaconOrPing, securityCheck);
+    if (!refusal)
+        return true;
+    switch (*refusal) {
+    case LoadStartRefusal::AboutToEnterBackForwardCache:
+        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: About to enter back/forward cache", resource, frame.get());
+        break;
+    case LoadStartRefusal::InBackForwardCache:
+        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Already in back/forward cache", resource, frame.get());
+        break;
+    case LoadStartRefusal::DocumentInBackForwardCache:
+        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Document already in back/forward cache", resource, frame.get());
+        break;
+    case LoadStartRefusal::ProvisionalFrame:
+        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- state is provisional", resource, frame.get());
+        break;
+    case LoadStartRefusal::NoActiveDocumentLoader:
+        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- not active document", resource, frame.get());
+        break;
+    case LoadStartRefusal::ActiveDocumentLoaderStopping:
+        CACHEDRESOURCE_RELEASE_LOG_WITH_FRAME("load: Failed security check -- active loader is stopping", resource, frame.get());
+        break;
     }
-    return true;
+    return false;
 }
 
 void CachedResourceLoader::addExtraRequestFields(ResourceRequest& request)
 {
-    Ref frame = *this->frame();
+    // mayStartLoad refused a loader without a frame; a frame that is gone since adds nothing.
+    RefPtr frame = this->frame();
+    if (!frame)
+        return;
     frame->loader().updateRequestAndAddExtraFields(request, IsMainResource::No, FrameLoadType::Standard, ShouldUpdateAppInitiatedValue::Yes);
 }
 
@@ -1748,30 +1801,44 @@ bool CachedResourceLoader::usePingLoad() const
 
 void CachedResourceLoader::startPingLoad(ResourceRequest& request, const HTTPHeaderMap& originalHeaders, const ResourceLoaderOptions& options, ContentSecurityPolicyImposition imposition, Function<void(const ResourceError&, const ResourceResponse&)>&& completionHandler)
 {
-    Ref frame = *this->frame();
-    platformStrategies()->loaderStrategy()->startPingLoad(frame, request, originalHeaders, options, imposition, WTF::move(completionHandler));
+    RefPtr frame = this->frame();
+    if (!frame) {
+        completionHandler(ResourceError { errorDomainWebKitInternal, 0, request.url(), "The loader has no frame"_s, ResourceError::Type::General }, ResourceResponse { });
+        return;
+    }
+    platformStrategies()->loaderStrategy()->startPingLoad(*frame, request, originalHeaders, options, imposition, WTF::move(completionHandler));
 }
 
 void CachedResourceLoader::startResourceLoad(CachedResource& resource, ResourceRequest&& request, const ResourceLoaderOptions& options, CompletionHandler<void(RefPtr<ResourceLoadHandle>&&)>&& completionHandler)
 {
-    Ref frame = *this->frame();
-    platformStrategies()->loaderStrategy()->loadResource(frame, resource, WTF::move(request), options, [resource = RefPtr { &resource }, frame, completionHandler = WTF::move(completionHandler)] (RefPtr<SubresourceLoader>&& loader) mutable {
+    RefPtr frame = this->frame();
+    if (!frame) {
+        RELEASE_LOG(Network, "%p - CachedResource::load: Unable to create SubresourceLoader (no frame)", &resource);
+        completionHandler(RefPtr<ResourceLoadHandle> { });
+        return;
+    }
+    platformStrategies()->loaderStrategy()->loadResource(*frame, resource, WTF::move(request), options, [resource = RefPtr { &resource }, frame = Ref { *frame }, completionHandler = WTF::move(completionHandler)] (RefPtr<SubresourceLoader>&& loader) mutable {
         if (!loader)
             RELEASE_LOG(Network, "%p - [pageID=%" PRIu64 ", frameID=%" PRIu64 "] CachedResource::load: Unable to create SubresourceLoader", resource.get(), PAGE_ID(frame.get()), FRAME_ID(frame.get()));
         completionHandler(RefPtr<ResourceLoadHandle> { WTF::move(loader) });
     });
 }
 
+void CachedResourceLoader::setDocument(Document* document)
+{
+    // A token is never reused for another document: CachedImage compares scopes by identity.
+    if (m_document.get() != document)
+        m_loadScope = nullptr;
+    m_document = document;
+}
+
 RefPtr<ResourceLoadScope> CachedResourceLoader::loadScope() const
 {
-    RefPtr document = m_document.get();
-    if (!document)
+    if (!m_document)
         return nullptr;
-    // One token per document, never reused for another one: CachedImage compares scopes by identity.
-    static NeverDestroyed<WeakHashMap<Document, Ref<ResourceLoadScope>, WeakPtrImplWithEventTargetData>> scopes;
-    return scopes.get().ensure(*document, [] {
-        return ResourceLoadScope::create();
-    }).iterator->value.ptr();
+    if (!m_loadScope)
+        m_loadScope = ResourceLoadScope::create();
+    return m_loadScope;
 }
 
 const Settings* CachedResourceLoader::settings() const

@@ -25,7 +25,9 @@ public:
     virtual Expected<void, String> passesAccessControlCheckForResponse(const ResourceResponse&, StoredCredentialsPolicy) const = 0;
     virtual String serialization() const = 0;
 
-    // The implementing origin, for the runtime callers that need its security operations.
+    // The implementing origin, for the runtime callers that need its security operations. Runtime-side accessor: resload
+    // must not call it (the gate measures resload, and SecurityOrigin is only forward-declared here). It returns the upper
+    // type because SecurityOrigin is the only implementer; the lower layers see nothing but the three operations above (PR #58 L3).
     virtual const SecurityOrigin& securityOrigin() const = 0;
     SecurityOrigin& securityOrigin() { return const_cast<SecurityOrigin&>(std::as_const(*this).securityOrigin()); }
 };

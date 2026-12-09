@@ -38,6 +38,10 @@ public:
     // True when the loader has no frame, the frame has no active document loader, or that loader is stopping.
     virtual bool loadIsDetachedOrStopping() const = 0;
 
+    // True only for the loading runtime's SubresourceLoader. SubresourceLoader::from checks it, so a handle implemented
+    // elsewhere (the plumbing's recording handle) is never cast to the runtime's loader (PR #58 L2).
+    virtual bool isSubresourceLoaderHandle() const { return false; }
+
 protected:
     ~ResourceLoadHandle() = default;
 };

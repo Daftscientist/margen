@@ -175,7 +175,6 @@ public:
     const SecurityOrigin& securityOrigin() const final { return *this; }
     using RequestOrigin::securityOrigin;
 
-
     // Similar to toString(), but does not take into account any factors that
     // could make the string return "null".
     WEBCORE_EXPORT String toRawString() const;

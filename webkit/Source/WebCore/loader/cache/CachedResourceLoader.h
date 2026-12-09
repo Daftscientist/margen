@@ -157,6 +157,21 @@ public:
     
     CachePolicy cachePolicy(CachedResource::Type, const URL&) const final;
 
+    // The refusal reasons of mayStartLoad and the state that decides them (PR #58 L5): mayStartLoad reads the state from the
+    // frame and the documents, refusalToStartLoad decides, so the plumbing check drives every state against the real code.
+    enum class LoadStartRefusal : uint8_t { AboutToEnterBackForwardCache, InBackForwardCache, DocumentInBackForwardCache, ProvisionalFrame, NoActiveDocumentLoader, ActiveDocumentLoaderStopping };
+    struct LoadStartState {
+        enum class BackForwardCache : uint8_t { Not, AboutToEnter, In };
+        BackForwardCache topDocument { BackForwardCache::Not }; // Not when the main frame has no document
+        BackForwardCache document { BackForwardCache::Not }; // Not when the loader has no document
+        bool frameIsProvisional { false };
+        bool hasActiveDocumentLoader { true };
+        bool activeDocumentLoaderIsStopping { false };
+    };
+    static std::optional<LoadStartRefusal> refusalToStartLoad(const LoadStartState&, bool isBeaconOrPing, bool securityCheck);
+    // The state as the frame and the documents report it now; none when the loader has no frame.
+    std::optional<LoadStartState> loadStartState() const;
+
     // ResourceLoadDriver (G2 L): the loading runtime that CachedResource::load and CachedImage::load ask for the frame,
     // document, loader strategy and page state they used to reach directly.
     bool mayStartLoad(const CachedResource&, bool isBeaconOrPing, bool securityCheck) final;
@@ -169,7 +184,7 @@ public:
     
     LocalFrame* NODELETE frame() const; // Can be null
     Document* document() const final { return m_document.get(); } // Can be null
-    void setDocument(Document* document) final { m_document = document; }
+    void setDocument(Document*) final;
     void NODELETE clearDocumentLoader();
     void loadDone(LoadCompletionType, bool shouldPerformPostLoadActions = true);
     void beginLoadFont(CachedFont&) final;
@@ -244,6 +259,9 @@ private:
     MemoryCompactRobinHoodHashSet<URL> m_cachedSVGImagesURLs;
     mutable DocumentResourceMap m_documentResources;
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_document;
+    // The resload scope token of m_document (ResourceLoadDriver::loadScope): created on first use, dropped when another
+    // document is bound, so it lives and dies with the binding and no process-wide table is needed (PR #58 L4).
+    mutable RefPtr<ResourceLoadScope> m_loadScope;
     SingleThreadWeakPtr<DocumentLoader> m_documentLoader;
 
     int m_requestCount { 0 };

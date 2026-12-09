@@ -2,7 +2,6 @@
 // Copyright (c) 2026 Margen contributors
 #pragma once
 
-
 #include <WebCore/CachedResourceType.h>
 #include <WebCore/ResourceLoaderOptions.h>
 #include <wtf/CompletionHandler.h>

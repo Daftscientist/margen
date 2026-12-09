@@ -70,7 +70,9 @@ public:
     bool loadIsDetachedOrStopping() const final;
 
     // The runtime callers of CachedResource::loader() (a ResourceLoadHandle) that need the loader itself.
-    static SubresourceLoader* from(ResourceLoadHandle* handle) { return static_cast<SubresourceLoader*>(handle); }
+    // Null for no handle and for a handle that is not a SubresourceLoader (PR #58 L2).
+    static SubresourceLoader* from(ResourceLoadHandle* handle) { return handle && handle->isSubresourceLoaderHandle() ? static_cast<SubresourceLoader*>(handle) : nullptr; }
+    bool isSubresourceLoaderHandle() const final { return true; }
     bool NODELETE isSubresourceLoader() const final;
     CachedResource* cachedResource() const final { return m_resource.get(); };
 
