@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // Copyright (c) 2026 Margen contributors
 // G4 P11 contract checks: the compose pipeline (Style::TreeResolver, Style::Update, RenderTreeUpdater) resolves, interleaves
-// layout and applies updates; the lower records and the lower pending-style interface carry its data; root changes leave
-// through the style action client; post resolution callbacks keep their order. Every check observes a result that a
-// broken switch changes.
+// layout and applies updates; the lower records and the lower pending-style interface carry its data; every resolution
+// assembles an explicit session (facts, session-owned action client, generation) that is refreshed after each interleaved
+// layout and read by the lower code; root changes leave through the session's action client; post resolution callbacks
+// keep their order. Every check observes a result that a broken switch changes.
 #include "config.h"
+#include "g4_services_decorator.h"
 #include "margen/margen.h"
 #include "ContainerNodeInlines.h"
 #include "DOMImplementation.h"
@@ -30,6 +32,7 @@
 #include "StyleDOMServices.h"
 #include "StylePipeline.h"
 #include "StyleResolutionResult.h"
+#include "StyleResolutionSessionAssembly.h"
 #include "StyleScopeInvalidationServices.h"
 #include "StyleTreeResolver.h"
 #include "StyleUpdate.h"
@@ -77,24 +80,18 @@ static void setClass(Element& element, const char* value)
     element.setAttribute(HTMLNames::classAttr, AtomString(WTF::String::fromUTF8(value)));
 }
 
-// Forwards every operation to the services it decorates and counts the root style publications, the one operation that
-// the compose pipeline must route through the client.
+// The session-owned action client every resolution creates (ResolutionSession::setClientFactory). It forwards to the live
+// client and counts the root style publications, the one operation that the compose pipeline must route through the
+// resolution session's client.
 static unsigned s_publishedRootChanges;
-static unsigned s_createdClients;
-static StyleDOMServices::ScopeInvalidationServicesFactory s_innerFactory;
+static unsigned s_sessionClients;
 
-class CountingServices final : public Style::StyleScopeInvalidationServices {
+class CountingClient final : public Style::StyleInvalidationClient {
 public:
-    explicit CountingServices(std::unique_ptr<Style::StyleScopeInvalidationServices>&& inner)
+    explicit CountingClient(std::unique_ptr<Style::StyleInvalidationClient>&& inner)
         : m_inner(WTF::move(inner))
     {
     }
-    bool hasRenderView() const final { return m_inner->hasRenderView(); }
-    Style::StyleMediaQueryViewportState mediaQueryViewportState() const final { return m_inner->mediaQueryViewportState(); }
-    void updateAnchorScrollAdjustments() final { m_inner->updateAnchorScrollAdjustments(); }
-    Vector<Style::StyleContainerDependencySnapshot> containerDependencies(Style::StyleResolutionGeneration g) const final { return m_inner->containerDependencies(g); }
-    Vector<Style::StyleAnchorDependencySnapshot> anchorDependencies(Style::StyleResolutionGeneration g) const final { return m_inner->anchorDependencies(g); }
-    Vector<Style::StyleElementIdentity> positionTryDependencies(Style::StyleResolutionGeneration g) const final { return m_inner->positionTryDependencies(g); }
     void applyInvalidations(std::span<const Style::StyleInvalidation> batch) final { m_inner->applyInvalidations(batch); }
     void requestStylePass(OptionSet<Style::StyleInvalidationReason> reasons) final { m_inner->requestStylePass(reasons); }
     void publishRootStyleChanges(const Style::StyleRootStyleChanges& changes) final
@@ -102,15 +99,16 @@ public:
         ++s_publishedRootChanges;
         m_inner->publishRootStyleChanges(changes);
     }
+    void updateRenderViewFontCascade() final { m_inner->updateRenderViewFontCascade(); }
 
 private:
-    std::unique_ptr<Style::StyleScopeInvalidationServices> m_inner;
+    std::unique_ptr<Style::StyleInvalidationClient> m_inner;
 };
 
-static std::unique_ptr<Style::StyleScopeInvalidationServices> createCountingServices(Document& document)
+static std::unique_ptr<Style::StyleInvalidationClient> createCountingClient(Document& document)
 {
-    ++s_createdClients;
-    return std::make_unique<CountingServices>(s_innerFactory(document));
+    ++s_sessionClients;
+    return std::make_unique<CountingClient>(std::make_unique<StyleCompose::LiveInvalidationClient>(document));
 }
 
 static void checkReconstruction(const std::function<void()>& layout, Document& document)
@@ -213,22 +211,23 @@ static void checkReconstruction(const std::function<void()>& layout, Document& d
 
 static void checkRootActions(const std::function<void()>& layout, Document& document)
 {
-    // The initial containing block update leaves through the style action client (P3 handoff): a root writing mode
-    // change reaches the view only through publishRootStyleChanges, in the pass that applies the update.
-    auto& bridge = StyleDOMServices::singleton();
-    s_innerFactory = bridge.setScopeInvalidationServicesFactory(createCountingServices);
-    CHECK(s_innerFactory);
+    // The initial containing block update leaves through the action client of the resolution session that produced it (P3
+    // handoff, P11b): a root writing mode change reaches the view only through that session's publishRootStyleChanges, in
+    // the pass that applies the update.
+    auto previousFactory = StyleCompose::ResolutionSession::setClientFactory(createCountingClient);
+    CHECK(!previousFactory);
     RefPtr root = document.documentElement();
     CHECK(root);
     CHECK(document.renderView()->writingMode().isHorizontal());
 
     auto before = s_publishedRootChanges;
-    auto clientsBefore = s_createdClients;
+    auto clientsBefore = s_sessionClients;
     root->setAttribute(HTMLNames::styleAttr, AtomString("writing-mode:vertical-rl"_s));
     layout();
     CHECK(!document.renderView()->writingMode().isHorizontal());
     CHECK(s_publishedRootChanges == before + 1);
-    CHECK(s_createdClients > clientsBefore);
+    // Each resolution created its own client; none was fetched from a registry.
+    CHECK(s_sessionClients > clientsBefore);
 
     before = s_publishedRootChanges;
     root->removeAttribute(HTMLNames::styleAttr);
@@ -244,7 +243,9 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     CHECK(width(*unrelated) == 21);
     CHECK(s_publishedRootChanges == before);
 
-    // A lower result applied through a pending update: element records and the root change take the same routes.
+    // A lower result applied through a pending update outside any resolution: element records and the root change take the
+    // same routes, and the root change leaves through the document's own services (there is no session to own a client).
+    G4Test::ScopedDecorator documentServices(document);
     auto result = Style::StyleResolutionResult { };
     auto style = Style::ComputedStyle::clonePtr(*unrelated->renderStyle());
     style->setVisibility(Visibility::Hidden);
@@ -261,10 +262,12 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     CHECK(update->pendingElementStyle(*unrelated) == update->elementStyle(*unrelated));
     CHECK(unrelated->renderer()->style().visibility() == Visibility::Visible);
     before = s_publishedRootChanges;
+    auto documentBefore = documentServices.get().publishRootCalls;
     document.updateRenderTree(WTF::move(update));
     CHECK(unrelated->renderer()->style().visibility() == Visibility::Hidden);
     CHECK(document.renderView()->style().visibility() == Visibility::Hidden);
-    CHECK(s_publishedRootChanges == before + 1);
+    CHECK_EQ(documentServices.get().publishRootCalls, documentBefore + 1);
+    CHECK(s_publishedRootChanges == before);
     // Restore the view and the element: the applied record is not what style resolution would produce.
     document.renderView()->setStyle(Style::ComputedStyle::clone(*originalRootStyle));
     unrelated->setAttribute(HTMLNames::styleAttr, AtomString("width:22px"_s));
@@ -272,8 +275,8 @@ static void checkRootActions(const std::function<void()>& layout, Document& docu
     CHECK(unrelated->renderer()->style().visibility() == Visibility::Visible);
     CHECK(width(*unrelated) == 22);
 
-    bridge.setScopeInvalidationServicesFactory(s_innerFactory);
-    std::puts("G4 P11 root actions: GREEN (writing mode via the client, unrelated change silent, lower result applied)");
+    StyleCompose::ResolutionSession::setClientFactory(previousFactory);
+    std::puts("G4 P11 root actions: GREEN (writing mode via the session's client, unrelated change silent, lower result applied)");
 }
 
 static void checkPlainPass(const std::function<void()>& layout, Document& document)
@@ -283,9 +286,14 @@ static void checkPlainPass(const std::function<void()>& layout, Document& docume
     RefPtr target = element(document, "target");
     CHECK(target && width(*target) == 7);
     auto start = StylePipeline::statistics();
+    auto sessionsStart = StyleCompose::ResolutionSession::statistics();
     target->setAttribute(HTMLNames::styleAttr, AtomString("width:23px"_s));
     layout();
     auto plain = StylePipeline::statistics();
+    // The resolution assembled its session and, with no interleaved layout, never refreshed it.
+    auto sessionsPlain = StyleCompose::ResolutionSession::statistics();
+    CHECK_EQ(sessionsPlain.sessionsAssembled, sessionsStart.sessionsAssembled + 1);
+    CHECK_EQ(sessionsPlain.refreshes, sessionsStart.refreshes);
     CHECK_EQ(plain.treesResolved, start.treesResolved + 1);
     CHECK_EQ(plain.finalUpdatesApplied, start.finalUpdatesApplied + 1);
     CHECK_EQ(plain.interleavedUpdatesApplied, start.interleavedUpdatesApplied);
@@ -326,6 +334,71 @@ static void checkInterleaving(const std::function<void()>& layout, Document& doc
     CHECK(width(*styleChild) == 11);
 
     std::puts("G4 P11 interleaving: GREEN (size container, style container reading the pending style)");
+}
+
+static void checkSessionGenerations(const std::function<void()>& layout, Document& document)
+{
+    using StyleCompose::StylePipeline;
+    using StyleCompose::ResolutionSession;
+    RefPtr host = element(document, "cqhost");
+    RefPtr child = element(document, "cqchild");
+    CHECK(host && child);
+    CHECK(width(*child) == 20);
+
+    // A size container query interleaves layout. Decorate the document's services to see which generation each fact
+    // request carried: the first pass asks with the session's initial generation, and after the interleaved layout the
+    // resumed pass asks with the refreshed one. Requests from outside a resolution carry 0 (no session), so a lower
+    // consumer that reads the document's services instead of the session's facts never shows a later generation.
+    G4Test::ScopedDecorator scoped(document);
+    auto& state = scoped.get();
+    auto pipelineBefore = StylePipeline::statistics();
+    auto sessionBefore = ResolutionSession::statistics();
+    setClass(*host, "wide");
+    layout();
+    auto pipelineAfter = StylePipeline::statistics();
+    auto sessionAfter = ResolutionSession::statistics();
+    CHECK(width(*child) == 50);
+
+    // One refresh per interleaved update the pipeline applied, none otherwise.
+    auto interleaved = pipelineAfter.interleavedUpdatesApplied - pipelineBefore.interleavedUpdatesApplied;
+    CHECK(interleaved >= 1);
+    CHECK_EQ(sessionAfter.refreshes - sessionBefore.refreshes, interleaved);
+    CHECK(sessionAfter.sessionsAssembled > sessionBefore.sessionsAssembled);
+
+    // The inputs are re-read for each generation: the viewport facts were asked at assembly (generation 0) and again,
+    // with the new generation, by the refresh.
+    CHECK(state.viewportGenerations.contains(0u));
+    unsigned highestViewport = 0;
+    for (auto generation : state.viewportGenerations)
+        highestViewport = std::max<unsigned>(highestViewport, generation);
+    CHECK(highestViewport >= 1);
+
+    // The query container's facts came from the session: the resumed pass asked for them under the refreshed generation.
+    CHECK(state.containerCalls);
+    unsigned highestContainer = 0;
+    for (auto generation : state.containerGenerations)
+        highestContainer = std::max<unsigned>(highestContainer, generation);
+    CHECK(highestContainer >= 1);
+
+    // Reporting a different container size through the services changes what the query sees: the lower evaluator reads
+    // the session's facts, not the box.
+    state.editContainer = [&](const Element& target, Style::ContainerQueryFacts& facts) {
+        if (&target == host.get() && facts.contentBoxSize) {
+            facts.contentBoxSize = LayoutSize { 100, facts.contentBoxSize->height() };
+            facts.contentBoxLogicalWidth = LayoutUnit { 100 };
+        }
+    };
+    setClass(*host, "");
+    layout();
+    CHECK(width(*child) == 20);
+    setClass(*host, "wide");
+    layout();
+    CHECK(width(*child) == 20); // the box is 240px wide, but the services report 100px: the query stays false
+    state.editContainer = nullptr;
+    setClass(*host, "");
+    layout();
+    CHECK(width(*child) == 20);
+    std::puts("G4 P11 session: GREEN (assembled per resolution, refreshed per layout generation, read by the lower code)");
 }
 
 static void checkAnchors(const std::function<void()>& layout, Document& document)
@@ -454,6 +527,7 @@ int main()
     checkReconstruction(layout, *document);
     checkPlainPass(plainLayout, *plainDocument);
     checkInterleaving(layout, *document);
+    checkSessionGenerations(layout, *document);
     checkAnchors(anchorLayout, *anchorDocument);
     checkRootActions(layout, *document);
     checkCallbacks(layout, *document);

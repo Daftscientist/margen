@@ -2,13 +2,16 @@
 // Copyright (c) 2026 Margen contributors
 //
 // G4 P1 contract checks: the resolver family (Resolver, Adjuster, resolveForDocument) takes its renderer facts and
-// box-tree actions from Style::ResolverRenderServices, and the integrated engine's results are unchanged.
+// box-tree actions from the document's style services (the resolution session's facts inside tree resolution), and the
+// integrated engine's results are unchanged.
 //
 // Every "switch" check decorates the installed services, feeds the lower code a value the live box tree would never
 // give, and requires the effect on the resulting style: a lower TU that still reads the renderer ignores the decorator
 // and the check fails. The parity checks pin the integrated results (root/body/ICB propagation, pagination columns,
 // forms) that the golden reftests also cover.
 #include "config.h"
+#include "g4_services_decorator.h"
+#include "StyleableInlines.h"
 #include "margen/margen.h"
 #include "ContainerNodeInlines.h"
 #include "DOMImplementation.h"
@@ -80,74 +83,15 @@ Loaded load(Margen::Engine& engine, const char* name, const char* html, int widt
     return loaded;
 }
 
-// Decorates the installed services. Counts every call and optionally replaces what the lower code is told.
-class DecoratingServices final : public Style::ResolverRenderServices {
-public:
-    explicit DecoratingServices(const Style::ResolverRenderServices& inner)
-        : m_inner(inner)
-    {
-    }
-
-    Style::StyleElementRenderFacts elementFacts(const Element& element) const final
-    {
-        ++elementFactsCalls;
-        if (overrideElementFacts)
-            return overrideElementFacts(element);
-        return m_inner.elementFacts(element);
-    }
-
-    Style::StyleViewportInputs viewportInputs(const Document& document) const final
-    {
-        ++viewportInputsCalls;
-        auto inputs = m_inner.viewportInputs(document);
-        if (rootWritingMode)
-            inputs.rootWritingMode = rootWritingMode;
-        if (renderViewStyle)
-            inputs.renderViewStyle = renderViewStyle.get();
-        return inputs;
-    }
-
-    void updateRenderViewFontCascade(const Document& document) const final
-    {
-        ++fontCascadeCalls;
-        if (!suppressFontCascadeUpdate)
-            m_inner.updateRenderViewFontCascade(document);
-    }
-
-    mutable unsigned elementFactsCalls { 0 };
-    mutable unsigned viewportInputsCalls { 0 };
-    mutable unsigned fontCascadeCalls { 0 };
-    bool suppressFontCascadeUpdate { false };
-    std::optional<WritingMode> rootWritingMode;
-    std::unique_ptr<Style::ComputedStyle> renderViewStyle;
-    Function<Style::StyleElementRenderFacts(const Element&)> overrideElementFacts;
-
-private:
-    const Style::ResolverRenderServices& m_inner;
-};
-
-// Installs a decorator for the scope of one check and restores the previous services.
-class ScopedDecorator {
-public:
-    ScopedDecorator()
-        : m_decorator(Style::resolverRenderServices())
-        , m_previous(Style::setResolverRenderServices(&m_decorator))
-    {
-        CHECK(m_previous); // the engine installed the integrated services, not the detached default
-    }
-    ~ScopedDecorator() { Style::setResolverRenderServices(m_previous); }
-    DecoratingServices& get() { return m_decorator; }
-
-private:
-    DecoratingServices m_decorator;
-    const Style::ResolverRenderServices* m_previous;
-};
+// Decorates a document's style services (g4_services_decorator.h). Counts every call and optionally replaces what the
+// lower code is told.
+using G4Test::ScopedDecorator;
 
 void checkLiveFacts(Document& document)
 {
     // The integrated services read the box tree: the same answers the old inline reads gave.
-    auto& services = Style::resolverRenderServices();
-    auto viewport = services.viewportInputs(document);
+    auto& services = Style::documentStyleServices(document);
+    auto viewport = services.viewportInputs(0);
     CHECK(viewport.hasActiveRenderView);
     CHECK(document.renderView());
     CHECK(viewport.rootWritingMode);
@@ -161,44 +105,45 @@ void checkLiveFacts(Document& document)
     RefPtr box = element(document, "box");
     RefPtr none = element(document, "none");
     CHECK(box && none);
-    auto boxFacts = services.elementFacts(*box);
+    auto boxFacts = services.elementFacts(Styleable::fromElement(*box), 0);
     CHECK(boxFacts.kind && *boxFacts.kind == Style::StyleBoxKind::Box);
     CHECK(boxFacts.currentStyle == &box->renderer()->style());
     CHECK(!boxFacts.isReplaced);
     // display:none has no renderer: kind is absent, not a zero-sized box.
     CHECK(!none->renderer());
-    auto noneFacts = services.elementFacts(*none);
+    auto noneFacts = services.elementFacts(Styleable::fromElement(*none), 0);
     CHECK(!noneFacts.kind && !noneFacts.currentStyle);
     RefPtr text = element(document, "inline");
     CHECK(text);
-    CHECK(services.elementFacts(*text).kind == Style::StyleBoxKind::Inline);
+    CHECK(services.elementFacts(Styleable::fromElement(*text), 0).kind == Style::StyleBoxKind::Inline);
 }
 
 void checkDetachedDefault(Document& living)
 {
     // The detached services answer "no render tree" even for a document that has one: real absence semantics, not a
     // delegate. A renderer-free session gets exactly this.
-    auto* live = Style::setResolverRenderServices(nullptr);
+    auto live = living.styleScope().exchangeServices(nullptr);
     CHECK(live);
-    auto& detached = Style::resolverRenderServices();
-    CHECK(&detached != live);
+    auto* livePointer = live.get();
+    auto& detached = Style::documentStyleServices(living);
+    CHECK(&detached != livePointer);
     CHECK(living.renderView());
-    auto viewport = detached.viewportInputs(living);
+    auto viewport = detached.viewportInputs(0);
     CHECK(!viewport.hasActiveRenderView);
     CHECK(!viewport.defaultViewportSize && !viewport.dynamicViewportSize && !viewport.rootWritingMode && !viewport.renderViewStyle);
     RefPtr box = element(living, "box");
     CHECK(box && box->renderer());
-    auto facts = detached.elementFacts(*box);
+    auto facts = detached.elementFacts(Styleable::fromElement(*box), 0);
     CHECK(!facts.kind && !facts.currentStyle);
-    detached.updateRenderViewFontCascade(living);
+    detached.updateRenderViewFontCascade();
 
     // The lower document style consults no services at all: with the detached ones installed it is the same style the
     // integrated path starts from.
     auto lower = Style::resolveDocumentStyle(living);
     CHECK(lower.display() == Style::DisplayType::BlockFlow);
     CHECK(lower.writingMode().isHorizontal());
-    Style::setResolverRenderServices(live);
-    CHECK(&Style::resolverRenderServices() == live);
+    living.styleScope().exchangeServices(WTF::move(live));
+    CHECK(&Style::documentStyleServices(living) == livePointer);
 }
 
 void checkHostlessDocument(Document& living)
@@ -208,8 +153,12 @@ void checkHostlessDocument(Document& living)
     auto hostless = Document::create(living.settings(), URL { "http://app.test/g4-p1-hostless"_s });
     CHECK(!hostless->styleEnvironment());
     CHECK(!hostless->renderView());
-    auto& services = Style::resolverRenderServices();
-    auto viewport = services.viewportInputs(hostless);
+    // A hostless document has no render state, so no live services are bound to it: bind them as compose does for a document
+    // with one, and the live producers must answer the old inline reads' absent view and neutral environment.
+    StyleCompose::bindDocumentStyleServices(hostless);
+    auto& services = Style::documentStyleServices(hostless);
+    CHECK(&services != &Style::documentStyleServices(living));
+    auto viewport = services.viewportInputs(0);
     CHECK(!viewport.hasActiveRenderView);
     CHECK(!viewport.defaultViewportSize && !viewport.smallViewportSize && !viewport.largeViewportSize && !viewport.dynamicViewportSize);
     CHECK(!viewport.rootWritingMode && !viewport.renderViewStyle);
@@ -219,7 +168,7 @@ void checkHostlessDocument(Document& living)
     CHECK(!viewport.printing);
     CHECK(!viewport.paginated);
     // The live font action has no render view to refresh on such a document.
-    services.updateRenderViewFontCascade(hostless);
+    services.updateRenderViewFontCascade();
     std::puts("G4 P1 hostless document: GREEN (live services answer absent view and neutral environment)");
 }
 
@@ -263,7 +212,7 @@ void checkPropagationSwitch(Margen::Engine& engine)
     CHECK(document.renderView()->style().visibility() == Visibility::Visible);
     CHECK(document.renderView()->style().writingMode().computedWritingMode() == StyleWritingMode::HorizontalTb);
     {
-        ScopedDecorator scoped;
+        ScopedDecorator scoped(document);
         auto& decorator = scoped.get();
         decorator.rootWritingMode = WritingMode { StyleWritingMode::VerticalRl, TextDirection::LTR, TextOrientation::Mixed };
         decorator.renderViewStyle = Style::ComputedStyle::clonePtr(document.renderView()->style());
@@ -305,7 +254,7 @@ void checkFontCascadeAction(Margen::Engine& engine)
         auto loaded = load(engine, "g4-p1-fonts-suppressed", page);
         auto& document = *loaded.document;
         stale(loaded);
-        ScopedDecorator scoped;
+        ScopedDecorator scoped(document);
         auto& decorator = scoped.get();
         decorator.suppressFontCascadeUpdate = true;
         unsigned before = decorator.fontCascadeCalls;
@@ -321,7 +270,7 @@ void checkFontCascadeAction(Margen::Engine& engine)
         auto loaded = load(engine, "g4-p1-fonts-decorated", page);
         auto& document = *loaded.document;
         stale(loaded);
-        ScopedDecorator scoped;
+        ScopedDecorator scoped(document);
         auto& decorator = scoped.get();
         unsigned before = decorator.fontCascadeCalls;
         appendAuthorSheet(document, "<style>#box { width:34px }</style><div id=box>x</div>");
@@ -364,7 +313,7 @@ void checkSVGElementFacts(Margen::Engine& engine)
     document.updateLayout();
     CHECK(svg->renderStyle()->usedZIndex() != specified);
     {
-        ScopedDecorator scoped;
+        ScopedDecorator scoped(document);
         auto& decorator = scoped.get();
         // Report a positioned renderer style for the <svg>: the lower adjustment must now keep z-index 5.
         auto positioned = Style::ComputedStyle::clonePtr(svg->renderer()->style());
