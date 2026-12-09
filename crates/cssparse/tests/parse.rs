@@ -26,13 +26,98 @@ fn selector_list_is_normalized() {
     assert_eq!(parse_selector_list("a >").as_deref(), None);
 }
 
+use cssparse::rule_type::{IMPORT, LAYER_BLOCK, LAYER_STATEMENT, MEDIA, NAMESPACE, STYLE, SUPPORTS};
+use cssparse::Rule;
+
+fn types(css: &str) -> Vec<u32> {
+    parse_stylesheet(css).iter().map(|r| r.rule_type).collect()
+}
+
+fn layer(names: &[&[&str]]) -> Vec<Vec<String>> {
+    names.iter().map(|n| n.iter().map(|s| s.to_string()).collect()).collect()
+}
+
 #[test]
 fn stylesheet_rules_in_order() {
-    let rules = parse_stylesheet("@charset \"utf-8\"; a{color:red} @media print{b{margin:0}} @namespace svg url(http://www.w3.org/2000/svg);");
-    let types: Vec<u32> = rules.iter().map(|r| r.rule_type).collect();
-    assert!(types.contains(&1), "{types:?}");
-    assert!(types.contains(&4), "{types:?}");
-    let style = rules.iter().find(|r| r.rule_type == 1).unwrap();
-    assert_eq!(style.selector, "a");
-    assert_eq!(style.declarations, "color: red;");
+    // The ordered type sequence is the assertion: block rules and style rules keep source order.
+    assert_eq!(types("@media print{b{margin:0}} a{color:red} @supports (display:grid){c{color:blue}} d{margin:0}"), [MEDIA, STYLE, SUPPORTS, STYLE]);
+    let rules = parse_stylesheet("@media print{b{margin:0}} a{color:red} d>e{margin:0}");
+    assert_eq!((rules[1].selector.as_str(), rules[1].declarations.as_str()), ("a", "color: red;"));
+    assert_eq!((rules[2].selector.as_str(), rules[2].declarations.as_str()), ("d > e", "margin: 0px;"));
+}
+
+#[test]
+fn charset_is_not_a_rule() {
+    assert_eq!(types("@charset \"utf-8\"; a{color:red}"), [STYLE]);
+}
+
+#[test]
+fn import_namespace_and_leading_layer_are_returned_in_order() {
+    let rules = parse_stylesheet(
+        "@charset \"utf-8\"; @layer reset; @import url(a.css); @namespace svg url(http://www.w3.org/2000/svg); a{color:red}",
+    );
+    assert_eq!(
+        rules,
+        [
+            Rule { rule_type: LAYER_STATEMENT, layers: layer(&[&["reset"]]), ..Default::default() },
+            Rule { rule_type: IMPORT, href: "a.css".into(), ..Default::default() },
+            Rule {
+                rule_type: NAMESPACE,
+                namespace_prefix: "svg".into(),
+                namespace_uri: "http://www.w3.org/2000/svg".into(),
+                ..Default::default()
+            },
+            Rule { rule_type: STYLE, selector: "a".into(), declarations: "color: red;".into(), ..Default::default() },
+        ]
+    );
+}
+
+#[test]
+fn default_namespace_has_an_empty_prefix() {
+    let rules = parse_stylesheet("@namespace url(http://www.w3.org/1999/xhtml); a{}");
+    assert_eq!(types("@namespace url(http://www.w3.org/1999/xhtml); a{}"), [NAMESPACE, STYLE]);
+    assert_eq!((rules[0].namespace_prefix.as_str(), rules[0].namespace_uri.as_str()), ("", "http://www.w3.org/1999/xhtml"));
+}
+
+#[test]
+fn imports_report_their_layer_clause_and_are_never_fetched() {
+    // The URLs are unreachable: the standalone sheet has no loader, so the rule is only described.
+    let rules = parse_stylesheet("@import \"x.css\" layer(l.m) screen; @import 'y.css' layer; @import url(\"z.css\") supports(display:grid) print; a{}");
+    assert_eq!(types("@import \"x.css\" layer(l.m) screen; @import 'y.css' layer; a{}"), [IMPORT, IMPORT, STYLE]);
+    assert_eq!(rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [IMPORT, IMPORT, IMPORT, STYLE]);
+    assert_eq!((rules[0].href.as_str(), rules[0].import_layer, &rules[0].layers), ("x.css", true, &layer(&[&["l", "m"]])));
+    // the anonymous layer: a layer clause with no name
+    assert_eq!((rules[1].href.as_str(), rules[1].import_layer, &rules[1].layers), ("y.css", true, &layer(&[&[]])));
+    assert_eq!((rules[2].href.as_str(), rules[2].import_layer, rules[2].layers.len()), ("z.css", false, 0));
+}
+
+#[test]
+fn layer_statements_and_blocks() {
+    let rules = parse_stylesheet("@layer a, b.c; @layer d; @import \"x.css\"; @layer e { a{color:red} } @layer f; b{}");
+    assert_eq!(rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [LAYER_STATEMENT, LAYER_STATEMENT, IMPORT, LAYER_BLOCK, LAYER_STATEMENT, STYLE]);
+    assert_eq!(rules[0].layers, layer(&[&["a"], &["b", "c"]]));
+    assert_eq!(rules[1].layers, layer(&[&["d"]]));
+    assert_eq!(rules[3].layers, layer(&[&["e"]]));
+    assert_eq!(rules[4].layers, layer(&[&["f"]]));
+}
+
+#[test]
+fn import_after_another_rule_is_ignored() {
+    // CSS Cascade: an @import is valid only before every rule except @charset and leading @layer statements.
+    assert_eq!(types("a{} @import \"b.css\"; c{}"), [STYLE, STYLE]);
+    assert_eq!(types("@media print{} @import \"b.css\";"), [MEDIA]);
+    assert_eq!(types("@import \"a.css\"; @layer x; @import \"b.css\"; c{}"), [IMPORT, LAYER_STATEMENT, STYLE]);
+    assert_eq!(types("@import \"a.css\"; @namespace x url(u); @import \"b.css\"; c{}"), [IMPORT, NAMESPACE, STYLE]);
+    assert_eq!(types("@namespace x url(u); @import \"late.css\"; c{}"), [NAMESPACE, STYLE]);
+    // nested rules never hold an @import
+    assert_eq!(types("@media print { @import \"n.css\"; } @import \"o.css\"; a{}"), [MEDIA, STYLE]);
+    let kept = parse_stylesheet("@import \"a.css\"; @import \"b.css\"; a{}");
+    assert_eq!(kept.iter().map(|r| r.href.as_str()).collect::<Vec<_>>(), ["a.css", "b.css", ""]);
+}
+
+#[test]
+fn namespace_after_a_style_rule_is_ignored() {
+    assert_eq!(types("a{} @namespace svg url(http://www.w3.org/2000/svg); b{}"), [STYLE, STYLE]);
+    assert_eq!(types("@import \"a.css\"; @layer x; @namespace svg url(u); b{}"), [IMPORT, LAYER_STATEMENT, STYLE]);
+    assert_eq!(types("@namespace a url(u); @namespace b url(v); c{}"), [NAMESPACE, NAMESPACE, STYLE]);
 }
