@@ -33,6 +33,7 @@ class DocumentExtension;
 class DocumentStyleSheets;
 class DocumentUpdateDriver;
 class Element;
+class CSSFontSelector;
 class FontSelector;
 class Node;
 class ShadowRoot;
@@ -84,6 +85,8 @@ public:
 
     // D1: the style extension owns the selector; existing queries never create it.
     virtual FontSelector* fontSelector(Document&, bool ensure) = 0;
+    // Document::cssFontSelector(): the selector of fontSelector(document, true) as the style layer's CSSFontSelector (null without a style layer).
+    virtual CSSFontSelector* cssFontSelector(Document&) = 0;
     virtual bool hasWebFontFaces(const Document&) const = 0;
     virtual void clearFonts(Document&) = 0;
 

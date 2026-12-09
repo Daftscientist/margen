@@ -229,8 +229,9 @@ WebCore/LayoutRoundedRect.h	Source/WebCore/platform/graphics/LayoutRoundedRect.h
 WebCore/LayoutSize.h	Source/WebCore/platform/graphics/LayoutSize.h
 WebCore/LayoutUnit.h	Source/WebCore/platform/LayoutUnit.h
 WebCore/LinkDecorationFilteringTrigger.h	Source/WebCore/dom/LinkDecorationFilteringTrigger.h
-WebCore/LinkLoader.h	Source/WebCore/dom/LinkLoader.h
+WebCore/LinkLoadParameters.h	Source/WebCore/dom/LinkLoadParameters.h
 WebCore/LinkLoaderClient.h	Source/WebCore/dom/LinkLoaderClient.h
+WebCore/LinkLoaderHandle.h	Source/WebCore/dom/LinkLoaderHandle.h
 WebCore/LinkRelAttribute.h	Source/WebCore/html/LinkRelAttribute.h
 WebCore/LoadedFromOpaqueSource.h	Source/WebCore/platform/network/LoadedFromOpaqueSource.h
 WebCore/LoaderMalloc.h	Source/WebCore/platform/network/LoaderMalloc.h

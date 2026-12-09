@@ -98,6 +98,8 @@ native/Source/WebCore/dom/FragmentDirectiveParser.cpp
 native/Source/WebCore/dom/FragmentDirectiveRangeFinder.cpp
 native/Source/WebCore/dom/FragmentDirectiveUtilities.cpp
 native/Source/WebCore/dom/HashChangeEvent.cpp
+native/Source/WebCore/dom/Highlight.cpp
+native/Source/WebCore/dom/HighlightRegistry.cpp
 native/Source/WebCore/dom/IdTargetObserver.cpp
 native/Source/WebCore/dom/IdTargetObserverRegistry.cpp
 native/Source/WebCore/dom/ImageLoader.cpp
@@ -384,6 +386,7 @@ native/Source/WebCore/html/FormAssociatedElement.cpp
 native/Source/WebCore/html/FormControlTheme.cpp
 native/Source/WebCore/html/FormController.cpp
 native/Source/WebCore/html/FormListedElement.cpp
+native/Source/WebCore/html/FormSubmissionAttributes.cpp
 native/Source/WebCore/html/GenericCachedHTMLCollection.cpp
 native/Source/WebCore/html/HTMLAllCollection.cpp
 native/Source/WebCore/html/HTMLAnchorElement.cpp

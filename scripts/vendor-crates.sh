@@ -34,7 +34,8 @@ for c in "${crates[@]}"; do
     domtree)
       python3 scripts/extract-native.py --repo . --build "$BUILD" --flags "$(flags domtree)" --dest crates/domtree \
         --skip-vendored crates/margen-wtf --skip-vendored crates/cssparse \
-        --exclude '(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)' @"$N/domtree.sources" ;;
+        --exclude '(/Source/(WTF|bmalloc)/|/(WTF|bmalloc)/(Headers|PrivateHeaders)/|cmakeconfig)' \
+        --extra "$BUILDABS/WebCore/PrivateHeaders/WebCore/ElementIteratorAssertions.h" @"$N/domtree.sources" ;;   # included only when assertions are on (ISOLATION_PROFILE=debug): the release flags never see it; given by its forwarding path so the crate also gets the WebCore/ spelling
     markdom)
       python3 scripts/extract-native.py --repo . --build "$BUILD" --flags "$(flags markdom)" --dest crates/markdom \
         --skip-vendored crates/margen-wtf --skip-vendored crates/cssparse --skip-vendored crates/htmlparse --skip-vendored crates/domtree \

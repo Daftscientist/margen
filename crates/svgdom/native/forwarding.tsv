@@ -636,8 +636,6 @@ WebCore/StyleBrightnessFunction.h	Source/WebCore/style/values/filter-effects/Sty
 WebCore/StyleCalculationTree.h	Source/WebCore/style/calc/StyleCalculationTree.h
 WebCore/StyleCalculationValue.h	Source/WebCore/style/calc/StyleCalculationValue.h
 WebCore/StyleCaretColor.h	Source/WebCore/style/values/ui/StyleCaretColor.h
-WebCore/StyleChange.h	Source/WebCore/style/StyleChange.h
-WebCore/StyleChangeValues.h	Source/WebCore/dom/StyleChangeValues.h
 WebCore/StyleCircleFunction.h	Source/WebCore/style/values/shapes/StyleCircleFunction.h
 WebCore/StyleClip.h	Source/WebCore/style/values/masking/StyleClip.h
 WebCore/StyleClipPath.h	Source/WebCore/style/values/masking/StyleClipPath.h

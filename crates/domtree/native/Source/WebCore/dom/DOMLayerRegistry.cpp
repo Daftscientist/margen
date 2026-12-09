@@ -12,6 +12,7 @@
 #include "CaretPositionFromPointOptions.h"
 #include "CommonAtomStrings.h"
 #include "DOMLayerRegistry.h"
+#include "LinkLoaderHandle.h"
 #include "MutableStyleProperties.h"
 
 #include "CachedImage.h"
@@ -426,6 +427,7 @@ public:
     String computedCustomPropertyKeyAt(Element&, const std::optional<Style::PseudoElementIdentifier>&, unsigned) final { return String(); }
     std::optional<Vector<ComputedCustomPropertyEntry>> computedCustomPropertyEntries(Element&) final { return std::nullopt; }
     FontSelector* fontSelector(Document&, bool) final { return nullptr; }
+    CSSFontSelector* cssFontSelector(Document&) final { return nullptr; }
     bool hasWebFontFaces(const Document&) const final { return false; }
     void clearFonts(Document&) final { }
     const Style::ComputedStyle& initialStyle(const Document&) final { RELEASE_ASSERT_NOT_REACHED(); }
@@ -585,6 +587,7 @@ public:
     void setNeedsShapeUpdate(Element&) final { }
     void transformAttributeChanged(Element&) final { }
     FloatSize useContainerTranslation(const Element&) final { return { }; }
+    Path styledShapePath(const Element&) final { return { }; }
     void svgRootUpdate(Element&, RootUpdate) final { }
     AffineTransform screenScopeTransform(const Element&, const AffineTransform&) final { return { }; }
     RootViewportSize rootViewportSizeExcludingZoom(const Element&) final { return { }; }
@@ -796,10 +799,23 @@ public:
     std::optional<HashMap<String, String>> parseProcessingInstructionAttributes(ResourceRequester&, const String&) final { return std::nullopt; }
 };
 
+class NullLinkLoaderHandle final : public LinkLoaderHandle {
+public:
+    void loadLink(const LinkLoadParameters&, Document&) final { }
+    void cancelLoad() final { }
+};
+
+class NullLinkLoadingService final : public LinkLoadingService {
+public:
+    std::unique_ptr<LinkLoaderHandle> createLinkLoader(LinkLoaderClient&) final { return makeUniqueWithoutFastMallocCheck<NullLinkLoaderHandle>(); }
+    void loadLinksFromHeader(const String&, const URL&, Document&, LinkMediaAttributeCheck) final { }
+};
+
 DOMStyleLayer* registeredStyleLayer;
 DOMRenderLayer* registeredRenderLayer;
 DOMAnimationLayer* registeredAnimationLayer;
 DOMMarkupLayer* registeredMarkupLayer;
+LinkLoadingService* registeredLinkLoading;
 
 HashMap<AtomString, ElementNamespaceProvider*>& namespaceProviders()
 {
@@ -852,6 +868,14 @@ DOMMarkupLayer& DOMLayerRegistry::markup()
     return nullLayer.get();
 }
 
+LinkLoadingService& DOMLayerRegistry::linkLoading()
+{
+    if (registeredLinkLoading)
+        return *registeredLinkLoading;
+    static NeverDestroyed<NullLinkLoadingService> nullService;
+    return nullService.get();
+}
+
 ElementNamespaceProvider* DOMLayerRegistry::namespaceProvider(const AtomString& namespaceURI)
 {
     if (namespaceURI.isNull())
@@ -881,6 +905,12 @@ void DOMLayerRegistry::registerMarkupLayer(DOMMarkupLayer& layer)
 {
     ASSERT(!registeredMarkupLayer || registeredMarkupLayer == &layer);
     registeredMarkupLayer = &layer;
+}
+
+void DOMLayerRegistry::registerLinkLoading(LinkLoadingService& service)
+{
+    ASSERT(!registeredLinkLoading || registeredLinkLoading == &service);
+    registeredLinkLoading = &service;
 }
 
 void DOMLayerRegistry::registerNamespaceProvider(const AtomString& namespaceURI, ElementNamespaceProvider& provider)

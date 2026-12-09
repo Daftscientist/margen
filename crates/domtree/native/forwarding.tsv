@@ -224,6 +224,7 @@ WebCore/ElementData.h	Source/WebCore/dom/ElementData.h
 WebCore/ElementInlines.h	Source/WebCore/dom/ElementInlines.h
 WebCore/ElementInlinesLight.h	Source/WebCore/dom/ElementInlinesLight.h
 WebCore/ElementIterator.h	Source/WebCore/dom/ElementIterator.h
+WebCore/ElementIteratorAssertions.h	Source/WebCore/dom/ElementIteratorAssertions.h
 WebCore/ElementIteratorInlines.h	Source/WebCore/dom/ElementIteratorInlines.h
 WebCore/ElementRendererUpdate.h	Source/WebCore/dom/ElementRendererUpdate.h
 WebCore/ElementTraversal.h	Source/WebCore/dom/ElementTraversal.h
@@ -374,8 +375,9 @@ WebCore/LayoutUnit.h	Source/WebCore/platform/LayoutUnit.h
 WebCore/LinkDecorationFilteringTrigger.h	Source/WebCore/dom/LinkDecorationFilteringTrigger.h
 WebCore/LinkIcon.h	Source/WebCore/platform/LinkIcon.h
 WebCore/LinkIconType.h	Source/WebCore/html/LinkIconType.h
-WebCore/LinkLoader.h	Source/WebCore/dom/LinkLoader.h
+WebCore/LinkLoadParameters.h	Source/WebCore/dom/LinkLoadParameters.h
 WebCore/LinkLoaderClient.h	Source/WebCore/dom/LinkLoaderClient.h
+WebCore/LinkLoaderHandle.h	Source/WebCore/dom/LinkLoaderHandle.h
 WebCore/LinkRelAttribute.h	Source/WebCore/html/LinkRelAttribute.h
 WebCore/LiveNodeList.h	Source/WebCore/dom/LiveNodeList.h
 WebCore/LiveNodeListInlines.h	Source/WebCore/dom/LiveNodeListInlines.h

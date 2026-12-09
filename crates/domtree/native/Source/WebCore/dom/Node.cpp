@@ -2448,7 +2448,7 @@ static inline bool tryAddEventListener(Node* targetNode, const AtomString& event
 
 #if PLATFORM(IOS_FAMILY)
     if (targetNode == document.ptr() && typeInfo.type() == EventType::scroll) {
-        if (RefPtr window = document->window())
+        if (RefPtr window = document->windowServices())
             window->incrementScrollEventListenersCount();
     }
 
@@ -2512,7 +2512,7 @@ static void didRemoveEventListenersOfType(Node& targetNode, const AtomString& ev
 
 #if PLATFORM(IOS_FAMILY)
     if (&targetNode == document.ptr() && typeInfo.type() == EventType::scroll) {
-        if (RefPtr window = document->window())
+        if (RefPtr window = document->windowServices())
             window->decrementScrollEventListenersCount(capturingCount + bubblingCount);
     }
 

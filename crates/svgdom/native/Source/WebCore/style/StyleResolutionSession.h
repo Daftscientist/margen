@@ -10,7 +10,7 @@
 
 #include <WebCore/ResolvedScopedName.h>
 #include "StyleAnchorInputs.h"
-#include "StyleInvalidationClient.h"
+#include "StyleActionClient.h"
 #include "StyleRenderFactsProvider.h"
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
