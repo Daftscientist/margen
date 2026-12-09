@@ -28,6 +28,7 @@
 #include "MutableStyleProperties.h"
 #include "StyleProperties.h"
 #include "StyleRule.h"
+#include "StyleRuleImport.h"
 #include "StyleSheetContents.h"
 #include <cstdint>
 #include <mutex>
@@ -182,6 +183,11 @@ struct MargenCssRule {
     uint32_t type; // WebCore::StyleRuleType
     std::string selector;
     std::string declarations;
+    std::string href;       // @import: the specifier as written (never fetched: a standalone sheet has no loader)
+    std::string prefix;     // @namespace: the prefix, empty for the default namespace
+    std::string uri;        // @namespace: the namespace URI
+    std::vector<std::vector<std::string>> layers; // @layer statement: each name's segments; @layer block, and @import layer(): the one name
+    bool hasImportLayer = false; // @import with a layer() or layer clause (the anonymous layer has zero segments)
 };
 
 struct MargenCssRules {
@@ -233,6 +239,12 @@ char* margen_css_parse_selector_list(const char* css, size_t len, size_t* out_le
 }
 
 // Parse a style sheet and describe its top-level rules.
+//
+// WebKit's StyleSheetContents keeps four groups: leading @layer statements, @import rules, @namespace rules, then every other rule. Their
+// concatenation (ruleCount()/ruleAt()) is the sheet's rule list in source order, which the parser's placement rules guarantee: a valid @import comes only
+// after @charset and leading @layer statements, a valid @namespace only after those and imports, and a misplaced @import or @namespace is dropped by the
+// parser exactly as in the engine (CSS Cascade 4 / CSS Namespaces). The sheet is created without a loader client, so StyleRuleImport::requestStyleSheet
+// returns before fetching: imports are reported, never loaded. @charset is not a rule in WebKit's model (it only selects the encoding) and is not reported.
 MargenCssRules* margen_css_parse_stylesheet(const char* css, size_t len)
 {
     initializeEngine();
@@ -240,12 +252,35 @@ MargenCssRules* margen_css_parse_stylesheet(const char* css, size_t len)
     auto* out = new MargenCssRules;
     auto sheet = StyleSheetContents::create(CSSParserContext { HTMLStandardMode });
     sheet->parseString(fromUTF8(css, len));
-    for (auto& rule : sheet->childRules()) {
+    auto toStd = [](const String& string) { return string.utf8().toStdString(); };
+    auto nameSegments = [&](const CascadeLayerName& name) {
+        std::vector<std::string> segments;
+        for (auto& segment : name)
+            segments.push_back(toStd(segment));
+        return segments;
+    };
+    for (unsigned i = 0; i < sheet->ruleCount(); ++i) {
+        Ref rule = *sheet->ruleAt(i);
         MargenCssRule entry;
         entry.type = static_cast<uint32_t>(rule->type());
-        if (RefPtr styleRule = dynamicDowncast<StyleRule>(rule.get())) {
-            entry.selector = styleRule->selectorList().selectorsText().utf8().toStdString();
-            entry.declarations = styleRule->properties().asText(CSS::defaultSerializationContext()).utf8().toStdString();
+        if (RefPtr styleRule = dynamicDowncast<StyleRule>(rule.ptr())) {
+            entry.selector = toStd(styleRule->selectorList().selectorsText());
+            entry.declarations = toStd(styleRule->properties().asText(CSS::defaultSerializationContext()));
+        } else if (RefPtr importRule = dynamicDowncast<StyleRuleImport>(rule.ptr())) {
+            entry.href = toStd(importRule->href());
+            if (auto& layer = importRule->cascadeLayerName()) {
+                entry.hasImportLayer = true;
+                entry.layers.push_back(nameSegments(*layer));
+            }
+        } else if (RefPtr namespaceRule = dynamicDowncast<StyleRuleNamespace>(rule.ptr())) {
+            entry.prefix = toStd(namespaceRule->prefix());
+            entry.uri = toStd(namespaceRule->uri());
+        } else if (RefPtr layerRule = dynamicDowncast<StyleRuleLayer>(rule.ptr())) {
+            if (layerRule->isStatement()) {
+                for (auto& name : layerRule->nameList())
+                    entry.layers.push_back(nameSegments(name));
+            } else
+                entry.layers.push_back(nameSegments(layerRule->name()));
         }
         out->rules.push_back(std::move(entry));
     }
@@ -280,6 +315,56 @@ const char* margen_css_rules_declarations(const MargenCssRules* rules, size_t in
     }
     *len = rules->rules[index].declarations.size();
     return rules->rules[index].declarations.data();
+}
+
+const char* margen_css_rules_field(const MargenCssRules* rules, size_t index, uint32_t field, size_t* len)
+{
+    if (!rules || index >= rules->rules.size()) {
+        *len = 0;
+        return nullptr;
+    }
+    auto& rule = rules->rules[index];
+    const std::string* text = nullptr;
+    switch (field) {
+    case 0: text = &rule.href; break;
+    case 1: text = &rule.prefix; break;
+    case 2: text = &rule.uri; break;
+    default:
+        *len = 0;
+        return nullptr;
+    }
+    *len = text->size();
+    return text->data();
+}
+
+// Layer names of rule `index`: the count, each name's segment count, and one segment. `margen_css_rules_has_import_layer` tells an @import without a layer
+// from one with the anonymous `layer` (both have no segments).
+size_t margen_css_rules_layer_count(const MargenCssRules* rules, size_t index)
+{
+    return rules && index < rules->rules.size() ? rules->rules[index].layers.size() : 0;
+}
+
+uint32_t margen_css_rules_has_import_layer(const MargenCssRules* rules, size_t index)
+{
+    return rules && index < rules->rules.size() && rules->rules[index].hasImportLayer ? 1 : 0;
+}
+
+size_t margen_css_rules_layer_segment_count(const MargenCssRules* rules, size_t index, size_t layer)
+{
+    if (!rules || index >= rules->rules.size() || layer >= rules->rules[index].layers.size())
+        return 0;
+    return rules->rules[index].layers[layer].size();
+}
+
+const char* margen_css_rules_layer_segment(const MargenCssRules* rules, size_t index, size_t layer, size_t segment, size_t* len)
+{
+    if (!rules || index >= rules->rules.size() || layer >= rules->rules[index].layers.size() || segment >= rules->rules[index].layers[layer].size()) {
+        *len = 0;
+        return nullptr;
+    }
+    auto& text = rules->rules[index].layers[layer][segment];
+    *len = text.size();
+    return text.data();
 }
 
 void margen_css_rules_free(MargenCssRules* rules)

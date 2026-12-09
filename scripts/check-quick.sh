@@ -37,7 +37,7 @@ python3 -I scripts/check-layer-includes.py --build "${BUILD_DIR:-build/htmlcss}"
 # G2 closing step Z: the css model gate is a required step. Link closure (zero css seams, plain closure at most 6 MB, zero resload seams (O2)),
 # the model include scan (zero) and the cssparse isolation test (builds the crate without the webkit/ tree). Needs the tree just built.
 echo "== G2 gate (link closure, model includes, cssparse isolation)"
-BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g2-gate.sh | grep -E "^G2 (css|resload|link|includes)|ISOLATION"
+BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g2-gate.sh | grep -E "^G2 (css|resload|link|includes|cssmodel|acceptance)|ISOLATION"
 
 echo "== quick reftests"
 RUN="build/reftests/runs/quick-check-quick"

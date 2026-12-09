@@ -67,11 +67,14 @@ print(f"G2 css: {s[1]} seams; {p[1]} MB plain closure; {s[2]} MB after cuts")
 print(seams[seams.index('seams by the subsystem'):seams.index('seams (component symbol')])
 print(f"G2 resload: {rs[1]} seams; {rp[1]} MB plain closure; {rs[2]} MB after cuts")
 print(resload_seams[resload_seams.index('seams by the subsystem'):resload_seams.index('seams (component symbol')])
-# Decision O2: both components are zero-strict. The css model (G2 Z) and resload (G2 L: the load driver, the loader handle, the request
-# origin and the SVG image cache, docs/cut/G2-resload-handoff.md) must reach no forbidden seam. There is no ceiling and no allowlist.
-resload_seams = counts['resload']['seams']
-print(f"G2 resload bound: {resload_seams} seams against the O2 bound of zero")
-failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0 or resload_seams != 0
+# Decision O2: both components are zero-strict. The css model (G2 Z) and resload (G2 L: the load driver, the loader handle, the request origin and
+# the SVG image cache, docs/cut/G2-resload-handoff.md) must reach no forbidden seam. There is no ceiling, no allowlist and no report-only branch.
+css_failed = counts['seams'] != 0 or counts['plain_mb'] > 6.0
+resload_failed = counts['resload']['seams'] != 0
+print(f"G2 resload (STRICT): {counts['resload']['seams']} seams; O2 requires 0")
+print('G2 cssmodel gate: ' + ('RED' if css_failed else 'GREEN (0 seams, closure within 6 MB)'))
+print('G2 acceptance: ' + (f"OPEN, not closed: resload has {counts['resload']['seams']} seams (O2 requires 0)" if resload_failed else 'resload at 0 (O2 met)'))
+failed = css_failed or resload_failed
 print('G2 link gate: ' + ('RED' if failed else 'GREEN (css and resload zero-strict)'))
 if failed and sys.argv[1] != '1':
     sys.exit(1)

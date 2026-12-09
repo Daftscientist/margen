@@ -58,6 +58,7 @@
 #include "CSSTokenizer.h"
 #include "CSSValueList.h"
 #include "CSSValuePair.h"
+#include "CommonAtomStrings.h"
 #include "ComputedStyleDependencies.h"
 #include "ContainerQueryParser.h"
 #include "FontPaletteValues.h"

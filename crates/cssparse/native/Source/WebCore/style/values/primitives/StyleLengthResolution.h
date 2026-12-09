@@ -31,8 +31,8 @@
 namespace WebCore {
 
 class CSSToLengthConversionData;
+class Document;
 class FontCascade;
-class RenderView;
 
 enum CSSPropertyID : uint16_t;
 
@@ -54,9 +54,9 @@ class ComputedStyle;
 // If `fontCascadeForUnit` is nullptr, it additionally cannot be called with the following LengthUnits:
 //    Em, QuirkyEm, Ex, Cap, Ch, Ic, Rca, Rc, Re, Re, Ri (font and root font dependent units)
 //
-// If `RenderView` is nullptr, the following LengthUnits will all cause a return value of zero:
+// If `viewportDocument` is nullptr (or its view is not active), the following LengthUnits will all cause a return value of zero:
 //    Vw, Vh, Vmin, Vmax, Vb, Vi, Svw, Svh, Svmin, Svmax, Svb, Svi, Lvw, Lvh, Lvmin, Lvmax, Lvb, Lvi, Dvw, Dvh, Dvmin, Dvmax, Dvb, Dvi (viewport-percentage units)
-double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit, CSSPropertyID, const FontCascade* fontCascadeForUnit = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default, const RenderView* = nullptr);
+double computeUnzoomedNonCalcLengthDouble(double value, CSS::LengthUnit, CSSPropertyID, const FontCascade* fontCascadeForUnit = nullptr, CSS::RangeZoomOptions = CSS::RangeZoomOptions::Default, const Document* viewportDocument = nullptr);
 double computeNonCalcLengthDouble(double value, CSS::LengthUnit, const CSSToLengthConversionData&);
 double computeCanonicalNonCalcLengthDouble(double value, CSS::LengthUnit, const CSSToLengthConversionData&);
 
